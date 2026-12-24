@@ -2076,7 +2076,7 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
     let dev = idx.devices.get(&s.tag)?;
     // A main function without a contact image of its own lists only its contacts.
     let contacts_only = !matches!(def.func, Func::Main { mirror: true });
-    let rows = contact_rows(prj, page_i, &s.tag, &references::main_auxs(prj, &s.tag, dev), contacts_only);
+    let rows = contact_rows(prj, idx, page_i, &s.tag, &references::main_auxs(prj, &s.tag, dev), contacts_only);
     if rows.is_empty() {
         return None;
     }
@@ -2122,7 +2122,7 @@ fn pins_right(def: &SymbolDef, s: &SymbolInst) -> f32 {
 /// The rows of the contact image of device `tag`: its placed contacts and other auxiliary
 /// functions (`auxs`), these with their own symbol, then the unused contacts of its parts
 /// as reserve.
-fn contact_rows(prj: &Project, page_i: usize, tag: &str, auxs: &[Loc], contacts_only: bool) -> Vec<ContactRow> {
+fn contact_rows(prj: &Project, idx: &Index, page_i: usize, tag: &str, auxs: &[Loc], contacts_only: bool) -> Vec<ContactRow> {
     let mut rows = Vec::new();
     for loc in auxs {
         let (Some(def), Some(inst)) = (find_symbol(prj, loc), find_inst(prj, loc)) else { continue };
@@ -2134,7 +2134,7 @@ fn contact_rows(prj: &Project, page_i: usize, tag: &str, auxs: &[Loc], contacts_
         }
     }
     // Unused contacts of the assigned parts (function templates) are shown as reserve.
-    for f in parts::reserve_functions(prj, None, tag) {
+    for f in parts::reserve_functions_on(prj, None, tag, &idx.pages_of(prj, tag)) {
         let kind = match f.kind {
             FnKind::No => ContactKind::No,
             FnKind::Nc => ContactKind::Nc,

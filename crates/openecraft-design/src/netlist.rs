@@ -82,9 +82,17 @@ pub struct Netlist {
 /// copy of the netlist starts without it, and it takes no part in `==`.
 #[derive(Default)]
 struct Kept {
-    /// The indices of the nets with wires on each page ([`Netlist::nets_on`]).
-    nets: OnceLock<HashMap<usize, Vec<usize>>>,
+    nets: OnceLock<NetPages>,
     pages: KeptPages,
+}
+
+/// Which nets are on which pages.
+#[derive(Default)]
+struct NetPages {
+    /// The indices of the nets with wires on each page ([`Netlist::nets_on`]).
+    on: HashMap<usize, Vec<usize>>,
+    /// The wires of each net that follow each other on one page: the page and where they are in `Net::wires`.
+    runs: Vec<Vec<(usize, std::ops::Range<usize>)>>,
 }
 
 impl Clone for Kept {
@@ -627,31 +635,39 @@ impl Netlist {
 
     /// The nets with a wire on the page of index `page`, in their order.
     pub fn nets_on(&self, page: usize) -> impl Iterator<Item = &Net> {
+        self.runs_on(page).map(|(net, _)| net)
+    }
+
+    /// [`Netlist::nets_on`], each with its wires in runs of one page ([`NetPages::runs`]).
+    pub(crate) fn runs_on(&self, page: usize) -> impl Iterator<Item = (&Net, &[(usize, std::ops::Range<usize>)])> {
         let nets = self.kept.nets.get_or_init(|| {
-            let mut on: HashMap<usize, Vec<usize>> = HashMap::new();
+            let mut out = NetPages::default();
             for (i, net) in self.nets.iter().enumerate() {
-                for w in &net.wires {
-                    let nets = on.entry(w.0).or_default();
+                let (mut runs, mut at) = (Vec::new(), 0);
+                for wires in net.wires.chunk_by(|a, b| a.0 == b.0) {
+                    runs.push((wires[0].0, at..at + wires.len()));
+                    at += wires.len();
+                    let nets = out.on.entry(wires[0].0).or_default();
                     if nets.last() != Some(&i) {
                         nets.push(i);
                     }
                 }
+                out.runs.push(runs);
             }
-            on
+            out
         });
-        nets.get(&page).into_iter().flatten().map(|&i| &self.nets[i])
+        nets.on.get(&page).into_iter().flatten().map(|&i| (&self.nets[i], nets.runs[i].as_slice()))
     }
 
     /// The definition points on the wires of the nets on the page of index `page`, to read the numbers of
     /// these nets with ([`crate::wirenum::number_in`]).
     pub fn points_on<'a>(&self, prj: &'a Project, page: usize) -> crate::model::connection::Index<'a> {
-        crate::model::connection::Index::of_wires(prj, &self.kept.pages, self.nets_on(page).flat_map(|n| n.wires.iter().copied()))
+        crate::model::connection::Index::of_wires(prj, &self.kept.pages, self.runs_on(page).flat_map(|(net, runs)| runs.iter().map(|(page, at)| (*page, &net.wires[at.clone()]))))
     }
 
-    /// Whether a page `net` has wires on holds a wire that sets a colour, a cross-section or a connection class.
-    pub(crate) fn may_set_values(&self, prj: &Project, net: &Net) -> bool {
-        let mut last = None;
-        net.wires.iter().any(|w| last.replace(w.0) != Some(w.0) && self.kept.pages.of(prj, w.0).is_none_or(|p| p.sets_values))
+    /// Whether the page of index `page` holds a wire that sets a colour, a cross-section or a connection class.
+    pub(crate) fn may_set_values(&self, prj: &Project, page: usize) -> bool {
+        self.kept.pages.of(prj, page).is_none_or(|p| p.sets_values)
     }
 
     pub fn net_of_wire(&self, id: u64) -> Option<&Net> {

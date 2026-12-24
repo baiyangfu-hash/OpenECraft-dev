@@ -808,25 +808,35 @@ fn drawn(kind: ObjectKind) -> bool {
 }
 
 /// Applies `ops` in their order and gives the error of the first that fails and its index; the ones before it
-/// stay applied. The objects of the changes that follow each other are looked for together, in one walk over the
-/// pages ([`homes`]): a drag changes a few objects in every frame.
+/// stay applied. The objects the ops change are looked for together, in one walk over the pages ([`homes`]): a
+/// drag changes a few objects in every frame.
 pub(super) fn apply_all(p: &mut Project, ops: &[Op]) -> Option<(usize, EngineError)> {
     let changed = |op: &Op| if let Op::Typed(t) = op { t.changed_object() } else { None };
-    let (mut at, mut run, mut home) = (0, 0, HashMap::new());
-    while let Some(op) = ops.get(at) {
-        if at >= run {
-            let ids: BTreeSet<u64> = ops[at..].iter().map_while(changed).collect();
-            run = at + ops[at..].iter().take_while(|op| changed(op).is_some()).count();
-            home = homes(p, &ids);
-        }
-        let done = match (op, changed(op).and_then(|id| home.get(&id))) {
-            (Op::Typed(t), Some(&page)) => t.apply_on(p, page),
-            _ => op.apply(p),
+    let mut home: Option<HashMap<u64, usize>> = None;
+    for (at, op) in ops.iter().enumerate() {
+        let done = match (op, changed(op)) {
+            (Op::Typed(t), Some(id)) => {
+                let home = home.get_or_insert_with(|| homes(p, &ops[at..].iter().filter_map(changed).collect()));
+                match home.get(&id) {
+                    Some(&page) => t.apply_on(p, page),
+                    None => t.apply(p),
+                }
+            }
+            _ => {
+                // An op that adds, takes or moves an object says nothing about the others; the counter of ids about none.
+                match op {
+                    Op::Typed(t @ (TypedOp::Create { .. } | TypedOp::Delete { .. } | TypedOp::Move { .. } | TypedOp::Reorder { .. })) if super::op::on_page(op) => {
+                        home.iter_mut().for_each(|home| t.objects().iter().for_each(|id| _ = home.remove(id)));
+                    }
+                    Op::Typed(TypedOp::SetField { after, .. }) if after.name() == "next_id" => {}
+                    _ => home = None,
+                }
+                op.apply(p)
+            }
         };
         if let Err(e) = done {
             return Some((at, e));
         }
-        at += 1;
     }
     None
 }

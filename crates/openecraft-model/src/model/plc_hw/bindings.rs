@@ -30,12 +30,13 @@ pub fn group(symbol:&SymbolInst,index:usize)->Option<(String,String)> {
 
 /// The representations on analysed pages, counting linked module channels once.
 pub fn placed(prj:&Project)->Vec<(usize,usize,usize)> {
-    placed_for(prj,None)
+    placed_for(prj,None,None)
 }
 
-pub fn placed_for(prj:&Project,tag:Option<&str>)->Vec<(usize,usize,usize)> {
+/// [`placed`] of the symbols with the tag `tag`, read from the pages `on`, when given.
+pub fn placed_for(prj:&Project,tag:Option<&str>,on:Option<&[usize]>)->Vec<(usize,usize,usize)> {
     let mut result=Vec::new();let mut groups=std::collections::BTreeMap::new();
-    for (pi,page) in prj.pages.iter().enumerate().filter(|(_,p)|prj.analysed(p)) {
+    for (pi,page) in crate::parts::pages_on(prj,on).filter(|(_,p)|prj.analysed(p)) {
         for (si,s) in page.symbols.iter().enumerate().filter(|(_,s)|tag.is_none_or(|tag|s.tag==tag)) {
             let Some(def)=prj.symbol(&s.sym).filter(|d|!matches!(s.func(d),crate::symbols::Func::Overview|crate::symbols::Func::Graphic)) else {continue;};
             for index in 0..def.plc_channels.len() {

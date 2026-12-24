@@ -129,22 +129,19 @@ impl<'a> Index<'a> {
         Index { points: map, unnumbered: false }
     }
 
-    /// The points of the wires `wires` (page index, wire ID) alone, for the connections that hold them, from what
-    /// `kept` keeps of their pages.
-    pub fn of_wires(prj: &'a Project, kept: &KeptPages, wires: impl IntoIterator<Item = (usize, u64)>) -> Self {
+    /// The points of the wires `runs` (page index, wires of that page as in a net) alone, for the connections that
+    /// hold them, from what `kept` keeps of their pages.
+    pub fn of_wires<'n>(prj: &'a Project, kept: &KeptPages, runs: impl IntoIterator<Item = (usize, &'n [(usize, u64)])>) -> Self {
         let mut out = Index { points: HashMap::new(), unnumbered: true };
-        let mut last: Option<(usize, Arc<PageWires>)> = None;
-        for (pi, id) in wires {
-            if last.as_ref().is_none_or(|(page, _)| *page != pi) {
-                let Some(page) = kept.of(prj, pi) else { continue };
-                out.unnumbered &= !page.numbered;
-                last = Some((pi, page));
-            }
-            let Some((_, page)) = &last else { continue };
-            let on = page.points[page.points.partition_point(|(line, _)| *line < id)..].iter().take_while(|(line, _)| *line == id);
-            let found: Vec<&ConnDef> = on.map(|(_, i)| &prj.pages[pi].conn_defs[*i]).collect();
-            if !found.is_empty() {
-                out.points.insert((pi, id), found);
+        for (pi, wires) in runs {
+            let Some(page) = kept.of(prj, pi) else { continue };
+            out.unnumbered &= !page.numbered;
+            for (_, id) in wires.iter().filter(|_| !page.points.is_empty()) {
+                let on = page.points[page.points.partition_point(|(line, _)| line < id)..].iter().take_while(|(line, _)| line == id);
+                let found: Vec<&ConnDef> = on.map(|(_, i)| &prj.pages[pi].conn_defs[*i]).collect();
+                if !found.is_empty() {
+                    out.points.insert((pi, *id), found);
+                }
             }
         }
         out

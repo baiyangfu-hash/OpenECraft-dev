@@ -135,7 +135,7 @@ pub fn color_code_uses(prj: &Project, code: &str) -> usize {
 pub fn wire_colors(prj: &Project, nl: &Netlist, open: &Netlist, page: Option<usize>) -> HashMap<u64, String> {
     let mut passed = HashMap::new();
     let values: Vec<_> = match page {
-        Some(page) => open.nets_on(page).flat_map(|net| values_on(prj, nl, open, net, page, &mut passed)).collect(),
+        Some(page) => open.runs_on(page).flat_map(|(net, runs)| values_on(prj, nl, open, (net, runs), page, &mut passed)).collect(),
         None => open.nets.iter().filter(|n| !n.wires.is_empty()).flat_map(|net| net_values(prj, nl, net, &mut passed)).collect(),
     };
     values.into_iter().filter(|(_, p)| !p.color.is_empty()).map(|(id, p)| (id, p.color)).collect()
@@ -152,12 +152,13 @@ pub fn net_values(prj: &Project, nl: &Netlist, net: &Net, passed: &mut HashMap<u
 }
 
 /// [`net_values`] of the wires on the page `page` only: a potential has wires on every page. While no wire of its
-/// pages sets a value, its colour comes from the potential and the project, and only the wires shown are read.
-fn values_on(prj: &Project, nl: &Netlist, open: &Netlist, net: &Net, page: usize, passed: &mut HashMap<usize, Option<String>>) -> Vec<(u64, WireProps)> {
-    if open.may_set_values(prj, net) {
+/// pages (`runs`, [`Netlist::runs_on`]) sets a value, its colour comes from the potential and the project, and only the
+/// wires shown are read.
+fn values_on(prj: &Project, nl: &Netlist, open: &Netlist, (net, runs): (&Net, &[(usize, std::ops::Range<usize>)]), page: usize, passed: &mut HashMap<usize, Option<String>>) -> Vec<(u64, WireProps)> {
+    if runs.iter().any(|(page, _)| open.may_set_values(prj, *page)) {
         return values_of(prj, nl, net, Some(page), passed);
     }
-    let shown: Vec<(usize, u64)> = net.wires.iter().filter(|w| w.0 == page).copied().collect();
+    let shown: Vec<(usize, u64)> = runs.iter().filter(|(on, _)| *on == page).flat_map(|(_, at)| net.wires[at.clone()].iter().copied()).collect();
     let base = connection_props(prj, nl, net, &[], passed);
     crate::wirenum::found(prj, &shown).map(|w| (w.id, own_props(prj, w, base.clone()))).collect()
 }
