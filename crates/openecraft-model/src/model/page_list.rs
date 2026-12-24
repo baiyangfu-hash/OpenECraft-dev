@@ -76,6 +76,11 @@ impl PageList {
         }
     }
 
+    /// Puts `page` at `at` and gives the page that was there.
+    pub fn replace(&mut self, at: usize, page: Arc<Page>) -> Arc<Page> {
+        std::mem::replace(&mut self.0[at], page)
+    }
+
     pub fn pop(&mut self) -> Option<Page> {
         self.0.pop().map(Arc::unwrap_or_clone)
     }

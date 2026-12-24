@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::model::*;
 
 use super::object::{PropRef, TypedOp, PROJECT};
+use super::page_ids::PageIds;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -345,6 +346,16 @@ fn touched(ops: &[Op]) -> HashSet<u64> {
     ops.iter().filter_map(|op| if let Op::Typed(t) = op { Some(t.objects()) } else { None }).flatten().collect()
 }
 
+/// Whether `op` sets the counter of ids, which names nothing in the project.
+pub(super) fn is_id_counter(op: &Op) -> bool {
+    matches!(op, Op::Typed(TypedOp::SetField { after, .. }) if after.name() == "next_id")
+}
+
+/// Applies `ops` with `apply` up to the first that fails, and gives its index and error.
+fn first_error(ops: &[Op], mut apply: impl FnMut(&Op) -> Result<(), EngineError>) -> Option<(usize, EngineError)> {
+    ops.iter().enumerate().find_map(|(i, op)| apply(op).err().map(|e| (i, e)))
+}
+
 impl Project {
     /// Binds the symbols whose text the ops `ops` of a step set and that show a tag they gave another id
     /// to the device it names now ([`renamed`]): one walk over the symbols, however many devices the step renamed.
@@ -359,14 +370,34 @@ impl Project {
     /// the texts of the devices only now. The counter of ids asks for that only where a page the ops name is
     /// not settled.
     pub fn apply_step(&mut self, ops: &[Op]) -> Result<(), EngineError> {
-        let failed = super::object::apply_all(self, ops);
+        let failed = first_error(ops, |op| op.apply(self));
+        self.end_step(ops, failed)
+    }
+
+    /// [`Project::apply_step`] that searches the pages of the step alone where `ids`, kept by the caller from step to
+    /// step, says that no other page has to do with it.
+    pub fn apply_step_on(&mut self, ops: &[Op], ids: &mut PageIds) -> Result<(), EngineError> {
+        let Some(on) = ids.pages_of_step(self, ops) else { return self.apply_step(ops) };
+        // The pages of the step in a project of their own, with what an op on them reads beside them.
+        let blank = Arc::new(Page::default());
+        let pages = on.iter().map(|&i| self.pages.replace(i, blank.clone())).collect();
+        let mut part = Project { pages, names: std::mem::take(&mut self.names), ..Default::default() };
+        let failed = first_error(ops, |op| op.apply(if is_id_counter(op) { &mut *self } else { &mut part }));
+        self.names = part.names;
+        for (i, page) in on.into_iter().zip(part.pages.drain(..)) {
+            self.pages.replace(i, page);
+        }
+        self.end_step(ops, failed)
+    }
+
+    /// Ends a step whose ops are applied up to the one that failed, if any ([`Project::apply_step`]).
+    fn end_step(&mut self, ops: &[Op], failed: Option<(usize, EngineError)>) -> Result<(), EngineError> {
         let back: Vec<Op> = failed.as_ref().map_or_else(Vec::new, |(i, _)| ops[..*i].iter().rev().map(Op::inverse).collect());
         back.iter().for_each(|o| _ = o.apply(self));
         let done = if failed.is_some() { &back[..] } else { ops };
         self.bind_step(done);
         // The counter of ids names no device: with it (a drag that splits a wire) the pages of the ops alone are looked at.
-        let counter = |op: &Op| matches!(op, Op::Typed(TypedOp::SetField { after, .. }) if after.name() == "next_id");
-        let settled = done.iter().all(on_page) || done.iter().all(|op| on_page(op) || counter(op)) && self.pages_settled(&touched(done));
+        let settled = done.iter().all(on_page) || done.iter().all(|op| on_page(op) || is_id_counter(op)) && self.pages_settled(&touched(done));
         if !settled {
             self.settle_device_refs();
         }

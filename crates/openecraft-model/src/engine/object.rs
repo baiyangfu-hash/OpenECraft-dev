@@ -4,14 +4,13 @@
 //! a new kind or property is a new variant.
 
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeSet, HashMap};
 
 use crate::geom::P;
 use crate::model::records::Record;
 use crate::model::structure_levels::RenameError;
 use crate::model::*;
 
-use super::op::{EngineError, FieldValue, Op};
+use super::op::{EngineError, FieldValue};
 
 /// The parent of a page: the project itself.
 pub const PROJECT: u64 = 0;
@@ -170,22 +169,6 @@ macro_rules! page_objects {
                 return Err(e);
             }
             Ok(())
-        }
-
-        /// Puts `after` in the place of `before`, the only object of its id, on the page `pg` that holds it: what
-        /// taking `before` out and putting `after` in gives.
-        fn replace_on(pages: &mut PageList, page: usize, before: &Object, after: &Object) -> Result<(), EngineError> {
-            let stale = || EngineError::Stale(format!("object {}", before.id()));
-            let pg = &pages[page];
-            match (before, after) {
-                $((Object::$V(b), Object::$V(a)) => {
-                    readable(pg, ObjectKind::$V)?;
-                    let at = pg.$($get)+.iter().position(|x| *x == **b).ok_or_else(stale)?;
-                    pages[page].$($put)+[at] = (**a).clone();
-                    Ok(())
-                })*
-                _ => Err(stale()),
-            }
         }
 
         /// Gives `to` the objects of `from` (all that page_ops looks at); the drawn ones of a
@@ -429,18 +412,15 @@ impl PropRef {
         if self.kind() == ObjectKind::Page {
             return Some(self.of_page(p.pages.iter().find(|x| x.id == id)?));
         }
-        Some(self.of_symbol(p.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.id == id)?))
-    }
-
-    fn of_symbol(self, s: &SymbolInst) -> Value {
-        match self {
+        let s = p.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.id == id)?;
+        Some(match self {
             PropRef::SymbolTag => Value::Text(s.tag.clone()),
             PropRef::SymbolLabel => Value::Text(s.label.clone()),
             PropRef::SymbolFunctionText => Value::Text(s.function_text.clone()),
             PropRef::SymbolPos => Value::Pos(s.pos),
             PropRef::SymbolRot => Value::Quarters(s.rot),
             _ => Value::Flag(s.mirror),
-        }
+        })
     }
 
     /// Sets a page field; the kind of `v` must be the property's.
@@ -473,17 +453,13 @@ impl PropRef {
 
     /// Sets the value; the kind of `v` must be the property's.
     pub(super) fn set(self, p: &mut Project, id: u64, v: &Value) -> Result<(), EngineError> {
+        let wrong = || EngineError::Invalid(format!("{self:?} cannot hold {v:?}"));
         if self.kind() == ObjectKind::Page {
             let pg = p.pages.iter_mut().find(|x| x.id == id).ok_or(EngineError::Missing(id))?;
             return self.set_page(pg, v);
         }
         let names = &p.names;
         let s = p.pages.iter_mut().filter(|pg| pg.symbols.iter().any(|s| s.id == id)).flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id).ok_or(EngineError::Missing(id))?;
-        self.set_symbol(s, names, v)
-    }
-
-    fn set_symbol(self, s: &mut SymbolInst, names: &crate::model::name_table::NameTable, v: &Value) -> Result<(), EngineError> {
-        let wrong = || EngineError::Invalid(format!("{self:?} cannot hold {v:?}"));
         match (self, v) {
             (PropRef::SymbolTag, Value::Text(t)) => {
                 s.set_tag(t.clone());
@@ -653,32 +629,6 @@ impl TypedOp {
         }
     }
 
-    /// The object that is not a page whose values the op changes; such an op leaves every id where it is.
-    fn changed_object(&self) -> Option<u64> {
-        match self {
-            TypedOp::SetProp { object, prop, .. } if prop.kind() != ObjectKind::Page => Some(*object),
-            TypedOp::Update { object, before, .. } if before.kind() != ObjectKind::Page => Some(*object),
-            _ => None,
-        }
-    }
-
-    /// [`TypedOp::apply`] of an op whose object ([`TypedOp::changed_object`]) only the page of index `page`
-    /// holds ([`homes`]): the other pages are not searched.
-    fn apply_on(&self, p: &mut Project, page: usize) -> Result<(), EngineError> {
-        match self {
-            TypedOp::SetProp { object, prop, before, after, .. } => {
-                let now = p.pages[page].symbols.iter().find(|s| s.id == *object).map(|s| prop.of_symbol(s)).ok_or(EngineError::Missing(*object))?;
-                if now != *before {
-                    return Err(EngineError::Stale(format!("{prop:?} of object {object}")));
-                }
-                let s = p.pages[page].symbols.iter_mut().find(|s| s.id == *object).ok_or(EngineError::Missing(*object))?;
-                prop.set_symbol(s, &p.names, after)
-            }
-            TypedOp::Update { object, before, after, .. } if before.id() == *object && after.id() == *object && before.kind() == after.kind() => replace_on(&mut p.pages, page, before, after),
-            _ => self.apply(p),
-        }
-    }
-
     pub fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
         match self {
             TypedOp::Create { at, object } => insert(p, *at, object),
@@ -805,63 +755,6 @@ impl TypedOp {
 /// drawing does not hold the id ([`Page::may_hold_drawn`]) instead of loading it.
 fn drawn(kind: ObjectKind) -> bool {
     matches!(kind, ObjectKind::Shape | ObjectKind::Dimension | ObjectKind::Image | ObjectKind::RefDrawing)
-}
-
-/// Applies `ops` in their order and gives the error of the first that fails and its index; the ones before it
-/// stay applied. The objects the ops change are looked for together, in one walk over the pages ([`homes`]): a
-/// drag changes a few objects in every frame.
-pub(super) fn apply_all(p: &mut Project, ops: &[Op]) -> Option<(usize, EngineError)> {
-    let changed = |op: &Op| if let Op::Typed(t) = op { t.changed_object() } else { None };
-    let mut home: Option<HashMap<u64, usize>> = None;
-    for (at, op) in ops.iter().enumerate() {
-        let done = match (op, changed(op)) {
-            (Op::Typed(t), Some(id)) => {
-                let home = home.get_or_insert_with(|| homes(p, &ops[at..].iter().filter_map(changed).collect()));
-                match home.get(&id) {
-                    Some(&page) => t.apply_on(p, page),
-                    None => t.apply(p),
-                }
-            }
-            _ => {
-                // An op that adds, takes or moves an object says nothing about the others; the counter of ids about none.
-                match op {
-                    Op::Typed(t @ (TypedOp::Create { .. } | TypedOp::Delete { .. } | TypedOp::Move { .. } | TypedOp::Reorder { .. })) if super::op::on_page(op) => {
-                        home.iter_mut().for_each(|home| t.objects().iter().for_each(|id| _ = home.remove(id)));
-                    }
-                    Op::Typed(TypedOp::SetField { after, .. }) if after.name() == "next_id" => {}
-                    _ => home = None,
-                }
-                op.apply(p)
-            }
-        };
-        if let Err(e) = done {
-            return Some((at, e));
-        }
-    }
-    None
-}
-
-/// The index of the page of each of the objects `ids`, for those held exactly once in the project; left out are the ids
-/// of pages and what a drawing not loaded may hold. None where ids of pages repeat.
-fn homes(p: &Project, ids: &BTreeSet<u64>) -> HashMap<u64, usize> {
-    let mut pages: Vec<u64> = p.pages.iter().map(|pg| pg.id).collect();
-    pages.sort_unstable();
-    if ids.is_empty() || pages.windows(2).any(|w| w[0] == w[1]) {
-        return HashMap::new();
-    }
-    // None: held more than once, or not known without loading a drawing.
-    let mut found: HashMap<u64, Option<usize>> = HashMap::new();
-    for (i, pg) in p.pages.iter().enumerate() {
-        let loaded = objects_on(pg, |_, id| {
-            if ids.contains(&id) {
-                found.entry(id).and_modify(|home| *home = None).or_insert(Some(i));
-            }
-        });
-        if !loaded {
-            found.extend(ids.iter().filter(|id| pg.may_hold_drawn(**id)).map(|id| (*id, None)));
-        }
-    }
-    found.into_iter().filter_map(|(id, home)| Some((id, home.filter(|_| pages.binary_search(&id).is_err())?))).collect()
 }
 
 /// Refuses a change of an object drawn on a page whose graphics file cannot be read: the file is

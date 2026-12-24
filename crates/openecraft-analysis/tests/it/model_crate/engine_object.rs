@@ -6,7 +6,7 @@ use openecraft_core::geom::P;
 use openecraft_core::model::structure_levels::RenameError;
 use openecraft_core::model::*;
 use openecraft_core::engine::op::{EngineError, FieldValue};
-use openecraft_core::engine::Op;
+use openecraft_core::engine::{Op, PageIds};
 use openecraft_core::geom::p;
 use openecraft_core::testkit::Kit;
 
@@ -599,6 +599,8 @@ fn one_by_one(prj: &mut Project, ops: &[Op]) -> Option<(usize, EngineError)> {
 
 #[test]
 fn a_step_does_what_its_ops_do_one_after_the_other() {
+    // Kept over all the projects: what it says of a page holds for that page alone.
+    let mut ids = PageIds::default();
     for seed in 1..40u64 {
         let mut prj = project(seed);
         let mut rng = Rng(seed * 104_729);
@@ -614,13 +616,13 @@ fn a_step_does_what_its_ops_do_one_after_the_other() {
                 ops.push(Op::Typed(op));
             }
             let (before, mut step) = (prj.clone(), prj.clone());
-            step.apply_step(&ops).unwrap_or_else(|e| panic!("seed {seed}: {ops:?}: {e}"));
+            step.apply_step_on(&ops, &mut ids).unwrap_or_else(|e| panic!("seed {seed}: {ops:?}: {e}"));
             assert_eq!(step.pages, there.pages, "seed {seed}: {ops:?}");
             // The first op a second time: mostly stale, and refused with the same error as alone.
             let again: Vec<Op> = ops.iter().chain(&ops[..1]).cloned().collect();
             let alone = one_by_one(&mut before.clone(), &again).map(|(_, e)| e);
             let mut refused = before.clone();
-            assert_eq!(refused.apply_step(&again).err(), alone, "seed {seed}: {again:?}");
+            assert_eq!(refused.apply_step_on(&again, &mut ids).err(), alone, "seed {seed}: {again:?}");
             if alone.is_some() {
                 assert_eq!(refused, before, "seed {seed}: a refused step changes nothing");
             }
@@ -632,6 +634,7 @@ fn a_step_does_what_its_ops_do_one_after_the_other() {
 #[test]
 fn a_step_changes_every_kind_of_object_in_its_place_and_refuses_what_is_not_there() {
     let prj = openecraft_core::sample::demo_project();
+    let mut ids = PageIds::default();
     let mut kinds = std::collections::HashSet::new();
     for pg in &prj.pages {
         let mut objects = Vec::new();
@@ -646,7 +649,7 @@ fn a_step_changes_every_kind_of_object_in_its_place_and_refuses_what_is_not_ther
             let wire = Object::Wire(Box::new(Wire { id, a: p(1.0, 2.0), ..Default::default() }));
             for op in [update(&object, &object), update(&wire, &wire), update(&object, &wire)] {
                 let (mut step, mut alone) = (prj.clone(), prj.clone());
-                assert_eq!(step.apply_step(std::slice::from_ref(&op)).err(), op.apply(&mut alone).err(), "{op:?}");
+                assert_eq!(step.apply_step_on(std::slice::from_ref(&op), &mut ids).err(), op.apply(&mut alone).err(), "{op:?}");
                 assert_eq!(step, alone, "{op:?}");
             }
         }
@@ -656,6 +659,7 @@ fn a_step_changes_every_kind_of_object_in_its_place_and_refuses_what_is_not_ther
 
 #[test]
 fn a_step_refuses_a_change_of_an_id_held_twice_as_its_op_does() {
+    let mut ids = PageIds::default();
     let mut prj = project(3);
     let (pi, text) = prj.pages.iter().enumerate().find_map(|(i, pg)| pg.texts.first().map(|t| (i, t.clone()))).expect("a text");
     let other = (pi + 1) % prj.pages.len();
@@ -663,14 +667,15 @@ fn a_step_refuses_a_change_of_an_id_held_twice_as_its_op_does() {
     let op = Op::Typed(TypedOp::Update { object: text.id, page: prj.pages[pi].id, before: Object::Text(Box::new(text.clone())), after: Object::Text(Box::new(after)) });
     prj.pages[other].symbols.push(SymbolInst { id: text.id, ..Default::default() });
     let before = prj.clone();
-    assert_eq!(prj.clone().apply_step(std::slice::from_ref(&op)).err(), op.apply(&mut before.clone()).err());
-    assert!(matches!(prj.apply_step(&[op]), Err(EngineError::Invalid(_))));
+    assert_eq!(prj.clone().apply_step_on(std::slice::from_ref(&op), &mut ids).err(), op.apply(&mut before.clone()).err());
+    assert!(matches!(prj.apply_step_on(&[op], &mut ids), Err(EngineError::Invalid(_))));
     assert_eq!(prj, before);
 }
 
 #[test]
 fn a_step_that_takes_an_id_settles_the_devices_only_where_its_pages_need_it() {
     use openecraft_core::engine::stats;
+    let mut ids = PageIds::default();
     let mut prj = project(5);
     prj.sync_device_ids();
     let page = prj.pages[0].id;
@@ -679,13 +684,13 @@ fn a_step_that_takes_an_id_settles_the_devices_only_where_its_pages_need_it() {
     let wire = Object::Wire(Box::new(Wire { id: prj.next_id, a: p(1.0, 2.0), b: p(3.0, 2.0), ..Default::default() }));
     let ops = [Op::Typed(TypedOp::create(&prj, page, wire)), counter(&prj)];
     stats::reset();
-    prj.apply_step(&ops).unwrap();
+    prj.apply_step_on(&ops, &mut ids).unwrap();
     assert_eq!(stats::counts().refs_settled, 0, "no walk of the project");
     // A symbol with the tag of a device that names it by text only is bound to it.
     let (tag, id) = prj.names.iter().next().map(|(t, id)| (t.clone(), *id)).expect("a device");
     let symbol = Object::Symbol(Box::new(SymbolInst { id: prj.next_id, sym: "cb1".into(), tag, ..Default::default() }));
     let ops = [Op::Typed(TypedOp::create(&prj, page, symbol)), counter(&prj)];
-    prj.apply_step(&ops).unwrap();
+    prj.apply_step_on(&ops, &mut ids).unwrap();
     assert_eq!(prj.pages[0].symbols.last().unwrap().device.id(), Some(id));
     assert_eq!(stats::counts().refs_settled, 1);
 }
