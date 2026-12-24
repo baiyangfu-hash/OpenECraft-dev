@@ -340,6 +340,11 @@ pub fn on_page(op: &Op) -> bool {
     }
 }
 
+/// The ids of the objects and pages the typed ops of `ops` name.
+fn touched(ops: &[Op]) -> HashSet<u64> {
+    ops.iter().filter_map(|op| if let Op::Typed(t) = op { Some(t.objects()) } else { None }).flatten().collect()
+}
+
 impl Project {
     /// Binds the symbols whose text the ops `ops` of a step set and that show a tag they gave another id
     /// to the device it names now ([`renamed`]): one walk over the symbols, however many devices the step renamed.
@@ -351,14 +356,18 @@ impl Project {
     /// Applies the ops of a step in order; when one fails, takes back the earlier ones (an op that
     /// fails has changed nothing). Either way the symbols are then bound ([`Project::bind_step`]) and,
     /// where an op reached beyond the pages, settled: whole fields that came back one by one agree on
-    /// the texts of the devices only now.
+    /// the texts of the devices only now. The counter of ids asks for that only where a page the ops name is
+    /// not settled.
     pub fn apply_step(&mut self, ops: &[Op]) -> Result<(), EngineError> {
-        let failed = ops.iter().enumerate().find_map(|(i, op)| op.apply(self).err().map(|e| (i, e)));
+        let failed = super::object::apply_all(self, ops);
         let back: Vec<Op> = failed.as_ref().map_or_else(Vec::new, |(i, _)| ops[..*i].iter().rev().map(Op::inverse).collect());
         back.iter().for_each(|o| _ = o.apply(self));
         let done = if failed.is_some() { &back[..] } else { ops };
         self.bind_step(done);
-        if !done.iter().all(on_page) {
+        // The counter of ids names no device: with it (a drag that splits a wire) the pages of the ops alone are looked at.
+        let counter = |op: &Op| matches!(op, Op::Typed(TypedOp::SetField { after, .. }) if after.name() == "next_id");
+        let settled = done.iter().all(on_page) || done.iter().all(|op| on_page(op) || counter(op)) && self.pages_settled(&touched(done));
+        if !settled {
             self.settle_device_refs();
         }
         failed.map_or(Ok(()), |(_, e)| Err(e))

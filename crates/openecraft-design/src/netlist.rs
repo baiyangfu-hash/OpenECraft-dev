@@ -17,10 +17,11 @@ use crate::geom::P;
 use crate::device_boxes;
 use crate::model::{Page, Project, SymbolInst};
 pub use crate::model::connection::ConnectionKey;
+use crate::model::connection::KeptPages;
 use crate::symbols::{Func, SymbolDef};
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// The function property naming the connection points of a symbol left free on purpose
 /// (designations separated by spaces): they are not reported as open.
@@ -74,6 +75,28 @@ pub struct Netlist {
     pub connection_point_net: HashMap<(u64, usize), usize>,
     /// (symbol id, pin index) of pins that touch nothing else.
     pub unconnected: Vec<(usize, u64, usize)>,
+    kept: Kept,
+}
+
+/// What drawing a page looks up in a netlist in every frame, made at the first use and dropped with the netlist. A
+/// copy of the netlist starts without it, and it takes no part in `==`.
+#[derive(Default)]
+struct Kept {
+    /// The indices of the nets with wires on each page ([`Netlist::nets_on`]).
+    nets: OnceLock<HashMap<usize, Vec<usize>>>,
+    pages: KeptPages,
+}
+
+impl Clone for Kept {
+    fn clone(&self) -> Kept {
+        Kept::default()
+    }
+}
+
+impl PartialEq for Kept {
+    fn eq(&self, _: &Kept) -> bool {
+        true
+    }
 }
 
 struct Uf {
@@ -602,6 +625,35 @@ impl Netlist {
         nl
     }
 
+    /// The nets with a wire on the page of index `page`, in their order.
+    pub fn nets_on(&self, page: usize) -> impl Iterator<Item = &Net> {
+        let nets = self.kept.nets.get_or_init(|| {
+            let mut on: HashMap<usize, Vec<usize>> = HashMap::new();
+            for (i, net) in self.nets.iter().enumerate() {
+                for w in &net.wires {
+                    let nets = on.entry(w.0).or_default();
+                    if nets.last() != Some(&i) {
+                        nets.push(i);
+                    }
+                }
+            }
+            on
+        });
+        nets.get(&page).into_iter().flatten().map(|&i| &self.nets[i])
+    }
+
+    /// The definition points on the wires of the nets on the page of index `page`, to read the numbers of
+    /// these nets with ([`crate::wirenum::number_in`]).
+    pub fn points_on<'a>(&self, prj: &'a Project, page: usize) -> crate::model::connection::Index<'a> {
+        crate::model::connection::Index::of_wires(prj, &self.kept.pages, self.nets_on(page).flat_map(|n| n.wires.iter().copied()))
+    }
+
+    /// Whether a page `net` has wires on holds a wire that sets a colour, a cross-section or a connection class.
+    pub(crate) fn may_set_values(&self, prj: &Project, net: &Net) -> bool {
+        let mut last = None;
+        net.wires.iter().any(|w| last.replace(w.0) != Some(w.0) && self.kept.pages.of(prj, w.0).is_none_or(|p| p.sets_values))
+    }
+
     pub fn net_of_wire(&self, id: u64) -> Option<&Net> {
         self.wire_net.get(&id).map(|&i| &self.nets[i])
     }
@@ -727,8 +779,8 @@ pub fn wire_cores(connections: &[Connection]) -> WireCores<'_> {
     wire_cores_where(connections, |_| true)
 }
 
-/// [`wire_cores`] of the wires of page `pi` alone, for what draws one page: the wires of the
-/// other pages are not looked up.
+/// [`wire_cores`] of the wires of page `pi` alone: the wires of the other pages are not looked up. What draws a
+/// page asks its analysis, which keeps them.
 pub fn wire_cores_on_page(connections: &[Connection], pi: usize) -> WireCores<'_> {
     wire_cores_where(connections, |page| page == pi)
 }

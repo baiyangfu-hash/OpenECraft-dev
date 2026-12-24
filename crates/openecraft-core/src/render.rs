@@ -153,7 +153,7 @@ fn drawing_of<'a>(page: &'a Page, opts: &Opts) -> Option<PageGraphics<'a>> {
 /// disk is read for the call and not kept loaded (`Page::with_graphics`, plan 3.27 / 3.3), so
 /// exporting every page of a project keeps no drawing in memory that was not there before.
 pub fn draw_page(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts) {
-    let cores = netlist::wire_cores_on_page(&an.connections, page_i);
+    let cores = an.wire_cores(page_i);
     let labels = core_labels_with_index(prj, idx, &cores, page_i);
     if opts.drawing_ready {
         return draw_page_with_core_labels(d, prj, idx, an, page_i, opts, (&labels, &cores));
@@ -1411,9 +1411,8 @@ fn cabled_wires<'a>(page: &'a Page, pi: usize, cores: &netlist::WireCores<'a>) -
 fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Netlist, &netlist::Netlist), page_i: usize, (labels, cores): CoreTexts<'_>, export: bool) {
     let page = &prj.pages[page_i];
     wire_labels::draw(d, prj, (nets, open), page_i, export);
-    let on_page: Vec<_> = open.nets.iter().filter(|n| n.wires.iter().any(|w| w.0 == page_i)).collect();
-    let points = crate::conndef::Index::new(prj, on_page.iter().flat_map(|n| n.wires.iter().map(|w| w.0)));
-    for net in on_page.into_iter().flat_map(|n| wirenum::units_of(prj, n)) {
+    let points = open.points_on(prj, page_i);
+    for net in open.nets_on(page_i).flat_map(|n| wirenum::units_of(prj, n)) {
         let Some(w) = wirenum::label_wire(page, page_i, &net) else { continue };
         d.item(Some(w.id));
         let number = wirenum::number_in(prj, &points, &net);

@@ -597,8 +597,15 @@ impl Project {
     /// device or cable decides the text of the holders bound to it, then every holder is bound by
     /// its text.
     pub fn settle_device_refs(&mut self) {
+        crate::engine::stats::settled_refs();
         self.refresh_device_tags();
         self.bind_devices();
+    }
+
+    /// Whether [`Project::settle_device_refs`] changes nothing on the pages with an id in `ids`.
+    pub(crate) fn pages_settled(&self, ids: &std::collections::HashSet<u64>) -> bool {
+        let cables = Cables::of(&self.cables);
+        self.pages.iter().filter(|pg| ids.contains(&pg.id)).all(|pg| page_settled(pg, &self.names, &cables))
     }
 
     /// Names what a file named by id (the store form of roadmap 2.2b PR 5) by the tags of the ids:
