@@ -785,10 +785,10 @@ fn connections_with(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(u
     let paths = paths::Paths::new(prj, open);
     let unread = Rows::new();
     let rows = if read { &paths.rows } else { &unread };
-    let pos = crate::panel::positions(&prj.layout);
+    let (pos, items) = (crate::panel::positions(&prj.layout), crate::panel::DeviceItems::new(&prj.layout));
     let points = crate::model::connection::Index::all(prj);
     let joints = crate::strips::Joints::new(prj);
-    let place = |p: PinRef| place_of(prj, &pos, &prj.pages[p.page].symbols[p.sym]);
+    let place = |p: PinRef| place_of(prj, &pos, &items, &prj.pages[p.page].symbols[p.sym]);
     let cx = Ctx { prj, nl, open, assigned: &assigned, tees: &tees, paths: &paths, points: &points, joints: &joints, place: &place, rows };
     let (mut out, mut passed) = (Vec::new(), HashMap::new());
     for (_, net) in open.nets.iter().enumerate().filter(|(i, n)| !n.fluid && keep(*i)) {
@@ -819,8 +819,8 @@ fn wires_by_page<'a>(wires: &[&'a crate::model::Wire], inside: &HashSet<(usize, 
 type Place = (usize, Option<u64>);
 
 /// The [`Place`] of symbol `s`: the only reader of the device table in [`connections`] (the part its symbols select).
-fn place_of(prj: &Project, pos: &[[f32; 3]], s: &crate::model::SymbolInst) -> Place {
-    match crate::panel::locate_symbol(prj, s) {
+fn place_of<'a>(prj: &'a Project, pos: &[[f32; 3]], items: &crate::panel::DeviceItems<'a>, s: &crate::model::SymbolInst) -> Place {
+    match items.locate(prj, s) {
         Some((e, it)) => match crate::panel::busbar_system(&prj.layout, pos, e, it) {
             Some((first, bar)) => (first, Some(bar)),
             None => (e, None),
@@ -930,7 +930,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             continue;
         }
         let from = own.as_ref().and_then(|v| v[i]).or(route.and(core_wire)).or_else(|| pair.iter().find_map(at_end)).or(core_wire);
-        let props = from.and_then(|w| values.get(&w.id).cloned()).unwrap_or_else(|| if scoped.is_some() { crate::potentials::props_of(prj, nl, physical) } else { net_props.get_or_init(|| crate::potentials::props_of(prj, nl, net)).clone() });
+        let props = from.and_then(|w| values.get(&w.id).cloned()).unwrap_or_else(|| if scoped.is_some() { crate::potentials::props_with(prj, nl, physical, passed) } else { net_props.get_or_init(|| crate::potentials::props_with(prj, nl, net, passed)).clone() });
         let props = match row {
             Some((cable, core)) => crate::potentials::core_props(prj, cable, core, from, props),
             None => props,

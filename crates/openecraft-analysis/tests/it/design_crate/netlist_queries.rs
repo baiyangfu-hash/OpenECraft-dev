@@ -746,6 +746,165 @@ fn a_net_whose_first_page_is_removed_or_moved_gets_another_owner() {
     assert!(legacy(&prj).2 == before);
 }
 
+/// A jumper from the first terminal of the strip `tag` to the last.
+fn link_terminals(prj: &mut Project, tag: &str) {
+    let on = openecraft_core::strips::terminals(prj, tag);
+    let link = openecraft_core::model::jumper_links::JumperLink::new(on[0].id, on.last().unwrap().id, Default::default());
+    prj.strips.entry(tag.into()).or_default().links.push(link);
+}
+
+/// The pages that own the nets of `prj` for which `f` holds.
+fn owners_where(prj: &Project, f: impl Fn(&Net) -> bool) -> HashSet<usize> {
+    Netlist::build(prj, false).nets.iter().filter(|n| !n.fluid && f(n)).map(owner).collect()
+}
+
+/// A symbol off its wires splits nets, which shifts the index and the made up name of every net after them: the other
+/// pages are not computed again.
+#[test]
+fn a_symbol_off_its_wires_computes_the_connections_of_its_nets_again() {
+    let mut prj = openecraft_core::sample::bench_project(40, 3);
+    let mut q = NetQueries::default();
+    assert_same(&prj, &mut q, "before");
+    let at = 21;
+    let si = prj.pages[at].symbols.iter().position(|s| s.tag.starts_with("-P")).unwrap();
+    let id = prj.pages[at].symbols[si].id;
+    let wires: HashSet<u64> = Netlist::build(&prj, false).nets.iter().filter(|n| n.pins.iter().any(|p| prj.pages[p.page].symbols[p.sym].id == id)).flat_map(|n| n.wires.iter().map(|w| w.1)).collect();
+    let touched = |prj: &Project| owners_where(prj, |n| n.wires.iter().any(|w| wires.contains(&w.1)) || n.pins.iter().any(|p| prj.pages[p.page].symbols[p.sym].id == id));
+    let before = legacy(&prj);
+    let mut owners = touched(&prj);
+    for (what, dx) in [("off its wires", 7.0), ("back", -7.0)] {
+        prj.pages[at].symbols[si].pos.x += dx;
+        owners.extend(touched(&prj));
+        let ran = q.recomputed("page_conns");
+        assert_same(&prj, &mut q, what);
+        let ran = q.recomputed("page_conns") - ran;
+        assert!(ran > 0 && ran <= owners.len(), "{what}: {ran} pages, the nets are on {owners:?}");
+        assert_eq!(q.entries(), fresh_entries(&prj), "{what}");
+    }
+    assert!(owners.len() < 5 && legacy(&prj) == before);
+}
+
+#[test]
+fn an_edit_of_a_cable_or_strip_computes_the_connections_that_read_it_again() {
+    let mut prj = openecraft_core::sample::bench_project(40, 3);
+    let mut q = NetQueries::default();
+    assert_same(&prj, &mut q, "before");
+    let tag = prj.cables.iter().map(|c| c.tag.clone()).find(|t| prj.pages.iter().any(|p| p.wires.iter().any(|w| w.cable == *t))).expect("a cable drawn on wires");
+    let drawn: HashSet<u64> = prj.pages.iter().flat_map(|p| &p.wires).filter(|w| w.cable == tag).map(|w| w.id).collect();
+    let owners = owners_where(&prj, |n| n.wires.iter().any(|w| drawn.contains(&w.1)));
+    let ran = q.recomputed("page_conns");
+    let mut after = prj.clone();
+    after.cables.iter_mut().find(|c| c.tag == tag).unwrap().cross_section = "50".into();
+    becomes_same(&mut prj, after, &mut q, "cross section");
+    let again = q.recomputed("page_conns") - ran;
+    assert!(again > 0 && again <= owners.len() && owners.len() < 5, "{again} pages, {tag} is on {owners:?}");
+
+    // Strips of several terminals, the one on the fewest pages of nets first.
+    let strips_of = |prj: &Project| {
+        let on = |tag: &str| -> HashSet<usize> {
+            let ids: HashSet<u64> = openecraft_core::strips::terminals(prj, tag).iter().map(|t| t.id).collect();
+            owners_where(prj, |n| n.pins.iter().any(|p| ids.contains(&prj.pages[p.page].symbols[p.sym].id)))
+        };
+        let tags: std::collections::BTreeSet<String> = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.clone()).filter(|t| openecraft_core::strips::terminals(prj, t).len() > 1).collect();
+        let mut strips: Vec<(HashSet<usize>, String)> = tags.into_iter().map(|t| (on(&t), t)).collect();
+        strips.sort_by_key(|(on, _)| on.len());
+        strips
+    };
+    let several = |prj: &Project| strips_of(prj).first().is_some_and(|(on, _)| on.len() < owners_where(prj, |_| true).len()) && strips_of(prj).len() > 1;
+    let mut prj = openecraft_core::sample::EXAMPLES.iter().map(|e| (e.build)()).find(several).expect("an example with two strips");
+    prj.strips.values_mut().for_each(|s| s.links.clear());
+    let mut q = NetQueries::default();
+    assert_same(&prj, &mut q, "strips");
+    let strips = strips_of(&prj);
+    let [(owners, strip), .., (_, other)] = &strips[..] else { panic!("two strips") };
+    let mut after = prj.clone();
+    let row = after.strips.entry(strip.clone()).or_default();
+    row.same_number = !row.same_number;
+    row.spares += 1;
+    let ran = q.recomputed("page_conns");
+    becomes_same(&mut prj, after, &mut q, "strip option");
+    assert_eq!(q.recomputed("page_conns"), ran, "strip option");
+    // The first joint of a project changes how the wires of every net are chained; the next one only those on it.
+    let mut after = prj.clone();
+    link_terminals(&mut after, other);
+    becomes_same(&mut prj, after, &mut q, "first jumper");
+    let ran = q.recomputed("page_conns");
+    let mut after = prj.clone();
+    link_terminals(&mut after, strip);
+    becomes_same(&mut prj, after, &mut q, "second jumper");
+    let again = q.recomputed("page_conns") - ran;
+    assert!(again > 0 && again <= owners.len() && owners.len() < owners_where(&prj, |_| true).len(), "{again} pages, {strip} is on {owners:?}");
+}
+
+/// Edits of what the queries of the nets of a page read, each synced with its change set, some taken back.
+#[test]
+fn random_edits_of_pages_cables_and_strips_give_what_the_legacy_build_gives() {
+    let samples = openecraft_core::sample::EXAMPLES.iter().take(5).map(|e| (e.build)());
+    for (n, mut prj) in [k1_of_two_parts(), openecraft_core::sample::layout_bench_project(14, 5)].into_iter().chain(samples).enumerate() {
+        let mut q = NetQueries::default();
+        assert_same(&prj, &mut q, "before");
+        let mut seed: u64 = 23 + n as u64;
+        let mut next = |n: usize| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (seed >> 33) as usize % n.max(1)
+        };
+        let mut back = prj.clone();
+        for step in 0..40 {
+            let mut after = prj.clone();
+            let pi = next(after.pages.len());
+            let kind = next(12);
+            match kind {
+                0 | 1 if !after.pages[pi].symbols.is_empty() => {
+                    let si = next(after.pages[pi].symbols.len());
+                    after.pages[pi].symbols[si].pos.x += [7.0, 10.0, -20.0][next(3)];
+                }
+                2 if !after.pages[pi].wires.is_empty() => drop(after.pages[pi].wires.remove(next(prj.pages[pi].wires.len()))),
+                3 if !after.pages[pi].wires.is_empty() && !after.cables.is_empty() => {
+                    let (wi, tag) = (next(after.pages[pi].wires.len()), after.cables[next(prj.cables.len())].tag.clone());
+                    (after.pages[pi].wires[wi].cable, after.pages[pi].wires[wi].core) = (tag, "1".into());
+                }
+                4 if after.pages.iter().filter(|p| p.kind == PageKind::Schematic).count() > 2 => drop(after.pages.remove(pi)),
+                5 if after.pages.len() > 1 => {
+                    let page = after.pages.remove(pi);
+                    after.pages.insert(next(after.pages.len() + 1), page);
+                }
+                6 => {
+                    let mut page = Page::clone(&after.pages[pi]);
+                    page.id = after.new_id();
+                    page.symbols.iter_mut().for_each(|s| s.id = after.new_id());
+                    page.wires.iter_mut().for_each(|w| w.id = after.new_id());
+                    after.pages.insert(pi, page);
+                }
+                7 if !after.cables.is_empty() => {
+                    let ci = next(after.cables.len());
+                    match next(3) {
+                        0 => after.cables[ci].cross_section = "2.5".into(),
+                        1 => drop(after.cables.remove(ci)),
+                        _ => after.cables[ci].tag.push('x'),
+                    }
+                }
+                8 => {
+                    let strips: Vec<String> = after.pages[pi].symbols.iter().map(|s| s.tag.clone()).filter(|t| openecraft_core::strips::terminals(&after, t).len() > 1).collect();
+                    match strips.get(next(strips.len())) {
+                        Some(tag) => link_terminals(&mut after, tag),
+                        None => after.strips.values_mut().for_each(|s| s.links.clear()),
+                    }
+                }
+                9 if !after.layout.enclosures.is_empty() => {
+                    let ei = next(after.layout.enclosures.len());
+                    after.layout.enclosures[ei].items.pop();
+                }
+                _ => after = back.clone(),
+            }
+            back = prj.clone();
+            if after != prj {
+                becomes_same(&mut prj, after, &mut q, &format!("sample {n}, step {step}, kind {kind}, page {pi}"));
+            }
+        }
+        assert_eq!(q.entries(), fresh_entries(&prj), "sample {n}");
+    }
+}
+
 /// Parts added and removed, symbols moved and wires deleted at random, on several pages: the connections stay
 /// those of the whole build.
 #[test]
@@ -879,7 +1038,7 @@ fn an_edit_of_what_the_connections_do_not_read_computes_no_connections() {
     assert!(q.recomputed("page_conns") > ran[4], "cross section");
     let ran = q.recomputed("page_conns");
     let mut after = prj.clone();
-    after.strips.get_mut("-X1").unwrap().links.push(Default::default());
+    link_terminals(&mut after, "-X1");
     becomes_same(&mut prj, after, &mut q, "strip link");
     assert!(q.recomputed("page_conns") > ran, "strip link");
 }
