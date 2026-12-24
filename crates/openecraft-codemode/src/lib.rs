@@ -36,6 +36,11 @@ pub const FORBIDDEN_COMMANDS: &[&str] = &[
     "share_deny",
     "share_confirm_host",
     "branch_merge",
+    // Which programs of others run on this computer.
+    "plugin_install",
+    "plugin_list",
+    "plugin_update",
+    "plugin_uninstall",
 ];
 
 /// Returns `true` when `name` is barred from being called inside a `run_code` program.
