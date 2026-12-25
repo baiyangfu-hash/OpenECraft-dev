@@ -1,7 +1,8 @@
 use super::*;
 use crate::engine::op::FieldValue;
 use crate::engine::{Object, Place};
-use crate::model::{PageKind, TextItem, Wire};
+use crate::model::page_graphics::{Drawing, GraphicsSource};
+use crate::model::{PageKind, Shape, TextItem, Wire};
 
 fn wire(id: u64) -> Object {
     Object::Wire(Box::new(Wire { id, ..Default::default() }))
@@ -50,4 +51,37 @@ fn a_changed_page_is_read_again() {
     assert_eq!(ids.pages_of_step(&prj, &[create(200, 101)]), Some(vec![0]), "its page is gone");
     prj.pages[1].id = 200;
     assert_eq!(ids.pages_of_step(&prj, &[create(200, 400)]), None, "an id of a page there twice");
+}
+
+/// A graphics file with a shape of the id 500.
+struct OneShape;
+
+impl GraphicsSource for OneShape {
+    fn load(&self, _page: u64, hash: &str) -> Result<(Drawing, String), String> {
+        Ok((with_shape().graphics().to_drawing(), hash.to_string()))
+    }
+
+    fn holds(&self, _page: u64, _hash: &str) -> bool {
+        true
+    }
+}
+
+fn with_shape() -> Page {
+    let mut page = Page::default();
+    page.graphics_mut().shapes_mut().push(Shape { id: 500, ..Default::default() });
+    page
+}
+
+#[test]
+fn a_page_whose_drawing_was_loaded_since_is_read_again() {
+    let mut prj = three_pages();
+    prj.pages[2].put_on_disk(Arc::new(OneShape), "h".into(), with_shape().graphics().summary());
+    let mut ids = PageIds::default();
+    for loaded in [false, true] {
+        assert_eq!(prj.pages[2].unloaded().is_none(), loaded);
+        assert_eq!(ids.pages_of_step(&prj, &[create(200, 400)]), Some(vec![1]), "loaded: {loaded}");
+        assert_eq!(ids.pages_of_step(&prj, &[create(200, 500)]), None, "an id of the drawing, loaded: {loaded}");
+        // As showing the page does: the page stays where it is.
+        prj.pages[2].graphics();
+    }
 }

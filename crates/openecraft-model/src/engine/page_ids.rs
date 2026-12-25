@@ -81,7 +81,8 @@ impl PageIds {
         self.0.truncate(pages.len());
         for (i, page) in pages.iter().enumerate() {
             match self.0.get_mut(i) {
-                Some(read) if std::ptr::eq(read.of.as_ptr(), Arc::as_ptr(page)) => {}
+                // A drawing is loaded without a write to its page.
+                Some(read) if std::ptr::eq(read.of.as_ptr(), Arc::as_ptr(page)) && read.partial == page.unloaded().is_some() => {}
                 Some(read) => *read = Read::new(page),
                 None => self.0.push(Read::new(page)),
             }
