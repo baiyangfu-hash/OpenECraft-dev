@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
+use crate::model::document::Document;
 use crate::model::*;
 
 use super::object::{Object, PropRef, TypedOp, PROJECT};
@@ -243,6 +244,7 @@ project_fields!(
     scripts: Vec<crate::model::scripts::Script>,
     numbering_schemes: Vec<crate::model::numbering_schemes::ItemScheme>,
     comparison_schemes: Vec<crate::model::comparison::ComparisonScheme>,
+    collected_files: Vec<Document>,
     record_kinds: BTreeMap<String, crate::model::records::RecordKind>,
     records: BTreeMap<u64, crate::model::records::Record>,
     layers: Vec<graphics::Layer>,

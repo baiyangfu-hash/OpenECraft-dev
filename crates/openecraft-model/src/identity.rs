@@ -173,7 +173,7 @@ impl Project {
         // A variant of an accessory is an accessory: its role comes from the resolved part (roadmap 2.22).
         let resolved: Vec<openecraft_parts::Part> = parts.iter().filter(|p| p.inherits()).map(|p| openecraft_parts::variant::resolve(p, &own).into_owned()).collect();
         let find = |n: &str| resolved.iter().find(|p| p.number == n).or_else(|| own(n));
-        crate::model::part_refs::settle(devices.values_mut(), &find, &mut || self.new_id());
+        crate::model::part_refs::settle(&mut devices, &find, &mut || self.new_id());
         self.parts = parts;
         self.devices = devices;
     }
@@ -265,7 +265,7 @@ impl Project {
     /// derived ID; a check scheme's item has the scheme's own ID.
     /// The items of the standards other than General get and keep theirs alike (`Standards::ids`).
     pub fn sync_library_ids(&mut self, before: &Project) {
-        let borrowed = |keys: [(&'static str, Vec<&str>); 28]| keys.map(|(kind, keys)| (kind, keys.iter().map(|key| Cow::Owned(key.to_string())).collect())).to_vec();
+        let borrowed = |keys: [(&'static str, Vec<&str>); crate::model::standards::KINDS.len()]| keys.map(|(kind, keys)| (kind, keys.iter().map(|key| Cow::Owned(key.to_string())).collect())).to_vec();
         // The ID of every item by standard, kind and key, and whether it is the one derived from that key.
         let mut found: Vec<Found> = Vec::new();
         // A check scheme holds its ID (#1126): its library item has that one.

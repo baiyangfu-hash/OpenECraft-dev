@@ -80,6 +80,7 @@ pub fn rest(prj: &Project) -> Project {
     r.scripts.clear();
     r.numbering_schemes.clear();
     r.comparison_schemes.clear();
+    r.collected_files.clear();
     r.forms = Default::default();
     r.report_blocks.clear();
     r.revisions.clear();
@@ -189,7 +190,7 @@ fn device_reads(db: &Db, (): ()) -> Result<ByDevice<DeviceData>, Error> {
         return Ok(out);
     }
     for id in ids.iter() {
-        let row = db.input::<u64, (String, DeviceData)>("device", id)?;
+        let row = db.input::<u64, (String, Arc<DeviceData>)>("device", id)?;
         if !single.contains(row.0.as_str()) {
             continue;
         }
@@ -416,11 +417,11 @@ impl NetQueries {
         }
         let held = self.devices.take().unwrap_or_default();
         let mut ids = BTreeSet::new();
-        for (tag, row) in prj.devices.iter() {
-            let Some(id) = prj.devices.id_of(tag.as_str()) else { continue };
+        for tag in prj.devices.keys() {
+            let (Some(id), Some(row)) = (prj.devices.id_of(tag.as_str()), prj.devices.shared(tag.as_str())) else { continue };
             ids.insert(id);
             if !held.contains(&id) || is_pending(id) || named.as_ref().is_none_or(|n| n.contains(&id)) {
-                self.db.set_input("device", &id, (tag.clone(), row.clone()), Durability::High);
+                self.db.set_input("device", &id, (tag.clone(), Arc::clone(row)), Durability::High);
             }
         }
         let gone: Vec<u64> = held.difference(&ids).copied().collect();
