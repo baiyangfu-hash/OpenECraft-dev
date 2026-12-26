@@ -98,6 +98,7 @@ fn the_management_reads_run_through_a_context_and_change_nothing() {
         ("list_subprojects", json!({})),
         ("list_model_options", json!({})),
         ("compare_projects", json!({ "revision": "B1" })),
+        ("list_comparison_schemes", json!({})),
         ("revision_changes", json!({ "revision": "A" })),
         ("verify_incoming", json!({ "baseline": "B1" })),
     ];
