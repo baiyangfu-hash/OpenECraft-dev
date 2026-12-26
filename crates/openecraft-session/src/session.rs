@@ -2288,6 +2288,7 @@ impl Session {
         self.history.set_known(false);
         let (value, kept) = ran?;
         self.structure_kept.extend(kept);
+        self.structure_kept.extend(value["signature_cleared"].as_str().map(str::to_string));
         self.flush_store();
         Ok(value)
     }
@@ -2482,20 +2483,16 @@ impl Session {
             self.drop_open();
             return Err(reason);
         }
+        let mut ops = std::mem::take(&mut self.prj.open);
         // A step of an agent or another program ([`Session::edit_ops`]) completes no sign-off, and what it changed of the
         // check settings is recorded in it. A branch takes the project over with what was signed there.
-        if !update && self.history.origin != openecraft_core::engine::Origin::Editor {
-            let settings = self.prj.check_settings.clone();
-            if let Err(reason) = openecraft_core::signoff::settle_step(&self.history, &mut self.prj.project, self.history.origin, None, None) {
+        if !update {
+            if let Err(reason) = openecraft_core::signoff::settle_step(&self.history, &mut self.prj.project, &mut ops, self.history.origin, None, None) {
                 self.drop_open();
                 return Err(reason);
             }
-            if settings != self.prj.check_settings {
-                let op = TypedOp::set_field(openecraft_core::engine::FieldValue::check_settings(settings), openecraft_core::engine::FieldValue::check_settings(self.prj.check_settings.clone()));
-                self.prj.open_op(Op::Typed(op));
-            }
+            self.structure_kept.extend(openecraft_core::signoff::signature_cleared(self.history.committed(), &self.prj, &ops));
         }
-        let ops = std::mem::take(&mut self.prj.open);
         self.history.set_known(named.is_some());
         let Ok(changed) = self.history.try_track_ops(&self.prj, ops, command) else {
             // The ops do not fit the committed project (a value that is not equal to itself, a NaN, makes every op on

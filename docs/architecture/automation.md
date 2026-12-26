@@ -75,8 +75,14 @@ The test compares names, not what a command does. A reviewer has to watch what i
 ## Sign-offs and check settings
 
 What a program may not complete, and what it may change of the project check. One gate decides it,
-`openecraft_core::signoff`: it compares the project before and after a step, so it does not matter which command, plugin,
-script or program made the step.
+`openecraft_core::signoff`: it reads the recorded ops of a step before it is committed, so it does not matter which command,
+plugin, script or program made the step. A step whose ops touch none of the guarded fields (revisions, approvers, protections,
+reviews, check settings, rule sets, inspection, the revision index, page locks) costs a look at its ops, however large the
+project is. Otherwise only those fields are compared, never the pages, except the page snapshot of a revision the step itself wrote.
+
+Not decided from ops: a plain plugin command (`Registry::command`), whose ops are made by comparison at its end as before;
+`Plugins::run` without a history; and `batch_project_properties`, which writes files and compares the revision index only.
+Opening or replacing a whole project is no step and is not looked at.
 
 **Person or program.** A step carries where it came from (`engine::Origin`):
 
@@ -86,12 +92,13 @@ script or program made the step.
 | The editor: a command of an external or WASM plugin, a stored script | A program |
 | An event handler of a plugin or script | A program |
 | The assistant of the editor, agents at its MCP endpoint, the MCP server of the command line, `run_code` there | A program |
-| The command line at a terminal (input and error output both) | A program that asks: the person answers `yes` for this one sign-off |
+| The command line at a terminal (input and error output both) | A program that asks: it names what is signed, and the person answers `yes`. The name signed with is that of the settings of the computer, not a parameter |
 | The command line without a terminal (a script, a pipe, a scheduled run) | A program |
 | Another editor on a shared folder or a project server | As it was taken where the step was made; the receiving side cannot check it |
 
-**What cannot be told apart.** An agent that runs the command line in a terminal of its own can answer the question
-like a person. An agent that controls the mouse and keyboard of the editor is the person for the program. Whoever may
+**What cannot be told apart.** The question at the terminal protects against accidents and ordinary agents: an agent with a
+terminal of its own can answer it like a person. So can a program signed in at the project server, whose web page takes every
+request as its user's. An agent that controls the mouse and keyboard of the editor is the person for the program. Whoever may
 write the files of a project can change them without any command. The gate keeps an agent from completing a sign-off by
 the ordinary commands; it is no protection against somebody who controls the computer. Library files another program changed
 while the editor is open are read back as a person's edit, too: a check scheme changed that way is not recorded.
@@ -111,7 +118,7 @@ A program prepares: it starts the next revision as a draft when something is rel
 the inspection report, and suggests an acceptance or a check setting (`suggest_check_change`), which a person confirms
 in the check settings of the editor (`decide_check_suggestion`).
 
-A program does not undo or redo a step in which a person completed one of these. Taking over a branch or the journal is
+A program does not undo or redo a step when that would bring back or remove one of these. Taking over a branch or the journal is
 not looked at: what they bring was checked where it was made.
 
 **The setting,** `set_agent_check_policy`, says what programs may do to the check settings (checks switched on or off,
@@ -126,8 +133,8 @@ levels, types, schemes, trades, rule sets) and to findings of other checks they 
 It is kept in the check settings of the project (`CheckSettings::agents`), so it travels with the project and its
 templates and is shown in the check settings of the editor. The file format version stays: the fields are optional, and
 a build that does not know them drops them when it saves, which gives the default again. Under the default a program may still weaken a safety check:
-the record is what tells a person. The Revisions pane lists what
-programs changed since the last release beside the button that releases.
+the record is what tells a person. The Revisions pane always shows the setting in force, so
+that a reset is seen, and lists what programs changed since the last release beside the button that releases.
 
 ## Operation events
 

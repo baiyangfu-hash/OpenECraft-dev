@@ -1,9 +1,10 @@
 //! What stays with a person (D-H1): releases, approvals and safety sign-offs, and what programs may change of the
-//! check settings ([`AgentPolicy`]). One gate for every way in: it compares the project before and after a step, so that
-//! the command, plugin, script or tool that made the step does not matter (`docs/architecture/automation.md`,
-//! "Sign-offs and check settings").
+//! check settings ([`AgentPolicy`]). One gate for every way in: it reads the recorded ops of a step, so that the command,
+//! plugin, script or tool that made the step does not matter (`docs/architecture/automation.md`, "Sign-offs and check
+//! settings"). A step whose ops touch nothing it guards ([`Touched`]) costs a look at them; else only the guarded parts
+//! are compared, never the pages.
 
-use crate::engine::Origin;
+use crate::engine::{Object, FieldValue, Op, Origin, PropRef, TypedOp, Value};
 use crate::error_kind::{coded, ErrorKind};
 use crate::history::History;
 use crate::inspection::Field;
@@ -43,6 +44,8 @@ pub struct Maker<'a> {
     /// The front end's name of the program ([`crate::history::Program`]); empty: by its origin.
     pub name: &'a str,
     pub date: &'a str,
+    /// The person of this computer by its settings: who signs what is confirmed at the terminal.
+    pub person: &'a str,
     /// Asks the person at the terminal whether to complete what the text names (the command line only).
     pub ask: Option<fn(&str) -> bool>,
 }
@@ -70,35 +73,105 @@ impl Maker<'_> {
     }
 }
 
-/// [`settle`] for a step on top of `history`, made by `origin` through the plugin or script `code`.
-pub fn settle_step(history: &History, after: &mut Project, origin: Origin, code: Option<&str>, ask: Option<fn(&str) -> bool>) -> Result<(), String> {
-    let code = code.or_else(|| history.cause.as_ref().map(|c| c.plugin.as_str()));
-    let maker = Maker { origin, code, name: &history.program.name, date: "", ask };
-    if maker.is_person() {
-        return Ok(());
-    }
-    let date = history.program.today.map(|today| today()).unwrap_or_default();
-    settle(history.committed(), after, &Maker { date: &date, ..maker })
+/// The project fields that hold what the gate guards.
+const GUARDED: &[&str] = &["revisions", "workflow", "protection", "review", "check_settings", "electrical", "inspection", "info"];
+
+/// What of the guarded parts the ops of a step touch.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Touched {
+    fields: BTreeSet<&'static str>,
+    /// Pages the step unlocks.
+    unlocked: Vec<u64>,
+    /// The page list is set whole (files that repeat ids): only the locks of the pages are compared.
+    whole_pages: bool,
 }
 
-/// Refuses the step from `before` to `after` when it completes what stays with a person, or changes check settings its
-/// maker may not; else records in `after` what a program changed of them. A step of a person passes as it is.
-pub fn settle(before: &Project, after: &mut Project, maker: &Maker) -> Result<(), String> {
-    if maker.is_person() {
+impl Touched {
+    pub fn of(ops: &[Op]) -> Touched {
+        let mut t = Touched::default();
+        for op in ops {
+            match op {
+                Op::Typed(TypedOp::SetField { after, .. }) => {
+                    let name = after.name();
+                    t.whole_pages |= name == "pages";
+                    t.fields.extend(GUARDED.iter().find(|g| **g == name));
+                }
+                Op::Typed(TypedOp::SetProp { object, prop: PropRef::PageLocked, after: Value::Flag(false), .. }) => t.unlocked.push(*object),
+                Op::Typed(TypedOp::Update { object, before: Object::Page(was), after: Object::Page(is), .. }) if was.locked && !is.locked => t.unlocked.push(*object),
+                Op::Typed(_) => {}
+                // No step of a program: the project as a whole.
+                Op::Rebase(_) | Op::ReplaceProject => {
+                    t.fields.extend(GUARDED);
+                    t.whole_pages = true;
+                }
+            }
+        }
+        t
+    }
+
+    /// The step has nothing the gate guards.
+    pub fn is_empty(&self) -> bool {
+        *self == Touched::default()
+    }
+
+    fn has(&self, field: &str) -> bool {
+        self.fields.contains(field)
+    }
+}
+
+/// What a step completes or changes that is left to a person.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Sign {
+    /// Why a program may not make the step and what a person has to do.
+    pub reason: String,
+    /// What exactly is signed, by name.
+    pub what: Vec<String>,
+}
+
+fn sign(reason: &str, what: Vec<String>) -> Option<Sign> {
+    Some(Sign { reason: reason.to_string(), what })
+}
+
+/// [`settle`] for the step `ops` on top of `history`, made by `origin` through the plugin or script `code`.
+pub fn settle_step(history: &History, after: &mut Project, ops: &mut Vec<Op>, origin: Origin, code: Option<&str>, ask: Option<fn(&str) -> bool>) -> Result<(), String> {
+    let code = code.or_else(|| history.cause.as_ref().map(|c| c.plugin.as_str()));
+    let program = &history.program;
+    let maker = Maker { origin, code, name: &program.name, date: "", person: &program.person, ask };
+    if maker.is_person() || Touched::of(ops).is_empty() {
         return Ok(());
     }
-    if let Some(reason) = completed(before, after).or_else(|| not_allowed(before, after, &maker.label())) {
-        // The answer of the person at the terminal makes it their step.
+    let date = program.today.map(|today| today()).unwrap_or_default();
+    settle(history.committed(), after, ops, &Maker { date: &date, ..maker })
+}
+
+/// Refuses the step `ops` from `before` to `after` when it completes what stays with a person, or changes check settings
+/// its maker may not; else records in `after` what a program changed of them, as further ops of the step. A step of a
+/// person passes as it is.
+pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &Maker) -> Result<(), String> {
+    let touched = Touched::of(ops);
+    if maker.is_person() || touched.is_empty() {
+        return Ok(());
+    }
+    if let Some(sign) = completed(before, after, &touched, false).or_else(|| not_allowed(before, after, &touched, &maker.label())) {
+        let question = || {
+            let what = sign.what.iter().map(|w| format!("  {w}\n")).collect::<String>();
+            format!("{}\n{what}{}", sign.reason, tr_fmt!("Signed as: {}", maker.person))
+        };
+        // The answer of the person at the terminal makes it their step, under their own name.
         return match maker.ask.filter(|_| maker.origin == Origin::Cli) {
-            Some(ask) if ask(&reason) => Ok(()),
-            _ => Err(coded(ErrorKind::Refused, reason)),
+            Some(ask) if ask(&question()) => {
+                sign_as(before, after, ops, maker);
+                Ok(())
+            }
+            _ => Err(coded(ErrorKind::Refused, sign.reason)),
         };
     }
-    if before.check_settings == after.check_settings && rules_of(before) == rules_of(after) {
+    if !touched.has("check_settings") && !(touched.has("electrical") && rules_of(before) != rules_of(after)) {
         return Ok(());
     }
     let changes = check_changes(before, after);
     let by = maker.label();
+    let old = after.check_settings.clone();
     let s = &mut after.check_settings;
     for a in s.accepted.iter_mut().filter(|a| is_new(a, &before.check_settings.accepted)) {
         a.user.clone_from(&by);
@@ -112,55 +185,150 @@ pub fn settle(before: &Project, after: &mut Project, maker: &Maker) -> Result<()
     // From the record before, whatever the program wrote there.
     s.agent_changes.clone_from(&before.check_settings.agent_changes);
     s.agent_changes.extend(changes.into_iter().map(|c| AgentChange { by: by.clone(), date: maker.date.to_string(), ..c }));
+    push_settings(old, after, ops);
     Ok(())
 }
 
-/// What of the step from `before` to `after` stays with a person: the reason a program may not make it.
-pub fn completed(before: &Project, after: &Project) -> Option<String> {
-    if before.check_settings.agents != after.check_settings.agents {
-        return Some(tr("What programs may change of the check settings is set by a person: in the check settings of the editor").into());
+fn push_settings(old: CheckSettings, after: &Project, ops: &mut Vec<Op>) {
+    if old != after.check_settings {
+        ops.push(Op::Typed(TypedOp::set_field(FieldValue::check_settings(old), FieldValue::check_settings(after.check_settings.clone()))));
     }
-    revisions(before, after).or_else(|| unlocked(before, after)).or_else(|| accepted(before, after)).or_else(|| inspected(&before.inspection, &after.inspection))
 }
 
-fn revisions(before: &Project, after: &Project) -> Option<String> {
+/// What the person at the terminal confirmed carries their name by the settings of the computer, not the one a parameter gave.
+fn sign_as(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &Maker) {
+    let old = after.check_settings.clone();
+    for a in after.check_settings.accepted.iter_mut().filter(|a| is_new(a, &before.check_settings.accepted)) {
+        (a.user, a.date) = (maker.person.to_string(), maker.date.to_string());
+    }
+    push_settings(old, after, ops);
+    let (was, is) = (&before.inspection.header, &after.inspection.header);
+    if is.signed_by != was.signed_by && !is.signed_by.is_empty() && is.signed_by != maker.person {
+        let old = after.inspection.clone();
+        after.inspection.header.signed_by = maker.person.to_string();
+        ops.push(Op::Typed(TypedOp::set_field(FieldValue::inspection(old), FieldValue::inspection(after.inspection.clone()))));
+    }
+}
+
+/// What of the step from `before` to `after` stays with a person. `own`: a program takes back or brings again a step of
+/// its own, which may take off a protection it put on.
+pub fn completed(before: &Project, after: &Project, touched: &Touched, own: bool) -> Option<Sign> {
+    let (was, is) = (before.check_settings.agents, after.check_settings.agents);
+    if was != is {
+        let reason = tr("What programs may change of the check settings is set by a person: in the check settings of the editor");
+        return sign(reason, vec![format!("set_agent_check_policy: {} › {}", was.key(), is.key())]);
+    }
+    let any = |fields: &[&str]| fields.iter().any(|f| touched.has(f));
+    any(&["revisions", "workflow", "review", "info"])
+        .then(|| revisions(before, after))
+        .flatten()
+        .or_else(|| unlocked(before, after, touched))
+        .or_else(|| if own { None } else { unprotected(before, after) })
+        .or_else(|| accepted(before, after))
+        .or_else(|| inspected(&before.inspection, &after.inspection))
+}
+
+/// Why a program may not undo or do again the step `ops`, on `prj` as it is: it would bring back or remove what a person
+/// signed. `own`: the step is of a program.
+pub fn moved(prj: &Project, ops: &[Op], own: bool) -> Option<String> {
+    let touched = Touched::of(ops);
+    if touched.is_empty() {
+        return None;
+    }
+    // The guarded fields alone, without the pages.
+    let before = Project {
+        revisions: prj.revisions.clone(),
+        workflow: prj.workflow.clone(),
+        protection: prj.protection.clone(),
+        review: prj.review.clone(),
+        check_settings: prj.check_settings.clone(),
+        electrical: prj.electrical.clone(),
+        inspection: prj.inspection.clone(),
+        info: prj.info.clone(),
+        subprojects: prj.subprojects.clone(),
+        ..Project::default()
+    };
+    let mut after = before.clone();
+    let guarded = |op: &&Op| matches!(op, Op::Typed(TypedOp::SetField { after, .. }) if GUARDED.contains(&after.name()));
+    // An op that does not fit is told by the undo itself.
+    if ops.iter().filter(guarded).any(|op| op.apply(&mut after).is_err()) {
+        return None;
+    }
+    completed(&before, &after, &touched, own).map(|sign| coded(ErrorKind::Refused, sign.reason))
+}
+
+/// The step `ops` changed the data of a signed inspection report, which took its signature away: what to tell.
+pub fn signature_cleared(before: &Project, after: &Project, ops: &[Op]) -> Option<String> {
+    let (was, is) = (&before.inspection, &after.inspection);
+    let signed = |i: &Inspection| !i.header.signed_by.is_empty() || !i.header.signed_on.is_empty();
+    if !Touched::of(ops).has("inspection") || !signed(was) || signed(is) {
+        return None;
+    }
+    // Taken away by hand, with nothing else changed, it is no surprise.
+    let bare = Inspection { header: crate::model::inspection::Header { signed_by: String::new(), signed_on: String::new(), rev: is.header.rev, ..was.header.clone() }, ..was.clone() };
+    (bare != *is).then(|| tr_fmt!("The inspection report was changed: the signature of {} was taken away, sign it again", was.header.signed_by))
+}
+
+fn revisions(before: &Project, after: &Project) -> Option<Sign> {
     fn of(p: &Project, state: State) -> impl Iterator<Item = &Revision> {
         p.revisions.iter().filter(move |r| r.state == state)
     }
-    // Shared as long as nobody wrote them.
+    // Shared as long as nobody wrote them: the pages are compared only where a step wrote those of a revision.
     let same_pages = |a: &Revision, b: &Revision| Arc::ptr_eq(&a.pages.0, &b.pages.0) || a.pages == b.pages;
     let same = |a: &Revision, b: &Revision| {
         (&a.name, &a.date, &a.author, &a.description, a.round) == (&b.name, &b.date, &b.author, &b.description, b.round) && same_pages(a, b) && (Arc::ptr_eq(&a.project.0, &b.project.0) || a.project == b.project)
     };
     let (was, is): (Vec<_>, Vec<_>) = (of(before, State::Released).collect(), of(after, State::Released).collect());
-    if !was.iter().all(|r| is.iter().any(|n| same(r, n))) {
-        return Some(tr("A released revision is changed or deleted by a person only: in the Revisions pane of the editor").into());
+    let lost: Vec<_> = was.iter().filter(|r| !is.iter().any(|n| same(r, n))).map(|r| tr_fmt!("Change or delete the released revision {}", r.name)).collect();
+    if !lost.is_empty() {
+        return sign(tr("A released revision is changed or deleted by a person only: in the Revisions pane of the editor"), lost);
     }
     if is.len() > was.len() {
-        return Some(tr("Releasing a revision is left to a person: release it in the Revisions pane of the editor, then a program can start the next one as a draft").into());
+        let new = is.iter().filter(|r| !was.iter().any(|n| same(r, n))).map(|r| tr_fmt!("Release revision {}", r.name)).collect();
+        return sign(tr("Releasing a revision is left to a person: release it in the Revisions pane of the editor, then a program can start the next one as a draft"), new);
     }
     let reviewed = |r: &Revision| of(after, State::InReview).filter(|n| n.name == r.name && n.round == r.round).all(|n| same_pages(r, n));
     if before.workflow != after.workflow || before.review.approvals != after.review.approvals || !of(before, State::InReview).all(reviewed) {
-        return Some(tr("Approvals, the approvers and the pages under review are left to a person: in the Revisions pane of the editor").into());
+        let mut what: Vec<_> = after.review.approvals.iter().filter(|a| !before.review.approvals.contains(a)).map(|a| tr_fmt!("Decide on revision {} as {}", a.revision, a.user)).collect();
+        if what.is_empty() {
+            what.push(tr_fmt!("Approvers: {}", after.workflow.approvers.join(", ")));
+        }
+        return sign(tr("Approvals, the approvers and the pages under review are left to a person: in the Revisions pane of the editor"), what);
     }
     if !was.is_empty() && before.info.revision != after.info.revision {
-        return Some(tr("The revision index of a project with a released revision is set by its release, which is left to a person").into());
+        return sign(set_by_release(), vec![format!("{} › {}", before.info.revision, after.info.revision)]);
     }
     None
 }
 
-/// Released pages without a revision that takes their changes, and protections taken off.
-fn unlocked(before: &Project, after: &Project) -> Option<String> {
-    let open = after.revisions.iter().any(|r| matches!(r.state, State::Draft | State::InReview));
-    let locked: BTreeSet<u64> = if open { BTreeSet::new() } else { before.pages.iter().filter(|p| p.locked && before.subproject_holding(p.id).is_none()).map(|p| p.id).collect() };
-    if !locked.is_empty() && after.pages.iter().any(|p| !p.locked && locked.contains(&p.id)) {
-        return Some(tr("Released pages are unlocked by a person, or by starting the next revision").into());
+/// Why a program does not write the revision index of a project with a released revision.
+pub fn set_by_release() -> &'static str {
+    tr("The revision index of a project with a released revision is set by its release, which is left to a person")
+}
+
+/// Released pages without a revision that takes their changes.
+fn unlocked(before: &Project, after: &Project, touched: &Touched) -> Option<Sign> {
+    let mut pages = touched.unlocked.clone();
+    if touched.whole_pages {
+        let locked: BTreeSet<u64> = before.pages.iter().filter(|p| p.locked).map(|p| p.id).collect();
+        pages.extend(after.pages.iter().filter(|p| !p.locked && locked.contains(&p.id)).map(|p| p.id));
     }
+    pages.retain(|id| before.subproject_holding(*id).is_none());
+    if pages.is_empty() || after.revisions.iter().any(|r| matches!(r.state, State::Draft | State::InReview)) {
+        return None;
+    }
+    let names = after.pages.iter().filter(|p| pages.contains(&p.id)).map(|p| tr_fmt!("Unlock page {}", p.name)).collect();
+    sign(tr("Released pages are unlocked by a person, or by starting the next revision"), names)
+}
+
+fn unprotected(before: &Project, after: &Project) -> Option<Sign> {
     let (was, is) = (&before.protection, &after.protection);
-    if was != is && !(was.objects.keys().all(|id| is.objects.contains_key(id)) && was.devices.keys().all(|id| is.devices.contains_key(id))) {
-        return Some(tr("A protection is taken off by a person only: in the editor").into());
+    if was == is {
+        return None;
     }
-    None
+    let off: Vec<_> = was.objects.keys().filter(|id| !is.objects.contains_key(id)).chain(was.devices.keys().filter(|id| !is.devices.contains_key(id))).collect();
+    let name = |id: u64| before.pages.iter().find(|p| p.id == id).map(|p| p.name.as_str()).or_else(|| before.names.tag_of(id)).map_or_else(|| id.to_string(), str::to_string);
+    (!off.is_empty()).then(|| sign(tr("A protection is taken off by a person only: in the editor"), off.iter().map(|id| tr_fmt!("Take the protection off {}", name(**id))).collect())).flatten()
 }
 
 /// The acceptance is not among `before` as it is.
@@ -169,13 +337,16 @@ fn is_new(a: &Accepted, before: &[Accepted]) -> bool {
     !before.iter().any(|b| Accepted { keyed: a.keyed, ..b.clone() } == *a)
 }
 
-fn accepted(before: &Project, after: &Project) -> Option<String> {
+fn accepted(before: &Project, after: &Project) -> Option<Sign> {
     let (was, is) = (&before.check_settings.accepted, &after.check_settings.accepted);
     if was == is {
         return None;
     }
-    let mut new = is.iter().filter(|a| is_new(a, was));
-    new.any(|a| is_safety(&a.id)).then(|| tr("A finding of a safety check is accepted by a person only: accept it in the Messages pane of the editor, or suggest it with suggest_check_change").into())
+    let new: Vec<_> = is.iter().filter(|a| is_safety(&a.id) && is_new(a, was)).map(|a| tr_fmt!("Accept the finding {}: {}", a.id, a.message)).collect();
+    if new.is_empty() {
+        return None;
+    }
+    sign(tr("A finding of a safety check is accepted by a person only: accept it in the Messages pane of the editor, or suggest it with suggest_check_change"), new)
 }
 
 /// The answers that are a verdict and the names of who gave them.
@@ -183,7 +354,7 @@ fn verdicts(r: &TestResult) -> Vec<&str> {
     Field::ALL.into_iter().filter(|f| f.is_answer() || *f == Field::Tester).map(|f| f.get(r)).collect()
 }
 
-fn inspected(before: &Inspection, after: &Inspection) -> Option<String> {
+fn inspected(before: &Inspection, after: &Inspection) -> Option<Sign> {
     if before == after {
         return None;
     }
@@ -192,7 +363,8 @@ fn inspected(before: &Inspection, after: &Inspection) -> Option<String> {
     let renamed = |was: &TestResult, now: &TestResult| TestResult { circuit: now.circuit.clone(), ..was.clone() } == *now;
     if !b.signed_by.is_empty() || !b.signed_on.is_empty() {
         let kept = a == b && before.sources.len() == after.sources.len() && before.results.len() == after.results.len() && before.results.iter().zip(&after.results).all(|(was, now)| renamed(was, now));
-        return (!kept).then(|| tr("The inspection report is signed: a change takes the signature away, which is left to a person").into());
+        let what = || vec![tr_fmt!("Change the inspection report signed by {}", b.signed_by)];
+        return if kept { None } else { sign(tr("The inspection report is signed: a change takes the signature away, which is left to a person"), what()) };
     }
     let named = |h: &crate::model::inspection::Header| (h.signed_by.clone(), h.signed_on.clone(), h.inspector.clone(), h.imd.clone(), h.checks.clone(), h.own_checks.clone());
     let same = |now: &TestResult| match before.result(&now.circuit) {
@@ -201,26 +373,32 @@ fn inspected(before: &Inspection, after: &Inspection) -> Option<String> {
     };
     let lost = |was: &TestResult| verdicts(was).iter().any(|v| !v.is_empty()) && after.result(&was.circuit).is_none() && !after.results.iter().any(|now| renamed(was, now));
     if named(b) != named(a) || b.limits != a.limits || !after.results.iter().all(same) || before.results.iter().any(lost) {
-        return Some(tr("The inspector, the tester, the answers OK and Not OK, the limits and the signature of the inspection report are left to a person: enter them in the editor. A program fills in the measured values").into());
+        let signed = b.signed_by != a.signed_by || b.signed_on != a.signed_on;
+        let what = if signed { tr("Sign the inspection report") } else { tr("Enter names, answers or limits of the inspection report") };
+        return sign(tr("The inspector, the tester, the answers OK and Not OK, the limits and the signature of the inspection report are left to a person: enter them in the editor. A program fills in the measured values"), vec![what.to_string()]);
     }
     None
 }
 
 /// Why the setting of the project ([`AgentPolicy`]) does not let a program make the step.
-fn not_allowed(before: &Project, after: &Project, by: &str) -> Option<String> {
+fn not_allowed(before: &Project, after: &Project, touched: &Touched, by: &str) -> Option<Sign> {
+    if !touched.has("check_settings") && !touched.has("electrical") {
+        return None;
+    }
     let (was, is) = (&before.check_settings, &after.check_settings);
     // A program that ran on a copy has the name of its copy in it.
     let own = |user: &str| user.is_empty() || user == by || user == MCP;
-    if was.accepted != is.accepted && is.accepted.iter().any(|a| !own(&a.user) && is_new(a, &was.accepted)) {
-        return Some(tr("A program accepts a finding under its own name: leave out user").into());
+    let named: Vec<_> = is.accepted.iter().filter(|a| !own(&a.user) && is_new(a, &was.accepted)).map(|a| tr_fmt!("Accept the finding {}: {}", a.id, a.message)).collect();
+    if !named.is_empty() {
+        return sign(tr("A program accepts a finding under its own name: leave out user"), named);
     }
+    let what = || check_changes(before, after).iter().map(|c| format!("{} {}: {} › {}", setting_title(&c.setting), c.name, c.before, c.after)).collect::<Vec<_>>();
     match was.agents {
-        AgentPolicy::All => None,
         AgentPolicy::SuggestSafety if rules_of(before) != rules_of(after) || (was != is && safety(was) != safety(is)) => {
-            Some(tr("This project lets programs only suggest changes of the safety checks and the rule sets: use suggest_check_change, a person confirms it in the check settings of the editor").into())
+            sign(tr("This project lets programs only suggest changes of the safety checks and the rule sets: use suggest_check_change, a person confirms it in the check settings of the editor"), what())
         }
-        AgentPolicy::SuggestSafety => None,
-        AgentPolicy::None => (!check_changes(before, after).is_empty()).then(|| tr("This project lets programs change no check settings: use suggest_check_change, a person confirms it in the check settings of the editor").into()),
+        AgentPolicy::None if !what().is_empty() => sign(tr("This project lets programs change no check settings: use suggest_check_change, a person confirms it in the check settings of the editor"), what()),
+        _ => None,
     }
 }
 

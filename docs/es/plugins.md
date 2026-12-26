@@ -665,7 +665,7 @@ eliminar una revisión (también con `start_revision`) necesita `release`.
 
 Sean cuales sean los derechos, un paso de un plugin no completa ninguna liberación ni aprobación de seguridad, tampoco cuando una persona inicia el comando en
 el editor ([programas y agentes de IA](features/revisions-and-review.md#programas-y-agentes-de-ia)): se rechaza con el tipo de error
-`refused`, y lo que cambia en los ajustes de comprobación queda registrado con el id del plugin. El host compara el proyecto antes y después
+`refused`, y lo que cambia en los ajustes de comprobación queda registrado con el id del plugin. El host lee las operaciones
 del paso (`openecraft_core::signoff`), un plugin no declara nada para ello. `agents`, `agent_changes` y `suggestions` de
 `check_settings` en el proyecto los escribe el host.
 

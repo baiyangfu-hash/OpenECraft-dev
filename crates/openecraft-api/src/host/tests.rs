@@ -2489,3 +2489,37 @@ mod sign_offs {
         run(&p, &mut h, &mut prj, EngineOrigin::Editor, "set_protection", off).unwrap();
     }
 }
+
+/// What the gate of the sign-offs costs an ordinary edit: the same one by the editor (no gate) and by an agent, and the
+/// gate alone. By hand: `cargo test --release -p openecraft-api --lib gate_costs -- --ignored --nocapture`.
+#[test]
+#[ignore = "a measurement"]
+fn the_gate_costs_the_same_on_every_project() {
+    let p = Plugins::new(Vec::<String>::new());
+    let command = p.command("set_page").unwrap();
+    for pages in [500, 5000] {
+        let mut prj = openecraft_core::sample::scale_project(pages);
+        prj.normalize();
+        let mut h = History::new(&prj);
+        let name = prj.pages[3].name.clone();
+        let mut n = 0;
+        let mut run = |origin| {
+            let mut times: Vec<_> = (0..21).map(|_| {
+                n += 1;
+                let a = args(json!({ "page": name, "description": format!("Edit {n}") }));
+                let start = std::time::Instant::now();
+                p.run_txn(command, &mut h, &mut prj, origin, true, &a).unwrap();
+                start.elapsed()
+            }).collect();
+            times.sort();
+            times[10]
+        };
+        let (without, with) = (run(EngineOrigin::Editor), run(EngineOrigin::Mcp));
+        let mut ops = h.log().entries().last().unwrap().txn.ops.clone();
+        let start = std::time::Instant::now();
+        for _ in 0..1000 {
+            signoff::settle_step(&h, &mut prj, &mut ops, EngineOrigin::Mcp, None, None).unwrap();
+        }
+        println!("{pages} pages: edit {without:?} without, {with:?} with the gate; the gate alone {:?}", start.elapsed() / 1000);
+    }
+}

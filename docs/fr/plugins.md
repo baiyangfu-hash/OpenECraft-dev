@@ -672,7 +672,7 @@ d'inspection demandent `review` ou un droit de modification, et commencer, diffu
 
 Quels que soient les droits, une étape d'un plugin n'achève aucune diffusion ni validation de sécurité, même quand une personne lance la commande dans
 l'éditeur ([programmes et agents IA](features/revisions-and-review.md#programmes-et-agents-ia)) : elle est refusée avec le type d'erreur
-`refused`, et ce qu'elle modifie dans les réglages de vérification est enregistré sous l'identifiant du plugin. L'hôte compare le projet avant et après
+`refused`, et ce qu'elle modifie dans les réglages de vérification est enregistré sous l'identifiant du plugin. L'hôte lit les opérations de
 l'étape (`openecraft_core::signoff`), un plugin ne déclare rien pour cela. `agents`, `agent_changes` et `suggestions` de
 `check_settings` dans le projet sont écrits par l'hôte.
 

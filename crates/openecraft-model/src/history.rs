@@ -24,6 +24,8 @@ pub struct BatchMark {
 pub struct Program {
     /// Empty: only the front end is known.
     pub name: String,
+    /// The person of this computer by its settings, who signs what they confirm at the terminal.
+    pub person: String,
     pub today: Option<fn() -> String>,
 }
 

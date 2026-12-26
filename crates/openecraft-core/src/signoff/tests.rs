@@ -14,7 +14,14 @@ fn agent() -> Maker<'static> {
 fn step(before: &Project, maker: &Maker, f: impl FnOnce(&mut Project)) -> Result<Project, String> {
     let mut after = before.clone();
     f(&mut after);
-    settle(before, &mut after, maker).map(|()| after)
+    let mut ops: Vec<Op> = crate::engine::diff(before, &after).into_iter().map(Op::Typed).collect();
+    settle(before, &mut after, &mut ops, maker)?;
+    // What the gate wrote is in the ops of the step.
+    let mut replayed = before.clone();
+    replayed.apply_step(&ops).unwrap();
+    assert_eq!(replayed.check_settings, after.check_settings);
+    assert_eq!(replayed.inspection, after.inspection);
+    Ok(after)
 }
 
 fn released() -> Project {
@@ -238,4 +245,77 @@ fn the_record_starts_anew_with_a_release() {
     let more = step(&next, &agent(), |p| p.check_settings.set_enabled("emc", false)).unwrap();
     assert_eq!(changes_since_release(&more).len(), 1);
     assert!(change_text(&changes_since_release(&more)[0]).contains("emc"));
+}
+
+#[test]
+fn a_step_without_a_guarded_part_is_told_by_its_ops() {
+    let prj = released();
+    let touched = |f: fn(&mut Project)| {
+        let mut after = prj.clone();
+        f(&mut after);
+        Touched::of(&crate::engine::diff(&prj, &after).into_iter().map(Op::Typed).collect::<Vec<_>>())
+    };
+    assert!(touched(|p| p.pages[0].symbols[0].pos.x += 5.0).is_empty());
+    assert!(touched(|p| p.pages[0].description = "x".into()).is_empty());
+    assert!(touched(|p| p.cables.clear()).is_empty());
+    assert!(!touched(|p| p.pages[0].locked = false).is_empty());
+    assert!(!touched(|p| p.inspection.header.ze = "1".into()).is_empty());
+    assert!(!touched(|p| p.protection.objects.insert(1, Default::default()).map_or((), |_| ())).is_empty());
+}
+
+#[test]
+fn undo_and_redo_of_a_program_neither_remove_nor_bring_back_a_sign_off() {
+    let before = project();
+    let ops = |a: &Project, b: &Project| crate::engine::diff(a, b).into_iter().map(Op::Typed).collect::<Vec<_>>();
+    let mut release = before.clone();
+    release.workflow = Default::default();
+    revision::create(&mut release, "Z", "", "", "", true);
+    let mut signed = before.clone();
+    signed.inspection.header.signed_by = "Anna".into();
+    let mut accepted = before.clone();
+    accepted.check_settings.accepted.push(Accepted { id: "safety.1:2:3".into(), ..Default::default() });
+    for (name, after) in [("release", &release), ("signature", &signed), ("policy", &{ let mut p = before.clone(); p.check_settings.agents = AgentPolicy::None; p })] {
+        for own in [true, false] {
+            assert!(moved(after, &ops(after, &before), own).is_some(), "undo {name}");
+            assert!(moved(&before, &ops(&before, after), own).is_some(), "redo {name}");
+        }
+    }
+    // The acceptance taken back makes the finding count again; brought back it is a sign-off.
+    assert!(moved(&accepted, &ops(&accepted, &before), false).is_none());
+    assert!(moved(&before, &ops(&before, &accepted), false).is_some());
+    let mut drawn = before.clone();
+    drawn.pages[0].description = "x".into();
+    assert!(moved(&drawn, &ops(&drawn, &before), false).is_none());
+    // Its own protection a program may take back.
+    let mut on = before.clone();
+    on.protection.objects.insert(before.pages[0].id, Default::default());
+    assert!(moved(&on, &ops(&on, &before), true).is_none() && moved(&on, &ops(&on, &before), false).is_some());
+}
+
+#[test]
+fn the_question_names_what_is_signed_and_the_name_is_that_of_the_settings() {
+    fn told(question: &str) -> bool {
+        ["safety.1a:2:3", "No category", "Kim"].iter().all(|w| question.contains(w))
+    }
+    let prj = project();
+    let cli = Maker { origin: Origin::Cli, person: "Kim", date: "2026-12-26", ask: Some(told), ..Maker::default() };
+    let done = step(&prj, &cli, |p| p.check_settings.accepted.push(Accepted { id: "safety.1a:2:3".into(), message: "No category".into(), user: "Anna".into(), ..Default::default() })).unwrap();
+    assert_eq!(done.check_settings.accepted.last().unwrap().user, "Kim");
+    let done = step(&prj, &Maker { ask: Some(|q| q.contains("Kim")), ..cli }, |p| p.inspection.header.signed_by = "Anna".into()).unwrap();
+    assert_eq!(done.inspection.header.signed_by, "Kim");
+}
+
+#[test]
+fn a_cleared_signature_is_told() {
+    let mut signed = project();
+    signed.inspection.header.signed_by = "Anna".into();
+    let cleared = |f: fn(&mut Project)| {
+        let mut after = signed.clone();
+        f(&mut after);
+        let ops: Vec<Op> = crate::engine::diff(&signed, &after).into_iter().map(Op::Typed).collect();
+        signature_cleared(&signed, &after, &ops)
+    };
+    assert!(cleared(|p| _ = crate::inspection::set_header_all(p, [("ze", "0.3")]).unwrap()).unwrap().contains("Anna"));
+    assert!(cleared(|p| p.inspection.header.signed_by.clear()).is_none(), "by hand");
+    assert!(cleared(|p| p.pages[0].description = "x".into()).is_none());
 }

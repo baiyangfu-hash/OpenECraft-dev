@@ -163,6 +163,7 @@ A3 landscape	A3 quer	A3 paysage	A3 horizontal
 A3 portrait	A3 hoch	A3 portrait	A3 vertical
 A4 landscape	A4 quer	A4 paysage	A4 horizontal
 A4 portrait	A4 hoch	A4 portrait	A4 vertical
+Accept the finding {}: {}	Die Meldung {} akzeptieren: {}	Accepter le message {} : {}	Aceptar el mensaje {}: {}
 Accepted message	Akzeptierte Meldung	Message accepté	Mensaje aceptado
 Accessory {} refers to the unknown cable {}	Zubehör {} verweist auf das unbekannte Kabel {}	L'accessoire {} fait référence au câble inconnu {}	El accesorio {} hace referencia al cable desconocido {}
 Accumulator	Hydrospeicher	Accumulateur	Acumulador
@@ -240,6 +241,7 @@ Approval date	Freigabedatum	Date d'approbation	Fecha de aprobación
 Approvals	Zulassungen	Homologations	Homologaciones
 Approvals, the approvers and the pages under review are left to a person: in the Revisions pane of the editor	Genehmigungen, die Genehmiger und die Seiten in Prüfung bleiben einer Person vorbehalten: im Bereich Revisionen des Editors	Les approbations, les approbateurs et les pages en cours de vérification reviennent à une personne : dans le volet Révisions de l'éditeur	Las aprobaciones, los aprobadores y las páginas en revisión corresponden a una persona: en el panel Revisiones del editor
 Approved by	Freigegeben von	Approuvé par	Aprobado por
+Approvers: {}	Genehmiger: {}	Approbateurs : {}	Aprobadores: {}
 Arc fault detection device	Brandschutzschalter (AFDD)	Détecteur d'arc électrique (DDA)	Detector de arco eléctrico (AFDD)
 Areas filled with a colour of their own are filled in the colour of their line.	Flächen mit einer eigenen Füllfarbe werden in der Farbe ihrer Linie gefüllt.	Les surfaces remplies d'une couleur propre sont remplies de la couleur de leur ligne.	Las áreas rellenas con un color propio se rellenan con el color de su línea.
 Arms {} and {}	Arme {} und {}	Bras {} et {}	Brazos {} y {}
@@ -445,7 +447,9 @@ Cellar sockets	Steckdosen Keller	Prises de la cave	Enchufes del sótano
 Centre horizontally	Horizontal zentrieren	Centrer horizontalement	Centrar horizontalmente
 Centre vertically	Vertikal zentrieren	Centrer verticalement	Centrar verticalmente
 Centrifugal pump	Kreiselpumpe	Pompe centrifuge	Bomba centrífuga
+Change or delete the released revision {}	Die freigegebene Revision {} ändern oder löschen	Modifier ou supprimer la révision diffusée {}	Cambiar o eliminar la revisión liberada {}
 Change request {}: {}	Änderungsantrag {}: {}	Demande de modification {} : {}	Solicitud de cambio {}: {}
+Change the inspection report signed by {}	Das von {} unterschriebene Prüfprotokoll ändern	Modifier le rapport de vérification signé par {}	Cambiar el informe de inspección firmado por {}
 Changed in the project folder by another program and also in the open project: {}{}. Save the project under another name, or open it again and repeat the changes	Im Projektordner von einem anderen Programm und auch im geöffneten Projekt geändert: {}{}. Speichern Sie das Projekt unter einem anderen Namen, oder öffnen Sie es erneut und wiederholen Sie die Änderungen	Modifié dans le dossier du projet par un autre programme et aussi dans le projet ouvert : {}{}. Enregistrez le projet sous un autre nom, ou ouvrez-le à nouveau et répétez les modifications	Modificado en la carpeta del proyecto por otro programa y también en el proyecto abierto: {}{}. Guarde el proyecto con otro nombre, o ábralo de nuevo y repita los cambios
 Changed since mounted	Seit Montage geändert	Modifié depuis le montage	Modificado desde el montaje
 Changed since wired	Seit dem Verdrahten geändert	Modifié depuis le câblage	Modificado desde el cableado
@@ -700,6 +704,7 @@ Daylight {} lx with sun, {} lx at the darkest point	Tageslicht {} lx mit Sonne, 
 Daylight {} lx, {} lx at the darkest point	Tageslicht {} lx, {} lx am dunkelsten Punkt	Lumière du jour {} lx, {} lx au point le plus sombre	Luz diurna {} lx, {} lx en el punto más oscuro
 Daylight: no window to the sky	Tageslicht: kein Fenster zum Himmel	Lumière du jour : aucune fenêtre vers le ciel	Luz diurna: ninguna ventana hacia el cielo
 Daylight: the room has no window to the sky, asked for {}	Tageslicht: der Raum hat kein Fenster zum Himmel, gefordert {}	Lumière du jour : la salle n'a aucune fenêtre vers le ciel, demandé {}	Luz diurna: la sala no tiene ninguna ventana hacia el cielo, requerido {}
+Decide on revision {} as {}	Über Revision {} entscheiden als {}	Décider de la révision {} en tant que {}	Decidir sobre la revisión {} como {}
 Default folder of libraries	Standardordner der Bibliotheken	Dossier par défaut des bibliothèques	Carpeta predeterminada de las bibliotecas
 Default folder of projects	Standardordner der Projekte	Dossier par défaut des projets	Carpeta predeterminada de los proyectos
 Default folder of templates	Standardordner der Vorlagen	Dossier par défaut des modèles	Carpeta predeterminada de las plantillas
@@ -905,6 +910,7 @@ Energy meter 3-phase, transformer-operated	Energiezähler 3-phasig, Wandlermessu
 Energy meter, transformer-operated	Energiezähler, Wandlermessung	Compteur d'énergie sur transformateurs	Contador de energía con transformadores
 Engineered	Projektiert	Étudiée	Diseñado
 Engineering unit	Physikalische Einheit	Unité physique	Unidad física
+Enter names, answers or limits of the inspection report	Namen, Antworten oder Grenzwerte des Prüfprotokolls eintragen	Saisir des noms, des réponses ou des limites du rapport de vérification	Introducir nombres, respuestas o límites del informe de inspección
 Entire project without reports	Gesamtes Projekt ohne Auswertungen	Projet entier sans rapports	Proyecto completo sin informes
 Entries in the list of recent projects	Einträge in der Liste der zuletzt verwendeten Projekte	Entrées de la liste des projets récents	Entradas de la lista de proyectos recientes
 Environment	Umgebung	Environnement	Entorno
@@ -2371,6 +2377,7 @@ Relay coil, remanent	Relaisspule, remanent	Bobine de relais, à rémanence	Bobin
 Relay coil, resonant	Relaisspule, Resonanz	Bobine de relais, à résonance	Bobina de relé, de resonancia
 Relay coil, thermal	Relaisspule, thermisch	Bobine de relais, thermique	Bobina de relé, térmica
 Relays, contactors	Relais, Schütze	Relais, contacteurs	Relés, contactores
+Release revision {}	Revision {} freigeben	Diffuser la révision {}	Liberar la revisión {}
 Release revision {} first: nothing is released yet	Geben Sie zuerst die Revision {} frei: noch nichts ist freigegeben	Libérez d'abord la révision {} : rien n'est encore libéré	Libere primero la revisión {}: todavía no hay nada liberado
 Released pages are unlocked by a person, or by starting the next revision	Freigegebene Seiten entsperrt eine Person oder der Beginn der nächsten Revision	Les pages diffusées sont déverrouillées par une personne ou en commençant la révision suivante	Las páginas liberadas las desbloquea una persona o el inicio de la siguiente revisión
 Released pages cannot be deleted	Freigegebene Seiten können nicht gelöscht werden	Les pages validées ne peuvent pas être supprimées	Las páginas liberadas no se pueden eliminar
@@ -2615,11 +2622,13 @@ Shortest trip time of selective RCDs at IΔn (ms)	Kürzeste Auslösezeit selekti
 Shut-off valve	Absperrventil	Vanne d'arrêt	Válvula de cierre
 Side of the connection point designations	Seite der Anschlussbezeichnungen	Côté des désignations de connexion	Lado de las designaciones de conexión
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
+Sign the inspection report	Das Prüfprotokoll unterschreiben	Signer le rapport de vérification	Firmar el informe de inspección
 Signal	Signal	Signal	Señal
 Signal and operating devices	Melde- und Bediengeräte	Appareils de signalisation et de commande	Aparatos de señalización y mando
 Signal devices	Meldegeräte	Appareils de signalisation	Aparatos de señalización
 Signal name	Signalname	Nom du signal	Nombre de la señal
 Signal range	Signalbereich	Plage du signal	Rango de la señal
+Signed as: {}	Unterschrieben als: {}	Signé en tant que : {}	Firmado como: {}
 Signed by	Unterschrieben von	Signé par	Firmado por
 Signed on	Unterschrieben am	Signé le	Firmado el
 Silencer	Schalldämpfer	Silencieux	Silenciador
@@ -2824,6 +2833,7 @@ Tag {} is on different objects of the two sides, given automatically on ours and
 Tag {} is on different objects of the two sides, typed on both	Das Kennzeichen {} steht auf den beiden Seiten auf verschiedenen Objekten, auf beiden eingegeben	Le repère {} est sur des objets différents des deux côtés, saisi des deux côtés	La designación {} está en objetos distintos de los dos lados, escrita en ambos
 Tag {} is on different objects of the two sides, typed on ours and given automatically on the other	Das Kennzeichen {} steht auf den beiden Seiten auf verschiedenen Objekten, auf unserer eingegeben und auf der anderen automatisch vergeben	Le repère {} est sur des objets différents des deux côtés, saisi du nôtre et donné automatiquement de l'autre	La designación {} está en objetos distintos de los dos lados, escrita en el nuestro y dada automáticamente en el otro
 Tag {} of the other branch becomes {}: {}	Das Kennzeichen {} des anderen Zweigs wird {}: {}	Le repère {} de l'autre branche devient {} : {}	La designación {} de la otra rama pasa a ser {}: {}
+Take the protection off {}	Den Schutz von {} aufheben	Retirer la protection de {}	Quitar la protección de {}
 Taking the keys of the standard {} would change the drawing of {}	Die Schlüssel der Norm {} zu übernehmen würde die Zeichnung von {} ändern	Reprendre les clés de la norme {} changerait le dessin de {}	Adoptar las claves de la norma {} cambiaría el dibujo de {}
 Tank	Tank	Réservoir	Depósito
 Tanks	Behälter	Réservoirs	Depósitos
@@ -3049,6 +3059,7 @@ The input {} has no value	Die Eingabe {} hat keinen Wert	L'entrée {} n'a pas de
 The input {} is there twice	Die Eingabe {} ist doppelt vorhanden	L'entrée {} existe deux fois	La entrada {} existe dos veces
 The inputs of a view need names of their own	Die Eingaben einer Ansicht brauchen eigene Namen	Les entrées d'une vue ont besoin de noms distincts	Las entradas de una vista necesitan nombres propios
 The inspection report is signed: a change takes the signature away, which is left to a person	Das Prüfprotokoll ist unterschrieben: Eine Änderung nimmt die Unterschrift weg, das bleibt einer Person vorbehalten	Le rapport de vérification est signé : une modification retire la signature, ce qui revient à une personne	El informe de inspección está firmado: un cambio quita la firma, lo que corresponde a una persona
+The inspection report was changed: the signature of {} was taken away, sign it again	Das Prüfprotokoll wurde geändert: Die Unterschrift von {} wurde entfernt, unterschreiben Sie es erneut	Le rapport de vérification a été modifié : la signature de {} a été retirée, signez-le de nouveau	El informe de inspección ha cambiado: se ha quitado la firma de {}, fírmelo de nuevo
 The inspector, the tester, the answers OK and Not OK, the limits and the signature of the inspection report are left to a person: enter them in the editor. A program fills in the measured values	Prüfer, Prüfende der Stromkreise, die Antworten OK und Nicht OK, die Grenzwerte und die Unterschrift des Prüfprotokolls bleiben einer Person vorbehalten: Tragen Sie sie im Editor ein. Ein Programm trägt die Messwerte ein	Le vérificateur, le testeur, les réponses OK et Non conforme, les limites et la signature du rapport de vérification reviennent à une personne : saisissez-les dans l'éditeur. Un programme saisit les valeurs mesurées	El inspector, quien ensaya, las respuestas OK y No conforme, los límites y la firma del informe de inspección corresponden a una persona: introdúzcalos en el editor. Un programa rellena los valores medidos
 The installation page of {} is full	Die Installationsseite von {} ist voll	La page d'installation de {} est pleine	La página de instalación de {} está llena
 The item is no frame in an opening of a side wall	Das Element ist kein Rahmen in einer Öffnung einer Seitenwand	L'élément n'est pas un cadre dans une ouverture d'une paroi latérale	El elemento no es un marco en una abertura de una pared lateral
@@ -3445,6 +3456,7 @@ Unknown type {}	Unbekannter Typ {}	Type inconnu {}	Tipo desconocido {}
 Unknown unit group: {}	Unbekannte Einheitengruppe: {}	Groupe d'unités inconnu : {}	Grupo de unidades desconocido: {}
 Unknown use of a room: {}	Unbekannte Nutzung eines Raums: {}	Usage de salle inconnu : {}	Uso de sala desconocido: {}
 Unknown variable {}	Unbekannte Variable {}	Variable inconnue {}	Variable desconocida {}
+Unlock page {}	Seite {} entsperren	Déverrouiller la page {}	Desbloquear la página {}
 Unsupported PDF filter {}	Nicht unterstützter PDF-Filter {}	Filtre PDF non pris en charge {}	Filtro PDF no compatible {}
 Unterminated symbol record	Unvollständiger Symboldatensatz	Enregistrement de symbole inachevé	Registro de símbolo sin terminar
 Unused connection points	Nicht belegte Anschlusspunkte	Points de connexion non utilisés	Puntos de conexión no utilizados

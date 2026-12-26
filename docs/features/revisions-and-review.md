@@ -64,11 +64,12 @@ of the check settings or an acceptance with `suggest_check_change`. A person con
 *Check settings › Programs and AI agents* sets what programs may change of the check settings: everything (the default),
 only suggestions for the safety checks and the rule sets, or only suggestions. A program cannot change this setting. Each
 change a program makes is recorded with its date, the program and the value before; the *Revisions* pane lists those since the last
-release beside the button that releases. The setting is saved in the project; an older version of OpenECraft that saves the project
-drops it.
+release beside the button that releases, and always shows the setting in force. The setting is saved in the project; an older version
+of OpenECraft that saves the project resets it to the default.
 
-The program takes an edit in the editor as made by a person, unless a plugin or a stored script made it. It cannot tell
-an agent that controls the mouse or a terminal from a person, nor see who changed a project file outside it.
+The program takes an edit in the editor as made by a person, unless a plugin or a stored script made it. The question
+at a terminal protects against accidents and ordinary agents, not against somebody with a terminal of their own. Nor can the
+program tell who controls the mouse or changed a project file outside it.
 
 ## Release workflow
 

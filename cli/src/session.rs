@@ -433,11 +433,11 @@ impl Session {
             if let Some(reason) = openecraft_api::removal::ask(self.plugins.removal_checks(), h.committed(), &next).refused {
                 return Err(reason);
             }
+            let mut ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
             // What a branch or the journal brings was checked where it was made.
             if ![openecraft_core::collab::held::BRANCH_UPDATE, "branch_merge", "replay_conflicts"].contains(&command) {
-                openecraft_core::signoff::settle_step(h, &mut next, origin, None, self.plugins.ask_sign_off)?;
+                openecraft_core::signoff::settle_step(h, &mut next, &mut ops, origin, None, self.plugins.ask_sign_off)?;
             }
-            let ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
             // The ops are all that differs from the committed project.
             let done = ops.is_empty() || with_origin(h, origin, |h| {
                 h.set_known(true);
@@ -1740,7 +1740,7 @@ impl Session {
             _ => format!("command line ({})", self.author_name()),
         };
         if let Some(h) = &mut self.history {
-            h.program = openecraft_core::history::Program { name, today: self.plugins.today };
+            h.program = openecraft_core::history::Program { name, person: openecraft_session::session::default_author(), today: self.plugins.today };
         }
     }
 
@@ -1795,16 +1795,12 @@ impl Session {
     }
 }
 
-/// Whether a program may undo or do again the step `txn`: not one a person made that holds a release or a sign-off.
+/// Whether a program may undo or do again the step `txn`: not one that brings back or removes a sign-off.
 fn may_move(origin: openecraft_core::engine::Origin, txn: Option<&openecraft_core::engine::Txn>, prj: &Project) -> Result<(), String> {
     use openecraft_core::engine::Origin;
-    let Some(txn) = txn.filter(|t| origin == Origin::Mcp && matches!(t.origin, Origin::Editor | Origin::Cli)) else { return Ok(()) };
-    let mut next = prj.clone();
-    // A step that does not fit is told by the undo itself.
-    match next.apply_step(&txn.ops).ok().and_then(|()| openecraft_core::signoff::completed(prj, &next)) {
-        Some(reason) => Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, reason)),
-        None => Ok(()),
-    }
+    let Some(txn) = txn.filter(|_| origin == Origin::Mcp) else { return Ok(()) };
+    let own = matches!(txn.origin, Origin::Mcp | Origin::Plugin);
+    openecraft_core::signoff::moved(prj, &txn.ops, own).map_or(Ok(()), Err)
 }
 
 impl Drop for Session {

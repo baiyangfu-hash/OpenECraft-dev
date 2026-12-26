@@ -69,11 +69,12 @@ propuesta en los *Ajustes de comprobación*.
 *Ajustes de comprobación › Programas y agentes de IA* fija lo que los programas pueden cambiar en los ajustes de comprobación: todo
 (lo predeterminado), solo propuestas para las comprobaciones de seguridad y los conjuntos de reglas, o solo propuestas. Un programa no
 puede cambiar este ajuste. Cada cambio de un programa queda registrado con la fecha, el programa y el valor anterior; el panel
-*Revisiones* enumera los hechos desde la última liberación junto al botón que libera. El ajuste se guarda en el proyecto; una
-versión anterior de OpenECraft que guarda el proyecto lo elimina.
+*Revisiones* enumera los hechos desde la última liberación junto al botón que libera y muestra siempre el ajuste vigente. Se guarda en el
+proyecto; una versión anterior de OpenECraft que guarda el proyecto lo restablece al valor predeterminado.
 
-Una edición en el editor cuenta como de una persona, salvo que la haga un plugin o un script guardado. El programa no puede
-distinguir de una persona a un agente que maneja el ratón o un terminal, ni ver quién cambió un archivo del proyecto fuera de él.
+Una edición en el editor cuenta como de una persona, salvo que la haga un plugin o un script guardado. La pregunta en
+un terminal protege de descuidos y de agentes corrientes, no de alguien con un terminal propio. El programa tampoco puede saber
+quién maneja el ratón o cambió un archivo del proyecto fuera de él.
 
 ## Flujo de liberación
 

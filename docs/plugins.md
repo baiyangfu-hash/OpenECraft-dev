@@ -660,7 +660,7 @@ or removing a revision (also with `start_revision`) needs `release`.
 
 Whatever the rights, a step of a plugin completes no release and no safety sign-off, also when a person starts the command in the
 editor ([programs and AI agents](features/revisions-and-review.md#programs-and-ai-agents)): it is refused with the error kind
-`refused`, and what it changes of the check settings is recorded under the id of the plugin. The host compares the project before and after the
+`refused`, and what it changes of the check settings is recorded under the id of the plugin. The host reads the ops of the
 step (`openecraft_core::signoff`), so a plugin declares nothing for it. `agents`, `agent_changes` and `suggestions` of
 `check_settings` in the project are written by the host.
 

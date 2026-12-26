@@ -71,12 +71,13 @@ confirme ou rejette la proposition dans les *Réglages de vérification*.
 *Réglages de vérification › Programmes et agents IA* fixe ce que les programmes peuvent modifier dans les réglages de
 vérification : tout (par défaut), seulement des propositions pour les vérifications de sécurité et les jeux de règles, ou seulement
 des propositions. Un programme ne peut pas modifier ce réglage. Chaque modification d'un programme est enregistrée avec la date, le
-programme et la valeur précédente ; le volet *Révisions* liste celles faites depuis la dernière diffusion à côté du bouton qui diffuse.
-Le réglage est enregistré dans le projet ; une version plus ancienne d'OpenECraft qui enregistre le projet le supprime.
+programme et la valeur précédente ; le volet *Révisions* liste celles faites depuis la dernière diffusion à côté du bouton qui diffuse
+et montre toujours le réglage en vigueur. Il est enregistré dans le projet ; une version plus ancienne d'OpenECraft qui enregistre le
+projet le remet à sa valeur par défaut.
 
-Une modification dans l'éditeur compte comme celle d'une personne, sauf si un plugin ou un script enregistré l'a faite. Le
-programme ne peut pas distinguer d'une personne un agent qui commande la souris ou un terminal, ni voir qui a modifié un fichier
-du projet en dehors de lui.
+Une modification dans l'éditeur compte comme celle d'une personne, sauf si un plugin ou un script enregistré l'a faite. La
+question dans un terminal protège des erreurs et des agents ordinaires, pas de quelqu'un qui a son propre terminal. Le programme ne
+peut pas non plus savoir qui commande la souris ou a modifié un fichier du projet en dehors de lui.
 
 ## Processus de diffusion
 

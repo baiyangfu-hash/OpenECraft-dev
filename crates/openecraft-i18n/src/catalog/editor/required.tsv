@@ -372,6 +372,7 @@ An input or output stays as it is set until it is let go, also with a click on i
 An interruption point can have its own in its property Cross reference text	Ein Unterbrechungspunkt kann einen eigenen in seiner Eigenschaft Querverweistext haben	Un point d'interruption peut avoir le sien dans sa propriété Texte du renvoi	Un punto de interrupción puede tener el suyo en su propiedad Texto de la referencia cruzada
 An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Ein Element kommt aus der ersten Norm, die es hat, bis hinunter zu General. Ziehen Sie eine Norm, um die Liste umzuordnen.	Un élément vient de la première norme qui le contient, jusqu'à General. Faites glisser une norme pour réordonner la liste.	Un elemento se toma de la primera norma que lo tiene, hasta General. Arrastre una norma para reordenar la lista.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Eine alte Zeichnung als Grafik auf einer neuen Schaltplanseite (Linien, Bögen, Texte, Blöcke)	Un ancien dessin comme graphique sur une nouvelle page de schéma (lignes, arcs, textes, blocs)	Un dibujo antiguo como gráfico en una nueva página de esquema (líneas, arcos, textos, bloques)
+An older version of OpenECraft that saved the project resets this to the default	Eine ältere Version von OpenECraft, die das Projekt gespeichert hat, setzt dies auf den Standard zurück	Une version plus ancienne d'OpenECraft qui a enregistré le projet remet ce réglage à sa valeur par défaut	Una versión anterior de OpenECraft que guardó el proyecto restablece esto al valor predeterminado
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Ein offener Elektro-CAE-Editor im Sinne von EPLAN Electric P8.	Un éditeur CAO électrique ouvert dans l'esprit d'EPLAN Electric P8.	Un editor CAE eléctrico abierto al estilo de EPLAN Electric P8.
 Analysing the project	Das Projekt wird analysiert	Analyse du projet	Analizando el proyecto
 Anew at every corner	An jeder Ecke neu	À nouveau à chaque coin	De nuevo en cada esquina
@@ -3206,6 +3207,7 @@ Profiles	Profile	Profils	Perfiles
 Program	Programm	Programme	Programa
 Program of the AI agent	Programm des KI-Agenten	Programme de l'agent IA	Programa del agente de IA
 Programs and AI agents	Programme und KI-Agenten	Programmes et agents IA	Programas y agentes de IA
+Programs and AI agents and the check settings: {}	Programme und KI-Agenten und die Prüfeinstellungen: {}	Programmes et agents IA et les réglages de vérification : {}	Programas y agentes de IA y los ajustes de comprobación: {}
 Programs in your own git settings (git config --global) are used	Programme in Ihren eigenen git-Einstellungen (git config --global) werden verwendet	Les programmes de vos propres réglages git (git config --global) sont utilisés	Los programas de sus propios ajustes de git (git config --global) sí se usan
 Project (newer)	Projekt (neuer)	Projet (plus récent)	Proyecto (más reciente)
 Project access	Projektzugriff	Accès au projet	Acceso al proyecto

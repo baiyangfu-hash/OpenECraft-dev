@@ -97,6 +97,9 @@ impl Workspace for Tools<'_> {
         self.settle()?;
         let next = self.0.history.next_undo().map(|t| (t.origin, t.command.clone()));
         let can = agents_step(next, "take back")?;
+        if let Some(why) = self.0.history.next_undo().and_then(|t| openecraft_core::signoff::moved(&self.0.prj, &t.inverse().ops, true)) {
+            return Err(why);
+        }
         let refused = self.0.refused.len();
         if can {
             if rest && self.0.can_undo_rest() {
@@ -112,6 +115,9 @@ impl Workspace for Tools<'_> {
         self.settle()?;
         let next = self.0.history.next_redo().map(|t| (t.origin, t.command.clone()));
         let can = agents_step(next, "bring again")?;
+        if let Some(why) = self.0.history.next_redo().and_then(|t| openecraft_core::signoff::moved(&self.0.prj, &t.ops, true)) {
+            return Err(why);
+        }
         let refused = self.0.refused.len();
         if can {
             self.0.redo();
@@ -442,7 +448,7 @@ impl App {
             Some(message) => mcp::client_name(message).map_or_else(|| "MCP".to_string(), |client| format!("MCP ({client})")),
             None => self.assistant.settings.provider().map_or_else(|| "AI assistant".to_string(), |p| format!("AI assistant ({})", p.name)),
         };
-        self.session.history.program = openecraft_core::history::Program { name, today: Some(openecraft_ui::io::today) };
+        self.session.history.program = openecraft_core::history::Program { name, person: String::new(), today: Some(openecraft_ui::io::today) };
     }
 
     /// Applies what the program changed, answers its agent and tells the user.

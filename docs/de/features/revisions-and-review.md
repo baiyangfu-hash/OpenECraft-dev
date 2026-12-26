@@ -71,12 +71,12 @@ den Vorschlag in den *Prüfeinstellungen*.
 *Prüfeinstellungen › Programme und KI-Agenten* legt fest, was Programme an den Prüfeinstellungen ändern dürfen: alles (der
 Standard), für die Sicherheitsprüfungen und Regelsätze nur Vorschläge, oder nur Vorschläge. Ein Programm kann diese Einstellung nicht
 ändern. Jede Änderung eines Programms wird mit Datum, Programm und vorherigem Wert aufgezeichnet; der Bereich *Revisionen* listet die
-seit der letzten Freigabe neben der Schaltfläche zum Freigeben auf. Die Einstellung wird im Projekt gespeichert; eine ältere
-Version von OpenECraft, die das Projekt speichert, lässt sie weg.
+seit der letzten Freigabe neben der Schaltfläche zum Freigeben auf und zeigt immer die geltende Einstellung. Sie wird im Projekt gespeichert; eine ältere
+Version von OpenECraft, die das Projekt speichert, setzt sie auf den Standard zurück.
 
-Eine Bearbeitung im Editor gilt als die einer Person, außer ein Plugin oder ein gespeichertes Skript hat sie gemacht. Das
-Programm kann einen Agenten, der die Maus oder ein Terminal steuert, nicht von einer Person unterscheiden und sieht nicht, wer
-eine Projektdatei außerhalb geändert hat.
+Eine Bearbeitung im Editor gilt als die einer Person, außer ein Plugin oder ein gespeichertes Skript hat sie gemacht. Die
+Frage am Terminal schützt vor Versehen und gewöhnlichen Agenten, nicht vor jemandem mit einem eigenen Terminal. Das Programm
+erkennt auch nicht, wer die Maus steuert oder eine Projektdatei außerhalb geändert hat.
 
 ## Freigabeablauf
 
