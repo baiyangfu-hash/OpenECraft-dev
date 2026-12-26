@@ -5,7 +5,8 @@
 use crate::session::Session;
 use openecraft_core::engine::{self, FieldValue, Op, TypedOp};
 use openecraft_core::model::{PlcCard, Project};
-use openecraft_core::plc_hw::{Hardware, PortRef, Scheme, Station};
+use openecraft_core::plc_hw::{self, Hardware, PortRef, Scheme, Station};
+use serde_json::{json, Value};
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum Tab {
@@ -31,6 +32,11 @@ pub struct PlcUi {
     pub port_name: String,
     /// The automatic configuration creates no bus cables.
     pub no_cables: bool,
+    /// The number of the rack of the station whose table is shown.
+    pub rack: String,
+    /// Start and step of the numbering of the slots of the rack table.
+    pub number_start: u32,
+    pub number_step: u32,
 }
 
 pub enum Action {
@@ -58,6 +64,10 @@ pub enum Action {
     Connect,
     Disconnect(usize),
     CreateCables,
+    /// The arguments of `move_plc_card` ([`move_args`]).
+    MoveCard(Value),
+    /// The station, the rack number, the first slot and the step of `number_rack`.
+    NumberRack(String, String, u32, u32),
 }
 
 /// A choice of the racks of the station `st` for a card: its rack's ID in `rack` (0: none).
@@ -78,6 +88,15 @@ pub fn combo(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, valu
             ui.selectable_value(value, o.clone(), o);
         }
     });
+}
+
+/// The arguments of `move_plc_card` that move `card` one row up (`up`) or down in the table of its rack; None when
+/// it is the first (last) row or on no rack.
+pub fn move_args(prj: &Project, card: &str, up: bool) -> Option<Value> {
+    let order = plc_hw::rack_cards(prj, prj.plc_cards.get(card)?.rack);
+    let i = order.iter().position(|c| c == card)?;
+    let before = if up { Some(order.get(i.checked_sub(1)?)?.clone()) } else { (i + 1 < order.len()).then(|| order.get(i + 2).cloned())? };
+    Some(super::plugins_ui::move_args(json!({ "card": card }), before))
 }
 
 /// The op that sets the PLC hardware of the project, now `before`, to `after`.
@@ -113,3 +132,6 @@ pub fn open_card(session: &mut Session, card: &str, data: PlcCard) -> Result<(),
     }
     session.apply_ops(ops.into_iter().map(Op::Typed).collect()).map_err(|e| e.to_string())
 }
+
+#[cfg(test)]
+mod tests;

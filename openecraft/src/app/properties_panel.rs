@@ -76,13 +76,14 @@ impl App {
     }
 
     /// The tab bar of a symbol's properties; returns the tab shown.
-    fn props_tab_bar(&mut self, ui: &mut egui::Ui, device: bool, pins: bool, display: bool) -> PropTab {
+    fn props_tab_bar(&mut self, ui: &mut egui::Ui, device: bool, pins: bool, display: bool, plc: bool) -> PropTab {
         let tabs: Vec<PropTab> = [
             (PropTab::Device, true),
             (PropTab::Display, display),
             (PropTab::Parts, device),
             (PropTab::Properties, true),
             (PropTab::Connections, pins || device),
+            (PropTab::Plc, plc),
         ]
         .into_iter()
         .filter(|(_, on)| *on)
@@ -726,7 +727,8 @@ impl App {
         ui.add_space(6.0);
         let device = def.func.has_tag() && !s.tag.is_empty();
         let intr = def.func == Func::Interruption;
-        let tab = self.props_tab_bar(ui, device, !def.pins.is_empty(), def.show_tag || intr);
+        let plc = device && openecraft_core::plc_hw::is_plc_device(&self.session.prj, &s.tag);
+        let tab = self.props_tab_bar(ui, device, !def.pins.is_empty(), def.show_tag || intr, plc);
         let page_id = PageRef::of(&self.session.prj, pi);
         let mut edited = s.clone();
         // The label and the text of a further placement are those of its function.
@@ -1082,6 +1084,9 @@ impl App {
                 if focus_panel {
                     self.focus_device(&edited.tag, false);
                 }
+            }
+            if tab == PropTab::Plc {
+                self.plc_properties(ui, &edited.tag, out);
             }
             // Part assignment (several parts per device, e.g. contactor + auxiliary block)
             if tab == PropTab::Parts {

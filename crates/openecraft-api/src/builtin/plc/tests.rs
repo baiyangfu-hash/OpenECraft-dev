@@ -521,3 +521,22 @@ fn a_device_with_a_plc_part_is_a_card_before_it_is_drawn() {
     run(&mut s, "set_plc_card", json!({ "card": "-A9", "cpu": true, "cpu_name": "CPU1" })).unwrap();
     assert!(s.project().unwrap().plc_cards["-A9"].cpu);
 }
+
+/// The report of the racks lists the cards of every rack in the order of its table with their card name and roles.
+#[test]
+fn the_rack_report_lists_the_cards_in_table_order() {
+    let mut s = with_boxes();
+    run(&mut s, "set_station", json!({ "name": "PLC1" })).unwrap();
+    run(&mut s, "set_plc_card", json!({ "card": "-A1", "station": "PLC1", "rack": 0, "slot": 1, "cpu": true, "cpu_name": "CPU1", "description": " Head " })).unwrap();
+    run(&mut s, "set_plc_card", json!({ "card": "-A2", "station": "PLC1", "rack": 0, "slot": 2, "power_supply": true, "on_head": true })).unwrap();
+    run(&mut s, "set_plc_card", json!({ "card": "-A3", "station": "PLC1", "rack": 0, "slot": 3 })).unwrap();
+    run(&mut s, "move_plc_card", json!({ "card": "-A3", "before": "-A1" })).unwrap();
+    let prj = s.project().unwrap();
+    assert_eq!(prj.plc_cards["-A1"].description, "Head");
+    let table = openecraft_i18n::with_lang(openecraft_i18n::Lang::En, || (s.plugins.report("plc_racks").unwrap().run)(prj, &openecraft_core::analysis::Analysis::build(prj)).unwrap());
+    assert_eq!(table.rows, [
+        ["PLC1", "0", "3", "-A3", "", "", ""],
+        ["PLC1", "0", "1", "-A1", "", "Head", "CPU"],
+        ["PLC1", "0", "2", "-A2", "", "", "Power supply, On the head station"],
+    ]);
+}

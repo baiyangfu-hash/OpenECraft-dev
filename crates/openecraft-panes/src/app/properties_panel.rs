@@ -99,6 +99,8 @@ pub enum PropTab {
     Parts,
     Properties,
     Connections,
+    /// The PLC box, its structure data and its subdevices (F10.1).
+    Plc,
 }
 
 impl PropTab {
@@ -109,6 +111,7 @@ impl PropTab {
             PropTab::Parts => tr("Parts"),
             PropTab::Properties => tr("Properties"),
             PropTab::Connections => tr("Connections"),
+            PropTab::Plc => tr("PLC"),
         }
     }
 }

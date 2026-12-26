@@ -216,7 +216,6 @@ Buried	Toprağa gömülü
 Bus address	Bus adresi
 Bus connection to {}: the station does not exist	{} ile bus bağlantısı: istasyon mevcut değil
 Bus connection {} - {}: cable {} does not exist	Bus bağlantısı {} - {}: {} kablosu mevcut değil
-Bus coupler	Bus kuplörü
 Busbar machine	Bara işleme makinesi
 Busbar ratings	Bara anma değerleri
 Busbar system	Bara sistemi
@@ -228,7 +227,6 @@ By device	Cihaza göre
 By position (top left first)	Konuma göre (önce sol üst)
 By wire number	Tel numarasına göre
 CH (Switzerland)	CH (İsviçre)
-CPU	CPU
 Cable bridge	Kablo köprüsü
 Cable connection diagram	Kablo bağlantı şeması
 Cable definition on page {} refers to the unknown cable {}	{} sayfasındaki kablo tanımı bilinmeyen {} kablosuna başvuruyor
@@ -1663,7 +1661,6 @@ Power module	Güç modülü
 Power per area (W/m²)	Alan başına güç (W/m²)
 Power supplies, transformers	Güç kaynakları, transformatörler
 Power supplies, transformers and batteries	Güç kaynakları, transformatörler ve bataryalar
-Power supply	Enerji beslemesi
 Power supply AC/DC	Güç kaynağı AC/DC
 Power supply and transformers	Güç kaynağı ve transformatörler
 Power supply load budget	Güç kaynağı yük bilançosu
