@@ -9,7 +9,7 @@ use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::released::Refusal;
-use openecraft_core::model::standards::{scheme_key, Library, Standards, GENERAL, GENERAL_ONLY, HELD, KINDS, ONE, SHIPPED};
+use openecraft_core::model::standards::{scheme_key, Library, Standards, GENERAL, GENERAL_ONLY, HELD, KINDS, ONE};
 use openecraft_core::store::library_sync::Moved;
 use openecraft_core::block_format::tables;
 use openecraft_core::{forms, frame, item_numbers, marking, props};
@@ -128,33 +128,23 @@ fn show(prj: &Project) -> Value {
         "pins": s.pins,
         "masters": s.masters,
         "followed": s.followed,
-        "can_hold": HELD.iter().chain(&SHIPPED).collect::<Vec<_>>(),
+        "can_hold": HELD,
         "general_only": { "kinds": GENERAL_ONLY, "reason": tr("Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data") },
         "items": s.libraries.iter().map(|(name, lib)| (name.clone(), Value::Object(count(lib)))).collect::<serde_json::Map<_, _>>(),
     })
 }
 
-/// The kind `name` names: one of [`HELD`] or of [`SHIPPED`].
+/// The kind `name` names: one of [`HELD`].
 fn kind_of(a: &Args, name: &str) -> Result<&'static str, String> {
     let kind = a.req(name).trim();
-    let listed = || HELD.iter().chain(&SHIPPED).copied().collect::<Vec<_>>().join(", ");
+    let listed = || HELD.join(", ");
     if GENERAL_ONLY.contains(&kind) {
         return Err(tr_fmt!("A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one", kind, listed()));
     }
-    if KINDS.contains(&kind) && !Standards::lists_kind(kind) {
+    if KINDS.contains(&kind) && !Standards::holds_kind(kind) {
         return Err(tr_fmt!("A standard cannot hold {} yet: only {}", kind, listed()));
     }
-    HELD.iter().chain(&SHIPPED).copied().find(|k| *k == kind).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind of library item: {} (one of {})", kind, listed())))
-}
-
-/// The kind `name` names, of the ones a standard of the project holds ([`HELD`]): the
-/// symbols of the standards are shipped with the program.
-fn held_kind_of(a: &Args, name: &str) -> Result<&'static str, String> {
-    let kind = kind_of(a, name)?;
-    if SHIPPED.contains(&kind) {
-        return Err(tr_fmt!("The standards draw the symbols shipped with the program, which cannot be copied into a standard or removed from it: pin a symbol to a standard or change the list instead"));
-    }
-    Ok(kind)
+    HELD.into_iter().find(|k| *k == kind).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind of library item: {} (one of {})", kind, listed())))
 }
 
 /// Whether the standard `standard` has the item `key` of `kind`: a shipped drawing of a symbol.
@@ -494,7 +484,7 @@ fn other_standard(a: &Args) -> Result<String, String> {
 }
 
 fn copy(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let kind = held_kind_of(a, "kind")?;
+    let kind = kind_of(a, "kind")?;
     let key = a.req("key").trim();
     let standard = other_standard(a)?;
     // Only into a standard of the kind's list: one no list names would hold it unused.
@@ -514,7 +504,7 @@ fn copy(prj: &mut Project, a: &Args) -> Result<Value, String> {
 }
 
 fn remove(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let kind = held_kind_of(a, "kind")?;
+    let kind = kind_of(a, "kind")?;
     let key = a.req("key").trim();
     let standard = other_standard(a)?;
     let before = Before::of(prj);
@@ -535,12 +525,12 @@ fn resolve(prj: &Project, a: &Args) -> Result<Value, String> {
 }
 
 fn resolve_of(prj: &Project, kind: &str, key: &str) -> Result<Value, String> {
-    let at = if SHIPPED.contains(&kind) { prj.symbol_standard(key) } else { prj.resolve(kind, key) };
+    let at = prj.resolve(kind, key);
     let list = prj.standards.list(kind);
-    let have: Vec<&str> = match SHIPPED.contains(&kind) {
-        true => openecraft_core::symbols::standards_of(key),
-        false => list.iter().copied().filter(|s| has(prj, kind, key, s)).collect(),
-    };
+    // A shipped symbol is also in the shipped standards that no list names.
+    let shipped = if kind == "symbol" { openecraft_core::symbols::standards_of(key) } else { Vec::new() };
+    let mut have: Vec<&str> = list.iter().copied().filter(|s| has(prj, kind, key, s)).collect();
+    have.extend(shipped.into_iter().filter(|s| !list.contains(s)));
     Ok(json!({
         "kind": kind,
         "key": key,
