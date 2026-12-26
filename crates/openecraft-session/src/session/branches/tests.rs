@@ -1,4 +1,5 @@
 use super::*;
+use crate::session::folding::{gated, manifest, names, rename_page, Gated};
 use openecraft_core::sample::demo_project;
 use openecraft_core::store::{layout, ProjectFolder};
 
@@ -471,4 +472,137 @@ fn an_update_asks_for_a_side_and_changes_nothing_until_then() {
     s.leave_branch().unwrap();
     s.merge_branch("b", &BTreeMap::new(), false).unwrap();
     assert_eq!(s.prj.pages[0].description, "Branch");
+}
+
+/// The branch "b" of a folder behind a gate, shown, with threads for its writes.
+fn beside() -> (Arc<Gated>, Session) {
+    let (gated, mut s) = gated();
+    s.create_branch("b").unwrap();
+    s.enter_branch("b").unwrap();
+    (gated, s)
+}
+
+/// The names of the pages of "b" in the folder, as another program reads them.
+fn stored(gated: &Gated) -> [String; 2] {
+    let files: Fs = gated.fs.clone();
+    let branch = Branches::new(files, manifest().parent().unwrap()).open("b").unwrap().branch;
+    names(&branch.project().unwrap()).map(str::to_string)
+}
+
+#[test]
+fn the_window_goes_on_while_a_branch_is_written_and_the_newest_state_is_next() {
+    let (gated, mut s) = beside();
+    let before = stored(&gated);
+    gated.set(|g| g.pass = Some(0));
+    rename_page(&mut s, 0, "First");
+    s.commit(true);
+    assert!(gated.stopped(&s) && s.is_folding() && s.dirty() && !s.needs_copy());
+    rename_page(&mut s, 1, "Second");
+    rename_page(&mut s, 1, "Third");
+    s.commit(true);
+    assert_eq!(stored(&gated), before, "the file before is whole until the new one is");
+    let state = s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().0;
+    assert_ne!(state, s.history.state(), "one write at a time");
+    gated.open();
+    s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().1.wait();
+    assert_eq!(stored(&gated), ["First".to_string(), before[1].clone()]);
+    s.commit(true);
+    assert_eq!(s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().0, s.history.state(), "the steps between are not written alone");
+    s.finish_fold();
+    assert_eq!(stored(&gated), ["First", "Third"]);
+    assert!(!s.dirty() && !s.is_folding() && s.take_notes().is_empty());
+}
+
+#[test]
+fn a_branch_that_fails_beside_the_window_is_told_once_and_written_with_the_next_step() {
+    let (gated, mut s) = beside();
+    let before = stored(&gated);
+    gated.set(|g| g.full = true);
+    rename_page(&mut s, 0, "First");
+    for _ in 0..3 {
+        s.finish_fold();
+        s.commit(true);
+    }
+    assert_eq!(s.take_notes().len(), 1, "told once");
+    assert!(s.dirty() && s.needs_copy() && !s.is_folding());
+    assert_eq!(stored(&gated), before);
+    gated.set(|g| g.full = false);
+    rename_page(&mut s, 1, "Second");
+    s.finish_fold();
+    assert!(!s.dirty() && s.take_notes().is_empty());
+    assert_eq!(stored(&gated), ["First", "Second"]);
+}
+
+#[test]
+fn leaving_replacing_merging_and_closing_wait_for_the_branch() {
+    let ways: [fn(Session); 4] = [
+        |mut s| assert_eq!(s.leave_branch().unwrap().as_deref(), Some("b")),
+        |mut s| s.replace(Project::default(), None, None),
+        |mut s| {
+            s.leave_branch().unwrap();
+            s.merge_branch("b", &BTreeMap::new(), false).unwrap();
+            assert_eq!(names(&s.prj), ["First", "Second"]);
+        },
+        drop,
+    ];
+    for way in ways {
+        let (gated, mut s) = beside();
+        gated.set(|g| g.pass = Some(0));
+        rename_page(&mut s, 0, "First");
+        s.commit(true);
+        assert!(gated.stopped(&s));
+        rename_page(&mut s, 1, "Second");
+        let opener = std::thread::spawn({
+            let gated = gated.clone();
+            move || {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+                gated.open();
+            }
+        });
+        way(s);
+        opener.join().unwrap();
+        assert_eq!(stored(&gated), ["First", "Second"]);
+    }
+}
+
+/// The program ends at every change of the write of a step, and of an update, which gives the branch another start.
+#[test]
+fn a_kill_at_any_change_of_a_branch_write_leaves_the_old_or_the_new_branch() {
+    for update in [false, true] {
+        for changes in 0.. {
+            let (gated, mut s) = beside();
+            rename_page(&mut s, 0, "First");
+            s.leave_branch().unwrap();
+            let old = [String::from("First"), s.prj.pages[1].name.clone()];
+            if update {
+                rename_page(&mut s, 1, "Main");
+                s.commit(true);
+                s.finish_fold();
+            }
+            s.enter_branch("b").unwrap();
+            assert_eq!(stored(&gated), old);
+            gated.set(|g| g.pass = Some(changes));
+            let new = if update {
+                assert!(s.update_branch(&BTreeMap::new()).unwrap());
+                ["First", "Main"]
+            } else {
+                rename_page(&mut s, 1, "Second");
+                ["First", "Second"]
+            };
+            s.commit(true);
+            let stopped = gated.stopped(&s);
+            gated.set(|g| (g.killed, g.pass) = (true, None));
+            if let Some((_, job)) = &s.on_branch.as_ref().unwrap().writing {
+                job.wait();
+            }
+            std::mem::forget(s);
+            let found = stored(&gated);
+            assert!(found == old || found == new, "killed after {changes} changes, update {update}: {found:?}");
+            if !stopped {
+                assert_eq!(found, new);
+                assert!(changes > if update { 4 } else { 1 }, "the job made changes");
+                break;
+            }
+        }
+    }
 }

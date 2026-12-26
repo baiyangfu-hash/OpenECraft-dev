@@ -1,5 +1,6 @@
 //! Branches of the open project folder (roadmap 3.12, `openecraft_core::branch`). On a branch the session shows the
-//! branch's project, unattached to the folder, and writes the branch's operations after every committed step; the
+//! branch's project, unattached to the folder, and writes the branch's operations after every committed step, as a job
+//! beside the window where the session has a runner (roadmap 3.14): the newest state once the write before is over; the
 //! project stays in its folder and is read from it again when the branch is left. Merging is one undo step of the
 //! project, and taking what the project changed since into the branch shown is one of the branch.
 
@@ -8,18 +9,21 @@ use openecraft_core::branch::{Branch, Branches, Conflict, Side, Stored};
 use openecraft_core::collab::{held, Right as _};
 use openecraft_core::compare::changes::ObjectChange;
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_jobs::Handle;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The branch the session shows, with where the project it left is.
 pub struct OnBranch {
-    branch: Stored,
+    branch: Arc<Stored>,
     manifest: PathBuf,
     fs: Option<Fs>,
     /// The state of the history the branch was last written at.
     pub(super) written: u64,
     /// The state that could not be written: tried again with the next step or when the branch is left.
     failed: Option<u64>,
+    /// The write of the state beside the window ([`Session::flush_branch`]), with the branch as it is after it.
+    pub(super) writing: Option<(u64, Handle<Result<Stored, String>>)>,
     /// The conflicts of the project that waits, if the user has some to decide.
     undecided: Option<Undecided>,
 }
@@ -179,7 +183,7 @@ impl Session {
             None => Some(Undecided { conflicts: self.replay_conflicts.clone(), list: self.replay_list, project: self.prj.project.clone(), keep: self.undecided }),
         };
         self.replace_in(None, head, None, None);
-        self.on_branch = Some(OnBranch { branch, manifest, fs, written: self.history.state(), failed: None, undecided });
+        self.on_branch = Some(OnBranch { branch: Arc::new(branch), manifest, fs, written: self.history.state(), failed: None, writing: None, undecided });
         Ok(())
     }
 
@@ -219,23 +223,82 @@ impl Session {
             // Comes back here, with nothing open.
             self.commit(true);
         }
+        // An error of the job is of a state written again here.
+        _ = self.take_written(true);
         let state = self.history.state();
         let Some(on) = self.on_branch.as_mut().filter(|on| on.written != state) else { return Ok(()) };
         on.failed = Some(state);
-        on.branch.write(self.history.committed())?;
+        Arc::make_mut(&mut on.branch).write(self.history.committed())?;
         (on.written, on.failed) = (state, None);
         Ok(())
     }
 
-    /// [`Session::write_branch`] after a step: an error is shown once ([`Session::take_notes`]).
-    pub(super) fn flush_branch(&mut self) {
-        let state = self.history.state();
-        if self.has_open_ops() || self.on_branch.as_ref().is_none_or(|on| on.failed == Some(state)) {
-            return;
+    /// Takes what came of the write beside the window once it is over, or waits for it (`wait`).
+    fn take_written(&mut self, wait: bool) -> Result<(), String> {
+        let Some(on) = &mut self.on_branch else { return Ok(()) };
+        let Some((state, job)) = &on.writing else { return Ok(()) };
+        if wait {
+            job.wait();
         }
-        if let Err(e) = self.write_branch() {
+        let Some(outcome) = job.take() else { return Ok(()) };
+        let state = *state;
+        on.writing = None;
+        let result = match outcome {
+            Outcome::Done(result) => result,
+            Outcome::Cancelled => Err(tr("Cancelled").into()),
+            Outcome::Failed(why) => Err(why),
+        };
+        match result {
+            Ok(branch) => (on.branch, on.written, on.failed) = (Arc::new(branch), state, None),
+            Err(e) => {
+                on.failed = Some(state);
+                return Err(e);
+            }
+        }
+        Ok(())
+    }
+
+    /// Writes the branch after a step, beside the window where there is a runner: one write at a time, of the newest
+    /// state. An error is shown once ([`Session::take_notes`]).
+    pub(super) fn flush_branch(&mut self) {
+        if let Err(e) = self.take_written(false) {
             self.refused.push(e);
         }
+        let (state, open) = (self.history.state(), self.has_open_ops());
+        let Some(on) = self.on_branch.as_mut().filter(|on| !open && on.writing.is_none() && on.failed != Some(state) && on.written != state) else { return };
+        let Some(runner) = &self.runner else {
+            if let Err(e) = self.write_branch() {
+                self.refused.push(e);
+            }
+            return;
+        };
+        let (branch, head, lang) = (on.branch.clone(), self.history.committed().clone(), openecraft_i18n::lang());
+        let job = runner.start("", move |_| {
+            openecraft_i18n::with_lang(lang, || {
+                let mut branch = Arc::unwrap_or_clone(branch);
+                branch.write(&head).map(|()| branch)
+            })
+        });
+        on.writing = Some((state, job));
+    }
+
+    /// Waits until the branch shown has every committed step: before it is left, replaced or closed. An error is shown
+    /// once, and the steps stay unsaved.
+    pub(super) fn finish_branch(&mut self) {
+        while self.on_branch.is_some() {
+            if let Err(e) = self.take_written(true) {
+                self.refused.push(e);
+            }
+            self.flush_branch();
+            if !self.is_writing_branch() {
+                return;
+            }
+        }
+    }
+
+    /// The steps of the branch shown are being written beside the window.
+    pub(super) fn is_writing_branch(&self) -> bool {
+        self.on_branch.as_ref().is_some_and(|on| on.writing.is_some())
     }
 
     /// Takes what the project changed since the start of the branch shown into it, as one undo step of the branch
@@ -251,7 +314,7 @@ impl Session {
         main.normalize();
         openecraft_core::line::migrate(&mut main);
         main.go_on_as(&self.prj.working_copy());
-        let Some(head) = on.branch.update(&self.prj, &mut main, take, above)? else { return Ok(false) };
+        let Some(head) = Arc::make_mut(&mut on.branch).update(&self.prj, &mut main, take, above)? else { return Ok(false) };
         let fs = on.fs.clone().unwrap_or_else(openecraft_core::fsys::native);
         if let Some(key) = layout::project_key_in(&fs, &on.manifest) {
             working_copy::keep_here(&main, &key).map_err(one)?;

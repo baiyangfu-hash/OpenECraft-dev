@@ -311,7 +311,7 @@ impl Session {
 
     /// A fold or a save is being written beside the window, or waits for its turn.
     pub fn is_folding(&self) -> bool {
-        self.save_due || self.save_as_due.is_some() || self.folding.is_some()
+        self.save_due || self.save_as_due.is_some() || self.folding.is_some() || self.is_writing_branch()
     }
 
     /// Waits until the files of the folder are those of the last fold: before they are read
@@ -326,6 +326,7 @@ impl Session {
     /// them: before the folder is read, written by something else or left. After a Save as the
     /// folder is the new one, with an edit still open committed before.
     pub fn finish_fold(&mut self) {
+        self.finish_branch();
         loop {
             self.wait_folded();
             if self.saving_to().is_some() && self.has_open_ops() {

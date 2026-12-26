@@ -62,10 +62,11 @@ impl Gated {
         if g.killed { Err(io::Error::other("the program was killed")) } else { Ok(()) }
     }
 
-    /// Waits until the fold of `s` stops at the gate; whether it did, or was over before.
+    /// Waits until the fold of `s`, or the write of its branch, stops at the gate; whether it did, or was over before.
     pub(in crate::session) fn stopped(&self, s: &Session) -> bool {
         while !self.gate.lock().unwrap().waiting {
-            if s.folding.as_ref().is_none_or(|f| f.job.is_over()) {
+            let branch = s.on_branch.as_ref().and_then(|on| on.writing.as_ref());
+            if s.folding.as_ref().is_none_or(|f| f.job.is_over()) && branch.is_none_or(|(_, job)| job.is_over()) {
                 return false;
             }
             std::thread::yield_now();

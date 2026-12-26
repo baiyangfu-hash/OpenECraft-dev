@@ -953,7 +953,7 @@ impl Session {
     /// lack ([`replay`]): the next fold writes them.
     pub fn replace_in(&mut self, fs: Option<Fs>, mut prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
         // Another project opened over a branch: the branch keeps its last steps, the project waited in its folder.
-        self.flush_branch();
+        self.finish_branch();
         self.on_branch = None;
         // What the folder of the project before lacks goes there first, with the last steps of its
         // guests. The same folder opened again is read once more: it was read beside the window,
@@ -1203,6 +1203,7 @@ impl Session {
     /// is not written to it (fold first, as Save and [`Session::replace`] do).
     pub fn attach_store(&mut self) {
         // A branch saved as a project of its own is that project from now on.
+        self.finish_branch();
         self.on_branch = None;
         let from = self.drawings.take();
         self.attach(from, None);
@@ -2175,7 +2176,7 @@ impl Session {
     /// Whether a copy of the project kept elsewhere has changes the next open of its file lacks: unsaved
     /// changes, unless the journal of the project folder has all of them (that open replays it).
     pub fn needs_copy(&self) -> bool {
-        self.dirty() && !self.in_journal()
+        self.dirty() && !self.in_journal() && !self.is_writing_branch()
     }
 
     /// Whether leaving the project loses changes unless they are saved or discarded first: not while a merge of git waits

@@ -1467,6 +1467,16 @@ it runs at once on the calling thread; the command line and the servers do not u
   them. The project does not move while an edit is open, requests of other programs are answered or git changes the
   folder of before. A failure is told and changes nothing. No other window opens the new folder meanwhile
   (`Session::saving_to`), and Save waits for the move. A project without a folder gets its first one the same way.
+- **A step on a branch** (`Session::flush_branch`, `session/branches.rs`) writes the operations file of the branch, whole, as a job
+  started as soon as the step is committed: one write at a time, and the next one is of the newest state, so the steps
+  made meanwhile are one write. Leaving, updating and merging the branch, another project and closing wait for the newest
+  state (`Session::finish_branch`). A failure is told once for the state it is of; the branch stays unsaved and is
+  written with the next step or when it is left. A branch has no journal: a crash loses the steps whose write is not
+  over, as it loses the lines of the journal that are not flushed yet, for at most the write under way and the one after
+  it. The file before stays whole until then: each file is written beside its place, flushed and renamed over
+  (`fsys::write_durable`), and an update, which gives the branch another start, writes the files of the new start under
+  names of their own and the IDs, which name the start, last. The tests of `branches/tests.rs` end the program at every
+  change of both writes: the next open has the branch before or after.
 - **The state of the app** (eframe, every 30 seconds) waits for no fold where the journal has every change the files lack
   (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes,
   so that the next start reads the folder and replays the journal. Changes without a line (a restored project, a line the
@@ -1492,7 +1502,6 @@ What still runs on the window's thread:
   compared and may need an answer), of a branch, as a guest, with an edit open, and while the files of the folder of
   before wait for a merge or for another program's changes;
 - the copy of the project the autosave takes when the state of the app is stored;
-- the operations file of a branch, written whole after every step on the branch;
 - the flush of the journal for every transaction while other programs follow this window as its guests, who are told of
   a transaction only once it is on the disk (3 to 7 ms on a local disk).
 
