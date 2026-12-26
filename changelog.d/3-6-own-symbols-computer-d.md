@@ -1,0 +1,1 @@
+- **A company's own symbols in a standard:** a standard of the project can hold symbols, also in place of a shipped one: `coil` of the company's standard is then drawn on every page that places a coil, on the screen and in exports, and the wires stay connected. A symbol with other connection points than the one it replaces is refused, and the message names them.

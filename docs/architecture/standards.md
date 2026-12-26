@@ -29,7 +29,7 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   `Standards::ids`) holds plot frames, title blocks, report forms,
   report schemes (key `<report>/<name>`), report definitions, 3D macros, page templates, the plot style table, global
   replacement tables, labeling schemes, import schemes, export profiles, numbering schemes, property arrangements, check
-  schemes, revision styles and the numbering schemes of the revision index
+  schemes, revision styles, the numbering schemes of the revision index and symbols
   (`standards::HELD`, made with `Library` and `Shelf` from the one table `held_kinds!`): every path reads them through `Project::resolve_with` and `Project::resolved_items`
   (`openecraft_model::model::standards`), the pinned standard while it is in the kind's list and has the key,
   else the first of the kind's list that has it, General last, and an edit of General's item a standard
@@ -211,9 +211,11 @@ Public descriptions only; the exact content of each is **not confirmed**.
   described above, is built for plot frames, 3D macros, page templates and the plot style table
   (`crates/openecraft-model/src/model/standards.rs`) and for symbols: a placed key resolves through the project's
   list for symbols, the pinned standard first, and without a drawing in the list as without a list (`iec`, `nfpa`,
-  `ch`, `general`), so a list of `nfpa` alone still finds every IEC symbol and the check `standards` names it. The
-  standards other than General that draw symbols are those shipped with the program; a project's standard holds no
-  symbols of its own yet. GB, GOST and JIS draw like IEC; their device letters are the letter-code schemes
+  `ch`, `general`), so a list of `nfpa` alone still finds every IEC symbol and the check `standards` names it. A
+  project's standard holds symbols of its own under `user:` keys or in place of shipped ones, and is asked before the
+  shipped standard of its name (`SymbolStandards::own_standard`); their definitions are kept with the list until it
+  or a symbol changes. One with other connection points than the symbol it replaces is refused
+  (`symlib::refuse_other_points`). GB, GOST and JIS draw like IEC; their device letters are the letter-code schemes
   `gb_7159`, `gost_2_710` and `jis_c_0401`. The old keys (`gb_coil_km`, `ch_term`, `nfpa_no`) stay readable as
   aliases that draw as if pinned to their standard; the command `adopt_standard_keys` rewrites them for a project of
   one set.

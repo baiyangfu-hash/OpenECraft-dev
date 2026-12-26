@@ -436,16 +436,26 @@ fn shipped_variant(standards: Option<&SymbolStandards>, key: &str) -> Option<Sym
     Some(SymbolRef::User(drawn))
 }
 
-/// The symbol a placed key names as its library has it, with its inputs and conditions: a user
-/// symbol of `prj`, or a shipped one with inputs as the project's standards draw it.
-pub fn library_symbol<'a>(prj: &'a Project, key: &str) -> Option<&'a UserSymbol> {
+/// The symbol of the project `prj` that the placed key `key` draws as: one of General or one the project holds for a
+/// standard, also in place of a shipped symbol; `None` for a shipped one.
+pub fn project_symbol<'a>(prj: &'a Project, key: &str) -> Option<&'a UserSymbol> {
     let key = library_key(key);
     if key.starts_with(PREFIX) {
         return prj.resolve_with("symbol", key, |s| s.symbol.iter().find(|u| u.key == key));
     }
-    let own = prj.symbol_table().standards.as_deref().and_then(|s| s.own_standard(key, false).map(|(standard, _)| standard.to_string()));
-    let own = own.and_then(|s| prj.standards.libraries.get(&s)).and_then(|l| l.symbol.iter().find(|u| u.key == key));
-    own.or_else(|| {
+    if prj.standards.libraries.values().all(|l| l.symbol.is_empty()) {
+        return None;
+    }
+    let table = prj.symbol_table();
+    let (standard, _) = table.standards.as_deref()?.own_standard(key, false)?;
+    prj.standards.libraries.get(standard)?.symbol.iter().find(|u| u.key == key)
+}
+
+/// The symbol a placed key names as its library has it, with its inputs and conditions: one of
+/// the project ([`project_symbol`]), or a shipped one with inputs as the project's standards draw it.
+pub fn library_symbol<'a>(prj: &'a Project, key: &str) -> Option<&'a UserSymbol> {
+    let key = library_key(key);
+    project_symbol(prj, key).or_else(|| {
         if !symbols::has_inputs(symbols::alias(key).map_or(key, |(_, key)| key)) {
             return None;
         }

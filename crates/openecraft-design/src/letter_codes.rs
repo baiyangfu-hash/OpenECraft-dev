@@ -252,9 +252,9 @@ pub fn class_of_part(part: &openecraft_parts::Part) -> Option<&'static str> {
     find(&part.subgroup).or_else(|| find(&part.group))
 }
 
-/// The class of the devices of a symbol: the one of a user symbol, else the built-in one.
+/// The class of the devices of a symbol: the one of a symbol of the project, else the built-in one.
 pub fn symbol_class(prj: &Project, def: &SymbolDef) -> Option<String> {
-    let own = prj.symbols.iter().find(|u| u.key == def.key).map(|u| u.class.trim()).filter(|c| !c.is_empty());
+    let own = crate::symlib::project_symbol(prj, def.key).map(|u| u.class.trim()).filter(|c| !c.is_empty());
     own.map(str::to_string).or_else(|| class_of_symbol(def).map(str::to_string))
 }
 
@@ -549,7 +549,7 @@ pub fn class_of_device(prj: &Project, tag: &str) -> Option<Classified> {
 
 fn classify(prj: &Project, only: Option<&str>) -> BTreeMap<String, Classified> {
     let wanted = |tag: &str| !tag.is_empty() && only.is_none_or(|t| t == tag);
-    let own: BTreeMap<&str, &str> = prj.symbols.iter().map(|u| (u.key.as_str(), u.class.trim())).filter(|u| !u.1.is_empty()).collect();
+    let own: BTreeMap<&str, &str> = prj.own_symbols().into_iter().map(|u| (u.key.as_str(), u.class.trim())).filter(|u| !u.1.is_empty()).collect();
     let mut best: BTreeMap<String, (u8, Classified)> = BTreeMap::new();
     let mut first: BTreeMap<&str, (usize, u64)> = BTreeMap::new();
     let mut main_contacts: BTreeSet<&str> = BTreeSet::new();

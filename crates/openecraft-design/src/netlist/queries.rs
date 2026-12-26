@@ -103,6 +103,9 @@ pub fn rest(prj: &Project) -> Project {
     r
 }
 
+/// What the symbols of the pages are drawn by: General's and the standards (`Standards::of_symbols`).
+type Drawn = (crate::model::symlib::SymbolList, crate::model::standards::Standards);
+
 /// The pages in project order: (key, schematic).
 type Pages = Vec<(u64, bool)>;
 type Jumpers = Vec<(String, Vec<String>)>;
@@ -110,8 +113,9 @@ type Rails = Vec<Vec<(String, String)>>;
 type Mates = Vec<(String, String)>;
 
 fn host(db: &Db, (): ()) -> Result<Host, Error> {
-    let symbols = db.input::<(), crate::model::symlib::SymbolList>("symbols", &())?;
-    Ok(Host(Project { symbols: (*symbols).clone(), ..Project::default() }))
+    let input = db.input::<(), Drawn>("symbols", &())?;
+    let (symbols, standards) = &*input;
+    Ok(Host(Project { symbols: symbols.clone(), standards: standards.clone(), ..Project::default() }))
 }
 
 #[allow(clippy::redundant_allocation)] // the input is an Arc kept beside the database too
@@ -301,7 +305,7 @@ struct StoredScan {
 pub struct NetQueries {
     db: Db,
     pages: HashMap<u64, Arc<Page>>,
-    symbols: Option<crate::model::symlib::SymbolList>,
+    symbols: Option<Drawn>,
     /// Scans run when the last sync began.
     mark: usize,
     /// Pages the last sync compared with the ones held.
@@ -348,9 +352,11 @@ impl NetQueries {
     pub fn sync_changed(&mut self, prj: &Project, changes: Option<&ChangeSet>) {
         self.mark = self.db.recomputed(SCAN.name);
         self.compared = 0;
-        if self.symbols.as_ref().is_none_or(|s| !s.same_snapshot(&prj.symbols)) {
-            self.symbols = Some(prj.symbols.clone());
-            self.db.set_input("symbols", &(), prj.symbols.clone(), Durability::High);
+        let standards = prj.standards.of_symbols();
+        if self.symbols.as_ref().is_none_or(|(symbols, by)| !symbols.same_snapshot(&prj.symbols) || *by != standards) {
+            let drawn = (prj.symbols.clone(), standards);
+            self.symbols = Some(drawn.clone());
+            self.db.set_input("symbols", &(), drawn, Durability::High);
         }
         self.sync_devices(prj, changes);
         // The device table is an input of its own (`sync_devices`): an edit of it alone leaves the rest alone.

@@ -2449,7 +2449,6 @@ The standard to remove it from	Standardi, josta se poistetaan
 The standard {} has no {} {}	Standardissa {} ei ole kohdetta {} {}
 The standard {} is not in the list of {}: {}	Standardi {} ei ole lajin {} listassa: {}
 The standard; empty takes the pin back	Standardi; tyhjä poistaa kiinnityksen
-The standards draw the symbols shipped with the program, which cannot be copied into a standard or removed from it: pin a symbol to a standard or change the list instead	Standardit piirtävät ohjelman mukana toimitettuja symboleja, joita ei voi kopioida standardiin eikä poistaa siitä: kiinnitä sen sijaan symboli standardiin tai muuta luetteloa
 The straight line of a crossing: vertical or horizontal (default vertical)	Risteyksen suora linja: vertical tai horizontal (oletus vertical)
 The temperatures must rise from t_min over t_mean to t_max	Lämpötilojen on noustava arvosta t_min arvon t_mean kautta arvoon t_max
 The text height must be at least 0.5 mm	Tekstin korkeuden on oltava vähintään 0,5 mm

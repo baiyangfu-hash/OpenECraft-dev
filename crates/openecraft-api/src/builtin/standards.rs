@@ -1,9 +1,8 @@
 //! The standards of the project (roadmap 3.6): the ordered list that every lookup of a
 //! library item walks down to General, the lists of single kinds, pinned items and the
 //! items of the standards other than General (`openecraft_core::model::standards`). A
-//! standard holds the kinds of `standards::HELD` only; the commands refuse the others. Symbols
-//! (`standards::SHIPPED`) are listed and pinned too, but the standards other than General
-//! that draw them are shipped with the program: they cannot be copied or removed.
+//! standard holds the kinds of `standards::HELD` only; the commands refuse the others. A
+//! symbol of a standard is the project's, or shipped with the program; only the first can be copied and removed.
 
 use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
@@ -12,11 +11,11 @@ use openecraft_core::model::released::Refusal;
 use openecraft_core::model::standards::{scheme_key, Library, Standards, GENERAL, GENERAL_ONLY, HELD, KINDS, ONE};
 use openecraft_core::store::library_sync::Moved;
 use openecraft_core::block_format::tables;
-use openecraft_core::{forms, frame, item_numbers, marking, props};
+use openecraft_core::{forms, frame, item_numbers, marking, props, symlib};
 use openecraft_core::model::{Page, PageKind, Project, ReportId};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 pub struct StandardsPlugin;
@@ -80,6 +79,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("key", Kind::Str, KEY),
             param("standard", Kind::Str, tr_const!("The standard to copy it into")),
             optional("from", Kind::Str, tr_const!("The standard to copy it from (default: the one it resolves from)")),
+            optional("as", Kind::Str, tr_const!("For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points")),
         ],
         run: |c, a| c.edit(|p| copy(p, a)),
     },
@@ -147,12 +147,9 @@ fn kind_of(a: &Args, name: &str) -> Result<&'static str, String> {
     HELD.into_iter().find(|k| *k == kind).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind of library item: {} (one of {})", kind, listed())))
 }
 
-/// Whether the standard `standard` has the item `key` of `kind`: a shipped drawing of a symbol.
+/// Whether the standard `standard` has the item `key` of `kind`, a symbol also as a shipped drawing.
 fn has(prj: &Project, kind: &str, key: &str, standard: &str) -> bool {
-    match SHIPPED.contains(&kind) {
-        true => openecraft_core::symbols::drawing(standard, key).is_some(),
-        false => prj.shelf(standard).is_some_and(|s| s.has(kind, key)),
-    }
+    prj.shelf(standard).is_some_and(|s| s.has(kind, key)) || (kind == "symbol" && openecraft_core::symbols::drawing(standard, key).is_some())
 }
 
 fn standard_of(text: &str) -> Result<String, String> {
@@ -200,6 +197,8 @@ fn drawn(prj: &Project) -> Vec<Vec<Drawn>> {
             let standard = prj.resolve(kind, &key).map(|r| r.standard.to_string());
             let (builtin, item) = match kind {
                 "title_block" => (builtin_blocks.contains(&key), serde_json::to_value(&*forms::find(prj, &key))),
+                // One shipped with the program is no item of the project; losing it leaves the shipped drawing of the key.
+                "symbol" => (!key.starts_with(symlib::PREFIX), Ok(standard.as_deref().and_then(|s| prj.shelf(s)).and_then(|s| s.item(kind, &key).ok().flatten()).unwrap_or_default())),
                 // A frame a standard replaced is asked for, also when a built-in one has its name.
                 "plot_frame" => (false, serde_json::to_value(frame::find(prj, &key))),
                 _ => (false, Ok(standard.as_deref().and_then(|s| prj.shelf(s)).and_then(|s| s.item(kind, &key).ok().flatten()).unwrap_or_default())),
@@ -218,8 +217,14 @@ fn drawn(prj: &Project) -> Vec<Vec<Drawn>> {
     };
     let pages: Vec<_> = prj.pages.iter().map(|p| report(report_of(p))).collect();
     let blocks: Vec<_> = prj.report_blocks.iter().map(|b| Vec::from(report(Some((b.kind, &b.scheme))))).collect();
-    let page = |(i, report): (usize, [Drawn; 3])| [of("plot_frame", frame::page_frame_name(prj, i).to_string()), of("title_block", forms::title_block_name(prj, i))].into_iter().chain(report).collect();
-    pages.into_iter().enumerate().map(page).chain(blocks).collect()
+    let page = |(i, report): (usize, [Drawn; 3])| [of("plot_frame", frame::page_frame_name(prj, i).to_string()), of("title_block", forms::title_block_name(prj, i))].into_iter().chain(report).collect::<Vec<_>>();
+    let mut out: Vec<Vec<Drawn>> = pages.into_iter().enumerate().map(page).chain(blocks).collect();
+    // The symbols each page places, in the order of their keys: a change of the standards places none.
+    for (p, users) in prj.pages.iter().zip(&mut out) {
+        let keys: BTreeSet<&str> = p.symbols.iter().map(|s| s.library_key()).collect();
+        users.extend(keys.into_iter().map(|key| of("symbol", key.to_string())));
+    }
+    out
 }
 
 /// What a change of the standards is compared with ([`changes`]).
@@ -230,6 +235,8 @@ struct Before {
     /// numbering schemes of the kinds whose items keep a number, the property arrangements its symbols were placed by, the
     /// check scheme, the revision style and the numbering scheme of the revision index chosen.
     project: Vec<Drawn>,
+    /// A project of the symbols and the standards alone, for the connection points ([`symlib::refuse_other_points`]).
+    symbols: Project,
 }
 
 impl Before {
@@ -242,7 +249,8 @@ impl Before {
         let marking = &prj.revision_marking;
         let chosen = [("check_scheme", &prj.check_settings.scheme_id), ("revision_style", &marking.style), ("revision_index_scheme", &marking.index_scheme)];
         let chosen = chosen.into_iter().filter_map(|(kind, id)| prj.key_of_id(kind, id).map(|key| whole(prj, kind, key)));
-        Before { users: drawn(prj), project: tables.chain(labeling).chain(numbered).chain(arrangements).chain(chosen).collect() }
+        let symbols = Project { symbols: prj.symbols.clone(), standards: prj.standards.clone(), ..Default::default() };
+        Before { symbols, users: drawn(prj), project: tables.chain(labeling).chain(numbered).chain(arrangements).chain(chosen).collect() }
     }
 }
 
@@ -283,6 +291,7 @@ fn shortened(names: &[&str]) -> String {
 /// its own shows all its columns, so a form may go. A table a format names and the labeling scheme chosen have to stay
 /// too: the format would show an error and the markers could not be exported.
 fn changes(prj: &Project, before: &Before) -> Result<Value, String> {
+    symlib::refuse_other_points(&before.symbols, prj)?;
     let after = drawn(prj);
     let pairs = || before.users.iter().zip(&after).enumerate().flat_map(|(page, (b, a))| b.iter().zip(a).map(move |(b, a)| (page, b, a)));
     let lost = |b: &Drawn, a: &Drawn| a.kind != "report_form" && b.standard.is_some() && a.missing;
@@ -292,6 +301,7 @@ fn changes(prj: &Project, before: &Before) -> Result<Value, String> {
         return Err(match first.kind {
             "report_scheme" => tr_fmt!("The report scheme {} is used by {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
             "report_definition" => tr_fmt!("The report definition {} is used by {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
+            "symbol" => tr_fmt!("The symbol {} is used by the pages {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
             "title_block" => tr_fmt!("The title block {} is used by the pages {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
             _ => tr_fmt!("The plot frame {} is used by the pages {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
         });
@@ -496,7 +506,19 @@ fn copy(prj: &mut Project, a: &Args) -> Result<Value, String> {
         Some(from) => standard_of(from)?,
         None => prj.resolve(kind, key).map(|r| r.standard.to_string()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No standard of the project has {} {}", kind, key)))?,
     };
-    let item = prj.shelf(&from).map(|s| s.item(kind, key)).transpose()?.flatten().ok_or_else(|| tr_fmt!("The standard {} has no {} {}", from, kind, key))?;
+    let mut item = prj.shelf(&from).map(|s| s.item(kind, key)).transpose()?.flatten().ok_or_else(|| match has(prj, kind, key, &from) {
+        true => tr_fmt!("The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}", key, from, key),
+        false => tr_fmt!("The standard {} has no {} {}", from, kind, key),
+    })?;
+    // A symbol of the project takes the place of the shipped symbol `as`.
+    let key = match a.str("as").map(str::trim).filter(|to| !to.is_empty() && *to != key) {
+        None => key,
+        Some(to) if kind == "symbol" && !openecraft_core::symbols::standards_of(to).is_empty() => {
+            item["key"] = json!(to);
+            to
+        }
+        Some(to) => return Err(tr_fmt!("Only a symbol can be copied under another key, that of a shipped symbol: {}", to)),
+    };
     let before = Before::of(prj);
     prj.standards.libraries.entry(standard).or_default().put(kind, key, Some(item))?;
     let answer = resolve_of(prj, kind, key)?;

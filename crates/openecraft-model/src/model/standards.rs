@@ -146,6 +146,15 @@ impl Standards {
         HELD.contains(&kind)
     }
 
+    /// What decides how the project's symbols are drawn, and nothing else: the list and the pins of the symbols and the
+    /// symbols of the standards.
+    pub fn of_symbols(&self) -> Standards {
+        let libraries = self.libraries.iter().filter(|(_, l)| !l.symbol.is_empty()).map(|(s, l)| (s.clone(), Library { symbol: l.symbol.clone(), ..Default::default() }));
+        let list: Vec<String> = self.list("symbol").into_iter().filter(|s| *s != GENERAL).map(str::to_string).collect();
+        let pins = self.pins.get("symbol").filter(|p| !p.is_empty()).map(|p| ("symbol".to_string(), p.clone()));
+        Standards { order: list, pins: pins.into_iter().collect(), libraries: libraries.collect(), ..Default::default() }
+    }
+
     /// The name of a standard as lists and folders hold it: trimmed and in lower case;
     /// `None` for an empty one or one no folder can have on every system: characters other
     /// than ASCII letters, digits, `_`, `-` and `.` (so that no two spellings of one name
@@ -1020,6 +1029,14 @@ impl Project {
         }
         self.standards = after;
         Ok(done)
+    }
+
+    /// The symbols the project holds as its standards draw them: General's and those of the other standards that are
+    /// found first, among them those drawn in place of a shipped symbol.
+    pub fn own_symbols(&self) -> Vec<&UserSymbol> {
+        let drawn = |u: &&UserSymbol| u.key.starts_with(crate::symlib::PREFIX) || crate::symlib::project_symbol(self, &u.key).is_some_and(|x| std::ptr::eq(x, *u));
+        let found = self.resolved_items("symbol", |s| &s.symbol[..]);
+        if self.general_only("symbol") { found } else { found.into_iter().filter(drawn).collect() }
     }
 
     /// The plot frame `name` of the project's standards.

@@ -36,6 +36,7 @@ fn library(text: &str) -> Library {
         "check_scheme": [{ "name": "user:k", "description": text }],
         "revision_style": [{ "name": "user:k" }],
         "revision_index_scheme": [{ "name": "user:k" }],
+        "symbol": [{ "key": "user:k", "name": text }],
     });
     serde_json::from_value(value).unwrap()
 }
@@ -58,6 +59,7 @@ fn with_general(lib: Library) -> Project {
     prj.check_settings.schemes = lib.check_scheme;
     prj.revision_marking.styles = lib.revision_style;
     prj.revision_marking.index_schemes = lib.revision_index_scheme;
+    prj.symbols = lib.symbol;
     prj
 }
 
@@ -78,6 +80,9 @@ fn lookups_from(prj: &Project, standard: &str) {
     assert!(std::ptr::eq(prj.resolved_items("labeling_scheme", |s| s.labeling_scheme)[0], &s.labeling_scheme[0]));
     assert!(std::ptr::eq(prj.resolved_items("macro", |s| s.macros)[0], &s.macros[0]));
     assert!(std::ptr::eq(prj.resolved_items("page_template", |s| s.page_template)[0], &s.page_template[0]));
+    assert!(std::ptr::eq(prj.own_symbols()[0], &s.symbol[0]));
+    assert!(std::ptr::eq(crate::symlib::library_symbol(prj, "user:k").unwrap(), &s.symbol[0]));
+    assert_eq!(prj.symbol("user:k").unwrap().name, s.symbol[0].name);
 }
 
 #[test]
@@ -114,14 +119,14 @@ fn lookups_follow_the_list_for_every_kind() {
 
 #[test]
 fn kinds_a_standard_cannot_hold_are_kept_unused_and_written_back() {
-    // A library of a newer version naming parts or symbols: this version uses none of them,
+    // A library of a newer version naming parts or layers: this version uses none of them,
     // nor finds a key of those kinds in a standard, but writes them back as they were.
-    let value = json!({ "part": [{ "number": "K1" }], "symbol": [{ "key": "user:k" }], "plot_frame": [{ "name": "F" }] });
+    let value = json!({ "part": [{ "number": "K1" }], "layer": [{ "name": "user:k" }], "plot_frame": [{ "name": "F" }] });
     let lib: Library = serde_json::from_value(value.clone()).unwrap();
     assert_eq!(lib.plot_frame.len(), 1);
     assert!(!Library { plot_frame: Vec::new(), ..lib.clone() }.is_empty(), "a library holding only unknown kinds is not dropped");
     let back = serde_json::to_value(&lib).unwrap();
-    assert_eq!((&back["part"], &back["symbol"]), (&value["part"], &value["symbol"]));
+    assert_eq!((&back["part"], &back["layer"]), (&value["part"], &value["layer"]));
     let mut prj = Project::default();
     prj.standards.libraries.insert("iec".into(), lib);
     prj.standards.order = vec!["iec".into()];
@@ -141,14 +146,14 @@ fn fields_and_kinds_of_a_newer_version_are_kept() {
         "order": ["iec"],
         "kinds": { "part": ["iec"] },
         "colours": { "iec": "blue" },
-        "libraries": { "iec": { "plot_frame": [{ "name": "F" }], "symbol": [{ "key": "user:k" }] } },
+        "libraries": { "iec": { "plot_frame": [{ "name": "F" }], "layer": [{ "name": "user:k" }] } },
     });
     let standards: Standards = serde_json::from_value(value.clone()).unwrap();
     assert_eq!(standards.libraries["iec"].plot_frame.len(), 1);
     let back = serde_json::to_value(&standards).unwrap();
     assert_eq!(back["colours"], value["colours"]);
     assert_eq!(back["kinds"], value["kinds"]);
-    assert_eq!(back["libraries"]["iec"]["symbol"], value["libraries"]["iec"]["symbol"]);
+    assert_eq!(back["libraries"]["iec"]["layer"], value["libraries"]["iec"]["layer"]);
     assert_eq!(serde_json::from_value::<Standards>(back).unwrap(), standards);
 }
 
@@ -504,7 +509,7 @@ fn every_held_kind_goes_through_the_one_table() {
         assert_eq!(prj.standards, Standards { order: vec!["acme".into()], ..Default::default() }, "{kind}: forget");
     }
     assert!(Library::default().put("part", "x", None).is_err());
-    assert!(GENERAL_ONLY.iter().all(|k| KINDS.contains(k) && !Standards::lists_kind(k)));
+    assert!(GENERAL_ONLY.iter().all(|k| KINDS.contains(k) && !Standards::holds_kind(k)));
 }
 
 #[test]
@@ -601,4 +606,64 @@ fn the_active_check_scheme_is_changed_only_in_general() {
     prj.check_settings_mut().unwrap().set_enabled("wires", false);
     assert_eq!(prj.check_settings.schemes.len(), 1, "General's scheme of that name is changed, none is made");
     assert!(!prj.checks().is_enabled("wires"));
+}
+
+/// The shipped symbol `key` as a symbol a project holds under that key, with a circle of its own.
+fn own_drawing(key: &str) -> crate::symlib::UserSymbol {
+    let def = crate::symbols::builtin(key).unwrap();
+    let circle = crate::symbols::Prim::Circle { c: crate::geom::p(0.0, 0.0), r: 1.25, fill: false, color: None, width: 0.0, dashed: false, paint: None };
+    crate::symlib::UserSymbol { key: key.into(), prims: vec![circle], ..crate::symlib::from_def(def, &[]) }
+}
+
+#[test]
+fn a_symbol_of_the_project_is_drawn_in_place_of_the_shipped_one() {
+    let mut prj = placing(&["coil", "no"]);
+    let plain = prj.clone();
+    prj.standards.libraries.entry("acme".into()).or_default().symbol.push(own_drawing("coil"));
+    assert_eq!(prj.symbol("coil").unwrap().prims, plain.symbol("coil").unwrap().prims, "no list names acme");
+    let table = prj.symbol_table();
+    prj.standards.order = vec!["acme".into(), "nfpa".into()];
+    assert!(!table.same_snapshot(&prj.symbol_table()), "views draw again");
+    assert_eq!(prj.symbol("coil").unwrap().prims.len(), 1);
+    assert_eq!(prj.symbol("coil").unwrap().key, "coil");
+    assert_eq!(prj.symbol_standard("coil"), Some(Resolved { standard: "acme", pinned: false }));
+    assert_eq!(prj.symbol_standard("no").unwrap().standard, "nfpa", "the shipped standards fill what acme lacks");
+    // Before a shipped standard of the list wins, and a pin decides.
+    prj.standards.order = vec!["nfpa".into(), "acme".into()];
+    assert_eq!(prj.symbol_standard("coil").unwrap().standard, "nfpa");
+    assert_ne!(prj.symbol("coil").unwrap().prims.len(), 1);
+    prj.standards.pins.entry("symbol".into()).or_default().insert("coil".into(), "acme".into());
+    assert_eq!(prj.symbol_standard("coil"), Some(Resolved { standard: "acme", pinned: true }));
+    assert_eq!(prj.symbol("coil").unwrap().prims.len(), 1);
+    // The symbols kept are made again when one changes.
+    let table = prj.symbol_table();
+    prj.standards.libraries.get_mut("acme").unwrap().symbol[0].prims.clear();
+    assert!(!table.same_snapshot(&prj.symbol_table()) && prj.symbol("coil").unwrap().prims.is_empty());
+    assert_eq!(prj.pages[0].symbols[0].sym, plain.pages[0].symbols[0].sym, "no placed symbol changes");
+}
+
+#[test]
+fn the_library_of_the_project_is_asked_before_the_shipped_standard_of_its_name() {
+    let mut prj = placing(&["coil", "no"]);
+    prj.standards.order = vec!["nfpa".into()];
+    let shipped = prj.symbol("no").unwrap().prims.clone();
+    prj.standards.libraries.entry("nfpa".into()).or_default().symbol.push(own_drawing("coil"));
+    assert_eq!(prj.symbol("coil").unwrap().prims.len(), 1);
+    assert_eq!(prj.symbol("no").unwrap().prims, shipped, "the others stay those shipped");
+}
+
+#[test]
+fn a_symbol_with_other_connection_points_is_refused_naming_them() {
+    let before = placing(&["coil"]);
+    let mut after = before.clone();
+    after.standards.order = vec!["acme".into()];
+    let mut own = own_drawing("coil");
+    let moved = own.pins[0].label.clone();
+    own.pins[0].pos.x += 2.5;
+    after.standards.libraries.entry("acme".into()).or_default().symbol.push(own);
+    let e = crate::symlib::refuse_other_points(&before, &after).unwrap_err();
+    assert!(e.contains("coil") && e.contains(&moved), "{e}");
+    after.standards.libraries.get_mut("acme").unwrap().symbol[0] = own_drawing("coil");
+    crate::symlib::refuse_other_points(&before, &after).unwrap();
+    crate::symlib::refuse_other_points(&after, &before).unwrap();
 }
