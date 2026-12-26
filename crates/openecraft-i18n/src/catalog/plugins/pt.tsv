@@ -452,7 +452,6 @@ Generates a report as table	Gera um relatório como tabela
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Gera um diagrama unifilar dos dispositivos de potência do esquema elétrico que ainda não têm um, em uma nova página de visão geral após uma página
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Gera o programa CNC de uma face para sua máquina (código G ISO, Heidenhain, código de puncionamento ou CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Gera o esquema elétrico multifilar (símbolos de potência, condutores, bobinas de contatores) para os símbolos unifilares de uma página em uma nova página após ela
-Generates the pages of the report blocks again (replacing the pages they generated before)	Gera novamente as páginas dos blocos de relatório (substituindo as páginas geradas anteriormente)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Gera novamente as páginas dos blocos de relatório de um nível de estrutura e dos níveis abaixo; os outros blocos e as páginas fixas ficam como estão
 Generates the program of the busbar machine: cuts, punched holes and bends	Gera o programa da máquina de processamento de barramentos: cortes, furos puncionados e dobras
 Give a device tag or a part number	Informe uma identificação de dispositivo ou um número de peça
@@ -558,6 +557,10 @@ Invalid title block elements: {}	Elementos de selo inválidos: {}
 Invalid value for {}: {}	Valor inválido para {}: {}
 Invalid view definition: {}	Definição de vista inválida: {}
 It goes back by itself while nothing moves it forward	Ele retorna sozinho enquanto nada o move para a frente
+It runs in a sandbox without files and network and does not see the project	Ele é executado em um ambiente isolado sem arquivos nem rede e não vê o projeto
+It runs in a sandbox without files and network: it can read and change the open project	Ele é executado em um ambiente isolado sem arquivos nem rede: pode ler e alterar o projeto aberto
+It runs in a sandbox without files and network: it can read the open project	Ele é executado em um ambiente isolado sem arquivos nem rede: pode ler o projeto aberto
+It runs with your rights: it can read, change and send all files you have access to	Ele é executado com os seus direitos: pode ler, alterar e enviar todos os arquivos aos quais você tem acesso
 Item id	ID do item
 Item id of the frame	Id do item do quadro
 Item id of the function it shows; 0: a function of its own	Id do item da função que mostra; 0: uma função própria
@@ -684,8 +687,6 @@ Lists the properties of an object with their values and where they come from	Lis
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Lista as definições de propriedade (integradas e definidas pelo usuário) com classe de objeto, grupo, tipo e unidade
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Lista os desenhos de referência (DXF / DWG de outras disciplinas) das páginas e dos níveis com o seu posicionamento e as suas camadas
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Lista as regiões de uma página (ou de todas as páginas) com seu contorno, o que dão e os dispositivos que o recebem
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Lista os blocos de relatório como árvore por nível de estrutura (função, depois localização) com suas páginas; páginas fixas de outro projeto são marcadas como congeladas
-Lists the report blocks with their report, scheme, groups and generated pages	Lista os blocos de relatório com seu relatório, esquema, grupos e páginas geradas
 Lists the report definitions stored in the project	Lista as definições de relatório armazenadas no projeto
 Lists the report schemes (named report forms) with their settings	Lista os esquemas de relatório (formulários de relatório nomeados) com suas configurações
 Lists the reports (built-in and of plugins): name for report and title	Lista os relatórios (integrados e de plug-ins): nome para report e título
@@ -1070,6 +1071,7 @@ Plot frame (list_frames); empty = the project default	Moldura de plotagem (list_
 Plot frames, title blocks and page templates of the project	Molduras de desenho, selos e modelos de página do projeto
 Plug tag, e.g. -X10	Identificador do plugue, por exemplo, -X10
 Plugin id '{}' is not snake_case	O ID de plug-in '{}' não está em snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	O plug-in {} é um programa: somente plug-ins WASM são carregados de um arquivo
 Plugin {} is loaded twice	O plug-in {} foi carregado duas vezes
 Plugin {} needs a newer OpenECraft (API {})	O plug-in {} precisa de um OpenECraft mais recente (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Plugin {}: o comando {} não precisa de projeto, mas pode alterá-lo; apenas um comando com o efeito read pode ser executado sem projeto
@@ -1437,6 +1439,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Texto enquanto uma revisão está em revisão ou foi rejeitada
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Texto; espaços reservados como {page} ou {prop:Name} são preenchidos ao desenhar
 The ID this computer has in the project, as its entry in the client table holds it	O ID que este computador tem no projeto, como sua entrada na tabela de clientes o guarda
+The archive has no {}	O arquivo compactado não contém {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Os braços de um canto são uma direção vertical e uma horizontal, p. ex. down left, não {}
 The cable definition line crosses no wire	A linha de definição de cabo não cruza nenhum fio
 The cable definition line has no length	A linha de definição de cabo não tem comprimento

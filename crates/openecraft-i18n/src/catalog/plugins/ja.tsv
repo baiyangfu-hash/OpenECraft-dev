@@ -448,7 +448,6 @@ Generates a report as table	レポートを表として生成します
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	単線結線図がまだない回路図の動力デバイスについて、指定ページの後の新しい概要ページに単線結線図を生成します
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	面の CNC プログラムをその機械用に生成します (ISO G コード、Heidenhain、パンチングコード、または CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	ページの単線シンボルに対する複線回路図 (動力シンボル、導体、電磁接触器コイル) をその後の新しいページに生成します
-Generates the pages of the report blocks again (replacing the pages they generated before)	レポートブロックのページを再生成します (以前に生成されたページを置き換えます)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	構造レベルとその下位のレポートブロックのページを再生成します。他のブロックと固定ページはそのまま残ります
 Generates the program of the busbar machine: cuts, punched holes and bends	ブスバー加工機のプログラム (切断、パンチ穴、曲げ) を生成します
 Give a device tag or a part number	機器記号または部品番号を指定してください
@@ -553,6 +552,10 @@ Invalid report definition: {}	無効なレポート定義: {}
 Invalid title block elements: {}	無効な表題欄要素: {}
 Invalid view definition: {}	無効なビュー定義: {}
 It goes back by itself while nothing moves it forward	前進させるものがない間は自動的に戻ります
+It runs in a sandbox without files and network and does not see the project	ファイルとネットワークのない分離された環境で動作し、プロジェクトは見えません
+It runs in a sandbox without files and network: it can read and change the open project	ファイルとネットワークのない分離された環境で動作します。開いているプロジェクトを読み取り、変更できます
+It runs in a sandbox without files and network: it can read the open project	ファイルとネットワークのない分離された環境で動作します。開いているプロジェクトを読み取れます
+It runs with your rights: it can read, change and send all files you have access to	あなたの権限で動作します。アクセスできるすべてのファイルを読み取り、変更、送信できます
 Item id	アイテム ID
 Item id of the frame	フレームの要素 ID
 Item id of the function it shows; 0: a function of its own	表示する機能のアイテム ID。0: 独自の機能
@@ -674,8 +677,6 @@ Lists the properties of an object with their values and where they come from	オ
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	プロパティ定義 (組み込みおよびユーザー定義) をオブジェクトクラス、グループ、型、単位とともに一覧表示します
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	ページとレベルの参照図面（他の工種の DXF / DWG）を、配置とレイヤーとともに一覧表示します
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	ページ (またはすべてのページ) の領域を、輪郭、与える内容、それを受け取るデバイスとともに一覧表示します
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	レポートブロックを構造レベル（機能、次に場所）ごとのツリーとしてページと共に一覧表示します。他のプロジェクトから出力された固定ページは固定としてマークされます
-Lists the report blocks with their report, scheme, groups and generated pages	レポートブロックを、レポート、スキーム、グループ、生成されたページと共に一覧表示します
 Lists the report definitions stored in the project	プロジェクトに保存されているレポート定義を一覧表示します
 Lists the report schemes (named report forms) with their settings	レポートスキーム (名前付きレポートフォーム) をその設定と共に一覧表示します
 Lists the reports (built-in and of plugins): name for report and title	レポート (組み込みおよびプラグイン) を一覧表示します: report 用の名前とタイトル
@@ -1057,6 +1058,7 @@ Plot frame (list_frames); empty = the project default	図枠 (list_frames)。空
 Plot frames, title blocks and page templates of the project	プロジェクトの図枠、表題欄、ページテンプレート
 Plug tag, e.g. -X10	プラグタグ (例: -X10)
 Plugin id '{}' is not snake_case	プラグイン ID「{}」は snake_case ではありません
+Plugin {} is a program: only WASM plugins are loaded from a file	プラグイン {} はプログラムです。ファイルから読み込めるのは WASM プラグインのみです
 Plugin {} is loaded twice	プラグイン {} が 2 回読み込まれています
 Plugin {} needs a newer OpenECraft (API {})	プラグイン {} には新しい OpenECraft (API {}) が必要です
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	プラグイン {}: コマンド {} はプロジェクトを必要としませんが変更する可能性があります。プロジェクトなしで実行できるのは効果が read のコマンドだけです
@@ -1420,6 +1422,7 @@ Text when the revision is approved but not released	リビジョンが承認済�
 Text while a revision is a draft or nothing is released yet (placeholders allowed; empty: none)	リビジョンがドラフトのとき、またはまだ何もリリースされていないときの文字（プレースホルダー可、空 = なし）
 Text while a revision is in review or was rejected	リビジョンがレビュー中または却下されたときの文字
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	テキスト。{page} や {prop:Name} などのプレースホルダーは描画時に埋め込まれます
+The archive has no {}	アーカイブに {} がありません
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	コーナーの側は縦方向と横方向の各1つです（例：down left）。{} は無効です
 The cable definition line crosses no wire	ケーブル定義線がどの電線とも交差していません
 The cable definition line has no length	ケーブル定義線に長さがありません

@@ -452,7 +452,6 @@ Generates a report as table	Создаёт отчёт в виде таблицы
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Создаёт однолинейную схему для силовых устройств схемы, у которых её ещё нет, на новом обзорном листе после заданного листа
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Создаёт программу ЧПУ поверхности для её станка (ISO G-код, Heidenhain, код пробивки или CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Создаёт многолинейную схему (силовые символы, проводники, катушки контакторов) для однолинейных символов листа на новом листе после него
-Generates the pages of the report blocks again (replacing the pages they generated before)	Заново создаёт листы блоков отчётов (заменяя ранее созданные ими листы)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Заново создаёт страницы блоков отчётов на уровне структуры и ниже; остальные блоки и фиксированные страницы остаются без изменений
 Generates the program of the busbar machine: cuts, punched holes and bends	Создаёт программу станка для обработки шин: резы, пробитые отверстия и гибы
 Give a device tag or a part number	Укажите обозначение устройства или номер изделия
@@ -558,6 +557,10 @@ Invalid title block elements: {}	Недопустимые элементы ос�
 Invalid value for {}: {}	Недопустимое значение для {}: {}
 Invalid view definition: {}	Недопустимое определение представления: {}
 It goes back by itself while nothing moves it forward	Оно возвращается само, пока ничто не двигает его вперёд
+It runs in a sandbox without files and network and does not see the project	Он работает в изолированной среде без файлов и сети и не видит проект
+It runs in a sandbox without files and network: it can read and change the open project	Он работает в изолированной среде без файлов и сети: может читать и изменять открытый проект
+It runs in a sandbox without files and network: it can read the open project	Он работает в изолированной среде без файлов и сети: может читать открытый проект
+It runs with your rights: it can read, change and send all files you have access to	Он работает с вашими правами: может читать, изменять и отправлять все файлы, к которым у вас есть доступ
 Item id	ID элемента
 Item id of the frame	Идентификатор элемента рамки
 Item id of the function it shows; 0: a function of its own	Id элемента функции, которую он показывает; 0: собственная функция
@@ -684,8 +687,6 @@ Lists the properties of an object with their values and where they come from	В�
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Выводит список определений свойств (встроенных и пользовательских) с классом объекта, группой, типом и единицей измерения
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Перечисляет опорные чертежи (DXF / DWG других специальностей) страниц и уровней с их размещением и слоями
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Перечисляет области листа (или всех листов) с их контуром, тем, что они задают, и устройствами, которые это получают
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Выводит блоки отчётов деревом по уровням структуры (функция, затем местоположение) с их страницами; фиксированные страницы из другого проекта помечены как замороженные
-Lists the report blocks with their report, scheme, groups and generated pages	Выводит список блоков отчётов с их отчётом, схемой, группами и созданными листами
 Lists the report definitions stored in the project	Выводит список определений отчётов, сохранённых в проекте
 Lists the report schemes (named report forms) with their settings	Выводит список схем отчётов (именованных форм отчётов) с их настройками
 Lists the reports (built-in and of plugins): name for report and title	Выводит список отчётов (встроенных и из плагинов): имя для report и заголовок
@@ -1070,6 +1071,7 @@ Plot frame (list_frames); empty = the project default	Рамка листа (lis
 Plot frames, title blocks and page templates of the project	Рамки чертежа, основные надписи и шаблоны листов проекта
 Plug tag, e.g. -X10	Обозначение штекера, например -X10
 Plugin id '{}' is not snake_case	Идентификатор плагина «{}» не в формате snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Плагин {} – это программа: из файла загружаются только плагины WASM
 Plugin {} is loaded twice	Плагин {} загружен дважды
 Plugin {} needs a newer OpenECraft (API {})	Плагину {} требуется более новая версия OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Плагин {}: команде {} не нужен проект, но она может его изменить; без проекта может выполняться только команда с эффектом read
@@ -1437,6 +1439,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Текст, пока изменение на проверке или было отклонено
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Текст; заполнители, например {page} или {prop:Name}, подставляются при отрисовке
 The ID this computer has in the project, as its entry in the client table holds it	ID этого компьютера в проекте, как его хранит запись в таблице клиентов
+The archive has no {}	В архиве нет {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Плечи угла – одно вертикальное и одно горизонтальное направление, например down left, а не {}
 The cable definition line crosses no wire	Линия определения кабеля не пересекает ни одного провода
 The cable definition line has no length	Линия определения кабеля не имеет длины

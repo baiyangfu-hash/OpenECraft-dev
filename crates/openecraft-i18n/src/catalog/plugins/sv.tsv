@@ -452,7 +452,6 @@ Generates a report as table	Genererar en rapport som tabell
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Genererar ett enlinjeschema för de kraftapparater i kretsschemat som ännu saknar ett, på en ny översiktssida efter en sida
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Genererar CNC-programmet för en yta för dess maskin (ISO G-kod, Heidenhain, stanskod eller CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Genererar flerlinjeschemat (kraftsymboler, ledare, kontaktorspolar) för enlinjesymbolerna på en sida, på en ny sida efter den
-Generates the pages of the report blocks again (replacing the pages they generated before)	Genererar sidorna för rapportblocken på nytt (ersätter de sidor de genererade tidigare)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Genererar sidorna för rapportblocken på och under en strukturnivå på nytt; de andra blocken och fasta sidor förblir som de är
 Generates the program of the busbar machine: cuts, punched holes and bends	Genererar programmet för skenbearbetningsmaskinen: kapningar, stansade hål och bockningar
 Give a device tag or a part number	Ange en enhetsbeteckning eller ett artikelnummer
@@ -558,6 +557,10 @@ Invalid title block elements: {}	Ogiltiga element i namnrutan: {}
 Invalid value for {}: {}	Ogiltigt värde för {}: {}
 Invalid view definition: {}	Ogiltig vydefinition: {}
 It goes back by itself while nothing moves it forward	Den går tillbaka av sig själv så länge ingenting flyttar den framåt
+It runs in a sandbox without files and network and does not see the project	Det körs i en isolerad miljö utan filer och nätverk och ser inte projektet
+It runs in a sandbox without files and network: it can read and change the open project	Det körs i en isolerad miljö utan filer och nätverk: det kan läsa och ändra det öppna projektet
+It runs in a sandbox without files and network: it can read the open project	Det körs i en isolerad miljö utan filer och nätverk: det kan läsa det öppna projektet
+It runs with your rights: it can read, change and send all files you have access to	Det körs med dina rättigheter: det kan läsa, ändra och skicka alla filer du har åtkomst till
 Item id	Objekt-ID
 Item id of the frame	Elementets id för ramen
 Item id of the function it shows; 0: a function of its own	Objekt-id för funktionen den visar; 0: en egen funktion
@@ -684,8 +687,6 @@ Lists the properties of an object with their values and where they come from	Lis
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Listar egenskapsdefinitionerna (inbyggda och användardefinierade) med objektklass, grupp, typ och enhet
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Listar referensritningarna (DXF / DWG från andra discipliner) för sidorna och våningarna med deras placering och lager
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Listar områdena på en sida (eller på alla sidor) med deras kontur, vad de ger och apparaterna som får det
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Listar rapportblocken som ett träd efter strukturnivå (funktion, sedan plats) med deras sidor; fasta sidor från ett annat projekt är markerade som frysta
-Lists the report blocks with their report, scheme, groups and generated pages	Listar rapportblocken med deras rapport, schema, grupper och genererade sidor
 Lists the report definitions stored in the project	Listar rapportdefinitionerna som är lagrade i projektet
 Lists the report schemes (named report forms) with their settings	Listar rapportschemana (namngivna rapportformulär) med deras inställningar
 Lists the reports (built-in and of plugins): name for report and title	Listar rapporterna (inbyggda och från plugins): namn för report och titel
@@ -1070,6 +1071,7 @@ Plot frame (list_frames); empty = the project default	Ritningsram (list_frames);
 Plot frames, title blocks and page templates of the project	Ritningsramar, namnrutor och sidmallar i projektet
 Plug tag, e.g. -X10	Kontaktdonsbeteckning, t.ex. -X10
 Plugin id '{}' is not snake_case	Plugin-ID '{}' är inte snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Plugin {} är ett program: endast WASM-plugins läses in från en fil
 Plugin {} is loaded twice	Plugin {} är inläst två gånger
 Plugin {} needs a newer OpenECraft (API {})	Plugin {} kräver en nyare OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Insticksprogram {}: kommandot {} behöver inget projekt men kan ändra det; bara ett kommando med effekten read kan köras utan projekt
@@ -1437,6 +1439,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Text medan en revision granskas eller har avvisats
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Text; platshållare som {page} eller {prop:Name} fylls i när den ritas
 The ID this computer has in the project, as its entry in the client table holds it	Det ID den här datorn har i projektet, så som dess post i klienttabellen anger det
+The archive has no {}	Arkivet har ingen {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Ett hörns armar är en lodrät och en vågrät riktning, t.ex. down left, inte {}
 The cable definition line crosses no wire	Kabeldefinitionslinjen korsar ingen ledning
 The cable definition line has no length	Kabeldefinitionslinjen har ingen längd

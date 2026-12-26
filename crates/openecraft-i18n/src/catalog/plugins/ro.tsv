@@ -452,7 +452,6 @@ Generates a report as table	Generează un raport sub formă de tabel
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Generează o schemă monofilară a dispozitivelor de putere din schemă care nu au încă una, pe o pagină de ansamblu nouă după o pagină
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Generează programul CNC al unei fețe pentru mașina sa (cod G ISO, Heidenhain, cod de poansonare sau CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Generează schema multifilară (simboluri de putere, conductoare, bobine de contactor) pentru simbolurile monofilare ale unei pagini, pe o pagină nouă după aceasta
-Generates the pages of the report blocks again (replacing the pages they generated before)	Generează din nou paginile blocurilor de raport (înlocuind paginile generate anterior de acestea)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Generează din nou paginile blocurilor de raport de pe un nivel de structură și de sub el; celelalte blocuri și paginile fixe rămân neschimbate
 Generates the program of the busbar machine: cuts, punched holes and bends	Generează programul mașinii de prelucrare a barelor: tăieri, găuri poansonate și îndoiri
 Give a device tag or a part number	Indicați o identificare de aparat sau un număr de articol
@@ -558,6 +557,10 @@ Invalid title block elements: {}	Elemente de cartuș nevalide: {}
 Invalid value for {}: {}	Valoare nevalidă pentru {}: {}
 Invalid view definition: {}	Definiție de vizualizare nevalidă: {}
 It goes back by itself while nothing moves it forward	Ea revine singură cât timp nimic nu o mișcă înainte
+It runs in a sandbox without files and network and does not see the project	Rulează într-un mediu izolat fără fișiere și rețea și nu vede proiectul
+It runs in a sandbox without files and network: it can read and change the open project	Rulează într-un mediu izolat fără fișiere și rețea: poate citi și modifica proiectul deschis
+It runs in a sandbox without files and network: it can read the open project	Rulează într-un mediu izolat fără fișiere și rețea: poate citi proiectul deschis
+It runs with your rights: it can read, change and send all files you have access to	Rulează cu drepturile dvs.: poate citi, modifica și trimite toate fișierele la care aveți acces
 Item id	ID element
 Item id of the frame	Id-ul elementului cadrului
 Item id of the function it shows; 0: a function of its own	Id-ul elementului funcției pe care o arată; 0: o funcție proprie
@@ -684,8 +687,6 @@ Lists the properties of an object with their values and where they come from	Lis
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Listează definițiile de proprietăți (integrate și definite de utilizator) cu clasa de obiect, grupul, tipul și unitatea
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Listează desenele de referință (DXF / DWG ale altor specialități) ale paginilor și ale nivelurilor cu plasarea și straturile lor
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Listează regiunile unei pagini (sau ale tuturor paginilor) cu conturul lor, ce dau și dispozitivele care preiau aceasta
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Listează blocurile de raport ca arbore pe nivel de structură (funcție, apoi amplasament) cu paginile lor; paginile fixe dintr-un alt proiect sunt marcate ca înghețate
-Lists the report blocks with their report, scheme, groups and generated pages	Listează blocurile de raport cu raportul, schema, grupele și paginile generate
 Lists the report definitions stored in the project	Listează definițiile de raport stocate în proiect
 Lists the report schemes (named report forms) with their settings	Listează schemele de raport (formulare de raport denumite) cu setările lor
 Lists the reports (built-in and of plugins): name for report and title	Listează rapoartele (integrate și ale pluginurilor): numele pentru report și titlul
@@ -1070,6 +1071,7 @@ Plot frame (list_frames); empty = the project default	Chenar (list_frames); gol 
 Plot frames, title blocks and page templates of the project	Chenarele, cartușele și șabloanele de pagină ale proiectului
 Plug tag, e.g. -X10	Identificator de conector, de ex. -X10
 Plugin id '{}' is not snake_case	ID-ul pluginului '{}' nu este snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Pluginul {} este un program: dintr-un fișier se încarcă doar pluginuri WASM
 Plugin {} is loaded twice	Pluginul {} este încărcat de două ori
 Plugin {} needs a newer OpenECraft (API {})	Pluginul {} necesită un OpenECraft mai nou (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Plugin {}: comanda {} nu are nevoie de proiect, dar îl poate modifica; fără proiect poate rula doar o comandă cu efectul read
@@ -1437,6 +1439,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Text cât timp o revizie este în verificare sau a fost respinsă
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Text; substituenții precum {page} sau {prop:Name} sunt completați la desenare
 The ID this computer has in the project, as its entry in the client table holds it	ID-ul acestui calculator în proiect, așa cum îl conține intrarea sa din tabelul de clienți
+The archive has no {}	Arhiva nu conține {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Brațele unui colț sunt o direcție verticală și una orizontală, de ex. down left, nu {}
 The cable definition line crosses no wire	Linia de definire a cablului nu intersectează niciun conductor
 The cable definition line has no length	Linia de definire a cablului nu are lungime

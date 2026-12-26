@@ -66,8 +66,14 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // 154 to 157: the tools that install, list, update and remove external plugins in a folder of this computer (roadmap 2.51).
     // 158 and 159: the tools that make a key and sign a plugin with it, files of this computer too (roadmap 2.52);
     // 160: `plugin_trust` keeps the answer of the user for a plugin on this computer (roadmap 2.52);
-    // 161: `generate_macro_files` writes the generated macros of a macro project into a folder (roadmap 4.3).
-    assert!(all().count() <= 161, "the project commands are plugin commands: {}", all().count());
+    // 161: `repair_project` repairs the files of a project folder from its backup on disk (roadmap 3.17);
+    // 162: `merge_check` reads both sides of a merge from git and the project folder on disk (roadmap 3.31);
+    // 163: `changed_pages` reads another state of a project folder from git (roadmap 3.17);
+    // 164: `merge_renumber` reads the sides of a merge from git and the merged files on disk (roadmap 3.31);
+    // 165: `check_merged` reads the sides of the last merge from git (roadmap 3.31);
+    // 166: `git_status` reads the repository of a project folder and its files on disk (roadmap 3.29);
+    // 167: `generate_macro_files` writes the generated macros of a macro project into a folder (roadmap 4.3).
+    assert!(all().count() <= 167, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]

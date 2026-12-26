@@ -453,7 +453,6 @@ Generates a report as table	Tablo olarak bir rapor oluşturur
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Şemada henüz tek hat şeması olmayan güç cihazları için bir sayfanın ardından yeni bir genel bakış sayfasında tek hat şeması oluşturur
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Bir yüzeyin CNC programını makinesi için oluşturur (ISO G kodu, Heidenhain, zımbalama kodu veya CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Bir sayfanın tek hatlı sembolleri için çok hatlı şemayı (güç sembolleri, iletkenler, kontaktör bobinleri) ardından gelen yeni bir sayfada oluşturur
-Generates the pages of the report blocks again (replacing the pages they generated before)	Rapor bloklarının sayfalarını yeniden oluşturur (daha önce oluşturdukları sayfaları değiştirerek)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Bir yapı seviyesindeki ve altındaki rapor bloklarının sayfalarını yeniden oluşturur; diğer bloklar ve sabit sayfalar olduğu gibi kalır
 Generates the program of the busbar machine: cuts, punched holes and bends	Bara işleme makinesinin programını oluşturur: kesimler, zımbalanmış delikler ve bükümler
 Give a device tag or a part number	Bir cihaz etiketi veya parça numarası girin
@@ -559,6 +558,10 @@ Invalid title block elements: {}	Geçersiz antet öğeleri: {}
 Invalid value for {}: {}	{} için geçersiz değer: {}
 Invalid view definition: {}	Geçersiz görünüm tanımı: {}
 It goes back by itself while nothing moves it forward	Hiçbir şey ileri hareket ettirmediği sürece kendiliğinden geri döner
+It runs in a sandbox without files and network and does not see the project	Dosyasız ve ağsız yalıtılmış bir ortamda çalışır ve projeyi görmez
+It runs in a sandbox without files and network: it can read and change the open project	Dosyasız ve ağsız yalıtılmış bir ortamda çalışır: açık projeyi okuyabilir ve değiştirebilir
+It runs in a sandbox without files and network: it can read the open project	Dosyasız ve ağsız yalıtılmış bir ortamda çalışır: açık projeyi okuyabilir
+It runs with your rights: it can read, change and send all files you have access to	Sizin haklarınızla çalışır: erişiminiz olan tüm dosyaları okuyabilir, değiştirebilir ve gönderebilir
 Item id	Öğe kimliği
 Item id of the frame	Çerçevenin öğe kimliği
 Item id of the function it shows; 0: a function of its own	Gösterdiği fonksiyonun öğe kimliği; 0: kendi fonksiyonu
@@ -685,8 +688,6 @@ Lists the properties of an object with their values and where they come from	Bir
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Özellik tanımlarını (yerleşik ve kullanıcı tanımlı) nesne sınıfı, grup, tür ve birimle birlikte listeler
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Sayfaların ve seviyelerin referans çizimlerini (başka disiplinlerin DXF / DWG dosyaları) yerleşimleri ve katmanlarıyla listeler
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Bir sayfanın (veya tüm sayfaların) bölgelerini dış hatları, verdikleri ve bunu alan cihazlarla listeler
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Rapor bloklarını yapı seviyesine göre (fonksiyon, sonra konum) sayfalarıyla birlikte ağaç olarak listeler; başka bir projeden gelen sabit sayfalar dondurulmuş olarak işaretlenir
-Lists the report blocks with their report, scheme, groups and generated pages	Rapor bloklarını raporu, düzeni, grupları ve oluşturulan sayfalarıyla listeler
 Lists the report definitions stored in the project	Projede saklanan rapor tanımlarını listeler
 Lists the report schemes (named report forms) with their settings	Rapor düzenlerini (adlandırılmış rapor formları) ayarlarıyla listeler
 Lists the reports (built-in and of plugins): name for report and title	Raporları listeler (yerleşik ve eklentilere ait): report için ad ve başlık
@@ -1073,6 +1074,7 @@ Plot frame (list_frames); empty = the project default	Çizim çerçevesi (list_f
 Plot frames, title blocks and page templates of the project	Projenin çizim çerçeveleri, antetleri ve sayfa şablonları
 Plug tag, e.g. -X10	Fiş etiketi, ör. -X10
 Plugin id '{}' is not snake_case	'{}' eklenti kimliği snake_case değil
+Plugin {} is a program: only WASM plugins are loaded from a file	{} eklentisi bir programdır: dosyadan yalnızca WASM eklentileri yüklenir
 Plugin {} is loaded twice	{} eklentisi iki kez yüklendi
 Plugin {} needs a newer OpenECraft (API {})	{} eklentisi daha yeni bir OpenECraft gerektiriyor (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Eklenti {}: {} komutu proje gerektirmiyor ancak onu değiştirebilir; proje olmadan yalnızca etkisi read olan bir komut çalışabilir
@@ -1440,6 +1442,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Bir revizyon incelemedeyken veya reddedildiyse metin
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Metin; {page} veya {prop:Name} gibi yer tutucular çizilirken doldurulur
 The ID this computer has in the project, as its entry in the client table holds it	Bu bilgisayarın projedeki kimliği, istemci tablosundaki kaydında olduğu gibi
+The archive has no {}	Arşivde {} yok
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Bir köşenin kolları bir dikey ve bir yatay yöndür, örn. down left, {} değil
 The cable definition line crosses no wire	Kablo tanımlama çizgisi hiçbir teli kesmiyor
 The cable definition line has no length	Kablo tanımlama çizgisinin uzunluğu yok

@@ -529,5 +529,8 @@
 529	function.drive
 530	function.drive_device_type
 531	part.drive_device_type
-532	project.macro_project
-533	page.macro_name
+532	function.io_address
+533	function.io_description
+534	function.io_location
+535	project.macro_project
+536	page.macro_name

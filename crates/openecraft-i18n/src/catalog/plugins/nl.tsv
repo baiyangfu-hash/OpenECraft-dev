@@ -452,7 +452,6 @@ Generates a report as table	Genereert een rapport als tabel
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Genereert een eenlijnschema van de vermogensapparaten van het schema die er nog geen hebben, op een nieuwe overzichtspagina na een pagina
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Genereert het CNC-programma van een vlak voor de bijbehorende machine (ISO-G-code, Heidenhain, ponscode of CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Genereert het meerlijnige schema (vermogenssymbolen, geleiders, magneetschakelaarspoelen) voor de eenlijnige symbolen van een pagina op een nieuwe pagina daarna
-Generates the pages of the report blocks again (replacing the pages they generated before)	Genereert de pagina's van de rapportblokken opnieuw (vervangt de pagina's die ze eerder hebben gegenereerd)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Genereert de pagina's van de rapportblokken op en onder een structuurniveau opnieuw; de andere blokken en vaste pagina's blijven zoals ze zijn
 Generates the program of the busbar machine: cuts, punched holes and bends	Genereert het programma van de railbewerkingsmachine: snedes, geponste gaten en buigingen
 Give a device tag or a part number	Geef een apparaataanduiding of een artikelnummer op
@@ -558,6 +557,10 @@ Invalid title block elements: {}	Ongeldige titelblokelementen: {}
 Invalid value for {}: {}	Ongeldige waarde voor {}: {}
 Invalid view definition: {}	Ongeldige weergavedefinitie: {}
 It goes back by itself while nothing moves it forward	Het gaat vanzelf terug zolang niets het vooruit beweegt
+It runs in a sandbox without files and network and does not see the project	Hij werkt in een sandbox zonder bestanden en netwerk en ziet het project niet
+It runs in a sandbox without files and network: it can read and change the open project	Hij werkt in een sandbox zonder bestanden en netwerk: hij kan het geopende project lezen en wijzigen
+It runs in a sandbox without files and network: it can read the open project	Hij werkt in een sandbox zonder bestanden en netwerk: hij kan het geopende project lezen
+It runs with your rights: it can read, change and send all files you have access to	Hij werkt met uw rechten: hij kan alle bestanden waartoe u toegang hebt lezen, wijzigen en verzenden
 Item id	Element-id
 Item id of the frame	Element-id van het frame
 Item id of the function it shows; 0: a function of its own	Item-id van de functie die het toont; 0: een eigen functie
@@ -684,8 +687,6 @@ Lists the properties of an object with their values and where they come from	Too
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Toont de eigenschapsdefinities (ingebouwd en door de gebruiker gedefinieerd) met objectklasse, groep, type en eenheid
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Toont de referentietekeningen (DXF / DWG van andere vakgebieden) van de pagina's en de niveaus met hun plaatsing en lagen
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Toont de gebieden van een pagina (of van alle pagina's) met hun omtrek, wat ze geven en de apparaten die het krijgen
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Toont de rapportblokken als boom per structuurniveau (functie, dan locatie) met hun pagina's; vaste pagina's uit een ander project zijn als bevroren gemarkeerd
-Lists the report blocks with their report, scheme, groups and generated pages	Geeft een lijst van de rapportblokken met hun rapport, schema, groepen en gegenereerde pagina's
 Lists the report definitions stored in the project	Toont de rapportdefinities die in het project zijn opgeslagen
 Lists the report schemes (named report forms) with their settings	Geeft een lijst van de rapportschema's (benoemde rapportformulieren) met hun instellingen
 Lists the reports (built-in and of plugins): name for report and title	Toont de rapporten (ingebouwd en van plugins): naam voor report en titel
@@ -1070,6 +1071,7 @@ Plot frame (list_frames); empty = the project default	Plotkader (list_frames); l
 Plot frames, title blocks and page templates of the project	Plotkaders, titelblokken en paginasjablonen van het project
 Plug tag, e.g. -X10	Stekkeraanduiding, bijv. -X10
 Plugin id '{}' is not snake_case	Plugin-ID '{}' is geen snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Plugin {} is een programma: uit een bestand worden alleen WASM-plugins geladen
 Plugin {} is loaded twice	Plugin {} is twee keer geladen
 Plugin {} needs a newer OpenECraft (API {})	Plugin {} vereist een nieuwere versie van OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Plug-in {}: opdracht {} heeft geen project nodig maar kan het wijzigen; alleen een opdracht met het effect read kan zonder project worden uitgevoerd
@@ -1437,6 +1439,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Tekst zolang een revisie in beoordeling is of is afgewezen
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Tekst; tijdelijke aanduidingen zoals {page} of {prop:Name} worden bij het tekenen ingevuld
 The ID this computer has in the project, as its entry in the client table holds it	De ID die deze computer in het project heeft, zoals zijn regel in de clienttabel die bevat
+The archive has no {}	Het archief bevat geen {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	De armen van een hoek zijn een verticale en een horizontale richting, bv. down left, niet {}
 The cable definition line crosses no wire	De kabeldefinitielijn kruist geen draad
 The cable definition line has no length	De kabeldefinitielijn heeft geen lengte
