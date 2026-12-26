@@ -11,7 +11,7 @@
 //!
 //! Only the kinds of [`HELD`] can be held by a standard yet: each is read through the
 //! standards on every path (lists, lookups, checks), and an edit of General's item refuses
-//! one a standard shadows ([`Project::refuse_shadowed`]). Symbols ([`SHIPPED`]) are resolved
+//! one a standard shadows ([`Project::refuse_shadowed`]). Symbols, also shipped with the program, are resolved
 //! through the list as well, but the standards other than General that draw them are the
 //! ones shipped with the program (`iec`, `nfpa`, `ch`, roadmap 3.32), not libraries of the
 //! project ([`Project::symbol_standard`]). Of the other library kinds
