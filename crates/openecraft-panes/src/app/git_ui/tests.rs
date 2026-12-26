@@ -350,3 +350,23 @@ fn a_session_that_follows_a_host_lists_what_the_host_wrote() {
     host.fold_now();
     until(&mut p, &mut host, "the fold of the host", &|p| listed(p, second));
 }
+
+/// Each command of the editor shows its part, also when the history or the page pictures are open.
+#[test]
+fn the_commands_close_the_history_and_the_pictures() {
+    let mut p = Pane::new("commands");
+    if !p.commit() {
+        return;
+    }
+    p.edit(|prj| prj.pages[1].description = "Edited".into());
+    for show in [GitUi::show_commit, GitUi::show_sync, GitUi::show_branches, GitUi::show_pull_request] {
+        p.click("History");
+        assert!(p.st.history.open && !p.shows("Commit"));
+        show(&mut p.st);
+        assert!(!p.st.history.open && p.shows("Commit"));
+        p.st.pictures.open = true;
+        assert!(!p.shows("Commit"));
+        show(&mut p.st);
+        assert!(p.shows("Commit"));
+    }
+}

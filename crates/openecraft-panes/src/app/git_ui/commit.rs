@@ -192,8 +192,7 @@ impl GitUi {
         self.commit.focus = true;
         // The edits of the last seconds are to be committed too.
         self.at = None;
-        // The page pictures take the place of the commit.
-        self.pictures.open = false;
+        self.show_parts();
     }
 
     /// Does what the user asked for in the part of the commit.

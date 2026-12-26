@@ -43,6 +43,8 @@ pub struct Remotes {
     pub upstream: Option<(String, String)>,
     /// The remote the settings send the branch to, where that is another one.
     push: Option<String>,
+    /// `origin` is the only one, and nothing was fetched from it or pushed to it.
+    pub unused: bool,
 }
 
 /// The remotes of the repository of `dir`, for its branch `branch`.
@@ -50,6 +52,7 @@ pub fn remotes(dir: &Path, branch: Option<&str>) -> Result<Remotes, String> {
     let setting = |key: &str| repository_git(dir, &["config", "--get", key]).map(|(set, value)| set.then_some(value).filter(|value| !value.is_empty()));
     let names = git(dir, &["remote"], None)?;
     let mut found = Remotes { names: String::from_utf8_lossy(&names).lines().map(str::to_string).collect(), ..Default::default() };
+    found.unused = found.names == ["origin"] && git(dir, &["for-each-ref", "--count=1", "refs/remotes/origin/"], None)?.is_empty();
     let Some(branch) = branch else { return Ok(found) };
     found.upstream = setting(&format!("branch.{branch}.remote"))?.zip(setting(&format!("branch.{branch}.merge"))?);
     found.push = match setting(&format!("branch.{branch}.pushRemote"))? {
@@ -217,12 +220,13 @@ fn fetch_from(dir: &Path, remote: &str, cancelled: &dyn Fn() -> bool) -> Result<
     succeed(dir, &["fetch", "-q", "--no-recurse-submodules", "--", remote], cancelled)
 }
 
-/// Adds the remote `origin` at `address` to a repository. Nothing is fetched or sent.
-pub fn add_remote(order: &Order, address: &Address) -> Result<Asked<()>, String> {
+/// Adds the remote `origin` at `address` to a repository, or gives the one there (`change`) this address. Nothing is
+/// fetched or sent.
+pub fn set_remote(order: &Order, address: &Address, change: bool) -> Result<Asked<()>, String> {
     if let Some(question) = asks(order)? {
         return Ok(Asked::Asks(question));
     }
-    match repository_git(order.dir, &["remote", "add", "origin", &address.text])? {
+    match repository_git(order.dir, &["remote", if change { "set-url" } else { "add" }, "origin", &address.text])? {
         (true, _) => Ok(Asked::Done(())),
         (false, said) => Err(tr_fmt!("git {} failed: {}", "remote", said)),
     }

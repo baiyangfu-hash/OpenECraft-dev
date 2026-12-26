@@ -14,7 +14,7 @@ use openecraft_git::conflicts::{finish, Finished};
 use openecraft_git::foreign::Question;
 use openecraft_git::merge_check::{renumber_args, this_computer};
 use openecraft_git::status::{FileChange, UnderWay};
-use openecraft_git::sync::{add_remote, changed_since, fetch, free_of, merge, prepare, push, refusal, take_back, Asked, Merged, Order, Pull, Pushed, Ready};
+use openecraft_git::sync::{changed_since, fetch, free_of, merge, prepare, push, refusal, set_remote, take_back, Asked, Merged, Order, Pull, Pushed, Ready};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_jobs::{Handle, Outcome};
 use serde_json::Value;
@@ -32,7 +32,7 @@ pub(super) struct SyncUi {
     refused: Option<String>,
     /// The remote chosen for a branch without an upstream branch.
     remote: Option<String>,
-    /// The address of the remote to add.
+    /// The address of the remote to add, kept to correct it.
     address: String,
     conflicts: ConflictsUi,
     /// What became of the last step, with a note.
@@ -50,6 +50,8 @@ struct Running {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Act {
     AddRemote,
+    /// Another address for a remote nothing came from or went to.
+    ChangeRemote,
     Fetch,
     Pull,
     /// The second step of a pull.
@@ -123,9 +125,9 @@ impl SyncUi {
 }
 
 impl GitUi {
-    /// Shows the part of the remote branch, whose place the page pictures take.
+    /// Shows the part of the remote branch.
     pub fn show_sync(&mut self) {
-        self.pictures.open = false;
+        self.show_parts();
     }
 
     /// Does what the user asked for in the part of fetch, pull and push.
@@ -161,7 +163,7 @@ impl GitUi {
                 return Err(tr("The last changes are not in the files of the project: save it and commit them, then pull").into());
             }
         }
-        let address = (act == Act::AddRemote).then(|| self.sync.address()).transpose()?;
+        let address = matches!(act, Act::AddRemote | Act::ChangeRemote).then(|| self.sync.address()).transpose()?;
         let hold = matches!(act, Act::Merge | Act::TakeBack | Act::Finish).then(|| session.hold_for_merge()).transpose()?;
         let ((dir, entry), program, answers) = (place(&file), self.program.clone(), self.answers.clone());
         let (remote, waiting, stop) = (self.sync.remote.clone(), ready.clone(), Arc::new(AtomicBool::new(false)));
@@ -172,7 +174,7 @@ impl GitUi {
             let cancelled = || stopped.load(Ordering::Acquire) || hold.as_ref().is_some_and(|hold| hold.leaving());
             let remote = remote.as_deref();
             if let Some(address) = &address {
-                return add_remote(&order, address).map(|asked| step(asked, |()| Step::Added));
+                return set_remote(&order, address, act == Act::ChangeRemote).map(|asked| step(asked, |()| Step::Added));
             }
             match (act, &ready) {
                 (Act::Fetch, _) => fetch(&order, remote, &cancelled).map(|asked| step(asked, |()| Step::Fetched)),
@@ -189,7 +191,7 @@ impl GitUi {
                 (Act::TakeBack, _) => free_of(&dir, "HEAD", "MERGE_HEAD", &beside).and_then(|()| take_back(&order)).map(|asked| step(asked, |()| Step::TakenBack)),
                 (Act::Finish, _) => finish(&order, &seen, &choices, &agreed, &cancelled).map(|asked| step(asked, Step::Finished)),
                 (Act::Renumber, Some(ready)) => renumber_args(&file, &ready.theirs, &this_computer()?).map(Step::Renumber),
-                (Act::AddRemote | Act::Merge | Act::Renumber | Act::Allow | Act::Cancel, _) => Err(tr("Cancelled").into()),
+                (Act::AddRemote | Act::ChangeRemote | Act::Merge | Act::Renumber | Act::Allow | Act::Cancel, _) => Err(tr("Cancelled").into()),
             }
         });
         // Kept for the question before the merge.
@@ -222,10 +224,8 @@ impl GitUi {
                 self.sync.question = Some((question, act));
                 return;
             }
-            Step::Added => {
-                self.sync.address.clear();
-                self.sync.result = done(tr("The remote was added: push the branch to share its commits there"));
-            }
+            Step::Added if act == Act::ChangeRemote => self.sync.result = done(tr("The address of the remote was changed: push the branch to share its commits there")),
+            Step::Added => self.sync.result = done(tr("The remote was added: push the branch to share its commits there")),
             Step::Fetched => self.sync.result = done(tr("Fetched")),
             Step::Pull(Pull::UpToDate) => self.sync.result = done(tr("Nothing to pull: the branch has all commits of its upstream branch")),
             Step::Pull(Pull::Ready(ready)) => {
@@ -259,6 +259,7 @@ impl GitUi {
 fn label(act: Act) -> &'static str {
     match act {
         Act::AddRemote => tr("Adding the remote"),
+        Act::ChangeRemote => tr("Changing the address of the remote"),
         Act::Fetch => tr("Fetching"),
         Act::Pull => tr("Fetching and checking what a pull brings"),
         Act::Merge => tr("Merging"),
@@ -374,14 +375,7 @@ fn buttons(found: &Found, st: &mut SyncUi, idle: bool, ui: &mut egui::Ui) -> Opt
     let (remotes, status) = (&found.remotes, &found.status);
     if remotes.names.is_empty() && remotes.upstream.is_none() {
         ui.weak(tr("The repository has no remote, which is the place its commits are shared at: add one first"));
-        return ui
-            .horizontal(|ui| {
-                ui.label(tr("Address of the repository"));
-                ui.add(egui::TextEdit::singleline(&mut st.address).id_salt("git_remote_address").hint_text("https://github.com/…").desired_width(320.0));
-                let button = ui.add_enabled(idle && !st.address.trim().is_empty(), egui::Button::new(tr("Add the remote")));
-                button.on_hover_text(tr("Make an empty repository at GitHub or another server first, and enter its address here. Nothing is sent yet")).clicked().then_some(Act::AddRemote)
-            })
-            .inner;
+        return address(st, tr("Add the remote"), Act::AddRemote, idle, ui);
     }
     if remotes.upstream.is_none() && remotes.names.len() > 1 {
         egui::ComboBox::from_id_salt("git_remote").selected_text(st.remote.as_deref().unwrap_or(tr("Choose a remote"))).show_ui(ui, |ui| {
@@ -411,7 +405,22 @@ fn buttons(found: &Found, st: &mut SyncUi, idle: bool, ui: &mut egui::Ui) -> Opt
         button(tr("Pull"), tr("Fetches, and merges the commits of the upstream branch into this one. What both sides changed is shown before"), pull, Act::Pull);
         button(tr("Push"), tr("Sends the commits of this branch to the remote. Commits of others there are never replaced"), push, Act::Push);
     });
+    if remotes.unused && remotes.upstream.is_none() {
+        ui.weak(tr("Nothing was pushed to the remote or fetched from it yet: a wrong address can still be changed"));
+        act = act.or(address(st, tr("Change the address"), Act::ChangeRemote, idle, ui));
+    }
     act
+}
+
+/// The address of the remote with a button for `act`.
+fn address(st: &mut SyncUi, text: &str, act: Act, idle: bool, ui: &mut egui::Ui) -> Option<Act> {
+    ui.horizontal(|ui| {
+        ui.label(tr("Address of the repository"));
+        ui.add(egui::TextEdit::singleline(&mut st.address).id_salt("git_remote_address").hint_text("https://github.com/…").desired_width(320.0));
+        let button = ui.add_enabled(idle && !st.address.trim().is_empty(), egui::Button::new(text));
+        button.on_hover_text(tr("Make an empty repository at GitHub or another server first, and enter its address here. Nothing is sent yet")).clicked().then_some(act)
+    })
+    .inner
 }
 
 #[cfg(test)]

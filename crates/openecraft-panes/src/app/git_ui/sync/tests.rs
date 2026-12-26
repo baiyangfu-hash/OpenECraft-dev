@@ -375,6 +375,31 @@ fn the_first_remote_is_added_from_the_pane() {
     assert!(p.shows("The remote was added: push the branch to share its commits there") && p.shows("Push") && !p.shows(button));
 }
 
+/// A typing error in the address of the first remote: the push fails, and the address can be put right until one went.
+#[test]
+fn a_wrong_address_of_the_first_remote_is_changed_in_the_pane() {
+    let Some(mut p) = pane("sync-change") else { return };
+    p.git(&["remote", "set-url", "origin", "../shraed.git"]);
+    allow(&mut p);
+    p.click("Refresh");
+    p.click("Push");
+    assert!(matches!(p.st.sync.result, Some(Err(_))));
+    let button = "Change the address";
+    p.st.sync.address = "https://me:secret@example.com/plant.git".into();
+    p.click(button);
+    assert!(matches!(p.st.sync.result, Some(Err(_))));
+    assert_eq!(git_in(&p.folder(), &["remote", "get-url", "origin"]), "../shraed.git");
+    p.click(button);
+    assert_eq!(git_in(&p.folder(), &["remote", "get-url", "origin"]), "https://example.com/plant.git");
+    assert!(p.shows("The address of the remote was changed: push the branch to share its commits there"));
+    // Once a push went there the address is left to git.
+    p.git(&["remote", "set-url", "origin", "../shared.git"]);
+    allow(&mut p);
+    p.click("Push");
+    assert!(p.shows("Pushed to origin"), "{:?}", p.st.sync.result);
+    assert!(!p.shows(button));
+}
+
 /// A job that reorganises the folder, and another window that hosts it: no pull here, and the reason is told.
 #[test]
 fn nothing_is_pulled_while_others_write_the_folder() {

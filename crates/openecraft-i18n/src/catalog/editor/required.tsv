@@ -625,6 +625,7 @@ Change project properties of the selected projects	Projekteigenschaften der ausg
 Change request	Änderungsantrag	Demande de modification	Solicitud de cambio
 Change requests	Änderungsanträge	Demandes de modification	Solicitudes de cambio
 Change requests (CSV, JSON)	Änderungsanträge (CSV, JSON)	Demandes de modification (CSV, JSON)	Solicitudes de cambio (CSV, JSON)
+Change the address	Adresse ändern	Modifier l’adresse	Cambiar la dirección
 Change the project	Projekt ändern	Modifier le projet	Cambiar el proyecto
 Change user…	Benutzer wechseln…	Changer d'utilisateur…	Cambiar de usuario…
 Changed	Geändert	Modifié	Modificado
@@ -655,6 +656,7 @@ Changes that conflict with the files wait for your answer: decide them first, th
 Changes the cable tag and its references	Ändert das Kabelkennzeichen und seine Verweise	Modifie le repère du câble et ses références	Cambia la designación del cable y sus referencias
 Changes the page order; the name stays	Ändert die Seitenreihenfolge; der Name bleibt	Change l'ordre des pages ; le nom reste	Cambia el orden de las páginas; el nombre se mantiene
 Changes the tag of all functions of this device	Ändert das Kennzeichen aller Funktionen dieses Betriebsmittels	Modifie le repère de toutes les fonctions de cet appareil	Cambia la designación de todas las funciones de este dispositivo
+Changing the address of the remote	Adresse des Remotes wird geändert	Modification de l’adresse du dépôt distant	Cambiando la dirección del remoto
 Chat with an AI model of your choice that reads the project and changes it with your approval	Chat mit einem KI-Modell Ihrer Wahl, das das Projekt liest und mit Ihrer Zustimmung ändert	Discutez avec un modèle d'IA de votre choix qui lit le projet et le modifie avec votre accord	Chatee con un modelo de IA de su elección que lee el proyecto y lo cambia con su aprobación
 ChatGPT subscription (Codex)	ChatGPT-Abo (Codex)	Abonnement ChatGPT (Codex)	Suscripción de ChatGPT (Codex)
 Chats	Chats	Discussions	Chats
@@ -2735,6 +2737,7 @@ Nothing to show.	Nichts anzuzeigen.	Rien à afficher.	Nada que mostrar.
 Nothing to synchronize: the library of the project is up to date.	Nichts abzugleichen: die Bibliothek des Projekts ist aktuell.	Rien à synchroniser : la bibliothèque du projet est à jour.	Nada que sincronizar: la biblioteca del proyecto está al día.
 Nothing was committed	Es wurde nichts committet	Aucun commit n'a été fait	No se hizo ningún commit
 Nothing was committed in {}: open the project to see why	In {} wurde nichts committet: Öffnen Sie das Projekt, um den Grund zu sehen	Aucun commit n'a été fait dans {} : ouvrez le projet pour voir pourquoi	No se hizo ningún commit en {}: abra el proyecto para ver por qué
+Nothing was pushed to the remote or fetched from it yet: a wrong address can still be changed	Zum Remote wurde noch nichts gepusht und von dort nichts geholt: Eine falsche Adresse lässt sich noch ändern	Rien n’a encore été envoyé au dépôt distant ni récupéré de celui-ci : une adresse erronée peut encore être modifiée	Todavía no se ha enviado nada al remoto ni se ha obtenido nada de él: una dirección errónea aún se puede cambiar
 Number contacts automatically (13/14, 21/22 …)	Kontakte automatisch nummerieren (13/14, 21/22 …)	Numéroter les contacts automatiquement (13/14, 21/22 …)	Numerar los contactos automáticamente (13/14, 21/22 …)
 Number cores	Adern nummerieren	Numéroter les conducteurs	Numerar conductores
 Number devices	Betriebsmittel nummerieren	Numéroter les appareils	Numerar dispositivos
@@ -4259,6 +4262,7 @@ The PLC stopped in line {}: {}	Die SPS hat in Zeile {} angehalten: {}	L'automate
 The PLC stopped: {}	Die SPS hat angehalten: {}	L'automate s'est arrêté : {}	El PLC se detuvo: {}
 The accessory fits none of the device's parts	Das Zubehör passt zu keinem Artikel des Geräts	L'accessoire ne convient à aucun article de l'appareil	El accesorio no es compatible con ningún artículo del equipo
 The active parts folder	Der aktive Artikelordner	Le dossier d'articles actif	La carpeta de artículos activa
+The address of the remote was changed: push the branch to share its commits there	Die Adresse des Remotes wurde geändert: Pushen Sie den Zweig, um seine Commits dort zu teilen	L’adresse du dépôt distant a été modifiée : faites un push de la branche pour y partager ses commits	La dirección del remoto se ha cambiado: haga push de la rama para compartir allí sus commits
 The address of the service must start with https:// or http://	Die Adresse des Dienstes muss mit https:// oder http:// beginnen	L'adresse du service doit commencer par https:// ou http://	La dirección del servicio debe empezar por https:// o http://
 The agent programs of subscriptions run only in the desktop app.	Die Agentenprogramme von Abos laufen nur in der Desktop-App.	Les programmes d'agent des abonnements ne fonctionnent que dans l'application de bureau.	Los programas de agente de las suscripciones solo funcionan en la aplicación de escritorio.
 The answer is kept on this computer only. Programs in your own git settings (git config --global) are used without a question	Die Antwort wird nur auf diesem Computer gespeichert. Programme in Ihren eigenen git-Einstellungen (git config --global) werden ohne Frage verwendet	La réponse n'est gardée que sur cet ordinateur. Les programmes de vos propres réglages git (git config --global) sont utilisés sans question	La respuesta se guarda solo en este equipo. Los programas de sus propios ajustes de git (git config --global) se usan sin preguntar

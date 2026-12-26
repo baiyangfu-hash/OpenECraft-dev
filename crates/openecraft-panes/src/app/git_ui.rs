@@ -399,6 +399,12 @@ impl GitUi {
         self.comparing = Some(self.runner().start(tr("Reading the git repository"), read));
     }
 
+    /// Shows the parts of the pane whose place the page pictures and the history take.
+    fn show_parts(&mut self) {
+        self.pictures.open = false;
+        self.history = history::HistoryUi::default();
+    }
+
     /// Starts the set-up of the repository.
     fn start_set_up(&mut self) {
         let (Some(file), Some(program)) = (&self.of, self.program.clone()) else { return };

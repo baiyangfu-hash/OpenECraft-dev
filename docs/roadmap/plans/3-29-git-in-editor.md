@@ -404,7 +404,9 @@ As built, the test of the done-when (`openecraft/src/app/git_ui/tests.rs`):
   `stand_in` answers for `gh`. git runs the test program as the merge driver, which merges as `merge_project_file` does; the built
   command line as the driver has its own test (`cli/tests/git_merge.rs`).
 - The way had a gap: a new repository got its first remote in a terminal only. The pane now takes the address and adds the remote
-  `origin` (`sync::add_remote`), with the rules for the address of a clone. Another remote, or another address, is left to git.
+  `origin` (`sync::set_remote`), with the rules for the address of a clone. A wrong address can be changed there while nothing was
+  pushed to it or fetched from it. Another remote, or another address after that, is left to git.
+- The commands of the editor for a part of the pane close the history and the page pictures, which take the place of the parts.
 - *Commit to git* right after an edit showed the state from before it, and the message did not get the focus. The command now reads
   the state again, and the focus waits until the message is there.
 - After a finished merge or a pull the pane showed a change nobody had made: the files read again have client 0, and the next save
