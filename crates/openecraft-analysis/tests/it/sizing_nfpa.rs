@@ -1,7 +1,6 @@
 //! Whole circuits after NFPA 79 and NFPA 70, calculated by hand in the comments.
 
 use openecraft_core::issue::{Severity, Verdict};
-use openecraft_core::model::*;
 use openecraft_core::netlist::{connections, Netlist};
 use openecraft_core::parts::FnKind;
 use openecraft_core::sizing::{cable_drops, problems, size_wires};
