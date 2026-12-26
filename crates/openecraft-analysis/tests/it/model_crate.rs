@@ -21,7 +21,7 @@ mod names;
 mod options;
 mod parts;
 mod properties;
-mod props;
+pub(crate) mod props;
 mod props_layout;
 mod sections;
 mod settings_scheme;
