@@ -67,6 +67,33 @@ openecraft-base = { path = "../crates/openecraft-base" }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 env_logger = "0.11"
+# Not used by the code: they turn on the features that other members of the workspace turn
+# on in crates the editor has anyway. Cargo resolves the features for the packages it
+# builds, so without them `cargo build -p openecraft` after a build of the workspace
+# compiles everything above these crates once more. The test
+# `the_crates_named_for_their_features_have_those_of_the_workspace` keeps them in step.
+digest = { version = "0.11", features = ["mac"] }
+displaydoc = "0.2"
+futures-channel = { version = "0.3", features = ["sink"] }
+futures-core = "0.3"
+futures-sink = "0.3"
+serde_core = "1"
+time = "0.3"
+
+# The same for Windows.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Wdk_Foundation",
+    "Wdk_Storage_FileSystem",
+    "Wdk_System_IO",
+    "Win32_Networking_WinSock",
+    "Win32_Security_Authentication_Identity",
+    "Win32_System_IO",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Pipes",
+    "Win32_System_SystemServices",
+    "Win32_System_WindowsProgramming",
+] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"

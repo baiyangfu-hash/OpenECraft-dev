@@ -838,6 +838,45 @@ fn the_editor_names_core_modules_explicitly() {
 "));
 }
 
+/// The crates `openecraft/Cargo.toml` names only for their features (the comment there).
+const NAMED_FOR_FEATURES: &[&str] = &["digest", "displaydoc", "futures-channel", "futures-core", "futures-sink", "serde_core", "time", "windows-sys"];
+
+/// The lines of `cargo tree`: depth, crate with its version, features. `None` where cargo
+/// cannot tell without the network.
+fn cargo_tree(args: &[&str]) -> Option<Vec<(usize, String, String)>> {
+    let mut cargo = std::process::Command::new(std::env::var_os("CARGO")?);
+    let out = cargo.current_dir(root()).args(["tree", "--locked", "--offline", "--prefix", "depth", "-f", "{p}|{f}|"]).args(args).output().ok()?;
+    let text = String::from_utf8(out.stdout).ok().filter(|_| out.status.success())?;
+    let line = |l: &str| {
+        let digits = l.bytes().take_while(u8::is_ascii_digit).count();
+        let (krate, features) = l[digits..].split_once('|')?;
+        Some((l[..digits].parse().ok()?, krate.to_string(), features.split('|').next()?.to_string()))
+    };
+    Some(text.lines().filter_map(line).collect())
+}
+
+/// `cargo build -p openecraft` takes these crates from a build of the workspace, with
+/// everything compiled on top of them, only while their features are the same in both.
+#[test]
+fn the_crates_named_for_their_features_have_those_of_the_workspace() {
+    let editor = cargo_tree(&["-p", "openecraft", "-e", "normal,build"]);
+    let workspace = cargo_tree(&["--workspace", "-e", "normal,build,dev"]);
+    let (Some(editor), Some(workspace)) = (editor, workspace) else {
+        eprintln!("not checked: cargo tree needs the crates of the whole workspace on this computer");
+        return;
+    };
+    let named = |krate: &str| NAMED_FOR_FEATURES.contains(&krate.split(' ').next().unwrap_or_default());
+    let direct: Vec<_> = editor.iter().filter(|(depth, krate, _)| *depth == 1 && named(krate)).collect();
+    assert!(direct.len() + 1 >= NAMED_FOR_FEATURES.len(), "only {direct:?} found (windows-sys is for Windows alone)");
+    for (_, krate, features) in direct {
+        let same = workspace.iter().any(|(_, k, f)| k == krate && f == features);
+        let others: Vec<&str> = workspace.iter().filter(|(_, k, _)| k == krate).map(|(_, _, f)| f.as_str()).collect();
+        assert!(same, "{krate} has the features {features} for the editor and {others:?} in the workspace: name the missing ones in openecraft/Cargo.toml");
+        let needed = editor.iter().any(|(depth, k, _)| *depth > 1 && k == krate);
+        assert!(needed, "only openecraft/Cargo.toml names {krate}: remove it there and here, or name the version the other crates use");
+    }
+}
+
 /// Text files of the repository have no UTF-8 byte order mark: tools reading the
 /// manifests or sources (TOML parsers, scripts) need not cope with one.
 #[test]

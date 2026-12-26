@@ -6,6 +6,16 @@ the installers, the Docker images, CI and releases.
 - Test profile: `cargo test` builds the workspace crates with `opt-level = 1` (`[profile.test]`
   of the root `Cargo.toml`, debug assertions kept), `cargo build` / `cargo run` with 0: a
   test run after a debug build compiles the workspace crates once more
+- Dependencies in debug and test builds: `opt-level = 2`, except the STEP, IGES and DWG crates
+  (`cadmpeg-*`, `monstertruck-io`, `acadrust`) with 0 (`[profile.dev.package.…]` of the root
+  `Cargo.toml`). A cold `cargo build --workspace --all-targets` takes 19 min on 4 cores instead of
+  24 min; reading a large STEP or DWG file is slower in a debug build, a release build is unchanged
+- One program after the workspace: Cargo resolves the features of the dependencies for the packages it
+  builds, so `cargo build -p openecraft` after a build of the workspace compiles what differs once
+  more. `openecraft/Cargo.toml` names the features that made the most of it (4 min 42 s instead of
+  12 min 44 s on 4 cores); what is left is mostly the workspace crates above `openecraft-model`. A
+  conventions test compares the features of the crates named there. The command line has more
+  differences and still compiles most of its dependencies again
 - Speed budgets: `cargo bench -p openecraft-analysis --bench speed` measures open, edit + analysis
   refresh, drawing and switching a page and the full checks on the generated 500-page project and exits
   with an error over a limit (`-- 2000`, `-- 5000` or `-- all` for the larger ones, minutes and several
