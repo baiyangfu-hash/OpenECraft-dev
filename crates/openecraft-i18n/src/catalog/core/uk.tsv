@@ -353,6 +353,7 @@ Communication	Зв’язок
 Communication and data	Зв’язок і дані
 Communication module	Комунікаційний модуль
 Compact enclosure (wall-mounted)	Компактний корпус (настінний)
+Comparison schemes	Схеми порівняння
 Completed	Завершено
 Components must be UL listed or recognized (UL 508A, 29)	Компоненти мають бути UL listed або recognized (UL 508A, 29)
 Compressed air	Стиснене повітря
@@ -3129,4 +3130,3 @@ yellow	жовтий
 {}{} is {} mm off its position (tolerance {} mm)	{}{} відхиляється від своєї позиції на {} мм (допуск {} мм)
 ~ length assumed: no wire of the connector has a length	~ довжину прийнято: жоден провід роз’єму не має довжини
 … {} more rows – see Reports window / CSV export	… ще рядків: {} – див. вікно звітів / експорт CSV
-Comparison schemes	Схеми порівняння
