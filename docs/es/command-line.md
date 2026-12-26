@@ -305,7 +305,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   archivo 9, que las versiones anteriores rechazan.
 - Una **carpeta de proyecto** `Name.oecproj` guarda el proyecto como archivos legibles: el
   archivo `Name.oecproj` (nombre, formato de archivo, ID del proyecto, normas),
-  `project.json` y las carpetas `pages`, `data`, `documents`, `models` y `library` (un archivo por artículo, símbolo, cajetín, marco, esquema de informe, macro, disposición de propiedades, definición de función, definición de propiedad, tabla de sustitución global, plantilla de página, capa, formulario de informe, conjunto de reglas, esquema de marcado y definición de informe, y uno para la tabla de estilos de trazado y otro para el diccionario, en `library/general/<kind>/`; un artículo en la carpeta de su prefijo de fabricante, con el nombre de su número de artículo, `library/general/part/SIE/3RT2015-1BB41.json`). Indique un
+  `project.json` y las carpetas `pages`, `data`, `documents`, `models` y `library` (un archivo por artículo, símbolo, cajetín, marco, esquema de informe, macro, disposición de propiedades, definición de función, definición de propiedad, tabla de sustitución global, plantilla de página, capa, formulario de informe, conjunto de reglas, esquema de marcado y definición de informe, y uno para la tabla de estilos de trazado y otro para el diccionario, en `library/general/<kind>/`; un artículo en la carpeta de su prefijo de fabricante, con el nombre de su número de artículo, `library/general/part/SIE/3RT2015-1BB41.json`; los elementos de otra norma del proyecto, cada uno con su propio ID, en `library/<norma>/<kind>/` (el archivo `.oecproj` nombra las normas; la carpeta de una norma que no nombra se conserva, se notifica y no se lee, y `apply_library_files` la toma)). Indique un
   archivo `.oecproj` como `--project` o `path`: cada comando que cambia el proyecto escribe
   de inmediato los archivos modificados, así que no hay nada que guardar.
   `convert_project --format oecproj` escribe una, `--format oecz` la empaqueta con sus
@@ -980,6 +980,14 @@ herramientas que escriben archivos de proyecto en el disco o configuran git (`ru
 deniegan, y `save_project`, `extract_subproject` y `archive_project` no reemplazan ningún archivo existente. Los archivos
 de exportaciones e informes solo los limitan `OPENECRAFT_MCP_ROOT` y `OPENECRAFT_MCP_TOOLS`, no la rama. Crear y descartar una rama requiere el derecho de editar el proyecto, y una rama que otro programa cambió no
 se sobrescribe.
+
+`branch_update` lleva a la rama en la que trabajan las herramientas lo que el proyecto cambió desde que se creó o se actualizó por
+última vez, como un solo paso de deshacer de la rama (`--name <name>` desde el proyecto, donde no se puede deshacer). Lee el proyecto
+tal como lo contiene su carpeta y fusiona con las mismas reglas, con `--dry_run` y `--take` como arriba; `updated` es false cuando no
+hay nada nuevo. El proyecto tal como está pasa a ser el inicio de la rama: por eso `branch_changes` lista solo los cambios propios de la
+rama, y ni la siguiente actualización ni la fusión traen de nuevo los mismos conflictos. Tras una fusión de la rama se
+rechaza hasta que se deshaga la fusión, porque deshacerla perdería entonces el trabajo de la rama. Un agente mantenido en una rama puede
+actualizarla, un programa de `run_code` no.
 
 `branch_create --name <name> --section <section>` limita la rama a una
 [sección de trabajo](features/reports-and-checks.md): puede cambiar los objetos que la sección contiene en ese momento y los

@@ -610,7 +610,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Відсіки: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Повне позначення: {}\nАспекти, яких тут бракує, беруться зі сторінки (=функція +розташування) або з рамки структури, у якій лежить символ.
 Concrete base	Бетонна основа
-Condition	Умова
 Condition (OPTION=value & …)	Умова (OPTION=значення & …)
 Conductive frame	Струмопровідна рама
 Conflicts	Конфлікти
@@ -1236,7 +1235,6 @@ Graphical form	Графічна форма
 Greatest distance of the conductor holders on the roof and on the walls	Найбільша відстань між тримачами провідника на даху та на стінах
 Greatest distance of the posts along a table	Найбільша відстань між стійками вздовж стола
 Greatest distance of the roof hooks along a rail	Найбільша відстань покрівельних гаків уздовж рейки
-Grid	Сітка
 Grid north	Північ сітки
 Grid size	Крок сітки
 Grid size ({} mm)	Крок сітки ({} mm)
@@ -1437,8 +1435,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Мітка, текст функції та властивості належать функції; їх зміна тут змінює функцію.
 Its middle band is half as wide; a wider route is an open area or several routes	Його середня смуга вдвічі вужча; ширший шлях є антипанічною зоною або кількома шляхами
 Its middle in the floor plan of the room	Її центр на плані приміщення
-Its newer items are offered	Його новіші елементи пропонуються
-Its newer items are taken without asking	Його новіші елементи приймаються без запитання
 Its pages and subsections go to the section above	Його сторінки та підрозділи переходять до батьківського розділу
 Its pages replace the pages taken out	Його сторінки замінюють винесені сторінки
 Its wires take their values from the potential or the project default again	Його проводи знову беруть значення від потенціалу або значення проєкту за замовчуванням
@@ -3420,7 +3416,6 @@ Vertical centres	Вертикальні центри
 Vertical position	Вертикальне положення
 Vertically	По вертикалі
 Via:	Через:
-View	Вигляд
 View back	Попередній вигляд
 View buttons	Кнопки вигляду
 View forward	Наступний вигляд
