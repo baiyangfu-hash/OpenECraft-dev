@@ -311,6 +311,12 @@ an einem Anschlusspunkt, als dessen Klemmstelle aufnimmt, oder Leiter, die dafü
 oder zu dick sind (Prüfung
 *Leiter an Anschlüssen*, nach den Anschlusspunktdaten der Artikel, z. B. aus
 EDZ-Dateien).
+Ein **Kurzschluss** ist ein Netz, dessen Potenzialsymbole und Unterbrechungspunkte nach
+ihren Definitionen Potenziale verschiedener Spannung sind: zwei Phasen, eine Phase oder
+DC + und N, PE oder DC -, zwei Gleichspannungen. N, PE und DC - dürfen ein Netz teilen
+(ein PEN-Leiter, 0V an PE), ebenso zwei Namen gleicher Art und Spannung. Auch zwei
+Potenzialsymbole mit anderen Namen sind ein Kurzschluss, Unterbrechungspunkte mit Namen,
+die kein definiertes Potenzial sind, nicht.
 **Meldungsverwaltung** (im Sinne der Prüfschemata von EPLAN): Jede Meldung hat
 einen Code je Art (`wires.3f9a1c`, in jeder Sprache derselbe) und einen Fingerabdruck je
 Vorkommen. Ein Rechtsklick auf eine Meldung im Fenster Meldungen akzeptiert sie als

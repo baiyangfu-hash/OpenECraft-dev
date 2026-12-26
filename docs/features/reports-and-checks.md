@@ -261,6 +261,12 @@ potentials, duplicate terminal numbers / PLC addresses, devices without part, mo
 at a connection point than its clamp takes or wires too thin or too thick for it (check
 *Wires at connection points*, by the connection point data of the parts, e.g. from EDZ
 files).
+A **short circuit** is a net whose potential symbols and interruption points are
+potentials of different voltage by their definitions: two phases, a phase or DC + and N,
+PE or DC -, two DC voltages. N, PE and DC - may share a net (a PEN conductor, 0V on PE),
+and so may two names of the same kind and voltage. Two potential symbols of other names
+are a short circuit too, interruption points of names that are no defined potential
+are not.
 **Message management** (in the spirit of EPLAN's check schemes): every message has
 a code per kind (`wires.3f9a1c`, the same in every language) and a fingerprint per
 occurrence. Right click a message in the Messages pane to accept it as checked (hidden

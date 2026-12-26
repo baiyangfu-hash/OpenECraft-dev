@@ -576,7 +576,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("objectid", &[]),
     ("identity", &["model", "objectid", "options", "properties", "schema", "uuid"]),
     ("names", &["issue", "model", "structure"]),
-    ("potentials", &["functions", "model", "netlist", "wirenum"]),
+    ("potentials", &["functions", "model", "netlist", "units", "wirenum"]),
     ("functions", &["model", "parts", "properties", "props", "symbols", "symlib"]),
     ("item_schemes", &["functions", "item_number", "model", "symbols"]),
     // text: device.shown_function_text is the function text a page shows (3.20, E6).

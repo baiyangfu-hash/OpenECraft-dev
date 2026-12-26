@@ -1796,3 +1796,49 @@ fn a_record_that_names_a_deleted_object_is_reported() {
     assert_eq!(issues.len(), 1);
     assert!(issues[0].message().contains("Measuring point"), "{}", issues[0].message());
 }
+
+/// The messages of the errors of the checks with these names.
+fn errors_of(prj: &Project, names: &[&str]) -> Vec<String> {
+    let an = openecraft_core::analysis::Analysis::build(prj);
+    let checks = builtin().into_iter().filter(|c| names.contains(&c.name.as_str()));
+    checks.flat_map(|c| (c.run)(prj, &an).unwrap()).filter(|i| i.severity == Severity::Error).map(|i| i.message()).collect()
+}
+
+#[test]
+fn a_wire_between_the_interruption_points_of_two_potentials_is_a_short_circuit() {
+    let joined = |a: (&str, &str), b: (&str, &str)| {
+        let mut k = openecraft_core::testkit::Kit::new();
+        let (a, b) = (k.sym(a.0, 100.0, 100.0, "", a.1), k.sym(b.0, 140.0, 100.0, "", b.1));
+        k.wire((a, ""), (b, ""));
+        k.prj
+    };
+    let prj = joined(("intr", "+24V"), ("intr", "0V"));
+    assert_eq!(errors_of(&prj, &["devices"]), ["Short circuit between potentials +24V / 0V"]);
+    let an = openecraft_core::analysis::Analysis::build(&prj);
+    let list = crate::reports::table(&prj, &an, openecraft_core::model::ReportKind::PotentialList);
+    assert_eq!(list.rows.iter().map(|r| r[0].as_str()).collect::<Vec<_>>(), ["+24V / 0V"]);
+    assert_eq!(errors_of(&joined(("pot_24", ""), ("pot_0v", "")), &["devices"]), ["Short circuit between potentials +24V / 0V"]);
+    assert!(errors_of(&joined(("intr", "START"), ("intr", "STOP")), &["devices"]).is_empty());
+    assert!(errors_of(&joined(("pot_0v", ""), ("pot_pe", "")), &["devices"]).is_empty());
+}
+
+#[test]
+fn a_short_circuit_of_two_phases_adds_no_cross_section_errors() {
+    use openecraft_core::parts::FnKind;
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (l1, l2) = (k.sym("pot_l1", 60.0, 24.0, "", ""), k.sym("pot_l2", 60.0, 40.0, "", ""));
+    let q1 = k.sym("mps3", 100.0, 80.0, "-Q1", "");
+    let m1 = k.sym("motor3", 100.0, 120.0, "-M1", "");
+    k.wire((l1, ""), (q1, "1"));
+    k.wire((l2, ""), (q1, "3"));
+    let load = k.wire((q1, "2"), (m1, "U1"));
+    k.wire((q1, "4"), (m1, "V1"));
+    k.part("-Q1", FnKind::MotorProtection, "1 2 3 4 5 6", |p| p.current = "10 A".into());
+    assert!(errors_of(&k.prj, &["devices", "cable_sizing"]).is_empty());
+    k.wire((l1, ""), (l2, ""));
+    assert_eq!(errors_of(&k.prj, &["devices", "cable_sizing"]), ["Short circuit between potentials L1 / L2"]);
+    // A cross-section set on the wire is still checked.
+    k.prj.pages[0].wires.iter_mut().find(|w| w.id == load).unwrap().cross_section = "0.75 mm²".into();
+    let errors = errors_of(&k.prj, &["cable_sizing"]);
+    assert!(errors.len() == 1 && errors[0].starts_with("Cross-section 0.75 mm² carries "), "{errors:?}");
+}

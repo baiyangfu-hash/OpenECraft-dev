@@ -13,7 +13,7 @@ pub use crate::units::{check_rating, parse_current, parse_voltage};
 use crate::netlist::{Connection, Netlist, PinRef};
 use crate::functions::kind_of;
 use crate::parts::{FnKind, Part};
-use crate::potentials::props_of;
+use crate::potentials::{props_of, Source};
 pub use crate::functions::{declared_partner, primary_partner};
 use crate::issue::{Issue, Severity};
 use crate::symbols::{ContactKind, Func};
@@ -307,6 +307,10 @@ pub struct Overload {
 /// from their cable.
 fn cross_section_of(prj: &Project, nl: &Netlist, net: &crate::netlist::Net) -> String {
     let props = props_of(prj, nl, net);
+    // Potentials joined in one net have no definition; the default is not what their wires are made with.
+    if props.cross_section_source == Source::Default && props.potential.contains(" / ") {
+        return String::new();
+    }
     if !props.cross_section.is_empty() {
         return props.cross_section;
     }
