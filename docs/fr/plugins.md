@@ -1245,6 +1245,15 @@ le type placé. `set_macro_representation` renvoie la macro avec un type ajouté
 d'éléments d'une page (`ids`), d'éléments d'une implantation ou des appareils planifiés
 d'un `segment`, sans modifier le projet.
 
+Dans un projet de macros (propriété de projet `project.macro_project` à `true`),
+`define_macro_box` fait des éléments d'une page de dessin (`ids`) une boîte de macro avec
+`name`, `variant` et `representation` (`multi_line` ou `single_line`, par défaut celui de
+la page), et `generate_macros` renvoie les macros du projet sans le modifier : chaque
+boîte une macro de fenêtre, chaque page avec `page.macro_name` une macro de page, les
+boîtes d'un même nom ses variantes et types de représentation (`macros`, `files`,
+`library`). L'ordre et le contenu sont les mêmes pour le même projet. L'outil de ligne
+de commande `generate_macro_files` écrit les fichiers dans `folder`.
+
 La fonctionnalité d'hôte `parallel_cable_cores` confirme que les consommateurs de
 connexions physiques conservent des chemins d'âmes parallèles distincts tels qu'ils ont été
 dessinés. Les importateurs doivent vérifier l'hôte en cours d'exécution ainsi que toute CLI

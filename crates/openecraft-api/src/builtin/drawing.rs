@@ -163,6 +163,24 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| make_macro(c.project(), a),
     },
     CtxSpec {
+        name: "define_macro_box",
+        help: tr_const!("Makes items of a page a macro box: the window macro (variant, representation type) that generate_macros writes from a macro project"),
+        params: &[
+            PAGE,
+            param("ids", Kind::Ids, tr_const!("Item ids of the macro")),
+            param("name", Kind::Str, tr_const!("Macro name")),
+            optional("variant", Kind::Str, tr_const!("Variant of the macro (default: its first)")),
+            optional("representation", Kind::Str, tr_const!("Representation type: multi_line or single_line (default: that of the page)")),
+        ],
+        run: |c, a| on_its_page!(c, a, define_macro_box),
+    },
+    CtxSpec {
+        name: "generate_macros",
+        help: tr_const!("Generates the macros of a macro project: every macro box a window macro, every page with a macro name (page property Macro: name) a page macro, boxes of one name its variants and representation types; returns the library and its files"),
+        params: &[],
+        run: |c, _| generate_macros(c.project()),
+    },
+    CtxSpec {
         name: "set_macro_representation",
         help: tr_const!("Returns a native macro with a further representation type: multi-line or single-line items of a page, panel items of a mounting layout or the planned devices of a pre-planning segment"),
         params: &[
@@ -1781,6 +1799,32 @@ fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let name = lib.pick(a.str("name"), "")?.name;
     let done = macro_boxes::update_macro(prj, &lib, Some(&name));
     Ok(json!({ "macro": name, "updated": done.updated, "locked": done.locked, "pages": done.pages }))
+}
+
+fn define_macro_box(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let i = editable(prj, a.req("page"))?;
+    let name = a.req("name").trim();
+    if name.is_empty() {
+        return Err(tr("The macro needs a name").into());
+    }
+    let representation = match a.str("representation").map(str::trim).unwrap_or_default() {
+        "" => String::new(),
+        k @ (macros::MULTI_LINE | macros::SINGLE_LINE) => k.to_string(),
+        k => return Err(tr_fmt!("Unknown representation type: {}", k)),
+    };
+    let ids: BTreeSet<u64> = a.ids("ids").into_iter().collect();
+    let mut m = macros::capture(prj, i, Some(&ids), name)?;
+    m.variant = a.str("variant").map(str::trim).filter(|v| *v != macros::FIRST_VARIANT).unwrap_or_default().to_string();
+    m.representation = representation;
+    let id = macro_boxes::record(prj, i, &m, &Default::default(), &ids);
+    Ok(json!({ "macro_box": id, "page": prj.pages[i].name, "macro": m.name, "variant": m.main_variant() }))
+}
+
+fn generate_macros(prj: &Project) -> Result<Value, String> {
+    let lib = macro_boxes::generate(prj)?;
+    let names: Vec<&str> = lib.macros.iter().map(|m| m.name.as_str()).collect();
+    let files: Vec<String> = macro_boxes::macro_files(&lib).into_iter().map(|(f, _)| f).collect();
+    Ok(json!({ "macros": names, "files": files, "library": lib }))
 }
 
 fn make_macro(prj: &Project, a: &Args) -> Result<Value, String> {

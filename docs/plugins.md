@@ -1171,6 +1171,15 @@ macro's own items; a mounting layout or a segment refuses it. The answer's
 with a type added from items of a page (`ids`), panel items of a mounting layout or the
 planned devices of a `segment`, without changing the project.
 
+In a macro project (project property `project.macro_project` set to `true`),
+`define_macro_box` makes items of a drawing page (`ids`) a macro box with `name`,
+`variant` and `representation` (`multi_line` or `single_line`, default that of the page),
+and `generate_macros` returns the macros of the project without changing it: every box a
+window macro, every page with `page.macro_name` a page macro, boxes of one name its
+variants and representation types (`macros`, `files`, `library`). The order and the
+content are the same for the same project. The command line tool `generate_macro_files`
+writes the files into `folder`.
+
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
 host as well as any separate verification CLI before accepting circuits containing

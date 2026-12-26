@@ -1243,6 +1243,16 @@ respuesta nombra el tipo colocado. `set_macro_representation` devuelve la macro 
 tipo añadido a partir de elementos de una página (`ids`), elementos de una distribución
 de montaje o los equipos planificados de un `segment`, sin cambiar el proyecto.
 
+En un proyecto de macros (propiedad de proyecto `project.macro_project` a `true`),
+`define_macro_box` convierte elementos de una página de dibujo (`ids`) en una caja de
+macro con `name`, `variant` y `representation` (`multi_line` o `single_line`, por
+defecto el de la página), y `generate_macros` devuelve las macros del proyecto sin
+cambiarlo: cada caja una macro de ventana, cada página con `page.macro_name` una macro
+de página, las cajas de un mismo nombre sus variantes y tipos de representación
+(`macros`, `files`, `library`). El orden y el contenido son los mismos para el mismo
+proyecto. La herramienta de línea de comandos `generate_macro_files` escribe los
+archivos en `folder`.
+
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
 importadores deben comprobar el anfitrión en ejecución además de cualquier CLI de

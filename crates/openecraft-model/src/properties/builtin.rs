@@ -631,4 +631,7 @@ pub(super) const ROWS: &[Row] = &[
     r("function.drive", tr_const!("Drive"), Function, Plc, Text, "").idx(crate::model::plc_hw::MAX_DRIVES),
     r("function.drive_device_type", tr_const!("Drive: device type"), Function, Plc, Text, "").or("part.drive_device_type"),
     r("part.drive_device_type", tr_const!("Drive: device type"), Part, Plc, Text, "").ro(),
+    // A macro project and the page macros it generates (roadmap 4.3; EPLAN's project type and property 11008).
+    r("project.macro_project", tr_const!("Macro project"), Project, General, Bool, ""),
+    r("page.macro_name", tr_const!("Macro: name"), Page, General, Text, ""),
 ];
