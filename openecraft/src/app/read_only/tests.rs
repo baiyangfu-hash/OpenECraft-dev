@@ -229,6 +229,54 @@ fn the_lists_of_a_branch_mark_what_is_outside_its_section() {
     assert!(app.panel_ui.shut.as_ref().is_some_and(|why| why.contains("Cabinet A")));
 }
 
+/// Clicks the type of the cable -W1 in the Cables window and types into it, then clicks Delete in its row.
+fn edit_cable_row(app: &mut App, ctx: &egui::Context) -> Vec<String> {
+    let sections = app.sections();
+    let mut frame = |events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600., 900.))), events, ..Default::default() };
+        let out = ctx.run_ui(input, |ui| _ = crate::app::cables_ui::cables_pane(&mut app.session, &app.parts_db, &sections, ui));
+        let texts: Vec<(String, egui::Rect)> = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some((t.galley.text().to_string(), t.visual_bounding_rect())) } else { None }).collect();
+        out.drop_without_applying_deltas();
+        texts
+    };
+    (0..3).for_each(|_| _ = frame(Vec::new()));
+    let texts = frame(Vec::new());
+    let of = |text: &str| texts.iter().find(|t| t.0 == text).unwrap_or_else(|| panic!("{text}: {texts:?}")).1;
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    let kind = of("Old type").center();
+    frame(vec![egui::Event::PointerMoved(kind), button(kind, true)]);
+    frame(vec![button(kind, false)]);
+    frame(vec![egui::Event::Text("X".into())]);
+    // The button is the last cell of the row, right of the cores used.
+    let used = of("0/0");
+    for x in 0..12 {
+        let at = egui::pos2(used.right() + 5. * x as f32, used.center().y);
+        frame(vec![egui::Event::PointerMoved(at), button(at, true)]);
+        frame(vec![button(at, false)]);
+    }
+    texts.into_iter().map(|t| t.0).collect()
+}
+
+#[test]
+fn the_cables_window_offers_no_edit_of_a_cable_that_is_kept() {
+    let mut prj = listed();
+    prj.cables[0].cable_type = "Old type".into();
+    let open = prj.clone();
+    prj.subprojects.limit = Some(held::take(&prj, "sub", "Cabinet A").unwrap());
+    let (mut kept, ctx) = app(prj);
+    let texts = edit_cable_row(&mut kept, &ctx);
+    assert!(texts.iter().any(|t| t == "🔒"), "{texts:?}");
+    assert!(!kept.session.has_open_ops());
+    assert_eq!(kept.session.prj.cables[0].cable_type, "Old type");
+    // Without a section the same input edits the row and deletes it.
+    let (mut free, ctx) = app(open);
+    let texts = edit_cable_row(&mut free, &ctx);
+    assert!(!texts.iter().any(|t| t == "🔒"), "{texts:?}");
+    assert!(free.session.prj.cables.is_empty());
+    free.session.undo();
+    assert!(free.session.prj.cables[0].cable_type.contains('X'));
+}
+
 #[test]
 fn the_lists_mark_a_held_section_until_it_is_released() {
     let mut prj = listed();

@@ -22,6 +22,9 @@ pub struct ReadOnly {
     /// The devices and cables that may not be renamed.
     names: BTreeMap<String, String>,
     cable_names: BTreeMap<String, String>,
+    /// The cables that may not be deleted, and those that may not get another part though their data may change.
+    cable_rows: BTreeMap<String, String>,
+    cable_parts: BTreeMap<String, String>,
     /// The devices and cables of which nothing may be placed or drawn, on whatever page.
     symbols: BTreeMap<String, String>,
     lines: BTreeMap<String, String>,
@@ -63,8 +66,18 @@ impl ReadOnly {
             }
         }
         let lines = first_pages(judge.was.prj);
+        let (named, bound) = (judge.named_cables(), judge.bound_cables());
+        let symbols: HashSet<&str> = judge.was.symbols.values().filter(|s| s.is_cable_symbol()).map(|s| s.tag.as_str()).collect();
         for tag in &judge.was.cables {
-            if let Err(e) = judge.renames_cable(tag, lines.contains_key(tag)) {
+            let name = judge.renames_cable(tag, lines.contains_key(tag) || symbols.contains(tag)).and_then(|()| named.get(tag).map_or(Ok(()), |e| Err(e.clone())));
+            if let Some(e) = name.as_ref().err().or_else(|| bound.get(tag)) {
+                self.cable_rows.entry(tag.to_string()).or_insert_with(|| e.clone());
+            }
+            if let Err(e) = name {
+                // A cable symbol that is renamed as a device renames its cable (`ops::rename_device`).
+                if symbols.contains(tag) && !drawn.contains(tag) {
+                    self.names.entry(tag.to_string()).or_insert_with(|| e.clone());
+                }
                 self.cable_names.entry(tag.to_string()).or_insert(e);
             }
             if let Err(e) = judge.cable(&judge.pages, tag) {
@@ -90,6 +103,13 @@ impl ReadOnly {
                 };
                 if *known.entry((shut.is_some(), owner_of_symbol(s))).or_insert_with(texts) {
                     self.texts.insert(s.id);
+                    // A symbol that names the part of its cable gets the new one with it; a further placement names none.
+                    let f = Some(judge.was.prj.function_of(s)).filter(|f| f.id == s.id);
+                    let number = f.and_then(|f| f.values.get("function.part_number").filter(|n| !n.is_empty()).zip(judge.was.prj.cable(f.values.cable())));
+                    if let Some((_, c)) = number.filter(|(n, c)| c.part == **n) {
+                        let why = shut.clone().or_else(|| judge.owner(&judge.pages, &owner_of_symbol(s)?).err());
+                        self.cable_parts.entry(c.tag.clone()).or_insert(why.unwrap_or_default());
+                    }
                 }
             }
             if judge.whole_page(p).is_err() {
@@ -144,6 +164,18 @@ impl ReadOnly {
     /// Why the cable `tag` may not be renamed, as [`ReadOnly::name`] for a device.
     pub fn cable_name(&self, tag: &str) -> Option<&str> {
         self.all.as_ref().or_else(|| self.cable_names.get(tag)).map(String::as_str)
+    }
+
+    /// Why the cable `tag` may not be deleted: its data goes, and what is drawn of it is taken off it. A deletion that also
+    /// changes a device made of its material or an option switched off is refused only when it is made.
+    pub fn cable_row(&self, tag: &str) -> Option<&str> {
+        self.all.as_ref().or_else(|| self.cable_rows.get(tag)).map(String::as_str)
+    }
+
+    /// Why the cable `tag` may not get another part, which its symbols name too. A part that renames the cores of wires on a
+    /// page that is read only is refused only when it is chosen.
+    pub fn cable_part(&self, tag: &str) -> Option<&str> {
+        self.cable(tag).or_else(|| self.cable_parts.get(tag).map(String::as_str))
     }
 
     /// Why no definition of the cable `tag` may be drawn, on whatever page.
@@ -216,6 +248,37 @@ impl ReadOnly {
             cables_of(page).any(|(item, tag)| item == id && cable(tag))
         };
         (!open).then_some(why)
+    }
+}
+
+impl Judge<'_> {
+    /// Why the cables may not be renamed or deleted that data of the whole project names.
+    fn named_cables(&self) -> BTreeMap<&str, String> {
+        let (prj, mut out) = (self.was.prj, BTreeMap::new());
+        if let Err(e) = self.project("plc") {
+            prj.plc.connections.iter().for_each(|c| _ = out.entry(c.cable.as_str()).or_insert_with(|| e.clone()));
+        }
+        if let Err(e) = self.project("field") {
+            let named = prj.field.routes.iter().map(|r| r.cable.as_str()).chain(prj.field.accessories.iter().map(|a| a.cable.as_str()));
+            named.for_each(|tag| _ = out.entry(tag).or_insert_with(|| e.clone()));
+        }
+        out
+    }
+
+    /// Why the cables may not be deleted for what else that changes: what is theirs on pages nothing may be drawn on, and
+    /// the harnesses they are lines of.
+    fn bound_cables(&self) -> BTreeMap<&str, String> {
+        let mut out = BTreeMap::new();
+        for p in &self.was.prj.pages {
+            let Err(e) = self.page(&self.pages, p.id) else { continue };
+            let symbols = p.symbols.iter().filter(|s| s.is_cable_symbol()).map(|s| s.tag.as_str());
+            cables_of(p).map(|(_, tag)| tag).chain(symbols).for_each(|tag| _ = out.entry(tag).or_insert_with(|| e.clone()));
+        }
+        if let Err(e) = self.project("harnesses") {
+            let lines: HashSet<u64> = self.was.prj.harnesses.iter().flat_map(|h| h.lines.iter().copied()).collect();
+            self.was.prj.cables.iter().filter(|c| lines.contains(&c.id)).for_each(|c| _ = out.entry(c.tag.as_str()).or_insert_with(|| e.clone()));
+        }
+        out
     }
 }
 

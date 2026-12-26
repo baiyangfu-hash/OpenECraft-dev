@@ -11,7 +11,7 @@ fn the_pane_lists_the_cables_without_writing() {
     let mut out = CablesOut::default();
     let ctx = egui::Context::default();
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }, |ui| {
-        out = cables_pane(&mut session, &PartsDb::default(), ui);
+        out = cables_pane(&mut session, &PartsDb::default(), &[], ui);
     })
     .drop_without_applying_deltas();
     assert!(out.errors.is_empty() && !out.overview);
@@ -226,7 +226,7 @@ fn a_cable_length_that_is_not_a_number_does_not_stop_the_edits() {
     let mut out = CablesOut::default();
     let ctx = egui::Context::default();
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }, |ui| {
-        out = cables_pane(&mut session, &PartsDb::default(), ui);
+        out = cables_pane(&mut session, &PartsDb::default(), &[], ui);
     })
     .drop_without_applying_deltas();
     session.commit(true);

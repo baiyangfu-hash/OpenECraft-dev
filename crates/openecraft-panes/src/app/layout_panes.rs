@@ -60,13 +60,9 @@ pub fn layout_properties_pane(session: &mut Session, plugins: &Plugins, copy: &m
 }
 
 pub fn layout_view_pane(session: &mut Session, copy: &mut ViewCopy, panel_ui: &mut PanelUi, db: &PartsDb, ui: &mut egui::Ui) {
-    if panel_ui.shut.is_some() {
+    if let Some(why) = panel_ui.shut.clone() {
         kept_note(panel_ui, ui);
-        if panel_ui.tool != crate::panel_ui::Tool::Select {
-            panel_ui.choose_tool(crate::panel_ui::Tool::Select);
-        }
-        // Looked at and selected in; what a drag or a key would change goes to a copy nobody keeps.
-        panel_ui.canvas_on(ui, &mut openecraft_core::engine::CopyOnWrite::new(&session.prj), &session.analysis, db);
+        panel_ui.canvas_shut(ui, &session.prj, &session.analysis, db, &why);
         return;
     }
     // The active view takes its keys (Delete, Rotate) wherever the pointer is.

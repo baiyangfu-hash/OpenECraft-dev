@@ -100,6 +100,11 @@ fn agrees(prj: &Project, found: &ReadOnly, refused: impl Fn(&Project) -> bool) {
     cells_agree(prj, found, &refused);
     for (i, c) in prj.cables.iter().enumerate() {
         check(format!("data of {}", c.tag), found.cable(&c.tag).is_some(), &|n| n.cables[i].cable_type = "new".into());
+        check(format!("delete {}", c.tag), found.cable_row(&c.tag).is_some(), &|n| _ = crate::ops::remove_cable(n, i));
+        check(format!("part of {}", c.tag), found.cable_part(&c.tag).is_some(), &|n| {
+            n.cables[i].part = "P2".into();
+            crate::ops::retarget_cable_part_references(n, &c.tag, &c.part, "P2");
+        });
     }
 }
 
@@ -214,6 +219,60 @@ fn a_device_without_data_is_renamed_with_the_right_on_its_pages() {
     // An item in the panel layout is renamed with a device both rights hold, else it needs the right on the layout.
     assert_eq!(judged(&placed, Some("Cabinet A"), Some("")), [true, true, true]);
     assert_eq!(judged(&placed, None, Some("Cabinet A")), [false, false, true]);
+}
+
+#[test]
+fn a_cable_drawn_or_named_elsewhere_is_not_deleted_and_keeps_its_part() {
+    use crate::model::plc_hw::BusConnection;
+    let judged = |prj: &Project, pages: Option<&str>, data: Option<&str>| {
+        let of = |s: Option<&str>| s.map(|s| if s.is_empty() { vec![] } else { vec![s.to_string()] });
+        let rights = SectionRights { pages: of(pages), data: of(data), review: true };
+        let found = rights.read_only(prj);
+        agrees(prj, &found, |next| rights.admit(prj, &mut next.clone()).is_err());
+        [found.cable_name("-W1"), found.cable_row("-W1"), found.cable_part("-W1")].map(|why| why.is_some())
+    };
+    // -W1 belongs to the section; its wire on page 9 would lose it.
+    let mut inside = wired();
+    inside.pages[2].wires.remove(0);
+    for (prj, kept) in [(wired(), true), (inside.clone(), false)] {
+        let prj = on_branch(prj);
+        let found = held::read_only(&prj);
+        assert_eq!((found.cable("-W1"), found.cable_row("-W1").is_some()), (None, kept));
+        agrees(&prj, &found, |next| held::refused(&prj, next, "edit").is_some());
+    }
+    // A bus connection is data of the whole project.
+    let mut bus = inside;
+    bus.plc.connections.push(BusConnection { cable: "-W1".into(), ..Default::default() });
+    assert_eq!(judged(&bus, Some("Cabinet A"), Some("Cabinet A")), [true, true, false]);
+    assert_eq!(judged(&bus, None, Some("")), [true; 3]);
+    assert_eq!(judged(&bus, None, None), [false; 3]);
+    // So are the field routes and the harnesses; a harness keeps the cable by its id, whatever its name.
+    let mut field = bus.clone();
+    field.plc.connections.clear();
+    field.field.routes.push(crate::model::field::RouteDef { cable: "-W1".into(), ..Default::default() });
+    assert_eq!(judged(&field, Some("Cabinet A"), Some("Cabinet A")), [true, true, false]);
+    let mut harness = bus.clone();
+    harness.plc.connections.clear();
+    let line = harness.cables.iter().find(|c| c.tag == "-W1").unwrap().id;
+    harness.harnesses.push(crate::model::harness::Harness { lines: vec![line], ..Default::default() });
+    assert_eq!(judged(&harness, Some("Cabinet A"), Some("Cabinet A")), [false, true, false]);
+    // A symbol of -W9 on page 9 names its part, which the right on the data alone does not change.
+    let mut part = wired();
+    let mut s = SymbolInst { id: 97, sym: "coil".into(), tag: "-W9".into(), ..Default::default() };
+    s.values.set_cable("-W9");
+    s.values.insert("function.part_number".into(), "P1".into());
+    part.pages[2].symbols.push(s);
+    part.cables.iter_mut().find(|c| c.tag == "-W9").unwrap().part = "P1".into();
+    // -W8 is there as a symbol alone.
+    part.cables.push(crate::model::Cable { id: 98, tag: "-W8".into(), ..Default::default() });
+    let mut s = SymbolInst { id: 99, sym: "coil".into(), tag: "-W8".into(), ..Default::default() };
+    s.values.set_cable("-W8");
+    part.pages[2].symbols.push(s);
+    let rights = SectionRights { pages: Some(vec!["Cabinet A".into()]), data: None, review: true };
+    let found = rights.read_only(&part);
+    assert!(found.cable("-W8").is_none() && found.cable_name("-W8").is_some() && found.cable_row("-W8").is_some());
+    assert!(found.cable("-W9").is_none() && found.cable_part("-W9").unwrap().contains("Cabinet A"));
+    agrees(&part, &found, |next| rights.admit(&part, &mut next.clone()).is_err());
 }
 
 #[test]

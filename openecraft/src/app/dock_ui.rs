@@ -407,7 +407,8 @@ impl App {
                 self.page_properties_asked(ui.ctx(), out);
             }
             T::Cables => {
-                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, ui);
+                let sections = self.sections();
+                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, &sections, ui);
                 let ctx = ui.ctx().clone();
                 for e in out.errors {
                     self.notify_error(&ctx, e);

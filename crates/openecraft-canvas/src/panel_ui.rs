@@ -754,7 +754,8 @@ pub struct PanelUi {
     pub selected_roof: Option<RoofTarget>,
     /// The buildings plugin is switched off: New building of the navigator is unavailable.
     pub buildings_off: bool,
-    /// Why the panel layout may not change: working sections keep it. The lists offer no change then.
+    /// Why the panel layout may not change: working sections keep it. The lists, the menus and the views
+    /// ([`PanelUi::canvas_shut`]) offer no change then.
     pub shut: Option<String>,
     /// New building was clicked in the navigator: the application adds it with the
     /// command of the buildings plugin, then calls [`PanelUi::building_added`].
@@ -1504,10 +1505,13 @@ impl PanelUi {
     }
 
     fn item_menu(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, ei: usize, an: &Analysis) {
-        self.control_menu(ui, prj, an);
-        self.fittings_menu(ui, prj, ei);
+        let open = self.shut.is_none();
+        ui.add_enabled_ui(open, |ui| {
+            self.control_menu(ui, prj, an);
+            self.fittings_menu(ui, prj, ei);
+        });
         let any = !self.selection.is_empty();
-        let cut = ui.add_enabled(any, egui::Button::new(tr("Cut")).shortcut_text("Ctrl+X")).on_hover_text(tr("Devices go back to the devices to place"));
+        let cut = ui.add_enabled(open && any, egui::Button::new(tr("Cut")).shortcut_text("Ctrl+X")).on_hover_text(tr("Devices go back to the devices to place"));
         if cut.clicked() {
             self.cut_selection(ui.ctx(), prj.write());
             ui.close();
@@ -1516,12 +1520,12 @@ impl PanelUi {
             self.copy_selection(ui.ctx(), prj);
             ui.close();
         }
-        if ui.add_enabled(self.can_paste(), egui::Button::new(tr("Paste")).shortcut_text("Ctrl+V")).clicked() {
+        if ui.add_enabled(open && self.can_paste(), egui::Button::new(tr("Paste")).shortcut_text("Ctrl+V")).clicked() {
             self.paste();
             ui.close();
         }
         ui.separator();
-        if self.view == View::Front && !self.site && ui.add_enabled(any, egui::Button::new(tr("Text mode")).shortcut_text("Shift+T")).on_hover_text(tr("Shows the labels of the selection to place, turn and format them")).clicked() {
+        if self.view == View::Front && !self.site && ui.add_enabled(open && any, egui::Button::new(tr("Text mode")).shortcut_text("Shift+T")).on_hover_text(tr("Shows the labels of the selection to place, turn and format them")).clicked() {
             self.set_text_mode(prj, !self.text_mode());
             ui.close();
         }
@@ -1530,7 +1534,7 @@ impl PanelUi {
             self.open_properties = true;
             ui.close();
         }
-        let remove = ui.add_enabled(any, egui::Button::new(tr("Remove")).shortcut_text("Del")).on_hover_text(tr("Devices go back to the devices to place"));
+        let remove = ui.add_enabled(open && any, egui::Button::new(tr("Remove")).shortcut_text("Del")).on_hover_text(tr("Devices go back to the devices to place"));
         if remove.clicked() {
             self.remove_selection(prj.write(), ei);
             ui.close();
@@ -3369,6 +3373,28 @@ impl PanelUi {
         self.canvas_on(ui, &mut CopyOnWrite::direct(prj), an, db);
     }
 
+    /// The layout view while working sections keep the layout, for the reason `why`: looked at and selected in. What a key
+    /// would change is refused with the reason, and what was selected stays selected.
+    pub fn canvas_shut(&mut self, ui: &mut egui::Ui, prj: &Project, an: &Analysis, db: &PartsDb, why: &str) {
+        if self.tool != Tool::Select {
+            self.choose_tool(Tool::Select);
+            self.status = why.to_string();
+        }
+        if !matches!(self.site_tool, SiteTool::Select | SiteTool::Measure) {
+            self.site_tool = SiteTool::Select;
+            self.site_points.clear();
+        }
+        self.set_text_mode(prj, false);
+        self.hand.marker = None;
+        let selected = (self.selection.clone(), self.selected_plane, self.plan_inner);
+        let mut copy = CopyOnWrite::new(prj);
+        self.canvas_on(ui, &mut copy, an, db);
+        if copy.written() {
+            (self.selection, self.selected_plane, self.plan_inner) = selected;
+            self.status = why.to_string();
+        }
+    }
+
     /// The layout view; it writes `prj` only on frames that change it.
     pub fn canvas_on(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, an: &Analysis, db: &PartsDb) {
         self.track_dragged_part(ui.ctx(), prj, db);
@@ -3892,7 +3918,7 @@ impl PanelUi {
             // The hint in the room the title and the edit button leave, cut short there.
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let editing = self.site_tool == SiteTool::Move;
-                if ui.add(egui::Button::selectable(editing, tr("Move buildings"))).on_hover_text(tr("Edit mode: drag the buildings to their places in the site plan and turn them; a click on a room no longer opens it")).clicked() {
+                if ui.add_enabled(self.shut.is_none(), egui::Button::selectable(editing, tr("Move buildings"))).on_hover_text(tr("Edit mode: drag the buildings to their places in the site plan and turn them; a click on a room no longer opens it")).clicked() {
                     self.choose_site_tool(SiteTool::Move);
                 }
                 let what = match self.site_plan.building.and_then(|b| prj.layout.buildings.get(b)) {
@@ -5206,7 +5232,7 @@ impl PanelUi {
                 return true;
             }
         }
-        if resp.drag_started_by(PointerButton::Primary) && self.drag.is_none() {
+        if resp.drag_started_by(PointerButton::Primary) && self.drag.is_none() && self.shut.is_none() {
             let origin = ui.input(|i| i.pointer.press_origin()).unwrap_or(rect.center());
             if let (Some(h), Some(key)) = (handle_at(origin), self.control_key(an)) {
                 self.control_drag = Some(routing_ui::ControlDrag { key, index: h.index, at: h.at, from: h.at, view: None, point: None });
@@ -5241,7 +5267,7 @@ impl PanelUi {
             let x = (s.x - rect.min.x - offset.x) / zoom;
             p(mirror.map(|m| m - x).unwrap_or(x) - fm.x, (s.y - rect.min.y - offset.y) / zoom - fm.y)
         };
-        if self.drag.is_none() && resp.hovered() {
+        if self.drag.is_none() && resp.hovered() && self.shut.is_none() {
             if let (Some(ptr), Some(item)) = (resp.hover_pos(), selected_profile(&prj.layout.enclosures[ei], &self.selection, face)) {
                 if !hidden(item) && profile_end_hit(item, to_plate(ptr), 8.0 / zoom).is_some() {
                     ui.ctx().set_cursor_icon(if item.horizontal() {
@@ -5259,7 +5285,7 @@ impl PanelUi {
                 self.select_assembly(e, id);
             }
         }
-        if resp.drag_started_by(PointerButton::Primary) {
+        if resp.drag_started_by(PointerButton::Primary) && self.shut.is_none() {
             let origin = ui.input(|i| i.pointer.press_origin()).unwrap_or(rect.center());
             let q = to_plate(origin);
             let e = &prj.layout.enclosures[ei];

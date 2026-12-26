@@ -212,7 +212,7 @@ impl PanelUi {
         let gesture = openecraft_ui::nav::read(ui, &resp);
         // A control point of the selected wire, cable or tube dragged (where it was drawn in the
         // last frame) moves instead of the camera.
-        if resp.drag_started_by(PointerButton::Primary) && self.control_drag.is_none() {
+        if resp.drag_started_by(PointerButton::Primary) && self.control_drag.is_none() && self.shut.is_none() {
             let origin = ui.input(|i| i.pointer.press_origin());
             let near = origin.and_then(|o| self.handles_3d.iter().filter(|(s, ..)| s.distance(o) <= super::routing_ui::pick()).min_by(|a, b| a.0.distance(o).total_cmp(&b.0.distance(o))));
             if let (Some((_, h, v, z)), Some(key)) = (near.cloned(), control_key) {
@@ -643,8 +643,11 @@ impl PanelUi {
 
     /// The context menu of the 3D view: what was right-clicked.
     fn menu_3d(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, an: &Analysis) {
-        self.ferrule_menu(ui, prj, an);
-        self.control_menu(ui, prj, an);
+        let open = self.shut.is_none();
+        ui.add_enabled_ui(open, |ui| {
+            self.ferrule_menu(ui, prj, an);
+            self.control_menu(ui, prj, an);
+        });
         self.covers_entry(ui);
         // A room has no door to swing.
         if !self.in_room && !self.whole_site() {
@@ -653,14 +656,14 @@ impl PanelUi {
         }
         // The selection is of the current enclosure (picking an item makes its enclosure
         // the current one).
-        self.fittings_menu(ui, prj, self.enclosure);
+        ui.add_enabled_ui(open, |ui| self.fittings_menu(ui, prj, self.enclosure));
         self.schematic_entry(ui);
         let any = !self.selection.is_empty();
         if ui.add_enabled(any, egui::Button::new(tr("Properties"))).clicked() {
             self.open_properties = true;
             ui.close();
         }
-        let delete = ui.add_enabled(any, egui::Button::new(tr("Delete")).shortcut_text("Del")).on_hover_text(tr("Devices go back to the devices to place"));
+        let delete = ui.add_enabled(open && any, egui::Button::new(tr("Delete")).shortcut_text("Del")).on_hover_text(tr("Devices go back to the devices to place"));
         if delete.clicked() {
             self.delete_selected_3d(prj.write());
             ui.close();
