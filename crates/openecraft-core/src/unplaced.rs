@@ -106,31 +106,23 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
         kept.entry(card).or_default().push(p);
     }
     let cards = crate::plc::cards(prj);
-    // The open PLC functions of the parts of the cards, with their channel data (F10.2): offered in place of the
-    // free addresses of a description, which tell no connection point.
+    // The PLC functions of the parts of the cards and those of them still open, which give a free channel its
+    // connection point and channel data (F10.2).
     let plc = |k: FnKind| matches!(k, FnKind::PlcInput | FnKind::PlcOutput | FnKind::PlcAnalogInput | FnKind::PlcAnalogOutput);
-    let templated: HashSet<String> = cards.iter().filter(|c| parts::available_functions(prj, None, c).iter().any(|t| plc(t.kind))).cloned().collect();
-    let mut open: HashMap<&str, Vec<parts::FunctionTemplate>> = HashMap::new();
-    if !templated.is_empty() {
-        for (tag, templates) in parts::all_reserve_functions(prj, None) {
-            open.insert(tag, templates.into_iter().filter(|t| plc(t.kind)).collect());
+    let templates: HashMap<&str, Vec<parts::FunctionTemplate>> = cards.iter()
+        .map(|c| (c.as_str(), parts::available_functions(prj, None, c).into_iter().filter(|t| plc(t.kind)).collect::<Vec<_>>()))
+        .filter(|(_, t)| !t.is_empty()).collect();
+    let mut open: HashMap<&str, Vec<Vec<String>>> = HashMap::new();
+    if !templates.is_empty() {
+        for (tag, list) in parts::all_reserve_functions(prj, None) {
+            open.insert(tag, list.into_iter().filter(|t| plc(t.kind)).map(|t| t.pin_list()).collect());
         }
     }
-    for card in cards {
+    for card in &cards {
         let own = symbols.get(card.as_str()).map(Vec::as_slice).unwrap_or_default();
         let first = out.len();
         for p in kept.get(card.as_str()).into_iter().flatten() {
             out.push(kept_point(&card, p));
-        }
-        if templated.contains(&card) {
-            for t in open.get(card.as_str()).into_iter().flatten() {
-                let pins = t.pin_list();
-                if out[first..].iter().any(|u| u.pins == pins) { continue; }
-                let Some(symbol) = symbol_for(t.kind) else { continue };
-                let title = [t.kind.title(), &pins.join("-"), &t.channel, &t.signal_type, &t.signal_range, &t.description]
-                    .into_iter().map(str::trim).filter(|t| !t.is_empty()).collect::<Vec<_>>().join("  ");
-                out.push(Unplaced { tag: card.clone(), symbol, label: String::new(), pins, title });
-            }
         }
         let mut families = HashSet::new();
         let mut occupied = HashSet::new();
@@ -150,7 +142,7 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
             let title = if label == c.designation { format!("{label}  ({pin})") } else { format!("{}  {}  ({pin})", c.designation, label) };
             out.push(Unplaced { tag: card.clone(), symbol: def.key, label, pins: symbol.pins.iter().map(|p| p.label.clone()).collect(), title });
         }
-        let Some(desc) = crate::plc_hw::description_of(prj, &card).filter(|_| !templated.contains(&card)) else { continue };
+        let Some(desc) = crate::plc_hw::description_of(prj, &card) else { continue };
         let mut placed: HashSet<crate::plc::AddressKey> =
             own.iter().map(|s| crate::plc::address_key(&s.label)).collect();
         placed.extend(kept.get(card.as_str()).into_iter().flatten().filter(|p| !p.address.trim().is_empty()).map(|p| crate::plc::address_key(&p.address)));
@@ -169,11 +161,29 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
         }
         let analog=matches!(desc.kind,crate::model::devdesc::ModuleKind::AnalogInput|crate::model::devdesc::ModuleKind::AnalogOutput);
         for (input, n, symbol) in [(true, desc.inputs, if analog {"plc_ai"} else {"plc_in"}), (false, desc.outputs, if analog {"plc_ao"} else {"plc_out"})] {
+            // A card whose part has PLC templates offers its open ones in this direction, each on the next free
+            // address, with their connection points and channel data (F10.2); another card its free addresses.
+            let templated = templates.contains_key(card.as_str());
+            let mut offered = templates.get(card.as_str()).into_iter().flatten()
+                .filter(|t| matches!(t.kind, FnKind::PlcInput | FnKind::PlcAnalogInput) == input)
+                .filter(|t| open.get(card.as_str()).is_some_and(|o| o.contains(&t.pin_list())))
+                .filter(|t| !kept.get(card.as_str()).into_iter().flatten().any(|p| vec![p.designation.trim().to_string()] == t.pin_list()));
             for ch in 0..n {
                 let addr = if analog { crate::plc_hw::card_word_address(prj, &card, input, ch, None) } else { crate::plc_hw::card_address(prj, &card, input, ch) };
-                if !hardware.contains(&(input,ch)) && !placed.contains(&crate::plc::address_key(&addr)) && !out[first..].iter().any(|p| p.label == addr) {
-                    out.push(Unplaced { tag: card.clone(), symbol, label: addr.clone(), pins: Vec::new(), title: addr });
+                if hardware.contains(&(input,ch)) || placed.contains(&crate::plc::address_key(&addr)) || out[first..].iter().any(|p| p.label == addr) {
+                    continue;
                 }
+                if !templated {
+                    out.push(Unplaced { tag: card.clone(), symbol, label: addr.clone(), pins: Vec::new(), title: addr });
+                    continue;
+                }
+                let Some(t) = offered.next() else { break };
+                let pins = t.pin_list();
+                let designation = Some(pins.join("-")).filter(|d| *d != addr).unwrap_or_default();
+                let title = [addr.as_str(), &designation, &t.channel, &t.signal_type, &t.signal_range, &t.description]
+                    .into_iter().map(str::trim).filter(|t| !t.is_empty()).collect::<Vec<_>>().join("  ");
+                let symbol = match t.kind { FnKind::PlcOutput => "plc_out", FnKind::PlcAnalogInput => "plc_ai", FnKind::PlcAnalogOutput => "plc_ao", _ => "plc_in" };
+                out.push(Unplaced { tag: card.clone(), symbol, label: addr, pins, title });
             }
         }
     }
