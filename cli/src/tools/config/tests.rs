@@ -259,6 +259,10 @@ fn settings_are_taken_without_the_checks_a_standard_sets() {
     s.edit("", |p| {
         p.standards.order = vec!["acme".into()];
         p.standards.libraries.entry("acme".into()).or_default().put("check_scheme", "House", Some(json!({ "name": "House" }))).unwrap();
+    })
+    .unwrap();
+    // The item has its ID after the edit that brought it.
+    s.edit("", |p| {
         p.check_settings.scheme_id = p.id_of_key("check_scheme", "House").unwrap();
     })
     .unwrap();
