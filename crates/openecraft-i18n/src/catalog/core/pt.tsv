@@ -2395,6 +2395,8 @@ The subproject needs a name	O subprojeto precisa de um nome
 The symbol has no connection points.	O símbolo não tem pontos de conexão.
 The symbol has no inputs	O símbolo não tem entradas
 The symbol has no name.	O símbolo não tem nome.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O símbolo {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	O símbolo {} teria pontos de conexão diferentes daquele que substitui: em falta {}; novos {}. Dê a ambos as mesmas designações e posições
 The time of day is 0 to 24 hours	A hora do dia é de 0 a 24 horas
 The time zone is -12 to 14 hours from UTC	O fuso horário é de -12 a 14 horas em relação ao UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O selo {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista

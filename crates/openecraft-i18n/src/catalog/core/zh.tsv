@@ -2271,6 +2271,8 @@ The slanted walls of {} rooms: they got corners at right angles	{} 个房间的�
 The subproject needs a name	子项目需要名称
 The symbol has no connection points.	该符号没有连接点。
 The symbol has no name.	该符号没有名称。
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	符号 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	符号 {} 的连接点将与其替换的符号不同：缺少 {}；新增 {}。请为两者指定相同的名称和位置
 The time of day is 0 to 24 hours	一天中的时间为 0 到 24 小时
 The time zone is -12 to 14 hours from UTC	时区为相对 UTC -12 到 14 小时
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	标题栏 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表

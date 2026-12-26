@@ -2394,6 +2394,8 @@ The subproject needs a name	Delprojektet skal have et navn
 The symbol has no connection points.	Symbolet har ingen tilslutningspunkter.
 The symbol has no inputs	Symbolet har ingen indgange
 The symbol has no name.	Symbolet har intet navn.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Symbolet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	Symbolet {} ville have andre tilslutningspunkter end det, det erstatter: mangler {}; nye {}. Giv begge de samme betegnelser og positioner
 The time of day is 0 to 24 hours	Klokkeslættet er 0 til 24 timer
 The time zone is -12 to 14 hours from UTC	Tidszonen er -12 til 14 timer fra UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tegningshovedet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen

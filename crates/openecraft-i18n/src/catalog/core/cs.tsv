@@ -2393,6 +2393,8 @@ The subproject needs a name	Podprojekt potřebuje název
 The symbol has no connection points.	Symbol nemá žádné přípojné body.
 The symbol has no inputs	Symbol nemá vstupy
 The symbol has no name.	Symbol nemá název.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Symbol {} pochází z normy {}: chcete-li změnit symbol projektu, odeberte jej z normy nebo odeberte normu ze seznamu
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	Symbol {} by měl jiné připojovací body než symbol, který nahrazuje: chybí {}; nové {}. Dejte oběma stejná označení a polohy
 The time of day is 0 to 24 hours	Denní doba je 0 až 24 hodin
 The time zone is -12 to 14 hours from UTC	Časové pásmo je -12 až 14 hodin od UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rohové razítko {} pochází z normy {}: chcete-li změnit razítko projektu, odeberte je z normy nebo odeberte normu ze seznamu

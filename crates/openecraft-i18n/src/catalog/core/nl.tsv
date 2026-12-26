@@ -2396,6 +2396,8 @@ The subproject needs a name	Het deelproject heeft een naam nodig
 The symbol has no connection points.	Het symbool heeft geen aansluitpunten.
 The symbol has no inputs	Het symbool heeft geen invoeren
 The symbol has no name.	Het symbool heeft geen naam.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Symbool {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	Symbool {} zou andere aansluitpunten hebben dan het symbool dat het vervangt: ontbrekend {}; nieuw {}. Geef beide dezelfde aanduidingen en posities
 The time of day is 0 to 24 hours	De tijd van de dag is 0 tot 24 uur
 The time zone is -12 to 14 hours from UTC	De tijdzone is -12 tot 14 uur ten opzichte van UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Titelblok {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst

@@ -2411,6 +2411,8 @@ The subproject needs a name	Podprojekt wymaga nazwy
 The symbol has no connection points.	Symbol nie ma punktów połączeń.
 The symbol has no inputs	Symbol nie ma wejść
 The symbol has no name.	Symbol nie ma nazwy.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Symbol {} pochodzi z normy {}: aby zmienić symbol projektu, usuń go z normy lub usuń normę z listy
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	Symbol {} miałby inne punkty przyłączeniowe niż symbol, który zastępuje: brakuje {}; nowe {}. Nadaj obu te same oznaczenia i położenia
 The time of day is 0 to 24 hours	Godzina doby to 0 do 24 godzin
 The time zone is -12 to 14 hours from UTC	Strefa czasowa to -12 do 14 godzin względem UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tabliczka rysunkowa {} pochodzi z normy {}: aby zmienić tabliczkę projektu, usuń ją z normy lub usuń normę z listy

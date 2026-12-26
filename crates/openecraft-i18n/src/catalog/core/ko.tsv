@@ -2278,6 +2278,8 @@ The slanted walls of {} rooms: they got corners at right angles	방 {}개의 경
 The subproject needs a name	하위 프로젝트에는 이름이 필요합니다
 The symbol has no connection points.	심볼에 연결 지점이 없습니다.
 The symbol has no name.	심볼에 이름이 없습니다.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	심볼 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	심볼 {}의 연결점이 대체되는 심볼과 달라집니다. 누락: {}, 추가: {}. 둘 다 같은 명칭과 위치를 지정하십시오
 The time of day is 0 to 24 hours	시각은 0~24시간입니다
 The time zone is -12 to 14 hours from UTC	시간대는 UTC 기준 -12~14시간입니다
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	표제란 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오

@@ -2995,6 +2995,8 @@ The symbol has no connection points.	Symbolilla ei ole liitäntäpisteitä.
 The symbol has no inputs	Symbolilla ei ole syötteitä
 The symbol has no name.	Symbolilla ei ole nimeä.
 The symbol is gone	Symbolia ei enää ole
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Symboli {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	Symbolilla {} olisi eri liitäntäpisteet kuin sillä, jonka se korvaa: puuttuvat {}; uudet {}. Anna molemmille samat tunnukset ja sijainnit
 The table must be a list of pairs	Taulukon on oltava luettelo pareista
 The table must be the name of a table or a list of pairs	Taulukon on oltava taulukon nimi tai luettelo pareista
 The text is gone	Tekstiä ei enää ole

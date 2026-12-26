@@ -2391,6 +2391,8 @@ The subproject needs a name	Підпроєкту потрібна назва
 The symbol has no connection points.	Символ не має точок підключення.
 The symbol has no inputs	Символ не має входів
 The symbol has no name.	Символ не має назви.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Символ {} походить зі стандарту {}: щоб змінити символ проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	Символ {} мав би інші точки підключення, ніж той, який він замінює: бракує {}; нові {}. Задайте обом однакові позначення та положення
 The time of day is 0 to 24 hours	Час доби становить від 0 до 24 годин
 The time zone is -12 to 14 hours from UTC	Часовий пояс становить від -12 до 14 годин відносно UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Основний напис {} походить зі стандарту {}: щоб змінити напис проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку

@@ -2390,6 +2390,8 @@ The subproject needs a name	Alt proje için bir ad gerekli
 The symbol has no connection points.	Sembolün bağlantı noktası yok.
 The symbol has no inputs	Sembolün girişi yok
 The symbol has no name.	Sembolün adı yok.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Sembol {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	Sembol {}, yerine geçtiği sembolden farklı bağlantı noktalarına sahip olurdu: eksik {}; yeni {}. İkisine de aynı tanımları ve konumları verin
 The time of day is 0 to 24 hours	Günün saati 0 ila 24 saattir
 The time zone is -12 to 14 hours from UTC	Saat dilimi UTC'den -12 ila 14 saat farklıdır
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Antet {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın

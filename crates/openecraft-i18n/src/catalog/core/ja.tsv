@@ -2297,6 +2297,8 @@ The slanted walls of {} rooms: they got corners at right angles	{} 部屋の斜�
 The subproject needs a name	サブプロジェクトには名前が必要です
 The symbol has no connection points.	シンボルに接続ポイントがありません。
 The symbol has no name.	シンボルに名前がありません。
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	シンボル {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	シンボル {} の接続点が、置き換えるシンボルと異なります。不足: {}、新規: {}。両方に同じ名称と位置を指定してください
 The time of day is 0 to 24 hours	時刻は0～24時間です
 The time zone is -12 to 14 hours from UTC	タイムゾーンは UTC から -12～14 時間です
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	表題欄 {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
