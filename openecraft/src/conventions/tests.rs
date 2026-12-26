@@ -1954,7 +1954,7 @@ fn the_strip_order_guard_finds_reads_and_rows_only() {
 /// netlist, checks, reports and exports cannot take it for part of the project.
 #[test]
 fn switched_off_content_is_read_by_the_listed_files_alone() {
-    const READERS: [(&str, &str); 53] = [
+    const READERS: &[(&str, &str)] = &[
         ("crates/openecraft-api/src/builtin/management.rs", "the commands of the options"),
         ("crates/openecraft-api/src/builtin/pages.rs", "pages of a removed page type"),
         ("crates/openecraft-api/src/builtin/tables.rs", "the command find, when it is asked for"),
@@ -2018,7 +2018,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         .map(|p| display(&p))
         .collect();
     assert!(problems.is_empty(), "read `pages` and the lists of a page, they hold what is in effect; a file that has to know switched-off content is listed here with its reason:\n{}", problems.join("\n"));
-    assert_pins_in_use(&READERS.map(|(name, _)| name), reads);
+    assert_pins_in_use(&READERS.iter().map(|(name, _)| *name).collect::<Vec<_>>(), reads);
 }
 
 /// Whether a line of code reaches switched-off content ([`switched_off_content_is_read_by_the_listed_files_alone`]).
