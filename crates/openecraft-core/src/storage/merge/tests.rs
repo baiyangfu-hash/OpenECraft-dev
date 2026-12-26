@@ -1696,3 +1696,52 @@ fn an_item_of_a_standard_one_branch_removed_while_the_other_moved_it_into_a_file
     // The index whose items are in files still counts as one with standards.
     assert!(holds_standards(&serde_json::from_slice(&moved).unwrap()));
 }
+
+/// A project with the report blocks `names`, a page for each, as `format` before the IDs has them when `old`.
+fn with_blocks(names: &[&str], old: bool) -> Project {
+    use crate::model::report_blocks::{ReportBlock, ReportPart};
+    let mut prj = demo_project();
+    for name in names {
+        let mut page = Page::new(prj.new_id(), name, "", crate::model::PageKind::Report(crate::model::ReportKind::TerminalDiagram.into()));
+        page.report = Some(ReportPart { block: (*name).into(), ..Default::default() });
+        prj.pages.push(page);
+        prj.report_blocks.push(ReportBlock { name: (*name).into(), ..Default::default() });
+    }
+    if !old {
+        prj.settle_report_blocks();
+    }
+    prj
+}
+
+/// The names of the blocks, and for each page of a block the name of the page and its block.
+fn blocks_of(prj: &Project) -> (Vec<String>, Vec<(String, String)>) {
+    let of = |pg: &Page| pg.report.as_ref().and_then(|r| prj.report_blocks.iter().find(|b| r.is_of(b))).map(|b| (pg.name.clone(), b.name.clone()));
+    (prj.report_blocks.iter().map(|b| b.name.clone()).collect(), prj.pages.iter().filter_map(of).collect())
+}
+
+#[test]
+fn report_blocks_of_two_branches_merge_one_by_one_and_keep_their_pages() {
+    // The base also as an older version wrote it: both sides gave its blocks the same IDs.
+    for old in [false, true] {
+        let base = with_blocks(&["A", "B"], old);
+        let (mut ours, mut theirs) = (with_blocks(&["A", "B"], false), with_blocks(&["A", "B"], false));
+        ours.use_client(1);
+        theirs.use_client(2);
+        assert!(crate::report_blocks::rename_block(&mut ours, "A", "Strips"));
+        theirs.report_blocks[1].groups = "-X1".into();
+        // A page more of the renamed block, and a block of its new name.
+        let mut page = theirs.pages.iter().find(|pg| pg.name == "A").unwrap().clone();
+        (page.id, page.name) = (theirs.new_id(), "A.1".into());
+        theirs.pages.push(page);
+        let id = theirs.new_id();
+        theirs.report_blocks.push(crate::report_blocks::ReportBlock { id, name: "Strips".into(), ..Default::default() });
+        let (mut merged, conflicts) = merge_projects(&base, &ours, &theirs);
+        assert!(conflicts.iter().all(|c| !c.contains("report_blocks") && !c.contains("pages/")), "{conflicts:?}");
+        merged.normalize();
+        let (names, mut pages) = blocks_of(&merged);
+        pages.sort();
+        assert_eq!(names, ["Strips", "B", "Strips (2)"], "older base: {old}");
+        assert_eq!(pages, [("A".into(), "Strips".into()), ("A.1".into(), "Strips".into()), ("B".into(), "B".to_string())]);
+        assert_eq!(merged.report_blocks[1].groups, "-X1");
+    }
+}
