@@ -213,19 +213,54 @@ fn sign_as(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &Mak
 /// What of the step from `before` to `after` stays with a person. `own`: a program takes back or brings again a step of
 /// its own, which may take off a protection it put on.
 pub fn completed(before: &Project, after: &Project, touched: &Touched, own: bool) -> Option<Sign> {
+    signs(before, after, touched, own).next()
+}
+
+/// All that [`completed`] looks for, one kind after another.
+fn signs<'a>(before: &'a Project, after: &'a Project, touched: &'a Touched, own: bool) -> impl Iterator<Item = Sign> + 'a {
+    let written = ["revisions", "workflow", "review", "info"].iter().any(|f| touched.has(f));
+    let kinds: [Box<dyn FnOnce() -> Option<Sign> + 'a>; 6] = [
+        Box::new(|| policy(before, after)),
+        Box::new(move || if written { revisions(before, after) } else { None }),
+        Box::new(|| unlocked(before, after, touched)),
+        Box::new(move || if own { None } else { unprotected(before, after) }),
+        Box::new(|| accepted(before, after)),
+        Box::new(|| inspected(&before.inspection, &after.inspection)),
+    ];
+    kinds.into_iter().filter_map(|kind| kind())
+}
+
+fn policy(before: &Project, after: &Project) -> Option<Sign> {
     let (was, is) = (before.check_settings.agents, after.check_settings.agents);
-    if was != is {
-        let reason = tr("What programs may change of the check settings is set by a person: in the check settings of the editor");
-        return sign(reason, vec![format!("set_agent_check_policy: {} › {}", was.key(), is.key())]);
+    let reason = tr("What programs may change of the check settings is set by a person: in the check settings of the editor");
+    if was == is { None } else { sign(reason, vec![format!("set_agent_check_policy: {} › {}", was.key(), is.key())]) }
+}
+
+/// The step `ops` takes a branch or the journal over: refused for a program when it brings a sign-off, whoever signed it
+/// there. A person at the terminal is asked; the names of who signed stay.
+pub fn take_over(history: &History, after: &Project, ops: &[Op], origin: Origin, ask: Option<fn(&str) -> bool>) -> Result<(), String> {
+    if origin == Origin::Editor && history.cause.is_none() {
+        return Ok(());
     }
-    let any = |fields: &[&str]| fields.iter().any(|f| touched.has(f));
-    any(&["revisions", "workflow", "review", "info"])
-        .then(|| revisions(before, after))
-        .flatten()
-        .or_else(|| unlocked(before, after, touched))
-        .or_else(|| if own { None } else { unprotected(before, after) })
-        .or_else(|| accepted(before, after))
-        .or_else(|| inspected(&before.inspection, &after.inspection))
+    let brought = brought(history.committed(), after, ops);
+    if brought.is_empty() {
+        return Ok(());
+    }
+    let reason = tr("This brings releases or safety sign-offs, which only a person takes over: in the editor, after looking at them");
+    let question = || format!("{reason}\n{}", brought.iter().map(|w| format!("  {w}\n")).collect::<String>());
+    match ask.filter(|_| origin == Origin::Cli) {
+        Some(ask) if ask(&question()) => Ok(()),
+        _ => Err(coded(ErrorKind::Refused, reason.to_string())),
+    }
+}
+
+/// The releases and sign-offs the step `ops` brings, by name: what a person who takes a branch over is told.
+pub fn brought(before: &Project, after: &Project, ops: &[Op]) -> Vec<String> {
+    let touched = Touched::of(ops);
+    if touched.is_empty() {
+        return Vec::new();
+    }
+    signs(before, after, &touched, false).flat_map(|s| s.what).collect()
 }
 
 /// Why a program may not undo or do again the step `ops`, on `prj` as it is: it would bring back or remove what a person

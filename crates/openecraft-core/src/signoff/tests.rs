@@ -319,3 +319,26 @@ fn a_cleared_signature_is_told() {
     assert!(cleared(|p| p.inspection.header.signed_by.clear()).is_none(), "by hand");
     assert!(cleared(|p| p.pages[0].description = "x".into()).is_none());
 }
+
+#[test]
+fn a_program_takes_over_no_branch_that_brings_a_sign_off() {
+    let before = project();
+    let history = History::new(&before);
+    let mut drawn = before.clone();
+    drawn.pages[0].description = "x".into();
+    let mut signed = drawn.clone();
+    signed.inspection.header.signed_by = "Anna".into();
+    signed.check_settings.accepted.push(Accepted { id: "safety.1:2:3".into(), user: "Anna".into(), ..Default::default() });
+    let run = |after: &Project, origin, ask: Option<fn(&str) -> bool>| {
+        let ops: Vec<Op> = crate::engine::diff(&before, after).into_iter().map(Op::Typed).collect();
+        (take_over(&history, after, &ops, origin, ask), super::brought(&before, after, &ops))
+    };
+    let (taken, brought) = run(&signed, Origin::Mcp, Some(|_| true));
+    assert!(taken.is_err());
+    assert_eq!(brought.len(), 2, "all of them are told: {brought:?}");
+    assert!(run(&signed, Origin::Cli, None).0.is_err());
+    assert!(run(&signed, Origin::Cli, Some(|q| q.contains("safety.1:2:3"))).0.is_ok());
+    assert!(run(&signed, Origin::Editor, None).0.is_ok());
+    let (taken, brought) = run(&drawn, Origin::Mcp, None);
+    assert!(taken.is_ok() && brought.is_empty());
+}

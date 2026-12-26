@@ -118,10 +118,12 @@ A program prepares: it starts the next revision as a draft when something is rel
 the inspection report, and suggests an acceptance or a check setting (`suggest_check_change`), which a person confirms
 in the check settings of the editor (`decide_check_suggestion`).
 
-A program does not undo or redo a step when that would bring back or remove one of these. Taking over a branch or the journal is
-not looked at: what they bring was checked where it was made.
+A program does not undo or redo a step when that would bring back or remove one of these. A program does not take over a branch, or values of the journal,
+that bring one either, even if a person signed it there: a person takes such a branch over. The editor then lists the
+sign-offs it brought, since the files of a branch may have been written by another program. Bringing a branch up to date
+with its project is not looked at: what it takes over stands in the project already.
 
-**The setting,** `set_agent_check_policy`, says what programs may do to the check settings (checks switched on or off,
+**The setting** ([D-H11](../roadmap/decisions.md#d-h11)), `set_agent_check_policy`, says what programs may do to the check settings (checks switched on or off,
 levels, types, schemes, trades, rule sets) and to findings of other checks they accept, always under their own name:
 
 | Value | A program may |

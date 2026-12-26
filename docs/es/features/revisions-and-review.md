@@ -60,7 +60,8 @@ se rechaza cuando un paso completaría una, sea cual sea el comando:
   embarrados y del conjunto);
 - el inspector, quien ensaya, las respuestas OK y No conforme, los límites y la firma del informe de inspección, y
   cualquier cambio de un informe firmado;
-- quitar una protección, y desbloquear páginas liberadas sin iniciar la revisión siguiente.
+- quitar una protección, y desbloquear páginas liberadas sin iniciar la revisión siguiente;
+- incorporar una rama que traiga algo de esto.
 
 Un programa puede iniciar la revisión siguiente como borrador cuando hay una liberada, rellenar los valores medidos y proponer un
 cambio de los ajustes de comprobación o la aceptación de un mensaje con `suggest_check_change`. Una persona confirma o descarta la

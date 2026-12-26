@@ -2065,7 +2065,7 @@ mod rights {
         let e = run(&p, &mut h, &mut prj, "inspection_report", header.clone()).unwrap_err();
         assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused, "{e}");
         p.set_rights(Rights::of_role(ProjectRole::Reviewer));
-        run(&p, &mut h, &mut prj, "inspection_report", header).unwrap();
+        p.run_txn(p.command("inspection_report").unwrap(), &mut h, &mut prj, EngineOrigin::Editor, true, &args(header)).unwrap();
         assert_eq!(h.undo_steps(), 1);
         let before = prj.clone();
         let tag = prj.devices.keys().next().unwrap().clone();
@@ -2328,13 +2328,14 @@ mod sign_offs {
     fn a_person_at_the_terminal_is_asked_and_an_agent_never() {
         let (mut p, mut prj, mut h) = setup();
         let accept = json!({ "fingerprint": SAFETY, "user": "Anna" });
+        h.program.person = "Kim".into();
         p.ask_sign_off = Some(|_| false);
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", accept.clone()).is_err());
         p.ask_sign_off = Some(|_| true);
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "accept_message", accept.clone()).is_err());
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Plugin, "accept_message", accept.clone()).is_err());
         run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", accept.clone()).unwrap();
-        assert_eq!(prj.check_settings.accepted.last().unwrap().user, "Anna");
+        assert_eq!(prj.check_settings.accepted.last().unwrap().user, "Kim", "the name of the settings, not of the parameter");
         // A preview asks nobody.
         let batch = p.batch(&[json!({ "command": "accept_message", "args": { "fingerprint": SAFETY, "user": "Bob" } })]).unwrap();
         assert!(crate::output::preview_batch(&p, &prj, &batch, EngineOrigin::Cli, true).is_err());

@@ -62,7 +62,8 @@ bereitet sie vor und wird abgelehnt, wenn ein Schritt eine abschließen würde, 
   Sammelschienen und der Schaltgerätekombination);
 - Prüfer, die Antworten OK und Nicht OK, die Grenzwerte und die Unterschrift des Prüfprotokolls sowie jede Änderung
   eines unterschriebenen Protokolls;
-- einen Schutz aufheben und freigegebene Seiten entsperren, ohne die nächste Revision zu starten.
+- einen Schutz aufheben und freigegebene Seiten entsperren, ohne die nächste Revision zu starten;
+- einen Zweig übernehmen, der etwas davon mitbringt.
 
 Ein Programm kann die nächste Revision als Entwurf starten, wenn eine freigegeben ist, Messwerte eintragen und eine Änderung der
 Prüfeinstellungen oder das Akzeptieren einer Meldung mit `suggest_check_change` vorschlagen. Eine Person bestätigt oder verwirft

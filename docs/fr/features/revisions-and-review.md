@@ -62,7 +62,8 @@ est refusé quand une étape en achèverait une, quelle que soit la commande :
   barres et de l'ensemble) ;
 - le vérificateur, le testeur, les réponses OK et Non conforme, les limites et la signature du rapport de vérification, et
   toute modification d'un rapport signé ;
-- retirer une protection, et déverrouiller des pages diffusées sans commencer la révision suivante.
+- retirer une protection, et déverrouiller des pages diffusées sans commencer la révision suivante ;
+- reprendre une branche qui en apporte.
 
 Un programme peut commencer la révision suivante comme brouillon quand une révision est diffusée, saisir les valeurs mesurées et
 proposer une modification des réglages de vérification ou l'acceptation d'un message avec `suggest_check_change`. Une personne

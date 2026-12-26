@@ -434,9 +434,11 @@ impl Session {
                 return Err(reason);
             }
             let mut ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
-            // What a branch or the journal brings was checked where it was made.
-            if ![openecraft_core::collab::held::BRANCH_UPDATE, "branch_merge", "replay_conflicts"].contains(&command) {
-                openecraft_core::signoff::settle_step(h, &mut next, &mut ops, origin, None, self.plugins.ask_sign_off)?;
+            match command {
+                // The branch takes over what stands in the project already.
+                openecraft_core::collab::held::BRANCH_UPDATE => {}
+                "branch_merge" | "replay_conflicts" => openecraft_core::signoff::take_over(h, &next, &ops, origin, self.plugins.ask_sign_off)?,
+                _ => openecraft_core::signoff::settle_step(h, &mut next, &mut ops, origin, None, self.plugins.ask_sign_off)?,
             }
             // The ops are all that differs from the committed project.
             let done = ops.is_empty() || with_origin(h, origin, |h| {

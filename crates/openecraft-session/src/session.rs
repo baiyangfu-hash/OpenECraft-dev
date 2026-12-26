@@ -2491,6 +2491,12 @@ impl Session {
                 self.drop_open();
                 return Err(reason);
             }
+            if command == "branch_merge" {
+                let brought = openecraft_core::signoff::brought(self.history.committed(), &self.prj, &ops);
+                if !brought.is_empty() {
+                    self.structure_kept.push(openecraft_i18n::tr_fmt!("The branch brought releases or sign-offs, check who made them: {}", brought.join("; ")));
+                }
+            }
             self.structure_kept.extend(openecraft_core::signoff::signature_cleared(self.history.committed(), &self.prj, &ops));
         }
         self.history.set_known(named.is_some());

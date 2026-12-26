@@ -56,7 +56,8 @@ step would complete one, by whatever command:
 - accepting a finding of a safety check (safety functions, short circuit, busbar and assembly ratings);
 - the inspector, the tester, the answers OK and Not OK, the limits and the signature of the inspection report, and any
   change of a signed report;
-- taking a protection off, and unlocking released pages without starting the next revision.
+- taking a protection off, and unlocking released pages without starting the next revision;
+- taking over a branch that brings one of these.
 
 A program can start the next revision as a draft when one is released, fill in measured values, and suggest a change
 of the check settings or an acceptance with `suggest_check_change`. A person confirms or dismisses it in the *Check settings*.
