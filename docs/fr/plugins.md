@@ -1630,7 +1630,8 @@ La commande `field_edit_segment` (plugin `field` ; `segment` et, en option, `a`,
 
 `list_library_items` (plugin `library`, en lecture seule) liste les éléments de bibliothèque
 du projet (articles, symboles, cartouches, cadres, macros, schémas de rapports et les autres
-types qu'un dossier de projet écrit comme fichiers de `library/`), chacun avec `kind`, `key`,
+types qu'un dossier de projet écrit comme fichiers de `library/`), chacun avec `standard`
+(`general`, ou la norme du projet qui le contient), `kind`, `key`,
 `id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme` ; un autre
 nom est une erreur qui les énumère.
 
@@ -1641,6 +1642,18 @@ récente, et un `take` de cet élément est refusé. Les épinglages sont gardé
 `standards.revision_pins` (par type, les ID des éléments, de sorte qu'un épinglage suit un
 renommage) ; `list_library_items` les donne comme `revision_pins`. `unpin` accepte aussi un tel ID
 comme `key` : l'épinglage d'un élément qui n'existe plus n'est trouvé par aucune clé.
+
+Une norme autre que General a sa propre bibliothèque maître : `set_library_master`, `set_library_follow`,
+`sync_library` et `pin_library_revision` acceptent `standard` (une norme que le projet nomme ; General s'il
+manque). Une synchronisation porte sur une norme : elle lit les fichiers de `library/<norme>/` de sa bibliothèque
+maître, connaît les mêmes cas que celle de General et ne change ni la liste, ni les épinglages, ni les éléments
+d'une autre norme. Ses lignes portent `standard` et s'appellent `<norme>:<type>:<clé>`
+(`acme:title_block:Client`), aussi dans `take` ; les noms de General restent tels quels. Un élément nouveau ou
+renommé après lequel le projet trouverait un élément utilisé dans une autre norme n'est pas repris par défaut : sa
+ligne a `moves` (`from`, `to` : les normes, null pour un élément intégré ; `used_by` : les pages et les blocs de
+rapport, vide quand le projet entier l'utilise), et `take` avec son nom le reprend. La réponse a `changed`, comme
+celle de `set_standards`, et une reprise après laquelle une page ne trouverait plus son élément est refusée en
+nommant les pages.
 
 L'empreinte est le hachage BLAKE3, en 64 chiffres hexadécimaux, du contenu de l'élément sous
 une forme normale : l'`item` de son fichier en JSON sans blancs, les clés de chaque objet
@@ -1674,7 +1687,7 @@ l'empreinte qu'aurait leur propre fichier. L'ajout est rétrocompatible ; `API_V
 change pas.
 
 ```json
-{"items": [{"kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
+{"items": [{"standard": "general", "kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
 ```
 
 ### Scripts enregistrés

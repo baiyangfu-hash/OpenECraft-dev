@@ -1633,7 +1633,8 @@ El comando `field_edit_segment` (plugin `field`; `segment` y, opcionalmente, `a`
 
 `list_library_items` (plugin `library`, solo lectura) lista los elementos de biblioteca del
 proyecto (artículos, símbolos, cajetines, marcos, macros, esquemas de informes y los demás
-tipos que una carpeta de proyecto escribe como archivos de `library/`), cada uno con `kind`,
+tipos que una carpeta de proyecto escribe como archivos de `library/`), cada uno con
+`standard` (`general`, o la norma del proyecto que lo contiene), `kind`,
 `key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`; otro
 nombre es un error que los enumera.
 
@@ -1644,6 +1645,17 @@ se rechaza. Las fijaciones se guardan en `standards.revision_pins` (por tipo, lo
 elementos, de modo que una fijación sigue a un cambio de nombre); `list_library_items` las da como
 `revision_pins`. `unpin` también acepta un ID así como `key`: la fijación de un elemento que ya no
 existe no la encuentra ninguna clave.
+
+Una norma distinta de General tiene su propia biblioteca maestra: `set_library_master`, `set_library_follow`,
+`sync_library` y `pin_library_revision` aceptan `standard` (una norma que el proyecto nombra; General si falta).
+Una sincronización es de una sola norma: lee los archivos de `library/<norma>/` de su biblioteca maestra, conoce
+los mismos casos que la de General y no cambia ni la lista, ni las fijaciones, ni los elementos de otra norma. Sus
+filas llevan `standard` y se llaman `<norma>:<tipo>:<clave>` (`acme:title_block:Client`), también en `take`; los
+nombres de General quedan como están. Un elemento nuevo o renombrado tras el cual el proyecto encontraría un
+elemento que usa en otra norma no se toma por defecto: su fila tiene `moves` (`from`, `to`: las normas, null para
+un elemento integrado; `used_by`: las páginas y los bloques de informe, vacío cuando lo usa el proyecto entero), y
+`take` con su nombre lo toma. La respuesta tiene `changed`, como la de `set_standards`, y una toma tras la cual
+una página ya no encontraría su elemento se rechaza nombrando las páginas.
 
 El hash es el hash BLAKE3, en 64 dígitos hexadecimales, del contenido del elemento en una
 forma normal: el `item` de su archivo como JSON sin espacios, las claves de cada objeto
@@ -1677,7 +1689,7 @@ igualmente, con el hash que tendría su propio archivo. La ampliación es compat
 versiones anteriores; `API_VERSION` no cambia.
 
 ```json
-{"items": [{"kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
+{"items": [{"standard": "general", "kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
 ```
 
 ### Scripts guardados
