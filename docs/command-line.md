@@ -284,7 +284,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   hold items is written in file format 9, which older versions refuse.
 - A **project folder** `Name.oecproj` keeps the project as readable files: the file
   `Name.oecproj` (name, file format, project ID, standards), `project.json`, and the
-  folders `pages`, `data`, `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme, macro, property arrangement, function definition, property definition, global replacement table, page template, layer, report form, rule set, labeling scheme and report definition, and one each for the plot style table and the dictionary, in `library/general/<kind>/`; a part in the folder of its manufacturer prefix, named by its part number, `library/general/part/SIE/3RT2015-1BB41.json`). Give a `.oecproj` file as
+  folders `pages`, `data`, `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme, macro, property arrangement, function definition, property definition, global replacement table, page template, layer, report form, rule set, labeling scheme and report definition, and one each for the plot style table and the dictionary, in `library/general/<kind>/`; a part in the folder of its manufacturer prefix, named by its part number, `library/general/part/SIE/3RT2015-1BB41.json`; the items of another standard of the project, each with an ID of its own, in `library/<standard>/<kind>/` (the `.oecproj` file names the standards; a folder of a standard it does not name is kept, told and not read, and `apply_library_files` takes it)). Give a `.oecproj` file as
   `--project` or `path`: every command that changes the project writes the changed files
   at once, so there is nothing to save. `convert_project --format oecproj` writes one,
   `--format oecz` packs it with its `library` files, `--format oec` exports it. A
@@ -897,6 +897,13 @@ Tools that write project files on disk or set up git (`run_script`, `convert_pro
 `save_project`, `extract_subproject` and `archive_project` replace no file that exists. The files of exports and reports are limited by
 `OPENECRAFT_MCP_ROOT` and `OPENECRAFT_MCP_TOOLS` only, not by the branch. Making and
 discarding a branch needs the right to edit the project, and a branch another program changed is not written over.
+
+`branch_update` takes what the project changed since the branch was made, or last updated, into the branch the tools work on, as one
+undo step of the branch (`--name <name>` from the project, where it cannot be undone). It reads the project as its folder holds it and
+merges by the same rules, with `--dry_run` and `--take` as above; `updated` is false when there is nothing new. The project as it is
+becomes the start of the branch, so `branch_changes` lists the branch's own changes alone and neither the next update nor the merge
+brings the same conflicts again. After a merge of the branch it is refused, since an undo of the merge would then lose the branch's
+work, until the merge is undone. An agent kept on a branch may update it, a program of `run_code` may not.
 
 `branch_create --name <name> --section <section>` limits the branch to a [working section](features/reports-and-checks.md):
 it may change the objects the section holds at that moment and new ones its filter selects, and everything else is there to

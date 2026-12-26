@@ -309,7 +309,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   format de fichier 9, que les versions plus anciennes refusent.
 - Un **dossier de projet** `Name.oecproj` conserve le projet sous forme de fichiers lisibles :
   le fichier `Name.oecproj` (nom, format de fichier, ID du projet, normes), `project.json`
-  et les dossiers `pages`, `data`, `documents`, `models` et `library` (un fichier par article, symbole, cartouche, cadre, schéma de rapport, macro, disposition de propriétés, définition de fonction, définition de propriété, table de remplacement globale, modèle de page, calque, formulaire de rapport, jeu de règles, schéma de repérage et définition de rapport, et un pour la table de styles de tracé et un pour le dictionnaire, dans `library/general/<kind>/` ; un article dans le dossier de son préfixe de fabricant, nommé d'après sa référence, `library/general/part/SIE/3RT2015-1BB41.json`). Indiquez un
+  et les dossiers `pages`, `data`, `documents`, `models` et `library` (un fichier par article, symbole, cartouche, cadre, schéma de rapport, macro, disposition de propriétés, définition de fonction, définition de propriété, table de remplacement globale, modèle de page, calque, formulaire de rapport, jeu de règles, schéma de repérage et définition de rapport, et un pour la table de styles de tracé et un pour le dictionnaire, dans `library/general/<kind>/` ; un article dans le dossier de son préfixe de fabricant, nommé d'après sa référence, `library/general/part/SIE/3RT2015-1BB41.json` ; les éléments d'une autre norme du projet, chacun avec son propre ID, dans `library/<norme>/<kind>/` (le fichier `.oecproj` nomme les normes ; le dossier d'une norme qu'il ne nomme pas est conservé, signalé et non lu, et `apply_library_files` le reprend)). Indiquez un
   fichier `.oecproj` comme `--project` ou `path` : chaque commande qui modifie le projet
   écrit aussitôt les fichiers modifiés, il n'y a donc rien à enregistrer.
   `convert_project --format oecproj` en écrit un, `--format oecz` l'emballe avec ses
@@ -1000,6 +1000,15 @@ l'utilisateur fait la revue et la fusion. Les outils qui écrivent des fichiers 
 `archive_project` ne remplacent aucun fichier existant. Les fichiers des exports et des rapports ne sont limités que par
 `OPENECRAFT_MCP_ROOT` et `OPENECRAFT_MCP_TOOLS`, pas par la branche. Créer et supprimer une branche demande le droit de modifier le
 projet, et une branche qu'un autre programme a modifiée n'est pas écrasée.
+
+`branch_update` reprend dans la branche sur laquelle les outils travaillent ce que le projet a modifié depuis qu'elle a été créée ou
+mise à jour, en une seule étape d'annulation de la branche (`--name <name>` depuis le projet, où cela ne peut pas être annulé). La
+commande lit le projet tel que son dossier le contient et fusionne selon les mêmes règles, avec `--dry_run` et `--take` comme ci-dessus ;
+`updated` vaut false quand il n'y a rien de nouveau. Le projet tel qu'il est devient le début de la branche : `branch_changes` ne liste
+donc que les modifications propres à la branche, et ni la mise à jour suivante ni la fusion ne ramènent les mêmes conflits. Après une
+fusion de la branche, la commande est refusée tant que la fusion n'est pas annulée, car cette annulation perdrait sinon le travail de la
+branche. Un agent
+gardé sur une branche peut la mettre à jour, un programme de `run_code` ne le peut pas.
 
 `branch_create --name <name> --section <section>` limite la branche à une
 [section de travail](features/reports-and-checks.md) : elle peut modifier les objets que la section contient à ce moment et les

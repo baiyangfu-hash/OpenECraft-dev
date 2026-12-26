@@ -330,8 +330,8 @@ openecraft-cli plugin uninstall my_plugin
   `plugin update` nimmt das nächsthöhere, ohne Id für alle Plugins; `--check true` fragt nur nach. Ein Ordner oder
   Archiv gilt als neuer, wenn die `version` in seiner `plugin.json` abweicht.
 - **Sicherheit.** Das Installieren startet nichts vom Plugin: Seine Dateien werden ohne Hooks und Submodule kopiert,
-  und seine `plugin.json` wird gelesen. Sobald Sie ihm vertrauen ([Vertrauen](#vertrauen)), läuft es mit den
-  Rechten des Benutzers. Eine Id, die nicht snake_case ist, ein Pfad, der die Quelle verlässt, ein
+  und seine `plugin.json` wird gelesen. Sobald Sie ihm vertrauen ([Vertrauen](#vertrauen)), wird es geladen:
+  Ein Programm läuft mit den Rechten des Benutzers, ein [WASM-Plugin](#wasm-plugins) in einer Sandbox. Eine Id, die nicht snake_case ist, ein Pfad, der die Quelle verlässt, ein
   symbolischer Link und eine Adresse mit Passwort werden abgelehnt. Ein KI-Agent (MCP) kann die installierten Plugins
   auflisten, aber nicht ändern.
 - **Dateien.** Eine Aktualisierung ersetzt den ganzen Ordner des Plugins: Es darf dort keine eigenen Daten ablegen. Der
@@ -344,8 +344,8 @@ Der Bereich Plugins des Editors tut dasselbe: Quelle eingeben und Installieren w
 
 ### Vertrauen
 
-Ein externes Plugin ist ein Programm mit allen Ihren Rechten: Es kann alle Dateien lesen, ändern und versenden, auf die Sie
-Zugriff haben. Die Befehlszeile startet deshalb keines, bevor Sie gesagt haben, dass Sie ihm vertrauen. Bis dahin nennt ein
+Ein externes Plugin, das ein Programm ist, hat alle Ihre Rechte: Es kann alle Dateien lesen, ändern und versenden, auf die Sie
+Zugriff haben. Die Befehlszeile lädt deshalb kein externes Plugin, bevor Sie gesagt haben, dass Sie ihm vertrauen. Bis dahin nennt ein
 Hinweis das Plugin, und alles andere funktioniert wie gewohnt:
 
 ```bash
@@ -357,8 +357,8 @@ openecraft-cli plugin trust my_plugin --digest <digest> --decline
 Die erste Zeile zeigt das Plugin, ohne es zu starten: wen es als Autor nennt, woher es kam, die Befehlszeile, die es startet,
 was es darf, den Schlüssel, der es signiert hat, und seinen Digest. Die zweite vertraut diesen Dateien, die dritte lehnt sie
 ab; nach einem abgelehnten Plugin wird nicht erneut gefragt. Die Antwort lässt sich auf demselben Weg ändern.
-Auch ein [WASM-Plugin](#wasm-plugins) braucht eine Antwort, startet aber kein Programm: Es läuft in einer Sandbox und darf nur,
-was angezeigt wird.
+Auch ein [WASM-Plugin](#wasm-plugins) braucht eine Antwort, startet aber kein Programm: Es läuft in einer Sandbox ohne Dateien und
+Netzwerk, und die Frage zeigt, welche `capabilities` es angibt: das offene Projekt lesen, es auch ändern oder keines von beidem.
 
 - **Die Antwort gilt für den Digest**, also für die Namen und Inhalte aller Dateien: Nach einer Aktualisierung oder jeder
   anderen Änderung fragt die Befehlszeile erneut.
@@ -415,6 +415,37 @@ Datei im Ordner des Plugins sein, sonst wird das Plugin nicht geladen; `..` füh
 (`python3`) wird in `PATH` gesucht, und ein absoluter Pfad gilt, wie er ist: Beide liegen außerhalb des Plugins, seine
 Signatur sagt also nichts über sie. `plugin sign` lehnt eine Befehlszeile mit einem relativen Pfad ab, der `..` enthält.
 
+### Plugins einer Firma
+
+Eine Firma wählt Plugins für alle ihre Rechner in der Datei `plugins.json` neben der Einstellungsdatei, die
+`OPENECRAFT_COMPANY_SETTINGS` nennt. Sie werden installiert und starten ohne Frage:
+
+```json
+{
+  "plugins": [
+    { "id": "house_rules", "source": "https://github.com/acme/openecraft-plugins", "folder": "house_rules", "version": "1.4" },
+    { "id": "sap_export", "source": "plugins/sap_export", "digest": "<digest>" }
+  ],
+  "keys": [{ "name": "ACME", "key": "<public key>" }]
+}
+```
+
+- **`digest`** nennt genau diese Dateien; `plugin trust <id>` zeigt den Digest eines installierten Plugins. Ohne ihn braucht ein
+  Eintrag die genaue `version` seiner `plugin.json` und die Signatur mit einem der `keys`. Aus einem Repository wird der Tag
+  dieser Version (`1.4` oder `v1.4`) installiert.
+- **`source`** ist, was `plugin install` annimmt, oder ein Pfad ab dem Ordner der Datei. Ohne sie darf das Plugin starten, wird
+  aber nicht von selbst installiert.
+- **Die Firma entscheidet:** Eine andere Version eines hier genannten Plugins wird abgelehnt, auch eine signierte, und die Antwort
+  des Benutzers zählt dafür nicht. Ein mit einem der `keys` signiertes Plugin startet auf jedem Rechner, auch ungenannt.
+  Dasselbe gilt für ein WASM-Plugin aus einer ZIP-Datei, auch für ein aus einer früheren Sitzung behaltenes:
+  Wird sein Schlüssel zurückgezogen oder nennt die Firma es nicht mehr, fragt es beim nächsten Start und läuft nicht, bevor Sie Ja sagen.
+- **Wann installiert wird:** der Editor tut es nach seinem Start neben dem Fenster, die Befehlszeile vor einem Befehl, der Plugins
+  verwendet. Ein Plugin, das nicht in einer Minute geholt werden kann, ergibt einen Hinweis; das Installierte bleibt.
+- **Wenn die Datei nicht lesbar ist** (der Ordner fehlt oder ein Eintrag ist falsch), zählt nichts daraus: Ein Hinweis sagt es, und
+  nach ihren Plugins wird wie nach anderen gefragt.
+- **Wer sie ändern darf,** entscheiden die Rechte am Ordner: Wer die Datei schreiben kann, kann auf jedem Rechner Programme
+  starten. KI-Agenten (MCP) können sie nicht nennen, und ein Projekt kann solche Einträge nicht enthalten.
+
 ### Protokoll
 
 Für jede Anfrage startet OpenECraft das Programm (`run`, im Plugin-Ordner), schreibt ein
@@ -424,8 +455,8 @@ nicht installiert ist, wie unter Windows, wird stattdessen `python` gestartet). 
 Anfrage hat `"api": 2`, eine `method` und `lang`, den Code der Sprache, in der der Host seine Texte schreibt (`en`, `de`, `fr`, …), für Texte, die ein Plugin in der Sprache des Benutzers schreibt. Eine Antwort `{"error": "message"}` (oder ein
 Exit-Code ungleich null, mit der Meldung auf stderr) ist ein Fehler. Eine Fehlerantwort kann die Art des Fehlers mit einem optionalen `code` nennen, einem der Codes der [Kommandozeile](command-line.md#fehlercodes-und-die-protokolldatei) (`{"error": "No pump P9", "code": "not_found"}`); der Host gibt ihn an die Kommandozeile, den MCP-Server und den Editor weiter, ein unbekannter oder fehlender Code ist `failed`. Ein Rust-Plugin nennt ihn mit `openecraft_api::coded(ErrorKind::NotFound, message)`, ein Frontend liest ihn mit `openecraft_api::kind_of`; `API_VERSION` bleibt gleich. `project` ist das
 Projekt wie in einer `.oec`-Datei. Ein Programm, das nach 5 Minuten nicht geantwortet
-hat, wird beendet und die Anfrage schlägt fehl. Plugins laufen mit den Rechten des
-Benutzers: Laden Sie nur Plugin-Ordner, denen Sie vertrauen.
+hat, wird beendet und die Anfrage schlägt fehl. Ein Programm läuft mit den Rechten des
+Benutzers, ein [WASM-Plugin](#wasm-plugins) in einer Sandbox: Laden Sie nur Plugin-Ordner, denen Sie vertrauen.
 
 Anfragen enthalten außerdem `project_features`, ein Array, das die Modellunterstützung
 des laufenden Hosts bekannt gibt (`PROJECT_FEATURES` in `openecraft-api`); jedes Merkmal
@@ -1528,6 +1559,12 @@ nach Darstellungsart (je eine mit `first_only`); eine Platzierung verweist auf i
 Seitennamen. Die Eigenschaft ist auch über `get_properties` und Eigenschaftsauswahlen
 verfügbar; `set_properties` weist Versuche zurück, ihren berechneten Wert einzufrieren.
 
+Hosts, die `function_io_points` bekannt geben, lösen auch `function.io_address[n]`, `function.io_description[n]` und
+`function.io_location[n]` (`n` von 1 bis 128) an der Hauptfunktion und den Übersichten eines Betriebsmittels auf: die
+Adresse, den Funktionstext und den Querverweis seines n-ten E/A-Punkts nach Adresse. Sie sind schreibgeschützt und
+ohne einen solchen Punkt leer; `function.io_location[n]` behält seinen Link zum Punkt. Ein Symbol mit allen Kanälen
+einer Karte zeigt stattdessen die Adresse und den Kommentar seines n-ten Kanals, ohne Position.
+
 ### Eigenschaftspfade und Abfragen
 
 Ein Eigenschaftspfad benennt eine Eigenschaft eines Objekts: `device.rated_power` (vollständiger Name), `rated_power` (Kurzname innerhalb der Objektart), `device.supplementary[2]` (Index) oder `device.part.manufacturer` (Sprünge `.part.` und `.device.` zum zugehörigen Artikel oder Gerät). Eine fehlende Beziehung hat keinen Wert; ein Name, den keine Eigenschaft hat, ist ein Fehler.
@@ -1559,6 +1596,8 @@ Texte, die nicht übersetzt werden (Roadmap F22.1): Die Befehle `add_do_not_tran
 Vorschläge beim Tippen (Roadmap 4.13): Der Befehl `suggest_translations` von `languages` (`text`, optional `limit`, ohne Angabe 10) listet die Zeilen des Projekt- und des Systemwörterbuchs, die den Text enthalten, ohne Beachtung der Groß- und Kleinschreibung, und eine Übersetzung in eine Zielsprache haben: die, die mit ihm beginnen, zuerst. Jede hat `text`, `translations` (Sprachcode zu Übersetzung, die des Projekts vor der des Systems) und `system` (wahr für eine Zeile, die nur das Systemwörterbuch hat). Der Funktionstext, die Seitenbeschreibung und die freien Texte des Editors bieten sie beim Tippen in einem Popup unter dem Feld an; die Wahl eines Vorschlags setzt den Text und kopiert die Übersetzungen, die das Projektwörterbuch nicht hat, hinein, als ein Rückgängig-Schritt. Nur die Wörterbücher werden gelesen: Beim Tippen verlässt nichts den Computer. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
 Platzierte Eigenschaftstexte: Der Befehl `remove_placed_property` (`id`, `key`) des eingebauten Plugins `properties` entfernt den Text des Schlüssels, jede Kopie davon, und antwortet mit `removed` und `placed`; ein Schlüssel, der am Symbol nicht platziert ist, und ein Schlüssel, an den ein anderer Text des Symbols angedockt ist, werden abgelehnt. `get_page` listet die `placed_properties` jedes Symbols: `key`, `dx`, `dy`, `size`, `hidden` und `dock_to`. `place_property` und `remove_placed_property` ignorieren Leerzeichen um `key`. Die Erweiterungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
+
+Listeneigenschaften: Ein `format` von `define_property`, das mit `each` beginnt, definiert eine Liste (`each point in connection_points`, danach `name: point.name` und weitere Teile, einer je Zeile). `list_property_definitions` liefert ihre `parts` (`null` bei jeder anderen Eigenschaft) und `get_properties` einen Wert für jeden Teil jedes Eintrags, `user.io[2].address`; diese Schlüssel gelten auch in `place_property`. Der Befehl `place_list_property` (`id`, `key`, optional `parts` und `distance` in mm, ohne Angabe 5) platziert die Texte aller Einträge neben einem Symbol, eine Zeile je Eintrag und eine Spalte je Teil; er antwortet mit `added`, den Schlüsseln der neuen Texte, und `placed`. Ein bereits platzierter Text bleibt, wo er ist. `eval_format` gibt eine Liste als Zeilen aus Schlüssel und Wert. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
 Lokale Änderungen an Platzierungsschemas: Ein Text, der an einem Symbol mit Schema geändert wird (`place_property` oder im Textmodus des Editors verschoben oder formatiert), wird als benutzerdefiniert markiert, und erneutes Platzieren des Schemas (`apply_property_scheme` ohne `ids`, `edit_property_schemes`) behält ihn. `apply_property_scheme` mit `ids` ersetzt jeden Text. Der Befehl `reset_placed_property` (`id`, `key`) übernimmt den Text des Schlüssels wieder aus dem Schema; ein Schlüssel, den das Schema nicht platziert, wird wie mit `remove_placed_property` entfernt. Er antwortet mit `scheme`, `placed` und `user_defined`. `get_page` gibt jedem Symbol mit Schema `scheme` und `user_defined` und jedem Eintrag von `placed_properties` `user_defined`. Ein Projekt mit einem solchen Text wird im Format 2026.12.21 geschrieben. Die Erweiterungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
@@ -1592,7 +1631,8 @@ Der Befehl `field_edit_segment` (Plugin `field`; `segment` und wahlweise `a`, `b
 
 `list_library_items` (Plugin `library`, nur lesend) listet die Bibliothekselemente des
 Projekts (Artikel, Symbole, Schriftfelder, Plotrahmen, Makros, Auswertungsschemata und die
-übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit `kind`,
+übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit
+`standard` (`general` oder die Norm des Projekts, die es enthält), `kind`,
 `key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`; ein
 anderer Name ist ein Fehler, der diese aufzählt.
 
@@ -1603,6 +1643,18 @@ und ein `take` davon wird abgelehnt. Die Anheftungen stehen in `standards.revisi
 die IDs der Elemente, sodass eine Anheftung einer Umbenennung folgt); `list_library_items` gibt
 sie als `revision_pins` aus. `unpin` nimmt eine solche ID auch als `key`: die Anheftung eines
 Elements, das es nicht mehr gibt, findet kein Schlüssel.
+
+Eine andere Norm als General hat eine eigene Stammbibliothek: `set_library_master`, `set_library_follow`,
+`sync_library` und `pin_library_revision` nehmen `standard` (eine Norm, die das Projekt nennt; General, wenn es
+fehlt). Ein Abgleich gilt für eine Norm: Er liest die Dateien in `library/<Norm>/` ihrer Stammbibliothek, kennt
+dieselben Fälle wie der von General und ändert weder die Liste noch die Anheftungen noch die Elemente einer
+anderen Norm. Seine Zeilen tragen `standard` und heißen `<Norm>:<Art>:<Schlüssel>` (`acme:title_block:Client`),
+auch in `take`; die Namen von General bleiben, wie sie sind. Ein neues oder umbenanntes Element, nach dem das
+Projekt ein verwendetes Element in einer anderen Norm fände, wird nicht von selbst übernommen: Seine Zeile hat
+`moves` (`from`, `to`: die Normen, null für ein eingebautes Element; `used_by`: die Seiten und Berichtsblöcke,
+leer, wenn das Projekt als Ganzes es verwendet), und `take` mit seinem Namen übernimmt es. Die Antwort hat
+`changed` wie die von `set_standards`, und eine Übernahme, nach der eine Seite ihr Element nicht mehr fände, wird
+abgelehnt und nennt die Seiten.
 
 Der Hash ist der BLAKE3-Hash, in 64 Hexadezimalziffern, des Inhalts des Elements in einer
 Normalform: das `item` seiner Datei als JSON ohne Leerraum, die Schlüssel jedes Objekts nach
@@ -1637,7 +1689,7 @@ werden trotzdem gelistet, mit dem Hash, den ihre eigene Datei hätte. Die Erweit
 abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
 ```json
-{"items": [{"kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
+{"items": [{"standard": "general", "kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
 ```
 
 ### Gespeicherte Skripte

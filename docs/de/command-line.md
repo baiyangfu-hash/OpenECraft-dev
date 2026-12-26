@@ -312,7 +312,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   ältere Versionen ablehnen.
 - Ein **Projektordner** `Name.oecproj` hält das Projekt als lesbare Dateien: die Datei
   `Name.oecproj` (Name, Dateiformat, Projekt-ID, Normen), `project.json` und die Ordner
-  `pages`, `data`, `documents`, `models` und `library` (eine Datei je Artikel, Symbol, Schriftfeld, Plotrahmen, Auswertungsschema, Makro, Eigenschaftsanordnung, Funktionsdefinition, Eigenschaftsdefinition, globale Ersetzungstabelle, Seitenvorlage, Ebene, Berichtsformular, Regelwerk, Beschriftungsschema und Auswertungsdefinition sowie je eine für die Plotstiltabelle und das Wörterbuch in `library/general/<kind>/`; ein Artikel im Ordner seines Herstellerpräfixes, benannt nach seiner Artikelnummer, `library/general/part/SIE/3RT2015-1BB41.json`). Geben Sie eine
+  `pages`, `data`, `documents`, `models` und `library` (eine Datei je Artikel, Symbol, Schriftfeld, Plotrahmen, Auswertungsschema, Makro, Eigenschaftsanordnung, Funktionsdefinition, Eigenschaftsdefinition, globale Ersetzungstabelle, Seitenvorlage, Ebene, Berichtsformular, Regelwerk, Beschriftungsschema und Auswertungsdefinition sowie je eine für die Plotstiltabelle und das Wörterbuch in `library/general/<kind>/`; ein Artikel im Ordner seines Herstellerpräfixes, benannt nach seiner Artikelnummer, `library/general/part/SIE/3RT2015-1BB41.json`; die Elemente einer anderen Norm des Projekts, jedes mit eigener ID, in `library/<Norm>/<kind>/` (die `.oecproj`-Datei nennt die Normen; der Ordner einer Norm, die sie nicht nennt, bleibt, wird gemeldet und nicht gelesen, und `apply_library_files` übernimmt ihn)). Geben Sie eine
   `.oecproj`-Datei als `--project` oder `path` an: Jeder Befehl, der das Projekt ändert,
   schreibt die geänderten Dateien sofort, es gibt also nichts zu speichern.
   `convert_project --format oecproj` schreibt einen, `--format oecz` packt ihn mit seinen
@@ -1011,6 +1011,14 @@ und andere), werden ihm verweigert, und `save_project`, `extract_subproject` und
 `archive_project` ersetzen keine vorhandene Datei. Die Dateien von Exporten und Berichten begrenzen nur
 `OPENECRAFT_MCP_ROOT` und `OPENECRAFT_MCP_TOOLS`, nicht der Zweig. Einen Zweig zu erzeugen oder zu verwerfen braucht das Recht, das Projekt zu
 bearbeiten, und ein Zweig, den ein anderes Programm geändert hat, wird nicht überschrieben.
+
+`branch_update` übernimmt in den Zweig, auf dem die Werkzeuge arbeiten, was das Projekt geändert hat, seit er erzeugt oder zuletzt
+aktualisiert wurde, als ein Rückgängig-Schritt des Zweigs (mit `--name <name>` vom Projekt aus, wo es sich nicht rückgängig machen
+lässt). Es liest das Projekt, wie sein Ordner es enthält, und führt nach denselben Regeln zusammen, mit `--dry_run` und `--take` wie
+oben; `updated` ist false, wenn es nichts Neues gibt. Das Projekt, wie es jetzt ist, wird der Beginn des Zweigs: `branch_changes` listet
+daher nur die eigenen Änderungen des Zweigs, und weder die nächste Aktualisierung noch das Zusammenführen bringt dieselben Konflikte
+wieder. Nach dem Zusammenführen des Zweigs wird es abgelehnt, bis das Zusammenführen rückgängig gemacht ist, weil die Arbeit des
+Zweigs sonst dabei verloren ginge. Ein Agent, der auf einem Zweig gehalten wird, darf ihn aktualisieren, ein Programm von `run_code` nicht.
 
 `branch_create --name <name> --section <section>` beschränkt den Zweig auf einen
 [Arbeitsabschnitt](features/reports-and-checks.md): Er darf die Objekte ändern, die der Abschnitt in diesem Moment enthält, und

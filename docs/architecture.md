@@ -214,7 +214,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    `inspection` (the inspection and test report: its data, visual inspection and
    signature, the circuits with their limits and results, the verdicts; shared projects
    merge the header and the results of each circuit as records, like the review),
-   `report_blocks`, `item_numbers` (roadmap 3.7: the item numbers of the shipped library items of every kind, derived and never stored), `revision`, `review`, `compare`, `transfer` (pages and objects copied
+   `report_blocks`, `item_numbers` (roadmap 3.7: the item numbers of the shipped library items of every kind, derived and never stored), `revision`, `review`, `compare`, `object_history` (roadmap 3.29: the lines of `history/` about one page or device, with the device tags as they were at each line), `transfer` (pages and objects copied
    into another project with new ids, drawn in the target's standard: its library items
    of the same key are used, only those it lacks are copied), `simulation` (the circuits of the
    project simulated: `Circuit` with the nets as nodes and the paths through the symbols
@@ -570,7 +570,7 @@ refer to each other (the registry kinds take an `&Analysis`).
 ## Format language on the web target
 
 `openecraft_base::format_lang` (roadmap 2.7, ADR 0007) is the expression language of block
-properties: lexer, parser, printer, values with units, a tree evaluator with a step budget (the oracle of the tests), a compiler to a flat instruction list (`compile.rs`: constants folded, `let` values computed once; every format runs compiled, programs of block properties are cached by the hash of their bound text in `block_format`), a cost estimate (`cost.rs`: the steps of the longest way through a program, set reads weighted by the largest size of the set in the project; the instruction of a filtered path or a set function counts each element it visits and weights its filter and element arguments by the elements they run over), sets (`sets.rs`: paths with a filter `[kind = "PE"]` and the functions `filter`, `map`, `sort`, `distinct`, `first`, `last`, `nth`, `any`, `all`, `none`, built as one `Node` that the tree evaluator and the compiled program run alike; the aggregates `count`, `sum`, `avg`, `min`, `max`, `median`, `mode`, `stddev`, `distinct_count` are rows of the function table; the model answers `Resolve::members` and `Resolve::value_at`; the set hops `device_functions`, `connection_points`, `target`, `device_parts`, `page` and `project` are `schema::path::hop`, and `block_format` binds, checks and renames the names read at the elements of a set),
+properties: lexer, parser, printer, values with units, a tree evaluator with a step budget (the oracle of the tests), a compiler to a flat instruction list (`compile.rs`: constants folded, `let` values computed once; every format runs compiled, programs of block properties are cached by the hash of their bound text in `block_format`), the definitions of lists of values (`entries.rs`: `each point in …` and the parts of an entry; `block_format::lists` counts and computes them), a cost estimate (`cost.rs`: the steps of the longest way through a program, set reads weighted by the largest size of the set in the project; the instruction of a filtered path or a set function counts each element it visits and weights its filter and element arguments by the elements they run over), sets (`sets.rs`: paths with a filter `[kind = "PE"]` and the functions `filter`, `map`, `sort`, `distinct`, `first`, `last`, `nth`, `any`, `all`, `none`, built as one `Node` that the tree evaluator and the compiled program run alike; the aggregates `count`, `sum`, `avg`, `min`, `max`, `median`, `mode`, `stddev`, `distinct_count` are rows of the function table; the model answers `Resolve::members` and `Resolve::value_at`; the set hops `device_functions`, `connection_points`, `target`, `device_parts`, `channels`, `page` and `project` are `schema::path::hop`, and `block_format` binds, checks and renames the names read at the elements of a set),
 mathematics on `libm`. The functions that take evaluated values are tables by area in
 `format_lang/functions/{text,math,dates,units}.rs` (the core ones in `eval.rs`): name, number of
 values, a cost in steps (a fixed share and a share by the size of the texts it looks at, charged the
@@ -578,7 +578,10 @@ same by the tree and by a program and counted in the estimate of `cost.rs`) and 
 constant numbers, dates or quantities is folded by the compiler; the template dialect only has the
 functions of the core. The functions that evaluate what they need (`if`, `coalesce`, `default`, `join`,
 `sep`, `on_error`) are the evaluators' own (`on_error` has an instruction that catches a failed value but
-not the step budget). Dates are whole days of the proleptic Gregorian calendar and no function reads a
+not the step budget). `style`, `tab` and `link` (`rich.rs`; `link` runs in `sets.rs`, since its target may be a set) give a
+`Value::Rich`: a text in parts with a look, a link or the end of a column, which `&` and `join` keep and
+every other function reads as its plain text. A property stores and shows the plain text; only a drawing asks for
+the parts (`block_format::parts`) and places them (`props/parts.rs`). Dates are whole days of the proleptic Gregorian calendar and no function reads a
 clock. The regular expressions (`regex.rs`, on `fancy-regex` without its default features and with
 only the Unicode tables `\w`, case folding and the general categories need) and `replace` (`replace.rs`)
 are rows of the table for their arity and cost, but `Eval::apply` runs them, since they need what a pure
@@ -666,11 +669,10 @@ an edit of one device.
     cargo bench -p openecraft-analysis --bench reads             # 2,000 pages
     cargo bench -p openecraft-analysis --bench reads -- 1000     # another size
 
-`crates/openecraft-analysis/benches/reads.rs` times every built-in check and report that still
-reads everything (median of three runs) and prints the lines of
-`openecraft/src/conventions/reads_everything.txt` (`kind name milliseconds`, slowest first), the
-order in which their reads are declared; then the reports that declare their reads, asked for the
-first time and again after an edit of what they do not read. It has no limits.
+`crates/openecraft-analysis/benches/reads.rs` measures the areas the checks and reports declare to
+read (copied, and compared after an edit), the checks, and each report asked for the first time and
+again after an edit of what it does not read. It has no limits. Every built-in check and report
+declares its reads: the conventions test `no_built_in_check_or_report_reads_everything` fails one that does not.
 
 CI (`bench` in `.github/workflows/ci.yml`) runs the 500-page project on every push and pull
 request (not in a release) and fails over a limit. `.github/workflows/bench.yml` runs the 2,000-
@@ -766,8 +768,8 @@ layout holds millions of faces: a face (`SceneFace`) is kept to 96 bytes and a f
 graphics card draws, to 56 (`TubeFace`); a round wire or tube is kept as its way (`RoundTube`) and meshed only for the
 graphics card, the vertex buffers are made at their size, and the old scene is dropped before a new one is built. The
 bench counts the memory the scene holds, the most taken while it is built and while clicking. The targets are 16 ms per frame and picking under 1 ms; the
-limits, about twice the first measurements on a desktop, hold for the 500 pages (other sizes are only reported). It
-is not yet a step of the `bench` jobs of CI.
+limits, about twice the first measurements on a desktop, for picking 1 ms as the target, hold for the 500 pages (other
+sizes are only reported). The `bench` job of CI (`.github/workflows/ci.yml`) runs them after the frame benchmark.
 
 `cargo bench -p openecraft-core --bench storage -- 500 2000 5000` (`crates/openecraft-core/benches/storage.rs`)
 measures the files of the same project on disk: today's split format, a prototype of the line format and kind blocks
