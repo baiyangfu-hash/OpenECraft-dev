@@ -4,9 +4,8 @@
 //! about the middle of its extent.
 
 use super::Grip;
-use crate::geom::{dist_to_segment, p, P, R};
+use crate::geom::{dist_to_segment, inside_polygon, p, P, R};
 use crate::graphics::turn_about;
-use crate::symlib::inside;
 
 /// The corners as grips.
 pub fn grips(pts: &[P]) -> Vec<(Grip, P)> {
@@ -18,7 +17,7 @@ pub fn distance(pts: &[P], closed: bool, q: P) -> f32 {
     let n = pts.len();
     let edges = if closed && n > 2 { n } else { n.saturating_sub(1) };
     let d = (0..edges).map(|i| dist_to_segment(q, pts[i], pts[(i + 1) % n])).fold(f32::INFINITY, f32::min);
-    if closed && n > 2 && inside(pts, q) { 0.0 } else if n == 1 { q.dist(pts[0]) } else { d }
+    if closed && n > 2 && inside_polygon(pts, q) { 0.0 } else if n == 1 { q.dist(pts[0]) } else { d }
 }
 
 /// The middle the points turn about and the point the turning handle grows from (the
