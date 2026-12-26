@@ -9,7 +9,7 @@
 
 use super::*;
 use openecraft_i18n::tr;
-use crate::conductors::{horsepower, Capacity, Size, Tables};
+use crate::conductors::{horsepower, Capacity, MotorProtection, Size, Tables};
 
 /// A load behind a protective device.
 struct Load {
@@ -142,9 +142,30 @@ fn walk(prj: &Project, nl: &Netlist, tables: &Tables, page: usize, sym: usize, t
     (loads, fed)
 }
 
+/// Whether the motors behind the protective device `tag` run together, as the project states it: at
+/// the device, else for the whole project (`true`: at the device).
+fn together(prj: &Project, tag: &str) -> Option<(bool, bool)> {
+    use crate::properties::{get, Object};
+    let stated = |object: Object, key: &str| match get(prj, &object, key).as_str() {
+        "true" => Some(true),
+        "false" => Some(false),
+        _ => None,
+    };
+    let device = stated(Object::Device(tag.into()), "device.motors_together").map(|v| (v, true));
+    device.or_else(|| stated(Object::Project, "project.motors_together").map(|v| (v, false)))
+}
+
+/// How a circuit breaker trips, as its part states it (`Trip type`).
+#[derive(Clone, Copy, PartialEq)]
+enum Trip {
+    Inverse,
+    Instantaneous,
+    Unknown,
+}
+
 /// The kind of a protective device in the table of motor circuits.
 enum Kind {
-    Breaker,
+    Breaker(Trip),
     /// By the classes its part states (`Fuse class: J time-delay`); empty: not stated.
     Fuse(&'static [&'static str]),
     /// A motor protection switch: its setting protects the motor.
@@ -175,7 +196,14 @@ fn kind(prj: &Project, symbol: &SymbolInst) -> Kind {
             let link = fuse_link(prj, &symbol.tag);
             Kind::Fuse(link.as_deref().and_then(class).or_else(|| parts.iter().find_map(|p| class(&p.0))).unwrap_or(&[]))
         }
-        _ => Kind::Breaker,
+        _ => {
+            let stated = parts.iter().find_map(|p| p.0.tech_value("Trip type")).unwrap_or_default().to_ascii_lowercase();
+            Kind::Breaker(match () {
+                _ if stated.contains("inverse") || stated.contains("thermal") => Trip::Inverse,
+                _ if stated.contains("instantaneous") || stated.contains("magnetic") => Trip::Instantaneous,
+                _ => Trip::Unknown,
+            })
+        }
     }
 }
 
@@ -188,7 +216,19 @@ struct Limit {
     alone: f32,
     /// Allowed under a condition the project does not state.
     most: f32,
-    class_missing: bool,
+    doubt: Doubt,
+    /// Allowed for an instantaneous trip breaker in a listed combination controller: for every
+    /// motor, and for the designs that allow more.
+    instantaneous: Option<(f32, f32)>,
+}
+
+/// What a device above [`Limit::sure`] depends on.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Doubt {
+    /// The motor does not start with less.
+    Start,
+    /// The class of the fuses.
+    Class,
 }
 
 /// The highest device of kind `kind` for one motor of `current` A.
@@ -197,21 +237,26 @@ fn motor_limit(tables: &Tables, kind: &Kind, current: f32) -> Option<Limit> {
     let up = |percent: f32, fuse: bool| ratings.at_least(current * percent / 100.0, fuse);
     match kind {
         Kind::MotorSwitch => None,
-        Kind::Breaker => {
+        Kind::Breaker(trip) => {
             let (normal, starting) = table.percent("breaker", current)?;
             let sure = up(normal, false).max(table.breaker_at_least);
-            Some(Limit { sure, alone: sure, most: sure.max(current * starting / 100.0), class_missing: false })
+            // NFPA 79 leaves the designs with more to NFPA 70.
+            let more = || tables.rules().motor_protection.as_ref().and_then(MotorProtection::instantaneous).map(|x| x.1);
+            let instantaneous = table.instantaneous().filter(|_| *trip != Trip::Inverse).map(|(all, some)| (current * all / 100.0, current * more().unwrap_or(some) / 100.0));
+            let limit = Limit { sure, alone: sure, most: sure.max(current * starting / 100.0), doubt: Doubt::Start, instantaneous };
+            // Such a breaker is never allowed without the combination controller.
+            Some(if *trip == Trip::Instantaneous { Limit { sure: 0.0, alone: 0.0, most: 0.0, ..limit } } else { limit })
         }
         Kind::Fuse([]) => {
             let all: Vec<(f32, f32)> = table.rows.iter().filter(|r| r.key.starts_with("ntd") || r.key.starts_with("td")).filter_map(|r| table.percent(&r.key, current)).collect();
             let (low, high) = (all.iter().map(|x| x.0).reduce(f32::min)?, all.iter().map(|x| x.1).reduce(f32::max)?);
             let sure = up(low, true);
-            Some(Limit { sure, alone: sure, most: sure.max(current * high / 100.0), class_missing: true })
+            Some(Limit { sure, alone: sure, most: sure.max(current * high / 100.0), doubt: Doubt::Class, instantaneous: None })
         }
         Kind::Fuse(keys) => {
             let (normal, starting) = keys.iter().find_map(|k| table.percent(k, current))?;
             let sure = up(normal, true);
-            Some(Limit { sure, alone: sure, most: sure.max(current * starting / 100.0), class_missing: false })
+            Some(Limit { sure, alone: sure, most: sure.max(current * starting / 100.0), doubt: Doubt::Start, instantaneous: None })
         }
     }
 }
@@ -219,7 +264,7 @@ fn motor_limit(tables: &Tables, kind: &Kind, current: f32) -> Option<Limit> {
 /// The highest device `tag` in front of `loads` (NFPA 70, 430.52, 430.53(C) and 430.62(A); NFPA 79,
 /// 7.2.10): that of the largest motor and the current of the other loads. `None`: a current is
 /// missing, a motor is one the table is not read for (DC), or the device is a motor protection switch.
-fn device_limit(prj: &Project, tables: &Tables, symbol: &SymbolInst, loads: &[Load], fed: &BTreeMap<usize, Way>) -> Option<Limit> {
+fn device_limit(prj: &Project, tables: &Tables, symbol: &SymbolInst, together: Option<bool>, loads: &[Load], fed: &BTreeMap<usize, Way>) -> Option<Limit> {
     let currents: Vec<f32> = fed.keys().map(|&i| loads[i].current.as_ref().map(|c| c.0)).collect::<Option<_>>()?;
     if fed.keys().any(|&i| loads[i].kind == Some(FnKind::MotorDc)) {
         return None;
@@ -230,7 +275,13 @@ fn device_limit(prj: &Project, tables: &Tables, symbol: &SymbolInst, loads: &[Lo
         // Behind a motor protection switch the device in front of it decides.
         let l = motor_limit(tables, &by.unwrap_or_else(|| kind(prj, symbol)), *current)?;
         let others = total - current;
-        Some(Limit { sure: l.sure + others, alone: l.sure, most: l.most + others, ..l })
+        // Interlocked: the largest motor alone. Not stated: both limits.
+        let (others, alone) = match together {
+            Some(true) => (others, l.sure + others),
+            Some(false) => (0.0, l.sure),
+            None => (others, l.sure),
+        };
+        Some(Limit { sure: l.sure + others, alone, most: l.most + others, instantaneous: l.instantaneous.map(|(a, b)| (a + others, b + others)), ..l })
     });
     each.max_by(|a, b| a.sure.total_cmp(&b.sure))
 }
@@ -273,6 +324,8 @@ struct Circuit<'a> {
     /// Other protective devices follow.
     feeder: bool,
     limit: Option<Limit>,
+    /// Several motors: they run together or not, and it is stated at the device, not for the project.
+    together: Option<(bool, bool)>,
     /// Loads without a current, motors without overload protection, DC motors.
     blind: String,
     bare: String,
@@ -293,7 +346,11 @@ impl<'a> Circuit<'a> {
         let bare = some(&|l, w| l.motor() && !w.overload && !motor_switch);
         let dc = some(&|l, _| l.kind == Some(FnKind::MotorDc));
         let motors = all.keys().any(|&i| loads[i].motor());
-        let limit = if motors { device_limit(prj, tables, s, &loads, &all) } else { None };
+        let several = all.keys().filter(|&&i| loads[i].motor()).count() > 1;
+        let together = if several { together(prj, &s.tag) } else { None };
+        // One motor with other loads: nothing is interlocked.
+        let runs = if several { together.map(|t| t.0) } else { Some(true) };
+        let limit = if motors { device_limit(prj, tables, s, runs, &loads, &all) } else { None };
         Circuit {
             tables,
             tag: &s.tag,
@@ -303,6 +360,7 @@ impl<'a> Circuit<'a> {
             feeder: all.values().any(|w| w.device.is_some()),
             larger: motors && blind.is_empty() && bare.is_empty() && (motor_switch || limit.is_some_and(|l| rated <= l.sure + 0.01)),
             limit,
+            together,
             blind,
             bare,
             dc,
@@ -371,6 +429,17 @@ impl<'a> Circuit<'a> {
         self.fed(here).find_map(Load::unchecked)
     }
 
+    /// The statement about the motors a result rests on, as a further part of its basis.
+    fn statement(&self) -> String {
+        match self.together {
+            Some((true, true)) => tr_fmt!("; the motors run together, stated at {}", self.tag),
+            Some((false, true)) => tr_fmt!("; the motors do not all run together, stated at {}", self.tag),
+            Some((true, false)) => tr("; the motors run together, stated for the project").into(),
+            Some((false, false)) => tr("; the motors do not all run together, stated for the project").into(),
+            None => String::new(),
+        }
+    }
+
     /// What is wrong with a wire of the size `cs`, and what its capacity rests on.
     fn finding(&self, here: Here<'a>, c: &Capacity, cs: &str, need: Option<f32>) -> (IssueText, String) {
         let mut basis = c.basis.text();
@@ -378,6 +447,7 @@ impl<'a> Circuit<'a> {
             basis.push_str("; ");
             basis.push_str(&tr_fmt!("current of {}: {}", l.tag, from));
         }
+        basis.push_str(&self.statement());
         let text = if let Some(need) = need.filter(|n| c.current + 0.01 < *n) {
             let rule = self.tables.motor_conductor.as_ref().map_or("", |m| if self.fed(here).count() > 1 { &m.several } else { &m.table });
             IssueText::new(
@@ -408,7 +478,8 @@ impl<'a> Circuit<'a> {
         // The duty is not in the project, and the columns differ by it.
         let name = |table: &str| {
             let name = crate::conductors::table_name(table);
-            self.tables.duty().map_or_else(|| name.clone(), |duty| tr_fmt!("{}, starting duty {} assumed", name, duty))
+            let name = self.tables.duty().map_or_else(|| name.clone(), |duty| tr_fmt!("{}, starting duty {} assumed", name, duty));
+            name + &self.statement()
         };
         let (of, source, rated) = (names(self.motors()), self.tables.title(), amps(self.rated));
         if self.rated <= l.sure + 0.01 {
@@ -417,14 +488,23 @@ impl<'a> Circuit<'a> {
         } else if let Some(g) = group {
             let text = tr_const!("{}: not verified, {} A for the motor group {}: the conditions of {}, {} are not checked");
             Ok(Some(IssueText::new(text, &[&self.tag, &rated, &of, &source, &crate::conductors::table_name(&g.table)])))
-        } else if self.rated > l.most + 0.01 {
-            Err(IssueText::new(tr_const!("{}: {} A is above the {} A allowed for {} ({}, {})"), &[&self.tag, &rated, &amps(l.most), &of, &source, &name(&table.table)]))
-        } else if l.class_missing {
+        } else if self.rated > l.most.max(l.instantaneous.map_or(0.0, |i| i.1)) + 0.01 {
+            let most = l.most.max(l.instantaneous.map_or(0.0, |i| i.1));
+            Err(IssueText::new(tr_const!("{}: {} A is above the {} A allowed for {} ({}, {})"), &[&self.tag, &rated, &amps(most), &of, &source, &name(&table.table)]))
+        } else if let Some((all, some)) = l.instantaneous.filter(|_| self.rated > l.most + 0.01) {
+            let text = if self.rated > all + 0.01 {
+                tr_const!("{}: not verified, {} A for {}: only allowed as an instantaneous trip breaker in a listed combination controller, up to {} A for some motor designs ({}, {})")
+            } else {
+                tr_const!("{}: not verified, {} A for {}: only allowed as an instantaneous trip breaker in a listed combination controller, up to {} A ({}, {})")
+            };
+            let up_to = if self.rated > all + 0.01 { some } else { all };
+            Ok(Some(IssueText::new(text, &[&self.tag, &rated, &of, &amps(up_to), &source, &name(&table.table)])))
+        } else if l.doubt == Doubt::Class {
             let text = tr_const!("{}: not verified, {} A for {}: the fuse class is missing, {} A are allowed for every class ({}, {})");
             Ok(Some(IssueText::new(text, &[&self.tag, &rated, &of, &amps(l.sure), &source, &name(&table.table)])))
         } else {
             let text = tr_const!("{}: not verified, {} A for {}: above {} A only if the motor does not start otherwise ({}, {})");
-            Ok(Some(IssueText::new(text, &[&self.tag, &rated, &of, &amps(l.sure), &source, &table.starting_table])))
+            Ok(Some(IssueText::new(text, &[&self.tag, &rated, &of, &amps(l.sure), &source, &(table.starting_table.clone() + &self.statement())])))
         }
     }
 }
@@ -472,6 +552,9 @@ pub(super) fn device(
     for n in nets {
         let here = fed.get(&n);
         let needs = here.and_then(|f| motor_need(tables, &circuit.loads, f));
+        // Two motors that do not run together, and nothing else: the larger one decides.
+        let pair = circuit.together.is_some_and(|t| !t.0) && circuit.fed(here).count() == 2 && circuit.fed(here).all(Load::motor);
+        let needs = needs.map(|n| if pair { (n.1, n.1) } else { n });
         let need = needs.map(|n| n.0);
         let ons: Vec<usize> = nl.nets[n].wires.iter().filter_map(|w| open.wire_net.get(&w.1).copied()).filter(|on| checked.insert(*on)).collect();
         for (on, (wire, cs)) in ons.into_iter().flat_map(|on| sections(on).into_iter().map(move |w| (on, w))) {
@@ -502,9 +585,10 @@ pub(super) fn device(
                     if !circuit.covered(&c) {
                         thinner.get_or_insert(wire);
                     }
+                    let stated = circuit.together.map(|t| t.0);
                     if let Some((need, alone)) = needs.filter(|n| c.current + 0.01 < n.0) {
                         let open_windings = names(circuit.fed(here).filter(|l| l.open_windings));
-                        if c.current + 0.01 >= alone {
+                        if c.current + 0.01 >= alone && stated != Some(true) && circuit.fed(here).filter(|l| l.motor()).count() > 1 {
                             let text = tr_const!("{}: not verified, cross-section {} carries {} A: {} need {} A if they run together ({})");
                             out.not_verified(IssueText::new(text, &[&s.tag, &cs, &amps(c.current), &names(circuit.fed(here)), &amps(need), &c.basis.text()]), wire);
                             out.sizes.extend(size().map(|size| (wire, size)));

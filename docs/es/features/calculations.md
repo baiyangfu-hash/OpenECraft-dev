@@ -55,9 +55,13 @@ con las normas.
 - Aún sin cubrir, y *no verificados*: conductores de variadores (430.122), protección de
   transformadores (450.5) y, donde deciden, derivaciones, motores de CC y conductores
   estrella-triángulo.
-- Los motores pueden estar enclavados entre sí, lo que el esquema no dice: un dispositivo
-  admitido solo si todos funcionan a la vez queda *no verificado*. Se supone el servicio de
-  arranque AC-3.
+- Los motores pueden estar enclavados entre sí, lo que el esquema no dice. La propiedad *Los
+  motores que alimenta funcionan a la vez* del dispositivo de protección, o la del proyecto
+  para todos, lo indica; sin ella, un dispositivo admitido solo si todos funcionan a la vez
+  queda *no verificado*. Un motor tras dos contactores cuenta una vez.
+- Se supone el servicio de arranque AC-3. Un interruptor automático indica su disparo en los
+  datos técnicos `Trip type` (`inverse time` o `instantaneous`); uno de disparo instantáneo
+  solo se admite en un arrancador combinado listado y queda *no verificado*.
 
 ## Cálculos eléctricos y verificación
 

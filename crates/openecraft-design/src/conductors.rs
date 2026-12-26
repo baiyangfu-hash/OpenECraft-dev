@@ -132,6 +132,9 @@ pub struct MotorProtection {
     /// A circuit breaker of this rating is always allowed, A.
     #[serde(default)]
     pub breaker_at_least: f32,
+    /// Instantaneous trip breakers of the motor designs with the highest percentage (Design B energy-efficient).
+    #[serde(default)]
+    instantaneous_most: Option<f32>,
     /// The rules for a motor that does not start with the rating of the table.
     pub starting_table: String,
     starting: Vec<Row<String>>,
@@ -140,6 +143,12 @@ pub struct MotorProtection {
 }
 
 impl MotorProtection {
+    /// Percent for an instantaneous trip breaker: of every motor, and of the designs that allow more.
+    pub fn instantaneous(&self) -> Option<(f32, f32)> {
+        let normal = self.rows.iter().find(|r| r.key == "instantaneous")?.values.iter().flatten().copied().reduce(f32::min)?;
+        Some((normal, self.instantaneous_most.unwrap_or(normal)))
+    }
+
     /// Percent for a kind of device at the duty AC-3 (medium starting), and where the motor does not start with it.
     pub fn percent(&self, device: &str, current: f32) -> Option<(f32, f32)> {
         let column = self.columns.iter().position(|c| c == "AC-3").unwrap_or(0);

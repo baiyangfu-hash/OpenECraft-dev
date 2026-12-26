@@ -31,6 +31,11 @@ fn set_current(k: &mut Kit, tag: &str, current: &str) {
     k.prj.parts.iter_mut().find(|p| p.number == number).unwrap().current = current.into();
 }
 
+fn set_tech(k: &mut Kit, tag: &str, data: &str) {
+    let number = k.prj.devices[tag].parts[0].number.clone();
+    k.prj.parts.iter_mut().find(|p| p.number == number).unwrap().tech_data = data.into();
+}
+
 const POLES: [(&str, &str); 3] = [("1", "2"), ("3", "4"), ("5", "6")];
 
 /// Breaker -Q`n`, overload relay -F`n` and motor -M`n` of `hp` at `x`; returns the breaker.
@@ -45,6 +50,20 @@ fn branch(k: &mut Kit, n: usize, x: f32, y: f32, hp: &str, breaker: &str) -> u64
     k.part(&format!("-Q{n}"), FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = breaker.into());
     k.part(&format!("-M{n}"), FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage) = (hp.into(), "460 V".into()));
     q
+}
+
+/// The feeder -Q0 of 45 A with the first `count` of three motor branches: 10, 5 and 3 hp.
+fn feeder(count: usize) -> Kit {
+    let mut k = us();
+    let q0 = k.sym("cb3", 60.0, 20.0, "-Q0", "");
+    k.part("-Q0", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = "45 A".into());
+    for (n, x, hp, breaker) in [(1, 60.0, "10 hp", "35 A"), (2, 160.0, "5 hp", "20 A"), (3, 260.0, "3 hp", "15 A")].into_iter().take(count) {
+        let q = branch(&mut k, n, x, 60.0 + 7.0 * n as f32, hp, breaker);
+        for (line, load) in POLES {
+            k.wire((q0, load), (q, line));
+        }
+    }
+    k
 }
 
 /// 10 hp at 460 V: 14 A (table 430.250). Conductors 1.25 × 14 = 17.5 A: 14 AWG carries 15 A, 12 AWG
@@ -71,6 +90,7 @@ fn a_motor_branch_at_480_v() {
 
     set_current(&mut k, "-Q1", "50 A");
     assert_eq!(found(&k), [(Severity::Warning, "-Q1: not verified, 50 A for -M1: above 35 A only if the motor does not start otherwise (NFPA 79:2024, 7.2.10.1.5 to 7.2.10.1.8)".into())]);
+    set_tech(&mut k, "-Q1", "Trip type: inverse time");
     set_current(&mut k, "-Q1", "60 A");
     assert_eq!(found(&k), [(Severity::Error, "-Q1: 60 A is above the 56 A allowed for -M1 (NFPA 79:2024, table 7.2.10.1.1, starting duty AC-3 assumed)".into())]);
 }
@@ -96,6 +116,82 @@ fn a_missing_temperature_that_decides_is_told_once() {
     // Both kinds of rule sets: NFPA decides and the user is told.
     k.prj.electrical.standards.push("iec60204-1".into());
     assert_eq!(found(&k), [(Severity::Info, "Rule sets of IEC and NFPA are both active: the conductors are sized with NFPA 79:2024".into())]);
+}
+
+/// A motor circuit protector trips at once and may be larger: 8 × 14 = 112 A, 11 × 14 = 154 A for some
+/// motor designs, but only in a listed combination controller.
+#[test]
+fn an_instantaneous_trip_breaker_is_no_error() {
+    let mut k = us();
+    branch(&mut k, 1, 100.0, 40.0, "10 hp", "100 A");
+    size_all(&mut k, "12 AWG");
+    let only = "only allowed as an instantaneous trip breaker in a listed combination controller";
+    let one = |k: &Kit| {
+        let mut all = found(k);
+        assert_eq!(all.len(), 1, "{all:?}");
+        all.remove(0)
+    };
+    let (severity, text) = one(&k);
+    assert!(severity == Severity::Warning && text.contains(only) && text.contains("up to 112 A ("), "{text}");
+    set_current(&mut k, "-Q1", "125 A");
+    assert!(one(&k).1.contains("up to 154 A for some motor designs"));
+    set_current(&mut k, "-Q1", "160 A");
+    assert_eq!(one(&k).0, Severity::Error);
+    // Its part says how it trips: one that trips at once never passes as an ordinary breaker.
+    set_current(&mut k, "-Q1", "30 A");
+    assert_eq!(found(&k), []);
+    set_tech(&mut k, "-Q1", "Trip type: instantaneous");
+    assert!(one(&k).1.contains(only));
+}
+
+/// Motors of 14, 7.6 and 4.8 A behind 45 A: 47.4 A are allowed if they run together, 35 A if not.
+#[test]
+fn whether_motors_run_together_is_stated_at_the_device_or_the_project() {
+    use openecraft_core::properties::{set, Object};
+    let mut k = feeder(3);
+    let q0 = Object::Device("-Q0".into());
+    size_all(&mut k, "10 AWG");
+    assert!(found(&k)[0].1.contains("35 A are allowed if they are interlocked"));
+    // One answer for the project settles it.
+    set(&mut k.prj, &Object::Project, "project.motors_together", "yes").unwrap();
+    assert_eq!(found(&k), []);
+    // 12 AWG is too thin for the sum, and that is known now.
+    size_all(&mut k, "12 AWG");
+    let thin = found(&k);
+    assert!(!thin.is_empty() && thin.iter().all(|i| i.0 == Severity::Error && i.1.ends_with("; the motors run together, stated for the project)")), "{thin:?}");
+    // The device wins. Which of three motors run together is still open for the wires; the limit is 35 A.
+    set(&mut k.prj, &q0, "device.motors_together", "no").unwrap();
+    let messages = found(&k);
+    assert!(messages.iter().all(|i| i.0 == Severity::Warning) && messages.iter().any(|i| i.1.contains("need 29.9 A if they run together")), "{messages:?}");
+    assert!(messages.iter().any(|i| i.1.contains("above 35 A only if") && i.1.ends_with("; the motors do not all run together, stated at -Q0)")), "{messages:?}");
+    // Of two motors that never run together the larger decides: 17.5 A, 35 A.
+    let mut k = feeder(2);
+    size_all(&mut k, "12 AWG");
+    set_current(&mut k, "-Q0", "35 A");
+    assert!(!found(&k).is_empty());
+    set(&mut k.prj, &q0, "device.motors_together", "no").unwrap();
+    assert_eq!(found(&k), []);
+}
+
+/// One motor behind two contactors is one motor, never two: reversing, with two phases crossed.
+#[test]
+fn a_reversing_motor_counts_once() {
+    let mut k = us();
+    let q = k.sym("cb3", 100.0, 20.0, "-Q1", "");
+    let (k1, k2) = (k.sym("main3", 100.0, 60.0, "-K1", ""), k.sym("main3", 160.0, 63.0, "-K2", ""));
+    let f = k.sym("ol3", 100.0, 110.0, "-F1", "");
+    let m = k.sym("motor3", 100.0, 150.0, "-M1", "");
+    for (((line, load), u), crossed) in POLES.into_iter().zip(["U1", "V1", "W1"]).zip(["5", "3", "1"]) {
+        k.wire((q, load), (k1, line));
+        k.wire((q, load), (k2, line));
+        k.wire((k1, load), (f, line));
+        k.wire((k2, load), (f, crossed));
+        k.wire((f, load), (m, u));
+    }
+    k.part("-Q1", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = "35 A".into());
+    k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage) = ("10 hp".into(), "460 V".into()));
+    size_all(&mut k, "12 AWG");
+    assert_eq!(found(&k), [], "17.5 A, not twice the motor");
 }
 
 /// The device may only be larger where something else protects the motor against overload and its
@@ -188,15 +284,7 @@ fn a_control_circuit_at_120_v() {
 /// and 12.4 A = 47.4 A (430.62(A)); 56 + 12.4 = 68.4 A where the motor does not start otherwise.
 #[test]
 fn a_feeder_with_several_motors() {
-    let mut k = us();
-    let q0 = k.sym("cb3", 60.0, 20.0, "-Q0", "");
-    k.part("-Q0", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = "45 A".into());
-    for (n, x, hp, breaker) in [(1, 60.0, "10 hp", "35 A"), (2, 160.0, "5 hp", "20 A"), (3, 260.0, "3 hp", "15 A")] {
-        let q = branch(&mut k, n, x, 60.0 + 7.0 * n as f32, hp, breaker);
-        for (line, load) in POLES {
-            k.wire((q0, load), (q, line));
-        }
-    }
+    let mut k = feeder(3);
     size_all(&mut k, "10 AWG");
     // 45 A: allowed if they run together, not if they are interlocked. Told once.
     assert_eq!(found(&k), [(Severity::Warning, "-Q0: not verified, 45 A for -M1, -M2, -M3: 35 A are allowed if they are interlocked, 47.4 A if they run together (NFPA 79:2024, table 7.2.10.1.1, starting duty AC-3 assumed)".into())]);
@@ -205,6 +293,7 @@ fn a_feeder_with_several_motors() {
     set_current(&mut k, "-Q0", "60 A");
     let messages: Vec<String> = found(&k).into_iter().map(|i| i.1).collect();
     assert_eq!(messages, ["-Q0: not verified, 60 A for -M1, -M2, -M3: above 47.4 A only if the motor does not start otherwise (NFPA 79:2024, 7.2.10.1.5 to 7.2.10.1.8)"]);
+    set_tech(&mut k, "-Q1", "Trip type: inverse time");
     set_current(&mut k, "-Q0", "70 A");
     assert!(found(&k)[0].1.starts_with("-Q0: 70 A is above the 68.4 A allowed for -M1, -M2, -M3"));
     // Conductors that carry the device may have it (430.62(B)): 4 AWG, 70 A.

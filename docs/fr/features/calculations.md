@@ -55,9 +55,15 @@ personne ne les a comparées aux normes.
 - Pas encore couverts, et *non vérifiés* : conducteurs des variateurs (430.122), protection
   des transformateurs (450.5) et, là où ils décident, dérivations, moteurs CC et conducteurs
   étoile-triangle.
-- Des moteurs peuvent être verrouillés entre eux, ce que le schéma ne dit pas : un
-  dispositif admis seulement si tous fonctionnent ensemble est *non vérifié*. Le service de
-  démarrage AC-3 est supposé.
+- Des moteurs peuvent être verrouillés entre eux, ce que le schéma ne dit pas. La propriété
+  *Les moteurs en aval fonctionnent ensemble* du dispositif de protection, ou celle du
+  projet pour tous, l'indique ; sans elle, un dispositif admis seulement si tous
+  fonctionnent ensemble est *non vérifié*. Un moteur derrière deux contacteurs compte une
+  fois.
+- Le service de démarrage AC-3 est supposé. Un disjoncteur indique son déclenchement dans les
+  données techniques `Trip type` (`inverse time` ou `instantaneous`) ; un disjoncteur à
+  déclenchement instantané n'est admis que dans un démarreur combiné listé et est *non
+  vérifié*.
 
 ## Calculs électriques et vérification
 

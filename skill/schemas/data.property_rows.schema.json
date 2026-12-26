@@ -8417,6 +8417,48 @@
           "description": "Drive: device type",
           "title": "function.drive_device_type"
         },
+        "0.535": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "The motors behind it run together",
+          "title": "device.motors_together"
+        },
+        "0.536": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "The motors behind a protective device run together",
+          "title": "project.motors_together"
+        },
         "0.54": {
           "anyOf": [
             {

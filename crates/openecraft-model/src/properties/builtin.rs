@@ -634,4 +634,7 @@ pub(super) const ROWS: &[Row] = &[
     r("function.io_address", tr_const!("I/O point address"), Function, General, Text, "").idx(128).ro(),
     r("function.io_description", tr_const!("I/O point description"), Function, General, MultiLine, "").idx(128).ro(),
     r("function.io_location", tr_const!("I/O point location"), Function, General, Text, "").idx(128).ro(),
+    // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
+    r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
+    r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
 ];

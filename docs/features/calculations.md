@@ -50,8 +50,13 @@ standards; no person has checked them against the standards.
 - A voltage drop above 3 % is a warning: the NEC recommends it, it does not require it.
 - Not covered yet, and *not verified*: conductors of drives (430.122), the protection of
   transformers (450.5), and where they decide taps, DC motors and wye-delta conductors.
-- Motors may be interlocked, which the schematic does not tell: a feeder device within the
-  limit only if all run together is *not verified*. The starting duty AC-3 is assumed.
+- Motors may be interlocked, which the schematic does not tell. The property *The motors
+  behind it run together* of the protective device, or the one of the project for all
+  devices, states it; without it, a feeder device within the limit only if all run together
+  is *not verified*. A motor behind two contactors counts once.
+- The starting duty AC-3 is assumed. A circuit breaker states how it trips in the tech data
+  `Trip type` (`inverse time` or `instantaneous`); one that trips instantaneously is only
+  allowed in a listed combination controller and is *not verified*.
 
 ## Electrical calculations and verification
 

@@ -53,9 +53,15 @@ verglichen.
 - Noch nicht abgedeckt, und *nicht nachgewiesen*: Leiter von Antrieben (430.122), der Schutz
   von Transformatoren (450.5) und, wo es davon abhängt, Abzweige, DC-Motoren und Leiter der
   Stern-Dreieck-Schaltung.
-- Motoren können gegeneinander verriegelt sein, was der Schaltplan nicht sagt: Eine
-  Schutzeinrichtung, die nur zulässig ist, wenn alle zusammen laufen, ist *nicht
-  nachgewiesen*. Die Anlaufart AC-3 ist angenommen.
+- Motoren können gegeneinander verriegelt sein, was der Schaltplan nicht sagt. Die
+  Eigenschaft *Die Motoren dahinter laufen zusammen* der Schutzeinrichtung, oder die des
+  Projekts für alle, gibt es an; ohne sie ist eine Schutzeinrichtung, die nur zulässig ist,
+  wenn alle zusammen laufen, *nicht nachgewiesen*. Ein Motor hinter zwei Schützen zählt
+  einmal.
+- Die Anlaufart AC-3 ist angenommen. Ein Leistungsschalter nennt seine Auslösung in den
+  technischen Daten `Trip type` (`inverse time` oder `instantaneous`); ein unverzögert
+  auslösender ist nur in einer gelisteten Starterkombination zulässig und *nicht
+  nachgewiesen*.
 
 ## Elektrische Berechnungen und Nachweise
 

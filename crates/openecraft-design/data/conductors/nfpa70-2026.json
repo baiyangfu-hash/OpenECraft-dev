@@ -197,6 +197,7 @@
    ["instantaneous", 800],
    ["breaker", 250]
   ],
+  "instantaneous_most": 1100,
   "starting_table": "430.52(C)(1)(b)",
   "starting": [
    ["ntd", 400],
