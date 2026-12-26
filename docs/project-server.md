@@ -68,7 +68,7 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   first start and kept as `<name>.oec.bak`.
 - **Projects the server cannot open:** a project whose files are damaged, or of a newer file format, is
   skipped at the start: the server leaves its files as they are, keeps its name taken, writes
-  the reason to its log and serves the other projects. Administrators see the names in the
+  the reason to its log and serves the other projects. Administrators see the names and the reasons in the
   *Overview* of the web page. Restore the files from a backup and start the server again.
   When `folders.json` cannot be read, all projects are at the top level and the server refuses
   changes of the folders until the file is restored or removed and the server started again;

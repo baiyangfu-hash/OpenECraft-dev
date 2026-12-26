@@ -11,6 +11,7 @@ use std::fmt;
 use std::ops::Bound;
 use std::io::{self, ErrorKind};
 use std::path::{Component, Path, PathBuf};
+use openecraft_i18n::{io_error, tr_fmt};
 use std::hash::{BuildHasher, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -150,7 +151,7 @@ pub trait FileSystem: Send + Sync + fmt::Debug {
     fn list(&self, dir: &Path) -> io::Result<Vec<Entry>>;
     /// The file or folder at `path`; a link is followed to its target.
     fn stat(&self, path: &Path) -> io::Result<Stat>;
-    /// Hands the content of a file, or the entries of a folder, to the disk.
+    /// Hands the content of a file, or the entries of a folder, to the disk, as far as the file system offers it.
     fn flush(&self, path: &Path) -> io::Result<()>;
     /// The path of an existing file or folder without `.` and `..`; the desktop makes it
     /// absolute and resolves links.
@@ -257,6 +258,26 @@ pub trait FileSystem: Send + Sync + fmt::Debug {
         write_new(self, &tmp, bytes)?;
         self.rename(&tmp, path)
     }
+
+    /// Writes the file `path` a user keeps a project in: after a crash or a power cut it has its old or its new content.
+    /// A link stays one. On the disk [`save_file`].
+    fn save(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.flushed(&written_path(self, path), bytes)
+    }
+
+    /// [`FileSystem::write_atomic`], flushed before the rename, and the folder after it.
+    fn flushed(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        let mut tmp = path.as_os_str().to_owned();
+        tmp.push(".tmp");
+        let tmp = PathBuf::from(tmp);
+        write_new(self, &tmp, bytes)?;
+        if let Err(e) = self.flush(&tmp).and_then(|()| self.rename(&tmp, path)) {
+            let _ = self.remove_file(&tmp);
+            return Err(e);
+        }
+        let _ = self.flush(parent_of(path));
+        Ok(())
+    }
 }
 
 /// Writes the file `path` made anew: what has its name (left by a crash, or a link another user
@@ -332,29 +353,53 @@ pub fn write_durable(fs: &dyn FileSystem, path: &Path, bytes: &[u8]) -> io::Resu
     if let Some(parent) = path.parent() {
         fs.create_dir_all(parent)?;
     }
-    place_durable(fs, path, bytes, |_| Ok(()), |tmp| fs.rename(tmp, path))
+    fs.flushed(path, bytes)
 }
 
-/// The steps of [`write_durable`]; `ready` is given the temporary file before it is flushed, `place` renames it.
-fn place_durable(fs: &dyn FileSystem, path: &Path, bytes: &[u8], ready: impl FnOnce(&Path) -> io::Result<()>, place: impl FnOnce(&Path) -> io::Result<()>) -> io::Result<()> {
-    let mut tmp = path.as_os_str().to_owned();
-    tmp.push(".tmp");
-    let tmp = PathBuf::from(tmp);
-    write_new(fs, &tmp, bytes)?;
-    if let Err(e) = ready(&tmp).and_then(|()| fs.flush(&tmp)).and_then(|()| place(&tmp)) {
-        let _ = fs.remove_file(&tmp);
-        return Err(e);
-    }
-    if let Some(parent) = path.parent() {
-        let _ = fs.flush(parent);
-    }
-    Ok(())
+/// The folder of `path`; that of a bare file name is the current one.
+pub fn parent_of(path: &Path) -> &Path {
+    path.parent().filter(|parent| !parent.as_os_str().is_empty()).unwrap_or(Path::new("."))
 }
 
-/// Writes the file `path` of the user on the disk as [`write_durable`] does, otherwise as a plain write: the target of
-/// a link is written, the file keeps its permissions, and one that is write-protected is refused. The folder must exist.
-/// In a folder that takes no new file, an existing one is written in place.
+/// Flushes `folders` and those above them in `dir`, which may be new too. A failure costs only the durability of the
+/// names in them against a power cut.
+pub fn flush_folders(fs: &dyn FileSystem, dir: &Path, folders: impl IntoIterator<Item = PathBuf>) {
+    let mut all = BTreeSet::new();
+    for folder in folders {
+        all.extend(folder.ancestors().take_while(|above| above.starts_with(dir)).map(Path::to_path_buf));
+        all.insert(folder);
+    }
+    for folder in all {
+        let _ = fs.flush(&folder);
+    }
+}
+
+/// Flushes the folders above the new folder `dir`, which may be new too.
+pub fn flush_above(fs: &dyn FileSystem, dir: &Path) {
+    for above in dir.ancestors().skip(1) {
+        let _ = fs.flush(if above.as_os_str().is_empty() { Path::new(".") } else { above });
+    }
+}
+
+/// An error of a file another program holds for a moment (a virus scanner, a sync client). Windows: a sharing or
+/// lock violation.
+pub fn held(e: &io::Error) -> bool {
+    matches!(e.kind(), ErrorKind::PermissionDenied | ErrorKind::ResourceBusy) || (cfg!(windows) && matches!(e.raw_os_error(), Some(32 | 33)))
+}
+
+/// Writes the file `path` of the user on the disk ([`FileSystem::save`]). The new content is written beside it under a
+/// name of its own, flushed and renamed into place, so that a crash or a full disk leaves the old content. The target of
+/// a link is written; a write-protected file is refused; the folder must exist.
+///
+/// The file keeps its permissions, owner and group. Where they cannot be given to a new file (a file of another user),
+/// or the rename is refused (a folder that lets nobody else remove the file, a single file mounted), the file is written
+/// in place, while the new content stays beside it until that is on the disk. Where the folder takes no new file at all,
+/// it is written in place without that. An access list set on the file itself is not kept by a rename.
 pub fn save_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    save_with(path, bytes, give_owner, rename_held)
+}
+
+fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::fs::Metadata) -> io::Result<()>, rename: impl FnOnce(&Path, &Path) -> io::Result<()>) -> io::Result<()> {
     let path = &written_path(&Native, path);
     let old = std::fs::metadata(path).ok();
     if old.as_ref().is_some_and(|old| !old.is_file()) {
@@ -364,24 +409,78 @@ pub fn save_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
     if old.is_some() {
         std::fs::OpenOptions::new().write(true).open(path)?;
     }
-    let mut made = false;
-    let ready = |tmp: &Path| {
-        made = true;
-        // Some file systems keep none.
-        let _ = old.as_ref().map(|old| std::fs::set_permissions(tmp, old.permissions()));
-        Ok(())
-    };
-    match place_durable(&Native, path, bytes, ready, |tmp| rename_held(tmp, path)) {
-        Err(e) if e.kind() == ErrorKind::PermissionDenied && !made && old.is_some() => std::fs::write(path, bytes).and_then(|()| Native.flush(path)),
-        done => done,
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(format!(".{:016x}.tmp", Native.nonce()));
+    let tmp = PathBuf::from(tmp);
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    // Nobody else reads the content of a private file meanwhile.
+    #[cfg(unix)]
+    if old.is_some() {
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
     }
+    let mut file = match options.open(&tmp) {
+        Ok(file) => file,
+        Err(e) if old.is_some() && e.kind() != ErrorKind::StorageFull => return write_in_place(path, bytes),
+        Err(e) => return Err(e),
+    };
+    let kept = io::Write::write_all(&mut file, bytes).map(|()| old.as_ref().map_or(Ok(()), |old| own(&file, old)));
+    drop(file);
+    let kept = match kept.and_then(|kept| Native.flush(&tmp).map(|()| kept)) {
+        Ok(kept) => kept,
+        Err(e) => {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e);
+        }
+    };
+    if let Err(e) = kept.and_then(|()| rename(&tmp, path)) {
+        if old.is_none() {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e);
+        }
+        // The new content stays beside a file that is written in part.
+        write_in_place(path, bytes).map_err(|e| io::Error::other(tr_fmt!("{}; the new content is kept in {}", io_error(&e), tmp.display())))?;
+        let _ = std::fs::remove_file(&tmp);
+    }
+    let _ = Native.flush(parent_of(path));
+    Ok(())
+}
+
+/// Writes over the existing file `path` and flushes it. It is cut to its new length last: a full disk refuses less.
+fn write_in_place(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let mut file = std::fs::OpenOptions::new().write(true).open(path)?;
+    io::Write::write_all(&mut file, bytes)?;
+    file.set_len(bytes.len() as u64)?;
+    drop(file);
+    Native.flush(path)
+}
+
+/// Gives the new file `file` the owner, group and permissions of `old`; an error when the system refuses one.
+#[cfg(unix)]
+fn give_owner(file: &std::fs::File, old: &std::fs::Metadata) -> io::Result<()> {
+    use std::os::unix::fs::{fchown, MetadataExt};
+    let new = file.metadata()?;
+    if (new.uid(), new.gid()) != (old.uid(), old.gid()) {
+        fchown(file, Some(old.uid()).filter(|uid| *uid != new.uid()), Some(old.gid()).filter(|gid| *gid != new.gid()))?;
+    }
+    // After the owner: a change of it takes permissions away.
+    if file.metadata()?.permissions() != old.permissions() {
+        file.set_permissions(old.permissions())?;
+    }
+    Ok(())
+}
+
+/// Elsewhere a file has no permissions but the write protection, and one with it is not written.
+#[cfg(not(unix))]
+fn give_owner(_: &std::fs::File, _: &std::fs::Metadata) -> io::Result<()> {
+    Ok(())
 }
 
 /// Renames a file just written: on Windows a virus scanner that reads it, or the file it replaces, refuses that for a moment.
 fn rename_held(from: &Path, to: &Path) -> io::Result<()> {
     for _ in 0..10 {
         match std::fs::rename(from, to) {
-            Err(e) if cfg!(windows) && e.kind() == ErrorKind::PermissionDenied => std::thread::sleep(Duration::from_millis(50)),
+            Err(e) if cfg!(windows) && held(&e) => std::thread::sleep(Duration::from_millis(50)),
             done => return done,
         }
     }
@@ -391,7 +490,7 @@ fn rename_held(from: &Path, to: &Path) -> io::Result<()> {
 /// The file a write of `path` changes: the target of a link, followed through links, so
 /// that a save keeps a link a link (a write by a temporary file and a rename would replace
 /// the link).
-pub fn written_path(fs: &dyn FileSystem, path: &Path) -> PathBuf {
+pub fn written_path<F: FileSystem + ?Sized>(fs: &F, path: &Path) -> PathBuf {
     let mut at = path.to_path_buf();
     for _ in 0..MAX_LINKS {
         let Some(target) = fs.link_target(&at) else { break };
@@ -502,6 +601,10 @@ impl FileSystem for Native {
         std::fs::rename(from, to)
     }
 
+    fn save(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        save_file(path, bytes)
+    }
+
     fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
         use std::io::Write;
         std::fs::OpenOptions::new().append(true).create(true).open(path)?.write_all(bytes)
@@ -586,7 +689,7 @@ impl FileSystem for Native {
         // Windows flushes only a file opened for writing.
         let file = std::fs::OpenOptions::new().write(true).open(path)?;
         match file.sync_all() {
-            Err(e) if flush_unsupported(&e) => plain_fsync(&file).map_err(|_| e),
+            Err(e) if flush_unsupported(&e) => offered(plain_fsync(&file)),
             done => done,
         }
     }
@@ -596,6 +699,12 @@ impl FileSystem for Native {
 /// FAT mounts, folders on some systems.
 pub fn flush_unsupported(e: &io::Error) -> bool {
     matches!(e.kind(), ErrorKind::Unsupported | ErrorKind::InvalidInput) || (cfg!(unix) && e.raw_os_error() == Some(25))
+}
+
+/// The outcome `done` of a flush: written is all there is where the file system offers none. A disk that fails or is full
+/// is an error.
+fn offered(done: io::Result<()>) -> io::Result<()> {
+    done.or_else(|e| if flush_unsupported(&e) { Ok(()) } else { Err(e) })
 }
 
 /// Apple's `sync_all` is `F_FULLFSYNC`, which shares and external disks may refuse; the
@@ -643,6 +752,8 @@ pub struct MemoryFs {
 /// A change or flush of a [`MemoryFs`] that keeps them ([`MemoryFs::logged`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Call {
+    /// A new file.
+    Create(PathBuf),
     Write(PathBuf),
     Flush(PathBuf),
     Rename(PathBuf, PathBuf),
@@ -650,13 +761,17 @@ pub enum Call {
 }
 
 /// What a power cut after `calls` may take back: the files whose content was not flushed since it was written, and the
-/// folders not flushed since a name in them was given by a rename or removed. For the tests of the order of a save: no
+/// folders not flushed since a name in them was given or removed. For the tests of the order of a save: no
 /// test can cut the power.
 pub fn unflushed(calls: &[Call]) -> BTreeSet<PathBuf> {
     let mut open = BTreeSet::new();
     for call in calls {
         let folder = |path: &Path| path.parent().map(Path::to_path_buf);
         match call {
+            Call::Create(path) => {
+                open.insert(path.clone());
+                open.extend(folder(path));
+            }
             Call::Write(path) => _ = open.insert(path.clone()),
             Call::Flush(path) => _ = open.remove(path),
             Call::Rename(from, to) => {
@@ -666,6 +781,7 @@ pub fn unflushed(calls: &[Call]) -> BTreeSet<PathBuf> {
                     open.remove(to);
                 }
                 open.extend(folder(to));
+                open.extend(folder(from));
             }
             Call::Remove(path) => {
                 open.remove(path);
@@ -725,6 +841,11 @@ impl MemoryFs {
     /// The changes and flushes since the last call of this, of a [`MemoryFs::logged`].
     pub fn calls(&self) -> Vec<Call> {
         self.log.as_ref().map(|log| std::mem::take(&mut *log.lock().unwrap_or_else(|e| e.into_inner()))).unwrap_or_default()
+    }
+
+    /// The call that writes `path`, as it is before.
+    fn written(&self, path: &Path) -> Call {
+        if self.exists(path) { Call::Write(path.to_path_buf()) } else { Call::Create(path.to_path_buf()) }
     }
 
     /// Keeps `call` when `done` succeeded.
@@ -861,12 +982,14 @@ impl FileSystem for MemoryFs {
 
     fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
         self.writes.fetch_add(1, Ordering::Relaxed);
-        self.noted(self.with(|nodes, clock| put(nodes, clock, self.step, path, bytes)), || Call::Write(path.to_path_buf()))
+        let call = self.written(path);
+        self.noted(self.with(|nodes, clock| put(nodes, clock, self.step, path, bytes)), || call)
     }
 
     /// Extends the file in place: the file is not read and written whole for each piece.
     fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
         self.writes.fetch_add(1, Ordering::Relaxed);
+        let call = self.written(path);
         let done = self.with(|nodes, clock| {
             let at = resolve(nodes, path).ok_or_else(|| not_found(path))?;
             match nodes.get_mut(&at) {
@@ -879,7 +1002,7 @@ impl FileSystem for MemoryFs {
                 _ => put(nodes, clock, self.step, path, bytes),
             }
         });
-        self.noted(done, || Call::Write(path.to_path_buf()))
+        self.noted(done, || call)
     }
 
     fn create_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
@@ -890,7 +1013,7 @@ impl FileSystem for MemoryFs {
             self.writes.fetch_add(1, Ordering::Relaxed);
             put(nodes, clock, self.step, path, bytes)
         });
-        self.noted(done, || Call::Write(path.to_path_buf()))
+        self.noted(done, || Call::Create(path.to_path_buf()))
     }
 
     fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {

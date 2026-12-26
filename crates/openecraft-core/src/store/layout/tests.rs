@@ -3492,6 +3492,44 @@ fn a_whole_save_over_a_folder_killed_at_any_step_leaves_the_old_or_the_new_proje
 }
 
 #[test]
+fn a_new_folder_is_on_the_disk_before_its_manifest_makes_it_a_project() {
+    let prj = demo_project();
+    let archive = ProjectFolder::create_in(&(fsys::MemoryFs::shared() as Fs), Path::new("/a/plant"), &prj).unwrap().archive_with(&prj, &ArchiveOptions::default(), Vec::new()).unwrap();
+    for unpacked in [false, true] {
+        let memory = std::sync::Arc::new(fsys::MemoryFs::logged());
+        let fs: Fs = memory.clone();
+        let dir = Path::new("/new/plant");
+        if unpacked {
+            ProjectFolder::unpack_in(&fs, &archive, dir).unwrap();
+        } else {
+            ProjectFolder::create_in(&fs, dir, &prj).unwrap();
+        }
+        let calls = memory.calls();
+        let named = calls.iter().position(|call| matches!(call, fsys::Call::Rename(_, to) if is_manifest(to))).unwrap();
+        // The manifest itself is flushed beside its place; its name in the folder is not yet.
+        assert!(fsys::unflushed(&calls[..named]).iter().all(|open| open == dir), "unpacked: {unpacked}, {:?}", fsys::unflushed(&calls[..named]));
+        assert!(!calls[..named].iter().any(|call| matches!(call, fsys::Call::Create(path) | fsys::Call::Write(path) if is_manifest(path))));
+        assert!(calls[named..].contains(&fsys::Call::Flush("/new".into())), "the name of the folder");
+        assert!(fsys::unflushed(&calls).is_empty(), "unpacked: {unpacked}, {:?}", fsys::unflushed(&calls));
+    }
+}
+
+#[test]
+fn a_save_that_ends_later_says_so() {
+    let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None) });
+    let fs: Fs = crashing.clone();
+    let manifest = PathBuf::from("/told/plant/Plant.oecproj");
+    let mut store = ProjectFolderStore::create_in(&fs, &manifest, &demo_project()).unwrap();
+    let edited = changed_in_many_files(&store.load().unwrap().project);
+    // Before the journal nothing is recorded, after it the save is.
+    for (renames, recorded) in [(0, false), (2, true)] {
+        *crashing.renames_left.lock().unwrap() = Some(renames);
+        let error = store.save_with(&edited, None).unwrap_err();
+        assert_eq!(error.contains("The save is recorded"), recorded, "{error}");
+    }
+}
+
+#[test]
 fn a_whole_save_over_a_folder_flushes_what_it_writes_before_it_takes_its_place() {
     let memory = std::sync::Arc::new(fsys::MemoryFs::logged());
     let fs: Fs = memory.clone();
@@ -3503,7 +3541,8 @@ fn a_whole_save_over_a_folder_flushes_what_it_writes_before_it_takes_its_place()
     let calls = memory.calls();
     let journal = manifest.parent().unwrap().join(fold::JOURNAL);
     let placed = calls.iter().position(|call| matches!(call, fsys::Call::Rename(_, to) if *to == journal)).expect("one step, with a journal");
-    assert!(fsys::unflushed(&calls[..placed]).is_empty(), "the new files before the journal");
+    let save = journal.parent().unwrap();
+    assert!(fsys::unflushed(&calls[..placed]).iter().all(|open| open == save), "the new files before the journal");
     let dropped = calls.iter().position(|call| *call == fsys::Call::Remove(journal.clone())).unwrap();
     assert!(placed < dropped && fsys::unflushed(&calls[..dropped]).is_empty(), "the folders before the journal goes");
     assert!(fsys::unflushed(&calls).is_empty());

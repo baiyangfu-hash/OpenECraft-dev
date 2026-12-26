@@ -361,7 +361,7 @@ pub fn write_new(path: &std::path::Path, prj: &Project, opts: &archive::ArchiveO
     if ext.eq_ignore_ascii_case(archive::ARCHIVE_EXT) {
         return ArchiveStore::write(path, prj, opts, if opts.pdf.is_some() { reports.to_vec() } else { Vec::new() }).map(|_| ());
     }
-    std::fs::write(path, prj.checked_json()?).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
+    crate::fsys::save_file(path, prj.checked_json()?.as_bytes()).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
 }
 
 /// The project a file or folder dropped onto the window opens: a project file
@@ -476,7 +476,7 @@ impl Batch {
         }
         match self.apply_to_file(&bytes, date, pdf)? {
             (changes, Some(new)) => {
-                std::fs::write(file, &new).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
+                crate::fsys::save_file(file, &new).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
                 Ok((changes, Some(Entry::read(path, &new, None))))
             }
             (changes, _) => Ok((changes, None)),

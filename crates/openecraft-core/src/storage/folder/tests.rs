@@ -301,7 +301,8 @@ fn a_save_flushes_its_files_before_the_step_that_needs_them() {
     // The first save: every file and the folders of their names before the index, the index last.
     let calls = fs.calls();
     let named = at(&calls, Call::Rename(tmp_path(&index), index.clone()));
-    assert!(unflushed(&calls[..named]).is_empty(), "{:?}", unflushed(&calls[..named]));
+    // The folder itself: the name the index was written under is about to go.
+    assert!(unflushed(&calls[..named]).iter().all(|open| open == dir), "{:?}", unflushed(&calls[..named]));
     for folder in ["pages", "data", "files", ""] {
         let first = calls[..named].iter().position(|call| *call == Call::Flush(dir.join(folder)));
         assert!(first.is_some(), "the folder '{folder}' before the index");
@@ -330,6 +331,84 @@ fn a_save_flushes_its_files_before_the_step_that_needs_them() {
     let calls = fs.calls();
     let placed = calls.iter().position(|call| matches!(call, Call::Rename(..))).unwrap();
     assert!(unflushed(&calls[..placed]).iter().all(|open| open == dir) && unflushed(&calls).is_empty());
+}
+
+/// Files in memory whose file `.1` is held by another program: neither renamed over nor removed.
+#[derive(Debug)]
+struct Held(fsys::MemoryFs, std::sync::Mutex<String>);
+
+impl Held {
+    fn free(&self, path: &Path) -> std::io::Result<()> {
+        let held = self.1.lock().unwrap();
+        if !held.is_empty() && path.ends_with(&*held) { Err(std::io::ErrorKind::PermissionDenied.into()) } else { Ok(()) }
+    }
+}
+
+impl FileSystem for Held {
+    fn read(&self, path: &Path) -> std::io::Result<Vec<u8>> {
+        self.0.read(path)
+    }
+    fn write(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.0.write(path, bytes)
+    }
+    fn create_new(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.0.create_new(path, bytes)
+    }
+    fn rename(&self, from: &Path, to: &Path) -> std::io::Result<()> {
+        self.free(to).and_then(|()| self.0.rename(from, to))
+    }
+    fn remove_file(&self, path: &Path) -> std::io::Result<()> {
+        self.free(path).and_then(|()| self.0.remove_file(path))
+    }
+    fn remove_dir(&self, path: &Path) -> std::io::Result<()> {
+        self.0.remove_dir(path)
+    }
+    fn create_dir_all(&self, path: &Path) -> std::io::Result<()> {
+        self.0.create_dir_all(path)
+    }
+    fn list(&self, dir: &Path) -> std::io::Result<Vec<fsys::Entry>> {
+        self.0.list(dir)
+    }
+    fn stat(&self, path: &Path) -> std::io::Result<fsys::Stat> {
+        self.0.stat(path)
+    }
+    fn flush(&self, path: &Path) -> std::io::Result<()> {
+        self.0.flush(path)
+    }
+    fn canonicalize(&self, path: &Path) -> std::io::Result<PathBuf> {
+        self.0.canonicalize(path)
+    }
+}
+
+#[test]
+fn a_save_taken_back_is_not_finished_by_a_later_access() {
+    let old = with_document();
+    let mut new = old.clone();
+    new.info.name = "New".into();
+    new.pages[0].description = "New".into();
+    let id = new.new_id();
+    new.pages.push(Page::new(id, "9", "Added", PageKind::Schematic));
+    let gone = new.pages.remove(1).id;
+    for held in [format!("pages/{}.json", new.pages[0].id), format!("pages/{gone}.json"), "p.oecp".into()] {
+        for take in [false, true] {
+            let (fs, index) = (Held(fsys::MemoryFs::new(), Default::default()), Path::new("/data/p.oecp"));
+            write_in(&fs, index, &split(&old).unwrap()).unwrap();
+            *fs.1.lock().unwrap() = held.clone();
+            let mut tracked = None;
+            assert!(save_tracked_in(&fs, index, &new, &mut tracked).is_err(), "{held}");
+            assert!(fs.exists(Path::new("/data").join(JOURNAL).as_path()), "{held}: recorded");
+            if take {
+                take_back(&fs, index, &old).unwrap();
+            }
+            // The other program lets the file go; the next start reads the project.
+            fs.1.lock().unwrap().clear();
+            let (read, _) = open_in(&fs, index).unwrap();
+            assert!(read == if take { old.clone() } else { new.clone() }, "{held}, taken back: {take}");
+            assert!(!fs.exists(Path::new("/data").join(JOURNAL).as_path()));
+            let files = if take { split(&old) } else { split(&new) }.unwrap();
+            assert!(read_in(&fs, index).unwrap() == files, "{held}, taken back: {take}");
+        }
+    }
 }
 
 #[test]

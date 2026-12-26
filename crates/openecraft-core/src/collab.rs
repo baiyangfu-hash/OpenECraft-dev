@@ -63,7 +63,7 @@ use openecraft_i18n::tr_const;
 pub use openecraft_parts::access::{Access, Grant, Identity, Policy, Right, Settings, Subject, SERVER};
 use openecraft_parts::api::encode_component;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 pub mod folders;
@@ -125,9 +125,9 @@ pub struct ServerInfo {
     /// The server has a web page (`--web`).
     pub web: bool,
     /// For administrators: the projects the server could not open at its start (damaged, or of a newer
-    /// format). It left their files as they are; its log names the reasons.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub skipped: Vec<String>,
+    /// format). It left their files as they are. Name → reason.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub skipped: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

@@ -919,7 +919,7 @@ async fn only_administrators_are_told_the_projects_that_could_not_be_opened() {
     state.server.lock().unwrap().store = Store::open(&dir).unwrap();
     let app = router(state);
     let tokens = sign_in(&app, &[("vic", Some(ProjectRole::Viewer), &[])]).await;
-    let skipped = |text: String| serde_json::from_str::<ServerInfo>(&text).unwrap().skipped;
+    let skipped = |text: String| serde_json::from_str::<ServerInfo>(&text).unwrap().skipped.into_keys().collect::<Vec<_>>();
     assert_eq!(skipped(get(&app, "/api/v1/info", Some(TOKEN)).await.2), ["Broken"]);
     for token in [Some(tokens[0].as_str()), None] {
         assert!(skipped(get(&app, "/api/v1/info", token).await.2).is_empty());

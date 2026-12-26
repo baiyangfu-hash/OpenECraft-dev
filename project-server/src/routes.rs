@@ -510,7 +510,7 @@ async fn info(State(state): State<AppState>, headers: HeaderMap) -> Json<ServerI
             _ => None,
         };
         if caller.may(SERVER, ProjectRight::Administer) {
-            info.skipped = server.store.skipped().to_vec();
+            info.skipped = server.store.skipped().clone();
         }
         info.access = caller.access;
     }

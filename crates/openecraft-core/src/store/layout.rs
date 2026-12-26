@@ -1552,7 +1552,7 @@ impl ProjectFolder {
     /// was read stays as it is (counted in `foreign`): the project lacks its changes
     /// until it is read again. The files of a folder that holds a project take their places as one
     /// step, as those of a commit do ([`ProjectFolder::commit`]), under a lease staged in its fence
-    /// and only while it is fresh; those of a new folder are written one by one, the manifest last.
+    /// and only while it is fresh; those of a new folder are written one by one and flushed, the manifest last.
     pub fn save(&self, prj: &Project) -> Result<Saved, String> {
         self.save_with(prj, None)
     }
@@ -1567,7 +1567,12 @@ impl ProjectFolder {
             writer.client = prj.client;
             self.give_after(writer, &touched, &result);
         }
-        result.map_err(|stopped| stopped.error)
+        result.map_err(|stopped| self.told(stopped))
+    }
+
+    /// Why a save or commit stopped, for the user. The host of a share finishes its steps itself.
+    fn told(&self, stopped: fold::Stopped) -> String {
+        if self.lease.is_some() { stopped.error } else { stopped.message() }
     }
 
     /// [`ProjectFolder::give`] after the step of a save or commit that ended with `result`: one that
@@ -1611,11 +1616,11 @@ impl ProjectFolder {
         prj.sync_device_ids();
         prj.format = prj.file_format();
         let (dir, fs) = (self.dir(), &*self.fs);
-        // A folder without a project has nothing to keep whole.
-        let over = fs.is_file(&self.manifest_path) || fs.is_file(&dir.join(INDEX_FILE));
         // The files of the project there now; a link that leads out of the folder is refused before anything is written.
         refuse_linked_manifest(fs, &self.manifest_path)?;
         let there = listed_project_files(fs, dir, &self.named())?;
+        // A folder without a project has nothing to keep whole.
+        let over = !there.is_empty() || fs.is_file(&self.manifest_path) || fs.is_file(&dir.join(INDEX_FILE));
         // shortcut: a folder this process did not read is taken as it is now, so a save over it keeps nothing of others
         let mut seen = self.step();
         // The files of the step finished are no other program's.
@@ -1746,10 +1751,7 @@ impl ProjectFolder {
         if over {
             writes.extend(manifest);
         } else {
-            // The manifest makes it a project folder: last.
-            for (rel, content) in writes.drain(..).chain(manifest) {
-                write_atomic(fs, &dir.join(rel), &content)?;
-            }
+            write_new_folder(fs, dir, &std::mem::take(&mut writes), manifest.as_ref())?;
         }
         saved.changed += gone.len();
         let seen = self.put_in_place(Places { under, backed, writes, written, gone, record }, seen, &fold::Retry::default())?;
@@ -1778,7 +1780,7 @@ impl ProjectFolder {
     /// removed to `writer` as a revision line (`store::history`), under the client number the
     /// writer has; none writes no line.
     pub fn commit_with(&self, changes: &Changeset, writer: Option<&mut Writer>) -> Result<Saved, String> {
-        self.commit_folded(changes, None, &fold::Retry::default(), writer).map_err(|stopped| stopped.error)
+        self.commit_folded(changes, None, &fold::Retry::default(), writer).map_err(|stopped| self.told(stopped))
     }
 
     /// [`ProjectFolder::commit_with`] of a fold of the operation journal: with `seq`, the last
@@ -2161,22 +2163,18 @@ impl ProjectFolder {
         if fs.list(dir).is_ok_and(|found| !found.is_empty()) {
             return Err(tr_fmt!("The folder {} is not empty: a project folder needs a folder of its own", dir.display()));
         }
-        make_dir(&**fs, dir)?;
         let manifest_path = dir.join(&manifest);
-        // The manifest last: a folder without one is no project yet.
-        for (name, content) in entries.iter().filter(|(n, _)| *n != manifest && in_folder(n)) {
-            write_atomic(&**fs, &dir.join(name), content)?;
-        }
-        if let Some((_, content)) = entries.iter().find(|(n, _)| *n == manifest) {
-            write_atomic(&**fs, &manifest_path, content)?;
-        }
+        // Each name once: the last counts.
+        let files: BTreeMap<&String, &Vec<u8>> = entries.iter().filter(|(n, _)| *n != manifest && in_folder(n)).map(|(name, content)| (name, content)).collect();
+        let files: Vec<(String, Vec<u8>)> = files.into_iter().map(|(name, content)| (name.clone(), content.clone())).collect();
+        write_new_folder(&**fs, dir, &files, entries.iter().find(|(n, _)| *n == manifest))?;
         Ok((ProjectFolder::open_in(fs, &manifest_path)?, conv))
     }
 
     /// Writes the project as a project file (`.oec`), the exchange and git format.
     pub fn export(&self, file: &Path) -> Result<(), String> {
         let json = self.peek()?.project.checked_json()?;
-        self.fs.write(file, json.as_bytes()).map_err(|e| tr_fmt!("Cannot write {}: {}", file.display(), io_error(&e)))
+        self.fs.save(file, json.as_bytes()).map_err(|e| tr_fmt!("Cannot write {}: {}", file.display(), io_error(&e)))
     }
 }
 
@@ -2874,6 +2872,26 @@ fn write_atomic(fs: &dyn FileSystem, path: &Path, content: &[u8]) -> Result<(), 
         make_dir(fs, parent)?;
     }
     fs.write_atomic(path, content).map_err(|e| cannot_write(path, &e))
+}
+
+/// Writes `files` into the folder `dir`, which holds no project, then its manifest, which makes it one: each file and
+/// the folders are flushed before the manifest is written, the manifest and the folders above after it.
+fn write_new_folder(fs: &dyn FileSystem, dir: &Path, files: &[(String, Vec<u8>)], manifest: Option<&(String, Vec<u8>)>) -> Result<(), String> {
+    let paths: Vec<(PathBuf, &Vec<u8>)> = files.iter().map(|(rel, content)| (fsys::written_path(fs, &dir.join(rel)), content)).collect();
+    let folders: BTreeSet<PathBuf> = paths.iter().filter_map(|(path, _)| path.parent().map(Path::to_path_buf)).collect();
+    make_dir(fs, dir)?;
+    for folder in &folders {
+        make_dir(fs, folder)?;
+    }
+    let written = crate::parallel::par_map(&paths, |(path, content)| fs.write(path, content).and_then(|()| fs.flush(path)).map_err(|e| cannot_write(path, &e)));
+    written.into_iter().collect::<Result<Vec<()>, String>>()?;
+    fsys::flush_folders(fs, dir, folders);
+    if let Some((rel, content)) = manifest {
+        let path = dir.join(rel);
+        fs.save(&path, content).map_err(|e| cannot_write(&path, &e))?;
+    }
+    fsys::flush_above(fs, dir);
+    Ok(())
 }
 
 fn make_dir(fs: &dyn FileSystem, dir: &Path) -> Result<(), String> {

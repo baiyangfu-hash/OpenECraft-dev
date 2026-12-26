@@ -548,6 +548,12 @@ impl FolderStore {
         result
     }
 
+    /// Takes back a save of the project of `index` that failed: the folder holds `prj`, the project before it,
+    /// and nothing finishes that save later.
+    pub fn take_back(index: &Path, prj: &Project) -> Result<(), String> {
+        folder::take_back(&fsys::Native, index, prj)
+    }
+
     /// The project as [`ProjectStore::load`] reads it, without remembering its files for a save:
     /// for tools that only read.
     pub fn peek(&self) -> Result<Loaded, String> {

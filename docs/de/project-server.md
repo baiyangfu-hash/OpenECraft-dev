@@ -76,7 +76,7 @@ Als Container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
 - **Projekte, die der Server nicht öffnen kann:** Ein Projekt, dessen Dateien beschädigt sind oder ein
   neueres Dateiformat haben, wird beim Start übersprungen: Der Server lässt seine Dateien, wie sie
   sind, hält seinen Namen belegt, schreibt den Grund in sein Protokoll und stellt die anderen
-  Projekte bereit. Administratoren sehen die Namen in der *Übersicht* der Webseite. Stellen Sie
+  Projekte bereit. Administratoren sehen die Namen und die Gründe in der *Übersicht* der Webseite. Stellen Sie
   die Dateien aus einer Sicherung wieder her und starten Sie den Server neu. Kann
   `folders.json` nicht gelesen werden, liegen alle Projekte auf der obersten Ebene, und der Server
   lehnt Änderungen der Ordner ab, bis die Datei wiederhergestellt oder entfernt und der Server

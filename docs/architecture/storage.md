@@ -909,17 +909,24 @@ The other ways to write a project:
 
 - **A whole save over a project folder** (a command of the command line on a folder no program hosts, Save as over a
   folder, reorganize) takes the same step as a commit, under the lease of a share in its fence.
-- **A new project folder** gets its files one by one, not flushed, the manifest last: a crash leaves a folder that is
-  no project yet, a power cut soon after can lose the copy, never the project it was made from.
+- **A new project folder** (also one unpacked from an archive) gets its files one by one; they and their folders are
+  flushed before the manifest is written, which makes it a project: a crash leaves a folder that is no project yet.
 - **A split project** (`.oecp`, also each project of the project server) has a save journal of its own, `.oecp-save`,
   with the same order of flushes (`storage/folder`). The server flushes the project and its state file before
-  it confirms a save.
-- **A project file** (`.oec`) is written beside its place, flushed and renamed (`fsys::save_file`); only in a folder
-  that takes no new file is it written in place.
+  it confirms a save, and takes a save back that failed after its journal, so that a change it refused does not come
+  back with the next start; a crash while it takes one back can leave files of both.
+- **A project file** (`.oec`) and an archive (`.oecz`) are written beside their place, flushed and renamed
+  (`fsys::save_file`). A file whose owner or group cannot be given to a new file, or that cannot be renamed over, is
+  written in place, while the new content stays beside it until it is on the disk; a crash then can leave the project
+  file damaged with the new content beside it (`<file>.<16 digits>.tmp`). In a folder that takes no new file it is
+  written in place without that.
 
 Not flushed: the daily backup of a folder on a local disk, the copies made before an upgrade or a reorganize, the
-revision lines of library items in `history/` and `.cache/`; a power cut can cost the last of them, not the project. The order of the flushes is tested, a real power cut is not. Windows cannot
-flush a folder: there the last save may be missing after a power cut, still as a whole. What can still damage a project is outside the software: a failing disk, a share that reports a write as
+revision lines of library items in `history/` and `.cache/`; a power cut can cost the last of them, not the project.
+A file system that offers no flush (some network shares) gets the files written without one. An access list set on a
+project file itself is not kept (Windows, untested); that of its folder counts. The order of the flushes is tested, a
+real power cut is not. Windows cannot flush a folder: there the last save may be missing after a power cut, still as a
+whole. What can still damage a project is outside the software: a failing disk, a share that reports a write as
 done before it is, a bad text merge, or a project copied while it is open. Against these:
 
 - **Integrity check on open:** the hashes of the files against the index, a parse of every file read, and the

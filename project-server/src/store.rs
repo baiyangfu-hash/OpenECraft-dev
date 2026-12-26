@@ -67,19 +67,19 @@ pub struct Store {
     /// The files of each project as they were written: a save writes what changed.
     tracked: BTreeMap<String, Option<Tracked>>,
     /// Projects found at start that could not be read (damaged, or of a newer format): left alone on
-    /// disk, their names stay taken.
-    skipped: Vec<String>,
+    /// disk, their names stay taken. With the reason.
+    skipped: BTreeMap<String, String>,
     /// The folders and the folder of each project.
     folders: Folders,
-    /// Why the file of the folders could not be read: it is not written over.
-    folders_unread: Option<String>,
+    /// The file of the folders could not be read: it is not written over.
+    folders_unread: bool,
 }
 
 impl Store {
     /// A store that is not persisted (tests).
     #[cfg(test)]
     pub fn in_memory() -> Store {
-        Store { dir: None, projects: BTreeMap::new(), past: BTreeMap::new(), tracked: BTreeMap::new(), skipped: Vec::new(), folders: Folders::default(), folders_unread: None }
+        Store { dir: None, projects: BTreeMap::new(), past: BTreeMap::new(), tracked: BTreeMap::new(), skipped: BTreeMap::new(), folders: Folders::default(), folders_unread: false }
     }
 
     /// Opens (and creates) the data directory and loads its projects. Project files
@@ -114,7 +114,7 @@ impl Store {
         }
         let mut projects = BTreeMap::new();
         let mut tracked = BTreeMap::new();
-        let mut skipped = Vec::new();
+        let mut skipped = BTreeMap::new();
         for (name, old) in found {
             match load(dir, &name, old) {
                 Ok((entry, files)) => {
@@ -124,7 +124,7 @@ impl Store {
                 // One project that cannot be read is no reason to serve none.
                 Err(e) => {
                     log::error!("skipping project {name}, its files are left as they are: {e}");
-                    skipped.push(name);
+                    skipped.insert(name, e);
                 }
             }
         }
@@ -135,18 +135,18 @@ impl Store {
             Err(e) => Err(e.to_string()),
         };
         // The folders only sort the projects, access rights name the projects themselves.
-        let folders_unread = read.as_ref().err().map(|e| format!("{} could not be read when the server started ({e}): restore or remove the file and start the server again", file.display()));
-        if let Some(e) = &folders_unread {
-            log::error!("all projects are shown at the top level and the folders cannot be changed: {e}");
+        let folders_unread = read.is_err();
+        if let Err(e) = &read {
+            log::error!("all projects are shown at the top level and the folders cannot be changed: {} could not be read ({e}); restore or remove the file and start the server again", file.display());
         }
         let folders = read.unwrap_or_default();
         // A skipped project keeps its place for the version that reads it.
-        let folders = folders.tidy(|name| projects.contains_key(name) || skipped.iter().any(|s| s == name));
+        let folders = folders.tidy(|name| projects.contains_key(name) || skipped.contains_key(name));
         Ok(Store { dir: Some(dir.to_path_buf()), projects, past: BTreeMap::new(), tracked, skipped, folders, folders_unread })
     }
 
-    /// The projects found at start that could not be read: their files are left as they are.
-    pub fn skipped(&self) -> &[String] {
+    /// The projects found at start that could not be read, with the reason: their files are left as they are.
+    pub fn skipped(&self) -> &BTreeMap<String, String> {
         &self.skipped
     }
 
@@ -158,8 +158,8 @@ impl Store {
     /// Replaces the folders: in memory only if writing their file succeeded. Refused when the file
     /// could not be read at the start.
     pub fn set_folders(&mut self, folders: Folders) -> io::Result<()> {
-        if let Some(e) = &self.folders_unread {
-            return Err(io::Error::other(e.clone()));
+        if self.folders_unread {
+            return Err(io::Error::other("the folders cannot be changed: the server could not read them when it started, its log names the reason"));
         }
         if let Some(dir) = &self.dir {
             write(&fsys::Native, &dir.join(tree::FILE), &serde_json::to_string_pretty(&folders).map_err(io::Error::other)?)?;
@@ -184,7 +184,7 @@ impl Store {
     /// the same file on Windows and macOS.
     pub fn taken(&self, name: &str) -> Option<&str> {
         let key = name_key(name);
-        self.projects.keys().chain(&self.skipped).find(|n| name_key(n) == key).map(String::as_str)
+        self.projects.keys().chain(self.skipped.keys()).find(|n| name_key(n) == key).map(String::as_str)
     }
 
     /// Stores `entry` under `name`: in memory only if writing the files succeeded. The files are
@@ -213,13 +213,30 @@ impl Store {
                 Err(e) => {
                     log::warn!("{e}; the files are replaced by the project of the server");
                     *files = None;
-                    FolderStore::save_to(&path, &entry.project, files).map_err(io::Error::other)?;
+                    if let Err(e) = FolderStore::save_to(&path, &entry.project, files) {
+                        self.take_back(&path, name);
+                        return Err(io::Error::other(e));
+                    }
                 }
             }
-            write_state(dir, name, &entry)?;
+            if let Err(e) = write_state(dir, name, &entry) {
+                self.take_back(&path, name);
+                return Err(e);
+            }
         }
         self.projects.insert(name.to_string(), entry);
         Ok(())
+    }
+
+    /// After a save of `name` that failed: the files hold the project of before again, so that a change that was
+    /// refused does not come back with the next start.
+    fn take_back(&mut self, path: &Path, name: &str) {
+        self.tracked.remove(name);
+        let Some(old) = self.projects.get_mut(name) else { return };
+        match FolderStore::take_back(path, &old.project) {
+            Ok(()) => old.format = old.project.file_format(),
+            Err(e) => log::error!("a refused change of {name} may be in its files when the server starts again: {e}"),
+        }
     }
 
     /// Adds a new project of `user` (the caller checks that the name is free); `now`
@@ -228,7 +245,7 @@ impl Store {
     pub fn create(&mut self, name: &str, mut project: Project, user: &str, now: u64, from: Option<CopySource>) -> io::Result<()> {
         refuse_newer(&project)?;
         // The files of a skipped project are not written over (nor removed when that fails).
-        if let Some(other) = self.skipped.iter().find(|n| name_key(n) == name_key(name)) {
+        if let Some(other) = self.skipped.keys().find(|n| name_key(n) == name_key(name)) {
             return Err(io::Error::new(io::ErrorKind::AlreadyExists, format!("{other} is a project on disk that the server could not open")));
         }
         project.normalize();

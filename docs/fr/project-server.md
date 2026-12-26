@@ -73,7 +73,7 @@ En conteneur : `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
 - **Projets que le serveur ne peut pas ouvrir :** un projet dont les fichiers sont endommagés, ou d'un
   format de fichier plus récent, est ignoré au démarrage : le serveur laisse ses fichiers tels
   quels, garde son nom occupé, écrit la raison dans son journal et sert les autres projets.
-  Les administrateurs voient les noms dans la *Vue d'ensemble* de la page web. Restaurez les
+  Les administrateurs voient les noms et les raisons dans la *Vue d'ensemble* de la page web. Restaurez les
   fichiers depuis une sauvegarde et redémarrez le serveur. Si `folders.json` ne peut pas
   être lu, tous les projets sont au niveau supérieur et le serveur refuse les modifications des
   dossiers jusqu'à ce que le fichier soit restauré ou supprimé et le serveur redémarré ; les

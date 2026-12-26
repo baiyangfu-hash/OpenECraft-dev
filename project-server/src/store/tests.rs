@@ -322,10 +322,11 @@ fn a_damaged_project_is_skipped_with_its_files_as_they_are_and_the_others_are_se
 
     let mut store = Store::open(&dir).unwrap();
     assert_eq!(store.projects.keys().collect::<Vec<_>>(), ["Good"]);
-    assert_eq!(store.skipped(), ["Index", "Legacy", "Lost", "Page", "State"]);
+    assert_eq!(store.skipped().keys().collect::<Vec<_>>(), ["Index", "Legacy", "Lost", "Page", "State"]);
+    assert!(store.skipped().values().all(|why| !why.is_empty()));
     // A skipped project keeps its folder, its name and its files, also from a new project of its name.
     assert_eq!(store.folders().of("State"), "Secret");
-    for name in store.skipped().to_vec() {
+    for name in store.skipped().keys().cloned().collect::<Vec<_>>() {
         assert_eq!(store.taken(&name.to_lowercase()), Some(name.as_str()));
         assert_eq!(store.create(&name, Project::default(), "ben", 200, None).unwrap_err().kind(), io::ErrorKind::AlreadyExists);
     }
@@ -350,11 +351,34 @@ fn damaged_folders_are_not_written_over_and_the_projects_are_served() {
     let mut folders = Folders::default();
     folders.create("New").unwrap();
     let err = store.set_folders(folders).unwrap_err().to_string();
-    assert!(err.contains(tree::FILE) && err.contains("could not be read"), "{err}");
+    // Told to every user who may sort the projects: without the paths of the server.
+    assert!(err.contains("could not read them") && !err.contains(dir.to_str().unwrap()), "{err}");
     assert!(store.folders().list().is_empty());
     store.create("Other", Project::default(), "anna", 100, None).unwrap();
     store.delete("Plant").unwrap();
     assert_eq!(std::fs::read_to_string(dir.join(tree::FILE)).unwrap(), damaged);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_refused_save_does_not_come_back_with_the_next_start() {
+    let dir = temp_dir("refused");
+    let mut store = Store::open(&dir).unwrap();
+    store.create("Plant", Project::default(), "anna", 100, None).unwrap();
+    // The project is written, its state file is not: a folder is in its place.
+    let (state, kept) = (state_file(&dir, "Plant"), dir.join("kept"));
+    std::fs::rename(&state, &kept).unwrap();
+    std::fs::create_dir_all(state.join("x")).unwrap();
+    let changed = Project { info: openecraft_core::model::ProjectInfo { name: "Refused".into(), ..Default::default() }, ..Default::default() };
+    assert!(store.save("Plant", changed.clone(), "anna", 200).is_err());
+    std::fs::remove_dir_all(&state).unwrap();
+    std::fs::rename(&kept, &state).unwrap();
+    let again = Store::open(&dir).unwrap();
+    let entry = again.get("Plant").unwrap();
+    assert_eq!((entry.revision, &entry.project.info.name), (1, &Project::default().info.name));
+    // The server that refused it goes on and takes it the next time.
+    assert_eq!(store.save("Plant", changed, "anna", 300).unwrap(), 2);
+    assert_eq!(Store::open(&dir).unwrap().get("Plant").unwrap().project.info.name, "Refused");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -365,7 +389,8 @@ fn a_state_file_is_flushed_before_it_takes_its_place() {
     write(&fs, Path::new("/data/Plant.state.json"), "{}").unwrap();
     let calls = fs.calls();
     let placed = calls.iter().position(|call| matches!(call, fsys::Call::Rename(..))).unwrap();
-    assert!(fsys::unflushed(&calls[..placed]).is_empty() && fsys::unflushed(&calls).is_empty(), "{calls:?}");
+    // Its content; the name it was written under is about to go.
+    assert!(fsys::unflushed(&calls[..placed]).iter().all(|open| open == Path::new("/data")) && fsys::unflushed(&calls).is_empty(), "{calls:?}");
 }
 
 #[test]

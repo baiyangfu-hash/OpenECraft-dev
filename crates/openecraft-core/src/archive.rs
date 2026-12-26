@@ -134,7 +134,7 @@ pub fn keep_bytes(path: &std::path::Path, bytes: &[u8], from: FileFormat) -> Res
 fn keep_bytes_in(fs: &dyn crate::fsys::FileSystem, path: &std::path::Path, bytes: &[u8], from: FileFormat) -> Result<std::path::PathBuf, String> {
     let backup = backup_path_in(fs, path, from, bytes);
     if !fs.exists(&backup) {
-        fs.write(&backup, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", backup.display(), openecraft_i18n::io_error(&e)))?;
+        fs.save(&backup, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", backup.display(), openecraft_i18n::io_error(&e)))?;
     }
     Ok(backup)
 }

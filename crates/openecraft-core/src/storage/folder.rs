@@ -607,6 +607,21 @@ pub(crate) fn write_in(fs: &dyn FileSystem, index: &Path, files: &Files) -> Resu
     for path in left {
         let _ = fs.remove_file(&path);
     }
+    hold(fs, index, files, &listed)
+}
+
+/// Takes back a save of the project of `index` that failed, also one its journal has recorded: the folder holds
+/// `prj` again, and no later access finishes that save. Not safe against a crash of its own: that can leave files of both.
+pub(crate) fn take_back(fs: &dyn FileSystem, index: &Path, prj: &Project) -> Result<(), String> {
+    let (listed, _) = list(fs, index)?;
+    // The files the save has staged stay until its journal is gone: without them it would count as finished.
+    hold(fs, index, &split_in(prj, &|name| fs.is_file(&file_path(folder(index), index, name)))?, &listed)?;
+    drop_journal(fs, folder(index), &folder(index).join(JOURNAL))
+}
+
+/// Makes the folder of the index file, which holds the files `listed`, hold exactly `files`.
+fn hold(fs: &dyn FileSystem, index: &Path, files: &Files, listed: &[Listed]) -> Result<usize, String> {
+    let dir = folder(index);
     let on_disk: BTreeMap<&str, &Listed> = listed.iter().map(|file| (file.name.as_str(), file)).collect();
     let differs = |(name, content): &(&String, &Vec<u8>)| match on_disk.get(name.as_str()) {
         None => true,
@@ -782,15 +797,12 @@ fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])
             fs.write(&path, content).and_then(|()| fs.flush(&path)).map_err(|e| cannot_write(&path, &e))
         };
         par_map(&first, put).into_iter().collect::<Result<Vec<()>, String>>()?;
-        flush_folders(fs, dir, &folders);
+        fsys::flush_folders(fs, dir, folders);
         for (name, content) in last {
             let path = placed(fs, dir, index, name);
             fsys::write_durable(fs, &path, content).map_err(|e| cannot_write(&path, &e))?;
         }
-        // The name of the folder itself, which may be new.
-        if let Some(parent) = dir.parent().filter(|parent| !parent.as_os_str().is_empty()) {
-            let _ = fs.flush(parent);
-        }
+        fsys::flush_above(fs, dir);
         return drop_journal(fs, dir, &journal);
     }
     // Next to their places first: the project stays as it was until all are written.
@@ -808,6 +820,8 @@ fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])
     // One file needs no journal: it takes its place in one step.
     let journal = (writes.len() + removes.len() > 1).then(|| dir.join(JOURNAL));
     if let Some(path) = &journal {
+        // The names of the new files too: the journal counts on them.
+        fsys::flush_folders(fs, dir, folders);
         let entry = Journal { index: index.file_name().unwrap_or_default().to_string_lossy().into_owned(), new: false, write: writes.iter().map(|(name, _)| name.to_string()).collect(), remove: removes.to_vec() };
         fsys::write_durable(fs, path, &serde_json::to_vec(&entry).unwrap_or_default()).map_err(|e| cannot_write(path, &e))?;
     }
@@ -820,7 +834,7 @@ fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])
 fn apply(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[&str], removes: &[String]) -> Result<(), String> {
     let place = |name: &&str| {
         let path = placed(fs, dir, index, name);
-        match fs.rename(&tmp_path(&path), &path) {
+        match patient(|| fs.rename(&tmp_path(&path), &path)) {
             // Moved before the crash.
             Err(e) if e.kind() == std::io::ErrorKind::NotFound && fs.exists(&path) => Ok(()),
             result => result.map_err(|e| cannot_write(&path, &e)),
@@ -830,24 +844,26 @@ fn apply(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[&str], removes
     par_map(&first, place).into_iter().collect::<Result<Vec<()>, String>>()?;
     for name in removes {
         let path = file_path(dir, index, name);
-        match fs.remove_file(&path) {
+        match patient(|| fs.remove_file(&path)) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(cannot_write(&path, &e)),
             _ => {}
         }
     }
     last.iter().try_for_each(place)?;
     let changed = writes.iter().map(|name| placed(fs, dir, index, name)).chain(removes.iter().map(|name| file_path(dir, index, name)));
-    flush_folders(fs, dir, &changed.filter_map(|path| path.parent().map(Path::to_path_buf)).collect());
+    fsys::flush_folders(fs, dir, changed.filter_map(|path| path.parent().map(Path::to_path_buf)));
     Ok(())
 }
 
-/// Flushes `folders` and those above them in `dir`, which may be new too. A failure costs only the
-/// durability of the names in them against a power cut, never the save.
-fn flush_folders(fs: &dyn FileSystem, dir: &Path, folders: &BTreeSet<PathBuf>) {
-    let above = folders.iter().flat_map(|folder| folder.ancestors().take_while(|above| above.starts_with(dir)));
-    for folder in folders.iter().map(PathBuf::as_path).chain(above).collect::<BTreeSet<_>>() {
-        let _ = fs.flush(folder);
+/// Runs `f` again while another program holds the file (a virus scanner, a sync client), for about 0.6 s.
+fn patient(mut f: impl FnMut() -> std::io::Result<()>) -> std::io::Result<()> {
+    for wait in [20, 40, 80, 160, 320] {
+        match f() {
+            Err(e) if fsys::held(&e) => std::thread::sleep(std::time::Duration::from_millis(wait)),
+            done => return done,
+        }
     }
+    f()
 }
 
 /// Finishes a save that a crash stopped after its files were written.
@@ -880,7 +896,11 @@ fn recover(fs: &dyn FileSystem, index: &Path) -> Result<(), String> {
 /// Removes the journal of a save that is in place. A power cut must not bring it back: it would
 /// remove files that a later save writes.
 fn drop_journal(fs: &dyn FileSystem, dir: &Path, path: &Path) -> Result<(), String> {
-    fs.remove_file(path).map_err(|e| cannot_write(path, &e))?;
+    match patient(|| fs.remove_file(path)) {
+        // Another program finished the save meanwhile.
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(cannot_write(path, &e)),
+        _ => {}
+    }
     let _ = fs.flush(dir);
     Ok(())
 }
