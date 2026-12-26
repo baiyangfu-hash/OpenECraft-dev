@@ -2,6 +2,7 @@
 //! that share no history pair, and what of a pair is compared. Here is only the data; the pairing is
 //! `openecraft_core::compare::matching`.
 
+use super::properties::ObjectClass;
 use serde::{Deserialize, Serialize};
 
 /// The library kind.
@@ -27,6 +28,17 @@ impl Compared {
     /// device.
     pub fn has_parent(self) -> bool {
         matches!(self, Compared::Device | Compared::Function)
+    }
+
+    /// The class of its objects, at which the matching keys are read.
+    pub fn class(self) -> ObjectClass {
+        match self {
+            Compared::Page => ObjectClass::Page,
+            Compared::Device => ObjectClass::Device,
+            Compared::Function => ObjectClass::Function,
+            Compared::Cable => ObjectClass::Cable,
+            Compared::Part => ObjectClass::Part,
+        }
     }
 }
 

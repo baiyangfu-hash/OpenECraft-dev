@@ -103,8 +103,8 @@ pub fn check_scheme(prj: &Project, scheme: &ComparisonScheme) -> Result<(), Stri
     check(prj, prj, scheme)
 }
 
-/// Refuses a scheme with a kind twice, a kind without a key, a key within nothing, a format that cannot be read or a
-/// property neither project knows.
+/// Refuses a scheme with a kind twice, a kind without a key, a key within nothing, a format that cannot be read or that
+/// neither project can compute, or a property neither project knows.
 fn check(a: &Project, b: &Project, scheme: &ComparisonScheme) -> Result<(), String> {
     for (i, rule) in scheme.kinds.iter().enumerate() {
         let kind = tr(title(rule.kind));
@@ -115,7 +115,10 @@ fn check(a: &Project, b: &Project, scheme: &ComparisonScheme) -> Result<(), Stri
             return Err(tr_fmt!("The comparison scheme {} has no usable matching key for the kind {}", scheme.name, kind));
         }
         for key in &rule.keys {
-            block_format::parse(&key.format).map_err(|e| block_format::describe(&key.format, &e))?;
+            let errors = |prj: &Project| block_format::check(prj, rule.kind.class(), &key.format).errors;
+            if let Some(e) = errors(a).into_iter().next().filter(|_| !errors(b).is_empty()) {
+                return Err(e);
+            }
         }
         if let Some(p) = rule.properties.iter().find(|p| properties::def(a, p).is_none() && properties::def(b, p).is_none()) {
             return Err(tr_fmt!("Unknown property: {}", p));

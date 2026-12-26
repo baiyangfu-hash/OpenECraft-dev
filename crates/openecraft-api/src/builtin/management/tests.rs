@@ -584,6 +584,7 @@ fn a_comparison_scheme_of_the_project_is_defined_used_and_removed() {
         (json!({ "name": "Q", "kinds": [{ "kind": "cable", "keys": [] }] }), "a kind without a key"),
         (json!({ "name": "Q", "kinds": [{ "kind": "wheel", "keys": [{ "format": "x" }] }] }), "an unknown kind"),
         (json!({ "name": "Q", "kinds": [{ "kind": "cable", "keys": [{ "format": "cable.tag" }], "properties": ["cable.none"] }] }), "an unknown property"),
+        (json!({ "name": "Q", "kinds": [{ "kind": "cable", "keys": [{ "format": "cable.tga" }] }] }), "a key of an unknown property"),
         (json!({ "name": "Q", "remove": true }), "removing a scheme the project does not have"),
         (json!({ "name": "standard", "remove": true }), "removing the shipped scheme"),
     ] {
@@ -591,6 +592,21 @@ fn a_comparison_scheme_of_the_project_is_defined_used_and_removed() {
     }
     let removed = step(&p, &own, "set_comparison_scheme", json!({ "name": "Cables", "remove": true }), true, &[]);
     assert!(removed.comparison_schemes.is_empty());
+}
+
+/// Renaming a property keeps the schemes that compare it usable, also against a project that does not have it.
+#[test]
+fn a_comparison_scheme_follows_the_rename_of_its_property() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, plain) = setup();
+    let defined = step(&p, &plain, "define_property", json!({ "key": "user.asset", "name": "Asset", "class": "cable" }), true, &[]);
+    let kinds = json!([{ "kind": "cable", "keys": [{ "format": "cable.tag" }], "properties": ["user.asset"] }]);
+    let own = step(&p, &defined, "set_comparison_scheme", json!({ "name": "Assets", "kinds": kinds, "settings": false }), true, &[]);
+    // `step` also undoes and redoes the rename.
+    let renamed = step(&p, &own, "rename_property", json!({ "property": "user.asset", "key": "user.asset_no" }), true, &[]);
+    assert_eq!(renamed.comparison_schemes[0].kinds[0].properties, ["user.asset_no"]);
+    let compared = p.run(p.command("compare_projects").unwrap(), &mut renamed.clone(), json!({ "other": serde_json::to_value(&plain).unwrap(), "scheme": "Assets" }).as_object().unwrap()).unwrap();
+    assert_eq!((&compared["paired"], &compared["changes"]), (&json!({ "Cable": plain.cables.len() }), &json!([])));
 }
 
 /// A scheme of a standard is found by its name and not edited in the project's own.
