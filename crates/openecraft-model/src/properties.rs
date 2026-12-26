@@ -1505,12 +1505,14 @@ fn walked() {
 
 /// The symbols of one project (page, position on it): of every device by tag (an empty list for a
 /// tag with only further placements), main functions first and without further placements, and by id;
-/// the position of its parts by number. `bound`: the symbols with linked PLC channels by tag.
+/// the position of its parts by number. `bound`: the symbols with linked PLC channels by tag; `pages`: the
+/// pages with a symbol of the tag, further placements included.
 struct DeviceSymbols {
     project: *const Project,
     places: HashMap<String, Vec<(usize, usize)>>,
     by_id: HashMap<u64, (usize, usize)>,
     bound: HashMap<String, Vec<(usize, usize)>>,
+    pages: HashMap<String, Vec<usize>>,
     parts: HashMap<String, usize>,
 }
 
@@ -1558,11 +1560,16 @@ pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
     let mut places: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
     let mut by_id: HashMap<u64, (usize, usize)> = HashMap::new();
     let mut bound: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
+    let mut pages: HashMap<String, Vec<usize>> = HashMap::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
         for (i, s) in pg.symbols.iter().enumerate() {
             let place = places.entry(s.tag.clone()).or_default();
             if !s.is_placement() {
                 place.push((pi, i));
+            }
+            let on = pages.entry(s.tag.clone()).or_default();
+            if on.last() != Some(&pi) {
+                on.push(pi);
             }
             by_id.entry(s.id).or_insert((pi, i));
             if !s.plc_bindings.is_empty() {
@@ -1580,8 +1587,18 @@ pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
             !matches!(table.get(&s.sym).map(|d| s.func(&d)), Some(Func::Main { .. }))
         });
     }
-    let kept = DeviceSymbols { project: prj, places, by_id, bound, parts };
+    let kept = DeviceSymbols { project: prj, places, by_id, bound, pages, parts };
     KeptDeviceSymbols { before: DEVICE_SYMBOLS.with(|k| k.borrow_mut().replace(kept)), again: false, _project: std::marker::PhantomData }
+}
+
+/// The pages to look at for the symbols of the device `only` (`None`: of every device), in the order of the project:
+/// those with one when they are kept ([`keep_device_symbols`]), else all.
+pub(crate) fn device_pages(prj: &Project, only: Option<&str>) -> Vec<usize> {
+    if let Some(pages) = only.and_then(|tag| kept_symbols(prj, |k| k.pages.get(tag).cloned().unwrap_or_default())) {
+        return pages;
+    }
+    walked();
+    (0..prj.pages.len()).collect()
 }
 
 /// The symbols of a device in the order of the project, without further placements of its functions.
