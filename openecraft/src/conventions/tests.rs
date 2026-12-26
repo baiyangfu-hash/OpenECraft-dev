@@ -1954,10 +1954,11 @@ fn the_strip_order_guard_finds_reads_and_rows_only() {
 /// netlist, checks, reports and exports cannot take it for part of the project.
 #[test]
 fn switched_off_content_is_read_by_the_listed_files_alone() {
-    const READERS: [(&str, &str); 53] = [
+    const READERS: [(&str, &str); 55] = [
         ("crates/openecraft-api/src/builtin/management.rs", "the commands of the options"),
         ("crates/openecraft-api/src/builtin/pages.rs", "pages of a removed page type"),
         ("crates/openecraft-api/src/builtin/tables.rs", "the command find, when it is asked for"),
+        ("crates/openecraft-api/src/external.rs", "the report block a plugin names on a page"),
         ("crates/openecraft-canvas/src/editor.rs", "the page shown draws it faint"),
         ("crates/openecraft-core/src/collab.rs", "the locks and the merge of a page cover all it holds"),
         ("crates/openecraft-core/src/collab/section_rights.rs", "the rights on a page cover all it holds"),
@@ -1991,6 +1992,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-model/src/model/page_graphics.rs", "the drawings of all pages"),
         ("crates/openecraft-model/src/model/potentials.rs", "connection classes follow a rename"),
         ("crates/openecraft-model/src/model/region.rs", "the identifiers of all structure boxes"),
+        ("crates/openecraft-model/src/model/report_blocks.rs", "the pages of a report block"),
         ("crates/openecraft-model/src/model/structure_levels.rs", "the levels of all identifiers"),
         ("crates/openecraft-model/src/model/structure_refs.rs", "the rows of all identifiers"),
         ("crates/openecraft-model/src/options.rs", "the filter"),
