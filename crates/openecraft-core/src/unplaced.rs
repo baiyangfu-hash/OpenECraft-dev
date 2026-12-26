@@ -101,9 +101,37 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
         let s = &prj.pages[pi].symbols[si];
         channels.entry(s.tag.as_str()).or_default().push((s, index));
     }
-    for card in crate::plc::cards(prj) {
+    let mut kept: HashMap<&str, Vec<&crate::model::plc_hw::CardPoint>> = HashMap::new();
+    for (card, p) in crate::plc::unplaced_points(prj) {
+        kept.entry(card).or_default().push(p);
+    }
+    let cards = crate::plc::cards(prj);
+    // The open PLC functions of the parts of the cards, with their channel data (F10.2): offered in place of the
+    // free addresses of a description, which tell no connection point.
+    let plc = |k: FnKind| matches!(k, FnKind::PlcInput | FnKind::PlcOutput | FnKind::PlcAnalogInput | FnKind::PlcAnalogOutput);
+    let templated: HashSet<String> = cards.iter().filter(|c| parts::available_functions(prj, None, c).iter().any(|t| plc(t.kind))).cloned().collect();
+    let mut open: HashMap<&str, Vec<parts::FunctionTemplate>> = HashMap::new();
+    if !templated.is_empty() {
+        for (tag, templates) in parts::all_reserve_functions(prj, None) {
+            open.insert(tag, templates.into_iter().filter(|t| plc(t.kind)).collect());
+        }
+    }
+    for card in cards {
         let own = symbols.get(card.as_str()).map(Vec::as_slice).unwrap_or_default();
         let first = out.len();
+        for p in kept.get(card.as_str()).into_iter().flatten() {
+            out.push(kept_point(&card, p));
+        }
+        if templated.contains(&card) {
+            for t in open.get(card.as_str()).into_iter().flatten() {
+                let pins = t.pin_list();
+                if out[first..].iter().any(|u| u.pins == pins) { continue; }
+                let Some(symbol) = symbol_for(t.kind) else { continue };
+                let title = [t.kind.title(), &pins.join("-"), &t.channel, &t.signal_type, &t.signal_range, &t.description]
+                    .into_iter().map(str::trim).filter(|t| !t.is_empty()).collect::<Vec<_>>().join("  ");
+                out.push(Unplaced { tag: card.clone(), symbol, label: String::new(), pins, title });
+            }
+        }
         let mut families = HashSet::new();
         let mut occupied = HashSet::new();
         for s in own {
@@ -122,9 +150,10 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
             let title = if label == c.designation { format!("{label}  ({pin})") } else { format!("{}  {}  ({pin})", c.designation, label) };
             out.push(Unplaced { tag: card.clone(), symbol: def.key, label, pins: symbol.pins.iter().map(|p| p.label.clone()).collect(), title });
         }
-        let Some(desc) = crate::plc_hw::description_of(prj, &card) else { continue };
+        let Some(desc) = crate::plc_hw::description_of(prj, &card).filter(|_| !templated.contains(&card)) else { continue };
         let mut placed: HashSet<crate::plc::AddressKey> =
             own.iter().map(|s| crate::plc::address_key(&s.label)).collect();
+        placed.extend(kept.get(card.as_str()).into_iter().flatten().filter(|p| !p.address.trim().is_empty()).map(|p| crate::plc::address_key(&p.address)));
         let mut hardware=HashSet::new();
         let module=own.iter().filter_map(|s|prj.symbol(&s.sym)).max_by_key(|d|d.plc_channels.len());
         for &(s,index) in channels.get(card.as_str()).into_iter().flatten() {
@@ -149,6 +178,20 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
         }
     }
     out
+}
+
+/// A point a card keeps without a symbol (F10.2): placed with the symbol of its first signal function (a digital
+/// input without one, E-10-013), its address and designation.
+fn kept_point(card: &str, p: &crate::model::plc_hw::CardPoint) -> Unplaced {
+    let symbol = match crate::model::plc_hw::signal_functions(&p.signal_type).first() {
+        Some((false, false)) => "plc_out",
+        Some((true, true)) => "plc_ai",
+        Some((false, true)) => "plc_ao",
+        _ => "plc_in",
+    };
+    let title = [p.designation.as_str(), &p.channel, &p.signal_type, &p.signal_range, &p.address, &p.comment]
+        .into_iter().map(str::trim).filter(|t| !t.is_empty()).collect::<Vec<_>>().join("  ");
+    Unplaced { tag: card.to_string(), symbol, label: p.address.trim().to_string(), pins: vec![p.designation.trim().to_string()], title }
 }
 
 /// Functions of the assigned parts that no placed symbol of the device uses (the

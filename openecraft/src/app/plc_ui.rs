@@ -79,6 +79,7 @@ impl App {
                     (Tab::Bus, tr("Bus topology")),
                     (Tab::Descriptions, tr("Device descriptions")),
                     (Tab::Drives, tr("Drives")),
+                    (Tab::Points, tr("Points without symbol")),
                 ],
                 &mut self.plc_ui.tab,
             );
@@ -108,6 +109,7 @@ impl App {
                     Tab::Bus => self.plc_bus(ui, &mut actions),
                     Tab::Descriptions => self.plc_descriptions(ui, &mut actions),
                     Tab::Drives => self.plc_drives(ui),
+                    Tab::Points => self.plc_kept_points(ui),
                 });
             });
         });
@@ -456,6 +458,29 @@ impl App {
                     ui.label(&f.tag);
                     ui.label(&f.device_type);
                     ui.label(&prj.pages[f.page].name);
+                    ui.end_row();
+                }
+            });
+        });
+    }
+
+    /// The points the cards keep without a placed symbol (F10.2), with their channel data.
+    fn plc_kept_points(&self, ui: &mut egui::Ui) {
+        let points = openecraft_core::plc::unplaced_points(&self.session.prj);
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            if points.is_empty() {
+                ui.weak(tr("No points without symbol: a card keeps one made with the command set_plc_card_point."));
+                return;
+            }
+            egui::Grid::new("plckeptpoints").striped(true).num_columns(8).spacing([10.0, 4.0]).show(ui, |ui| {
+                for h in [tr("Card"), tr("Designation"), tr("Channel designation"), tr("Signal type"), tr("Signal range"), tr("Data type"), tr("Address"), tr("Function text")] {
+                    ui.label(RichText::new(h).strong());
+                }
+                ui.end_row();
+                for (card, p) in &points {
+                    for text in [*card, &p.designation, &p.channel, &p.signal_type, &p.signal_range, &p.data_type, &p.address, &p.comment] {
+                        ui.label(text);
+                    }
                     ui.end_row();
                 }
             });

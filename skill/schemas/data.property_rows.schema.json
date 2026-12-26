@@ -6948,6 +6948,8 @@
                     "DO",
                     "AI",
                     "AO",
+                    "DI/DO",
+                    "AI/AO",
                     "F-DI",
                     "F-DO"
                   ]
@@ -8416,6 +8418,27 @@
           ],
           "description": "Drive: device type",
           "title": "function.drive_device_type"
+        },
+        "0.532": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Channel designation",
+          "title": "plc.channel_designation"
         },
         "0.54": {
           "anyOf": [

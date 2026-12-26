@@ -15,6 +15,8 @@ pub enum Tab {
     Descriptions,
     /// The functions by drive (E-10-008).
     Drives,
+    /// The points the cards keep without a placed symbol (F10.2).
+    Points,
 }
 
 #[derive(Default)]
