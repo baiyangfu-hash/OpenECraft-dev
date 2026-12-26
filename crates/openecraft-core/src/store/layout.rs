@@ -3153,15 +3153,6 @@ impl ProjectStore for ProjectFolderStore {
     fn read_page(&self, id: u64) -> Result<Option<Page>, String> {
         Ok(self.load()?.project.pages.into_iter().find(|pg| pg.id == id))
     }
-    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
-        let (hash, path) = storage::embedded_path(ext, bytes);
-        if self.get_file(&hash)?.is_none() {
-            let mut set = Changeset::default();
-            set.files.insert(path, bytes.to_vec());
-            self.commit(&set)?;
-        }
-        Ok(hash)
-    }
     fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String> {
         let prefix = format!("{hash}.");
         let found = walk(&*self.folder.fs, &self.folder.dir().join(DOCUMENTS)).into_iter().find(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(&prefix)));
