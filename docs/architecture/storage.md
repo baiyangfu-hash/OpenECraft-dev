@@ -294,6 +294,10 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   earlier version knew them: the first save or commit of a folder of layout 27 only raises its layout, and the mark of
   the index stays `"library": 2`. Older builds refuse a folder of layout 28 by its layout and an archive of it by the
   archive version 19.
+- Twelfth slice (folder layout 30): the comparison schemes (`Project::comparison_schemes`, roadmap 2.25) are the kind
+  `comparison_scheme`, keyed by their names, taken out of the index (`comparison_schemes`). No earlier version knew
+  them: the first save or commit of an older folder only raises its layout, and the mark of the index stays
+  `"library": 2`. Older builds refuse a folder of layout 30 by its layout and an archive of it by the archive version 21.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds, the pinned items and
   the items of the standards other than General (title blocks and report forms, schemes and definitions among them) are the field `Project::standards`, kept in the index
   (`project.json`; none while General is alone, so the layout stays); General's items stay the project's own
