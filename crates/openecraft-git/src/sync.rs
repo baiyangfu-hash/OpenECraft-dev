@@ -2,6 +2,7 @@
 //! fetches and checks what a merge would find, [`merge`] changes the files. Nothing is ever forced, no text of a repository
 //! is read as an option, only the transports of [`TRANSPORTS`] are used, and nothing waits for an answer in a terminal.
 
+use crate::clone::Address;
 use crate::commit::has_author;
 use crate::foreign::{foreign, hooks_can_change, keeps_settings, Answers, Question};
 use crate::merge_check;
@@ -62,7 +63,7 @@ impl Remotes {
     /// The remote for a branch without an upstream branch: the only one, or the one the user chose.
     fn chosen(&self, chosen: Option<&str>) -> Result<String, String> {
         match (&self.names[..], chosen.filter(|name| self.names.iter().any(|n| n == name))) {
-            ([], _) => Err(tr("The repository has no remote, which is the place its commits are shared at. Add one with: git remote add origin <address>").into()),
+            ([], _) => Err(tr("The repository has no remote, which is the place its commits are shared at: add one first").into()),
             (_, Some(name)) => Ok(name.to_string()),
             ([only], None) => Ok(only.clone()),
             _ => Err(tr("The repository has several remotes: choose one").into()),
@@ -214,6 +215,17 @@ fn abort(dir: &Path) -> Result<(), String> {
 
 fn fetch_from(dir: &Path, remote: &str, cancelled: &dyn Fn() -> bool) -> Result<(), String> {
     succeed(dir, &["fetch", "-q", "--no-recurse-submodules", "--", remote], cancelled)
+}
+
+/// Adds the remote `origin` at `address` to a repository. Nothing is fetched or sent.
+pub fn add_remote(order: &Order, address: &Address) -> Result<Asked<()>, String> {
+    if let Some(question) = asks(order)? {
+        return Ok(Asked::Asks(question));
+    }
+    match repository_git(order.dir, &["remote", "add", "origin", &address.text])? {
+        (true, _) => Ok(Asked::Done(())),
+        (false, said) => Err(tr_fmt!("git {} failed: {}", "remote", said)),
+    }
 }
 
 /// Fetches from the remote of the upstream branch, else from the only one or the one `chosen`.

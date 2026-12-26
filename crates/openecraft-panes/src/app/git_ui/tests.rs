@@ -91,7 +91,7 @@ impl Pane {
     }
 
     /// Draws the pane, with a window that has the focus or not; where `text` is.
-    fn frame(&mut self, events: Vec<egui::Event>, focused: bool, text: &str) -> (GitOut, Vec<egui::Pos2>) {
+    pub(super) fn frame(&mut self, events: Vec<egui::Event>, focused: bool, text: &str) -> (GitOut, Vec<egui::Pos2>) {
         let mut input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 700.))), events, ..Default::default() };
         input.viewports.entry(egui::ViewportId::ROOT).or_default().focused = Some(focused);
         let mut out = GitOut::default();

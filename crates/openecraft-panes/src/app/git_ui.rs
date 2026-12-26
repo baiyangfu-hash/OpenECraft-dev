@@ -518,7 +518,7 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
             sync_act = sync::part(found, &mut st.sync, session.files_held(), idle && !st.branches.busy() && !st.trees.busy(), ui);
             pull_act = pull_request::part(found, &mut st.pull, st.sync.chosen(), st.at.is_some() && st.job.is_none(), idle && !st.sync.busy() && !st.branches.busy() && !st.trees.busy(), ui);
             ui.separator();
-            act = commit::part(found, &mut st.commit, ui);
+            act = commit::part(found, &mut st.commit, st.at.is_some() && st.job.is_none(), ui);
             ui.separator();
             list(found, &mut st.commit, session, ui, &mut out, &mut compare);
         }
