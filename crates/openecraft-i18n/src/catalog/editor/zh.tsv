@@ -594,7 +594,6 @@ Compare with	比较对象
 Compare with a revision, a checkpoint or another project file and take differences over	与修订、检查点或其他项目文件进行比较，并采用差异
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	完整标识符：{}\n此处缺少的结构部分取自页 (=功能 +位置) 或符号所在的结构框。
 Concrete base	混凝土底座
-Condition	条件
 Condition (OPTION=value & …)	条件（OPTION=值 & …）
 Conductive frame	导电框架
 Conflicts	冲突
@@ -1204,7 +1203,6 @@ Graphical form	图形表格
 Greatest distance of the conductor holders on the roof and on the walls	屋顶和墙上导体支架的最大间距
 Greatest distance of the posts along a table	立柱沿支架的最大间距
 Greatest distance of the roof hooks along a rail	沿导轨的屋面挂钩最大间距
-Grid	栅格
 Grid north	坐标北
 Grid size	栅格大小
 Grid size ({} mm)	栅格大小（{} mm）
@@ -1400,8 +1398,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	其标签、功能文本和属性均为该功能的；在此编辑会更改该功能。
 Its middle band is half as wide; a wider route is an open area or several routes	其中间带宽度为一半；更宽的路线是开放区域或多条路线
 Its middle in the floor plan of the room	其在房间平面图中的中心
-Its newer items are offered	提供其较新的项
-Its newer items are taken without asking	其较新的项直接采用，不询问
 Its pages and subsections go to the section above	其页和子分节移到上级分节
 Its pages replace the pages taken out	其页替换已移出的页
 Its wires take their values from the potential or the project default again	其导线重新从电位或项目默认值中获取其值
@@ -3315,7 +3311,6 @@ Vertical centres	垂直中心
 Vertical position	垂直位置
 Vertically	垂直
 Via:	经过：
-View	视图
 View back	上一视图
 View buttons	视图按钮
 View forward	下一视图

@@ -612,7 +612,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Fack: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Fullständig beteckning: {}\nAspekter som saknas här hämtas från sidan (=funktion +placering) eller från strukturrutan som symbolen ligger i.
 Concrete base	Betongfot
-Condition	Villkor
 Condition (OPTION=value & …)	Villkor (OPTION=värde & …)
 Conductive frame	Ledande stativ
 Conflicts	Konflikter
@@ -1238,7 +1237,6 @@ Graphical form	Grafiskt formulär
 Greatest distance of the conductor holders on the roof and on the walls	Största avstånd mellan ledarhållarna på taket och på väggarna
 Greatest distance of the posts along a table	Största avstånd mellan stolparna längs ett bord
 Greatest distance of the roof hooks along a rail	Största avstånd mellan takkrokarna längs en skena
-Grid	Rutnät
 Grid north	Gridnorr
 Grid size	Rutnätsstorlek
 Grid size ({} mm)	Rutnätsstorlek ({} mm)
@@ -1439,8 +1437,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Etikett, funktionstext och egenskaper är funktionens; en ändring här ändrar funktionen.
 Its middle band is half as wide; a wider route is an open area or several routes	Dess mittband är hälften så brett; en bredare väg är en öppen yta eller flera vägar
 Its middle in the floor plan of the room	Dess mitt i rummets planritning
-Its newer items are offered	Dess nyare objekt erbjuds
-Its newer items are taken without asking	Dess nyare objekt tas utan att fråga
 Its pages and subsections go to the section above	Dess sidor och underavsnitt flyttas till avsnittet ovanför
 Its pages replace the pages taken out	Dess sidor ersätter de utlyfta sidorna
 Its wires take their values from the potential or the project default again	Dess ledningar får åter sina värden från potentialen eller projektets standard
@@ -3424,7 +3420,6 @@ Vertical centres	Lodräta mittlinjer
 Vertical position	Vertikal position
 Vertically	Lodrätt
 Via:	Via:
-View	Visa
 View back	Föregående vy
 View buttons	Visningsknappar
 View forward	Nästa vy
