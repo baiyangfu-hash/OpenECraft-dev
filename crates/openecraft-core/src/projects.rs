@@ -393,6 +393,8 @@ pub struct Batch {
     pub replace: Vec<(String, String, String)>,
     /// Property renames (old → new name).
     pub rename: Vec<(String, String)>,
+    /// Made by a program: it completes no sign-off ([`crate::signoff::completed`]).
+    pub by_program: bool,
 }
 
 /// A changed value.
@@ -410,6 +412,15 @@ impl Batch {
 
     /// Applies the changes to a project. Returns the changed values.
     pub fn apply(&self, prj: &mut Project) -> Result<Vec<Change>, String> {
+        let before = self.by_program.then(|| prj.clone());
+        let changes = self.applied(prj)?;
+        match before.and_then(|before| crate::signoff::completed(&before, prj)) {
+            Some(reason) => Err(crate::error_kind::coded(crate::error_kind::ErrorKind::Refused, reason)),
+            None => Ok(changes),
+        }
+    }
+
+    fn applied(&self, prj: &mut Project) -> Result<Vec<Change>, String> {
         let mut changes = Vec::new();
         for (from, to) in &self.rename {
             if FIELDS.contains(&from.as_str()) || FIELDS.contains(&to.as_str()) {

@@ -253,3 +253,16 @@ fn projects_are_read_from_and_written_to_every_kind_of_file() {
     assert!(read_path(&dir.join("missing.oec")).is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The index of a released project is that of its release, which a program does not write.
+#[test]
+fn a_batch_of_a_program_leaves_the_index_of_a_released_project() {
+    let mut prj = crate::sample::demo_project();
+    prj.revisions.clear();
+    let batch = |by_program| Batch { set: [("revision".to_string(), "Z".to_string())].into(), by_program, ..Default::default() };
+    assert!(batch(true).apply(&mut prj.clone()).is_ok(), "nothing is released");
+    prj.workflow = Default::default();
+    crate::revision::create(&mut prj, "A", "", "", "", false);
+    assert!(batch(true).apply(&mut prj.clone()).is_err());
+    assert!(batch(false).apply(&mut prj).is_ok());
+}

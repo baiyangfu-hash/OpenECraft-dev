@@ -324,6 +324,7 @@ impl Session {
         run.mcp_kept = self.mcp_kept.clone();
         run.mcp_branch = self.mcp_branch.clone();
         run.origin = self.origin;
+        run.agent = self.agent.clone();
         run
     }
 

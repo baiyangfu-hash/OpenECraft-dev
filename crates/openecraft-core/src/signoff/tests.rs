@@ -102,6 +102,10 @@ fn safety_findings_are_accepted_by_a_person_and_others_under_the_own_name() {
     let a = done.check_settings.accepted.last().unwrap();
     assert_eq!((a.user.as_str(), a.date.as_str()), ("MCP (test)", "2026-12-26"));
     assert_eq!(done.check_settings.agent_changes.last().unwrap().setting, "accepted");
+    // Applied from a copy an agent without a name worked on.
+    let copy = step(&prj, &Maker { name: "", ..agent() }, |p| p.check_settings.accepted.push(accept("wires.1a:2:3", ""))).unwrap();
+    let applied = step(&prj, &agent(), |p| *p = copy.clone()).unwrap();
+    assert_eq!(applied.check_settings, done.check_settings);
     // Pointed at another finding it is another acceptance.
     assert!(step(&done, &agent(), |p| p.check_settings.accepted.last_mut().unwrap().id = "safety.1a:2:3".into()).is_err());
     // Taken back it counts again: allowed.

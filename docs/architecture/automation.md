@@ -93,24 +93,29 @@ script or program made the step.
 **What cannot be told apart.** An agent that runs the command line in a terminal of its own can answer the question
 like a person. An agent that controls the mouse and keyboard of the editor is the person for the program. Whoever may
 write the files of a project can change them without any command. The gate keeps an agent from completing a sign-off by
-the ordinary commands; it is no protection against somebody who controls the computer.
+the ordinary commands; it is no protection against somebody who controls the computer. Library files another program changed
+while the editor is open are read back as a person's edit, too: a check scheme changed that way is not recorded.
 
 **Always left to a person,** whatever the setting below says:
 
 - a revision released, a released one changed or deleted, an approval given or changed, the approvers, the pages of a
   revision under review, the revision index of the project once something is released;
 - released pages unlocked without a revision that takes the changes, and a protection taken off;
-- a finding of a safety check accepted (`signoff::SAFETY_CHECKS`: functional safety, short circuit);
+- a finding of a safety check accepted (`signoff::SAFETY_CHECKS`: functional safety, short circuit, the ratings of busbars
+  and of the assembly; the check of the SCCR joins them when there is one);
 - in the inspection report the inspector, the tester, the signature, the limits and every answer that is a verdict
   (OK, Not OK, Not applicable), and any change of a signed report;
-- the setting below and the record of what programs changed.
+- the setting below. The record of what programs changed is written by the gate: what a program writes there is dropped.
 
 A program prepares: it starts the next revision as a draft when something is released, fills in the measured values of
 the inspection report, and suggests an acceptance or a check setting (`suggest_check_change`), which a person confirms
 in the check settings of the editor (`decide_check_suggestion`).
 
+A program does not undo or redo a step in which a person completed one of these. Taking over a branch or the journal is
+not looked at: what they bring was checked where it was made.
+
 **The setting,** `set_agent_check_policy`, says what programs may do to the check settings (checks switched on or off,
-levels, types, schemes, trades, rule sets) and to findings of other checks they accept:
+levels, types, schemes, trades, rule sets) and to findings of other checks they accept, always under their own name:
 
 | Value | A program may |
 | --- | --- |
@@ -120,7 +125,8 @@ levels, types, schemes, trades, rule sets) and to findings of other checks they 
 
 It is kept in the check settings of the project (`CheckSettings::agents`), so it travels with the project and its
 templates and is shown in the check settings of the editor. The file format version stays: the fields are optional, and
-a build that does not know them drops them when it saves, which gives the default again. The Revisions pane lists what
+a build that does not know them drops them when it saves, which gives the default again. Under the default a program may still weaken a safety check:
+the record is what tells a person. The Revisions pane lists what
 programs changed since the last release beside the button that releases.
 
 ## Operation events

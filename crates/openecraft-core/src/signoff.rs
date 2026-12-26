@@ -31,6 +31,9 @@ pub fn is_safety(code: &str) -> bool {
     SAFETY_CHECKS.contains(&check_of(code))
 }
 
+/// The name of an agent that gave none.
+const MCP: &str = "MCP";
+
 /// Who makes a step.
 #[derive(Clone, Copy, Default)]
 pub struct Maker<'a> {
@@ -52,7 +55,7 @@ impl Maker<'_> {
 
     fn label(&self) -> String {
         let front = match (self.name.trim(), self.origin) {
-            ("", Origin::Mcp) => "MCP",
+            ("", Origin::Mcp) => MCP,
             ("", Origin::Cli) => "command line",
             ("", _) => "",
             (name, _) => name,
@@ -84,7 +87,7 @@ pub fn settle(before: &Project, after: &mut Project, maker: &Maker) -> Result<()
     if maker.is_person() {
         return Ok(());
     }
-    if let Some(reason) = completed(before, after).or_else(|| not_allowed(before, after)) {
+    if let Some(reason) = completed(before, after).or_else(|| not_allowed(before, after, &maker.label())) {
         // The answer of the person at the terminal makes it their step.
         return match maker.ask.filter(|_| maker.origin == Origin::Cli) {
             Some(ask) if ask(&reason) => Ok(()),
@@ -204,9 +207,11 @@ fn inspected(before: &Inspection, after: &Inspection) -> Option<String> {
 }
 
 /// Why the setting of the project ([`AgentPolicy`]) does not let a program make the step.
-fn not_allowed(before: &Project, after: &Project) -> Option<String> {
+fn not_allowed(before: &Project, after: &Project, by: &str) -> Option<String> {
     let (was, is) = (&before.check_settings, &after.check_settings);
-    if was.accepted != is.accepted && is.accepted.iter().any(|a| !a.user.is_empty() && is_new(a, &was.accepted)) {
+    // A program that ran on a copy has the name of its copy in it.
+    let own = |user: &str| user.is_empty() || user == by || user == MCP;
+    if was.accepted != is.accepted && is.accepted.iter().any(|a| !own(&a.user) && is_new(a, &was.accepted)) {
         return Some(tr("A program accepts a finding under its own name: leave out user").into());
     }
     match was.agents {
