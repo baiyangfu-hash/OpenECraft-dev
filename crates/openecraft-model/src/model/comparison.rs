@@ -4,7 +4,10 @@
 
 use serde::{Deserialize, Serialize};
 
-/// The name of the scheme every project has.
+/// The library kind.
+pub const KIND: &str = "comparison_scheme";
+
+/// The name of the scheme every project has; one of the project or of a standard of this name goes before the shipped one.
 pub const STANDARD: &str = "standard";
 
 /// A kind of object a scheme pairs, in the order they are paired: the later ones can pair within the earlier ones.
@@ -31,6 +34,7 @@ impl Compared {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ComparisonScheme {
+    /// Its key as a library item ([`KIND`]).
     pub name: String,
     /// One rule per kind of object; a kind without one is not compared.
     pub kinds: Vec<KindRule>,

@@ -7,7 +7,7 @@
 use super::changes::{self, Kind, ObjectChange};
 use crate::block_format;
 use crate::format_lang::Value;
-use crate::model::comparison::{Compared, ComparisonScheme, KindRule};
+use crate::model::comparison::{Compared, ComparisonScheme, KindRule, STANDARD};
 use crate::model::Project;
 use crate::properties::{self, Object};
 use openecraft_i18n::{tr, tr_fmt};
@@ -91,6 +91,16 @@ pub fn matched(a: &Project, b: &Project, scheme: &ComparisonScheme) -> Result<Ma
         out.changes.extend(changes::step(a, b, changes::STEPS.len() - 1));
     }
     Ok(out)
+}
+
+/// The comparison scheme `name`: that of the project or of a standard of it, else the shipped one of the name.
+pub fn scheme(prj: &Project, name: &str) -> Option<ComparisonScheme> {
+    prj.library_comparison_scheme(name).cloned().or_else(|| (name == STANDARD).then(ComparisonScheme::standard))
+}
+
+/// Why `prj` could not keep `scheme`: a comparison would refuse it.
+pub fn check_scheme(prj: &Project, scheme: &ComparisonScheme) -> Result<(), String> {
+    check(prj, prj, scheme)
 }
 
 /// Refuses a scheme with a kind twice, a kind without a key, a key within nothing, a format that cannot be read or a
