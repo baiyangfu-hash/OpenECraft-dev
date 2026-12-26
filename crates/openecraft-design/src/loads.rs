@@ -17,7 +17,7 @@ use crate::symbols::Func;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Functions that draw power from the mains.
-const MAINS_LOADS: [FnKind; 8] =
+pub(crate) const MAINS_LOADS: [FnKind; 8] =
     [FnKind::Motor3, FnKind::Motor1, FnKind::Heater, FnKind::FrequencyConverter, FnKind::SoftStarter, FnKind::PowerSupply, FnKind::Transformer, FnKind::SocketOutlet];
 
 /// A load of the mains.

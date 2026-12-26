@@ -640,6 +640,10 @@ Cross reference display	Querverweisanzeige	Affichage des renvois	Visualización 
 Cross-section and cut length	Querschnitt und Zuschnittlänge	Section et longueur de coupe	Sección y longitud de corte
 Cross-section of the motor circuit	Querschnitt des Motorstromkreises	Section du circuit moteur	Sección del circuito del motor
 Cross-section {} carries {} A, less than the {} A of {}	Querschnitt {} trägt {} A, weniger als die {} A von {}	La section {} supporte {} A, moins que les {} A de {}	La sección {} soporta {} A, menos que los {} A de {}
+Cross-section {} carries {} A, less than the {} A of {} ({})	Querschnitt {} führt {} A, weniger als die {} A von {} ({})	La section {} supporte {} A, moins que les {} A de {} ({})	La sección {} soporta {} A, menos que los {} A de {} ({})
+Cross-section {} carries {} A, {} behind {} needs {} A ({} {}; {})	Querschnitt {} führt {} A, {} hinter {} braucht {} A ({} {}; {})	La section {} supporte {} A, {} en aval de {} exige {} A ({} {} ; {})	La sección {} soporta {} A, {} detrás de {} necesita {} A ({} {}; {})
+Cross-section {} may be protected with {} A at most, {} has {} A ({} {})	Querschnitt {} darf höchstens mit {} A geschützt sein, {} hat {} A ({} {})	La section {} peut être protégée par {} A au plus, {} a {} A ({} {})	La sección {} puede protegerse con {} A como máximo, {} tiene {} A ({} {})
+Cross-section {} may feed {} A at most, {} behind {} takes {} A ({}, {})	Querschnitt {} darf höchstens {} A speisen, {} hinter {} nimmt {} A auf ({}, {})	La section {} peut alimenter {} A au plus, {} en aval de {} consomme {} A ({}, {})	La sección {} puede alimentar {} A como máximo, {} detrás de {} toma {} A ({}, {})
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Kreuzung auf Seite {} passt nicht zu ihren Verbindungslinien: sie braucht eine Linie in alle vier Richtungen und keinen Anschlusspunkt dort	Le croisement en page {} ne correspond pas à ses fils : il lui faut un fil dans les quatre directions et aucun point de connexion à cet endroit	El cruce en la página {} no se ajusta a sus cables: necesita un cable en las cuatro direcciones y ningún punto de conexión allí
 Cubic metre per hour	Kubikmeter pro Stunde	Mètre cube par heure	Metro cúbico por hora
 Cubic metre per second	Kubikmeter pro Sekunde	Mètre cube par seconde	Metro cúbico por segundo
@@ -669,7 +673,6 @@ Cylinder, single-acting	Zylinder, einfachwirkend	Vérin simple effet	Cilindro de
 DC +	DC +	CC +	CC +
 DC -	DC -	CC -	CC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC-Steuerstromkreise sollten blau sein (IEC 60204-1, 13.2.4)	Les circuits de commande en courant continu devraient être bleus (IEC 60204-1, 13.2.4)	Los circuitos de mando de CC deberían ser azules (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC-Steuerstromkreise sollten blau sein (NFPA 79, 13.2.4)	Les circuits de commande en courant continu devraient être bleus (NFPA 79, 13.2.4)	Los circuitos de mando de CC deberían ser azules (NFPA 79, 13.2.4)
 DC/DC converter	Gleichspannungswandler DC/DC	Convertisseur DC/DC	Convertidor DC/DC
 DGP {}	DGP {}	DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (ältere Schaltpläne)	DIN 40719-2 / IEC 61346-2 (schémas plus anciens)	DIN 40719-2 / IEC 61346-2 (esquemas antiguos)
@@ -847,7 +850,9 @@ Efficiency class	Effizienzklasse	Classe de rendement	Clase de eficiencia
 Electrical data	Elektrische Daten	Données électriques	Datos eléctricos
 Electrical device	Elektrisches Gerät	Appareil électrique	Dispositivo eléctrico
 Electrical endurance (operating cycles)	Elektrische Lebensdauer (Schaltspiele)	Endurance électrique (manœuvres)	Vida eléctrica (maniobras)
+Electrical equipment of industrial machinery in North America: conductors sized with the tables of NFPA 79, smallest sizes by location, conductor colours	Elektrische Ausrüstung von Industriemaschinen in Nordamerika: Leiterbemessung nach den Tabellen der NFPA 79, kleinste Leitergrößen nach Einbauort, Leiterfarben	Équipement électrique des machines industrielles en Amérique du Nord : conducteurs dimensionnés selon les tables de NFPA 79, sections minimales selon l'emplacement, couleurs des conducteurs	Equipo eléctrico de máquinas industriales en Norteamérica: conductores dimensionados con las tablas de NFPA 79, tamaños mínimos según el lugar, colores de los conductores
 Electrical equipment of machines: voltage drop, disconnection, cross-sections, conductor colours	Elektrische Ausrüstung von Maschinen: Spannungsfall, Abschaltung, Querschnitte, Leiterfarben	Équipement électrique des machines : chute de tension, coupure, sections, couleurs des conducteurs	Equipo eléctrico de máquinas: caída de tensión, desconexión, secciones, colores de los conductores
+Electrical installations in North America: conductors sized with the tables of the National Electrical Code	Elektrische Anlagen in Nordamerika: Leiterbemessung nach den Tabellen des National Electrical Code	Installations électriques en Amérique du Nord : conducteurs dimensionnés selon les tables du National Electrical Code	Instalaciones eléctricas en Norteamérica: conductores dimensionados con las tablas del National Electrical Code
 Electromagnetic compatibility: shielded drive and analogue cables, surge protection	Elektromagnetische Verträglichkeit: geschirmte Antriebs- und Analogleitungen, Überspannungsschutz	Compatibilité électromagnétique : câbles de variateur et analogiques blindés, protection contre les surtensions	Compatibilidad electromagnética: cables de accionamiento y analógicos apantallados, protección contra sobretensiones
 Electromagnetic contactor coil MC (JIS)	Spule elektromagnetisches Schütz MC (JIS)	Bobine de contacteur électromagnétique MC (JIS)	Bobina de contactor electromagnético MC (JIS)
 Electronic (LSI)	Elektronisch (LSI)	Électronique (LSI)	Electrónico (LSI)
@@ -1269,7 +1274,7 @@ Inductive sensor, 2-wire	Induktiver Sensor, 2-Leiter	Capteur inductif, 2 fils	Se
 Inductive sensor, 3-wire	Induktiver Sensor, 3-Leiter	Capteur inductif, 3 fils	Sensor inductivo, 3 hilos
 Inductor	Spule (Induktivität)	Inductance	Inductancia
 Inductor, choke	Induktivität, Drossel	Inductance, self	Inductancia, bobina de choque
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Industriesteuerungen für Nordamerika: gelistete Komponenten, AWG-Querschnitte, Leiterfarben	Tableaux de commande industriels pour l'Amérique du Nord : composants listés, sections AWG, couleurs des conducteurs	Cuadros de control industriales para Norteamérica: componentes listados, secciones AWG, colores de los conductores
+Industrial control panels for North America: listed components, with the rules of NFPA 79	Industrielle Schaltschränke für Nordamerika: gelistete Komponenten, mit den Regeln der NFPA 79	Armoires de commande industrielles pour l'Amérique du Nord : composants listés, avec les règles de NFPA 79	Armarios de control industriales para Norteamérica: componentes listados, con las reglas de NFPA 79
 Info	Hinweis	Info	Información
 Initial value	Startwert	Valeur initiale	Valor inicial
 Inner wall	Innenwand	Mur intérieur	Pared interior
@@ -1822,6 +1827,7 @@ Not undone: another program or user changed {} since this step	Nicht rückgängi
 Not undone: the project no longer holds what this step left	Nicht rückgängig gemacht: das Projekt enthält nicht mehr, was dieser Schritt hinterlassen hat	Non annulé : le projet ne contient plus ce que cette étape a laissé	No deshecho: el proyecto ya no contiene lo que dejó este paso
 Not undone: the steps before {} were removed from the history of the project folder	Nicht rückgängig gemacht: Die Schritte vor dem {} wurden aus dem Verlauf des Projektordners entfernt	Non annulé : les étapes antérieures au {} ont été supprimées de l'historique du dossier de projet	No deshecho: los pasos anteriores al {} se eliminaron del historial de la carpeta de proyecto
 Not undone: {} changed {} since this step	Nicht rückgängig gemacht: {} hat seit diesem Schritt {} geändert	Non annulé : {} a modifié {} depuis cette étape	No deshecho: {} cambió {} desde este paso
+Not verified, {}: it decides about {}	Nicht nachgewiesen, {}: davon hängt ab {}	Non vérifié, {} : cela décide de {}	No verificado, {}: de ello depende {}
 Nothing required	Nichts gefordert	Rien de requis	Nada requerido
 Nothing tells whether a page number was given automatically: rename one of the pages	Nichts sagt, ob eine Seitennummer automatisch vergeben wurde: eine der Seiten umbenennen	Rien n'indique si un numéro de page a été donné automatiquement : renommez l'une des pages	Nada indica si un número de página se dio automáticamente: cambie el nombre de una de las páginas
 Nothing to show in this model view	Diese Modellansicht zeigt nichts	Rien à afficher dans cette vue du modèle	Esta vista del modelo no muestra nada
@@ -2485,6 +2491,7 @@ Rule check {}	Regelprüfung {}	Contrôle de règle {}	Comprobación de regla {}
 Rule checks	Regelprüfungen	Contrôles de règles	Comprobaciones de reglas
 Rule set verification	Prüfung gegen Regelwerke	Vérification des règles	Verificación de reglas
 Rule sets	Regelsätze	Jeux de règles	Conjuntos de reglas
+Rule sets of IEC and NFPA are both active: the conductors are sized with {}	Regelsätze der IEC und der NFPA sind beide aktiv: Die Leiter werden nach {} bemessen	Des jeux de règles CEI et NFPA sont actifs en même temps : les conducteurs sont dimensionnés selon {}	Hay conjuntos de reglas de IEC y de NFPA activos a la vez: los conductores se dimensionan según {}
 Rule {}: no macro {}	Regel {}: kein Makro {}	Règle {} : aucune macro {}	Regla {}: no hay macro {}
 Rule {}: {}	Regel {}: {}	Règle {} : {}	Regla {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} hat keine Variante {}	Règle {} : {} n'a pas de variante {}	Regla {}: {} no tiene variante {}
@@ -3027,6 +3034,7 @@ The function shown by {} is not in the project	Die von {} gezeigte Funktion ist 
 The function test is OK or Not OK, not {}	Die Funktionsprüfung ist OK oder Nicht OK, nicht {}	L'essai de fonctionnement est OK ou Non conforme, pas {}	La prueba de funcionamiento es OK o No conforme, no {}
 The glare from the windows at the seat with the most: DGP {}, {}	Die Blendung durch die Fenster am Sitzplatz mit der stärksten: DGP {}, {}	L'éblouissement par les fenêtres à la place où il est le plus fort : DGP {}, {}	El deslumbramiento de las ventanas en el puesto donde es mayor: DGP {}, {}
 The grid operator does not allow {}: {} instead	Der Netzbetreiber lässt {} nicht zu: stattdessen {}	Le gestionnaire de réseau n'autorise pas {} : {} à la place	La distribuidora no permite {}: en su lugar {}
+The grounded DC conductor is white with a blue stripe; blue is only for an ungrounded one (NFPA 79, 13.2.3.2 and 13.2.4.3)	Der geerdete DC-Leiter ist weiß mit blauem Streifen; Blau ist nur für einen ungeerdeten (NFPA 79, 13.2.3.2 und 13.2.4.3)	Le conducteur CC mis à la terre est blanc à bande bleue ; le bleu est réservé à un conducteur non mis à la terre (NFPA 79, 13.2.3.2 et 13.2.4.3)	El conductor de CC puesto a tierra es blanco con franja azul; el azul es solo para uno sin puesta a tierra (NFPA 79, 13.2.3.2 y 13.2.4.3)
 The harness tag {} cannot be built from its structure and name; it is kept as written	Das Kabelbaumkennzeichen {} lässt sich nicht aus Struktur und Name aufbauen; es bleibt wie geschrieben erhalten	Le repère de faisceau {} ne peut pas être construit à partir de sa structure et de son nom ; il est conservé tel quel	La designación de mazo {} no se puede construir con su estructura y nombre; se conserva tal como está escrita
 The history holds no change after the backup of {}: later changes of the damaged files are not recovered	Der Verlauf enthält keine Änderung nach der Sicherung vom {}: Spätere Änderungen der beschädigten Dateien werden nicht wiederhergestellt	L'historique ne contient aucune modification après la sauvegarde du {} : les modifications ultérieures des fichiers endommagés ne sont pas récupérées	El historial no contiene ningún cambio posterior a la copia de seguridad del {}: los cambios posteriores de los archivos dañados no se recuperan
 The history was cleaned up to {}, after the backup of {}: changes between them are not recovered	Der Verlauf wurde bis {} bereinigt, nach der Sicherung vom {}: Änderungen dazwischen werden nicht wiederhergestellt	L'historique a été nettoyé jusqu'au {}, après la sauvegarde du {} : les modifications entre les deux ne sont pas récupérées	El historial se limpió hasta el {}, después de la copia de seguridad del {}: los cambios entre ambas fechas no se recuperan
@@ -3394,6 +3402,7 @@ Unbalance {} %	Unsymmetrie {} %	Déséquilibre {} %	Desequilibrio {} %
 Undervoltage relay	Unterspannungsrelais	Relais à minimum de tension	Relé de subtensión
 Undo the rest takes back what of the step nobody else changed.	„Rest rückgängig machen“ nimmt zurück, was von dem Schritt sonst niemand geändert hat.	« Annuler le reste » annule ce que personne d'autre n'a modifié dans l'étape.	«Deshacer el resto» deshace lo que nadie más cambió del paso.
 Unexpected {}	Unerwartet: {}	Inattendu : {}	Inesperado: {}
+Ungrounded DC control conductors are blue, another colour has to be stated in the panel (NFPA 79, 13.2.4.3)	Ungeerdete DC-Steuerleiter sind blau, eine andere Farbe muss im Schaltschrank angegeben sein (NFPA 79, 13.2.4.3)	Les conducteurs de commande CC non mis à la terre sont bleus, une autre couleur doit être indiquée dans l'armoire (NFPA 79, 13.2.4.3)	Los conductores de mando de CC sin puesta a tierra son azules, otro color debe indicarse en el armario (NFPA 79, 13.2.4.3)
 Unit of length of imported 3D models that name none	Längeneinheit importierter 3D-Modelle ohne eigene	Unité de longueur des modèles 3D importés qui n'en indiquent aucune	Unidad de longitud de los modelos 3D importados que no indican ninguna
 Unit of measurement	Maßeinheit	Unité de mesure	Unidad de medida
 Unit price	Einzelpreis	Prix unitaire	Precio unitario
@@ -3586,6 +3595,7 @@ back-up {}	Back-up {}	protection d'accompagnement {}	respaldo {}
 bayed (open)	angereiht (offen)	juxtaposé (ouvert)	ensamblado (abierto)
 beige	beige	beige	beige
 below	unten	en bas	abajo
+below the table, scaled down from its smallest cross-section	unterhalb der Tabelle, vom kleinsten Querschnitt heruntergerechnet	en dessous de la table, réduit à partir de sa plus petite section	por debajo de la tabla, reducido a partir de su sección más pequeña
 black	schwarz	noir	negro
 blue	blau	bleu	azul
 break off at {}	ausbrechen bei {}	à casser en {}	romper en {}
@@ -3593,12 +3603,15 @@ brown	braun	marron	marrón
 by table 101	nach Tabelle 101	selon le tableau 101	según la tabla 101
 cable duct at {} mm ({})	Kabelkanal bei {} mm ({})	goulotte à {} mm ({})	canaleta en {} mm ({})
 changed	geändert	modifié	cambiado
+chapter 9, table {}	Kapitel 9, Tabelle {}	chapitre 9, table {}	capítulo 9, tabla {}
 checkpoint	Zwischenstand	point de contrôle	punto de control
 class {}	Klasse {}	classe {}	clase {}
 closed	geschlossen	clôturée	cerrada
 coding key	Kodiernase	détrompeur	clave de codificación
 contains	enthält	contient	contiene
 cooling unit {} W	Kühlgerät {} W	climatiseur {} W	refrigerador {} W
+current of the part	Strom des Artikels	courant de l'article	corriente del artículo
+current of {}: {}	Strom von {}: {}	courant de {} : {}	corriente de {}: {}
 cut from {} to {} poles	von {} auf {} Pole gekürzt	coupé de {} à {} pôles	cortado de {} a {} polos
 direct (no ducts)	direkt (keine Kanäle)	direct (sans goulottes)	directo (sin canaletas)
 disturbing	störend	gênant	molesto
@@ -3625,6 +3638,7 @@ hidden ids added to {} devices	Versteckte IDs wurden {} Geräten hinzugefügt	id
 hidden ids added to {} structure identifiers	Versteckte IDs wurden {} Strukturkennzeichen hinzugefügt	identifiants cachés ajoutés à {} identifiants de structure	identificadores ocultos añadidos a {} identificadores de estructura
 hidden ids added to {} user properties	Versteckte IDs wurden {} benutzerdefinierten Eigenschaften hinzugefügt	identifiants cachés ajoutés à {} propriétés personnalisées	identificadores ocultos añadidos a {} propiedades definidas por el usuario
 high	hoch	haute	alta
+impedance: {}, {}	Impedanz: {}, {}	impédance : {}, {}	impedancia: {}, {}
 imperceptible	nicht wahrnehmbar	imperceptible	imperceptible
 implemented	umgesetzt	réalisée	implementada
 in progress	in Arbeit	en cours	en curso
@@ -3636,6 +3650,8 @@ in {}	in {}	dans {}	en {}
 in-line	Durchgang	en ligne	en línea
 incl.	inkl.	incl.	incl.
 instead of {}	statt {}	au lieu de {}	en lugar de {}
+insulation not stated, {} °C column used	Isolierung nicht angegeben, Spalte {} °C verwendet	isolant non indiqué, colonne {} °C utilisée	aislamiento no indicado, se usa la columna de {} °C
+insulation temperature of the wires missing (Electrical calculations, installation conditions)	Isolationstemperatur der Leiter fehlt (Elektrische Berechnungen, Verlegebedingungen)	température de l'isolant des fils manquante (Calculs électriques, conditions de pose)	falta la temperatura del aislamiento de los hilos (Cálculos eléctricos, condiciones de instalación)
 intolerable	unerträglich	intolérable	intolerable
 ip (kA)	ip (kA)	ip (kA)	ip (kA)
 is	ist	est	es
@@ -3649,6 +3665,7 @@ is one of	ist eines von	est l'un de	es uno de
 ivory	elfenbein	ivoire	marfil
 leakage	Leck	fuite	fuga
 light blue	hellblau	bleu clair	azul claro
+limited by the terminals to the {} °C column	durch die Anschlussklemmen auf die Spalte {} °C begrenzt	limité par les bornes à la colonne {} °C	limitado por los bornes a la columna de {} °C
 low	niedrig	basse	baja
 measuring	Mess	mesure	medición
 mounting rail	Tragschiene	rail de montage	carril de montaje
@@ -3694,6 +3711,8 @@ silver	silber	argent	plata
 starts with	beginnt mit	commence par	empieza por
 suction	Saug	aspiration	aspiración
 supply	Versorgung	alimentation	alimentación
+table {}	Tabelle {}	table {}	tabla {}
+temperature rating of the terminals missing (Electrical calculations, installation conditions)	Temperaturbeständigkeit der Anschlussklemmen fehlt (Elektrische Berechnungen, Verlegebedingungen)	température assignée des bornes manquante (Calculs électriques, conditions de pose)	falta la temperatura nominal de los bornes (Cálculos eléctricos, condiciones de instalación)
 terminals {} – {}	Klemmen {} – {}	bornes {} – {}	bornas {} – {}
 the catalog cannot be read: {}	der Katalog kann nicht gelesen werden: {}	le catalogue ne peut pas être lu : {}	no se puede leer el catálogo: {}
 the file belongs to no part (a part file of the same name, or the folder of its files)	die Datei gehört zu keinem Artikel (einer Artikeldatei gleichen Namens oder dem Ordner ihrer Dateien)	le fichier n'appartient à aucun article (un fichier d'article du même nom ou le dossier de ses fichiers)	el archivo no pertenece a ningún artículo (un archivo de artículo del mismo nombre o la carpeta de sus archivos)
@@ -3708,12 +3727,15 @@ the file of the part '{}' would have the name of a 3D model ({})	die Datei des A
 the file of the part would have the name of a 3D model: {}	die Datei des Artikels hätte den Namen eines 3D-Modells: {}	le fichier de l'article porterait le nom d'un modèle 3D : {}	el archivo del artículo tendría el nombre de un modelo 3D: {}
 the file {} of the operation journal cannot be read: {}	die Datei {} des Operationsjournals kann nicht gelesen werden: {}	le fichier {} du journal des transactions ne peut pas être lu : {}	no se puede leer el archivo {} del diario de operaciones: {}
 the file {} of the part '{}' is not in its folder {} of the parts folder	die Datei {} des Artikels '{}' liegt nicht in seinem Ordner {} des Artikelordners	le fichier {} de l'article '{}' n'est pas dans son dossier {} du dossier d'articles	el archivo {} del artículo '{}' no está en su carpeta {} de la carpeta de artículos
+the insulation is not suitable for the ambient temperature	die Isolierung ist für die Umgebungstemperatur nicht geeignet	l'isolant ne convient pas à la température ambiante	el aislamiento no es adecuado para la temperatura ambiente
 the part '{}' cannot be written	der Artikel '{}' kann nicht geschrieben werden	l'article '{}' ne peut pas être écrit	el artículo '{}' no se puede escribir
 the part file names a file of the folder: the files of a part are found by its folder	die Artikeldatei nennt eine Datei des Ordners: die Dateien eines Artikels werden über seinen Ordner gefunden	le fichier d'article nomme un fichier du dossier : les fichiers d'un article sont trouvés par son dossier	el archivo del artículo nombra un archivo de la carpeta: los archivos de un artículo se encuentran por su carpeta
 the parts '{}' and '{}' would have the same file {}	die Artikel '{}' und '{}' hätten dieselbe Datei {}	les articles '{}' et '{}' auraient le même fichier {}	los artículos '{}' y '{}' tendrían el mismo archivo {}
 the picture of the part '{}' is no base64	das Bild des Artikels '{}' ist kein Base64	l'image de l'article '{}' n'est pas en base64	la imagen del artículo '{}' no está en base64
 the picture of the part is no base64	das Bild des Artikels ist kein Base64	l'image de l'article n'est pas en base64	la imagen del artículo no está en base64
 the picture or the 3D model is in the part file: it belongs in a file beside it	das Bild oder das 3D-Modell steht in der Artikeldatei: es gehört in eine Datei daneben	l'image ou le modèle 3D est dans le fichier de l'article : il doit être dans un fichier à côté	la imagen o el modelo 3D está en el archivo del artículo: debe estar en un archivo al lado
+the sizing table has no value for this size, material, installation or temperature	die Bemessungstabelle hat keinen Wert für diese Größe, dieses Material, diese Verlegung oder Temperatur	la table de dimensionnement n'a pas de valeur pour cette section, ce matériau, cette pose ou cette température	la tabla de dimensionado no tiene valor para este tamaño, material, instalación o temperatura
+the sizing tables the project names are not in this version	die im Projekt genannten Bemessungstabellen fehlen in dieser Version	les tables de dimensionnement nommées par le projet ne sont pas dans cette version	las tablas de dimensionado que nombra el proyecto no están en esta versión
 the variant {} of the file cannot be read: {}	die Variante {} der Datei kann nicht gelesen werden: {}	la variante {} du fichier ne peut pas être lue : {}	la variante {} del archivo no se puede leer: {}
 through cable passages into the neighbouring enclosure	durch Kabeldurchführungen in den Nachbarschrank	par des passages de câbles vers l'armoire voisine	a través de pasos de cables al armario vecino
 turquoise	türkis	turquoise	turquesa
@@ -3751,6 +3773,7 @@ yellow	gelb	jaune	amarillo
 {} and {} have the same prefix {}: {} would read as either	{} und {} haben dasselbe Präfix {}: {} wäre beides	{} et {} ont le même préfixe {} : {} se lirait comme l'un ou l'autre	{} y {} tienen el mismo prefijo {}: {} se leería como cualquiera de los dos
 {} and {} hold different values of {}: the merge of a page file of an earlier version. Remove it from one of the two files, then open the project again	{} und {} enthalten verschiedene Werte von {}: die Zusammenführung einer Seitendatei einer früheren Version. Entfernen Sie ihn aus einer der beiden Dateien und öffnen Sie das Projekt dann erneut	{} et {} contiennent des valeurs différentes de {} : la fusion d'un fichier de page d'une version antérieure. Retirez-la de l'un des deux fichiers, puis ouvrez de nouveau le projet	{} y {} contienen valores distintos de {}: la fusión de un archivo de página de una versión anterior. Quítelo de uno de los dos archivos y vuelva a abrir el proyecto
 {} and {} join more than one connection	{} und {} verbinden mehr als eine Verbindung	{} et {} relient plus d'une liaison	{} y {} unen más de una conexión
+{} and {} more	{} und {} weitere	{} et {} de plus	{} y {} más
 {} belongs inside join	{} gehört in join	{} doit se trouver dans join	{} debe estar dentro de join
 {} blocks of the drawing have this device tag	{} Blöcke der Zeichnung haben dieses Betriebsmittelkennzeichen	{} blocs du dessin ont ce repère d'appareil	{} bloques del dibujo tienen esta designación de dispositivo
 {} cables are defined by the cable definition lines; {} wires are their cores	{} Kabel werden durch die Kabeldefinitionslinien definiert; {} Leitungen sind ihre Adern	{} câbles sont définis par les lignes de définition de câble ; {} fils sont leurs conducteurs	{} cables están definidos por las líneas de definición de cable; {} hilos son sus conductores
@@ -4039,6 +4062,8 @@ yellow	gelb	jaune	amarillo
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-Tracker {}: die Strings erreichen einen Kurzschlussstrom von {} A, mehr als die {} A, die er verträgt	{}, tracker MPP {} : les chaînes atteignent un courant de court-circuit de {} A, plus que les {} A qu'il supporte	{}, seguidor MPP {}: los strings alcanzan una corriente de cortocircuito de {} A, más que los {} A que admite
 {}, {} m apart	{}, Abstand {} m	{}, espacés de {} m	{}, a {} m entre sí
 {}, {} meter places	{}, {} Zählerplätze	{}, {} emplacements de compteur	{}, {} puestos de contador
+{}, {} × {}	{}, {} × {}	{}, {} × {}	{}, {} × {}
+{}, {}: {} at {} °C, ambient {} °C × {}, {} conductors × {}	{}, {}: {} bei {} °C, Umgebung {} °C × {}, {} Leiter × {}	{}, {} : {} à {} °C, ambiante {} °C × {}, {} conducteurs × {}	{}, {}: {} a {} °C, ambiente {} °C × {}, {} conductores × {}
 {}: '{}' is no KNX individual address (area.line.device, e.g. 1.1.5)	{}: '{}' ist keine physikalische KNX-Adresse (Bereich.Linie.Teilnehmer, z. B. 1.1.5)	{} : '{}' n'est pas une adresse physique KNX (zone.ligne.appareil, p. ex. 1.1.5)	{}: '{}' no es una dirección física KNX (área.línea.dispositivo, p. ej. 1.1.5)
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} Jahre liegt unter 3 Jahren	{} : MTTFd de {} ans inférieur à 3 ans	{}: MTTFd de {} años inferior a 3 años
 {}: PV array {} covers a roof window	{}: PV-Anlage {} verdeckt ein Dachfenster	{} : le champ photovoltaïque {} couvre une fenêtre de toit	{}: el campo fotovoltaico {} cubre una ventana de tejado
@@ -4099,6 +4124,9 @@ yellow	gelb	jaune	amarillo
 {}: counterpart {} is not coupled back	{}: Gegenstecker {} ist nicht zurück gekoppelt	{} : le contre-connecteur {} n'est pas couplé en retour	{}: el conector complementario {} no está acoplado de vuelta
 {}: cross-section {} below the {} mm² of control circuits	{}: Querschnitt {} unter den {} mm² von Steuerstromkreisen	{} : section {} inférieure aux {} mm² des circuits de commande	{}: sección {} inferior a los {} mm² de los circuitos de mando
 {}: cross-section {} below the {} mm² of power circuits	{}: Querschnitt {} unter den {} mm² von Hauptstromkreisen	{} : section {} inférieure aux {} mm² des circuits de puissance	{}: sección {} inferior a los {} mm² de los circuitos de potencia
+{}: cross-section {} below the {} of control circuits ({}, {})	{}: Querschnitt {} unter {} für Steuerstromkreise ({}, {})	{} : section {} inférieure à {} pour les circuits de commande ({}, {})	{}: sección {} inferior a {} para circuitos de mando ({}, {})
+{}: cross-section {} below the {} of electronic inputs and outputs ({}, {})	{}: Querschnitt {} unter {} für elektronische Ein- und Ausgänge ({}, {})	{} : section {} inférieure à {} pour les entrées et sorties électroniques ({}, {})	{}: sección {} inferior a {} para entradas y salidas electrónicas ({}, {})
+{}: cross-section {} below the {} of power circuits ({}, {})	{}: Querschnitt {} unter {} für Hauptstromkreise ({}, {})	{} : section {} inférieure à {} pour les circuits de puissance ({}, {})	{}: sección {} inferior a {} para circuitos de potencia ({}, {})
 {}: cross-section {} differs from the potential definition ({})	{}: Querschnitt {} weicht von der Potenzialdefinition ab ({})	{} : la section {} diffère de la définition du potentiel ({})	{}: la sección {} difiere de la definición del potencial ({})
 {}: cutout of {} on the {} is {} mm from the edge, at least {} mm required	{}: Ausschnitt von {} auf {} ist {} mm vom Rand entfernt, mindestens {} mm erforderlich	{} : la découpe de {} sur {} est à {} mm du bord, au moins {} mm requis	{}: el recorte de {} en {} está a {} mm del borde, se requieren al menos {} mm
 {}: cutout of {} on the {} lies in a restricted cut-out area	{}: Ausschnitt von {} auf {} liegt in einer Sperrfläche für Ausschnitte	{} : la découpe de {} sur {} se trouve dans une zone interdite aux découpes	{}: el recorte de {} en {} está en una zona restringida para recortes
@@ -4156,19 +4184,33 @@ yellow	gelb	jaune	amarillo
 {}: not in the single-line diagram	{}: nicht im Übersichtsschaltplan	{} : absent du schéma unifilaire	{}: no está en el esquema unifilar
 {}: not placed in the panel layout	{}: nicht im Schaltschrank-Layout platziert	{} : non placé dans l'implantation de l'armoire	{}: no colocado en la distribución del armario
 {}: not verified, breaking capacity missing	{}: nicht nachgewiesen, Schaltvermögen fehlt	{} : non vérifié, pouvoir de coupure manquant	{}: no verificado, falta el poder de corte
+{}: not verified, conductors of the wye-delta connection of {}	{}: nicht nachgewiesen, Leiter der Stern-Dreieck-Schaltung von {}	{} : non vérifié, conducteurs du couplage étoile-triangle de {}	{}: no verificado, conductores de la conexión estrella-triángulo de {}
 {}: not verified, cross-section missing or unreadable	{}: nicht nachgewiesen, Querschnitt fehlt oder ist nicht lesbar	{} : non vérifié, section manquante ou illisible	{}: no verificado, la sección falta o no se puede leer
 {}: not verified, cross-section of cable {} missing or unreadable	{}: nicht nachgewiesen, Querschnitt des Kabels {} fehlt oder ist nicht lesbar	{} : non vérifié, section du câble {} manquante ou illisible	{}: no verificado, la sección del cable {} falta o no se puede leer
 {}: not verified, cross-section of wires behind it missing	{}: nicht nachgewiesen, Querschnitt von Drähten dahinter fehlt	{} : non vérifié, section de fils en aval manquante	{}: no verificado, falta la sección de hilos aguas abajo
+{}: not verified, cross-section {} behind it: {}	{}: nicht nachgewiesen, Querschnitt {} dahinter: {}	{} : non vérifié, section {} en aval : {}	{}: no verificado, sección {} aguas abajo: {}
+{}: not verified, cross-section {} carries {} A: {} need {} A if they run together ({})	{}: nicht nachgewiesen, Querschnitt {} führt {} A: {} brauchen {} A, wenn sie zusammen laufen ({})	{} : non vérifié, la section {} supporte {} A : {} exigent {} A s'ils fonctionnent ensemble ({})	{}: no verificado, la sección {} soporta {} A: {} necesitan {} A si funcionan a la vez ({})
+{}: not verified, cross-section {}: {}	{}: nicht nachgewiesen, Querschnitt {}: {}	{} : non vérifié, section {} : {}	{}: no verificado, sección {}: {}
+{}: not verified, current of {} missing	{}: nicht nachgewiesen, Strom von {} fehlt	{} : non vérifié, courant de {} manquant	{}: no verificado, falta la corriente de {}
 {}: not verified, length of cable {} missing	{}: nicht nachgewiesen, Länge des Kabels {} fehlt	{} : non vérifié, longueur du câble {} manquante	{}: no verificado, falta la longitud del cable {}
 {}: not verified, let-through energy for cable {} missing	{}: nicht nachgewiesen, Durchlassenergie für Kabel {} fehlt	{} : non vérifié, énergie passante pour le câble {} manquante	{}: no verificado, falta la energía pasante para el cable {}
 {}: not verified, making capacity missing	{}: nicht nachgewiesen, Einschaltvermögen fehlt	{} : non vérifié, pouvoir de fermeture manquant	{}: no verificado, falta el poder de cierre
 {}: not verified, no current-carrying capacity known for its cross-section {}	{}: nicht nachgewiesen, keine Strombelastbarkeit für den Querschnitt {} bekannt	{} : non vérifié, courant admissible inconnu pour sa section {}	{}: no verificado, no se conoce la intensidad admisible de su sección {}
 {}: not verified, no current-carrying capacity known for the cross-section {} behind it	{}: nicht nachgewiesen, keine Strombelastbarkeit für den Querschnitt {} dahinter bekannt	{} : non vérifié, courant admissible inconnu pour la section {} en aval	{}: no verificado, no se conoce la intensidad admisible de la sección {} aguas abajo
+{}: not verified, no overload protection found between it and {}	{}: nicht nachgewiesen, kein Überlastschutz zwischen ihm und {} gefunden	{} : non vérifié, aucune protection contre les surcharges trouvée entre lui et {}	{}: no verificado, no se encontró protección contra sobrecarga entre él y {}
 {}: not verified, no protection data of {} upstream	{}: nicht nachgewiesen, keine Schutzdaten von {} davor	{} : non vérifié, aucune donnée de protection de {} en amont	{}: no verificado, faltan los datos de protección de {} aguas arriba
 {}: not verified, rated current missing	{}: nicht nachgewiesen, Bemessungsstrom fehlt	{} : non vérifié, courant assigné manquant	{}: no verificado, falta la corriente asignada
 {}: not verified, rated current missing: the wires behind it are not checked	{}: nicht nachgewiesen, Bemessungsstrom fehlt: die Drähte dahinter werden nicht geprüft	{} : non vérifié, courant assigné manquant : les fils en aval ne sont pas contrôlés	{}: no verificado, falta la corriente asignada: no se comprueban los hilos aguas abajo
 {}: not verified, rated peak withstand current (Ipk) of the busbar system {} missing	{}: nicht nachgewiesen, Bemessungsstoßstromfestigkeit (Ipk) des Sammelschienensystems {} fehlt	{} : non vérifié, courant assigné de crête admissible (Ipk) du système de barres {} manquant	{}: no verificado, falta la corriente asignada de cresta admisible (Ipk) del sistema de barras {}
 {}: not verified, rated short-time withstand current (Icw) of the busbar system {} missing	{}: nicht nachgewiesen, Bemessungskurzzeitstromfestigkeit (Icw) des Sammelschienensystems {} fehlt	{} : non vérifié, courant assigné de courte durée admissible (Icw) du système de barres {} manquant	{}: no verificado, falta la corriente asignada de corta duración admisible (Icw) del sistema de barras {}
+{}: not verified, the rules for the DC motor {} are not checked	{}: nicht nachgewiesen, die Regeln für den DC-Motor {} werden nicht geprüft	{} : non vérifié, les règles pour le moteur CC {} ne sont pas contrôlées	{}: no verificado, las reglas para el motor de CC {} no se comprueban
+{}: not verified, the rules for the drive {} are not checked	{}: nicht nachgewiesen, die Regeln für den Antrieb {} werden nicht geprüft	{} : non vérifié, les règles pour le variateur {} ne sont pas contrôlées	{}: no verificado, las reglas para el variador {} no se comprueban
+{}: not verified, wires {} to a smaller protective device: the rules for taps are not checked	{}: nicht nachgewiesen, Leiter {} zu einem kleineren Schutzgerät: Die Regeln für Abzweige werden nicht geprüft	{} : non vérifié, fils {} vers un dispositif de protection plus petit : les règles des dérivations ne sont pas contrôlées	{}: no verificado, hilos {} hacia un dispositivo de protección menor: las reglas de las derivaciones no se comprueban
+{}: not verified, {}	{}: nicht nachgewiesen, {}	{} : non vérifié, {}	{}: no verificado, {}
+{}: not verified, {} A for the motor group {}: the conditions of {}, {} are not checked	{}: nicht nachgewiesen, {} A für die Motorgruppe {}: Die Bedingungen von {}, {} werden nicht geprüft	{} : non vérifié, {} A pour le groupe de moteurs {} : les conditions de {}, {} ne sont pas contrôlées	{}: no verificado, {} A para el grupo de motores {}: las condiciones de {}, {} no se comprueban
+{}: not verified, {} A for {}: above {} A only if the motor does not start otherwise ({}, {})	{}: nicht nachgewiesen, {} A für {}: über {} A nur, wenn der Motor sonst nicht anläuft ({}, {})	{} : non vérifié, {} A pour {} : au-dessus de {} A seulement si le moteur ne démarre pas autrement ({}, {})	{}: no verificado, {} A para {}: por encima de {} A solo si el motor no arranca de otro modo ({}, {})
+{}: not verified, {} A for {}: the fuse class is missing, {} A are allowed for every class ({}, {})	{}: nicht nachgewiesen, {} A für {}: Die Sicherungsklasse fehlt, {} A sind für jede Klasse zulässig ({}, {})	{} : non vérifié, {} A pour {} : la classe du fusible manque, {} A sont admis pour toutes les classes ({}, {})	{}: no verificado, {} A para {}: falta la clase del fusible, {} A se admiten para todas las clases ({}, {})
+{}: not verified, {} on {} needs an overload relay of class 10 ({}, {})	{}: nicht nachgewiesen, {} an {} braucht ein Überlastrelais der Klasse 10 ({}, {})	{} : non vérifié, {} sur {} exige un relais de surcharge de classe 10 ({}, {})	{}: no verificado, {} con {} necesita un relé de sobrecarga de clase 10 ({}, {})
 {}: only a single-line or overview symbol can be a further placement	{}: nur ein einpoliges oder ein Übersichtssymbol kann eine weitere Platzierung sein	{} : seul un symbole unifilaire ou de vue d'ensemble peut être un placement supplémentaire	{}: solo un símbolo unifilar o de vista general puede ser una colocación adicional
 {}: only terminals on schematic pages have levels ({})	{}: nur Klemmen auf Schaltplanseiten haben Etagen ({})	{} : seules les bornes des pages de schéma ont des étages ({})	{}: solo los bornes en páginas de esquema tienen niveles ({})
 {}: operations per year needed for the B10d of {}	{}: Schaltspiele pro Jahr für den B10d von {} nötig	{} : nombre de manœuvres par an nécessaire pour le B10d de {}	{}: se necesitan las maniobras por año para el B10d de {}
@@ -4293,17 +4335,20 @@ yellow	gelb	jaune	amarillo
 {}: value {} of an input of its symbol: {}	{}: Wert {} einer Eingabe seines Symbols: {}	{} : valeur {} d'une entrée de son symbole : {}	{}: valor {} de una entrada de su símbolo: {}
 {}: voltage drop not verified, length missing	{}: Spannungsfall nicht nachgewiesen, Länge fehlt	{} : chute de tension non vérifiée, longueur manquante	{}: caída de tensión no verificada, falta la longitud
 {}: voltage drop not verified, voltage of the load {} missing	{}: Spannungsfall nicht nachgewiesen, Spannung des Verbrauchers {} fehlt	{} : chute de tension non vérifiée, tension de la charge {} manquante	{}: caída de tensión no verificada, falta la tensión de la carga {}
+{}: voltage drop {} V ({} %) above the {} % NFPA 70 recommends (a recommendation, not a requirement)	{}: Spannungsfall {} V ({} %) über den {} %, die NFPA 70 empfiehlt (Empfehlung, keine Anforderung)	{} : chute de tension {} V ({} %) supérieure aux {} % recommandés par NFPA 70 (recommandation, pas une exigence)	{}: caída de tensión {} V ({} %) superior al {} % que recomienda NFPA 70 (recomendación, no requisito)
 {}: voltage drop {} V ({} %) above {} %	{}: Spannungsfall {} V ({} %) über {} %	{} : chute de tension {} V ({} %) au-dessus de {} %	{}: caída de tensión {} V ({} %) por encima del {} %
 {}: wire colour {} differs from the potential definition ({})	{}: Aderfarbe {} weicht von der Potenzialdefinition ab ({})	{} : la couleur {} diffère de la définition du potentiel ({})	{}: el color {} difiere de la definición del potencial ({})
 {}: wire without core designation	{}: Leitung ohne Aderbezeichnung	{} : fil sans désignation d'âme	{}: hilo sin designación de núcleo
 {}: {} ({})	{}: {} ({})	{} : {} ({})	{}: {} ({})
 {}: {} ({}) and {} ({}) are {} mm apart, at least {} mm required	{}: {} ({}) und {} ({}) sind {} mm voneinander entfernt, mindestens {} mm erforderlich	{} : {} ({}) et {} ({}) sont à {} mm l'un de l'autre, au moins {} mm requis	{}: {} ({}) y {} ({}) están a {} mm, se requieren al menos {} mm
+{}: {} A is above the {} A allowed for {} ({}, {})	{}: {} A liegt über den zulässigen {} A für {} ({}, {})	{} : {} A dépasse les {} A admis pour {} ({}, {})	{}: {} A supera los {} A admitidos para {} ({}, {})
 {}: {} A main circuit breaker above the {} A allowed, {} A taken	{}: {} A Hauptleitungsschutzschalter über den zulässigen {} A, {} A genommen	{} : disjoncteur de branchement {} A au-delà des {} A autorisés, {} A retenus	{}: interruptor de acometida de {} A por encima de los {} A permitidos, se toman {} A
 {}: {} W power loss at 80 % of the rated currents exceed the permissible {} W of the enclosure (IEC 61439-1, 10.10.4.2)	{}: {} W Verlustleistung bei 80 % der Bemessungsströme überschreiten die zulässigen {} W des Gehäuses (IEC 61439-1, 10.10.4.2)	{} : {} W de puissance dissipée à 80 % des courants assignés dépassent les {} W admissibles de l'enveloppe (IEC 61439-1, 10.10.4.2)	{}: {} W de pérdidas al 80 % de las intensidades asignadas superan los {} W admisibles de la envolvente (IEC 61439-1, 10.10.4.2)
 {}: {} W power loss heat the enclosure to {} °C (highest {} °C): {} needed	{}: {} W Verlustleistung erwärmen das Gehäuse auf {} °C (höchstens {} °C): {} nötig	{} : {} W de puissance dissipée chauffent l'armoire à {} °C (maximum {} °C) : {} nécessaire	{}: {} W de potencia disipada calientan el armario a {} °C (máximo {} °C): se necesita {}
 {}: {} blocks the service space in front of {}	{}: {} versperrt den Serviceraum vor {}	{} : {} bloque l'espace de service devant {}	{}: {} bloquea el espacio de servicio delante de {}
 {}: {} cannot be made on {}	{}: {} kann nicht auf {} gefertigt werden	{} : {} ne peut pas être réalisé sur {}	{}: {} no se puede fabricar en {}
 {}: {} carries {} A, the load {} needs {} A	{}: {} trägt {} A, der Verbraucher {} braucht {} A	{} : {} supporte {} A, la charge {} demande {} A	{}: {} soporta {} A, la carga {} necesita {} A
+{}: {} carries {} A, the load {} of {} A needs {} A ({})	{}: {} führt {} A, die Last {} mit {} A braucht {} A ({})	{} : {} supporte {} A, la charge {} de {} A exige {} A ({})	{}: {} soporta {} A, la carga {} de {} A necesita {} A ({})
 {}: {} changed after it was mounted	{}: {} wurde nach der Montage geändert	{} : {} a été modifié après le montage	{}: {} se modificó después del montaje
 {}: {} collides with {}	{}: {} kollidiert mit {}	{} : {} entre en collision avec {}	{}: {} colisiona con {}
 {}: {} cores, its part {} has {}	{}: {} Adern, sein Artikel {} hat {}	{} : {} conducteurs, son article {} en a {}	{}: {} conductores, su artículo {} tiene {}

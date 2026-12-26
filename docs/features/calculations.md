@@ -27,6 +27,30 @@ from a
 busbar to a circuit breaker – is protected against overload by that device
 (IEC 60364-4-43, 433.2.2), unless it feeds a contact or a switch too.
 
+**Projects of a US standard** are sized with the tables of NFPA 79:2024 (rule set *NFPA
+79* or *UL 508A*, or a new project with the US conventions) or of NFPA 70:2026 (rule
+set *NFPA 70 (NEC)*); *Sizing tables* in the installation conditions chooses others.
+Every result names its table, column and factors. Software read these values from the
+standards; no person has checked them against the standards.
+- Sizes are AWG and kcmil; a wire in mm² counts as the next smaller size. *Size wires*
+  writes AWG and kcmil.
+- The capacity depends on the temperature rating of the insulation (60, 75 or 90 °C),
+  that of the terminals (NFPA 70, 110.14(C)), the ambient temperature and the number of
+  current-carrying conductors. Without a stated insulation the 60 °C column counts; a
+  wire that only a higher one would allow is *not verified*.
+- A wire must carry the rating of its protective device; a device up to the next standard
+  rating above the capacity is allowed (240.4(B)), within the limits for small conductors
+  (240.4(D)). In a motor circuit the device may
+  be larger (NFPA 79, table 7.2.10.1.1; NFPA 70, table 430.52(C)(1)) where an overload
+  relay protects the motor; the wires then carry 125 % of the largest motor and the
+  other loads.
+- The motor current comes from tables 430.248 and 430.250 if the part gives the power in
+  hp (`10 hp`) and the voltage, otherwise from its `Current`. Fuses state their class in
+  the tech data `Fuse class` (`J time-delay`).
+- A voltage drop above 3 % is a warning: the NEC recommends it, it does not require it.
+- Not covered yet, and *not verified* where they decide: taps, drives, DC motors,
+  wye-delta conductors. Transformers are checked like other loads.
+
 ## Electrical calculations and verification
 
 Every calculation has one of three results: *OK*, *Not OK* or *Not verified*. *Not
@@ -144,7 +168,7 @@ failure.
   `DC` of the devices when the subsystem gives none (annex E), devices whose T10d
   falls within the mission time of 20 years are named for replacement; report
   *Safety functions*;
-- *Rule sets*: built-in libraries (IEC 60204-1, IEC 61439-1, UL 508A / NFPA 79,
+- *Rule sets*: built-in libraries (IEC 60204-1, IEC 61439-1, NFPA 79, UL 508A, NFPA 70,
   ISO 13849-1, EMC) and customer rule sets (JSON import / export) that tighten the
   limits (voltage drop, disconnection times, minimum cross-sections, load reserve,
   phase unbalance, total selectivity, shielding, surge protection) and add checks

@@ -6,6 +6,8 @@
 //! protect at the rated current of the fuse links put into them ([`FUSE_LINK`]). Every wire
 //! counts with its own cross-section; what cannot be checked (no cross-section, one the table
 //! does not have, no rated current, no length) is not verified, which is a warning.
+//! A project of a US standard is sized with the tables and rules of NFPA 79 and NFPA 70 instead
+//! ([`crate::conductors::of`], [`nfpa`]).
 
 use std::borrow::Cow;
 use crate::electrical::ConditionsExt;
@@ -18,48 +20,53 @@ use crate::parts::{FnKind, Part};
 pub use crate::functions::{declared_partner, primary_partner};
 use crate::issue::{Issue, IssueText, Severity, Verdict};
 use crate::symbols::{ContactKind, Func};
+use crate::conductors::{self, Gap, Size, Tables};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
 /// Current-carrying capacity (A) per cross-section (mm²), IEC 60204-1 table 6, B2.
-const AMPACITY: [(f32, f32); 14] = [
-    (0.75, 7.6),
-    (1.0, 10.4),
-    (1.5, 13.5),
-    (2.5, 18.3),
-    (4.0, 25.0),
-    (6.0, 32.0),
-    (10.0, 44.0),
-    (16.0, 60.0),
-    (25.0, 77.0),
-    (35.0, 97.0),
-    (50.0, 117.0),
-    (70.0, 149.0),
-    (95.0, 180.0),
-    (120.0, 208.0),
-];
+fn table() -> &'static [(f32, f32)] {
+    static TABLE: std::sync::OnceLock<Vec<(f32, f32)>> = std::sync::OnceLock::new();
+    TABLE.get_or_init(|| {
+        let iec = conductors::by_id(conductors::IEC_60204_1).expect("the tables shipped with the program");
+        iec.ampacity[0].rows.iter().filter_map(|r| Some((r.key.mm2(), r.values[0]?))).collect()
+    })
+}
+
+mod nfpa;
 
 pub use crate::model::rules::VOLTAGE_DROP_LIMIT;
 
-/// Current-carrying capacity of a copper cross-section; `None` above the table.
+/// Current-carrying capacity of a copper cross-section after IEC 60204-1; `None` above the table.
 /// Smaller sections than the table are scaled down from 0.75 mm².
 pub fn ampacity(mm2: f32) -> Option<f32> {
+    let t = table();
     if mm2 <= 0.0 {
         return None;
     }
-    if mm2 < AMPACITY[0].0 {
-        return Some(AMPACITY[0].1 * mm2 / AMPACITY[0].0);
+    if mm2 < t[0].0 {
+        return Some(t[0].1 * mm2 / t[0].0);
     }
-    AMPACITY.iter().rev().find(|(cs, _)| mm2 >= *cs - 0.001).filter(|_| mm2 <= AMPACITY[AMPACITY.len() - 1].0 + 0.001).map(|x| x.1)
+    t.iter().rev().find(|(cs, _)| mm2 >= *cs - 0.001).filter(|_| mm2 <= t[t.len() - 1].0 + 0.001).map(|x| x.1)
 }
 
-/// The cross-sections of the table, mm².
+/// The cross-sections of the IEC table, mm².
 pub fn sections() -> impl Iterator<Item = f32> {
-    AMPACITY.iter().map(|x| x.0)
+    table().iter().map(|x| x.0)
+}
+
+/// The NFPA tables of the project; `None`: it is sized with IEC 60204-1. `Err`: it names tables
+/// this version does not have.
+fn nfpa_tables(prj: &Project) -> Result<Option<&'static Tables>, Gap> {
+    conductors::of(prj).map(|t| (!t.metric()).then_some(t)).ok_or(Gap::Tables)
 }
 
 /// Current-carrying capacity under the installation conditions of the project.
 pub fn capacity(prj: &Project, mm2: f32) -> Option<f32> {
-    ampacity(mm2).map(|i| i * prj.electrical.conditions.factor())
+    match nfpa_tables(prj) {
+        Ok(None) => ampacity(mm2).map(|i| i * prj.electrical.conditions.factor()),
+        Ok(Some(t)) => t.capacity(prj, Size::Mm2(mm2)).ok().map(|c| c.current),
+        Err(_) => None,
+    }
 }
 
 /// A conductor of `mm2` carries `current` under the installation conditions of the project
@@ -68,8 +75,9 @@ pub fn carries(prj: &Project, mm2: f32, current: f32) -> Option<bool> {
     let enough = |iz: f32| iz + 0.01 >= current;
     match capacity(prj, mm2) {
         Some(iz) => Some(enough(iz)),
+        None if !matches!(nfpa_tables(prj), Ok(None)) => None,
         // Above the table: it carries at least what the last cross-section does.
-        None => (mm2 > 0.0 && capacity(prj, AMPACITY[AMPACITY.len() - 1].0).is_some_and(enough)).then_some(true),
+        None => (mm2 > 0.0 && sections().last().and_then(|last| capacity(prj, last)).is_some_and(enough)).then_some(true),
     }
 }
 
@@ -163,7 +171,7 @@ pub(crate) fn protective_parts<'a>(prj: &'a Project, tag: &str, symbol: Option<&
 /// Smallest cross-section of the table that carries `current` under the installation
 /// conditions of the project (mm²); `None` above the table.
 pub fn cross_section_for(prj: &Project, current: f32) -> Option<f32> {
-    AMPACITY.iter().map(|x| x.0).find(|&a| capacity(prj, a).is_some_and(|iz| iz + 0.01 >= current))
+    sections().find(|&a| capacity(prj, a).is_some_and(|iz| iz + 0.01 >= current))
 }
 
 /// Gives the wires behind protective devices that carry less than the device lets
@@ -174,10 +182,18 @@ pub fn size_wires(prj: &mut Project) -> usize {
     // The wires of a cable core, as their connections read them from the core rows.
     let connections = crate::netlist::cored(prj, &nl, &open);
     let mut needed: BTreeMap<(usize, u64), f32> = BTreeMap::new();
-    for o in loading(prj, &nl, &open, &connections).0 {
+    let mut sizes: BTreeMap<(usize, u64), Size> = BTreeMap::new();
+    let metric = matches!(nfpa_tables(prj), Ok(None));
+    let found = loading(prj, &nl, &open, &connections);
+    sizes.extend(found.sizes);
+    for o in found.thin {
         for w in o.wires {
-            let rated = needed.entry(w).or_insert(0.0);
-            *rated = rated.max(o.rated);
+            if metric {
+                let rated = needed.entry(w).or_insert(0.0);
+                *rated = rated.max(o.rated);
+            } else if let Some(size) = o.size {
+                sizes.entry(w).and_modify(|s| if size.mm2() > s.mm2() { *s = size }).or_insert(size);
+            }
         }
     }
     let cabled: HashSet<(usize, u64)> = {
@@ -186,10 +202,10 @@ pub fn size_wires(prj: &mut Project) -> usize {
         wires.filter(|&(pi, w)| !crate::netlist::wire_core(&cores, pi, w).0.is_empty()).map(|(pi, w)| (pi, w.id)).collect()
     };
     let mut changed = 0;
-    for ((pi, wid), rated) in needed {
-        let Some(mm2) = cross_section_for(prj, rated) else { continue };
+    let metric = needed.into_iter().filter_map(|(w, rated)| Some((w, Size::Mm2(cross_section_for(prj, rated)?))));
+    for ((pi, wid), size) in metric.chain(sizes).collect::<Vec<_>>() {
         if let Some(w) = prj.pages[pi].wires.iter_mut().find(|w| w.id == wid && !cabled.contains(&(pi, wid))) {
-            w.cross_section = format!("{mm2} mm²");
+            w.cross_section = size.label();
             changed += 1;
         }
     }
@@ -310,6 +326,23 @@ pub struct Overload {
     pub target: (usize, u64),
     /// The wires (page, id) of the connection that have this cross-section and are not protected otherwise.
     pub wires: Vec<(usize, u64)>,
+    /// The smallest size of the NFPA tables that fits.
+    pub size: Option<Size>,
+    /// The table, the column and the factors of the capacity.
+    pub basis: String,
+    /// The finding, where it is another than the one of IEC.
+    text: Option<IssueText>,
+}
+
+impl Overload {
+    pub fn message(&self) -> IssueText {
+        self.text.clone().unwrap_or_else(|| {
+            IssueText::new(
+                tr_const!("Cross-section {} carries {} A, less than the {} A of {}"),
+                &[&self.cross_section, &format!("{:.1}", self.ampacity), &format!("{}", self.rated), &self.device],
+            )
+        })
+    }
 }
 
 /// The wires (page, id) of a connection with the cross-section each is made with: its own, that of
@@ -386,7 +419,7 @@ fn protected_ahead(prj: &Project, net: &Net, tag: &str, turned: &BTreeSet<u64>, 
 /// rated current of the device; not those protected at their end by a smaller device
 /// ([`protected_ahead`]). A connection drawn with several cross-sections is checked at each.
 pub fn overloads(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Overload> {
-    loading(prj, nl, open, &crate::netlist::cored(prj, nl, open)).0
+    wires(prj, nl, open).thin
 }
 
 /// A check that is not verified and the wire (page, id) it is about.
@@ -395,12 +428,58 @@ pub type Unverified = (IssueText, (usize, u64));
 /// What [`overloads`] cannot check, with the wire it is about: wires without a cross-section or with
 /// one the table does not have, protective devices without a rated current.
 pub fn unverified(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Unverified> {
-    loading(prj, nl, open, &crate::netlist::cored(prj, nl, open)).1
+    wires(prj, nl, open).unknown
 }
 
-/// [`overloads`] and [`unverified`]; `conns`: the connections of the project, those of the cables at least.
-fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> (Vec<Overload>, Vec<Unverified>) {
-    let (mut out, mut unknown) = (Vec::new(), Vec::<Unverified>::new());
+/// The wires behind the protective devices.
+#[derive(Clone, Debug, Default)]
+pub struct Loading {
+    /// Wires too thin ([`overloads`]).
+    pub thin: Vec<Overload>,
+    /// What cannot be checked ([`unverified`]).
+    pub unknown: Vec<Unverified>,
+    /// Protective devices too large for the motors behind them (NFPA), with a wire of the circuit.
+    pub devices: Vec<Unverified>,
+    /// The settings the project lacks and that decide, with the devices and a wire: told once each.
+    undecided: BTreeMap<&'static str, (BTreeSet<String>, (usize, u64))>,
+    /// Wires not verified, and the size that fits with what the project states.
+    sizes: Vec<((usize, u64), Size)>,
+}
+
+impl Loading {
+    fn not_verified(&mut self, text: IssueText, wire: (usize, u64)) {
+        if !self.unknown.iter().any(|u| u.0 == text) {
+            self.unknown.push((text, wire));
+        }
+    }
+
+    fn undecided(&mut self, gap: Gap, device: &str, wire: (usize, u64)) {
+        self.undecided.entry(gap.title()).or_insert_with(|| (BTreeSet::new(), wire)).0.insert(device.into());
+    }
+
+    /// The missing settings as one finding each.
+    fn finish(mut self) -> Loading {
+        for (gap, (devices, wire)) in std::mem::take(&mut self.undecided) {
+            let more = devices.len().saturating_sub(5);
+            let mut names = devices.into_iter().take(5).collect::<Vec<_>>().join(", ");
+            if more > 0 {
+                names = tr_fmt!("{} and {} more", names, more);
+            }
+            self.unknown.push((IssueText::new(tr_const!("Not verified, {}: it decides about {}"), &[&gap, &names]), wire));
+        }
+        self
+    }
+}
+
+/// [`overloads`], [`unverified`] and the protective devices too large for their motors.
+pub fn wires(prj: &Project, nl: &Netlist, open: &Netlist) -> Loading {
+    loading(prj, nl, open, &crate::netlist::cored(prj, nl, open)).finish()
+}
+
+/// [`wires`]; `conns`: the connections of the project, those of the cables at least.
+fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Loading {
+    let mut out = Loading::default();
+    let tables = nfpa_tables(prj);
     let turned = fed_at_even(prj, nl);
     let cores = crate::netlist::wire_cores(conns);
     let (mut sections, mut passed) = (HashMap::new(), HashMap::new());
@@ -409,18 +488,27 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
             if !is_protective(prj, s) || s.tag.is_empty() || isolates_only(prj, &s.tag) {
                 continue;
             }
-            let mut not_verified = |text: IssueText, wire: (usize, u64)| {
-                if !unknown.iter().any(|u| u.0 == text) {
-                    unknown.push((text, wire));
-                }
-            };
             let nets = protected_nets(prj, nl, pi, si, &turned);
             let Some(rated) = rated_current(prj, &s.tag, Some(s)) else {
                 if let Some(&wire) = nets.iter().flat_map(|&n| &nl.nets[n].wires).next() {
-                    not_verified(IssueText::new(tr_const!("{}: not verified, rated current missing: the wires behind it are not checked"), &[&s.tag]), wire);
+                    out.not_verified(IssueText::new(tr_const!("{}: not verified, rated current missing: the wires behind it are not checked"), &[&s.tag]), wire);
                 }
                 continue;
             };
+            let mut of_net = |on: usize| sections.entry(on).or_insert_with(|| wire_sections(prj, nl, &open.nets[on], &cores, &mut passed)).clone();
+            match tables {
+                Ok(None) => {}
+                Ok(Some(t)) => {
+                    nfpa::device(prj, nl, open, t, (pi, si), rated, &turned, &mut of_net, &mut out);
+                    continue;
+                }
+                Err(gap) => {
+                    if let Some(&wire) = nets.iter().flat_map(|&n| &nl.nets[n].wires).next() {
+                        out.not_verified(IssueText::new(tr_const!("{}: not verified, {}"), &[&s.tag, &gap.title()]), wire);
+                    }
+                    continue;
+                }
+            }
             let mut checked: HashSet<usize> = HashSet::new();
             for n in nets {
                 for (_, wid) in &nl.nets[n].wires {
@@ -429,7 +517,7 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
                         continue;
                     }
                     let mut thin: Vec<Overload> = Vec::new();
-                    for (wire, cs) in sections.entry(on).or_insert_with(|| wire_sections(prj, nl, &open.nets[on], &cores, &mut passed)).iter() {
+                    for (wire, cs) in &of_net(on) {
                         let mm2 = crate::production::cross_section_mm2(cs);
                         match mm2.and_then(|a| carries(prj, a, rated)) {
                             Some(true) => {}
@@ -440,19 +528,19 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
                                 }
                                 match thin.iter_mut().find(|o| o.cross_section == *cs) {
                                     Some(o) => o.wires.push(*wire),
-                                    None => thin.push(Overload { device: s.tag.clone(), rated, cross_section: cs.clone(), ampacity: iz, target: *wire, wires: vec![*wire] }),
+                                    None => thin.push(Overload { device: s.tag.clone(), rated, cross_section: cs.clone(), ampacity: iz, target: *wire, wires: vec![*wire], size: None, basis: conductors::iec_basis(prj, mm2), text: None }),
                                 }
                             }
-                            None if cs.trim().is_empty() => not_verified(IssueText::new(tr_const!("{}: not verified, cross-section of wires behind it missing"), &[&s.tag]), *wire),
-                            None => not_verified(IssueText::new(tr_const!("{}: not verified, no current-carrying capacity known for the cross-section {} behind it"), &[&s.tag, cs]), *wire),
+                            None if cs.trim().is_empty() => out.not_verified(IssueText::new(tr_const!("{}: not verified, cross-section of wires behind it missing"), &[&s.tag]), *wire),
+                            None => out.not_verified(IssueText::new(tr_const!("{}: not verified, no current-carrying capacity known for the cross-section {} behind it"), &[&s.tag, cs]), *wire),
                         }
                     }
-                    out.extend(thin);
+                    out.thin.extend(thin);
                 }
             }
         }
     }
-    (out, unknown)
+    out
 }
 
 /// Voltage drop of a cable to its load.
@@ -469,8 +557,15 @@ pub struct CableDrop {
     /// Voltage drop in V and in % of the voltage.
     pub drop: Option<(f32, f32)>,
     pub ampacity: Option<f32>,
-    /// The cable carries the current of the load ([`carries`]).
+    /// The cable carries what the load needs ([`carries`]).
     pub carries: Option<bool>,
+    /// The current its conductors have to carry: that of the load, 125 % of it for a motor or a
+    /// drive after the NFPA.
+    pub need: Option<f32>,
+    /// The table, the column and the factors of the capacity.
+    pub basis: String,
+    /// Why the capacity is not known, after the NFPA tables.
+    gap: Option<Gap>,
 }
 
 impl CableDrop {
@@ -482,6 +577,8 @@ impl CableDrop {
         }
         if crate::production::cross_section_mm2(&self.cross_section).is_none() {
             out.push(IssueText::new(tr_const!("{}: not verified, cross-section missing or unreadable"), &[&self.cable]));
+        } else if let Some(gap) = self.gap.filter(|_| self.carries.is_none()) {
+            out.push(IssueText::new(tr_const!("{}: not verified, cross-section {}: {}"), &[&self.cable, &self.cross_section, &gap.title()]));
         } else if self.carries.is_none() {
             out.push(IssueText::new(tr_const!("{}: not verified, no current-carrying capacity known for its cross-section {}"), &[&self.cable, &self.cross_section]));
         }
@@ -505,6 +602,7 @@ impl CableDrop {
 /// Voltage drop and current-carrying capacity of every cable.
 pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
     let mut out = Vec::new();
+    let tables = nfpa_tables(prj);
     for cable in &prj.cables {
         let on: Vec<&Connection> = conns.iter().filter(|c| c.cable == cable.tag).collect();
         // The load: the device at the cable's ends with the highest rated current
@@ -514,6 +612,9 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
         // cables know their source and target (`place_installation`; a cable drawn in
         // the schematic passes on none). The load and the cable it was found at.
         let mut load: Option<(String, f32, Option<f32>, &str)> = None;
+        // After the NFPA: the load is a motor or a drive.
+        let mut motor = false;
+        let mut source = String::new();
         let mut tags: Vec<&str> = Vec::new();
         let end = |tag: &str, key: &str| prj.cables.iter().find(|c| c.tag == tag).and_then(|c| c.own(prj, key)).map(|v| v.into_owned());
         // What only the protective conductor reaches (a residual current device on the PE rail) draws no current.
@@ -553,6 +654,15 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             let kind = kind_of(prj, s);
             let providing: Vec<&Part> = parts.iter().map(|p| &**p).filter(|p| kind.is_some_and(|k| p.functions.iter().any(|f| f.kind == k))).collect();
             let all: Vec<&Part> = parts.iter().map(|p| &**p).collect();
+            if let Ok(Some(t)) = tables {
+                let voltage = providing.iter().chain(&all).find_map(|p| parse_voltage(&p.voltage));
+                if let Some((i, from)) = nfpa::load_current(prj, t, &s.tag, kind).filter(|c| load.as_ref().is_none_or(|l| c.0 > l.1)) {
+                    load = Some((s.tag.clone(), i, voltage, by));
+                    source = tr_fmt!("current of {}: {}", s.tag, from);
+                    motor = matches!(kind, Some(FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc | FnKind::FrequencyConverter | FnKind::SoftStarter));
+                }
+                continue;
+            }
             for part in if providing.is_empty() { all } else { providing } {
                 if let Some(i) = parse_current(&part.current) {
                     if load.as_ref().is_none_or(|l| i > l.1) {
@@ -568,11 +678,32 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
         let voltage = load.as_ref().and_then(|l| l.2).or_else(|| on.iter().find_map(|c| prj.potential(&c.net).and_then(|d| parse_voltage(&d.voltage))));
         let mm2 = crate::production::cross_section_mm2(&cable.cross_section);
         let current = load.as_ref().map(|l| l.1);
-        let drop = match (current, voltage, mm2) {
-            (Some(i), Some(u), Some(a)) if cable.length > 0.0 && u > 0.0 => {
-                let du = if three_phase { 3f32.sqrt() } else { 2.0 } * i * cable.length * prj.electrical.conditions.rho_hot() / a;
-                Some((du, du / u * 100.0))
+        let ways = if three_phase { 3f32.sqrt() } else { 2.0 };
+        // Ω per metre of a conductor (NFPA), its capacity, what it has to carry.
+        let (per_m, ampacity, need, basis, gap) = match tables {
+            Ok(None) => (None, mm2.and_then(|a| capacity(prj, a)), current, conductors::iec_basis(prj, mm2), None),
+            Ok(Some(t)) => {
+                let size = Size::parse(&cable.cross_section);
+                let need = current.map(|i| if motor { i * t.motor_conductor.as_ref().map_or(1.0, |m| m.percent / 100.0) } else { i });
+                let z = size.and_then(|s| t.impedance(prj.electrical.conditions.material, s));
+                let per_m = z.map(|z| z.0 / 1000.0);
+                match size.ok_or(Gap::Value).and_then(|s| t.capacity(prj, s)) {
+                    Ok(c) => {
+                        let gap = size.zip(need).filter(|x| c.current + 0.01 < x.1).and_then(|(s, i)| t.undecided(prj, s, |c| c.current + 0.01 >= i));
+                        let drop = z.map(|z| tr_fmt!("impedance: {}, {}", t.rules().title(), conductors::table_name(z.1)));
+                        (per_m, Some(c.current), need, [Some(c.basis.text()), drop, Some(source).filter(|s| !s.is_empty())].into_iter().flatten().collect::<Vec<_>>().join("; "), gap)
+                    }
+                    Err(gap) => (per_m, None, need, t.title(), Some(gap)),
+                }
             }
+            Err(gap) => (None, None, current, String::new(), Some(gap)),
+        };
+        let drop = match (current, voltage) {
+            (Some(i), Some(u)) if cable.length > 0.0 && u > 0.0 => match tables {
+                Ok(None) => mm2.map(|a| ways * i * cable.length * prj.electrical.conditions.rho_hot() / a),
+                _ => per_m.map(|r| ways * i * cable.length * r),
+            }
+            .map(|du| (du, du / u * 100.0)),
             _ => None,
         };
         out.push(CableDrop {
@@ -584,41 +715,77 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             voltage,
             three_phase,
             drop,
-            ampacity: mm2.and_then(|a| capacity(prj, a)),
-            carries: mm2.zip(current).and_then(|(a, i)| carries(prj, a, i)),
+            ampacity,
+            carries: match tables {
+                Ok(None) => mm2.zip(current).and_then(|(a, i)| carries(prj, a, i)),
+                _ if gap.is_some() => None,
+                _ => ampacity.zip(need).map(|(iz, i)| iz + 0.01 >= i),
+            },
+            need,
+            basis,
+            gap,
         });
     }
     out
 }
 
+/// The voltage drop a cable must keep and the one the standard of the project only recommends (NFPA 70), %.
+/// A US project has a limit only where a rule set gives one.
+pub fn drop_limits(prj: &Project) -> (f32, Option<&'static conductors::VoltageDrop>) {
+    let limit = crate::rules::limits(prj).voltage_drop;
+    let recommended = nfpa_tables(prj).ok().flatten().and_then(|t| t.rules().voltage_drop.as_ref());
+    let set = recommended.is_none() || crate::rules::active(prj).iter().any(|r| r.limits.voltage_drop.is_some());
+    (if set { limit } else { f32::INFINITY }, recommended)
+}
+
 /// Check messages: wires and cables too thin (errors), voltage drops above the limit and what is not verified.
 pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Vec<Issue> {
-    let limits = crate::rules::limits(prj);
+    let (limit, recommended) = drop_limits(prj);
     let mut v = Vec::new();
+    let mut found = loading(prj, nl, open, conns);
+    let cables = cable_drops(prj, conns);
+    // The settings missing are told once for the wires and the cables.
+    let undecided = |d: &CableDrop| d.carries.is_none() && matches!(d.gap, Some(Gap::Insulation | Gap::Terminals));
+    for d in cables.iter().filter(|d| d.current.is_some() && undecided(d)) {
+        let Some(gap) = d.gap else { continue };
+        found.undecided(gap, &d.cable, (0, 0));
+    }
+    let Loading { thin, unknown, devices, .. } = found.finish();
+    let set = |id: &[&str]| prj.electrical.standards.iter().any(|s| id.contains(&s.as_str()));
+    if set(&["iec60204-1"]) && set(&["nfpa79", "ul508a", "nfpa70"]) {
+        let used = conductors::of(prj).map(Tables::title).unwrap_or_default();
+        v.push(IssueText::new(tr_const!("Rule sets of IEC and NFPA are both active: the conductors are sized with {}"), &[&used]).issue(Severity::Info, None));
+    }
     let mut issue = |error: bool, message: String, target| v.push(Issue::plain(if error { Severity::Error } else { Severity::Warning }, message, target));
-    let (thin, unknown) = loading(prj, nl, open, conns);
     for o in thin {
-        let message = tr_fmt!(
-            "Cross-section {} carries {} A, less than the {} A of {}",
-            o.cross_section,
-            format!("{:.1}", o.ampacity),
-            format!("{}", o.rated),
-            o.device
-        );
+        let message = o.message().text();
         issue(true, message, Some(o.target));
     }
-    let cables = cable_drops(prj, conns);
+    for (text, wire) in devices {
+        issue(true, text.text(), Some(wire));
+    }
     for d in &cables {
-        if let (Some(i), Some(iz)) = (d.current, d.ampacity) {
-            if iz + 0.01 < i {
+        if let (Some(i), Some(iz), Some(need)) = (d.current, d.ampacity, d.need) {
+            if d.carries == Some(false) && recommended.is_some() {
+                let message = tr_fmt!("{}: {} carries {} A, the load {} of {} A needs {} A ({})", d.cable, d.cross_section, nfpa::amps(iz), d.load, nfpa::amps(i), nfpa::amps(need), d.basis);
+                issue(true, message, None);
+            } else if iz + 0.01 < need && recommended.is_none() {
                 issue(true, tr_fmt!("{}: {} carries {} A, the load {} needs {} A", d.cable, d.cross_section, format!("{iz:.1}"), d.load, format!("{i}")), None);
             }
         }
-        if let Some((du, pct)) = d.drop.filter(|x| x.1 > limits.voltage_drop) {
-            issue(false, tr_fmt!("{}: voltage drop {} V ({} %) above {} %", d.cable, format!("{du:.1}"), format!("{pct:.1}"), limits.voltage_drop), None);
+        let Some((du, pct)) = d.drop else { continue };
+        if pct > limit {
+            issue(false, tr_fmt!("{}: voltage drop {} V ({} %) above {} %", d.cable, format!("{du:.1}"), format!("{pct:.1}"), limit), None);
+        } else if let Some(r) = recommended.filter(|r| pct > r.branch) {
+            let message = tr_fmt!("{}: voltage drop {} V ({} %) above the {} % NFPA 70 recommends (a recommendation, not a requirement)", d.cable, format!("{du:.1}"), format!("{pct:.1}"), r.branch);
+            issue(false, message, None);
         }
     }
-    v.extend(unknown.into_iter().map(|(text, wire)| text.issue(Severity::Warning, Some(wire))));
-    v.extend(cables.iter().flat_map(CableDrop::missing).map(|text| text.issue(Severity::Warning, None)));
+    v.extend(unknown.into_iter().map(|(text, wire)| text.issue(Severity::Warning, Some(wire).filter(|w| w.1 != 0))));
+    for d in &cables {
+        // The setting is told already, what else is missing is not.
+        let skip = usize::from(undecided(d));
+        v.extend(d.missing().into_iter().skip(skip).map(|text| text.issue(Severity::Warning, None)));
+    }
     v
 }

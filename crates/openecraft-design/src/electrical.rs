@@ -11,7 +11,7 @@ use crate::potentials::PotentialKind;
 use crate::protection::Protection;
 use crate::sizing::{conductor_partner, fed_at_even, is_protective, on_line_side, passes_current, protected_nets, through_partner};
 use std::collections::{BTreeMap, BTreeSet};
-pub use crate::model::electrical::{Conditions, Coordination, Earthing, Electrical, Insulation, Material, Supply, Transformer};
+pub use crate::model::electrical::{Conditions, Coordination, Earthing, Electrical, Insulation, Material, Nfpa, Supply, Transformer};
 
 /// Reduction factors for bunched circuits (IEC 60364-5-52, table B.52.17, item 1).
 const GROUPING: [(u32, f32); 12] =

@@ -29,6 +29,30 @@ an einer kleineren Schutzeinrichtung endet – ein Abzweig von einer Sammelschie
 einem Leitungsschutzschalter –, ist durch diese gegen Überlast geschützt
 (IEC 60364-4-43, 433.2.2), es sei denn, sie speist auch einen Kontakt oder Schalter.
 
+**Projekte nach einer US-Norm** werden nach den Tabellen der NFPA 79:2024 bemessen
+(Regelwerk *NFPA 79* oder *UL 508A*, oder ein neues Projekt mit den US-Konventionen)
+oder nach denen der NFPA 70:2026 (Regelwerk *NFPA 70 (NEC)*); *Bemessungstabellen* in den
+Verlegebedingungen wählt andere. Jedes Ergebnis nennt Tabelle, Spalte und Faktoren.
+Software hat diese Werte aus den Normen gelesen; kein Mensch hat sie mit den Normen
+verglichen.
+- Größen sind AWG und kcmil; eine Leitung in mm² zählt als die nächstkleinere Größe. Das
+  Bemessen der Leitungen schreibt AWG und kcmil.
+- Die Belastbarkeit hängt ab von der Temperaturbeständigkeit der Isolierung (60, 75 oder
+  90 °C) und der Anschlussklemmen (NFPA 70, 110.14(C)), der Umgebungstemperatur und der
+  Zahl der stromführenden Leiter. Ohne Angabe der Isolierung zählt die Spalte 60 °C; was
+  nur eine höhere zuließe, ist *nicht nachgewiesen*.
+- Eine Leitung muss den Strom ihrer Schutzeinrichtung führen; erlaubt ist
+  der nächste Normwert über ihrer Belastbarkeit (240.4(B)), in den Grenzen für kleine Leiter (240.4(D)). In einem
+  Motorstromkreis darf die Schutzeinrichtung größer sein (NFPA 79, Tabelle 7.2.10.1.1;
+  NFPA 70, Tabelle 430.52(C)(1)), wenn ein Überlastrelais den Motor schützt; die
+  Leitungen führen dann 125 % des größten Motors und die übrigen Lasten.
+- Der Motorstrom kommt aus den Tabellen 430.248 und 430.250, wenn der Artikel die
+  Leistung in hp (`10 hp`) und die Spannung nennt, sonst aus seinem `Current`.
+  Sicherungen nennen ihre Klasse in den technischen Daten `Fuse class` (`J time-delay`).
+- Ein Spannungsfall über 3 % ist eine Warnung: Der NEC empfiehlt es, er fordert es nicht.
+- Noch nicht abgedeckt, und *nicht nachgewiesen*, wo es davon abhängt: Abzweige, Antriebe,
+  DC-Motoren, Leiter der Stern-Dreieck-Schaltung. Transformatoren zählen wie andere Lasten.
+
 ## Elektrische Berechnungen und Nachweise
 
 Jede Berechnung hat eines von drei Ergebnissen: *OK*, *Nicht OK* oder *Nicht
@@ -158,7 +182,7 @@ beginnt ohne Kategorie, ohne DCavg und ohne Maßnahmen gegen Ausfälle gemeinsam
   Geräte, wenn das Teilsystem keinen angibt (Anhang E), Geräte, deren T10d innerhalb
   der Gebrauchsdauer von 20 Jahren liegt, werden zum Austausch genannt; Auswertung
   *Sicherheitsfunktionen*;
-- *Regelwerke*: eingebaute Bibliotheken (IEC 60204-1, IEC 61439-1, UL 508A / NFPA 79,
+- *Regelwerke*: eingebaute Bibliotheken (IEC 60204-1, IEC 61439-1, NFPA 79, UL 508A, NFPA 70,
   ISO 13849-1, EMV) und Kundenregelwerke (JSON-Import / -Export), die die Grenzwerte
   verschärfen (Spannungsfall, Abschaltzeiten, Mindestquerschnitte, Lastreserve,
   Unsymmetrie der Außenleiter, volle Selektivität, Schirmung, Überspannungsschutz) und

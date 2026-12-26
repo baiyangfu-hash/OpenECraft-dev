@@ -31,6 +31,30 @@ más pequeño – una derivación de un embarrado a un interruptor automático �
 protegido contra sobrecargas por ese dispositivo (IEC 60364-4-43, 433.2.2), salvo que
 alimente también un contacto o un interruptor.
 
+**Los proyectos según una norma de EE. UU.** se dimensionan con las tablas de NFPA 79:2024
+(conjunto de reglas *NFPA 79* o *UL 508A*, o un proyecto nuevo con las convenciones de
+EE. UU.) o de NFPA 70:2026 (conjunto de reglas *NFPA 70 (NEC)*); *Tablas de dimensionado*
+en las condiciones de instalación elige otras. Cada resultado nombra su tabla, columna y
+factores. Un software leyó estos valores de las normas; ninguna persona los ha comparado
+con las normas.
+- Los tamaños son AWG y kcmil; un hilo en mm² cuenta como el tamaño inferior más próximo.
+  El dimensionado de los hilos escribe AWG y kcmil.
+- La intensidad admisible depende de la temperatura nominal del aislamiento (60, 75 o
+  90 °C) y de los bornes (NFPA 70, 110.14(C)), de la temperatura ambiente y del número de
+  conductores activos. Sin aislamiento indicado cuenta la columna de 60 °C; lo que solo una
+  superior permitiría queda *no verificado*.
+- Un hilo debe soportar la corriente de su dispositivo de protección; se permite
+  el siguiente calibre normalizado por encima de su intensidad admisible (240.4(B)), dentro de los límites de los conductores pequeños
+  (240.4(D)). En un circuito de motor el dispositivo puede ser mayor (NFPA 79, tabla
+  7.2.10.1.1; NFPA 70, tabla 430.52(C)(1)) si un relé de sobrecarga protege el motor; los
+  hilos soportan entonces el 125 % del motor mayor y las demás cargas.
+- La corriente del motor viene de las tablas 430.248 y 430.250 si el artículo da la
+  potencia en hp (`10 hp`) y la tensión; si no, de su `Current`. Los fusibles indican su
+  clase en los datos técnicos `Fuse class` (`J time-delay`).
+- Una caída de tensión superior al 3 % es un aviso: el NEC lo recomienda, no lo exige.
+- Aún sin cubrir, y *no verificados* donde deciden: derivaciones, variadores, motores de
+  CC, conductores estrella-triángulo. Los transformadores cuentan como las demás cargas.
+
 ## Cálculos eléctricos y verificación
 
 Cada cálculo tiene uno de tres resultados: *OK*, *No conforme* o *No verificado*. *No
@@ -160,8 +184,8 @@ categoría, sin DCavg y sin medidas contra fallos de causa común.
   subsistema no indica ninguno (anexo E), los dispositivos cuyo T10d queda dentro del
   tiempo de misión de 20 años se nombran para su sustitución; informe *Funciones de
   seguridad*;
-- *Conjuntos de reglas*: bibliotecas integradas (IEC 60204-1, IEC 61439-1, UL 508A /
-  NFPA 79, ISO 13849-1, CEM) y conjuntos de reglas de cliente (importación / exportación
+- *Conjuntos de reglas*: bibliotecas integradas (IEC 60204-1, IEC 61439-1, NFPA 79, UL 508A, NFPA 70,
+  ISO 13849-1, CEM) y conjuntos de reglas de cliente (importación / exportación
   JSON) que endurecen los límites (caída de tensión, tiempos de desconexión, secciones
   mínimas, reserva de carga, desequilibrio de fases, selectividad total, apantallamiento,
   protección contra sobretensiones) y añaden comprobaciones "todo elemento de un ámbito

@@ -30,6 +30,32 @@ conducteur qui aboutit à un appareil de protection plus petit – une dérivati
 jeu de barres vers un disjoncteur – est protégé contre les surcharges par cet appareil
 (IEC 60364-4-43, 433.2.2), sauf s'il alimente aussi un contact ou un interrupteur.
 
+**Les projets selon une norme américaine** sont dimensionnés avec les tables de NFPA
+79:2024 (jeu de règles *NFPA 79* ou *UL 508A*, ou un nouveau projet avec les conventions
+américaines) ou de NFPA 70:2026 (jeu de règles *NFPA 70 (NEC)*) ; *Tables de
+dimensionnement* dans les conditions de pose en choisit d'autres. Chaque résultat nomme sa
+table, sa colonne et ses facteurs. Un logiciel a lu ces valeurs dans les normes ; aucune
+personne ne les a comparées aux normes.
+- Les sections sont en AWG et kcmil ; un fil en mm² compte pour la section inférieure la
+  plus proche. Le dimensionnement des fils écrit des AWG et des kcmil.
+- Le courant admissible dépend de la température assignée de l'isolant (60, 75 ou 90 °C)
+  et des bornes (NFPA 70, 110.14(C)), de la température ambiante et du nombre de
+  conducteurs actifs. Sans isolant indiqué, la colonne 60 °C compte ; ce que seule une
+  colonne supérieure permettrait est *non vérifié*.
+- Un fil doit supporter le courant de son dispositif de protection ; le calibre
+  normalisé suivant au-dessus de son courant admissible est permis (240.4(B)), dans les limites des petits conducteurs (240.4(D)). Dans un circuit
+  de moteur, le dispositif peut être plus grand (NFPA 79, table 7.2.10.1.1 ; NFPA 70, table
+  430.52(C)(1)) si un relais de surcharge protège le moteur ; les fils supportent alors
+  125 % du plus grand moteur et les autres charges.
+- Le courant du moteur vient des tables 430.248 et 430.250 si l'article donne la puissance
+  en hp (`10 hp`) et la tension, sinon de son `Current`. Les fusibles indiquent leur classe
+  dans les données techniques `Fuse class` (`J time-delay`).
+- Une chute de tension supérieure à 3 % est un avertissement : le NEC le recommande, il ne
+  l'exige pas.
+- Pas encore couverts, et *non vérifiés* là où ils décident : dérivations, variateurs,
+  moteurs CC, conducteurs étoile-triangle. Les transformateurs comptent comme les autres
+  charges.
+
 ## Calculs électriques et vérification
 
 Chaque calcul a l'un de trois résultats : *OK*, *Non conforme* ou *Non vérifié*. *Non
@@ -162,7 +188,7 @@ sans DCavg et sans mesures contre les défaillances de cause commune.
   T10d tombe dans la durée de mission de 20 ans sont nommés pour remplacement ;
   rapport *Fonctions de sécurité* ;
 - *Jeux de règles* : bibliothèques intégrées (IEC 60204-1, IEC 61439-1,
-  UL 508A / NFPA 79, ISO 13849-1, CEM) et jeux de règles client (import / export
+  NFPA 79, UL 508A, NFPA 70, ISO 13849-1, CEM) et jeux de règles client (import / export
   JSON) qui resserrent les limites (chute de tension, temps de coupure, sections
   minimales, réserve de charge, déséquilibre de phases, sélectivité totale, blindage,
   protection contre les surtensions) et ajoutent des contrôles
