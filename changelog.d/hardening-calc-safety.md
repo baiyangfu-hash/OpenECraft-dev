@@ -4,7 +4,7 @@
   errors and warnings:** nothing got worse in them, the checks passed over data that is not there. It is
   an error for functional safety and short circuit, a warning for the sizing of wires and cables. Enter
   the data at the part, or accept the message with a note. The demo and the example projects show such
-  errors too: their generic parts state no making capacity and no let-through energy.
+  errors too: their generic parts state no let-through energy.
 - **Safety functions:** a subsystem of category 3 or 4 without a second channel no longer counts as if it
   had one: name its devices, or tick *Identical* when they are installed twice. New subsystems start
   without a category, a DCavg and the measures against common cause failure. A function that reaches no

@@ -26,8 +26,8 @@ fn the_demo_and_the_examples_lack_only_data_their_parts_do_not_state() {
         let shown = |i: &openecraft_core::issue::Issue| format!("{key}: {}", i.message());
         let open: Vec<_> = an.issues.iter().filter(|i| i.severity <= Severity::Warning && !i.accepted).collect();
         found.extend(open.iter().filter(|i| !known_gap(i)).map(|i| shown(i)));
-        // Every part of a circuit breaker lacks the making capacity, most the let-through energy.
-        rare.extend(open.iter().filter(|i| known_gap(i)).map(|i| shown(i)).filter(|m| !m.contains("making capacity") && !m.contains("let-through energy")));
+        // Most parts of a circuit breaker lack the let-through energy.
+        rare.extend(open.iter().filter(|i| known_gap(i)).map(|i| shown(i)).filter(|m| !m.contains("let-through energy")));
     }
     assert!(found.is_empty(), "{found:#?}");
     assert_eq!(

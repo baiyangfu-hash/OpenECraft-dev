@@ -162,9 +162,9 @@ fn what_is_not_known_is_null_and_named_not_true() {
     let sc = run(&mut s, "short_circuit", json!({})).unwrap();
     assert_eq!(sc["supply_assumed"], true);
     let q1 = sc["devices"].as_array().unwrap().iter().find(|d| d["device"] == "-Q1").unwrap();
-    // The motor protection switch of the demo states neither its making capacity nor its let-through energy.
-    assert_eq!((&q1["makes"], &q1["withstands"], &q1["result"]), (&Value::Null, &Value::Null, &json!("not_verified")));
-    assert_eq!(q1["missing"], json!(["-Q1: not verified, making capacity missing", "-Q1: not verified, let-through energy for cable -W1 missing"]));
+    // The motor protection switch of the demo does not state its let-through energy; its making capacity is derived.
+    assert_eq!((&q1["makes"], &q1["making_capacity_stated"], &q1["withstands"], &q1["result"]), (&json!(true), &json!(false), &Value::Null, &json!("not_verified")));
+    assert_eq!(q1["missing"], json!(["-Q1: not verified, let-through energy for cable -W1 missing"]));
 
     let blank = json!({ "name": "SF1", "required": "C", "subsystems": [{ "name": "Output", "devices": ["-K1"], "operations": 1000.0 }] });
     let r = run(&mut s, "safety_functions", json!({ "set": blank })).unwrap();

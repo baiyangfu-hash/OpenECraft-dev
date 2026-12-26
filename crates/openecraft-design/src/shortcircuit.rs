@@ -32,6 +32,19 @@ const X_CABLE: f32 = 0.08e-3;
 const MOTOR_ILR: f32 = 5.0;
 const KAPPA_MOTOR: f32 = 1.3;
 
+/// Factor n = Icm / Icu of a circuit breaker by its breaking capacity, kA (IEC 60947-2, table 2): the lowest
+/// making capacity the standard asks for, and the peak factor at the power factor that belongs to the current.
+/// The values are from memory: a person has to compare them with the standard.
+pub fn making_factor(ka: f32) -> f32 {
+    match ka {
+        x if x <= 6.0 => 1.5,
+        x if x <= 10.0 => 1.7,
+        x if x <= 20.0 => 2.0,
+        x if x <= 50.0 => 2.1,
+        _ => 2.2,
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Z {
     r: f32,
@@ -156,6 +169,9 @@ pub struct Fault {
     pub ik_max: f32,
     /// Peak short-circuit current at the device, A.
     pub ip: f32,
+    /// The peak the making capacity is compared with, A: `ip`, but while the R/X of the supply is only the preset
+    /// at most the one at the power factor that belongs to `ik_max` ([`making_factor`]).
+    pub ip_making: f32,
     /// Part of `ik_max` fed by motors, A.
     pub ik_motors: f32,
     /// Cables from the supply to the device.
@@ -225,7 +241,14 @@ impl Fault {
         if self.backup.is_some() {
             return Some(true);
         }
-        self.protection.making.map(|m| m * 1000.0 + 0.5 >= self.ip)
+        self.making().map(|m| m * 1000.0 + 0.5 >= self.ip_making)
+    }
+
+    /// Making capacity, kA: as the part states it, else the lowest one the standard asks for at its breaking
+    /// capacity ([`making_factor`]). None for a fuse, which closes on no fault.
+    pub fn making(&self) -> Option<f32> {
+        let derived = || self.protection.breaking.filter(|_| !self.protection.characteristic.is_fuse()).map(|b| b * making_factor(b));
+        self.protection.making.or_else(derived)
     }
 
     /// Disconnects in time with the data there is ([`Fault::disconnection`]).
@@ -254,10 +277,6 @@ impl Fault {
         if self.breaks().is_none() {
             out.push(IssueText::new(tr_const!("{}: not verified, breaking capacity missing"), &[&self.device]));
         }
-        // A fuse closes on no fault: the making capacity is that of a switch.
-        if self.makes().is_none() && !self.protection.characteristic.is_fuse() {
-            out.push(IssueText::new(tr_const!("{}: not verified, making capacity missing"), &[&self.device]));
-        }
         if !self.cable.is_empty() && self.withstands().is_none() {
             out.push(IssueText::new(tr_const!("{}: not verified, let-through energy for cable {} missing"), &[&self.device, &self.cable]));
         }
@@ -280,6 +299,9 @@ impl Fault {
         let mut out = Vec::new();
         if self.assumed_characteristic {
             out.push(IssueText::new(tr_const!("{}: characteristic C assumed, its part states none"), &[&self.device]));
+        }
+        if let (None, None, Some(b), Some(m)) = (&self.backup, self.protection.making, self.protection.breaking, self.making()) {
+            out.push(IssueText::new(tr_const!("{}: making capacity {} kA assumed from its breaking capacity {} kA with the factor {} of IEC 60947-2"), &[&self.device, &format!("{m:.1}"), &b, &making_factor(b)]));
         }
         if let Some(rcd) = &self.assumed_rcd {
             out.push(IssueText::new(tr_const!("{}: rated residual current 30 mA assumed, its data states none"), &[rcd]));
@@ -517,6 +539,7 @@ pub fn calculate(prj: &Project, nl: &Netlist, conns: &[Connection]) -> (Vec<Faul
     let rho_hot = el.conditions.rho_hot();
     let k = el.conditions.k();
     let motors = motor_current(prj, nl, src.ik3);
+    let rx_preset = s.transformer.is_none() && (s.rx <= 0.0 || s.rx == Supply::default().rx);
     let (feeds, cs) = crate::electrical::network(prj, nl);
     let known: BTreeSet<&str> = cs.iter().map(|c| c.device.as_str()).collect();
     let unknown = |f: &Feed| !known.contains(f.device.as_str()) && !crate::sizing::isolates_only(prj, &f.device);
@@ -590,6 +613,7 @@ pub fn calculate(prj: &Project, nl: &Netlist, conns: &[Connection]) -> (Vec<Faul
                 protection: c.protection.clone(),
                 ik_max,
                 ip,
+                ip_making: if rx_preset { ip.min(making_factor(ik_max / 1000.0) * ik_max) } else { ip },
                 ik_motors: motors,
                 feeders: way.feeders.iter().map(|cb| cb.tag.clone()).collect(),
                 cable,
@@ -922,8 +946,9 @@ pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<Issue>
         if f.breaks() == Some(false) {
             out.push(crate::issue!(Severity::Error, Some(f.target), "{}: breaking capacity {} kA below the short-circuit current {} kA", f.device, format!("{}", f.protection.breaking.unwrap_or(0.0)), ka(f.ik_max)));
         }
-        if f.makes() == Some(false) {
-            out.push(crate::issue!(Severity::Error, Some(f.target), "{}: making capacity {} kA below the peak short-circuit current {} kA", f.device, format!("{}", f.protection.making.unwrap_or(0.0)), ka(f.ip)));
+        // A derived making capacity says nothing new about a breaking capacity that is too low.
+        if f.makes() == Some(false) && (f.protection.making.is_some() || f.breaks() != Some(false)) {
+            out.push(crate::issue!(Severity::Error, Some(f.target), "{}: making capacity {} kA below the peak short-circuit current {} kA", f.device, format!("{:.1}", f.making().unwrap_or(0.0)), ka(f.ip_making)));
         }
         if f.needs_rcd {
             out.push(crate::issue!(Severity::Error, Some(f.target), "{}: a TT system needs a residual current device", f.device));

@@ -122,12 +122,13 @@ fn long_cables_do_not_disconnect_in_time() {
 #[test]
 fn peak_current_against_the_making_capacity() {
     let mut k = feeder((FnKind::Breaker1, "16 A", "Characteristic: C\nBreaking capacity: 10 kA\nMaking capacity: 20 kA"), "2.5 mm²", 0.0);
+    // The R/X as given, not the preset: κ = 1.02 + 0.98 e^-3R/X.
+    k.prj.electrical.supply.rx = 0.11;
     let f = &faults_of(&k)[0];
-    // R/X 0.1: κ = 1.02 + 0.98 e^-0.3.
-    let kappa = 1.02 + 0.98 * (-0.3f32).exp();
+    let kappa = 1.02 + 0.98 * (-0.33f32).exp();
     assert!((f.ip - kappa * 2f32.sqrt() * 10000.0).abs() < 1.0, "{}", f.ip);
     assert_eq!(f.makes(), Some(false));
-    assert!(messages(&k).iter().any(|m| m == "-F1: making capacity 20 kA below the peak short-circuit current 24.69 kA"));
+    assert!(messages(&k).iter().any(|m| m == "-F1: making capacity 20.0 kA below the peak short-circuit current 24.39 kA"));
     // A resistive supply has a smaller peak.
     k.prj.electrical.supply.rx = 1.0;
     assert_eq!(faults_of(&k)[0].makes(), Some(true));
@@ -306,7 +307,6 @@ fn a_device_passes_only_with_all_its_data() {
     assert_eq!((result(&k), not_verified(&k)), (Verdict::Pass, Vec::new()));
     for (line, missing) in [
         ("Breaking capacity: 10 kA\n", "-F1: not verified, breaking capacity missing"),
-        ("Making capacity: 30 kA\n", "-F1: not verified, making capacity missing"),
         ("Let-through energy: 0.1 kA: 500; 20 kA: 30000", "-F1: not verified, let-through energy for cable -W1 missing"),
     ] {
         let k = feeder((FnKind::Breaker1, "16 A", &FULL.replace(line, "")), "2.5 mm²", 30.0);
@@ -317,6 +317,24 @@ fn a_device_passes_only_with_all_its_data() {
     // A fuse has no making capacity, and its energy follows from its curve.
     let k = feeder((FnKind::Fuse, "16 A", "Utilisation category: gG\nBreaking capacity: 100 kA"), "2.5 mm²", 30.0);
     assert_eq!((result(&k), not_verified(&k)), (Verdict::Pass, Vec::new()));
+}
+
+#[test]
+fn a_making_capacity_nobody_states_is_derived_and_said_to_be() {
+    use openecraft_core::shortcircuit::making_factor;
+    let mut k = feeder((FnKind::Breaker1, "16 A", &FULL.replace("Making capacity: 30 kA\n", "")), "2.5 mm²", 30.0);
+    let f = &faults_of(&k)[0];
+    assert_eq!((f.verdict(), f.makes(), f.making()), (Verdict::Pass, Some(true), Some(17.0)));
+    let said = "-F1: making capacity 17.0 kA assumed from its breaking capacity 10 kA with the factor 1.7 of IEC 60947-2";
+    assert_eq!(f.assumptions().iter().map(|t| t.text()).collect::<Vec<_>>(), [said]);
+    // A data sheet that states just that value passes too while the R/X is the preset.
+    k.prj.parts[0].tech_data = FULL.replace("Making capacity: 30 kA", "Making capacity: 17 kA");
+    assert_eq!((result(&k), faults_of(&k)[0].assumptions().len()), (Verdict::Pass, 0));
+    // A given R/X with a higher peak is held against the derived value.
+    k.prj.parts[0].tech_data = FULL.replace("Making capacity: 30 kA\n", "");
+    k.prj.electrical.supply.rx = 0.05;
+    assert_eq!((result(&k), faults_of(&k)[0].makes()), (Verdict::Fail, Some(false)));
+    assert_eq!([4.5, 6.0, 10.0, 20.0, 50.0, 100.0].map(making_factor), [1.5, 1.5, 1.7, 2.0, 2.1, 2.2]);
 }
 
 #[test]
