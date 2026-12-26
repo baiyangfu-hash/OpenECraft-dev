@@ -145,7 +145,7 @@
           "description": "Core",
           "title": "function.cable_core"
         },
-        "^0\\.374\\[[0-9]+\\]$": {
+        "^0\\.371\\[[0-9]+\\]$": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -166,7 +166,7 @@
           "description": "Supplementary field",
           "title": "function.supplementary"
         },
-        "^0\\.395\\[[0-9]+\\]$": {
+        "^0\\.392\\[[0-9]+\\]$": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -187,7 +187,7 @@
           "description": "Supplementary field",
           "title": "terminal.supplementary"
         },
-        "^0\\.412\\[[0-9]+\\]$": {
+        "^0\\.409\\[[0-9]+\\]$": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -208,7 +208,7 @@
           "description": "Supplementary field",
           "title": "plc.supplementary"
         },
-        "^0\\.440\\[[0-9]+\\]$": {
+        "^0\\.437\\[[0-9]+\\]$": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -229,7 +229,7 @@
           "description": "Supplementary field",
           "title": "cable.supplementary"
         },
-        "^0\\.532\\[[0-9]+\\]$": {
+        "^0\\.529\\[[0-9]+\\]$": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6391,7 +6391,7 @@
           "description": "Delivery date",
           "title": "project.delivery"
         },
-        "0.367": {
+        "0.364": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6412,7 +6412,7 @@
           "description": "Technical characteristics",
           "title": "function.technical"
         },
-        "0.368": {
+        "0.365": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6433,7 +6433,7 @@
           "description": "Note",
           "title": "function.note"
         },
-        "0.369": {
+        "0.366": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6453,6 +6453,48 @@
           ],
           "description": "Mounting site",
           "title": "function.mounting_site"
+        },
+        "0.367": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Signal name",
+          "title": "function.signal"
+        },
+        "0.369": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Connection point descriptions",
+          "title": "function.pin_descriptions"
         },
         "0.37": {
           "anyOf": [
@@ -6476,76 +6518,7 @@
           "description": "Commissioning date",
           "title": "project.commissioning"
         },
-        "0.370": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Signal name",
-          "title": "function.signal"
-        },
-        "0.372": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Connection point descriptions",
-          "title": "function.pin_descriptions"
-        },
-        "0.38": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
-                  "enum": [
-                    "IEC",
-                    "NFPA",
-                    "GOST",
-                    "GB",
-                    "JIS"
-                  ]
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Standard",
-          "title": "project.standard"
-        },
-        "0.381": {
+        "0.378": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6566,7 +6539,7 @@
           "description": "Terminal description",
           "title": "terminal.description"
         },
-        "0.382": {
+        "0.379": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6597,7 +6570,34 @@
           "description": "Terminal type",
           "title": "terminal.type"
         },
-        "0.383": {
+        "0.38": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "enum": [
+                    "IEC",
+                    "NFPA",
+                    "GOST",
+                    "GB",
+                    "JIS"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Standard",
+          "title": "project.standard"
+        },
+        "0.380": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6618,7 +6618,7 @@
           "description": "Level",
           "title": "terminal.level"
         },
-        "0.384": {
+        "0.381": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6639,7 +6639,7 @@
           "description": "Sort code",
           "title": "terminal.sort"
         },
-        "0.385": {
+        "0.382": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6660,7 +6660,7 @@
           "description": "Spare terminal",
           "title": "terminal.spare"
         },
-        "0.386": {
+        "0.383": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6685,7 +6685,7 @@
           "description": "Rated cross-section: area in m2, shown in mm²",
           "title": "terminal.cross_section"
         },
-        "0.387": {
+        "0.384": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6710,7 +6710,7 @@
           "description": "Rated voltage: voltage in V, shown in V",
           "title": "terminal.rated_voltage"
         },
-        "0.388": {
+        "0.385": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6735,7 +6735,7 @@
           "description": "Rated current: current in A, shown in A",
           "title": "terminal.rated_current"
         },
-        "0.389": {
+        "0.386": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6760,6 +6760,69 @@
           ],
           "description": "Connection type",
           "title": "terminal.connection_type"
+        },
+        "0.387": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Colour",
+          "title": "terminal.colour"
+        },
+        "0.388": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Saddle jumper",
+          "title": "terminal.saddle_jumper"
+        },
+        "0.389": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Accessory",
+          "title": "terminal.accessory"
         },
         "0.39": {
           "anyOf": [
@@ -6800,73 +6863,10 @@
               "$ref": "#/$defs/value"
             }
           ],
-          "description": "Colour",
-          "title": "terminal.colour"
-        },
-        "0.391": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "bool": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "bool"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Saddle jumper",
-          "title": "terminal.saddle_jumper"
-        },
-        "0.392": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Accessory",
-          "title": "terminal.accessory"
-        },
-        "0.393": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
           "description": "Internal target",
           "title": "terminal.internal_target"
         },
-        "0.394": {
+        "0.391": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6887,7 +6887,7 @@
           "description": "External target",
           "title": "terminal.external_target"
         },
-        "0.398": {
+        "0.395": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6908,7 +6908,7 @@
           "description": "Symbolic address",
           "title": "plc.symbolic"
         },
-        "0.399": {
+        "0.396": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -6936,6 +6936,86 @@
           ],
           "description": "Data type",
           "title": "plc.data_type"
+        },
+        "0.397": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "enum": [
+                    "DI",
+                    "DO",
+                    "AI",
+                    "AO",
+                    "DI/DO",
+                    "AI/AO",
+                    "F-DI",
+                    "F-DO"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Signal type",
+          "title": "plc.signal_type"
+        },
+        "0.398": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "enum": [
+                    "24 V DC",
+                    "0-10 V",
+                    "-10..10 V",
+                    "4-20 mA",
+                    "0-20 mA",
+                    "PT100",
+                    "Thermocouple"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Signal range",
+          "title": "plc.signal_range"
+        },
+        "0.399": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "int": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "int"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Channel",
+          "title": "plc.channel"
         },
         "0.40": {
           "anyOf": [
@@ -6970,86 +7050,6 @@
               "additionalProperties": false,
               "properties": {
                 "text": {
-                  "enum": [
-                    "DI",
-                    "DO",
-                    "AI",
-                    "AO",
-                    "DI/DO",
-                    "AI/AO",
-                    "F-DI",
-                    "F-DO"
-                  ]
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Signal type",
-          "title": "plc.signal_type"
-        },
-        "0.401": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
-                  "enum": [
-                    "24 V DC",
-                    "0-10 V",
-                    "-10..10 V",
-                    "4-20 mA",
-                    "0-20 mA",
-                    "PT100",
-                    "Thermocouple"
-                  ]
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Signal range",
-          "title": "plc.signal_range"
-        },
-        "0.402": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "int": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "int"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Channel",
-          "title": "plc.channel"
-        },
-        "0.403": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
                   "type": "string"
                 }
               },
@@ -7065,7 +7065,7 @@
           "description": "Comment",
           "title": "plc.comment"
         },
-        "0.404": {
+        "0.401": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7086,7 +7086,7 @@
           "description": "Scaling minimum",
           "title": "plc.scale_min"
         },
-        "0.405": {
+        "0.402": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7107,7 +7107,7 @@
           "description": "Scaling maximum",
           "title": "plc.scale_max"
         },
-        "0.406": {
+        "0.403": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7128,7 +7128,7 @@
           "description": "Engineering unit",
           "title": "plc.unit"
         },
-        "0.407": {
+        "0.404": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7149,7 +7149,7 @@
           "description": "Initial value",
           "title": "plc.initial"
         },
-        "0.408": {
+        "0.405": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7170,7 +7170,7 @@
           "description": "Substitute value",
           "title": "plc.substitute"
         },
-        "0.409": {
+        "0.406": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7194,6 +7194,48 @@
           ],
           "description": "Input delay: time in s, shown in ms",
           "title": "plc.input_delay"
+        },
+        "0.407": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Fail-safe",
+          "title": "plc.fail_safe"
+        },
+        "0.408": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Diagnostics",
+          "title": "plc.diagnostics"
         },
         "0.41": {
           "anyOf": [
@@ -7220,7 +7262,7 @@
           "description": "Mains voltage: voltage in V, shown in V",
           "title": "project.mains_voltage"
         },
-        "0.410": {
+        "0.417": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7238,29 +7280,8 @@
               "$ref": "#/$defs/value"
             }
           ],
-          "description": "Fail-safe",
-          "title": "plc.fail_safe"
-        },
-        "0.411": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "bool": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "bool"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Diagnostics",
-          "title": "plc.diagnostics"
+          "description": "Length known (not calculated)",
+          "title": "cable.fixed_length"
         },
         "0.42": {
           "anyOf": [
@@ -7292,27 +7313,6 @@
             {
               "additionalProperties": false,
               "properties": {
-                "bool": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "bool"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Length known (not calculated)",
-          "title": "cable.fixed_length"
-        },
-        "0.423": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
                 "text": {
                   "type": "string"
                 }
@@ -7329,7 +7329,7 @@
           "description": "Sheath colour",
           "title": "cable.sheath_colour"
         },
-        "0.424": {
+        "0.421": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7357,7 +7357,7 @@
           "description": "Sheath material",
           "title": "cable.sheath_material"
         },
-        "0.425": {
+        "0.422": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7382,7 +7382,7 @@
           "description": "Minimum bending radius: length in m, shown in mm",
           "title": "cable.bending_radius"
         },
-        "0.426": {
+        "0.423": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7403,7 +7403,7 @@
           "description": "Cable weight [kg/km]",
           "title": "cable.weight"
         },
-        "0.427": {
+        "0.424": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7424,7 +7424,7 @@
           "description": "Rated voltage",
           "title": "cable.voltage_rating"
         },
-        "0.428": {
+        "0.425": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7449,7 +7449,7 @@
           "description": "Conductor material",
           "title": "cable.conductor_material"
         },
-        "0.429": {
+        "0.426": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7475,28 +7475,7 @@
           "description": "Conductor class",
           "title": "cable.conductor_class"
         },
-        "0.43": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "int": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "int"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Number of phases",
-          "title": "project.phases"
-        },
-        "0.430": {
+        "0.427": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7527,7 +7506,7 @@
           "description": "Installation method",
           "title": "cable.installation"
         },
-        "0.431": {
+        "0.428": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7548,7 +7527,7 @@
           "description": "Temperature range",
           "title": "cable.temperature_range"
         },
-        "0.432": {
+        "0.429": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7569,7 +7548,28 @@
           "description": "Halogen free",
           "title": "cable.halogen_free"
         },
-        "0.433": {
+        "0.43": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "int": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "int"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Number of phases",
+          "title": "project.phases"
+        },
+        "0.430": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7590,7 +7590,7 @@
           "description": "Flame retardant",
           "title": "cable.flame_retardant"
         },
-        "0.434": {
+        "0.431": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7611,7 +7611,7 @@
           "description": "UV resistant",
           "title": "cable.uv_resistant"
         },
-        "0.435": {
+        "0.432": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7632,7 +7632,7 @@
           "description": "Oil resistant",
           "title": "cable.oil_resistant"
         },
-        "0.436": {
+        "0.433": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7653,7 +7653,7 @@
           "description": "Suitable for drag chains",
           "title": "cable.drag_chain"
         },
-        "0.437": {
+        "0.434": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7674,7 +7674,7 @@
           "description": "Cable route",
           "title": "cable.route"
         },
-        "0.438": {
+        "0.435": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7695,7 +7695,7 @@
           "description": "Source",
           "title": "cable.source"
         },
-        "0.439": {
+        "0.436": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7816,7 +7816,7 @@
           "description": "Rated current of the assembly: current in A, shown in A",
           "title": "project.rated_current"
         },
-        "0.474": {
+        "0.471": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7837,7 +7837,7 @@
           "description": "Type designation (%)",
           "title": "device.type_designation"
         },
-        "0.476": {
+        "0.473": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7858,7 +7858,7 @@
           "description": "Further reference designations",
           "title": "device.designations"
         },
-        "0.477": {
+        "0.474": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7879,7 +7879,7 @@
           "description": "Letter-code class",
           "title": "device.letter_class"
         },
-        "0.478": {
+        "0.475": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7900,7 +7900,7 @@
           "description": "Cross reference text",
           "title": "function.cross_reference_text"
         },
-        "0.479": {
+        "0.476": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7924,28 +7924,7 @@
           "description": "Distribution board overview",
           "title": "device.board_overview"
         },
-        "0.48": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "real": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "real"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Rated diversity factor",
-          "title": "project.diversity"
-        },
-        "0.480": {
+        "0.477": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7970,7 +7949,7 @@
           "description": "Bounce time: time in s, shown in ms",
           "title": "device.bounce_time"
         },
-        "0.481": {
+        "0.478": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -7995,7 +7974,28 @@
           "description": "Run-up time: time in s, shown in s",
           "title": "device.runup_time"
         },
-        "0.485": {
+        "0.48": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "real": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "real"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Rated diversity factor",
+          "title": "project.diversity"
+        },
+        "0.482": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8019,7 +8019,7 @@
           "description": "Interruption direction",
           "title": "function.interruption_direction"
         },
-        "0.486": {
+        "0.483": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8044,7 +8044,7 @@
           "description": "Cross reference display",
           "title": "function.xref_display"
         },
-        "0.487": {
+        "0.484": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8144,7 +8144,7 @@
           "description": "Installation altitude: length in m, shown in m",
           "title": "project.altitude"
         },
-        "0.518": {
+        "0.515": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8169,6 +8169,54 @@
           ],
           "description": "Search direction of strip and tag adoption",
           "title": "page.search_direction"
+        },
+        "0.518": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "enum": [
+                    "mm",
+                    "in"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Units of measurement",
+          "title": "project.units"
+        },
+        "0.519": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "enum": [
+                    "built_in",
+                    "own"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Cover sheet layout",
+          "title": "page.cover_layout"
         },
         "0.52": {
           "anyOf": [
@@ -8203,55 +8251,7 @@
           "description": "Degree of protection",
           "title": "project.ip"
         },
-        "0.521": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
-                  "enum": [
-                    "mm",
-                    "in"
-                  ]
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Units of measurement",
-          "title": "project.units"
-        },
-        "0.522": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
-                  "enum": [
-                    "built_in",
-                    "own"
-                  ]
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Cover sheet layout",
-          "title": "page.cover_layout"
-        },
-        "0.527": {
+        "0.524": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8275,7 +8275,7 @@
           "description": "Side of the connection point designations",
           "title": "page.pin_label_side"
         },
-        "0.528": {
+        "0.525": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8300,7 +8300,7 @@
           "description": "Rightward shift of the connection point designations: length in m, shown in mm",
           "title": "page.pin_label_offset_x"
         },
-        "0.529": {
+        "0.526": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8324,6 +8324,53 @@
           ],
           "description": "Downward shift of the connection point designations: length in m, shown in mm",
           "title": "page.pin_label_offset_y"
+        },
+        "0.527": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "enum": [
+                    "I/O",
+                    "Power supply",
+                    "Card supply",
+                    "Variable"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Function definition group",
+          "title": "plc.function_group"
+        },
+        "0.528": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "int": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "int"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "PLC subdevice: index",
+          "title": "plc.subdevice"
         },
         "0.53": {
           "anyOf": [
@@ -8352,53 +8399,6 @@
           "title": "project.pollution"
         },
         "0.530": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "text": {
-                  "enum": [
-                    "I/O",
-                    "Power supply",
-                    "Card supply",
-                    "Variable"
-                  ]
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Function definition group",
-          "title": "plc.function_group"
-        },
-        "0.531": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "int": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "int"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "PLC subdevice: index",
-          "title": "plc.subdevice"
-        },
-        "0.533": {
           "anyOf": [
             {
               "additionalProperties": false,

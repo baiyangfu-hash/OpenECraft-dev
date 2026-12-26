@@ -612,7 +612,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Compartimenten: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Volledige aanduiding: {}\nAspecten die hier ontbreken, worden overgenomen van de pagina (=functie +locatie) of van het structuurkader waarin het symbool ligt.
 Concrete base	Betonvoet
-Condition	Voorwaarde
 Condition (OPTION=value & …)	Voorwaarde (OPTION=waarde & …)
 Conductive frame	Geleidend frame
 Conflicts	Conflicten
@@ -1238,7 +1237,6 @@ Graphical form	Grafisch formulier
 Greatest distance of the conductor holders on the roof and on the walls	Grootste afstand van de geleiderhouders op het dak en aan de muren
 Greatest distance of the posts along a table	Grootste afstand van de palen langs een tafel
 Greatest distance of the roof hooks along a rail	Grootste afstand van de dakhaken langs een rail
-Grid	Raster
 Grid north	Roosternoorden
 Grid size	Rastergrootte
 Grid size ({} mm)	Rastergrootte ({} mm)
@@ -1439,8 +1437,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Label, functietekst en eigenschappen zijn die van de functie; hier wijzigen wijzigt de functie.
 Its middle band is half as wide; a wider route is an open area or several routes	Zijn middenband is half zo breed; een bredere route is een open ruimte of meerdere routes
 Its middle in the floor plan of the room	Zijn midden in de plattegrond van de ruimte
-Its newer items are offered	De nieuwere items worden aangeboden
-Its newer items are taken without asking	De nieuwere items worden zonder vragen overgenomen
 Its pages and subsections go to the section above	De pagina's en subsecties gaan naar de bovenliggende sectie
 Its pages replace the pages taken out	De pagina's ervan vervangen de afgesplitste pagina's
 Its wires take their values from the potential or the project default again	De draden ervan nemen hun waarden weer over van de potentiaal of de projectstandaard
@@ -3423,7 +3419,6 @@ Vertical centres	Verticale middens
 Vertical position	Verticale positie
 Vertically	Verticaal
 Via:	Via:
-View	Beeld
 View back	Vorige weergave
 View buttons	Weergaveknoppen
 View forward	Volgende weergave
