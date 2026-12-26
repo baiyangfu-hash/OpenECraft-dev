@@ -964,7 +964,6 @@ Only wires with this state: open, wired, changed or problem	Apenas fios com este
 Opaque background in the paper colour	Plano de fundo opaco na cor do papel
 Openings: auto (punch of the size, else contour) or contour	Aberturas: auto (punção do tamanho, senão contorno) ou contour
 Operating pressure in bar (0 = hose ratings are not checked)	Pressão de operação em bar (0 = as especificações das mangueiras não são verificadas)
-Operations	Operações
 Option name	Nome da opção
 Option name, e.g. STARTER	Nome da opção, por exemplo, STARTER
 Option {} needs the form name=value	A opção {} precisa da forma nome=valor

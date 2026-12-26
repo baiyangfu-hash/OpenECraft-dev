@@ -964,7 +964,6 @@ Only wires with this state: open, wired, changed or problem	Alleen draden met de
 Opaque background in the paper colour	Dekkende achtergrond in de papierkleur
 Openings: auto (punch of the size, else contour) or contour	Uitsparingen: auto (stempel van de maat, anders contour) of contour
 Operating pressure in bar (0 = hose ratings are not checked)	Werkdruk in bar (0 = drukklassen van de slangen worden niet gecontroleerd)
-Operations	Bewerkingen
 Option name	Optienaam
 Option name, e.g. STARTER	Optienaam, bijv. STARTER
 Option {} needs the form name=value	Optie {} vereist de vorm naam=waarde

@@ -966,7 +966,6 @@ Only wires with this state: open, wired, changed or problem	Yalnızca bu durumda
 Opaque background in the paper colour	Kağıt renginde opak arka plan
 Openings: auto (punch of the size, else contour) or contour	Açıklıklar: auto (boyuta uygun zımba, yoksa kontur) veya contour
 Operating pressure in bar (0 = hose ratings are not checked)	bar cinsinden çalışma basıncı (0 = hortum basınç sınıfları kontrol edilmez)
-Operations	İşlemler
 Option name	Seçenek adı
 Option name, e.g. STARTER	Seçenek adı, ör. STARTER
 Option {} needs the form name=value	{} seçeneği ad=değer biçiminde olmalı

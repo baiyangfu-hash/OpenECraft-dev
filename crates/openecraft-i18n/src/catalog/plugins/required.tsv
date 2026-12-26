@@ -1753,7 +1753,6 @@ Open assemblies support only the mounting face	Offene Baugruppen unterstützen n
 Open mounting assembly without enclosure walls	Offene Montagebaugruppe ohne Gehäusewände	Ensemble de montage ouvert sans parois d’armoire	Conjunto de montaje abierto sin paredes de armario
 Openings: auto (punch of the size, else contour) or contour	Ausschnitte: auto (Stempel der Größe, sonst Kontur) oder contour	Découpes : auto (poinçon de la taille, sinon contour) ou contour	Recortes: auto (punzón del tamaño, si no contorno) o contour
 Operating pressure in bar (0 = hose ratings are not checked)	Betriebsdruck in bar (0 = Druckstufen der Schläuche werden nicht geprüft)	Pression de service en bar (0 = pressions nominales des flexibles non vérifiées)	Presión de servicio en bar (0 = no se comprueban las presiones de las mangueras)
-Operations	Arbeitsgänge	Opérations	Operaciones
 Operator and value: =, !=, <, <=, >, >= or ~ (contains), e.g. "> 5 kW"; without it every object with a value	Operator und Wert: =, !=, <, <=, >, >= oder ~ (enthält), z. B. "> 5 kW"; ohne Angabe jedes Objekt mit einem Wert	Opérateur et valeur : =, !=, <, <=, >, >= ou ~ (contient), p. ex. "> 5 kW" ; sans cela, tout objet ayant une valeur	Operador y valor: =, !=, <, <=, >, >= o ~ (contiene), p. ej. "> 5 kW"; sin ello, todo objeto con un valor
 Option name	Optionsname	Nom de l'option	Nombre de la opción
 Option name, e.g. STARTER	Optionsname, z. B. STARTER	Nom de l'option, p. ex. STARTER	Nombre de la opción, p. ej. STARTER

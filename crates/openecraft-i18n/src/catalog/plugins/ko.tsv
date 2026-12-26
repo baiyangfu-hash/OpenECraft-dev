@@ -952,7 +952,6 @@ Only wires with this state: open, wired, changed or problem	이 상태의 전선
 Opaque background in the paper colour	용지 색상의 불투명 배경
 Openings: auto (punch of the size, else contour) or contour	개구부: auto(크기에 맞는 펀치, 없으면 윤곽) 또는 contour
 Operating pressure in bar (0 = hose ratings are not checked)	작동 압력(bar, 0 = 호스 정격을 검사하지 않음)
-Operations	작업
 Option name	옵션 이름
 Option name, e.g. STARTER	옵션 이름(예: STARTER)
 Option {} needs the form name=value	옵션 {}에는 name=value 형식이 필요합니다

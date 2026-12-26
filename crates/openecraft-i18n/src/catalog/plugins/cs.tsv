@@ -964,7 +964,6 @@ Only wires with this state: open, wired, changed or problem	Jen vodiče s tímto
 Opaque background in the paper colour	Neprůhledné pozadí v barvě papíru
 Openings: auto (punch of the size, else contour) or contour	Otvory: auto (razník dané velikosti, jinak obrys) nebo contour
 Operating pressure in bar (0 = hose ratings are not checked)	Provozní tlak v bar (0 = tlakové třídy hadic se nekontrolují)
-Operations	Operace
 Option name	Název volby
 Option name, e.g. STARTER	Název volby, např. STARTER
 Option {} needs the form name=value	Volba {} vyžaduje tvar název=hodnota

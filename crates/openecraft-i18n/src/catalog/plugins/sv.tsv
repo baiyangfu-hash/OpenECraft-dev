@@ -964,7 +964,6 @@ Only wires with this state: open, wired, changed or problem	Endast ledningar med
 Opaque background in the paper colour	Täckande bakgrund i pappersfärgen
 Openings: auto (punch of the size, else contour) or contour	Öppningar: auto (stans i den storleken, annars kontur) eller contour
 Operating pressure in bar (0 = hose ratings are not checked)	Drifttryck i bar (0 = slangarnas tryckklassning kontrolleras inte)
-Operations	Operationer
 Option name	Alternativnamn
 Option name, e.g. STARTER	Alternativnamn, t.ex. STARTER
 Option {} needs the form name=value	Alternativet {} kräver formen namn=värde

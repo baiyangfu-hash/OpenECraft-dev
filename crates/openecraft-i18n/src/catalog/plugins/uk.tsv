@@ -964,7 +964,6 @@ Only wires with this state: open, wired, changed or problem	Лише прово�
 Opaque background in the paper colour	Непрозорий фон кольору паперу
 Openings: auto (punch of the size, else contour) or contour	Вирізи: auto (пуансон відповідного розміру, інакше контур) або contour
 Operating pressure in bar (0 = hose ratings are not checked)	Робочий тиск у bar (0 = номінальний тиск шлангів не перевіряється)
-Operations	Операції
 Option name	Назва параметра
 Option name, e.g. STARTER	Назва параметра, напр. STARTER
 Option {} needs the form name=value	Для опції {} потрібна форма назва=значення

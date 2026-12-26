@@ -964,7 +964,6 @@ Only wires with this state: open, wired, changed or problem	Doar conductoarele c
 Opaque background in the paper colour	Fundal opac în culoarea hârtiei
 Openings: auto (punch of the size, else contour) or contour	Decupaje: auto (poanson de mărimea respectivă, altfel contur) sau contour
 Operating pressure in bar (0 = hose ratings are not checked)	Presiune de lucru în bar (0 = presiunile nominale ale furtunurilor nu se verifică)
-Operations	Operații
 Option name	Nume opțiune
 Option name, e.g. STARTER	Nume opțiune, de ex. STARTER
 Option {} needs the form name=value	Opțiunea {} necesită forma nume=valoare

@@ -110,6 +110,7 @@ mod branches_ui;
 mod requests_ui;
 mod review_ui;
 mod revisions_ui;
+use openecraft_panes::app::history_ui;
 mod report_blocks_ui;
 use openecraft_panes::app::report_designer_ui;
 mod report_page_ui;
@@ -383,6 +384,7 @@ pub struct App {
     library_masters: library_sync_ui::MasterTrust,
     requests_ui: requests_ui::RequestsUi,
     branches_ui: branches_ui::BranchesUi,
+    history_ui: history_ui::HistoryUi,
     /// Built-in and external plugins (`openecraft_api`).
     plugins: openecraft_api::Plugins,
     assistant: crate::assistant::Assistant,
@@ -831,6 +833,7 @@ impl App {
             library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: None },
             requests_ui: Default::default(),
             branches_ui: Default::default(),
+            history_ui: Default::default(),
             plugins,
             assistant: crate::assistant::Assistant::new(assistant),
             plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders).with_trusted(script_triggers).with_asks(asks),

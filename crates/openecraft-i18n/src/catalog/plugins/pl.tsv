@@ -965,7 +965,6 @@ Only wires with this state: open, wired, changed or problem	Tylko przewody w tym
 Opaque background in the paper colour	Nieprzezroczyste tło w kolorze papieru
 Openings: auto (punch of the size, else contour) or contour	Otwory: auto (stempel o danym rozmiarze, w przeciwnym razie kontur) lub contour
 Operating pressure in bar (0 = hose ratings are not checked)	Ciśnienie robocze w bar (0 = klasy ciśnienia węży nie są sprawdzane)
-Operations	Operacje
 Option name	Nazwa opcji
 Option name, e.g. STARTER	Nazwa opcji, np. STARTER
 Option {} needs the form name=value	Opcja {} wymaga postaci nazwa=wartość
