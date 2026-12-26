@@ -644,3 +644,115 @@ fn an_item_of_a_standard_is_pinned_at_its_revision() {
     unpin["unpin"] = json!(true);
     assert_eq!(run(&mut s, "pin_library_revision", unpin).unwrap()["revision_pins"], json!({}));
 }
+
+const BY_ID: [&str; 4] = ["property_scheme", "check_scheme", "revision_style", "revision_index_scheme"];
+
+/// A session whose standards acme and beta (acme first) both hold an item `A` of every kind chosen by ID, General none,
+/// with acme's chosen: for the project, at the symbol the ID names and as the default of a symbol variant.
+fn chosen_by_id() -> (Session, u64) {
+    let mut s = demo_session();
+    run(&mut s, "set_standards", json!({ "order": "acme, beta" })).unwrap();
+    let prj = s.project_mut().unwrap();
+    for standard in ["acme", "beta"] {
+        let library = prj.standards.libraries.entry(standard.into()).or_default();
+        for kind in BY_ID {
+            let item = if kind == "revision_index_scheme" { json!({ "name": "A", "elements": [{ "kind": "counter", "width": 2 }] }) } else { json!({ "name": "A" }) };
+            library.put(kind, "A", Some(item)).unwrap();
+        }
+    }
+    let id = |prj: &Project, kind: &str| prj.id_of_key(kind, "A").unwrap();
+    prj.check_settings.scheme_id = id(prj, "check_scheme");
+    prj.revision_marking.style = id(prj, "revision_style");
+    prj.revision_marking.index_scheme = id(prj, "revision_index_scheme");
+    let arrangement = id(prj, "property_scheme");
+    prj.property_db.symbol_schemes.insert("coil".into(), arrangement.clone());
+    let symbol = prj.pages.iter_mut().filter(|p| p.is_editable()).flat_map(|p| p.symbols.iter_mut()).find(|x| !x.tag.is_empty()).unwrap();
+    symbol.scheme = arrangement;
+    let symbol = symbol.id;
+    (s, symbol)
+}
+
+/// The references of [`chosen_by_id`], in the order of [`BY_ID`], then the default of the symbol variant.
+fn references_of(prj: &Project, symbol: u64) -> [String; 5] {
+    let placed = prj.pages.iter().flat_map(|p| &p.symbols).find(|x| x.id == symbol).unwrap().scheme.clone();
+    let marking = &prj.revision_marking;
+    [placed, prj.check_settings.scheme_id.clone(), marking.style.clone(), marking.index_scheme.clone(), prj.property_db.symbol_schemes["coil"].clone()]
+}
+
+#[test]
+fn a_choice_by_id_goes_along_when_the_item_goes_and_another_standard_has_its_name() {
+    let (mut s, symbol) = chosen_by_id();
+    for kind in BY_ID {
+        run(&mut s, "remove_library_item", json!({ "kind": kind, "key": "A", "standard": "acme" })).unwrap();
+    }
+    let prj = s.project().unwrap();
+    let theirs = |kind: &str| prj.standard_library_id("beta", kind, "A");
+    let [a, b, c, d] = BY_ID.map(theirs);
+    assert_eq!(references_of(prj, symbol), [a.clone(), b, c, d, a]);
+    assert_eq!(prj.checks().scheme.map(|x| x.name.as_str()), Some("A"));
+    // The last one with the name is refused, for every kind.
+    for kind in BY_ID {
+        let e = run(&mut s, "remove_library_item", json!({ "kind": kind, "key": "A", "standard": "beta" })).unwrap_err();
+        assert!(e.contains(" A "), "{kind}: {e}");
+    }
+}
+
+#[test]
+fn a_sync_that_takes_a_chosen_item_away_moves_the_choice_too() {
+    let (s, symbol) = chosen_by_id();
+    let now = s.project().unwrap();
+    let mut synced = now.clone();
+    BY_ID.iter().for_each(|kind| synced.standards.libraries.get_mut("acme").unwrap().put(kind, "A", None).unwrap());
+    super::sync_changes(now, &mut synced).unwrap();
+    let [a, b, c, d] = BY_ID.map(|kind| now.standard_library_id("beta", kind, "A"));
+    assert_eq!(references_of(&synced, symbol), [a.clone(), b, c, d, a]);
+}
+
+#[test]
+fn a_released_page_keeps_the_arrangement_its_symbols_were_placed_by() {
+    let (mut s, symbol) = chosen_by_id();
+    let page = s.project_mut().unwrap().pages.iter_mut().find(|p| p.symbols.iter().any(|x| x.id == symbol)).map(|p| {
+        p.locked = true;
+        p.name.clone()
+    });
+    let before = s.project().unwrap().clone();
+    let e = run(&mut s, "remove_library_item", json!({ "kind": "property_scheme", "key": "A", "standard": "acme" })).unwrap_err();
+    assert!(e.contains(&page.unwrap()), "{e}");
+    assert_eq!(references_of(s.project().unwrap(), symbol), references_of(&before, symbol));
+    assert_eq!(s.project().unwrap().standards, before.standards);
+}
+
+#[test]
+fn a_sync_takes_a_chosen_item_under_its_new_name() {
+    use openecraft_core::fsys::{Fs, MemoryFs};
+    use openecraft_core::store::layout::ProjectFolderStore;
+    let (mut s, symbol) = chosen_by_id();
+    let prj = s.project_mut().unwrap();
+    prj.standards.libraries.remove("beta");
+    prj.standards.masters.insert("acme".into(), "/mem/acme-names".into());
+    // The master renamed all four, each with the ID it had.
+    let mut company = Project::default();
+    company.standards.order = vec!["acme".into()];
+    company.standards.libraries.insert("acme".into(), prj.standards.libraries["acme"].clone());
+    for kind in BY_ID {
+        let library = company.standards.libraries.get_mut("acme").unwrap();
+        let mut item = library.shelf().item(kind, "A").unwrap().unwrap();
+        item["name"] = json!("B");
+        library.put(kind, "A", None).unwrap();
+        library.put(kind, "B", Some(item)).unwrap();
+        company.standards.ids.entry("acme".into()).or_default().entry(kind.into()).or_default().insert("B".into(), prj.standard_library_id("acme", kind, "A"));
+    }
+    let fs: Fs = MemoryFs::shared();
+    ProjectFolderStore::create_in(&fs, std::path::Path::new("/mem/acme-names/Company.oecproj"), &company).unwrap();
+    let prj = s.project().unwrap();
+    let args = json!({ "standard": "acme", "take": BY_ID.map(|kind| format!("acme:{kind}:B")).join(",") });
+    let done = crate::builtin::library::sync(&*fs, prj, None, &Args(args.as_object().unwrap())).unwrap();
+    let next = done.taken.unwrap().0;
+    assert_eq!(references_of(&next, symbol), references_of(prj, symbol), "the references hold the ID, which stays");
+    for (kind, id) in BY_ID.iter().zip(references_of(&next, symbol)) {
+        assert_eq!(next.key_of_id(kind, &id).as_deref(), Some("B"), "{kind}");
+    }
+    assert_eq!(next.checks().scheme.map(|x| x.name.as_str()), Some("B"));
+    // Nothing the project uses comes from another standard, so the sync need not ask.
+    assert!(super::moved(prj, &next).iter().all(|m| !BY_ID.contains(&m.kind.as_str())));
+}
