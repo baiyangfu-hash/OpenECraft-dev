@@ -1745,3 +1745,45 @@ fn report_blocks_of_two_branches_merge_one_by_one_and_keep_their_pages() {
         assert_eq!(merged.report_blocks[1].groups, "-X1");
     }
 }
+
+/// Both branches added rows and generated the block: its next generation leaves one page for each part of the report.
+#[test]
+fn pages_generated_on_both_branches_are_there_once_after_the_next_generation() {
+    use crate::forms::ReportForm;
+    use crate::report_blocks::{generate_all_with, outdated, report_pages, ReportBlock};
+    let reports = |rows: usize| {
+        let mut reg = crate::ext::Registry::default();
+        reg.report("of_plugin", "Of a plugin", move |_: &Project, _: &crate::analysis::Analysis| {
+            let mut t = crate::table::Table::new(["Row"]);
+            (0..rows).for_each(|i| t.push(vec![i.to_string()], None));
+            Ok(t)
+        });
+        reg.reports
+    };
+    let kind = crate::model::ReportId::new("of_plugin");
+    let mut base = demo_project();
+    base.forms.reports.insert(kind, ReportForm { rows: 10, ..Default::default() });
+    let id = base.new_id();
+    base.report_blocks.push(ReportBlock { id, name: "List".into(), kind, per_group: false, auto: true, ..Default::default() });
+    generate_all_with(&mut base, reports(5)).unwrap();
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    ours.use_client(1);
+    theirs.use_client(2);
+    generate_all_with(&mut ours, reports(15)).unwrap();
+    generate_all_with(&mut theirs, reports(25)).unwrap();
+    let (mut merged, _) = merge_projects(&base, &ours, &theirs);
+    merged.normalize();
+    let pages = |prj: &Project| report_pages(prj, Some("List")).into_iter().map(|i| (prj.pages[i].id, prj.pages[i].report.as_ref().unwrap().first)).collect::<Vec<_>>();
+    let before = pages(&merged);
+    assert_eq!(before.len(), 4, "the second page twice: {before:?}");
+    let stale = |prj: &Project| {
+        let mut an = crate::analysis::Analysis::build(prj);
+        an.set_reports(reports(25));
+        outdated(prj, &an)
+    };
+    assert!(stale(&merged));
+    assert_eq!(generate_all_with(&mut merged, reports(25)), Ok(3));
+    let after = pages(&merged);
+    assert_eq!(after.iter().map(|p| p.1).collect::<Vec<_>>(), [0, 10, 20]);
+    assert!(after.iter().all(|p| before.contains(p)) && !stale(&merged));
+}

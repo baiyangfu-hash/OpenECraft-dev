@@ -320,7 +320,8 @@ regeneration as one operation, and live or frozen (`ReportBlock::frozen`). The p
 only their number and page breaks wait for a regeneration. A frozen block keeps the tables in its pages
 (`ReportPart::held`); `report_blocks::detach_pages` makes them ordinary pages. A page is linked to its block by
 `ReportPart::block_id`; the name it holds beside it is what older builds and plugins read. The options are
-`ReportBlock::empty_page` and `ReportBlock::group_rows`. The setting that regenerates at the end of a batch is the block's
+`ReportBlock::empty_page` and `ReportBlock::group_rows`; a page that ends early for the latter keeps its number of rows
+(`ReportPart::rows`), so that every row stays on one page until the next generation. The setting that regenerates at the end of a batch is the block's
 own (*Follows the project*: once per batch, in its undo step); `generate_report_blocks out_of_date` as the last step of a
 batch does it for the other blocks, and names those a locked page keeps out of date.
 

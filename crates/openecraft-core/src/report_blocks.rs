@@ -239,18 +239,20 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
     // Why there is no table is shown on every page of the block, whatever rows and columns it chose.
     let part = if report.failed { ReportPart::default() } else { ReportPart { frozen: None, ..part } };
     let form = forms::report_form(prj, kind, &part.scheme).filter(|_| !report.failed);
-    let table = view_table(&scheme_table(&report, form), &part.view);
+    let whole = scheme_table(&report, form);
+    let table = view_table(&whole, &part.view);
     let gc = group_column(&table, form);
+    // By the full tags, as the block has its groups: the page may show them shortened.
     let in_group = |i: usize| {
-        let g = table.rows[i].get(gc).map(String::as_str).unwrap_or("");
+        let g = whole.rows[i].get(gc).map(String::as_str).unwrap_or("");
         part.group.as_deref().is_none_or(|own| own == g) && matches(&part.groups, g)
     };
     let rows: Vec<usize> = (0..table.rows.len()).filter(|&i| in_group(i)).collect();
     let layout = form.and_then(|f| f.layout.clone());
     let graphic = layout.is_none() && view_graphic(kind, form, &part.view);
     let per_page = page_rows(kind, form, graphic);
-    let group_of = |k: usize| table.rows[rows[k]].get(gc).map_or("", String::as_str);
-    let shown: Vec<usize> = rows.iter().skip(part.first).take(rows_from(group_of, part.first, rows.len(), per_page, part.group_rows)).copied().collect();
+    let most = if part.rows > 0 { per_page.min(part.rows) } else { per_page };
+    let shown: Vec<usize> = rows.iter().skip(part.first).take(most).copied().collect();
     let more = rows.len().saturating_sub(part.first + shown.len());
     // Graphical and drawn forms read the columns in the report's own order.
     let cols: Vec<usize> = if graphic || layout.is_some() {
@@ -553,14 +555,14 @@ fn lineup_boxes(table: &Table, rows: &[usize]) -> Vec<LineupBox> {
         .collect()
 }
 
-/// How many of `n` rows a page shows from row `first` on: `per_page`, fewer where the next page then starts with a
-/// group of which less than `keep` rows would fit on this one ([`ReportBlock::group_rows`]). `group_of`: the group of a row.
-fn rows_from<'a>(group_of: impl Fn(usize) -> &'a str, first: usize, n: usize, per_page: usize, keep: usize) -> usize {
+/// How many of `rows` (their groups) a page shows from row `first` on: `per_page`, fewer where the next page then starts
+/// with a group of which less than `keep` rows would fit on this one ([`ReportBlock::group_rows`]).
+fn rows_from(rows: &[&str], first: usize, per_page: usize, keep: usize) -> usize {
     let end = first.saturating_add(per_page);
-    if end >= n || keep < 2 {
+    if end >= rows.len() || keep < 2 {
         return per_page;
     }
-    let cut = (first..end).rev().take_while(|&i| group_of(i) == group_of(end)).count();
+    let cut = rows[first..end].iter().rev().take_while(|g| **g == rows[end]).count();
     // A group that fills the page from its first row goes on on the next one.
     if cut < keep && cut < per_page { per_page - cut } else { per_page }
 }
@@ -586,7 +588,7 @@ pub fn block_pages_of(prj: &Project, table: Option<&Table>, block: &ReportBlock)
         let mut firsts = vec![0];
         let mut at = 0;
         loop {
-            at += rows_from(|i| rows[i], at, rows.len(), per_page, block.group_rows);
+            at += rows_from(&rows, at, per_page, block.group_rows);
             if at >= rows.len() {
                 return firsts.into_iter().map(|f| (None, f)).collect();
             }
@@ -602,6 +604,24 @@ pub fn block_pages_of(prj: &Project, table: Option<&Table>, block: &ReportBlock)
         out.push((None, 0));
     }
     out
+}
+
+/// The rows the page of block `b` from row `first` on is limited to ([`ReportPart::rows`]), `want` the pages of the block:
+/// up to the next page where groups end pages early.
+fn rows_until_next(b: &ReportBlock, want: &[(Option<String>, usize)], first: usize) -> usize {
+    if b.per_group || b.group_rows < 2 {
+        return 0;
+    }
+    want.iter().find(|w| w.1 > first).map_or(0, |w| w.1 - first)
+}
+
+/// The pages of block `b` are those of `want`, each once and with its rows.
+fn has_pages(prj: &Project, b: &ReportBlock, want: Vec<(Option<String>, usize)>) -> bool {
+    let mut have: Vec<_> = prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.is_of(b)).map(|r| (r.group.clone(), r.first, r.rows)).collect();
+    let mut need: Vec<_> = want.iter().map(|(group, first)| (group.clone(), *first, rows_until_next(b, &want, *first))).collect();
+    have.sort();
+    need.sort();
+    have == need
 }
 
 /// Refuses to change the pages that `mine` selects when one is locked or protected.
@@ -646,27 +666,22 @@ fn result(prj: &Project, an: &Analysis, b: &ReportBlock) -> Option<String> {
     let shown = scheme_table(&table, form);
     let gc = group_column(&shown, form);
     let rows: Vec<&Vec<String>> = shown.rows.iter().filter(|r| matches(&b.groups, r.get(gc).map(String::as_str).unwrap_or(""))).collect();
-    let mut content = serde_json::to_vec(&(b.kind.as_str(), &b.scheme, block_pages_of(prj, Some(&table), b), shown.header_keys(), rows)).ok()?;
-    // Apart, so that the hashes without the option stay as they were.
-    if let (_, keep @ 1..) = b.page_rules(None) {
-        content.extend(keep.to_le_bytes());
-    }
+    let content = serde_json::to_vec(&(b.kind.as_str(), &b.scheme, block_pages_of(prj, Some(&table), b), shown.header_keys(), rows)).ok()?;
     Some(format!("{}:{}", openecraft_i18n::lang().code(), &blake3::hash(&content).to_hex()[..16]))
 }
 
 /// The report of block `b` changed since its pages were generated, by an analysis in the language of its hash. A block
-/// without a hash, or one that follows the project, only tells whether it has as many pages as its rows need. A
+/// without a hash, or one that follows the project, only tells whether it has the pages its rows need. A
 /// frozen block is never out of date; none: the report is not there.
 fn out_of_date(prj: &Project, an: &Analysis, b: &ReportBlock) -> Option<bool> {
     if b.frozen {
         return Some(false);
     }
     let table = an.report(prj, b.kind).filter(|t| !t.failed)?;
-    let have = prj.pages.iter().filter(|p| p.report.as_ref().is_some_and(|r| r.is_of(b))).count();
     // Without the catalog of its language the texts of the report would be English: its hash tells nothing then.
     let readable = b.result.split_once(':').and_then(|(code, _)| openecraft_i18n::Lang::from_code(code)).is_none_or(openecraft_i18n::loaded);
     let changed = !b.auto && !b.result.is_empty() && readable && result(prj, an, b).is_some_and(|now| now != b.result);
-    Some(changed || have != block_pages_of(prj, Some(&table), b).len())
+    Some(changed || !has_pages(prj, b, block_pages_of(prj, Some(&table), b)))
 }
 
 /// Whether each report block is out of date (derived, nothing is stored; none: its report is not there). `analyse`
@@ -857,12 +872,13 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
         Some(s) => Some(s.id),
         None => first_page.map(|i| sections::of_page(prj, i)),
     };
-    // Pages no longer wanted take the place of the wanted ones that have none (in the
-    // order of the block, those in its section first, keeping their names and places);
-    // the rest go.
+    // Pages no longer wanted, or there twice (two branches that each generated them, merged),
+    // take the place of the wanted ones that have none (in the order of the block, those in
+    // its section first, keeping their names and places); the rest go.
     let have: Vec<(Option<String>, usize)> = prj.pages.iter().filter(|p| mine(p)).filter_map(key_of).collect();
     let mut missing = want.iter().filter(|w| !have.contains(w));
-    let mut spare: Vec<usize> = (0..prj.pages.len()).filter(|&i| mine(&prj.pages[i]) && !key_of(&prj.pages[i]).is_some_and(|k| want.contains(&k))).collect();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut spare: Vec<usize> = (0..prj.pages.len()).filter(|&i| mine(&prj.pages[i]) && !key_of(&prj.pages[i]).is_some_and(|k| want.contains(&k) && seen.insert(k))).collect();
     spare.sort_by_key(|&i| (section.is_some_and(|s| sections::of_page(prj, i) != s), rank(&prj.pages[i]), i));
     let mut gone = Vec::new();
     for i in spare {
@@ -911,8 +927,8 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
         let mut page = Page::new(id, &name, &description, PageKind::Report(b.kind));
         page.function = b.function.clone();
         page.location = b.location.clone();
-        let (groups, group_rows) = b.page_rules(key.0.as_deref());
-        page.report = Some(ReportPart { block: b.name.clone(), block_id: b.id, scheme: b.scheme.clone(), group: key.0.clone(), first: key.1, view, groups: groups.to_string(), group_rows, ..Default::default() });
+        let groups = b.page_groups(key.0.as_deref()).to_string();
+        page.report = Some(ReportPart { block: b.name.clone(), block_id: b.id, scheme: b.scheme.clone(), group: key.0.clone(), first: key.1, view, groups, rows: rows_until_next(&b, &want, key.1), ..Default::default() });
         let i = crate::ops::insert_page(prj, at, page);
         prj.page_number_given(i);
         // The first page of the block in a section that has no pages yet.
@@ -929,14 +945,14 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
             sections::move_page_to(prj, i, s, before).map_err(|e| tr(e).to_string())?;
         }
     }
-    // The kept pages take the block's report, scheme, groups and the rule of their page breaks.
+    // The kept pages take the block's report, scheme, groups and rows.
     let kind = PageKind::Report(b.kind);
-    let other = |p: &&Page| mine(p) && (p.kind != kind || p.report.as_ref().is_some_and(|r| r.scheme != b.scheme || (r.groups.as_str(), r.group_rows) != b.page_rules(r.group.as_deref())));
+    let other = |p: &&Page| mine(p) && (p.kind != kind || p.report.as_ref().is_some_and(|r| r.scheme != b.scheme || r.groups != b.page_groups(r.group.as_deref()) || r.rows != rows_until_next(&b, &want, r.first)));
     for p in prj.pages.iter_mut().filter(other) {
         let Some(r) = p.report.as_mut() else { continue };
         r.scheme = b.scheme.clone();
-        let (groups, group_rows) = b.page_rules(r.group.as_deref());
-        (r.groups, r.group_rows) = (groups.to_string(), group_rows);
+        r.groups = b.page_groups(r.group.as_deref()).to_string();
+        r.rows = rows_until_next(&b, &want, r.first);
         if p.kind != kind {
             p.kind = kind;
             p.description = describe(&r.group);
@@ -984,15 +1000,7 @@ fn follows(prj: &Project) -> bool {
 
 /// Block `b` needs no new pages: it does not follow the project, its report is not there, or its pages fit its rows.
 fn fits(prj: &Project, an: &Analysis, b: &ReportBlock) -> bool {
-    if !b.auto || b.frozen || !available(prj, an, b.kind) {
-        return true;
-    }
-    let mut want = block_pages(prj, an, b);
-    let pages = || prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.is_of(b));
-    let mut have: Vec<(Option<String>, usize)> = pages().map(|r| (r.group.clone(), r.first)).collect();
-    want.sort();
-    have.sort();
-    want == have && pages().all(|r| r.group_rows == b.page_rules(r.group.as_deref()).1)
+    !b.auto || b.frozen || !available(prj, an, b.kind) || has_pages(prj, b, block_pages(prj, an, b))
 }
 
 /// Makes the tables of the blocks `which` takes before the first block changes the pages: a table is of the

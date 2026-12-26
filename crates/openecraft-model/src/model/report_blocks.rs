@@ -34,9 +34,10 @@ pub struct ReportPart {
     /// all (a page of a report block shows the groups of the block).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub groups: String,
-    /// The page ends before a group that would start with fewer rows on it ([`ReportBlock::group_rows`]).
+    /// Most rows shown, where the next page of the block starts before this one is full ([`ReportBlock::group_rows`]);
+    /// 0: as many as fit. Like `first` it stays until the block is generated again.
     #[serde(skip_serializing_if = "is_zero")]
-    pub group_rows: usize,
+    pub rows: usize,
     /// How the page shows the rows.
     #[serde(skip_serializing_if = "ReportView::is_default")]
     pub view: ReportView,
@@ -265,13 +266,9 @@ impl ReportBlock {
         self.empty_page.unwrap_or(!self.per_group)
     }
 
-    /// The groups and the least rows of a group its page of `group` shows by ([`ReportPart::groups`],
-    /// [`ReportPart::group_rows`]): a page of one group needs neither.
-    pub fn page_rules(&self, group: Option<&str>) -> (&str, usize) {
-        match group {
-            Some(_) => ("", 0),
-            None => (&self.groups, if self.per_group { 0 } else { self.group_rows }),
-        }
+    /// The groups its page of `group` shows ([`ReportPart::groups`]): a page of one group needs none.
+    pub fn page_groups(&self, group: Option<&str>) -> &str {
+        if group.is_some() { "" } else { &self.groups }
     }
 }
 

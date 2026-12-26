@@ -268,6 +268,7 @@ fn with_rows(groups: &[&str], block: ReportBlock) -> (Project, Vec<crate::ext::R
     let mut reg = crate::ext::Registry::default();
     reg.report("of_plugin", "Of a plugin", move |_: &Project, _: &Analysis| {
         let mut t = Table::new(["Group", "Row"]);
+        t.tag_columns = vec![0];
         rows.iter().enumerate().for_each(|(i, g)| t.push(vec![g.clone(), i.to_string()], None));
         Ok(t)
     });
@@ -321,6 +322,47 @@ fn changing_the_least_rows_of_a_group_changes_the_pages_that_are_there() {
     assert_eq!(shown(&prj, &reports, "Names"), [["0", "1", "2"], ["3", "4", "5"]]);
     assert_eq!(prj.pages[report_pages(&prj, Some("Names"))[0]].id, first);
     assert!(!outdated(&prj, &analysis_of(&prj, &reports)));
+}
+
+#[test]
+fn every_row_stays_on_one_page_until_a_block_with_least_rows_is_generated_again() {
+    let groups = |a: usize| [vec!["a"; a], vec!["b"; 8]].concat();
+    for auto in [false, true] {
+        let (mut prj, reports) = with_rows(&groups(4), ReportBlock { per_group: false, group_rows: 3, auto, ..Default::default() });
+        generate_all_with(&mut prj, reports.clone()).unwrap();
+        assert_eq!(shown(&prj, &reports, "Names").iter().map(Vec::len).collect::<Vec<_>>(), [4, 5, 3]);
+        // A row less: the page breaks wait for the next generation, and until then no row is lost or shown twice.
+        let (_, fewer) = with_rows(&groups(3), ReportBlock::default());
+        assert_eq!(shown(&prj, &fewer, "Names").concat(), (0..11).map(|i| i.to_string()).collect::<Vec<_>>());
+        // As many pages are needed, with other breaks: told also where a locked page keeps the block from following.
+        let page = report_pages(&prj, Some("Names"))[1];
+        prj.pages[page].locked = true;
+        let an = analysis_of(&prj, &fewer);
+        assert_eq!(follow(&mut prj, &an), 0);
+        assert_eq!(stale_blocks(&prj, || analysis_of(&prj, &fewer)), (vec![], vec!["Names".to_string()]));
+        prj.pages[page].locked = false;
+        generate_all_with(&mut prj, fewer.clone()).unwrap();
+        assert_eq!(shown(&prj, &fewer, "Names").iter().map(Vec::len).collect::<Vec<_>>(), [3, 5, 3]);
+        assert_eq!(stale_blocks(&prj, || analysis_of(&prj, &fewer)), (vec![], vec![]));
+    }
+}
+
+#[test]
+fn shortened_tags_do_not_change_the_rows_of_the_pages() {
+    let groups = ["-X0", "=A1-X1", "=A1-X1", "=A2-X1", "=A2-X1", "=A2-X1", "=A2-X1", "=A2-X1"];
+    let product = crate::model::TagParts { product: true, ..crate::model::TagParts::NONE };
+    let pages = |per_group, block_groups: &str| {
+        let view = crate::model::report_blocks::ReportView { tag_parts: Some(product), ..Default::default() };
+        let (mut prj, reports) = with_rows(&groups, ReportBlock { per_group, group_rows: 10, groups: block_groups.into(), view, ..Default::default() });
+        generate_all_with(&mut prj, reports.clone()).unwrap();
+        let first = page_table(&prj, &analysis_of(&prj, &reports), report_pages(&prj, Some("Names"))[0]).unwrap();
+        assert!(first.rows.iter().all(|r| !r[0].contains('=')), "{:?}", first.rows);
+        shown(&prj, &reports, "Names")
+    };
+    assert_eq!(pages(false, ""), [vec!["0", "1", "2"], vec!["3", "4", "5", "6", "7"]]);
+    // The groups are those of the full tags on the pages too.
+    assert_eq!(pages(true, ""), [vec!["0"], vec!["1", "2"], vec!["3", "4", "5", "6", "7"]]);
+    assert_eq!(pages(false, "=A1*"), [["1", "2"]]);
 }
 
 #[test]
