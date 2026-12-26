@@ -39,6 +39,7 @@ async function adminOverview() {
   html += card("Users", [["Users", String(users.length)]].concat(Object.entries(byRole).map(([r, n]) => [r, String(n)])).concat([["Directories", String((s.providers || []).length)]]));
   html += card("Access rights", [["Without sign-in", esc(s.policy.anonymous ? roleTitle(s.policy.anonymous) : t("Sign-in needed to view"))], ["Defined roles", String((s.policy.roles || []).length)], ["Grants", String((s.policy.grants || []).length)]]);
   html += "</div>";
+  if ((info.skipped || []).length) html += '<h3 class="section">' + esc(t("Projects not opened")) + "</h3><p>" + esc(info.skipped.join(", ")) + '</p><p class="muted">' + esc(t("The server could not read these projects and left their files as they are. Its log names the reasons.")) + "</p>";
   html += '<h3 class="section">' + esc(t("Projects in use")) + "</h3>";
   html += open.length ? '<div class="table-wrap"><table class="plain"><thead><tr><th>' + esc(t("Project")) + "</th><th>" + esc(t("In use by")) + "</th></tr></thead><tbody>" +
     open.map(p => '<tr><td><a href="#' + esc(new URLSearchParams({ project: p.name }).toString()) + '">' + esc(p.name) + "</a></td><td>" + esc(p.users.join(", ")) + "</td></tr>").join("") + "</tbody></table></div>"

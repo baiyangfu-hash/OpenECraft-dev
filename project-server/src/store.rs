@@ -8,6 +8,7 @@
 
 use crate::backup;
 use crate::folders::{self as tree, Folders};
+use openecraft_core::fsys;
 use openecraft_core::collab::{changes, name_key, stored_name, CopySource, ProjectMeta, Saved, ID_BLOCK};
 use openecraft_core::model::{FileFormat, Project, NEWEST_FORMAT};
 use openecraft_core::store::{FolderStore, Loaded, ProjectStore, Tracked};
@@ -65,21 +66,25 @@ pub struct Store {
     past: BTreeMap<String, VecDeque<(u64, Project)>>,
     /// The files of each project as they were written: a save writes what changed.
     tracked: BTreeMap<String, Option<Tracked>>,
-    /// Projects of a newer format found at start: left alone on disk, their names stay taken.
+    /// Projects found at start that could not be read (damaged, or of a newer format): left alone on
+    /// disk, their names stay taken.
     skipped: Vec<String>,
     /// The folders and the folder of each project.
     folders: Folders,
+    /// Why the file of the folders could not be read: it is not written over.
+    folders_unread: Option<String>,
 }
 
 impl Store {
     /// A store that is not persisted (tests).
     #[cfg(test)]
     pub fn in_memory() -> Store {
-        Store { dir: None, projects: BTreeMap::new(), past: BTreeMap::new(), tracked: BTreeMap::new(), skipped: Vec::new(), folders: Folders::default() }
+        Store { dir: None, projects: BTreeMap::new(), past: BTreeMap::new(), tracked: BTreeMap::new(), skipped: Vec::new(), folders: Folders::default(), folders_unread: None }
     }
 
     /// Opens (and creates) the data directory and loads its projects. Project files
-    /// of earlier versions (`<name>.oec`) are converted to split projects first.
+    /// of earlier versions (`<name>.oec`) are converted to split projects first. A project
+    /// that cannot be read is skipped ([`Store::skipped`]).
     pub fn open(dir: &Path) -> io::Result<Store> {
         std::fs::create_dir_all(dir)?;
         // Name → the project is still a project file of an earlier version.
@@ -89,7 +94,7 @@ impl Store {
             let Some(file_name) = path.file_name().and_then(|n| n.to_str()) else { continue };
             let (name, old) = match file_name.strip_suffix(&format!(".{OLD_EXT}")) {
                 Some(name) if path.is_file() => (name, true),
-                _ if path.is_dir() && index(dir, file_name).is_file() => (file_name, false),
+                _ if path.is_dir() && (index(dir, file_name).is_file() || lost_index(dir, file_name)) => (file_name, false),
                 _ => continue,
             };
             if !stored_name(name) {
@@ -111,63 +116,38 @@ impl Store {
         let mut tracked = BTreeMap::new();
         let mut skipped = Vec::new();
         for (name, old) in found {
-            let path = index(dir, &name);
-            let invalid = |e: String| io::Error::new(io::ErrorKind::InvalidData, format!("{}: {e}", path.display()));
-            let (mut project, format) = if old {
-                let file = dir.join(format!("{name}.{OLD_EXT}"));
-                let text = std::fs::read_to_string(&file)?;
-                // Before it is read: one of a newer format this version cannot read is skipped too.
-                if let Err(e) = openecraft_core::archive::refuse_newer_file(text.as_bytes()) {
-                    log::error!("skipping {}: {e}", file.display());
-                    skipped.push(name);
-                    continue;
+            match load(dir, &name, old) {
+                Ok((entry, files)) => {
+                    tracked.insert(name.clone(), files);
+                    projects.insert(name, entry);
                 }
-                let mut project = Project::read_json(&text).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{}: {e}", file.display())))?;
-                project.normalize();
-                let mut files = None;
-                FolderStore::save_to(&path, &project, &mut files).map_err(io::Error::other)?;
-                tracked.insert(name.clone(), files);
-                let mut kept = file.clone().into_os_string();
-                kept.push(".bak");
-                std::fs::rename(&file, &kept)?;
-                log::info!("converted {} to a split project in {}; the file is kept as {}", file.display(), path.parent().unwrap_or(dir).display(), Path::new(&kept).display());
-                let format = project.file_format();
-                (project, format)
-            } else {
-                let read = FolderStore::open(&path).and_then(|store| Ok((store.load()?, store.into_seen())));
-                let (Loaded { project, .. }, files) = match read {
-                    Ok(read) => read,
-                    // A project of a newer format is skipped, not a reason to stop the server.
-                    Err(e) if openecraft_core::storage::refuse_newer_index(std::fs::read(&path).ok().as_deref()).is_err() => {
-                        log::error!("skipping {}: {e}", path.display());
-                        skipped.push(name);
-                        continue;
-                    }
-                    Err(e) => return Err(invalid(e)),
-                };
-                tracked.insert(name.clone(), files);
-                let format = std::fs::read(&path).ok().and_then(|index| openecraft_core::storage::index_format(&index)).unwrap_or(project.format);
-                (project, format)
-            };
-            let state_path = state_file(dir, &name);
-            let state: State = match std::fs::read_to_string(&state_path) {
-                Ok(text) => serde_json::from_str(&text).map_err(|e| invalid(e.to_string()))?,
-                Err(e) if e.kind() == io::ErrorKind::NotFound => State::default(),
-                Err(e) => return Err(e),
-            };
-            let next_id = state.next_id.max(project.next_id);
-            // The project files no longer hold the counter: the state file does.
-            project.next_id = next_id;
-            projects.insert(name, Entry { project, revision: state.revision.max(1), next_id, meta: state.meta, copied_from: state.copied_from, format, saves: state.saves });
+                // One project that cannot be read is no reason to serve none.
+                Err(e) => {
+                    log::error!("skipping project {name}, its files are left as they are: {e}");
+                    skipped.push(name);
+                }
+            }
         }
-        let folders: Folders = match std::fs::read_to_string(dir.join(tree::FILE)) {
-            Ok(text) => serde_json::from_str(&text).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{}: {e}", dir.join(tree::FILE).display())))?,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => Folders::default(),
-            Err(e) => return Err(e),
+        let file = dir.join(tree::FILE);
+        let read = match std::fs::read_to_string(&file) {
+            Ok(text) => serde_json::from_str(&text).map_err(|e| e.to_string()),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Folders::default()),
+            Err(e) => Err(e.to_string()),
         };
+        // The folders only sort the projects, access rights name the projects themselves.
+        let folders_unread = read.as_ref().err().map(|e| format!("{} could not be read when the server started ({e}): restore or remove the file and start the server again", file.display()));
+        if let Some(e) = &folders_unread {
+            log::error!("all projects are shown at the top level and the folders cannot be changed: {e}");
+        }
+        let folders = read.unwrap_or_default();
         // A skipped project keeps its place for the version that reads it.
         let folders = folders.tidy(|name| projects.contains_key(name) || skipped.iter().any(|s| s == name));
-        Ok(Store { dir: Some(dir.to_path_buf()), projects, past: BTreeMap::new(), tracked, skipped, folders })
+        Ok(Store { dir: Some(dir.to_path_buf()), projects, past: BTreeMap::new(), tracked, skipped, folders, folders_unread })
+    }
+
+    /// The projects found at start that could not be read: their files are left as they are.
+    pub fn skipped(&self) -> &[String] {
+        &self.skipped
     }
 
     /// The folders and the folder of each project.
@@ -175,10 +155,14 @@ impl Store {
         &self.folders
     }
 
-    /// Replaces the folders: in memory only if writing their file succeeded.
+    /// Replaces the folders: in memory only if writing their file succeeded. Refused when the file
+    /// could not be read at the start.
     pub fn set_folders(&mut self, folders: Folders) -> io::Result<()> {
+        if let Some(e) = &self.folders_unread {
+            return Err(io::Error::other(e.clone()));
+        }
         if let Some(dir) = &self.dir {
-            write(&dir.join(tree::FILE), &serde_json::to_string_pretty(&folders).map_err(io::Error::other)?)?;
+            write(&fsys::Native, &dir.join(tree::FILE), &serde_json::to_string_pretty(&folders).map_err(io::Error::other)?)?;
         }
         self.folders = folders;
         Ok(())
@@ -245,7 +229,7 @@ impl Store {
         refuse_newer(&project)?;
         // The files of a skipped project are not written over (nor removed when that fails).
         if let Some(other) = self.skipped.iter().find(|n| name_key(n) == name_key(name)) {
-            return Err(io::Error::new(io::ErrorKind::AlreadyExists, format!("{other} is a project of a newer format on disk")));
+            return Err(io::Error::new(io::ErrorKind::AlreadyExists, format!("{other} is a project on disk that the server could not open")));
         }
         project.normalize();
         let (next_id, format) = (project.next_id, project.file_format());
@@ -340,10 +324,55 @@ impl Store {
     }
 }
 
+/// Whether the folder `name` is that of a project whose index is gone: it has a state file, and no project
+/// file of an earlier version whose conversion was stopped.
+fn lost_index(dir: &Path, name: &str) -> bool {
+    state_file(dir, name).is_file() && !dir.join(format!("{name}.{OLD_EXT}")).is_file()
+}
+
+/// Reads the project `name` of the data directory with its state file; `old`: it is a project file of an
+/// earlier version, converted first. An error leaves the files as they are.
+fn load(dir: &Path, name: &str, old: bool) -> Result<(Entry, Option<Tracked>), String> {
+    let path = index(dir, name);
+    let named = |path: &Path, e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
+    // Before a conversion: one of a project whose state cannot be read is not begun.
+    let state_path = state_file(dir, name);
+    let state: State = match std::fs::read_to_string(&state_path) {
+        Ok(text) => serde_json::from_str(&text).map_err(|e| named(&state_path, &e))?,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => State::default(),
+        Err(e) => return Err(named(&state_path, &e)),
+    };
+    let (mut project, format, files) = if old {
+        let file = dir.join(format!("{name}.{OLD_EXT}"));
+        let text = std::fs::read_to_string(&file).map_err(|e| named(&file, &e))?;
+        // Before it is read: one of a newer format is named as such.
+        openecraft_core::archive::refuse_newer_file(text.as_bytes()).map_err(|e| named(&file, &e))?;
+        let mut project = Project::read_json(&text).map_err(|e| named(&file, &e))?;
+        project.normalize();
+        let mut files = None;
+        FolderStore::save_to(&path, &project, &mut files)?;
+        let mut kept = file.clone().into_os_string();
+        kept.push(".bak");
+        std::fs::rename(&file, &kept).map_err(|e| named(&file, &e))?;
+        log::info!("converted {} to a split project in {}; the file is kept as {}", file.display(), path.parent().unwrap_or(dir).display(), Path::new(&kept).display());
+        let format = project.file_format();
+        (project, format, files)
+    } else {
+        let store = FolderStore::open(&path).map_err(|e| named(&path, &e))?;
+        let Loaded { project, .. } = store.load().map_err(|e| named(&path, &e))?;
+        let format = std::fs::read(&path).ok().and_then(|index| openecraft_core::storage::index_format(&index)).unwrap_or(project.format);
+        (project, format, store.into_seen())
+    };
+    let next_id = state.next_id.max(project.next_id);
+    // The project files no longer hold the counter: the state file does.
+    project.next_id = next_id;
+    Ok((Entry { project, revision: state.revision.max(1), next_id, meta: state.meta, copied_from: state.copied_from, format, saves: state.saves }, files))
+}
+
 /// Writes the state file of the project `name` of `entry`.
 fn write_state(dir: &Path, name: &str, entry: &Entry) -> io::Result<()> {
     let state = State { revision: entry.revision, next_id: entry.next_id, meta: entry.meta.clone(), copied_from: entry.copied_from.clone(), saves: entry.saves.clone() };
-    write(&state_file(dir, name), &serde_json::to_string_pretty(&state).map_err(io::Error::other)?)
+    write(&fsys::Native, &state_file(dir, name), &serde_json::to_string_pretty(&state).map_err(io::Error::other)?)
 }
 
 /// Why a project of the file format `format` is refused (D-R5): one of a newer format is
@@ -374,12 +403,9 @@ pub(crate) fn state_file(dir: &Path, name: &str) -> PathBuf {
     dir.join(format!("{name}.{STATE_EXT}"))
 }
 
-/// Writes a temporary file first so a crash never leaves a half written file.
-fn write(path: &Path, content: &str) -> io::Result<()> {
-    let mut tmp = path.as_os_str().to_owned();
-    tmp.push(".tmp");
-    std::fs::write(&tmp, content)?;
-    std::fs::rename(&tmp, path)
+/// Writes `path` so that a crash or a power cut leaves its old or its new content.
+fn write(fs: &dyn fsys::FileSystem, path: &Path, content: &str) -> io::Result<()> {
+    fsys::write_durable(fs, path, content.as_bytes())
 }
 
 #[cfg(test)]

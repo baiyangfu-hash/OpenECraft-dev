@@ -124,6 +124,10 @@ pub struct ServerInfo {
     pub access: Access<ProjectRight>,
     /// The server has a web page (`--web`).
     pub web: bool,
+    /// For administrators: the projects the server could not open at its start (damaged, or of a newer
+    /// format). It left their files as they are; its log names the reasons.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub skipped: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

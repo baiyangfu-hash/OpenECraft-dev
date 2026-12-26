@@ -284,6 +284,90 @@ fn a_project_of_a_newer_format_is_not_accepted_and_not_opened() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// The files below `dir` with their content.
+fn all_files(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut found = BTreeMap::new();
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            found.extend(all_files(&path));
+        } else {
+            found.insert(path.clone(), std::fs::read(&path).unwrap());
+        }
+    }
+    found
+}
+
+#[test]
+fn a_damaged_project_is_skipped_with_its_files_as_they_are_and_the_others_are_served() {
+    let dir = temp_dir("damaged");
+    let mut store = Store::open(&dir).unwrap();
+    for name in ["Good", "Index", "Page", "State", "Lost"] {
+        let mut prj = Project::default();
+        let id = prj.new_id();
+        prj.pages.push(openecraft_core::model::Page::new(id, "1", "One", openecraft_core::model::PageKind::Schematic));
+        store.create(name, prj, "anna", 100, None).unwrap();
+    }
+    let mut folders = store.folders().clone();
+    folders.create("Secret").unwrap();
+    folders.place("State", "Secret").unwrap();
+    store.set_folders(folders).unwrap();
+    std::fs::write(index(&dir, "Index"), "{\"project\"").unwrap();
+    let page = std::fs::read_dir(dir.join("Page/pages")).unwrap().next().unwrap().unwrap().path();
+    std::fs::write(page, "half").unwrap();
+    std::fs::write(state_file(&dir, "State"), "").unwrap();
+    std::fs::remove_file(index(&dir, "Lost")).unwrap();
+    std::fs::write(dir.join("Legacy.oec"), "{\"pages\": [").unwrap();
+    let before = all_files(&dir);
+
+    let mut store = Store::open(&dir).unwrap();
+    assert_eq!(store.projects.keys().collect::<Vec<_>>(), ["Good"]);
+    assert_eq!(store.skipped(), ["Index", "Legacy", "Lost", "Page", "State"]);
+    // A skipped project keeps its folder, its name and its files, also from a new project of its name.
+    assert_eq!(store.folders().of("State"), "Secret");
+    for name in store.skipped().to_vec() {
+        assert_eq!(store.taken(&name.to_lowercase()), Some(name.as_str()));
+        assert_eq!(store.create(&name, Project::default(), "ben", 200, None).unwrap_err().kind(), io::ErrorKind::AlreadyExists);
+    }
+    assert!(all_files(&dir) == before, "the files are as they were");
+    // The others go on as before.
+    let changed = Project { info: openecraft_core::model::ProjectInfo { name: "New".into(), ..Default::default() }, ..Default::default() };
+    assert_eq!(store.save("Good", changed, "anna", 300).unwrap(), 2);
+    // Repaired, it is served again.
+    std::fs::remove_file(state_file(&dir, "State")).unwrap();
+    assert!(Store::open(&dir).unwrap().get("State").is_some());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn damaged_folders_are_not_written_over_and_the_projects_are_served() {
+    let dir = temp_dir("damaged-folders");
+    Store::open(&dir).unwrap().create("Plant", Project::default(), "anna", 100, None).unwrap();
+    let damaged = "{\"projects\": {\"Plant\": \"Customers\"";
+    std::fs::write(dir.join(tree::FILE), damaged).unwrap();
+    let mut store = Store::open(&dir).unwrap();
+    assert!(store.get("Plant").is_some() && store.folders().list().is_empty());
+    let mut folders = Folders::default();
+    folders.create("New").unwrap();
+    let err = store.set_folders(folders).unwrap_err().to_string();
+    assert!(err.contains(tree::FILE) && err.contains("could not be read"), "{err}");
+    assert!(store.folders().list().is_empty());
+    store.create("Other", Project::default(), "anna", 100, None).unwrap();
+    store.delete("Plant").unwrap();
+    assert_eq!(std::fs::read_to_string(dir.join(tree::FILE)).unwrap(), damaged);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// No test cuts the power: the order of the calls is what makes a confirmed save outlast it.
+#[test]
+fn a_state_file_is_flushed_before_it_takes_its_place() {
+    let fs = fsys::MemoryFs::logged();
+    write(&fs, Path::new("/data/Plant.state.json"), "{}").unwrap();
+    let calls = fs.calls();
+    let placed = calls.iter().position(|call| matches!(call, fsys::Call::Rename(..))).unwrap();
+    assert!(fsys::unflushed(&calls[..placed]).is_empty() && fsys::unflushed(&calls).is_empty(), "{calls:?}");
+}
+
 #[test]
 fn the_folders_are_kept_and_a_deleted_project_leaves_them() {
     let dir = temp_dir("folders");

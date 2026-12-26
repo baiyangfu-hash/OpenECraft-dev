@@ -12,7 +12,10 @@
 //! - A save is one step: the changed files are written next to the old ones, a
 //!   journal names them, and only then they take their places. A crash before the
 //!   journal leaves the project as it was; after it, the next access finishes the
-//!   save. (A power failure can still lose what the system had not written yet.)
+//!   save. What a step needs is flushed to the disk before the next one: the new files
+//!   before the journal, the journal before the renames, the folders of the renames and
+//!   removals before the journal goes. So a power cut is as a crash, and a save that
+//!   returned is on the disk (folders as far as the file system can flush them).
 //! - Files are found with the times and sizes the folder listing gives ([`stamps`]), and
 //!   read and written on all threads.
 
@@ -768,24 +771,33 @@ fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])
         fs.create_dir_all(folder).map_err(|e| cannot_write(folder, &e))?;
     }
     // A folder without an index holds no project yet: there is nothing to keep
-    // whole, the files are written to their places and the index last.
+    // whole, the files are written to their places and the index last, once they are on the disk.
     if !fs.exists(index) && removes.is_empty() {
         let started = Journal { index: index.file_name().unwrap_or_default().to_string_lossy().into_owned(), new: true, ..Default::default() };
         let journal = dir.join(JOURNAL);
-        fs.write(&journal, &serde_json::to_vec(&started).unwrap_or_default()).map_err(|e| cannot_write(&journal, &e))?;
+        fsys::write_durable(fs, &journal, &serde_json::to_vec(&started).unwrap_or_default()).map_err(|e| cannot_write(&journal, &e))?;
         let (last, first): (Vec<_>, Vec<_>) = writes.iter().partition(|(name, _)| *name == INDEX);
         let put = |(name, content): &&(&str, &[u8])| {
             let path = placed(fs, dir, index, name);
-            fs.write(&path, content).map_err(|e| cannot_write(&path, &e))
+            fs.write(&path, content).and_then(|()| fs.flush(&path)).map_err(|e| cannot_write(&path, &e))
         };
         par_map(&first, put).into_iter().collect::<Result<Vec<()>, String>>()?;
-        last.iter().try_for_each(put)?;
-        return fs.remove_file(&journal).map_err(|e| cannot_write(&journal, &e));
+        flush_folders(fs, dir, &folders);
+        for (name, content) in last {
+            let path = placed(fs, dir, index, name);
+            fsys::write_durable(fs, &path, content).map_err(|e| cannot_write(&path, &e))?;
+        }
+        // The name of the folder itself, which may be new.
+        if let Some(parent) = dir.parent().filter(|parent| !parent.as_os_str().is_empty()) {
+            let _ = fs.flush(parent);
+        }
+        return drop_journal(fs, dir, &journal);
     }
     // Next to their places first: the project stays as it was until all are written.
     let staged = par_map(writes, |(name, content)| {
         let path = placed(fs, dir, index, name);
-        fs.write(&tmp_path(&path), content).map_err(|e| cannot_write(&path, &e))
+        let tmp = tmp_path(&path);
+        fs.write(&tmp, content).and_then(|()| fs.flush(&tmp)).map_err(|e| cannot_write(&path, &e))
     });
     if let Some(error) = staged.into_iter().find_map(Result::err) {
         for (name, _) in writes {
@@ -797,18 +809,14 @@ fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])
     let journal = (writes.len() + removes.len() > 1).then(|| dir.join(JOURNAL));
     if let Some(path) = &journal {
         let entry = Journal { index: index.file_name().unwrap_or_default().to_string_lossy().into_owned(), new: false, write: writes.iter().map(|(name, _)| name.to_string()).collect(), remove: removes.to_vec() };
-        let tmp = tmp_path(path);
-        fs.write(&tmp, &serde_json::to_vec(&entry).unwrap_or_default()).and_then(|()| fs.rename(&tmp, path)).map_err(|e| cannot_write(path, &e))?;
+        fsys::write_durable(fs, path, &serde_json::to_vec(&entry).unwrap_or_default()).map_err(|e| cannot_write(path, &e))?;
     }
     apply(fs, dir, index, &writes.iter().map(|(name, _)| *name).collect::<Vec<_>>(), removes)?;
-    if let Some(path) = &journal {
-        fs.remove_file(path).map_err(|e| cannot_write(path, &e))?;
-    }
-    Ok(())
+    journal.map_or(Ok(()), |path| drop_journal(fs, dir, &path))
 }
 
-/// Moves the written files to their places and removes the others (the second part
-/// of a save; it may be repeated).
+/// Moves the written files to their places and removes the others, then flushes their
+/// folders (the second part of a save; it may be repeated).
 fn apply(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[&str], removes: &[String]) -> Result<(), String> {
     let place = |name: &&str| {
         let path = placed(fs, dir, index, name);
@@ -827,7 +835,19 @@ fn apply(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[&str], removes
             _ => {}
         }
     }
-    last.iter().try_for_each(place)
+    last.iter().try_for_each(place)?;
+    let changed = writes.iter().map(|name| placed(fs, dir, index, name)).chain(removes.iter().map(|name| file_path(dir, index, name)));
+    flush_folders(fs, dir, &changed.filter_map(|path| path.parent().map(Path::to_path_buf)).collect());
+    Ok(())
+}
+
+/// Flushes `folders` and those above them in `dir`, which may be new too. A failure costs only the
+/// durability of the names in them against a power cut, never the save.
+fn flush_folders(fs: &dyn FileSystem, dir: &Path, folders: &BTreeSet<PathBuf>) {
+    let above = folders.iter().flat_map(|folder| folder.ancestors().take_while(|above| above.starts_with(dir)));
+    for folder in folders.iter().map(PathBuf::as_path).chain(above).collect::<BTreeSet<_>>() {
+        let _ = fs.flush(folder);
+    }
 }
 
 /// Finishes a save that a crash stopped after its files were written.
@@ -854,7 +874,15 @@ fn recover(fs: &dyn FileSystem, index: &Path) -> Result<(), String> {
             apply(fs, dir, &named, &journal.write.iter().map(String::as_str).collect::<Vec<_>>(), &journal.remove)?;
         }
     }
-    fs.remove_file(&path).map_err(|e| cannot_write(&path, &e))
+    drop_journal(fs, dir, &path)
+}
+
+/// Removes the journal of a save that is in place. A power cut must not bring it back: it would
+/// remove files that a later save writes.
+fn drop_journal(fs: &dyn FileSystem, dir: &Path, path: &Path) -> Result<(), String> {
+    fs.remove_file(path).map_err(|e| cannot_write(path, &e))?;
+    let _ = fs.flush(dir);
+    Ok(())
 }
 
 /// The name is the index or a file of the format inside the project folder: a
@@ -903,7 +931,7 @@ fn write_attributes(fs: &dyn FileSystem, dir: &Path) -> Result<(), String> {
     for (name, content) in [(ATTRIBUTES_FILE, ATTRIBUTES), (IGNORE_FILE, IGNORE)] {
         let path = dir.join(name);
         if !fs.exists(&path) {
-            fs.write(&path, content.as_bytes()).map_err(|e| cannot_write(&path, &e))?;
+            fsys::write_durable(fs, &path, content.as_bytes()).map_err(|e| cannot_write(&path, &e))?;
         }
     }
     Ok(())

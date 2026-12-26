@@ -509,6 +509,9 @@ async fn info(State(state): State<AppState>, headers: HeaderMap) -> Json<ServerI
             (None, CallerKind::Token) => Some(ProjectUser { name: TOKEN_USER.into(), role: Some(ProjectRole::Admin), ..Default::default() }),
             _ => None,
         };
+        if caller.may(SERVER, ProjectRight::Administer) {
+            info.skipped = server.store.skipped().to_vec();
+        }
         info.access = caller.access;
     }
     Json(info)

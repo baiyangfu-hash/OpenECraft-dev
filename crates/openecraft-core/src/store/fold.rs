@@ -1,5 +1,5 @@
-//! The save journal of a project folder (plan 3.26 PR 2): the files of one fold, or of one
-//! commit, take their places as one step. Each new file is written beside its place
+//! The save journal of a project folder (plan 3.26 PR 2): the files of one fold, of one
+//! commit or of one whole save take their places as one step. Each new file is written beside its place
 //! (`<file>.tmp`) and flushed to the disk; then a journal, [`JOURNAL`], names them and is
 //! flushed; then they are renamed into place, the files to remove are removed, the folders
 //! are flushed and the journal goes. A crash before the journal leaves the folder as it was

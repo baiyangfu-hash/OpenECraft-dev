@@ -6,7 +6,7 @@
 //! stores kept in memory); [`mirror::MirrorFs`] is the browser's: files in memory whose
 //! changes a worker writes to the private file system (OPFS) in order.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::ops::Bound;
 use std::io::{self, ErrorKind};
@@ -332,16 +332,60 @@ pub fn write_durable(fs: &dyn FileSystem, path: &Path, bytes: &[u8]) -> io::Resu
     if let Some(parent) = path.parent() {
         fs.create_dir_all(parent)?;
     }
+    place_durable(fs, path, bytes, |_| Ok(()), |tmp| fs.rename(tmp, path))
+}
+
+/// The steps of [`write_durable`]; `ready` is given the temporary file before it is flushed, `place` renames it.
+fn place_durable(fs: &dyn FileSystem, path: &Path, bytes: &[u8], ready: impl FnOnce(&Path) -> io::Result<()>, place: impl FnOnce(&Path) -> io::Result<()>) -> io::Result<()> {
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(".tmp");
     let tmp = PathBuf::from(tmp);
     write_new(fs, &tmp, bytes)?;
-    fs.flush(&tmp)?;
-    fs.rename(&tmp, path)?;
+    if let Err(e) = ready(&tmp).and_then(|()| fs.flush(&tmp)).and_then(|()| place(&tmp)) {
+        let _ = fs.remove_file(&tmp);
+        return Err(e);
+    }
     if let Some(parent) = path.parent() {
         let _ = fs.flush(parent);
     }
     Ok(())
+}
+
+/// Writes the file `path` of the user on the disk as [`write_durable`] does, otherwise as a plain write: the target of
+/// a link is written, the file keeps its permissions, and one that is write-protected is refused. The folder must exist.
+/// In a folder that takes no new file, an existing one is written in place.
+pub fn save_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let path = &written_path(&Native, path);
+    let old = std::fs::metadata(path).ok();
+    if old.as_ref().is_some_and(|old| !old.is_file()) {
+        // A device or a pipe takes no rename.
+        return std::fs::write(path, bytes);
+    }
+    if old.is_some() {
+        std::fs::OpenOptions::new().write(true).open(path)?;
+    }
+    let mut made = false;
+    let ready = |tmp: &Path| {
+        made = true;
+        // Some file systems keep none.
+        let _ = old.as_ref().map(|old| std::fs::set_permissions(tmp, old.permissions()));
+        Ok(())
+    };
+    match place_durable(&Native, path, bytes, ready, |tmp| rename_held(tmp, path)) {
+        Err(e) if e.kind() == ErrorKind::PermissionDenied && !made && old.is_some() => std::fs::write(path, bytes).and_then(|()| Native.flush(path)),
+        done => done,
+    }
+}
+
+/// Renames a file just written: on Windows a virus scanner that reads it, or the file it replaces, refuses that for a moment.
+fn rename_held(from: &Path, to: &Path) -> io::Result<()> {
+    for _ in 0..10 {
+        match std::fs::rename(from, to) {
+            Err(e) if cfg!(windows) && e.kind() == ErrorKind::PermissionDenied => std::thread::sleep(Duration::from_millis(50)),
+            done => return done,
+        }
+    }
+    std::fs::rename(from, to)
 }
 
 /// The file a write of `path` changes: the target of a link, followed through links, so
@@ -592,13 +636,51 @@ pub struct MemoryFs {
     step: u64,
     reads: AtomicU64,
     writes: AtomicU64,
+    /// The changes and flushes in their order, when they are kept ([`MemoryFs::logged`]).
+    log: Option<Mutex<Vec<Call>>>,
+}
+
+/// A change or flush of a [`MemoryFs`] that keeps them ([`MemoryFs::logged`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Call {
+    Write(PathBuf),
+    Flush(PathBuf),
+    Rename(PathBuf, PathBuf),
+    Remove(PathBuf),
+}
+
+/// What a power cut after `calls` may take back: the files whose content was not flushed since it was written, and the
+/// folders not flushed since a name in them was given by a rename or removed. For the tests of the order of a save: no
+/// test can cut the power.
+pub fn unflushed(calls: &[Call]) -> BTreeSet<PathBuf> {
+    let mut open = BTreeSet::new();
+    for call in calls {
+        let folder = |path: &Path| path.parent().map(Path::to_path_buf);
+        match call {
+            Call::Write(path) => _ = open.insert(path.clone()),
+            Call::Flush(path) => _ = open.remove(path),
+            Call::Rename(from, to) => {
+                if open.remove(from) {
+                    open.insert(to.clone());
+                } else {
+                    open.remove(to);
+                }
+                open.extend(folder(to));
+            }
+            Call::Remove(path) => {
+                open.remove(path);
+                open.extend(folder(path));
+            }
+        }
+    }
+    open
 }
 
 static MEMORY_IDS: AtomicU64 = AtomicU64::new(1);
 
 impl Default for MemoryFs {
     fn default() -> MemoryFs {
-        MemoryFs { id: MEMORY_IDS.fetch_add(1, Ordering::Relaxed), nodes: Mutex::default(), step: 1, reads: AtomicU64::new(0), writes: AtomicU64::new(0) }
+        MemoryFs { id: MEMORY_IDS.fetch_add(1, Ordering::Relaxed), nodes: Mutex::default(), step: 1, reads: AtomicU64::new(0), writes: AtomicU64::new(0), log: None }
     }
 }
 
@@ -633,6 +715,24 @@ impl MemoryFs {
     /// A file system whose change times have steps of 2 seconds (FAT, some shares).
     pub fn coarse() -> MemoryFs {
         MemoryFs { step: 2_000_000, ..MemoryFs::default() }
+    }
+
+    /// A file system that keeps its changes and flushes ([`MemoryFs::calls`]).
+    pub fn logged() -> MemoryFs {
+        MemoryFs { log: Some(Mutex::default()), ..MemoryFs::default() }
+    }
+
+    /// The changes and flushes since the last call of this, of a [`MemoryFs::logged`].
+    pub fn calls(&self) -> Vec<Call> {
+        self.log.as_ref().map(|log| std::mem::take(&mut *log.lock().unwrap_or_else(|e| e.into_inner()))).unwrap_or_default()
+    }
+
+    /// Keeps `call` when `done` succeeded.
+    fn noted<T>(&self, done: io::Result<T>, call: impl FnOnce() -> Call) -> io::Result<T> {
+        if let (Ok(_), Some(log)) = (&done, &self.log) {
+            log.lock().unwrap_or_else(|e| e.into_inner()).push(call());
+        }
+        done
     }
 
     /// Moves the clock on by `time`, as if that time passed.
@@ -761,13 +861,13 @@ impl FileSystem for MemoryFs {
 
     fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
         self.writes.fetch_add(1, Ordering::Relaxed);
-        self.with(|nodes, clock| put(nodes, clock, self.step, path, bytes))
+        self.noted(self.with(|nodes, clock| put(nodes, clock, self.step, path, bytes)), || Call::Write(path.to_path_buf()))
     }
 
     /// Extends the file in place: the file is not read and written whole for each piece.
     fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
         self.writes.fetch_add(1, Ordering::Relaxed);
-        self.with(|nodes, clock| {
+        let done = self.with(|nodes, clock| {
             let at = resolve(nodes, path).ok_or_else(|| not_found(path))?;
             match nodes.get_mut(&at) {
                 Some(Node::File { bytes: old, modified }) => {
@@ -778,21 +878,23 @@ impl FileSystem for MemoryFs {
                 }
                 _ => put(nodes, clock, self.step, path, bytes),
             }
-        })
+        });
+        self.noted(done, || Call::Write(path.to_path_buf()))
     }
 
     fn create_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
-        self.with(|nodes, clock| {
+        let done = self.with(|nodes, clock| {
             if nodes.contains_key(path) {
                 return Err(io::Error::new(ErrorKind::AlreadyExists, format!("{}: exists", path.display())));
             }
             self.writes.fetch_add(1, Ordering::Relaxed);
             put(nodes, clock, self.step, path, bytes)
-        })
+        });
+        self.noted(done, || Call::Write(path.to_path_buf()))
     }
 
     fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
-        self.with(|nodes, _| {
+        let done = self.with(|nodes, _| {
             let node = nodes.get(from).cloned().ok_or_else(|| not_found(from))?;
             parent_exists(nodes, to)?;
             match (&node, nodes.get(to)) {
@@ -814,18 +916,20 @@ impl FileSystem for MemoryFs {
                 nodes.insert(new, node);
             }
             Ok(())
-        })
+        });
+        self.noted(done, || Call::Rename(from.to_path_buf(), to.to_path_buf()))
     }
 
     fn remove_file(&self, path: &Path) -> io::Result<()> {
-        self.with(|nodes, _| match nodes.get(path) {
+        let done = self.with(|nodes, _| match nodes.get(path) {
             Some(Node::File { .. } | Node::Link { .. }) => {
                 nodes.remove(path);
                 Ok(())
             }
             Some(Node::Dir) => Err(io::Error::new(ErrorKind::IsADirectory, format!("{}: is a folder", path.display()))),
             None => Err(not_found(path)),
-        })
+        });
+        self.noted(done, || Call::Remove(path.to_path_buf()))
     }
 
     fn remove_dir(&self, path: &Path) -> io::Result<()> {
@@ -879,7 +983,7 @@ impl FileSystem for MemoryFs {
     }
 
     fn flush(&self, path: &Path) -> io::Result<()> {
-        self.stat(path).map(|_| ())
+        self.noted(self.stat(path).map(|_| ()), || Call::Flush(path.to_path_buf()))
     }
 
     /// Without `.` and `..`, taken away from the path as given: there is no current

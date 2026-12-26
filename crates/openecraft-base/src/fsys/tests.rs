@@ -462,6 +462,59 @@ fn a_temporary_file_is_made_anew_and_what_shares_its_name_keeps_its_bytes() {
 }
 
 
+/// No test cuts the power: the order of the calls is what makes a write outlast it.
+#[test]
+fn a_durable_write_flushes_the_file_before_its_rename_and_the_folder_after_it() {
+    let fs = MemoryFs::logged();
+    let (dir, file, tmp) = (PathBuf::from("/data"), PathBuf::from("/data/a.json"), PathBuf::from("/data/a.json.tmp"));
+    write_durable(&fs, &file, b"new").unwrap();
+    let calls = fs.calls();
+    assert_eq!(calls, [Call::Write(tmp.clone()), Call::Flush(tmp.clone()), Call::Rename(tmp.clone(), file.clone()), Call::Flush(dir.clone())]);
+    assert!(unflushed(&calls).is_empty());
+    assert_eq!(unflushed(&calls[..1]), [tmp.clone()].into());
+    assert_eq!(unflushed(&calls[..3]), [dir.clone()].into());
+    // Without its flush the content is still open under the new name.
+    fs.write_atomic(&file, b"newer").unwrap();
+    assert_eq!(unflushed(&fs.calls()), [dir, file].into());
+}
+
+#[test]
+fn a_file_of_the_user_is_replaced_whole_and_stays_what_it_was() {
+    let dir = disk_folder("native-save-file");
+    std::fs::create_dir_all(&dir).unwrap();
+    let (file, witness) = (dir.join("Plant.oec"), dir.join("witness"));
+    save_file(&file, b"one").unwrap();
+    // A second name of the old file: it is never written, so a stopped save leaves it whole.
+    std::fs::hard_link(&file, &witness).unwrap();
+    save_file(&file, b"two").unwrap();
+    assert_eq!((std::fs::read(&file).unwrap(), std::fs::read(&witness).unwrap()), (b"two".to_vec(), b"one".to_vec()));
+    assert_eq!(Native.list(&dir).unwrap().len(), 2, "nothing is left beside it");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o640)).unwrap();
+        let link = dir.join("link.oec");
+        std::os::unix::fs::symlink("Plant.oec", &link).unwrap();
+        save_file(&link, b"three").unwrap();
+        assert_eq!(std::fs::read(&file).unwrap(), b"three", "the target of a link is written");
+        assert!(std::fs::symlink_metadata(&link).unwrap().is_symlink());
+        assert_eq!(std::fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o640);
+    }
+    // A write-protected file is refused, as by a plain write (an administrator may write it on Unix).
+    let mut protected = std::fs::metadata(&file).unwrap().permissions();
+    protected.set_readonly(true);
+    std::fs::set_permissions(&file, protected.clone()).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    if std::fs::OpenOptions::new().write(true).open(&file).is_err() {
+        assert_eq!(save_file(&file, b"four").unwrap_err().kind(), ErrorKind::PermissionDenied);
+        assert_eq!(std::fs::read(&file).unwrap(), before);
+    }
+    #[expect(clippy::permissions_set_readonly_false)]
+    protected.set_readonly(false);
+    std::fs::set_permissions(&file, protected).unwrap();
+    _ = std::fs::remove_dir_all(dir);
+}
+
 #[test]
 fn a_key_is_put_in_its_place_whole_and_never_over_another() {
     let dir = disk_folder("native-private");

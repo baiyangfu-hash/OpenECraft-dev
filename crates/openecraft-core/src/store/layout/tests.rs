@@ -1060,15 +1060,14 @@ fn an_older_gitignore_gets_the_lines_of_the_backup_and_the_record() {
 fn an_unchanged_record_is_not_written_again() {
     let dir = temp_dir("record-same").join("plant");
     let folder = ProjectFolder::create(&dir, &demo_project()).unwrap();
-    let mut seen = Step::new(Arc::new(hash_disk(&crate::fsys::Native, &dir)));
-    folder.record(&seen).unwrap();
+    let mut seen = folder.step();
     let path = dir.join(integrity::HASHES);
     std::fs::write(&path, "kept").unwrap();
-    folder.record(&seen).unwrap();
+    assert!(folder.record_change(&seen).is_none());
+    folder.save(&folder.load().unwrap().project).unwrap();
     assert_eq!(std::fs::read_to_string(&path).unwrap(), "kept");
     seen.insert("pages/x.json".into(), Stamp { hash: "h".into(), ..Stamp::default() }, b"x");
-    folder.record(&seen).unwrap();
-    assert!(std::fs::read_to_string(&path).unwrap().contains("pages/x.json"));
+    assert!(folder.record_change(&seen).unwrap().1.contains("pages/x.json"));
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
 
@@ -3434,6 +3433,80 @@ fn a_whole_save_finishes_a_staged_step_of_its_own_before_it_writes() {
     edited.pages[1].name = "Next".into();
     store.commit_folded(&Changeset::between(Some(&saved), &edited).unwrap(), Some(8), &fold::Retry::default(), None).unwrap();
     assert_eq!(first_page_name(&fs, &dir), "Saved");
+}
+
+/// The project of the folder `dir` on `fs` as its files have it.
+fn read_again(fs: &Fs, dir: &Path) -> Project {
+    let manifest = walk(&**fs, dir).into_iter().find(|p| is_manifest(p)).unwrap();
+    ProjectFolder::open_in(fs, &manifest).unwrap().load().unwrap().project
+}
+
+/// `prj` with changes in several files, a page more and one less.
+fn changed_in_many_files(prj: &Project) -> Project {
+    let mut edited = prj.clone();
+    edited.info.name = "Saved over".into();
+    edited.pages[0].name = "Saved over".into();
+    edited.pages.remove(1);
+    let id = edited.new_id();
+    edited.pages.push(crate::model::Page::new(id, "99", "Added", crate::model::PageKind::Schematic));
+    edited
+}
+
+#[test]
+fn a_whole_save_over_a_folder_killed_at_any_step_leaves_the_old_or_the_new_project() {
+    use super::super::lease;
+    for leased in [false, true] {
+        let (mut old, mut new) = (0, 0);
+        for renames in 0.. {
+            let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None) });
+            let (fs, dir, mut store) = if leased {
+                let (fs, dir, store, _clock) = leased_folder_in(crashing.clone(), "killed-save");
+                (fs, dir, store)
+            } else {
+                let fs: Fs = crashing.clone();
+                let manifest = PathBuf::from("/killed-save/plant/Plant.oecproj");
+                let store = ProjectFolderStore::create_in(&fs, &manifest, &demo_project()).unwrap();
+                (fs, manifest.parent().unwrap().to_path_buf(), store)
+            };
+            let before = store.load().unwrap().project;
+            let edited = changed_in_many_files(&before);
+            *crashing.renames_left.lock().unwrap() = Some(renames);
+            let killed = store.save_with(&edited, None).is_err();
+            *crashing.renames_left.lock().unwrap() = None;
+            if leased && killed {
+                // The next host finishes what the one before left.
+                let lease::Claim::Host(_) = lease::claim(fs.clone(), &dir, lease::SessionFile::default(), 10 * 60_000, lease::Times::default()).unwrap() else { panic!("takes over") };
+            }
+            let read = read_again(&fs, &dir);
+            let names: Vec<&str> = read.pages.iter().map(|pg| pg.name.as_str()).collect();
+            let is = |prj: &Project| names == prj.pages.iter().map(|pg| pg.name.as_str()).collect::<Vec<_>>() && read.info.name == prj.info.name;
+            assert!(is(&before) || is(&edited), "a mix after {renames} renames (leased: {leased}): {} {names:?}", read.info.name);
+            if !killed {
+                assert!(is(&edited));
+                break;
+            }
+            if is(&edited) { new += 1 } else { old += 1 }
+        }
+        assert!(old > 0 && new > 3, "killed before the journal {old} times, after it {new} times (leased: {leased})");
+    }
+}
+
+#[test]
+fn a_whole_save_over_a_folder_flushes_what_it_writes_before_it_takes_its_place() {
+    let memory = std::sync::Arc::new(fsys::MemoryFs::logged());
+    let fs: Fs = memory.clone();
+    let manifest = PathBuf::from("/flushed/plant/Plant.oecproj");
+    let mut store = ProjectFolderStore::create_in(&fs, &manifest, &demo_project()).unwrap().without_copies();
+    let edited = changed_in_many_files(&store.load().unwrap().project);
+    memory.calls();
+    store.save_with(&edited, None).unwrap();
+    let calls = memory.calls();
+    let journal = manifest.parent().unwrap().join(fold::JOURNAL);
+    let placed = calls.iter().position(|call| matches!(call, fsys::Call::Rename(_, to) if *to == journal)).expect("one step, with a journal");
+    assert!(fsys::unflushed(&calls[..placed]).is_empty(), "the new files before the journal");
+    let dropped = calls.iter().position(|call| *call == fsys::Call::Remove(journal.clone())).unwrap();
+    assert!(placed < dropped && fsys::unflushed(&calls[..dropped]).is_empty(), "the folders before the journal goes");
+    assert!(fsys::unflushed(&calls).is_empty());
 }
 
 /// Review of PR 9: an archive written beside the window takes the files beside the project as

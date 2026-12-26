@@ -889,14 +889,28 @@ journal fold and the history entry (3.26); the editor's window offers all four.
 
 ## Backups and integrity
 
-**Can a project be damaged?** A half-finished write cannot damage it. Every operation is appended to the operation
+**Can a project be damaged?** A half-finished write to a project folder cannot damage the project in it. Every operation is appended to the operation
 journal at once; the files are written through the save journal (changed files beside the old ones, a journal that
 names them, then the renames), so after a crash or power cut the project is as it was before the save or after it,
 and the operation journal replays what was not folded yet. For a power cut this needs the order of a durable fold:
 the new files and the save journal are flushed to the disk before the renames, and the folder after them, before
 any journal line is dropped (plan [3.26](../roadmap/plans/3-26-operation-journal.md#folding); built with 3.26 PR 2
-for the commits of a project folder; the replay of lines not folded comes with PR 3). Library files are written to a temporary file and
-renamed. What can still damage a project is outside the software: a failing disk, a share that reports a write as
+for the commits of a project folder; the replay of lines not folded comes with PR 3).
+The other ways to write a project:
+
+- **A whole save over a project folder** (a command of the command line on a folder no program hosts, Save as over a
+  folder, reorganize) takes the same step as a commit, under the lease of a share in its fence.
+- **A new project folder** gets its files one by one, not flushed, the manifest last: a crash leaves a folder that is
+  no project yet, a power cut soon after can lose the copy, never the project it was made from.
+- **A split project** (`.oecp`, also each project of the project server) has a save journal of its own, `.oecp-save`,
+  with the same order of flushes (`storage/folder`). The server flushes the project and its state file before
+  it confirms a save.
+- **A project file** (`.oec`) is written beside its place, flushed and renamed (`fsys::save_file`); only in a folder
+  that takes no new file is it written in place.
+
+Not flushed: the daily backup of a folder on a local disk, the copies made before an upgrade or a reorganize, the
+revision lines of library items in `history/` and `.cache/`; a power cut can cost the last of them, not the project. The order of the flushes is tested, a real power cut is not. Windows cannot
+flush a folder: there the last save may be missing after a power cut, still as a whole. What can still damage a project is outside the software: a failing disk, a share that reports a write as
 done before it is, a bad text merge, or a project copied while it is open. Against these:
 
 - **Integrity check on open:** the hashes of the files against the index, a parse of every file read, and the

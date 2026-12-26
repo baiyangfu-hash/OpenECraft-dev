@@ -287,6 +287,51 @@ fn a_save_stopped_by_a_crash_is_finished_or_never_happened() {
     assert!(!dir.join(JOURNAL).exists());
 }
 
+/// No test cuts the power: these check the order of the calls that makes a save outlast it.
+#[test]
+fn a_save_flushes_its_files_before_the_step_that_needs_them() {
+    use fsys::{unflushed, Call, MemoryFs};
+    let (fs, dir) = (MemoryFs::logged(), Path::new("/data/plant"));
+    let (index, journal) = (dir.join("p.oecp"), dir.join(JOURNAL));
+    let at = |calls: &[Call], wanted: Call| calls.iter().position(|call| *call == wanted).unwrap_or_else(|| panic!("{wanted:?}"));
+    let old = with_document();
+    let mut tracked = None;
+    save_tracked_in(&fs, &index, &old, &mut tracked).unwrap();
+
+    // The first save: every file and the folders of their names before the index, the index last.
+    let calls = fs.calls();
+    let named = at(&calls, Call::Rename(tmp_path(&index), index.clone()));
+    assert!(unflushed(&calls[..named]).is_empty(), "{:?}", unflushed(&calls[..named]));
+    for folder in ["pages", "data", "files", ""] {
+        let first = calls[..named].iter().position(|call| *call == Call::Flush(dir.join(folder)));
+        assert!(first.is_some(), "the folder '{folder}' before the index");
+    }
+    assert!(calls[named..].contains(&Call::Flush(dir.parent().unwrap().to_path_buf())), "the name of the folder");
+    assert!(unflushed(&calls).is_empty(), "{:?}", unflushed(&calls));
+
+    // Several files: the new ones, the journal, the renames and removals, the end of the journal.
+    let mut new = old.clone();
+    new.info.name = "New".into();
+    new.pages[0].description = "New".into();
+    new.pages.pop();
+    assert!(save_tracked_in(&fs, &index, &new, &mut tracked).unwrap().changed > 2);
+    let calls = fs.calls();
+    let (written, dropped) = (at(&calls, Call::Rename(tmp_path(&journal), journal.clone())), at(&calls, Call::Remove(journal.clone())));
+    // The folder itself: the file the time was taken from is gone from it.
+    assert!(unflushed(&calls[..written]).iter().all(|open| open == dir), "{:?}", unflushed(&calls[..written]));
+    let placed = calls.iter().position(|call| matches!(call, Call::Rename(_, to) if *to != journal)).unwrap();
+    assert!(written < placed && calls[written..placed].contains(&Call::Flush(dir.to_path_buf())), "the journal before the renames");
+    assert!(placed < dropped && unflushed(&calls[..dropped]).is_empty(), "{:?}", unflushed(&calls[..dropped]));
+    assert!(unflushed(&calls).is_empty(), "the end of the journal: {:?}", unflushed(&calls));
+
+    // One file: one rename, no journal.
+    new.pages[0].description = "Newer".into();
+    assert_eq!(save_tracked_in(&fs, &index, &new, &mut tracked).unwrap().changed, 1);
+    let calls = fs.calls();
+    let placed = calls.iter().position(|call| matches!(call, Call::Rename(..))).unwrap();
+    assert!(unflushed(&calls[..placed]).iter().all(|open| open == dir) && unflushed(&calls).is_empty());
+}
+
 #[test]
 fn a_tracked_save_serializes_only_what_changed() {
     let dir = temp_dir("folder-incremental");
