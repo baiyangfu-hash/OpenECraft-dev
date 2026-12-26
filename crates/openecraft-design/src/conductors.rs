@@ -374,6 +374,11 @@ pub struct Capacity {
 }
 
 impl Tables {
+    /// The starting duty assumed for motors, where the table of their protection tells them apart.
+    pub fn duty(&self) -> Option<&'static str> {
+        self.motor_protection.as_ref().filter(|m| m.columns.len() > 1).map(|_| "AC-3")
+    }
+
     /// The sizes are metric (IEC).
     pub fn metric(&self) -> bool {
         matches!(self.ampacity[0].rows[0].key, Size::Mm2(_))

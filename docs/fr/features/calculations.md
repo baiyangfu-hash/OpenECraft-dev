@@ -52,9 +52,12 @@ personne ne les a comparées aux normes.
   dans les données techniques `Fuse class` (`J time-delay`).
 - Une chute de tension supérieure à 3 % est un avertissement : le NEC le recommande, il ne
   l'exige pas.
-- Pas encore couverts, et *non vérifiés* là où ils décident : dérivations, variateurs,
-  moteurs CC, conducteurs étoile-triangle. Les transformateurs comptent comme les autres
-  charges.
+- Pas encore couverts, et *non vérifiés* : conducteurs des variateurs (430.122), protection
+  des transformateurs (450.5) et, là où ils décident, dérivations, moteurs CC et conducteurs
+  étoile-triangle.
+- Des moteurs peuvent être verrouillés entre eux, ce que le schéma ne dit pas : un
+  dispositif admis seulement si tous fonctionnent ensemble est *non vérifié*. Le service de
+  démarrage AC-3 est supposé.
 
 ## Calculs électriques et vérification
 

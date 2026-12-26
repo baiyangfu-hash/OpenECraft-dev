@@ -72,7 +72,7 @@ fn a_motor_branch_at_480_v() {
     set_current(&mut k, "-Q1", "50 A");
     assert_eq!(found(&k), [(Severity::Warning, "-Q1: not verified, 50 A for -M1: above 35 A only if the motor does not start otherwise (NFPA 79:2024, 7.2.10.1.5 to 7.2.10.1.8)".into())]);
     set_current(&mut k, "-Q1", "60 A");
-    assert_eq!(found(&k), [(Severity::Error, "-Q1: 60 A is above the 56 A allowed for -M1 (NFPA 79:2024, table 7.2.10.1.1)".into())]);
+    assert_eq!(found(&k), [(Severity::Error, "-Q1: 60 A is above the 56 A allowed for -M1 (NFPA 79:2024, table 7.2.10.1.1, starting duty AC-3 assumed)".into())]);
 }
 
 /// 14 AWG for 17.5 A: too thin at 60 °C (15 A), enough at 75 °C (20 A). What decides is told once,
@@ -143,13 +143,13 @@ fn the_class_of_the_fuses_decides() {
     fuse(&mut k, "25 A", "");
     assert_eq!(messages(&k), [""; 0], "allowed for every class");
     fuse(&mut k, "45 A", "");
-    assert_eq!(messages(&k), ["-Q1: not verified, 45 A for -M1: the fuse class is missing, 25 A are allowed for every class (NFPA 79:2024, table 7.2.10.1.1)"]);
+    assert_eq!(messages(&k), ["-Q1: not verified, 45 A for -M1: the fuse class is missing, 25 A are allowed for every class (NFPA 79:2024, table 7.2.10.1.1, starting duty AC-3 assumed)"]);
     fuse(&mut k, "45 A", "CC time-delay");
     assert_eq!(messages(&k), [""; 0]);
     fuse(&mut k, "45 A", "J non-time-delay");
     assert_eq!(messages(&k), [""; 0]);
     fuse(&mut k, "45 A", "J time-delay");
-    assert_eq!(messages(&k), ["-Q1: 45 A is above the 31.5 A allowed for -M1 (NFPA 79:2024, table 7.2.10.1.1)"]);
+    assert_eq!(messages(&k), ["-Q1: 45 A is above the 31.5 A allowed for -M1 (NFPA 79:2024, table 7.2.10.1.1, starting duty AC-3 assumed)"]);
 }
 
 /// A 120 V control circuit: 14 AWG behind 15 A, 16 AWG behind 10 A, 18 AWG behind 7 A (240.4(D)).
@@ -198,6 +198,9 @@ fn a_feeder_with_several_motors() {
         }
     }
     size_all(&mut k, "10 AWG");
+    // 45 A: allowed if they run together, not if they are interlocked. Told once.
+    assert_eq!(found(&k), [(Severity::Warning, "-Q0: not verified, 45 A for -M1, -M2, -M3: 35 A are allowed if they are interlocked, 47.4 A if they run together (NFPA 79:2024, table 7.2.10.1.1, starting duty AC-3 assumed)".into())]);
+    set_current(&mut k, "-Q0", "35 A");
     assert_eq!(found(&k), []);
     set_current(&mut k, "-Q0", "60 A");
     let messages: Vec<String> = found(&k).into_iter().map(|i| i.1).collect();
@@ -211,7 +214,7 @@ fn a_feeder_with_several_motors() {
     size_all(&mut k, "12 AWG");
     set_current(&mut k, "-Q0", "45 A");
     let messages: Vec<(Severity, String)> = found(&k);
-    assert_eq!(messages.len(), 1, "{messages:?}");
+    assert_eq!(messages.len(), 2, "the wires and the device: {messages:?}");
     assert!(messages[0].0 == Severity::Warning && messages[0].1.starts_with("-Q0: not verified, cross-section 12 AWG carries 20 A: -M1, -M2, -M3 need 29.9 A if they run together"));
     size_all(&mut k, "14 AWG");
     let mut thin = found(&k);
@@ -250,6 +253,27 @@ fn the_voltage_drop_recommended_is_no_requirement() {
     assert!(about(&k)[0].1.ends_with("above 2 %"));
     k.prj.cables[0].cross_section = "14 AWG".into();
     assert!(about(&k).iter().any(|i| i.0 == Severity::Error && i.1.starts_with("-W1: 14 AWG carries 15 A, the load -M1 of 14 A needs 17.5 A")));
+}
+
+/// What the next steps bring is said, once for each drive and transformer, however large the wires are.
+#[test]
+fn drives_and_transformers_never_pass_silently() {
+    for (symbol, kind, text) in [
+        ("vfd", FnKind::FrequencyConverter, "-T1: not verified, conductors of drives are not checked yet (NFPA 70, 430.122)"),
+        ("trafo", FnKind::Transformer, "-T1: not verified, the primary and secondary protection of transformers is not checked yet (NFPA 70, 450.5)"),
+    ] {
+        let mut k = us();
+        let f = k.sym("cb1", 100.0, 40.0, "-F1", "");
+        let t = k.sym(symbol, 100.0, 100.0, "-T1", "");
+        let pin = k.prj.pages[0].symbols.last().unwrap().pins[0].clone();
+        k.wire((f, "2"), (t, &pin));
+        k.part("-F1", FnKind::Breaker1, "1 2", |p| p.current = "15 A".into());
+        k.part("-T1", kind, &pin, |p| p.current = "8 A".into());
+        for size in ["6 AWG", "16 AWG"] {
+            size_all(&mut k, size);
+            assert_eq!(found(&k), [(Severity::Warning, text.into())], "{size}");
+        }
+    }
 }
 
 /// The same circuit after IEC 60204-1: 1.5 mm² carry 13.5 A at 40 °C behind 16 A, 2.5 mm² 18.3 A.

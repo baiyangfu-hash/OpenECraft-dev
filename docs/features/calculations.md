@@ -48,8 +48,10 @@ standards; no person has checked them against the standards.
   hp (`10 hp`) and the voltage, otherwise from its `Current`. Fuses state their class in
   the tech data `Fuse class` (`J time-delay`).
 - A voltage drop above 3 % is a warning: the NEC recommends it, it does not require it.
-- Not covered yet, and *not verified* where they decide: taps, drives, DC motors,
-  wye-delta conductors. Transformers are checked like other loads.
+- Not covered yet, and *not verified*: conductors of drives (430.122), the protection of
+  transformers (450.5), and where they decide taps, DC motors and wye-delta conductors.
+- Motors may be interlocked, which the schematic does not tell: a feeder device within the
+  limit only if all run together is *not verified*. The starting duty AC-3 is assumed.
 
 ## Electrical calculations and verification
 

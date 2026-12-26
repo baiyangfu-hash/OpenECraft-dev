@@ -52,8 +52,12 @@ con las normas.
   potencia en hp (`10 hp`) y la tensión; si no, de su `Current`. Los fusibles indican su
   clase en los datos técnicos `Fuse class` (`J time-delay`).
 - Una caída de tensión superior al 3 % es un aviso: el NEC lo recomienda, no lo exige.
-- Aún sin cubrir, y *no verificados* donde deciden: derivaciones, variadores, motores de
-  CC, conductores estrella-triángulo. Los transformadores cuentan como las demás cargas.
+- Aún sin cubrir, y *no verificados*: conductores de variadores (430.122), protección de
+  transformadores (450.5) y, donde deciden, derivaciones, motores de CC y conductores
+  estrella-triángulo.
+- Los motores pueden estar enclavados entre sí, lo que el esquema no dice: un dispositivo
+  admitido solo si todos funcionan a la vez queda *no verificado*. Se supone el servicio de
+  arranque AC-3.
 
 ## Cálculos eléctricos y verificación
 

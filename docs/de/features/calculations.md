@@ -50,8 +50,12 @@ verglichen.
   Leistung in hp (`10 hp`) und die Spannung nennt, sonst aus seinem `Current`.
   Sicherungen nennen ihre Klasse in den technischen Daten `Fuse class` (`J time-delay`).
 - Ein Spannungsfall über 3 % ist eine Warnung: Der NEC empfiehlt es, er fordert es nicht.
-- Noch nicht abgedeckt, und *nicht nachgewiesen*, wo es davon abhängt: Abzweige, Antriebe,
-  DC-Motoren, Leiter der Stern-Dreieck-Schaltung. Transformatoren zählen wie andere Lasten.
+- Noch nicht abgedeckt, und *nicht nachgewiesen*: Leiter von Antrieben (430.122), der Schutz
+  von Transformatoren (450.5) und, wo es davon abhängt, Abzweige, DC-Motoren und Leiter der
+  Stern-Dreieck-Schaltung.
+- Motoren können gegeneinander verriegelt sein, was der Schaltplan nicht sagt: Eine
+  Schutzeinrichtung, die nur zulässig ist, wenn alle zusammen laufen, ist *nicht
+  nachgewiesen*. Die Anlaufart AC-3 ist angenommen.
 
 ## Elektrische Berechnungen und Nachweise
 

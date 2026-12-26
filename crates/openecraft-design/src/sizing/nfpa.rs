@@ -5,7 +5,7 @@
 //! or a motor protection switch protects the motor and every current is known; the wires then
 //! carry 125 % of the largest motor and the other loads. What these rules need and the project
 //! does not say is not verified, and so is what is not covered here: taps to a smaller device,
-//! drives, conductors inside a wye-delta connection.
+//! drives, transformers, conductors inside a wye-delta connection.
 
 use super::*;
 use openecraft_i18n::tr;
@@ -26,8 +26,19 @@ impl Load {
         matches!(self.kind, Some(FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc))
     }
 
-    fn drive(&self) -> bool {
-        matches!(self.kind, Some(FnKind::FrequencyConverter | FnKind::SoftStarter))
+    /// The rules for a drive or a transformer are not checked yet.
+    fn unchecked(&self) -> Option<IssueText> {
+        unchecked(&self.tag, self.kind)
+    }
+}
+
+/// What is not checked yet about a device of the kind: the conductors of a drive, the protection of
+/// a transformer.
+pub(super) fn unchecked(tag: &str, kind: Option<FnKind>) -> Option<IssueText> {
+    match kind? {
+        FnKind::FrequencyConverter | FnKind::SoftStarter => Some(IssueText::new(tr_const!("{}: not verified, conductors of drives are not checked yet (NFPA 70, 430.122)"), &[&tag])),
+        FnKind::Transformer => Some(IssueText::new(tr_const!("{}: not verified, the primary and secondary protection of transformers is not checked yet (NFPA 70, 450.5)"), &[&tag])),
+        _ => None,
     }
 }
 
@@ -173,6 +184,8 @@ fn kind(prj: &Project, symbol: &SymbolInst) -> Kind {
 struct Limit {
     /// Allowed whatever the project leaves open.
     sure: f32,
+    /// Allowed for the largest motor alone, if the other loads never run with it.
+    alone: f32,
     /// Allowed under a condition the project does not state.
     most: f32,
     class_missing: bool,
@@ -187,18 +200,18 @@ fn motor_limit(tables: &Tables, kind: &Kind, current: f32) -> Option<Limit> {
         Kind::Breaker => {
             let (normal, starting) = table.percent("breaker", current)?;
             let sure = up(normal, false).max(table.breaker_at_least);
-            Some(Limit { sure, most: sure.max(current * starting / 100.0), class_missing: false })
+            Some(Limit { sure, alone: sure, most: sure.max(current * starting / 100.0), class_missing: false })
         }
         Kind::Fuse([]) => {
             let all: Vec<(f32, f32)> = table.rows.iter().filter(|r| r.key.starts_with("ntd") || r.key.starts_with("td")).filter_map(|r| table.percent(&r.key, current)).collect();
             let (low, high) = (all.iter().map(|x| x.0).reduce(f32::min)?, all.iter().map(|x| x.1).reduce(f32::max)?);
             let sure = up(low, true);
-            Some(Limit { sure, most: sure.max(current * high / 100.0), class_missing: true })
+            Some(Limit { sure, alone: sure, most: sure.max(current * high / 100.0), class_missing: true })
         }
         Kind::Fuse(keys) => {
             let (normal, starting) = keys.iter().find_map(|k| table.percent(k, current))?;
             let sure = up(normal, true);
-            Some(Limit { sure, most: sure.max(current * starting / 100.0), class_missing: false })
+            Some(Limit { sure, alone: sure, most: sure.max(current * starting / 100.0), class_missing: false })
         }
     }
 }
@@ -217,7 +230,7 @@ fn device_limit(prj: &Project, tables: &Tables, symbol: &SymbolInst, loads: &[Lo
         // Behind a motor protection switch the device in front of it decides.
         let l = motor_limit(tables, &by.unwrap_or_else(|| kind(prj, symbol)), *current)?;
         let others = total - current;
-        Some(Limit { sure: l.sure + others, most: l.most + others, ..l })
+        Some(Limit { sure: l.sure + others, alone: l.sure, most: l.most + others, ..l })
     });
     each.max_by(|a, b| a.sure.total_cmp(&b.sure))
 }
@@ -355,8 +368,7 @@ impl<'a> Circuit<'a> {
         if self.fed(here).any(Load::motor) {
             return Some(blind());
         }
-        let drives = names(self.fed(here).filter(|l| l.drive()));
-        (!drives.is_empty()).then(|| IssueText::new(tr_const!("{}: not verified, the rules for the drive {} are not checked"), &[&self.tag, &drives]))
+        self.fed(here).find_map(Load::unchecked)
     }
 
     /// What is wrong with a wire of the size `cs`, and what its capacity rests on.
@@ -390,14 +402,21 @@ impl<'a> Circuit<'a> {
     /// `group`: NFPA 79 allows it for a motor group by the size of the conductors.
     fn too_large(&self, group: Option<&crate::conductors::GroupProtection>) -> Result<Option<IssueText>, IssueText> {
         let (Some(l), Some(table)) = (self.limit, self.tables.motor_protection.as_ref()) else { return Ok(None) };
-        if self.rated <= l.sure + 0.01 {
+        if self.rated <= l.alone + 0.01 {
             return Ok(None);
         }
-        let name = crate::conductors::table_name;
+        // The duty is not in the project, and the columns differ by it.
+        let name = |table: &str| {
+            let name = crate::conductors::table_name(table);
+            self.tables.duty().map_or_else(|| name.clone(), |duty| tr_fmt!("{}, starting duty {} assumed", name, duty))
+        };
         let (of, source, rated) = (names(self.motors()), self.tables.title(), amps(self.rated));
-        if let Some(g) = group {
+        if self.rated <= l.sure + 0.01 {
+            let text = tr_const!("{}: not verified, {} A for {}: {} A are allowed if they are interlocked, {} A if they run together ({}, {})");
+            Ok(Some(IssueText::new(text, &[&self.tag, &rated, &of, &amps(l.alone), &amps(l.sure), &source, &name(&table.table)])))
+        } else if let Some(g) = group {
             let text = tr_const!("{}: not verified, {} A for the motor group {}: the conditions of {}, {} are not checked");
-            Ok(Some(IssueText::new(text, &[&self.tag, &rated, &of, &source, &name(&g.table)])))
+            Ok(Some(IssueText::new(text, &[&self.tag, &rated, &of, &source, &crate::conductors::table_name(&g.table)])))
         } else if self.rated > l.most + 0.01 {
             Err(IssueText::new(tr_const!("{}: {} A is above the {} A allowed for {} ({}, {})"), &[&self.tag, &rated, &amps(l.most), &of, &source, &name(&table.table)]))
         } else if l.class_missing {

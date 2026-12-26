@@ -480,6 +480,16 @@ pub fn wires(prj: &Project, nl: &Netlist, open: &Netlist) -> Loading {
 fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Loading {
     let mut out = Loading::default();
     let tables = nfpa_tables(prj);
+    if let Ok(Some(_)) = tables {
+        // Once for each drive and transformer, whatever protects it.
+        for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
+            for s in pg.symbols.iter().filter(|s| !s.tag.is_empty()) {
+                if let Some(text) = nfpa::unchecked(&s.tag, kind_of(prj, s)) {
+                    out.not_verified(text, (pi, s.id));
+                }
+            }
+        }
+    }
     let turned = fed_at_even(prj, nl);
     let cores = crate::netlist::wire_cores(conns);
     let (mut sections, mut passed) = (HashMap::new(), HashMap::new());
@@ -566,6 +576,8 @@ pub struct CableDrop {
     pub basis: String,
     /// Why the capacity is not known, after the NFPA tables.
     gap: Option<Gap>,
+    /// The load is a drive or a transformer, whose rules after the NFPA are not checked yet.
+    unchecked: Option<IssueText>,
 }
 
 impl CableDrop {
@@ -582,6 +594,7 @@ impl CableDrop {
         } else if self.carries.is_none() {
             out.push(IssueText::new(tr_const!("{}: not verified, no current-carrying capacity known for its cross-section {}"), &[&self.cable, &self.cross_section]));
         }
+        out.extend(self.unchecked.clone());
         if self.length <= 0.0 {
             out.push(IssueText::new(tr_const!("{}: voltage drop not verified, length missing"), &[&self.cable]));
         }
@@ -615,6 +628,7 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
         // After the NFPA: the load is a motor or a drive.
         let mut motor = false;
         let mut source = String::new();
+        let mut unchecked = None;
         let mut tags: Vec<&str> = Vec::new();
         let end = |tag: &str, key: &str| prj.cables.iter().find(|c| c.tag == tag).and_then(|c| c.own(prj, key)).map(|v| v.into_owned());
         // What only the protective conductor reaches (a residual current device on the PE rail) draws no current.
@@ -659,6 +673,10 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
                 if let Some((i, from)) = nfpa::load_current(prj, t, &s.tag, kind).filter(|c| load.as_ref().is_none_or(|l| c.0 > l.1)) {
                     load = Some((s.tag.clone(), i, voltage, by));
                     source = tr_fmt!("current of {}: {}", s.tag, from);
+                    if let Some(duty) = t.duty().filter(|_| matches!(kind, Some(FnKind::Motor3 | FnKind::Motor1))) {
+                        source = tr_fmt!("{}, starting duty {} assumed", source, duty);
+                    }
+                    unchecked = nfpa::unchecked(&s.tag, kind);
                     motor = matches!(kind, Some(FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc | FnKind::FrequencyConverter | FnKind::SoftStarter));
                 }
                 continue;
@@ -724,6 +742,7 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             need,
             basis,
             gap,
+            unchecked,
         });
     }
     out
@@ -781,11 +800,12 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
             issue(false, message, None);
         }
     }
+    let known: Vec<IssueText> = unknown.iter().map(|u| u.0.clone()).collect();
     v.extend(unknown.into_iter().map(|(text, wire)| text.issue(Severity::Warning, Some(wire).filter(|w| w.1 != 0))));
     for d in &cables {
         // The setting is told already, what else is missing is not.
         let skip = usize::from(undecided(d));
-        v.extend(d.missing().into_iter().skip(skip).map(|text| text.issue(Severity::Warning, None)));
+        v.extend(d.missing().into_iter().skip(skip).filter(|text| !known.contains(text)).map(|text| text.issue(Severity::Warning, None)));
     }
     v
 }
