@@ -318,8 +318,11 @@ the scope (an object set, such as a structure level), options and a state.
 out-of-date flag (`report_blocks::out_of_date_blocks`; `Session::outdated_blocks` derives it once per analysis),
 regeneration as one operation, and live or frozen (`ReportBlock::frozen`). The pages of a live block draw the current rows;
 only their number and page breaks wait for a regeneration. A frozen block keeps the tables in its pages
-(`ReportPart::held`). Not built: the options (a page for an empty result, several groups on one page), regeneration of
-stale blocks at the end of a batch, detaching the pages of a frozen block, and pages linked to their block by ID instead of by its name.
+(`ReportPart::held`); `report_blocks::detach_pages` makes them ordinary pages. A page is linked to its block by
+`ReportPart::block_id`; the name it holds beside it is what older builds and plugins read. The options are
+`ReportBlock::empty_page` and `ReportBlock::group_rows`. The setting that regenerates at the end of a batch is the block's
+own (*Follows the project*: once per batch, in its undo step); `generate_report_blocks out_of_date` as the last step of a
+batch does it for the other blocks, and names those a locked page keeps out of date.
 
 ## Future capabilities
 
