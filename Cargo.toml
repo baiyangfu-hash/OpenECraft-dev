@@ -30,10 +30,9 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 opt-level = 2
 
-# The readers and writers of STEP, IGES and DWG files are large and little of them runs in
-# a test: not optimised, `cargo build --workspace --all-targets` took 19 min instead of
-# 24 min, and the tests of openecraft-step, -dwg and -formats 12 s as before (2026-12-26,
-# 4 cores). The tests take these profiles too (`test` inherits `dev`).
+# The readers and writers of STEP, IGES and DWG files take long to optimise and little of
+# them runs in a test: measurements in docs/agents/packaging.md. The tests take these
+# profiles too (`test` inherits `dev`).
 [profile.dev.package.cadmpeg-ir]
 opt-level = 0
 
