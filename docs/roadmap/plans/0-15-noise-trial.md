@@ -157,4 +157,5 @@ instructions of the processor.
   shows of a new host has to be tried.
 - Rewrite `wire.rs` and its tests, the device proof in `peer.rs`, and the conversion of the lists.
 - Amend ADR 0008 and collaboration.md; a changelog fragment: everyone who shares a folder updates together.
-- A review by a person with experience in cryptography before the merge.
+- Planned here was a review by a person with experience in cryptography before the merge. None took place: the contributor
+  decided on 2026-12-26 not to ask for one. The reviews so far were made by AI agents.

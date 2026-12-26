@@ -129,7 +129,8 @@ was found in what it replaces. The [trial](../roadmap/plans/0-15-noise-trial.md)
   and earlier take no part in sharing.
 - **Not safe against quantum computers**, as before. A hybrid exchange (X25519 with ML-KEM) is planned for a later `snow`
   and would be the next version of the protocol (roadmap [5.21](../roadmap/phase-5-co-authoring.md#5-21)).
-- A review by a person with experience in cryptography is asked for before the merge.
+- **No person with experience in cryptography has reviewed this.** The contributor decided on 2026-12-26 not to ask for such
+  a review before the merge; the reviews so far were made by AI agents.
 
 ## Links
 
