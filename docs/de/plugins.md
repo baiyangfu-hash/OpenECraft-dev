@@ -1626,7 +1626,8 @@ Der Befehl `field_edit_segment` (Plugin `field`; `segment` und wahlweise `a`, `b
 
 `list_library_items` (Plugin `library`, nur lesend) listet die Bibliothekselemente des
 Projekts (Artikel, Symbole, Schriftfelder, Plotrahmen, Makros, Auswertungsschemata und die
-übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit `kind`,
+übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit
+`standard` (`general` oder die Norm des Projekts, die es enthält), `kind`,
 `key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`; ein
 anderer Name ist ein Fehler, der diese aufzählt.
 
@@ -1637,6 +1638,18 @@ und ein `take` davon wird abgelehnt. Die Anheftungen stehen in `standards.revisi
 die IDs der Elemente, sodass eine Anheftung einer Umbenennung folgt); `list_library_items` gibt
 sie als `revision_pins` aus. `unpin` nimmt eine solche ID auch als `key`: die Anheftung eines
 Elements, das es nicht mehr gibt, findet kein Schlüssel.
+
+Eine andere Norm als General hat eine eigene Stammbibliothek: `set_library_master`, `set_library_follow`,
+`sync_library` und `pin_library_revision` nehmen `standard` (eine Norm, die das Projekt nennt; General, wenn es
+fehlt). Ein Abgleich gilt für eine Norm: Er liest die Dateien in `library/<Norm>/` ihrer Stammbibliothek, kennt
+dieselben Fälle wie der von General und ändert weder die Liste noch die Anheftungen noch die Elemente einer
+anderen Norm. Seine Zeilen tragen `standard` und heißen `<Norm>:<Art>:<Schlüssel>` (`acme:title_block:Client`),
+auch in `take`; die Namen von General bleiben, wie sie sind. Ein neues oder umbenanntes Element, nach dem das
+Projekt ein verwendetes Element in einer anderen Norm fände, wird nicht von selbst übernommen: Seine Zeile hat
+`moves` (`from`, `to`: die Normen, null für ein eingebautes Element; `used_by`: die Seiten und Berichtsblöcke,
+leer, wenn das Projekt als Ganzes es verwendet), und `take` mit seinem Namen übernimmt es. Die Antwort hat
+`changed` wie die von `set_standards`, und eine Übernahme, nach der eine Seite ihr Element nicht mehr fände, wird
+abgelehnt und nennt die Seiten.
 
 Der Hash ist der BLAKE3-Hash, in 64 Hexadezimalziffern, des Inhalts des Elements in einer
 Normalform: das `item` seiner Datei als JSON ohne Leerraum, die Schlüssel jedes Objekts nach
@@ -1671,7 +1684,7 @@ werden trotzdem gelistet, mit dem Hash, den ihre eigene Datei hätte. Die Erweit
 abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
 ```json
-{"items": [{"kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
+{"items": [{"standard": "general", "kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
 ```
 
 ### Gespeicherte Skripte
