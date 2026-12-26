@@ -388,10 +388,10 @@ impl App {
             openecraft_ui::ui_kit::hairline(ui);
             ui.horizontal_wrapped(|ui| {
                 ui.label(tr("First slot"));
-                ui.add(egui::DragValue::new(&mut self.plc_ui.number_start).range(0..=999));
+                ui.add(egui::DragValue::new(&mut self.plc_ui.number_start).range(0..=999).clamp_existing_to_range(false));
                 ui.label(tr("Increment"));
                 self.plc_ui.number_step = self.plc_ui.number_step.max(1);
-                ui.add(egui::DragValue::new(&mut self.plc_ui.number_step).range(1..=99));
+                ui.add(egui::DragValue::new(&mut self.plc_ui.number_step).range(1..=99).clamp_existing_to_range(true));
                 if ui.button(tr("Number the slots")).on_hover_text(tr("Numbers the slots of the cards of a rack in the order of its table")).clicked() {
                     actions.push(Action::NumberRack(st.name.clone(), rack.number.clone(), self.plc_ui.number_start, self.plc_ui.number_step));
                 }
