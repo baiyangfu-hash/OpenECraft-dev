@@ -1315,3 +1315,55 @@ fn a_project_folder_with_pages_behind_a_link_is_not_opened() {
     }
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// What stays with a person (`openecraft_core::signoff`) by the tools of the server, `batch` and `run_code` too.
+#[test]
+fn an_agent_completes_no_sign_off_and_its_check_changes_name_it() {
+    let mut s = session();
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    handle(&mut s, &request(1, "initialize", json!({ "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": { "name": "Test\nagent", "version": "1" } }))).unwrap();
+    // Asked at a terminal is only the command line, whatever is set.
+    s.plugins.ask_sign_off = Some(|_| true);
+    assert_eq!(call_tool(&mut s, "new_project", json!({ "demo": true }))["isError"], json!(false));
+    let before = s.project().unwrap().clone();
+    let accept = json!({ "fingerprint": "safety.3f9a1c:3f9a1c2b:7", "user": "Anna" });
+    let code = |command: &str, a: &Value| json!({ "code": format!("oec.{command}({a})") });
+    for (name, a) in [
+        ("accept_message", accept.clone()),
+        ("batch", json!({ "steps": [{ "command": "accept_message", "args": accept }] })),
+        ("run_code", code("accept_message", &accept)),
+        ("run_code", code("inspection_report", &json!({ "header": { "signed_by": "Anna" } }))),
+        ("run_code", code("set_agent_check_policy", &json!({ "policy": "none" }))),
+        ("inspection_report", json!({ "header": { "signed_by": "Anna" } })),
+        ("set_agent_check_policy", json!({ "policy": "none" })),
+    ] {
+        let r = call_tool(&mut s, name, a.clone());
+        assert_eq!(r["isError"], json!(true), "{name} {a}: {r}");
+        assert!(*s.project().unwrap() == before, "{name} {a} left something");
+    }
+    let r = call_tool(&mut s, "set_check", json!({ "name": "safety", "enabled": false }));
+    assert_eq!(r["isError"], json!(false), "{r}");
+    let c = s.project().unwrap().check_settings.agent_changes.iter().find(|c| c.setting == "check").unwrap().clone();
+    assert_eq!((c.by.as_str(), c.before.as_str(), c.after.as_str()), ("MCP (Testagent)", "on", "off"));
+    assert!(!c.date.is_empty());
+}
+
+/// An agent undoes no release a person made in the same history, nor does it again.
+#[test]
+fn an_agent_does_not_undo_the_sign_off_of_a_person() {
+    use openecraft_core::engine::Origin;
+    let mut s = session();
+    crate::testing::run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    s.plugins.ask_sign_off = Some(|_| true);
+    crate::testing::run(&mut s, "accept_message", json!({ "fingerprint": "safety.3f9a1c:3f9a1c2b:7", "user": "Anna" })).unwrap();
+    crate::testing::run(&mut s, "set_agent_check_policy", json!({ "policy": "none" })).unwrap();
+    s.origin = Origin::Mcp;
+    let r = call_tool(&mut s, "undo", json!({}));
+    assert_eq!(r["isError"], json!(true), "{r}");
+    s.origin = Origin::Cli;
+    crate::testing::run(&mut s, "undo", json!({})).unwrap();
+    s.origin = Origin::Mcp;
+    let r = call_tool(&mut s, "redo", json!({}));
+    assert_eq!(r["isError"], json!(true), "{r}");
+    assert_eq!(s.project().unwrap().check_settings.agents, openecraft_core::model::checks::AgentPolicy::All);
+}

@@ -56,6 +56,7 @@ A fabric lets 0 to 1 of the light through, and its openings are at most that	Ein
 A fax image of the PDF file cannot be read	Ein Faxbild der PDF-Datei kann nicht gelesen werden	Une image fax du fichier PDF ne peut pas être lue	No se puede leer una imagen de fax del archivo PDF
 A ferrule keeps at least {} mm of its sleeve	Eine Aderendhülse behält mindestens {} mm ihrer Metallhülse	Un embout garde au moins {} mm de son tube	Una puntera conserva al menos {} mm de su casquillo
 A filler needs a minimum width	Ein Füllzeichen braucht eine Mindestbreite	Un caractère de remplissage a besoin d'une largeur minimale	Un carácter de relleno necesita un ancho mínimo
+A finding of a safety check is accepted by a person only: accept it in the Messages pane of the editor, or suggest it with suggest_check_change	Eine Meldung einer Sicherheitsprüfung akzeptiert nur eine Person: im Bereich Meldungen des Editors, oder schlagen Sie es mit suggest_check_change vor	Seule une personne accepte un message d'une vérification de sécurité : acceptez-le dans le volet Messages de l'éditeur, ou proposez-le avec suggest_check_change	Solo una persona acepta un mensaje de una comprobación de seguridad: acéptelo en el panel Mensajes del editor o propóngalo con suggest_check_change
 A folder per structure identifier of the page tree, e.g. =A1 with +CAB1 in it	Ein Ordner je Strukturkennzeichen des Seitenbaums, z. B. =A1 mit +CAB1 darin	Un dossier par identifiant de structure de l'arborescence des pages, p. ex. =A1 contenant +CAB1	Una carpeta por identificador de estructura del árbol de páginas, p. ej. =A1 con +CAB1 dentro
 A function of {} is protected: remove its protection to change or delete it	Eine Funktion von {} ist geschützt: Heben Sie den Schutz auf, um sie zu ändern oder zu löschen	Une fonction de {} est protégée : retirez sa protection pour la modifier ou la supprimer	Una función de {} está protegida: quite su protección para cambiarla o borrarla
 A global replacement table has no next level to fall back to	Eine globale Ersetzungstabelle hat keine nächste Ebene, auf die sie zurückfallen könnte	Une table de remplacement globale n'a pas de niveau suivant vers lequel se replier	Una tabla de sustitución global no tiene un nivel siguiente al que recurrir
@@ -91,12 +92,15 @@ A planning object needs a tag	Ein Planungsobjekt braucht ein Kennzeichen	Un obje
 A plot boundary has at least three corners	Eine Grundstücksgrenze hat mindestens drei Ecken	Une limite de terrain a au moins trois sommets	Un límite de parcela tiene al menos tres esquinas
 A plugin keeps a record in the project that names an object, and that object was deleted. The record keeps the ID, so that undoing the deletion makes it whole again. Fix: undo the deletion, let the record name another object, or delete the record.	Ein Plugin hält im Projekt einen Datensatz, der ein Objekt nennt, und dieses Objekt wurde gelöscht. Der Datensatz behält die ID, damit er nach dem Rückgängigmachen der Löschung wieder vollständig ist. Behebung: Die Löschung rückgängig machen, den Datensatz ein anderes Objekt nennen lassen oder den Datensatz löschen.	Un plugin conserve dans le projet un enregistrement qui désigne un objet, et cet objet a été supprimé. L'enregistrement garde l'ID, afin d'être de nouveau complet si la suppression est annulée. Correction : annuler la suppression, faire désigner un autre objet par l'enregistrement ou supprimer l'enregistrement.	Un complemento guarda en el proyecto un registro que nombra un objeto, y ese objeto se eliminó. El registro conserva el ID, para que vuelva a estar completo si se deshace la eliminación. Solución: deshacer la eliminación, hacer que el registro nombre otro objeto o eliminar el registro.
 A port cannot be connected to itself	Ein Port kann nicht mit sich selbst verbunden werden	Un port ne peut pas être relié à lui-même	Un puerto no se puede conectar consigo mismo
+A program accepts a finding under its own name: leave out user	Ein Programm akzeptiert eine Meldung unter seinem eigenen Namen: Lassen Sie user weg	Un programme accepte un message sous son propre nom : omettez user	Un programa acepta un mensaje con su propio nombre: omita user
 A program on another computer has the project open, and this program cannot reach it: close the project there	Ein Programm auf einem anderen Computer hat das Projekt geöffnet, und dieses Programm kann es nicht erreichen: Schließen Sie das Projekt dort	Un programme sur un autre ordinateur a ouvert le projet, et ce programme ne peut pas le joindre : fermez le projet là-bas	Un programa en otro ordenador tiene el proyecto abierto y este programa no puede alcanzarlo: cierre el proyecto allí
+A protection is taken off by a person only: in the editor	Einen Schutz hebt nur eine Person auf: im Editor	Seule une personne retire une protection : dans l'éditeur	Solo una persona quita una protección: en el editor
 A pull request needs a title and a branch to merge into	Ein Pull Request braucht einen Titel und einen Zweig, in den zusammengeführt wird	Une pull request a besoin d'un titre et d'une branche dans laquelle fusionner	Un pull request necesita un título y una rama en la que fusionar
 A reflectance lies between 0 and 1	Ein Reflexionsgrad liegt zwischen 0 und 1	Un facteur de réflexion est compris entre 0 et 1	Una reflectancia está entre 0 y 1
 A region cannot belong to a model option	Eine Region kann nicht zu einer Modelloption gehören	Une région ne peut pas appartenir à une option de modèle	Una región no puede pertenecer a una opción de modelo
 A region has at most {} corners	Eine Region hat höchstens {} Ecken	Une région a au plus {} sommets	Una región tiene como máximo {} esquinas
 A region needs at least 3 corners	Eine Region braucht mindestens 3 Ecken	Une région a besoin d'au moins 3 sommets	Una región necesita al menos 3 esquinas
+A released revision is changed or deleted by a person only: in the Revisions pane of the editor	Eine freigegebene Revision ändert oder löscht nur eine Person: im Bereich Revisionen des Editors	Seule une personne modifie ou supprime une révision diffusée : dans le volet Révisions de l'éditeur	Solo una persona cambia o elimina una revisión liberada: en el panel Revisiones del editor
 A revision or checkpoint {} exists already	Eine Revision oder ein Zwischenstand {} existiert bereits	Une révision ou un point de contrôle {} existe déjà	Ya existe una revisión o un punto de control {}
 A room goes before or after another room	Ein Raum kommt vor oder hinter einen anderen Raum	Une salle se place avant ou après une autre salle	Una sala va antes o después de otra sala
 A room needs at least four walls	Ein Raum braucht mindestens vier Wände	Une salle doit avoir au moins quatre murs	Una sala necesita al menos cuatro paredes
@@ -159,6 +163,7 @@ A3 landscape	A3 quer	A3 paysage	A3 horizontal
 A3 portrait	A3 hoch	A3 portrait	A3 vertical
 A4 landscape	A4 quer	A4 paysage	A4 horizontal
 A4 portrait	A4 hoch	A4 portrait	A4 vertical
+Accepted message	Akzeptierte Meldung	Message accepté	Mensaje aceptado
 Accessory {} refers to the unknown cable {}	Zubehör {} verweist auf das unbekannte Kabel {}	L'accessoire {} fait référence au câble inconnu {}	El accesorio {} hace referencia al cable desconocido {}
 Accumulator	Hydrospeicher	Accumulateur	Acumulador
 Accuracy	Genauigkeit	Précision	Precisión
@@ -233,6 +238,7 @@ Apparent power (kVA)	Scheinleistung (kVA)	Puissance apparente (kVA)	Potencia apa
 Applied directives	Angewandte Richtlinien	Directives appliquées	Directivas aplicadas
 Approval date	Freigabedatum	Date d'approbation	Fecha de aprobación
 Approvals	Zulassungen	Homologations	Homologaciones
+Approvals, the approvers and the pages under review are left to a person: in the Revisions pane of the editor	Genehmigungen, die Genehmiger und die Seiten in Prüfung bleiben einer Person vorbehalten: im Bereich Revisionen des Editors	Les approbations, les approbateurs et les pages en cours de vérification reviennent à une personne : dans le volet Révisions de l'éditeur	Las aprobaciones, los aprobadores y las páginas en revisión corresponden a una persona: en el panel Revisiones del editor
 Approved by	Freigegeben von	Approuvé par	Aprobado por
 Arc fault detection device	Brandschutzschalter (AFDD)	Détecteur d'arc électrique (DDA)	Detector de arco eléctrico (AFDD)
 Areas filled with a colour of their own are filled in the colour of their line.	Flächen mit einer eigenen Füllfarbe werden in der Farbe ihrer Linie gefüllt.	Les surfaces remplies d'une couleur propre sont remplies de la couleur de leur ligne.	Las áreas rellenas con un color propio se rellenan con el color de su línea.
@@ -455,6 +461,8 @@ Changeover switch, manually operated	Umschalter, handbetätigt	Inverseur, à com
 Changeover switch, roller operated	Umschalter, rollenbetätigt	Inverseur, à galet	Conmutador, accionado por rodillo
 Changes of released pages	Änderungen freigegebener Seiten	Modifications de pages libérées	Cambios de páginas liberadas
 Charging point {}	Ladepunkt {}	Point de charge {}	Punto de carga {}
+Check scheme	Prüfschema	Schéma de vérification	Esquema de comprobación
+Check scheme in use	Verwendetes Prüfschema	Schéma de vérification utilisé	Esquema de comprobación en uso
 Check schemes	Prüfschemata	Schémas de contrôle	Esquemas de comprobación
 Check valve	Rückschlagventil	Clapet anti-retour	Válvula antirretorno
 Checked	Geprüft	Vérifiés	Comprobados
@@ -1564,6 +1572,7 @@ Megaohm	Megaohm	Mégohm	Megaohmio
 Megavolt-ampere	Megavoltampere	Mégavoltampère	Megavoltiamperio
 Megawatt	Megawatt	Mégawatt	Megavatio
 Megawatt-hour	Megawattstunde	Mégawattheure	Megavatio-hora
+Message level	Meldungsstufe	Niveau de message	Nivel de mensaje
 Message levels	Meldungsstufen	Niveaux des messages	Niveles de mensajes
 Message {}	Meldung {}	Message {}	Mensaje {}
 Metal cable carrier	Metallischer Kabelträger	Support de câbles métallique	Soporte de cables metálico
@@ -2363,7 +2372,9 @@ Relay coil, resonant	Relaisspule, Resonanz	Bobine de relais, à résonance	Bobin
 Relay coil, thermal	Relaisspule, thermisch	Bobine de relais, thermique	Bobina de relé, térmica
 Relays, contactors	Relais, Schütze	Relais, contacteurs	Relés, contactores
 Release revision {} first: nothing is released yet	Geben Sie zuerst die Revision {} frei: noch nichts ist freigegeben	Libérez d'abord la révision {} : rien n'est encore libéré	Libere primero la revisión {}: todavía no hay nada liberado
+Released pages are unlocked by a person, or by starting the next revision	Freigegebene Seiten entsperrt eine Person oder der Beginn der nächsten Revision	Les pages diffusées sont déverrouillées par une personne ou en commençant la révision suivante	Las páginas liberadas las desbloquea una persona o el inicio de la siguiente revisión
 Released pages cannot be deleted	Freigegebene Seiten können nicht gelöscht werden	Les pages validées ne peuvent pas être supprimées	Las páginas liberadas no se pueden eliminar
+Releasing a revision is left to a person: release it in the Revisions pane of the editor, then a program can start the next one as a draft	Eine Revision gibt nur eine Person frei: im Bereich Revisionen des Editors, danach kann ein Programm die nächste als Entwurf beginnen	La diffusion d'une révision revient à une personne : diffusez-la dans le volet Révisions de l'éditeur, un programme peut ensuite commencer la suivante comme brouillon	Liberar una revisión corresponde a una persona: libérela en el panel Revisiones del editor; después un programa puede empezar la siguiente como borrador
 Remote I/O	Dezentrale Peripherie	E/S déportées	E/S remotas
 Remote I/O {} has no controller	Dezentrale Peripherie {} hat keine Steuerung	Les E/S déportées {} n'ont pas de contrôleur	Las E/S remotas {} no tienen controlador
 Remove the property values at levels no longer allowed	Eigenschaftswerte auf nicht mehr erlaubten Ebenen entfernen	Supprimer les valeurs de propriétés à des niveaux qui ne sont plus autorisés	Eliminar los valores de propiedades en niveles que ya no se permiten
@@ -3037,6 +3048,8 @@ The inner wall leaves the room	Die Innenwand verlässt den Raum	Le mur intérieu
 The input {} has no value	Die Eingabe {} hat keinen Wert	L'entrée {} n'a pas de valeur	La entrada {} no tiene valor
 The input {} is there twice	Die Eingabe {} ist doppelt vorhanden	L'entrée {} existe deux fois	La entrada {} existe dos veces
 The inputs of a view need names of their own	Die Eingaben einer Ansicht brauchen eigene Namen	Les entrées d'une vue ont besoin de noms distincts	Las entradas de una vista necesitan nombres propios
+The inspection report is signed: a change takes the signature away, which is left to a person	Das Prüfprotokoll ist unterschrieben: Eine Änderung nimmt die Unterschrift weg, das bleibt einer Person vorbehalten	Le rapport de vérification est signé : une modification retire la signature, ce qui revient à une personne	El informe de inspección está firmado: un cambio quita la firma, lo que corresponde a una persona
+The inspector, the tester, the answers OK and Not OK, the limits and the signature of the inspection report are left to a person: enter them in the editor. A program fills in the measured values	Prüfer, Prüfende der Stromkreise, die Antworten OK und Nicht OK, die Grenzwerte und die Unterschrift des Prüfprotokolls bleiben einer Person vorbehalten: Tragen Sie sie im Editor ein. Ein Programm trägt die Messwerte ein	Le vérificateur, le testeur, les réponses OK et Non conforme, les limites et la signature du rapport de vérification reviennent à une personne : saisissez-les dans l'éditeur. Un programme saisit les valeurs mesurées	El inspector, quien ensaya, las respuestas OK y No conforme, los límites y la firma del informe de inspección corresponden a una persona: introdúzcalos en el editor. Un programa rellena los valores medidos
 The installation page of {} is full	Die Installationsseite von {} ist voll	La page d'installation de {} est pleine	La página de instalación de {} está llena
 The item is no frame in an opening of a side wall	Das Element ist kein Rahmen in einer Öffnung einer Seitenwand	L'élément n'est pas un cadre dans une ouverture d'une paroi latérale	El elemento no es un marco en una abertura de una pared lateral
 The key of a library item needs its kind	Der Schlüssel eines Bibliothekselements braucht seine Art	La clé d'un élément de bibliothèque a besoin de son type	La clave de un elemento de biblioteca necesita su tipo
@@ -3189,6 +3202,7 @@ The request does not carry the key of the session file	Die Anfrage trägt nicht 
 The request is of version {}, newer than this program reads ({})	Die Anfrage hat die Version {}, neuer als dieses Programm liest ({})	La demande est de la version {}, plus récente que ce que ce programme lit ({})	La petición es de la versión {}, más reciente de lo que este programa lee ({})
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Die geforderte Beleuchtungsstärke kann nicht negativ sein, die Gleichmäßigkeit liegt zwischen 0 und 1	L'éclairement requis ne peut pas être négatif, l'uniformité est comprise entre 0 et 1	La iluminancia requerida no puede ser negativa, la uniformidad está entre 0 y 1
 The result of a format needs at least one part	Das Ergebnis eines Formats braucht mindestens einen Teil	Le résultat d'un format a besoin d'au moins une partie	El resultado de un formato necesita al menos una parte
+The revision index of a project with a released revision is set by its release, which is left to a person	Den Revisionsindex eines Projekts mit einer freigegebenen Revision setzt ihre Freigabe, die einer Person vorbehalten ist	L'indice de révision d'un projet qui a une révision diffusée est fixé par sa diffusion, qui revient à une personne	El índice de revisión de un proyecto con una revisión liberada lo fija su liberación, que corresponde a una persona
 The revision is already released	Die Revision ist bereits freigegeben	La révision est déjà diffusée	La revisión ya está liberada
 The revision is not approved	Die Revision ist nicht genehmigt	La révision n'est pas approuvée	La revisión no está aprobada
 The revision is not in review	Die Revision ist nicht in Prüfung	La révision n'est pas en vérification	La revisión no está en revisión
@@ -3283,6 +3297,8 @@ This host was met before as {} and shows another name now.	Dieser Host war zuvor
 This is not the computer you connected with before as {}. Double-check the code before approving.	Das ist nicht der Computer, mit dem Sie vorher als {} verbunden waren. Prüfen Sie den Code genau, bevor Sie zustimmen.	Ce n'est pas l'ordinateur auquel vous étiez connecté auparavant sous le nom {}. Vérifiez bien le code avant d'approuver.	Este no es el equipo con el que se conectó antes como {}. Compruebe bien el código antes de aprobar.
 This is subproject {} of {}	Dies ist Teilprojekt {} von {}	Ceci est le sous-projet {} de {}	Este es el subproyecto {} de {}
 This project is not a subproject	Dieses Projekt ist kein Teilprojekt	Ce projet n'est pas un sous-projet	Este proyecto no es un subproyecto
+This project lets programs change no check settings: use suggest_check_change, a person confirms it in the check settings of the editor	In diesem Projekt dürfen Programme keine Prüfeinstellungen ändern: Verwenden Sie suggest_check_change, eine Person bestätigt es in den Prüfeinstellungen des Editors	Ce projet ne permet aux programmes de modifier aucun réglage de vérification : utilisez suggest_check_change, une personne confirme dans les réglages de vérification de l'éditeur	Este proyecto no permite a los programas cambiar ningún ajuste de comprobación: use suggest_check_change, una persona lo confirma en los ajustes de comprobación del editor
+This project lets programs only suggest changes of the safety checks and the rule sets: use suggest_check_change, a person confirms it in the check settings of the editor	In diesem Projekt dürfen Programme Änderungen der Sicherheitsprüfungen und Regelsätze nur vorschlagen: mit suggest_check_change, eine Person bestätigt es in den Prüfeinstellungen des Editors	Ce projet permet aux programmes seulement de proposer des modifications des vérifications de sécurité et des jeux de règles : utilisez suggest_check_change, une personne confirme dans les réglages de vérification de l'éditeur	Este proyecto solo permite a los programas proponer cambios de las comprobaciones de seguridad y los conjuntos de reglas: use suggest_check_change, una persona lo confirma en los ajustes de comprobación del editor
 This report cannot be limited to the working section {}: its rows are not each about one object of the kind it selects	Dieser Bericht lässt sich nicht auf den Arbeitsabschnitt {} beschränken: seine Zeilen stehen nicht jeweils für ein Objekt der Art, die er auswählt	Ce rapport ne peut pas être limité à la section de travail {} : ses lignes ne portent pas chacune sur un seul objet du type qu'elle sélectionne	Este informe no se puede limitar a la sección de trabajo {}: sus filas no tratan cada una de un solo objeto del tipo que selecciona
 Thread	Gewinde	Filetage	Rosca
 Through hole	Durchgangsbohrung	Trou de passage	Agujero pasante
@@ -3324,6 +3340,7 @@ Total price	Gesamtpreis	Prix total	Precio total
 Touch sensor, 2-wire	Berührungssensor, 2-Leiter	Capteur tactile, 2 fils	Sensor táctil, 2 hilos
 Touch sensor, 3-wire	Berührungssensor, 3-Leiter	Capteur tactile, 3 fils	Sensor táctil, 3 hilos
 Trade	Gewerk	Corps de métier	Disciplina
+Trades	Gewerke	Corps de métier	Especialidades
 Transformation ratio	Übersetzungsverhältnis	Rapport de transformation	Relación de transformación
 Transformer (single-line)	Transformator (einpolig dargestellt)	Transformateur (unifilaire)	Transformador (unifilar)
 Transformer 1	Transformator 1	Transformateur 1	Transformador 1
@@ -3380,6 +3397,7 @@ Two-family house	Zweifamilienhaus	Maison bifamiliale	Vivienda bifamiliar
 Two-way switch (installation)	Wechselschalter (Installation)	Va-et-vient (installation)	Conmutador (instalación)
 Type designation (%)	Typkennzeichen (%)	Désignation de type (%)	Designación de tipo (%)
 Type numbers	Typnummern	Références de type	Números de tipo
+Type of check	Art der Prüfung	Type de vérification	Tipo de comprobación
 Type of the part (%)	Typ des Artikels (%)	Type de l'article (%)	Tipo de la pieza (%)
 U max (V)	U max (V)	U max (V)	U máx. (V)
 U mean (V)	U mittel (V)	U moy. (V)	U media (V)
@@ -3505,6 +3523,7 @@ Wearing part	Verschleißteil	Pièce d'usure	Pieza de desgaste
 Weld stud	Schweißbolzen	Goujon soudé	Espárrago soldado
 Wetted material	Werkstoff medienberührt	Matériau en contact avec le fluide	Material en contacto con el medio
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Was Schmutz auf dem Glas vom Tageslicht übrig lässt, liegt über 0 und bei höchstens 1	Ce que la salissure laisse de la lumière du jour sur le vitrage est supérieur à 0 et d'au plus 1	Lo que la suciedad deja de la luz diurna en el vidrio es superior a 0 y como máximo 1
+What programs may change of the check settings is set by a person: in the check settings of the editor	Was Programme an den Prüfeinstellungen ändern dürfen, legt eine Person fest: in den Prüfeinstellungen des Editors	Ce que les programmes peuvent modifier dans les réglages de vérification est fixé par une personne : dans les réglages de vérification de l'éditeur	Lo que los programas pueden cambiar en los ajustes de comprobación lo fija una persona: en los ajustes de comprobación del editor
 What the floor plan sheets draw beside their rooms, such as legends and notes	Was die Grundrissblätter neben ihren Räumen zeichnen, etwa Legenden und Hinweise	Ce que les feuilles de plan dessinent à côté de leurs salles, par exemple légendes et remarques	Lo que las hojas de plano dibujan junto a sus salas, como leyendas y notas
 What was cloned until then could not be removed from {}: {}	Was bis dahin geklont wurde, konnte nicht aus {} entfernt werden: {}	Ce qui avait été cloné jusque-là n'a pas pu être supprimé de {} : {}	Lo clonado hasta entonces no se pudo eliminar de {}: {}
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Wo {} Leitungen weitergehen, die an einem Verweis enden: kein Verweis des anderen Blatts zeigt zurück	Où continuent {} fils qui se terminent sur un renvoi : aucun renvoi de l'autre feuille ne pointe en retour	Dónde continúan {} cables que terminan en una referencia: ninguna referencia de la otra hoja apunta de vuelta
@@ -4349,6 +4368,7 @@ yellow	gelb	jaune	amarillo
 {}: {} values of undefined properties	{}: {} Werte nicht definierter Eigenschaften	{} : {} valeurs de propriétés non définies	{}: {} valores de propiedades no definidas
 {}: {} wires at one clamp of the terminal; use a terminal with more connection points, a jumper or a twin ferrule	{}: {} Leiter an einer Klemmstelle der Klemme; Klemme mit mehr Anschlusspunkten, eine Brücke oder eine Zwillingsaderendhülse verwenden	{} : {} conducteurs sur un point de serrage de la borne ; utiliser une borne avec plus de points de raccordement, un pont ou un embout double	{}: {} conductores en un borne del terminal; usar un borne con más puntos de conexión, un puente o una puntera doble
 {}: {} wires end there, the connection point takes {}	{}: Dort enden {} Leiter, der Anschluss nimmt {} auf	{} : {} fils y aboutissent, le point de connexion en accepte {}	{}: terminan ahí {} cables, el punto de conexión admite {}
+{}: {} › {}, by {} {}	{}: {} › {}, von {} {}	{} : {} › {}, par {} {}	{}: {} › {}, por {} {}
 {}: {}× {} placed, assigned parts provide {}	{}: {}× {} platziert, zugewiesene Artikel stellen {} bereit	{} : {}× {} placé, les articles affectés en fournissent {}	{}: {}× {} colocado, los artículos asignados proporcionan {}
 {}{} has to be reworked: {}	{}{} muss nachgearbeitet werden: {}	{}{} doit être repris : {}	{}{} debe retrabajarse: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} weicht {} mm von seiner Position ab (Toleranz {} mm)	{}{} est décalé de {} mm de sa position (tolérance {} mm)	{}{} está desviado {} mm de su posición (tolerancia {} mm)

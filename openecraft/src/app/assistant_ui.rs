@@ -230,6 +230,7 @@ impl App {
         let (page, selection) = self.agent_view();
         let busy = self.input_busy(ctx);
         let tabs = self.ordered_page_tabs();
+        self.name_program(None);
         let a = &mut self.assistant;
         let (changed, wanted) = {
             let mut work = Tools(&mut self.session, busy, None);
@@ -434,6 +435,16 @@ impl App {
         }
     }
 
+    /// Names who makes the next steps of an agent in the record of changed check settings: the client of the endpoint that
+    /// sent `message`, as far as it says its name, else the provider of the chat.
+    fn name_program(&mut self, message: Option<&Value>) {
+        let name = match message {
+            Some(message) => mcp::client_name(message).map_or_else(|| "MCP".to_string(), |client| format!("MCP ({client})")),
+            None => self.assistant.settings.provider().map_or_else(|| "AI assistant".to_string(), |p| format!("AI assistant ({})", p.name)),
+        };
+        self.session.history.program = openecraft_core::history::Program { name, today: Some(openecraft_ui::io::today) };
+    }
+
     /// Applies what the program changed, answers its agent and tells the user.
     fn program_ended(&mut self, ctx: &egui::Context, from: Asker, ran: Ran, view: &mut (usize, Vec<u64>)) {
         let changes = ran.result.as_ref().ok().filter(|(_, next)| next.is_some()).and_then(|(value, _)| value["changes_count"].as_u64());
@@ -442,6 +453,7 @@ impl App {
             Asker::Agent(inc) | Asker::ChatProgram(inc) => self.answer_external(ctx, inc, view, Some(ran)),
             Asker::Chat => {
                 let busy = self.input_busy(ctx);
+                self.name_program(None);
                 let (changed, wanted) = {
                     let mut work = Tools(&mut self.session, busy, Some(ran));
                     let mut host = EditorHost::new(&self.plugins, &mut work, view.0, view.1.clone());
@@ -463,6 +475,7 @@ impl App {
         let busy = self.input_busy(ctx);
         let page_id = self.session.prj.pages.get(view.0).map(|p| p.id);
         let tabs = self.ordered_page_tabs();
+        self.name_program(Some(&inc.message));
         let (reply, changed, wanted) = {
             let mut work = Tools(&mut self.session, busy, ran);
             let mut host = EditorHost::new(&self.plugins, &mut work, view.0, view.1.clone()).with_tabs(tabs);
@@ -566,6 +579,7 @@ impl App {
             let (page, selection) = self.agent_view();
             let busy = self.input_busy(ctx);
             let tabs = self.ordered_page_tabs();
+            self.name_program(None);
             let a = &mut self.assistant;
             let (changed, wanted) = {
                 let mut work = Tools(&mut self.session, busy, None);

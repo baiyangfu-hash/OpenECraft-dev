@@ -186,6 +186,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                     });
                 });
 
+                agent_changes(&session.prj, ui);
                 ui.add_space(6.0);
                 if let Some(i) = open_rev {
                     openecraft_ui::ui_kit::card(ui, |ui| {
@@ -364,6 +365,28 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
         }
     }
     out
+}
+
+/// What programs and AI agents changed of the check settings since the last release, above the buttons that release, and
+/// how many of their suggestions wait. Nothing when there is none.
+fn agent_changes(prj: &openecraft_core::model::Project, ui: &mut egui::Ui) {
+    let changes = openecraft_core::signoff::changes_since_release(prj);
+    let waiting = prj.check_settings.suggestions.len();
+    if changes.is_empty() && waiting == 0 {
+        return;
+    }
+    ui.add_space(6.0);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        ui.label(RichText::new(tr_fmt!("Check settings changed by programs and AI agents since the last release: {}", changes.len())).strong().color(crate::style::warning()));
+        egui::ScrollArea::vertical().id_salt("agent_changes").max_height(160.0).show(ui, |ui| {
+            for c in changes.iter().rev() {
+                ui.label(openecraft_core::signoff::change_text(c));
+            }
+        });
+        if waiting > 0 {
+            ui.weak(tr_fmt!("{} suggestions wait in the check settings", waiting));
+        }
+    });
 }
 
 /// Does what the user asked for in the pane, as one undo step; gives the message of a revision step or the

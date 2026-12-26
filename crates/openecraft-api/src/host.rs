@@ -10,6 +10,7 @@ use openecraft_core::forms::ViewDef;
 use openecraft_core::history::{BatchMark, History};
 use openecraft_core::model::scripts::{Script, COMMAND_PREFIX};
 use openecraft_core::model::Project;
+use openecraft_core::signoff;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::collab::{self, FunctionRight, ProjectRight, Right, Rights};
 use openecraft_core::ext::{CheckQueries, ReportSourceFn};
@@ -224,6 +225,7 @@ impl<'a> DynamicBatch<'a> {
     /// hold for it as for a command.
     pub fn step_change(&mut self, plugins: &Plugins, name: &str, f: impl FnOnce(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
         plugins.may_use(name, crate::Effect::Change)?;
+        self.history.program.today = self.history.program.today.or(plugins.today);
         let before = self.prj.clone();
         let state = self.history.state();
         let result = f(self.prj);
@@ -240,6 +242,10 @@ impl<'a> DynamicBatch<'a> {
             .or_else(|| plugins.rights.refused(self.history.committed(), self.prj))
             .or_else(|| crate::removal::ask(plugins.removal_checks(), self.history.committed(), self.prj).refused)
         {
+            *self.prj = before;
+            return Err(reason);
+        }
+        if let Err(reason) = signoff::settle_step(self.history, self.prj, self.origin, None, plugins.ask_sign_off) {
             *self.prj = before;
             return Err(reason);
         }
@@ -293,6 +299,9 @@ pub struct Plugins {
     reserved: Vec<String>,
     /// Today's date for a revision a command starts (`start_revision`); the front end sets it, this crate reads no clock.
     pub today: Option<fn() -> String>,
+    /// Asks the person at the terminal whether to complete a sign-off (`openecraft_core::signoff`): set by a command line
+    /// with a terminal only.
+    pub ask_sign_off: Option<fn(&str) -> bool>,
     /// The device models of the enabled plugins, for the built-in simulation.
     models: crate::builtin::simulation::Models,
     /// The reports of the enabled plugins, for the built-in report blocks.
@@ -608,6 +617,12 @@ impl Plugins {
             }
         }
         Some(out)
+    }
+
+    /// The external plugin `command` is of.
+    fn external_of(&self, command: &Command) -> Option<&str> {
+        let of = |l: &&Loaded| l.origin != Origin::BuiltIn && l.registry.commands.iter().any(|c| c.name == command.name);
+        self.loaded.iter().find(of).map(|l| l.info.id.as_str())
     }
 
     /// Whether `command` runs the program of an external plugin, itself or in a step of its script.
@@ -1001,7 +1016,11 @@ impl Plugins {
         add_symbols(prj, &symbols);
         let result = (command.run)(prj, &Args(&args)).and_then(|v| match self.rights.refused(&before, prj) {
             Some(reason) => Err(reason),
-            None => Ok(v),
+            // Nobody says who runs it, so it counts as a program.
+            None => {
+                let date = self.today.map(|today| today()).unwrap_or_default();
+                signoff::settle(&before, prj, &signoff::Maker { origin: EngineOrigin::Cli, code: self.external_of(command), name: "program", date: &date, ask: self.ask_sign_off }).map(|()| v)
+            }
         });
         if result.is_err() {
             *prj = before;
@@ -1035,6 +1054,7 @@ impl Plugins {
         error_kind::clear();
         params::check(&command.params, &args)?;
         self.allowed(command)?;
+        history.program.today = history.program.today.or(self.today);
         // The commands of a stored script are steps of one transaction, each run as if it were called alone.
         if command.script.is_some() {
             // An earlier step of a batch, or another change since it was chosen, may have replaced or deleted it: what runs
@@ -1082,7 +1102,7 @@ impl Plugins {
                 run = Self::attempt(command, history, prj, sync_ids, &args, &symbols, Some((&refusal.pages, &date)));
             }
         }
-        let (result, ops, fixups) = run;
+        let (result, mut ops, fixups) = run;
         // A step that changes a protected object or device is taken back (roadmap 2.36).
         // A command with a context has its fixups in its ops already; a plain one is looked at after its fixups too.
         // A command with a context is also asked whether it makes a message set to prevent errors (F15.2); a plain one after its fixups.
@@ -1104,6 +1124,22 @@ impl Plugins {
             }
             r => r.map(|(v, _)| v),
         };
+        // Releases and safety sign-offs stay with a person, whichever command it is; what a program changes of the check
+        // settings is recorded in its step.
+        let result = result.and_then(|v| {
+            let settings = prj.check_settings.clone();
+            if let Err(reason) = signoff::settle_step(history, prj, origin, self.external_of(command), self.ask_sign_off) {
+                if before.is_none() {
+                    let undo: Vec<_> = ops.iter().flatten().rev().map(openecraft_core::engine::Op::inverse).collect();
+                    prj.apply_step(&undo).map_err(|e| e.to_string())?;
+                }
+                return Err(reason);
+            }
+            if let Some(ops) = ops.as_mut().filter(|_| settings != prj.check_settings) {
+                ops.push(openecraft_core::engine::Op::Typed(settings_op(settings, prj)));
+            }
+            Ok(v)
+        });
         let mut value = match result {
             Ok(v) => v,
             Err(e) => {
@@ -1383,6 +1419,12 @@ impl Plugins {
     pub fn check_in(&self, queries: &mut CheckQueries, prj: &Project, an: &Analysis) -> Vec<Issue> {
         run_checks_in(queries, self.checks(), prj, an)
     }
+}
+
+/// The op of the check settings of `prj`, which were `before`.
+fn settings_op(before: openecraft_core::model::checks::CheckSettings, prj: &Project) -> openecraft_core::engine::TypedOp {
+    use openecraft_core::engine::{FieldValue, TypedOp};
+    TypedOp::set_field(FieldValue::check_settings(before), FieldValue::check_settings(prj.check_settings.clone()))
 }
 
 /// Adds symbols of plugins to the library of the project, which keeps its manual order. Without any the library stays

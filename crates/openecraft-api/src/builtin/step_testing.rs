@@ -41,7 +41,7 @@ pub fn step(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::Valu
 }
 
 pub fn setup() -> (Plugins, Project) {
-    (Plugins::new(Vec::<String>::new()), demo_project())
+    (super::testing::signing(), demo_project())
 }
 
 /// A project taken from step to step: [`Chain::step`] checks one command as [`step`] does and
@@ -56,7 +56,7 @@ pub struct Chain {
 impl Chain {
     pub fn new(mut prj: Project) -> Chain {
         prj.normalize();
-        Chain { plugins: Plugins::new(Vec::<String>::new()), prj, done: Vec::new() }
+        Chain { plugins: super::testing::signing(), prj, done: Vec::new() }
     }
 
     pub fn prepare(&mut self, name: &str, args: serde_json::Value) -> serde_json::Value {

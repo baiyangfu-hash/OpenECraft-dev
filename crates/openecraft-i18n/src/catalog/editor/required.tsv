@@ -619,6 +619,8 @@ Centre on horizontal axis	Auf waagerechter Achse zentrieren	Centrer selon un axe
 Centre on vertical axis	Auf senkrechter Achse zentrieren	Centrer selon un axe vertical	Centrar en el eje vertical
 Centred docked texts	Zentrierte angedockte Texte	Textes ancrés centrés	Textos acoplados centrados
 Chain: outgoing points to the next page, incoming points to the previous one	Kette: abgehende Punkte auf die nächste Seite, ankommende auf die vorige	Chaîne : points sortants vers la page suivante, points entrants vers la précédente	Cadena: puntos salientes a la página siguiente, entrantes a la anterior
+Change everything; each change is recorded	Alles ändern; jede Änderung wird aufgezeichnet	Tout modifier ; chaque modification est enregistrée	Cambiar todo; cada cambio queda registrado
+Change nothing, only suggest	Nichts ändern, nur vorschlagen	Ne rien modifier, seulement proposer	No cambiar nada, solo proponer
 Change project properties of the selected projects	Projekteigenschaften der ausgewählten Projekte ändern	Modifier les propriétés de projet des projets sélectionnés	Cambiar las propiedades de proyecto de los proyectos seleccionados
 Change request	Änderungsantrag	Demande de modification	Solicitud de cambio
 Change requests	Änderungsanträge	Demandes de modification	Solicitudes de cambio
@@ -638,6 +640,7 @@ Changed since wired: was {} · {} · {}	Seit dem Verdrahten geändert: war {} ·
 Changes	Änderungen	Modifications	Cambios
 Changes and review	Änderungen und Prüfung	Modifications et revue	Cambios y revisión
 Changes in the history: {}	Änderungen im Verlauf: {}	Modifications dans l'historique : {}	Cambios en el historial: {}
+Changes made by programs ({})	Änderungen durch Programme ({})	Modifications faites par des programmes ({})	Cambios hechos por programas ({})
 Changes not saved on the project server yet	Änderungen noch nicht auf dem Projektserver gespeichert	Modifications pas encore enregistrées sur le serveur de projets	Cambios aún no guardados en el servidor de proyectos
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Änderungen noch nicht auf dem Projektserver gespeichert: Abgeschlossene Änderungen werden innerhalb von {} s automatisch gespeichert	Modifications pas encore enregistrées sur le serveur de projets : les modifications terminées sont enregistrées automatiquement dans les {} s	Cambios aún no guardados en el servidor de proyectos: los cambios terminados se guardan automáticamente en un plazo de {} s
 Changes not saved on the project server: save them when the server answers again.	Änderungen nicht auf dem Projektserver gespeichert: Speichern Sie sie, sobald der Server wieder antwortet.	Modifications non enregistrées sur le serveur de projets : enregistrez-les lorsque le serveur répond à nouveau.	Cambios no guardados en el servidor de proyectos: guárdelos cuando el servidor vuelva a responder.
@@ -671,6 +674,7 @@ Check only the accepted messages	Nur die akzeptierten Meldungen prüfen	Vérifie
 Check part of the project	Teil des Projekts prüfen	Vérifier une partie du projet	Comprobar parte del proyecto
 Check scheme (JSON)	Prüfschema (JSON)	Schéma de vérification (JSON)	Esquema de comprobación (JSON)
 Check scheme taken over	Prüfschema übernommen	Schéma de vérification repris	Esquema de comprobación aplicado
+Check settings changed by programs and AI agents since the last release: {}	Seit der letzten Freigabe von Programmen und KI-Agenten geänderte Prüfeinstellungen: {}	Réglages de vérification modifiés par des programmes et des agents IA depuis la dernière diffusion : {}	Ajustes de comprobación cambiados por programas y agentes de IA desde la última liberación: {}
 Check settings: checks, message levels, accepted messages	Prüfeinstellungen: Prüfungen, Meldungsstufen, akzeptierte Meldungen	Réglages de vérification : vérifications, niveaux des messages, messages acceptés	Ajustes de comprobación: comprobaciones, niveles de mensajes, mensajes aceptados
 Check settings…	Prüfeinstellungen…	Réglages de vérification…	Ajustes de comprobación…
 Check shown	Angezeigte anhaken	Cocher les affichés	Marcar los mostrados
@@ -930,6 +934,7 @@ Concrete base	Betonsockel	Socle béton	Base de hormigón
 Condition (OPTION=value & …)	Bedingung (OPTION=Wert & …)	Condition (OPTION=valeur & …)	Condición (OPCIÓN=valor & …)
 Conductive frame	Leitfähiges Gestell	Bâti conducteur	Bastidor conductor
 Conductors in the colours of IEC 60445	Leiter in den Farben nach IEC 60445	Conducteurs aux couleurs de la CEI 60445	Conductores en los colores de IEC 60445
+Confirm the suggestion	Vorschlag bestätigen	Confirmer la proposition	Confirmar la propuesta
 Conflicts	Konflikte	Conflits	Conflictos
 Conflicts of the operation journal	Konflikte des Operationsjournals	Conflits du journal des transactions	Conflictos del diario de operaciones
 Conflicts without a side: {}	Konflikte ohne gewählte Seite: {}	Conflits sans côté choisi : {}	Conflictos sin lado elegido: {}
@@ -1269,6 +1274,7 @@ Discard the branch {} with its changes? This cannot be undone.	Den Zweig {} mit 
 Discard the changes made since text mode began	Änderungen seit Beginn des Textmodus verwerfen	Abandonner les modifications faites depuis le début du mode texte	Descartar los cambios hechos desde que empezó el modo de texto
 Disconnection of distribution circuits	Abschaltung von Verteilerstromkreisen	Coupure des circuits de distribution	Desconexión de circuitos de distribución
 Disconnection of final circuits	Abschaltung von Endstromkreisen	Coupure des circuits terminaux	Desconexión de circuitos finales
+Dismiss the suggestion	Vorschlag verwerfen	Rejeter la proposition	Descartar la propuesta
 Display unit; values are stored in SI	Anzeigeeinheit; die Werte werden in SI gespeichert	Unité d'affichage ; les valeurs sont enregistrées en SI	Unidad de visualización; los valores se guardan en SI
 Distance	Abstand	Distance	Distancia
 Distance from devices, rails and busbars	Abstand zu Geräten, Schienen und Sammelschienen	Distance aux appareils, rails et jeux de barres	Distancia a aparatos, carriles y barras colectoras
@@ -2790,6 +2796,7 @@ Only messages of the current page	Nur Meldungen der aktuellen Seite	Seulement le
 Only on pages of these types (none ticked: on all)	Nur auf Seiten dieser Typen (keiner angehakt: auf allen)	Uniquement sur les pages de ces types (aucun coché : sur toutes)	Solo en páginas de estos tipos (ninguno marcado: en todas)
 Only parts whose function template provides the device's main function	Nur Artikel, deren Funktionsvorlage die Hauptfunktion des Betriebsmittels bietet	Uniquement les articles dont le modèle de fonction fournit la fonction principale de l'appareil	Solo artículos cuya plantilla de función ofrece la función principal del dispositivo
 Only rows that pass all filters are shown	Nur Zeilen, die alle Filter erfüllen, werden angezeigt	Seules les lignes qui passent tous les filtres sont affichées	Solo se muestran las filas que cumplen todos los filtros
+Only suggest changes of safety checks and rule sets	Änderungen von Sicherheitsprüfungen und Regelsätzen nur vorschlagen	Seulement proposer les modifications des vérifications de sécurité et des jeux de règles	Solo proponer cambios de comprobaciones de seguridad y conjuntos de reglas
 Only the devices wired directly (with cable and core)	Nur direkt verdrahtete Betriebsmittel (mit Kabel und Ader)	Seulement les appareils câblés directement (avec câble et conducteur)	Solo los dispositivos cableados directamente (con cable y conductor)
 Only the largest body	Nur der größte Körper	Seulement le plus grand corps	Solo el cuerpo más grande
 Only when filled	Nur wenn gefüllt	Uniquement si rempli	Solo si está lleno
@@ -3198,6 +3205,7 @@ Profile name	Profilname	Nom du profil	Nombre del perfil
 Profiles	Profile	Profils	Perfiles
 Program	Programm	Programme	Programa
 Program of the AI agent	Programm des KI-Agenten	Programme de l'agent IA	Programa del agente de IA
+Programs and AI agents	Programme und KI-Agenten	Programmes et agents IA	Programas y agentes de IA
 Programs in your own git settings (git config --global) are used	Programme in Ihren eigenen git-Einstellungen (git config --global) werden verwendet	Les programmes de vos propres réglages git (git config --global) sont utilisés	Los programas de sus propios ajustes de git (git config --global) sí se usan
 Project (newer)	Projekt (neuer)	Projet (plus récent)	Proyecto (más reciente)
 Project access	Projektzugriff	Accès au projet	Acceso al proyecto
@@ -3377,6 +3385,7 @@ Released pages in it keep their names	Freigegebene Seiten darin behalten ihren N
 Released pages keep their name.	Freigegebene Seiten behalten ihren Namen.	Les pages validées gardent leur nom.	Las páginas liberadas conservan su nombre.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Freigegebene Revisionen, Zwischenstände, Kommentare, Markierungen, Freigaben und Änderungsanträge der Vorlage. Ohne sie beginnt die Kopie als neues Projekt.	Révisions validées, points de contrôle, commentaires, annotations, approbations et demandes de modification de l'original. Sans eux, la copie commence comme un nouveau projet.	Revisiones liberadas, puntos de control, comentarios, marcas, aprobaciones y solicitudes de cambio del original. Sin ellos, la copia empieza como proyecto nuevo.
 Releases all locks; the project stays open as a local copy	Gibt alle Sperren frei; das Projekt bleibt als lokale Kopie geöffnet	Libère tous les verrous ; le projet reste ouvert en copie locale	Libera todos los bloqueos; el proyecto sigue abierto como copia local
+Releases, safety findings and the signature of the inspection report are left to a person with every choice.	Freigaben, Sicherheitsmeldungen und die Unterschrift des Prüfprotokolls bleiben bei jeder Wahl einer Person vorbehalten.	Les diffusions, les messages de sécurité et la signature du rapport de vérification reviennent à une personne quel que soit le choix.	Las liberaciones, los mensajes de seguridad y la firma del informe de inspección corresponden a una persona con cualquier opción.
 Releasing…	Freigeben…	Libération…	Liberando…
 Reload	Neu laden	Recharger	Recargar
 Reload from…	Neu laden aus…	Recharger depuis…	Recargar desde…
@@ -3844,7 +3853,6 @@ Shortest profile	Kürzestes Profil	Profilé le plus court	Perfil más corto
 Show	Anzeigen	Afficher	Mostrar
 Show a branch first	Zeigen Sie zuerst einen Zweig an	Affichez d'abord une branche	Muestre primero una rama
 Show a row of buttons for the view settings at the top of the 3D view	Eine Reihe von Schaltflächen für die Ansichtseinstellungen oben in der 3D-Ansicht zeigen	Afficher une rangée de boutons pour les réglages d'affichage en haut de la vue 3D	Mostrar una fila de botones para los ajustes de vista en la parte superior de la vista 3D
-Show accepted messages again when their text changes	Akzeptierte Meldungen wieder zeigen, wenn sich ihr Text ändert	Afficher de nouveau les messages acceptés quand leur texte change	Volver a mostrar los mensajes aceptados cuando cambia su texto
 Show all duct covers	Alle Deckel einblenden	Afficher tous les couvercles de goulotte	Mostrar todas las tapas de canaleta
 Show all enclosures side by side at their places in the room	Alle Gehäuse nebeneinander an ihrem Platz im Raum zeigen	Afficher toutes les armoires côte à côte à leur place dans la salle	Mostrar todos los armarios uno al lado del otro en su lugar en la sala
 Show and equip this face	Diese Fläche zeigen und bestücken	Afficher et équiper cette face	Mostrar y equipar esta cara
@@ -4118,6 +4126,7 @@ Subproject {} inserted: {} pages replaced by {}	Teilprojekt {} eingefügt: {} Se
 Subprojects	Teilprojekte	Sous-projets	Subproyectos
 Subsystem {}	Teilsystem {}	Sous-système {}	Subsistema {}
 Suggested texts	Vorgeschlagene Texte	Textes suggérés	Textos sugeridos
+Suggestions ({})	Vorschläge ({})	Propositions ({})	Propuestas ({})
 Sum of the prices	Summe der Preise	Somme des prix	Suma de los precios
 Sums the column in a row below the last row of the report	Summiert die Spalte in einer Zeile unter der letzten Zeile der Auswertung	Additionne la colonne dans une ligne sous la dernière ligne du rapport	Suma la columna en una fila bajo la última fila del informe
 Sun	Sonne	Soleil	Sol
@@ -5561,6 +5570,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} stay because their use cannot be judged	{} bleiben, weil sich ihre Verwendung nicht beurteilen lässt	{} restent, car leur utilisation ne peut pas être jugée	{} se quedan porque su uso no se puede juzgar
 {} stopped with an error: {}	{} mit einem Fehler abgebrochen: {}	{} interrompu par une erreur : {}	{} se detuvo con un error: {}
 {} structure identifiers added	{} Strukturkennzeichen hinzugefügt	{} identificateurs de structure ajoutés	{} identificadores de estructura añadidos
+{} suggestions wait in the check settings	{} Vorschläge warten in den Prüfeinstellungen	{} propositions attendent dans les réglages de vérification	{} propuestas esperan en los ajustes de comprobación
 {} symbol definitions taken from the EPLAN master data	{} Symboldefinitionen aus den EPLAN-Stammdaten übernommen	{} définitions de symboles reprises des données de base EPLAN	{} definiciones de símbolos tomadas de los datos maestros de EPLAN
 {} symbols added, {} replaced	{} Symbole hinzugefügt, {} ersetzt	{} symboles ajoutés, {} remplacés	{} símbolos añadidos, {} reemplazados
 {} symbols and {} wires generated on page {}	{} Symbole und {} Verbindungen auf Seite {} erzeugt	{} symboles et {} liaisons générés sur la page {}	{} símbolos y {} conexiones generados en la página {}

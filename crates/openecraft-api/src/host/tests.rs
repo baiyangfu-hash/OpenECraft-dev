@@ -703,7 +703,14 @@ mod released_pages {
         prj.info.revision.clear();
         let before = prj.clone();
         let mut h = History::new(&prj);
-        rename(&p, &mut h, &mut prj, &tag, true).unwrap();
+        // The snapshot is a release: an agent gets none, a person at the terminal is asked.
+        let e = rename(&p, &mut h, &mut prj, &tag, true).unwrap_err();
+        assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused, "{e}");
+        assert_eq!((prj == before, h.undo_steps()), (true, 0));
+        let mut p = p;
+        p.ask_sign_off = Some(|_| true);
+        let a = json!({ "tag": tag, "new_tag": format!("{tag}9"), "start_revision": true });
+        p.run_txn(p.command("rename_device").unwrap(), &mut h, &mut prj, EngineOrigin::Cli, true, &args(a)).unwrap();
         assert_eq!(prj.revisions.iter().map(|r| (r.name.as_str(), r.state)).collect::<Vec<_>>(), [("A", revision::State::Released), ("B", revision::State::Draft)]);
         assert!(!prj.revisions[0].project.is_default());
         assert!(prj.revisions[0].pages.0.iter().any(|pg| on.contains(&pg.name) && pg.symbols.iter().any(|s| s.tag == tag)));
@@ -787,8 +794,9 @@ mod released_pages {
         let mut h = History::new(&prj);
         let dated = |p: &Plugins, prj: &mut Project, h: &mut History| {
             let a = json!({ "tag": tag, "new_tag": format!("{tag}9"), "start_revision": true });
-            p.run_txn(p.command("rename_device").unwrap(), h, prj, EngineOrigin::Mcp, true, &args(a)).unwrap();
+            p.run_txn(p.command("rename_device").unwrap(), h, prj, EngineOrigin::Cli, true, &args(a)).unwrap();
         };
+        p.ask_sign_off = Some(|_| true);
         p.today = Some(|| "2026-12-03".to_string());
         dated(&p, &mut prj, &mut h);
         assert_eq!(prj.revisions[1].date, "2026-12-03");
@@ -2222,4 +2230,262 @@ fn an_unloaded_plugin_offers_nothing_and_can_be_added_again() {
     assert_eq!((p.list().len(), p.disabled().len()), (built_in, 0));
     p.add(&Answering("works", json!([])), Origin::External(dir.to_path_buf())).unwrap();
     assert_eq!(p.unload(dir), Some(true));
+}
+
+/// What stays with a person (`openecraft_core::signoff`) by every way a command runs.
+mod sign_offs {
+    use super::*;
+    use openecraft_core::model::checks::AgentPolicy;
+    use openecraft_core::revision;
+
+    /// A command of a plugin that does what no program may: it accepts a safety finding in the name of a person.
+    struct Signs;
+
+    impl Plugin for Signs {
+        fn info(&self) -> Info {
+            Info { id: "signs".into(), name: Text::Borrowed("Signs"), version: "1".into(), description: Text::Borrowed("") }
+        }
+
+        fn register(&self, reg: &mut Registry) -> Result<(), String> {
+            reg.command("sign_all", "Signs", vec![], |prj, _| {
+                prj.check_settings.accepted.push(openecraft_core::model::checks::Accepted { id: SAFETY.into(), user: "Anna".into(), ..Default::default() });
+                Ok(Value::Null)
+            })
+            .command("switch_off", "Switches a check off", vec![], |prj, _| {
+                prj.check_settings.set_enabled("safety", false);
+                Ok(Value::Null)
+            });
+            Ok(())
+        }
+    }
+
+    const SAFETY: &str = "safety.3f9a1c:3f9a1c2b:7";
+    const OTHER: &str = "wires.3f9a1c:3f9a1c2b:7";
+
+    fn setup() -> (Plugins, Project, History) {
+        let mut p = Plugins::new(Vec::<String>::new());
+        p.add(&Signs, Origin::External("signs".into())).unwrap();
+        p.today = Some(|| "2026-12-26".to_string());
+        let mut prj = demo_project();
+        prj.normalize();
+        prj.revisions.clear();
+        prj.workflow = Default::default();
+        revision::create(&mut prj, "A", "2026-10-01", "Anna", "First release", true);
+        let mut h = History::new(&prj);
+        h.program.name = "MCP (test)".into();
+        (p, prj, h)
+    }
+
+    fn run(p: &Plugins, h: &mut History, prj: &mut Project, origin: EngineOrigin, name: &str, a: Value) -> Result<Value, String> {
+        p.run_txn(p.command(name).unwrap(), h, prj, origin, true, &args(a)).map(|(v, _)| v)
+    }
+
+    /// The calls that complete or undo a sign-off.
+    fn crossing() -> Vec<(&'static str, Value)> {
+        vec![
+            ("accept_message", json!({ "fingerprint": SAFETY })),
+            ("accept_message", json!({ "fingerprint": SAFETY, "user": "Anna", "note": "checked" })),
+            ("accept_message", json!({ "fingerprint": OTHER, "user": "Anna" })),
+            ("inspection_report", json!({ "header": { "signed_by": "Anna", "signed_on": "2026-12-26" } })),
+            ("inspection_report", json!({ "header": { "inspector": "Anna" } })),
+            ("inspection_report", json!({ "header": { "check.fire": "ok" } })),
+            ("edit_revision", json!({ "revision": "A", "author": "Bob" })),
+            ("delete_revision", json!({ "revision": "A" })),
+            ("set_agent_check_policy", json!({ "policy": "none" })),
+            ("set_agent_check_policy", json!({ "policy": "suggest_safety" })),
+        ]
+    }
+
+    #[test]
+    fn agents_event_handlers_and_scripts_without_a_terminal_are_refused_and_change_nothing() {
+        let (p, mut prj, mut h) = setup();
+        let before = prj.clone();
+        for origin in [EngineOrigin::Mcp, EngineOrigin::Plugin, EngineOrigin::Cli] {
+            for (name, a) in crossing() {
+                let e = run(&p, &mut h, &mut prj, origin, name, a.clone()).expect_err(name);
+                assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused, "{name} {a}: {e}");
+                assert!(prj == before, "{name} {a} left something");
+            }
+        }
+        assert_eq!(h.undo_steps(), 0);
+        // Run without a history as well.
+        for (name, a) in crossing() {
+            assert!(p.run(p.command(name).unwrap(), &mut prj, &args(a)).is_err(), "{name}");
+            assert!(prj == before, "{name}");
+        }
+    }
+
+    #[test]
+    fn a_person_in_the_editor_does_all_of_it() {
+        for (name, a) in crossing() {
+            let (p, mut prj, mut h) = setup();
+            run(&p, &mut h, &mut prj, EngineOrigin::Editor, name, a.clone()).unwrap_or_else(|e| panic!("{name} {a}: {e}"));
+            assert!(prj.check_settings.agent_changes.is_empty(), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_person_at_the_terminal_is_asked_and_an_agent_never() {
+        let (mut p, mut prj, mut h) = setup();
+        let accept = json!({ "fingerprint": SAFETY, "user": "Anna" });
+        p.ask_sign_off = Some(|_| false);
+        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", accept.clone()).is_err());
+        p.ask_sign_off = Some(|_| true);
+        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "accept_message", accept.clone()).is_err());
+        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Plugin, "accept_message", accept.clone()).is_err());
+        run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", accept.clone()).unwrap();
+        assert_eq!(prj.check_settings.accepted.last().unwrap().user, "Anna");
+        // A preview asks nobody.
+        let batch = p.batch(&[json!({ "command": "accept_message", "args": { "fingerprint": SAFETY, "user": "Bob" } })]).unwrap();
+        assert!(crate::output::preview_batch(&p, &prj, &batch, EngineOrigin::Cli, true).is_err());
+    }
+
+    #[test]
+    fn deleting_the_release_and_starting_a_revision_releases_nothing() {
+        let (p, mut prj, mut h) = setup();
+        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "delete_revision", json!({ "revision": "A" })).is_err());
+        // Without any release, however it went.
+        prj.revisions.clear();
+        let mut h = History::new(&prj);
+        let page = prj.pages[0].name.clone();
+        let a = json!({ "page": page, "description": "x", "start_revision": true });
+        let before = prj.clone();
+        let e = run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "set_page", a.clone()).unwrap_err();
+        assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused, "{e}");
+        assert!(prj == before);
+        // With one the next is started as a draft.
+        let (p, mut prj, mut h) = setup();
+        run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "set_page", a).unwrap();
+        assert_eq!(prj.revisions.iter().map(|r| r.state).collect::<Vec<_>>(), [revision::State::Released, revision::State::Draft]);
+    }
+
+    #[test]
+    fn a_plugin_is_a_program_also_when_a_person_starts_it() {
+        let (p, mut prj, mut h) = setup();
+        let before = prj.clone();
+        for origin in [EngineOrigin::Editor, EngineOrigin::Mcp, EngineOrigin::Cli] {
+            assert!(run(&p, &mut h, &mut prj, origin, "sign_all", json!({})).is_err(), "{origin:?}");
+            assert!(prj == before);
+        }
+        run(&p, &mut h, &mut prj, EngineOrigin::Editor, "switch_off", json!({})).unwrap();
+        let c = prj.check_settings.agent_changes.iter().find(|c| c.setting == "check").unwrap();
+        assert_eq!((c.by.as_str(), c.before.as_str(), c.after.as_str(), c.date.as_str()), ("signs", "on", "off", "2026-12-26"));
+        h.undo(&mut prj);
+        assert!(prj == before, "the record is undone with its change");
+    }
+
+    #[test]
+    fn a_stored_script_signs_nothing_also_when_a_person_starts_it() {
+        let (p, mut prj, _) = setup();
+        let script = json!({ "name": "sign", "steps": [{ "command": "accept_message", "args": { "fingerprint": SAFETY, "user": "Anna" } }] });
+        prj.scripts.push(serde_json::from_value(script).unwrap());
+        let mut h = History::new(&prj);
+        let before = prj.clone();
+        let command = p.command_of(&prj, "script_sign").unwrap();
+        for origin in [EngineOrigin::Editor, EngineOrigin::Mcp] {
+            let e = p.run_txn(&command, &mut h, &mut prj, origin, true, &Map::new()).unwrap_err();
+            assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused, "{e}");
+            assert!(prj == before, "{origin:?}");
+        }
+        assert!(h.cause.is_none());
+    }
+
+    #[test]
+    fn a_batch_and_a_dynamic_batch_are_taken_back() {
+        let (p, mut prj, mut h) = setup();
+        let before = prj.clone();
+        for (name, a) in crossing() {
+            let batch = p.batch(&[json!({ "command": "set_check", "args": { "name": "emc", "enabled": false } }), json!({ "command": name, "args": a })]).unwrap();
+            assert!(p.run_batch(&batch, &mut h, &mut prj, EngineOrigin::Mcp, true, false).is_err(), "{name}");
+            assert!(prj == before, "{name}");
+        }
+        let mut batch = DynamicBatch::begin(&mut h, &mut prj, EngineOrigin::Mcp, true, false);
+        for (name, a) in crossing() {
+            assert!(batch.step_command(&p, p.command(name).unwrap(), &args(a)).is_err(), "{name}");
+        }
+        assert!(batch.step_change(&p, "set_project_info", |prj| { prj.info.revision = "Z".into(); Ok(Value::Null) }).is_err());
+        assert!(!batch.made());
+        batch.commit("run_code");
+        assert!(prj == before);
+    }
+
+    #[test]
+    fn the_changes_of_check_settings_are_recorded_and_the_setting_limits_them() {
+        let weaker = [
+            ("set_check", json!({ "name": "safety", "enabled": false })),
+            ("set_message_level", json!({ "code": "short_circuit.3f9a1c", "level": "off" })),
+            ("set_message_type", json!({ "code": "safety", "type": "none" })),
+            ("rule_sets", json!({ "add": { "name": "own", "active": true } })),
+        ];
+        let (p, mut prj, mut h) = setup();
+        for (n, (name, a)) in weaker.iter().enumerate() {
+            let known = prj.check_settings.agent_changes.len();
+            run(&p, &mut h, &mut prj, EngineOrigin::Mcp, name, a.clone()).unwrap();
+            let new = &prj.check_settings.agent_changes[known..];
+            assert!(!new.is_empty() && new.iter().all(|c| c.by == "MCP (test)" && c.date == "2026-12-26"), "{name}: {new:?}");
+            assert_eq!(h.undo_steps(), n + 1, "{name}: one step");
+        }
+        let shown = run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "check_settings", json!({})).unwrap();
+        assert_eq!((shown["agents"].as_str(), shown["agent_changes"].as_array().unwrap().is_empty()), (Some("all"), false));
+        for policy in [AgentPolicy::SuggestSafety, AgentPolicy::None] {
+            let (p, mut prj, mut h) = setup();
+            run(&p, &mut h, &mut prj, EngineOrigin::Editor, "set_agent_check_policy", json!({ "policy": policy.key() })).unwrap();
+            assert_eq!(prj.check_settings.agents, policy);
+            let before = prj.clone();
+            for (name, a) in &weaker {
+                assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, name, a.clone()).is_err(), "{policy:?} {name}");
+                assert!(prj == before);
+            }
+            // A scheme that switches it off, made and used.
+            let used = run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "define_check_scheme", json!({ "name": "weak" }));
+            assert_eq!(used.is_ok(), policy == AgentPolicy::SuggestSafety);
+            let other = run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "set_check", json!({ "name": "emc", "enabled": false }));
+            assert_eq!(other.is_ok(), policy == AgentPolicy::SuggestSafety);
+            // No way around it by the setting.
+            assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "set_agent_check_policy", json!({ "policy": "all" })).is_err());
+            assert_eq!(prj.check_settings.agents, policy);
+        }
+    }
+
+    #[test]
+    fn a_program_suggests_and_a_person_confirms() {
+        let (p, mut prj, mut h) = setup();
+        run(&p, &mut h, &mut prj, EngineOrigin::Editor, "set_agent_check_policy", json!({ "policy": "none" })).unwrap();
+        let suggest = |command: &str, a: Value| json!({ "command": command, "args": a, "reason": "a spare channel" });
+        for (command, a) in [("accept_message", json!({ "fingerprint": SAFETY, "user": "Anna" })), ("set_check", json!({ "name": "emc", "enabled": false })), ("set_check", json!({ "name": "emc", "enabled": false }))] {
+            run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "suggest_check_change", suggest(command, a)).unwrap();
+        }
+        assert_eq!(prj.check_settings.suggestions.iter().map(|s| (s.id, s.by.as_str())).collect::<Vec<_>>(), [(1, "MCP (test)"), (2, "MCP (test)")]);
+        assert!(prj.check_settings.accepted.iter().all(|a| a.id != SAFETY) && prj.check_settings.is_enabled("emc"));
+        for (command, a) in [("delete_revision", json!({ "revision": "A" })), ("set_check", json!({})), ("set_agent_check_policy", json!({ "policy": "all" }))] {
+            assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "suggest_check_change", suggest(command, a)).is_err(), "{command}");
+        }
+        let decide = |id: u64, confirm: bool| json!({ "id": id, "confirm": confirm, "user": "Kim", "date": "2026-12-27" });
+        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "decide_check_suggestion", decide(1, true)).is_err());
+        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "decide_check_suggestion", decide(2, true)).is_err());
+        run(&p, &mut h, &mut prj, EngineOrigin::Editor, "decide_check_suggestion", decide(1, true)).unwrap();
+        let a = prj.check_settings.accepted.iter().find(|a| a.id == SAFETY).unwrap();
+        assert_eq!((a.user.as_str(), a.date.as_str(), a.note.as_str()), ("Kim", "2026-12-27", "a spare channel"));
+        run(&p, &mut h, &mut prj, EngineOrigin::Editor, "decide_check_suggestion", decide(2, false)).unwrap();
+        assert!(prj.check_settings.suggestions.is_empty() && prj.check_settings.is_enabled("emc"));
+    }
+
+    #[test]
+    fn the_measured_values_of_the_inspection_report_are_filled_in() {
+        let (p, mut prj, mut h) = setup();
+        run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "inspection_report", json!({ "header": { "ze": 0.3, "instruments": "Tester 1" } })).unwrap();
+        run(&p, &mut h, &mut prj, EngineOrigin::Editor, "inspection_report", json!({ "header": { "signed_by": "Anna" } })).unwrap();
+        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "inspection_report", json!({ "header": { "ze": 0.1 } })).is_err());
+        assert_eq!(prj.inspection.header.signed_by, "Anna");
+    }
+
+    #[test]
+    fn a_protection_is_put_on_by_a_program_and_taken_off_by_a_person() {
+        let (p, mut prj, mut h) = setup();
+        let object = format!("page:{}", prj.pages[0].name);
+        run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "set_protection", json!({ "object": object })).unwrap();
+        let off = json!({ "object": object, "off": true });
+        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "set_protection", off.clone()).is_err());
+        run(&p, &mut h, &mut prj, EngineOrigin::Editor, "set_protection", off).unwrap();
+    }
 }
