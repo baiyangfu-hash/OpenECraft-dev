@@ -62,7 +62,18 @@ fn links_of_texts_properties_and_parts_are_changed_together() {
     assert_eq!(resolve(&prj, "document:x (2).pdf").unwrap().bytes().unwrap(), b"B");
     assert!(resolve(&prj, "x.pdf").is_none() && resolve(&prj, "document:y.pdf").is_none() && links(&prj).is_empty());
     assert_eq!(uses(&prj, "x.pdf").len(), 3);
+    // A link written by hand counts too, however the scheme is written.
+    let mut by_hand = project(&["Document:x.pdf"]);
+    by_hand.collected_files = prj.collected_files.clone();
+    assert_eq!(uses(&by_hand, "x.pdf").len(), 1);
+    assert!(remove(&mut by_hand, "x.pdf").is_err());
     assert!(remove(&mut prj, "x.pdf").is_err());
+    // A released page is not changed.
+    let mut released = before.clone();
+    released.pages[0].locked = true;
+    let locked = released.clone();
+    assert!(embed(&mut released, vec![("a.pdf".into(), Document::new("a.pdf", b"A"))]).is_err() && released == locked);
+    embed(&mut released, vec![("c.pdf".into(), Document::new("c.pdf", b"C"))]).unwrap();
     // One wrong file changes nothing.
     let mut again = before.clone();
     assert!(embed(&mut again, vec![("a.pdf".into(), Document::new("a.pdf", b"A")), ("z.pdf".into(), Document::new("z.pdf", b"Z"))]).is_err());

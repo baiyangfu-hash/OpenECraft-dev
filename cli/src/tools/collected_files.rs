@@ -16,6 +16,7 @@ pub static TOOLS: &[Tool] = &[
         params: &[
             optional("dry_run", Kind::Bool, tr_const!("Only list the files (default: true)")),
             optional("files", Kind::Str, tr_const!("Files to take as well, separated by semicolons: the path or link as the list gives it")),
+            optional(openecraft_api::START_REVISION, Kind::Bool, tr_const!("Starts the next revision when the change would edit released pages: they are unlocked and the revision keeps what they look like now")),
         ],
         needs_project: true,
         run: collect_referenced_files,
@@ -64,7 +65,8 @@ fn collect_referenced_files(s: &mut Session, a: &Args) -> Result<Value, String> 
         json!([])
     } else {
         let command = s.plugins.command("embed_referenced_files").cloned().ok_or_else(|| tr("The plugin Project management is switched off").to_string())?;
-        s.run_command(&command, json!({ "contents": contents }).as_object().unwrap_or(&serde_json::Map::new()))?["collected"].take()
+        let start = a.flag(openecraft_api::START_REVISION);
+        s.run_command(&command, json!({ "contents": contents, "start_revision": start }).as_object().unwrap_or(&serde_json::Map::new()))?["collected"].take()
     };
     Ok(json!({ "dry_run": false, "collected": done, "failed": failed, "left_out": left }))
 }

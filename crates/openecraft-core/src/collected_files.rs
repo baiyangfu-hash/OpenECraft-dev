@@ -9,6 +9,7 @@
 use crate::document::Document;
 use crate::model::prop_value::PropValue;
 use crate::model::properties::{DataType, PropId};
+use crate::model::released::Refusal;
 use crate::model::Project;
 use crate::{fsys, properties};
 use openecraft_i18n::{io_error, tr, tr_fmt};
@@ -272,7 +273,21 @@ pub fn resolve<'a>(prj: &'a Project, link: &str) -> Option<&'a Document> {
 
 /// The places whose link names the collected file `name`.
 pub fn uses(prj: &Project, name: &str) -> Vec<Place> {
-    all(prj).remove(format!("{SCHEME}{name}").as_str()).unwrap_or_default()
+    all(prj).into_iter().filter(|(link, _)| resolve(prj, link).is_some_and(|d| d.name == name)).flat_map(|(_, places)| places).collect()
+}
+
+/// The released pages with one of `links` at a text, at the page or at a symbol of it.
+fn released(prj: &Project, links: &HashSet<&str>) -> Refusal {
+    let mut objects: HashSet<u64> = HashSet::new();
+    for (id, _) in link_props(prj) {
+        for (object, _, value) in prj.property_rows.of_prop(id) {
+            if matches!(value, PropValue::Text(link) if links.contains(link.trim())) {
+                objects.insert(object);
+            }
+        }
+    }
+    let changed = |page: &crate::model::Page| page.texts.iter().any(|t| links.contains(t.link.trim())) || objects.contains(&page.id) || page.symbols.iter().any(|s| objects.contains(&s.id));
+    Refusal::of(prj, prj.pages.iter().filter(|page| page.locked && changed(page)).map(|page| page.id))
 }
 
 /// A link and the name of the collected file it leads to now.
@@ -291,7 +306,7 @@ fn plain_name(name: &str) -> String {
 
 /// Takes the files `files` (the link that names each, and its content) into the project and changes these links to
 /// name them there. A file the project holds already is not taken twice; another file of a name in use gets a number
-/// (`plan (2).pdf`). An error changes nothing.
+/// (`plan (2).pdf`). A link on a released page is refused. An error changes nothing.
 pub fn embed(prj: &mut Project, files: Vec<(String, Document)>) -> Result<Vec<Embedded>, String> {
     let known: HashSet<String> = links(prj).into_iter().map(|(link, _)| link).collect();
     for (link, file) in &files {
@@ -299,6 +314,10 @@ pub fn embed(prj: &mut Project, files: Vec<(String, Document)>) -> Result<Vec<Em
             return Err(tr_fmt!("No link of the project names the file {}", link));
         }
         file.bytes()?;
+    }
+    let released = released(prj, &files.iter().map(|(link, _)| link.trim()).collect());
+    if !released.is_empty() {
+        return Err(released.refuse());
     }
     let mut out = Vec::new();
     for (link, file) in files {
