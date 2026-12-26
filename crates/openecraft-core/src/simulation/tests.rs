@@ -382,6 +382,55 @@ fn a_three_phase_motor_takes_its_rated_current_in_every_phase() {
     assert_eq!(run.element_current(m), 0.0);
 }
 
+/// L1 L2 L3, a motor protection switch -Q1 up to 10 A and the motor -M1 of 8 A and 4 kW behind the cable -W1.
+fn motor_behind_a_switch() -> Kit {
+    let mut k = Kit::new();
+    let l: Vec<u64> = [("pot_l1", 20.0), ("pot_l2", 28.0), ("pot_l3", 36.0)].into_iter().map(|(key, y)| k.sym(key, 20.0, y, "", "")).collect();
+    let q1 = k.sym("mps3", 60.0, 60.0, "-Q1", "");
+    let m1 = k.sym("motor3", 60.0, 120.0, "-M1", "");
+    k.cable("-W1", "BK BN GY", "1.5 mm²", 1.0);
+    for (i, (top, bottom, phase, core)) in [("1", "2", "U1", "BK"), ("3", "4", "V1", "BN"), ("5", "6", "W1", "GY")].into_iter().enumerate() {
+        k.wire((l[i], ""), (q1, top));
+        k.core((q1, bottom), (m1, phase), "-W1", core);
+    }
+    k.part("-Q1", FnKind::MotorProtection, "1 2 3 4 5 6", |p| p.current = "6.3 - 10 A".into());
+    k.part("-M1", FnKind::Motor3, "U1 V1 W1 PE", |p| {
+        p.voltage = "400 V".into();
+        p.current = "8 A".into();
+        p.power = "4 kW".into();
+    });
+    k
+}
+
+#[test]
+fn the_calculations_and_the_simulation_take_the_ratings_set_for_the_device() {
+    use crate::properties::{set, Object};
+    // The load of -Q1, that of the cable and the current of the simulated motor, A.
+    let currents = |prj: &Project| {
+        let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+        let load = crate::loads::calculate(prj, &nl).feeders[0].current;
+        let cable = crate::sizing::cable_drops(prj, &crate::netlist::cored(prj, &nl, &open))[0].current.unwrap_or(0.0);
+        let run = run_of(prj);
+        [f64::from(load), f64::from(cable), run.element_current(element(&run, "-M1"))]
+    };
+    let all_near = |found: [f64; 3], want: f64| assert!(found.iter().all(|i| near(*i, want)), "{found:?}, not {want}");
+    let mut k = motor_behind_a_switch();
+    all_near(currents(&k.prj), 8.0);
+    let motor = Object::Device("-M1".into());
+    set(&mut k.prj, &motor, "device.rated_current", "20 A").unwrap();
+    all_near(currents(&k.prj), 20.0);
+    let nl = Netlist::build(&k.prj, true);
+    let found: Vec<String> = crate::loads::problems(&k.prj, &nl).iter().map(|i| i.message()).collect();
+    assert_eq!(found, ["-Q1: load 20.0 A above the usable 10.0 A"]);
+    // The power alone: the current of the part in proportion.
+    set(&mut k.prj, &motor, "device.rated_current", "").unwrap();
+    set(&mut k.prj, &motor, "device.rated_power", "2 kW").unwrap();
+    all_near(currents(&k.prj), 4.0);
+    // Without a part: 2 kW / (0.85 · 0.8 · √3 · 400 V).
+    k.prj.devices.get_mut("-M1").unwrap().parts.clear();
+    all_near(currents(&k.prj), 2000.0 / (0.85 * 0.8 * 3f64.sqrt() * 400.0));
+}
+
 #[test]
 fn a_transformer_feeds_its_secondary_and_takes_the_current_on_the_primary() {
     let mut k = Kit::new();

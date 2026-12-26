@@ -35,6 +35,7 @@ pub mod plugs;
 pub mod potentials;
 pub mod production;
 pub mod protection;
+pub mod ratings;
 pub mod references;
 pub mod routing;
 pub mod routing3d;
