@@ -228,7 +228,7 @@ fn code_in_the_editor_is_no_person() {
 fn a_project_without_the_setting_lets_programs_change_all() {
     let s: CheckSettings = serde_json::from_str("{}").unwrap();
     assert_eq!(s.agents, AgentPolicy::All);
-    assert_eq!(serde_json::to_string(&s).unwrap().contains("agents"), false);
+    assert!(!serde_json::to_string(&s).unwrap().contains("agents"));
     // One of a newer build is taken strictly.
     let s: CheckSettings = serde_json::from_str(r#"{"agents":"ask_first"}"#).unwrap();
     assert_eq!(s.agents, AgentPolicy::None);
