@@ -6,8 +6,8 @@ description = "The design functions of an OpenECraft project below its analysis:
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-serde = { version = "1", features = ["derive", "rc"] }
-serde_json = { version = "1", features = ["raw_value"] }
+serde = { workspace = true, features = ["derive", "rc"] }
+serde_json = { workspace = true, features = ["raw_value"] }
 openecraft-parts = { path = "../openecraft-parts" }
 openecraft-base = { path = "../openecraft-base" }
 openecraft-i18n = { path = "../openecraft-i18n" }
