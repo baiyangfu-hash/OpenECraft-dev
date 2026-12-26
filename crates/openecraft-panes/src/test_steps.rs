@@ -96,10 +96,10 @@ pub fn text_sizes(f: impl FnMut(&mut egui::Ui)) -> (Vec<f32>, f32) {
     }
     let ctx = egui::Context::default();
     let heading = ctx.global_style().text_styles[&egui::TextStyle::Heading].size;
-    let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 900.))), ..Default::default() }, f);
+    let egui::FullOutput { shapes, mut textures_delta, .. } = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 900.))), ..Default::default() }, f);
     let mut sizes = Vec::new();
-    std::mem::take(&mut out.shapes).iter().for_each(|s| walk(&s.shape, &mut sizes));
-    out.drop_without_applying_deltas();
+    shapes.iter().for_each(|s| walk(&s.shape, &mut sizes));
+    textures_delta.clear();
     (sizes, heading)
 }
 
@@ -115,10 +115,10 @@ pub fn texts_seen(ctx: &egui::Context, mut f: impl FnMut(&mut egui::Ui)) -> Vec<
     let mut seen = Vec::new();
     for _ in 0..20 {
         let time = ctx.input(|i| i.time) + 0.1;
-        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400., 600.))), time: Some(time), ..Default::default() }, &mut f);
+        let egui::FullOutput { shapes, mut textures_delta, .. } = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400., 600.))), time: Some(time), ..Default::default() }, &mut f);
         seen.clear();
-        std::mem::take(&mut out.shapes).iter().for_each(|s| walk(&s.shape, s.clip_rect, &mut seen));
-        out.drop_without_applying_deltas();
+        shapes.iter().for_each(|s| walk(&s.shape, s.clip_rect, &mut seen));
+        textures_delta.clear();
     }
     seen
 }
