@@ -146,12 +146,7 @@ pub fn alongside(prj: &Project, conns: &[Connection], tag: &str) -> Vec<Connecti
 /// The free cores of the cable `tag` for the connections `keys`, which are on no cable yet, by the
 /// rules of [`plan`]. The connections the cable has already stay on their cores.
 pub fn plan_new(prj: &Project, conns: &[Connection], tag: &str, keys: &[ConnectionKey]) -> Vec<Place> {
-    let mut joined = conns.to_vec();
-    for c in joined.iter_mut().filter(|c| c.joint.is_empty() && keys.contains(&c.key)) {
-        c.cable = tag.to_string();
-        c.core.clear();
-    }
-    let mut places = places(prj, &joined, tag, true, &|c| !keys.contains(&c.key));
+    let mut places = places(prj, conns, tag, true, Some(keys));
     places.retain(|p| keys.contains(&p.key));
     places
 }
@@ -160,16 +155,17 @@ pub fn plan_new(prj: &Project, conns: &[Connection], tag: &str, keys: &[Connecti
 /// that fits stays there. One that fits nowhere stays on its core and is named. `conns`: the
 /// connections of the project.
 pub fn plan(prj: &Project, conns: &[Connection], tag: &str, keep: bool) -> Vec<Place> {
-    places(prj, conns, tag, keep, &|_| false)
+    places(prj, conns, tag, keep, None)
 }
 
-/// [`plan`]; the connections `stay` finds keep the core they have, or none.
-fn places(prj: &Project, conns: &[Connection], tag: &str, keep: bool, stay: &dyn Fn(&Connection) -> bool) -> Vec<Place> {
+/// [`plan`]; with `new`, connections on no cable yet, only these get a core and the others keep theirs, or none.
+fn places(prj: &Project, conns: &[Connection], tag: &str, keep: bool, new: Option<&[ConnectionKey]>) -> Vec<Place> {
     let Some(cable) = prj.cable(tag) else { return Vec::new() };
     let cores = cores(prj, cable);
     let at = |name: &str| cores.iter().position(|c| c.name == name);
+    let joins = |c: &Connection| new.is_some_and(|n| n.contains(&c.key));
     let mut seen = HashSet::new();
-    let mut on: Vec<&Connection> = conns.iter().filter(|c| c.cable == tag && c.joint.is_empty() && seen.insert(c.key)).collect();
+    let mut on: Vec<&Connection> = conns.iter().filter(|c| (c.cable == tag || joins(c)) && c.joint.is_empty() && seen.insert(c.key)).collect();
     on.sort_by_key(|c| {
         let p = c.a.world(prj).unwrap_or_default();
         (c.a.page, (p.x * 10.0) as i64, (p.y * 10.0) as i64)
@@ -178,7 +174,7 @@ fn places(prj: &Project, conns: &[Connection], tag: &str, keep: bool, stay: &dyn
     // Reserved cores, those of rows whose connection is not drawn now, and cores a wire names by
     // itself (parallel cores) are left alone.
     let rows: HashMap<ConnectionKey, &str> = cable.core_rows.iter().filter_map(|r| Some((r.connection?, r.name.as_str()))).collect();
-    let fixed: Vec<bool> = on.iter().map(|c| stay(c) || (!c.core.is_empty() && !rows.contains_key(&c.key))).collect();
+    let fixed: Vec<bool> = on.iter().map(|c| (new.is_some() && !joins(c)) || (!c.core.is_empty() && !rows.contains_key(&c.key))).collect();
     let mut closed: HashSet<usize> = cable.core_rows.iter().filter(|r| r.spare || r.connection.is_some_and(|k| !seen.contains(&k))).filter_map(|r| at(&r.name)).collect();
     closed.extend((0..on.len()).filter(|&i| fixed[i]).filter_map(|i| was[i]));
     let asks: Vec<Asks> = on.iter().map(|c| asks(prj, c)).collect();
