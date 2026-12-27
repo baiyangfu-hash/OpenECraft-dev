@@ -11,7 +11,7 @@ fn a_report_table_is_placed_and_changed_each_as_a_step_that_undoes() {
     let (p, prj) = setup();
     let i = drawing(&prj);
     let page = prj.pages[i].name.clone();
-    let placed = step(&p, &prj, "add_report_table", json!({ "page": page, "x": 20, "y": 30, "report": "device_list", "rows": 5, "title": "Devices" }), true, &[]);
+    let placed = step(&p, &prj, "add_report_table", json!({ "page": page, "x": 20, "y": 32, "report": "device_list", "rows": 5, "title": "Devices" }), true, &[]);
     let t = placed.pages[i].texts.last().unwrap();
     let table = t.table.as_deref().unwrap();
     assert_eq!((table.report.as_str(), table.rows, t.text.as_str(), t.pos.x), ("device_list", 5, "Devices", 20.0));
@@ -20,7 +20,7 @@ fn a_report_table_is_placed_and_changed_each_as_a_step_that_undoes() {
     let t = changed.pages[i].texts.last().unwrap();
     let table = t.table.as_deref().unwrap();
     assert!(table.this_page);
-    assert_eq!((t.width, t.pos.x, t.pos.y, table.rows), (120.0, 40.0, 30.0, 5), "what is not given stays");
+    assert_eq!((t.width, t.pos.x, t.pos.y, table.rows), (120.0, 40.0, 32.0, 5), "what is not given stays");
 }
 
 #[test]
