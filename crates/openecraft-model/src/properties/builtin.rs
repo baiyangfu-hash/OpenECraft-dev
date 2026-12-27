@@ -641,7 +641,6 @@ pub(super) const ROWS: &[Row] = &[
     r("function.short_position", tr_const!("Position as a cross reference"), Function, General, Text, "").ro(),
     r("project.regenerate_report_blocks", tr_const!("Generate report blocks that are out of date again after a batch"), Project, General, Bool, "").setting(),
     // The channel designation of a PLC point (F10.2, E-10-011); without one the point shows that of its template.
-    r("plc.not_addressed", tr_const!("Leave out of addressing"), PlcPoint, Plc, Bool, ""),
     r("plc.channel_designation", tr_const!("Channel designation"), PlcPoint, Plc, Text, ""),
     // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
     r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
@@ -650,4 +649,6 @@ pub(super) const ROWS: &[Row] = &[
     // The report scheme the pages of this device or cable take in a block with pages per group (F14.4).
     r("device.report_scheme", tr_const!("Report scheme"), Device, General, Text, ""),
     r("cable.report_scheme", tr_const!("Report scheme"), Cable, General, Text, ""),
+    // A point that keeps the address typed for it when its card or station is addressed (F10.4).
+    r("plc.not_addressed", tr_const!("Leave out of addressing"), PlcPoint, Plc, Bool, ""),
 ];
