@@ -41,6 +41,17 @@ qu'une révision libérée conservait sont perdues, la révision du projet revie
 libérée restante et les modifications sont marquées depuis celle-ci. Les commandes sont
 `edit_revision` et `delete_revision`.
 
+**Pages brouillon** : une page modifiée depuis la dernière révision diffusée est un brouillon jusqu'à ce qu'elle soit
+terminée. *Filigrane sur les pages brouillon* du volet *Révisions* écrit BROUILLON en travers de ces pages, à l'écran et dans
+les exports (désactivé par défaut). *Pages brouillon* les énumère : indiquez une *Description* ou un *Motif de la modification*
+et terminez une page ou toutes. La page garde alors l'indice de révision, les deux textes, la date et l'utilisateur, une
+entrée par révision. Une page terminée puis modifiée redevient un brouillon. Un cartouche affiche les données de la dernière
+entrée avec `{page.revision}`, `{page.revision.description}`, `{page.revision.reason}`, `{page.revision.date}` et
+`{page.revision.user}`, et l'indice le plus élevé de toutes les pages avec `{revision.highest}`. Les pages sont terminées avant
+que la révision soit soumise à la vérification, et la diffusion ne les attend pas. Le contenu des pages de rapport découle du
+projet et n'est pas examiné. Commandes : `page_revisions` énumère les pages, `complete_pages` les termine,
+`set_revision_marking` avec `drafts` règle le filigrane.
+
 Une modification qui changerait des pages libérées (renommer un appareil ou un câble, un
 identifiant de la structure, une cellule d'un tableau, un symbole sur une page, les codes
 lettres) n'est pas simplement refusée : l'éditeur indique quelles pages sont libérées et
@@ -58,6 +69,7 @@ Les diffusions et les validations de sécurité reviennent à une personne. Un s
 est refusé quand une étape en achèverait une, quelle que soit la commande :
 
 - diffuser une révision, modifier ou supprimer une révision diffusée, les approbations et les approbateurs ;
+- terminer des pages brouillon, modifier leurs données de révision et désactiver le filigrane des pages brouillon ;
 - accepter un message d'une vérification de sécurité (fonctions de sécurité, court-circuit, valeurs assignées des jeux de
   barres et de l'ensemble) ;
 - le vérificateur, le testeur, les réponses OK et Non conforme, les limites et la signature du rapport de vérification, et

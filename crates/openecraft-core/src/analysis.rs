@@ -37,6 +37,8 @@ pub struct Analysis {
     pub open_wires: Vec<OpenWire>,
     /// Changes since the last revision (revision marks).
     pub changes: Vec<crate::revision::PageChanges>,
+    /// The pages (ids) changed since the last released revision and not completed ([`crate::revision::pages::drafts`]).
+    pub drafts: Vec<u64>,
     /// Point-to-point connections: the same `Arc` from analysis to analysis of one [`QueryDb`] while they stay
     /// equal.
     pub connections: Arc<Vec<Connection>>,
@@ -265,6 +267,7 @@ impl Analysis {
         crate::routing3d::over_door::wires_beside_cables(prj, &mut wiring, &conns, &open);
         // The queries are not shared between threads: these run before the routing.
         let (field, changes, weights) = (panels.field(prj, &conns), panels.changes(prj), panels.weights(prj));
+        let drafts = panels.drafts(prj);
         step(Step::Routing);
         let (routing, routes_pending) = match before {
             None => (crate::routing3d::analyse_cached(prj, &mut wiring, &conns, &open, kept, &|done, total| progress(Progress { step: Step::Routing, done, total })), false),
@@ -286,6 +289,7 @@ impl Analysis {
             wiring,
             open_wires,
             changes,
+            drafts,
             ends: panels.ends(prj, &conns),
             connections: conns,
             duct_fill: fill,
@@ -315,6 +319,7 @@ impl Analysis {
             wiring: self.wiring.clone(),
             open_wires: self.open_wires.clone(),
             changes,
+            drafts: self.drafts.clone(),
             connections: self.connections.clone(),
             ends: self.ends.clone(),
             duct_fill: self.duct_fill.clone(),

@@ -985,7 +985,9 @@ Compare with the last commit	Mit dem letzten Commit vergleichen	Comparer avec le
 Comparing the pages	Die Seiten werden verglichen	Comparaison des pages	Comparando las páginas
 Comparing the project	Projekt wird verglichen	Comparaison du projet	Comparando el proyecto
 Compartments: {}	Abteile: {}	Compartiments : {}	Compartimentos: {}
+Complete all draft pages	Alle Entwurfsseiten abschließen	Terminer toutes les pages brouillon	Completar todas las páginas en borrador
 Complete harness data for machines and tools	Vollständige Kabelbaumdaten für Maschinen und Werkzeuge	Données complètes du faisceau pour machines et outils	Datos completos del mazo para máquinas y herramientas
+Complete page	Seite abschließen	Terminer la page	Completar página
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Vollständiges Kennzeichen: {}\nFehlende Aspekte werden von der Seite (=Funktion +Ort) oder dem Strukturkasten übernommen, in dem das Symbol liegt.	Repère complet : {}\nLes aspects manquants sont repris de la page (=fonction +emplacement) ou du cadre de structure dans lequel se trouve le symbole.	Designación completa: {}\nLos aspectos que faltan se toman de la página (=función +ubicación) o del recuadro de estructura en el que está el símbolo.
 Compress project	Projekt komprimieren	Compresser le projet	Comprimir proyecto
 Computer, as it says:	Computer, nach eigener Angabe:	Ordinateur, selon ses dires :	Equipo, según dice:
@@ -1171,7 +1173,6 @@ Cutting allowance per end	Schnittzugabe je Ende	Surlongueur de coupe par extrém
 Cycle time	Zykluszeit	Temps de cycle	Tiempo de ciclo
 DC leads	DC-Leitungen	Câbles DC	Cables CC
 DGP {}, {}	DGP {}, {}	DGP {}, {}	DGP {}, {}
-DRAFT	ENTWURF	BROUILLON	BORRADOR
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	ENTWURF, ZUR FREIGABE und FREIGEGEBEN in der aktuellen Sprache; nichts nach der Freigabe	BROUILLON, POUR APPROBATION et APPROUVÉ dans la langue actuelle ; rien une fois publié	BORRADOR, PARA APROBACIÓN y APROBADO en el idioma actual; nada una vez publicado
 DWG import failed: {}	DWG-Import fehlgeschlagen: {}	Échec de l'import DWG : {}	Error al importar el DWG: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG als Seite {} importiert: {} Zeichenelemente, {} Texte	DWG importé comme page {} : {} éléments de dessin, {} textes	DWG importado como página {}: {} elementos de dibujo, {} textos
@@ -1432,6 +1433,7 @@ Downstream part	Nachgeschalteter Artikel	Article aval	Artículo aguas abajo
 Draft	Entwurf	Brouillon	Borrador
 Draft of revision {} created	Entwurf der Revision {} angelegt	Brouillon de la révision {} créé	Borrador de la revisión {} creado
 Draft of revision {} discarded	Entwurf der Revision {} verworfen	Brouillon de la révision {} abandonné	Borrador de la revisión {} descartado
+Draft pages ({})	Entwurfsseiten ({})	Pages brouillon ({})	Páginas en borrador ({})
 Drag	Ziehen	Glisser	Arrastrar
 Drag a building to move it · R: turn the building under the pointer by 90° · Esc: stop	Gebäude ziehen, um es zu verschieben · R: Gebäude unter dem Zeiger um 90° drehen · Esc: beenden	Faire glisser un bâtiment pour le déplacer · R : tourner le bâtiment sous le pointeur de 90° · Échap : arrêter	Arrastre un edificio para moverlo · R: girar 90° el edificio bajo el puntero · Esc: terminar
 Drag a connection point designation of the selected symbol to place it.	Anschlussbezeichnung des markierten Symbols ziehen, um sie zu platzieren.	Glisser une désignation de connexion du symbole sélectionné pour la placer.	Arrastre una designación de conexión del símbolo seleccionado para colocarla.
@@ -3237,6 +3239,8 @@ Page, Insert center and properties	Seite, Einfügezentrum und Eigenschaften	Page
 Pages and structure	Seiten und Struktur	Pages et structure	Páginas y estructura
 Pages and templates using the frame follow	Seiten und Vorlagen mit diesem Rahmen ziehen mit	Les pages et modèles utilisant ce cadre suivent	Las páginas y plantillas que usan el marco lo siguen
 Pages are added after this one for the rows that do not fit, and removed again when the rows shrink	Für Zeilen, die nicht passen, werden nach dieser Seite Seiten angefügt und wieder entfernt, wenn es weniger Zeilen werden	Des pages sont ajoutées après celle-ci pour les lignes qui ne tiennent pas, et retirées quand les lignes diminuent	Se añaden páginas tras esta para las filas que no caben y se quitan de nuevo cuando hay menos filas
+Pages changed since the last released revision show DRAFT until they are completed, on screen and in the exports	Seiten, die seit der letzten freigegebenen Revision geändert wurden, zeigen ENTWURF, bis sie abgeschlossen sind, auf dem Bildschirm und in den Exporten	Les pages modifiées depuis la dernière révision diffusée affichent BROUILLON jusqu'à ce qu'elles soient terminées, à l'écran et dans les exports	Las páginas cambiadas desde la última revisión liberada muestran BORRADOR hasta que se completan, en pantalla y en las exportaciones
+Pages completed for revision {}: {}	Für Revision {} abgeschlossene Seiten: {}	Pages terminées pour la révision {} : {}	Páginas completadas para la revisión {}: {}
 Pages in the structure of their group	Seiten in der Struktur ihrer Gruppe	Pages dans la structure de leur groupe	Páginas en la estructura de su grupo
 Pages of revision {}	Seiten der Revision {}	Pages de la révision {}	Páginas de la revisión {}
 Pages of the panel layout and of buildings stay in their project	Seiten des Aufbauplans und der Gebäude bleiben in ihrem Projekt	Les pages d'implantation et des bâtiments restent dans leur projet	Las páginas de montaje y de edificios permanecen en su proyecto
@@ -3638,6 +3642,7 @@ Real time	Echtzeit	Temps réel	Tiempo real
 Rear left corner and size of the rectangle it covers (the outer walls) in the building's floor plan	Hintere linke Ecke und Größe des überdeckten Rechtecks (der Außenwände) im Grundriss des Gebäudes	Coin arrière gauche et dimensions du rectangle couvert (les murs extérieurs) dans le plan du bâtiment	Esquina trasera izquierda y tamaño del rectángulo cubierto (los muros exteriores) en la planta del edificio
 Rear left corner of the line-up on the floor, as in the 3D view with all enclosures	Hintere linke Ecke der Anreihung auf dem Boden, wie in der 3D-Ansicht mit allen Gehäusen	Coin arrière gauche de la juxtaposition au sol, comme dans la vue 3D avec toutes les armoires	Esquina trasera izquierda de la alineación en el suelo, como en la vista 3D con todos los armarios
 Rear left corner of the room on the floor, as in the 3D view with all enclosures; the cabinets in it move with it	Hintere linke Ecke des Raums auf dem Boden, wie in der 3D-Ansicht mit allen Gehäusen; die Schaltschränke darin bewegen sich mit	Coin arrière gauche de la salle au sol, comme dans la vue 3D de toutes les enveloppes ; les armoires qu'elle contient suivent	Esquina trasera izquierda de la sala en el suelo, como en la vista 3D con todas las envolventes; los armarios que contiene se mueven con ella
+Reason for the change	Grund der Änderung	Motif de la modification	Motivo del cambio
 Reason: {}	Grund: {}	Raison : {}	Motivo: {}
 Reassign all cores	Alle Adern neu zuordnen	Réaffecter tous les conducteurs	Reasignar todos los conductores
 Reassign cores	Adern neu zuordnen	Réaffecter les conducteurs	Reasignar conductores
@@ -5378,6 +5383,7 @@ Walls	Wände	Parois	Paredes
 Walls and ceiling	Wände und Decke	Murs et plafond	Paredes y techo
 Walls inside the room: click their ends in the floor plan, every click starts the next one; both sides carry rails, ducts, devices, doors and windows	Wände innerhalb des Raums: im Grundriss ihre Enden anklicken, jeder Klick beginnt die nächste; beide Seiten tragen Tragschienen, Kabelkanäle, Geräte, Türen und Fenster	Murs à l'intérieur de la salle : cliquez sur leurs extrémités dans le plan, chaque clic commence le suivant ; les deux faces portent rails, goulottes, appareils, portes et fenêtres	Paredes dentro de la sala: haga clic en sus extremos en el plano, cada clic empieza la siguiente; ambas caras llevan carriles, canaletas, equipos, puertas y ventanas
 Walls, ceilings and doors seen from the outside in the 3D view of the panel layout	Wände, Decken und Türen, von außen gesehen, in der 3D-Ansicht des Schaltschrankaufbaus	Murs, plafonds et portes vus de l'extérieur dans la vue 3D de l'implantation d'armoire	Paredes, techos y puertas vistos desde fuera en la vista 3D del diseño del armario
+Watermark on draft pages	Wasserzeichen auf Entwurfsseiten	Filigrane sur les pages brouillon	Marca de agua en páginas en borrador
 Weather	Wetter	Météo	Tiempo
 Weather file …	Wetterdatei …	Fichier météo …	Archivo meteorológico …
 Web at cutouts	Steg an Ausschnitten	Âme aux découpes	Alma en los recortes

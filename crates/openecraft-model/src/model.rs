@@ -1267,6 +1267,9 @@ pub struct Page {
     /// check "Lines left by a move" lists those whose connection point is still open.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub moved_lines: Vec<MovedLine>,
+    /// The revisions the page was completed for, the latest last (roadmap F19.3).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub revision_data: Vec<revision::PageRevision>,
     /// The items of the page that belong to inactive options (roadmap 2.23): the lists above hold
     /// only what is in effect, so that no reader takes these by mistake
     /// ([`Page::switched_off_items`]).
@@ -1758,6 +1761,7 @@ impl Page {
             structure_boxes: Vec::new(),
             regions: Vec::new(),
             moved_lines: Vec::new(),
+            revision_data: Vec::new(),
             switched_off: Vec::new(),
             extra: Default::default(),
             disk: None,

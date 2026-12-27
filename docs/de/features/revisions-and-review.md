@@ -41,6 +41,17 @@ Seiten, die eine freigegebene aufbewahrt hat, gehen verloren, die Revision des P
 die letzte verbliebene freigegebene zurück und die Änderungen werden seit ihr markiert. Die Befehle
 sind `edit_revision` und `delete_revision`.
 
+**Entwurfsseiten**: Eine seit der letzten freigegebenen Revision geänderte Seite ist ein Entwurf, bis sie abgeschlossen wird.
+*Wasserzeichen auf Entwurfsseiten* im Bereich *Revisionen* schreibt ENTWURF quer über diese Seiten, auf dem Bildschirm und in
+den Exporten (vorgegeben aus). *Entwurfsseiten* listet sie auf: Geben Sie eine *Beschreibung* oder einen *Grund der Änderung*
+an und schließen Sie eine Seite oder alle ab. Die Seite behält dann den Revisionsindex, beide Texte, das Datum und den
+Benutzer, einen Eintrag je Revision. Eine abgeschlossene Seite, die wieder geändert wird, ist wieder ein Entwurf. Ein
+Schriftfeld zeigt die Daten des letzten Eintrags mit `{page.revision}`, `{page.revision.description}`,
+`{page.revision.reason}`, `{page.revision.date}` und `{page.revision.user}` und den höchsten Index aller Seiten mit
+`{revision.highest}`. Seiten werden abgeschlossen, bevor die Revision zur Prüfung eingereicht wird, und die Freigabe wartet
+nicht auf sie. Der Inhalt von Auswertungsseiten folgt aus dem Projekt und wird nicht betrachtet. Befehle: `page_revisions`
+listet die Seiten auf, `complete_pages` schließt sie ab, `set_revision_marking` mit `drafts` schaltet das Wasserzeichen.
+
 Eine Änderung, die freigegebene Seiten ändern würde (Umbenennen eines Geräts oder Kabels, einer
 Kennung der Struktur, eine Tabellenzelle, ein Symbol auf einer Seite, die Buchstabencodes), wird
 nicht einfach abgelehnt: Der Editor nennt die freigegebenen Seiten und bietet an, die nächste
@@ -58,6 +69,7 @@ Freigaben und sicherheitsrelevante Abnahmen bleiben einer Person vorbehalten. Ei
 bereitet sie vor und wird abgelehnt, wenn ein Schritt eine abschließen würde, gleich mit welchem Befehl:
 
 - eine Revision freigeben, eine freigegebene ändern oder löschen, Genehmigungen und Genehmiger;
+- Entwurfsseiten abschließen, ihre Revisionsdaten ändern und das Wasserzeichen der Entwurfsseiten ausschalten;
 - eine Meldung einer Sicherheitsprüfung akzeptieren (Sicherheitsfunktionen, Kurzschluss, Bemessungswerte der
   Sammelschienen und der Schaltgerätekombination);
 - Prüfer, die Antworten OK und Nicht OK, die Grenzwerte und die Unterschrift des Prüfprotokolls sowie jede Änderung

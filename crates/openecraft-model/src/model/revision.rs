@@ -48,6 +48,29 @@ pub struct Revision {
     pub project_snapshot: String,
 }
 
+/// A page completed for a revision (roadmap F19.3): what the title block shows of it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PageRevision {
+    /// The index of the revision the page is completed for.
+    pub index: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// Why the page was changed.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub reason: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub date: String,
+    /// Who completed the page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub user: String,
+    /// The fingerprint of the page as it was completed: with another content it is a draft again.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub content: u64,
+    #[serde(flatten, skip_serializing_if = "super::extra::Extra::is_empty")]
+    pub extra: super::extra::Extra,
+}
+
 pub(crate) fn is_released(s: &State) -> bool {
     *s == State::Released
 }

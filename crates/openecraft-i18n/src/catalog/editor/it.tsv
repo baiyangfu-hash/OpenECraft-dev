@@ -733,7 +733,6 @@ Cutting allowance per end	Maggiorazione di taglio per estremità
 Cycle time	Tempo di ciclo
 DC leads	Cavi DC
 DGP {}, {}	DGP {}, {}
-DRAFT	BOZZA
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	BOZZA, PER APPROVAZIONE e APPROVATO nella lingua corrente; nulla una volta rilasciato
 DWG import failed: {}	Importazione DWG non riuscita: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importato come pagina {}: {} elementi di disegno, {} testi

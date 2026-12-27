@@ -624,3 +624,31 @@ fn a_comparison_scheme_of_a_standard_decides() {
     let refused = run("set_comparison_scheme", json!({ "name": "Client", "remove": true })).unwrap_err();
     assert!(refused.starts_with("The comparison scheme Client comes from the standard acme"), "{refused}");
 }
+
+/// Roadmap F19.3: the pages changed since the release are listed and completed.
+#[test]
+fn draft_pages_are_listed_and_completed() {
+    use crate::builtin::step_testing::{setup, step};
+    use openecraft_core::revision;
+    let (p, mut prj) = setup();
+    revision::create(&mut prj, "A", "", "", "", false);
+    let pages = [prj.pages[0].id, prj.pages[1].id];
+    for page in &mut prj.pages[..2] {
+        page.description.push('!');
+    }
+    let names: Vec<String> = prj.pages[..2].iter().map(|pg| prj.page_full_name(pg)).collect();
+    let list = |prj: &openecraft_core::model::Project| p.run(p.command("page_revisions").unwrap(), &mut prj.clone(), &Default::default()).unwrap();
+    assert_eq!(list(&prj)["pages"].as_array().unwrap().iter().map(|x| (x["page"].as_str().unwrap(), x["draft"].as_bool().unwrap())).collect::<Vec<_>>(), [(names[0].as_str(), true), (names[1].as_str(), true)]);
+    let on = step(&p, &prj, "set_revision_marking", json!({ "drafts": true }), true, &[]);
+    assert!(on.revision_marking.drafts);
+    let one = step(&p, &on, "complete_pages", json!({ "pages": [names[1]], "reason": "Request 7", "date": "2026-12-27" }), true, &[pages[1]]);
+    assert_eq!(revision::pages::drafts(&one), [pages[0]]);
+    let answer = list(&one);
+    assert_eq!((answer["highest"].as_str(), answer["watermark"].as_bool()), (Some("B"), Some(true)));
+    assert_eq!((&answer["pages"][1]["draft"], &answer["pages"][1]["revisions"][0]["reason"]), (&json!(false), &json!("Request 7")));
+    let all = step(&p, &one, "complete_pages", json!({ "description": "Texts" }), true, &[pages[0]]);
+    assert!(revision::pages::drafts(&all).is_empty());
+    let run = |prj: &openecraft_core::model::Project, args: serde_json::Value| p.run(p.command("complete_pages").unwrap(), &mut prj.clone(), args.as_object().unwrap());
+    assert!(run(&all, json!({ "reason": "x" })).is_err(), "no draft is left");
+    assert!(run(&on, json!({})).is_err(), "without a reason");
+}

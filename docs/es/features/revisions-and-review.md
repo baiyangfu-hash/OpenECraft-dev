@@ -39,6 +39,17 @@ quita tanto un borrador como una revisión liberada tras preguntar: las páginas
 liberada se pierden, la revisión del proyecto vuelve a la última liberada que queda y los cambios
 se marcan desde ella. Los comandos son `edit_revision` y `delete_revision`.
 
+**Páginas en borrador**: una página cambiada desde la última revisión liberada es un borrador hasta que se completa. *Marca de
+agua en páginas en borrador* del panel *Revisiones* escribe BORRADOR a través de esas páginas, en pantalla y en las
+exportaciones (desactivada por defecto). *Páginas en borrador* las enumera: indique una *Descripción* o un *Motivo del cambio* y
+complete una página o todas. La página guarda entonces el índice de revisión, ambos textos, la fecha y el usuario, una entrada
+por revisión. Una página completada que se vuelve a cambiar es de nuevo un borrador. Un cajetín muestra los datos de la última
+entrada con `{page.revision}`, `{page.revision.description}`, `{page.revision.reason}`, `{page.revision.date}` y
+`{page.revision.user}`, y el índice más alto de todas las páginas con `{revision.highest}`. Las páginas se completan antes de
+enviar la revisión a comprobación, y la liberación no las espera. El contenido de las páginas de informe se deriva del proyecto
+y no se examina. Comandos: `page_revisions` enumera las páginas, `complete_pages` las completa, `set_revision_marking` con
+`drafts` activa o desactiva la marca de agua.
+
 Un cambio que modificaría páginas liberadas (renombrar un dispositivo o un cable, un
 identificador de la estructura, una celda de una tabla, un símbolo en una página, los códigos
 de letras) no se rechaza sin más: el editor indica qué páginas están liberadas y ofrece iniciar
@@ -56,6 +67,7 @@ Las liberaciones y las aprobaciones de seguridad corresponden a una persona. Un 
 se rechaza cuando un paso completaría una, sea cual sea el comando:
 
 - liberar una revisión, cambiar o eliminar una liberada, las aprobaciones y los aprobadores;
+- completar páginas en borrador, cambiar sus datos de revisión y desactivar la marca de agua de esas páginas;
 - aceptar un mensaje de una comprobación de seguridad (funciones de seguridad, cortocircuito, valores asignados de los
   embarrados y del conjunto);
 - el inspector, quien ensaya, las respuestas OK y No conforme, los límites y la firma del informe de inspección, y

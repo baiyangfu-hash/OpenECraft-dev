@@ -13,7 +13,7 @@ use crate::model::checks::{Accepted, AgentChange, AgentPolicy, CheckEntry, Check
 use crate::model::inspection::{Inspection, TestResult};
 use crate::model::revision::{Revision, State};
 use crate::model::safety::SafetyFunction;
-use crate::model::Project;
+use crate::model::{Page, Project};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -86,7 +86,7 @@ impl Maker<'_> {
 }
 
 /// The project fields that hold what the gate guards.
-const GUARDED: &[&str] = &["revisions", "workflow", "protection", "review", "check_settings", "electrical", "inspection", "info", "standards", "library_ids"];
+const GUARDED: &[&str] = &["revisions", "workflow", "protection", "review", "check_settings", "electrical", "inspection", "info", "standards", "library_ids", "revision_marking"];
 
 /// What of the guarded parts the ops of a step touch.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -94,6 +94,8 @@ pub struct Touched {
     fields: BTreeSet<&'static str>,
     /// Pages the step unlocks.
     unlocked: Vec<u64>,
+    /// Pages whose revision data the step writes, or that it adds with some.
+    completed: Vec<u64>,
     /// The page list is set whole (files that repeat ids): only the locks of the pages are compared.
     pages_replaced: bool,
 }
@@ -110,6 +112,8 @@ impl Touched {
                 }
                 Op::Typed(TypedOp::SetProp { object, prop: PropRef::PageLocked, after: Value::Flag(false), .. }) => t.unlocked.push(*object),
                 Op::Typed(TypedOp::Update { object, before: Object::Page(was), after: Object::Page(is), .. }) if was.locked && !is.locked => t.unlocked.push(*object),
+                Op::Typed(TypedOp::Update { object, before: Object::Page(was), after: Object::Page(is), .. }) if was.revision_data != is.revision_data => t.completed.push(*object),
+                Op::Typed(TypedOp::Create { object: Object::Page(is), .. }) if !is.revision_data.is_empty() => t.completed.push(is.id),
                 Op::Typed(_) => {}
                 // No step of a program: the project as a whole.
                 Op::Rebase(_) | Op::ReplaceProject => {
@@ -292,10 +296,11 @@ pub fn completed(before: &Project, after: &Project, touched: &Touched, own: bool
 /// All that [`completed`] looks for, one kind after another.
 fn signs<'a>(before: &'a Project, after: &'a Project, touched: &'a Touched, own: bool) -> impl Iterator<Item = Sign> + 'a {
     let written = ["revisions", "workflow", "review", "info"].iter().any(|f| touched.has(f));
-    let kinds: [Box<dyn FnOnce() -> Option<Sign> + 'a>; 6] = [
+    let kinds: [Box<dyn FnOnce() -> Option<Sign> + 'a>; 7] = [
         Box::new(|| policy(before, after)),
         Box::new(move || if written { revisions(before, after) } else { None }),
         Box::new(|| unlocked(before, after, touched)),
+        Box::new(move || page_revisions(before, after, touched, own)),
         Box::new(move || if own { None } else { unprotected(before, after) }),
         Box::new(|| accepted(before, after)),
         Box::new(|| inspected(&before.inspection, &after.inspection)),
@@ -429,6 +434,25 @@ fn unlocked(before: &Project, after: &Project, touched: &Touched) -> Option<Sign
     }
     let names = after.pages.iter().filter(|p| pages.contains(&p.id)).map(|p| tr_fmt!("Unlock page {}", p.name)).collect();
     sign(tr("Released pages are unlocked by a person, or by starting the next revision"), names)
+}
+
+/// Pages completed for a revision, or their data changed, and the watermark of the others switched off.
+fn page_revisions(before: &Project, after: &Project, touched: &Touched, own: bool) -> Option<Sign> {
+    let mut what = Vec::new();
+    if before.revision_marking.drafts && !after.revision_marking.drafts {
+        what.push(tr("Switch the watermark of draft pages off").to_string());
+    }
+    if touched.pages_replaced || !touched.completed.is_empty() {
+        let was: BTreeMap<u64, &[crate::revision::PageRevision]> = before.pages.iter().map(|p| (p.id, p.revision_data.as_slice())).collect();
+        // A page a program adds may bring data, but none that makes it a completed one.
+        let differs = |p: &Page| match was.get(&p.id) {
+            Some(w) => *w != p.revision_data.as_slice(),
+            None => !own && crate::revision::pages::carries_completion(p),
+        };
+        let changed = after.pages.iter().filter(|p| (touched.pages_replaced || touched.completed.contains(&p.id)) && differs(p));
+        what.extend(changed.map(|p| tr_fmt!("Complete page {} for revision {}", p.name, p.revision_data.last().map_or("", |r| r.index.as_str()))));
+    }
+    if what.is_empty() { None } else { sign(tr("Pages are completed for a revision by a person: in the Revisions pane of the editor"), what) }
 }
 
 fn unprotected(before: &Project, after: &Project) -> Option<Sign> {

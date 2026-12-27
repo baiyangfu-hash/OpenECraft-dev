@@ -187,6 +187,7 @@ Cut threads on the machine	Tee kierteet koneella
 Cutout	Aukko
 Cutouts	Aukot
 DCavg (%)	DCavg (%)
+DRAFT	LUONNOS
 DWG drawing	DWG-piirustus
 DXF drawing	DXF-piirustus
 Dark	Tumma
@@ -578,6 +579,7 @@ No protection {}	Ei suojausta {}
 No protective measure of its own	Ei omaa suojausta
 No report block named {}	Ei raporttilohkoa nimeltä {}
 No report block {}	Ei raporttilohkoa {}
+No revision is released yet	Yhtään revisiota ei ole vielä julkaistu
 No revision {}	Ei revisiota {}
 No room named {}	Ei tilaa nimeltä {}
 No routed wire {} – {}	Ei reititettyä johtoa {} – {}

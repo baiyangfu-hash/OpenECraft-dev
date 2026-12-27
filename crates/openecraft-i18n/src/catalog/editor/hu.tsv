@@ -734,7 +734,6 @@ Cutting allowance per end	Vágási ráhagyás végenként
 Cycle time	Ciklusidő
 DC leads	DC vezetékek
 DGP {}, {}	DGP {}, {}
-DRAFT	TERVEZET
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	TERVEZET, JÓVÁHAGYÁSRA és JÓVÁHAGYVA az aktuális nyelven; kiadás után semmi
 DWG import failed: {}	A DWG-importálás sikertelen: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importálva {} oldalként: {} rajzelem, {} szöveg

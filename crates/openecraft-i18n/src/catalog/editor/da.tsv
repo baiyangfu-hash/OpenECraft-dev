@@ -733,7 +733,6 @@ Cutting allowance per end	Skæretillæg pr. ende
 Cycle time	Cyklustid
 DC leads	DC-ledninger
 DGP {}, {}	DGP {}, {}
-DRAFT	UDKAST
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	UDKAST, TIL GODKENDELSE og GODKENDT på det aktuelle sprog; intet når det er frigivet
 DWG import failed: {}	DWG-import mislykkedes: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importeret som side {}: {} tegneelementer, {} tekster

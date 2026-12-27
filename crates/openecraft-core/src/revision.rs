@@ -19,7 +19,9 @@ use crate::model::symlib::SymbolList;
 use crate::netlist::Connection;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, Weak};
-pub use crate::model::revision::{Revision, Snapshot, State, Workflow};
+pub use crate::model::revision::{PageRevision, Revision, Snapshot, State, Workflow};
+
+pub mod pages;
 
 /// Status of a revision.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

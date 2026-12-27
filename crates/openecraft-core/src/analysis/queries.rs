@@ -616,6 +616,11 @@ impl PanelQueries {
         crate::revision::marked_index(prj).map(|i| self.changes_since(prj, i)).unwrap_or_default()
     }
 
+    /// [`crate::revision::pages::drafts`] of the project last synced.
+    pub fn drafts(&self, prj: &Project) -> Vec<u64> {
+        crate::revision::last_released_index(prj).map(|i| crate::revision::pages::among(prj, &self.changes_since(prj, i))).unwrap_or_default()
+    }
+
     /// [`crate::revision::pending_since`] revision `i` of the project last synced.
     pub fn changes_since(&self, prj: &Project, i: usize) -> Vec<PageChanges> {
         match self.db.get(&PENDING, i as u64) {

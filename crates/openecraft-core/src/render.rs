@@ -193,6 +193,9 @@ fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
     if !opts.hide_frame {
         draw_frame(d, prj, page_i);
         crate::forms::draw_stamp(d, prj, page_i);
+        if prj.revision_marking.drafts && an.drafts.contains(&page.id) {
+            crate::forms::draw_draft_mark(d, prj, page_i);
+        }
     }
     let frame = crate::frame::of_page(prj, page_i);
     match page.kind {
