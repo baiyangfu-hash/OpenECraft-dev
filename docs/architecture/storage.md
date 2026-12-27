@@ -303,6 +303,10 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   commit of an older folder writes the files. Older builds refuse a folder of layout 29 by its layout; an archive of it
   names its standards in the manifest of the folder too, and the archive version rises to 20, because a build before would read it
   without these items.
+- Twelfth slice (folder layout 30): the comparison schemes (`Project::comparison_schemes`, roadmap 2.25) are the kind
+  `comparison_scheme`, keyed by their names, taken out of the index (`comparison_schemes`). No earlier version knew
+  them: the first save or commit of an older folder only raises its layout, and the mark of the index stays
+  `"library": 2`. Older builds refuse a folder of layout 30 by its layout and an archive of it by the archive version 21.
 - Symbols of the other standards (folder layout 30, plan 3.6 PR 8): files `library/<standard>/symbol/<stem>.json`. A build
   before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
   the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
