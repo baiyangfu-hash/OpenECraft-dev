@@ -3861,3 +3861,14 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 튜브 / 배관 목록
 🔎 Data portal	🔎 데이터 포털
 🗄 Parts database	🗄 부품 데이터베이스
+Legend numbers	범례 번호
+Legend number	범례 번호
+counted	자동
+Start value	시작 값
+Row by row	행별
+Column by column	열별
+By device tag	장치 태그순
+Same number for the same part	같은 부품에 같은 번호
+Number the legend	범례에 번호 매기기
+Items numbered: {}	번호를 매긴 항목: {}
+Remove the numbers	번호 제거

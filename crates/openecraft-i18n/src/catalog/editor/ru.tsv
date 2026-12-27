@@ -3986,3 +3986,14 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Список труб / трубок
 🔎 Data portal	🔎 Портал данных
 🗄 Parts database	🗄 База данных изделий
+Legend numbers	Номера легенды
+Legend number	Номер легенды
+counted	по счёту
+Start value	Начальное значение
+Row by row	Ряд за рядом
+Column by column	Столбец за столбцом
+By device tag	По обозначению устройства
+Same number for the same part	Одинаковый номер для одного изделия
+Number the legend	Пронумеровать легенду
+Items numbered: {}	Пронумеровано элементов: {}
+Remove the numbers	Удалить номера

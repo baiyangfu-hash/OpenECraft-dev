@@ -3866,3 +3866,14 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
+Legend numbers	凡例番号
+Legend number	凡例番号
+counted	自動
+Start value	開始値
+Row by row	行ごと
+Column by column	列ごと
+By device tag	機器タグ順
+Same number for the same part	同じ部品には同じ番号
+Number the legend	凡例に番号を付ける
+Items numbered: {}	番号を付けた項目: {}
+Remove the numbers	番号を削除

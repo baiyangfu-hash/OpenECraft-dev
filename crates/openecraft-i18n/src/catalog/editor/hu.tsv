@@ -3994,3 +3994,14 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Cső- / tömlőanyag-lista
 🔎 Data portal	🔎 Adatportál
 🗄 Parts database	🗄 Alkatrész-adatbázis
+Legend numbers	Jelmagyarázat számai
+Legend number	Jelmagyarázat száma
+counted	számolt
+Start value	Kezdőérték
+Row by row	Sorról sorra
+Column by column	Oszlopról oszlopra
+By device tag	Készülékjelölés szerint
+Same number for the same part	Azonos szám az azonos cikkhez
+Number the legend	Jelmagyarázat számozása
+Items numbered: {}	Számozott elemek: {}
+Remove the numbers	Számok eltávolítása

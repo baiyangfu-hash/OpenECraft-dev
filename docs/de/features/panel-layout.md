@@ -210,6 +210,15 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Die Schaltschranklegende listet nach den Betriebsmitteln jede Schiene, jeden Kanal
   und jedes Sammelschienensystem mit Artikelnummer, Querschnitt (Breite × Höhe) und
   Zuschnittlänge auf.
+- Positionsnummern der Legende: Die Elemente zählen ab 1, bis Nummern vergeben sind.
+  *Legendennummern* in den Eigenschaften eines Gehäuses nummeriert seine Geräte, Schienen,
+  Kanäle und Sammelschienensysteme ab einem Startwert in Schritten, Reihe für Reihe, Spalte
+  für Spalte oder nach Betriebsmittelkennzeichen, und gibt auf Wunsch gleichen Artikeln eine
+  Nummer; *Legendennummer* in den Eigenschaften eines Elements ändert eine einzelne. Die
+  Nummern bleiben, wenn Elemente verschoben werden oder dazukommen (ein neues bekommt die
+  nächste), und die Aufbauplanseiten nennen die Geräte, deren Kennzeichen nicht passt, mit
+  derselben Nummer wie die Schaltschranklegende. Befehle: `number_panel_legend`,
+  `set_panel_item` mit `legend_number`.
 - Eine Aufbauplanseite kann eine Fläche allein zeigen (`set_page --mounting_face door`,
   `all` wieder alle Flächen): nur den Teil der Fläche, den ihre Betriebsmittel
   einnehmen, mit 40 mm Rand, gestrichelt und im größeren Maßstab, der passt, und unter

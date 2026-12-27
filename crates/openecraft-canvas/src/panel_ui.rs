@@ -35,6 +35,7 @@ mod cross;
 pub(crate) mod faces3d;
 mod gpu3d;
 mod instancing;
+mod legend_ui;
 mod grips_ui;
 mod hand_ui;
 mod text_mode;
@@ -778,6 +779,8 @@ pub struct PanelUi {
     /// View the 3D camera glides to, and the camera as this frame left it.
     cam_goal: Option<(Orbit, Orbit)>,
     device_filter: String,
+    /// How the legend of an enclosure is numbered anew.
+    numbering: panel::legend::Numbering,
     new_enclosure: Option<new_enclosure::NewEnclosure>,
     /// The search of the last new enclosure dialog, kept for the next one.
     enclosure_filter: Option<parts::EnclosureFilter>,
@@ -1058,6 +1061,7 @@ impl Default for PanelUi {
             cam: None,
             cam_goal: None,
             device_filter: String::new(),
+            numbering: Default::default(),
             new_enclosure: None,
             enclosure_filter: None,
             fetch_part: None,
@@ -2328,6 +2332,12 @@ impl PanelUi {
                     }
                     ui.end_row();
                 }
+                if panel::legend::listed(&it) {
+                    ui.label(tr("Legend number"));
+                    ui.add(egui::DragValue::new(&mut it.legend_number).speed(0.1).range(0..=99_999).custom_formatter(|n, _| if n == 0.0 { tr("counted").into() } else { format!("{n:.0}") }))
+                        .on_hover_text(tr("Position number in the panel legend and on the mounting layout pages; 0: counted"));
+                    ui.end_row();
+                }
                 if it.kind != ItemKind::Cutout {
                     ui.label(tr("Fastening"));
                     let resolved = Fastening::resolve(&PanelItem { fastening: Fastening::Auto, ..it.clone() }, part.as_ref());
@@ -2613,6 +2623,7 @@ impl PanelUi {
                 }
             });
         });
+        self.legend_section(ui, prj, ei);
         self.planes_section(ui, prj, ei);
         self.lineup_section(ui, prj, ei);
         self.routing_section(ui, prj, an, ei);

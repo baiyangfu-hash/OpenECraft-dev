@@ -5684,3 +5684,24 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Rohr- / Schlauchmaterialliste	📊 Liste des tubes / tuyauteries	📊 Lista de tubos / tuberías
 🔎 Data portal	🔎 Data Portal	🔎 Portail de données	🔎 Portal de datos
 🗄 Parts database	🗄 Artikeldatenbank	🗄 Base d'articles	🗄 Base de datos de artículos
+Legend numbers	Legendennummern	Numéros de légende	Números de leyenda
+Legend number	Legendennummer	Numéro de légende	Número de leyenda
+counted	gezählt	compté	contado
+Position number in the panel legend and on the mounting layout pages; 0: counted	Positionsnummer in der Schaltschranklegende und auf den Montageplanseiten; 0: gezählt	Numéro de position dans la légende de l'armoire et sur les pages d'implantation ; 0 : compté	Número de posición en la leyenda del armario y en las páginas de distribución de montaje; 0: contado
+Start value	Startwert	Valeur de départ	Valor inicial
+Row by row	Reihe für Reihe	Rangée par rangée	Fila por fila
+Column by column	Spalte für Spalte	Colonne par colonne	Columna por columna
+By device tag	Nach Betriebsmittelkennzeichen	Par repère d'appareil	Por identificador de aparato
+Same number for the same part	Gleiche Nummer für gleichen Artikel	Même numéro pour le même article	Mismo número para el mismo artículo
+Number the legend	Legende nummerieren	Numéroter la légende	Numerar la leyenda
+Numbers the devices, rails, cable ducts and busbars anew; the panel legend and the mounting layout pages show the numbers	Nummeriert Geräte, Schienen, Kabelkanäle und Sammelschienen neu; die Schaltschranklegende und die Montageplanseiten zeigen die Nummern	Renumérote les appareils, rails, goulottes et jeux de barres ; la légende de l'armoire et les pages d'implantation montrent les numéros	Numera de nuevo los aparatos, carriles, canaletas y barras; la leyenda del armario y las páginas de distribución de montaje muestran los números
+Items numbered: {}	Nummerierte Elemente: {}	Éléments numérotés : {}	Elementos numerados: {}
+Remove the numbers	Nummern entfernen	Retirer les numéros	Quitar los números
+The legend counts its items again	Die Legende zählt ihre Elemente wieder	La légende compte de nouveau ses éléments	La leyenda vuelve a contar sus elementos
+Position number in the legend; 0: counted	Positionsnummer in der Legende; 0: gezählt	Numéro de position dans la légende ; 0 : compté	Número de posición en la leyenda; 0: contado
+Numbers the items of the legend of an enclosure (devices, rails, cable ducts and busbars) anew and stores the numbers: the panel legend and the mounting layout pages show them	Nummeriert die Elemente der Legende eines Gehäuses (Geräte, Schienen, Kabelkanäle und Sammelschienen) neu und speichert die Nummern: Die Schaltschranklegende und die Montageplanseiten zeigen sie	Renumérote les éléments de la légende d'une armoire (appareils, rails, goulottes et jeux de barres) et enregistre les numéros : la légende de l'armoire et les pages d'implantation les montrent	Numera de nuevo los elementos de la leyenda de un armario (aparatos, carriles, canaletas y barras) y guarda los números: la leyenda del armario y las páginas de distribución de montaje los muestran
+First number (1 by default)	Erste Nummer (Vorgabe 1)	Premier numéro (1 par défaut)	Primer número (1 de forma predeterminada)
+Step from one number to the next (1 by default)	Schritt von einer Nummer zur nächsten (Vorgabe 1)	Pas d'un numéro au suivant (1 par défaut)	Paso de un número al siguiente (1 de forma predeterminada)
+rows (row by row from the top, default), columns (column by column from the left) or tag (by device tag)	rows (Reihe für Reihe von oben, Vorgabe), columns (Spalte für Spalte von links) oder tag (nach Betriebsmittelkennzeichen)	rows (rangée par rangée depuis le haut, par défaut), columns (colonne par colonne depuis la gauche) ou tag (par repère d'appareil)	rows (fila por fila desde arriba, predeterminado), columns (columna por columna desde la izquierda) o tag (por identificador de aparato)
+Items of the same part get the same number	Elemente desselben Artikels bekommen dieselbe Nummer	Les éléments du même article reçoivent le même numéro	Los elementos del mismo artículo reciben el mismo número
+Take the numbers away: the legend counts its items again	Nummern entfernen: Die Legende zählt ihre Elemente wieder	Retirer les numéros : la légende compte de nouveau ses éléments	Quitar los números: la leyenda vuelve a contar sus elementos
