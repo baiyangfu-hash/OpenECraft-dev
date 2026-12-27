@@ -1615,9 +1615,13 @@ impl PanelUi {
         if matches!(t, Tool::Plane(_)) {
             return !self.in_room;
         }
-        // Routing paths and reservations are drawn over the mounting plate.
-        if matches!(t, Tool::RoutingPath | Tool::Reservation) {
+        // Reservations are drawn over the mounting plate, routing paths on the inside of
+        // the door, the walls and the mounting planes too.
+        if *t == Tool::Reservation {
             return self.face == Face::Plate;
+        }
+        if *t == Tool::RoutingPath {
+            return self.face == Face::Plate || (!self.in_room && (self.face != Face::Door || self.door_inside));
         }
         if matches!(t, Tool::Walls | Tool::InnerWalls | Tool::Opening(_)) {
             return self.in_room;
@@ -2382,6 +2386,12 @@ impl PanelUi {
                     ui.end_row();
                 }
                 if it.kind == ItemKind::Duct {
+                    ui.label("");
+                    ui.checkbox(&mut it.closed, tr("Closed: nothing is routed along it"));
+                    ui.end_row();
+                    ui.label("");
+                    ui.checkbox(&mut it.preferred, tr("Preferred: the routing takes a longer way along it"));
+                    ui.end_row();
                     let limit = prj.layout.duct_fill_limit;
                     match an.duct_fill.iter().find(|f| f.enclosure == ei && f.duct == it.id) {
                         Some(f) => {
@@ -4955,6 +4965,8 @@ impl PanelUi {
             self.draw_rule_pick(&painter, prj, ei, plate, &to_screen);
         } else if self.in_room {
             self.draw_pipe_runs(&painter, prj, ei, &to_screen);
+        } else if self.face != Face::Door || self.door_inside {
+            self.draw_routing_paths(&painter, e, &to_screen);
         }
         if self.routes_on_face(prj, ei) {
             self.draw_routes_2d(&painter, prj, an, ei, &to_screen);
