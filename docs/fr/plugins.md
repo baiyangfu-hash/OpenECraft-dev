@@ -819,6 +819,10 @@ d'un symbole placé, `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `graphi
 conditions d'un symbole utilisateur ; les deux refusent de retirer un point de connexion qui a un fil.
 La vérification `symbol_inputs` signale les valeurs manquantes ou fausses et les conditions qui ne
 fonctionnent pas.
+Les variantes dessinées sont l'entrée de texte `variant` avec les lettres `A` à `H` ; leurs éléments
+ont la condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
+`mirror`) en copie une, `remove_symbol_variant` (`symbol`, `variant`) en supprime une ;
+`user:lamp?variant=B` la place.
 La propriété de page `page.explicit_wire_junctions` rend non conducteurs les croisements
 d'une extrémité avec l'intérieur d'un fil, sauf si une jonction les relie, et les ports
 d'appareil ne se connectent qu'aux extrémités de fil dessinées. Les rattachements internes
@@ -1031,7 +1035,9 @@ touche. `number_cables` donne aux câbles de nouveaux repères dans l'ordre du d
 `manual_first`, `by_ends`, `cables`, `dry_run`). `cable_selection` montre et règle la liste de présélection du projet (`list` d'objets avec `part`
 et `max_voltage`, `spares`, `spares_from`), que `select_line` prend aussi ; `select_cable_parts` y choisit les articles
 des câbles générés (`cables`, `manual` : aussi ceux créés à la main, `dry_run`) et nomme dans `not_verified` ce qui n'a
-pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `reassign_cores` place les liaisons d'un câble sur
+pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `cable_end_rules` montre et définit les règles qui disent quelle
+extrémité d'un câble est sa source (`rules` : objets avec `by`, l'un de `terminal`, `structure`, `letters` et `tag`, `letters` et
+`end` ; `default`) ; `set_cable` avec `exchange_ends` retourne un câble, et `list_cables` donne les appareils à `source` et `target`. `reassign_cores` place les liaisons d'un câble sur
 des conducteurs de leur type, couleur et section (`all`, `dry_run`) et nomme dans `not_fitting` celles auxquelles aucun
 ne convient. `generate_lines` numérote et
 choisit dans la même étape avec `number` et `select`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs

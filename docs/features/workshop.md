@@ -17,6 +17,20 @@ schematic after they were wired are flagged by the check. The web build opens th
 assistant directly with `…/#wiring` (desktop: `--wiring`), which makes a tablet in
 the workshop a cheap wiring station; checklist with state as CSV.
 
+A wire can also be connected **one end after the other**: the buttons with the two
+connection points mark one end, the second one makes the wire wired; until then it counts
+half in the progress. *Lock* keeps a wire from being wired for now, with the reason in the
+note; a locked wire is passed over and only *Reset* opens it again. The filter *Changed*
+shows the wires changed since they were wired and those no longer in the project. The
+command is `mark_wire` with the state `from`, `to` or `locked`.
+
+**Check:** the tab *Check* walks the wired wires: *Correct* or *Wrong* (with what is to be
+corrected in the note), filtered by *To be checked*, *Checked* and *Correction required*. Who
+checked a wire and when is kept with it. A wrong wire is to do again in *Wiring* and a finding
+of the project check; wired once more, or changed in the schematic, it is to be checked again.
+Programs and AI agents may check too, always under their own name (`check_wire`), unless
+*Check settings › Programs and AI agents* leaves it to a person.
+
 ## Mounting assistant
 
 **Mounting assistant** (in the spirit of EPLAN Smart Mounting): the *Mounting* switch
