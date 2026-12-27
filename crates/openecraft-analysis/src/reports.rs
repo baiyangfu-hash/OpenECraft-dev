@@ -1136,6 +1136,7 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
                 }
                 ElementKind::EndBracket => t.push(accessory(tr("End bracket")), None),
                 ElementKind::EndPlate => t.push(accessory(tr("End plate")), None),
+                ElementKind::Accessory(_) => t.push(accessory(tr("Accessory")), None),
             }
         }
         // Jumpers: part, length and the teeth to break off.
