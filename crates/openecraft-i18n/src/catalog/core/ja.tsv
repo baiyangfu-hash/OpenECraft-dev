@@ -121,6 +121,7 @@ An option cannot hide all pages	オプションですべてのページを非表
 Analog input module	アナログ入力モジュール
 Analog output module	アナログ出力モジュール
 Analysis	分析
+Another program changed library items of the master library during the send: the contents before that are in {}	送信中に別のプログラムがマスターライブラリの項目を変更しました。変更前の内容は {} にあります
 Another section here has this number	ここにある別のセクションがこの番号を使っています
 Antenna outlet	アンテナコンセント
 Anticlockwise	反時計回り

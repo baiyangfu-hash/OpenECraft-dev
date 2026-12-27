@@ -202,6 +202,7 @@ Analog input module	Analogiatulomoduuli
 Analog output module	Analogialähtömoduuli
 Analysis	Analyysi
 Another drawing of {} needs its connection points: the same designations in the same places	Toinen kohteen {} piirustus tarvitsee sen liitäntäpisteet: samat merkinnät samoissa paikoissa
+Another program changed library items of the master library during the send: the contents before that are in {}	Toinen ohjelma muutti pääkirjaston kohteita lähetyksen aikana: aiempi sisältö on kohteessa {}
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Toisella ohjelmalla, jossa projekti on auki, on toimintolokissa muutoksia, jotka eivät ole vielä tiedostoissa: ne jätetään sille
 Another section here has this number	Toisella osiolla tässä on jo tämä numero
 Antenna outlet	Antennirasia
