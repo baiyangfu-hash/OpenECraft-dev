@@ -379,7 +379,7 @@ impl App {
 
     /// The device whose places *Go to* lists: that of the item picked in the panel layout while it is the document
     /// worked in, otherwise the one selected on the page.
-    fn go_to_tag(&self) -> Option<String> {
+    pub(super) fn go_to_tag(&self) -> Option<String> {
         if self.active_doc != Pane::LayoutView {
             return self.selected_tag();
         }
@@ -401,10 +401,16 @@ impl App {
             let page = self.session.page;
             self.session.prj.pages.get(page).and_then(|p| p.symbols.iter().find(|s| s.tag == tag && self.editor.selection.contains(&s.id))).map(|s| Target::Page { page, id: s.id })
         };
-        match go_to_ui::go_to_menu(ui, &self.session.prj, &tag, here) {
-            Some(Target::Page { page, id }) => self.goto(page, id),
-            Some(Target::Layout { enclosure, id, three_d }) => self.focus_item(enclosure, id, three_d),
-            None => {}
+        if let Some(target) = go_to_ui::go_to_menu(ui, &self.session.prj, &tag, here) {
+            self.go_to(target);
+        }
+    }
+
+    pub(super) fn go_to(&mut self, target: openecraft_panes::app::go_to_ui::Target) {
+        use openecraft_panes::app::go_to_ui::Target;
+        match target {
+            Target::Page { page, id } => self.goto(page, id),
+            Target::Layout { enclosure, id, three_d } => self.show_layout_item(enclosure, id, three_d),
         }
     }
 

@@ -22,3 +22,17 @@ fn every_place_of_a_device_has_an_entry_that_leads_there() {
     assert_eq!(texts.len(), all.len(), "told apart: {texts:?}");
     assert!(entries(&prj, "-NOPE1").is_empty());
 }
+
+#[test]
+fn a_click_on_an_entry_gives_its_place() {
+    use crate::app::testkit::{click, frame};
+    let prj = openecraft_core::sample::demo_project();
+    let ctx = egui::Context::default();
+    let mut draw = |ui: &mut egui::Ui| go_to_menu(ui, &prj, "-K1", None);
+    let all = entries(&prj, "-K1");
+    assert!(all.len() > 1);
+    assert_eq!(frame(&ctx, Vec::new(), &mut draw).0, None);
+    for (text, target) in &all {
+        assert_eq!(click(&ctx, text, egui::Modifiers::NONE, &mut draw), Some(*target), "{text}");
+    }
+}
