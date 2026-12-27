@@ -50,7 +50,8 @@ fn the_lines_keep_the_devices_they_say() {
     let kept = |lines: Vec<Criterion>, any| {
         let def = ViewDef { name: "x".into(), root: ReportRoot::Device, filter: Criteria { lines, any }.expression(), ..Default::default() };
         let found = rows(&prj, &Index::build(&prj), &def).unwrap();
-        assert_eq!(found.error, None, "{}", def.filter);
+        // Only a comparison may meet a value it cannot read, which is told.
+        assert!(found.error.is_none() || def.filter.contains(" > "), "{}: {:?}", def.filter, found.error);
         found.rows.iter().map(|r| match &r.object {
             openecraft_core::properties::Object::Device(tag) => tag.clone(),
             o => format!("{o:?}"),
@@ -63,6 +64,7 @@ fn the_lines_keep_the_devices_they_say() {
     assert_eq!(kept(vec![not], false).len(), everything - 1);
     assert_eq!(kept(vec![line("device.tag", Operator::Is, "-K1"), line("device.tag", Operator::Is, "-Q1")], true).len(), 2);
     assert_eq!(kept(vec![line("device.tag", Operator::Contains, "K"), line("device.rated_voltage", Operator::Less, "50 V")], false), ["-K1"]);
-    // Devices without the value are not compared.
-    assert!(kept(vec![line("device.rated_voltage", Operator::Greater, "50 V")], false).contains(&"-Q1".to_string()));
+    // Devices without the value, or with a range of a data sheet, do not count as greater.
+    let greater = kept(vec![line("device.rated_voltage", Operator::Greater, "50 V")], false);
+    assert!(greater.contains(&"-Q1".to_string()) && !greater.contains(&"-K1".to_string()) && greater.len() < everything);
 }
