@@ -297,7 +297,7 @@ fn question(before: &Project, after: &Project, judged: &Judged, found: &[(String
         what.push(report_text(after));
     }
     if stops.iter().any(|s| s.releases) {
-        what.extend(weak_checks(after, &crate::analysis::Analysis::build(after)).iter().map(Weak::text));
+        what.extend(weak_checks(after).iter().map(Weak::text));
         // Of the project before: with the release in it, all of them would count as seen.
         what.extend(changes_shown(before));
         let made = judged.records.iter().map(|c| AgentChange { by: maker.label(), date: maker.date.to_string(), ..c.clone() });
@@ -1015,53 +1015,59 @@ pub fn changes_since_release(prj: &Project) -> Vec<NetChange<'_>> {
 pub struct Weak {
     pub check: &'static str,
     pub off: bool,
-    /// How many of its findings are hidden or lowered.
-    pub findings: usize,
+    /// How many of its findings are hidden or lowered; none: not counted yet ([`weakened_checks`]).
+    pub findings: Option<usize>,
 }
 
 impl Weak {
     pub fn text(&self) -> String {
-        if self.off {
-            tr_fmt!("The safety check {} is switched off: {} findings are not shown", self.check, self.findings)
-        } else {
-            tr_fmt!("The settings hide or lower {} findings of the safety check {}", self.findings, self.check)
+        match (self.off, self.findings) {
+            (true, Some(n)) => tr_fmt!("The safety check {} is switched off: {} findings are not shown", self.check, n),
+            (true, None) => tr_fmt!("The safety check {} is switched off, its findings are being counted", self.check),
+            (false, Some(n)) => tr_fmt!("The settings hide or lower {} findings of the safety check {}", n, self.check),
+            (false, None) => tr_fmt!("The settings hide or lower findings of the safety check {}, they are being counted", self.check),
         }
     }
 }
 
-/// The safety checks that are off or lowered in `prj`, whoever set it and whenever. It runs the checks concerned, none
-/// where nothing is off or lowered: for a view that shows it, once per change of the project.
-pub fn weak_checks(prj: &Project, an: &crate::analysis::Analysis) -> Vec<Weak> {
+/// The safety checks the settings of `prj` switch off or lower, without their findings: known at once.
+pub fn weakened_checks(prj: &Project) -> Vec<Weak> {
     let s = prj.checks();
     let runs = |check: &str| s.is_enabled(check) && s.keeps_trade(SAFETY_TRADE);
-    let lowers = |check: &str| !runs(check) || s.scheme.is_some_and(|a| a.checks.get(check).is_some_and(|e| e.severity.is_some())) || s.message_levels().keys().any(|k| check_of(k) == check);
-    let count = |check: &'static str| {
+    let lowers = |check: &str| s.scheme.is_some_and(|a| a.checks.get(check).is_some_and(|e| e.severity.is_some())) || s.message_levels().keys().any(|k| check_of(k) == check);
+    SAFETY_CHECKS.iter().map(|check| Weak { check, off: !runs(check), findings: None }).filter(|w| w.off || lowers(w.check)).collect()
+}
+
+/// The safety checks that are off or lowered in `prj`, whoever set it and whenever, with their findings. It runs the checks
+/// concerned, none where nothing is off or lowered: seconds on thousands of pages, so a view counts in a job.
+pub fn weak_checks(prj: &Project) -> Vec<Weak> {
+    let weakened = weakened_checks(prj);
+    if weakened.is_empty() {
+        return Vec::new();
+    }
+    let s = prj.checks();
+    let nl = crate::netlist::Netlist::build(prj, true);
+    let conns = crate::netlist::connections(prj, &nl, &crate::netlist::Netlist::build(prj, false));
+    let count = |Weak { check, off, .. }: Weak| {
         let weaker = |i: Issue| {
             let i = Issue { check: check.into(), ..i };
-            !runs(check) || match s.level(&i.code()) {
+            off || match s.level(&i.code()) {
                 Some(Level::Off) => true,
                 Some(Level::Info) => i.severity != Severity::Info,
                 Some(Level::Warning) => i.severity == Severity::Error,
                 Some(Level::Error) | None => false,
             }
         };
-        Weak { check, off: !runs(check), findings: findings(check, prj, an).into_iter().filter(|i| weaker(i.clone())).count() }
+        Weak { check, off, findings: Some(findings(check, prj, &nl, &conns).into_iter().filter(|i| weaker(i.clone())).count()) }
     };
-    SAFETY_CHECKS.iter().filter(|c| lowers(c)).map(|c| count(c)).filter(|w| w.off || w.findings > 0).collect()
-}
-
-/// What a person sees before a release, wherever they release: the safety checks off or lowered now, then what programs
-/// changed since the last release.
-pub fn release_notice(prj: &Project, an: &crate::analysis::Analysis) -> Vec<String> {
-    let mut out: Vec<String> = weak_checks(prj, an).iter().map(Weak::text).collect();
-    out.extend(changes_shown(prj));
-    out
+    weakened.into_iter().map(count).filter(|w| w.off || w.findings != Some(0)).collect()
 }
 
 /// The most changes shown one by one before a release; those of the safety checks come first.
 pub const SHOWN: usize = 100;
 
-fn changes_shown(prj: &Project) -> Vec<String> {
+/// What programs changed since the last release, as shown before the next one.
+pub fn changes_shown(prj: &Project) -> Vec<String> {
     let changes = changes_since_release(prj);
     let mut out: Vec<String> = changes.iter().take(SHOWN).map(|n| change_text(&n.net)).collect();
     if changes.len() > SHOWN {
@@ -1076,8 +1082,7 @@ pub fn changed_outside(scheme: &str) -> String {
 }
 
 /// What the safety check `check` finds, whatever the check settings say.
-fn findings(check: &str, prj: &Project, an: &crate::analysis::Analysis) -> Vec<crate::issue::Issue> {
-    let (nl, conns) = (&an.netlist, an.connections.as_slice());
+fn findings(check: &str, prj: &Project, nl: &crate::netlist::Netlist, conns: &[crate::netlist::Connection]) -> Vec<crate::issue::Issue> {
     match check {
         "safety" => crate::safety::problems(prj),
         "short_circuit" => crate::shortcircuit::problems(prj, nl, conns),

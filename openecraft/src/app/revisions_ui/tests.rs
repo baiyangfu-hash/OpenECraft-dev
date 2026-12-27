@@ -296,3 +296,32 @@ fn the_pane_always_shows_a_safety_check_that_is_off() {
     assert!(shown.iter().any(|t| t.contains("safety check safety is switched off")), "{shown:?}");
     assert!(session.prj.check_settings.agent_changes.is_empty());
 }
+
+/// Which check is off is seen at once; the number comes from a job, one at a time, and never from an earlier state.
+#[test]
+fn the_findings_of_a_weakened_check_are_counted_beside_the_window() {
+    use std::sync::{Arc, Mutex};
+    let queue: Arc<Mutex<Vec<openecraft_jobs::Work>>> = Default::default();
+    let q = queue.clone();
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.electrical.safety = vec![openecraft_core::model::safety::SafetyFunction { name: "Stop".into(), ..Default::default() }];
+    prj.check_settings.set_enabled("safety", false);
+    let mut session = Session::new(prj, None);
+    let mut weak = WeakChecks::default();
+    weak.runner = Some(openecraft_jobs::Runner::new(move |w| q.lock().unwrap().push(w), || {}));
+    let found = |weak: &mut WeakChecks, session: &Session| weak.of(session).iter().map(|w| (w.check, w.findings)).collect::<Vec<_>>();
+    let run = || queue.lock().unwrap().drain(..).collect::<Vec<_>>().into_iter().map(|w| w()).count();
+    assert_eq!(found(&mut weak, &session), [("safety", None)]);
+    // The project changes while it counts: no second job beside the first, whose number is not taken.
+    session.prj.test_edit().electrical.safety.push(openecraft_core::model::safety::SafetyFunction { name: "Door".into(), ..Default::default() });
+    session.commit(true);
+    assert_eq!(found(&mut weak, &session), [("safety", None)]);
+    assert_eq!(run(), 1);
+    assert_eq!(found(&mut weak, &session), [("safety", None)]);
+    assert_eq!(run(), 1);
+    assert_eq!(found(&mut weak, &session), [("safety", Some(2))]);
+    assert_eq!(run(), 0, "counted once");
+    // Another project at the same revision of its history is another state.
+    let other = Session::new(openecraft_core::sample::demo_project(), None);
+    assert!(found(&mut weak, &other).is_empty());
+}

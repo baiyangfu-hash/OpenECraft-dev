@@ -9,6 +9,7 @@ use openecraft_core::model::revision_style::MarkerLook;
 use openecraft_core::model::checks::CheckScheme;
 use openecraft_core::revision::{self, Status};
 use openecraft_core::signoff::{self, Weak, SHOWN};
+use openecraft_jobs::{Handle, Outcome, Runner};
 use egui::{Color32, RichText};
 use openecraft_i18n::{tr, tr_fmt};
 
@@ -31,7 +32,7 @@ pub struct RevisionsUi {
     /// The revision (index) whose date, author and description are being corrected, as edited.
     pub editing: Option<RevisionEdit>,
     /// The safety checks off or lowered.
-    pub weak: Option<Counted>,
+    pub weak: WeakChecks,
     pub outside: Outside,
     /// The revision (index) to delete once confirmed.
     pub deleting: Option<usize>,
@@ -375,20 +376,15 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
 /// What a person sees above the buttons that release: the setting for programs in force, the safety checks that are off or
 /// lowered now, whoever did it and whenever, what programs changed since the last release and how many of their
 /// suggestions wait.
-fn agent_changes(session: &Session, weak: &mut Option<Counted>, outside: &mut Outside, ui: &mut egui::Ui) {
+fn agent_changes(session: &Session, weak: &mut WeakChecks, outside: &mut Outside, ui: &mut egui::Ui) {
     let prj = &session.prj;
     let changes = signoff::changes_since_release(prj);
     let waiting = prj.check_settings.suggestions.len();
-    // Counted at once, then with every analysis that is ready (seconds on thousands of pages); no check runs where none is
-    // off or lowered.
-    let now = (session.history.rev, session.analysis_current());
-    if weak.as_ref().is_none_or(|(at, _)| now.1 && *at != now) {
-        *weak = Some((now, signoff::weak_checks(prj, &session.analysis)));
-    }
+    let weak = weak.of(session);
     ui.add_space(6.0);
     openecraft_ui::ui_kit::card(ui, |ui| {
         ui.label(tr_fmt!("Programs and AI agents and the check settings: {}", super::check_ui::policy_title(prj.check_settings.agents))).on_hover_text(tr("An older version of OpenECraft that saved the project resets this to the default"));
-        for w in weak.iter().flat_map(|(_, list)| list) {
+        for w in weak {
             ui.label(RichText::new(w.text()).strong().color(crate::style::error()));
         }
         for name in outside.of(session) {
@@ -423,8 +419,52 @@ fn agent_changes(session: &Session, weak: &mut Option<Counted>, outside: &mut Ou
     });
 }
 
-/// The safety checks off or lowered, at a revision of the history and whether its analysis was ready.
-type Counted = ((u64, bool), Vec<Weak>);
+/// The safety checks off or lowered, for the views before a release: which ones is known at once, their findings are counted
+/// in a job, as that takes seconds on thousands of pages.
+#[derive(Default)]
+pub struct WeakChecks {
+    /// Where they are counted (the editor gives the runner of its threads); none: here, at once.
+    pub runner: Option<Runner>,
+    /// What is shown, and the state of the project ([`crate::session::Prj::generation`]) and the language it is of.
+    shown: Option<(State, Vec<Weak>)>,
+    /// The count running, one at a time: the next starts when it is done.
+    job: Option<(State, Handle<Vec<Weak>>)>,
+    /// The state whose count failed: not started again by itself, the checks stay shown without a number.
+    failed: Option<State>,
+}
+
+type State = (u64, openecraft_i18n::Lang);
+
+impl WeakChecks {
+    pub fn of(&mut self, session: &Session) -> &[Weak] {
+        let now = (session.prj.generation(), openecraft_i18n::lang());
+        if self.shown.as_ref().is_none_or(|(at, _)| *at != now) {
+            let list = signoff::weakened_checks(&session.prj);
+            self.shown = Some((now, list));
+        }
+        self.take(now);
+        let open = self.shown.as_ref().is_some_and(|(_, list)| list.iter().any(|w| w.findings.is_none()));
+        if open && self.job.is_none() && self.failed != Some(now) {
+            let prj = openecraft_core::model::Project::clone(&session.prj);
+            let runner = self.runner.clone().unwrap_or_else(Runner::inline);
+            self.job = Some((now, runner.start(tr("Counting the findings of the safety checks"), move |_: &openecraft_jobs::Ctx| signoff::weak_checks(&prj))));
+            // Where it ran at once.
+            self.take(now);
+        }
+        self.shown.as_ref().map_or(&[], |(_, list)| list)
+    }
+
+    /// Takes the count that is done; one of an earlier state is dropped.
+    fn take(&mut self, now: State) {
+        let Some((of, outcome)) = self.job.as_ref().and_then(|(of, job)| Some((*of, job.take()?))) else { return };
+        self.job = None;
+        match outcome {
+            Outcome::Done(list) if of == now => self.shown = Some((now, list)),
+            Outcome::Done(_) => {}
+            _ => self.failed = Some(of),
+        }
+    }
+}
 
 /// The check schemes changed outside the program, asked of the history of the project folder when the schemes changed.
 #[derive(Default)]

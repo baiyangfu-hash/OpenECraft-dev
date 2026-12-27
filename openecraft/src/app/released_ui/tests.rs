@@ -105,7 +105,7 @@ fn a_change_that_fails_in_the_next_revision_starts_no_revision() {
     let refusal = ops::rename_released(&app.session.prj, &tag);
     assert!(!refusal.pages.is_empty() && refusal.can_start_revision());
     // The revision is started on the copy, then the edit fails there: the step is dropped whole.
-    let prompt = Prompt { command: "rename_device", refusal, retry: Box::new(|_| Err("no".into())), error: None, notice: None };
+    let prompt = Prompt { command: "rename_device", refusal, retry: Box::new(|_| Err("no".into())), error: None };
     let error = refused(&mut app.session, |s| start_revision(s, &prompt, "2026-12-03", "T. Tester"));
     assert_eq!(error, "no");
     assert_eq!(app.session.prj.revisions.len(), 1);
@@ -127,7 +127,6 @@ fn start_revision_for_a_device_rename_starts_the_revision_first() {
             Ok(())
         }),
         error: None,
-        notice: None,
     };
     one_step(&mut app.session, "rename_device", |s| start_revision(s, &prompt, "2026-12-03", "T. Tester")).unwrap();
     assert_eq!(app.session.prj.revisions.len(), 2, "revision B started");

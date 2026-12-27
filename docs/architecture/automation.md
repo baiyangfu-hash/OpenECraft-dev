@@ -158,7 +158,8 @@ D-H1: switching a check off removes the finding, but accepts nothing. It relies 
 that a reset is seen, and beside the button that releases every safety check that is off or lowered now with the number of its findings,
 whoever set it and whenever (`signoff::weak_checks`): a check stays off after a release, so the next one names it again. Below it lists what programs changed since
 the last release, one line for each setting with its single changes, the safety checks first. The question at the terminal and the
-prompt that starts the next revision show the same (`signoff::release_notice`). Every record has an ID of its own,
+prompt that starts the next revision show the same. The findings are
+counted in a job, as that takes seconds on thousands of pages; until then the check is named without a number. Every record has an ID of its own,
 so it stays listed after a change back, a save, a branch and a merge, until a release holds it.
 
 ## Operation events

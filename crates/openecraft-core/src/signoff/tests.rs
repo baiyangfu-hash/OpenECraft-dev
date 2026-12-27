@@ -494,7 +494,11 @@ fn a_check_scheme_of_a_standard_is_held_to_the_same_rules() {
 }
 
 fn weak(prj: &Project) -> Vec<(&'static str, bool, usize)> {
-    weak_checks(prj, &crate::analysis::Analysis::build(prj)).into_iter().map(|w| (w.check, w.off, w.findings)).collect()
+    let counted = weak_checks(prj);
+    // What is known at once names the same checks; one whose findings all keep their level is left out once they are counted.
+    let at_once = weakened_checks(prj);
+    assert!(at_once.iter().all(|w| w.findings.is_none()) && counted.iter().all(|c| at_once.iter().any(|w| (w.check, w.off) == (c.check, c.off))));
+    counted.into_iter().map(|w| (w.check, w.off, w.findings.unwrap())).collect()
 }
 
 /// Whoever switched it off and whenever: it is seen before every release, not only the next one.
@@ -523,7 +527,7 @@ fn a_safety_check_off_or_lowered_is_always_shown_with_its_findings() {
     let mut off = step(&prj, &agent(), |p| p.check_settings.set_enabled("safety", false)).unwrap();
     revision::create(&mut off, "Z", "", "", "", false);
     assert!(changes_since_release(&off).is_empty());
-    let notice = release_notice(&off, &crate::analysis::Analysis::build(&off));
+    let notice: Vec<String> = weak_checks(&off).iter().map(Weak::text).collect();
     assert!(notice[0].contains("safety") && notice[0].contains("switched off"), "{notice:?}");
     // The question at the terminal before the next release says it too.
     let outside = ["Plant".to_string()];

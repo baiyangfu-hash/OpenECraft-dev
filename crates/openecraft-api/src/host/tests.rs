@@ -2550,10 +2550,13 @@ fn the_gate_costs_the_same_on_every_project() {
         let start = std::time::Instant::now();
         assert!(p.finding(&prj, "short_circuit.1:2:3").is_none());
         println!("{pages} pages: looking a finding up for the question: safety {safety:?}, short circuit {:?}", start.elapsed());
-        let an = Analysis::build(&prj);
         openecraft_core::signoff::SAFETY_CHECKS.iter().for_each(|c| prj.check_settings.set_enabled(c, false));
         let start = std::time::Instant::now();
-        let hidden = openecraft_core::signoff::weak_checks(&prj, &an);
+        let (at_once, copy) = (openecraft_core::signoff::weakened_checks(&prj).len(), prj.clone());
+        println!("{pages} pages: the {at_once} checks that are off and a copy of the project for the count: {:?}", start.elapsed());
+        drop(copy);
+        let start = std::time::Instant::now();
+        let hidden = openecraft_core::signoff::weak_checks(&prj);
         println!("{pages} pages: counting what all four hide: {:?} {hidden:?}", start.elapsed());
         println!("{pages} pages: edit {without:?} without, {with:?} with the gate; the gate alone {:?}", gate);
     }
