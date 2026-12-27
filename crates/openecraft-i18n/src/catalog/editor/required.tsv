@@ -5684,3 +5684,12 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Rohr- / Schlauchmaterialliste	📊 Liste des tubes / tuyauteries	📊 Lista de tubos / tuberías
 🔎 Data portal	🔎 Data Portal	🔎 Portail de données	🔎 Portal de datos
 🗄 Parts database	🗄 Artikeldatenbank	🗄 Base d'articles	🗄 Base de datos de artículos
+{} cannot exchange its tag with itself	{} kann sein Kennzeichen nicht mit sich selbst tauschen	{} ne peut pas échanger son repère avec lui-même	{} no puede intercambiar su identificador consigo mismo
+{} is a cable or a harness and cannot exchange its tag with a device	{} ist ein Kabel oder ein Kabelbaum und kann sein Kennzeichen nicht mit einem Betriebsmittel tauschen	{} est un câble ou un faisceau et ne peut pas échanger son repère avec un appareil	{} es un cable o un mazo de cables y no puede intercambiar su identificador con un dispositivo
+Exchanges the tags of two devices as one step: each keeps its functions, parts, data, places and connections	Tauscht die Kennzeichen zweier Betriebsmittel in einem Schritt: jedes behält seine Funktionen, Artikel, Daten, Plätze und Verbindungen	Échange les repères de deux appareils en une étape : chacun garde ses fonctions, articles, données, emplacements et liaisons	Intercambia los identificadores de dos dispositivos en un paso: cada uno conserva sus funciones, artículos, datos, lugares y conexiones
+Tag of the other device	Kennzeichen des anderen Betriebsmittels	Repère de l'autre appareil	Identificador del otro dispositivo
+Exchange device tags	Betriebsmittelkennzeichen tauschen	Échanger les repères d'appareils	Intercambiar identificadores de dispositivos
+Two devices selected on the page take each other's tag; each keeps its functions, parts, data and connections	Zwei auf der Seite gewählte Betriebsmittel tauschen ihre Kennzeichen; jedes behält seine Funktionen, Artikel, Daten und Verbindungen	Deux appareils sélectionnés sur la page échangent leurs repères ; chacun garde ses fonctions, articles, données et liaisons	Dos dispositivos seleccionados en la página intercambian sus identificadores; cada uno conserva sus funciones, artículos, datos y conexiones
+{} and {} exchanged their tags	{} und {} haben ihre Kennzeichen getauscht	{} et {} ont échangé leurs repères	{} y {} han intercambiado sus identificadores
+Exchange tags	Kennzeichen tauschen	Échanger les repères	Intercambiar identificadores
+{} gets the tag {}, and the other way round	{} erhält das Kennzeichen {} und umgekehrt	{} reçoit le repère {}, et inversement	{} recibe el identificador {}, y viceversa

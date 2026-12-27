@@ -885,3 +885,32 @@ fn a_24_channel_knx_actuator_spans_pages_as_one_device_and_is_counted_once() {
     let extra = run(&mut s, "place_symbol", json!({ "page": "4", "symbol": "no", "tag": "-K5", "x": 20, "y": 120 })).unwrap()["id"].as_u64().unwrap();
     assert_eq!(run(&mut s, "unpaired_functions", json!({ "tag": "-K5" })).unwrap(), json!([{ "id": extra }]));
 }
+
+#[test]
+fn two_devices_exchange_their_tags_with_all_that_is_theirs() {
+    let mut s = demo_session();
+    let of = |s: &Session, tag: &str| {
+        let prj = s.project().unwrap();
+        let mut ids: Vec<u64> = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == tag).map(|s| s.id).collect();
+        ids.extend(prj.layout.enclosures.iter().flat_map(|e| &e.items).filter(|i| i.tag == tag).map(|i| i.id));
+        let parts: Vec<String> = prj.devices.get(tag).map(|d| d.parts.iter().map(|p| p.number.clone()).collect()).unwrap_or_default();
+        (prj.device_id(tag), ids, parts)
+    };
+    let before = (of(&s, "-K1"), of(&s, "-Q1"));
+    assert!(before.0 != before.1 && !before.0.1.is_empty() && !before.1.1.is_empty());
+    run(&mut s, "exchange_device_tags", json!({ "tag": "-K1", "other": "-Q1" })).unwrap();
+    assert_eq!((of(&s, "-Q1"), of(&s, "-K1")), before);
+    let tags = s.project().unwrap().all_tags();
+    assert!(!tags.iter().any(|t| t.contains('_')), "no tag of the way there is left: {tags:?}");
+    run(&mut s, "exchange_device_tags", json!({ "tag": "-Q1", "other": "-K1" })).unwrap();
+    assert_eq!((of(&s, "-K1"), of(&s, "-Q1")), before);
+    let cable = s.project().unwrap().cables[0].tag.clone();
+    for other in ["-K1", "-NOT-THERE", cable.as_str()] {
+        assert!(run(&mut s, "exchange_device_tags", json!({ "tag": "-K1", "other": other })).is_err(), "{other}");
+    }
+    assert_eq!((of(&s, "-K1"), of(&s, "-Q1")), before);
+    // A released page of either refuses it.
+    let page = s.project().unwrap().pages.iter().position(|p| p.symbols.iter().any(|s| s.tag == "-Q1")).unwrap();
+    s.project_mut().unwrap().pages[page].locked = true;
+    assert!(run(&mut s, "exchange_device_tags", json!({ "tag": "-K1", "other": "-Q1" })).is_err());
+}
