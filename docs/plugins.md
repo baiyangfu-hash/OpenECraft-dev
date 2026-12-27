@@ -1087,6 +1087,14 @@ lists them as `accessories`; `add_accessories` adds those a device still lacks; 
 `required_accessories` reports a part without one. `replace_part` and `replace_device_part`
 add those of the new part in the same way.
 
+`select_part` and `assign_part` of a base part take its variant whose `variant_rule` holds at the
+device (roadmap 4.4); `part` of the answer of `select_part` is the part taken. `select_variants` follows the rules
+again for one `tag` or every device and lists `changed` (`tag`, `old`, `part`) and `problems`.
+`set_part_data` sets the `description` and `note` of a part of the project per `language`, its `price` and
+`price_unit` per `currency` and its `variant_rule`. The part data has them as `descriptions`, `notes`
+(by language code) and `prices` (by currency, each `price` and `price_unit`) beside `description`, `note` and
+`price`; the setting `project.part_currency` chooses the currency reports and exports show.
+
 `place_part` and `assign_part` add the required accessories of a part the device did not have, and
 list the ones added in `accessories` and those still to choose in `offered_accessories` (so does
 `select_part`). A shared accessory list is a part record with `accessory_list` (`choice`: one of its
@@ -1587,8 +1595,33 @@ refused. The pins are kept in `standards.revision_pins` (by kind, the IDs of the
 pin follows a rename); `list_library_items` gives them as `revision_pins`. `unpin` also takes such an ID as `key`: the
 pin of an item that is gone is found by no key.
 
+A sync takes an item newer in the source unasked only when the histories show that the source's state was made from the
+project's. When the project went back to its state from one the source went on to (an undone sync, an edit back), the item is
+`both_changed` and the project's side is proposed, also with an older date. When the project's state is not that of its last
+revision, or the source went past it and back, it stays `source_newer` but is not taken. Both rows have `uncertain` (the date
+and author of the project's state), a note says so, and `take` with the name takes the item. An edit of its own that the
+project took back does not count, nor does an item without revisions. While the history of the project cannot be read whole,
+every item is taken only by its name; the notes say what is wrong. No command repairs damaged lines: restore the files in
+`history/` from git or a backup.
+
+`publish_library` (command line, MCP and the editor's assistant) sends items the other way, to the master library or
+the folder `target`. It lists what would be sent unless `dry_run` is `false`, since undo does not reach that folder.
+Sent are the items newer in the project (`newer`); one the master does not have (`new`) only with `items`
+(`<kind>:<key>`, separated by commas: only these) or `new`. One marked `uncertain` (the date and author of
+the master's state) goes only when named: the histories do not show that the project's state was made from the one the master
+has now, such as after an undone sync, also with an edit after it, or when the master has no history of the item. Sending it
+overwrites that state for everyone, and the answer warns of it. The others are listed with their case and never written, also when named:
+`newer_in_master`, `both_changed`, `no_history`, `removed_in_master` and `removed_in_project`. To send an item
+changed on both sides, take the master's with `sync_library`, then change the item again, or undo that step and name the item: the project's item then
+follows the master's. The revisions go into the master's `history/`, with an entry `publish_library` in the
+name of the sender. The send holds the lock file `journal/library.lock` in the master's folder and compares again under it, so of
+two people who send at once the second is judged by what the first sent. Nothing is sent while the master's history or
+library cannot be read whole, or when the master is a project of another file format: open it with this version and save it
+first. An item with no place in the master is listed with the reason and does not keep the others back. A locked folder, one that cannot be written and a file changed
+meanwhile are errors, and nothing is written. In the editor an agent sends only to the master library the project names.
+
 A standard other than General has a master library of its own: `set_library_master`, `set_library_follow`,
-`sync_library` and `pin_library_revision` take `standard` (one the project names; General when left out). A sync
+`sync_library`, `publish_library` and `pin_library_revision` take `standard` (one the project names; General when left out). A sync
 is of one standard: it reads the files in `library/<standard>/` of its master, takes the same cases as General's,
 and changes neither the list, the pins nor the items of another standard. Its rows carry `standard` and are named
 `<standard>:<kind>:<key>` (`acme:title_block:Client`), also in `take`; General's names stay as they are. A new or
