@@ -1188,6 +1188,8 @@ fn an_agent_writes_no_plugin_and_no_answer_for_one_whatever_its_root_is() {
             assert!(r["content"][0]["text"].as_str().unwrap().contains("not open to AI agents"), "{path}: {r}");
         }
         for free in [dir.join("plan.oec"), data.join("trusted-plugins.json.oec"), dir.join("work").join("plan.oec")] {
+            // Of the round before: an agent writes over no other project.
+            let _ = std::fs::remove_file(&free);
             let r = call_tool(&mut s, "save_project", json!({ "path": free.display().to_string() }));
             assert_eq!(r["isError"], false, "{}: {r}", free.display());
         }

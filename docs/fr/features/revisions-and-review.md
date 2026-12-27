@@ -88,7 +88,7 @@ enregistrée et listée avec les autres. Les modifications des données d'articl
 rapport de vérification, le rapport montre la signature comme *Périmé*.
 
 Avant la fusion d'une branche, le volet *Branches du projet* liste les diffusions et les validations qu'elle apporte, avec les noms et les
-dates. Il ne peut pas dire quel programme les a écrites. Un agent IA qui dispose d'un shell peut lancer lui-même git ou `merge_project_file` ; le refus ne vaut que pour MCP. Un schéma de vérification dont un autre programme modifie le fichier est
+dates. Il ne peut pas dire quel programme les a écrites. Par MCP, un agent n'écrase pas non plus un autre projet existant et ne répare un dossier de projet qu'avec des fichiers dans leur dernier état enregistré : une copie antérieure rétablirait ce qu'une personne a modifié depuis. Un agent IA qui dispose d'un shell peut lancer lui-même git ou `merge_project_file` ; le refus ne vaut que pour MCP. Un schéma de vérification dont un autre programme modifie le fichier est
 repris et enregistré tant que le projet est ouvert ; celui modifié pendant qu'il était fermé est nommé dans le volet *Révisions*.
 Une bibliothèque maître que le projet suit est enregistrée de la même façon.
 

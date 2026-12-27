@@ -87,7 +87,7 @@ wird aufgezeichnet und mit den anderen aufgelistet. Änderungen der Artikeldaten
 Unterschrift eines Prüfprotokolls, zeigt das Protokoll die Unterschrift als *Veraltet*.
 
 Bevor ein Zweig zusammengeführt wird, listet der Bereich *Projektzweige* die Freigaben und Abnahmen auf, die er mitbringt, mit Namen und
-Datum. Welches Programm sie geschrieben hat, ist nicht erkennbar. Ein KI-Agent mit einer Shell kann git oder `merge_project_file` selbst ausführen; die Ablehnung gilt nur für MCP. Ein Prüfschema, dessen Datei ein anderes Programm ändert, wird bei
+Datum. Welches Programm sie geschrieben hat, ist nicht erkennbar. Über MCP überschreibt ein Agent auch kein anderes vorhandenes Projekt und repariert einen Projektordner nur mit Dateien im zuletzt gespeicherten Stand: Eine frühere Kopie würde zurückbringen, was eine Person seitdem geändert hat. Ein KI-Agent mit einer Shell kann git oder `merge_project_file` selbst ausführen; die Ablehnung gilt nur für MCP. Ein Prüfschema, dessen Datei ein anderes Programm ändert, wird bei
 geöffnetem Projekt übernommen und aufgezeichnet; eines, das bei geschlossenem Projekt geändert wurde, nennt der Bereich *Revisionen*.
 Eine Masterbibliothek, der das Projekt folgt, wird ebenso aufgezeichnet.
 

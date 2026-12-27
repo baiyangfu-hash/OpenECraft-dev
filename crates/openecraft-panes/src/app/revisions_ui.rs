@@ -461,7 +461,12 @@ impl WeakChecks {
         match outcome {
             Outcome::Done(list) if of == now => self.shown = Some((now, list)),
             Outcome::Done(_) => {}
-            _ => self.failed = Some(of),
+            _ => {
+                self.failed = Some(of);
+                if let Some((_, list)) = self.shown.as_mut().filter(|(at, _)| *at == of) {
+                    list.iter_mut().for_each(|w| w.uncounted = true);
+                }
+            }
         }
     }
 }
@@ -764,3 +769,6 @@ pub fn open_workflow(session: &mut Session, after: revision::Workflow) {
         _ = session.apply_ops(vec![Op::Typed(TypedOp::set_field(FieldValue::workflow(session.prj.workflow.clone()), FieldValue::workflow(after)))]);
     }
 }
+
+#[cfg(test)]
+mod tests;

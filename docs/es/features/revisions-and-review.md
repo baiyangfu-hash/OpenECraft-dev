@@ -86,7 +86,7 @@ se enumera con los demás. Los cambios de los datos de artículo (el poder de co
 informe muestra la firma como *Desactualizado*.
 
 Antes de fusionar una rama, el panel *Ramas del proyecto* enumera las liberaciones y aprobaciones que trae, con sus nombres y fechas. No puede
-saber qué programa las escribió. Un agente de IA con un shell puede ejecutar git o `merge_project_file` por sí mismo; el rechazo solo vale para MCP. Un esquema de comprobación cuyo archivo cambia otro programa se incorpora y queda registrado mientras
+saber qué programa las escribió. Por MCP un agente tampoco sobrescribe otro proyecto existente, y repara una carpeta de proyecto solo con archivos tal como se guardaron por última vez: una copia anterior traería de vuelta lo que una persona cambió desde entonces. Un agente de IA con un shell puede ejecutar git o `merge_project_file` por sí mismo; el rechazo solo vale para MCP. Un esquema de comprobación cuyo archivo cambia otro programa se incorpora y queda registrado mientras
 el proyecto está abierto; uno cambiado mientras estaba cerrado se nombra en el panel *Revisiones*. Una biblioteca maestra que
 el proyecto sigue queda registrada del mismo modo.
 

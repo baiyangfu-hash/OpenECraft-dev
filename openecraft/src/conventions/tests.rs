@@ -2214,19 +2214,31 @@ fn the_guard_of_the_sign_offs_finds_the_calls() {
 /// completed there. A new one compares the project before and after (`signoff::settle_file`).
 #[test]
 fn every_place_of_a_program_that_writes_a_project_file_is_listed() {
-    const PLACES: [(&str, usize, &str); 8] = [
-        ("cli/src/testing.rs", 1, "a project of the tests"),
-        ("cli/src/session.rs", 4, "the open project saved as it is: its steps asked the gate"),
+    const PLACES: [(&str, usize, &str); 20] = [
+        ("cli/src/session.rs", 4, "the open project saved as it is: its steps asked the gate, and `may_replace` which file an agent may write over"),
+        ("cli/src/session/hosting.rs", 1, "a file of the tests"),
+        ("cli/src/tools.rs", 1, "`write_output`: the output of tools, never over a project"),
+        ("cli/src/tools/collected_files.rs", 1, "a new file, never over one that exists"),
         ("cli/src/tools/config.rs", 1, "a setting of the computer; the name a person signs with is refused (`signoff::persons_setting`)"),
-        ("cli/src/tools/files.rs", 1, "damaged files of a folder come from its own backup and history"),
-        ("cli/src/tools/management.rs", 10, "batch_project_properties asks `settle_file`; merge_project_file is refused to agents; the others write a project as it is, copied, converted or reorganized, or the part taken out of it"),
+        ("cli/src/tools/files.rs", 5, "damaged files of a folder from its own backup and history, for an agent only as last saved; the schemas of the files"),
+        ("cli/src/tools/library.rs", 1, "the file of a symbol in a library folder"),
+        ("cli/src/tools/management.rs", 15, "batch_project_properties asks `settle_file`; merge_project_file is refused to agents; the others write a project as it is, copied, converted or reorganized, or the part taken out of it, an agent to a new file only"),
         ("cli/src/tools/reports.rs", 1, "output_reports asks `settle_file`"),
-        ("cli/src/tools/vault.rs", 1, "the open project sent to the vault as it is"),
+        ("cli/src/tools/sheets.rs", 2, "a title block, through `write_output`"),
+        ("cli/src/tools/vault.rs", 2, "a file of the vault, for an agent a new one only; the open project sent to the vault as it is"),
+        ("cli/src/tools/workspaces.rs", 7, "the window layouts, never over a project"),
+        ("crates/openecraft-api/src/builtin/routing/hand_laid.rs", 1, "a file of the tests"),
+        ("crates/openecraft-api/src/install.rs", 2, "the files of a plugin"),
+        ("crates/openecraft-assistant/src/program.rs", 1, "the settings of an agent program"),
+        ("crates/openecraft-git/src/conflicts.rs", 3, "the side a person chose for a file in conflict, in the Git pane"),
         ("crates/openecraft-git/src/merge_check.rs", 1, "compares two states, writes nothing"),
+        ("crates/openecraft-git/src/run.rs", 1, "the input of git in a scratch folder"),
+        ("crates/openecraft-git/src/setup.rs", 1, "the hook of a repository"),
+        ("crates/openecraft-git/src/sync.rs", 1, "a scratch copy of the index of git"),
     ];
     let mut found: std::collections::BTreeMap<String, usize> = Default::default();
     for dir in ["cli/src", "crates/openecraft-api/src", "crates/openecraft-assistant/src", "crates/openecraft-git/src"] {
-        for p in rust_files(&root().join(dir)).into_iter().filter(|p| !is_test_file(p)) {
+        for p in rust_files(&root().join(dir)).into_iter().filter(|p| !is_test_file(p) && !p.ends_with("testing.rs") && !p.ends_with("stand_in.rs")) {
             let n = std::fs::read_to_string(&p).unwrap().lines().filter(|l| writes_a_project_file(&code_of(l))).count();
             if n > 0 {
                 found.insert(display(&p), n);
@@ -2239,6 +2251,6 @@ fn every_place_of_a_program_that_writes_a_project_file_is_listed() {
 
 /// Whether a line of code writes a project file, or makes its content, or writes a setting of the computer.
 fn writes_a_project_file(code: &str) -> bool {
-    const CALLS: [&str; 12] = ["FolderStore::create", "FolderStore::save_to(", ".checked_json()", "write_copy(", "copy_into(", "layout::reorganize(", "merge_file(", "repair::plan(", ".apply_on_disk(", ".apply_to_file(", "output_to_file(", "places::set_setting_level("];
-    !code.trim_start().starts_with("fn ") && CALLS.iter().any(|c| code.contains(c))
+    const CALLS: [&str; 16] = ["fs::write(", " write(", "write_atomic(", "save_file(", "FolderStore::create", "FolderStore::save_to(", ".checked_json()", "write_copy(", "copy_into(", "layout::reorganize(", "merge_file(", "repair::plan(", ".apply_on_disk(", ".apply_to_file(", "output_to_file(", "places::set_setting_level("];
+    !code.contains("fn ") && CALLS.iter().any(|c| code.contains(c))
 }

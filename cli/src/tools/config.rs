@@ -145,7 +145,7 @@ pub static TOOLS: &[Tool] = &[
 
 fn export_settings(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
-    std::fs::write(path, openecraft_core::settings_scheme::export(s.project()?)).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    super::write_output(path, &openecraft_core::settings_scheme::export(s.project()?))?;
     Ok(json!({ "path": path }))
 }
 
@@ -190,7 +190,7 @@ fn import_plot_styles(s: &mut Session, a: &Args) -> Result<Value, String> {
 
 fn export_check_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
-    std::fs::write(path, openecraft_core::checks::scheme_json(s.project()?)).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    super::write_output(path, &openecraft_core::checks::scheme_json(s.project()?))?;
     Ok(json!({ "path": path }))
 }
 
@@ -226,7 +226,7 @@ fn read_library(path: &str) -> Result<MacroLibrary, String> {
 
 fn write_library(path: &str, lib: &MacroLibrary) -> Result<(), String> {
     let json = serde_json::to_string_pretty(lib).unwrap_or_default();
-    std::fs::write(path, json).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))
+    super::write_output(path, &json)
 }
 
 fn kind_name(m: &Macro) -> &'static str {

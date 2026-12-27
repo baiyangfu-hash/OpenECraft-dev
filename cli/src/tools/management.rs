@@ -246,7 +246,7 @@ fn index_projects(s: &mut Session, a: &Args) -> Result<Value, String> {
     };
     db.update_folder(&Path::new(folder).display().to_string(), found.clone());
     if let Some(path) = a.str("database") {
-        write(Path::new(path), db.to_json().as_bytes())?;
+        super::write_output(path, db.to_json())?;
     }
     Ok(json!({ "projects": found, "total": db.entries.len() }))
 }
@@ -431,7 +431,7 @@ fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
             if let Some(parent) = log.parent() {
                 std::fs::create_dir_all(parent).map_err(|e| tr_fmt!("Cannot write {}: {}", parent.display(), openecraft_i18n::io_error(&e)))?;
             }
-            write(&log, format!("{}\n", lines.join("\n")).as_bytes())?;
+            super::write_output(&log, format!("{}\n", lines.join("\n")))?;
         }
         results.push(result);
     }
@@ -668,6 +668,10 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         (None, None) if is_archive => path.with_extension("oec"),
         (None, None) => path.to_path_buf(),
     };
+    // In place the same project is written again; another file is never written over by an agent.
+    if !crate::session::same_file(&output, path) {
+        s.may_replace_other(&output)?;
+    }
     // The converted file may replace the original: keep that as a backup (an archive
     // only when it is written over in place).
     if !is_archive || crate::session::same_file(&output, path) {

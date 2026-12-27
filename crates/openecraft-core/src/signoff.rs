@@ -1010,11 +1010,15 @@ pub struct Weak {
     pub off: bool,
     /// How many of its findings are hidden or lowered; none: not counted yet ([`weakened_checks`]).
     pub findings: Option<usize>,
+    /// The count failed: there will be no number.
+    pub uncounted: bool,
 }
 
 impl Weak {
     pub fn text(&self) -> String {
         match (self.off, self.findings) {
+            (true, None) if self.uncounted => tr_fmt!("The safety check {} is switched off, its findings could not be counted", self.check),
+            (false, None) if self.uncounted => tr_fmt!("The settings hide or lower findings of the safety check {}, they could not be counted", self.check),
             (true, Some(n)) => tr_fmt!("The safety check {} is switched off: {} findings are not shown", self.check, n),
             (true, None) => tr_fmt!("The safety check {} is switched off, its findings are being counted", self.check),
             (false, Some(n)) => tr_fmt!("The settings hide or lower {} findings of the safety check {}", n, self.check),
@@ -1028,7 +1032,7 @@ pub fn weakened_checks(prj: &Project) -> Vec<Weak> {
     let s = prj.checks();
     let runs = |check: &str| s.is_enabled(check) && s.keeps_trade(SAFETY_TRADE);
     let lowers = |check: &str| s.scheme.is_some_and(|a| a.checks.get(check).is_some_and(|e| e.severity.is_some())) || s.message_levels().keys().any(|k| check_of(k) == check);
-    SAFETY_CHECKS.iter().map(|check| Weak { check, off: !runs(check), findings: None }).filter(|w| w.off || lowers(w.check)).collect()
+    SAFETY_CHECKS.iter().map(|check| Weak { check, off: !runs(check), findings: None, uncounted: false }).filter(|w| w.off || lowers(w.check)).collect()
 }
 
 /// The safety checks that are off or lowered in `prj`, whoever set it and whenever, with their findings. It runs the checks
@@ -1041,7 +1045,7 @@ pub fn weak_checks(prj: &Project) -> Vec<Weak> {
     let s = prj.checks();
     let nl = crate::netlist::Netlist::build(prj, true);
     let conns = crate::netlist::connections(prj, &nl, &crate::netlist::Netlist::build(prj, false));
-    let count = |Weak { check, off, .. }: Weak| {
+    let count = |Weak { check, off, uncounted, .. }: Weak| {
         let weaker = |i: Issue| {
             let i = Issue { check: check.into(), ..i };
             off || match s.level(&i.code()) {
@@ -1051,7 +1055,7 @@ pub fn weak_checks(prj: &Project) -> Vec<Weak> {
                 Some(Level::Error) | None => false,
             }
         };
-        Weak { check, off, findings: Some(findings(check, prj, &nl, &conns).into_iter().filter(|i| weaker(i.clone())).count()) }
+        Weak { check, off, uncounted, findings: Some(findings(check, prj, &nl, &conns).into_iter().filter(|i| weaker(i.clone())).count()) }
     };
     weakened.into_iter().map(count).filter(|w| w.off || w.findings != Some(0)).collect()
 }
