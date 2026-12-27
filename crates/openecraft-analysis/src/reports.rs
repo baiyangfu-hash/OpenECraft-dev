@@ -1058,7 +1058,7 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
         (tr_const!("PLC address"), 0.8),
     ]);
     let columns = t.headers.len();
-    let addresses = openecraft_core::plc::addresses_by_net(prj, nl);
+    let addresses = addresses_by_net(prj, nl);
     use openecraft_core::strips::ElementKind;
     let mut phases = None;
     for strip in openecraft_core::strips::strip_tags(prj) {
@@ -1102,7 +1102,31 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
     t
 }
 
-/// The PLC address behind the terminal or pin symbol `id` ([`openecraft_core::plc::addresses_by_net`]).
+/// The addresses of the PLC points on each net of `nl` (potentials joined through terminals and
+/// plugs), so what lies behind a terminal or pin there: several joined by a comma. The nets of
+/// supply potentials name none, also where a channel lands there with its common.
+pub(crate) fn addresses_by_net(prj: &Project, nl: &Netlist) -> std::collections::HashMap<usize, String> {
+    use openecraft_core::model::potentials::PotentialKind as K;
+    let mut found: std::collections::HashMap<usize, Vec<String>> = std::collections::HashMap::new();
+    for p in openecraft_core::plc::points(prj, nl).into_iter().filter(|p| !p.address.trim().is_empty()) {
+        let s = &prj.pages[p.page].symbols[p.sym];
+        let Some(def) = prj.symbol(&s.sym) else { continue };
+        let pins = match p.channel_index {
+            Some(i) => openecraft_core::plc::channels::definitions(prj, p.id).get(i).map(|c| c.signal_pin.map_or_else(|| c.pins.clone(), |pin| vec![pin])).unwrap_or_default(),
+            None => vec![def.plc_channel.as_ref().and_then(|c| c.signal_terminal()).and_then(|t| def.pins.iter().position(|q| q.label == t)).unwrap_or(0)],
+        };
+        for net in pins.iter().filter_map(|pin| nl.pin_net.get(&(p.id, *pin))) {
+            let kind = nl.nets[*net].named.then(|| openecraft_core::potentials::net_kind(prj, &nl.nets[*net].name));
+            let list = found.entry(*net).or_default();
+            if !matches!(kind, Some(K::L | K::N | K::Pe | K::DcPlus | K::DcMinus)) && !list.contains(&p.address) {
+                list.push(p.address.clone());
+            }
+        }
+    }
+    found.into_iter().filter(|(_, list)| !list.is_empty()).map(|(net, list)| (net, list.join(", "))).collect()
+}
+
+/// The PLC address behind the terminal or pin symbol `id` ([`addresses_by_net`]).
 fn address_at(addresses: &std::collections::HashMap<usize, String>, nl: &Netlist, id: u64) -> String {
     nl.pin_net.get(&(id, 0)).and_then(|n| addresses.get(n)).cloned().unwrap_or_default()
 }
@@ -1118,7 +1142,7 @@ fn plug_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
         (tr_const!("Function text"), 1.6),
         (tr_const!("PLC address"), 0.8),
     ]);
-    let addresses = openecraft_core::plc::addresses_by_net(prj, nl);
+    let addresses = addresses_by_net(prj, nl);
     for plug in openecraft_core::plugs::plug_tags(prj) {
         for r in openecraft_core::plugs::rows(prj, &plug, nl, open) {
             let target = r.pins.first().map(|p| (p.page, p.id));

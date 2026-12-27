@@ -128,30 +128,6 @@ pub fn points(prj:&Project,nl:&Netlist)->Vec<Point> {
     channels::logical_points(prj,representations(prj,nl))
 }
 
-/// The addresses of the PLC points on each net of `nl` (potentials joined through terminals and
-/// plugs), so what lies behind a terminal or pin there: several joined by a comma. The nets of
-/// supply potentials name none, also where a channel lands there with its common.
-pub fn addresses_by_net(prj: &Project, nl: &Netlist) -> HashMap<usize, String> {
-    use crate::model::potentials::PotentialKind as K;
-    let mut found: HashMap<usize, Vec<String>> = HashMap::new();
-    for p in points(prj, nl).into_iter().filter(|p| !p.address.trim().is_empty()) {
-        let s = &prj.pages[p.page].symbols[p.sym];
-        let Some(def) = prj.symbol(&s.sym) else { continue };
-        let pins = match p.channel_index {
-            Some(i) => channels::definitions(prj, p.id).get(i).map(|c| c.signal_pin.map_or_else(|| c.pins.clone(), |pin| vec![pin])).unwrap_or_default(),
-            None => vec![def.plc_channel.as_ref().and_then(|c| c.signal_terminal()).and_then(|t| def.pins.iter().position(|q| q.label == t)).unwrap_or(0)],
-        };
-        for net in pins.iter().filter_map(|pin| nl.pin_net.get(&(p.id, *pin))) {
-            let kind = nl.nets[*net].named.then(|| crate::potentials::net_kind(prj, &nl.nets[*net].name));
-            let list = found.entry(*net).or_default();
-            if !matches!(kind, Some(K::L | K::N | K::Pe | K::DcPlus | K::DcMinus)) && !list.contains(&p.address) {
-                list.push(p.address.clone());
-            }
-        }
-    }
-    found.into_iter().filter(|(_, list)| !list.is_empty()).map(|(net, list)| (net, list.join(", "))).collect()
-}
-
 /// Every authored graphical representation, retaining its own stored fields.
 pub fn representations(prj: &Project, nl: &Netlist) -> Vec<Point> {
     let symbols = prj.symbol_table();

@@ -74,7 +74,7 @@ impl<'a> Points<'a> {
 
 /// The PLC address behind the symbol with an id: that of the points on its net.
 fn addresses<'a>(prj: &Project, nl: &'a Netlist) -> impl Fn(u64) -> Value + 'a {
-    let of_net = openecraft_core::plc::addresses_by_net(prj, nl);
+    let of_net = crate::reports::addresses_by_net(prj, nl);
     move |id| text_value(nl.pin_net.get(&(id, 0)).and_then(|n| of_net.get(n)).map_or("", String::as_str))
 }
 
