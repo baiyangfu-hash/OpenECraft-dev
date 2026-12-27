@@ -907,6 +907,12 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
 /// one the editor holds anyway, so that this costs no analysis of its own). Returns the
 /// number of blocks generated.
 pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
+    follow_beside(prj, an, false)
+}
+
+/// [`follow`] where an edit may be `open`: the groups of a page may be typed at this moment then, so that a page with
+/// other groups than its block is left until the edit is committed.
+pub fn follow_beside(prj: &mut Project, an: &Analysis, open: bool) -> usize {
     if !follows(prj) {
         return 0;
     }
@@ -914,7 +920,7 @@ pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
     let mut n = 0;
     for i in 0..prj.report_blocks.len() {
         let b = prj.report_blocks[i].clone();
-        if !fits(prj, an, &b) && generate_pages(prj, an, i).is_ok() {
+        if !fits(prj, an, &b, open) && generate_pages(prj, an, i).is_ok() {
             n += 1;
         }
     }
@@ -924,11 +930,16 @@ pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
 /// [`follow`] would generate a block again: one that follows the project no longer fits its rows. It only reads the
 /// project, so that a caller copies the project for [`follow`] only when there is something to do.
 pub fn outdated(prj: &Project, an: &Analysis) -> bool {
+    outdated_beside(prj, an, false)
+}
+
+/// [`outdated`] for [`follow_beside`].
+pub fn outdated_beside(prj: &Project, an: &Analysis, open: bool) -> bool {
     if !follows(prj) {
         return false;
     }
     tables_first(prj, an, |b| b.auto);
-    prj.report_blocks.iter().any(|b| !fits(prj, an, b))
+    prj.report_blocks.iter().any(|b| !fits(prj, an, b, open))
 }
 
 /// Whether a block follows the project; none does on a branch limited to a working section, which leaves the report pages
@@ -937,8 +948,9 @@ fn follows(prj: &Project) -> bool {
     prj.branch_limit().is_none() && prj.report_blocks.iter().any(|b| b.auto)
 }
 
-/// Block `b` needs no new pages: it does not follow the project, its report is not there, or its pages fit its rows.
-fn fits(prj: &Project, an: &Analysis, b: &ReportBlock) -> bool {
+/// Block `b` needs no new pages: it does not follow the project, its report is not there, or its pages fit its rows
+/// (and, with no edit `open`, its groups).
+fn fits(prj: &Project, an: &Analysis, b: &ReportBlock, open: bool) -> bool {
     if !b.auto || b.frozen || !available(prj, an, b.kind) {
         return true;
     }
@@ -946,7 +958,7 @@ fn fits(prj: &Project, an: &Analysis, b: &ReportBlock) -> bool {
     let mut have: Vec<(Option<String>, usize)> = prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.is_of(&b.name)).map(|r| (r.group.clone(), r.first)).collect();
     want.sort();
     have.sort();
-    want == have && !other_groups(prj, b)
+    want == have && (open || !other_groups(prj, b))
 }
 
 /// Makes the tables of the blocks `which` takes before the first block changes the pages: a table is of the
