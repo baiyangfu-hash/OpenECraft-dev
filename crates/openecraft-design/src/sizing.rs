@@ -64,7 +64,7 @@ fn nfpa_tables(prj: &Project) -> Result<Option<&'static Tables>, Gap> {
 pub fn capacity(prj: &Project, mm2: f32) -> Option<f32> {
     match nfpa_tables(prj) {
         Ok(None) => ampacity(mm2).map(|i| i * prj.electrical.conditions.factor()),
-        Ok(Some(t)) => t.capacity(prj, Size::Mm2(mm2)).ok().map(|c| c.current),
+        Ok(Some(t)) => t.capacity(prj, Size::Mm2(mm2), None).ok().map(|c| c.current),
         Err(_) => None,
     }
 }
@@ -78,6 +78,20 @@ pub fn carries(prj: &Project, mm2: f32, current: f32) -> Option<bool> {
         None if !matches!(nfpa_tables(prj), Ok(None)) => None,
         // Above the table: it carries at least what the last cross-section does.
         None => (mm2 > 0.0 && sections().last().and_then(|last| capacity(prj, last)).is_some_and(enough)).then_some(true),
+    }
+}
+
+/// A conductor of `mm2` may be behind a protective device of `rated` A (`None`: not known, or only
+/// with the next standard rating, which NFPA 70, 240.4(B) does not allow for several socket outlets).
+pub fn protects(prj: &Project, mm2: f32, rated: f32) -> Option<bool> {
+    match nfpa_tables(prj) {
+        Ok(None) => Some(capacity(prj, mm2)? >= rated),
+        Ok(Some(t)) => {
+            let c = t.capacity(prj, Size::Mm2(mm2), None).ok()?;
+            let with = |sockets: bool| nfpa::protected(t, &c, rated, false, sockets);
+            if with(true) == with(false) { Some(with(true)) } else { None }
+        }
+        Err(_) => None,
     }
 }
 
@@ -185,14 +199,17 @@ pub fn size_wires(prj: &mut Project) -> usize {
     let mut sizes: BTreeMap<(usize, u64), Size> = BTreeMap::new();
     let metric = matches!(nfpa_tables(prj), Ok(None));
     let found = loading(prj, &nl, &open, &connections);
-    sizes.extend(found.sizes);
+    let mut enlarge = |w: (usize, u64), size: Size| {
+        sizes.entry(w).and_modify(|s| if size.mm2() > s.mm2() { *s = size }).or_insert(size);
+    };
+    found.sizes.into_iter().for_each(|(w, size)| enlarge(w, size));
     for o in found.thin {
         for w in o.wires {
             if metric {
                 let rated = needed.entry(w).or_insert(0.0);
                 *rated = rated.max(o.rated);
             } else if let Some(size) = o.size {
-                sizes.entry(w).and_modify(|s| if size.mm2() > s.mm2() { *s = size }).or_insert(size);
+                enlarge(w, size);
             }
         }
     }
@@ -444,6 +461,17 @@ pub struct Loading {
     undecided: BTreeMap<&'static str, (BTreeSet<String>, (usize, u64))>,
     /// Wires not verified, and the size that fits with what the project states.
     sizes: Vec<((usize, u64), Size)>,
+    /// The protective devices behind another one, by symbol, and the motor protection switches with
+    /// their tag and a wire.
+    behind: HashSet<u64>,
+    switches: Vec<(u64, String, (usize, u64))>,
+}
+
+/// The cores of a cable that may carry current, spare ones too; `None` up to three, as the tables have them.
+fn count_cores(cable: &Cable) -> Option<u32> {
+    let protective = |c: &String| matches!(c.to_ascii_uppercase().replace(['/', '-'], "").as_str(), "GNYE" | "YEGN" | "PE" | "GN" | "GND");
+    let n = cable.core_list().iter().filter(|c| !protective(c)).count() as u32;
+    (n > 3).then_some(n)
 }
 
 impl Loading {
@@ -459,6 +487,12 @@ impl Loading {
 
     /// The missing settings as one finding each.
     fn finish(mut self) -> Loading {
+        for (id, tag, wire) in std::mem::take(&mut self.switches) {
+            if !self.behind.contains(&id) {
+                let text = tr_const!("{}: not verified, a motor protection switch as the only device has to be listed as a combination motor controller (type E or F)");
+                self.not_verified(IssueText::new(text, &[&tag]), wire);
+            }
+        }
         for (gap, (devices, wire)) in std::mem::take(&mut self.undecided) {
             let more = devices.len().saturating_sub(5);
             let mut names = devices.into_iter().take(5).collect::<Vec<_>>().join(", ");
@@ -493,6 +527,8 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
     let turned = fed_at_even(prj, nl);
     let cores = crate::netlist::wire_cores(conns);
     let (mut sections, mut passed) = (HashMap::new(), HashMap::new());
+    let mut trees = nfpa::Trees::default();
+    let counts: HashMap<&str, u32> = prj.cables.iter().filter_map(|c| Some((c.tag.as_str(), count_cores(c)?))).collect();
     for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for (si, s) in pg.symbols.iter().enumerate() {
             if !is_protective(prj, s) || s.tag.is_empty() || isolates_only(prj, &s.tag) {
@@ -509,7 +545,8 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
             match tables {
                 Ok(None) => {}
                 Ok(Some(t)) => {
-                    nfpa::device(prj, nl, open, t, (pi, si), rated, &turned, &mut of_net, &mut out);
+                    let wiring = nfpa::Wiring { nl, open, turned: &turned, cores: &cores, counts: &counts };
+                    nfpa::device(prj, t, &wiring, ((pi, si), rated), &mut trees, &mut of_net, &mut out);
                     continue;
                 }
                 Err(gap) => {
@@ -705,9 +742,10 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
                 let need = current.map(|i| if motor { i * t.motor_conductor.as_ref().map_or(1.0, |m| m.percent / 100.0) } else { i });
                 let z = size.and_then(|s| t.impedance(prj.electrical.conditions.material, s));
                 let per_m = z.map(|z| z.0 / 1000.0);
-                match size.ok_or(Gap::Value).and_then(|s| t.capacity(prj, s)) {
+                let cores = count_cores(cable);
+                match size.ok_or(Gap::Value).and_then(|s| t.capacity(prj, s, cores)) {
                     Ok(c) => {
-                        let gap = size.zip(need).filter(|x| c.current + 0.01 < x.1).and_then(|(s, i)| t.undecided(prj, s, |c| c.current + 0.01 >= i));
+                        let gap = size.zip(need).filter(|x| c.current + 0.01 < x.1).and_then(|(s, i)| t.undecided(prj, s, cores, |c| c.current + 0.01 >= i));
                         let drop = z.map(|z| tr_fmt!("impedance: {}, {}", t.rules().title(), conductors::table_name(z.1)));
                         (per_m, Some(c.current), need, [Some(c.basis.text()), drop, Some(source).filter(|s| !s.is_empty())].into_iter().flatten().collect::<Vec<_>>().join("; "), gap)
                     }
@@ -764,7 +802,7 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
     let mut found = loading(prj, nl, open, conns);
     let cables = cable_drops(prj, conns);
     // The settings missing are told once for the wires and the cables.
-    let undecided = |d: &CableDrop| d.carries.is_none() && matches!(d.gap, Some(Gap::Insulation | Gap::Terminals));
+    let undecided = |d: &CableDrop| d.carries.is_none() && d.gap.is_some_and(Gap::setting);
     for d in cables.iter().filter(|d| d.current.is_some() && undecided(d)) {
         let Some(gap) = d.gap else { continue };
         found.undecided(gap, &d.cable, (0, 0));

@@ -55,6 +55,15 @@ con las normas.
 - Aún sin cubrir, y *no verificados*: conductores de variadores (430.122), protección de
   transformadores (450.5) y, donde deciden, derivaciones, motores de CC y conductores
   estrella-triángulo.
+- Cada hilo se juzga por lo que hay más allá de él: un tronco por todas las cargas, una rama
+  por las suyas. Las ramas más finas hacia dispositivos de protección o motores quedan *no
+  verificadas*, porque las reglas de las derivaciones no se comprueban. Por debajo de 14 AWG un
+  dispositivo de mayor calibre queda *no verificado* salvo que su artículo indique `Current limit`.
+- Un relé de sobrecarga o un guardamotor puede ajustarse al 115 % de la corriente de placa del
+  motor (430.32), en algunos motores al 125 %: se compara su `Current` (rango de ajuste) o su
+  ajuste de corriente. Su `Trip class` cuenta para motores con 16 y 18 AWG; allí el dispositivo
+  de protección indica los tamaños para los que está marcado (`Marked for`).
+- Sin número de conductores indicado cuentan los hilos del cable.
 - Los motores pueden estar enclavados entre sí, lo que el esquema no dice. La propiedad *Los
   motores que alimenta funcionan a la vez* del dispositivo de protección, o la del proyecto
   para todos, lo indica; sin ella, un dispositivo admitido solo si todos funcionan a la vez

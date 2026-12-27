@@ -359,5 +359,26 @@
   "branch": 3,
   "feeder": 3,
   "total": 5
+ },
+ "small_power": {
+  "table": "240.4(D) and 430.22(G)",
+  "columns": ["other", "motor, overload class 10", "motor, overload class 20"],
+  "rows": [
+   ["16 AWG", 8, 8, 5.5],
+   ["18 AWG", 5.6, 5, 3.5]
+  ]
+ },
+ "small_motors": {
+  "table": "430.53(A)",
+  "hp": 1,
+  "current": 6,
+  "low_voltage": 125,
+  "device_low": 20,
+  "device": 15
+ },
+ "overload": {
+  "table": "430.32",
+  "service_factor": 125,
+  "other": 115
  }
 }

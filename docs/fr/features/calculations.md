@@ -55,6 +55,16 @@ personne ne les a comparées aux normes.
 - Pas encore couverts, et *non vérifiés* : conducteurs des variateurs (430.122), protection
   des transformateurs (450.5) et, là où ils décident, dérivations, moteurs CC et conducteurs
   étoile-triangle.
+- Chaque fil est jugé d'après ce qui se trouve au-delà : un tronc d'après toutes les charges,
+  une branche d'après les siennes. Des branches plus fines vers des dispositifs de protection
+  ou des moteurs sont *non vérifiées*, car les règles des dérivations ne sont pas contrôlées.
+  En dessous de 14 AWG, un dispositif de calibre supérieur est *non vérifié* sauf si son
+  article indique `Current limit`.
+- Un relais de surcharge ou un disjoncteur-moteur peut être réglé à 115 % du courant de la
+  plaque du moteur (430.32), 125 % pour certains moteurs : son `Current` (plage de réglage) ou
+  son réglage de courant est comparé. Sa `Trip class` compte pour les moteurs en 16 et 18 AWG ;
+  le dispositif de protection y indique les sections pour lesquelles il est marqué (`Marked for`).
+- Sans nombre de conducteurs indiqué, les conducteurs du câble comptent.
 - Des moteurs peuvent être verrouillés entre eux, ce que le schéma ne dit pas. La propriété
   *Les moteurs en aval fonctionnent ensemble* du dispositif de protection, ou celle du
   projet pour tous, l'indique ; sans elle, un dispositif admis seulement si tous

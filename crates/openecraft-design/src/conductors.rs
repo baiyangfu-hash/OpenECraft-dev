@@ -173,6 +173,28 @@ pub struct SmallConductors {
     aluminium: Vec<Row<Size>>,
 }
 
+/// Several small motors on one circuit.
+#[derive(Clone, Debug, Deserialize)]
+pub struct SmallMotors {
+    pub table: String,
+    /// Each motor at most, hp and A.
+    pub hp: f32,
+    pub current: f32,
+    /// The device up to this voltage, and above it.
+    pub low_voltage: f32,
+    pub device_low: f32,
+    pub device: f32,
+}
+
+/// Setting of the overload protection, percent of the nameplate current.
+#[derive(Clone, Debug, Deserialize)]
+pub struct OverloadLimit {
+    pub table: String,
+    /// Motors with a service factor of 1.15 or a temperature rise of 40 °C at most.
+    pub service_factor: f32,
+    pub other: f32,
+}
+
 /// Standard ratings of protective devices, A.
 #[derive(Clone, Debug, Deserialize)]
 pub struct Ratings {
@@ -264,6 +286,8 @@ pub struct Tables {
     /// Highest load of power conductors below 14 AWG, A.
     pub small_power: Option<BySize>,
     pub small_conductors: Option<SmallConductors>,
+    pub small_motors: Option<SmallMotors>,
+    pub overload: Option<OverloadLimit>,
     pub ratings: Option<Ratings>,
     pub terminations: Option<Terminations>,
     #[serde(default)]
@@ -312,6 +336,8 @@ pub enum Gap {
     Insulation,
     /// The temperature rating of the terminals is not set and decides.
     Terminals,
+    /// The number of current-carrying conductors is not set and decides about the cores of a cable.
+    Conductors,
     /// The tables have no value for the size at the temperature of the insulation or the terminals.
     Value,
     /// No correction factor for the ambient temperature.
@@ -319,11 +345,17 @@ pub enum Gap {
 }
 
 impl Gap {
+    /// A setting of the project is missing.
+    pub fn setting(self) -> bool {
+        matches!(self, Gap::Insulation | Gap::Terminals | Gap::Conductors)
+    }
+
     pub fn title(self) -> &'static str {
         match self {
             Gap::Tables => tr("the sizing tables the project names are not in this version"),
             Gap::Insulation => tr("insulation temperature of the wires missing (Electrical calculations, installation conditions)"),
             Gap::Terminals => tr("temperature rating of the terminals missing (Electrical calculations, installation conditions)"),
+            Gap::Conductors => tr("number of current-carrying conductors together missing (Electrical calculations, installation conditions)"),
             Gap::Value => tr("the sizing table has no value for this size, material, installation or temperature"),
             Gap::Ambient => tr("the insulation is not suitable for the ambient temperature"),
         }
@@ -343,6 +375,10 @@ pub struct Basis {
     pub ambient: f32,
     pub correction: f32,
     pub conductors: u32,
+    /// The number of conductors is not stated: the cores of the cable, or three for each bunched circuit.
+    pub counted: bool,
+    /// The rating of the terminals is not stated: that of NFPA 70, 110.14(C).
+    pub terminals_assumed: bool,
     pub bundling: f32,
     /// The terminals decided: their temperature.
     pub terminals: Option<f32>,
@@ -364,6 +400,14 @@ impl Basis {
         if self.assumed {
             out.push_str("; ");
             out.push_str(&tr_fmt!("insulation not stated, {} °C column used", self.insulation));
+        }
+        if self.counted {
+            out.push_str("; ");
+            out.push_str(tr("number of conductors not stated"));
+        }
+        if self.terminals_assumed {
+            out.push_str("; ");
+            out.push_str(tr("terminals not stated, by the size (NFPA 70, 110.14(C))"));
         }
         if let Some(t) = self.terminals {
             out.push_str("; ");
@@ -429,31 +473,35 @@ impl Tables {
 
     /// The current-carrying capacity of `size` in the project, after the NFPA tables: without a
     /// stated insulation that of the lowest column, without stated terminals that of NFPA 70, 110.14(C).
-    pub fn capacity(&self, prj: &Project, size: Size) -> Result<Capacity, Gap> {
+    /// `cores`: those of its cable that may carry current, which count where the project states no number.
+    pub fn capacity(&self, prj: &Project, size: Size, cores: Option<u32>) -> Result<Capacity, Gap> {
         let n = &prj.electrical.conditions.nfpa;
         let Some(insulation) = n.insulation else {
-            let mut c = self.capacity_at(prj, size, self.columns[0], n.terminals.map(|t| t as f32));
+            let mut c = self.capacity_at(prj, size, self.columns[0], n.terminals.map(|t| t as f32), cores);
             if let Ok(c) = &mut c {
                 c.basis.assumed = true;
             }
             // What the lowest column does not have, a higher one may.
-            return c.map_err(|gap| if self.most(prj, size, true).is_ok() { Gap::Insulation } else { gap });
+            return c.map_err(|gap| if self.most(prj, size, true, cores).is_ok() { Gap::Insulation } else { gap });
         };
-        self.capacity_at(prj, size, insulation as f32, n.terminals.map(|t| t as f32))
+        self.capacity_at(prj, size, insulation as f32, n.terminals.map(|t| t as f32), cores)
     }
 
     /// The capacity with the best value for what the project does not state: the insulation and,
     /// with `terminals`, the terminals too.
-    fn most(&self, prj: &Project, size: Size, terminals: bool) -> Result<Capacity, Gap> {
+    fn most(&self, prj: &Project, size: Size, terminals: bool, cores: Option<u32>) -> Result<Capacity, Gap> {
         let n = &prj.electrical.conditions.nfpa;
         let best = self.columns[self.columns.len() - 1];
-        self.capacity_at(prj, size, n.insulation.map_or(best, |t| t as f32), n.terminals.map(|t| t as f32).or(terminals.then_some(best)))
+        self.capacity_at(prj, size, n.insulation.map_or(best, |t| t as f32), n.terminals.map(|t| t as f32).or(terminals.then_some(best)), cores)
     }
 
     /// The setting the project lacks that decides about `size`, which does not fit as it is
     /// stated: `None` where it `fits` with no value of it.
-    pub fn undecided(&self, prj: &Project, size: Size, fits: impl Fn(&Capacity) -> bool) -> Option<Gap> {
-        let with = |terminals: bool| self.most(prj, size, terminals).is_ok_and(|c| fits(&c));
+    pub fn undecided(&self, prj: &Project, size: Size, cores: Option<u32>, fits: impl Fn(&Capacity) -> bool) -> Option<Gap> {
+        if cores.is_some() && self.capacity(prj, size, None).is_ok_and(|c| fits(&c)) {
+            return Some(Gap::Conductors);
+        }
+        let with = |terminals: bool| self.most(prj, size, terminals, None).is_ok_and(|c| fits(&c));
         let n = &prj.electrical.conditions.nfpa;
         match (n.insulation, n.terminals) {
             (None, _) if with(false) => Some(Gap::Insulation),
@@ -462,7 +510,7 @@ impl Tables {
         }
     }
 
-    fn capacity_at(&self, prj: &Project, size: Size, insulation: f32, terminals: Option<f32>) -> Result<Capacity, Gap> {
+    fn capacity_at(&self, prj: &Project, size: Size, insulation: f32, terminals: Option<f32>, cores: Option<u32>) -> Result<Capacity, Gap> {
         let c = &prj.electrical.conditions;
         let column = self.columns.iter().position(|t| *t == insulation).ok_or(Gap::Value)?;
         let table = self.table(c.material, c.nfpa.free_air).ok_or(Gap::Value)?;
@@ -471,7 +519,7 @@ impl Tables {
         let base = row[column].ok_or(Gap::Value)?;
         let factors = self.correction.as_ref().and_then(|f| f.at(c.ambient)).ok_or(Gap::Ambient)?;
         let correction = factors[column].ok_or(Gap::Ambient)?;
-        let conductors = c.nfpa.conductors.unwrap_or(self.loaded * c.grouped.max(1));
+        let conductors = c.nfpa.conductors.unwrap_or_else(|| (self.loaded * c.grouped.max(1)).max(cores.unwrap_or(0)));
         // Up to the conductors of the table there is no factor.
         let bundling = if conductors <= self.loaded { 1.0 } else { self.bundling.as_ref().and_then(|f| f.at(conductors as f32)?[0]).ok_or(Gap::Value)? };
         let rules = self.rules();
@@ -497,6 +545,8 @@ impl Tables {
                 ambient: c.ambient,
                 correction,
                 conductors,
+                counted: c.nfpa.conductors.is_none(),
+                terminals_assumed: terminals.is_none(),
                 bundling,
                 terminals: (at_terminals < corrected).then_some(terminal),
             },
@@ -504,10 +554,10 @@ impl Tables {
     }
 
     /// The smallest size of the table for power circuits that `fits`.
-    pub fn smallest(&self, prj: &Project, fits: impl Fn(Size, &Capacity) -> bool) -> Option<Size> {
+    pub fn smallest(&self, prj: &Project, cores: Option<u32>, fits: impl Fn(&Capacity) -> bool) -> Option<Size> {
         let c = &prj.electrical.conditions;
         let power = |s: &Size| !matches!(s, Size::Awg(g) if *g > 14);
-        self.table(c.material, c.nfpa.free_air)?.rows.iter().map(|r| r.key).filter(power).find(|s| self.capacity(prj, *s).is_ok_and(|x| fits(*s, &x)))
+        self.table(c.material, c.nfpa.free_air)?.rows.iter().map(|r| r.key).filter(power).find(|s| self.capacity(prj, *s, cores).is_ok_and(|x| fits(&x)))
     }
 
     /// Impedance of a conductor in Ω/km and the table it is from: the highest of the kinds of

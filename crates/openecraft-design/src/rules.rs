@@ -374,24 +374,27 @@ pub fn verify_sets(prj: &Project, conns: &[Connection], sets: &[RuleSet]) -> Vec
 }
 
 /// Where a conductor runs: in a `cable`, `inside` an enclosure (both ends at one location) or
-/// between locations, in a `raceway` or on the machine.
-fn place(prj: &Project, c: &Connection) -> &'static str {
+/// between locations, in a `raceway` or on the machine; `None`: an end has no location.
+fn place(prj: &Project, c: &Connection) -> Option<&'static str> {
     let location = |p: crate::netlist::PinRef| {
         let page = &prj.pages[p.page];
         let own = crate::routing3d::location_of(&page.symbols[p.sym].tag);
         if own.is_empty() { page.location.as_str() } else { own }
     };
     match () {
-        _ if !c.cable.is_empty() => "cable",
-        _ if location(c.a) == location(c.b) => "inside",
-        _ => "raceway",
+        _ if !c.cable.is_empty() => Some("cable"),
+        _ if location(c.a).is_empty() || location(c.b).is_empty() => None,
+        _ if location(c.a) == location(c.b) => Some("inside"),
+        _ => Some("raceway"),
     }
 }
 
-/// A conductor of an electronic input or output: it ends at one of a PLC.
-fn electronic(prj: &Project, c: &Connection) -> bool {
+/// A conductor of an electronic input or output: it ends at one of a PLC, or leads there over
+/// terminals and plugs (not over a potential, which feeds others too).
+fn electronic(prj: &Project, nl: &Netlist, c: &Connection) -> bool {
     use crate::parts::FnKind as K;
-    [c.a, c.b].iter().any(|p| matches!(crate::functions::kind_of(prj, &prj.pages[p.page].symbols[p.sym]), Some(K::PlcInput | K::PlcOutput | K::PlcAnalogInput | K::PlcAnalogOutput)))
+    let net = nl.pin_net.get(&(prj.pages[c.a.page].symbols[c.a.sym].id, c.a.pin)).map(|&n| &nl.nets[n]).filter(|n| !n.named);
+    [c.a, c.b].iter().chain(net.into_iter().flat_map(|n| &n.pins)).any(|p| matches!(crate::functions::kind_of(prj, &prj.pages[p.page].symbols[p.sym]), Some(K::PlcInput | K::PlcOutput | K::PlcAnalogInput | K::PlcAnalogOutput)))
 }
 
 /// Connections below the smallest cross-section of their circuit (power: mains).
@@ -405,6 +408,7 @@ fn cross_section_problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> 
     }
     let mains = crate::electrical::mains(prj, nl);
     let mut out = Vec::new();
+    let mut unplaced: Option<(usize, u64, String, usize)> = None;
     for c in conns {
         let Some(mm2) = crate::production::cross_section_mm2(&c.cross_section) else { continue };
         let s = &prj.pages[c.a.page].symbols[c.a.sym];
@@ -420,9 +424,23 @@ fn cross_section_problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> 
             out.push(Issue::plain(Severity::Warning, message, Some((c.a.page, s.id))));
         }
         let Some(t) = tables.filter(|_| net_kind(prj, &c.net) != PotentialKind::Pe) else { continue };
-        let usage = if power { "power" } else if electronic(prj, c) { "io" } else { "control" };
-        let (Some(size), Some((least, section))) = (Size::parse(&c.cross_section), t.minimum(usage, place(prj, c))) else { continue };
-        if t.row_size(size).is_none_or(|s| s.mm2() + 1e-3 < least.mm2()) {
+        let usage = if power { "power" } else if electronic(prj, nl, c) { "io" } else { "control" };
+        let Some(size) = Size::parse(&c.cross_section) else { continue };
+        let below = |least: Size| t.row_size(size).is_none_or(|s| s.mm2() + 1e-3 < least.mm2());
+        let all = || ["inside", "raceway", "cable"].into_iter().filter_map(|p| t.minimum(usage, p));
+        let at = match place(prj, c) {
+            Some(p) => t.minimum(usage, p),
+            // Too small wherever it runs, or a matter of the location.
+            None => {
+                let smallest = all().min_by(|a, b| a.0.mm2().total_cmp(&b.0.mm2()));
+                if smallest.is_some_and(|m| !below(m.0)) && all().any(|m| below(m.0)) {
+                    unplaced.get_or_insert((c.a.page, s.id, format!("{} – {}", pin_designation(prj, c.a), pin_designation(prj, c.b)), 0)).3 += 1;
+                }
+                smallest
+            }
+        };
+        let Some((least, section)) = at else { continue };
+        if below(least) {
             let label = format!("{} – {}", pin_designation(prj, c.a), pin_designation(prj, c.b));
             let args = (label, &c.cross_section, least.label(), t.title(), section);
             let message = match usage {
@@ -432,6 +450,11 @@ fn cross_section_problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> 
             };
             out.push(Issue::plain(Severity::Warning, message, Some((c.a.page, s.id))));
         }
+    }
+    if let Some((page, id, label, n)) = unplaced {
+        // Once, not for each conductor.
+        let text = tr_fmt!("Smallest size not verified for {} conductors ({} and others): the location of their ends is not known, and it decides (NFPA 79, 12.6)", n, label);
+        out.push(Issue::plain(Severity::Warning, text, Some((page, id))));
     }
     out
 }

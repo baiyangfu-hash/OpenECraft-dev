@@ -63,14 +63,19 @@ fn minimum_cross_sections() {
     let issues = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().map(|i| i.message()).filter(|m| m.contains("power circuits")).collect::<Vec<_>>();
     assert!(issues(&k).is_empty());
     k.prj.electrical.standards.push("ul508a".into());
-    // Within one location 16 AWG may do (its load is a matter of the sizing), between two it is 14 AWG.
+    // Between two locations it is 14 AWG, within one 16 AWG may do (its load is a matter of the sizing).
     assert!(issues(&k).is_empty());
     let set = |k: &mut Kit, cs: &str| k.prj.pages[0].wires.iter_mut().filter(|x| x.id == w).for_each(|x| x.cross_section = cs.into());
     set(&mut k, "0.5 mm²");
     assert_eq!(issues(&k), ["-E1:1 – -E2:1: cross-section 0.5 mm² below the 18 AWG of power circuits (NFPA 79:2024, 12.6.1.1 to 12.6.1.2)"]);
     set(&mut k, "16 AWG");
-    k.prj.pages[0].symbols.iter_mut().find(|s| s.id == e2).unwrap().tag = "+A2-E2".into();
-    assert_eq!(issues(&k), ["-E1:1 – +A2-E2:1: cross-section 16 AWG below the 14 AWG of power circuits (NFPA 79:2024, 12.6.1)"]);
+    let tag = |k: &mut Kit, id: u64, tag: &str| k.prj.pages[0].symbols.iter_mut().find(|s| s.id == id).unwrap().tag = tag.into();
+    // Without a location it decides nothing.
+    let all: Vec<String> = openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().map(|i| i.message()).collect();
+    assert!(all.iter().any(|m| m.starts_with("Smallest size not verified for 1 conductors (-E1:1 – -E2:1 and others)")), "{all:?}");
+    tag(&mut k, e1, "+A1-E1");
+    tag(&mut k, e2, "+A2-E2");
+    assert_eq!(issues(&k), ["+A1-E1:1 – +A2-E2:1: cross-section 16 AWG below the 14 AWG of power circuits (NFPA 79:2024, 12.6.1)"]);
     set(&mut k, "14 AWG");
     assert!(issues(&k).is_empty());
 }

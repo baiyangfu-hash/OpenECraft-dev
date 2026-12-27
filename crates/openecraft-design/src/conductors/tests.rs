@@ -177,19 +177,25 @@ fn a_capacity_takes_the_factors_and_the_terminals() {
     let mut prj = us(NFPA_79, 90);
     prj.electrical.conditions.ambient = 40.0;
     prj.electrical.conditions.grouped = 2;
-    let c = t.capacity(&prj, Size::Awg(12)).unwrap();
+    let c = t.capacity(&prj, Size::Awg(12), None).unwrap();
     assert_eq!((c.current, c.small, c.basis.conductors, c.basis.terminals), (20.0, Some(20.0), 6, Some(60.0)));
-    assert_eq!(c.basis.text(), "NFPA 79:2024, table 12.5.1: 12 AWG at 90 °C, ambient 40 °C × 0.91, 6 conductors × 0.8; limited by the terminals to the 60 °C column");
+    assert_eq!(c.basis.text(), "NFPA 79:2024, table 12.5.1: 12 AWG at 90 °C, ambient 40 °C × 0.91, 6 conductors × 0.8; number of conductors not stated; terminals not stated, by the size (NFPA 70, 110.14(C)); limited by the terminals to the 60 °C column");
     prj.electrical.conditions.nfpa.terminals = Some(75);
-    let c = t.capacity(&prj, Size::Awg(12)).unwrap();
+    let c = t.capacity(&prj, Size::Awg(12), None).unwrap();
     assert!((c.current - 21.84).abs() < 1e-3 && c.basis.terminals.is_none());
     // Conductors, not circuits: the count given wins.
     prj.electrical.conditions.nfpa.conductors = Some(3);
-    assert!((t.capacity(&prj, Size::Awg(12)).unwrap().current - 25.0).abs() < 1e-3);
+    assert!((t.capacity(&prj, Size::Awg(12), None).unwrap().current - 25.0).abs() < 1e-3);
+    // The cores of a cable count where the project states no number; what the number decides is told.
+    prj.electrical.conditions.nfpa.conductors = None;
+    prj.electrical.conditions.grouped = 1;
+    let c = t.capacity(&prj, Size::Awg(12), Some(24)).unwrap();
+    assert!(c.basis.conductors == 24 && (c.current - 30.0 * 0.91 * 0.45).abs() < 1e-3);
+    assert_eq!(t.undecided(&prj, Size::Awg(12), Some(24), |c| c.current >= 20.0), Some(Gap::Conductors));
     // Above 1 AWG the terminals are for 75 °C.
-    assert_eq!(t.capacity(&us(NFPA_79, 90), Size::Awg(0)).unwrap().current, 150.0);
+    assert_eq!(t.capacity(&us(NFPA_79, 90), Size::Awg(0), None).unwrap().current, 150.0);
     // mm² counts as the size below it.
-    let c = t.capacity(&us(NFPA_79, 75), Size::Mm2(2.5)).unwrap();
+    let c = t.capacity(&us(NFPA_79, 75), Size::Mm2(2.5), None).unwrap();
     assert_eq!((c.current, c.basis.size), (15.0, Size::Awg(14)));
     assert_eq!(t.row_size(Size::Mm2(3.3)), Some(Size::Awg(12)));
 }
@@ -200,29 +206,29 @@ fn what_the_tables_do_not_have_is_a_gap() {
     // Without the insulation the lowest column counts, and the basis says so.
     let mut prj = us(NFPA_79, 75);
     prj.electrical.conditions.nfpa.insulation = None;
-    let c = t.capacity(&prj, Size::Awg(14)).unwrap();
+    let c = t.capacity(&prj, Size::Awg(14), None).unwrap();
     assert_eq!(c.current, 15.0);
-    assert!(c.basis.text().ends_with("insulation not stated, 60 °C column used"));
+    assert!(c.basis.text().contains("insulation not stated, 60 °C column used"));
     // 26 AWG has no value there, and the one at 75 °C is no lower bound.
-    assert_eq!(t.capacity(&prj, Size::Awg(26)), Err(Gap::Insulation));
-    let decides = |prj: &Project, amps: f32| t.undecided(prj, Size::Awg(1), |c| c.current >= amps);
+    assert_eq!(t.capacity(&prj, Size::Awg(26), None), Err(Gap::Insulation));
+    let decides = |prj: &Project, amps: f32| t.undecided(prj, Size::Awg(1), None, |c| c.current >= amps);
     // 1 AWG: 110 A at 60 °C, 145 A at 90 °C insulation and terminals.
     assert_eq!((decides(&prj, 140.0), decides(&prj, 150.0)), (Some(Gap::Insulation), None));
     prj.electrical.conditions.nfpa.insulation = Some(75);
     assert_eq!((decides(&prj, 130.0), decides(&prj, 140.0)), (Some(Gap::Terminals), None));
     prj.electrical.conditions.nfpa.terminals = Some(60);
     assert_eq!(decides(&prj, 130.0), None);
-    assert_eq!(t.capacity(&us(NFPA_79, 70), Size::Awg(14)), Err(Gap::Value));
-    assert_eq!(t.capacity(&us(NFPA_79, 75), Size::Awg(13)), Err(Gap::Value));
-    assert_eq!(t.capacity(&us(NFPA_79, 75), Size::Kcmil(1250)), Err(Gap::Value));
-    assert_eq!(t.capacity(&us(NFPA_79, 75), Size::Mm2(0.01)), Err(Gap::Value));
-    assert_eq!(t.capacity(&us(NFPA_79, 75), Size::Awg(28)), Err(Gap::Value), "no value for terminals of 60 °C");
+    assert_eq!(t.capacity(&us(NFPA_79, 70), Size::Awg(14), None), Err(Gap::Value));
+    assert_eq!(t.capacity(&us(NFPA_79, 75), Size::Awg(13), None), Err(Gap::Value));
+    assert_eq!(t.capacity(&us(NFPA_79, 75), Size::Kcmil(1250), None), Err(Gap::Value));
+    assert_eq!(t.capacity(&us(NFPA_79, 75), Size::Mm2(0.01), None), Err(Gap::Value));
+    assert_eq!(t.capacity(&us(NFPA_79, 75), Size::Awg(28), None), Err(Gap::Value), "no value for terminals of 60 °C");
     let mut hot = us(NFPA_79, 60);
     hot.electrical.conditions.ambient = 60.0;
-    assert_eq!(t.capacity(&hot, Size::Awg(14)), Err(Gap::Ambient));
+    assert_eq!(t.capacity(&hot, Size::Awg(14), None), Err(Gap::Ambient));
     let mut aluminium = us(NFPA_79, 75);
     aluminium.electrical.conditions.material = Material::Aluminium;
-    assert_eq!(t.capacity(&aluminium, Size::Awg(6)), Err(Gap::Value));
+    assert_eq!(t.capacity(&aluminium, Size::Awg(6), None), Err(Gap::Value));
 }
 
 #[test]

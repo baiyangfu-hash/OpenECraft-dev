@@ -50,6 +50,15 @@ standards; no person has checked them against the standards.
 - A voltage drop above 3 % is a warning: the NEC recommends it, it does not require it.
 - Not covered yet, and *not verified*: conductors of drives (430.122), the protection of
   transformers (450.5), and where they decide taps, DC motors and wye-delta conductors.
+- Every wire is judged by what lies beyond it: a trunk by all loads, a branch by its own.
+  Thinner branches to protective devices or motors are *not verified*, as the rules for taps
+  are not checked. Below 14 AWG a device with a higher rating is *not verified* unless its
+  part states a `Current limit`.
+- An overload relay or motor protection switch may be set to 115 % of the motor's nameplate
+  current (430.32), for some motors 125 %: its `Current` (setting range) or *Current setting*
+  is compared. Its `Trip class` counts for motors on 16 and 18 AWG, and there the protective
+  device states the sizes it is `Marked for`.
+- Without a stated number of conductors the cores of a cable count.
 - Motors may be interlocked, which the schematic does not tell. The property *The motors
   behind it run together* of the protective device, or the one of the project for all
   devices, states it; without it, a feeder device within the limit only if all run together

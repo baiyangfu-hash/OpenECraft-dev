@@ -53,6 +53,17 @@ verglichen.
 - Noch nicht abgedeckt, und *nicht nachgewiesen*: Leiter von Antrieben (430.122), der Schutz
   von Transformatoren (450.5) und, wo es davon abhängt, Abzweige, DC-Motoren und Leiter der
   Stern-Dreieck-Schaltung.
+- Jede Leitung wird nach dem beurteilt, was hinter ihr liegt: ein Stamm nach allen Lasten,
+  ein Abzweig nach den eigenen. Dünnere Abzweige zu Schutzeinrichtungen oder Motoren sind
+  *nicht nachgewiesen*, weil die Regeln für Abzweige nicht geprüft werden. Unter 14 AWG ist
+  eine Schutzeinrichtung mit höherem Bemessungsstrom *nicht nachgewiesen*, außer ihr Artikel
+  nennt ein `Current limit`.
+- Ein Überlastrelais oder Motorschutzschalter darf auf 115 % des Typenschildstroms des Motors
+  eingestellt sein (430.32), bei manchen Motoren auf 125 %: Verglichen wird sein `Current`
+  (Einstellbereich) oder die Stromeinstellung. Seine `Trip class` zählt für Motoren an 16 und
+  18 AWG; dort nennt die Schutzeinrichtung die Größen, für die sie gekennzeichnet ist
+  (`Marked for`).
+- Ohne Angabe der Leiterzahl zählen die Adern eines Kabels.
 - Motoren können gegeneinander verriegelt sein, was der Schaltplan nicht sagt. Die
   Eigenschaft *Die Motoren dahinter laufen zusammen* der Schutzeinrichtung, oder die des
   Projekts für alle, gibt es an; ohne sie ist eine Schutzeinrichtung, die nur zulässig ist,
