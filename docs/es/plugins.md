@@ -782,6 +782,9 @@ Los pines de los símbolos de usuario pueden fijar `internal: true` para los nod
 fijación de puentes. Siguen participando en los puentes locales pero no aparecen como
 extremos físicos de dispositivo. Un hilo que pasa por un pin interno se conecta a él; los
 demás pines necesitan allí un extremo de hilo.
+`find_shorts` nombra los hilos, símbolos y puentes que unen los potenciales cuyo
+cortocircuito comunica la verificación; `together` indica que hay que quitarlos todos para
+separar los potenciales.
 `list_nets` expone la pertenencia nativa por identificador de símbolo e índice de pin
 basado en cero; su matriz `pins` contiene los extremos físicos de dispositivo. La matriz
 adicional `connection_points` incluye los puntos de fijación de nodos de conexión y de
@@ -1149,6 +1152,16 @@ accesorio de ella, salvo que el ajuste `project.skip_required_accessories` esté
 los lista en `accessories`; `add_accessories` añade los que aún le faltan a un dispositivo;
 la comprobación `required_accessories` informa de un artículo sin alguno de ellos.
 `replace_part` y `replace_device_part` añaden del mismo modo los del nuevo artículo.
+
+`place_part` y `assign_part` añaden los accesorios obligatorios de un artículo que el dispositivo no
+tenía, y listan los añadidos en `accessories` y los que aún se pueden elegir en `offered_accessories`
+(también `select_part`). Una lista de accesorios compartida es un registro de artículo con
+`accessory_list` (`choice`: hay que elegir uno de sus accesorios cuando la lista es obligatoria,
+`complete`: todos vienen con el artículo): su `number` es la clave a la que remiten los `accessories` y
+`required_accessories` de los artículos, su `description` el nombre, sus `components` los accesorios con
+sus cantidades. `list_accessory_lists` da las listas, `set_accessory_list` crea o cambia una,
+`set_part_accessory` y `remove_part_accessory` editan los accesorios de un artículo del proyecto, y
+`add_accessory` con la clave de una lista añade todos sus accesorios.
 
 Una función conserva la plantilla de funciones con la que se emparejó: `template` de su
 símbolo, el número de la plantilla entre las plantillas de los artículos del dispositivo (desde
