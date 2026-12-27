@@ -87,6 +87,11 @@ Kennzeichen, Artikel und Länge. Von Hand angelegte Kabel werden nie geändert: 
 behalten* macht erzeugte zu solchen, *Erzeugte Kabel löschen* entfernt sie. Kabel auf
 freigegebenen Seiten bleiben, wie sie sind.
 
+**Kabel nummerieren…** in *Verbindungen › Nummerierung* gibt den Kabeln neue Kennzeichen in der
+Reihenfolge der Zeichnung, gezählt je Struktur und Kennbuchstaben, zuerst mit einer Liste der alten
+und neuen Kennzeichen. *Vorhandene Kabelkennzeichen behalten* nummeriert nur die Kabel mit einem
+Fragezeichen im Kennzeichen (`-?W`).
+
 ## Verbindungs- und Kabeldefinitionen
 
 Adertexte von Kabeln halten automatisch Abstand zur Definitionslinie und zu ihrer Leitung.

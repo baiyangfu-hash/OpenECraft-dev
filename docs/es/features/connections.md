@@ -85,6 +85,11 @@ artículo y longitud. Los cables creados a mano no se cambian nunca: *Conservar 
 convierte en tales los generados, *Eliminar los cables generados* los quita. Los cables que se
 muestran en páginas liberadas quedan como están.
 
+**Numerar cables…** en *Conexiones › Numeración* da a los cables nuevos identificadores en el orden
+del dibujo, contados por estructura y letras identificativas, primero con una lista de los antiguos
+y los nuevos. *Conservar los identificadores de cable existentes* numera solo los cables con un
+signo de interrogación en su identificador (`-?W`).
+
 ## Definiciones de conexión y de cable
 
 Los textos de los conductores de cable se mantienen automáticamente separados de la

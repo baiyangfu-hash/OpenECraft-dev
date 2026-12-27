@@ -5,6 +5,7 @@ use openecraft_base::{charset, geom, issue, parallel, raster, table, units, wall
 use openecraft_model::{changes, devdesc, document, engine, frame, functions, graphics, model, parts, placements, properties, representation, sections, settings, structure, symbols, symlib, text};
 
 pub mod bill;
+pub mod cable_numbering;
 pub mod cabledef;
 pub mod cablegen;
 pub mod climate;

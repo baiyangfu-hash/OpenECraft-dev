@@ -966,7 +966,10 @@ cable (the `connections` given, else those between devices of different location
 unless `draw` is `false`. `pages` limits it to connections on these pages, `devices` takes all connections of these
 devices, `per_function` makes a cable for each symbol of a device. A further run replaces what the run before
 made (`generated` in `list_cables`) and keeps its tag, part and length; `delete_generated_cables` removes it and
-`keep_generated_cables` makes it a manual cable, which no run touches. The check `core_count_mismatch` reports a cable whose number of cores differs from
+`keep_generated_cables` makes it a manual cable, which no run touches.
+`number_cables` gives the cables new tags in the order of the drawing, per structure and identifying letters
+(`start`, `step`, `keep_existing`: only tags with a question mark, `keep_letters`, `manual_first`, `by_ends`,
+`cables`, `dry_run`). The check `core_count_mismatch` reports a cable whose number of cores differs from
 the cores its part names.
 A line bundles one medium (`media` of `add_cable` and `set_cable`: `cable`, `conduit`, `pipe`, `hose` or
 `busbar`). The cores of a pipe or hose line carry hoses, by the `key` of `list_hoses`, and refuse an electrical

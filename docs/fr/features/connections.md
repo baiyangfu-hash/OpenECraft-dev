@@ -84,6 +84,11 @@ encore une liaison garde son repère, son article et sa longueur. Les câbles cr
 jamais modifiés : *Conserver comme câbles manuels* y transforme les câbles générés, *Supprimer les
 câbles générés* les retire. Les câbles montrés sur des pages validées restent tels quels.
 
+**Numéroter les câbles…** dans *Liaisons › Numérotation* donne aux câbles de nouveaux repères dans
+l'ordre du dessin, comptés par structure et lettres repères, avec d'abord une liste des anciens et
+des nouveaux repères. *Conserver les repères de câble existants* ne numérote que les câbles dont le
+repère contient un point d'interrogation (`-?W`).
+
 ## Définitions de liaison et de câble
 
 Les textes des conducteurs de câble se tiennent automatiquement à l'écart de la ligne de

@@ -79,6 +79,10 @@ that still carries a connection keeps its tag, part and length. Cables made by h
 changed: *Keep as manual cables* turns generated ones into such cables, *Delete generated cables*
 removes them. Cables shown on released pages stay as they are.
 
+**Number cables…** in *Connections › Numbering* gives the cables new tags in the order of the
+drawing, counted per structure and identifying letters, with a list of old and new tags first. *Keep
+existing cable tags* numbers only the cables whose tag has a question mark (`-?W`).
+
 ## Connection and cable definitions
 
 Cable core labels keep clear of the definition line and their wire automatically.

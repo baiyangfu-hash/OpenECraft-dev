@@ -1012,7 +1012,9 @@ en travers des fils, sauf si `draw` vaut `false`. `pages` le limite aux liaisons
 les liaisons de ces appareils, `per_function` crée un câble par symbole d'un appareil. Une nouvelle exécution remplace
 ce que la précédente a créé (`generated` dans `list_cables`) et en garde le repère, l'article et la longueur ;
 `delete_generated_cables` le supprime et `keep_generated_cables` en fait un câble manuel, qu'aucune exécution ne
-touche. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
+touche. `number_cables` donne aux câbles de nouveaux repères dans l'ordre du dessin, par structure et lettres repères
+(`start`, `step`, `keep_existing` : seulement les repères avec un point d'interrogation, `keep_letters`,
+`manual_first`, `by_ends`, `cables`, `dry_run`). La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
 diffère des conducteurs que nomme son article.
 Une ligne regroupe un milieu (`media` de `add_cable` et `set_cable` : `cable`, `conduit`, `pipe`, `hose` ou
 `busbar`). Les conducteurs d'une tuyauterie ou d'une ligne de flexibles portent des flexibles, par la `key` de
