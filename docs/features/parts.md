@@ -182,8 +182,10 @@ other imported ones take the colour the 3D view gives the device. Floor-standing
 
 ## Parts in the project
 
-- **Project parts**: parts are copied into the project when assigned; synchronize
-  project ← database, transfer project → database, remove unused project parts.
+- **Project parts**: parts are copied into the project when assigned;
+  *Extras › Compare project parts with the database…* lists what differs field by field and
+  takes over the fields you tick (commands `list_project_part_differences`,
+  `sync_project_parts`); transfer project → database, remove unused project parts.
 - **Part selection** dialog with *device selection* (only parts providing the device's
   main function); several parts per device with quantity (contactor + aux block).
 - **Replacing a part:** *Part selection…* in the context menu of a device replaces its
@@ -225,6 +227,12 @@ other imported ones take the colour the 3D view gives the device. Floor-standing
   schematic order.
 - **Part numbers that differ only in case** (`SIE.3RT2015` and `Sie.3rt2015`): the check
   `part_number_case` warns about them.
+
+The pane *Bill of materials* lists every part with its quantity as the report counts it, not
+grouped or by manufacturer, product group, structure or location of the devices. A part
+opens to its devices: their quantity is changed there, the part replaced, and a click on the
+tag goes to the device. Cables, enclosures, wiring and marking material are named without a
+quantity of their own to edit. Command: `list_bill_of_materials`.
 
 ## Import and export
 

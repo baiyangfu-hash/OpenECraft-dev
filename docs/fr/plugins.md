@@ -1015,7 +1015,18 @@ de conducteurs pour les conducteurs utilisés et `spares` ; un conducteur dont l
 la désignation en prend une libre. `generate_lines` crée, pour chaque paire d'appareils dont les
 liaisons n'ont pas de câble, un câble avec le prochain repère libre et un conducteur par liaison
 (les `connections` données, sinon celles entre appareils d'emplacements différents qui ne sont dans aucun faisceau), avec
-`dry_run`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
+`dry_run` ; le conducteur de protection prend le conducteur `GNYE`, et une ligne de définition de câble est dessinée
+en travers des fils, sauf si `draw` vaut `false`. `pages` le limite aux liaisons de ces pages, `devices` prend toutes
+les liaisons de ces appareils, `per_function` crée un câble par symbole d'un appareil. Une nouvelle exécution remplace
+ce que la précédente a créé (`generated` dans `list_cables`) et en garde le repère, l'article et la longueur ;
+`delete_generated_cables` le supprime et `keep_generated_cables` en fait un câble manuel, qu'aucune exécution ne
+touche. `number_cables` donne aux câbles de nouveaux repères dans l'ordre du dessin, par structure et lettres repères
+(`start`, `step`, `keep_existing` : seulement les repères avec un point d'interrogation, `keep_letters`,
+`manual_first`, `by_ends`, `cables`, `dry_run`). `cable_selection` montre et règle la liste de présélection du projet (`list` d'objets avec `part`
+et `max_voltage`, `spares`, `spares_from`), que `select_line` prend aussi ; `select_cable_parts` y choisit les articles
+des câbles générés (`cables`, `manual` : aussi ceux créés à la main, `dry_run`) et nomme dans `not_verified` ce qui n'a
+pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `generate_lines` numérote et
+choisit dans la même étape avec `number` et `select`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
 diffère des conducteurs que nomme son article.
 Une ligne regroupe un milieu (`media` de `add_cable` et `set_cable` : `cable`, `conduit`, `pipe`, `hose` ou
 `busbar`). Les conducteurs d'une tuyauterie ou d'une ligne de flexibles portent des flexibles, par la `key` de
@@ -1141,7 +1152,8 @@ et `select_part` le fixe sur les fonctions qu'il associe. `open_templates` liste
 qu'aucune fonction ne complète, chacun avec son numéro `template` ; `unpaired_functions` liste
 les fonctions qu'aucun modèle ne fournit ; `place_open_template` place une fonction à partir
 d'un modèle libre (sans `template`, le premier) à `page`, `x` et `y`, avec les désignations du
-modèle, et fixe son `template`. Un projet avec une telle fonction est écrit dans le format de
+modèle, et fixe son `template` ; `place_open_functions` place toutes les fonctions libres en une
+étape, chacune décalée de `dx` et `dy` par rapport à la précédente. Un projet avec une telle fonction est écrit dans le format de
 fichier le plus récent.
 
 `Enclosure.device_tag` lie un corps physique à son affectation d'appareil primaire, comme
@@ -1412,6 +1424,17 @@ article principal, sa description et ses valeurs, l'autre complète ce qui manqu
 principales sont signalées par les contrôles. Deux borniers, connecteurs, cartes API ou têtes de
 station API ne sont pas fusionnés, ni deux appareils qui ont tous deux des résultats dans le
 rapport de vérification. Sans `merge`, un repère existant est refusé.
+
+`exchange_device_tags` échange les repères de deux appareils (`tag`, `other`) en une étape : chacun garde son id,
+ses fonctions, articles, données, emplacements et liaisons. Les câbles et faisceaux, ainsi que les appareils ayant
+des fonctions sur des pages validées, sont refusés.
+
+`create_devices` crée des appareils sans symbole, à placer plus tard : `count` appareils (par défaut 1) à
+partir de `tag`, dont le dernier numéro est incrémenté et garde ses zéros de tête, chacun avec
+`description` et l'article principal `part`. Sans `tag`, le prochain repère libre est pris, avec les
+lettres de l'article et dans `structure`. Si l'un des repères existe déjà, rien n'est créé.
+`list_unplaced_devices` liste les appareils qui ont des données, aucun symbole et aucune place dans l'implantation
+d'armoire (`tag`, `description`, `parts`).
 
 `delete_device` accepte le repère `tag` d'un appareil et le supprime de tout le projet :
 ses fonctions sur toutes les pages, ses emplacements dans l'implantation et ses données

@@ -1012,7 +1012,19 @@ und dann die wenigsten Adern zuerst): den ersten mit genug Adern
 für die benutzten Adern und `spares`; eine Ader, deren Bezeichnung der Artikel nicht hat, nimmt
 eine freie. `generate_lines` erzeugt für jedes Gerätepaar, dessen Verbindungen kein Kabel haben,
 ein Kabel mit dem nächsten freien BMK und einer Ader je Verbindung (die angegebenen
-`connections`, sonst die zwischen Geräten verschiedener Einbauorte, die in keinem Kabelbaum sind), mit `dry_run`. Die Prüfung
+`connections`, sonst die zwischen Geräten verschiedener Einbauorte, die in keinem Kabelbaum sind), mit `dry_run`; der
+Schutzleiter nimmt die Ader `GNYE`, und quer über die Leitungen wird eine Kabeldefinitionslinie gezeichnet, außer
+`draw` ist `false`. `pages` beschränkt es auf Verbindungen dieser Seiten, `devices` nimmt alle Verbindungen dieser
+Geräte, `per_function` erzeugt ein Kabel je Symbol eines Geräts. Ein weiterer Lauf ersetzt, was der Lauf davor
+erzeugt hat (`generated` in `list_cables`), und behält dessen BMK, Artikel und Länge; `delete_generated_cables`
+entfernt es, und `keep_generated_cables` macht es zu einem manuellen Kabel, das kein Lauf anfasst.
+`number_cables` gibt den Kabeln neue BMK in der Reihenfolge der Zeichnung, je Struktur und Kennbuchstaben
+(`start`, `step`, `keep_existing`: nur BMK mit Fragezeichen, `keep_letters`, `manual_first`, `by_ends`, `cables`,
+`dry_run`). `cable_selection` zeigt und setzt die Vorauswahlliste des Projekts (`list` aus Objekten mit `part` und
+`max_voltage`, `spares`, `spares_from`), die auch `select_line` nimmt; `select_cable_parts` wählt daraus die Artikel
+der erzeugten Kabel (`cables`, `manual`: auch von Hand angelegte, `dry_run`) und nennt in `not_verified`, was wegen
+fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`) bleibt unberührt.
+`generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
 Eine Leitung bündelt ein Medium (`media` von `add_cable` und `set_cable`: `cable`, `conduit`, `pipe`, `hose`
 oder `busbar`). Die Adern einer Rohr- oder Schlauchleitung führen Schläuche, über den `key` von `list_hoses`,
@@ -1137,7 +1149,8 @@ setzt sie an den Funktionen, die es paart. `open_templates` listet die Schablone
 Funktion füllt, jeweils mit ihrer `template`-Nummer; `unpaired_functions` listet die
 Funktionen, die keine Schablone bereitstellt; `place_open_template` platziert eine Funktion aus
 einer offenen Schablone (ohne `template` die erste) an `page`, `x` und `y`, mit den
-Bezeichnungen der Schablone, und setzt ihr `template`. Ein Projekt mit einer solchen Funktion
+Bezeichnungen der Schablone, und setzt ihr `template`; `place_open_functions`
+platziert alle offenen in einem Schritt, jede um `dx` und `dy` weiter als die vorige. Ein Projekt mit einer solchen Funktion
 wird im neuesten Dateiformat geschrieben.
 
 `Enclosure.device_tag` bindet einen physischen Körper an seine primäre
@@ -1410,6 +1423,17 @@ füllt, was fehlt. Zwei Hauptfunktionen melden die Prüfungen. Zwei Klemmleisten
 SPS-Karten oder Köpfe von SPS-Stationen werden nicht zusammengeführt, ebenso wenig zwei
 Betriebsmittel, die beide Ergebnisse im Prüfprotokoll haben. Ohne `merge` wird ein vorhandenes
 Kennzeichen abgelehnt.
+
+`exchange_device_tags` tauscht die Kennzeichen zweier Betriebsmittel (`tag`, `other`) in einem Schritt: jedes
+behält ID, Funktionen, Artikel, Daten, Plätze und Verbindungen. Kabel und Kabelbäume sowie Betriebsmittel mit
+Funktionen auf freigegebenen Seiten werden abgelehnt.
+
+`create_devices` legt Betriebsmittel ohne Symbol an, die später platziert werden: `count` Stück (Standard 1)
+ab `tag`, dessen letzte Nummer weitergezählt wird und ihre führenden Nullen behält, jedes mit
+`description` und dem Hauptartikel `part`. Ohne `tag` gilt das nächste freie Kennzeichen, mit den
+Buchstaben des Artikels und in `structure`. Existiert eines der Kennzeichen schon, wird nichts angelegt.
+`list_unplaced_devices` listet die Betriebsmittel mit Daten, ohne Symbol und ohne Platz im Schaltschrankaufbau
+(`tag`, `description`, `parts`).
 
 `delete_device` nimmt das Kennzeichen `tag` eines Betriebsmittels an und löscht es aus
 dem ganzen Projekt: seine Funktionen auf allen Seiten, seine Plätze im Aufbau und seine

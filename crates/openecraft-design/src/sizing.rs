@@ -484,6 +484,8 @@ pub struct Loading {
     /// their tag and a wire.
     behind: HashSet<u64>,
     switches: Vec<(u64, String, (usize, u64))>,
+    /// The overload relays and motor protection switches whose setting is judged by the rules of NFPA.
+    overloads: BTreeSet<String>,
 }
 
 /// The cores of a cable that may carry current, spare ones too; `None` up to three, as the tables have them.
@@ -958,7 +960,7 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
         let Some(gap) = d.gap else { continue };
         found.undecided(gap, &d.cable, (0, 0));
     }
-    let Loading { thin, unknown, devices, notes, .. } = found.finish();
+    let Loading { thin, unknown, devices, notes, overloads, .. } = found.finish();
     v.extend(notes.into_iter().map(|(text, wire)| text.issue(Severity::Info, Some(wire))));
     let set = |id: &[&str]| prj.electrical.standards.iter().any(|s| id.contains(&s.as_str()));
     if set(&["iec60204-1"]) && set(&["nfpa79", "ul508a", "nfpa70"]) {
@@ -997,7 +999,7 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
         let told = d.gap_text().filter(|_| undecided(d));
         v.extend(d.missing().into_iter().filter(|text| !known.contains(text) && told.as_ref() != Some(text)).map(|text| text.issue(Severity::Warning, None)));
     }
-    v.extend(motors::problems(prj, nl).into_iter().map(|(severity, text, target)| text.issue(severity, Some(target))));
+    v.extend(motors::problems(prj, nl, &overloads).into_iter().map(|(severity, text, target)| text.issue(severity, Some(target))));
     if prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).any(|s| is_protective(prj, s)) || cables.iter().any(|d| d.current.is_some()) {
         v.extend(assumed_conditions(prj).map(|text| text.issue(Severity::Info, None)));
     }

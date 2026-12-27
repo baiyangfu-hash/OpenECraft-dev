@@ -607,7 +607,6 @@ Connect an AI service…	AI 서비스 연결…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	원하는 AI 서비스를 연결하십시오: Anthropic(Claude), OpenAI, Google Gemini, Mistral, OpenRouter, 이 컴퓨터의 모델(Ollama, LM Studio) 또는 OpenAI 인터페이스를 갖춘 모든 서비스.
 Connected to:	연결 대상:
 Connection classes	연결 클래스 목록
-Connection definition point	연결 정의점
 Connection definition point: defines number, colour, cross-section and cable core of a connection	연결 정의점: 연결의 번호, 색상, 단면적 및 케이블 심선을 정의합니다
 Connection point designations	연결 지점 명칭
 Connection points 1 and 2 are connected inside	연결 지점 1과 2는 내부에서 연결되어 있습니다
@@ -1353,7 +1352,6 @@ In the middle of the first wire	첫 번째 전선의 가운데에
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	앞쪽 또는 오른쪽 지붕면 가운데, 평지붕에서는 앞쪽으로 기울임; 제자리로 옮기세요
 In the project	프로젝트 내
 In the structure of the current page	현재 페이지의 구조로
-Include manually set numbers	수동으로 설정한 번호 포함
 Incoming point	들어오는 점
 Increment	증분
 Index	인덱스
@@ -1890,7 +1888,6 @@ Number prefix	번호 접두사
 Number the legend	범례에 번호 매기기
 Number wires	전선 번호 지정
 Numbering	번호 지정
-Numbers removed from {} wires	전선 {}개에서 번호 제거됨
 Numeric	숫자
 Observer	관찰자
 Of the outer diameter, as laid fixed	외경의 배수, 고정 포설 시
@@ -2902,7 +2899,6 @@ Symbols using it keep their placed properties	이를 사용하는 심볼은 배�
 Symbols, macros, devices and unplaced functions: search, favorites, recently used	심볼, 매크로, 장치, 배치되지 않은 기능: 검색, 즐겨찾기, 최근 사용
 Synchronize	동기화
 Synchronize function texts	기능 텍스트 동기화
-Synchronize project parts from database	데이터베이스에서 프로젝트 부품 동기화
 T-connections	T 연결
 Tab	탭
 Table import failed: {}	표 가져오기 실패: {}
@@ -3307,7 +3303,6 @@ Update report blocks	보고서 블록 업데이트
 Update {} changed macros	변경된 매크로 {}개 업데이트
 Updates	업데이트
 Updates are looked for at every start of this installation ({})	이 설치는 시작할 때마다 업데이트를 확인합니다({})
-Updates the project parts with the current database data	현재 데이터베이스 데이터로 프로젝트 부품을 업데이트합니다
 Upgrade	변환
 Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.	{}을(를) 파일 형식 {}에서 {}(으)로 변환하시겠습니까? 저장하면 원본을 덮어씁니다: 백업이 보관되지 않습니다.
 Upgrade {} from file format {} to {}? The original is kept as {}.	{}을(를) 파일 형식 {}에서 {}(으)로 변환하시겠습니까? 원본은 {}(으)로 보관됩니다.

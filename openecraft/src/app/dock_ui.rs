@@ -424,6 +424,22 @@ impl App {
                     self.show_reports = true;
                 }
             }
+            T::BillOfMaterials => {
+                let out = openecraft_panes::app::bill_ui::bill_pane(&mut self.session, &self.plugins, &mut self.bill_ui, ui);
+                if let Some(e) = out.error {
+                    self.notify_error(&ui.ctx().clone(), e);
+                }
+                if let Some((tag, part)) = out.replace {
+                    self.parts_ui.replace_for(&tag, &part);
+                }
+                if let Some(tag) = out.jump {
+                    let at = self.session.analysis.index.devices.get(&tag).and_then(|d| d.mains.first().or_else(|| d.others.first())).map(|l| (l.page, l.sym_id));
+                    match at {
+                        Some((page, id)) => self.goto(page, id),
+                        None => self.notify(&ui.ctx().clone(), tr_fmt!("{} is on no page", tag)),
+                    }
+                }
+            }
             T::ConnectionClasses => {
                 use openecraft_panes::app::connection_classes_ui as classes;
                 if let Some(asked) = classes::connection_classes_pane(&mut self.session, ui) {
@@ -916,6 +932,12 @@ impl App {
                 }
                 self.tell_trust_error(ui.ctx());
             }
+            T::Scripts => {
+                let running = self.assistant.programs.of_user();
+                if let Some(ask) = openecraft_panes::app::programs_ui::programs_pane(&self.plugins, &mut self.programs_ui, running, ui) {
+                    self.script_asked(ui.ctx(), ask);
+                }
+            }
             T::PluginCommands => {
                 if let Some(c) = super::plugins_ui::plugin_commands_pane(&self.session.prj, &self.plugins, &mut self.plugin_cmds, self.closed, ui) {
                     self.start_plugin_command(c);
@@ -1058,6 +1080,11 @@ impl App {
             self.placed(&ctx, page, id, &part);
             if matches!(self.editor.tool, Tool::Place(_)) {
                 self.arm_part(&ctx, &part, None);
+            } else if self.insert_center.all_functions {
+                let tag = self.session.prj.pages.get(page).and_then(|p| p.symbols.iter().find(|s| s.id == id)).map(|s| s.tag.clone());
+                if let Some(tag) = tag.filter(|t| !t.is_empty()) {
+                    self.place_open_functions(&tag);
+                }
             }
         } else if let Some(id) = out.placed {
             let linked = link_placed_channel(&mut self.session, &self.parts_db, page, id);
@@ -1217,7 +1244,7 @@ impl App {
                 ui.separator();
             }
             if self.selected_tag().is_some() {
-                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
+                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::ExchangeDeviceTags, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
                     self.cmd_button(ui, c);
                 }
                 // A device placed in a cabinet or room: there in the layout or in 3D.
