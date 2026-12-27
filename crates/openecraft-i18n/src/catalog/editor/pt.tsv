@@ -175,6 +175,7 @@ Add user	Adicionar usuário
 Add view	Adicionar vista
 Added to both ends of the length for the cut length (insertion depth)	Adicionada às duas extremidades do comprimento para o comprimento de corte (profundidade de inserção)
 Added to each cable end in the enclosure	Adicionada a cada extremidade de cabo no gabinete
+Added to the device with the part	Adicionado ao dispositivo com o artigo
 Added {} to Vault	{} adicionado ao Vault
 Additional power loss	Perda de potência adicional
 Address scheme	Esquema de endereçamento
@@ -816,6 +817,7 @@ Deselect	Desmarcar
 Designation side	Lado da designação
 Designations separated by blanks; empty: those of the symbol	Designações separadas por espaços; vazio: as do símbolo
 Destination: each end shows the connection point at the other end	Destino: cada extremidade mostra o ponto de conexão da outra extremidade
+Device box with corners	Caixa de dispositivo com cantos
 Device description (GSDML, ESI)	Descrição de dispositivo (GSDML, ESI)
 Device descriptions	Descrições de dispositivo
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Descrições de dispositivos PROFINET (GSDML) e EtherCAT (ESI)
@@ -949,6 +951,7 @@ Drawn as a connection dot; the routing stays	Desenhada como ponto de conexão; o
 Drawn form	Formulário desenhado
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Desenha as colocações escolhidas de um símbolo em todo o projeto com outro símbolo em uma única etapa de desfazer, sem selecioná-las nas páginas
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Desenha a função do símbolo selecionado mais uma vez, p. ex. em uma página unifilar ou de visão geral: o novo símbolo mostra os dados dela
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Desenha as páginas e as vistas 3D com OpenGL 3 / WebGL 2, muito mais rápido em páginas e salas grandes; desligado: desenhado pelo processador
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sobre os outros do mesmo tipo
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sob os outros do mesmo tipo
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenha a régua com seus bornes e pontes, os cabos com suas veias, ou as barras de cobre para a oficina, em vez de uma tabela; as colunas do formulário não são usadas
@@ -1243,6 +1246,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Linha gráfica
 Graphic rectangle	Retângulo gráfico
 Graphical form	Formulário gráfico
+Graphics card	Placa gráfica
 Greatest distance of the conductor holders on the roof and on the walls	Maior distância dos suportes de condutor no telhado e nas paredes
 Greatest distance of the posts along a table	Maior distância das estacas ao longo de uma mesa
 Greatest distance of the roof hooks along a rail	Maior distância dos ganchos de telhado ao longo de um trilho
@@ -1751,6 +1755,7 @@ Names as its author	Indica como autor
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nomes: letter (letras de identificação), n (contador), page, column e row (onde o dispositivo é colocado), unidos com &; pad_digits(page, 2) escreve a página 9 como 09. Sem n, um segundo dispositivo no mesmo lugar recebe .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nomes: letter (letras de identificação), n (contador), page, column e row (onde está a função principal), unidos com &
 Navigators	Navegadores
+Nested in {}	Aninhado em {}
 Neutral exchange file…	Arquivo de intercâmbio neutro…
 New	Novo
 New barrier	Nova barreira
@@ -1997,7 +2002,6 @@ Open demo project	Abrir projeto de demonstração
 Open door	Abrir porta
 Open in a new page tab	Abrir em uma nova guia de página
 Open in new window	Abrir em nova janela
-Open link	Abrir link
 Open local recovery copy	Abrir a cópia de recuperação local
 Open or create a project first	Abra ou crie um projeto primeiro
 Open project	Abrir projeto
@@ -2506,6 +2510,7 @@ Representation {} added to macro {}	Representação {} adicionada à macro {}
 Representation {} of macro {} replaced	Representação {} da macro {} substituída
 Requester	Solicitante
 Required in the surroundings	Exigido no entorno
+Required: it comes with the part	Obrigatório: vem com o artigo
 Reservation	Reserva
 Reservations	Reservas
 Reserve per cable end	Reserva por extremidade de cabo
@@ -3055,6 +3060,7 @@ Test joints	Conexões de medição
 Text contrast	Contraste do texto
 Text offset	Deslocamento do texto
 Text size	Tamanho do texto
+Texts in the page scale	Textos na escala da página
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	O EPLAN Data Portal oferece somente pesquisa e leitura de peças: abra a janela do portal de dados para adicionar suas peças.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	A central de inserção encontra símbolos, macros, dispositivos e funções não posicionadas; favoritos e usados recentemente vêm primeiro.
 The PLC runs: {} cycles of {} ms	O CLP está em execução: {} ciclos de {} ms
@@ -3298,7 +3304,6 @@ The sun does not rise or set on this day	O sol não nasce nem se põe neste dia
 The sun is below the horizon	O sol está abaixo do horizonte
 The sun is seen from a seat	O sol é visto de um assento
 The symbol is no longer in the library	O símbolo não está mais na biblioteca
-The symbol is placed in the project	O símbolo está posicionado no projeto
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	O sistema não informa onde estão as janelas: copie a página pelo menu de contexto dela › Copiar para projeto.
 The tables the plugins show of the open project, up to date after every change	As tabelas que os plug-ins mostram do projeto aberto, atualizadas após cada alteração
 The target languages changed meanwhile	Os idiomas de destino mudaram entretanto
@@ -3530,6 +3535,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Se as colunas recomeçam em cada página ou continuam pelas páginas do projeto ou da mesma estrutura
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Enquanto uma ferramenta espera um ponto: digite-o em mm como x y a partir do ponto base, @dx dy ou @comprimento<ângulo a partir do último ponto, ou !x y na página; atua como um clique
 Who created the project on the project server and when; not the drawing author below	Quem criou o projeto no servidor de projetos e quando; não é o autor do desenho abaixo
+Whole accessory list: {}	Lista de acessórios inteira: {}
 Whole building	Edifício inteiro
 Whole line-up	Fila inteira
 Whole words	Palavras inteiras

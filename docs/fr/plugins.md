@@ -764,6 +764,9 @@ Les broches de symboles utilisateur peuvent régler `internal: true` pour des no
 rattachement de cavaliers. Elles participent toujours aux ponts locaux mais n'apparaissent
 pas comme extrémités physiques d'appareil. Un fil qui traverse une broche interne s'y
 connecte ; les autres broches ont besoin d'une extrémité de fil à cet endroit.
+`find_shorts` nomme les fils, symboles et ponts qui relient les potentiels dont la
+vérification signale le court-circuit ; `together` indique qu'il faut tous les supprimer
+pour séparer les potentiels.
 `list_nets` expose l'appartenance native par identifiant de symbole et indice de broche à
 partir de zéro ; son tableau `pins` contient les extrémités physiques d'appareil. Le tableau
 supplémentaire `connection_points` comprend les points de rattachement de jonctions et de
@@ -818,6 +821,9 @@ et les contrôles d'extrémités ouvertes utilisent les mêmes règles.
 `device_box_roles` ajoute `SymbolInst.box_role` aux boîtes d'appareil : `extension` ajoute des points de raccordement à
 l'appareil du repère de la boîte, `view` montre des points de raccordement qu'il a déjà et les relie d'une
 page à l'autre par appareil et désignation ; la valeur par défaut `device` est omise du fichier.
+`device_box_outline` ajoute aux boîtes d'appareil `SymbolInst.outline` (coins `{"x", "y"}` relatifs à `pos`,
+avant la rotation ; vide pour un rectangle, sinon `size` est l'étendue) et `SymbolInst.scale_texts` (ses textes à
+l'échelle de la page, sur les pages de schéma seulement) ; tous deux sont omis du fichier à leur valeur par défaut.
 Une instance d'interruption peut stocker `function.connection_scope` dans ses `values`.
 Les points ne se relient et ne se renvoient qu'à d'autres de même portée et de même
 libellé ; une portée vide conserve le comportement existant à l'échelle du projet. Le
@@ -1129,6 +1135,16 @@ lignes d'accessoire, sauf si le réglage `project.skip_required_accessories` est
 les liste dans `accessories` ; `add_accessories` ajoute ceux qui manquent encore à un
 appareil ; la vérification `required_accessories` signale un article sans l'un d'eux.
 `replace_part` et `replace_device_part` ajoutent de même ceux du nouvel article.
+
+`place_part` et `assign_part` ajoutent les accessoires obligatoires d'un article que l'appareil
+n'avait pas, et listent ceux ajoutés dans `accessories` et ceux encore à choisir dans
+`offered_accessories` (`select_part` aussi). Une liste d'accessoires partagée est un enregistrement
+d'article avec `accessory_list` (`choice` : un de ses accessoires doit être choisi quand la liste est
+obligatoire, `complete` : tous viennent avec l'article) : son `number` est la clé à laquelle renvoient
+les `accessories` et `required_accessories` des articles, sa `description` le nom, ses `components` les
+accessoires avec leurs quantités. `list_accessory_lists` donne les listes, `set_accessory_list` en crée
+ou en modifie une, `set_part_accessory` et `remove_part_accessory` modifient les accessoires d'un
+article du projet, et `add_accessory` avec la clé d'une liste ajoute tous ses accessoires.
 
 Une fonction garde le modèle de fonctions auquel elle a été associée : `template` de son
 symbole, le numéro du modèle parmi les modèles des articles de l'appareil (à partir de 1 ; 0 ou

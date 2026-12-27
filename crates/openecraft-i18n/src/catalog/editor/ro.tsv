@@ -175,6 +175,7 @@ Add user	Adăugare utilizator
 Add view	Adaugă vedere
 Added to both ends of the length for the cut length (insertion depth)	Se adaugă la ambele capete ale lungimii pentru lungimea de tăiere (adâncime de inserție)
 Added to each cable end in the enclosure	Se adaugă la fiecare capăt de cablu din carcasă
+Added to the device with the part	Adăugat la aparat împreună cu articolul
 Added {} to Vault	{} a fost adăugat în Vault
 Additional power loss	Putere disipată suplimentară
 Address scheme	Schemă de adresare
@@ -816,6 +817,7 @@ Deselect	Deselectare
 Designation side	Latura denumirii
 Designations separated by blanks; empty: those of the symbol	Denumiri separate prin spații; gol: cele ale simbolului
 Destination: each end shows the connection point at the other end	Destinație: fiecare capăt afișează punctul de conexiune de la celălalt capăt
+Device box with corners	Casetă de dispozitiv cu colțuri
 Device description (GSDML, ESI)	Descriere de dispozitiv (GSDML, ESI)
 Device descriptions	Descrieri de dispozitiv
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Descrieri de dispozitiv pentru dispozitive PROFINET (GSDML) și EtherCAT (ESI)
@@ -949,6 +951,7 @@ Drawn as a connection dot; the routing stays	Desenată ca punct de conexiune; tr
 Drawn form	Formular desenat
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Desenează amplasările alese ale unui simbol în tot proiectul cu alt simbol într-un singur pas de anulare, fără a le selecta pe pagini
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Desenează încă o dată funcția simbolului selectat, de ex. pe o pagină monofilară sau de ansamblu: noul simbol afișează datele ei
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Desenează paginile și vederile 3D cu OpenGL 3 / WebGL 2, mult mai rapid pentru pagini și încăperi mari; oprit: desenează procesorul
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Desenează simbolurile, textele, imaginile și formele selectate peste celelalte de același fel
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Desenează simbolurile, textele, imaginile și formele selectate sub celelalte de același fel
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenează șirul cu bornele și punțile sale, cablurile cu firele lor sau barele de cupru pentru atelier, în locul unui tabel; coloanele formularului nu sunt folosite
@@ -1243,6 +1246,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Linie grafică
 Graphic rectangle	Dreptunghi grafic
 Graphical form	Formular grafic
+Graphics card	Placă grafică
 Greatest distance of the conductor holders on the roof and on the walls	Distanța maximă a suporturilor de conductor pe acoperiș și pe pereți
 Greatest distance of the posts along a table	Cea mai mare distanță a stâlpilor de-a lungul unei mese
 Greatest distance of the roof hooks along a rail	Distanța maximă a cârligelor de acoperiș de-a lungul unei șine
@@ -1751,6 +1755,7 @@ Names as its author	Indică drept autor
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nume: letter (litere de identificare), n (contor), page, column și row (unde este plasat dispozitivul), unite cu &; pad_digits(page, 2) scrie pagina 9 ca 09. Fără n, un al doilea dispozitiv în același loc primește .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nume: letter (litere de identificare), n (contor), page, column și row (unde se află funcția principală), unite cu &
 Navigators	Navigatoare
+Nested in {}	Imbricat în {}
 Neutral exchange file…	Fișier de schimb neutru…
 New	Nou
 New barrier	Barieră nouă
@@ -1997,7 +2002,6 @@ Open demo project	Deschidere proiect demonstrativ
 Open door	Deschidere ușă
 Open in a new page tab	Deschidere într-o filă de pagină nouă
 Open in new window	Deschide într-o fereastră nouă
-Open link	Deschide linkul
 Open local recovery copy	Deschide copia locală de recuperare
 Open or create a project first	Deschideți sau creați mai întâi un proiect
 Open project	Deschidere proiect
@@ -2506,6 +2510,7 @@ Representation {} added to macro {}	Reprezentarea {} a fost adăugată la macrou
 Representation {} of macro {} replaced	Reprezentarea {} a macroului {} a fost înlocuită
 Requester	Solicitant
 Required in the surroundings	Necesar în zona înconjurătoare
+Required: it comes with the part	Obligatoriu: vine cu articolul
 Reservation	Rezervare
 Reservations	Rezervări
 Reserve per cable end	Rezervă pe capăt de cablu
@@ -3055,6 +3060,7 @@ Test joints	Piese de separație
 Text contrast	Contrastul textului
 Text offset	Decalaj text
 Text size	Dimensiune text
+Texts in the page scale	Texte la scara paginii
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal oferă numai căutarea și citirea articolelor: deschideți fereastra portalului de date pentru a adăuga articolele sale.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Centrul de inserare găsește simboluri, macro-uri, dispozitive și funcții neplasate; favoritele și cele folosite recent apar primele.
 The PLC runs: {} cycles of {} ms	PLC-ul rulează: {} cicluri de {} ms
@@ -3297,7 +3303,6 @@ The sun does not rise or set on this day	Soarele nu răsare și nu apune în ace
 The sun is below the horizon	Soarele se află sub orizont
 The sun is seen from a seat	Soarele se vede de la un loc
 The symbol is no longer in the library	Simbolul nu mai este în bibliotecă
-The symbol is placed in the project	Simbolul este plasat în proiect
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Sistemul nu spune unde sunt ferestrele: copiați pagina din meniul ei contextual › Copiere în proiect.
 The tables the plugins show of the open project, up to date after every change	Tabelele pe care pluginurile le arată despre proiectul deschis, actualizate după fiecare modificare
 The target languages changed meanwhile	Limbile țintă s-au schimbat între timp
@@ -3529,6 +3534,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Dacă coloanele reîncep pe fiecare pagină sau continuă pe paginile proiectului sau ale aceleiași structuri
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Cât timp un instrument așteaptă un punct: tastați-l în mm ca x y de la punctul de bază, @dx dy sau @lungime<unghi de la ultimul punct, ori !x y pe pagină; acționează ca un clic
 Who created the project on the project server and when; not the drawing author below	Cine a creat proiectul pe serverul de proiecte și când; nu autorul desenului de mai jos
+Whole accessory list: {}	Întreaga listă de accesorii: {}
 Whole building	Întreaga clădire
 Whole line-up	Tot rândul
 Whole words	Cuvinte întregi
