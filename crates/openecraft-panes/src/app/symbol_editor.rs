@@ -719,6 +719,7 @@ pub fn open_symbol(session: &mut crate::session::Session, index: usize, mut afte
     if same_symbol(now, &after) {
         return Ok(());
     }
+    prj.refuse_shadowed("symbol", &after.key)?;
     if (now.name.trim(), now.library.trim()) != (after.name.trim(), after.library.trim()) && name_taken(prj, &after) {
         return Err(tr_fmt!("Another symbol of the library {} is named {}", after.library.trim(), after.name.trim()));
     }
