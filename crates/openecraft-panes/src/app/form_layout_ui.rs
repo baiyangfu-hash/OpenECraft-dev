@@ -87,6 +87,7 @@ fn placed_columns<'a>(layout: &FormLayout, table: &'a Table) -> Vec<(f32, &'a st
 
 /// `levels`: the headings of the form. Gives what changed.
 #[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_lines)]
 pub fn layout_editor(ui: &mut egui::Ui, fu: &mut FormsUi, prj: &Project, page: usize, layout: &mut FormLayout, levels: usize, table: &Table, title: &str) -> Edit {
     let mut edit = Edit::None;
     let area = openecraft_core::frame::of_page(prj, page).area();
