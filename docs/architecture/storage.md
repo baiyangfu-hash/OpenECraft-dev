@@ -928,7 +928,8 @@ The other ways to write a project:
   with the same order of flushes and the hashes of the files (`storage/folder`). Once the journal is on the disk the save
   counts: when another program holds a file, the next save or open finishes it, and the project server confirms it. When
   new files of a recorded save are lost, the save is given up while no file took its place, and the project is refused
-  otherwise: it never opens as a mix.
+  otherwise, as is one whose journal cannot be read: it never opens as a mix. A file another program changed before the
+  save took its place is kept. Both are told: by the command line and the editor, on the server in its log and to the administrators.
 - **The revision of a project on the server** is in a state file beside it, written after the project. It names a
   fingerprint of the files (`Tracked::fingerprint`): files that are not those of the revision, because the state file was
   not written or another program changed them, get a revision of their own at the next start.
