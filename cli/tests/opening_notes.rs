@@ -35,7 +35,7 @@ fn a_command_tells_the_copy_of_unsaved_content_beside_the_file() {
     let dir = folder("copy");
     std::fs::write(dir.join("plant.oec"), Project::new_default().to_json()).unwrap();
     assert_eq!(run(&dir, "plant.oec", "project_info").1, "");
-    let script = r#"{ "name": "hello", "help": "Names the project", "steps": [{ "command": "set_project_info", "args": { "company": "ACME" } }] }"#;
+    let script = r#"{ "name": "hello", "help": "Lists the pages", "steps": [{ "command": "list_pages" }] }"#;
     run_with(&dir, "plant.oec", &["define_script", "--definition", script]);
     std::fs::write(dir.join("plant.oec.unsaved-copy-1"), "{}").unwrap();
     // A stored script is a command of the project, which is opened to find it.
