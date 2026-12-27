@@ -4246,6 +4246,7 @@ yellow	gelb	jaune	amarillo
 {}: not verified, cross-section of cable {} missing or unreadable	{}: nicht nachgewiesen, Querschnitt des Kabels {} fehlt oder ist nicht lesbar	{} : non vérifié, section du câble {} manquante ou illisible	{}: no verificado, la sección del cable {} falta o no se puede leer
 {}: not verified, cross-section of wires behind it missing	{}: nicht nachgewiesen, Querschnitt von Drähten dahinter fehlt	{} : non vérifié, section de fils en aval manquante	{}: no verificado, falta la sección de hilos aguas abajo
 {}: not verified, earth resistance RA of the TT system missing, at most {} Ω are permitted	{}: nicht nachgewiesen, Erdungswiderstand RA des TT-Systems fehlt, höchstens {} Ω sind zulässig	{} : non vérifié, résistance de terre RA du système TT manquante, au plus {} Ω sont admis	{}: no verificado, falta la resistencia de tierra RA del sistema TT, se admiten como máximo {} Ω
+{}: not verified, fed by the short circuit {}	{}: nicht nachgewiesen, vom Kurzschluss {} gespeist	{} : non vérifié, alimenté par le court-circuit {}	{}: no verificado, alimentado por el cortocircuito {}
 {}: not verified, in parallel with cables of another cross-section or length	{}: nicht nachgewiesen, parallel zu Kabeln mit anderem Querschnitt oder anderer Länge	{} : non vérifié, en parallèle avec des câbles de section ou de longueur différente	{}: no verificado, en paralelo con cables de otra sección o longitud
 {}: not verified, length of cable {} missing	{}: nicht nachgewiesen, Länge des Kabels {} fehlt	{} : non vérifié, longueur du câble {} manquante	{}: no verificado, falta la longitud del cable {}
 {}: not verified, let-through energy for cable {} missing	{}: nicht nachgewiesen, Durchlassenergie für Kabel {} fehlt	{} : non vérifié, énergie passante pour le câble {} manquante	{}: no verificado, falta la energía pasante para el cable {}
@@ -4469,4 +4470,3 @@ yellow	gelb	jaune	amarillo
 Δt0.5 (K)	Δt0,5 (K)	Δt0,5 (K)	Δt0,5 (K)
 Δt1.0 (K)	Δt1,0 (K)	Δt1,0 (K)	Δt1,0 (K)
 … {} more rows: Page properties › Continue on following pages	… {} weitere Zeilen: Seiteneigenschaften › Auf Folgeseiten fortsetzen	… {} lignes de plus : Propriétés de la page › Continuer sur les pages suivantes	… {} filas más: Propiedades de la página › Continuar en las páginas siguientes
-{}: not verified, fed by the short circuit {}	{}: nicht nachgewiesen, vom Kurzschluss {} gespeist	{} : non vérifié, alimenté par le court-circuit {}	{}: no verificado, alimentado por el cortocircuito {}
