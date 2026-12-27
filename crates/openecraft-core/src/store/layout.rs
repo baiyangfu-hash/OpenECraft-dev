@@ -3083,7 +3083,7 @@ impl ProjectFolderStore {
         self.folder.changed_since_fold()
     }
 
-    /// What gives the write of [`ProjectFolderStore::cache_write`] later, without reading the
+    /// What gives the write of [`ProjectFolder::refresh_cache`] later, without reading the
     /// manifest again: kept by a session for the close.
     pub fn cache_refresh(&self) -> CacheRefresh {
         CacheRefresh(self.folder.clone())
