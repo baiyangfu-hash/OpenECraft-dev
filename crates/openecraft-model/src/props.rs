@@ -44,7 +44,7 @@ pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> St
     };
     match &pp.format.languages {
         PropLanguages::Neutral => v,
-        PropLanguages::Source if !crate::translation::translatable(d) => with_name(v),
+        PropLanguages::Source if !d.is_project_text() => with_name(v),
         which => langs.compose(which, &|l| with_name(langs.translate(&v, l))),
     }
 }
@@ -120,7 +120,7 @@ pub fn symbol_property_shown(prj: &Project, page_i: usize, symbol: &SymbolInst, 
     };
     let Some(object) = object else { return parts::Shown::default() };
     let text = properties::display(prj, &object, key);
-    let text = if properties::valid_key(prj, key).is_some_and(crate::translation::translatable) { prj.languages.shown(&text) } else { text };
+    let text = if properties::valid_key(prj, key).is_some_and(|d| d.is_project_text()) { prj.languages.shown(&text) } else { text };
     let parts = parts::of(prj, &object, key, &text);
     let targets = parts.as_ref().map(|r| parts::targets(prj, r)).unwrap_or_default();
     parts::Shown { text, parts, targets }

@@ -551,7 +551,7 @@ fn prop_placeholder(prj: &Project, page: &crate::model::Page, key: &str) -> Stri
     let def = properties::valid_key(prj, key).or_else(|| by_short(ObjectClass::Project)).or_else(|| by_short(ObjectClass::Page));
     let shown = |d: &properties::PropDef, object: &Object| {
         let value = properties::display(prj, object, &d.key);
-        if crate::translation::translatable(d) { prj.languages.shown(&value) } else { value }
+        if d.is_project_text() { prj.languages.shown(&value) } else { value }
     };
     match def {
         Some(d) if applies(d, ObjectClass::Project) => shown(d, &Object::Project),

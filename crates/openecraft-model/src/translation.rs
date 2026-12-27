@@ -413,13 +413,6 @@ pub fn missing_words(prj: &Project, lang: &str) -> Vec<MissingWord> {
     with_system(|dict| out.into_iter().map(|(text, places)| MissingWord { system: suggestion(dict, &text, &prj.languages.source, lang), text, places }).collect())
 }
 
-/// Whether the values of a property are project texts, which the display languages translate: the built-in texts
-/// [`visit`] has and those with the Translate flag, never a designation.
-pub fn translatable(d: &crate::model::properties::PropDef) -> bool {
-    const TEXTS: [&str; 6] = ["project.description", "page.description", "device.description", "device.function_text", "function.function_text", "cable.description"];
-    d.translate || TEXTS.contains(&d.key.as_str())
-}
-
 /// The project with its texts in `lang` alone: it has no display languages. A free text limited to a language keeps it.
 pub fn translated(prj: &Project, lang: &str) -> Project {
     let mut out = prj.clone();

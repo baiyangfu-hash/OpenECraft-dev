@@ -224,6 +224,27 @@ fn shorten_tags(cell: &str, parts: &crate::model::TagParts) -> String {
 /// The columns (English headers) whose cells are project texts, shown in the display languages.
 const TEXT_COLUMNS: [&str; 2] = ["Function text", "Description"];
 
+/// The title of a report page in `lang`: that of its form or kind with its group.
+fn title_in(prj: &Project, form: Option<&ReportForm>, kind: &ReportId, group: Option<&str>, lang: &str) -> String {
+    let base = form.map(|f| f.title.as_str()).filter(|t| !t.is_empty()).map_or_else(|| kind.title(), |t| prj.languages.translate(t, lang));
+    match group {
+        Some(g) if !g.is_empty() => format!("{base} {g}"),
+        _ => base,
+    }
+}
+
+/// Puts the project texts of the rows (`cols`: the columns of `table` they have) in the display languages.
+fn show_texts(langs: &crate::model::translation::Languages, table: &Table, cols: &[usize], rows: &mut [Vec<String>]) {
+    if langs.display.is_empty() {
+        return;
+    }
+    for (i, _) in cols.iter().enumerate().filter(|(_, &c)| TEXT_COLUMNS.iter().any(|k| *table.headers[c] == **k)) {
+        for cell in rows.iter_mut().filter_map(|r| r.get_mut(i)) {
+            *cell = langs.one_line(&|lang| langs.translate(cell, lang));
+        }
+    }
+}
+
 /// Content of a report page; `None` for other pages.
 pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTable> {
     let page = prj.pages.get(page_i)?;
@@ -332,24 +353,12 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
         }
     }
     let langs = &prj.languages;
-    let title_in = |lang: &str| {
-        let base = form.map(|f| f.title.as_str()).filter(|t| !t.is_empty()).map_or_else(|| kind.title(), |t| langs.translate(t, lang));
-        match part.group.as_deref() {
-            Some(g) if !g.is_empty() => format!("{base} {g}"),
-            _ => base,
-        }
-    };
+    let title_in = |lang: &str| title_in(prj, form, &kind, part.group.as_deref(), lang);
     // Graphical and drawn forms have room for one line of title and place the header texts themselves.
     let stacks = !graphic && layout.is_none();
     let title = if stacks { langs.compose(&crate::model::PropLanguages::Source, &title_in) } else { langs.one_line(&title_in) };
     let header = |c: usize| if stacks { langs.compose(&crate::model::PropLanguages::Source, &|_| table.header_text(c).to_string()) } else { table.header_text(c).to_string() };
-    if !langs.display.is_empty() {
-        for (i, _) in cols.iter().enumerate().filter(|(_, &c)| TEXT_COLUMNS.iter().any(|k| *table.headers[c] == **k)) {
-            for cell in out_rows.iter_mut().filter_map(|r| r.get_mut(i)) {
-                *cell = langs.one_line(&|lang| langs.translate(cell, lang));
-            }
-        }
-    }
+    show_texts(langs, &table, &cols, &mut out_rows);
     let lineup = if kind == ReportId::from(ReportKind::TerminalLineup) { lineup_boxes(&table, &shown) } else { Vec::new() };
     let table_form = form.filter(|_| !graphic && layout.is_none());
     let totals = match table_form {

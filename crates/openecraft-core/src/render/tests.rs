@@ -3251,10 +3251,9 @@ fn stacked_languages_turn_with_their_text_and_its_area_covers_them() {
 
 #[test]
 fn a_function_text_field_of_a_symbol_shows_the_languages_on_lines_of_their_own() {
-    let mut prj = in_display_languages(&["de", "fr"]);
+    let prj = in_display_languages(&["de", "fr"]);
     for angle in [None, Some(0.)] {
-        let def = SymbolDef { prims: vec![Prim::Field { kind: FieldKind::FunctionText, pos: p(5., 0.), size: 2., anchor: Anchor::Left, angle }].into(), show_tag: false, ..(*prj.symbol("coil").unwrap()).clone() };
-        prj.pages[0].symbols[0].pins = Default::default();
+        let def = SymbolDef { prims: vec![Prim::Field { kind: FieldKind::FunctionText, pos: p(5., 0.), size: 2., anchor: Anchor::Left, angle }], show_tag: false, ..(*prj.symbol("coil").unwrap()).clone() };
         let mut d = Rec::default();
         let s = &prj.pages[0].symbols[0];
         draw_page_symbol(&mut d, &prj, &Index::build(&prj), 0, false, true, false, &def, s, Ink::Line);

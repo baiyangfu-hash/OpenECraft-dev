@@ -91,3 +91,23 @@ fn numbered_texts_are_one_line_of_the_grid_and_its_translation_covers_them() {
     session.undo();
     assert!(drawn(&mut session, &mut st).contains(&open), "one undo step");
 }
+
+#[test]
+fn the_display_languages_change_in_one_step_and_go_with_their_language() {
+    let mut prj = openecraft_core::model::Project::default();
+    prj.languages.targets = vec!["de".into(), "fr".into()];
+    let mut session = Session::new(prj, None);
+    let mut st = LanguagesUi::default();
+    let on_one_line = |out: &[String]| out.iter().any(|t| t == tr("On one line, separated by"));
+    assert!(!on_one_line(&drawn(&mut session, &mut st)));
+    let rev = session.history.rev;
+    languages_step(&mut session, &mut st, Step::Display(vec!["fr".into(), "de".into()])).unwrap();
+    assert_eq!(session.history.rev, rev + 1);
+    assert_eq!(session.prj.languages.display, ["fr", "de"]);
+    assert!(on_one_line(&drawn(&mut session, &mut st)));
+    languages_step(&mut session, &mut st, Step::RemoveTarget("fr".into())).unwrap();
+    assert_eq!(session.prj.languages.display, ["de"]);
+    session.undo();
+    session.undo();
+    assert!(session.prj.languages.display.is_empty());
+}
