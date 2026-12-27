@@ -796,8 +796,10 @@ Delete this workspace	Ștergerea acestui spațiu de lucru
 Delete variant	Ștergere variantă
 Delete zone	Ștergeți zona
 Deleted	Șters
+Deleted by {} on {}	Șters de {} la {}
 Deleted completely: {} items of the layout, {} functions on the pages	Șters complet: {} elemente ale dispunerii, {} funcții pe pagini
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Șters complet: {} elemente ale dispunerii, {} funcții pe pagini; {} funcții rămân pe pagini care nu pot fi editate
+Deleted on {}	Șters la {}
 Deletes the report blocks at and below this level with the pages they generated	Șterge blocurile de raport de pe acest nivel și de sub el, împreună cu paginile generate de ele
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Șterge dispozitivele selectate din întregul proiect: funcțiile lor de pe toate paginile, locurile lor în dispunerea dulapului și în vederea 3D, datele lor de dispozitiv; o clemă selectată este ștearsă singură
 Deletes this copy of your changes for good	Șterge definitiv această copie a modificărilor dvs.
@@ -3111,6 +3113,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Formul
 The format changed while this dialog was open. Reopen it to edit the format.	Formatul s-a schimbat cât timp această fereastră era deschisă. Redeschideți-o pentru a edita formatul.
 The format is empty: add its first part.	Formatul este gol: adăugați prima lui parte.
 The glare rating of the luminaires at the seat where they glare most	Indicele de orbire al corpurilor de iluminat la locul unde orbesc cel mai tare
+The history could not be read: {}	Istoricul nu a putut fi citit: {}
 The horizontal wire	Firul orizontal
 The hours of a year the room is in use, by its use	Orele dintr-un an în care încăperea este utilizată, după utilizarea ei
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Orele dintr-un an în care soarele luminează planul util prin ferestrele libere: în medie pe punctele sale și în punctul cu cele mai multe
@@ -3516,6 +3519,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Dacă coloanele reîncep pe fiecare pagină sau continuă pe paginile proiectului sau ale aceleiași structuri
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Cât timp un instrument așteaptă un punct: tastați-l în mm ca x y de la punctul de bază, @dx dy sau @lungime<unghi de la ultimul punct, ori !x y pe pagină; acționează ca un clic
 Who created the project on the project server and when; not the drawing author below	Cine a creat proiectul pe serverul de proiecte și când; nu autorul desenului de mai jos
+Who deleted an object is shown once the changes are saved	Cine a șters un obiect se afișează după salvarea modificărilor
 Whole building	Întreaga clădire
 Whole line-up	Tot rândul
 Whole words	Cuvinte întregi
