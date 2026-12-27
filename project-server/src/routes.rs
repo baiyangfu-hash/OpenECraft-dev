@@ -909,6 +909,13 @@ fn planned(req: &SaveRequest, name: &str, caller: &Caller, stored: &Project, bas
     if new_page && !plan.ignored.contains(&Target::Project) {
         plan.ignored.push(Target::Project);
     }
+    // Only who has the project data can bring a deleted page back.
+    let project_held = locks.iter().any(|l| l.target == Target::Project && l.session == req.session.session) && !plan.ignored.contains(&Target::Project);
+    if !project_held {
+        let gone = |t: &Target| matches!(t, Target::Page(id) if !of_stored.contains(id));
+        let lost: Vec<Target> = mine.iter().copied().filter(|t| gone(t) && !plan.ignored.contains(t)).collect();
+        plan.ignored.extend(lost);
+    }
     // What cannot be separated from a change left out is left out too.
     plan.ignored = with_tied(base, &req.project, &plan.ignored).into_iter().filter(|t| mine.contains(t)).collect();
     plan.lock.retain(|t| !plan.ignored.contains(t));
@@ -1002,16 +1009,22 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
         };
         let (of, own, without) = (name.clone(), session.session.clone(), ignored.clone());
         let merged = blocking(move || -> Result<_> {
-            let merged = merged(&req.project, &of, &caller, &entry.project, &locks, &own, &without)?;
+            let (mine, old) = (&req.project, &entry.project);
             // One the rights on working sections do not allow frees what was locked for this save alone.
-            Ok(merged.and_then(|project| Ok(Prepared::save(&of, &entry, project, &user, openecraft_auth::unix_now())?)))
+            let merged = merged(mine, &of, &caller, old, &locks, &own, &without)?;
+            let prepared = match merged.and_then(|project| Ok(Prepared::save(&of, &entry, project, &user, openecraft_auth::unix_now())?)) {
+                Ok(prepared) => prepared,
+                refused => return Ok(refused),
+            };
+            // Never an answer that says a change is saved which is not. What the rights on working sections set back on
+            // purpose ([`SectionRights::admit`]) is none.
+            if changed && without.is_empty() && prepared.is_as_stored() && changes(old, &merge(old, mine, &Owned::of(&locks, &own))).is_empty() {
+                log::error!("a save of {of} had changes and stored none of them");
+                return Ok(Err(AppError::new(StatusCode::CONFLICT, format!("not saved: the changes have no place in project '{of}' as it is now: load it again"))));
+            }
+            Ok(Ok(prepared))
         });
         let prepared = match merged.await?? {
-            // Never an answer that says the change is saved.
-            Ok(prepared) if changed && ignored.is_empty() && prepared.is_as_stored() => {
-                log::error!("a save of {name} by {} had changes and stored none of them", session.user);
-                return Err(AppError::new(StatusCode::CONFLICT, format!("not saved: the changes have no place in project '{name}' as it is now: load it again")));
-            }
             Ok(prepared) => prepared,
             Err(e) => {
                 lock_server(&state).sessions.release(&name, &session, &locked, Instant::now())?;

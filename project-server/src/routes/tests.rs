@@ -2087,3 +2087,59 @@ async fn a_save_whose_session_ends_while_it_is_compared_is_refused() {
     assert_eq!(both_states(&state, &dir, "X")[1].0, 1);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// A save that deleted a page lost its answer; its user takes the deletion back and changes the page.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_change_of_a_page_a_lost_save_deleted_is_told() {
+    for strict in [false, true] {
+        let (dir, state, app, x, _) = two_projects(&format!("deleted-again-{strict}")).await;
+        let last = x.snapshot.project.pages.len() - 1;
+        let page = Target::Page(x.snapshot.project.pages[last].id);
+        let lock = LockRequest { session: x.session.clone(), targets: vec![page, Target::Project] };
+        let _: Status = ok(&app, "POST", "/api/v1/projects/X/lock", &lock).await;
+        let mut without = page_save(&x, 0, "First");
+        without.project.pages.pop();
+        without.release = vec![Target::Project];
+        assert_eq!(put_save(&app, "X", without).await.unwrap().0, StatusCode::OK);
+        // The page is locked still, and another change of the same save has a place.
+        let mut save = page_save(&x, last, "Back");
+        save.project.pages[0].description = "Second".into();
+        save.strict = strict;
+        let _: Status = ok(&app, "POST", "/api/v1/projects/X/lock", &LockRequest { session: x.session.clone(), targets: vec![Target::Page(x.snapshot.project.pages[0].id)] }).await;
+        let (code, body) = put_save(&app, "X", save).await.unwrap();
+        if strict {
+            assert_eq!(code, StatusCode::CONFLICT, "{body}");
+        } else {
+            assert_eq!(serde_json::from_str::<Snapshot>(&body).unwrap().ignored, [page], "{code}");
+        }
+        assert_eq!(both_states(&state, &dir, "X")[1].1[0], if strict { "First" } else { "Second" });
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+/// What a user limited to a working section may not change beside the content is set back: no conflict, or the automatic save
+/// would send it for ever.
+#[tokio::test]
+async fn a_save_of_what_the_rights_on_a_section_set_back_is_made() {
+    let app = app(Some(TOKEN));
+    let sue = &sign_in(&app, &[("sue", None, &["crew"])]).await[0];
+    let mut project = two_pages();
+    project.pages[0].location = "A1".into();
+    project.forms.view_defs.push(openecraft_core::forms::ViewDef { name: "Cabinet A".into(), filter: "page.location = \"A1\"".into(), working_section: true, ..Default::default() });
+    let (s, text) = with(&app, "POST", "/api/v1/projects", TOKEN, &CreateRequest { name: "Plant 1".into(), user: "admin".into(), project }).await;
+    assert!(s.is_success(), "{text}");
+    let grant = |role: &str, scope: &str| Grant::new(Subject::User("sue".into()), role, scope);
+    let policy = Policy::<ProjectRight> { grants: vec![grant("viewer", "Plant 1"), grant("editor", "Plant 1/Cabinet A")], ..Default::default() };
+    assert!(with(&app, "PUT", "/api/v1/access", TOKEN, &policy).await.0.is_success());
+    let path = "/api/v1/projects/Plant%201";
+    let opened: Opened = serde_json::from_str(&with(&app, "POST", &format!("{path}/open"), sue, &OpenRequest::default()).await.1).unwrap();
+    let mut project = opened.snapshot.project.clone();
+    project.standards.ids.entry("IEC".into()).or_default().entry("part".into()).or_default().insert("P1".into(), "an-id-of-this-client".into());
+    assert_eq!(changes(&opened.snapshot.project, &project), [Target::Project].into());
+    let save = SaveRequest { session: opened.session.clone(), project, base_revision: opened.snapshot.revision, ..Default::default() };
+    for _ in 0..2 {
+        let (s, text) = with(&app, "PUT", path, sue, &save).await;
+        assert_eq!(s, StatusCode::OK, "{text}");
+        assert_eq!(serde_json::from_str::<Snapshot>(&text).unwrap().revision, opened.snapshot.revision);
+    }
+}
