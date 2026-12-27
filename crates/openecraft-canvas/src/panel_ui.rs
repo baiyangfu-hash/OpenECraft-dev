@@ -5287,10 +5287,10 @@ impl PanelUi {
                 painter.circle_stroke(point, 4.0, Stroke::new(1.5, pal.line));
             }
         }
-        self.constraints_2d(&resp, &painter, prj, ei, &to_screen);
         // An accessory dragged from the parts management: where it fits.
         let zoom = self.zoom;
         let screen = move |q: P| origin + vec2(mirror.map(|m| m - (q.x + fm.x)).unwrap_or(q.x + fm.x), q.y + fm.y) * zoom;
+        self.constraints_2d(&resp, &painter, prj, ei, &screen);
         self.accessory_drop_2d(ui, &resp, prj, ei, plate, &screen);
         if self.text_mode() {
             self.draw_text_mode(ui, &painter, &pal, prj, ei, rect);

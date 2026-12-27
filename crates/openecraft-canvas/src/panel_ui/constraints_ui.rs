@@ -9,8 +9,7 @@ use openecraft_core::geom::{p, P};
 use openecraft_core::model::panel::{Axis, Constraint, ConstraintKind, ConstraintRef};
 use openecraft_core::model::Project;
 use openecraft_core::panel::constraints::{self, evaluate, needs_axis, takes_axis, Change};
-use openecraft_core::panel::{self, Enclosure, EnclosureExt, ItemKind, PanelItem};
-use openecraft_core::parts::vec3::V3;
+use openecraft_core::panel::{self, Enclosure, ItemKind, PanelItem};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 
