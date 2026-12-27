@@ -325,7 +325,6 @@ Circuit breaker 4-pole, thermal-magnetic	Автоматический выклю
 Circuit breakers, fuses, disconnectors and overload relays	Автоматические выключатели, предохранители, разъединители и реле перегрузки
 Circuit diagrams	Принципиальные схемы
 Circuits, protective devices, switches and terminals labelled	Цепи, защитные устройства, выключатели и клеммы промаркированы
-Circular milling	Круговое фрезерование
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	Классы редакции 2019 года по присущей функции: -KF1 реле, -QA1 контактор, -SJ1 кнопка
 Classroom	Учебный класс
 Clear sky	Ясное небо
@@ -356,6 +355,7 @@ Communication	Связь
 Communication and data	Связь и данные
 Communication module	Коммуникационный модуль
 Compact enclosure (wall-mounted)	Компактный корпус (настенный)
+Comparison schemes	Схемы сравнения
 Completed	Завершено
 Components must be UL listed or recognized (UL 508A, 29)	Компоненты должны быть UL listed или recognized (UL 508A, 29)
 Compressed air	Сжатый воздух
@@ -394,7 +394,6 @@ Contacts	Контакты
 Contacts of relays, contactors and timers	Контакты реле, контакторов и реле времени
 Contents	Содержимое
 Continued on the next page	Продолжение на следующем листе
-Contour milling	Контурное фрезерование
 Contractor	Подрядчик
 Control cabinet	Шкаф управления
 Control circuit {}	Цепь управления {}
@@ -444,7 +443,6 @@ Counterpart	Ответная часть
 Country of origin	Страна происхождения
 Cover	Титульный лист
 Cover and front matter	Титульный лист и вводная часть
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	Титульный лист, однолинейный обзор, листы схем, спецификация, отчёты по климату шкафа, превышению температуры и короткому замыканию
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Титульный лист, содержание, листы схем с функциональным назначением и местом установки, список устройств, спецификация, схемы клемм и кабелей
 Create projects	Создание проектов
 Creation date	Дата создания
@@ -479,7 +477,6 @@ Cylinder, single-acting	Цилиндр одностороннего действ
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Цепи управления постоянного тока должны быть синими (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	Цепи управления постоянного тока должны быть синими (NFPA 79, 13.2.4)
 DC/DC converter	Преобразователь DC/DC
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (старые схемы)
@@ -734,6 +731,7 @@ Field segment {} refers to the missing node {}	Участок трассы {} с
 Fieldbus	Полевая шина
 File name written into the file header	Имя файла, записываемое в заголовок файла
 Fill level (%)	Степень заполнения (%)
+Filled area	Залитая область
 Filter fan with outlet filter	Фильтрующий вентилятор с выходным фильтром
 Filter rating	Тонкость фильтрации
 Fire barriers and protection against thermal effects	Противопожарные перегородки и защита от тепловых воздействий
@@ -843,6 +841,7 @@ Gas flow switch NC	Реле протока газа, размыкающий ко
 Gas flow switch NO	Реле протока газа, замыкающий контакт
 Gateway	Шлюз
 Gear ratio	Передаточное число
+Generate report blocks that are out of date again after a batch	Создавать устаревшие блоки отчётов заново после пакета команд
 Generated page {} is released	Созданный лист {} выпущен
 Generic EtherCAT bus coupler	Типовой шинный соединитель EtherCAT
 Generic PLC CPU with EtherCAT master	Типовой CPU ПЛК с ведущим устройством EtherCAT
@@ -972,7 +971,6 @@ Inductive sensor, 2-wire	Индуктивный датчик, 2-проводны
 Inductive sensor, 3-wire	Индуктивный датчик, 3-проводный
 Inductor	Катушка индуктивности
 Inductor, choke	Катушка индуктивности, дроссель
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Промышленные шкафы управления для Северной Америки: сертифицированные компоненты, сечения AWG, цвета проводников
 Info	Информация
 Initial value	Начальное значение
 Inner wall	Внутренняя стена
@@ -982,6 +980,7 @@ Input voltage	Входное напряжение
 Inputs from	Входы от
 Inrush current	Пусковой ток
 Inside (°C)	Внутри (°C)
+Inside a square: a QR code with this content	Внутри квадрата: QR-код с этим содержимым
 Inspected circuit {}	Проверяемая цепь {}
 Inspection and test report: SELV, PELV and separation	Протокол осмотра и испытаний: БСНН, ЗСНН и разделение
 Inspection and test report: data	Протокол осмотра и испытаний: данные
@@ -1175,7 +1174,6 @@ Manual switch NC	Ручной выключатель, размыкающий к�
 Manual switch NC, latching	Ручной выключатель, размыкающий контакт, с фиксацией
 Manual switch NO	Ручной выключатель, замыкающий контакт
 Manual switch NO, latching	Ручной выключатель, замыкающий контакт, с фиксацией
-Manual work	Ручная работа
 Manufacturer's table	Таблица производителя
 Manufacturers and suppliers	Производители и поставщики
 Manufacturing line (stations as levels)	Производственная линия (станции как уровни)
@@ -1328,7 +1326,6 @@ Neutral (N)	Нейтральный проводник (N)
 Neutral and protective conductors identified	Нулевые и защитные проводники обозначены
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Нейтральные проводники должны быть голубыми (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Новый собственный пункт осмотра
-Nibbling	Высечка
 No blind is \"{}\": {}	Жалюзи не бывает \"{}\": {}
 No client number is left for this working copy	Для этой рабочей копии не осталось свободного номера клиента
 No connection between {} and {}	Нет соединения между {} и {}
@@ -1559,7 +1556,6 @@ Page {} is locked	Лист {} заблокирован
 Page {} is no schematic, overview or graphics page: it takes no objects	Лист {} не является листом схемы, обзора или графики: на нём нельзя размещать объекты
 Page {} is out in subproject {}: insert or discard the subproject first	Лист {} вынесен в подпроект {}: сначала вставьте подпроект обратно или отмените его
 Page {} is released: it cannot be changed	Лист {} выпущен: его нельзя изменить
-Page {} is released: unlock it to rename its devices	Лист {} выпущен: разблокируйте его, чтобы переименовать его устройства
 Page {} shows an enclosure that no longer exists	На листе {} показан корпус, которого больше нет
 Page {} takes no placements of functions: its symbols are graphics	Лист {} не принимает размещения функций: его символы являются графикой
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	Лист {}: идентификатор структуры листа, рамки структуры или области ссылается на строку {}, которой нет в файле: задайте его заново
@@ -1767,7 +1763,6 @@ Pulse counter, electrical reset	Счётчик импульсов, электр�
 Pulse counter, manual reset	Счётчик импульсов, ручной сброс
 Pulse frequency	Частота импульсов
 Pumps	Насосы
-Punching	Пробивка
 Punching machine	Координатно-пробивной пресс
 Push button (installation)	Кнопочный выключатель (электроустановочный)
 Push button NC	Кнопка, размыкающая
@@ -1855,6 +1850,7 @@ Replacement part number	Номер заменяющего изделия
 Replacement table {} comes from standard {}, further down the list than {}	Таблица замен {} взята из стандарта {}, ниже по списку, чем {}
 Replacement tables	Таблицы замен
 Report definition	Определение отчёта
+Report block {} stays out of date: {}	Блок отчёта {} остаётся устаревшим: {}
 Report definition {} comes from standard {}, further down the list than {}	Определение отчёта {} взято из стандарта {}, ниже по списку, чем {}
 Report definitions	Определения отчётов
 Report form	Форма отчёта
@@ -2209,6 +2205,9 @@ Switching frequency	Частота коммутаций
 Switching output	Коммутационный выход
 Symbol overview	Обзор символов
 Symbol {} belongs to no device: it is no placement of a function	Символ {} не принадлежит ни одному устройству: он не является размещением функции
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	У символа {} стандарта {} другая функция, чем у поставляемого, который он заменяет: цепи его страниц могут отличаться
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	У символа {} стандарта {} другие точки подключения, чем у поставляемого, который он заменяет: провода могут больше не доходить до него
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Символ {} стандарта {} соединяет свои точки подключения иначе, чем поставляемый, который он заменяет: цепи его страниц могут отличаться
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Символы как отдельные линии и тексты вместо блоков с обозначениями устройств и точками подключения в виде атрибутов
 Symbols {} and {} have the same item number {}	Символы {} и {} имеют одинаковый номер элемента {}
 Syntax error in the formula at {}	Синтаксическая ошибка в формуле в месте {}
@@ -2219,7 +2218,6 @@ Tank	Бак
 Tanks	Ёмкости
 Tap	Метчик
 Tapped hole	Резьбовое отверстие
-Tapping	Нарезание резьбы
 Task area {}	Рабочая зона {}
 Task areas	Рабочие зоны
 Task areas that do not reach their values: {}	Рабочие зоны, не достигающие своих значений: {}
@@ -2277,6 +2275,7 @@ The board has no outline on the layer Edge.Cuts	У платы нет конту�
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Ряд шкафов в своём помещении: Г-образный план, внутренняя стена, дверь и окно, ряд шкафов на своём месте, рейка с розеткой на стене, настенный аварийный светильник и кабельный лоток под потолком.
 The cable of {} needs at least {} cores	Кабелю {} нужно не менее {} жил
 The change would change what {} stands for in another element	Изменение изменило бы значение {} в другом элементе
+The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Выбранной схемы проверки больше нет ни в одном стандарте проекта, и она не действует: выберите другую или восстановите её файл
 The codes set class by class for this project; a project template passes them on	Коды, заданные по классам для этого проекта; шаблон проекта передаёт их дальше
 The comment does not end	Комментарий не закрыт
 The comparison scheme {} has more than one rule for the kind {}	В схеме сравнения {} больше одного правила для вида {}
@@ -2309,6 +2308,7 @@ The first column must be Key	Первый столбец должен быть K
 The first value of a variable has to be a constant	Начальное значение переменной должно быть константой
 The folder {} already holds the project {}: a split project needs a folder of its own	Папка {} уже содержит проект {}: разделённому проекту нужна собственная папка
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Папка {} содержит файлы, не относящиеся ни к одному проекту ({}): разделённому проекту нужна собственная папка
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Папка {} содержит файлы незавершённого сохранения как: очистите её или выберите другую папку
 The form of the report {} comes from standard {}, further down the list than {}	Форма отчёта {} взята из стандарта {}, ниже по списку, чем {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Форма отчёта {} взята из стандарта {}: чтобы изменить форму проекта, удалите её из стандарта или уберите стандарт из списка
 The format ended with an error	Формат завершился с ошибкой
@@ -2318,6 +2318,7 @@ The function definition needs a key and a name	Для определения ф�
 The function shown by {} is in an inactive option or outside this subproject	Функция, показанная символом {}, находится в неактивной опции или вне этого подпроекта
 The function shown by {} is not in the project	Функции, показанной символом {}, нет в проекте
 The glare from the windows at the seat with the most: DGP {}, {}	Блескость от окон на месте с наибольшим значением: DGP {}, {}
+The handle {} does not fit on the mounting point {}	Точка захвата {} не подходит к точке монтажа {}
 The illuminance outside is above 0	Освещённость снаружи больше 0
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема импорта {} взята из стандарта {}: чтобы изменить схему проекта, удалите её из стандарта или уберите стандарт из списка
 The index of the project names no file layout: it was not written by OpenECraft	Индекс проекта не указывает структуру файлов: он записан не OpenECraft
@@ -2345,10 +2346,12 @@ The matching key {} cannot be computed for {}: {}	Ключ сопоставле�
 The median illuminance outside is 0 or above	Медианная освещённость снаружи равна 0 или больше
 The middle of the device would not be on the rail	Середина устройства оказалась бы вне рейки
 The middle of the furniture has to lie in the floor plan of {}	Середина мебели должна лежать в плане {}
+The middle of the item would not be on its support	Середина элемента оказалась бы вне его опоры
 The middle of the task area has to lie in the floor plan of {}	Середина рабочей зоны должна лежать в плане {}
 The netlist has no component {} with connected pins	В списке цепей нет компонента {} с подключёнными контактами
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	В списке цепей нет разъёмов (обозначения J, P, X, CN, TB): укажите компоненты, контакты которых являются подключениями платы
 The next free id is already in use	Следующий свободный идентификатор уже занят
+The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Схемы нумерации, выбранной для индекса ревизии, больше нет ни в одном стандарте проекта, и она не действует: выберите другую или восстановите её файл
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Схема нумерации вида {} взята из стандарта {}, ниже по списку, чем {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема нумерации вида {} взята из стандарта {}: чтобы изменить схему проекта, удалите её из стандарта или уберите стандарт из списка
 The operation journal cannot be written ({}): {}	Не удаётся записать журнал операций ({}): {}
@@ -2405,8 +2408,9 @@ The result of a format needs at least one part	Результату формат
 The revision is already released	Ревизия уже выпущена
 The revision is not approved	Ревизия не утверждена
 The revision is not in review	Ревизия не находится на рецензировании
+The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Выбранного стиля ревизий больше нет ни в одном стандарте проекта, и он не действует: выберите другой или восстановите его файл
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Помещение с рядом шкафов и насосами: двигатели насосов, питаемые через кабельные вводы в крышах шкафов, насос и бак на полу, шаровые краны и манометр на стене, а также трубы DN25 водяного контура, проложенные в 3D вдоль трассы трубопровода на стене.
-The row lies on a released page	Строка находится на выпущенном листе
+The scale must be greater than 0	Масштаб должен быть больше 0
 The scheme needs a name	Для схемы требуется имя
 The separator of join stays its first argument	Разделитель join остаётся его первым аргументом
 The slanted walls of {} rooms: they got corners at right angles	Наклонные стены помещений (количество: {}): они получили прямые углы
@@ -2414,6 +2418,8 @@ The subproject needs a name	Для подпроекта требуется им�
 The symbol has no connection points.	У символа нет точек подключения.
 The symbol has no inputs	У символа нет входов
 The symbol has no name.	У символа нет имени.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Символ {} взят из стандарта {}: чтобы изменить символ проекта, удалите его из стандарта или уберите стандарт из списка
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	У символа {} были бы другие точки подключения, чем у заменяемого: отсутствуют {}; новые {}. Задайте обоим одинаковые обозначения и положения
 The time of day is 0 to 24 hours	Время суток от 0 до 24 часов
 The time zone is -12 to 14 hours from UTC	Часовой пояс от -12 до 14 часов относительно UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Основная надпись {} взята из стандарта {}: чтобы изменить надпись проекта, удалите её из стандарта или уберите стандарт из списка
@@ -2791,7 +2797,6 @@ yellow	жёлтый
 {} and {} are not selective	{} и {} не селективны
 {} and {} both have results in the inspection and test report; clear those of one of them first	{} и {} имеют результаты в протоколе осмотра и испытаний; сначала удалите результаты одного из них
 {} and {} join more than one connection	{} и {} соединяют более одного соединения
-{} busbar systems have no short-circuit withstand data	{} систем сборных шин не имеют данных о стойкости к короткому замыканию
 {} cannot be changed	{} нельзя изменить
 {} cannot be removed	{} нельзя удалить
 {} cannot be renamed	{} нельзя переименовать
@@ -2867,7 +2872,6 @@ yellow	жёлтый
 {} is not in the library {} of {}	{} не входит в библиотеку {} символа {}
 {} is not on the same level as {}	{} находится не на том же уровне, что {}
 {} is not placed in the plant layout	{} не размещён на плане установки
-{} is on page {}, which is released: renaming it would change the page	{} находится на листе {}, который выпущен: переименование изменило бы лист
 {} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)	{} закреплён на ревизии проекта: сначала открепите его (pin_library_revision с unpin)
 {} is placed at the missing node {}	{} размещён в отсутствующем узле {}
 {} is planned twice ({} and {})	{} запланировано дважды ({} и {})
@@ -2897,7 +2901,6 @@ yellow	жёлтый
 {} placed properties converted to property keys	Размещенных свойств преобразовано в ключи свойств: {}
 {} planned devices are not in the schematic yet	Запланированных устройств, которых ещё нет на схеме: {}
 {} poles	Полюсов: {}
-{} protective devices of the mains have no breaking capacity data	Защитных устройств сети без данных об отключающей способности: {}
 {} regions were left out: a region cannot belong to a model option	Пропущено областей: {}; область не может принадлежать опции модели
 {} report references converted to report names	Ссылок на отчёты преобразовано в имена отчётов: {}
 {} revision lines of library items could not be written to the history of the project folder and were given up	{} строк ревизий элементов библиотеки не удалось записать в историю папки проекта, и они были отброшены
@@ -2906,6 +2909,7 @@ yellow	жёлтый
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	Листов с планами помещений: {}; помещений: {}, дверей: {}, устройств: {}
 {} single part assignments converted to part lists	Отдельных назначений изделий преобразовано в списки изделий: {}
 {} stands outside the plot boundary	{} находится за границей участка
+{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Символы или значения символов по умолчанию ({}) указывают расположение свойств, которого больше нет ни в одном стандарте проекта: назначьте другое или восстановите его файл
 {} symbols, {} wires, {} texts / graphics	Символов: {}, проводов: {}, текстов / графики: {}
 {} takes a colour written #rrggbb, not {}	{} принимает цвет в виде #rrggbb, а не {}
 {} takes a number	{} принимает число
@@ -3052,10 +3056,6 @@ yellow	жёлтый
 {}: terminal {} does not stand next to its block {}	{}: клемма {} стоит не рядом со своим блоком {}
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: клемма {} уже есть; второй символ на этом ярусе был бы той же клеммой
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: у клеммы {} в файле проекта ярус не от 1 до 9; он считается отсутствующим
-{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: ярус клеммы {} задан колодкой; измените его там (set_terminal без id) или сначала поставьте 1
-{}: terminal {} has its levels on its symbols; change them there	{}: ярусы клеммы {} заданы на её символах; измените их там
-{}: terminal {} has levels both from the strip and on its symbols	{}: у клеммы {} ярусы заданы и колодкой, и на её символах
-{}: terminal {} is on level {}, but no terminal block is before it	{}: клемма {} находится на ярусе {}, но перед ней нет клеммного блока
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: клемма {} стоит на блоке клеммы, которой нет на колодке
 {}: terminal {} uses {} levels, its part {} has {}	{}: клемма {} занимает ярусов: {}, а у её изделия {}: {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: клеммы {} находятся на высоте {} мм над полом, требуется не менее {} мм
@@ -3151,4 +3151,3 @@ yellow	жёлтый
 {}{} has to be reworked: {}	{}{} требует доработки: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} смещён на {} мм от своего положения (допуск {} мм)
 ~ length assumed: no wire of the connector has a length	~ длина принята условно: ни у одного провода разъёма нет длины
-… {} more rows – see Reports window / CSV export	… ещё строк: {} – см. окно отчётов / экспорт CSV

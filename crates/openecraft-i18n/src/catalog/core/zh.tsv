@@ -302,7 +302,6 @@ Circuit breaker 4-pole, thermal-magnetic	断路器，4 极，热磁式
 Circuit breakers, fuses, disconnectors and overload relays	断路器、熔断器、隔离开关和过载继电器
 Circuit diagrams	电路图
 Circuits, protective devices, switches and terminals labelled	回路、保护装置、开关和端子已标识
-Circular milling	圆周铣削
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	2019 版按固有功能划分的类别：-KF1 继电器、-QA1 接触器、-SJ1 按钮
 Classroom	教室
 Clear sky	晴空
@@ -331,6 +330,7 @@ Communication	通信
 Communication and data	通信与数据
 Communication module	通信模块
 Compact enclosure (wall-mounted)	紧凑型机柜（壁挂式）
+Comparison schemes	比较方案
 Completed	已完成
 Components must be UL listed or recognized (UL 508A, 29)	元件必须经过 UL 列名或认可 (UL 508A, 29)
 Compressed air	压缩空气
@@ -368,7 +368,6 @@ Contacts	触点
 Contacts of relays, contactors and timers	继电器、接触器和时间继电器的触点
 Contents	内容
 Continued on the next page	下页续
-Contour milling	轮廓铣削
 Contractor	承包商
 Control cabinet	控制柜
 Control circuit {}	控制电路 {}
@@ -418,7 +417,6 @@ Counterpart	对应插头
 Country of origin	原产国
 Cover	封面
 Cover and front matter	封面和前言
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	封面、单线概览、原理图页、物料清单、机柜温控、温升验证和短路报表
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	封面、目录、带功能和位置的原理图页、设备列表、物料清单、端子图和电缆图
 Create projects	创建项目
 Creation date	创建日期
@@ -453,7 +451,6 @@ Cylinder, single-acting	气缸，单作用
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	直流控制电路应为蓝色 (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	直流控制电路应为蓝色 (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC 变换器
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2（以前的原理图）
@@ -701,6 +698,7 @@ Field segment {} refers to the missing node {}	布线段 {} 引用了不存在�
 Fieldbus	现场总线
 File name written into the file header	写入文件头的文件名
 Fill level (%)	填充率 (%)
+Filled area	填充区域
 Filter fan with outlet filter	带出风过滤器的过滤风扇
 Filter rating	过滤精度
 Firmware version	固件版本
@@ -805,6 +803,7 @@ Gas flow switch NC	气体流量开关，常闭
 Gas flow switch NO	气体流量开关，常开
 Gateway	网关
 Gear ratio	传动比
+Generate report blocks that are out of date again after a batch	批处理后重新生成过期的报表块
 Generated page {} is released	生成的页 {} 已发布
 Generic EtherCAT bus coupler	通用 EtherCAT 总线耦合器
 Generic PLC CPU with EtherCAT master	带 EtherCAT 主站的通用 PLC CPU
@@ -931,7 +930,6 @@ Inductive sensor, 2-wire	电感式传感器，2 线制
 Inductive sensor, 3-wire	电感式传感器，3 线制
 Inductor	电感器
 Inductor, choke	电感器、电抗器
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	北美工业控制柜：列名元件、AWG 截面积、导体颜色
 Info	信息
 Initial value	初始值
 Inner wall	内墙
@@ -941,6 +939,7 @@ Input voltage	输入电压
 Inputs from	输入来自
 Inrush current	浪涌电流
 Inside (°C)	内部 (°C)
+Inside a square: a QR code with this content	在正方形内：包含此内容的二维码
 Inspected circuit {}	检验回路 {}
 Inspection and test report: SELV, PELV and separation	检验和测试报告：SELV、PELV 和隔离
 Inspection and test report: data	检验和测试报告：数据
@@ -1109,7 +1108,6 @@ Manual switch NC	手动开关，常闭
 Manual switch NC, latching	手动开关，常闭，自锁
 Manual switch NO	手动开关，常开
 Manual switch NO, latching	手动开关，常开，自锁
-Manual work	手工作业
 Manufacturer's table	制造商表
 Manufacturers and suppliers	制造商和供应商
 Manufacturing line (stations as levels)	生产线（工位作为层级）
@@ -1254,7 +1252,6 @@ Neutral (N)	中性线 (N)
 Neutral and protective conductors identified	中性线和保护导体已标识
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	中性导体必须为浅蓝色 (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	目视检查的新自定义项目
-Nibbling	步冲
 No blind is \"{}\": {}	没有名为 \"{}\" 的遮阳帘：{}
 No connection between {} and {}	{} 和 {} 之间没有连接
 No devices to add to the single-line diagram	没有要添加到单线图的设备
@@ -1473,7 +1470,6 @@ Page {} is locked	页 {} 已锁定
 Page {} is no schematic, overview or graphics page: it takes no objects	页 {} 不是原理图页、概览页或图形页：不能放置对象
 Page {} is out in subproject {}: insert or discard the subproject first	页 {} 已提取到子项目 {}：请先插回或放弃该子项目
 Page {} is released: it cannot be changed	页 {} 已发布：无法更改
-Page {} is released: unlock it to rename its devices	页 {} 已发布：请先解锁再重命名其设备
 Page {} shows an enclosure that no longer exists	页 {} 显示的机柜已不存在
 Page {} takes no placements of functions: its symbols are graphics	页 {} 不能放置功能：其符号是图形
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	页 {}：页、结构框或区域的结构标识符指向文件中缺少的行 {}：请重新设置
@@ -1676,7 +1672,6 @@ Pulse counter, electrical reset	脉冲计数器，电气复位
 Pulse counter, manual reset	脉冲计数器，手动复位
 Pulse frequency	脉冲频率
 Pumps	泵
-Punching	冲孔
 Punching machine	冲床
 Push button (installation)	按钮（建筑安装）
 Push button NC	按钮 常闭触点
@@ -1764,6 +1759,7 @@ Replacement part number	替换部件编号
 Replacement table {} comes from standard {}, further down the list than {}	替换表 {} 来自标准 {}，在列表中位于 {} 之后
 Replacement tables	替换表
 Report definition	报表定义
+Report block {} stays out of date: {}	报表块 {} 仍为过期状态：{}
 Report definition {} comes from standard {}, further down the list than {}	报表定义 {} 来自标准 {}，在列表中位于 {} 之后
 Report definitions	报表定义
 Report form	报表表单
@@ -2114,6 +2110,9 @@ Switching frequency	开关频率
 Switching output	开关输出
 Symbol overview	符号概览
 Symbol {} belongs to no device: it is no placement of a function	符号 {} 不属于任何设备：它不是功能的放置
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	符号 {}（标准 {}）的功能与它所替换的自带符号不同：其所在页面的网络可能不同
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	符号 {}（标准 {}）的连接点与它所替换的自带符号不同：导线可能不再连到它
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	符号 {}（标准 {}）连接其连接点的方式与它所替换的自带符号不同：其所在页面的网络可能不同
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	符号作为单独的线条和文字，而不是以设备标识和连接点为属性的块
 Syntax error in the formula at {}	公式在 {} 处有语法错误
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	第 {} 页上的T型节点与其连接线不匹配：需要一条沿其方向的连接线、两条横向连接线，且该处不能有连接点
@@ -2123,7 +2122,6 @@ Tank	油箱
 Tanks	储罐
 Tap	丝锥
 Tapped hole	螺纹孔
-Tapping	攻丝
 Task area {}	任务区 {}
 Task areas	任务区
 Task areas that do not reach their values: {}	未达到其值的任务区：{}
@@ -2174,6 +2172,7 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	必须指明成套设
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	并柜后的控制柜在其房间中：L 形平面图、内墙、门和窗、放置到位的并柜、墙上带插座的导轨、墙装应急灯以及顶部下方的电缆桥架。
 The cable of {} needs at least {} cores	{} 的电缆至少需要 {} 芯
 The change would change what {} stands for in another element	此更改会改变 {} 在另一个元素中的含义
+The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	所选检查方案已不在项目的任何标准中，不再适用：请选择其他方案或恢复其文件
 The codes set class by class for this project; a project template passes them on	为本项目逐类设定的代码；项目模板会将其传递下去
 The comment does not end	注释没有结束
 The comparison scheme {} has more than one rule for the kind {}	比较方案 {} 对类型 {} 有多条规则
@@ -2199,6 +2198,7 @@ The file {} is outside the folder that may be used	文件 {} 位于允许使用�
 The first column must be Key	第一列必须是 Key
 The first value of a variable has to be a constant	变量的初始值必须是常量
 The folder {} already holds the project {}: a split project needs a folder of its own	文件夹 {} 已包含项目 {}：拆分项目需要单独的文件夹
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	文件夹 {} 中有未完成的另存为的文件：请清空该文件夹或选择其他文件夹
 The form of the report {} comes from standard {}, further down the list than {}	报表 {} 的表单来自标准 {}，在列表中位于 {} 之后
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	报表 {} 的表单来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The format ended with an error	格式以错误结束
@@ -2208,6 +2208,7 @@ The function definition needs a key and a name	功能定义需要键和名称
 The function shown by {} is in an inactive option or outside this subproject	{} 显示的功能位于未激活的选项中或此子项目之外
 The function shown by {} is not in the project	{} 显示的功能不在项目中
 The glare from the windows at the seat with the most: DGP {}, {}	座位最多处的窗户眩光：DGP {}，{}
+The handle {} does not fit on the mounting point {}	固定点 {} 不适合安装点 {}
 The illuminance outside is above 0	室外照度大于 0
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	导入方案 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The inputs of a view need names of their own	视图的输入需要各自的名称
@@ -2231,8 +2232,10 @@ The matching key {} cannot be computed for {}: {}	匹配键 {} 无法为 {} 计�
 The median illuminance outside is 0 or above	室外照度中位数为 0 或更大
 The middle of the device would not be on the rail	设备的中心将不在导轨上
 The middle of the furniture has to lie in the floor plan of {}	家具的中心必须位于 {} 的平面图内
+The middle of the item would not be on its support	元件的中心将不在其支承上
 The middle of the task area has to lie in the floor plan of {}	任务区的中心必须位于 {} 的平面图内
 The next free id is already in use	下一个空闲 ID 已被占用
+The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	为修订索引选择的编号方案已不在项目的任何标准中，不再适用：请选择其他方案或恢复其文件
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	类型 {} 的编号方案来自标准 {}，在列表中位于 {} 之后
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	类型 {} 的编号方案来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The operation journal cannot be written ({}): {}	无法写入操作日志（{}）：{}
@@ -2285,14 +2288,17 @@ The result of a format needs at least one part	格式的结果至少需要一个
 The revision is already released	该修订已发布
 The revision is not approved	该修订未获批准
 The revision is not in review	该修订不在审阅中
+The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	所选修订样式已不在项目的任何标准中，不再适用：请选择其他样式或恢复其文件
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	并柜排列所在的房间及其泵：泵电机经柜顶的电缆密封接头供电，泵和储罐落地放置，球阀和压力表装在墙上，水回路的 DN25 管道沿墙面管道走线进行 3D 布线。
-The row lies on a released page	该行位于已发布页上
+The scale must be greater than 0	比例必须大于 0
 The scheme needs a name	方案需要名称
 The separator of join stays its first argument	join 的分隔符仍是其第一个参数
 The slanted walls of {} rooms: they got corners at right angles	{} 个房间的斜墙：已改为直角
 The subproject needs a name	子项目需要名称
 The symbol has no connection points.	该符号没有连接点。
 The symbol has no name.	该符号没有名称。
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	符号 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	符号 {} 的连接点将与其替换的符号不同：缺少 {}；新增 {}。请为两者指定相同的名称和位置
 The time of day is 0 to 24 hours	一天中的时间为 0 到 24 小时
 The time zone is -12 to 14 hours from UTC	时区为相对 UTC -12 到 14 小时
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	标题栏 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
@@ -2728,7 +2734,6 @@ yellow	黄色
 {} is not in the library {} of {}	{0} 不在 {2} 的库 {1} 中
 {} is not on the same level as {}	{} 与 {} 不在同一层级
 {} is not placed in the plant layout	{} 未放置在工厂布局中
-{} is on page {}, which is released: renaming it would change the page	{} 位于已发布页 {} 上：重命名会更改该页
 {} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)	{} 已固定在项目的修订版本：请先取消固定（pin_library_revision 加 unpin）
 {} is placed at the missing node {}	{} 放置在不存在的节点 {} 上
 {} is planned twice ({} and {})	{} 被规划了两次（{} 和 {}）
@@ -2758,7 +2763,6 @@ yellow	黄色
 {} placed properties converted to property keys	已将 {} 个放置的属性转换为属性键
 {} planned devices are not in the schematic yet	{} 个已规划设备尚未在原理图中
 {} poles	{} 极
-{} protective devices of the mains have no breaking capacity data	{} 个电网保护设备没有分断能力数据
 {} regions were left out: a region cannot belong to a model option	已省略 {} 个区域：区域不能属于模型选项
 {} report references converted to report names	已将 {} 个报表引用转换为报表名称
 {} revision lines of library items could not be written to the history of the project folder and were given up	{} 条库项目修订记录无法写入项目文件夹的历史，已放弃
@@ -2767,6 +2771,7 @@ yellow	黄色
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} 页是平面图，其中有 {} 个房间、{} 个门和 {} 个设备
 {} single part assignments converted to part lists	已将 {} 个单个部件分配转换为部件列表
 {} stands outside the plot boundary	{} 位于场地边界之外
+{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} 个符号或符号默认值引用了已不在项目任何标准中的属性布局：请指定其他布局或恢复其文件
 {} symbols, {} wires, {} texts / graphics	{} 个符号、{} 条导线、{} 个文本 / 图形
 {} takes a colour written #rrggbb, not {}	{} 接受 #rrggbb 格式的颜色，而不是 {}
 {} takes a number from {} to {}	{} 需要从 {} 到 {} 的数值
@@ -2908,10 +2913,6 @@ yellow	黄色
 {}: terminal {} does not stand next to its block {}	{}：端子 {} 不在其端子块 {} 旁边
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}：端子 {} 已存在；该层上的第二个符号将是同一个端子
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}：端子 {} 在项目文件中的层不在 1 到 9 之间；按无层处理
-{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}：端子 {} 的层来自端子排；请在那里修改（不带 id 的 set_terminal），或先设为 1
-{}: terminal {} has its levels on its symbols; change them there	{}：端子 {} 的层设在其符号上；请在那里修改
-{}: terminal {} has levels both from the strip and on its symbols	{}：端子 {} 的层同时来自端子排和其符号
-{}: terminal {} is on level {}, but no terminal block is before it	{}：端子 {} 位于第 {} 层，但其前面没有端子块
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}：端子 {} 位于不在端子排上的端子的端子块上
 {}: terminal {} uses {} levels, its part {} has {}	{}：端子 {} 使用 {} 层，其部件 {} 有 {} 层
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}：端子 {} 离地 {} mm，至少需要 {} mm
@@ -3000,4 +3001,3 @@ yellow	黄色
 {}{} has to be reworked: {}	{}{} 需要返工：{}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} 偏离其位置 {} mm（公差 {} mm）
 ~ length assumed: no wire of the connector has a length	~ 假定长度：该连接器的导线均无长度
-… {} more rows – see Reports window / CSV export	… 还有 {} 行 – 请参阅报表窗口 / CSV 导出

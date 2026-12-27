@@ -157,6 +157,12 @@ sauts de page sont les anciens. *Figé* (`set_report_block name= frozen=true`) g
 d'un bloc telles qu'elles sont maintenant : elles ne changent plus avec le projet et aucune
 commande ne les génère à nouveau, jusqu'à ce que le bloc soit libéré. Un bloc qui suit le
 projet n'est périmé que si ses pages ne peuvent pas suivre.
+Le réglage *Générer à nouveau les blocs de rapports périmés après un lot*
+(`project.regenerate_report_blocks`, désactivé par défaut) le fait à la fin de chaque lot de
+commandes : `batch`, `run_code`, un script enregistré et chaque projet de `run_script`, dans
+l'étape d'annulation du lot et dans la langue des pages. Un bloc avec une page verrouillée ou
+protégée reste périmé et est nommé. Dans l'éditeur, les pages viennent dès que l'analyse est
+prête ; après une modification ou une annulation avant cela, les blocs restent périmés.
 
 ## Formulaires
 
@@ -177,7 +183,21 @@ lignes qui le dépassent coupées à ses bords, les attributs comme les espaces 
 donnés pour leurs étiquettes (`DRAWINGTITLE1={page.description}`), les blocs imbriqués
 décomposés, les calques non tracés omis. Un rectangle moins haut que la zone du
 cartouche se place en bas à droite de celle-ci ; un plus haut demande sa hauteur comme
-hauteur du cartouche du cadre (`set_frame title_height=…`). Un élément image garde
+hauteur du cartouche du cadre (`set_frame title_height=…`).
+**Cartouches en dessins :** *Formulaires et cadres › Cartouches › Exporter…* écrit le cartouche
+affiché en dessin DXF ou DWG à modifier dans un logiciel de CAO, et *Importer…* le relit, même avec
+votre propre cartouche placé dedans (`title_block_to_file` et `title_block_from_file` en ligne de
+commande). Un espace réservé est un texte tel que `<page.description>`, un code QR un carré avec le
+texte `QR: <page.document>` et une image PNG ou JPEG un fichier à côté du dessin ou, dans un dessin
+d'un seul fichier, un cadre avec `IMAGE: logo.png`. Ce qu'aucun objet d'un dessin ne contient, comme
+les conditions, est gardé dans des champs masqués : les éléments inchangés ou déplacés le
+conservent, de même que les lignes, rectangles et zones redimensionnés. Une hachure pleine devient
+une **zone remplie**, un élément avec un contour, des trous et une couleur ; les hachures à motif
+sont omises et signalées. L'export propose des repères, qui ne sont jamais relus, sur des calques
+verrouillés et non tracés : le cadre de la page avec une liste des espaces réservés (`OEC_HELP`) et
+les points de la grille (`OEC_GRID`). Si un cartouche du projet est affiché, l'import demande s'il
+faut le remplacer ou en ajouter un nouveau.
+Un élément image garde
 sa propre image (PNG, JPEG, par exemple le logo de l'entreprise, qui voyage avec le
 fichier de cartouche) ou montre le logo du projet de *Propriétés du projet › Logo* (par
 exemple celui du client, différent dans chaque projet), ajusté dans son rectangle avec
@@ -334,7 +354,8 @@ messages déjà présents ne bloquent aucune autre modification. Un schéma peut
 certains corps de métier (`electrical`, `fluid`, `process`, `installation`, `mechanical`) : celles des autres ne s'exécutent
 pas sous lui, celles sans corps de métier toujours. Commandes :
 `list_checks`, `check_settings`, `set_check`, `set_message_level`, `set_message_type`, `accept_message`,
-`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme` ;
+`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme`,
+`set_agent_check_policy`, `suggest_check_change`, `decide_check_suggestion` ;
 outils `export_check_scheme`, `import_check_scheme` ; `check` montre les codes et les
 empreintes.
 

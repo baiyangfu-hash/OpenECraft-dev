@@ -455,6 +455,7 @@ Name of the copy	Имя копии
 Name of the plot, e.g. the cadastral parcel	Название участка, напр. кадастровый участок
 Name of the point, e.g. a survey point	Название точки, напр. геодезический пункт
 Name of the template	Имя шаблона
+Name of the title block	Имя основной надписи
 Net	Цепь
 Never	Никогда
 New group	Новая группа
@@ -539,6 +540,7 @@ Not passed	Не пройдено
 Not rated	Не оценивается
 Not signed	Не подписано
 Not tested	Не проверено
+Not verified	Не подтверждено
 Note	Примечание
 Notes	Примечания
 Number	Номер
@@ -580,6 +582,7 @@ PLC address {} used on several cards: {}	Адрес ПЛК {} используе
 PLC address {} used {} times on card {}	Адрес ПЛК {} используется {} раз на плате {}
 PLC card	Плата ПЛК
 PLC channels	Каналы ПЛК
+PLC modules of the station	Модули ПЛК станции
 PV array	Фотоэлектрическое поле
 PVC (70 °C)	ПВХ (70 °C)
 Packaging quantity	Количество в упаковке
@@ -773,6 +776,7 @@ Saved catalog {}	Каталог {} сохранён
 Saved user {}	Пользователь {} сохранён
 Saved {}	Сохранено: {}
 Scale	Масштаб
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Масштаб чертежа: 20 для чертежа 1:20, основная надпись которого начерчена в 20 раз больше (по умолчанию: 1)
 Scenarios	Сценарии
 Schematic	Схема
 Screw	Винт

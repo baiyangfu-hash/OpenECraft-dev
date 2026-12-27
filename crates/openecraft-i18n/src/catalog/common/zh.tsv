@@ -448,6 +448,7 @@ Name of the copy	副本名称
 Name of the plot, e.g. the cadastral parcel	场地名称，例如地籍宗地
 Name of the point, e.g. a survey point	点的名称，例如测量点
 Name of the template	模板名称
+Name of the title block	标题栏名称
 Net	网络
 Never	从不
 New group	新建组
@@ -532,6 +533,7 @@ Not passed	未通过
 Not rated	未评定
 Not signed	未签名
 Not tested	未测试
+Not verified	未验证
 Note	注释
 Notes	备注
 Number	编号
@@ -573,6 +575,7 @@ PLC address {} used on several cards: {}	PLC 地址 {} 用于多个卡件：{}
 PLC address {} used {} times on card {}	PLC 地址 {0} 在卡件 {2} 上使用了 {1} 次
 PLC card	PLC 卡件
 PLC channels	PLC 通道
+PLC modules of the station	站的 PLC 模块
 PV array	光伏阵列
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	包装数量
@@ -765,6 +768,7 @@ Saved catalog {}	已保存目录 {}
 Saved user {}	已保存用户 {}
 Saved {}	已保存 {}
 Scale	比例
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	图纸比例：1:20 的图纸填 20，其标题栏按 20 倍大小绘制（默认：1）
 Scenarios	场景
 Schematic	原理图
 Screw	螺钉

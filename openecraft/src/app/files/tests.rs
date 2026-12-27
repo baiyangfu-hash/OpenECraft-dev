@@ -1,4 +1,5 @@
 use super::*;
+use super::super::tests::{errors, one_named_step, snapshot};
 use openecraft_core::store::ProjectStore;
 // uses of the module
 
@@ -567,32 +568,8 @@ fn only_the_load_of_a_dropped_file_replaces_the_project_it_was_dropped_onto() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-fn snapshot(app: &App) -> Project {
-    Project::clone(&app.session.prj)
-}
-
 fn file(purpose: Purpose, name: &str, bytes: impl Into<Vec<u8>>) -> Loaded {
     Loaded { purpose, name: name.into(), bytes: bytes.into(), folder: None, handle: None }
-}
-
-fn errors(app: &App) -> Vec<String> {
-    app.messages.iter().filter(|m| m.level == crate::style::Level::Error).map(|m| m.text.clone()).collect()
-}
-
-/// Checks that `f` changed the project as one undo step named `command` whose undo and redo are exact.
-fn one_named_step(app: &mut App, command: &str, f: impl FnOnce(&mut App)) {
-    let (before, rev) = (snapshot(app), app.session.history.rev);
-    app.messages.clear();
-    f(app);
-    assert_eq!(errors(app), Vec::<String>::new(), "{command}");
-    let after = snapshot(app);
-    assert_ne!(after, before, "{command} changed nothing");
-    assert_eq!(app.session.history.rev, rev + 1, "{command}: one undo step");
-    assert_eq!(app.session.history.log().entries().last().unwrap().txn.command, command);
-    app.session.undo();
-    assert_eq!(snapshot(app), before, "{command}: undo");
-    app.session.redo();
-    assert_eq!(snapshot(app), after, "{command}: redo");
 }
 
 /// Checks that `f` reported an error and changed nothing, not even by a step.
@@ -1362,6 +1339,31 @@ fn rename_theirs(app: &App, file: &std::path::Path, page: usize) {
     let path = file.with_file_name("pages").join(format!("{}.json", p.id));
     let old = std::fs::read_to_string(&path).unwrap();
     std::fs::write(&path, old.replace(&format!("\"{}\"", p.name), "\"Theirs\"")).unwrap();
+}
+
+/// Save as a new project folder: written beside the window, told once the project is there; no other window takes the
+/// folder meanwhile, and another Save waits its turn.
+#[test]
+fn save_as_a_project_folder_runs_beside_the_window_and_moves_the_project_there() {
+    let (mut app, ctx, dir, file) = app_with_folder("save-as-beside");
+    let copy = dir.join("copy").join("copy.oecproj");
+    let name = copy.display().to_string();
+    rename_page(&mut app, "Beside");
+    assert!(app.session.save_as_beside(&name));
+    rename_page(&mut app, "Meanwhile");
+    let told = app.messages.len();
+    app.tell_saves(&ctx, true);
+    assert!(app.session.is_saving() && app.saves_under_way() && app.messages.len() == told, "not told as saved yet");
+    assert_eq!(app.project_with_folder(&name, None), Some(app.current));
+    app.save(&ctx, false);
+    assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Warning), "it is being saved");
+    app.finish_saves(&ctx);
+    assert!(app.messages.iter().any(|m| m.level == crate::style::Level::Ok && m.text.contains("copy.oecproj")), "{:?}", app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
+    assert_eq!((app.session.file_name.as_deref(), app.session.dirty(), app.recent.len()), (Some(name.as_str()), false, 1));
+    assert_eq!((page_on_disk(&copy).as_str(), page_on_disk(&file).as_str()), ("Meanwhile", "Beside"));
+    assert_eq!(app.project_with_folder(&file.display().to_string(), None), None, "the folder before is free");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// Such a Save is not made again over an edit in progress: that would write the half-made edit and
