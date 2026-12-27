@@ -70,18 +70,17 @@ fn next_list() -> u64 {
     LISTS.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The reports beyond the built-in ones (a plugin's, a definition of the project) the window asks for by itself once
-/// an analysis is shown: those of the report blocks that follow the project, of the page shown and the `wanted` ones.
-fn plugin_reports_drawn(prj: &Project, page: usize, wanted: &[ReportId]) -> Vec<ReportId> {
+/// The reports the window asks for by itself once an analysis is shown: those of the report blocks that follow the project, of the page shown and the `wanted` ones.
+fn reports_drawn(prj: &Project, page: usize, wanted: &[ReportId]) -> Vec<ReportId> {
     let shown = prj.pages.get(page).filter(|p| p.report.as_ref().is_none_or(|r| r.frozen.is_none())).and_then(|p| match p.kind {
         PageKind::Report(kind) => Some(kind),
         _ => None,
     });
     let following = prj.report_blocks.iter().filter(|b| b.auto).map(|b| b.kind);
-    following.chain(shown).chain(wanted.iter().copied()).filter(|kind| kind.builtin().is_none()).collect()
+    following.chain(shown).chain(wanted.iter().copied()).collect()
 }
 
-/// Makes the tables of `kinds` on the thread of the build, since a plugin may take its time: the reports of `analysis`
+/// Makes the tables of `kinds` on the thread of the build, since a plugin or a large project may take its time: the reports of `analysis`
 /// then give them at once, for as long as it is shown. They are made outside the queries, which the window asks for
 /// other tables meanwhile; the table of one that declares its reads is then kept by them over edits
 /// ([`Analysis::make_report`]).
@@ -253,6 +252,8 @@ pub struct Session {
     /// The pages shown beside the page worked in ([`Session::show_also`]).
     shown_also: Vec<u64>,
     pub history: History,
+    /// The ids on the pages of `prj`, for the steps that change few pages ([`Session::apply_ops`]).
+    page_ids: openecraft_core::engine::PageIds,
     pub analysis: Analysis,
     /// Page scans of the last analysis: only changed pages are scanned again.
     cache: QueryDb,
@@ -720,6 +721,8 @@ type Snapshot3 = (Project, QueryDb, Option<openecraft_core::routing3d::Routing>)
 struct Reports {
     tables: HashMap<ReportId, (u64, Arc<Table>)>,
     wanted: BTreeSet<ReportId>,
+    /// Those of `wanted` only a command waits for ([`Session::reports_ready`]): no longer wanted once it has them.
+    once: BTreeSet<ReportId>,
     jobs: Slots<ReportId, Option<Arc<Table>>>,
     /// The analysis (its `id`) each job runs for.
     running: HashMap<ReportId, u64>,
@@ -831,6 +834,7 @@ impl Session {
         let mut copies = CopyNotice::default();
         copies.check(file_name.as_deref().map(std::path::Path::new));
         let mut history = History::new(&prj);
+        history.origin = openecraft_core::engine::Origin::Editor;
         history.limit_by(openecraft_core::settings::undo_steps);
         let saved = Some(history.state());
         let page = first_schematic(&prj);
@@ -841,6 +845,7 @@ impl Session {
             prj: Prj::new(prj, 0),
             page,
             history,
+            page_ids: Default::default(),
             analysis: Analysis::default(),
             cache: QueryDb::default(),
             analysis_rev: 0,
@@ -989,7 +994,7 @@ impl Session {
     /// lack ([`replay`]): the next fold writes them.
     pub fn replace_in(&mut self, fs: Option<Fs>, mut prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
         // Another project opened over a branch: the branch keeps its last steps, the project waited in its folder.
-        self.flush_branch();
+        self.close_branch();
         self.on_branch = None;
         // What the folder of the project before lacks goes there first, with the last steps of its
         // guests. The same folder opened again is read once more: it was read beside the window,
@@ -1241,7 +1246,9 @@ impl Session {
     /// The journal of the folder starts a new editing session; what the folder before lacked
     /// is not written to it (fold first, as Save and [`Session::replace`] do).
     pub fn attach_store(&mut self) {
-        // A branch saved as a project of its own is that project from now on.
+        // A branch saved as a project of its own is that project from now on; the branch keeps its steps too.
+        self.keep_discarded();
+        self.close_branch();
         self.on_branch = None;
         let from = self.drawings.take();
         self.attach(from, None, Vec::new());
@@ -1817,9 +1824,12 @@ impl Session {
     /// The user discards the changes the folder lacks (they wait for the newest file format, or
     /// a fold failed): nothing folds them, and closing or replacing the project takes their lines
     /// out of the journal, so that the next open does not replay them. Another edit or Save keeps them after all.
-    /// Nothing for a session that follows a host: the host has its steps and writes them.
+    /// Nothing for a session that follows a host: the host has its steps and writes them. On a branch: what could not
+    /// be written is not tried again when it is left for what the user was asked about ([`Session::keep_discarded`]);
+    /// an edit still open that is committed before that is another edit.
     pub fn discard_unfolded(&mut self) {
         self.finish_fold();
+        self.discard_shown();
         if self.stored.is_some() && self.guest.is_none() {
             self.feed_journal();
             self.discarded = true;
@@ -1830,6 +1840,7 @@ impl Session {
     /// or drops it once discarded.
     fn leave_folder(&mut self) {
         self.wait_for_files();
+        self.close_branch();
         if !self.finish_save_as() {
             self.leave_naming();
         }
@@ -2212,9 +2223,10 @@ impl Session {
     /// Changes since the last save (undo back to the saved state leaves none), or a write that is
     /// not over ([`Session::is_folding`]) or its file system has not confirmed yet ([`Session::awaiting_disk`]).
     pub fn dirty(&self) -> bool {
-        // A branch shown writes its operations after every step: only what could not be written is unsaved.
+        // A branch shown writes its operations after every step: only what is not written yet, or could not be, is
+        // unsaved. After an undo to the state written before, the file is about to get the step undone.
         if let Some(on) = &self.on_branch {
-            return on.written != self.history.state();
+            return on.written != Some(self.history.state()) || on.writing.is_some();
         }
         self.saved != Some(self.history.state()) || self.unconfirmed.is_some() || self.is_folding()
     }
@@ -2222,7 +2234,7 @@ impl Session {
     /// Whether a copy of the project kept elsewhere has changes the next open of its file lacks: unsaved
     /// changes, unless the journal of the project folder has all of them (that open replays it).
     pub fn needs_copy(&self) -> bool {
-        self.dirty() && !self.in_journal()
+        self.dirty() && !self.in_journal() && !self.is_writing_branch()
     }
 
     /// Whether leaving the project loses changes unless they are saved or discarded first: not while a merge of git waits
@@ -2291,7 +2303,7 @@ impl Session {
     pub fn apply_ops(&mut self, ops: Vec<Op>) -> Result<(), EngineError> {
         self.prj.writes += ops.len() as u64;
         self.prj.changed();
-        self.prj.project.apply_step(&ops)?;
+        self.prj.project.apply_step_on(&ops, &mut self.page_ids)?;
         ops.into_iter().for_each(|op| self.prj.open_op(op));
         Ok(())
     }
@@ -2365,6 +2377,7 @@ impl Session {
             self.batch_ended(before);
         }
         self.structure_kept.extend(kept);
+        self.structure_kept.extend(value["signature_cleared"].as_str().map(str::to_string));
         self.flush_store();
         Ok(value)
     }
@@ -2580,14 +2593,42 @@ impl Session {
             self.drop_open();
             return Err(reason);
         }
-        let ops = std::mem::take(&mut self.prj.open);
+        let mut ops = std::mem::take(&mut self.prj.open);
+        // A step of an agent or another program ([`Session::edit_ops`]) completes no sign-off, and what it changed of the
+        // check settings is recorded in it. A branch takes the project over with what was signed there.
+        if !update {
+            use openecraft_core::signoff::Way;
+            let way = match (command, self.history.origin) {
+                // Files of others, read by itself.
+                (LIBRARY_FILES | "sync_library", openecraft_core::engine::Origin::Import) => Way::Files,
+                ("branch_merge" | "replay_conflicts", _) => Way::TakeOver,
+                _ => Way::Step,
+            };
+            if let Err(reason) = openecraft_core::signoff::settle_step(&self.history, &mut self.prj.project, &mut ops, self.history.origin, None, None, way) {
+                self.drop_open();
+                return Err(reason);
+            }
+            if way == Way::TakeOver {
+                let brought = openecraft_core::signoff::brought(self.history.committed(), &self.prj, &ops);
+                if !brought.is_empty() {
+                    self.structure_kept.push(openecraft_i18n::tr_fmt!("Releases or sign-offs were taken over, check who made them: {}", brought.join("; ")));
+                }
+            }
+            self.structure_kept.extend(openecraft_core::signoff::signature_cleared(self.history.committed(), &self.prj, &ops));
+        }
         let rev = self.history.rev;
         self.history.set_known(named.is_some());
-        let Ok(changed) = self.history.try_track_ops(&self.prj, ops, command) else {
-            // The ops do not fit the committed project (a value that is not equal to itself, a NaN, makes every op on
-            // it stale): an edit kept without a step would be lost by the next undo and never saved, so it is taken back.
-            self.drop_open();
-            return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
+        let changed = match self.history.try_track_ops(&self.prj, ops, command) {
+            Ok(changed) => changed,
+            // The ops do not fit the committed project or bring a value that is not a number (named in the message): an edit
+            // kept without a step would be lost by the next undo and never saved, so it is taken back.
+            Err(e) => {
+                self.drop_open();
+                return Err(match e {
+                    openecraft_core::engine::EngineError::NoNumber(message) => message,
+                    _ => openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string(),
+                });
+            }
         };
         self.ids_synced_rev = (!update).then_some(self.history.rev);
         self.boxless_rev = (!boxed).then_some(self.history.rev);
@@ -2989,7 +3030,8 @@ impl Session {
     }
 
     /// The analysis of the project as it is now, built here at once (the structure; the checks beside the
-    /// window where there is a runner) when it is not there yet. A command that writes to the project from the
+    /// window where there is a runner) when it is not there yet: it holds up the window, so the front ends wait for
+    /// [`Session::reports_ready`] first. A command that writes to the project from the
     /// netlists or the wiring calls it first: the analysis shown may be of an earlier state.
     pub fn analysis_now(&mut self, plugins: &Plugins) {
         let lang = openecraft_i18n::lang();
@@ -3001,7 +3043,7 @@ impl Session {
     /// The table of report `id` for the analysis shown. Where the checks run beside the window
     /// ([`Session::set_runner`]) it is made there too: `None` until it is ready (the window repaints then),
     /// and the table of an earlier analysis is given meanwhile. Without a runner it is made at once.
-    /// A command that writes or exports from the table calls [`Session::analysis_now`] and asks
+    /// A command that writes or exports from the table waits for [`Session::reports_ready`] and asks
     /// [`Analysis::report`] itself.
     pub fn report(&self, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
@@ -3010,7 +3052,7 @@ impl Session {
         st.wanted.insert(id);
         let earlier = st.tables.get(&id).cloned();
         let an = self.analysis.id;
-        let of_issues = self.analysis.reports().iter().any(|r| r.name == id.as_str() && r.areas.contains(&Area::Issues));
+        let of_issues = self.reads_issues(id);
         if let Some((made_for, table)) = &earlier {
             if *made_for == an && !of_issues {
                 return Some(table.clone());
@@ -3084,6 +3126,52 @@ impl Session {
             }
         }
         blocks.iter().map(|b| st.states.iter().any(|(of, stale)| of == b && *stale == Some(true))).collect()
+    }
+
+    fn reads_issues(&self, id: ReportId) -> bool {
+        self.analysis.reports().iter().any(|r| r.name == id.as_str() && r.areas.contains(&Area::Issues))
+    }
+
+    /// Whether a command that prints, exports or generates from the tables of `ids` can run now without holding up
+    /// the window: the analysis is of the project as it is now and has the tables ([`Analysis::report`] gives them at
+    /// once). What is missing is asked for beside the window; the front end asks again after a later
+    /// [`Session::refresh`]. Always true without a runner, where [`Session::analysis_now`] builds here, and for a
+    /// report that is not there or failed beside the window (the command then shows why).
+    pub fn reports_ready(&mut self, ids: &[ReportId]) -> bool {
+        if self.runner.is_none() {
+            return true;
+        }
+        if self.opening.is_some() || self.awaiting || !self.analysis_current() || !self.rebuilding.is_empty() {
+            return false;
+        }
+        let an = self.analysis.id;
+        let mut ready = true;
+        for id in ids {
+            if let Ok(mut st) = self.reports.lock() {
+                if !st.wanted.contains(id) {
+                    st.once.insert(*id);
+                }
+                if st.absent.contains(&(*id, an)) || st.failed.contains(&(*id, an)) {
+                    continue;
+                }
+            }
+            match self.report(*id) {
+                // Not one that reads the issues: those of the checks still running would never reach a table held.
+                Some(_) if self.reads_issues(*id) => {}
+                Some(table) if self.report_current(*id) => self.analysis.hold_report(*id, table, openecraft_core::settings::stamp),
+                _ => ready = false,
+            }
+        }
+        if ready {
+            if let Ok(mut st) = self.reports.lock() {
+                for id in ids {
+                    if st.once.remove(id) {
+                        st.wanted.remove(id);
+                    }
+                }
+            }
+        }
+        ready
     }
 
     /// [`Session::report`] gave `None` because the table is still being made (not because there is none).
@@ -3232,15 +3320,20 @@ impl Session {
         self.stale = false;
         self.results.rebuilt();
         let committed = self.all_committed();
-        // The checks of the analysis before read a state that is gone.
+        // The checks and the reports of the analysis before read a state that is gone.
         self.checking.cancel(&());
+        if let Ok(mut st) = self.reports.lock() {
+            for (id, _) in std::mem::take(&mut st.running) {
+                st.jobs.cancel(&id);
+            }
+        }
         let mut queries = self.cache.clone();
         if let Some(from) = self.cache_rev {
             queries.set_changes(self.history.changes_since(from));
         }
         let (prj, reports) = (self.prj.clone(), plugins.report_list());
         let wanted: Vec<ReportId> = self.reports.lock().map(|r| r.wanted.iter().copied().collect()).unwrap_or_default();
-        let drawn = plugin_reports_drawn(&self.prj, self.page, &wanted);
+        let drawn = reports_drawn(&self.prj, self.page, &wanted);
         // The issues shown until the checks of this build end: the tables that read them are made with them.
         let issues = if wanted.is_empty() && drawn.is_empty() { Vec::new() } else { self.analysis.issues.clone() };
         let job = move |ctx: &Ctx| -> Option<Rebuilt> {
@@ -3800,7 +3893,7 @@ impl Session {
         let shared = Arc::new(Mutex::new(Built { progress: STARTED, result: None }));
         let (rev, lang) = (self.history.rev, openecraft_i18n::lang());
         let prj = self.prj.clone();
-        let drawn = plugin_reports_drawn(&self.prj, self.page, &[]);
+        let drawn = reports_drawn(&self.prj, self.page, &[]);
         let mut cache = std::mem::take(&mut self.cache);
         // The results kept in the project folder (roadmap 2.11), read and written by the job; those
         // of the project after its edits are written when it leaves the folder (`results_write`). A

@@ -32,7 +32,7 @@ página se guarda de vuelta en la biblioteca (comando `list_macro_boxes`, herram
 `update_macro_boxes`). El botón junto a una caja modificada actualiza cada colocación
 de esa macro sola; el comando `update_macro` (JSON de macro o de biblioteca, `name`) y
 `update_macro_boxes` con `name` hacen lo mismo en un paso de deshacer y responden con
-las páginas modificadas (`pages`). Cada colocación conserva sus identificadores y los
+las páginas modificadas (`pages`). Las cajas que retiene una sección de trabajo se quedan como están y se cuentan (`kept_by_working_sections`). Cada colocación conserva sus identificadores y los
 valores de sus marcadores de posición.
 
 **El panel Macros** (*Ver › Paneles › Datos maestros › Macros*) contiene la biblioteca
@@ -130,6 +130,14 @@ comando `define_macro` (`macro`, con `parameters`, `combinations`, `bindings`, `
 `children`) lo comprueba todo y devuelve la macro en JSON, para abrirla como biblioteca de
 macros; una selección guardada sobre una macro así conserva sus parámetros. OpenECraft 0.1.7
 y anteriores los pierden al guardar la biblioteca.
+
+El proyecto conserva cada macro con parámetros que usa, como elemento del tipo
+`component_class` de su biblioteca: en un ordenador sin la biblioteca de macros se pueden
+seguir actualizando y guardando las cajas, y `sync_library` toma una más reciente de
+otro proyecto. Cuando la biblioteca de macros tiene otra versión de una macro así, la caja
+figura como cambiada en la biblioteca; el puntero sobre ese texto muestra las diferencias, igual
+que `update_macro` con `dry_run` (`differences`), que no cambia nada. La actualización pone la
+versión nueva en el proyecto.
 
 Una caja de macro colocada conserva los valores indicados. Cuando la macro cambia, la
 actualización da a sus dispositivos el artículo y las propiedades enlazadas que resultan

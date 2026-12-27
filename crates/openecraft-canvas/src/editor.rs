@@ -79,6 +79,8 @@ pub enum Tool {
     Markup(MarkupKind, Pen),
     /// Device box: two corners of its outline.
     DeviceBox,
+    /// Device box: the corners of an outline of any shape.
+    DeviceBoxOutline,
 }
 
 impl Tool {
@@ -712,12 +714,19 @@ const ON_PIPE: f32 = 0.01;
 /// Debug builds draw a kept page once more to compare it.
 const STALE: &str = "the page changed by something its state (scene2d::state) does not know";
 
-/// The scene of the page drawn last by the graphics card.
+/// The scene of a page drawn by the graphics card.
 struct KeptScene {
     page: u64,
     /// What it was recorded from; none: not known.
     from: Option<(State, Opts)>,
     scene: Scene,
+    card: crate::scene2d::gpu::CardPage,
+}
+
+impl KeptScene {
+    fn bytes(&self) -> usize {
+        self.scene.held_bytes(self.card.geometry_bytes()) + self.card.bytes()
+    }
 }
 
 pub struct Editor {
@@ -829,11 +838,14 @@ pub struct Editor {
     /// Plot frame of the page shown.
     frame: PlotFrame,
     textures: Textures,
-    /// Pages are drawn by the graphics card as retained scenes (roadmap 1.4; `OEC_GPU_PAGES=1`
-    /// and OpenGL), the painter otherwise and once the renderer failed.
+    /// Pages are drawn by the graphics card as retained scenes (roadmap 1.4, [`Editor::use_graphics_card`]),
+    /// by the painter otherwise and once the renderer failed.
     pub gpu_pages: bool,
     page_gpu: crate::scene2d::gpu::PageGpu,
-    scene: Option<KeptScene>,
+    /// The scenes of the pages shown last, the one shown at the end.
+    scenes: Vec<KeptScene>,
+    /// The bytes of the scenes kept beside the one shown.
+    kept_bytes: usize,
     /// What `core_labels` were laid out from; none: not known.
     core_labels_from: Option<State>,
     /// The state of the project and the device index of the next frame as the front end numbers it
@@ -1031,7 +1043,8 @@ impl Default for Editor {
             gpu_pages: false,
             scene_texts: Default::default(),
             page_gpu: Default::default(),
-            scene: None,
+            scenes: Vec::new(),
+            kept_bytes: openecraft_ui::io::KEPT_PAGES_BYTES,
             core_labels_from: None,
             shown_state: None,
             scene_stats: None,
@@ -1094,7 +1107,7 @@ pub struct CanvasOutput {
     /// Click with the select tool on an item drawn faint, where nothing in effect is: it belongs to an
     /// inactive option.
     pub faint_item: Option<u64>,
-    /// Hyperlink of a text the user Ctrl-clicked.
+    /// Hyperlink of a text the user Ctrl-clicked, one that `openecraft_ui::links` opens.
     pub open_url: Option<String>,
     /// Cross reference the user Ctrl-clicked: the page it leads to and the item to
     /// show there (0: the page only).
@@ -1265,6 +1278,7 @@ impl Editor {
                 self.cmd_key(Cmd::Rotate)
             ),
             Tool::DeviceBox => tr("Click two corners of the device box, then place device connection points on its outline · Esc or right click to finish").to_string(),
+            Tool::DeviceBoxOutline => tr_fmt!("Click the corners of the device box · double click, {} or right click ends the outline · Esc to finish", self.key(finish)),
             Tool::Place(_) if self.place_function.is_some() => tr_fmt!(
                 "Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel",
                 self.cmd_key(Cmd::Rotate),
@@ -1550,9 +1564,38 @@ impl Editor {
         e
     }
 
+    /// Draws the pages with the graphics card through `gl`, the context egui paints with; none: with the
+    /// painter. Called before every frame.
+    pub fn use_graphics_card(&mut self, gl: Option<&Arc<glow::Context>>) {
+        self.page_gpu.free_dropped();
+        let gpu = gl.filter(|gl| !self.page_gpu.draws_with(gl)).map(crate::scene2d::gpu::PageGpu::new);
+        self.set_graphics_card(gl.is_some(), gpu);
+    }
+
+    /// Draws the pages as `from` does, with the same renderer.
+    pub fn share_graphics_card(&mut self, from: &Editor) {
+        self.set_graphics_card(from.gpu_pages, (!self.page_gpu.same(&from.page_gpu)).then(|| from.page_gpu.clone()));
+    }
+
+    fn set_graphics_card(&mut self, on: bool, other: Option<crate::scene2d::gpu::PageGpu>) {
+        if !on || other.is_some() {
+            self.scenes.clear();
+        }
+        self.gpu_pages = on;
+        if let Some(gpu) = other {
+            self.page_gpu = gpu;
+        }
+    }
+
+    /// The graphics card could not draw the pages: the painter does.
+    pub fn gpu_failed(&self) -> bool {
+        self.page_gpu.failed()
+    }
+
     /// The settings of the user that all pages share (keys, gestures, grid, snaps,
     /// connecting, what is shown, the active layer) and the clip, taken from `from`.
     fn take_settings(&mut self, from: &Editor) {
+        self.share_graphics_card(from);
         self.shortcuts = from.shortcuts.clone();
         self.gestures = from.gestures.clone();
         self.show_grid = from.show_grid;
@@ -1693,7 +1736,7 @@ impl Editor {
             let Some(def) = prj.symbol(&s.sym) else { continue };
             let b = s.bounds(&def);
             // A device box is picked at its outline: what is inside stays selectable.
-            if device_boxes::is_box(s) && !device_boxes::outline_hit(b, q, tol) {
+            if device_boxes::is_box(s) && !device_boxes::corners(prj, s).is_some_and(|o| device_boxes::outline_hit(&o, q, tol)) {
                 continue;
             }
             if b.expand(tol * 0.5).contains(q) {
@@ -2000,7 +2043,7 @@ impl Editor {
         // Hit the actual galley drawn at this zoom/DPI, rather than an estimated
         // model text box. This also gives unselected texts their own drag target.
         let cores = OnceCell::new();
-        let cores = || cores.get_or_init(|| openecraft_core::netlist::wire_cores_on_page(&an.connections, page_i));
+        let cores = || cores.get_or_init(|| an.wire_cores(page_i));
         // What this frame wrote has no number yet.
         let state = shown.filter(|_| self.gpu_pages && !prj.written()).map(|shown| State::of(shown, prj, an, page_i));
         if state.is_some() && self.core_labels_from == state {
@@ -2187,7 +2230,7 @@ impl Editor {
             faint.multiply_opacity(SWITCHED_OFF_OPACITY);
             off.draw(&mut EguiDraw { painter: &faint, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() });
         }
-        let mut links = Vec::new();
+        let mut drawn = None;
         if self.gpu_pages && !self.page_gpu.failed() {
             let page = prj.pages[page_i].id;
             let from = state.filter(|_| !prj.written()).map(|state| (state, opts.clone()));
@@ -2196,25 +2239,29 @@ impl Editor {
                 render::draw_page_with_core_labels(&mut b, prj, idx, an, page_i, &opts, (&self.core_labels, cores()));
                 b.finish(prev)
             };
-            let kept = self.scene.take().filter(|k| k.page == page);
-            let (scene, recorded) = match kept {
-                Some(KeptScene { from: before, scene, .. }) if from.is_some() && before == from => {
-                    debug_assert!(scene.same(&record(Some(&scene))), "{STALE}");
-                    (scene, false)
+            let kept = self.scenes.iter().position(|k| k.page == page).map(|i| self.scenes.remove(i));
+            let (kept, recorded) = match kept {
+                Some(kept) if from.is_some() && kept.from == from => {
+                    debug_assert!(kept.scene.same(&record(Some(&kept.scene))), "{STALE}");
+                    (kept, false)
                 }
-                kept => (record(kept.as_ref().map(|k| &k.scene)), true),
+                Some(kept) => (KeptScene { page, from, scene: record(Some(&kept.scene)), card: kept.card }, true),
+                None => (KeptScene { page, from, scene: record(None), card: Default::default() }, true),
             };
-            links = self.paint_scene(&painter, rect, origin, &pal, KeptScene { page, from, scene }, recorded);
-        } else {
-            (self.scene, self.scene_stats) = (None, None);
+            drawn = self.paint_scene(&painter, rect, origin, &pal, kept, recorded);
+        }
+        let by_painter = drawn.is_none();
+        if by_painter {
+            (self.scenes, self.scene_stats) = (Vec::new(), None);
         }
         let mut d = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() };
-        if self.scene.is_none() {
+        if by_painter {
             render::draw_page_with_core_labels(&mut d, prj, idx, an, page_i, &opts, (&self.core_labels, cores()));
         }
         if let Some(live) = &self.live {
             openecraft_core::simulation::live::draw(&mut d, live, self.live_phase);
         }
+        let mut links = drawn.unwrap_or_default();
         links.append(&mut d.links);
         self.page_links = links;
         self.page_links_of = Some(prj.pages[page_i].id);
@@ -2522,12 +2569,11 @@ impl Editor {
                     ghost_shape(g, kind, a, sn);
                 }
             }
-            Tool::DeviceBox => {
+            Tool::DeviceBox | Tool::DeviceBoxOutline => {
                 if let Some(&a) = self.pts.first() {
-                    let r = R::from_points(a, sn);
-                    let c = [r.min, p(r.max.x, r.min.y), r.max, p(r.min.x, r.max.y)];
-                    for i in 0..4 {
-                        g.line(c[i], c[(i + 1) % 4], render::SYMBOL_W, Ink::Ghost, true);
+                    let c = if self.tool == Tool::DeviceBox { vec![a, p(sn.x, a.y), sn, p(a.x, sn.y)] } else { [&self.pts[..], &[sn]].concat() };
+                    for i in 0..c.len() {
+                        g.line(c[i], c[(i + 1) % c.len()], render::SYMBOL_W, Ink::Ghost, true);
                     }
                 }
             }
@@ -2715,27 +2761,33 @@ impl Editor {
     }
 
     /// Draws the scene of a page with the graphics card, its pictures between with the painter,
-    /// and keeps it; the areas of its cross references.
-    fn paint_scene(&mut self, painter: &Painter, rect: Rect, origin: Pos2, pal: &Palette, mut kept: KeptScene, recorded: bool) -> Vec<(R, usize)> {
+    /// and keeps it; the areas of its cross references. None: the card cannot, nothing is drawn.
+    fn paint_scene(&mut self, painter: &Painter, rect: Rect, origin: Pos2, pal: &Palette, mut kept: KeptScene, recorded: bool) -> Option<Vec<(R, usize)>> {
         use crate::scene2d::gpu::{palette_uniform, SceneStats, Step, Uniforms};
-        let scene = &mut kept.scene;
+        let KeptScene { scene, card, .. } = &mut kept;
         let view = crate::scene2d::View::of(painter, origin, self.zoom, pal);
         let texts = scene.lay_out(&mut self.scene_texts, painter, &view);
-        let (steps, stats) = self.page_gpu.prepare(scene);
-        let stats = SceneStats { texts, recorded, ..stats };
+        let stats = self.page_gpu.prepare(card, scene)?;
         let (palette, dark) = palette_uniform(pal);
         let u = Uniforms { origin, zoom: self.zoom, palette, dark };
-        for step in steps {
+        for step in &card.steps {
             match step {
                 Step::Draw(ranges) => {
-                    painter.add(self.page_gpu.shape(painter.ctx(), rect, ranges, u));
+                    painter.add(self.page_gpu.shape(painter.ctx(), card, rect, ranges.clone(), u));
                 }
-                Step::Painter(c, i) => scene.chunks[c].paint_call(painter, &view, Some(&self.textures), i),
+                Step::Painter(c, i) => scene.chunks[*c].paint_call(painter, &view, Some(&self.textures), *i),
             }
         }
         let links = scene.links.clone();
-        (self.scene, self.scene_stats) = (Some(kept), Some(stats));
-        links
+        // The pages shown before stay while they fit, those shown last first.
+        let (mut kept_bytes, mut from) = (0, self.scenes.len());
+        while let Some(bytes) = from.checked_sub(1).map(|i| kept_bytes + self.scenes[i].bytes()).filter(|b| *b <= self.kept_bytes) {
+            (kept_bytes, from) = (bytes, from - 1);
+        }
+        self.scenes.drain(..from);
+        self.scene_stats = Some(SceneStats { texts, recorded, page_bytes: kept.bytes(), kept_bytes, kept_pages: self.scenes.len(), ..stats });
+        self.scenes.push(kept);
+        Some(links)
     }
 
     /// Marks what is selected and what lies under the pointer on a plan page: a ring
@@ -2949,7 +3001,7 @@ impl Editor {
         self.key_cursor.at = Some((page, at));
         if enter {
             let editable = prj.pages[page_i].is_editable() && !self.read_only;
-            let ends = editable && !self.coords.picking_base && matches!(self.tool, Tool::Wire | Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region);
+            let ends = editable && !self.coords.picking_base && matches!(self.tool, Tool::Wire | Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region | Tool::DeviceBoxOutline);
             if ends && (self.wire_start.is_some_and(|w| w.same(at)) || self.pts.last().is_some_and(|q| q.same(at))) {
                 self.finish_shape(prj, page_i, out);
             } else {
@@ -2976,7 +3028,7 @@ impl Editor {
         }
     }
 
-    /// Ends a polyline, polygon or spline (if it has enough points) or a region (if its outline is one:
+    /// Ends a polyline, polygon or spline (if it has enough points) or a region or device box (if its outline is one:
     /// it is selected and its properties shown, else the reason is told and its corners stay).
     fn finish_poly(&mut self, prj: &mut CopyOnWrite<'_>, page_i: usize, out: &mut CanvasOutput) {
         if self.tool == Tool::Region {
@@ -3000,6 +3052,25 @@ impl Editor {
                         self.pts = polygon;
                     }
                     out.message = Some(fault.message());
+                }
+            }
+            return;
+        }
+        if self.tool == Tool::DeviceBoxOutline {
+            let pts = std::mem::take(&mut self.pts);
+            if pts.is_empty() {
+                return;
+            }
+            match device_boxes::check_outline(&pts).and_then(|()| device_boxes::add_outline_box(prj.write(), page_i, &pts, "", "")) {
+                Ok(id) => {
+                    self.selection = BTreeSet::from([id]);
+                    out.open_properties = true;
+                }
+                Err(e) => {
+                    if pts.len() >= 3 {
+                        self.pts = pts;
+                    }
+                    out.message = Some(e);
                 }
             }
             return;
@@ -3405,7 +3476,7 @@ impl Editor {
         let shift = self.gestures.held(Role::AddToSelection, mods);
         let finish = self.gestures.double_clicked(MouseAction::FinishByDoubleClick, resp, mods);
         if self.gestures.clicked(MouseAction::CancelTool, resp, mods) {
-            if matches!(self.tool, Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region) && !self.pts.is_empty() {
+            if matches!(self.tool, Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region | Tool::DeviceBoxOutline) && !self.pts.is_empty() {
                 self.finish_poly(prj, page_i, out);
             } else if self.cancel_step() {
                 // The wire, the shape or the row that was drawn.
@@ -3512,10 +3583,10 @@ impl Editor {
                     }
                 }
             }
-            Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region => {
+            Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region | Tool::DeviceBoxOutline => {
                 if let Some(sn) = click {
-                    // The region drawn before was selected: the keys must not change it while the next one is drawn.
-                    if self.tool == Tool::Region && self.pts.is_empty() {
+                    // The region or box drawn before was selected: the keys must not change it while the next one is drawn.
+                    if matches!(self.tool, Tool::Region | Tool::DeviceBoxOutline) && self.pts.is_empty() {
                         self.selection.clear();
                     }
                     if !self.pts.last().is_some_and(|l| l.same(sn)) {
@@ -3708,7 +3779,7 @@ impl Editor {
             if let Some(w) = world {
                 let hit = self.hit_for_action(prj, page_i, w);
                 if let (true, Some(link)) = (self.gestures.held(Role::OpenLink, mods), hit.and_then(|id| prj.pages[page_i].texts.iter().find(|t| t.id == id)).map(|t| t.link.trim().to_string()).filter(|l| !l.is_empty())) {
-                    if openecraft_parts::api::is_web_link(&link) {
+                    if openecraft_ui::links::opens(ui.ctx(), &link) {
                         out.open_url = Some(link);
                     } else {
                         out.message = Some(tr("Only web and e-mail addresses (http, https, mailto) are links").to_string());

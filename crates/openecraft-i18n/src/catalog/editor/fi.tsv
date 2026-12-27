@@ -115,6 +115,7 @@ A cable of the bus type for every connection without cable	Väylätyypin kaapeli
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Kotelosta lähtevä kaapeli, joka ei löydä vapaata läpivientiä, saa kokoisensa läpiviennin: kattoon huoneessa olevalle laitteelle, pohjaan kentälle tai seinällä riippuvalle kotelolle
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	Muutettu tunnus tekee skeemasta projektin oman; projektimalli välittää sen eteenpäin. Laitteet säilyttävät tunnuksensa, kunnes ne nimetään uudelleen.
 A checkpoint keeps the whole project (pages, devices, parts, settings) without releasing a revision. Releasing a revision keeps it too.	Tarkistuspiste säilyttää koko projektin (sivut, laitteet, osat, asetukset) vapauttamatta revisiota. Revision vapauttaminen säilyttää sen myös.
+A comparison scheme pairs the objects of projects without a common history by their names and properties. Nothing can be taken over then.	Vertailukaavio yhdistää kohteet projekteissa, joilla ei ole yhteistä historiaa, nimien ja ominaisuuksien perusteella. Silloin mitään ei voi siirtää.
 A connection point set as source or target is that end of each of its connections, whatever the project option says	Lähteeksi tai kohteeksi asetettu liitäntäpiste on kunkin liitäntänsä se pää projektin asetuksesta riippumatta
 A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	Lähteeksi tai kohteeksi asetettu liitäntäpiste voittaa; Vaihda lähde ja kohde johtimessa kääntää yhden liitännän.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Kuljetin: moottorin suora käynnistys ohjauspiirillä sekä logiikan tuloilla ja lähdöillä.
@@ -255,6 +256,7 @@ Add user	Lisää käyttäjä
 Add view	Lisää näkymä
 Added to both ends of the length for the cut length (insertion depth)	Lisätään pituuden molempiin päihin katkaisupituutta varten (työntösyvyys)
 Added to each cable end in the enclosure	Lisätään jokaiseen kaapelin päähän kotelossa
+Added to the device with the part	Lisätään laitteeseen artikkelin mukana
 Added {} symbols. {} variants have unresolved graphics or functions.	Lisättiin {} symbolia. {} muunnelmassa on selvittämättömiä grafiikoita tai toimintoja.
 Added {} to Vault	{} lisättiin Vaultiin
 Additional power loss	Lisähäviöteho
@@ -558,6 +560,7 @@ Calculations	Laskelmat
 Calling {}…	Kutsutaan: {}…
 Cancel / select tool / clear selection	Peruuta / valitse työkalu / tyhjennä valinta
 Cancelling	Peruutetaan
+Cannot be recovered	Ei palautettavissa
 Cannot keep the backup {}: {}	Varmuuskopiota {} ei voida säilyttää: {}
 Cards without station: {}	Kortit ilman asemaa: {}
 Case	Tapaus
@@ -658,6 +661,7 @@ Choose the symbol to draw instead. A double click replaces at once.	Valitse tila
 Choose the symbol to replace	Valitse korvattava symboli
 Chooses the pages whose structure starts with this	Valitsee sivut, joiden rakenne alkaa tällä
 Chosen: the item is removed from the project, as in the source	Valittu: kohde poistetaan projektista lähteen mukaisesti
+Chosen: the item is written into the target with its revisions	Valittu: kohde kirjoitetaan kohdekansioon revisioineen
 Chosen: the source's item replaces the project's (or is added)	Valittu: lähteen kohde korvaa projektin kohteen (tai lisätään)
 Chosen: the source's item replaces the project's; another item of the project has its key ({}) and must be taken or removed too	Valittu: lähteen kohde korvaa projektin kohteen; toisella projektin kohteella on sama avain ({}), ja myös se on otettava mukaan tai poistettava
 Circle	Ympyrä
@@ -833,6 +837,7 @@ Compare and checkpoints	Vertailu ja tarkistuspisteet
 Compare with	Vertaa kohteeseen
 Compare with a revision, a checkpoint or another project file and take differences over	Vertaa revisioon, tarkistuspisteeseen tai toiseen projektitiedostoon ja ota erot käyttöön
 Comparing the project	Verrataan projektia
+Comparison scheme {}	Vertailukaavio {}
 Compartments: {}	Osastot: {}
 Complete harness data for machines and tools	Täydelliset johtosarjatiedot koneille ja työkaluille
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Täydellinen tunnus: {}\nTästä puuttuvat aspektit otetaan sivulta (=toiminto +sijainti) tai rakennelaatikosta, jossa symboli on.
@@ -1095,6 +1100,7 @@ Deselect	Poista valinta
 Designation side	Merkinnän puoli
 Designations separated by blanks; empty: those of the symbol	Tunnukset välilyönnein erotettuina; tyhjä: symbolin tunnukset
 Destination: each end shows the connection point at the other end	Kohde: kumpikin pää näyttää toisen pään liitäntäpisteen
+Device box with corners	Laitelaatikko kulmilla
 Device box: draw a box of any size as a device (power supply, measuring instrument, control module)	Laitelaatikko: piirrä minkä tahansa kokoinen laatikko laitteeksi (teholähde, mittalaite, ohjausyksikkö)
 Device connection point: placed on a device box it is a connection of its device, numbered on	Laitteen liitäntäpiste: laitelaatikkoon sijoitettuna se on laitteen liitäntä, numeroituna eteenpäin
 Device description (GSDML, ESI)	Laitekuvaus (GSDML, ESI)
@@ -1257,8 +1263,8 @@ Drawn as a connection dot; the routing stays	Piirretään liitospisteenä; reiti
 Drawn form	Piirretty lomake
 Drawn with	Piirretty symbolilla
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Piirtää symbolin valitut sijoitukset koko projektissa toisella symbolilla yhdessä kumoamisvaiheessa valitsematta niitä sivuilla
-Draws the 3D view of the panel layout with OpenGL 3 / WebGL 2, much faster for large rooms; off: drawn by the processor	Piirtää keskusasettelun 3D-näkymän OpenGL 3 / WebGL 2 -rajapinnalla, paljon nopeampi suurille tiloille; pois: prosessoripiirto
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Piirtää valitun symbolin toiminnon vielä kerran, esim. yksinapaiselle tai yleiskuvasivulle: uusi symboli näyttää sen tiedot
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Piirtää sivut ja 3D-näkymät OpenGL 3 / WebGL 2 -rajapinnalla, paljon nopeampi suurilla sivuilla ja tiloilla; pois: prosessori piirtää
 Draws the selected symbols with another symbol: their data stay and their wires follow the connection points	Piirtää valitut symbolit toisella symbolilla: niiden tiedot säilyvät ja johtimet seuraavat liitäntäpisteitä
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten päälle
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten alle
@@ -1296,6 +1302,7 @@ Each point-to-point connection can belong to a harness	Jokainen pisteestä piste
 Each request can still be taken back with one undo or Restore	Jokaisen pyynnön voi edelleen perua yhdellä kumoamisella tai Palauta-toiminnolla
 Each side names only what a wire connects to the terminal there (device and connection point, cable and core) instead of every device of its potential	Kumpikin puoli ilmoittaa vain sen, minkä johdin kytkee riviliittimeen (laite ja liitäntäpiste, kaapeli ja johdin) kaikkien saman potentiaalin laitteiden sijaan
 Earlier in the order of the pages	Aiemmaksi sivujen järjestyksessä
+Earlier state of the target	Kohteen aiempi tila
 Earth electrodes	Maadoituselektrodit
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Rakennuksen maadoituselektrodit (perustus- ja rengasmaadoitus, asemapiirrokseen napsautetut maadoitussauvat) ja sen ukkossuojaus katoille napsautettuine ukkosenjohdatintankoineen
 Earth fault	Maasulku
@@ -1376,6 +1383,7 @@ Evenness	Tasaisuus
 Every change of the assistant is an undo step of its own	Jokainen avustajan muutos on oma kumoamisvaiheensa
 Every command of the editor and of the plugins by name	Editorin ja laajennusten kaikki komennot nimen mukaan
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Jokainen yhteys saa yhden numeron kaikille johdoilleen; riviliittimen kaksi puolta ovat erillisiä yhteyksiä.
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Jokainen tiedosto, jota korjaus muuttaa, kopioidaan ensin projektikansion viereen. Kaikki muut tiedostot säilyvät ennallaan.
 Every group on pages of its own	Jokainen ryhmä omille sivuilleen
 Every item of the scope that meets the conditions must meet the requirement.	Jokaisen alueen kohteen, joka täyttää ehdot, on täytettävä vaatimus.
 Every library item that can be judged is used.	Kaikki arvioitavissa olevat kirjaston kohteet ovat käytössä.
@@ -1638,6 +1646,7 @@ Graphic	Grafiikka
 Graphic line	Grafiikkaviiva
 Graphic rectangle	Grafiikkasuorakulmio
 Graphical form	Graafinen lomake
+Graphics card	Näytönohjain
 Graphics snap to 0.5 mm, connection points to the 4 mm grid; off: free placement	Grafiikka tarttuu 0,5 mm:n ja liitäntäpisteet 4 mm:n ruudukkoon; pois: vapaa sijoitus
 Greatest distance of the conductor holders on the roof and on the walls	Johdinpidikkeiden suurin väli katolla ja seinillä
 Greatest distance of the posts along a table	Paalujen suurin väli pöytää pitkin
@@ -1743,6 +1752,7 @@ How the wire is terminated at this end; by default as chosen for the connection 
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Kuinka paksut tilan ulkoseinät ovat: sen ikkunoiden aukot ovat yhtä syvät ja peittävät osan taivaasta
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Miten johtimet hyppäävät risteämiensä johtimien yli, miten T-liitokset merkitään, mikä yhteyden pää on sen lähde ja reititetäänkö siirrettyjen kohteiden yhteydet uudelleen
 I/O points	I/O-pisteet
+ID (states of one project)	Tunnus (saman projektin tilat)
 ID of the other system	Toisen järjestelmän tunniste
 ID {}	ID {}
 IEC 60529, e.g. IP54	IEC 60529, esim. IP54
@@ -2089,7 +2099,6 @@ Macro boxes	Makrolaatikot
 Macro boxes ({})	Makrolaatikot ({})
 Macro saved to the library	Makro tallennettiin kirjastoon
 Macro {} saved	Makro {} tallennettu
-Macros	Makrot
 Macros ({})	Makrot ({})
 Macro…	Makro…
 Main earthing busbar	Päämaadoituskisko
@@ -2258,6 +2267,7 @@ Names as its author	Ilmoittaa tekijäkseen
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nimet: letter (tunnuskirjaimet), n (laskuri), page, column ja row (mihin laite sijoitetaan), yhdistettynä merkillä &; pad_digits(page, 2) kirjoittaa sivun 9 muodossa 09. Ilman n:ää toinen laite samassa paikassa saa .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nimet: letter (tunnuskirjaimet), n (laskuri), page, column ja row (missä päätoiminto on), yhdistettynä merkillä &
 Navigators	Navigaattorit
+Nested in {}	Sisäkkäin laitteessa {}
 Network system	Jakelujärjestelmä
 Neutral exchange file…	Neutraali siirtotiedosto…
 New	Uusi
@@ -2338,7 +2348,9 @@ New title block	Uusi otsikkotaulu
 New token	Uusi tokeni
 New zone	Uusi vyöhyke
 New, empty placement scheme	Uusi, tyhjä sijoitteluskeema
+Newer in the project	Uudempi projektissa
 Newer in the source	Uudempi lähteessä
+Newer in the target	Uudempi kohdekansiossa
 Newer version: {}	Uudempi versio: {}
 Next free contact numbers on this device	Laitteen seuraavat vapaat kosketinnumerot
 Next handle of the layout item being moved or placed	Siirrettävän tai sijoitettavan asennusosan seuraava tartuntapiste
@@ -2482,6 +2494,7 @@ Not led through its control points: see the messages	Ei kulje ohjauspisteidensä
 Not on a page	Ei sivulla
 Not on a page: shows it in its pane	Ei sivulla: näytetään omassa ruudussaan
 Not on a wire	Ei johdolla
+Not paired, the matching key is not unique ({})	Ei yhdistetty, avain ei ole yksiselitteinen ({})
 Not placed	Ei sijoitettu
 Not saved yet	Ei vielä tallennettu
 Not saved, locked or changed by another user	Ei tallennettu, toinen käyttäjä on lukinnut tai muuttanut
@@ -2498,7 +2511,9 @@ Nothing exchanged yet.	Mitään ei ole vielä siirretty.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Mikään ei ole vielä muuttunut. Käytä laitetta tai Alt+napsauta sivulla johtoa tai symbolia seurataksesi sen jännitettä tai virtaa.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Mikään projektissa ei viittaa näihin kohteisiin, mutta niitä käytetään käsin tai ne korvaavat sisäänrakennetun kohteen.
 Nothing is measured here	Tässä ei mitata mitään
+Nothing is ticked or followed until the history of the project can be read whole again: {}	Mitään ei valita eikä oteta automaattisesti, ennen kuin projektin historian voi taas lukea kokonaan: {}
 Nothing left in this list.	Tässä luettelossa ei ole enää mitään.
+Nothing to send: the target has every library item of the project as it is.	Ei lähetettävää: kohdekansiossa on projektin jokainen kirjastokohde sellaisenaan.
 Nothing to show	Ei näytettävää
 Nothing to show.	Ei näytettävää.
 Nothing to synchronize: the library of the project is up to date.	Ei synkronoitavaa: projektin kirjasto on ajan tasalla.
@@ -2552,6 +2567,7 @@ Only a join has separators	Vain joinilla on erottimia
 Only a project folder (.oecproj) has a project ID	Vain projektikansiolla (.oecproj) on projektitunnus
 Only devices on the current page	Vain nykyisen sivun laitteet
 Only frames no page uses can be deleted	Vain kehykset, joita mikään sivu ei käytä, voi poistaa
+Only in the project	Vain projektissa
 Only messages of the current page	Vain nykyisen sivun ilmoitukset
 Only on pages of these types (none ticked: on all)	Vain näiden tyyppien sivuilla (ei valintaa: kaikilla)
 Only parts whose function template provides the device's main function	Vain osat, joiden toimintomalli tarjoaa laitteen päätoiminnon
@@ -2572,7 +2588,6 @@ Open demo project	Avaa esittelyprojekti
 Open door	Avaa ovi
 Open in a new page tab	Avaa uudessa sivuvälilehdessä
 Open in new window	Avaa uudessa ikkunassa
-Open link	Avaa linkki
 Open local recovery copy	Avaa paikallinen palautuskopio
 Open mounting assembly: no enclosure walls, the devices give off their heat to the room air (no IEC/TR 60890 calculation)	Avoin asennuskokoonpano: ei koteloseiniä, laitteet luovuttavat lämpönsä huoneilmaan (ei IEC/TR 60890 -laskentaa)
 Open or create a project first	Avaa tai luo ensin projekti
@@ -2737,6 +2752,8 @@ Pages of the selected block	Valitun lohkon sivut
 Pages sorted by designation	Sivut lajiteltu tunnuksen mukaan
 Pages, panel layout and plans	Sivut, kaappiasennus ja piirrokset
 Pages: {}	Sivut: {}
+Pair objects by	Yhdistä kohteet
+Paired objects: {}	Yhdistetyt kohteet: {}
 Pairs in schematic order (1-2, 3-4 …)	Parit piirikaavion järjestyksessä (1-2, 3-4 …)
 Pan the 3D view	Panoroi 3D-näkymää
 Pan the page, the panel layout and the plans	Panoroi sivua, kaappiasennusta ja piirroksia
@@ -2755,6 +2772,7 @@ Part of the device by position	Laitteen osa sijainnin mukaan
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Vain osa sivun tunnusta (=A1+CAB1&EFS/3): laitteet eivät peri sitä. Poiskytkentä poistaa sen koodit
 Part of the profile: generic types or parts from the parts store	Profiilin osa: yleiset tyypit tai osarekisterin osat
 Part of this function	Tämän toiminnon osa
+Part prices	Osien hinnat
 Part selection from the parts database	Osan valinta osatietokannasta
 Part selection – {}	Osan valinta – {}
 Part selection…	Osan valinta…
@@ -2942,6 +2960,7 @@ Profile name	Profiilin nimi
 Profiles	Profiilit
 Program	Ohjelma
 Project (newer)	Projekti (uudempi)
+Project (stays unless chosen)	Projekti (säilyy, ellei valita)
 Project access	Projektin käyttöoikeudet
 Project and user settings in one dialog	Projektin ja käyttäjän asetukset yhdessä valintaikkunassa
 Project compressed	Projekti pakattu
@@ -3139,6 +3158,7 @@ Remove {} library items	Poista {} kirjaston kohdetta
 Remove {} old marks	Poista {} vanhaa merkintää
 Removed in the project	Poistettu projektissa
 Removed in the source	Poistettu lähteessä
+Removed in the target	Poistettu kohdekansiossa
 Removes the definitions no page or device uses	Poistaa määritykset, joita mikään sivu tai laite ei käytä
 Removes the list of this kind: its items are looked up in the project's list again	Poistaa tämän lajin luettelon: sen kohteita haetaan taas projektin luettelosta
 Removes the mounting plane with everything mounted on it	Poistaa asennustason ja kaiken siihen asennetun
@@ -3166,7 +3186,9 @@ Renumber contact	Numeroi kosketin uudelleen
 Renumber pages	Numeroi sivut uudelleen
 Renumber pages…	Numeroi sivut uudelleen…
 Reopen last project	Avaa viimeisin projekti uudelleen
+Repair project folder	Korjaa projektikansio
 Repair {} findings	Korjaa {} havaintoa
+Repairing the project folder	Korjataan projektikansiota
 Repeat	Toista
 Replace	Korvaa
 Replace all	Korvaa kaikki
@@ -3212,6 +3234,7 @@ Representation {} of macro {} replaced	Makron {1} esitystapa {0} korvattu
 Representations	Esitystavat
 Requester	Pyytäjä
 Required in the surroundings	Vaadittu ympäristössä
+Required: it comes with the part	Pakollinen: tulee artikkelin mukana
 Reservation	Varaus
 Reservations	Varaukset
 Reserve per cable end	Varapituus kaapelin päätä kohden
@@ -3231,6 +3254,10 @@ Residual current release (RCBO)	Vikavirtalaukaisin (RCBO)
 Restart and update	Käynnistä uudelleen ja päivitä
 Restore	Palauta
 Restore down	Palauta
+Restored as it was last saved	Palautettu sellaisena kuin se viimeksi tallennettiin
+Restored without the changes of the other side of the merge: the copy has both sides	Palautettu ilman yhdistämisen toisen puolen muutoksia: kopiossa ovat molemmat puolet
+Restored, but later changes are missing	Palautettu, mutta myöhempiä muutoksia puuttuu
+Restored; whether later changes are missing is not known	Palautettu; ei tiedetä, puuttuuko myöhempiä muutoksia
 Resulting: {} · {} · {} · {} m	Tulos: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Aiemman tilan tulokset: projekti on muuttunut viimeisen tarkistuksen jälkeen
 Results of the project check	Projektin tarkistuksen tulokset
@@ -3480,6 +3507,7 @@ Semicircle	Puoliympyrä
 Semicolon	Puolipiste
 Send	Lähetä
 Send backward	Siirrä taaksepäin
+Send back…	Lähetä takaisin…
 Send to back	Vie taakse
 Sends the {} lines without a translation to {}; what it answers is marked as machine-made	Lähettää {} käännöstä vailla olevaa riviä palveluun {}; sen vastaus merkitään konekäännökseksi
 Separator	Erotin
@@ -3533,7 +3561,6 @@ Short-circuit power of the network	Verkon oikosulkuteho
 Shortest profile	Lyhyin profiili
 Show	Näytä
 Show a row of buttons for the view settings at the top of the 3D view	Näytä näkymäasetusten painikerivi 3D-näkymän yläreunassa
-Show accepted messages again when their text changes	Näytä hyväksytyt viestit uudelleen, kun niiden teksti muuttuu
 Show all enclosures side by side at their places in the room	Näytä kaikki kotelot vierekkäin paikoillaan huoneessa
 Show and equip this face	Näytä ja kalusta tämä pinta
 Show as list	Näytä luettelona
@@ -3595,6 +3622,7 @@ Shows the fields the source changes in the item	Näyttää kentät, joita lähde
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Näyttää häikäisyluvun (UGR) tilojen oletetuilla istumapaikoilla, joissa ei ole tarkkailijoita, kunkin katsoessa siihen suuntaan, johon valaisimet häikäisevät eniten
 Shows the illuminance at the points of the calculation, lx	Näyttää valaistusvoimakkuuden laskennan pisteissä, lx
 Shows the illuminance on the working plane as bands of colour	Näyttää valaistusvoimakkuuden työtasolla väribandeina
+Shows the items of the project that are newer than in this folder, to send them there	Näyttää projektin kohteet, jotka ovat uudempia kuin tässä kansiossa, niiden lähettämiseksi sinne
 Shows the labels of the selection to place, turn and format them	Näyttää valinnan merkinnät niiden sijoittamista, kääntämistä ja muotoilua varten
 Shows the levels beside each other, in 3D as they stand	Näyttää kerrokset vierekkäin, 3D:ssä sellaisina kuin ne ovat
 Shows the lines of equal illuminance between the bands	Näyttää kaistojen välillä yhtä suuren valaistusvoimakkuuden viivat
@@ -3861,7 +3889,9 @@ Takes the point out of the route	Poistaa pisteen reitiltä
 Takes the rights of the role away, whatever other grants give	Poistaa roolin oikeudet riippumatta siitä, mitä muut myönnöt antavat
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Valitsee reitin, jonka paino on pienin: sen pituus ruudukon askelina, 1,2 mutkaa kohden ja 1,5 risteävää johdinta kohden. Pois: johtimet venyvät ja säilyttävät kulmansa.
 Takes the year of weather out of the project	Poistaa säävuoden projektista
+Target folder	Kohdekansio
 Target languages	Kohdekielet
+Target: {}	Kohdekansio: {}
 Task area on it	Tehtäväalue sen päällä
 Tell me of new releases, install them when I say so	Kerro uusista versioista, asenna ne, kun sanon
 Temperature rise at the roof against the middle (IEC/TR 60890)	Lämpötilan nousu katossa keskikohtaan verrattuna (IEC/TR 60890)
@@ -3888,6 +3918,7 @@ Text mode works in the front view of an enclosure and in the floor plan of a roo
 Text mode: click a symbol or a wire to frame its texts, click a text to drag, turn or format it · Ctrl+click adds · Tab steps through the texts · Esc or {} ends text mode	Tekstitila: napsauta symbolia tai johdinta kehystääksesi sen tekstit, napsauta tekstiä vetääksesi, kääntääksesi tai muotoillaksesi sitä · Ctrl+napsautus lisää · Tab käy tekstit läpi · Esc tai {} lopettaa tekstitilan
 Text offset	Tekstin siirtymä
 Text size	Tekstin koko
+Texts in the page scale	Tekstit sivun mittakaavassa
 That of the symbol	Symbolin oma
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal tarjoaa vain osien haun ja lukemisen: avaa dataportaalin ikkuna lisätäksesi sen osia.
 The EPLAN master data could not be read: {}	EPLAN-perustietoja ei voitu lukea: {}
@@ -3932,11 +3963,13 @@ The column holds device tags	Sarake sisältää laitetunnuksia
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Kaikkien laajennusten komennot laajennuksittain, haulla; tähti kiinnittää komennon Laajennukset-välilehdelle
 The comment or markup is no longer in the project	Kommentti tai merkintä ei ole enää projektissa
 The comparison failed: {}	Vertailu epäonnistui: {}
+The comparison scheme {} is not there any more	Vertailukaaviota {} ei enää ole
 The comparison was stopped.	Vertailu pysäytettiin.
 The connection runs from {} to {} now	Liitäntä kulkee nyt kohteesta {} kohteeseen {}
 The conversion cannot be applied, the column is not imported: {}	Muunnosta ei voi käyttää, saraketta ei tuoda: {}
 The coordinates start from the page origin again	Koordinaatit alkavat taas sivun origosta
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopio luodaan projektipalvelimelle tallennetusta tilasta. Muutokset, joita muut käyttäjät eivät ole vielä tallentaneet, eivät kuulu siihen. Istuntoja, lukituksia ja käyttöoikeuksia ei kopioida; alkuperäinen säilyy ennallaan.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Viime istunnon kopiossa voi olla muutoksia, jotka puuttuvat korjatusta kansiosta: se pysyy avoinna, ja korjattu projekti avautuu omaan ikkunaansa.
 The cover sheet has its own layout now	Kansilehdellä on nyt oma asettelunsa
 The crossed wires get free cores of the cable in order	Ristityt johdot saavat kaapelin vapaat johtimet järjestyksessä
 The current page belongs to option {}.	Nykyinen sivu kuuluu vaihtoehtoon {}.
@@ -4003,6 +4036,7 @@ The installation file {} has a value of update_check OpenECraft does not know: {
 The installation file {} has settings OpenECraft does not know: {}	Asennustiedostossa {} on asetuksia, joita OpenECraft ei tunne: {}
 The item or its support was changed: choose the point again to put the item back on it	Osaa tai sen alustaa on muutettu: valitse piste uudelleen, niin osa palaa siihen
 The items are selected and moved together	Kohteet valitaan ja siirretään yhdessä
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Kohteet kirjoitetaan tähän kansioon kaikille sen käyttäjille. Kumoaminen ei peru niitä siellä.
 The items selected on the page go along with the request	Sivulla valitut kohteet lähetetään pyynnön mukana
 The key {} cannot be written in a format.	Avainta {} ei voi kirjoittaa muotoon.
 The labeling scheme comes from the standard {}: copy it to change it	Merkintäskeema tulee standardista {}: kopioi se muuttaaksesi sitä
@@ -4022,6 +4056,7 @@ The linked file is not found; the embedded copy is drawn	Linkitettyä tiedostoa 
 The list changed since it was shown	Luettelo on muuttunut sen näyttämisen jälkeen
 The list changed since it was shown. Try again.	Luettelo on muuttunut näyttämisen jälkeen. Yritä uudelleen.
 The list changed since it was shown; nothing was changed.	Luettelo on muuttunut näyttämisen jälkeen; mitään ei muutettu.
+The list is not complete.	Luettelo ei ole täydellinen.
 The local recovery copy is of {}: your latest changes are not in it yet	Paikallinen palautuskopio on ajalta {}: viimeisimmät muutoksesi eivät ole vielä siinä
 The lock was refused	Lukitus evättiin
 The logo is fitted into this area keeping its aspect ratio	Logo sovitetaan tälle alueelle kuvasuhde säilyttäen
@@ -4160,6 +4195,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	Kisko tai kiinnitysjalka; sen lisävarusteita ovat koukut, puristimet ja painolasti
 The recalculation keeps frozen routes as long as they are still possible	Uudelleenlaskenta säilyttää lukitut reitit niin kauan kuin ne ovat mahdollisia
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Edellisen istunnon palautuskopiota ei voitu avata; se säilytetään, kunnes avoin projekti muuttuu.
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	Korjaus ottaa vaurioituneet tiedostot varmuuskopiosta ({}) ja tekee historiaan sen jälkeen tallennetut muutokset uudelleen:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Raportti Kourujen ja kiskojen summat (tangot) luettelee myös kokoojakiskojärjestelmien kiskot
 The report as tables and report pages	Raportti taulukkoina ja raporttisivuina
 The report block has changed	Raporttilohko on muuttunut
@@ -4221,10 +4257,10 @@ The sun does not rise or set on this day	Aurinko ei nouse eikä laske tänä pä
 The sun is below the horizon	Aurinko on horisontin alapuolella
 The sun is seen from a seat	Aurinko näkyy istuimelta
 The symbol is no longer in the library	Symboli ei ole enää kirjastossa
-The symbol is placed in the project	Symbolia käytetään projektissa
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Järjestelmä ei kerro, missä ikkunat ovat: kopioi sivu sen pikavalikosta › Kopioi projektiin.
 The tables the plugins show of the open project, up to date after every change	Taulukot, jotka laajennukset näyttävät avoimesta projektista, ajan tasalla jokaisen muutoksen jälkeen
 The target languages changed meanwhile	Kohdekielet ovat muuttuneet sillä välin
+The target's state is never overwritten: synchronize the item first	Kohdekansion tilaa ei koskaan korvata: synkronoi kohde ensin
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Riviliitinosissa ei ole mainittu päätypidikkeitä tai päätylevyjä (tekniset tiedot End bracket, End plate).
 The tessellation quality sets how finely the curved faces of STEP, IGES, Parasolid and SolidCraft models are divided into triangles; a model that would get too many is divided more coarsely. The unit is that of STEP files without a length unit and of STL and OBJ files. Only the largest body leaves out the parts of a model that do not touch its largest one. The up axis turns a model whose file points Z or X up so that its height lies along Y, as the 3D views have it. They apply to the 3D models of parts and the STEP models of enclosure packages (ZIP) read from now on.	Tessellointilaatu määrittää, kuinka tarkasti STEP-, IGES-, Parasolid- ja SolidCraft-mallien kaarevat pinnat jaetaan kolmioihin; malli, johon tulisi liikaa kolmioita, jaetaan karkeammin. Yksikkö koskee pituusyksiköttömiä STEP-tiedostoja sekä STL- ja OBJ-tiedostoja. Vain suurin kappale jättää pois mallin osat, jotka eivät kosketa sen suurinta kappaletta. Pystyakseli kääntää mallin, jonka tiedostossa Z tai X osoittaa ylös, siten että korkeus on Y-akselin suuntainen 3D-näkymien mukaisesti. Asetukset koskevat tästä lähtien luettavia osien 3D-malleja ja kotelopakettien (ZIP) STEP-malleja.
 The text has an error: correct it on the Text tab to edit its elements.	Tekstissä on virhe: korjaa se Teksti-välilehdellä muokataksesi sen elementtejä.
@@ -4263,6 +4299,7 @@ Thinner air needs more air flow	Ohuempi ilma vaatii suuremman ilmavirran
 This cannot be undone.	Tätä ei voi kumota.
 This change would edit the released pages {}.	Tämä muutos muokkaisi julkaistuja sivuja {}.
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Tämä piirustus ei ole viety otsikkotaulu. Vie ensin otsikkotaulu DXF- tai DWG-muodossa, sijoita omasi siihen CAD-ohjelmalla ja tuo se tiedosto.
+This editor has the project open: close it, then try again	Projekti on avoinna tässä editorissa: sulje se ja yritä uudelleen
 This format is saved when the property is saved in the property database.	Tämä muoto tallennetaan, kun ominaisuus tallennetaan ominaisuustietokantaan.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Tämä näytönohjaimen ajuri piirtää ikkunan ilman järjestelmän otsikkopalkkia siirrettynä hiiren osoittimeen nähden: OpenECraft pitää sen
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Tämä asennus päivitetään paketinhallinnalla tai käsin: OpenECraft vain ilmoittaa uudesta versiosta.
@@ -4478,6 +4515,7 @@ Web at cutouts	Kannas aukkojen kohdalla
 Web between holes	Kannas reikien välissä
 Welcome page	Aloitussivu
 Welcome to OpenECraft	Tervetuloa OpenECraftiin
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	Se, mitä ei voi palauttaa, puuttuu sen jälkeen projektista; se, mitä siitä on jäljellä, säilyy kopioissa.
 What is new	Uutta
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Kaappiasennuksessa tai 3D-näkymässä valittu kaavion sivullaan: laitteen päätoiminto, liitännän johdot, kaapelin johtimet
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Kaaviossa valittu valitaan myös kaappiasennuksessa ja 3D-näkymässä, ja päinvastoin: laitteet, riviliittimet, johdot ja kaapelit
@@ -4506,6 +4544,7 @@ Whether the columns start again on every page or continue over the pages of the 
 Which columns of the file hold the device tag, the ID and the fields, and what happens to devices the file no longer names	Mitkä tiedoston sarakkeet sisältävät laitetunnuksen, tunnisteen ja kentät, ja mitä tapahtuu laitteille, joita tiedosto ei enää mainitse
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Kun työkalu odottaa pistettä: kirjoita se millimetreinä x y peruspisteestä, @dx dy tai @pituus<kulma viimeisestä pisteestä tai !x y sivulla; toimii kuin napsautus
 Who created the project on the project server and when; not the drawing author below	Kuka loi projektin projektipalvelimelle ja milloin; ei alla oleva piirustuksen tekijä
+Whole accessory list: {}	Koko lisävarusteluettelo: {}
 Whole building	Koko rakennus
 Whole line-up	Koko rivi
 Whole words	Kokonaiset sanat
@@ -4830,6 +4869,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} cables, {} %	{} kaapelia, {} %
 {} cancelled	{} peruutettu
 {} cannot be read: {}	Kohdetta {} ei voida lukea: {}
+{} cannot be repaired from its backup.	Kohdetta {} ei voi korjata sen varmuuskopiosta.
 {} catalog parts added	{} luettelo-osaa lisätty
 {} cells changed	{} solua muutettu
 {} cells changed, {} problems: {}	{} solua muutettu, {} ongelmaa: {}
@@ -4858,6 +4898,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} could not be imported.	Kohdetta {} ei voitu tuoda.
 {} could not be opened as an OpenECraft project.	Kohdetta {} ei voitu avata OpenECraft-projektina.
 {} could not be removed from the browser: {}	{}: poistaminen selaimesta epäonnistui: {}
+{} could not be repaired.	Kohdetta {} ei voitu korjata.
 {} details	{} tiedot
 {} device descriptions imported	{} laitekuvausta tuotu
 {} devices	{} laitetta
@@ -4929,6 +4970,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} items, {} %	{} kohdetta, {} %
 {} library items are the same on both sides.	{} kirjastokohdetta on samoja molemmin puolin.
 {} library items removed	{} kirjaston kohdetta poistettu
+{} library items sent	{} kirjastokohdetta lähetetty
 {} library items synchronized	{} kirjastokohdetta synkronoitu
 {} library items taken from the master library the project follows	{} kirjastokohdetta otettu projektin seuraamasta pääkirjastosta
 {} links created, {} function texts copied	{} linkkiä luotu, {} toimintotekstiä kopioitu
@@ -5055,6 +5097,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} was not opened: the original could not be kept.	Tiedostoa {} ei avattu: alkuperäistä ei voitu säilyttää.
 {} was not opened: the read was stopped to close the window.	Kohdetta {} ei avattu: lukeminen pysäytettiin ikkunan sulkemiseksi.
 {} was not read again; Save asks where to keep the project.	Kohdetta {} ei luettu uudelleen; Tallenna kysyy, mihin projekti tallennetaan.
+{} was repaired. The files as they were: {}	{} korjattiin. Tiedostot sellaisina kuin ne olivat: {}
 {} was taken there and is now {}.	{} oli siellä jo käytössä ja on nyt {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} kirjoitettiin ilman toisen ohjelman muutoksia, ja projekti pysyy entisessä paikassaan: {}
 {} windows	{} ikkunaa
@@ -5065,6 +5108,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} wires, {} – {} mm	{} johtoa, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} kulkee ohjauspisteidensä kautta: {} mm
 {} {} of building {}	{} {}, rakennus {}
+{} {}: here {}; there {}	{} {}: täällä {}; siellä {}
 {} {}: {} instead of {}	{} {}: {} eikä {}
 {} {}: {} instead of {}, in the report blocks {}	{} {}: {} eikä {}, raporttilohkoissa {}
 {} {}: {} instead of {}, on the pages {}	{} {}: {} eikä {}, sivuilla {}

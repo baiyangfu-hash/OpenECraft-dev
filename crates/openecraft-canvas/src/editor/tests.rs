@@ -81,7 +81,7 @@ fn electrical_items_remain_selectable_inside_page_graphics() {
     let mut prj = Project::default();
     prj.symbols.push(UserSymbol {
         key: "user:frame".into(), func: Func::Graphic,
-        prims: vec![Prim::Line { a: p(0., 0.), b: p(300., 200.), dashed: false, color: None, width: 0.0 }],
+        prims: vec![Prim::Line { a: p(0., 0.), b: p(300., 200.), dashed: Default::default(), color: None, width: 0.0 }],
         ..Default::default()
     });
     prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:frame".into(), ..Default::default() });
@@ -695,7 +695,7 @@ fn designation_of_poles_on_one_point_is_dragged_together() {
     let (top, bottom) = (p(0.0, -4.0), p(0.0, 4.0));
     prj.symbols.push(UserSymbol {
         key: "user:poles".into(),
-        prims: vec![openecraft_core::symbols::Prim::Line { a: top, b: bottom, dashed: false, color: None, width: 0.0 }],
+        prims: vec![openecraft_core::symbols::Prim::Line { a: top, b: bottom, dashed: Default::default(), color: None, width: 0.0 }],
         pins: [top, bottom, top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false, ..Default::default() }).collect(),
         ..Default::default()
     });
@@ -1744,6 +1744,31 @@ fn ctrl_click_on_a_cross_reference_leads_to_the_counterpart() {
     };
     assert_eq!(press(&mut ed, &mut prj, Modifiers::default()), None, "a plain click only selects");
     assert_eq!(press(&mut ed, &mut prj, Modifiers::COMMAND | Modifiers::CTRL), Some((1, 8)));
+}
+
+#[test]
+fn ctrl_click_opens_a_collected_file_where_the_application_has_the_project_and_a_path_never() {
+    let mut prj = Project::default();
+    prj.pages[0].texts.push(TextItem { id: 7, text: "Manual of the drive".into(), pos: p(100.0, 100.0), link: "document:manual.pdf".into(), ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let bounds = openecraft_core::text::bounds(&prj.pages[0].texts[0], "Manual of the drive");
+    let at = ed.w2s(SCREEN, bounds.center());
+    let press = |ed: &mut Editor, prj: &mut Project| {
+        let modifiers = Modifiers::COMMAND | Modifiers::CTRL;
+        frame_with(ed, &ctx, prj, 0, vec![Event::PointerMoved(at)], modifiers);
+        frame_with(ed, &ctx, prj, 0, vec![Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers }], modifiers);
+        let out = frame_with(ed, &ctx, prj, 0, vec![Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers }], modifiers);
+        frame_with(ed, &ctx, prj, 0, vec![Event::PointerMoved(at + vec2(300.0, 0.0))], Modifiers::default());
+        (out.open_url, out.message.is_some())
+    };
+    assert_eq!(press(&mut ed, &mut prj), (None, true), "the website has no project to open it from");
+    openecraft_ui::links::offer(&ctx, 0);
+    assert_eq!(press(&mut ed, &mut prj), (Some("document:manual.pdf".into()), false));
+    prj.pages[0].texts[0].link = "C:/tools/setup.exe".into();
+    assert_eq!(press(&mut ed, &mut prj), (None, true));
 }
 
 #[test]
@@ -3205,7 +3230,7 @@ fn pages_are_drawn_by_the_graphics_card_only_when_asked_and_while_it_works() {
     let mut prj = demo_project();
     let ctx = egui::Context::default();
     let mut ed = Editor { zoom: 2.0, offset: Vec2::ZERO, fit_pending: false, ..Default::default() };
-    assert_eq!(gpu_frame(&ctx, &mut ed, &mut prj, 0), 0, "the painter without OEC_GPU_PAGES");
+    assert_eq!(gpu_frame(&ctx, &mut ed, &mut prj, 0), 0, "the painter without the graphics card");
     assert!(ed.scene_stats.is_none());
     ed.gpu_pages = true;
     assert!(gpu_frame(&ctx, &mut ed, &mut prj, 0) > 0);
@@ -3221,6 +3246,87 @@ fn pages_are_drawn_by_the_graphics_card_only_when_asked_and_while_it_works() {
     ed.page_gpu.fail();
     assert_eq!(gpu_frame(&ctx, &mut ed, &mut prj, 0), 0);
     assert!(ed.scene_stats.is_none());
+}
+
+#[test]
+fn the_frame_the_card_cannot_draw_is_the_painters() {
+    let mut k = Kept::new(kept_page());
+    let painter = k.frame(false);
+    // A page that has to be sent, and the card has no room for it.
+    k.scene.ed.selection.insert(20);
+    k.scene.ed.page_gpu.refuse_next();
+    k.frame(true);
+    assert!(k.scene.ed.gpu_failed() && k.scene.ed.scene_stats.is_none() && k.scene.ed.scenes.is_empty());
+    k.scene.ed.page_gpu = Default::default();
+    k.scene.ed.selection.clear();
+    k.scene.ed.page_gpu.refuse_next();
+    assert!(k.frame(true) == painter, "the same frame has the page");
+    // It stays the painter's, without a frame asked for again and again.
+    assert!(k.frame(true) == painter && k.scene.ed.gpu_failed());
+}
+
+#[test]
+fn a_page_shown_before_is_kept_and_drawn_as_the_project_is_now() {
+    let mut k = Kept::new(kept_page());
+    assert!(k.shows("another page", |k| k.page = 1));
+    assert!(!k.shows("back to the page", |k| k.page = 0));
+    // An edit of the page while another is shown.
+    k.page = 1;
+    k.frame(true);
+    k.edit(|prj| prj.pages[0].symbols[1].pos = p(150., 110.));
+    k.frame(true);
+    assert!(k.shows("the page edited meanwhile", |k| k.page = 0));
+    // Its light picture, and another size of its texts.
+    k.page = 1;
+    k.frame(true);
+    k.page = 0;
+    assert!(!k.shows("the light canvas at another zoom", |k| {
+        k.page = 0;
+        k.dark = false;
+        k.each(|ed| ed.zoom = 3.0);
+    }));
+}
+
+#[test]
+fn the_pages_kept_are_limited_by_their_bytes() {
+    let prj = demo_project();
+    let pages = prj.pages.len();
+    let mut k = Kept::new(prj);
+    let show = |k: &mut Kept, page| {
+        k.page = page;
+        k.frame(true);
+        k.scene.ed.scene_stats.expect("drawn from the scene")
+    };
+    let all: Vec<_> = (0..pages).map(|i| show(&mut k, i)).collect();
+    assert!(all.iter().all(|s| s.page_bytes > 0));
+    assert_eq!(all.last().unwrap().kept_pages, pages - 1, "the demo fits");
+    assert!(!show(&mut k, 0).recorded, "the first page again");
+    // Room for the two shown last, not for a third.
+    let (a, b, c) = (show(&mut k, 1).page_bytes, show(&mut k, 2).page_bytes, show(&mut k, 3).page_bytes);
+    assert!(a > 1 && c > 0);
+    k.scene.ed.kept_bytes = b + c + a / 2;
+    let now = show(&mut k, 4);
+    assert_eq!((now.kept_pages, now.kept_bytes), (2, b + c));
+    assert!(!show(&mut k, 3).recorded && show(&mut k, 1).recorded, "the oldest went first");
+    // The page shown stays, however large.
+    k.scene.ed.kept_bytes = 0;
+    assert_eq!(show(&mut k, 1).kept_pages, 0);
+    assert!(!show(&mut k, 1).recorded);
+}
+
+#[test]
+fn every_editor_draws_with_the_graphics_card_or_none_does() {
+    let mut k = Kept::new(kept_page());
+    let ed = &mut k.scene.ed;
+    let mut second = ed.for_second_page();
+    assert!(second.gpu_pages && second.page_gpu.same(&ed.page_gpu));
+    second.page_gpu.fail();
+    assert!(ed.gpu_failed());
+    // The setting turned off: nothing is kept.
+    ed.use_graphics_card(None);
+    assert!(!ed.gpu_pages && ed.scenes.is_empty());
+    second.share_graphics_card(ed);
+    assert!(!second.gpu_pages);
 }
 
 #[test]
@@ -3263,7 +3369,7 @@ impl Window {
             draw(ed, ui);
             let pal = Palette::new(dark);
             let view = crate::scene2d::View::of(ui.painter(), ed.screen.min + ed.offset, ed.zoom, &pal);
-            twin = ed.scene.as_ref().map(|k| k.scene.expand(&view));
+            twin = ed.scenes.last().map(|k| k.scene.expand(&view));
         });
         for s in out.shapes.iter_mut().filter(|s| matches!(s.shape, EShape::Callback(_))) {
             s.shape = twin.take().map_or(EShape::Noop, EShape::mesh);
@@ -3374,7 +3480,7 @@ fn kept_page() -> Project {
     use openecraft_core::{symbols::Prim, symlib::UserSymbol};
     let mut prj = Project::default();
     prj.layers.push(openecraft_core::model::graphics::Layer { name: "Notes".into(), ..Default::default() });
-    prj.symbols.push(UserSymbol { key: "user:box".into(), prims: vec![Prim::Line { a: p(0., 0.), b: p(20., 0.), dashed: false, color: None, width: 0.0 }], ..Default::default() });
+    prj.symbols.push(UserSymbol { key: "user:box".into(), prims: vec![Prim::Line { a: p(0., 0.), b: p(20., 0.), dashed: Default::default(), color: None, width: 0.0 }], ..Default::default() });
     prj.cables.push(Cable { id: 90, tag: "-W1".into(), cores: "BN BU".into(), ..Default::default() });
     let top = |x: f32| prj.symbol("coil").unwrap().pin_world(0, p(x, 100.), 0, false);
     let (a, b) = (top(60.), top(140.));
@@ -3413,7 +3519,7 @@ fn a_kept_scene_draws_every_change_of_the_project() {
     assert!(k.shows("the core of a cable", |k| k.edit(define_cable)));
     assert_eq!(cores(&k), [20, 21]);
     assert!(k.shows("a symbol moved", |k| k.edit(|prj| prj.pages[0].symbols[1].pos = p(150., 110.))));
-    let diagonal = openecraft_core::symbols::Prim::Line { a: p(0., 0.), b: p(20., 20.), dashed: false, color: None, width: 0.0 };
+    let diagonal = openecraft_core::symbols::Prim::Line { a: p(0., 0.), b: p(20., 20.), dashed: Default::default(), color: None, width: 0.0 };
     assert!(k.shows("a symbol of the library", |k| k.edit(|prj| prj.symbols[0].prims = vec![diagonal])));
     assert!(k.shows("the colour of a layer", |k| k.edit(|prj| prj.layers[0].color = Some([200, 40, 40]))));
     assert!(k.shows("a hidden layer", |k| k.edit(|prj| prj.layers[0].visible = false)));
@@ -4494,6 +4600,39 @@ fn a_minus_typed_over_the_page_opens_the_field() {
     let (ctx, mut ed, mut prj) = drawing(Tool::Line);
     frame(&mut ed, &ctx, &mut prj, 0, vec![text("-")]);
     assert_eq!(ed.dynamic.typing.as_deref(), Some("-"));
+}
+
+#[test]
+fn the_corner_tool_draws_a_device_box_of_any_shape() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::DeviceBoxOutline);
+    assert!(ed.hint().contains("corners of the device box"), "{}", ed.hint());
+    for q in [p(40.0, 40.0), p(120.0, 40.0), p(120.0, 80.0), p(80.0, 80.0), p(80.0, 120.0), p(40.0, 120.0), p(40.0, 40.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    let b = prj.pages[0].symbols[0].clone();
+    assert_eq!((b.sym.as_str(), b.tag.as_str(), b.outline.len()), ("devbox", "-A1", 6));
+    assert_eq!(ed.selection, BTreeSet::from([b.id]));
+    assert!(out.open_properties);
+    // Two corners are no box: nothing is added and the reason is told.
+    for q in [p(200.0, 40.0), p(240.0, 40.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert_eq!(prj.pages[0].symbols.len(), 1);
+    assert!(out.message.unwrap().contains("at least 3 corners"));
+    // It is picked at its outline, not at an edge of its extent.
+    ed.set_tool(Tool::Select);
+    assert_eq!(ed.hit(&prj, 0, p(80.0, 100.0)), Some(b.id));
+    assert_eq!(ed.hit(&prj, 0, p(120.0, 104.0)), None);
+    // Its corner grip moves that corner.
+    click(&mut ed, &ctx, &mut prj, 0, p(80.0, 100.0));
+    drag(&mut ed, &ctx, &mut prj, 0, p(80.0, 80.0), p(60.0, 60.0));
+    assert_eq!(openecraft_core::device_boxes::corners(&prj, &prj.pages[0].symbols[0]).unwrap()[3], p(60.0, 60.0));
 }
 
 #[test]
