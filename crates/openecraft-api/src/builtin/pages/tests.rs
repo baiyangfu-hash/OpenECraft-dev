@@ -505,3 +505,12 @@ fn duplicate_pages_takes_the_structure_and_names_of_the_copies() {
         assert!(run(wrong.clone()).is_err(), "{wrong}");
     }
 }
+
+#[test]
+fn the_text_of_a_plc_module_line_is_set_and_an_empty_one_is_the_default() {
+    let (p, prj) = setup();
+    let after = step(&p, &prj, "set_cross_references", json!({ "module_text": "{slot}: {tag}" }), true, &[]);
+    assert_eq!(after.xref.module_text, "{slot}: {tag}");
+    let reset = step(&p, &after, "set_cross_references", json!({ "module_text": "" }), true, &[]);
+    assert_eq!(reset.xref.module_text, openecraft_core::model::DEFAULT_MODULE_TEXT);
+}

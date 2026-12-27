@@ -244,6 +244,18 @@ if there are any) and the cross references of the contacts below it in their col
 changeover contact in both. Commands:
 `set_cross_references --contact_image_place --contact_image_form`, `place_contact_image`.
 
+*Table with cross references* is a ruled table with a column per kind of contact; its
+headings are the contacts themselves or texts of your own, and a contact of the part that
+is not placed yet stands there by its connection points. Further options put the cross
+references on the left, arrange the contacts vertically side by side, underline the cross
+references of the contacts that open, make the texts smaller, hide the first or second
+designation and leave out the contacts that are not placed. *Contact image with settings of
+its own* in *Property placement* gives one device its own form and options, which win over
+those of the project; *No contact image* as its place lists its contacts as cross references
+beside its tag instead, and any other place draws one although the project draws none. A
+placement scheme saved from the symbol carries these settings. Command: `set_contact_image`
+(with `id` for one device).
+
 Besides the interruption point with its open arrow the library has a compact one (*Interruption point, compact*, `intr_compact`): a short stem with a small filled arrow and its name beside the tip, for dense distribution drawings. It behaves as the other in every way: direction, chains and cross references come from its function, not from its drawing, and replacing one by the other keeps them.
 
 In a chain an outgoing interruption point (its arrow points right or down) refers only

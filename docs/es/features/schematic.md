@@ -276,6 +276,18 @@ los hay) y debajo las referencias cruzadas de los contactos en sus columnas, un 
 conmutado en ambas. Comandos:
 `set_cross_references --contact_image_place --contact_image_form`, `place_contact_image`.
 
+*Tabla con referencias cruzadas* es una tabla con líneas y una columna por tipo de contacto;
+sus encabezados son los propios contactos o textos suyos, y un contacto del artículo que aún
+no está colocado figura allí con sus puntos de conexión. Otras opciones ponen las referencias
+cruzadas a la izquierda, disponen los contactos en vertical uno junto a otro, subrayan las
+referencias de los contactos que abren, reducen los textos, ocultan la primera o la segunda
+designación y omiten los contactos no colocados. *Imagen de contactos con ajustes propios* en
+*Colocación de propiedades* da a un dispositivo su propia forma y opciones, que prevalecen
+sobre las del proyecto; *Sin imagen de contactos* como posición lista sus contactos como
+referencias cruzadas junto a su identificador, y cualquier otra posición dibuja una aunque el
+proyecto no dibuje ninguna. Un esquema de colocación guardado desde el símbolo lleva estos
+ajustes. Comando: `set_contact_image` (con `id` para un dispositivo).
+
 Además del punto de interrupción con flecha abierta, la biblioteca tiene uno compacto (*Punto de interrupción, compacto*, `intr_compact`): un vástago corto con una pequeña flecha rellena y su nombre junto a la punta, para esquemas de distribución densos. Se comporta en todo como el otro: la dirección, las cadenas y las referencias cruzadas vienen de su función, no de su dibujo, y sustituir uno por otro las conserva.
 
 En una cadena, un punto de interrupción saliente (su flecha apunta a la derecha o hacia

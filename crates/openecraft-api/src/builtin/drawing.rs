@@ -3,8 +3,9 @@
 //! editor.
 
 use crate::builtin::common::*;
-use crate::params::{optional, param, Args, Kind, Param};
+use crate::params::{optional, optional_values, param, Args, Kind, Param};
 use crate::{Info, Plugin, Registry};
+use super::properties::not_editable;
 use super::{add_ctx_commands, info, CtxSpec};
 
 use openecraft_core::fluid::Medium;
@@ -18,7 +19,7 @@ use openecraft_core::symbols::{self, Anchor, Func, SymbolRef};
 use openecraft_core::symlib::Symbols;
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
-use openecraft_core::{cabledef, conndef, graphics, macro_boxes, placement_ops, render, representation, routing, symbol_inputs};
+use openecraft_core::{cabledef, conndef, graphics, macro_boxes, placement_ops, references, render, representation, routing, symbol_inputs};
 use openecraft_core::macros::{self, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -384,6 +385,27 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Drops a logic attribute set on a connection point, so that the default of its symbol applies again"),
         params: &[PAGE, param("id", Kind::Int, tr_const!("Item id")), POINT, param("attribute", Kind::Str, tr_const!("Attribute name, see list_points"))],
         run: |c, a| c.edit(|p| set_point_property(p, a, "")),
+    },
+    CtxSpec {
+        name: "set_contact_image",
+        help: tr_const!("Sets how the contact images are drawn, for the project or with id for one device, whose settings win over those of the project; only the given settings change"),
+        params: &[
+            optional("id", Kind::Int, tr_const!("Id of the coil or other main function whose device gets settings of its own (default: the project)")),
+            optional("as_project", Kind::Bool, tr_const!("Drops the settings of the device, so that those of the project apply again")),
+            optional_values("place", tr_const!("symbol (below the symbol), bottom (at the bottom of the page); for a device also none (no contact image, its contacts are listed as cross references)"), &ContactImagePlace::KEYS),
+            optional_values("form", tr_const!("mirror (the contacts with their connection points), cross (the cross references below a normally open and a normally closed contact) or table (a ruled table with a column per kind of contact)"), &ContactImageForm::KEYS),
+            optional("references_left", Kind::Bool, tr_const!("The cross references stand left of the contacts")),
+            optional("upright", Kind::Bool, tr_const!("The contacts stand upright side by side; a table has its headings on the left")),
+            optional("underline_nc", Kind::Bool, tr_const!("Underlines the cross references of normally closed and changeover contacts")),
+            optional("small_texts", Kind::Bool, tr_const!("Smaller cross references and connection point designations")),
+            optional("hide_first_pin", Kind::Bool, tr_const!("Leaves out the first connection point designation of each contact")),
+            optional("hide_second_pin", Kind::Bool, tr_const!("Leaves out the second connection point designation of each contact")),
+            optional("placed_only", Kind::Bool, tr_const!("Leaves out the contacts of the parts that are not placed")),
+            optional("main_heading", Kind::Str, tr_const!("Heading of the main contacts in a table (empty: the contact itself)")),
+            optional("no_heading", Kind::Str, tr_const!("Heading of the normally open contacts in a table (empty: the contact itself)")),
+            optional("nc_heading", Kind::Str, tr_const!("Heading of the normally closed contacts in a table (empty: the contact itself)")),
+        ],
+        run: |c, a| c.edit(|p| set_contact_image(p, a)),
     },
     CtxSpec {
         name: "place_contact_image",
@@ -1265,10 +1287,12 @@ fn selection(pg: &Page, a: &Args) -> Result<BTreeSet<u64>, String> {
 fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
     let query = a.str("query").unwrap_or_default().to_lowercase();
     let category = a.str("category").map(|c| c.trim().to_ascii_lowercase());
-    let function_texts: std::collections::HashMap<&str, &str> = prj.symbols.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
-    let defaults: std::collections::HashMap<_, _> = prj.symbols.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
-    let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(prj.symbols.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
-    let user: Vec<SymbolRef> = prj.symbols.iter().filter_map(|u| prj.symbol(&u.key)).collect();
+    let own = prj.own_symbols();
+    let function_texts: std::collections::HashMap<&str, &str> = own.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
+    let defaults: std::collections::HashMap<_, _> = own.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
+    let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(own.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
+    // One in place of a shipped symbol is listed at that one's key.
+    let user: Vec<SymbolRef> = own.iter().filter(|u| u.key.starts_with(openecraft_core::symlib::PREFIX)).filter_map(|u| prj.symbol(&u.key)).collect();
     // Each shipped key as the project's standards draw it.
     let list = symbols::library()
         .iter()
@@ -1532,7 +1556,7 @@ fn replace_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> 
     let key = a.req("symbol");
     symbol_def(prj, key)?;
     let new = symbol_def(prj, a.req("replacement"))?.key;
-    let done = ops::replace_symbol_for_all(prj, key, new, &BTreeSet::new())?;
+    let done = routing::replace_symbol_for_all(prj, key, new, &BTreeSet::new())?;
     Ok(json!({ "replaced": done.replaced, "left_on_released_pages": done.released, "left_on_generated_pages": done.generated }))
 }
 
@@ -1875,7 +1899,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
         false => None,
     };
     let dropped = match a.str("symbol") {
-        Some(key) => ops::replace_symbol(prj, i, id, key)?,
+        Some(key) => routing::replace_symbol(prj, i, id, key)?,
         None => Vec::new(),
     };
     // A terminal whose key is refused is left as it was; one with a level of its own moves
@@ -2017,6 +2041,69 @@ fn set_point_property(prj: &mut Project, a: &Args, value: &str) -> Result<Value,
     Ok(json!({ "function": s.id, "id": s.point_id(pin), "attribute": attribute, "value": s.point_value(&def, pin, attribute) }))
 }
 
+fn set_contact_image(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let unknown = |v: &str| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", v));
+    let id = a.int("id").map(|id| id as u64);
+    let at = id.map(|id| {
+        let at = prj.pages.iter().enumerate().find_map(|(pi, page)| page.symbols.iter().position(|s| s.id == id).map(|si| (pi, si)));
+        at.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))
+    }).transpose()?;
+    if let Some((pi, si)) = at {
+        if !prj.pages[pi].is_editable() {
+            return Err(not_editable(prj, pi));
+        }
+        let s = &prj.pages[pi].symbols[si];
+        if !prj.symbol(&s.sym).is_some_and(|def| references::may_show_contact_image(&def, s)) {
+            return Err(tr_fmt!("Symbol {} draws no contact image", s.id));
+        }
+    }
+    let place = a.str("place").map(|v| ContactImagePlace::from_code(v).filter(|p| at.is_some() || ContactImagePlace::PROJECT.contains(p)).ok_or_else(|| unknown(v))).transpose()?;
+    let form = a.str("form").map(|v| ContactImageForm::from_code(v).ok_or_else(|| unknown(v))).transpose()?;
+    let mut style = match at {
+        Some((pi, si)) if !a.flag("as_project") => prj.pages[pi].symbols[si].contact_image_style(prj),
+        _ => prj.xref.contact_image_style(),
+    };
+    let inherited = style.clone();
+    style.form = form.unwrap_or(style.form);
+    for (name, field) in ContactImageOptions::FLAGS {
+        if let Some(on) = a.value(name).and_then(Value::as_bool) {
+            *field(&mut style.options) = on;
+        }
+    }
+    for (name, field) in ContactImageOptions::HEADINGS {
+        if let Some(text) = a.str(name) {
+            *field(&mut style.options) = text.trim().to_string();
+        }
+    }
+    let project = match at {
+        Some((pi, si)) => {
+            let s = &mut prj.pages[pi].symbols[si];
+            if a.flag("as_project") {
+                (s.contact_image_style, s.contact_image_place) = (None, None);
+            }
+            s.contact_image_place = place.or(s.contact_image_place);
+            if style != inherited {
+                s.contact_image_style = Some(style.clone());
+            }
+            s.contact_image_style.is_none() && s.contact_image_place.is_none()
+        }
+        None => {
+            prj.xref.contact_image_place = place.unwrap_or(prj.xref.contact_image_place);
+            (prj.xref.contact_image_form, prj.xref.contact_image_options) = (style.form, style.options.clone());
+            true
+        }
+    };
+    let place = at.and_then(|(pi, si)| prj.pages[pi].symbols[si].contact_image_place).unwrap_or(prj.xref.contact_image_place);
+    let mut shown = json!({ "id": id, "as_project": project, "place": place.code(), "form": style.form.code() });
+    for (name, field) in ContactImageOptions::FLAGS {
+        shown[name] = (*field(&mut style.options)).into();
+    }
+    for (name, field) in ContactImageOptions::HEADINGS {
+        shown[name] = field(&mut style.options).as_str().into();
+    }
+    Ok(shown)
+}
+
 fn place_contact_image(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
@@ -2028,7 +2115,7 @@ fn place_contact_image(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let place = match a.str("place").map(str::trim) {
         None => None,
         Some("auto") => Some(None),
-        Some(code) => Some(Some(ContactImagePlace::from_code(code).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", code)))?)),
+        Some(code) => Some(Some(ContactImagePlace::from_code(code).filter(|p| ContactImagePlace::PROJECT.contains(p)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", code)))?)),
     };
     let (x, y) = (num_in(a, "x", -500.0, 500.0)?, num_in(a, "y", -500.0, 500.0)?);
     let s = &mut prj.pages[i].symbols[si];
@@ -2050,6 +2137,7 @@ fn set_pin_connection_directions(prj:&mut Project,a:&Args)->Result<Value,String>
     for direction in a.req("directions").split(',').map(str::trim) {
         mask|=match direction {"up"=>1,"right"=>2,"down"=>4,"left"=>8,"all"=>15,"none"=>0,_=>return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown connection direction: {}",direction)))};
     }
+    prj.refuse_shadowed("symbol", key)?;
     let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}",key)))?;
     if pin>=symbol.pins.len() {return Err(tr_fmt!("Connection point index {} is out of range",pin));}
     if mask==15 {symbol.pin_directions.remove(&pin);} else {symbol.pin_directions.insert(pin,mask);}
@@ -2063,6 +2151,7 @@ fn set_pin_designation_side(prj: &mut Project, a: &Args) -> Result<Value, String
         "auto" => None,
         name => Some(LabelSide::from_name(name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown side: {}", name)))?),
     };
+    prj.refuse_shadowed("symbol", key)?;
     let symbol = prj.symbols.iter_mut().find(|s| s.key == key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}", key)))?;
     if pin >= symbol.pins.len() {
         return Err(tr_fmt!("Connection point index {} is out of range", pin));
@@ -2083,6 +2172,7 @@ fn set_symbol_junction_paths(prj:&mut Project,a:&Args)->Result<Value,String> {
     let invalid=||tr("Junction paths need distinct valid connection point indexes").to_string();
     let links:Vec<(usize,usize)>=serde_json::from_value(value["links"].clone()).map_err(|_|invalid())?;
     let directed=match value.get("directed") {Some(v)=>v.as_bool().ok_or_else(invalid)?,None=>true};
+    prj.refuse_shadowed("symbol", key)?;
     let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}",key)))?;
     if symbol.func!=Func::Junction {return Err(tr_fmt!("Symbol {} is not a junction",key));}
     if links.iter().any(|&(a,b)| a==b || a>=symbol.pins.len() || b>=symbol.pins.len()) {return Err(invalid());}

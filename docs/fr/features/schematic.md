@@ -278,6 +278,18 @@ ligne (les contacts principaux à leur gauche, s'il y en a) et, en dessous, les 
 contacts dans leurs colonnes, un contact inverseur dans les deux. Commandes :
 `set_cross_references --contact_image_place --contact_image_form`, `place_contact_image`.
 
+*Tableau avec renvois* est un tableau quadrillé avec une colonne par type de contact ; ses
+en-têtes sont les contacts eux-mêmes ou vos propres textes, et un contact de l'article qui
+n'est pas encore placé y figure par ses points de connexion. D'autres options mettent les
+renvois à gauche, disposent les contacts verticalement côte à côte, soulignent les renvois
+des contacts qui s'ouvrent, réduisent les textes, masquent la première ou la seconde
+désignation et omettent les contacts non placés. *Image de contacts avec ses propres
+réglages* dans *Placement des propriétés* donne à un appareil sa propre forme et ses propres
+options, qui l'emportent sur celles du projet ; *Pas d'image de contacts* comme emplacement
+liste ses contacts comme renvois près de son repère, et tout autre emplacement en dessine
+une même si le projet n'en dessine pas. Un schéma de placement enregistré à partir du
+symbole porte ces réglages. Commande : `set_contact_image` (avec `id` pour un appareil).
+
 Outre le point d'interruption à flèche ouverte, la bibliothèque en a un compact (*Point d'interruption, compact*, `intr_compact`) : une tige courte avec une petite flèche pleine et son nom à côté de la pointe, pour les schémas de distribution denses. Il se comporte en tout comme l'autre : la direction, les chaînes et les renvois viennent de sa fonction, non de son dessin, et remplacer l'un par l'autre les conserve.
 
 En chaîne, un point d'interruption sortant (sa flèche pointe à droite ou vers le bas) ne

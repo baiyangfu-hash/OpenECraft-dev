@@ -390,10 +390,7 @@ pub fn marked_index(prj: &Project) -> Option<usize> {
 /// project does not have.
 pub fn set_marking(prj: &mut Project, style: Option<&str>, since: Option<&str>) -> Result<(), String> {
     if let Some(name) = style.map(str::trim) {
-        if !name.is_empty() && !prj.revision_marking.styles.iter().any(|s| s.name == name) {
-            return Err(tr_fmt!("No revision style {}", name));
-        }
-        let id = if name.is_empty() { String::new() } else { prj.library_id(crate::model::revision_style::KIND, name) };
+        let id = if name.is_empty() { String::new() } else { prj.id_of_key(crate::model::revision_style::KIND, name).ok_or_else(|| tr_fmt!("No revision style {}", name))? };
         prj.choose_revision_style(&id)?;
     }
     if let Some(name) = since.map(str::trim) {
@@ -429,9 +426,9 @@ pub fn pending_with(prj: &Project, i: usize, connections: Option<&[Connection]>)
     let held = &mut cache[at];
     // The cores each wire shows (plan 2.29 PR 3b-2): a revision of a file before keeps them on its wires.
     let kept: &Project = if r.project.is_default() { prj } else { &r.project.0 };
-    let current = held.cored.as_ref().is_some_and(|c| c.cables == kept.cables && (c.symbols.same_snapshot(&kept.symbols) || c.symbols == kept.symbols));
+    let current = held.cored.as_ref().is_some_and(|c| c.cables == kept.cables && (c.symbols.same_snapshot(&kept.symbols) || c.symbols == kept.symbols) && c.standards == kept.standards.of_symbols());
     if !current {
-        held.cored = Some(Cored { pages: crate::line::with_shown_cores(kept, &r.pages.0).into_owned(), cables: kept.cables.clone(), symbols: kept.symbols.clone() });
+        held.cored = Some(Cored { pages: crate::line::with_shown_cores(kept, &r.pages.0).into_owned(), cables: kept.cables.clone(), symbols: kept.symbols.clone(), standards: kept.standards.of_symbols() });
     }
     let old: &PageList = held.cored.as_ref().map_or(&*r.pages.0, |c| &c.pages);
     let rows = crate::properties::pages_with_rows(prj);
@@ -456,6 +453,7 @@ struct Cored {
     pages: PageList,
     cables: Vec<Cable>,
     symbols: SymbolList,
+    standards: crate::model::standards::Standards,
 }
 
 /// [`Released`] of each revision compared with, while the revision lives.
@@ -530,11 +528,11 @@ pub fn set_index_scheme(prj: &mut Project, name: &str) -> Result<(), String> {
     if name.is_empty() {
         return prj.choose_revision_index_scheme("");
     }
-    let Some(scheme) = prj.revision_marking.index_schemes.iter().find(|s| s.name == name) else {
+    let Some(scheme) = prj.library_revision_index_scheme(name) else {
         return Err(tr_fmt!("No numbering scheme of the revision index {}", name));
     };
     scheme.check()?;
-    let id = prj.library_id(crate::model::revision_index::KIND, name);
+    let id = prj.id_of_key(crate::model::revision_index::KIND, name).unwrap_or_default();
     prj.choose_revision_index_scheme(&id)
 }
 
