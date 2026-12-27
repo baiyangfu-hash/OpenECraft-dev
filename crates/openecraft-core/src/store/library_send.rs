@@ -673,8 +673,12 @@ impl Places<'_> {
             let path = self.dir.join(&c.rel);
             let Some(content) = before.get(&c.place()).copied().flatten() else { return Back::Left };
             let mut wait = Duration::from_millis(20);
+            // No file there may be a passing state of a share: it counts as removed after the last try only.
+            let mut gone = false;
             for _ in 0..TRIES {
-                match self.fs.read(&path) {
+                let now = self.fs.read(&path);
+                gone = now.as_ref().is_err_and(|e| e.kind() == ErrorKind::NotFound);
+                match now {
                     Ok(now) if now == content => return Back::Own,
                     Ok(now) if now == c.content => {
                         let tmp = beside(&path, self.nonce, KEPT_BACK);
@@ -685,13 +689,12 @@ impl Places<'_> {
                         }
                     }
                     Ok(_) => return Back::Foreign,
-                    Err(e) if e.kind() == ErrorKind::NotFound => return Back::Foreign,
                     Err(_) => {}
                 }
                 std::thread::sleep(wait);
                 wait *= 2;
             }
-            Back::Left
+            if gone { Back::Foreign } else { Back::Left }
         };
         // Every item is put back, also after one that cannot be.
         group.iter().map(back).max().unwrap_or(Back::Own)
