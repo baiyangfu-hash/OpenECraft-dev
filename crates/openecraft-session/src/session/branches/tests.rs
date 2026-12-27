@@ -501,13 +501,13 @@ fn the_window_goes_on_while_a_branch_is_written_and_the_newest_state_is_next() {
     rename_page(&mut s, 1, "Third");
     s.commit(true);
     assert_eq!(stored(&gated), before, "the file before is whole until the new one is");
-    let state = s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().0;
+    let state = s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().state;
     assert_ne!(state, s.history.state(), "one write at a time");
     gated.open();
-    s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().1.wait();
+    s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().job.wait();
     assert_eq!(stored(&gated), ["First".to_string(), before[1].clone()]);
     s.commit(true);
-    assert_eq!(s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().0, s.history.state(), "the steps between are not written alone");
+    assert_eq!(s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().state, s.history.state(), "the steps between are not written alone");
     s.finish_fold();
     assert_eq!(stored(&gated), ["First", "Third"]);
     assert!(!s.dirty() && !s.is_folding() && s.take_notes().is_empty());
@@ -730,7 +730,7 @@ fn a_kill_at_any_change_of_a_branch_write_leaves_the_old_or_the_new_branch() {
             s.commit(true);
             let stopped = gated.stopped(&s);
             gated.set(|g| (g.killed, g.pass) = (true, None));
-            if let Some((_, job)) = &s.on_branch.as_ref().unwrap().writing {
+            if let Some(Writing { job, .. }) = &s.on_branch.as_ref().unwrap().writing {
                 job.wait();
             }
             std::mem::forget(s);

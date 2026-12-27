@@ -26,10 +26,18 @@ pub struct OnBranch {
     /// The last entry of the history's log when the user discarded the changes in the question about them: they are not
     /// written when the branch is left for that. A step, an undo or a redo since ends it.
     pub(super) discarded: Option<u64>,
-    /// The write of the state beside the window ([`Session::flush_branch`]), with the branch as it is after it.
-    pub(super) writing: Option<(u64, Handle<(Stored, Result<(), String>)>)>,
+    /// The write beside the window ([`Session::flush_branch`]).
+    pub(super) writing: Option<Writing>,
     /// The conflicts of the project that waits, if the user has some to decide.
     undecided: Option<Undecided>,
+}
+
+/// A write of the branch beside the window.
+pub(super) struct Writing {
+    /// The state of the history it writes.
+    state: u64,
+    /// Gives the branch as it is after the write.
+    job: Handle<(Stored, Result<(), String>)>,
 }
 
 /// The conflicts of the replay of the journal ([`Session::replay_conflicts`]) of the project a branch left: they are not
@@ -252,7 +260,7 @@ impl Session {
     /// Takes what came of the write beside the window once it is over, or waits for it (`wait`).
     fn take_written(&mut self, wait: bool) -> Result<(), String> {
         let Some(on) = &mut self.on_branch else { return Ok(()) };
-        let Some((state, job)) = &on.writing else { return Ok(()) };
+        let Some(Writing { state, job }) = &on.writing else { return Ok(()) };
         if wait {
             job.wait();
         }
@@ -297,7 +305,7 @@ impl Session {
                 (branch, result)
             })
         });
-        on.writing = Some((state, job));
+        on.writing = Some(Writing { state, job });
         // Over already with a runner without threads.
         if let Err(e) = self.take_written(false) {
             self.refused.push(e);
