@@ -3641,6 +3641,34 @@ fn what_is_no_function_of_a_device_is_not_kept_unplaced() {
 }
 
 #[test]
+fn variants_of_a_symbol_are_made_placed_changed_and_removed_by_commands() {
+    use crate::builtin::step_testing::{refused, step};
+    use openecraft_core::geom::p;
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let (plugins, _) = setup();
+    let mut prj = Project::new_default();
+    let pin = |y: f32, label: &str| UserPin { pos: p(0.0, y), label: label.into(), ..Default::default() };
+    let line = symbols::Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false, color: None, width: 0.0 };
+    prj.symbols.push(UserSymbol { key: "user:lamp".into(), name: "Lamp".into(), letter: "P".into(), prims: vec![line], pins: vec![pin(-8.0, "X1"), pin(8.0, "X2")], ..Default::default() });
+    prj.fix_next_id();
+    let page = prj.pages[0].id;
+    let made = step(&plugins, &prj, "make_symbol_variant", json!({"symbol": "user:lamp", "rotation": 90}), true, &[]);
+    let mut s = new_session();
+    *s.project_mut().unwrap() = made.clone();
+    let told = run(&mut s, "make_symbol_variant", json!({"symbol": "user:lamp", "variant": "D", "from": "B", "mirror": true})).unwrap();
+    assert_eq!(told, json!({"symbol": "user:lamp", "variant": "D", "key": "user:lamp?variant=D", "variants": ["A", "B", "D"], "default": "A"}));
+    let placed = step(&plugins, &made, "place_symbol", json!({"page": "1", "symbol": "user:lamp?variant=B", "x": 80, "y": 80, "tag": "-P1"}), true, &[page]);
+    let lamp = placed.pages[0].symbols.last().unwrap();
+    assert_eq!((lamp.sym.as_str(), &lamp.pins[..]), ("user:lamp?variant=B", &["X1".to_string(), "X2".to_string()][..]));
+    let back = step(&plugins, &placed, "set_symbol_inputs", json!({"id": lamp.id, "values": {"variant": "A"}}), true, &[page]);
+    assert_eq!(back.pages[0].symbols.last().unwrap().sym, "user:lamp?variant=A");
+    let removed = step(&plugins, &placed, "remove_symbol_variant", json!({"symbol": "user:lamp", "variant": "B"}), true, &[page]);
+    assert_eq!((removed.pages[0].symbols.last().unwrap().sym.as_str(), &removed.symbols[0]), ("user:lamp", &prj.symbols[0]));
+    assert!(refused(&plugins, &placed, "remove_symbol_variant", json!({"symbol": "user:lamp", "variant": "A"})).contains('A'));
+    assert!(refused(&plugins, &placed, "make_symbol_variant", json!({"symbol": "coil"})).contains("coil"));
+}
+
+#[test]
 fn a_symbol_can_be_placed_without_a_tag() {
     let mut s = new_session();
     let bare = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "cb3", "x": 100, "y": 100, "untagged": true })).unwrap();

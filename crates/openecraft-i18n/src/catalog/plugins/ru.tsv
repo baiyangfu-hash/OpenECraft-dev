@@ -236,7 +236,6 @@ Creates or changes a formula of the template: a value worked out from the parame
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	Создаёт или изменяет движение симуляции: то, что перемещает схема (цилиндр, каретку, деталь на конвейере, уровень), устройства, которые его двигают, и позиционные выключатели, задействованные на участке пути; движение с обозначением цилиндра заменяет созданное для него
 Creates or changes a parameter of the template: a value asked for when a project is started from it, filling {NAME} in the texts of the project	Создаёт или изменяет параметр шаблона: значение, запрашиваемое при создании проекта из шаблона и заполняющее {NAME} в текстах проекта
 Creates or changes a plot frame of the project (built-in frames are copied under a new name)	Создаёт или изменяет рамку листа проекта (встроенные рамки копируются под новым именем)
-Creates or changes a potential definition; its wires take the colour and cross-section unless set on the wire	Создаёт или изменяет определение потенциала; его провода получают цвет и сечение, если они не заданы на проводе
 Creates or changes a report block (report pages generated together, e.g. one terminal diagram per strip)	Создаёт или изменяет блок отчёта (листы отчёта, создаваемые вместе, например одна схема клемм на колодку)
 Creates or changes a simulation scenario: steps that operate devices, let time pass and say what is expected; the project check plays the scenarios and reports what they did not expect	Создаёт или изменяет сценарий симуляции: шаги, которые приводят устройства в действие, выжидают время и задают, что ожидается; проверка проекта воспроизводит сценарии и сообщает о том, что не соответствует ожиданиям
 Creates or changes a title block of the project (built-in ones are copied under a new name)	Создаёт или изменяет основную надпись проекта (встроенные копируются под новым именем)
@@ -747,7 +746,6 @@ Manufacturer to prefer	Предпочитаемый производитель
 Manufacturing package (CNC programs, JSON)	Производственный пакет (программы ЧПУ, JSON)
 Markers, comma separated: device, terminal, wire, cable (empty: all)	Маркеры через запятую: device, terminal, wire, cable (пусто: все)
 Marks a panel item as mounted or as a problem, or as open again	Отмечает элемент компоновки как смонтированный, как проблемный или снова как открытый
-Marks a routed wire as wired or as a problem, or as open again; the wire is given by its two ends	Отмечает проложенный провод как смонтированный, как проблему или снова как открытый; провод задаётся двумя его концами
 Material: galvanised_steel, stainless_steel, copper, copper_bonded_steel or aluminium	Материал: galvanised_steel, stainless_steel, copper, copper_bonded_steel или aluminium
 Maximum fill of a carrier in percent	Максимальное заполнение кабельной конструкции в процентах
 Maximum operating pressure in bar	Максимальное рабочее давление в bar
@@ -961,7 +959,6 @@ Only this block	Только этот блок
 Only this part number	Только этот номер изделия
 Only those of this page	Только с этой страницы
 Only wire, cable or tube	Только wire, cable или tube
-Only wires with this state: open, wired, changed or problem	Только провода с этим состоянием: open, wired, changed или problem
 Opaque background in the paper colour	Непрозрачный фон цвета бумаги
 Openings: auto (punch of the size, else contour) or contour	Вырезы: auto (пуансон нужного размера, иначе контур) или contour
 Operating pressure in bar (0 = hose ratings are not checked)	Рабочее давление в bar (0 = номинальное давление шлангов не проверяется)
@@ -1279,7 +1276,6 @@ Sets the standard form of a report, which its pages and blocks without a scheme 
 Sets the standards of the project in their order; General always comes last and may only be named there	Задаёт стандарты проекта в их порядке; General всегда последний и может быть указан только там
 Sets the title block of all pages that do not choose one, or of the pages of one type	Задаёт основную надпись всех листов, которые не выбирают свою, или листов одного типа
 Sets the translation of a line of the project texts (empty removes it)	Задаёт перевод строки текстов проекта (пустое значение удаляет его)
-Sets the wire colour and cross-section of nets without a defined potential (empty = none)	Задаёт цвет и сечение проводов цепей без определённого потенциала (пусто = нет)
 Sets what stands between the section and the page number in page names (C.1, C1, C-1); the names of the pages follow	Задаёт, что стоит в именах листов между разделом и номером листа (C.1, C1, C-1); имена листов меняются вместе с этим
 Sets what the lighting calculation knows of a room: its use or a required illuminance, the working plane, the reflectances of ceiling, walls and floor and the maintenance factor	Задаёт, что расчёт освещения знает о помещении: его назначение или требуемую освещённость, рабочую плоскость, коэффициенты отражения потолка, стен и пола и коэффициент эксплуатации
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Задаёт, получает ли кабель, выходящий из шкафа и не находящий свободного ввода, ввод своего размера: в крыше для устройства в помещении, в днище для поля или шкафа, висящего на стене (по умолчанию включено)
@@ -1754,7 +1750,6 @@ too long	слишком длинная
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (по умолчанию), ladder, trunking, conduit, drag_chain, buried или free
 true: turn both texts along the conductor of a vertical point (needs side auto, drops texts placed by hand); false: horizontal again	true: повернуть оба текста вдоль проводника вертикальной точки (нужна сторона auto, убирает тексты, размещённые вручную); false: снова горизонтально
 valve_terminal, service_unit, manifold, power_unit or other	valve_terminal, service_unit, manifold, power_unit или other
-wired, problem or open	wired, problem или open
 x of the foot of the rod in the floor plan of the building, mm	x основания стержня на плане здания, мм
 z of the foot of the rod in the floor plan of the building, mm	z основания стержня на плане здания, мм
 {} and {} are both ends of one function: the wire would short-circuit it	{} и {} — оба конца одной функции: провод замкнул бы её накоротко

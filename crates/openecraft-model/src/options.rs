@@ -452,6 +452,11 @@ impl Project {
         }
     }
 
+    /// The unplaced function `id`, to change it.
+    pub fn unplaced_function_mut(&mut self, id: u64) -> Option<&mut SymbolInst> {
+        self.model_options.unplaced.iter_mut().flat_map(|p| p.item.symbols_mut()).find(|s| s.id == id)
+    }
+
     /// Leaves the switched-off pages, the lost content and the unplaced functions out of a copy that takes only some
     /// pages along.
     pub fn drop_switched_off_pages(&mut self) {

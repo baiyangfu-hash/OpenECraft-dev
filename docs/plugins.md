@@ -793,6 +793,9 @@ key: `user:socket?outlets=3&usb=true`. A condition that cannot be decided shows 
 `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `graphics`) the inputs and conditions of a user
 symbol; both refuse to take a connection point away that has a wire. The check `symbol_inputs`
 reports missing and wrong values and conditions that do not work.
+Drawn variants are the text input `variant` with the letters `A` to `H`; their elements have the
+condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`, `mirror`)
+copies one, `remove_symbol_variant` (`symbol`, `variant`) removes one; `user:lamp?variant=B` places it.
 The page property `page.explicit_wire_junctions` makes endpoint-to-interior crossings
 nonconductive unless a junction connects them, and device ports connect only to
 authored wire endpoints. Internal rail attachments and junction ports retain side
@@ -992,6 +995,9 @@ made (`generated` in `list_cables`) and keeps its tag, part and length; `delete_
 `part` and `max_voltage`, `spares`, `spares_from`), which `select_line` takes too; `select_cable_parts` chooses the
 parts of the generated cables from it (`cables`, `manual`: those made by hand too, `dry_run`) and names in
 `not_verified` what missing data left uncompared. A cable with `manual_part` (`set_cable`) is left alone.
+`cable_end_rules` shows and sets the rules that say which end of a cable is its source (`rules`: objects with
+`by`, one of `terminal`, `structure`, `letters` and `tag`, `letters` and `end`; `default`); `set_cable` with
+`exchange_ends` turns one cable round, and `list_cables` gives the devices at its `source` and `target`.
 `reassign_cores` puts the connections of a cable on cores of their kind, colour and cross-section (`all`,
 `dry_run`) and names in `not_fitting` those no core fits. `generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
 the cores its part names.
