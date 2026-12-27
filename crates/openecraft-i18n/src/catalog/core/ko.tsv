@@ -3032,3 +3032,24 @@ yellow	노랑
 {}{} has to be reworked: {}	{}{}을(를) 재작업해야 합니다: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{}이(가) 위치에서 {} mm 벗어났습니다(허용 오차 {} mm)
 ~ length assumed: no wire of the connector has a length	~ 길이 가정됨: 커넥터의 어떤 전선에도 길이가 없습니다
+Report table	보고서 표
+Places the table of a report on the page; it follows the project	보고서의 표를 페이지에 배치합니다. 프로젝트를 따릅니다
+Places the table of a report on a drawing page; it follows the project	보고서의 표를 도면 페이지에 배치합니다. 프로젝트를 따릅니다
+Changes a report table placed on a page (only the given properties)	페이지에 배치된 보고서 표를 변경합니다(지정한 속성만)
+Only of this page	이 페이지만
+Only the rows that lead to an item of this page	이 페이지의 항목으로 연결되는 행만
+Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all	이 패턴과 일치하는 그룹만, 예: -X*(쉼표로 구분). 비어 있음: 모두
+Room for so many rows; more of them are counted below the table	이만큼의 행을 위한 공간. 나머지는 표 아래에 개수로 표시
+Empty: the title of the report	비어 있음: 보고서 제목
+Title; empty: the title of the report	제목. 비어 있음: 보고서 제목
+Text height of the rows	행의 글자 높이
+Text height of the rows in mm (default 2.2)	행의 글자 높이 mm(기본값 2.2)
+Width of the table in mm (default 180)	표 너비 mm(기본값 180)
+Id of the report table	보고서 표의 ID
+Report name from list_reports	list_reports의 보고서 이름
+Report scheme; empty: the standard form of the report	보고서 구성표. 비어 있음: 보고서의 표준 양식
+… {} more rows	… {}개 행 더 있음
+The table takes 1 to {} rows	표는 1~{}개 행을 받습니다
+The width of the table must be from 20 to 1000 mm	표 너비는 20~1000 mm여야 합니다
+The text height of the table must be from 1 to 10 mm	표의 글자 높이는 1~10 mm여야 합니다
+No report table with id {}	ID가 {}인 보고서 표가 없습니다

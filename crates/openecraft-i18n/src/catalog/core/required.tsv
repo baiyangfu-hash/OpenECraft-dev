@@ -4687,3 +4687,24 @@ yellow	gelb	jaune	amarillo
 Δt0.5 (K)	Δt0,5 (K)	Δt0,5 (K)	Δt0,5 (K)
 Δt1.0 (K)	Δt1,0 (K)	Δt1,0 (K)	Δt1,0 (K)
 … {} more rows: Page properties › Continue on following pages	… {} weitere Zeilen: Seiteneigenschaften › Auf Folgeseiten fortsetzen	… {} lignes de plus : Propriétés de la page › Continuer sur les pages suivantes	… {} filas más: Propiedades de la página › Continuar en las páginas siguientes
+Report table	Auswertungstabelle	Tableau de rapport	Tabla de informe
+Places the table of a report on the page; it follows the project	Platziert die Tabelle einer Auswertung auf der Seite; sie folgt dem Projekt	Place le tableau d'un rapport sur la page ; il suit le projet	Coloca la tabla de un informe en la página; sigue al proyecto
+Places the table of a report on a drawing page; it follows the project	Platziert die Tabelle einer Auswertung auf einer Zeichnungsseite; sie folgt dem Projekt	Place le tableau d'un rapport sur une page de dessin ; il suit le projet	Coloca la tabla de un informe en una página de dibujo; sigue al proyecto
+Changes a report table placed on a page (only the given properties)	Ändert eine auf einer Seite platzierte Auswertungstabelle (nur die angegebenen Eigenschaften)	Modifie un tableau de rapport placé sur une page (uniquement les propriétés données)	Cambia una tabla de informe colocada en una página (solo las propiedades indicadas)
+Only of this page	Nur von dieser Seite	Seulement de cette page	Solo de esta página
+Only the rows that lead to an item of this page	Nur die Zeilen, die zu einem Objekt dieser Seite führen	Seulement les lignes qui mènent à un élément de cette page	Solo las filas que llevan a un elemento de esta página
+Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all	Nur die Gruppen, die diesen Mustern entsprechen, z. B. -X* (durch Kommas getrennt); leer: alle	Seulement les groupes correspondant à ces motifs, p. ex. -X* (séparés par des virgules) ; vide : tous	Solo los grupos que coinciden con estos patrones, p. ej. -X* (separados por comas); vacío: todos
+Room for so many rows; more of them are counted below the table	Platz für so viele Zeilen; weitere werden unter der Tabelle gezählt	Place pour ce nombre de lignes ; les suivantes sont comptées sous le tableau	Espacio para tantas filas; las demás se cuentan debajo de la tabla
+Empty: the title of the report	Leer: der Titel der Auswertung	Vide : le titre du rapport	Vacío: el título del informe
+Title; empty: the title of the report	Titel; leer: der Titel der Auswertung	Titre ; vide : le titre du rapport	Título; vacío: el título del informe
+Text height of the rows	Texthöhe der Zeilen	Hauteur du texte des lignes	Altura del texto de las filas
+Text height of the rows in mm (default 2.2)	Texthöhe der Zeilen in mm (Standard 2.2)	Hauteur du texte des lignes en mm (2.2 par défaut)	Altura del texto de las filas en mm (predeterminado 2.2)
+Width of the table in mm (default 180)	Breite der Tabelle in mm (Standard 180)	Largeur du tableau en mm (180 par défaut)	Ancho de la tabla en mm (predeterminado 180)
+Id of the report table	ID der Auswertungstabelle	Identifiant du tableau de rapport	ID de la tabla de informe
+Report name from list_reports	Name der Auswertung aus list_reports	Nom du rapport d'après list_reports	Nombre del informe de list_reports
+Report scheme; empty: the standard form of the report	Auswertungsschema; leer: das Standardformular der Auswertung	Schéma de rapport ; vide : le formulaire standard du rapport	Esquema de informe; vacío: el formulario estándar del informe
+… {} more rows	… {} weitere Zeilen	… {} autres lignes	… {} filas más
+The table takes 1 to {} rows	Die Tabelle nimmt 1 bis {} Zeilen auf	Le tableau accepte de 1 à {} lignes	La tabla admite de 1 a {} filas
+The width of the table must be from 20 to 1000 mm	Die Breite der Tabelle muss 20 bis 1000 mm sein	La largeur du tableau doit être comprise entre 20 et 1000 mm	El ancho de la tabla debe ser de 20 a 1000 mm
+The text height of the table must be from 1 to 10 mm	Die Texthöhe der Tabelle muss 1 bis 10 mm sein	La hauteur du texte du tableau doit être comprise entre 1 et 10 mm	La altura del texto de la tabla debe ser de 1 a 10 mm
+No report table with id {}	Keine Auswertungstabelle mit der ID {}	Aucun tableau de rapport avec l'identifiant {}	Ninguna tabla de informe con el ID {}

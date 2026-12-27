@@ -101,6 +101,8 @@ impl Plugin for ReportBlocks {
             ],
             move |c, a| set_report_scheme(c, a, &current(&r)),
         );
+        let r = self.reports.clone();
+        super::placed_reports::register(reg, move || current(&r));
         Ok(())
     }
 }

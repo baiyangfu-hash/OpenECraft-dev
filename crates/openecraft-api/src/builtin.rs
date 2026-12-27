@@ -43,6 +43,7 @@ pub mod prompts;
 pub mod racks;
 pub mod records;
 pub mod regions;
+pub mod placed_reports;
 pub mod reports;
 pub mod rooms;
 pub mod routing;
