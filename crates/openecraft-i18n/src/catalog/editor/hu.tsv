@@ -622,7 +622,6 @@ Connect an AI service…	MI-szolgáltatás csatlakoztatása…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Csatlakoztassa a választott MI-szolgáltatást: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, egy modell ezen a számítógépen (Ollama, LM Studio) vagy bármely szolgáltatás OpenAI-felülettel.
 Connected to:	Csatlakoztatva ehhez:
 Connection classes	Összeköttetési osztályok
-Connection definition point	Összeköttetés-definíciós pont
 Connection definition point: defines number, colour, cross-section and cable core of a connection	Összeköttetés-definíciós pont: meghatározza egy összeköttetés számát, színét, keresztmetszetét és kábelerét
 Connection point designations	Csatlakozásmegnevezések
 Connection points 1 and 2 are connected inside	Az 1. és 2. csatlakozási pont belül össze van kötve
@@ -1385,7 +1384,6 @@ In the middle of the first wire	Az első vezeték közepén
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Az első vagy jobb tetősík közepén, lapostetőn előre döntve; mozgassa a helyére
 In the project	A projektben
 In the structure of the current page	Az aktuális oldal struktúrájában
-Include manually set numbers	Kézzel megadott számok bevonása
 Incoming point	Bejövő pont
 Increment	Lépésköz
 Index	Index
@@ -1938,7 +1936,6 @@ Number prefix	Számelőtag
 Number wires	Vezetékek számozása
 Number within the section if the target is in the same section	Szakaszon belüli szám, ha a cél ugyanabban a szakaszban van
 Numbering	Számozás
-Numbers removed from {} wires	Számok eltávolítva {} vezetékről
 Numeric	Szám
 Observer	Megfigyelő
 Of the outer diameter, as laid fixed	A külső átmérő többszöröse, fix fektetésnél
@@ -2977,7 +2974,6 @@ Symbols using it keep their placed properties	Az azt használó szimbólumok meg
 Symbols, macros, devices and unplaced functions: search, favorites, recently used	Szimbólumok, makrók, készülékek és el nem helyezett funkciók: keresés, kedvencek, legutóbb használt
 Synchronize	Szinkronizálás
 Synchronize function texts	Funkciószövegek szinkronizálása
-Synchronize project parts from database	Projektalkatrészek szinkronizálása az adatbázisból
 T-connections	T-csatlakozások
 Tab	Tabulátor
 Table import failed: {}	Sikertelen táblázatimportálás: {}
@@ -3394,7 +3390,6 @@ Update report blocks	Kimutatásblokkok frissítése
 Update {} changed macros	{} módosult makró frissítése
 Updates	Frissítések
 Updates are looked for at every start of this installation ({})	A frissítéseket e telepítés minden indításakor keresi ({})
-Updates the project parts with the current database data	Frissíti a projektalkatrészeket az adatbázis aktuális adataival
 Updating the 3D routing	3D nyomvonalvezetés frissítése
 Upgrade	Átalakítás
 Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.	Átalakítja a(z) {} projektet a(z) {} fájlformátumról {} formátumra? A mentés felülírja az eredetit: nem készül biztonsági másolat.
