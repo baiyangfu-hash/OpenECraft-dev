@@ -1107,6 +1107,7 @@ Deselect	Poista valinta
 Designation side	Merkinnän puoli
 Designations separated by blanks; empty: those of the symbol	Tunnukset välilyönnein erotettuina; tyhjä: symbolin tunnukset
 Destination: each end shows the connection point at the other end	Kohde: kumpikin pää näyttää toisen pään liitäntäpisteen
+Device box with corners	Laitelaatikko kulmilla
 Device box: draw a box of any size as a device (power supply, measuring instrument, control module)	Laitelaatikko: piirrä minkä tahansa kokoinen laatikko laitteeksi (teholähde, mittalaite, ohjausyksikkö)
 Device connection point: placed on a device box it is a connection of its device, numbered on	Laitteen liitäntäpiste: laitelaatikkoon sijoitettuna se on laitteen liitäntä, numeroituna eteenpäin
 Device description (GSDML, ESI)	Laitekuvaus (GSDML, ESI)
@@ -2273,6 +2274,7 @@ Names as its author	Ilmoittaa tekijäkseen
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nimet: letter (tunnuskirjaimet), n (laskuri), page, column ja row (mihin laite sijoitetaan), yhdistettynä merkillä &; pad_digits(page, 2) kirjoittaa sivun 9 muodossa 09. Ilman n:ää toinen laite samassa paikassa saa .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nimet: letter (tunnuskirjaimet), n (laskuri), page, column ja row (missä päätoiminto on), yhdistettynä merkillä &
 Navigators	Navigaattorit
+Nested in {}	Sisäkkäin laitteessa {}
 Network system	Jakelujärjestelmä
 Neutral exchange file…	Neutraali siirtotiedosto…
 New	Uusi
@@ -2588,7 +2590,6 @@ Open demo project	Avaa esittelyprojekti
 Open door	Avaa ovi
 Open in a new page tab	Avaa uudessa sivuvälilehdessä
 Open in new window	Avaa uudessa ikkunassa
-Open link	Avaa linkki
 Open local recovery copy	Avaa paikallinen palautuskopio
 Open mounting assembly: no enclosure walls, the devices give off their heat to the room air (no IEC/TR 60890 calculation)	Avoin asennuskokoonpano: ei koteloseiniä, laitteet luovuttavat lämpönsä huoneilmaan (ei IEC/TR 60890 -laskentaa)
 Open or create a project first	Avaa tai luo ensin projekti
@@ -3558,7 +3559,6 @@ Short-circuit power of the network	Verkon oikosulkuteho
 Shortest profile	Lyhyin profiili
 Show	Näytä
 Show a row of buttons for the view settings at the top of the 3D view	Näytä näkymäasetusten painikerivi 3D-näkymän yläreunassa
-Show accepted messages again when their text changes	Näytä hyväksytyt viestit uudelleen, kun niiden teksti muuttuu
 Show all enclosures side by side at their places in the room	Näytä kaikki kotelot vierekkäin paikoillaan huoneessa
 Show and equip this face	Näytä ja kalusta tämä pinta
 Show as list	Näytä luettelona
@@ -3913,6 +3913,7 @@ Text mode works in the front view of an enclosure and in the floor plan of a roo
 Text mode: click a symbol or a wire to frame its texts, click a text to drag, turn or format it · Ctrl+click adds · Tab steps through the texts · Esc or {} ends text mode	Tekstitila: napsauta symbolia tai johdinta kehystääksesi sen tekstit, napsauta tekstiä vetääksesi, kääntääksesi tai muotoillaksesi sitä · Ctrl+napsautus lisää · Tab käy tekstit läpi · Esc tai {} lopettaa tekstitilan
 Text offset	Tekstin siirtymä
 Text size	Tekstin koko
+Texts in the page scale	Tekstit sivun mittakaavassa
 That of the symbol	Symbolin oma
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal tarjoaa vain osien haun ja lukemisen: avaa dataportaalin ikkuna lisätäksesi sen osia.
 The EPLAN master data could not be read: {}	EPLAN-perustietoja ei voitu lukea: {}
@@ -4255,7 +4256,6 @@ The sun does not rise or set on this day	Aurinko ei nouse eikä laske tänä pä
 The sun is below the horizon	Aurinko on horisontin alapuolella
 The sun is seen from a seat	Aurinko näkyy istuimelta
 The symbol is no longer in the library	Symboli ei ole enää kirjastossa
-The symbol is placed in the project	Symbolia käytetään projektissa
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Järjestelmä ei kerro, missä ikkunat ovat: kopioi sivu sen pikavalikosta › Kopioi projektiin.
 The tables the plugins show of the open project, up to date after every change	Taulukot, jotka laajennukset näyttävät avoimesta projektista, ajan tasalla jokaisen muutoksen jälkeen
 The target languages changed meanwhile	Kohdekielet ovat muuttuneet sillä välin

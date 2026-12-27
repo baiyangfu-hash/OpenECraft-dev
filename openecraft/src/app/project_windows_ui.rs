@@ -242,6 +242,7 @@ impl App {
         let ctx = ui.ctx().clone();
         let before = self.current;
         self.activate(want);
+        openecraft_ui::links::offer(&ctx, want);
         let busy = self.input_busy(&ctx);
         self.checks_beside(&ctx);
         // The worker of the page checks the project in front only.
@@ -262,6 +263,7 @@ impl App {
             }
         }
         self.activate(before);
+        openecraft_ui::links::offer(&ctx, before);
     }
 }
 
