@@ -32,14 +32,14 @@ fn a_quantity_is_one_undo_step_and_the_list_follows() {
     let plugins = Plugins::new(Vec::<String>::new());
     let mut session = Session::new(openecraft_core::sample::demo_project(), None);
     let mut st = BillUi::default();
-    session.analysis_now(&plugins);
+    session.wait_opened(&plugins);
     draw(&mut session, &plugins, &mut st);
     let of = |st: &BillUi, part: &str| st.made.as_ref().unwrap().1.iter().flat_map(|g| &g.lines).find(|l| l.part == part).unwrap().clone();
     let (part, used) = st.made.as_ref().unwrap().1.iter().flat_map(|g| &g.lines).find_map(|l| Some((l.part.clone(), l.uses.iter().find(|u| u.index > 0 && u.quantity == u.count as f32)?.clone()))).unwrap();
     let (before, rev, total) = (Project::clone(&session.prj), session.history.rev, of(&st, &part).quantity);
     set_quantity(&mut session, &plugins, &used.tag, used.index, used.count + 3).unwrap();
     assert_eq!(session.history.rev, rev + 1);
-    session.analysis_now(&plugins);
+    session.refresh(&plugins, false);
     draw(&mut session, &plugins, &mut st);
     assert_eq!(of(&st, &part).quantity, total + 3.0);
     session.undo();
