@@ -455,6 +455,7 @@ Check again	Проверить снова
 Check all	Отметить все
 Check cancelled: the results shown are those of an earlier state	Проверка отменена: показаны результаты для более раннего состояния
 Check findings that this project does not have: {}	Сообщения проверок, которых нет в этом проекте: {}
+Check findings: {}	Сообщения проверок: {}
 Check for updates	Проверить обновления
 Check in project as new version of {}	Вернуть проект как новую версию {}
 Check in to Vault	Поместить в Vault
@@ -3072,6 +3073,7 @@ The changes are written in English.	Изменения описаны на ан�
 The check failed: {}	Проверка не удалась: {}
 The check found errors in the project of the file	Проверка нашла ошибки в проекте из файла
 The check found no errors in the project of the file	Проверка не нашла ошибок в проекте из файла
+The check found no new errors in the project of the file	Проверка не нашла новых ошибок в проекте из файла
 The check warns about cable ducts filled above this level	Проверка предупреждает о кабельных каналах, заполненных сверх этого уровня
 The checkpoints changed meanwhile	Контрольные точки тем временем изменились
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Проверки соблюдают расстояния между классами и допускают перекрытие классов, как задано в «Проверках компоновки»
@@ -3305,6 +3307,7 @@ The text has an error: correct it on the Text tab to edit its elements.	В те�
 The time on the clocks of the place: drag it through the day	Время по часам места: перетащите его по дню
 The timing diagram follows this value now	Временная диаграмма теперь отслеживает это значение
 The title block comes from the standard {}: copy it to change it	Основная надпись взята из стандарта {}: скопируйте её, чтобы изменить
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	У двух проектов нет общих ID, поэтому сообщения проверок не сравниваются: показаны все сообщения проекта из файла
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Унифицированная оценка блескости (UGR) светильников на месте, где они слепят сильнее всего
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Унифицированная оценка блескости (UGR) светильников, которые видит наблюдатель, как новая
 The update failed	Не удалось выполнить обновление

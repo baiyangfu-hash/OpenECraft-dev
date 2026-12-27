@@ -455,6 +455,7 @@ Check again	Sprawdź ponownie
 Check all	Zaznacz wszystkie
 Check cancelled: the results shown are those of an earlier state	Sprawdzanie anulowane: pokazane wyniki dotyczą wcześniejszego stanu
 Check findings that this project does not have: {}	Komunikaty kontroli, których ten projekt nie ma: {}
+Check findings: {}	Komunikaty kontroli: {}
 Check for updates	Sprawdź aktualizacje
 Check in project as new version of {}	Zaewidencjonuj projekt jako nową wersję {}
 Check in to Vault	Zaewidencjonuj w Vault
@@ -3074,6 +3075,7 @@ The changes are written in English.	Zmiany są opisane po angielsku.
 The check failed: {}	Kontrola nie powiodła się: {}
 The check found errors in the project of the file	Kontrola znalazła błędy w projekcie z pliku
 The check found no errors in the project of the file	Kontrola nie znalazła błędów w projekcie z pliku
+The check found no new errors in the project of the file	Kontrola nie znalazła nowych błędów w projekcie z pliku
 The check warns about cable ducts filled above this level	Kontrola ostrzega przed kanałami kablowymi wypełnionymi powyżej tego poziomu
 The checkpoints changed meanwhile	Punkty kontrolne zmieniły się w międzyczasie
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontrole zachowują odstępy między klasami i pozwalają klasom nakładać się zgodnie z ustawieniami w Kontrolach zabudowy
@@ -3307,6 +3309,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Tekst za
 The time on the clocks of the place: drag it through the day	Godzina na zegarach miejsca: przeciągnij ją przez dzień
 The timing diagram follows this value now	Wykres czasowy śledzi teraz tę wartość
 The title block comes from the standard {}: copy it to change it	Tabliczka rysunkowa pochodzi z normy {}: skopiuj ją, aby ją zmienić
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Oba projekty nie mają wspólnych identyfikatorów, więc komunikaty kontroli nie są porównywane: wyświetlane są wszystkie z projektu z pliku
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Ujednolicony wskaźnik olśnienia (UGR) opraw na miejscu, na którym olśniewają najbardziej
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Ujednolicony wskaźnik olśnienia (UGR) opraw, które widzi obserwator, w stanie nowym
 The update failed	Aktualizacja nie powiodła się

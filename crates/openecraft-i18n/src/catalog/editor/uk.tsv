@@ -455,6 +455,7 @@ Check again	Перевірити знову
 Check all	Позначити все
 Check cancelled: the results shown are those of an earlier state	Перевірку скасовано: показано результати для попереднього стану
 Check findings that this project does not have: {}	Повідомлення перевірок, яких немає в цьому проєкті: {}
+Check findings: {}	Повідомлення перевірок: {}
 Check for updates	Перевірити оновлення
 Check in project as new version of {}	Повернути проєкт як нову версію {}
 Check in to Vault	Помістити у Vault
@@ -3072,6 +3073,7 @@ The changes are written in English.	Зміни описано англійськ
 The check failed: {}	Перевірка не вдалася: {}
 The check found errors in the project of the file	Перевірка знайшла помилки в проєкті з файлу
 The check found no errors in the project of the file	Перевірка не знайшла помилок у проєкті з файлу
+The check found no new errors in the project of the file	Перевірка не знайшла нових помилок у проєкті з файлу
 The check warns about cable ducts filled above this level	Перевірка попереджає про кабельні канали, заповнені понад цей рівень
 The checkpoints changed meanwhile	Контрольні точки тим часом змінилися
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Перевірки дотримуються відстаней між класами й дозволяють класам перекриватися, як задано в розділі «Перевірки компонування»
@@ -3305,6 +3307,7 @@ The text has an error: correct it on the Text tab to edit its elements.	У те�
 The time on the clocks of the place: drag it through the day	Час за годинниками місця: перетягуйте його протягом дня
 The timing diagram follows this value now	Часова діаграма тепер відстежує це значення
 The title block comes from the standard {}: copy it to change it	Основний напис походить зі стандарту {}: скопіюйте його, щоб змінити
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Два проєкти не мають спільних ID, тому повідомлення перевірок не порівнюються: показано всі повідомлення проєкту з файлу
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Уніфікована оцінка засліплення (UGR) від світильників на місці, де вони засліплюють найбільше
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Уніфікована оцінка засліплення (UGR) від світильників, які бачить спостерігач, у новому стані
 The update failed	Не вдалося виконати оновлення

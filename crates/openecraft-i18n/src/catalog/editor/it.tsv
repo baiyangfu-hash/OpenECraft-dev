@@ -455,6 +455,7 @@ Check again	Verifica di nuovo
 Check all	Seleziona tutto
 Check cancelled: the results shown are those of an earlier state	Verifica annullata: i risultati mostrati sono quelli di uno stato precedente
 Check findings that this project does not have: {}	Messaggi di controllo che questo progetto non ha: {}
+Check findings: {}	Messaggi di controllo: {}
 Check for updates	Cerca aggiornamenti
 Check in project as new version of {}	Esegui il check-in del progetto come nuova versione di {}
 Check in to Vault	Archivia in Vault
@@ -3073,6 +3074,7 @@ The changes are written in English.	Le modifiche sono scritte in inglese.
 The check failed: {}	Il controllo non è riuscito: {}
 The check found errors in the project of the file	Il controllo ha trovato errori nel progetto del file
 The check found no errors in the project of the file	Il controllo non ha trovato errori nel progetto del file
+The check found no new errors in the project of the file	Il controllo non ha trovato nuovi errori nel progetto del file
 The check warns about cable ducts filled above this level	La verifica avvisa per le canaline riempite oltre questo livello
 The checkpoints changed meanwhile	I punti di controllo sono cambiati nel frattempo
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Le verifiche mantengono le distanze tra le classi e consentono alle classi di sovrapporsi come impostato in Verifiche del layout
@@ -3306,6 +3308,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Il testo
 The time on the clocks of the place: drag it through the day	L'ora sugli orologi del luogo: trascinarla lungo la giornata
 The timing diagram follows this value now	Il diagramma temporale ora segue questo valore
 The title block comes from the standard {}: copy it to change it	Il cartiglio viene dalla norma {}: copialo per modificarlo
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	I due progetti non hanno ID in comune, quindi i messaggi di controllo non vengono confrontati: sono elencati tutti quelli del progetto del file
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	L'indice unificato di abbagliamento (UGR) degli apparecchi di illuminazione nel posto in cui abbagliano di più
 The unified glare rating (UGR) of the luminaires the observer sees, as new	L'indice unificato di abbagliamento (UGR) degli apparecchi di illuminazione che l'osservatore vede, allo stato nuovo
 The update failed	L'aggiornamento non è riuscito

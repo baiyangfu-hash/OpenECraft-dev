@@ -607,6 +607,7 @@ Check again	Tarkista uudelleen
 Check all	Valitse kaikki
 Check cancelled: the results shown are those of an earlier state	Tarkistus peruttu: näytetyt tulokset ovat aiemmasta tilasta
 Check findings that this project does not have: {}	Tarkistusilmoitukset, joita tässä projektissa ei ole: {}
+Check findings: {}	Tarkistusilmoitukset: {}
 Check for updates	Tarkista päivitykset
 Check in project as new version of {}	Kirjaa projekti sisään tiedoston {} uutena versiona
 Check in to Vault	Kirjaa sisään Vaultiin
@@ -3947,6 +3948,7 @@ The changes could not be saved: {}	Muutoksia ei voitu tallentaa: {}
 The check failed: {}	Tarkistus epäonnistui: {}
 The check found errors in the project of the file	Tarkistus löysi virheitä tiedoston projektista
 The check found no errors in the project of the file	Tarkistus ei löytänyt virheitä tiedoston projektista
+The check found no new errors in the project of the file	Tarkistus ei löytänyt uusia virheitä tiedoston projektista
 The check scheme the project uses: which checks run, the level and the category of their messages	Projektin käyttämä tarkistusmalli: mitkä tarkistukset ajetaan sekä niiden viestien taso ja luokka
 The check warns about cable ducts filled above this level	Tarkistus varoittaa johtokouruista, joiden täyttö ylittää tämän tason
 The checkpoints changed meanwhile	Tarkistuspisteet ovat muuttuneet sillä välin
@@ -4263,6 +4265,7 @@ The title block comes from the standard {}: copy it to change it	Nimiö tulee st
 The town suggests {}	Paikkakunta viittaa verkkoyhtiöön {}
 The tutorial goes on with terminals, PLC, the panel layout, revisions and automation.	Opastus jatkuu riviliittimillä, PLC:llä, keskusasettelulla, revisioilla ja automaatiolla.
 The tutorial in 13 chapters, from the first project to the automation	13-lukuinen opastus ensimmäisestä projektista automaatioon
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Projekteilla ei ole yhteisiä tunnuksia, joten tarkistusilmoituksia ei verrata: kaikki tiedoston projektin ilmoitukset luetellaan
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Valaisimien yhtenäinen häikäisyluku (UGR) paikalla, jossa ne häikäisevät eniten
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Valaisimien yhtenäinen häikäisyluku (UGR), jotka tarkkailija näkee, uutena
 The update failed	Päivitys epäonnistui

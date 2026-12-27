@@ -455,6 +455,7 @@ Check again	Zkontrolovat znovu
 Check all	Zaškrtnout vše
 Check cancelled: the results shown are those of an earlier state	Kontrola zrušena: zobrazené výsledky odpovídají dřívějšímu stavu
 Check findings that this project does not have: {}	Nálezy kontrol, které tento projekt nemá: {}
+Check findings: {}	Nálezy kontrol: {}
 Check for updates	Zkontrolovat aktualizace
 Check in project as new version of {}	Vrátit projekt se změnami jako novou verzi {}
 Check in to Vault	Vrátit do Vaultu
@@ -3073,6 +3074,7 @@ The changes are written in English.	Změny jsou popsány anglicky.
 The check failed: {}	Kontrola se nezdařila: {}
 The check found errors in the project of the file	Kontrola našla v projektu ze souboru chyby
 The check found no errors in the project of the file	Kontrola nenašla v projektu ze souboru žádné chyby
+The check found no new errors in the project of the file	Kontrola nenašla v projektu ze souboru žádné nové chyby
 The check warns about cable ducts filled above this level	Kontrola upozorní na kabelové kanály zaplněné nad tuto mez
 The checkpoints changed meanwhile	Kontrolní body se mezitím změnily
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontroly dodržují vzdálenosti mezi třídami a nechávají třídy překrývat podle nastavení v Kontrolách rozvržení
@@ -3306,6 +3308,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Text obs
 The time on the clocks of the place: drag it through the day	Čas na hodinách místa: přetáhněte ho během dne
 The timing diagram follows this value now	Časový diagram nyní sleduje tuto hodnotu
 The title block comes from the standard {}: copy it to change it	Rohové razítko pochází z normy {}: pro změnu je zkopírujte
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Oba projekty nemají žádná společná ID, proto se nálezy kontrol neporovnávají: jsou vypsány všechny z projektu ze souboru
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Jednotné hodnocení oslnění (UGR) od svítidel na místě, kde oslňují nejvíce
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Jednotné hodnocení oslnění (UGR) od svítidel, která pozorovatel vidí, v novém stavu
 The update failed	Aktualizace se nezdařila

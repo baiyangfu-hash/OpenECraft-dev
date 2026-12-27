@@ -442,6 +442,7 @@ Check again	重新检查
 Check all	全部勾选
 Check cancelled: the results shown are those of an earlier state	检查已取消：显示的结果属于较早的状态
 Check findings that this project does not have: {}	此项目没有的检查结果：{}
+Check findings: {}	检查结果：{}
 Check for updates	检查更新
 Check in project as new version of {}	将项目签入为 {} 的新版本
 Check in to Vault	签入到 Vault
@@ -2978,6 +2979,7 @@ The changes are written in English.	更改内容用英文编写。
 The check failed: {}	检查失败：{}
 The check found errors in the project of the file	检查发现文件中的项目有错误
 The check found no errors in the project of the file	检查未发现文件中的项目有错误
+The check found no new errors in the project of the file	检查未发现文件中的项目有新错误
 The check warns about cable ducts filled above this level	线槽填充率超过此值时检查会发出警告
 The checkpoints changed meanwhile	检查点在此期间已更改
 The checks keep the distances between classes and let classes overlap as set in Layout checks	检查会保持类别之间的距离，并按“布局检查”中的设置允许类别重叠
@@ -3200,6 +3202,7 @@ The text has an error: correct it on the Text tab to edit its elements.	文本�
 The time on the clocks of the place: drag it through the day	当地时钟的时间：拖动它即可贯穿一天
 The timing diagram follows this value now	时序图现在跟踪此值
 The title block comes from the standard {}: copy it to change it	标题栏来自标准 {}：复制后再更改
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	两个项目没有共同的 ID，因此不比较检查结果：列出文件中项目的所有检查结果
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的统一眩光评级 (UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	观察者所见灯具的统一眩光评级 (UGR)，新灯具时
 The update failed	更新失败

@@ -484,7 +484,7 @@ fn the_project_of_a_file_is_checked_against_the_open_one() {
         st.incoming.report.clone().unwrap()
     };
     let (of, sound) = check(&mut st, &session);
-    assert!(of == rev && sound.passed && sound.findings.is_empty(), "{sound:?}");
+    assert!(of == rev && sound.passed && sound.compared && sound.findings.is_empty(), "{sound:?}");
 
     st.set_file("broken.oec", file.clone());
     assert!(st.incoming.report.is_none(), "another file, nothing checked yet");
@@ -500,4 +500,14 @@ fn the_project_of_a_file_is_checked_against_the_open_one() {
     st.set_file("sound.oec", before);
     frame(&mut session, &mut st);
     assert!(check(&mut st, &session).1.passed);
+
+    // Without an id in common no finding could be recognised: all are listed, and the report says so.
+    let (a, b) = (unrelated(3), unrelated(7));
+    let all = openecraft_analysis::checked_analysis(&b).issues.len();
+    let mut session = Session::new(a, None);
+    st.set_file("unrelated.oec", b);
+    frame(&mut session, &mut st);
+    let (_, report) = check(&mut st, &session);
+    assert_eq!((report.compared, report.findings.len()), (false, all));
+    frame(&mut session, &mut st);
 }

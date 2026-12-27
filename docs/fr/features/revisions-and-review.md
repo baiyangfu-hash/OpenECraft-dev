@@ -113,6 +113,7 @@ Si une partie de l'historique est endommagée, la fenêtre indique que les noms 
 
 Pour une comparaison avec un fichier de projet, la fenêtre propose *Vérifier le projet du fichier* : elle vérifie ce projet comme
 `verify_incoming`, avec le projet ouvert comme référence et sans modifier l'un ni l'autre.
+Si les deux projets n'ont aucun ID en commun, les messages de contrôle ne sont pas comparés : tous ceux du fichier sont listés.
 
 ## Revue : commentaires et annotations redline
 

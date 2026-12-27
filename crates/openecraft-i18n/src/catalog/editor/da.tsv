@@ -455,6 +455,7 @@ Check again	Kontrollér igen
 Check all	Markér alle
 Check cancelled: the results shown are those of an earlier state	Kontrollen blev annulleret: de viste resultater er fra en tidligere tilstand
 Check findings that this project does not have: {}	Kontrolmeddelelser, som dette projekt ikke har: {}
+Check findings: {}	Kontrolmeddelelser: {}
 Check for updates	Søg efter opdateringer
 Check in project as new version of {}	Tjek projektet ind som ny version af {}
 Check in to Vault	Tjek ind i Vault
@@ -3073,6 +3074,7 @@ The changes are written in English.	Ændringerne er skrevet på engelsk.
 The check failed: {}	Kontrollen mislykkedes: {}
 The check found errors in the project of the file	Kontrollen fandt fejl i filens projekt
 The check found no errors in the project of the file	Kontrollen fandt ingen fejl i filens projekt
+The check found no new errors in the project of the file	Kontrollen fandt ingen nye fejl i filens projekt
 The check warns about cable ducts filled above this level	Kontrollen advarer om kabelkanaler, der er fyldt over dette niveau
 The checkpoints changed meanwhile	Kontrolpunkterne er ændret i mellemtiden
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontrollerne overholder afstandene mellem klasser og lader klasser overlappe som angivet i Layoutkontroller
@@ -3306,6 +3308,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Teksten 
 The time on the clocks of the place: drag it through the day	Klokkeslættet på stedets ure: træk det gennem dagen
 The timing diagram follows this value now	Tidsdiagrammet følger nu denne værdi
 The title block comes from the standard {}: copy it to change it	Tegningshovedet kommer fra standarden {}: kopiér det for at ændre det
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	De to projekter har ingen fælles ID'er, så kontrolmeddelelserne sammenlignes ikke: alle fra filens projekt vises
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Armaturernes forenede blændingsvurdering (UGR) på den plads, hvor de blænder mest
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Forenet blændingsvurdering (UGR) for de armaturer, observatøren ser, i ny tilstand
 The update failed	Opdateringen mislykkedes

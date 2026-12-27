@@ -100,6 +100,7 @@ When a part of the history is damaged, the window says that the names are uncert
 
 Compared with a project file, the window has *Check the project of the file*: it checks that project as `verify_incoming` does,
 with the open project as the reference and without changing either.
+Two projects without a common id are not compared by their check findings; all of the file's are listed then.
 
 ## Review: comments and redlining
 

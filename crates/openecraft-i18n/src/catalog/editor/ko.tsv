@@ -443,6 +443,7 @@ Check again	다시 검사
 Check all	모두 선택
 Check cancelled: the results shown are those of an earlier state	검사가 취소되었습니다: 표시된 결과는 이전 상태의 것입니다
 Check findings that this project does not have: {}	이 프로젝트에 없는 검사 결과: {}
+Check findings: {}	검사 결과: {}
 Check for updates	업데이트 확인
 Check in project as new version of {}	프로젝트를 {}의 새 버전으로 체크 인
 Check in to Vault	Vault에 체크인
@@ -2981,6 +2982,7 @@ The changes are written in English.	변경 내용은 영어로 작성되어 있�
 The check failed: {}	검사에 실패했습니다: {}
 The check found errors in the project of the file	파일의 프로젝트에서 오류를 찾았습니다
 The check found no errors in the project of the file	파일의 프로젝트에서 오류를 찾지 못했습니다
+The check found no new errors in the project of the file	파일의 프로젝트에서 새 오류를 찾지 못했습니다
 The check warns about cable ducts filled above this level	이 한계를 초과하여 채워진 케이블 덕트에 대해 검사가 경고합니다
 The checkpoints changed meanwhile	그동안 체크포인트가 변경되었습니다
 The checks keep the distances between classes and let classes overlap as set in Layout checks	검사는 레이아웃 검사에 설정된 대로 클래스 간 거리를 유지하고 클래스 간 겹침을 허용합니다
@@ -3203,6 +3205,7 @@ The text has an error: correct it on the Text tab to edit its elements.	텍스�
 The time on the clocks of the place: drag it through the day	그 장소 시계의 시각: 하루 동안 끌어서 이동합니다
 The timing diagram follows this value now	이제 타임 차트에서 이 값을 추적합니다
 The title block comes from the standard {}: copy it to change it	표제란은 표준 {}에서 왔습니다. 변경하려면 복사하십시오
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	두 프로젝트에 공통 ID가 없어 검사 결과를 비교하지 않습니다. 파일의 프로젝트에 있는 모든 결과를 표시합니다
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	조명기구가 가장 눈부신 좌석의 통일 눈부심 등급(UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	관찰자가 보는 조명기구의 통일 눈부심 등급(UGR), 새로
 The update failed	업데이트에 실패했습니다

@@ -112,6 +112,7 @@ Ist ein Teil des Verlaufs beschädigt, sagt das Fenster, dass die Namen unsicher
 
 Beim Vergleich mit einer Projektdatei bietet das Fenster *Projekt der Datei prüfen*: Es prüft dieses Projekt wie
 `verify_incoming`, mit dem geöffneten Projekt als Referenz und ohne eines der beiden zu ändern.
+Haben die Projekte keine ID gemeinsam, werden die Prüfmeldungen nicht verglichen, sondern alle des Projekts der Datei gelistet.
 
 ## Kommentierung: Kommentare und Redlining
 

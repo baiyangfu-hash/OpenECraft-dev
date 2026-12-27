@@ -455,6 +455,7 @@ Check again	Opnieuw controleren
 Check all	Alles aanvinken
 Check cancelled: the results shown are those of an earlier state	Controle geannuleerd: de getoonde resultaten zijn die van een eerdere toestand
 Check findings that this project does not have: {}	Controlemeldingen die dit project niet heeft: {}
+Check findings: {}	Controlemeldingen: {}
 Check for updates	Controleren op updates
 Check in project as new version of {}	Project inchecken als nieuwe versie van {}
 Check in to Vault	Inchecken in Vault
@@ -3073,6 +3074,7 @@ The changes are written in English.	De wijzigingen zijn in het Engels geschreven
 The check failed: {}	De controle is mislukt: {}
 The check found errors in the project of the file	De controle vond fouten in het project van het bestand
 The check found no errors in the project of the file	De controle vond geen fouten in het project van het bestand
+The check found no new errors in the project of the file	De controle vond geen nieuwe fouten in het project van het bestand
 The check warns about cable ducts filled above this level	De controle waarschuwt voor kabelgoten die boven deze waarde gevuld zijn
 The checkpoints changed meanwhile	De controlepunten zijn intussen gewijzigd
 The checks keep the distances between classes and let classes overlap as set in Layout checks	De controles houden de afstanden tussen klassen aan en laten klassen overlappen zoals ingesteld in Lay-outcontroles
@@ -3306,6 +3308,7 @@ The text has an error: correct it on the Text tab to edit its elements.	De tekst
 The time on the clocks of the place: drag it through the day	De tijd op de klokken van de plaats: sleep hem door de dag
 The timing diagram follows this value now	Het tijddiagram volgt nu deze waarde
 The title block comes from the standard {}: copy it to change it	Het titelblok komt uit norm {}: kopieer het om het te wijzigen
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	De twee projecten hebben geen gemeenschappelijke ID's, dus de controlemeldingen worden niet vergeleken: alle meldingen van het project van het bestand worden getoond
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	De verenigde verblindingswaarde (UGR) van de armaturen op de zitplaats waar ze het meest verblinden
 The unified glare rating (UGR) of the luminaires the observer sees, as new	De verenigde verblindingswaarde (UGR) van de armaturen die de waarnemer ziet, zoals nieuw
 The update failed	De update is mislukt

@@ -460,6 +460,7 @@ Check again	Yeniden kontrol et
 Check all	Tümünü işaretle
 Check cancelled: the results shown are those of an earlier state	Kontrol iptal edildi: gösterilen sonuçlar önceki bir duruma ait
 Check findings that this project does not have: {}	Bu projede olmayan denetim iletileri: {}
+Check findings: {}	Denetim iletileri: {}
 Check for updates	Güncellemeleri denetle
 Check in project as new version of {}	Projeyi {} öğesinin yeni sürümü olarak iade et
 Check in to Vault	Vault'a teslim et
@@ -3084,6 +3085,7 @@ The changes are written in English.	Değişiklikler İngilizce yazılmıştır.
 The check failed: {}	Denetim başarısız oldu: {}
 The check found errors in the project of the file	Denetim, dosyadaki projede hatalar buldu
 The check found no errors in the project of the file	Denetim, dosyadaki projede hata bulmadı
+The check found no new errors in the project of the file	Denetim, dosyadaki projede yeni hata bulmadı
 The check warns about cable ducts filled above this level	Kontrol, bu düzeyin üzerinde dolu kablo kanalları için uyarır
 The checkpoints changed meanwhile	Kontrol noktaları bu arada değişti
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontroller, Yerleşim kontrollerinde ayarlandığı gibi sınıflar arasındaki mesafeleri korur ve sınıfların üst üste binmesine izin verir
@@ -3317,6 +3319,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Metinde 
 The time on the clocks of the place: drag it through the day	Yerin saatlerindeki zaman: gün boyunca sürükleyin
 The timing diagram follows this value now	Zaman diyagramı artık bu değeri izliyor
 The title block comes from the standard {}: copy it to change it	Antet {} standardından geliyor: değiştirmek için kopyalayın
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	İki projenin ortak kimliği yok, bu nedenle denetim iletileri karşılaştırılmaz: dosyadaki projenin tüm iletileri listelenir
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Armatürlerin en çok kamaştırdığı oturma yerindeki birleşik kamaşma değerlendirmesi (UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Gözlemcinin gördüğü armatürlerin birleşik kamaşma değerlendirmesi (UGR), yeni durumda
 The update failed	Güncelleme başarısız oldu
