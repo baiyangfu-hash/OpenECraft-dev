@@ -110,14 +110,19 @@ fn single_wires_with_a_part_are_material() {
     prj.parts.push(Part { number: "WIRE".into(), quantity_unit: "m".into(), price: 2.0, ..Default::default() });
     prj.parts.push(Part { number: "JUMPER".into(), quantity_unit: "pcs".into(), price: 3.0, ..Default::default() });
     let lamps: Vec<u64> = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.sym == "lamp").map(|s| s.id).take(2).collect();
+    // Without the panel layout: a wire is as long as its point says, or its length is not known.
     let line = |prj: &Project, part: &str| {
         let an = Analysis::build(prj);
-        let t = bom(prj, &an.index, &an.wiring, &an.connections);
+        let t = bom(prj, &an.index, &[], &an.connections);
         t.rows.iter().find(|r| r[3] == part).map(|r| (r[1].clone(), r[9].clone()))
     };
     assert_eq!(line(&prj, "WIRE"), None);
     prj.pages[0].conn_defs.push(ConnDef { id: 999_999, from: Some(PinKey(lamps[0], 0)), to: Some(PinKey(lamps[1], 1)), part: "WIRE".into(), ..Default::default() });
     assert_eq!(line(&prj, "WIRE"), Some(("?".into(), "?".into())), "no length: never a quantity of nothing");
+    // The planned wire between two lamps of the panel is laid there.
+    let an = Analysis::build(&prj);
+    let laid = &openecraft_core::production::wire_material(&prj, &an.connections, &an.wiring)["WIRE"];
+    assert!(!laid.unknown && laid.quantity > 0.0, "{laid:?}");
     prj.pages[0].conn_defs.last_mut().unwrap().length = 2.5;
     assert_eq!(line(&prj, "WIRE"), Some(("2.50".into(), "5.00".into())));
     prj.pages[0].conn_defs.last_mut().unwrap().part = "JUMPER".into();
