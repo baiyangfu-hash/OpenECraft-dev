@@ -64,6 +64,10 @@ impl App {
         if save_as && !self.may_export(ctx) {
             return;
         }
+        // On its way to another folder, which gets the edits made meanwhile too.
+        if self.session.saving_to().is_some() {
+            return self.notify_warning(ctx, tr("The project is being saved."));
+        }
         if save_as {
             // The file changes: a Save of the one before is told first.
             self.finish_saves(ctx);
@@ -99,6 +103,38 @@ impl App {
                 app.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
             });
         }
+        let mut placed: Vec<(u32, Result<String, String>)> = self.session.take_saved_as().map(|r| (self.current, r)).into_iter().collect();
+        placed.extend(self.parked.iter_mut().filter_map(|p| p.session.take_saved_as().map(|r| (p.project, r))));
+        for (project, result) in placed {
+            self.with_project(project, |app| match result {
+                Ok(path) => {
+                    app.remember_recent(&path);
+                    // Unless another project took its place since.
+                    if app.session.file_name.as_deref() == Some(path.as_str()) {
+                        app.moved_to_file();
+                    }
+                    app.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
+                }
+                Err(e) => app.notify_error(ctx, tr_fmt!("Saving failed: {}", e)),
+            });
+        }
+    }
+
+    /// Before the project shown, or with `close` every open one, is left: waits a few seconds for a Save as beside the
+    /// window and tells the saves. False where the window is to stay: the copy is not there yet, or (`close`) it failed,
+    /// which nobody would see in a window that goes.
+    pub(super) fn copies_done(&mut self, ctx: &egui::Context, close: bool) -> bool {
+        let mut done = self.session.finish_save_as();
+        let mut failed = self.session.save_as_failed();
+        for p in self.parked.iter_mut().filter(|_| close) {
+            done &= p.session.finish_save_as();
+            failed |= p.session.save_as_failed();
+        }
+        self.tell_saves(ctx, true);
+        if !done {
+            self.notify_warning(ctx, tr("The project is being saved."));
+        }
+        done && !(close && failed)
     }
 
     /// Waits for the saves beside the window and tells them: before the project or its file is replaced.
@@ -113,8 +149,11 @@ impl App {
         if !save_as && self.session.files_held() {
             return self.notify(ctx, self.session.held_text());
         }
-        // The project folder gets what its journal holds at once (Save folds).
-        self.session.fold_now();
+        // The project folder gets what its journal holds at once (Save folds); Save as folds once the place is chosen,
+        // which the browser does not tell.
+        if !save_as || !FileIo::can_save_in_place() {
+            self.session.fold_now();
+        }
         // The record of the counter before the files that hold the new ids: without it
         // the working copy is not written (a copy saved as a new file does not need it).
         if let (Err(e), false) = (self.session.keep_counter(), save_as) {
@@ -157,7 +196,15 @@ impl App {
             }
             // On the desktop the file name decides: an index file saves a split project.
             _ if FileIo::can_save_in_place() => match self.io.pick_save_in(io::projects_folder().as_deref(), &self.save_name(ext), filter) {
-                Some(path) => self.write_project_as(io::with_ext(&path, ext)).map(Some),
+                Some(path) => match self.place_for(io::with_ext(&path, ext)) {
+                    // A new project folder is written beside the window ([`App::tell_saves`]).
+                    Ok(path) if self.session.save_as_beside(&path) => return,
+                    Ok(path) => {
+                        self.session.fold_now();
+                        self.write_to(path).map(Some)
+                    }
+                    Err(e) => Err(e),
+                },
                 None => Ok(None),
             },
             _ => self.session.prj.checked_json().and_then(|json| self.io.save_as(&self.save_name(ext), filter, &json)).map(|path| path.map(|p| (p, 0))),
@@ -352,6 +399,12 @@ impl App {
     /// Writes the project to a path the user chose; returns where it went (a split
     /// project chosen among other files gets a folder of its own).
     pub(super) fn write_project_as(&mut self, path: String) -> Result<(String, usize), String> {
+        let path = self.place_for(path)?;
+        self.write_to(path)
+    }
+
+    /// Where the project goes for the path `path` the user chose; an error where another window has that folder.
+    fn place_for(&self, path: String) -> Result<String, String> {
         let path = if io::is_split(&path) {
             openecraft_core::store::split_place(std::path::Path::new(&path)).display().to_string()
         } else if openecraft_core::store::layout::is_manifest(std::path::Path::new(&path)) {
@@ -368,6 +421,11 @@ impl App {
         if let Some(name) = self.session.branch_name().filter(|_| self.session.has_folder_of(std::path::Path::new(&path))) {
             return Err(tr_fmt!("The branch {} is written as you edit; go back to the project to save it", name));
         }
+        Ok(path)
+    }
+
+    /// Writes the project to the place `path` ([`App::place_for`]).
+    fn write_to(&mut self, path: String) -> Result<(String, usize), String> {
         // Chosen again as the place to save to: the original is kept as Save does.
         if self.session.file_name.as_deref() == Some(path.as_str()) {
             if let Some(from) = self.session.raised_from() {
@@ -412,22 +470,7 @@ impl App {
                 if new {
                     self.session.agree_raise();
                 }
-                // Saved elsewhere: the folder kept in the browser is no longer the project's, its lock goes.
-                if self.current == crate::projects::MAIN && !self.session.on_own_file_system() {
-                    self.browser_read_only = false;
-                    if let Some(browser) = &mut self.browser {
-                        browser.close();
-                    }
-                }
-                // Saved as another file (a download in the browser): Save no longer
-                // writes back to the file or folder that was opened.
-                self.web_target = None;
-                self.web_saving = None;
-                self.release_handles();
-                // Saved locally: no longer a copy of the server project.
-                if self.current == crate::projects::MAIN {
-                    self.recovery = None;
-                }
+                self.moved_to_file();
                 if foreign == 0 {
                     self.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
                     return;
@@ -451,6 +494,26 @@ impl App {
             }
             Ok(None) => {}
             Err(e) => self.notify_error(ctx, tr_fmt!("Saving failed: {}", e)),
+        }
+    }
+
+    /// The project in front was saved to its file: what it was opened from takes no more of it.
+    fn moved_to_file(&mut self) {
+        // Saved elsewhere: the folder kept in the browser is no longer the project's, its lock goes.
+        if self.current == crate::projects::MAIN && !self.session.on_own_file_system() {
+            self.browser_read_only = false;
+            if let Some(browser) = &mut self.browser {
+                browser.close();
+            }
+        }
+        // Saved as another file (a download in the browser): Save no longer
+        // writes back to the file or folder that was opened.
+        self.web_target = None;
+        self.web_saving = None;
+        self.release_handles();
+        // Saved locally: no longer a copy of the server project.
+        if self.current == crate::projects::MAIN {
+            self.recovery = None;
         }
     }
 
@@ -1232,6 +1295,7 @@ impl App {
                 },
                 Err(e) => self.notify_error(ctx, tr_fmt!("Not a symbol library: {}", e)),
             },
+            Purpose::Forms if ["dxf", "dwg"].iter().any(|ext| loaded.name.to_lowercase().ends_with(&format!(".{ext}"))) => self.import_title_block_drawing(ctx, &loaded.name, &loaded.bytes),
             Purpose::Forms => self.import_forms(ctx, &loaded.text()),
             Purpose::ImportProject => self.import_project(ctx, &loaded),
             Purpose::ImportInto => self.import_into_loaded(ctx, &loaded),
@@ -1305,10 +1369,16 @@ impl App {
                 }
             }
             Purpose::Preplanning => self.import_preplanning(ctx, &loaded.bytes),
-            Purpose::SettingsScheme => match step(&mut self.session, "import_settings", |prj| openecraft_core::settings_scheme::apply(prj, &loaded.text())) {
-                Ok(parts) => self.notify(ctx, tr_fmt!("Settings taken over: {}", parts.iter().map(|p| tr(p)).collect::<Vec<_>>().join(", "))),
-                Err(e) => self.notify_error(ctx, e),
-            },
+            Purpose::SettingsScheme => {
+                let left_out = openecraft_core::settings_scheme::left_out(&self.session.prj, &loaded.text());
+                match step(&mut self.session, "import_settings", |prj| openecraft_core::settings_scheme::apply(prj, &loaded.text())) {
+                    Ok(parts) => {
+                        let taken = tr_fmt!("Settings taken over: {}", parts.iter().map(|p| tr(p)).collect::<Vec<_>>().join(", "));
+                        self.notify(ctx, std::iter::once(taken).chain(left_out).collect::<Vec<_>>().join("\n"));
+                    }
+                    Err(e) => self.notify_error(ctx, e),
+                }
+            }
             Purpose::PlotStyles => self.import_plot_styles(ctx, &loaded.bytes),
             Purpose::CheckScheme => match crate::app::check_ui::check_step(&mut self.session, &self.plugins, crate::app::check_ui::Step::ApplyScheme(loaded.text())) {
                 Ok(()) => self.notify(ctx, tr("Check scheme taken over")),
@@ -1959,7 +2029,7 @@ fn marking_choices(prj: &openecraft_core::model::Project) -> [Vec<String>; 2] {
             revisions.push(r.name.clone());
         }
     }
-    [prj.revision_marking.styles.iter().map(|s| s.name.clone()).filter(|n| !n.is_empty()).collect(), revisions]
+    [prj.resolved_items("revision_style", |s| s.revision_style.as_slice()).into_iter().map(|s| s.name.clone()).filter(|n| !n.is_empty()).collect(), revisions]
 }
 
 /// The label and the choices of the parameter `name` of the export `e` when it is one of its revision marking
