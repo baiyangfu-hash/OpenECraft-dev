@@ -661,6 +661,12 @@ stays as it was, in the editor, on the command line and in MCP alike. Reading ne
 `export`. Review records and inspection results need `review` or a right to edit, and starting, releasing
 or removing a revision (also with `start_revision`) needs `release`.
 
+Whatever the rights, a step of a plugin completes no release and no safety sign-off, also when a person starts the command in the
+editor ([programs and AI agents](features/revisions-and-review.md#programs-and-ai-agents)): it is refused with the error kind
+`refused`, and what it changes of the check settings is recorded under the id of the plugin. The host reads the ops of the
+step (`openecraft_core::signoff`), so a plugin declares nothing for it. `agents`, `agent_changes` and `suggestions` of
+`check_settings` in the project are written by the host.
+
 `graphics` of a command, check, report, export or prompt of `describe` is `false` for one that reads no drawing
 (the `document`, `shapes`, `dimensions`, `images` and `ref_drawings` of a page): its requests then get `project`
 in the engineering form, every page without these five fields, also the pages of `revisions` and of their `project` and
@@ -869,7 +875,7 @@ A plugin can also be a WebAssembly module, which runs in a sandbox: it reaches n
 
 A plugin that describes an entry without the capability it needs is not loaded, nor is one with a capability the host does not know. A file to import is the one the user chose and needs no capability.
 
-- **`reads` is required** of every check, report and report step (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): the plugin gets only those parts of the project and of its analysis, and its result is kept until one of them, the language or the plugin changes.
+- **`reads` is required** of every check, report and report step (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): the plugin gets only those parts of the project and of its analysis, and its result is kept until one of them, the language or the plugin changes. In a project folder the findings of its checks are kept from one session to the next too, by the content of the module and of what it was sent: a reopened project asks the plugin only about what changed.
 - **Limits:** a module of 16 MB, 3 GB of memory and 250 billion steps per request (counted, not timed: the result is the same on every computer), 30 billion for an event and 20 billion for `before_removal`. The sample reads a project of 5,000 pages with all drawings in 110 billion steps and 2 GB, without them in 24 billion and 0.4 GB. A request that reaches a limit fails with a message that names it and is not run again while it stays the same. Checks end when their run is cancelled, `before_removal` after 2 seconds.
 - **Not available:** `plc_gateways` and the `interval` of events.
 - The web editor loads WASM plugins only, from a file (Manage plugins › Load WASM plugin…): a ZIP archive with `plugin.json` and the module. It keeps them in the browser, and their checks run in a worker of the page. The desktop editor loads such a file too. Before it loads a plugin that is unsigned, or signed with a key nobody confirmed, the editor names its author, its signature and what it may do, and asks whether you trust it; its card names them too. A plugin you trusted is kept and not asked about again, another version of it is. An archive whose signature does not match its files is refused. A kept plugin that does not load any more stays kept until you remove it.
@@ -1563,7 +1569,7 @@ The command `edit_routing_path` (plugin `routing`; `enclosure`, `id`, and option
 
 The commands `add_route_rule` (plugin `routing`; `wire` as `from|to`, `through` and `avoid` with IDs of cable ducts and routing paths, optionally `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) and `remove_route_rule` (`id`) change the ordered list of routing rules, one undo step each; `list_route_rules` gives the rules with their steps and problems (roadmap 2.27). The first rule has the highest priority. The check `route_rules` reports each step that is skipped. `route_rules` is a new field of the layout in the project file, left out when empty (it needs format 2026.12.22, in which every project is written): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Instead of `wire` a general rule has `potential` (a name), `class` (`power`, `control` or `signal`) or `all` (`cables` or `wires`), exactly one of them; `list_route_rules` gives the same key back, and the project file has `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` or `"Wires"` in `applies_to`. Since format 2026.12.24 the list also holds how a route is laid by hand: a rule with the target `{"Route": "<route>"}` (which `{"Wire": …}` is still read as) whose steps are `{"point": {…}}` and `{"beside": {"route": …, "from": {…}, "to": {…}}}`. The layout field `controls` keeps only the layer and the stripped ends of a route; its older `points`, `slant_end` and `follow` are read and become such rules. The commands for routes keep their names, parameters and answers; `list_route_rules` gives these rules under the key `route`, and `edit_route_rule` refuses them. Such a rule may hold several `beside` steps, in order: the route runs beside each between its `from` and `to`, and the automatic routing lays the way between two of them; `follow_route` takes `stretch` (from 1) for a further one and answers the routes it follows further on under `further`. The additions are backwards compatible; `API_VERSION` is unchanged.
 
-The commands `add_door_crossing` (plugin `routing`; `enclosure`, `y`, and optionally `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` and what changes) and `remove_door_crossing` (`enclosure`, `id`) change the crossings of the door leaves, one undo step each; `list_door_crossings` gives them with their problems, which the check `door_crossings` reports too (roadmap 2.27). They are stored only: nothing is routed through them yet. `leaf` counts from 1 in the commands. `door_crossings` is a new field of an enclosure in the project file, left out when empty (it needs format 2026.12.22, in which every project is written), where `leaf` counts from 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. The additions are backwards compatible; `API_VERSION` is unchanged.
+The commands `add_door_crossing` (plugin `routing`; `enclosure`, `y`, and optionally `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` and what changes) and `remove_door_crossing` (`enclosure`, `id`) change the crossings of the door leaves, one undo step each; `list_door_crossings` gives them with their problems, which the check `door_crossings` reports too (roadmap 2.27). Wires, cables and the calculated length of hoses go through them: first through one for their kind or class, then the nearest. `leaf` counts from 1 in the commands. `door_crossings` is a new field of an enclosure in the project file, left out when empty (it needs format 2026.12.22, in which every project is written), where `leaf` counts from 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 The command `field_edit_segment` (plugin `field`; `segment`, and optionally `a`, `b`, `kind`, `width`, `height`, `classes`, `divider`, `reserve`, `part`, `length`, `bend_radius`, `closed`, `name`) changes a segment of the route network of the plant in one undo step (roadmap 2.27); what is not given stays, empty `classes` allow all. No cable is laid in a segment that is `closed`; `field_add_segment` takes `closed` too, and `field_plan` shows it. `closed` is a new field of a segment in the project file, left out when it is not set (it needs format 2026.12.22, in which every project is written). The additions are backwards compatible; `API_VERSION` is unchanged.
 
@@ -1583,8 +1589,33 @@ refused. The pins are kept in `standards.revision_pins` (by kind, the IDs of the
 pin follows a rename); `list_library_items` gives them as `revision_pins`. `unpin` also takes such an ID as `key`: the
 pin of an item that is gone is found by no key.
 
+A sync takes an item newer in the source unasked only when the histories show that the source's state was made from the
+project's. When the project went back to its state from one the source went on to (an undone sync, an edit back), the item is
+`both_changed` and the project's side is proposed, also with an older date. When the project's state is not that of its last
+revision, or the source went past it and back, it stays `source_newer` but is not taken. Both rows have `uncertain` (the date
+and author of the project's state), a note says so, and `take` with the name takes the item. An edit of its own that the
+project took back does not count, nor does an item without revisions. While the history of the project cannot be read whole,
+every item is taken only by its name; the notes say what is wrong. No command repairs damaged lines: restore the files in
+`history/` from git or a backup.
+
+`publish_library` (command line, MCP and the editor's assistant) sends items the other way, to the master library or
+the folder `target`. It lists what would be sent unless `dry_run` is `false`, since undo does not reach that folder.
+Sent are the items newer in the project (`newer`); one the master does not have (`new`) only with `items`
+(`<kind>:<key>`, separated by commas: only these) or `new`. One marked `uncertain` (the date and author of
+the master's state) goes only when named: the histories do not show that the project's state was made from the one the master
+has now, such as after an undone sync, also with an edit after it, or when the master has no history of the item. Sending it
+overwrites that state for everyone, and the answer warns of it. The others are listed with their case and never written, also when named:
+`newer_in_master`, `both_changed`, `no_history`, `removed_in_master` and `removed_in_project`. To send an item
+changed on both sides, take the master's with `sync_library`, then change the item again, or undo that step and name the item: the project's item then
+follows the master's. The revisions go into the master's `history/`, with an entry `publish_library` in the
+name of the sender. The send holds the lock file `journal/library.lock` in the master's folder and compares again under it, so of
+two people who send at once the second is judged by what the first sent. Nothing is sent while the master's history or
+library cannot be read whole, or when the master is a project of another file format: open it with this version and save it
+first. An item with no place in the master is listed with the reason and does not keep the others back. A locked folder, one that cannot be written and a file changed
+meanwhile are errors, and nothing is written. In the editor an agent sends only to the master library the project names.
+
 A standard other than General has a master library of its own: `set_library_master`, `set_library_follow`,
-`sync_library` and `pin_library_revision` take `standard` (one the project names; General when left out). A sync
+`sync_library`, `publish_library` and `pin_library_revision` take `standard` (one the project names; General when left out). A sync
 is of one standard: it reads the files in `library/<standard>/` of its master, takes the same cases as General's,
 and changes neither the list, the pins nor the items of another standard. Its rows carry `standard` and are named
 `<standard>:<kind>:<key>` (`acme:title_block:Client`), also in `take`; General's names stay as they are. A new or
