@@ -364,7 +364,7 @@ fn copper_bars_are_exported_flat() {
     assert!(export(&prj, "copper_bar_dxf", json!({})).err().unwrap().contains("several"));
     assert_eq!(export(&prj, "copper_bar_dxf", json!({ "bar": "L1 -Q1" })).unwrap().text().unwrap(), one);
     assert!(export(&prj, "copper_bar_dxf", json!({ "bar": "L9" })).is_err());
-    let Export::Binary(zip) = export(&prj, "copper_bar_dxf_zip", json!({ "enclosure": "+CAB1" })).unwrap() else { panic!("a ZIP file") };
+    let Export::Binary(zip) = export(&prj, "copper_bar_dxf_zip", json!({ "enclosure": "+CAB1" })).unwrap().content else { panic!("a ZIP file") };
     let files = openecraft_core::zip::read_zip(&zip).unwrap();
     assert_eq!(files.iter().map(|f| f.0.as_str()).collect::<Vec<_>>(), ["CAB1_L1_-Q1.dxf", "CAB1_L2.dxf"]);
     assert_eq!(files[0].1, one.as_bytes());
