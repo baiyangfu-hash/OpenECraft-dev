@@ -8438,6 +8438,27 @@
           "description": "Format of the automatic function text",
           "title": "function.automatic_text_format"
         },
+        "0.539": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Macro project",
+          "title": "project.macro_project"
+        },
         "0.54": {
           "anyOf": [
             {
@@ -8461,6 +8482,27 @@
           ],
           "description": "EMC environment",
           "title": "project.emc"
+        },
+        "0.540": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Macro: name",
+          "title": "page.macro_name"
         },
         "0.76": {
           "anyOf": [
