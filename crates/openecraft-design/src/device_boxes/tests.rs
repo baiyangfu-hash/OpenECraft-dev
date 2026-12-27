@@ -93,6 +93,68 @@ fn points_follow_the_edge_that_moves_and_their_wires_with_them() {
     assert_eq!(points_of(&prj, &prj.pages[0], id).len(), 2);
 }
 
+/// A wire going up from the connection of a point on an edge that faces up.
+fn wire_up(prj: &mut Project, id: u64, at: P) {
+    prj.pages[0].wires.push(Wire { id, a: at - p(0.0, 4.0), b: at - p(0.0, 24.0), ..Default::default() });
+}
+
+fn wire_start(prj: &Project, id: u64) -> P {
+    prj.pages[0].wires.iter().find(|w| w.id == id).unwrap().a
+}
+
+#[test]
+fn points_that_move_past_each_other_keep_their_own_wires() {
+    let (mut prj, id) = with_l();
+    let l = point(&mut prj, p(48.0, 40.0), "L");
+    let n = point(&mut prj, p(56.0, 40.0), "N");
+    wire_up(&mut prj, 900, p(48.0, 40.0));
+    wire_up(&mut prj, 901, p(56.0, 40.0));
+    let before = prj.to_json();
+    let from = Shape::of(&prj, &prj.pages[0], id).unwrap();
+    let mut to = l_shape();
+    // Corner by corner of the grid, as it is dragged.
+    for x in [44.0, 48.0, 52.0, 56.0] {
+        to[0].x = x;
+        reshape(&mut prj, 0, id, &from, &to).unwrap();
+        let (a, b) = (symbol(&prj, l).pos, symbol(&prj, n).pos);
+        assert!(!a.same(b), "{x}");
+        assert_eq!((wire_start(&prj, 900), wire_start(&prj, 901)), (a - p(0.0, 4.0), b - p(0.0, 4.0)), "{x}");
+        if x == 52.0 {
+            assert_eq!((a, b), (p(60.0, 40.0), p(56.0, 40.0)), "a point still on its edge stays");
+        }
+    }
+    reshape(&mut prj, 0, id, &from, &from.corners).unwrap();
+    assert_eq!(prj.to_json(), before);
+}
+
+#[test]
+fn a_corner_moved_onto_a_point_keeps_the_wires_of_both() {
+    let (mut prj, id) = with_l();
+    let corner = point(&mut prj, p(40.0, 40.0), "1");
+    let l = point(&mut prj, p(48.0, 40.0), "2");
+    wire_up(&mut prj, 900, p(40.0, 40.0));
+    wire_up(&mut prj, 901, p(48.0, 40.0));
+    let mut to = l_shape();
+    to[0].x = 48.0;
+    set_outline(&mut prj, 0, id, &to).unwrap();
+    let (a, b) = (symbol(&prj, corner).pos, symbol(&prj, l).pos);
+    assert!(!a.same(b));
+    assert_eq!((wire_start(&prj, 900), wire_start(&prj, 901)), (a - p(0.0, 4.0), b - p(0.0, 4.0)));
+}
+
+#[test]
+fn the_left_edge_of_a_rectangle_moved_to_the_right_one_keeps_the_wires() {
+    let mut prj = Project::default();
+    let id = add_box(&mut prj, 0, p(40.0, 40.0), p(80.0, 80.0), "", "").unwrap();
+    let left = place_point(&mut prj, 0, p(40.0, 60.0), 0, "", "1").unwrap();
+    let right = place_point(&mut prj, 0, p(80.0, 60.0), 0, "", "2").unwrap();
+    wire_up(&mut prj, 900, p(40.0, 60.0));
+    wire_up(&mut prj, 901, p(80.0, 60.0));
+    resize(&mut prj, 0, id, R::from_points(p(80.0, 40.0), p(124.0, 80.0))).unwrap();
+    assert_eq!((symbol(&prj, left).pos, symbol(&prj, right).pos), (p(80.0, 60.0), p(124.0, 60.0)));
+    assert_eq!((wire_start(&prj, 900), wire_start(&prj, 901)), (p(80.0, 56.0), p(124.0, 56.0)));
+}
+
 #[test]
 fn a_point_left_off_the_outline_keeps_its_device() {
     let (mut prj, id) = with_l();
@@ -195,6 +257,51 @@ fn a_nested_box_takes_the_tag_of_the_box_around_it() {
     assert_eq!(points_of(&prj, &prj.pages[0], inner).len(), 1);
     nest(&mut prj, 0, inner, false).unwrap();
     assert_eq!((symbol(&prj, inner).tag.as_str(), symbol(&prj, deep).tag.as_str()), ("-X1", "-X1-F1"));
+}
+
+#[test]
+fn taking_a_box_out_keeps_the_structure_of_its_device() {
+    let mut prj = Project::default();
+    prj.pages[0].function = "A".into();
+    let outer = add_box(&mut prj, 0, p(40.0, 40.0), p(120.0, 120.0), "=B-A1", "").unwrap();
+    let inner = add_box(&mut prj, 0, p(48.0, 48.0), p(104.0, 104.0), "=B-X1", "").unwrap();
+    let deep = add_box(&mut prj, 0, p(56.0, 56.0), p(80.0, 80.0), "=B-F1", "").unwrap();
+    let before = prj.to_json();
+    for id in [outer, inner, deep] {
+        nest(&mut prj, 0, id, false).unwrap();
+    }
+    assert_eq!(prj.to_json(), before, "boxes that are not nested stay as they are");
+    nest(&mut prj, 0, inner, true).unwrap();
+    nest(&mut prj, 0, deep, true).unwrap();
+    assert_eq!(symbol(&prj, deep).tag, "=B-A1-X1-F1");
+    let nested = prj.to_json();
+    nest(&mut prj, 0, deep, true).unwrap();
+    assert_eq!(prj.to_json(), nested, "nested already");
+    nest(&mut prj, 0, deep, false).unwrap();
+    nest(&mut prj, 0, inner, false).unwrap();
+    assert_eq!(prj.to_json(), before);
+    // A box that is no device of its own has nothing to take away.
+    set_role(&mut prj, 0, inner, DeviceBoxRole::View).unwrap();
+    assert!(nest(&mut prj, 0, inner, false).is_ok());
+    assert!(nest(&mut prj, 0, inner, true).is_err());
+}
+
+#[test]
+fn a_box_is_not_nested_in_its_own_device() {
+    let (mut prj, id) = with_l();
+    let around = add_box(&mut prj, 0, p(20.0, 20.0), p(140.0, 120.0), "-A1", "").unwrap();
+    set_role(&mut prj, 0, around, DeviceBoxRole::Extension).unwrap();
+    assert!(outer_box(&prj, &prj.pages[0], id).is_none());
+    let before = prj.to_json();
+    assert!(nest(&mut prj, 0, id, true).is_err());
+    assert_eq!(prj.to_json(), before);
+    // Nor in a device nested in it; the next box around them is offered.
+    set_role(&mut prj, 0, around, DeviceBoxRole::Device).unwrap();
+    set_tag(&mut prj, 0, around, "-A1-X1");
+    set_tag(&mut prj, 0, id, "-A1");
+    assert!(outer_box(&prj, &prj.pages[0], id).is_none());
+    let third = add_box(&mut prj, 0, p(12.0, 12.0), p(160.0, 140.0), "-A9", "").unwrap();
+    assert_eq!(outer_box(&prj, &prj.pages[0], id).map(|b| b.id), Some(third));
 }
 
 #[test]

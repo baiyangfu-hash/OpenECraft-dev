@@ -266,15 +266,22 @@ pub fn place_point(prj: &mut Project, page_i: usize, pos: P, rot: u8, tag: &str,
     Ok(id)
 }
 
-/// Moves a connection point to `q`, the wire ends at it follow.
-fn move_point(prj: &mut Project, page_i: usize, id: u64, q: P) {
+/// Moves connection points to new places, the wire ends at them follow. Which end is at which
+/// point is read before any of them moves: one may go where another still is.
+fn move_points(prj: &mut Project, page_i: usize, to: &[(u64, P)]) {
     let symbols = prj.symbol_table();
     let page = &mut prj.pages[page_i];
-    let Some(d) = page.symbols.iter().find(|s| s.id == id).map(|s| q - s.pos) else { return };
-    if d.x != 0.0 || d.y != 0.0 {
+    let mut seen = BTreeSet::new();
+    let mut moves = Vec::new();
+    for &(id, q) in to {
+        let Some(d) = page.symbols.iter().find(|s| s.id == id).map(|s| q - s.pos) else { continue };
         let one = BTreeSet::from([id]);
-        let attached = ops::attached_wire_ends(&symbols, page, &one);
-        ops::translate(page, &one, &attached, d);
+        let mut attached = ops::attached_wire_ends(&symbols, page, &one);
+        attached.retain(|end| seen.insert(*end));
+        moves.push((one, attached, d));
+    }
+    for (one, attached, d) in moves.iter().filter(|(_, _, d)| d.x != 0.0 || d.y != 0.0) {
+        ops::translate(page, one, attached, *d);
     }
 }
 
@@ -339,29 +346,32 @@ pub fn set_outline(prj: &mut Project, page_i: usize, box_id: u64, outline: &[P])
     reshape(prj, page_i, box_id, &from, &to)
 }
 
-/// Moves the corners of a box from `from` to `to` (as many, on the grid). A connection point on an
-/// edge that moves goes to the nearest free point of the grid on it, one on a corner with the
-/// corner, their wires follow. Where the edge has no such point it stays where it was: off the
-/// outline it still belongs to its device and shows the tag of it.
+/// Moves the corners of a box from `from` to `to` (as many, on the grid). A connection point the
+/// moved edge still runs through stays, another one goes to the nearest free point of the grid on
+/// it, one on a corner with the corner (beside it when another point is there), their wires follow.
+/// Where the edge has no such point it stays where it was: off the outline it still belongs to its
+/// device and shows the tag of it.
 pub fn reshape(prj: &mut Project, page_i: usize, box_id: u64, from: &Shape, to: &[P]) -> Result<(), String> {
     let to = checked(to)?;
     let old: Vec<(P, P)> = edges(&from.corners).collect();
     let new: Vec<(P, P)> = edges(&to).collect();
     let edge_of = |q: P| old.iter().position(|(a, b)| dist_to_segment(q, *a, *b) < TOUCH).filter(|_| new.len() == old.len());
-    let mut taken: Vec<P> = from.points.iter().filter(|(_, q)| edge_of(*q).is_none_or(|i| old[i] == new[i])).map(|(_, q)| *q).collect();
+    // No point goes where another one was, so two never meet, whatever their order.
+    let mut taken: Vec<P> = from.points.iter().map(|(_, q)| *q).collect();
+    let mut places = Vec::new();
     for &(id, q) in &from.points {
         let at = match edge_of(q) {
-            Some(i) if old[i].0.same(q) => new[i].0,
-            Some(i) if old[i].1.same(q) => new[i].1,
             Some(i) if old[i] != new[i] => {
-                let near = grid_points(new[i]).into_iter().filter(|g| !taken.iter().any(|t| t.same(*g))).min_by(|a, b| a.dist(q).total_cmp(&b.dist(q))).unwrap_or(q);
-                taken.push(near);
-                near
+                let free = |g: &P| g.same(q) || !taken.iter().any(|t| t.same(*g));
+                let corner = if old[i].0.same(q) { Some(new[i].0) } else { Some(new[i].1).filter(|_| old[i].1.same(q)) };
+                corner.filter(free).or_else(|| grid_points(new[i]).into_iter().filter(free).min_by(|a, b| a.dist(q).total_cmp(&b.dist(q)))).unwrap_or(q)
             }
             _ => q,
         };
-        move_point(prj, page_i, id, at);
+        taken.push(at);
+        places.push((id, at));
     }
+    move_points(prj, page_i, &places);
     let r = extent(&to);
     if let Some(b) = prj.pages[page_i].symbols.iter_mut().find(|s| s.id == box_id) {
         b.pos = r.min;
@@ -398,13 +408,14 @@ pub fn entered_point(prj: &Project, page_i: usize, at: P, entered: &str) -> Opti
     (names_device && !designation.is_empty()).then(|| (here.complete(tag), designation.to_string()))
 }
 
-/// The smallest other box with a tag the box lies in.
+/// The smallest box of another device the box lies in; not one of a device nested in its own.
 pub fn outer_box<'a>(prj: &Project, page: &'a Page, box_id: u64) -> Option<&'a SymbolInst> {
-    let inner = corners(prj, page.symbols.iter().find(|s| s.id == box_id && is_box(s))?)?;
+    let own = page.symbols.iter().find(|s| s.id == box_id && is_box(s))?;
+    let inner = corners(prj, own)?;
     let size = region::area(&inner);
     page.symbols
         .iter()
-        .filter(|b| b.id != box_id && is_box(b) && !b.tag.is_empty())
+        .filter(|b| b.id != box_id && is_box(b) && !b.tag.is_empty() && b.tag != own.tag && !nested_in(&b.tag, &own.tag))
         .filter_map(|b| corners(prj, b).map(|o| (region::area(&o), o, b)))
         .filter(|(area, o, _)| *area > size && region::encloses(o, &inner))
         .min_by(|a, b| a.0.total_cmp(&b.0))
@@ -417,24 +428,36 @@ pub fn nested_in(tag: &str, outer: &str) -> bool {
 }
 
 /// Puts the tag of the box around a box before its own (`-X1` in `-A1`: `-A1-X1`), or takes it
-/// away again. The device is renamed everywhere, and the devices nested in it with it.
+/// away again: the structure of the device (`=B`) stays that of the box around it. Nothing changes
+/// for a box that is nested, or not nested, already. The device is renamed everywhere, and the
+/// devices nested in it with it.
 pub fn nest(prj: &mut Project, page_i: usize, box_id: u64, nested: bool) -> Result<(), String> {
     let page = &prj.pages[page_i];
     let Some(b) = page.symbols.iter().find(|s| s.id == box_id && is_box(s)) else { return Err(tr("No device box with this id on the page").into()) };
+    let around = |id: u64, tag: &str| outer_box(prj, page, id).filter(|o| nested_in(tag, &o.tag));
+    let now = around(box_id, &b.tag);
+    if now.is_some() == nested {
+        return Ok(());
+    }
     if !b.box_role.is_device() || b.tag.is_empty() {
         return Err(tr("Only a device box that is a device of its own has a tag to nest").into());
     }
-    let name = crate::structure::Dt::parse(&b.tag).name;
+    let name = |tag: &str| crate::structure::Dt::parse(tag).name;
     let old = b.tag.clone();
-    let new = if nested {
-        let outer = outer_box(prj, page, box_id).ok_or_else(|| tr("The device box lies in no other device box").to_string())?;
-        format!("{}{name}", outer.tag)
-    } else {
-        crate::structure::scope(page, b.pos).complete(&name)
+    let new = match now {
+        Some(outer) => {
+            // The outermost box has the structure without a device before it.
+            let mut top = outer;
+            while let Some(next) = around(top.id, &top.tag) {
+                top = next;
+            }
+            format!("{}{}", &top.tag[..top.tag.len() - name(&top.tag).len()], &old[outer.tag.len()..])
+        }
+        None => {
+            let outer = outer_box(prj, page, box_id).ok_or_else(|| tr("The device box lies in no other device box").to_string())?;
+            format!("{}{}", outer.tag, name(&old))
+        }
     };
-    if new == old {
-        return Ok(());
-    }
     let mut renames = vec![(old.clone(), new.clone())];
     renames.extend(prj.all_tags().into_iter().filter(|t| nested_in(t, &old)).map(|t| (t.clone(), format!("{new}{}", &t[old.len()..]))));
     if let Some(problem) = renames.iter().find_map(|(old, new)| ops::rename_problem_typed(prj, old, new)) {
@@ -470,11 +493,9 @@ pub fn resize(prj: &mut Project, page_i: usize, box_id: u64, to: R) -> Result<()
             v
         }
     };
-    for id in points {
-        let Some(s) = prj.pages[page_i].symbols.iter().find(|s| s.id == id) else { continue };
-        let q = p(edge(s.pos.x, from.min.x, from.max.x, to.min.x, to.max.x), edge(s.pos.y, from.min.y, from.max.y, to.min.y, to.max.y));
-        move_point(prj, page_i, id, q);
-    }
+    let at = |q: P| p(edge(q.x, from.min.x, from.max.x, to.min.x, to.max.x), edge(q.y, from.min.y, from.max.y, to.min.y, to.max.y));
+    let places: Vec<(u64, P)> = page.symbols.iter().filter(|s| points.contains(&s.id)).map(|s| (s.id, at(s.pos))).collect();
+    move_points(prj, page_i, &places);
     if let Some(b) = prj.pages[page_i].symbols.iter_mut().find(|s| s.id == box_id) {
         b.pos = to.min;
         b.rot = 0;

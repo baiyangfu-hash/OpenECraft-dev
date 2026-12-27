@@ -109,11 +109,24 @@ fn a_box_with_corners_holds_points_entered_with_their_device() {
     let p = run(&mut s, "update_device_connection", json!({ "page": "1", "id": pid, "designation": "+24V:1" })).unwrap();
     assert_eq!((p["tag"].as_str(), p["designation"].as_str()), (Some("-A1"), Some("+24V:1")));
     assert!(run(&mut s, "add_device_box", json!({ "page": "1", "outline": [[0, 0], [40, 40], [40, 0], [0, 20]] })).unwrap_err().contains("crosses itself"));
-    assert!(run(&mut s, "add_device_box", json!({ "page": "1", "x": 0, "y": 0 })).is_err(), "no size");
     // A copy is a new device with the same outline and its own points.
     run(&mut s, "copy_items", json!({ "page": "1", "ids": [id], "dx": 0, "dy": 80 })).unwrap();
     let list = run(&mut s, "list_device_boxes", json!({ "page": "1" })).unwrap();
     assert_eq!((list[1]["tag"].as_str(), list[1]["points"].as_array().map(Vec::len), list[1]["outline"][2][1].as_f64()), (Some("-A2"), Some(4), Some(140.0)));
+}
+
+#[test]
+fn a_box_without_corners_needs_its_position_and_size() {
+    let mut s = new_session();
+    let whole = json!({ "page": "1", "x": 40, "y": 40, "width": 80, "height": 40 });
+    for name in ["x", "y", "width", "height"] {
+        let mut args = whole.clone();
+        args.as_object_mut().unwrap().remove(name);
+        let e = run(&mut s, "add_device_box", args).unwrap_err();
+        assert!(e.contains(&format!("Missing parameter: {name}")), "{e}");
+    }
+    assert_eq!(run(&mut s, "list_device_boxes", json!({ "page": "1" })).unwrap(), json!([]));
+    run(&mut s, "add_device_box", whole).unwrap();
 }
 
 #[test]

@@ -240,10 +240,14 @@ fn add_device_box(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if role.is_some_and(|r| !r.is_device()) && tag.trim().is_empty() {
             return Err(tr("A device box that extends or shows a device needs the tag of that device").to_string());
         }
+        let corners = outline(a);
+        if let Some(name) = ["x", "y", "width", "height"].into_iter().find(|name| corners.is_none() && a.num(name).is_none()) {
+            return Err(tr_fmt!("Missing parameter: {}", name));
+        }
         let at = p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default());
         let size = p(a.num("width").unwrap_or_default(), a.num("height").unwrap_or_default());
         let text = a.str("function_text").unwrap_or_default();
-        let id = match outline(a) {
+        let id = match corners {
             Some(corners) => boxes::add_outline_box(prj, i, &corners, tag, text)?,
             None => boxes::add_box(prj, i, at, at + size, tag, text)?,
         };
