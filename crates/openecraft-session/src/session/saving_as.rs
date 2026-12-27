@@ -12,6 +12,7 @@
 //!   folder is no project and no other program opens it. Of one that could not be written whole, or named within a
 //!   minute, the files of the job are removed, no others, and the session stays where it was.
 //! - A folder that holds a project is saved over as one step (`store::fold`): a crash leaves the one or the other project.
+//!   The journal lines of the replaced project that no fold wrote end with that step (`ProjectFolder::save_over`).
 //!   What another program changes there before the project moved is read first ([`Seen`]).
 //! - The front end writes a file (it keeps the backup); its edits since stay unsaved.
 //! - A branch shown is written on as ever, and left once the project moves.
@@ -262,7 +263,7 @@ impl Session {
             Kind::Over => Box::new(move |writer| {
                 writer.set_origin(Origin::Editor);
                 writer.command = "save".into();
-                match open_folder(&fs, &manifest, own_fs).and_then(|mut folder| folder.save_with(&project, Some(writer))) {
+                match open_folder(&fs, &manifest, own_fs).and_then(|mut folder| folder.save_over(&project, Some(writer))) {
                     Ok(saved) => (Ok(()), Written { foreign: saved.foreign, tracked: None, seen: Some(Seen::of(&*fs, &manifest)) }),
                     Err(why) => (Err(why), Written::default()),
                 }

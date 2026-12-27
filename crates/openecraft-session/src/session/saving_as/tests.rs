@@ -294,6 +294,42 @@ fn a_project_is_saved_over_another_one_beside_the_window() {
     assert_eq!(names(&opened(&gated.fs, &manifest()).prj), ["First", "Second"]);
 }
 
+/// A step of a program that was killed in the folder of [`target`]: in its journal alone.
+fn left_in_the_journal(gated: &Arc<Gated>, name: &str) {
+    let fs: Fs = gated.clone();
+    let mut other = opened(&fs, &target());
+    rarely(&mut other);
+    rename_page(&mut other, 1, name);
+    let journal = other.journal.as_mut().unwrap();
+    journal.flush().unwrap();
+    journal.release_live();
+    other.host = None;
+    std::mem::forget(other);
+}
+
+#[test]
+fn a_project_replaced_leaves_no_step_of_its_journal_to_the_new_one() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    occupied(&gated);
+    left_in_the_journal(&gated, "Left");
+    let files: Fs = gated.fs.clone();
+    // Without the save the step comes back.
+    assert_eq!(load(&files, &target()).pages[1].name, demo_project().pages[1].name);
+    assert_eq!(names(&opened(&files, &target()).prj), ["Other", "Left"]);
+    left_in_the_journal(&gated, "Left again");
+    rename_page(&mut s, 0, "First");
+    s.fold_now();
+    assert!(save_as(&mut s));
+    named(&mut s);
+    s.commit(true);
+    assert_eq!(s.take_saved_as(), Some(Ok(target().display().to_string())));
+    let ours = s.prj.clone();
+    assert_eq!(names(&ours), ["First", &demo_project().pages[1].name]);
+    drop(s);
+    assert_eq!(names(&opened(&files, &target()).prj), names(&ours));
+}
+
 /// The program ends at every change the job makes: the folder has the one project or the other.
 #[test]
 fn a_kill_at_any_change_of_a_save_over_a_project_leaves_one_of_them_whole() {

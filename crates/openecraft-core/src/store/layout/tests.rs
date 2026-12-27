@@ -3494,6 +3494,85 @@ fn a_whole_save_over_a_folder_killed_at_any_step_leaves_the_old_or_the_new_proje
     }
 }
 
+/// A folder whose program was killed with a step in its journal that no fold wrote.
+fn folder_with_a_line_left() -> (std::sync::Arc<Crashing>, PathBuf) {
+    use crate::engine::{ClientId, Op, Origin, PropRef, Txn, TypedOp, Value};
+    let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None) });
+    let fs: Fs = crashing.clone();
+    let manifest = PathBuf::from("/replaced/plant/Plant.oecproj");
+    let prj = ProjectFolderStore::create_in(&fs, &manifest, &demo_project()).unwrap().load().unwrap().project;
+    let op = TypedOp::set(&prj, prj.pages[0].id, PropRef::PageName, Value::Text("Left".into())).unwrap();
+    let mut journal = super::super::journal::Journal::open_inline(fs, manifest.parent().unwrap(), 1).unwrap();
+    journal.record(&Txn::new(ClientId(1), Origin::Editor, "rename_page", 0, vec![Op::Typed(op)])).unwrap();
+    journal.flush().unwrap();
+    (crashing, manifest)
+}
+
+/// The names of the pages as a program that opens the folder shows them, and how many steps it replays.
+fn opened_names(fs: &Fs, manifest: &Path) -> (Vec<String>, usize) {
+    let mut prj = ProjectFolder::open_in(fs, manifest).unwrap().load().unwrap().project;
+    let pending = super::super::replay::pending(&**fs, manifest.parent().unwrap()).unwrap();
+    let lines = pending.seqs().count();
+    pending.replay(&mut prj, false);
+    (prj.pages.iter().map(|pg| pg.name.clone()).collect(), lines)
+}
+
+#[test]
+fn a_project_replaced_takes_the_steps_of_its_journal_along_wherever_the_save_is_killed() {
+    use super::super::journal;
+    let names = |prj: &Project| prj.pages.iter().map(|pg| pg.name.clone()).collect::<Vec<_>>();
+    let ours = |fs: &Fs, manifest: &Path| {
+        let mut ours = ProjectFolder::open_in(fs, manifest).unwrap().load().unwrap().project;
+        ours.info.name = "Ours".into();
+        ours.pages[1].name = "Ours".into();
+        ours
+    };
+    // Saved as the folder's own project the lines stay open: they may be missing in the files.
+    let (crashing, manifest) = folder_with_a_line_left();
+    let fs: Fs = crashing;
+    let theirs = opened_names(&fs, &manifest);
+    assert_eq!((theirs.0[0].as_str(), theirs.1), ("Left", 1));
+    let own = ours(&fs, &manifest);
+    ProjectFolder::open_in(&fs, &manifest).unwrap().save(&own).unwrap();
+    assert_eq!((opened_names(&fs, &manifest).0[0].as_str(), opened_names(&fs, &manifest).1), ("Left", 1));
+
+    let (mut old, mut new) = (0, 0);
+    for renames in 0.. {
+        let (crashing, manifest) = folder_with_a_line_left();
+        let fs: Fs = crashing.clone();
+        let ours = ours(&fs, &manifest);
+        *crashing.renames_left.lock().unwrap() = Some(renames);
+        let killed = ProjectFolder::open_in(&fs, &manifest).unwrap().save_over(&ours, None).is_err();
+        *crashing.renames_left.lock().unwrap() = None;
+        let left = opened_names(&fs, &manifest);
+        assert!(left == theirs || left == (names(&ours), 0), "a mix after {renames} renames: {left:?}");
+        if !killed {
+            assert_eq!(left.1, 0);
+            let dir = manifest.parent().unwrap();
+            assert_eq!(journal::folded_seq(&*fs, dir).unwrap(), journal::last_seq(&*fs, dir).unwrap());
+            break;
+        }
+        if left.1 == 0 { new += 1 } else { old += 1 }
+    }
+    assert!(old > 0 && new > 1, "killed before the journal {old} times, after it {new} times");
+}
+
+#[test]
+fn a_project_whose_journal_cannot_be_read_is_not_replaced() {
+    use super::super::journal;
+    let (crashing, manifest) = folder_with_a_line_left();
+    let fs: Fs = crashing;
+    let dir = manifest.parent().unwrap();
+    let seq = dir.join(journal::DIR).join(journal::SEQ_FILE);
+    fs.write(&seq, b"half").unwrap();
+    let all = |fs: &Fs| walk(&**fs, dir).into_iter().map(|p| (fs.read(&p).unwrap(), p)).collect::<Vec<_>>();
+    let before = all(&fs);
+    let mut ours = demo_project();
+    ours.pages[0].name = "Ours".into();
+    assert!(ProjectFolder::open_in(&fs, &manifest).unwrap().save_over(&ours, None).is_err());
+    assert!(all(&fs) == before, "nothing is written");
+}
+
 #[test]
 fn a_new_folder_is_on_the_disk_before_its_manifest_makes_it_a_project() {
     let prj = demo_project();

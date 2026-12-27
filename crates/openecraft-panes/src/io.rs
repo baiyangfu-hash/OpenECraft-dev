@@ -524,6 +524,11 @@ pub fn folder_files(index: &str, paths: &[String]) -> Vec<usize> {
 /// program changed meanwhile: they were kept and are not in `prj`. A project folder saved
 /// over gives its library revisions to `writer` (`store::history`), as a `save`.
 pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Option<Tracked>, writer: Option<&mut Writer>) -> Result<usize, String> {
+    write_project_at(io, path, prj, tracked, writer, false)
+}
+
+/// [`write_project`]; `replaces`: a project folder there has another project ([`ProjectFolderStore::replace_at`]).
+pub fn write_project_at(io: &FileIo, path: &str, prj: &Project, tracked: &mut Option<Tracked>, writer: Option<&mut Writer>, replaces: bool) -> Result<usize, String> {
     if layout::is_manifest(Path::new(path)) {
         let file = Path::new(path);
         let mut writer = writer;
@@ -534,7 +539,8 @@ pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Optio
             w.command = "save".into();
         }
         // A manifest that is not there yet makes a project folder.
-        let saved = ProjectFolderStore::save_to(file, prj, writer)?;
+        let save = if replaces { ProjectFolderStore::replace_at } else { ProjectFolderStore::save_to };
+        let saved = save(file, prj, writer)?;
         Ok(saved.foreign)
     } else {
         write_file(path, prj, tracked, |path, json| io.save_to(path, json))

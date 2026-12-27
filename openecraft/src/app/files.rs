@@ -506,7 +506,8 @@ impl App {
         // Changes made while the place was picked may be written to the folder of before.
         self.session.finish_fold();
         let before = self.session.id_for_save(path);
-        let written = io::write_project(&self.io, path, &self.session.prj, &mut self.session.tracked, Some(&mut self.session.writer));
+        let replaces = !self.session.has_folder_of(std::path::Path::new(path));
+        let written = io::write_project_at(&self.io, path, &self.session.prj, &mut self.session.tracked, Some(&mut self.session.writer), replaces);
         if written.is_err() {
             self.session.take_project_id(before);
         }

@@ -1023,7 +1023,10 @@ impl Session {
             let (path, saved) = if path.is_file() {
                 self.writer.set_origin(self.origin);
                 self.writer.command = "save_project".into();
-                let saved = ProjectFolderStore::save_to(&path, prj, Some(&mut self.writer))?;
+                // The journal lines another project left there are not replayed over this one.
+                let own = self.path.as_deref().is_some_and(|p| same_file(p, &path));
+                let save = if own { ProjectFolderStore::save_to } else { ProjectFolderStore::replace_at };
+                let saved = save(&path, prj, Some(&mut self.writer))?;
                 (path, saved)
             } else {
                 let path = layout::place(&path);
