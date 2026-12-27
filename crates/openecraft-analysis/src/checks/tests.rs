@@ -561,7 +561,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "symbol_inputs" => openecraft_core::symbol_inputs::problems(prj),
         "route_rules" => openecraft_core::routing3d::manual::rule_problems(prj, &an.wiring, &an.routing),
         "door_crossings" => openecraft_core::panel::crossings::problems(prj),
-        "drilling_data" => openecraft_core::production::problems(prj),
+        "drilling_data" => openecraft_core::panel::drilling_problems(prj),
         "readability" => check_readability(prj, &an.index, &an.netlist, &an.open),
         "mounting_pages" => check_layout(prj),
         "duct_fill" => check_duct_fill(prj, &an.duct_fill),

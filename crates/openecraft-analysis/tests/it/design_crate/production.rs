@@ -1,16 +1,26 @@
 #![allow(unused_imports)]
 use openecraft_core::production::*;
 // uses of the module
-use openecraft_core::panel::EnclosureExt;
-use openecraft_core::panel::fastening::FasteningExt;
-use openecraft_core::geom::{p, P, R};
-use openecraft_core::model::{natural_cmp, Project};
-use openecraft_core::panel::{doors, DoorLeaf, Enclosure, Face, Fastening, ItemKind, PanelItem, PanelRotation, Sheet};
-use openecraft_core::parts::vec3::{add, cross, dot, norm, scale, sub, Tri, V3};
-use openecraft_core::parts::{Cutout, Part, PlacedCutout};
-use openecraft_core::model::panel::{FerruleCode, Termination, WireTermination};
-use openecraft_i18n::{tr, tr_const, tr_fmt};
-use std::collections::{HashMap, HashSet};
+use openecraft_core::panel::EnclosureExt;
+
+use openecraft_core::panel::fastening::FasteningExt;
+
+use openecraft_core::geom::{p, P, R};
+
+use openecraft_core::model::{natural_cmp, Project};
+
+use openecraft_core::panel::{doors, DoorLeaf, Enclosure, Face, Fastening, ItemKind, PanelItem, PanelRotation, Sheet};
+
+use openecraft_core::parts::vec3::{add, cross, dot, norm, scale, sub, Tri, V3};
+
+use openecraft_core::parts::{Cutout, Part, PlacedCutout};
+
+use openecraft_core::model::panel::{FerruleCode, Termination, WireTermination};
+
+use openecraft_i18n::{tr, tr_const, tr_fmt};
+
+use std::collections::{HashMap, HashSet};
+
 use std::fmt::Write;
 use openecraft_core::panel::collisions;
 use openecraft_core::analysis::Analysis;
@@ -781,11 +791,11 @@ fn items_without_drilling_data_are_reported() {
     let mut clipped = device(3, Face::Plate);
     clipped.seat_on(&rail);
     prj.layout.enclosures.push(Enclosure { name: "+CAB1".into(), width: 600.0, height: 800.0, items: vec![device(1, Face::Plate), device(2, Face::Door), rail, clipped], ..Default::default() });
-    let found: Vec<String> = problems(&prj).iter().map(|i| i.message()).collect();
+    let found: Vec<String> = openecraft_core::panel::drilling_problems(&prj).iter().map(|i| i.message()).collect();
     assert_eq!(found.len(), 2, "{found:?}");
     assert!(found.iter().any(|m| m.ends_with("-T1")) && found.iter().any(|m| m.ends_with("-T2")), "{found:?}");
     // The maker's holes, or drilled by hand: nothing is assumed any more.
     prj.parts[0].tech_data = "Mounting holes: M4: 5,5; 75,75".into();
     prj.layout.enclosures[0].items[1].not_machined = true;
-    assert!(problems(&prj).is_empty());
+    assert!(openecraft_core::panel::drilling_problems(&prj).is_empty());
 }
