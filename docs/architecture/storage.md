@@ -311,6 +311,10 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
   the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
   save or commit of an older folder only raises its layout.
+- Thirteenth slice (folder layout 31): the label schemes of the mounting layout pages (`Project::panel_label_schemes`,
+  roadmap F16.9) are the kind `panel_label_scheme`, keyed by their names, taken out of the index (`panel_label_schemes`).
+  No earlier version knew them: the first save or commit of an older folder only raises its layout. Older builds refuse a
+  folder of layout 31 by its layout and an archive of it by the archive version 22.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own
