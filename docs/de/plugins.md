@@ -1266,7 +1266,6 @@ ein Seitenmakro wird als neue Seite nach `page` eingefügt (`page` der Antwort).
 den Symboldefinitionen, Betriebsmitteln, Kabeln und Artikeln zurück, die es verwendet,
 ohne das Projekt zu ändern.
 
-
 Ein Makro kann mehrere Darstellungsarten enthalten (`representations`): mehrpolig
 (seine eigenen Elemente, wenn `representation` keine andere Art nennt), einpolig,
 Montageplan (`panel_2d`) und Vorplanung. `insert_macro` platziert die der Seite: die

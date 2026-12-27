@@ -1195,7 +1195,6 @@ inserted as a new page after `page` (the answer's `page`). `make_macro` returns 
 macro of items of a page (`ids`) or of the whole page with the symbol definitions,
 devices, cables and parts it uses, without changing the project.
 
-
 A macro may hold several representation types (`representations`): multi-line (its own
 items unless `representation` names another type), single-line, panel layout
 (`panel_2d`) and pre-planning. `insert_macro` places the one of the page: the

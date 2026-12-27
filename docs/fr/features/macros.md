@@ -126,8 +126,8 @@ macro.
 Des valeurs sans combinaison sont refusées avec celles qui existent, et une valeur qu'une
 seule combinaison laisse ouverte suit : trois socles amènent l'USB. Un jeu de valeurs de la
 macro est un préréglage. Les champs sous *Insérer avec* montrent les paramètres avant les
-espaces réservés, et le configurateur et la préplanification passent leurs valeurs de la
-même façon. La commande `define_macro` (`macro`, avec `parameters`, `combinations`,
+espaces réservés, et le configurateur passe ses valeurs de la
+même façon ; la préplanification prend les valeurs par défaut. La commande `define_macro` (`macro`, avec `parameters`, `combinations`,
 `bindings`, `presets` et `children`) vérifie le tout et renvoie la macro en JSON, à ouvrir
 comme bibliothèque de macros ; une sélection enregistrée sur une telle macro garde ses
 paramètres. OpenECraft 0.1.7 et les versions antérieures les perdent en enregistrant la

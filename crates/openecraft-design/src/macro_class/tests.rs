@@ -292,6 +292,31 @@ fn a_box_keeps_the_values_given_and_is_updated_with_them() {
 }
 
 #[test]
+fn an_update_reaches_a_bound_property_stored_as_a_row_and_leaves_released_pages() {
+    let mut prj = Project::default();
+    let mut lib = MacroLibrary { macros: vec![socket()] };
+    lib.macros[0].bindings.push(bind("x1", "device.rated_current", "outlets"));
+    macro_boxes::place(&mut prj, 0, &lib.macros[0], &values(&[("outlets", "3")]), p(50.0, 50.0)).unwrap();
+    let tag = prj.pages[0].symbols[0].tag.clone();
+    let device = properties::Object::Device(tag.clone());
+    let current = |prj: &Project| properties::stored(prj, &device, "device.rated_current").map(|v| v.into_owned());
+    // As opening a file and an edit by hand do.
+    properties::put(&mut prj, &device, "device.rated_current", "7");
+    assert_eq!(current(&prj).as_deref(), Some("7"));
+    let mut other = prj.pages[0].clone();
+    other.id = prj.new_id();
+    other.macro_boxes.clear();
+    other.symbols[0].id = prj.new_id();
+    other.symbols[0].template = 2;
+    other.locked = true;
+    prj.pages.push(other);
+    lib.macros[0].combinations[1].part = "SO-3V".into();
+    assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 1);
+    assert_eq!(current(&prj).as_deref(), Some("3"));
+    assert_eq!(prj.pages[1].symbols[0].template, 2, "a released page stays");
+}
+
+#[test]
 fn saving_a_box_keeps_the_parameters_and_the_other_variants() {
     for mut m in [with_variant(), Macro { parameters: vec![], combinations: vec![], ..with_variant() }] {
         m.value_sets.push(ValueSet { name: "Hall".into(), ..Default::default() });

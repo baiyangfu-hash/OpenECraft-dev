@@ -1267,7 +1267,6 @@ page après `page` (`page` de la réponse). `make_macro` renvoie la macro d'él�
 page (`ids`) ou de la page entière avec les définitions de symboles, appareils, câbles et
 articles qu'elle utilise, sans modifier le projet.
 
-
 Une macro peut contenir plusieurs types de représentation (`representations`) :
 multifilaire (ses propres éléments si `representation` ne nomme pas un autre type),
 unifilaire, implantation (`panel_2d`) et préplanification. `insert_macro` place celui

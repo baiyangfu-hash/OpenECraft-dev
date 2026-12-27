@@ -111,7 +111,7 @@ chooses the drawing. The part of the combination goes to the device of the macro
 Values without a combination are refused with the ones there are, and a value that only
 one combination leaves open follows: three outlets bring USB. A value set of the macro is a
 preset. The fields below *Insert with* list the parameters before the placeholders, and
-the configurator and pre-planning pass their values the same way. The command
+the configurator passes its values the same way; pre-planning takes the defaults. The command
 `define_macro` (`macro`, with `parameters`, `combinations`, `bindings`, `presets` and
 `children`) checks all of it and returns the macro as JSON, to be opened as a macro
 library; saving a selection over such a macro keeps its parameters. OpenECraft 0.1.7 and

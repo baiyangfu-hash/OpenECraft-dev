@@ -127,7 +127,7 @@ geht an das Betriebsmittel des Makros.
 Werte ohne Kombination werden mit den vorhandenen abgelehnt, und ein Wert, den nur eine
 Kombination offen lässt, folgt: drei Auslässe bringen USB mit. Ein Wertesatz des Makros ist
 eine Voreinstellung. Die Felder unter *Einfügen mit* zeigen die Parameter vor den
-Platzhaltern, und Konfigurator und Vorplanung geben ihre Werte ebenso weiter. Der Befehl
+Platzhaltern, und der Konfigurator gibt seine Werte ebenso weiter; die Vorplanung nimmt die Vorgaben. Der Befehl
 `define_macro` (`macro`, mit `parameters`, `combinations`, `bindings`, `presets` und
 `children`) prüft alles und gibt das Makro als JSON zurück, das als Makrobibliothek
 geöffnet wird; eine über ein solches Makro gespeicherte Auswahl behält seine Parameter.

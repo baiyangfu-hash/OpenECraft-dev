@@ -245,7 +245,7 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
             }
             prj.sync_device_ids();
         }
-        crate::macro_class::update_devices(prj, pi, &ids, at, &content);
+        crate::macro_class::update_devices(prj, pi, &ids, at, &content, held);
         prj.drop_unused_tags(numbering);
         // An auxiliary function stays one beside the main function of its device outside the box.
         let mains: std::collections::BTreeSet<String> = if auxiliary.is_empty() {

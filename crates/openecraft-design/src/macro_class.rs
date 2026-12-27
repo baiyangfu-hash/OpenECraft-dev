@@ -523,7 +523,7 @@ fn set_main_part(device: &mut DeviceData, number: &str, id: u64) -> bool {
 
 /// Gives the devices of a placed macro that is updated what its values give them now: they were there before, and keep
 /// the rest of their own data. `ids` are the items pasted at `at` for `placed`.
-pub(crate) fn update_devices(prj: &mut Project, page: usize, ids: &BTreeSet<u64>, at: crate::geom::P, placed: &Placed) {
+pub(crate) fn update_devices(prj: &mut Project, page: usize, ids: &BTreeSet<u64>, at: crate::geom::P, placed: &Placed, held: &BTreeSet<u64>) {
     let origin = placed.clip.bounds().min;
     for (tag, key) in &placed.given {
         let Some(from) = placed.clip.devices.get(tag.as_str()) else { continue };
@@ -541,17 +541,22 @@ pub(crate) fn update_devices(prj: &mut Project, page: usize, ids: &BTreeSet<u64>
             let number = from.parts.iter().find(|p| p.role.is_main()).map_or("", |p| p.number.as_str());
             let id = prj.new_id();
             if prj.devices.get_mut(&to).is_some_and(|d| set_main_part(d, number, id)) {
-                prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|s| s.tag == to).for_each(|s| s.template = 0);
+                // Released pages and those another user holds stay as they are, the others are not copied.
+                let chosen = |p: &crate::model::Page| !p.locked && !held.contains(&p.id) && p.symbols.iter().any(|s| s.tag == to && s.template != 0);
+                for p in prj.pages.iter_mut().filter(|p| chosen(p)) {
+                    p.symbols.iter_mut().filter(|s| s.tag == to).for_each(|s| s.template = 0);
+                }
             }
             continue;
         }
-        let Some(device) = prj.devices.get_mut(&to) else { continue };
         if key == "device.description" {
-            device.description.clone_from(&from.description);
-        } else if let Some(value) = from.values.get(key) {
-            device.values.insert(key.clone(), value.clone());
+            if let Some(device) = prj.devices.get_mut(&to) {
+                device.description.clone_from(&from.description);
+            }
         } else {
-            device.values.remove(key);
+            // A row of the device would hide the text in its map.
+            let value = properties::map_text(prj, &from.values, key).map(|v| v.into_owned()).unwrap_or_default();
+            properties::put(prj, &properties::Object::Device(to), key, &value);
         }
     }
 }

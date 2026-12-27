@@ -125,7 +125,7 @@ propiedad de un símbolo o texto (`child`, su clave) con una expresión sobre lo
 Los valores sin combinación se rechazan con los que hay, y un valor que una sola combinación
 deja abierto se deduce: tres salidas traen USB. Un conjunto de valores de la macro es un
 preajuste. Los campos bajo *Insertar con* muestran los parámetros antes de los marcadores de
-posición, y el configurador y la planificación previa pasan sus valores del mismo modo. El
+posición, y el configurador pasa sus valores del mismo modo; la planificación previa toma los predeterminados. El
 comando `define_macro` (`macro`, con `parameters`, `combinations`, `bindings`, `presets` y
 `children`) lo comprueba todo y devuelve la macro en JSON, para abrirla como biblioteca de
 macros; una selección guardada sobre una macro así conserva sus parámetros. OpenECraft 0.1.7

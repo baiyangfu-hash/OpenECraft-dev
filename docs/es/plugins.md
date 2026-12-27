@@ -1266,7 +1266,6 @@ colocarla en el editor; una macro de página se inserta como página nueva tras 
 (`ids`) o de la página entera con las definiciones de símbolos, dispositivos, cables y
 artículos que usa, sin cambiar el proyecto.
 
-
 Una macro puede contener varios tipos de representación (`representations`):
 multifilar (sus propios elementos si `representation` no nombra otro tipo), unifilar,
 distribución de montaje (`panel_2d`) y preplanificación. `insert_macro` coloca el de la
