@@ -219,6 +219,60 @@ fn rename_follows_into_the_symbols_of_the_project_and_its_standards() {
 }
 
 #[test]
+fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of_rules() {
+    use crate::model::forms::{FormLayout, ReportForm, ReportScheme};
+    use crate::model::rules::{Check, Condition, Level, Op, RuleSet, Scope};
+    use crate::model::{Page, TextItem};
+    use crate::options::Item;
+    let mut prj = project();
+    define(&mut prj, user("user.site", ObjectClass::Project)).unwrap();
+    let id = Schema::of(&prj).by_name("user.site").unwrap().id;
+    let text = |id: u64, key: &str| TextItem { id, text: format!("Site {{prop:{key}}}, {{{{prop:user.site}}}} {{page}}"), ..Default::default() };
+    let form = |key: &str| {
+        let item = |kind: &str| -> crate::model::forms::FormItem {
+            let mut item = serde_json::json!({ "type": kind, "text": format!("{{prop:{key}}} {{Terminal}}"), "size": 2 });
+            item[if kind == "Text" { "pos" } else { "a" }] = serde_json::json!({ "x": 1, "y": 2 });
+            if kind == "Text" {
+                item["anchor"] = "Left".into();
+            }
+            serde_json::from_value(item).unwrap()
+        };
+        ReportForm { layout: Some(FormLayout { header: vec![item("Text"), item("Qr")], row: vec![item("Text")], ..Default::default() }), ..Default::default() }
+    };
+    let kind: crate::model::ReportId = serde_json::from_value("parts_list".into()).unwrap();
+    let library = |key: &str| crate::model::standards::Library {
+        report_form: [(kind, form(key))].into(),
+        report_scheme: vec![ReportScheme { name: "Compact".into(), kind, form: form(key) }],
+        ..Default::default()
+    };
+    let rules = |key: &str| {
+        let field = format!("prop:{key}");
+        let check = |field: &str| Check::new(Scope::Project, &[(field, Op::NotEmpty, "")], (field, Op::Equals, "x"), Level::Info, "Site");
+        RuleSet { id: "own".into(), checks: vec![check(&field), check("prop:user.site_code"), check("user.site")], ..Default::default() }
+    };
+    let mut page = Page { id: 900, texts: vec![text(901, "user.site"), text(902, "site")], ..prj.pages[0].clone() };
+    page.switched_off.push(crate::options::SwitchedOff { index: 0, item: Item::Text(text(903, "user.site")) });
+    prj.pages.push(page);
+    prj.forms.reports = library("user.site").report_form;
+    prj.forms.schemes = library("user.site").report_scheme;
+    prj.electrical.rule_sets = vec![rules("user.site")];
+    for standard in ["acme", "other"] {
+        prj.standards.libraries.insert(standard.into(), library("user.site"));
+    }
+    rename(&mut prj, id, "user.plant").unwrap();
+    let page = prj.pages.iter().find(|p| p.id == 900).unwrap();
+    assert_eq!(page.texts, [text(901, "user.plant"), text(902, "user.plant")]);
+    let Item::Text(off) = &page.switched_off[0].item else { panic!("a text") };
+    assert_eq!(off.text, text(903, "user.plant").text, "switched off");
+    let new = library("user.plant");
+    assert_eq!((&prj.forms.reports, &prj.forms.schemes), (&new.report_form, &new.report_scheme));
+    assert!(prj.standards.libraries.values().all(|l| *l == new));
+    assert_eq!(prj.electrical.rule_sets, [rules("user.plant")]);
+    let conditions: Vec<&Condition> = prj.electrical.rule_sets[0].checks.iter().map(|c| &c.require).collect();
+    assert_eq!(conditions.iter().map(|c| c.field.as_str()).collect::<Vec<_>>(), ["prop:user.plant", "prop:user.site_code", "user.site"]);
+}
+
+#[test]
 fn a_short_name_that_means_another_property_stays_in_the_placeholders() {
     let mut prj = project();
     define(&mut prj, user("user.site", ObjectClass::Page)).unwrap();
