@@ -90,6 +90,16 @@ del dibujo, contados por estructura y letras identificativas, primero con una li
 y los nuevos. *Conservar los identificadores de cable existentes* numera solo los cables con un
 signo de interrogación en su identificador (`-?W`).
 
+**Elegir artículos de cable…** en *Conexiones › Cables* da a los cables generados (o a todos) un
+artículo: el primero de la lista de preselección con conductores suficientes para las conexiones y los
+conductores de reserva. Un conductor de protección necesita un conductor verde-amarillo, y ningún otro
+se pone en él. Un artículo nunca es más fino que el cable previsto ni para una tensión menor que la de
+sus potenciales; de varias tensiones se toma la más baja que basta. Lo que no se puede comparar por
+falta de datos aparece como *No verificado*. La lista, los conductores de reserva y la tensión de cada
+entrada pertenecen al proyecto; sin lista, todo cable es candidato. *Elegir el artículo solo a mano*
+en el navegador de cables excluye un cable de la selección. *Generar cables…* puede numerar los
+cables y elegir sus artículos en el mismo paso.
+
 ## Definiciones de conexión y de cable
 
 Los textos de los conductores de cable se mantienen automáticamente separados de la

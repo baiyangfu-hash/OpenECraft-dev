@@ -83,6 +83,16 @@ removes them. Cables shown on released pages stay as they are.
 drawing, counted per structure and identifying letters, with a list of old and new tags first. *Keep
 existing cable tags* numbers only the cables whose tag has a question mark (`-?W`).
 
+**Select cable parts…** in *Connections › Cables* gives the generated cables (or all of them) a part:
+the first of the preselection list with enough cores for the connections and the spare cores. A
+protective conductor needs a green-yellow core, and no other conductor is put on one. A part is never
+thinner than the cable planned, nor for a lower voltage than its potentials state; of several
+voltages the lowest that suffices is taken. What cannot be compared because the data is missing is
+listed as *Not verified*. The list, the spare cores and the voltage of each entry belong to the
+project; without a list every cable part is a candidate. *Choose the part by hand only* in the cable
+navigator keeps a cable out of the selection. *Generate cables…* can number the cables and choose
+their parts in the same step.
+
 ## Connection and cable definitions
 
 Cable core labels keep clear of the definition line and their wire automatically.

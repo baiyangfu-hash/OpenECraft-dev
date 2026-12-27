@@ -82,7 +82,7 @@ fn symbol(prj: &Project, at: PinRef) -> &SymbolInst {
 }
 
 /// The connection is a protective conductor: by its potential, its colour or a point named PE.
-fn protective(prj: &Project, c: &Connection) -> bool {
+pub(crate) fn protective(prj: &Project, c: &Connection) -> bool {
     let named = |at: PinRef| symbol(prj, at).pins.get(at.pin).is_some_and(|l| l == "PE");
     [&c.potential, &c.net].iter().any(|n| crate::potentials::is_protective(prj, n)) || is_protective_core(&c.color) || named(c.a) || named(c.b)
 }
