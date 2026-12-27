@@ -147,7 +147,7 @@ impl FileKind for Purpose {
             Purpose::Macros => (tr("Window macros (JSON, EMA, EDZ)"), &["json", "ema", "ems", "edz"]),
             Purpose::PlcTable => ("PLC symbol table (CSV)", &["csv", "txt"]),
             Purpose::Symbols => (tr("Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)"), &["json", "ema", "ems", "edz", "kicad_sym", "esl", "epj", "dxf", "dwg"]),
-            Purpose::Forms => (tr("OpenECraft title blocks and report schemes (JSON)"), &["json"]),
+            Purpose::Forms => (tr("Title blocks and report schemes (JSON, DXF, DWG)"), &["json", "dxf", "dwg"]),
             Purpose::StructureTemplate => (tr("OpenECraft structure template (JSON)"), &["json"]),
             Purpose::PageTemplates => (tr("OpenECraft page templates (JSON)"), &["json"]),
             Purpose::RuleSets => (tr("OpenECraft rule sets (JSON)"), &["json"]),
@@ -324,7 +324,7 @@ fn open_as(name: &str, bytes: &[u8], edit: bool) -> Result<Opened, String> {
         return Ok(Opened { project: loaded.project, conversion: loaded.conversion, archive: false, tracked: None, changed: loaded.changed });
     }
     if !is_split(name) {
-        let (project, conversion) = archive::read_project(bytes)?;
+        let (project, conversion) = archive::read_project(bytes).map_err(|e| archive::with_copies(Path::new(name), e))?;
         return Ok(Opened { project, conversion, archive: archive::is_archive(bytes), tracked: None, changed: Vec::new() });
     }
     if !openecraft_ui::io::has_file_system() {

@@ -449,6 +449,7 @@ Name of the copy	Naam van de kopie
 Name of the plot, e.g. the cadastral parcel	Naam van het perceel, bijv. het kadastrale perceel
 Name of the point, e.g. a survey point	Naam van het punt, bijv. een meetpunt
 Name of the template	Naam van de sjabloon
+Name of the title block	Naam van het titelblok
 Net	Net
 Never	Nooit
 New group	Nieuwe groep
@@ -533,10 +534,12 @@ Not passed	Afgekeurd
 Not rated	Niet beoordeeld
 Not signed	Niet ondertekend
 Not tested	Niet getest
+Not verified	Niet aangetoond
 Note	Opmerking
 Notes	Notities
 Number	Nummer
 Number of cables	Aantal kabels
+Number of devices	Aantal apparaten
 Number of down conductors (0: as many as the class needs for the walls)	Aantal afleidingen (0: zoveel als de klasse voor de muren nodig heeft)
 Number the sections 1, 2, 3 … on every level first	Eerst de secties op elk niveau nummeren met 1, 2, 3 …
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Nummert de apparaataanduidingen per structuur en kenletter in schemavolgorde (pagina, kolom, van boven naar beneden)
@@ -573,6 +576,7 @@ PLC address {} used on several cards: {}	PLC-adres {} op meerdere kaarten gebrui
 PLC address {} used {} times on card {}	PLC-adres {} {} keer op kaart {} gebruikt
 PLC card	PLC-kaart
 PLC channels	PLC-kanalen
+PLC modules of the station	PLC-modules van het station
 PV array	PV-veld
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Verpakkingseenheid
@@ -765,6 +769,7 @@ Saved catalog {}	Catalogus {} opgeslagen
 Saved user {}	Gebruiker {} opgeslagen
 Saved {}	{} opgeslagen
 Scale	Schaal
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Schaal van de tekening: 20 bij 1:20, waarvan het titelblok 20 keer zo groot is getekend (standaard: 1)
 Scenarios	Scenario's
 Schematic	Schema
 Screw	Schroef

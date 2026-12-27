@@ -449,6 +449,7 @@ Name of the copy	Numele copiei
 Name of the plot, e.g. the cadastral parcel	Numele terenului, de ex. parcela cadastrală
 Name of the point, e.g. a survey point	Numele punctului, de ex. un punct geodezic
 Name of the template	Numele șablonului
+Name of the title block	Numele cartușului
 Net	Rețea
 Never	Niciodată
 New group	Grup nou
@@ -533,10 +534,12 @@ Not passed	Respins
 Not rated	Neevaluat
 Not signed	Nesemnat
 Not tested	Neverificat
+Not verified	Neverificat
 Note	Notă
 Notes	Note
 Number	Număr
 Number of cables	Număr de cabluri
+Number of devices	Număr de dispozitive
 Number of down conductors (0: as many as the class needs for the walls)	Numărul conductoarelor de coborâre (0: câte cere clasa pentru pereți)
 Number the sections 1, 2, 3 … on every level first	Numerotează mai întâi secțiunile 1, 2, 3 … pe fiecare nivel
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numerotează identificatorii de dispozitiv pe structură și literă de identificare, în ordinea schemei (pagină, coloană, de sus în jos)
@@ -573,6 +576,7 @@ PLC address {} used on several cards: {}	Adresa PLC {} este folosită pe mai mul
 PLC address {} used {} times on card {}	Adresa PLC {} este folosită de {} ori pe cardul {}
 PLC card	Card PLC
 PLC channels	Canale PLC
+PLC modules of the station	Modulele PLC ale stației
 PV array	Câmp fotovoltaic
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Unitate de ambalare
@@ -765,6 +769,7 @@ Saved catalog {}	Catalogul {} a fost salvat
 Saved user {}	Utilizatorul {} a fost salvat
 Saved {}	S-a salvat {}
 Scale	Scară
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Scara desenului: 20 pentru unul la 1:20, al cărui indicator este desenat de 20 de ori mai mare (implicit: 1)
 Scenarios	Scenarii
 Schematic	Schemă
 Screw	Șurub

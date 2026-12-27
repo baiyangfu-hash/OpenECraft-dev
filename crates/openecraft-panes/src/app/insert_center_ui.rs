@@ -405,8 +405,10 @@ pub fn insert_center_pane(session: &Session, macro_lib: &MacroLibrary, parts_db:
     let mut pick: Option<Pick> = None;
     openecraft_ui::ui_kit::toolbar(ui, |ui| {
         openecraft_ui::ui_kit::row_from_right(ui, |ui| {
-            let r = icons::button(ui, Icon::Dots, tr("Favorites"));
+            let r = icons::button(ui, Icon::Dots, tr("Placing and favorites"));
             egui::Popup::menu(&r).show(|ui| {
+                ui.checkbox(&mut st.center.all_functions, tr("Place all functions of a device")).on_hover_text(tr("After the first symbol of a device each click places its next function (contacts, further poles); Esc ends it"));
+                ui.separator();
                 if ui.button(tr("Export favorites…")).clicked() {
                     out.export = Some(st.center.favorites_json());
                     ui.close();
