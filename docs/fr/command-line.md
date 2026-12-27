@@ -381,8 +381,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   copie antérieure du projet (`--other @file`) possède et que le projet n'a plus : chacun avec
   son ID, son nom et sa page, et avec l'heure (UTC), l'auteur, le client, la session,
   l'interface et la commande de sa suppression d'après `history/`. Ces valeurs sont `null`
-  quand l'historique ne les nomme pas : la ligne a été nettoyée, ou l'objet a disparu sans
-  suppression propre, par exemple quand une option de modèle est désactivée. Les articles, les
+  quand l'historique ne les nomme pas : la ligne a été nettoyée, l'objet a disparu sans
+  suppression propre, par exemple quand une option de modèle est désactivée, ou une étape
+  ultérieure a remplacé le projet ou tous les objets du type. Elles sont aussi `null` pour un
+  bornier, un connecteur ou une carte API retiré alors que son appareil reste. Une page
+  supprimée vaut pour tout ce qu'elle portait : ses éléments ne sont pas listés. `pages_only`
+  vaut `true` pour une révision qui ne garde que ses pages (un brouillon, une révision en
+  revue ou diffusée par une ancienne version) : les appareils, câbles, faisceaux et
+  enveloppes supprimés ne sont alors pas listés. Les articles, les
   potentiels et les classes de liaison n'ont pas d'ID et sont omis. Le point d'accès MCP de
   l'éditeur le propose aussi.
 - **Maintenance du projet :** `compress_project` liste ce que le projet n'utilise plus :
