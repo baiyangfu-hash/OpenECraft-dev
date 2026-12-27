@@ -293,7 +293,6 @@ Deletes a work area	作業領域を削除します
 Deletes symbols, wires, texts and shapes	シンボル、電線、テキスト、図形を削除します
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	構造レベルとその下位のレポートブロックを、生成したページと共に削除します。他のプロジェクトから出力された固定ページは残ります
 Depth in mm	奥行き (mm)
-Device boxes	機器ボックス
 Device description id (empty: from the parts)	デバイス記述 ID (空: 部品から)
 Device description id of the head (list_device_descriptions)	ヘッドのデバイス記述 ID (list_device_descriptions)
 Device group {} already exists	デバイスグループ {} は既に存在します
@@ -504,7 +503,6 @@ Hose number prefix, e.g. H	ホース番号のプレフィックス (例: H)
 Hoses / pipes: length in m	ホース / 配管: 長さ (m)
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	ホース / 配管: 媒体 (compressed_air、vacuum、hydraulic_oil、water、coolant、lubricant、gas、steam、product。空 = プロジェクトの既定値)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	ホース、流体ネットと流体グループ、電気-流体リンク、計装ループ
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	接点イメージの描き方: mirror (接点とその接続ポイント、既定) または cross (a接点とb接点の下に相互参照)
 How far it hangs below the ceiling in mm (0: on the ceiling)	天井からどれだけ下がるか(mm)(0: 天井に付く)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	窓の上端からどこまで下ろすか、0(上げた状態)～1(いっぱいまで下げた状態)
 Hyperlink (URL)	ハイパーリンク (URL)
@@ -663,8 +661,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	プロジェクトテキストのうち翻訳のない行を、ターゲット言語ごとに使用箇所とともに一覧表示します
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	エンクロージャーの取付面を、その面、板、スペーサーとともに一覧表示します
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	盤の取付点 (面、レール、取付板)、機器のレール取付部の基準点、および部品の取り付けに使われた点の組を面上の位置とともに一覧表示します。id を指定するとその部品のすべての基準点と取付点を表示します
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	盤のレールの取付点と機器の基準点の面上の位置、および各機器の取り付けに使われた点の組を一覧表示します
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	ライブラリ項目の番号体系を一覧表示します: 種類、セグメント、ツリーのレベル
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	ライブラリ項目の番号体系を一覧表示します: 種類、セグメント、ツリーのレベル、および番号体系の元となる開いているプロジェクトの規格 (general: プロジェクト自身のもの、null: 同梱)
 Lists the page templates (built-in and the project's own)	ページテンプレート (組み込みとプロジェクト独自のもの) を一覧表示します
 Lists the page types: the built-in ones and those of the project, with their flags	ページタイプを一覧表示します：組み込みとプロジェクトのもの、そのフラグ付き
@@ -828,7 +824,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	ネイ
 Navigators and lists of objects as definitions	定義としてのナビゲーターとオブジェクトの一覧
 New corners of the outline in mm	輪郭の新しい角 (mm)
 New device tag	新しいデバイスタグ
-New identifier	新しい識別子
 New name (the wires of the class keep it)	新しい名前 (クラスの電線はクラスを保持します)
 New name of the title block	表題欄の新しい名前
 New page name	新しいページ名
@@ -913,7 +908,6 @@ Number of the point after which a new point at x, z is added	新しい点を x�
 Number of the point that goes to x, z (1: the start)	x、z に移動する点の番号(1: 始点)
 Number of the point that is taken out	削除する点の番号
 Numbering schemes of the library items and the shipped items in number order	ライブラリ項目の番号体系と、番号順の同梱項目
-Numbers the pages with a start value and step; released pages keep their name	開始値と増分でページに番号を付けます。リリース済みのページは名前を維持します
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	端子台の端子に端子台の順序で 1 … n の番号を付けます。PE などの数字以外の名称はそのまま残ります
 Numbers the wires by the numbering scheme of the project	プロジェクトの番号付けスキームで電線に番号を付けます
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=値、OPTION!=値、OPTION=a|b を & で連結 (空: 常に)
@@ -925,6 +919,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	接続の一方の端、例：-K1:13
 One end, e.g. -K1:A1	一方の端 (例: -K1:A1)
 One row per printed label instead of a count	数量の代わりに印刷するラベルごとに 1 行
+Only a cable duct can be closed or preferred	閉止または優先に設定できるのは配線ダクトだけです
 Only a symbol can be copied under another key, that of a shipped symbol: {}	別のキー（付属シンボルのキー）でコピーできるのはシンボルだけです: {}
 Only devices on these pages (names separated by commas)	これらのページのデバイスのみ (名前をカンマ区切りで指定)
 Only doors and windows open	開くのはドアと窓だけです
@@ -1243,7 +1238,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	ジャンパーの端子の橋絡方法を設定します
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	端末処理が選ばれていない電線端の処理を設定します: フェルール付きか剥き出しか、2本の電線が接続ポイントを共有する場合はツインフェルール
 Sets property values of an object; an empty value removes it	オブジェクトのプロパティ値を設定します。空の値を指定すると削除されます
-Sets the aspects the pages use	ページで使用するアスペクトを設定します
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	英字コードのクラスの新しい機器が受け取るコードを設定します (例: リレー KF、コンタクタ QA)。スキームはプロジェクト独自のものになり、以前に選んだスキームのコードから始まり、プロジェクトテンプレートが引き継ぎます
 Sets the collision class of a panel item (empty: automatic)	盤アイテムの干渉クラスを設定します (空欄: 自動)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	照明計算のため敷地の昼光を設定します: 部屋を照明器具と昼光を合わせて計算する、開けた曇天下の照度と、その場所で1年の昼光時間の半分が達する屋外照度。後者を指定すると、昼光を求める用途の部屋は、その照度で 300 lx になる昼光率を求めます。両方の値とその昼光率を返します

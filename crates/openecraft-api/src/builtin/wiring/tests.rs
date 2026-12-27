@@ -125,8 +125,16 @@ fn cross_reference_settings() {
     assert_eq!(x["contact_image_form"].as_str(), Some("mirror"));
     let x = run(&mut s, "set_cross_references", json!({ "contact_image_form": "cross" })).unwrap();
     assert_eq!(x["contact_image_form"].as_str(), Some("cross"));
-    assert!(run(&mut s, "set_cross_references", json!({ "contact_image_form": "table" })).is_err());
+    assert!(run(&mut s, "set_cross_references", json!({ "contact_image_form": "circle" })).is_err());
     assert_eq!(s.project().unwrap().xref.contact_image_form, openecraft_core::model::ContactImageForm::Cross);
+    let x = run(&mut s, "set_cross_references", json!({ "no_references": "single_line>multi_line, overview > multi_line, single_line>multi_line" })).unwrap();
+    assert_eq!(x["no_references"].as_str(), Some("single_line>multi_line,overview>multi_line"));
+    assert!(run(&mut s, "set_cross_references", json!({ "no_references": "single_line" })).is_err());
+    assert!(run(&mut s, "set_cross_references", json!({ "no_references": "single_line>panel_2d" })).is_err());
+    assert_eq!(run(&mut s, "set_cross_references", json!({ "no_references": "" })).unwrap()["no_references"].as_str(), Some(""));
+    let x = run(&mut s, "set_cross_references", json!({ "parentheses": true, "omit_same_page": true, "prefixes": { "overview": "O/" } })).unwrap();
+    assert_eq!((x["parentheses"].as_bool(), x["omit_same_page"].as_bool(), x["row_first"].as_bool(), x["prefixes"]["overview"].as_str()), (Some(true), Some(true), Some(false), Some("O/")));
+    assert!(run(&mut s, "set_cross_references", json!({ "prefixes": { "cellar": "x" } })).is_err());
 }
 
 #[test]
