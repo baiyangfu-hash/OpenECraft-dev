@@ -155,6 +155,10 @@ et la tension de chaque entrée appartiennent au projet ; sans liste, chaque câ
 *Choisir l'article à la main seulement* dans le navigateur des câbles exclut un câble de la sélection.
 *Générer des câbles…* peut numéroter les câbles et choisir leurs articles dans la même étape.
 
+Le champ de filtre du navigateur des câbles garde les câbles dont le repère, le type, l'article ou la
+description contient le texte. *Choisir la vue* dans le menu du volet (`⋯`) propose *Câbles par structure*,
+*Câbles par type* et *Câbles par article* ; `run_view` affiche les mêmes vues, avec le texte comme entrée `text`.
+
 **Réaffecter les conducteurs** dans le menu contextuel d'un câble du navigateur des câbles place ses
 liaisons sur des conducteurs qui conviennent : un conducteur de protection sur un conducteur de
 protection, un blindage sur un blindage, et une liaison dont le fil ou le potentiel indique une
@@ -484,7 +488,9 @@ recommençant par structure et en gardant les sous-pages (`3.a` ; *Accueil › N
 › Nouvelle sous-page* insère `3.1`, `3.2`, … après la page courante). La forme du nom des sous-pages est un réglage du projet
 (*Gestion des identificateurs de structure › Sous-pages*, `set_subpages`) : minuscules (`3.a`), majuscules (`3.A`), nombres (`3.1`) ou aucune
 sous-page ; sans choix ce sont des nombres, et des lettres dès qu'il y a des sections. Un changement renomme les sous-pages existantes, leur
-ordre et les renvois vers elles restent ; il est refusé tant que deux pages auraient le même nom. Les sections de
+ordre et les renvois vers elles restent ; il est refusé tant que deux pages auraient le même nom. *Longueur minimale des noms de page*, à côté (`set_page_name_length`),
+écrit les noms de page avec des zéros devant : avec 3 caractères, la page `7` se lit `007` dans les rapports, les renvois et les cartouches, `3.a` reste, et la
+page garde son nom `7`. Les sections de
 pages contiennent des pages et des sous-sections comme des répertoires (*Accueil ›
 Nouvelle section*, faites glisser des pages dessus dans le navigateur *Pages*) ; les noms
 des pages portent les numéros de section (`2.3.1`), suivent quand une section est

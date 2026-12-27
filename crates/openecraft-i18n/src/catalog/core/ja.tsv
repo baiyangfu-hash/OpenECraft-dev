@@ -1025,6 +1025,7 @@ Kilowatt	キロワット
 Kilowatt-hour	キロワット時
 Kitchen	キッチン
 LED	LED
+Label schemes of the mounting layouts	取付レイアウトのラベルスキーム
 Labeling file of a scheme (text or XML)	スキームのラベルファイル (テキストまたは XML)
 Labeling scheme (default: the scheme selected in the project)	ラベリングスキーム (既定: プロジェクトで選択されているスキーム)
 Labeling scheme {} comes from standard {}, further down the list than {}	ラベリングスキーム {} は規格 {} からのもので、リストで {} より下にあります
@@ -1035,7 +1036,6 @@ Larger than 20 MB	20 MB を超えています
 Last column of the page	ページの最後の列
 Last edited by	最終編集者
 Last inspection	前回の点検
-Last revision	最終リビジョン
 Latching	保持形
 Latitude is within ±90° and longitude within ±180°	緯度は ±90°、経度は ±180° の範囲です
 Lead time (days)	リードタイム (日)

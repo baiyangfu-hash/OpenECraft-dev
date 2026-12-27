@@ -20,7 +20,7 @@ fn the_places_of_a_potential_are_shown_and_tracked_with_a_click() {
     // Without the time an opening header takes.
     ctx.all_styles_mut(|s| s.animation_time = 0.0);
     let reference = openecraft_core::index::Loc { page: 0, sym_id: symbol, pos: p(100.0, 96.0) }.reference(&session.prj);
-    let draw = &mut |ui: &mut egui::Ui| potentials_pane(&mut session, ui);
+    let draw = &mut |ui: &mut egui::Ui| potentials_pane(&mut session, &[], ui);
     let none = egui::Modifiers::NONE;
     assert_eq!(click(&ctx, "X9 (not defined)", none, draw), Asked::default(), "it opens");
     assert_eq!(click(&ctx, &reference, none, draw), Asked { jump: Some((0, symbol)), ..Default::default() });
@@ -47,7 +47,7 @@ fn the_nets_of_a_potential_are_shown_and_tracked_with_a_click() {
         let points: Vec<String> = net.pins.iter().map(|q| openecraft_core::netlist::pin_designation(&session.prj, *q)).collect();
         [openecraft_core::wirenum::number_of(&session.prj, net), points.join(" – ")].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("  ")
     };
-    let draw = &mut |ui: &mut egui::Ui| potentials_pane(&mut session, ui);
+    let draw = &mut |ui: &mut egui::Ui| potentials_pane(&mut session, &[], ui);
     let none = egui::Modifiers::NONE;
     click(&ctx, "X9 (not defined)", none, draw);
     assert_eq!(click(&ctx, "Nets: 1", none, draw), Asked::default(), "it opens");
@@ -68,14 +68,14 @@ fn passing_the_defaults_on_asks_first_and_is_one_step() {
     let n = potentials::changed_by_defaults(&session.prj, true);
     assert!(n > 0);
     let (switch, none) = ("Pass on through the potentials", egui::Modifiers::NONE);
-    click(&ctx, switch, none, &mut |ui| potentials_pane(&mut session, ui));
+    click(&ctx, switch, none, &mut |ui| potentials_pane(&mut session, &[], ui));
     let rev = session.history.rev;
     assert!(!session.prj.wire_defaults.through_potentials, "it asks first");
-    click(&ctx, &format!("Connections that get other values: {n}"), none, &mut |ui| potentials_pane(&mut session, ui));
-    click(&ctx, "Cancel", none, &mut |ui| potentials_pane(&mut session, ui));
+    click(&ctx, &format!("Connections that get other values: {n}"), none, &mut |ui| potentials_pane(&mut session, &[], ui));
+    click(&ctx, "Cancel", none, &mut |ui| potentials_pane(&mut session, &[], ui));
     assert!(!session.prj.wire_defaults.through_potentials && session.history.rev == rev);
-    click(&ctx, switch, none, &mut |ui| potentials_pane(&mut session, ui));
-    click(&ctx, "Change them", none, &mut |ui| potentials_pane(&mut session, ui));
+    click(&ctx, switch, none, &mut |ui| potentials_pane(&mut session, &[], ui));
+    click(&ctx, "Change them", none, &mut |ui| potentials_pane(&mut session, &[], ui));
     assert!(session.prj.wire_defaults.through_potentials);
     assert_eq!(session.history.rev, rev + 1, "one step");
     session.undo();

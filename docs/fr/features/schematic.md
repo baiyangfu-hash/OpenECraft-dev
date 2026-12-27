@@ -60,6 +60,36 @@ points. Commandes : `add_device_box`, `update_device_box`,
 `add_device_connections` (plusieurs à une distance donnée, désignations données ou
 numérotées à la suite), `update_device_connection`, `list_device_boxes`.
 
+Une boîte n'est pas forcément un rectangle : *Insertion › Boîte d'appareil à coins* dessine son
+contour coin par coin (double-clic, Entrée ou clic droit l'achève), sur la grille. Les points sur
+chacun de ses bords lui appartiennent et partent du bord, ce qui se trouve dans un renfoncement
+du contour est hors de la boîte, et les liaisons peuvent passer par le renfoncement. Une boîte
+sélectionnée a une poignée à chaque coin : les points des deux bords qui bougent vont à la place
+libre de la grille la plus proche sur ceux-ci, leurs fils suivent. Un point dont le bord n'a pas
+de telle place, ou un contour avec d'autres coins, laisse le point où il était : il garde son
+appareil et en montre le repère. Un contour qui se croise lui-même ou n'entoure aucune surface est
+refusé. Tourner une boîte tourne son contour, la mettre en miroir le laisse tel quel, comme pour
+une boîte rectangulaire. La ligne de commande et MCP prennent les coins comme `outline` de
+`add_device_box` et `update_device_box`.
+
+Un point de connexion peut être saisi avec son appareil : `-A1:L` dans son champ
+*Appartient à l'appareil*, ou
+comme désignation de `add_device_connections` et `update_device_connection`, l'affecte à
+l'appareil `-A1` avec la désignation `L`. Le premier deux-points termine le repère, sauf s'il
+existe un appareil dont le repère contient un deux-points. Un texte sans repère d'appareil devant
+le deux-points (`+24V:1`) reste une désignation.
+
+*Textes à l'échelle de la page* dans les propriétés d'une boîte (`scale_texts`) dessine son
+repère, son texte de fonction et ses autres textes à l'échelle de la page sur les pages de
+schéma : à 1 : 2 deux fois plus petits. Sur les autres pages, et pour les boîtes des projets plus
+anciens, ils gardent leur taille. La vérification de lisibilité mesure les textes tels qu'ils
+sont dessinés et signale ceux qui deviennent trop petits.
+
+Une boîte dans une autre est un appareil à part entière. *Imbriqué dans -A1* dans ses propriétés
+(`nested`) place le repère de la plus petite boîte qui l'entoure devant le sien, `-X1` devient
+`-A1-X1`, et le retire à nouveau ; l'appareil est renommé partout, avec les appareils qui y sont
+imbriqués. Renommer ou déplacer ensuite la boîte extérieure laisse le repère intérieur tel quel.
+
 Une boîte peut aussi prolonger un appareil placé ailleurs : donnez-lui le repère de
 l'appareil et choisissez son *Rôle* dans les propriétés (`role` de `add_device_box` et
 `update_device_box`). Une *Extension* ajoute des points de connexion à l'appareil, pour
@@ -233,6 +263,12 @@ seulement si *Réunir les identificateurs qui reçoivent le même texte* est act
 niveaux en dessous suivent (`A1.1` avec `A1`). Un renommage qui donnerait à deux pages un même nom complet est
 refusé et les nomme. Commandes : `replace_in_structure`, `upper_case_structure`, `paste_structure`,
 `rename_structure --levels_below`.
+Le tableau montre à côté d'un identificateur renommé son nom d'origine, celui que le tableau
+a montré en premier. Une description peut avoir plusieurs lignes (Entrée).
+
+**Descriptions en plusieurs langues.** Les descriptions des identificateurs et des codes du type de document sont
+des textes du projet : le dictionnaire (*Données de projet › Langues du projet…*) les liste et les traduit, et un
+export dans une autre langue les écrit dans celle-ci, dans les cartouches et les rapports.
 
 ## Renvois en direct
 
@@ -540,7 +576,10 @@ bornier), alignement à gauche / centré / à droite, un ancrage vertical, retou
 à une largeur fixée, un facteur de largeur des lettres (0,8 : écriture étroite ; dessinée
 ainsi à l'écran et dans les exports SVG, PDF et DXF / DWG), gras / italique / souligné,
 une bordure et un arrière-plan opaque, et un hyperlien
-(Ctrl + clic l'ouvre ; cliquable dans l'export PDF et SVG). Un double-clic sur un texte
+(Ctrl + clic l'ouvre ; cliquable dans l'export PDF et SVG). Un fichier nommé par
+un chemin n'est pas un lien qui s'ouvre ; *Données de projet › Maintenance du projet ›
+Rechercher les fichiers liés* reprend ces fichiers dans le projet, et le lien ouvre alors une
+copie du fichier (un type qui peut exécuter quelque chose est seulement enregistré). Un double-clic sur un texte
 libre le modifie sur la page : Entrée ou un clic à côté garde le texte (une étape
 d'annulation), Maj + Entrée coupe la ligne, Échap le laisse tel qu'il était. Les **textes spéciaux**
 montrent des propriétés du projet et de la page n'importe où sur une page : les

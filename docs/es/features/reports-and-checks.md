@@ -336,8 +336,8 @@ definición – los dispositivos (seguirán otros tipos de objetos) que un filtr
 por la estructura (`structure`), con un dispositivo también bajo sus otras designaciones, por el tipo (`type`) o por
 el valor de un formato como `{"format": "device.location"}`. Sin niveles, la vista es una lista. `leaf` da el título
 de un objeto, `sorts` el orden y `columns` otros textos, todos como formatos; cada una de las `inputs` es un texto
-que conserva los objetos que lo contienen. Hay diecisiete vistas integradas, `devices_by_structure`, `devices_by_type`,
-`pages`, `pages_by_structure`, `connections` (las unidades de numeración de las conexiones, raíz `wire_unit`, a partir del análisis) y las mismas agrupadas, `connections_by_device`, `connections_by_potential`, `connections_by_class`, `connections_by_cable`, `connections_by_page`, `cables`,
+que conserva los objetos que lo contienen. Hay veinte vistas integradas, `devices_by_structure`, `devices_by_type`,
+`pages`, `pages_by_structure`, `connections` (las unidades de numeración de las conexiones, raíz `wire_unit`, a partir del análisis) y las mismas agrupadas, `connections_by_device`, `connections_by_potential`, `connections_by_class`, `connections_by_cable`, `connections_by_page`, `cables`, `cables_by_structure`, `cables_by_type`, `cables_by_part`,
 `messages` (los mensajes de la comprobación, raíz `issue`), `comments` (los comentarios de la revisión, raíz
 `comment`), `plc` (los canales de las tarjetas PLC, colocados y libres, raíz `plc_point`), `terminal_strips` (bornes
 y bornes de reserva, raíz `strip_terminal`), `plugs` (pines y pines sin usar, raíz `plug_contact`) y `unplaced` (lo que aún no tiene símbolo,
@@ -518,6 +518,10 @@ símbolos con un mismo punto de inserción, *Funciones junto al marco de plano* 
 funciones que una referencia cruzada solo puede nombrar por su página. *Marcos de plano, cajetines y esquemas
 de informe de las páginas* (`missing_forms`) avisa de una página que nombra uno que el proyecto no tiene, y
 *Patrones de taladrado de los artículos* (`drilling_patterns`) de patrones sin nombre o con un nombre repetido.
+*Marcadores y columnas de los formularios* (`form_contents`) mira dentro de los propios formularios: nombra los
+marcadores de cajetines, marcos, sello y formularios de informe dibujados que nada rellena, las columnas que un
+formulario o esquema nombra y su informe no tiene, y los dispositivos y cables cuyo esquema propio no tiene
+ningún informe. Los formularios de los informes de un plugin no se juzgan.
 
 **Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, cajetines,
 formularios, esquemas y definiciones de informe, macros 3D, plantillas de página, su tabla de estilos de trazado, tablas de

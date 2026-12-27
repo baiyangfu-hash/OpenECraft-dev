@@ -783,6 +783,8 @@ Foot switch NO	Fotbrytare, slutande
 Foot switch NO (NFPA)	Fotbrytare, slutande (NFPA)
 Force	Kraft
 Fork terminal	Gaffelkabelsko
+Form of the report {}: nothing fills in the placeholder {}	Formulär för rapporten {}: inget fyller i platshållaren {}
+Form of the report {}: the report has no column {}	Formulär för rapporten {}: rapporten har ingen kolumn {}
 Form {}	Form {}
 Format (placeholders)	Format (platshållare)
 Forms documentation	Formulärdokumentation
@@ -1075,6 +1077,7 @@ Kilowatt	Kilowatt
 Kilowatt-hour	Kilowattimme
 Kitchen	Kök
 LED	LED
+Label schemes of the mounting layouts	Etikettscheman för monteringsplaner
 Labeling file of a scheme (text or XML)	Märkfil för ett schema (text eller XML)
 Labeling scheme (default: the scheme selected in the project)	Märkningsschema (standard: det schema som valts i projektet)
 Labeling scheme {} comes from standard {}, further down the list than {}	Märkningsschemat {} kommer från standarden {}, längre ner i listan än {}
@@ -1085,7 +1088,6 @@ Larger than 20 MB	Större än 20 MB
 Last column of the page	Sidans sista kolumn
 Last edited by	Senast redigerad av
 Last inspection	Senaste besiktning
-Last revision	Senaste revision
 Latching	Låsande
 Latitude is within ±90° and longitude within ±180°	Latituden ligger inom ±90° och longituden inom ±180°
 Lead time (days)	Ledtid (dagar)
@@ -1632,6 +1634,7 @@ Pins	Stift
 Pipe	Rörledning
 Piston diameter	Kolvdiameter
 Piston rod diameter	Kolvstångsdiameter
+Placeholders and columns of the forms	Platshållare och kolumner i formulären
 Planned	Planerad
 Plant	Anläggning
 Plant number	Anläggningsnummer
@@ -1643,6 +1646,7 @@ Plate {}	Plåt {}
 Plot frame documentation	Ritningsramdokumentation
 Plot frame of the page	Sidans ritningsram
 Plot frame {} comes from standard {}, further down the list than {}	Ritningsramen {} kommer från standarden {}, längre ner i listan än {}
+Plot frame {}: nothing fills in the placeholder {}	Ritningsram {}: inget fyller i platshållaren {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Kontaktdon med sina artiklar: en givare på M12 och en ventil på M8, en fläkt och dess termostat på GX16- och GX12-kontakter, en summer på en D-sub 9 och en manöverpanel på en flatkabel mellan två IDC-hylsor; kontaktfönstret visar stiftbeläggningen för varje kontakt på dess anslutningssidor med ledarnas färger.
 Plug data of {} without pins	Kontaktdonsdata för {} utan stift
 Plug female socket	Kontaktdon honhylsa
@@ -1975,6 +1979,8 @@ Scenario	Scenario
 Scenario step	Scenariosteg
 Schematic (multi-line)	Kretsschema (flerlinje)
 Schematic A4 portrait	Kretsschema A4 stående
+Scheme {} of the report {}: nothing fills in the placeholder {}	Schema {} för rapporten {}: inget fyller i platshållaren {}
+Scheme {} of the report {}: the report has no column {}	Schema {} för rapporten {}: rapporten har ingen kolumn {}
 Screen fabric, 5 % open	Screentyg, 5 % öppet
 Second	Sekund
 Second end only	Endast andra änden
@@ -2116,6 +2122,7 @@ Square metre	Kvadratmeter
 Square millimetre	Kvadratmillimeter
 Stainless steel	Rostfritt stål
 Stainless steel V4A	Rostfritt stål V4A
+Stamp: nothing fills in the placeholder {}	Stämpel: inget fyller i platshållaren {}
 Star	Stjärna
 Star contactor	Stjärnkontaktor
 Star time	Tid i stjärnkoppling
@@ -2493,6 +2500,7 @@ Timer coil, on-delay	Tidrelässpole, tillslagsfördröjd
 Timer relay coil, off-delay	Tidreläspole, frånslagsfördröjd
 Timer relay coil, on-delay	Tidreläspole, tillslagsfördröjd
 Title block {} comes from standard {}, further down the list than {}	Namnrutan {} kommer från standarden {}, längre ner i listan än {}
+Title block {}: nothing fills in the placeholder {}	Titelfält {}: inget fyller i platshållaren {}
 Title blocks and report forms	Namnrutor och rapportformulär
 To order	Att beställa
 To the left	Åt vänster
@@ -3043,6 +3051,7 @@ yellow	gul
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: ingen bygelartikel för bygel {} (tekniska data Jumper för plintartikeln)
 {}: no light	{}: inget ljus
 {}: no part assigned	{}: ingen artikel tilldelad
+{}: no report has a scheme {}, so its pages take that of the report block	{}: ingen rapport har ett schema {}, så sidorna tar rapportblockets
 {}: no service space of {} mm in front of {} (the door is too close)	{}: inget serviceutrymme på {} mm framför {} (dörren är för nära)
 {}: none for this cross-section	{}: ingen för denna area
 {}: not in the single-line diagram	{}: inte i enlinjeschemat

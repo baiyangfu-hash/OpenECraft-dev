@@ -301,9 +301,9 @@ and Excel keep the plain rows.
 (other kinds of objects follow) that a filter keeps, grouped level by level: by `structure`, with a device also
 below its further designations, by `type`, or by the value of a format such as `{"format": "device.location"}`.
 Without levels the view is a list. `leaf` gives the title of an object, `sorts` the order and `columns` further
-texts, all as formats; each of the `inputs` is a text that keeps the objects containing it. Seventeen views are
+texts, all as formats; each of the `inputs` is a text that keeps the objects containing it. Twenty views are
 built in, `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (the numbering units of the connections, root
-`wire_unit`, made from the analysis) and the same grouped, `connections_by_device`, `connections_by_potential`, `connections_by_class`, `connections_by_cable`, `connections_by_page`, `cables`, `messages` (the messages of the check, root `issue`), `comments`
+`wire_unit`, made from the analysis) and the same grouped, `connections_by_device`, `connections_by_potential`, `connections_by_class`, `connections_by_cable`, `connections_by_page`, `cables`, `cables_by_structure`, `cables_by_type`, `cables_by_part`, `messages` (the messages of the check, root `issue`), `comments`
 (the comments of the review, root `comment`), `plc` (the channels of the PLC cards, placed and free, root
 `plc_point`), `terminal_strips` (terminals and spare terminals, root `strip_terminal`), `plugs` (pins and unused
 pins, root `plug_contact`) and `unplaced` (what no symbol stands for yet, root `unplaced`), and plugins can bring more. `define_view` stores a view in
@@ -473,7 +473,11 @@ two symbols with one insertion point, *Functions beside the plot frame* (`beside
 functions a cross reference can only name by their page. *Plot frames, title blocks and report
 schemes of the pages* (`missing_forms`) warns about a page that names one the project does not have,
 and *Drilling patterns of the parts* (`drilling_patterns`) about patterns without a name or with
-one name twice.
+one name twice. *Placeholders and columns of the forms* (`form_contents`) looks into the forms
+themselves: it lists the placeholders of title blocks, plot frames, the stamp and drawn report forms
+that nothing fills in, the columns a report form or scheme names and its report does not have, and
+the devices and cables whose own report scheme no report has. Forms of reports a plugin makes are
+not judged.
 
 **Standards** (check `standards`): a project can look its plot frames, title blocks, report
 forms, report schemes, report definitions, 3D macros, page templates, plot style table, global replacement tables, labeling schemes, import

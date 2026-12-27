@@ -335,9 +335,9 @@ d'objets sous forme de définition – les appareils (d'autres types d'objets su
 niveau par niveau : selon la structure (`structure`), un appareil figurant aussi sous ses autres désignations, selon
 le type (`type`) ou selon la valeur d'un format comme `{"format": "device.location"}`. Sans niveaux, la vue est une
 liste. `leaf` donne le titre d'un objet, `sorts` l'ordre et `columns` d'autres textes, tous sous forme de formats ;
-chacune des `inputs` est un texte qui garde les objets qui le contiennent. Dix-sept vues sont intégrées,
+chacune des `inputs` est un texte qui garde les objets qui le contiennent. Vingt vues sont intégrées,
 `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (les unités de numérotation des liaisons, racine
-`wire_unit`, issues de l'analyse) et les mêmes groupées, `connections_by_device`, `connections_by_potential`, `connections_by_class`, `connections_by_cable`, `connections_by_page`, `cables`, `messages` (les messages de la vérification, racine `issue`),
+`wire_unit`, issues de l'analyse) et les mêmes groupées, `connections_by_device`, `connections_by_potential`, `connections_by_class`, `connections_by_cable`, `connections_by_page`, `cables`, `cables_by_structure`, `cables_by_type`, `cables_by_part`, `messages` (les messages de la vérification, racine `issue`),
 `comments` (les commentaires de la revue, racine `comment`), `plc` (les canaux des cartes API, placés et libres,
 racine `plc_point`), `terminal_strips` (bornes et bornes de réserve, racine `strip_terminal`), `plugs` (broches et
 broches inutilisées, racine `plug_contact`) et `unplaced` (ce qui n'a pas encore de symbole, racine `unplaced`), et les plugins peuvent en apporter d'autres. `define_view` enregistre
@@ -520,7 +520,11 @@ sans points de connexion. *Symboles superposés* (`stacked_symbols`) trouve deux
 d'insertion, *Fonctions à côté du cadre de plan* (`beside_the_frame`) les fonctions qu'un renvoi ne peut
 nommer que par leur page. *Cadres de plan, cartouches et schémas de rapport des pages* (`missing_forms`)
 avertit d'une page qui en nomme un que le projet n'a pas, et *Plans de perçage des articles*
-(`drilling_patterns`) des plans sans nom ou dont le nom apparaît deux fois.
+(`drilling_patterns`) des plans sans nom ou dont le nom apparaît deux fois. *Espaces réservés et colonnes des
+formulaires* (`form_contents`) regarde dans les formulaires eux-mêmes : la vérification nomme les espaces
+réservés des cartouches, des cadres, du tampon et des formulaires de rapport dessinés que rien ne remplit, les
+colonnes qu'un formulaire ou un schéma nomme et que son rapport n'a pas, et les appareils et câbles dont
+aucun rapport n'a le schéma propre. Les formulaires des rapports d'un plugin ne sont pas jugés.
 
 **Normes** (vérification `standards`) : un projet peut chercher ses cadres, cartouches,
 formulaires, schémas et définitions de rapport, macros 3D, modèles de page, sa table de styles de tracé, ses tables de

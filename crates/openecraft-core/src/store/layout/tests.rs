@@ -4311,7 +4311,7 @@ fn a_standard_another_program_added_stays_named_in_the_manifest() {
 }
 
 /// `layout_30.json` holds the files of a folder master wrote (#1893), with comparison schemes and symbols both in
-/// General and in the standard IEC: the folder and the archive of them open with the same meaning, and a save changes nothing.
+/// General and in the standard IEC: the folder and the archive of them open with the same meaning, and a save only raises its layout.
 #[test]
 fn a_folder_of_layout_30_opens_with_its_comparison_schemes_and_symbols_of_standards() {
     let files: BTreeMap<String, String> = serde_json::from_str(include_str!("tests/layout_30.json")).unwrap();
@@ -4323,7 +4323,7 @@ fn a_folder_of_layout_30_opens_with_its_comparison_schemes_and_symbols_of_standa
         fs.write(&path, text.as_bytes()).unwrap();
     }
     let folder = ProjectFolder::open_in(&fs, &dir.join("Plant.oecproj")).unwrap();
-    assert_eq!((folder.manifest.layout, FOLDER_LAYOUT, archive::ARCHIVE_VERSION), (30, 30, 21));
+    assert_eq!((folder.manifest.layout, FOLDER_LAYOUT, archive::ARCHIVE_VERSION), (30, 31, 22));
     let read = folder.load().unwrap().project;
     let check = |prj: &Project| {
         let schemes = |list: &[crate::model::comparison::ComparisonScheme]| list.iter().map(|s| (s.name.clone(), s.kinds.len(), s.kinds[0].added_removed)).collect::<Vec<_>>();
@@ -4336,9 +4336,13 @@ fn a_folder_of_layout_30_opens_with_its_comparison_schemes_and_symbols_of_standa
         assert_eq!(symbols(&iec.symbol), [("user:acme".to_string(), "Acme lamp".to_string())]);
     };
     check(&read);
-    assert_eq!(folder.save(&read).unwrap().changed, 0);
+    folder.save(&read).unwrap();
     let saved = memory_files(&fs, &dir);
-    assert!(files.iter().all(|(rel, text)| saved[rel] == text.as_bytes()) && saved.len() == files.len());
+    let differ: Vec<_> = files.iter().filter(|(rel, text)| saved.get(*rel).is_none_or(|s| s != text.as_bytes())).map(|(rel, _)| rel.as_str()).collect();
+    assert_eq!((differ, saved.len()), (vec!["Plant.oecproj"], files.len()));
+    let folder = ProjectFolder::open_in(&fs, &dir.join("Plant.oecproj")).unwrap();
+    assert_eq!(folder.manifest.layout, FOLDER_LAYOUT);
+    check(&folder.load().unwrap().project);
     let bytes = folder.archive_with(&read, &ArchiveOptions::default(), Vec::new()).unwrap();
     check(&archive::read_project(&bytes).unwrap().0);
 }
