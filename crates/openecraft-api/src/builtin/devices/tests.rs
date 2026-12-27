@@ -914,3 +914,26 @@ fn a_placed_part_brings_its_required_accessories_and_offers_the_others() {
     run(&mut s, "remove_part_accessory", json!({ "part": "T.K1", "accessory": list })).unwrap();
     assert_eq!(s.project().unwrap().devices[&tag].parts.len(), 3, "the device keeps its accessories");
 }
+
+/// Roadmap F13.4: each command is one step of typed ops, and undo takes the placed device with its accessories back.
+#[test]
+fn the_accessory_commands_make_typed_steps_that_undo() {
+    use crate::builtin::step_testing::Chain;
+    use parts::{FnKind, FunctionTemplate, Part};
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.parts.push(Part { number: "T.K1".into(), functions: vec![FunctionTemplate::new(FnKind::Coil, "A1 A2")], ..Default::default() });
+    prj.parts.extend(["T.A", "T.B"].map(|n| Part { number: n.into(), accessory: true, ..Default::default() }));
+    let mut c = Chain::new(prj);
+    c.step("set_accessory_list", json!({ "name": "Contacts", "parts": ["T.A"] }));
+    let list = c.prj.parts.iter().find(|p| p.is_accessory_list()).unwrap().number.clone();
+    c.step("set_accessory_list", json!({ "list": list, "complete": true }));
+    c.step("set_part_accessory", json!({ "part": "T.K1", "accessory": list, "required": true }));
+    let had: Vec<String> = c.prj.devices.keys().cloned().collect();
+    c.step("place_part", json!({ "page": "2", "part": "T.K1", "x": 60, "y": 60 }));
+    let tag = c.prj.devices.keys().find(|t| !had.contains(t)).unwrap().clone();
+    assert_eq!(c.prj.devices[&tag].parts.iter().map(|r| r.number.as_str()).collect::<Vec<_>>(), ["T.K1", "T.A"]);
+    c.step("set_accessory_list", json!({ "list": list, "parts": ["T.A", "T.B"] }));
+    c.step("add_accessory", json!({ "tag": tag, "part": list }));
+    assert_eq!(c.prj.devices[&tag].parts.last().unwrap().number, "T.B");
+    c.step("remove_part_accessory", json!({ "part": "T.K1", "accessory": list }));
+}

@@ -68,7 +68,9 @@ used, so a large database opens quickly.
   selection lists both beside the part. An **accessory list** (*New accessory list*) is a named record
   in the parts tree that holds accessories with their quantities and that many parts refer to, so it is
   edited once. A required list with *Insert the list complete* brings all its accessories, any other
-  required list asks for one of them, and choosing the list adds all of them. An accessory and an
+  required list asks for one of them, and choosing the list adds all of them. Required accessories
+  are added for the quantity the part has when it is placed or chosen; a later change of the quantity
+  leaves them. An accessory and an
   accessory list cannot have accessories of their own. Command line / MCP:
   `list_accessories`, `add_accessory`, `add_accessories`, `list_accessory_lists`,
   `set_accessory_list`, `set_part_accessory`, `remove_part_accessory`; parts server: `GET /parts/{number}/accessories`;

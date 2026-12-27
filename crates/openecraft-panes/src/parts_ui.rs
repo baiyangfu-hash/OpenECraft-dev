@@ -102,6 +102,8 @@ pub struct PendingDrop {
     pub number: String,
     pub page: u64,
     pub at: openecraft_core::geom::P,
+    /// The accessories asked for last ([`parts::unknown_accessories`]): not asked again when the server lacks them.
+    pub asked: Vec<String>,
 }
 
 /// Id of the part selection window.
@@ -126,13 +128,14 @@ pub struct Choice {
 
 /// The accessories of the marked part `part` in the part selection: the required ones, which come with it, and the
 /// optional ones to choose, an accessory list as a whole or one by one.
-fn offered_accessories(ui: &mut egui::Ui, prj: &Project, db: &PartsDb, part: &Part, chosen: &mut std::collections::BTreeSet<String>) {
+fn offered_accessories(ui: &mut egui::Ui, prj: &Project, db: &PartsDb, tag: &str, part: &Part, chosen: &mut std::collections::BTreeSet<String>) {
     let part = parts::find_part(prj, Some(db), &part.number).map_or_else(|| part.clone(), std::borrow::Cow::into_owned);
     let offered = parts::accessories_offered(prj, Some(db), &part);
     if offered.is_empty() {
         return;
     }
-    let adds = parts::adds_required_accessories(prj);
+    // A further unit of a part the device has brings none.
+    let adds = parts::adds_required_accessories(prj) && parts::main_row(prj, tag, &part.number).is_none();
     // The accessories of a required list that is inserted complete come with it.
     let complete = |p: &Part| part.required_accessories.contains(&p.number) && p.accessory_list == parts::AccessoryList::Complete;
     let within: Vec<&str> = offered.iter().filter(|p| complete(p)).flat_map(|l| l.components.iter().map(|c| c.number.as_str())).collect();
@@ -840,7 +843,7 @@ impl PartsUi {
                         match self.sel_part.as_ref().and_then(|n| all.iter().copied().find(|p| &p.number == n)) {
                             Some(p) => {
                                 if replace.is_none() {
-                                    offered_accessories(ui, prj, db, p, &mut self.sel_accessories.1);
+                                    offered_accessories(ui, prj, db, &tag, p, &mut self.sel_accessories.1);
                                 }
                                 pe::part_summary(ui, p);
                             }

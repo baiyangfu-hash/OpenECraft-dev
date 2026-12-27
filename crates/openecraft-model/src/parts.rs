@@ -268,7 +268,7 @@ pub fn assign_placed_part(prj: &mut Project, db: &PartsDb, sym: &str, tag: &str,
 }
 
 /// The row of device `tag` that is a part `number` of its own, no accessory of another.
-fn main_row(prj: &Project, tag: &str, number: &str) -> Option<u64> {
+pub fn main_row(prj: &Project, tag: &str, number: &str) -> Option<u64> {
     prj.devices.get(tag)?.parts.iter().find(|r| r.number == number && !r.total && r.role != PartRole::Accessory).map(|r| r.id)
 }
 

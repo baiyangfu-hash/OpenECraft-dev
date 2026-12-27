@@ -38,7 +38,7 @@ pub struct MissingAccessory {
 
 /// The required accessories the parts of a device lack (roadmap 2.22), in the order of the rows. One is
 /// present when an accessory row of it accompanies the part. Of a list inserted complete each accessory is
-/// required, of a list to choose from any one.
+/// required, of a list to choose from any one. The counts are for all units of the part's row.
 pub fn missing_required_accessories(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<MissingAccessory> {
     let Some(device) = prj.devices.get(tag) else { return Vec::new() };
     let mut out: Vec<MissingAccessory> = Vec::new();
@@ -57,7 +57,7 @@ pub fn missing_required_accessories(prj: &Project, db: Option<&PartsDb>, tag: &s
             };
             for (number, count, choose) in lacks {
                 if !out.iter().any(|m| m.of == r.id && m.number == number) {
-                    out.push(MissingAccessory { of: r.id, number, count, choose });
+                    out.push(MissingAccessory { of: r.id, number, count: count.saturating_mul(r.count.max(1)), choose });
                 }
             }
         }
@@ -107,6 +107,23 @@ pub(super) fn bring_required(prj: &mut Project, db: &PartsDb, tag: &str, number:
     if let Some(row) = main_row(prj, tag, number) {
         add_required_accessories(prj, db, tag, Some(row));
     }
+}
+
+/// The numbers the part `number` needs to bring its accessories that neither the project, the database nor the
+/// catalog has: its required accessories, its accessory lists and the accessories in them.
+pub fn unknown_accessories(prj: &Project, db: &PartsDb, number: &str) -> Vec<String> {
+    let Some(part) = find_part(prj, Some(db), number) else { return Vec::new() };
+    let mut out: Vec<String> = Vec::new();
+    for n in part.required_accessories.iter().chain(part.accessories.iter().filter(|n| n.starts_with(accessory::LIST_KEY))) {
+        match stored_part(prj, Some(db), n) {
+            None => out.push(n.clone()),
+            Some(l) if l.is_accessory_list() => out.extend(accessory::list_positions(l).filter(|(n, _)| stored_part(prj, Some(db), n).is_none()).map(|(n, _)| n.to_string())),
+            Some(_) => {}
+        }
+    }
+    out.sort();
+    out.dedup();
+    out
 }
 
 /// The accessories of `part` that can be chosen with it, before it is on a device: its accessory lists,

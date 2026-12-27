@@ -78,7 +78,9 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   **Zubehörliste** (*Neue Zubehörliste*) ist ein benannter Datensatz im Artikelbaum, der Zubehör mit
   Mengen enthält und auf den viele Artikel verweisen, sodass sie einmal bearbeitet wird. Eine
   erforderliche Liste mit *Liste komplett einfügen* bringt ihr gesamtes Zubehör mit, jede andere
-  erforderliche Liste verlangt eines davon, und die Wahl der Liste fügt alles hinzu. Ein Zubehör und
+  erforderliche Liste verlangt eines davon, und die Wahl der Liste fügt alles hinzu. Erforderliches
+  Zubehör wird für die Menge hinzugefügt, die der Artikel beim Platzieren oder Wählen hat; eine spätere
+  Änderung der Menge lässt es unverändert. Ein Zubehör und
   eine Zubehörliste können kein eigenes Zubehör haben. Befehlszeile / MCP:
   `list_accessories`, `add_accessory`, `add_accessories`, `list_accessory_lists`,
   `set_accessory_list`, `set_part_accessory`, `remove_part_accessory`; Artikelserver: `GET /parts/{number}/accessories`;

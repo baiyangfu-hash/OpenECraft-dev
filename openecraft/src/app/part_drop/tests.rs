@@ -189,3 +189,21 @@ fn a_placed_part_brings_the_accessories_the_command_line_brings() {
     let other = &commanded.devices[tag].parts;
     assert_eq!(other.iter().map(|r| (r.number.clone(), r.count, r.role, other.iter().position(|o| o.id == r.accessory_of))).collect::<Vec<_>>(), edited);
 }
+
+/// Roadmap F13.4: a part from the parts server waits for the accessories it requires, which are asked for once.
+#[test]
+fn a_downloaded_part_is_placed_once_its_accessories_were_asked_for() {
+    let (mut app, number) = app();
+    let mut main = app.parts_db.get(&number).unwrap().clone();
+    (main.number, main.required_accessories) = ("T.MAIN".into(), vec!["T.GONE".into()]);
+    app.parts_db.upsert(main);
+    let pending = PendingDrop { number: "T.MAIN".into(), page: page(&app).1, at: p(120.0, 80.0), asked: Vec::new() };
+    let ctx = egui::Context::default();
+    // The server answered and has no such accessory: the part is placed, the check reports what it lacks.
+    app.pending_drop = Some(PendingDrop { asked: vec!["T.GONE".into()], ..pending.clone() });
+    one_step(&mut app, |app| app.finish_part_drop(&ctx));
+    assert_eq!(app.pending_drop, None);
+    app.pending_drop = Some(pending.clone());
+    no_step(&mut app, |app| app.finish_part_drop(&ctx));
+    assert_eq!(app.pending_drop, Some(PendingDrop { asked: vec!["T.GONE".into()], ..pending }));
+}

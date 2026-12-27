@@ -722,7 +722,8 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             egui::Grid::new("pg").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                 ui.label(tr("Part number"));
                 ui.vertical(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut part.number).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace));
+                    // The key of an accessory list is what the parts refer to: only its name is edited.
+                    ui.add_enabled(!part.is_accessory_list(), egui::TextEdit::singleline(&mut part.number).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace));
                     if duplicate {
                         ui.colored_label(Color32::from_rgb(220, 60, 60), tr("Part number already exists"));
                     }
@@ -1952,7 +1953,7 @@ pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
                 (tr("Price"), if p.price > 0.0 { format!("{} {} / {} {}", openecraft_i18n::decimal(p.price.into(), 2), p.currency, p.price_unit, quantity_unit(&p.quantity_unit)) } else { String::new() }),
                 (tr("Dimensions"), if p.width > 0.0 || p.height > 0.0 || p.depth > 0.0 { tr_fmt!("{} × {} × {} mm", p.width, p.height, p.depth) } else { String::new() }),
                 (tr("Functions"), p.template_summary()),
-                (tr("Accessories"), p.accessories.join(", ")),
+                (tr("Accessories"), p.accessories.iter().filter(|n| !n.starts_with(openecraft_parts::accessory::LIST_KEY)).cloned().collect::<Vec<_>>().join(", ")),
                 (tr("Fits"), p.fits.join(", ")),
                 (tr("Lifecycle"), if p.lifecycle.is_active() { String::new() } else { tr(p.lifecycle.title()).to_string() }),
                 (tr("Successor"), p.successor.clone()),

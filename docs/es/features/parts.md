@@ -81,7 +81,9 @@ rápido.
   **lista de accesorios** (*Nueva lista de accesorios*) es un registro con nombre en el árbol de
   artículos que contiene accesorios con sus cantidades y al que remiten varios artículos, de modo que
   se edita una sola vez. Una lista requerida con *Insertar la lista completa* trae todos sus
-  accesorios, cualquier otra lista requerida pide uno de ellos, y elegir la lista los añade todos. Un
+  accesorios, cualquier otra lista requerida pide uno de ellos, y elegir la lista los añade todos. Los
+  accesorios obligatorios se añaden para la cantidad que tiene el artículo al colocarlo o elegirlo; un
+  cambio posterior de la cantidad no los modifica. Un
   accesorio y una lista de accesorios no pueden tener accesorios propios. Línea
   de comandos / MCP: `list_accessories`, `add_accessory`, `add_accessories`, `list_accessory_lists`,
   `set_accessory_list`, `set_part_accessory`, `remove_part_accessory`; servidor de artículos:
