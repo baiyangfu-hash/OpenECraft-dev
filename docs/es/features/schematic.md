@@ -251,6 +251,15 @@ ubicación marcada, la página 3 de `=F1+MC` es `=F1/3` en las referencias cruza
 página. Mientras dos páginas tuvieran entonces un mismo nombre completo, el cambio se rechaza y las nombra, diez como
 máximo. Comando: `set_structure_aspects --describing`.
 
+**Qué aspectos nombran un dispositivo.** *Identificadores de los equipos* en la gestión de la estructura indica, para
+los dispositivos generales, las regletas de bornes, los cables y las cajas de dispositivo, qué hace cada aspecto: uno
+*Identificativo* forma parte del identificador, uno *Descriptivo* no y es el del lugar del dispositivo, y uno *No
+disponible* no lo tienen los dispositivos. Si la ubicación describe las regletas, `=F1+MC-X1` pasa a ser `=F1-X1` y las
+regletas nuevas se nombran igual; su propiedad Ubicación sigue diciendo `MC`. Los dispositivos cambian de nombre en un
+paso. Mientras dos tuvieran entonces un mismo identificador, o cambiara una página liberada, se rechaza. La
+comprobación *Aspectos de los identificadores de los equipos* encuentra los que llegaron de otro modo. Comando:
+`set_device_scheme`.
+
 **Varios identificadores a la vez.** *Editar varios identificadores* en la gestión de la estructura reemplaza un
 texto en los identificadores y sus descripciones, pasa los identificadores a mayúsculas o define las filas
 copiadas de una hoja de cálculo (identificador, descripción). Antes muestra lo que cambia; un carácter no
