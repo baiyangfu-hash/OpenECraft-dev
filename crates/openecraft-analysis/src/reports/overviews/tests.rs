@@ -33,7 +33,7 @@ fn the_parts_list_has_the_lines_the_bill_of_materials_sums() {
 fn the_parts_list_shows_the_components_of_an_assembly_below_it() {
     use openecraft_core::parts::{Component, PartRef};
     let mut prj = demo_project();
-    prj.parts.push(Part { number: "SET".into(), supplier: "Shop".into(), components: vec![Component { number: "SCREW".into(), quantity: 4.0, ..Default::default() }], ..Default::default() });
+    prj.parts.push(Part { number: "SET".into(), supplier: "Shop".into(), components: vec![Component { number: "SCREW".into(), quantity: 4.0 }], ..Default::default() });
     let tag = prj.devices.keys().next().unwrap().clone();
     prj.devices.get_mut(&tag).unwrap().parts = vec![PartRef { number: "SET".into(), count: 2, ..Default::default() }];
     let t = report(&prj, ReportKind::DevicePartsList);
