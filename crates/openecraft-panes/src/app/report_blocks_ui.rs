@@ -332,9 +332,9 @@ fn numbering_ui(ui: &mut egui::Ui, numbering: &mut Option<report_blocks::BlockNu
         let Some(n) = numbering else { return };
         ui.horizontal(|ui| {
             ui.label(tr("Offset"));
-            ui.add(egui::DragValue::new(&mut n.offset).range(1..=10_000)).on_hover_text(tr("Distance from the last page before the block; 1: the next number"));
+            ui.add(egui::DragValue::new(&mut n.offset).range(1..=10_000).clamp_existing_to_range(false)).on_hover_text(tr("Distance from the last page before the block; 1: the next number"));
             ui.label(tr("Next multiple of"));
-            ui.add(egui::DragValue::new(&mut n.round).range(0..=10_000)).on_hover_text(tr("Page 47 and an offset of 10 give 60 for 10; 0: any number"));
+            ui.add(egui::DragValue::new(&mut n.round).range(0..=10_000).clamp_existing_to_range(false)).on_hover_text(tr("Page 47 and an offset of 10 give 60 for 10; 0: any number"));
         });
         ui.checkbox(&mut n.every_group, tr("Offset for every group"));
         ui.checkbox(&mut n.subpages, tr("Further pages of a group as subpages (60.1, 60.2)"));

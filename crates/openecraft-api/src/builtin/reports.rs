@@ -73,7 +73,7 @@ impl Plugin for ReportBlocks {
                 optional("section", Kind::Str, tr_const!("Section of the generated pages (list_sections); empty: the section of the block's first page")),
                 optional("description", Kind::Str, tr_const!("Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group")),
                 optional("own_structure", Kind::Bool, tr_const!("The pages of a group take the function and location of its device tag instead of those of the block")),
-                optional("numbering", Kind::Object, tr_const!("Numbers the pages with every generation: offset (from the page before the block, 1: the next number), round (the next multiple of this number), every_group (offset and rounding for every group), subpages (further pages of a group as 60.1, 60.2); false: the pages keep their names")),
+                optional("numbering", Kind::Object, tr_const!("Numbers the pages with every generation: offset (from the page before the block, 1: the next number), round (the next multiple of this number), every_group (offset and rounding for every group), subpages (further pages of a group as 60.1, 60.2); on false: the pages keep their names")),
                 optional("frozen", Kind::Bool, tr_const!("The block is not generated again and its pages keep the content they show now; false: they follow the report again")),
             ],
             move |c, a| set_report_block(c, a, &current(&r)),
@@ -437,12 +437,12 @@ fn set_report_block(ctx: &mut Ctx, a: &Args, list: &ReportList) -> Result<Value,
     })
 }
 
-/// The numbering a caller gives: an object with some of its values, true for the defaults, false for none.
+/// The numbering a caller gives: an object with some of its values, `on` false for none.
 fn numbering(v: &Value) -> Result<Option<BlockNumbering>, String> {
     match v {
-        Value::Null | Value::Bool(false) => Ok(None),
-        Value::Bool(true) => Ok(Some(BlockNumbering::default())),
-        Value::Object(o) if o.keys().all(|k| ["offset", "round", "every_group", "subpages"].contains(&k.as_str())) => serde_json::from_value(v.clone()).map(Some).map_err(|e| tr_fmt!("Invalid page numbering: {}", e)),
+        Value::Null => Ok(None),
+        Value::Object(o) if o.get("on").is_some_and(|on| on == false) => Ok(None),
+        Value::Object(o) if o.keys().all(|k| ["on", "offset", "round", "every_group", "subpages"].contains(&k.as_str())) => serde_json::from_value(v.clone()).map(Some).map_err(|e| tr_fmt!("Invalid page numbering: {}", e)),
         _ => Err(tr_fmt!("Invalid page numbering: {}", v)),
     }
 }
