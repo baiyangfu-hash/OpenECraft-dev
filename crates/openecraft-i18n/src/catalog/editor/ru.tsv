@@ -2,6 +2,7 @@
    |  Potential {}	   |  Потенциал {}
   (built-in)	  (встроенный)
 (as the room)	(как у помещения)
+(automatic)	(автоматически)
 (choose a part)	(выберите изделие)
 (choose)	(выберите)
 (custom size)	(пользовательский размер)
@@ -312,6 +313,7 @@ Assign to harness	Назначить жгуту
 Assign wires: select them in the schematic › Assign to cable.	Назначение проводов: выберите их на схеме › Назначить кабелю.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Асинхронные двигатели в сети увеличивают максимальный ток короткого замыкания (IEC 60909-0)
 At a moment	В момент времени
+At least	Не менее
 At least, mm (0: any)	Не менее, мм (0: любое)
 At most, mm (0: any)	Не более, мм (0: любое)
 At the bottom of the page	Внизу страницы
@@ -397,6 +399,7 @@ Bus system	Шинная система
 Bus systems	Шинные системы
 Bus topology	Топология шины
 Busbar systems in the duct and rail totals	Системы сборных шин в итогах по каналам и рейкам
+Busbars	Сборные шины
 By placement: the end placed first	По размещению: конец, размещённый первым
 By tag order: the end whose device tag comes first	По порядку обозначений: конец, обозначение устройства которого идёт первым
 Byte order mark	Метка порядка байтов (BOM)
@@ -410,6 +413,7 @@ Cable accessories	Кабельные принадлежности
 Cable definition	Определение кабеля
 Cable definition on page {}	Определение кабеля на листе {}
 Cable definition: draw a line across the wires that are cores of a cable	Определение кабеля: проведите линию через провода, которые являются жилами кабеля
+Cable ducts	Кабельные каналы
 Cable end reserve	Запас на конец кабеля
 Cable ends	Концы кабеля
 Cable from	Кабель от
@@ -735,7 +739,6 @@ Cutting allowance per end	Припуск на резку на каждый ко�
 Cycle time	Время цикла
 DC leads	Кабели DC
 DGP {}, {}	DGP {}, {}
-DRAFT	ЧЕРНОВИК
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	ЧЕРНОВИК, НА УТВЕРЖДЕНИЕ и УТВЕРЖДЕНО на текущем языке; после выпуска ничего
 DWG import failed: {}	Сбой импорта DWG: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG импортирован как лист {}: элементов чертежа: {}, текстов: {}
@@ -817,6 +820,7 @@ Deselect	Снять выбор
 Designation side	Сторона обозначения
 Designations separated by blanks; empty: those of the symbol	Обозначения через пробел; пусто: обозначения символа
 Destination: each end shows the connection point at the other end	Адресная: каждый конец показывает точку подключения на другом конце
+Device box with corners	Блок устройства с углами
 Device description (GSDML, ESI)	Описание устройства (GSDML, ESI)
 Device descriptions	Описания устройств
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Описания устройств PROFINET (GSDML) и EtherCAT (ESI)
@@ -866,6 +870,7 @@ Disconnection of distribution circuits	Отключение распредели
 Disconnection of final circuits	Отключение конечных цепей
 Distance	Расстояние
 Distance from devices, rails and busbars	Расстояние от устройств, реек и шин
+Distance from the edge	Расстояние от края
 Distance from the last page before the block; 1: the next number	Расстояние от последней страницы перед блоком; 1: следующий номер
 Distance of signals and fluids from power	Расстояние сигнальных линий и гидропневматики от силовых
 Distance of the opening from the left end of the wall, seen from inside the room	Расстояние проёма от левого конца стены, если смотреть изнутри помещения
@@ -1141,6 +1146,7 @@ Fit page	По размеру листа
 Fits {}	Подходит к {}
 Fitted	Установлена
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	Вписывается в прямоугольник с сохранением пропорций (PNG, JPEG)
+Fixed	Фиксированная
 Float	Открепить
 Floor	Днище
 Floor above ground	Пол над землёй
@@ -1509,6 +1515,7 @@ KiCad netlist	Список цепей KiCad
 LM Studio (on this computer)	LM Studio (на этом компьютере)
 Label (grey)	Надпись (серая)
 Label field	Поле надписи
+Label scheme	Схема надписей
 Labeling file	Файл маркировки
 Labeling scheme	Схема маркировки
 Labels side by side	Этикетки в ряд
@@ -1715,6 +1722,7 @@ Mounting layout – drag devices, rails and ducts to move them in the enclosure;
 Mounting planes	Монтажные плоскости
 Mounting plate: {} holes, {} cutouts	Монтажная панель: отверстий – {}, вырезов – {}
 Mounting point	Точка монтажа
+Mounting rails	Монтажные рейки
 Mounting system	Монтажная система
 Mouse	Мышь
 Move	Переместить
@@ -1772,6 +1780,7 @@ Names as its author	Указывает автором
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Имена: letter (буквенный код), n (счётчик), page, column и row (место размещения устройства), соединённые знаком &; pad_digits(page, 2) записывает страницу 9 как 09. Без n второе устройство в том же месте получает .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Имена: letter (буквенный код), n (счётчик), page, column и row (место главной функции), соединённые знаком &
 Navigators	Навигаторы
+Nested in {}	Вложено в {}
 Neutral exchange file…	Нейтральный файл обмена…
 New	Создать
 New barrier	Новое ограждение
@@ -1810,6 +1819,7 @@ New project ID	Новый ID проекта
 New project from template	Новый проект из шаблона
 New project from {}	Новый проект из {}
 New project in new window	Новый проект в новом окне
+New project scheme	Новая схема проекта
 New project scheme from the selected one	Новая схема проекта на основе выбранной
 New project, not saved yet	Новый проект, ещё не сохранён
 New report definition	Новое определение отчёта
@@ -1881,6 +1891,7 @@ No harnesses defined.	Жгуты не определены.
 No importer reads {}	Ни один импортёр не читает {}
 No inverter	Без инвертора
 No jump: plain crossing, connections have dots	Без перескока: простое пересечение, соединения обозначены точками
+No labels	Без надписей
 No local recovery copy of these changes has been written yet	Локальная копия восстановления этих изменений ещё не записана
 No longer reported	Больше не выдаётся
 No luminaire for the ceiling with a light distribution or a luminous flux is known	Не известен ни один светильник для потолка со светораспределением или световым потоком
@@ -2019,7 +2030,6 @@ Open demo project	Открыть демонстрационный проект
 Open door	Открыть дверь
 Open in a new page tab	Открыть в новой вкладке листа
 Open in new window	Открыть в новом окне
-Open link	Открыть ссылку
 Open local recovery copy	Открыть локальную копию восстановления
 Open or create a project first	Сначала откройте или создайте проект
 Open project	Открыть проект
@@ -3082,11 +3092,13 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Проверить подключение
 Test joints	Контрольные соединения
 Text contrast	Контраст текста
+Text height	Высота текста
 Text height of the rows	Высота текста строк
 Text of a line	Текст строки
 Text of the heading or of the sums	Текст заголовка или сумм
 Text offset	Смещение текста
 Text size	Размер текста
+Texts in the page scale	Тексты в масштабе страницы
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal позволяет только искать и читать изделия: откройте окно портала данных, чтобы добавить его изделия.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Центр вставки находит символы, макросы, устройства и неразмещённые функции; избранные и недавно использованные идут первыми.
 The PLC runs: {} cycles of {} ms	ПЛК работает: {} циклов по {} ms
@@ -3335,7 +3347,6 @@ The sun does not rise or set on this day	Солнце в этот день не 
 The sun is below the horizon	Солнце ниже горизонта
 The sun is seen from a seat	Солнце видно с места
 The symbol is no longer in the library	Символа больше нет в библиотеке
-The symbol is placed in the project	Символ используется в проекте
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Система не сообщает, где находятся окна: скопируйте лист через его контекстное меню › Копировать в проект.
 The tables the plugins show of the open project, up to date after every change	Таблицы, которые плагины показывают по открытому проекту, актуальные после каждого изменения
 The target languages changed meanwhile	Целевые языки тем временем изменились

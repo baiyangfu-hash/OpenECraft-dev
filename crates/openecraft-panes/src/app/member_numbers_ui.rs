@@ -3,11 +3,14 @@
 //! commands (`number_terminals`, `number_plug_pins`) do it.
 
 use egui::RichText;
+use openecraft_core::collab::ReadOnly;
+use openecraft_core::model::Project;
 use openecraft_core::member_numbers::{Change, Conductor, Letters, Levels, Numbering, Sequence, MAX_NUMBER};
 use openecraft_core::member_order::{Move, SortBy};
 use openecraft_i18n::{tr, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 /// The most changes the preview lists.
 const SHOWN: usize = 40;
@@ -85,12 +88,13 @@ pub fn move_marked_args(of: &str, tag: &str, ids: &[u64], to: Move) -> Value {
     args
 }
 
-/// The menu of the criteria to sort by; the one chosen.
-pub fn sort_menu(ui: &mut egui::Ui, all: &[SortBy]) -> Option<SortBy> {
+/// The menu of the criteria to sort by; the one chosen. `kept`: why the order by one of them may not be made.
+pub fn sort_menu<'a>(ui: &mut egui::Ui, all: &[SortBy], kept: impl Fn(SortBy) -> Option<&'a str>) -> Option<SortBy> {
     let mut by = None;
     ui.menu_button(tr("Sort"), |ui| {
         for b in all {
-            if ui.button(b.title()).clicked() {
+            let why = kept(*b);
+            if ui.add_enabled(why.is_none(), egui::Button::new(b.title())).on_disabled_hover_text(why.unwrap_or_default()).clicked() {
                 by = Some(*b);
                 ui.close();
             }
@@ -99,19 +103,29 @@ pub fn sort_menu(ui: &mut egui::Ui, all: &[SortBy]) -> Option<SortBy> {
     by
 }
 
-/// The buttons that put the marked rows at the start or the end of `rows`.
-pub fn ends_buttons(ui: &mut egui::Ui, st: &NumberingUi, rows: &[u64], commands: bool) -> Option<Move> {
+/// The buttons that put the marked rows at the start or the end of `rows`; `off`: why they may not go there.
+pub fn ends_buttons(ui: &mut egui::Ui, st: &NumberingUi, rows: &[u64], off: Option<&str>) -> Option<Move> {
     if st.marked.is_empty() {
         return None;
     }
     let mut to = None;
-    if ui.add_enabled(commands, egui::Button::new(tr("Marked rows to the start"))).clicked() {
+    let button = |ui: &mut egui::Ui, text: &str| ui.add_enabled(off.is_none(), egui::Button::new(text)).on_disabled_hover_text(off.unwrap_or_default()).clicked();
+    if button(ui, tr("Marked rows to the start")) {
         to = rows.first().map(|id| Move::Before(Some(*id)));
     }
-    if ui.add_enabled(commands, egui::Button::new(tr("Marked rows to the end"))).clicked() {
+    if button(ui, tr("Marked rows to the end")) {
         to = Some(Move::Before(None));
     }
     to
+}
+
+/// The `changes` of a rule, or why working sections keep one of the designations.
+pub fn open_changes(prj: &Project, changes: Vec<Change>, sections: &[Arc<ReadOnly>]) -> Result<Vec<Change>, String> {
+    let texts = |l: &'_ ReadOnly, (page, sym, _): &(usize, usize, u64)| l.texts(prj.pages[*page].id, &prj.pages[*page].symbols[*sym]).map(str::to_string);
+    match changes.iter().flat_map(|c| &c.symbols).find_map(|s| sections.iter().find_map(|l| texts(l, s))) {
+        Some(why) => Err(why),
+        None => Ok(changes),
+    }
 }
 
 /// A choice between `all` by title.

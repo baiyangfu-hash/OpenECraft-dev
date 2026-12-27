@@ -427,6 +427,7 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
     let info = &prj.info;
     let page = &prj.pages[page_i];
     let rev = crate::revision::last_released(prj);
+    let page_revision = |of: fn(&crate::revision::PageRevision) -> &String| page.revision_data.last().map(of).cloned().unwrap_or_default();
     let v = match name {
         "project" => info.name.clone(),
         "project.description" => info.description.clone(),
@@ -435,6 +436,12 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
         "creator" => info.creator.clone(),
         "date" => info.date.clone(),
         "revision" => info.revision.clone(),
+        "revision.highest" => crate::revision::pages::highest(prj),
+        "page.revision" => page_revision(|r| &r.index),
+        "page.revision.description" => page_revision(|r| &r.description),
+        "page.revision.reason" => page_revision(|r| &r.reason),
+        "page.revision.date" => page_revision(|r| &r.date),
+        "page.revision.user" => page_revision(|r| &r.user),
         "software" => "OpenECraft".into(),
         "page" => prj.printed_page_name(page_i, &prj.page_full_name(page)),
         "page.name" => prj.printed_page_name(page_i, &page.name),
@@ -549,8 +556,21 @@ pub fn stamp_text(prj: &Project) -> Option<&str> {
 /// Draws the stamp across the drawing area of a page (below its content).
 pub fn draw_stamp(d: &mut dyn Draw, prj: &Project, page_i: usize) {
     let Some(text) = stamp_text(prj) else { return };
-    let text = fill(text, prj, page_i);
-    let s = &prj.forms.stamp;
+    draw_diagonal(d, prj, page_i, &fill(text, prj, page_i), &prj.forms.stamp);
+}
+
+/// The watermark of a page that is a draft ([`crate::revision::pages`]), across the diagonal the stamp of the
+/// project leaves free.
+pub fn draw_draft_mark(d: &mut dyn Draw, prj: &Project, page_i: usize) {
+    // Small and pale enough to read the drawing through it, on the smallest frame too.
+    let area = crate::frame::of_page(prj, page_i).area();
+    let stamp = Stamp { size: (area.width().min(area.height()) * 0.2).min(45.0), color: [244, 208, 208], ..Stamp::default() };
+    let angle = if stamp_text(prj).is_some() && prj.forms.stamp.angle > 0.0 { -stamp.angle } else { stamp.angle };
+    draw_diagonal(d, prj, page_i, tr("DRAFT"), &Stamp { angle, ..stamp });
+}
+
+/// `text` across the page, in the angle, the size and the colour of `s`.
+fn draw_diagonal(d: &mut dyn Draw, prj: &Project, page_i: usize, text: &str, s: &Stamp) {
     let area = crate::frame::of_page(prj, page_i).area();
     let longest = text.lines().map(|l| l.chars().count()).max().unwrap_or(1).max(1) as f32;
     let lines = text.lines().count().max(1) as f32;
@@ -610,6 +630,23 @@ fn fill_with(text: &str, prj: &Project, page_i: usize, extra: &dyn Fn(&str) -> O
         let c = rest.chars().next().unwrap_or(' ');
         out.push(c);
         i += c.len_utf8();
+    }
+    out
+}
+
+/// The names of the placeholders of a text that [`fill`] looks up, in their order.
+pub fn placeholder_names(text: &str) -> Vec<&str> {
+    let (mut out, mut rest) = (Vec::new(), text);
+    while let Some(at) = rest.find(['{', '}']) {
+        rest = &rest[at..];
+        rest = match (rest.starts_with("{{") || rest.starts_with("}}"), rest.starts_with('{').then(|| rest.find('}')).flatten()) {
+            (true, _) => &rest[2..],
+            (false, Some(end)) => {
+                out.push(rest[1..end].trim());
+                &rest[end + 1..]
+            }
+            (false, None) => &rest[1..],
+        };
     }
     out
 }

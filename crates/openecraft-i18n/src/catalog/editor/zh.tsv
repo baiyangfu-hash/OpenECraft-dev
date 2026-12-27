@@ -2,6 +2,7 @@
    |  Potential {}	   |  电位 {}
   (built-in)	  （内置）
 (as the room)	（与房间相同）
+(automatic)	(自动)
 (choose a part)	（选择部件）
 (choose)	（选择）
 (custom size)	（自定义尺寸）
@@ -302,6 +303,7 @@ Assign to harness	分配给线束
 Assign wires: select them in the schematic › Assign to cable.	分配导线：在原理图中选择导线 › 分配给电缆。
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	电网上的异步电机会增大最大短路电流 (IEC 60909-0)
 At a moment	某一时刻
+At least	至少
 At least, mm (0: any)	最小值，mm（0：任意）
 At most, mm (0: any)	最大值，mm（0：任意）
 At the bottom of the page	页面底部
@@ -385,6 +387,7 @@ Bus system	总线系统
 Bus systems	总线系统
 Bus topology	总线拓扑
 Busbar systems in the duct and rail totals	在线槽和导轨汇总中包含母线系统
+Busbars	母线
 By placement: the end placed first	按放置：先放置的一端
 By tag order: the end whose device tag comes first	按标识顺序：设备标识在前的一端
 Byte order mark	字节顺序标记
@@ -398,6 +401,7 @@ Cable accessories	电缆附件
 Cable definition	电缆定义
 Cable definition on page {}	页 {} 上的电缆定义
 Cable definition: draw a line across the wires that are cores of a cable	电缆定义：画一条线穿过作为电缆芯线的导线
+Cable ducts	线槽
 Cable end reserve	电缆端余量
 Cable ends	电缆端头
 Cable from	电缆来自
@@ -714,7 +718,6 @@ Cutting allowance per end	每端下料余量
 Cycle time	周期时间
 DC leads	直流电缆
 DGP {}, {}	DGP {}，{}
-DRAFT	草稿
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	当前语言的“草稿”“待批准”“已批准”；发布后不显示
 DWG import failed: {}	DWG 导入失败：{}
 DWG imported as page {}: {} drawing elements, {} texts	已将 DWG 导入为页 {}：{} 个图形元素，{} 个文本
@@ -841,6 +844,7 @@ Disconnection of distribution circuits	配电电路的切断
 Disconnection of final circuits	终端电路的切断
 Distance	距离
 Distance from devices, rails and busbars	与设备、导轨和母线的距离
+Distance from the edge	与边缘的距离
 Distance from the last page before the block; 1: the next number	与块之前最后一页的距离；1：下一个编号
 Distance of signals and fluids from power	信号和流体与动力线路的距离
 Distance of the opening from the left end of the wall, seen from inside the room	从房间内看，开口距墙左端的距离
@@ -1109,6 +1113,7 @@ Fit page	适合页面
 Fits {}	适配 {}
 Fitted	已安装
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	按原比例缩放到矩形中（PNG、JPEG）
+Fixed	固定
 Float	浮动
 Floor	柜底
 Floor plan with {} walls	有 {} 面墙的平面图
@@ -1466,6 +1471,7 @@ Keywords: {}	关键字: {}
 LM Studio (on this computer)	LM Studio（在此计算机上）
 Label (grey)	标签（灰色）
 Label field	标签字段
+Label scheme	标签方案
 Labeling file	标签文件
 Labeling scheme	标记方案
 Labels side by side	并排标签
@@ -1668,6 +1674,7 @@ Mounting layout – drag devices, rails and ducts to move them in the enclosure;
 Mounting planes	安装平面
 Mounting plate: {} holes, {} cutouts	安装板：{} 个孔，{} 个开孔
 Mounting point	安装点
+Mounting rails	安装导轨
 Mounting system	安装系统
 Mouse	鼠标
 Move	移动
@@ -1761,6 +1768,7 @@ New project ID	新的项目 ID
 New project from template	从模板新建项目
 New project from {}	从 {} 新建项目
 New project in new window	在新窗口中新建项目
+New project scheme	新建项目方案
 New project scheme from the selected one	根据所选方案新建项目方案
 New project, not saved yet	新项目，尚未保存
 New report definition	新建报表定义
@@ -1829,6 +1837,7 @@ No harnesses defined.	未定义线束。
 No importer reads {}	没有可读取 {} 的导入器
 No inverter	无逆变器
 No jump: plain crossing, connections have dots	无跳线：普通交叉，连接处有圆点
+No labels	无标签
 No local recovery copy of these changes has been written yet	尚未写入这些更改的本地恢复副本
 No longer reported	不再报告
 No luminaire for the ceiling with a light distribution or a luminous flux is known	不知道有配光或光通量的天花板灯具
@@ -1957,7 +1966,6 @@ Open demo project	打开演示项目
 Open door	打开柜门
 Open in a new page tab	在新的页选项卡中打开
 Open in new window	在新窗口中打开
-Open link	打开链接
 Open local recovery copy	打开本地恢复副本
 Open or create a project first	请先打开或新建一个项目
 Open project	打开项目
@@ -2987,6 +2995,7 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	测试连接
 Test joints	测试接头
 Text contrast	文字对比度
+Text height	文字高度
 Text height of the rows	行的文字高度
 Text of a line	一行的文本
 Text of the heading or of the sums	标题或总和的文本
@@ -3228,7 +3237,6 @@ The sun does not rise or set on this day	当天太阳不升不落
 The sun is below the horizon	太阳在地平线以下
 The sun is seen from a seat	座位上看得到太阳
 The symbol is no longer in the library	符号已不在库中
-The symbol is placed in the project	该符号已在项目中使用
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	系统未提供窗口的位置：请通过页的右键菜单 › 复制到项目 复制该页。
 The tables the plugins show of the open project, up to date after every change	插件显示的打开项目的表格，每次更改后更新
 The target languages changed meanwhile	目标语言在此期间已更改
