@@ -283,7 +283,6 @@ Deletes a configurator rule	Видаляє правило конфігурато
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Видаляє пристрій з усього проєкту: його функції на всіх сторінках, його місця в компонуванні шафи та його дані пристрою
 Deletes a fluid device group	Видаляє групу гідропневматичних пристроїв
 Deletes a motion of the simulation	Видаляє рух симуляції
-Deletes a page	Видаляє сторінку
 Deletes a page template of the project	Видаляє шаблон сторінки проєкту
 Deletes a plot frame of the project that no page uses	Видаляє рамку аркуша проєкту, яку не використовує жодна сторінка
 Deletes a potential definition	Видаляє визначення потенціалу
@@ -822,7 +821,6 @@ Name of the scenario	Назва сценарію
 Name of the scheme	Назва схеми
 Name of the scheme (empty: the selected one)	Назва схеми (порожньо: вибрана)
 Name of the segment	Назва сегмента
-Name of the title block	Назва основного напису
 Name of the title block (with page_type: empty removes the choice)	Назва основного напису (з page_type: порожньо видаляє вибір)
 Name of the view definition	Назва визначення подання
 Name of the work area	Назва робочої області

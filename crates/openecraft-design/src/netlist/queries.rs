@@ -346,9 +346,8 @@ fn page_cables(db: &Db, owner: u64) -> Result<Vec<Cable>, Error> {
     let (nets, paths, prj) = (db.get(&PAGE_NETS, owner)?, db.get(&PAGE_PATHS, owner)?, db.get(&CONN_PROJECT, ())?);
     let mut tags: HashSet<&str> = paths.rows.values().map(|(cable, _)| cable.as_str()).collect();
     for net in &nets.open.nets {
-        tags.extend(crate::wirenum::wires_of(&prj, net).iter().map(|w| w.cable.as_str()));
+        tags.extend(crate::wirenum::wires_of(&prj, net).iter().map(|w| w.cable.as_str()).filter(|tag| !tag.is_empty()));
     }
-    tags.remove("");
     Ok(prj.cables.iter().filter(|c| tags.contains(c.tag.as_str())).cloned().collect())
 }
 

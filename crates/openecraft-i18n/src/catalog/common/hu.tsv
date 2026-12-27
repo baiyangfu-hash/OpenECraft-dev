@@ -192,6 +192,7 @@ Device tag	Készülékazonosító
 Device tag of the board (default: the next free one)	A NYÁK készülékazonosítója (alapértelmezett: a következő szabad)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Eszköz, amelyhez a tartószerkezet földelővezetője fut (földelő- vagy potenciálkiegyenlítő sín); üres: nincs
 Device {}	{} készülék
+Device {} already exists	A(z) {} készülék már létezik
 Devices	Készülékek
 Diameter (mm)	Átmérő (mm)
 Dimensions	Méretek
@@ -451,6 +452,7 @@ Name of the copy	A másolat neve
 Name of the plot, e.g. the cadastral parcel	A telek neve, pl. a helyrajzi szám
 Name of the point, e.g. a survey point	A pont neve, pl. egy geodéziai pont
 Name of the template	A sablon neve
+Name of the title block	A szövegmező neve
 Net	Hálózat
 Never	Soha
 New group	Új csoport
@@ -768,6 +770,7 @@ Saved catalog {}	A(z) {} katalógus mentve
 Saved user {}	A(z) {} felhasználó mentve
 Saved {}	{} mentve
 Scale	Lépték
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	A rajz méretaránya: 20 egy 1:20 rajznál, amelynek szövegmezője 20-szoros méretben van rajzolva (alapértelmezés: 1)
 Scenarios	Forgatókönyvek
 Schematic	Kapcsolási rajz
 Screw	Csavar
