@@ -45,10 +45,11 @@ pub struct LayoutItems {
     pub open: bool,
 }
 
-/// The face under `q` and the item there.
+/// The face under `q` and the item there: the one right under it, else one within `reach`.
 fn hit(e: &Enclosure, views: &[FaceView], q: P, reach: f32) -> Option<(FaceView, u64)> {
     let view = views.iter().find(|v| v.area.expand(reach).contains(q))?;
-    let id = crate::panel_ui::item_at(e, view.face, false, view.on_face(q), reach * view.scale())?;
+    let at = |tol: f32| crate::panel_ui::item_at(e, view.face, false, view.on_face(q), tol);
+    let id = at(0.0).or_else(|| at(reach * view.scale()))?;
     Some((*view, id))
 }
 
