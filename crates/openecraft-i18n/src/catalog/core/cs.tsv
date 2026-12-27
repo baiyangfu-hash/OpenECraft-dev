@@ -222,7 +222,6 @@ Buried	Uloženo v zemi
 Bus address	Adresa na sběrnici
 Bus connection to {}: the station does not exist	Sběrnicové spojení k {}: stanice neexistuje
 Bus connection {} - {}: cable {} does not exist	Sběrnicové spojení {} - {}: kabel {} neexistuje
-Bus coupler	Sběrnicový modul
 Busbar machine	Stroj na zpracování přípojnic
 Busbar ratings	Jmenovité hodnoty přípojnic
 Busbar system	Přípojnicový systém
@@ -234,7 +233,6 @@ By device	Podle přístroje
 By position (top left first)	Podle polohy (nejdříve vlevo nahoře)
 By wire number	Podle čísla vodiče
 CH (Switzerland)	CH (Švýcarsko)
-CPU	CPU
 Cable bridge	Kabelový most
 Cable connection diagram	Schéma připojení kabelu
 Cable definition on page {} refers to the unknown cable {}	Definice kabelu na stránce {} odkazuje na neznámý kabel {}
@@ -1686,7 +1684,6 @@ Power module	Napájecí modul
 Power per area (W/m²)	Příkon na plochu (W/m²)
 Power supplies, transformers	Napájecí zdroje, transformátory
 Power supplies, transformers and batteries	Napájecí zdroje, transformátory a baterie
-Power supply	Napájení
 Power supply AC/DC	Napájecí zdroj AC/DC
 Power supply and transformers	Napájení a transformátory
 Power supply load budget	Bilance zatížení napájecích zdrojů
@@ -2779,6 +2776,7 @@ yellow	žlutá
 {} (rear)	{} (vzadu)
 {} (routed)	{} (vedeno)
 {} (set on another wire of this connection)	{} (nastaveno na jiném vodiči tohoto spojení)
+{} (the files as they were: {})	{} (původní soubory: {})
 {} (unused)	{} (nepoužito)
 {} ({}) is not connected to the equipotential bonding	{} ({}) není připojeno k ochrannému pospojování
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} a {} jsou svorkovnice, konektor nebo karta PLC a nelze je sloučit
@@ -2901,6 +2899,7 @@ yellow	žlutá
 {} single part assignments converted to part lists	{} jednotlivých přiřazení artiklů převedeno na seznamy artiklů
 {} stands outside the plot boundary	{} stojí mimo hranici pozemku
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Symboly nebo výchozí hodnoty symbolů ({}) uvádějí uspořádání vlastností, které už není v žádné normě projektu: přiřaďte jiné, nebo obnovte jeho soubor
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	Symboly ({}) zobrazují jiné texty, než umísťuje jejich uspořádání vlastností {}: umístěte ho znovu u všech symbolů, které ho používají; texty změněné u symbolu zůstanou zachovány
 {} symbols, {} wires, {} texts / graphics	Symboly: {}, vodiče: {}, texty / grafika: {}
 {} takes a colour written #rrggbb, not {}	{} přijímá barvu zapsanou jako #rrggbb, ne {}
 {} takes a number	{} přijímá číslo

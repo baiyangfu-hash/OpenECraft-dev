@@ -317,7 +317,6 @@ Buried	Maahan asennettu
 Bus address	Väyläosoite
 Bus connection to {}: the station does not exist	Väyläyhteys kohteeseen {}: asemaa ei ole olemassa
 Bus connection {} - {}: cable {} does not exist	Väyläyhteys {} - {}: kaapelia {} ei ole olemassa
-Bus coupler	Väyläliitin
 Bus current (mA)	Väylävirta (mA)
 Busbar bridge	Virtakiskosilta
 Busbar machine	Kiskontyöstökone
@@ -342,7 +341,6 @@ B{}: {}° edgewise to the upper edge, R {} mm, at {} mm	B{}: {}° syrjällään 
 B{}: {}° up, R {} mm, at {} mm	B{}: {}° ylös, R {} mm, kohdassa {} mm
 CEE socket outlet, three-phase	Voimavirtapistorasia (CEE, 3-vaiheinen)
 CH (Switzerland)	CH (Sveitsi)
-CPU	CPU
 Cable bridge	Kaapelisilta
 Cable connection diagram	Kaapelin liitäntäkaavio
 Cable cores and shields	Kaapelin johtimet ja suojavaipat
@@ -2095,7 +2093,6 @@ Power module	Tehomoduuli
 Power per area (W/m²)	Teho pinta-alaa kohti (W/m²)
 Power supplies, transformers	Virtalähteet, muuntajat
 Power supplies, transformers and batteries	Virtalähteet, muuntajat ja akut
-Power supply	Sähkönsyöttö
 Power supply (mA)	Teholähde (mA)
 Power supply AC/DC	Virtalähde AC/DC
 Power supply and transformers	Virransyöttö ja muuntajat
@@ -3476,6 +3473,7 @@ yellow	keltainen
 {} (rear)	{} (takana)
 {} (routed)	{} (reititetty)
 {} (set on another wire of this connection)	{} (asetettu tämän yhteyden toiseen johtoon)
+{} (the files as they were: {})	{} (tiedostot sellaisina kuin ne olivat: {})
 {} (unused)	{} (käyttämätön)
 {} ({}) is not connected to the equipotential bonding	{} ({}) ei ole liitetty potentiaalintasaukseen
 {} ({}): Cu {} x {} mm, {} pieces, developed length {} mm	{} ({}): Cu {} x {} mm, {} kpl, oikaistu pituus {} mm
@@ -3700,6 +3698,7 @@ yellow	keltainen
 {} structure identifiers of pages and structure boxes saved as row ids	{} sivujen ja rakennelaatikoiden rakennetunnusta tallennettu rivi-ID:inä
 {} structure identifiers of report blocks and pre-planning saved as row ids	{} raporttilohkojen ja esisuunnittelun rakennetunnusta tallennettu rivi-ID:inä
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symbolia tai symbolien oletusta viittaa ominaisuusasetteluun, jota ei ole enää missään projektin standardissa: määritä toinen tai palauta sen tiedosto
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symbolia näyttää muita tekstejä kuin niiden ominaisuusasettelu {} sijoittaa: sijoita se uudelleen kaikkiin sitä käyttäviin symboleihin; symbolissa muutetut tekstit säilyvät
 {} symbols, {} wires, {} texts / graphics	{} symbolia, {} johtoa, {} tekstiä / grafiikkaa
 {} takes a colour written #rrggbb, not {}	{} hyväksyy värin muodossa #rrggbb, ei {}
 {} takes a number	{} ottaa luvun
