@@ -322,7 +322,6 @@ Circuit breaker 4-pole, thermal-magnetic	Devre kesici 4 kutuplu, termik-manyetik
 Circuit breakers, fuses, disconnectors and overload relays	Devre kesiciler, sigortalar, ayırıcılar ve aşırı yük röleleri
 Circuit diagrams	Devre şemaları
 Circuits, protective devices, switches and terminals labelled	Devreler, koruma cihazları, anahtarlar ve klemensler etiketli
-Circular milling	Dairesel frezeleme
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	2019 baskısının doğal fonksiyona göre sınıfları: -KF1 röle, -QA1 kontaktör, -SJ1 buton
 Classroom	Sınıf
 Clear sky	Açık gökyüzü
@@ -353,6 +352,7 @@ Communication	İletişim
 Communication and data	İletişim ve veri
 Communication module	İletişim modülü
 Compact enclosure (wall-mounted)	Kompakt pano (duvara monte)
+Comparison schemes	Karşılaştırma şemaları
 Completed	Tamamlandı
 Components must be UL listed or recognized (UL 508A, 29)	Bileşenler UL listeli veya UL tanınmış olmalıdır (UL 508A, 29)
 Compressed air	Basınçlı hava
@@ -391,7 +391,6 @@ Contacts	Kontaklar
 Contacts of relays, contactors and timers	Rölelerin, kontaktörlerin ve zaman rölelerinin kontakları
 Contents	İçerik
 Continued on the next page	Sonraki sayfada devam ediyor
-Contour milling	Kontur frezeleme
 Contractor	Yüklenici
 Control cabinet	Kumanda panosu
 Control circuit {}	Kumanda devresi {}
@@ -440,7 +439,6 @@ Counter switch NO	Sayma şalteri NA
 Country of origin	Menşe ülke
 Cover	Kapak
 Cover and front matter	Kapak ve ön sayfalar
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	Kapak sayfası, tek hatlı genel bakış, şema sayfaları, malzeme listesi, pano iklimlendirme, sıcaklık artışı ve kısa devre raporları
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kapak sayfası, içindekiler, fonksiyon ve konumlu şema sayfaları, cihaz listesi, malzeme listesi, klemens ve kablo şemaları
 Create projects	Proje oluştur
 Creation date	Oluşturma tarihi
@@ -837,6 +835,7 @@ Gas flow switch NC	Gaz akış şalteri NK
 Gas flow switch NO	Gaz akış şalteri NA
 Gateway	Ağ geçidi
 Gear ratio	Dişli oranı
+Generate report blocks that are out of date again after a batch	Güncel olmayan rapor bloklarını bir toplu işlemden sonra yeniden oluştur
 Generated page {} is released	Oluşturulan sayfa {} yayımlanmış
 Generic EtherCAT bus coupler	Genel EtherCAT bus kuplörü
 Generic PLC CPU with EtherCAT master	EtherCAT master'lı genel PLC CPU'su
@@ -1169,7 +1168,6 @@ Manual switch NC	El şalteri NK
 Manual switch NC, latching	El şalteri NK, kalıcı
 Manual switch NO	El şalteri NA
 Manual switch NO, latching	El şalteri NA, kalıcı
-Manual work	El işçiliği
 Manufacturer's table	Üretici tablosu
 Manufacturing line (stations as levels)	Üretim hattı (seviye olarak istasyonlar)
 Marker {}	İşaretleyici {}
@@ -1321,7 +1319,6 @@ Neutral (N)	Nötr (N)
 Neutral and protective conductors identified	Nötr ve koruma iletkenleri işaretli
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Nötr iletkenler açık mavi olmalıdır (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Gözle muayenenin yeni kendi maddesi
-Nibbling	Nibbling
 No blind is \"{}\": {}	Hiçbir güneşlik \"{}\" değildir: {}
 No client number is left for this working copy	Bu çalışma kopyası için istemci numarası kalmadı
 No connection between {} and {}	{} ile {} arasında bağlantı yok
@@ -1551,7 +1548,6 @@ Page {} is locked	Sayfa {} kilitli
 Page {} is no schematic, overview or graphics page: it takes no objects	{} sayfası bir şema, genel bakış veya grafik sayfası değil: nesne alamaz
 Page {} is out in subproject {}: insert or discard the subproject first	Sayfa {}, {} alt projesine çıkarıldı: önce alt projeyi geri ekleyin veya vazgeçin
 Page {} is released: it cannot be changed	{} sayfası yayımlanmış: değiştirilemez
-Page {} is released: unlock it to rename its devices	{} sayfası yayımlanmış: cihazlarını yeniden adlandırmak için kilidini açın
 Page {} shows an enclosure that no longer exists	{} sayfası artık mevcut olmayan bir pano gösteriyor
 Page {} takes no placements of functions: its symbols are graphics	{} sayfasına fonksiyon yerleştirilemez: sembolleri grafiktir
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	Sayfa {}: sayfanın, bir yapı kutusunun veya bir bölgenin yapı tanımlayıcısı dosyada bulunmayan {} satırını gösteriyor: yeniden ayarlayın
@@ -1753,7 +1749,6 @@ Pulse counter, electrical reset	Darbe sayacı, elektrikli sıfırlamalı
 Pulse counter, manual reset	Darbe sayacı, elle sıfırlamalı
 Pulse frequency	Darbe frekansı
 Pumps	Pompalar
-Punching	Zımbalama
 Punching machine	Zımbalama makinesi
 Push button (installation)	Buton (tesisat)
 Push button NC	Buton NK
@@ -1840,6 +1835,7 @@ Replace needs the text to find	Değiştirme için aranacak metin gerekli
 Replacement part number	Yedek parça numarası
 Replacement table {} comes from standard {}, further down the list than {}	Değiştirme tablosu {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Replacement tables	Değiştirme tabloları
+Report block {} stays out of date: {}	Rapor bloğu {} güncel değil olarak kalıyor: {}
 Report definition {} comes from standard {}, further down the list than {}	Rapor tanımı {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Report definitions	Rapor tanımları
 Report form	Rapor formu
@@ -2201,7 +2197,6 @@ Tank	Tank
 Tanks	Tanklar
 Tap	Kılavuz
 Tapped hole	Dişli delik
-Tapping	Kılavuz çekme
 Task area {}	Görev alanı {}
 Task areas	Görev alanları
 Task areas that do not reach their values: {}	Değerlerine ulaşmayan görev alanları: {}
@@ -2291,6 +2286,7 @@ The first column must be Key	İlk sütun Key olmalıdır
 The first value of a variable has to be a constant	Bir değişkenin başlangıç değeri sabit olmalıdır
 The folder {} already holds the project {}: a split project needs a folder of its own	{} klasörü zaten {} projesini içeriyor: bölünmüş bir proje kendi klasörüne ihtiyaç duyar
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	{} klasörü hiçbir projeye ait olmayan dosyalar içeriyor ({}): bölünmüş bir proje kendi klasörüne ihtiyaç duyar
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	{} klasörü tamamlanmamış bir farklı kaydetme işleminin dosyalarını içeriyor: klasörü boşaltın veya başka bir klasör seçin
 The form of the report {} comes from standard {}, further down the list than {}	{0} raporunun formu, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	{} raporunun formu {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The format ended with an error	Biçim bir hatayla sona erdi
@@ -2300,6 +2296,7 @@ The function definition needs a key and a name	Fonksiyon tanımı için bir anah
 The function shown by {} is in an inactive option or outside this subproject	{} ile gösterilen fonksiyon etkin olmayan bir seçenekte veya bu alt projenin dışında
 The function shown by {} is not in the project	{} ile gösterilen fonksiyon projede yok
 The glare from the windows at the seat with the most: DGP {}, {}	En yüksek değerli oturma yerinde pencerelerden kamaşma: DGP {}, {}
+The handle {} does not fit on the mounting point {}	{} tutma noktası {} montaj noktasına uymuyor
 The illuminance outside is above 0	Dış aydınlık şiddeti 0'ın üzerindedir
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	İçe aktarma şeması {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The index of the project names no file layout: it was not written by OpenECraft	Projenin dizini bir dosya düzeni belirtmiyor: OpenECraft tarafından yazılmamış
@@ -2327,6 +2324,7 @@ The matching key {} cannot be computed for {}: {}	{} eşleştirme anahtarı {} i
 The median illuminance outside is 0 or above	Dış aydınlık şiddetinin medyanı 0 veya üzerindedir
 The middle of the device would not be on the rail	Cihazın ortası rayın üzerinde olmazdı
 The middle of the furniture has to lie in the floor plan of {}	Mobilyanın ortası {} kat planı içinde olmalıdır
+The middle of the item would not be on its support	Öğenin ortası desteğinin üzerinde olmazdı
 The middle of the task area has to lie in the floor plan of {}	Görev alanının ortası {} kat planı içinde olmalıdır
 The netlist has no component {} with connected pins	Net listesinde pinleri bağlı bir {} bileşeni yok
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Net listesinde konnektör yok (referanslar J, P, X, CN, TB): pinleri kartın bağlantıları olan bileşenleri belirtin
@@ -2388,7 +2386,6 @@ The revision is already released	Revizyon zaten yayımlandı
 The revision is not approved	Revizyon onaylanmadı
 The revision is not in review	Revizyon incelemede değil
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Pano dizilimi ve pompalarıyla oda: panoların tavanlarındaki kablo rakorlarından beslenen pompa motorları, zeminde duran bir pompa ve tank, duvarda küresel vanalar ve bir manometre, ve duvardaki boru güzergâhı boyunca 3D olarak döşenen su devresinin DN25 boruları.
-The row lies on a released page	Satır yayımlanmış bir sayfada
 The scheme needs a name	Şema için bir ad gerekli
 The separator of join stays its first argument	join ayırıcısı ilk bağımsız değişkeni olarak kalır
 The slanted walls of {} rooms: they got corners at right angles	{} odanın eğik duvarları: dik açılı köşeler aldılar
@@ -2849,7 +2846,6 @@ yellow	sarı
 {} is not in the library {} of {}	{0} öğesi, {2} sembolünün {1} kütüphanesinde değil
 {} is not on the same level as {}	{0}, {1} ile aynı seviyede değil
 {} is not placed in the plant layout	{} tesis yerleşiminde yerleştirilmemiş
-{} is on page {}, which is released: renaming it would change the page	{}, yayımlanmış {} sayfasında: yeniden adlandırmak sayfayı değiştirir
 {} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)	{} projenin revizyonuna sabitlendi: önce sabitlemeyi kaldırın (unpin ile pin_library_revision)
 {} is placed at the missing node {}	{}, mevcut olmayan {} düğümüne yerleştirilmiş
 {} is planned twice ({} and {})	{} iki kez planlanmış ({} ve {})
@@ -3034,10 +3030,6 @@ yellow	sarı
 {}: terminal {} does not stand next to its block {}	{}: {} klemensi {} bloğunun yanında değil
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: {} klemensi zaten var; o kattaki ikinci bir sembol aynı klemens olurdu
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: {} klemensinin proje dosyasındaki katı 1 ile 9 arasında değil; kat yok sayılır
-{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: {} klemensinin katı klemens dizisinden gelir; orada değiştirin (id olmadan set_terminal) ya da önce 1 yapın
-{}: terminal {} has its levels on its symbols; change them there	{}: {} klemensinin katları sembollerinde; orada değiştirin
-{}: terminal {} has levels both from the strip and on its symbols	{}: {} klemensinin hem diziden hem de sembollerinden gelen katları var
-{}: terminal {} is on level {}, but no terminal block is before it	{}: {} klemensi {} katında, ancak önünde klemens bloğu yok
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: {} klemensi, şeritte olmayan bir klemensin bloğunda duruyor
 {}: terminal {} uses {} levels, its part {} has {}	{}: {} klemensi {} kat kullanıyor, {} parçasında {} var
 {}: terminals {} are {} mm above the floor, at least {} mm required	{0}: {1} klemensleri zeminden {2} mm yukarıda, en az {3} mm gerekli
@@ -3133,4 +3125,3 @@ yellow	sarı
 {}{} has to be reworked: {}	{}{} yeniden işlenmeli: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} konumundan {} mm sapıyor (tolerans {} mm)
 ~ length assumed: no wire of the connector has a length	~ uzunluk varsayıldı: konnektörün hiçbir telinin uzunluğu yok
-… {} more rows – see Reports window / CSV export	… {} satır daha – bkz. Raporlar penceresi / CSV dışa aktarma

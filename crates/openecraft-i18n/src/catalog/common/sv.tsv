@@ -126,6 +126,7 @@ Conductor	Ledare
 Conductor material	Ledarmaterial
 Configurator	Konfigurator
 Connect	Anslut
+Connected devices	Anslutna apparater
 Connected to	Ansluten till
 Connecting…	Ansluter…
 Connection class	Förbindelseklass
@@ -368,7 +369,7 @@ Legal and privacy	Juridisk information och integritet
 Legal notice	Juridisk information
 Legal notice of the operator, disclaimer and privacy notice	Operatörens juridiska information, ansvarsfriskrivning och integritetsmeddelande
 Length	Längd
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Längd i mm som räknas för ledningar och slangar mellan kabelkanaler (0: som ritad)
+Length counted for what runs along it, in mm (0: as drawn)	Längd i mm som räknas för allt som dras längs den (0: som ritad)
 Letter-code class	Bokstavskodsklass
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Bokstäverna A till Z, fler godtagna koder efter | (QA|FC); tomt: symbolernas bokstäver
 Level	Nivå
@@ -647,6 +648,7 @@ Power loss	Effektförlust
 Power supply	Matning
 Power supply unit	Nätaggregat
 Pre-planning	Förplanering
+Preferred: the routing takes a longer way along it	Föredragen: dragningen tar en längre väg längs den
 Press	Press
 Previous page	Föregående sida
 Price	Pris
@@ -944,6 +946,7 @@ Unknown macro	Okänt makro
 Unknown macro box	Okänd makroruta
 Unknown name {} in the formula	Okänt namn {} i formeln
 Unknown node: {}	Okänd nod: {}
+Unknown object class: {}	Okänd objektklass: {}
 Unknown option {}	Okänt alternativ {}
 Unknown parameter: {}	Okänd parameter: {}
 Unknown part: {}	Okänd artikel: {}
