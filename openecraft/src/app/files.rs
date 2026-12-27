@@ -120,6 +120,23 @@ impl App {
         }
     }
 
+    /// Before the project shown, or with `close` every open one, is left: waits a few seconds for a Save as beside the
+    /// window and tells the saves. False where the window is to stay: the copy is not there yet, or (`close`) it failed,
+    /// which nobody would see in a window that goes.
+    pub(super) fn copies_done(&mut self, ctx: &egui::Context, close: bool) -> bool {
+        let mut done = self.session.finish_save_as();
+        let mut failed = self.session.save_as_failed();
+        for p in self.parked.iter_mut().filter(|_| close) {
+            done &= p.session.finish_save_as();
+            failed |= p.session.save_as_failed();
+        }
+        self.tell_saves(ctx, true);
+        if !done {
+            self.notify_warning(ctx, tr("The project is being saved."));
+        }
+        done && !(close && failed)
+    }
+
     /// Waits for the saves beside the window and tells them: before the project or its file is replaced.
     pub(super) fn finish_saves(&mut self, ctx: &egui::Context) {
         self.finish_folds();

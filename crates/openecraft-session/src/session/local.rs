@@ -55,6 +55,11 @@ pub(crate) struct Joined {
 }
 
 impl Joined {
+    /// The project as the files hold it up to the number `seq`, taken with what the host tells next.
+    pub(super) fn reload(&mut self, seq: u64, project: Project) {
+        self.waiting.push(Event::Reload { seq, project: Box::new(project) });
+    }
+
     /// Whether a change of others that writes what `op` writes is to be told at the undo of a step it overwrote: not
     /// one made before a step of this session the host has not taken, which is told when the host refuses it.
     fn later(&self, op: &engine::TypedOp) -> bool {

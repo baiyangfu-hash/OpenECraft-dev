@@ -101,14 +101,21 @@ impl App {
     /// comes back instead, with a note.
     fn close_orphans(&mut self, ctx: &egui::Context) {
         let orphans = self.projects.orphans(&self.shell.windows);
+        // A Save as that is not over, or failed, is told in the window that comes back.
+        let mut copying = Vec::new();
         if !orphans.is_empty() {
             self.fold_projects();
+            for p in self.parked.iter_mut().filter(|p| orphans.contains(&p.project)) {
+                if !p.session.finish_save_as() || p.session.save_as_failed() {
+                    copying.push(p.project);
+                }
+            }
             self.tell_saves(ctx, true);
         }
         for n in orphans {
             self.activate(MAIN);
             let dirty = self.session_of(n).is_some_and(|s| s.leaves_unsaved());
-            if dirty {
+            if dirty || copying.contains(&n) {
                 let name = self.project_label(n);
                 self.shell.windows.open(&mut self.dock, Pane::Project(n));
                 self.notify_warning(ctx, tr_fmt!("Save {} before closing its window.", name));
