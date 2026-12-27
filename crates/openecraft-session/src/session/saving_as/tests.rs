@@ -411,7 +411,8 @@ fn a_file_is_written_beside_the_window_and_the_edits_since_stay_unsaved() {
     assert_eq!((s.take_saved_as(), s.file_name.as_deref(), s.dirty()), (Some(Ok(file.into())), Some(file), true));
     assert!(s.journal.is_none() && s.prj.info.id != id, "a project of its own");
     assert_eq!((names(&in_file(&gated, file)), &in_file(&gated, file).info.id), (["First", demo_project().pages[1].name.as_str()], &s.prj.info.id));
-    assert_eq!(names(&load(&gated.fs, &manifest())), ["First", "Second"]);
+    // The folder before has the edit made meanwhile in its journal.
+    assert_eq!(names(&opened(&gated.fs, &manifest()).prj), ["First", "Second"]);
     // Save: the same file, and the state it has is known.
     let of_the_file = s.prj.info.id.clone();
     gated.set(|g| g.pass = Some(0));
