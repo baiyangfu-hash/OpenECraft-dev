@@ -4,11 +4,6 @@
 use serde::ser::{self, Serialize};
 use std::fmt::{self, Display, Write};
 
-/// Whether a field of the project (`f32`) can hold the number `v` of a JSON text: `1e39` is read as infinity.
-pub fn holds(v: f64) -> bool {
-    (v as f32).is_finite()
-}
-
 /// The path of the first number in `value` that is not finite (`pages[1].symbols[0].pos.x`), as the fields are written.
 pub fn first_not_finite<T: Serialize + ?Sized>(value: &T) -> Option<String> {
     let mut look = Look { path: Vec::new() };

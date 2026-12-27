@@ -36,9 +36,3 @@ fn the_first_number_that_is_not_finite_is_found_by_its_path() {
     assert_eq!(path(shapes(Shape::Line(0.0, f32::NAN))).as_deref(), Some("[1].shapes[2].Line[1]"));
     assert_eq!(path(shapes(Shape::Box { w: f32::NAN })).as_deref(), Some("[1].shapes[2].Box.w"));
 }
-
-#[test]
-fn a_field_holds_what_is_finite_as_f32() {
-    assert!(holds(f32::MAX.into()) && holds(-1e38) && holds(u64::MAX as f64) && holds(1e-300));
-    assert!(!holds(1e39) && !holds(-1e39) && !holds(f64::NAN));
-}

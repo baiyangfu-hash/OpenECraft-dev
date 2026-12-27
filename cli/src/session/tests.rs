@@ -874,11 +874,9 @@ fn a_failed_tool_keeps_the_undo_steps_of_a_project_with_a_value_that_is_no_numbe
     use crate::testing::run;
     use serde_json::json;
     let mut s = session();
-    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    // No command takes a value that is no number, an old project may hold one.
+    s.replace(with_nan_part(), None);
     run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).unwrap();
-    run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "x": 10.0, "y": 20.0, "z": 30.0 })).unwrap();
-    // A point that is no number: the project never equals itself again.
-    run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "start": "NX", "end": "NX", "points": "nan,0,0; 10,0,0" })).unwrap();
     assert!(s.project().unwrap() != s.project().unwrap() && s.can_undo());
     let steps = s.steps();
     let missing = temp_dir("session-nan-failed-tool").join("missing.oec");

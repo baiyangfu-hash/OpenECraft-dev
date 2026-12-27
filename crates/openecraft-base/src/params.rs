@@ -300,7 +300,7 @@ impl Kind {
 /// (`1e39` would become infinite, and a project with it could not be opened again), with the name it stands under.
 fn unheld<'a>(name: &'a str, v: &'a Value) -> Option<(&'a str, &'a Value)> {
     match v {
-        Value::Number(n) => n.as_f64().is_some_and(|n| !crate::finite::holds(n)).then_some((name, v)),
+        Value::Number(n) => n.as_f64().is_some_and(|n| !(n as f32).is_finite()).then_some((name, v)),
         Value::Array(a) => a.iter().find_map(|v| unheld(name, v)),
         Value::Object(o) => o.iter().find_map(|(name, v)| unheld(name, v)),
         _ => None,

@@ -134,5 +134,5 @@ fn a_number_no_field_can_hold_is_refused_wherever_it_stands() {
         assert!(e.contains(&format!("{name}: ")) && e.contains("1e+39 is too large"), "{e}");
         assert_eq!(kind_of(&e), ErrorKind::OutOfRange);
     }
-    assert!(check(&params, &map(json!({ "x": 1e38, "set": { "id": u64::MAX, "text": "1e39" } }))).is_ok());
+    assert!(check(&params, &map(json!({ "x": f32::MAX, "points": [[-1e38, 1e-300]], "set": { "id": u64::MAX, "text": "1e39" } }))).is_ok());
 }
