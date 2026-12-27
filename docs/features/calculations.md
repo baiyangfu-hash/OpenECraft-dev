@@ -63,6 +63,7 @@ standards; no person has checked them against the standards.
 - What the schematic leaves open is *not verified*, never taken as no load: rings, parallel
   wires, a second way or another feed. Neutral and other return conductors are not checked,
   nor are the wires on the output of a power supply without a protective device.
+- A coil counts as no load; the current of its part is that of the contacts.
 - Without a stated number of conductors the cores of a cable count.
 - Motors may be interlocked, which the schematic does not tell. The property *The motors
   behind it run together* of the protective device states it, and that they do, also the one of
@@ -100,7 +101,8 @@ parallel, in a ring) they are not verified. Behind an overload relay its setting
 wires in front of it may be sized for the setting too, but have to withstand the energy the
 device in front of them lets through. A relay or motor protection switch that can only be
 set to more than 1.2 times the current of its motors is an error (a limit of OpenECraft, not
-of a standard), from 1.05 times on a warning. The command `size_wires` replaces a
+of a standard), from 1.05 times on a warning. The current of a motor is that of its part or
+the *Rated current* entered at the device. The command `size_wires` replaces a
 cross-section that is too small, one typed by hand too, and does not say which wires it
 cannot size.
 

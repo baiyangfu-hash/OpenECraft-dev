@@ -240,7 +240,10 @@ impl<'a> Circuit<'a> {
         let most = if motor { class_10 } else { other };
         let total: Option<f32> = self.of(fed).map(Load::amps).sum();
         let (tag, source) = (self.tag(), self.tables.title());
-        let class = |w: &Way| w.relay.and_then(|(p, s)| trip_class(self.prj, &self.prj.pages[p].symbols[s]));
+        // The class of the relay, or of the motor protection switch the device itself is.
+        let relay = |w: &Way| w.relay.map(|(p, s)| &self.prj.pages[p].symbols[s]).or(self.motor_switch.then_some(self.symbol));
+        let class = |w: &Way| relay(w).and_then(|s| trip_class(self.prj, s));
+        let highest = if total.is_some_and(|i| i > class_20 + 0.01) { 10 } else { 20 };
         match total {
             Some(i) if i > most + 0.01 => {
                 return Finding::Wrong(IssueText::new(
@@ -248,8 +251,8 @@ impl<'a> Circuit<'a> {
                     &[&cs, &amps(most), &names(self.of(fed)), &tag, &amps(i), &source, &table.table],
                 ));
             }
-            Some(i) if motor && i > class_20 + 0.01 && !fed.loads.iter().filter(|(i, _)| self.loads[**i].motor()).all(|(_, w)| class(w).is_some_and(|c| c <= 10)) => {
-                return Finding::Open(IssueText::new(tr_const!("{}: not verified, {} on {} needs an overload relay of class 10 ({}, {})"), &[&tag, &names(self.of(fed)), &cs, &source, &table.table]));
+            Some(_) if motor && !fed.loads.iter().filter(|(i, _)| self.loads[**i].motor()).all(|(_, w)| class(w).is_some_and(|c| c <= highest)) => {
+                return Finding::Open(IssueText::new(tr_const!("{}: not verified, {} on {} needs an overload relay of class {} at most ({}, {})"), &[&tag, &names(self.of(fed)), &cs, &highest, &source, &table.table]));
             }
             None if self.rated > most + 0.01 => {
                 return Finding::Open(IssueText::new(tr_const!("{}: not verified, current of {} missing"), &[&tag, &names(self.of(fed).filter(|l| l.current.is_none()))]));
