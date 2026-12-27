@@ -580,11 +580,14 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("functions", &["model", "parts", "properties", "props", "symbols", "symlib"]),
     ("item_schemes", &["functions", "item_number", "model", "symbols"]),
     // text: device.shown_function_text is the function text a page shows (3.20, E6).
-    ("properties", &["block_format", "format_lang", "frame", "functions", "model", "parts", "placements", "props", "references", "schema", "sections", "settings", "sizing", "structure", "symbols", "text", "text_height", "units"]),
+    // geom: the place a position is shown from (`position_from`, #1813)
+    ("properties", &["block_format", "format_lang", "frame", "functions", "geom", "model", "parts", "placements", "props", "references", "schema", "sections", "settings", "sizing", "structure", "symbols", "text", "text_height", "units"]),
     ("settings", &["history", "model", "properties", "representation", "text_height"]),
     ("text_sizes", &["forms", "model", "options", "settings", "symbols", "text_height"]),
     ("block_format", &["format_lang", "model", "properties", "schema"]),
-    ("schema", &["block_format", "model", "points", "properties", "units"]),
+    // symbols: what a signal passes through (`signal_target`, #1813)
+    ("schema", &["block_format", "model", "points", "properties", "symbols", "units"]),
+    ("property_gallery", &["block_format", "format_lang", "model", "properties", "schema"]),
     // block_format, format_lang, placements, text_height: the parts of a property text, where they are drawn and
     // where their links lead (`props::parts`, #1813)
     ("props", &["block_format", "draw", "format_lang", "frame", "geom", "graphics", "model", "placements", "properties", "references", "symbols", "symlib", "text", "text_height", "uuid"]),
@@ -669,7 +672,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("checks", &["issue", "model", "options"]),
     ("collected_files", &["document", "fsys", "model", "properties"]),
     ("maintenance", &["checks", "issue", "model", "parts", "properties", "props", "structure", "translation"]),
-    ("ext", &["analysis", "charset", "engine", "interchange", "issue", "model", "options", "params", "report_queries", "simulation", "table"]),
+    // property_gallery: a plugin adds premade properties (#1813)
+    ("ext", &["analysis", "charset", "engine", "interchange", "issue", "model", "options", "params", "property_gallery", "report_queries", "simulation", "table"]),
     // the issues of an analysis are an area a report can declare (`Area::Issues`, roadmap 2.4 E3)
     ("report_queries", &["analysis", "ext", "field", "index", "issue", "model", "netlist", "panel", "parts", "production", "routing3d", "table"]),
     ("exporters", &["analysis", "charset", "dxf", "ext", "harness", "interchange", "lighting", "marking", "model", "nailboard", "netlist", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "production", "render", "revision", "svg", "table", "translation", "working_sections", "xlsx"]),
@@ -839,6 +843,56 @@ fn the_editor_names_core_modules_explicitly() {
     assert!(offending.is_empty(), "main.rs must not re-export core modules:
 {}", offending.join("
 "));
+}
+
+/// The crates `openecraft/Cargo.toml` names only for their features (the comments there).
+const NAMED_FOR_FEATURES: &[&str] = &["cc", "digest", "displaydoc", "futures-channel", "futures-core", "futures-sink", "serde_core", "time"];
+/// Those it names for Windows alone.
+const NAMED_FOR_FEATURES_ON_WINDOWS: &[&str] = &["windows-sys"];
+
+/// The lines of `cargo tree`: depth, crate with its version, features. `None` where the
+/// crates of the whole workspace are not downloaded; every other failure fails the test.
+fn cargo_tree(args: &[&str]) -> Option<Vec<(usize, String, String)>> {
+    let mut cargo = std::process::Command::new(std::env::var_os("CARGO").unwrap_or("cargo".into()));
+    let out = cargo.current_dir(root()).args(["tree", "--locked", "--offline", "--prefix", "depth", "-f", "{p}|{f}|"]).args(args).output().expect("cargo starts");
+    if !out.status.success() {
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(stderr.contains("failed to download") && stderr.contains("--offline was specified"), "cargo tree {args:?} failed:\n{stderr}");
+        return None;
+    }
+    let line = |l: &str| {
+        let digits = l.bytes().take_while(u8::is_ascii_digit).count();
+        let (krate, features) = l[digits..].split_once('|')?;
+        Some((l[..digits].parse().ok()?, krate.to_string(), features.split('|').next()?.to_string()))
+    };
+    Some(String::from_utf8(out.stdout).unwrap().lines().filter_map(line).collect())
+}
+
+/// `cargo build -p openecraft` takes these crates from a build of the workspace, with
+/// everything compiled on top of them, only while their features are the same in both.
+/// Only the crates of the lists are compared: another crate whose features differ is not
+/// noticed, nor a feature the editor alone still turns on, as it is a member itself.
+#[test]
+fn the_crates_named_for_their_features_have_those_of_the_workspace() {
+    let editor = cargo_tree(&["-p", "openecraft", "-e", "normal,build"]);
+    let workspace = cargo_tree(&["--workspace", "-e", "normal,build,dev"]);
+    let (Some(editor), Some(workspace)) = (editor, workspace) else {
+        eprintln!("not checked: the crates of the whole workspace are not downloaded");
+        return;
+    };
+    let on_windows = if cfg!(windows) { NAMED_FOR_FEATURES_ON_WINDOWS } else { &[] };
+    let expected: BTreeSet<&str> = NAMED_FOR_FEATURES.iter().chain(on_windows).copied().collect();
+    let name = |krate: &str| krate.split(' ').next().unwrap_or_default().to_string();
+    let direct: Vec<_> = editor.iter().filter(|(depth, krate, _)| *depth == 1 && expected.contains(name(krate).as_str())).collect();
+    let found: BTreeSet<String> = direct.iter().map(|(_, krate, _)| name(krate)).collect();
+    assert!(found.iter().map(String::as_str).eq(expected.iter().copied()), "openecraft/Cargo.toml names {found:?}, the lists here {expected:?}");
+    for (_, krate, features) in direct {
+        let same = workspace.iter().any(|(_, k, f)| k == krate && f == features);
+        let others: BTreeSet<&str> = workspace.iter().filter(|(_, k, _)| k == krate).map(|(_, _, f)| f.as_str()).collect();
+        assert!(same, "{krate} has the features {features} for the editor and {others:?} in the workspace: name the missing ones in openecraft/Cargo.toml");
+        let needed = editor.iter().any(|(depth, k, _)| *depth > 1 && k == krate);
+        assert!(needed, "only openecraft/Cargo.toml names {krate}: remove it there and here, or name the version the other crates use");
+    }
 }
 
 /// Text files of the repository have no UTF-8 byte order mark: tools reading the
@@ -1777,6 +1831,28 @@ fn the_workspace_has_no_sqlite_project_store() {
         }
         assert!(!manifest.lines().any(sqlite_dependency), "{} depends on SQLite", krate.display());
     }
+}
+
+/// The version of a dependency several crates take is in `[workspace.dependencies]` of the root manifest only:
+/// a crate names it with `{ workspace = true }`.
+#[test]
+fn shared_dependencies_have_their_version_once() {
+    let manifest = std::fs::read_to_string(root().join("Cargo.toml")).unwrap();
+    let shared: Vec<&str> = manifest.split("[workspace.dependencies]").nth(1).unwrap().lines().take_while(|l| !l.starts_with('[')).filter_map(|l| l.split_once(" = ").map(|(name, _)| name)).collect();
+    assert!(shared.len() > 30, "{shared:?}");
+    // The JavaScript engine of code mode takes an older `getrandom`.
+    let other_version = [("crates/openecraft-codemode/Cargo.toml", "getrandom")];
+    let mut problems = Vec::new();
+    for src in source_dirs() {
+        let path = src.parent().unwrap().join("Cargo.toml");
+        for line in std::fs::read_to_string(&path).unwrap().lines() {
+            let Some((name, value)) = line.split_once(" = ") else { continue };
+            if shared.contains(&name) && !value.contains("workspace = true") && !other_version.contains(&(display(&path).as_str(), name)) {
+                problems.push(format!("{}: {line}", display(&path)));
+            }
+        }
+    }
+    assert!(problems.is_empty(), "take the version from the workspace:\n{}", problems.join("\n"));
 }
 
 /// A manifest line outside comments that names `rusqlite` or `libsqlite3-sys`.

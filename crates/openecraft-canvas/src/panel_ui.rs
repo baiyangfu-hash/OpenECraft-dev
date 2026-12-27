@@ -154,6 +154,8 @@ struct MoveDrag {
     carried: Vec<(u64, u64, [f32; 3])>,
     /// The single item moved by a handle, and what that is near to.
     held: Option<(u64, String)>,
+    /// That item as it was taken.
+    taken: Option<PanelItem>,
     aim: Option<pairs_ui::Aim>,
 }
 
@@ -1278,7 +1280,7 @@ impl PanelUi {
     /// again while a change of the layout is in progress (a drag).
     fn findings(&self, prj: &Project, an: &Analysis, ei: usize) -> Arc<Vec<panel::Finding>> {
         match prj.layout.enclosures.get(ei) {
-            Some(e) if self.busy() => Arc::new(panel::validate(prj, e)),
+            Some(e) if self.layout_changing() => Arc::new(panel::validate(prj, e)),
             _ => an.layout_findings(prj, ei),
         }
     }
@@ -1298,6 +1300,11 @@ impl PanelUi {
     /// True while a gesture is in progress (no undo step yet).
     pub fn busy(&self) -> bool {
         self.start.is_some() || self.drag.is_some() || self.drag_3d.is_some() || !self.path_points.is_empty() || !self.wall_points.is_empty() || self.plan_drag.is_some() || self.site_move.is_some() || self.grip_drag.is_some() || self.plane_drag.is_some()
+    }
+
+    /// A gesture changes the layout as it goes; a drag in the 3D view writes it when it ends.
+    fn layout_changing(&self) -> bool {
+        self.busy() && self.drag_3d.is_none()
     }
 
     fn select_item(&mut self, id: u64) {
@@ -2443,7 +2450,7 @@ impl PanelUi {
             } else if !it.anchor.is_free() && (it.x, it.y, it.w, it.h) != (before_item.x, before_item.y, before_item.w, before_item.h) {
                 it.anchor = it.anchor.capture(&it, e.face_size(it.face));
             }
-            let place = |i: &PanelItem| (i.face, i.x, i.y, i.z, i.w, i.h, i.rotation);
+            let place = |i: &PanelItem| (i.face, i.x, i.y, i.z, i.w, i.h, i.rotation, i.pattern.clone());
             if place(&it) != place(&before_item) {
                 panel::pairs::drop_broken(e, &mut it, &prj.parts);
             }
