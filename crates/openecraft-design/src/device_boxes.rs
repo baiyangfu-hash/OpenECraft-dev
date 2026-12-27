@@ -363,7 +363,7 @@ pub fn reshape(prj: &mut Project, page_i: usize, box_id: u64, from: &Shape, to: 
         let at = match edge_of(q) {
             Some(i) if old[i] != new[i] => {
                 let free = |g: &P| g.same(q) || !taken.iter().any(|t| t.same(*g));
-                let corner = if old[i].0.same(q) { Some(new[i].0) } else { Some(new[i].1).filter(|_| old[i].1.same(q)) };
+                let corner = if old[i].0.same(q) { Some(new[i].0) } else { old[i].1.same(q).then_some(new[i].1) };
                 corner.filter(free).or_else(|| grid_points(new[i]).into_iter().filter(free).min_by(|a, b| a.dist(q).total_cmp(&b.dist(q)))).unwrap_or(q)
             }
             _ => q,
