@@ -89,9 +89,9 @@ pub fn numbering_card(ui: &mut egui::Ui, st: &mut NumberingUi, terminals: bool, 
         let rule = &mut st.rule;
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Start value"));
-            ui.add(egui::DragValue::new(&mut rule.start).range(0..=MAX_NUMBER));
+            ui.add(egui::DragValue::new(&mut rule.start).range(0..=MAX_NUMBER).clamp_existing_to_range(true));
             ui.label(tr("Step"));
-            ui.add(egui::DragValue::new(&mut rule.step).range(1..=MAX_NUMBER));
+            ui.add(egui::DragValue::new(&mut rule.step).range(1..=MAX_NUMBER).clamp_existing_to_range(true));
             ui.label(tr("Prefix"));
             ui.add(egui::TextEdit::singleline(&mut rule.prefix).desired_width(50.0));
             ui.label(tr("Suffix"));
@@ -133,7 +133,7 @@ pub fn numbering_card(ui: &mut egui::Ui, st: &mut NumberingUi, terminals: bool, 
             Ok(list) => {
                 ui.horizontal_wrapped(|ui| {
                     for c in list.iter().take(SHOWN) {
-                        ui.label(RichText::new(format!("{} → {}", c.old, c.new)).monospace());
+                        ui.label(RichText::new(format!("{} » {}", c.old, c.new)).monospace());
                     }
                     if list.len() > SHOWN {
                         ui.weak(tr_fmt!("and {} more", list.len() - SHOWN));
