@@ -293,7 +293,6 @@ Deletes a work area	删除工作区
 Deletes symbols, wires, texts and shapes	删除符号、导线、文本和形状
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	删除某一结构层级及其下层的报表块及其生成的页面；从其他项目输出的固定页面保留
 Depth in mm	深度 (mm)
-Device boxes	设备框
 Device description id (empty: from the parts)	设备描述 ID（空：取自部件）
 Device description id of the head (list_device_descriptions)	头模块的设备描述 ID (list_device_descriptions)
 Device group {} already exists	设备组 {} 已存在
@@ -504,7 +503,6 @@ Hose number prefix, e.g. H	软管编号前缀，例如 H
 Hoses / pipes: length in m	软管 / 管道：长度 (m)
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	软管 / 管道：介质（compressed_air、vacuum、hydraulic_oil、water、coolant、lubricant、gas、steam、product；空 = 项目默认值）
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	软管、流体网络和组、电气-流体链接以及 PCT 回路
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	触点映像的绘制方式：mirror（触点及其连接点，默认）或 cross（常开触点和常闭触点下方的交叉引用）
 How far it hangs below the ceiling in mm (0: on the ceiling)	其在天花板下悬挂的距离，单位 mm（0：在天花板上）
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	从窗上缘降下的距离，0（升起）到 1（一直降到底）
 Hyperlink (URL)	超链接 (URL)
@@ -663,8 +661,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	按目标语言列出项目文本中没有翻译的行及其所在位置
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	列出机柜的安装平面及其面、板和支座
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	列出机柜的安装点（面、导轨、安装板）、其设备导轨卡扣的固定点以及安装元件所用的点对，并给出在面上的位置；指定 id 时列出该元件的所有固定点和安装点
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	列出机柜导轨的安装点及其设备的固定点在面上的位置，以及每个设备安装所用的点对
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	列出库条目的编号方案：类型、分段和树的层级
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	列出库条目的编号方案：类型、分段、树的层级以及方案所来自的已打开项目的标准（general：项目自己的，null：随附的）
 Lists the page templates (built-in and the project's own)	列出页模板（内置的和项目自己的）
 Lists the page types: the built-in ones and those of the project, with their flags	列出页类型：内置的和项目的，以及它们的标志
@@ -828,7 +824,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	原生
 Navigators and lists of objects as definitions	以定义形式表示的导航器和对象列表
 New corners of the outline in mm	轮廓的新角点，单位 mm
 New device tag	新设备标识符
-New identifier	新标识符
 New name (the wires of the class keep it)	新名称（该类别的导线保留它）
 New name of the title block	标题栏的新名称
 New page name	新页名
@@ -913,7 +908,6 @@ Number of the point after which a new point at x, z is added	在其后于 x、z 
 Number of the point that goes to x, z (1: the start)	移至 x、z 的点的编号（1：起点）
 Number of the point that is taken out	被删除的点的编号
 Numbering schemes of the library items and the shipped items in number order	库条目的编号方案以及按编号排序的随附条目
-Numbers the pages with a start value and step; released pages keep their name	以起始值和步长对页编号；已发布页保留其名称
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	按端子排顺序将端子编号为 1 … n；PE 等非数字代号保持不变
 Numbers the wires by the numbering scheme of the project	按项目的编号方案为导线编号
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=值、OPTION!=值、OPTION=a|b，用 & 连接（空：始终）
@@ -925,6 +919,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	连接的一端，例如 -K1:13
 One end, e.g. -K1:A1	一端，例如 -K1:A1
 One row per printed label instead of a count	每个打印的标签一行，而不是数量
+Only a cable duct can be closed or preferred	只有线槽可以关闭或设为优先
 Only a symbol can be copied under another key, that of a shipped symbol: {}	只有符号可以用另一个键（内置符号的键）复制：{}
 Only devices on these pages (names separated by commas)	仅限这些页上的设备（名称以逗号分隔）
 Only doors and windows open	只有门和窗可以开启
@@ -1243,7 +1238,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	设置跳线的端子桥接方式
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	设置未选择端接方式的导线端如何处理：使用冷压端子或剥线，两根导线共用一个连接点时使用双线管型端子
 Sets property values of an object; an empty value removes it	设置对象的属性值；值为空时删除该值
-Sets the aspects the pages use	设置页使用的方面
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	设定字母代码类别的新设备所得的代码（例如继电器 KF、接触器 QA）；方案成为项目自己的方案，以之前所选方案的代码为起点，项目模板会将其传递下去
 Sets the collision class of a panel item (empty: automatic)	设置布局元件的碰撞类别（留空：自动）
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	设定场地用于照明计算的日光：在开阔阴天天空下的照度，房间据此连同灯具和日光一起计算；以及当地一年中日光小时的一半所达到的室外照度。有了后者，用途要求日光的房间所要求的采光系数使其达到 300 lx；给出这两个值以及该采光系数

@@ -120,6 +120,8 @@ lado.
 
 **Mover y ordenar** (ventana de regletas y ventana de conectores): las flechas de una fila marcada mueven todas las filas marcadas un lugar, con los huecos entre ellas; *Filas marcadas al principio* y *Filas marcadas al final* las juntan (`move_terminals`, `move_plug_pins`). *Ordenar* ordena una vez la regleta o el conector por designación, por número, alfanuméricamente, página por página, por los cables externos y sus hilos o por puentes, de modo que los bornes de un puente quedan uno junto a otro (`sort_strip`, `sort_plug_pins`). Los niveles de un bloque permanecen juntos, un movimiento es un solo paso de deshacer y no se renumera nada.
 
+**Dirección de PLC detrás de un borne o pin**: el plano de bornes y el plano de conectores tienen la columna *Dirección de PLC* con las direcciones de los puntos de PLC a los que lleva un borne o pin, también a través de otros bornes, puentes y conectores. La forma de tabla la muestra cuando el formulario de informe la nombra; las definiciones de informe sobre bornes y pines la tienen como `plc_address`. Los potenciales de alimentación no nombran ninguna dirección.
+
 **Mismo número de hilo a ambos lados** (ventana de la regleta, `set_strip same_number=true`):
 los bornes de la regleta son bornes de paso para los números de hilo. Al numerar las
 conexiones, los hilos a ambos lados de un borne reciben un solo número, el del primero de

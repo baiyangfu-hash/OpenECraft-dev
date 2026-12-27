@@ -121,6 +121,8 @@ le plan de bornes nomme les deux conducteurs d'un côté.
 
 **Déplacer et trier** (fenêtre des borniers et fenêtre des connecteurs) : les flèches d'une ligne marquée déplacent toutes les lignes marquées d'une place, avec les intervalles entre elles ; *Lignes marquées au début* et *Lignes marquées à la fin* les réunissent (`move_terminals`, `move_plug_pins`). *Trier* ordonne une fois le bornier ou le connecteur par désignation, par numéro, alphanumériquement, page par page, par les câbles externes et leurs conducteurs ou par ponts, de sorte que les bornes d'un pont se trouvent côte à côte (`sort_strip`, `sort_plug_pins`). Les étages d'un bloc restent ensemble, un déplacement est une seule étape d'annulation et rien n'est renuméroté.
 
+**Adresse API derrière une borne ou une broche** : le plan de bornes et le plan de connecteurs ont la colonne *Adresse API* avec les adresses des points API auxquels mène une borne ou une broche, aussi à travers d'autres bornes, ponts et connecteurs. La forme tableau la montre quand le formulaire de rapport la nomme ; les définitions de rapport sur les bornes et les broches l'ont comme `plc_address`. Les potentiels d'alimentation ne nomment aucune adresse.
+
 **Même numéro de fil des deux côtés** (fenêtre du bornier, `set_strip same_number=true`) :
 les bornes du bornier sont des bornes de passage pour les numéros de fil. Lors de la
 numérotation des liaisons, les fils des deux côtés d'une borne reçoivent un seul numéro,

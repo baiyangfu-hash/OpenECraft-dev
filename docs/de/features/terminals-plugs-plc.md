@@ -122,6 +122,8 @@ einer Seite.
 
 **Verschieben und Sortieren** (Leistenfenster und Steckerfenster): Die Pfeile einer markierten Zeile verschieben alle markierten Zeilen um einen Platz, mit den Lücken dazwischen; *Markierte Zeilen an den Anfang* und *Markierte Zeilen ans Ende* setzen sie zusammen (`move_terminals`, `move_plug_pins`). *Sortieren* ordnet die Leiste oder den Stecker einmal nach Bezeichnung, nach Nummer, alphanumerisch, Seite für Seite, nach den externen Kabeln und ihren Adern oder nach Brücken, sodass die Klemmen einer Brücke nebeneinander stehen (`sort_strip`, `sort_plug_pins`). Die Etagen eines Blocks bleiben zusammen, eine Verschiebung ist ein Schritt zum Rückgängigmachen, und nichts wird umnummeriert.
 
+**SPS-Adresse hinter einer Klemme oder einem Pin**: Der Klemmenplan und der Steckerplan haben die Spalte *SPS-Adresse* mit den Adressen der SPS-Punkte, zu denen eine Klemme oder ein Pin führt, auch über weitere Klemmen, Brücken und Stecker. Die Tabellenform zeigt sie, wenn das Berichtsformular sie nennt; Auswertungsdefinitionen über Klemmen und Steckerstifte haben sie als `plc_address`. Versorgungspotentiale nennen keine Adresse.
+
 **Dieselbe Leitungsnummer auf beiden Seiten** (Leistenfenster, `set_strip same_number=true`):
 die Klemmen der Leiste sind Durchgangsklemmen für die Leitungsnummern. Beim Nummerieren der
 Verbindungen erhalten die Leitungen auf beiden Seiten einer Klemme eine Nummer, die der

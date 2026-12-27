@@ -111,6 +111,8 @@ each, the terminal diagram names both wires of a side.
 
 **Moving and sorting** (strip window and plug window): the arrows of a marked row move all marked rows one place, with the gaps between them; *Marked rows to the start* and *Marked rows to the end* put them together (`move_terminals`, `move_plug_pins`). *Sort* orders the strip or plug once by designation, by number, alphanumerically, page by page, by the external cables and their cores or by jumpers, so that the terminals of a jumper stand side by side (`sort_strip`, `sort_plug_pins`). The levels of a block stay together, a move is one undo step, and nothing is renumbered.
 
+**PLC address behind a terminal or pin**: the terminal diagram and the plug diagram have the column *PLC address* with the addresses of the PLC points a terminal or pin leads to, also through further terminals, jumpers and plugs. The table form shows it when the report form names it; report definitions over terminals and plug pins have it as `plc_address`. Supply potentials name no address.
+
 **Same wire number on both sides** (strip window, `set_strip same_number=true`): the
 terminals of the strip are feed-through terminals for the wire numbers. When the
 connections are numbered, the wires on both sides of a terminal get one number, that of the

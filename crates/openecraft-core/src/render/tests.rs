@@ -1661,7 +1661,7 @@ fn an_auxiliary_function_that_is_no_contact_has_its_own_symbol_in_the_contact_im
     assert_eq!(image.rows.len(), 1);
     assert_eq!((image.rows[0].symbol.as_deref(), image.rows[0].left.as_str(), image.rows[0].right.as_str()), (Some("user:coil_block"), "A1", "A2"));
     let mut d = Rec::default();
-    draw_contact_image(&mut d, &prj, false, None, &image, Ink::Text);
+    contact_rows::draw_contact_image(&mut d, &prj, false, None, &image, Ink::Text);
     assert!(d.lines.is_empty() && d.circles.len() == 1, "{:?} {:?}", d.lines, d.circles);
     let (c, r) = d.circles[0];
     assert!(c.dist(image.origin) < 0.01 && r > 0.5 && r <= 1.31, "{c:?} {r}");

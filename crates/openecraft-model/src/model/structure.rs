@@ -12,6 +12,10 @@ pub struct Structures {
     /// Aspects the pages use; empty = function and location.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub aspects: Vec<Aspect>,
+    /// Keys of the aspects and page aspects (`location`, `document`) that only describe a page: they
+    /// stay on it and its devices inherit them, but its full name leaves them out (roadmap F03.1).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub describing: Vec<String>,
     /// The identifiers of the project, defined (with a description) or only in use or
     /// above one in use, each with its hidden id. [`crate::structure`] keeps them in
     /// step with the pages and devices (`Project::sync_structure_ids`).
@@ -72,6 +76,8 @@ pub struct Stored {
     aspects: Vec<Aspect>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     more_aspects: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    describing: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     segments: Vec<Row>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -403,7 +409,7 @@ impl From<Stored> for Structures {
             // Back in the order of the aspects, as the structure management keeps them.
             segments.sort_by_key(|e| e.aspect);
         }
-        let mut read = Structures { aspects, segments, work_areas: s.work_areas, letters: s.letters, page_aspects: s.page_aspects, page_tree: s.page_tree, page_numbers: s.page_numbers, page_separator: s.page_separator, notation: Default::default() };
+        let mut read = Structures { aspects, describing: s.describing, segments, work_areas: s.work_areas, letters: s.letters, page_aspects: s.page_aspects, page_tree: s.page_tree, page_numbers: s.page_numbers, page_separator: s.page_separator, notation: Default::default() };
         for r in s.notation {
             if let Some(a) = r.aspect.aspect() {
                 read.notation.set(a, Some(&r.prefix), Some(&r.separator));
@@ -430,6 +436,7 @@ impl From<Structures> for Stored {
     fn from(s: Structures) -> Stored {
         Stored {
             aspects: s.aspects,
+            describing: s.describing,
             segments: write_rows(s.segments),
             work_areas: s.work_areas,
             letters: s.letters,
@@ -454,6 +461,7 @@ impl Structures {
         let (more_entries, entries): (Vec<&StructureSegment>, Vec<&StructureSegment>) = defined.partition(|s| more_key(s.aspect).is_some());
         Stored {
             aspects,
+            describing: self.describing.clone(),
             more_aspects: more.into_iter().filter_map(more_key).map(String::from).collect(),
             entries: entries.into_iter().map(|e| OldEntry { aspect: Some(e.aspect), id: e.identifier.clone(), description: e.description.clone(), sort_key: e.sort_key.clone() }).collect(),
             more_entries: more_entries
@@ -470,15 +478,6 @@ impl Structures {
             notation: notation_rows(&self.notation),
             segments: Vec::new(),
         }
-    }
-
-    /// Does the project use what older versions cannot keep (the functional assignment
-    /// or the other aspect, letter codes)? Then it is written in the newer file format.
-    pub fn uses_newer_data(&self) -> bool {
-        self.letters.is_some()
-            || !self.notation.is_empty()
-            || self.aspects.iter().chain(self.segments.iter().map(|e| &e.aspect)).any(|a| more_key(*a).is_some())
-            || self.work_areas.iter().any(|w| !w.filter.assignment.is_empty() || !w.filter.other.is_empty())
     }
 }
 
