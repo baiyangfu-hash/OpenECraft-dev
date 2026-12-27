@@ -122,7 +122,7 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
         let own = symbols.get(card.as_str()).map(Vec::as_slice).unwrap_or_default();
         let first = out.len();
         for p in kept.get(card.as_str()).into_iter().flatten() {
-            out.push(kept_point(&card, p));
+            out.push(kept_point(card, p));
         }
         let mut families = HashSet::new();
         let mut occupied = HashSet::new();
@@ -137,12 +137,12 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
             let Some(c) = symbol.plc_channel.as_ref().filter(|c| families.contains(&c.family)) else { continue };
             if !occupied.insert((c.family.clone(), c.input, c.index)) { continue; }
             let Some(def) = prj.symbol(&symbol.key) else { continue };
-            let label = c.address_for(prj, &card);
+            let label = c.address_for(prj, card);
             let pin = c.signal_terminal().or_else(|| symbol.pins.first().map(|pin| pin.label.as_str())).unwrap_or("");
             let title = if label == c.designation { format!("{label}  ({pin})") } else { format!("{}  {}  ({pin})", c.designation, label) };
             out.push(Unplaced { tag: card.clone(), symbol: def.key, label, pins: symbol.pins.iter().map(|p| p.label.clone()).collect(), title });
         }
-        let Some(desc) = crate::plc_hw::description_of(prj, &card) else { continue };
+        let Some(desc) = crate::plc_hw::description_of(prj, card) else { continue };
         let mut placed: HashSet<crate::plc::AddressKey> =
             own.iter().map(|s| crate::plc::address_key(&s.label)).collect();
         placed.extend(kept.get(card.as_str()).into_iter().flatten().filter(|p| !p.address.trim().is_empty()).map(|p| crate::plc::address_key(&p.address)));
@@ -169,7 +169,7 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
                 .filter(|t| open.get(card.as_str()).is_some_and(|o| o.contains(&t.pin_list())))
                 .filter(|t| !kept.get(card.as_str()).into_iter().flatten().any(|p| vec![p.designation.trim().to_string()] == t.pin_list()));
             for ch in 0..n {
-                let addr = if analog { crate::plc_hw::card_word_address(prj, &card, input, ch, None) } else { crate::plc_hw::card_address(prj, &card, input, ch) };
+                let addr = if analog { crate::plc_hw::card_word_address(prj, card, input, ch, None) } else { crate::plc_hw::card_address(prj, card, input, ch) };
                 if hardware.contains(&(input,ch)) || placed.contains(&crate::plc::address_key(&addr)) || out[first..].iter().any(|p| p.label == addr) {
                     continue;
                 }
