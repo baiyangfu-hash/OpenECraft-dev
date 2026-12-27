@@ -68,6 +68,17 @@ fn signals_spellings_and_common_nets_are_no_short_circuit() {
     assert_eq!(joined(&mut prj, &[("pot_24", "+24V"), ("intr", "+24V")]).labels, [("+24V".to_string(), true)]);
 }
 
+/// The joined name `2L1 / L1` has no definition: the net is one of the mains all the same.
+#[test]
+fn a_net_of_two_names_of_one_phase_stays_fed() {
+    let mut prj = Project::new_default();
+    define(&mut prj, "2L1", PotentialKind::L, "230 V AC");
+    let net = joined(&mut prj, &[("pot_l1", "L1"), ("pot_l1", "2L1")]);
+    assert_eq!(short_name(&prj, &net), None);
+    let nl = Netlist::build(&prj, true);
+    assert_eq!(crate::electrical::mains(&prj, &nl).len(), 1);
+}
+
 #[test]
 fn potential_symbols_no_definition_tells_apart_stay_a_short_circuit() {
     let mut prj = Project::new_default();

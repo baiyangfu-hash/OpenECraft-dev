@@ -382,7 +382,7 @@ fn placed_wire_labels_render_live_values_despite_hidden_automatic_labels_after_r
         prj=Project::from_json(&prj.to_json()).unwrap();
         let an=Analysis::build(&prj);let mut draw=Rec::default();
         let cores = netlist::wire_cores(&an.connections);
-        draw_wire_labels(&mut draw,&prj,(&an.netlist,&an.open),0,(&core_labels_with_index(&prj,&an.index,&cores,0), &cores), false);
+        draw_wire_labels(&mut draw,&prj,(&an.netlist,&an.open),0,(&core_labels_with_index(&prj,&an.index,&cores,0), &cores), None, false);
         if value.is_empty() {assert!(draw.styled.is_empty());}
         else {
             assert_eq!(draw.styled.len(),1);
@@ -457,13 +457,13 @@ fn separately_annotated_wires_keep_properties_without_duplicate_labels() {
     let analysis = Analysis::build(&prj);
     let mut hidden = Rec::default();
     let cores = netlist::wire_cores(&analysis.connections);
-    draw_wire_labels(&mut hidden, &prj, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&prj, &analysis.index, &cores, 0), &cores), false);
+    draw_wire_labels(&mut hidden, &prj, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&prj, &analysis.index, &cores, 0), &cores), None, false);
     assert!(hidden.texts.is_empty() && hidden.lines.is_empty(), "nor the point the number moved onto");
     assert_eq!((prj.pages[0].conn_defs[0].number.as_str(), prj.pages[0].conn_defs[0].hidden), ("101", true));
     let mut visible = prj.clone();
     visible.pages[0].wires[0].hide_labels = false;
     let mut draw = Rec::default();
-    draw_wire_labels(&mut draw, &visible, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&visible, &analysis.index, &cores, 0), &cores), false);
+    draw_wire_labels(&mut draw, &visible, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&visible, &analysis.index, &cores, 0), &cores), None, false);
     assert_eq!(draw.texts.iter().filter(|(_,text,_,_)| text == "101").count(), 1, "the number once");
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "-W1"));
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "BN"));
@@ -2761,6 +2761,7 @@ fn resulting_labels_fall_back_to_the_values_of_the_wire() {
         (&an.netlist, &an.open),
         0,
         (&core_labels_with_index(&prj, &an.index, &cores, 0), &cores),
+        None,
         false,
     );
     assert_eq!(
@@ -2811,7 +2812,7 @@ fn resulting_labels_show_the_values_of_the_connection_class() {
     assert!(an.open.net_of_wire(10).is_some());
     let mut draw = Rec::default();
     let cores = netlist::wire_cores(&an.connections);
-    draw_wire_labels(&mut draw, &prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(&prj, &an.index, &cores, 0), &cores), false);
+    draw_wire_labels(&mut draw, &prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(&prj, &an.index, &cores, 0), &cores), None, false);
     assert_eq!(draw.styled.iter().map(|s| s.1.as_str()).collect::<Vec<_>>(), ["RD", "1 mm²"]);
 }
 
@@ -2827,7 +2828,7 @@ fn a_placed_number_label_shows_the_number_of_a_definition_point() {
         let an = Analysis::build(prj);
         let mut draw = Rec::default();
         let cores = netlist::wire_cores(&an.connections);
-        draw_wire_labels(&mut draw, prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(prj, &an.index, &cores, 0), &cores), false);
+        draw_wire_labels(&mut draw, prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(prj, &an.index, &cores, 0), &cores), None, false);
         draw.styled.iter().map(|s| s.1.clone()).collect::<Vec<_>>()
     };
     assert_eq!(drawn(&prj), ["5"]);
@@ -3169,4 +3170,18 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
     let targets = symbol_targets(&prj, &an.index, 0, &def, s);
     assert_eq!(targets.iter().map(|t| (t.1, t.2)).collect::<Vec<_>>(), [(1, 12), (1, 11)]);
     assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
+}
+
+#[test]
+fn a_legend_plate_is_as_wide_as_its_drawn_text() {
+    let mut prj = Project::default();
+    let text = "MAIN AMMETER WWWW";
+    prj.devices.entry("-P99".into()).or_default().values.insert("device.legend".into(), text.into());
+    let mut e = Enclosure::default();
+    e.items.push(PanelItem { id: 1, kind: ItemKind::Device, face: Face::Door, tag: "-P99".into(), x: 300.0, y: 300.0, w: 29.0, h: 29.0, ..Default::default() });
+    let mut d = Rec::default();
+    draw_legend_plates(&mut d, &prj, &e, Face::Door, p(0.0, 0.0), 0.1);
+    let (a, b) = d.rects[0];
+    let drawn = crate::text::drawn_width(text, LEGEND_TEXT, false);
+    assert!((b.x - a.x).abs() > drawn + 1.0, "{} for a text of {drawn}", (b.x - a.x).abs());
 }

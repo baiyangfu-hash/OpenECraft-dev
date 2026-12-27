@@ -69,6 +69,28 @@ fn rules_paths_and_reservations() {
 }
 
 #[test]
+fn ways_are_closed_and_preferred_and_paths_lie_on_the_door() {
+    let mut s = demo();
+    let added = run(&mut s, "add_routing_path", json!({ "enclosure": "+CAB1", "face": "door", "points": [[100, 200], [100, 400]], "height": 20 })).unwrap();
+    let id = added["id"].as_u64().unwrap();
+    let depth = s.project().unwrap().layout.enclosures[0].depth;
+    assert_eq!(added["points"], json!([[100.0, 200.0, depth - 20.0], [100.0, 400.0, depth - 20.0]]));
+    // The height given on the door again, the corners kept.
+    let set = run(&mut s, "edit_routing_path", json!({ "enclosure": "+CAB1", "id": id, "face": "door", "height": 30, "preferred": true })).unwrap();
+    assert_eq!((set["points"][1].clone(), set["preferred"].as_bool()), (json!([100.0, 400.0, depth - 30.0]), Some(true)));
+    assert!(run(&mut s, "add_routing_path", json!({ "enclosure": "+CAB1", "face": "nowhere", "points": [[1, 1], [2, 2]] })).unwrap_err().contains("Unknown face"));
+    let list = run(&mut s, "list_routing", json!({})).unwrap();
+    assert_eq!(list["paths"][0]["preferred"], true);
+    let item = |s: &Session, duct: bool| s.project().unwrap().layout.enclosures[0].items.iter().find(|i| (i.kind == panel::ItemKind::Duct) == duct).unwrap().id;
+    let (duct, other) = (item(&s, true), item(&s, false));
+    let r = run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": duct, "closed": true, "preferred": true })).unwrap();
+    assert_eq!((r["closed"].as_bool(), r["preferred"].as_bool()), (Some(true), Some(true)));
+    let r = run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": duct, "closed": false })).unwrap();
+    assert_eq!((r["closed"].as_bool(), r["preferred"].as_bool()), (Some(false), Some(true)));
+    assert!(run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": other, "closed": true })).unwrap_err().contains("cable duct"));
+}
+
+#[test]
 fn routing_list_freezing_and_shields() {
     let mut s = demo();
     let list = run(&mut s, "list_routing", json!({ "kind": "cable" })).unwrap();
@@ -171,7 +193,9 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("installation_zones", json!({ "name": "ZX", "kind": "above_floor", "from": 600, "to": 800 }));
     c.step("add_routing_path", json!({ "enclosure": "+CAB1", "points": [[300, 50], [300, 700]], "kind": "cables", "classes": "signal, control", "width": 40 }));
     let id = c.prj.layout.enclosures[0].paths[0].id;
-    c.step("edit_routing_path", json!({ "enclosure": "+CAB1", "id": id, "closed": true, "width": 60 }));
+    c.step("edit_routing_path", json!({ "enclosure": "+CAB1", "id": id, "closed": true, "width": 60, "preferred": true }));
+    let duct = c.prj.layout.enclosures[0].items.iter().find(|i| i.kind == panel::ItemKind::Duct).unwrap().id;
+    c.step("set_panel_item", json!({ "enclosure": "+CAB1", "id": duct, "closed": true, "preferred": true }));
     c.step("add_routing_reservation", json!({ "enclosure": "+CAB1", "x": 300, "y": 600, "w": 200, "h": 100, "mode": "power" }));
     let id = c.prepare("list_routing", json!({}))["paths"][0]["id"].as_u64().unwrap();
     c.step("remove_routing_object", json!({ "enclosure": "+CAB1", "id": id }));
@@ -217,6 +241,7 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("select_line", json!({ "cable": "-W5", "parts": "GEN.CBL-5G2.5" }));
     let bare = c.prepare("list_connections", json!({})).as_array().unwrap().iter().find(|x| x["cable"] == "" && x["from"]["symbol"] != x["to"]["symbol"]).unwrap()["key"].clone();
     c.step("generate_lines", json!({ "connections": bare }));
+    c.step("delete_cable", json!({ "cable": "-W5" }));
     c.covers(CTX_COMMANDS);
 }
 
@@ -843,6 +868,20 @@ fn a_rule_leads_a_wire_and_a_deleted_duct_is_reported() {
         assert_eq!(runs(&Analysis::build(&read), &key), (way.clone(), longer));
     }
 
+    // Closed: no rule leads through it, and it is told.
+    let enclosure = c.prj.layout.enclosures[0].name.clone();
+    c.step("set_panel_item", json!({ "enclosure": enclosure, "id": duct, "closed": true }));
+    assert!(!runs(&Analysis::build(&c.prj), &key).0.contains(&duct));
+    let told = problems(&c.prj);
+    assert!(told.len() == 1 && told[0].ends_with("is closed, step 1 is skipped"), "{told:?}");
+    // The same for a rule of all wires.
+    let mut all = c.prj.clone();
+    all.layout.route_rules[0].applies_to = RuleTarget::Wires;
+    let told = problems(&all);
+    assert!(told.len() == 1 && told[0].ends_with("is closed, step 1 is skipped"), "{told:?}");
+    c.step("set_panel_item", json!({ "enclosure": enclosure, "id": duct, "closed": false }));
+    assert_eq!(runs(&Analysis::build(&c.prj), &key), (way.clone(), longer));
+
     c.prj.layout.enclosures[0].items.retain(|i| i.id != duct);
     let gone = Analysis::build(&c.prj);
     assert!(!runs(&gone, &key).0.contains(&duct));
@@ -1357,4 +1396,41 @@ fn a_further_stretch_beside_another_route_by_command() {
     assert!(out["follows"] == json!(lead) && out.get("further").is_none(), "{out}");
     let c = s.project().unwrap().layout.control(first).unwrap();
     assert!(c.then.is_empty() && c.follow.as_deref() == Some(lead), "{c:?}");
+}
+
+#[test]
+fn a_new_cable_has_only_the_data_given() {
+    let mut s = new_session();
+    let bare = run(&mut s, "add_cable", json!({ "tag": "-W5" })).unwrap();
+    assert_eq!((bare["cores"].as_str(), bare["cross_section"].as_str()), (Some(""), Some("")));
+    let part = run(&mut s, "add_cable", json!({ "part": "GEN.CBL-4G1.5" })).unwrap();
+    assert!(!part["cores"].as_str().unwrap().is_empty() && part["cross_section"].as_str().unwrap().contains("1.5"), "{part}");
+    let given = run(&mut s, "add_cable", json!({ "cores": "1 2", "cross_section": "0.75 mm²" })).unwrap();
+    assert_eq!((given["cores"].as_str(), given["cross_section"].as_str()), (Some("1 2"), Some("0.75 mm²")));
+}
+
+#[test]
+fn removed_cores_take_their_rows_along() {
+    let mut s = new_session();
+    run(&mut s, "add_cable", json!({ "tag": "-W5", "cores": "1 2 3 4 5" })).unwrap();
+    for core in ["2", "4", "5"] {
+        run(&mut s, "set_core_values", json!({ "cable": "-W5", "core": core, "cross_section": "2.5 mm²" })).unwrap();
+    }
+    let answer = run(&mut s, "set_cable", json!({ "cable": "-W5", "cores": "1 2 3" })).unwrap();
+    assert!(answer.get("removed_cores_in_use").is_none(), "{answer}");
+    let rows = |s: &Session| s.project().unwrap().cable("-W5").unwrap().core_rows.iter().map(|r| r.name.clone()).collect::<Vec<_>>();
+    assert_eq!(rows(&s), ["2"]);
+}
+
+#[test]
+fn a_deleted_cable_leaves_its_wires() {
+    let mut s = demo();
+    let wires = |s: &Session| s.project().unwrap().pages.iter().flat_map(|p| &p.wires).filter(|w| w.cable == "-W1").count();
+    let (carried, all) = (wires(&s), s.project().unwrap().pages.iter().map(|p| p.wires.len()).sum::<usize>());
+    assert!(carried > 0);
+    let answer = run(&mut s, "delete_cable", json!({ "cable": "-W1" })).unwrap();
+    assert_eq!((answer["deleted"].as_str(), answer["wires_released"].as_u64()), (Some("-W1"), Some(carried as u64)));
+    assert_eq!((wires(&s), s.project().unwrap().pages.iter().map(|p| p.wires.len()).sum::<usize>()), (0, all));
+    assert!(s.project().unwrap().cable("-W1").is_none());
+    assert!(run(&mut s, "delete_cable", json!({ "cable": "-W1" })).unwrap_err().contains("-W1"));
 }
