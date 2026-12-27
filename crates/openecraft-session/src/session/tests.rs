@@ -944,7 +944,7 @@ fn edit_commits_one_named_undo_step_from_its_origin() {
     assert_eq!(s.history.undo_steps(), 1);
     let entry = s.history.log().entries().last().unwrap();
     assert_eq!((entry.txn.origin, entry.txn.command.as_str()), (Origin::Mcp, "rename_project"));
-    assert_eq!(s.history.origin, Origin::default(), "the origin of later steps is as before");
+    assert_eq!(s.history.origin, Origin::Editor, "the origin of later steps is as before");
     s.undo();
     assert_eq!(s.prj.info.name, Project::default().info.name);
 }
@@ -4550,6 +4550,69 @@ fn a_project_reopened_after_an_edited_session_takes_the_results_of_its_close() {
     }
 }
 
+/// A plugin whose check reads the pages with their drawings and names their content, as one in the sandbox
+/// does; it counts its runs.
+struct Pages(std::sync::Arc<std::sync::atomic::AtomicUsize>);
+
+impl openecraft_api::Plugin for Pages {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "drawn_shapes".into(), name: "Drawn shapes".into(), version: "1".into(), description: "".into() }
+    }
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        use openecraft_core::report_queries::Area;
+        let runs = self.0.clone();
+        reg.check("drawn_shapes", "Drawn shapes", |_, _| Ok(Vec::new()))
+            .check_reads(&[Area::Pages], move |rd| {
+                runs.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let shapes: usize = rd.view(&[Area::Pages]).pages.iter().map(|p| p.graphics().shapes().len()).sum();
+                Ok(vec![Issue::plain(openecraft_core::issue::Severity::Info, format!("{shapes} shapes"), None)])
+            })
+            .check_content(|rd| openecraft_core::store::results::content_key(&rd.view(&[Area::Pages]), true, &"pages"));
+        Ok(())
+    }
+}
+
+/// Roadmap 2.13: the first open after a session that edited a drawing asks a plugin in the sandbox nothing.
+#[test]
+fn a_reopened_project_asks_a_sandboxed_plugin_nothing_after_an_edited_session() {
+    use openecraft_core::store::cache::Context;
+    use std::sync::atomic::Ordering;
+    let runs = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Pages(runs.clone()), openecraft_api::Origin::External("drawn_shapes".into())).unwrap();
+    let (dir, manifest) = project_folder("results-content");
+    let ran = || runs.swap(0, Ordering::Relaxed);
+    let found = |s: &Session| s.analysis.issues.iter().find(|i| i.check == "drawn_shapes").unwrap().message().to_string();
+    layout::with_open_cache(Context::new(b"the session's user", "session build"), || {
+        let mut s = open_folder(&manifest);
+        checked(&mut s, &plugins);
+        assert!(ran() > 0);
+        let before = found(&s);
+        let page = s.prj.pages.iter().position(|p| !p.wires.is_empty()).unwrap();
+        let id = s.prj.test_edit().new_id();
+        s.prj.test_edit().pages[page].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+        s.commit(true);
+        checked(&mut s, &plugins);
+        assert!(ran() > 0, "a drawing it reads changed");
+        let after = found(&s);
+        assert_ne!(after, before);
+        assert_eq!(s.closing_cache_write().unwrap().run(&|| false), Ok(true));
+        drop(s);
+
+        let mut again = open_folder(&manifest);
+        again.wait_opened(&plugins);
+        assert_eq!((ran(), found(&again)), (0, after));
+        // A part is not among what it reads: every built-in check runs again, this one does not.
+        again.prj.test_edit().parts.pop();
+        again.commit(true);
+        drop(again);
+        let mut third = open_folder(&manifest);
+        third.wait_opened(&plugins);
+        assert_eq!(ran(), 0);
+    });
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// What the checks found on an edit not committed, or beside other settings, is not kept.
 #[test]
 fn findings_of_an_open_edit_or_of_other_settings_are_not_kept_at_the_close() {
@@ -4712,20 +4775,20 @@ fn a_project_closed_hands_over_the_write_its_commits_left_due() {
 #[test]
 fn an_edit_whose_ops_do_not_fit_is_taken_back_and_told_and_undo_loses_nothing() {
     use openecraft_core::engine::{Op, PropRef, TypedOp, Value};
-    // A symbol at no finite place (an import before numbers were checked): every op on its page finds the page changed,
-    // as NaN is not equal to itself. Compared as JSON for the same reason.
+    // An op that brings a value that is not a number makes no step. Compared as JSON, as NaN is not equal to itself.
     let json = |p: &Project| serde_json::to_value(p).unwrap();
-    let mut prj = demo_project();
+    let prj = demo_project();
     let page = prj.pages.iter().position(|p| p.symbols.len() > 1).unwrap();
-    prj.pages[page].symbols[0].pos.x = f32::NAN;
     let opened = json(&prj);
     let mut s = Session::new(prj, None);
     s.mark_saved();
     let other = s.prj.pages[page].symbols[1].id;
-    let op = TypedOp::set(&s.prj, other, PropRef::SymbolPos, Value::Pos(openecraft_core::geom::p(5.0, 7.0))).unwrap();
+    let op = TypedOp::set(&s.prj, other, PropRef::SymbolPos, Value::Pos(openecraft_core::geom::p(f32::NAN, 7.0))).unwrap();
     s.apply_ops(vec![Op::Typed(op)]).unwrap();
     assert!(s.commit(true), "the refusal is shown");
-    assert!(s.take_notes().iter().any(|n| n.contains("was not made")), "the user is told");
+    let named = format!("on page {} a value that is not a number", s.prj.pages[page].full_name());
+    let notes = s.take_notes();
+    assert!(notes.iter().any(|n| n.contains(&named) && n.contains(&other.to_string())), "the user is told which object it is: {notes:?}");
     assert!(!s.has_open_ops());
     assert!(!s.history.can_undo(), "no step");
     assert_eq!(json(&s.prj), json(s.history.committed()), "the edit and its fixups are taken back");
@@ -4735,10 +4798,10 @@ fn an_edit_whose_ops_do_not_fit_is_taken_back_and_told_and_undo_loses_nothing() 
     assert_eq!(json(&s.prj), opened, "undo loses nothing");
 }
 
-/// A symbol at no finite place (an import before numbers were checked) makes the edits of its own page not fit, not
-/// those of the others: the history and the session share the page.
+/// A symbol at no finite place (an import before numbers were checked) stands in the way of no edit, neither of its own
+/// page nor of the others.
 #[test]
-fn edits_beside_a_page_with_a_value_that_is_no_number_are_steps() {
+fn edits_on_and_beside_a_page_with_a_value_that_is_no_number_are_steps() {
     use openecraft_core::engine::{Op, PropRef, TypedOp, Value};
     let json = |p: &Project| serde_json::to_value(p).unwrap();
     let mut prj = demo_project();
@@ -4746,18 +4809,21 @@ fn edits_beside_a_page_with_a_value_that_is_no_number_are_steps() {
     prj.pages[pages[0]].symbols[0].pos.x = f32::NAN;
     let opened = json(&prj);
     let mut s = Session::new(prj, None);
-    let other = s.prj.pages[pages[1]].symbols[1].id;
-    for x in [5.0, 9.0] {
-        let op = TypedOp::set(&s.prj, other, PropRef::SymbolPos, Value::Pos(openecraft_core::geom::p(x, 7.0))).unwrap();
-        s.apply_ops(vec![Op::Typed(op)]).unwrap();
-        assert!(s.commit(true));
-        assert_eq!(s.take_notes(), Vec::<String>::new());
-        assert_eq!(s.prj.pages[pages[1]].symbols[1].pos.x, x);
+    for page in [pages[1], pages[0]] {
+        let other = s.prj.pages[page].symbols[1].id;
+        for x in [5.0, 9.0] {
+            let op = TypedOp::set(&s.prj, other, PropRef::SymbolPos, Value::Pos(openecraft_core::geom::p(x, 7.0))).unwrap();
+            s.apply_ops(vec![Op::Typed(op)]).unwrap();
+            assert!(s.commit(true));
+            assert_eq!(s.take_notes(), Vec::<String>::new());
+            assert_eq!(s.prj.pages[page].symbols[1].pos.x, x);
+        }
+        s.undo();
+        assert_eq!(s.prj.pages[page].symbols[1].pos.x, 5.0);
+        s.undo();
+        assert_eq!(json(&s.prj), opened);
+        assert!(s.prj.pages[pages[0]].symbols[0].pos.x.is_nan(), "the value is as it was");
     }
-    s.undo();
-    assert_eq!(s.prj.pages[pages[1]].symbols[1].pos.x, 5.0);
-    s.undo();
-    assert_eq!(json(&s.prj), opened);
 }
 
 #[test]
@@ -4774,16 +4840,16 @@ fn an_edit_taken_back_tells_of_no_device_kept_out_of_a_structure_box() {
     // Moved into the box, K1 would take the tag of K2 there: it is kept out, which a step that stands tells.
     prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id, sym: "coil".into(), pos: p(20.0, 20.0), tag: "+CAB1-K2".into(), ..Default::default() });
     prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id: id + 100, sym: "coil".into(), pos: p(150.0, 150.0), tag: "+FIELD-K2".into(), ..Default::default() });
-    // A symbol at no finite place on the same page: the step does not fit and is taken back.
-    prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id: id + 200, sym: "coil".into(), pos: p(f32::NAN, 20.0), ..Default::default() });
+    // The same step puts a third symbol at no finite place: it is refused and taken back.
+    prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id: id + 200, sym: "coil".into(), pos: p(40.0, 20.0), ..Default::default() });
     let mut s = Session::new(prj, None);
     let opened = json(&s.prj);
-    let op = TypedOp::set(&s.prj, id, PropRef::SymbolPos, Value::Pos(p(150.0, 120.0))).unwrap();
-    s.apply_ops(vec![Op::Typed(op)]).unwrap();
+    let ops = [(id, p(150.0, 120.0)), (id + 200, p(f32::NAN, 20.0))].map(|(id, to)| Op::Typed(TypedOp::set(&s.prj, id, PropRef::SymbolPos, Value::Pos(to)).unwrap()));
+    s.apply_ops(ops.to_vec()).unwrap();
     assert!(s.commit(true), "the refusal is shown");
     let notes = s.take_notes();
     assert_eq!(notes.len(), 1, "only the edit taken back, no device kept out by it: {notes:?}");
-    assert!(notes[0].contains("was not made"));
+    assert!(notes[0].contains("a value that is not a number"), "{notes:?}");
     assert!(!s.history.can_undo());
     assert_eq!(json(&s.prj), opened);
 }
@@ -7028,4 +7094,24 @@ fn report_blocks_are_generated_again_after_the_answer_of_an_event_handler_to_the
         assert!(regenerated(&s, &hash), "beside {beside}");
         assert_eq!(s.history.undo_steps(), steps + 2, "beside {beside}: the batch, and the answer with the pages");
     }
+}
+
+/// An edit whose op finds another value in the committed project (a write past the operations) cannot be a step: it is taken
+/// back and told, never kept without a step, which the next undo would lose and no save write.
+#[test]
+fn an_edit_that_is_stale_for_the_committed_project_is_taken_back_and_told() {
+    use openecraft_core::engine::{Op, PropRef, TypedOp, Value};
+    let mut s = Session::new(demo_project(), None);
+    s.commit(true);
+    let (before, steps) = (s.prj.project.clone(), s.history.undo_steps());
+    let page = s.prj.pages[1].id;
+    s.prj.project.pages[1].name = "past".into();
+    let op = TypedOp::set(&s.prj, page, PropRef::PageName, Value::Text("99".into())).unwrap();
+    s.apply_ops(vec![Op::Typed(op)]).unwrap();
+    assert!(s.commit(true), "the refusal is shown");
+    assert_eq!(s.take_notes(), ["The change could not be made an undo step and was not made"]);
+    assert!(s.prj.project == before && *s.history.committed() == before && s.history.undo_steps() == steps);
+    let op = TypedOp::set(&s.prj, page, PropRef::PageName, Value::Text("98".into())).unwrap();
+    s.apply_ops(vec![Op::Typed(op)]).unwrap();
+    assert!(s.commit(true) && s.take_notes().is_empty() && s.history.undo_steps() == steps + 1);
 }
