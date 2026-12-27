@@ -4051,3 +4051,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 🔎 Data portal	🔎 Portal danych
 🗄 Parts database	🗄 Baza danych artykułów
 The project would be saved as {}. There is a project already, which would be replaced.	Projekt zostałby zapisany jako {}. Jest tam już projekt, który zostałby zastąpiony.
+{} exists already: give an output to write over it or to choose another file	{} już istnieje: podaj output, aby go zastąpić lub wybrać inny plik

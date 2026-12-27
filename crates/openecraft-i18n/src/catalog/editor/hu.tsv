@@ -4053,3 +4053,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 🔎 Data portal	🔎 Adatportál
 🗄 Parts database	🗄 Alkatrész-adatbázis
 The project would be saved as {}. There is a project already, which would be replaced.	A projekt ide kerülne mentésre: {}. Ott már van egy projekt, amely felül lenne írva.
+{} exists already: give an output to write over it or to choose another file	{} már létezik: adja meg az output értékét a felülíráshoz vagy másik fájl választásához

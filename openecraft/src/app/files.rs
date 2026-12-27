@@ -237,12 +237,10 @@ impl App {
         self.saved(ctx, result);
     }
 
-    /// The user gives up the project in the place of a Save as, which is looked at again: another program may have opened it.
+    /// The user gives up the project in the place of a Save as. The place is looked at again: another program may have
+    /// opened it, or changed the folder so that the project goes elsewhere, which the user was not asked about.
     pub(super) fn agree_replaces(&mut self, ctx: &egui::Context, r: Replaces) {
-        self.with_project(r.project, |app| match app.place_for(r.path) {
-            Ok(path) => app.save_placed(ctx, path),
-            Err(e) => app.saved(ctx, Err(e)),
-        });
+        self.with_project(r.project, |app| app.save_picked(ctx, &r.path, r.path.clone()));
     }
 
     /// The file format of the file or folder Save writes to, when it raises that to the newest

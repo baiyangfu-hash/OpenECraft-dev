@@ -166,8 +166,12 @@ impl App {
         self.discard_window(ctx);
         self.upgrade_window(ctx);
         self.text_heights_window(ctx);
+        // One question after the other: Escape answers both otherwise.
+        let asked = !self.raised.is_empty();
         self.raised_window(ctx);
-        self.replaces_window(ctx);
+        if !asked {
+            self.replaces_window(ctx);
+        }
         // One question at a time: Escape answers one of them.
         if !asked {
             self.repair_window(ctx);

@@ -1555,6 +1555,33 @@ fn save_as_asks_before_it_replaces_a_project_the_file_dialog_did_not_ask_about()
 }
 
 #[test]
+fn a_place_that_moved_while_the_question_was_open_is_asked_about_too() {
+    use openecraft_core::store::ProjectFolderStore;
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-deeper-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("plant")).unwrap();
+    std::fs::write(dir.join("notes.txt"), "other files").unwrap();
+    let there = dir.join("plant").join("plant.oecproj");
+    ProjectFolderStore::create(&there, &openecraft_core::sample::demo_project()).unwrap();
+    let (mut app, ctx) = app();
+    let picked = dir.join("plant.oecproj").display().to_string();
+    app.save_picked(&ctx, &picked, picked.clone());
+    // Meanwhile the project there is gone but for some files, and one lies a folder deeper.
+    std::fs::remove_file(&there).unwrap();
+    let deeper = dir.join("plant").join("plant").join("plant.oecproj");
+    std::fs::create_dir_all(deeper.parent().unwrap()).unwrap();
+    ProjectFolderStore::create(&deeper, &openecraft_core::sample::demo_project()).unwrap();
+    let before = all_files(&dir);
+    let r = app.replaces.remove(0);
+    app.agree_replaces(&ctx, r);
+    app.finish_saves(&ctx);
+    assert_eq!(app.replaces.iter().map(|r| r.path.as_str()).collect::<Vec<_>>(), [deeper.to_str().unwrap()]);
+    assert!(all_files(&dir) == before && app.session.file_name.is_none(), "nothing is written before the second yes");
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn a_name_the_file_dialog_gave_without_its_extension_is_asked_about() {
     let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-ext-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);

@@ -3915,3 +3915,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 🔎 Data portal	🔎 데이터 포털
 🗄 Parts database	🗄 부품 데이터베이스
 The project would be saved as {}. There is a project already, which would be replaced.	프로젝트가 {}(으)로 저장됩니다. 그곳에 이미 프로젝트가 있으며, 해당 프로젝트는 바뀝니다.
+{} exists already: give an output to write over it or to choose another file	{}이(가) 이미 있습니다: 덮어쓰거나 다른 파일을 선택하려면 output을 지정하십시오

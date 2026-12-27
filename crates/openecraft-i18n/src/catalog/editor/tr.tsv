@@ -4064,3 +4064,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 🔎 Data portal	🔎 Veri portalı
 🗄 Parts database	🗄 Parça veritabanı
 The project would be saved as {}. There is a project already, which would be replaced.	Proje {} olarak kaydedilecek. Orada zaten bir proje var ve değiştirilecek.
+{} exists already: give an output to write over it or to choose another file	{} zaten var: üzerine yazmak veya başka bir dosya seçmek için output değerini verin

@@ -5167,3 +5167,4 @@ x {} mm, z {} mm	x {} mm, z {} mm
 🔎 Data portal	🔎 Dataportaali
 🗄 Parts database	🗄 Osatietokanta
 The project would be saved as {}. There is a project already, which would be replaced.	Projekti tallennettaisiin nimellä {}. Siellä on jo projekti, joka korvattaisiin.
+{} exists already: give an output to write over it or to choose another file	{} on jo olemassa: anna output, jos haluat korvata sen tai valita toisen tiedoston

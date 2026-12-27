@@ -4046,3 +4046,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 🔎 Data portal	🔎 Datový portál
 🗄 Parts database	🗄 Databáze artiklů
 The project would be saved as {}. There is a project already, which would be replaced.	Projekt by se uložil jako {}. Tam už projekt je a byl by nahrazen.
+{} exists already: give an output to write over it or to choose another file	{} už existuje: zadejte output, chcete-li jej přepsat nebo zvolit jiný soubor
