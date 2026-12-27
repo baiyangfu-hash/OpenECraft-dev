@@ -159,13 +159,14 @@ pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, Strin
     out
 }
 
-/// The devices and cables whose tags are still to be numbered, as issues.
-pub fn open_tags(prj: &Project) -> Vec<crate::issue::Issue> {
+/// The devices and cables whose tags are still to be numbered, in natural order, each with the page and the id of its
+/// first symbol.
+pub fn open_tags(prj: &Project) -> Vec<(String, Option<(usize, u64)>)> {
     let places: BTreeMap<&str, (usize, u64)> = prj.pages.iter().enumerate().rev().flat_map(|(i, pg)| pg.symbols.iter().rev().map(move |s| (s.tag.as_str(), (i, s.id)))).collect();
     let mut tags: Vec<String> = prj.all_tags().into_iter().chain(prj.unplaced_tags().map(String::from)).chain(prj.cables.iter().map(|c| c.tag.clone())).filter(|t| crate::structure::is_open_tag(t)).collect();
     tags.sort_by(|a, b| crate::model::natural_cmp(a, b));
     tags.dedup();
-    tags.into_iter().map(|tag| crate::issue!(crate::issue::Severity::Warning, places.get(tag.as_str()).copied(), "{} is still to be numbered", tag)).collect()
+    tags.into_iter().map(|tag| (tag.clone(), places.get(tag.as_str()).copied())).collect()
 }
 
 /// Renumbers the devices (see [`plan_devices`]); returns the renamed ones. Every new tag is

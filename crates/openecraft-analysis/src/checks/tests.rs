@@ -557,7 +557,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "plc_hardware" => openecraft_core::plc_hw::problems(prj),
         "knx" => openecraft_core::knx::problems(prj),
         "page_numbers" => check_page_numbers(prj),
-        "open_tags" => openecraft_core::numbering::open_tags(prj),
+        "open_tags" => check_open_tags(prj),
         "bill_numbers" => check_bill_numbers(prj, &an.index, &an.wiring, &an.connections),
         "interruption_directions" => check_interruption_directions(prj, &an.index),
         "symbol_inputs" => openecraft_core::symbol_inputs::problems(prj),
