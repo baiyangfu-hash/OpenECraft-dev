@@ -891,7 +891,7 @@ fn a_renamed_enclosure_takes_what_names_it_along() {
 #[test]
 fn surfaces_are_listed_with_keys_and_exchange_their_equipment() {
     let mut prj = Project::default();
-    let device = PanelItem { id: 901, kind: panel::ItemKind::Accessory, x: 20.0, y: 700.0, w: 60.0, h: 40.0, d: 20.0, ..Default::default() };
+    let device = PanelItem { id: 901, kind: panel::ItemKind::Accessory, x: 400.0, y: 100.0, w: 60.0, h: 40.0, d: 20.0, ..Default::default() };
     prj.layout.enclosures.push(Enclosure { id: 900, name: "+C1".into(), width: 600.0, height: 800.0, depth: 300.0, items: vec![device], ..Default::default() });
     let mut s = with_project(prj);
     let list = run(&mut s, "list_surfaces", json!({ "enclosure": "+C1" })).unwrap();
@@ -902,7 +902,7 @@ fn surfaces_are_listed_with_keys_and_exchange_their_equipment() {
     let one = run(&mut s, "list_surfaces", json!({ "key": "901/front" })).unwrap();
     assert_eq!((&one[0]["item"], &one[0]["size"]), (&json!(901), &json!([60.0, 40.0])));
     assert!(run(&mut s, "list_surfaces", json!({ "key": "902/front" })).is_err());
-    // The left side is as deep as the cabinet and has a flange: the item reaches over its lower edge.
+    // The left side is as deep as the cabinet and no wider: the item lies beside it.
     let done = run(&mut s, "exchange_mounting_surfaces", json!({ "enclosure": "+C1", "face": "plate", "other": "left" })).unwrap();
     assert_eq!(done["moved"], json!([901]), "{done}");
     assert_eq!(done["misfits"][0]["items"], json!([901]));

@@ -1,10 +1,10 @@
 use super::*;
 use openecraft_core::panel::{Enclosure, ItemKind};
 
-/// A cabinet with an accessory near the lower edge of its plate, which reaches into the flange of a side.
+/// A cabinet with an accessory further right on its plate than a side of it is deep.
 fn cabinet() -> Project {
     let mut prj = Project { next_id: 100, ..Default::default() };
-    let item = PanelItem { id: 1, kind: ItemKind::Accessory, x: 20.0, y: 700.0, w: 60.0, h: 40.0, d: 20.0, ..Default::default() };
+    let item = PanelItem { id: 1, kind: ItemKind::Accessory, x: 400.0, y: 100.0, w: 60.0, h: 40.0, d: 20.0, ..Default::default() };
     prj.layout.enclosures.push(Enclosure { id: 9, name: "+C1".into(), width: 600.0, height: 800.0, depth: 300.0, items: vec![item], ..Default::default() });
     prj
 }
@@ -22,7 +22,7 @@ fn an_exchange_shows_the_other_surface_and_lists_what_does_not_fit_until_it_is_p
     ctx.all_styles_mut(|s| s.animation_time = 0.0);
     let (mut ui, mut prj) = (PanelUi::default(), cabinet());
     let before = prj.clone();
-    texts(&ctx, &mut ui, &mut prj);
+    assert!(texts(&ctx, &mut ui, &mut prj).iter().any(|t| t.contains("Mounting surfaces")));
     assert_eq!(prj, before);
     ui.exchange_surface(&mut prj, 0, Face::Left, false);
     assert_eq!((ui.face, prj.layout.enclosures[0].items[0].face), (Face::Left, Face::Left));
