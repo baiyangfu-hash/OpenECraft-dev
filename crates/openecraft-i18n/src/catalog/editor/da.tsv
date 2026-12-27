@@ -621,7 +621,6 @@ Connect an AI service…	Forbind en AI-tjeneste…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Forbind den AI-tjeneste, du vil: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, en model på denne computer (Ollama, LM Studio) eller enhver tjeneste med OpenAI-grænsefladen.
 Connected to:	Forbundet med:
 Connection classes	Forbindelsesklasser
-Connection definition point	Forbindelsesdefinitionspunkt
 Connection definition point: defines number, colour, cross-section and cable core of a connection	Forbindelsesdefinitionspunkt: definerer nummer, farve, tværsnit og kabelleder for en forbindelse
 Connection point designations	Tilslutningsbetegnelser
 Connection points 1 and 2 are connected inside	Tilslutningspunkt 1 og 2 er forbundet internt
@@ -1382,7 +1381,6 @@ In the middle of the first wire	Midt på den første ledning
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Midt på den forreste eller højre tagflade, på fladt tag hældt fremad; flyt det til sin plads
 In the project	I projektet
 In the structure of the current page	I den aktuelle sides struktur
-Include manually set numbers	Medtag manuelt angivne numre
 Incoming point	Indgående punkt
 Increment	Trinstørrelse
 Index	Indeks
@@ -1933,7 +1931,6 @@ Number prefix	Nummerpræfiks
 Number wires	Nummerér ledninger
 Number within the section if the target is in the same section	Nummer i afsnittet, hvis målet er i samme afsnit
 Numbering	Nummerering
-Numbers removed from {} wires	Numre fjernet fra {} ledninger
 Numeric	Tal
 Observer	Observatør
 Of the outer diameter, as laid fixed	Af den ydre diameter, fast forlagt
@@ -2972,7 +2969,6 @@ Symbols using it keep their placed properties	Symboler, der bruger det, beholder
 Symbols, macros, devices and unplaced functions: search, favorites, recently used	Symboler, makroer, enheder og ikke-placerede funktioner: søgning, favoritter, senest brugt
 Synchronize	Synkroniser
 Synchronize function texts	Synkronisér funktionstekster
-Synchronize project parts from database	Synkroniser projektartikler fra databasen
 T-connections	T-forbindelser
 Tab	Tabulator
 Table import failed: {}	Tabelimporten mislykkedes: {}
@@ -3389,7 +3385,6 @@ Update report blocks	Opdatér rapportblokke
 Update {} changed macros	Opdater {} ændrede makroer
 Updates	Opdateringer
 Updates are looked for at every start of this installation ({})	Der søges efter opdateringer ved hver start af denne installation ({})
-Updates the project parts with the current database data	Opdaterer projektartiklerne med de aktuelle data fra databasen
 Updating the 3D routing	Opdaterer 3D-føringen
 Upgrade	Konvertér
 Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.	Konvertér {} fra filformat {} til {}? Gem overskriver originalen: der gemmes ingen sikkerhedskopi.
