@@ -2655,7 +2655,6 @@ What the floor plan sheets draw beside their rooms, such as legends and notes	De
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Hvor {} ledninger, der ender på en henvisning, fortsætter: ingen henvisning på det andet ark peger tilbage
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	Hvilken henvisning der fortsætter en ledning på det andet ark: {} par af henvisninger er forbundet i deres rækkefølge
 Who approved the last revision (review); {rev.2.approved_by}: the one before	Hvem der godkendte den seneste revision (gennemgang); {rev.2.approved_by}: den før
-Width (mm)	Bredde (mm)
 Winding connection	Viklingskobling
 Wire assigned to unknown cable {}	Ledning tildelt ukendt kabel {}
 Wire colour GNYE is reserved for protective conductors ({})	Ledningsfarven GNYE er forbeholdt beskyttelsesledere ({})
@@ -2713,6 +2712,7 @@ coding key	kodenøgle
 contains	indeholder
 cooling unit {} W	køleaggregat {} W
 cut from {} to {} poles	afkortet fra {} til {} poler
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (standard), connections, terminals, cables, plugs, plc, pages, parts, inspection eller inspection_data
 direct (no ducts)	direkte (ingen kanaler)
 disturbing	generende
 does not contain	indeholder ikke
@@ -3175,22 +3175,6 @@ yellow	gul
 {}{} has to be reworked: {}	{}{} skal efterbearbejdes: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} afviger {} mm fra sin position (tolerance {} mm)
 ~ length assumed: no wire of the connector has a length	~ længde antaget: ingen ledning i stikket har en længde
-Report table	Rapporttabel
-Places the table of a report on the page; it follows the project	Placerer tabellen for en rapport på siden; den følger projektet
-Places the table of a report on a drawing page; it follows the project	Placerer tabellen for en rapport på en tegningsside; den følger projektet
-Changes a report table placed on a page (only the given properties)	Ændrer en rapporttabel placeret på en side (kun de angivne egenskaber)
-Only of this page	Kun fra denne side
-Only the rows that lead to an item of this page	Kun de rækker, der fører til et element på denne side
-Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all	Kun grupper, der passer til disse mønstre, f.eks. -X* (adskilt af kommaer); tom: alle
-Room for so many rows; more of them are counted below the table	Plads til så mange rækker; flere tælles under tabellen
-Empty: the title of the report	Tom: rapportens titel
-Title; empty: the title of the report	Titel; tom: rapportens titel
-Text height of the rows	Rækkernes teksthøjde
-Text height of the rows in mm (default 2.2)	Rækkernes teksthøjde i mm (standard 2.2)
-Width of the table in mm (default 180)	Tabellens bredde i mm (standard 180)
-Id of the report table	Rapporttabellens ID
-Report name from list_reports	Rapportens navn fra list_reports
-Report scheme; empty: the standard form of the report	Rapportskema; tom: rapportens standardformular
 … {} more rows	… {} rækker mere
 The table takes 1 to {} rows	Tabellen rummer 1 til {} rækker
 The width of the table must be from 20 to 1000 mm	Tabellens bredde skal være 20 til 1000 mm

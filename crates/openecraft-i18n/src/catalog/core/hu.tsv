@@ -2653,7 +2653,6 @@ What the floor plan sheets draw beside their rooms, such as legends and notes	Am
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Hol folytatódik {} hivatkozáson végződő vezeték: a másik lap egyik hivatkozása sem mutat vissza
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	Melyik hivatkozás folytat egy vezetéket a másik lapon: {} hivatkozáspár a sorrendje szerint lett összekötve
 Who approved the last revision (review); {rev.2.approved_by}: the one before	Ki hagyta jóvá az utolsó revíziót (ellenőrzés); {rev.2.approved_by}: az azt megelőzőt
-Width (mm)	Szélesség (mm)
 Winding connection	Tekercskapcsolás
 Wire assigned to unknown cable {}	A vezeték ismeretlen kábelhez van rendelve: {}
 Wire colour GNYE is reserved for protective conductors ({})	A GNYE érszín a védővezetők számára van fenntartva ({})
@@ -2711,6 +2710,7 @@ coding key	kódoló kulcs
 contains	tartalmazza
 cooling unit {} W	hűtőegység {} W
 cut from {} to {} poles	rövidítve {} pólusról {} pólusra
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (alapértelmezés), connections, terminals, cables, plugs, plc, pages, parts, inspection vagy inspection_data
 direct (no ducts)	közvetlen (csatornák nélkül)
 disturbing	zavaró
 does not contain	nem tartalmazza
@@ -3171,22 +3171,6 @@ yellow	sárga
 {}{} has to be reworked: {}	{}{} utómunkát igényel: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} {} mm-rel eltér a pozíciójától (tűrés {} mm)
 ~ length assumed: no wire of the connector has a length	~ feltételezett hossz: a csatlakozó egyik erének sincs hossza
-Report table	Kimutatástáblázat
-Places the table of a report on the page; it follows the project	Egy kimutatás táblázatát helyezi az oldalra; követi a projektet
-Places the table of a report on a drawing page; it follows the project	Egy kimutatás táblázatát helyezi egy rajzoldalra; követi a projektet
-Changes a report table placed on a page (only the given properties)	Módosít egy oldalra helyezett kimutatástáblázatot (csak a megadott tulajdonságokat)
-Only of this page	Csak erről az oldalról
-Only the rows that lead to an item of this page	Csak azok a sorok, amelyek ezen oldal egy elemére vezetnek
-Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all	Csak az ezekre a mintákra illeszkedő csoportok, pl. -X* (vesszővel elválasztva); üres: mind
-Room for so many rows; more of them are counted below the table	Ennyi sornak van hely; a többit a táblázat alatt számolja
-Empty: the title of the report	Üres: a kimutatás címe
-Title; empty: the title of the report	Cím; üres: a kimutatás címe
-Text height of the rows	A sorok szövegmagassága
-Text height of the rows in mm (default 2.2)	A sorok szövegmagassága mm-ben (alapértelmezés 2.2)
-Width of the table in mm (default 180)	A táblázat szélessége mm-ben (alapértelmezés 180)
-Id of the report table	A kimutatástáblázat azonosítója
-Report name from list_reports	A kimutatás neve a list_reports listából
-Report scheme; empty: the standard form of the report	Kimutatásséma; üres: a kimutatás szabványos űrlapja
 … {} more rows	… további {} sor
 The table takes 1 to {} rows	A táblázat 1 és {} közötti sort fogad
 The width of the table must be from 20 to 1000 mm	A táblázat szélessége 20 és 1000 mm közötti lehet
