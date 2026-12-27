@@ -358,7 +358,7 @@ fn two_devices(prj: &Project) -> (String, String) {
 #[test]
 fn a_rename_onto_a_tag_that_exists_asks_and_merges_by_a_click_in_one_undo_step() {
     use super::super::test_steps::one_step;
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let (old, new) = two_devices(&app.session.prj);
     let functions = placed(&app.session.prj, &old) + placed(&app.session.prj, &new);
     let before = Project::clone(&app.session.prj);
@@ -389,7 +389,7 @@ fn a_rename_onto_a_tag_that_exists_asks_and_merges_by_a_click_in_one_undo_step()
 
 #[test]
 fn enter_renames_a_device_to_a_free_tag_and_cancel_leaves_a_merge() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let (old, new) = two_devices(&app.session.prj);
     let before = Project::clone(&app.session.prj);
     let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
@@ -409,7 +409,7 @@ fn enter_renames_a_device_to_a_free_tag_and_cancel_leaves_a_merge() {
 
 #[test]
 fn two_devices_that_cannot_be_merged_show_why_and_the_button_does_nothing() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     // Both were tested: their results are never mixed.
     let mut prj = openecraft_core::sample::demo_project();
     let (old, new) = two_devices(&prj);
@@ -429,7 +429,7 @@ fn two_devices_that_cannot_be_merged_show_why_and_the_button_does_nothing() {
 
 #[test]
 fn a_merge_on_released_pages_asks_for_the_next_revision_first() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let mut prj = openecraft_core::sample::demo_project();
     openecraft_core::revision::create(&mut prj, "A", "2026-10-01", "T. Tester", "First release", true);
     app.replace_project(prj, None);
