@@ -11,11 +11,13 @@
 use super::cache::{self, Context, Write, CODEC, DIR};
 use super::layout::FOLDER_LAYOUT;
 use crate::fsys::Fs;
-use crate::model::{graphics_apart, PageList, Project};
+use crate::model::{graphics_apart, Page, PageList, Project};
+use crate::storage::{self, stamps};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 const MAGIC: &[u8; 8] = b"OECRSLT\0";
 
@@ -126,6 +128,35 @@ fn pages(pages: &PageList) -> Option<Vec<blake3::Hash>> {
     })
     .into_iter()
     .collect()
+}
+
+/// The name of `view`, a project with only what a check reads, and of `besides`, everything else it reads: equal
+/// names, equal content. Drawings count only with `graphics`; one in memory has the name its file will have, so that
+/// the next open finds it. None when a drawing it reads cannot be read.
+pub fn content_key(view: &Project, graphics: bool, besides: &impl Serialize) -> Option<String> {
+    let mut rest = view.without_pages();
+    let revisions: Vec<Arc<PageList>> = rest.revisions.iter_mut().map(|r| std::mem::take(&mut r.pages.0)).collect();
+    let mut whole = blake3::Hasher::new();
+    whole.update(hash(besides)?.as_bytes());
+    // A drawing the view holds beside its pages (that of a baseline) is part of the name as the plugin gets it.
+    whole.update(if graphics { hash(&rest)? } else { graphics_apart(|| hash(&rest))? }.as_bytes());
+    let drawn = |page: &Page| storage::graphics_file(page.graphics()).ok().map(|file| stamps::hash(&file));
+    let empty = drawn(&Page::default())?;
+    for list in revisions.iter().map(|pages| &**pages).chain([&view.pages]) {
+        whole.update(&(list.len() as u64).to_le_bytes());
+        for page in list.iter() {
+            let drawing = match page.graphics_on_disk() {
+                _ if !graphics => String::new(),
+                Some(cell) if cell.failed().is_some() => return None,
+                Some(cell) => cell.file_hash(),
+                None => drawn(page)?,
+            };
+            // A page without a drawing may have no file.
+            let drawing = Some(drawing).filter(|d| *d != empty).unwrap_or_default();
+            whole.update(graphics_apart(|| hash(&(&drawing, page)))?.as_bytes());
+        }
+    }
+    Some(whole.finalize().to_hex().to_string())
 }
 
 /// The hash of `value` as JSON.

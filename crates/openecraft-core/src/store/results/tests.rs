@@ -132,3 +132,31 @@ fn the_keys_name_everything_the_project_holds() {
     let other = Keys::of(&prj, "de").unwrap();
     assert!(other.project != keys.project && all.iter().all(|i| other.pages[*i] != keys.pages[*i]));
 }
+
+/// The name of a content is the same for a drawing in memory and in its file, and leaves out what is not read.
+#[test]
+fn a_content_has_one_name_in_memory_and_in_its_files() {
+    let fs = folder();
+    let load = || ProjectFolderStore::open_in(&fs, Path::new(MANIFEST)).unwrap().load().unwrap().project;
+    let key = |prj: &Project, graphics: bool| content_key(prj, graphics, &"module").unwrap();
+    let mut held = load();
+    assert!(held.pages.iter().any(|p| p.graphics_on_disk().is_some()));
+    let (before, plain) = (key(&held, true), key(&held, false));
+    assert_eq!(key(&load(), true), before);
+    assert_ne!(before, plain);
+    assert_ne!(content_key(&held, true, &"another module").unwrap(), before);
+    let id = held.new_id();
+    let page = held.pages.iter().position(|p| !p.wires.is_empty()).unwrap();
+    held.pages[page].graphics_mut().shapes_mut().push(crate::model::Shape { id, ..Default::default() });
+    assert!(held.pages[page].graphics_on_disk().is_none(), "the edited drawing is in memory");
+    let edited = key(&held, true);
+    assert_ne!(edited, before);
+    ProjectFolderStore::open_in(&fs, Path::new(MANIFEST)).unwrap().save(&held).unwrap();
+    let again = load();
+    assert!(again.pages[page].graphics_on_disk().is_some());
+    assert_eq!((key(&again, true), key(&again, false)), (edited, key(&held, false)), "its file has the name it had in memory");
+    // An order of the pages is a content too.
+    let mut turned = again.clone();
+    turned.pages.swap(0, 1);
+    assert_ne!(key(&turned, false), key(&again, false));
+}
