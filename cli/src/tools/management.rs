@@ -840,12 +840,16 @@ fn insert_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
 /// Gives the devices of `prj` the new tags of `map` (`old=new`, separated by commas), all at once,
 /// so that two devices can change places.
 fn map_tags(prj: &mut openecraft_core::model::Project, map: &str) -> Result<(), String> {
+    let tags = openecraft_core::structure::device_tags(prj);
     let mut pairs: Vec<(String, String)> = Vec::new();
     for item in map.split(',').map(str::trim).filter(|x| !x.is_empty()) {
-        let (old, new) = item.rsplit_once('=').map(|(old, new)| (old.trim(), new.trim())).filter(|(old, new)| !old.is_empty() && !new.is_empty()).ok_or_else(|| tr_fmt!("{} is no pair of tags (old=new)", item))?;
+        // A tag can hold `=` itself (`=A1-K1==A2-K1`): the pair is the one whose old tag is a device.
+        let splits: Vec<(&str, &str)> = item.match_indices('=').map(|(at, _)| (item[..at].trim(), item[at + 1..].trim())).filter(|(old, new)| !old.is_empty() && !new.is_empty()).collect();
+        let pair = splits.iter().find(|(old, _)| tags.contains(*old)).or(splits.first());
+        let (old, new) = *pair.ok_or_else(|| tr_fmt!("{} is no pair of tags (old=new)", item))?;
+        openecraft_core::ops::check_tag(new)?;
         pairs.push((old.into(), new.into()));
     }
-    let tags = openecraft_core::structure::device_tags(prj);
     for (i, (old, new)) in pairs.iter().enumerate() {
         if !tags.contains(old) {
             return Err(tr_fmt!("No device {}", old));

@@ -908,4 +908,11 @@ fn copied_pages_take_new_tags_and_leave_parts_behind() {
     assert!(!bare.cables.is_empty() && bare.cables.iter().all(|c| c.part.is_empty() && !c.cores.is_empty()), "cables keep their cores");
     assert!(copy(json!({ "tag_map": "-NOPE=-K1" })).unwrap_err().contains("-NOPE"));
     assert!(copy(json!({ "tag_map": old })).is_err());
+    assert!(copy(json!({ "tag_map": format!("{old}=K 1") })).is_err(), "no valid tag");
+    // A tag with a structure has the sign of a pair itself.
+    let mut from = demo.clone();
+    map_tags(&mut from, &format!("{old}==A7+CAB7-K77")).unwrap();
+    map_tags(&mut from, "=A7+CAB7-K77=-K78").unwrap();
+    let left = openecraft_core::structure::device_tags(&from);
+    assert!(left.contains("-K78") && !left.contains(&old), "{left:?}");
 }
