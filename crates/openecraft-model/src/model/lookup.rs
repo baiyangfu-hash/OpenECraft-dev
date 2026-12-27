@@ -1,6 +1,6 @@
 //! The wires and symbols of a page by place, by ID and by tag, for what asks for them once per symbol or
-//! wire: drawing a page would read the whole page for each of them otherwise. The lookup of the last page asked
-//! for is kept on each thread until that page or the symbol definitions change; each part is made when first used.
+//! wire: drawing a page would read the whole page for each of them otherwise. The lookups of the last pages
+//! asked for are kept on each thread until their page or the symbol definitions change; each part is made when first used.
 
 use super::{Page, Project, SymbolInst, Wire};
 use crate::geom::R;
@@ -58,6 +58,9 @@ impl Grid {
     }
 }
 
+/// The pages whose lookup a thread keeps: a drawing asks for its own page and those its devices are on in turn.
+const KEPT: usize = 32;
+
 struct Kept {
     page: Weak<Page>,
     symbols: Symbols,
@@ -68,7 +71,8 @@ struct Kept {
 }
 
 thread_local! {
-    static LAST: RefCell<Option<Rc<Kept>>> = const { RefCell::new(None) };
+    /// The page asked for last at the end.
+    static LAST: RefCell<Vec<Rc<Kept>>> = const { RefCell::new(Vec::new()) };
 }
 
 /// The wires and symbols of one page ([`of`]).
@@ -82,10 +86,14 @@ pub fn of(prj: &Project, page_i: usize) -> Lookup<'_> {
     let page = &prj.pages.as_arcs()[page_i];
     let symbols = prj.symbol_table();
     // A page is recognised by its address: the weak reference keeps it taken and makes every write move the page.
-    let kept = LAST.with_borrow(|last| last.as_ref().filter(|k| std::ptr::eq(k.page.as_ptr(), Arc::as_ptr(page)) && k.symbols.same_snapshot(&symbols)).cloned());
-    let kept = kept.unwrap_or_else(|| {
-        let kept = Rc::new(Kept { page: Arc::downgrade(page), symbols, wires_at: OnceCell::new(), symbols_at: OnceCell::new(), wire_ids: OnceCell::new(), tags: OnceCell::new() });
-        LAST.set(Some(kept.clone()));
+    let kept = LAST.with_borrow_mut(|last| {
+        let at = last.iter().rposition(|k| std::ptr::eq(k.page.as_ptr(), Arc::as_ptr(page)) && k.symbols.same_snapshot(&symbols));
+        let kept = at.map(|i| last.remove(i)).unwrap_or_else(|| {
+            last.retain(|k| k.page.strong_count() > 0 && k.symbols.same_snapshot(&symbols));
+            last.drain(..(last.len() + 1).saturating_sub(KEPT));
+            Rc::new(Kept { page: Arc::downgrade(page), symbols, wires_at: OnceCell::new(), symbols_at: OnceCell::new(), wire_ids: OnceCell::new(), tags: OnceCell::new() })
+        });
+        last.push(kept.clone());
         kept
     });
     Lookup { page, kept }

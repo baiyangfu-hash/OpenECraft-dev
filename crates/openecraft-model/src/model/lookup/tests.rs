@@ -76,3 +76,19 @@ fn a_changed_symbol_definition_changes_the_bounds() {
     prj.symbols[0] = symbol(50.0);
     assert_eq!(there(&prj), 1);
 }
+
+#[test]
+fn the_lookups_of_several_pages_are_kept_in_turn() {
+    let mut prj = project();
+    for id in 2..=3 {
+        let page = Page { id: 9000 + id, ..prj.pages[0].clone() };
+        prj.pages.push(page);
+    }
+    let kept: Vec<Rc<Kept>> = (0..3).map(|i| of(&prj, i).kept).collect();
+    assert!((0..3).all(|i| Rc::ptr_eq(&of(&prj, i).kept, &kept[i])));
+    // A changed page and one of a closed project go; the others stay.
+    prj.pages[1].wires.remove(0);
+    assert!(!Rc::ptr_eq(&of(&prj, 1).kept, &kept[1]));
+    assert!(Rc::ptr_eq(&of(&prj, 2).kept, &kept[2]));
+    LAST.with_borrow(|last| assert_eq!(last.len(), 3));
+}
