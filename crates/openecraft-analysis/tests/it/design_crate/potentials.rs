@@ -720,7 +720,7 @@ fn a_connection_is_followed_as_net_signal_and_potential() {
     at("intr", 60.0, "", "L1.1");
     at("main1", 100.0, "-Q1", "");
     let symbols = prj.symbol_table();
-    let pins = |prj: &Project, i: usize| -> Vec<P> {
+    let pins = |prj: &Project, i: usize| -> Vec<openecraft_core::geom::P> {
         let s = &prj.pages[1].symbols[i];
         let d = symbols.get(&s.sym).unwrap();
         (0..d.pins.len()).map(|k| d.pin_world(k, s.pos, s.rot, s.mirror)).collect()
