@@ -2,6 +2,7 @@
    |  Potential {}	   |  Potencial {}
   (built-in)	  (integrado)
 (as the room)	(como a sala)
+(automatic)	(automático)
 (choose a part)	(escolha uma peça)
 (choose)	(escolher)
 (custom size)	(tamanho personalizado)
@@ -312,6 +313,7 @@ Assign to harness	Atribuir ao chicote
 Assign wires: select them in the schematic › Assign to cable.	Atribuir fios: selecione-os no esquema elétrico › Atribuir ao cabo.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Motores assíncronos na rede aumentam a maior corrente de curto-circuito (IEC 60909-0)
 At a moment	Em um momento
+At least	No mínimo
 At least, mm (0: any)	No mínimo, mm (0: qualquer)
 At most, mm (0: any)	No máximo, mm (0: qualquer)
 At the bottom of the page	Na parte inferior da página
@@ -397,6 +399,7 @@ Bus system	Sistema de barramento
 Bus systems	Sistemas de barramento
 Bus topology	Topologia de barramento
 Busbar systems in the duct and rail totals	Sistemas de barramentos nos totais de canaletas e trilhos
+Busbars	Barramentos
 By placement: the end placed first	Por posicionamento: a extremidade posicionada primeiro
 By tag order: the end whose device tag comes first	Por ordem de identificação: a extremidade cuja identificação vem primeiro
 Byte order mark	Marca de ordem de bytes
@@ -410,6 +413,7 @@ Cable accessories	Acessórios de cabo
 Cable definition	Definição de cabo
 Cable definition on page {}	Definição de cabo na página {}
 Cable definition: draw a line across the wires that are cores of a cable	Definição de cabo: desenhe uma linha atravessando os fios que são veias de um cabo
+Cable ducts	Canaletas
 Cable end reserve	Reserva por extremidade de cabo
 Cable ends	Pontas do cabo
 Cable from	Cabo de
@@ -736,7 +740,6 @@ Cutting allowance per end	Sobremedida de corte por extremidade
 Cycle time	Tempo de ciclo
 DC leads	Cabos CC
 DGP {}, {}	DGP {}, {}
-DRAFT	RASCUNHO
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	RASCUNHO, PARA APROVAÇÃO e APROVADO no idioma atual; nada depois de liberado
 DWG import failed: {}	Falha na importação DWG: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importado como página {}: {} elementos de desenho, {} textos
@@ -818,6 +821,7 @@ Deselect	Desmarcar
 Designation side	Lado da designação
 Designations separated by blanks; empty: those of the symbol	Designações separadas por espaços; vazio: as do símbolo
 Destination: each end shows the connection point at the other end	Destino: cada extremidade mostra o ponto de conexão da outra extremidade
+Device box with corners	Caixa de dispositivo com cantos
 Device description (GSDML, ESI)	Descrição de dispositivo (GSDML, ESI)
 Device descriptions	Descrições de dispositivo
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Descrições de dispositivos PROFINET (GSDML) e EtherCAT (ESI)
@@ -867,6 +871,7 @@ Disconnection of distribution circuits	Seccionamento de circuitos de distribuiç
 Disconnection of final circuits	Seccionamento de circuitos terminais
 Distance	Distância
 Distance from devices, rails and busbars	Distância de dispositivos, trilhos e barramentos
+Distance from the edge	Distância da borda
 Distance from the last page before the block; 1: the next number	Distância da última página antes do bloco; 1: o número seguinte
 Distance of signals and fluids from power	Distância dos sinais e fluidos em relação à potência
 Distance of the opening from the left end of the wall, seen from inside the room	Distância da abertura a partir da extremidade esquerda da parede, vista de dentro da sala
@@ -1142,6 +1147,7 @@ Fit page	Ajustar página
 Fits {}	Compatível com {}
 Fitted	Montada
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	Ajustada ao retângulo mantendo a proporção (PNG, JPEG)
+Fixed	Fixa
 Float	Desacoplar
 Floor	Piso
 Floor above ground	Piso acima do terreno
@@ -1510,6 +1516,7 @@ KiCad netlist	Netlist do KiCad
 LM Studio (on this computer)	LM Studio (neste computador)
 Label (grey)	Rótulo (cinza)
 Label field	Campo de rótulo
+Label scheme	Esquema de etiquetas
 Labeling file	Arquivo de etiquetagem
 Labeling scheme	Esquema de etiquetagem
 Labels side by side	Etiquetas lado a lado
@@ -1716,6 +1723,7 @@ Mounting layout – drag devices, rails and ducts to move them in the enclosure;
 Mounting planes	Planos de montagem
 Mounting plate: {} holes, {} cutouts	Placa de montagem: {} furos, {} recortes
 Mounting point	Ponto de montagem
+Mounting rails	Trilhos de montagem
 Mounting system	Sistema de montagem
 Mouse	Mouse
 Move	Mover
@@ -1773,6 +1781,7 @@ Names as its author	Indica como autor
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nomes: letter (letras de identificação), n (contador), page, column e row (onde o dispositivo é colocado), unidos com &; pad_digits(page, 2) escreve a página 9 como 09. Sem n, um segundo dispositivo no mesmo lugar recebe .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nomes: letter (letras de identificação), n (contador), page, column e row (onde está a função principal), unidos com &
 Navigators	Navegadores
+Nested in {}	Aninhado em {}
 Neutral exchange file…	Arquivo de intercâmbio neutro…
 New	Novo
 New barrier	Nova barreira
@@ -1811,6 +1820,7 @@ New project ID	Novo ID de projeto
 New project from template	Novo projeto a partir de modelo
 New project from {}	Novo projeto a partir de {}
 New project in new window	Novo projeto em nova janela
+New project scheme	Novo esquema do projeto
 New project scheme from the selected one	Novo esquema de projeto a partir do selecionado
 New project, not saved yet	Projeto novo, ainda não salvo
 New report definition	Nova definição de relatório
@@ -1882,6 +1892,7 @@ No harnesses defined.	Nenhum chicote definido.
 No importer reads {}	Nenhum importador lê {}
 No inverter	Sem inversor
 No jump: plain crossing, connections have dots	Sem salto: cruzamento simples, as junções têm pontos
+No labels	Sem etiquetas
 No local recovery copy of these changes has been written yet	Ainda não foi gravada nenhuma cópia de recuperação local destas alterações
 No longer reported	Não é mais relatada
 No luminaire for the ceiling with a light distribution or a luminous flux is known	Nenhuma luminária para o teto com distribuição luminosa ou fluxo luminoso é conhecida
@@ -2020,7 +2031,6 @@ Open demo project	Abrir projeto de demonstração
 Open door	Abrir porta
 Open in a new page tab	Abrir em uma nova guia de página
 Open in new window	Abrir em nova janela
-Open link	Abrir link
 Open local recovery copy	Abrir a cópia de recuperação local
 Open or create a project first	Abra ou crie um projeto primeiro
 Open project	Abrir projeto
@@ -3083,11 +3093,13 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Testar conexão
 Test joints	Conexões de medição
 Text contrast	Contraste do texto
+Text height	Altura do texto
 Text height of the rows	Altura do texto das linhas
 Text of a line	Texto de uma linha
 Text of the heading or of the sums	Texto do cabeçalho ou das somas
 Text offset	Deslocamento do texto
 Text size	Tamanho do texto
+Texts in the page scale	Textos na escala da página
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	O EPLAN Data Portal oferece somente pesquisa e leitura de peças: abra a janela do portal de dados para adicionar suas peças.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	A central de inserção encontra símbolos, macros, dispositivos e funções não posicionadas; favoritos e usados recentemente vêm primeiro.
 The PLC runs: {} cycles of {} ms	O CLP está em execução: {} ciclos de {} ms
@@ -3336,7 +3348,6 @@ The sun does not rise or set on this day	O sol não nasce nem se põe neste dia
 The sun is below the horizon	O sol está abaixo do horizonte
 The sun is seen from a seat	O sol é visto de um assento
 The symbol is no longer in the library	O símbolo não está mais na biblioteca
-The symbol is placed in the project	O símbolo está posicionado no projeto
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	O sistema não informa onde estão as janelas: copie a página pelo menu de contexto dela › Copiar para projeto.
 The tables the plugins show of the open project, up to date after every change	As tabelas que os plug-ins mostram do projeto aberto, atualizadas após cada alteração
 The target languages changed meanwhile	Os idiomas de destino mudaram entretanto

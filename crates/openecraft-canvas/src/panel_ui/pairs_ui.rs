@@ -89,7 +89,7 @@ fn handle_title(key: &str) -> String {
 }
 
 /// A mounting point in words.
-fn point_title(key: &str) -> String {
+pub(super) fn point_title(key: &str) -> String {
     match key {
         pairs::LINE => tr("Anywhere along the rail"),
         pairs::START => tr("Left or top end"),
@@ -263,6 +263,11 @@ impl Seen3d<'_> {
 
     fn view(&self, e: &Enclosure, face: Face, v: V3) -> Option<(Pos2, f32)> {
         let q = panel::face_point(e, face, v);
+        (self.screen)(self.pose.apply([q[0], e.height - q[1], q[2]]))
+    }
+
+    /// Where a point of the enclosure (x to the right, y down, z towards the door) is on the screen, and its depth.
+    pub(super) fn at(&self, e: &Enclosure, q: V3) -> Option<(Pos2, f32)> {
         (self.screen)(self.pose.apply([q[0], e.height - q[1], q[2]]))
     }
 
@@ -452,7 +457,7 @@ impl PanelUi {
     }
 
     /// Whether what is on a face is drawn where it is: not on an open door or a frame swung out.
-    fn in_place_3d(&self, e: &Enclosure, face: Face) -> bool {
+    pub(super) fn in_place_3d(&self, e: &Enclosure, face: Face) -> bool {
         match face {
             Face::Door => self.door_angle.abs() < 1e-3,
             f => self.frame_angle.abs() < 1e-3 || panel::plane_of(e, f).is_none_or(|pl| pl.kind != PlaneKind::SwingFrame),

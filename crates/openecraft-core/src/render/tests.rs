@@ -32,7 +32,7 @@ fn frame_artwork_uses_live_page_properties_without_page_objects() {
     project.pages[0].frame="Source frame".into();
     project.pages[0].description="Initial caption".into();
     project.forms.frames.push(crate::frame::PlotFrame {name:"Source frame".into(),artwork:vec![
-        Prim::Line {a:p(1.,2.),b:p(10.,2.),dashed:false, color: None, width: 0.0 },
+        Prim::Line {a:p(1.,2.),b:p(10.,2.),dashed: Default::default(), color: None, width: 0.0 },
         Prim::PropertyBlock(PropertyBlock {rows:vec![BlockRow::Property("page.description".into())],pos:p(10.,20.),
             step:p(0.,3.),size:2.,anchor:Anchor::Left,angle:0.,align:BlockAlign::Start,color:None})],..Default::default()});
     let mut first=Rec::default();draw_frame(&mut first,&project,0);
@@ -181,8 +181,8 @@ impl Draw for Strokes {
 #[test]
 fn lines_and_polygons_of_a_symbol_keep_their_own_colour_and_width() {
     let red = [200, 30, 40];
-    let line = |color, width| Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false, color, width };
-    let poly = |color, width| Prim::Poly { pts: vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)], closed: true, fill: false, color, width, dashed: false, paint: Default::default() };
+    let line = |color, width| Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: Default::default(), color, width };
+    let poly = |color, width| Prim::Poly { pts: vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)], closed: true, fill: false, color, width, dashed: Default::default(), paint: Default::default() };
     let prims = [line(None, 0.0), line(Some(red), 0.7), poly(None, 0.0), poly(Some(red), 0.7)];
     let drawn = |ink| {
         let mut d = Strokes::default();
@@ -221,7 +221,8 @@ fn a_shape_is_drawn_with_its_fill_under_its_outline_each_in_its_colour() {
         draw_prims(&mut d, &[prim], &SymbolInst::default(), ink);
         d.0
     };
-    let shapes = |dashed, paint| {
+    let shapes = |dashed: bool, paint| {
+        let dashed = dashed.into();
         let pts = vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)];
         [
             Prim::Poly { pts: pts.clone(), closed: true, fill: true, color: Some(red), width: 0.5, dashed, paint },
@@ -257,8 +258,8 @@ fn frame_artwork_keeps_its_own_colours() {
     project.forms.frames.push(crate::frame::PlotFrame {
         name: "Logo frame".into(),
         artwork: vec![
-            Prim::Path { pts: vec![p(1., 1.), p(5., 1.), p(5., 5.)], closed: true, fill: true, width: 0.25, color: Some(red), dashed: false, paint: Default::default() },
-            Prim::Path { pts: vec![p(10., 1.), p(20., 1.)], closed: false, fill: false, width: 0.25, color: None, dashed: false, paint: Default::default() },
+            Prim::Path { pts: vec![p(1., 1.), p(5., 1.), p(5., 5.)], closed: true, fill: true, width: 0.25, color: Some(red), dashed: Default::default(), paint: Default::default() },
+            Prim::Path { pts: vec![p(10., 1.), p(20., 1.)], closed: false, fill: false, width: 0.25, color: None, dashed: Default::default(), paint: Default::default() },
         ],
         ..Default::default()
     });
@@ -497,6 +498,7 @@ struct Rec {
     urls: Vec<(P, P, String)>,
     lines: Vec<Ink>,
     line_positions: Vec<(P,P)>,
+    line_widths: Vec<f32>,
     page_links: Vec<(P,P,usize)>,
     images: Vec<(String, [P; 4])>,
     now: Option<String>,
@@ -508,8 +510,9 @@ struct Rec {
 }
 
 impl Draw for Rec {
-    fn line(&mut self, a: P, b: P, _: f32, ink: Ink, _: bool) {
+    fn line(&mut self, a: P, b: P, width: f32, ink: Ink, _: bool) {
         self.lines.push(ink);
+        self.line_widths.push(width);
         self.line_positions.push((a,b));
         self.line_layers.push(self.now.clone());
     }
@@ -946,7 +949,7 @@ fn the_label_of_an_upright_duct_stays_in_the_duct_on_a_page_of_one_face() {
     ];
     prj.layout.enclosures.push(Enclosure { id: 2, width: 600.0, height: 600.0, items, ..Default::default() });
     let mut d = Rec::default();
-    draw_mounting_page(&mut d, &prj, 2, Some(Face::Plate), &crate::frame::PlotFrame::default());
+    draw_mounting_page(&mut d, &prj, 2, Some(Face::Plate), "", &crate::frame::PlotFrame::default());
     let (c, text, style) = d.styled.iter().find(|t| t.1.contains("500 mm")).expect("the label of the duct");
     assert_eq!(style.angle, 90.0);
     let half = p(0.0, text_width(text, style.size) / 2.0);
@@ -973,7 +976,7 @@ fn the_label_beside_a_full_rail_stays_on_a_page_of_one_face() {
     assert!(end > 260.0 + m.y + 40.0, "the label reaches further than the margin: {end}");
     assert!(face_window(&prj, e, Face::Plate).max.y >= end);
     let mut d = Rec::default();
-    draw_mounting_page(&mut d, &prj, 2, Some(Face::Plate), &crate::frame::PlotFrame::default());
+    draw_mounting_page(&mut d, &prj, 2, Some(Face::Plate), "", &crate::frame::PlotFrame::default());
     assert!(d.styled.iter().any(|t| t.1 == label && t.2.angle == 90.0), "{:?}", d.styled);
 }
 
@@ -982,18 +985,18 @@ fn tags_that_do_not_fit_their_devices_are_numbered_from_left_to_right() {
     let prj = Project::default();
     let mut e = rail_of_modules(9);
     e.items.reverse();
-    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1);
+    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1, &PageTags::page(None));
     assert_eq!(list, (1..=9).map(|i| (i, format!("-ADI{i}"))).collect::<Vec<_>>());
     assert_eq!(numbers.len(), 9);
     for i in 0..9u64 {
         assert_eq!(numbers[&(10 + i)], TagNumber { number: i as usize + 1, rank: i as usize });
     }
     // At 1:1 every tag fits its device.
-    assert!(numbered_tags(&prj, &e, &[Face::Plate], 1.0).1.is_empty());
+    assert!(numbered_tags(&prj, &e, &[Face::Plate], 1.0, &PageTags::page(None)).1.is_empty());
     // Modules with the same tag share a number; a terminal of a strip is not numbered.
     e.items[0].tag = e.items[1].tag.clone();
     e.items[2].terminal = "3".into();
-    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1);
+    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1, &PageTags::page(None));
     assert_eq!((list.len(), numbers.len()), (7, 8));
     assert_eq!(numbers[&e.items[0].id].number, numbers[&e.items[1].id].number);
 }
@@ -1002,7 +1005,7 @@ fn tags_that_do_not_fit_their_devices_are_numbered_from_left_to_right() {
 fn numbers_of_narrow_devices_take_turns_on_three_heights_and_stay_readable() {
     let prj = Project::default();
     let e = rail_of_modules(9);
-    let (numbers, _) = numbered_tags(&prj, &e, &[Face::Plate], 0.1);
+    let (numbers, _) = numbered_tags(&prj, &e, &[Face::Plate], 0.1, &PageTags::page(None));
     let mut d = Rec::default();
     let tags = PageTags::page(Some(&numbers));
     draw_enclosure_tagged(&mut d, &e, Face::Plate, false, p(0.0, 0.0), 0.1, &BTreeSet::new(), &BTreeSet::new(), &prj, &tags);
@@ -1026,7 +1029,7 @@ fn devices_of_different_heights_on_one_rail_share_a_row() {
     let order: Vec<u64> = reading_order(items.iter().collect()).iter().map(|i| i.id).collect();
     assert_eq!(order, [5, 2, 3, 1, 4]);
     let e = Enclosure { name: "+1E62".into(), width: 600.0, height: 400.0, items, ..Default::default() };
-    let (numbers, list) = numbered_tags(&Project::default(), &e, &[Face::Plate], 0.1);
+    let (numbers, list) = numbered_tags(&Project::default(), &e, &[Face::Plate], 0.1, &PageTags::page(None));
     assert_eq!(list, ["-K5", "-K2", "-K3", "-K1", "-K4"].into_iter().enumerate().map(|(i, t)| (i + 1, t.to_string())).collect::<Vec<_>>());
     assert_eq!(numbers[&4], TagNumber { number: 5, rank: 4 });
 }
@@ -1038,7 +1041,7 @@ fn neighbours_with_the_same_tag_still_take_turns() {
     for (it, tag) in e.items.iter_mut().zip(["-K1", "-K2", "-K3", "-K1", "-K4"]) {
         it.tag = tag.into();
     }
-    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1);
+    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1, &PageTags::page(None));
     assert_eq!(list.len(), 4);
     assert_eq!(numbers.values().map(|n| n.number).collect::<Vec<_>>(), [1, 2, 3, 1, 4]);
     let mut d = Rec::default();
@@ -1146,7 +1149,7 @@ fn a_mounting_page_names_the_devices_by_the_numbers_of_the_legend() {
     // Two of them share a number; the third has none yet and gets the next one.
     e.items[0].legend_number = 40;
     e.items[1].legend_number = 40;
-    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1);
+    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1, &PageTags::page(None));
     assert_eq!(list, [(40, "-ADI1".to_string()), (40, "-ADI2".to_string()), (41, "-ADI3".to_string())]);
     assert_eq!(numbers.values().map(|n| (n.number, n.rank)).collect::<Vec<_>>(), [(40, 0), (40, 1), (41, 2)]);
 }
@@ -1650,7 +1653,7 @@ fn an_auxiliary_function_that_is_no_contact_has_its_own_symbol_in_the_contact_im
         key: "user:coil_block".into(),
         func: Func::Auxiliary,
         show_tag: true,
-        prims: vec![Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }, Prim::Text { pos: p(0.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Center, angle: None, color: None, width_factor: 1.0 }],
+        prims: vec![Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() }, Prim::Text { pos: p(0.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Center, angle: None, color: None, width_factor: 1.0 }],
         ..Default::default()
     });
     prj.pages[0].symbols.push(SymbolInst {
@@ -1758,6 +1761,40 @@ fn black_wires_are_drawn_black_not_in_the_wire_ink() {
     assert!(d.lines.contains(&Ink::Color(black)), "{:?}", d.lines);
     assert!(d.lines.contains(&Ink::Color(red)));
     assert!(!d.lines.contains(&Ink::Wire), "no wire falls back to the wire ink");
+}
+
+/// F06.6: the layer of a definition point gives its connection line weight, line type and, where the wire shows no
+/// colour of its own, colour; a hidden layer hides no connection.
+#[test]
+fn a_connection_is_drawn_as_the_layer_of_its_definition_point() {
+    let mut prj = Project { wire_colors: true, ..Default::default() };
+    prj.potentials.clear();
+    prj.wire_defaults = Default::default();
+    prj.layers.push(graphics::Layer { color: Some([200, 0, 0]), weight: 0.7, visible: false, print: false, ..graphics::Layer::new("Power") });
+    prj.pages[0].wires.push(Wire { id: 1, a: p(100.0, 100.0), b: p(200.0, 100.0), ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 2, a: p(100.0, 150.0), b: p(200.0, 150.0), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id: 3, pos: p(150.0, 100.0), line: 1, t: 0.5, layer: "Power".into(), ..Default::default() });
+    let drawn = |prj: &Project, opts: &Opts| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, 0, opts);
+        let at = |y: f32| d.line_positions.iter().enumerate().filter(|(_, l)| l.0.y == y && l.1.y == y && l.0.x.min(l.1.x) >= 100.0 && l.0.x.max(l.1.x) <= 200.0 && l.0.dist(l.1) > 0.1).map(|(i, _)| (d.line_widths[i], d.lines[i])).collect::<Vec<_>>();
+        let dashes = d.polys.iter().filter(|q| q.0.iter().all(|c| c.y == 100.0)).count();
+        (at(100.0), at(150.0), dashes)
+    };
+    for screen in [true, false] {
+        let (thick, plain, _) = drawn(&prj, &Opts { screen, ..Default::default() });
+        assert!(thick.contains(&(0.7, Ink::Color([200, 0, 0]))), "{thick:?}");
+        assert!(plain.contains(&(WIRE_W, Ink::Wire)), "{plain:?}");
+    }
+    let selected = Opts { selected: [1].into_iter().collect(), ..Default::default() };
+    assert!(drawn(&prj, &selected).0.contains(&(0.7, Ink::Selected)));
+    prj.pages[0].wires[0].color = "BK".into();
+    let black = Ink::Color(crate::potentials::color_rgb("BK").unwrap());
+    assert!(drawn(&prj, &Opts::default()).0.contains(&(0.7, black)), "the colour of the wire wins");
+    prj.layers.last_mut().unwrap().line_type = graphics::LineType::Dashed;
+    let (lines, _, dashes) = drawn(&prj, &Opts::default());
+    assert!(lines.len() + dashes > 30, "100 mm in dashes of 1.5 mm: {} {dashes}", lines.len());
 }
 
 #[test]
@@ -1891,7 +1928,7 @@ fn the_door_shows_its_hinges_on_the_hinge_side() {
 fn curve_dash_phase_continues_over_short_segments() {
     let path: Vec<_> = (0..=16).map(|i| p(i as f32 * 0.25, 0.)).collect();
     let mut record = Rec::default();
-    dashed_wire_path(&mut record, &path, Ink::Wire);
+    dashed_wire_path(&mut record, &path, WIRE_W, Ink::Wire);
     assert_eq!(record.polys.len(), 2);
     for ((points, _, _), start) in record.polys.iter().zip([0., 2.5]) {
         assert!(points.first().unwrap().same(p(start, 0.)));
@@ -2503,7 +2540,7 @@ fn a_plc_point_without_function_text_has_no_tag_block_bounds() {
 fn a_symbol_with_a_tag_field_writes_its_tag_once() {
     let mut prj = Project::default();
     prj.symbols.push(crate::symlib::UserSymbol { key: "user:tagged".into(), show_tag: true,
-        prims: vec![Prim::Line { a: p(0., -4.), b: p(0., 4.), dashed: false, color: None, width: 0.0 }, Prim::Field { kind: FieldKind::Tag, pos: p(3., 0.), size: 2., anchor: Anchor::Left, angle: None }],
+        prims: vec![Prim::Line { a: p(0., -4.), b: p(0., 4.), dashed: Default::default(), color: None, width: 0.0 }, Prim::Field { kind: FieldKind::Tag, pos: p(3., 0.), size: 2., anchor: Anchor::Left, angle: None }],
         pins: vec![crate::symlib::UserPin { pos: p(0., -4.), label: "1".into(), internal: false, ..Default::default() }], ..Default::default() });
     prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:tagged".into(), pos: p(100.0, 100.0), tag: "-B1".into(), function_text: "Level".into(), ..Default::default() });
     let an = Analysis::build(&prj);
@@ -2520,7 +2557,7 @@ fn the_tag_fields_of_a_symbol_follow_the_notation() {
     let mut prj = Project::default();
     let field = |kind, y| Prim::Field { kind, pos: p(3., y), size: 2., anchor: Anchor::Left, angle: None };
     prj.symbols.push(crate::symlib::UserSymbol { key: "user:fields".into(), show_tag: true,
-        prims: vec![Prim::Line { a: p(0., -4.), b: p(0., 4.), dashed: false, color: None, width: 0.0 }, field(FieldKind::Tag, -3.), field(FieldKind::TagName, 0.), field(FieldKind::Product(2), 3.)],
+        prims: vec![Prim::Line { a: p(0., -4.), b: p(0., 4.), dashed: Default::default(), color: None, width: 0.0 }, field(FieldKind::Tag, -3.), field(FieldKind::TagName, 0.), field(FieldKind::Product(2), 3.)],
         pins: vec![crate::symlib::UserPin { pos: p(0., -4.), label: "1".into(), internal: false, ..Default::default() }], ..Default::default() });
     prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:fields".into(), pos: p(100.0, 100.0), tag: "=A1-U1-K1".into(), ..Default::default() });
     prj.structures.notation.set(crate::structure::Aspect::Function, Some("!"), None);
@@ -3130,7 +3167,7 @@ fn the_fill_of_a_circle_is_a_circle() {
         fn rect(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
     }
     let paint = crate::symbols::Paint { fill_color: Some([0, 0, 255]), no_stroke: false };
-    let circle = Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: true, color: Some([255, 0, 0]), width: 0.5, dashed: false, paint };
+    let circle = Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: true, color: Some([255, 0, 0]), width: 0.5, dashed: Default::default(), paint };
     let mut d = Circles::default();
     draw_prims(&mut d, &[circle], &SymbolInst::default(), Ink::Line);
     assert_eq!(d.0, [(4.0, Ink::Color([0, 0, 255]), true), (4.0, Ink::Color([255, 0, 0]), false)]);
@@ -3183,6 +3220,48 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
     let targets = symbol_targets(&prj, &an.index, 0, &def, s);
     assert_eq!(targets.iter().map(|t| (t.1, t.2)).collect::<Vec<_>>(), [(1, 12), (1, 11)]);
     assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
+}
+
+#[test]
+fn a_device_box_with_corners_is_drawn_along_its_outline_with_its_tag_inside() {
+    let mut prj = Project::default();
+    // The notch is at the top left: the tag may not stand at the corner of the extent.
+    let outline = [p(80.0, 40.0), p(120.0, 40.0), p(120.0, 100.0), p(40.0, 100.0), p(40.0, 68.0), p(80.0, 68.0)];
+    crate::device_boxes::add_outline_box(&mut prj, 0, &outline, "-A1", "").unwrap();
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    for i in 0..6 {
+        assert!(d.line_positions.contains(&(outline[i], outline[(i + 1) % 6])), "edge {i}");
+    }
+    assert!(!d.line_positions.contains(&(p(40.0, 40.0), p(120.0, 40.0))));
+    let tag = d.texts.iter().find(|t| t.1 == "-A1").unwrap();
+    assert!(crate::model::region::contains(&outline, tag.0), "{tag:?}");
+    let dxf = crate::dxf::pages_dxf_with(&prj, &an, &[0], false);
+    assert!(dxf.contains("-A1"));
+    let svg = crate::svg::page_svg_with(&prj, &an, 0);
+    assert!(svg.contains(">-A1</text>"));
+}
+
+#[test]
+fn a_device_box_scales_its_texts_with_the_page_on_schematic_pages_only() {
+    use crate::model::PageKind;
+    let mut prj = Project::default();
+    let id = crate::device_boxes::add_box(&mut prj, 0, p(40.0, 40.0), p(120.0, 100.0), "-A1", "Control module").unwrap();
+    crate::device_boxes::place_point(&mut prj, 0, p(60.0, 40.0), 0, "", "L").unwrap();
+    let size = |prj: &Project, text: &str| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, 0, &Opts::default());
+        d.texts.iter().find(|t| t.1 == text).unwrap_or_else(|| panic!("{text}")).2
+    };
+    let (tag, text, pin) = (size(&prj, "-A1"), size(&prj, "Control module"), size(&prj, "L"));
+    prj.pages[0].scale = 2.0;
+    assert_eq!(size(&prj, "-A1"), tag, "a box of an older file keeps its texts");
+    crate::device_boxes::set_scale_texts(&mut prj, 0, id, true).unwrap();
+    assert_eq!((size(&prj, "-A1"), size(&prj, "Control module"), size(&prj, "L")), (tag / 2.0, text / 2.0, pin));
+    prj.pages[0].kind = PageKind::Graphic;
+    assert_eq!(size(&prj, "-A1"), tag, "a page that is no schematic keeps the size");
 }
 
 #[test]

@@ -48,6 +48,20 @@ durch Hauptkontakte und Hauptschalter. Das Verfolgen endet, wo eine Leitung eine
 Die Karte *Stellen im Schaltplan* im Bereich Potenziale (*Verbindungen › Potenziale*) listet jedes Potenzial mit einem Symbol,
 auch eines ohne Definition: die Querverweise seiner Potenzialsymbole und Unterbrechungspunkte (ein Klick zeigt einen), seine Seiten
 und *Potenzial verfolgen*, das es von dort aus verfolgt. Der Befehl `list_potential_places` (wahlweise `name`) liefert dasselbe mit den Leitungen.
+Die Karte ist ein Baum: Die Signale eines Potenzials stehen unter ihm, und *Netze* öffnet die Netze, die jeder Name erreicht, auch durch
+Sicherungen und Hauptkontakte, mit Leitungsnummern und Anschlüssen; ein Klick zeigt ein Netz, der Knopf davor verfolgt es. Der Befehl
+`list_potential_nets` (wahlweise `name`) liefert den Baum. Netze ohne Potenzial stehen nicht darin.
+
+Ein Name kann ein **Signal** eines Potenzials sein: `1L1` hinter dem Schutzschalter von `L1`, gewählt in *Signal von* im Bereich
+Potenziale oder mit `signal_of` von `set_potential`. Das Signal übernimmt Typ, Spannung, Farbe, Querschnitt, Leitertyp und Artikel von
+seinem Potenzial, wo es selbst nichts setzt. *Potenzial verfolgen* läuft durch die Signale eines Potenzials, *Signal verfolgen* bleibt auf
+einem. `list_connections` gibt das `signal` aus, Auswertungsformate lesen `connection.signal` und `connection.signal_potential`, und die Prüfung der
+Potenzialdefinitionen meldet ein Signal, dessen Potenzial nicht definiert ist.
+
+Ein Potenzial und ein Verbindungsdefinitionspunkt können eine **Ebene** nennen (*Ebene* im Bereich Potenziale und in den Eigenschaften
+des Punkts, `line_layer` von `set_potential` und der Befehle der Definitionspunkte): Die Verbindungen werden mit Linienart und Linienstärke
+der Ebene gezeichnet und mit ihrer Farbe, wo sie keine Leitungsfarbe zeigen, am Bildschirm, im Druck und in Exporten. Der Punkt geht dem Potenzial
+vor, ein Signal übernimmt die Ebene seines Potenzials. Eine ausgeblendete oder nicht gedruckte Ebene blendet die Verbindungen nicht aus.
 
 ## Verbindungsklassen
 
@@ -503,7 +517,9 @@ Unterseiten (`3.a`; *Start › Neue Seite › Neue
 Unterseite* fügt `3.1`, `3.2`, … nach der aktuellen Seite ein). Wie Unterseiten heißen, ist eine Einstellung des Projekts
 (*Strukturkennzeichenverwaltung › Unterseiten*, `set_subpages`): Kleinbuchstaben (`3.a`), Großbuchstaben (`3.A`), Zahlen (`3.1`) oder keine
 Unterseiten; ohne Wahl sind es Zahlen, und Buchstaben, sobald es Abschnitte gibt. Eine Änderung benennt die vorhandenen Unterseiten um, ihre
-Reihenfolge und die Verweise auf sie bleiben; sie wird abgelehnt, solange zwei Seiten einen Namen bekämen. Seitenabschnitte
+Reihenfolge und die Verweise auf sie bleiben; sie wird abgelehnt, solange zwei Seiten einen Namen bekämen. *Mindestlänge der Seitennamen* daneben (`set_page_name_length`) gibt
+Seitennamen mit führenden Nullen aus: Mit 3 Zeichen heißt Seite `7` in Auswertungen, Querverweisen und Schriftfeldern `007`, `3.a` bleibt, und die
+Seite behält ihren Namen `7`. Seitenabschnitte
 enthalten Seiten
 und Unterabschnitte wie Verzeichnisse (*Start › Neuer Abschnitt*, Seiten im Navigator
 *Seiten* darauf ziehen); die Seitennamen tragen die Abschnittsnummern (`2.3.1`), folgen,

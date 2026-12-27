@@ -936,3 +936,101 @@ fn a_protective_conductor_takes_no_default_colour() {
     let p = props(&prj, w);
     assert_eq!((p.color.as_str(), p.cross_section.as_str()), ("", "0.75 mm²"));
 }
+
+/// F06.12: a signal takes what it does not set from its potential, names it as the source, and tracking the
+/// potential runs through it, tracking a signal does not leave it.
+#[test]
+fn a_signal_belongs_to_its_potential() {
+    let mut prj = Project::new_default();
+    let (supply, fused) = branch(&mut prj, "fuse");
+    sym(&mut prj, "pot_l1", 100.0, 136.0, "", "1L1");
+    prj.fix_next_id();
+    let tracked = |prj: &Project, wire: u64, extent| {
+        let t = track(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), wire, extent).unwrap();
+        (t.wires.iter().map(|w| w.1).collect::<Vec<_>>(), t.potential, t.signal)
+    };
+    prj.potentials.push(PotentialDef { name: "1L1".into(), color: "BN".into(), ..Default::default() });
+    assert_eq!(tracked(&prj, supply, Extent::Potential), (vec![supply], "L1".into(), String::new()), "another potential");
+    prj.potentials.last_mut().unwrap().signal_of = "L1".into();
+    let def = prj.potential("1L1").unwrap().into_owned();
+    let l1 = prj.potential("L1").unwrap().into_owned();
+    assert_eq!((def.color.as_str(), &def.cross_section, &def.voltage, def.kind), ("BN", &l1.cross_section, &l1.voltage, l1.kind));
+    let p = props(&prj, fused);
+    assert_eq!((p.potential.as_str(), p.color.as_str(), p.color_source), ("1L1", "BN", Source::Potential("1L1".into())));
+    assert_eq!((&p.cross_section, p.cross_section_source), (&l1.cross_section, Source::Potential("L1".into())));
+    assert_eq!(tracked(&prj, supply, Extent::Potential), (vec![supply, fused], "L1".into(), String::new()));
+    assert_eq!(tracked(&prj, fused, Extent::Potential), (vec![supply, fused], "L1".into(), "1L1".into()));
+    assert_eq!(tracked(&prj, fused, Extent::Signal).0, [fused]);
+    let said = |prj: &Project| openecraft_analysis::checked_analysis(prj).issues.iter().map(|i| i.message()).filter(|m| m.contains("signal of")).collect::<Vec<_>>();
+    assert!(said(&prj).is_empty());
+    let mut lost = prj.clone();
+    lost.potentials.retain(|d| d.name != "L1");
+    assert_eq!(said(&lost), ["1L1 is a signal of L1, which is no defined potential"]);
+    assert_eq!(lost.potential("1L1").unwrap().cross_section, "", "nothing to take");
+    // The project default comes after what the potential gives its signal.
+    let mut open = prj.clone();
+    open.wire_defaults.through_potentials = true;
+    open.wire_defaults.cross_section = "1 mm²".into();
+    assert_eq!(props(&open, fused).cross_section_source, Source::Potential("L1".into()));
+    open.potentials.iter_mut().for_each(|d| d.cross_section.clear());
+    assert_eq!((props(&open, fused).cross_section, props(&open, fused).cross_section_source), ("1 mm²".into(), Source::Default));
+    prj.rename_signal_potential("L1", "L10");
+    assert_eq!(prj.potentials.last().unwrap().signal_of, "L10");
+}
+
+/// F06.6: the layer of a definition point comes before that of the potential, a signal takes that of its potential,
+/// and renaming or removing the layer reaches both.
+#[test]
+fn a_connection_takes_the_layer_of_its_point_or_potential() {
+    use openecraft_core::{graphics, potentials::wire_layers};
+    let mut prj = Project::new_default();
+    let (supply, fused) = branch(&mut prj, "fuse");
+    let on = |prj: &Project, wire: u64| wire_layers(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), 0).get(&wire).cloned().unwrap_or_default();
+    assert_eq!(on(&prj, supply), "");
+    prj.layers.extend(["Power", "Special"].map(graphics::Layer::new));
+    prj.potentials.iter_mut().find(|d| d.name == "L1").unwrap().layer = "Power".into();
+    assert_eq!((on(&prj, supply), on(&prj, fused)), ("Power".into(), "Power".into()), "passed on through the fuse");
+    prj.potentials.push(PotentialDef { name: "1L1".into(), signal_of: "L1".into(), ..Default::default() });
+    assert_eq!(prj.potential("1L1").unwrap().layer, "Power");
+    let id = prj.new_id();
+    prj.pages[0].conn_defs.push(ConnDef { id, pos: p(100.0, 132.0), line: fused, t: 0.5, layer: "Special".into(), ..Default::default() });
+    assert_eq!((on(&prj, supply), on(&prj, fused)), ("Power".into(), "Special".into()));
+    assert_eq!((graphics::layer_count(&prj, "Power"), graphics::layer_count(&prj, "Special")), (1, 1));
+    graphics::rename_layer(&mut prj, "Power", "Mains");
+    graphics::rename_layer(&mut prj, "Special", "Extra");
+    assert_eq!((on(&prj, supply), on(&prj, fused)), ("Mains".into(), "Extra".into()));
+    let read = Project::read_json(&prj.to_json()).unwrap();
+    assert_eq!((on(&read, supply), on(&read, fused)), ("Mains".into(), "Extra".into()));
+    graphics::remove_layer(&mut prj, "Extra");
+    assert_eq!(on(&prj, fused), "Mains");
+    // Of two points on one connection the one nearer the source gives the layer, whatever their order.
+    sym(&mut prj, "lamp", 100.0, 144.0, "-P1", "");
+    prj.pages[0].conn_defs.clear();
+    for (y, layer) in [(138.0, "Mains"), (126.0, "Near")] {
+        let id = prj.new_id();
+        prj.pages[0].conn_defs.push(ConnDef { id, pos: p(100.0, y), line: fused, t: (y - 124.0) / 16.0, layer: layer.into(), ..Default::default() });
+    }
+    assert_eq!(on(&prj, fused), "Near");
+}
+
+/// F06.12: the tree has every signal under its potential and the nets each name reaches, also through a fuse.
+#[test]
+fn the_nets_are_listed_under_their_signal_and_potential() {
+    use openecraft_core::potentials::tree;
+    let mut prj = Project::new_default();
+    let (supply, fused) = branch(&mut prj, "fuse");
+    let free = wire(&mut prj, 300.0, 100.0, 300.0, 140.0);
+    let found = |prj: &Project| {
+        let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+        let wires = |nets: &[usize]| nets.iter().flat_map(|i| &open.nets[*i].wires).map(|w| w.1).collect::<Vec<_>>();
+        let all = tree(prj, &nl, &open);
+        assert!(all.iter().flat_map(|p| &p.signals).all(|s| !wires(&s.nets).contains(&free)), "a wire without a potential is under none");
+        let l1 = all.iter().find(|p| p.name == "L1").unwrap();
+        assert!(all.iter().all(|p| p.name != "1L1") || prj.potential("1L1").is_none_or(|d| d.signal_of.is_empty()));
+        l1.signals.iter().map(|s| (s.at.name.clone(), wires(&s.nets))).collect::<Vec<_>>()
+    };
+    assert_eq!(found(&prj), [("L1".to_string(), vec![supply, fused])]);
+    sym(&mut prj, "pot_l1", 100.0, 136.0, "", "1L1");
+    prj.potentials.push(PotentialDef { name: "1L1".into(), signal_of: "L1".into(), ..Default::default() });
+    assert_eq!(found(&prj), [("L1".to_string(), vec![supply]), ("1L1".to_string(), vec![fused])]);
+}

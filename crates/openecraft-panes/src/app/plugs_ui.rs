@@ -4,14 +4,18 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt};
+use super::remote_ui::kept;
 use crate::session::Session;
 use openecraft_api::Plugins;
 use crate::editor::{EguiDraw, Palette};
+use openecraft_core::collab::ReadOnly;
 use openecraft_core::member_order::{Move, SortBy};
+use openecraft_core::model::Project;
 use openecraft_core::pinout::{self, Pinout, Side};
 use openecraft_core::plugs;
 use openecraft_core::symbols::PinKind;
 use egui::{pos2, vec2, RichText};
+use std::sync::Arc;
 
 #[derive(Default)]
 pub struct PlugsUi {
@@ -124,19 +128,58 @@ fn command_of(session: &Session, plug: &str, st: &super::member_numbers_ui::Numb
     Some(("move_plug_pin", super::plugins_ui::move_args(serde_json::json!({ "plug": plug, "pin": pin }), before)))
 }
 
-pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui: &mut egui::Ui) -> PlugsOut {
+/// Why the pins of a plug, whose rows are `rows`, may not be sorted, and why each may not be moved: a new place is written on
+/// the page of its symbols, and on those of pins without one. Nothing is asked without `sections`.
+fn kept_order(prj: &Project, rows: &[plugs::Row], sections: &[Arc<ReadOnly>]) -> (Option<String>, Vec<Option<String>>) {
+    if sections.is_empty() {
+        return Default::default();
+    }
+    let pins: Vec<((usize, usize), usize)> = rows.iter().enumerate().flat_map(|(i, r)| r.pins.iter().map(move |p| ((p.page, p.sym), i))).collect();
+    let (places, units): (Vec<_>, Vec<_>) = pins.into_iter().unzip();
+    let mut moves = vec![None; rows.len()];
+    for l in sections {
+        for (why, i) in l.moves(prj, &places, &units).into_iter().zip(&units).filter_map(|(why, i)| Some((why?, *i))) {
+            moves[i].get_or_insert_with(|| why.to_string());
+        }
+    }
+    (kept(sections, |l| l.sorts(prj, &places)).map(str::to_string), moves)
+}
+
+/// The pins in use of those the plug has, and its parts.
+fn housings(ui: &mut egui::Ui, po: &Pinout, used: usize, capacity: Option<usize>) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(match capacity {
+            Some(n) => tr_fmt!("{} of {} pins used", used, n),
+            None => tr_fmt!("{} pins used", used),
+        });
+        ui.separator();
+        if po.parts.is_empty() {
+            ui.weak(tr("No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count)."));
+        } else {
+            ui.label(tr_fmt!("Parts: {}", po.parts.iter().map(|p| p.0.as_str()).collect::<Vec<_>>().join(", ")));
+        }
+    });
+}
+
+/// `sections`: what working sections keep off the project, with the reason.
+pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> PlugsOut {
     let tags = plugs::plug_tags(&session.prj);
     if !tags.contains(&st.plug) {
         st.plug = tags.first().cloned().unwrap_or_default();
     }
     let plug = st.plug.clone();
     let rows = plugs::rows(&session.prj, &plug, &session.analysis.netlist, &session.analysis.open);
+    let (no_sort, no_move) = kept_order(&session.prj, &rows, sections);
     let po = pinout::pinout(&session.prj, &plug, &session.analysis.netlist, &session.analysis.open, &session.analysis.connections);
     let capacity = plugs::capacity(&session.prj, &plug);
     let used = rows.iter().filter(|r| !r.pins.is_empty()).count();
     let highlight = st.hover.as_ref().and_then(|l| po.pins.iter().position(|p| &p.label == l));
     let ids: Vec<u64> = rows.iter().filter_map(|r| r.pins.first()).map(|p| p.id).collect();
     st.numbering.keep(&ids);
+    let marked_ids = st.numbering.ids();
+    // Why the marked pins, which move together, stay in their places, and why no order may be written on all pins.
+    let marked = rows.iter().zip(&no_move).filter(|(r, _)| r.pins.iter().any(|p| marked_ids.contains(&p.id))).find_map(|(_, why)| why.as_deref());
+    let no_order = no_move.iter().find_map(Option::as_deref);
     let (mut number, mut ends) = (false, None);
     let (mut sort, mut moved, mut jump, mut diagram, mut hover) = (None, None, None, false, None);
     ui.scope(|ui| {
@@ -153,26 +196,21 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
                     }
                 });
                 ui.separator();
-                sort = super::member_numbers_ui::sort_menu(ui, &SortBy::PLUG);
-                ends = super::member_numbers_ui::ends_buttons(ui, &st.numbering, &ids, true);
+                sort = super::member_numbers_ui::sort_menu(ui, &SortBy::PLUG, |by| if by == SortBy::Designation { no_sort.as_deref() } else { no_order });
+                ends = super::member_numbers_ui::ends_buttons(ui, &st.numbering, &ids, marked);
                 ui.toggle_value(&mut st.numbering.open, tr("Number by rule…")).on_hover_text(tr("Start, step, prefix, sequence and what becomes of letters, N and PE; the pins of a coupled counterpart follow"));
                 diagram = icons::text_button(ui, Icon::Report, tr("Plug diagram")).clicked();
             });
-            ui.horizontal_wrapped(|ui| {
-                ui.label(match capacity {
-                    Some(n) => tr_fmt!("{} of {} pins used", used, n),
-                    None => tr_fmt!("{} pins used", used),
-                });
-                ui.separator();
-                if po.parts.is_empty() {
-                    ui.weak(tr("No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count)."));
-                } else {
-                    ui.label(tr_fmt!("Parts: {}", po.parts.iter().map(|p| p.0.as_str()).collect::<Vec<_>>().join(", ")));
-                }
-            });
+            housings(ui, &po, used, capacity);
         });
         if st.numbering.open {
-            let plan = |ids: &[u64], rule: &_| openecraft_core::member_numbers::plan_pins(&session.prj, &session.analysis.netlist, &session.analysis.connections, &plug, ids, rule);
+            let plan = |ids: &[u64], rule: &openecraft_core::member_numbers::Numbering| {
+                if let Some(why) = no_order.filter(|_| rule.sort) {
+                    return Err(why.to_string());
+                }
+                let changes = openecraft_core::member_numbers::plan_pins(&session.prj, &session.analysis.netlist, &session.analysis.connections, &plug, ids, rule)?;
+                super::member_numbers_ui::open_changes(&session.prj, changes, sections)
+            };
             let off = plugins.command("number_plug_pins").is_none().then(|| tr_fmt!("The plugin {} is switched off", tr("Plugs")));
             number = super::member_numbers_ui::numbering_card(ui, &mut st.numbering, false, off.as_deref(), plan);
         }
@@ -232,6 +270,11 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
                             }
                             ui.horizontal(|ui| {
                                 st.numbering.mark(ui, &ids, r.pins[0].id);
+                                let marked_row = r.pins.iter().any(|p| marked_ids.contains(&p.id));
+                                if let Some(why) = if marked_row { marked } else { no_move.get(i).and_then(Option::as_deref) } {
+                                    ui.label(RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
+                                    return;
+                                }
                                 if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
                                     moved = Some((i, true));
                                 }

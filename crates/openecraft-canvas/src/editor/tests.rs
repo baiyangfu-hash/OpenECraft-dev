@@ -81,7 +81,7 @@ fn electrical_items_remain_selectable_inside_page_graphics() {
     let mut prj = Project::default();
     prj.symbols.push(UserSymbol {
         key: "user:frame".into(), func: Func::Graphic,
-        prims: vec![Prim::Line { a: p(0., 0.), b: p(300., 200.), dashed: false, color: None, width: 0.0 }],
+        prims: vec![Prim::Line { a: p(0., 0.), b: p(300., 200.), dashed: Default::default(), color: None, width: 0.0 }],
         ..Default::default()
     });
     prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:frame".into(), ..Default::default() });
@@ -729,7 +729,7 @@ fn designation_of_poles_on_one_point_is_dragged_together() {
     let (top, bottom) = (p(0.0, -4.0), p(0.0, 4.0));
     prj.symbols.push(UserSymbol {
         key: "user:poles".into(),
-        prims: vec![openecraft_core::symbols::Prim::Line { a: top, b: bottom, dashed: false, color: None, width: 0.0 }],
+        prims: vec![openecraft_core::symbols::Prim::Line { a: top, b: bottom, dashed: Default::default(), color: None, width: 0.0 }],
         pins: [top, bottom, top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false, ..Default::default() }).collect(),
         ..Default::default()
     });
@@ -1817,6 +1817,31 @@ fn ctrl_click_on_a_cross_reference_leads_to_the_counterpart() {
     };
     assert_eq!(press(&mut ed, &mut prj, Modifiers::default()), None, "a plain click only selects");
     assert_eq!(press(&mut ed, &mut prj, Modifiers::COMMAND | Modifiers::CTRL), Some((1, 8)));
+}
+
+#[test]
+fn ctrl_click_opens_a_collected_file_where_the_application_has_the_project_and_a_path_never() {
+    let mut prj = Project::default();
+    prj.pages[0].texts.push(TextItem { id: 7, text: "Manual of the drive".into(), pos: p(100.0, 100.0), link: "document:manual.pdf".into(), ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let bounds = openecraft_core::text::bounds(&prj.pages[0].texts[0], "Manual of the drive");
+    let at = ed.w2s(SCREEN, bounds.center());
+    let press = |ed: &mut Editor, prj: &mut Project| {
+        let modifiers = Modifiers::COMMAND | Modifiers::CTRL;
+        frame_with(ed, &ctx, prj, 0, vec![Event::PointerMoved(at)], modifiers);
+        frame_with(ed, &ctx, prj, 0, vec![Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers }], modifiers);
+        let out = frame_with(ed, &ctx, prj, 0, vec![Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers }], modifiers);
+        frame_with(ed, &ctx, prj, 0, vec![Event::PointerMoved(at + vec2(300.0, 0.0))], Modifiers::default());
+        (out.open_url, out.message.is_some())
+    };
+    assert_eq!(press(&mut ed, &mut prj), (None, true), "the website has no project to open it from");
+    openecraft_ui::links::offer(&ctx, 0);
+    assert_eq!(press(&mut ed, &mut prj), (Some("document:manual.pdf".into()), false));
+    prj.pages[0].texts[0].link = "C:/tools/setup.exe".into();
+    assert_eq!(press(&mut ed, &mut prj), (None, true));
 }
 
 #[test]
@@ -3528,7 +3553,7 @@ fn kept_page() -> Project {
     use openecraft_core::{symbols::Prim, symlib::UserSymbol};
     let mut prj = Project::default();
     prj.layers.push(openecraft_core::model::graphics::Layer { name: "Notes".into(), ..Default::default() });
-    prj.symbols.push(UserSymbol { key: "user:box".into(), prims: vec![Prim::Line { a: p(0., 0.), b: p(20., 0.), dashed: false, color: None, width: 0.0 }], ..Default::default() });
+    prj.symbols.push(UserSymbol { key: "user:box".into(), prims: vec![Prim::Line { a: p(0., 0.), b: p(20., 0.), dashed: Default::default(), color: None, width: 0.0 }], ..Default::default() });
     prj.cables.push(Cable { id: 90, tag: "-W1".into(), cores: "BN BU".into(), ..Default::default() });
     let top = |x: f32| prj.symbol("coil").unwrap().pin_world(0, p(x, 100.), 0, false);
     let (a, b) = (top(60.), top(140.));
@@ -3567,7 +3592,7 @@ fn a_kept_scene_draws_every_change_of_the_project() {
     assert!(k.shows("the core of a cable", |k| k.edit(define_cable)));
     assert_eq!(cores(&k), [20, 21]);
     assert!(k.shows("a symbol moved", |k| k.edit(|prj| prj.pages[0].symbols[1].pos = p(150., 110.))));
-    let diagonal = openecraft_core::symbols::Prim::Line { a: p(0., 0.), b: p(20., 20.), dashed: false, color: None, width: 0.0 };
+    let diagonal = openecraft_core::symbols::Prim::Line { a: p(0., 0.), b: p(20., 20.), dashed: Default::default(), color: None, width: 0.0 };
     assert!(k.shows("a symbol of the library", |k| k.edit(|prj| prj.symbols[0].prims = vec![diagonal])));
     assert!(k.shows("the colour of a layer", |k| k.edit(|prj| prj.layers[0].color = Some([200, 40, 40]))));
     assert!(k.shows("a hidden layer", |k| k.edit(|prj| prj.layers[0].visible = false)));
@@ -4670,6 +4695,39 @@ fn functions_placed_in_sequence_follow_each_other_and_a_drop_between_leaves_them
 }
 
 #[test]
+fn the_corner_tool_draws_a_device_box_of_any_shape() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::DeviceBoxOutline);
+    assert!(ed.hint().contains("corners of the device box"), "{}", ed.hint());
+    for q in [p(40.0, 40.0), p(120.0, 40.0), p(120.0, 80.0), p(80.0, 80.0), p(80.0, 120.0), p(40.0, 120.0), p(40.0, 40.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    let b = prj.pages[0].symbols[0].clone();
+    assert_eq!((b.sym.as_str(), b.tag.as_str(), b.outline.len()), ("devbox", "-A1", 6));
+    assert_eq!(ed.selection, BTreeSet::from([b.id]));
+    assert!(out.open_properties);
+    // Two corners are no box: nothing is added and the reason is told.
+    for q in [p(200.0, 40.0), p(240.0, 40.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert_eq!(prj.pages[0].symbols.len(), 1);
+    assert!(out.message.unwrap().contains("at least 3 corners"));
+    // It is picked at its outline, not at an edge of its extent.
+    ed.set_tool(Tool::Select);
+    assert_eq!(ed.hit(&prj, 0, p(80.0, 100.0)), Some(b.id));
+    assert_eq!(ed.hit(&prj, 0, p(120.0, 104.0)), None);
+    // Its corner grip moves that corner.
+    click(&mut ed, &ctx, &mut prj, 0, p(80.0, 100.0));
+    drag(&mut ed, &ctx, &mut prj, 0, p(80.0, 80.0), p(60.0, 60.0));
+    assert_eq!(openecraft_core::device_boxes::corners(&prj, &prj.pages[0].symbols[0]).unwrap()[3], p(60.0, 60.0));
+}
+
+#[test]
 fn spikes_on_an_outline_do_not_fill_its_notch() {
     // A HATCH drawn over points of the grid, which are spikes of 0.005 mm on its boundary.
     let pts = [(298.0, 179.0), (270.0, 139.0), (270.005, 139.0), (270.0, 139.0), (302.0, 111.0), (302.0, 111.005), (302.0, 111.0), (302.005, 111.0), (302.0, 111.0), (302.0, 110.995), (302.0, 111.0), (246.0, 67.0), (350.0, 87.0), (349.995, 87.0), (350.0, 87.0), (298.0, 179.0), (298.0, 178.995)].map(|(x, y)| p(x, -y));
@@ -4704,7 +4762,7 @@ fn a_cross_reference_of_a_cable_line_leads_to_the_line_on_the_other_page() {
 #[test]
 fn the_key_of_the_next_routing_places_the_next_variant_of_a_symbol() {
     let mut prj = Project::new_default();
-    let line = openecraft_core::symbols::Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false, color: None, width: 0.0 };
+    let line = openecraft_core::symbols::Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false.into(), color: None, width: 0.0 };
     let pin = |y: f32| openecraft_core::symlib::UserPin { pos: p(0.0, y), label: y.to_string(), ..Default::default() };
     prj.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:lamp".into(), name: "Lamp".into(), prims: vec![line], pins: vec![pin(-8.0), pin(8.0)], ..Default::default() });
     let ctx = egui::Context::default();
