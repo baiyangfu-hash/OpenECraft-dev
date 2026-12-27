@@ -94,6 +94,7 @@ Accuracy	Nauwkeurigheid
 Accuracy class	Nauwkeurigheidsklasse
 Activate option {} first: it hides content of these pages	Activeer eerst optie {}: deze verbergt inhoud van deze pagina's
 Activate option {} in the target project first	Activeer eerst optie {} in het doelproject
+Active channel of a safety pair	Actief kanaal van een veiligheidspaar
 Active representation types	Actieve weergavetypen
 Actuated by	Bediend door
 Actuation	Bediening
@@ -1937,6 +1938,8 @@ Safe torque off (STO)	Safe torque off (STO)
 Safety	Veiligheid
 Safety and security	Veiligheid en beveiliging
 Safety category	Veiligheidscategorie
+Safety channel pair {} of card {} has no active point	Veiligheidskanaalpaar {} van kaart {} heeft geen actief punt
+Safety channel pair {} of card {} has {} active points	Veiligheidskanaalpaar {} van kaart {} heeft {} actieve punten
 Safety function {} has no subsystems	Veiligheidsfunctie {} heeft geen subsystemen
 Safety function {} reaches PL {}, PL {} is required	Veiligheidsfunctie {} bereikt PL {}, PL {} is vereist
 Safety function {}: {}	Veiligheidsfunctie {}: {}
@@ -3140,7 +3143,3 @@ yellow	geel
 {}{} has to be reworked: {}	{}{} moet worden nabewerkt: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} wijkt {} mm af van zijn positie (tolerantie {} mm)
 ~ length assumed: no wire of the connector has a length	~ lengte aangenomen: geen draad van de connector heeft een lengte
-Active channel of a safety pair	Actief kanaal van een veiligheidspaar
-The point is the active one of its safety channel pair	Het punt is het actieve van zijn veiligheidskanaalpaar
-Safety channel pair {} of card {} has no active point	Veiligheidskanaalpaar {} van kaart {} heeft geen actief punt
-Safety channel pair {} of card {} has {} active points	Veiligheidskanaalpaar {} van kaart {} heeft {} actieve punten

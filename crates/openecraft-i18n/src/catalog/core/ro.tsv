@@ -94,6 +94,7 @@ Accuracy	Precizie
 Accuracy class	Clasă de precizie
 Activate option {} first: it hides content of these pages	Activați mai întâi opțiunea {}: aceasta ascunde conținut al acestor pagini
 Activate option {} in the target project first	Activați mai întâi opțiunea {} în proiectul țintă
+Active channel of a safety pair	Canal activ al unei perechi de siguranță
 Active representation types	Tipuri de reprezentare active
 Actuated by	Acționat de
 Actuation	Acționare
@@ -1934,6 +1935,8 @@ Safe torque off (STO)	Cuplu oprit în siguranță (STO)
 Safety	Siguranță
 Safety and security	Siguranță și securitate
 Safety category	Categorie de siguranță
+Safety channel pair {} of card {} has no active point	Perechea de canale de siguranță {} a cartelei {} nu are niciun punct activ
+Safety channel pair {} of card {} has {} active points	Perechea de canale de siguranță {} a cartelei {} are {} puncte active
 Safety function {} has no subsystems	Funcția de securitate {} nu are subsisteme
 Safety function {} reaches PL {}, PL {} is required	Funcția de securitate {} atinge PL {}, este necesar PL {}
 Safety function {}: {}	Funcția de securitate {}: {}
@@ -3135,7 +3138,3 @@ yellow	galben
 {}{} has to be reworked: {}	{}{} trebuie remaniat: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} se abate cu {} mm de la poziția sa (toleranță {} mm)
 ~ length assumed: no wire of the connector has a length	~ lungime presupusă: niciun conductor al conectorului nu are lungime
-Active channel of a safety pair	Canal activ al unei perechi de siguranță
-The point is the active one of its safety channel pair	Punctul este cel activ al perechii sale de canale de siguranță
-Safety channel pair {} of card {} has no active point	Perechea de canale de siguranță {} a cartelei {} nu are niciun punct activ
-Safety channel pair {} of card {} has {} active points	Perechea de canale de siguranță {} a cartelei {} are {} puncte active

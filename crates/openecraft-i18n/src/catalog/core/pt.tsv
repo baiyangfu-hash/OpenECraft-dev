@@ -94,6 +94,7 @@ Accuracy	Exatidão
 Accuracy class	Classe de exatidão
 Activate option {} first: it hides content of these pages	Ative primeiro a opção {}: ela oculta conteúdo destas páginas
 Activate option {} in the target project first	Ative primeiro a opção {} no projeto de destino
+Active channel of a safety pair	Canal ativo de um par de segurança
 Active representation types	Tipos de representação ativos
 Actuated by	Acionado por
 Actuation	Acionamento
@@ -1936,6 +1937,8 @@ Safe torque off (STO)	Desligamento seguro de torque (STO)
 Safety	Segurança
 Safety and security	Segurança e proteção
 Safety category	Categoria de segurança
+Safety channel pair {} of card {} has no active point	O par de canais de segurança {} do cartão {} não tem ponto ativo
+Safety channel pair {} of card {} has {} active points	O par de canais de segurança {} do cartão {} tem {} pontos ativos
 Safety function {} has no subsystems	A função de segurança {} não tem subsistemas
 Safety function {} reaches PL {}, PL {} is required	A função de segurança {} atinge PL {}, é exigido PL {}
 Safety function {}: {}	Função de segurança {}: {}
@@ -3139,7 +3142,3 @@ yellow	amarelo
 {}{} has to be reworked: {}	{}{} precisa ser retrabalhado: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} está deslocado {} mm de sua posição (tolerância {} mm)
 ~ length assumed: no wire of the connector has a length	~ comprimento presumido: nenhum fio do conector tem comprimento
-Active channel of a safety pair	Canal ativo de um par de segurança
-The point is the active one of its safety channel pair	O ponto é o ativo do seu par de canais de segurança
-Safety channel pair {} of card {} has no active point	O par de canais de segurança {} do cartão {} não tem ponto ativo
-Safety channel pair {} of card {} has {} active points	O par de canais de segurança {} do cartão {} tem {} pontos ativos

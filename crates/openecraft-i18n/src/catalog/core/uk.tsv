@@ -94,6 +94,7 @@ Accuracy	Точність
 Accuracy class	Клас точності
 Activate option {} first: it hides content of these pages	Спочатку активуйте опцію {}: вона приховує вміст цих сторінок
 Activate option {} in the target project first	Спочатку активуйте опцію {} у цільовому проєкті
+Active channel of a safety pair	Активний канал пари безпеки
 Active representation types	Активні типи подання
 Actuated by	Приводиться в дію
 Actuation	Приведення в дію
@@ -1932,6 +1933,8 @@ Safe torque off (STO)	Безпечне вимкнення моменту (STO)
 Safety	Безпека
 Safety and security	Безпека та охорона
 Safety category	Категорія безпеки
+Safety channel pair {} of card {} has no active point	Пара каналів безпеки {} карти {} не має активної точки
+Safety channel pair {} of card {} has {} active points	Пара каналів безпеки {} карти {} має активних точок: {}
 Safety function {} has no subsystems	Функція безпеки {} не має підсистем
 Safety function {} reaches PL {}, PL {} is required	Функція безпеки {} досягає PL {}, потрібен PL {}
 Safety function {}: {}	Функція безпеки {}: {}
@@ -3133,7 +3136,3 @@ yellow	жовтий
 {}{} has to be reworked: {}	{}{} потрібно доопрацювати: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} відхиляється від своєї позиції на {} мм (допуск {} мм)
 ~ length assumed: no wire of the connector has a length	~ довжину прийнято: жоден провід роз’єму не має довжини
-Active channel of a safety pair	Активний канал пари безпеки
-The point is the active one of its safety channel pair	Точка є активною у своїй парі каналів безпеки
-Safety channel pair {} of card {} has no active point	Пара каналів безпеки {} карти {} не має активної точки
-Safety channel pair {} of card {} has {} active points	Пара каналів безпеки {} карти {} має активних точок: {}
