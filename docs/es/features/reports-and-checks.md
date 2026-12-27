@@ -156,6 +156,10 @@ Si un plugin responde al lote con un cambio propio, los bloques se generan despu
 el paso de deshacer de su última respuesta. En el editor las páginas llegan cuando
 el análisis está listo; tras un cambio o un deshacer anterior, los bloques siguen
 desactualizados.
+Con páginas para cada grupo, un informe sin filas no tiene página, salvo
+que el bloque conserve una (*Una página sin filas mientras ningún grupo tenga*,
+`set_report_block name= empty_page=true`): esa página conserva su identidad, nombre y lugar cuando
+llega el primer grupo y cuando desaparece el último; solo su descripción se escribe de nuevo cada vez.
 
 ## Formularios
 

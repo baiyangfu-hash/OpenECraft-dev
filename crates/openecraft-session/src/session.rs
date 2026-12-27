@@ -3250,15 +3250,19 @@ impl Session {
         use openecraft_core::report_blocks::{report_pages, stays_out_of_date};
         const COMMAND: &str = "follow_report_blocks";
         // Read first: the project is copied only when a block gets pages, not after every edit (roadmap 1.2).
-        if !openecraft_core::report_blocks::outdated(&self.prj, &self.analysis) {
-            self.pages_refused.remove(COMMAND);
+        let open = !self.prj.open.is_empty() || self.prj.writes() != self.committed_writes;
+        if !openecraft_core::report_blocks::outdated_beside(&self.prj, &self.analysis, open) {
+            // While an edit is open the groups of a page are not judged: the block may still stay out of date.
+            if !open {
+                self.pages_refused.remove(COMMAND);
+            }
             return;
         }
         openecraft_core::engine::stats::cloned_project();
         let mut next = Project::clone(&self.prj);
         // A write is counted only for pages added or removed: one that changes nothing would hold back
         // the checks in a worker until a commit ([`Session::check_request`]).
-        if openecraft_core::report_blocks::follow(&mut next, &self.analysis) == 0 {
+        if openecraft_core::report_blocks::follow_beside(&mut next, &self.analysis, open) == 0 {
             return;
         }
         let ops: Vec<Op> = openecraft_core::engine::diff(&self.prj, &next).into_iter().map(Op::Typed).collect();
@@ -3268,12 +3272,12 @@ impl Session {
         // Asked before they are written: taken back afterwards they would come again with the next analysis, and with an edit
         // still open its commit would take the edit back with them.
         if let Some(why) = self.following_refused(&next, COMMAND) {
-            let pages = |p: &Project, block: &str| report_pages(p, Some(block)).into_iter().map(|i| p.pages[i].id).collect::<Vec<_>>();
+            let pages = |p: &Project, block: &str| report_pages(p, Some(block)).into_iter().map(|i| (p.pages[i].id, p.pages[i].report.as_ref().map(|r| r.groups.clone()))).collect::<Vec<_>>();
             let reasons = next.report_blocks.iter().filter(|b| b.auto && pages(&self.prj, &b.name) != pages(&next, &b.name)).map(|b| stays_out_of_date(&b.name, &why)).collect();
             self.tell_pages_refused(COMMAND, reasons);
             return;
         }
-        if !self.prj.open.is_empty() || self.prj.writes() != self.committed_writes {
+        if open {
             _ = self.apply_ops(ops);
             return;
         }

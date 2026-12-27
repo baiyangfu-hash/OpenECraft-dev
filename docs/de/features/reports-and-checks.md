@@ -158,6 +158,10 @@ Antwortet ein Plugin auf den Stapel mit einer eigenen Änderung, werden die Blö
 erzeugt, im Rückgängig-Schritt seiner letzten Antwort. Im Editor kommen die Seiten, sobald
 die Auswertung des Projekts fertig ist; nach einer Änderung oder einem Rückgängig davor bleiben
 die Blöcke veraltet.
+Mit Seiten für jede Gruppe hat ein Bericht ohne Zeilen keine Seite,
+außer der Block behält eine (*Eine Seite ohne Zeilen, solange keine Gruppe welche hat*,
+`set_report_block name= empty_page=true`): Diese Seite behält Identität, Namen und Platz, wenn die
+erste Gruppe kommt und wenn die letzte entfällt; nur ihre Beschreibung wird jedes Mal neu geschrieben.
 
 ## Formulare
 

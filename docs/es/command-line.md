@@ -896,7 +896,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   fijas se quedan como están; `delete_report_level` elimina los bloques de un nivel con
   las páginas que generaron. Cada uno es un paso de deshacer.
   `list_report_blocks` y `list_report_tree` dicen qué bloques están desactualizados
-  (`out_of_date`); `set_report_block --frozen true` congela las páginas de un bloque.
+  (`out_of_date`); `set_report_block --frozen true` congela las páginas de un bloque,
+  `--empty_page true` conserva una página sin filas para un informe con páginas por grupo que no tiene ninguna.
   `set_setting --key regenerate_report_blocks --value true` hace que se generen de nuevo al
   final de cada lote (`batch`, `run_code`, un script guardado, un proyecto de `run_script`),
   en su paso de deshacer; este ajuste está desactivado de forma predeterminada.

@@ -153,8 +153,12 @@ le lot reviennent, et un bloc jamais généré reçoit ses pages. Un bloc avec u
 verrouillée ou protégée reste périmé et est nommé, une fois par raison.
 Quand un plugin répond au lot par une modification à lui, les blocs sont générés après elle,
 dans l'étape d'annulation de sa dernière réponse. Dans l'éditeur, les pages viennent dès que
-l'analyse est
-prête ; après une modification ou une annulation avant cela, les blocs restent périmés.
+l'analyse est prête ; après une modification ou une annulation avant cela, les blocs restent périmés.
+Avec des pages pour chaque groupe, un
+rapport sans lignes n'a pas de page, sauf si le bloc en garde une (*Une page sans lignes tant
+qu'aucun groupe n'en a*, `set_report_block name= empty_page=true`) : cette page garde son identité,
+son nom et sa place quand le premier groupe arrive et quand le dernier disparaît ; seule sa
+description est écrite à nouveau chaque fois.
 
 ## Formulaires
 

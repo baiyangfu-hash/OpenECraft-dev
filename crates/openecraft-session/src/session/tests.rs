@@ -108,6 +108,38 @@ fn the_session_and_its_history_share_the_devices_no_step_changed() {
     assert!(s.prj.devices.keys().all(|t| std::sync::Arc::ptr_eq(snapshot.prj.devices.shared(t).unwrap(), s.prj.devices.shared(t).unwrap())));
 }
 
+/// Roadmap 2.4, PR E5: an edit of one enclosure leaves the others shared between the open project, its history and a snapshot.
+#[test]
+fn the_session_and_its_history_share_the_enclosures_no_step_changed() {
+    let mut prj = demo_project();
+    for name in ["+T1", "+T2"] {
+        let id = prj.new_id();
+        prj.layout.enclosures.push(openecraft_core::panel::Enclosure { id, name: name.into(), ..Default::default() });
+    }
+    let mut s = Session::new(prj, None);
+    let copied = |a: &openecraft_core::model::Project, b: &openecraft_core::model::Project| {
+        let (a, b) = (a.layout.enclosures.as_arcs(), b.layout.enclosures.as_arcs());
+        assert_eq!(a.len(), b.len());
+        a.iter().zip(b).filter(|(a, b)| !std::sync::Arc::ptr_eq(a, b)).map(|(a, _)| a.name.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(copied(&s.prj, s.history.committed()), Vec::<String>::new());
+    let first = (*s.prj).clone();
+    let file = first.to_json();
+    s.prj.test_edit().layout.enclosures.last_mut().unwrap().depth += 50.0;
+    s.commit(true);
+    assert!(copied(&s.prj, s.history.committed()).iter().all(|n| n == "+T2"));
+    assert_eq!(copied(&s.prj, &first), ["+T2"]);
+    let edited = s.prj.to_json();
+    assert_ne!(edited, file);
+    s.undo();
+    assert_eq!(s.prj.to_json(), file);
+    s.redo();
+    assert_eq!(s.prj.to_json(), edited);
+    assert_eq!(copied(&s.prj, &first), ["+T2"]);
+    let snapshot = s.snapshot(&openecraft_api::Plugins::default());
+    assert_eq!(copied(&s.prj, &snapshot.prj), Vec::<String>::new());
+}
+
 /// Roadmap 2.34: an object deleted in the editor takes the accepted message about it along in the same undo step; undo
 /// brings both back.
 #[test]
@@ -1907,6 +1939,42 @@ fn the_table_of_a_plugin_on_the_page_shown_is_made_beside_the_window() {
     let here = std::thread::current().id();
     let calls = calls.lock().unwrap();
     assert!(!calls.is_empty() && calls.iter().all(|(t, _)| *t != here), "{calls:?}");
+}
+
+/// The groups of an empty page are typed while the analysis of the edit before is built.
+#[test]
+fn an_analysis_that_ends_while_groups_are_typed_leaves_them() {
+    use openecraft_core::report_blocks::{generate_all_with, ReportBlock};
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Slow(Calls::default()), openecraft_api::Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    let kind = ReportId::new("slow_names");
+    prj.report_blocks.push(ReportBlock { name: "Names".into(), kind, auto: true, empty_page: true, groups: "-Y*".into(), ..Default::default() });
+    let reports = plugins.reports_of(&prj);
+    assert_eq!(generate_all_with(&mut prj, reports), Ok(1));
+    let mut s = Session::new(prj, None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let page = s.prj.pages.iter().position(|p| p.kind == PageKind::Report(kind)).unwrap();
+    let groups = |s: &Session| s.prj.pages[page].report.as_ref().unwrap().groups.clone();
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    rename(&mut s, "Edited");
+    s.refresh(&plugins, false);
+    assert!(!s.analysis_current(), "it is being built");
+    let mut next = Project::clone(&s.prj);
+    next.pages[page].report.as_mut().unwrap().groups = "-Y*, -Z".into();
+    let ops = openecraft_core::engine::diff(&s.prj, &next);
+    s.apply_typed(ops).unwrap();
+    settle(&mut s, &plugins, &queue);
+    assert!(s.analysis_current() && s.has_open_ops());
+    assert_eq!(groups(&s), "-Y*, -Z", "what is typed stays");
+    // Committed without going to the block, the page follows its block again.
+    assert!(s.commit(true));
+    s.refresh(&plugins, false);
+    settle(&mut s, &plugins, &queue);
+    assert_eq!(groups(&s), "-Y*");
 }
 
 #[test]
@@ -6578,6 +6646,30 @@ fn report_pages_a_branch_holds_are_neither_generated_again_nor_removed() {
         assert_eq!(list_pages(&s), pages, "auto {auto}");
         assert!(s.prj == after, "auto {auto}");
         assert_eq!(list_notes(&mut s).len(), 1, "auto {auto}");
+    }
+}
+
+/// The page of an empty result ([`openecraft_core::report_blocks::ReportBlock::empty_page`]) is the same one with other groups.
+#[test]
+fn a_held_empty_page_keeps_its_groups_and_the_reason_is_told() {
+    use openecraft_core::{engine::Origin, model::subproject::HeldSection, report_blocks::{generate_all_with, report_pages}};
+    let plugins = Plugins::new(Vec::<String>::new());
+    let (mut s, queue) = device_list_session(&plugins, true, |p| {
+        let b = &mut p.report_blocks[0];
+        (b.per_group, b.empty_page, b.groups) = (true, true, "none".into());
+        let reports = plugins.reports_of(p);
+        generate_all_with(p, reports).unwrap();
+        let objects = report_pages(p, Some("Devices")).into_iter().map(|i| p.pages[i].id).collect();
+        p.subprojects.held.push(HeldSection { branch: "work".into(), section: "Lists".into(), project: p.info.id.clone(), objects, ..Default::default() });
+    });
+    let groups = |s: &Session| report_pages(&s.prj, Some("Devices")).into_iter().map(|i| s.prj.pages[i].report.as_ref().unwrap().groups.clone()).collect::<Vec<_>>();
+    assert_eq!(groups(&s), ["none"]);
+    for (other, notes) in [("neither", 1), ("nothing", 0)] {
+        s.edit(Origin::Editor, "groups", |p| p.report_blocks[0].groups = other.into());
+        settle(&mut s, &plugins, &queue);
+        settle(&mut s, &plugins, &queue);
+        assert_eq!(groups(&s), ["none"], "{other}");
+        assert_eq!(list_notes(&mut s).len(), notes, "{other}: a reason is told once");
     }
 }
 
