@@ -637,4 +637,6 @@ pub(super) const ROWS: &[Row] = &[
     // The function text entered, else what the format of the function, its definition or the project gives (#1813).
     r("function.automatic_text", tr_const!("Automatic function text"), Function, General, MultiLine, "").ro(),
     r("function.automatic_text_format", tr_const!("Format of the automatic function text"), Function, General, MultiLine, ""),
+    // The prices are never converted: a part without one in this currency has none (roadmap 4.4).
+    r("project.part_currency", tr_const!("Currency of the part prices"), Project, Commercial, Text, "").setting(),
 ];

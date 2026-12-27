@@ -37,6 +37,10 @@ pub const SEARCH_DIRECTION: &str = "project.search_direction";
 /// Selecting a part for a device does not add its required accessories (roadmap 2.22).
 pub const SKIP_REQUIRED_ACCESSORIES: &str = "project.skip_required_accessories";
 
+/// The currency the prices of the parts are put out in (roadmap 4.4, [`crate::parts::shown`]);
+/// none: each part in its own.
+pub const PART_CURRENCY: &str = "project.part_currency";
+
 /// Environment variable naming the settings file of the company level.
 pub const COMPANY_VAR: &str = "OPENECRAFT_COMPANY_SETTINGS";
 

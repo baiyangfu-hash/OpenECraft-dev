@@ -35,6 +35,8 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
         }
     };
     text(&mut old.description, &new.description);
+    old.descriptions.extend(new.descriptions.clone());
+    old.notes.extend(new.notes.clone());
     text(&mut old.tech_data, &new.tech_data);
     text(&mut old.picture, &new.picture);
     text(&mut old.eplan_macro, &new.eplan_macro);
@@ -490,6 +492,30 @@ pub fn project_part<'a>(prj: &'a Project, number: &str) -> Option<Cow<'a, Part>>
 pub fn part_in<'a>(parts: &'a [Part], number: &str) -> Option<Cow<'a, Part>> {
     let find = |n: &str| parts.iter().find(|p| p.number == n).or_else(|| catalog().iter().find(|p| p.number == n));
     parts.iter().find(|p| p.number == number).map(|p| variant::resolve(p, &find))
+}
+
+/// The currency the prices are put out in, in capitals; empty: each part in its own.
+pub fn currency(prj: &Project) -> String {
+    crate::settings::resolve(prj, crate::settings::PART_CURRENCY).0.trim().to_uppercase()
+}
+
+/// `part` as the project puts it out: its texts in the project's language and its price in the
+/// chosen currency (roadmap 4.4). For output only, never to be stored.
+pub fn shown<'a>(prj: &Project, part: Cow<'a, Part>) -> Cow<'a, Part> {
+    match part.shown(&prj.languages.source, &currency(prj)) {
+        Some(p) => Cow::Owned(p),
+        None => part,
+    }
+}
+
+/// [`find_part`] without a database, as the project puts it out ([`shown`]).
+pub fn shown_part<'a>(prj: &'a Project, number: &str) -> Option<Cow<'a, Part>> {
+    find_part(prj, None, number).map(|p| shown(prj, p))
+}
+
+/// Whether a part from [`shown`] has no price in the currency chosen for the project.
+pub fn price_missing(prj: &Project, shown: &Part) -> bool {
+    shown.price <= 0.0 && !currency(prj).is_empty()
 }
 
 /// Copies part `number` into the project as it is stored, a variant with its bases along the chain

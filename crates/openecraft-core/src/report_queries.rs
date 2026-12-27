@@ -31,7 +31,8 @@ use std::sync::{Arc, Mutex};
 pub enum Area {
     /// The panel layout (`Project::layout`), with the standards its macros resolve through (`Project::standards`).
     Layout,
-    /// The parts of the project (`Project::parts`).
+    /// The parts of the project (`Project::parts`) with the language and the currency they are shown in
+    /// (`Languages::source`, `settings::PART_CURRENCY`).
     Parts,
     /// The pages and the sections of the project, with the page types that say how their pages are analysed.
     Pages,
@@ -195,7 +196,14 @@ impl<'a> Reader<'a> {
         for a in areas {
             match a {
                 Area::Layout => (view.layout, view.standards) = (self.prj.layout.clone(), self.prj.standards.clone()),
-                Area::Parts => view.parts = self.prj.parts.clone(),
+                Area::Parts => {
+                    view.parts = self.prj.parts.clone();
+                    view.languages.source.clone_from(&self.prj.languages.source);
+                    let currency = crate::parts::currency(self.prj);
+                    if !currency.is_empty() {
+                        view.info.properties.insert(crate::settings::PART_CURRENCY.into(), currency);
+                    }
+                }
                 Area::Pages => (view.pages, view.sections, view.page_types) = (self.prj.pages.clone(), self.prj.sections.clone(), self.prj.page_types.clone()),
                 Area::Forms => (view.forms, view.standards) = (self.prj.forms.clone(), self.prj.standards.clone()),
                 Area::Template => view.template = self.prj.template.clone(),
@@ -363,7 +371,7 @@ struct Copies {
     // The macros of the layout, the plot frames and the title blocks of the forms resolve through the standards
     // (`Project::resolve_with`): they are compared with them.
     layout: Option<Arc<(Layout, Standards)>>,
-    parts: Option<Arc<Vec<Part>>>,
+    parts: Option<Arc<(Vec<Part>, String, String)>>,
     pages: Option<Arc<Pages>>,
     rest: Option<Arc<Project>>,
     netlist: Option<Arc<Netlist>>,
@@ -431,7 +439,10 @@ impl Areas {
             }
             let new = match area {
                 Area::Layout => keep(&mut c.layout, |(l, s)| *l == prj.layout && *s == prj.standards, || (prj.layout.clone(), prj.standards.clone())),
-                Area::Parts => keep(&mut c.parts, |p| *p == prj.parts, || prj.parts.clone()),
+                Area::Parts => {
+                    let currency = crate::parts::currency(prj);
+                    keep(&mut c.parts, |(p, l, c)| *p == prj.parts && *l == prj.languages.source && *c == currency, || (prj.parts.clone(), prj.languages.source.clone(), currency.clone()))
+                }
                 Area::Pages => keep(&mut c.pages, |(p, s, t)| *p == prj.pages && *s == prj.sections && *t == prj.page_types, || (prj.pages.clone(), prj.sections.clone(), prj.page_types.clone())),
                 Area::Rest => {
                     let now = rest(prj);

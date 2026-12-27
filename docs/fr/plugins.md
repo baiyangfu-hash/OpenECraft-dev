@@ -1126,6 +1126,14 @@ les liste dans `accessories` ; `add_accessories` ajoute ceux qui manquent encore
 appareil ; la vérification `required_accessories` signale un article sans l'un d'eux.
 `replace_part` et `replace_device_part` ajoutent de même ceux du nouvel article.
 
+`select_part` et `assign_part` d'un article de base prennent sa variante dont la `variant_rule` s'applique à
+l'appareil (feuille de route 4.4) ; `part` de la réponse de `select_part` est l'article pris. `select_variants` suit à
+nouveau les règles pour un `tag` ou tous les appareils et liste `changed` (`tag`, `old`, `part`) et `problems`.
+`set_part_data` définit `description` et `note` d'un article du projet par `language`, son `price` et son
+`price_unit` par `currency` et sa `variant_rule`. Les données de l'article les ont comme `descriptions`, `notes`
+(par code de langue) et `prices` (par devise, chacun `price` et `price_unit`) à côté de `description`, `note` et
+`price` ; le réglage `project.part_currency` choisit la devise que montrent les rapports et les exports.
+
 Une fonction garde le modèle de fonctions auquel elle a été associée : `template` de son
 symbole, le numéro du modèle parmi les modèles des articles de l'appareil (à partir de 1 ; 0 ou
 absent signifie aucun). L'association le prend avant les désignations de points de connexion,

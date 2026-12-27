@@ -1120,6 +1120,14 @@ los lista en `accessories`; `add_accessories` añade los que aún le faltan a un
 la comprobación `required_accessories` informa de un artículo sin alguno de ellos.
 `replace_part` y `replace_device_part` añaden del mismo modo los del nuevo artículo.
 
+`select_part` y `assign_part` de un artículo base toman su variante cuya `variant_rule` se cumple en el
+dispositivo (hoja de ruta 4.4); `part` de la respuesta de `select_part` es el artículo tomado. `select_variants` vuelve
+a seguir las reglas para un `tag` o todos los dispositivos y lista `changed` (`tag`, `old`, `part`) y `problems`.
+`set_part_data` define `description` y `note` de un artículo del proyecto por `language`, su `price` y
+`price_unit` por `currency` y su `variant_rule`. Los datos del artículo los tienen como `descriptions`, `notes` (por
+código de idioma) y `prices` (por moneda, cada uno `price` y `price_unit`) junto a `description`, `note` y `price`;
+el ajuste `project.part_currency` elige la moneda que muestran los informes y las exportaciones.
+
 Una función conserva la plantilla de funciones con la que se emparejó: `template` de su
 símbolo, el número de la plantilla entre las plantillas de los artículos del dispositivo (desde
 1; 0 o ausente es ninguna). El emparejamiento la toma antes que las designaciones de puntos de

@@ -110,3 +110,23 @@ fn procurement_rounds_to_packs_and_reads_confirmations() {
     assert_eq!(prj.integration.items[&part].order_status, "confirmed");
     assert_eq!(prj.integration.items[&part].delivery, "2026-11-02");
 }
+
+/// Roadmap 4.4: a price goes out and comes back in the currency chosen for the project.
+#[test]
+fn prices_go_out_and_come_back_in_the_chosen_currency() {
+    let (mut prj, an) = setup();
+    let number = first_part(&prj, &an);
+    let part = |prj: &Project| prj.parts.iter().find(|p| p.number == number).unwrap().clone();
+    let own = part(&prj);
+    prj.info.properties.insert(openecraft_core::settings::PART_CURRENCY.into(), "XTS".into());
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let c = connector("erp").unwrap();
+    let rows = openecraft_parts::parse_csv(&(c.export)(&prj, &an));
+    let at = |code: &str| rows[0].iter().position(|h| column_field(h, &BTreeMap::new()).is_some_and(|f| f.code() == code)).unwrap();
+    let row = rows.iter().find(|r| r.contains(&number)).unwrap();
+    assert_eq!((row[at("price")].as_str(), row[at("currency")].as_str()), ("", "XTS"), "no price in it");
+    let p = import(&prj, &an, c, &format!("part_number;price\n{number};7.5\n"), &BTreeMap::new()).unwrap();
+    apply(&mut prj, &an, c, &p.changes, true, "");
+    let after = part(&prj);
+    assert_eq!((after.price, &after.currency, after.price_in("XTS").map(|l| l.price)), (own.price, &own.currency, Some(7.5)));
+}

@@ -476,7 +476,8 @@ pub fn assign_part(session: &mut Session, db: &openecraft_core::parts::PartsDb, 
         return Err(tr_fmt!("No device {}", tag));
     }
     edit_copy(session, "assign_part", |prj| {
-        parts::add_to_device(prj, db, tag, number, 1);
+        let number = openecraft_core::variant_rules::by_rule(prj, Some(db), tag, number)?;
+        parts::add_to_device(prj, db, tag, &number, 1);
         Ok(())
     })
 }
