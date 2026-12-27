@@ -137,7 +137,10 @@ fn renamed_devices_keep_their_tags_when_updated() {
 fn functions_placed_with_their_tags_stay_on_the_device_when_updated() {
     let (mut prj, mut lib) = setup();
     let pi = prj.pages.len() - 1;
-    let m = lib.get("Unit").unwrap().clone();
+    // The coil: a second main function of its device.
+    let (src, coil) = prj.pages.iter().enumerate().find_map(|(i, pg)| Some((i, pg.symbols.iter().find(|s| s.tag == "-K1" && s.sym == "coil")?.id))).unwrap();
+    let m = from_selection(&prj.pages[src], &[coil].into(), "Coil");
+    lib.upsert(m.clone());
     let tag = m.clip.symbols[0].tag.clone();
     let clip = m.placed(&prj, &BTreeMap::new()).unwrap().clip;
     let ids = openecraft_core::ops::paste_as(&mut prj, pi, &clip, p(50.0, 50.0), openecraft_core::ops::PasteTags::Keep).items;

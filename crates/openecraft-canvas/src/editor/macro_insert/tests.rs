@@ -49,16 +49,19 @@ fn a_macro_stays_on_the_cursor_and_every_placement_is_a_box_with_its_own_tags() 
 fn a_macro_that_keeps_its_tags_joins_the_device_in_every_variant() {
     let mut prj = demo_project();
     let (boxes, m) = (prj.pages[1].macro_boxes.len(), starter(&prj));
+    let tags = prj.all_tags();
     let mut ed = Editor::default();
     ed.start_macro(&prj, 1, m, "", BTreeMap::new(), PasteTags::Keep).unwrap();
     ed.place_insert(&mut prj, 1, p(100.0, 100.0));
     ed.next_variant(&prj, 1);
     assert!(ed.insert_macro.as_ref().unwrap().keeps_tags());
     ed.place_insert(&mut prj, 1, p(150.0, 100.0));
-    for b in &prj.pages[1].macro_boxes[boxes..] {
-        let coil = prj.pages[1].symbols.iter().find(|s| b.items.contains(&s.id)).unwrap();
-        assert_eq!((coil.tag.as_str(), coil.auxiliary), ("-K1", true));
+    let placed = &prj.pages[1].macro_boxes[boxes..];
+    assert_eq!(placed.len(), 2);
+    for b in placed {
+        assert_eq!(prj.pages[1].symbols.iter().find(|s| b.items.contains(&s.id)).unwrap().tag, "-K1");
     }
+    assert_eq!(prj.all_tags(), tags, "no new device");
 }
 
 #[test]
