@@ -2334,6 +2334,7 @@ mod sign_offs {
             ("inspection_report", json!({ "header": { "signed_by": "Anna", "signed_on": "2026-12-26" } })),
             ("inspection_report", json!({ "header": { "inspector": "Anna" } })),
             ("inspection_report", json!({ "header": { "check.fire": "ok" } })),
+            ("set_properties", json!({ "object": "project", "values": { "project.approved_by": "Anna" } })),
             ("edit_revision", json!({ "revision": "A", "author": "Bob" })),
             ("delete_revision", json!({ "revision": "A" })),
             ("set_agent_check_policy", json!({ "policy": "none" })),
@@ -2381,7 +2382,8 @@ mod sign_offs {
         p.ask_sign_off = Some(|q| q.contains("Safety function Stop has no subsystems") && !q.contains("typo"));
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "accept_message", accept.clone()).is_err());
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Plugin, "accept_message", accept.clone()).is_err());
-        run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", accept.clone()).unwrap();
+        let told = run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", accept.clone()).unwrap();
+        assert!(told["accepted"].as_array().unwrap().iter().any(|a| a["user"] == "Kim") && !told.to_string().contains("typo"), "the answer tells what was signed: {told}");
         assert_eq!(prj.check_settings.accepted.last().unwrap().user, "Kim", "the name of the settings, not of the parameter");
         assert_eq!(prj.check_settings.accepted.last().unwrap().message, "Safety function Stop has no subsystems");
         // A finding the project does not have is not signed.
@@ -2575,7 +2577,7 @@ fn the_gate_costs_the_same_on_every_project() {
         let mut ops = h.log().entries().last().unwrap().txn.ops.clone();
         let start = std::time::Instant::now();
         for _ in 0..1000 {
-            signoff::settle_step(&h, &mut prj, &mut ops, EngineOrigin::Mcp, None, None).unwrap();
+            signoff::settle_step(&h, &mut prj, &mut ops, EngineOrigin::Mcp, None, None, signoff::Way::Step).unwrap();
         }
         let gate = start.elapsed() / 1000;
         let start = std::time::Instant::now();
@@ -2584,10 +2586,13 @@ fn the_gate_costs_the_same_on_every_project() {
         let start = std::time::Instant::now();
         assert!(p.finding(&prj, "short_circuit.1:2:3").is_none());
         println!("{pages} pages: looking a finding up for the question: safety {safety:?}, short circuit {:?}", start.elapsed());
-        let an = Analysis::build(&prj);
         openecraft_core::signoff::SAFETY_CHECKS.iter().for_each(|c| prj.check_settings.set_enabled(c, false));
         let start = std::time::Instant::now();
-        let hidden = openecraft_core::signoff::hidden(&prj, &an);
+        let (at_once, copy) = (openecraft_core::signoff::weakened_checks(&prj).len(), prj.clone());
+        println!("{pages} pages: the {at_once} checks that are off and a copy of the project for the count: {:?}", start.elapsed());
+        drop(copy);
+        let start = std::time::Instant::now();
+        let hidden = openecraft_core::signoff::weak_checks(&prj);
         println!("{pages} pages: counting what all four hide: {:?} {hidden:?}", start.elapsed());
         println!("{pages} pages: edit {without:?} without, {with:?} with the gate; the gate alone {:?}", gate);
     }
