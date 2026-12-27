@@ -38,12 +38,15 @@ fn a_device_dragged_on_the_page_moves_in_the_enclosure() {
     let before = prj.layout.enclosures[ei].item(device).unwrap().clone();
     let box_before = panel::item_box(&prj.layout.enclosures[ei], &before);
     let at = before.center();
-    // Along its rail, a little off its line: it stays on the rail.
-    let (a, b) = (on_page(&prj, page, at), on_page(&prj, page, at + p(-60.0, 8.0)));
+    // Along its rail towards its middle, a little off its line: it stays on the rail.
+    let r = prj.layout.enclosures[ei].item(rail).unwrap().clone();
+    let dx = if at.x < r.center().x { 60.0 } else { -60.0 };
+    assert!(r.spans(at.x + dx + panel::SNAP) && r.spans(at.x + dx - panel::SNAP), "the rail ends there: {r:?}");
+    let (a, b) = (on_page(&prj, page, at), on_page(&prj, page, at + p(dx, 8.0)));
     drag(&mut ed, &ctx, &mut prj, page, a, b);
     let e = &prj.layout.enclosures[ei];
     let now = e.item(device).unwrap();
-    assert!((now.x - before.x + 60.0).abs() <= panel::SNAP, "{} {}", before.x, now.x);
+    assert!((now.x - before.x - dx).abs() <= panel::SNAP, "{} {}", before.x, now.x);
     assert_eq!(now.y, before.y);
     assert!(now.seated_on(e.item(rail).unwrap()));
     // The 3D view shows the same item.
@@ -62,7 +65,7 @@ fn a_rail_dragged_on_the_page_takes_its_devices_along() {
     let at = |prj: &Project, id| prj.layout.enclosures[ei].item(id).map(|i| p(i.x, i.y)).unwrap();
     let (device_at, rail_at) = (at(&prj, device), at(&prj, rail));
     // Grabbed where no device covers it.
-    let free = (0..200).map(|i| p(r.x + 1.0 + r.w * i as f32 / 200.0, r.center().y)).find(|q| crate::panel_ui::item_at(e, Face::Plate, false, *q, 8.0) == Some(rail)).unwrap();
+    let free = (0..200).map(|i| p(r.x + 1.0 + r.w * i as f32 / 200.0, r.center().y)).find(|q| crate::panel_ui::item_at(e, Face::Plate, false, *q, 0.0) == Some(rail)).unwrap();
     let (a, b) = (on_page(&prj, page, free), on_page(&prj, page, free + p(0.0, 20.0)));
     drag(&mut ed, &ctx, &mut prj, page, a, b);
     let d = at(&prj, rail) - rail_at;
