@@ -174,7 +174,6 @@ pub fn content_key(view: &Project, graphics: bool, besides: &impl Serialize) -> 
     Some(whole.finalize().to_hex().to_string())
 }
 
-
 /// The hash of `value` as JSON.
 fn hash(value: &impl Serialize) -> Option<blake3::Hash> {
     let mut out = std::io::BufWriter::with_capacity(1 << 16, blake3::Hasher::new());

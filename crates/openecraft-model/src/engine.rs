@@ -11,6 +11,7 @@ pub mod log;
 pub mod object;
 pub mod op;
 mod overwrite;
+pub mod page_ids;
 pub mod replay;
 pub mod resume;
 pub mod stats;
@@ -28,6 +29,7 @@ pub use tables::table_ops;
 pub use object::{copy_objects, find, id_count, kind_on, objects_on, page_ops, page_props, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
 pub use log::{Entry, Kind, Log};
 pub use op::{Change, EngineError, FieldValue, Op, Patch};
+pub use page_ids::PageIds;
 pub use txn::{Cause, ClientId, Operation, Origin, Txn};
 pub use overwrite::{meet, property_rows, Others};
 pub use resume::{Past, Who, UNKNOWN};
@@ -139,6 +141,10 @@ impl Engine {
     /// compares the whole project.
     pub fn apply_over_in(&mut self, mut txn: Txn, working: &Project, pages: Option<&[u64]>) -> Result<Option<u64>, EngineError> {
         self.check_typed(&txn);
+        // No file holds a value that is not a number: a step may keep or remove one, not bring one.
+        if let Some(odd) = ctx::no_number(txn.ops.iter().filter_map(|op| if let Op::Typed(t) = op { Some(t) } else { None })) {
+            return Err(EngineError::NoNumber(ctx::no_number_message(&working.pages, odd)));
+        }
         // Ops on what pages hold change the devices of those pages only: their tags before the ops (a tag an op took away
         // may lose its id in `working`) and after them are the rows compared. Other ops compare the device tables whole.
         let held = pages.filter(|_| txn.ops.iter().all(op::on_page));
@@ -146,13 +152,17 @@ impl Engine {
         // A comparison of the whole project costs as much as a copy; the pages-only one must not.
         let snapshot = pages.is_none().then(|| self.prj.clone());
         self.run(&txn)?;
+        // The pages that are as in `working` now are shared with it: this comparison and those of later steps skip them.
+        let named = pages.map(|pages| pages.iter().copied().collect::<std::collections::HashSet<u64>>());
+        let share = |prj: &mut Project| stats::read(prj.pages.share_same(&working.pages, |id| named.as_ref().is_none_or(|n| n.contains(&id))));
+        share(&mut self.prj);
         let beyond = match pages {
             Some(pages) => ctx::diff_pages_with(&self.prj, working, pages, tags),
             None => diff(&self.prj, working),
         };
         let beyond: Vec<Op> = beyond.into_iter().map(Op::Typed).collect();
-        // `diff` checked its ops against the engine's own project, so they fit; a value that is not equal to itself (a NaN)
-        // makes them stale: the step is refused and the ops that ran are taken back.
+        // `diff` checked its ops against the engine's own project, so they fit. Should they not, the step is refused and the
+        // ops that ran are taken back.
         let done = match held {
             Some(pages) => self.prj.apply_step_to(&beyond, working, pages),
             None => self.prj.apply_step(&beyond),
@@ -163,6 +173,9 @@ impl Engine {
                 None => _ = self.prj.apply_step(&txn.ops.iter().rev().map(Op::inverse).collect::<Vec<_>>()),
             }
             return Err(e);
+        }
+        if !beyond.is_empty() {
+            share(&mut self.prj);
         }
         txn.ops.extend(beyond);
         Ok((!txn.ops.is_empty()).then(|| self.record(txn)))

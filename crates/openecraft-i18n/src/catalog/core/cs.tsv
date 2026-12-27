@@ -121,6 +121,7 @@ Ammeter, reactive current	Ampérmetr, jalový proud
 Ampere	Ampér
 Ampere-hour meter	Elektroměr ampérhodin
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID klienta {}, který nemá soubor {} (počet ID tohoto klienta v souborech: {})
+An accessory list needs a name	Seznam příslušenství musí mít název
 An address expected instead of {}	Místo {} se očekává adresa
 An enclosure or panel item shows a tag other than the name of its device	Skříň nebo prvek rozváděče zobrazuje jiné označení než název svého přístroje
 An escape route has at least two points	Úniková cesta má alespoň dva body
@@ -2249,6 +2250,7 @@ The PLC has no input or output {}	PLC nemá vstup ani výstup {}
 The SolidCraft design has no bodies	Návrh SolidCraft neobsahuje žádná tělesa
 The SolidCraft design is damaged	Návrh SolidCraft je poškozený
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Návrh SolidCraft byl uložen bez svého modelu: uložte ho v SolidCraft s mezipamětí modelu
+The accessory list {} is empty	Seznam příslušenství {} je prázdný
 The answer is OK, Not OK or Not applicable, not {}	Odpověď je OK, Nevyhovuje nebo Nehodí se, ne {}
 The archive contains no project	Archiv neobsahuje žádný projekt
 The archive has no manifest	Archiv nemá manifest
@@ -3061,6 +3063,7 @@ yellow	žlutá
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: přístroj nemá hlavní funkci k umístění do rozvržení rozváděče; použijte place_panel_device
 {}: the device {} of PV array {} does not exist	{}: zařízení {} FV pole {} neexistuje
 {}: the devices on the busbar system {} take {} A with the diversity factor {}, above its rated current {} A	{}: přístroje na přípojnicovém systému {} odebírají {} A při součiniteli soudobosti {}, nad jeho jmenovitým proudem {} A
+{}: the door crossing {} has a loop of {} mm, the hinge needs {} mm	{}: přechod dveří {} má smyčku {} mm, závěs potřebuje {} mm
 {}: the earthing busbar {} of PV array {} does not exist	{}: uzemňovací přípojnice {} FV pole {} neexistuje
 {}: the freestanding PV array {} stands on {}	{}: pozemní FV pole {} stojí na {}
 {}: the freestanding PV arrays {} and {} stand on each other	{}: pozemní FV pole {} a {} se překrývají

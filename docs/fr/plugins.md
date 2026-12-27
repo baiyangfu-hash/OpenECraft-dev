@@ -764,6 +764,9 @@ Les broches de symboles utilisateur peuvent régler `internal: true` pour des no
 rattachement de cavaliers. Elles participent toujours aux ponts locaux mais n'apparaissent
 pas comme extrémités physiques d'appareil. Un fil qui traverse une broche interne s'y
 connecte ; les autres broches ont besoin d'une extrémité de fil à cet endroit.
+`find_shorts` nomme les fils, symboles et ponts qui relient les potentiels dont la
+vérification signale le court-circuit ; `together` indique qu'il faut tous les supprimer
+pour séparer les potentiels.
 `list_nets` expose l'appartenance native par identifiant de symbole et indice de broche à
 partir de zéro ; son tableau `pins` contient les extrémités physiques d'appareil. Le tableau
 supplémentaire `connection_points` comprend les points de rattachement de jonctions et de
@@ -818,6 +821,9 @@ et les contrôles d'extrémités ouvertes utilisent les mêmes règles.
 `device_box_roles` ajoute `SymbolInst.box_role` aux boîtes d'appareil : `extension` ajoute des points de raccordement à
 l'appareil du repère de la boîte, `view` montre des points de raccordement qu'il a déjà et les relie d'une
 page à l'autre par appareil et désignation ; la valeur par défaut `device` est omise du fichier.
+`device_box_outline` ajoute aux boîtes d'appareil `SymbolInst.outline` (coins `{"x", "y"}` relatifs à `pos`,
+avant la rotation ; vide pour un rectangle, sinon `size` est l'étendue) et `SymbolInst.scale_texts` (ses textes à
+l'échelle de la page, sur les pages de schéma seulement) ; tous deux sont omis du fichier à leur valeur par défaut.
 Une instance d'interruption peut stocker `function.connection_scope` dans ses `values`.
 Les points ne se relient et ne se renvoient qu'à d'autres de même portée et de même
 libellé ; une portée vide conserve le comportement existant à l'échelle du projet. Le
@@ -1129,6 +1135,16 @@ lignes d'accessoire, sauf si le réglage `project.skip_required_accessories` est
 les liste dans `accessories` ; `add_accessories` ajoute ceux qui manquent encore à un
 appareil ; la vérification `required_accessories` signale un article sans l'un d'eux.
 `replace_part` et `replace_device_part` ajoutent de même ceux du nouvel article.
+
+`place_part` et `assign_part` ajoutent les accessoires obligatoires d'un article que l'appareil
+n'avait pas, et listent ceux ajoutés dans `accessories` et ceux encore à choisir dans
+`offered_accessories` (`select_part` aussi). Une liste d'accessoires partagée est un enregistrement
+d'article avec `accessory_list` (`choice` : un de ses accessoires doit être choisi quand la liste est
+obligatoire, `complete` : tous viennent avec l'article) : son `number` est la clé à laquelle renvoient
+les `accessories` et `required_accessories` des articles, sa `description` le nom, ses `components` les
+accessoires avec leurs quantités. `list_accessory_lists` donne les listes, `set_accessory_list` en crée
+ou en modifie une, `set_part_accessory` et `remove_part_accessory` modifient les accessoires d'un
+article du projet, et `add_accessory` avec la clé d'une liste ajoute tous ses accessoires.
 
 Une fonction garde le modèle de fonctions auquel elle a été associée : `template` de son
 symbole, le numéro du modèle parmi les modèles des articles de l'appareil (à partir de 1 ; 0 ou
@@ -1651,7 +1667,7 @@ La commande `edit_routing_path` (plugin `routing` ; `enclosure`, `id` et, en opt
 
 Les commandes `add_route_rule` (plugin `routing` ; `wire` sous la forme `from|to`, `through` et `avoid` avec des ID de goulottes et de chemins de routage, en option `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) et `remove_route_rule` (`id`) modifient la liste ordonnée des règles de routage, une étape d'annulation chacune ; `list_route_rules` donne les règles avec leurs étapes et leurs problèmes (feuille de route 2.27). La première règle a la plus haute priorité. Le contrôle `route_rules` signale chaque étape ignorée. `route_rules` est un nouveau champ de l'implantation dans le fichier de projet, omis quand il est vide (il demande le format 2026.12.22, dans lequel tout projet est écrit) : `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Au lieu de `wire`, une règle générale a `potential` (un nom), `class` (`power`, `control` ou `signal`) ou `all` (`cables` ou `wires`), exactement un d'entre eux ; `list_route_rules` rend la même clé, et le fichier de projet a `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` ou `"Wires"` dans `applies_to`. Depuis le format 2026.12.24, la liste contient aussi la façon dont un tracé est posé à la main : une règle avec la cible `{"Route": "<route>"}` (`{"Wire": …}` est toujours lu comme telle), dont les étapes sont `{"point": {…}}` et `{"beside": {"route": …, "from": {…}, "to": {…}}}`. Le champ `controls` de l'implantation ne garde que la couche et les extrémités dénudées d'un tracé ; ses anciens `points`, `slant_end` et `follow` sont lus et deviennent de telles règles. Les commandes des tracés gardent leurs noms, paramètres et réponses ; `list_route_rules` donne ces règles sous la clé `route`, et `edit_route_rule` les refuse. Une telle règle peut avoir plusieurs étapes `beside`, dans leur ordre : le parcours longe chacune entre son `from` et son `to`, et le routage automatique pose le chemin entre deux d'entre elles ; `follow_route` prend `stretch` (à partir de 1) pour une étape supplémentaire et renvoie sous `further` les parcours qu'il suit plus loin. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
 
-Les commandes `add_door_crossing` (plugin `routing` ; `enclosure`, `y` et, en option, `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` et ce qui change) et `remove_door_crossing` (`enclosure`, `id`) modifient les passages des vantaux, une étape d'annulation chacune ; `list_door_crossings` les donne avec leurs problèmes, que le contrôle `door_crossings` signale aussi (feuille de route 2.27). Ils sont seulement enregistrés : rien n'y est encore routé. `leaf` compte à partir de 1 dans les commandes. `door_crossings` est un nouveau champ d'une armoire dans le fichier de projet, omis quand il est vide (il demande le format 2026.12.22, dans lequel tout projet est écrit), où `leaf` compte à partir de 0 : `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
+Les commandes `add_door_crossing` (plugin `routing` ; `enclosure`, `y` et, en option, `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` et ce qui change) et `remove_door_crossing` (`enclosure`, `id`) modifient les passages des vantaux, une étape d'annulation chacune ; `list_door_crossings` les donne avec leurs problèmes, que le contrôle `door_crossings` signale aussi (feuille de route 2.27). Les fils, les câbles et la longueur calculée des tuyaux y passent : d'abord par un passage pour leur genre ou leur classe, puis par le plus proche. `leaf` compte à partir de 1 dans les commandes. `door_crossings` est un nouveau champ d'une armoire dans le fichier de projet, omis quand il est vide (il demande le format 2026.12.22, dans lequel tout projet est écrit), où `leaf` compte à partir de 0 : `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
 
 La commande `field_edit_segment` (plugin `field` ; `segment` et, en option, `a`, `b`, `kind`, `width`, `height`, `classes`, `divider`, `reserve`, `part`, `length`, `bend_radius`, `closed`, `name`) modifie un tronçon du réseau de cheminement de l'installation en une étape d'annulation (feuille de route 2.27) ; ce qui n'est pas indiqué reste, `classes` vide les autorise toutes. Aucun câble n'est posé dans un tronçon `closed` ; `field_add_segment` accepte aussi `closed`, et `field_plan` l'indique. `closed` est un nouveau champ d'un tronçon dans le fichier de projet, omis quand il n'est pas mis (il demande le format 2026.12.22, dans lequel tout projet est écrit). Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
 

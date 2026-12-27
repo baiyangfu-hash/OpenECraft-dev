@@ -614,6 +614,12 @@ impl Project {
         self.bind_devices();
     }
 
+    /// Whether [`Project::settle_device_refs`] changes nothing on the pages with an id in `ids`.
+    pub(crate) fn pages_settled(&self, ids: &std::collections::HashSet<u64>) -> bool {
+        let cables = Cables::of(&self.cables);
+        self.pages.iter().filter(|pg| ids.contains(&pg.id)).all(|pg| page_settled(pg, &self.names, &cables))
+    }
+
     /// Names what a file named by id (the store form of roadmap 2.2b PR 5) by the tags of the ids:
     /// the rows of the four device tables and every holder ([`Project::refresh_device_tags`]). An id
     /// of `rowless` stands for the device or cable of its tag; a device without a row gets its id back.
@@ -1099,6 +1105,15 @@ fn bind_device(names: &crate::model::name_table::NameTable, text: &mut String, r
 }
 
 impl crate::model::Page {
+    /// Whether the holders of both pages, in their order, are bound to the same devices and cables.
+    pub(crate) fn same_refs(&self, other: &crate::model::Page) -> bool {
+        self.symbols.iter().map(|s| (s.device.0, s.cable_ref.0)).eq(other.symbols.iter().map(|s| (s.device.0, s.cable_ref.0)))
+            && self.wires.iter().map(|w| w.cable_ref.0).eq(other.wires.iter().map(|w| w.cable_ref.0))
+            && self.conn_defs.iter().map(|c| c.cable_ref.0).eq(other.conn_defs.iter().map(|c| c.cable_ref.0))
+            && self.cable_defs.iter().map(|c| c.cable_ref.0).eq(other.cable_defs.iter().map(|c| c.cable_ref.0))
+            && self.switched_off_ids() == other.switched_off_ids()
+    }
+
     /// The ids what is switched off on the page is bound to, in the order of the walk of [`Project::bind_devices`].
     fn switched_off_ids(&self) -> Vec<u64> {
         let ids = std::cell::RefCell::new(Vec::new());
