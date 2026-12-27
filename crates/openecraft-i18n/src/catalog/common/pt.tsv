@@ -128,6 +128,7 @@ Connected to	Conectado a
 Connecting…	Conectando…
 Connection class	Classe de conexão
 Connection class {} already exists	A classe de conexão {} já existe
+Connection definition point	Ponto de definição de conexão
 Connection point	Ponto de conexão
 Connection point {}	Ponto de conexão {}
 Connection points	Pontos de conexão
@@ -291,6 +292,7 @@ Glare rating	Índice de ofuscamento
 Graphics	Gráficos
 Grid	Grade
 Group	Grupo
+Group by	Agrupar por
 Group the pages by structure	Agrupar as páginas por estrutura
 Groups	Grupos
 Harness	Chicote
@@ -529,6 +531,7 @@ Not a symbol id: {}	Não é um ID de símbolo: {}
 Not a title block file: {}	Não é um arquivo de selo: {}
 Not a valid rule set file: {}	Não é um arquivo de conjunto de regras válido: {}
 Not applicable	Não aplicável
+Not imported	Não importado
 Not in the schematic	Não está no esquema elétrico
 Not passed	Reprovado
 Not rated	Não avaliado
@@ -539,6 +542,7 @@ Note	Nota
 Notes	Notas
 Number	Número
 Number of cables	Número de cabos
+Number of devices	Número de dispositivos
 Number of down conductors (0: as many as the class needs for the walls)	Número de descidas (0: tantas quanto a classe exige para as paredes)
 Number the sections 1, 2, 3 … on every level first	Numerar primeiro as seções 1, 2, 3 … em cada nível
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numera os identificadores de dispositivo por estrutura e letra de identificação na ordem do esquema elétrico (página, coluna, de cima para baixo)

@@ -467,6 +467,18 @@ panel de la página. Mover o pulsar el ratón sobre la página devuelve la pági
 puntero; F9 muestra u oculta el cursor. Las teclas se quedan con un campo de texto que
 tiene el teclado; se cambian en *Archivo › Ajustes › Teclas y gestos*.
 
+Con varios símbolos seleccionados, el panel *Propiedades* lista las propiedades que sus
+dispositivos y sus funciones tienen en común. Un valor compartido se muestra, *(varios)*
+aparece donde difieren, y una entrada vale para todos en un solo paso, o para ninguno si uno
+la rechaza. *Inicio › Buscar › Seleccionar el mismo tipo* amplía la selección a los mismos
+símbolos, hilos, textos o formas de la página. Comando: `set_properties` con `objects`.
+
+*Pegar* convierte los dispositivos copiados en nuevos con los siguientes identificadores
+libres. *Pegar conservando los identificadores* (`Shift+V`) los deja como están: las funciones
+se unen al dispositivo del mismo identificador, una función principal más como función
+auxiliar; los cables reciben en ambos casos identificadores propios. Comando: `copy_items` con
+`tags` y `to_page`.
+
 ## Textos
 
 Textos libres con giro (0 … 359°, p. ej. para leer hacia arriba a lo largo de una
@@ -723,11 +735,21 @@ con opciones de mayúsculas y de palabra completa, salta a los resultados y reem
 texto en los textos libres, los textos de función y las descripciones (las páginas
 liberadas se quedan como están). Comandos: `find`, `replace_text`.
 
+El texto se lee tal como está escrito, con comodines (`*` cualquier carácter salvo espacios,
+`?` uno de ellos: `M1*` encuentra `-M1` y `-M12`, no `-KM1`) o como una expresión regular, cuyo
+primer grupo es `$1` en el reemplazo. *Solo la página actual* y *En la estructura* (`=A1+L1`:
+dispositivos, bornes y cables según su identificador, el resto según su página) limitan la
+búsqueda y el reemplazo. Los potenciales y las macros colocadas se encuentran por su nombre.
+
+*Reemplazar los elegidos* reemplaza solo los resultados marcados en la lista; *Resultado
+siguiente* y *Resultado anterior* (`Ctrl+G`, `Ctrl+Shift+G`) recorren los resultados en sus
+páginas.
+
 ## Navegadores
 
 Páginas (opcionalmente agrupadas por estructura con las descripciones de la
 gestión de identificadores de estructura), dispositivos (seleccionar en la página,
-colocar más funciones, renombrar), conexiones (filtrar, mostrar, seleccionar, añadir una
+colocar más funciones, renombrar, seleccionar un artículo), conexiones (filtrar, mostrar, seleccionar, añadir una
 definición de conexión), cables (conductores en su orden con sus hilos, *Subir* / *Bajar*, definiciones de cable,
 dibujar una definición de cable), capas y la comprobación.
 La pestaña *No colocados* lista lo que los datos del proyecto tienen y el esquema no:
@@ -738,6 +760,19 @@ definidos en el proyecto que ningún punto de conexión de potencial lleva todav
 arrastre uno a la página (o haga clic en él y después en la página) para colocarlo con
 identificador, dirección y designaciones. Comando:
 `list_unplaced`.
+
+La pestaña *Dispositivos* lista también los dispositivos sin símbolo, marcados con *(sin símbolo)*: los
+previstos de antemano y aquellos cuyos símbolos se eliminaron mientras sus datos quedaron.
+*Nuevo dispositivo…* (el botón de la pestaña y *Dispositivos › Dispositivos* de la cinta) los crea con identificador,
+artículo y descripción, uno o una serie cuyo último número se sigue contando (`-K08`, `-K09`, `-K10`). Su menú contextual
+coloca el dispositivo con el símbolo de su artículo, selecciona un artículo o elimina el dispositivo con
+sus datos. Comandos: `create_devices`, `list_unplaced_devices`, `delete_device`.
+
+*Colocar todas las funciones abiertas en secuencia* (menú contextual de un dispositivo) y *Colocar todos en
+secuencia* (en un dispositivo de la pestaña *No colocados*, también para los canales libres de una tarjeta
+de PLC) colocan una función con cada clic, con su identificador y sus designaciones; Esc lo termina y el
+resto queda sin colocar. Con *Colocar todas las funciones de un dispositivo* en el menú del Centro de
+inserción, un dispositivo colocado desde allí continúa con sus demás funciones.
 
 El comando `list_placements` enumera dónde aparece un dispositivo: sus símbolos en las
 páginas y sus elementos en el diseño del armario, cada uno con su tipo de representación
