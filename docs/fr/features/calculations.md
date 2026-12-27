@@ -110,7 +110,8 @@ Derrière un relais de surcharge, c'est son réglage qui compte ; les fils plac�
 peuvent aussi être dimensionnés selon ce réglage, mais doivent supporter l'énergie que
 laisse passer l'appareil placé devant eux. Un relais ou un disjoncteur moteur qui ne peut
 être réglé qu'à plus de 1,2 fois le courant de ses moteurs est une erreur (une limite
-d'OpenECraft, pas d'une norme), à partir de 1,05 fois un avertissement. La commande
+d'OpenECraft, pas d'une norme), à partir de 1,05 fois un avertissement. Le
+courant d'un moteur est celui de son article ou le *Courant assigné* saisi sur l'appareil. La commande
 `size_wires` remplace une section trop faible, même saisie à la main, et n'indique pas les
 fils qu'il ne peut pas dimensionner.
 

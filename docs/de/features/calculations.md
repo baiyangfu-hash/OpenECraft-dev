@@ -110,7 +110,8 @@ Hinter einem Überlastrelais zählt dessen Einstellung; auch die Drähte davor d
 Einstellung bemessen sein, müssen aber der Energie standhalten, die die Schutzeinrichtung
 vor ihnen durchlässt. Ein Relais oder Motorschutzschalter, der sich nur auf mehr als das
 1,2-Fache des Stroms seiner Motoren einstellen lässt, ist ein Fehler (eine Grenze von
-OpenECraft, nicht einer Norm), ab dem 1,05-Fachen eine Warnung. Der Befehl `size_wires`
+OpenECraft, nicht einer Norm), ab dem 1,05-Fachen eine Warnung. Der Strom eines
+Motors ist der seines Artikels oder der am Betriebsmittel eingetragene *Bemessungsstrom*. Der Befehl `size_wires`
 ersetzt einen zu kleinen Querschnitt, auch einen von Hand eingegebenen, und nennt die Drähte
 nicht, die es nicht dimensionieren kann.
 

@@ -100,7 +100,8 @@ parallel, in a ring) they are not verified. Behind an overload relay its setting
 wires in front of it may be sized for the setting too, but have to withstand the energy the
 device in front of them lets through. A relay or motor protection switch that can only be
 set to more than 1.2 times the current of its motors is an error (a limit of OpenECraft, not
-of a standard), from 1.05 times on a warning. The command `size_wires` replaces a
+of a standard), from 1.05 times on a warning. The current of a motor is that of its part or
+the *Rated current* entered at the device. The command `size_wires` replaces a
 cross-section that is too small, one typed by hand too, and does not say which wires it
 cannot size.
 
