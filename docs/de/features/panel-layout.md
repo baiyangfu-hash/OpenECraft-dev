@@ -210,6 +210,14 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Die Schaltschranklegende listet nach den Betriebsmitteln jede Schiene, jeden Kanal
   und jedes Sammelschienensystem mit Artikelnummer, Querschnitt (Breite × Höhe) und
   Zuschnittlänge auf.
+- Die Elemente werden auch auf der Aufbauplanseite bearbeitet: mit dem Auswahlwerkzeug ein
+  Gerät, eine Schiene oder einen Kanal ziehen, um es in Schritten von 5 mm zu verschieben
+  (was darauf montiert ist, geht mit, ein Gerät rastet auf der Schiene ein, auf der es zu
+  liegen kommt), mit den Pfeiltasten verschieben, drehen oder löschen. Die Seite hält keine
+  Kopie: Die 3D-Ansicht und jede andere Seite des Gehäuses zeigen die Änderung sofort. Ein
+  Klick wählt das Element auch im Schaltschrankaufbau, so dass dort seine Eigenschaften
+  stehen; ein Doppelklick öffnet es dort. Eine freigegebene Seite bleibt, wie sie ist.
+  Befehle: `move_panel_items`, `remove_panel_items`.
 - Eine Aufbauplanseite kann eine Fläche allein zeigen (`set_page --mounting_face door`,
   `all` wieder alle Flächen): nur den Teil der Fläche, den ihre Betriebsmittel
   einnehmen, mit 40 mm Rand, gestrichelt und im größeren Maßstab, der passt, und unter

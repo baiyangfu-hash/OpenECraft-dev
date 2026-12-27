@@ -1782,3 +1782,5 @@ z of the foot of the rod in the floor plan of the building, mm	建物の平面�
 {}: part {} is discontinued, successor {}	{}: 部品 {} は生産終了です。後継品 {}
 {}: the program to run is missing	{}: 実行するプログラムがありません
 {}: {} is too large	{}: {} は大きすぎます
+Distance to the right in mm	右への距離 (mm)
+Distance downwards in mm	下への距離 (mm)

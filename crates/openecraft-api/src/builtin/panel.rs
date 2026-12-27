@@ -394,6 +394,23 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: constraints::delete,
     },
     CtxSpec {
+        name: "move_panel_items",
+        help: tr_const!("Moves items by a distance on their face with everything mounted on them; a device moved without its rail snaps onto the rail it comes to lie on"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("ids", Kind::Ids, IDS),
+            optional("dx", Kind::Num, tr_const!("Distance to the right in mm")),
+            optional("dy", Kind::Num, tr_const!("Distance downwards in mm")),
+        ],
+        run: move_panel_items,
+    },
+    CtxSpec {
+        name: "remove_panel_items",
+        help: tr_const!("Takes items out of an enclosure; devices go back to the devices to place, what was mounted on a removed item stays where it is"),
+        params: &[param("enclosure", Kind::Str, ENCLOSURE), param("ids", Kind::Ids, IDS)],
+        run: remove_panel_items,
+    },
+    CtxSpec {
         name: "arrange_panel_items",
         help: tr_const!("Aligns items, spaces them evenly, lines devices up on a rail or copies items in a pattern"),
         params: &[
@@ -1315,6 +1332,41 @@ fn mount_panel_item(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         moving(prj, ei, |prj| panel::pairs::mount(&mut prj.layout.enclosures[ei], id, rail, handle, receiver, offset))?;
         let e = &prj.layout.enclosures[ei];
         e.item(id).map(|it| item_json(prj, it)).ok_or_else(|| tr_fmt!("No item {}", id))
+    })
+}
+
+/// The items `ids` names, which are all in the enclosure.
+fn known_items(e: &Enclosure, a: &Args) -> Result<Vec<u64>, String> {
+    let ids = a.ids("ids");
+    match ids.iter().find(|id| e.item(**id).is_none()) {
+        Some(id) => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item {}", id))),
+        None => Ok(ids),
+    }
+}
+
+fn move_panel_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let ids = known_items(&prj.layout.enclosures[ei], a)?;
+        let d = p(a.num("dx").unwrap_or(0.0), a.num("dy").unwrap_or(0.0));
+        moving(prj, ei, |prj| {
+            let e = &mut prj.layout.enclosures[ei];
+            let from = e.items.clone();
+            panel::move_items(e, &from, &ids, d);
+            let e = &prj.layout.enclosures[ei];
+            let moved = e.items.iter().filter(|i| from.iter().any(|f| f.id == i.id && f != *i));
+            Ok(json!({ "items": moved.map(|i| item_json(prj, i)).collect::<Vec<_>>() }))
+        })
+    })
+}
+
+fn remove_panel_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let e = &mut prj.layout.enclosures[ei];
+        let ids = known_items(e, a)?;
+        let devices: Vec<String> = e.items.iter().filter(|i| ids.contains(&i.id) && i.kind == panel::ItemKind::Device && !i.tag.is_empty()).map(|i| i.tag.clone()).collect();
+        Ok(json!({ "removed": panel::remove_items(e, &ids), "devices_to_place": devices }))
     })
 }
 

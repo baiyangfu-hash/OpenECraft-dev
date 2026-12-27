@@ -1803,3 +1803,5 @@ z of the foot of the rod in the floor plan of the building, mm	z do pé da haste
 {}: part {} is discontinued, successor {}	{}: a peça {} foi descontinuada, sucessora {}
 {}: the program to run is missing	{}: o programa a executar está ausente
 {}: {} is too large	{}: {} é grande demais
+Distance to the right in mm	Distância para a direita em mm
+Distance downwards in mm	Distância para baixo em mm

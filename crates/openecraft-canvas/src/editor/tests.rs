@@ -296,7 +296,7 @@ fn a_window_over_the_canvas_hides_the_crosshair() {
 }
 
 /// Runs one editor frame on page `page` with the given input events.
-fn frame(ed: &mut Editor, ctx: &egui::Context, prj: &mut Project, page: usize, events: Vec<Event>) -> CanvasOutput {
+pub(super) fn frame(ed: &mut Editor, ctx: &egui::Context, prj: &mut Project, page: usize, events: Vec<Event>) -> CanvasOutput {
     frame_with(ed, ctx, prj, page, events, Modifiers::default())
 }
 
@@ -317,7 +317,7 @@ fn frame_with(ed: &mut Editor, ctx: &egui::Context, prj: &mut Project, page: usi
     canvas
 }
 
-fn button(pos: Pos2, pressed: bool) -> Event {
+pub(super) fn button(pos: Pos2, pressed: bool) -> Event {
     Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::default() }
 }
 
@@ -458,7 +458,7 @@ fn review_tools_work_on_released_pages() {
     }
 }
 
-const SCREEN: Rect = Rect { min: pos2(0.0, 0.0), max: pos2(1200.0, 800.0) };
+pub(super) const SCREEN: Rect = Rect { min: pos2(0.0, 0.0), max: pos2(1200.0, 800.0) };
 
 /// Clicks at the page point `q`.
 fn click(ed: &mut Editor, ctx: &egui::Context, prj: &mut Project, page: usize, q: P) {
@@ -771,12 +771,12 @@ fn interruption_name_and_cross_reference_are_dragged_on_their_own() {
     }
 }
 
-fn key(key: Key) -> Event {
+pub(super) fn key(key: Key) -> Event {
     Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::default() }
 }
 
 /// Drags with the primary button from page point `a` to `b`.
-fn drag(ed: &mut Editor, ctx: &egui::Context, prj: &mut Project, page: usize, a: P, b: P) {
+pub(super) fn drag(ed: &mut Editor, ctx: &egui::Context, prj: &mut Project, page: usize, a: P, b: P) {
     drag_with(ed, ctx, prj, page, a, b, Modifiers::default());
 }
 

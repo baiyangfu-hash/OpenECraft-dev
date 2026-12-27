@@ -63,6 +63,10 @@ impl App {
         if self.active_doc == Pane::LayoutView && matches!(cmd, Cmd::Cut | Cmd::Copy | Cmd::Paste) {
             return if cmd == Cmd::Paste { self.panel_ui.can_paste() } else { !self.panel_ui.selection.is_empty() };
         }
+        // On a mounting layout page they act on the items of the panel layout picked there.
+        if matches!(cmd, Cmd::Delete | Cmd::Rotate | Cmd::DeleteCompletely | Cmd::ShowInLayout | Cmd::ShowIn3d | Cmd::ShowInSchematic) && self.mounted_picked() {
+            return cmd != Cmd::ShowInSchematic || !self.panel_ui.pick().is_empty();
+        }
         if commands::changes_page(cmd) && !self.page_editable() {
             return false;
         }
@@ -689,6 +693,7 @@ impl App {
                     self.notify_error(ctx, e);
                 }
             }
+            Cmd::Delete | Cmd::Rotate if self.mounted_picked() => self.change_mounted(ctx, cmd == Cmd::Delete),
             Cmd::Delete => {
                 let items = self.editor.items(&self.session.prj, page);
                 self.delete_items(page, &items, "delete");
@@ -880,7 +885,7 @@ impl App {
             }
             Cmd::CopySymbolToProject => self.copy_symbol_to_project(ctx),
             Cmd::ShowInLayout | Cmd::ShowIn3d => {
-                if self.page_pick().is_empty() {
+                if !self.mounted_picked() && self.page_pick().is_empty() {
                     if let Some(tag) = self.selected_tag() {
                         self.focus_device(&tag, cmd == Cmd::ShowIn3d);
                     }

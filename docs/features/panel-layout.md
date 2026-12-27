@@ -179,6 +179,13 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   count the material once); enclosures per piece. The panel legend lists every rail,
   duct and busbar system after the devices with its part number, cross-section
   (width × height) and cut length.
+- The items are edited on the mounting layout page too: with the select tool drag a
+  device, rail or duct to move it in steps of 5 mm (what is mounted on it goes along, a
+  device snaps onto the rail it comes to lie on), move it with the arrow keys, turn or
+  delete it. The page keeps no copy: the 3D view and every other page of the enclosure
+  show the change at once. A click selects the item in the panel layout too, so its
+  properties show there; a double-click opens it in the panel layout. A released page
+  stays as it is. Commands: `move_panel_items`, `remove_panel_items`.
 - A mounting layout page can show one face alone (`set_page --mounting_face door`,
   `all` for every face again): only the part of the face its devices take, with 40 mm
   around them, drawn dashed and at the larger scale that fits, and under each device

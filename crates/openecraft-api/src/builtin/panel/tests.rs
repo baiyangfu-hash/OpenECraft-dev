@@ -711,3 +711,30 @@ fn terminals_lose_their_power_once_and_a_device_is_placed_once() {
         run(&mut s, "place_panel_device", json!({ "enclosure": "+CAB8", "tag": "", "width": 40, "height": 50, "x": x })).unwrap();
     }
 }
+
+#[test]
+fn items_are_moved_with_what_is_mounted_on_them_and_removed() {
+    let mut s = demo();
+    let (enclosure, rail, device, tag) = {
+        let prj = s.project().unwrap();
+        prj.layout.enclosures.iter().find_map(|e| {
+            let on = |r: &PanelItem| e.items.iter().find(|i| i.kind == panel::ItemKind::Device && i.seated_on(r)).map(|i| (i.id, i.tag.clone()));
+            e.items.iter().filter(|i| i.kind == panel::ItemKind::Rail).find_map(|r| on(r).map(|(d, t)| (e.name.clone(), r.id, d, t)))
+        }).unwrap()
+    };
+    let at = |s: &Session, id: u64| { let e = s.project().unwrap(); let e = e.layout.enclosures.iter().find(|e| e.name == enclosure).unwrap(); e.item(id).map(|i| (i.x, i.y)) };
+    let (r0, d0) = (at(&s, rail).unwrap(), at(&s, device).unwrap());
+    let out = run(&mut s, "move_panel_items", json!({ "enclosure": enclosure, "ids": [rail], "dx": 5, "dy": 20 })).unwrap();
+    assert!(out["items"].as_array().unwrap().iter().any(|i| i["id"] == device));
+    assert_eq!((at(&s, rail).unwrap(), at(&s, device).unwrap()), ((r0.0 + 5.0, r0.1 + 20.0), (d0.0 + 5.0, d0.1 + 20.0)));
+    // An item that is not there: nothing changes.
+    let before = s.project().unwrap().to_json();
+    for command in ["move_panel_items", "remove_panel_items"] {
+        assert!(run(&mut s, command, json!({ "enclosure": enclosure, "ids": [device, 987_654_321u64], "dx": 5 })).is_err());
+    }
+    assert_eq!(s.project().unwrap().to_json(), before);
+    let out = run(&mut s, "remove_panel_items", json!({ "enclosure": enclosure, "ids": [device] })).unwrap();
+    assert_eq!((&out["removed"], &out["devices_to_place"]), (&json!(1), &json!([tag])));
+    assert!(at(&s, device).is_none() && at(&s, rail).is_some());
+    assert!(panel::devices_to_place(s.project().unwrap()).iter().any(|d| d.tag == tag));
+}

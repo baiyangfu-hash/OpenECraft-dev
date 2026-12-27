@@ -206,6 +206,14 @@ los muestran.
   vez); las envolventes, por unidad. La leyenda del armario enumera, después de los
   dispositivos, cada carril, canaleta y sistema de barras con su número de artículo, su
   sección (anchura × altura) y su longitud de corte.
+- Los elementos también se editan en la página de distribución de montaje: con la
+  herramienta de selección arrastre un aparato, un carril o una canaleta para moverlo en
+  pasos de 5 mm (lo montado en él lo acompaña, un aparato encaja en el carril sobre el que
+  queda), muévalo con las teclas de flecha, gírelo o bórrelo. La página no guarda copia: la
+  vista 3D y las demás páginas del armario muestran el cambio al instante. Un clic
+  selecciona el elemento también en el diseño del armario, donde se ven sus
+  propiedades; un doble clic lo abre allí. Una página liberada queda como está. Comandos:
+  `move_panel_items`, `remove_panel_items`.
 - Una página de distribución de montaje puede mostrar una sola cara
   (`set_page --mounting_face door`, `all` para todas de nuevo): solo la parte de la cara
   que ocupan sus aparatos, con 40 mm alrededor, en trazos y a la mayor escala que cabe,
