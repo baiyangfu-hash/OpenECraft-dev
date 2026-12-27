@@ -30,6 +30,9 @@ pub struct Hardware {
     pub stations: Vec<Station>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub networks: Vec<BusSystem>,
+    /// Configuration projects, which group stations for an exchange (F10.1).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub configurations: Vec<Configuration>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub connections: Vec<BusConnection>,
     /// The bus ports of devices that are no stations, in the order shown.
@@ -50,6 +53,99 @@ pub struct BusSystem {
     pub kind: BusKind,
     /// First address of the subnet, e.g. 192.168.0.0.
     pub subnet: String,
+}
+
+/// A configuration project (E-10-002): the stations a PLC configuration program takes as one.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Configuration {
+    /// Hidden ID, which stations refer to.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub id: u64,
+    /// Name, without a period (E-10-175).
+    pub name: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub comment: String,
+}
+
+/// The most subdevices a card has (E-10-034).
+pub const MAX_SUBDEVICES: u8 = 12;
+
+/// The most drives a function belongs to (E-10-008): `function.drive[1]` to `function.drive[64]`.
+pub const MAX_DRIVES: u16 = 64;
+
+/// The function definition group of a PLC connection point (E-10-175), its `plc.function_group` value.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PointGroup {
+    #[default]
+    Io,
+    PowerSupply,
+    /// The operating voltage of the card itself, apart from the channel supply (E-10-006).
+    CardSupply,
+    Variable,
+}
+
+impl PointGroup {
+    pub const ALL: [PointGroup; 4] = [PointGroup::Io, PointGroup::PowerSupply, PointGroup::CardSupply, PointGroup::Variable];
+    /// The values of `plc.function_group`, in the order of [`PointGroup::ALL`].
+    pub const VALUES: [&'static str; 4] = ["I/O", "Power supply", "Card supply", "Variable"];
+
+    /// The stored value, which the catalog translates where it is shown.
+    pub fn value(self) -> &'static str {
+        Self::VALUES[self as usize]
+    }
+
+    /// The name of the command line and of the JSON answers.
+    pub fn code(self) -> &'static str {
+        ["io", "power_supply", "card_supply", "variable"][self as usize]
+    }
+
+    /// The group of a stored value or a code; anything else (empty) is I/O.
+    pub fn of(text: &str) -> PointGroup {
+        let t = text.trim();
+        Self::ALL.into_iter().find(|g| g.value().eq_ignore_ascii_case(t) || g.code() == t).unwrap_or_default()
+    }
+
+    /// A supply point carries no signal: it gets no address.
+    pub fn is_supply(self) -> bool {
+        matches!(self, PointGroup::PowerSupply | PointGroup::CardSupply)
+    }
+}
+
+/// A subdevice of a PLC card (E-10-034, E-10-157): an integrated module with an address range of its own.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Subdevice {
+    /// 1 to [`MAX_SUBDEVICES`], which points name it by.
+    pub index: u8,
+    pub name: String,
+    /// Slot or module position.
+    pub position: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub input_start: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub output_start: Option<u32>,
+    /// Data lengths in bits, for checks and the address space.
+    #[serde(skip_serializing_if = "is_zero_u32")]
+    pub input_bits: u32,
+    #[serde(skip_serializing_if = "is_zero_u32")]
+    pub output_bits: u32,
+    /// Safety addresses (e.g. PROFIsafe F addresses).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub safety_source: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub safety_target: String,
+    /// Identification of an independent subdevice (E-10-035): its PLC type designation or its index in
+    /// the device description file of the card (`M/1000`); both empty for an integrated one.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub type_designation: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub file_index: String,
+}
+
+impl Subdevice {
+    /// Context prefixes of an index in a device description file (E-10-157).
+    pub const FILE_PREFIXES: [&'static str; 4] = ["D/", "R/", "DAP/", "M/"];
 }
 
 /// A PLC, remote I/O station or other device on a bus. Its modules are the PLC cards
@@ -84,6 +180,12 @@ pub struct Station {
     #[serde(rename = "controller", skip_serializing_if = "String::is_empty")]
     pub controller_name: String,
     pub comment: String,
+    /// Hidden ID of its configuration project (0: none; F10.1).
+    #[serde(rename = "configuration_id", skip_serializing_if = "is_zero")]
+    pub configuration: u64,
+    /// The configuration project by name, as clips and another project take it (see [`Station::network_name`]).
+    #[serde(rename = "configuration", skip_serializing_if = "String::is_empty")]
+    pub configuration_name: String,
     /// The racks of the station, which its cards refer to by ID (roadmap 2.30 PR 3).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub racks: Vec<Rack>,
@@ -315,8 +417,14 @@ pub fn word_width(prefix: &str) -> u32 {
 }
 
 pub fn card_address(prj: &super::Project, card: &str, input: bool, n: u32) -> String {
+    sub_address(prj, card, 0, input, n)
+}
+
+/// Address of channel `n` of subdevice `sub` of a card, from the start byte of the subdevice (E-10-157); 0 or
+/// a subdevice without one: from the card's.
+pub fn sub_address(prj: &super::Project, card: &str, sub: u8, input: bool, n: u32) -> String {
     let data = prj.plc_cards.get(card).cloned().unwrap_or_default();
-    let start = data.start(input);
+    let start = data.sub_start(sub, input);
     prj.plc.station_by_id(data.station).map(|s| s.scheme).unwrap_or_default().format(
         input,
         start,
@@ -328,8 +436,13 @@ pub fn card_address(prj: &super::Project, card: &str, input: bool, n: u32) -> St
 /// Address of analog channel `n` of a card: words from its start byte, or with the
 /// prefix of addresses the card already has (`AIW0`, `AIW2`; `AID0`, `AID4`).
 pub fn card_word_address(prj: &super::Project, card: &str, input: bool, n: u32, prefix: Option<&str>) -> String {
+    sub_word_address(prj, card, 0, input, n, prefix)
+}
+
+/// [`card_word_address`] of subdevice `sub` (see [`sub_address`]).
+pub fn sub_word_address(prj: &super::Project, card: &str, sub: u8, input: bool, n: u32, prefix: Option<&str>) -> String {
     let data = prj.plc_cards.get(card).cloned().unwrap_or_default();
-    let start = data.start(input);
+    let start = data.sub_start(sub, input);
     let scheme = prj.plc.station_by_id(data.station).map(|s| s.scheme).unwrap_or_default();
     match prefix.filter(|_| scheme != Scheme::Rockwell) {
         Some(prefix) => format!("{prefix}{}", start + n * word_width(prefix)),
@@ -430,11 +543,13 @@ impl Hardware {
         if card.rack_number.is_empty() { self.rack(card.rack).map_or("", |r| r.number.as_str()) } else { &card.rack_number }
     }
 
-    /// Takes `card` off its station: it keeps the number of its rack, which stays with the station.
+    /// Takes `card` off its station: it keeps the number of its rack, which stays with the station,
+    /// as does its place in the table of that rack.
     pub fn leave_station(&self, card: &mut super::PlcCard) {
         card.rack_number = self.card_rack(card).to_string();
         (card.rack, card.station) = (0, 0);
         card.station_name.clear();
+        card.sort_key.clear();
     }
 
     /// Gives racks without ID one and puts every card on the rack of its station that has the
@@ -478,6 +593,20 @@ impl Hardware {
     /// The name of a station's controller, by its ID or the name an older file gave it.
     pub fn controller_name<'a>(&'a self, st: &'a Station) -> &'a str {
         if st.controller_name.is_empty() { self.station_name(st.controller) } else { &st.controller_name }
+    }
+
+    pub fn configuration(&self, name: &str) -> Option<&Configuration> {
+        self.configurations.iter().find(|c| c.name == name)
+    }
+
+    /// The name of a configuration project by its ID, empty for none.
+    pub fn configuration_name(&self, id: u64) -> &str {
+        self.configurations.iter().find(|c| id != 0 && c.id == id).map_or("", |c| c.name.as_str())
+    }
+
+    /// The configuration project of a station, by its ID or the name it was given.
+    pub fn station_configuration<'a>(&'a self, st: &'a Station) -> &'a str {
+        if st.configuration_name.is_empty() { self.configuration_name(st.configuration) } else { &st.configuration_name }
     }
 
     pub fn network(&self, name: &str) -> Option<&BusSystem> {
@@ -542,6 +671,13 @@ impl Hardware {
         self.resolve_bus_names(|name| ids.get(name).copied());
         let ids = self.station_ids();
         self.resolve_station_names(|name| ids.get(name).copied());
+        let ids: std::collections::BTreeMap<String, u64> = self.configurations.iter().filter(|c| c.id != 0).map(|c| (c.name.clone(), c.id)).collect();
+        for st in self.stations.iter_mut().filter(|s| !s.configuration_name.is_empty()) {
+            if let Some(id) = ids.get(&st.configuration_name) {
+                st.configuration = *id;
+                st.configuration_name.clear();
+            }
+        }
         for p in self.connections.iter_mut().flat_map(|c| [&mut c.a, &mut c.b]).filter(|p| !p.device_name.is_empty()) {
             if let Some(d) = self.ports.iter().find(|d| d.id != 0 && d.device == p.device_name.as_str() && d.name == p.port) {
                 *p = PortRef::of_device(d.id);
@@ -580,7 +716,8 @@ impl Hardware {
         let racks = st.racks.iter().map(|r| Rack { id: 0, ..r.clone() }).collect();
         // The head by its tag alone: the id of its device is this project's.
         let tag = super::device_ref::DeviceText::from(st.tag.as_str());
-        Station { id: 0, bus: 0, network_name: network_name.to_string(), controller: 0, controller_name: self.controller_name(st).to_string(), racks, tag, ..st.clone() }
+        let configuration_name = self.station_configuration(st).to_string();
+        Station { id: 0, bus: 0, network_name: network_name.to_string(), controller: 0, controller_name: self.controller_name(st).to_string(), racks, tag, configuration: 0, configuration_name, ..st.clone() }
     }
 
     /// This hardware with its bus systems and stations referred to by name and without IDs, as
@@ -612,6 +749,7 @@ impl Hardware {
             p.device.set(p.device.to_string());
         }
         hw.networks.iter_mut().for_each(|n| n.id = 0);
+        hw.configurations.iter_mut().for_each(|c| c.id = 0);
         hw
     }
 

@@ -5,7 +5,7 @@
 //! wrote beside them (`docs/roadmap/plans/2-3-operations.md`).
 
 use crate::changes::{ChangeSet, Objects};
-use crate::engine::{ClientId, Engine, Log, Op, Origin, Past, Txn};
+use crate::engine::{ClientId, Engine, Log, Op, Origin, Others, Past, Txn};
 use crate::model::Project;
 
 pub use crate::engine::MAX_STEPS;
@@ -370,7 +370,13 @@ impl History {
     /// Applies `f` to the project and all undo / redo steps (changes of other users
     /// of a shared project, which undo must not take back); steps left without a change are dropped.
     pub fn rebase(&mut self, prj: &mut Project, f: impl Fn(&Project) -> Project) {
-        let (undo, redo) = self.engine.rebase(self.client, self.origin, self.time_ms, &f);
+        self.rebase_over(prj, &f, &f, None);
+    }
+
+    /// [`History::rebase`] over changes of others, `now` for the project and `then` for the states of the steps: what
+    /// `others` overwrote of a step is told at its undo ([`Engine::rebase_over`]).
+    pub fn rebase_over(&mut self, prj: &mut Project, now: &dyn Fn(&Project) -> Project, then: &dyn Fn(&Project) -> Project, others: Option<Others>) {
+        let (undo, redo) = self.engine.rebase_over(self.client, self.origin, self.time_ms, now, then, others);
         // The ids run parallel to the engine's stacks, aligned at their newest ends.
         let keep = |ids: &mut Vec<u64>, stay: &[bool]| {
             let n = ids.len();
@@ -392,7 +398,7 @@ impl History {
         }
         self.next_state = next;
         self.state = self.new_state();
-        *prj = f(prj);
+        *prj = now(prj);
         self.follow_limit();
         self.rev += 1;
         self.record();
@@ -436,13 +442,18 @@ impl History {
         let conflicts = if self.can_undo() { self.engine.undo_conflicts(self.client) } else { Vec::new() };
         if !conflicts.is_empty() {
             let notice = crate::engine::writes::notice(&conflicts, self.engine.project());
-            return Some(if self.can_undo_rest() { format!("{notice}\n{}", openecraft_i18n::tr("Undo the rest takes back what of the step nobody else changed.")) } else { notice });
+            let rest = self.can_undo_rest();
+            // Nothing is left of it to choose: told once, the steps under it can be undone.
+            if self.engine.drop_overwritten(self.client, false) {
+                self.undo.pop();
+            }
+            return Some(if rest { format!("{notice}\n{}", openecraft_i18n::tr("Undo the rest takes back what of the step nobody else changed.")) } else { notice });
         }
         let before = self.protected_before();
         if !self.step_back(prj) {
             return self.can_undo().then(|| self.drop_unfit());
         }
-        let reason = before.and_then(|b| crate::model::protection::refused(&b, prj, crate::model::protection::SET_PROTECTION));
+        let reason = before.and_then(|b| step_refused(&b, prj));
         if reason.is_some() {
             self.step_forward(prj);
         }
@@ -483,7 +494,7 @@ impl History {
         let state = self.new_state();
         self.redo.push(std::mem::replace(&mut self.state, state));
         self.restore(prj);
-        let reason = before.and_then(|b| crate::model::protection::refused(&b, prj, crate::model::protection::SET_PROTECTION));
+        let reason = before.and_then(|b| step_refused(&b, prj));
         if reason.is_some() {
             self.step_forward(prj);
         }
@@ -495,13 +506,17 @@ impl History {
     pub fn redo(&mut self, prj: &mut Project) -> Option<String> {
         let conflicts = if self.can_redo() { self.engine.redo_conflicts(self.client) } else { Vec::new() };
         if !conflicts.is_empty() {
-            return Some(crate::engine::writes::redo_notice(&conflicts, self.engine.project()));
+            let notice = crate::engine::writes::redo_notice(&conflicts, self.engine.project());
+            if self.engine.drop_overwritten(self.client, true) {
+                self.redo.pop();
+            }
+            return Some(notice);
         }
         let before = self.protected_before();
         if !self.step_forward(prj) {
             return None;
         }
-        let reason = before.and_then(|b| crate::model::protection::refused(&b, prj, crate::model::protection::SET_PROTECTION));
+        let reason = before.and_then(|b| step_refused(&b, prj));
         if reason.is_some() {
             self.step_back(prj);
         }
@@ -574,4 +589,14 @@ impl History {
         prj.settle_device_refs();
         self.rev += 1;
     }
+}
+
+/// Why an undo or redo from `before` to `after` is refused for what is protected. One that gives a branch another start takes
+/// back or repeats an update of the branch, which brings the project with what was protected and changed there.
+fn step_refused(before: &Project, after: &Project) -> Option<String> {
+    use crate::model::protection::{refused, SET_PROTECTION};
+    if before.subprojects.start != after.subprojects.start {
+        return None;
+    }
+    refused(before, after, SET_PROTECTION)
 }

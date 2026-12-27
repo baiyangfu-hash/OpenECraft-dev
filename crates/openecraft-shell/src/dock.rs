@@ -98,6 +98,8 @@ pub enum ToolPane {
     ChangeRequests,
     /// The branches of the project folder (roadmap 3.12).
     Branches,
+    /// The git repository of the project folder (roadmap 3.29).
+    Git,
     Preplanning,
     SingleLine,
     Process,
@@ -117,9 +119,13 @@ pub enum ToolPane {
     Forms,
     /// The library items of the project with their hashes and revisions.
     LibraryItems,
+    /// The ordered standards of the project and the standard of every library item (roadmap 3.6).
+    Standards,
     ReportBlocks,
     /// The report designer: report definitions of the project (roadmap 3.20).
     ReportDesigner,
+    /// The working sections of the project and a designer for them (roadmap 2.39).
+    WorkingSections,
     Parts,
     DataPortal,
     ProjectServer,
@@ -145,7 +151,7 @@ pub enum ToolPane {
 
 impl ToolPane {
     #[cfg(test)]
-    pub const ALL: [ToolPane; 55] = [
+    pub const ALL: &[ToolPane] = &[
         ToolPane::Start,
         ToolPane::Help,
         ToolPane::Reports,
@@ -168,6 +174,7 @@ impl ToolPane {
         ToolPane::ReplayConflicts,
         ToolPane::ChangeRequests,
         ToolPane::Branches,
+        ToolPane::Git,
         ToolPane::Preplanning,
         ToolPane::SingleLine,
         ToolPane::Process,
@@ -185,8 +192,10 @@ impl ToolPane {
         ToolPane::BulkReplace,
         ToolPane::Forms,
         ToolPane::LibraryItems,
+        ToolPane::Standards,
         ToolPane::ReportBlocks,
         ToolPane::ReportDesigner,
+        ToolPane::WorkingSections,
         ToolPane::Parts,
         ToolPane::DataPortal,
         ToolPane::ProjectServer,
@@ -220,7 +229,7 @@ impl ToolPane {
     pub fn window_size(self) -> [f32; 2] {
         use ToolPane as T;
         match self {
-            T::Reports | T::Tables | T::PlcHardware | T::Harnesses | T::FieldWiring | T::Buildings | T::Compare | T::ImportPreview | T::ReplayConflicts | T::Preplanning | T::SingleLine | T::Process | T::Electrical | T::Inspection | T::Integration | T::Projects | T::SymbolEditor | T::BulkReplace | T::Forms | T::LibraryItems | T::Parts | T::DataPortal => [960.0, 640.0],
+            T::Reports | T::Tables | T::PlcHardware | T::Harnesses | T::FieldWiring | T::Buildings | T::Compare | T::ImportPreview | T::ReplayConflicts | T::Preplanning | T::SingleLine | T::Process | T::Electrical | T::Inspection | T::Integration | T::Projects | T::SymbolEditor | T::BulkReplace | T::Forms | T::LibraryItems | T::Standards | T::Parts | T::DataPortal => [960.0, 640.0],
             T::Help | T::Potentials | T::ConnectionClasses | T::Plugs | T::ProjectServer | T::Vault | T::Plugins | T::Assistant | T::Simulation | T::PlcProgram | T::Lighting => [480.0, 560.0],
             T::PageProperties => [480.0, 640.0],
             _ => [720.0, 500.0],
@@ -275,7 +284,7 @@ impl Pane {
         v.extend(LeftTab::ALL.map(Pane::Navigator));
         v.extend([Pane::Library, Pane::Properties]);
         v.extend([Pane::LayoutSpaces, Pane::LayoutView, Pane::LayoutProperties, Pane::WiringChecklist, Pane::WiringWorkbench, Pane::LightingView]);
-        v.extend(ToolPane::ALL.map(Pane::Tool));
+        v.extend(ToolPane::ALL.iter().copied().map(Pane::Tool));
         v
     }
 
@@ -628,14 +637,15 @@ pub fn menu_groups() -> Vec<(&'static str, Vec<Pane>)> {
         (tr_const!("Panel layout"), vec![Pane::LayoutSpaces, Pane::LayoutView, Pane::LayoutProperties, Pane::Tool(T::Buildings)]),
         (tr_const!("Wiring and mounting"), vec![Pane::WiringChecklist, Pane::WiringWorkbench]),
         (tr_const!("Lighting"), vec![Pane::LightingView, Pane::Tool(T::Lighting), Pane::Tool(T::LightingResults), Pane::Tool(T::LightingYear)]),
-        (tr_const!("Devices"), tools(&[T::TerminalStrips, T::Plugs, T::PlcOverview, T::PlcHardware, T::Structure, T::Preplanning, T::SingleLine])),
+        (tr_const!("Devices"), tools(&[T::TerminalStrips, T::Plugs, T::PlcOverview, T::PlcHardware, T::Structure, T::WorkingSections, T::Preplanning, T::SingleLine])),
         (tr_const!("Connections"), tools(&[T::Cables, T::Potentials, T::ConnectionClasses, T::Harnesses, T::FieldWiring])),
         (
             tr_const!("Project data"),
-            tools(&[T::Reports, T::ReportBlocks, T::ReportDesigner, T::Tables, T::Revisions, T::Compare, T::ImportPreview, T::ChangeRequests, T::Languages, T::Configurator, T::ProjectTemplate, T::Projects]),
+            tools(&[T::Reports, T::ReportBlocks, T::ReportDesigner, T::Tables, T::ImportPreview, T::Languages, T::Configurator, T::ProjectTemplate, T::Projects]),
         ),
-        (tr_const!("Tools"), tools(&[T::ReplayConflicts, T::Assistant, T::Electrical, T::Simulation, T::Timing, T::PlcProgram, T::Inspection, T::Process, T::Integration, T::Branches, T::ProjectServer, T::Vault])),
-        (tr_const!("Master data"), tools(&[T::SymbolEditor, T::BulkReplace, T::Forms, T::LibraryItems, T::Macros, T::Parts, T::DataPortal, T::PropertyDatabase])),
+        (tr_const!("Revisions"), tools(&[T::Revisions, T::Compare, T::ChangeRequests, T::Branches, T::Git])),
+        (tr_const!("Tools"), tools(&[T::ReplayConflicts, T::Assistant, T::Electrical, T::Simulation, T::Timing, T::PlcProgram, T::Inspection, T::Process, T::Integration, T::ProjectServer, T::Vault])),
+        (tr_const!("Master data"), tools(&[T::SymbolEditor, T::BulkReplace, T::Forms, T::LibraryItems, T::Standards, T::Macros, T::Parts, T::DataPortal, T::PropertyDatabase])),
         (tr_const!("Plugins"), tools(&[T::PluginCommands, T::PluginPanes, T::Plugins])),
         (tr_const!("Help"), tools(&[T::Start, T::Help])),
     ]

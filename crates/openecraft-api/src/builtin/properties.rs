@@ -298,6 +298,17 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| on_symbol_page(c, a, place_property),
     },
     CtxSpec {
+        name: "place_list_property",
+        help: tr_const!("Shows every entry of a list property as texts beside a symbol, one row per entry and one column per part; texts placed already stay where they are"),
+        params: &[
+            param("id", Kind::Int, tr_const!("Symbol id")),
+            param("key", Kind::Str, tr_const!("Key of the list, e.g. user.io")),
+            optional("parts", Kind::Str, tr_const!("Parts of the entries to show, separated by commas (default: all)")),
+            optional("distance", Kind::Num, tr_const!("From one entry to the next in mm (default 5), such as the distance between the connection points")),
+        ],
+        run: |c, a| on_symbol_page(c, a, place_list_property),
+    },
+    CtxSpec {
         name: "remove_placed_property",
         help: tr_const!("Removes a property text placed beside a symbol (every copy of the key)"),
         params: &[param("id", Kind::Int, tr_const!("Symbol id")), param("key", Kind::Str, tr_const!("Property key"))],
@@ -341,6 +352,8 @@ fn def_json(d: &PropDef) -> Value {
         "indices": d.indices,
         "read_only": d.read_only,
         "format": d.format.text,
+        // The parts every entry of a list has: `key[1].part`.
+        "parts": block_format::lists::list_of(d).map(|l| l.parts.iter().map(|(p, _)| p.clone()).collect::<Vec<_>>()),
         "inherit_from_region": d.inherit_from_region,
         "translate": d.translate,
         "builtin": d.builtin,
@@ -467,13 +480,16 @@ fn define_replacement_table(prj: &mut Project, a: &Args) -> Result<Value, String
         .unwrap_or_default();
     let table = ReplacementTable { name: a.req("name").to_string(), entries, fallback: a.flag("fallback") };
     let (name, n, fallback) = (table.name.clone(), table.entries.len(), table.fallback);
+    if level == tables::Level::Global {
+        prj.refuse_shadowed("table", &name)?;
+    }
     tables::define(&mut prj.property_db, level, table)?;
     Ok(json!({ "name": name, "level": level.key(), "entries": n, "fallback": fallback }))
 }
 
 fn remove_replacement_table(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let level = table_level(a)?;
-    let n = tables::remove(&mut prj.property_db, level, a.req("name"))?;
+    let n = tables::remove(prj, level, a.req("name"))?;
     Ok(json!({ "name": a.req("name"), "level": level.key(), "entries_removed": n }))
 }
 
@@ -1024,6 +1040,26 @@ fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let sym = &prj.pages[pi].symbols[si];
     let text = props::text(prj, pi, sym, &sym.props[at]);
     Ok(json!({ "id": id, "key": key, "text": text, "placed": sym.props.len(), "settings": settings }))
+}
+
+fn place_list_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = symbol_id(a)?;
+    let key = a.req("key").trim();
+    let distance = a.num("distance").unwrap_or(5.0);
+    if !(0.1..=1000.0).contains(&distance) {
+        return Err(tr_fmt!("{} is no distance in mm", distance));
+    }
+    let (pi, si) = editable_symbol(prj, id)?;
+    let mut sym = prj.pages[pi].symbols[si].clone();
+    let placed = props::place_list(prj, pi, &mut sym, key, &names_of(a.str("parts").unwrap_or_default()), distance)?;
+    // Changed at a symbol of a scheme: placing the scheme again keeps them.
+    let local = !sym.scheme.is_empty();
+    let before = sym.props.len() - placed;
+    sym.props[before..].iter_mut().for_each(|pp| pp.local = local);
+    let keys: Vec<String> = sym.props[before..].iter().map(|pp| pp.key.clone()).collect();
+    let total = sym.props.len();
+    prj.pages[pi].symbols[si] = sym;
+    Ok(json!({ "id": id, "key": key, "added": keys, "placed": total }))
 }
 
 fn remove_placed_property(prj: &mut Project, a: &Args) -> Result<Value, String> {

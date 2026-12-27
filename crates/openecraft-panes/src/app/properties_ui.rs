@@ -17,7 +17,7 @@ use openecraft_core::props::{self, Scheme};
 use openecraft_core::symbols::{self, Anchor};
 use openecraft_core::units::UnitGroup;
 use egui::RichText;
-use openecraft_ui::ui_kit::{card, card_header, row_from_right, toolbar};
+use openecraft_ui::ui_kit::{card, card_header, row_from_right, segmented_tabs, toolbar};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Tab {
@@ -941,18 +941,21 @@ pub fn property_grid_edits(ui: &mut egui::Ui, values: Reader<'_>, obj: &Object, 
         .map(|(k, d)| (k, d.clone()))
         .collect();
     for g in Group::ALL {
-        let rows: Vec<&(String, PropDef)> = keys.iter().filter(|(_, d)| d.group == g).collect();
-        if rows.is_empty() {
+        let (lists, rows): (Vec<_>, Vec<_>) = keys.iter().filter(|(_, d)| d.group == g).partition::<Vec<&(String, PropDef)>, _>(|(_, d)| d.is_list());
+        if rows.is_empty() && lists.is_empty() {
             continue;
         }
         let open = !f.is_empty() || st.filled || matches!(g, Group::General);
-        egui::CollapsingHeader::new(format!("{} ({})", g.title(), rows.len())).id_salt((id_source, g)).open(if !f.is_empty() || st.filled { Some(true) } else { None }).default_open(open).show(ui, |ui| {
+        egui::CollapsingHeader::new(format!("{} ({})", g.title(), rows.len() + lists.chunk_by(|a, b| a.1.key == b.1.key).count())).id_salt((id_source, g)).open(if !f.is_empty() || st.filled { Some(true) } else { None }).default_open(open).show(ui, |ui| {
             egui::Grid::new((id_source, "grid", g)).num_columns(2).striped(true).show(ui, |ui| {
                 for (k, d) in rows {
                     property_row(ui, values, obj, st, k, d, &mut edits);
                     ui.end_row();
                 }
             });
+            for entries in lists.chunk_by(|a, b| a.1.key == b.1.key) {
+                list_rows(ui, values, obj, &entries[0].1, entries.iter().map(|(k, _)| k.as_str()), id_source);
+            }
         });
     }
     let other = properties::undefined_values(prj, obj);
@@ -968,6 +971,37 @@ pub fn property_grid_edits(ui: &mut egui::Ui, values: Reader<'_>, obj: &Object, 
         });
     }
     edits
+}
+
+/// A list in one line that opens to its entries, a row for each with a column for every part.
+fn list_rows<'k>(ui: &mut egui::Ui, values: Reader<'_>, obj: &Object, d: &PropDef, keys: impl Iterator<Item = &'k str>, id_source: &str) {
+    let Some(list) = block_format::lists::list_of(d) else { return };
+    let keys: Vec<&str> = keys.collect();
+    let rows = keys.chunks(list.parts.len());
+    let _kept = block_format::lists::keep(values.prj);
+    egui::CollapsingHeader::new(format!("{} ({})", d.title(), rows.len())).id_salt((id_source, "list", &d.key)).show(ui, |ui| {
+        egui::Grid::new((id_source, "entries", &d.key)).num_columns(list.parts.len() + 1).striped(true).show(ui, |ui| {
+            ui.label("");
+            for (part, _) in &list.parts {
+                ui.weak(part);
+            }
+            ui.end_row();
+            for row in rows {
+                let entry = row[0].strip_prefix(d.key.as_str()).and_then(|r| r.rsplit_once('.')).map_or("", |(at, _)| at);
+                ui.label(entry);
+                for k in row {
+                    let v = values.display(obj, k);
+                    let shown = ui.add(egui::Label::new(if v.is_empty() { "–" } else { v.as_str() })).on_hover_text(*k);
+                    if v == block_format::ERROR_TEXT {
+                        if let Some(message) = block_format::error(values.prj, obj, k) {
+                            shown.on_hover_text(message);
+                        }
+                    }
+                }
+                ui.end_row();
+            }
+        });
+    });
 }
 
 /// Width of the value column of the property grid (egui shrinks grid columns otherwise).
@@ -1187,6 +1221,12 @@ pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], 
                 }
                 ui.label(RichText::new(c.title()).strong());
                 for d in defs {
+                    if d.is_list() {
+                        if let Some(key) = entry_picker(ui, d, id) {
+                            picked = Some(key);
+                        }
+                        continue;
+                    }
                     if d.indices == 0 {
                         if ui.button(d.title()).on_hover_text(&d.key).clicked() {
                             picked = Some(d.key.clone());
@@ -1209,6 +1249,51 @@ pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], 
         if picked.is_some() {
             ui.close();
         }
+    });
+    picked
+}
+
+/// The lists a symbol can show with a button that places all entries of one; gives its key and the distance of the entries in mm.
+pub fn whole_list_row(ui: &mut egui::Ui, lists: &[&PropDef]) -> Option<(String, f32)> {
+    if lists.is_empty() {
+        return None;
+    }
+    let mut chosen = None;
+    ui.horizontal_wrapped(|ui| {
+        let id = egui::Id::unique("place_list_distance");
+        let mut distance: f32 = ui.data(|x| x.get_temp(id)).unwrap_or(5.0);
+        for d in lists {
+            if ui.button(tr_fmt!("Place all: {}", d.title())).on_hover_text(tr("Places the texts of every entry of the list, one row per entry; texts placed already stay where they are")).clicked() {
+                chosen = Some((d.key.clone(), distance));
+            }
+        }
+        ui.label(tr("Distance"));
+        ui.add(egui::DragValue::new(&mut distance).range(0.5..=100.0).clamp_existing_to_range(false).speed(0.5).suffix(" mm"));
+        ui.data_mut(|x| x.insert_temp(id, distance));
+    });
+    chosen
+}
+
+/// The number of an entry of a list and a button for each of its parts; gives the key of the part picked.
+fn entry_picker(ui: &mut egui::Ui, d: &PropDef, id: egui::Id) -> Option<String> {
+    use openecraft_core::format_lang::{entry_text, At};
+    let list = block_format::lists::list_of(d)?;
+    let mut picked = None;
+    ui.horizontal(|ui| {
+        let iid = id.with(&d.key);
+        let mut at: Vec<usize> = ui.data_mut(|x| x.get_temp(iid)).unwrap_or_default();
+        at.resize(list.levels.len(), 1);
+        for (n, level) in at.iter_mut().zip(&list.levels) {
+            ui.add(egui::DragValue::new(n).range(1..=block_format::lists::MAX_ENTRIES).clamp_existing_to_range(false)).on_hover_text(&level.name);
+        }
+        ui.label(d.title()).on_hover_text(&d.key);
+        for (part, _) in &list.parts {
+            if ui.button(part).clicked() {
+                let places: Vec<At> = at.iter().map(|n| At::Number(*n)).collect();
+                picked = Some(format!("{}{}", d.key, entry_text(&places, part)));
+            }
+        }
+        ui.data_mut(|x| x.insert_temp(iid, at));
     });
     picked
 }
@@ -1457,6 +1542,56 @@ fn through_label(ui: &mut egui::Ui, d: &FunctionDef) {
             ui.weak(tr("inherited from the symbol"));
         }
     });
+}
+
+/// What the pane asks of the editor after drawing.
+pub struct PropertyDbOut {
+    /// The texts for the user, refusals too.
+    pub notices: Vec<String>,
+    pub action: Option<Action>,
+}
+
+/// Draws the pane, then makes what was typed an open edit and runs the clicks, one undo step each. The project shown
+/// is set by the editor before (`PropertiesUi::project`).
+pub fn property_db_pane(session: &mut Session, plugins: &Plugins, st: &mut PropertiesUi, ui: &mut egui::Ui) -> PropertyDbOut {
+    let mut action = None;
+    let mut out = Out::default();
+    let commands = plugins.command("apply_property_scheme").is_some();
+    ui.scope(|ui| {
+        segmented_tabs(
+            ui,
+            "property_db_tabs",
+            &[
+                (Tab::Definitions, tr("Property definitions")),
+                (Tab::Functions, tr("Function definitions")),
+                (Tab::Schemes, tr("Placement schemes")),
+                (Tab::Values, tr("Values")),
+            ],
+            &mut st.tab,
+        );
+        ui.add_space(4.0);
+        toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if ui.button(tr("Import library…")).on_hover_text(tr("Adds user defined properties, function definitions and schemes of a property library file")).clicked() {
+                    action = Some(Action::Import);
+                }
+                if ui.button(tr("Export library…")).on_hover_text(tr("Saves the project's own properties, function definitions and schemes for other projects")).clicked() {
+                    action = Some(Action::Export);
+                }
+            });
+        });
+        ui.add_space(6.0);
+        let prj = &session.prj;
+        match st.tab {
+            Tab::Definitions => definitions_tab(ui, prj, st, &mut out, commands),
+            Tab::Functions => functions_tab(ui, prj, st, &mut out, commands),
+            Tab::Schemes => schemes_tab(ui, prj, st, &mut out, commands),
+            Tab::Values => values_tab(ui, session.values(), st, &mut out),
+        }
+    });
+    action = action.or(out.action.take());
+    let notices = run_steps(session, plugins, st, out);
+    PropertyDbOut { notices, action }
 }
 
 #[cfg(test)]

@@ -11,15 +11,21 @@ use std::sync::OnceLock;
 pub use crate::model::{default_anchor, is_left, migrate};
 pub use crate::model::props::Scheme;
 pub mod layout;
+pub mod parts;
+
+/// The definition of a property placed at a symbol and the object it is read from.
+fn object_of<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst, key: &str) -> Option<(&'a properties::PropDef, properties::Object)> {
+    let d = properties::valid_key(prj, key)?;
+    // A property of several kinds is read from the first object the symbol has.
+    let kinds = if d.kinds.is_empty() { std::slice::from_ref(&d.class) } else { &d.kinds[..] };
+    Some((d, kinds.iter().find_map(|c| properties::object_at_symbol(prj, page_i, s, *c))?))
+}
 
 /// Text of a placed property ("" if it has no value): the value in the unit, decimal
 /// places and date format of the placement, with the property name in front and in
 /// the languages the placement shows.
 pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> String {
-    let Some(d) = properties::valid_key(prj, &pp.key) else { return String::new() };
-    // A property of several kinds is read from the first object the symbol has.
-    let kinds = if d.kinds.is_empty() { std::slice::from_ref(&d.class) } else { &d.kinds[..] };
-    let Some(obj) = kinds.iter().find_map(|c| properties::object_at_symbol(prj, page_i, s, *c)) else { return String::new() };
+    let Some((d, obj)) = object_of(prj, page_i, s, &pp.key) else { return String::new() };
     let raw = properties::get(prj, &obj, &pp.key);
     let v = format_value(d, &raw, &pp.value);
     if v.is_empty() {
@@ -100,14 +106,30 @@ pub fn function_property_text(prj: &Project, id: u64, key: &str) -> String {
     properties::display(prj, &properties::Object::Function(id), key)
 }
 
+/// [`text`] with its parts.
+pub fn shown(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> parts::Shown {
+    let text = text(prj, page_i, s, pp);
+    let parts = object_of(prj, page_i, s, &pp.key).and_then(|(_, obj)| parts::of(prj, &obj, &pp.key, &text));
+    parts::Shown { text, parts, ..Default::default() }
+}
+
 /// Drawing and cable fields use their context; part fields retain function selection.
-pub fn symbol_property_text(prj:&Project,page_i:usize,symbol:&SymbolInst,key:&str)->String {
-    if let Some(definition)=properties::valid_key(prj,key)
-        .filter(|d|matches!(d.class,properties::ObjectClass::Project|properties::ObjectClass::Page|properties::ObjectClass::Cable)) {
-        return properties::object_at_symbol(prj,page_i,symbol,definition.class)
-            .map(|object|properties::display(prj,&object,key)).unwrap_or_default();
-    }
-    function_property_text(prj,symbol.id,key)
+pub fn symbol_property_text(prj: &Project, page_i: usize, symbol: &SymbolInst, key: &str) -> String {
+    symbol_property_shown(prj, page_i, symbol, key).text
+}
+
+/// [`symbol_property_text`] with its parts and where their links lead.
+pub fn symbol_property_shown(prj: &Project, page_i: usize, symbol: &SymbolInst, key: &str) -> parts::Shown {
+    use properties::ObjectClass::{Cable, Page, Project};
+    let object = match properties::valid_key(prj, key).filter(|d| matches!(d.class, Project | Page | Cable)) {
+        Some(definition) => properties::object_at_symbol(prj, page_i, symbol, definition.class),
+        None => Some(properties::Object::Function(symbol.id)),
+    };
+    let Some(object) = object else { return parts::Shown::default() };
+    let text = properties::display(prj, &object, key);
+    let parts = parts::of(prj, &object, key, &text);
+    let targets = parts.as_ref().map(|r| parts::targets(prj, r)).unwrap_or_default();
+    parts::Shown { text, parts, targets }
 }
 
 /// Reference point of placed properties and schemes: right of and below the
@@ -121,6 +143,89 @@ pub fn add(symbols: &Symbols, s: &mut SymbolInst, key: &str) {
     let below = reference(symbols, s);
     let y = s.props.iter().map(|p| p.offset.y + 2.8).fold(below.y, f32::max);
     s.props.push(PlacedProp { key: key.into(), offset: p(below.x, y), ..Default::default() });
+}
+
+/// Between the columns of the parts of a list ([`place_list`]).
+const LIST_GAP: f32 = 4.0;
+
+/// The lists a symbol can show ([`properties::PropDef::is_list`]).
+pub fn lists_at<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst) -> Vec<&'a properties::PropDef> {
+    let at = |d: &properties::PropDef| if d.kinds.is_empty() { vec![d.class] } else { d.kinds.clone() }.into_iter().any(|c| properties::object_at_symbol(prj, page_i, s, c).is_some());
+    prj.property_db.properties.iter().filter(|d| d.is_list() && at(d)).collect()
+}
+
+/// Places the texts of every entry a list has at the symbol: an entry `distance` below the
+/// one before, its `parts` (all without any) side by side, each column as wide as its widest
+/// text. A text that is placed already stays where it is, and those added join its row and
+/// its column. Returns the number of texts added.
+pub fn place_list(prj: &Project, page_i: usize, s: &mut SymbolInst, key: &str, parts: &[String], distance: f32) -> Result<usize, String> {
+    use crate::block_format::lists;
+    let d = properties::def(prj, key).filter(|d| d.key == key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?;
+    let list = lists::list_of(d).ok_or_else(|| tr_fmt!("{} is no list", key))?;
+    if let Some(bad) = parts.iter().find(|p| list.part(p).is_none()) {
+        return Err(tr_fmt!("The list {} has no part {}", key, bad));
+    }
+    let kinds = if d.kinds.is_empty() { std::slice::from_ref(&d.class) } else { &d.kinds[..] };
+    let obj = kinds.iter().find_map(|c| properties::object_at_symbol(prj, page_i, s, *c)).ok_or_else(|| tr_fmt!("{} is not a property of this symbol", d.title()))?;
+    let _kept = lists::keep(prj);
+    let entries = lists::entries(prj, &obj, d)?;
+    let below = reference(&prj.symbol_table(), s);
+    let start = s.props.iter().map(|p| p.offset.y + 2.8).fold(below.y, f32::max);
+    let key_of = |at: &[crate::format_lang::At], part: &str| format!("{key}{}", crate::format_lang::entry_text(at, part));
+    let placed: std::collections::HashMap<String, PlacedProp> = s.props.iter().filter(|q| q.key.strip_prefix(key).is_some_and(|entry| entry.starts_with('['))).map(|q| (q.key.clone(), q.clone())).collect();
+    // The rows and columns that are there already, and the right end of the columns. The offset
+    // of a docked text, or of one with another base, is no place in them.
+    let in_grid = |at: &[crate::format_lang::At], part: &str| placed.get(&key_of(at, part)).filter(|q| q.position == Default::default()).map(|q| q.offset);
+    let known: Vec<Option<f32>> = entries.iter().map(|at| list.parts.iter().find_map(|(part, _)| in_grid(at, part).map(|o| o.y))).collect();
+    let mut x = below.x;
+    for q in placed.values().filter(|q| q.position == Default::default()) {
+        let width = text(prj, page_i, s, q).lines().map(|l| crate::text::drawn_width(l, q.size, false)).fold(0.0, f32::max);
+        x = x.max(q.offset.x + width + LIST_GAP);
+    }
+    let rows = list_rows(&known, start, distance);
+    let mut added = 0;
+    for (part, _) in list.parts.iter().filter(|(p, _)| parts.is_empty() || parts.contains(p)) {
+        let column = entries.iter().find_map(|at| in_grid(at, part)).map(|o| o.x);
+        let mut width = 0.0f32;
+        for (at, y) in entries.iter().zip(&rows) {
+            let pp = PlacedProp { key: key_of(at, part), offset: p(column.unwrap_or(x), *y), ..Default::default() };
+            if placed.contains_key(&pp.key) {
+                continue;
+            }
+            width = text(prj, page_i, s, &pp).lines().map(|l| crate::text::drawn_width(l, pp.size, false)).fold(width, f32::max);
+            s.props.push(pp);
+            added += 1;
+        }
+        if column.is_none() {
+            x += width + LIST_GAP;
+        }
+    }
+    Ok(added)
+}
+
+/// The heights of the rows of a list: those `known` as they are, any other `distance` below the
+/// one before it, or below all of them where another row is in that place.
+fn list_rows(known: &[Option<f32>], start: f32, distance: f32) -> Vec<f32> {
+    let Some((first, at)) = known.iter().enumerate().find_map(|(i, y)| Some((i, (*y)?))) else {
+        return (0..known.len()).map(|i| start + distance * i as f32).collect();
+    };
+    let mut taken: Vec<f32> = known.iter().flatten().copied().collect();
+    let mut lowest = taken.iter().copied().fold(at, f32::max);
+    let mut before = at - distance * (first + 1) as f32;
+    let mut rows = Vec::with_capacity(known.len());
+    for y in known {
+        let row = y.unwrap_or_else(|| {
+            let next = before + distance;
+            let free = !taken.iter().any(|t| (t - next).abs() < distance * 0.5);
+            let row = if free { next } else { lowest + distance };
+            taken.push(row);
+            row
+        });
+        lowest = lowest.max(row);
+        before = row;
+        rows.push(row);
+    }
+    rows
 }
 
 // ------------------------------------------------------------------- schemes
