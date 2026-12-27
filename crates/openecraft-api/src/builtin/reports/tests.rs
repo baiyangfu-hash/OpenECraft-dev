@@ -616,7 +616,7 @@ fn report_blocks_and_schemes_are_set_and_generated_in_typed_steps_that_undo() {
     let of = pages_of(&numbered, "Cables");
     assert_eq!(numbered.pages.iter().filter(|pg| pg.report.as_ref().is_some_and(|r| r.block == "Cables")).map(|pg| (pg.name.as_str(), pg.description.as_str())).collect::<Vec<_>>(), [("100", "Cable -W1"), ("100.1", "Cable -W1")]);
     assert_eq!(of.len(), 2);
-    let off = step(&p, &numbered, "set_report_block", json!({ "name": "Cables", "numbering": false }), true, &[]);
+    let off = step(&p, &numbered, "set_report_block", json!({ "name": "Cables", "numbering": { "on": false } }), true, &[]);
     assert_eq!(off.report_blocks[0].numbering, None);
     // Another report: its schemes are not those of the one before.
     let changed = step(&p, &block, "set_report_block", json!({ "name": "Cables", "kind": "device_list" }), true, &[]);
