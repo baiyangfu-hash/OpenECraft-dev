@@ -391,7 +391,7 @@ fn macro_insertion_waits_for_the_click() {
 }
 
 #[test]
-fn a_macro_is_placed_until_esc_or_a_right_click_and_tab_changes_its_variant() {
+fn a_macro_is_placed_until_esc_or_a_right_click_and_the_hint_names_its_variant() {
     let mut prj = demo_project();
     let coil: BTreeSet<u64> = prj.pages[1].symbols.iter().filter(|s| s.tag == "-K1").map(|s| s.id).collect();
     let mut m = openecraft_core::macros::capture(&prj, 1, Some(&coil), "Starter").unwrap();
@@ -407,7 +407,8 @@ fn a_macro_is_placed_until_esc_or_a_right_click_and_tab_changes_its_variant() {
     let before = prj.clone();
     frame(&mut ed, &ctx, &mut prj, 1, vec![key(Key::R), key(Key::Delete)]);
     assert_eq!(prj, before);
-    frame(&mut ed, &ctx, &mut prj, 1, vec![key(Key::Tab)]);
+    // The window takes Tab before egui moves the focus with it (`App::raw_input_hook`).
+    ed.next_variant(&prj, 1);
     assert!(ed.hint().contains("(variant B)"), "{}", ed.hint());
     click(&mut ed, &ctx, &mut prj, 1, p(120.0, 60.0));
     let placed: Vec<&str> = prj.pages[1].macro_boxes[boxes..].iter().map(|b| b.variant.as_str()).collect();
