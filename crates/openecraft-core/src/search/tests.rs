@@ -239,7 +239,7 @@ fn potentials_and_macro_boxes_are_found_by_name() {
     let hits = find(&prj, &Query { kinds: vec![Kind::Potential], ..Query::new("spare9") }).unwrap();
     assert_eq!(hits.iter().map(|h| (h.page, h.item)).collect::<Vec<_>>(), [(None, 0)]);
     let (page, item) = prj.pages.iter().enumerate().find_map(|(i, p)| Some((i, p.symbols.first()?.id))).unwrap();
-    prj.pages[page].macro_boxes.push(crate::model::macro_box::MacroBox { id: 1 << 40, name: "Motor starter".into(), items: vec![7, item], ..Default::default() });
+    prj.pages[page].macro_boxes.push(crate::model::macro_box::MacroBox { id: 1 << 40, name: "Motor starter".into(), items: vec![1 << 41, item], ..Default::default() });
     let hits = find(&prj, &Query { kinds: vec![Kind::Macro], ..Query::new("starter") }).unwrap();
     assert_eq!(hits.iter().map(|h| (h.page, h.item)).collect::<Vec<_>>(), [(Some(page), item)]);
 }

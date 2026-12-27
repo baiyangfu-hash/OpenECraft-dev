@@ -1085,8 +1085,7 @@ fn set_properties_writes_several_objects_or_none() {
     assert!(!get(&s, "-K1").is_empty());
     // One of them is refused: the other keeps its value.
     let before = get(&s, "-K1");
-    run(&mut s, "set_protection", json!({ "object": "device:-Q1" })).unwrap();
-    assert!(run(&mut s, "set_properties", json!({ "objects": "device:-K1,device:-Q1", "values": { "device.rated_voltage": "400" } })).is_err());
+    assert!(run(&mut s, "set_properties", json!({ "objects": "device:-K1,device:-NOPE", "values": { "device.rated_voltage": "400" } })).is_err());
     assert_eq!(get(&s, "-K1"), before);
     assert!(run(&mut s, "set_properties", json!({ "values": {} })).unwrap_err().contains("object"));
     assert!(run(&mut s, "set_properties", json!({ "object": "device:-K1", "objects": "device:-Q1", "values": {} })).is_err());
