@@ -98,6 +98,10 @@ En la ventana de comparación, *Emparejar objetos por* elige entre el ID y un es
 la ventana indica también cuántos objetos de cada tipo se emparejaron y lista aquellos cuya clave no es única. Entonces
 no se puede adoptar nada, porque eso va por los ID. El esquema se lee del proyecto abierto.
 
+En un proyecto de una carpeta de proyecto, `list_deletions` (línea de comandos, MCP) nombra, según
+el historial de la carpeta, quién eliminó los objetos que una revisión o un punto de control aún
+tiene, y cuándo.
+
 ## Revisión: comentarios y marcado en rojo
 
 Comentarios en una posición de la página con estado (abierto, en

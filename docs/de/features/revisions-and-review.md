@@ -102,6 +102,10 @@ Im Vergleich wählt *Objekte zuordnen nach* zwischen der ID und einem Vergleichs
 Fenster auch, wie viele Objekte jeder Art zugeordnet sind, und listet die, deren Schlüssel nicht eindeutig ist.
 Übernehmen lässt sich dann nichts, denn das geht nach den IDs. Das Schema kommt aus dem geöffneten Projekt.
 
+Bei einem Projekt in einem Projektordner nennt `list_deletions` (Befehlszeile, MCP) aus dem
+Verlauf des Ordners, wer die Objekte gelöscht hat, die eine Revision oder ein Zwischenstand noch
+hat, und wann.
+
 ## Kommentierung: Kommentare und Redlining
 
 Kommentare an einer Seitenposition mit Status (offen, in

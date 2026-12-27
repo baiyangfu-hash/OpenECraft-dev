@@ -103,6 +103,10 @@ Dans la fenêtre de comparaison, *Associer les objets par* choisit entre l'ID et
 schéma, la fenêtre indique aussi combien d'objets de chaque type sont associés et liste ceux dont la clé n'est pas
 unique. Rien ne peut alors être repris, car la reprise se fait par les ID. Le schéma vient du projet ouvert.
 
+Pour un projet dans un dossier de projet, `list_deletions` (ligne de commande, MCP) nomme, d'après
+l'historique du dossier, qui a supprimé les objets qu'une révision ou un point de contrôle possède
+encore, et quand.
+
 ## Revue : commentaires et annotations redline
 
 Des commentaires à une position de page avec état (ouvert, en
