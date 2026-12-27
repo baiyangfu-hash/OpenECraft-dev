@@ -166,6 +166,29 @@ fn an_item_the_project_took_back_from_the_source_is_chosen_only_by_the_user() {
 }
 
 #[test]
+fn a_history_with_a_damaged_line_is_named_and_nothing_is_chosen_or_followed() {
+    let (original, copy, dir) = pair("gaps");
+    let source = copy.parent().unwrap();
+    let native = openecraft_core::fsys::native;
+    let mut c = open(&copy, || 1_000_000);
+    rename(&mut c, "user:x", "X 1");
+    drop(c);
+    let segment = original.parent().unwrap().join(history::DIR).join("0").join("2026-12-01-cccc0000-s.jsonl");
+    std::fs::create_dir_all(segment.parent().unwrap()).unwrap();
+    std::fs::write(&segment, "{ damaged\n").unwrap();
+    let mut o = open(&original, || 2_000_000);
+    let d = SyncDialog::read(native(), &mut o, source, GENERAL).unwrap();
+    assert_eq!((d.gaps().len(), d.taken(), row(&d, "user:x").case), (1, 0, Case::SourceNewer));
+    assert_eq!(follow(native(), &mut o, source, GENERAL).unwrap().0, 0);
+    // The file repaired, it is chosen again.
+    std::fs::remove_file(&segment).unwrap();
+    let d = SyncDialog::read(native(), &mut o, source, GENERAL).unwrap();
+    assert_eq!((d.gaps().len(), d.taken()), (0, 1));
+    drop(o);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn a_plan_made_before_a_change_is_made_again_and_nothing_is_taken() {
     let (original, copy, dir) = pair("stale");
     let mut c = open(&copy, || 1_000_000);

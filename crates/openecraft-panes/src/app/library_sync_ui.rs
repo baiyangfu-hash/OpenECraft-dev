@@ -93,6 +93,11 @@ impl SyncDialog {
         self.shown = row.map(|r| (r.name(), library_sync::item_diff(&self.ours, &self.theirs, r)));
     }
 
+    /// What cannot be read of the project's history: nothing is proposed or followed until it can.
+    pub fn gaps(&self) -> Vec<String> {
+        self.ours.history.check(&[])
+    }
+
     /// Whether the rows hold one newer in the source.
     pub fn has_newer(&self) -> bool {
         self.rows().any(|r| r.case == Case::SourceNewer)
@@ -429,6 +434,10 @@ pub fn library_sync_body(st: &mut LibrarySyncUi, ui: &mut egui::Ui) -> Option<Ac
     }
     if d.folder.is_none() {
         ui.weak(tr("The project is not in a project folder: its items have no history, and the sync records none."));
+    }
+    let gaps = d.gaps();
+    if !gaps.is_empty() {
+        ui.colored_label(ui.visuals().warn_fg_color, tr_fmt!("Nothing is ticked or followed until the history of the project can be read whole again: {}", gaps.join("; ")));
     }
     if let Some(e) = &st.error {
         ui.colored_label(ui.visuals().error_fg_color, e);

@@ -217,6 +217,8 @@ fn a_project_that_undid_a_sync_is_told_from_a_source_that_went_back() {
         ("d<cB", false),
         // One taken back and made again looks like an undone sync.
         ("d<dB", true),
+        // So does a project that followed the source back and went on.
+        ("BsAsdC", true),
         // Undone, but taken again.
         ("Bs<sdC", false),
     ] {

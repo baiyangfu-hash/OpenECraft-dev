@@ -4056,3 +4056,4 @@ Another program changed library items of the master library during the send: the
 {}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: proiectul a revenit la starea sa ({}) sau istoricul nu arată că cea a sursei provine din ea. Se înlocuiește numai când alegeți elementul
 Project (stays unless chosen)	Proiect (rămâne dacă nu este ales)
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: istoricul proiectului nu poate fi citit în întregime, iar proiectul poate să fi eliminat elementul. Se preia numai când îl alegeți
+Nothing is ticked or followed until the history of the project can be read whole again: {}	Nimic nu este bifat sau preluat automat până când istoricul proiectului poate fi citit din nou în întregime: {}
