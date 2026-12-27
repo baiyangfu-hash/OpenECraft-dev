@@ -37,8 +37,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   leurs identifiants cachés est une étape d'annulation à part : `undo` juste après `save_project` n'annule que ces identifiants. Une archive donnée
   comme `--project` reste inchangée : enregistrez le projet comme fichier de projet
   (`save_project --path <file>.oec`) ou convertissez l'archive (`convert_project`).
-- **Lots :** `batch` exécute des commandes des plugins l'une après l'autre comme une seule
-  modification, données comme `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'` :
+- **Lots :** `batch` exécute des commandes des plugins, `add_page` et `set_project_info` (sans fichier
+  de logo) l'une après l'autre comme une seule modification, données dans un fichier JSON avec
+  `--script` ou comme `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'` :
   une seule étape d'annulation, et ce qui suit une modification (les pages de rapport qui suivent le
   projet, les fichiers d'un dossier de projet, dans l'éditeur l'analyse et le dessin) suit une fois,
   après la dernière commande. Si une commande échoue, tout le lot est annulé et l'erreur indique
@@ -352,7 +353,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   d'un conflit de fusion de git est pris dans `backup.oecz`, et les modifications que
   `history/` contient d'après la sauvegarde sont refaites (`source` : `backup`, `history` ou
   `lost`). `as_saved` indique si le fichier réparé est le dernier qu'OpenECraft a écrit
-  (`false` : des modifications ultérieures manquent ; `null` : inconnu), et `notes` nomme ce
+  (`false` : des modifications ultérieures manquent ; `null` : inconnu), `half_merged` que le fichier
+  contenait les deux côtés d'une fusion, dont le fichier réparé n'a que celui de ce dossier
+  (la copie a les deux), et `notes` nomme ce
   qui n'a pas pu être récupéré. `--apply` copie les fichiers endommagés à côté du dossier
   (`<folder>.damaged-<date>.bak`) et écrit les fichiers réparés ; tous les autres fichiers
   restent tels quels, même plus récents que la sauvegarde. Seul le dessin d'une page perdue

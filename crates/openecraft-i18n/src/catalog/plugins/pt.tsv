@@ -413,6 +413,7 @@ Fix the errors	Corrigir os erros
 Fixes the errors of the project check one after the other	Corrige os erros da verificação do projeto um após o outro
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	Indicadores separados por vírgulas: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	Telhados planos e no solo: direção para a qual os módulos estão voltados em graus, no sentido anti-horário visto de cima (0: para +z)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	Para um símbolo: a chave do símbolo fornecido em cujo lugar é desenhado, p. ex. coil; ambos precisam dos mesmos pontos de conexão
 Forgets the manual order of the pins of a plug: they follow their designations	Esquece a ordem manual dos pinos de um plugue: eles seguem suas designações
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Formulário: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (diagramas de bornes e de cabos como desenhos), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Formato do nome do dispositivo, uma expressão da linguagem de formato: letter, n (contador, sozinho ou como pad(n, width)), page, column e row unidos com &; padrão o formato de identificação do projeto (device_tags), senão letter & n
@@ -935,6 +936,7 @@ One end of the connection, e.g. -K1:13	Uma extremidade da conexão, p. ex. -K1:1
 One end, e.g. -K1:A1	Uma extremidade, por exemplo, -K1:A1
 One row per printed label instead of a count	Uma linha por etiqueta impressa em vez de uma contagem
 Only a cable duct can be closed or preferred	Somente uma canaleta pode ser bloqueada ou preferida
+Only a symbol can be copied under another key, that of a shipped symbol: {}	Só um símbolo pode ser copiado com outra chave, a de um símbolo fornecido: {}
 Only devices on these pages (names separated by commas)	Somente dispositivos nestas páginas (nomes separados por vírgulas)
 Only doors and windows open	Apenas portas e janelas abrem
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Somente para páginas deste tipo: schematic, cover, report, mounting, overview, graphic ou document
@@ -1231,7 +1233,7 @@ Rule libraries of standards and customer rule sets with the limits in effect; en
 Rule number, from 1	Número da regra, a partir de 1
 Run the check	Executar a verificação
 Runs a report definition without storing it: the objects of one kind that a filter keeps, sorted, with a column per format	Executa uma definição de relatório sem a guardar: os objetos de um tipo que um filtro mantém, ordenados, com uma coluna por formato
-Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	Executa comandos um após o outro como uma única alteração: uma etapa de desfazer, com as verificações, os relatórios e o desenho atualizados uma vez no final. Se um comando falhar, o lote inteiro é desfeito e o erro indica a etapa (contada a partir de 0). Somente comandos dos plugins podem ser etapas, não ferramentas da sessão como undo, save_project ou add_page
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Steps are commands of the plugins, add_page and set_project_info (without a logo file), not tools of the session such as undo or save_project	Executa comandos um após o outro como uma única alteração: uma etapa de desfazer, com as verificações, os relatórios e o desenho atualizados uma vez no final. Se um comando falhar, o lote inteiro é desfeito e o erro indica a etapa (contada a partir de 0). As etapas são comandos dos plugins, add_page e set_project_info (sem arquivo de logotipo), não ferramentas da sessão como undo ou save_project
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	SVG, HTML, PDF, DXF e DWG das páginas, listas de produção e de CLP, arquivos de intercâmbio de chicotes e CLP, o layout do painel em 3D e o dicionário de tradução
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	Função de segurança a adicionar ou substituir (por nome): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	Funções de segurança (ISO 13849-1) com o nível de desempenho atingido; adiciona, substitui ou remove uma
@@ -1446,7 +1448,6 @@ The cable has an overall shield	O cabo tem uma blindagem geral
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Os circuitos simulados: botões, relés, lâmpadas e motores com suas tensões e correntes, cenários com expectativas
 The classes may overlap (no collision)	As classes podem se sobrepor (sem colisão)
 The clocks run in the time zone of the longitude of the plot again	Os relógios voltam a seguir o fuso horário da longitude do terreno
-The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Os comandos na sua ordem: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	A configuração (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	Os pontos de conexão do símbolo {} ({}) não são os de uma função da peça {} ({})
 The copies would leave the page	As cópias sairiam da página
@@ -1518,6 +1519,8 @@ The standard {} has no {} {}	A norma {} não tem {} {}
 The standard {} is not in the list of {}: {}	A norma {} não está na lista de {}: {}
 The standard; empty takes the pin back	A norma; vazio retira a fixação
 The straight line of a crossing: vertical or horizontal (default vertical)	A linha reta de um cruzamento: vertical ou horizontal (padrão vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	O símbolo {} é usado pelas páginas {}: após esta alteração nenhuma norma do projeto o teria
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	O símbolo {} da norma {} é fornecido com o programa: copie-o para o projeto (copy_symbol_to_project), altere a cópia e copie-a para a norma com as = {}
 The text height must be at least 0.5 mm	A altura do texto deve ser de pelo menos 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	O texto digitado em cada entrada da vista, pelo seu nome, p. ex. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	O tempo de um movimento deve estar entre 0,01 e 3600 s

@@ -38,7 +38,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `--project` angegebenes Archiv bleibt unverändert: Speichern Sie das Projekt als
   Projektdatei (`save_project --path <file>.oec`) oder wandeln Sie das Archiv um
   (`convert_project`).
-- **Stapel:** `batch` führt Befehle der Plugins nacheinander als eine Änderung aus, angegeben
+- **Stapel:** `batch` führt Befehle der Plugins, `add_page` und `set_project_info` (ohne Logodatei)
+  nacheinander als eine Änderung aus, angegeben in einer JSON-Datei mit `--script` oder
   als `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'`: ein Rückgängig-Schritt,
   und was einer Änderung folgt (Auswertungsseiten, die dem Projekt folgen, die Dateien eines
   Projektordners, im Editor die Auswertung und die Zeichnung), folgt einmal, nach dem letzten
@@ -356,7 +357,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Änderungen, die `history/` aus der Zeit nach der Sicherung enthält, werden erneut ausgeführt
   (`source`: `backup`, `history` oder `lost`). `as_saved` sagt, ob die reparierte Datei die
   zuletzt von OpenECraft geschriebene ist (`false`: spätere Änderungen fehlen; `null`: nicht
-  bekannt), und `notes` nennt, was sich nicht wiederherstellen ließ. `--apply` kopiert die
+  bekannt), `half_merged`, dass die Datei beide Seiten eines Merge enthielt, von denen die
+  reparierte nur die dieses Ordners hat (die Kopie hat beide), und `notes` nennt, was sich nicht wiederherstellen ließ. `--apply` kopiert die
   beschädigten Dateien neben den Ordner (`<folder>.damaged-<date>.bak`) und schreibt die
   reparierten; jede andere Datei bleibt, wie sie ist, auch wenn sie neuer als die Sicherung
   ist. Nur die Zeichnung einer verlorenen Seite kommt zu den Kopien, und der Index nennt diese
