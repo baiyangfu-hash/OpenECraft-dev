@@ -2674,7 +2674,6 @@ What the floor plan sheets draw beside their rooms, such as legends and notes	To
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Gdzie biegną dalej przewody kończące się na odsyłaczu ({}): żaden odsyłacz drugiego arkusza nie wskazuje z powrotem
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	Który odsyłacz kontynuuje przewód na drugim arkuszu: pary odsyłaczy połączone według kolejności: {}
 Who approved the last revision (review); {rev.2.approved_by}: the one before	Kto zatwierdził ostatnią rewizję (przegląd); {rev.2.approved_by}: poprzednią
-Width (mm)	Szerokość (mm)
 Winding connection	Układ połączeń uzwojenia
 Wire assigned to unknown cable {}	Przewód przypisany do nieznanego kabla {}
 Wire colour GNYE is reserved for protective conductors ({})	Kolor przewodu GNYE jest zarezerwowany dla przewodów ochronnych ({})
@@ -3202,28 +3201,4 @@ yellow	żółty
 {}{} has to be reworked: {}	{}{} wymaga poprawki: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} odbiega o {} mm od swojej pozycji (tolerancja {} mm)
 ~ length assumed: no wire of the connector has a length	~ długość przyjęta: żaden przewód złącza nie ma długości
-Report table	Tabela raportu
-Places the table of a report on the page; it follows the project	Umieszcza tabelę raportu na stronie; podąża za projektem
-Places the table of a report on a drawing page; it follows the project	Umieszcza tabelę raportu na stronie rysunkowej; podąża za projektem
-Changes a report table placed on a page (only the given properties)	Zmienia tabelę raportu umieszczoną na stronie (tylko podane właściwości)
-Only of this page	Tylko z tej strony
-Only the rows that lead to an item of this page	Tylko wiersze prowadzące do elementu tej strony
-Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all	Tylko grupy pasujące do tych wzorców, np. -X* (rozdzielone przecinkami); puste: wszystkie
-Room for so many rows; more of them are counted below the table	Miejsce na tyle wierszy; kolejne są zliczane pod tabelą
-Empty: the title of the report	Puste: tytuł raportu
-Title; empty: the title of the report	Tytuł; puste: tytuł raportu
-Text height of the rows	Wysokość tekstu wierszy
-Text height of the rows in mm (default 2.2)	Wysokość tekstu wierszy w mm (domyślnie 2.2)
-Width of the table in mm (default 180)	Szerokość tabeli w mm (domyślnie 180)
-Id of the report table	Identyfikator tabeli raportu
-Report name from list_reports	Nazwa raportu z list_reports
-Report scheme; empty: the standard form of the report	Schemat raportu; puste: standardowy formularz raportu
 … {} more rows	… jeszcze {} wierszy
-The table takes 1 to {} rows	Tabela mieści od 1 do {} wierszy
-The width of the table must be from 20 to 1000 mm	Szerokość tabeli musi wynosić od 20 do 1000 mm
-The text height of the table must be from 1 to 10 mm	Wysokość tekstu tabeli musi wynosić od 1 do 10 mm
-No report table with id {}	Brak tabeli raportu o identyfikatorze {}
-Sets the standard form of a report, which its pages and blocks without a scheme use	Ustawia standardowy formularz raportu, używany przez jego strony i bloki bez schematu
-Report the form belongs to	Raport, do którego należy formularz
-The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Cały formularz w postaci dla set_report_scheme, z layout dla rysowanego; bez niego raport wraca do wbudowanego formularza
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (domyślnie), connections, terminals, cables, plugs, plc, pages, parts, inspection lub inspection_data

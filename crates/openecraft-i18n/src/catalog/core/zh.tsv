@@ -2526,7 +2526,6 @@ What the floor plan sheets draw beside their rooms, such as legends and notes	�
 Where {} wires that end on a reference continue: no reference of the other sheet points back	{} 根在引用处结束的导线在哪里继续：另一页没有指回的引用
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	另一页上哪个引用接续导线：{} 对引用已按顺序连接
 Who approved the last revision (review); {rev.2.approved_by}: the one before	最新修订的批准者（审阅）；{rev.2.approved_by}：再前一次
-Width (mm)	宽度 (mm)
 Winding connection	绕组接法
 Wire assigned to unknown cable {}	导线分配给了未知电缆 {}
 Wire colour GNYE is reserved for protective conductors ({})	导线颜色 GNYE 专用于保护导体（{}）
@@ -3023,28 +3022,4 @@ yellow	黄色
 {}{} has to be reworked: {}	{}{} 需要返工：{}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} 偏离其位置 {} mm（公差 {} mm）
 ~ length assumed: no wire of the connector has a length	~ 假定长度：该连接器的导线均无长度
-Report table	报表表格
-Places the table of a report on the page; it follows the project	将报表的表格放置在页面上；随项目更新
-Places the table of a report on a drawing page; it follows the project	将报表的表格放置在图纸页上；随项目更新
-Changes a report table placed on a page (only the given properties)	更改放置在页面上的报表表格（仅给定的属性）
-Only of this page	仅本页
-Only the rows that lead to an item of this page	仅指向本页对象的行
-Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all	仅匹配这些模式的组，例如 -X*（以逗号分隔）；空：全部
-Room for so many rows; more of them are counted below the table	可容纳的行数；其余行在表格下方计数
-Empty: the title of the report	空：报表标题
-Title; empty: the title of the report	标题；空：报表标题
-Text height of the rows	行的文字高度
-Text height of the rows in mm (default 2.2)	行的文字高度，mm（默认 2.2）
-Width of the table in mm (default 180)	表格宽度，mm（默认 180）
-Id of the report table	报表表格的 ID
-Report name from list_reports	list_reports 中的报表名称
-Report scheme; empty: the standard form of the report	报表方案；空：报表的标准表单
 … {} more rows	… 另有 {} 行
-The table takes 1 to {} rows	表格可容纳 1 至 {} 行
-The width of the table must be from 20 to 1000 mm	表格宽度必须为 20 至 1000 mm
-The text height of the table must be from 1 to 10 mm	表格文字高度必须为 1 至 10 mm
-No report table with id {}	没有 ID 为 {} 的报表表格
-Sets the standard form of a report, which its pages and blocks without a scheme use	设置报表的标准表单，供没有方案的页面和块使用
-Report the form belongs to	表单所属的报表
-The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	set_report_scheme 所接受的完整表单，绘制的表单带 layout；不给出时报表恢复内置表单
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (默认), connections, terminals, cables, plugs, plc, pages, parts, inspection 或 inspection_data
