@@ -893,7 +893,7 @@ fn devices_are_created_listed_placed_and_deleted_without_a_symbol() {
     assert_eq!(made["created"], json!(["-P90", "-P91"]));
     let find = |s: &mut Session, tag: &str| run(s, "list_unplaced_devices", json!({})).unwrap().as_array().unwrap().iter().find(|d| d["tag"] == tag).cloned();
     let p90 = find(&mut s, "-P90").unwrap();
-    assert_eq!((&p90["description"], &p90["parts"][0]["number"], &p90["in_panel"]), (&json!("Ready"), &json!("GEN.LMP-GN-24"), &json!(false)));
+    assert_eq!((&p90["description"], &p90["parts"][0]["number"]), (&json!("Ready"), &json!("GEN.LMP-GN-24")));
     // The device has its part before it is placed; its function takes the template.
     let page = s.project().unwrap().pages.iter().find(|p| p.is_editable() && p.symbols.iter().any(|s| s.tag == "-K1")).unwrap().name.clone();
     run(&mut s, "place_open_template", json!({ "tag": "-P90", "page": page, "x": 400.0, "y": 280.0 })).unwrap();
@@ -911,4 +911,20 @@ fn devices_are_created_listed_placed_and_deleted_without_a_symbol() {
     for args in [json!({ "tag": "-P91" }), json!({ "tag": "-K90", "structure": "=B7" }), json!({ "tag": "-K90", "part": "NO.SUCH" }), json!({ "tag": "-K90", "count": 0 })] {
         assert!(run(&mut s, "create_devices", args.clone()).is_err(), "{args}");
     }
+}
+
+#[test]
+fn devices_only_their_data_is_left_of_are_listed_until_deleted() {
+    use openecraft_core::model::DeviceData;
+    let mut s = demo_session();
+    let tags = |s: &mut Session| run(s, "list_unplaced_devices", json!({})).unwrap().as_array().unwrap().iter().map(|d| d["tag"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let before = tags(&mut s);
+    // A record without a part: neither the check nor list_unplaced knows it.
+    s.project_mut().unwrap().devices.insert("-Q95".into(), DeviceData { description: "Pump".into(), ..Default::default() });
+    let mut with = before.clone();
+    with.push("-Q95".into());
+    let listed = tags(&mut s);
+    assert_eq!(listed.iter().collect::<std::collections::BTreeSet<_>>(), with.iter().collect());
+    run(&mut s, "delete_device", json!({ "tag": "-Q95" })).unwrap();
+    assert_eq!(tags(&mut s), before);
 }

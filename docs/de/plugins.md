@@ -1407,8 +1407,8 @@ Kennzeichen abgelehnt.
 ab `tag`, dessen letzte Nummer weitergezählt wird und ihre führenden Nullen behält, jedes mit
 `description` und dem Hauptartikel `part`. Ohne `tag` gilt das nächste freie Kennzeichen, mit den
 Buchstaben des Artikels und in `structure`. Existiert eines der Kennzeichen schon, wird nichts angelegt.
-`list_unplaced_devices` listet die Betriebsmittel mit Daten und ohne Symbol auf einer Seite (`tag`,
-`description`, `parts`, `in_panel`).
+`list_unplaced_devices` listet die Betriebsmittel mit Daten, ohne Symbol und ohne Platz im Schaltschrankaufbau
+(`tag`, `description`, `parts`).
 
 `delete_device` nimmt das Kennzeichen `tag` eines Betriebsmittels an und löscht es aus
 dem ganzen Projekt: seine Funktionen auf allen Seiten, seine Plätze im Aufbau und seine

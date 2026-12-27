@@ -15,6 +15,7 @@ use openecraft_core::panel;
 use openecraft_core::parts::{self, PartsDb};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 
 pub struct Devices;
 
@@ -60,9 +61,9 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_unplaced_devices",
-        help: tr_const!("Lists the devices that have data but no symbol on a page: tag, description, parts and whether they have a place in the panel layout (in_panel); place_open_template places their functions, delete_device removes them"),
+        help: tr_const!("Lists the devices that have data but no symbol and no place in the panel layout, with their description and parts; delete_device removes one"),
         params: &[],
-        run: |c, _| Ok(list_unplaced_devices(c.project())),
+        run: |c, a| list_unplaced_devices(c.project(), a),
     },
     CtxSpec {
         name: "create_devices",
@@ -532,16 +533,6 @@ fn list_unplaced(prj: &Project, _: &Args) -> Result<Value, String> {
     Ok(Value::Array(v))
 }
 
-fn list_unplaced_devices(prj: &Project) -> Value {
-    let in_panel = openecraft_core::panel::material_tags(prj);
-    let device = |tag: &String| {
-        let data = &prj.devices[tag];
-        let parts: Vec<Value> = data.parts.iter().map(|r| json!({ "id": r.id, "number": r.number, "count": r.count })).collect();
-        json!({ "tag": tag, "description": data.description, "parts": parts, "in_panel": in_panel.contains(tag) })
-    };
-    Value::Array(openecraft_core::unplaced::devices(prj, &Index::build(prj)).into_iter().map(device).collect())
-}
-
 fn create_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     use openecraft_core::unplaced;
     let text = |key: &str| a.str(key).unwrap_or_default().trim().to_string();
@@ -560,6 +551,23 @@ fn create_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let new = unplaced::NewDevices { tag, count, description: text("description"), part };
         Ok(json!({ "created": unplaced::create_devices(prj, &db, &new, required)? }))
     })
+}
+
+/// The devices only their record is left of, planned or forgotten: no symbol (also of an inactive
+/// option), item, enclosure, strip, plug, PLC card, cable or harness has the tag, and it is no
+/// material of the project.
+fn list_unplaced_devices(prj: &Project, _: &Args) -> Result<Value, String> {
+    let mut used: BTreeSet<&str> = prj.pages.iter().flat_map(|page| &page.symbols).map(|s| s.tag.as_str()).collect();
+    used.extend(prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.as_str()));
+    used.extend(prj.layout.enclosures.iter().flat_map(|e| e.items.iter().map(|i| i.tag.as_str()).chain([e.device_tag.as_str()])));
+    used.extend(prj.strips.keys().chain(prj.plugs.keys()).chain(prj.plc_cards.keys()).map(String::as_str));
+    used.extend(prj.cables.iter().map(|c| c.tag.as_str()).chain(prj.harnesses.iter().map(|h| h.tag.as_str())));
+    let mut left: Vec<_> = prj.devices.iter().filter(|(tag, d)| !used.contains(tag.as_str()) && !parts::is_material_device(prj, tag, d)).collect();
+    left.sort_by(|a, b| openecraft_core::model::natural_cmp(a.0, b.0));
+    let row = |(tag, d): (&String, &openecraft_core::model::DeviceData)| {
+        json!({ "tag": tag, "description": d.description, "parts": d.parts.iter().map(|r| json!({ "id": r.id, "number": r.number, "count": r.count })).collect::<Vec<_>>() })
+    };
+    Ok(left.into_iter().map(row).collect())
 }
 
 /// Page indices of a comma separated list of page names.

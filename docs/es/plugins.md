@@ -1410,8 +1410,8 @@ existente.
 1) a partir de `tag`, cuyo último número se sigue contando y conserva sus ceros iniciales, cada uno con
 `description` y el artículo principal `part`. Sin `tag` se toma el siguiente identificador libre, con las
 letras del artículo y en `structure`. Si uno de los identificadores ya existe, no se crea nada.
-`list_unplaced_devices` lista los dispositivos con datos y sin símbolo en una página (`tag`,
-`description`, `parts`, `in_panel`).
+`list_unplaced_devices` lista los dispositivos con datos, sin símbolo y sin lugar en el diseño del armario
+(`tag`, `description`, `parts`).
 
 `delete_device` acepta el identificador `tag` de un dispositivo y lo elimina de todo el
 proyecto: sus funciones en todas las páginas, sus posiciones en la disposición del armario
