@@ -127,7 +127,15 @@ fn a_protective_device_protects_at_the_rated_current_set_for_it_where_its_part_c
     assert_eq!((both(&prj), of_device(&prj, "-F1").unwrap().part.as_str()), ((Some(10.0), Some(10.0)), "P1"));
     // One current that may be the top of a range: not known.
     prj.parts[0].current = "16 A".into();
+    prj.parts[0].tech_data = "Characteristic: LSI".into();
     assert_eq!(both(&prj), (None, None));
+    // Not known whether it can be set: the larger current counts.
+    prj.parts[0].tech_data.clear();
+    for (value, counts) in [("20", 20.0), ("10", 16.0)] {
+        set(&mut prj, "-F1", CURRENT, value);
+        assert_eq!(both(&prj), (Some(counts), Some(counts)));
+        assert_eq!(problems(&prj).iter().map(|i| i.message()).collect::<Vec<_>>(), [format!("-F1: {value} A set for the device, but its part P1 states 16 A and not whether it can be set: the calculations take the larger, {counts} A")]);
+    }
     // A characteristic that is not adjustable: the part counts.
     prj.parts[0].tech_data = "Characteristic: C".into();
     assert_eq!(both(&prj), (Some(16.0), Some(16.0)));

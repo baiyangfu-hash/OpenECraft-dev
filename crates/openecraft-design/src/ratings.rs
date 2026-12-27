@@ -58,7 +58,9 @@ pub(crate) enum Conflict {
     Part { set: f32, part: String, rated: f32 },
     /// Outside the setting range of the part: the nearest end of it counts.
     Range { set: f32, part: String, low: f32, high: f32 },
-    /// The part states one current only, which may be the top of a setting range: nothing is known.
+    /// The part does not tell whether it can be set (no characteristic, no setting range): the larger current counts.
+    Larger { set: f32, part: String, rated: f32 },
+    /// The part can be set but states one current only, the top of its setting range: nothing is known.
     Unknown { set: f32, rated: f32 },
 }
 
@@ -78,7 +80,12 @@ pub(crate) fn settle(p: &Part, kind: FnKind, set: Option<f32>) -> (Option<(f32, 
             (Some((end, end)), Some(Conflict::Range { set, part, low, high }))
         }
         Some(_) => (Some((set, set)), None),
-        None if set > high || crate::protection::is_fixed(p, kind) => (Some((high, high)), Some(Conflict::Part { set, part, rated: high })),
+        None if crate::protection::is_fixed(p, kind) => (Some((high, high)), Some(Conflict::Part { set, part, rated: high })),
+        None if !crate::protection::is_adjustable(p, kind) => {
+            let larger = set.max(high);
+            (Some((larger, larger)), Some(Conflict::Larger { set, part, rated: high }))
+        }
+        None if set > high => (Some((high, high)), Some(Conflict::Part { set, part, rated: high })),
         None => (None, Some(Conflict::Unknown { set, rated: high })),
     }
 }
@@ -269,6 +276,10 @@ pub(crate) fn problems(prj: &Project) -> Vec<Issue> {
             match c {
                 Conflict::Part { set, part, rated } => {
                     out.push(crate::issue!(Severity::Warning, target(), "{}: {} A set for the device, but its part {} is rated {} A and cannot be set to that: the calculations take {} A", tag, set, part, rated, rated));
+                }
+                Conflict::Larger { set, part, rated } => {
+                    let larger = set.max(rated);
+                    out.push(crate::issue!(Severity::Warning, target(), "{}: {} A set for the device, but its part {} states {} A and not whether it can be set: the calculations take the larger, {} A", tag, set, part, rated, larger));
                 }
                 Conflict::Range { set, part, low, high } => {
                     out.push(crate::issue!(Severity::Warning, target(), "{}: {} A set for the device, outside the setting range {} - {} A of its part {}: the calculations take {} A", tag, set, low, high, part, set.clamp(low, high)));

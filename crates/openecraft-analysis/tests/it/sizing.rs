@@ -115,11 +115,11 @@ fn an_overload_device_set_far_above_its_motor_does_not_protect_it() {
     for key in ["device.current_setting", "device.rated_current"] {
         let mut k = starter("63 A", "25 - 40 A", "4.8 A", "10 mm²");
         openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F2".into()), key, "4.8").unwrap();
-        assert!(errors(&k)[0].starts_with("-F2: set to 25 A or more"), "{key}: {:?}", errors(&k));
+        assert!(errors(&k)[0].starts_with("-F2: set to 25 A, -M1 takes 4.8 A"), "{key}: {:?}", errors(&k));
     }
     assert_eq!(errors(&wide).len(), 1);
     openecraft_core::properties::set(&mut wide.prj, &openecraft_core::properties::Object::Device("-F2".into()), "device.current_setting", "20").unwrap();
-    assert!(errors(&wide)[0].starts_with("-F2: set to 20 A or more"), "{:?}", errors(&wide));
+    assert!(errors(&wide)[0].starts_with("-F2: set to 20 A, -M1 takes 4.8 A"), "{:?}", errors(&wide));
     let unknown = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.severity == Severity::Warning).map(|i| i.message()).collect::<Vec<_>>();
     let cannot = |range: &str| unknown(&starter("63 A", range, "4.8 A", "10 mm²")).iter().any(|m| m.starts_with("-F2: cannot be set to the 4.8 A of -M1"));
     assert_eq!([cannot("4 - 6 A"), cannot("5 - 8 A"), cannot("5.5 - 8 A"), cannot("6 - 9 A")], [false, false, true, false]);

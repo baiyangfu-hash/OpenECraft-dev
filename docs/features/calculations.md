@@ -42,7 +42,8 @@ device drawn as a protective device none of whose parts is one with a rated curr
 **A protective device or overload relay counts with what its part can be set to**, whatever
 is entered at the device as *Current setting* or *Rated current*: a fuse and a circuit
 breaker of characteristic B, C, D, K or Z keep the current of the part, a setting range
-limits the value to its ends, and the check says so. Where the part states one current
+limits the value to its ends, and the check says so. Where the part does not tell
+whether it can be set (no characteristic, no range), the larger of the two currents counts. Where the part states one current
 only that may be the top of a range (an electronic release, a relay) and less is entered,
 the result is *Not verified*: enter the setting range at the part, for example
 `100 - 250 A`. A relay whose range ends below the current of its motor is a warning.

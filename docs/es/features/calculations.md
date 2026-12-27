@@ -49,7 +49,8 @@ protección del que ningún artículo lo es con una corriente nominal.
 ajustar su artículo**, sea lo que sea lo indicado en el dispositivo como *Ajuste de
 corriente* o *Corriente nominal*: un fusible y un interruptor automático de característica
 B, C, D, K o Z conservan la corriente del artículo, un rango de ajuste limita el valor a sus
-extremos, y la comprobación lo dice. Si el artículo solo indica una corriente que puede ser
+extremos, y la comprobación lo dice. Si el artículo no dice si se puede ajustar (sin
+característica ni rango), cuenta la mayor de las dos corrientes. Si el artículo solo indica una corriente que puede ser
 el extremo superior de un rango (un disparador electrónico, un relé) y se indica menos, el
 resultado es *No verificado*: indique el rango de ajuste en el artículo, por ejemplo
 `100 - 250 A`. Un relé cuyo rango termina por debajo de la corriente de su motor es una

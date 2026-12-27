@@ -543,11 +543,12 @@ fn a_protective_device_without_data_is_reported_once() {
 
 #[test]
 fn the_breaker_of_a_feed_has_the_rated_current_set_for_the_device() {
-    let mut k = feeder((FnKind::Breaker1, "16 A", "Characteristic: B\nBreaking capacity: 6 kA"), "2.5 mm²", 10.0);
-    assert_eq!(faults_of(&k)[0].protection.rated, 16.0);
+    let mut k = feeder((FnKind::Breaker1, "16 - 100 A", "Characteristic: LSI\nBreaking capacity: 6 kA"), "2.5 mm²", 10.0);
+    let (rated, trip) = (faults_of(&k)[0].protection.rated, faults_of(&k)[0].trip_current);
+    assert_eq!(rated, 100.0);
     openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F1".into()), "device.rated_current", "63").unwrap();
     let f = &faults_of(&k)[0];
-    assert_eq!((f.protection.rated, f.trip_current), (63.0, 5.0 * 63.0));
+    assert!(f.protection.rated == 63.0 && (f.trip_current / trip - 0.63).abs() < 0.001, "{} {trip}", f.trip_current);
 }
 
 /// Sets a value of -F1 by hand.
@@ -565,6 +566,12 @@ const C63: &str = "Characteristic: C\nBreaking capacity: 10 kA\nLet-through ener
 
 #[test]
 fn a_breaker_that_cannot_be_set_keeps_the_current_of_its_part() {
+    // Without a characteristic C is assumed, and it is not known whether the breaker can be set.
+    let mut k = feeder((FnKind::Breaker1, "63 A", C63.split_once('\n').unwrap().1), "2.5 mm²", 60.0);
+    let was = currents(&k);
+    by_hand(&mut k, "device.rated_current", "10");
+    assert_eq!(currents(&k), was);
+    assert!(messages(&k).iter().any(|m| m.ends_with("states 63 A and not whether it can be set: the calculations take the larger, 63 A")));
     let mut k = feeder((FnKind::Breaker1, "63 A", C63), "2.5 mm²", 60.0);
     k.part("-E1", FnKind::Heater, "1 2", |p| (p.current, p.voltage) = ("8 A".into(), "230 V AC".into()));
     let errors = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.severity == Severity::Error).map(|i| i.message()).collect::<Vec<_>>();

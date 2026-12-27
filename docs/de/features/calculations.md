@@ -46,7 +46,8 @@ gezeichnetes Gerät, von dem kein Artikel eines mit einem Bemessungsstrom ist.
 einstellen lässt**, was auch immer am Gerät als *Stromeinstellung* oder *Bemessungsstrom*
 eingetragen ist: Eine Sicherung und ein Leitungsschutzschalter der Charakteristik B, C, D,
 K oder Z behalten den Strom des Artikels, ein Einstellbereich begrenzt den Wert auf seine
-Enden, und die Prüfung sagt es. Nennt der Artikel nur einen Strom, der das obere Ende eines
+Enden, und die Prüfung sagt es. Sagt der Artikel nicht, ob er sich einstellen lässt
+(keine Charakteristik, kein Bereich), zählt der größere der beiden Ströme. Nennt der Artikel nur einen Strom, der das obere Ende eines
 Bereichs sein kann (ein elektronischer Auslöser, ein Relais), und ist weniger eingetragen,
 ist das Ergebnis *Nicht nachgewiesen*: Den Einstellbereich am Artikel eintragen, zum
 Beispiel `100 - 250 A`. Ein Relais, dessen Bereich unter dem Strom seines Motors endet, ist

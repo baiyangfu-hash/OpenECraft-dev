@@ -48,7 +48,8 @@ n'en est un avec un courant assigné.
 peut être réglé**, quoi que l'appareil indique comme *Réglage du courant* ou *Courant
 assigné* : un fusible et un disjoncteur de caractéristique B, C, D, K ou Z gardent le
 courant de l'article, une plage de réglage limite la valeur à ses extrémités, et le
-contrôle le dit. Lorsque l'article n'indique qu'un courant qui peut être le haut d'une
+contrôle le dit. Lorsque l'article ne dit pas s'il est réglable (ni caractéristique, ni
+plage), le plus grand des deux courants compte. Lorsque l'article n'indique qu'un courant qui peut être le haut d'une
 plage (un déclencheur électronique, un relais) et que l'appareil indique moins, le résultat
 est *Non vérifié* : saisir la plage de réglage dans l'article, par exemple `100 - 250 A`.
 Un relais dont la plage finit en dessous du courant de son moteur est un avertissement. Les
