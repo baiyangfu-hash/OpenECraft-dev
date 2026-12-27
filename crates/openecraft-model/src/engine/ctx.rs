@@ -320,7 +320,7 @@ pub(super) fn no_number<'a>(ops: impl IntoIterator<Item = &'a TypedOp>) -> Optio
 /// Why a step that gives `object` on `page` ([`no_number`]) a value that is not a number is refused; `pages` hold them.
 pub(super) fn no_number_message<'a>(pages: impl IntoIterator<Item = &'a Page>, (page, object): (u64, u64)) -> String {
     let pg = pages.into_iter().find(|pg| pg.id == page);
-    let name = pg.map(crate::structure::page_full_name).unwrap_or_default();
+    let name = pg.map(Page::full_name).unwrap_or_default();
     if object == PROJECT {
         return openecraft_i18n::tr_fmt!("The change gives page {} a value that is not a number", name);
     }
