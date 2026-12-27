@@ -238,6 +238,25 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
     assert_eq!(conditions.iter().map(|c| c.field.as_str()).collect::<Vec<_>>(), ["prop:user.plant", "prop:user.hall_code", "user.hall"]);
 }
 
+/// A translation is found by its text, so it follows the text that names the property.
+#[test]
+fn rename_keeps_the_translations_of_the_texts_and_the_stamp() {
+    let mut prj = project();
+    define(&mut prj, user("user.hall", ObjectClass::Project)).unwrap();
+    let id = Schema::of(&prj).by_name("user.hall").unwrap().id;
+    prj.languages.targets = vec!["de".into()];
+    prj.languages.set("Hall {prop:user.hall}", "de", "Halle {prop:user.hall}");
+    prj.languages.set("Hall", "de", "Halle");
+    prj.languages.add_keep("ACME {prop:user.hall}");
+    prj.forms.stamp.draft = "Draft {prop:user.hall}".into();
+    rename(&mut prj, id, "user.plant").unwrap();
+    assert_eq!(prj.languages.translate("Hall {prop:user.plant}", "de"), "Halle {prop:user.plant}");
+    assert_eq!(prj.languages.translate("Hall", "de"), "Halle");
+    assert_eq!(prj.languages.dictionary.len(), 2);
+    assert!(prj.languages.keeps("ACME {prop:user.plant}"));
+    assert_eq!(prj.forms.stamp.draft, "Draft {prop:user.plant}");
+}
+
 #[test]
 fn a_short_name_that_means_another_property_stays_in_the_placeholders() {
     let mut prj = project();
@@ -273,6 +292,37 @@ fn rename_follows_into_the_formats_of_view_definitions() {
     let formats: Vec<&str> = prj.forms.view_defs[0].formats().map(String::as_str).collect();
     // `colour` alone is the built-in colour of a device there.
     assert_eq!(formats, ["user.colour <> \"\"", "user.colour", "device.tag & \" \" & user.colour", "user.colour", "user.colour -- the code", "device.tag", "user.colour"]);
+}
+
+#[test]
+fn rename_follows_into_the_comparison_schemes() {
+    use crate::model::comparison::{Compared, ComparisonScheme, KindRule, MatchKey};
+    let mut prj = project();
+    define(&mut prj, user("user.asset_code", ObjectClass::Device)).unwrap();
+    let id = Schema::of(&prj).by_name("user.asset_code").unwrap().id;
+    let key = |format: &str| MatchKey { format: format.into(), within: false };
+    let device = KindRule {
+        kind: Compared::Device,
+        keys: vec![key("device.tag"), key("\"user.asset_code \" & user.asset_code"), key("asset_code & device.tag")],
+        properties: vec!["device.tag".into(), "user.asset_code".into(), "user.asset_code[2]".into(), "user.asset_code_other".into()],
+        added_removed: true,
+    };
+    let scheme = ComparisonScheme { name: "assets".into(), kinds: vec![ComparisonScheme::standard().kinds[0].clone(), device], settings: true };
+    prj.comparison_schemes = vec![ComparisonScheme::standard(), scheme.clone()];
+    // The same scheme in two standards, one that no list names.
+    prj.standards.order = vec!["acme".into()];
+    for standard in ["acme", "other"] {
+        prj.standards.libraries.entry(standard.into()).or_default().comparison_scheme = vec![scheme.clone()];
+    }
+    rename(&mut prj, id, "user.asset_no").unwrap();
+    assert_eq!(prj.comparison_schemes[0], ComparisonScheme::standard());
+    let renamed = &prj.comparison_schemes[1];
+    assert_eq!(renamed.kinds[0], scheme.kinds[0]);
+    assert_eq!(renamed.kinds[1].keys, [key("device.tag"), key("\"user.asset_code \" & user.asset_no"), key("asset_no & device.tag")]);
+    assert_eq!(renamed.kinds[1].properties, ["device.tag", "user.asset_no", "user.asset_no[2]", "user.asset_code_other"]);
+    for standard in ["acme", "other"] {
+        assert_eq!(&prj.standards.libraries[standard].comparison_scheme[0], renamed, "{standard}");
+    }
 }
 
 #[test]
