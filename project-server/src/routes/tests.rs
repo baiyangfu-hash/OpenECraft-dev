@@ -65,7 +65,7 @@ fn state(token: Option<&str>, web: bool) -> AppState {
 
 fn state_of(store: Store, token: Option<&str>, web: bool) -> AppState {
     let server = Server { store, sessions: Sessions::default(), users: Users::default(), access: AccessFile::in_memory(Default::default()), throttle: Throttle::default(), views: Views::default() };
-    AppState { server: Arc::new(Mutex::new(server)), token: token.map(String::from), web, legal: Arc::new(legal()), cloudflare: None, trusted_proxies: Default::default() }
+    AppState { server: Arc::new(Mutex::new(server)), projects: Default::default(), token: token.map(String::from), web, legal: Arc::new(legal()), cloudflare: None, trusted_proxies: Default::default() }
 }
 
 async fn call(app: &Router, method: &str, uri: &str, token: Option<&str>, body: String) -> (StatusCode, String) {
@@ -420,7 +420,7 @@ async fn directory_sign_in() {
     };
     server.access.config.directories.push(corp);
     server.users.set_admin("root", "root-password").unwrap();
-    let app = router(AppState { server: Arc::new(Mutex::new(server)), token: None, web: false, legal: Arc::default(), cloudflare: None, trusted_proxies: Default::default() });
+    let app = router(AppState { server: Arc::new(Mutex::new(server)), projects: Default::default(), token: None, web: false, legal: Arc::default(), cloudflare: None, trusted_proxies: Default::default() });
     // A directory alone makes the server private.
     let (s, _) = call(&app, "GET", "/api/v1/projects", None, String::new()).await;
     assert_eq!(s, StatusCode::UNAUTHORIZED);
@@ -837,7 +837,7 @@ async fn current_account_does_not_renew_tokens_and_rejects_expired_sessions() {
     let mut users = Users::default();
     users.accounts = accounts.clone();
     let server = Server { store: Store::in_memory(), sessions: Sessions::default(), users, access: AccessFile::in_memory(Default::default()), throttle: Throttle::default(), views: Views::default() };
-    let state = AppState { server: Arc::new(Mutex::new(server)), token: Some(TOKEN.into()), web: false, legal: Arc::default(), cloudflare: None, trusted_proxies: Default::default() };
+    let state = AppState { server: Arc::new(Mutex::new(server)), projects: Default::default(), token: Some(TOKEN.into()), web: false, legal: Arc::default(), cloudflare: None, trusted_proxies: Default::default() };
     let app = router(state.clone());
     for _ in 0..2 {
         let request = Request::builder().uri("/api/v1/session").header(header::AUTHORIZATION, format!("Bearer {token}")).body(Body::empty()).unwrap();
@@ -1745,4 +1745,214 @@ async fn names_of_failed_sign_ins_cannot_forge_log_lines() {
     let req = LoginRequest { user: "x\n[INFO] forged-login".into(), password: "guess".into(), ..Default::default() };
     assert_eq!(error(&app, "POST", "/api/v1/login", &req).await.0, StatusCode::UNAUTHORIZED);
     assert_eq!(lines(), [r"failed sign-in of 'x\n[INFO] forged-login'"]);
+}
+
+/// Holds a write of a project where the tests want it.
+struct Held {
+    reached: tokio::sync::mpsc::UnboundedReceiver<()>,
+    open: std::sync::mpsc::Sender<()>,
+}
+
+/// The next write (or look at a skipped project) stops at `point` until [`Held::go`].
+fn hold(state: &AppState, point: crate::store::writing::Point) -> Held {
+    let (reach, reached) = tokio::sync::mpsc::unbounded_channel();
+    let (open, wait) = std::sync::mpsc::channel::<()>();
+    let wait = Mutex::new(Some(wait));
+    state.server.lock().unwrap().store.gate = Some(Arc::new(move |at| {
+        if at == point {
+            // Only the first one stops; the others pass meanwhile.
+            let first = wait.lock().unwrap().take();
+            if let Some(wait) = first {
+                let _ = reach.send(());
+                let _ = wait.recv_timeout(std::time::Duration::from_secs(30));
+            }
+        }
+    }));
+    Held { reached, open }
+}
+
+impl Held {
+    async fn there(&mut self) {
+        tokio::time::timeout(std::time::Duration::from_secs(20), self.reached.recv()).await.expect("the write does not begin").unwrap();
+    }
+    fn go(&self) {
+        self.open.send(()).unwrap();
+    }
+}
+
+/// Whether `request` is still waiting after a moment.
+async fn waits<T>(request: &mut tokio::task::JoinHandle<T>) -> bool {
+    tokio::time::timeout(std::time::Duration::from_millis(100), request).await.is_err()
+}
+
+/// A server on the disk with the projects X and Y, and a session on each.
+async fn two_projects(name: &str) -> (std::path::PathBuf, AppState, Router, Opened, Opened) {
+    let dir = std::env::temp_dir().join(format!("openecraft-locks-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let state = state_of(Store::open(&dir).unwrap(), None, false);
+    let app = router(state.clone());
+    let mut opened = Vec::new();
+    for project in ["X", "Y"] {
+        opened.push(ok::<Opened>(&app, "POST", "/api/v1/projects", &CreateRequest { name: project.into(), user: "anna".into(), project: two_pages() }).await);
+    }
+    let y = opened.pop().unwrap();
+    (dir, state, app, opened.pop().unwrap(), y)
+}
+
+/// The save of the project of `opened` with its page `page` named `text`.
+fn page_save(opened: &Opened, page: usize, text: &str) -> SaveRequest {
+    let mut project = opened.snapshot.project.clone();
+    project.pages[page].description = text.into();
+    SaveRequest { session: opened.session.clone(), project, base_revision: opened.snapshot.revision, strict: true, ..Default::default() }
+}
+
+fn put_save(app: &Router, project: &str, save: SaveRequest) -> tokio::task::JoinHandle<(StatusCode, String)> {
+    let (app, uri) = (app.clone(), format!("/api/v1/projects/{project}"));
+    tokio::spawn(async move { call(&app, "PUT", &uri, None, serde_json::to_string(&save).unwrap()).await })
+}
+
+/// The revision of the project and the descriptions of its pages, in memory and on the disk.
+fn both_states(state: &AppState, dir: &std::path::Path, project: &str) -> [(u64, Vec<String>); 2] {
+    let of = |store: &Store| store.get(project).map(|e| (e.revision, e.project.pages.iter().map(|p| p.description.clone()).collect())).unwrap();
+    [of(&state.server.lock().unwrap().store), of(&Store::open(dir).unwrap())]
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_slow_save_of_one_project_does_not_hold_up_the_others() {
+    let (dir, state, app, x, y) = two_projects("others").await;
+    let mut held = hold(&state, crate::store::writing::Point::Before);
+    let mut slow = put_save(&app, "X", page_save(&x, 0, "Slow"));
+    held.there().await;
+    // The list, the project Y in every way, and what X was before.
+    let list: Vec<ProjectSummary> = ok(&app, "GET", "/api/v1/projects", &()).await;
+    assert_eq!(list.len(), 2);
+    let ben: Opened = ok(&app, "POST", "/api/v1/projects/Y/open", &OpenRequest { user: "ben".into() }).await;
+    let lock = LockRequest { session: ben.session.clone(), targets: vec![Target::Page(y.snapshot.project.pages[1].id)] };
+    let _: Status = ok(&app, "POST", "/api/v1/projects/Y/lock", &lock).await;
+    let saved: Snapshot = ok(&app, "PUT", "/api/v1/projects/Y", &page_save(&y, 0, "Quick")).await;
+    assert_eq!(saved.revision, 2);
+    let status: Status = ok(&app, "POST", "/api/v1/projects/X/status", &x.session).await;
+    assert_eq!(status.revision, 1);
+    assert!(waits(&mut slow).await);
+    held.go();
+    assert_eq!(slow.await.unwrap().0, StatusCode::OK);
+    let [memory, disk] = both_states(&state, &dir, "X");
+    assert!(memory == disk && memory.0 == 2 && memory.1[0] == "Slow");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_second_save_and_a_page_lock_wait_for_the_save_of_their_project() {
+    let (dir, state, app, x, _) = two_projects("second").await;
+    let ben: Opened = ok(&app, "POST", "/api/v1/projects/X/open", &OpenRequest { user: "ben".into() }).await;
+    let mut held = hold(&state, crate::store::writing::Point::Before);
+    let first = put_save(&app, "X", page_save(&x, 0, "Anna"));
+    held.there().await;
+    // In another letter case it is the same project.
+    let mut second = put_save(&app, "x", page_save(&ben, 1, "Ben"));
+    assert!(waits(&mut second).await);
+    let (uri, page) = ("/api/v1/projects/X/lock", x.snapshot.project.pages[0].id);
+    let (router, body) = (app.clone(), serde_json::to_string(&LockRequest { session: ben.session.clone(), targets: vec![Target::Page(page)] }).unwrap());
+    let mut lock = tokio::spawn(async move { call(&router, "POST", uri, None, body).await });
+    assert!(waits(&mut lock).await);
+    held.go();
+    assert_eq!((first.await.unwrap().0, second.await.unwrap().0), (StatusCode::OK, StatusCode::OK));
+    // The first save locked its page for its session, before the other asked.
+    assert_eq!(lock.await.unwrap().0, StatusCode::CONFLICT);
+    let [memory, disk] = both_states(&state, &dir, "X");
+    assert_eq!(memory, (3, vec!["Anna".to_string(), "Ben".to_string()]));
+    assert_eq!(memory, disk);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_save_whose_client_goes_away_is_finished() {
+    let (dir, state, app, x, _) = two_projects("gone").await;
+    for (point, revision) in [(crate::store::writing::Point::Before, 2), (crate::store::writing::Point::Made, 3)] {
+        let mut held = hold(&state, point);
+        let mut save = page_save(&x, 0, &format!("{point:?}"));
+        save.base_revision = revision - 1;
+        let request = put_save(&app, "X", save);
+        held.there().await;
+        request.abort();
+        assert!(request.await.unwrap_err().is_cancelled());
+        held.go();
+        assert!(state.projects.finish(std::time::Duration::from_secs(20)).await.is_empty());
+        let [memory, disk] = both_states(&state, &dir, "X");
+        assert_eq!(memory, disk);
+        assert_eq!((memory.0, memory.1[0].as_str()), (revision, format!("{point:?}").as_str()));
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_save_that_is_broken_off_leaves_the_project_as_its_files_are() {
+    use crate::store::writing::Point;
+    let (dir, state, app, x, _) = two_projects("broken").await;
+    let before = x.snapshot.project.pages[0].description.clone();
+    for (point, revision, text) in [(Point::Before, 1, before.as_str()), (Point::Made, 2, "Made")] {
+        state.server.lock().unwrap().store.gate = Some(Arc::new(move |at| assert!(at != point, "broken off")));
+        let (code, body) = put_save(&app, "X", page_save(&x, 0, "Made")).await.unwrap();
+        state.server.lock().unwrap().store.gate = None;
+        assert!(code == StatusCode::INTERNAL_SERVER_ERROR && body.contains("load it again"), "{body}");
+        let [memory, disk] = both_states(&state, &dir, "X");
+        assert_eq!(memory, disk, "{point:?}");
+        assert_eq!((memory.0, memory.1[0].as_str()), (revision, text), "{point:?}");
+    }
+    let mut next = page_save(&x, 1, "Next");
+    next.project.pages[0].description = "Made".into();
+    next.base_revision = 2;
+    assert_eq!(put_save(&app, "X", next).await.unwrap().0, StatusCode::OK);
+    assert_eq!(both_states(&state, &dir, "X")[1], (3, vec!["Made".to_string(), "Next".to_string()]));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_name_is_created_once_and_a_project_is_not_deleted_while_it_is_saved() {
+    let (dir, state, app, x, _) = two_projects("names").await;
+    let mut held = hold(&state, crate::store::writing::Point::Before);
+    let create = |name: &str| {
+        let (app, body) = (app.clone(), serde_json::to_string(&CreateRequest { name: name.into(), user: "anna".into(), project: two_pages() }).unwrap());
+        tokio::spawn(async move { call(&app, "POST", "/api/v1/projects", None, body).await })
+    };
+    let first = create("Plant");
+    held.there().await;
+    let mut second = create("PLANT");
+    assert!(waits(&mut second).await);
+    held.go();
+    assert_eq!((first.await.unwrap().0, second.await.unwrap().0), (StatusCode::CREATED, StatusCode::CONFLICT));
+    // Properties are saved without a session.
+    let _: Status = ok(&app, "POST", "/api/v1/projects/X/close", &x.session).await;
+    let mut held = hold(&state, crate::store::writing::Point::Made);
+    let update = PropertiesUpdate { user: "anna".into(), revision: 1, info: openecraft_core::model::ProjectInfo { name: "Changed".into(), ..Default::default() } };
+    let (router, body) = (app.clone(), serde_json::to_string(&update).unwrap());
+    let save = tokio::spawn(async move { call(&router, "PUT", "/api/v1/projects/X/properties", None, body).await });
+    held.there().await;
+    let router = app.clone();
+    let mut delete = tokio::spawn(async move { call(&router, "DELETE", "/api/v1/projects/X", None, String::new()).await });
+    assert!(waits(&mut delete).await);
+    held.go();
+    let (saved, deleted) = (save.await.unwrap(), delete.await.unwrap());
+    assert_eq!((saved.0, deleted.0), (StatusCode::OK, StatusCode::NO_CONTENT), "{} {}", saved.1, deleted.1);
+    assert!(!dir.join("X").exists() && Store::open(&dir).unwrap().get("X").is_none());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_skipped_project_that_loads_slowly_holds_nobody_up() {
+    let dir = std::env::temp_dir().join(format!("openecraft-locks-skipped-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("Broken.oec"), "{").unwrap();
+    let state = state_of(Store::open(&dir).unwrap(), None, false);
+    let app = router(state.clone());
+    let mut held = hold(&state, crate::store::writing::Point::Look);
+    let due = state.server.lock().unwrap().store.due_skipped(Instant::now() + std::time::Duration::from_secs(60));
+    due.into_iter().for_each(|due| look_again(&state, due));
+    held.there().await;
+    let _: Opened = ok(&app, "POST", "/api/v1/projects", &CreateRequest { name: "Y".into(), user: "anna".into(), project: two_pages() }).await;
+    held.go();
+    assert!(state.projects.finish(std::time::Duration::from_secs(20)).await.is_empty());
+    assert!(state.server.lock().unwrap().store.skipped().contains_key("Broken"));
+    let _ = std::fs::remove_dir_all(dir);
 }
