@@ -3337,3 +3337,10 @@ z of the foot of the rod in the floor plan of the building, mm	z des Fußes der 
 {}: the program to run is missing	{}: das auszuführende Programm fehlt	{} : le programme à exécuter manque	{}: falta el programa que se ejecuta
 {}: {} is none of 60, 75 and 90 °C	{}: {} ist keiner der Werte 60, 75 und 90 °C	{} : {} n'est aucune des valeurs 60, 75 et 90 °C	{}: {} no es ninguno de los valores 60, 75 y 90 °C
 {}: {} is too large	{}: {} ist zu groß	{} : {} est trop grand	{}: {} es demasiado grande
+Copper bar, flat pattern (DXF)	Kupferschiene, Abwicklung (DXF)	Barre de cuivre, développé (DXF)	Pletina de cobre, desarrollo (DXF)
+All copper bars, flat patterns (DXF, ZIP)	Alle Kupferschienen, Abwicklungen (DXF, ZIP)	Toutes les barres de cuivre, développés (DXF, ZIP)	Todas las pletinas de cobre, desarrollos (DXF, ZIP)
+Name or id of the copper bar (default: the only one of the project)	Name oder ID der Kupferschiene (Standard: die einzige des Projekts)	Nom ou id de la barre de cuivre (par défaut : la seule du projet)	Nombre o id de la pletina de cobre (por defecto: la única del proyecto)
+The project has no copper bars	Das Projekt hat keine Kupferschienen	Le projet n'a pas de barres de cuivre	El proyecto no tiene pletinas de cobre
+The project has several copper bars: name one or export them all	Das Projekt hat mehrere Kupferschienen: eine nennen oder alle exportieren	Le projet a plusieurs barres de cuivre : en nommer une ou les exporter toutes	El proyecto tiene varias pletinas de cobre: indicar una o exportarlas todas
+Several copper bars are named {}: use the id	Mehrere Kupferschienen heißen {}: die ID verwenden	Plusieurs barres de cuivre s'appellent {} : utiliser l'id	Varias pletinas de cobre se llaman {}: usar el id
+{} has no copper bars	{} hat keine Kupferschienen	{} n'a pas de barres de cuivre	{} no tiene pletinas de cobre
