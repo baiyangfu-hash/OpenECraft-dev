@@ -439,13 +439,13 @@ fn a_module_that_reads_connections_alone_is_asked_after_a_wire_was_deleted_and_n
     p.add(&plugin("wired", transport), Origin::External("wired".into())).unwrap();
     let check = p.checks().find(|c| c.name == "wired").unwrap().clone();
     let (mut prj, mut cache) = (demo_project(), QueryDb::default());
+    let (page, sym) = super::super::tests::loose_symbol(&mut prj);
     let mut ask = |prj: &Project| {
         let an = cache.analyse(prj);
         assert_eq!(cache.checks_mut().issues(&check, prj, &an).unwrap().len(), 1);
         asked(&log, "check")
     };
     assert_eq!(ask(&prj), 1);
-    let (page, sym) = super::super::tests::loose_symbol(&prj);
     prj.pages[page].symbols[sym].pos.x += 1.0;
     assert_eq!(ask(&prj), 1);
     let an = QueryDb::default().analyse(&prj);
