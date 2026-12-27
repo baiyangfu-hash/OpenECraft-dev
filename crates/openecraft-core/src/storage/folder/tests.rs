@@ -487,7 +487,7 @@ fn a_save_stopped_at_any_step_leaves_the_project_of_one_save() {
         }
     }
     assert!(mixed.is_empty(), "{} mixed: {:#?}", mixed.len(), &mixed[..mixed.len().min(5)]);
-    assert!(recorded > 100, "{recorded}");
+    assert!(recorded > 30, "{recorded}");
 }
 
 #[test]

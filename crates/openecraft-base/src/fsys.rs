@@ -418,13 +418,12 @@ fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::f
     if old.is_some() {
         std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
     }
-    let mut file = match options.open(&tmp) {
-        Ok(file) => file,
+    // Closed before it is renamed.
+    let kept = match options.open(&tmp) {
+        Ok(mut file) => io::Write::write_all(&mut file, bytes).map(|()| old.as_ref().map_or(Ok(()), |old| own(&file, old))),
         Err(e) if old.is_some() && matches!(e.kind(), ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem) => return write_in_place(path, bytes),
         Err(e) => return Err(e),
     };
-    let kept = io::Write::write_all(&mut file, bytes).map(|()| old.as_ref().map_or(Ok(()), |old| own(&file, old)));
-    drop(file);
     let kept = match kept.and_then(|kept| Native.flush(&tmp).map(|()| kept)) {
         Ok(kept) => kept,
         Err(e) => {

@@ -361,7 +361,7 @@ pub fn write_new(path: &std::path::Path, prj: &Project, opts: &archive::ArchiveO
     if ext.eq_ignore_ascii_case(archive::ARCHIVE_EXT) {
         return ArchiveStore::write(path, prj, opts, if opts.pdf.is_some() { reports.to_vec() } else { Vec::new() }).map(|_| ());
     }
-    crate::fsys::save_file(path, prj.checked_json()?.as_bytes()).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
+    archive::write_file(path, prj.checked_json()?.as_bytes())
 }
 
 /// The project a file or folder dropped onto the window opens: a project file

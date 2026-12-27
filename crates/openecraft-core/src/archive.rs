@@ -139,6 +139,11 @@ fn keep_bytes_in(fs: &dyn crate::fsys::FileSystem, path: &std::path::Path, bytes
     Ok(backup)
 }
 
+/// Writes the project file or archive `path` as a whole ([`crate::fsys::save_file`]).
+pub fn write_file(path: &std::path::Path, bytes: &[u8]) -> Result<(), String> {
+    crate::fsys::save_file(path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
+}
+
 /// The error `error` of the project file `path` that cannot be read, with the copies of unsaved content beside it.
 pub fn with_copies(path: &std::path::Path, error: String) -> String {
     let copies: Vec<String> = crate::fsys::unsaved_copies(path).iter().map(|copy| copy.display().to_string()).collect();
