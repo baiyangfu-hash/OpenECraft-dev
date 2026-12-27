@@ -5,6 +5,18 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.8] - 2026-12-27
 
+- **PLC rack table and properties (F10.1):** the PLC pane shows the cards of a rack in its
+  manual order with slot, type designation, card name and roles; a card moves up or down and the
+  slots are numbered from a first slot by an increment, one undo step each. The properties of a
+  PLC device have a PLC tab with its PLC box (station, rack, slot, card name), its structure data
+  and its subdevices. The new report "PLC racks" lists the cards of every rack in table order,
+  and `set_plc_card` takes the card name (`description`).
+- **A company's own symbols in a standard:** a standard of the project can hold symbols, also in place of a shipped one: `coil` of the company's standard is then drawn on every page that places a coil, on the screen and in exports, and the wires stay connected. A symbol with other connection points than the one it replaces is refused, and the message names them. One with another function, bridges, internal points, fluid ports or directions is taken, and the answer and the check of the standards say so, since the nets can differ then. Pages copied into another project bring the symbols only a standard holds.
+- **Choices without their item are reported:** when the file of a check scheme, revision style, numbering scheme or property arrangement was deleted from a standard by hand and the project still uses it, the check of the standards warns of it.
+- **Merging a branch keeps standards and choices together:** when the project changed its standards while a branch chose or placed something by them, the merge moves the choice to the item of the same name that is left and places the symbols by the arrangement that applies now. Before, a check scheme could be left without its item, and the checks it switches off ran again.
+- **Texts of another arrangement are reported:** the check of the standards names property arrangements whose symbols show other texts than the arrangement places. The answers of the commands that change standards name the pages, and which of them are released and keep their texts.
+- **Standards in more places:** renaming a layer and converting old text heights now include the property arrangements of the standards, and renaming a layer their page templates. A loaded property library leaves out arrangements that a standard replaces. A sync that renames an arrangement works for old projects that name it by its text.
+- **Sizes set in the panel stay:** a text changed or added under **Property placement** at a symbol with an arrangement is kept when the arrangement is placed again. Before, it was overwritten.
 - **Simulation of large projects:** the voltages and currents of a project whose potentials run over
   thousands of pages are found in a fraction of the time and memory: the reports of the simulation took
   over a minute each on 1,000 pages and now take about a second. The values are the same, to their rounding.
