@@ -200,6 +200,7 @@ Ampere	Ampere	Ampère	Amperio
 Ampere-hour meter	Amperestundenzähler	Compteur d'ampères-heures	Contador de amperios-hora
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Eine ID des Clients {}, der keine Datei {} hat ({} IDs dieses Clients in den Dateien)	Un ID du client {}, qui n'a pas de fichier {} ({} ID de ce client dans les fichiers)	Un ID del cliente {}, que no tiene archivo {} ({} ID de este cliente en los archivos)
 An address expected instead of {}	Statt {} wird eine Adresse erwartet	Une adresse est attendue à la place de {}	Se espera una dirección en lugar de {}
+An enclosure named {} already exists	Ein Gehäuse mit dem Namen {} existiert bereits	Une armoire nommée {} existe déjà	Ya existe un armario llamado {}
 An enclosure or panel item shows a tag other than the name of its device	Ein Gehäuse oder Aufbauelement zeigt ein anderes Kennzeichen als der Name seines Betriebsmittels	Une enveloppe ou un élément d'implantation affiche un repère autre que le nom de son appareil	Una envolvente o un elemento de montaje muestra una designación distinta del nombre de su aparato
 An escape route has at least two points	Ein Rettungsweg hat mindestens zwei Punkte	Un chemin d'évacuation a au moins deux points	Una ruta de evacuación tiene al menos dos puntos
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Ein Rettungsweg ist {} bis {} mm breit; ein breiterer ist ein Antipanikbereich oder mehrere Wege	Un chemin d'évacuation mesure de {} à {} mm de large ; un plus large est une zone antipanique ou plusieurs chemins	Una ruta de evacuación mide de {} a {} mm de ancho; una más ancha es una zona antipánico o varias rutas
@@ -813,6 +814,7 @@ Doors and windows go into walls	Türen und Fenster kommen in Wände	Les portes e
 Double socket outlet with PE	Doppelsteckdose mit Schutzkontakt	Prise double avec terre	Toma doble con tierra
 Downstream	Nachgeschaltet	Aval	Aguas abajo
 Downward shift of the connection point designations	Abwärtsverschiebung der Anschlussbezeichnungen	Décalage vers le bas des désignations de connexion	Desplazamiento hacia abajo de las designaciones de conexión
+Downwards	Nach unten	Vers le bas	Hacia abajo
 Drag chain	Energiekette	Chaîne porte-câbles	Cadena portacables
 Drawing number	Zeichnungsnummer	Numéro de plan	Número de plano
 Drill	Bohrer	Foret	Broca
@@ -903,6 +905,7 @@ Energy meter 3-phase, transformer-operated	Energiezähler 3-phasig, Wandlermessu
 Energy meter, transformer-operated	Energiezähler, Wandlermessung	Compteur d'énergie sur transformateurs	Contador de energía con transformadores
 Engineered	Projektiert	Étudiée	Diseñado
 Engineering unit	Physikalische Einheit	Unité physique	Unidad física
+Enter a name	Einen Namen eingeben	Saisissez un nom	Introduzca un nombre
 Entire project without reports	Gesamtes Projekt ohne Auswertungen	Projet entier sans rapports	Proyecto completo sin informes
 Entries in the list of recent projects	Einträge in der Liste der zuletzt verwendeten Projekte	Entrées de la liste des projets récents	Entradas de la lista de proyectos recientes
 Environment	Umgebung	Environnement	Entorno
@@ -3346,6 +3349,8 @@ Timer relay coil, on-delay	Spule Zeitrelais, anzugsverzögert	Bobine de relais t
 Title block {} comes from standard {}, further down the list than {}	Schriftfeld {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le cartouche {} vient de la norme {}, plus bas dans la liste que {}	El cajetín {} viene de la norma {}, más abajo en la lista que {}
 Title blocks and report forms	Schriftfelder und Auswertungsformulare	Cartouches et formulaires de rapports	Cajetines y formularios de informes
 To order	Zu bestellen	À commander	A pedir
+To the left	Nach links	Vers la gauche	Hacia la izquierda
+To the right	Nach rechts	Vers la droite	Hacia la derecha
 Tonne	Tonne	Tonne	Tonelada
 Too warm: {}	Zu warm: {}	Trop chaud : {}	Demasiado caliente: {}
 Total length (m)	Gesamtlänge (m)	Longueur totale (m)	Longitud total (m)
@@ -3463,6 +3468,7 @@ Unterminated symbol record	Unvollständiger Symboldatensatz	Enregistrement de sy
 Unused connection points	Nicht belegte Anschlusspunkte	Points de connexion non utilisés	Puntos de conexión no utilizados
 Upper limit of the setting range	Obergrenze des Einstellbereichs	Limite supérieure de la plage de réglage	Límite superior del rango de ajuste
 Upstream	Vorgeschaltet	Amont	Aguas arriba
+Upwards	Nach oben	Vers le haut	Hacia arriba
 Use drawn wire targets	Gezeichnete Drahtziele verwenden	Utiliser les destinations des fils dessinés	Usar los destinos de los hilos dibujados
 User defined	Benutzerdefiniert	Défini par l'utilisateur	Definido por el usuario
 User symbols	Benutzersymbole	Symboles utilisateur	Símbolos de usuario

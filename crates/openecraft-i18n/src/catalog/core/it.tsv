@@ -122,6 +122,7 @@ Ampere	Ampere
 Ampere-hour meter	Contatore di amperora
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Un ID del client {}, che non ha un file {} ({} ID di questo client nei file)
 An address expected instead of {}	È atteso un indirizzo al posto di {}
+An enclosure named {} already exists	Esiste già un armadio di nome {}
 An enclosure or panel item shows a tag other than the name of its device	Un armadio o elemento del layout mostra una sigla diversa dal nome del suo dispositivo
 An escape route has at least two points	Una via di fuga ha almeno due punti
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Una via di fuga è larga da {} a {} mm; una più larga è un'area antipanico o più vie
@@ -594,6 +595,7 @@ Door leaf {} (front view)	Anta {} (vista frontale)
 Double socket outlet with PE	Presa doppia con contatto di terra
 Downstream	A valle
 Downward shift of the connection point designations	Spostamento delle designazioni dei punti di connessione verso il basso
+Downwards	Verso il basso
 Drag chain	Catena portacavi
 Drawing number	Numero disegno
 Drill	Punta
@@ -2466,6 +2468,8 @@ Timer relay coil, on-delay	Bobina relè temporizzato, ritardata all'eccitazione
 Title block {} comes from standard {}, further down the list than {}	Il cartiglio {} viene dalla norma {}, più in basso nell'elenco di {}
 Title blocks and report forms	Cartigli e moduli di report
 To order	Da ordinare
+To the left	Verso sinistra
+To the right	Verso destra
 Tonne	Tonnellata
 Total length (m)	Lunghezza totale (m)
 Total length (mm)	Lunghezza totale (mm)
@@ -2555,6 +2559,7 @@ Unknown variable {}	Variabile sconosciuta {}
 Unused connection points	Punti di connessione non utilizzati
 Upper limit of the setting range	Limite superiore del campo di regolazione
 Upstream	A monte
+Upwards	Verso l'alto
 User defined	Definito dall'utente
 User symbols	Simboli utente
 Utilisation (%)	Utilizzo (%)
