@@ -46,8 +46,8 @@ master (offered, or applied automatically), stay **pinned at its revision**, or 
    (the master is newer) is never overwritten. It writes another folder, so it is no undo step of the project.
 4. **PR 3 as built** (`store::library_send`). A new item is sent only when named: a project holds items that are of no
    use to others, and no undo takes them out of the master. The tool lists unless `dry_run` is `false`. An item changed
-   on both sides is never written, also when named; taking the master's and undoing it makes the project's the newer
-   one. The sender holds `journal/library.lock` in the master's folder and plans again under it. The master's save
+   on both sides is never written, also when named; taking the master's and changing the item again makes
+   it the newer one. The sender holds `journal/library.lock` in the master's folder and plans again under it. The master's save
    journal is not used, since it belongs to the program that has the master open.
 5. **What a sync calls newer is not enough for the master**, which is everybody's and has no undo. Unasked an item goes only when
    the steps of the histories, never their times, show that the project's state was made from the one the master has now:

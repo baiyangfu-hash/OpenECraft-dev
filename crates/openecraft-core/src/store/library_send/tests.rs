@@ -724,6 +724,16 @@ fn an_item_goes_only_over_the_state_of_the_master_it_was_chosen_for() {
 }
 
 #[test]
+fn a_project_in_one_file_is_no_target() {
+    let f = Folders::new("one-file");
+    let file = f.root.join("single.oec");
+    let prj = f.load("master");
+    f.memory.write(&file, prj.to_json().as_bytes()).unwrap();
+    assert!(library_sync::sides(&*f.fs, &prj, None, &file, GENERAL).is_ok(), "a sync reads it");
+    assert!(sides(&*f.fs, &prj, None, &file, GENERAL).is_err());
+}
+
+#[test]
 fn an_item_that_may_have_arrived_is_not_called_unsent() {
     let f = Folders::new("unknown");
     f.rename("ann", "user:x", "X 1");

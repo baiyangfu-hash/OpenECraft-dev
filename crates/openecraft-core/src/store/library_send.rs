@@ -806,7 +806,9 @@ fn clear<'a>(fs: &dyn FileSystem, files: impl Iterator<Item = &'a PathBuf>) {
 /// The two sides of a send of the items of `standard` of the project `prj` (in the folder `folder`) to the library in
 /// `target` (a folder or a file in it): the master's folder, the project's side and the master's.
 pub fn sides(fs: &dyn FileSystem, prj: &crate::model::Project, folder: Option<&Path>, target: &Path, standard: &str) -> Result<(PathBuf, Side, Side), String> {
-    let sides = library_sync::sides(fs, prj, folder, target, standard)?;
+    // A sync also reads a project in one file; items are sent only into a folder.
+    let target = library_sync::folder_of(fs, target)?;
+    let sides = library_sync::sides(fs, prj, folder, &target, standard)?;
     let place = |dir: &Path| fs.canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
     if folder.is_some_and(|own| place(own) == place(&sides.0)) {
         return Err(tr("The project cannot send its library items to its own folder").to_string());

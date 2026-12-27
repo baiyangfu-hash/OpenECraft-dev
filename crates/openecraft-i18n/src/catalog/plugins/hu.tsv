@@ -284,7 +284,6 @@ Deletes a configurator rule	Töröl egy konfigurátorszabályt
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Töröl egy eszközt az egész projektből: funkcióit minden oldalon, helyeit a szekrényelrendezésben és eszközadatait
 Deletes a fluid device group	Töröl egy fluid-készülékcsoportot
 Deletes a motion of the simulation	Törli a szimuláció egy mozgását
-Deletes a page	Töröl egy oldalt
 Deletes a page template of the project	Töröl egy oldalsablont a projektből
 Deletes a plot frame of the project that no page uses	Töröl a projektből egy olyan rajzkeretet, amelyet egyetlen oldal sem használ
 Deletes a potential definition	Töröl egy potenciáldefiníciót
@@ -824,7 +823,6 @@ Name of the scenario	A forgatókönyv neve
 Name of the scheme	A séma neve
 Name of the scheme (empty: the selected one)	A séma neve (üres: a kiválasztott)
 Name of the segment	A szegmens neve
-Name of the title block	A szövegmező neve
 Name of the title block (with page_type: empty removes the choice)	A szövegmező neve (page_type esetén: üres törli a választást)
 Name of the view definition	A nézetdefiníció neve
 Name of the work area	A munkaterület neve

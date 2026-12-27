@@ -279,12 +279,12 @@ Defines a user property or changes it	Define uma propriedade do usuário ou a al
 Defines all identifiers in use and / or removes the definitions nobody uses	Define todos os identificadores em uso e / ou remove as definições que ninguém usa
 Definition to start from	Definição de partida
 Deletes a PCT loop of the pre-planning	Exclui uma malha de instrumentação do pré-planejamento
+Deletes a cable; its wires stay and lose cable and core	Exclui um cabo; seus fios permanecem e perdem cabo e condutor
 Deletes a configurator option	Exclui uma opção do configurador
 Deletes a configurator rule	Exclui uma regra do configurador
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Exclui um dispositivo de todo o projeto: suas funções em todas as páginas, suas posições no layout do painel e seus dados de dispositivo
 Deletes a fluid device group	Exclui um grupo de dispositivos de fluido
 Deletes a motion of the simulation	Exclui um movimento da simulação
-Deletes a page	Exclui uma página
 Deletes a page template of the project	Exclui um modelo de página do projeto
 Deletes a plot frame of the project that no page uses	Exclui uma moldura de plotagem do projeto que nenhuma página usa
 Deletes a potential definition	Exclui uma definição de potencial
@@ -824,7 +824,6 @@ Name of the scenario	Nome do cenário
 Name of the scheme	Nome do esquema
 Name of the scheme (empty: the selected one)	Nome do esquema (vazio: o selecionado)
 Name of the segment	Nome do segmento
-Name of the title block	Nome do selo
 Name of the title block (with page_type: empty removes the choice)	Nome do selo (com page_type: vazio remove a escolha)
 Name of the view definition	Nome da definição de vista
 Name of the work area	Nome da área de trabalho
