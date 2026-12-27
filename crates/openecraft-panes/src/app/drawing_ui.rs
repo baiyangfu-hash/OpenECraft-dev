@@ -1559,6 +1559,7 @@ impl PropertiesState<'_> {
             ui.colored_label(crate::style::lock(), tr("Not on a wire"));
         }
         let auto = on_wire.map(|w| openecraft_core::potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, w)).unwrap_or_default();
+        let data = on_wire.map(|w| openecraft_core::potentials::data_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, w)).unwrap_or_default();
         let mut cd = before.clone();
         egui::Grid::new("cdprops").num_columns(2).show(ui, |ui| {
             ui.label(tr("Wire number"));
@@ -1569,7 +1570,7 @@ impl PropertiesState<'_> {
             ui.end_row();
             super::potentials_ui::wire_fields(ui, openecraft_core::potentials::Palette::of(&self.session.prj), &mut cd.color, &mut cd.cross_section, &auto);
             super::potentials_ui::class_field(ui, &mut cd.class, &self.session.prj.connection_classes);
-            super::potentials_ui::wire_data_fields(ui, &mut cd);
+            super::potentials_ui::wire_data_fields(ui, &mut cd, &data);
             ui.label(tr("Cable"));
             let shown = if cd.cable.is_empty() { "(none)".to_string() } else { cd.cable.clone() };
             egui::ComboBox::from_id_salt("cdcable").selected_text(shown).show_ui(ui, |ui| {
@@ -1648,13 +1649,14 @@ impl PropertiesState<'_> {
             let was = self.session.prj.cables[row].clone();
             let mut drawn = was.clone();
             let c = &mut drawn;
+            let mut cores = None;
             ui.separator();
             egui::Grid::new("cbdcable_data").num_columns(2).show(ui, |ui| {
                 ui.label(tr("Type"));
                 ui.text_edit_singleline(&mut c.cable_type);
                 ui.end_row();
                 ui.label(tr("Cores"));
-                ui.text_edit_singleline(&mut c.cores).on_hover_text(tr("Core designations separated by blanks"));
+                cores = super::cables_ui::cable_cores_input(ui, c);
                 ui.end_row();
                 ui.label(tr("Cross-section"));
                 ui.text_edit_singleline(&mut c.cross_section);
@@ -1673,6 +1675,9 @@ impl PropertiesState<'_> {
                 let mut cables = self.session.prj.cables.clone();
                 cables[row] = drawn;
                 edits.push(Step::OpenCables(cables));
+            }
+            if let Some(text) = cores {
+                edits.push(Step::Cores(def.cable.clone(), text));
             }
         }
         let uses = openecraft_core::render::cable_wires(&self.session.prj, &self.session.analysis.connections).remove(&def.cable).unwrap_or_default();
@@ -1817,14 +1822,25 @@ impl PropertiesState<'_> {
         let all = idx.interruption_points(prj, &s.interruption_key());
         let keyed = |l: &Loc| prj.pages[l.page].symbols.iter().any(|s| s.id == l.sym_id && !s.sort_key.is_empty());
         let sorted = all.iter().any(keyed);
-        let decides = prj.xref.interruptions != InterruptionMode::All;
+        let sources = openecraft_core::references::star_sources(prj, &all);
+        let is_source = |id: u64| sources.iter().any(|s| s.sym_id == id);
+        let decides = prj.xref.interruptions != InterruptionMode::All || !sources.is_empty();
+        let mut star = is_source(id);
+        let locked = prj.pages[pi].locked;
         let can = self.plugins.command("sort_interruption_points").is_some();
         let (mut jump, mut order) = (None, None);
+        let starred = ui
+            .add_enabled(!locked, egui::Checkbox::new(&mut star, tr("Source of the star")))
+            .on_hover_text(tr("This point refers to all others of its name and they refer to it, whatever the project sets for interruption points"))
+            .changed();
         ui.collapsing(tr_fmt!("Points with this name: {}", all.len()), |ui| {
             for (i, l) in all.iter().enumerate() {
                 ui.horizontal(|ui| {
                     if ui.selectable_label(l.sym_id == id, l.reference(prj)).on_hover_text(tr("Show")).clicked() {
                         jump = Some((l.page, l.sym_id));
+                    }
+                    if is_source(l.sym_id) {
+                        ui.weak(tr("Source of the star"));
                     }
                     if !decides {
                         return;
@@ -1846,6 +1862,9 @@ impl PropertiesState<'_> {
         });
         if jump.is_some() {
             self.asked.jump = jump;
+        }
+        if starred {
+            self.drawing_steps(vec![Step::InterruptionStar(id, star)]);
         }
         if let Some((ids, schematic)) = order {
             self.drawing_steps(vec![Step::InterruptionOrder(ids, schematic)]);
