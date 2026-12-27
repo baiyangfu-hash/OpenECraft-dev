@@ -67,6 +67,22 @@ los muestran.
   colocar" con sus dimensiones reales tomadas de los datos de artículos (contactor +
   bloque auxiliar se suman en profundidad, los regleteros son tan largos como sus bornes
   y reservas) y se ajustan a los carriles; girar, eliminar.
+- **Punto de agarre y punto de montaje.** Un elemento arrastrado solo o colocado se sujeta por
+  uno de sus puntos, el *punto de agarre* (rojo): los bordes y el centro del clip de carril de
+  un dispositivo, las esquinas, los centros de los bordes y el centro de su parte trasera, o
+  los taladros de su artículo. `A` toma el siguiente (*Ajustes › Teclas y gestos*). Los puntos
+  de montaje al alcance (azules) se marcan: los extremos y el centro de un carril, los puntos
+  de una cara, de una placa de montaje o del frente de un elemento, los taladros. Soltado
+  sobre uno, el elemento se monta allí; lo que está montado en él se mueve con él. Funciona en
+  la vista frontal y en la vista 3D, donde el elemento seleccionado se arrastra en su cara y
+  un dispositivo por colocar va a la cara en la que se hace clic. Las propiedades muestran y
+  cambian *Punto de agarre* y *Punto de montaje*; elegir un punto mueve el elemento allí.
+- Varios aparatos de una vez: Ctrl+clic o Mayús+clic los elige en la lista, *Colocar …
+  aparatos en fila* toma todos los que muestra (el filtro la reduce). Un clic coloca el
+  primero y cada uno de los demás junto al anterior: en la dirección y a la *Distancia*
+  ajustadas sobre la vista (`R` gira la dirección), en el carril donde está el primero o en
+  la cara, saltando los aparatos que ya hay. Los que no caben en el carril o la cara quedan
+  para el siguiente clic. Comando: `place_devices_in_row`.
 - Cortar, copiar y pegar en la vista frontal: haga clic con el botón derecho en un
   elemento para *Cortar*, *Copiar*, *Pegar*, *Propiedades* y *Quitar* (los dispositivos
   vuelven a los dispositivos por colocar), o `Ctrl+X` / `Ctrl+C` / `Ctrl+V`. Los
@@ -206,6 +222,23 @@ los muestran.
   vez); las envolventes, por unidad. La leyenda del armario enumera, después de los
   dispositivos, cada carril, canaleta y sistema de barras con su número de artículo, su
   sección (anchura × altura) y su longitud de corte.
+- Números de posición de la leyenda: los elementos cuentan desde 1 hasta que se dan números.
+  *Números de leyenda* en las propiedades de un armario numera sus aparatos, carriles,
+  canaletas y sistemas de barras desde un valor inicial y con un paso, fila por fila,
+  columna por columna o por identificador de aparato, y da si se desea un mismo número a los
+  artículos iguales; *Número de leyenda* en las propiedades de un elemento cambia uno solo.
+  Los números se conservan al mover o añadir elementos (uno nuevo recibe el siguiente), y
+  las páginas de distribución de montaje nombran los aparatos cuyo identificador no cabe con
+  el mismo número que la leyenda del armario. Comandos: `number_panel_legend`,
+  `set_panel_item` con `legend_number`.
+- Los elementos también se editan en la página de distribución de montaje: con la
+  herramienta de selección arrastre un aparato, un carril o una canaleta para moverlo en
+  pasos de 5 mm (lo montado en él lo acompaña, un aparato encaja en el carril sobre el que
+  queda), muévalo con las teclas de flecha, gírelo o bórrelo. La página no guarda copia: la
+  vista 3D y las demás páginas del armario muestran el cambio al instante. Un clic
+  selecciona el elemento también en el diseño del armario, donde se ven sus
+  propiedades; un doble clic lo abre allí. Una página liberada queda como está. Comandos:
+  `move_panel_items`, `delete_panel_items`.
 - Una página de distribución de montaje puede mostrar una sola cara
   (`set_page --mounting_face door`, `all` para todas de nuevo): solo la parte de la cara
   que ocupan sus aparatos, con 40 mm alrededor, en trazos y a la mayor escala que cabe,
@@ -327,6 +360,14 @@ de artículo (`Mounting holes: M5: 9,12; 69,72`) o dos taladros predeterminados;
 de taladro, recortes, los girados o redondeados como su contorno) o CSV (con el giro y el
 radio de esquina de cada recorte).
 
+Un artículo sin taladros de fijación, o sin recorte para la puerta, se taladra por
+suposición: dos taladros en esquinas opuestas, un recorte según su contorno. La comprobación
+*Datos de taladrado* nombra estos elementos, y `machining_plan` y `cnc_program` los enumeran
+(`assumed`). *Mecanizado* en las propiedades de un elemento, desactivado
+(`set_panel_item machining=false`), omite sus taladros y recortes del patrón de taladrado y
+de los programas, para lo que se hace a mano o ya existe; sus tornillos siguen en la lista de
+materiales (`left_out` enumera el elemento).
+
 Un carril de montaje siempre se atornilla o se remacha (*Fijación* en sus propiedades:
 agujero roscado, agujero pasante con tuerca, tuerca remachable, remache ciego o
 espárrago soldado; `set_panel_item fastening=rivet`): sus puntos de fijación están en los
@@ -352,6 +393,15 @@ hoja bajo su centro y se hace a mano. La configuración para el fabricante de la
 envolvente (`export_enclosure_configuration`) lista las hojas (`door_leaves`) y, para
 todo lo que está en la puerta, su hoja y su posición en ella (`leaf`, `leaf_x`); la
 importación las vuelve a leer.
+
+*Espacio de montaje › Mecanizado* abre el mecanizado de una envolvente: cada cara mecanizada
+con su máquina, sus operaciones, su tiempo y su programa, y debajo lo que se omite o se
+supone, con el motivo. Allí se eligen la máquina de una cara y la estrategia, y *Máquinas y
+herramientas* cambia las herramientas, el área de trabajo y el formato de programa de una
+máquina o la copia como una del proyecto. *Guardar programas…* escribe todos los programas
+de la envolvente en un archivo ZIP, un clic en un programa solo ese; *Entregar como orden*
+los registra, y la comprobación nombra los programas que cambian después. Las órdenes son
+`machining_strategy`, `set_cnc_machine` y `manufacturing_handoff`.
 
 ## Cableado virtual y grados de llenado de las canaletas
 
@@ -1433,15 +1483,24 @@ Una ruta de tendido o una reserva seleccionadas en su lista muestran tiradores e
 vista frontal de la placa de montaje: las esquinas de una ruta, las esquinas y los puntos
 medios de los bordes de una reserva.
 
-Una ruta de tendido une las canaletas de la placa de montaje en las que se encuentra o a las
-que se acerca a menos de 5 mm (también en altura), y las demás rutas que encuentra.
-Canaletas y rutas forman entonces una sola red: los hilos y las mangueras que discurren por
-canaletas toman una ruta de una canaleta a la siguiente, donde su tipo y sus clases los
-admiten, y las longitudes de los hilos y el llenado de las canaletas siguen cada cambio.
-Siguen saliendo de sus dispositivos hacia una canaleta, no hacia una ruta. Una ruta se puede
-*bloquear*: no se tiende nada por ella, tampoco los cables en 3D. Una *longitud fijada*
-cuenta para los hilos y las mangueras en lugar de la dibujada; los cables tendidos en 3D
-conservan la longitud dibujada. El comando `edit_routing_path` cambia una ruta.
+Una ruta de tendido une las canaletas en las que se encuentra o a las que se acerca a menos
+de 5 mm (también en altura), y las demás rutas que encuentra. Canaletas y rutas forman
+entonces una sola red: los hilos y las mangueras que discurren por canaletas toman una ruta
+de una canaleta a la siguiente, donde su tipo y sus clases los admiten, y las longitudes de
+los hilos y el llenado de las canaletas siguen cada cambio. Siguen saliendo de sus
+dispositivos hacia una canaleta, no hacia una ruta. Las rutas se dibujan sobre la placa de
+montaje, en el interior de la puerta, en las paredes laterales y en los planos de montaje.
+En la puerta, una ruta une las canaletas de la puerta. Una ruta que lleva de una canaleta de
+la placa de montaje a una de una pared lateral o de un plano de montaje conduce los hilos
+también por esa canaleta.
+
+Una canaleta o una ruta se puede *bloquear*: no se tiende nada por ella, tampoco los cables
+en 3D, que evitan una canaleta bloqueada. Un recorrido congelado se queda donde está hasta
+que se libera. Una canaleta o una ruta puede ser *preferida*: al elegir el recorrido cuenta
+la mitad de su longitud, de modo que el tendido acepta un recorrido más largo por ella; el
+hilo recibe su longitud real. Una *longitud fijada* de una ruta cuenta en lugar de la
+dibujada, para los hilos y las mangueras y para los cables tendidos en 3D. Los comandos
+`edit_routing_path` y `set_panel_item` cambian rutas y canaletas.
 
 **Reglas de tendido para un hilo.** Una regla guía un hilo por canaletas y rutas de tendido
 elegidas de la placa de montaje, o hace que las evite. Las reglas son una lista ordenada en

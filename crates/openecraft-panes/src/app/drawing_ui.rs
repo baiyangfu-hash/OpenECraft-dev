@@ -365,6 +365,63 @@ pub fn valign_title(v: VAnchor) -> &'static str {
     }
 }
 
+/// Properties of a report table on the page: the report and its scheme, the rows it shows, title, width, text height
+/// and layer.
+pub fn placed_report_properties(ui: &mut egui::Ui, prj: &Project, t: &mut TextItem, names: &[String], reports: &[(openecraft_core::model::ReportId, String)]) {
+    ui.label(RichText::new(tr("Report table")).strong());
+    egui::Grid::new("rtprops").num_columns(2).show(ui, |ui| {
+        if let Some(table) = &mut t.table {
+            ui.label(tr("Report"));
+            let report = table.report;
+            let title = reports.iter().find(|(k, _)| *k == report).map_or_else(|| report.title(), |(_, title)| title.clone());
+            egui::ComboBox::from_id_salt("rtreport").selected_text(title).width(200.0).show_ui(ui, |ui| {
+                for (k, title) in reports {
+                    ui.selectable_value(&mut table.report, *k, title);
+                }
+            });
+            if table.report != report {
+                table.scheme.clear();
+            }
+            ui.end_row();
+            ui.label(tr("Scheme"));
+            let standard = tr("Standard form of the report");
+            let current = if table.scheme.is_empty() { standard.to_string() } else { table.scheme.clone() };
+            egui::ComboBox::from_id_salt("rtscheme").selected_text(current).width(200.0).show_ui(ui, |ui| {
+                ui.selectable_value(&mut table.scheme, String::new(), standard);
+                for s in forms::scheme_names(prj, table.report) {
+                    ui.selectable_value(&mut table.scheme, s.clone(), s);
+                }
+            });
+            ui.end_row();
+            ui.label(tr("Groups"));
+            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut table.groups, 150.0)).on_hover_text(tr("Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all"));
+            ui.end_row();
+            ui.label(tr("Rows"));
+            ui.add(egui::DragValue::new(&mut table.rows).range(1..=openecraft_core::report_blocks::PlacedReport::MAX_ROWS).clamp_existing_to_range(false)).on_hover_text(tr("Room for so many rows; more of them are counted below the table"));
+            ui.end_row();
+            ui.label("");
+            ui.checkbox(&mut table.this_page, tr("Only of this page")).on_hover_text(tr("Only the rows that lead to an item of this page"));
+            ui.end_row();
+        }
+        ui.label(tr("Title"));
+        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut t.text, 150.0)).on_hover_text(tr("Empty: the title of the report"));
+        ui.end_row();
+        ui.label(tr("Width (mm)"));
+        let mut width = if t.width > 0.0 { t.width } else { openecraft_core::report_blocks::PlacedReport::WIDTH };
+        if ui.add(egui::DragValue::new(&mut width).range(20.0..=1000.0).clamp_existing_to_range(false).speed(1.0)).changed() {
+            t.width = width;
+        }
+        ui.end_row();
+        ui.label(tr("Height (mm)"));
+        ui.add(egui::DragValue::new(&mut t.size).range(1.0..=10.0).clamp_existing_to_range(false).speed(0.1)).on_hover_text(tr("Text height of the rows"));
+        ui.end_row();
+        ui.label(tr("Layer"));
+        layer_combo(ui, "rtlayer", &mut t.layer, names);
+        ui.end_row();
+    });
+    ui.checkbox(&mut t.background, tr("Background")).on_hover_text(tr("Covers what is behind the text"));
+}
+
 /// Properties of a free text: content with placeholders, height, rotation,
 /// alignment, wrapping, style, frame, hyperlink, layer and path function text. Gives the
 /// suggestion of the dictionaries chosen under the content, which `t` has taken.
@@ -642,7 +699,7 @@ pub fn side_title(side: Option<LabelSide>) -> &'static str {
 /// Side of each connection point designation of a symbol (as seen on the page) and
 /// the reset to automatic placement.
 /// Place of the contact image of a coil or another main function.
-pub fn contact_image_placement(ui: &mut egui::Ui, s: &mut SymbolInst) {
+pub fn contact_image_placement(ui: &mut egui::Ui, s: &mut SymbolInst, project: &ContactImageStyle) {
     use super::xref_ui::contact_image_place_title;
     ui.horizontal(|ui| {
         ui.label(tr("Contact image"));
@@ -659,6 +716,14 @@ pub fn contact_image_placement(ui: &mut egui::Ui, s: &mut SymbolInst) {
             }
         });
     });
+    let mut own = s.contact_image_style.is_some();
+    let title = tr("Contact image with settings of its own");
+    if ui.checkbox(&mut own, title).on_hover_text(tr("The settings of this device in place of those of the project (Connections › Cross references…)")).changed() {
+        s.contact_image_style = own.then(|| project.clone());
+    }
+    if let Some(style) = &mut s.contact_image_style {
+        ui.indent("contact_image_style", |ui| super::xref_ui::contact_image_style_ui(ui, "symbol", &mut style.form, &mut style.options));
+    }
     ui.horizontal(|ui| {
         if s.contact_image_offset.is_some() {
             ui.weak(tr("Contact image placed by hand"));
@@ -1037,7 +1102,10 @@ impl PropertiesState<'_> {
         let pg = &self.session.prj.pages[pi];
         if let Some(before) = pg.texts.iter().find(|t| t.id == id).cloned() {
             let mut t = before.clone();
-            let chosen = text_properties(ui, &self.session.prj, &mut t, &names);
+            let chosen = if t.table.is_some() {
+                placed_report_properties(ui, &self.session.prj, &mut t, &names, &super::windows::report_list(self.session, ""));
+                None
+            } else { text_properties(ui, &self.session.prj, &mut t, &names) };
             self.text_object(pi, before, t, chosen);
             return true;
         }
@@ -1802,9 +1870,10 @@ impl PropertiesState<'_> {
         let base_pins = symbols.get(&s.sym).map_or(0, |d| d.pins.len());
         // One row per designation place: the poles of a single-line symbol share one.
         let stacks = symbols.get(&s.sym).filter(|_| pins > 1).map_or_else(Vec::new, |d| render::pin_label_stacks(&d, s));
-        let contact_image = symbols.get(&s.sym).is_some_and(|d| render::shows_contact_image(&self.session.prj, &d, s));
+        let contact_image = symbols.get(&s.sym).is_some_and(|d| openecraft_core::references::may_show_contact_image(&d, s));
+        let project_image = self.session.prj.xref.contact_image_style();
         let unused: Vec<String> = props::unused_schemes(&self.session.prj).into_iter().map(|x| x.name.clone()).collect();
-        let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty() || s.contact_image_offset.is_some() || s.contact_image_place.is_some() || s.own(&self.session.prj, openecraft_core::references::DISPLAY_PROPERTY).is_some();
+        let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty() || s.contact_image_offset.is_some() || s.contact_image_place.is_some() || s.contact_image_style.is_some() || s.own(&self.session.prj, openecraft_core::references::DISPLAY_PROPERTY).is_some();
         let before = s.clone();
         let mut drawn = before.clone();
         let (mut steps, mut click, mut list_error) = (Vec::new(), None, None);
@@ -1824,7 +1893,7 @@ impl PropertiesState<'_> {
                 }
             });
             if contact_image {
-                contact_image_placement(ui, s);
+                contact_image_placement(ui, s, &project_image);
             }
             if !s.tag.is_empty() {
                 use openecraft_core::references::DISPLAY_PROPERTY;
