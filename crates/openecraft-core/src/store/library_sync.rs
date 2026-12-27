@@ -7,7 +7,8 @@
 //!
 //! [`plan`] is the rule without files: the case of every item ([`Case`]); only the cases
 //! [`Case::taken_by_default`] are taken without a decision ([`Row::by_default`]: unless another item
-//! of the project holds the key and stays), the others are reported with both
+//! of the project holds the key and stays, or the histories do not show that the source's state was made
+//! from the project's: [`standing`], [`Row::uncertain`]), the others are reported with both
 //! dates. [`apply`] gives the project with the items taken (through the library files, as an
 //! open reads them: `storage::library::with_files`) and what the save that writes the take
 //! records ([`history::Synced`]): the source's revisions of each item the project's history
@@ -35,6 +36,10 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::time::UNIX_EPOCH;
+
+pub mod standing;
+pub use standing::Replaced;
+use standing::Standing;
 
 /// One side of a sync: its items with their hashes, its history and its library files.
 #[derive(Clone, Debug, Default)]
@@ -86,7 +91,8 @@ pub enum Case {
     SourceNewer,
     /// The source's hash is in the project item's chain: the project is newer and kept.
     OlderInSource,
-    /// Neither hash is in the other's chain, or each is (a revert on one side): the user decides.
+    /// Neither hash is in the other's chain, or each is (a revert on one side), or the project went back to its state from
+    /// one the source went on to ([`Standing::Returned`]): the user decides.
     BothChanged,
     /// Changed on both sides and neither has revisions: the dates of the files, the user decides.
     NoHistory,
@@ -147,10 +153,15 @@ pub struct Row {
     /// together with a row that removes or renames that item.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub held_by: Option<String>,
+    /// The project's state (its date and author) is one it went back to, or the histories do not show that the source's was
+    /// made from it ([`standing`]): taken only by the user.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uncertain: Option<String>,
     /// A take changes where the project finds an item it uses ([`ask_for_used`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub moves: Option<Moved>,
-    /// Taken without a decision: [`Case::taken_by_default`], unless the item that holds its key stays or it [`Row::moves`] one.
+    /// Taken without a decision: [`Case::taken_by_default`], unless it is [`Row::uncertain`], the item that holds its key stays
+    /// or it [`Row::moves`] one.
     #[serde(skip)]
     pub by_default: bool,
 }
@@ -191,6 +202,11 @@ impl Row {
         self.case == Case::SourceNewer && self.by_default
     }
 
+    /// What the user has to know before the item is taken.
+    pub fn warning(&self) -> Option<String> {
+        self.uncertain.as_ref().map(|state| tr_fmt!("{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item", self.name(), state))
+    }
+
     /// The ID the item has in the project after a take: the project's (matched by key), else the source's.
     fn id(&self) -> &str {
         self.project_id.as_deref().or(self.source_id.as_deref()).unwrap_or_default()
@@ -205,6 +221,11 @@ pub struct SyncPlan {
 
 /// The rule of a sync of the project (`ours`) from `theirs` ([`Case`]).
 pub fn plan(ours: &Side, theirs: &Side) -> SyncPlan {
+    plan_over(ours, theirs, Replaced::Project)
+}
+
+/// [`plan`], the items of `ours` being those of a project or, for a send, of the master.
+pub(super) fn plan_over(ours: &Side, theirs: &Side, replaced: Replaced) -> SyncPlan {
     let by_id: BTreeMap<(&str, &str), &Item> = ours.items.iter().map(|i| ((i.kind.as_str(), i.id.as_str()), i)).collect();
     let by_key: BTreeMap<(&str, &str), &Item> = ours.items.iter().map(|i| ((i.kind.as_str(), i.key.as_str()), i)).collect();
     let current: BTreeSet<(&str, &str)> = by_id.keys().copied().collect();
@@ -214,7 +235,7 @@ pub fn plan(ours: &Side, theirs: &Side) -> SyncPlan {
     let mut rows = Vec::new();
     for t in &theirs.items {
         let o = by_id.get(&(t.kind.as_str(), t.id.as_str())).or_else(|| by_key.get(&(t.kind.as_str(), t.key.as_str())).filter(|o| !source_ids.contains(&(o.kind.as_str(), o.id.as_str())))).copied();
-        let mut row = Row { standard: ours.standard().into(), moves: None, kind: t.kind.clone(), key: t.key.clone(), case: Case::New, project_id: None, source_id: Some(t.id.clone()), project_key: None, project_hash: None, source_hash: Some(t.hash.clone()), project_changed: None, source_changed: theirs.changed(t), proposed: None, held_by: None, by_default: false };
+        let mut row = Row { standard: ours.standard().into(), uncertain: None, moves: None, kind: t.kind.clone(), key: t.key.clone(), case: Case::New, project_id: None, source_id: Some(t.id.clone()), project_key: None, project_hash: None, source_hash: Some(t.hash.clone()), project_changed: None, source_changed: theirs.changed(t), proposed: None, held_by: None, by_default: false };
         row.held_by = by_key.get(&(t.kind.as_str(), t.key.as_str())).map(|h| h.id.clone()).filter(|h| Some(h) != o.map(|o| &o.id));
         match o {
             Some(o) => {
@@ -230,21 +251,40 @@ pub fn plan(ours: &Side, theirs: &Side) -> SyncPlan {
                     // (the copied ones of an earlier take) went on after it, such as an undo of a take.
                     let lines = |side: &Side, item: &Item| side.history.revisions(&item.kind, &item.id).iter().map(|r| (r.copy.clone(), r.seq)).collect::<BTreeSet<_>>();
                     let (ours_lines, theirs_lines) = (lines(ours, o), lines(theirs, t));
-                    match (theirs.chain(t).contains(&o.hash), ours.chain(o).contains(&t.hash)) {
+                    let chains = (theirs.chain(t).contains(&o.hash), ours.chain(o).contains(&t.hash));
+                    let case = match chains {
                         (true, false) => Case::SourceNewer,
                         (false, true) => Case::OlderInSource,
                         (true, true) if theirs_lines.is_subset(&ours_lines) && !ours_lines.is_subset(&theirs_lines) => Case::OlderInSource,
                         (true, true) if ours_lines.is_subset(&theirs_lines) && !theirs_lines.is_subset(&ours_lines) => Case::SourceNewer,
                         (false, false) if ours.history.revisions(&o.kind, &o.id).is_empty() && theirs.history.revisions(&t.kind, &t.id).is_empty() => Case::NoHistory,
                         _ => Case::BothChanged,
-                    }
+                    };
+                    let state = || {
+                        let last = ours.history.revisions(&o.kind, &o.id).iter().rev().find(|r| r.hash.as_ref() == Some(&o.hash));
+                        let dated = last.map(|r| format!("{} {}", r.time, r.author).trim().to_string()).or_else(|| row.project_changed.clone());
+                        dated.unwrap_or_else(|| o.hash.chars().take(12).collect())
+                    };
+                    let stands = || standing::standing(&t.hash, &o.hash, &standing::steps(theirs, &t.kind, Some(&t.id)), &standing::steps(ours, &o.kind, Some(&o.id)), replaced);
+                    let (case, uncertain) = match case {
+                        Case::SourceNewer => match stands() {
+                            Standing::Builds => (case, None),
+                            Standing::Returned => (Case::BothChanged, (replaced == Replaced::Project).then(state)),
+                            Standing::Uncertain => (case, Some(state())),
+                        },
+                        // The project had the source's state and left it.
+                        Case::BothChanged if chains == (true, true) && replaced == Replaced::Project => (case, Some(state())),
+                        _ => (case, None),
+                    };
+                    row.uncertain = uncertain;
+                    case
                 };
                 if row.case != Case::Same && ours.pinned.contains(&(o.kind.clone(), o.id.clone())) {
-                    row.case = Case::Pinned;
+                    (row.case, row.uncertain) = (Case::Pinned, None);
                 }
                 if row.case.decided() {
                     let newer = |a: &Option<String>, b: &Option<String>| a.as_deref().and_then(history::parse_time) > b.as_deref().and_then(history::parse_time);
-                    row.proposed = Some(if newer(&row.source_changed, &row.project_changed) { "source" } else { "project" });
+                    row.proposed = Some(if row.uncertain.is_none() && newer(&row.source_changed, &row.project_changed) { "source" } else { "project" });
                 }
             }
             None => {
@@ -263,11 +303,11 @@ pub fn plan(ours: &Side, theirs: &Side) -> SyncPlan {
         let tombstone = theirs.removed(&o.kind).find(|(id, last)| (*id == o.id || last.key == o.key) && last.prev.iter().any(|p| chain.contains(p)));
         if let Some((id, last)) = tombstone {
             let case = if ours.pinned.contains(&(o.kind.clone(), o.id.clone())) { Case::Pinned } else { Case::RemovedInSource };
-            rows.push(Row { standard: ours.standard().into(), moves: None, kind: o.kind.clone(), key: o.key.clone(), case, project_id: Some(o.id.clone()), source_id: Some(id.to_string()), project_key: None, project_hash: Some(o.hash.clone()), source_hash: None, project_changed: ours.changed(o), source_changed: Some(last.time.clone()), proposed: None, held_by: None, by_default: false });
+            rows.push(Row { standard: ours.standard().into(), uncertain: None, moves: None, kind: o.kind.clone(), key: o.key.clone(), case, project_id: Some(o.id.clone()), source_id: Some(id.to_string()), project_key: None, project_hash: Some(o.hash.clone()), source_hash: None, project_changed: ours.changed(o), source_changed: Some(last.time.clone()), proposed: None, held_by: None, by_default: false });
         }
     }
     for r in &mut rows {
-        r.by_default = r.case.taken_by_default();
+        r.by_default = r.case.taken_by_default() && r.uncertain.is_none();
     }
     settle(&mut rows);
     SyncPlan { rows }
@@ -627,6 +667,7 @@ pub fn sync_json(plan: &SyncPlan, source: &Path, dry_run: bool, chosen: &dyn Fn(
     if undated > 0 {
         notes.push(tr_fmt!("{} library items were changed on both sides without a history: their dates are those of their files", undated));
     }
+    notes.extend(plan.rows.iter().filter_map(Row::warning));
     json!({
         "source": crate::fsys::display_path(source),
         "dry_run": dry_run,

@@ -4054,3 +4054,5 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 🔎 Data portal	🔎 Dataportaal
 🗄 Parts database	🗄 Artikeldatabase
 Another program changed library items of the master library during the send: the contents before that are in {}	Een ander programma heeft tijdens het verzenden items van de hoofdbibliotheek gewijzigd: de inhoud van daarvoor staat in {}
+{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: het project is teruggegaan naar zijn toestand ({}), of de geschiedenis toont niet dat die van de bron daaruit is gemaakt. Deze wordt alleen vervangen als u het item kiest
+Project (stays unless chosen)	Project (blijft tenzij gekozen)

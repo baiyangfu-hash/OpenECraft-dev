@@ -230,6 +230,50 @@ fn an_older_copy_is_kept_and_reported_and_the_newer_one_taken_with_one_entry_of_
 }
 
 #[test]
+fn a_state_the_project_went_back_to_is_replaced_only_when_named() {
+    let (p, prj) = pair("went-back");
+    let c_dir = p.copy.parent().unwrap().to_path_buf();
+    let (one, two, three) = (named(&prj, "X 1"), named(&prj, "X 2"), named(&prj, "X 3"));
+    let mut wc = writer(&p.rec, || 1_000);
+    commit(&p.fs, &p.copy, &prj, &one, &mut wc);
+    // An edit of its own that the project took back is no decision against the source.
+    let mut wo = writer(&p.rec, || 2_000);
+    let own = named(&prj, "X own");
+    commit(&p.fs, &p.original, &prj, &own, &mut wo);
+    commit(&p.fs, &p.original, &own, &prj, &mut wo);
+    let (answer, taken) = sync_and_save(&p.fs, &p.original, &prj, &c_dir, &[], &mut wo);
+    assert_eq!(row(&answer, "user:x").unwrap()["taken"], true, "{answer}");
+    // The sync undone, and the source goes on.
+    wo.command = "undo".into();
+    commit(&p.fs, &p.original, &taken, &prj, &mut wo);
+    commit(&p.fs, &p.copy, &one, &two, &mut wc);
+    let (answer, kept) = sync_and_save(&p.fs, &p.original, &prj, &c_dir, &[], &mut wo);
+    let r = row(&answer, "user:x").unwrap();
+    assert_eq!((r["case"].as_str(), r["taken"].as_bool(), r["proposed"].as_str()), (Some("both_changed"), Some(false), Some("project")), "{answer}");
+    assert!(r["uncertain"].as_str().unwrap().contains("ann") && answer["notes"].to_string().contains("user:x"), "{answer}");
+    assert_eq!(kept, prj);
+    // Named it is taken, and what the source makes of it comes unasked again.
+    let (_, taken) = sync_and_save(&p.fs, &p.original, &prj, &c_dir, &["symbol:user:x"], &mut wo);
+    assert_eq!(hash(&taken, "user:x").hash, hash(&two, "user:x").hash);
+    commit(&p.fs, &p.copy, &two, &three, &mut wc);
+    let (answer, taken) = sync_and_save(&p.fs, &p.original, &taken, &c_dir, &[], &mut wo);
+    assert!(row(&answer, "user:x").unwrap()["case"] == "source_newer" && answer["notes"] == json!([]), "{answer}");
+    assert_eq!(hash(&taken, "user:x").hash, hash(&three, "user:x").hash);
+}
+
+#[test]
+fn a_state_not_in_the_projects_history_is_replaced_only_when_named() {
+    // Changed back by hand to a state the source has had: its last revision is another one.
+    let ours = side(vec![item("symbol", "K", "i", "h0")], vec![("i", vec![rev("bbbb0000", 1, T1, Some("h9"), &["h0"])])]);
+    let theirs = side(vec![item("symbol", "K", "i", "h1")], vec![("i", vec![rev("aaaa0000", 1, T2, Some("h1"), &["h0"])])]);
+    let p = plan(&ours, &theirs);
+    assert!(p.rows[0].case == Case::SourceNewer && !p.rows[0].by_default && !p.rows[0].followed() && p.rows[0].warning().is_some(), "{p:?}");
+    // Without any revision there is nothing to go by: the items a project started with are taken as before.
+    let p = plan(&side(ours.items.clone(), vec![]), &theirs);
+    assert!(p.rows[0].by_default && p.rows[0].uncertain.is_none(), "{p:?}");
+}
+
+#[test]
 fn a_diverged_take_names_both_previous_hashes() {
     let (p, prj) = pair("diverged");
     let c_dir = p.copy.parent().unwrap().to_path_buf();

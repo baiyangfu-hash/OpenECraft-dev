@@ -1672,6 +1672,13 @@ récente, et un `take` de cet élément est refusé. Les épinglages sont gardé
 renommage) ; `list_library_items` les donne comme `revision_pins`. `unpin` accepte aussi un tel ID
 comme `key` : l'épinglage d'un élément qui n'existe plus n'est trouvé par aucune clé.
 
+Une synchronisation ne reprend sans demander un élément plus récent dans la source que si les historiques montrent que l'état de la
+source est issu de celui du projet. Si le projet est revenu à son état depuis un état à partir duquel la source a continué (une
+synchronisation annulée, une modification en arrière), l'élément est `both_changed` et le côté du projet est proposé, même avec une date
+plus ancienne. Si l'état du projet n'est pas celui de sa dernière révision, ou si la source l'a dépassé puis y est revenue, il reste
+`source_newer` mais n'est pas repris. Les deux lignes ont `uncertain` (date et auteur de l'état du projet), une note le dit, et `take`
+avec le nom reprend l'élément. Une modification propre que le projet a annulée ne compte pas, ni un élément sans révisions.
+
 `publish_library` (ligne de commande, MCP et l'assistant de l'éditeur) envoie des éléments dans l'autre sens, à la
 bibliothèque maître ou au dossier `target`. Il liste ce qui serait envoyé sauf si `dry_run` est `false`, car l'annulation
 n'atteint pas ce dossier. Sont envoyés les éléments plus récents dans le projet (`newer`) ; un élément que la bibliothèque maître
