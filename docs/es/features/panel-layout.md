@@ -77,6 +77,16 @@ los muestran.
   la vista frontal y en la vista 3D, donde el elemento seleccionado se arrastra en su cara y
   un dispositivo por colocar va a la cara en la que se hace clic. Las propiedades muestran y
   cambian *Punto de agarre* y *Punto de montaje*; elegir un punto mueve el elemento allí.
+- **Restricciones.** *Dibujar › Restricción* establece cómo quedan dos elementos de un armario
+  entre sí: haga clic en un punto del primero y en uno del segundo, en la vista frontal o en la
+  vista 3D; los puntos cercanos al puntero se marcan. El tipo se elige en *Restricciones*, en las
+  propiedades: puntos superpuestos, alineados, distancia, desplazamiento, ángulo o un elemento
+  que permanece en su sitio. Ambas vistas dibujan cada restricción con el valor medido: en verde
+  cuando se cumple, en rojo con el valor pedido cuando no. Las propiedades del armario y de un
+  elemento las enumeran, cambian el valor y el eje y las eliminan; sin *debe cumplirse*, una
+  restricción solo mide. Ningún elemento se mueve por una restricción, y la comprobación
+  `layout_constraints` avisa de la que no se cumple. Comandos: `add_constraint`,
+  `edit_constraint`, `delete_constraint`, `list_constraints`.
 - Varios aparatos de una vez: Ctrl+clic o Mayús+clic los elige en la lista, *Colocar …
   aparatos en fila* toma todos los que muestra (el filtro la reduce). Un clic coloca el
   primero y cada uno de los demás junto al anterior: en la dirección y a la *Distancia*
