@@ -659,6 +659,7 @@ fn a_point_without_a_placed_symbol_stays_in_the_project_and_is_listed() {
 #[test]
 fn a_direction_without_templates_keeps_its_free_addresses() {
     use openecraft_core::model::devdesc::{DeviceDescription, ModuleKind};
+    use openecraft_core::parts::FnKind;
     let mut prj = templates_card();
     prj.pages[0].symbols.clear();
     prj.parts[0].functions.retain(|t| t.kind == FnKind::PlcInput);

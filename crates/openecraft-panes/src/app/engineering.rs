@@ -319,6 +319,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     let name = |t: PasteTags| match t {
                         PasteTags::New => tr("New tags"),
                         PasteTags::Keep => tr("Keep the tags"),
+                        PasteTags::Later => tr("Paste to number later"),
                     };
                     egui::ComboBox::from_id_salt("mtags").selected_text(name(*tags)).show_ui(ui, |ui| {
                         ui.selectable_value(tags, PasteTags::New, name(PasteTags::New));
