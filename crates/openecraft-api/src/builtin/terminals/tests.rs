@@ -605,7 +605,7 @@ fn eight_terminals_joined_in_threes_give_two_blocks_and_two_singles() {
         add_terminal(&mut s, label);
     }
     let strip = run(&mut s, "get_strip", json!({ "strip": "-X1" })).unwrap();
-    let ids: Vec<u64> = (1..=8).map(|n| strip["terminals"].as_array().unwrap().iter().find(|t| t["terminal"] == n.to_string()).unwrap()["id"].as_u64().unwrap()).collect();
+    let ids = ["1", "2", "3", "4", "5", "6", "7", "8"].map(|n| strip["terminals"].as_array().unwrap().iter().find(|t| t["terminal"] == n).unwrap()["id"].as_u64().unwrap());
     let joined = run(&mut s, "join_terminals", json!({ "strip": "-X1", "ids": ids, "levels": 3 })).unwrap();
     assert_eq!(joined["joined"], 2);
     assert_eq!(joined["blocks"], json!([["1", "2", "3"], ["4", "5", "6"], ["7"], ["8"], ["PE"]]));
