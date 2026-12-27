@@ -1348,6 +1348,30 @@ fn an_agent_completes_no_sign_off_and_its_check_changes_name_it() {
     assert!(!c.date.is_empty());
 }
 
+/// The tools a batch takes as steps are held to it too, given in the call or in a file.
+#[test]
+fn a_step_of_a_batch_sets_no_index_of_a_released_project() {
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.workflow = Default::default();
+    openecraft_core::revision::create(&mut prj, "A", "", "", "", true);
+    let dir = std::env::temp_dir().join(format!("openecraft-batch-index-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = |name: &str| dir.join(name).display().to_string();
+    std::fs::write(path("p.oec"), prj.checked_json().unwrap()).unwrap();
+    let steps = json!([{ "command": "add_page", "args": { "name": "99" } }, { "command": "set_project_info", "args": { "revision": "Z" } }]);
+    std::fs::write(path("steps.json"), steps.to_string()).unwrap();
+    let mut s = session();
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    assert_eq!(call_tool(&mut s, "open_project", json!({ "path": path("p.oec") }))["isError"], json!(false));
+    let before = s.project().unwrap().clone();
+    for (name, a) in [("set_project_info", json!({ "revision": "Z" })), ("batch", json!({ "steps": steps })), ("batch", json!({ "script": path("steps.json") }))] {
+        let r = call_tool(&mut s, name, a.clone());
+        assert_eq!(r["structuredContent"]["code"], json!("refused"), "{name} {a}: {r}");
+        assert!(*s.project().unwrap() == before, "{name} {a}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 /// An agent undoes no release a person made in the same history, nor does it again.
 #[test]
 fn an_agent_does_not_undo_the_sign_off_of_a_person() {
@@ -1370,4 +1394,39 @@ fn an_agent_does_not_undo_the_sign_off_of_a_person() {
         assert_eq!(r["isError"], json!(true), "{r}");
         assert_eq!(s.project().unwrap().check_settings.agents, openecraft_core::model::checks::AgentPolicy::All);
     });
+}
+
+#[test]
+fn the_steps_of_a_batch_in_a_file_are_looked_at_like_those_of_the_call() {
+    let dir = std::env::temp_dir().join(format!("openecraft-batch-script-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = |name: &str, steps: Value| {
+        let path = dir.join(name);
+        std::fs::write(&path, steps.to_string()).unwrap();
+        path.display().to_string()
+    };
+    let good = file("good.json", json!({ "steps": [{ "command": "add_page", "args": { "name": "900" } }] }));
+    let bad = file("bad.json", json!([{ "command": "routing_rules" }]));
+    let mut s = session();
+    call_tool(&mut s, "new_project", json!({ "demo": true }));
+    let r = call_tool(&mut s, "batch", json!({ "script": good }));
+    assert_eq!((&r["isError"], text(&r)["steps"].as_u64()), (&json!(false), Some(1)), "{r}");
+    assert_eq!(call_tool(&mut s, "batch", json!({ "script": good, "steps": [{ "command": "list_pages" }] }))["isError"], true);
+    assert_eq!(call_tool(&mut s, "batch", json!({}))["isError"], true);
+    let none = file("none.json", json!({ "commands": [{ "command": "add_page" }] }));
+    assert_eq!(call_tool(&mut s, "batch", json!({ "script": none }))["isError"], true, "a file without a list of steps");
+    // With a root folder, a script outside it and a file a step names outside it are refused.
+    let root = dir.join("root");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("steps.json"), json!([{ "command": "batch_project_properties", "args": { "files": "../plan.oec" } }]).to_string()).unwrap();
+    s.mcp_root = Some(root);
+    for script in ["../good.json", "steps.json"] {
+        let r = call_tool(&mut s, "batch", json!({ "script": script }));
+        assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{script}: {r}");
+    }
+    s.mcp_root = None;
+    s.mcp_tools = vec!["batch".into(), "add_page".into()];
+    s.mcp_tools_restricted = true;
+    assert_eq!(call_tool(&mut s, "batch", json!({ "script": bad }))["structuredContent"]["code"], "refused");
+    std::fs::remove_dir_all(&dir).unwrap();
 }
