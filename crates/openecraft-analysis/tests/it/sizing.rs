@@ -4,6 +4,7 @@ use openecraft_core::model::*;
 use openecraft_core::netlist::Netlist;
 use openecraft_core::parts::FnKind;
 use openecraft_core::issue::Severity;
+use openecraft_core::geom::p;
 use openecraft_core::testkit::Kit;
 use crate::design_crate::sizing::{assign, circuit, sym, wire};
 
