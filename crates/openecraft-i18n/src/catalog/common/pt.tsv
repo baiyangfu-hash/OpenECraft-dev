@@ -60,8 +60,10 @@ Building	Edifício
 Buildings	Edifícios
 Built-in scheme: copy it to change it.	Esquema integrado: copie-o para alterá-lo.
 Bundles	Feixes
+Bus coupler	Acoplador de barramento
 Busbar	Barramento
 Busbar holder	Suporte de barramento
+CPU	CPU
 Cable	Cabo
 Cable clamp rail	Trilho de fixação de cabos
 Cable core	Veia do cabo
@@ -77,6 +79,7 @@ Cannot read {}: {}	Não é possível ler {}: {}
 Cannot run git: {}	Não é possível executar o git: {}
 Cannot start {}: {}	Não é possível iniciar {}: {}
 Cannot write {}: {}	Não é possível gravar {}: {}
+Card	Cartão
 Catalog	Catálogo
 Catalog id	ID do catálogo
 Category	Categoria
@@ -118,10 +121,12 @@ Compacting the database…	Compactando o banco de dados…
 Company	Empresa
 Component	Componente
 Components (assembly)	Componentes (conjunto)
+Condition	Condição
 Conductor	Condutor
 Conductor material	Material do condutor
 Configurator	Configurador
 Connect	Conectar
+Connected devices	Dispositivos conectados
 Connected to	Conectado a
 Connecting…	Conectando…
 Connection class	Classe de conexão
@@ -189,6 +194,7 @@ Device tag	Identificador de dispositivo
 Device tag of the board (default: the next free one)	Identificador de dispositivo da placa (padrão: o próximo livre)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Dispositivo ao qual vai o condutor de aterramento da estrutura (barramento de aterramento ou de equipotencialização); vazio: nenhum
 Device {}	Dispositivo {}
+Device {} already exists	O dispositivo {} já existe
 Devices	Dispositivos
 Diameter (mm)	Diâmetro (mm)
 Dimensions	Dimensões
@@ -287,6 +293,7 @@ Gives up a subproject: its pages are unlocked again	Descarta um subprojeto: suas
 Gland plate	Placa de entrada de cabos
 Glare rating	Índice de ofuscamento
 Graphics	Gráficos
+Grid	Grade
 Group	Grupo
 Group the pages by structure	Agrupar as páginas por estrutura
 Groups	Grupos
@@ -363,7 +370,7 @@ Legal and privacy	Aviso legal e privacidade
 Legal notice	Aviso legal
 Legal notice of the operator, disclaimer and privacy notice	Aviso legal do operador, isenção de responsabilidade e aviso de privacidade
 Length	Comprimento
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Comprimento em mm contado para fios e mangueiras entre canaletas (0: como desenhado)
+Length counted for what runs along it, in mm (0: as drawn)	Comprimento em mm contado para tudo o que passa por ele (0: como desenhado)
 Letter-code class	Classe do código de letras
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letras de A a Z, outros códigos aceitos após | (QA|FC); vazio: as letras dos símbolos
 Level	Nível
@@ -446,8 +453,10 @@ Name of the copy	Nome da cópia
 Name of the plot, e.g. the cadastral parcel	Nome do terreno, p. ex. o lote cadastral
 Name of the point, e.g. a survey point	Nome do ponto, p. ex. um marco topográfico
 Name of the template	Nome do modelo
+Name of the title block	Nome do selo
 Net	Rede
 Never	Nunca
+New accessory list	Nova lista de acessórios
 New group	Novo grupo
 New installation	Instalação nova
 New name	Novo nome
@@ -640,8 +649,10 @@ Potentials	Potenciais
 Power	Potência
 Power (kW)	Potência (kW)
 Power loss	Perda de potência
+Power supply	Alimentação
 Power supply unit	Fonte de alimentação
 Pre-planning	Pré-planejamento
+Preferred: the routing takes a longer way along it	Preferido: o roteamento aceita um trajeto mais longo por ele
 Press	Prensa
 Previous page	Página anterior
 Price	Preço
@@ -716,6 +727,7 @@ Remove the level	Remover o nível
 Remove the lightning protection system	Remover o SPDA
 Remove the reference point	Remover o ponto de referência
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} entradas de histórico e {} arquivos removidos; o banco de dados tem {} MB em vez de {} MB
+Removes the point	Remove o ponto
 Rename the devices whose letters do not fit the scheme	Renomear os dispositivos cujas letras não estão de acordo com o esquema
 Repair	Reparo
 Report	Relatório
@@ -742,6 +754,7 @@ Rework	Retrabalho
 Right	Direita
 Right side	Lado direito
 Role	Função
+Roles	Funções
 Roof	Teto
 Room	Sala
 Room (location, e.g. +ROOM1); without: every room	Sala (localização, p. ex. +ROOM1); sem: todas as salas
@@ -763,6 +776,7 @@ Saved catalog {}	Catálogo {} salvo
 Saved user {}	Usuário {} salvo
 Saved {}	{} salvo
 Scale	Escala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Escala do desenho: 20 para um a 1:20, cuja legenda é desenhada 20 vezes maior (padrão: 1)
 Scenarios	Cenários
 Schematic	Esquema elétrico
 Screw	Parafuso
@@ -795,6 +809,7 @@ Sign in with Cloudflare Access in the web browser…	Login com Cloudflare Access
 Sign out	Sair
 Sign the report	Assinar o relatório
 Signal lamp	Sinaleiro
+Signal range	Faixa do sinal
 Signal type	Tipo de sinal
 Signature	Assinatura
 Signed	Assinado
@@ -810,6 +825,7 @@ Single-line diagram	Diagrama unifilar
 Site	Terreno
 Site plan	Planta de situação
 Size	Tamanho
+Slot	Ranhura
 Smallest illuminance	Menor iluminância
 Socket side	Lado do soquete
 Solenoid not linked	Solenoide não vinculado
@@ -823,6 +839,7 @@ Standards	Normas
 Start	Início
 Started	Iniciado
 State	Estado
+Station	Estação
 Status	Status
 Step {} of the batch ({}) failed, the batch was taken back: {}	A etapa {} do lote ({}) falhou, o lote foi desfeito: {}
 Stop	Desligar
@@ -870,6 +887,7 @@ Texts	Textos
 The PLC plugin is switched off	O plug-in CLP está desativado
 The change could not be made an undo step and was not made	A alteração não pôde virar uma etapa de desfazer e não foi feita
 The changes are listed as files only: {}	As alterações são listadas apenas como arquivos: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Os comandos na sua ordem: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	As portas mostradas fechadas (caso contrário, são omitidas e o interior aparece)
 The first {} of {} rows	As primeiras {} de {} linhas
 The freestanding PV array {} stands outside the plot boundary	O arranjo FV no solo {} fica fora do limite do terreno
@@ -885,6 +903,7 @@ The plugin Sheets is switched off	O plugin Folhas está desativado
 The plugin of the lighting calculation is switched off	O plug-in do cálculo de iluminação está desativado
 The project changed: the simulation starts at rest again	O projeto foi alterado: a simulação recomeça em repouso
 The project has no circuits fed from the mains	O projeto não tem circuitos alimentados pela rede
+The project has no collected file {}	O projeto não tem nenhum arquivo coletado {}
 The project is in no commit yet	O projeto ainda não está em nenhum commit
 The project is not a project folder or split project	O projeto não é uma pasta de projeto nem um projeto dividido
 The project name is empty	O nome do projeto está vazio
@@ -935,6 +954,7 @@ Unknown macro	Macro desconhecida
 Unknown macro box	Caixa de macro desconhecida
 Unknown name {} in the formula	Nome desconhecido {} na fórmula
 Unknown node: {}	Nó desconhecido: {}
+Unknown object class: {}	Classe de objeto desconhecida: {}
 Unknown option {}	Opção desconhecida {}
 Unknown parameter: {}	Parâmetro desconhecido: {}
 Unknown part: {}	Peça desconhecida: {}
@@ -962,6 +982,7 @@ Value	Valor
 Variant	Variante
 Variant of the macro (default: its first)	Variante da macro (padrão: a primeira)
 Version	Versão
+View	Exibir
 Viewer	Visualizador
 Visual inspection	Inspeção visual
 Voltage	Tensão

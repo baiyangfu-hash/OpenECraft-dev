@@ -129,7 +129,9 @@ de línea, un texto dinámico y cada fila de un bloque de atributos como un text
 los puntos de conexión como bloques `OEC_PIN` con campos y los puentes como líneas de la capa
 `OEC_BRIDGE`; lo que ningún objeto de un dibujo contiene, como las condiciones, se guarda en campos
 ocultos. En un símbolo con imágenes PNG o JPEG, un diálogo pregunta si se escriben como archivos
-junto al dibujo o si el dibujo es un solo archivo con marcadores de posición.
+junto al dibujo o si el dibujo es un solo archivo con marcadores de posición. El diálogo ofrece
+también los **puntos de la cuadrícula** alrededor del símbolo, para alinear puntos de conexión en el
+programa CAD: están en la capa bloqueada `OEC_GRID` y nunca se vuelven a leer.
 *Importar…* vuelve a leer un dibujo así, también tras cambiarlo en un programa CAD, y el
 dibujo de cualquier otro programa como gráfico de un símbolo nuevo; si el símbolo abierto
 tiene objetos, el editor pregunta si se añade a él. Un dibujo puede tener hasta 5 MB y
@@ -182,7 +184,8 @@ falta no se intercambian.
 **Reemplazar los N símbolos de este tipo** en ese selector reemplaza todas las
 colocaciones de ese tipo de símbolo en el proyecto (se ignora el factor de escala),
 cada una conserva su escala, en un solo paso de deshacer (`replace_symbol_for_all`); las colocaciones en páginas
-liberadas y en páginas bloqueadas por otros usuarios permanecen como estaban.
+liberadas, en páginas bloqueadas por otros usuarios y en páginas que retiene una sección de trabajo permanecen como estaban; el
+selector dice antes cuántas retiene una sección.
 Sin seleccionar nada en las páginas, el panel **Reemplazar símbolos en bloque** (cinta
 **Datos maestros**, grupo **Símbolos**, o **Ver › Paneles**) enumera cada símbolo colocado
 en el proyecto con el número de sus colocaciones (`list_symbol_types`). Al elegir uno se
@@ -206,6 +209,36 @@ de propiedad para una propiedad y botones para moverla o eliminarla; **Añadir p
 añade una propiedad como parte nueva, y **Añadir** ofrece textos, funciones,
 condiciones, un **Texto separador** (en un join) y variables. Los errores y los pasos
 estimados se muestran con cada cambio; un guardado es un solo paso de deshacer.
+
+Un formato también puede definir una **lista**, por ejemplo los puntos de E/S de una tarjeta o los puntos de conexión de
+un aparato: empieza por `each point in connection_points`, y cada línea siguiente es una parte de una entrada
+(`name: point.name`). Cada entrada tiene entonces sus propios textos (`user.points[2].name`). La cuadrícula de propiedades
+muestra la lista en una línea que se abre a sus entradas, y **Colocar todo** en **Colocación de propiedades** pone todos
+los textos en filas junto al símbolo. La pestaña **Galería** de la **Base de propiedades** tiene formatos prediseñados,
+como una tabla de E/S de PLC, una lista de E/S de PLC o el cableado de un aparato, con una vista previa; uno forma parte
+del proyecto solo después de **Añadir al proyecto**.
+
+El texto de función contiene solo lo que se ha escrito. **Texto de función automático** muestra ese texto y, donde no se ha
+escrito ninguno, lo que da un formato; sin formato es el texto de función de ruta de la columna. **Formato del texto de
+función automático** se fija para el proyecto, en una definición de función o para una sola función. Con
+`connection_points.signal_target` sigue la señal a través de bornes, conectores y puntos de interrupción, también a otras
+páginas, hasta el primer aparato que la interrumpe: una entrada de PLC muestra entonces el texto de su sensor.
+`enter_automatic_function_texts` introduce los textos donde no hay ninguno, para que se mantengan cuando cambia el
+circuito.
+
+El editor de símbolos muestra también las entradas de una lista: elija una para una fila de un bloque de atributos, y
+**Repetir** copia los textos, marcos y líneas seleccionados para las entradas siguientes, como más abajo para los puntos
+de E/S. **Posición como referencia cruzada** es la ubicación de una función tan corta como una referencia cruzada en la
+página que la muestra (`/4.2`).
+
+El símbolo de una tarjeta de PLC o su vista general puede mostrar los puntos de E/S del dispositivo: **Dirección del
+punto de E/S [n]**, **Descripción del punto de E/S [n]** y **Ubicación del punto de E/S [n]** son la dirección, el
+texto de función y la referencia cruzada del punto n, ordenados por dirección. Siguen a los puntos, donde se cambian
+los valores; un número para el que la tarjeta no tiene punto no muestra nada. Un símbolo con todos los canales de una
+tarjeta muestra en su lugar la dirección y el comentario de su canal n, sin ubicación. La ubicación es un enlace al
+punto: Ctrl + clic en el editor, un clic en el PDF. **Añadir los textos de un punto de E/S** (menú contextual del
+editor de símbolos) coloca los tres textos del punto siguiente. Con ellos seleccionados, **Repetir** en **Puntos de
+E/S** copia la selección, también marcos y líneas, para el número de puntos y a la distancia indicados.
 
 ## Contribuir un símbolo
 

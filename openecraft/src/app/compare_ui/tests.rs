@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::{one_step_of_any_name, project};
 // uses of the module
 use crate::session::Session;
 use openecraft_core::compare::changes::Kind;
@@ -32,24 +33,6 @@ fn the_pane_diffs_the_session_with_its_source_without_writing() {
     assert_eq!(session.history.rev, rev);
 }
 
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
-/// Runs `f`, checks that it wrote one undo step that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
-    let (before, rev) = (project(session), session.history.rev);
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    session.undo();
-    assert_eq!(project(session), before);
-    session.redo();
-    assert_eq!(project(session), after);
-    r
-}
-
 fn add(name: &str) -> Step {
     Step::AddCheckpoint { name: name.into(), date: "2026-12-07".into(), author: "tester".into(), description: "first".into() }
 }
@@ -75,13 +58,13 @@ fn a_checkpoint_is_created_and_deleted_in_one_step_each() {
     let mut session = Session::new(openecraft_core::sample::demo_project(), None);
     let mut st = CompareUi::default();
     (st.checkpoint_name, st.checkpoint_description) = ("B1".into(), "first".into());
-    let notice = one_step(&mut session, |s| compare_step(s, &mut st, add("B1"))).unwrap();
+    let notice = one_step_of_any_name(&mut session, |s| compare_step(s, &mut st, add("B1"))).unwrap();
     assert_eq!(notice, Some(tr_fmt!("Checkpoint {} created", "B1")));
     let b = &session.prj.revisions[0];
     assert_eq!((b.name.as_str(), b.date.as_str(), b.author.as_str(), b.description.as_str()), ("B1", "2026-12-07", "tester", "first"));
     assert_eq!(b.state, openecraft_core::revision::State::Checkpoint);
     assert!(st.checkpoint_name.is_empty() && st.checkpoint_description.is_empty());
-    one_step(&mut session, |s| compare_step(s, &mut st, Step::DeleteCheckpoint(0, "B1".into(), "2026-12-07".into()))).unwrap();
+    one_step_of_any_name(&mut session, |s| compare_step(s, &mut st, Step::DeleteCheckpoint(0, "B1".into(), "2026-12-07".into()))).unwrap();
     assert!(session.prj.revisions.is_empty());
 }
 
@@ -113,7 +96,7 @@ fn taking_differences_over_is_one_step_with_the_message_of_the_take_over() {
     st.checked.insert(items[0].clone());
     let n = items.len();
     let rev = st.diff_rev;
-    let notice = one_step(&mut session, |s| compare_step(s, &mut st, Step::TakeOver(rev, items))).unwrap();
+    let notice = one_step_of_any_name(&mut session, |s| compare_step(s, &mut st, Step::TakeOver(rev, items))).unwrap();
     assert_eq!(notice, Some(tr_fmt!("{} differences taken over", n)));
     assert!(st.checked.is_empty());
     assert!(session.prj.pages.iter().all(|p| p.id != page.id));
@@ -309,4 +292,115 @@ fn the_rows_follow_the_comparison() {
     assert!(st.rows().is_empty());
     frame(&mut session, &mut st);
     assert!(st.rows().is_empty(), "no differences to the same project");
+}
+
+/// The pages of the demo copied into a project of its own, without an id in common with those copied for another client.
+fn unrelated(client: u16) -> Project {
+    use openecraft_core::transfer;
+    let demo = openecraft_core::sample::demo_project();
+    let mut prj = Project { client, ..Project::default() };
+    prj.pages.clear();
+    let pages: Vec<usize> = (0..demo.pages.len()).filter(|i| transfer::copies(demo.pages[*i].kind)).collect();
+    transfer::copy_pages_at(&demo, &pages, &mut prj, 0, None).unwrap();
+    prj
+}
+
+#[test]
+fn projects_without_a_common_history_are_compared_by_a_scheme_and_nothing_is_taken_over() {
+    let (mut prj, other) = (unrelated(3), unrelated(7));
+    prj.pages[0].description = "Rebuilt".into();
+    let (id, pages) = (prj.pages[0].id, prj.pages.len());
+    let mut session = Session::new(prj, None);
+    let mut st = CompareUi::default();
+    st.set_source("other".into(), other.clone());
+    frame(&mut session, &mut st);
+    assert!(st.changes.iter().any(|c| c.object == "Page" && c.kind == Kind::Added), "by id nothing pairs");
+    st.checked.insert(st.diffs[0].item.clone());
+    st.set_scheme(Some("standard".into()));
+    assert!(st.changes.is_empty() && st.diffs.is_empty() && st.checked.is_empty(), "what was found by id is gone");
+    frame(&mut session, &mut st);
+    assert_eq!((st.stopped(), st.diff_rev), (None, session.history.rev));
+    assert_eq!(st.paired[0], ("Page", pages));
+    let found: Vec<_> = st.changes.iter().filter(|c| c.object == "Page").map(|c| (c.kind, c.id, c.new.as_str())).collect();
+    assert_eq!(found, [(Kind::Changed, Some(id), "Rebuilt")]);
+    assert!(st.diffs.is_empty() && st.rows().iter().all(|(_, items)| items.is_empty()));
+    let (before, rev) = (project(&session), st.diff_rev);
+    assert!(compare_step(&mut session, &mut st, Step::TakeOver(rev, Vec::new())).is_err());
+    assert_eq!(project(&session), before);
+    // Another state of this project is compared by id again.
+    st.set_kept("kept".into(), other.clone());
+    assert_eq!(st.scheme(), None);
+    // So is a revision, which does not open the pane.
+    st.set_scheme(Some("standard".into()));
+    st.open = false;
+    st.set_state("Revision A".into(), other);
+    assert_eq!((st.scheme(), st.open), (None, false));
+}
+
+#[test]
+fn a_key_that_fails_for_a_later_kind_leaves_a_list_told_to_be_incomplete() {
+    use openecraft_core::model::comparison::{Compared, ComparisonScheme};
+    let (mut prj, other) = (unrelated(3), unrelated(7));
+    prj.pages[0].description = "Rebuilt".into();
+    let mut scheme = ComparisonScheme { name: "Fails".into(), ..ComparisonScheme::standard() };
+    scheme.kinds.iter_mut().find(|r| r.kind == Compared::Device).unwrap().keys[0].format = "1 / 0".into();
+    prj.comparison_schemes.push(scheme);
+    let mut session = Session::new(prj, None);
+    let mut st = CompareUi::default();
+    st.set_source("other".into(), other);
+    st.set_scheme(Some("Fails".into()));
+    frame(&mut session, &mut st);
+    assert!(st.stopped().is_some_and(|e| e.contains("1 / 0")), "{:?}", st.stopped());
+    assert!(st.changes.iter().any(|c| c.object == "Page" && c.new == "Rebuilt"), "the pages were compared before");
+    assert!(st.incomplete());
+    st.set_scheme(Some("standard".into()));
+    assert!(!st.incomplete());
+    frame(&mut session, &mut st);
+    assert_eq!((st.incomplete(), st.stopped()), (false, None));
+}
+
+#[test]
+fn objects_a_scheme_cannot_tell_apart_are_shown_apart_from_the_changes() {
+    let (mut prj, other) = (unrelated(3), unrelated(7));
+    let id = prj.new_id();
+    let mut twin = prj.pages[0].clone();
+    (twin.id, twin.symbols) = (id, Default::default());
+    prj.pages.push(twin);
+    let mut session = Session::new(prj, None);
+    let mut st = CompareUi::default();
+    st.set_source("other".into(), other);
+    st.set_scheme(Some("standard".into()));
+    frame(&mut session, &mut st);
+    let pages: Vec<_> = st.ambiguous.iter().filter(|g| g.object == "Page").map(|g| (g.a.len(), g.b.len())).collect();
+    assert_eq!(pages, [(1, 2)]);
+    assert!(!st.changes.iter().any(|c| c.object == "Page" && c.kind != Kind::Changed), "neither added nor removed");
+}
+
+#[test]
+fn a_scheme_that_is_gone_is_told_and_the_comparison_by_id_goes_on() {
+    let mut session = Session::new(unrelated(3), None);
+    let mut st = CompareUi::default();
+    st.set_source("other".into(), unrelated(7));
+    st.set_scheme(Some("Gone".into()));
+    frame(&mut session, &mut st);
+    assert!(st.stopped().is_some_and(|e| e.contains("Gone")));
+    st.set_scheme(None);
+    frame(&mut session, &mut st);
+    assert_eq!((st.stopped(), st.diff_rev), (None, session.history.rev));
+}
+
+#[test]
+fn an_object_only_the_other_project_has_leads_to_no_page_by_a_scheme() {
+    let (a, mut b) = (unrelated(3), unrelated(7));
+    let page = b.pages[0].id;
+    b.pages[0].name = "Only there".into();
+    b.pages[1].description = "Rebuilt".into();
+    let changes = openecraft_core::compare::matching::matched(&b, &a, &openecraft_core::model::comparison::ComparisonScheme::standard()).unwrap().changes;
+    let removed = changes.iter().find(|c| c.object == "Page" && c.kind == Kind::Removed && c.id == Some(page)).unwrap();
+    assert_eq!((page_of(removed, true), page_of(removed, false)), (None, Some(page)));
+    let added = changes.iter().find(|c| c.object == "Page" && c.kind == Kind::Added).unwrap();
+    assert_eq!((page_of(added, true), added.id), (Some(a.pages[0].id), Some(a.pages[0].id)));
+    // A page both have leads to that of the open project.
+    let changed = changes.iter().find(|c| c.object == "Page" && c.kind == Kind::Changed && c.old == "Rebuilt").unwrap();
+    assert_eq!(page_of(changed, true), Some(a.pages[1].id));
 }

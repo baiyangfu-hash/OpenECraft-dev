@@ -169,6 +169,19 @@ fn a_frame_a_standard_of_the_source_holds_comes_with_the_page() {
 }
 
 #[test]
+fn a_symbol_only_a_standard_of_the_source_holds_comes_with_the_page() {
+    let (mut src, page) = source();
+    let at = src.symbols.iter().position(|s| s.key == "user:only_source").unwrap();
+    let own = src.symbols.remove(at);
+    src.standards.libraries.entry("acme".into()).or_default().symbol.push(own.clone());
+    src.standards.order = vec!["acme".into()];
+    let mut to = target();
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert!(r.symbols.contains(&own.key), "{:?}", r.symbols);
+    assert_eq!(to.symbol(&own.key).unwrap().name, own.name);
+}
+
+#[test]
 fn a_part_of_the_target_stays_the_targets() {
     let (src, page) = source();
     let mut to = target();
@@ -686,7 +699,7 @@ fn an_option_condition_with_a_configurator_option_the_target_lacks_is_dropped_an
     let r = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
     assert_eq!(to.model_options.get("Heater").unwrap().condition, "");
     assert_eq!(r.unconditioned, ["Heater"]);
-    assert!(options::apply_conditions(&mut to).is_ok(), "the target's conditions still switch");
+    assert!(options::by_conditions(&to).is_ok(), "the target's conditions still switch");
     // Every name known and the condition holding: it is kept.
     to.configuration.options[0].value = "big".into();
     to.configuration.options.push(ConfigOption { name: "HEAT".into(), value: "yes".into(), ..Default::default() });
@@ -748,8 +761,9 @@ fn window_macro_boxes_and_open_line_ends_come_along_with_the_new_ids() {
     let (coil, wire) = (src.pages[0].symbols[0].id, src.pages[0].wires[0].id);
     let b = src.new_id();
     src.pages[0].macro_boxes.push(MacroBox { id: b, name: "Motor".into(), variant: "B".into(), items: vec![coil, u64::MAX], ..Default::default() });
-    src.pages[0].moved_lines.push(MovedLine { wire, at: p(60.0, 40.0) });
-    src.pages[0].moved_lines.push(MovedLine { wire: u64::MAX, at: p(0.0, 0.0) });
+    src.pages[0].moved_lines.push(MovedLine { wire, at: p(60.0, 40.0), symbol: coil, point: 2 });
+    src.pages[0].moved_lines.push(MovedLine { wire, at: p(60.0, 40.0), symbol: u64::MAX, point: 2 });
+    src.pages[0].moved_lines.push(MovedLine { wire: u64::MAX, at: p(0.0, 0.0), ..Default::default() });
     let mut to = Project::new_default();
     let r = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
     let pg = to.pages.iter().find(|p| p.id == r.pages[0]).unwrap();
@@ -758,7 +772,9 @@ fn window_macro_boxes_and_open_line_ends_come_along_with_the_new_ids() {
     assert_eq!((mb.name.as_str(), mb.variant.as_str()), ("Motor", "B"));
     assert_eq!(mb.items, [pg.symbols[0].id]);
     assert_ne!(mb.id, b);
-    assert_eq!(pg.moved_lines, [MovedLine { wire: pg.wires[0].id, at: p(60.0, 40.0) }]);
+    // The new ids of both; a symbol that is not on the page is no connection point of the copy.
+    let line = MovedLine { wire: pg.wires[0].id, at: p(60.0, 40.0), symbol: pg.symbols[0].id, point: 2 };
+    assert_eq!(pg.moved_lines, [line, MovedLine { symbol: 0, point: 0, ..line }]);
 }
 
 #[test]

@@ -214,7 +214,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    `inspection` (the inspection and test report: its data, visual inspection and
    signature, the circuits with their limits and results, the verdicts; shared projects
    merge the header and the results of each circuit as records, like the review),
-   `report_blocks`, `item_numbers` (roadmap 3.7: the item numbers of the shipped library items of every kind, derived and never stored), `revision`, `review`, `compare`, `transfer` (pages and objects copied
+   `report_blocks`, `item_numbers` (roadmap 3.7: the item numbers of the shipped library items of every kind, derived and never stored), `revision`, `review`, `compare`, `object_history` (roadmap 3.29: the lines of `history/` about one page or device, with the device tags as they were at each line), `transfer` (pages and objects copied
    into another project with new ids, drawn in the target's standard: its library items
    of the same key are used, only those it lacks are copied), `simulation` (the circuits of the
    project simulated: `Circuit` with the nets as nodes and the paths through the symbols
@@ -313,8 +313,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    files; it saves every committed change, only the files that changed, and packs the
    folder as an `.oecz` archive of version 16, versions 1 to 15 still read; the files of
    a commit take their places as one step of the save journal `store/fold`
-   (`.save/fold.json`, flushed before the renames, finished by the next open; a full save
-   is not journaled across files yet, unlike the split project's `.oecp-save`);
+   (`.save/fold.json`, flushed before the renames, finished by the next open), as do those of a
+   full save over a folder; only a new folder gets its files one by one, the manifest last;
    there is no database store: the files are the project, ADR 0015; `store/journal` is the
    writer of the operation journal, roadmap 3.26: a thread appends every transaction as a
    line of `engine::journal` to `journal/<client>-<date>-<session>.jsonl`, with its own
@@ -570,7 +570,7 @@ refer to each other (the registry kinds take an `&Analysis`).
 ## Format language on the web target
 
 `openecraft_base::format_lang` (roadmap 2.7, ADR 0007) is the expression language of block
-properties: lexer, parser, printer, values with units, a tree evaluator with a step budget (the oracle of the tests), a compiler to a flat instruction list (`compile.rs`: constants folded, `let` values computed once; every format runs compiled, programs of block properties are cached by the hash of their bound text in `block_format`), a cost estimate (`cost.rs`: the steps of the longest way through a program, set reads weighted by the largest size of the set in the project; the instruction of a filtered path or a set function counts each element it visits and weights its filter and element arguments by the elements they run over), sets (`sets.rs`: paths with a filter `[kind = "PE"]` and the functions `filter`, `map`, `sort`, `distinct`, `first`, `last`, `nth`, `any`, `all`, `none`, built as one `Node` that the tree evaluator and the compiled program run alike; the aggregates `count`, `sum`, `avg`, `min`, `max`, `median`, `mode`, `stddev`, `distinct_count` are rows of the function table; the model answers `Resolve::members` and `Resolve::value_at`; the set hops `device_functions`, `connection_points`, `target`, `device_parts`, `page` and `project` are `schema::path::hop`, and `block_format` binds, checks and renames the names read at the elements of a set),
+properties: lexer, parser, printer, values with units, a tree evaluator with a step budget (the oracle of the tests), a compiler to a flat instruction list (`compile.rs`: constants folded, `let` values computed once; every format runs compiled, programs of block properties are cached by the hash of their bound text in `block_format`), the definitions of lists of values (`entries.rs`: `each point in …` and the parts of an entry; `block_format::lists` counts and computes them), a cost estimate (`cost.rs`: the steps of the longest way through a program, set reads weighted by the largest size of the set in the project; the instruction of a filtered path or a set function counts each element it visits and weights its filter and element arguments by the elements they run over), sets (`sets.rs`: paths with a filter `[kind = "PE"]` and the functions `filter`, `map`, `sort`, `distinct`, `first`, `last`, `nth`, `any`, `all`, `none`, built as one `Node` that the tree evaluator and the compiled program run alike; the aggregates `count`, `sum`, `avg`, `min`, `max`, `median`, `mode`, `stddev`, `distinct_count` are rows of the function table; the model answers `Resolve::members` and `Resolve::value_at`; the set hops `device_functions`, `connection_points`, `target`, `signal_target`, `device_parts`, `channels`, `page` and `project` are `schema::path::hop`, and `block_format` binds, checks and renames the names read at the elements of a set),
 mathematics on `libm`. The functions that take evaluated values are tables by area in
 `format_lang/functions/{text,math,dates,units}.rs` (the core ones in `eval.rs`): name, number of
 values, a cost in steps (a fixed share and a share by the size of the texts it looks at, charged the
@@ -578,7 +578,10 @@ same by the tree and by a program and counted in the estimate of `cost.rs`) and 
 constant numbers, dates or quantities is folded by the compiler; the template dialect only has the
 functions of the core. The functions that evaluate what they need (`if`, `coalesce`, `default`, `join`,
 `sep`, `on_error`) are the evaluators' own (`on_error` has an instruction that catches a failed value but
-not the step budget). Dates are whole days of the proleptic Gregorian calendar and no function reads a
+not the step budget). `style`, `tab` and `link` (`rich.rs`; `link` runs in `sets.rs`, since its target may be a set) give a
+`Value::Rich`: a text in parts with a look, a link or the end of a column, which `&` and `join` keep and
+every other function reads as its plain text. A property stores and shows the plain text; only a drawing asks for
+the parts (`block_format::parts`) and places them (`props/parts.rs`). Dates are whole days of the proleptic Gregorian calendar and no function reads a
 clock. The regular expressions (`regex.rs`, on `fancy-regex` without its default features and with
 only the Unicode tables `\w`, case folding and the general categories need) and `replace` (`replace.rs`)
 are rows of the table for their arity and cost, but `Eval::apply` runs them, since they need what a pure
@@ -666,11 +669,10 @@ an edit of one device.
     cargo bench -p openecraft-analysis --bench reads             # 2,000 pages
     cargo bench -p openecraft-analysis --bench reads -- 1000     # another size
 
-`crates/openecraft-analysis/benches/reads.rs` times every built-in check and report that still
-reads everything (median of three runs) and prints the lines of
-`openecraft/src/conventions/reads_everything.txt` (`kind name milliseconds`, slowest first), the
-order in which their reads are declared; then the reports that declare their reads, asked for the
-first time and again after an edit of what they do not read. It has no limits.
+`crates/openecraft-analysis/benches/reads.rs` measures the areas the checks and reports declare to
+read (copied, and compared after an edit), the checks, and each report asked for the first time and
+again after an edit of what it does not read. It has no limits. Every built-in check and report
+declares its reads: the conventions test `no_built_in_check_or_report_reads_everything` fails one that does not.
 
 CI (`bench` in `.github/workflows/ci.yml`) runs the 500-page project on every push and pull
 request (not in a release) and fails over a limit. `.github/workflows/bench.yml` runs the 2,000-
@@ -709,12 +711,12 @@ there each scenario runs a twelfth of these frames and its times are checked by 
 of ten frames. The drag zooms in until a grid step is 16 points (as a user would on a page fitted to the window), and
 its session part is the commit of finished edits and the refresh, the release included. Per frame it takes the
 processor time of the canvas (median and 95th percentile), the bytes the glow painter would upload (vertices, indices, texture updates), its draw calls (the
-tessellated meshes) and the rebuilds of the font atlas; with `OEC_GPU_PAGES=1` it measures the retained scene (below)
-instead, whose bytes, draw calls and texts laid out it takes from `SceneStats`. The target is 16 ms per frame (60 fps) and no geometry
-uploaded while panning; the limits are the first measurements on a desktop about × 2 for the 1,000 pages, which CI enforces on every push on
-slower runners, and × 1.5 for the big page (seconds per frame: a thousand times the target until the retained scene
-lands); the 5,000 pages take the canvas limits of the 1,000 until the nightly run measures them. They are lowered as
-the retained scene lands. The time of the graphics card is not measured: runners have none; the frame statistics of
+tessellated meshes) and the rebuilds of the font atlas. It draws the page from the retained scene (below), as the
+editor does, whose bytes, draw calls and texts laid out it takes from `SceneStats`; `OEC_GPU_PAGES=0` measures the
+painter. A fifth scenario turns through 120 pages and back and prints the memory of the pages kept. The target is 16 ms per frame (60 fps) and no geometry
+uploaded while panning; the limits are a few times what a desktop measured with the retained scene, for the slower
+runners of CI, except those of the drag, which records the page in every frame and keeps the limits of the painter.
+The time of the graphics card is not measured: runners have none; the frame statistics of
 the editor (`frame_stats`) are to show it, from timer queries, for a run by hand (a later step of 1.4). The `bench`
 job of CI runs the 1,000-page page, `bench.yml` all three nightly. The picture tests of the same plan draw pages
 through `Editor::ui` and egui's tessellation into a processor rasteriser (`crates/openecraft-canvas/src/raster.rs`,
@@ -725,7 +727,7 @@ cargo's target folder (`CARGO_TARGET_DIR` when set). The sweep over every scale,
 examples takes many minutes in a debug build: it is `#[ignore]`d and runs nightly in release in `bench.yml`
 (`cargo test -p openecraft-canvas --release -- --ignored every_page_draws_the_same_twice`), which keeps its pictures
 as an artifact when it fails. The retained scene (`crates/openecraft-canvas/src/scene2d.rs`, drawn by the editor
-only with `OEC_GPU_PAGES=1`) records a page through `Draw` into chunks, one per item (`Draw::item`, `Draw::begin_symbol`) and one per run of
+while *Settings › Appearance › Graphics card* is on and the card can) records a page through `Draw` into chunks, one per item (`Draw::item`, `Draw::begin_symbol`) and one per run of
 the page between them, each with the hash of its calls and its geometry in page millimetres; recording the page again
 tessellates only the chunks whose hash changed. Reference drawings tell the size of each item (`Draw::detail`), which
 the scene drops under half a pixel as `Draw::view` does for the painter. `Scene::expand` is the twin of the vertex
@@ -739,7 +741,15 @@ Pictures still go to the painter. `scene2d/gpu.rs` draws a scene with OpenGL 3 o
 buffer of the page (a changed chunk rewritten in place when it fits, otherwise appended, compacted when a quarter is
 unused), contiguous ranges as one draw call, the view and the palette as uniforms, so a pan sends no geometry
 but texts seen for the first time (`SceneStats`). The editor (`Editor::gpu_pages`) draws the pictures between the ranges with the painter,
-and the whole page with the painter again once the renderer failed. It records the page only when something the
+and the whole page with the painter when the setting (`shell.gpu_3d`, which governs the 3D views too) is off or the
+renderer failed. The program is built and the buffers are filled while the UI runs (`PageGpu::prepare`), before
+anything of the page is drawn, so that a shader or a buffer the card refuses leaves the same frame to the painter (an error of
+the draw call itself comes too late for that: the page is the painter's from the next frame on); the
+renderer then stays off until the next start, for every editor of the window (they share one `PageGpu`), with one line
+in the log. `OEC_GPU_PAGES` (1 or 0) overrides the setting for the pages, for tests. The scenes of the pages shown
+before are kept with their buffers, those shown last first, up to 64 MB per editor beside the page shown (16 MB in the
+browser, `openecraft_ui::io::KEPT_PAGES_BYTES`; memory and card together), so that turning back to a page records and
+sends nothing. The editor records the page only when something the
 drawing reads changed (`scene2d/state.rs`): the project or the device index, by the numbers the front end gives before
 every frame (`Editor::shown_state` from `Session::shown_state`; without them, and in a frame that writes the project,
 the page is recorded), the analysis, the page, whether its drawing is loaded, the table of a report page, the
@@ -766,8 +776,8 @@ layout holds millions of faces: a face (`SceneFace`) is kept to 96 bytes and a f
 graphics card draws, to 56 (`TubeFace`); a round wire or tube is kept as its way (`RoundTube`) and meshed only for the
 graphics card, the vertex buffers are made at their size, and the old scene is dropped before a new one is built. The
 bench counts the memory the scene holds, the most taken while it is built and while clicking. The targets are 16 ms per frame and picking under 1 ms; the
-limits, about twice the first measurements on a desktop, hold for the 500 pages (other sizes are only reported). It
-is not yet a step of the `bench` jobs of CI.
+limits, about twice the first measurements on a desktop, for picking 1 ms as the target, hold for the 500 pages (other
+sizes are only reported). The `bench` job of CI (`.github/workflows/ci.yml`) runs them after the frame benchmark.
 
 `cargo bench -p openecraft-core --bench storage -- 500 2000 5000` (`crates/openecraft-core/benches/storage.rs`)
 measures the files of the same project on disk: today's split format, a prototype of the line format and kind blocks
@@ -795,12 +805,12 @@ runs only that part (about a minute at 500 pages on an idle machine), `forms` on
   (`history.rs`, a thin wrapper over `engine`) applies them as steps. Nothing finds a change by
   comparing the open project afterwards (2.3's last pull request removed `History::track`,
   `track_as`, `amend` and `Prj::legacy_mut`). Heavy payloads (part models, embedded documents) are shared
-  with `Arc` so that copies stay cheap, and so are the pages: `Project::pages` is a `PageList`
-  (`model/page_list.rs`), whose clone copies no page and which copies a shared page when it is
+  with `Arc` so that copies stay cheap, and so are the pages and the enclosures of the panel layout: `Project::pages` and `Layout::enclosures` are a `SharedList`
+  (`model/shared_list.rs`), whose clone copies no row and which copies a shared row when it is
   changed. The committed project, `Session::snapshot`, the inputs of the queries and the project a
-  declared check or report gets (`Reader::view`) hold the same pages. A walk with `iter_mut` copies every
-  shared page it is handed: pick the pages first (`iter_mut().filter(…)`, `.find(…)`,
-  `Project::whole_pages_mut_if`), or use `PageList::update` when only the change itself tells. Derived state is written in one of four places, each
+  declared check or report gets (`Reader::view`) hold the same rows. A walk with `iter_mut` copies every
+  shared row it is handed: pick the rows first (`iter_mut().filter(…)`, `.find(…)`,
+  `Project::whole_pages_mut_if`), or use `SharedList::update` when only the change itself tells. Derived state is written in one of four places, each
   before the history starts or inside a step: `Project::normalize` and the working copy of a
   project folder run on the project before `History::new` / `History::replace`; the client
   number a project takes when it becomes a working copy later (`Session::work_on_copy`) is

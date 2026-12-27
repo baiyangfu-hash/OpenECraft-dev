@@ -9,8 +9,8 @@ Needs 3.4 (merged). Beside [3.5](3-5-library-watcher.md), [3.7](3-7-item-numbers
 and [3.32](3-32-symbol-sets-as-files.md). Cited code is `master` at `8f94aca5c`.
 
 State: the mechanism, four kinds and the shipped symbols are merged; PR 1 (title blocks, the one table of kinds),
-PR 2 (report forms, schemes and definitions), PR 5 (the pane *Standards*) and PR 6 (kinds chosen by name) are built;
-the master library of a standard other than General joins the pane with PR 4.
+PR 2 (report forms, schemes and definitions), PR 3 (items of standards as files with IDs, folder layout 29), PR 4 (a master library per standard), PR 5 (the pane
+*Standards*), PR 6 (kinds chosen by name), PR 7 (kinds chosen by ID) and PR 8 (a company's own symbols) are built.
 The other pull requests below are open.
 
 ## Done-when
@@ -51,7 +51,7 @@ All of it is in `crates/openecraft-model/src/model/standards.rs`.
 | `macro` (3D) | `panel::macros::all_macros` (`openecraft-design/src/panel/macros.rs`); then the built-in ones |
 | `page_template` | `page_templates::all` and `find` (`openecraft-core/src/page_templates.rs`); then the built-in ones |
 | `plot_style_table` | `library_plot_table`, read by `openecraft-core/src/plotstyle.rs` |
-| `symbol` | `symlib::resolve` over `SymbolStandards` (`openecraft-model/src/symlib.rs`). The drawings come from the files shipped with the program. A project's own symbols have keys that start with `user:` and are found in `Project::symbols` only (`Symbols::get`) |
+| `symbol` | `symlib::resolve` over `SymbolStandards` (`openecraft-model/src/symlib.rs`). A standard draws with the symbols the project holds for it (`SymbolStandards::own_standard`), then with the files shipped with the program. General's own have keys that start with `user:` (`Symbols::get`) |
 
 ### How the other kinds are found
 
@@ -67,7 +67,7 @@ None of them asks the list. "First" says who wins when a built-in item has the s
 | `labeling_scheme` | `marking::schemes` and `scheme` (`openecraft-core/src/marking.rs`) | Project |
 | `import_scheme`, `export_profile` | `interchange::scheme` and `profile`; `import_into` and `export` then ask General's master library (`builtin::integration::import_scheme`, `export_profile`) | No built-in ones |
 | `property_scheme` | `props::scheme` (`openecraft-model/src/props.rs`), by library ID, then by name | Built-in |
-| `check_scheme` | `CheckSettings::active` and `find` (`openecraft-model/src/model/checks.rs`), by the ID the scheme holds | No built-in ones |
+| `check_scheme` | `Project::checks` and `find_check_scheme` (`openecraft-model/src/model/checks.rs`), by the ID the scheme holds | No built-in ones |
 | `revision_style`, `revision_index_scheme` | `revision_style_by_id` and `revision_index_scheme_by_id`, by library ID; else the built-in one | Chosen one |
 | `function_definition` | `functions::get` (`openecraft-model/src/functions.rs`), by key | Project |
 | `property` | `properties::def` through `schema::Schema`; values refer to it by `PropId` | Built-in |
@@ -106,13 +106,14 @@ The test: a standard is a library of items "drawn or written one way" (ADR 0006)
 | Kind | Belongs | Why |
 | --- | --- | --- |
 | `plot_frame`, `macro`, `page_template`, `plot_style_table` | Yes, built | |
-| `symbol` | Yes, shipped ones built | The company's own are missing: PR 8 |
+| `symbol` | Yes, built | Shipped ones, and the company's own with PR 8 |
 | `title_block` | Yes | The first thing a client prescribes. A frame of a standard already names one, but it is found only in General |
 | `report_form`, `report_scheme`, `report_definition` | Yes | Columns, layout and content of the client's lists; named by ADR 0006 |
 | `table` | Yes | Texts a client writes differently (colour codes, names of functions). The project's own level still comes first |
 | `labeling_scheme` | Yes | Columns of the marking files, a rule of the workshop or client |
 | `import_scheme`, `export_profile` | Yes | The columns a client's system expects. They already fall back to the company library, in two places only |
 | `numbering_scheme` | Yes, built with 3.7 | A company numbers its own symbols its own way. Without one the shipped scheme applies |
+| `comparison_scheme` | Yes, built with 2.25 | What a client compares when a project comes back. Without one the shipped scheme applies |
 | `property_scheme` | Yes | Where texts stand at a symbol: goes with the symbols of the standard; named by ADR 0006 |
 | `check_scheme` | Yes | What a client wants checked. `CheckScheme::origin` was made to name a standard |
 | `revision_style`, `revision_index_scheme` | Yes | How changes are marked and revisions counted |

@@ -60,8 +60,10 @@ Building	Bina
 Buildings	Binalar
 Built-in scheme: copy it to change it.	Yerleşik şema: değiştirmek için kopyalayın.
 Bundles	Demetler
+Bus coupler	Bus kuplörü
 Busbar	Bara
 Busbar holder	Bara tutucu
+CPU	CPU
 Cable	Kablo
 Cable clamp rail	Kablo sabitleme rayı
 Cable core	Kablo damarı
@@ -77,6 +79,7 @@ Cannot read {}: {}	{} okunamıyor: {}
 Cannot run git: {}	git çalıştırılamıyor: {}
 Cannot start {}: {}	{} başlatılamıyor: {}
 Cannot write {}: {}	{} yazılamıyor: {}
+Card	Kart
 Catalog	Katalog
 Catalog id	Katalog kimliği
 Category	Kategori
@@ -118,10 +121,12 @@ Compacting the database…	Veritabanı sıkıştırılıyor…
 Company	Şirket
 Component	Tekil parça
 Components (assembly)	Bileşenler (montaj grubu)
+Condition	Koşul
 Conductor	İletken
 Conductor material	İletken malzemesi
 Configurator	Yapılandırıcı
 Connect	Bağlan
+Connected devices	Bağlı cihazlar
 Connected to	Şuna bağlı
 Connecting…	Bağlanıyor…
 Connection class	Bağlantı sınıfı
@@ -189,6 +194,7 @@ Device tag	Cihaz etiketi
 Device tag of the board (default: the next free one)	Kartın cihaz etiketi (varsayılan: bir sonraki boş etiket)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Montaj sisteminin topraklama iletkeninin gittiği cihaz (topraklama veya eşpotansiyel barası); boş: yok
 Device {}	Cihaz {}
+Device {} already exists	{} cihazı zaten var
 Devices	Cihazlar
 Diameter (mm)	Çap (mm)
 Dimensions	Boyutlar
@@ -287,6 +293,7 @@ Gives up a subproject: its pages are unlocked again	Bir alt projeden vazgeçer: 
 Gland plate	Rakor plakası
 Glare rating	Kamaşma değerlendirmesi
 Graphics	Grafik
+Grid	Izgara
 Group	Grup
 Group the pages by structure	Sayfaları yapıya göre grupla
 Groups	Gruplar
@@ -363,7 +370,7 @@ Legal and privacy	Yasal bilgiler ve gizlilik
 Legal notice	Künye
 Legal notice of the operator, disclaimer and privacy notice	İşletmecinin künyesi, sorumluluk reddi ve gizlilik bildirimi
 Length	Uzunluk
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Kablo kanalları arasındaki teller ve hortumlar için sayılan uzunluk, mm (0: çizildiği gibi)
+Length counted for what runs along it, in mm (0: as drawn)	Üzerinden geçen her şey için sayılan uzunluk, mm (0: çizildiği gibi)
 Letter-code class	Harf kodu sınıfı
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A ile Z arasındaki harfler, kabul edilen diğer kodlar | işaretinden sonra (QA|FC); boş: sembollerin harfleri
 Level	Seviye
@@ -446,8 +453,10 @@ Name of the copy	Kopyanın adı
 Name of the plot, e.g. the cadastral parcel	Arsanın adı, ör. kadastro parseli
 Name of the point, e.g. a survey point	Noktanın adı, ör. bir ölçüm noktası
 Name of the template	Şablonun adı
+Name of the title block	Antedin adı
 Net	Ağ
 Never	Hiçbir zaman
+New accessory list	Yeni aksesuar listesi
 New group	Yeni grup
 New installation	Yeni tesisat
 New name	Yeni ad
@@ -640,8 +649,10 @@ Potentials	Potansiyeller
 Power	Güç
 Power (kW)	Güç (kW)
 Power loss	Güç kaybı
+Power supply	Enerji beslemesi
 Power supply unit	Güç kaynağı
 Pre-planning	Ön planlama
+Preferred: the routing takes a longer way along it	Tercihli: döşeme buradan geçmek için daha uzun yolu seçer
 Press	Pres
 Previous page	Önceki sayfa
 Price	Fiyat
@@ -716,6 +727,7 @@ Remove the level	Seviyeyi kaldır
 Remove the lightning protection system	Yıldırımdan korunma sistemini kaldır
 Remove the reference point	Referans noktasını kaldır
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} geçmiş kaydı ve {} dosya kaldırıldı; veritabanı {} MB yerine {} MB
+Removes the point	Noktayı kaldırır
 Rename the devices whose letters do not fit the scheme	Harfleri düzene uymayan cihazları yeniden adlandır
 Repair	Onarım
 Report	Rapor
@@ -742,6 +754,7 @@ Rework	Yeniden işleme
 Right	Sağ
 Right side	Sağ taraf
 Role	Rol
+Roles	Roller
 Roof	Üst
 Room	Oda
 Room (location, e.g. +ROOM1); without: every room	Oda (konum, örn. +ROOM1); verilmezse: her oda
@@ -763,6 +776,7 @@ Saved catalog {}	{} kataloğu kaydedildi
 Saved user {}	{} kullanıcısı kaydedildi
 Saved {}	{} kaydedildi
 Scale	Ölçek
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Çizimin ölçeği: anteti 20 kat büyük çizilmiş 1:20 bir çizim için 20 (varsayılan: 1)
 Scenarios	Senaryolar
 Schematic	Şema
 Screw	Vida
@@ -795,6 +809,7 @@ Sign in with Cloudflare Access in the web browser…	Web tarayıcısında Cloudf
 Sign out	Oturumu kapat
 Sign the report	Raporu imzala
 Signal lamp	Sinyal lambası
+Signal range	Sinyal aralığı
 Signal type	Sinyal türü
 Signature	İmza
 Signed	İmzalandı
@@ -810,6 +825,7 @@ Single-line diagram	Tek hat şeması
 Site	Arsa
 Site plan	Vaziyet planı
 Size	Boyut
+Slot	Yuva
 Smallest illuminance	En küçük aydınlık şiddeti
 Socket side	Soket tarafı
 Solenoid not linked	Solenoid ilişkilendirilmemiş
@@ -823,6 +839,7 @@ Standards	Standartlar
 Start	Başlat
 Started	Başladı
 State	Durum
+Station	İstasyon
 Status	Durum
 Step {} of the batch ({}) failed, the batch was taken back: {}	Toplu işin {}. adımı ({}) başarısız oldu, toplu iş geri alındı: {}
 Stop	Dur
@@ -870,6 +887,7 @@ Texts	Metinler
 The PLC plugin is switched off	PLC eklentisi kapalı
 The change could not be made an undo step and was not made	Değişiklik bir geri alma adımı yapılamadı ve uygulanmadı
 The changes are listed as files only: {}	Değişiklikler yalnızca dosya olarak listelenir: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Sırasıyla komutlar: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Kapılar kapalı gösterilir (aksi halde çıkarılır ve iç kısım görünür)
 The first {} of {} rows	İlk {} satır (toplam {})
 The freestanding PV array {} stands outside the plot boundary	Arazi tipi PV dizisi {} arsa sınırının dışında duruyor
@@ -885,6 +903,7 @@ The plugin Sheets is switched off	Paftalar eklentisi kapalı
 The plugin of the lighting calculation is switched off	Aydınlatma hesaplamasının eklentisi kapalı
 The project changed: the simulation starts at rest again	Proje değişti: simülasyon yeniden durağan durumda başlıyor
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
+The project has no collected file {}	Projede toplanan {} dosyası yok
 The project is in no commit yet	Proje henüz hiçbir commit içinde değil
 The project is not a project folder or split project	Proje bir proje klasörü veya bölünmüş proje değil
 The project name is empty	Proje adı boş
@@ -935,6 +954,7 @@ Unknown macro	Bilinmeyen makro
 Unknown macro box	Bilinmeyen makro kutusu
 Unknown name {} in the formula	Formülde bilinmeyen ad {}
 Unknown node: {}	Bilinmeyen düğüm: {}
+Unknown object class: {}	Bilinmeyen nesne sınıfı: {}
 Unknown option {}	Bilinmeyen seçenek {}
 Unknown parameter: {}	Bilinmeyen parametre: {}
 Unknown part: {}	Bilinmeyen parça: {}
@@ -962,6 +982,7 @@ Value	Değer
 Variant	Varyant
 Variant of the macro (default: its first)	Makronun varyantı (varsayılan: ilki)
 Version	Sürüm
+View	Görünüm
 Viewer	Görüntüleyici
 Visual inspection	Gözle muayene
 Voltage	Gerilim

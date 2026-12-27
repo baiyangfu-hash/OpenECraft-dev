@@ -201,8 +201,8 @@ pub struct ShellState {
     pub hide_switched_off: bool,
     /// The dark theme draws the sheets white, as on paper (`openecraft_canvas::env::dark_sheets`).
     pub white_sheets: bool,
-    /// The DXF drawing of a symbol keeps its pictures to itself, without files beside it.
-    pub symbol_pictures_inside: bool,
+    /// The choices of the last export of a symbol or title block as a drawing.
+    pub drawing_export: symbol_editor::DrawingExport,
     /// Cross-select mode: the schematic and the panel layout select the same.
     pub cross_select: bool,
     /// The functions of the selected device are drawn highlighted on every page (View ›
@@ -211,7 +211,8 @@ pub struct ShellState {
     /// A double-click on a device, a cable or a wire shows it in the other view (the
     /// panel layout or the schematic) instead of opening its properties.
     pub double_click_other: bool,
-    /// The 3D view of the panel layout is drawn by the graphics card.
+    /// The pages and the 3D views are drawn by the graphics card (Settings › Appearance › Graphics card;
+    /// the name is from when it was the 3D view's alone).
     pub gpu_3d: bool,
     /// The data portal shows the logos of the parts server's catalogs.
     pub catalog_logos: bool,
@@ -283,7 +284,7 @@ impl Default for ShellState {
             dynamic_input: true,
             hide_switched_off: false,
             white_sheets: true,
-            symbol_pictures_inside: false,
+            drawing_export: Default::default(),
             cross_select: false,
             highlight_device: true,
             double_click_other: false,

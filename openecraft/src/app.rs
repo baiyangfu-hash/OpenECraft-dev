@@ -12,12 +12,10 @@ use crate::mounting_ui::MountingUi;
 use crate::wiring_ui::WiringUi;
 use crate::parts_ui::{PartsAction, PartsUi};
 use openecraft_core::model::*;
-use openecraft_core::netlist::{pin_designation, PinRef};
 use openecraft_core::ops;
 use openecraft_core::issue::Severity;
-use openecraft_core::structure::{self, Dt};
-use openecraft_core::symbols::Func;
-use openecraft_core::{potentials, properties, sample, translation, wirenum};
+use openecraft_core::structure;
+use openecraft_core::{sample, translation};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::logos;
 use egui::{Key, RichText};
@@ -56,6 +54,7 @@ mod insert_center_ui;
 mod layout_panes;
 mod navigator;
 mod maintenance_ui;
+mod repair_ui;
 mod numbering_ui;
 mod properties_panel;
 mod ribbon_ui;
@@ -101,7 +100,6 @@ mod preplanning_ui;
 mod workspaces_ui;
 mod window_frame_ui;
 mod process_ui;
-mod typed_text;
 mod simulation_ui;
 mod lighting_ui;
 mod singleline_ui;
@@ -115,7 +113,6 @@ mod revisions_ui;
 use openecraft_panes::app::history_ui;
 mod report_blocks_ui;
 use openecraft_panes::app::{report_designer_ui, working_sections_ui};
-mod report_page_ui;
 mod symbol_editor;
 mod update_ui;
 mod vault_ui;
@@ -133,7 +130,7 @@ pub struct App {
     current: u32,
     /// The files of the split project that was just read, until it becomes the open
     /// project (`replace_project`).
-    opened: Option<openecraft_core::store::split_folder::Tracked>,
+    opened: Option<openecraft_core::store::Tracked>,
     editor: Editor,
     /// The copy of the project a drag on the page writes, kept between its frames.
     page_copy: crate::session::HeldCopy,
@@ -263,6 +260,8 @@ pub struct App {
     confirm_delete_page: Option<(u64, usize)>,
     /// The window Project maintenance, when open.
     maintenance: Option<maintenance_ui::Maintenance>,
+    /// Project folders that did not open and their repair, planned, asked about or made, one after the other.
+    repairs: Vec<repair_ui::Repair>,
     /// The index of a split project picked in the browser: its folder is asked for.
     pick_folder: Option<(String, Option<openecraft_ui::io::Handle>)>,
     /// The file or folder the browser opened the project from: Save writes there.
@@ -391,6 +390,7 @@ pub struct App {
     history_ui: history_ui::HistoryUi,
     /// The state of the git repository of the project (roadmap 3.29).
     git_ui: git_ui::GitUi,
+    git_clone: git_ui::CloneUi,
     /// Built-in and external plugins (`openecraft_api`).
     plugins: openecraft_api::Plugins,
     assistant: crate::assistant::Assistant,
@@ -762,6 +762,7 @@ impl App {
             shutdown: None,
             confirm_delete_page: None,
             maintenance: None,
+            repairs: Vec::new(),
             pick_folder: None,
             web_target: None,
             web_saving: None,
@@ -839,11 +840,12 @@ impl App {
             library_sync: Default::default(),
             library_polled: 0.0,
             library_master_due: false,
-            library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: None },
+            library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: Vec::new() },
             requests_ui: Default::default(),
             branches_ui: Default::default(),
             history_ui: Default::default(),
             git_ui: git_ui::GitUi::with_answers(git_answers),
+            git_clone: Default::default(),
             plugins,
             assistant: crate::assistant::Assistant::new(assistant),
             plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders).with_trusted(script_triggers).with_store(stored::app_store(), &cc.egui_ctx, disabled_plugins).with_asks(asks),
@@ -911,8 +913,8 @@ impl App {
                 app.reopen_folder(&cc.egui_ctx, path, true);
             }
         } else if let Some(path) = app.session.file_name.clone().filter(|f| io::is_split(f) && there(f)) {
-            match openecraft_core::store::split_folder::open_tracked(std::path::Path::new(&path)) {
-                Ok((prj, conv, read)) => {
+            match openecraft_core::store::FolderStore::read(std::path::Path::new(&path)) {
+                Ok((openecraft_core::store::Loaded { project: prj, conversion: conv, .. }, read)) => {
                     let (name, keep) = (path.clone(), files::Keep::Backup(path.clone(), Vec::new()));
                     let open = Box::new(move |app: &mut App, ctx: &egui::Context| {
                         app.check_last_merge(ctx, &path);
@@ -1277,9 +1279,10 @@ impl App {
                 self.ask_upgrade(ctx, files::Upgrade { name, conv, keep, question: String::new(), note: None, handle: None, open, decline: App::detach });
             }
             Err(e) => {
-                self.session.file_name = None;
-                self.session.attach_store();
-                self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&path)), e);
+                // The copy may be the only one of what the folder lost: nothing replaces it unasked.
+                self.detach();
+                self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&path)), e.clone());
+                self.offer_repair(ctx, path, e, &files::AfterReading::Reopened { unsaved });
             }
         }
     }
@@ -1375,8 +1378,10 @@ impl App {
             self.activate(crate::projects::MAIN);
         }
         self.fold_projects();
-        self.tell_saves(ctx, true);
         let close = matches!(r, Replace::Close { .. });
+        if !self.copies_done(ctx, close) {
+            return;
+        }
         let dirty = self.session.leaves_unsaved() || (close && self.parked.iter().any(|p| p.session.leaves_unsaved()));
         if let Some(r) = self.discard.request(dirty, r) {
             self.perform(ctx, r);
@@ -1417,6 +1422,10 @@ impl App {
             Replace::Copy => self.remote.copy(),
             Replace::Vault(file) => self.vault.download(*file, crate::vault::Use::Project),
             Replace::Close { restart } => {
+                // One the question about unsaved changes was asked over.
+                if !self.copies_done(ctx, true) {
+                    return;
+                }
                 self.activate(crate::projects::MAIN);
                 // The project, not a branch of it, is reopened at the next start.
                 if self.session.branch_name().is_some() {
@@ -1778,6 +1787,8 @@ impl App {
     fn refresh_session(&mut self, ctx: &egui::Context, editing: bool) {
         if self.plugins_ui.load_kept(&mut self.plugins) {
             self.session.plugins_changed();
+            // One of them may ask.
+            ctx.request_repaint();
         }
         self.route_elsewhere();
         self.check_elsewhere(ctx);
@@ -2266,9 +2277,7 @@ impl eframe::App for App {
         self.apply_scale(&ctx);
         self.panel_ui.wall_opacity = self.shell.wall_opacity;
         self.panel_ui.double_click_other = self.shell.double_click_other;
-        self.panel_ui.gpu_3d = self.shell.gpu_3d && frame.gl().is_some();
-        self.lighting.view.gpu_3d = self.panel_ui.gpu_3d;
-        self.editor.gpu_pages = openecraft_canvas::scene2d::gpu::from_env() && frame.gl().is_some();
+        self.follow_graphics_card(frame.gl());
         openecraft_ui::nav::set(&ctx, self.editor.gestures.nav(self.shell.nav));
         crate::shortcuts::set(&ctx, &self.editor.shortcuts);
         crate::gestures::set(&ctx, &self.editor.gestures);
@@ -2297,6 +2306,9 @@ impl eframe::App for App {
             self.poll_jobs(&ctx);
         }
         self.poll_reading(&ctx);
+        if self.reading.is_none() {
+            self.poll_repair(&ctx);
+        }
         self.with_main(|app| {
             app.poll_remote(&ctx);
             app.poll_vault(&ctx);
@@ -2571,7 +2583,7 @@ fn older_file(path: &str) -> Result<Option<(openecraft_core::archive::Conversion
         return Ok(None);
     }
     if io::is_split(path) {
-        let (_, conv, _) = openecraft_core::store::split_folder::open_tracked(p)?;
+        let conv = openecraft_core::store::FolderStore::open(p)?.peek()?.conversion;
         return Ok(conv.converted().then_some((conv, Vec::new())));
     }
     let bytes = openecraft_ui::io::read_file(path)?;
@@ -2588,6 +2600,6 @@ fn ordered_page_tabs(prj: &Project, opened: &[u64]) -> Vec<u64> {
 }
 
 #[cfg(test)]
-mod test_steps;
+use openecraft_panes::test_steps;
 #[cfg(test)]
 mod tests;

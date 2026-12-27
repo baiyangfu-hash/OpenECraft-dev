@@ -60,8 +60,10 @@ Building	Gebouw
 Buildings	Gebouwen
 Built-in scheme: copy it to change it.	Ingebouwd schema: kopieer het om het te wijzigen.
 Bundles	Bundels
+Bus coupler	Buskoppelaar
 Busbar	Stroomrail
 Busbar holder	Stroomrailhouder
+CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelopvangrail
 Cable core	Kabelader
@@ -77,6 +79,7 @@ Cannot read {}: {}	Kan {} niet lezen: {}
 Cannot run git: {}	Kan git niet uitvoeren: {}
 Cannot start {}: {}	Kan {} niet starten: {}
 Cannot write {}: {}	Kan {} niet schrijven: {}
+Card	Kaart
 Catalog	Catalogus
 Catalog id	Catalogus-ID
 Category	Categorie
@@ -118,10 +121,12 @@ Compacting the database…	Database wordt gecomprimeerd…
 Company	Bedrijf
 Component	Onderdeel
 Components (assembly)	Componenten (samenstel)
+Condition	Voorwaarde
 Conductor	Geleider
 Conductor material	Geleidermateriaal
 Configurator	Configurator
 Connect	Verbinden
+Connected devices	Aangesloten apparaten
 Connected to	Verbonden met
 Connecting…	Verbinden…
 Connection class	Verbindingsklasse
@@ -189,6 +194,7 @@ Device tag	Apparaataanduiding
 Device tag of the board (default: the next free one)	Apparaataanduiding van de printplaat (standaard: de volgende vrije)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparaat waar de aardgeleider van de onderconstructie naartoe loopt (aard- of potentiaalvereffeningsrail); leeg: geen
 Device {}	Apparaat {}
+Device {} already exists	Apparaat {} bestaat al
 Devices	Apparaten
 Diameter (mm)	Diameter (mm)
 Dimensions	Afmetingen
@@ -287,6 +293,7 @@ Gives up a subproject: its pages are unlocked again	Verwerpt een deelproject: de
 Gland plate	Wartelplaat
 Glare rating	Verblindingswaarde
 Graphics	Grafiek
+Grid	Raster
 Group	Groep
 Group the pages by structure	De pagina's groeperen op structuur
 Groups	Groepen
@@ -363,7 +370,7 @@ Legal and privacy	Juridisch en privacy
 Legal notice	Colofon
 Legal notice of the operator, disclaimer and privacy notice	Colofon van de exploitant, disclaimer en privacyverklaring
 Length	Lengte
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Lengte in mm die telt voor draden en slangen tussen kabelgoten (0: zoals getekend)
+Length counted for what runs along it, in mm (0: as drawn)	Lengte in mm die telt voor alles wat erlangs loopt (0: zoals getekend)
 Letter-code class	Lettercodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letters A tot en met Z, verdere toegestane codes na | (QA|FC); leeg: de letters van de symbolen
 Level	Niveau
@@ -446,8 +453,10 @@ Name of the copy	Naam van de kopie
 Name of the plot, e.g. the cadastral parcel	Naam van het perceel, bijv. het kadastrale perceel
 Name of the point, e.g. a survey point	Naam van het punt, bijv. een meetpunt
 Name of the template	Naam van de sjabloon
+Name of the title block	Naam van het titelblok
 Net	Net
 Never	Nooit
+New accessory list	Nieuwe accessoirelijst
 New group	Nieuwe groep
 New installation	Nieuwe installatie
 New name	Nieuwe naam
@@ -640,8 +649,10 @@ Potentials	Potentialen
 Power	Vermogen
 Power (kW)	Vermogen (kW)
 Power loss	Vermogensverlies
+Power supply	Voeding
 Power supply unit	Voeding
 Pre-planning	Voorplanning
+Preferred: the routing takes a longer way along it	Voorkeur: de routering neemt er een langere weg voor
 Press	Pers
 Previous page	Vorige pagina
 Price	Prijs
@@ -716,6 +727,7 @@ Remove the level	Niveau verwijderen
 Remove the lightning protection system	De bliksembeveiliging verwijderen
 Remove the reference point	Referentiepunt verwijderen
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} geschiedenisitems en {} bestanden verwijderd; de database is {} MB in plaats van {} MB
+Removes the point	Verwijdert het punt
 Rename the devices whose letters do not fit the scheme	De apparaten hernoemen waarvan de letters niet bij het schema passen
 Repair	Reparatie
 Report	Rapport
@@ -742,6 +754,7 @@ Rework	Nabewerking
 Right	Rechts
 Right side	Rechterzijde
 Role	Rol
+Roles	Rollen
 Roof	Dak
 Room	Ruimte
 Room (location, e.g. +ROOM1); without: every room	Ruimte (locatie, bijv. +ROOM1); zonder: elke ruimte
@@ -763,6 +776,7 @@ Saved catalog {}	Catalogus {} opgeslagen
 Saved user {}	Gebruiker {} opgeslagen
 Saved {}	{} opgeslagen
 Scale	Schaal
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Schaal van de tekening: 20 bij 1:20, waarvan het titelblok 20 keer zo groot is getekend (standaard: 1)
 Scenarios	Scenario's
 Schematic	Schema
 Screw	Schroef
@@ -795,6 +809,7 @@ Sign in with Cloudflare Access in the web browser…	Aanmelden met Cloudflare Ac
 Sign out	Afmelden
 Sign the report	Rapport ondertekenen
 Signal lamp	Signaallamp
+Signal range	Signaalbereik
 Signal type	Signaaltype
 Signature	Handtekening
 Signed	Ondertekend
@@ -810,6 +825,7 @@ Single-line diagram	Eenlijnschema
 Site	Terrein
 Site plan	Situatietekening
 Size	Grootte
+Slot	Sleuf
 Smallest illuminance	Kleinste verlichtingssterkte
 Socket side	Buszijde
 Solenoid not linked	Magneetspoel niet gekoppeld
@@ -823,6 +839,7 @@ Standards	Normen
 Start	Begin
 Started	Gestart
 State	Status
+Station	Station
 Status	Status
 Step {} of the batch ({}) failed, the batch was taken back: {}	Stap {} van de batch ({}) is mislukt, de batch is teruggedraaid: {}
 Stop	Stop
@@ -870,6 +887,7 @@ Texts	Teksten
 The PLC plugin is switched off	De PLC-plugin is uitgeschakeld
 The change could not be made an undo step and was not made	De wijziging kon geen stap voor ongedaan maken worden en is niet uitgevoerd
 The changes are listed as files only: {}	De wijzigingen worden alleen als bestanden vermeld: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	De opdrachten in hun volgorde: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	De deuren gesloten getoond (anders worden ze weggelaten en is de binnenkant te zien)
 The first {} of {} rows	De eerste {} van {} rijen
 The freestanding PV array {} stands outside the plot boundary	Het vrijstaande PV-veld {} staat buiten de perceelgrens
@@ -885,6 +903,7 @@ The plugin Sheets is switched off	De plugin Bladen is uitgeschakeld
 The plugin of the lighting calculation is switched off	De plugin van de verlichtingsberekening is uitgeschakeld
 The project changed: the simulation starts at rest again	Het project is gewijzigd: de simulatie begint weer in rust
 The project has no circuits fed from the mains	Het project heeft geen stroomkringen die door het net worden gevoed
+The project has no collected file {}	Het project heeft geen verzameld bestand {}
 The project is in no commit yet	Het project zit nog in geen enkele commit
 The project is not a project folder or split project	Het project is geen projectmap en geen gesplitst project
 The project name is empty	De projectnaam is leeg
@@ -934,6 +953,7 @@ Unknown macro	Onbekende macro
 Unknown macro box	Onbekend macrokader
 Unknown name {} in the formula	Onbekende naam {} in de formule
 Unknown node: {}	Onbekend knooppunt: {}
+Unknown object class: {}	Onbekende objectklasse: {}
 Unknown option {}	Onbekende optie {}
 Unknown parameter: {}	Onbekende parameter: {}
 Unknown part: {}	Onbekend artikel: {}
@@ -961,6 +981,7 @@ Value	Waarde
 Variant	Variant
 Variant of the macro (default: its first)	Variant van de macro (standaard: de eerste)
 Version	Versie
+View	Beeld
 Viewer	Kijker
 Visual inspection	Visuele inspectie
 Voltage	Spanning

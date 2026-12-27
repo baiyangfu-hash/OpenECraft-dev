@@ -7,7 +7,7 @@
 use crate::builtin::common::{enclosure_index, page_index, page_json, report_id, report_named, section_id};
 use crate::builtin::tables::{kind, KIND};
 use crate::params::{self, optional, param, text, Args, Kind, Param};
-use crate::{CheckRun, Effect, Exported, Plugins, RunScope};
+use crate::{CheckRun, Command, Effect, Exported, Plugins, RunScope};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::forms::{ReportRoot, ViewDef};
 use openecraft_core::fsys::FileSystem;
@@ -281,7 +281,7 @@ pub const ADD_TITLE_BLOCK_IMAGE: Hosted = Hosted {
 
 pub const BATCH: Hosted = Hosted {
     name: "batch",
-    help: tr_const!("Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page"),
+    help: tr_const!("Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Steps are commands of the plugins, add_page and set_project_info (without a logo file), not tools of the session such as undo or save_project"),
     params: &[
         param("steps", Kind::List, tr_const!("The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]")),
         optional("dry_run", Kind::Bool, tr_const!("Change nothing: run the commands on a copy and answer with the changes they would make to each object")),
@@ -299,9 +299,37 @@ pub const RUN_CODE: Hosted = Hosted {
     effect: Effect::Change,
 };
 
-/// The commands of the `steps` of a call of [`BATCH`] ([`Plugins::batch`]), with the stored scripts of `prj`.
+/// The commands of the `steps` of a call of [`BATCH`] ([`Plugins::batch`]), with the stored scripts of `prj` and the tools of [`step_tool`].
 pub fn batch_steps(plugins: &Plugins, prj: Option<&Project>, args: &Map<String, Value>) -> Result<crate::Batch, String> {
-    plugins.batch_of(prj, args.get("steps").and_then(Value::as_array).map_or(&[][..], Vec::as_slice))
+    plugins.steps_of(prj, args.get("steps").and_then(Value::as_array).map_or(&[][..], Vec::as_slice), step_tool)
+}
+
+/// A tool that changes nothing but the open project, as a command for a step of a [`BATCH`].
+fn step_tool(plugins: &Plugins, name: &str) -> Option<Command> {
+    type Run = Box<dyn Fn(&mut Project, &Args) -> Result<Value, String> + Send + Sync>;
+    let (help, params, run): (_, _, Run) = match name {
+        "add_page" => {
+            let (t, plugins) = (find(name)?, plugins.clone());
+            (t.help, t.params, Box::new(move |prj, a| run(t, &plugins, Some(prj), a, &mut NoFiles)))
+        }
+        "set_project_info" => (
+            SET_PROJECT_INFO.help,
+            SET_PROJECT_INFO.params,
+            Box::new(|prj, a| {
+                if a.str("logo").is_some_and(|l| !l.is_empty()) {
+                    return Err(tr("A step of a batch reads no logo file: set the logo with a call of its own").into());
+                }
+                set_project_info(prj, a, a.str("logo").map(|_| None))?;
+                Ok(json!({ "name": prj.info.name }))
+            }),
+        ),
+        _ => return None,
+    };
+    let mut reg = crate::Registry::default();
+    reg.command_ctx(name, help, params.to_vec(), move |c, a| crate::host::edit_copy(c, |prj| run(prj, a)));
+    let mut command = reg.commands.pop()?;
+    command.right = crate::builtin::right(name).map(|r| openecraft_core::collab::Right::name(r).into());
+    Some(command)
 }
 
 /// The answer of [`BATCH`]: the answers of its commands.
@@ -519,7 +547,7 @@ pub fn resolved<'a>(plugins: &Plugins, prj: &'a Project, run: &CheckRun, issues:
     let ran = |id: &str| {
         let check = crate::accepted_check(id);
         let code = id.split(':').next().unwrap_or_default();
-        plugins.checks().any(|c| c.name == check && c.runs(prj)) && !failed.contains(check) && prj.check_settings.level(code) != Some(Level::Off)
+        plugins.checks().any(|c| c.name == check && c.runs(prj)) && !failed.contains(check) && prj.checks().level(code) != Some(Level::Off)
     };
     let objects = |id: &str| openecraft_core::issue::parse_key(id).map(|(_, _, ids)| ids).unwrap_or_default();
     let scope = run.object_ids(prj);
@@ -620,11 +648,11 @@ fn check_scheme(plugins: &Plugins, prj: &mut Project, a: &Args, files: &mut dyn 
     };
     // The scheme applies to this run only: the project keeps its own.
     let mut with_scheme = prj.clone();
-    let named = (!scheme.starts_with('{')).then(|| prj.check_settings.find(scheme)).flatten();
+    let named = (!scheme.starts_with('{')).then(|| prj.find_check_scheme(scheme)).flatten();
     if let Some(named) = named {
         // Checks switched off by a file of an earlier version stay with the scheme the project uses.
         with_scheme.check_settings.upgrade();
-        with_scheme.check_settings.scheme_id = named.id.clone();
+        with_scheme.check_settings.scheme_id = prj.id_of_key(openecraft_core::model::checks::KIND, &named).unwrap_or_default();
         return Ok(check_run_json(plugins, &with_scheme, &run));
     }
     let text = if scheme.starts_with('{') {
@@ -634,6 +662,11 @@ fn check_scheme(plugins: &Plugins, prj: &mut Project, a: &Args, files: &mut dyn 
         let bytes = files.read(scheme).map_err(|e| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no check scheme {}, and it cannot be read as a file: {}", scheme, e)))?;
         String::from_utf8(bytes).map_err(|e| tr_fmt!("Not a check scheme: {}", e))?
     };
+    // A scheme of a standard is read only: this run changes a copy of it.
+    if let (Err(_), Some(used)) = (with_scheme.check_settings_mut(), prj.checks().scheme) {
+        let name = (1..).map(|n| format!("{} {n}", used.name)).find(|n| prj.check_scheme(n).is_none()).unwrap_or_default();
+        with_scheme.check_settings.scheme_id = with_scheme.check_settings.add(openecraft_core::model::checks::CheckScheme { name, ..used.clone() });
+    }
     openecraft_core::checks::apply_scheme(&mut with_scheme, &text)?;
     Ok(check_run_json(plugins, &with_scheme, &run))
 }
@@ -673,7 +706,13 @@ fn list_report_steps(plugins: &Plugins, _: Option<&mut Project>, _: &Args, _: &m
 
 /// The areas a code step declares, by the names of the external protocol (lower case); None: it reads everything.
 pub fn step_reads(s: &crate::ReportStep) -> Option<Value> {
-    s.reads.as_ref().map(|r| r.areas.iter().map(|a| format!("{a:?}").to_lowercase()).collect())
+    use openecraft_core::report_queries::Area;
+    let name = |a: &Area| match a {
+        Area::SentConnections => "connections".to_string(),
+        Area::SentNets => "nets".to_string(),
+        a => format!("{a:?}").to_lowercase(),
+    };
+    s.reads.as_ref().map(|r| r.areas.iter().map(name).collect())
 }
 
 fn list_views(plugins: &Plugins, prj: Option<&mut Project>, _: &Args, _: &mut dyn Files) -> Result<Value, String> {
@@ -945,8 +984,11 @@ pub fn export_content(plugins: &Plugins, fs: Option<&dyn FileSystem>, prj: &Proj
         None => Map::new(),
     };
     let charset = args.remove(interchange::CHARSET);
-    if let Some(page) = a.str("page").filter(|_| takes("page")) {
-        args.insert("page".into(), page.into());
+    if let Some(page) = a.str("page") {
+        // An export of several pages takes names and ranges.
+        if let Some(name) = ["page", "pages"].into_iter().find(|n| takes(n)) {
+            args.insert(name.into(), page.into());
+        }
     }
     if let Some(section) = a.str("working_section").filter(|s| !s.trim().is_empty()) {
         if !takes("working_section") {

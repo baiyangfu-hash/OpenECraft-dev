@@ -1539,7 +1539,7 @@ fn supply_values() -> Project {
     let mut e = openecraft_core::model::panel::Enclosure { name: "+A1".into(), separation: Some(Separation::Form2b), ..Default::default() };
     e.items = ["-Q1", "-F1"].iter().enumerate().map(|(i, tag)| openecraft_core::model::panel::PanelItem { id: 9000 + i as u64, tag: (*tag).into(), ..Default::default() }).collect();
     e.ratings = AssemblyRatings { current: 125.0, diversity: 0.85, icw: 15.5, icw_time: 0.5, ipk: 30.0, icc: 50.0, icc_protection: 160.0, ip: " IP54 ".into() };
-    prj.layout.enclosures = vec![e, openecraft_core::model::panel::Enclosure { name: "+A2".into(), ..Default::default() }];
+    prj.layout.enclosures = vec![e, openecraft_core::model::panel::Enclosure { name: "+A2".into(), ..Default::default() }].into();
     prj
 }
 
@@ -2198,10 +2198,21 @@ fn connection_list() -> ReportDef {
     }
 }
 
+/// The connection list without its supply connections, whose source is their potential.
+fn without_supply(mut t: Table) -> Table {
+    let keep: Vec<bool> = t.rows.iter().map(|r| r[1] != r[2]).collect();
+    let mut kept = keep.iter();
+    t.rows.retain(|_| *kept.next().unwrap());
+    let mut kept = keep.iter();
+    t.targets.retain(|_| *kept.next().unwrap());
+    t
+}
+
 #[test]
 fn the_connection_list_runs_from_a_definition_equal_to_its_function() {
     assert!(shipped(ReportKind::ConnectionList).is_step(), "the connection list keeps its function");
-    assert!(assert_same(&connection_list(), ReportKind::ConnectionList) > 0, "some project has connections");
+    // The function lists the supply connections too: they are no rows of the root.
+    assert!(assert_same_with(&connection_list(), ReportKind::ConnectionList, without_supply) > 0, "some project has connections");
 }
 
 #[test]
@@ -2212,7 +2223,7 @@ fn a_connection_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names()
     let alone = run_alone(&prj, &def).unwrap();
     assert!(!alone.rows.is_empty());
     assert_eq!(alone.rows, run(&prj, &an, &def).unwrap().rows);
-    assert_eq!(alone.targets, table(&prj, &an, ReportKind::ConnectionList).targets, "a row leads to the symbol at its source end");
+    assert_eq!(alone.targets, without_supply(table(&prj, &an, ReportKind::ConnectionList)).targets, "a row leads to the symbol at its source end");
     let rows = DerivedRows::of(&prj, &an, &ReportRoot::Connection).unwrap();
     let read = |obj: &Object, text: &str| evaluate_text_in(&prj, Some(&rows), obj, text).unwrap().value;
     let tag = |p: openecraft_core::netlist::PinRef| prj.pages[p.page].symbols[p.sym].tag.clone();
@@ -2282,7 +2293,7 @@ fn the_data_of_a_connection_is_shown_as_typed_and_says_whether_it_is_drawn() {
         (c.number, c.cross_section, c.core, c.wire_type, c.color, c.route_traced) = (v(0), v(1), v(2), v(3), v(4), i % 2 == 0);
     }
     assert!(an.connections.len() > values.len());
-    let (new, old) = (run(&prj, &an, &connection_list()).unwrap(), table(&prj, &an, ReportKind::ConnectionList));
+    let (new, old) = (run(&prj, &an, &connection_list()).unwrap(), without_supply(table(&prj, &an, ReportKind::ConnectionList)));
     assert_eq!((new.rows, new.targets), (old.rows, old.targets));
     let drawn = ReportDef { filter: "route_traced".into(), columns: vec![col("Key", "key", 1.0)], ..connection_list() };
     let keys: Vec<String> = an.connections.iter().step_by(2).map(|c| c.key.to_string()).collect();
@@ -2370,4 +2381,65 @@ fn a_further_placement_adds_no_function_and_no_connection_points() {
     prj.pages.last_mut().unwrap().symbols.push(openecraft_core::model::SymbolInst { id: 9001, sym: f.sym, pins: f.pins, tag: f.tag, function: f.id, ..Default::default() });
     assert!(alone.iter().all(|rows| !rows.is_empty()));
     assert_eq!(tables(&prj), alone);
+}
+
+#[test]
+fn the_cells_of_a_report_keep_their_links_through_a_scheme_and_a_page() {
+    let prj = demo_project();
+    let def = ReportDef {
+        root: ReportRoot::Device,
+        columns: vec![
+            col("Device", "device.tag", 1.0),
+            ReportColumn { optional: true, ..col("Nothing", "\"\"", 1.0) },
+            col("Place", "link(device.tag, device) & \" on \" & style(device.tag, bold: true)", 1.0),
+        ],
+        ..ReportDef::default()
+    };
+    let t = run_alone(&prj, &def).unwrap();
+    assert!(t.rows.len() > 2);
+    let check = |t: &Table| {
+        for (i, row) in t.rows.iter().enumerate() {
+            assert_eq!(row[1], format!("{0} on {0}", row[0]), "the cell is the plain text");
+            let [cell] = t.parts_of(i) else { panic!("one cell of {row:?} has parts") };
+            assert_eq!((cell.column, cell.rich.text()), (1, row[1].clone()));
+            let (_, (page, id)) = cell.targets[0];
+            assert_eq!(prj.pages[page].symbols.iter().find(|s| s.id == id).unwrap().tag, row[0]);
+        }
+    };
+    check(&t);
+    // The rows of a form in another order take their parts along.
+    let form = openecraft_core::forms::ReportForm { sort: vec![openecraft_core::forms::SortKey { column: "Device".into(), descending: true }], ..Default::default() };
+    let sorted = openecraft_core::report_blocks::scheme_table(&t, Some(&form));
+    assert_ne!(sorted.rows, t.rows);
+    check(&sorted);
+    // A report whose formats have no parts keeps nothing.
+    let plain = run_alone(&prj, &ReportDef { root: ReportRoot::Device, columns: vec![col("Device", "device.tag", 1.0)], ..ReportDef::default() }).unwrap();
+    assert!(plain.parts.is_empty());
+}
+
+#[test]
+fn a_grouped_row_lists_its_values_with_their_links() {
+    let prj = demo_project();
+    let def = ReportDef {
+        root: ReportRoot::Function,
+        groups: vec!["page.name".into()],
+        columns: vec![col("Page", "page.name", 1.0), ReportColumn { aggregate: Some(Aggregate::List), ..col("Functions", "link(function.position, function)", 1.0) }],
+        ..ReportDef::default()
+    };
+    let t = run_alone(&prj, &def).unwrap();
+    let (i, _) = t.rows.iter().enumerate().find(|(_, r)| r[1].contains(", ")).expect("a page with several functions");
+    let cell = &t.parts_of(i)[0];
+    assert_eq!(cell.rich.text(), t.rows[i][1]);
+    assert!(cell.targets.len() > 1);
+}
+
+/// Roadmap F13.4: an accessory list is stored among the parts, but a report about the parts does not list it.
+#[test]
+fn a_report_of_the_parts_leaves_out_the_accessory_lists() {
+    let mut prj = demo_project();
+    let def = ReportDef { root: ReportRoot::Part, columns: vec![col("Part", "part.number", 1.0)], ..ReportDef::default() };
+    let before = run(&prj, &Analysis::build(&prj), &def).unwrap().rows;
+    assert_eq!(before.len(), prj.parts.len());
+    prj.parts.push(openecraft_core::parts::accessory::new_list("LIST.1".into(), "Contacts"));
+    assert_eq!(run(&prj, &Analysis::build(&prj), &def).unwrap().rows, before);
 }

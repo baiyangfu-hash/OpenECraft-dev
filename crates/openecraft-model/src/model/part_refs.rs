@@ -9,7 +9,7 @@
 //! is the main part, the rest are further parts. A row whose id another row has already (a pasted
 //! clip) gets a new one, its accessories follow it.
 
-use super::DeviceData;
+use super::{ByDevice, DeviceData};
 use openecraft_parts::{Part, PartRef, PartRole};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -26,10 +26,21 @@ pub fn settled<'a>(devices: impl Iterator<Item = &'a DeviceData>) -> bool {
 
 /// Gives the rows without an id, or with one taken already, a new id from `new_id`, and the rows
 /// it numbers their role; an accessory without the row it accompanies is attached again. `parts`
-/// finds the part data of a number.
-pub fn settle<'a>(devices: impl Iterator<Item = &'a mut DeviceData>, parts: &dyn Fn(&str) -> Option<&'a Part>, new_id: &mut dyn FnMut() -> u64) {
+/// finds the part data of a number. The rows of the devices that are settled stay shared.
+pub fn settle<'a>(devices: &mut ByDevice<DeviceData>, parts: &dyn Fn(&str) -> Option<&'a Part>, new_id: &mut dyn FnMut() -> u64) {
     let mut seen = BTreeSet::new();
-    for d in devices {
+    let loose: BTreeSet<String> = devices
+        .iter()
+        .filter(|(_, d)| {
+            let own_ids = d.parts.iter().fold(true, |ok, r| (r.id != 0 && seen.insert(r.id)) & ok);
+            let main = d.parts.iter().filter(|r| r.role == PartRole::Main).count();
+            let lacks_main = main == 0 && d.parts.iter().any(|r| r.role == PartRole::Further && !r.total);
+            !own_ids || main > 1 || lacks_main || d.parts.iter().any(|r| r.role == PartRole::Accessory && !held(&d.parts, r))
+        })
+        .map(|(tag, _)| tag.clone())
+        .collect();
+    seen = devices.iter().filter(|(tag, _)| !loose.contains(*tag)).flat_map(|(_, d)| d.parts.iter().map(|r| r.id)).collect();
+    for (_, d) in devices.iter_mut().filter(|(tag, _)| loose.contains(*tag)) {
         let mut renamed = BTreeMap::new();
         for r in d.parts.iter_mut() {
             if r.id == 0 || !seen.insert(r.id) {
@@ -98,7 +109,8 @@ fn attach<'a>(rows: &mut [PartRef], parts: &dyn Fn(&str) -> Option<&'a Part>) {
     for i in loose {
         let r = &mut rows[i];
         let fits = |number: &str| {
-            parts(&r.number).is_some_and(|a| a.fits.iter().any(|f| f == number)) || parts(number).is_some_and(|p| p.accessories.contains(&r.number))
+            let listed = |p: &Part| p.accessories.iter().any(|n| *n == r.number || parts(n).is_some_and(|l| l.is_accessory_list() && l.components.iter().any(|c| c.number == r.number)));
+            parts(&r.number).is_some_and(|a| a.fits.iter().any(|f| f == number)) || parts(number).is_some_and(listed)
         };
         match holders.iter().find(|(_, n)| fits(n)).or(holders.first()) {
             Some((id, _)) => r.accessory_of = *id,

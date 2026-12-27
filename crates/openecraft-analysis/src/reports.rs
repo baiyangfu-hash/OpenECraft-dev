@@ -41,10 +41,8 @@ pub fn steps() -> &'static ReportSteps {
         let mut reg = Registry::default();
         for k in ReportKind::ALL.into_iter().filter(|k| crate::report_def::shipped(*k).is_step()) {
             let title = Text::Borrowed(k.title_key());
-            match reads(k) {
-                Some((areas, run)) => reg.report_step_reads(k.name(), title, &areas, move |rd, _| run(rd)),
-                None => reg.report_step(k.name(), title, move |prj, an, _| Ok(step_table(prj, an, k))),
-            };
+            let (areas, run) = reads(k).unwrap_or_else(|| panic!("{k:?} declares what it reads"));
+            reg.report_step_reads(k.name(), title, &areas, move |rd, _| run(rd));
         }
         let mut steps = reg.report_steps;
         for s in &mut steps {
@@ -65,14 +63,14 @@ pub(crate) fn step_table(prj: &Project, an: &Analysis, kind: ReportKind) -> Tabl
         ReportKind::BillOfMaterials => bom(prj, idx, &an.wiring, conns),
         ReportKind::TerminalDiagram => terminal_diagram(prj, netlist, open, conns),
         ReportKind::PlugDiagram => plug_diagram(prj, netlist, open),
-        ReportKind::ConnectionList => connection_list(prj, conns),
+        ReportKind::ConnectionList => connection_list(prj, netlist, open, conns),
         ReportKind::RevisionOverview => revision_overview(prj),
         ReportKind::PotentialList => potential_list(prj, netlist),
         ReportKind::PanelWiring => panel_wiring(prj, &an.wiring, &an.open_wires),
         ReportKind::CableOverview => cable_overview(prj, conns),
         ReportKind::CableDiagram => cable_diagram(prj, conns),
         ReportKind::CableSizing => cable_sizing(prj, conns),
-        ReportKind::HarnessData => harness_data(prj, an),
+        ReportKind::HarnessData => harness_data(prj, an, &an.ends),
         ReportKind::DuctFill => duct_fill_report(prj, &an.duct_fill),
         ReportKind::PanelLegend => diagrams::panel_legend(prj, idx),
         ReportKind::DrillingPattern => drilling_pattern(prj),
@@ -134,33 +132,27 @@ pub fn builtin() -> Vec<Report> {
             // A shipped definition declares its reads as a project definition does.
             let def = crate::report_def::shipped(k);
             let step = steps().get(&def.code).and_then(|s| s.reads.clone());
-            let (areas, reads, key) = if def.code.is_empty() || step.is_some() {
-                let (reads, areas, key) = crate::report_def::declared(&def, step);
-                (areas, Some(reads), Some(key))
-            } else {
-                (Vec::new(), None, None)
-            };
+            let (reads, areas, key) = crate::report_def::declared(&def, step);
             Report {
                 name: k.name().into(),
                 title: Text::Borrowed(k.title_key()),
                 keywords: keywords(k).iter().map(|w| (*w).to_string()).collect(),
                 run: Arc::new(move |prj, an| Ok(table(prj, an, k))),
-                reads,
+                reads: Some(reads),
                 // A property a report shows with the project information can show a setting through its format.
                 stamp: areas.contains(&Area::Info).then(|| Arc::new(openecraft_core::settings::stamp) as Arc<StampFn>),
                 areas,
-                key,
+                key: Some(key),
             }
         })
         .collect()
 }
 
-/// The built-in reports with a code step ([`steps`]) that declare what they read, with the areas their function takes from the
-/// [`openecraft_core::report_queries::Reader`]; the others are wrapped (see
-/// `openecraft/src/conventions/reads_everything.txt`). A function gets a [`Reader::view`] of its areas, so a
+/// What the built-in reports with a code step ([`steps`]) read, with the areas their function takes from the
+/// [`openecraft_core::report_queries::Reader`]. A function gets a [`Reader::view`] of its areas, so a
 /// field it did not declare is empty and a test on the examples shows it.
 fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
-    use Area::{Connections, DuctFill, Field, Forms, Index, Info, Layout, Netlist, Open, OpenWires, Pages, Parts, Printing, Rest, Routing, Wiring};
+    use Area::{Connections, DuctFill, Ends, Field, Forms, Index, Info, Layout, Netlist, Open, OpenWires, Pages, Parts, Printing, Rest, Routing, Wiring};
     let layout_and_parts = |f: fn(&Project) -> Table| -> Option<(Vec<Area>, Arc<ReadsFn>)> { Some((vec![Layout, Parts], Arc::new(move |rd: &Reader| Ok(f(&rd.view(&[Layout, Parts])))))) };
     let project: [Area; 2] = [Pages, Rest];
     match k {
@@ -176,10 +168,10 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
         // The scope of the caller is that of the project: the view needs its own, or every row adds up the columns of the
         // pages before it.
         ReportKind::ConnectionList => Some((
-            vec![Pages, Rest, Connections],
+            vec![Pages, Rest, Netlist, Open, Connections],
             Arc::new(move |rd: &Reader| {
                 let prj = rd.view(&project);
-                Ok(openecraft_core::frame::with_column_offsets(&prj, || connection_list(&prj, rd.connections())))
+                Ok(openecraft_core::frame::with_column_offsets(&prj, || connection_list(&prj, rd.netlist(), rd.open(), rd.connections())))
             }),
         )),
         // The property columns read the project information when a format shows it (`project.name`).
@@ -236,6 +228,17 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
         ReportKind::DrillingPattern => Some((vec![Pages, Layout, Parts], Arc::new(|rd: &Reader| Ok(drilling_pattern(&rd.view(&[Pages, Layout, Parts])))))),
         // The pages as they are and as the marked revision holds them.
         ReportKind::RevisionOverview => Some((vec![Pages, Rest, Printing], Arc::new(|rd: &Reader| Ok(revision_overview(&rd.view(&[Pages, Rest, Printing])))))),
+        // The locations of the hoses count the columns: a scope of its own, as for the connection list.
+        ReportKind::HoseList => Some((
+            vec![Pages, Rest, Open],
+            Arc::new(move |rd: &Reader| {
+                let prj = rd.view(&project);
+                Ok(openecraft_core::frame::with_column_offsets(&prj, || hose_list(&prj, rd.open())))
+            }),
+        )),
+        // The lengths come from the virtual wiring, those of a stored topology from the 3D routing.
+        ReportKind::HarnessData => Some((vec![Pages, Rest, Connections, Wiring, Routing, Ends], Arc::new(move |rd: &Reader| Ok(harness_data(&rd.view(&project), rd, rd.ends()))))),
+        // Those that run from the formats of their definition.
         _ => None,
     }
 }
@@ -1113,7 +1116,9 @@ fn plug_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
     t
 }
 
-fn connection_list(prj: &Project, conns: &[Connection]) -> Table {
+/// The connections, then the supply connections ([`openecraft_core::netlist::supply_connections`]) with their
+/// potential as the source.
+fn connection_list(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Table {
     let mut t = Table::with_widths(&[
         (tr_const!("Wire no."), 0.8),
         (tr_const!("Potential"), 1.0),
@@ -1128,6 +1133,12 @@ fn connection_list(prj: &Project, conns: &[Connection]) -> Table {
     ]);
     for c in conns {
         t.push(connection_cells(prj, c).into(), connection_target(prj, c));
+    }
+    for c in openecraft_core::netlist::supply_connections(prj, nl, open, conns) {
+        let mut cells = connection_cells(prj, &c);
+        cells[2] = c.net.clone();
+        cells[4] = pin_place(prj, c.b);
+        t.push(cells.into(), Some((c.b.page, prj.pages[c.b.page].symbols[c.b.sym].id)));
     }
     t
 }
@@ -1305,7 +1316,7 @@ fn revision_overview(prj: &Project) -> Table {
 
 /// Harness data: per harness its wires with lengths and end treatment, and a
 /// summary row (wires, connectors, total length, bundle diameter).
-fn harness_data(prj: &Project, an: &Analysis) -> Table {
+fn harness_data(prj: &Project, an: &dyn openecraft_core::harness::Wired, ends: &openecraft_core::production::Ends) -> Table {
     let mut t = Table::with_widths(&[
         (tr_const!("Harness"), 0.9),
         (tr_const!("Wire no."), 0.7),
@@ -1316,7 +1327,6 @@ fn harness_data(prj: &Project, an: &Analysis) -> Table {
         (tr_const!("Length (mm)"), 0.8),
         (tr_const!("End treatment"), 1.6),
     ]);
-    let ends = &an.ends;
     for h in &prj.harnesses {
         let ws = openecraft_core::harness::wires(prj, an, &h.tag);
         for w in &ws {
@@ -1358,11 +1368,17 @@ fn potential_list(prj: &Project, nl: &Netlist) -> Table {
     nets.sort_by(|a, b| natural_cmp(&a.name, &b.name));
     for net in nets {
         let (pins, pages) = potential_cells(prj, net);
-        let def = prj.potential(&net.name).cloned().unwrap_or_default();
-        let kind = if prj.potential(&net.name).is_some() { def.kind.title().to_string() } else { String::new() };
-        t.push(vec![net.name.clone(), kind, def.voltage, def.color, def.cross_section, pins, pages], net_place(prj, net));
+        let name = potential_name(prj, net);
+        let def = prj.potential(&name).cloned().unwrap_or_default();
+        let kind = if prj.potential(&name).is_some() { def.kind.title().to_string() } else { String::new() };
+        t.push(vec![name, kind, def.voltage, def.color, def.cross_section, pins, pages], net_place(prj, net));
     }
     t
+}
+
+/// The name of a net in the potential list: with a short circuit all the potentials it joins.
+pub(crate) fn potential_name(prj: &Project, net: &Net) -> String {
+    openecraft_core::potentials::short_name(prj, net).unwrap_or_else(|| net.name.clone())
 }
 
 /// Where a net is shown: at the potential or interruption point that names it, else at its first connection point or wire.

@@ -276,7 +276,7 @@ fn live_reference_rows_flow_and_keep_page_links_under_every_symbol_transform() {
     for rot in 0..4 { for mirror in [false,true] {
         let mut s = SymbolInst {pos:p(40.,40.),rot,mirror,function_text:"Header".into(),..Default::default()};
         let mut draw = Rec::default();
-        draw_property_block(&mut draw,&block,&s,Ink::Line,&|_|String::new(),&refs,None);
+        draw_property_block(&mut draw,&block,&s,Ink::Line,&|_|String::new().into(),&|_|Some(refs.clone()),None);
         assert_eq!(draw.styled.iter().map(|(_,t,_)|t.as_str()).collect::<Vec<_>>(),["Header","/11.4","/12.2","Tail"]);
         assert_eq!(draw.page_links.iter().map(|(_,_,page)|*page).collect::<Vec<_>>(),[0,1]);
         assert_eq!(draw.link_symbols,[11,12]);
@@ -286,10 +286,37 @@ fn live_reference_rows_flow_and_keep_page_links_under_every_symbol_transform() {
         }
         s.function_text.clear();
         let mut short = Rec::default();
-        draw_property_block(&mut short,&block,&s,Ink::Line,&|_|String::new(),&refs,None);
+        draw_property_block(&mut short,&block,&s,Ink::Line,&|_|String::new().into(),&|_|Some(refs.clone()),None);
         assert_eq!(short.styled.len(),3);
         assert_eq!(short.styled[0].0,s.pos+block.row_pos(0,3).transform(rot,mirror));
     }}
+}
+
+#[test]
+fn the_rows_of_a_property_block_are_one_grid_with_links() {
+    use crate::format_lang::{Align, Rich, Tab};
+    use crate::symbols::{BlockAlign,PropertyBlock};
+    let block = PropertyBlock { rows: vec![BlockRow::Text("Head".into()), BlockRow::Property("a".into()), BlockRow::Property("b".into())],
+        pos: p(2., 3.), step: p(0., 3.), size: 2., anchor: Anchor::Left, angle: 0., align: BlockAlign::Start, color: None };
+    let row = |first: &str, element: &str| {
+        let link = Some(Link::Element(element.into()));
+        let column = Tab { gap: 5., at: None, align: Align::Left };
+        let parts = Rich { runs: vec![Run { text: first.into(), ..Run::default() }, Run { text: " ".into(), tab: Some(column), ..Run::default() }, Run { text: "x".into(), link, ..Run::default() }] };
+        Shown { text: parts.text(), parts: Some(parts), targets: vec![("function:7".into(), (3, 7))] }
+    };
+    let property = |key: &str| if key == "a" { row("I0.0", "function:7") } else { row("I0.10 long", "function:8") };
+    for rot in 0..4 {
+        let s = SymbolInst { pos: p(40., 40.), rot, ..Default::default() };
+        let mut draw = Rec::default();
+        draw_property_block(&mut draw, &block, &s, Ink::Line, &property, &|_| None, None);
+        let at = |t: &str| draw.styled.iter().filter(|(_, shown, _)| shown == t).map(|(q, _, _)| *q).collect::<Vec<_>>();
+        assert_eq!((at("Head").len(), at("I0.0").len(), at("I0.10 long").len()), (1, 1, 1));
+        // The second column of both rows is as far from their own starts.
+        let far = |first: &str| at("x").into_iter().map(|q| q.dist(at(first)[0])).fold(f32::MAX, f32::min);
+        assert!((far("I0.0") - far("I0.10 long")).abs() < 1e-3);
+        // An element without a place on a page has no link.
+        assert_eq!((draw.link_symbols.as_slice(), draw.page_links.len(), draw.page_links[0].2), ([7u64].as_slice(), 1, 3));
+    }
 }
 
 #[test]
@@ -355,7 +382,7 @@ fn placed_wire_labels_render_live_values_despite_hidden_automatic_labels_after_r
         prj=Project::from_json(&prj.to_json()).unwrap();
         let an=Analysis::build(&prj);let mut draw=Rec::default();
         let cores = netlist::wire_cores(&an.connections);
-        draw_wire_labels(&mut draw,&prj,(&an.netlist,&an.open),0,(&core_labels_with_index(&prj,&an.index,&cores,0), &cores), false);
+        draw_wire_labels(&mut draw,&prj,(&an.netlist,&an.open),0,(&core_labels_with_index(&prj,&an.index,&cores,0), &cores), None, false);
         if value.is_empty() {assert!(draw.styled.is_empty());}
         else {
             assert_eq!(draw.styled.len(),1);
@@ -430,13 +457,13 @@ fn separately_annotated_wires_keep_properties_without_duplicate_labels() {
     let analysis = Analysis::build(&prj);
     let mut hidden = Rec::default();
     let cores = netlist::wire_cores(&analysis.connections);
-    draw_wire_labels(&mut hidden, &prj, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&prj, &analysis.index, &cores, 0), &cores), false);
+    draw_wire_labels(&mut hidden, &prj, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&prj, &analysis.index, &cores, 0), &cores), None, false);
     assert!(hidden.texts.is_empty() && hidden.lines.is_empty(), "nor the point the number moved onto");
     assert_eq!((prj.pages[0].conn_defs[0].number.as_str(), prj.pages[0].conn_defs[0].hidden), ("101", true));
     let mut visible = prj.clone();
     visible.pages[0].wires[0].hide_labels = false;
     let mut draw = Rec::default();
-    draw_wire_labels(&mut draw, &visible, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&visible, &analysis.index, &cores, 0), &cores), false);
+    draw_wire_labels(&mut draw, &visible, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&visible, &analysis.index, &cores, 0), &cores), None, false);
     assert_eq!(draw.texts.iter().filter(|(_,text,_,_)| text == "101").count(), 1, "the number once");
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "-W1"));
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "BN"));
@@ -2334,6 +2361,51 @@ fn only_the_device_cell_of_a_report_row_is_a_link() {
     assert_eq!((ink(&d, "-F1"), ink(&d, "Light")), (Ink::CrossRef, Ink::Text));
 }
 
+#[test]
+fn the_parts_of_a_report_cell_have_their_own_links_and_looks() {
+    use crate::format_lang::{Link, Look, Rich, Run};
+    let run = |text: &str, look: Look, element: &str| Run { text: text.into(), look, link: (!element.is_empty()).then(|| Link::Element(element.into())), tab: None };
+    let rich = Rich {
+        runs: vec![
+            run("first", Look::default(), "function:7"),
+            run(" and ", Look::default(), ""),
+            run("second", Look { bold: Some(true), color: Some([192, 0, 0]), bigger: 0.4, ..Look::default() }, "function:9"),
+        ],
+    };
+    let targets = vec![("function:7".to_string(), (3, 7)), ("function:9".to_string(), (5, 9))];
+    let mut t = crate::report_blocks::PageTable {
+        headers: vec!["Device".into(), "Text".into()],
+        widths: vec![20.0, 80.0],
+        rows: vec![vec!["-F1".into(), rich.text()]],
+        targets: vec![Some((1, 0))],
+        parts: vec![vec![crate::table::CellParts { column: 1, rich, targets }]],
+        per_page: 10,
+        ..Default::default()
+    };
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let mut d = Rec::default();
+    draw_report(&mut d, &t, &frame);
+    // The cell leads to both places, the row to none of its own.
+    assert_eq!(d.page_links.iter().map(|l| l.2).collect::<Vec<_>>(), [3, 5]);
+    assert_eq!(d.link_symbols, [7, 9]);
+    assert!(d.page_links[0].1.x < d.page_links[1].0.x, "beside each other");
+    let style = |s: &str| d.styled.iter().find(|(_, t, _)| t == s).map(|x| x.2).unwrap();
+    assert!(style("second").bold && !style("first").bold);
+    assert!((style("second").size - style("first").size - 0.4).abs() < 1e-3);
+    // Wrapped, every piece keeps its link.
+    t.widths = vec![95.0, 5.0];
+    let mut d = Rec::default();
+    draw_report(&mut d, &t, &frame);
+    assert!(d.page_links.iter().any(|l| l.2 == 3) && d.page_links.iter().any(|l| l.2 == 5));
+    assert!(d.page_links.last().unwrap().0.y > d.page_links[0].0.y, "on another line");
+    // A cell that shows another text (a kept or changed one) is plain, and the row leads on.
+    t.rows[0][1] = "other".into();
+    let mut d = Rec::default();
+    draw_report(&mut d, &t, &frame);
+    assert_eq!(d.page_links.iter().map(|l| l.2).collect::<Vec<_>>(), [1]);
+}
+
 /// Review R13 (N15): the devices a terminal is wired to link to their page and stand in blue.
 #[test]
 fn terminal_targets_link_to_their_devices() {
@@ -2689,6 +2761,7 @@ fn resulting_labels_fall_back_to_the_values_of_the_wire() {
         (&an.netlist, &an.open),
         0,
         (&core_labels_with_index(&prj, &an.index, &cores, 0), &cores),
+        None,
         false,
     );
     assert_eq!(
@@ -2739,7 +2812,7 @@ fn resulting_labels_show_the_values_of_the_connection_class() {
     assert!(an.open.net_of_wire(10).is_some());
     let mut draw = Rec::default();
     let cores = netlist::wire_cores(&an.connections);
-    draw_wire_labels(&mut draw, &prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(&prj, &an.index, &cores, 0), &cores), false);
+    draw_wire_labels(&mut draw, &prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(&prj, &an.index, &cores, 0), &cores), None, false);
     assert_eq!(draw.styled.iter().map(|s| s.1.as_str()).collect::<Vec<_>>(), ["RD", "1 mm²"]);
 }
 
@@ -2755,7 +2828,7 @@ fn a_placed_number_label_shows_the_number_of_a_definition_point() {
         let an = Analysis::build(prj);
         let mut draw = Rec::default();
         let cores = netlist::wire_cores(&an.connections);
-        draw_wire_labels(&mut draw, prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(prj, &an.index, &cores, 0), &cores), false);
+        draw_wire_labels(&mut draw, prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(prj, &an.index, &cores, 0), &cores), None, false);
         draw.styled.iter().map(|s| s.1.clone()).collect::<Vec<_>>()
     };
     assert_eq!(drawn(&prj), ["5"]);
@@ -3068,4 +3141,47 @@ fn a_symbol_text_is_drawn_with_its_width_factor_upright_and_turned() {
             assert!(draw(0.0, angle, rot).styled.iter().all(|t| t.2.width == 1.0));
         }
     }
+}
+
+/// A card whose symbol shows the texts of its I/O points: they are drawn, the locations lead to the exact points and
+/// are not listed a second time beside the symbol.
+#[test]
+fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
+    use crate::symbols::{BlockAlign, BlockRow, PropertyBlock};
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages.push(crate::model::Page::new(id, "2", "", crate::model::PageKind::Schematic));
+    let row = |key: &str, n: usize, x: f32| Prim::PropertyBlock(PropertyBlock { rows: vec![BlockRow::Property(format!("{key}[{n}]"))], pos: p(x, 5.0 * n as f32),
+        step: p(0.0, 3.0), size: 2.5, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None });
+    let prims = (1..=3).flat_map(|n| [row("function.io_address", n, 0.0), row("function.io_description", n, 12.0), row("function.io_location", n, 47.0)]).collect();
+    prj.symbols.push(crate::symlib::UserSymbol { key: "user:card".into(), name: "Card".into(), func: Func::Main { mirror: false }, prims, ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 10, sym: "user:card".into(), tag: "-A1".into(), pos: p(60., 80.), ..Default::default() });
+    for (id, x, label, text) in [(11, 200., "I0.1", "Stop"), (12, 60., "I0.0", "Start")] {
+        prj.pages[1].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A1".into(), label: label.into(), function_text: text.into(), pos: p(x, 180.), ..Default::default() });
+    }
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    let at = |text: &str| d.texts.iter().filter(|t| t.1 == text).map(|t| t.0).collect::<Vec<_>>();
+    assert_eq!((at("I0.0"), at("Start")), (vec![p(60., 85.)], vec![p(72., 85.)]));
+    assert_eq!((at("I0.1"), at("Stop")), (vec![p(60., 90.)], vec![p(72., 90.)]));
+    let s = &prj.pages[0].symbols[0];
+    let def = prj.symbol(&s.sym).unwrap();
+    let targets = symbol_targets(&prj, &an.index, 0, &def, s);
+    assert_eq!(targets.iter().map(|t| (t.1, t.2)).collect::<Vec<_>>(), [(1, 12), (1, 11)]);
+    assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
+}
+
+#[test]
+fn a_legend_plate_is_as_wide_as_its_drawn_text() {
+    let mut prj = Project::default();
+    let text = "MAIN AMMETER WWWW";
+    prj.devices.entry("-P99".into()).or_default().values.insert("device.legend".into(), text.into());
+    let mut e = Enclosure::default();
+    e.items.push(PanelItem { id: 1, kind: ItemKind::Device, face: Face::Door, tag: "-P99".into(), x: 300.0, y: 300.0, w: 29.0, h: 29.0, ..Default::default() });
+    let mut d = Rec::default();
+    draw_legend_plates(&mut d, &prj, &e, Face::Door, p(0.0, 0.0), 0.1);
+    let (a, b) = d.rects[0];
+    let drawn = crate::text::drawn_width(text, LEGEND_TEXT, false);
+    assert!((b.x - a.x).abs() > drawn + 1.0, "{} for a text of {drawn}", (b.x - a.x).abs());
 }

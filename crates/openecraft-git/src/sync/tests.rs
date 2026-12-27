@@ -215,7 +215,7 @@ fn a_hook_of_the_repository_is_asked_about_first() {
 /// A file the user had changed before the merge is not of it: it is no reason to keep the merge, and it stays.
 #[test]
 fn a_merge_is_taken_back_beside_a_file_of_the_user() {
-    let Some((repo, entry)) = repo("sync-beside") else { return };
+    let Some((repo, entry)) = repo("sync-beside-file") else { return };
     let dir = repo.folder();
     repo.write("notes.txt", "1");
     repo.commit("notes");
@@ -295,7 +295,7 @@ fn no_network_and_no_command_of_an_address() {
 
 #[test]
 fn a_push_goes_to_the_branch_of_the_same_name() {
-    let of = |names: &[&str], upstream: Option<(&str, &str)>, push: Option<&str>| Remotes { names: names.iter().map(|n| n.to_string()).collect(), upstream: upstream.map(|(r, b)| (r.into(), b.into())), push: push.map(Into::into) };
+    let of = |names: &[&str], upstream: Option<(&str, &str)>, push: Option<&str>| Remotes { names: names.iter().map(|n| n.to_string()).collect(), upstream: upstream.map(|(r, b)| (r.into(), b.into())), push: push.map(Into::into), unused: false };
     let go = |remote: &str, new| Ok((remote.to_string(), new));
     assert_eq!(of(&["origin"], Some(("origin", "refs/heads/a/b")), None).target("a/b", None), go("origin", false));
     assert_eq!(of(&["origin"], None, None).target("a", None), go("origin", true));
@@ -326,7 +326,7 @@ impl Shared {
     fn new(name: &str) -> Option<Shared> {
         let (repo, entry) = repo(name)?;
         for (from, to) in [(".", "shared.git"), ("shared.git", "mine"), ("shared.git", "colleague")] {
-            let mut args = vec!["clone", "-q", "--branch", "start"];
+            let mut args = vec!["clone", "-q", "-c", "core.autocrlf=false", "--branch", "start"];
             if to == "shared.git" {
                 args.push("--bare");
             }
@@ -364,6 +364,16 @@ impl Shared {
     fn state(&self) -> Option<(u64, u64)> {
         status(&self.dir("mine")).unwrap().ahead_behind
     }
+}
+
+#[test]
+fn a_remote_in_use_keeps_its_address() {
+    let Some(shared) = Shared::new("sync-address-used") else { return };
+    let before = shared.git("mine", &["remote", "get-url", "origin"]);
+    let address = Address::parse("https://example.com/plant.git").ok().unwrap();
+    let change = |order: &Order| set_remote(order, &address, true);
+    assert!(with(&shared.dir("mine"), &shared.entry, change).unwrap_err().contains("meanwhile"));
+    assert_eq!(shared.git("mine", &["remote", "get-url", "origin"]), before);
 }
 
 #[test]
@@ -600,4 +610,11 @@ fn an_ignored_file_is_kept_from_a_merge_too() {
     let ready = prepared(&dir, &entry);
     assert!(merged(&dir, &entry, &ready, &|| false).unwrap_err().contains("Notes.txt"));
     assert_eq!(std::fs::read_to_string(dir.join("Notes.txt")).unwrap(), "mine");
+}
+
+#[test]
+fn two_repositories_of_one_name_have_a_folder_each() {
+    let (Some(one), Some(two)) = (Repo::new("same"), Repo::new("same")) else { return };
+    drop(two);
+    assert!(one.folder().is_dir());
 }

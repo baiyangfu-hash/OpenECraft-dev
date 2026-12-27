@@ -71,8 +71,10 @@ Building entry	Taloliittymän sisäänvienti
 Buildings	Rakennukset
 Built-in scheme: copy it to change it.	Sisäinen skeema: kopioi se muuttaaksesi sitä.
 Bundles	Niput
+Bus coupler	Väyläliitin
 Busbar	Kokoojakisko
 Busbar holder	Kokoojakiskon pidike
+CPU	CPU
 Cabinet	Keskuskaappi
 Cable	Kaapeli
 Cable clamp rail	Kaapelinkiinnityskisko
@@ -90,6 +92,7 @@ Cannot read {}: {}	Ei voi lukea kohdetta {}: {}
 Cannot run git: {}	gitiä ei voi suorittaa: {}
 Cannot start {}: {}	Kohdetta {} ei voi käynnistää: {}
 Cannot write {}: {}	Ei voi kirjoittaa kohdetta {}: {}
+Card	Kortti
 Catalog	Luettelo
 Catalog id	Luettelon ID
 Category	Luokka
@@ -99,6 +102,7 @@ Centre point	Keskipiste
 Centred	Keskitetty
 Certificates	Sertifikaatit
 Change	Muutos
+Change nothing: run the commands on a copy and answer with the changes they would make to each object	Älä muuta mitään: suorita komennot kopiolla ja vastaa muutoksilla, jotka ne tekisivät kullekin kohteelle
 Changing the data or the results afterwards takes the signature away.	Tietojen tai tulosten muuttaminen jälkikäteen poistaa allekirjoituksen.
 Channel	Kanava
 Characteristic	Ominaiskäyrä
@@ -132,10 +136,12 @@ Compacting the database…	Tiivistetään tietokantaa…
 Company	Yritys
 Component	Yksittäisosa
 Components (assembly)	Komponentit (kokoonpano)
+Condition	Ehto
 Conductor	Johdin
 Conductor material	Johdinmateriaali
 Configurator	Konfiguraattori
 Connect	Yhdistä
+Connected devices	Liitetyt laitteet
 Connected to	Yhdistetty kohteeseen
 Connecting…	Yhdistetään…
 Connection class	Yhteysluokka
@@ -206,6 +212,7 @@ Device tag	Laitetunnus
 Device tag of the board (default: the next free one)	Piirilevyn laitetunnus (oletus: seuraava vapaa)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Laite, johon telineen maadoitusjohdin kulkee (maadoitus- tai potentiaalintasauskisko); tyhjä: ei mitään
 Device {}	Laite {}
+Device {} already exists	Laite {} on jo olemassa
 Devices	Laitteet
 Diameter (mm)	Halkaisija (mm)
 Dimensions	Mitat
@@ -309,12 +316,14 @@ Functions	Toiminnot
 Fuse	Sulake
 General	Yleiset
 Generate	Luo
+Generating the report	Luodaan raporttia
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generaattorin liitäntäkotelo (laite), johon ketjut tulevat, sieltä DC-pääkaapeli kullekin vaihtosuuntaajalle; tyhjä: ei mitään
 Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen sivujen lukitus poistetaan
 Gland plate	Läpivientilevy
 Glare rating	Häikäisyluku
 Graphics	Grafiikka
+Grid	Ruudukko
 Grid operator	Verkkoyhtiö
 Group	Ryhmä
 Group the pages by structure	Ryhmittele sivut rakenteen mukaan
@@ -401,7 +410,7 @@ Legal and privacy	Oikeudelliset tiedot ja tietosuoja
 Legal notice	Oikeudelliset tiedot
 Legal notice of the operator, disclaimer and privacy notice	Ylläpitäjän oikeudelliset tiedot, vastuuvapauslauseke ja tietosuojaseloste
 Length	Pituus
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Johdoille ja letkuille johtokourujen välillä laskettava pituus, mm (0: kuten piirretty)
+Length counted for what runs along it, in mm (0: as drawn)	Kaikelle sitä pitkin kulkevalle laskettava pituus, mm (0: kuten piirretty)
 Letter-code class	Kirjaintunnuksen luokka
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Kirjaimet A:sta Z:aan, muut hyväksytyt tunnukset |-merkin jälkeen (QA|FC); tyhjä: symbolien kirjaimet
 Level	Pinnankorkeus
@@ -444,7 +453,6 @@ Machine	Kone
 Macro	Makro
 Macro name	Makron nimi
 Macro of the library (default: its only macro)	Kirjaston makro (oletus: sen ainoa makro)
-Macro placeholder values by name	Makron paikkamerkkien arvot nimen mukaan
 Main	Pää
 Main earthing busbar (device) it is connected to; empty: none	Päämaadoituskisko (laite), johon se on liitetty; tyhjä: ei mitään
 Main earthing terminal	Päämaadoituskisko
@@ -495,10 +503,12 @@ Name of the copy	Kopion nimi
 Name of the plot, e.g. the cadastral parcel	Tontin nimi, esim. kiinteistötunnus
 Name of the point, e.g. a survey point	Pisteen nimi, esim. mittapiste
 Name of the template	Mallin nimi
+Name of the title block	Nimiön nimi
 Name of the title block (one of the project's own is replaced)	Nimiön nimi (projektin oma vastaava korvataan)
 Names changed because the target does not accept them: {}	Nimet muutettu, koska kohde ei hyväksy niitä: {}
 Net	Verkko
 Never	Ei koskaan
+New accessory list	Uusi lisävarusteluettelo
 New group	Uusi ryhmä
 New installation	Uusi asennus
 New name	Uusi nimi
@@ -710,8 +720,10 @@ Potentials	Potentiaalit
 Power	Teho
 Power (kW)	Teho (kW)
 Power loss	Häviöteho
+Power supply	Sähkönsyöttö
 Power supply unit	Virtalähde
 Pre-planning	Esisuunnittelu
+Preferred: the routing takes a longer way along it	Suosittu: reititys kulkee sitä pitkin, vaikka matka olisi pidempi
 Press	Puristin
 Previous page	Edellinen sivu
 Price	Hinta
@@ -789,6 +801,7 @@ Remove the level	Poista taso
 Remove the lightning protection system	Poista ukkossuojaus
 Remove the reference point	Poista vertailupiste
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Poistettiin {} historiamerkintää ja {} tiedostoa; tietokanta on {} Mt eikä {} Mt
+Removes the point	Poistaa pisteen
 Rename the devices whose letters do not fit the scheme	Nimeä uudelleen laitteet, joiden kirjaimet eivät sovi skeemaan
 Repair	Korjaus
 Report	Raportti
@@ -816,6 +829,7 @@ Rework	Jälkityö
 Right	Oikea
 Right side	Oikea puoli
 Role	Rooli
+Roles	Roolit
 Roof	Katto
 Room	Tila
 Room (location, e.g. +ROOM1); without: every room	Tila (sijainti, esim. +ROOM1); ilman: jokainen tila
@@ -839,6 +853,7 @@ Saved user {}	Käyttäjä {} tallennettiin
 Saved {}	Tallennettu {}
 Scale	Mittakaava
 Scale of the drawing: 100 for 1:100	Piirustuksen mittakaava: 100 arvolle 1:100
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Piirustuksen mittakaava: 20, kun se on 1:20 ja otsikkotaulu on piirretty 20 kertaa suurempana (oletus: 1)
 Scenarios	Skenaariot
 Schematic	Piirikaavio
 Screw	Ruuvi
@@ -873,6 +888,7 @@ Sign in with Cloudflare Access in the web browser…	Cloudflare Access-kirjautum
 Sign out	Kirjaudu ulos
 Sign the report	Allekirjoita pöytäkirja
 Signal lamp	Merkkivalo
+Signal range	Signaalialue
 Signal type	Signaalityyppi
 Signature	Allekirjoitus
 Signed	Allekirjoitettu
@@ -888,6 +904,7 @@ Single-line diagram	Yksinapainen kaavio
 Site	Tontti
 Site plan	Asemapiirros
 Size	Koko
+Slot	Ura
 Smallest illuminance	Pienin valaistusvoimakkuus
 Socket side	Holkkipuoli
 Solenoid not linked	Magneettikelaa ei linkitetty
@@ -902,6 +919,7 @@ Start	Aloitus
 Started	Aloitettu
 Starts the next revision when the change would edit released pages: they are unlocked and the revision keeps what they look like now	Aloittaa uuden revision, jos muutos muokkaisi hyväksyttyjä sivuja: niiden lukitus avataan ja revisio säilyttää nykyisen tilan
 State	Tila
+Station	Asema
 Status	Tila
 Step {} of the batch ({}) failed, the batch was taken back: {}	Erän vaihe {} ({}) epäonnistui, erä peruttiin: {}
 Stop	Seis
@@ -953,6 +971,7 @@ The PLC plugin is switched off	PLC-laajennus on poistettu käytöstä
 The change could not be made an undo step and was not made	Muutoksesta ei voitu tehdä kumoamisvaihetta, eikä sitä tehty
 The change gives objects ids that repeat	Muutos antaa objekteille päällekkäisiä tunnisteita
 The changes are listed as files only: {}	Muutokset luetellaan vain tiedostoina: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Komennot järjestyksessään: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Ovet näytetään suljettuina (muuten ne jätetään pois ja sisäpuoli näkyy)
 The first {} of {} rows	Ensimmäiset {} riviä {} rivistä
 The freestanding PV array {} stands outside the plot boundary	Maa-asennettu aurinkopaneelikenttä {} on tontin rajan ulkopuolella
@@ -969,6 +988,7 @@ The plugin Sheets is switched off	Liitännäinen Arkit on poistettu käytöstä
 The plugin of the lighting calculation is switched off	Valaistuslaskennan laajennus on poistettu käytöstä
 The project changed: the simulation starts at rest again	Projekti muuttui: simulaatio alkaa uudelleen lepotilasta
 The project has no circuits fed from the mains	Projektissa ei ole verkosta syötettyjä virtapiirejä
+The project has no collected file {}	Projektissa ei ole koottua tiedostoa {}
 The project is in no commit yet	Projekti ei ole vielä missään commitissa
 The project is not a project folder or split project	Projekti ei ole projektikansio eikä jaettu projekti
 The project name is empty	Projektin nimi on tyhjä
@@ -1024,6 +1044,7 @@ Unknown macro	Tuntematon makro
 Unknown macro box	Tuntematon makrolaatikko
 Unknown name {} in the formula	Tuntematon nimi {} kaavassa
 Unknown node: {}	Tuntematon solmu: {}
+Unknown object class: {}	Tuntematon objektiluokka: {}
 Unknown option {}	Tuntematon vaihtoehto {}
 Unknown page: {}	Tuntematon sivu: {}
 Unknown parameter: {}	Tuntematon parametri: {}
@@ -1055,6 +1076,7 @@ Variant	Muunnelma
 Variant of the macro (default: its first)	Makron muunnelma (oletus: ensimmäinen)
 Verified	Todennettu
 Version	Versio
+View	Näytä
 Viewer	Katselija
 Visual inspection	Silmämääräinen tarkastus
 Voltage	Jännite

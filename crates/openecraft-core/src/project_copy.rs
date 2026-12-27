@@ -111,7 +111,7 @@ fn header(prj: &Project) -> Project {
     let Project {
         format, info, pages: _, sections: _, parts, import_sources: _, foreign_keys: _, devices: _, layout: _, cables: _, wire_numbering, device_tags, numbering: _, potentials, wire_defaults, connection_classes, wire_colors, wire_settings,
         strips: _, plugs: _, plc_cards: _, plc: _, revisions: _, harnesses: _, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops: _, languages,
-        wiring_marks: _, mounting_marks: _, preplanning: _, structures, page_templates, page_types, scripts, numbering_schemes, record_kinds, records: _, layers, line_types, default_layers, plot_table, workflow, baselines: _, review: _, inspection: _,
+        wiring_marks: _, mounting_marks: _, preplanning: _, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, collected_files, record_kinds, records: _, layers, line_types, default_layers, plot_table, workflow, baselines: _, review: _, inspection: _,
         electrical, grid, property_db, accept_properties_from_macros, field: _, subprojects: _, model_options, xref, check_settings, revision_marking, protection: _, integration, clients, names: _,
         stored_names: _, library_ids, standards, property_rows, simulation: _, next_id, client, id_floor, symbol_cache: _, function_places: _, extra,
     } = prj;
@@ -140,6 +140,9 @@ fn header(prj: &Project) -> Project {
         page_types: page_types.clone(),
         scripts: scripts.clone(),
         numbering_schemes: numbering_schemes.clone(),
+        comparison_schemes: comparison_schemes.clone(),
+        // The properties and the parts that come along may link to them.
+        collected_files: collected_files.clone(),
         record_kinds: record_kinds.clone(),
         layers: layers.clone(),
         line_types: line_types.clone(),
@@ -297,7 +300,7 @@ pub fn write_at(copy: &Project, original: Option<&Original>, scope: Scope, path:
     let folder_archive = from_archive.filter(|_| is_archive_file(&path)).and_then(|bytes| layout::archive_copy(copy, bytes, history, &opts, reports.clone()));
     if let Some(bytes) = folder_archive {
         let bytes = bytes?;
-        std::fs::write(&path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+        archive::write_file(&path, &bytes)?;
         return Ok(Written { path, left_out: Vec::new() });
     }
     projects::write_new(&path, copy, &opts, &reports)?;

@@ -15,7 +15,10 @@ use crate::table::Table;
 pub use queries::PanelQueries;
 use openecraft_i18n::tr;
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
+
+/// A wire, its cable and its core.
+type OwnCore = (u64, String, String);
 
 /// Everything derived from the project that is expensive enough to cache. The report
 /// tables are generated when they are first asked for ([`Analysis::report`]).
@@ -40,6 +43,9 @@ pub struct Analysis {
     /// Point-to-point connections: the same `Arc` from analysis to analysis of one [`QueryDb`] while they stay
     /// equal.
     pub connections: Arc<Vec<Connection>>,
+    /// The cable and core of the wires of each page as the connections read them, read out of them at the first
+    /// page drawn ([`Analysis::wire_cores`]); it goes with the analysis.
+    cores: OnceLock<HashMap<usize, Vec<OwnCore>>>,
     /// The wires at each connection point, for the termination of their ends (twin
     /// ferrules).
     pub ends: crate::production::Ends,
@@ -61,8 +67,13 @@ pub struct Analysis {
     report_db: ReportDb,
     /// The tables [`Analysis::make_report`] made, given before the queries, which hold those of later analyses.
     made: Vec<(String, Arc<Table>)>,
+    /// The project has changed since the analysis was built: its page and symbol numbers do not fit it any more, so
+    /// [`Analysis::report`] computes no table and gives the last one. Set by a window while it draws.
+    pub behind: bool,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
+    /// The connections and nets as external plugins get them, made when first asked for.
+    pub(crate) sent: crate::report_queries::sent::Made,
 }
 
 /// Id of the next analysis built.
@@ -139,6 +150,11 @@ impl QueryDb {
     /// and the profile of the session.
     pub fn recomputed(&self, name: &str) -> usize {
         self.queries.recomputed(name) + self.index.recomputed(name) + self.panels.recomputed(name)
+    }
+
+    /// Another project comes: a report page of it does not show the last table of the one before ([`Analysis::behind`]).
+    pub fn forget_last_tables(&mut self) {
+        self.reports.forget_last();
     }
 
     /// How many report tables were computed (not counting kept ones).
@@ -276,6 +292,7 @@ impl Analysis {
             wiring,
             open_wires,
             changes,
+            cores: OnceLock::new(),
             ends: panels.ends(prj, &conns),
             connections: conns,
             duct_fill: fill,
@@ -286,7 +303,9 @@ impl Analysis {
             reports: Vec::new(),
             report_db: kept_reports.share(),
             made: Vec::new(),
+            behind: false,
             layout: Mutex::default(),
+            sent: Default::default(),
         }
     }
 
@@ -304,6 +323,7 @@ impl Analysis {
             open_wires: self.open_wires.clone(),
             changes,
             connections: self.connections.clone(),
+            cores: OnceLock::new(),
             ends: self.ends.clone(),
             duct_fill: self.duct_fill.clone(),
             weights: self.weights.clone(),
@@ -313,8 +333,23 @@ impl Analysis {
             reports: self.reports.clone(),
             report_db: ReportDb::default(),
             made: Vec::new(),
+            behind: false,
             layout: Mutex::default(),
+            sent: Default::default(),
         }
+    }
+
+    /// The cable and core of the wires of the page of index `page` ([`crate::netlist::wire_cores_on_page`]); the
+    /// connections are walked once for all pages.
+    pub fn wire_cores(&self, page: usize) -> crate::netlist::WireCores<'_> {
+        let cores = self.cores.get_or_init(|| {
+            let mut on: HashMap<usize, Vec<OwnCore>> = HashMap::new();
+            for ((page, wire), (cable, core)) in crate::netlist::wire_cores(&self.connections) {
+                on.entry(page).or_default().push((wire, cable.into(), core.into()));
+            }
+            on
+        });
+        cores.get(&page).into_iter().flatten().map(|(wire, cable, core)| ((page, *wire), (cable.as_str(), core.as_str()))).collect()
     }
 
     /// The reports the tables come from.
@@ -332,14 +367,19 @@ impl Analysis {
     /// The table of a report: generated on the first call (from the project the
     /// analysis was built from) and kept, also for the analyses built next with the
     /// same [`QueryDb`] while what the report reads stays as it is ([`crate::report_queries`]).
-    /// `None` for a report that is not registered.
+    /// `None` for a report that is not registered, or that has no table yet while the analysis is [`Analysis::behind`].
     pub fn report(&self, prj: &Project, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
         let r = self.reports.iter().find(|r| r.name == id.as_str())?;
         if let Some((_, table)) = self.made.iter().find(|(name, _)| *name == r.name) {
             return Some(table.clone());
         }
-        crate::frame::with_column_offsets(prj, || Some(self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default()))))
+        if self.behind {
+            return self.report_db.last(id);
+        }
+        let table = crate::frame::with_column_offsets(prj, || self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default())));
+        self.report_db.keep_last(id, &table);
+        Some(table)
     }
 
     /// Makes the table of report `id`, which declares its reads, for a window that is to find it: outside the
@@ -379,14 +419,6 @@ impl Analysis {
     /// tests: every entry is a bug of the report, the list must be empty.
     pub fn reports_undeclared(&self) -> Vec<(String, crate::report_queries::Area)> {
         self.report_db.undeclared()
-    }
-
-    /// Forgets the findings of the layout checks. The report tables follow the language
-    /// and the project as queries and need no clearing.
-    pub fn clear_reports(&self) {
-        if let Ok(mut m) = self.layout.lock() {
-            m.clear();
-        }
     }
 
     /// The findings of the layout checks of enclosure `ei` ([`panel::validate`]),

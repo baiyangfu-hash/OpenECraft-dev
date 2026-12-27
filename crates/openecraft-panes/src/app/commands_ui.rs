@@ -5,6 +5,8 @@
 
 use crate::commands::{self, Cmd};
 use openecraft_core::collab::{FunctionRight, ProjectRight, Right, Rights};
+use openecraft_i18n::tr;
+use openecraft_ui::icons;
 
 /// The right per function a command of the shell needs (roadmap 4.11).
 fn function(cmd: Cmd) -> Option<FunctionRight> {
@@ -48,6 +50,45 @@ pub fn missing_right(cmd: Cmd, layout: bool, rights: &Rights) -> Option<&'static
         return None;
     };
     (!rights.may(right)).then(|| right.title())
+}
+
+/// A command as its buttons show it.
+pub struct CommandState {
+    pub cmd: Cmd,
+    /// It can run now.
+    pub enabled: bool,
+    pub on: bool,
+    /// The right the user lacks for it.
+    pub refusal: Option<String>,
+}
+
+/// A command as an icon button; whether it was clicked.
+pub fn command_icon(ui: &mut egui::Ui, shortcuts: &crate::shortcuts::Shortcuts, state: &CommandState) -> bool {
+    let def = commands::def(state.cmd);
+    let keys = shortcuts.cmd_text(state.cmd);
+    let label = if keys.is_empty() { tr(def.title).to_string() } else { format!("{} ({keys})", tr(def.title)) };
+    let r = ui.add_enabled_ui(state.enabled, |ui| icons::toggle_button(ui, def.icon, &label, state.on)).inner;
+    let r = match &state.refusal {
+        Some(why) => r.on_disabled_hover_text(why),
+        None => r,
+    };
+    r.clicked()
+}
+
+/// Commands that change the panel layout alone. `layout`: Cut, Paste and Delete act on it.
+pub fn changes_layout(cmd: Cmd, layout: bool) -> bool {
+    use Cmd as C;
+    let edits = matches!(cmd, C::Cut | C::Paste | C::Delete | C::DeleteCompletely);
+    layout && edits
+        || matches!(
+            cmd,
+            C::NewEnclosure | C::NewRoom
+                | C::LayoutRail | C::LayoutDuct | C::LayoutBusbar | C::LayoutCutout | C::LayoutPlatePlane | C::LayoutPartition | C::LayoutBarrier | C::LayoutSwingFrame | C::LayoutRoutingPath | C::LayoutReservation
+                | C::LayoutRouteByHand | C::LayoutFollowRoute | C::LayoutSlantRoute | C::LayoutRouteAutomatically
+                | C::LayoutAccessory | C::Layout3dMacro | C::LayoutWallPart | C::LayoutInstallation | C::LayoutRackPart | C::LayoutFloorPart | C::LayoutPipeRun
+                | C::LayoutDrawWalls | C::LayoutInnerWalls | C::LayoutRoomDoor | C::LayoutRoomWindow | C::LayoutRoomPenetration | C::LayoutRoomEntry
+                | C::LayoutPlotBoundary | C::LayoutReferencePoint | C::LayoutMoveBuildings | C::LayoutEarthing | C::LayoutCoversOff
+        )
 }
 
 pub fn close_command_menu(ui: &egui::Ui) {

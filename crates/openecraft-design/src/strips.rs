@@ -724,6 +724,7 @@ fn targets(prj: &Project, nl: &Netlist, net: Option<usize>, exclude: (usize, usi
 /// `open`: terminal sides apart.
 pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row> {
     let data = prj.strips.get(strip).cloned().unwrap_or_default();
+    let external_below = data.external_below;
     let numbers = jumper_numbers(prj, strip);
     let mut out = Vec::new();
     let mut max = 0u32;
@@ -743,8 +744,8 @@ pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row
             level: t.level,
             label: t.label.clone(),
             jumper: numbers.get(&t.key).copied().unwrap_or(0),
-            external: side(false),
-            internal: side(true),
+            external: side(external_below),
+            internal: side(!external_below),
             potential: nl.pin_net.get(&(s.id, 0)).map(|&n| crate::potentials::name_at(prj, nl, n)).unwrap_or_default(),
             location: crate::frame::reference(prj, t.page, s.pos),
             function_text: crate::text::function_text(prj, t.page, s).replace('\n', " "),
@@ -1307,6 +1308,27 @@ impl Joints {
 
     pub fn is_empty(&self) -> bool {
         self.joints.is_empty()
+    }
+
+    /// What these say about the connection points `pins` alone, numbered by the joints on them only.
+    pub fn of_pins(&self, prj: &Project, pins: impl Iterator<Item = PinRef>) -> Joints {
+        let mut out = Joints::default();
+        for p in pins {
+            if let Some(on) = self.of(prj, p) {
+                let s = &prj.pages[p.page].symbols[p.sym];
+                out.on.insert((s.tag.clone(), prj.terminal_key(s)), on.clone());
+            }
+        }
+        let used: std::collections::BTreeSet<usize> = out.on.values().flatten().copied().collect();
+        let used: Vec<usize> = used.into_iter().collect();
+        let of = |j: usize| used.iter().position(|&u| self.joints[u].1 == self.joints[j].1).unwrap_or_default();
+        out.joints = used.iter().map(|&j| (self.joints[j].0, of(j))).collect();
+        out.on.values_mut().flatten().for_each(|j| *j = used.binary_search(j).unwrap_or_default());
+        if out.joints.is_empty() && !self.is_empty() {
+            // Without any joint the wires are chained in another way ([`Reached`]).
+            out.joints.push((JumperKind::RAIL, 0));
+        }
+        out
     }
 
     fn of(&self, prj: &Project, p: PinRef) -> Option<&Vec<usize>> {

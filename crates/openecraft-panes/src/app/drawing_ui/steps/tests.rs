@@ -1,4 +1,5 @@
 use super::*;
+use crate::test_steps::{one_step, project};
 // uses of the module
 use openecraft_core::sample;
 
@@ -8,30 +9,6 @@ fn plugins() -> Plugins {
 
 fn session() -> Session {
     Session::new(sample::demo_project(), None)
-}
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
-fn last_command(session: &Session) -> String {
-    session.history.log().entries().last().expect("a step").txn.command.clone()
-}
-
-/// Runs `f`, checks that it wrote one undo step named `name` that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, name: &str, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "{name} changed the project");
-    assert_eq!(session.history.rev, rev + 1, "{name}: one undo step");
-    assert_eq!(last_command(session), name);
-    session.undo();
-    assert_eq!(project(session), before, "{name}: undo");
-    session.redo();
-    assert_eq!(project(session), after, "{name}: redo");
-    r
 }
 
 /// Runs `step`, which must fail and leave the project, the history and the open edit as they were.
@@ -412,6 +389,15 @@ fn placement_schemes_are_one_step_each() {
     placed.size += 1.5;
     one_step(&mut session, "apply_settings_to_schemes", |s| run(s, Step::TakeSettings(Box::new(placed.clone()))));
     assert!(props::scheme(&session.prj, "Mine").unwrap().entries.iter().any(|p| p.size == placed.size));
+    // A size set at the symbol is its own until every scheme takes it: then the text follows the scheme again.
+    edit(&mut session, |prj| {
+        let pp = &mut prj.pages[page].symbols[row].props[0];
+        (pp.size, pp.local) = (6.5, true);
+    });
+    let own = session.prj.pages[page].symbols[row].props[0].clone();
+    one_step(&mut session, "apply_settings_to_schemes", |s| run(s, Step::TakeSettings(Box::new(own))));
+    let after = &session.prj.pages[page].symbols[row].props[0];
+    assert_eq!((after.size, after.local), (6.5, false));
     let key = symbol.library_key().to_string();
     one_step(&mut session, "set_default_property_scheme", |s| run(s, Step::DefaultScheme(key.clone(), "Mine".into())));
     refused(&mut session, Step::DefaultScheme(key.clone(), "Not a scheme".into()));

@@ -60,8 +60,10 @@ Building	Здание
 Buildings	Здания
 Built-in scheme: copy it to change it.	Встроенная схема: чтобы изменить, скопируйте её.
 Bundles	Пучки
+Bus coupler	Шинный соединитель
 Busbar	Шина
 Busbar holder	Держатель сборных шин
+CPU	CPU
 Cable	Кабель
 Cable clamp rail	Шина крепления кабелей
 Cable core	Жила кабеля
@@ -77,6 +79,7 @@ Cannot read {}: {}	Не удаётся прочитать {}: {}
 Cannot run git: {}	Не удаётся запустить git: {}
 Cannot start {}: {}	Не удаётся запустить {}: {}
 Cannot write {}: {}	Не удаётся записать {}: {}
+Card	Плата
 Catalog	Каталог
 Catalog id	ID каталога
 Category	Категория
@@ -118,10 +121,12 @@ Compacting the database…	Сжатие базы данных…
 Company	Организация
 Component	Деталь
 Components (assembly)	Компоненты (сборка)
+Condition	Условие
 Conductor	Проводник
 Conductor material	Материал проводника
 Configurator	Конфигуратор
 Connect	Подключиться
+Connected devices	Подключённые устройства
 Connected to	Соединено с
 Connecting…	Подключение…
 Connection class	Класс соединения
@@ -189,6 +194,7 @@ Device tag	Обозначение устройства
 Device tag of the board (default: the next free one)	Обозначение устройства платы (по умолчанию: следующее свободное)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Устройство, к которому идёт заземляющий проводник конструкции (шина заземления или уравнивания потенциалов); пусто: нет
 Device {}	Устройство {}
+Device {} already exists	Устройство {} уже существует
 Devices	Устройства
 Diameter (mm)	Диаметр (мм)
 Dimensions	Размеры
@@ -287,6 +293,7 @@ Gives up a subproject: its pages are unlocked again	Отменяет подпр�
 Gland plate	Кабельный ввод (фланец)
 Glare rating	Оценка блескости
 Graphics	Графика
+Grid	Сетка
 Group	Группа
 Group the pages by structure	Группировать листы по структуре
 Groups	Группы
@@ -363,7 +370,7 @@ Legal and privacy	Правовая информация и конфиденци�
 Legal notice	Выходные данные
 Legal notice of the operator, disclaimer and privacy notice	Выходные данные оператора, отказ от ответственности и уведомление о конфиденциальности
 Length	Длина
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Длина в мм, учитываемая для проводов и шлангов между кабельными каналами (0: как начерчено)
+Length counted for what runs along it, in mm (0: as drawn)	Длина в мм, учитываемая для всего, что по нему проложено (0: как начерчено)
 Letter-code class	Класс буквенного кода
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Буквы от A до Z, другие допустимые коды после | (QA|FC); пусто: буквы символов
 Level	Уровень
@@ -446,8 +453,10 @@ Name of the copy	Имя копии
 Name of the plot, e.g. the cadastral parcel	Название участка, напр. кадастровый участок
 Name of the point, e.g. a survey point	Название точки, напр. геодезический пункт
 Name of the template	Имя шаблона
+Name of the title block	Имя основной надписи
 Net	Цепь
 Never	Никогда
+New accessory list	Новый список принадлежностей
 New group	Новая группа
 New installation	Новая установка
 New name	Новое имя
@@ -640,8 +649,10 @@ Potentials	Потенциалы
 Power	Мощность
 Power (kW)	Мощность (kW)
 Power loss	Потери мощности
+Power supply	Электропитание
 Power supply unit	Блок питания
 Pre-planning	Предварительное планирование
+Preferred: the routing takes a longer way along it	Предпочтительный: прокладка идёт по нему и более длинным путём
 Press	Пресс
 Previous page	Предыдущий лист
 Price	Цена
@@ -716,6 +727,7 @@ Remove the level	Удалить уровень
 Remove the lightning protection system	Удалить молниезащиту
 Remove the reference point	Удалить опорную точку
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Удалено записей истории: {}, файлов: {}; база данных занимает {} МБ вместо {} МБ
+Removes the point	Удаляет точку
 Rename the devices whose letters do not fit the scheme	Переименовать устройства, буквы которых не соответствуют системе
 Repair	Ремонт
 Report	Отчёт
@@ -742,6 +754,7 @@ Rework	Доработка
 Right	Справа
 Right side	Правая сторона
 Role	Роль
+Roles	Роли
 Roof	Крыша
 Room	Помещение
 Room (location, e.g. +ROOM1); without: every room	Помещение (место установки, напр. +ROOM1); без указания: каждое помещение
@@ -763,6 +776,7 @@ Saved catalog {}	Каталог {} сохранён
 Saved user {}	Пользователь {} сохранён
 Saved {}	Сохранено: {}
 Scale	Масштаб
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Масштаб чертежа: 20 для чертежа 1:20, основная надпись которого начерчена в 20 раз больше (по умолчанию: 1)
 Scenarios	Сценарии
 Schematic	Схема
 Screw	Винт
@@ -795,6 +809,7 @@ Sign in with Cloudflare Access in the web browser…	Вход через Cloudfl
 Sign out	Выйти
 Sign the report	Подписать протокол
 Signal lamp	Сигнальная лампа
+Signal range	Диапазон сигнала
 Signal type	Тип сигнала
 Signature	Подпись
 Signed	Подписано
@@ -810,6 +825,7 @@ Single-line diagram	Однолинейная схема
 Site	Участок
 Site plan	Генплан
 Size	Размер
+Slot	Паз
 Smallest illuminance	Наименьшая освещённость
 Socket side	Сторона гнёзд
 Solenoid not linked	Катушка не связана
@@ -823,6 +839,7 @@ Standards	Стандарты
 Start	Начало
 Started	Начато
 State	Состояние
+Station	Станция
 Status	Состояние
 Step {} of the batch ({}) failed, the batch was taken back: {}	Шаг {} пакета ({}) не выполнен, пакет отменён: {}
 Stop	Стоп
@@ -870,6 +887,7 @@ Texts	Тексты
 The PLC plugin is switched off	Плагин ПЛК отключён
 The change could not be made an undo step and was not made	Изменение не удалось сделать шагом отмены, и оно не выполнено
 The changes are listed as files only: {}	Изменения показаны только как файлы: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Команды по порядку: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Двери показаны закрытыми (иначе они не показываются и видно внутреннее пространство)
 The first {} of {} rows	Первые {} из {} строк
 The freestanding PV array {} stands outside the plot boundary	Наземное фотоэлектрическое поле {} стоит за границей участка
@@ -885,6 +903,7 @@ The plugin Sheets is switched off	Плагин «Оформление листо
 The plugin of the lighting calculation is switched off	Плагин расчёта освещения выключен
 The project changed: the simulation starts at rest again	Проект изменён: симуляция снова начинается из состояния покоя
 The project has no circuits fed from the mains	В проекте нет цепей, питаемых от сети
+The project has no collected file {}	В проекте нет собранного файла {}
 The project is in no commit yet	Проекта ещё нет ни в одном коммите
 The project is not a project folder or split project	Проект не является ни папкой проекта, ни разделённым проектом
 The project name is empty	Имя проекта пустое
@@ -935,6 +954,7 @@ Unknown macro	Неизвестный макрос
 Unknown macro box	Неизвестная рамка макроса
 Unknown name {} in the formula	Неизвестное имя {} в формуле
 Unknown node: {}	Неизвестный узел: {}
+Unknown object class: {}	Неизвестный класс объекта: {}
 Unknown option {}	Неизвестный параметр {}
 Unknown parameter: {}	Неизвестный параметр: {}
 Unknown part: {}	Неизвестное изделие: {}
@@ -962,6 +982,7 @@ Value	Значение
 Variant	Вариант
 Variant of the macro (default: its first)	Вариант макроса (по умолчанию: первый)
 Version	Версия
+View	Вид
 Viewer	Наблюдатель
 Visual inspection	Визуальный осмотр
 Voltage	Напряжение

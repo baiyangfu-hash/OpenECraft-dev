@@ -47,7 +47,7 @@ pub trait FileKind: Copy + Send + 'static {
     fn filter(self) -> (&'static str, &'static [&'static str]);
 
     /// A file of this kind can be saved back where it was opened: a browser that
-    /// allows it ([`can_write_back`]) hands over a [`Handle`] with it.
+    /// allows it hands over a [`Handle`] with it.
     fn writable(self) -> bool {
         false
     }
@@ -133,14 +133,6 @@ pub fn keep_handles(keep: &[Handle]) {
     web_files::keep_only(keep);
     #[cfg(not(target_arch = "wasm32"))]
     let _ = keep;
-}
-
-/// The browser lets the program write back to the files and folders it opens.
-pub fn can_write_back() -> bool {
-    #[cfg(target_arch = "wasm32")]
-    return web_files::can_pick();
-    #[cfg(not(target_arch = "wasm32"))]
-    false
 }
 
 pub struct Loaded<K> {
@@ -448,11 +440,6 @@ impl<K> FileIo<K> {
         self.save_bytes_as(suggested, filter, content.as_bytes())
     }
 
-    /// [`FileIo::save_as`] whose dialog starts in `folder` (a default folder of the user).
-    pub fn save_as_in(&self, folder: Option<&str>, suggested: &str, filter: (&str, &str), content: &str) -> Result<Option<String>, String> {
-        self.save_bytes_as_in(folder, suggested, filter, content.as_bytes())
-    }
-
     /// Like [`FileIo::save_as`] for binary content.
     pub fn save_bytes_as(&self, suggested: &str, filter: (&str, &str), content: &[u8]) -> Result<Option<String>, String> {
         self.save_bytes_as_in(None, suggested, filter, content)
@@ -464,7 +451,7 @@ impl<K> FileIo<K> {
         else {
             return Ok(None);
         };
-        std::fs::write(&path, content).map_err(|e| e.to_string())?;
+        openecraft_base::fsys::save_file(&path, content).map_err(|e| e.to_string())?;
         Ok(Some(path.display().to_string()))
     }
 
@@ -519,7 +506,7 @@ impl<K> FileIo<K> {
     pub fn save_to(&self, path: &str, content: &str) -> Result<(), String> {
         #[cfg(not(target_arch = "wasm32"))]
         {
-            std::fs::write(path, content).map_err(|e| e.to_string())
+            openecraft_base::fsys::save_file(path.as_ref(), content.as_bytes()).map_err(|e| e.to_string())
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -705,6 +692,10 @@ fn open_in_tab(html: &str) -> Result<(), wasm_bindgen::JsValue> {
 /// keeps its own, since it resizes a window without a frame only by its frame; the
 /// browser has none.
 pub const OWN_TITLE_BAR: bool = cfg!(any(target_os = "windows", target_os = "linux"));
+
+/// The bytes of drawn pages a page editor keeps beside the page it shows (`openecraft_canvas::editor`):
+/// 64 MB, in the browser, also of phones and tablets, 16 MB.
+pub const KEPT_PAGES_BYTES: usize = if cfg!(target_arch = "wasm32") { 16 << 20 } else { 64 << 20 };
 
 /// Sets the title of the window (the browser tab on the web, where eframe does not).
 pub fn set_title(ctx: &egui::Context, title: &str) {

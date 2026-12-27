@@ -190,6 +190,8 @@ pub static TOOLS: &[Tool] = &[
             optional("pages", Kind::Str, tr_const!("Page names, separated by ','")),
             optional("structure", Kind::Str, tr_const!("Pages whose structure starts with this, e.g. =A1+CAB1")),
             optional("after", Kind::Str, tr_const!("Page after which the copies are inserted (default: at the end)")),
+            optional("tag_map", Kind::Str, tr_const!("New device tags for the copies as old=new, separated by ',', e.g. -K1=-K11,-Q2=-Q12")),
+            optional("without_parts", Kind::Bool, tr_const!("Copies the devices and cables without their parts")),
         ],
         needs_project: true,
         run: copy_pages_from_project,
@@ -209,7 +211,7 @@ fn read(path: &Path) -> Result<Vec<u8>, String> {
 }
 
 pub(super) fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    std::fs::write(path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
+    openecraft_core::fsys::save_file(path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
 }
 
 /// Project files of a folder and its subfolders.
@@ -319,8 +321,8 @@ fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> 
 /// A step of `run_script`: the tool or command and its parameters.
 type Step = (String, Map<String, Value>);
 
-/// The steps of `run_script` from `steps` or the file `script`, checked before any project is opened.
-fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
+/// The steps given as `steps` or in the file `script`; exactly one of them.
+pub(super) fn listed_steps(a: &Args) -> Result<Vec<Value>, String> {
     // Empty values, as MCP clients send for those not given, are none.
     let steps = a.value("steps").filter(|v| !v.is_null() && v.as_array().is_none_or(|l| !l.is_empty()));
     let script = a.str("script").map(str::trim).filter(|p| !p.is_empty());
@@ -338,6 +340,12 @@ fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
         _ => return Err(tr("Pass either steps or a script").into()),
     };
     let Value::Array(list) = listed else { return Err(tr("The steps are a list: [{\"command\": …, \"args\": {…}}, …]").into()) };
+    Ok(list)
+}
+
+/// The steps of `run_script` from `steps` or the file `script`, checked before any project is opened.
+fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
+    let list = listed_steps(a)?;
     let mut out = Vec::new();
     for (i, step) in list.iter().enumerate() {
         let name = step.get("command").and_then(Value::as_str).unwrap_or_default();
@@ -469,10 +477,13 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool)
     let (mut step, mut opened) = (Value::Null, None);
     let mut ran = || -> Result<(), String> {
         run.open_as(&file.display().to_string(), if upgrade { Upgrade::Agreed } else { Upgrade::Convert })?;
+        // What opening found, before the first step clears it.
+        log.extend(run.take_warnings());
         // A dry run tells what the steps would change.
         if run.dry_run {
             opened = Some(run.project()?.clone());
         }
+        let start = run.state();
         for (i, (name, step_args)) in steps.iter().enumerate() {
             step = json!(i);
             let entry = super::lookup(run, name).ok_or_else(|| openecraft_api::coded(openecraft_api::ErrorKind::NotFound, tr_fmt!("Unknown command: {}. Run openecraft-cli help for a list.", name)))?;
@@ -488,6 +499,12 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool)
             answers.push(super::call(run, entry, &args)?);
             log.push(format!("{name}: ok"));
         }
+        // The steps are one batch for the report blocks that are out of date.
+        run.take_warnings();
+        if let Some(start) = start {
+            run.regenerate_after(start);
+        }
+        log.extend(run.take_warnings());
         step = json!("write");
         if !run.dry_run && run.unsaved() {
             run.write_back()?;
@@ -828,9 +845,45 @@ fn insert_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!({ "name": r.name, "pages_removed": r.pages_removed, "pages_inserted": r.pages_inserted, "devices": r.devices, "parts": r.parts, "renumbered": r.renumbered }))
 }
 
+/// Gives the devices of `prj` the new tags of `map` (`old=new`, separated by commas), all at once,
+/// so that two devices can change places.
+fn map_tags(prj: &mut openecraft_core::model::Project, map: &str) -> Result<(), String> {
+    let tags = openecraft_core::structure::device_tags(prj);
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    for item in map.split(',').map(str::trim).filter(|x| !x.is_empty()) {
+        // A tag can hold `=` itself (`=A1-K1==A2-K1`): the pair is the one whose old tag is a device.
+        let splits: Vec<(&str, &str)> = item.match_indices('=').map(|(at, _)| (item[..at].trim(), item[at + 1..].trim())).filter(|(old, new)| !old.is_empty() && !new.is_empty()).collect();
+        let pair = splits.iter().find(|(old, _)| tags.contains(*old)).or(splits.first());
+        let (old, new) = *pair.ok_or_else(|| tr_fmt!("{} is no pair of tags (old=new)", item))?;
+        openecraft_core::ops::check_tag(new)?;
+        pairs.push((old.into(), new.into()));
+    }
+    for (i, (old, new)) in pairs.iter().enumerate() {
+        if !tags.contains(old) {
+            return Err(tr_fmt!("No device {}", old));
+        }
+        let taken = tags.contains(new) && !pairs.iter().any(|(from, _)| from == new);
+        if taken || pairs[..i].iter().any(|(from, to)| from == old || to == new) {
+            return Err(tr_fmt!("Device {} already exists", new));
+        }
+    }
+    for (i, (old, _)) in pairs.iter().enumerate() {
+        openecraft_core::ops::rename_device(prj, old, &format!("{old}~{i}"));
+    }
+    for (i, (old, new)) in pairs.iter().enumerate() {
+        openecraft_core::ops::rename_device(prj, &format!("{old}~{i}"), new);
+    }
+    Ok(())
+}
+
 fn copy_pages_from_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = Path::new(a.req("path"));
-    let (from, _, _) = crate::session::read_project(path)?;
+    let (mut from, _, _) = crate::session::read_project(path)?;
+    map_tags(&mut from, a.str("tag_map").unwrap_or_default())?;
+    if a.flag("without_parts") {
+        from.devices.values_mut().for_each(|d| d.parts.clear());
+        from.cables.iter_mut().for_each(|c| c.part.clear());
+    }
     // Pages chosen by structure leave those of the panel layout and of buildings out; a
     // page named so is refused by copy_pages.
     let named = subproject::select_pages(&from, &page_list(a), "")?;

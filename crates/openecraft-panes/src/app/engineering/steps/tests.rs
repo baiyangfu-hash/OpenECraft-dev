@@ -1,4 +1,5 @@
 use super::*;
+use crate::test_steps::{one_step, project, refused};
 // uses of the module
 use openecraft_core::macros::{self, MacroKind};
 use openecraft_core::marking::Column;
@@ -12,42 +13,12 @@ fn plugins() -> Plugins {
     Plugins::new(Vec::<String>::new())
 }
 
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
 fn step(session: &mut Session, step: Step) -> Result<Option<String>, String> {
     step_with(session, &plugins(), step)
 }
 
 fn step_with(session: &mut Session, plugins: &Plugins, step: Step) -> Result<Option<String>, String> {
     engineering_step(session, plugins, &PartsDb::default(), &mut MacroLibrary::default(), step)
-}
-
-/// Runs `f`, checks that it wrote one undo step named `command` that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, command: &str, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    assert_eq!(session.history.log().entries().last().unwrap().txn.command, command);
-    session.undo();
-    assert_eq!(project(session), before);
-    session.redo();
-    assert_eq!(project(session), after);
-    r
-}
-
-/// Runs `f`, which is refused: nothing changed and no step was made.
-fn refused<R: std::fmt::Debug>(session: &mut Session, f: impl FnOnce(&mut Session) -> Result<R, String>) -> String {
-    let (before, rev) = (project(session), session.history.rev);
-    let e = f(session).unwrap_err();
-    assert_eq!(project(session), before);
-    assert_eq!(session.history.rev, rev);
-    assert!(!session.has_open_ops());
-    e
 }
 
 /// Makes the frames of a gesture open edits, then ends it: one undo step that takes the project back exactly.
@@ -84,6 +55,8 @@ fn the_strip_clicks_run_the_commands_of_the_terminal_strips() {
     assert_eq!(session.prj.strips["-X1"].pe_rail, !rail);
     one_step(&mut session, "set_strip", |s| step(s, Step::SameNumber { strip: "-X1".into(), on: true })).unwrap();
     assert!(session.prj.strips["-X1"].same_number);
+    one_step(&mut session, "set_strip", |s| step(s, Step::ExternalBelow { strip: "-X1".into(), on: true })).unwrap();
+    assert!(session.prj.strips["-X1"].external_below);
     for key in ["1", "2"] {
         strips::set_jumper(&mut session.prj.test_edit(), "-X1", key, 3);
     }
@@ -219,7 +192,7 @@ fn the_scheme_clicks_run_the_commands_of_wiring() {
 fn plc_points_are_typed_and_the_card_readdressed_by_its_command() {
     let mut session = session();
     let point = plc::points(&session.prj, &openecraft_core::analysis::Analysis::build(&session.prj).netlist).into_iter().next().expect("a PLC point");
-    let typed = ["M", "Mo", "Motor"].map(|t| Open::PlcPoint { point: point.clone(), address: point.address.clone(), symbolic: point.symbolic.clone(), comment: t.into() });
+    let typed = ["M", "Mo", "Motor"].map(|t| Open::PlcPoint { point: Box::new(point.clone()), address: point.address.clone(), symbolic: point.symbolic.clone(), comment: t.into() });
     one_open_step(&mut session, typed.to_vec());
     let card = point.card.clone();
     let mut data = session.prj.plc_cards.get(&card).cloned().unwrap_or_default();

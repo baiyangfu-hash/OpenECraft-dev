@@ -60,8 +60,10 @@ Building	Budova
 Buildings	Budovy
 Built-in scheme: copy it to change it.	Vestavěné schéma: chcete-li jej změnit, zkopírujte jej.
 Bundles	Svazky
+Bus coupler	Sběrnicový modul
 Busbar	Přípojnice
 Busbar holder	Držák přípojnic
+CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kotevní lišta kabelů
 Cable core	Žíla kabelu
@@ -77,6 +79,7 @@ Cannot read {}: {}	Nelze číst {}: {}
 Cannot run git: {}	Nelze spustit git: {}
 Cannot start {}: {}	Nelze spustit {}: {}
 Cannot write {}: {}	Nelze zapsat {}: {}
+Card	Karta
 Catalog	Katalog
 Catalog id	ID katalogu
 Category	Kategorie
@@ -118,10 +121,12 @@ Compacting the database…	Komprimace databáze…
 Company	Firma
 Component	Jednotlivý díl
 Components (assembly)	Komponenty (sestava)
+Condition	Podmínka
 Conductor	Vodič
 Conductor material	Materiál vodiče
 Configurator	Konfigurátor
 Connect	Připojit
+Connected devices	Připojené přístroje
 Connected to	Připojeno k
 Connecting…	Připojování…
 Connection class	Třída spojení
@@ -189,6 +194,7 @@ Device tag	Označení přístroje
 Device tag of the board (default: the next free one)	Označení přístroje desky (výchozí: další volné)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Zařízení, ke kterému vede uzemňovací vodič konstrukce (uzemňovací nebo ekvipotenciální přípojnice); prázdné: žádné
 Device {}	Přístroj {}
+Device {} already exists	Přístroj {} již existuje
 Devices	Přístroje
 Diameter (mm)	Průměr (mm)
 Dimensions	Rozměry
@@ -287,6 +293,7 @@ Gives up a subproject: its pages are unlocked again	Zruší podprojekt: jeho str
 Gland plate	Přírubová deska
 Glare rating	Hodnocení oslnění
 Graphics	Grafika
+Grid	Rastr
 Group	Skupina
 Group the pages by structure	Seskupit stránky podle struktury
 Groups	Skupiny
@@ -363,7 +370,7 @@ Legal and privacy	Právní informace a ochrana osobních údajů
 Legal notice	Právní informace
 Legal notice of the operator, disclaimer and privacy notice	Právní informace provozovatele, vyloučení odpovědnosti a zásady ochrany osobních údajů
 Length	Délka
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Délka v mm počítaná pro vodiče a hadice mezi kabelovými kanály (0: jak je nakresleno)
+Length counted for what runs along it, in mm (0: as drawn)	Délka v mm počítaná pro vše, co po ní vede (0: jak je nakresleno)
 Letter-code class	Třída písmenného kódu
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Písmena A až Z, další přípustné kódy za | (QA|FC); prázdné: písmena symbolů
 Level	Hladina
@@ -446,8 +453,10 @@ Name of the copy	Název kopie
 Name of the plot, e.g. the cadastral parcel	Název pozemku, např. katastrální parcela
 Name of the point, e.g. a survey point	Název bodu, např. geodetický bod
 Name of the template	Název šablony
+Name of the title block	Název rohového razítka
 Net	Síť
 Never	Nikdy
+New accessory list	Nový seznam příslušenství
 New group	Nová skupina
 New installation	Nová instalace
 New name	Nový název
@@ -640,8 +649,10 @@ Potentials	Potenciály
 Power	Výkon
 Power (kW)	Výkon (kW)
 Power loss	Ztrátový výkon
+Power supply	Napájení
 Power supply unit	Napájecí zdroj
 Pre-planning	Předběžné plánování
+Preferred: the routing takes a longer way along it	Upřednostněno: vedení kvůli tomu volí i delší cestu
 Press	Lis
 Previous page	Předchozí stránka
 Price	Cena
@@ -716,6 +727,7 @@ Remove the level	Odebrat úroveň
 Remove the lightning protection system	Odstranit ochranu před bleskem
 Remove the reference point	Odstranit referenční bod
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Odstraněno {} záznamů historie a {} souborů; databáze má {} MB místo {} MB
+Removes the point	Odebere bod
 Rename the devices whose letters do not fit the scheme	Přejmenovat přístroje, jejichž písmena neodpovídají systému
 Repair	Oprava
 Report	Výkaz
@@ -742,6 +754,7 @@ Rework	Přepracování
 Right	Vpravo
 Right side	Pravá strana
 Role	Role
+Roles	Role
 Roof	Střecha
 Room	Místnost
 Room (location, e.g. +ROOM1); without: every room	Místnost (umístění, např. +ROOM1); bez zadání: každá místnost
@@ -763,6 +776,7 @@ Saved catalog {}	Katalog {} uložen
 Saved user {}	Uživatel {} uložen
 Saved {}	Uloženo: {}
 Scale	Měřítko
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Měřítko výkresu: 20 pro výkres 1:20, jehož popisové pole je nakresleno 20krát větší (výchozí: 1)
 Scenarios	Scénáře
 Schematic	Schéma
 Screw	Šroub
@@ -795,6 +809,7 @@ Sign in with Cloudflare Access in the web browser…	Přihlášení přes Cloudf
 Sign out	Odhlásit se
 Sign the report	Podepsat zprávu
 Signal lamp	Signálka
+Signal range	Rozsah signálu
 Signal type	Druh signálu
 Signature	Podpis
 Signed	Podepsáno
@@ -810,6 +825,7 @@ Single-line diagram	Jednopólové schéma
 Site	Pozemek
 Site plan	Situační plán
 Size	Velikost
+Slot	Drážka
 Smallest illuminance	Nejmenší osvětlenost
 Socket side	Strana zdířek
 Solenoid not linked	Cívka není propojena
@@ -823,6 +839,7 @@ Standards	Normy
 Start	Začátek
 Started	Zahájeno
 State	Stav
+Station	Stanice
 Status	Stav
 Step {} of the batch ({}) failed, the batch was taken back: {}	Krok {} dávky ({}) selhal, dávka byla vrácena zpět: {}
 Stop	Stop
@@ -870,6 +887,7 @@ Texts	Texty
 The PLC plugin is switched off	Plugin PLC je vypnutý
 The change could not be made an undo step and was not made	Změna se nemohla stát krokem zpět a nebyla provedena
 The changes are listed as files only: {}	Změny jsou uvedeny jen jako soubory: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Příkazy v jejich pořadí: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Dveře zobrazené zavřené (jinak jsou vynechány a je vidět vnitřek)
 The first {} of {} rows	Prvních {} z {} řádků
 The freestanding PV array {} stands outside the plot boundary	Pozemní FV pole {} stojí mimo hranice pozemku
@@ -885,6 +903,7 @@ The plugin Sheets is switched off	Zásuvný modul Listy je vypnutý
 The plugin of the lighting calculation is switched off	Plugin výpočtu osvětlení je vypnutý
 The project changed: the simulation starts at rest again	Projekt se změnil: simulace začíná znovu v klidu
 The project has no circuits fed from the mains	Projekt nemá žádné obvody napájené ze sítě
+The project has no collected file {}	Projekt nemá shromážděný soubor {}
 The project is in no commit yet	Projekt zatím není v žádném commitu
 The project is not a project folder or split project	Projekt není ani složka projektu, ani dělený projekt
 The project name is empty	Název projektu je prázdný
@@ -935,6 +954,7 @@ Unknown macro	Neznámé makro
 Unknown macro box	Neznámý rámeček makra
 Unknown name {} in the formula	Neznámý název {} ve vzorci
 Unknown node: {}	Neznámý uzel: {}
+Unknown object class: {}	Neznámá třída objektu: {}
 Unknown option {}	Neznámá volba {}
 Unknown parameter: {}	Neznámý parametr: {}
 Unknown part: {}	Neznámý artikl: {}
@@ -962,6 +982,7 @@ Value	Hodnota
 Variant	Varianta
 Variant of the macro (default: its first)	Varianta makra (výchozí: první)
 Version	Verze
+View	Zobrazení
 Viewer	Prohlížející
 Visual inspection	Prohlídka
 Voltage	Napětí

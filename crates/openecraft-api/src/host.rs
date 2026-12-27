@@ -301,6 +301,8 @@ pub struct Plugins {
     rights: Rights,
     /// The translators of the enabled plugins, for the built-in `machine_translate`.
     translators: crate::builtin::languages::Translators,
+    /// The property gallery of the enabled plugins, for the built-in commands of it.
+    gallery: crate::builtin::properties::Gallery,
     /// The commands of the enabled plugins, for the built-in `define_script`.
     known: crate::builtin::scripts::Commands,
     /// The record kinds of the enabled plugins, for the built-in commands of records.
@@ -338,8 +340,10 @@ pub fn env_dirs() -> Vec<PathBuf> {
 impl Plugins {
     /// The built-in plugins.
     pub fn new(reserved: impl IntoIterator<Item = impl Into<String>>) -> Plugins {
+        // A format can read them before anything builds an index.
+        openecraft_core::references::install();
         let mut p = Plugins { reserved: reserved.into_iter().map(Into::into).collect(), ..Default::default() };
-        for plugin in crate::builtin::plugins_with(p.models.clone(), p.reports.clone(), p.translators.clone(), p.known.clone(), p.record_kinds.clone()) {
+        for plugin in crate::builtin::plugins_with(p.models.clone(), p.reports.clone(), p.translators.clone(), p.known.clone(), p.record_kinds.clone(), p.gallery.clone()) {
             if let Err(e) = p.add(plugin.as_ref(), Origin::BuiltIn) {
                 p.errors.push(e);
             }
@@ -437,6 +441,7 @@ impl Plugins {
     fn share(&self) {
         if let Ok(mut models) = self.models.write() {
             models.set(self.device_models().cloned().collect());
+            models.foreign = self.loaded.iter().any(|l| l.enabled && l.origin != Origin::BuiltIn && !l.registry.device_models.is_empty());
             models.plc_backends = self.plc_backends().cloned().collect();
         }
         if let Ok(mut reports) = self.reports.write() {
@@ -444,6 +449,9 @@ impl Plugins {
         }
         if let Ok(mut translators) = self.translators.write() {
             *translators = self.translators().cloned().collect();
+        }
+        if let Ok(mut gallery) = self.gallery.write() {
+            *gallery = self.gallery().cloned().collect();
         }
         if let Ok(mut kinds) = self.record_kinds.write() {
             *kinds = self.loaded.iter().filter(|l| l.enabled).flat_map(|l| l.registry.record_kinds.iter().map(|(name, kind)| (format!("{}.{name}", l.info.id), kind.clone()))).collect();
@@ -909,6 +917,11 @@ impl Plugins {
         self.enabled().flat_map(|r| &r.translators)
     }
 
+    /// The premade properties of the property gallery, those of the program first.
+    pub fn gallery(&self) -> impl Iterator<Item = &openecraft_core::property_gallery::Entry> {
+        self.enabled().flat_map(|r| &r.gallery)
+    }
+
     pub fn prompts(&self) -> impl Iterator<Item = &Prompt> {
         self.enabled().flat_map(|r| &r.prompts)
     }
@@ -931,11 +944,6 @@ impl Plugins {
 
     pub fn rights(&self) -> &Rights {
         &self.rights
-    }
-
-    /// The right per function `command` needs, if any.
-    pub fn command_right(&self, command: &str) -> Option<FunctionRight> {
-        self.command(command)?.right.as_deref().and_then(FunctionRight::from_name)
     }
 
     /// Whether the rights allow `command` before it runs: its right per function and, for a command that changes the
@@ -962,6 +970,16 @@ impl Plugins {
 
     fn may_run(&self, right: Option<FunctionRight>, effect: crate::Effect) -> Result<(), String> {
         self.lacks(right, effect).map_or(Ok(()), |title| Err(collab::refusal(title)))
+    }
+
+    /// Whether the report blocks of `prj` that are out of date are generated again at the end of a batch
+    /// (`report_blocks::regenerate_outdated`): the setting asks for it, there is a block it concerns, and the user may
+    /// generate them with the command.
+    pub fn regenerates_after_batch(&self, prj: &Project) -> bool {
+        use openecraft_core::settings;
+        openecraft_core::report_blocks::regenerates(prj)
+            && settings::get_bool(prj, settings::REGENERATE_REPORT_BLOCKS)
+            && self.command("generate_report_blocks").is_some_and(|c| self.allowed(c).is_ok())
     }
 
     /// The right (its English title) missing for `command` ([`Plugins::allowed`]), for a front end that greys it out.
@@ -1182,12 +1200,17 @@ impl Plugins {
 
     /// Like [`Plugins::batch`]; the stored scripts of `prj` can be steps too.
     pub fn batch_of(&self, prj: Option<&Project>, steps: &[Value]) -> Result<Batch, String> {
+        self.steps_of(prj, steps, |_, _| None)
+    }
+
+    /// Like [`Plugins::batch_of`]; `tool` gives the tools that can be steps besides the commands.
+    pub(crate) fn steps_of(&self, prj: Option<&Project>, steps: &[Value], tool: fn(&Plugins, &str) -> Option<Command>) -> Result<Batch, String> {
         steps
             .iter()
             .enumerate()
             .map(|(i, step)| {
                 let name = step.get("command").and_then(Value::as_str).ok_or_else(|| tr_fmt!("Step {} of the batch names no command", i))?;
-                let command = prj.map_or_else(|| self.command(name).cloned(), |prj| self.command_of(prj, name)).ok_or_else(|| error_kind::coded(ErrorKind::NotFound, tr_fmt!("Step {} of the batch: unknown command {}", i, name)))?;
+                let command = prj.map_or_else(|| self.command(name).cloned(), |prj| self.command_of(prj, name)).or_else(|| tool(self, name)).ok_or_else(|| error_kind::coded(ErrorKind::NotFound, tr_fmt!("Step {} of the batch: unknown command {}", i, name)))?;
                 let args = match step.get("args") {
                     None | Some(Value::Null) => Map::new(),
                     Some(Value::Object(args)) => crate::builtin::current_names(name, args),

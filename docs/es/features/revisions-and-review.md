@@ -82,6 +82,28 @@ proyecto entrante frente a una referencia (una revisión, un punto de control u 
 ninguno de los dos: sus cambios, la comprobación de datos, los hallazgos de las
 comprobaciones que la referencia no tiene y las reglas de planificación incumplidas.
 
+Dos proyectos sin historia común no tienen ningún ID en común. Con el parámetro `scheme` en
+`standard`, ambos comandos emparejan páginas, dispositivos, símbolos, cables y artículos por los
+ID que otro sistema dio a ambos y después por nombre, identificador, designación y número. Los
+objetos que no se pueden distinguir figuran como ambiguos, no como añadidos o eliminados. Los
+hallazgos de las comprobaciones se siguen reconociendo por los ID: entre proyectos así,
+`verify_incoming` da casi todos como nuevos.
+
+Un proyecto puede guardar esquemas de comparación propios, elementos de biblioteca que también
+puede contener una norma: `set_comparison_scheme` fija para cada tipo de objeto las claves de
+emparejamiento (formatos, probados en orden) y las propiedades comparadas, o elimina un esquema;
+`list_comparison_schemes` lista los que puede nombrar `scheme`.
+
+En la ventana de comparación, *Emparejar objetos por* elige entre el ID y un esquema de comparación. Con un esquema,
+la ventana indica también cuántos objetos de cada tipo se emparejaron y lista aquellos cuya clave no es única. Entonces
+no se puede adoptar nada, porque eso va por los ID. El esquema se lee del proyecto abierto.
+Una revisión o un punto de control se compara por el ID al elegirlo. Si una comparación termina antes de tiempo, la
+ventana indica que la lista no está completa.
+
+En un proyecto de una carpeta de proyecto, `list_deletions` (línea de comandos, MCP) nombra, según
+el historial de la carpeta, quién eliminó los objetos que una revisión o un punto de control aún
+tiene, y cuándo.
+
 ## Revisión: comentarios y marcado en rojo
 
 Comentarios en una posición de la página con estado (abierto, en
@@ -128,6 +150,14 @@ trabajando, cree una rama nueva. El título y la barra de estado nombran la rama
 la línea de comandos y MCP tienen las mismas funciones (`branch_create` y las demás), y un agente de IA puede
 mantenerse en una rama propia (`OPENECRAFT_MCP_BRANCH`).
 
+*Tomar los cambios del proyecto*, en la rama mostrada, lleva a la rama como un solo paso de deshacer de la rama lo que el proyecto
+cambió desde entonces. Donde ambos cambiaron el mismo valor, lista los archivos como la fusión; elija un lado para cada uno y luego
+*Tomar con estos lados*. La rama parte entonces del proyecto tal como está: *Revisar los cambios* muestra solo sus propios cambios, y
+lo decidido no se vuelve a preguntar ni en la siguiente actualización ni en la fusión. El proyecto se toma tal como lo
+contiene su carpeta, sin lo que otro programa aún no ha guardado allí. Una rama ya fusionada no toma los cambios del proyecto,
+porque deshacer la fusión perdería entonces su trabajo: cree una rama nueva o deshaga primero la fusión.
+Deshacerla no basta si el propio proyecto cambió un valor que también cambió la rama: cree entonces una rama nueva.
+
 **Una rama de una sección de trabajo** entrega una parte del proyecto a una persona: elija la sección junto al nombre de la rama
 nueva (*Todo el proyecto* no limita nada). La rama solo puede cambiar esa sección, y el proyecto deja la sección como está hasta
 que se fusione la rama; ambos rechazan cualquier otro cambio e indican el motivo.
@@ -143,10 +173,18 @@ que se fusione la rama; ambos rechazan cualquier otro cambio e indican el motivo
   sus *Propiedades* nombran la sección, en el proyecto también la rama que la retiene. En una página así, los textos de un
   dispositivo que aún puede cambiar siguen editables en *Propiedades*; en una página sin marca, *Propiedades* nombra el
   dispositivo retenido.
+- **Las listas junto a las páginas** marcan lo mismo con 🔒 y el motivo: un dispositivo, un cable o una fila de *Editar en tabla* de
+  los que algo está retenido, con los comandos y celdas que se rechazarían desactivados, y en una rama o con derechos sobre una
+  sección, los artículos del proyecto y el diseño del armario en su conjunto. *Rellenar* y *Reemplazar* en la tabla y un
+  reemplazo de símbolos en todo el proyecto omiten lo retenido y dicen antes cuántos y por qué.
+- **Los cambios del proyecto desde entonces** llegan a la rama con *Tomar los cambios del proyecto*: lo de fuera de la sección se toma
+  tal como está, lo de dentro se fusiona. La rama conserva sus objetos y los que creó. Lo que el proyecto añadió entretanto a la
+  sección queda de solo lectura en la rama, porque el proyecto no lo retiene, y los objetos nuevos siguen el filtro tal como lo
+  tiene ahora el proyecto.
 - **Identificadores y números:** los identificadores automáticos siguen a partir del proyecto tal como era al crear la rama. Si el
-  proyecto dio entretanto el mismo identificador a un dispositivo propio, la fusión lo nombra: renombre uno de los dos.
+  proyecto dio entretanto el mismo identificador a un dispositivo propio, la fusión y *Tomar los cambios del proyecto* lo nombran: renombre uno de los dos.
 - **Los datos de todo el proyecto** (artículos, formularios, ajustes, disposición del armario, comentarios) se rechazan en la rama:
-  añada un artículo nuevo al proyecto antes de crear la rama. Las páginas de informe siguen de nuevo tras la fusión.
+  añada un artículo nuevo al proyecto y tome después los cambios del proyecto. Las páginas de informe siguen de nuevo tras la fusión.
 - **Dos ramas** no pueden retener secciones que compartan un objeto. Una rama de todo el proyecto puede cambiar una sección
   retenida, pero ese cambio solo se fusiona cuando la sección se ha devuelto.
 - *Liberar la sección* devuelve la sección sin fusionar. La rama se queda y aún se puede fusionar, con conflictos donde ambos lados
@@ -167,6 +205,16 @@ haga clic en *Comparar*. La lista nombra las páginas que se ven distintas, tamb
 cajetín, y las nuevas y las eliminadas. Un clic en una la muestra antes y después, lado a lado: la rueda del ratón amplía y
 arrastrar mueve las dos imágenes a la vez. Los dos estados se comparan tal como están en los commits, sin los cambios que
 no están en ninguno. *Cancelar* termina una comparación larga.
+
+*Historial* en el panel muestra los cambios de una página o de un dispositivo, el más reciente primero, con su hora y su autor, bajo
+el commit que los trajo: los del dispositivo seleccionado en el editor o, si no hay ninguno, los de la página que muestra. *Tomar
+la selección* pasa a lo que está seleccionado ahora, y *Elegir* ofrece todas las páginas y dispositivos, también los eliminados
+desde entonces. Los cambios de un dispositivo son los de sus datos, su nombre y todas sus funciones, en cualquier página y con
+cualquier designación que tuvieran. Un clic en un commit abre *Imágenes de páginas* con él y el commit anterior. Un cambio sin
+commit aparece bajo *Todavía en ningún commit*. La lista viene de la carpeta `history/` del proyecto: lo que se dibujó antes de que
+existiera, o lo que eliminó una limpieza, no está en ella, y un cambio de una tabla del proyecto (cables, regletas de bornes, tarjetas
+PLC, diseño del armario) no aparece bajo un dispositivo. En un clon sin todos los commits el panel dice dónde no puede
+determinar el commit; no se descarga nada. Sin repositorio git los cambios se muestran sin commits.
 
 *Configurar el repositorio* en el panel (o *Configurar git* junto a *Git*, que lo muestra) crea un repositorio en la carpeta
 del proyecto donde no lo hay y registra en él lo que OpenECraft necesita: el controlador de fusión, las rutas largas en
@@ -195,6 +243,9 @@ hacer sobre los archivos recibidos. *Push* nunca reemplaza commits de otros: cua
 ofrece el pull. El primer push de una rama define su rama upstream, y con varios remotos usted elige uno. git inicia sesión como
 en el resto de este equipo (asistente de credenciales, agente SSH); nada pregunta en un terminal, y *Cancelar* termina un
 servidor que no responde.
+Si un repositorio aún no tiene remoto, cree uno vacío en GitHub o en otro servidor, escriba su dirección en el panel y haga clic
+en *Añadir el remoto*. *Cambiar la dirección* la corrige mientras no se haya enviado ni obtenido nada; después use
+`git remote set-url`.
 
 Una fusión con conflictos sigue en curso: el panel lista los archivos, que conservan por ahora el lado de su rama, y sus cambios
 se conservan sin escribirse en los archivos. Para cada valor que cambiaron los dos lados muestra el objeto, la propiedad, el
@@ -225,6 +276,23 @@ cliente propio, así que nada se numera dos veces cuando se fusiona la rama. *Qu
 rechaza mientras la carpeta tenga cambios sin commit, ediciones no escritas en sus archivos, archivos que git ignora o un programa
 que tenga abierto el proyecto. Un proyecto dividido no tiene bloqueo: no se puede saber si otro programa tiene uno abierto
 allí; ciérrelo allí primero.
+
+*Clonar repositorio git…* en *Archivo › Abrir proyecto* (solo escritorio) trae el proyecto de un repositorio a este equipo: indique su
+dirección, la carpeta a la que va y, si quiere, otro nombre para la carpeta nueva. La dirección empieza por `https://` o `ssh://`, o
+es de la forma `user@server:path`; una con contraseña se rechaza, pues git inicia sesión como en el resto del equipo. Nunca se
+escribe en una carpeta que ya existe, y un clon que falla o que usted termina con *Cancelar* no deja nada. El proyecto del clon se
+abre, también uno en una subcarpeta; con varios, usted elige, y sin ninguno la carpeta se queda como está. No se ejecuta nada de lo
+que trae el repositorio, y los submódulos no se obtienen. Después el panel Git ofrece *Configurar el repositorio*, porque el
+controlador de fusión y los hooks son propios de cada equipo.
+
+*Pull request en GitHub* en el panel (o *Pull request* junto a *Git*) muestra el pull request abierto de la rama con sus
+comprobaciones y la lista de las páginas cambiadas, que escribe el workflow de GitHub del proyecto, con enlaces a GitHub. Si no hay
+ninguno, indique un título, un texto y la rama en la que fusionar, y *Crear el pull request* lo crea. Una rama que aún no está en
+GitHub, o a la que le faltan commits allí, necesita primero *Hacer push de la rama*: nada se envía por sí solo. Los
+commits que solo tiene GitHub necesitan primero un pull. En la rama
+predeterminada el panel pide una rama propia, y desde un fork el pull request va al repositorio del que se hizo el fork. Para ello se
+usa `gh`, el programa de línea de comandos de GitHub, con su propio inicio de sesión (`gh auth login`). Sin él, el panel hace push de
+la rama y abre la página de GitHub para el pull request. Con otro servidor que no sea github.com funciona todo menos el pull request.
 
 El panel usa el git instalado en el equipo y lo dice cuando no hay ninguno. Los ajustes y hooks de un repositorio pueden
 nombrar programas, y una carpeta de otra persona puede traerlos. El panel no ejecuta ninguno antes de que usted lo permita:

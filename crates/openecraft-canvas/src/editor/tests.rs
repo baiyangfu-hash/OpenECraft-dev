@@ -1379,7 +1379,7 @@ fn the_designation_of_a_device_connection_point_is_dragged_into_place() {
     ed.selection.insert(id);
     let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap().clone();
     let def = prj.symbol(&s.sym).unwrap();
-    let label = render::pin_label_bounds(&def, &s).unwrap();
+    let label = render::pin_label_places(&prj, &openecraft_core::index::Index::build(&prj), 0, &def, &s)[0].bounds;
     drag(&mut ed, &ctx, &mut prj, 0, label.center(), label.center() + p(6.0, 10.0));
     let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
     assert_eq!(s.pos, p(88.0, 80.0), "the point stays");
@@ -3205,7 +3205,7 @@ fn pages_are_drawn_by_the_graphics_card_only_when_asked_and_while_it_works() {
     let mut prj = demo_project();
     let ctx = egui::Context::default();
     let mut ed = Editor { zoom: 2.0, offset: Vec2::ZERO, fit_pending: false, ..Default::default() };
-    assert_eq!(gpu_frame(&ctx, &mut ed, &mut prj, 0), 0, "the painter without OEC_GPU_PAGES");
+    assert_eq!(gpu_frame(&ctx, &mut ed, &mut prj, 0), 0, "the painter without the graphics card");
     assert!(ed.scene_stats.is_none());
     ed.gpu_pages = true;
     assert!(gpu_frame(&ctx, &mut ed, &mut prj, 0) > 0);
@@ -3221,6 +3221,87 @@ fn pages_are_drawn_by_the_graphics_card_only_when_asked_and_while_it_works() {
     ed.page_gpu.fail();
     assert_eq!(gpu_frame(&ctx, &mut ed, &mut prj, 0), 0);
     assert!(ed.scene_stats.is_none());
+}
+
+#[test]
+fn the_frame_the_card_cannot_draw_is_the_painters() {
+    let mut k = Kept::new(kept_page());
+    let painter = k.frame(false);
+    // A page that has to be sent, and the card has no room for it.
+    k.scene.ed.selection.insert(20);
+    k.scene.ed.page_gpu.refuse_next();
+    k.frame(true);
+    assert!(k.scene.ed.gpu_failed() && k.scene.ed.scene_stats.is_none() && k.scene.ed.scenes.is_empty());
+    k.scene.ed.page_gpu = Default::default();
+    k.scene.ed.selection.clear();
+    k.scene.ed.page_gpu.refuse_next();
+    assert!(k.frame(true) == painter, "the same frame has the page");
+    // It stays the painter's, without a frame asked for again and again.
+    assert!(k.frame(true) == painter && k.scene.ed.gpu_failed());
+}
+
+#[test]
+fn a_page_shown_before_is_kept_and_drawn_as_the_project_is_now() {
+    let mut k = Kept::new(kept_page());
+    assert!(k.shows("another page", |k| k.page = 1));
+    assert!(!k.shows("back to the page", |k| k.page = 0));
+    // An edit of the page while another is shown.
+    k.page = 1;
+    k.frame(true);
+    k.edit(|prj| prj.pages[0].symbols[1].pos = p(150., 110.));
+    k.frame(true);
+    assert!(k.shows("the page edited meanwhile", |k| k.page = 0));
+    // Its light picture, and another size of its texts.
+    k.page = 1;
+    k.frame(true);
+    k.page = 0;
+    assert!(!k.shows("the light canvas at another zoom", |k| {
+        k.page = 0;
+        k.dark = false;
+        k.each(|ed| ed.zoom = 3.0);
+    }));
+}
+
+#[test]
+fn the_pages_kept_are_limited_by_their_bytes() {
+    let prj = demo_project();
+    let pages = prj.pages.len();
+    let mut k = Kept::new(prj);
+    let show = |k: &mut Kept, page| {
+        k.page = page;
+        k.frame(true);
+        k.scene.ed.scene_stats.expect("drawn from the scene")
+    };
+    let all: Vec<_> = (0..pages).map(|i| show(&mut k, i)).collect();
+    assert!(all.iter().all(|s| s.page_bytes > 0));
+    assert_eq!(all.last().unwrap().kept_pages, pages - 1, "the demo fits");
+    assert!(!show(&mut k, 0).recorded, "the first page again");
+    // Room for the two shown last, not for a third.
+    let (a, b, c) = (show(&mut k, 1).page_bytes, show(&mut k, 2).page_bytes, show(&mut k, 3).page_bytes);
+    assert!(a > 1 && c > 0);
+    k.scene.ed.kept_bytes = b + c + a / 2;
+    let now = show(&mut k, 4);
+    assert_eq!((now.kept_pages, now.kept_bytes), (2, b + c));
+    assert!(!show(&mut k, 3).recorded && show(&mut k, 1).recorded, "the oldest went first");
+    // The page shown stays, however large.
+    k.scene.ed.kept_bytes = 0;
+    assert_eq!(show(&mut k, 1).kept_pages, 0);
+    assert!(!show(&mut k, 1).recorded);
+}
+
+#[test]
+fn every_editor_draws_with_the_graphics_card_or_none_does() {
+    let mut k = Kept::new(kept_page());
+    let ed = &mut k.scene.ed;
+    let mut second = ed.for_second_page();
+    assert!(second.gpu_pages && second.page_gpu.same(&ed.page_gpu));
+    second.page_gpu.fail();
+    assert!(ed.gpu_failed());
+    // The setting turned off: nothing is kept.
+    ed.use_graphics_card(None);
+    assert!(!ed.gpu_pages && ed.scenes.is_empty());
+    second.share_graphics_card(ed);
+    assert!(!second.gpu_pages);
 }
 
 #[test]
@@ -3263,7 +3344,7 @@ impl Window {
             draw(ed, ui);
             let pal = Palette::new(dark);
             let view = crate::scene2d::View::of(ui.painter(), ed.screen.min + ed.offset, ed.zoom, &pal);
-            twin = ed.scene.as_ref().map(|k| k.scene.expand(&view));
+            twin = ed.scenes.last().map(|k| k.scene.expand(&view));
         });
         for s in out.shapes.iter_mut().filter(|s| matches!(s.shape, EShape::Callback(_))) {
             s.shape = twin.take().map_or(EShape::Noop, EShape::mesh);
@@ -4488,4 +4569,18 @@ fn a_minus_typed_over_the_page_opens_the_field() {
     let (ctx, mut ed, mut prj) = drawing(Tool::Line);
     frame(&mut ed, &ctx, &mut prj, 0, vec![text("-")]);
     assert_eq!(ed.dynamic.typing.as_deref(), Some("-"));
+}
+
+#[test]
+fn spikes_on_an_outline_do_not_fill_its_notch() {
+    // A HATCH drawn over points of the grid, which are spikes of 0.005 mm on its boundary.
+    let pts = [(298.0, 179.0), (270.0, 139.0), (270.005, 139.0), (270.0, 139.0), (302.0, 111.0), (302.0, 111.005), (302.0, 111.0), (302.005, 111.0), (302.0, 111.0), (302.0, 110.995), (302.0, 111.0), (246.0, 67.0), (350.0, 87.0), (349.995, 87.0), (350.0, 87.0), (298.0, 179.0), (298.0, 178.995)].map(|(x, y)| p(x, -y));
+    assert!(!convex(&pts) && unfit_for_egui(&pts));
+    let v: Vec<Pos2> = pts.iter().map(|q| pos2(q.x, q.y)).collect();
+    let mesh = fill_mesh(&pts, &v, Color32::WHITE);
+    let filled: f32 = mesh.indices.chunks(3).map(|t| {
+        let [a, b, c] = [0, 1, 2].map(|k| v[t[k] as usize]);
+        ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)).abs() / 2.0
+    }).sum();
+    assert!((filled - 4344.0).abs() < 1.0, "{filled}");
 }

@@ -11,6 +11,7 @@ use crate::server_save::{Settings, State};
 use crate::session::Session;
 use egui::RichText;
 use openecraft_core::collab::{restore, valid_name, CopySource, Grant, Kept, KeptReason, ProjectMeta, ProjectRight, ReadOnly, Right, Shared, Subject, Target};
+use openecraft_core::model::Project;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_parts::date_time_from_unix;
 use openecraft_i18n::{tr, tr_fmt};
@@ -23,6 +24,12 @@ pub enum DraftAction {
     Confirm,
     Reload,
     Close,
+}
+
+/// The other user of the shared project `shared` holding the lock of page `page`.
+pub fn page_holder(prj: &Project, shared: Option<&Shared>, page: usize) -> Option<String> {
+    let id = prj.pages.get(page)?.id;
+    Some(shared?.holder(Target::Page(id))?.user.clone())
 }
 
 /// Who created a project on the server and when, and what it was copied from; none
@@ -874,6 +881,11 @@ impl PageLimits<'_> {
     pub fn keeps(&self, id: u64) -> bool {
         self.holder(id).is_some() || self.sections.iter().any(|l| l.keeps(id))
     }
+}
+
+/// Why the judges of `sections` refuse what `ask` asks each of them about, for the lists beside the pages.
+pub fn kept<'a>(sections: &'a [Arc<ReadOnly>], ask: impl Fn(&'a ReadOnly) -> Option<&'a str>) -> Option<&'a str> {
+    sections.iter().find_map(|l| ask(l))
 }
 
 /// Text and colour of a page's lock in the page list; a page working sections keep is marked as a locked one.

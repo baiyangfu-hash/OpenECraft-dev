@@ -6,6 +6,7 @@ use crate::parts_server::{Http, Server};
 use crate::project_server::ProjectServer;
 use crate::vault::Vault;
 use openecraft_core::archive::{self, Conversion};
+use openecraft_core::branch::{Conflict as BranchConflict, Side};
 use openecraft_api::output::Files;
 use openecraft_api::params::Args;
 use openecraft_api::Plugins;
@@ -22,6 +23,7 @@ use openecraft_core::store::parts_index::PartsIndex;
 use openecraft_parts::api::{PartQuery, SearchResult};
 use openecraft_session::copies::{self, CopyNotice};
 use std::cell::RefCell;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -73,6 +75,10 @@ pub struct Session {
     told: openecraft_api::Told,
     /// The query databases of the analysis: a tool takes what the edits since the last one did not change.
     queries: QueryDb,
+    /// Why report blocks stayed out of date after the last batch: a reason is told once, not after every batch.
+    blocks_refused: Vec<String>,
+    /// The state the last batch left: an answer of an event handler to it goes on with the batch.
+    batch_done: Option<u64>,
     /// The analyses built ([`Session::analysis`], [`Session::checked`]): the tests count them.
     #[cfg(test)]
     pub analyses: u64,
@@ -153,6 +159,10 @@ pub struct Session {
     pub plugin_folders: Vec<PathBuf>,
     /// The file of the plugins the user trusts (`plugin_trust`).
     pub trusted_plugins: Option<PathBuf>,
+    /// The file of the plugins the company chose (`openecraft_plugin_trust::company`).
+    pub company_plugins: Option<PathBuf>,
+    /// The plugins the editor keeps, with the answers for them: no agent writes it.
+    pub editor_plugins: Option<PathBuf>,
     /// Where the changes of `edit` come from; the MCP server sets `Mcp`.
     pub origin: openecraft_core::engine::Origin,
     /// The running simulation of the open project (`simulation_step`).
@@ -225,6 +235,8 @@ impl Session {
             historied: 0,
             told: Default::default(),
             queries: QueryDb::default(),
+            blocks_refused: Vec::new(),
+            batch_done: None,
             #[cfg(test)]
             analyses: 0,
             older: None,
@@ -258,6 +270,8 @@ impl Session {
             plugins_dir: None,
             plugin_folders: Vec::new(),
             trusted_plugins: None,
+            company_plugins: None,
+            editor_plugins: None,
             origin: openecraft_core::engine::Origin::Cli,
             simulation: None,
             parts_index: RefCell::new(None),
@@ -278,7 +292,12 @@ impl Session {
 
     /// [`Session::may_use`] for the company library, whose folder the project names, and the links in it.
     pub fn may_use_master(&self) -> Result<(), String> {
-        let master = self.project()?.standards.master(openecraft_core::model::standards::GENERAL);
+        self.may_use_master_of(openecraft_core::model::standards::GENERAL)
+    }
+
+    /// [`Session::may_use_master`] for the master library of `standard`.
+    pub fn may_use_master_of(&self, standard: &str) -> Result<(), String> {
+        let master = self.project()?.standards.master(standard);
         master.map_or(Ok(()), |m| self.may_use_library(Path::new(m)))
     }
 
@@ -396,11 +415,15 @@ impl Session {
         let (origin, folder) = (self.origin, self.is_folder());
         let prj = self.project.as_mut().ok_or_else(no_project)?;
         let (mut next, r) = build(prj)?;
-        if let Some(h) = &self.history {
-            // Further placements follow their function: its new device tag, or its data when it was deleted.
-            openecraft_core::placements::changes(&next, h.committed()).apply(&mut next, h.committed());
+        // An update of a branch brings the project with what followed there: what followed again here would be a change of
+        // the branch, also of what it may not change.
+        if command != openecraft_core::collab::held::BRANCH_UPDATE {
+            if let Some(h) = &self.history {
+                // Further placements follow their function: its new device tag, or its data when it was deleted.
+                openecraft_core::placements::changes(&next, h.committed()).apply(&mut next, h.committed());
+            }
+            fixups(&mut next, folder, self.history.as_ref());
         }
-        fixups(&mut next, folder, self.history.as_ref());
         // The tools of the command line are held to the rights of the commands (roadmap 4.11, `--as-role`).
         if let Some(reason) = self.plugins.rights().refused(prj, &next) {
             return Err(reason);
@@ -506,6 +529,8 @@ impl Session {
         self.older = None;
         self.replayed = None;
         self.replay_conflicts.clear();
+        self.blocks_refused.clear();
+        self.batch_done = None;
         self.host = None;
         self.asked = None;
         self.refused = None;
@@ -580,7 +605,10 @@ impl Session {
         let (conv, is_archive) = if is_split_index(&file) {
             let store = FolderStore::open(&file)?;
             let Loaded { project, conversion: conv, .. } = store.load()?;
-            self.replace_tracked(project, Some(file.clone()), store.into_seen());
+            let seen = store.into_seen();
+            let notes = seen.as_ref().map(|seen| seen.notes().to_vec()).unwrap_or_default();
+            self.replace_tracked(project, Some(file.clone()), seen);
+            self.warnings.extend(notes);
             self.own_project();
             (conv, false)
         } else if layout::is_manifest(&file) {
@@ -609,6 +637,7 @@ impl Session {
             (conv, false)
         } else {
             let (prj, conv, is_archive) = read_project(&file)?;
+            self.warnings.extend(openecraft_core::archive::copies_note(&file));
             // Saving writes a project file, not the archive.
             self.replace(prj, (!is_archive).then(|| file.clone()));
             if is_archive {
@@ -811,6 +840,29 @@ impl Session {
         Ok(Some(branch.branch.name))
     }
 
+    /// The project of the branch the session works on with what the project changed since the start of the branch, for the
+    /// step [`openecraft_core::collab::held::BRANCH_UPDATE`] (`Branch::update`); `None` when there is nothing new. The project is
+    /// read from its folder: another program may have changed it since the branch left it. `preview`: the project will not be
+    /// used, and no ids are left free for it.
+    pub fn updated_branch(&mut self, above: u64, take: &BTreeMap<String, Side>, preview: bool) -> Result<Option<Project>, Vec<BranchConflict>> {
+        let fail = |place: String| vec![BranchConflict { file: String::new(), place }];
+        let (Some(on), Some(prj)) = (&mut self.branch, &self.project) else { return Err(fail(no_project())) };
+        let mut main = ProjectFolderStore::open(&on.manifest).and_then(|store| store.peek()).map_err(fail)?.project;
+        main.normalize();
+        openecraft_core::line::migrate(&mut main);
+        main.go_on_as(&on.main.project.working_copy());
+        let head = on.branch.update(prj, &mut main, take, above)?;
+        if preview {
+            return Ok(head);
+        }
+        // The project gives its ids after those of the branch, also in the next run.
+        on.main.project.go_on_as(&main.working_copy());
+        if let Some((key, _)) = on.main.working.as_ref().filter(|_| head.is_some() && !self.dry_run) {
+            working_copy::keep_here(&on.main.project, key).map_err(fail)?;
+        }
+        Ok(head)
+    }
+
     /// Writes what the branch changed, if the session works on one.
     fn write_branch(&mut self) -> Result<(), String> {
         let (Some(on), Some(prj)) = (&mut self.branch, &self.project) else { return Ok(()) };
@@ -971,7 +1023,7 @@ impl Session {
             if let Ok(bytes) = std::fs::read(&path) {
                 archive::refuse_newer_file(&bytes)?;
             }
-            std::fs::write(&path, prj.checked_json()?).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+            openecraft_core::fsys::save_file(&path, prj.checked_json()?.as_bytes()).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
             self.written(synced);
             self.take_drawings(None);
             self.path = Some(path.clone());
@@ -980,6 +1032,7 @@ impl Session {
             return Ok(path);
         }
         let saved = FolderStore::save_to(&path, prj, &mut self.tracked)?;
+        self.warnings.extend(self.tracked.iter().flat_map(|seen| seen.notes().to_vec()));
         // Another program changed files of the folder meanwhile (git): they were
         // kept and are taken over into the project and its undo steps, which
         // must not take back the changes of others. Read before the ids are a step: a failure records none.
@@ -1422,6 +1475,10 @@ impl Session {
     pub fn history_check(&self) -> Vec<String> {
         let (Some(history), Some(prj), Some(dir)) = (self.library_history(), self.project.as_ref(), self.folder()) else { return Vec::new() };
         let mut notes = openecraft_core::storage::library::items(prj).map(|items| history.check(&items.items)).unwrap_or_default();
+        // The library folders of standards the manifest does not name are not read: told, as the editor's watch does.
+        if let Some(manifest) = self.path.as_deref().filter(|p| layout::is_manifest(p)) {
+            notes.extend(layout::unnamed_folders(&openecraft_core::fsys::Native, manifest).iter().map(|folder| layout::unnamed_text(folder)));
+        }
         let broken = openecraft_core::store::journal_history::check(&openecraft_core::fsys::Native, &dir);
         notes.extend(broken.iter().map(|b| tr_fmt!("The history segment {} fails its hash chain or cannot be read; project_history lists the details", b.segment())));
         notes
@@ -1511,33 +1568,58 @@ impl Session {
         };
         let before = h.state();
         let (value, _) = self.plugins.run_txn(command, h, prj, self.origin, sync_ids, args)?;
-        let after = self.history.as_ref().map(History::state);
-        // A follow that cannot be a step leaves the command's step as it is; the answer warns.
-        if let Err(e) = self.follow_report_blocks() {
-            self.warnings.push(e);
-        }
-        // The pages that follow join the step of the command; after a command that changed nothing they stay a step of their own.
-        if let Some(h) = self.history.as_mut().filter(|h| after != Some(before) && Some(h.state()) != after) {
-            h.join_last();
-        }
+        // A stored script is a batch of its commands.
+        self.follow_run(before, command.script.is_some());
         Ok(value)
     }
 
+    /// What follows a run that began at the history state `before`, in its undo step: the pages of the report blocks that
+    /// follow the project, and after a batch those of the blocks that are out of date where the setting asks for it
+    /// ([`Plugins::regenerates_after_batch`]).
+    fn follow_run(&mut self, before: u64, batch: bool) {
+        // Pages that follow after a command that changed nothing stay a step of their own.
+        let made = self.state() != Some(before);
+        self.follow_step(made, Session::follow_report_blocks);
+        if batch && made {
+            self.regenerate_after(before);
+            self.batch_done = self.state();
+        }
+    }
+
+    /// At the end of a batch that began at the history state `before`: the report blocks that are out of date are
+    /// generated again in its last undo step, where the setting asks for it. A batch that changed nothing generates nothing.
+    pub fn regenerate_after(&mut self, before: u64) {
+        let made = self.state().filter(|s| *s != before);
+        if made.is_none() || !self.project.as_ref().is_some_and(|p| self.plugins.regenerates_after_batch(p)) {
+            return;
+        }
+        self.follow_step(true, Session::regenerate_report_blocks);
+        // New pages can move the rows of a block that follows the project (a table of contents).
+        if self.state() != made {
+            self.follow_step(true, Session::follow_report_blocks);
+        }
+    }
+
+    /// Runs `follow`, whose step joins the one before (`join`). One that cannot be a step leaves that as it is; the answer warns.
+    fn follow_step(&mut self, join: bool, follow: fn(&mut Session) -> Result<(), String>) {
+        let after = self.state();
+        if let Err(e) = follow(self) {
+            self.warnings.push(e);
+        }
+        if let Some(h) = self.history.as_mut().filter(|h| join && Some(h.state()) != after) {
+            h.join_last();
+        }
+    }
+
     /// Runs the commands of `batch` as one transaction of the history (see [`Plugins::run_batch`]): one undo step, a
-    /// failure of any of them changes nothing and names it. Report blocks that follow the project get their pages once,
-    /// after the last command, in the same undo step.
+    /// failure of any of them changes nothing and names it. Report blocks that follow the project, and by a setting those that
+    /// are out of date, get their pages once, after the last command, in the same undo step.
     pub fn run_batch(&mut self, batch: &openecraft_api::Batch) -> Result<Vec<serde_json::Value>, String> {
         let sync_ids = self.is_folder();
         let (Some(prj), Some(h)) = (&mut self.project, &mut self.history) else { return Err(no_project()) };
         let before = h.state();
         let (values, _) = self.plugins.run_batch(batch, h, prj, self.origin, sync_ids, false)?;
-        let after = self.history.as_ref().map(History::state);
-        if let Err(e) = self.follow_report_blocks() {
-            self.warnings.push(e);
-        }
-        if let Some(h) = self.history.as_mut().filter(|h| after != Some(before) && Some(h.state()) != after) {
-            h.join_last();
-        }
+        self.follow_run(before, true);
         Ok(values)
     }
 
@@ -1583,13 +1665,7 @@ impl Session {
                 return Err(e);
             }
         };
-        let after = self.history.as_ref().map(History::state);
-        if let Err(e) = self.follow_report_blocks() {
-            self.warnings.push(e);
-        }
-        if let Some(h) = self.history.as_mut().filter(|h| after != Some(before) && Some(h.state()) != after) {
-            h.join_last();
-        }
+        self.follow_run(before, true);
         Ok(value)
     }
 
@@ -1610,6 +1686,24 @@ impl Session {
             openecraft_core::report_blocks::follow(&mut next, &an);
             Ok((next, ()))
         })
+    }
+
+    /// Generates the report blocks that are out of date again, as a step of its own; the answer names those that could not be
+    /// (a locked page, a missing right, a page a branch holds), unless the batch before did for the same reason.
+    fn regenerate_report_blocks(&mut self) -> Result<(), String> {
+        engine::stats::cloned_project();
+        let mut next = self.project()?.clone();
+        let (queries, plugins) = (&mut self.queries, &self.plugins);
+        let done = openecraft_core::report_blocks::regenerate_outdated(&mut next, |p| openecraft_session::session::analyse(p, queries, None, plugins.reports_of(p), |_, _, _| Vec::new(), &|_| {}));
+        let mut refused = done.refused;
+        if !done.blocks.is_empty() {
+            if let Err(why) = self.edit_typed("generate_report_blocks", |_| Ok((next, ()))) {
+                refused.extend(done.blocks.iter().map(|b| openecraft_core::report_blocks::stays_out_of_date(b, &why)));
+            }
+        }
+        let told = std::mem::replace(&mut self.blocks_refused, refused);
+        self.warnings.extend(self.blocks_refused.iter().filter(|r| !told.contains(r)).cloned());
+        Ok(())
     }
 
     /// The state of the history (none without a project): [`Session::take_back`] returns to it.
@@ -1661,8 +1755,10 @@ impl Session {
         }
     }
 
-    /// Runs the edit an event handler asked for as one undo step of its own.
+    /// Runs the edit an event handler asked for as one undo step of its own. After one that answers a batch the report blocks
+    /// it made out of date are generated again in its step, as after the batch.
     fn run_answer(&mut self, answer: &openecraft_api::Answer) -> Result<(), String> {
+        let answered = self.state().filter(|s| self.batch_done == Some(*s));
         let (Some(h), Some(prj)) = (&mut self.history, &self.project) else { return Ok(()) };
         let Some(batch) = self.plugins.answered(answer, h, prj)? else { return Ok(()) };
         h.cause = Some(answer.cause.clone());
@@ -1671,6 +1767,11 @@ impl Session {
             [(command, args)] => self.run_command(command, args).map(|_| ()),
             _ => self.run_batch(&batch).map(|_| ()),
         };
+        // An answer that was a batch itself has done so.
+        if let Some(before) = answered.filter(|_| self.batch_done != self.state()) {
+            self.regenerate_after(before);
+            self.batch_done = self.state();
+        }
         self.origin = own;
         if let Some(h) = &mut self.history {
             h.cause = None;

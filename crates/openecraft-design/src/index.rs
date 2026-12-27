@@ -2,11 +2,12 @@
 
 use crate::geom::P;
 use crate::model::page_types::DeviceScope;
-use crate::model::{natural_cmp, InterruptionMode, Project, XrefPage, XrefStructure};
+use crate::model::{natural_cmp, InterruptionMode, Page, Project, SymbolInst};
 use crate::properties::{by_place, device_role, DeviceRole};
 use crate::structure;
 use crate::symbols::Func;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Weak;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Loc {
@@ -22,28 +23,9 @@ impl Loc {
         format!("{}{}", structure::page_designation(page), crate::frame::reference(prj, self.page, self.pos))
     }
 
-    /// Cross reference as shown on page `from` (without column outside the plot frame,
-    /// [`crate::frame::cross_reference_named`]): the designation is left out if both
-    /// pages have the same; with [`XrefPage::LocalInSection`] the page is named by its
-    /// number within the section if both pages are in the same section and no page
-    /// has that number as its full name (a top-level page `19` beside `1.4.19`).
+    /// Cross reference as shown on page `from` ([`crate::properties::position_from`]).
     pub fn reference_from(&self, prj: &Project, from: usize) -> String {
-        let (page, here) = (&prj.pages[self.page], &prj.pages[from]);
-        let full = match prj.xref.structure {
-            XrefStructure::Always => true,
-            XrefStructure::Never => false,
-            XrefStructure::Different => structure::page_designation(page) != structure::page_designation(here),
-        };
-        let local = (prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, self.page) == crate::sections::of_page(prj, from))
-            .then(|| crate::sections::local_name(prj, self.page))
-            .filter(|n| !prj.pages.iter().any(|p| p.name == *n));
-        let name = local.unwrap_or(page.name.as_str());
-        let reference = crate::frame::cross_reference_named(prj, self.page, name, self.pos);
-        if full {
-            format!("{}{reference}", structure::page_designation(page))
-        } else {
-            reference
-        }
+        crate::properties::position_from(prj, self.page, self.pos, from)
     }
 
     /// Schematic order: page, column, top to bottom, left to right.
@@ -114,6 +96,69 @@ impl PartialEq for LandingCache {
     }
 }
 
+/// The pages that hold symbols of a device, by its tag; a page is read again when it changed, which its address tells
+/// (as [`crate::model::connection::KeptPages`]). The indices an [`IndexDb`] builds from page changes share it, so
+/// that a drag, which builds one in every frame, reads one page. It takes no part in comparison.
+#[derive(Clone, Default)]
+pub(crate) struct TagPages(std::sync::Arc<std::sync::Mutex<TagsRead>>);
+
+#[derive(Default)]
+struct TagsRead {
+    /// Each page as read and its tags.
+    pages: Vec<(Weak<Page>, BTreeSet<String>)>,
+    on: HashMap<String, BTreeSet<usize>>,
+}
+
+impl TagsRead {
+    fn forget(&mut self, page: usize, tags: BTreeSet<String>) {
+        for tag in tags {
+            if let Some(on) = self.on.get_mut(&tag) {
+                on.remove(&page);
+            }
+        }
+    }
+}
+
+impl TagPages {
+    /// The indices of the pages of `prj` with a symbol of the tag `tag`, in their order.
+    fn of(&self, prj: &Project, tag: &str) -> Vec<usize> {
+        let mut read = self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let pages = prj.pages.as_arcs();
+        while read.pages.len() > pages.len() {
+            let (_, tags) = read.pages.pop().unwrap_or_default();
+            let page = read.pages.len();
+            read.forget(page, tags);
+        }
+        for (i, page) in pages.iter().enumerate() {
+            if read.pages.get(i).is_some_and(|(of, _)| std::ptr::eq(of.as_ptr(), std::sync::Arc::as_ptr(page))) {
+                continue;
+            }
+            let tags: BTreeSet<String> = page.symbols.iter().map(|s| s.tag.clone()).collect();
+            let now = (std::sync::Arc::downgrade(page), tags.clone());
+            if i < read.pages.len() {
+                let (_, was) = std::mem::replace(&mut read.pages[i], now);
+                read.forget(i, was);
+            } else {
+                read.pages.push(now);
+            }
+            tags.into_iter().for_each(|tag| _ = read.on.entry(tag).or_default().insert(i));
+        }
+        read.on.get(tag).map(|on| on.iter().copied().collect()).unwrap_or_default()
+    }
+}
+
+impl std::fmt::Debug for TagPages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("TagPages")
+    }
+}
+
+impl PartialEq for TagPages {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Index {
     pub devices: BTreeMap<String, DeviceEntry>,
@@ -122,12 +167,22 @@ pub struct Index {
     /// cross reference text asks for it: page -> symbol id -> (symbol index, pin)
     /// (see [`crate::references::landing`]).
     pub(crate) landings: LandingCache,
+    /// The pages of each tag, read when a contact image asks for them ([`Index::pages_of`]).
+    tag_pages: TagPages,
 }
 
 impl Index {
     pub fn build(prj: &Project) -> Index {
-        // The model reads the cross references of a function through the index.
-        crate::properties::set_cross_reference_text(crate::references::property);
+        crate::references::install();
+        Self::collect(prj, |_| true)
+    }
+
+    /// The index with the functions of one device alone, for a single question about it.
+    pub fn of_device(prj: &Project, tag: &str) -> Index {
+        Self::collect(prj, |s| s.tag == tag)
+    }
+
+    fn collect(prj: &Project, wanted: impl Fn(&SymbolInst) -> bool) -> Index {
         let mut idx = Index::default();
         for (pi, page) in prj.pages.iter().enumerate() {
             // Of a schematic or overview page that is not analysed only the single-line
@@ -136,7 +191,7 @@ impl Index {
             if scope == DeviceScope::Nothing {
                 continue;
             }
-            for s in &page.symbols {
+            for s in page.symbols.iter().filter(|s| wanted(s)) {
                 let Some(def) = prj.symbol(&s.sym) else { continue };
                 let loc = Loc { page: pi, sym_id: s.id, pos: s.pos };
                 if s.func(&def) == Func::Interruption {
@@ -154,13 +209,31 @@ impl Index {
         idx
     }
 
+    /// The indices of the pages of `prj` with a symbol of the tag `tag`, in their order, whatever changed since the
+    /// index was built.
+    pub fn pages_of(&self, prj: &Project, tag: &str) -> Vec<usize> {
+        self.tag_pages.of(prj, tag)
+    }
+
     /// The counterparts an interruption point refers to (see [`InterruptionMode`]), in
     /// schematic order.
     pub fn interruption_targets(&self, prj: &Project, name: &str, me: u64) -> Vec<Loc> {
         let Some(locs) = self.interruptions.get(name) else { return Vec::new() };
         let mut all: Vec<Loc> = locs.clone();
-        // The order reads the frame of the page: once per point, not once per comparison.
-        all.sort_by_cached_key(|l| l.order(prj));
+        all.sort_by_key(|l| l.page);
+        let Some(mine) = all.iter().find(|l| l.sym_id == me).map(|l| l.page) else { return Vec::new() };
+        let first = all[0].page;
+        let (before, after) = (all.iter().rev().find(|l| l.page < mine).map(|l| l.page), all.iter().find(|l| l.page > mine).map(|l| l.page));
+        // The order within a page reads its frame: a potential runs over every page, so only the pages the
+        // counterparts are taken from are put in order.
+        let taken = |page: usize| match prj.xref.interruptions {
+            InterruptionMode::All => true,
+            InterruptionMode::Star => page == first || mine == first,
+            InterruptionMode::Pairs | InterruptionMode::Chain => page == mine || Some(page) == before || Some(page) == after,
+        };
+        for on_page in all.chunk_by_mut(|a, b| a.page == b.page).filter(|c| c.len() > 1 && taken(c[0].page)) {
+            on_page.sort_by_cached_key(|l| l.order(prj));
+        }
         let Some(at) = all.iter().position(|l| l.sym_id == me) else { return Vec::new() };
         match prj.xref.interruptions {
             InterruptionMode::All => all.into_iter().filter(|l| l.sym_id != me).collect(),
@@ -218,3 +291,6 @@ pub fn outgoing(prj: &Project, l: &Loc) -> bool {
 
 pub mod query;
 pub use query::IndexDb;
+
+#[cfg(test)]
+mod tests;

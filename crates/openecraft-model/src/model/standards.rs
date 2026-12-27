@@ -1,7 +1,7 @@
 //! The standards of a project (roadmap 3.6, ADR 0006): an ordered list, first match wins
 //! down to General. The project's own fields (`forms.frames`, `forms.title_blocks`, `forms.reports`,
 //! `forms.schemes`, `forms.report_defs`, `layout.macros`, `page_templates`, `plot_table`, `property_db.replacements`,
-//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`, `numbering_schemes`) are the items of General;
+//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`, `numbering_schemes`, `comparison_schemes`) are the items of General;
 //! [`Standards::libraries`] holds
 //! those of the other standards. Every lookup of an item of a kind a standard can hold
 //! ([`HELD`]) walks the list ([`Project::resolve_with`]): the kind's own list if it has one,
@@ -11,21 +11,26 @@
 //!
 //! Only the kinds of [`HELD`] can be held by a standard yet: each is read through the
 //! standards on every path (lists, lookups, checks), and an edit of General's item refuses
-//! one a standard shadows ([`Project::refuse_shadowed`]). Symbols ([`SHIPPED`]) are resolved
-//! through the list as well, but the standards other than General that draw them are the
-//! ones shipped with the program (`iec`, `nfpa`, `ch`, roadmap 3.32), not libraries of the
-//! project ([`Project::symbol_standard`]). Of the other library kinds
+//! one a standard shadows ([`Project::refuse_shadowed`]). The symbols of a standard are
+//! those the project holds for it, then the ones shipped with the program (`iec`, `nfpa`, `ch`, roadmap 3.32;
+//! [`Project::symbol_standard`]). Of the other library kinds
 //! ([`KINDS`]) those of [`GENERAL_ONLY`] stay General's alone; the rest is not read through the list yet.
 
 use super::forms::{Form, ReportDef, ReportForm, ReportScheme};
 use super::frame::PlotFrame;
 use super::graphics::PlotTable;
 use super::integration::{ExportProfile, ImportScheme};
+use super::comparison::ComparisonScheme;
 use super::numbering_schemes::ItemScheme;
 use super::marking;
 use super::properties::ReplacementTable;
 use super::page_templates::PageTemplate;
+use super::checks::CheckScheme;
 use super::panel::PanelMacro;
+use super::props::Scheme as PropertyScheme;
+use super::revision_index::IndexScheme;
+use super::symlib::{SymbolList, UserSymbol};
+use super::revision_style::RevisionStyle;
 use super::extra::Extra;
 use super::{Page, Project, ReportId, SymbolInst};
 use crate::symlib::SymbolStandards;
@@ -42,7 +47,7 @@ pub const GENERAL: &str = "general";
 pub const ONE: &str = "project";
 
 /// The kinds of library items, as `Project::library_keys` and the library files name them.
-pub const KINDS: [&str; 28] = [
+pub const KINDS: [&str; 29] = [
     "part",
     "symbol",
     "title_block",
@@ -71,16 +76,13 @@ pub const KINDS: [&str; 28] = [
     "segment_definition",
     "script",
     "numbering_scheme",
+    "comparison_scheme",
 ];
 
 /// The kinds that stay General's alone (plan 3.6, "Which kinds belong to a standard"): the plant and
 /// its data, what a person set in this project, and logic; a list of standards must not change them.
 pub const GENERAL_ONLY: [&str; 10] =
     ["part", "function_definition", "property", "rule_set", "dictionary", "page_type", "layer", "view_definition", "segment_definition", "script"];
-
-/// The kinds a project's list resolves whose standards other than General are shipped with
-/// the program, read only: the symbols (`symbols::drawing`).
-pub const SHIPPED: [&str; 1] = ["symbol"];
 
 /// The standards of a project and the items of those other than General.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -103,6 +105,11 @@ pub struct Standards {
     /// The items of the standards other than General, by standard.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub libraries: BTreeMap<String, Library>,
+    /// The hidden IDs of the items of [`Standards::libraries`] by standard, kind and key, as
+    /// `Project::library_ids` holds General's: an item without one has the ID derived from its standard, kind and
+    /// key (`Project::derived_standard_library_id`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub ids: BTreeMap<String, BTreeMap<String, BTreeMap<String, String>>>,
     /// The master library of a standard, by standard: a folder of the company of the same
     /// layout whose newer items the editor offers to take (roadmap 3.5); General's only for now.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -140,10 +147,13 @@ impl Standards {
         HELD.contains(&kind)
     }
 
-    /// Whether the keys of `kind` resolve through a list of standards: the kinds of [`HELD`]
-    /// and of [`SHIPPED`].
-    pub fn lists_kind(kind: &str) -> bool {
-        HELD.contains(&kind) || SHIPPED.contains(&kind)
+    /// What decides how the project's symbols are drawn, and nothing else: the list and the pins of the symbols and the
+    /// symbols of the standards.
+    pub fn of_symbols(&self) -> Standards {
+        let libraries = self.libraries.iter().filter(|(_, l)| !l.symbol.is_empty()).map(|(s, l)| (s.clone(), Library { symbol: l.symbol.clone(), ..Default::default() }));
+        let list: Vec<String> = self.list("symbol").into_iter().filter(|s| *s != GENERAL).map(str::to_string).collect();
+        let pins = self.pins.get("symbol").filter(|p| !p.is_empty()).map(|p| ("symbol".to_string(), p.clone()));
+        Standards { order: list, pins: pins.into_iter().collect(), libraries: libraries.collect(), ..Default::default() }
     }
 
     /// The name of a standard as lists and folders hold it: trimmed and in lower case;
@@ -192,6 +202,18 @@ impl Standards {
                 }
             }
         }
+        // The IDs go along; where two standards met, the ID of the first item stays.
+        if self.ids.keys().any(|name| Standards::name(name).is_some_and(|n| n != *name)) {
+            for (name, kinds) in std::mem::take(&mut self.ids) {
+                let ids = self.ids.entry(Standards::name(&name).unwrap_or(name)).or_default();
+                for (kind, keys) in kinds {
+                    let of_kind = ids.entry(kind).or_default();
+                    for (key, id) in keys {
+                        of_kind.entry(key).or_insert(id);
+                    }
+                }
+            }
+        }
     }
 
     /// Takes everything about `kinds` out: the items, the lists and the pins, and the standards that
@@ -201,8 +223,39 @@ impl Standards {
             self.kinds.remove(*kind);
             self.pins.remove(*kind);
             self.libraries.values_mut().for_each(|l| l.clear(kind));
+            self.ids.values_mut().for_each(|ids| _ = ids.remove(*kind));
         }
         self.libraries.retain(|_, l| !l.is_empty());
+        self.ids.retain(|_, ids| !ids.is_empty());
+    }
+
+    /// Takes the items of `kind` of `standard` with their IDs as `from` holds them, and nothing else of it.
+    pub fn take(&mut self, standard: &str, kind: &str, from: &Standards) {
+        let library = self.libraries.entry(standard.to_string()).or_default();
+        library.take(kind, from.libraries.get(standard));
+        if library.is_empty() {
+            self.libraries.remove(standard);
+        }
+        let ids = self.ids.entry(standard.to_string()).or_default();
+        match from.ids.get(standard).and_then(|ids| ids.get(kind)) {
+            Some(taken) => _ = ids.insert(kind.to_string(), taken.clone()),
+            None => _ = ids.remove(kind),
+        }
+        if ids.is_empty() {
+            self.ids.remove(standard);
+        }
+    }
+
+    /// The standards other than General the project names, in the order of their precedence, each once: those of its
+    /// list, of the lists of single kinds, then those that hold items.
+    pub fn named(&self) -> Vec<&str> {
+        let mut out: Vec<&str> = Vec::new();
+        for s in self.order.iter().chain(self.kinds.values().flatten()).chain(self.libraries.keys()).map(String::as_str) {
+            if s != GENERAL && !out.contains(&s) {
+                out.push(s);
+            }
+        }
+        out
     }
 
     /// The list a lookup of `kind` walks: the kind's own, else the project's, each standard
@@ -281,6 +334,30 @@ impl Item for marking::Scheme {
     }
 }
 
+impl Item for PropertyScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for CheckScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for RevisionStyle {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for IndexScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
 impl Item for ImportScheme {
     fn key(&self) -> Cow<'_, str> {
         Cow::Borrowed(&self.name)
@@ -297,6 +374,19 @@ impl Item for ExportProfile {
 impl Item for ItemScheme {
     fn key(&self) -> Cow<'_, str> {
         Cow::Borrowed(&self.kind)
+    }
+}
+
+/// Under a `user:` key, or under the key of a shipped symbol it is drawn in place of.
+impl Item for UserSymbol {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.key)
+    }
+}
+
+impl Item for ComparisonScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
     }
 }
 
@@ -365,6 +455,35 @@ impl<T: Item> Items for Vec<T> {
             (None, None) => {}
         }
         Ok(())
+    }
+}
+
+/// The symbols, whose list is shared until it is changed ([`SymbolList::same_snapshot`]).
+impl Items for SymbolList {
+    fn keys(&self) -> Vec<Cow<'_, str>> {
+        Items::keys(&**self)
+    }
+
+    fn has(&self, key: &str) -> bool {
+        Items::has(&**self, key)
+    }
+
+    fn none(&self) -> bool {
+        self.is_empty()
+    }
+
+    fn absorb(&mut self, other: Self) {
+        if !other.is_empty() {
+            Items::absorb(&mut **self, other.to_vec());
+        }
+    }
+
+    fn item(&self, key: &str) -> Result<Option<Value>, String> {
+        Items::item(&**self, key)
+    }
+
+    fn put(&mut self, key: &str, item: Option<Value>) -> Result<(), String> {
+        Items::put(&mut **self, key, item)
     }
 }
 
@@ -469,8 +588,20 @@ macro_rules! held_kinds {
                 }
             }
 
+            /// Takes the items of `kind` as `from` holds them (none: no item).
+            fn take(&mut self, kind: &str, from: Option<&Library>) {
+                match kind {
+                    $($kind => self.$field = from.map(|l| l.$field.clone()).unwrap_or_default(),)*
+                    _ => {}
+                }
+            }
+
             /// Puts `item` as the item `key` of `kind` into the standard; `None` takes the item out.
-            pub fn put(&mut self, kind: &str, key: &str, item: Option<Value>) -> Result<(), String> {
+            /// A check scheme leaves the ID it holds in General behind: that of a standard's item is in [`Standards::ids`].
+            pub fn put(&mut self, kind: &str, key: &str, mut item: Option<Value>) -> Result<(), String> {
+                if let ("check_scheme", Some(Value::Object(fields))) = (kind, &mut item) {
+                    fields.remove("id");
+                }
                 match kind {
                     $($kind => Items::put(&mut self.$field, key, item),)*
                     _ => Err(format!("no kind of a standard: {kind}")),
@@ -493,6 +624,14 @@ macro_rules! held_kinds {
             /// The keys of the items by kind ([`HELD`], in that order); an empty key is no item's.
             pub fn keys(&self) -> Vec<(&'static str, Vec<Cow<'a, str>>)> {
                 vec![$(($kind, Items::keys(self.$field)),)*]
+            }
+
+            /// The keys of the items of `kind`; an empty key is no item's.
+            pub fn keys_of(&self, kind: &str) -> Vec<Cow<'a, str>> {
+                match kind {
+                    $($kind => Items::keys(self.$field),)*
+                    _ => Vec::new(),
+                }
             }
 
             /// Whether the standard has the item `key` of `kind`.
@@ -545,6 +684,12 @@ held_kinds! {
     "import_scheme" import_scheme: Vec<ImportScheme> = |p| &p.integration.import_schemes;
     "export_profile" export_profile: Vec<ExportProfile> = |p| &p.integration.export_profiles;
     "numbering_scheme" numbering_scheme: Vec<ItemScheme> = |p| &p.numbering_schemes;
+    "comparison_scheme" comparison_scheme: Vec<ComparisonScheme> = |p| &p.comparison_schemes;
+    "property_scheme" property_scheme: Vec<PropertyScheme> = |p| &p.property_db.schemes;
+    "check_scheme" check_scheme: Vec<CheckScheme> = |p| &p.check_settings.schemes;
+    "revision_style" revision_style: Vec<RevisionStyle> = |p| &p.revision_marking.styles;
+    "revision_index_scheme" revision_index_scheme: Vec<IndexScheme> = |p| &p.revision_marking.index_schemes;
+    "symbol" symbol: SymbolList = |p| &p.symbols;
 }
 
 /// Where a key resolved from.
@@ -619,7 +764,11 @@ impl Project {
     /// is pinned to while that has it, else the first of the kind's list that has it
     /// ([`Standards::list`]). `None` for a key no standard has, and for every kind outside
     /// [`HELD`]: those are General's own fields, which the shelves do not show.
+    /// A key of a shipped symbol resolves as it is drawn ([`Project::symbol_standard`]).
     pub fn resolve(&self, kind: &str, key: &str) -> Option<Resolved<'_>> {
+        if kind == "symbol" && !key.starts_with(crate::symlib::PREFIX) {
+            return self.symbol_standard(key);
+        }
         if self.general_only(kind) {
             return self.general_shelf().has(kind, key).then_some(Resolved { standard: GENERAL, pinned: false });
         }
@@ -656,8 +805,43 @@ impl Project {
             "import_scheme" => tr_fmt!("The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "export_profile" => tr_fmt!("The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "numbering_scheme" => tr_fmt!("The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "comparison_scheme" => tr_fmt!("The comparison scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "property_scheme" => tr_fmt!("The property arrangement {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "check_scheme" => tr_fmt!("The check scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "symbol" => tr_fmt!("The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "revision_style" => tr_fmt!("The revision style {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "revision_index_scheme" => tr_fmt!("The numbering scheme of the revision index {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             _ => tr_fmt!("The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
         })
+    }
+
+    /// The key of the item of `kind` that has the library ID `id`, in General or in any other standard of the project,
+    /// also one no list names: a reference by ID stays as it is when the list changes, and the key it stands for is
+    /// resolved ([`Project::resolve_with`]).
+    pub fn key_of_id(&self, kind: &str, id: &str) -> Option<String> {
+        if id.is_empty() {
+            return None;
+        }
+        // A check scheme of General holds its ID itself.
+        if let ("check_scheme", Some(s)) = (kind, self.check_settings.schemes.iter().find(|s| s.id == id && !s.name.is_empty())) {
+            return Some(s.name.clone());
+        }
+        let others = self.standards.libraries.iter().filter(|(name, _)| *name != GENERAL).map(|(name, l)| (name.as_str(), l.shelf()));
+        std::iter::once((GENERAL, self.general_shelf()))
+            .chain(others)
+            .filter(|(standard, _)| *standard != GENERAL || kind != "check_scheme")
+            .find_map(|(standard, shelf)| shelf.keys_of(kind).into_iter().find(|key| self.standard_library_id(standard, kind, key) == id))
+            .map(Cow::into_owned)
+    }
+
+    /// The library ID a reference to the item `key` of `kind` holds: that of General's item, else of the first standard of
+    /// the list that has it, so that the reference outlives a standard taken off the list or a copy taken out of it.
+    pub fn id_of_key(&self, kind: &str, key: &str) -> Option<String> {
+        if self.general_shelf().has(kind, key) {
+            let own = (kind == "check_scheme").then(|| self.check_settings.schemes.iter().find(|s| s.name == key)).flatten();
+            return Some(own.map_or_else(|| self.library_id(kind, key), |s| s.id.clone()));
+        }
+        self.resolve(kind, key).map(|r| self.standard_library_id(r.standard, kind, key))
     }
 
     /// The item `pick` finds for `key` in the standard the key of `kind` resolves from
@@ -767,10 +951,19 @@ impl Project {
     /// The standard the shipped symbol `key` resolves from: the one of the list for symbols it
     /// is pinned to, else the first of the list that draws it, else the first shipped standard
     /// that draws it (`symbols::STANDARDS`, as without a list); an alias (`ch_term`) from its
-    /// own standard, as if pinned. `None` for a user symbol and a key no standard draws.
-    pub fn symbol_standard(&self, key: &str) -> Option<Resolved<'static>> {
-        let list = (!SymbolStandards::is_default(&self.standards)).then(|| SymbolStandards::of(&self.standards));
-        crate::symlib::resolve(list.as_ref(), key).map(|(standard, _, pinned)| Resolved { standard, pinned })
+    /// own standard, as if pinned. A symbol the project holds for a standard is drawn before the shipped one of that
+    /// standard. A user symbol resolves as every item ([`Project::resolve`]); `None` for a key no standard draws.
+    pub fn symbol_standard(&self, key: &str) -> Option<Resolved<'_>> {
+        let key = crate::symlib::library_key(key);
+        if key.starts_with(crate::symlib::PREFIX) {
+            return self.resolve("symbol", key);
+        }
+        let table = self.symbol_table();
+        let own = table.standards.as_deref().and_then(|s| s.own_standard(key, false));
+        if let Some((standard, pinned)) = own.and_then(|(s, pinned)| self.standards.libraries.get_key_value(s).map(|(s, _)| (s.as_str(), pinned))) {
+            return Some(Resolved { standard, pinned });
+        }
+        crate::symlib::resolve(table.standards.as_deref(), key).map(|(standard, _, pinned)| Resolved { standard, pinned })
     }
 
     /// The symbols of `used` that resolve from a shipped standard further down the list for
@@ -778,7 +971,8 @@ impl Project {
     /// symbol in a project of NFPA). Pinned symbols, aliases and General's are not listed.
     fn lower_standard_symbols(&self, used: &BTreeSet<(&'static str, String)>) -> Vec<Lower<'_>> {
         let list = self.standards.list("symbol");
-        let Some(first) = list.iter().position(|s| *s != GENERAL && crate::symbols::holds(s)) else { return Vec::new() };
+        let holds = |s: &str| crate::symbols::holds(s) || self.shelf(s).is_some_and(|shelf| shelf.holds("symbol"));
+        let Some(first) = list.iter().position(|s| *s != GENERAL && holds(s)) else { return Vec::new() };
         let mut out = Vec::new();
         for (_, key) in used.iter().filter(|(kind, _)| *kind == "symbol") {
             let Some(at) = self.symbol_standard(key) else { continue };
@@ -820,14 +1014,14 @@ impl Project {
             list.insert(0, standard.to_string());
             after.kinds.insert("symbol".into(), list);
         }
-        let before_list = (!SymbolStandards::is_default(&self.standards)).then(|| SymbolStandards::of(&self.standards));
-        let after_list = (!SymbolStandards::is_default(&after)).then(|| SymbolStandards::of(&after));
-        let drawn = |list: Option<&SymbolStandards>, key: &str| crate::symlib::resolve(list, key).map(|(_, def, _)| (&def.prims, def.pins.iter().map(|p| (p.pos, p.label)).collect::<Vec<_>>()));
+        let table = |s: &Standards| crate::symlib::Symbols { standards: (!SymbolStandards::is_default(s)).then(|| SymbolStandards::of(s).into()), ..Default::default() };
+        let (before_list, after_list) = (table(&self.standards), table(&after));
+        let drawn = |list: &crate::symlib::Symbols, key: &str| list.get(crate::symlib::library_key(key)).map(|def| (def.prims.clone(), def.pins.iter().map(|p| (p.pos, p.label)).collect::<Vec<_>>()));
         let mut changed: Vec<String> = Vec::new();
         for page in &self.pages {
             for s in page.symbols.iter().filter(|s| !s.sym.starts_with(crate::symlib::PREFIX)) {
                 let key = crate::symbols::alias(s.library_key()).map_or(s.sym.as_str(), |(_, key)| key);
-                if drawn(before_list.as_ref(), &s.sym) != drawn(after_list.as_ref(), key) {
+                if drawn(&before_list, &s.sym) != drawn(&after_list, key) {
                     changed.push(placement_name(page, s));
                 }
             }
@@ -844,6 +1038,14 @@ impl Project {
         }
         self.standards = after;
         Ok(done)
+    }
+
+    /// The symbols the project holds as its standards draw them: General's and those of the other standards that are
+    /// found first, among them those drawn in place of a shipped symbol.
+    pub fn own_symbols(&self) -> Vec<&UserSymbol> {
+        let drawn = |u: &&UserSymbol| u.key.starts_with(crate::symlib::PREFIX) || crate::symlib::project_symbol(self, &u.key).is_some_and(|x| std::ptr::eq(x, *u));
+        let found = self.resolved_items("symbol", |s| &s.symbol[..]);
+        if self.general_only("symbol") { found } else { found.into_iter().filter(drawn).collect() }
     }
 
     /// The plot frame `name` of the project's standards.
@@ -880,6 +1082,11 @@ impl Project {
     /// none.
     pub fn library_numbering_scheme(&self, kind: &str) -> Option<&ItemScheme> {
         self.resolve_with("numbering_scheme", kind, |s| s.numbering_scheme.iter().find(|x| x.kind == kind)).filter(|s| s.is_valid())
+    }
+
+    /// The comparison scheme `name` of the project's standards.
+    pub fn library_comparison_scheme(&self, name: &str) -> Option<&ComparisonScheme> {
+        self.resolve_with("comparison_scheme", name, |s| s.comparison_scheme.iter().find(|x| x.name == name))
     }
 
     /// The import scheme `name` of the project's standards.

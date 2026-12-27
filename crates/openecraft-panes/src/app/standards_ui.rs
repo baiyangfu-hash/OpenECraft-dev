@@ -9,7 +9,7 @@ use crate::session::Session;
 use egui::{RichText, Sense};
 use openecraft_api::Plugins;
 use openecraft_canvas::{dropped, panel_ui::drop_line};
-use openecraft_core::model::standards::{GENERAL, HELD, SHIPPED};
+use openecraft_core::model::standards::{GENERAL, HELD};
 use openecraft_core::model::Project;
 use openecraft_core::symbols;
 use openecraft_i18n::{tr, tr_fmt};
@@ -31,6 +31,10 @@ pub struct StandardsUi {
     name: String,
     /// The state of the project (`Prj::generation`) the listing is of.
     listing: Option<(u64, Listing)>,
+    /// The master folder the user chose here, for the editor to trust it.
+    pub chosen: Option<String>,
+    /// The standard whose items the user wants synchronized, for the editor to show the dialog.
+    pub sync: Option<String>,
     /// What the last change did, or why it was refused, with the state of the project it left.
     said: Option<(u64, Result<Vec<Said>, String>)>,
 }
@@ -42,6 +46,10 @@ pub enum Step {
     Order { kind: String, order: Vec<String> },
     /// Takes a kind back to the project's list.
     ProjectList(String),
+    /// The master folder of a standard; empty: none.
+    Master { standard: String, folder: String },
+    /// Whether the newer items of a master folder are taken without asking.
+    Follow { standard: String, apply: bool },
     /// Pins an item to a standard; `None` takes the pin back.
     Pin { kind: String, key: String, standard: Option<String> },
 }
@@ -104,7 +112,7 @@ impl Listing {
     pub fn of(prj: &Project) -> Listing {
         let s = &prj.standards;
         let owned = |list: Vec<&str>| list.into_iter().map(str::to_string).collect::<Vec<_>>();
-        let kinds: Vec<KindRow> = HELD.iter().chain(&SHIPPED).map(|kind| KindRow { kind, own: s.kinds.contains_key(*kind), list: owned(s.list(kind)) }).collect();
+        let kinds: Vec<KindRow> = HELD.iter().map(|kind| KindRow { kind, own: s.kinds.contains_key(*kind), list: owned(s.list(kind)) }).collect();
         let order = owned(s.list(""));
         let mut names: BTreeSet<String> = kinds.iter().flat_map(|k| k.list.iter().cloned()).chain(order.iter().cloned()).collect();
         names.extend(s.libraries.keys().chain(s.masters.keys()).cloned());
@@ -139,13 +147,13 @@ impl Listing {
     }
 }
 
-/// Every item the standards hold, then the symbols: the project's own, those its pages place and the pinned ones.
+/// Every item the standards hold, then the symbols: those the project holds, those its pages place and the pinned ones.
 fn items(prj: &Project) -> Vec<ItemRow> {
     let s = &prj.standards;
     let pin = |kind: &str, key: &str| s.pins.get(kind).and_then(|pins| pins.get(key)).cloned();
     let pinned = |kind: &str| s.pins.get(kind).into_iter().flat_map(|pins| pins.keys().cloned());
     let mut out = Vec::new();
-    for (kind, found) in prj.resolved_keys() {
+    for (kind, found) in prj.resolved_keys().into_iter().filter(|(kind, _)| *kind != "symbol") {
         let list = s.list(kind);
         let mut keys: BTreeMap<String, Option<String>> = pinned(kind).map(|key| (key, None)).collect();
         keys.extend(found.into_iter().map(|(key, at)| (key, Some(at.standard.to_string()))));
@@ -155,18 +163,17 @@ fn items(prj: &Project) -> Vec<ItemRow> {
         }));
     }
     let list = s.list("symbol");
-    let own: BTreeSet<&str> = prj.symbols.iter().map(|d| d.key.as_str()).collect();
     let mut keys: BTreeSet<String> = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.library_key().to_string()).collect();
-    keys.extend(own.iter().map(|k| k.to_string()));
+    keys.extend(prj.shelves().flat_map(|s| s.keys_of("symbol")).map(|k| k.into_owned()));
     keys.extend(pinned("symbol"));
     for key in keys {
         let drawn = symbols::standards_of(&key);
-        let at = prj.symbol_standard(&key).map(|r| r.standard).or(own.contains(key.as_str()).then_some(GENERAL));
+        let at = prj.symbol_standard(&key).map(|r| r.standard);
         let pin = pin("symbol", &key);
         if at.is_none() && pin.is_none() {
             continue;
         }
-        let found_in = list.iter().filter(|n| drawn.contains(n)).map(|n| n.to_string()).collect();
+        let found_in = list.iter().filter(|n| drawn.contains(n) || prj.shelf(n).is_some_and(|s| s.has("symbol", &key))).map(|n| n.to_string()).collect();
         out.push(ItemRow { kind: "symbol", standard: at.map(str::to_string), pin, found_in, key });
     }
     out
@@ -202,6 +209,8 @@ pub fn run(session: &mut Session, plugins: &Plugins, step: &Step) -> Result<Vec<
             run_named(session, plugins, "set_standards", json!({ "order": order, "kind": kind }))
         }
         Step::ProjectList(kind) => run_named(session, plugins, "set_standards", json!({ "order": "", "kind": kind })),
+        Step::Master { standard, folder } => run_named(session, plugins, "set_library_master", json!({ "folder": folder, "standard": standard })),
+        Step::Follow { standard, apply } => run_named(session, plugins, "set_library_follow", json!({ "mode": if *apply { "apply" } else { "offer" }, "standard": standard })),
         Step::Pin { kind, key, standard } => run_named(session, plugins, "pin_library_item", json!({ "kind": kind, "key": key, "standard": standard.as_deref().unwrap_or_default() })),
     }?;
     Ok(said(&answer))
@@ -278,6 +287,9 @@ pub fn standards_pane(session: &mut Session, plugins: &Plugins, st: &mut Standar
         if done.is_ok() {
             st.name.clear();
             st.listing = None;
+            if let Step::Master { folder, .. } = &step {
+                st.chosen = Some(folder.clone()).filter(|f| !f.is_empty());
+            }
         }
         st.said = Some((session.prj.generation(), done));
         ui.ctx().request_repaint();
@@ -342,11 +354,7 @@ fn list_card(listing: &Listing, st: &mut StandardsUi, ui: &mut egui::Ui, step: &
                 if !detail.is_empty() {
                     r.on_hover_text(detail);
                 }
-                match &row.master {
-                    Some(folder) if row.followed => ui.label(folder).on_hover_text(tr("Its newer items are taken without asking")),
-                    Some(folder) => ui.label(folder).on_hover_text(tr("Its newer items are offered")),
-                    None => ui.weak("–"),
-                };
+                ui.horizontal(|ui| master_cell(name, &row, ui, &mut st.sync, step));
                 ui.horizontal(|ui| {
                     if general {
                         ui.weak(tr("always last"));
@@ -389,6 +397,33 @@ fn list_card(listing: &Listing, st: &mut StandardsUi, ui: &mut egui::Ui, step: &
             }
         });
     });
+}
+
+/// The master folder of the standard `name`: chosen, taken away, followed and synchronized from.
+fn master_cell(name: &str, row: &StandardRow, ui: &mut egui::Ui, sync: &mut Option<String>, step: &mut Option<Step>) {
+    match &row.master {
+        Some(folder) => ui.label(folder),
+        None => ui.weak("–"),
+    };
+    let files = openecraft_ui::io::has_file_system();
+    if files && icons::button(ui, Icon::FolderOpen, tr("Choose the folder of the master library")).clicked() {
+        if let Some(folder) = openecraft_ui::io::pick_folder() {
+            *step = Some(Step::Master { standard: name.to_string(), folder });
+        }
+    }
+    if row.master.is_none() {
+        return;
+    }
+    let mut follow = row.followed;
+    if ui.checkbox(&mut follow, tr("follow")).on_hover_text(tr("Its newer items are taken without asking when the project is opened; otherwise they are offered")).changed() {
+        *step = Some(Step::Follow { standard: name.to_string(), apply: follow });
+    }
+    if files && icons::button(ui, Icon::Compare, tr("Synchronize with the master library")).clicked() {
+        *sync = Some(name.to_string());
+    }
+    if icons::button(ui, Icon::Delete, tr("Take the master library away (the items stay)")).clicked() {
+        *step = Some(Step::Master { standard: name.to_string(), folder: String::new() });
+    }
 }
 
 /// The items with the standard they come from; the standard's menu pins one or takes its pin back.

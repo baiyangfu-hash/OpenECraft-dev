@@ -135,7 +135,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
             optional("variant", Kind::Str, tr_const!("Variant of the macro (default: its first)")),
-            optional("values", Kind::Object, tr_const!("Macro placeholder values by name")),
+            optional("values", Kind::Object, tr_const!("Values of the macro's parameters and placeholders by name")),
+            optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
             optional("x", Kind::Num, tr_const!("X position in mm (window macros)")),
             optional("y", Kind::Num, tr_const!("Y position in mm, downwards (window macros)")),
         ],
@@ -161,6 +162,21 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("description", Kind::Str, tr_const!("Description (page macros: default the page description)")),
         ],
         run: |c, a| make_macro(c.project(), a),
+    },
+    CtxSpec {
+        name: "define_macro",
+        help: tr_const!("Returns a macro with parameters, the bindings that carry them to its symbols and texts, the combinations of values it allows with their parts, and presets; what is not given stays. A parameter with the name of a symbol input sets it. Without a change it lists them with the keys of its symbols"),
+        params: &[
+            param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
+            optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
+            optional("parameters", Kind::Object, tr_const!("All parameters in an items array: name, kind (bool, number, text or part), default and values, the values it takes")),
+            optional("combinations", Kind::Object, tr_const!("All allowed combinations in an items array: values by parameter, and part")),
+            optional("bindings", Kind::Object, tr_const!("All bindings in an items array: child (key of a symbol or text; empty: the macro), property (input.<name>, part, text, variant or a property key) and value, an expression over the parameters")),
+            optional("presets", Kind::Object, tr_const!("All value sets in an items array: name and values")),
+            optional("children", Kind::Object, tr_const!("Keys of symbols and texts of a variant: key to id; null removes the key")),
+            optional("variant", Kind::Str, tr_const!("Variant of the children (default: the first)")),
+        ],
+        run: |c, a| define_macro(c.project(), a),
     },
     CtxSpec {
         name: "set_macro_representation",
@@ -215,6 +231,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             ROTATION,
             MIRROR,
             TAG,
+            optional("untagged", Kind::Bool, tr_const!("Places the symbol without a tag, e.g. on a single-line or overview page: it makes no device")),
             LABEL,
             FUNCTION_TEXT,
             PINS,
@@ -281,7 +298,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_symbol_types",
-        help: tr_const!("Lists the symbols placed in the project with the number of their placements, those on released and generated pages apart: what replace_symbol_for_all can replace"),
+        help: tr_const!("Lists the symbols placed in the project with the number of their placements, those on released and generated pages and on pages that working sections keep apart: what replace_symbol_for_all can replace"),
         params: &[optional("query", Kind::Str, tr_const!("Text in the key or name"))],
         run: |c, a| list_symbol_types(c.project(), a),
     },
@@ -299,7 +316,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "replace_symbol_for_all",
-        help: tr_const!("Draws every placement of a symbol in the project with another symbol, each at its scale, in one step; placements on released and generated pages stay as they are"),
+        help: tr_const!("Draws every placement of a symbol in the project with another symbol, each at its scale, in one step; placements on released and generated pages and on pages that working sections keep stay as they are"),
         params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")), param("replacement", Kind::Str, tr_const!("Key of the symbol to draw them with, from list_symbols"))],
         run: |c, a| c.edit(|p| replace_symbol_for_all(p, a)),
     },
@@ -322,7 +339,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "place_part",
-        help: tr_const!("Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)"),
+        help: tr_const!("Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to with its required accessories; lists the accessories still to choose (project parts and the example catalog)"),
         params: &[
             PAGE,
             param("part", Kind::Str, tr_const!("Part number, e.g. GEN.LMP-GN-24")),
@@ -1265,10 +1282,12 @@ fn selection(pg: &Page, a: &Args) -> Result<BTreeSet<u64>, String> {
 fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
     let query = a.str("query").unwrap_or_default().to_lowercase();
     let category = a.str("category").map(|c| c.trim().to_ascii_lowercase());
-    let function_texts: std::collections::HashMap<&str, &str> = prj.symbols.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
-    let defaults: std::collections::HashMap<_, _> = prj.symbols.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
-    let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(prj.symbols.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
-    let user: Vec<SymbolRef> = prj.symbols.iter().filter_map(|u| prj.symbol(&u.key)).collect();
+    let own = prj.own_symbols();
+    let function_texts: std::collections::HashMap<&str, &str> = own.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
+    let defaults: std::collections::HashMap<_, _> = own.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
+    let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(own.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
+    // One in place of a shipped symbol is listed at that one's key.
+    let user: Vec<SymbolRef> = own.iter().filter(|u| u.key.starts_with(openecraft_core::symlib::PREFIX)).filter_map(|u| prj.symbol(&u.key)).collect();
     // Each shipped key as the project's standards draw it.
     let list = symbols::library()
         .iter()
@@ -1326,6 +1345,10 @@ pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String>
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     // An empty tag means the next free one, as without the parameter.
     let tag = entered_tag(prj, i, pos, a)?;
+    let untagged = a.flag("untagged");
+    if untagged && tag.is_some() {
+        return Err(tr("Give a tag or untagged, not both").to_string());
+    }
     let tag = tag.as_deref();
     let ctx = tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default();
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rotation(a)?.unwrap_or(0), a.flag("mirror"));
@@ -1334,6 +1357,9 @@ pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String>
             sym.pins = vec![openecraft_core::device_boxes::next_designation(prj, tag)];
         }
         sym.set_tag(tag);
+    }
+    if untagged {
+        sym.set_tag("");
     }
     let terminal = def.func == Func::Terminal;
     apply_symbol_params(&mut sym, a)?;
@@ -1494,7 +1520,8 @@ fn list_symbol_replacements(prj: &Project, a: &Args) -> Result<Value, String> {
 
 fn list_symbol_types(prj: &Project, a: &Args) -> Result<Value, String> {
     let query = a.str("query").unwrap_or_default().to_lowercase();
-    let list: Vec<Value> = ops::symbol_types(prj, &BTreeSet::new())
+    let kept = openecraft_core::collab::held::read_only(prj).shut_pages(prj);
+    let list: Vec<Value> = ops::symbol_types(prj, &kept)
         .into_iter()
         .filter_map(|(key, found)| prj.symbol(&key).map(|d| (key, d, found)))
         .filter(|(key, d, _)| query.is_empty() || key.to_lowercase().contains(&query) || d.name.to_lowercase().contains(&query))
@@ -1508,6 +1535,7 @@ fn list_symbol_types(prj: &Project, a: &Args) -> Result<Value, String> {
                 "editable": found.placed.len(),
                 "on_released_pages": found.released,
                 "on_generated_pages": found.generated,
+                "kept_by_working_sections": found.held,
             })
         })
         .collect();
@@ -1532,8 +1560,21 @@ fn replace_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> 
     let key = a.req("symbol");
     symbol_def(prj, key)?;
     let new = symbol_def(prj, a.req("replacement"))?.key;
-    let done = ops::replace_symbol_for_all(prj, key, new, &BTreeSet::new())?;
-    Ok(json!({ "replaced": done.replaced, "left_on_released_pages": done.released, "left_on_generated_pages": done.generated }))
+    let limits = openecraft_core::collab::held::read_only(prj);
+    let left = openecraft_core::collab::kept_symbols(prj, key, &[&limits]);
+    let kept = limits.shut_pages(prj);
+    if let Some((_, why)) = &left {
+        let found = ops::of_symbol_type(prj, key, &kept);
+        if found.placed.is_empty() && found.released == 0 {
+            return Err(why.clone());
+        }
+    }
+    let done = routing::replace_symbol_for_all(prj, key, new, &kept)?;
+    let mut told = json!({ "replaced": done.replaced, "left_on_released_pages": done.released, "left_on_generated_pages": done.generated, "kept_by_working_sections": done.held });
+    if let Some((_, why)) = left {
+        told["kept_because"] = why.into();
+    }
+    Ok(told)
 }
 
 /// The text a symbol keeps for a value given as JSON; `None` for null.
@@ -1604,7 +1645,14 @@ fn merge_symbol_definitions(prj:&mut Project,a:&Args)->Result<Value,String> {
     let definitions:Vec<openecraft_core::symlib::UserSymbol>=serde_json::from_value(items.clone()).map_err(|e|e.to_string())?;
     if definitions.iter().any(|d|d.key.trim().is_empty()) {return Err(tr("A symbol definition needs a key").into());}
     let before=prj.symbols.len();let keys=ops::merge_symbol_definitions(prj,&definitions);
-    Ok(json!({"keys":keys,"added":prj.symbols.len()-before}))
+    let mut out=json!({"keys":keys,"added":prj.symbols.len()-before});
+    // Added symbols whose name the list of symbols shows already.
+    let same:Vec<Value>=prj.symbols.iter().enumerate().skip(before).filter_map(|(i,u)| {
+        let others:Vec<&str>=prj.symbols[..i].iter().filter(|o|!u.name.is_empty() && o.name==u.name).map(|o|o.key.as_str()).collect();
+        (!others.is_empty()).then(||json!({"key":u.key,"name":u.name,"others":others}))
+    }).collect();
+    if !same.is_empty() {out["same_name"]=json!(same);}
+    Ok(out)
 }
 
 fn create_symbol_from_image(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1656,36 +1704,57 @@ pub fn import_eplan_symbol_definitions(prj: &mut Project, a: &Args) -> Result<Va
 
 pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let lib = MacroLibrary::from_json(a.req("macro"))?;
-    let m = lib.pick(a.str("name"), a.str("variant").unwrap_or_default())?;
-    let values: std::collections::BTreeMap<String, String> = match a.value("values") {
-        Some(values)=>serde_json::from_value(values.clone()).map_err(|error|error.to_string())?,
-        None=>std::collections::BTreeMap::new(),
+    let whole = lib.get(&lib.pick(a.str("name"), "")?.name).cloned().unwrap_or_default();
+    let mut values = match a.str("preset").map(str::trim).filter(|p| !p.is_empty()) {
+        Some(name) => whole.value_sets.iter().find(|v| v.name == name).ok_or_else(|| tr_fmt!("Macro {} has no value set {}", whole.name, name))?.values.clone(),
+        None => Default::default(),
     };
+    let parameters = whole.parameter_list();
+    for (name, value) in a.value("values").and_then(Value::as_object).into_iter().flatten() {
+        // A parameter takes numbers and booleans as they are, a placeholder texts alone.
+        let text = if whole.parameters.iter().any(|p| p.name == *name) { input_text(value)?.unwrap_or_default() } else { serde_json::from_value(value.clone()).map_err(|e| e.to_string())? };
+        values.insert(name.clone(), text);
+    }
+    let mut variant = a.str("variant").unwrap_or_default().trim().to_string();
+    if whole.is_class() {
+        let known = |name: &String| parameters.iter().any(|p| p.name == *name) || std::iter::once(whole.main_variant()).chain(whole.variants.iter().map(|v| v.name.as_str())).any(|v| whole.drawn(v).is_some_and(|m| m.placeholders().contains(name)));
+        if let Some(name) = values.keys().find(|name| !known(name)) {
+            return Err(tr_fmt!("{} is no parameter of the macro", name));
+        }
+    } else if !parameters.is_empty() {
+        // The choice of the variant, the only parameter of a macro that has none of its own.
+        if let Some(chosen) = values.remove("variant").filter(|_| variant.is_empty()) {
+            variant = chosen;
+        }
+    }
+    let m = lib.pick(Some(&whole.name), &variant)?;
     let at = p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default());
     let page = match (a.str("page").filter(|s| !s.trim().is_empty()), a.str("segment").filter(|s| !s.trim().is_empty())) {
         (Some(_), Some(_)) | (None, None) => return Err(tr("Give either a page or a segment").into()),
-        (None, Some(segment)) => return plan_macro(prj, &m, &values, segment),
+        (None, Some(segment)) => return plan_macro(prj, &m, &m.texts(&values)?, segment),
         (Some(page), None) => page,
     };
     if m.kind != MacroKind::Page {
         if let PageKind::Mounting(enclosure) = prj.pages[page_index(prj, page)?].kind {
-            return place_panel_macro(prj, &m, &values, enclosure, at);
+            return place_panel_macro(prj, &m, &m.texts(&values)?, enclosure, at);
         }
     }
     openecraft_core::macros::import_properties(prj, &m, false);
     if m.kind == MacroKind::Page {
         let definitions = m.clip.symbol_defs.len();
         let after = page_index(prj, page)?;
-        let at = macros::insert_page(prj, after, &m, &values);
-        return Ok(json!({ "page": prj.pages[at].name, "variant": m.main_variant(), "symbol_definitions": definitions }));
+        let variant = m.placed(prj, &values)?.variant;
+        let at = macros::insert_page(prj, after, &m, &values)?;
+        return Ok(json!({ "page": prj.pages[at].name, "variant": variant, "symbol_definitions": definitions }));
     }
     let page = editable(prj, page)?;
     let m = m.for_page(&prj.pages[page]);
-    let definitions = m.clip.symbol_defs.len();
-    let ids = ops::paste(prj, page, &m.resolve(&values), at);
+    let placed = m.placed(prj, &values)?;
+    let definitions = placed.clip.symbol_defs.len();
+    let ids = ops::paste(prj, page, &placed.clip, at);
     let macro_box = macro_boxes::record(prj, page, &m, &values, &ids);
     let wires = macro_boxes::connect(prj, page, macro_box, &m, &ids, false);
-    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": m.main_variant(), "representation": m.representation_key(), "symbol_definitions": definitions, "wires": wires }))
+    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": placed.variant, "representation": m.representation_key(), "symbol_definitions": definitions, "wires": wires }))
 }
 
 /// The panel layout of a macro placed into the enclosure (id) a mounting layout shows.
@@ -1764,7 +1833,91 @@ fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let lib = MacroLibrary::from_json(a.req("macro"))?;
     let name = lib.pick(a.str("name"), "")?.name;
     let done = macro_boxes::update_macro(prj, &lib, Some(&name));
-    Ok(json!({ "macro": name, "updated": done.updated, "locked": done.locked, "pages": done.pages }))
+    Ok(json!({ "macro": name, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages }))
+}
+
+/// The list in the `items` array of the parameter `name`; its defaults and values may be numbers and booleans.
+fn macro_items<T: serde::de::DeserializeOwned>(a: &Args, name: &str) -> Result<Option<Vec<T>>, String> {
+    let Some(given) = a.value(name) else { return Ok(None) };
+    let mut items = given.get("items").filter(|v| v.is_array()).ok_or_else(|| tr_fmt!("{} needs an items array", name))?.clone();
+    for item in items.as_array_mut().into_iter().flatten().filter_map(Value::as_object_mut) {
+        for key in ["default", "value"] {
+            if let Some(value) = item.get_mut(key) {
+                *value = json!(input_text(value)?);
+            }
+        }
+        match item.get_mut("values") {
+            Some(Value::Array(list)) => {
+                for value in list {
+                    *value = json!(input_text(value)?.unwrap_or_default());
+                }
+            }
+            Some(Value::Object(by_name)) => {
+                for value in by_name.values_mut() {
+                    *value = json!(input_text(value)?.unwrap_or_default());
+                }
+            }
+            _ => {}
+        }
+    }
+    serde_json::from_value(items).map(Some).map_err(|e| e.to_string())
+}
+
+fn define_macro(prj: &Project, a: &Args) -> Result<Value, String> {
+    use openecraft_core::model::macro_class::{Child, ChildKind};
+    let lib = MacroLibrary::from_json(a.req("macro"))?;
+    let mut m = lib.get(&lib.pick(a.str("name"), "")?.name).cloned().unwrap_or_default();
+    if let Some(list) = macro_items(a, "parameters")? {
+        m.parameters = list;
+    }
+    if let Some(list) = macro_items(a, "combinations")? {
+        m.combinations = list;
+    }
+    if let Some(list) = macro_items(a, "bindings")? {
+        m.bindings = list;
+    }
+    if let Some(list) = macro_items(a, "presets")? {
+        m.value_sets = list;
+    }
+    let wanted = a.str("variant").map(str::trim).filter(|v| !v.is_empty() && *v != m.main_variant()).map(str::to_string);
+    let (clip, children) = match wanted {
+        None => (&m.clip, &mut m.children),
+        Some(name) => m.variants.iter_mut().find(|v| v.name == name).map(|v| (&v.clip, &mut v.children)).ok_or_else(|| tr_fmt!("There is no variant {}", name))?,
+    };
+    for (key, id) in a.value("children").and_then(Value::as_object).into_iter().flatten() {
+        // The item has one key: a new one takes the place of the one it was given.
+        let Some(item) = id.as_u64() else {
+            children.remove(key);
+            continue;
+        };
+        let kind = if clip.symbols.iter().any(|s| s.id == item) {
+            ChildKind::Symbol
+        } else if clip.texts.iter().any(|t| t.id == item) {
+            ChildKind::Text
+        } else {
+            return Err(tr_fmt!("The macro has no symbol or text with id {}", item));
+        };
+        let child = Child { kind, item };
+        children.retain(|_, c| *c != child);
+        children.insert(key.clone(), child);
+    }
+    m.name_children();
+    let problems = m.problems(prj);
+    if !problems.is_empty() {
+        return Err(problems.join("\n"));
+    }
+    let children: Vec<Value> = std::iter::once((m.main_variant(), &m.clip, &m.children))
+        .chain(m.variants.iter().map(|v| (v.name.as_str(), &v.clip, &v.children)))
+        .flat_map(|(variant, clip, children)| {
+            children.iter().map(move |(key, c)| {
+                let symbol = clip.symbols.iter().find(|s| c.kind == ChildKind::Symbol && s.id == c.item);
+                let text = clip.texts.iter().find(|t| c.kind == ChildKind::Text && t.id == c.item);
+                json!({ "variant": variant, "key": key, "id": c.item, "symbol": symbol.map(|s| &s.sym), "tag": symbol.map(|s| &s.tag), "text": text.map(|t| &t.text) })
+            })
+        })
+        .collect();
+    let presets: Vec<&str> = m.value_sets.iter().map(|v| v.name.as_str()).collect();
+    Ok(json!({ "parameters": m.parameter_list(), "combinations": m.combinations, "bindings": m.bindings, "presets": presets, "children": children, "placeholders": m.placeholders(), "macro": m }))
 }
 
 fn make_macro(prj: &Project, a: &Args) -> Result<Value, String> {
@@ -1833,7 +1986,11 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let mut out = symbol_json(prj, &prj.symbol_table(), &sym);
     out["part"] = json!(number);
     prj.pages[i].symbols.push(sym);
+    let device = prj.pages[i].symbols.last().map(|s| s.tag.clone()).unwrap_or_default();
+    let had = super::devices::row_ids(prj, &device);
     parts::assign_placed_function_part(prj, &db, i, id, &number);
+    out["accessories"] = json!(super::devices::accessories_added(prj, &device, &had));
+    out["offered_accessories"] = json!(super::devices::offered(prj, &db, &device));
     let cut = routing::insert_into_wires(prj, i, &BTreeSet::from([id]));
     if cut > 0 {
         out["wires_cut"] = json!(cut);
@@ -1875,7 +2032,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
         false => None,
     };
     let dropped = match a.str("symbol") {
-        Some(key) => ops::replace_symbol(prj, i, id, key)?,
+        Some(key) => routing::replace_symbol(prj, i, id, key)?,
         None => Vec::new(),
     };
     // A terminal whose key is refused is left as it was; one with a level of its own moves
@@ -2050,6 +2207,7 @@ fn set_pin_connection_directions(prj:&mut Project,a:&Args)->Result<Value,String>
     for direction in a.req("directions").split(',').map(str::trim) {
         mask|=match direction {"up"=>1,"right"=>2,"down"=>4,"left"=>8,"all"=>15,"none"=>0,_=>return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown connection direction: {}",direction)))};
     }
+    prj.refuse_shadowed("symbol", key)?;
     let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}",key)))?;
     if pin>=symbol.pins.len() {return Err(tr_fmt!("Connection point index {} is out of range",pin));}
     if mask==15 {symbol.pin_directions.remove(&pin);} else {symbol.pin_directions.insert(pin,mask);}
@@ -2063,6 +2221,7 @@ fn set_pin_designation_side(prj: &mut Project, a: &Args) -> Result<Value, String
         "auto" => None,
         name => Some(LabelSide::from_name(name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown side: {}", name)))?),
     };
+    prj.refuse_shadowed("symbol", key)?;
     let symbol = prj.symbols.iter_mut().find(|s| s.key == key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}", key)))?;
     if pin >= symbol.pins.len() {
         return Err(tr_fmt!("Connection point index {} is out of range", pin));
@@ -2083,6 +2242,7 @@ fn set_symbol_junction_paths(prj:&mut Project,a:&Args)->Result<Value,String> {
     let invalid=||tr("Junction paths need distinct valid connection point indexes").to_string();
     let links:Vec<(usize,usize)>=serde_json::from_value(value["links"].clone()).map_err(|_|invalid())?;
     let directed=match value.get("directed") {Some(v)=>v.as_bool().ok_or_else(invalid)?,None=>true};
+    prj.refuse_shadowed("symbol", key)?;
     let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}",key)))?;
     if symbol.func!=Func::Junction {return Err(tr_fmt!("Symbol {} is not a junction",key));}
     if links.iter().any(|&(a,b)| a==b || a>=symbol.pins.len() || b>=symbol.pins.len()) {return Err(invalid());}
