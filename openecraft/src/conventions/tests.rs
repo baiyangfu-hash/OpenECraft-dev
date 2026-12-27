@@ -33,7 +33,7 @@ fn the_storage_folder_module_is_named_only_inside_store() {
 
 /// Plan 3.6: the title blocks are read through the standards of the project (`forms::find`, `forms::names`,
 /// `Project::library_title_block`). Only these files name the field that holds General's own: they edit, count,
-/// convert or store it.
+/// convert or store it, or follow the rename of a property through General and every standard (`schema.rs`).
 const GENERAL_TITLE_BLOCKS: &[&str] = &[
     "crates/openecraft-api/src/builtin/sheets.rs",
     "crates/openecraft-core/src/forms.rs",
@@ -43,6 +43,7 @@ const GENERAL_TITLE_BLOCKS: &[&str] = &[
     "crates/openecraft-epr/src/epr/convert.rs",
     "crates/openecraft-model/src/identity.rs",
     "crates/openecraft-model/src/model/standards.rs",
+    "crates/openecraft-model/src/schema.rs",
     "crates/openecraft-model/src/text_sizes.rs",
     "crates/openecraft-panes/src/app/forms_ui.rs",
 ];
