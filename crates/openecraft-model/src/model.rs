@@ -837,10 +837,11 @@ pub enum ReportKind {
     FormsOverview,
     FrameOverview,
     OptionsOverview,
+    ConnectionTracking,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 64] = [
+    pub const ALL: [ReportKind; 65] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -905,6 +906,7 @@ impl ReportKind {
         ReportKind::FormsOverview,
         ReportKind::FrameOverview,
         ReportKind::OptionsOverview,
+        ReportKind::ConnectionTracking,
     ];
 
     /// English catalog key of the title.
@@ -974,6 +976,7 @@ impl ReportKind {
             ReportKind::FormsOverview => tr_const!("Forms documentation"),
             ReportKind::FrameOverview => tr_const!("Plot frame documentation"),
             ReportKind::OptionsOverview => tr_const!("Project options overview"),
+            ReportKind::ConnectionTracking => tr_const!("Connection tracking"),
         }
     }
 
@@ -1049,6 +1052,7 @@ impl ReportKind {
             ReportKind::FormsOverview => "forms_overview",
             ReportKind::FrameOverview => "frame_overview",
             ReportKind::OptionsOverview => "options_overview",
+            ReportKind::ConnectionTracking => "connection_tracking",
         }
     }
 

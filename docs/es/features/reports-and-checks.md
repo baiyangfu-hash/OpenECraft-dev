@@ -57,6 +57,12 @@ vacío. La *Vista general de símbolos* (`symbol_overview`), la *Documentación 
 opciones del proyecto* (`options_overview`) muestran con qué está dibujado el proyecto y en
 qué páginas.
 
+**Seguimiento de conexiones**: *Seguimiento de conexiones* (`connection_tracking`) lista las conexiones en el orden en que
+se siguen de aparato en aparato, a través de bornes, conectores acoplados, polos y contactos (abiertos o cerrados): camino,
+paso, los dos puntos de conexión, potencial, número de hilo, cable, conductor y página. Cada conexión está en un solo
+camino. Donde un camino se divide, la primera rama continúa y cada una de las demás es un camino propio; un bucle termina
+donde se cierra. Un filtro del formulario de informe en *Camino de conexión* o *Potencial* muestra uno de ellos.
+
 **Pletinas de cobre**: el informe *Pletinas de cobre* (`copper_bars`) lista las pletinas
 de cobre dobladas y taladradas de la distribución (`add_copper_bar`) con su perfil, su
 número, su longitud desarrollada, el número de pliegues, taladros y agujeros rasgados, y
