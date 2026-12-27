@@ -29,7 +29,14 @@ fn the_marks_follow_the_messages_and_go_when_the_fault_is_gone() {
     let (page, item, tag) = placed(&prj);
     let id = prj.pages[page].id;
     let mut session = Session::new(prj, None);
-    session.refresh_analysis(&openecraft_api::Plugins::new(Vec::<String>::new()));
+    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    for _ in 0..12_000 {
+        session.refresh(&plugins, false);
+        if session.issues_current() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
     assert!(session.issues_current());
     session.analysis.issues = vec![issue(Severity::Warning, Some((page, item)))];
     let mut marks = FaultMarks::default();
