@@ -1153,8 +1153,6 @@ Breaking capacity: 100 kA".into();
     parts
 }
 
-/// How far the devices in the door stand out of it (`Outside`): bezels, lenses and
-/// buttons of the 22 mm devices, the front frames of the meters.
 /// Gives a generic protective device the short-circuit data the demo and the examples are checked with. The parts
 /// `GEN.` are invented: the values are plausible for their rating, from no data sheet, and the part says so.
 fn example_energy(p: &mut Part) {
@@ -1179,6 +1177,8 @@ fn example_energy(p: &mut Part) {
     p.note = "Invented part: its short-circuit data are example values, not from a data sheet".into();
 }
 
+/// How far the devices in the door stand out of it (`Outside`): bezels, lenses and
+/// buttons of the 22 mm devices, the front frames of the meters.
 fn door_fronts(c: &mut C) {
     for p in c.parts.iter_mut() {
         let out = match p.subgroup.as_str() {
