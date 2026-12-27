@@ -359,7 +359,7 @@ fn set_marking_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             s.categories = crate::builtin::common::words(cats).into_iter().map(|c| marking::Category::parse(c).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown marker category: {}", c)))).collect::<Result<_, _>>()?;
         }
         if let Some(v) = a.value("file") {
-            s.file = label_file(&s.file, v)?;
+            *s.file = label_file(&s.file, v)?;
             marking::check(&s)?;
         }
         // One only chosen stays as it is.
