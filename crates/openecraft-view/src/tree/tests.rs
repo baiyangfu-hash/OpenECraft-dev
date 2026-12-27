@@ -606,7 +606,7 @@ fn unplaced_connections_are_listed_too() {
     let mut prj = sample::demo_project();
     let drawn = wire_units(&prj, &Analysis::build(&prj)).len();
     let pins = |tag: &str| prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == tag).map(|s| s.id).unwrap();
-    let tags: Vec<String> = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.sym == "coil").map(|s| s.tag.clone()).collect();
+    let tags: Vec<String> = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.sym == "lamp").map(|s| s.tag.clone()).collect();
     let (a, b) = (pins(&tags[0]), pins(&tags[1]));
     use openecraft_core::model::connection::PinKey;
     prj.pages[0].conn_defs.push(ConnDef { id: 999_999, from: Some(PinKey(a, 0)), to: Some(PinKey(b, 1)), number: "U1".into(), ..Default::default() });
