@@ -727,7 +727,7 @@ arrastre uno a la página (o haga clic en él y después en la página) para col
 identificador, dirección y designaciones. Comando:
 `list_unplaced`.
 
-La pestaña *Dispositivos* lista también los dispositivos sin símbolo, marcados con *(no colocado)*: los
+La pestaña *Dispositivos* lista también los dispositivos sin símbolo, marcados con *(sin símbolo)*: los
 previstos de antemano y aquellos cuyos símbolos se eliminaron mientras sus datos quedaron.
 *Nuevo dispositivo…* (el botón de la pestaña y *Dispositivos › Dispositivos* de la cinta) los crea con identificador,
 artículo y descripción, uno o una serie cuyo último número se sigue contando (`-K08`, `-K09`, `-K10`). Su menú contextual

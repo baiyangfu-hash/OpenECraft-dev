@@ -234,7 +234,7 @@ impl App {
             NewDeviceAsk::Nothing if open && (!esc || new.picking) => {}
             NewDeviceAsk::Nothing | NewDeviceAsk::Cancel => return,
             NewDeviceAsk::SelectPart => {
-                self.parts_ui.select_for(new.spec.tag.trim());
+                self.parts_ui.select_for(new.spec.first.trim());
                 new.picking = true;
             }
             NewDeviceAsk::Create => match create_devices(&mut self.session, &self.parts_db, &new.spec) {

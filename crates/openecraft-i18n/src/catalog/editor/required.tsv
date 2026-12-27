@@ -5359,7 +5359,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {}   {} m east, {} m north of the reference point	{}   {} m östlich, {} m nördlich des Bezugspunkts	{}   {} m à l'est, {} m au nord du point de référence	{}   {} m al este, {} m al norte del punto de referencia
 {}  (door)	{}  (Tür)	{}  (porte)	{}  (puerta)
 {}  (free)	{}  (frei)	{}  (libre)	{}  (libre)
-{}  (not placed)	{}  (nicht platziert)	{}  (non placé)	{}  (no colocado)
+{}  (no symbol)	{}  (kein Symbol)	{}  (sans symbole)	{}  (sin símbolo)
 {}  (used)	{}  (verwendet)	{}  (utilisé)	{}  (usado)
 {}  ({} placed, {} free)	{}  ({} platziert, {} frei)	{}  ({} placées, {} libres)	{}  ({} colocados, {} libres)
 {}  building	{}  Gebäude	{}  bâtiment	{}  edificio

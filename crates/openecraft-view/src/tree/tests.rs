@@ -103,7 +103,7 @@ fn devices_by_structure_equals_the_navigator_on_every_sample() {
     let mut structured = 0;
     for (name, prj) in samples() {
         let idx = Index::build(&prj);
-        let groups = device_groups_in(&prj, idx.sorted_tags());
+        let groups = device_groups_in(&prj, unplaced::all_devices(&prj, &idx));
         let (rows, root) = whole(&prj, &idx, &def);
         assert_eq!(rows.error, None, "{name}");
         assert_eq!(root.count, groups.iter().map(|g| g.1.len()).sum::<usize>(), "{name}");
@@ -129,7 +129,7 @@ fn devices_by_type_equals_the_type_groups_on_every_sample() {
         assert!(root.rows.is_empty(), "{name}");
         let titles = |c: &TreeNode| c.rows.iter().map(|&i| row_title(&prj, &def, &rows.rows[i], c.structured)).collect::<Vec<_>>();
         let found: Vec<(String, Vec<String>)> = root.children.iter().map(|c| (c.title.clone(), titles(c))).collect();
-        let expected: Vec<(String, Vec<String>)> = structure::type_groups(&prj, idx.sorted_tags())
+        let expected: Vec<(String, Vec<String>)> = structure::type_groups(&prj, unplaced::all_devices(&prj, &idx))
             .into_iter()
             .map(|(ty, tags)| (if ty.is_empty() { tr("(no part)").to_string() } else { ty }, tags.into_iter().cloned().collect()))
             .collect();
@@ -365,6 +365,7 @@ fn updated_rows_equal_fresh_ones_and_only_the_named_tags_are_evaluated() {
         // Added, removed, changed and a tag that is in neither.
         idx.devices.insert("-K3".into(), Default::default());
         idx.devices.remove("-F1");
+        prj.devices.remove("-F1");
         designate(&mut prj, "-K2", "=B7-K2");
         let before = EVALUATED.with(|n| n.get());
         let evaluated = update_rows(&prj, &idx, &def, &mut rows, &names(&["-K3", "-F1", "-K2", "-Q9"]));
