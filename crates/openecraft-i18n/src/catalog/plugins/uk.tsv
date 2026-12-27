@@ -47,7 +47,6 @@ Adds a task area to a room: a rectangle at a height where the light is calculate
 Adds a text to a page	Додає текст на сторінку
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Додає всі рядки текстів проєкту до словника, за бажанням вилучаючи записи, які більше не використовуються
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Додає аксесуар до кінця кабелю: ввід, ввід ЕМС, роз’єм, розвантаження від натягу, затискач екрана, захисний рукав, кінцеву втулку, маркер
-Adds an accessory to a device; it must fit one of the device's parts	Додає приладдя до пристрою; воно має підходити до одного з виробів пристрою
 Adds an air-termination rod on the roofs of a building, joined to its air-termination conductors; the building gets a lightning protection system of class III if it has none	Додає блискавкоприймальний стрижень на дахи будівлі, з'єднаний з її блискавкоприймальними провідниками; будівля отримує блискавкозахист класу III, якщо його немає
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Додає заземлювач до будівлі: фундаментний заземлювач у фундаментній плиті нижнього рівня вздовж зовнішніх стін з комірками, кільцевий заземлювач у ґрунті навколо стін або вертикальний заземлювач; його матеріал потрапляє до специфікації
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Додає корпус: системи в одному з її розмірів (або довільного розміру) чи з виробу корпусу
@@ -1012,7 +1011,6 @@ Parameter {} does not go with {}	Параметр {} не можна викор�
 Parameters of the prompt	Параметри промпту
 Part lifecycle	Життєвий цикл виробу
 Part number of a luminaire for the ceiling	Номер виробу стельового світильника
-Part number of the accessory	Номер виробу приладдя
 Part number of the base	Номер виробу основи
 Part number of the cable	Номер виробу кабелю
 Part number of the carrier (per metre)	Номер виробу кабельної конструкції (на метр)
@@ -1048,7 +1046,6 @@ Places a connection definition point on a wire; the connection takes its number,
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Ставить кут: там сходяться два проводи під прямим кутом, і точки підключення навпроти його плечей з'єднуються з ним
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Ставить спрямований Т-подібний вузол, де сходяться три проводи: він задає пристрій, від якого йдуть два проводи з'єднання (джерело), і порядок їхніх цілей замість порядку на схемі
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Ставить спрямоване перехрестя, де перехрещуються два проводи: воно з'єднує їх, і кожен кінець його лінії з'єднується спочатку прямо, потім з одним плечем упоперек
-Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)	Розміщує виріб на сторінці: символ його основної функції з позначеннями точок підключення, як новий пристрій, якому призначено виріб (вироби проєкту та приклад каталогу)
 Places a symbol on a page as a function of its own; place_function draws an existing one once more. Without a tag the next free one is used; auxiliary contacts get the next free contact numbers of their device	Розміщує символ на сторінці як окрему функцію; place_function креслить наявну ще раз. Без позначення використовується наступне вільне; допоміжні контакти отримують наступні вільні номери контактів свого пристрою
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Розміщує шафу (+CAB1), пристрій (-M1) або місце на машині (+M1) у вузлі мережі трас
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Розміщує аксесуар корпусу (вентилятор, фільтр, кабельний ввід, світильник, ручку, шину PE) на грані
@@ -1232,7 +1229,7 @@ Rule libraries of standards and customer rule sets with the limits in effect; en
 Rule number, from 1	Номер правила, від 1
 Run the check	Виконувати перевірку
 Runs a report definition without storing it: the objects of one kind that a filter keeps, sorted, with a column per format	Виконує визначення звіту без збереження: об'єкти одного виду, які залишає фільтр, відсортовані, зі стовпцем для кожного формату
-Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	Виконує команди одну за одною як одну зміну: один крок скасування, перевірки, звіти й креслення оновлюються один раз наприкінці. Якщо команда завершується помилкою, увесь пакет скасовується, а помилка називає крок (лік від 0). Кроками можуть бути лише команди плагінів, а не інструменти сеансу, як-от undo, save_project чи add_page
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Steps are commands of the plugins, add_page and set_project_info (without a logo file), not tools of the session such as undo or save_project	Виконує команди одну за одною як одну зміну: один крок скасування, перевірки, звіти й креслення оновлюються один раз наприкінці. Якщо команда завершується помилкою, увесь пакет скасовується, а помилка називає крок (лік від 0). Кроками можуть бути команди плагінів, add_page і set_project_info (без файлу логотипа), а не інструменти сеансу, як-от undo чи save_project
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	SVG, HTML, PDF, DXF і DWG сторінок, виробничі списки та списки ПЛК, файли обміну для джгутів і ПЛК, компонування шафи в 3D і словник перекладів
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, identical, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	Функція безпеки для додавання або заміни (за назвою): {name, description, required: A…E, subsystems: [{name, devices, channel2, identical, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	Функції безпеки (ISO 13849-1) з досягнутим рівнем ефективності; додає, замінює або вилучає функцію
@@ -1447,7 +1444,6 @@ The cable has an overall shield	Кабель має загальний екра�
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Симуляція кіл: кнопки, реле, лампи та двигуни з їхніми напругами і струмами, сценарії з очікуваннями
 The classes may overlap (no collision)	Класи можуть перекриватися (без колізії)
 The clocks run in the time zone of the longitude of the plot again	Годинники знову йдуть за часовим поясом довготи ділянки
-The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Команди в їхньому порядку: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	Конфігурація (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	Точки підключення символу {} ({}) не збігаються з точками жодної функції виробу {} ({})
 The copies would leave the page	Копії вийшли б за межі сторінки

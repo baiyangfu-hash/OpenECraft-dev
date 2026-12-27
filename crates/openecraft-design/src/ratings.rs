@@ -269,8 +269,13 @@ pub(crate) fn draws_at(prj: &Project, tag: &str, kind: FnKind, u: Option<f32>) -
         return None;
     }
     // A stated current is the same at every voltage, one by a power is not.
+    // The power of a contactor is that of its contacts.
+    let by_power = |u: f32| {
+        let parts = device_parts(prj, tag).into_iter().filter(|p| kind != FnKind::Coil && p.functions.iter().any(|f| f.kind == kind));
+        parts.filter_map(|p| parse_power(&p.power)).reduce(f32::max).map(|w| w / u.max(1.0))
+    };
     match u {
-        Some(u) => crate::loads::consumption(prj, tag, u),
+        Some(u) => crate::loads::consumption(prj, tag, u).or_else(|| by_power(u)),
         None => crate::loads::consumption(prj, tag, 1.0).filter(|i| crate::loads::consumption(prj, tag, 2.0) == Some(*i)),
     }
 }
