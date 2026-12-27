@@ -257,6 +257,7 @@ Add user	Lisää käyttäjä
 Add view	Lisää näkymä
 Added to both ends of the length for the cut length (insertion depth)	Lisätään pituuden molempiin päihin katkaisupituutta varten (työntösyvyys)
 Added to each cable end in the enclosure	Lisätään jokaiseen kaapelin päähän kotelossa
+Added to the device with the part	Lisätään laitteeseen artikkelin mukana
 Added {} symbols. {} variants have unresolved graphics or functions.	Lisättiin {} symbolia. {} muunnelmassa on selvittämättömiä grafiikoita tai toimintoja.
 Added {} to Vault	{} lisättiin Vaultiin
 Additional power loss	Lisähäviöteho
@@ -1268,8 +1269,8 @@ Drawn as a connection dot; the routing stays	Piirretään liitospisteenä; reiti
 Drawn form	Piirretty lomake
 Drawn with	Piirretty symbolilla
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Piirtää symbolin valitut sijoitukset koko projektissa toisella symbolilla yhdessä kumoamisvaiheessa valitsematta niitä sivuilla
-Draws the 3D view of the panel layout with OpenGL 3 / WebGL 2, much faster for large rooms; off: drawn by the processor	Piirtää keskusasettelun 3D-näkymän OpenGL 3 / WebGL 2 -rajapinnalla, paljon nopeampi suurille tiloille; pois: prosessoripiirto
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Piirtää valitun symbolin toiminnon vielä kerran, esim. yksinapaiselle tai yleiskuvasivulle: uusi symboli näyttää sen tiedot
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Piirtää sivut ja 3D-näkymät OpenGL 3 / WebGL 2 -rajapinnalla, paljon nopeampi suurilla sivuilla ja tiloilla; pois: prosessori piirtää
 Draws the selected symbols with another symbol: their data stay and their wires follow the connection points	Piirtää valitut symbolit toisella symbolilla: niiden tiedot säilyvät ja johtimet seuraavat liitäntäpisteitä
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten päälle
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten alle
@@ -1650,6 +1651,7 @@ Graphic	Grafiikka
 Graphic line	Grafiikkaviiva
 Graphic rectangle	Grafiikkasuorakulmio
 Graphical form	Graafinen lomake
+Graphics card	Näytönohjain
 Graphics snap to 0.5 mm, connection points to the 4 mm grid; off: free placement	Grafiikka tarttuu 0,5 mm:n ja liitäntäpisteet 4 mm:n ruudukkoon; pois: vapaa sijoitus
 Greatest distance of the conductor holders on the roof and on the walls	Johdinpidikkeiden suurin väli katolla ja seinillä
 Greatest distance of the posts along a table	Paalujen suurin väli pöytää pitkin
@@ -3230,6 +3232,7 @@ Representation {} of macro {} replaced	Makron {1} esitystapa {0} korvattu
 Representations	Esitystavat
 Requester	Pyytäjä
 Required in the surroundings	Vaadittu ympäristössä
+Required: it comes with the part	Pakollinen: tulee artikkelin mukana
 Reservation	Varaus
 Reservations	Varaukset
 Reserve per cable end	Varapituus kaapelin päätä kohden
@@ -4543,6 +4546,7 @@ Which columns of the file hold the device tag, the ID and the fields, and what h
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Kun työkalu odottaa pistettä: kirjoita se millimetreinä x y peruspisteestä, @dx dy tai @pituus<kulma viimeisestä pisteestä tai !x y sivulla; toimii kuin napsautus
 Who created the project on the project server and when; not the drawing author below	Kuka loi projektin projektipalvelimelle ja milloin; ei alla oleva piirustuksen tekijä
 Who deleted an object is shown once the changes are saved	Kohteen poistaja näytetään, kun muutokset on tallennettu
+Whole accessory list: {}	Koko lisävarusteluettelo: {}
 Whole building	Koko rakennus
 Whole line-up	Koko rivi
 Whole words	Kokonaiset sanat

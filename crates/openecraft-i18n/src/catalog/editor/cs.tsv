@@ -176,6 +176,7 @@ Add user	Přidat uživatele
 Add view	Přidat pohled
 Added to both ends of the length for the cut length (insertion depth)	Přičte se k délce na obou koncích pro délku řezu (hloubka zasunutí)
 Added to each cable end in the enclosure	Přičte se ke každému konci kabelu ve skříni
+Added to the device with the part	Přidá se k přístroji s artiklem
 Added {} to Vault	{} přidáno do Vault
 Additional power loss	Dodatečný ztrátový výkon
 Address scheme	Schéma adresování
@@ -956,6 +957,7 @@ Drawn as a connection dot; the routing stays	Kreslen jako spojovací bod; veden�
 Drawn form	Kreslený formulář
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Vykreslí vybraná umístění symbolu v celém projektu jiným symbolem v jednom kroku zpět, aniž by se musela vybírat na stránkách
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Nakreslí funkci vybraného symbolu ještě jednou, např. na jednopólové nebo přehledové stránce: nový symbol zobrazuje její data
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Kreslí stránky a 3D pohledy pomocí OpenGL 3 / WebGL 2, u velkých stránek a místností mnohem rychleji; vypnuto: kreslí procesor
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Nakreslí vybrané symboly, texty, obrázky a tvary nad ostatní stejného druhu
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Nakreslí vybrané symboly, texty, obrázky a tvary pod ostatní stejného druhu
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Místo tabulky nakreslí svorkovnici se svorkami a propojkami, kabely s jejich žílami nebo měděné přípojnice pro dílnu; sloupce formuláře se nepoužijí
@@ -1249,6 +1251,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafická čára
 Graphic rectangle	Grafický obdélník
 Graphical form	Grafický formulář
+Graphics card	Grafická karta
 Greatest distance of the conductor holders on the roof and on the walls	Největší vzdálenost podpěr vedení na střeše a na stěnách
 Greatest distance of the posts along a table	Největší vzdálenost sloupků podél stolu
 Greatest distance of the roof hooks along a rail	Největší vzdálenost střešních háků podél lišty
@@ -2507,6 +2510,7 @@ Representation {} added to macro {}	Reprezentace {} přidána do makra {}
 Representation {} of macro {} replaced	Reprezentace {} makra {} nahrazena
 Requester	Žadatel
 Required in the surroundings	Požadováno v okolí
+Required: it comes with the part	Povinné: přidá se s artiklem
 Reservation	Rezervace
 Reservations	Rezervace
 Reserve per cable end	Rezerva na konec kabelu
@@ -3534,6 +3538,7 @@ Whether the columns start again on every page or continue over the pages of the 
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Když nástroj čeká na bod: zadejte jej v mm jako x y od základního bodu, @dx dy nebo @délka<úhel od posledního bodu, nebo !x y na stránce; působí jako kliknutí
 Who created the project on the project server and when; not the drawing author below	Kdo a kdy vytvořil projekt na projektovém serveru; nejde o autora výkresu níže
 Who deleted an object is shown once the changes are saved	Kdo objekt smazal, se zobrazí po uložení změn
+Whole accessory list: {}	Celý seznam příslušenství: {}
 Whole building	Celá budova
 Whole line-up	Celá řada
 Whole words	Celá slova

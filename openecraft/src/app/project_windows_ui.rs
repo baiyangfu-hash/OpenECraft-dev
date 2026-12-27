@@ -160,6 +160,7 @@ impl App {
         let mut editor = Editor::default();
         editor.shortcuts = self.editor.shortcuts.clone();
         editor.gestures = self.editor.gestures.clone();
+        editor.share_graphics_card(&self.editor);
         editor.fit_pending = true;
         let n = self.projects.add();
         self.parked.push(Parked { project: n, session, editor, review_ui: Default::default(), compare_ui: Default::default() });
