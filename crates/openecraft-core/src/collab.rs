@@ -1471,7 +1471,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *fluid == b.fluid
         && *pct_loops == b.pct_loops
         && *languages == b.languages
-        && *wiring_marks == b.wiring_marks
+        && *wiring_marks == b.wiring_marks && *mounting_marks == b.mounting_marks
         && structures.same_content(&b.structures)
         && *page_templates == b.page_templates
         && *page_types == b.page_types
@@ -1502,11 +1502,9 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *extra == b.extra
         && *standards == b.standards
         && *check_settings == b.check_settings
-        && *revision_marking == b.revision_marking
-        && *protection == b.protection
+        && *revision_marking == b.revision_marking && *protection == b.protection
         && *simulation == b.simulation
         && *xref == b.xref
-        && *mounting_marks == b.mounting_marks
         && *preplanning == b.preplanning
         && (a.property_rows == b.property_rows || project_rows(a) == project_rows(b))
 }

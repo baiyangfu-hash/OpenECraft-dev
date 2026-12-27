@@ -1,12 +1,19 @@
 use openecraft_core::ops::ClipExt;
 use openecraft_core::macro_boxes::*;
 // uses of the module
-use openecraft_core::geom::p;
-use openecraft_core::macros::{Macro, MacroExt, MacroLibrary};
-use openecraft_core::model::Project;
-use openecraft_core::ops::{self, Clip};
-
-
+use openecraft_core::geom::p;
+
+use openecraft_core::macro_class::MacroClassExt;
+use openecraft_core::macros::{Macro, MacroExt, MacroLibrary};
+
+use openecraft_core::model::Project;
+
+use openecraft_core::ops::{self, Clip};
+
+
+
+
+
 use std::collections::{BTreeMap, BTreeSet};
 use openecraft_core::macros::from_selection;
 use openecraft_core::sample::demo_project;
