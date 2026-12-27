@@ -312,11 +312,12 @@ fn draw_sheet_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): 
     let style = &prj.wire_settings;
     // A directed T-junction replaces the dot where it fits its wires.
     let directed: Vec<P> = page.junctions.iter().filter(|j| !j.dot && !j.is_corner() && netlist::junctions::fits(prj, page, j)).map(|j| j.pos).collect();
-    for j in dots {
+    let arms = netlist::junctions::arms_at(page, &dots);
+    for (j, arms) in dots.into_iter().zip(arms) {
         if directed.iter().any(|q| q.same(j)) {
             continue;
         }
-        if let Some(r) = jumps::dot_radius(page, j, style.tee) {
+        if let Some(r) = jumps::dot_radius(arms.as_deref(), style.tee) {
             d.circle(j, r, 0.0, Ink::Wire, true);
         }
     }
