@@ -665,6 +665,11 @@ pub struct Regenerated {
     pub refused: Vec<String>,
 }
 
+/// The message that a report block got no pages, with the reason.
+pub fn stays_out_of_date(block: &str, reason: &str) -> String {
+    tr_fmt!("Report block {} stays out of date: {}", block, reason)
+}
+
 /// A block a batch may generate again: a frozen one stays as it is, one that follows the project does so by itself
 /// ([`follow`]), and a branch limited to a working section leaves the report pages to the project it is merged into.
 pub fn regenerates(prj: &Project) -> bool {
@@ -714,7 +719,7 @@ pub fn regenerate_outdated(prj: &mut Project, mut analyse: impl FnMut(&Project) 
             reasons
         });
         // Told in the language of the program.
-        out.refused.extend(reasons.into_iter().map(|(i, reason)| tr_fmt!("Report block {} stays out of date: {}", prj.report_blocks[i].name, reason)));
+        out.refused.extend(reasons.into_iter().map(|(i, reason)| stays_out_of_date(&prj.report_blocks[i].name, &reason)));
     }
     out
 }

@@ -75,6 +75,8 @@ pub struct Session {
     told: openecraft_api::Told,
     /// The query databases of the analysis: a tool takes what the edits since the last one did not change.
     queries: QueryDb,
+    /// Why report blocks stayed out of date after the last batch: a reason is told once, not after every batch.
+    blocks_refused: Vec<String>,
     /// The analyses built ([`Session::analysis`], [`Session::checked`]): the tests count them.
     #[cfg(test)]
     pub analyses: u64,
@@ -231,6 +233,7 @@ impl Session {
             historied: 0,
             told: Default::default(),
             queries: QueryDb::default(),
+            blocks_refused: Vec::new(),
             #[cfg(test)]
             analyses: 0,
             older: None,
@@ -523,6 +526,7 @@ impl Session {
         self.older = None;
         self.replayed = None;
         self.replay_conflicts.clear();
+        self.blocks_refused.clear();
         self.host = None;
         self.asked = None;
         self.refused = None;
@@ -1674,13 +1678,15 @@ impl Session {
         })
     }
 
-    /// Generates the report blocks that are out of date again, as a step of its own; the answer names those that could not be.
+    /// Generates the report blocks that are out of date again, as a step of its own; the answer names those that could not be,
+    /// unless the batch before did for the same reason.
     fn regenerate_report_blocks(&mut self) -> Result<(), String> {
         engine::stats::cloned_project();
         let mut next = self.project()?.clone();
         let (queries, plugins) = (&mut self.queries, &self.plugins);
         let done = openecraft_core::report_blocks::regenerate_outdated(&mut next, |p| openecraft_session::session::analyse(p, queries, None, plugins.reports_of(p), |_, _, _| Vec::new(), &|_| {}));
-        self.warnings.extend(done.refused);
+        let told = std::mem::replace(&mut self.blocks_refused, done.refused);
+        self.warnings.extend(self.blocks_refused.iter().filter(|r| !told.contains(r)).cloned());
         if done.blocks.is_empty() {
             return Ok(());
         }

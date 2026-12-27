@@ -937,3 +937,40 @@ fn an_unattended_run_generates_the_report_blocks_of_each_project_once_more() {
     run(&mut s, "open_project", json!({ "path": file, "discard": true })).unwrap();
     assert_eq!(device_list(&mut s), (false, pages + 1));
 }
+
+#[test]
+fn a_locked_report_page_is_named_after_the_first_batch_only() {
+    let mut s = with_device_list(true);
+    let lock = |s: &mut Session, locked: bool| {
+        s.edit_typed("lock_page", |p| {
+            let mut next = p.clone();
+            next.pages.iter_mut().filter(|p| p.report.is_some()).for_each(|p| p.locked = locked);
+            Ok((next, ()))
+        })
+        .unwrap()
+    };
+    lock(&mut s, true);
+    for (from, named) in [(0, 1), (4, 0)] {
+        run(&mut s, "batch", json!({ "steps": coils(from, 4) })).unwrap();
+        let warnings = s.take_warnings();
+        assert_eq!(warnings.iter().filter(|w| w.contains("Devices")).count(), named, "{warnings:?}");
+        assert!(device_list(&mut s).0, "it stays out of date");
+    }
+    // Generated once more, the same reason is news again.
+    lock(&mut s, false);
+    run(&mut s, "batch", json!({ "steps": coils(8, 1) })).unwrap();
+    assert!(s.take_warnings().is_empty() && !device_list(&mut s).0);
+    lock(&mut s, true);
+    run(&mut s, "batch", json!({ "steps": coils(9, 4) })).unwrap();
+    assert_eq!(s.take_warnings().len(), 1);
+}
+
+#[test]
+fn report_pages_deleted_in_a_batch_come_back_and_a_block_never_generated_gets_its_pages() {
+    let mut s = with_device_list(true);
+    let pages = device_list(&mut s).1;
+    let last = s.project().unwrap().pages.iter().rfind(|p| p.report.is_some()).unwrap().name.clone();
+    run(&mut s, "batch", json!({ "steps": [{ "command": "delete_page", "args": { "page": last } }, { "command": "set_report_block", "args": { "name": "New", "kind": "device_list", "per_group": false } }] })).unwrap();
+    assert_eq!(device_list(&mut s), (false, pages));
+    assert!(s.project().unwrap().pages.iter().any(|p| p.report.as_ref().is_some_and(|r| r.block == "New")));
+}

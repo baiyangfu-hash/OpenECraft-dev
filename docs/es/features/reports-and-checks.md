@@ -149,8 +149,10 @@ páginas no pueden seguirlo.
 El ajuste *Generar de nuevo los bloques de informes desactualizados tras un lote*
 (`project.regenerate_report_blocks`, desactivado de forma predeterminada) lo hace al final de
 cada lote de comandos: `batch`, `run_code`, un script guardado y cada proyecto de `run_script`,
-en el paso de deshacer del lote y en el idioma de las páginas. Un bloque con una página
-bloqueada o protegida sigue desactualizado y se nombra. En el editor las páginas llegan cuando
+en el paso de deshacer del lote y en el idioma de las páginas. Las páginas de informe
+eliminadas en el lote vuelven, y un bloque nunca generado recibe sus páginas. Un bloque con
+una página bloqueada o protegida sigue desactualizado y se nombra, una vez por motivo.
+En el editor las páginas llegan cuando
 el análisis está listo; tras un cambio o un deshacer anterior, los bloques siguen
 desactualizados.
 
