@@ -122,6 +122,7 @@ Ampere	Ampere
 Ampere-hour meter	Amperetimmätare
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Ett ID för klient {}, som saknar filen {} ({} ID:n för denna klient i filerna)
 An address expected instead of {}	En adress förväntas i stället för {}
+An enclosure named {} already exists	Ett skåp med namnet {} finns redan
 An enclosure or panel item shows a tag other than the name of its device	En kapsling eller ett layoutobjekt visar en annan beteckning än namnet på sin apparat
 An escape route has at least two points	En utrymningsväg har minst två punkter
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	En utrymningsväg är {} till {} mm bred; en bredare är en öppen yta eller flera vägar
@@ -231,6 +232,7 @@ Buzzer	Summer
 Buzzer BZ (JIS)	Summer BZ (JIS)
 By cross-section (thickest first)	Efter tvärsnitt (grövsta först)
 By device	Efter apparat
+By device tag	Efter apparatbeteckning
 By position (top left first)	Efter position (överst till vänster först)
 By wire number	Efter ledningsnummer
 CH (Switzerland)	CH (Schweiz)
@@ -348,6 +350,7 @@ Colour of highlighted objects	Färg på framhävda objekt
 Colour of new objects being placed	Färg på nya objekt som placeras
 Colour of selected objects	Färg på markerade objekt
 Column Segment is missing	Kolumnen Segment saknas
+Column by column	Kolumn för kolumn
 Column of the main function	Kolumn för huvudfunktionen
 Column {} cannot be changed	Kolumnen {} kan inte ändras
 Commercial kitchen	Storkök
@@ -594,6 +597,7 @@ Door leaf {} (front view)	Dörrblad {} (frontvy)
 Double socket outlet with PE	Dubbelt vägguttag med skyddsjord
 Downstream	Efter
 Downward shift of the connection point designations	Förskjutning av anslutningspunktsbeteckningarna nedåt
+Downwards	Nedåt
 Drag chain	Släpkedja
 Drawing number	Ritningsnummer
 Drill	Borr
@@ -1919,6 +1923,7 @@ Round punch	Rund stans
 Route {}	Dragning {}
 Route {} has no control point {}	Dragningen {} har ingen stödpunkt {}
 Routing list (3D)	Dragningslista (3D)
+Row by row	Rad för rad
 Row {} not found	Raden {} hittades inte
 Row {}: no job	Rad {}: ingen order
 Row {}: unknown status {}	Rad {}: okänd status {}
@@ -2465,6 +2470,8 @@ Timer relay coil, on-delay	Tidreläspole, tillslagsfördröjd
 Title block {} comes from standard {}, further down the list than {}	Namnrutan {} kommer från standarden {}, längre ner i listan än {}
 Title blocks and report forms	Namnrutor och rapportformulär
 To order	Att beställa
+To the left	Åt vänster
+To the right	Åt höger
 Tonne	Ton
 Total length (m)	Total längd (m)
 Total length (mm)	Total längd (mm)
@@ -2554,6 +2561,7 @@ Unknown variable {}	Okänd variabel {}
 Unused connection points	Oanvända anslutningspunkter
 Upper limit of the setting range	Inställningsområdets övre gräns
 Upstream	Före
+Upwards	Uppåt
 User defined	Användardefinierad
 User symbols	Användarsymboler
 Utilisation (%)	Utnyttjande (%)

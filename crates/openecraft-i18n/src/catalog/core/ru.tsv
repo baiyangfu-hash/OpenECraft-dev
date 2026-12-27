@@ -122,6 +122,7 @@ Ampere	Ампер
 Ampere-hour meter	Счётчик ампер-часов
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID клиента {}, у которого нет файла {} (число ID этого клиента в файлах: {})
 An address expected instead of {}	Вместо {} ожидается адрес
+An enclosure named {} already exists	Шкаф с именем {} уже существует
 An enclosure or panel item shows a tag other than the name of its device	Корпус или элемент компоновки показывает обозначение, отличное от имени своего устройства
 An escape route has at least two points	У эвакуационного пути должно быть не менее двух точек
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Ширина эвакуационного пути от {} до {} mm; более широкий путь — это открытая зона или несколько путей
@@ -230,6 +231,7 @@ Buzzer	Зуммер
 Buzzer BZ (JIS)	Зуммер BZ (JIS)
 By cross-section (thickest first)	По сечению (сначала самые толстые)
 By device	По устройству
+By device tag	По обозначению устройства
 By position (top left first)	По положению (сначала левый верхний)
 By wire number	По номеру провода
 CH (Switzerland)	CH (Швейцария)
@@ -347,6 +349,7 @@ Colour of highlighted objects	Цвет выделенных объектов
 Colour of new objects being placed	Цвет новых объектов при размещении
 Colour of selected objects	Цвет выбранных объектов
 Column Segment is missing	Отсутствует столбец Segment
+Column by column	Столбец за столбцом
 Column of the main function	Столбец главной функции
 Column {} cannot be changed	Столбец {} нельзя изменить
 Commercial kitchen	Профессиональная кухня
@@ -593,6 +596,7 @@ Door leaf {} (front view)	Створка двери {} (вид спереди)
 Double socket outlet with PE	Двойная розетка с заземляющим контактом
 Downstream	Нижестоящий
 Downward shift of the connection point designations	Сдвиг обозначений точек подключения вниз
+Downwards	Вниз
 Drag chain	Кабельная цепь
 Drawing number	Номер чертежа
 Drill	Сверло
@@ -1917,6 +1921,7 @@ Round punch	Круглый пуансон
 Route {}	Трасса {}
 Route {} has no control point {}	У трассы {} нет опорной точки {}
 Routing list (3D)	Список прокладки (3D)
+Row by row	Ряд за рядом
 Row {} not found	Строка {} не найдена
 Row {}: no job	Строка {}: нет задания
 Row {}: unknown status {}	Строка {}: неизвестный статус {}
@@ -2463,6 +2468,8 @@ Timer relay coil, on-delay	Катушка реле времени, с задер
 Title block {} comes from standard {}, further down the list than {}	Основная надпись {} взята из стандарта {}, ниже по списку, чем {}
 Title blocks and report forms	Основные надписи и формы отчётов
 To order	Заказать
+To the left	Влево
+To the right	Вправо
 Tonne	Тонна
 Total length (m)	Общая длина (м)
 Total length (mm)	Общая длина (мм)
@@ -2552,6 +2559,7 @@ Unknown variable {}	Неизвестная переменная {}
 Unused connection points	Неиспользуемые точки подключения
 Upper limit of the setting range	Верхняя граница диапазона уставок
 Upstream	Вышестоящий
+Upwards	Вверх
 User defined	Пользовательский
 User symbols	Пользовательские символы
 Utilisation (%)	Загрузка (%)

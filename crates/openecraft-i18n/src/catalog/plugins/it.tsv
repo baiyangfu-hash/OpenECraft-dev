@@ -324,6 +324,7 @@ Diameter of the rod, mm (default 16)	Diametro dell'asta, mm (predefinito 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Direzione del gambo: left, right, up o down (predefinito: dai conduttori presenti)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Direzione dello sguardo in gradi, in senso orario sulla pianta: 0 guarda lungo x
 Distance between power and signal or fluid in mm	Distanza tra potenza e segnale o fluido in mm
+Distance downwards in mm	Distanza verso il basso in mm
 Distance from devices, rails and busbars in mm	Distanza da dispositivi, guide e sbarre in mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Distanza tra le file su un tetto piano o a terra in mm (0: senza ombre in inverno)
 Distance from the face in mm (rails: standoff height)	Distanza dalla faccia in mm (guide: altezza distanziali)
@@ -334,6 +335,7 @@ Distance of devices to cable ducts	Distanza dei dispositivi dalle canaline
 Distance of devices to the plate edge	Distanza dei dispositivi dal bordo della piastra
 Distance of the border from the paper edge in mm	Distanza della cornice dal bordo del foglio in mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Distanza dei punti del calcolo in mm; 0: secondo le dimensioni del locale
+Distance to the right in mm	Distanza verso destra in mm
 Distribute vertically (default horizontally)	Distribuisci verticalmente (predefinito orizzontalmente)
 Distributes symbols, texts and graphics evenly between the first and the last one	Distribuisce simboli, testi e grafica in modo uniforme tra il primo e l'ultimo
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Fattore di contemporaneità delle utenze (0: IEC 61439-1, tabella 101)
@@ -1803,5 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z del piede dell'
 {}: part {} is discontinued, successor {}	{}: l'articolo {} è fuori produzione, successore {}
 {}: the program to run is missing	{}: manca il programma da eseguire
 {}: {} is too large	{}: {} è troppo grande
-Distance to the right in mm	Distanza verso destra in mm
-Distance downwards in mm	Distanza verso il basso in mm

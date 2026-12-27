@@ -122,6 +122,7 @@ Ampere	Amper
 Ampere-hour meter	Amper-saat sayacı
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	{1} dosyası olmayan {0} istemcisinin bir kimliği (dosyalarda bu istemcinin {2} kimliği var)
 An address expected instead of {}	{} yerine bir adres bekleniyor
+An enclosure named {} already exists	{} adlı bir pano zaten var
 An enclosure or panel item shows a tag other than the name of its device	Bir pano veya pano öğesi cihazının adından farklı bir etiket gösteriyor
 An escape route has at least two points	Bir kaçış yolunun en az iki noktası vardır
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Bir kaçış yolu {} ila {} mm genişliğindedir; daha geniş olan bir panik önleme alanı veya birkaç yoldur
@@ -230,6 +231,7 @@ Buzzer	Buzzer
 Buzzer BZ (JIS)	Buzzer BZ (JIS)
 By cross-section (thickest first)	Kesite göre (önce en kalın)
 By device	Cihaza göre
+By device tag	Cihaz işaretine göre
 By position (top left first)	Konuma göre (önce sol üst)
 By wire number	Tel numarasına göre
 CH (Switzerland)	CH (İsviçre)
@@ -347,6 +349,7 @@ Colour of highlighted objects	Vurgulanan nesnelerin rengi
 Colour of new objects being placed	Yerleştirilen yeni nesnelerin rengi
 Colour of selected objects	Seçili nesnelerin rengi
 Column Segment is missing	Segment sütunu eksik
+Column by column	Sütun sütun
 Column of the main function	Ana işlevin sütunu
 Column {} cannot be changed	{} sütunu değiştirilemez
 Commercial kitchen	Ticari mutfak
@@ -593,6 +596,7 @@ Door leaf {} (front view)	Kapı kanadı {} (ön görünüm)
 Double socket outlet with PE	Topraklı çift priz
 Downstream	Alt kademe
 Downward shift of the connection point designations	Bağlantı noktası tanımlarının aşağı kaydırılması
+Downwards	Aşağıya
 Drag chain	Enerji zinciri
 Drawing number	Çizim numarası
 Drill	Matkap
@@ -1916,6 +1920,7 @@ Round punch	Yuvarlak zımba
 Route {}	Güzergah {}
 Route {} has no control point {}	{} güzergâhında {} numaralı ara nokta yok
 Routing list (3D)	Yönlendirme listesi (3D)
+Row by row	Satır satır
 Row {} not found	{} satırı bulunamadı
 Row {}: no job	Satır {}: iş emri yok
 Row {}: unknown status {}	Satır {}: bilinmeyen durum {}
@@ -2461,6 +2466,8 @@ Timer relay coil, on-delay	Zaman rölesi bobini, çekmede gecikmeli
 Title block {} comes from standard {}, further down the list than {}	Antet {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Title blocks and report forms	Antetler ve rapor formları
 To order	Sipariş edilecek
+To the left	Sola
+To the right	Sağa
 Tonne	Ton
 Total length (m)	Toplam uzunluk (m)
 Total length (mm)	Toplam uzunluk (mm)
@@ -2550,6 +2557,7 @@ Unknown variable {}	Bilinmeyen değişken {}
 Unused connection points	Kullanılmayan bağlantı noktaları
 Upper limit of the setting range	Ayar aralığının üst sınırı
 Upstream	Üst kademe
+Upwards	Yukarıya
 User defined	Kullanıcı tanımlı
 User symbols	Kullanıcı sembolleri
 Utilisation (%)	Kullanım oranı (%)

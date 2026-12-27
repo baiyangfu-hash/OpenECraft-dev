@@ -833,6 +833,8 @@ Devices of a channel	Apparaten van een kanaal
 Devices of the second channel; empty = like the first	Apparaten van het tweede kanaal; leeg = zoals het eerste
 Devices of {}	Apparaten van {}
 Devices placed on the page get its structure; their tags are shown without it.	Apparaten die op de pagina worden geplaatst, krijgen de structuur ervan; hun aanduidingen worden zonder die structuur getoond.
+Devices placed: {}	Apparaten geplaatst: {}
+Devices placed: {}, no room here for {}	Apparaten geplaatst: {}, hier geen plaats voor {}
 Devices to place	Te plaatsen apparaten
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	Apparaten waarvan de hoofdfunctie in het kader ligt, krijgen de hier ingestelde aanduidingen; lege aspecten worden geërfd van de pagina of een omsluitend kader.
 Devices, connections and terminals: filter, fill, find and replace, CSV	Apparaten, verbindingen en klemmen: filteren, vullen, zoeken en vervangen, CSV
@@ -1429,6 +1431,7 @@ Items copied: {}	Gekopieerde elementen: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Gekopieerde elementen: {} (weggelaten apparaten: {}, een apparaat wordt maar één keer geplaatst)
 Items cut: {}	Geknipte elementen: {}
 Items cut: {} (devices back to the devices to place: {})	Geknipte elementen: {} (apparaten terug bij de te plaatsen apparaten: {})
+Items numbered: {}	Genummerde elementen: {}
 Items on the layer	Elementen op de laag
 Items pasted: {}	Geplakte elementen: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Elementen met een verankering behouden die; de andere worden ten opzichte van de klik ingevoegd.
@@ -1510,6 +1513,8 @@ Left button	Linkerknop
 Left edges	Linkerranden
 Left leaf	Linkervleugel
 Left out when it is empty in every row	Weggelaten als ze in elke rij leeg is
+Legend number	Legendanummer
+Legend numbers	Legendanummers
 Legend plates (door devices)	Tekstplaatjes (deurapparaten)
 Length from the node to the device	Lengte van het knooppunt tot het apparaat
 Length inside an enclosure	Lengte in de behuizing
@@ -1670,6 +1675,7 @@ Mounted on	Gemonteerd op
 Mounting assistant: the panel items in mounting order with their place and part	Montageassistent: de elementen van de kastlay-out in montagevolgorde met hun plaats en artikel
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Montageafstand naast elkaar; artikelen voegen hun eigen afstand toe (Clearance left / right)
 Mounting height: {}	Montagehoogte: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montageplan – sleep apparaten, rails en goten om ze in de kast te verplaatsen; dubbelklik voor de eigenschappen
 Mounting planes	Montagevlakken
 Mounting plate: {} holes, {} cutouts	Montageplaat: {} boringen, {} uitsparingen
 Mounting system	Montagesysteem
@@ -1920,6 +1926,7 @@ Number cores	Aders nummeren
 Number devices	Apparaten nummeren
 Number of points	Aantal punten
 Number prefix	Nummervoorvoegsel
+Number the legend	Legenda nummeren
 Number wires	Draden nummeren
 Number within the section if the target is in the same section	Nummer binnen de sectie als het doel in dezelfde sectie ligt
 Numbering	Nummering
@@ -2185,6 +2192,7 @@ Place in the site plan	In de situatietekening plaatsen
 Place text	Tekst plaatsen
 Place the georeferenced point everything is measured from	Het gegeorefereerde punt plaatsen van waaruit alles wordt gemeten
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Het gegeorefereerde punt van de installatie in de situatietekening plaatsen; de coördinaten komen in het venster Gebouwen, elk punt wordt ervandaan gemeten
+Place {} devices in a row	Plaats {} apparaten op een rij
 Placed	Geplaatst
 Placed by hand	Handmatig geplaatst
 Placed by hand; choosing a side places them anew.	Handmatig geplaatst; een kant kiezen plaatst ze opnieuw.
@@ -2201,8 +2209,10 @@ Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	
 Placement schemes	Plaatsingsschema's
 Placements: {} of {} checked	Plaatsingen: {} van {} aangevinkt
 Places	Plaatsen
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Plaatst alle apparaten in de lijst in één keer, elk naast het vorige. Ctrl+klik of Shift+klik in de lijst kiest er enkele.
 Placing symbols	Symbolen plaatsen
 Placing {}	{} plaatsen
+Placing {} devices in a row	{} apparaten op een rij plaatsen
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Apparaten in het eenlijnschema plannen, het schema genereren en beide synchroon houden
 Plant layout	Installatielay-out
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Installatielay-out, tracénetwerk, veldkabelplanning, potentiaalvereffening en kabeltoebehoren
@@ -2403,6 +2413,7 @@ Remove the folder from the database	De map uit de database verwijderen
 Remove the language (its translations stay in the dictionary)	De taal verwijderen (de vertalingen blijven in het woordenboek)
 Remove the macro box (its items stay)	Het macrokader verwijderen (de elementen ervan blijven)
 Remove the mounting plane with everything mounted on it	Het montagevlak verwijderen met alles wat erop gemonteerd is
+Remove the numbers	Nummers verwijderen
 Remove the value	Waarde verwijderen
 Remove the {} messages no longer reported	De {} niet meer gemelde meldingen verwijderen
 Remove unused	Ongebruikte verwijderen
@@ -2566,6 +2577,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	Loopt door {} punten
 SVG drawing	SVG-tekening
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Veiligheidsfuncties volgens ISO 13849-1: elk subsysteem (ingang, logica, uitgang) met de apparaten van een kanaal, de categorie, de diagnostische dekkingsgraad en het aantal schakelcycli per jaar. Apparaten tellen mee met PL / PFHd, MTTFd of B10d van hun artikelen.
+Same number for the same part	Hetzelfde nummer voor hetzelfde artikel
 Save a selection under this name with another variant to add one.	Sla een selectie op onder deze naam met een andere variant om er een toe te voegen.
 Save access	Toegang opslaan
 Save and release	Opslaan en vrijgeven
@@ -2881,6 +2893,7 @@ Start byte	Startbyte
 Start of a move: Keep connections the other way round	Begin van een verplaatsing: Verbindingen behouden omgekeerd
 Start of the arc	Begin van de boog
 Start point	Beginpunt
+Start value	Startwaarde
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Start de simulatie van het project in rust, nogmaals beëindigt deze; zolang de simulatie loopt, kunnen de pagina's niet worden bewerkt
 Station	Station
 Stations and racks	Stations en racks
@@ -3577,6 +3590,7 @@ changed in the library	gewijzigd in de bibliotheek
 computed	berekend
 connection point	aansluitpunt
 connection point (generated)	aansluitpunt (gegenereerd)
+counted	geteld
 current	actueel
 description	beschrijving
 device centre	midden van het apparaat

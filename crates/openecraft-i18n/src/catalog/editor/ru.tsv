@@ -832,6 +832,8 @@ Devices of a channel	Устройства канала
 Devices of the second channel; empty = like the first	Устройства второго канала; пусто = как у первого
 Devices of {}	Устройства {}
 Devices placed on the page get its structure; their tags are shown without it.	Устройства, размещённые на листе, получают его структуру; их обозначения показываются без неё.
+Devices placed: {}	Размещено устройств: {}
+Devices placed: {}, no room here for {}	Размещено устройств: {}, здесь нет места для {}
 Devices to place	Устройства для размещения
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	Устройства, главная функция которых находится в рамке, получают заданные здесь идентификаторы; пустые аспекты наследуются от листа или охватывающей рамки.
 Devices, connections and terminals: filter, fill, find and replace, CSV	Устройства, соединения и клеммы: фильтр, заполнение, поиск и замена, CSV
@@ -1428,6 +1430,7 @@ Items copied: {}	Скопировано элементов: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Скопировано элементов: {} (пропущено устройств: {}, устройство размещается только один раз)
 Items cut: {}	Вырезано элементов: {}
 Items cut: {} (devices back to the devices to place: {})	Вырезано элементов: {} (устройств возвращено в устройства для размещения: {})
+Items numbered: {}	Пронумеровано элементов: {}
 Items on the layer	Объекты на слое
 Items pasted: {}	Вставлено элементов: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Элементы с привязкой сохраняют её; остальные вставляются относительно точки щелчка.
@@ -1509,6 +1512,8 @@ Left button	Левая кнопка
 Left edges	По левому краю
 Left leaf	Левая створка
 Left out when it is empty in every row	Опускается, если пуст во всех строках
+Legend number	Номер легенды
+Legend numbers	Номера легенды
 Legend plates (door devices)	Шильдики (устройства на двери)
 Length from the node to the device	Длина от узла до устройства
 Length inside an enclosure	Длина внутри корпуса
@@ -1669,6 +1674,7 @@ Mounted on	Установлено на
 Mounting assistant: the panel items in mounting order with their place and part	Помощник монтажа: элементы компоновки в порядке монтажа с местом и изделием
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Монтажный зазор при установке рядом; изделия добавляют свой (Clearance left / right)
 Mounting height: {}	Высота монтажа: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Монтажный план – перетаскивайте устройства, рейки и каналы, чтобы переместить их в шкафу; двойной щелчок показывает свойства
 Mounting planes	Монтажные плоскости
 Mounting plate: {} holes, {} cutouts	Монтажная панель: отверстий – {}, вырезов – {}
 Mounting system	Монтажная система
@@ -1919,6 +1925,7 @@ Number cores	Нумеровать жилы
 Number devices	Пронумеровать устройства
 Number of points	Количество точек
 Number prefix	Префикс номера
+Number the legend	Пронумеровать легенду
 Number wires	Нумеровать провода
 Number within the section if the target is in the same section	Номер в разделе, если цель в том же разделе
 Numbering	Нумерация
@@ -2184,6 +2191,7 @@ Place in the site plan	Разместить на генплане
 Place text	Разместить текст
 Place the georeferenced point everything is measured from	Разместить геопривязанную точку, от которой всё измеряется
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Разместить геопривязанную точку установки на генплане; её координаты вводятся на панели Здания, каждая точка измеряется от неё
+Place {} devices in a row	Разместить {} устройств в ряд
 Placed	Размещено
 Placed by hand	Размещено вручную
 Placed by hand; choosing a side places them anew.	Размещены вручную; выбор стороны размещает их заново.
@@ -2200,8 +2208,10 @@ Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	
 Placement schemes	Схемы размещения
 Placements: {} of {} checked	Размещения: отмечено {} из {}
 Places	Места
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Размещает сразу все устройства списка, каждое рядом с предыдущим. Ctrl+щелчок или Shift+щелчок в списке выбирает некоторые из них.
 Placing symbols	Размещение символов
 Placing {}	Размещение {}
+Placing {} devices in a row	Размещение {} устройств в ряд
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Планирование устройств на однолинейной схеме, создание схемы и их синхронизация
 Plant layout	План установки
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	План установки, сеть трасс, планирование полевых кабелей, уравнивание потенциалов и кабельные принадлежности
@@ -2402,6 +2412,7 @@ Remove the folder from the database	Удалить папку из базы да
 Remove the language (its translations stay in the dictionary)	Удалить язык (его переводы остаются в словаре)
 Remove the macro box (its items stay)	Удалить рамку макроса (её элементы остаются)
 Remove the mounting plane with everything mounted on it	Удалить монтажную плоскость со всем, что на ней смонтировано
+Remove the numbers	Удалить номера
 Remove the value	Удалить значение
 Remove the {} messages no longer reported	Удалить сообщения, которые больше не выдаются ({})
 Remove unused	Удалить неиспользуемые
@@ -2565,6 +2576,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	Точек кривой: {}
 SVG drawing	Чертёж SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Функции безопасности по ISO 13849-1: каждая подсистема (вход, логика, выход) с устройствами канала, его категорией, охватом диагностики и числом срабатываний в год. Устройства учитываются с PL / PFHd, MTTFd или B10d их изделий.
+Same number for the same part	Одинаковый номер для одного изделия
 Save a selection under this name with another variant to add one.	Сохраните выделенное под этим именем с другим вариантом, чтобы добавить вариант.
 Save access	Сохранить доступ
 Save and release	Сохранить и снять блокировку
@@ -2880,6 +2892,7 @@ Start byte	Начальный байт
 Start of a move: Keep connections the other way round	Начало перемещения: «Сохранять соединения» наоборот
 Start of the arc	Начало дуги
 Start point	Начальная точка
+Start value	Начальное значение
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Запускает симуляцию проекта из состояния покоя, повторный вызов завершает её; пока она идёт, листы нельзя редактировать
 Station	Станция
 Stations and racks	Станции и стойки
@@ -3576,6 +3589,7 @@ changed in the library	изменён в библиотеке
 computed	вычислено
 connection point	точка подключения
 connection point (generated)	точка подключения (создана)
+counted	по счёту
 current	актуален
 description	описание
 device centre	центр устройства
