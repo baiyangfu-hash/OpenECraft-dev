@@ -718,6 +718,8 @@ impl DerivedRows {
                     Value::Bool(c.route_traced),
                     text_value(c.kind()),
                     text_value(c.administration()),
+                    text_value(&c.part),
+                    measured(c.length, UnitGroup::Length, "m"),
                 ]);
                 (values, crate::reports::connection_target(prj, c))
             })

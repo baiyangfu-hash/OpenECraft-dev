@@ -6,6 +6,8 @@ use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::session::Session;
 use super::{edit_copy, keep_refusal, show_refusal, stale_list};
+use openecraft_core::conndef;
+use openecraft_core::model::ConnDef;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::potentials::{self, ColorCode, ConnectionClass, Palette, PotentialDef, PotentialKind, Preset, Source, WireProps};
 use egui::{Color32, RichText};
@@ -99,6 +101,19 @@ pub fn class_field(ui: &mut egui::Ui, value: &mut String, classes: &[ConnectionC
     })
     .response
     .on_hover_text(tr("Colour, cross-section and wire type where the wire has none (Connections › Connection classes)"));
+    ui.end_row();
+}
+
+/// The wire type, the part and the length a definition point gives its connection.
+pub fn wire_data_fields(ui: &mut egui::Ui, cd: &mut ConnDef) {
+    ui.label(tr("Wire type"));
+    ui.add(egui::TextEdit::singleline(&mut cd.wire_type).hint_text("H07V-K"));
+    ui.end_row();
+    ui.label(tr("Part"));
+    ui.text_edit_singleline(&mut cd.part).on_hover_text(tr("Part number of the wire"));
+    ui.end_row();
+    ui.label(tr("Length"));
+    ui.add(egui::DragValue::new(&mut cd.length).speed(0.1).range(0.0..=conndef::MAX_LENGTH).max_decimals(3).suffix(" m")).on_hover_text(tr("Length of the connection in metres (0: not set)"));
     ui.end_row();
 }
 

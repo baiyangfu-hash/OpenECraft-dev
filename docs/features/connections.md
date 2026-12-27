@@ -201,6 +201,13 @@ typed in the properties go onto all of them, and *Align* and *Distribute* slide 
 The commands `place_definition_points` (a line of two `points`) and
 `update_definition_points` (`ids` and the values) do the same.
 
+A definition point also sets the **wire type**, the **part** (the part number of the wire) and the **length** in
+metres of its connection. The wire type goes onto the wires like the colour; the part and the length are read from
+the point. The length counts for one connection: on wires that several connections share it is not used, and the
+lists leave the length empty. The commands that place or change definition points and `update_connections` take
+`wire_type`, `part` and `length`; `list_connections` and the report formats `connection.wire_type`,
+`connection.part` and `connection.length` give them.
+
 ## Connection symbols: T-junctions, corners, crossings and bridges
 
 Three devices on one potential can be wired as A–B and A–C or as A–B and B–C; the
