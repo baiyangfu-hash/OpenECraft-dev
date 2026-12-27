@@ -172,6 +172,8 @@ pub struct Session {
     pub company_plugins: Option<PathBuf>,
     /// The plugins the editor keeps, with the answers for them: no agent writes it.
     pub editor_plugins: Option<PathBuf>,
+    /// The name the client of the MCP server gave itself.
+    pub agent: Option<String>,
     /// Where the changes of `edit` come from; the MCP server sets `Mcp`.
     pub origin: openecraft_core::engine::Origin,
     /// The running simulation of the open project (`simulation_step`).
@@ -285,6 +287,7 @@ impl Session {
             trusted_plugins: None,
             company_plugins: None,
             editor_plugins: None,
+            agent: None,
             origin: openecraft_core::engine::Origin::Cli,
             simulation: None,
             parts_index: RefCell::new(None),
@@ -341,6 +344,7 @@ impl Session {
         run.mcp_branch = self.mcp_branch.clone();
         run.origin = self.origin;
         run.overwrite_changed = self.overwrite_changed;
+        run.agent = self.agent.clone();
         run
     }
 
@@ -449,7 +453,15 @@ impl Session {
             if let Some(reason) = openecraft_api::removal::ask(self.plugins.removal_checks(), h.committed(), &next).refused {
                 return Err(reason);
             }
-            let ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
+            let mut ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
+            use openecraft_core::signoff::Way;
+            let finding = |p: &Project, key: &str| self.plugins.finding(p, key);
+            let ask = self.plugins.ask(&finding);
+            let way = if matches!(command, "branch_merge" | "replay_conflicts") { Way::TakeOver } else { Way::Step };
+            // The branch takes over what stands in the project already.
+            if command != openecraft_core::collab::held::BRANCH_UPDATE {
+                openecraft_core::signoff::settle_step(h, &mut next, &mut ops, origin, None, ask, way)?;
+            }
             // The ops are all that differs from the committed project.
             let done = ops.is_empty() || with_origin(h, origin, |h| {
                 h.set_known(true);
@@ -564,6 +576,7 @@ impl Session {
             }
             None => self.history = Some(History::new(&prj)),
         }
+        self.name_program();
         // Opening is no step of the history.
         self.historied = self.last_step();
         if let Some(h) = &mut self.history {
@@ -902,13 +915,46 @@ impl Session {
         Ok(())
     }
 
-    /// An agent kept on a branch writes projects only to new files: the one at `path` is another project, or the one the
-    /// branch belongs to.
+    /// Whether a project may be written to `path`. An AI agent writes over no file but that of the project it has open from
+    /// there, as it is there: another one, or an older state, would bring back what a person changed since (a signature taken
+    /// away, a policy), which no step shows. Kept on a branch it writes to new files only.
     pub fn may_replace(&self, path: &Path) -> Result<(), String> {
-        match self.mcp_branch.as_ref().filter(|_| path.exists()) {
-            Some(branch) => Err(crate::mcp::only_branch(branch)),
-            None => Ok(()),
+        if !path.exists() {
+            return Ok(());
         }
+        if let Some(branch) = &self.mcp_branch {
+            return Err(crate::mcp::only_branch(branch));
+        }
+        if self.origin != engine::Origin::Mcp {
+            return Ok(());
+        }
+        let refused = |text: String| Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, text));
+        if !self.path.as_deref().is_some_and(|own| same_file(own, path)) {
+            return refused(tr_fmt!("{} exists already, and an AI agent writes over no other project: open that project again, choose a new file or use copy_project for a backup", path.display()));
+        }
+        // Whether the file is as it was read is looked at by the save itself (`seen_file::write`).
+        Ok(())
+    }
+
+    /// Whether an AI agent may write `prj` over what another program has written to its file `path`: not when that would complete
+    /// or bring back what stays with a person, or change check settings, which no step of the agent shows.
+    fn may_overwrite(&self, path: &Path, theirs: &[u8], prj: &Project) -> Result<(), String> {
+        let (before, _) = openecraft_core::archive::read_project(theirs)?;
+        let mut after = prj.clone();
+        let judged = openecraft_core::signoff::settle_file(&before, &mut after, &self.program_name(), "");
+        if judged.is_ok() && after == *prj {
+            return Ok(());
+        }
+        let text = tr_fmt!("{} was changed by another program, also in sign-offs or check settings, and an AI agent does not write over these: save the project as another file or open it again", path.display());
+        Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, judged.err().map_or(text.clone(), |why| format!("{text}. {why}"))))
+    }
+
+    /// [`Session::may_replace`] for a project that is not the open one: an agent writes it to a new file only.
+    pub fn may_replace_other(&self, path: &Path) -> Result<(), String> {
+        if self.origin == engine::Origin::Mcp && path.exists() {
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr_fmt!("{} exists already, and an AI agent writes over no other project: open that project again, choose a new file or use copy_project for a backup", path.display())));
+        }
+        Ok(())
     }
 
     /// Saves to `path`, or to the file of the project. Returns the file.
@@ -918,6 +964,10 @@ impl Session {
         }
         if let Some(on) = &self.branch {
             return Err(tr_fmt!("The branch {} is saved by itself; switch back to the project to save it", on.branch.branch.name));
+        }
+        // Files written beside the program that has the other folder open would be another program's to it.
+        if let Some(other) = path.filter(|p| self.hosted_by_another(Path::new(p))) {
+            return Err(tr_fmt!("{} is open in another program: close it there or choose another place", other));
         }
         if let Some(path) = path.map(Path::new).or(self.path.as_deref()) {
             self.may_replace(path)?;
@@ -931,10 +981,6 @@ impl Session {
     }
 
     fn save_as(&mut self, path: Option<&str>) -> Result<PathBuf, String> {
-        // Files written beside the program that has the other folder open would be another program's to it.
-        if let Some(other) = path.filter(|p| self.hosted_by_another(Path::new(p))) {
-            return Err(tr_fmt!("{} is open in another program: close it there or choose another place", other));
-        }
         self.forget_parts_index();
         if self.host.is_some() {
             let own = self.path.clone().ok_or_else(no_project)?;
@@ -1064,7 +1110,10 @@ impl Session {
             return Ok(path);
         }
         if !is_split_index(&path) {
-            let written = seen_file::write(&path, prj.checked_json()?.as_bytes(), self.seen_file.as_ref(), self.overwrite_changed, || Ok(())).map_err(|e| self.not_saved(e))?;
+            let agent = self.origin == engine::Origin::Mcp;
+            let judge = |theirs: &[u8]| if agent { self.may_overwrite(&path, theirs, prj) } else { Ok(()) };
+            let overwrite: Option<seen_file::Judge> = if self.overwrite_changed { Some(&judge) } else { None };
+            let written = seen_file::write_judged(&path, prj.checked_json()?.as_bytes(), self.seen_file.as_ref(), overwrite, || Ok(())).map_err(|e| self.not_saved(e))?;
             self.warnings.extend(written.note());
             self.seen_file = Some(written.seen);
             self.written(synced);
@@ -1915,6 +1964,29 @@ impl Session {
         ran.map_err(|e| openecraft_api::handler_error(&answer.cause.plugin, e))
     }
 
+    /// The name of this program in the record of what programs change.
+    pub fn program_name(&self) -> String {
+        match (&self.agent, self.origin) {
+            (Some(agent), openecraft_core::engine::Origin::Mcp) => format!("MCP ({agent})"),
+            (None, openecraft_core::engine::Origin::Mcp) => "MCP".into(),
+            _ => format!("command line ({})", self.author_name()),
+        }
+    }
+
+    /// Names who makes the steps from now on in the record of changed check settings: the agent of the MCP server, else the
+    /// command line with its author.
+    pub fn name_program(&mut self) {
+        let name = self.program_name();
+        // Read for a person at a terminal alone, who may release.
+        let outside = match (self.plugins.ask_sign_off, self.folder(), &self.project) {
+            (Some(_), Some(dir), Some(prj)) => openecraft_core::store::history::schemes_changed_outside(&openecraft_core::fsys::Native, &dir, prj, false),
+            _ => Vec::new(),
+        };
+        if let Some(h) = &mut self.history {
+            h.program = openecraft_core::history::Program { name, person: openecraft_session::session::default_author(), today: self.plugins.today, outside };
+        }
+    }
+
     /// Keeps as many undo steps as the setting asks for now (`settings::UNDO_STEPS`):
     /// after a write of a settings file. A new step reads it by itself
     /// (`History::limit_by`); undo and redo never drop a step.
@@ -1950,6 +2022,7 @@ impl Session {
     fn undo_step(&mut self, rest: bool) -> Result<bool, String> {
         let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) else { return Err(no_project()) };
         let can = h.can_undo();
+        may_move(self.origin, h.next_undo().map(openecraft_core::engine::Txn::inverse).as_ref(), prj)?;
         let refused = if rest { h.undo_rest(prj) } else { h.undo(prj) };
         self.write_folder();
         refused.map_or(Ok(can), Err).and_then(|can| self.host_refused().map(|()| can))
@@ -1958,10 +2031,19 @@ impl Session {
     pub fn redo(&mut self) -> Result<bool, String> {
         let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) else { return Err(no_project()) };
         let can = h.can_redo();
+        may_move(self.origin, h.next_redo(), prj)?;
         let refused = h.redo(prj);
         self.write_folder();
         refused.map_or(Ok(can), Err).and_then(|can| self.host_refused().map(|()| can))
     }
+}
+
+/// Whether a program may undo or do again the step `txn`: not one that brings back or removes a sign-off.
+fn may_move(origin: openecraft_core::engine::Origin, txn: Option<&openecraft_core::engine::Txn>, prj: &Project) -> Result<(), String> {
+    use openecraft_core::engine::Origin;
+    let Some(txn) = txn.filter(|_| origin == Origin::Mcp) else { return Ok(()) };
+    let own = matches!(txn.origin, Origin::Mcp | Origin::Plugin);
+    openecraft_core::signoff::moved(prj, &txn.ops, own).map_or(Ok(()), Err)
 }
 
 impl Drop for Session {

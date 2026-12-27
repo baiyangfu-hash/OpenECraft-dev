@@ -61,6 +61,7 @@ pub mod search;
 pub mod seen_file;
 pub mod page_tree;
 pub mod share;
+pub mod signoff;
 pub mod sample;
 pub mod simulation;
 pub mod singleline;

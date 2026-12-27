@@ -83,6 +83,15 @@ fn changed(path: &Path) -> String {
 /// user chose the file to be written over. A file rewritten in a newer format is kept (D-R5). `before` runs once the file
 /// may be written and before it is.
 pub fn write(path: &Path, content: &[u8], seen: Option<&SeenFile>, overwrite: bool, before: impl FnOnce() -> Result<(), String>) -> Result<Written, String> {
+    let any: Judge = &|_| Ok(());
+    write_judged(path, content, seen, overwrite.then_some(any), before)
+}
+
+/// Whether what another program wrote may be written over: its content, and why not.
+pub type Judge<'a> = &'a dyn Fn(&[u8]) -> Result<(), String>;
+
+/// [`write`] that asks `overwrite` before it writes over what another program wrote.
+pub fn write_judged(path: &Path, content: &[u8], seen: Option<&SeenFile>, overwrite: Option<Judge>, before: impl FnOnce() -> Result<(), String>) -> Result<Written, String> {
     let cannot = |e: &std::io::Error| tr_fmt!("Cannot write {}: {}", path.display(), io_error(e));
     let seen = seen.filter(|seen| seen.is_for(path));
     let first = match look(path) {
@@ -94,7 +103,7 @@ pub fn write(path: &Path, content: &[u8], seen: Option<&SeenFile>, overwrite: bo
         archive::refuse_newer_file(now)?;
     }
     let others = |now: &Option<Vec<u8>>| seen.is_some_and(|seen| now.as_ref().is_some_and(|now| now != content && hash(now) != seen.hash));
-    if others(&first) && !overwrite {
+    if others(&first) && overwrite.is_none() {
         return Err(changed(path));
     }
     before()?;
@@ -110,8 +119,11 @@ pub fn write(path: &Path, content: &[u8], seen: Option<&SeenFile>, overwrite: bo
         if !others(&now) {
             return Ok(());
         }
-        if !overwrite {
-            refused = Some(changed(target));
+        // Judging takes a while: it holds for the content judged.
+        let theirs = now.as_deref().unwrap_or_default();
+        let judged = overwrite.map_or_else(|| Err(changed(target)), |judge| judge(theirs));
+        if let Err(why) = judged.and_then(|()| if look(target).is_ok_and(|again| again == now) { Ok(()) } else { Err(changed(target)) }) {
+            refused = Some(why);
             return Err(std::io::ErrorKind::Other.into());
         }
         kept = Some(fsys::keep_replaced(target, now.as_deref().unwrap_or_default())?);
