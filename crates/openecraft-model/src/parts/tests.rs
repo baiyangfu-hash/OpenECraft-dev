@@ -487,3 +487,24 @@ fn a_price_of_a_sparse_variant_keeps_its_currency() {
     let part = find_part(&prj, None, "T.K-A").unwrap();
     assert_eq!((part.price_in("EUR").map(|p| p.price), part.price_in("USD").map(|p| p.price)), (Some(5.0), Some(9.0)));
 }
+
+/// Roadmap 4.4: the properties of a device and its parts have the chosen currency; without a price of every part
+/// in it there is no total.
+#[test]
+fn the_price_properties_are_in_the_chosen_currency_or_empty() {
+    use crate::properties::{get, Object};
+    let mut prj = Project::default();
+    for (number, price) in [("A", 5.0), ("B", 7.0)] {
+        prj.parts.push(Part { number: number.into(), price, ..Default::default() });
+        add_to_device(&mut prj, &PartsDb::default(), "-K1", number, 2);
+    }
+    prj.parts[0].prices.insert("CHF".into(), ListPrice { price: 60.0, price_unit: 10 });
+    let device = Object::Device("-K1".into());
+    let part = |prj: &Project, n: &str, key: &str| get(prj, &Object::Part(n.into()), key);
+    assert_eq!(get(&prj, &device, "device.price"), "24");
+    prj.info.properties.insert(crate::settings::PART_CURRENCY.into(), "CHF".into());
+    assert_eq!((part(&prj, "A", "part.price").as_str(), part(&prj, "A", "part.price_unit").as_str(), part(&prj, "B", "part.price").as_str()), ("60", "10", ""));
+    assert_eq!(get(&prj, &device, "device.price"), "", "B has no price in it");
+    prj.parts[1].prices.insert("CHF".into(), ListPrice { price: 1.0, price_unit: 1 });
+    assert_eq!(get(&prj, &device, "device.price"), "14");
+}

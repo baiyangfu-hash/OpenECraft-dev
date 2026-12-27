@@ -39,7 +39,7 @@ pub enum Area {
     /// The project without its pages and sections, without what only presents it (info, the forms but
     /// the plot frames and the default frame, General's and those of the standards, report blocks, revisions, review, baselines, workflow,
     /// templates, layers, subprojects, imported sources, check settings) and without the counter of new
-    /// ids: [`Reader::view`] gives these empty. The plot frames stay: they place the cross references.
+    /// ids: [`Reader::view`] gives these empty, but for the currency of the part prices. The plot frames stay: they place the cross references.
     Rest,
     /// `Analysis::netlist`.
     Netlist,
@@ -89,6 +89,7 @@ fn rest(prj: &Project) -> Project {
     r.comparison_schemes.clear();
     r.collected_files.clear();
     r.info = Default::default();
+    keep_currency(&mut r, prj);
     // The frames give the columns of a cross reference (`frame::reference`).
     r.forms = crate::model::forms::Forms { frames: std::mem::take(&mut r.forms.frames), default_frame: std::mem::take(&mut r.forms.default_frame), ..Default::default() };
     // The standards hold items of the kinds left out here too.
@@ -108,6 +109,14 @@ fn rest(prj: &Project) -> Project {
     r.revision_marking = Default::default();
     r.next_id = 0;
     r
+}
+
+/// Gives `view` the currency `prj` shows its prices in: a view without it would show each part's own.
+fn keep_currency(view: &mut Project, prj: &Project) {
+    let currency = crate::parts::currency(prj);
+    if !currency.is_empty() {
+        view.info.properties.insert(crate::settings::PART_CURRENCY.into(), currency);
+    }
 }
 
 /// What a report that declares its reads gets: the project and its analysis, with the reads recorded.
@@ -200,10 +209,7 @@ impl<'a> Reader<'a> {
                 Area::Parts => {
                     view.parts = self.prj.parts.clone();
                     view.languages.source.clone_from(&self.prj.languages.source);
-                    let currency = crate::parts::currency(self.prj);
-                    if !currency.is_empty() {
-                        view.info.properties.insert(crate::settings::PART_CURRENCY.into(), currency);
-                    }
+                    keep_currency(&mut view, self.prj);
                 }
                 Area::Pages => (view.pages, view.sections, view.page_types) = (self.prj.pages.clone(), self.prj.sections.clone(), self.prj.page_types.clone()),
                 Area::Forms => (view.forms, view.standards) = (self.prj.forms.clone(), self.prj.standards.clone()),
