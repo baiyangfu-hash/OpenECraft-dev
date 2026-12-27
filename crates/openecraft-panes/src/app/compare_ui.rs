@@ -77,9 +77,15 @@ impl CompareUi {
 
     /// Compares with a kept version of local changes of a shared project, or another state of this one: by id.
     pub fn set_kept(&mut self, name: String, prj: Project) {
+        self.set_state(name, prj);
+        self.open = true;
+    }
+
+    /// Compares with another state of this project, such as a revision: by id, also when a scheme was chosen for the
+    /// project compared with before.
+    pub fn set_state(&mut self, name: String, prj: Project) {
         self.scheme = None;
         self.set_source(name, prj);
-        self.open = true;
     }
 
     pub fn set_source(&mut self, name: String, prj: Project) {
@@ -188,6 +194,11 @@ impl CompareUi {
     /// The comparison was stopped (empty) or failed (the error).
     pub fn stopped(&self) -> Option<&str> {
         self.stopped.as_ref().map(|(_, e)| e.as_str())
+    }
+
+    /// The comparison ended early with something found: the rows are not all there are.
+    pub fn incomplete(&self) -> bool {
+        self.stopped.is_some() && !(self.changes.is_empty() && self.diffs.is_empty())
     }
 
     /// Starts a stopped comparison again at the next update.
@@ -513,7 +524,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
             });
         }
         let current = st.diff_rev == session.history.rev && st.progress().is_none();
-        let by_scheme = st.scheme.is_some();
+        let (by_scheme, incomplete) = (st.scheme.is_some(), st.incomplete());
         if by_scheme && current {
             let paired: Vec<String> = st.paired.iter().map(|(object, n)| format!("{} {n}", tr(object))).collect();
             ui.weak(tr_fmt!("Paired objects: {}", paired.join(", ")));
@@ -542,6 +553,9 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
         openecraft_ui::ui_kit::card(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 openecraft_ui::ui_kit::card_header(ui, &tr_fmt!("{} differences to {}", rows.len(), name));
+                if incomplete {
+                    ui.colored_label(crate::style::error(), tr("The list is not complete."));
+                }
                 if by_scheme {
                     return;
                 }
@@ -625,7 +639,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
     if let Some((name, i)) = source {
         // The project the revision keeps, otherwise its pages in the project of now.
         let prj = compare::at_revision(&session.prj, i).map(|p| (*p).clone()).unwrap_or_default();
-        st.set_source(name, prj);
+        st.set_state(name, prj);
     }
     if let Some(name) = scheme {
         st.set_scheme(name);

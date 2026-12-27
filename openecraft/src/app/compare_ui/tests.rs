@@ -328,8 +328,35 @@ fn projects_without_a_common_history_are_compared_by_a_scheme_and_nothing_is_tak
     assert!(compare_step(&mut session, &mut st, Step::TakeOver(rev, Vec::new())).is_err());
     assert_eq!(project(&session), before);
     // Another state of this project is compared by id again.
-    st.set_kept("kept".into(), other);
+    st.set_kept("kept".into(), other.clone());
     assert_eq!(st.scheme(), None);
+    // So is a revision, which does not open the pane.
+    st.set_scheme(Some("standard".into()));
+    st.open = false;
+    st.set_state("Revision A".into(), other);
+    assert_eq!((st.scheme(), st.open), (None, false));
+}
+
+#[test]
+fn a_key_that_fails_for_a_later_kind_leaves_a_list_told_to_be_incomplete() {
+    use openecraft_core::model::comparison::{Compared, ComparisonScheme};
+    let (mut prj, other) = (unrelated(3), unrelated(7));
+    prj.pages[0].description = "Rebuilt".into();
+    let mut scheme = ComparisonScheme { name: "Fails".into(), ..ComparisonScheme::standard() };
+    scheme.kinds.iter_mut().find(|r| r.kind == Compared::Device).unwrap().keys[0].format = "1 / 0".into();
+    prj.comparison_schemes.push(scheme);
+    let mut session = Session::new(prj, None);
+    let mut st = CompareUi::default();
+    st.set_source("other".into(), other);
+    st.set_scheme(Some("Fails".into()));
+    frame(&mut session, &mut st);
+    assert!(st.stopped().is_some_and(|e| e.contains("1 / 0")), "{:?}", st.stopped());
+    assert!(st.changes.iter().any(|c| c.object == "Page" && c.new == "Rebuilt"), "the pages were compared before");
+    assert!(st.incomplete());
+    st.set_scheme(Some("standard".into()));
+    assert!(!st.incomplete());
+    frame(&mut session, &mut st);
+    assert_eq!((st.incomplete(), st.stopped()), (false, None));
 }
 
 #[test]
@@ -367,9 +394,13 @@ fn an_object_only_the_other_project_has_leads_to_no_page_by_a_scheme() {
     let (a, mut b) = (unrelated(3), unrelated(7));
     let page = b.pages[0].id;
     b.pages[0].name = "Only there".into();
-    let changes = openecraft_core::compare::changes::changes(&b, &a);
+    b.pages[1].description = "Rebuilt".into();
+    let changes = openecraft_core::compare::matching::matched(&b, &a, &openecraft_core::model::comparison::ComparisonScheme::standard()).unwrap().changes;
     let removed = changes.iter().find(|c| c.object == "Page" && c.kind == Kind::Removed && c.id == Some(page)).unwrap();
     assert_eq!((page_of(removed, true), page_of(removed, false)), (None, Some(page)));
     let added = changes.iter().find(|c| c.object == "Page" && c.kind == Kind::Added).unwrap();
-    assert_eq!(page_of(added, true), added.id);
+    assert_eq!((page_of(added, true), added.id), (Some(a.pages[0].id), Some(a.pages[0].id)));
+    // A page both have leads to that of the open project.
+    let changed = changes.iter().find(|c| c.object == "Page" && c.kind == Kind::Changed && c.old == "Rebuilt").unwrap();
+    assert_eq!(page_of(changed, true), Some(a.pages[1].id));
 }
