@@ -466,6 +466,19 @@ gibt die Seite an den Mauszeiger zurück; F9 zeigt oder verbirgt den Cursor. Die
 bleiben bei einem Textfeld, das die Tastatur hat; sie lassen sich unter *Datei ›
 Einstellungen › Tasten und Gesten* ändern.
 
+Sind mehrere Symbole ausgewählt, listet der Bereich *Eigenschaften* die Eigenschaften, die
+ihre Betriebsmittel und ihre Funktionen gemeinsam haben. Ein gemeinsamer Wert wird gezeigt,
+*(mehrere)* steht, wo sie sich unterscheiden, und eine Eingabe gilt als ein Schritt für alle
+oder, wenn eines sie ablehnt, für keines. *Start › Suchen › Gleichen Typ auswählen* erweitert
+die Auswahl um die gleichen Symbole, Leitungen, Texte oder Formen der Seite. Befehl:
+`set_properties` mit `objects`.
+
+*Einfügen* macht aus den kopierten Betriebsmitteln neue mit den nächsten freien Kennzeichen.
+*Einfügen und Kennzeichen behalten* (`Umschalt+V`) lässt die Kennzeichen, wie sie sind: Die
+Funktionen gehören zum Betriebsmittel mit demselben Kennzeichen, eine weitere Hauptfunktion
+als Hilfsfunktion; Kabel erhalten in beiden Fällen eigene Kennzeichen. Befehl: `copy_items`
+mit `tags` und `to_page`.
+
 ## Texte
 
 Freie Texte mit Drehung (0 … 359°, z. B. aufwärts lesend entlang einer
@@ -727,11 +740,21 @@ für Groß-/Kleinschreibung und ganze Wörter, springt zu den Treffern und erset
 freien Texten, Funktionstexten und Beschreibungen
 (freigegebene Seiten bleiben). Befehle: `find`, `replace_text`.
 
+Der Text wird gelesen, wie er geschrieben ist, mit Platzhaltern (`*` beliebige Zeichen außer
+Leerzeichen, `?` eines davon: `M1*` findet `-M1` und `-M12`, nicht `-KM1`) oder als regulärer
+Ausdruck, dessen erste Gruppe in der Ersetzung `$1` ist. *Nur die aktuelle Seite* und *In der
+Struktur* (`=A1+L1`: Betriebsmittel, Klemmen und Kabel nach ihrem Kennzeichen, der Rest nach
+seiner Seite) begrenzen Suche und Ersetzung. Potenziale und platzierte Makros werden nach
+Namen gefunden.
+
+In der Liste angehakte Treffer ersetzt *Ausgewählte ersetzen* allein; *Nächster Treffer* und
+*Vorheriger Treffer* (`Strg+G`, `Strg+Umschalt+G`) gehen durch die Ergebnisse auf ihren Seiten.
+
 ## Navigatoren
 
 Seiten (wahlweise nach Struktur gruppiert, mit den Beschreibungen der
 Strukturkennzeichenverwaltung), Betriebsmittel (auf der Seite auswählen, weitere
-Funktionen platzieren, umbenennen), Verbindungen (filtern, zeigen, auswählen, eine
+Funktionen platzieren, umbenennen, einen Artikel wählen), Verbindungen (filtern, zeigen, auswählen, eine
 Verbindungsdefinition hinzufügen), Kabel (Adern in ihrer Reihenfolge mit ihren Leitungen, *Nach oben* / *Nach unten*,
 Kabeldefinitionen, eine Kabeldefinition zeichnen), Ebenen und die Prüfung.
 Die Registerkarte *Nicht platziert* listet, was die Projektdaten haben, der Schaltplan
@@ -742,6 +765,20 @@ definierten Potenziale, die noch kein Potenzialanschlusspunkt trägt; eines davo
 Seite ziehen (oder anklicken, dann in die Seite klicken), um es mit Kennzeichen, Adresse
 und Bezeichnungen zu platzieren. Befehl:
 `list_unplaced`.
+
+Die Registerkarte *Betriebsmittel* listet auch die Betriebsmittel ohne Symbol, gekennzeichnet mit
+*(kein Symbol)*: die vorab geplanten und die, deren Symbole gelöscht wurden, während ihre Daten
+blieben. *Neues Betriebsmittel…* (die Schaltfläche der Registerkarte und *Betriebsmittel › Betriebsmittel* im Menüband) legt sie
+mit Kennzeichen, Artikel und Beschreibung an, eines oder eine Reihe, deren letzte Nummer weitergezählt wird (`-K08`, `-K09`,
+`-K10`). Ihr Kontextmenü platziert das Betriebsmittel mit dem Symbol seines Artikels, wählt einen
+Artikel oder löscht das Betriebsmittel mit seinen Daten.
+Befehle: `create_devices`, `list_unplaced_devices`, `delete_device`.
+
+*Alle offenen Funktionen nacheinander platzieren* (Kontextmenü eines Betriebsmittels) und *Alle
+nacheinander platzieren* (an einem Betriebsmittel der Registerkarte *Nicht platziert*, auch für die freien
+Kanäle einer SPS-Karte) platzieren mit jedem Klick eine Funktion mit Kennzeichen und Bezeichnungen;
+Esc beendet es, der Rest bleibt nicht platziert. Mit *Alle Funktionen eines Betriebsmittels platzieren*
+im Menü des Einfügezentrums geht ein von dort platziertes Betriebsmittel mit seinen weiteren Funktionen weiter.
 
 Wo ein Betriebsmittel erscheint, listet der Befehl `list_placements`: seine Symbole auf den
 Seiten und seine Elemente im Schaltschrankaufbau, jeweils mit ihrer Darstellungsart

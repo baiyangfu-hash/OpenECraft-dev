@@ -79,6 +79,33 @@ câbles et schéma de câbles, câbles dans la nomenclature selon leur longueur,
 vérifications des câbles inconnus, des conducteurs utilisés deux fois ou absents du
 câble.
 
+**Générer des câbles…** dans *Liaisons › Câbles* crée des câbles pour les liaisons qui n'en ont
+pas : celles entre appareils d'emplacements différents (`+`) dans tout le projet ou sur la page
+actuelle, ou toutes les liaisons des appareils sélectionnés. Chaque paire d'appareils reçoit un
+câble avec un conducteur par liaison, ou chaque symbole d'un appareil le sien (le moteur et son
+frein) ; le conducteur de protection prend le conducteur vert-jaune. La boîte de dialogue liste les
+câbles avant toute modification, et une ligne de définition de câble est dessinée en travers des
+fils qui se suivent côte à côte. Une section qu'aucune liaison ne donne reste vide. Une nouvelle
+exécution, même avec d'autres réglages, remplace les câbles générés auparavant ; un câble qui porte
+encore une liaison garde son repère, son article et sa longueur. Les câbles créés à la main ne sont
+jamais modifiés : *Conserver comme câbles manuels* y transforme les câbles générés, *Supprimer les
+câbles générés* les retire. Les câbles montrés sur des pages validées restent tels quels.
+
+**Numéroter les câbles…** dans *Liaisons › Numérotation* donne aux câbles de nouveaux repères dans
+l'ordre du dessin, comptés par structure et lettres repères, avec d'abord une liste des anciens et
+des nouveaux repères. *Conserver les repères de câble existants* ne numérote que les câbles dont le
+repère contient un point d'interrogation (`-?W`).
+
+**Choisir les articles de câble…** dans *Liaisons › Câbles* donne aux câbles générés (ou à tous) un
+article : le premier de la liste de présélection qui a assez de conducteurs pour les liaisons et les
+conducteurs de réserve. Un conducteur de protection demande un conducteur vert-jaune, et aucun autre
+n'y est placé. Un article n'est jamais plus fin que le câble prévu, ni pour une tension plus basse que
+celle de ses potentiels ; parmi plusieurs tensions, la plus basse qui suffit est prise. Ce qui ne peut
+pas être comparé faute de données est indiqué sous *Non vérifié*. La liste, les conducteurs de réserve
+et la tension de chaque entrée appartiennent au projet ; sans liste, chaque câble est candidat.
+*Choisir l'article à la main seulement* dans le navigateur des câbles exclut un câble de la sélection.
+*Générer des câbles…* peut numéroter les câbles et choisir leurs articles dans la même étape.
+
 ## Définitions de liaison et de câble
 
 Les textes des conducteurs de câble se tiennent automatiquement à l'écart de la ligne de
@@ -324,6 +351,14 @@ départ ; les numéros fixés à la main sont conservés. Montrés sur le schém
 des liaisons et la liste de fils de l'armoire ; vérifications des numéros contradictoires
 et en double. Un projet avec des numéros de liaison est écrit au format de fichier 2026.12.20,
 que la version 0.1.6 et les plus anciennes refusent d'ouvrir.
+
+Une numérotation porte sur le projet entier, la page actuelle ou les fils sélectionnés,
+et remplace les numéros automatiques, tous ou aucun : dans ce cas, seules les liaisons
+sans numéro en reçoivent un, le prochain libre. Elle peut commencer à un numéro à elle.
+*Aperçu* liste d'abord les anciens et nouveaux numéros ; *Supprimer les numéros* retire
+les automatiques, ceux fixés à la main ou tous. Les liaisons sur des pages validées
+gardent leurs numéros. En ligne de commande :
+`renumber_wires --pages 7 --overwrite none --dry_run` et `remove_wire_numbers`.
 
 Pour des fils précoupés, le projet peut plutôt numéroter chaque fil (*Un numéro par
 fil* dans la numérotation des fils, `set_wire_numbering --per wire`) : une liaison est
