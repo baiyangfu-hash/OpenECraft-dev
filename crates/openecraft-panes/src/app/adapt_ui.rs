@@ -2,8 +2,8 @@
 //! descriptions and device tags of the copies beside those of the source.
 
 use egui::{Color32, RichText};
-use openecraft_core::model::{Aspect, Project};
-use openecraft_core::structure::{self, Dt, PAGE_ASPECTS};
+use openecraft_core::model::Project;
+use openecraft_core::structure::{self, Aspect, Dt, PAGE_ASPECTS};
 use openecraft_core::transfer::{self, Adapt, Folders, PageAdapt, Preview};
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeMap;
