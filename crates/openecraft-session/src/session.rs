@@ -1819,13 +1819,10 @@ impl Session {
     /// a fold failed): nothing folds them, and closing or replacing the project takes their lines
     /// out of the journal, so that the next open does not replay them. Another edit or Save keeps them after all.
     /// Nothing for a session that follows a host: the host has its steps and writes them. On a branch: what could not
-    /// be written is not tried again.
+    /// be written is not tried again when it is left for what the user was asked about ([`Session::keep_discarded`]).
     pub fn discard_unfolded(&mut self) {
         self.finish_fold();
-        let state = self.history.state();
-        if let Some(on) = &mut self.on_branch {
-            on.discarded = Some(state);
-        }
+        self.discard_branch();
         if self.stored.is_some() && self.guest.is_none() {
             self.feed_journal();
             self.discarded = true;

@@ -583,6 +583,54 @@ fn what_the_user_discards_of_a_branch_is_not_written_when_it_is_left() {
     }
 }
 
+/// The project the changes were discarded for did not open, and the user goes on.
+#[test]
+fn a_discard_holds_only_for_what_the_user_was_asked_about() {
+    let discarded = || {
+        let (gated, mut s) = beside();
+        gated.set(|g| g.full = true);
+        rename_page(&mut s, 0, "First");
+        s.commit(true);
+        s.discard_unfolded();
+        assert!(s.dirty());
+        gated.set(|g| g.full = false);
+        (gated, s)
+    };
+    // Back to the project from the pane.
+    let (gated, mut s) = discarded();
+    s.keep_discarded();
+    s.leave_branch().unwrap();
+    assert_eq!(stored(&gated)[0], "First");
+    // The same state again, written on this thread.
+    let (gated, mut s) = discarded();
+    s.set_runner(None);
+    s.undo();
+    s.commit(true);
+    assert_ne!(stored(&gated)[0], "First");
+    s.redo();
+    s.commit(true);
+    assert!(!s.dirty());
+    assert_eq!(stored(&gated)[0], "First");
+}
+
+/// With an edit still open: it goes too, and does not take the discarded steps along.
+#[test]
+fn an_edit_open_when_the_user_discards_is_not_written_either() {
+    use openecraft_core::engine::{PropRef, TypedOp, Value};
+    let (gated, mut s) = beside();
+    let before = stored(&gated);
+    gated.set(|g| g.full = true);
+    rename_page(&mut s, 0, "First");
+    s.commit(true);
+    s.finish_fold();
+    let op = TypedOp::set(&s.prj, s.prj.pages[1].id, PropRef::PageName, Value::Text("Typed".into())).unwrap();
+    s.apply_typed(vec![op]).unwrap();
+    s.discard_unfolded();
+    gated.set(|g| g.full = false);
+    s.leave_branch().unwrap();
+    assert_eq!(stored(&gated), before);
+}
+
 #[test]
 fn a_branch_that_cannot_be_written_is_told_once_when_another_one_is_entered() {
     let (gated, mut s) = gated();

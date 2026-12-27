@@ -23,7 +23,8 @@ pub struct OnBranch {
     pub(super) written: Option<u64>,
     /// The state that could not be written: tried again with the next step or when the branch is left.
     failed: Option<u64>,
-    /// The state the user discarded in the question about unsaved changes: it is not written when the branch is left.
+    /// The last entry of the history's log when the user discarded the changes in the question about them: they are not
+    /// written when the branch is left for that. A step, an undo or a redo since ends it.
     pub(super) discarded: Option<u64>,
     /// The write of the state beside the window ([`Session::flush_branch`]), with the branch as it is after it.
     pub(super) writing: Option<(u64, Handle<(Stored, Result<(), String>)>)>,
@@ -169,6 +170,7 @@ impl Session {
         if self.branch_name() == Some(name) {
             return Ok(());
         }
+        self.keep_discarded();
         self.finish_fold();
         self.not_moving()?;
         let branch = self.branches()?.open(name)?;
@@ -224,6 +226,11 @@ impl Session {
 
     /// Writes the committed steps of the branch shown, if any; an error leaves them unsaved ([`Session::dirty`]).
     fn write_branch(&mut self) -> Result<(), String> {
+        // Before an edit still open is committed: it is discarded too.
+        let last = self.last_entry();
+        if self.on_branch.as_ref().is_some_and(|on| on.discarded == Some(last)) {
+            return Ok(());
+        }
         if self.on_branch.is_some() && self.has_open_ops() {
             // Comes back here, with nothing open.
             self.commit(true);
@@ -231,7 +238,7 @@ impl Session {
         // An error of the job is of a state written again here.
         _ = self.take_written(true);
         let state = self.history.state();
-        let Some(on) = self.on_branch.as_mut().filter(|on| on.written != Some(state) && on.discarded != Some(state)) else { return Ok(()) };
+        let Some(on) = self.on_branch.as_mut().filter(|on| on.written != Some(state)) else { return Ok(()) };
         (on.written, on.failed) = (None, Some(state));
         if let Err(e) = Arc::make_mut(&mut on.branch).write(self.history.committed()) {
             // Told by the caller.
@@ -312,6 +319,26 @@ impl Session {
         }
     }
 
+    fn last_entry(&self) -> u64 {
+        self.history.log().entries().last().map_or(0, |e| e.seq)
+    }
+
+    /// The user discarded the changes of the branch ([`Session::discard_unfolded`]).
+    pub(super) fn discard_branch(&mut self) {
+        let last = self.last_entry();
+        if let Some(on) = &mut self.on_branch {
+            on.discarded = Some(last);
+        }
+    }
+
+    /// The user goes on with the branch after all, as the project it was discarded for did not open: its changes are
+    /// written when it is left.
+    pub fn keep_discarded(&mut self) {
+        if let Some(on) = &mut self.on_branch {
+            on.discarded = None;
+        }
+    }
+
     /// The branch is left for good: waits for it, and tries once more what could not be written,
     /// unless the user discarded it.
     pub(super) fn close_branch(&mut self) {
@@ -334,6 +361,7 @@ impl Session {
     /// unless `take` names a side for every file with conflicts. Gives whether there was something new.
     pub fn update_branch(&mut self, take: &BTreeMap<String, Side>) -> Result<bool, Vec<Conflict>> {
         let one = |place: String| vec![Conflict { file: String::new(), place }];
+        self.keep_discarded();
         // What is still open is a step of its own, not lost.
         self.write_branch().map_err(one)?;
         let above = self.branches().and_then(|b| b.ids_end()).map_err(one)?;
