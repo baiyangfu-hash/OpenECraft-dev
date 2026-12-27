@@ -222,7 +222,6 @@ Buried	Îngropat
 Bus address	Adresă de magistrală
 Bus connection to {}: the station does not exist	Conexiune de magistrală la {}: stația nu există
 Bus connection {} - {}: cable {} does not exist	Conexiunea de magistrală {} - {}: cablul {} nu există
-Bus coupler	Cuplor de magistrală
 Busbar machine	Mașină de prelucrare a barelor
 Busbar ratings	Valori nominale ale barelor colectoare
 Busbar system	Sistem de bare colectoare
@@ -234,7 +233,6 @@ By device	După dispozitiv
 By position (top left first)	După poziție (întâi stânga sus)
 By wire number	După numărul conductorului
 CH (Switzerland)	CH (Elveția)
-CPU	CPU
 Cable bridge	Pod de cabluri
 Cable connection diagram	Schemă de conectare a cablurilor
 Cable definition on page {} refers to the unknown cable {}	Definirea de cablu de pe pagina {} face referire la cablul necunoscut {}
@@ -1686,7 +1684,6 @@ Power module	Modul de alimentare
 Power per area (W/m²)	Putere pe suprafață (W/m²)
 Power supplies, transformers	Surse de alimentare, transformatoare
 Power supplies, transformers and batteries	Surse de alimentare, transformatoare și baterii
-Power supply	Alimentare
 Power supply AC/DC	Sursă de alimentare c.a./c.c.
 Power supply and transformers	Alimentare cu energie și transformatoare
 Power supply load budget	Bilanțul de sarcină al surselor de alimentare
@@ -2779,6 +2776,7 @@ yellow	galben
 {} (rear)	{} (spate)
 {} (routed)	{} (pozat)
 {} (set on another wire of this connection)	{} (setat pe alt conductor al acestei conexiuni)
+{} (the files as they were: {})	{} (fișierele așa cum erau: {})
 {} (unused)	{} (neutilizat)
 {} ({}) is not connected to the equipotential bonding	{} ({}) nu este conectat la legătura echipotențială
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} și {} sunt ambele un șir de cleme, un conector sau o placă PLC și nu pot fi unite
@@ -2900,6 +2898,7 @@ yellow	galben
 {} single part assignments converted to part lists	{} atribuiri de articole individuale convertite în liste de articole
 {} stands outside the plot boundary	{} se află în afara limitei terenului
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} simboluri sau valori implicite ale simbolurilor indică o dispunere a proprietăților care nu mai există în niciun standard al proiectului: atribuiți alta sau restaurați fișierul ei
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} simboluri afișează alte texte decât cele plasate de dispunerea proprietăților {}: replasați-o la toate simbolurile care o folosesc; textele modificate la un simbol se păstrează
 {} symbols, {} wires, {} texts / graphics	{} simboluri, {} conductoare, {} texte / grafice
 {} takes a colour written #rrggbb, not {}	{} acceptă o culoare scrisă #rrggbb, nu {}
 {} takes a number	{} acceptă un număr
