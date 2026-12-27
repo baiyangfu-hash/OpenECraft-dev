@@ -162,7 +162,7 @@ pub fn propose(prj: &Project, _: &Analysis, bytes: &[u8], a: &Args) -> Result<Pr
         let object = Object::Device(device.clone());
         for (key, v) in values {
             let Some(d) = properties::valid_key(prj, key) else { continue };
-            let old = properties::get(prj, &object, key);
+            let old = d.format(&properties::get(prj, &object, key));
             let set = entered(d, v).and_then(|text| tables::set_property(&mut after, &object, key, &text).map(|()| text));
             match set {
                 Ok(text) => {

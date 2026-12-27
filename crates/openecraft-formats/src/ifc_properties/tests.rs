@@ -66,8 +66,11 @@ fn the_properties_of_the_same_name_are_filled_and_the_id_is_kept() {
     // Proposing changes nothing.
     assert_eq!(value(&prj, "-M1", "user.class"), "");
     write(&mut prj, &p);
-    assert_eq!((value(&prj, "-M1", "user.rated"), value(&prj, "-M1", "user.class")), ("1.5 kW".into(), "IE3".into()));
+    assert_eq!((value(&prj, "-M1", "user.rated"), value(&prj, "-M1", "user.class")), ("1500".into(), "IE3".into()));
     assert_eq!(prj.foreign_keys.object(SYSTEM, ID), prj.device_id("-M1"));
+    // Stored in watts, the preview shows what is there with its unit.
+    let p = read(&prj, &file(&[(ID, "-M1", &["'Rated power',$,IFCPOWERMEASURE(2000.)"])]), json!({}));
+    assert_eq!((p.rows[0].changes[0].old.as_str(), p.rows[0].changes[0].new.as_str()), ("1.5 kW", "2000 W"));
     // The same file again changes nothing.
     let again = read(&prj, &text, json!({}));
     assert_eq!((again.rows[0].action, again.changes_anything()), (Action::Unchanged, false));
@@ -75,14 +78,16 @@ fn the_properties_of_the_same_name_are_filled_and_the_id_is_kept() {
 
 #[test]
 fn a_number_means_the_same_in_a_language_with_a_decimal_comma() {
-    for lang in [Lang::En, Lang::De] {
-        let mut prj = project();
-        with_lang(lang, || {
-            let p = read(&prj, &file(&[(ID, "-M1", &["'Rated power',$,IFCPOWERMEASURE(1.5)"])]), json!({}));
-            write(&mut prj, &p);
-        });
-        let stored = properties::stored(&prj, &Object::Device("-M1".into()), "user.rated");
-        assert_eq!(format!("{stored:?}"), format!("{:?}", { let mut q = project(); properties::set(&mut q, &Object::Device("-M1".into()), "user.rated", "1500 mW").unwrap(); properties::stored(&q, &Object::Device("-M1".into()), "user.rated") }), "{lang:?}");
+    // 1.125 would be over a thousand where the point groups the thousands.
+    for number in ["1.125", "1234.5"] {
+        for lang in [Lang::En, Lang::De] {
+            let mut prj = project();
+            with_lang(lang, || {
+                let p = read(&prj, &file(&[(ID, "-M1", &[&format!("'Rated power',$,IFCPOWERMEASURE({number})")])]), json!({}));
+                write(&mut prj, &p);
+            });
+            assert_eq!(with_lang(Lang::En, || value(&prj, "-M1", "user.rated")), number, "{lang:?}");
+        }
     }
 }
 
