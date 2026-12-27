@@ -609,6 +609,9 @@ pub(crate) fn convex(pts: &[P]) -> bool {
                 return false;
             }
             sign = z.signum();
+        } else if (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y) < 0.0 {
+            // Back the way it came: a spike, which can hide a corner that turns inwards.
+            return false;
         }
     }
     true
@@ -641,40 +644,8 @@ pub(crate) fn fill_mesh(pts: &[P], v: &[Pos2], color: Color32) -> egui::Mesh {
         }
         return mesh;
     }
-    let area: f32 = (0..pts.len()).map(|i| {
-        let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
-        a.x * b.y - b.x * a.y
-    }).sum();
-    let mut idx: Vec<usize> = (0..pts.len()).collect();
-    let cross = |a: P, b: P, c: P| (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-    let mut guard = 0;
-    while idx.len() > 3 && guard < 10_000 {
-        guard += 1;
-        let n = idx.len();
-        let mut cut = None;
-        for i in 0..n {
-            let (ia, ib, ic) = (idx[(i + n - 1) % n], idx[i], idx[(i + 1) % n]);
-            let (a, b, c) = (pts[ia], pts[ib], pts[ic]);
-            if cross(a, b, c) * area <= 0.0 {
-                continue;
-            }
-            let inside = idx.iter().filter(|&&k| k != ia && k != ib && k != ic).any(|&k| {
-                let q = pts[k];
-                let (d1, d2, d3) = (cross(a, b, q), cross(b, c, q), cross(c, a, q));
-                (d1 * area >= 0.0) && (d2 * area >= 0.0) && (d3 * area >= 0.0)
-            });
-            if !inside {
-                cut = Some(i);
-                break;
-            }
-        }
-        let Some(i) = cut else { break };
-        let n = idx.len();
-        mesh.add_triangle(idx[(i + n - 1) % n] as u32, idx[i] as u32, idx[(i + 1) % n] as u32);
-        idx.remove(i);
-    }
-    if idx.len() == 3 {
-        mesh.add_triangle(idx[0] as u32, idx[1] as u32, idx[2] as u32);
+    for [a, b, c] in openecraft_core::model::region::triangles(pts) {
+        mesh.add_triangle(a as u32, b as u32, c as u32);
     }
     mesh
 }
@@ -1210,7 +1181,7 @@ pub fn layer_usable(prj: &Project, layer: &str) -> bool {
 /// references are drawn whatever their layer is.
 fn symbol_text_usable(prj: &Project, s: &SymbolInst, key: FieldKey) -> bool {
     let layer = match key {
-        FieldKey::Prop(i) => s.props.get(i).filter(|pp| pp.key != openecraft_core::properties::CROSS_REFERENCES).map(|pp| &pp.text.layer),
+        FieldKey::Prop(i) => s.props.get(i).filter(|pp| !openecraft_core::properties::lists_references(&pp.key)).map(|pp| &pp.text.layer),
         FieldKey::Tag => s.tag_text.as_ref().map(|t| &t.text.layer),
         FieldKey::Pin(_) | FieldKey::OnlyPin => s.pin_text.as_ref().map(|t| &t.text.layer),
         FieldKey::ContactImage => s.contact_text.as_ref().map(|t| &t.text.layer),

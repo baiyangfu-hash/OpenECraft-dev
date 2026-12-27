@@ -63,7 +63,7 @@ use openecraft_i18n::tr_const;
 pub use openecraft_parts::access::{Access, Grant, Identity, Policy, Right, Settings, Subject, SERVER};
 use openecraft_parts::api::encode_component;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 pub mod folders;
@@ -124,6 +124,10 @@ pub struct ServerInfo {
     pub access: Access<ProjectRight>,
     /// The server has a web page (`--web`).
     pub web: bool,
+    /// For administrators: the projects the server could not open at its start (damaged, or of a newer
+    /// format). It left their files as they are. Name → reason.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub skipped: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -702,14 +706,6 @@ impl Rights {
         Rights { project: Some(role.rights().iter().copied().collect()), functions: Some(role.function_rights().iter().copied().collect()) }
     }
 
-    /// The rights `access` gives on the project `scope`.
-    pub fn of_access(project: &Access<ProjectRight>, functions: &Access<FunctionRight>, scope: &str) -> Rights {
-        Rights {
-            project: Some(ProjectRight::ALL.iter().copied().filter(|r| project.allows(scope, *r)).collect()),
-            functions: Some(FunctionRight::ALL.iter().copied().filter(|r| functions.allows(scope, *r)).collect()),
-        }
-    }
-
     pub fn may(&self, right: ProjectRight) -> bool {
         self.project.as_ref().is_none_or(|set| set.contains(&right))
     }
@@ -1228,6 +1224,7 @@ fn with_data(out: &mut Project, src: &Project) {
         page_types,
         scripts,
         numbering_schemes,
+        comparison_schemes,
         collected_files,
         record_kinds,
         records,
@@ -1306,6 +1303,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.page_types = page_types.clone();
     out.scripts = scripts.clone();
     out.numbering_schemes = numbering_schemes.clone();
+    out.comparison_schemes = comparison_schemes.clone();
     out.collected_files = collected_files.clone();
     out.record_kinds = record_kinds.clone();
     out.records = records.clone();
@@ -1382,6 +1380,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         page_types,
         scripts,
         numbering_schemes,
+        comparison_schemes,
         collected_files,
         record_kinds,
         records,
@@ -1459,6 +1458,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *page_types == b.page_types
         && *scripts == b.scripts
         && *numbering_schemes == b.numbering_schemes
+        && *comparison_schemes == b.comparison_schemes
         && *collected_files == b.collected_files
         && *record_kinds == b.record_kinds
         && *records == b.records

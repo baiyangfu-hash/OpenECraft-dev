@@ -1,7 +1,7 @@
 //! Graphics of drawing pages: layers, outlines of shapes, dimensions and images.
 //! Electrical items (symbols, wires) are on no layer.
 
-use crate::geom::{dist_to_segment, p, P, R};
+use crate::geom::{dist_to_segment, inside_polygon, p, P, R};
 use crate::model::options::Item;
 use crate::model::*;
 pub use crate::model::graphics::{DefaultLayers, Layer, LineType, LineTypeDef, Projection};
@@ -672,18 +672,6 @@ pub fn shape_bounds(s: &Shape) -> R {
     r
 }
 
-fn inside(pts: &[P], q: P) -> bool {
-    let mut odd = false;
-    let n = pts.len();
-    for i in 0..n {
-        let (a, b) = (pts[i], pts[(i + n - 1) % n]);
-        if (a.y > q.y) != (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x {
-            odd = !odd;
-        }
-    }
-    odd
-}
-
 pub fn shape_hit(s: &Shape, q: P, tol: f32) -> bool {
     let (pts, is_closed) = outline(s);
     let edge = |i: usize| (pts[i], pts[(i + 1) % pts.len()]);
@@ -691,7 +679,7 @@ pub fn shape_hit(s: &Shape, q: P, tol: f32) -> bool {
     (0..edges).any(|i| {
         let (a, b) = edge(i);
         dist_to_segment(q, a, b) <= tol
-    }) || (s.fill && is_closed && inside(&pts, q))
+    }) || (s.fill && is_closed && inside_polygon(&pts, q))
 }
 
 // ---------------------------------------------------------------- arrow ends
@@ -1102,6 +1090,39 @@ fn hsv(h: f32, s: f32, v: f32) -> [u8; 3] {
         v - v * s * k.min(4.0 - k).clamp(0.0, 1.0)
     };
     [(f(5.0) * 255.0).round() as u8, (f(3.0) * 255.0).round() as u8, (f(1.0) * 255.0).round() as u8]
+}
+
+/// Texture id of a picture: the same for the same file, apart from the ids of the
+/// images placed on pages (counted up from 1).
+pub fn picture_id(pic: &crate::model::forms::Picture) -> u64 {
+    // FNV-1a over the length and both ends of the data (cheap for large files).
+    let data = pic.file.data.as_bytes();
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let ends = data.iter().take(512).chain(data.iter().rev().take(512));
+    for b in data.len().to_le_bytes().iter().chain(ends) {
+        h = (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3);
+    }
+    h | 1 << 63
+}
+
+/// The picture as an image fitted into `a`..`b` (keeping its aspect ratio, centred).
+pub fn fitted_image(pic: &crate::model::forms::Picture, a: crate::geom::P, b: crate::geom::P) -> crate::model::ImageItem {
+    let r = crate::geom::R::from_points(a, b);
+    let (w, h) = (r.width(), r.height());
+    let size = if pic.px[0] == 0 || pic.px[1] == 0 {
+        crate::geom::p(w, h)
+    } else {
+        let k = (w / pic.px[0] as f32).min(h / pic.px[1] as f32);
+        crate::geom::p(pic.px[0] as f32 * k, pic.px[1] as f32 * k)
+    };
+    let min = r.center() - size * 0.5;
+    crate::model::ImageItem { id: picture_id(pic), a: min, b: min + size, file: pic.file.clone(), px: pic.px, layer: String::new(), angle: 0.0 }
+}
+
+/// A picture from a PNG or JPEG file; `None` for other files.
+pub fn picture(name: &str, bytes: &[u8]) -> Option<crate::model::forms::Picture> {
+    let px = image_pixels(bytes)?;
+    Some(crate::model::forms::Picture { file: crate::model::document::Document::new(name, bytes), px })
 }
 
 #[cfg(test)]
