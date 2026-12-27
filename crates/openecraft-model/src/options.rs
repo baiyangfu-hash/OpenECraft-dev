@@ -132,7 +132,6 @@ impl ModelOptions {
         self.options.iter().filter(|o| !o.active).flat_map(|o| o.members.iter().copied()).collect()
     }
 
-    /// The structure identifiers of the structure boxes that are on no page.
     /// The items of [`switched_off_in`] that no page of the project holds.
     pub(crate) fn held_items(&self) -> impl Iterator<Item = &Item> {
         let held = || self.switched_off_pages.iter().chain(&self.lost).map(|p| &p.item);
@@ -140,6 +139,7 @@ impl ModelOptions {
         held().chain(on_pages.flatten().map(|s| &s.item))
     }
 
+    /// The structure identifiers of the structure boxes that are on no page.
     pub(crate) fn lost_structures(&self) -> impl Iterator<Item = &structure::Dt> {
         self.lost.iter().filter_map(|p| p.item.structure())
     }
