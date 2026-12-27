@@ -332,6 +332,7 @@ Communication	通信
 Communication and data	通信とデータ
 Communication module	通信モジュール
 Compact enclosure (wall-mounted)	コンパクトエンクロージャー (壁掛け型)
+Comparison schemes	比較スキーム
 Completed	完了済み
 Components must be UL listed or recognized (UL 508A, 29)	部品は UL リステッドまたはレコグナイズドである必要があります (UL 508A、29)
 Compressed air	圧縮空気
@@ -803,6 +804,7 @@ Gas flow switch NC	ガスフロースイッチ b接点
 Gas flow switch NO	ガスフロースイッチ a接点
 Gateway	ゲートウェイ
 Gear ratio	減速比
+Generate report blocks that are out of date again after a batch	一括処理の後に古いレポートブロックを再生成する
 Generated page {} is released	生成されたページ {} はリリース済みです
 Generic EtherCAT bus coupler	汎用 EtherCAT バスカプラー
 Generic PLC CPU with EtherCAT master	EtherCAT マスター付き汎用 PLC CPU
@@ -1771,6 +1773,7 @@ Replace needs the text to find	置換には検索するテキストが必要で�
 Replacement part number	代替部品番号
 Replacement table {} comes from standard {}, further down the list than {}	置換テーブル {} は規格 {} からのもので、リストで {} より下にあります
 Replacement tables	置換表
+Report block {} stays out of date: {}	レポートブロック {} は古いままです: {}
 Report definition {} comes from standard {}, further down the list than {}	レポート定義 {} は規格 {} からのもので、リストで {} より下にあります
 Report definitions	レポート定義
 Report form	レポートフォーム
@@ -2204,6 +2207,7 @@ The file {} is outside the folder that may be used	ファイル {} は使用で�
 The first column must be Key	最初の列は Key である必要があります
 The first value of a variable has to be a constant	変数の初期値は定数である必要があります
 The folder {} already holds the project {}: a split project needs a folder of its own	フォルダー {} には既にプロジェクト {} があります。分割プロジェクトには専用のフォルダーが必要です
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	フォルダー {} には完了しなかった別名保存のファイルがあります。空にするか、別のフォルダーを選択してください
 The form of the report {} comes from standard {}, further down the list than {}	レポート {} のフォームは規格 {} からのもので、リストで {} より下にあります
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	レポート {} のフォームは規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The format ended with an error	書式がエラーで終了しました
