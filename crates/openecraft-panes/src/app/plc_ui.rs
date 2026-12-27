@@ -16,6 +16,8 @@ use openecraft_ui::icons::{self, Icon};
 use egui::{pos2, vec2, Align2, Color32, RichText, Stroke};
 use serde_json::{json, Value};
 
+mod addressing;
+
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum Tab {
     #[default]
@@ -44,6 +46,8 @@ pub struct PlcUi {
     pub no_cables: bool,
     /// The number of the rack of the station whose table is shown.
     pub rack: String,
+    /// The addressing of the station in one run.
+    addressing: addressing::Form,
     /// Start and step of the numbering of the slots of the rack table.
     pub number_start: u32,
     pub number_step: u32,
@@ -78,6 +82,8 @@ pub enum Action {
     MoveCard(Value),
     /// The station, the rack number, the first slot and the step of `number_rack`.
     NumberRack(String, String, u32, u32),
+    /// The arguments of `address_station`; with `dry_run` its answer is shown as the preview.
+    AddressStation(Value),
 }
 
 /// A choice of the racks of the station `st` for a card: its rack's ID in `rack` (0: none).
@@ -414,6 +420,8 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, act
         ui.add_space(6.0);
         plc_rack_table(session, state, ui, &st, actions);
     }
+    ui.add_space(6.0);
+    addressing::show(session, &mut state.addressing, ui, &st, actions);
     ui.add_space(6.0);
     openecraft_ui::ui_kit::card(ui, |ui| {
         let modules = plc_hw::modules(&session.prj, station);
@@ -890,6 +898,7 @@ pub fn plc_action(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, a
         Action::NumberRack(station, number, start, step) => {
             plc_run(session, plugins, out, "number_rack", json!({ "station": station, "number": number, "start": start, "step": step }));
         }
+        Action::AddressStation(args) => addressing::run(session, plugins, &mut state.addressing, args, out),
         Action::AddStation => {
             let name = (1..).map(|i| format!("PLC{i}")).find(|n| session.prj.plc.station(n).is_none()).unwrap();
             // The ID is taken in the same step, so that undo gives it back.

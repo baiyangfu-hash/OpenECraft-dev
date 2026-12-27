@@ -162,6 +162,23 @@ pub(crate) fn counted_subdevice(prj: &Project, s: &SymbolInst, input: bool) -> u
     if own.is_some() && crate::plc_hw::scheme_of(prj, &s.tag) != crate::plc_hw::Scheme::Rockwell { sub } else { 0 }
 }
 
+/// A PLC point left out of addressing (`plc.not_addressed`, E-10-143): it keeps the address typed for it.
+pub fn not_addressed(prj: &Project, s: &SymbolInst) -> bool {
+    s.own(prj, "plc.not_addressed").is_some_and(|v| v.trim() == "true")
+}
+
+/// The ordinals behind `start` that the points left out of addressing hold, so that no other point gets them.
+fn held(prj: &Project, list: &[(usize, usize)], start: u32, analog: bool) -> Vec<u32> {
+    list.iter().map(|&(pi, si)| &prj.pages[pi].symbols[si]).filter(|s| not_addressed(prj, s)).flat_map(|s| {
+        if analog {
+            let word = crate::plc_hw::parse_word_address(&s.label).and_then(|(p, b)| Some((b.checked_sub(start)?, crate::plc_hw::word_width(&p))));
+            return word.map_or(0..0, |(b, w)| b / w..b / w + 1);
+        }
+        let bit = crate::plc_hw::parse_address(&s.label).and_then(|a| Some(if a.slot.is_some() { a.byte * 8 + a.bit } else { a.byte.checked_sub(start)? * 8 + a.bit }));
+        bit.map_or(0..0, |n| n..n + 1)
+    }).collect()
+}
+
 /// Takes the address of a supply point away, which has none; tells whether it had one.
 pub fn clear_supply_address(prj: &mut Project, page: usize, sym: usize) -> bool {
     let s = &prj.pages[page].symbols[sym];
@@ -446,10 +463,13 @@ pub fn readdress(prj: &mut Project, card: &str) -> usize {
         subs.dedup();
         for sub in subs {
             let list: Vec<(usize, usize)> = points.iter().filter(|p| p.1 == sub).map(|p| p.0).collect();
-            let reserved: HashSet<_> = list.iter().filter_map(|&(pi, si)| {
+            let start = prj.plc_cards.get(card).map_or(0, |c| c.sub_start(sub, input));
+            let held = held(prj, &list, start, analog);
+            let list: Vec<(usize, usize)> = list.into_iter().filter(|&(pi, si)| !not_addressed(prj, &prj.pages[pi].symbols[si])).collect();
+            let reserved: HashSet<_> = held.into_iter().chain(list.iter().filter_map(|&(pi, si)| {
                 let def = symbols.get(&prj.pages[pi].symbols[si].sym)?;
                 def.plc_channel.as_ref().map(|c| u32::from(c.index))
-            }).collect();
+            })).collect();
             let mut next = (0..).filter(|n| !reserved.contains(n));
             for (pi, si) in list {
                 let def = symbols.get(&prj.pages[pi].symbols[si].sym);

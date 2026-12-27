@@ -8,6 +8,9 @@ use crate::model::*;
 use crate::issue::{Issue, Severity};
 use openecraft_i18n::{tr_const, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+pub mod addressing;
+
 pub use crate::model::plc_hw::{Address, AddressArea, AreaSpace, BusConnection, CardPoint, BusPort, BusSystem, Configuration, Hardware, PointGroup, PortRef, Rack, Scheme, Station, StationKind, Subdevice, signal_functions, MAX_DRIVES, MAX_SUBDEVICES};
 
 /// Parses `I1.7`, `E1.7`, `%IX1.7`, `Q0.0`, `A0.0`, `%QX0.0`, `Local:3:I.Data.5`.

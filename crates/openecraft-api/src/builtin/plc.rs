@@ -28,6 +28,9 @@ impl Plugin for Plc {
     }
 }
 
+/// The highest start byte `address_station` takes.
+const MAX_BYTE: i64 = 1_000_000;
+
 /// The cards of every rack in the order of its table (E-10-083).
 fn rack_report(prj: &Project) -> Table {
     let mut table = Table::new([tr_const!("Station"), tr_const!("Rack"), tr_const!("Slot"), tr_const!("Card"), tr_const!("Type designation"), tr_const!("Card name"), tr_const!("Roles")]);
@@ -159,6 +162,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("signal_type", Kind::Str, tr_const!("Signal type: DI, DO, AI, AO, F-DI, F-DO, or two of them for a multi-function point, e.g. DI/DO")),
             optional("signal_range", Kind::Str, tr_const!("Signal range, e.g. 0-10 V or 4-20 mA")),
             optional("data_type", Kind::Str, tr_const!("Data type, which sets the data length: BOOL, BYTE, WORD, DWORD, INT, DINT, REAL")),
+            optional("not_addressed", Kind::Bool, tr_const!("Leaves the point out of addressing: it keeps its address")),
             optional("readdress", Kind::Bool, tr_const!("Rebuild channel addresses from the card configuration")),
         ],
         run: set_plc_point,
@@ -217,6 +221,20 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("cards", Kind::Str, tr_const!("Only these cards, separated by commas")),
         ],
         run: number_rack,
+    },
+    CtxSpec {
+        name: "address_station",
+        help: tr_const!("Addresses the PLC cards of a station one after the other in the order of their racks; refused while cards or addresses would clash"),
+        params: &[
+            param("station", Kind::Str, STATION),
+            optional("remote", Kind::Bool, tr_const!("Also the remote stations of this controller, by device number")),
+            optional("input_start", Kind::Int, tr_const!("First byte of the inputs (none: that of the cards now)")),
+            optional("output_start", Kind::Int, tr_const!("First byte of the outputs (none: that of the cards now)")),
+            optional("analog_input_start", Kind::Int, tr_const!("First byte of the analog input cards (none: they run on with the inputs)")),
+            optional("analog_output_start", Kind::Int, tr_const!("First byte of the analog output cards (none: they run on with the outputs)")),
+            optional("dry_run", Kind::Bool, tr_const!("Only lists the new addresses and what would clash")),
+        ],
+        run: address_station,
     },
     CtxSpec {
         name: "set_configuration_project",
@@ -759,6 +777,9 @@ fn set_plc_point(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(n) = subdevice {
             prj.put_function_value(id, "plc.subdevice", &if n == 0 { String::new() } else { n.to_string() });
         }
+        if let Some(on) = a.value("not_addressed").and_then(Value::as_bool) {
+            prj.put_function_value(id, "plc.not_addressed", if on { "true" } else { "" });
+        }
         if let Some(t) = signal_type(a)? {
             prj.put_function_value(id, "plc.signal_type", &t);
         }
@@ -774,7 +795,7 @@ fn set_plc_point(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let template = openecraft_core::parts::pair_templates(prj, None, &card).pairs.into_iter().find(|(f, _)| f.id == id && f.channel.is_none()).map(|(_, t)| t);
         let data = openecraft_core::plc::channel_data(prj, s, s.pins.get(pin).map_or("", String::as_str), template.as_ref());
         Ok(json!({"symbol": id, "card": card, "group": openecraft_core::plc::point_group(prj, s).code(),
-                  "subdevice": openecraft_core::plc::point_subdevice(prj, s), "address": s.label, "addresses_changed": changed,
+                  "subdevice": openecraft_core::plc::point_subdevice(prj, s), "address": s.label, "not_addressed": openecraft_core::plc::not_addressed(prj, s), "addresses_changed": changed,
                   "channel": data.channel, "signal_type": data.signal_type, "signal_range": data.signal_range, "data_type": data.data_type}))
     })
 }
@@ -856,6 +877,23 @@ fn number_rack(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         v["addresses_changed"] = changed.into();
         Ok(v)
     })
+}
+
+fn address_station(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::plc_hw::addressing;
+    let name = a.req("station");
+    let station = ctx.project().plc.station(name).map(|s| s.id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No station {}", name)))?;
+    let byte = |key: &str| Ok::<_, String>(int_in(a, key, 0, MAX_BYTE)?.map(|n| n as u32));
+    let starts = addressing::Starts { digital: [byte("input_start")?, byte("output_start")?], analog: [byte("analog_input_start")?, byte("analog_output_start")?] };
+    let run = |prj: &mut Project| addressing::address_station(prj, station, a.flag("remote"), &starts);
+    let r = if a.flag("dry_run") {
+        run(&mut ctx.project().clone())?
+    } else {
+        ctx.edit(|prj| run(prj).and_then(|r| if r.conflicts.is_empty() { Ok(r) } else { Err(r.conflicts.join("\n")) }))?
+    };
+    let cards: Vec<Value> = r.cards.iter().map(|c| json!({ "card": c.card, "input_before": c.before[0], "input_after": c.after[0], "output_before": c.before[1], "output_after": c.after[1] })).collect();
+    let points: Vec<Value> = r.points.iter().map(|p| json!({ "card": p.card, "symbol": p.symbol, "channel": p.channel, "terminal": p.terminal, "before": p.before, "after": p.after })).collect();
+    Ok(json!({ "cards": cards, "points": points, "kept": r.kept, "conflicts": r.conflicts }))
 }
 
 fn set_configuration_project(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
