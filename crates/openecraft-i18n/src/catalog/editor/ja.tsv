@@ -1884,6 +1884,7 @@ Nothing exchanged yet.	まだ何も交換されていません。
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	まだ何も変化していません。デバイスを操作するか、ページ上の電線またはシンボルを Alt+クリックして電圧や電流を追跡してください。
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	プロジェクト内でこれらの項目を参照するものはありませんが、手動で使用されるか、組み込みの項目を置き換えています。
 Nothing is measured here	ここでは何も測定されていません
+Nothing is ticked or followed until the history of the project can be read whole again: {}	プロジェクトの履歴を再びすべて読み取ることができるまで、自動では何も選択も取り込みもされません: {}
 Nothing left in this list.	このリストには何も残っていません。
 Nothing to send: the target has every library item of the project as it is.	送信するものはありません: 送信先にはプロジェクトのすべてのライブラリ項目がそのままあります。
 Nothing to show	表示する項目がありません
@@ -2242,6 +2243,7 @@ Production	製造
 Production wire list and bill of materials	製造用電線リストと部品表
 Profile name	プロファイル名
 Profiles	プロファイル
+Project (stays unless chosen)	プロジェクト (選択しない限り維持)
 Project access	プロジェクトへのアクセス
 Project and user settings in one dialog	プロジェクトとユーザーの設定を 1 つのダイアログで
 Project database	プロジェクトデータベース
@@ -3933,7 +3935,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
-{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: プロジェクトがその状態 ({}) に戻ったか、ソースの状態がそこから作成されたことを履歴が示していません。項目を選択した場合のみ置き換えられます
-Project (stays unless chosen)	プロジェクト (選択しない限り維持)
-{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: プロジェクトの履歴をすべて読み取ることができず、プロジェクトがこの項目を削除した可能性があります。選択した場合のみ取り込まれます
-Nothing is ticked or followed until the history of the project can be read whole again: {}	プロジェクトの履歴を再びすべて読み取ることができるまで、自動では何も選択も取り込みもされません: {}
