@@ -327,6 +327,23 @@ fn an_overload_device_without_a_motor_to_check_is_not_verified() {
 }
 
 #[test]
+fn the_motor_behind_a_drive_is_named_as_not_followed() {
+    for (sym, kind) in [("softstarter", FnKind::SoftStarter), ("vfd", FnKind::FrequencyConverter)] {
+        let mut k = starter("35 A", "2.5 - 4 A", "1 A", "10 mm²");
+        // The drive takes the place of the motor, which is behind it.
+        k.prj.pages[0].symbols.pop();
+        k.prj.pages[0].wires.pop();
+        let f2 = k.prj.pages[0].symbols.last().unwrap().id;
+        let g1 = k.sym(sym, 100.0, 110.0, "-G1", "");
+        let pin = k.prj.pages[0].symbols.last().unwrap().pins[0].clone();
+        k.wire((f2, "2"), (g1, &pin));
+        k.part("-G1", kind, "", |p| p.current = "3 A".into());
+        let found: Vec<_> = sizing_of(&k).into_iter().filter(|x| x.1.starts_with("-F2")).collect();
+        assert_eq!(found, [(Severity::Warning, "-F2: not verified, the motor behind -G1 is not followed: its overload protection".to_string())], "{sym}");
+    }
+}
+
+#[test]
 fn a_protective_device_beside_the_load_of_a_cable_is_not_left_out() {
     // -W1 feeds the heater and, from the same point, the breaker -F3.
     let mut k = parallel(&[("-W1", "35 mm²", 10.0)]);
