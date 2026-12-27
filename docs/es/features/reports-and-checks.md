@@ -139,7 +139,9 @@ para generar de nuevo sus bloques y para eliminarlos.
 oculto, así que se puede cambiar el nombre de un bloque, y otro tomar el antiguo, sin que una
 página cambie de bloque. *Una página también sin filas* (`set_report_block empty_page=`) decide
 si un resultado vacío deja una página o ninguna: un bloque con una página por grupo no tiene
-ninguna si no se elige, otro tiene una si no se desactiva. Las páginas congeladas se quedan en
+ninguna si no se elige, otro tiene una si no se desactiva. Esa página conserva su identidad,
+nombre y lugar cuando llega el primer grupo y cuando desaparece el último; solo su descripción se
+escribe de nuevo. Las páginas congeladas se quedan en
 todo caso, y un proyecto conserva su última página. *Filas mínimas de un grupo* (`group_rows=`)
 es para varios grupos en una página: un grupo que empezaría al pie de una página con menos filas
 empieza en la siguiente; un grupo más largo que una página continúa en las páginas que siguen.

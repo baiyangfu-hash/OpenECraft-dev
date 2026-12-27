@@ -138,7 +138,8 @@ nouveau ses blocs et pour les supprimer.
 bloc peut donc être renommé, et un autre prendre son ancien nom, sans qu'une page change de bloc.
 *Une page aussi sans lignes* (`set_report_block empty_page=`) décide si un résultat vide laisse
 une page ou aucune : un bloc avec une page par groupe n'en a pas, sauf si c'est choisi, un autre
-en a une, sauf si c'est désactivé. Les pages figées restent dans tous les cas, et un projet garde
+en a une, sauf si c'est désactivé. Cette page garde son identité, son nom et sa place quand le
+premier groupe arrive et quand le dernier disparaît ; seule sa description est écrite à nouveau. Les pages figées restent dans tous les cas, et un projet garde
 sa dernière page. *Lignes minimales d'un groupe* (`group_rows=`) sert à plusieurs groupes sur une
 page : un groupe qui commencerait au bas d'une page avec moins de lignes commence sur la
 suivante ; un groupe plus long qu'une page continue sur les pages qui suivent.

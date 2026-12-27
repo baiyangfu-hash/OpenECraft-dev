@@ -141,7 +141,8 @@ verbunden, daher kann ein Block umbenannt werden und ein anderer seinen alten Na
 ohne dass eine Seite den Block wechselt. *Eine Seite auch ohne Zeilen*
 (`set_report_block empty_page=`) bestimmt, ob ein leeres Ergebnis eine Seite lässt oder keine:
 Ein Block mit einer Seite je Gruppe hat keine, wenn es nicht gewählt ist, ein anderer hat eine,
-wenn es nicht abgeschaltet ist. Eingefrorene Seiten bleiben in jedem Fall, und ein Projekt behält
+wenn es nicht abgeschaltet ist. Diese Seite behält Identität, Namen und Platz, wenn die erste
+Gruppe kommt und wenn die letzte entfällt; nur ihre Beschreibung wird neu geschrieben. Eingefrorene Seiten bleiben in jedem Fall, und ein Projekt behält
 seine letzte Seite. *Mindestzeilen einer Gruppe* (`group_rows=`) ist für mehrere Gruppen auf
 einer Seite: Eine Gruppe, die unten auf einer Seite mit weniger Zeilen begänne, beginnt auf der
 nächsten; eine Gruppe, die länger als eine Seite ist, läuft auf den folgenden Seiten weiter.

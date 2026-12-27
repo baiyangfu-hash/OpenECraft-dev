@@ -123,7 +123,8 @@ ones, and each level has buttons to generate its blocks again and to delete them
 be renamed, and another one take its old name, without a page changing hands. *A page also
 when the report has no rows* (`set_report_block empty_page=`) decides whether an empty result
 leaves one page or none: a block with a page per group has none unless it is chosen, another
-one has one unless it is turned off. Frozen pages stay either way, and a project keeps its
+one has one unless it is turned off. That page keeps its identity, name and place when the
+first group comes and when the last one goes; only its description is written again. Frozen pages stay either way, and a project keeps its
 last page. *Least rows of a group* (`group_rows=`) is for several groups on one page: a group
 that would start at the bottom of a page with fewer rows starts on the next one; a group
 longer than a page goes on on the pages after it.
