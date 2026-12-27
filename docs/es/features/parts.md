@@ -278,6 +278,10 @@ número no tiene posición allí, y la comprobación `bill_numbers` lo nombra, i
 asignado dos veces. Comandos: `number_bill_of_materials`, `set_bill_position`,
 `remove_bill_positions`.
 
+*Artículos sin dispositivo* al final del panel lista lo que el proyecto contiene sin usarlo.
+Arrastrado a una página de esquema, un artículo se convierte allí en un dispositivo. Comandos:
+`list_parts_without_device`, `place_part`.
+
 ## Importación y exportación
 
 - **CSV** (separado por `;`, nombres de encabezado) y **JSON**, importación y
