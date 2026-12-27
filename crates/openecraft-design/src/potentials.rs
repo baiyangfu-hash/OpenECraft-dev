@@ -633,6 +633,28 @@ pub fn short_name(prj: &Project, net: &Net) -> Option<String> {
     (!pairs.is_empty()).then(|| net.labels.iter().enumerate().filter_map(shown).collect::<Vec<_>>().join(" / "))
 }
 
+/// Two potential symbols on a common net without a short circuit that are often joined by mistake: N with PE or with the
+/// minus of a direct voltage, two neutral conductors, two direct voltage supplies. A PEN conductor on the net joins N and
+/// PE on purpose, PE the minus of several supplies.
+pub fn doubtful_between<'a>(prj: &Project, net: &'a Net) -> Option<(&'a str, &'a str)> {
+    let symbols: Vec<&str> = net.labels.iter().filter(|l| l.1).map(|l| l.0.as_str()).collect();
+    if symbols.len() < 2 || short_between(prj, net).is_some() {
+        return None;
+    }
+    let pe = net.labels.iter().any(|l| is_protective(prj, &l.0));
+    let pen = net.labels.iter().any(|l| l.0.contains("PEN") && is_protective(prj, &l.0));
+    let plus = |name: &str| matches!(level(prj, name), Some(Level::Dc(_)));
+    let doubtful = |a: &str, b: &str| {
+        use PotentialKind::{DcMinus, Pe, N};
+        match (net_kind(prj, a), net_kind(prj, b)) {
+            (N, N | Pe | DcMinus) | (Pe | DcMinus, N) => !pen,
+            (DcMinus, DcMinus) => !pe,
+            _ => plus(a) && plus(b),
+        }
+    };
+    symbols.iter().enumerate().find_map(|(i, a)| symbols[i + 1..].iter().find(|b| doubtful(a, b)).map(|b| (*a, *b)))
+}
+
 /// The net of several potential symbols whose joined name is `potential` (`0V / PE`), a common
 /// net or a short circuit ([`short_between`]).
 pub fn joined_net<'a>(nl: &'a Netlist, potential: &str) -> Option<&'a Net> {

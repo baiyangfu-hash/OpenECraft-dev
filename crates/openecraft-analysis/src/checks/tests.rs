@@ -1853,6 +1853,17 @@ fn a_wire_between_the_interruption_points_of_two_potentials_is_a_short_circuit()
 }
 
 #[test]
+fn n_joined_with_pe_is_a_warning() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (n, pe) = (k.sym("pot_n", 100.0, 100.0, "", "N"), k.sym("pot_pe", 140.0, 100.0, "", "PE"));
+    k.wire((n, ""), (pe, ""));
+    let an = openecraft_core::analysis::Analysis::build(&k.prj);
+    let check = builtin().into_iter().find(|c| c.name == "devices").unwrap();
+    let found: Vec<_> = (check.run)(&k.prj, &an).unwrap().into_iter().filter(|i| i.message().contains("are joined")).map(|i| (i.severity, i.message())).collect();
+    assert_eq!(found, [(Severity::Warning, "The potentials N and PE are joined: check that this is intended".to_string())]);
+}
+
+#[test]
 fn a_short_circuit_of_two_phases_adds_no_cross_section_errors() {
     use openecraft_core::parts::FnKind;
     let mut k = openecraft_core::testkit::Kit::new();

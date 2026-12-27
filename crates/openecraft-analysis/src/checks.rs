@@ -677,9 +677,11 @@ pub fn check(prj: &Project, idx: &Index, nl: &Netlist) -> Vec<Issue> {
     }
     v.extend(open_points(prj, nl, false));
     for net in &nl.nets {
+        let target = || net.pins.first().map(|p| (p.page, prj.pages[p.page].symbols[p.sym].id));
         if let Some(potentials) = openecraft_core::potentials::short_name(prj, net) {
-            let target = net.pins.first().map(|p| (p.page, prj.pages[p.page].symbols[p.sym].id));
-            v.push(openecraft_core::issue!(Severity::Error, target, "Short circuit between potentials {}", potentials));
+            v.push(openecraft_core::issue!(Severity::Error, target(), "Short circuit between potentials {}", potentials));
+        } else if let Some((a, b)) = openecraft_core::potentials::doubtful_between(prj, net) {
+            v.push(openecraft_core::issue!(Severity::Warning, target(), "The potentials {} and {} are joined: check that this is intended", a, b));
         }
     }
     v.sort_by_key(|i| i.severity);

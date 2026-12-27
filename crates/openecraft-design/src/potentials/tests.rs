@@ -68,6 +68,31 @@ fn signals_spellings_and_common_nets_are_no_short_circuit() {
     assert_eq!(joined(&mut prj, &[("pot_24", "+24V"), ("intr", "+24V")]).labels, [("+24V".to_string(), true)]);
 }
 
+#[test]
+fn common_nets_that_are_often_a_mistake_are_told_apart_from_the_usual_ones() {
+    let mut prj = Project::new_default();
+    define(&mut prj, "PEN", PotentialKind::Pe, "");
+    define(&mut prj, "2N", PotentialKind::N, "");
+    define(&mut prj, "2L1", PotentialKind::L, "230 V AC");
+    define(&mut prj, "0V_T2", PotentialKind::DcMinus, "24 V DC");
+    define(&mut prj, "24V_T2", PotentialKind::DcPlus, "24 V DC");
+    let mut told = |names: &[&str]| {
+        let symbols: Vec<(&str, &str)> = names.iter().map(|n| ("pot_n", *n)).collect();
+        let net = joined(&mut prj, &symbols);
+        doubtful_between(&prj, &net).is_some()
+    };
+    for names in [["N", "PE"], ["PE", "N"], ["0V", "N"], ["N", "2N"], ["0V", "0V_T2"], ["+24V", "24V_T2"]] {
+        assert!(told(&names), "{names:?}");
+    }
+    // Usual, or a short circuit that is an error anyway.
+    for names in [&["PE", "PEN"][..], &["N", "PEN"], &["N", "PE", "PEN"], &["0V", "PE"], &["0V", "0V_T2", "PE"], &["L1", "2L1"], &["+24V", "0V"]] {
+        assert!(!told(names), "{names:?}");
+    }
+    // Interruption points alone never counted.
+    let net = joined(&mut prj, &[("intr", "N"), ("intr", "PE")]);
+    assert_eq!(doubtful_between(&prj, &net), None);
+}
+
 /// The joined name `2L1 / L1` has no definition: the net is one of the mains all the same.
 #[test]
 fn a_net_of_two_names_of_one_phase_stays_fed() {
