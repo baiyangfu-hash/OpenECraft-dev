@@ -3987,3 +3987,29 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Buis- / leidinglijst
 🔎 Data portal	🔎 Dataportaal
 🗄 Parts database	🗄 Artikeldatabase
+Machining	Bewerking
+Holes and cutouts by machine	Gaten en uitsparingen door de machine
+Drilling data	Boorgegevens
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: geen boorgegevens, gaten of uitsparingen op {} zijn aangenomen: {}
+Legend numbers	Legendanummers
+Legend number	Legendanummer
+counted	geteld
+Start value	Startwaarde
+Row by row	Rij voor rij
+Column by column	Kolom voor kolom
+By device tag	Op apparaatcodering
+Same number for the same part	Hetzelfde nummer voor hetzelfde artikel
+Number the legend	Legenda nummeren
+Items numbered: {}	Genummerde elementen: {}
+Remove the numbers	Nummers verwijderen
+Placing {} devices in a row	{} apparaten op een rij plaatsen
+Place {} devices in a row	Plaats {} apparaten op een rij
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Plaatst alle apparaten in de lijst in één keer, elk naast het vorige. Ctrl+klik of Shift+klik in de lijst kiest er enkele.
+Devices placed: {}	Apparaten geplaatst: {}
+Devices placed: {}, no room here for {}	Apparaten geplaatst: {}, hier geen plaats voor {}
+To the right	Naar rechts
+To the left	Naar links
+Downwards	Naar beneden
+Upwards	Naar boven
+An enclosure named {} already exists	Er bestaat al een kast met de naam {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montageplan – sleep apparaten, rails en goten om ze in de kast te verplaatsen; dubbelklik voor de eigenschappen

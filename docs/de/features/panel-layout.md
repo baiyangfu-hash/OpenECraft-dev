@@ -68,6 +68,15 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   platziert (Schütz + Hilfsschalterblock addieren sich in der Tiefe, Klemmenleisten
   sind so lang wie ihre Klemmen und Reserven) und rasten auf Schienen ein; drehen,
   löschen.
+- Mehrere Geräte auf einmal: Strg+Klick oder Umschalt+Klick wählt sie in der Liste, *…
+  Geräte in einer Reihe platzieren* nimmt alle, die sie zeigt (der Filter grenzt sie ein).
+  Ein Klick setzt das erste ab und jedes weitere neben das vorige: in der Richtung und mit
+  dem *Abstand*, die über der Ansicht eingestellt sind (`R` dreht die Richtung), auf der
+  Schiene, auf der das erste liegt, oder auf der Fläche, an schon platzierten Geräten
+  vorbei. Was auf Schiene oder Fläche keinen Platz findet, bleibt für den nächsten Klick.
+  Befehle: `place_devices_in_row`; `place_mounting_profile` platziert eine Schiene, einen
+  Kanal oder ein Sammelschienensystem einer Länge, `rename_enclosure` gibt einem Gehäuse mit
+  seinen Aufbauseiten einen anderen Namen.
 - Ausschneiden, Kopieren und Einfügen in der Frontansicht: Rechtsklick auf ein Element
   für *Ausschneiden*, *Kopieren*, *Einfügen*, *Eigenschaften* und *Entfernen*
   (Betriebsmittel kommen zurück zu den zu platzierenden Betriebsmitteln), oder
@@ -210,6 +219,23 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Die Schaltschranklegende listet nach den Betriebsmitteln jede Schiene, jeden Kanal
   und jedes Sammelschienensystem mit Artikelnummer, Querschnitt (Breite × Höhe) und
   Zuschnittlänge auf.
+- Positionsnummern der Legende: Die Elemente zählen ab 1, bis Nummern vergeben sind.
+  *Legendennummern* in den Eigenschaften eines Gehäuses nummeriert seine Geräte, Schienen,
+  Kanäle und Sammelschienensysteme ab einem Startwert in Schritten, Reihe für Reihe, Spalte
+  für Spalte oder nach Betriebsmittelkennzeichen, und gibt auf Wunsch gleichen Artikeln eine
+  Nummer; *Legendennummer* in den Eigenschaften eines Elements ändert eine einzelne. Die
+  Nummern bleiben, wenn Elemente verschoben werden oder dazukommen (ein neues bekommt die
+  nächste), und die Aufbauplanseiten nennen die Geräte, deren Kennzeichen nicht passt, mit
+  derselben Nummer wie die Schaltschranklegende. Befehle: `number_panel_legend`,
+  `set_panel_item` mit `legend_number`.
+- Die Elemente werden auch auf der Aufbauplanseite bearbeitet: mit dem Auswahlwerkzeug ein
+  Gerät, eine Schiene oder einen Kanal ziehen, um es in Schritten von 5 mm zu verschieben
+  (was darauf montiert ist, geht mit, ein Gerät rastet auf der Schiene ein, auf der es zu
+  liegen kommt), mit den Pfeiltasten verschieben, drehen oder löschen. Die Seite hält keine
+  Kopie: Die 3D-Ansicht und jede andere Seite des Gehäuses zeigen die Änderung sofort. Ein
+  Klick wählt das Element auch im Schaltschrankaufbau, so dass dort seine Eigenschaften
+  stehen; ein Doppelklick öffnet es dort. Eine freigegebene Seite bleibt, wie sie ist.
+  Befehle: `move_panel_items`, `remove_panel_items`.
 - Eine Aufbauplanseite kann eine Fläche allein zeigen (`set_page --mounting_face door`,
   `all` wieder alle Flächen): nur den Teil der Fläche, den ihre Betriebsmittel
   einnehmen, mit 40 mm Rand, gestrichelt und im größeren Maßstab, der passt, und unter
@@ -334,6 +360,14 @@ Artikeldaten (`Mounting holes: M5: 9,12; 69,72`) oder zwei Standardbohrungen;
 **NC-Export** je Gehäuse und Fläche als DXF oder DWG (Kontur, ein Layer je
 Bohrungsdurchmesser, Ausschnitte, gedrehte oder gerundete als ihre Kontur) oder CSV
 (mit der Drehung und dem Eckenradius jedes Ausschnitts).
+
+Ein Artikel ohne Befestigungsbohrungen, oder ohne Ausschnitt für die Tür, wird nach Annahme
+gebohrt: zwei Bohrungen in gegenüberliegenden Ecken, ein Ausschnitt nach seinem Umriss. Die
+Prüfung *Bohrdaten* nennt diese Elemente, `machining_plan` und `cnc_program` listen sie auf
+(`assumed`). *Bearbeitung* in den Eigenschaften eines Elements, ausgeschaltet
+(`set_panel_item machining=false`), lässt seine Bohrungen und Ausschnitte im Bohrbild und in
+den Programmen weg, für das, was von Hand gemacht wird oder schon da ist; seine Schrauben
+bleiben in der Stückliste (`left_out` nennt das Element).
 
 Eine Tragschiene wird immer geschraubt oder genietet (*Befestigung* in ihren
 Eigenschaften: Gewindebohrung, Durchgangsbohrung mit Mutter, Einnietmutter, Blindniet

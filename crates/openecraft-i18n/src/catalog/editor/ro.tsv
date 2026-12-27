@@ -3986,3 +3986,29 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Listă de tuburi / conducte
 🔎 Data portal	🔎 Portal de date
 🗄 Parts database	🗄 Bază de date de articole
+Machining	Prelucrare
+Holes and cutouts by machine	Găuri și decupaje cu mașina
+Drilling data	Date de găurire
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: fără date de găurire, găurile sau decupajele pe {} sunt presupuse: {}
+Legend numbers	Numere de legendă
+Legend number	Număr de legendă
+counted	numărat
+Start value	Valoare de început
+Row by row	Rând cu rând
+Column by column	Coloană cu coloană
+By device tag	După marcajul aparatului
+Same number for the same part	Același număr pentru același articol
+Number the legend	Numerotează legenda
+Items numbered: {}	Elemente numerotate: {}
+Remove the numbers	Elimină numerele
+Placing {} devices in a row	Se plasează {} aparate în rând
+Place {} devices in a row	Plasează {} aparate în rând
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Plasează dintr-o dată toate aparatele din listă, fiecare lângă cel anterior. Ctrl+clic sau Shift+clic în listă alege câteva dintre ele.
+Devices placed: {}	Aparate plasate: {}
+Devices placed: {}, no room here for {}	Aparate plasate: {}, aici nu este loc pentru {}
+To the right	Spre dreapta
+To the left	Spre stânga
+Downwards	În jos
+Upwards	În sus
+An enclosure named {} already exists	Există deja un dulap cu numele {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Plan de montaj – trageți aparate, șine și canale pentru a le muta în dulap; dublu clic pentru proprietăți

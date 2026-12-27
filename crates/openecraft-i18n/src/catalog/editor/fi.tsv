@@ -5119,3 +5119,29 @@ x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Putki- / putkistoluettelo
 🔎 Data portal	🔎 Dataportaali
 🗄 Parts database	🗄 Osatietokanta
+Machining	Koneistus
+Holes and cutouts by machine	Reiät ja aukot koneella
+Drilling data	Poraustiedot
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: ei poraustietoja, reiät tai aukot pinnalla {} ovat oletettuja: {}
+Legend numbers	Selitteen numerot
+Legend number	Selitteen numero
+counted	laskettu
+Start value	Alkuarvo
+Row by row	Rivi riviltä
+Column by column	Sarake sarakkeelta
+By device tag	Laitetunnuksen mukaan
+Same number for the same part	Sama numero samalle tuotteelle
+Number the legend	Numeroi selite
+Items numbered: {}	Numeroituja kohteita: {}
+Remove the numbers	Poista numerot
+Placing {} devices in a row	Sijoitetaan {} laitetta riviin
+Place {} devices in a row	Sijoita {} laitetta riviin
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Sijoittaa kaikki luettelon laitteet kerralla, kunkin edellisen viereen. Ctrl+napsautus tai Vaihto+napsautus luettelossa valitsee osan niistä.
+Devices placed: {}	Sijoitettuja laitteita: {}
+Devices placed: {}, no room here for {}	Sijoitettuja laitteita: {}, tässä ei ole tilaa: {}
+To the right	Oikealle
+To the left	Vasemmalle
+Downwards	Alaspäin
+Upwards	Ylöspäin
+An enclosure named {} already exists	Kotelo nimeltä {} on jo olemassa
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Asennuskuva – vedä laitteita, kiskoja ja kouruja siirtääksesi niitä kotelossa; kaksoisnapsauta nähdäksesi ominaisuudet

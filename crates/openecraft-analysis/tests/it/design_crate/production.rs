@@ -740,3 +740,48 @@ fn a_ferrule_is_chosen_for_the_opening_it_goes_into() {
     assert_eq!(end(&prj).part(), "GEN.FER-1.5-12");
     assert!(prj.layout.terminations.is_empty(), "{:?}", prj.layout.terminations);
 }
+
+#[test]
+fn an_item_that_is_not_machined_leaves_the_program_but_keeps_its_screws() {
+    use openecraft_core::panel::fastening::fastening_material;
+    let part = Part { number: "BOX".into(), width: 80.0, height: 80.0, tech_data: "Mounting holes: M4: 5,5; 75,75".into(), ..Default::default() };
+    let device = |id: u64, x: f32| PanelItem { part: "BOX".into(), tag: format!("-T{id}"), ..item(id, ItemKind::Device, x, 100.0, 80.0, 80.0) };
+    let mut prj = Project::default();
+    prj.parts.push(part);
+    let items = vec![device(1, 100.0), device(2, 300.0), item(3, ItemKind::Cutout, 100.0, 300.0, 50.0, 50.0)];
+    prj.layout.enclosures.push(Enclosure { name: "+CAB1".into(), width: 600.0, height: 800.0, items, ..Default::default() });
+    let made = |prj: &Project| {
+        let e = &prj.layout.enclosures[0];
+        (holes(e, &prj.parts).len(), openings(e, &prj.parts, Face::Plate).len())
+    };
+    let screws = fastening_material(&prj);
+    assert_eq!(made(&prj), (4, 1));
+    for i in [1, 2] {
+        prj.layout.enclosures[0].items[i].not_machined = true;
+    }
+    assert_eq!(made(&prj), (2, 0));
+    assert!(!screws.is_empty());
+    assert_eq!(fastening_material(&prj), screws);
+    let e = &prj.layout.enclosures[0];
+    assert_eq!(unsure(e, &prj.parts, Face::Plate), Unsure { assumed: vec![], left_out: vec![2, 3] });
+    assert!(!drilling(e, &prj.parts)[0].features.iter().any(|f| f.item != 1));
+}
+
+#[test]
+fn items_without_drilling_data_are_reported() {
+    let mut prj = Project::default();
+    prj.parts.push(Part { number: "BOX".into(), width: 80.0, height: 80.0, ..Default::default() });
+    let device = |id: u64, face: Face| PanelItem { part: "BOX".into(), tag: format!("-T{id}"), face, ..item(id, ItemKind::Device, 100.0 * id as f32, 100.0, 80.0, 80.0) };
+    // Screwed onto the plate, in the door, and one on a rail, which needs no hole.
+    let rail = PanelItem { d: 7.5, ..item(9, ItemKind::Rail, 50.0, 400.0, 400.0, 35.0) };
+    let mut clipped = device(3, Face::Plate);
+    clipped.seat_on(&rail);
+    prj.layout.enclosures.push(Enclosure { name: "+CAB1".into(), width: 600.0, height: 800.0, items: vec![device(1, Face::Plate), device(2, Face::Door), rail, clipped], ..Default::default() });
+    let found: Vec<String> = problems(&prj).iter().map(|i| i.message()).collect();
+    assert_eq!(found.len(), 2, "{found:?}");
+    assert!(found.iter().any(|m| m.ends_with("-T1")) && found.iter().any(|m| m.ends_with("-T2")), "{found:?}");
+    // The maker's holes, or drilled by hand: nothing is assumed any more.
+    prj.parts[0].tech_data = "Mounting holes: M4: 5,5; 75,75".into();
+    prj.layout.enclosures[0].items[1].not_machined = true;
+    assert!(problems(&prj).is_empty());
+}

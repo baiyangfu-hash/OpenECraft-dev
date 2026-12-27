@@ -4000,3 +4000,29 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Tüp / boru listesi
 🔎 Data portal	🔎 Veri portalı
 🗄 Parts database	🗄 Parça veritabanı
+Machining	İşleme
+Holes and cutouts by machine	Delikler ve kesimler makineyle
+Drilling data	Delme verileri
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: delme verisi yok, {} üzerindeki delikler veya kesimler varsayıldı: {}
+Legend numbers	Lejant numaraları
+Legend number	Lejant numarası
+counted	sayılan
+Start value	Başlangıç değeri
+Row by row	Satır satır
+Column by column	Sütun sütun
+By device tag	Cihaz işaretine göre
+Same number for the same part	Aynı ürün için aynı numara
+Number the legend	Lejantı numaralandır
+Items numbered: {}	Numaralanan öğeler: {}
+Remove the numbers	Numaraları kaldır
+Placing {} devices in a row	{} cihaz sıra halinde yerleştiriliyor
+Place {} devices in a row	{} cihazı sıra halinde yerleştir
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Listelenen tüm cihazları bir kerede, her birini öncekinin yanına yerleştirir. Listede Ctrl+tıklama veya Shift+tıklama bazılarını seçer.
+Devices placed: {}	Yerleştirilen cihazlar: {}
+Devices placed: {}, no room here for {}	Yerleştirilen cihazlar: {}, burada {} cihaz için yer yok
+To the right	Sağa
+To the left	Sola
+Downwards	Aşağıya
+Upwards	Yukarıya
+An enclosure named {} already exists	{} adlı bir pano zaten var
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montaj planı – cihazları, rayları ve kanalları sürükleyerek panoda taşıyın; özellikler için çift tıklayın
