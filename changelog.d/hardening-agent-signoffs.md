@@ -8,7 +8,8 @@
   before the next release, below every safety check that is off or lowered now, whoever changed it.
 - **An inspection report signed earlier** shows its signature as *Out of date* when the project gives other verdicts or limits since.
 - **AI agents over MCP** write a project over no other existing one, and repair a project folder only as it was last saved. Exports, reports and
-  libraries of the command line are never written over a project or its own files.
+  libraries of the command line are never written over a project or its own files, nor as new files into its own folders
+  (`pages/`, `data/`, `documents/`, `files/` and the like).
 - **Merging a branch** lists the releases and sign-offs it brings before the merge.
 - **For existing scripts:** `accept_message` for safety findings, `inspection_report` with names, answers, limits or a signature,
   `edit_revision` and `delete_revision` of a released revision, `set_protection` with `off`, the project's `revision` once something is released, the approval texts of title blocks, a measured value

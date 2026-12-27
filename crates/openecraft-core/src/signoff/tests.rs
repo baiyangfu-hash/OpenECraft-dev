@@ -797,3 +797,22 @@ fn many_changes_of_a_setting_are_one_line_with_all_steps() {
     fold(&mut records);
     assert_eq!(records, [record(1), record(RECORDS as u64 + 1)]);
 }
+
+/// The approvals of a deleted revision stay in the review. One made again under its name is submitted in a round of its own
+/// (`revision::submit`), which prepares and signs nothing.
+#[test]
+fn a_revision_named_like_a_deleted_one_is_submitted_without_its_approvals() {
+    let mut prj = project();
+    prj.workflow.approvers = vec!["Anna".into()];
+    revision::create(&mut prj, "R1", "", "", "", false);
+    let i = prj.revisions.len() - 1;
+    revision::submit(&mut prj, i).unwrap();
+    revision::decide(&mut prj, i, "Anna", "2026-12-26", true, "").unwrap();
+    prj.revisions.remove(i);
+    revision::create(&mut prj, "R1", "", "", "", false);
+    let sent = step(&prj, &agent(), |p| revision::submit(p, i).unwrap()).unwrap();
+    assert!(revision::decisions(&sent, i).is_empty());
+    // In the round the approval was given in, it would count.
+    let round = prj.review.approvals.iter().map(|a| a.round).max().unwrap();
+    assert!(step(&prj, &agent(), |p| (p.revisions[i].state, p.revisions[i].round) = (State::InReview, round)).is_err());
+}

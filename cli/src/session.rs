@@ -906,11 +906,11 @@ impl Session {
         }
         let refused = |text: String| Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, text));
         if !self.path.as_deref().is_some_and(|own| same_file(own, path)) {
-            return refused(tr_fmt!("{} exists already, and an AI agent writes over no other project: choose a new file", path.display()));
+            return refused(tr_fmt!("{} exists already, and an AI agent writes over no other project: open that project again, choose a new file or use copy_project for a backup", path.display()));
         }
         // A project folder and a split project compare each file themselves.
         if self.seen_file.is_some_and(|seen| content_of(path) != Some(seen)) {
-            return refused(tr_fmt!("{} was changed by another program since it was opened: open it again", path.display()));
+            return refused(tr_fmt!("{} was changed since it was opened here: open it again", path.display()));
         }
         Ok(())
     }
@@ -918,7 +918,7 @@ impl Session {
     /// [`Session::may_replace`] for a project that is not the open one: an agent writes it to a new file only.
     pub fn may_replace_other(&self, path: &Path) -> Result<(), String> {
         if self.origin == engine::Origin::Mcp && path.exists() {
-            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr_fmt!("{} exists already, and an AI agent writes over no other project: choose a new file", path.display())));
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr_fmt!("{} exists already, and an AI agent writes over no other project: open that project again, choose a new file or use copy_project for a backup", path.display())));
         }
         Ok(())
     }
