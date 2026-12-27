@@ -40,6 +40,8 @@ pub const STAGED: &str = ".save/staged.json";
 pub const TURN: &str = ".save/turn";
 /// How often the lock of [`TURN`] is asked for and the pause between: 10 s in all.
 const TURN_TRIES: (u32, Duration) = (400, Duration::from_millis(25));
+/// As [`TURN_TRIES`] for [`turn_of_host`]: 1 s.
+const HOST_TRIES: (u32, Duration) = (40, Duration::from_millis(25));
 /// The name of the journal of a staged step in the fence of its host.
 const JOURNAL_NAME: &str = "fold.json";
 /// The suffix of a file written beside its place.
@@ -91,9 +93,15 @@ pub struct Turn(#[allow(dead_code)] Option<Box<dyn Send>>);
 /// the turn from its look at the files to its last rename, so that two programs never both find a file unchanged and write
 /// it. The lock is one of the operating system, which gives it back when a program dies. An error after 10 s. Where the
 /// file system has no locks, or the folder takes no file, the look right before the journal ([`apply_over`]) is all there
-/// is. A share hosted under a lease needs none: the lease is its lock ([`apply_staged`]).
+/// is.
 pub fn turn(fs: &dyn FileSystem, dir: &Path) -> Result<Turn, String> {
     turn_within(fs, dir, TURN_TRIES)
+}
+
+/// [`turn`] for the host of a share, whose lease keeps other hosts out: programs without a lease write under the turn alone.
+/// One that keeps it for more than a second, as a computer that sleeps, holds up no host.
+pub fn turn_of_host(fs: &dyn FileSystem, dir: &Path) -> Turn {
+    turn_within(fs, dir, HOST_TRIES).unwrap_or(Turn(None))
 }
 
 fn turn_within(fs: &dyn FileSystem, dir: &Path, (tries, pause): (u32, Duration)) -> Result<Turn, String> {

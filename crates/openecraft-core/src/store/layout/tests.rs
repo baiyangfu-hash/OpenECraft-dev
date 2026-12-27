@@ -4329,7 +4329,8 @@ fn every_writer_of_a_folder_waits_until_another_program_has_written_it() {
     };
     let save = || ProjectFolder::open(&manifest).unwrap().save(&edited("Save")).map(|_| ());
     let renew = || renew_id(&manifest).map(|_| ());
-    let writers: [(&str, &dyn Fn() -> Result<(), String>); 3] = [("commit", &commit), ("save", &save), ("new id", &renew)];
+    type Write<'a> = &'a dyn Fn() -> Result<(), String>;
+    let writers: [(&str, Write); 3] = [("commit", &commit), ("save", &save), ("new id", &renew)];
     for (name, write) in writers {
         let held = fold::turn(&fsys::Native, &dir).unwrap();
         let written = std::sync::atomic::AtomicBool::new(false);
@@ -4403,5 +4404,35 @@ fn a_folder_that_was_moved_away_is_not_made_again_by_a_commit() {
     let e = store.commit(&changes).unwrap_err();
     assert_eq!(crate::error_kind::kind_of(&e), crate::error_kind::ErrorKind::ChangedElsewhere, "{e}");
     assert!(!dir.exists(), "{:?}", walk(&fsys::Native, &dir));
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+/// A program that opened a shared folder before the host took its lease writes without one.
+#[test]
+fn a_host_under_a_lease_waits_for_a_program_without_one_but_not_for_long() {
+    use super::super::lease;
+    let dir = temp_dir("host-turn").join("plant");
+    ProjectFolder::create(&dir, &demo_project()).unwrap();
+    let fs = fsys::native();
+    let now = || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
+    let lease::Claim::Host(taken) = lease::claim(fs.clone(), &dir, lease::SessionFile::default(), now(), lease::Times::default()).unwrap() else { panic!("hosts") };
+    let mut store = ProjectFolderStore::open(&manifest_in(&dir)).unwrap();
+    store.stage_under(lease::Held::with_clock(taken, now));
+    let name = || first_page_name(&fs, &dir);
+    let before = name();
+    let held = fold::turn(&*fs, &dir).unwrap();
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            assert_eq!(name(), before, "it did not wait");
+            drop(held);
+        });
+        renamed(&mut store, "Host").unwrap();
+    });
+    assert_eq!(name(), "Host");
+    // One that hangs does not stop the host.
+    let _held = fold::turn(&*fs, &dir).unwrap();
+    renamed(&mut store, "Host again").unwrap();
+    assert_eq!(name(), "Host again");
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }

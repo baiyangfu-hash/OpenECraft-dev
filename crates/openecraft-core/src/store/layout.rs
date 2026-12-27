@@ -1615,7 +1615,7 @@ impl ProjectFolder {
     fn save_touching(&self, prj: &Project, touched: &mut Touched) -> Result<Saved, fold::Stopped> {
         let under = self.lease.as_ref().map(lease::Held::may_save).transpose().map_err(|e| e.to_string())?;
         // A new folder is nobody else's yet.
-        let _turn = if self.fs.is_file(&self.manifest_path) { self.turn()? } else { None };
+        let _turn = self.fs.is_file(&self.manifest_path).then(|| self.turn()).transpose()?;
         // A step a crash or a refused rename stopped is finished first, also a staged one of this
         // host: later it would take its files over those of this save.
         let repaired = fold::recover_as(&*self.fs, self.dir(), under, &fold::Retry::default())?;
@@ -1982,9 +1982,9 @@ impl ProjectFolder {
         Ok(saved)
     }
 
-    /// The turn to write the folder, held until it is written ([`fold::turn`]); none under a lease.
-    fn turn(&self) -> Result<Option<fold::Turn>, String> {
-        if self.lease.is_some() { Ok(None) } else { fold::turn(&*self.fs, self.dir()).map(Some) }
+    /// The turn to write the folder, held until it is written ([`fold::turn`], under a lease [`fold::turn_of_host`]).
+    fn turn(&self) -> Result<fold::Turn, String> {
+        if self.lease.is_some() { Ok(fold::turn_of_host(&*self.fs, self.dir())) } else { fold::turn(&*self.fs, self.dir()) }
     }
 
     /// Ends a save or commit of what was made on the project as read ([`ProjectFolderStore::as_read`]) when another program

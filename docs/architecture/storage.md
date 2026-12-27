@@ -948,7 +948,8 @@ The other ways to write a project:
 - **One program at a time writes a project folder:** a commit, a save, a new project ID, a repair, `fmt`, the end of a git
   merge and the finish of a stopped step hold the lock `.save/turn` of the operating system (`fold::turn`) from their
   look at the files to the last rename. Others wait up to 10 s, then end with `locked`; the lock goes with a program that
-  dies. A host of a share needs none, its lease is the lock; the git merge driver writes only the file git gives it. For
+  dies. A host of a share takes it too, as programs without a lease write under it, but waits 1 s at most: its lease keeps
+  other hosts out. The git merge driver writes only the file git gives it. For
   programs that know nothing of the lock (git, a file service), and on file systems without locks, the hash of every file
   to be written or removed is compared once more right before the journal (`fold::apply_over`); a change in the instant
   after it is not noticed.

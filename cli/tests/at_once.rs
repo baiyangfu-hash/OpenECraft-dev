@@ -39,6 +39,16 @@ fn read(manifest: &Path) -> Project {
     ProjectFolder::open(manifest).unwrap().load().unwrap().project
 }
 
+/// How many steps of `command` the history of the project folder has.
+fn steps(manifest: &Path, command: &str) -> usize {
+    fn files(dir: &Path) -> Vec<PathBuf> {
+        let entries: Vec<PathBuf> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()).collect();
+        entries.into_iter().flat_map(|p| if p.is_dir() { files(&p) } else { vec![p] }).collect()
+    }
+    let named = format!("\"command\":\"{command}\"");
+    files(&manifest.parent().unwrap().join("history")).iter().map(|file| std::fs::read_to_string(file).unwrap().lines().filter(|line| line.contains(&named)).count()).sum()
+}
+
 /// The ids of the objects of the project that are used more than once.
 fn repeated_ids(prj: &Project) -> Vec<u64> {
     let mut ids: Vec<u64> = prj.pages.iter().flat_map(|p| std::iter::once(p.id).chain(p.texts.iter().map(|t| t.id)).chain(p.symbols.iter().map(|s| s.id))).collect();
@@ -60,6 +70,8 @@ fn the_changes_of_command_lines_started_together_are_all_there() {
             assert!(texts.contains(&format!("Text{i}").as_str()), "round {round}: Text{i} is lost without a word: {told}");
         }
         assert_eq!(repeated_ids(&prj), Vec::<u64>::new(), "round {round}");
+        // A command that ran again is in the history once.
+        assert_eq!(steps(&manifest, "add_text"), done.len(), "round {round}");
         let _ = std::fs::remove_dir_all(dir);
     }
 }
@@ -78,6 +90,9 @@ fn one_name_twice(round: u32) {
     let mut codes: Vec<i32> = done.iter().map(|out| out.status.code().unwrap()).collect();
     codes.sort_unstable();
     let named = |prj: &Project| prj.pages.iter().filter(|p| p.name == "N1").count();
+    assert_eq!(steps(&manifest, "add_page"), 1);
+    let refused = done.iter().find(|out| !out.status.success()).expect("one is refused");
+    assert!(refused.stdout.is_empty() && String::from_utf8_lossy(&refused.stderr).contains("N1 already exists"), "only the last run answers: {refused:?}");
     let alone = start(&manifest, &["add_page", "--name", "N1"]).wait_with_output().unwrap().status.code().unwrap();
     assert_ne!(alone, 0, "the name is taken");
     assert_eq!((codes, named(&read(&manifest))), (vec![0, alone], 1));

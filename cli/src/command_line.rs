@@ -153,9 +153,9 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
                 let mut changed = json!({});
                 tools::project::add_changed(&session, &mut changed)?;
                 runs += 1;
-                session.runs_again = again && runs < RUNS;
+                session.runs_again = again;
                 let result = tools::call(&mut session, tool.clone(), &params);
-                if !session.take_outdated() {
+                if !session.take_outdated() || runs == RUNS {
                     break (result?, changed);
                 }
                 open(&mut session, &inv.options)?;
@@ -187,7 +187,7 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
     }
 }
 
-/// How often a command runs at most for a project folder other programs keep writing; the last time its changes are merged.
+/// How often a command runs at most for a project folder other programs keep writing; then it ends with `changed_elsewhere`.
 const RUNS: u32 = 30;
 
 /// `plugin install <source>` and the like: the words after `plugin` as the tool `plugin_install` and its first parameter.
