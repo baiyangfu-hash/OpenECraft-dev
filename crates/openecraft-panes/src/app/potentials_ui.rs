@@ -105,12 +105,12 @@ pub fn class_field(ui: &mut egui::Ui, value: &mut String, classes: &[ConnectionC
 }
 
 /// The wire type, the part and the length a definition point gives its connection.
-pub fn wire_data_fields(ui: &mut egui::Ui, cd: &mut ConnDef) {
+pub fn wire_data_fields(ui: &mut egui::Ui, cd: &mut ConnDef, auto: &potentials::WireData) {
     ui.label(tr("Wire type"));
-    ui.add(egui::TextEdit::singleline(&mut cd.wire_type).hint_text("H07V-K"));
+    ui.add(egui::TextEdit::singleline(&mut cd.wire_type).hint_text(WireProps::hint(&auto.wire_type, &auto.wire_type_source)));
     ui.end_row();
     ui.label(tr("Part"));
-    ui.text_edit_singleline(&mut cd.part).on_hover_text(tr("Part number of the wire"));
+    ui.add(egui::TextEdit::singleline(&mut cd.part).hint_text(WireProps::hint(&auto.part, &auto.part_source))).on_hover_text(tr("Part number of the wire"));
     ui.end_row();
     ui.label(tr("Length"));
     ui.add(egui::DragValue::new(&mut cd.length).speed(0.1).range(0.0..=conndef::MAX_LENGTH).clamp_existing_to_range(false).max_decimals(3).suffix(" m")).on_hover_text(tr("Length of the connection in metres (0: not set)"));
@@ -119,7 +119,7 @@ pub fn wire_data_fields(ui: &mut egui::Ui, cd: &mut ConnDef) {
 
 /// The values of a class as one line: `BU  0.75 mm²  H07V-K`.
 fn class_values(c: &ConnectionClass) -> String {
-    [&c.color, &c.cross_section, &c.wire_type].into_iter().filter(|v| !v.is_empty()).map(String::as_str).collect::<Vec<_>>().join("  ")
+    [&c.color, &c.cross_section, &c.wire_type, &c.part].into_iter().filter(|v| !v.is_empty()).map(String::as_str).collect::<Vec<_>>().join("  ")
 }
 
 /// The fields the pane edits.
@@ -191,8 +191,8 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
         egui::ScrollArea::vertical().id_salt("potentials_pane").auto_shrink([false, false]).show(ui, |ui| {
             openecraft_ui::ui_kit::card(ui, |ui| {
                 egui::ScrollArea::horizontal().id_salt("potentials_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("potentials").striped(true).num_columns(8).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in [tr("Potential"), tr("Type"), tr("Voltage"), tr("Colour"), tr("Cross-section"), tr("Description"), tr("Wires"), ""] {
+                    egui::Grid::new("potentials").striped(true).num_columns(10).spacing([10.0, 4.0]).show(ui, |ui| {
+                        for h in [tr("Potential"), tr("Type"), tr("Voltage"), tr("Colour"), tr("Cross-section"), tr("Wire type"), tr("Part"), tr("Description"), tr("Wires"), ""] {
                             ui.label(RichText::new(h).strong());
                         }
                         ui.end_row();
@@ -206,6 +206,8 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                             ui.add(egui::TextEdit::singleline(&mut d.voltage).hint_text(tr("e.g. 400 V AC")).desired_width(110.0));
                             ui.horizontal(|ui| color_field(ui, palette, &mut d.color, "", "", 60.0));
                             ui.add(egui::TextEdit::singleline(&mut d.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
+                            ui.add(egui::TextEdit::singleline(&mut d.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
+                            ui.add(egui::TextEdit::singleline(&mut d.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
                             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, 180.0));
                             ui.label(wires.get(d.name.as_str()).copied().unwrap_or(0).to_string());
                             if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
@@ -224,6 +226,10 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                     color_field(ui, palette, &mut prj.wire_defaults.color, "", "", 60.0);
                     ui.label(tr("Cross-section"));
                     ui.add(egui::TextEdit::singleline(&mut prj.wire_defaults.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
+                    ui.label(tr("Wire type"));
+                    ui.add(egui::TextEdit::singleline(&mut prj.wire_defaults.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
+                    ui.label(tr("Part"));
+                    ui.add(egui::TextEdit::singleline(&mut prj.wire_defaults.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
                 });
             });
             ui.add_space(6.0);

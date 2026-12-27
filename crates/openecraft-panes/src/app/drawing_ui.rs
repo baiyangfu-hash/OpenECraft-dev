@@ -1491,6 +1491,7 @@ impl PropertiesState<'_> {
             ui.colored_label(crate::style::lock(), tr("Not on a wire"));
         }
         let auto = on_wire.map(|w| openecraft_core::potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, w)).unwrap_or_default();
+        let data = on_wire.map(|w| openecraft_core::potentials::data_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, w)).unwrap_or_default();
         let mut cd = before.clone();
         egui::Grid::new("cdprops").num_columns(2).show(ui, |ui| {
             ui.label(tr("Wire number"));
@@ -1501,7 +1502,7 @@ impl PropertiesState<'_> {
             ui.end_row();
             super::potentials_ui::wire_fields(ui, openecraft_core::potentials::Palette::of(&self.session.prj), &mut cd.color, &mut cd.cross_section, &auto);
             super::potentials_ui::class_field(ui, &mut cd.class, &self.session.prj.connection_classes);
-            super::potentials_ui::wire_data_fields(ui, &mut cd);
+            super::potentials_ui::wire_data_fields(ui, &mut cd, &data);
             ui.label(tr("Cable"));
             let shown = if cd.cable.is_empty() { "(none)".to_string() } else { cd.cable.clone() };
             egui::ComboBox::from_id_salt("cdcable").selected_text(shown).show_ui(ui, |ui| {
