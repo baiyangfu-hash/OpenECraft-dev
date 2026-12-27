@@ -3556,3 +3556,5 @@ z of the foot of the rod in the floor plan of the building, mm	z des Fußes der 
 {}: the program to run is missing	{}: das auszuführende Programm fehlt	{} : le programme à exécuter manque	{}: falta el programa que se ejecuta
 {}: {} is none of 60, 75 and 90 °C	{}: {} ist keiner der Werte 60, 75 und 90 °C	{} : {} n'est aucune des valeurs 60, 75 et 90 °C	{}: {} no es ninguno de los valores 60, 75 y 90 °C
 {}: {} is too large	{}: {} ist zu groß	{} : {} est trop grand	{}: {} es demasiado grande
+Original	Ursprünglich	Origine	Original
+The identifier before it was renamed, as this table first showed it	Das Kennzeichen vor der Umbenennung, wie diese Tabelle es zuerst zeigte	L'identificateur avant d'être renommé, tel que ce tableau l'a d'abord montré	El identificador antes de cambiar de nombre, tal como esta tabla lo mostró primero
