@@ -1969,7 +1969,7 @@ async fn rights_are_judged_when_a_save_has_its_turn_and_an_ended_session_does_no
         let (_, body) = with(&app, "POST", "/api/v1/projects/X/open", token, &OpenRequest { user: user.into() }).await;
         opened.push(serde_json::from_str::<Opened>(&body).unwrap());
     }
-    let mut held = hold(&state, crate::store::writing::Point::Made);
+    let mut held = hold(&state, crate::store::writing::Point::Before);
     let put = |i: usize| {
         let (app, token, save) = (app.clone(), tokens[i].clone(), page_save(&opened[i], i, "Saved"));
         tokio::spawn(async move { with(&app, "PUT", "/api/v1/projects/X", &token, &save).await })
