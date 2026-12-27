@@ -348,9 +348,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   or checkpoint (`--revision B1`, else the last released revision) or an earlier copy of the
   project (`--other @file`) has and the project no longer has: each with its ID, name and page,
   and with the time (UTC), author, client, session, front end and command of its deletion from
-  `history/`. These are `null` when the history does not tell: the line was cleaned up, or
-  the object went without a deletion of its own, as when a model option is switched off.
-  Parts, potentials and connection classes have no ID and are left out. The editor's MCP
+  `history/`. These are `null` when the history does not tell: the line was cleaned up,
+  the object went without a deletion of its own, as when a model option is switched off, or
+  a later step replaced the project or all objects of the kind. They are also `null` for a
+  terminal strip, plug or PLC card that was removed while its device stays. A deleted page
+  stands for what was on it: its items are not listed. `pages_only` is `true` for a revision
+  that keeps only its pages (a draft, one in review or one released by an old version): deleted
+  devices, cables, harnesses and enclosures are then not listed. Parts, potentials and connection classes have no ID and are left out. The editor's MCP
   endpoint offers it too.
 - **Project maintenance:** `compress_project` lists what the project no longer uses:
   parts nothing names, structure identifiers and page codes nothing uses, dictionary
@@ -832,10 +836,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `delete_report_level` deletes the blocks of a level with the pages they generated.
   Each is one undo step. `list_report_blocks` and `list_report_tree` say which blocks are
   `out_of_date`; `set_report_block --frozen true` keeps the pages of a block as they are,
-  `--empty_page true` keeps one page without rows for a report with pages per group that has none.
-  `set_setting --key regenerate_report_blocks --value true` has them generated again at the
-  end of each batch (`batch`, `run_code`, a stored script, a project of `run_script`), in
-  its undo step; it is off by default.
+  `detach_report_pages --name List` makes these pages of their own, and
+  `generate_report_blocks --out_of_date true` generates only the blocks out of date, also
+  as the last step of a batch. `set_setting --key regenerate_report_blocks --value true`
+  has them generated again at the end of each batch (`batch`, `run_code`, a stored script,
+  a project of `run_script`), in its undo step; it is off by default.
 
 The MCP server is `openecraft-cli` of the packages: on Windows the setup component
 *Command line and MCP server* (installation type *Full*, not part of *Editor*), in

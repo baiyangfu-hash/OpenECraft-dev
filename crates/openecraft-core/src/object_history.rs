@@ -446,11 +446,26 @@ fn gone_and_come(op: &TypedOp) -> (Vec<u64>, Vec<u64>) {
     }
 }
 
-/// Who deleted each of `ids`, objects the project no longer has, and when: the last line of the history of
-/// `project_dir` that took it away. An object is left out when the history does not say so: its line was cleaned up,
-/// names only the field it set whole, or a later line put the object back, so that something else took it away.
-pub fn deletions(fs: &dyn FileSystem, project_dir: &Path, ids: impl IntoIterator<Item = u64>) -> Deletions {
-    let mut wanted: HashSet<u64> = ids.into_iter().collect();
+/// The fields of the project that hold the objects of the kind `object`, as [`crate::compare::changes::ObjectChange`]
+/// names it.
+fn fields_of(object: &str) -> &'static [&'static str] {
+    match object {
+        "Device" | "Terminal strip" | "Plug" | "PLC card" => &["devices", "names"],
+        "Cable" => &["cables"],
+        "Harness" => &["harnesses"],
+        "Enclosure" => &["layout"],
+        // The pages and what is on them.
+        _ => &["pages"],
+    }
+}
+
+/// Who deleted each of `removed`, objects the project no longer has by id and kind (as
+/// [`crate::compare::changes::ObjectChange::object`]), and when: the last line of the history of `project_dir` that took
+/// it away. An object is left out when the history does not say so: its line was cleaned up, a later line put the object
+/// back, so that something else took it away, or a later line set the field that holds it whole or replaced the project,
+/// which may have done either.
+pub fn deletions<'a>(fs: &dyn FileSystem, project_dir: &Path, removed: impl IntoIterator<Item = (u64, &'a str)>) -> Deletions {
+    let mut wanted: HashMap<u64, &[&str]> = removed.into_iter().map(|(id, object)| (id, fields_of(object))).collect();
     let segments = read(fs, project_dir);
     let mut out = Deletions { cleaned: segments.iter().map(|s| &s.cleaned).filter(|day| !day.is_empty()).max().cloned(), ..Default::default() };
     for line in ordered(&segments).into_iter().rev() {
@@ -462,9 +477,16 @@ pub fn deletions(fs: &dyn FileSystem, project_dir: &Path, ids: impl IntoIterator
             continue;
         }
         for op in line.ops.iter().rev() {
-            let LineOp::Typed(op) = op else { continue };
+            let op = match op {
+                LineOp::Typed(op) => op,
+                LineOp::Fields(set) => {
+                    wanted.retain(|_, held| !set.iter().any(|field| held.contains(&field.as_str())));
+                    continue;
+                }
+                LineOp::ReplaceProject => return out,
+            };
             let (gone, come) = gone_and_come(op);
-            for id in gone.into_iter().filter(|id| wanted.remove(id)) {
+            for id in gone.into_iter().filter(|id| wanted.remove(id).is_some()) {
                 let (time, author, client) = (line.time.clone(), line.author.clone(), line.client.clone());
                 out.found.insert(id, Deletion { time, author, client, session: line.session.clone(), front_end: line.front_end, command: line.command.clone() });
             }
