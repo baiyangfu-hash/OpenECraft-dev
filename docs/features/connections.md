@@ -208,6 +208,13 @@ typed in the properties go onto all of them, and *Align* and *Distribute* slide 
 The commands `place_definition_points` (a line of two `points`) and
 `update_definition_points` (`ids` and the values) do the same.
 
+A definition point also sets the **wire type**, the **part** (the part number of the wire) and the **length** in
+metres of its connection. The wire type goes onto the wires like the colour; the part and the length are read from
+the point. The length counts for one connection: on wires that several connections share it is not used, and the
+lists leave the length empty. The commands that place or change definition points and `update_connections` take
+`wire_type`, `part` and `length`; `list_connections` and the report formats `connection.wire_type`,
+`connection.part` and `connection.length` give them.
+
 ## Connection symbols: T-junctions, corners, crossings and bridges
 
 Three devices on one potential can be wired as A–B and A–C or as A–B and B–C; the
@@ -370,7 +377,10 @@ preview of the new tags; everything that refers to a tag follows (parts, strips,
 plugs, PLC data, panel layout, harnesses); tags of devices that are not placed
 (device list, panel layout) are not given to others. *Home › Renumber pages…* numbers pages
 with start and step, restarting per structure and keeping sub-pages (`3.a`; *Home › New page › New
-sub-page* inserts `3.1`, `3.2`, … after the current page). Page sections hold pages
+sub-page* inserts `3.1`, `3.2`, … after the current page). How sub-pages are named is a setting of the project
+(*Structure management › Sub-pages*, `set_subpages`): lower-case letters (`3.a`), upper-case letters (`3.A`), numbers (`3.1`) or no
+sub-pages; without a choice they are numbers, and letters once there are sections. A change renames the sub-pages there are, their order and
+the references to them stay; it is refused while two pages would get one name. Page sections hold pages
 and subsections like directories (*Home › New section*, drag pages onto them in the
 *Pages* navigator); the page names carry the section numbers (`2.3.1`), follow when a
 section is renumbered or moved, and renumbering counts per section. *Section properties* sets what stands between the section and the page number in the names of all sections: `.` (`C.1`, the default), nothing (`C1`) or another character (`C-1`); a page moved to another section keeps its number (`C3` becomes `D3`; `set_section_separator`). The wire

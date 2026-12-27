@@ -477,8 +477,22 @@ impl App {
                 if let Some(n) = out.note {
                     self.notify_ok(&ctx, n);
                 }
-                if let Some((name, ext, content)) = out.save {
-                    self.export_bytes(&ctx, name, (tr("CNC programs"), ext), &content);
+                match out.save {
+                    // Only a list that was saved counts as exported.
+                    Some((name, ext, content)) if out.record_wires => {
+                        if self.may_export(&ctx) {
+                            match self.io.save_bytes_as(&name, (tr("Wire list"), ext), &content) {
+                                Ok(Some(_)) => match super::machining_ui::record_wires(&mut self.session, &self.plugins) {
+                                    Ok(n) => self.notify_ok(&ctx, n),
+                                    Err(e) => self.notify_error(&ctx, e),
+                                },
+                                Ok(None) => {}
+                                Err(e) => self.notify_error(&ctx, tr_fmt!("Export failed: {}", e)),
+                            }
+                        }
+                    }
+                    Some((name, ext, content)) => self.export_bytes(&ctx, name, (tr("Production files"), ext), &content),
+                    None => {}
                 }
             }
             T::Plugs => {
