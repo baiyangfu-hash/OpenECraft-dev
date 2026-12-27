@@ -131,20 +131,21 @@ fn rename_follows_into_the_formats_of_report_definitions() {
 
 #[test]
 fn rename_follows_into_the_items_of_the_project_and_its_standards() {
+    // Not `site`: the short name of the built-in `project.site` means that one.
     let mut prj = project();
-    define(&mut prj, user("user.site", ObjectClass::Page)).unwrap();
-    define(&mut prj, user("user.site_two", ObjectClass::Page)).unwrap();
-    let id = Schema::of(&prj).by_name("user.site").unwrap().id;
+    define(&mut prj, user("user.hall", ObjectClass::Page)).unwrap();
+    define(&mut prj, user("user.hall_two", ObjectClass::Page)).unwrap();
+    let id = Schema::of(&prj).by_name("user.hall").unwrap().id;
     // The items of the old name, or of the new one.
     let items = |key: &str, short: &str| {
-        let text = format!("{{prop:{key}}} {{prop:{short}}} {{{{prop:user.site}} {{prop:user.site_two}} {{page}}");
+        let text = format!("{{prop:{key}}} {{prop:{short}}} {{{{prop:user.hall}} {{prop:user.hall_two}} {{page}}");
         let placed = || PlacedProp { key: key.into(), ..Default::default() };
         let arrangement = crate::model::props::Scheme { name: "A".into(), entries: vec![placed()], ..Default::default() };
         let item = serde_json::json!({ "type": "Text", "pos": { "x": 1, "y": 2 }, "text": text.clone(), "size": 2, "anchor": "Left" });
         let block: crate::model::forms::Form = serde_json::from_value(serde_json::json!({ "name": "B", "items": [item] })).unwrap();
         let line = Prim::Text { pos: crate::geom::p(1.0, 2.0), text: text.clone(), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: None, color: None, width_factor: 1.0 };
         let block_of_page = Prim::PropertyBlock(crate::symbols::PropertyBlock {
-            rows: vec![BlockRow::Property(key.into()), BlockRow::Text("user.site".into())],
+            rows: vec![BlockRow::Property(key.into()), BlockRow::Text("user.hall".into())],
             pos: crate::geom::p(1.0, 2.0),
             step: crate::geom::p(0.0, 3.0),
             size: 2.0,
@@ -161,7 +162,7 @@ fn rename_follows_into_the_items_of_the_project_and_its_standards() {
         template.content.texts.push(crate::model::TextItem { id: 2, text, ..Default::default() });
         crate::model::standards::Library { property_scheme: vec![arrangement], title_block: vec![block], plot_frame: vec![frame], page_template: vec![template], ..Default::default() }
     };
-    let old = items("user.site", "site");
+    let old = items("user.hall", "hall");
     prj.property_db.schemes = old.property_scheme.clone();
     prj.forms.title_blocks = old.title_block.clone();
     prj.forms.frames = old.plot_frame.clone();
