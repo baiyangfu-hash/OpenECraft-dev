@@ -1009,7 +1009,7 @@ fn a_folder_kept_in_the_browser_that_cannot_be_written_is_downloaded_by_save() {
 fn a_folder_kept_in_the_browser_saved_elsewhere_leaves_it() {
     let (mut app, ctx, _fs) = app_on_own_file_system();
     app.browser_read_only = true;
-    app.saved(&ctx, Ok(Some(("plant.oecp".into(), 0))));
+    app.saved(&ctx, Ok(Some(("plant.oecp".into(), Default::default()))));
     assert!(!app.session.on_own_file_system() && !app.session.saves_per_operation());
     assert!(!app.browser_read_only && !app.view_only());
 }

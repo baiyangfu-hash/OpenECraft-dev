@@ -22,7 +22,6 @@ fn split_projects_can_be_opened_like_project_files() {
 #[test]
 fn projects_are_read_and_written_by_the_kind_of_their_file() {
     let dir = temp_dir("io-projects");
-    let io = FileIo::default();
     let prj = demo_project();
 
     let file = dir.join("demo.oec").display().to_string();
@@ -124,7 +123,6 @@ fn project_folders_are_opened_and_saved_through_their_manifest() {
         assert!(purpose.filter().1.contains(&layout::EXT), "{purpose:?}");
     }
     let dir = temp_dir("io-oecproj");
-    let io = FileIo::default();
     let prj = demo_project();
     let folder = ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
     let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
@@ -416,7 +414,6 @@ fn a_project_folder_is_read_beside_the_window_and_a_file_at_once() {
 fn the_auto_backup_keeps_the_older_project_file_when_it_is_saved_over() {
     use openecraft_core::settings::{with_levels, Levels, AUTO_BACKUP};
     let dir = temp_dir("io-backup");
-    let io = FileIo::default();
     let file = dir.join("plant.oec").display().to_string();
     let backup = format!("{file}.bak");
     let mut prj = demo_project();
