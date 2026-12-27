@@ -261,6 +261,11 @@ pub fn name_at(prj: &Project, nl: &Netlist, i: usize) -> String {
 /// potentials are equally near. A protective conductor is never passed on: the N after
 /// the pole of a residual current device fed from a PEN is no PEN.
 pub fn passed_potential(prj: &Project, nl: &Netlist, start: usize) -> Option<String> {
+    passed_name(prj, nl, start, |n| nl.nets[n].named)
+}
+
+/// [`passed_potential`] with the nets that `names_net` says have a name of their own.
+fn passed_name(prj: &Project, nl: &Netlist, start: usize, names_net: impl Fn(usize) -> bool) -> Option<String> {
     let mut seen = HashSet::from([start]);
     let mut level = vec![start];
     while !level.is_empty() {
@@ -277,7 +282,7 @@ pub fn passed_potential(prj: &Project, nl: &Netlist, start: usize) -> Option<Str
                 }
             }
         }
-        let mut names: Vec<&str> = next.iter().map(|&m| &nl.nets[m]).filter(|n| n.named && !is_protective(prj, &n.name)).map(|n| n.name.as_str()).collect();
+        let mut names: Vec<&str> = next.iter().filter(|&&m| names_net(m)).map(|&m| &nl.nets[m]).filter(|n| !is_protective(prj, &n.name)).map(|n| n.name.as_str()).collect();
         names.sort_unstable();
         names.dedup();
         match names[..] {
@@ -350,12 +355,23 @@ pub struct Tracked {
     pub potential: String,
 }
 
+/// Whether the net `n` has a potential of its own: a potential symbol on it, or the name of a defined
+/// potential. The name of an interruption point alone only says where its wire goes on.
+fn names_potential(prj: &Project, nl: &Netlist, n: usize) -> bool {
+    let net = &nl.nets[n];
+    let symbol = |q: &PinRef| {
+        let s = prj.pages.get(q.page).and_then(|page| page.symbols.get(q.sym));
+        s.is_some_and(|s| prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == crate::symbols::Func::Potential))
+    };
+    net.named && (prj.potentials.iter().any(|d| d.name == net.name) || net.pins.iter().any(symbol))
+}
+
 /// Follows the connection of the wire `wire` as far as `extent` says. It does not run into a
 /// net that names another potential: behind a breaker, `1L1` is one of its own.
 pub fn track(prj: &Project, nl: &Netlist, open: &Netlist, wire: u64, extent: Extent) -> Option<Tracked> {
     let (net, &start) = (open.net_of_wire(wire)?, nl.wire_net.get(&wire)?);
-    let own = |n: usize| nl.nets[n].named.then(|| nl.nets[n].name.clone());
-    let potential = own(start).or_else(|| passed_potential(prj, nl, start));
+    let own = |n: usize| names_potential(prj, nl, n).then(|| nl.nets[n].name.clone());
+    let potential = own(start).or_else(|| passed_name(prj, nl, start, |n| names_potential(prj, nl, n)));
     let mut out = Tracked { potential: potential.clone().unwrap_or_default(), ..Default::default() };
     if extent == Extent::Net {
         (out.wires, out.pins) = (net.wires.clone(), net.pins.clone());
