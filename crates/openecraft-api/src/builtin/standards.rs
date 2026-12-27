@@ -16,7 +16,7 @@ use openecraft_core::{forms, frame, item_numbers, marking, props};
 use openecraft_core::model::{Page, PageKind, Project, ReportId};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 pub struct StandardsPlugin;
@@ -237,9 +237,42 @@ struct Before {
     /// Of each page, then of each report block ([`drawn`]).
     users: Vec<Vec<Drawn>>,
     /// Of the project as a whole: the global replacement tables its formats name, the labeling scheme chosen and the
-    /// numbering schemes of the kinds whose items keep a number, the property arrangements its symbols were placed by, the
-    /// check scheme, the revision style and the numbering scheme of the revision index chosen.
+    /// numbering schemes of the kinds whose items keep a number.
     project: Vec<Drawn>,
+    /// What the project refers to by library ID ([`chosen`]).
+    chosen: Vec<(Chosen, Drawn)>,
+}
+
+/// A reference by library ID: to the property arrangement of symbols, to the check scheme, the revision style or the
+/// numbering scheme of the revision index chosen.
+struct Chosen {
+    kind: &'static str,
+    /// What the reference holds: the ID, or in an older file the name.
+    held: String,
+    /// The key it stood for.
+    key: String,
+    by_id: bool,
+}
+
+impl Chosen {
+    /// The key the reference stands for in `prj`: that of the item with its ID, which a rename keeps, else the one it had.
+    fn key_in(&self, prj: &Project) -> String {
+        self.by_id.then(|| prj.key_of_id(self.kind, &self.held)).flatten().unwrap_or_else(|| self.key.clone())
+    }
+}
+
+/// The references by library ID of the project, each once: also those of inactive options, and the arrangements that are
+/// the default of a symbol variant or a function definition. Built-in arrangements are in no standard and left out.
+fn chosen(prj: &Project) -> Vec<Chosen> {
+    let whole = prj.whole_project();
+    let placed = whole.pages.iter().flat_map(|p| p.symbols.iter()).map(|s| s.scheme.as_str());
+    let defaults = prj.property_db.symbol_schemes.values().chain(prj.property_db.functions.iter().map(|d| &d.scheme)).map(String::as_str);
+    let arrangements: BTreeSet<&str> = placed.chain(defaults).filter(|r| !r.is_empty()).collect();
+    let arrangements = arrangements.into_iter().filter_map(|r| props::scheme(prj, r).filter(|s| !s.builtin).map(|s| ("property_scheme", r, s.name.clone())));
+    let marking = &prj.revision_marking;
+    let single = [("check_scheme", &prj.check_settings.scheme_id), ("revision_style", &marking.style), ("revision_index_scheme", &marking.index_scheme)];
+    let single = single.into_iter().filter_map(|(kind, id)| prj.key_of_id(kind, id).map(|key| (kind, id.as_str(), key)));
+    arrangements.chain(single).map(|(kind, held, key)| Chosen { kind, held: held.to_string(), key, by_id: prj.key_of_id(kind, held).is_some() }).collect()
 }
 
 impl Before {
@@ -248,11 +281,19 @@ impl Before {
         let labeling = marking::scheme(prj, None).map(|s| whole(prj, "labeling_scheme", s.name));
         let stored = item_numbers::stored(prj);
         let numbered = item_numbers::STORED.iter().filter(|k| stored.iter().any(|i| i.kind == **k)).map(|k| whole(prj, "numbering_scheme", k.to_string()));
-        let arrangements = prj.scheme_usage().into_keys().filter(|n| prj.resolve("property_scheme", n).is_some()).map(|n| whole(prj, "property_scheme", n));
-        let marking = &prj.revision_marking;
-        let chosen = [("check_scheme", &prj.check_settings.scheme_id), ("revision_style", &marking.style), ("revision_index_scheme", &marking.index_scheme)];
-        let chosen = chosen.into_iter().filter_map(|(kind, id)| prj.key_of_id(kind, id).map(|key| whole(prj, kind, key)));
-        Before { users: drawn(prj), project: tables.chain(labeling).chain(numbered).chain(arrangements).chain(chosen).collect() }
+        let chosen = chosen(prj).into_iter().map(|c| {
+            let item = whole(prj, c.kind, c.key.clone());
+            (c, item)
+        });
+        Before { users: drawn(prj), project: tables.chain(labeling).chain(numbered).collect(), chosen: chosen.collect() }
+    }
+
+    /// What the project as a whole used, each with the key it uses in `prj`, the project after the change: another one
+    /// where the item was renamed and the reference holds its ID.
+    fn keys_in(&self, prj: &Project) -> Vec<(&Drawn, String)> {
+        let chosen = self.chosen.iter().map(|(c, b)| (b, c.key_in(prj)));
+        let mut seen = BTreeSet::new();
+        self.project.iter().map(|b| (b, b.key.clone())).chain(chosen).filter(|(b, key)| seen.insert((b.kind, b.key.as_str(), key.clone()))).collect()
     }
 }
 
@@ -306,7 +347,7 @@ fn changes(prj: &Project, before: &Before) -> Result<Value, String> {
             _ => tr_fmt!("The plot frame {} is used by the pages {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
         });
     }
-    let whole: Vec<(&Drawn, Drawn)> = before.project.iter().map(|b| (b, whole(prj, b.kind, b.key.clone()))).collect();
+    let whole: Vec<(&Drawn, Drawn)> = before.keys_in(prj).into_iter().map(|(b, key)| (b, whole(prj, b.kind, key))).collect();
     if let Some((b, _)) = whole.iter().find(|(b, a)| lost(b, a)) {
         return Err(match b.kind {
             "table" => {
@@ -334,16 +375,17 @@ fn changes(prj: &Project, before: &Before) -> Result<Value, String> {
         let released = Refusal::of(prj, pages.iter().map(|&i| prj.pages[i].id)).names;
         json!({ "kind": kind, "key": key, "from": from, "to": to, "pages": names, "released": released, "report_blocks": blocks })
     });
-    let whole = whole.iter().filter(|(b, a)| b.item != a.item).map(|(b, a)| json!({ "kind": b.kind, "key": b.key, "from": b.standard, "to": a.standard, "pages": [], "released": [], "report_blocks": [] }));
+    let whole = whole.iter().filter(|(b, a)| b.item != a.item).map(|(b, a)| json!({ "kind": b.kind, "key": a.key, "from": b.standard, "to": a.standard, "pages": [], "released": [], "report_blocks": [] }));
     Ok(Value::Array(list.chain(whole).collect()))
 }
 
 /// What a sync of a standard's items does to the pages, the report blocks and the project ([`changes`]), from the project
-/// before and after it; refused when an item they use is gone.
+/// before and after it; refused when an item they use is gone. References by library ID follow ([`follow`]).
 /// The symbols of a changed arrangement are placed again in `after` ([`place_again`]).
 pub fn sync_changes(before: &Project, after: &mut Project) -> Result<Value, String> {
     let before = Before::of(before);
     let changed = changes(after, &before)?;
+    follow(after, &before)?;
     place_again(after, &before);
     Ok(changed)
 }
@@ -361,9 +403,9 @@ pub fn moved(before: &Project, after: &Project) -> Vec<Moved> {
     let mut out: Vec<Moved> = out.into_iter().map(|((kind, key, from, to), used_by)| Moved { kind: kind.into(), key: key.into(), from: from.clone(), to: to.clone(), used_by }).collect();
     // What the project as a whole uses, the plot style table (one for every page) included.
     let found = |prj: &Project, kind: &str, key: &str| prj.resolve(kind, key).map(|r| r.standard.to_string());
-    let whole = was.project.iter().map(|b| (b.kind, b.key.as_str())).chain([("plot_style_table", ONE)]);
-    for (kind, key) in whole {
-        let (from, to) = (found(before, kind, key), found(after, kind, key));
+    let whole = was.keys_in(after).into_iter().map(|(b, now)| (b.kind, b.key.as_str(), now)).chain([("plot_style_table", ONE, ONE.to_string())]);
+    for (kind, key, now) in whole {
+        let (from, to) = (found(before, kind, key), found(after, kind, &now));
         if from != to {
             out.push(Moved { kind: kind.into(), key: key.into(), from, to, used_by: Vec::new() });
         }
@@ -371,18 +413,53 @@ pub fn moved(before: &Project, after: &Project) -> Vec<Moved> {
     out
 }
 
-/// `answer` with what the change of the standards does to the project ([`changes`]), its symbols placed again
-/// ([`place_again`]).
+/// The references by library ID whose item the change took away get the ID of the item their key is found as now, so that
+/// none is left without an item; [`changes`] refused those with none. A released page would change with its symbols: refused.
+fn follow(prj: &mut Project, before: &Before) -> Result<(), String> {
+    let gone = before.chosen.iter().map(|(c, _)| c).filter(|c| c.by_id && prj.key_of_id(c.kind, &c.held).is_none());
+    let heirs: BTreeMap<(&str, &str), String> = gone.filter_map(|c| Some(((c.kind, c.held.as_str()), prj.id_of_key(c.kind, &c.key)?))).collect();
+    let heir = |kind: &str, held: &str| heirs.get(&(kind, held)).cloned();
+    if heirs.is_empty() {
+        return Ok(());
+    }
+    if heirs.keys().any(|(kind, _)| *kind == "property_scheme") {
+        let pages: Vec<u64> = prj.whole_project().pages.iter().filter(|p| p.locked && p.symbols.iter().any(|s| heir("property_scheme", &s.scheme).is_some())).map(|p| p.id).collect();
+        let refusal = Refusal::of(prj, pages);
+        if !refusal.is_empty() {
+            return Err(refusal.refuse());
+        }
+        let to_heir = |r: &mut String| {
+            if let Some(id) = heir("property_scheme", r) {
+                *r = id;
+            }
+        };
+        prj.each_symbol_mut(&mut |s| to_heir(&mut s.scheme));
+        prj.property_db.symbol_schemes.values_mut().for_each(to_heir);
+        prj.property_db.functions.iter_mut().for_each(|d| to_heir(&mut d.scheme));
+    }
+    let marking = &mut prj.revision_marking;
+    for (kind, r) in [("check_scheme", &mut prj.check_settings.scheme_id), ("revision_style", &mut marking.style), ("revision_index_scheme", &mut marking.index_scheme)] {
+        if let Some(id) = heir(kind, r) {
+            *r = id;
+        }
+    }
+    Ok(())
+}
+
+/// `answer` with what the change of the standards does to the project ([`changes`]), its references by library ID moved
+/// where their item is gone ([`follow`]) and its symbols placed again ([`place_again`]).
 fn with_changes(prj: &mut Project, before: &Before, mut answer: Value) -> Result<Value, String> {
     answer["changed"] = changes(prj, before)?;
+    follow(prj, before)?;
     place_again(prj, before);
     Ok(answer)
 }
 
 /// The symbols placed by an arrangement that is another one now are placed by it again, on the pages that can change, as
-/// an edit of the arrangement does; their reference to it stays.
+/// an edit of the arrangement does.
 fn place_again(prj: &mut Project, before: &Before) {
-    let placed: Vec<String> = before.project.iter().filter(|b| b.kind == "property_scheme" && whole(prj, b.kind, b.key.clone()).item != b.item).map(|b| b.key.clone()).collect();
+    let placed = before.keys_in(prj).into_iter().filter(|(b, key)| b.kind == "property_scheme" && whole(prj, b.kind, key.clone()).item != b.item);
+    let placed: BTreeSet<String> = placed.map(|(_, key)| key).collect();
     for name in placed {
         props::reapply(prj, &name);
     }
