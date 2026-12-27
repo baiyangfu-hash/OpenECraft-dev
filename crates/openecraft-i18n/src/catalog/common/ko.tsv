@@ -525,6 +525,7 @@ Not passed	불합격
 Not rated	평가 안 함
 Not signed	서명 안 됨
 Not tested	시험 안 함
+Not verified	미검증
 Note	참고
 Notes	메모
 Number	번호
@@ -1034,4 +1035,3 @@ yes	예
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {}은(는) 바닥 설치형이 아닙니다. 바닥 설치형 부품을 선택하십시오
 ➕ Add accessory	➕ 부속품 추가
-Not verified	미검증

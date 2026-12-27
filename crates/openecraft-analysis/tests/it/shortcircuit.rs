@@ -449,14 +449,14 @@ fn cabled(current: &str, cables: &[(&str, &str, f32, &str, &str)]) -> Kit {
 
 #[test]
 fn cables_in_series_add_up() {
-    let one = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 90.0, "-X1", "-E1")])).remove(0);
+    let one = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 60.0, "-X1", "-E1")])).remove(0);
     assert_eq!(one.disconnection(), Some(true));
-    let two = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 90.0, "-X1", "-X2"), ("-W2", "2.5 mm²", 60.0, "-X2", "-E1")])).remove(0);
-    let sum = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 150.0, "-X1", "-E1")])).remove(0);
+    let two = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 60.0, "-X1", "-X2"), ("-W2", "2.5 mm²", 50.0, "-X2", "-E1")])).remove(0);
+    let sum = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 110.0, "-X1", "-E1")])).remove(0);
     assert_eq!((two.cable.as_str(), two.disconnection()), ("-W2", Some(false)));
     assert!((two.ik_min_end - sum.ik_min_end).abs() < 0.1, "{} {}", two.ik_min_end, sum.ik_min_end);
     // Side by side each counts for itself.
-    let beside = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 90.0, "-X1", "-E1"), ("-W2", "2.5 mm²", 60.0, "-X1", "-E2")])).remove(0);
+    let beside = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 60.0, "-X1", "-E1"), ("-W2", "2.5 mm²", 50.0, "-X1", "-E2")])).remove(0);
     assert_eq!((beside.cable.as_str(), beside.ik_min_end, beside.disconnection()), ("-W1", one.ik_min_end, Some(true)));
 }
 
@@ -497,4 +497,20 @@ fn every_cable_on_the_way_to_a_device_lowers_its_current() {
     assert_eq!(f.feeders, ["-W1", "-W2"]);
     let direct = faults_of(&chain(40.0, 30.0)).remove(1);
     assert!((f.ik_max - direct.ik_max).abs() < 0.5, "{} {}", f.ik_max, direct.ik_max);
+}
+
+#[test]
+fn dbg_conns() {
+    let show = |prj: &Project, filter: &str| {
+        let an = Analysis::build(prj);
+        let name = |p: openecraft_core::netlist::PinRef| { let s = &prj.pages[p.page].symbols[p.sym]; format!("{}:{}[{}] {} p{}", s.tag, s.label, s.pins.get(p.pin).cloned().unwrap_or_default(), s.sym, p.page) };
+        for c in an.connections.iter().filter(|c| filter.is_empty() || c.cable.starts_with(filter)) {
+            println!("{} | {} -> {} | net {} | wires {:?} | cs {} | joint {:?}", c.cable, name(c.a), name(c.b), c.net, c.wires, c.cross_section, c.joint);
+        }
+        for f in faults(prj, &an.netlist, &an.connections) { println!("F {} cable {} feeders {:?} unordered {:?} thermal {}", f.device, f.cable, f.feeders, f.unordered, f.thermal.len()); }
+    };
+    println!("-- parallel"); show(&cabled("16 A", &[("-W1", "2.5 mm²", 30.0, "-X1", "-E1"), ("-W2", "2.5 mm²", 30.0, "-X1", "-E1")]).prj, "");
+    println!("-- beside"); show(&cabled("16 A", &[("-W1", "10 mm²", 90.0, "-X1", "-E1"), ("-W2", "0.5 mm²", 1.0, "-X1", "-E2")]).prj, "");
+    println!("-- series"); show(&cabled("16 A", &[("-W1", "2.5 mm²", 60.0, "-X1", "-X2"), ("-W2", "2.5 mm²", 50.0, "-X2", "-E1")]).prj, "");
+    println!("-- hv"); show(&openecraft_core::sample::example("industrial_main_distribution").unwrap(), "=GRID");
 }

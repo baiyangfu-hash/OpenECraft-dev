@@ -2,6 +2,7 @@
 //! carry the current together where they are alike (IEC 60364-4-43, 433.4).
 
 use super::*;
+use crate::netlist::ConnectionKey;
 
 /// The conductors that share the current of a wire or cable.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -62,7 +63,7 @@ impl<'a> Parallel<'a> {
         }
         let mut share: Option<Option<Share>> = None;
         for k in own() {
-            let cables = |on: &Vec<usize>| on.iter().map(|&i| self.conns[i].cable.as_str()).collect::<BTreeSet<_>>().len();
+            let cables = |on: &[usize]| on.iter().map(|&i| self.conns[i].cable.as_str()).collect::<BTreeSet<_>>().len();
             let here = self.ends.get(&k.key).filter(|on| cables(on) > 1).map(|on| if let Share::Alike(_) = self.alike(on) { Share::Alike(cables(on)) } else { Share::Uneven });
             match share {
                 None => share = Some(here),

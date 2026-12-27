@@ -525,6 +525,7 @@ Not passed	未通过
 Not rated	未评定
 Not signed	未签名
 Not tested	未测试
+Not verified	未验证
 Note	注释
 Notes	备注
 Number	编号
@@ -1034,4 +1035,3 @@ yes	是
 {}: {}	{}：{}
 {}: {} does not stand on the floor, choose a floor-standing part	{}：{} 不是落地式，请选择落地式部件
 ➕ Add accessory	➕ 添加附件
-Not verified	未验证

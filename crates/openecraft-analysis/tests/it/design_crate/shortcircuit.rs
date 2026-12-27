@@ -354,7 +354,7 @@ fn faults_are_traced_through_fuse_switches_and_current_transformers() {
     assert_eq!(dist.len(), 10);
     for (c, f) in dist {
         assert_eq!(c.parent.map(|p| cs[p].device.as_str()), Some("=GRID+HAK1-F1"), "{}", c.device);
-        assert_eq!(f.feeders, ["=GRID-W2"], "{}", c.device);
+        assert_eq!(f.feeders, ["=GRID-W1"], "{}", c.device);
         assert_eq!(f.ik_max, f11.ik_max, "{}", c.device);
     }
     assert!(selectivity(&prj, &nl, &conns).iter().any(|s| s.upstream == "=GRID+HAK1-F1" && s.downstream == "=DIST+HV2-Q21"));

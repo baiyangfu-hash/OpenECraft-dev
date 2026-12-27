@@ -526,6 +526,7 @@ Not passed	不合格
 Not rated	評価なし
 Not signed	未サイン
 Not tested	未試験
+Not verified	未検証
 Note	注記
 Notes	メモ
 Number	番号
@@ -1034,4 +1035,3 @@ yes	はい
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} は床置きではありません。床置き部品を選択してください
 ➕ Add accessory	➕ 付属品を追加
-Not verified	未検証
