@@ -3898,3 +3898,4 @@ another sender took over the lock	其他发送者已接管锁定
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} 包含 {} 的先前内容，由中断的发送保留：请比较后删除该文件
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}：历史未显示项目的状态是由主库中的状态 ({}) 生成的。发送会为所有人覆盖该状态
 It is not known whether {} was sent: the folder does not answer ({}). The next send tells	无法确定 {} 是否已发送：文件夹没有响应 ({})。下次发送时会显示
+Sending stopped and the master library was changed: {} cannot be written ({})	发送已停止，且主库已被更改：无法写入 {} ({})

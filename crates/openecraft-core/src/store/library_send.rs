@@ -565,11 +565,13 @@ struct Stop {
     why: String,
     /// Its place did not answer after the move: it may be there.
     unknown: bool,
+    /// Items of its group had their places before it and could not all be put back.
+    changed: bool,
 }
 
 impl Stop {
     fn at(path: &Path, why: String) -> Stop {
-        Stop { path: path.to_path_buf(), why, unknown: false }
+        Stop { path: path.to_path_buf(), why, unknown: false, changed: false }
     }
 }
 
@@ -603,6 +605,7 @@ fn write(fs: &dyn FileSystem, dir: &Path, changes: &[Change], held: Held, notes:
     clear(fs, staged.iter().enumerate().filter(|(i, _)| !written.contains(i)).map(|(_, (tmp, _))| tmp));
     places.leave_former(&written, true, notes);
     match stopped {
+        Some(stop) if written.is_empty() && stop.changed => Err(tr_fmt!("Sending stopped and the master library was changed: {} cannot be written ({})", fsys::display_path(&stop.path), stop.why)),
         Some(stop) if written.is_empty() => Err(if stop.unknown { unknown(&stop) } else { failed(stop) }),
         Some(stop) => {
             notes.push(tr_fmt!("Only {} of {} items were sent: {} cannot be written ({})", written.len(), changes.len(), fsys::display_path(&stop.path), stop.why));
@@ -669,6 +672,7 @@ impl Places<'_> {
                     clear(self.fs, kept.iter());
                     stop.unknown = false;
                 } else if !kept.is_empty() {
+                    stop.changed = group.first() != Some(i);
                     let paths: Vec<String> = kept.iter().map(|p| fsys::display_path(p).to_string()).collect();
                     notes.push(tr_fmt!("Library items of the master library could not be put back: their former contents are in {}", paths.join(", ")));
                 }

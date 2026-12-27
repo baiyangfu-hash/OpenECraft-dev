@@ -4039,3 +4039,4 @@ another sender took over the lock	başka bir gönderen kilidi devraldı
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{}, yarıda kalan bir gönderimin sakladığı {} dosyasının önceki içeriğini tutuyor: karşılaştırın, sonra dosyayı kaldırın
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: geçmiş, projedeki durumun ana kitaplıktakinden ({}) yapıldığını göstermiyor. Gönderim bu durumu herkes için değiştirir
 It is not known whether {} was sent: the folder does not answer ({}). The next send tells	{} gönderildi mi bilinmiyor: klasör yanıt vermiyor ({}). Sonraki gönderim gösterir
+Sending stopped and the master library was changed: {} cannot be written ({})	Gönderim durdu ve ana kitaplık değişti: {} yazılamıyor ({})

@@ -578,7 +578,7 @@ fn items_that_swap_their_files_all_arrive_or_none_and_a_crash_leaves_the_content
     let chosen = choice(&project, &master, &[]);
     assert_eq!(chosen.len(), 2);
     let error = send(&losing(&f, &second, usize::MAX), &dir, &project, &chosen, f.writer("ann")).unwrap_err();
-    assert!(error.contains(KEPT), "{error}");
+    assert!(error.contains(KEPT) && error.starts_with("Sending stopped") && !error.contains("Nothing was sent"), "{error}");
     f.restore(&before);
 
     // The program stops there: every content is still in the folder, and the next send names it.

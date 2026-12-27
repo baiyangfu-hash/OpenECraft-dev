@@ -5151,3 +5151,4 @@ another sender took over the lock	toinen lähettäjä otti lukon haltuunsa
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} sisältää kohteen {} aiemman sisällön, jonka keskeytynyt lähetys säilytti: vertaa niitä ja poista sitten tiedosto
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historia ei osoita, että projektin tila on tehty pääkirjaston tilasta ({}). Lähetys korvaa sen tilan kaikilta
 It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Ei tiedetä, lähetettiinkö {}: kansio ei vastaa ({}). Seuraava lähetys kertoo sen
+Sending stopped and the master library was changed: {} cannot be written ({})	Lähetys keskeytyi ja pääkirjasto muuttui: kohdetta {} ei voi kirjoittaa ({})

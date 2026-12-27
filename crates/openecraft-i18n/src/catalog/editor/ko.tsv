@@ -3900,3 +3900,4 @@ another sender took over the lock	다른 사용자가 잠금을 가져갔습니�
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{}에 중단된 전송이 보관한 {}의 이전 내용이 있습니다. 비교한 다음 제거하십시오
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: 프로젝트의 상태가 마스터 라이브러리의 상태({})에서 만들어졌음을 기록이 보여 주지 않습니다. 전송하면 모든 사용자의 해당 상태를 덮어씁니다
 It is not known whether {} was sent: the folder does not answer ({}). The next send tells	{}이(가) 전송되었는지 알 수 없습니다. 폴더가 응답하지 않습니다({}). 다음 전송에서 확인됩니다
+Sending stopped and the master library was changed: {} cannot be written ({})	전송이 중지되었고 마스터 라이브러리가 변경되었습니다. {}에 쓸 수 없습니다({})
