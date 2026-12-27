@@ -664,6 +664,12 @@ stays as it was, in the editor, on the command line and in MCP alike. Reading ne
 `export`. Review records and inspection results need `review` or a right to edit, and starting, releasing
 or removing a revision (also with `start_revision`) needs `release`.
 
+Whatever the rights, a step of a plugin completes no release and no safety sign-off, also when a person starts the command in the
+editor ([programs and AI agents](features/revisions-and-review.md#programs-and-ai-agents)): it is refused with the error kind
+`refused`, and what it changes of the check settings is recorded under the id of the plugin. The host reads the ops of the
+step (`openecraft_core::signoff`), so a plugin declares nothing for it. `agents`, `agent_changes` and `suggestions` of
+`check_settings` in the project are written by the host.
+
 `graphics` of a command, check, report, export or prompt of `describe` is `false` for one that reads no drawing
 (the `document`, `shapes`, `dimensions`, `images` and `ref_drawings` of a page): its requests then get `project`
 in the engineering form, every page without these five fields, also the pages of `revisions` and of their `project` and
@@ -872,7 +878,7 @@ A plugin can also be a WebAssembly module, which runs in a sandbox: it reaches n
 
 A plugin that describes an entry without the capability it needs is not loaded, nor is one with a capability the host does not know. A file to import is the one the user chose and needs no capability.
 
-- **`reads` is required** of every check, report and report step (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): the plugin gets only those parts of the project and of its analysis, and its result is kept until one of them, the language or the plugin changes.
+- **`reads` is required** of every check, report and report step (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): the plugin gets only those parts of the project and of its analysis, and its result is kept until one of them, the language or the plugin changes. In a project folder the findings of its checks are kept from one session to the next too, by the content of the module and of what it was sent: a reopened project asks the plugin only about what changed.
 - **Limits:** a module of 16 MB, 3 GB of memory and 250 billion steps per request (counted, not timed: the result is the same on every computer), 30 billion for an event and 20 billion for `before_removal`. The sample reads a project of 5,000 pages with all drawings in 110 billion steps and 2 GB, without them in 24 billion and 0.4 GB. A request that reaches a limit fails with a message that names it and is not run again while it stays the same. Checks end when their run is cancelled, `before_removal` after 2 seconds.
 - **Not available:** `plc_gateways` and the `interval` of events.
 - The web editor loads WASM plugins only, from a file (Manage plugins › Load WASM plugin…): a ZIP archive with `plugin.json` and the module. It keeps them in the browser, and their checks run in a worker of the page. The desktop editor loads such a file too. Before it loads a plugin that is unsigned, or signed with a key nobody confirmed, the editor names its author, its signature and what it may do, and asks whether you trust it; its card names them too. A plugin you trusted is kept and not asked about again, another version of it is. An archive whose signature does not match its files is refused. A kept plugin that does not load any more stays kept until you remove it.

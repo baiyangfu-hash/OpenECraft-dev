@@ -673,6 +673,12 @@ und das Projekt bleibt, wie es war, im Editor, in der Kommandozeile und in MCP g
 Funktion, außer `export`. Prüfvermerke und Prüfergebnisse brauchen `review` oder ein Recht zum Bearbeiten, und eine
 Revision zu beginnen, freizugeben oder zu entfernen (auch mit `start_revision`) braucht `release`.
 
+Gleich welche Rechte gelten: Ein Schritt eines Plugins schließt keine Freigabe und keine sicherheitsrelevante Abnahme ab, auch wenn eine Person den Befehl im
+Editor startet ([Programme und KI-Agenten](features/revisions-and-review.md#programme-und-ki-agenten)): Er wird mit der Fehlerart
+`refused` abgelehnt, und was er an den Prüfeinstellungen ändert, wird unter der ID des Plugins aufgezeichnet. Der Host liest die Operationen
+des Schritts (`openecraft_core::signoff`), ein Plugin deklariert dafür nichts. `agents`, `agent_changes` und `suggestions` von
+`check_settings` im Projekt schreibt der Host.
+
 `graphics` eines Befehls, einer Prüfung, eines Berichts, eines Exports oder eines Prompts von `describe` ist `false`
 für einen, der keine Zeichnung liest (`document`, `shapes`, `dimensions`, `images` und `ref_drawings` einer Seite):
 seine Anfragen erhalten `project` dann in der Engineering-Form, jede Seite ohne diese fünf Felder, auch die Seiten von
@@ -903,7 +909,7 @@ Ein Plugin kann auch ein WebAssembly-Modul sein, das in einer Sandbox läuft: Es
 
 Ein Plugin, das einen Eintrag ohne die nötige Fähigkeit beschreibt, wird nicht geladen, ebenso eines mit einer Fähigkeit, die der Host nicht kennt. Eine zu importierende Datei hat der Benutzer gewählt, sie braucht keine Fähigkeit.
 
-- **`reads` ist Pflicht** für jede Prüfung, jede Auswertung und jeden Auswertungsschritt (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): Das Plugin bekommt nur diese Teile des Projekts und seiner Analyse, und sein Ergebnis bleibt erhalten, bis sich einer davon, die Sprache oder das Plugin ändert.
+- **`reads` ist Pflicht** für jede Prüfung, jede Auswertung und jeden Auswertungsschritt (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): Das Plugin bekommt nur diese Teile des Projekts und seiner Analyse, und sein Ergebnis bleibt erhalten, bis sich einer davon, die Sprache oder das Plugin ändert. In einem Projektordner bleiben die Befunde seiner Prüfungen auch von einer Sitzung zur nächsten erhalten, nach dem Inhalt des Moduls und dessen, was es bekam: Ein wieder geöffnetes Projekt fragt das Plugin nur nach dem, was sich geändert hat.
 - **Grenzen:** ein Modul von 16 MB, 3 GB Speicher und 250 Milliarden Schritte je Anfrage (gezählt, nicht gestoppt: Das Ergebnis ist auf jedem Computer gleich), 30 Milliarden für ein Ereignis und 20 Milliarden für `before_removal`. Das Beispiel liest ein Projekt mit 5.000 Seiten und allen Zeichnungen in 110 Milliarden Schritten und 2 GB, ohne sie in 24 Milliarden und 0,4 GB. Eine Anfrage, die eine Grenze erreicht, schlägt mit einer Meldung fehl, die sie nennt, und läuft nicht noch einmal, solange sie gleich bleibt. Prüfungen enden, wenn ihr Lauf abgebrochen wird, `before_removal` nach 2 Sekunden.
 - **Nicht verfügbar:** `plc_gateways` und das `interval` von Ereignissen.
 - Der Web-Editor lädt nur WASM-Plugins, und zwar aus einer Datei (Plugins verwalten › WASM-Plugin laden…): ein ZIP-Archiv mit `plugin.json` und dem Modul. Er behält sie im Browser, und ihre Prüfungen laufen in einem Worker der Seite. Der Desktop-Editor lädt eine solche Datei auch. Bevor er ein Plugin lädt, das nicht oder mit einem unbestätigten Schlüssel signiert ist, nennt der Editor den Autor, die Signatur und was es darf, und fragt, ob Sie ihm vertrauen; seine Karte nennt sie auch. Ein Plugin, dem Sie vertraut haben, wird behalten, und der Editor fragt nicht noch einmal danach, wohl aber nach einer anderen Version. Ein Archiv, dessen Signatur nicht zu seinen Dateien passt, wird abgelehnt. Ein behaltenes Plugin, das sich nicht mehr laden lässt, bleibt erhalten, bis Sie es entfernen.
