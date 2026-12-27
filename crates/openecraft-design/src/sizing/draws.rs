@@ -589,7 +589,7 @@ impl<'a> Search<'a> {
     fn phases(&self, tag: &str) -> usize {
         let mains = self.mains.get_or_init(|| crate::electrical::mains(self.prj, self.nl));
         let mut live = BTreeSet::new();
-        for s in crate::properties::placed_symbols(self.prj, tag) {
+        for s in crate::ratings::placed_symbols(self.prj, tag) {
             for (i, pin) in s.pins.iter().enumerate() {
                 let Some(&n) = self.nl.pin_net.get(&(s.id, i)) else { continue };
                 let net = &self.nl.nets[n];

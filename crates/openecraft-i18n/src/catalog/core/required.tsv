@@ -1794,6 +1794,7 @@ No part found: {}	Kein Artikel gefunden: {}	Aucun article trouvé : {}	Ningún a
 No pin view with this id on the page	Keine Anschlussansicht mit dieser ID auf der Seite	Aucune vue de connexions avec cet ID sur la page	Ninguna vista de conexiones con este ID en la página
 No pin {} on plug {}	Kein Pin {} am Stecker {}	Aucune broche {} sur le connecteur {}	Ningún pin {} en el conector {}
 No plugs	Keine Stecker	Aucun connecteur	Sin conectores
+No potential is drawn that feeds {}: the feed side is assumed, for a protective device the odd connection points	Kein Potential gezeichnet, das {} speist: Die Einspeiseseite ist angenommen, bei einem Schutzorgan die ungeraden Anschlüsse	Aucun potentiel alimentant {} n'est dessiné : le côté alimentation est supposé, pour un appareil de protection les bornes impaires	No hay ningún potencial dibujado que alimente {}: el lado de alimentación se supone, en un dispositivo de protección las conexiones impares
 No profile of the grid operator {} is known	Kein Profil des Netzbetreibers {} ist bekannt	Aucun profil du gestionnaire de réseau {} n'est connu	No se conoce ningún perfil de la distribuidora {}
 No reference drawing {} on the page	Keine Referenzzeichnung {} auf der Seite	Aucun dessin de référence {} sur la page	Ningún dibujo de referencia {} en la página
 No replacement table {}	Keine Ersetzungstabelle {}	Aucune table de remplacement {}	Ninguna tabla de sustitución {}
@@ -4609,4 +4610,3 @@ yellow	gelb	jaune	amarillo
 Δt0.5 (K)	Δt0,5 (K)	Δt0,5 (K)	Δt0,5 (K)
 Δt1.0 (K)	Δt1,0 (K)	Δt1,0 (K)	Δt1,0 (K)
 … {} more rows: Page properties › Continue on following pages	… {} weitere Zeilen: Seiteneigenschaften › Auf Folgeseiten fortsetzen	… {} lignes de plus : Propriétés de la page › Continuer sur les pages suivantes	… {} filas más: Propiedades de la página › Continuar en las páginas siguientes
-No potential is drawn that feeds {}: the feed side is assumed, for a protective device the odd connection points	Kein Potential gezeichnet, das {} speist: Die Einspeiseseite ist angenommen, bei einem Schutzorgan die ungeraden Anschlüsse	Aucun potentiel alimentant {} n'est dessiné : le côté alimentation est supposé, pour un appareil de protection les bornes impaires	No hay ningún potencial dibujado que alimente {}: el lado de alimentación se supone, en un dispositivo de protección las conexiones impares
