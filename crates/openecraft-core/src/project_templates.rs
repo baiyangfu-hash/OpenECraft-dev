@@ -57,6 +57,7 @@ pub fn as_template(prj: &Project) -> Project {
     t.preplanning.segments.clear();
     t.subprojects = Default::default();
     t.check_settings.accepted.clear();
+    t.check_settings.suggestions.clear();
     for pg in t.pages.iter_mut().filter(|pg| pg.locked) {
         pg.locked = false;
     }
@@ -364,7 +365,8 @@ pub fn write_to_folder(dir: &Path, t: &Project, overwrite: bool) -> Result<PathB
         return Err(tr_fmt!("{} exists already: pass overwrite to replace it", path.display()));
     }
     let json = t.checked_json()?;
-    std::fs::create_dir_all(dir).and_then(|_| std::fs::write(&path, json)).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+    std::fs::create_dir_all(dir).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+    crate::archive::write_file(&path, json.as_bytes())?;
     Ok(path)
 }
 

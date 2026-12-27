@@ -311,6 +311,7 @@ Functions	Toiminnot
 Fuse	Sulake
 General	Yleiset
 Generate	Luo
+Generating the report	Luodaan raporttia
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generaattorin liitäntäkotelo (laite), johon ketjut tulevat, sieltä DC-pääkaapeli kullekin vaihtosuuntaajalle; tyhjä: ei mitään
 Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen sivujen lukitus poistetaan
@@ -498,6 +499,7 @@ Name of the copy	Kopion nimi
 Name of the plot, e.g. the cadastral parcel	Tontin nimi, esim. kiinteistötunnus
 Name of the point, e.g. a survey point	Pisteen nimi, esim. mittapiste
 Name of the template	Mallin nimi
+Name of the title block	Nimiön nimi
 Name of the title block (one of the project's own is replaced)	Nimiön nimi (projektin oma vastaava korvataan)
 Names changed because the target does not accept them: {}	Nimet muutettu, koska kohde ei hyväksy niitä: {}
 Net	Verkko
@@ -599,6 +601,7 @@ Not rated	Ei arvioitu
 Not signed	Ei allekirjoitettu
 Not tested	Ei testattu
 Not valid answers of the wizard: {}	Ohjatun toiminnon vastaukset eivät kelpaa: {}
+Not verified	Ei todennettu
 Note	Huomautus
 Notes	Huomautukset
 Number	Numero
@@ -641,6 +644,7 @@ PLC address {} used on several cards: {}	PLC-osoitetta {} käytetään useissa k
 PLC address {} used {} times on card {}	PLC-osoitetta {} käytetään {} kertaa kortilla {}
 PLC card	PLC-kortti
 PLC channels	PLC-kanavat
+PLC modules of the station	Aseman PLC-moduulit
 PV array	Aurinkopaneelikenttä
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Pakkauskoko
@@ -842,6 +846,7 @@ Saved user {}	Käyttäjä {} tallennettiin
 Saved {}	Tallennettu {}
 Scale	Mittakaava
 Scale of the drawing: 100 for 1:100	Piirustuksen mittakaava: 100 arvolle 1:100
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Piirustuksen mittakaava: 20, kun se on 1:20 ja otsikkotaulu on piirretty 20 kertaa suurempana (oletus: 1)
 Scenarios	Skenaariot
 Schematic	Piirikaavio
 Screw	Ruuvi
@@ -865,6 +870,7 @@ Shape	Muoto
 Sheets	Arkit
 Short-circuit current	Oikosulkuvirta
 Short-circuit voltage	Oikosulkujännite
+Show accepted messages again when their text changes	Näytä hyväksytyt viestit uudelleen, kun niiden teksti muuttuu
 Show history	Näytä historia
 Show the logos of the catalogs	Näytä luetteloiden logot
 Show the page that was open last in the reopened project	Näytä uudelleen avatussa projektissa viimeksi auki ollut sivu
