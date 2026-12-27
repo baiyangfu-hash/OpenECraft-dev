@@ -222,7 +222,6 @@ Buried	Markförlagd
 Bus address	Bussadress
 Bus connection to {}: the station does not exist	Bussanslutning till {}: stationen finns inte
 Bus connection {} - {}: cable {} does not exist	Bussanslutning {} - {}: kabel {} finns inte
-Bus coupler	Busskopplare
 Busbar machine	Skenbearbetningsmaskin
 Busbar ratings	Märkdata för samlingsskenor
 Busbar system	Samlingsskenesystem
@@ -234,7 +233,6 @@ By device	Efter apparat
 By position (top left first)	Efter position (överst till vänster först)
 By wire number	Efter ledningsnummer
 CH (Switzerland)	CH (Schweiz)
-CPU	CPU
 Cable bridge	Kabelbrygga
 Cable connection diagram	Kabelanslutningsschema
 Cable definition on page {} refers to the unknown cable {}	Kabeldefinitionen på sida {} hänvisar till den okända kabeln {}
@@ -1687,7 +1685,6 @@ Power module	Kraftmodul
 Power per area (W/m²)	Effekt per yta (W/m²)
 Power supplies, transformers	Nätaggregat, transformatorer
 Power supplies, transformers and batteries	Nätaggregat, transformatorer och batterier
-Power supply	Matning
 Power supply AC/DC	Nätaggregat AC/DC
 Power supply and transformers	Strömförsörjning och transformatorer
 Power supply load budget	Lastbudget för nätaggregat
@@ -2780,6 +2777,7 @@ yellow	gul
 {} (rear)	{} (bak)
 {} (routed)	{} (dragen)
 {} (set on another wire of this connection)	{} (angiven på en annan ledning i den här förbindelsen)
+{} (the files as they were: {})	{} (filerna som de var: {})
 {} (unused)	{} (oanvänd)
 {} ({}) is not connected to the equipotential bonding	{} ({}) är inte ansluten till potentialutjämningen
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} och {} är båda en kopplingsplint, ett kontaktdon eller ett PLC-kort och kan inte slås ihop
@@ -2903,6 +2901,7 @@ yellow	gul
 {} single part assignments converted to part lists	{} enskilda artikeltilldelningar konverterade till artikellistor
 {} stands outside the plot boundary	{} står utanför tomtgränsen
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symboler eller förval för symboler anger en egenskapsplacering som inte längre finns i någon standard i projektet: tilldela en annan eller återställ dess fil
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symboler visar andra texter än de som deras egenskapsplacering {} placerar: placera den igen på alla symboler som använder den; texter som ändrats vid en symbol behålls
 {} symbols, {} wires, {} texts / graphics	{} symboler, {} ledningar, {} texter / grafik
 {} takes a colour written #rrggbb, not {}	{} tar en färg skriven #rrggbb, inte {}
 {} takes a number	{} tar ett tal

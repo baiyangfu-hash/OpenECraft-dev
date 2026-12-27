@@ -222,7 +222,6 @@ Buried	Ondergronds
 Bus address	Busadres
 Bus connection to {}: the station does not exist	Busverbinding met {}: het station bestaat niet
 Bus connection {} - {}: cable {} does not exist	Busverbinding {} - {}: kabel {} bestaat niet
-Bus coupler	Buskoppelaar
 Busbar machine	Railbewerkingsmachine
 Busbar ratings	Nominale waarden van de rails
 Busbar system	Stroomrailsysteem
@@ -234,7 +233,6 @@ By device	Per apparaat
 By position (top left first)	Per positie (linksboven eerst)
 By wire number	Per draadnummer
 CH (Switzerland)	CH (Zwitserland)
-CPU	CPU
 Cable bridge	Kabelbrug
 Cable connection diagram	Kabelaansluitschema
 Cable definition on page {} refers to the unknown cable {}	Kabeldefinitie op pagina {} verwijst naar de onbekende kabel {}
@@ -1689,7 +1687,6 @@ Power module	Voedingsmodule
 Power per area (W/m²)	Vermogen per oppervlak (W/m²)
 Power supplies, transformers	Voedingen, transformatoren
 Power supplies, transformers and batteries	Voedingen, transformatoren en batterijen
-Power supply	Voeding
 Power supply AC/DC	Voeding AC/DC
 Power supply and transformers	Voeding en transformatoren
 Power supply load budget	Belastingsbudget van de voedingen
@@ -2782,6 +2779,7 @@ yellow	geel
 {} (rear)	{} (achter)
 {} (routed)	{} (gerouteerd)
 {} (set on another wire of this connection)	{} (ingesteld op een andere draad van deze verbinding)
+{} (the files as they were: {})	{} (de bestanden zoals ze waren: {})
 {} (unused)	{} (ongebruikt)
 {} ({}) is not connected to the equipotential bonding	{} ({}) is niet aangesloten op de potentiaalvereffening
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} en {} zijn beide een klemmenstrook, stekker of PLC-kaart en kunnen niet worden samengevoegd
@@ -2905,6 +2903,7 @@ yellow	geel
 {} single part assignments converted to part lists	{} afzonderlijke artikeltoewijzingen omgezet in artikellijsten
 {} stands outside the plot boundary	{} staat buiten de perceelgrens
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symbolen of standaardwaarden van symbolen noemen een eigenschappenindeling die in geen enkele norm van het project meer staat: wijs een andere toe of herstel het bestand
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symbolen tonen andere teksten dan hun eigenschappenindeling {} plaatst: plaats deze opnieuw bij alle symbolen die haar gebruiken; bij een symbool gewijzigde teksten blijven behouden
 {} symbols, {} wires, {} texts / graphics	{} symbolen, {} draden, {} teksten / grafieken
 {} takes a colour written #rrggbb, not {}	{} neemt een kleur geschreven als #rrggbb, niet {}
 {} takes a number	{} neemt een getal
