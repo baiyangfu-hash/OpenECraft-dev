@@ -86,6 +86,7 @@ impl App {
         let tag = self.session.prj.pages[page_i].symbols.iter().find(|s| s.id == id).map(|s| s.tag.clone()).unwrap_or_default();
         let msg = if imported { tr_fmt!("{} imported into the parts database and placed as {}", number, tag) } else { tr_fmt!("{} placed as {}", number, tag) };
         self.notify_ok(ctx, msg);
+        self.offer_accessories(ctx, page_i, id);
     }
 }
 
