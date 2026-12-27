@@ -283,7 +283,6 @@ Deletes a configurator rule	Töröl egy konfigurátorszabályt
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Töröl egy eszközt az egész projektből: funkcióit minden oldalon, helyeit a szekrényelrendezésben és eszközadatait
 Deletes a fluid device group	Töröl egy fluid-készülékcsoportot
 Deletes a motion of the simulation	Törli a szimuláció egy mozgását
-Deletes a page	Töröl egy oldalt
 Deletes a page template of the project	Töröl egy oldalsablont a projektből
 Deletes a plot frame of the project that no page uses	Töröl a projektből egy olyan rajzkeretet, amelyet egyetlen oldal sem használ
 Deletes a potential definition	Töröl egy potenciáldefiníciót
@@ -1685,6 +1684,7 @@ Wires crossing without connection: none, arc, bridge or gap	Csatlakozás nélkü
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	A védőkészülékükhöz túl vékony vezetékek és a kábelek feszültségesése (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	line 0 esetén: a csatlakozási pont, ahová az összeköttetés vezet, <szimbólumazonosító>:<érintkezőindex>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	line 0 esetén: a csatlakozási pont, ahonnan az összeköttetés indul, <szimbólumazonosító>:<érintkezőindex>
+With pages for every group: one page without rows while no group has any (default false)	Csoportonkénti oldalakkal: egy oldal sorok nélkül, amíg egyik csoportnak sincs sora (alapértelmezés: false)
 With the daylight factor of every point of the grid	A rács minden pontjának nappali fénytényezőjével
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	A kimutatások címében, nevében és keresőszavaiban (például VDE 0100-600 szabvány) keresendő szavak
 Working area in x, mm	Munkaterület x irányban, mm

@@ -355,6 +355,7 @@ Communication	Comunicação
 Communication and data	Comunicação e dados
 Communication module	Módulo de comunicação
 Compact enclosure (wall-mounted)	Caixa compacta (montagem na parede)
+Comparison schemes	Esquemas de comparação
 Completed	Concluído
 Components must be UL listed or recognized (UL 508A, 29)	Os componentes devem ser listados ou reconhecidos pela UL (UL 508A, 29)
 Compressed air	Ar comprimido
@@ -532,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Modelo de dispositivo {}: 
 Device tag {} must not contain blanks or the separators ; | , :	A identificação {} não pode conter espaços nem os separadores ; | , :
 Device tag {} must not contain the reserved character {}	A identificação {} não pode conter o caractere reservado {}
 Device tag {} must start with -, =, + or #	A identificação {} deve começar com -, =, + ou #
-Device {} already exists	O dispositivo {} já existe
 Device {} does not exist	O dispositivo {} não existe
 Devices and connection points	Dispositivos e pontos de conexão
 Devices by structure	Dispositivos por estrutura
@@ -838,6 +838,7 @@ Gas flow switch NC	Chave de fluxo de gás NF
 Gas flow switch NO	Chave de fluxo de gás NA
 Gateway	Gateway
 Gear ratio	Relação de transmissão
+Generate report blocks that are out of date again after a batch	Gerar novamente os blocos de relatório desatualizados após um lote
 Generated page {} is released	A página gerada {} está liberada
 Generic EtherCAT bus coupler	Acoplador de barramento EtherCAT genérico
 Generic PLC CPU with EtherCAT master	CPU de CLP genérica com mestre EtherCAT
@@ -1842,6 +1843,7 @@ Replace needs the text to find	Substituir precisa do texto a localizar
 Replacement part number	Número da peça substituta
 Replacement table {} comes from standard {}, further down the list than {}	A tabela de substituição {} vem da norma {}, mais abaixo na lista que {}
 Replacement tables	Tabelas de substituição
+Report block {} stays out of date: {}	O bloco de relatório {} continua desatualizado: {}
 Report definition {} comes from standard {}, further down the list than {}	A definição de relatório {} vem da norma {}, mais abaixo na lista que {}
 Report definitions	Definições de relatório
 Report form	Formulário de relatório
@@ -2293,6 +2295,7 @@ The first column must be Key	A primeira coluna deve ser Key
 The first value of a variable has to be a constant	O valor inicial de uma variável deve ser uma constante
 The folder {} already holds the project {}: a split project needs a folder of its own	A pasta {} já contém o projeto {}: um projeto dividido precisa de uma pasta própria
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	A pasta {} contém arquivos que não pertencem a nenhum projeto ({}): um projeto dividido precisa de uma pasta própria
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	A pasta {} contém os arquivos de um Salvar como que não terminou: esvazie-a ou escolha outra pasta
 The form of the report {} comes from standard {}, further down the list than {}	O formulário do relatório {} vem da norma {}, mais abaixo na lista que {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O formulário do relatório {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The format ended with an error	O formato terminou com um erro

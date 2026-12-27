@@ -283,7 +283,6 @@ Deletes a configurator rule	Șterge o regulă de configurator
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Șterge un dispozitiv din întregul proiect: funcțiile sale de pe toate paginile, locurile sale în dispunerea dulapului și datele sale de dispozitiv
 Deletes a fluid device group	Șterge un grup de dispozitive de fluid
 Deletes a motion of the simulation	Șterge o mișcare a simulării
-Deletes a page	Șterge o pagină
 Deletes a page template of the project	Șterge un șablon de pagină al proiectului
 Deletes a plot frame of the project that no page uses	Șterge un chenar al proiectului pe care nu îl folosește nicio pagină
 Deletes a potential definition	Șterge o definiție de potențial
@@ -1685,6 +1684,7 @@ Wires crossing without connection: none, arc, bridge or gap	Fire care se încruc
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Conductoare prea subțiri pentru dispozitivul lor de protecție și căderea de tensiune a cablurilor (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Cu line 0: punctul de conexiune spre care duce conexiunea, <id simbol>:<index pin>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Cu line 0: punctul de conexiune din care pornește conexiunea, <id simbol>:<index pin>
+With pages for every group: one page without rows while no group has any (default false)	Cu pagini pentru fiecare grupă: o pagină fără rânduri cât timp nicio grupă nu are (implicit false)
 With the daylight factor of every point of the grid	Cu factorul de lumină naturală al fiecărui punct al grilei
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Cuvinte de căutat în titlurile, numele și termenii de căutare (standarde precum VDE 0100-600) ale rapoartelor
 Working area in x, mm	Zonă de lucru pe x, mm

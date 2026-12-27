@@ -283,7 +283,6 @@ Deletes a configurator rule	Видаляє правило конфігурато
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Видаляє пристрій з усього проєкту: його функції на всіх сторінках, його місця в компонуванні шафи та його дані пристрою
 Deletes a fluid device group	Видаляє групу гідропневматичних пристроїв
 Deletes a motion of the simulation	Видаляє рух симуляції
-Deletes a page	Видаляє сторінку
 Deletes a page template of the project	Видаляє шаблон сторінки проєкту
 Deletes a plot frame of the project that no page uses	Видаляє рамку аркуша проєкту, яку не використовує жодна сторінка
 Deletes a potential definition	Видаляє визначення потенціалу
@@ -1685,6 +1684,7 @@ Wires crossing without connection: none, arc, bridge or gap	Проводи, що
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Проводи, затонкі для свого захисного пристрою, і спад напруги кабелів (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	За line 0: точка підключення, до якої веде з'єднання, <id символу>:<індекс виводу>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	За line 0: точка підключення, від якої йде з'єднання, <id символу>:<індекс виводу>
+With pages for every group: one page without rows while no group has any (default false)	Зі сторінками для кожної групи: одна сторінка без рядків, поки в жодній групі їх немає (за замовчуванням false)
 With the daylight factor of every point of the grid	З коефіцієнтом денного світла кожної точки сітки
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Слова для пошуку в назвах, іменах і ключових словах (стандартах, наприклад VDE 0100-600) звітів
 Working area in x, mm	Робоча зона за x, мм

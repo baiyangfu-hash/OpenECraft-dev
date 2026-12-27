@@ -278,12 +278,12 @@ Defines a user property or changes it	Definierar en användaregenskap eller änd
 Defines all identifiers in use and / or removes the definitions nobody uses	Definierar alla använda beteckningar och / eller tar bort de definitioner som ingen använder
 Definition to start from	Utgångsdefinition
 Deletes a PCT loop of the pre-planning	Tar bort en instrumentslinga i förprojekteringen
+Deletes a cable; its wires stay and lose cable and core	Tar bort en kabel; dess ledningar finns kvar utan kabel och ledare
 Deletes a configurator option	Tar bort ett konfiguratoralternativ
 Deletes a configurator rule	Tar bort en konfiguratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Tar bort en enhet från hela projektet: dess funktioner på alla sidor, dess platser i skåplayouten och dess enhetsdata
 Deletes a fluid device group	Tar bort en fluidapparatgrupp
 Deletes a motion of the simulation	Tar bort en rörelse i simuleringen
-Deletes a page	Tar bort en sida
 Deletes a page template of the project	Tar bort en sidmall i projektet
 Deletes a plot frame of the project that no page uses	Tar bort en ritningsram i projektet som ingen sida använder
 Deletes a potential definition	Tar bort en potentialdefinition
@@ -1685,6 +1685,7 @@ Wires crossing without connection: none, arc, bridge or gap	Ledningar som korsar
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Ledningar som är för klena för sitt skyddsdon och kablarnas spänningsfall (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Med line 0: anslutningspunkten som förbindelsen leder till, <symbol-id>:<stiftindex>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Med line 0: anslutningspunkten som förbindelsen utgår från, <symbol-id>:<stiftindex>
+With pages for every group: one page without rows while no group has any (default false)	Med sidor för varje grupp: en sida utan rader så länge ingen grupp har några (standard false)
 With the daylight factor of every point of the grid	Med dagsljusfaktorn för varje punkt i rutnätet
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Ord att söka i rapporternas titlar, namn och söktermer (standarder som VDE 0100-600)
 Working area in x, mm	Arbetsområde i x, mm

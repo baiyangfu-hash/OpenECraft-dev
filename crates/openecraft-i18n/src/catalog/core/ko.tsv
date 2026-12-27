@@ -333,6 +333,7 @@ Communication	통신
 Communication and data	통신 및 데이터
 Communication module	통신 모듈
 Compact enclosure (wall-mounted)	소형 외함(벽면 장착)
+Comparison schemes	비교 스키마
 Completed	완료됨
 Components must be UL listed or recognized (UL 508A, 29)	부품은 UL 등록(listed) 또는 인정(recognized)을 받아야 합니다(UL 508A, 29)
 Compressed air	압축 공기
@@ -502,7 +503,6 @@ Device model {}: the symbols or the paths are missing	장치 모델 {}: 심볼 �
 Device tag {} must not contain blanks or the separators ; | , :	장치 태그 {}에는 공백이나 구분 기호 ; | , : 를 사용할 수 없습니다
 Device tag {} must not contain the reserved character {}	장치 태그 {}에는 예약 문자 {}를 사용할 수 없습니다
 Device tag {} must start with -, =, + or #	장치 태그 {}은(는) -, =, + 또는 #(으)로 시작해야 합니다
-Device {} already exists	장치 {}이(가) 이미 있습니다
 Device {} does not exist	장치 {}이(가) 없습니다
 Devices and connection points	장치 및 연결점
 Devices by structure	구조별 장치
@@ -802,6 +802,7 @@ Gas flow switch NC	가스 유량 스위치 b접점
 Gas flow switch NO	가스 유량 스위치 a접점
 Gateway	게이트웨이
 Gear ratio	기어비
+Generate report blocks that are out of date again after a batch	일괄 처리 후 오래된 보고서 블록을 다시 생성
 Generated page {} is released	생성된 페이지 {}이(가) 릴리스되었습니다
 Generic EtherCAT bus coupler	일반 EtherCAT 버스 커플러
 Generic PLC CPU with EtherCAT master	EtherCAT 마스터가 있는 일반 PLC CPU
@@ -1757,6 +1758,7 @@ Replace needs the text to find	바꾸기에는 찾을 텍스트가 필요합니�
 Replacement part number	대체 부품 번호
 Replacement table {} comes from standard {}, further down the list than {}	대체 표 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Replacement tables	대체 표
+Report block {} stays out of date: {}	보고서 블록 {}이(가) 오래된 상태로 유지됨: {}
 Report definition {} comes from standard {}, further down the list than {}	보고서 정의 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Report definitions	보고서 정의
 Report form	보고서 양식
@@ -2187,6 +2189,7 @@ The file {} is outside the folder that may be used	파일 {}은(는) 사용할 �
 The first column must be Key	첫 번째 열은 Key여야 합니다
 The first value of a variable has to be a constant	변수의 초기값은 상수여야 합니다
 The folder {} already holds the project {}: a split project needs a folder of its own	폴더 {}에 이미 프로젝트 {}이(가) 있습니다. 분할 프로젝트에는 전용 폴더가 필요합니다
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	폴더 {}에 완료되지 않은 다른 이름으로 저장의 파일이 있습니다. 폴더를 비우거나 다른 폴더를 선택하십시오
 The form of the report {} comes from standard {}, further down the list than {}	보고서 {}의 양식은 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	보고서 {}의 양식은 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The format ended with an error	형식이 오류로 종료되었습니다

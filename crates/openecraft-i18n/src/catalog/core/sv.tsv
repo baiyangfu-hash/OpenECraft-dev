@@ -355,6 +355,7 @@ Communication	Kommunikation
 Communication and data	Kommunikation och data
 Communication module	Kommunikationsmodul
 Compact enclosure (wall-mounted)	Kompaktskåp (väggmonterat)
+Comparison schemes	Jämförelsescheman
 Completed	Slutförd
 Components must be UL listed or recognized (UL 508A, 29)	Komponenter måste vara UL-listade eller UL-godkända (UL 508A, 29)
 Compressed air	Tryckluft
@@ -532,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Apparatmodell {}: symboler
 Device tag {} must not contain blanks or the separators ; | , :	Beteckningen {} får inte innehålla blanksteg eller avgränsarna ; | , :
 Device tag {} must not contain the reserved character {}	Apparatbeteckningen {} får inte innehålla det reserverade tecknet {}
 Device tag {} must start with -, =, + or #	Beteckningen {} måste börja med -, =, + eller #
-Device {} already exists	Apparat {} finns redan
 Device {} does not exist	Apparat {} finns inte
 Devices and connection points	Apparater och anslutningspunkter
 Devices by structure	Apparater efter struktur
@@ -838,6 +838,7 @@ Gas flow switch NC	Gasflödesvakt, brytande
 Gas flow switch NO	Gasflödesvakt, slutande
 Gateway	Gateway
 Gear ratio	Utväxling
+Generate report blocks that are out of date again after a batch	Generera inaktuella rapportblock på nytt efter en batch
 Generated page {} is released	Den genererade sidan {} är frisläppt
 Generic EtherCAT bus coupler	Generisk EtherCAT-busskopplare
 Generic PLC CPU with EtherCAT master	Generisk PLC-CPU med EtherCAT-master
@@ -1841,6 +1842,7 @@ Replace needs the text to find	Ersätt behöver texten som ska sökas
 Replacement part number	Artikelnummer för ersättningsartikel
 Replacement table {} comes from standard {}, further down the list than {}	Ersättningstabellen {} kommer från standarden {}, längre ner i listan än {}
 Replacement tables	Ersättningstabeller
+Report block {} stays out of date: {}	Rapportblock {} förblir inaktuellt: {}
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer från standarden {}, längre ner i listan än {}
 Report definitions	Rapportdefinitioner
 Report form	Rapportformulär
@@ -2292,6 +2294,7 @@ The first column must be Key	Den första kolumnen måste vara Key
 The first value of a variable has to be a constant	Startvärdet för en variabel måste vara en konstant
 The folder {} already holds the project {}: a split project needs a folder of its own	Mappen {} innehåller redan projektet {}: ett delat projekt behöver en egen mapp
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Mappen {} innehåller filer som inte hör till något projekt ({}): ett delat projekt behöver en egen mapp
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Mappen {} innehåller filerna från ett Spara som som inte slutfördes: töm den eller välj en annan mapp
 The form of the report {} comes from standard {}, further down the list than {}	Formuläret för rapporten {} kommer från standarden {}, längre ner i listan än {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formuläret för rapporten {} kommer från standarden {}: för att ändra projektets eget, ta bort det från standarden eller ta bort standarden ur listan
 The format ended with an error	Formatet avslutades med ett fel

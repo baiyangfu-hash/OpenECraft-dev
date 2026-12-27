@@ -355,6 +355,7 @@ Communication	Komunikace
 Communication and data	Komunikace a data
 Communication module	Komunikační modul
 Compact enclosure (wall-mounted)	Kompaktní skříň (montáž na stěnu)
+Comparison schemes	Schémata porovnání
 Completed	Dokončeno
 Components must be UL listed or recognized (UL 508A, 29)	Komponenty musí být UL listed nebo recognized (UL 508A, 29)
 Compressed air	Stlačený vzduch
@@ -532,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Model přístroje {}: chyb
 Device tag {} must not contain blanks or the separators ; | , :	Označení {} nesmí obsahovat mezery ani oddělovače ; | , :
 Device tag {} must not contain the reserved character {}	Označení přístroje {} nesmí obsahovat vyhrazený znak {}
 Device tag {} must start with -, =, + or #	Označení {} musí začínat znakem -, =, + nebo #
-Device {} already exists	Přístroj {} již existuje
 Device {} does not exist	Přístroj {} neexistuje
 Devices and connection points	Přístroje a přípojné body
 Devices by structure	Přístroje podle struktury
@@ -838,6 +838,7 @@ Gas flow switch NC	Spínač průtoku plynu, rozpínací
 Gas flow switch NO	Spínač průtoku plynu, spínací
 Gateway	Brána
 Gear ratio	Převodový poměr
+Generate report blocks that are out of date again after a batch	Po dávce znovu vygenerovat zastaralé bloky výkazů
 Generated page {} is released	Vytvořená stránka {} je uvolněna
 Generic EtherCAT bus coupler	Obecný sběrnicový modul EtherCAT
 Generic PLC CPU with EtherCAT master	Obecná CPU PLC s masterem EtherCAT
@@ -1840,6 +1841,7 @@ Replace needs the text to find	Nahrazení potřebuje hledaný text
 Replacement part number	Číslo náhradního artiklu
 Replacement table {} comes from standard {}, further down the list than {}	Tabulka náhrad {} pochází z normy {}, níže v seznamu než {}
 Replacement tables	Tabulky náhrad
+Report block {} stays out of date: {}	Blok výkazů {} zůstává zastaralý: {}
 Report definition {} comes from standard {}, further down the list than {}	Definice výkazu {} pochází z normy {}, níže v seznamu než {}
 Report definitions	Definice sestav
 Report form	Formulář výkazu
@@ -2291,6 +2293,7 @@ The first column must be Key	První sloupec musí být Key
 The first value of a variable has to be a constant	Počáteční hodnota proměnné musí být konstanta
 The folder {} already holds the project {}: a split project needs a folder of its own	Složka {} již obsahuje projekt {}: rozdělený projekt potřebuje vlastní složku
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Složka {} obsahuje soubory, které nepatří k žádnému projektu ({}): rozdělený projekt potřebuje vlastní složku
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Složka {} obsahuje soubory nedokončeného uložení jako: vyprázdněte ji nebo vyberte jinou složku
 The form of the report {} comes from standard {}, further down the list than {}	Formulář výkazu {} pochází z normy {}, níže v seznamu než {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formulář výkazu {} pochází z normy {}: chcete-li změnit formulář projektu, odeberte jej z normy nebo odeberte normu ze seznamu
 The format ended with an error	Formát skončil chybou
