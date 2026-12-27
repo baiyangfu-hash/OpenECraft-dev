@@ -301,3 +301,24 @@ fn a_drag_onto_a_mounting_point_is_one_step() {
     app.session.redo();
     assert_eq!(project(&app.session), after);
 }
+
+#[test]
+#[test]
+fn a_layout_that_working_sections_keep_is_looked_at_only() {
+    use openecraft_core::model::routing3d::{ControlPoint, RouteControl};
+    let (ctx, mut app) = opened_demo();
+    let mut prj = openecraft_core::sample::demo_project();
+    let point = ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [100.0, 100.0, 50.0], ..Default::default() };
+    let id = prj.new_id();
+    prj.layout.set_control(RouteControl { key: "-W1".into(), points: vec![point], ..Default::default() }, id);
+    app.replace_project(prj, None);
+    app.panel_ui.shut = Some("kept by a branch".into());
+    let before = project(&app.session);
+    draw(&ctx, &mut app, Vec::new(), all_views);
+    // The edit another test makes of the same view goes nowhere.
+    app.panel_ui.selected_route = Some("-W1".into());
+    app.panel_ui.route_automatically();
+    draw(&ctx, &mut app, Vec::new(), all_views);
+    assert!(!app.session.has_open_ops());
+    assert_eq!(project(&app.session), before);
+}
