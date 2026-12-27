@@ -151,13 +151,13 @@ pub fn wire_layers(prj: &Project, nl: &Netlist, open: &Netlist, page: usize) -> 
         return out;
     }
     let mut passed = HashMap::new();
-    let mut give = |net: &Net, layer: &str| out.extend(net.wires.iter().filter(|w| w.0 == page).map(|w| (w.1, layer.to_string())));
-    for net in open.nets.iter().filter(|n| n.wires.iter().any(|w| w.0 == page)) {
+    for (net, on) in open.runs_on(page) {
         let name = potential_and_passed(prj, nl, net, &mut passed).0;
         if let Some(d) = prj.potential(&name).filter(|d| !d.layer.is_empty()) {
-            give(net, &d.layer);
+            let shown = on.iter().filter(|(on, _)| *on == page).flat_map(|(_, at)| &net.wires[at.clone()]);
+            out.extend(shown.map(|w| (w.1, d.layer.clone())));
         }
-        if !net.wires.iter().any(|w| given.contains(&w.1)) {
+        if given.is_empty() || !net.wires.iter().any(|w| given.contains(&w.1)) {
             continue;
         }
         let index = crate::model::connection::Index::new(prj, net.wires.iter().map(|w| w.0));
@@ -166,7 +166,7 @@ pub fn wire_layers(prj: &Project, nl: &Netlist, open: &Netlist, page: usize) -> 
         for run in if runs.len() == 1 { std::slice::from_ref(net) } else { &runs } {
             let layer = crate::model::connection::values_of(&crate::wirenum::points_in(prj, &index, run)).layer.text;
             if !layer.is_empty() {
-                give(run, &layer);
+                out.extend(run.wires.iter().filter(|w| w.0 == page).map(|w| (w.1, layer.clone())));
             }
         }
     }
