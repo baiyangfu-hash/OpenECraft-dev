@@ -357,7 +357,9 @@ impl WireRun {
             ui.radio_value(&mut self.overwrite, Overwrite::None, tr("None, only fill the gaps")).on_hover_text(tr("Only connections without a number get one; every number there is stays"));
         });
         ui.horizontal(|ui| {
-            ui.checkbox(&mut self.own_start, tr("Start this run at"));
+            if ui.checkbox(&mut self.own_start, tr("Start this run at")).changed() && self.start == 0 {
+                self.start = session.prj.wire_numbering.start;
+            }
             ui.add_enabled(self.own_start, egui::DragValue::new(&mut self.start).range(0..=1_000_000));
         });
         ui.label(egui::RichText::new(tr("Connections on released pages keep their numbers.")).weak());
