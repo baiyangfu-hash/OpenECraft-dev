@@ -686,10 +686,10 @@ fn what_an_own_symbol_changes_beside_the_drawing_is_told() {
     // Only a junction can join with directions (`to_def`): beside its function that is told too.
     let own = crate::symlib::UserSymbol { func: crate::symbols::Func::Junction, directed_junction: true, ..own_drawing("coil") };
     assert_eq!(with(own), told(false, true, true));
-    // The points in another order are the same points.
+    // A placed symbol keeps its designations by the order of the points: another order gives them to other points.
     let mut own = own_drawing("coil");
     own.pins.reverse();
-    assert!(with(own).is_empty());
+    assert_eq!(with(own), told(true, false, false));
     // A symbol of the project under a key of its own replaces none.
     assert!(with(crate::symlib::UserSymbol { key: "user:coil".into(), func: crate::symbols::Func::Auxiliary, ..own_drawing("coil") }).is_empty());
 }
@@ -705,6 +705,11 @@ fn a_symbol_with_other_connection_points_is_refused_naming_them() {
     after.standards.libraries.entry("acme".into()).or_default().symbol.push(own);
     let e = crate::symlib::refuse_other_points(&before, &after).unwrap_err();
     assert!(e.contains("coil") && e.contains(&moved), "{e}");
+    // The same points in another order would swap the designations of the placed symbols.
+    let mut own = own_drawing("coil");
+    own.pins.reverse();
+    after.standards.libraries.get_mut("acme").unwrap().symbol[0] = own;
+    assert!(crate::symlib::refuse_other_points(&before, &after).unwrap_err().contains("coil"));
     after.standards.libraries.get_mut("acme").unwrap().symbol[0] = own_drawing("coil");
     crate::symlib::refuse_other_points(&before, &after).unwrap();
     crate::symlib::refuse_other_points(&after, &before).unwrap();
