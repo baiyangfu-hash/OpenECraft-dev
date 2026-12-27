@@ -77,6 +77,8 @@ pub struct Session {
     queries: QueryDb,
     /// Why report blocks stayed out of date after the last batch: a reason is told once, not after every batch.
     blocks_refused: Vec<String>,
+    /// The state the last batch left: an answer of an event handler to it goes on with the batch.
+    batch_done: Option<u64>,
     /// The analyses built ([`Session::analysis`], [`Session::checked`]): the tests count them.
     #[cfg(test)]
     pub analyses: u64,
@@ -234,6 +236,7 @@ impl Session {
             told: Default::default(),
             queries: QueryDb::default(),
             blocks_refused: Vec::new(),
+            batch_done: None,
             #[cfg(test)]
             analyses: 0,
             older: None,
@@ -527,6 +530,7 @@ impl Session {
         self.replayed = None;
         self.replay_conflicts.clear();
         self.blocks_refused.clear();
+        self.batch_done = None;
         self.host = None;
         self.asked = None;
         self.refused = None;
@@ -1573,6 +1577,7 @@ impl Session {
         self.follow_step(made, Session::follow_report_blocks);
         if batch && made {
             self.regenerate_after(before);
+            self.batch_done = self.state();
         }
     }
 
@@ -1678,19 +1683,22 @@ impl Session {
         })
     }
 
-    /// Generates the report blocks that are out of date again, as a step of its own; the answer names those that could not be,
-    /// unless the batch before did for the same reason.
+    /// Generates the report blocks that are out of date again, as a step of its own; the answer names those that could not be
+    /// (a locked page, a missing right, a page a branch holds), unless the batch before did for the same reason.
     fn regenerate_report_blocks(&mut self) -> Result<(), String> {
         engine::stats::cloned_project();
         let mut next = self.project()?.clone();
         let (queries, plugins) = (&mut self.queries, &self.plugins);
         let done = openecraft_core::report_blocks::regenerate_outdated(&mut next, |p| openecraft_session::session::analyse(p, queries, None, plugins.reports_of(p), |_, _, _| Vec::new(), &|_| {}));
-        let told = std::mem::replace(&mut self.blocks_refused, done.refused);
-        self.warnings.extend(self.blocks_refused.iter().filter(|r| !told.contains(r)).cloned());
-        if done.blocks.is_empty() {
-            return Ok(());
+        let mut refused = done.refused;
+        if !done.blocks.is_empty() {
+            if let Err(why) = self.edit_typed("generate_report_blocks", |_| Ok((next, ()))) {
+                refused.extend(done.blocks.iter().map(|b| openecraft_core::report_blocks::stays_out_of_date(b, &why)));
+            }
         }
-        self.edit_typed("generate_report_blocks", |_| Ok((next, ())))
+        let told = std::mem::replace(&mut self.blocks_refused, refused);
+        self.warnings.extend(self.blocks_refused.iter().filter(|r| !told.contains(r)).cloned());
+        Ok(())
     }
 
     /// The state of the history (none without a project): [`Session::take_back`] returns to it.
@@ -1742,8 +1750,10 @@ impl Session {
         }
     }
 
-    /// Runs the edit an event handler asked for as one undo step of its own.
+    /// Runs the edit an event handler asked for as one undo step of its own. After one that answers a batch the report blocks
+    /// it made out of date are generated again in its step, as after the batch.
     fn run_answer(&mut self, answer: &openecraft_api::Answer) -> Result<(), String> {
+        let answered = self.state().filter(|s| self.batch_done == Some(*s));
         let (Some(h), Some(prj)) = (&mut self.history, &self.project) else { return Ok(()) };
         let Some(batch) = self.plugins.answered(answer, h, prj)? else { return Ok(()) };
         h.cause = Some(answer.cause.clone());
@@ -1752,6 +1762,11 @@ impl Session {
             [(command, args)] => self.run_command(command, args).map(|_| ()),
             _ => self.run_batch(&batch).map(|_| ()),
         };
+        // An answer that was a batch itself has done so.
+        if let Some(before) = answered.filter(|_| self.batch_done != self.state()) {
+            self.regenerate_after(before);
+            self.batch_done = self.state();
+        }
         self.origin = own;
         if let Some(h) = &mut self.history {
             h.cause = None;

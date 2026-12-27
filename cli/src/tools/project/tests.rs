@@ -974,3 +974,51 @@ fn report_pages_deleted_in_a_batch_come_back_and_a_block_never_generated_gets_it
     assert_eq!(device_list(&mut s), (false, pages));
     assert!(s.project().unwrap().pages.iter().any(|p| p.report.as_ref().is_some_and(|r| r.block == "New")));
 }
+
+/// Roadmap 4.11: new report pages need the right to edit the project; the batch that may only edit pages stands.
+#[test]
+fn a_batch_without_the_right_to_new_report_pages_names_the_block_once() {
+    use openecraft_core::collab::{ProjectRight, Rights};
+    let mut s = with_device_list(true);
+    coils(0, 4).as_array().unwrap().iter().for_each(|c| _ = run(&mut s, "place_symbol", c["args"].clone()).unwrap());
+    s.plugins.set_rights(Rights { project: Some([ProjectRight::View, ProjectRight::EditPages].into()), functions: None });
+    for (text, named) in [("One", 1), ("Two", 0)] {
+        run(&mut s, "batch", json!({ "steps": [{ "command": "set_page", "args": { "page": "S1", "description": text } }] })).unwrap();
+        let warnings = s.take_warnings();
+        assert_eq!((warnings.len(), warnings.iter().filter(|w| w.contains("Devices")).count()), (named, named), "{warnings:?}");
+        assert!(s.project().unwrap().pages.iter().any(|p| p.name == "S1" && p.description == text));
+        assert!(device_list(&mut s).0, "it stays out of date");
+    }
+}
+
+/// Adds the device -K950 once -K900 is there.
+struct Adder;
+
+impl openecraft_api::Plugin for Adder {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "adder".into(), name: openecraft_api::Text::Borrowed("Adder"), version: "1".into(), description: openecraft_api::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        reg.on_change_edit("add", Default::default(), |prj, _| {
+            let has = |tag: &str| prj.pages.iter().any(|p| p.symbols.iter().any(|s| s.tag == tag));
+            let batch = prj.pages.iter().any(|p| p.name == "S1") && has("-K900");
+            Ok(if batch && !has("-K950") { vec![json!({ "command": "place_symbol", "args": { "page": "S1", "symbol": "coil", "x": 200, "y": 160, "tag": "-K950" } })] } else { Vec::new() })
+        });
+        Ok(())
+    }
+}
+
+#[test]
+fn report_blocks_are_up_to_date_after_the_answer_of_an_event_handler_to_a_batch() {
+    let mut s = with_device_list(true);
+    s.plugins.add(&Adder, openecraft_api::Origin::BuiltIn).unwrap();
+    let steps = s.steps().len();
+    run(&mut s, "batch", json!({ "steps": coils(0, 2) })).unwrap();
+    assert!(s.project().unwrap().pages.iter().any(|p| p.symbols.iter().any(|y| y.tag == "-K950")), "answered");
+    assert!(!device_list(&mut s).0);
+    assert_eq!(s.steps().len(), steps + 2, "the batch, and the answer with the pages that follow it");
+    // An undo takes the answer back with its pages: the list is that of the batch again.
+    run(&mut s, "undo", json!({})).unwrap();
+    assert!(!device_list(&mut s).0);
+}

@@ -154,7 +154,8 @@ Die Einstellung *Veraltete Auswertungsblöcke nach einem Stapel neu erzeugen*
 Rückgängig-Schritt des Stapels und in der Sprache der Seiten. Im Stapel gelöschte
 Auswertungsseiten kommen zurück, und ein nie erzeugter Block bekommt seine Seiten. Ein Block
 mit einer gesperrten oder geschützten Seite bleibt veraltet und wird genannt, einmal je Grund.
-Im Editor kommen die Seiten, sobald
+Antwortet ein Plugin auf den Stapel mit einer eigenen Änderung, werden die Blöcke danach
+erzeugt, im Rückgängig-Schritt seiner letzten Antwort. Im Editor kommen die Seiten, sobald
 die Auswertung des Projekts fertig ist; nach einer Änderung oder einem Rückgängig davor bleiben
 die Blöcke veraltet.
 

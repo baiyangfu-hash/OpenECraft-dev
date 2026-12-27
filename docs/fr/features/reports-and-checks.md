@@ -151,7 +151,9 @@ commandes : `batch`, `run_code`, un script enregistré et chaque projet de `run_
 l'étape d'annulation du lot et dans la langue des pages. Les pages de rapport supprimées dans
 le lot reviennent, et un bloc jamais généré reçoit ses pages. Un bloc avec une page
 verrouillée ou protégée reste périmé et est nommé, une fois par raison.
-Dans l'éditeur, les pages viennent dès que l'analyse est
+Quand un plugin répond au lot par une modification à lui, les blocs sont générés après elle,
+dans l'étape d'annulation de sa dernière réponse. Dans l'éditeur, les pages viennent dès que
+l'analyse est
 prête ; après une modification ou une annulation avant cela, les blocs restent périmés.
 
 ## Formulaires

@@ -152,7 +152,8 @@ cada lote de comandos: `batch`, `run_code`, un script guardado y cada proyecto d
 en el paso de deshacer del lote y en el idioma de las páginas. Las páginas de informe
 eliminadas en el lote vuelven, y un bloque nunca generado recibe sus páginas. Un bloque con
 una página bloqueada o protegida sigue desactualizado y se nombra, una vez por motivo.
-En el editor las páginas llegan cuando
+Si un plugin responde al lote con un cambio propio, los bloques se generan después de él, en
+el paso de deshacer de su última respuesta. En el editor las páginas llegan cuando
 el análisis está listo; tras un cambio o un deshacer anterior, los bloques siguen
 desactualizados.
 
