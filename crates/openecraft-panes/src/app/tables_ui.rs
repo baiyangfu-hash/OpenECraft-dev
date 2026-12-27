@@ -107,6 +107,7 @@ fn open_rows(prj: &Project, kind: TableKind, rows: &[&tables::Row], column: usiz
 
 /// `sections`: what working sections keep off the project; their cells are shown read only and left out of a change of
 /// many rows.
+#[allow(clippy::too_many_lines)]
 pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> TablesOut {
     let kind = st.kind;
     let all = {
