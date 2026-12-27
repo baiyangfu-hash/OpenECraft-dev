@@ -28,7 +28,7 @@ fn turning_pages_skips_those_the_filter_leaves_out() {
     let n = session.prj.pages.len();
     assert!(n > 4);
     session = {
-        let mut prj = session.prj.project().clone();
+        let mut prj = (*session.prj).clone();
         for i in [1, 3] {
             prj.pages[i].description = "kept".into();
         }

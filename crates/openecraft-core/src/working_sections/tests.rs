@@ -63,8 +63,8 @@ fn a_grouped_report_definition_of_a_standard_gathers_objects_too() {
 fn a_section_of_pages_takes_those_with_a_function_of_a_definition() {
     let prj = demo_project();
     let placed = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == "-K1").unwrap().id;
-    let title = crate::properties::get(&prj, &Object::Function(placed), "function.definition").value.text();
-    let of = |p: &Page| p.symbols.iter().any(|s| crate::properties::get(&prj, &Object::Function(s.id), "function.definition").value.text() == title);
+    let title = crate::properties::get(&prj, &Object::Function(placed), "function.definition");
+    let of = |p: &Page| p.symbols.iter().any(|s| crate::properties::get(&prj, &Object::Function(s.id), "function.definition") == title);
     let expected: Vec<usize> = (0..prj.pages.len()).filter(|&i| of(&prj.pages[i])).collect();
     assert!(!title.is_empty() && !expected.is_empty() && expected.len() < prj.pages.len());
     let pages = members(&prj, &section("a", ReportRoot::Page, &format!("any(page_functions, definition = \"{title}\")"))).unwrap();

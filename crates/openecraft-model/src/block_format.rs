@@ -242,7 +242,7 @@ impl Default for SetSizes {
     /// What a definition alone is estimated with: a device of some functions with a few
     /// connection points each, each wired to a few others.
     fn default() -> SetSizes {
-        SetSizes { functions: 8, connection_points: 16, target: 4, device_parts: 4, channels: 16, station_cards: 16 }
+        SetSizes { functions: 8, page_functions: 64, connection_points: 16, target: 4, device_parts: 4, channels: 16, station_cards: 16 }
     }
 }
 
