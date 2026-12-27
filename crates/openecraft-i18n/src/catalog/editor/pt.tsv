@@ -3987,3 +3987,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista de tubos / tubulações
 🔎 Data portal	🔎 Portal de dados
 🗄 Parts database	🗄 Banco de dados de peças
+Machining	Usinagem
+Holes and cutouts by machine	Furos e recortes por máquina
+Drilling data	Dados de furação
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: sem dados de furação, furos ou recortes em {} são supostos: {}

@@ -3861,3 +3861,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 튜브 / 배관 목록
 🔎 Data portal	🔎 데이터 포털
 🗄 Parts database	🗄 부품 데이터베이스
+Machining	가공
+Holes and cutouts by machine	구멍과 절개를 기계로
+Drilling data	드릴링 데이터
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: 드릴링 데이터 없음, {}의 구멍 또는 절개는 가정값: {}

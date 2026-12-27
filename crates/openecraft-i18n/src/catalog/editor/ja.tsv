@@ -3866,3 +3866,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
+Machining	加工
+Holes and cutouts by machine	穴と切り欠きを機械で加工
+Drilling data	穴あけデータ
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: 穴あけデータがなく、{} の穴または切り欠きは仮定です: {}

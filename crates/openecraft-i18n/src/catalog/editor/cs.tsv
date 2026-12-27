@@ -3987,3 +3987,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Seznam trubek / potrubí
 🔎 Data portal	🔎 Datový portál
 🗄 Parts database	🗄 Databáze artiklů
+Machining	Obrábění
+Holes and cutouts by machine	Otvory a výřezy strojem
+Drilling data	Data vrtání
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: žádná data vrtání, otvory nebo výřezy na {} jsou předpokládané: {}

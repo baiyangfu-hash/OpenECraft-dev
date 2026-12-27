@@ -3992,3 +3992,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista rur / przewodów rurowych
 🔎 Data portal	🔎 Portal danych
 🗄 Parts database	🗄 Baza danych artykułów
+Machining	Obróbka
+Holes and cutouts by machine	Otwory i wycięcia maszynowo
+Drilling data	Dane wiercenia
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: brak danych wiercenia, otwory lub wycięcia na {} są założone: {}

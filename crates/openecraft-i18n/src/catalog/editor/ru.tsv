@@ -3986,3 +3986,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Список труб / трубок
 🔎 Data portal	🔎 Портал данных
 🗄 Parts database	🗄 База данных изделий
+Machining	Обработка
+Holes and cutouts by machine	Отверстия и вырезы на станке
+Drilling data	Данные сверления
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: нет данных сверления, отверстия или вырезы на {} предположены: {}

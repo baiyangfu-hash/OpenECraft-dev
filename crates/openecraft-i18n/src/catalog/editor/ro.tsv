@@ -3986,3 +3986,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Listă de tuburi / conducte
 🔎 Data portal	🔎 Portal de date
 🗄 Parts database	🗄 Bază de date de articole
+Machining	Prelucrare
+Holes and cutouts by machine	Găuri și decupaje cu mașina
+Drilling data	Date de găurire
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: fără date de găurire, găurile sau decupajele pe {} sunt presupuse: {}

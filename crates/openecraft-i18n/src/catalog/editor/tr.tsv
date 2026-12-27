@@ -4000,3 +4000,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Tüp / boru listesi
 🔎 Data portal	🔎 Veri portalı
 🗄 Parts database	🗄 Parça veritabanı
+Machining	İşleme
+Holes and cutouts by machine	Delikler ve kesimler makineyle
+Drilling data	Delme verileri
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: delme verisi yok, {} üzerindeki delikler veya kesimler varsayıldı: {}

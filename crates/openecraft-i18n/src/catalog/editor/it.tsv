@@ -3987,3 +3987,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista tubi / tubazioni
 🔎 Data portal	🔎 Data Portal
 🗄 Parts database	🗄 Database articoli
+Machining	Lavorazione
+Holes and cutouts by machine	Fori e ritagli a macchina
+Drilling data	Dati di foratura
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: nessun dato di foratura, fori o ritagli su {} presunti: {}
