@@ -70,7 +70,8 @@ Prüfeinstellungen oder das Akzeptieren einer Meldung mit `suggest_check_change`
 den Vorschlag in den *Prüfeinstellungen*.
 
 *Prüfeinstellungen › Programme und KI-Agenten* legt fest, was Programme an den Prüfeinstellungen ändern dürfen: alles (der
-Standard), für die Sicherheitsprüfungen und Regelsätze nur Vorschläge, oder nur Vorschläge. Ein Programm kann diese Einstellung nicht
+Standard), für die Sicherheitsprüfungen, einen niedrigeren geforderten Performance Level oder eine entfernte Sicherheitsfunktion und die Regelsätze nur
+Vorschläge, oder nur Vorschläge. Senkt ein Programm einen solchen Level, zählen die akzeptierten Meldungen dieser Sicherheitsfunktion wieder. Ein Programm kann diese Einstellung nicht
 ändern. Jede Änderung eines Programms wird mit Datum, Programm und vorherigem Wert aufgezeichnet; der Bereich *Revisionen* listet die
 seit der letzten Freigabe neben der Schaltfläche zum Freigeben auf und zeigt immer die geltende Einstellung. Sie wird im Projekt gespeichert; eine ältere
 Version von OpenECraft, die das Projekt speichert, setzt sie auf den Standard zurück.

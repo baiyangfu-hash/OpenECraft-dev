@@ -139,7 +139,7 @@ impl AgentPolicy {
 #[serde(default)]
 pub struct AgentChange {
     /// What kind of setting: `check`, `level`, `type`, `trades`, `scheme`, `scheme_in_use`, `reopen_changed`,
-    /// `rule_set` or `accepted`.
+    /// `rule_set`, `safety_function` (its required performance level) or `accepted`.
     pub setting: String,
     /// The check, message code, scheme, rule set or finding.
     pub name: String,

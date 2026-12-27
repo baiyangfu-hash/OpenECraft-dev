@@ -345,3 +345,41 @@ fn a_program_takes_over_no_branch_that_brings_a_sign_off() {
     let (taken, brought) = run(&drawn, Origin::Mcp, None);
     assert!(taken.is_ok() && brought.is_empty());
 }
+
+#[test]
+fn a_lower_performance_level_goes_the_way_of_a_safety_check() {
+    use crate::model::safety::{Pl, SafetyFunction};
+    let function = |name: &str, required| SafetyFunction { name: name.into(), required, ..Default::default() };
+    let mut prj = project();
+    prj.electrical.safety = vec![function("Stop", Pl::D), function("Door", Pl::C)];
+    // Both accepted by a person.
+    for f in prj.electrical.safety.clone() {
+        for mut i in crate::safety::problems_of(&prj, &f) {
+            i.check = "safety".into();
+            prj.check_settings.accepted.push(Accepted { id: i.finding_key(), message: f.name.clone(), user: "Anna".into(), ..Default::default() });
+        }
+    }
+    let of = |p: &Project, name: &str| p.check_settings.accepted.iter().filter(|a| a.message == name).count();
+    assert!(of(&prj, "Stop") > 0 && of(&prj, "Door") > 0);
+    let lower: fn(&mut Project) = |p| p.electrical.safety[0].required = Pl::B;
+    let remove: fn(&mut Project) = |p| _ = p.electrical.safety.remove(0);
+    let rename: fn(&mut Project) = |p| p.electrical.safety[0].name = "Halt".into();
+    let raise: fn(&mut Project) = |p| p.electrical.safety[0].required = Pl::E;
+    let add: fn(&mut Project) = |p| p.electrical.safety.push(SafetyFunction { name: "New".into(), ..Default::default() });
+    for (f, after) in [(lower, "PL b"), (remove, ""), (rename, "")] {
+        let done = step(&prj, &agent(), f).unwrap();
+        let c = done.check_settings.agent_changes.iter().find(|c| c.setting == "safety_function" && c.name == "Stop").unwrap();
+        assert_eq!((c.before.as_str(), c.after.as_str()), ("PL d", after));
+        assert_eq!((of(&done, "Stop"), of(&done, "Door")), (0, of(&prj, "Door")), "only its own acceptance lapses");
+    }
+    let raised = step(&prj, &agent(), raise).unwrap();
+    assert_eq!(raised.check_settings.agent_changes.len(), 1);
+    assert_eq!(of(&raised, "Stop"), of(&prj, "Stop"));
+    for policy in [AgentPolicy::SuggestSafety, AgentPolicy::None] {
+        prj.check_settings.agents = policy;
+        for (n, f) in [lower, remove, rename].into_iter().enumerate() {
+            assert!(step(&prj, &agent(), f).is_err(), "{policy:?} {n}");
+        }
+        assert!(step(&prj, &agent(), raise).is_ok() && step(&prj, &agent(), add).is_ok(), "{policy:?}");
+    }
+}

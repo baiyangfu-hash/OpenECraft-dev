@@ -68,7 +68,8 @@ cambio de los ajustes de comprobación o la aceptación de un mensaje con `sugge
 propuesta en los *Ajustes de comprobación*.
 
 *Ajustes de comprobación › Programas y agentes de IA* fija lo que los programas pueden cambiar en los ajustes de comprobación: todo
-(lo predeterminado), solo propuestas para las comprobaciones de seguridad y los conjuntos de reglas, o solo propuestas. Un programa no
+(lo predeterminado), solo propuestas para las comprobaciones de seguridad, un nivel de prestaciones requerido más bajo o una función de seguridad eliminada
+y los conjuntos de reglas, o solo propuestas. Cuando un programa baja ese nivel, los mensajes aceptados de esa función vuelven a contar. Un programa no
 puede cambiar este ajuste. Cada cambio de un programa queda registrado con la fecha, el programa y el valor anterior; el panel
 *Revisiones* enumera los hechos desde la última liberación junto al botón que libera y muestra siempre el ajuste vigente. Se guarda en el
 proyecto; una versión anterior de OpenECraft que guarda el proyecto lo restablece al valor predeterminado.

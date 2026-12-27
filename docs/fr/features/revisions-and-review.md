@@ -70,8 +70,8 @@ proposer une modification des réglages de vérification ou l'acceptation d'un m
 confirme ou rejette la proposition dans les *Réglages de vérification*.
 
 *Réglages de vérification › Programmes et agents IA* fixe ce que les programmes peuvent modifier dans les réglages de
-vérification : tout (par défaut), seulement des propositions pour les vérifications de sécurité et les jeux de règles, ou seulement
-des propositions. Un programme ne peut pas modifier ce réglage. Chaque modification d'un programme est enregistrée avec la date, le
+vérification : tout (par défaut), seulement des propositions pour les vérifications de sécurité, un niveau de performance requis plus bas ou une fonction de
+sécurité supprimée et les jeux de règles, ou seulement des propositions. Quand un programme abaisse un tel niveau, les messages acceptés de cette fonction comptent de nouveau. Un programme ne peut pas modifier ce réglage. Chaque modification d'un programme est enregistrée avec la date, le
 programme et la valeur précédente ; le volet *Révisions* liste celles faites depuis la dernière diffusion à côté du bouton qui diffuse
 et montre toujours le réglage en vigueur. Il est enregistré dans le projet ; une version plus ancienne d'OpenECraft qui enregistre le
 projet le remet à sa valeur par défaut.

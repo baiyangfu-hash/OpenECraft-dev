@@ -85,14 +85,14 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "set_agent_check_policy",
         help: tr_const!("Sets what programs, scripts and AI agents may change of the check settings; only a person sets it. Every change they make is recorded (check_settings: agent_changes)"),
-        params: &[param("policy", Kind::Str, tr_const!("all: every change, recorded; suggest_safety: only suggestions for the safety checks and the rule sets; none: only suggestions"))],
+        params: &[param("policy", Kind::Str, tr_const!("all: every change, recorded; suggest_safety: only suggestions for the safety checks, lower required performance levels and the rule sets; none: only suggestions"))],
         run: set_policy,
     },
     CtxSpec {
         name: "suggest_check_change",
         help: tr_const!("Suggests a change of the check settings or the acceptance of a message, which a person confirms in the check settings: for what a program may not do itself"),
         params: &[
-            param("command", Kind::Str, tr_const!("accept_message, reopen_changed_messages, set_check, set_message_level, set_message_type, use_check_scheme, set_check_scheme_trades, delete_check_scheme or rule_sets")),
+            param("command", Kind::Str, tr_const!("accept_message, reopen_changed_messages, set_check, set_message_level, set_message_type, use_check_scheme, set_check_scheme_trades, delete_check_scheme, rule_sets or safety_functions")),
             param("args", Kind::Object, tr_const!("Parameters of the command")),
             optional("reason", Kind::Str, tr_const!("Why it is suggested")),
         ],
@@ -113,7 +113,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 
 /// The commands [`suggest`] takes, with their tables.
 fn suggestible(name: &str) -> Option<&'static CtxSpec> {
-    let known = matches!(name, "accept_message" | "reopen_changed_messages" | "set_check" | "set_message_level" | "set_message_type" | "use_check_scheme" | "set_check_scheme_trades" | "delete_check_scheme" | "rule_sets");
+    let known = matches!(name, "accept_message" | "reopen_changed_messages" | "set_check" | "set_message_level" | "set_message_type" | "use_check_scheme" | "set_check_scheme_trades" | "delete_check_scheme" | "rule_sets" | "safety_functions");
     CTX_COMMANDS.iter().chain(schemes::CTX_COMMANDS).chain(super::electrical::CTX_COMMANDS).find(|c| known && c.name == name)
 }
 

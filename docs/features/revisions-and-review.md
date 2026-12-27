@@ -63,7 +63,8 @@ A program can start the next revision as a draft when one is released, fill in m
 of the check settings or an acceptance with `suggest_check_change`. A person confirms or dismisses it in the *Check settings*.
 
 *Check settings › Programs and AI agents* sets what programs may change of the check settings: everything (the default),
-only suggestions for the safety checks and the rule sets, or only suggestions. A program cannot change this setting. Each
+only suggestions for the safety checks, for a lower required performance level or a safety function removed and for the rule sets, or only
+suggestions. Where a program lowers such a level, the accepted messages of that safety function count again. A program cannot change this setting. Each
 change a program makes is recorded with its date, the program and the value before; the *Revisions* pane lists those since the last
 release beside the button that releases, and always shows the setting in force. The setting is saved in the project; an older version
 of OpenECraft that saves the project resets it to the default.

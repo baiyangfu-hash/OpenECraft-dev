@@ -11,6 +11,7 @@ use crate::inspection::Field;
 use crate::model::checks::{Accepted, AgentChange, AgentPolicy, CheckEntry, CheckScheme, CheckSettings};
 use crate::model::inspection::{Inspection, TestResult};
 use crate::model::revision::{Revision, State};
+use crate::model::safety::SafetyFunction;
 use crate::model::Project;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet};
@@ -167,7 +168,7 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
             _ => Err(coded(ErrorKind::Refused, sign.reason)),
         };
     }
-    if !touched.has("check_settings") && !(touched.has("electrical") && rules_of(before) != rules_of(after)) {
+    if !touched.has("check_settings") && !(touched.has("electrical") && (rules_of(before) != rules_of(after) || !level_changes(before, after).is_empty())) {
         return Ok(());
     }
     let changes = check_changes(before, after);
@@ -183,6 +184,12 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
     for x in s.suggestions.iter_mut().filter(|x| !before.check_settings.suggestions.contains(x)) {
         (x.by, x.date) = (by.clone(), maker.date.to_string());
     }
+    // What was accepted for a safety function was accepted for the level it had.
+    // By the finding, or by its text: the key of a finding accepted in another language is another one.
+    let weaker = weakened(before, after);
+    let lapsed = lapsed(before, &weaker);
+    let about = |a: &Accepted| is_safety(&a.id) && weaker.iter().any(|f| !f.name.is_empty() && a.message.contains(&f.name));
+    s.accepted.retain(|a| !lapsed.contains(&a.id) && !about(a));
     // From the record before, whatever the program wrote there.
     s.agent_changes.clone_from(&before.check_settings.agent_changes);
     s.agent_changes.extend(changes.into_iter().map(|c| AgentChange { by: by.clone(), date: maker.date.to_string(), ..c }));
@@ -430,12 +437,57 @@ fn not_allowed(before: &Project, after: &Project, touched: &Touched, by: &str) -
     }
     let what = || check_changes(before, after).iter().map(|c| format!("{} {}: {} › {}", setting_title(&c.setting), c.name, c.before, c.after)).collect::<Vec<_>>();
     match was.agents {
-        AgentPolicy::SuggestSafety if rules_of(before) != rules_of(after) || (was != is && safety(was) != safety(is)) => {
-            sign(tr("This project lets programs only suggest changes of the safety checks and the rule sets: use suggest_check_change, a person confirms it in the check settings of the editor"), what())
+        AgentPolicy::SuggestSafety if !weakened(before, after).is_empty() || rules_of(before) != rules_of(after) || (was != is && safety(was) != safety(is)) => {
+            sign(tr("This project lets programs only suggest changes of the safety checks and the rule sets, and lower performance levels of the safety functions: use suggest_check_change, a person confirms it in the check settings of the editor"), what())
         }
-        AgentPolicy::None if !what().is_empty() => sign(tr("This project lets programs change no check settings: use suggest_check_change, a person confirms it in the check settings of the editor"), what()),
+        // A safety function added or asked more of is a design edit, no check setting.
+        AgentPolicy::None if !weakened(before, after).is_empty() || check_changes(before, after).iter().any(|c| c.setting != SAFETY_FUNCTION) => sign(tr("This project lets programs change no check settings: use suggest_check_change, a person confirms it in the check settings of the editor"), what()),
         _ => None,
     }
+}
+
+/// The kind of a recorded change of the required level of a safety function.
+const SAFETY_FUNCTION: &str = "safety_function";
+
+/// The safety functions whose required performance level differs, with the level before and after; empty: none.
+fn level_changes(before: &Project, after: &Project) -> Vec<(String, String, String)> {
+    let (was, is) = (&before.electrical.safety, &after.electrical.safety);
+    let names: BTreeSet<&str> = was.iter().chain(is).map(|f| f.name.as_str()).collect();
+    let levels = |list: &[SafetyFunction], name: &str| {
+        let mut all: Vec<_> = list.iter().filter(|f| f.name == name).map(|f| f.required).collect();
+        all.sort();
+        all.iter().map(|l| format!("PL {}", l.title())).collect::<Vec<_>>().join(", ")
+    };
+    names.into_iter().map(|n| (n.to_string(), levels(was, n), levels(is, n))).filter(|(_, was, is)| was != is).collect()
+}
+
+/// The safety functions the step removes or asks a lower performance level of (one renamed is removed under its name).
+fn weakened<'a>(before: &'a Project, after: &Project) -> Vec<&'a SafetyFunction> {
+    let mut left: Vec<&SafetyFunction> = after.electrical.safety.iter().collect();
+    left.sort_by_key(|f| f.required);
+    let mut was: Vec<&SafetyFunction> = before.electrical.safety.iter().collect();
+    was.sort_by_key(|f| f.required);
+    // Each stands for one before: files may repeat a name.
+    was.retain(|f| match left.iter().position(|n| n.name == f.name && n.required >= f.required) {
+        Some(at) => {
+            left.remove(at);
+            false
+        }
+        None => true,
+    });
+    was
+}
+
+/// The keys of the findings about `functions` as `prj` has them.
+fn lapsed(prj: &Project, functions: &[&SafetyFunction]) -> BTreeSet<String> {
+    if functions.is_empty() || prj.check_settings.accepted.is_empty() {
+        return BTreeSet::new();
+    }
+    let named = |f: &&SafetyFunction| functions.iter().any(|w| w.name == f.name);
+    prj.electrical.safety.iter().filter(named).flat_map(|f| crate::safety::problems_of(prj, f)).flat_map(|mut i| {
+        i.check = "safety".into();
+        std::iter::once(i.finding_key()).chain(i.former_key())
+    }).collect()
 }
 
 /// The settings in effect for the safety checks.
@@ -518,6 +570,9 @@ pub fn check_changes(before: &Project, after: &Project) -> Vec<AgentChange> {
             note("rule_set", name.to_string(), state(b), state(a));
         }
     }
+    for (name, was, is) in level_changes(before, after) {
+        note(SAFETY_FUNCTION, name, was, is);
+    }
     for a in is.accepted.iter().filter(|a| is_new(a, &was.accepted)) {
         let old = was.accepted.iter().find(|b| b.id == a.id);
         let text = |a: &Accepted| if a.note.is_empty() { a.message.clone() } else { format!("{}: {}", a.message, a.note) };
@@ -554,6 +609,7 @@ pub fn setting_title(setting: &str) -> &str {
         "scheme" => tr(tr_const!("Check scheme")),
         "scheme_in_use" => tr(tr_const!("Check scheme in use")),
         "reopen_changed" => tr(tr_const!("Show accepted messages again when their text changes")),
+        SAFETY_FUNCTION => tr(tr_const!("Safety function")),
         "rule_set" => tr(tr_const!("Rule set")),
         "accepted" => tr(tr_const!("Accepted message")),
         other => other,

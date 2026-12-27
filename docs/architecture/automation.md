@@ -124,13 +124,16 @@ sign-offs it brought, since the files of a branch may have been written by anoth
 with its project is not looked at: what it takes over stands in the project already.
 
 **The setting** ([D-H11](../roadmap/decisions.md#d-h11)), `set_agent_check_policy`, says what programs may do to the check settings (checks switched on or off,
-levels, types, schemes, trades, rule sets) and to findings of other checks they accept, always under their own name:
+levels, types, schemes, trades, rule sets), to the required performance level of the safety functions and to findings of other checks they accept, always under their own name:
 
 | Value | A program may |
 | --- | --- |
 | `all` (the default, also for a project without the setting) | Change all of them. Every change is recorded: what, when, by which program, the value before |
-| `suggest_safety` | Change those of other checks, recorded; for the safety checks and the rule sets only suggest |
+| `suggest_safety` | Change those of other checks, recorded; for the safety checks, a lower performance level, a safety function removed and the rule sets only suggest |
 | `none` | Change none, only suggest |
+
+A higher performance level or a new safety function is recorded with every value and never refused. Where a program may lower
+a level or remove a safety function, the accepted findings of that function lapse and count again.
 
 It is kept in the check settings of the project (`CheckSettings::agents`), so it travels with the project and its
 templates and is shown in the check settings of the editor. The file format version stays: the fields are optional, and
