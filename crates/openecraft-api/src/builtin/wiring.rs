@@ -1,8 +1,8 @@
 //! Wiring assistant commands: the routed wires of the panel layout as a checklist with
 //! the wiring state, marking wires as wired or as a problem.
 
-use crate::builtin::common::{check_placeholders, int_in};
-use crate::params::{optional, optional_values, param, Args, Kind};
+use crate::builtin::common::{check_placeholders, int_in, words};
+use crate::params::{optional, optional_values, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::analysis::Analysis;
@@ -11,9 +11,10 @@ use openecraft_core::model::{ConnectionEnd, NumberPer, NumberScheme, Project};
 use openecraft_core::production::{self, EndTreatment, FerruleCode, Termination, Twin};
 use openecraft_core::wiring::{self, Mark, Order, Status};
 use openecraft_core::marking;
-use openecraft_core::wirenum;
+use openecraft_core::wirenum::{self, Overwrite, Remove};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
+use std::collections::HashSet;
 
 pub struct Wiring;
 
@@ -26,6 +27,9 @@ impl Plugin for Wiring {
         add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
+
+const RUN_PAGES: Param = optional("pages", Kind::Str, tr_const!("Only connections with a wire on these pages, comma-separated (default: all)"));
+const RUN_WIRES: Param = optional("wires", Kind::Str, tr_const!("Only the connections of the wires with these IDs, comma-separated; added to those of the pages"));
 
 /// The commands of the area, run through a [`Ctx`]: those that read take `ctx.project()`, the
 /// others change the project as typed ops.
@@ -67,8 +71,27 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "renumber_wires",
         help: tr_const!("Numbers the wires by the numbering scheme of the project"),
-        params: &[optional("overwrite_fixed", Kind::Bool, tr_const!("Also renumber wires with a fixed number"))],
+        params: &[
+            optional("overwrite_fixed", Kind::Bool, tr_const!("Also renumber wires with a fixed number")),
+            optional_values("overwrite", tr_const!("Which numbers are replaced: automatic (default; those set by hand stay), all, or none (only connections without a number get one)"), &Overwrite::KEYS),
+            RUN_PAGES,
+            RUN_WIRES,
+            optional("start", Kind::Int, tr_const!("First counter of this run (default: the project's setting)")),
+            optional("step", Kind::Int, tr_const!("Step of the counter in this run (default: the project's setting)")),
+            optional("dry_run", Kind::Bool, tr_const!("Only list the old and new numbers, change nothing")),
+        ],
         run: renumber_wires,
+    },
+    CtxSpec {
+        name: "remove_wire_numbers",
+        help: tr_const!("Removes the numbers of wires; connections on released pages keep theirs"),
+        params: &[
+            optional_values("which", tr_const!("Which numbers go: automatic (default), manual (set by hand) or all"), &Remove::KEYS),
+            RUN_PAGES,
+            RUN_WIRES,
+            optional("dry_run", Kind::Bool, tr_const!("Only list the old and new numbers, change nothing")),
+        ],
+        run: remove_wire_numbers,
     },
     CtxSpec {
         name: "set_wire_numbering",
@@ -195,12 +218,70 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
 ];
 
+/// The wires the parameters `pages` and `wires` name; `None` without both: the whole project.
+fn run_wires(prj: &Project, a: &Args) -> Result<Option<HashSet<u64>>, String> {
+    let given = |name| a.str(name).is_some_and(|v| !v.trim().is_empty());
+    if !given("pages") && !given("wires") {
+        return Ok(None);
+    }
+    let mut wires = wirenum::wires_on_pages(prj, &super::devices::page_list(prj, a.str("pages"))?);
+    for word in words(a.str("wires").unwrap_or_default()) {
+        let id = word.parse::<u64>().ok().filter(|id| prj.pages.iter().any(|pg| pg.wires.iter().any(|w| w.id == *id)));
+        wires.insert(id.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire {}", word)))?);
+    }
+    Ok(Some(wires))
+}
+
+/// The changes of a run: each connection by its first wire with page, old and new number.
+fn number_changes(prj: &Project, changes: &[wirenum::Change]) -> Value {
+    changes
+        .iter()
+        .filter_map(|c| {
+            let &(page, wire) = c.wires.iter().min()?;
+            Some(json!({ "page": openecraft_core::structure::page_full_name(&prj.pages[page]), "wire": wire, "old": c.old, "new": c.new }))
+        })
+        .collect()
+}
+
 fn renumber_wires(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let overwrite = match a.str("overwrite") {
+        Some(key) => Overwrite::from_key(key).unwrap_or_default(),
+        None if a.flag("overwrite_fixed") => Overwrite::All,
+        None => Overwrite::Automatic,
+    };
+    let run = wirenum::Run {
+        wires: run_wires(ctx.project(), a)?,
+        overwrite,
+        start: int_in(a, "start", 0, 1_000_000)?.map(|v| v as u32),
+        step: int_in(a, "step", 1, 1000)?.map(|v| v as u32),
+        keep_released: true,
+    };
+    if a.flag("dry_run") {
+        let prj = ctx.project();
+        let an = Analysis::build(prj);
+        let changes = wirenum::plan(prj, &an.open, &an.netlist, &run).changes(prj);
+        return Ok(json!({ "dry_run": true, "changes": number_changes(prj, &changes) }));
+    }
     ctx.edit(|prj| {
         let an = Analysis::build(prj);
-        let n = wirenum::renumber(prj, &an.open, &an.netlist, a.flag("overwrite_fixed"));
+        let n = wirenum::plan(prj, &an.open, &an.netlist, &run).apply(prj);
         Ok(json!({ "renumbered": n }))
     })
+}
+
+fn remove_wire_numbers(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let which = a.str("which").and_then(Remove::from_key).unwrap_or_default();
+    let wires = run_wires(ctx.project(), a)?;
+    let remove = |prj: &mut Project| {
+        let open = openecraft_core::netlist::Netlist::build(prj, false);
+        wirenum::remove(prj, &open, wires.as_ref(), which)
+    };
+    if a.flag("dry_run") {
+        let mut prj = ctx.project().clone();
+        let changes = remove(&mut prj);
+        return Ok(json!({ "dry_run": true, "changes": number_changes(&prj, &changes) }));
+    }
+    ctx.edit(|prj| Ok(json!({ "removed": remove(prj).len() })))
 }
 
 fn scheme_code(s: NumberScheme) -> &'static str {

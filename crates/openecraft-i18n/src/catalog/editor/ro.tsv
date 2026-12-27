@@ -621,7 +621,6 @@ Connect an AI service…	Conectare serviciu IA…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Conectați serviciul IA ales: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, un model pe acest computer (Ollama, LM Studio) sau orice serviciu cu interfața OpenAI.
 Connected to:	Conectat la:
 Connection classes	Clase de conexiune
-Connection definition point	Punct de definire a conexiunii
 Connection definition point: defines number, colour, cross-section and cable core of a connection	Punct de definire a conexiunii: definește numărul, culoarea, secțiunea și firul de cablu al unei conexiuni
 Connection point designations	Denumiri puncte de conexiune
 Connection points 1 and 2 are connected inside	Punctele de conexiune 1 și 2 sunt conectate intern
@@ -1384,7 +1383,6 @@ In the middle of the first wire	În mijlocul primului conductor
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	În mijlocul versantului din față sau din dreapta, pe acoperiș plat înclinat spre față; mutați-l la locul lui
 In the project	În proiect
 In the structure of the current page	În structura paginii curente
-Include manually set numbers	Includere numere setate manual
 Incoming point	Punct de intrare
 Increment	Increment
 Index	Index
@@ -1937,7 +1935,6 @@ Number the pages with every generation	Numerotează paginile la fiecare generare
 Number wires	Numerotare conductoare
 Number within the section if the target is in the same section	Număr în secțiune dacă ținta este în aceeași secțiune
 Numbering	Numerotare
-Numbers removed from {} wires	Numerele au fost eliminate de la {} conductoare
 Numeric	Numeric
 Observer	Observator
 Of the outer diameter, as laid fixed	Din diametrul exterior, pozat fix
@@ -2980,7 +2977,6 @@ Symbols using it keep their placed properties	Simbolurile care o folosesc își 
 Symbols, macros, devices and unplaced functions: search, favorites, recently used	Simboluri, macro-uri, dispozitive și funcții neplasate: căutare, favorite, folosite recent
 Synchronize	Sincronizare
 Synchronize function texts	Sincronizare texte de funcție
-Synchronize project parts from database	Sincronizare articole proiect din baza de date
 T-connections	Joncțiuni în T
 Tab	Tabulator
 Table import failed: {}	Importul tabelului nu a reușit: {}
@@ -3396,7 +3392,6 @@ Update report blocks	Actualizare blocuri de raport
 Update {} changed macros	Actualizare {} macro-uri modificate
 Updates	Actualizări
 Updates are looked for at every start of this installation ({})	Actualizările sunt căutate la fiecare pornire a acestei instalări ({})
-Updates the project parts with the current database data	Actualizează articolele proiectului cu datele actuale din baza de date
 Updating the 3D routing	Se actualizează pozarea 3D
 Upgrade	Convertire
 Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.	Convertiți {} din formatul de fișier {} în {}? Salvarea suprascrie originalul: nu se păstrează nicio copie de siguranță.
