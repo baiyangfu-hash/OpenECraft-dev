@@ -336,7 +336,8 @@ fn projects_without_a_common_history_are_compared_by_a_scheme_and_nothing_is_tak
 fn objects_a_scheme_cannot_tell_apart_are_shown_apart_from_the_changes() {
     let (mut prj, other) = (unrelated(3), unrelated(7));
     let id = prj.new_id();
-    let twin = openecraft_core::model::Page { id, symbols: Default::default(), ..prj.pages[0].clone() };
+    let mut twin = prj.pages[0].clone();
+    (twin.id, twin.symbols) = (id, Default::default());
     prj.pages.push(twin);
     let mut session = Session::new(prj, None);
     let mut st = CompareUi::default();
