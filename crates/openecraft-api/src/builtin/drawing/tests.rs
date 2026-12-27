@@ -44,6 +44,7 @@ fn drawing_commands_make_only_typed_ops() {
     go(&mut prj, "add_corner", json!({"page": pg, "x": 220, "y": 30}));
     go(&mut prj, "add_crossing", json!({"page": pg, "x": 240, "y": 40}));
     go(&mut prj, "add_bridge", json!({"page": pg, "x": 260, "y": 50}));
+    go(&mut prj, "add_break_point", json!({"page": pg, "x": 280, "y": 50}));
     go(&mut prj, "set_point_property", json!({"page": pg, "id": sym, "point": "A1", "attribute": "direction", "value": "in"}));
     go(&mut prj, "reset_point_property", json!({"page": pg, "id": sym, "point": "A1", "attribute": "direction"}));
     go(&mut prj, "delete_items", json!({"page": pg, "ids": [text]}));
@@ -1068,6 +1069,22 @@ fn corners_are_wired_in_by_the_automatic_connections() {
     let again = run(&mut s, "add_corner", json!({ "page": "1", "x": 100, "y": 120 })).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(again["fits"], false, "no wires at that point, the default arms are used: {again}");
     assert_eq!(again["arms"], json!(["down", "right"]));
+}
+
+/// F06.1: the connection goes with the break point and Auto-connect does not draw it again.
+#[test]
+fn a_break_point_removes_the_automatic_connection_for_good() {
+    let mut s = new_session();
+    let ids: Vec<Value> = [("no", 36), ("coil", 84)].map(|(symbol, y)| run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": 100, "y": y, "tag": "-K1" })).unwrap()["id"].clone()).into();
+    let connect = |s: &mut Session| run(s, "autoconnect", json!({ "page": "1", "ids": ids })).unwrap()["ids"].as_array().unwrap().len();
+    assert_eq!(connect(&mut s), 1);
+    let b = run(&mut s, "add_break_point", json!({ "page": "1", "x": 100, "y": 60 })).unwrap();
+    assert_eq!((b["kind"].as_str(), b["wires_changed"].as_u64(), b["fits"].as_bool()), (Some("break_point"), Some(1), Some(true)), "{b}");
+    assert_eq!(connect(&mut s), 0);
+    assert!(run(&mut s, "add_break_point", json!({ "page": "1", "x": 100, "y": 60 })).unwrap_err().contains("already"));
+    assert!(run(&mut s, "update_connection_symbol", json!({ "page": "1", "id": b["id"], "dot": true })).is_err());
+    run(&mut s, "delete_items", json!({ "page": "1", "ids": [b["id"]] })).unwrap();
+    assert_eq!(connect(&mut s), 1, "without it the points are connected again");
 }
 
 #[test]
@@ -3262,6 +3279,27 @@ fn replace_symbol_for_all_draws_every_placement_with_the_other_symbol() {
 }
 
 #[test]
+fn replace_symbol_for_all_leaves_out_what_a_working_section_keeps() {
+    use openecraft_core::{collab::held, forms::{ReportRoot, ViewDef}};
+    let mut s = crate::builtin::testing::new_session();
+    let prj = s.project_mut().unwrap();
+    *prj = two_coils();
+    let mut second = Page::new(prj.new_id(), "2", "", PageKind::Schematic);
+    second.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: p(60.0, 100.0), tag: "-K2".into(), pins: vec!["A1".into(), "A2".into()], ..Default::default() });
+    prj.pages.push(second);
+    prj.forms.view_defs.push(ViewDef { name: "Kept".into(), root: ReportRoot::Page, filter: "page.name = \"2\"".into(), working_section: true, ..Default::default() });
+    prj.sync_device_ids();
+    let limit = held::take(prj, "sub", "Kept").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+    let done = run(&mut s, "replace_symbol_for_all", json!({"symbol": "coil", "replacement": "coil_on"})).unwrap();
+    assert_eq!((&done["replaced"], &done["kept_by_working_sections"]), (&json!(2), &json!(1)), "{done}");
+    assert!(done["kept_because"].as_str().unwrap().contains("Kept (sub)"), "{done}");
+    assert_eq!(s.project_mut().unwrap().pages[1].symbols[0].sym, "coil");
+    let err = run(&mut s, "replace_symbol_for_all", json!({"symbol": "coil", "replacement": "coil_on"})).unwrap_err();
+    assert!(err.to_string().contains("Kept (sub)"), "{err}");
+}
+
+#[test]
 fn a_symbol_copied_into_the_project_keeps_what_its_functions_are() {
     let (p, _) = setup();
     let prj = openecraft_core::sample::demo_project();
@@ -3402,4 +3440,23 @@ fn one_macro_holds_four_representation_types_and_each_page_kind_draws_its_own() 
     assert!(run(&mut s, "insert_macro", json!({"segment": "Plant", "macro": plain})).unwrap_err().contains("pre-planning"));
     assert!(run(&mut s, "insert_macro", json!({"page": schematic, "segment": "Plant", "macro": m})).is_err());
     assert!(run(&mut s, "insert_macro", json!({"macro": m})).is_err());
+}
+
+/// F06.5: points on every wire crossed, changed together in one undo step.
+#[test]
+fn a_line_places_definition_points_on_several_wires() {
+    let mut s = new_session();
+    let mut add = |y: i32| run(&mut s, "add_wire", json!({"page": "1", "points": [[40, y], [80, y]]})).unwrap()["ids"][0].as_u64().unwrap();
+    let wires = [add(40), add(60), add(80)];
+    let placed = run(&mut s, "place_definition_points", json!({"page": "1", "points": [[50, 30], [50, 90]], "cross_section": "1.5 mm²"})).unwrap();
+    assert_eq!(placed["points"].as_array().unwrap().iter().map(|c| c["line"].as_u64().unwrap()).collect::<Vec<_>>(), wires);
+    assert_eq!(placed["wires_changed"], 3);
+    let ids = placed["ids"].clone();
+    let changed = run(&mut s, "update_definition_points", json!({"page": "1", "ids": ids, "color": "BU"})).unwrap();
+    assert_eq!(changed["wires_changed"], 3);
+    let look = |s: &Session| s.project().unwrap().pages[0].wires.iter().filter(|w| wires.contains(&w.id)).map(|w| format!("{} {}", w.color, w.cross_section)).collect::<Vec<_>>();
+    assert_eq!(look(&s), ["BU 1.5 mm²"; 3], "the values not given stay");
+    assert_eq!(run(&mut s, "place_definition_points", json!({"page": "1", "points": [[90, 30], [90, 90]]})).unwrap_err(), "The line crosses no wire");
+    assert_eq!(run(&mut s, "update_definition_points", json!({"page": "1", "ids": [999_999], "color": "BU"})).unwrap_err(), "No connection definition point 999999");
+    assert!(run(&mut s, "update_definition_points", json!({"page": "1", "ids": ids, "color": "XX"})).is_err());
 }

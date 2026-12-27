@@ -8,7 +8,7 @@ use openecraft_core::model::potentials::{PotentialDef, PotentialKind, Preset, Wi
 use openecraft_core::geom::p;
 use openecraft_core::analysis::Analysis;
 
-fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
+pub(crate) fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     let def = prj.symbol(key).unwrap();
     let id = prj.new_id();
     prj.pages[0].symbols.push(SymbolInst {
@@ -22,19 +22,19 @@ fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     });
 }
 
-fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32) -> u64 {
+pub(crate) fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32) -> u64 {
     let id = prj.new_id();
     prj.pages[0].wires.push(Wire { id, a: p(x1, y1), b: p(x2, y2), ..Default::default() });
     id
 }
 
-fn wire_mut(prj: &mut Project, id: u64) -> &mut Wire {
+pub(crate) fn wire_mut(prj: &mut Project, id: u64) -> &mut Wire {
     prj.pages[0].wires.iter_mut().find(|w| w.id == id).unwrap()
 }
 
 /// `name` potential at (100, 100) with a wire down to a terminal -X1:1 and a wire
 /// from the terminal on to (100, 140); returns (wire to the terminal, wire behind it).
-fn feed(prj: &mut Project, key: &str, name: &str) -> (u64, u64) {
+pub(crate) fn feed(prj: &mut Project, key: &str, name: &str) -> (u64, u64) {
     sym(prj, key, 100.0, 96.0, "", name);
     let w1 = wire(prj, 100.0, 100.0, 100.0, 116.0);
     sym(prj, "term", 100.0, 120.0, "-X1", "1");
@@ -702,4 +702,49 @@ fn the_wire_colours_of_a_page_are_those_of_the_project() {
         let of_page: std::collections::HashMap<u64, String> = page.wires.iter().filter_map(|w| all.get_key_value(&w.id)).map(|(id, c)| (*id, c.clone())).collect();
         assert_eq!(wire_colors(&prj, &nl, &open, Some(i)), of_page, "page {}", page.name);
     }
+}
+
+/// F06.12: L1 through a fuse, a terminal on another page and a main contact, the net of 1L1 apart.
+#[test]
+fn a_connection_is_followed_as_net_signal_and_potential() {
+    let mut prj = Project::new_default();
+    let (supply, fused) = branch(&mut prj, "fuse");
+    // Over an interruption point to a second page, through a main contact there to a load.
+    sym(&mut prj, "intr", 100.0, 144.0, "", "L1.1");
+    let there = prj.new_id();
+    prj.pages.push(Page::new(there, "2", "", PageKind::Schematic));
+    let mut at = |key: &str, y: f32, tag: &str, label: &str| {
+        let id = prj.new_id();
+        prj.pages[1].symbols.push(SymbolInst { id, sym: key.into(), pos: p(100.0, y), tag: tag.into(), label: label.into(), ..Default::default() });
+    };
+    at("intr", 60.0, "", "L1.1");
+    at("main1", 100.0, "-Q1", "");
+    let symbols = prj.symbol_table();
+    let pins = |prj: &Project, i: usize| -> Vec<openecraft_core::geom::P> {
+        let s = &prj.pages[1].symbols[i];
+        let d = symbols.get(&s.sym).unwrap();
+        (0..d.pins.len()).map(|k| d.pin_world(k, s.pos, s.rot, s.mirror)).collect()
+    };
+    let (point, poles) = (pins(&prj, 0)[0], pins(&prj, 1));
+    let (before, after) = (prj.new_id(), prj.new_id());
+    prj.pages[1].wires.push(Wire { id: before, a: point, b: poles[0], ..Default::default() });
+    prj.pages[1].wires.push(Wire { id: after, a: poles[1], b: poles[1] + p(0.0, 20.0), ..Default::default() });
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let wires = |wire: u64, extent| -> Vec<u64> {
+        let mut v: Vec<u64> = track(&prj, &nl, &open, wire, extent).unwrap().wires.into_iter().map(|w| w.1).collect();
+        v.sort_unstable();
+        v
+    };
+    assert_eq!(wires(fused, Extent::Net), [fused, before], "over the interruption point");
+    assert_eq!(wires(supply, Extent::Net), [supply]);
+    assert_eq!(wires(supply, Extent::Signal), [supply, fused, before], "through the fuse, up to the main contact");
+    assert_eq!(wires(after, Extent::Signal), [after]);
+    assert_eq!(wires(after, Extent::Potential), [supply, fused, before, after]);
+    assert_eq!(track(&prj, &nl, &open, after, Extent::Net).unwrap().potential, "L1");
+    assert!(track(&prj, &nl, &open, 999_999, Extent::Net).is_none());
+    // A potential of its own behind the fuse is another one.
+    sym(&mut prj, "pot_l1", 100.0, 136.0, "", "1L1");
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let found = track(&prj, &nl, &open, supply, Extent::Potential).unwrap();
+    assert_eq!(found.wires.iter().map(|w| w.1).collect::<Vec<_>>(), [supply]);
 }

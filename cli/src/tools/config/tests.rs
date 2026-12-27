@@ -244,3 +244,63 @@ fn a_library_macro_names_its_representation_types_and_reaches_a_segment() {
     assert_eq!(hall.devices.iter().map(|d| (d.tag.as_str(), d.kind.as_str())).collect::<Vec<_>>(), [("-M7", "motor")]);
     assert!(run(&mut s, "insert_library_macro", json!({ "macros": path })).is_err(), "neither a page nor a segment");
 }
+
+/// The tool that reads a check scheme is held to the setting of the project like the commands, and recorded.
+#[test]
+fn an_imported_check_scheme_is_held_to_the_setting_for_programs() {
+    use openecraft_core::model::checks::AgentPolicy;
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let file = temp_dir("check-scheme-agents").join("scheme.json");
+    std::fs::write(&file, r#"{ "disabled": ["safety"] }"#).unwrap();
+    let import = json!({ "path": file.to_str().unwrap() });
+    for origin in [openecraft_core::engine::Origin::Cli, openecraft_core::engine::Origin::Mcp] {
+        for policy in [AgentPolicy::SuggestSafety, AgentPolicy::None] {
+            s.origin = openecraft_core::engine::Origin::Editor;
+            s.edit("", |p| p.check_settings.agents = policy).unwrap();
+            s.origin = origin;
+            assert!(run(&mut s, "import_check_scheme", import.clone()).is_err(), "{origin:?} {policy:?}");
+            assert!(s.project().unwrap().checks().is_enabled("safety"));
+        }
+    }
+    s.origin = openecraft_core::engine::Origin::Editor;
+    s.edit("", |p| p.check_settings.agents = AgentPolicy::All).unwrap();
+    s.origin = openecraft_core::engine::Origin::Cli;
+    run(&mut s, "import_check_scheme", import).unwrap();
+    let c = &s.project().unwrap().check_settings.agent_changes;
+    assert!(c.iter().any(|c| c.setting == "check" && c.by.starts_with("command line")), "{c:?}");
+}
+
+#[test]
+fn settings_are_taken_without_the_checks_a_standard_sets() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let mut other = s.project().unwrap().clone();
+    other.wire_colors = !other.wire_colors;
+    other.check_settings.disabled.push("cables".into());
+    let dir = temp_dir("settings-of-a-standard");
+    let (all, checks) = (dir.join("settings.json"), dir.join("checks.json"));
+    std::fs::write(&all, openecraft_core::settings_scheme::export(&other)).unwrap();
+    std::fs::write(&checks, r#"{ "checks_off": ["cables"] }"#).unwrap();
+    s.edit("", |p| {
+        p.standards.order = vec!["acme".into()];
+        p.standards.libraries.entry("acme".into()).or_default().put("check_scheme", "House", Some(json!({ "name": "House" }))).unwrap();
+    })
+    .unwrap();
+    // The item has its ID after the edit that brought it.
+    s.edit("", |p| {
+        p.check_settings.scheme_id = p.id_of_key("check_scheme", "House").unwrap();
+    })
+    .unwrap();
+    let before = s.project().unwrap().check_settings.clone();
+    let r = run(&mut s, "import_settings", json!({ "path": all.to_str().unwrap() })).unwrap();
+    assert_eq!(s.project().unwrap().wire_colors, other.wire_colors);
+    assert_eq!(s.project().unwrap().check_settings, before);
+    let taken = r["taken"].as_array().unwrap();
+    assert!(!taken.contains(&json!("Checks")) && !taken.contains(&json!("Message levels")), "{r}");
+    let why = r["left_out"].as_str().unwrap();
+    assert!(why.contains("House") && why.contains("acme"), "{why}");
+    // A file with nothing else changes nothing and says why.
+    let e = run(&mut s, "import_settings", json!({ "path": checks.to_str().unwrap() })).unwrap_err();
+    assert!(e.contains("House") && e.contains("acme"), "{e}");
+}

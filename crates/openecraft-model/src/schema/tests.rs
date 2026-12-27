@@ -130,6 +130,164 @@ fn rename_follows_into_the_formats_of_report_definitions() {
 }
 
 #[test]
+fn rename_follows_into_the_items_of_the_project_and_its_standards() {
+    let mut prj = project();
+    define(&mut prj, user("user.site", ObjectClass::Page)).unwrap();
+    define(&mut prj, user("user.site_two", ObjectClass::Page)).unwrap();
+    let id = Schema::of(&prj).by_name("user.site").unwrap().id;
+    // The items of the old name, or of the new one.
+    let items = |key: &str, short: &str| {
+        let text = format!("{{prop:{key}}} {{prop:{short}}} {{{{prop:user.site}} {{prop:user.site_two}} {{page}}");
+        let placed = || PlacedProp { key: key.into(), ..Default::default() };
+        let arrangement = crate::model::props::Scheme { name: "A".into(), entries: vec![placed()], ..Default::default() };
+        let item = serde_json::json!({ "type": "Text", "pos": { "x": 1, "y": 2 }, "text": text.clone(), "size": 2, "anchor": "Left" });
+        let block: crate::model::forms::Form = serde_json::from_value(serde_json::json!({ "name": "B", "items": [item] })).unwrap();
+        let line = Prim::Text { pos: crate::geom::p(1.0, 2.0), text: text.clone(), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: None, color: None, width_factor: 1.0 };
+        let block_of_page = Prim::PropertyBlock(crate::symbols::PropertyBlock {
+            rows: vec![BlockRow::Property(key.into()), BlockRow::Text("user.site".into())],
+            pos: crate::geom::p(1.0, 2.0),
+            step: crate::geom::p(0.0, 3.0),
+            size: 2.0,
+            anchor: crate::symbols::Anchor::Left,
+            angle: 0.0,
+            align: crate::symbols::BlockAlign::Start,
+            color: None,
+        });
+        let frame = crate::model::frame::PlotFrame { name: "F".into(), artwork: vec![line, block_of_page], ..Default::default() };
+        let mut symbol = SymbolInst { id: 1, sym: "motor3".into(), tag: "-M1".into(), props: vec![placed()], ..Default::default() };
+        symbol.values.edit(|v| v.insert(key.into(), "x".into()));
+        let mut template = crate::model::page_templates::PageTemplate { name: "T".into(), values: [(key.to_string(), "x".to_string())].into(), ..Default::default() };
+        template.content.symbols.push(symbol);
+        template.content.texts.push(crate::model::TextItem { id: 2, text, ..Default::default() });
+        crate::model::standards::Library { property_scheme: vec![arrangement], title_block: vec![block], plot_frame: vec![frame], page_template: vec![template], ..Default::default() }
+    };
+    let old = items("user.site", "site");
+    prj.property_db.schemes = old.property_scheme.clone();
+    prj.forms.title_blocks = old.title_block.clone();
+    prj.forms.frames = old.plot_frame.clone();
+    prj.page_templates = old.page_template.clone();
+    // The same in two standards, one that no list names.
+    prj.standards.order = vec!["acme".into()];
+    for standard in ["acme", "other"] {
+        prj.standards.libraries.insert(standard.into(), old.clone());
+    }
+    assert_eq!(rename(&mut prj, id, "user.plant").unwrap(), 0, "only values of the project count");
+    // The short name stops with the rename: the placeholder says the key.
+    let new = items("user.plant", "user.plant");
+    for standard in ["acme", "other"] {
+        assert_eq!(prj.standards.libraries[standard], new, "{standard}");
+    }
+    assert_eq!((&prj.property_db.schemes, &prj.forms.title_blocks), (&new.property_scheme, &new.title_block));
+    assert_eq!((&prj.forms.frames, &prj.page_templates), (&new.plot_frame, &new.page_template));
+}
+
+#[test]
+fn rename_follows_into_the_symbols_of_the_project_and_its_standards() {
+    let mut prj = project();
+    define(&mut prj, user("user.site", ObjectClass::Device)).unwrap();
+    let id = Schema::of(&prj).by_name("user.site").unwrap().id;
+    let symbol = |key: &str| {
+        let block = || Prim::PropertyBlock(crate::symbols::PropertyBlock {
+            rows: vec![BlockRow::Property(key.into()), BlockRow::Text("user.site".into())],
+            pos: crate::geom::p(1.0, 2.0),
+            step: crate::geom::p(0.0, 3.0),
+            size: 2.0,
+            anchor: crate::symbols::Anchor::Left,
+            angle: 0.0,
+            align: crate::symbols::BlockAlign::Start,
+            color: None,
+        });
+        let hidden = Prim::When { when: "true".into(), draw: Box::new(block()) };
+        let shipped = crate::symlib::from_def(crate::symbols::builtin("coil").unwrap(), &[]);
+        crate::symlib::UserSymbol { key: "user:site".into(), prims: vec![block(), hidden], default_values: [(key.to_string(), "x".to_string())].into(), ..shipped }
+    };
+    prj.symbols.push(symbol("user.site"));
+    for standard in ["acme", "other"] {
+        prj.standards.libraries.entry(standard.into()).or_default().symbol.push(symbol("user.site"));
+    }
+    rename(&mut prj, id, "user.plant").unwrap();
+    assert_eq!(prj.symbols[0], symbol("user.plant"));
+    for standard in ["acme", "other"] {
+        assert_eq!(prj.standards.libraries[standard].symbol[0], symbol("user.plant"), "{standard}");
+    }
+    // Named by none of them, the list stays the same snapshot.
+    let before = prj.symbols.clone();
+    define(&mut prj, user("user.other", ObjectClass::Device)).unwrap();
+    let id = Schema::of(&prj).by_name("user.other").unwrap().id;
+    rename(&mut prj, id, "user.more").unwrap();
+    assert!(prj.symbols.same_snapshot(&before));
+}
+
+#[test]
+fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of_rules() {
+    use crate::model::forms::{FormLayout, ReportForm, ReportScheme};
+    use crate::model::rules::{Check, Condition, Level, Op, RuleSet, Scope};
+    use crate::model::{Page, TextItem};
+    use crate::options::Item;
+    let mut prj = project();
+    define(&mut prj, user("user.site", ObjectClass::Project)).unwrap();
+    let id = Schema::of(&prj).by_name("user.site").unwrap().id;
+    let text = |id: u64, key: &str| TextItem { id, text: format!("Site {{prop:{key}}}, {{{{prop:user.site}}}} {{page}}"), ..Default::default() };
+    let form = |key: &str| {
+        let item = |kind: &str| -> crate::model::forms::FormItem {
+            let mut item = serde_json::json!({ "type": kind, "text": format!("{{prop:{key}}} {{Terminal}}"), "size": 2 });
+            item[if kind == "Text" { "pos" } else { "a" }] = serde_json::json!({ "x": 1, "y": 2 });
+            if kind == "Text" {
+                item["anchor"] = "Left".into();
+            }
+            serde_json::from_value(item).unwrap()
+        };
+        ReportForm { layout: Some(FormLayout { header: vec![item("Text"), item("Qr")], row: vec![item("Text")], ..Default::default() }), ..Default::default() }
+    };
+    let kind: crate::model::ReportId = serde_json::from_value("parts_list".into()).unwrap();
+    let library = |key: &str| crate::model::standards::Library {
+        report_form: [(kind, form(key))].into(),
+        report_scheme: vec![ReportScheme { name: "Compact".into(), kind, form: form(key) }],
+        ..Default::default()
+    };
+    let rules = |key: &str| {
+        let field = format!("prop:{key}");
+        let check = |field: &str| Check::new(Scope::Project, &[(field, Op::NotEmpty, "")], (field, Op::Equals, "x"), Level::Info, "Site");
+        RuleSet { id: "own".into(), checks: vec![check(&field), check("prop:user.site_code"), check("user.site")], ..Default::default() }
+    };
+    let mut page: Page = prj.pages[0].clone();
+    (page.id, page.texts) = (900, vec![text(901, "user.site"), text(902, "site")]);
+    page.switched_off.push(crate::options::SwitchedOff { index: 0, item: Item::Text(text(903, "user.site")) });
+    prj.pages.push(page);
+    prj.forms.reports = library("user.site").report_form;
+    prj.forms.schemes = library("user.site").report_scheme;
+    prj.electrical.rule_sets = vec![rules("user.site")];
+    for standard in ["acme", "other"] {
+        prj.standards.libraries.insert(standard.into(), library("user.site"));
+    }
+    rename(&mut prj, id, "user.plant").unwrap();
+    let page = prj.pages.iter().find(|p| p.id == 900).unwrap();
+    assert_eq!(page.texts, [text(901, "user.plant"), text(902, "user.plant")]);
+    let Item::Text(off) = &page.switched_off[0].item else { panic!("a text") };
+    assert_eq!(off.text, text(903, "user.plant").text, "switched off");
+    let new = library("user.plant");
+    assert_eq!((&prj.forms.reports, &prj.forms.schemes), (&new.report_form, &new.report_scheme));
+    assert!(prj.standards.libraries.values().all(|l| *l == new));
+    assert_eq!(prj.electrical.rule_sets, [rules("user.plant")]);
+    let conditions: Vec<&Condition> = prj.electrical.rule_sets[0].checks.iter().map(|c| &c.require).collect();
+    assert_eq!(conditions.iter().map(|c| c.field.as_str()).collect::<Vec<_>>(), ["prop:user.plant", "prop:user.site_code", "user.site"]);
+}
+
+#[test]
+fn a_short_name_that_means_another_property_stays_in_the_placeholders() {
+    let mut prj = project();
+    define(&mut prj, user("user.site", ObjectClass::Page)).unwrap();
+    let id = Schema::of(&prj).by_name("user.site").unwrap().id;
+    // A free project property of that name wins where the placeholder is filled.
+    prj.info.properties.insert("site".into(), "Plant 1".into());
+    let item = serde_json::json!({ "type": "Text", "pos": { "x": 1, "y": 2 }, "text": "{prop:site} {prop: user.site}", "size": 2, "anchor": "Left" });
+    prj.forms.title_blocks = vec![serde_json::from_value(serde_json::json!({ "name": "B", "items": [item] })).unwrap()];
+    rename(&mut prj, id, "user.plant").unwrap();
+    let crate::model::forms::FormItem::Text { text, .. } = &prj.forms.title_blocks[0].items[0] else { panic!("a text") };
+    assert_eq!(text, "{prop:site} {prop: user.site}", "a key after a blank is no key where it is filled either");
+}
+
+#[test]
 fn rename_follows_into_the_formats_of_view_definitions() {
     use crate::model::forms::{LevelKey, ReportColumn, ReportRoot, ReportSort, ViewDef, ViewInput, ViewLevel};
     let mut prj = project();
@@ -150,6 +308,37 @@ fn rename_follows_into_the_formats_of_view_definitions() {
     let formats: Vec<&str> = prj.forms.view_defs[0].formats().map(String::as_str).collect();
     // `colour` alone is the built-in colour of a device there.
     assert_eq!(formats, ["user.colour <> \"\"", "user.colour", "device.tag & \" \" & user.colour", "user.colour", "user.colour -- the code", "device.tag", "user.colour"]);
+}
+
+#[test]
+fn rename_follows_into_the_comparison_schemes() {
+    use crate::model::comparison::{Compared, ComparisonScheme, KindRule, MatchKey};
+    let mut prj = project();
+    define(&mut prj, user("user.asset_code", ObjectClass::Device)).unwrap();
+    let id = Schema::of(&prj).by_name("user.asset_code").unwrap().id;
+    let key = |format: &str| MatchKey { format: format.into(), within: false };
+    let device = KindRule {
+        kind: Compared::Device,
+        keys: vec![key("device.tag"), key("\"user.asset_code \" & user.asset_code"), key("asset_code & device.tag")],
+        properties: vec!["device.tag".into(), "user.asset_code".into(), "user.asset_code[2]".into(), "user.asset_code_other".into()],
+        added_removed: true,
+    };
+    let scheme = ComparisonScheme { name: "assets".into(), kinds: vec![ComparisonScheme::standard().kinds[0].clone(), device], settings: true };
+    prj.comparison_schemes = vec![ComparisonScheme::standard(), scheme.clone()];
+    // The same scheme in two standards, one that no list names.
+    prj.standards.order = vec!["acme".into()];
+    for standard in ["acme", "other"] {
+        prj.standards.libraries.entry(standard.into()).or_default().comparison_scheme = vec![scheme.clone()];
+    }
+    rename(&mut prj, id, "user.asset_no").unwrap();
+    assert_eq!(prj.comparison_schemes[0], ComparisonScheme::standard());
+    let renamed = &prj.comparison_schemes[1];
+    assert_eq!(renamed.kinds[0], scheme.kinds[0]);
+    assert_eq!(renamed.kinds[1].keys, [key("device.tag"), key("\"user.asset_code \" & user.asset_no"), key("asset_no & device.tag")]);
+    assert_eq!(renamed.kinds[1].properties, ["device.tag", "user.asset_no", "user.asset_no[2]", "user.asset_code_other"]);
+    for standard in ["acme", "other"] {
+        assert_eq!(&prj.standards.libraries[standard].comparison_scheme[0], renamed, "{standard}");
+    }
 }
 
 #[test]

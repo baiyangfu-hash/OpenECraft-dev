@@ -326,6 +326,7 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
         }
         Step::DropScheme(name) => {
             edit_copy(session, "remove_property_scheme", |prj| {
+                prj.refuse_shadowed(props::KIND, &name)?;
                 props::remove_scheme(prj, &name);
                 Ok(())
             })?;
@@ -336,7 +337,7 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             Ok(Done::Nothing)
         }
         Step::NewCable(structure) => {
-            let answer = run_named(session, plugins, "add_cable", json!({ "structure": structure }))?;
+            let answer = run_named(session, plugins, "add_cable", json!({ "structure": structure, "cores": "BN BK GY GNYE", "cross_section": "1.5 mm²" }))?;
             Ok(Done::Tag(answer["cable"].as_str().unwrap_or_default().to_string()))
         }
         Step::RenameDevice(old, new) if old.trim() != old => {

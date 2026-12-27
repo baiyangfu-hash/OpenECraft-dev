@@ -30,7 +30,8 @@ impl Plugin for Sheets {
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
         reg.check("title_blocks", tr_const!("Title blocks and plot frames"), |prj, _| Ok(title_block_issues(prj)))
-            .check_reads(TITLE_BLOCK_READS, |rd| Ok(title_block_issues(&rd.view(TITLE_BLOCK_READS))));
+            .check_reads(TITLE_BLOCK_READS, |rd| Ok(title_block_issues(&rd.view(TITLE_BLOCK_READS))))
+            .explain(tr_const!("A title block is higher than the space its plot frame keeps for it, so its lower rows lie over the drawing area. Fix: make the title block lower, or give the plot frame more height for it."));
         add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
@@ -140,6 +141,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("block", Kind::Str, tr_const!("Block of the drawing that holds the title block (default: the drawing itself)")),
             optional("map", Kind::Str, tr_const!("Attribute tags or texts with their placeholders: TAG={placeholder};… (attributes without one are left out)")),
             optional("area", Kind::Str, tr_const!("Rectangle of the title block in drawing units: x1,y1,x2,y2 (default: the extents of what is read)")),
+            optional("scale", Kind::Num, tr_const!("Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)")),
         ],
         run: |c, a| c.edit(|p| title_block_from_dxf(p, a)),
     },
@@ -536,13 +538,22 @@ pub fn add_title_block_image(prj: &mut Project, a: &Args, picture: Option<forms:
 /// A title block read from a DXF drawing goes in through `set_title_block`, which
 /// checks its name; the answer adds the size of the area and what was left out.
 pub fn title_block_from_dxf(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    title_block_from_dxf_beside(prj, a, &|_| None)
+}
+
+/// [`title_block_from_dxf`] with the pictures next to the drawing ([`title_block::read_beside`]).
+pub fn title_block_from_dxf_beside(prj: &mut Project, a: &Args, beside: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<Value, String> {
     let area = a.str("area").filter(|x| !x.trim().is_empty()).map(title_block::area).transpose()?;
     let block = a.str("block").filter(|b| !b.trim().is_empty());
-    let tb = title_block::read(a.req("content"), block, &title_block::mapping(a.str("map").unwrap_or_default()), area)?;
+    let tb = title_block::read_beside(a.req("content"), block, &title_block::mapping(a.str("map").unwrap_or_default()), area, a.num("scale").unwrap_or(1.0), beside)?;
     let args = json!({ "name": a.req("name"), "items": { "items": tb.items } });
     let mut v = set_title_block_in(prj, &Args(args.as_object().expect("an object")))?;
     v["width"] = json!(tb.width);
     v["height"] = json!(tb.height);
+    let scale = title_block::suggested_scale(&tb);
+    if scale != 1.0 && a.num("scale").is_none() {
+        v["suggested_scale"] = json!(scale);
+    }
     v["unmapped"] = json!(tb.unmapped);
     v["not_imported"] = json!(tb.skipped);
     Ok(v)

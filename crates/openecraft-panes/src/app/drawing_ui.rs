@@ -463,19 +463,21 @@ pub enum DeviceAction {
     Rename,
 }
 
-/// Context menu of a device in the device navigator.
-pub fn device_menu(ui: &mut egui::Ui, placing: bool) -> Option<DeviceAction> {
+/// Context menu of a device in the device navigator. `placed` and `named`: why none of its functions may be placed and
+/// why it may not be renamed.
+pub fn device_menu(ui: &mut egui::Ui, placing: bool, placed: Option<&str>, named: Option<&str>) -> Option<DeviceAction> {
     let mut a = None;
     if ui.button(tr("Select on this page")).clicked() {
         a = Some(DeviceAction::Select);
     }
-    if ui.button(tr("Place functions of this device")).on_hover_text(tr("Symbols placed next get this device tag (contacts are numbered on)")).clicked() {
+    let place = ui.add_enabled(placed.is_none(), egui::Button::new(tr("Place functions of this device"))).on_disabled_hover_text(placed.unwrap_or_default());
+    if place.on_hover_text(tr("Symbols placed next get this device tag (contacts are numbered on)")).clicked() {
         a = Some(DeviceAction::Place);
     }
     if placing && ui.button(tr("Stop placing for this device")).clicked() {
         a = Some(DeviceAction::StopPlacing);
     }
-    if ui.button(tr("Rename…")).clicked() {
+    if ui.add_enabled(named.is_none(), egui::Button::new(tr("Rename…"))).on_disabled_hover_text(named.unwrap_or_default()).clicked() {
         a = Some(DeviceAction::Rename);
     }
     if a.is_some() {
@@ -1229,6 +1231,10 @@ impl PropertiesState<'_> {
     pub fn junction_tool_properties(&mut self, ui: &mut egui::Ui) {
         let mut j = self.editor.symbol_proto.clone();
         ui.label(RichText::new(junctions::kind_name(j.kind)).strong());
+        if j.is_break() {
+            ui.weak(junctions::describe(&j));
+            return;
+        }
         if j.kind == JunctionKind::Tee {
             ui.horizontal(|ui| {
                 ui.label(tr("Direction"));
@@ -1264,6 +1270,13 @@ impl PropertiesState<'_> {
         let Some(before) = pg.junctions.iter().find(|j| j.id == id).cloned() else { return };
         ui.label(RichText::new(junctions::kind_name(before.kind)).strong());
         let fits = junctions::fits(&self.session.prj, pg, &before);
+        if before.is_break() {
+            ui.weak(junctions::describe(&before));
+            if !fits {
+                ui.colored_label(crate::style::warning(), tr("It lies on a wire: the connection is not interrupted."));
+            }
+            return;
+        }
         let mut j = before.clone();
         let mut clicked = false;
         // The orientations of a corner, crossing or bridge as previews to pick from.
@@ -1784,6 +1797,7 @@ impl PropertiesState<'_> {
             }
         });
         if !same(&before, &drawn) {
+            props::mark_changes(&before, &mut drawn);
             let (before, after) = (Object::Symbol(Box::new(before)), Object::Symbol(Box::new(drawn)));
             steps.insert(0, match click {
                 Some(name) => Step::Replace { page: pi, name, before, after },
