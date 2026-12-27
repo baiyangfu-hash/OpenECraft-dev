@@ -732,7 +732,7 @@ glisser un dans la page (ou cliquez dessus, puis dans la page) pour le placer av
 repère, adresse et désignations. Commande :
 `list_unplaced`.
 
-L'onglet *Appareils* liste aussi les appareils sans symbole, marqués *(non placé)* : ceux prévus
+L'onglet *Appareils* liste aussi les appareils sans symbole, marqués *(sans symbole)* : ceux prévus
 à l'avance et ceux dont les symboles ont été supprimés alors que leurs données sont restées.
 *Nouvel appareil…* (le bouton de l'onglet et *Appareils › Appareils* du ruban) les crée avec repère, article et
 description, un seul ou une série dont le dernier numéro est incrémenté (`-K08`, `-K09`, `-K10`). Leur menu contextuel

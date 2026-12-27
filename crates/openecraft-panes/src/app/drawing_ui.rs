@@ -532,16 +532,16 @@ pub enum NewDeviceAsk {
 impl NewDevice {
     pub fn new(prj: &Project, db: &PartsDb, structure: String) -> Self {
         let offered = unplaced::next_tag(prj, Some(db), &structure, "");
-        NewDevice { spec: NewDevices { tag: offered.clone(), count: 1, ..Default::default() }, structure, offered, picking: false }
+        NewDevice { spec: NewDevices { first: offered.clone(), count: 1, ..Default::default() }, structure, offered, picking: false }
     }
 
     /// The part `number` was chosen: a tag not typed takes the letters of the part.
     pub fn take_part(&mut self, prj: &Project, db: &PartsDb, number: &str) {
         self.picking = false;
         self.spec.part = number.to_string();
-        if self.spec.tag == self.offered {
+        if self.spec.first == self.offered {
             self.offered = unplaced::next_tag(prj, Some(db), &self.structure, number);
-            self.spec.tag.clone_from(&self.offered);
+            self.spec.first.clone_from(&self.offered);
         }
     }
 
@@ -550,11 +550,11 @@ impl NewDevice {
         let mut enter = false;
         egui::Grid::new("new_device").num_columns(2).show(ui, |ui| {
             ui.label(tr("Device tag"));
-            let tag = ui.text_edit_singleline(&mut self.spec.tag);
+            let tag = ui.text_edit_singleline(&mut self.spec.first);
             enter |= tag.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             ui.end_row();
             ui.label(tr("Number of devices"));
-            ui.add(egui::DragValue::new(&mut self.spec.count).range(1..=unplaced::MAX_NEW)).on_hover_text(tr("The number at the end of the tag is counted on"));
+            ui.add(egui::DragValue::new(&mut self.spec.count).range(1..=unplaced::MAX_NEW).clamp_existing_to_range(false)).on_hover_text(tr("The number at the end of the tag is counted on"));
             ui.end_row();
             ui.label(tr("Part"));
             ui.horizontal(|ui| {
@@ -573,7 +573,7 @@ impl NewDevice {
             ui.text_edit_singleline(&mut self.spec.description);
             ui.end_row();
         });
-        let tags = unplaced::new_tags(prj, &self.spec.tag, self.spec.count);
+        let tags = unplaced::new_tags(prj, &self.spec.first, self.spec.count);
         match &tags {
             Ok(t) if t.len() > 1 => _ = ui.weak(format!("{} … {}", t[0], t[t.len() - 1])),
             Ok(_) => {}

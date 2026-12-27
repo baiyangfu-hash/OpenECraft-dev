@@ -738,7 +738,7 @@ und Bezeichnungen zu platzieren. Befehl:
 `list_unplaced`.
 
 Die Registerkarte *Betriebsmittel* listet auch die Betriebsmittel ohne Symbol, gekennzeichnet mit
-*(nicht platziert)*: die vorab geplanten und die, deren Symbole gelöscht wurden, während ihre Daten
+*(kein Symbol)*: die vorab geplanten und die, deren Symbole gelöscht wurden, während ihre Daten
 blieben. *Neues Betriebsmittel…* (die Schaltfläche der Registerkarte und *Betriebsmittel › Betriebsmittel* im Menüband) legt sie
 mit Kennzeichen, Artikel und Beschreibung an, eines oder eine Reihe, deren letzte Nummer weitergezählt wird (`-K08`, `-K09`,
 `-K10`). Ihr Kontextmenü platziert das Betriebsmittel mit dem Symbol seines Artikels, wählt einen

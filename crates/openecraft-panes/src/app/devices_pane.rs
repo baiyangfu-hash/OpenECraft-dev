@@ -256,7 +256,7 @@ impl Shown<'_> {
                 let title = if is_placing { format!("{title}  ✏") } else { title };
                 // Listed without an entry in the index: a device no symbol stands for.
                 let placed = self.idx.devices.contains_key(tag);
-                let title = if placed { title } else { tr_fmt!("{}  (not placed)", title) };
+                let title = if placed { title } else { tr_fmt!("{}  (no symbol)", title) };
                 let why = kept(self.sections, |l| l.device(tag).or_else(|| l.name(tag)).or_else(|| l.symbols(tag)));
                 let title = if why.is_some() { format!("{title}  🔒") } else { title };
                 let mut text = RichText::new(title).monospace().strong();
