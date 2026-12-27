@@ -33,7 +33,7 @@ fn the_rows_of_a_report_are_labels() {
     let form = ReportForm { columns: vec!["Device tag".into(), "Function text".into()], filters: vec![RowFilter { column: "Device tag".into(), op: FilterOp::StartsWith, value: "-K".into() }], ..Default::default() };
     prj.forms.schemes.push(ReportScheme { name: "Relays".into(), kind: ReportKind::DeviceList.into(), form });
     let an = openecraft_analysis::checked_analysis(&prj);
-    let mut s = Scheme { file: LabelFile { report: "device_list".into(), report_scheme: "Relays".into(), label: "{Device tag}: {Location}".into(), ..Default::default() }, ..Default::default() };
+    let mut s = Scheme { file: Box::new(LabelFile { report: "device_list".into(), report_scheme: "Relays".into(), label: "{Device tag}: {Location}".into(), ..Default::default() }), ..Default::default() };
     let table = an.report(&prj, ReportKind::DeviceList).unwrap();
     let rows: Vec<_> = table.rows.iter().filter(|r| r[0].starts_with("-K")).collect();
     assert!(!rows.is_empty());

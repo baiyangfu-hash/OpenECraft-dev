@@ -110,7 +110,7 @@ pub fn builtin_schemes() -> Vec<Scheme> {
         bom: false,
         one_row_per_label: true,
         categories: Vec::new(),
-        file: LabelFile::default(),
+        file: Box::default(),
     };
     vec![
         Scheme { name: STANDARD.into(), ..Scheme::default() },
@@ -119,8 +119,8 @@ pub fn builtin_schemes() -> Vec<Scheme> {
         per_label("Brady", vec![Column::Number, Column::Text, Column::Material], ",", true),
         per_label("Murrplastik", vec![Column::Material, Column::Text], ";", true),
         per_label("Partex", vec![Column::Text], "\t", false),
-        Scheme { name: "XML".into(), file: LabelFile { format: FileFormat::Xml, ..Default::default() }, ..Scheme::default() },
-        Scheme { name: "Text, 4 x 10".into(), file: LabelFile { header: "{project}, {date}\n".into(), label: "{Text}".into(), footer: "{file.page} / {file.pages}\n".into(), across: 4, rows_per_page: 10, ..Default::default() }, ..Scheme::default() },
+        Scheme { name: "XML".into(), file: Box::new(LabelFile { format: FileFormat::Xml, ..Default::default() }), ..Scheme::default() },
+        Scheme { name: "Text, 4 x 10".into(), file: Box::new(LabelFile { header: "{project}, {date}\n".into(), label: "{Text}".into(), footer: "{file.page} / {file.pages}\n".into(), across: 4, rows_per_page: 10, ..Default::default() }), ..Scheme::default() },
     ]
 }
 
