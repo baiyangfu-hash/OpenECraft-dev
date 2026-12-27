@@ -4,7 +4,7 @@ use super::*;
 use egui::PointerButton;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::engine::CopyOnWrite;
-use openecraft_core::panel::Face;
+use openecraft_core::panel::{EnclosureExt, Face};
 use openecraft_core::parts::PartsDb;
 
 const VIEW: egui::Vec2 = egui::vec2(900.0, 1000.0);
