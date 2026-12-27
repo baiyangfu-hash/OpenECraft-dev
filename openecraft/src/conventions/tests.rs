@@ -33,7 +33,7 @@ fn the_storage_folder_module_is_named_only_inside_store() {
 
 /// Plan 3.6: the title blocks are read through the standards of the project (`forms::find`, `forms::names`,
 /// `Project::library_title_block`). Only these files name the field that holds General's own: they edit, count,
-/// convert or store it.
+/// convert or store it, or follow the rename of a property through General and every standard (`schema.rs`).
 const GENERAL_TITLE_BLOCKS: &[&str] = &[
     "crates/openecraft-api/src/builtin/sheets.rs",
     "crates/openecraft-core/src/forms.rs",
@@ -43,6 +43,7 @@ const GENERAL_TITLE_BLOCKS: &[&str] = &[
     "crates/openecraft-epr/src/epr/convert.rs",
     "crates/openecraft-model/src/identity.rs",
     "crates/openecraft-model/src/model/standards.rs",
+    "crates/openecraft-model/src/schema.rs",
     "crates/openecraft-model/src/text_sizes.rs",
     "crates/openecraft-panes/src/app/forms_ui.rs",
 ];
@@ -599,7 +600,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // cable (`line::assign`), the core a wire shows is read from the rows (`line::cores_of`, `potentials::row_core`;
     // roadmap 2.29 PR 3b-2)
     ("ops", &["device_boxes", "document", "electrofluid", "engine", "functions", "geom", "graphics", "harness", "letter_codes", "line", "model", "placements", "plc_hw", "properties", "sections", "structure", "symbol_inputs", "symbols", "symlib", "text"]),
-    ("letter_codes", &["issue", "model", "ops", "parts", "structure", "symbols"]),
+    ("letter_codes", &["issue", "model", "ops", "parts", "structure", "symbols", "symlib"]),
     // panel, installation, electrical, inspection, loads, emc: the kind of a placed symbol by its
     // function definition (`functions::kind_of`, `functions::residual_release`, #1065)
     ("panel", &["climate", "electrofluid", "functions", "geom", "harness", "issue", "model", "netlist", "parts", "production", "raster", "shortest", "sizing", "strips", "symbols", "wallscan"]),
@@ -659,7 +660,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("tables", &["electrical", "index", "inspection", "line", "model", "netlist", "ops", "panel", "parts", "plc", "plugs", "potentials", "properties", "schema", "sizing", "strips", "symbols", "wirenum", "xlsx"]),
     ("revision", &["compare", "geom", "graphics", "line", "model", "netlist", "properties", "review", "settings", "structure"]),
     ("review", &["geom", "model", "render", "structure", "symbols", "text"]),
-    ("branch", &["archive", "collab", "compare", "engine", "fsys", "model", "storage", "structure"]),
+    ("branch", &["archive", "collab", "compare", "engine", "fsys", "model", "props", "storage", "structure"]),
     ("compare", &["block_format", "format_lang", "line", "model", "objectid", "options", "panel", "placements", "properties", "revision", "settings", "structure"]),
     ("config", &["macros", "model"]),
     ("macros", &["device_boxes", "geom", "line", "model", "ops", "properties", "symbols", "symlib"]),

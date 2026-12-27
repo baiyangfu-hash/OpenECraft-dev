@@ -141,9 +141,10 @@ pub fn builtin() -> Vec<Check> {
         .comparing(readability_limits),
         reading("moved_lines", tr_const!("Lines left by a move"), &[Area::Pages, Area::Rest], |prj, _| check_moved_lines(prj)),
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
-        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj), prj.lost_choices(), openecraft_core::symlib::other_than_shipped(prj)), |(standards, used, lost, symbols)| {
+        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj), lost_choices(prj), openecraft_core::symlib::other_than_shipped(prj), openecraft_core::props::placed_otherwise(prj)), |(standards, used, lost, symbols, placed)| {
             let mut found = check_lost_choices(lost);
             found.extend(check_own_symbols(symbols, used));
+            found.extend(check_placed_otherwise(placed));
             found.extend(check_standards(&Project { standards: standards.clone(), ..Project::default() }, used));
             found
         }),
@@ -433,7 +434,23 @@ fn quoted(text: &str) -> String {
     }
 }
 
-/// What the project chose by library ID and no standard finds any more ([`Project::lost_choices`]).
+/// The kinds of what the project chose by library ID and no standard finds any more, each with the number of
+/// references: its file was deleted, or a merge took it away. Such a choice no longer applies.
+fn lost_choices(prj: &Project) -> Vec<(&'static str, usize)> {
+    let lost = |r: &str| !r.is_empty() && openecraft_core::props::scheme(prj, r).is_none();
+    let placed: usize = prj.scheme_usage().into_iter().filter(|(r, _)| lost(r)).map(|(_, n)| n).sum();
+    let defaults = prj.property_db.symbol_schemes.values().chain(prj.property_db.functions.iter().map(|d| &d.scheme)).filter(|r| lost(r)).count();
+    let marking = &prj.revision_marking;
+    let chosen = [
+        ("property_scheme", placed + defaults),
+        ("check_scheme", usize::from(!prj.check_settings.scheme_id.is_empty() && prj.checks().scheme.is_none())),
+        ("revision_style", usize::from(!marking.style.is_empty() && prj.revision_style_by_id(&marking.style).is_none())),
+        ("revision_index_scheme", usize::from(!marking.index_scheme.is_empty() && prj.revision_index_scheme_by_id(&marking.index_scheme).is_none())),
+    ];
+    chosen.into_iter().filter(|(_, n)| *n > 0).collect()
+}
+
+/// The warnings about them ([`lost_choices`]).
 fn check_lost_choices(lost: &[(&'static str, usize)]) -> Vec<Issue> {
     use openecraft_core::issue;
     lost.iter()
@@ -444,6 +461,13 @@ fn check_lost_choices(lost: &[(&'static str, usize)]) -> Vec<Issue> {
             _ => issue!(Severity::Warning, None, "{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file", n),
         })
         .collect()
+}
+
+/// The symbols whose texts are not those of their arrangement ([`openecraft_core::props::placed_otherwise`]).
+fn check_placed_otherwise(placed: &std::collections::BTreeMap<String, usize>) -> Vec<Issue> {
+    use openecraft_core::issue;
+    let named = |(name, n): (&String, &usize)| issue!(Severity::Info, None, "{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol", n, name);
+    placed.iter().map(named).collect()
 }
 
 /// The placed symbols (`used`) that a standard draws in place of a shipped one and that differ from it in more than the
