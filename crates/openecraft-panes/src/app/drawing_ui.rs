@@ -394,7 +394,7 @@ pub fn placed_report_properties(ui: &mut egui::Ui, prj: &Project, t: &mut TextIt
             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut table.groups, 150.0)).on_hover_text(tr("Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all"));
             ui.end_row();
             ui.label(tr("Rows"));
-            ui.add(egui::DragValue::new(&mut table.rows).range(1..=openecraft_core::report_blocks::PlacedReport::MAX_ROWS)).on_hover_text(tr("Room for so many rows; more of them are counted below the table"));
+            ui.add(egui::DragValue::new(&mut table.rows).range(1..=openecraft_core::report_blocks::PlacedReport::MAX_ROWS).clamp_existing_to_range(false)).on_hover_text(tr("Room for so many rows; more of them are counted below the table"));
             ui.end_row();
             ui.label("");
             ui.checkbox(&mut table.this_page, tr("Only of this page")).on_hover_text(tr("Only the rows that lead to an item of this page"));
@@ -405,7 +405,7 @@ pub fn placed_report_properties(ui: &mut egui::Ui, prj: &Project, t: &mut TextIt
         ui.end_row();
         ui.label(tr("Width (mm)"));
         let mut width = if t.width > 0.0 { t.width } else { openecraft_core::report_blocks::PlacedReport::WIDTH };
-        if ui.add(egui::DragValue::new(&mut width).range(20.0..=1000.0).speed(1.0)).changed() {
+        if ui.add(egui::DragValue::new(&mut width).range(20.0..=1000.0).clamp_existing_to_range(false).speed(1.0)).changed() {
             t.width = width;
         }
         ui.end_row();

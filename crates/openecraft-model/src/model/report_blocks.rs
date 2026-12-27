@@ -64,7 +64,7 @@ pub struct PlacedReport {
 
 impl Default for PlacedReport {
     fn default() -> Self {
-        PlacedReport { report: ReportKind::Bom.into(), scheme: String::new(), groups: String::new(), this_page: false, rows: 10 }
+        PlacedReport { report: ReportKind::DeviceList.into(), scheme: String::new(), groups: String::new(), this_page: false, rows: 10 }
     }
 }
 
