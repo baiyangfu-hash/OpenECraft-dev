@@ -280,6 +280,10 @@ impl Session {
             })
         });
         on.writing = Some((state, job));
+        // Over already with a runner without threads.
+        if let Err(e) = self.take_written(false) {
+            self.refused.push(e);
+        }
     }
 
     /// Waits until the branch shown has every committed step: before it is left, replaced or closed. An error is shown
