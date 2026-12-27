@@ -1338,6 +1338,8 @@ Devices on a wall sit on a mounting rail; parts marked for wall mounting go dire
 Devices placed on the page get its structure; their tags are shown without it.	Auf der Seite platzierte Betriebsmittel erhalten deren Struktur; ihre Kennzeichen werden ohne sie angezeigt.	Les appareils placés sur la page reprennent sa structure ; leurs repères sont affichés sans elle.	Los dispositivos colocados en la página adoptan su estructura; sus designaciones se muestran sin ella.
 Devices placed: {}	Geräte platziert: {}	Appareils placés : {}	Aparatos colocados: {}
 Devices placed: {}, no room here for {}	Geräte platziert: {}, hier kein Platz für {}	Appareils placés : {}, pas de place ici pour {}	Aparatos colocados: {}, aquí no caben {}
+Devices renamed: {}	Umbenannte Betriebsmittel: {}	Appareils renommés : {}	Dispositivos renombrados: {}
+Devices renamed: {}. With an identifier of their own, not that of their place: {}	Umbenannte Betriebsmittel: {}. Mit eigenem Kennzeichen, nicht dem ihres Ortes: {}	Appareils renommés : {}. Avec un identificateur propre, pas celui de leur place : {}	Dispositivos renombrados: {}. Con un identificador propio, no el de su lugar: {}
 Devices the project has already	Betriebsmittel, die das Projekt schon hat	Appareils que le projet a déjà	Equipos que el proyecto ya tiene
 Devices to place	Zu platzierende Betriebsmittel	Appareils à placer	Dispositivos por colocar
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	Betriebsmittel, deren Hauptfunktion im Kasten liegt, erhalten die hier gesetzten Kennzeichen; leere Aspekte werden von der Seite oder einem umgebenden Kasten geerbt.	Les appareils dont la fonction principale se trouve dans le cadre prennent les identifiants définis ici ; les aspects vides sont hérités de la page ou d'un cadre englobant.	Los dispositivos cuya función principal está en el recuadro toman los identificadores definidos aquí; los aspectos vacíos se heredan de la página o de un recuadro que lo contiene.
@@ -2080,6 +2082,7 @@ Identical	Identisch	Identique	Idéntico
 Identifiers	Kennzeichen	Identificateurs	Identificadores
 Identifiers in use that are not defined are reported by the check.	Verwendete Kennzeichen ohne Definition meldet die Prüfung.	Les identificateurs utilisés mais non définis sont signalés par la vérification.	La comprobación informa de los identificadores usados que no están definidos.
 Identifiers of the structure management	Kennzeichen der Strukturkennzeichenverwaltung	Identificateurs de la gestion de structure	Identificadores de la gestión de estructura
+Identifying aspects are part of the tag. A describing one is not: the device has that of its place.	Identifizierende Aspekte sind Teil des Kennzeichens. Ein beschreibender ist es nicht: Das Betriebsmittel hat den seines Ortes.	Les aspects identifiants font partie du repère. Un aspect descriptif n'en fait pas partie : l'appareil a celui de sa place.	Los aspectos identificativos forman parte del identificador. Uno descriptivo no: el dispositivo tiene el de su lugar.
 Identifying letter: {}	Kennbuchstabe: {}	Lettre d'identification : {}	Letra de identificación: {}
 Identifying letters	Kennbuchstaben	Lettres repères	Letras de código
 Illuminance outside	Beleuchtungsstärke im Freien	Éclairement extérieur	Iluminancia exterior

@@ -292,6 +292,7 @@ Approvers: {}	Genehmiger: {}	Approbateurs : {}	Aprobadores: {}
 Arc fault detection device	Brandschutzschalter (AFDD)	Détecteur d'arc électrique (DDA)	Detector de arco eléctrico (AFDD)
 Areas filled with a colour of their own are filled in the colour of their line.	Flächen mit einer eigenen Füllfarbe werden in der Farbe ihrer Linie gefüllt.	Les surfaces remplies d'une couleur propre sont remplies de la couleur de leur ligne.	Las áreas rellenas con un color propio se rellenan con el color de su línea.
 Arms {} and {}	Arme {} und {}	Bras {} et {}	Brazos {} y {}
+Aspects of device tags	Aspekte der Betriebsmittelkennzeichen	Aspects des repères des appareils	Aspectos de los identificadores de los equipos
 Assemblies that contain themselves	Baugruppen, die sich selbst enthalten	Ensembles qui se contiennent eux-mêmes	Conjuntos que se contienen a sí mismos
 Assembly	Schaltgerätekombination	Ensemble	Conjunto
 Asset number	Anlagennummer	Numéro d'inventaire	Número de activo
@@ -793,6 +794,7 @@ Delta	Dreieck	Triangle	Triángulo
 Demand (diversity factor {})	Bedarf (Gleichzeitigkeitsfaktor {})	Demande (facteur de simultanéité {})	Demanda (factor de simultaneidad {})
 Demand {} A above the usable {} A of the supply	Bedarf {} A über den nutzbaren {} A der Einspeisung	Demande {} A supérieure aux {} A utilisables de l'alimentation	Demanda {} A superior a los {} A utilizables de la alimentación
 Depth (mm)	Tiefe (mm)	Profondeur (mm)	Fondo (mm)
+Describing	Beschreibend	Descriptif	Descriptivo
 Description (since last revision)	Beschreibung (seit der letzten Revision)	Description (depuis la dernière révision)	Descripción (desde la última revisión)
 Description and part	Beschreibung und Artikel	Description et article	Descripción y artículo
 Description of the last revision	Beschreibung der letzten Revision	Description de la dernière révision	Descripción de la última revisión
@@ -1205,6 +1207,7 @@ Gas flow switch NC	Gasströmungsschalter Öffner	Contrôleur de débit de gaz NF
 Gas flow switch NO	Gasströmungsschalter Schließer	Contrôleur de débit de gaz NO	Interruptor de caudal de gas NA
 Gateway	Gateway	Passerelle	Puerta de enlace
 Gear ratio	Übersetzung	Rapport de réduction	Relación de transmisión
+General devices	Allgemeine Betriebsmittel	Appareils généraux	Dispositivos generales
 General supply	Allgemeinstrom	Services généraux	Servicios comunes
 Generate report blocks that are out of date again after a batch	Veraltete Auswertungsblöcke nach einem Stapel neu erzeugen	Générer à nouveau les blocs de rapports périmés après un lot	Generar de nuevo los bloques de informes desactualizados tras un lote
 Generated page	Generierte Seite	Page générée	Página generada
@@ -1354,6 +1357,7 @@ IP address	IP-Adresse	Adresse IP	Dirección IP
 Icc (kA)	Icc (kA)	Icc (kA)	Icc (kA)
 Icw (kA)	Icw (kA)	Icw (kA)	Icw (kA)
 Id {} is used more than once	Die ID {} wird mehrfach verwendet	L'ID {} est utilisé plusieurs fois	El ID {} se usa más de una vez
+Identifying	Identifizierend	Identifiant	Identificativo
 Ik max (A)	Ik max (A)	Ik max (A)	Ik máx (A)
 Ik max (kA)	Ik max (kA)	Ik max (kA)	Ik máx (kA)
 Ik1 min (A)	Ik1 min (A)	Ik1 min (A)	Ik1 mín (A)
@@ -1947,6 +1951,7 @@ Not actuated	Nicht betätigt	Non actionné	No accionado
 Not an EPLAN project export (the root of the file is not of the type Project)	Kein EPLAN-Projektexport (die Wurzel der Datei ist nicht vom Typ Project)	Pas un export de projet EPLAN (la racine du fichier n'est pas de type Project)	No es una exportación de proyecto EPLAN (la raíz del archivo no es del tipo Project)
 Not an Excel workbook (.xlsx)	Keine Excel-Arbeitsmappe (.xlsx)	Pas un classeur Excel (.xlsx)	No es un libro de Excel (.xlsx)
 Not an image	Kein Bild	Pas une image	No es una imagen
+Not available	Nicht vorhanden	Non disponible	No disponible
 Not bounds as min..max: {}	Keine Grenzen als min..max: {}	Pas des bornes de la forme min..max : {}	No son límites como min..max: {}
 Not connected	Nicht aufgelegt	Non raccordé	No conectado
 Not every conflict is decided	Nicht jeder Konflikt ist entschieden	Tous les conflits ne sont pas décidés	No están decididos todos los conflictos
@@ -2781,6 +2786,7 @@ Setting {} takes a single value, not a list or an object: its value is left out	
 Setting {} takes a whole number from {} to {}: {} is read as {}	Einstellung {} nimmt eine ganze Zahl von {} bis {}: {} wird als {} gelesen	Le paramètre {} prend un nombre entier de {} à {} : {} est lu comme {}	El ajuste {} admite un número entero de {} a {}: {} se lee como {}
 Several combinations fit: give a value for {}	Mehrere Kombinationen passen: einen Wert angeben für {}	Plusieurs combinaisons conviennent : donnez une valeur pour {}	Varias combinaciones encajan: indique un valor para {}
 Several copper bars are named {}: use the id	Mehrere Kupferschienen heißen {}: die ID verwenden	Plusieurs barres de cuivre s'appellent {} : utiliser l'id	Varias pletinas de cobre se llaman {}: usar el id
+Several devices would have the same tag: {}. Rename them first	Mehrere Betriebsmittel hätten dasselbe Kennzeichen: {}. Benennen Sie sie zuerst um	Plusieurs appareils auraient le même repère : {}. Renommez-les d'abord	Varios dispositivos tendrían el mismo identificador: {}. Cámbieles antes el nombre
 Several pages are named {}, give the full name: {}	Mehrere Seiten heißen {}, geben Sie den vollständigen Namen an: {}	Plusieurs pages s'appellent {}, indiquez le nom complet : {}	Varias páginas se llaman {}, indique el nombre completo: {}
 Several pages are named {}, rename one of them	Mehrere Seiten heißen {}, benennen Sie eine davon um	Plusieurs pages s'appellent {}, renommez l'une d'elles	Varias páginas se llaman {}, cambie el nombre de una de ellas
 Several pages would have the same full name: {}. Rename or renumber them first	Mehrere Seiten hätten denselben vollständigen Namen: {}. Benennen oder nummerieren Sie sie zuerst um	Plusieurs pages auraient le même nom complet : {}. Renommez-les ou renumérotez-les d'abord	Varias páginas tendrían el mismo nombre completo: {}. Cámbieles antes el nombre o el número
@@ -3514,6 +3520,7 @@ The standard {} has a drawing of {} already	Die Norm {} hat bereits eine Zeichnu
 The start button holds the contactor, the stop button lets it go	Der Starttaster hält das Schütz, der Stopptaster lässt es abfallen	Le bouton marche maintient le contacteur, le bouton arrêt le relâche	El pulsador de marcha mantiene el contactor y el de paro lo suelta
 The start button starts the motor in star, the timer switches it to delta, the stop button ends the run	Der Starttaster startet den Motor im Stern, das Zeitrelais schaltet auf Dreieck um, der Stopptaster beendet den Lauf	Le bouton marche démarre le moteur en étoile, le relais temporisé le passe en triangle, le bouton arrêt met fin à la marche	El pulsador de marcha arranca el motor en estrella, el temporizador lo pasa a triángulo y el pulsador de paro termina la marcha
 The step must be 1 or more	Der Schritt muss 1 oder mehr sein	Le pas doit être d'au moins 1	El paso debe ser 1 o más
+The structure management says which structure aspects identify the devices of a kind, and a tag has another one, for example after an import. Such a device is not found by the tag its kind should have. Fix: rename the device without the aspect, or let the aspect identify the kind.	Die Strukturverwaltung legt fest, welche Strukturaspekte die Betriebsmittel einer Art identifizieren, und ein Kennzeichen hat einen anderen, zum Beispiel nach einem Import. Ein solches Betriebsmittel wird unter dem Kennzeichen, das seine Art haben sollte, nicht gefunden. Behebung: Das Betriebsmittel ohne den Aspekt umbenennen oder den Aspekt die Art identifizieren lassen.	La gestion de la structure indique quels aspects de structure identifient les appareils d'un type, et un repère en a un autre, par exemple après une importation. Un tel appareil n'est pas trouvé sous le repère que son type devrait avoir. Correction : renommer l'appareil sans l'aspect, ou laisser l'aspect identifier le type.	La gestión de la estructura indica qué aspectos de estructura identifican los dispositivos de un tipo, y un identificador tiene otro, por ejemplo tras una importación. Un dispositivo así no se encuentra por el identificador que debería tener su tipo. Corrección: cambiar el nombre del dispositivo sin el aspecto, o dejar que el aspecto identifique el tipo.
 The subproject needs a name	Das Teilprojekt braucht einen Namen	Le sous-projet doit avoir un nom	El subproyecto necesita un nombre
 The supply is {}, the grid operator provides a {} ({})	Die Einspeisung ist {}, der Netzbetreiber stellt ein {} bereit ({})	L'alimentation est en {}, le gestionnaire de réseau fournit un {} ({})	La alimentación es {}, la distribuidora ofrece un {} ({})
 The supply of {} A needs transformer-rated metering above {} A ({})	Die Einspeisung von {} A braucht über {} A eine Wandlermessung ({})	L'alimentation de {} A exige un comptage sur transformateurs au-delà de {} A ({})	La alimentación de {} A requiere medida indirecta por encima de {} A ({})
@@ -3530,6 +3537,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The table must be a list of pairs	Die Tabelle muss eine Liste von Paaren sein	La table doit être une liste de paires	La tabla debe ser una lista de pares
 The table must be the name of a table or a list of pairs	Die Tabelle muss der Name einer Tabelle oder eine Liste von Paaren sein	La table doit être le nom d'une table ou une liste de paires	La tabla debe ser el nombre de una tabla o una lista de pares
 The tag of a device, cable or harness is not made of a structure and a name as the project writes them, so it is kept as it was typed and does not follow a change of the structure. Fix: write the tag with its structure identifiers and name in the order of the project; if it is meant to be so, nothing has to be done.	Das Kennzeichen eines Betriebsmittels, Kabels oder Kabelbaums besteht nicht aus Struktur und Name, wie das Projekt sie schreibt. Es bleibt daher wie eingegeben und folgt keiner Änderung der Struktur. Behebung: Das Kennzeichen mit Strukturkennzeichen und Name in der Reihenfolge des Projekts schreiben; ist es so gewollt, ist nichts zu tun.	Le repère d'un appareil, d'un câble ou d'un faisceau n'est pas formé d'une structure et d'un nom comme le projet les écrit : il est gardé tel que saisi et ne suit pas une modification de la structure. Correction : écrire le repère avec ses identificateurs de structure et son nom dans l'ordre du projet ; si c'est voulu, rien à faire.	El identificador de un aparato, cable o mazo no se compone de estructura y nombre como los escribe el proyecto, así que se conserva como se escribió y no sigue un cambio de la estructura. Corrección: escribir el identificador con sus identificadores de estructura y su nombre en el orden del proyecto; si se quiere así, no hay que hacer nada.
+The tag {} has an aspect that does not identify devices of its kind: it would be {}	Das Kennzeichen {} hat einen Aspekt, der Betriebsmittel seiner Art nicht identifiziert: Es wäre {}	Le repère {} a un aspect qui n'identifie pas les appareils de son type : il serait {}	El identificador {} tiene un aspecto que no identifica los dispositivos de su tipo: sería {}
 The tags of the devices the signal of a function leads to, through terminals, plugs and interruption points	Die Kennzeichen der Betriebsmittel, zu denen das Signal einer Funktion führt, durch Klemmen, Stecker und Abbruchstellen	Les repères des appareils auxquels mène le signal d'une fonction, à travers les bornes, les connecteurs et les points d'interruption	Las identificaciones de los aparatos a los que lleva la señal de una función, a través de bornes, conectores y puntos de interrupción
 The text is gone	Der Text ist nicht mehr da	Le texte n'existe plus	El texto ya no existe
 The time of day is 0 to 24 hours	Die Uhrzeit ist 0 bis 24 Stunden	L'heure du jour va de 0 à 24 heures	La hora del día va de 0 a 24 horas
@@ -4171,6 +4179,7 @@ yellow	gelb	jaune	amarillo
 {} frozen routes changed their length	{} eingefrorene Verlegungen haben ihre Länge geändert	{} tracés figés ont changé de longueur	{} recorridos congelados han cambiado de longitud
 {} further placements repaired	{} weitere Platzierungen repariert	{} placements supplémentaires réparés	{} colocaciones adicionales reparadas
 {} further values could not be taken	{} weitere Werte konnten nicht übernommen werden	{} autres valeurs n'ont pas pu être reprises	{} valores más no se pudieron tomar
+{} has an aspect that does not identify devices of the kind {}: {}	{} hat einen Aspekt, der Betriebsmittel der Art {} nicht identifiziert: {}	{} a un aspect qui n'identifie pas les appareils du type {} : {}	{} tiene un aspecto que no identifica los dispositivos del tipo {}: {}
 {} has neither a light distribution nor a luminous flux	{} hat weder Lichtverteilung noch Lichtstrom	{} n'a ni distribution lumineuse ni flux lumineux	{} no tiene distribución luminosa ni flujo luminoso
 {} has no MTTFd, B10d, PL or PFHd	{} hat weder MTTFd, B10d, PL noch PFHd	{} n'a ni MTTFd, ni B10d, ni PL, ni PFHd	{} no tiene MTTFd, B10d, PL ni PFHd
 {} has no accessory {}	{} hat kein Zubehör {}	{} n'a pas d'accessoire {}	{} no tiene el accesorio {}

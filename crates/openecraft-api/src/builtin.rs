@@ -330,7 +330,7 @@ pub const TYPED: &[&str] = &[
     // sections of pages
     "move_circuit_section",
     // structure
-    "define_structure", "remove_structure", "move_structure", "tidy_structure", "set_structure_aspects", "structure_notation", "set_structure_notation", "set_page_tree", "set_work_area", "delete_work_area",
+    "define_structure", "remove_structure", "move_structure", "tidy_structure", "set_structure_aspects", "set_device_scheme", "structure_notation", "set_structure_notation", "set_page_tree", "set_work_area", "delete_work_area",
     // wiring
     "renumber_wires", "next_wire_number", "remove_wire_numbers", "set_wire_numbering", "mark_wire", "set_marking_scheme", "move_marking_column", "mark_mounted", "remove_old_mounting_marks", "remove_old_wiring_marks",
     // drawing

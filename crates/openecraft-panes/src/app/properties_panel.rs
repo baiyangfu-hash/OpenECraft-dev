@@ -9,6 +9,7 @@ use openecraft_core::device_boxes;
 use openecraft_core::model::{ConnectionEnd, PinLabel};
 use openecraft_core::netlist::{pin_designation, PinRef};
 use openecraft_core::parts::PartsDb;
+use openecraft_core::structure::schemes::DeviceKind;
 use openecraft_core::symbols::{Anchor, Func};
 use openecraft_core::{ops, placements, potentials, properties, wirenum};
 use openecraft_ui::ui_kit;
@@ -756,7 +757,10 @@ impl PropertiesState<'_> {
             return;
         };
         let page = &self.session.prj.pages[pi];
-        let here = openecraft_core::structure::scope(page, s.pos);
+        // What names a device here: the aspects its scheme leaves in the tag.
+        let prj = &self.session.prj;
+        let kind = if prj.structures.device_schemes.is_empty() { DeviceKind::General } else { prj.device_kind(&s.tag) };
+        let here = prj.naming_scope(kind, page, s.pos);
         let sym_icon = if device_boxes::is_box(&s) {
             Icon::DeviceBox
         } else {
@@ -869,7 +873,8 @@ impl PropertiesState<'_> {
                                 if r.lost_focus() {
                                     let esc = ui.input(|i| i.key_pressed(egui::Key::Escape));
                                     if let TagEdit::Move(tag) = typed_tag_edit(&notation, &typed, &edited.tag, &here, esc) {
-                                        edited.set_tag(tag);
+                                        let prj = &self.session.prj;
+                                        edited.set_tag(prj.entered_tag(&openecraft_core::structure::scope(&prj.pages[pi], s.pos), kind, &tag));
                                     }
                                 }
                                 tag_note = if r.has_focus() { tag_note_of(&notation, &typed, &edited.tag, &here, idx) } else { None };
