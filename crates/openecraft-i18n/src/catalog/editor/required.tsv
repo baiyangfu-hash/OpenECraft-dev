@@ -2727,6 +2727,7 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Namen: letter (Kennbuchstaben), n (Zähler), page, column und row (Ort der Hauptfunktion), verbunden mit &	Noms : letter (lettres repères), n (compteur), page, column et row (emplacement de la fonction principale), reliés par &	Nombres: letter (letras de código), n (contador), page, column y row (donde está la función principal), unidos con &
 Navigators	Navigatoren	Navigateurs	Navegadores
 Nested in {}	Geschachtelt in {}	Imbriqué dans {}	Anidado en {}
+Nets: {}	Netze: {}	Réseaux : {}	Redes: {}
 Network system	Netzform	Schéma de liaison à la terre	Esquema de conexión a tierra
 Neutral conductor (N)	Neutralleiter (N)	Conducteur neutre (N)	Conductor neutro (N)
 Neutral exchange file…	Neutrale Austauschdatei…	Fichier d'échange neutre…	Archivo de intercambio neutro…
@@ -4425,6 +4426,7 @@ Sign out of Cloudflare Access	Von Cloudflare Access abmelden	Se déconnecter de 
 Sign-in	Anmeldung	Connexion	Inicio de sesión
 Sign-in saved in Windows Credential Manager. The server expiry still applies.	Anmeldung in der Windows-Anmeldeinformationsverwaltung gespeichert. Die Ablaufzeit des Servers gilt weiterhin.	Connexion enregistrée dans le Gestionnaire d'identification Windows. L'expiration définie par le serveur reste applicable.	Sesión guardada en el Administrador de credenciales de Windows. La caducidad del servidor sigue vigente.
 Signal of	Signal von	Signal de	Señal de
+Signal {}	Signal {}	Signal {}	Señal {}
 Signed in to {} as {}	Bei {} angemeldet als {}	Connecté à {} en tant que {}	Sesión iniciada en {} como {}
 Signed out of Cloudflare Access	Von Cloudflare Access abgemeldet	Déconnecté de Cloudflare Access	Sesión de Cloudflare Access cerrada
 Signed out of Vault	Von Vault abgemeldet	Déconnecté de Vault	Sesión de Vault cerrada
