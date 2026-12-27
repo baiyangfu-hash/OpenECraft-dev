@@ -1083,6 +1083,16 @@ pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<Issue>
     for (name, (devices, target)) in behind_shorts(prj, nl, &calculated) {
         out.push(crate::issue!(Severity::Error, Some(target), "{}: not verified, fed by the short circuit {}", devices.join(", "), name));
     }
+    // On the mains: elsewhere the sizing names it alone.
+    let (mains, turned, mut untold) = (crate::electrical::mains(prj, nl), crate::sizing::fed_at_even(prj, nl), BTreeSet::new());
+    for (pi, page) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
+        for s in page.symbols.iter().filter(|s| !s.tag.is_empty() && !calculated.contains(s.tag.as_str())) {
+            let on_mains = || (0..s.pins.len()).any(|i| nl.pin_net.get(&(s.id, i)).is_some_and(|n| mains.contains_key(n)));
+            if crate::sizing::untold(prj, nl, s, &turned) && on_mains() && untold.insert(s.tag.as_str()) {
+                out.push(crate::issue::IssueText::new(crate::sizing::UNTOLD, &[&s.tag]).issue(Severity::Error, Some((pi, s.id))));
+            }
+        }
+    }
     // Pairs that do not fit the definition are not followed (`functions::fitting_pairs`).
     for (pi, page) in prj.pages.iter().enumerate() {
         for s in &page.symbols {

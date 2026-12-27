@@ -24,7 +24,8 @@ die ihre Funktionsdefinition angibt (*Strom fließt durch*,
 `1:2 3:4 5:6 N:N'`); ein Wandlerzähler gibt keine an. Die Netzseite
 eines Geräts ist die der Einspeisung zugewandte: die ungeraden Bezeichnungen (1, 3, 5),
 die geraden (2, 4, 6) eines Geräts, das an ihnen eingespeist wird, etwa eines umgedreht
-eingebauten Sicherungslasttrennschalters. Eine Leitung, die
+eingebauten Sicherungslasttrennschalters; `L1` / `T1` und `1/L1` / `2/T1` gelten als 1 und 2.
+Ein Gerät, dessen Bezeichnungen keine Seite zeigen, ist *Nicht nachgewiesen*. Eine Leitung, die
 an einer kleineren Schutzeinrichtung endet – ein Abzweig von einer Sammelschiene zu
 einem Leitungsschutzschalter –, ist durch diese gegen Überlast geschützt
 (IEC 60364-4-43, 433.2.2), es sei denn, sie speist auch einen Kontakt oder Schalter, dem
@@ -61,7 +62,11 @@ angenommen, über Klemmen, weitere Kabel, Kontakte und Schütze; eine Informatio
 ein Gleichzeitigkeitsfaktor wird nicht angewandt. Ein zweimal erreichter Motor (Wendeschütz,
 Stern-Dreieck) zählt einmal. Gegeneinander verriegelte Schütze werden nicht erkannt: ihre
 Motoren werden addiert. Von Steckdosen zählt die größte, höchstens mit dem, was das
-Schutzorgan davor neben den anderen Lasten übrig lässt. Ein Gerät, das nur angibt, was seine
+Schutzorgan davor neben den anderen Lasten übrig lässt. Jedes erreichte Gerät wird beurteilt:
+Es zählt mit, leitet den Strom weiter, nimmt bekanntermaßen nichts auf (Überspannungsableiter,
+SPS-Eingang, Spannungsmesser) oder wird als *Nicht nachgewiesen* genannt. Ein Strom, der nur
+eine Obergrenze ist – was Kontakte führen, was ein Netzgerät liefert –, wird ebenfalls
+addiert. Ein Gerät, das nur angibt, was seine
 Kontakte führen, oder eine Last ohne Angabe ihrer Stromaufnahme lässt kein Kabel
 durchfallen: Das Ergebnis ist *Nicht nachgewiesen*, ebenso wo die Zeichnung nicht zeigt, von
 welcher Seite ein Kabel gespeist wird.

@@ -75,7 +75,7 @@ fn starter(breaker: &str, relay: &str, motor: &str, cross_section: &str) -> Kit 
     k
 }
 
-fn errors(k: &Kit) -> Vec<String> {
+pub(crate) fn errors(k: &Kit) -> Vec<String> {
     let issues = openecraft_analysis::checked_analysis(&k.prj).issues;
     issues.into_iter().filter(|i| i.severity == Severity::Error && (i.check == "cable_sizing" || i.check == "short_circuit")).map(|i| i.message()).collect()
 }
@@ -240,8 +240,10 @@ fn a_load_without_a_rated_current_is_named_with_its_cable() {
     openecraft_core::properties::set(&mut k.prj, &heater, "device.rated_current", "40").unwrap();
     assert_eq!((drops(&k)[0].current, drops(&k)[0].missing().len()), (Some(40.0), 0));
     openecraft_core::properties::set(&mut k.prj, &heater, "device.rated_current", "").unwrap();
-    // Nothing at the end of the cable is no load.
+    // The load drawn as a terminal is one still, a terminal of a strip none.
     k.prj.pages[0].symbols.last_mut().unwrap().sym = "term".into();
+    assert_eq!(drops(&k)[0].missing().len(), 1);
+    k.prj.devices.remove("-E1");
     let d = &drops(&k)[0];
     assert_eq!((d.missing().len(), d.verdict(5.0)), (0, None));
 }
@@ -280,12 +282,12 @@ fn the_load_of_a_cable_is_the_motor_behind_the_contactor_and_the_relay() {
     assert_eq!((d.load.as_str(), d.current, d.missing().len()), ("-E1", Some(95.0), 0), "{d:?}");
 }
 
-fn sizing_of(k: &Kit) -> Vec<(Severity, String)> {
+pub(crate) fn sizing_of(k: &Kit) -> Vec<(Severity, String)> {
     let issues = openecraft_analysis::checked_analysis(&k.prj).issues;
     issues.into_iter().filter(|i| i.check == "cable_sizing" && i.severity <= Severity::Warning).map(|i| (i.severity, i.message())).collect()
 }
 
-fn set_f2(k: &mut Kit, value: &str) {
+pub(crate) fn set_f2(k: &mut Kit, value: &str) {
     openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F2".into()), "device.current_setting", value).unwrap();
 }
 
@@ -360,18 +362,18 @@ fn a_protective_device_beside_the_load_of_a_cable_is_not_left_out() {
 }
 
 /// A heater of `current` at 230 V.
-fn heater(k: &mut Kit, x: f32, y: f32, tag: &str, current: &str) -> u64 {
+pub(crate) fn heater(k: &mut Kit, x: f32, y: f32, tag: &str, current: &str) -> u64 {
     let id = k.sym("heater", x, y, tag, "");
     k.part(tag, FnKind::Heater, "1 2", |p| (p.current, p.voltage) = (current.into(), "230 V AC".into()));
     id
 }
 
-fn drops_of(k: &Kit) -> Vec<CableDrop> {
+pub(crate) fn drops_of(k: &Kit) -> Vec<CableDrop> {
     cable_drops(&k.prj, &openecraft_core::analysis::Analysis::build(&k.prj).connections)
 }
 
 /// Breakers on the phases, each with a core of -W1 behind it that ends at a terminal of -X1: the ids of the terminals.
-fn feeder(phases: &[&str]) -> (Kit, Vec<u64>) {
+pub(crate) fn feeder(phases: &[&str]) -> (Kit, Vec<u64>) {
     let mut k = Kit::new();
     let mut ends = Vec::new();
     for (i, phase) in phases.iter().enumerate() {
@@ -390,7 +392,7 @@ fn feeder(phases: &[&str]) -> (Kit, Vec<u64>) {
 }
 
 /// Wires a load at pin `pin` to a terminal, down and then across.
-fn behind(k: &mut Kit, terminal: u64, load: u64, pin: &str) {
+pub(crate) fn behind(k: &mut Kit, terminal: u64, load: u64, pin: &str) {
     let out = k.prj.pages[0].symbols.iter().find(|s| s.id == terminal).unwrap().pins.last().unwrap().clone();
     k.wire((terminal, &out), (load, pin));
     let w = k.prj.pages[0].wires.pop().unwrap();
@@ -537,8 +539,8 @@ fn the_place_of_a_relay_in_a_star_delta_starter_tells_the_current_it_carries() {
     let mut k = star_delta("5 - 13 A", false, true);
     set_f2(&mut k, "10");
     starts(about(&k), Severity::Error, "-F2: set to 10 A, -M1 takes 5.77 A: no protection");
-    // The second ends lead nowhere: not known.
-    starts(about(&star_delta("5 - 8 A", false, false)), Severity::Warning, "-F2: not verified, the drawing does not tell whether it is ahead of the windings of -M1");
+    // The second ends are not drawn: bridged in the terminal box, the relay carries the current of the line.
+    assert_eq!(about(&star_delta("9 - 13 A", false, false)), []);
 }
 
 /// L1 → -F1 → -W1 → heater -E1 of 1 A and, from the same point, -F2 → -W2 → motor -M1 of 14 A; -F1 and -F2 fed at the

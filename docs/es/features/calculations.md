@@ -25,7 +25,9 @@ su definición de función (*Corriente pasante*, `1:2 3:4 5:6 N:N'`); un
 contador por transformadores no declara ninguno. El lado de red de un
 dispositivo es el que mira al
 suministro: las designaciones impares (1, 3, 5), las pares (2, 4, 6) de un dispositivo
-alimentado por ellas, como un interruptor-seccionador con fusibles montado al revés. Un
+alimentado por ellas, como un interruptor-seccionador con fusibles montado al revés; `L1` /
+`T1` y `1/L1` / `2/T1` valen como 1 y 2. Un dispositivo cuyas designaciones no indican ningún
+lado queda *No verificado*. Un
 conductor que termina en un dispositivo de protección
 más pequeño – una derivación de un embarrado a un interruptor automático – queda
 protegido contra sobrecargas por ese dispositivo (IEC 60364-4-43, 433.2.2), salvo que
@@ -64,7 +66,11 @@ través de bornes, otros cables, contactos y contactores; una información las n
 aplica ningún factor de simultaneidad. Un motor alcanzado dos veces (inversión,
 estrella-triángulo) cuenta una vez. Los contactores que se enclavan entre sí no se reconocen:
 sus motores se suman. De las tomas de corriente cuenta la mayor, como máximo con lo que deja
-el dispositivo de protección anterior junto a las otras cargas. Un dispositivo que solo
+el dispositivo de protección anterior junto a las otras cargas. Cada dispositivo alcanzado se juzga:
+se cuenta, deja pasar la corriente, se sabe que no consume nada (descargador de
+sobretensiones, entrada de PLC, voltímetro) o se nombra como *No verificado*. Una corriente
+que solo es un límite superior – lo que soportan los contactos, lo que da una fuente de
+alimentación – también se suma. Un dispositivo que solo
 indica lo que soportan sus contactos, o una carga sin indicación de su consumo, no hace
 fallar ningún cable: el resultado es *No verificado*, igual que donde el dibujo no indica
 desde qué lado se alimenta un cable.

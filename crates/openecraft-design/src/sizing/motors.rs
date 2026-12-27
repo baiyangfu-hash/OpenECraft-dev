@@ -195,10 +195,11 @@ fn place_at(prj: &Project, nl: &Netlist, tag: &str, nets: &BTreeSet<usize>) -> P
         _ if !drawn => Place::Line,
         // Ahead of the contactors, or the ends joined in delta behind it.
         [true, true] => Place::Line,
-        // The other ends in a star point: the winding carries the current of the line.
-        [true, false] | [false, true] if other.len() == 1 => Place::Line,
-        [true, false] | [false, true] if other.len() > 1 => Place::Winding,
-        _ => Place::Unknown,
+        // The other ends in a star point, or not drawn (bridged in the terminal box of the motor, in star or in
+        // delta): the conductor carries the current of the line.
+        [true, false] | [false, true] if other.len() <= 1 => Place::Line,
+        [true, false] | [false, true] => Place::Winding,
+        [false, false] => Place::Unknown,
     }
 }
 

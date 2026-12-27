@@ -25,7 +25,8 @@ points de connexion que leur définition de fonction indique (*Courant traversan
 `1:2 3:4 5:6 N:N'`) ; un compteur sur transformateurs n'en indique aucune. Le côté
 réseau d'un appareil est celui tourné vers l'alimentation : les repères impairs
 (1, 3, 5), les pairs (2, 4, 6) d'un appareil alimenté par ceux-ci, comme un
-interrupteur-sectionneur à fusibles monté à l'envers. Un
+interrupteur-sectionneur à fusibles monté à l'envers ; `L1` / `T1` et `1/L1` / `2/T1` valent 1
+et 2. Un appareil dont les repères n'indiquent aucun côté est *Non vérifié*. Un
 conducteur qui aboutit à un appareil de protection plus petit – une dérivation d'un
 jeu de barres vers un disjoncteur – est protégé contre les surcharges par cet appareil
 (IEC 60364-4-43, 433.2.2), sauf s'il alimente aussi un contact ou un interrupteur que ne
@@ -64,7 +65,11 @@ information les nomme et aucun facteur de simultanéité n'est appliqué. Un mot
 fois (inversion, étoile-triangle) compte une fois. Les contacteurs qui se verrouillent
 mutuellement ne sont pas reconnus : leurs moteurs sont additionnés. Des prises, la plus
 grande compte, au plus avec ce que l'appareil de protection en amont laisse à côté des autres
-charges. Un appareil qui n'indique que ce que ses contacts supportent, ou une charge sans
+charges. Chaque appareil atteint est jugé :
+il est compté, laisse passer le courant, ne consomme notoirement rien (parafoudre, entrée
+d'automate, voltmètre) ou est nommé comme *Non vérifié*. Un courant qui n'est qu'une limite
+supérieure – ce que des contacts supportent, ce qu'une alimentation fournit – est
+additionné aussi. Un appareil qui n'indique que ce que ses contacts supportent, ou une charge sans
 indication de sa consommation, ne fait échouer aucun câble : le résultat est *Non vérifié*,
 de même lorsque le dessin n'indique pas de quel côté un câble est alimenté.
 

@@ -22,7 +22,8 @@ connection points their function definition declares (*Current passes
 through*, `1:2 3:4 5:6 N:N'`); a transformer-operated meter declares none.
 The line side of a device is the one facing the supply: the odd
 designations (1, 3, 5), the even ones (2, 4, 6) of a device fed at them, such as a
-fuse switch turned over. A conductor that ends at a smaller protective device – a tap
+fuse switch turned over; `L1` / `T1` and `1/L1` / `2/T1` count as 1 and 2. A device whose
+designations tell no side is *Not verified*. A conductor that ends at a smaller protective device – a tap
 from a
 busbar to a circuit breaker – is protected against overload by that device
 (IEC 60364-4-43, 433.2.2), unless it feeds a contact or a switch too that no overload
@@ -56,7 +57,10 @@ terminals, further cables, contacts and contactors; an information names them, a
 diversity factor is applied. A motor reached twice (reversing, star-delta) counts once.
 Contactors that lock each other out are not recognised: their motors are added. Of socket
 outlets the largest counts, at most with what the protective device in front leaves beside
-the other loads. A device that states only what its contacts carry, or a load that does not
+the other loads. Every device the walk reaches is judged:
+it is counted, passes the current on, is known to draw nothing (a surge arrester, a PLC input, a
+voltmeter) or is named as *Not verified*. A current that is only an upper limit – what contacts
+carry, what a power supply gives – is added too. A device that states only what its contacts carry, or a load that does not
 state what it draws, never fails a cable: the result is *Not verified*, and so it is where
 the drawing does not tell from which side a cable is fed.
 

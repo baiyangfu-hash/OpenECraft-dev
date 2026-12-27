@@ -47,7 +47,11 @@
 - **Several loads on one cable are added:** until now a cable was checked with the largest load alone, so two
   heaters of 10 A passed as 10 A. The loads count per conductor, taken as running together, also behind
   terminals, further cables and contacts; an information names them. Socket outlets count once. Cables that
-  looked fine before may show errors now.
+  looked fine before may show errors now. A device behind a cable that cannot be judged is named as *Not
+  verified* instead of being left out. A heater on three phases counts with the current of three phases.
+- **Protective devices with the designations `1/L1` / `2/T1` or `L1` / `T1`**, as many real parts have them, are
+  checked now. Before, the wires and the short circuit behind them were not looked at, without a message. One
+  whose designations tell no line side is *Not verified*.
 - **Star-delta starters:** an overload relay in the windings is compared with the motor current divided by
   1.73; before, one set 1.73 times too high passed there.
 - **Devices fed at their even connection points** (2, 4, 6) are followed in every calculation, the loads of

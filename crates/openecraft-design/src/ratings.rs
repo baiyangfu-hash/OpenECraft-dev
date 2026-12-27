@@ -261,8 +261,17 @@ pub(crate) fn is_contact(prj: &Project, s: &SymbolInst) -> bool {
 }
 
 /// What a power supply or a transformer takes at its input of the voltage `u`, A, by its power.
-pub(crate) fn input_current(p: &Part, kind: FnKind, u: f32) -> Option<f32> {
-    demand(p, kind, u, false).map(|(_, va)| va / u)
+pub(crate) fn input_current(p: &Part, kind: FnKind, u: f32, three_phase: bool) -> Option<f32> {
+    demand(p, kind, u, three_phase).map(|(_, va)| va / (if three_phase { 3f32.sqrt() } else { 1.0 } * u))
+}
+
+/// The current consumption the parts of a device state, A, whatever it is: at the voltage `u`; without one only a
+/// current, no power.
+pub(crate) fn consumption_at(prj: &Project, tag: &str, u: Option<f32>) -> Option<f32> {
+    match u {
+        Some(u) => crate::loads::consumption(prj, tag, u),
+        None => crate::loads::consumption(prj, tag, 1.0).filter(|i| crate::loads::consumption(prj, tag, 2.0) == Some(*i)),
+    }
 }
 
 /// A function that draws from the control voltage.
@@ -282,18 +291,17 @@ pub(crate) fn draws_at(prj: &Project, tag: &str, kind: FnKind, u: Option<f32>) -
         let parts = device_parts(prj, tag).into_iter().filter(|p| kind != FnKind::Coil && p.functions.iter().any(|f| f.kind == kind));
         parts.filter_map(|p| parse_power(&p.power)).reduce(f32::max).map(|w| w / u.max(1.0))
     };
-    match u {
-        Some(u) => crate::loads::consumption(prj, tag, u).or_else(|| by_power(u)),
-        None => crate::loads::consumption(prj, tag, 1.0).filter(|i| crate::loads::consumption(prj, tag, 2.0) == Some(*i)),
-    }
+    consumption_at(prj, tag, u).or_else(|| by_power(u?))
 }
 
 /// Current of a load given by its power, A, at the voltage of its part, else that of the supply (`potential`, the
-/// one of its conductor, for a load that is not three-phase).
-pub(crate) fn current_of(prj: &Project, p: &Part, kind: FnKind, potential: Option<f32>) -> Option<f32> {
+/// one of its conductor, for a load that is not three-phase). `on_three`: it is connected to three phases.
+pub(crate) fn current_of(prj: &Project, p: &Part, kind: FnKind, potential: Option<f32>, on_three: bool) -> Option<f32> {
     let supply = &prj.electrical.supply;
-    let three_phase = matches!(kind, FnKind::Motor3 | FnKind::FrequencyConverter | FnKind::SoftStarter);
-    let u = parse_voltage(&p.voltage).or(if three_phase { Some(supply.voltage) } else { potential }).unwrap_or_else(|| supply.u0()).max(1.0);
+    let three_phase = on_three || matches!(kind, FnKind::Motor3 | FnKind::FrequencyConverter | FnKind::SoftStarter);
+    // Three elements in star state the voltage of one of them: 230 V on 400 V.
+    let star = |u: f32| if on_three && (u - supply.u0()).abs() <= 0.1 * supply.u0() { supply.voltage } else { u };
+    let u = parse_voltage(&p.voltage).map(star).or(if three_phase { Some(supply.voltage) } else { potential }).unwrap_or_else(|| supply.u0()).max(1.0);
     demand(p, kind, u, three_phase).map(|(_, va)| va / (if three_phase { 3f32.sqrt() } else { 1.0 } * u))
 }
 
