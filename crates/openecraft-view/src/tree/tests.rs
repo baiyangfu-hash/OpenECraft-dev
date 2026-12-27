@@ -595,7 +595,7 @@ fn connections_are_grouped_by_what_they_are() {
         }
     }
     // What a unit shows is what the connection list gives for the same wires.
-    let c = an.connections.iter().find(|c| c.route_traced && !c.wires.is_empty() && !c.color.is_empty()).unwrap();
+    let c = an.connections.iter().find(|c| c.route_traced && !c.wires.is_empty()).unwrap();
     let unit = units.iter().find(|u| u.wires.contains(&c.wires[0])).unwrap();
     assert_eq!(unit.potential, c.potential);
 }
