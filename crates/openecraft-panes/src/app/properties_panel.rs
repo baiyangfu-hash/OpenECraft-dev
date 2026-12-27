@@ -336,6 +336,7 @@ impl PropertiesState<'_> {
                     cross_section: changed(cs, &cs_was),
                     class: changed(class, &shown),
                     description: changed(description, &description_was),
+                    ..Default::default()
                 };
             });
             if !change.is_empty() {
