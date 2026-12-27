@@ -449,6 +449,7 @@ Metal carriers meeting at a node are connected	Металлические каб
 Metre	Метр
 Millimetre	Миллиметр
 Minimum digits of the counter (leading zeros)	Минимальное число разрядов счётчика (ведущие нули)
+Mirrored	Отражено
 Missing parameter: {}	Отсутствует параметр: {}
 Missing value for --{}	Отсутствует значение для --{}
 Model import failed: {}	Ошибка импорта модели: {}
