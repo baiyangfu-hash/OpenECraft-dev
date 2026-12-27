@@ -42,6 +42,8 @@ pub use drawn::{hold_drawings, Adopted, FolderGraphics};
 pub const EXT: &str = "oecproj";
 pub(crate) const DOCUMENTS: &str = "documents";
 const MODELS: &str = "models";
+/// What the name of the manifest ends with while a Save as writes its folder.
+pub const SAVING: &str = ".saving";
 /// The index of the split format on disk.
 pub(super) const INDEX_FILE: &str = "project.json";
 const LIBRARY: &str = library::DIR;
@@ -649,8 +651,9 @@ pub(super) fn project_files(fs: &dyn FileSystem, manifest: &Path) -> Result<File
     paths.map(|(rel, path)| fs.read(&path).map(|content| (rel, content)).map_err(|e| cannot_read(&path, &e))).collect()
 }
 
-/// Forgets what this process knows of the files of `manifest`: their file system in memory goes.
-pub(super) fn forget(fs: &Fs, manifest: &Path) {
+/// Forgets what this process knows of the files of `manifest`: their file system in memory goes, or a new folder that
+/// was not finished is removed.
+pub fn forget(fs: &Fs, manifest: &Path) {
     if let Ok(mut all) = SEEN.lock() {
         all.remove(&(fs.id(), manifest.to_path_buf()));
     }
@@ -783,8 +786,8 @@ impl ProjectFolder {
     /// [`ProjectFolder::create_at`] on the file system `fs`.
     pub(crate) fn create_at_in(fs: &Fs, manifest_path: &Path, prj: &Project) -> Result<ProjectFolder, String> {
         let dir = folder_of(manifest_path);
-        if fs.list(dir).is_ok_and(|entries| !entries.is_empty()) {
-            return Err(tr_fmt!("The folder {} is not empty: a project folder needs a folder of its own", dir.display()));
+        if let Some(found) = fs.list(dir).ok().filter(|found| !found.is_empty()) {
+            return Err(not_empty(dir, &found));
         }
         make_dir(&**fs, dir)?;
         // The project's ID is the folder's (one for the folder and the GUIDs of its objects); a
@@ -2137,8 +2140,8 @@ impl ProjectFolder {
         let entries = zip::read_zip(bytes)?;
         let (manifest, files) = archive::folder_files(&entries)?.ok_or_else(|| tr("The archive contains no project folder").to_string())?;
         let (_, conv) = storage::join(&files)?;
-        if fs.list(dir).is_ok_and(|found| !found.is_empty()) {
-            return Err(tr_fmt!("The folder {} is not empty: a project folder needs a folder of its own", dir.display()));
+        if let Some(found) = fs.list(dir).ok().filter(|found| !found.is_empty()) {
+            return Err(not_empty(dir, &found));
         }
         make_dir(&**fs, dir)?;
         let manifest_path = dir.join(&manifest);
@@ -2505,7 +2508,8 @@ pub fn files_of(manifest: &Path) -> Result<Files, String> {
 /// (split layout 9, roadmap 2.2b PR 5d), and the records of plugins (roadmap 2.47); 27 the rows of the tables by device in group files by the
 /// ids of their devices (split layout 10, plan 3.25 PR 5); 28 the library files of the numbering schemes of the
 /// library items (roadmap 3.7); 29 those of the items of the standards other than General, whose folders the manifest
-/// names (roadmap 3.6 PR 3); 30 the symbols of those standards (roadmap 3.6 PR 8). A save or
+/// names (roadmap 3.6 PR 3); 30 the library files of the comparison schemes (roadmap 2.25) and the symbols of those
+/// standards (roadmap 3.6 PR 8). A save or
 /// commit of an older folder raises it and writes every file: the versions before do not take
 /// the files of this one.
 pub const FOLDER_LAYOUT: u32 = 30;
@@ -2895,6 +2899,14 @@ fn write_atomic(fs: &dyn FileSystem, path: &Path, content: &[u8]) -> Result<(), 
         make_dir(fs, parent)?;
     }
     fs.write_atomic(path, content).map_err(|e| cannot_write(path, &e))
+}
+
+/// Why no project folder is made in `dir`, which holds `found`.
+fn not_empty(dir: &Path, found: &[fsys::Entry]) -> String {
+    if found.iter().any(|entry| entry.name.ends_with(SAVING)) {
+        return tr_fmt!("The folder {} holds the files of a Save as that did not finish: empty it or choose another folder", dir.display());
+    }
+    tr_fmt!("The folder {} is not empty: a project folder needs a folder of its own", dir.display())
 }
 
 fn make_dir(fs: &dyn FileSystem, dir: &Path) -> Result<(), String> {
