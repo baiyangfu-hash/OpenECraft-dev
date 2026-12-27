@@ -602,7 +602,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // cable (`line::assign`), the core a wire shows is read from the rows (`line::cores_of`, `potentials::row_core`;
     // roadmap 2.29 PR 3b-2)
     ("ops", &["device_boxes", "document", "electrofluid", "engine", "functions", "geom", "graphics", "harness", "letter_codes", "line", "model", "placements", "plc_hw", "properties", "sections", "structure", "symbol_inputs", "symbols", "symlib", "text"]),
-    ("letter_codes", &["issue", "model", "ops", "parts", "structure", "symbols"]),
+    ("letter_codes", &["issue", "model", "ops", "parts", "structure", "symbols", "symlib"]),
     // panel, installation, electrical, inspection, loads, emc: the kind of a placed symbol by its
     // function definition (`functions::kind_of`, `functions::residual_release`, #1065)
     ("panel", &["climate", "electrofluid", "functions", "geom", "harness", "issue", "model", "netlist", "parts", "production", "raster", "shortest", "sizing", "strips", "symbols", "wallscan"]),
@@ -658,7 +658,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("tables", &["electrical", "index", "inspection", "line", "model", "netlist", "ops", "panel", "parts", "plc", "plugs", "potentials", "properties", "schema", "sizing", "strips", "symbols", "wirenum", "xlsx"]),
     ("revision", &["compare", "geom", "graphics", "line", "model", "netlist", "properties", "review", "settings", "structure"]),
     ("review", &["geom", "model", "render", "structure", "symbols", "text"]),
-    ("branch", &["archive", "collab", "compare", "engine", "fsys", "model", "storage", "structure"]),
+    ("branch", &["archive", "collab", "compare", "engine", "fsys", "model", "props", "storage", "structure"]),
     ("compare", &["block_format", "format_lang", "line", "model", "objectid", "options", "panel", "placements", "properties", "revision", "settings", "structure"]),
     ("config", &["macros", "model"]),
     ("macro_class", &["geom", "macros", "model", "ops", "placements", "properties", "schema", "symbol_inputs", "symlib"]),
@@ -2089,6 +2089,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-model/src/placements.rs", "a function that is switched off is not gone"),
         ("crates/openecraft-model/src/properties.rs", "the property values of all symbols"),
         ("crates/openecraft-model/src/props.rs", "the property arrangement of all symbols"),
+        ("crates/openecraft-model/src/props/settle.rs", "the arrangement a switched-off symbol names, at the merge of a branch"),
         ("crates/openecraft-model/src/schema.rs", "a renamed property of all symbols"),
         ("crates/openecraft-model/src/sections.rs", "page names follow the number of their section"),
         ("crates/openecraft-model/src/structure.rs", "page codes follow a rename, those in use stay"),
