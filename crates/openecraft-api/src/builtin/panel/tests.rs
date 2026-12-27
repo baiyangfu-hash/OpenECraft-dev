@@ -920,14 +920,14 @@ fn other_part(part: &str) -> String {
 #[test]
 fn an_enclosure_takes_another_part_and_what_does_not_fit_is_given() {
     let mut prj = Project::default();
-    let device = PanelItem { id: 901, kind: panel::ItemKind::Accessory, x: 500.0, y: 100.0, w: 60.0, h: 40.0, d: 20.0, ..Default::default() };
+    let device = PanelItem { id: 901, kind: panel::ItemKind::Accessory, x: 460.0, y: 100.0, w: 60.0, h: 40.0, d: 20.0, ..Default::default() };
     prj.layout.enclosures.push(Enclosure { id: 900, name: "+C1".into(), width: 600.0, height: 800.0, depth: 300.0, items: vec![device], ..Default::default() });
     let mut s = with_project(prj);
     let part = other_part("");
     let done = run(&mut s, "exchange_enclosure_part", json!({ "enclosure": "+C1", "part": part })).unwrap();
     assert_eq!((&done["part"], &done["misfits"][0]["items"]), (&json!(part), &json!([901])), "{done}");
     let e = &s.project().unwrap().layout.enclosures[0];
-    assert!(e.width < 450.0 && e.items[0].x == 500.0);
+    assert!(e.width < 450.0 && e.items[0].x == 460.0);
     assert!(s.project().unwrap().parts.iter().any(|p| p.number == part));
     for bad in [part.as_str(), "NO.SUCH", "GEN.GLAND-M25"] {
         assert!(run(&mut s, "exchange_enclosure_part", json!({ "enclosure": "+C1", "part": bad })).is_err(), "{bad}");

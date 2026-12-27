@@ -2,7 +2,7 @@
 //! states, everything in it stays at its place on its surface, and what does not fit any more is listed.
 
 use super::surfaces::Misfit;
-use super::{doors, item_name, pairs, part_by_number, take_part, validate, EnclosureExt, ItemKind};
+use super::{doors, item_name, pairs, part_by_number, take_part, validate, ItemKind};
 use crate::issue::Severity;
 use crate::model::Project;
 use crate::parts::{accessory, is_enclosure};

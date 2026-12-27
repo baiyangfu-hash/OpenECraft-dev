@@ -127,7 +127,7 @@ impl PanelUi {
         let exchange = ne.exchange;
         let title = if exchange.is_some() { tr_fmt!("Exchange the part of {}", ne.name) } else { tr("New enclosure").to_string() };
         egui::Window::new(title)
-            .id(egui::Id::new("newencwindow"))
+            .id(egui::Id::unique("newencwindow"))
             .open(&mut open)
             .resizable(true)
             .collapsible(false)
