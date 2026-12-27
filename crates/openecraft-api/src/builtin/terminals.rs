@@ -3,14 +3,19 @@
 //! terminals and the order.
 
 use crate::builtin::common::{int_in};
-use crate::params::{optional, optional_values, param, param_values, Args, Kind};
+use crate::params::{optional, optional_values, param, param_values, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::analysis::Analysis;
+use openecraft_core::drawn_jumpers;
+use openecraft_core::member_numbers::{self, Change, Conductor, Letters, Levels, Numbering, Sequence, MAX_NUMBER};
+use openecraft_core::member_order::{self, Move, SortBy};
 use openecraft_core::model::{JumperKind, Project};
 use openecraft_core::panel;
 use openecraft_core::strips::{self, ElementKind};
-use openecraft_i18n::{tr_const, tr_fmt};
+use openecraft_core::terminal_gen::{self, Pattern};
+use openecraft_core::terminal_join;
+use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
 pub struct Terminals;
@@ -26,6 +31,55 @@ impl Plugin for Terminals {
 }
 
 const STRIP: crate::params::Param = param("strip", Kind::Str, tr_const!("Tag of the terminal strip, e.g. -X1"));
+
+// The parameters of a numbering that `number_terminals` and `number_plug_pins` share.
+pub(super) const NUMBER_START: Param = optional("start", Kind::Int, tr_const!("First number (default 1)")).range(0, MAX_NUMBER as i64);
+pub(super) const NUMBER_STEP: Param = optional("step", Kind::Int, tr_const!("Distance between two numbers (default 1)")).range(1, MAX_NUMBER as i64);
+pub(super) const NUMBER_PREFIX: Param = optional("prefix", Kind::Str, tr_const!("Text before the number"));
+pub(super) const NUMBER_SUFFIX: Param = optional("suffix", Kind::Str, tr_const!("Text after the number"));
+pub(super) const NUMBER_LETTERS: Param = optional_values("letters", tr_const!("Designations with letters: skip (they stay; default), keep (only their first number is replaced; those one after the other with the same number keep one number) or replace (the number takes their place)"), &Letters::KEYS);
+pub(super) const NUMBER_N: Param = optional_values("n", tr_const!("Terminals or pins of a neutral conductor: number (default), count (they stay, and a number is left out for each) or skip (they stay and take no number)"), &Conductor::KEYS);
+pub(super) const NUMBER_PE: Param = optional_values("pe", tr_const!("Terminals or pins of a protective conductor: number (default), count or skip, as for n"), &Conductor::KEYS);
+pub(super) const NUMBER_OPEN: Param = optional("open_only", Kind::Bool, tr_const!("Number only designations with a ?, the place of a number not given yet"));
+pub(super) const NUMBER_GAPS: Param = optional("fill_gaps", Kind::Bool, tr_const!("Take free numbers from the start on (default); false: go on after the highest number of what is not numbered"));
+pub(super) const NUMBER_SORT: Param = optional("sort", Kind::Bool, tr_const!("Sort by the new designations; without it everything keeps its place"));
+
+/// The rule the parameters of a numbering give; what is not given is as in a numbering 1 … n.
+pub(super) fn numbering(a: &Args) -> Result<Numbering, String> {
+    let default = Numbering::default();
+    let number = |name: &str, min: i64, default: u32| int_in(a, name, min, i64::from(MAX_NUMBER)).map(|n| n.map_or(default, |n| n as u32));
+    Ok(Numbering {
+        start: number("start", 0, default.start)?,
+        step: number("step", 1, default.step)?,
+        prefix: a.str("prefix").unwrap_or_default().trim().to_string(),
+        suffix: a.str("suffix").unwrap_or_default().trim().to_string(),
+        sequence: Sequence::ALL.into_iter().find(|v| a.str("sequence") == Some(v.key())).unwrap_or_default(),
+        letters: Letters::ALL.into_iter().find(|v| a.str("letters") == Some(v.key())).unwrap_or_default(),
+        levels: Levels::ALL.into_iter().find(|v| a.str("levels") == Some(v.key())).unwrap_or_default(),
+        n: Conductor::ALL.into_iter().find(|v| a.str("n") == Some(v.key())).unwrap_or_default(),
+        pe: Conductor::ALL.into_iter().find(|v| a.str("pe") == Some(v.key())).unwrap_or_default(),
+        open_only: a.flag("open_only"),
+        fill_gaps: a.value("fill_gaps").and_then(Value::as_bool).unwrap_or(default.fill_gaps),
+        sort: a.flag("sort"),
+    })
+}
+
+/// What a numbering changed, for the answer of its command.
+pub(super) fn numbered(changes: &[Change]) -> Value {
+    changes.iter().map(|c| json!({ "ids": c.symbols.iter().map(|s| s.2).collect::<Vec<_>>(), "from": c.old, "to": c.new })).collect()
+}
+
+pub(super) const MOVE_BEFORE: Param = optional("before", Kind::Int, tr_const!("Id of the one to put them before, together; without it and without steps: at the end")).range(1, i64::MAX);
+pub(super) const MOVE_STEPS: Param = optional("steps", Kind::Int, tr_const!("Instead of before: each moves this many places on, negative towards the start, so that gaps between them stay")).range(-10_000, 10_000);
+
+/// Where the parameters `before` and `steps` of a move send the marked ones.
+pub(super) fn target(a: &Args) -> Result<Move, String> {
+    match (a.int("before"), int_in(a, "steps", -10_000, 10_000)?) {
+        (Some(_), Some(_)) => Err(tr("Give either before or steps").into()),
+        (None, Some(steps)) => Ok(Move::Steps(steps as i32)),
+        (before, None) => Ok(Move::Before(before.map(|id| id as u64))),
+    }
+}
 
 /// The commands of the area, run through a [`Ctx`]: those that read take `ctx.project()`, the
 /// others change the project as typed ops.
@@ -47,6 +101,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Adds a spare terminal at the end of a strip and returns its designation; the Strips / plugs navigator places it into a page"),
         params: &[STRIP],
         run: |c, a| c.edit(|p| add_spare_terminal(p, a)),
+    },
+    CtxSpec {
+        name: "generate_terminals",
+        help: tr_const!("Generates terminals from a numbering pattern without placing them, on a new strip where there is none of this tag; each is placed later with place_unplaced_function or from the Strips / plugs navigator and stays the same terminal"),
+        params: &[
+            STRIP,
+            param("designations", Kind::Str, tr_const!("Designations of the first terminal, separated by commas, bottom level first (1, 1+, 1-, 1PE): their first number counts up with every further terminal; one with PE is a protective earth terminal. A range at the end says how many instead of count (1,1+,1-,1PE,2-5PE or 1-10)")),
+            optional("count", Kind::Int, tr_const!("How many terminals with these designations (1 without it)")).range(1, strips::MAX_SPARES as i64),
+            optional("single", Kind::Bool, tr_const!("Every designation is a terminal of its own instead of a level of one terminal")),
+            optional("dry_run", Kind::Bool, tr_const!("Only lists the designations, nothing is changed")),
+        ],
+        run: generate_terminals,
     },
     CtxSpec {
         name: "get_strip",
@@ -73,6 +139,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_jumper_kind,
     },
     CtxSpec {
+        name: "jumpers_from_drawing",
+        help: tr_const!("Makes jumpers of the lines drawn between neighbouring terminals of a strip; what does not fit (not side by side, other levels, other parts, an end plate between) stays a wire and is listed with the reason"),
+        params: &[STRIP, optional_values("kind", tr_const!("saddle (default), plug_in or busbar"), &["saddle", "plug_in", "busbar"])],
+        run: jumpers_from_drawing,
+    },
+    CtxSpec {
         name: "set_strip",
         help: tr_const!("Sets the spare terminals of a strip and whether its accessories are added automatically"),
         params: &[
@@ -97,10 +169,60 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: move_terminal,
     },
     CtxSpec {
+        name: "move_terminals",
+        help: tr_const!("Moves several terminals of a strip in one step: together before another one, or each some places on; blocks move as a whole and nothing is renumbered"),
+        params: &[STRIP, param("ids", Kind::Ids, tr_const!("Ids of the terminals to move (see get_strip)")), MOVE_BEFORE, MOVE_STEPS],
+        run: move_terminals,
+    },
+    CtxSpec {
+        name: "sort_strip",
+        help: tr_const!("Sorts the terminals of a strip once by a criterion; the levels of a block stay together"),
+        params: &[STRIP, param_values("by", tr_const!("designation (forgets the order made by hand), numeric (by the first number), alphanumeric (character by character: 10 before 2), page (page by page, left to right), cable (by the external cables and their cores) or jumper (the terminals of a jumper side by side)"), &SortBy::KEYS)],
+        run: sort_strip,
+    },
+    CtxSpec {
+        name: "join_terminals",
+        help: tr_const!("Joins terminals of a strip into multi-level terminals, in strip order: all into one or in groups of as many levels as given (eight terminals in threes give two blocks and two single ones); designations and jumpers stay"),
+        params: &[
+            STRIP,
+            param("ids", Kind::Ids, tr_const!("Ids of the terminals to join (see get_strip); a block joins with all its levels")),
+            optional("levels", Kind::Int, tr_const!("Levels of each block; without it all terminals form one")).range(2, 9),
+            optional("falling", Kind::Bool, tr_const!("The first terminal of a block is on its top level instead of the bottom")),
+        ],
+        run: join_terminals,
+    },
+    CtxSpec {
+        name: "split_terminals",
+        help: tr_const!("Splits multi-level terminals of a strip into single terminals side by side"),
+        params: &[STRIP, param("ids", Kind::Ids, tr_const!("Ids of terminals of the blocks to split (see get_strip)"))],
+        run: split_terminals,
+    },
+    CtxSpec {
         name: "renumber_strip",
         help: tr_const!("Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay"),
         params: &[STRIP],
         run: renumber_strip,
+    },
+    CtxSpec {
+        name: "number_terminals",
+        help: tr_const!("Numbers the terminals of a strip by rule: start, step, prefix and suffix, the sequence, and what becomes of letters, the levels of a block and N and PE terminals; jumpers, blocks and the order stay"),
+        params: &[
+            STRIP,
+            optional("ids", Kind::Ids, tr_const!("Ids of the terminals to number (see get_strip); without them all")),
+            NUMBER_START,
+            NUMBER_STEP,
+            NUMBER_PREFIX,
+            NUMBER_SUFFIX,
+            optional_values("sequence", tr_const!("Sequence of the numbers: order (that of the strip; default), page (page by page, left to right), level (the lowest level of all blocks first) or cable (by the external cables and their cores)"), &Sequence::KEYS),
+            NUMBER_LETTERS,
+            optional_values("levels", tr_const!("Levels of a block: designation (levels that share a designation keep sharing one; default), block (one number for the block, so 3, 4+, 5- with letters=keep become 1, 1+, 1-) or each (a number for every level)"), &Levels::KEYS),
+            NUMBER_N,
+            NUMBER_PE,
+            NUMBER_OPEN,
+            NUMBER_GAPS,
+            NUMBER_SORT,
+        ],
+        run: number_terminals,
     },
     CtxSpec {
         name: "renumber_jumpers",
@@ -119,6 +241,27 @@ fn add_spare_terminal(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let strip = strip_tag(prj, a);
     let label = panel::refitting(prj, &strip, |prj| strips::add_spare(prj, &strip))?;
     Ok(json!({ "strip": strip, "terminal": label, "spares": prj.strips[&strip].spares }))
+}
+
+fn generate_terminals(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let count = int_in(a, "count", 1, i64::from(strips::MAX_SPARES))?.unwrap_or(1) as u32;
+    let pattern = Pattern::read(a.req("designations"), count, a.flag("single"))?;
+    let strip = strip_tag(ctx.project(), a);
+    if a.flag("dry_run") {
+        let prj = ctx.project();
+        if existing(prj, &strip).is_err() {
+            if let Some(problem) = openecraft_core::ops::new_strip_problem(prj, &strip) {
+                return Err(problem);
+            }
+        }
+        return Ok(json!({ "strip": strip, "generated": terminal_gen::plan(prj, &strip, &pattern)? }));
+    }
+    ctx.edit(|prj| {
+        let made = panel::refitting(prj, &strip, |prj| terminal_gen::generate(prj, &strip, &pattern))?;
+        let mut out = get_strip(prj, a)?;
+        out["generated"] = json!(made);
+        Ok(out)
+    })
 }
 
 fn kind_code(k: JumperKind) -> &'static str {
@@ -156,11 +299,14 @@ fn get_strip(prj: &Project, a: &Args) -> Result<Value, String> {
     let strip = &strip_tag(prj, a);
     existing(prj, strip)?;
     let an = Analysis::build(prj);
+    // The terminals on no page yet by their keys: the id to place each with.
+    let unplaced = strips::unplaced_terminals(prj, strip);
+    let unplaced_id = |r: &strips::Row| unplaced.iter().find(|t| r.terminal.is_none() && t.key == r.label).map(|t| t.id);
     let terminals: Vec<Value> = strips::rows(prj, strip, &an.netlist, &an.open)
         .into_iter()
         .map(|r| {
             json!({
-                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "external": r.external,
+                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "unplaced_id": unplaced_id(&r), "external": r.external,
                 "internal": r.internal, "potential": r.potential, "location": r.location, "function_text": r.function_text
             })
         })
@@ -255,6 +401,22 @@ fn set_jumper_kind(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn jumpers_from_drawing(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let kind = JumperKind::ALL.into_iter().find(|k| Some(k.code()) == a.str("kind")).unwrap_or(JumperKind::Saddle);
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        let conns = Analysis::build(prj).connections;
+        let lines: Vec<Value> = drawn_jumpers::make(prj, &conns, &strip, kind)
+            .iter()
+            .map(|d| json!({ "terminals": [d.terminals[0].key, d.terminals[1].key], "jumper": d.why.is_none(), "reason": d.why.as_ref().map(|w| w.text()) }))
+            .collect();
+        let mut out = get_strip(prj, a)?;
+        out["drawn"] = json!(lines);
+        Ok(out)
+    })
+}
+
 fn set_strip(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let strip = strip_tag(prj, a);
@@ -300,6 +462,51 @@ fn move_terminal(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn move_terminals(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let target = target(a)?;
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        panel::refitting(prj, &strip, |prj| member_order::move_terminals(prj, &strip, &a.ids("ids"), target))?;
+        get_strip(prj, a)
+    })
+}
+
+fn sort_strip(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let by = SortBy::ALL.into_iter().find(|b| b.key() == a.req("by")).unwrap_or_default();
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        // Only the cables need the connections.
+        let conns = if by == SortBy::Cable { Analysis::build(prj).connections } else { Default::default() };
+        panel::refitting(prj, &strip, |prj| member_order::sort_strip(prj, &conns, &strip, by));
+        get_strip(prj, a)
+    })
+}
+
+fn join_terminals(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let levels = int_in(a, "levels", 2, 9)?.map(|n| n as u8);
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        let n = panel::refitting(prj, &strip, |prj| terminal_join::join(prj, &strip, &a.ids("ids"), levels, a.flag("falling")))?;
+        let mut out = get_strip(prj, a)?;
+        out["joined"] = json!(n);
+        Ok(out)
+    })
+}
+
+fn split_terminals(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        let n = panel::refitting(prj, &strip, |prj| terminal_join::split(prj, &strip, &a.ids("ids")))?;
+        let mut out = get_strip(prj, a)?;
+        out["split"] = json!(n);
+        Ok(out)
+    })
+}
+
 fn renumber_strip(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let strip = strip_tag(prj, a);
@@ -307,6 +514,19 @@ fn renumber_strip(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let n = panel::refitting(prj, &strip, |prj| strips::renumber(prj, &strip));
         let mut out = get_strip(prj, a)?;
         out["renumbered"] = json!(n);
+        Ok(out)
+    })
+}
+
+fn number_terminals(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let rule = numbering(a)?;
+    ctx.edit(|prj| {
+        let strip = strip_tag(prj, a);
+        existing(prj, &strip)?;
+        let an = Analysis::build(prj);
+        let changes = panel::refitting(prj, &strip, |prj| member_numbers::number_terminals(prj, &an.netlist, &an.connections, &strip, &a.ids("ids"), &rule))?;
+        let mut out = get_strip(prj, a)?;
+        out["numbered"] = numbered(&changes);
         Ok(out)
     })
 }

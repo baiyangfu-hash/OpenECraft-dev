@@ -4,7 +4,7 @@ Regletas de bornes con bornes de varios niveles y accesorios, conectores, tarjet
 
 Un borne nuevo se añade con el número siguiente a la regleta del último borne colocado o seleccionado; sin él comienza con el número 1 una regleta nueva con el siguiente identificador libre (`-X2` cuando existe `-X1`), nombrada según el formato de los identificadores de dispositivo del proyecto.
 
-Con una **dirección de búsqueda** (Izquierda, Derecha, Arriba o Abajo), un borne nuevo se añade en cambio a la regleta del borne más cercano en esa dirección desde donde se coloca, y un contacto u otra función sin identificador propio toma el identificador del dispositivo más cercano con su letra; si no hay ninguno en esa dirección comienza una regleta o un dispositivo nuevo, y mientras cuelga del cursor muestra el identificador que tomará o `-X?`. El proyecto la fija con el ajuste *Dirección de búsqueda de la adopción de regleta y identificador* (`set_setting search_direction Left`, también en el nivel de la empresa, del puesto de trabajo o del usuario), una página la sustituye con la propiedad del mismo nombre (`set_properties` con `page.search_direction`; vacía: como el proyecto). Sin dirección de búsqueda, los bornes y los contactos se añaden como antes a la última regleta o dispositivo colocado.
+Con una **dirección de búsqueda** (Izquierda, Derecha, Arriba o Abajo), un borne nuevo se añade en cambio a la regleta del borne más cercano en esa dirección desde donde se coloca, y un contacto u otra función sin identificador propio toma el identificador del dispositivo más cercano con su letra; si no hay ninguno en esa dirección comienza una regleta o un dispositivo nuevo, y mientras cuelga del cursor muestra el identificador que tomará o `-X?`. El proyecto la fija con el ajuste *Dirección de búsqueda de la adopción de regleta y identificador* (`set_setting search_direction Left`, también en el nivel de la empresa, del puesto de trabajo o del usuario), una página la sustituye con la propiedad del mismo nombre (`set_properties` con `page.search_direction`; vacía: como el proyecto). Sin dirección de búsqueda, los bornes y los contactos se añaden como antes a la última regleta o dispositivo colocado. Un identificador adoptado se determina de nuevo al mover la función: soltado en la fila de otra regleta, un borne se une a ella, con el siguiente número libre si el suyo está ocupado. Un identificador escrito es propio y se conserva; *Adoptar identificador* en las propiedades (`adopt_device_tag`) vuelve al adoptado. Los bornes de bloques de varios niveles conservan su regleta.
 
 ## Editor de regletas de bornes
 
@@ -76,8 +76,8 @@ donde hay un puente**: los bornes en un puente (que no sea de cable), en una bar
 carril de montaje ya están unidos; una línea entre dos de ellos figura por eso en la lista
 de conexiones como ese puente y no se cablea, corta ni marca, y una cadena de dispositivos
 no recibe un segundo cable hacia ellos; un conductor de cable sigue siendo un conductor. Un cable entre dos bornas de una misma regleta (un puente de cable, o una línea sin puente) se cablea: figura con su longitud en la lista de control del cableado, como unión dentro de la regleta que no se tiende por los canales. Comandos:
-`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
-`move_terminal`, `renumber_strip`, `renumber_jumpers`.
+`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plano de bornes: cableado, barras, colores.** Junto a todos los dispositivos de su
 potencial, el plano de bornes nombra los dispositivos cableados directamente a cada
@@ -116,6 +116,14 @@ una puntera doble). El símbolo *Borna con cuatro puntos de conexión* tiene dos
 cada lado: un conductor en cada uno, el plano de bornas nombra los dos conductores de un
 lado.
 
+**Numeración según una regla** (ventana de regletas y ventana de conectores, *Numerar según una regla…*; `number_terminals`, `number_plug_pins`): valor inicial, paso, prefijo y sufijo, el orden (en el orden mostrado, página por página, nivel por nivel, por cables externos y sus hilos) y qué ocurre con las designaciones con letras: se conservan, mantienen sus letras con un número nuevo o ceden su lugar al número. Un número por bloque convierte los niveles `3`, `4+`, `5-` en `1`, `1+`, `1-`. Los bornes N y PE pueden conservarse, con o sin un número omitido para ellos. Se pueden numerar solo las filas marcadas, o solo las designaciones con un `?` en lugar de un número; los números de todas las demás se omiten. La ventana muestra cada cambio antes de hacerlo. Los puentes y los bloques se quedan en sus bornes, todo conserva su lugar salvo que se elija ordenar, y los pines de un conector complementario acoplado los siguen, de modo que siguen encajando.
+
+**Mover y ordenar** (ventana de regletas y ventana de conectores): las flechas de una fila marcada mueven todas las filas marcadas un lugar, con los huecos entre ellas; *Filas marcadas al principio* y *Filas marcadas al final* las juntan (`move_terminals`, `move_plug_pins`). *Ordenar* ordena una vez la regleta o el conector por designación, por número, alfanuméricamente, página por página, por los cables externos y sus hilos o por puentes, de modo que los bornes de un puente quedan uno junto a otro (`sort_strip`, `sort_plug_pins`). Los niveles de un bloque permanecen juntos, un movimiento es un solo paso de deshacer y no se renumera nada.
+
+**Unir y separar niveles** (ventana de regletas, *Niveles* para las filas marcadas): los bornes marcados pasan a ser los niveles de un bloque, o de bloques de dos, tres o cuatro niveles; ocho bornes de tres en tres dan dos bornes de tres niveles y dos individuales. El primer borne está abajo, o arriba con *Primer borne en el nivel superior*. Un bloque se une con todos sus niveles, *Separar en bornes individuales* los vuelve a poner uno junto a otro; las designaciones y los puentes se conservan. Los niveles que comparten una designación se numeran antes de separarlos. Comandos: `join_terminals`, `split_terminals`.
+
+**Puentes a partir del dibujo** (ventana de regletas, *Líneas dibujadas entre bornes*): una línea dibujada entre dos bornes de una regleta que están uno junto a otro en un mismo nivel y tienen el mismo artículo pasa a ser un puente de montura, un puente enchufable o una pletina con *Convertir las líneas en puentes* (`jumpers_from_drawing`). La ventana nombra cada línea que sigue siendo un hilo y por qué: otros bornes o una tapa final entre los dos, niveles diferentes, artículos diferentes o un borne que no admite este tipo de puente. Las líneas se quedan en el dibujo y se listan entonces como ese puente.
+
 **Dirección de PLC detrás de un borne o pin**: el plano de bornes y el plano de conectores tienen la columna *Dirección de PLC* con las direcciones de los puntos de PLC a los que lleva un borne o pin, también a través de otros bornes, puentes y conectores. La forma de tabla la muestra cuando el formulario de informe la nombra; las definiciones de informe sobre bornes y pines la tienen como `plc_address`. Los potenciales de alimentación no nombran ninguna dirección.
 
 **Hallazgos de una regleta**: la ventana de regletas lista lo que la comprobación del proyecto encontró sobre los bornes de la regleta, entre ello puentes y niveles que no encajan; un clic lleva al borne. Mientras los hallazgos son de un estado anterior, la ventana lo dice, y *Comprobar esta regleta* actualiza los de esta regleta. En la línea de comandos y MCP: `check` con `device` y la identificación de la regleta.
@@ -148,7 +156,7 @@ conexiones distintas (números de hilo, cables). Un conector puede acoplarse a u
 `get_plug` nombra el complementario): sus pines de la misma designación se acoplan igual, y la comprobación notifica un
 complementario que no es un conector, ya no existe o no está acoplado de vuelta. Los pines se numeran por conector al
 colocarlos; la ventana de conectores y el informe *esquema de conectores* listan los
-pines en el orden del conector (`move_plug_pin`, `sort_plug_pins`; un pin nuevo ocupa su lugar según su designación) con el lado hembra, el lado macho y el potencial; los
+pines en el orden del conector (`move_plug_pin`, `move_plug_pins`, `number_plug_pins`, `sort_plug_pins`; un pin nuevo ocupa su lugar según su designación) con el lado hembra, el lado macho y el potencial; los
 artículos con funciones `Plug pin` dan el número de pines (los pines no usados se listan
 como reserva). La comprobación notifica los pines colocados dos veces y más pines de los
 que tienen los artículos del conector; la exportación KBL nombra el artículo de carcasa
@@ -208,6 +216,8 @@ pines no usados se arrastran a la página. El botón junto a *Regletas de bornes
 **Nueva regleta de bornes…** en Dispositivos › Bornes y en la lista de regletas de la
 ventana de regletas) crea una regleta sin bornes; **Añadir un borne de reserva** en el
 menú de una regleta añade uno al final, listo para arrastrarlo a la página.
+
+**Bornes según un patrón** (**Generar bornes…** en el menú de una regleta del navegador y en la ventana de regletas; `generate_terminals`): las designaciones del primer borne, separadas por comas y con el nivel inferior primero, y el número de bornes. El primer número de cada designación se incrementa: 1, 1+, 1-, 1PE para cinco bornes da 20 designaciones en cinco bornes de cuatro niveles. Un rango al final dice lo mismo en una línea (`1,1+,1-,1PE,2-5PE`, o `1-10` para diez bornes). Con *Cada designación es un borne propio* quedan uno junto a otro. Una designación con PE es un borne de tierra. El diálogo lista lo que se crea, y se rechaza una designación que la regleta ya tiene. Los bornes están enseguida en su regleta, en el carril, en la lista de materiales y como bornes de reserva en el plano de bornes, pero todavía en ninguna página. El navegador lista cada uno como *sin colocar*: arrastrado a una página o colocado con `place_unplaced_function` sigue siendo el mismo borne en su bloque, y **Eliminar borne** en su menú lo quita. Los puentes y niveles se ajustan una vez colocado el borne.
 
 ## Navegador de PLC
 

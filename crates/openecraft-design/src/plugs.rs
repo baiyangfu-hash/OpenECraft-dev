@@ -60,6 +60,17 @@ fn store_order(prj: &mut Project, order: &[Pin], moved: &[bool]) {
     }
 }
 
+/// Gives the pins of `list` that have no key one, so that they keep this order whatever their
+/// designations become.
+pub fn keep_order(prj: &mut Project, list: &[Pin]) {
+    store_order(prj, list, &vec![false; list.len()]);
+}
+
+/// The plug coupled with `plug` both ways, whose pins mate with those of the same designation.
+pub fn mating(prj: &Project, plug: &str) -> Option<String> {
+    mate(&coupled(prj), plug).map(str::to_string)
+}
+
 /// Pin designations in plug order (each once).
 pub fn designations(prj: &Project, plug: &str) -> Vec<String> {
     labels(&pins(prj, plug))

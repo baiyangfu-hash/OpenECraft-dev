@@ -509,6 +509,13 @@ aparece donde difieren, y una entrada vale para todos en un solo paso, o para ni
 la rechaza. *Inicio › Buscar › Seleccionar el mismo tipo* amplía la selección a los mismos
 símbolos, hilos, textos o formas de la página. Comando: `set_properties` con `objects`.
 
+*Tabla de objetos* (*Datos del proyecto › Tablas*) reúne objetos de varias páginas en una tabla:
+*Añadir la selección* toma las funciones seleccionadas con sus dispositivos y los cables de los
+hilos seleccionados, página tras página. *Añadir columna* elige las propiedades; un guion indica
+que un objeto no tiene la propiedad. La flecha de una columna escribe su primer valor en todas
+las filas que tienen la propiedad, como un paso de deshacer. Comandos: `list_property_table`,
+`set_properties` con `objects`.
+
 *Pegar* convierte los dispositivos copiados en nuevos con los siguientes identificadores
 libres. *Pegar conservando los identificadores* (`Shift+V`) los deja como están: las funciones
 se unen al dispositivo del mismo identificador, una función principal más como función
@@ -789,6 +796,10 @@ páginas.
 
 *Búsquedas guardadas* guarda una búsqueda con todos sus ajustes bajo un nombre y la repite con
 un clic, en cada proyecto; las búsquedas se guardan en los ajustes del usuario.
+
+*Ir a* (*Inicio › Buscar*, también con un clic derecho en un dispositivo) lista todos los lugares
+del dispositivo seleccionado: sus funciones en las páginas y sus elementos en el diseño del
+armario, en la vista 2D y en la 3D. Un clic lleva allí. Comando: `list_placements`.
 
 ## Navegadores
 

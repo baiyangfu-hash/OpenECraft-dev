@@ -515,6 +515,13 @@ oder, wenn eines sie ablehnt, für keines. *Start › Suchen › Gleichen Typ au
 die Auswahl um die gleichen Symbole, Leitungen, Texte oder Formen der Seite. Befehl:
 `set_properties` mit `objects`.
 
+*Tabelle der Objekte* (*Projektdaten › Tabellen*) sammelt Objekte mehrerer Seiten in einer
+Tabelle: *Auswahl hinzufügen* nimmt die ausgewählten Funktionen mit ihren Betriebsmitteln und die
+Kabel der ausgewählten Leitungen auf, Seite für Seite. *Spalte hinzufügen* wählt die
+Eigenschaften; ein Strich steht, wo ein Objekt die Eigenschaft nicht hat. Der Pfeil einer Spalte
+schreibt ihren ersten Wert in alle Zeilen, die die Eigenschaft haben, als ein Rückgängig-Schritt.
+Befehle: `list_property_table`, `set_properties` mit `objects`.
+
 *Einfügen* macht aus den kopierten Betriebsmitteln neue mit den nächsten freien Kennzeichen.
 *Einfügen und Kennzeichen behalten* (`Umschalt+V`) lässt die Kennzeichen, wie sie sind: Die
 Funktionen gehören zum Betriebsmittel mit demselben Kennzeichen, eine weitere Hauptfunktion
@@ -801,6 +808,11 @@ In der Liste angehakte Treffer ersetzt *Ausgewählte ersetzen* allein; *Nächste
 *Gespeicherte Suchen* behält eine Suche mit allen Einstellungen unter einem Namen und führt sie
 mit einem Klick wieder aus, in jedem Projekt; die Suchen liegen in den Einstellungen des
 Benutzers.
+
+*Gehe zu* (*Start › Suchen*, auch mit einem Rechtsklick auf ein Betriebsmittel) listet alle
+Stellen des ausgewählten Betriebsmittels: seine Funktionen auf den Seiten und seine Elemente im
+Schaltschrankaufbau, dort in der 2D- und der 3D-Ansicht. Ein Klick geht dorthin. Befehl:
+`list_placements`.
 
 ## Navigatoren
 

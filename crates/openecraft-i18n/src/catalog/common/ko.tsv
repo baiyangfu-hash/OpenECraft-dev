@@ -439,6 +439,7 @@ Metal carriers meeting at a node are connected	노드에서 만나는 금속 케
 Metre	미터
 Millimetre	밀리미터
 Minimum digits of the counter (leading zeros)	카운터의 최소 자릿수(앞에 0 채움)
+Mirrored	대칭됨
 Missing parameter: {}	매개 변수 누락: {}
 Missing value for --{}	--{}의 값 누락
 Model import failed: {}	모델 가져오기 실패: {}

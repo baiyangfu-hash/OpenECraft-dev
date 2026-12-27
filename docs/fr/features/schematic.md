@@ -514,6 +514,13 @@ ou pour aucun si l'un la refuse. *Accueil › Rechercher › Sélectionner le m�
 sélection aux mêmes symboles, fils, textes ou formes de la page. Commande : `set_properties`
 avec `objects`.
 
+*Tableau d'objets* (*Données de projet › Tableaux*) réunit des objets de plusieurs pages dans un
+tableau : *Ajouter la sélection* prend les fonctions sélectionnées avec leurs appareils et les
+câbles des fils sélectionnés, page après page. *Ajouter une colonne* choisit les propriétés ; un
+tiret indique qu'un objet n'a pas la propriété. La flèche d'une colonne écrit sa première valeur
+dans toutes les lignes qui ont la propriété, en une étape d'annulation. Commandes :
+`list_property_table`, `set_properties` avec `objects`.
+
 *Coller* fait des appareils copiés de nouveaux appareils avec les prochains repères libres.
 *Coller en gardant les repères* (`Shift+V`) laisse les repères tels quels : les fonctions
 rejoignent l'appareil du même repère, une fonction principale de plus comme fonction
@@ -795,6 +802,10 @@ et *Résultat précédent* (`Ctrl+G`, `Ctrl+Shift+G`) parcourent les résultats 
 
 *Recherches enregistrées* garde une recherche sous un nom avec tous ses réglages et la relance
 d'un clic, dans chaque projet ; les recherches sont gardées dans les réglages de l'utilisateur.
+
+*Aller à* (*Accueil › Rechercher*, aussi d'un clic droit sur un appareil) liste tous les endroits
+de l'appareil sélectionné : ses fonctions sur les pages et ses éléments dans l'implantation
+d'armoire, en vue 2D et en vue 3D. Un clic y mène. Commande : `list_placements`.
 
 ## Navigateurs
 
