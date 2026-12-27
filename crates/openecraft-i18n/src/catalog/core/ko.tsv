@@ -2123,7 +2123,7 @@ Symbol overview	심볼 개요
 Symbol {} belongs to no device: it is no placement of a function	심볼 {}은(는) 어떤 장치에도 속하지 않습니다: 기능의 배치가 아닙니다
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})의 기능이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	심벌 {}(표준 {})의 연결점이 대체하는 기본 제공 심벌과 다릅니다. 전선이 더 이상 닿지 않을 수 있습니다
-Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})이(가) 연결점을 잇는 방식이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})이(가) 연결점을 연결하는 방식이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	기호를 장치 태그와 연결점을 속성으로 가진 블록 대신 개별 선과 텍스트로 내보내기
 Syntax error in the formula at {}	수식의 {}에 구문 오류가 있습니다
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	페이지 {}의 T분기점이 연결선과 맞지 않습니다: 그 방향으로 하나, 가로로 둘의 연결선이 필요하며 그 지점에 접속점이 없어야 합니다
@@ -3020,3 +3020,6 @@ yellow	노랑
 {}{} has to be reworked: {}	{}{}을(를) 재작업해야 합니다: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{}이(가) 위치에서 {} mm 벗어났습니다(허용 오차 {} mm)
 ~ length assumed: no wire of the connector has a length	~ 길이 가정됨: 커넥터의 어떤 전선에도 길이가 없습니다
+Sets the standard form of a report, which its pages and blocks without a scheme use	보고서의 표준 양식을 설정합니다. 구성표가 없는 페이지와 블록이 사용합니다
+Report the form belongs to	양식이 속한 보고서
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	set_report_scheme가 받는 형식의 전체 양식, 그린 양식에는 layout 포함. 없으면 보고서가 기본 제공 양식으로 돌아갑니다
