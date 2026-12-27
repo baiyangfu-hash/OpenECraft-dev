@@ -10,10 +10,8 @@ use crate::export3d::{EnclosureScene, Solid};
 use crate::harness::topology::{self, Topology};
 use crate::harness::{self, Harness, HarnessWire};
 use crate::model::{natural_cmp, Project};
-use crate::netlist::pin_designation;
 use openecraft_parts::vec3::{add, box_triangles, cross, dist, norm, sub, Tri, V3};
 use serde_json::{json, Value};
-use std::collections::HashMap;
 
 pub const FORMAT: &str = "openecraft.harness";
 pub const FORMAT_VERSION: u32 = 1;
@@ -255,21 +253,13 @@ pub fn rows_of(prj: &Project, an: &Analysis, source: Source) -> Result<Vec<Vec<S
 /// (they are in its list) and the connections the layout could not route, which have no length.
 /// A twin ferrule is at the first of its two wires; the other one is only stripped there.
 fn panel_rows(prj: &Project, an: &Analysis, enclosure: Option<usize>) -> Vec<ProcessingRow> {
-    let single: HashMap<(String, String), &crate::netlist::Connection> = an
-        .connections
-        .iter()
-        .filter(|c| c.cable.is_empty() && c.harness.is_empty() && c.joint.is_empty())
-        .map(|c| ((pin_designation(prj, c.a), pin_designation(prj, c.b)), c))
-        .collect();
     let mut rows = Vec::new();
-    for w in an.wiring.iter().filter(|w| w.cable.is_empty() && w.length > 0.0 && enclosure.is_none_or(|e| w.in_enclosure(e))) {
-        let ends = (w.from.clone(), w.to.clone());
-        let Some(c) = single.get(&ends).or_else(|| single.get(&(ends.1.clone(), ends.0.clone()))) else { continue };
+    for (w, key) in harness::panel_wires(prj, an).into_iter().filter(|(w, _)| w.length > 0.0 && enclosure.is_none_or(|e| w.in_enclosure(e))) {
         let end = |at: &str, to: &str| an.ends.end(prj, at, to, &w.cross_section).map_or((String::new(), 0.0), |e| (if e.shared { String::new() } else { e.part() }, e.strip));
         let (a, b) = (end(&w.from, &w.to), end(&w.to, &w.from));
         let cs = crate::production::cross_section_mm2(&w.cross_section).unwrap_or(0.0);
         let cut = cut_length(prj, w.length);
-        let id = wire_id(prj, &HarnessWire { key: c.key, ..Default::default() });
+        let id = wire_id(prj, &HarnessWire { key, ..Default::default() });
         let none = String::new;
         let fields = vec![
             none(),

@@ -1,4 +1,5 @@
 use super::*;
+use crate::netlist::pin_designation;
 use crate::sample::demo_project;
 
 #[test]
