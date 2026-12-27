@@ -1,12 +1,12 @@
 use super::*;
-use crate::model::Page;
+use crate::model::{Page, PageKind};
 
 /// Pages with the function aspects `ids`, all with the page name `1`.
 fn project(ids: &[&str]) -> Project {
     let mut prj = Project::default();
     prj.pages.clear();
-    for id in ids {
-        let mut page = Page::new("1", "");
+    for (i, id) in ids.iter().enumerate() {
+        let mut page = Page::new(i as u64 + 1, "1", "", PageKind::Schematic);
         page.function = id.to_string();
         prj.pages.push(page);
     }

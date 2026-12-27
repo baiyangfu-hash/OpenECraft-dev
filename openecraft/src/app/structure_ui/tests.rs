@@ -5,7 +5,7 @@ use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::model::Project;
 use openecraft_core::page_tree::Level;
-use openecraft_core::structure::{Dt, PageAspectKind, PageNumbers, WorkArea, PAGE_ASPECTS};
+use openecraft_core::structure::{Aspect, Dt, PageAspectKind, PageNumbers, WorkArea, PAGE_ASPECTS};
 
 /// The demo with the functions A1 and A2 on its first pages and the document kind EFS on the first, which no page
 /// aspect of the structures defines.
