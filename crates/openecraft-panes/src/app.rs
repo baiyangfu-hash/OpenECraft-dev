@@ -48,6 +48,7 @@ pub mod project_windows_ui;
 pub mod files;
 pub mod find_ui;
 pub mod help_pane;
+pub mod layout_panes;
 pub mod insert_center_ui;
 pub mod navigator;
 pub mod plc_pane;
@@ -68,6 +69,7 @@ pub mod wires_ui;
 pub mod compare_ui;
 pub mod import_preview_ui;
 pub mod library_items_ui;
+pub mod standards_ui;
 pub mod replay_ui;
 pub mod library_sync_ui;
 pub mod engineering;
@@ -95,6 +97,7 @@ pub mod tables_ui;
 pub mod pages_ui;
 pub mod page_dnd;
 pub mod sections_ui;
+pub mod working_sections_ui;
 pub mod potentials_ui;
 pub mod connection_classes_ui;
 pub mod projects_ui;
@@ -107,7 +110,10 @@ pub mod typed_text;
 pub mod simulation_ui;
 pub mod singleline_ui;
 pub mod remote_ui;
+#[cfg(test)]
+mod testkit;
 pub mod branches_ui;
+pub mod git_ui;
 pub mod requests_ui;
 pub mod review_ui;
 pub mod revisions_ui;
@@ -188,10 +194,14 @@ pub struct ShellState {
     pub xref_page: openecraft_core::model::XrefPage,
     /// Extend the schematic placement crosshair to the edges of the canvas.
     pub full_crosshair: bool,
+    /// Lengths and angles are shown and typed at the cursor (Edit › Coordinates › Dynamic input).
+    pub dynamic_input: bool,
     /// What switched-off options keep on the pages is hidden, not drawn faint (View › Switched-off options).
     pub hide_switched_off: bool,
     /// The dark theme draws the sheets white, as on paper (`openecraft_canvas::env::dark_sheets`).
     pub white_sheets: bool,
+    /// The DXF drawing of a symbol keeps its pictures to itself, without files beside it.
+    pub symbol_pictures_inside: bool,
     /// Cross-select mode: the schematic and the panel layout select the same.
     pub cross_select: bool,
     /// The functions of the selected device are drawn highlighted on every page (View ›
@@ -269,8 +279,10 @@ impl Default for ShellState {
             frame_stats: false,
             xref_page: openecraft_core::model::XrefPage::Full,
             full_crosshair: false,
+            dynamic_input: true,
             hide_switched_off: false,
             white_sheets: true,
+            symbol_pictures_inside: false,
             cross_select: false,
             highlight_device: true,
             double_click_other: false,

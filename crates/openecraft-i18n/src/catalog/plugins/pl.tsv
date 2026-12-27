@@ -10,6 +10,7 @@ A copper bar needs at least one segment	Szyna miedziana wymaga co najmniej jedne
 A mounting plane cannot be parallel to {}	Płaszczyzna montażowa nie może być równoległa do {}
 A new formula {} needs its formula	Nowa formuła {} wymaga podania formuły
 A new page type needs the built-in type it is based on: {}	Nowy typ strony wymaga wbudowanego typu, na którym się opiera: {}
+A numbering scheme needs segments, each with a key of its own and a step of 1 or more	Schemat numeracji wymaga segmentów, każdego z własnym kluczem i krokiem co najmniej 1
 A page type key is lower case letters, digits and _: {}	Klucz typu strony składa się z małych liter, cyfr i _: {}
 A page type that connects automatically must be analysed	Typ strony, który łączy automatycznie, musi być analizowany
 A pipe run keeps its corners: remove it and add it anew	Trasa rurociągu zachowuje swoje narożniki: usuń ją i dodaj ponownie
@@ -17,6 +18,7 @@ A report definition named {} exists already	Definicja raportu o nazwie {} już i
 A segment cannot be moved below itself	Segmentu nie można przenieść pod niego samego
 A segment needs two different nodes	Odcinek wymaga dwóch różnych węzłów
 A standard cannot hold {} yet: only {}	Norma nie może jeszcze zawierać {}: tylko {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Norma nie może zawierać {}: elementy tego rodzaju należą do instalacji lub do tego projektu, niezależnie od normy. Do normy mogą należeć tylko {}
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Definicja widoku jako JSON zamiast view, taka jak dla define_view; nie jest zapisywana
 A wire needs at least two points	Przewód wymaga co najmniej dwóch punktów
 A year without a file, made up of clear, partly cloudy and overcast days	Rok bez pliku, złożony z dni pogodnych, częściowo zachmurzonych i pochmurnych
@@ -193,6 +195,7 @@ Column {} is listed twice	Kolumna {} jest podana dwa razy
 Columns of the pattern	Kolumny wzoru
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Kolumny na stronę (page), kontynuowane w projekcie (project) lub na stronach tej samej struktury (klucz aspektu: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Kolumny, rozdzielone przecinkami: Material, Category, Text, Count, Enclosure, Group, No
+Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Schemat porównania dla projektu bez wspólnej historii: obiekty są łączone według jego kluczy dopasowania, a nie według ID (standard: schemat dostarczony)
 Conductive frame that needs equipotential bonding	Rama przewodząca wymagająca połączeń wyrównawczych
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfiguracja obudowy dla konfiguratora producenta obudów: system, rozmiar, komponenty, akcesoria i obróbka
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Warunek konfiguratora, np. HEATER=yes (puste: przełączana ręcznie)
@@ -450,7 +453,6 @@ Generates a report as table	Generuje raport w postaci tabeli
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Generuje schemat jednokreskowy urządzeń mocy schematu elektrycznego, które jeszcze go nie mają, na nowej stronie przeglądowej za wskazaną stroną
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Generuje program CNC powierzchni dla jej maszyny (ISO G-code, Heidenhain, kod wykrawania lub CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Generuje schemat wielokreskowy (symbole mocy, przewody, cewki styczników) dla symboli jednokreskowych strony na nowej stronie za nią
-Generates the pages of the report blocks again (replacing the pages they generated before)	Ponownie generuje strony bloków raportów (zastępując wcześniej wygenerowane strony)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Generuje ponownie strony bloków raportów na poziomie struktury i poniżej; pozostałe bloki i stałe strony pozostają bez zmian
 Generates the program of the busbar machine: cuts, punched holes and bends	Generuje program maszyny do obróbki szyn: cięcia, wykrawane otwory i gięcia
 Give a device tag or a part number	Podaj oznaczenie urządzenia lub numer części
@@ -470,6 +472,7 @@ Gives a building a lightning protection system or changes it: its class, the num
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	Nadaje stronie typ oparty na wbudowanym typie jej rodzaju; typ graficzny jest odrzucany dla strony z funkcjami
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Nadaje artykułowi projektu rozsył światła jego producenta z tekstu pliku EULUMDAT (.ldt) lub IES (.ies) albo go odbiera; obliczenia oświetlenia używają go dla każdej oprawy z tym artykułem
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Nadaje oknu w ścianie lub oknu dachowemu – albo każdemu oknu pomieszczenia – osłonę dla światła dziennego w danym momencie albo zmienia tę, którą ma: tkaninę z udziałem światła, który przepuszcza, i udziałem stanowiącym otwory, albo lamele z ich szerokością, odstępem, nachyleniem i współczynnikiem odbicia, oraz to, jak nisko jest opuszczona. Nowa osłona jest całkowicie opuszczona. Część okna, którą zakrywa osłona, przepuszcza słońce i niebo tylko tak, jak robi to osłona, i rozprasza do pomieszczenia resztę tego, co osłona przepuszcza; współczynnik światła dziennego jest obliczany bez osłon
+Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme	Nadaje numerom elementów symboli lub definicji funkcji projektu schemat numeracji projektu, element biblioteki, zamiast dostarczonego; z remove znów obowiązuje dostarczony. Nie zmienia żadnego numeru: odpowiedź podaje elementy, których numer nie pasuje do schematu
 Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Nadaje działce rok pogodowy dla światła dziennego pomieszczeń w ciągu roku (calculate_daylight_year): tekst pliku pogodowego (EPW) z promieniowaniem słońca i nieba w każdej z 8760 godzin roku albo, gdy nie ma pod ręką pliku dla danego miejsca, rok złożony z dni pogodnych, częściowo zachmurzonych i pochmurnych dla danej szerokości i długości geograficznej, który nie jest pogodą żadnego miejsca. Natężenie oświetlenia, które osiąga połowa godzin dziennych w roku, staje się wartością działki (set_daylight). Podaje światło dzienne działki z miejscem roku, jego godzinami nasłonecznienia i tym, co wysyła na płaszczyznę na gruncie
 Greatest distance of the conductor holders, mm (default 1000)	Największy odstęp uchwytów przewodu, mm (domyślnie 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	Największy odstęp haków dachowych wzdłuż szyny (pole naziemne: słupów wzdłuż stołu) w mm
@@ -556,6 +559,10 @@ Invalid title block elements: {}	Nieprawidłowe elementy tabliczki rysunkowej: {
 Invalid value for {}: {}	Nieprawidłowa wartość dla {}: {}
 Invalid view definition: {}	Nieprawidłowa definicja widoku: {}
 It goes back by itself while nothing moves it forward	Wraca samoczynnie, dopóki nic nie porusza go do przodu
+It runs in a sandbox without files and network and does not see the project	Działa w izolowanym środowisku bez plików i sieci i nie widzi projektu
+It runs in a sandbox without files and network: it can read and change the open project	Działa w izolowanym środowisku bez plików i sieci: może odczytywać i zmieniać otwarty projekt
+It runs in a sandbox without files and network: it can read the open project	Działa w izolowanym środowisku bez plików i sieci: może odczytywać otwarty projekt
+It runs with your rights: it can read, change and send all files you have access to	Działa z Twoimi uprawnieniami: może odczytywać, zmieniać i wysyłać wszystkie pliki, do których masz dostęp
 Item id	Identyfikator elementu
 Item id of the frame	Identyfikator elementu ramki
 Item id of the function it shows; 0: a function of its own	Id elementu funkcji, którą pokazuje; 0: własna funkcja
@@ -566,6 +573,7 @@ Item ids	Identyfikatory elementów
 Item numbers	Numery elementów
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Element {} znajduje się w zabudowie szafy: zmień go za pomocą set_panel_item lub place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Elementy rysowane jako zaznaczone, które pokazuje centre_view (w edytorze: domyślnie zaznaczenie)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Elementy tych rodzajów należą do instalacji lub do tego projektu, niezależnie od normy: zmiana listy nie może zmieniać części, połączeń ani danych
 Its name	Jego nazwa
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Połącz z urządzeniem o nowym oznaczeniu, jeśli istnieje: funkcje, artykuły i dane przechodzą do niego (domyślnie wyłączone)
 Jumper number	Numer mostka
@@ -577,7 +585,7 @@ Key figures of the project and a list of its device tags	Wskaźniki projektu i l
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Wskaźniki projektu: strony, symbole, przewody, urządzenia, artykuły, kable i wyniki kontroli
 Key of a project symbol (list_symbols)	Klucz symbolu projektu (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Klucz wbudowanego typu, którego strony mogą go przyjąć (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Klucz elementu: jego nazwa; project dla tabeli stylów wydruku; klucz symbolu
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme	Klucz elementu: jego nazwa; project dla tabeli stylów wydruku; klucz symbolu; nazwa raportu dla jego formularza, <report>/<scheme> dla wzorca raportu, numerowany rodzaj dla schematu numeracji
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Klucz poprowadzonego elementu: oznaczenie kabla, hose:od|do węża, od|do przewodu
 Key of the type	Klucz typu
 Key of the type (list_page_types)	Klucz typu (list_page_types)
@@ -588,7 +596,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Lista połączeń KiCad płytki (zawartość pliku .net)
 KiCad symbol library: the content of a .kicad_sym	Biblioteka symboli KiCad (zawartość pliku .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Rodzaj mebla: desk, shelf, partition lub machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Rodzaj elementu biblioteki, który może zawierać norma: plot_frame, macro, page_template, plot_style_table lub symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Rodzaj elementu biblioteki, który może zawierać norma, tak jak podaje go can_hold polecenia list_standards: np. plot_frame, title_block lub symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Rodzaj elementu biblioteki tak, jak nazywa go list_numbering_schemes, np. symbol, function_definition, part, plot_frame (numery makr pliku biblioteki makr: list_macros)
 Kind: machining, punching or busbar	Rodzaj: machining, punching lub busbar
 Known length of the cable in m (taken instead of the 3D route)	Znana długość kabla w m (używana zamiast trasy 3D)
@@ -667,7 +675,7 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Wyświetla wiersze tekstów projektu bez tłumaczenia dla każdego języka docelowego wraz z miejscami ich użycia
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Wyświetla płaszczyzny montażowe szaf z ich powierzchniami, blachami i kołkami dystansowymi
 Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Wyświetla punkty montażowe szyn obudowy i punkty chwytu jej urządzeń z ich położeniem na płaszczyźnie oraz parę, którą zamontowano każde urządzenie
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Wyświetla schematy numeracji elementów biblioteki: rodzaj, segmenty i poziomy drzewa
+Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Wyświetla schematy numeracji elementów biblioteki: rodzaj, segmenty, poziomy drzewa i normę otwartego projektu, z której pochodzi schemat (general: własny projektu, null: dostarczony)
 Lists the page templates (built-in and the project's own)	Wyświetla listę szablonów stron (wbudowanych i własnych projektu)
 Lists the page types: the built-in ones and those of the project, with their flags	Wyświetla typy stron: wbudowane i projektu, z ich flagami
 Lists the pages of the project	Wyświetla listę stron projektu
@@ -681,8 +689,6 @@ Lists the properties of an object with their values and where they come from	Wy�
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Wyświetla listę definicji właściwości (wbudowanych i zdefiniowanych przez użytkownika) z klasą obiektu, grupą, typem i jednostką
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Wyświetla rysunki referencyjne (DXF / DWG innych branż) stron i poziomów wraz z ich położeniem i warstwami
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Wyświetla obszary strony (lub wszystkich stron) z ich obrysem, tym, co nadają, i urządzeniami, które to przejmują
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Wyświetla bloki raportów jako drzewo według poziomu struktury (funkcja, potem lokalizacja) z ich stronami; stałe strony z innego projektu są oznaczone jako zamrożone
-Lists the report blocks with their report, scheme, groups and generated pages	Wyświetla listę bloków raportów z ich raportem, wzorcem, grupami i wygenerowanymi stronami
 Lists the report definitions stored in the project	Wyświetla definicje raportów zapisane w projekcie
 Lists the report schemes (named report forms) with their settings	Wyświetla listę wzorców raportów (nazwanych formularzy raportów) z ich ustawieniami
 Lists the reports (built-in and of plugins): name for report and title	Wyświetla listę raportów (wbudowanych i z wtyczek): nazwa dla report i tytuł
@@ -848,6 +854,7 @@ No built-in check is named {}: it applies to a check of a plugin of that name (l
 No built-in page type {}	Brak wbudowanego typu strony {}
 No bus system {}	Brak systemu magistrali {}
 No checkpoint {}	Brak punktu kontrolnego {}
+No comparison scheme {}	Brak schematu porównania {}
 No connection class {}	Brak klasy połączenia {}
 No connection point {} on this page	Brak punktu połączenia {} na tej stronie
 No connection symbol with id {}	Brak symbolu połączenia o id {}
@@ -1067,6 +1074,7 @@ Plot frame (list_frames); empty = the project default	Ramka rysunku (list_frames
 Plot frames, title blocks and page templates of the project	Ramki rysunku, tabliczki rysunkowe i szablony stron projektu
 Plug tag, e.g. -X10	Oznaczenie wtyku, np. -X10
 Plugin id '{}' is not snake_case	Identyfikator wtyczki '{}' nie jest w formacie snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Wtyczka {} jest programem: z pliku wczytywane są tylko wtyczki WASM
 Plugin {} is loaded twice	Wtyczka {} jest załadowana dwukrotnie
 Plugin {} needs a newer OpenECraft (API {})	Wtyczka {} wymaga nowszej wersji OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Wtyczka {}: polecenie {} nie potrzebuje projektu, ale może go zmienić; bez projektu może działać tylko polecenie o efekcie read
@@ -1241,6 +1249,7 @@ Seconds for the whole way (default: 1)	Sekundy na całą drogę (domyślnie: 1)
 Segment name or id	Nazwa lub identyfikator odcinka
 Segment path, e.g. Plant/Area 1	Ścieżka segmentu, np. Plant/Area 1
 Segments not to use, comma separated	Odcinki, których nie należy używać, rozdzielone przecinkami
+Segments of the scheme: {}	Segmenty schematu: {}
 Selective up to this short-circuit current in kA (0: not given)	Selektywny do tego prądu zwarciowego w kA (0: nie podano)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selektywność i ochrona wsteczna par urządzeń z tabel producentów, według numeru artykułu; dodaje, zastępuje lub usuwa wpis
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Przenosi symbole, teksty, obrazy i kształty pod spód innych tego samego rodzaju
@@ -1433,6 +1442,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Tekst, gdy rewizja jest w przeglądzie lub została odrzucona
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Tekst; symbole zastępcze, takie jak {page} lub {prop:Name}, są wypełniane podczas rysowania
 The ID this computer has in the project, as its entry in the client table holds it	Identyfikator tego komputera w projekcie, taki jak w jego wpisie w tabeli klientów
+The archive has no {}	Archiwum nie zawiera {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Ramiona narożnika to jeden kierunek pionowy i jeden poziomy, np. down left, nie {}
 The cable definition line crosses no wire	Linia definicji kabla nie przecina żadnego przewodu
 The cable definition line has no length	Linia definicji kabla nie ma długości
@@ -1467,6 +1477,7 @@ The items would leave the page	Elementy wyszłyby poza stronę
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Klucz elementu; przy odpinaniu także ID przypięcia, tak jak podaje je list_library_items
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Klucz projektu w rejestrze tego komputera, pod którym zapisywane są porzucone numery (domyślnie: projekt, do którego należy identyfikator komputera)
 The kind of the item, e.g. part, symbol or title_block	Rodzaj elementu, np. part, symbol lub title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Schemat oznaczania {} jest wybrany do eksportu oznaczeń: po tej zmianie nie miałaby go żadna norma projektu
 The length must not be negative	Długość nie może być ujemna
 The library items of the project with their IDs and content hashes	Elementy biblioteki projektu z ich identyfikatorami i skrótami zawartości
 The line of a crossing is vertical or horizontal, not {}	Linia skrzyżowania to vertical lub horizontal, nie {}
@@ -1493,13 +1504,18 @@ The program as Structured Text	Program jako tekst strukturalny
 The project has no check scheme {}, and it cannot be read as a file: {}	Projekt nie ma schematu kontroli {}, a nie można go odczytać jako pliku: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	Projekt nie ma kodów literowych: wybierz system lub ustaw kody klas
 The project has no library item {} of the kind {}	Projekt nie ma elementu biblioteki {} rodzaju {}
+The project has no numbering scheme of the kind {}	Projekt nie ma schematu numeracji rodzaju {}
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Projekt bazy scalania jako JSON pliku projektu (brak: nic nie było wspólne)
 The project of the other side, as the JSON of a project file	Projekt drugiej strony jako JSON pliku projektu
 The reference drawing {} has no layer {}	Rysunek referencyjny {} nie ma warstwy {}
 The reference point of the plot has no latitude and longitude: give both	Punkt odniesienia działki nie ma szerokości ani długości geograficznej: podaj obie
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Obszary zawierające punkt lub symbol, najbardziej wewnętrzny najpierw, i obowiązująca tam struktura
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Tabeli zamian {} używa format {}: po tej zmianie nie miałaby jej żadna norma projektu
+The report definition {} is used by {}: after this change no standard of the project would have it	Definicji raportu {} używają {}: po tej zmianie nie miałaby jej żadna norma projektu
+The report scheme {} is used by {}: after this change no standard of the project would have it	Wzorca raportu {} używają {}: po tej zmianie nie miałaby go żadna norma projektu
 The rotation must be 0, 90, 180 or 270	Obrót musi wynosić 0, 90, 180 lub 270
 The scheme names columns the report does not have: {}	Wzorzec wymienia kolumny, których raport nie ma: {}
+The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmenty w kolejności: obiekty z kluczem key (segment points jest porównywany z punktami przyłączeniowymi elementu), wyświetlaną nazwą name (domyślnie: dostarczonego segmentu o tym kluczu) i krokiem step nowych numerów (domyślnie 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Udział światła dziennego, który zabrudzenie pozostawia na szybie okien, powyżej 0 do 1 (domyślnie 0,9)
 The share of the wire's length must be from 0 to 1	Udział długości przewodu musi wynosić od 0 do 1
 The standard to copy it from (default: the one it resolves from)	Norma, z której kopiować (domyślnie: ta, z której jest rozwiązywany)
@@ -1512,6 +1528,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Linia
 The text height must be at least 0.5 mm	Wysokość tekstu musi wynosić co najmniej 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Tekst wpisany w każde pole widoku, według nazwy pola, np. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Czas ruchu musi mieścić się w zakresie od 0,01 do 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Tabliczka rysunkowa {} jest używana przez strony {}: po tej zmianie żadna norma projektu by jej nie miała
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Dwa ramiona narożnika, pionowe i poziome, np. down left (domyślnie: według przewodów w tym miejscu, inaczej down right)
 The value must be a number	Wartość musi być liczbą
 The value of the input {} must be a text	Wartość pola {} musi być tekstem

@@ -429,6 +429,18 @@ fenêtre agissent pour une page de la fenêtre principale et sont désactivés t
 page en cours est dans sa propre fenêtre ; là, utilisez le champ de coordonnées de la
 barre d'état.
 
+**Saisie dynamique** (*Édition › Coordonnées › Saisie dynamique*, active tant qu’elle n’est pas
+désactivée) : pendant le tracé d’un fil ou d’une forme, sa longueur et son angle, sa taille, son
+rayon ou l’angle d’un arc sont affichés à côté du curseur. Un nombre tapé sur la page y ouvre un
+champ, et l’aperçu suit la saisie. La mesure part du point d’où le fil ou la forme continue : `50`
+vaut 50 mm vers le curseur (un fil suit l’axe), `50<30` 50 mm à 30 degrés, `<30` à 30 degrés
+aussi loin que le curseur, `40 20` 40 mm vers la droite et 20 mm vers le bas. Pour un rectangle,
+une ellipse ou un cadre, `40 20` est sa largeur et sa hauteur vers le curseur ; pour la fin d’un
+arc, `90` est l’angle parcouru. `@dx dy` et `!x y` sont ceux de la fenêtre des coordonnées, comme
+toute saisie avant le premier point. Tab passe à la seconde valeur, Entrée place le point, Échap
+ou un clic sur la page ferme le champ et garde la forme. Un caractère qui est la touche d’une
+commande reste à cette commande.
+
 **Curseur clavier** (*Édition › Coordonnées › Curseur clavier*, F9) : un point de la page
 que les touches déplacent, dessiné comme un carré à quatre branches, distinct du
 réticule du pointeur. Les touches fléchées le déplacent de l'incrément. Tant que quelque
@@ -463,8 +475,9 @@ cartouches, Insertion › Texte spécial) sont remplis quand la page est dessin�
 **texte de fonction de chemin** (Insertion › Texte de fonction de chemin) est le texte de
 fonction de toutes les fonctions de sa colonne qui n'en ont pas en propre ; la liste des
 appareils, les plans de bornes, de connecteurs et de l'API l'utilisent. Les textes
-tournent avec une sélection pivotée ; l'import DXF / DWG conserve la rotation et
-l'alignement des textes. Ligne de commande /
+tournent avec une sélection pivotée ; l'import DXF / DWG conserve la rotation,
+l'alignement et le facteur de largeur des textes. Les textes d'un symbole ont eux aussi un
+facteur de largeur, réglé dans les propriétés de l'éditeur de symboles. Ligne de commande /
 MCP : `add_text`, `update_text`.
 
 ## Graphiques de schéma

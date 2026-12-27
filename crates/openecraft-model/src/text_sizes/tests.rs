@@ -43,12 +43,13 @@ fn every_kind() -> Project {
     prj.model_options.options.push(ModelOption::default());
     prj.model_options.hold(vec![parked(Item::Page(Box::new(parked_page))), parked(Item::Text(TextItem::default())), parked(Item::Symbol(Box::new(SymbolInst { props: vec![PlacedProp::default()], ..Default::default() }))), parked(Item::Wire(Box::new(Wire { labels: vec![WireLabel::default()], ..Default::default() })))]);
     let block = PropertyBlock { rows: Vec::new(), pos: P::default(), step: P::default(), size: 1.0, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None };
-    let text = Prim::Text { pos: P::default(), text: "I>".into(), size: 1.0, anchor: Anchor::Left, angle: None, color: None };
+    let text = Prim::Text { pos: P::default(), text: "I>".into(), size: 1.0, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     let field = Prim::Field { kind: FieldKind::Tag, pos: P::default(), size: 1.0, anchor: Anchor::Left, angle: None };
     prj.symbols.push(crate::symlib::UserSymbol { key: "own".into(), prims: vec![text.clone(), field, Prim::PropertyBlock(block)], ..Default::default() });
     prj.forms.title_blocks.push(Form { name: "TB".into(), items: vec![form_text()] });
     let layout = FormLayout { header: vec![form_text()], row: vec![form_text()], ..Default::default() };
     prj.forms.reports.insert(crate::model::ReportId::new("parts"), ReportForm { layout: Some(layout), ..Default::default() });
+    let of_standard = (prj.forms.reports.clone(), crate::model::forms::ReportScheme { name: "S".into(), kind: crate::model::ReportId::new("parts"), form: ReportForm::default() });
     prj.forms.schemes.push(crate::model::forms::ReportScheme { name: "S".into(), kind: crate::model::ReportId::new("parts"), form: ReportForm::default() });
     prj.forms.frames.push(crate::frame::PlotFrame { artwork: vec![text.clone()], ..Default::default() });
     prj.layers.push(crate::model::graphics::Layer::default());
@@ -66,7 +67,7 @@ fn every_kind() -> Project {
         contact_image: Some(ArrangedText::default()),
         ..Default::default()
     });
-    let lib = crate::model::standards::Library { plot_frame: vec![crate::frame::PlotFrame { artwork: vec![text.clone()], ..Default::default() }], page_template: vec![template], ..Default::default() };
+    let lib = crate::model::standards::Library { plot_frame: vec![crate::frame::PlotFrame { artwork: vec![text.clone()], ..Default::default() }], page_template: vec![template], title_block: vec![Form { name: "TB".into(), items: vec![form_text()] }], report_form: of_standard.0, report_scheme: vec![of_standard.1], ..Default::default() };
     prj.standards.libraries.insert("acme".into(), lib);
     each(&mut prj, &mut |s| *s = 2.0);
     if let Item::Text(t) = &mut prj.model_options.lost[0].item {
@@ -88,10 +89,10 @@ fn every_kind_of_text_size_is_visited() {
     // text, property, wire label; own symbol: text, field, property block; title block; report
     // form: size, header, row; scheme; frame; stamp; layer; page template: text, property, wire
     // label, symbol definition; placement scheme: entry, pin labels, contact image; standard:
-    // frame, page template (4); tag block of the page symbol; label of a panel item; text of the
+    // frame, page template (4), title block, report form (3), scheme; tag block of the page symbol; label of a panel item; text of the
     // floor plan of a room; name of a segment of the plant layout (the tag of a place left as
     // drawn is none); user defined text of the page symbol.
-    assert_eq!(sizes(&mut every_kind()).len(), 38);
+    assert_eq!(sizes(&mut every_kind()).len(), 43);
 }
 
 #[test]

@@ -198,6 +198,10 @@ fn copied_pages_keep_their_names_unless_taken_and_are_not_released() {
     assert_ne!(to.pages[1].name, name);
     assert!(to.pages[..2].iter().all(|pg| !pg.locked));
     assert_eq!(to.pages[..2].iter().map(|pg| pg.id).collect::<Vec<_>>(), r.pages);
+    // Only the copy that got a new number is marked, under the id it has here.
+    let marks: Vec<_> = to.numbering.given.iter().filter(|g| g.group == crate::allocation::PAGE).map(|g| (g.scope.clone(), g.value.clone())).collect();
+    assert_eq!(marks, [(to.pages[1].id.to_string(), to.pages[1].name.clone())]);
+    assert_ne!(to.pages[1].id, page);
 }
 
 #[test]
@@ -744,8 +748,9 @@ fn window_macro_boxes_and_open_line_ends_come_along_with_the_new_ids() {
     let (coil, wire) = (src.pages[0].symbols[0].id, src.pages[0].wires[0].id);
     let b = src.new_id();
     src.pages[0].macro_boxes.push(MacroBox { id: b, name: "Motor".into(), variant: "B".into(), items: vec![coil, u64::MAX], ..Default::default() });
-    src.pages[0].moved_lines.push(MovedLine { wire, at: p(60.0, 40.0) });
-    src.pages[0].moved_lines.push(MovedLine { wire: u64::MAX, at: p(0.0, 0.0) });
+    src.pages[0].moved_lines.push(MovedLine { wire, at: p(60.0, 40.0), symbol: coil, point: 2 });
+    src.pages[0].moved_lines.push(MovedLine { wire, at: p(60.0, 40.0), symbol: u64::MAX, point: 2 });
+    src.pages[0].moved_lines.push(MovedLine { wire: u64::MAX, at: p(0.0, 0.0), ..Default::default() });
     let mut to = Project::new_default();
     let r = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
     let pg = to.pages.iter().find(|p| p.id == r.pages[0]).unwrap();
@@ -754,7 +759,9 @@ fn window_macro_boxes_and_open_line_ends_come_along_with_the_new_ids() {
     assert_eq!((mb.name.as_str(), mb.variant.as_str()), ("Motor", "B"));
     assert_eq!(mb.items, [pg.symbols[0].id]);
     assert_ne!(mb.id, b);
-    assert_eq!(pg.moved_lines, [MovedLine { wire: pg.wires[0].id, at: p(60.0, 40.0) }]);
+    // The new ids of both; a symbol that is not on the page is no connection point of the copy.
+    let line = MovedLine { wire: pg.wires[0].id, at: p(60.0, 40.0), symbol: pg.symbols[0].id, point: 2 };
+    assert_eq!(pg.moved_lines, [line, MovedLine { symbol: 0, point: 0, ..line }]);
 }
 
 #[test]
@@ -1014,4 +1021,92 @@ fn copied_cables_get_new_row_ids_and_carry_the_connections_of_the_copies() {
     assert_eq!(copy.core_row("BK").and_then(|c| c.connection), None, "an end not copied frees the core");
     assert_eq!(copy.shields[0].cores, vec![copy.core_row("BN").unwrap().id]);
     assert!(prj.cable("-W1").unwrap().core_of(key).is_some(), "the original keeps its connection");
+}
+
+#[test]
+fn the_rows_of_a_frozen_report_page_lead_nowhere_in_another_project() {
+    use crate::model::report_blocks::{PageTable, ReportPart};
+    let mut src = demo_project();
+    let (first, id) = (src.pages[0].id, src.new_id());
+    let mut page = Page::new(id, "R", "", PageKind::Report(ReportKind::DeviceList.into()));
+    let table = PageTable { rows: vec![vec!["-K1".into()]], links: vec![Some([first, 0])], ..Default::default() };
+    page.report = Some(ReportPart { block: "List".into(), held: true, frozen: Some(table), ..Default::default() });
+    src.pages.push(page);
+    let copy = |prj: &Project, id: u64| prj.pages.iter().find(|p| p.id == id).unwrap().report.clone().unwrap();
+    // The other project has a page of the same id.
+    let mut to = demo_project();
+    assert!(to.pages.iter().any(|p| p.id == first));
+    let r = copy_pages(&src, &[id], &mut to, 1).unwrap();
+    let part = copy(&to, r.pages[0]);
+    assert!(!part.held && part.block.is_empty() && part.frozen.is_some_and(|f| f.links.is_empty() && f.rows.len() == 1));
+    // In the same project the rows lead where they did.
+    let at = src.pages.len() - 1;
+    let r = duplicate_pages(&mut src, &[at], None).unwrap();
+    assert_eq!(copy(&src, r.pages[0]).frozen.unwrap().links, [Some([first, 0])]);
+}
+
+#[test]
+fn a_report_page_takes_the_definition_and_scheme_its_standards_find() {
+    use crate::model::forms::{ReportDef, ReportForm, ReportScheme};
+    use crate::model::report_blocks::ReportPart;
+    use crate::model::{PageKind, ReportId};
+    let (mut src, _) = source();
+    let kind = ReportId::new("own_list");
+    let scheme = |title: &str| ReportScheme { name: "Short".into(), kind, form: ReportForm { title: title.into(), ..Default::default() } };
+    let def = |title: &str| ReportDef { name: "own_list".into(), title: title.into(), ..Default::default() };
+    let id = src.new_id();
+    let mut page = Page::new(id, "R1", "Own", PageKind::Report(kind));
+    page.report = Some(ReportPart { scheme: "Short".into(), ..Default::default() });
+    src.pages.push(page);
+    (src.forms.schemes, src.forms.report_defs) = (vec![scheme("general")], vec![def("general")]);
+    let acme = src.standards.libraries.entry("acme".into()).or_default();
+    (acme.report_scheme, acme.report_definition) = (vec![scheme("acme")], vec![def("acme")]);
+    src.standards.order = vec!["acme".into()];
+    let mut to = target();
+    let r = copy_pages(&src, &[id], &mut to, 1).unwrap();
+    assert_eq!((r.schemes, r.report_defs), (vec!["Short".to_string()], vec!["own_list".to_string()]));
+    assert_eq!((&to.forms.schemes, &to.forms.report_defs), (&vec![scheme("acme")], &vec![def("acme")]));
+    // A target whose own standard has them gets no copies its standard would shadow.
+    let mut to = target();
+    let client = to.standards.libraries.entry("client".into()).or_default();
+    (client.report_scheme, client.report_definition) = (vec![scheme("client")], vec![def("client")]);
+    to.standards.order = vec!["client".into()];
+    let r = copy_pages(&src, &[id], &mut to, 1).unwrap();
+    assert!(r.schemes.is_empty() && r.report_defs.is_empty() && to.forms.schemes.is_empty() && to.forms.report_defs.is_empty());
+}
+
+#[test]
+fn a_title_block_is_copied_and_looked_for_through_the_standards() {
+    let (mut src, page) = source();
+    // The source draws the page with the block of its standard, not with General's.
+    let line = crate::forms::FormItem::line(p(0.0, 0.0), p(9.0, 0.0), 0.5);
+    let acme = Form { name: "Source block".into(), items: vec![line] };
+    src.standards.libraries.entry("acme".into()).or_default().title_block.push(acme.clone());
+    src.standards.order = vec!["acme".into()];
+    let mut to = target();
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert_eq!(r.title_blocks, ["Source block"]);
+    assert_eq!(to.forms.title_blocks, [acme]);
+    // A target whose own standard has one of the name gets no copy its standard would shadow.
+    let mut to = target();
+    to.standards.libraries.entry("client".into()).or_default().title_block.push(Form { name: "Source block".into(), items: Vec::new() });
+    to.standards.order = vec!["client".into()];
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert!(r.title_blocks.is_empty() && to.forms.title_blocks.is_empty());
+}
+
+#[test]
+fn objects_dragged_into_another_project_are_moved_by_as_much_on_the_grid() {
+    let (src, page) = source();
+    let sel: BTreeSet<u64> = src.pages.iter().find(|x| x.id == page).unwrap().symbols.iter().map(|s| s.id).collect();
+    let pos = |prj: &Project, ids: &BTreeSet<u64>| -> Vec<crate::geom::P> { prj.pages.iter().flat_map(|x| &x.symbols).filter(|s| ids.contains(&s.id)).map(|s| s.pos).collect() };
+    let mut to = target();
+    let onto = to.pages[0].id;
+    let r = copy_objects_by(&src, page, &sel, &mut to, onto, p(20.0, -12.0)).unwrap();
+    let (from, moved) = (pos(&src, &sel), pos(&to, &r.objects));
+    assert!(!from.is_empty() && from.len() == moved.len());
+    assert!(from.iter().zip(&moved).all(|(a, b)| (*a + p(20.0, -12.0)).same(*b)), "{from:?} {moved:?}");
+    assert!(takes_objects(&to.pages[0]).is_ok());
+    to.pages[0].locked = true;
+    assert_eq!(copy_objects_by(&src, page, &sel, &mut to, onto, p(0.0, 0.0)).unwrap_err(), takes_objects(&to.pages[0]).unwrap_err());
 }

@@ -10,6 +10,7 @@ mod engine_tables;
 mod graphics;
 mod history;
 mod identity;
+mod lists;
 mod model;
 mod model_device_ref;
 mod model_prop_rows;
@@ -39,7 +40,7 @@ mod working_copy;
 
 /// Makes what `prj` changed since the committed project one step of `h`: the typed ops of the change
 /// (`engine::diff`), as a front end does with a change it made on a copy.
-fn commit(h: &mut openecraft_core::history::History, prj: &openecraft_core::model::Project) -> bool {
+pub(crate) fn commit(h: &mut openecraft_core::history::History, prj: &openecraft_core::model::Project) -> bool {
     let ops = openecraft_core::engine::diff(h.committed(), prj).into_iter().map(openecraft_core::engine::Op::Typed).collect();
     h.track_ops(prj, ops, "")
 }
