@@ -546,6 +546,11 @@ mit einem Einfügepunkt, *Funktionen neben dem Plotrahmen* (`beside_the_frame`) 
 Querverweis nur mit ihrer Seite nennen kann. *Plotrahmen, Schriftfelder und Auswertungsschemata der Seiten*
 (`missing_forms`) warnt vor einer Seite, die etwas nennt, das das Projekt nicht hat, und *Bohrbilder der
 Artikel* (`drilling_patterns`) vor Bohrbildern ohne Namen oder mit einem Namen, der zweimal vorkommt.
+*Platzhalter und Spalten der Formulare* (`form_contents`) sieht in die Formulare selbst: Die Prüfung nennt
+die Platzhalter von Schriftfeldern, Plotrahmen, Stempel und gezeichneten Berichtsformularen, die durch nichts
+gefüllt werden, die Spalten, die ein Berichtsformular oder Schema nennt und die seine Auswertung nicht hat, und die
+Betriebsmittel und Kabel, deren eigenes Auswertungsschema keine Auswertung hat. Formulare von Auswertungen, die ein Plugin
+macht, werden nicht beurteilt.
 
 **Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, Schriftfelder,
 Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen, die Plotstiltabelle, globale
