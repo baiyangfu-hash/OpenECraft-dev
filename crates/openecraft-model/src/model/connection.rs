@@ -201,8 +201,7 @@ impl KeptPages {
         }
         let mut points = points_on(now);
         points.sort_by_key(|(line, _)| *line);
-        #[allow(deprecated)]
-        let numbered = now.wires.iter().any(|w| !w.number.is_empty());
+        let numbered = now.wires.iter().any(Wire::has_legacy_number);
         let wires = Arc::new(PageWires { points, sets_values: now.wires.iter().any(Wire::sets_values), numbered });
         kept[page] = Some((Arc::downgrade(now), wires.clone()));
         Some(wires)

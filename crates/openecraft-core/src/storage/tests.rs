@@ -576,6 +576,24 @@ fn default_objects() -> Project {
     prj
 }
 
+/// A file without the connection points of lines left by a move (roadmap 1.25) stays as it is, as a file and as a folder.
+#[test]
+fn a_line_left_by_a_move_writes_its_connection_point_only_when_it_has_one() {
+    let mut prj = default_objects();
+    let page = prj.pages.len() - 1;
+    let file = |prj: &Project| text(&split(prj).unwrap(), &format!("pages/{}.json", prj.pages[page].id));
+    assert!(!prj.to_json().contains("\"point\"") && !file(&prj).contains("\"point\""));
+    let before = prj.to_json();
+    assert_eq!(Project::from_json(&before).unwrap().to_json(), before);
+    let symbol = prj.pages[page].symbols[0].id;
+    let line = &mut prj.pages[page].moved_lines[0];
+    (line.symbol, line.point) = (symbol, 2);
+    let line = *line;
+    assert!(file(&prj).contains("\"point\": 2"));
+    assert_eq!(Project::from_json(&prj.to_json()).unwrap().pages[page].moved_lines, [line]);
+    assert_eq!(join(&split(&prj).unwrap()).unwrap().0.pages[page].moved_lines, [line]);
+}
+
 #[test]
 fn default_objects_write_only_their_keys() {
     let prj = default_objects();
@@ -1536,6 +1554,25 @@ fn the_device_files_of_a_benchmark_project_are_one_per_16_devices() {
     let groups = files.keys().filter(|name| name.starts_with("data/devices/") && range_file(name)).count();
     assert!(devices > 1000 && row_files(&files).is_empty(), "{devices}");
     assert!(groups <= devices.div_ceil(GROUP as usize) * 5 / 4, "{devices} devices in {groups} group files");
+}
+
+/// The file count promised by roadmap 3.25: at most about 7,500 files besides graphics files, documents and models.
+#[test]
+fn a_project_of_2000_pages_and_80000_devices_has_at_most_7500_files() {
+    const DEVICES: usize = 80_000;
+    let mut prj = crate::sample::bench_project(2000, crate::sample::BENCH_SEED);
+    // The pages of the benchmark project place fewer: the others are in the project and not placed yet.
+    let row = prj.devices.values().next().unwrap().clone();
+    for n in prj.devices.len()..DEVICES {
+        prj.devices.insert(format!("-ZZ{n}"), row.clone());
+    }
+    let prj = prj.complete().into_owned();
+    assert_eq!((prj.pages.len(), prj.devices.len()), (2000, DEVICES));
+    let files = split(&prj).unwrap();
+    let counted = files.keys().filter(|name| graphics::page_file(name).is_none() && !name.starts_with("documents/") && !name.starts_with("models/")).count();
+    let devices = files.keys().filter(|name| name.starts_with("data/devices/")).count();
+    println!("{counted} files, {devices} of them of devices");
+    assert!(counted <= 7500, "{counted} files, {devices} of them of devices");
 }
 
 /// Two branches of a project with a record of a plugin, which neither has the plugin for.

@@ -26,7 +26,7 @@ mod site;
 mod star_delta;
 mod workflow;
 
-pub use bench::{big_page_project, bench_project, layout_bench_project, structured_bench_project, BENCH_SEED, BENCH_SIZES, BIG_PAGE_ENTITIES, LAYOUT_BENCH_PAGES};
+pub use bench::{big_page_project, bench_project, layout_bench_project, scale_project, structured_bench_project, BENCH_SEED, BENCH_SIZES, BIG_PAGE_ENTITIES, LAYOUT_BENCH_PAGES};
 
 /// An example project of the gallery.
 pub struct Example {
@@ -182,8 +182,8 @@ fn synced(mut prj: Project) -> Project {
     prj.sync_device_ids();
     // The values the builders wrote into the maps are rows, as a file read keeps them.
     prj.move_values_to_rows();
-    // The cores of the wires are on the rows of their cables too, as an opened file has them (plan 2.29, PR 2).
-    crate::line::sync(&mut prj);
+    // The cores of the wires are on the rows of their cables, as an opened file has them (plan 2.29, PR 2 / 3b-2).
+    crate::line::migrate(&mut prj);
     // In the format it is written in: part references need the newest (roadmap 2.22).
     prj.format = prj.format.max(prj.file_format());
     prj
@@ -458,7 +458,7 @@ pub fn demo_project() -> Project {
     add_simulation(&mut prj);
     prj.sync_device_ids();
     prj.move_values_to_rows();
-    crate::line::sync(&mut prj);
+    crate::line::migrate(&mut prj);
     prj
 }
 
@@ -530,13 +530,13 @@ fn add_door_harness(prj: &mut Project) {
     let nl = crate::netlist::Netlist::build(prj, true);
     let open = crate::netlist::Netlist::build(prj, false);
     let door: Vec<&str> = DOOR_DEVICES.iter().map(|d| d.0).collect();
-    let ends: Vec<(String, String)> = crate::netlist::connections(prj, &nl, &open)
+    let keys: Vec<_> = crate::netlist::connections(prj, &nl, &open)
         .into_iter()
         .filter(|c| [c.a, c.b].iter().any(|p| door.contains(&prj.pages[p.page].symbols[p.sym].tag.as_str())))
-        .map(|c| (crate::netlist::pin_designation(prj, c.a), crate::netlist::pin_designation(prj, c.b)))
+        .map(|c| c.key)
         .collect();
-    for (a, b) in ends {
-        crate::harness::assign(prj, &a, &b, "-WH1");
+    for key in keys {
+        crate::harness::assign(prj, key, "-WH1");
     }
 }
 
@@ -558,7 +558,8 @@ fn add_motor_cable(prj: &mut Project, db: &PartsDb) {
     crate::parts::ensure_in_project(prj, db, "GEN.CBL-4G1.5");
     let page = prj.pages.iter().position(|p| p.name == "2").expect("page 2");
     let wires = prj.pages[page].wires.iter().filter(|w| w.a.y == 144.0 && w.b.y == 168.0).map(|w| w.id).collect();
-    crate::ops::assign_cores(prj, page, &wires, "-W1");
+    let cores = crate::ops::cores_for(prj, page, &wires, "-W1");
+    crate::line::put_cores(prj, &cores);
 }
 
 /// Enclosure +CAB1: cable duct frame, three mounting rails and the cabinet devices.

@@ -24,7 +24,8 @@ pub struct Counts {
     /// Walks of the whole project that sync the ids of the devices and structure levels (`Project::sync_device_ids`), as a
     /// commit counts them.
     pub ids_synced: usize,
-    /// Walks of the whole project that settle the references to devices and cables (`Project::settle_device_refs`).
+    /// Walks of the whole project that settle the references to devices and cables (`Project::settle_device_refs`), as a
+    /// step counts them.
     pub refs_settled: usize,
 }
 

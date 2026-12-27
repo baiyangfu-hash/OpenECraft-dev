@@ -62,7 +62,9 @@
 3D view in new window	Vedere 3D într-o fereastră nouă
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = încă nu este în schemă
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	Un desen DXF sau DWG ca grafică pe pagina deschisă, la scara aleasă
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Un DXF sau DWG al altei specialități sub desen: legat de fișierul său, păstrat ca o copie încorporată, plasat după originea sa
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	Un plugin WASM rulează fără acces la fișiere și la rețea. Se încarcă dintr-un fișier ZIP cu plugin.json și modulul său și este păstrat pentru sesiunile următoare.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	O placă proiectată în KiCad ca o casetă de dispozitiv cu un punct de conexiune pentru fiecare pin al conectorilor săi, pe baza listei sale de conexiuni
 A box that shades the light and reflects it	Un paralelipiped care umbrește lumina și o reflectă
 A bug report takes along what the import knows about the file; the file itself is not sent.	Un raport de eroare include ceea ce importul știe despre fișier; fișierul în sine nu este trimis.
@@ -139,9 +141,11 @@ Accepted messages ({})	Mesaje acceptate ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Mesajele acceptate care nu mai sunt găsite dispar; celelalte mesaje rămân cum sunt
 Active	Activă
 Actuators on the door	Elemente de acționare pe ușă
+Add I/O point texts	Adaugă textele unui punct I/O
 Add a command	Adăugare comandă
 Add a level	Adăugați un nivel
 Add a spare terminal	Adăugați o bornă de rezervă
+Add a standard	Adaugă un standard
 Add a target language to translate the project texts.	Adăugați o limbă țintă pentru a traduce textele proiectului.
 Add an AI service	Adăugare serviciu IA
 Add control point	Adăugare punct de trecere
@@ -182,6 +186,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Adaugă articole noi și le actualizează pe cele existente în baza de date locală de articole
 Adds parts that only exist in the project to the database	Adaugă în baza de date articolele care există doar în proiect
 Adds the identifiers used on pages and in device tags	Adaugă identificatorii utilizați pe pagini și în identificatorii de dispozitiv
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Adaugă dispozitivele planificate ale macroului în segment; o etichetă pe care segmentul o are deja este omisă
 Adds the project files and archives of a folder and its subfolders	Adaugă fișierele de proiect și arhivele unui folder și ale subfolderelor sale
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Adaugă spațiile de lucru dintr-un fișier exportat pe acest calculator sau pe altul; un nume folosit primește un număr
 Adds up the prices per currency in the total row below the last row of the report	Adună prețurile pe monedă în rândul de total de sub ultimul rând al raportului
@@ -238,6 +243,7 @@ An archive (.oecz) is a ZIP file with the project, a manifest and the embedded d
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	O estimare pentru dimensionarea ventilatoarelor și a unităților de răcire (bilanț termic liniar), nu verificarea încălzirii conform IEC 61439-1, 10.10
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	O intrare sau o ieșire rămâne așa cum este setată până când este eliberată, și cu un clic pe simbolul ei din pagină; o variabilă a programului este scrisă o singură dată.
 An interruption point can have its own in its property Cross reference text	Un punct de întrerupere poate avea propriul text în proprietatea Textul referinței încrucișate
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Un element este luat din primul standard care îl are, până la General. Trageți un standard pentru a reordona lista.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Un desen vechi ca grafică pe o pagină de schemă nouă (linii, arce, texte, blocuri)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Un editor CAE electric deschis, în spiritul EPLAN Electric P8.
 Another gesture for the same function	Încă un gest pentru aceeași funcție
@@ -271,6 +277,7 @@ Arrow at the end	Săgeată la sfârșit
 Arrow at the start	Săgeată la început
 As a click on the page: a switch changes over, a push button is pressed for a moment	Ca un clic în pagină: un comutator comută, un buton este apăsat scurt
 As defined by the check	Așa cum este definit de verificare
+As files beside the drawing	Ca fișiere lângă desen
 As in the project	Ca în proiect
 As set all year	Așa cum sunt setate, tot anul
 As set for the device	Conform dispozitivului
@@ -361,6 +368,7 @@ Boundary	Limită
 Boxes	Doze
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Capacitatea de rupere față de curentul de scurtcircuit la fiecare dispozitiv de protecție al rețelei, deconectarea la cel mai mic curent de defect la capătul circuitului său, rezistența la scurtcircuit a cablurilor și selectivitatea față de dispozitivul din amonte.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Punte: patru fire; conexiunea intră pe o latură și merge spre celelalte trei, întâi spre latura opusă
+Bring forward	Adu mai în față
 Bring to front	Adu în față
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Aduce ferestrele panourilor pe monitorul ferestrei principale (după deconectarea unui monitor)
 Build {}	Compilare {}
@@ -381,6 +389,8 @@ Busbar systems in the duct and rail totals	Sisteme de bare colectoare în totalu
 By placement: the end placed first	După plasare: capătul plasat primul
 By tag order: the end whose device tag comes first	După ordinea marcajelor: capătul al cărui marcaj de echipament vine primul
 Byte order mark	Marcaj de ordine a octeților (BOM)
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	Programele CAD afișează un chenar în locul imaginii, OpenECraft citește imaginea înapoi
+CAD programs show the pictures and can move them	Programele CAD afișează imaginile și le pot muta
 CCF	CCF
 CSV or Excel	CSV sau Excel
 CSV or JSON from another system; known numbers are updated	CSV sau JSON din alt sistem; numerele cunoscute se actualizează
@@ -409,6 +419,8 @@ Card	Card
 Cards without station: {}	Carduri fără stație: {}
 Cell temperatures of the strings	Temperaturile celulelor șirurilor
 Centre	Centru
+Centre on horizontal axis	Centrează pe axa orizontală
+Centre on vertical axis	Centrează pe axa verticală
 Chain: outgoing points to the next page, incoming points to the previous one	Lanț: punctele de ieșire spre pagina următoare, cele de intrare spre cea anterioară
 Change project properties of the selected projects	Modificarea proprietăților de proiect ale proiectelor selectate
 Change request	Cerere de modificare
@@ -462,6 +474,7 @@ Choices	Opțiuni de alegere
 Choices (separated by commas)	Opțiuni de alegere (separate prin virgule)
 Choose	Alegeți
 Choose a cabinet first: mounting planes divide its inside.	Alegeți mai întâi un dulap: planurile de montaj îi împart interiorul.
+Choose a fill first: a shape without a fill needs its outline	Alegeți mai întâi o umplere: o formă fără umplere are nevoie de contur
 Choose a model of the service	Alegeți un model al serviciului
 Choose a revision, a checkpoint or a project file to compare the project with.	Alegeți o revizie, un punct de control sau un fișier de proiect cu care să comparați proiectul.
 Choose a room first: floor-standing parts go on its floor.	Alegeți mai întâi o încăpere: articolele care stau pe pardoseală se pun pe pardoseala ei.
@@ -506,6 +519,7 @@ Click start and end point	Faceți clic pe punctul de start și pe cel final
 Click start and end point, then a point on the arc	Faceți clic pe punctul de început și pe cel final, apoi pe un punct de pe arc
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Faceți clic pe centrul, punctul de început și punctul de sfârșit al sectorului (în sens antiorar) · Esc sau clic dreapta pentru a termina
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Faceți clic pe vârfuri; dublu clic, Enter sau clic dreapta încheie linia, un clic pe primul punct o închide
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Faceți clic pe vârfuri; dublu clic, Enter, clic dreapta sau un clic pe primul punct închide poligonul
 Click the corners of a machine or building, double-click to finish	Faceți clic pe colțurile unei mașini sau ale unei clădiri, dublu clic pentru a termina
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Faceți clic pe colțurile limitei terenului · clic pe primul, dublu clic sau Enter: închidere · Backspace: înapoi · Esc: oprire
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Faceți clic pe capetele pereților interiori; fiecare clic îl începe pe următorul, capetele de lângă un perete se lipesc de el. Esc, Enter sau un dublu clic încheie lanțul, încă un Esc instrumentul.
@@ -533,6 +547,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Faceți clic pe locul lui în planul de situație
 Click where the air-termination rods go on the roofs in the site plan	Faceți clic în planul de situație unde stau tijele de captare pe acoperișuri
 Click where the earth rods go in the site plan	Faceți clic în planul de situație unde se află electrozii verticali
+Click where the macro {} goes	Faceți clic unde trebuie să fie macroul {}
 Click where the middle of a freestanding PV array goes in the site plan	Faceți clic în planul de situație unde vine mijlocul unui câmp PV la sol
 Click where the middle of a freestanding PV array goes · Esc: stop	Faceți clic unde vine mijlocul unui câmp PV la sol · Esc: oprire
 Click where the reference point is	Faceți clic unde se află punctul de referință
@@ -548,10 +563,10 @@ Close door	Închidere ușă
 Close page tab	Închidere filă de pagină
 Close project	Închidere proiect
 Close shared project	Închidere proiect partajat
-Closed / filled	Închis / umplut
 Closed arrow	Săgeată închisă
 Closed curve	Curbă închisă
 Closed segment	Segment închis
+Closed shape	Formă închisă
 Closed {} on the project server	{} a fost închis pe serverul de proiecte
 Closes OpenECraft, installs the downloaded update and starts it again	Închide OpenECraft, instalează actualizarea descărcată și îl pornește din nou
 Closes the project, asking to save unsaved changes, and shows the welcome page	Închide proiectul, întreabă dacă se salvează modificările nesalvate și afișează pagina de start
@@ -597,7 +612,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Compartimente: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Identificator complet: {}\nAspectele care lipsesc aici se preiau de la pagină (=funcție +loc de montare) sau de la caseta de structură în care se află simbolul.
 Concrete base	Bază din beton
-Condition	Condiție
 Condition (OPTION=value & …)	Condiție (OPTION=valoare & …)
 Conductive frame	Cadru conductor
 Conflicts	Conflicte
@@ -642,6 +656,7 @@ Copies in rows and columns	Copii în rânduri și coloane
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Copiază paginile de raport ca pagini fixe într-un alt fișier de proiect; paginile transmise anterior din acest proiect sunt înlocuite
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Copiază spațiile de lucru salvate, le descrie, le exportă pe rând sau pune în locul lor un spațiu de lucru integrat
 Copies the selected projects into a folder, each stored as its original	Copiază proiectele selectate într-un dosar, fiecare stocat ca originalul său
+Copies the selection for the following I/O points of the card	Copiază selecția pentru următoarele puncte I/O ale cardului
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Copiază selecția paginii sau, fără selecție, pagina curentă într-un alt proiect deschis, cu ID-uri noi, desenată după standardul acelui proiect; selecția ajunge pe pagina afișată în fereastra celuilalt proiect (o pagină de schemă, de prezentare generală sau grafică), în același loc ca pe pagina sa; o pagină poate fi trasă și din lista de pagini pe fereastra celuilalt proiect. Necesită un al doilea proiect într-o fereastră proprie (Vizualizare › Ferestre › Deschide proiectul într-o fereastră nouă…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Copiază selecția de mai multe ori; dispozitivele primesc identificatori noi, bornele numere noi.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Copiază simbolurile pluginurilor în biblioteca proiectului, unde Centrul de inserare le oferă; proiectul le desenează apoi fără pluginuri
@@ -717,6 +732,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	Importul DWG nu a reușit: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importat ca pagina {}: {} elemente de desen, {} texte
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importat ca pagina {}: {} elemente de desen, {} texte (neimportate: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	Importul DXF nu a reușit: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importat ca pagina {}: {} elemente de desen, {} texte
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importat ca pagina {}: {} elemente de desen, {} texte (neimportate: {})
@@ -730,7 +746,6 @@ Daylight of the plot	Lumina naturală a terenului
 Daylight over the year	Lumina naturală pe parcursul anului
 Dead	Fără tensiune
 Decimals	Zecimale
-Default	Implicit
 Default ({})	Implicit ({})
 Default for new projects	Implicit pentru proiecte noi
 Default label	Etichetă implicită
@@ -747,9 +762,7 @@ Delete air-termination rod	Șterge tija de captare
 Delete cable (its wires are removed from it)	Ștergere cablu (conductoarele sale sunt eliminate din el)
 Delete comment	Ștergere comentariu
 Delete completely	Șterge complet
-Delete connection point	Ștergere punct de conexiune
 Delete earth electrode	Șterge priza de pământ
-Delete element	Ștergere element
 Delete enclosure	Ștergere carcasă
 Delete enclosure {} with everything placed in it?	Ștergeți carcasa {} cu tot ce este plasat în ea?
 Delete group	Ștergere grup
@@ -790,6 +803,7 @@ Depth in the floor	Adâncime în pardoseală
 Depth of its top below the ground	Adâncimea capătului superior sub teren
 Derive project definition	Derivare definiție de proiect
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Descrie o problemă cu o captură de ecran și detaliile tehnice și deschide-o ca issue nou pe GitHub
+Description {}	Descriere {}
 Descriptions	Descrieri
 Deselect	Deselectare
 Designation side	Latura denumirii
@@ -857,6 +871,7 @@ Distributed neutral	Neutru distribuit
 Diversity factor	Factor de simultaneitate
 Divider	Separator
 Do not look for updates	Nu căuta actualizări
+Do not trust	Nu acorda încredere
 Do the gesture…	Faceți gestul…
 Dock	Andocare
 Dock pane	Andochează panoul
@@ -1004,6 +1019,10 @@ Enter a user name: other users see it on your locks.	Introduceți un nume de uti
 Enter coordinates	Introduceți coordonate
 Enter coordinates…	Introduceți coordonate…
 Entry	Intrare
+Equal centre distances horizontally	Distanțe egale între centre pe orizontală
+Equal centre distances vertically	Distanțe egale între centre pe verticală
+Equal gaps horizontally	Spații egale pe orizontală
+Equal gaps vertically	Spații egale pe verticală
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Temperatura estimată a aerului în fața plăcii de montaj (puterea disipată a dispozitivelor, climat)
 Estimated from the luminous flux of its part	Estimat din fluxul luminos al articolului său
@@ -1012,6 +1031,7 @@ Every change of the assistant is an undo step of its own	Fiecare modificare a as
 Every command of the editor and of the plugins by name	Orice comandă a editorului și a pluginurilor, după nume
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Fiecare conexiune primește un singur număr pentru toate conductoarele sale; cele două părți ale unei borne sunt conexiuni separate.
 Every item of the scope that meets the conditions must meet the requirement.	Fiecare element din domeniu care îndeplinește condițiile trebuie să îndeplinească cerința.
+Every library item that can be judged is used.	Toate elementele de bibliotecă ce pot fi evaluate sunt folosite.
 Every project without a value of its own takes this one	Fiecare proiect fără valoare proprie o preia pe aceasta
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Fiecare pornire începe fără proiect: proiecte recente, proiectele demonstrative și exemplele și tutorialul
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Fiecare instrument este un panou: trageți fila lui lângă pagină, la navigatoare sau afară ca fereastră.
@@ -1077,8 +1097,11 @@ File of another system (connector)	Fișier al unui alt sistem (conector)
 File {}	Fișierul {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Fișiere ale altor sisteme (CSV, JSON, KiCad, FreeCAD)
 Fill	Completare
+Fill and stroke	Umplere și contur
+Fill:	Umplere:
 Filled	Umplut
 Filled arrow	Săgeată plină
+Filter by kind, key or standard	Filtrează după tip, cheie sau standard
 Filter…	Filtru…
 Find	Căutare
 Find a command	Căutare comandă
@@ -1086,15 +1109,18 @@ Find a command ({})	Căutare comandă ({})
 Find a command…	Căutare comandă…
 Find and replace in the whole project	Găsire și înlocuire în întregul proiect
 Find results	Rezultatele căutării
+Find unused library items	Caută elemente de bibliotecă nefolosite
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Găsește elementele Vault ale articolelor proiectului după numărul elementului sau proprietatea Part Number și afișează modificările ID-ului de articol, reviziei și stării ciclului de viață pentru examinare
 Find…	Găsire…
 Fine	Fină
 Finish a wire, polyline, polygon or wall	Terminarea unui fir, unei polilinii, unui poligon sau unui perete
 Finish or cancel the drawing, then back to selecting	Terminarea sau anularea desenului, apoi înapoi la selectare
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Modificările încheiate ale unui proiect deschis de pe serverul de proiecte sunt salvate acolo de la sine; o introducere în curs este salvată după ce se încheie. Blocările se păstrează. Salvare (Ctrl+S) salvează în continuare imediat.
+First of the list	Primul din listă
 First row	Primul rând
 First value	Prima valoare
 Fit all plastic covers	Montează toate capacele din plastic
+Fit into the drawing area	Încadrare în zona de desen
 Fit level	Ajustare nivel
 Fit page	Încadrare pagină
 Fits {}	Compatibil cu {}
@@ -1127,6 +1153,7 @@ Formula	Formulă
 Formulas	Formule
 Form…	Formular…
 Forward	Sens direct
+Found in	Găsit în
 Frame of all pages that do not choose one	Chenarul tuturor paginilor care nu își aleg unul propriu
 Free air	Pozare liberă
 Free air factor	Factor de pozare liberă
@@ -1159,7 +1186,6 @@ From – to	De la – până la
 From: {}	Din: {}
 Full screen	Ecran complet
 Fullest stretch	Porțiunea cea mai plină
-Function definitions	Definiții de funcție
 Function properties	Proprietăți funcție
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Textul de funcție al funcțiilor din această coloană care nu au unul propriu (listă de dispozitive, scheme de borne, de conectori și PLC)
 Function texts	Texte de funcție
@@ -1211,7 +1237,6 @@ Graphical form	Formular grafic
 Greatest distance of the conductor holders on the roof and on the walls	Distanța maximă a suporturilor de conductor pe acoperiș și pe pereți
 Greatest distance of the posts along a table	Cea mai mare distanță a stâlpilor de-a lungul unei mese
 Greatest distance of the roof hooks along a rail	Distanța maximă a cârligelor de acoperiș de-a lungul unei șine
-Grid	Grilă
 Grid north	Nordul rețelei
 Grid size	Dimensiunea grilei
 Grid size ({} mm)	Dimensiunea grilei ({} mm)
@@ -1289,6 +1314,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Cum este terminat conductorul la acest capăt; implicit cum s-a ales pentru punctul de conectare sau echipamentul său, altfel după setarea manșoanelor din amplasare
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Cât de groși sunt pereții exteriori ai încăperii: golurile ferestrelor ei au aceeași adâncime și ascund o parte din cer
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Cum sar firele peste firele pe care le încrucișează, cum sunt marcate joncțiunile în T, care capăt al unei conexiuni este sursa ei și dacă elementele mutate își retrasează conexiunile
+I/O points	Puncte I/O
 IP / bus address	Adresă IP / de magistrală
 ISO 639-1 language code	Cod de limbă ISO 639-1
 Identifiers	Identificatori
@@ -1344,6 +1370,7 @@ In development: not released yet	În dezvoltare: încă nelansată
 In emergency operation	În funcționare de siguranță
 In every section counting starts again after the section number (2.3.1).	În fiecare secțiune numărarea reîncepe după numărul secțiunii (2.3.1).
 In half of the hours	În jumătate din ore
+In one file with placeholders	Într-un singur fișier cu substituenți
 In review	În verificare
 In strip order; PE and other non-numeric terminals keep their designation	În ordinea din șir; PE și alte borne nenumerice își păstrează denumirea
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	În browser funcționează doar serviciile care permit cereri de la pagini web (Anthropic le permite; pentru Ollama setați OLLAMA_ORIGINS).
@@ -1367,6 +1394,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Inserare ca pagină de raport
 Insert center	Centru de inserare
 Insert edited subproject…	Inserare subproiect editat…
+Insert macro	Inserare macro
 Insert mounting layout page	Inserare pagină de plan de montaj
 Insert page	Inserare pagină
 Insert placeholder…	Inserare substituent…
@@ -1432,6 +1460,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	Modificări păstrate
 Kept in the settings file of the user and used by every project.	Păstrat în fișierul de setări al utilizatorului și folosit de fiecare proiect.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Păstrate în fișierul de setări al utilizatorului. Un proiect își poate stabili propriul număr de pași de anulare; numele și proiectele recente sunt setări ale acestui calculator.
+Kept plugins that do not load	Pluginuri păstrate care nu se încarcă
 Key tips of the ribbon	Tastele de acces ale panglicii
 Key: {}	Cheie: {}
 Keyboard cursor	Cursor de tastatură
@@ -1454,6 +1483,7 @@ Labeling scheme	Schemă de marcare
 Landscape	Vedere
 Large dot	Punct mare
 Larger texts and buttons for a touch screen at the workbench	Texte și butoane mai mari pentru un ecran tactil la banca de lucru
+Larger than the drawing area of the page ({} x {} mm)	Mai mare decât zona de desen a paginii ({} x {} mm)
 Largest	Cea mai mare
 Largest mesh	Cel mai mare ochi
 Last released revision	Ultima revizie eliberată
@@ -1521,9 +1551,11 @@ Linked file	Fișier legat
 Linked to this request	Legat de această cerere
 Links between buildings	Legături între clădiri
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Leagă electrovalvele de bobina cu același număr (-QM3 › -MB3) și copiază textele de funcție
+List for	Lista pentru
 List projects	Listare proiecte
 Listening on {}	Ascultă pe {}
 Live	Sub tensiune
+Load WASM plugin…	Încarcă plugin WASM…
 Load losses	Pierderi în sarcină
 Load models	Încarcă modelele
 Load preset	Încărcare presetare
@@ -1675,6 +1707,7 @@ Moves forward	Se mișcă înainte
 Moves to the top level as page {}	Trece la nivelul superior ca pagina {}
 Moves to {} as page {}	Trece în {} ca pagina {}
 Moving	Mutare
+Multi-line	Multifilar
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Simboluri de putere multifilare și conductoare pentru simbolurile monofilare ale paginii curente, pe o pagină nouă
 Multiple copy	Copiere multiplă
 Multiple copy…	Copiere multiplă…
@@ -1693,6 +1726,7 @@ Name the inspector in the report data first.	Indicați mai întâi inspectorul �
 Name, parameters, formulas and page conditions of the project as a template	Numele, parametrii, formulele și condițiile de pagină ale proiectului ca șablon
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Name; Data Type; Logical Address; Comment – pentru instrumentele de programare PLC
 Named copy of this form, for report blocks	Copie denumită a acestui formular, pentru blocuri de raport
+Names as its author	Indică drept autor
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nume: letter (litere de identificare), n (contor), page, column și row (unde este plasat dispozitivul), unite cu &; pad_digits(page, 2) scrie pagina 9 ca 09. Fără n, un al doilea dispozitiv în același loc primește .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nume: letter (litere de identificare), n (contor), page, column și row (unde se află funcția principală), unite cu &
 Navigators	Navigatoare
@@ -1750,6 +1784,7 @@ New scheme	Schemă nouă
 New section	Secțiune nouă
 New shaft	Puț nou
 New stair	Scară nouă
+New standard, e.g. acme	Standard nou, de ex. acme
 New sub-page	Subpagină nouă
 New subsection	Subsecțiune nouă
 New swing frame	Cadru rabatabil nou
@@ -1832,6 +1867,7 @@ No saved workspaces yet.	Încă nu există spații de lucru salvate.
 No segments yet: add one, or import a CSV / Excel file.	Încă nu există segmente: adăugați unul sau importați un fișier CSV / Excel.
 No segments yet: draw them in the plant layout.	Încă nu există segmente: desenați-le în planul de amplasare a instalației.
 No shortcut	Nicio comandă rapidă
+No signature	Fără semnătură
 No single-line symbols and no power devices in the schematic.	Nu există simboluri monofilare și nici dispozitive de putere în schemă.
 No stations: add one or use the automatic configuration.	Nu există stații: adăugați una sau folosiți configurarea automată.
 No string yet: the modules are not connected.	Încă niciun șir: modulele nu sunt conectate.
@@ -1875,6 +1911,7 @@ Not this time	Nu de data aceasta
 Not working	Nu funcționează
 Nothing exchanged yet.	Încă nu s-a schimbat nimic.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Încă nu s-a schimbat nimic. Acționați un dispozitiv sau faceți Alt+clic pe un conductor sau pe un simbol din pagină pentru a-i urmări tensiunea sau curentul.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nimic din proiect nu face referire la aceste elemente, dar sunt folosite manual sau înlocuiesc un element încorporat.
 Nothing is measured here	Aici nu se măsoară nimic
 Nothing left in this list.	Nu a mai rămas nimic în această listă.
 Nothing to show	Nimic de afișat
@@ -1882,6 +1919,7 @@ Nothing to show.	Nimic de afișat.
 Number contacts automatically (13/14, 21/22 …)	Numerotare automată a contactelor (13/14, 21/22 …)
 Number cores	Numerotare fire
 Number devices	Numerotare dispozitive
+Number of points	Numărul de puncte
 Number prefix	Prefix număr
 Number wires	Numerotare conductoare
 Number within the section if the target is in the same section	Număr în secțiune dacă ținta este în aceeași secțiune
@@ -1994,6 +2032,7 @@ Optional	Opțională
 Options	Opțiuni
 Orbit direction	Direcția de rotire
 Orbit the 3D view	Rotirea vederii 3D
+Order	Ordine
 Ordinary cable	Cablu obișnuit
 Origin	Origine
 Origin of the plant	Originea instalației
@@ -2119,8 +2158,10 @@ Pick a room in the lighting view first	Alegeți mai întâi o încăpere în viz
 Pick a room or a luminaire in the lighting view	Alegeți o încăpere sau un corp de iluminat în vizualizarea iluminatului
 Picks it in the lighting view	Îl alege în vizualizarea iluminatului
 Picture of	Imaginea din
+Pictures of the symbol	Imaginile simbolului
 Pie of a circle: centre, start point and end point	Sector de cerc: centru, punct de început și punct de sfârșit
 Pin to the top of the list	Fixare în partea de sus a listei
+Pin to {}	Fixează la {}
 Pin-out	Configurația pinilor
 Pinned at the project's revision	Fixat la revizia proiectului
 Pipe run	Traseu de conducte
@@ -2175,12 +2216,14 @@ Play	Redare
 Plot boundary	Limita terenului
 Plot boundary drawn: {} m²	Limita terenului desenată: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Limita terenului desenată: {} m²; în afara ei: {}
-Plot frames	Chenare
 Plot, {}	Teren, {}
 Plug in card	Inserare card
+Plugin	Plugin
 Plugin commands	Comenzi plugin
 Plugin panes	Panouri plugin
+Plugin {} loaded	Pluginul {} a fost încărcat
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Pluginurile adaugă comenzi, verificări, rapoarte și exporturi. Pluginurile externe sunt încărcate din folderele din variabila de mediu {} (câte un subfolder cu un plugin.json pentru fiecare plugin).
+Plugins of an earlier session	Pluginuri dintr-o sesiune anterioară
 Plus and minus leads from the modules to the inverter	Cablurile plus și minus de la module la invertor
 Point	Punct
 Point {}	Punctul {}
@@ -2188,7 +2231,6 @@ Points	Puncte
 Points of the centre line	Punctele axei
 Polygon	Poligon
 Polyline	Polilinie
-Polyline / rectangle	Polilinie / dreptunghi
 Port	Port
 Port A	Port A
 Port B	Port B
@@ -2334,6 +2376,7 @@ Release without saving	Eliberare fără salvare
 Release: lock all pages	Aprobare: blocare toate paginile
 Released on {}	Lansată pe {}
 Released page – read only	Pagină aprobată – doar în citire
+Released pages drawn otherwise now: {}	Pagini eliberate desenate altfel acum: {}
 Released pages in it keep their names	Paginile aprobate din ea își păstrează numele
 Released pages keep their name.	Paginile aprobate își păstrează numele.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Reviziile aprobate, punctele de control, comentariile, marcajele, aprobările și cererile de modificare ale originalului. Fără ele, copia începe ca proiect nou.
@@ -2368,8 +2411,10 @@ Remove unused entries	Eliminare intrări neutilizate
 Remove unused project parts	Eliminare articole neutilizate ale proiectului
 Remove {}	Elimină {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Eliminați {} din browser? Copia păstrată acolo este ștearsă împreună cu modificările făcute în ea; acțiunea nu poate fi anulată.
+Remove {} library items	Elimină {} elemente de bibliotecă
 Remove {} old marks	Eliminare {} marcaje vechi
 Removes the definitions no page or device uses	Elimină definițiile pe care nu le folosește nicio pagină și niciun dispozitiv
+Removes the list of this kind: its items are looked up in the project's list again	Elimină lista acestui tip: elementele lui sunt căutate din nou în lista proiectului
 Removes the mounting plane with everything mounted on it	Elimină planul de montaj cu tot ce este montat pe el
 Removes the option; its content stays in the project	Elimină opțiunea; conținutul său rămâne în proiect
 Removes the point	Elimină punctul
@@ -2390,6 +2435,7 @@ Renumber pages	Renumerotare pagini
 Renumber pages…	Renumerotare pagini…
 Reopen last project	Redeschide ultimul proiect
 Repair {} findings	Reparare {} constatări
+Repeat	Repetă
 Replace	Înlocuire
 Replace all	Înlocuire totală
 Replace part…	Înlocuire articol…
@@ -2418,10 +2464,11 @@ Report blocks start new pages for every value of this column	Blocurile de raport
 Report blocks updated: {} pages	Blocuri de raport actualizate: {} pagini
 Report blocks…	Blocuri de raport…
 Report designer	Designer de rapoarte
-Report forms	Formulare de raport
 Report name (page heading)	Numele raportului (titlul paginii)
 Report with all harness wires	Raport cu toate conductoarele cablajului
 Representation	Reprezentare
+Representation {} added to macro {}	Reprezentarea {} a fost adăugată la macroul {}
+Representation {} of macro {} replaced	Reprezentarea {} a macroului {} a fost înlocuită
 Requester	Solicitant
 Required in the surroundings	Necesar în zona înconjurătoare
 Reservation	Rezervare
@@ -2629,6 +2676,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Selectați un proiect din listă
 Select a report block.	Selectați un bloc de raport.
 Select a request.	Selectați o cerere.
+Select a segment in the pre-planning pane	Selectați un segment în panoul de preplanificare
 Select a segment.	Selectați un segment.
 Select a wire in the list or in the 3D view.	Selectați un conductor din listă sau din vederea 3D.
 Select all	Selectare totală
@@ -2649,6 +2697,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Semicerc
 Semicolon	Punct și virgulă
 Send	Trimite
+Send backward	Trimite mai în spate
 Send to back	Trimite în spate
 Separator	Separator
 Separator text	Text separator
@@ -2669,6 +2718,7 @@ Settings scheme	Schemă de setări
 Settings scheme (JSON)	Schemă de setări (JSON)
 Settings taken over: {}	Setări preluate: {}
 Settings…	Setări…
+Several windows lie under the pointer: click the one to drop the objects into and drag them again.	Sub indicator se află mai multe ferestre: faceți clic pe cea în care să plasați obiectele și trageți-le din nou.
 Several windows lie under the pointer: click the one to drop the page into and drag the page again.	Sub indicator se află mai multe ferestre: faceți clic pe cea în care să plasați pagina și trageți din nou pagina.
 Shade every second row	Umbrește fiecare al doilea rând
 Shafts	Puțuri
@@ -2763,6 +2813,8 @@ Sign out of Cloudflare Access	Deconectare de la Cloudflare Access
 Signed in to {} as {}	Conectat la {} ca {}
 Signed out of Cloudflare Access	Deconectat de la Cloudflare Access
 Signed out of Vault	Deconectat de la Vault
+Signed with a key that nobody here confirmed: {}	Semnat cu o cheie pe care nimeni de aici nu a confirmat-o: {}
+Signed with a trusted key: {}	Semnat cu o cheie de încredere: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Se autentifică cu Cloudflare Access în browser și salvează autentificarea pentru acest utilizator Windows; deconectarea o elimină.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulează circuitele proiectului: acționați butoanele și comutatoarele din pagină și observați conductoarele, lămpile și releele
 Simulation control	Controlul simulării
@@ -2818,6 +2870,7 @@ Standard form of the report	Formularul standard al raportului
 Standard size	Dimensiune standard
 Standard symbols	Simboluri standard
 Standard workspaces	Spații de lucru standard
+Standards of the project, first match first: {}	Standardele proiectului, prima potrivire prima: {}
 Standing	În picioare
 Standoff height	Înălțime distanțier
 Star a command in Plugin commands to pin it here	Marcați o comandă cu steaua în Comenzi plugin pentru a o fixa aici
@@ -2852,6 +2905,7 @@ Strip along the walls that is no part of the working plane	Fâșie de-a lungul p
 Strip on the rail	Șir pe șină
 Strip {} mm	Dezizolare {} mm
 Strips / plugs	Șiruri de borne / conectori
+Stroke:	Contur:
 Structure (IEC 81346)	Structură (IEC 81346)
 Structure (function / location)…	Structură (funcție / loc de montare)…
 Structure box	Casetă de structură
@@ -2907,25 +2961,29 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Sincronizare
 Synchronize function texts	Sincronizare texte de funcție
 Synchronize project parts from database	Sincronizare articole proiect din baza de date
-T Text	T Text
 T-connections	Joncțiuni în T
 Tab	Tabulator
 Table import failed: {}	Importul tabelului nu a reușit: {}
 Tablet mode	Mod tabletă
 Tag field	Câmp de identificator
 Tag placed by hand	Identificator plasat manual
+Take multi-line from the open page	Preia multifilarul din pagina deschisă
 Take off all plastic covers	Scoate toate capacele din plastic
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Scoate capacele din plastic ale tuturor câmpurilor din grilele de câmpuri ale fiecărei carcase: se văd cadrele, șinele și cablajul din spatele lor; din nou pentru a le monta pe toate
 Take out a subproject	Extragere subproiect
 Take out of the building	Scoateți din clădire
+Take out of the list (its items stay)	Scoate din listă (elementele lui rămân)
 Take out {} pages…	Extragere {} pagini…
 Take over again	Preluare din nou
 Take over cut lengths	Preluare lungimi de tăiere
 Take over selected ({})	Preluare selecție ({})
 Take over {} changes	Preluare {} modificări
 Take page out of its option	Scoaterea paginii din opțiunea sa
+Take pre-planning from the selected segment	Preia preplanificarea din segmentul selectat
 Take selection out of its option	Scoaterea selecției din opțiunea sa
+Take single-line from the open page	Preia monofilarul din pagina deschisă
 Take the acceptance back	Anulare acceptare
+Take the panel layout from the open mounting layout	Preia aranjamentul dulapului din planul de montaj deschis
 Take the room out of the building; it stays where it stands	Scoateți încăperea din clădire; rămâne unde se află
 Taken into the drawing: drawn faded	Preluat în desen: afișat estompat
 Takes over the layers of a settings scheme, e.g. exported from another project	Preia straturile dintr-o schemă de setări, de ex. exportată din alt proiect
@@ -3017,6 +3075,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Prima funcție principală și casetă de dispozitiv, nu o listă a tuturor; contactele auxiliare ale unei funcții principale sunt listate mereu
 The folder holds no project folder (.oecproj file).	Dosarul nu conține niciun dosar de proiect (fișier .oecproj).
 The folder holds several project folders: choose the folder of one of them.	Dosarul conține mai multe dosare de proiect: alegeți dosarul unuia dintre ele.
+The form comes from the standard {}: make a new scheme of it to change it	Formularul provine din standardul {}: creați din el o schemă nouă pentru a-l modifica
 The format changed while this dialog was open. Reopen it to edit the format.	Formatul s-a schimbat cât timp această fereastră era deschisă. Redeschideți-o pentru a edita formatul.
 The format is empty: add its first part.	Formatul este gol: adăugați prima lui parte.
 The glare rating of the luminaires at the seat where they glare most	Indicele de orbire al corpurilor de iluminat la locul unde orbesc cel mai tare
@@ -3026,6 +3085,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	Orele de utilizare cu jaluzelele așa cum sunt setate
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Iluminarea exterioară pe care o atinge jumătate din orele de zi ale unui an în acel loc; 0: necunoscută, încăperile cer factorul de lumină naturală al utilizării lor
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Iluminarea sub cerul liber și înnorat la care sunt afișate încăperile cu corpurile lor de iluminat și lumina naturală împreună
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Schema de import provine din standardul {}: dați-i alt nume pentru a o salva ca proprie proiectului
 The input reads its connection again, the output follows the program	Intrarea își citește din nou conexiunea, ieșirea urmează programul
 The installation file {} could not be read and switches nothing	Fișierul de instalare {} nu a putut fi citit și nu comută nimic
 The installation file {} has a value of update_check OpenECraft does not know: {}	Fișierul de instalare {} are o valoare a update_check pe care OpenECraft nu o cunoaște: {}
@@ -3033,6 +3093,7 @@ The installation file {} has settings OpenECraft does not know: {}	Fișierul de 
 The items are selected and moved together	Elementele se selectează și se mută împreună
 The items selected on the page go along with the request	Elementele selectate pe pagină însoțesc cererea
 The key {} cannot be written in a format.	Cheia {} nu poate fi scrisă într-un format.
+The labeling scheme comes from the standard {}: copy it to change it	Schema de marcare provine din standardul {}: copiați-o pentru a o modifica
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Ultima salvare a eșuat: {}. Modificările dvs. nu sunt salvate pe serverul de proiecte; salvarea automată încearcă din nou.
 The level whose rooms the lighting view shows, or all levels beside each other	Nivelul ale cărui încăperi le afișează vizualizarea iluminatului sau toate nivelurile unul lângă altul
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Nivelurile paginilor grupate după structură: navigator, marcaje PDF, cuprins și sortare. Fără niveluri, paginile sunt grupate după denumirea lor completă.
@@ -3075,6 +3136,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Proiectul deschis este o copie locală de recuperare. Modificările sale nu sunt salvate pe serverul de proiecte; înainte ca proiectul partajat să se deschidă, decideți dacă le salvați local sau le renunțați.
 The open project keeps its own number of undo steps: {}	Proiectul deschis are propriul număr de pași de anulare: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Simbolul deschis conține obiecte: importați desenul ca simbol nou sau îl adăugați la simbolul deschis?
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Standardele ordonate în care sunt căutate elementele de bibliotecă ale proiectului, listele tipurilor individuale și fiecare element cu standardul și fixarea lui
 The page belongs to a switched-off option – read only	Pagina aparține unei opțiuni dezactivate – doar citire
 The page has changed	Pagina s-a schimbat
 The page keeps this grid size; the other pages use yours	Pagina păstrează această dimensiune a grilei; celelalte pagini o folosesc pe a dumneavoastră
@@ -3105,6 +3167,8 @@ The plugin of the simulation is switched off	Pluginul simulării este dezactivat
 The plugin of this command is switched off	Pluginul acestei comenzi este dezactivat
 The plugin of wiring is switched off	Pluginul cablării este dezactivat
 The plugin {} is switched off	Pluginul {} este dezactivat
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Pluginurile păstrate din sesiunile anterioare nu au putut fi citite. Rămân așa cum sunt; pluginurile încărcate acum dintr-un fișier sunt doar pentru această sesiune.
+The plugins of the last session are still being read. Try again in a moment.	Pluginurile ultimei sesiuni sunt încă în curs de citire. Încercați din nou peste un moment.
 The point's coordinates in the coordinate reference system	Coordonatele punctului în sistemul de coordonate de referință
 The post; its accessories are the table beams, rails and clamps	Stâlpul; accesoriile lui sunt grinzile mesei, șinele și clemele
 The pre-planning plugin is switched off	Pluginul de preplanificare este dezactivat
@@ -3130,6 +3194,7 @@ The project of the last session is now kept in the browser's file system.	Proiec
 The project server does not answer: changes are not saved on it until the connection is back	Serverul de proiecte nu răspunde: modificările nu sunt salvate pe el până nu revine conexiunea
 The project server has confirmed no save of this session yet	Serverul de proiecte nu a confirmat încă nicio salvare a acestei sesiuni
 The project server {} could not open {}.	Serverul de proiecte {} nu a putut deschide {}.
+The project's list; a change here gives the kind a list of its own.	Lista proiectului; o modificare aici dă tipului o listă proprie.
 The project's own page templates as a file	Șabloanele de pagină proprii ale proiectului ca fișier
 The project's own title blocks	Cartușele proprii ale proiectului
 The project's own title blocks and report schemes	Cartușele și schemele de raport proprii ale proiectului
@@ -3142,6 +3207,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Raportul Totaluri canale și șine (bare) listează și barele sistemelor de bare colectoare
 The report as tables and report pages	Raportul ca tabele și pagini de raport
 The report block has changed	Blocul de raport s-a schimbat
+The report definition comes from the standard {}: give it another name to store it as the project's own	Definiția de raport provine din standardul {}: dați-i alt nume pentru a o salva ca proprie proiectului
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Panglica cu fila Fișier înlocuiește meniurile; Ctrl+Shift+P găsește orice comandă.
 The room has no window to the sky	Încăperea nu are nicio fereastră către cer
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Încăperea sau corpul de iluminat ales în vizualizarea iluminatului: utilizarea, iluminarea necesară, planul util și factorii de reflexie ai unei încăperi; locul, suspendarea, rotirea și lumina unui corp de iluminat
@@ -3152,6 +3218,7 @@ The second fault is checked at the line-to-earth voltage	Al doilea defect este v
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Dispozitivul selectat este evidențiat pe toate paginile: o bobină cu toate contactele sale, celelalte funcții ale dispozitivului
 The selected devices side by side on the selected rail, from its left end	Dispozitivele selectate unul lângă altul pe șina selectată, de la capătul ei stâng
 The selected symbol as DXF drawing	Simbolul selectat ca desen DXF
+The selection, or the whole page when nothing is selected	Selecția sau întreaga pagină când nu este selectat nimic
 The service answered with an error ({}): {}	Serviciul a răspuns cu o eroare ({}): {}
 The service answered with an error: {}	Serviciul a răspuns cu o eroare: {}
 The service cannot be reached: {}	Serviciul nu poate fi accesat: {}
@@ -3187,6 +3254,7 @@ The terminal parts name no end brackets or end plates (tech data End bracket, En
 The text has an error: correct it on the Text tab to edit its elements.	Textul are o eroare: corectați-o în fila Text pentru a-i edita elementele.
 The time on the clocks of the place: drag it through the day	Ora de pe ceasurile locului: trageți-o de-a lungul zilei
 The timing diagram follows this value now	Diagrama de timp urmărește acum această valoare
+The title block comes from the standard {}: copy it to change it	Cartușul provine din standardul {}: copiați-l pentru a-l modifica
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Indicele unificat de orbire (UGR) al corpurilor de iluminat la locul unde orbesc cel mai tare
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Indicele unificat de orbire (UGR) al corpurilor de iluminat pe care le vede observatorul, în stare nouă
 The update failed	Actualizarea a eșuat
@@ -3208,6 +3276,7 @@ There are several segments {}: rename one of them	Există mai multe segmente {}:
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Aceste opțiuni au fost copiate fără condiția lor de configurator, pe care ținta nu o are sau nu o îndeplinește: {}
 These settings are edited in their panes:	Aceste setări se editează în panourile lor:
 They stay and shine with the field; otherwise the field takes their place	Rămân și luminează împreună cu câmpul; altfel câmpul le ia locul
+They stay kept and are tried again at the next start.	Rămân păstrate și se încearcă din nou la următoarea pornire.
 Thickness	Grosime
 Thinner air needs more air flow	Aerul mai rarefiat necesită un debit de aer mai mare
 This format is saved when the property is saved in the property database.	Acest format este salvat când proprietatea este salvată în baza de date de proprietăți.
@@ -3216,6 +3285,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	Această pagină
 This page contains schematic content which is not evaluated on non-schematic pages.	Această pagină conține elemente de schemă care nu sunt evaluate pe paginile care nu sunt de schemă.
 This page in the simulated state (SVG)	Această pagină în starea simulată (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	Acest plugin nu este pornit înainte să permiteți. Ceea ce spune despre sine nu este dovedit.
 This project folder looks like a copy of {}. Give it a new project ID?	Acest dosar de proiect pare o copie a {}. Îi dați un ID de proiect nou?
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Acest proiect este subproiectul {} al {} (extras la {}). Salvați-l și inserați-l în proiectul principal când lucrul este terminat.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Acest proiect a fost creat înainte ca dimensiunile textelor să fie înălțimi ale majusculelor (ISO 3098): textele sale se tipăresc acum cu aproximativ 11 % mai mari. Ce se întâmplă cu dimensiunile textelor sale?
@@ -3235,11 +3305,11 @@ Timing diagram (SVG)	Diagramă de timp (SVG)
 Title	Titlu
 Title block by page type	Cartuș după tipul paginii
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Cartușul paginilor cu acest chenar care nu aleg unul, de ex. unul mai îngust pentru A4 portret
-Title blocks	Cartușe
 Title blocks, plot frames and page templates	Cartușe, chenare și șabloane de pagină
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Cartușe, scheme de rapoarte și chenare partajate de toate proiectele pe serverul de piese (Piese › Server de piese)
 Title or standard, e.g. VDE 0100-600	Titlu sau standard, de ex. VDE 0100-600
 To do	De făcut
+To the element selected first	Față de primul element selectat
 Toggle corner direction while drawing wires	Comutare direcție colț la desenarea conductoarelor
 Toggle routing around symbols (wire tool)	Comutare pozare în jurul simbolurilor (instrument conductor)
 Too bright	Prea luminos
@@ -3255,6 +3325,9 @@ Translate the project texts; documentation per language	Traducerea textelor proi
 Translate the values	Tradu valorile
 Translation	Traducere
 Transmittance	Factor de transmisie
+Trust and start	Acordă încredere și pornește
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Acordați-i încredere doar dacă știți cine l-a creat. Este apoi păstrat pentru sesiunile următoare; pentru altă versiune se întreabă din nou.
+Trust this plugin?	Aveți încredere în acest plugin?
 Try again	Reîncercare
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Rotire în jurul verticalei, în sens antiorar văzut de sus (90 °: fețele frontale sunt orientate spre dreapta)
 Turn along a vertical conductor	Rotește de-a lungul unui conductor vertical
@@ -3308,6 +3381,7 @@ Use as my default	Folosește ca implicit al meu
 Use as project default	Utilizare ca implicit pentru proiect
 Use for all pages	Utilizare pentru toate paginile
 Use key	Folosește cheia
+Use the project's list	Folosește lista proiectului
 Use the title bar of the system	Folosește bara de titlu a sistemului
 Used	Utilizat
 Used by {} pages	Utilizat de {} pagini
@@ -3345,7 +3419,6 @@ Vertical centres	Centrele verticale
 Vertical position	Poziție verticală
 Vertically	Vertical
 Via:	Prin:
-View	Vizualizare
 View back	Vizualizarea anterioară
 View buttons	Butoane de vizualizare
 View forward	Vizualizarea următoare
@@ -3356,6 +3429,7 @@ Voltage at maximum power	Tensiune la putere maximă
 Voltage drop: {} V ({} %)	Cădere de tensiune: {} V ({} %)
 Voltage: {} V AC	Tensiune: {} V AC
 Voltage: {} V DC	Tensiune: {} V DC
+WASM plugin (ZIP)	Plugin WASM (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84, scrisă în terenul exporturilor IFC
 Waiting for the model…	Se așteaptă modelul…
 Waiting for the server	Se așteaptă serverul
@@ -3375,6 +3449,7 @@ Welcome to OpenECraft	Bun venit în OpenECraft
 What is new	Noutăți
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Ce este selectat în amplasarea în tablou sau în vederea 3D, pe pagina sa din schemă: funcția principală a unui dispozitiv, conductoarele unei conexiuni, firele unui cablu
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Ce este selectat în schemă este selectat și în amplasarea în tablou și în vederea 3D, și invers: dispozitive, borne, conductoare și cabluri
+What it may do	Ce are voie să facă
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	La ce servesc dispozitivele sale (IEC 81346-2): le dă literele schemei proiectului și permite verificării să le compare identificatorii
 What should be checked or changed?	Ce trebuie verificat sau modificat?
 What the copy holds	Ce conține copia
@@ -3487,11 +3562,13 @@ Zoom in in the 3D view (held)	Mărire în vederea 3D (ținut apăsat)
 Zoom out in the 3D view (held)	Micșorare în vederea 3D (ținut apăsat)
 all	toate
 all cards	toate cardurile
+all kinds without a list of their own	toate tipurile fără listă proprie
 all lines	toate rândurile
 all, or e.g. -X*, -W1	toate, sau de ex. -X*, -W1
 all, or e.g. K, Q	toate sau de ex. K, Q
 along z	de-a lungul z
 always	întotdeauna
+always last	mereu ultimul
 any	oricât
 both ends	ambele capete
 built-in	integrat
@@ -3558,6 +3635,7 @@ no electrical data of the module	nu există date electrice ale modulului
 no rooms	nicio încăpere
 no valid levels	niciun nivel valid
 no wires	fără conductoare
+none (pinned to {})	niciunul (fixat la {})
 not defined	nedefinit
 not in the P&ID	nu este în P&ID
 not in the library	nu este în bibliotecă
@@ -3618,6 +3696,10 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (blocat de {})
 {} (no such device)	{} (aparat inexistent)
 {} (not placed in the layout)	{} (neplasat în amplasare)
+{} (own list)	{} (listă proprie)
+{} (pinned to {}, which does not have it)	{} (fixat la {}, care nu îl are)
+{} (pinned)	{} (fixat)
+{} (profile of the standard {})	{} (profil al standardului {})
 {} (project server, revision {})	{} (server de proiecte, revizia {})
 {} (revision {})	{} (revizia {})
 {} (standard {})	{} (standard {})
@@ -3635,6 +3717,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} addresses changed	{} adrese modificate
 {} air-termination rods	{} tije de captare
 {} already exists on the project server.	{} există deja pe serverul de proiecte.
+{} and the shipped symbols	{} și simbolurile livrate
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} nu sunt fișiere de proiect: plasați un fișier de proiect (.oec, .oecz) pentru a-l deschide; un dosar se deschide cu Fișier › Deschidere
 {} are not projects: drop a project file or folder to open one	{} nu sunt proiecte: plasați un fișier sau un dosar de proiect pentru a-l deschide
 {} at {}, {}	{} la {}, {}
@@ -3720,6 +3803,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is in the schematic: cable {} from {}	{} este în schemă: cablul {} de la {}
 {} is kept in the browser and saved with every change.	{} este păstrat în browser și salvat la fiecare modificare.
 {} is neither in the parts database nor on the parts server	{} nu se află nici în baza de date de articole, nici pe serverul de articole
+{} is no plugin that can be loaded.	{} nu este un plugin care poate fi încărcat.
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} nu este un fișier de proiect: plasați un fișier de proiect (.oec, .oecz) pentru a-l deschide; un dosar se deschide cu Fișier › Deschidere
 {} is not a project kept in the browser	{} nu este un proiect păstrat în browser
 {} is not a project: drop a project file or folder to open it	{} nu este un proiect: plasați un fișier sau un dosar de proiect pentru a-l deschide
@@ -3734,6 +3818,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	Elemente șterse: {}
 {} items selected	{} elemente selectate
 {} items, {} %	{} elemente, {} %
+{} library items removed	{} elemente de bibliotecă eliminate
 {} links created, {} function texts copied	{} legături create, {} texte de funcție copiate
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, un corp de iluminat de siguranță: stins cât timp există rețeaua
@@ -3814,6 +3899,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} rânduri de mese de {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	{} segmente create, {} dispozitive adăugate, {} actualizate
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	{} stații, {} sisteme de magistrală, {} carduri atribuite, {} adrese modificate, {} conexiuni, {} cabluri
+{} stay because their use cannot be judged	{} rămân deoarece folosirea lor nu poate fi evaluată
 {} stopped with an error: {}	{} s-a oprit cu o eroare: {}
 {} structure identifiers added	{} identificatori de structură adăugați
 {} symbols added, {} replaced	{} simboluri adăugate, {} înlocuite
@@ -3842,6 +3928,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	{} conductoare, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} trece prin punctele sale de trecere: {} mm
 {} {} of building {}	{} {} al clădirii {}
+{} {}: {} instead of {}	{} {}: {} în loc de {}
+{} {}: {} instead of {}, in the report blocks {}	{} {}: {} în loc de {}, în blocurile de raport {}
+{} {}: {} instead of {}, on the pages {}	{} {}: {} în loc de {}, pe paginile {}
 {} °C (max. {} °C)	{} °C (max. {} °C)
 {} °C (max.)	{} °C (max.)
 {} × {} = {}, {}	{} × {} = {}, {}
@@ -3873,10 +3962,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: {} sloturi, porturi {}
 {}: {} terminals renumbered	{}: {} borne renumerotate
 {}: {} wires, {} m wire in total	{}: {} conductoare, în total {} m de conductor
-— Line	— Linie
-• Connection point	• Punct de conexiune
-○ Circle	○ Cerc
-☐ Rect	☐ Dreptunghi
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Conflicte: modificate în proiect și în celălalt sistem de la ultimul export; conflictele bifate sunt suprascrise
 ⚠ conflict	⚠ conflict
 ✔ All items are mounted.	✔ Toate elementele sunt montate.
@@ -3894,7 +3979,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ Cod QR
 ➕ Rectangle	➕ Dreptunghi
 ➕ Text	➕ Text
-⬉ Select	⬉ Selectare
 🌐 Parts server	🌐 Server de articole
 📁 Project parts ({})	📁 Articole proiect ({})
 📊 Fluid netlist	📊 Listă de rețele de fluid

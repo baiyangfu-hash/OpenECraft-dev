@@ -38,6 +38,8 @@ pub struct Loaded {
     pub origin: Origin,
     pub enabled: bool,
     pub registry: Registry,
+    /// The archive the plugin was loaded from ([`Plugins::load_archive`]), to keep it and to hand it to a worker.
+    pub archive: Option<std::sync::Arc<trust::Archive>>,
 }
 
 /// Looks at a command of a stored script and its arguments before it runs ([`Plugins::step_guard`]).
@@ -234,6 +236,7 @@ impl<'a> DynamicBatch<'a> {
         };
         if let Some(reason) = openecraft_core::model::protection::refused(self.history.committed(), self.prj, name)
             .or_else(|| openecraft_core::placements::refused(self.history.committed(), self.prj))
+            .or_else(|| openecraft_core::collab::held::refused(self.history.committed(), self.prj, name))
             .or_else(|| plugins.rights.refused(self.history.committed(), self.prj))
             .or_else(|| crate::removal::ask(plugins.removal_checks(), self.history.committed(), self.prj).refused)
         {
@@ -315,9 +318,28 @@ pub struct Plugins {
     held_back: std::sync::Arc<std::sync::Mutex<Vec<Script>>>,
 }
 
+/// The plugins of `dir`: itself, or its subfolders with a `plugin.json`.
+pub fn plugin_dirs(dir: &Path) -> Result<Vec<PathBuf>, String> {
+    if dir.join(external::MANIFEST).is_file() {
+        return Ok(vec![dir.to_path_buf()]);
+    }
+    let entries = std::fs::read_dir(dir).map_err(|_| tr_fmt!("Cannot read the plugin folder {}", dir.display()))?;
+    let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.join(external::MANIFEST).is_file()).collect();
+    dirs.sort();
+    Ok(dirs)
+}
+
+/// The plugin folders of [`PLUGIN_PATH_VAR`].
+pub fn env_dirs() -> Vec<PathBuf> {
+    let var = std::env::var_os(PLUGIN_PATH_VAR).unwrap_or_default();
+    std::env::split_paths(&var).filter(|d| !d.as_os_str().is_empty()).collect()
+}
+
 impl Plugins {
     /// The built-in plugins.
     pub fn new(reserved: impl IntoIterator<Item = impl Into<String>>) -> Plugins {
+        // A format can read them before anything builds an index.
+        openecraft_core::references::install();
         let mut p = Plugins { reserved: reserved.into_iter().map(Into::into).collect(), ..Default::default() };
         for plugin in crate::builtin::plugins_with(p.models.clone(), p.reports.clone(), p.translators.clone(), p.known.clone(), p.record_kinds.clone()) {
             if let Err(e) = p.add(plugin.as_ref(), Origin::BuiltIn) {
@@ -407,7 +429,7 @@ impl Plugins {
         if let Ok(mut known) = self.known.write() {
             known.extend(registry.commands.iter().map(|c| (c.name.clone(), c.params.clone())));
         }
-        self.loaded.push(Loaded { info, origin, enabled: true, registry });
+        self.loaded.push(Loaded { info, origin, enabled: true, registry, archive: None });
         self.share();
         Ok(())
     }
@@ -432,18 +454,9 @@ impl Plugins {
 
     /// Loads a plugin folder or the plugins in its subfolders (each with a `plugin.json`), those `gate` lets in.
     pub fn load_dir(&mut self, dir: &Path, gate: &dyn Gate) {
-        if dir.join(external::MANIFEST).is_file() {
-            self.load_plugin_dir(dir, gate);
-            return;
-        }
-        let Ok(entries) = std::fs::read_dir(dir) else {
-            self.errors.push(tr_fmt!("Cannot read the plugin folder {}", dir.display()));
-            return;
-        };
-        let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.join(external::MANIFEST).is_file()).collect();
-        dirs.sort();
-        for d in dirs {
-            self.load_plugin_dir(&d, gate);
+        match plugin_dirs(dir) {
+            Ok(dirs) => dirs.iter().for_each(|d| self.load_plugin_dir(d, gate)),
+            Err(e) => self.errors.push(e),
         }
     }
 
@@ -452,6 +465,37 @@ impl Plugins {
         if let Err(e) = self.try_plugin_dir(dir, gate) {
             self.errors.push(e);
         }
+    }
+
+    /// Loads the WASM plugin of a ZIP archive named `name`, in place of one of the same id loaded from an archive
+    /// before, which stays when the new one is refused. `judge` checks its signature. Answers its id.
+    pub fn load_archive(&mut self, name: &str, bytes: Vec<u8>, judge: trust::Judge) -> Result<String, String> {
+        let (plugin, archive) = external::External::from_archive(name, bytes, judge)?;
+        let id = plugin.id().to_string();
+        let at = self.loaded.iter().position(|l| l.info.id == id && l.archive.is_some());
+        let before = at.map(|at| self.loaded.remove(at));
+        let added = self.add(&plugin, Origin::External(name.into()));
+        match (&added, before) {
+            (Ok(()), before) => {
+                let mut new = self.loaded.pop().expect("the plugin just added");
+                new.archive = Some(std::sync::Arc::new(archive));
+                new.enabled = before.is_none_or(|b| b.enabled);
+                let at = at.unwrap_or(self.loaded.len());
+                self.loaded.insert(at, new);
+            }
+            (Err(_), Some(before)) => self.loaded.insert(at.unwrap_or_default(), before),
+            (Err(_), None) => {}
+        }
+        self.refresh();
+        added.map(|()| id)
+    }
+
+    /// Takes out the plugin `id` that was loaded from an archive; false when there is none.
+    pub fn remove_archive(&mut self, id: &str) -> bool {
+        let count = self.loaded.len();
+        self.loaded.retain(|l| l.info.id != id || l.archive.is_none());
+        self.refresh();
+        self.loaded.len() != count
     }
 
     fn try_plugin_dir(&mut self, dir: &Path, gate: &dyn Gate) -> Result<(), String> {
@@ -466,7 +510,7 @@ impl Plugins {
         };
         // Read again after the gate looked at the files: what starts is what it judged.
         let external = external::External::open(dir, unchanged)?;
-        if external.info() != plugin.info || external.run != plugin.run {
+        if external.info() != plugin.info || external.run != plugin.run || external.abilities != plugin.abilities {
             return Err(tr_fmt!("Plugin {}: its files changed while it was loaded", plugin.info.id));
         }
         self.add(&external, Origin::External(dir.to_path_buf()))
@@ -474,10 +518,8 @@ impl Plugins {
 
     /// Loads the plugin folders of [`PLUGIN_PATH_VAR`].
     pub fn load_env(&mut self, gate: &dyn Gate) {
-        if let Some(var) = std::env::var_os(PLUGIN_PATH_VAR) {
-            for dir in std::env::split_paths(&var).filter(|d| !d.as_os_str().is_empty()) {
-                self.load_dir(&dir, gate);
-            }
+        for dir in env_dirs() {
+            self.load_dir(&dir, gate);
         }
     }
 
@@ -502,6 +544,7 @@ impl Plugins {
         Some(gone.enabled)
     }
 
+    /// Hands what the enabled plugins offer to the built-in ones that use it.
     fn refresh(&self) {
         if let Ok(mut known) = self.known.write() {
             *known = self.commands().map(|c| (c.name.clone(), c.params.clone())).collect();
@@ -1051,7 +1094,7 @@ impl Plugins {
             asked.refused
         };
         let mut removal = |r: Option<String>| r.or_else(|| command.ctx.as_ref().and_then(|_| ask(prj, history)));
-        let result = match result.map(|v| (v, openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(prevented))).map(|(v, r)| (v, removal(r))) {
+        let result = match result.map(|v| (v, openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| openecraft_core::collab::held::refused(history.committed(), prj, &command.name)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(prevented))).map(|(v, r)| (v, removal(r))) {
             Ok((_, Some(reason))) => {
                 if before.is_none() {
                     let undo: Vec<_> = ops.iter().flatten().rev().map(openecraft_core::engine::Op::inverse).collect();
@@ -1102,7 +1145,7 @@ impl Plugins {
             }
         }
         // Asked only for a plain command: one with a context was asked above (the guard of prevent errors runs checks).
-        let refused = || openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(|| crate::prevent::prevented(self.checks(), history.committed(), prj));
+        let refused = || openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| openecraft_core::collab::held::refused(history.committed(), prj, &command.name)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(|| crate::prevent::prevented(self.checks(), history.committed(), prj));
         if let Some(reason) = command.ctx.is_none().then(|| refused().or_else(|| ask(prj, history))).flatten() {
             if let Some(before) = before {
                 *prj = before;
@@ -1243,6 +1286,7 @@ impl Plugins {
                 if result.is_ok() {
                     let before = history.committed();
                     let mut done = None;
+                    let mut back = Vec::new();
                     // Without structure boxes or regions that give identifiers the devices do not follow them, and the glands look at the pages the ops name only: no copy of the project.
                     let boxes = |p: &Project| p.pages.iter().any(openecraft_core::structure::has_givers);
                     let named = (!boxes(ctx.project()) && !boxes(before)).then(|| openecraft_core::changes::ChangeSet::of_ops_in(ctx.ops(), ctx.project()).only_pages()).flatten();
@@ -1268,8 +1312,13 @@ impl Plugins {
                         openecraft_core::checks::follow(p, before, named.as_deref());
                         // A deleted terminal leaves the jumpers of its strip in the same step (plan 2.21, decision B).
                         openecraft_core::model::jumper_links::follow(p, before, named.as_deref());
-                        // The core rows of the cables follow the cores of the wires (plan 2.29, PR 2).
-                        openecraft_core::line::follow(p, before, named.as_deref());
+                        // The core rows of the cables follow the cores of the wires (plan 2.29, PR 2); the fields they
+                        // take over are cleared below, in a step of the pages, where this one lies beside them.
+                        if named.is_some() {
+                            back = openecraft_core::line::follow_rows(p, before, named.as_deref());
+                        } else {
+                            openecraft_core::line::follow(p, before, None);
+                        }
                         // An identifier the renamed devices no longer use is dropped in this step, not in the next one.
                         if sync_ids {
                             p.sync_device_ids();
@@ -1280,6 +1329,13 @@ impl Plugins {
                         done = Some((kept, glands));
                         Ok(())
                     });
+                    let edited = match &named {
+                        Some(pages) if edited.is_ok() => ctx.on_pages(pages).edit(|p| {
+                            openecraft_core::line::settle_given(p, before, Some(pages), &back);
+                            Ok(())
+                        }),
+                        _ => edited,
+                    };
                     if edited.is_ok() {
                         fixups = done;
                     }
@@ -1369,14 +1425,16 @@ pub fn run_checks_until<'a>(queries: &mut CheckQueries, checks: impl IntoIterato
 
 /// [`run_checks_until`], with the queries or without (each check runs its function).
 fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterator<Item = &'a Check>, prj: &Project, an: &Analysis, cancelled: &(dyn Fn() -> bool + Sync)) -> Option<Vec<Issue>> {
+    use openecraft_core::ext::cancel;
     let checks: Vec<&Check> = checks.into_iter().filter(|c| c.runs(prj)).collect();
     if cancelled() {
         return None;
     }
-    let queries = queries.map(|q| {
+    let mut queries = queries;
+    if let Some(q) = &mut queries {
         q.prepare(checks.iter().copied(), prj, an);
-        &*q
-    });
+    }
+    let asked = queries.as_deref();
     // Once a check saw the cancel, the others do not ask again.
     let stopped = std::sync::atomic::AtomicBool::new(false);
     let found = openecraft_core::frame::with_column_offsets(prj, || openecraft_core::analysis::par_map(&checks, |c| {
@@ -1384,12 +1442,28 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
             stopped.store(true, std::sync::atomic::Ordering::Relaxed);
             return None;
         }
-        Some(queries.and_then(|q| q.ask(c, prj, an)).unwrap_or_else(|| match (c.run)(prj, an) {
-            Ok(found) => found,
-            Err(e) => vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)],
-        }))
+        let (found, ended) = cancel::until(cancelled, || {
+            let kept = asked.and_then(|q| q.ask(c, prj, an));
+            // A check that was ended is not run again.
+            if cancel::seen() {
+                return Vec::new();
+            }
+            kept.unwrap_or_else(|| match (c.run)(prj, an) {
+                Ok(found) => found,
+                Err(e) => vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)],
+            })
+        });
+        if ended {
+            stopped.store(true, std::sync::atomic::Ordering::Relaxed);
+            return None;
+        }
+        Some(found)
     }));
     let found: Vec<Vec<Issue>> = found.into_iter().collect::<Option<_>>()?;
+    if let Some(q) = queries {
+        // One that failed is asked again at the next open.
+        q.note(checks.iter().copied().zip(&found).filter(|(_, found)| !found.iter().any(is_failure)));
+    }
     let labelled = checks.iter().zip(found).flat_map(|(c, issues)| {
         issues.into_iter().map(|mut i| {
             i.check = c.name.clone();

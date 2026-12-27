@@ -41,6 +41,11 @@ impl PageList {
         self.0.iter().map(|pg| &**pg)
     }
 
+    /// The pages of the indices `on`, or all, with their indices.
+    pub(crate) fn on<'a>(&'a self, on: Option<&'a [usize]>) -> impl Iterator<Item = (usize, &'a Page)> {
+        (0..on.map_or(self.len(), <[usize]>::len)).map(move |i| on.map_or(i, |on| on[i])).map(|i| (i, &self[i]))
+    }
+
     pub fn iter_mut(&mut self) -> IterMut<'_> {
         IterMut(self.0.iter_mut())
     }

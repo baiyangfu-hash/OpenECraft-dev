@@ -105,7 +105,7 @@ pub fn extract(prj: &mut Project, name: &str, description: &str, pages: &[u64], 
     sub.with_all_options(|sub| keep_used(sub, prj));
     sub.subprojects = Subprojects {
         parent: Some(Parent { project: prj.info.name.clone(), name: name.into(), pages: pages.to_vec(), exported: date.into() }),
-        children: Vec::new(),
+        ..Default::default()
     };
     sub.info.name = name.into();
     if !description.is_empty() {
@@ -252,6 +252,7 @@ fn insert_whole(prj: &mut Project, sub: &Project, off: &[String], child: Child, 
             }
         }
     }
+    prj.migrate_shields();
     for p in &sub.parts {
         match prj.parts.iter_mut().find(|x| x.number == p.number) {
             Some(x) => *x = p.clone(),

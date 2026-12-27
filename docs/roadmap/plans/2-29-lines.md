@@ -138,12 +138,97 @@ Split by reader area (claimed on #1187):
   as `line::sync` writes them back from any wire of the project at the next edit, a core cleared in the table falls
   back to the wire's and points re-apply theirs (`conndef::apply_all`); that needs a migration that clears the wire
   fields first. `revision.rs` keeps comparing the wire fields: its snapshots hold the pages without the cables.
-- **3c**: shield rows replace `shielded` / `shield_ends` (migration).
+  Fourth part (branch `feat/lines-3b5`): the core field of a wire is moved onto the rows. Opening a project
+  (`line::migrate`) and the step of an edit that gives a wire a core (`line::follow`) write the rows from the fields
+  and clear a field where the connections, the core each wire shows, the core labels and the wire colours read the
+  same without it (`line::settle`); parallel cores of one key and a net with several cores of the cable keep theirs.
+  A wire keeps its `cable`: the core labels, the cables pane and the pairs read it. `follow` moves a row with its
+  wires (`line::rekey`): a row whose connection is no longer drawn by a wire of its cable takes the one connection
+  those wires are on now (a wire reconnected, a symbol moved), and is freed where none of them is a wire of the
+  cable any more; where they are on several now (a pin placed twice) the row is freed and the core goes back onto
+  their fields. Rows of connections no wire of their cable draws (`assign_core`) stay. In the editor's step
+  `follow_rows` writes the rows beside the pages and `settle_given` the fields in a step of the pages named. `line.rs` is the one writer
+  of the field: `line::assign` writes the rows at once (the connection table, `conndef::apply` / `apply_all`,
+  `ops::assign_cores`, the flat cable of `pinout.rs`, a typed core label, `update_wire`, the properties of a wire and
+  Leave cable), `line::put_cores` writes the field for the step or the load to move (`cabledef::apply`, the EPJ core
+  names, many at a time without a netlist each); the samples end with `line::migrate`, as an opened file. They read the cores the wires show (`line::cores_of`,
+  `potentials::row_core`). The colour and the core label of a cabled wire without a field are those of the one row
+  of its cable in its net (`potentials::row_core`). The test of the load migration gives each sample its fields back (as
+  an older file has them) and loads it. Left (`core_text.txt`):
+  the core of a connection definition point (`ConnDef::core`, its own value, which `apply` gives the wire), the tag
+  walks (`macros.rs`, `ops.rs` renames), the draft of the properties pane and the samples; `revision.rs`;
+  `render::shown_core` keeps the wire's own field first for the wires that keep it. A row moves with its wires only
+  in the step of an edit (`rekey` builds the netlists before and after an edit of the wires or symbols of a page
+  while a row carries a connection and a page changed holds a wire of a cable). Edit benchmark (`benches/speed.rs
+  -- scaling`, own edit, release): netlists built for every edit 62.0 ms on 500 pages and 249.9 ms on 2,000 (CI limits
+  3 and 10 ms); without a netlist where the pages changed hold no wire of a cable, and `settle_given` reading the named
+  pages only, 0.1 ms and 0.2 ms. On a page with a wire of a cable the page before and after the edit is compared first
+  (`netlist::same_connections`): where the groups of connection points its cables join are the same, wherever they are
+  drawn, no netlist is built. The netlists of the whole project (about the first numbers) are left for an edit that does
+  change what a cable joins, for a net that is moved while drawn routes are traced on it, and for an edit beyond the
+  pages. The marks of a revision take the cores of the wires from the connections of the analysis and keep the pages of
+  the revision with theirs (`revision::pending_with`). Both are not measured yet (the bench has the case: "own edit on a
+  page with a cable").
+  Review of #1658: wires that leave the pages take the core they show into their field (`line::give_shown`: clips,
+  saved macros; `rekey`: the wires an option switches off, also with their page); `follow_rows` frees the row of a
+  lost field only where it carries a connection that field named and did before the step; `assign` keeps a row while
+  another wire of its connection names the cable; `remap_cable_cores` moves a row left under a gone designation; the
+  revision marks and the comparison of projects read the cores the wires show (`line::with_shown_cores`).
+- **3c** (branch `feat/lines-3c`): shield rows replace `shielded` / `shield_ends`. Both fields are gone from
+  `Cable`; a `Shield` row carries the ends it is connected at (`ends`, left out at both) and a new extent `none`
+  (no shield, whatever the type names). The first row of extent `all` or `none` decides
+  (`Cable::overall_shield`): `Cable::is_shielded` reads it, else the type and bus as before (group and external
+  shields decide nothing), `Cable::shield_ends` its ends, else both. Writers go through `Cable::set_shielded` /
+  `set_shield_ends` (`set_cable_shield`, the routing pane), readers through the two (3D routing shields, EMC
+  check, field accessories, `set_cable_shield`; `list_cable_cores` lists the ends). An older file's fields stay
+  in `extra` on read and `line::migrate` moves them onto the rows (`Cable::migrate_shield`): a set `shielded`
+  becomes the deciding row, other ends go on it (a cable without one gets a row that keeps what its type says;
+  ends of a cable without a shield, which nothing read, keep a row of extent `none`). Test: every sample with
+  the fields of an older file moved onto rows reads each cable shielded and connected the same, finds the same
+  and saves byte-stable. Writes of the fields are a ratchet (`openecraft/src/conventions/shield_text.txt`, left:
+  the EMC class flag). No format raise: 2026.12.22 is unreleased and part 4 did not raise either. Cables that come in
+  from elsewhere (a clip or macro, a subproject, another project) have their fields moved too (`Project::migrate_shields`),
+  and `add_shield` turns a deciding row of the opposite extent instead of adding one that decides nothing.
 
-### PR 4 to 6
+### PR 4 and 6
 
-As in the table. PR 4 asks the maintainer whether harness units are lines of their harness or stay `Harness` rows
-(AG-26).
+As in the table. Harness units own their lines ([harness.md](../../architecture/harness.md#units), D-AG26: membership
+`harness_member(harness, line)`), which answers open question 1.
+
+**PR 4, part 1** (branch `feat/lines-4`, Computer C): media lines and hose numbers.
+
+- `model::line::LineMedia` (`cable`, `conduit`, `pipe`, `hose`, `busbar`) as `Cable::media`, left out for a cable, so
+  a project of cables writes nothing new (format 2026.12.22 is unreleased, no raise). `add_cable` and `set_cable` take
+  `media`; `list_cables` and `list_cable_cores` show it.
+- The cores of a pipe or hose line carry hoses: `assign_core` on such a line takes the key of a hose
+  (`fluid::hose_keys`, one per pair of ports `fluid::hoses` gives, `key` in `list_hoses`) and refuses an electrical
+  connection; another line refuses a hose (fluid nets have no `netlist::connections`).
+- Hose numbers move with the lines (decision 5): `fluid::hoses` takes the number of a hose a core carries from the line
+  (`fluid::line_numbers`: its tag, `-H1:2` where it has several cores), so the hose list, the fluid reports, tubing and
+  3D routing show it; a hose on no line keeps the number of its net.
+- Check `cable_cores` also reads `Open` and `Pages`: a core of a pipe or hose line on an electrical connection, or of
+  another line on a hose, is reported as of another medium, not as not drawn.
+- Test: `routing/tests.rs` (`a_hose_line_carries_hoses_and_numbers_them`), `checks/tests.rs`
+  (`cable_cores_report_a_core_on_a_connection_of_another_medium`), `model/line/tests.rs` (round trip).
+
+**PR 4, part 2** (branch `feat/lines-4b`, Computer C, stacked on part 1): harness units own lines.
+`Harness::lines` (line ids) and `Harness::wires` (keys of connections no line carries: a single wire is a line of
+one core in the domain model, which has no row of its own yet, so no one-core cable is made per pair) replace
+`Harness::connections`, which stays for an older file only: `line::migrate` (after the rows are synced) and a
+harness taken over by the compare (`line::migrate_harnesses`) move each pair onto the line one of whose cores carries it,
+else onto the wires (`netlist::keys_of`: the two points of one open net those designations name); a pair that names
+no connection point stays and is reported by the check `harnesses`. `harness::assigned` maps keys to harness tags:
+`harness::of`, `Connection.harness` (so the harness wires, KBL, the harness export, nailboard and
+`generate_lines`, which leaves connections in a harness alone) and the chaining of nets (`keep_assigned`) read it.
+A connection a core carries goes to a harness with its whole line (`harness::assign`); command `set_harness_line`
+of the plugin `harnesses` adds or takes out a line, `list_harnesses` lists `lines`; the harness pane lists and
+removes both kinds of members. Wires follow symbols given new ids where cores do (`Harness::remap_wires`: macro
+update, working copy renumbering with its revisions, the compare's take-over) and a cut device pasted back (the
+symbols they name are gone); a copy joins no harness. Keys go stale where a symbol is deleted and placed again, as
+cores do (2.43). Test: `openecraft-analysis/tests/it/harness.rs` (older file, line with its cores, cut and paste,
+remap), `compare/tests.rs`, `harnesses/tests.rs`. Left for F17.x or later parts: hose numbers in the labels on the
+pages (`wirenum` still numbers the fluid net), a medium picker in the cable dialog and the cables pane, conduits that
+carry cables (their cores are channels without a connection today) and busbar systems read from busbar lines.
 
 **PR 6** (branch `feat/lines-6`, #1689): the Cables pane of the navigator
 (`crates/openecraft-panes/src/app/cables_pane.rs`) shows at each core its spare mark and the connection its row
@@ -155,6 +240,32 @@ controls are off while that plugin is. Left: a group shield is added by the comm
 picker), and `shielded` / `shield_ends` stay in the cable dialog until PR 3c; core colour and cross-section
 follow with the core values of PR 5.
 
+### PR 5: Generating and selecting lines, core values (M)
+
+Branch `feat/lines-5`, stacked on 3c (Computer C).
+
+- Commands of the plugin `routing` (`TYPED`): `generate_lines` (`connections`, `dry_run`) gives the connections
+  without a cable new cables, one per pair of devices (sorted tags), the next free tag (`ops::add_cable`), cores
+  `1 2 …` and one core row per connection carrying its key, the cross-section of the first connection that has one.
+  Without `connections` it takes those between devices of different locations (`Dt::location` of both tags set and
+  different). It writes rows only, like `assign_core`: the wires keep no cable, so core labels do not show them yet.
+  `select_line` (`parts`, `spares`, `dry_run`) takes the first cable part of the list whose `Cores` count covers
+  the cores in use (drawn on a connection or named by a row) plus `spares`; without a list the cable parts of the
+  project and catalog with at least the cross-section of the cable, the nearest one and then the fewest cores first. It applies the part (`apply_project_cable_part`), and a row whose
+  designation the part lacks takes a free one (`Cable::fit_core_rows`). `unused_cores` (read) lists the cores in use
+  by neither, with spare marks. `set_core_values` writes the row's `color` and `cross_section`.
+- Core values: `Core::color`, `Core::cross_section` (left out when empty). `potentials::core_props` reads them
+  before the designation's colour and the cable's cross-section, so connections, reports and exports take them
+  where the wires set none.
+- Check `core_count_mismatch` (reads `Rest`): a cable whose number of cores differs from the `Cores` of its part
+  in the project.
+- The cable reports were already off `reads_everything.txt` (2.4 E3, #1647: `cable_overview` and `cable_diagram`
+  read `Pages`, `Rest` and `Connections`); nothing left to take off here.
+- No ribbon places: like `assign_core` and `add_shield`, the commands are in the editor's Plugins tab; the
+  cables pane gets buttons with F09.7 / F09.9.
+- Left for F09.7 / F09.9: generation schemes and numbering rules, PE counting and voltage in the selection,
+  parallel connections of one key (one core until the key has an occurrence).
+
 ## Risks
 
 - **Stale keys.** `ConnectionKey` is `(symbol id, pin index)` until 2.43: deleting and placing a symbol again makes
@@ -165,6 +276,6 @@ follow with the core values of PR 5.
 
 ## Open questions for the maintainer
 
-1. Are harness units lines of their harness (one record) or stay `Harness` rows that reference lines?
+1. Are harness units lines of their harness (one record) or stay `Harness` rows that reference lines? Answered by D-AG26: a harness unit owns a set of lines ([harness.md](../../architecture/harness.md#units)).
 2. Does a spare core refuse an assignment, or is the mark only reported when it carries a connection?
 3. Parallel cores with the same key: does the key get an occurrence number (2.20 question 9) before PR 2?

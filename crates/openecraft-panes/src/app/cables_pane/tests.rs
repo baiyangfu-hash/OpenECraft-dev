@@ -24,9 +24,11 @@ type Core = (String, usize, u64);
 /// it drew the view: the wires of every page read on every frame.
 fn navigator_cables(prj: &Project) -> Vec<(String, Vec<Core>)> {
     let mut cores: std::collections::HashMap<&str, Vec<Core>> = Default::default();
+    // The core each wire shows: its field, or since plan 2.29 PR 3b-2 its row.
+    let shown: std::collections::HashMap<(usize, u64), String> = prj.cables.iter().flat_map(|c| openecraft_core::line::cores_of(prj, &c.tag)).map(|(pi, id, core)| ((pi, id), core)).collect();
     for (pi, pg) in prj.pages.iter().enumerate() {
         for w in pg.wires.iter().filter(|w| !w.cable.is_empty()) {
-            cores.entry(w.cable.as_str()).or_default().push((w.core.clone(), pi, w.id));
+            cores.entry(w.cable.as_str()).or_default().push((shown.get(&(pi, w.id)).cloned().unwrap_or_else(|| w.core.clone()), pi, w.id));
         }
     }
     prj.cables.iter().map(|c| (c.tag.clone(), cores.get(c.tag.as_str()).cloned().unwrap_or_default())).collect()
@@ -43,11 +45,12 @@ fn the_pane_lists_the_cables_and_cores_of_before_on_every_sample() {
     let mut cabled = 0;
     let samples = std::iter::once(sample::demo_project()).chain(sample::EXAMPLES.iter().map(|e| (e.build)()));
     for (i, prj) in samples.enumerate() {
+        // As built, with the cores on the rows (plan 2.29 PR 3b-2).
+        let before = navigator_cables(&prj);
         let mut s = Session::new(prj, None);
         s.analysis = openecraft_core::analysis::Analysis::build(&s.prj);
         let mut pane = CablesPane { shown: true, ..Default::default() };
         pane.update(&mut s, &plugins(), &PaneViews::default());
-        let before = navigator_cables(&s.prj);
         cabled += usize::from(before.iter().any(|c| !c.1.is_empty()));
         assert_eq!(pane_cables(&pane, &s), before, "sample {i}");
     }
@@ -148,8 +151,10 @@ fn the_pane_assigns_cores_marks_spares_and_edits_shields() {
 fn a_group_shield_names_its_cores() {
     let mut c = Cable { tag: "-W1".into(), cores: "BK BU".into(), ..Default::default() };
     c.core_rows = vec![openecraft_core::model::line::Core { id: 5, name: "BU".into(), ..Default::default() }];
-    let s = Shield { id: 6, name: "S1".into(), extent: ShieldExtent::Group, cores: vec![5] };
+    let s = Shield { id: 6, name: "S1".into(), extent: ShieldExtent::Group, cores: vec![5], ends: Default::default() };
     assert_eq!(shield_text(&c, &s), tr_fmt!("{}: over the cores {}", "S1", "BU"));
+    let none = Shield { extent: ShieldExtent::None, cores: Vec::new(), ..s };
+    assert_eq!(shield_text(&c, &none), tr_fmt!("{}: none", "S1"));
 }
 
 /// The row of a core a wire names follows that wire, so the pane does not offer to change it.
@@ -166,4 +171,22 @@ fn the_cores_the_drawing_names_are_known() {
     let w = prj.pages.iter_mut().flat_map(|p| &mut p.wires).next().unwrap();
     (w.cable, w.core) = ("-W1".into(), "BK".into());
     assert_eq!(named_cores(&prj).into_iter().collect::<Vec<_>>(), [("-W1".to_string(), "BK".to_string())]);
+}
+
+/// Plan 2.29, PR 4: a hose line is offered the hoses no other core carries, which its command takes.
+#[test]
+fn a_core_of_a_hose_line_is_offered_hoses() {
+    let mut s = Session::new((sample::EXAMPLES.iter().find(|e| e.key == "pneumatic_press").unwrap().build)(), None);
+    s.analysis = openecraft_core::analysis::Analysis::build(&s.prj);
+    assert!(hose_labels(&s.prj, &s.analysis.open).is_empty(), "no line carries hoses");
+    let plugins = plugins();
+    let run = |s: &mut Session, (name, args): (&str, Value)| super::super::plugins_ui::run_named(s, &plugins, name, args).unwrap();
+    run(&mut s, ("add_cable", json!({ "tag": "-H1", "cores": "1 2", "media": "hose" })));
+    let hoses = hose_labels(&s.prj, &s.analysis.open);
+    let (key, label) = hose_choices(&s.prj, &hoses, "-H1", "1").first().cloned().expect("a hose");
+    assert!(label.contains(" - "), "{label}");
+    run(&mut s, assign("-H1", "1", Some(key)));
+    assert_eq!(s.prj.cable("-H1").unwrap().core_row("1").unwrap().connection, Some(key));
+    assert!(hose_choices(&s.prj, &hoses, "-H1", "1").iter().any(|h| h.0 == key), "its own stays offered");
+    assert!(hose_choices(&s.prj, &hoses, "-H1", "2").iter().all(|h| h.0 != key), "another core carries it");
 }

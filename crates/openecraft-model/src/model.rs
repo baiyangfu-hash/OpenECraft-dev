@@ -34,6 +34,7 @@ pub mod page_templates;
 pub mod page_list;
 pub mod page_types;
 pub mod records;
+pub mod numbering_schemes;
 pub mod scripts;
 pub mod graphics;
 pub mod potentials;
@@ -68,6 +69,7 @@ pub mod revision_index;
 pub mod released;
 pub mod protection;
 pub mod compare;
+pub mod comparison;
 pub mod connection;
 pub mod line;
 pub mod properties;
@@ -162,19 +164,27 @@ pub const DATED_FORMAT: FileFormat = FileFormat::dated(2026, 12, 20);
 /// refer to their station by its ID (roadmap 2.30 PR 2), which 0.1.7 would read as unassigned;
 /// opening an older file gives its stations IDs ([`Project::upgrade_plc_ids`]).
 pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
-/// The newest file format this version reads and writes: 2026.12.22 names the device or cable of a
+/// The newest file format this version reads and writes. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
-/// routing rules ([`panel::Layout::route_rules`]) and the crossings of the doors
-/// ([`panel::Enclosure::door_crossings`]) on a save.
+/// routing rules ([`panel::Layout::route_rules`]), the crossings of the doors
+/// ([`panel::Enclosure::door_crossings`]) and the numbering schemes ([`Project::numbering_schemes`]) on a save.
+/// 2026.12.24 writes the points of routes laid by hand as steps of the routing rules (roadmap 2.27): the builds
+/// before would refuse the steps or drop them. Opening an older file converts its points
+/// ([`Project::upgrade_route_points`]). It also names the representation type of a macro box placed from a further
+/// type of its macro ([`macro_box::MacroBox::representation`], roadmap 4.2), which the builds before would drop,
+/// as they would the connection point a line was left from ([`MovedLine::symbol`], roadmap 1.25).
+/// A text of a symbol can have a width factor ([`crate::symbols::Prim::Text`], roadmap 1.22), left out when it is 1.
+/// The project can hold files collected from its links ([`Project::collected_files`], roadmap 3.23), which the builds
+/// before would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
 /// release renames it after the release's date (`docs/releasing.md`). Development builds thus
 /// write a format every later release reads (as older, upgraded with a backup) and no earlier
 /// one does.
-pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 22);
+pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 24);
 /// See [`Project::id_floor`]: equal to every other one, so that it is never compared. The
 /// counter, and the drawn IDs the source of the pages on disk read after the open.
 #[derive(Clone, Debug, Default)]
@@ -302,6 +312,14 @@ pub struct Project {
     /// The stored scripts of the project (roadmap 2.44), each a command `script_<name>`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub scripts: Vec<scripts::Script>,
+    /// The numbering schemes of the project (roadmap 3.7), by the kind they number; a kind without one takes the
+    /// shipped scheme (`openecraft_core::item_numbers::schemes`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub numbering_schemes: Vec<numbering_schemes::ItemScheme>,
+    /// The files collected from the links of the project (roadmap 3.23), each name once: a link `document:<name>`
+    /// means the one of that name (`openecraft_core::collected_files`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub collected_files: Vec<document::Document>,
     /// The kinds of the records of plugins (roadmap 2.47), by their key `<plugin>.<name>`.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub record_kinds: BTreeMap<String, records::RecordKind>,
@@ -424,7 +442,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -466,6 +484,8 @@ impl Project {
             page_templates: page_templates.clone(),
             page_types: page_types.clone(),
             scripts: scripts.clone(),
+            numbering_schemes: numbering_schemes.clone(),
+            collected_files: collected_files.clone(),
             record_kinds: record_kinds.clone(),
             records: records.clone(),
             layers: layers.clone(),
@@ -548,6 +568,8 @@ impl Default for Project {
             page_templates: Vec::new(),
             page_types: Vec::new(),
             scripts: Vec::new(),
+            numbering_schemes: Vec::new(),
+            collected_files: Vec::new(),
             record_kinds: Default::default(),
             records: Default::default(),
             layers: Vec::new(),
@@ -1179,7 +1201,7 @@ pub struct Page {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub regions: Vec<region::Region>,
     /// Lines left open by a move of their device ([`WireSettings::warn_moved`]): the
-    /// check "Lines left by a move" lists those that still end open.
+    /// check "Lines left by a move" lists those whose connection point is still open.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub moved_lines: Vec<MovedLine>,
     /// The items of the page that belong to inactive options (roadmap 2.23): the lists above hold
@@ -1203,6 +1225,13 @@ pub struct MovedLine {
     pub wire: u64,
     #[serde(skip_serializing_if = "stored_default")]
     pub at: P,
+    /// The hidden ID of the symbol whose connection point lost the line; 0 for an end that was at none, and in older
+    /// files: `at` alone finds it then.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub symbol: u64,
+    /// The stable number of that connection point ([`SymbolInst::point_id`]).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub point: u32,
 }
 
 /// Axis of the 3D view of an enclosure: x to the right, y up, z towards the door.
@@ -2509,22 +2538,20 @@ pub struct Cable {
     /// Network / bus cable for this bus system (`None`: ordinary cable).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bus: Option<devdesc::BusKind>,
-    /// The cable has an overall shield; `None`: from the cable type and the bus.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub shielded: Option<bool>,
-    /// Ends at which the shield is connected.
-    #[serde(skip_serializing_if = "routing3d::ShieldEnds::is_both")]
-    pub shield_ends: routing3d::ShieldEnds,
     /// Outer diameter in mm; 0 = estimated from cores and cross-section.
     #[serde(skip_serializing_if = "is_zero")]
     pub diameter: f32,
     /// Cable property values.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub values: properties::Values,
+    /// The medium the line bundles; a cable unless set ([`line::LineMedia`]).
+    #[serde(skip_serializing_if = "line::LineMedia::is_cable")]
+    pub media: line::LineMedia,
     /// The cores that carry data, by id (roadmap 2.29, [`line::Core`]).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub core_rows: Vec<line::Core>,
-    /// The shields of the cable as rows ([`line::Shield`]).
+    /// The shields of the cable as rows ([`line::Shield`]); the overall one is what
+    /// `shielded` and `shield_ends` of older files were (`Cable::migrate_shield`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub shields: Vec<line::Shield>,
     /// Fields this version does not know, kept as they were read.
@@ -2819,12 +2846,45 @@ pub struct PlcCard {
     /// the description (`plc_hw::modules`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub areas: Vec<plc_hw::AddressArea>,
+    /// The card holds the CPU of its station (F10.1, E-10-109).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub cpu: bool,
+    /// The CPU identifier of a CPU card, without a period (E-10-175).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cpu_name: String,
+    /// Bus coupler of a remote station; with `cpu` it makes the card a head station (E-10-007).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub bus_coupler: bool,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub power_supply: bool,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub bus_distributor: bool,
+    /// Placed on or integrated in the head station of its rack, not beside it.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub on_head: bool,
+    /// Key of the card in the manual order of its rack (`sort_key`); empty: after the keyed ones, by slot.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub sort_key: String,
+    /// Integrated modules with address ranges of their own (E-10-034), at most [`plc_hw::MAX_SUBDEVICES`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub subdevices: Vec<plc_hw::Subdevice>,
 }
 
 impl PlcCard {
+    /// A head station: a card with the CPU or the bus coupler of its station (E-10-109).
+    pub fn is_head(&self) -> bool {
+        self.cpu || self.bus_coupler
+    }
+
     /// First byte of the inputs (`input`) or outputs.
     pub fn start(&self, input: bool) -> u32 {
         if input { self.start_byte } else { self.output_byte.unwrap_or(self.start_byte) }
+    }
+
+    /// First byte of the inputs or outputs of subdevice `index` (E-10-157): its own, else the card's.
+    pub fn sub_start(&self, index: u8, input: bool) -> u32 {
+        let own = self.subdevices.iter().find(|s| s.index == index).and_then(|s| if input { s.input_start } else { s.output_start });
+        own.unwrap_or_else(|| self.start(input))
     }
 
     /// Moves the stored areas by as many bytes as the start bytes moved from those of `old`.
@@ -4297,6 +4357,7 @@ impl Project {
                 }
                 self.sync_device_ids();
                 self.upgrade_plc_ids();
+                self.upgrade_route_points();
                 let floor = self.property_rows.next_prop_of(self.client);
                 self.property_db.assign_ids_above(self.client, floor);
                 // Values of files before format 4, and of built-in quantities before #1211, become rows.
@@ -4351,6 +4412,11 @@ impl Project {
         for i in 0..self.plc.ports.len() {
             if self.plc.ports[i].id == 0 {
                 self.plc.ports[i].id = self.new_id();
+            }
+        }
+        for i in 0..self.plc.configurations.len() {
+            if self.plc.configurations[i].id == 0 {
+                self.plc.configurations[i].id = self.new_id();
             }
         }
         let ids: BTreeMap<String, u64> = self.plc.networks.iter().map(|n| (n.name.clone(), n.id)).collect();

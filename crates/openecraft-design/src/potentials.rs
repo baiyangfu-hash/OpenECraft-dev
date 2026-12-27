@@ -160,7 +160,7 @@ fn values_on(prj: &Project, nl: &Netlist, open: &Netlist, (net, runs): (&Net, &[
     }
     let shown: Vec<(usize, u64)> = runs.iter().filter(|(on, _)| *on == page).flat_map(|(_, at)| net.wires[at.clone()].iter().copied()).collect();
     let base = connection_props(prj, nl, net, &[], passed);
-    crate::wirenum::found(prj, &shown).map(|w| (w.id, own_props(prj, w, base.clone()))).collect()
+    crate::wirenum::found(prj, &shown).map(|w| (w.id, own_props(prj, w, &row_core(prj, net, w), base.clone()))).collect()
 }
 
 fn values_of(prj: &Project, nl: &Netlist, net: &Net, page: Option<usize>, passed: &mut HashMap<usize, Option<String>>) -> Vec<(u64, WireProps)> {
@@ -171,9 +171,25 @@ fn values_of(prj: &Project, nl: &Netlist, net: &Net, page: Option<usize>, passed
         let wires = if runs.is_some() { crate::wirenum::wires_of(prj, run) } else { all.clone() };
         let base = connection_props(prj, nl, run, &wires, passed);
         let shown: Option<HashSet<u64>> = page.map(|page| run.wires.iter().filter(|w| w.0 == page).map(|w| w.1).collect());
-        out.extend(wires.into_iter().filter(|w| shown.as_ref().is_none_or(|s| s.contains(&w.id))).map(|w| (w.id, own_props(prj, w, base.clone()))));
+        out.extend(wires.into_iter().filter(|w| shown.as_ref().is_none_or(|s| s.contains(&w.id))).map(|w| (w.id, own_props(prj, w, &row_core(prj, net, w), base.clone()))));
     }
     out
+}
+
+/// The core of wire `w` of cable `w.cable` in the connection `net`: its own field, else the one
+/// row of that cable whose connection has both ends in `net` (plan 2.29 PR 3b-2: the load
+/// migration moves the field onto the row); none where several rows of the cable carry one.
+pub fn row_core(prj: &Project, net: &Net, w: &Wire) -> String {
+    if w.cable.is_empty() || !w.core.is_empty() {
+        return w.core.clone();
+    }
+    let Some(cable) = prj.cable(&w.cable) else { return String::new() };
+    let pins: std::collections::HashSet<(u64, usize)> = net.pins.iter().map(|p| (prj.pages[p.page].symbols[p.sym].id, p.pin)).collect();
+    let mut inside = cable.core_rows.iter().filter(|r| r.connection.is_some_and(|k| k.ends().iter().all(|e| pins.contains(e))));
+    match (inside.next(), inside.next()) {
+        (Some(r), None) => r.name.clone(),
+        _ => String::new(),
+    }
 }
 
 /// Where a wire property comes from.
@@ -394,9 +410,9 @@ fn connection_props(prj: &Project, nl: &Netlist, net: &Net, wires: &[&Wire], pas
 /// of its own connection class, else those of the connection. A value set on the run comes
 /// before any class, as in [`connection_props`], so that the wire and its connection show
 /// the same.
-fn own_props(prj: &Project, w: &Wire, mut props: WireProps) -> WireProps {
+fn own_props(prj: &Project, w: &Wire, core: &str, mut props: WireProps) -> WireProps {
     if !w.cable.is_empty() {
-        props = core_props(prj, &w.cable, &w.core, Some(w), props);
+        props = core_props(prj, &w.cable, core, Some(w), props);
     } else {
         let mut class = WireProps::default();
         class_props(prj, w, &mut class);
@@ -418,15 +434,18 @@ fn own_props(prj: &Project, w: &Wire, mut props: WireProps) -> WireProps {
 
 /// What core `core` of cable `cable` gives a wire `w` of it (or a connection the core row of it
 /// carries, plan 2.29 PR 3b-2: read through the rows, `w` the wire its values come from): the
-/// colour its designation names (`BN`, `GNYE`, a colour code of the project) and the
-/// cross-section of the cable, where `w` sets none.
+/// colour of its core row, else the one its designation names (`BN`, `GNYE`, a colour code of
+/// the project), and the cross-section of its core row, else the cable's, where `w` sets none.
 pub fn core_props(prj: &Project, cable: &str, core: &str, w: Option<&Wire>, mut props: WireProps) -> WireProps {
     let Some(c) = prj.cable(cable) else { return props };
-    if w.is_none_or(|w| w.color.is_empty()) && Palette::of(prj).knows(core) {
-        (props.color, props.color_source) = (normalize_color(core), Source::Cable(c.tag.clone()));
+    let row = c.core_row(core);
+    let color = row.map(|r| r.color.as_str()).filter(|v| !v.is_empty()).or_else(|| Palette::of(prj).knows(core).then_some(core));
+    if let Some(color) = color.filter(|_| w.is_none_or(|w| w.color.is_empty())) {
+        (props.color, props.color_source) = (normalize_color(color), Source::Cable(c.tag.clone()));
     }
-    if w.is_none_or(|w| w.cross_section.is_empty()) && !c.cross_section.is_empty() {
-        (props.cross_section, props.cross_section_source) = (c.cross_section.clone(), Source::Cable(c.tag.clone()));
+    let cross_section = row.map(|r| r.cross_section.as_str()).filter(|v| !v.is_empty()).unwrap_or(&c.cross_section);
+    if w.is_none_or(|w| w.cross_section.is_empty()) && !cross_section.is_empty() {
+        (props.cross_section, props.cross_section_source) = (cross_section.to_string(), Source::Cable(c.tag.clone()));
     }
     props
 }

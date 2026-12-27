@@ -133,8 +133,7 @@ recibe entonces esos caracteres como parámetro `charset` (el JSON de `accepts`;
 importación y los perfiles de exportación son elementos de biblioteca (`import_scheme`,
 `export_profile`; `library/general/`): una sincronización de biblioteca los toma de la biblioteca
 maestra de la empresa (`set_library_master`, `sync_library`), y en la línea de comandos `import_into` y
-`export` también encuentran uno de la biblioteca maestra que le falta al proyecto (el propio del proyecto con el
-mismo nombre tiene prioridad). Una carpeta de un diseño anterior los guarda en su índice hasta el
+`export` también encuentran uno de la biblioteca maestra que le falta al proyecto (el del proyecto con el mismo nombre, el propio o el de una de sus normas, tiene prioridad). Una norma del proyecto también puede contenerlos. Una carpeta de un diseño anterior los guarda en su índice hasta el
 siguiente guardado.
 
 Las exportaciones de dibujos PDF, SVG, HTML, DXF y DWG admiten un marcado de revisión propio:
@@ -251,7 +250,10 @@ renombrar una propiedad reescribe sus formatos que la leen.
 `list_views` las lista y `run_view` muestra un grupo de una vista: los grupos que contiene,
 cada uno con su `path` y su número de objetos, y los objetos directamente en él (desde
 `offset`, como máximo `limit`). Un `path` indicado como `group` muestra ese grupo. Un plugin
-externo las declara con `views` en su respuesta a `describe`.
+externo las declara con `views` en su respuesta a `describe`. Una vista marcada con
+`working_section` es una sección de trabajo del proyecto (`openecraft_core::working_sections`):
+un exportador que toma el parámetro `exporters::WORKING_SECTION` y obtiene sus páginas de
+`exporters::selected_pages` se puede limitar a una.
 
 Un **modelo de dispositivo** dice a la simulación qué es un símbolo colocado en el
 circuito: las rutas entre sus puntos de conexión (contactos, cargas, fuentes) y qué mueve
@@ -302,8 +304,8 @@ my_plugin/
 
 Las carpetas que contienen carpetas de plugins se indican en la variable de entorno
 `OPENECRAFT_PLUGINS` (separadas como `PATH`) para el editor y la línea de comandos, o con
-`openecraft-cli --plugins <folder>`. Los plugins externos necesitan procesos y no están
-disponibles en el navegador.
+`openecraft-cli --plugins <folder>`. Los plugins que son programas no están
+disponibles en el navegador, los [plugins WASM](#plugins-wasm) sí.
 
 ### Instalar, actualizar y desinstalar
 
@@ -325,16 +327,50 @@ openecraft-cli plugin uninstall my_plugin
   `plugin update` toma la siguiente más alta, sin id para todos los plugins; `--check true` solo pregunta. Una carpeta o
   un archivo es más reciente cuando la `version` de su `plugin.json` es distinta.
 - **Seguridad.** La instalación no inicia nada del plugin: sus archivos se copian, sin hooks ni submódulos, y se lee su
-  `plugin.json`. A partir del próximo inicio se ejecuta con los derechos del usuario: instale solo plugins de confianza.
+  `plugin.json`. Cuando usted confía en él ([Confianza](#confianza)), se carga: un programa se ejecuta con los derechos
+  del usuario, un [plugin WASM](#plugins-wasm) en un entorno aislado.
   Se rechazan un id que no está en snake_case, una ruta que sale del origen, un enlace simbólico y una dirección con
   contraseña. Un agente de IA (MCP) puede enumerar los plugins instalados, no cambiarlos.
 - **Archivos.** Una actualización sustituye toda la carpeta del plugin: no debe guardar allí datos propios. La carpeta es
   `plugins` en la carpeta de datos de este equipo (Windows: `%LOCALAPPDATA%\OpenECraft\data`), o la de la variable de
   entorno `OPENECRAFT_INSTALLED_PLUGINS`.
 
-Las herramientas también se llaman `plugin_install`, `plugin_list`, `plugin_update` y `plugin_uninstall`.
+Las herramientas también se llaman `plugin_install`, `plugin_list`, `plugin_update`, `plugin_uninstall` y `plugin_trust`.
 
 El panel Plugins del editor hace lo mismo: escriba el origen y elija Instalar, Buscar actualizaciones muestra un botón para cada versión más reciente, y Desinstalar quita un plugin. Un plugin recién instalado se inicia con Cargar plugin o en el próximo inicio; la actualización de un plugin cargado carga enseguida la nueva versión.
+
+### Confianza
+
+Un plugin externo que es un programa tiene todos sus derechos: puede leer, modificar y enviar todos los archivos a los que usted
+tiene acceso. Por eso la línea de comandos no carga ningún plugin externo antes de que usted diga que confía en él. Hasta entonces un
+aviso nombra el plugin, y todo lo demás funciona como siempre:
+
+```bash
+openecraft-cli plugin trust my_plugin
+openecraft-cli plugin trust my_plugin --digest <digest>
+openecraft-cli plugin trust my_plugin --digest <digest> --decline
+```
+
+La primera línea muestra el plugin sin iniciarlo: a quién nombra como autor, de dónde vino, la línea de comandos que inicia,
+lo que puede hacer, la clave que lo firmó y su resumen. La segunda confía en estos archivos, la tercera los rechaza; por un
+plugin rechazado no se pregunta de nuevo. La respuesta se cambia de la misma manera. Un
+[plugin WASM](#plugins-wasm) también necesita una respuesta, pero no inicia ningún programa: se ejecuta en un entorno aislado
+sin archivos ni red, y la pregunta muestra qué `capabilities` declara: leer el proyecto abierto, también modificarlo, o ninguna
+de las dos cosas.
+
+- **La respuesta vale para el resumen**, es decir, para los nombres y contenidos de todos los archivos: tras una actualización
+  o cualquier otro cambio la línea de comandos pregunta de nuevo.
+- **`--plugins <folder>`** cuenta como la respuesta para ese único comando, lo que conviene a un plugin que usted desarrolla.
+  Las carpetas de `OPENECRAFT_PLUGINS` y los plugins instalados necesitan una respuesta.
+- **Dónde se guarda:** en `trusted-plugins.json` de la carpeta de datos de este equipo, nunca en un proyecto.
+- **Un agente de IA (MCP)** no puede responder ni nombrar un archivo de las carpetas de los plugins o el archivo de las
+  respuestas, diga lo que diga `OPENECRAFT_MCP_ROOT`. A un agente que ejecuta comandos por sí mismo en este equipo no lo detiene.
+
+El editor pregunta en una ventana al iniciarse o cuando usted carga un plugin, con los mismos datos; sus botones aceptan un
+clic solo después de un segundo. Las respuestas están en el mismo archivo: un plugin en el que confía en el editor funciona
+también en la línea de comandos. El panel Plugins muestra los plugins no iniciados: **Responder…** abre la pregunta de nuevo,
+también después de un no, y **Dejar de confiar** retira un plugin cargado. El asistente de IA y otros agentes conectados al
+editor no pueden responder a la pregunta ni abrirla.
 
 ### Versiones de la API
 
@@ -369,12 +405,43 @@ no coincide ella misma con esa firma.
 
 Un plugin cuyos archivos no coinciden con su firma no se carga, y un plugin firmado cuyos archivos cambian mientras está
 cargado se detiene hasta que se carga de nuevo; por eso no debe escribir en su propia carpeta. Los enlaces simbólicos no se
-pueden firmar. Un plugin sin firma se carga como antes. Un agente de IA (MCP) no puede crear claves ni firmar.
+pueden firmar. Una firma por sí sola no hace fiable un plugin. Un agente de IA (MCP) no puede crear claves ni firmar.
 
 La primera entrada de `run`, también en una pasarela de PLC, es el programa. Dado por una ruta relativa (`bin/tool`) debe ser
 un archivo de la carpeta del plugin, o el plugin no se carga; `..` no lleva fuera de ella. Un nombre solo (`python3`) se busca
 en `PATH`, y una ruta absoluta se toma como está: ambos quedan fuera del plugin, así que su firma no dice nada de ellos.
 `plugin sign` rechaza una línea de comandos con una ruta relativa que contenga `..`.
+
+### Plugins de una empresa
+
+Una empresa elige plugins para todos sus equipos en el archivo `plugins.json`, junto al archivo de ajustes que nombra
+`OPENECRAFT_COMPANY_SETTINGS`. Se instalan y se inician sin pregunta:
+
+```json
+{
+  "plugins": [
+    { "id": "house_rules", "source": "https://github.com/acme/openecraft-plugins", "folder": "house_rules", "version": "1.4" },
+    { "id": "sap_export", "source": "plugins/sap_export", "digest": "<digest>" }
+  ],
+  "keys": [{ "name": "ACME", "key": "<public key>" }]
+}
+```
+
+- **`digest`** designa exactamente estos archivos; `plugin trust <id>` muestra el resumen de un plugin instalado. Sin él una
+  entrada necesita la `version` exacta de su `plugin.json` y la firma con una de las `keys`. De un repositorio se instala la
+  etiqueta de esa versión (`1.4` o `v1.4`).
+- **`source`** es lo que acepta `plugin install`, o una ruta desde la carpeta del archivo. Sin él el plugin puede iniciarse, pero no
+  se instala por sí solo.
+- **La empresa decide:** otra versión de un plugin nombrado aquí se rechaza, también una firmada, y la respuesta del usuario no
+  cuenta para él. Un plugin firmado con una de las `keys` se inicia en todos los equipos, aunque no esté nombrado.
+  Lo mismo vale para un plugin WASM cargado desde un archivo ZIP, también para uno conservado de una sesión anterior:
+  si se retira su clave o la empresa ya no lo nombra, se pregunta en el siguiente inicio y no se ejecuta antes de que usted lo acepte.
+- **Cuándo se instala:** el editor lo hace junto a la ventana después de iniciarse, la línea de comandos antes de un comando que usa
+  plugins. Un plugin que no se puede obtener en un minuto da un aviso; lo instalado se queda.
+- **Cuando el archivo no se puede leer** (falta la carpeta o una entrada es errónea), nada de él cuenta: un aviso lo dice, y por sus
+  plugins se pregunta como por los demás.
+- **Quién puede cambiarlo** lo deciden los derechos sobre la carpeta: quien puede escribir el archivo puede iniciar programas en
+  todos los equipos. Los agentes de IA (MCP) no pueden nombrarlo, y un proyecto no puede contener tales entradas.
 
 ### Protocolo
 
@@ -385,7 +452,7 @@ instalado, como en Windows, se inicia `python` en su lugar). Cada petición
 tiene `"api": 2`, un `method` y `lang`, el código del idioma en el que el host escribe sus textos (`en`, `de`, `fr`, …), para los textos que un plugin escribe en el idioma del usuario. Una respuesta `{"error": "message"}` (o un código de salida
 distinto de cero, con el mensaje en stderr) es un error. Una respuesta de error puede nombrar el tipo del error con un `code` opcional, uno de los códigos de la [línea de comandos](command-line.md#códigos-de-error-y-archivo-de-registro) (`{"error": "No pump P9", "code": "not_found"}`); el host lo pasa a la línea de comandos, al servidor MCP y al editor, y un código desconocido o ausente es `failed`. Un plugin en Rust lo nombra con `openecraft_api::coded(ErrorKind::NotFound, message)`, una interfaz lo lee con `openecraft_api::kind_of`; `API_VERSION` no cambia. `project` es el proyecto como en
 un archivo `.oec`. Un programa que no ha respondido al cabo de 5 minutos se detiene y la
-petición falla. Los plugins se ejecutan con los derechos del usuario: cargue solo carpetas
+petición falla. Un programa se ejecuta con los derechos del usuario, un [plugin WASM](#plugins-wasm) en un entorno aislado: cargue solo carpetas
 de plugins en las que confíe.
 
 Las peticiones incluyen además `project_features`, una matriz que anuncia lo que admite el
@@ -799,6 +866,39 @@ etiquetas por defecto.
 
 Hay un ejemplo completo en [`examples/plugins/page_notes`](../../examples/plugins/page_notes). [`examples/plugins/measuring_points`](../../examples/plugins/measuring_points) guarda registros propios, añade una operación y rechaza una eliminación.
 
+### Plugins WASM
+
+Un plugin también puede ser un módulo WebAssembly, que se ejecuta en un entorno aislado: no alcanza archivos, red, reloj ni números aleatorios, solo las solicitudes que recibe. Es un único archivo para todos los sistemas operativos. Su `plugin.json` tiene `wasm` en lugar de `run`:
+
+```json
+{
+  "id": "my_plugin",
+  "name": "My plugin",
+  "version": "1.0",
+  "api": 2,
+  "wasm": "my_plugin.wasm",
+  "capabilities": ["read_project"]
+}
+```
+
+`wasm` es el nombre de un archivo de la carpeta del plugin que termina en `.wasm`; una firma del plugin lo cubre. Las solicitudes y respuestas son las del protocolo anterior. El módulo exporta su memoria `memory` y dos funciones: `oec_alloc(len: i32) -> i32` da la dirección en la que el host escribe una solicitud de `len` bytes, `oec_request(address: i32, len: i32) -> i64` la responde con la dirección de la respuesta en los 32 bits superiores y su longitud en los 32 bits inferiores. Un módulo que importa algo, WASI incluido, se rechaza con los nombres que pide. Cada solicitud recibe una instancia nueva, así que nada queda en memoria de una a otra.
+
+`capabilities` nombra lo que puede hacer el plugin:
+
+| Capacidad | Necesaria para |
+| --- | --- |
+| `read_project` | cada entrada cuya solicitud lleva el proyecto: comprobaciones, informes, pasos de informe, exportadores, paneles, prompts, operaciones, `before_removal`, `report_source` y comandos sin `"needs_project": false` |
+| `edit_project` | comandos con un `effect` distinto de `read`, operaciones, `mergers` y eventos con `edits` |
+
+Un plugin que describe una entrada sin la capacidad necesaria no se carga, y tampoco uno con una capacidad que el host no conoce. Un archivo para importar lo ha elegido el usuario y no necesita ninguna capacidad.
+
+- **`reads` es obligatorio** para cada comprobación, informe y paso de informe (`layout`, `parts`, `pages`, `rest`): el plugin recibe solo esas partes del proyecto, y su resultado se conserva hasta que cambia una de ellas, el idioma o el plugin.
+- **Límites:** un módulo de 16 MB, 3 GB de memoria y 250 mil millones de pasos por solicitud (contados, no cronometrados: el resultado es el mismo en cada ordenador), 30 mil millones para un evento y 20 mil millones para `before_removal`. El ejemplo lee un proyecto de 5.000 páginas con todos los dibujos en 110 mil millones de pasos y 2 GB, sin ellos en 24 mil millones y 0,4 GB. Una solicitud que alcanza un límite falla con un mensaje que lo nombra y no se repite mientras siga siendo la misma. Las comprobaciones terminan cuando se cancela su ejecución, `before_removal` a los 2 segundos.
+- **No disponibles:** `plc_gateways` y el `interval` de los eventos.
+- El editor web solo carga plugins WASM, desde un archivo (Gestionar plugins › Cargar plugin WASM…): un archivo ZIP con `plugin.json` y el módulo. Los conserva en el navegador, y sus comprobaciones se ejecutan en un worker de la página. El editor de escritorio también carga un archivo así. Antes de cargar un plugin sin firma, o firmado con una clave que nadie ha confirmado, el editor nombra al autor, la firma y lo que puede hacer, y pregunta si confía en él; su tarjeta también los nombra. Un plugin en el que usted confió se conserva y no se vuelve a preguntar por él; por otra versión, sí. Un archivo ZIP cuya firma no coincide con sus archivos se rechaza. Un plugin conservado que ya no se carga sigue conservado hasta que usted lo quite.
+
+Hay un ejemplo completo con su código fuente en Rust en [`examples/plugins/wasm_sample`](../../examples/plugins/wasm_sample).
+
 ### Coordenadas de los dibujos CAD
 
 Las herramientas `import_dxf` e `import_dwg` de CLI/MCP devuelven `source_bounds` (los
@@ -883,12 +983,37 @@ otra conexión.
 Los conductores de un cable llevan conexiones por su clave (hoja de ruta 2.29): `assign_core`
 (`cable`, `core`, `connection` como la `key` de `list_connections`; sin ella, el conductor
 queda libre) rechaza una conexión que lleva otro conductor, `set_core_spare` marca un
-conductor de reserva, `add_shield` (`extent` `all`, `group` con los `cores` que cubre, o
-`external`) y `remove_shield` editan las pantallas, y `list_cable_cores` lista conductores y
-pantallas con sus ID. Un cable pegado no lleva ninguna conexión. La comprobación `cable_cores`
+conductor de reserva, `add_shield` (`extent` `all`, `group` con los `cores` que cubre,
+`external` o `none` para un cable sin pantalla) y `remove_shield` editan las pantallas, y
+`list_cable_cores` lista conductores y pantallas con sus ID y extremos. La pantalla sobre todos
+los conductores, o una de extensión `none`, indica si el cable está apantallado y dónde se
+conecta su pantalla (`set_cable_shield` la escribe); sin ella lo indican el tipo y el bus del
+cable. `add_shield` con lo contrario de esa pantalla la cambia en lugar de añadir otra. `shielded` y `shield_ends` de un archivo anterior pasan a ser esa pantalla. Un cable pegado no lleva ninguna conexión. La comprobación `cable_cores`
 informa de un conductor cuya conexión no está dibujada, una conexión que llevan dos
 conductores, y datos o una pantalla de grupo en un conductor que el cable no tiene. Los hilos
 conservan `cable` y `core` hasta que se lean los conductores en su lugar.
+`set_core_values` da a un conductor su propio `color` y `cross_section`, que lee la conexión que
+lleva donde sus hilos no fijan ninguno (vacío: el color que nombra su designación y la sección del
+cable). `unused_cores` lista los conductores de un cable que no llevan ninguna conexión.
+`select_line` elige el artículo de un cable de una lista de preselección (`parts`, en orden; sin
+ella los artículos de cable con al menos la sección del cable, primero la más cercana y luego
+menos conductores): el primero con suficientes
+conductores para los conductores en uso y `spares`; un conductor cuya designación no tiene el
+artículo toma una libre. `generate_lines` crea, para cada par de dispositivos cuyas conexiones no
+tienen cable, un cable con la siguiente identificación libre y un conductor por conexión (las
+`connections` dadas, si no las que unen dispositivos de ubicaciones distintas y no están en ningún mazo), con `dry_run`. La
+comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
+que nombra su artículo.
+Una línea agrupa un medio (`media` de `add_cable` y `set_cable`: `cable`, `conduit`, `pipe`, `hose` o
+`busbar`). Los conductores de una tubería o línea de mangueras llevan mangueras, por la `key` de `list_hoses`,
+y rechazan una conexión eléctrica, como un cable rechaza una manguera; una manguera en un conductor toma la
+identificación de la línea como número (`-H1`, con el conductor, `-H1:2`, donde la línea tiene varios).
+`cable_cores` informa de un conductor en una conexión del otro medio.
+Un mazo posee líneas (D-AG26): sus `lines` (ID de líneas) y sus `wires` sueltos (claves de conexiones que ninguna línea
+lleva) sustituyen las `connections` de un archivo más antiguo, que se trasladan a ellos al abrirlo. `set_harness_line`
+(`harness`, `line`, `remove`) hace de una línea un miembro, de modo que las conexiones que llevan sus conductores son
+hilos del mazo; `list_harnesses` lista sus `lines`. Una conexión que lleva un conductor entra en un mazo con toda su
+línea.
 El número de una conexión está en sus puntos de definición (los puntos colocados primero:
 en una conexión entre dos puntos de conexión el más cercano a su origen a lo largo de los
 hilos, si no el ID más bajo); la comprobación `conflicting_definition_points` informa de
@@ -934,6 +1059,10 @@ Los artículos que representan módulos de PLC completos usan una `FunctionTempl
 `set_plc_card` conserva las direcciones de canal introducidas para los cambios que solo afectan a los metadatos. Suministrar `start_byte`, `output_byte`, `readdress:true` o un `slot` de Rockwell reconstruye las direcciones a partir de la configuración. Una descripción de cabecera importada con puertos vacíos y sin bus configurado mantiene una lista de puertos vacía; no adquiere una interfaz PROFINET inferida.
 
 Los bastidores son filas de su estación (`racks` de una estación en `get_plc_hardware`: número, ranuras, artículo). `set_rack` crea o modifica uno, `remove_rack` lo elimina y deja sus tarjetas en la estación sin bastidor. Una tarjeta se refiere a su bastidor por un ID oculto; `set_plc_card` toma el número de bastidor de la estación de la tarjeta y crea el bastidor cuando la estación no tiene ninguno con ese número. `plc_hardware` informa de una tarjeta en un bastidor que su estación no tiene y de una ranura más allá de las ranuras de su bastidor.
+
+La estructura PLC (F10.1): `set_configuration_project` crea, renombra o elimina un proyecto de configuración, que agrupa estaciones para un intercambio (`configurations` en `get_plc_hardware`); `set_station` lo toma como `configuration`, por su nombre, y una estación se refiere a él por un ID oculto. `set_plc_card` fija los datos de estructura de una tarjeta: `cpu` con su `cpu_name`, `bus_coupler`, `power_supply`, `bus_distributor` y `on_head` (colocada sobre la estación de cabecera de su bastidor; una estación de cabecera es una tarjeta con la CPU o el acoplador de bus), y rechaza una identificación que no es un dispositivo PLC (una caja PLC del esquema, una tarjeta ya configurada o un dispositivo con un artículo PLC). `set_plc_subdevice` edita hasta 12 subdispositivos de una tarjeta por su índice (nombre, posición, bytes de inicio, longitudes de datos, direcciones de seguridad, designación de tipo, índice en el archivo con su prefijo `D/`, `R/`, `DAP/` o `M/`). Las tarjetas de un bastidor se listan en el orden de su tabla (`cards` de un bastidor): `move_plc_card` pone una delante de otra, `number_rack` numera sus ranuras en ese orden desde `start` con `step`. Los nombres de proyectos de configuración y de CPU no contienen punto. `plc_hardware` informa de un proyecto de configuración sin CPU en un bastidor principal, una CPU sin nombre, un nombre de CPU usado dos veces, una tarjeta sobre una estación de cabecera que su bastidor no tiene y subdispositivos sin nombre o posición o con un índice o una posición usados dos veces.
+
+Puntos PLC y accionamientos (F10.1): `set_plc_point` establece el grupo de definición de función de un punto PLC (`group`: `io`, `power_supply`, `card_supply` o `variable`, la propiedad `plc.function_group`) y el subdispositivo de su tarjeta al que pertenece (`subdevice`, de 1 a 12, `plc.subdevice`). Un punto de alimentación (`power_supply`, `card_supply`) no tiene dirección de señal y no recibe dirección: `get_plc_points` lo lista con el tipo `PS` o `CS`, y varios pueden compartir una descripción. Una tarjeta se direcciona desde su byte inicial, los puntos de un subdispositivo desde los bytes iniciales del subdispositivo; los de un subdispositivo sin bytes iniciales cuentan con la tarjeta (`readdress`). `set_drive` pone una función en un accionamiento por un nombre (`function.drive[1]` a `function.drive[64]`) o la saca de uno, y establece su tipo de dispositivo (`function.drive_device_type`; una función sin tipo propio muestra el de su artículo, `part.drive_device_type`); `get_drives` lista los accionamientos con sus funciones. `plc_hardware` informa de un punto que nombra un subdispositivo que su tarjeta no tiene.
 
 Las áreas de direcciones (`areas` de un módulo en `get_plc_hardware`, como `I0:16`: entradas o salidas, byte inicial, tamaño en bits) se derivan de los bytes iniciales y de la descripción de una tarjeta. `set_plc_card` toma `areas` para guardarlas, lo que también fija los bytes iniciales; un nuevo byte inicial desplaza consigo las áreas guardadas, y un texto vacío vuelve a las derivadas. `plc_hardware` informa de dos tarjetas de un mismo espacio de direcciones cuyas áreas comparten un bit. `terminal_strips_and_plc` informa de una dirección simbólica usada por más de un punto de un espacio de direcciones, sin distinguir mayúsculas y minúsculas.
 
@@ -1136,6 +1265,19 @@ colocarla en el editor; una macro de página se inserta como página nueva tras 
 (`page` de la respuesta). `make_macro` devuelve la macro de elementos de una página
 (`ids`) o de la página entera con las definiciones de símbolos, dispositivos, cables y
 artículos que usa, sin cambiar el proyecto.
+
+Una macro puede contener varios tipos de representación (`representations`):
+multifilar (sus propios elementos si `representation` no nombra otro tipo), unifilar,
+distribución de montaje (`panel_2d`) y preplanificación. `insert_macro` coloca el de la
+página: los elementos unifilares en una página de vista general, los elementos de la
+distribución en una distribución de montaje (en el armario que muestra, `items` de la
+respuesta), los elementos multifilares en cualquier otra página; con `segment` en lugar
+de `page` añade los equipos planificados a ese segmento de preplanificación (`planned`
+de la respuesta). Una página cuyo tipo no tiene la macro recibe los elementos propios de
+la macro; una distribución de montaje o un segmento la rechaza. `representation` de la
+respuesta nombra el tipo colocado. `set_macro_representation` devuelve la macro con un
+tipo añadido a partir de elementos de una página (`ids`), elementos de una distribución
+de montaje o los equipos planificados de un `segment`, sin cambiar el proyecto.
 
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
@@ -1420,6 +1562,13 @@ de símbolo y nombres de página.
 La propiedad está disponible también mediante `get_properties` y los selectores de
 propiedades; `set_properties` rechaza los intentos de congelar su valor calculado.
 
+Los anfitriones que anuncian `function_io_points` resuelven también `function.io_address[n]`,
+`function.io_description[n]` y `function.io_location[n]` (`n` de 1 a 128) en la función principal y las vistas
+generales de un dispositivo: la dirección, el texto de función y la referencia cruzada de su punto de E/S n por
+dirección. Son de solo lectura y vacías sin tal punto; `function.io_location[n]` conserva su enlace al punto. Un
+símbolo con todos los canales de una tarjeta muestra en su lugar la dirección y el comentario de su canal n, sin
+ubicación.
+
 ### Rutas de propiedades y consultas
 
 Una ruta de propiedad nombra una propiedad de un objeto: `device.rated_power` (nombre completo), `rated_power` (nombre corto dentro del tipo del objeto), `device.supplementary[2]` (índice) o `device.part.manufacturer` (saltos `.part.` y `.device.` al artículo o aparato relacionado). Una relación ausente no tiene valor; un nombre que ninguna propiedad tiene es un error.
@@ -1452,6 +1601,8 @@ Sugerencias al escribir (hoja de ruta 4.13): el comando `suggest_translations` d
 
 Textos de propiedades colocados: el comando `remove_placed_property` (`id`, `key`) del plugin integrado `properties` elimina el texto de la clave, cada copia de ella, y responde con `removed` y `placed`; se rechazan una clave no colocada en el símbolo y una clave a la que está acoplado otro texto del símbolo. `get_page` enumera las `placed_properties` de cada símbolo: `key`, `dx`, `dy`, `size`, `hidden` y `dock_to`. `place_property` y `remove_placed_property` ignoran los espacios alrededor de `key`. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
+Propiedades de lista: un `format` de `define_property` que empieza por `each` define una lista (`each point in connection_points`, después `name: point.name` y otras partes, una por línea). `list_property_definitions` da sus `parts` (`null` en cualquier otra propiedad) y `get_properties` un valor para cada parte de cada entrada, `user.io[2].address`; esas claves valen también en `place_property`. El comando `place_list_property` (`id`, `key`, opcionales `parts` y `distance` en mm, 5 si no se indica) coloca los textos de todas las entradas junto a un símbolo, una fila por entrada y una columna por parte; responde `added`, las claves de los textos nuevos, y `placed`. Un texto ya colocado se queda donde está. `eval_format` da una lista como líneas de clave y valor. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
+
 Cambios locales de los esquemas de colocación: un texto cambiado en un símbolo que usa un esquema (`place_property`, o movido o formateado en el modo de texto del editor) se marca como definido por el usuario, y volver a colocar el esquema (`apply_property_scheme` sin `ids`, `edit_property_schemes`) lo conserva. `apply_property_scheme` con `ids` reemplaza cada texto. El comando `reset_placed_property` (`id`, `key`) vuelve a tomar el texto de la clave del esquema; una clave que el esquema no coloca se elimina como con `remove_placed_property`. Responde con `scheme`, `placed` y `user_defined`. `get_page` da a cada símbolo de un esquema su `scheme` y `user_defined`, y a cada entrada de `placed_properties` su `user_defined`. Un proyecto con un texto así se escribe en el formato 2026.12.21. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
 Colocaciones adicionales: un símbolo que muestra una función dibujada en otro lugar (hoja de ruta 2.19) tiene en `get_page` `placement_of`, el identificador del símbolo de esa función; su `label` y su `function_text` son los de la función. `update_symbol` con `label` o `function_text` y los comandos de propiedades cambian la función, y se rechazan donde está dibujada en una página liberada.
@@ -1464,17 +1615,17 @@ Conectores complementarios (hoja de ruta 2.21): una fila de `project.plugs` pued
 
 ### Normas ordenadas
 
-Los anfitriones que anuncian `library_standards` guardan `standards` en el proyecto: `order` (las normas delante de General, gana la primera que tiene una clave), `kinds` (listas de tipos sueltos), `pins` (por tipo y clave, la norma con la que se queda un elemento) y `libraries` (por norma, sus `plot_frame`, `macro`, `page_template` y `plot_style_table`). Un marco, una macro 3D, una plantilla de página o la tabla de estilos de trazado se busca por su clave en las normas de la lista hasta General, los elementos propios del proyecto. Un proyecto cuyas normas contenían elementos se escribía en el formato de archivo 9, uno sin ellos en el formato 8; desde el formato 2026.12.22, cada proyecto se escribe en el formato más reciente. Un plugin que responde con un proyecto conserva `standards` tal como lo recibió; los campos y tipos que el anfitrión no conoce también se conservan.
+Los anfitriones que anuncian `library_standards` guardan `standards` en el proyecto: `order` (las normas delante de General, gana la primera que tiene una clave), `kinds` (listas de tipos sueltos), `pins` (por tipo y clave, la norma con la que se queda un elemento) y `libraries` (por norma, sus `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (un objeto por nombre de informe), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile` y `numbering_scheme`). Un marco, una macro 3D, una plantilla de página, un cajetín, un formulario de informe (clave: el nombre del informe), un esquema de informe (clave: `<report>/<name>`), una definición de informe, una tabla de sustitución global (`table`), un esquema de marcado, un esquema de importación, un perfil de exportación, un esquema de numeración (clave: el tipo que numera) o la tabla de estilos de trazado se busca por su clave en las normas de la lista hasta General, los elementos propios del proyecto. Un proyecto cuyas normas contenían elementos se escribía en el formato de archivo 9, uno sin ellos en el formato 8; desde el formato 2026.12.22, cada proyecto se escribe en el formato más reciente. Un plugin que responde con un proyecto conserva `standards` tal como lo recibió; los campos y tipos que el anfitrión no conoce también se conservan.
 
-El plugin integrado `standards` tiene los comandos `list_standards`, `set_standards` (`order`, `kind`), `copy_library_item`, `remove_library_item`, `pin_library_item` (un `standard` vacío retira la fijación; se rechaza si no hay ninguna) y `resolve_library_item` (`kind`, `key`). `set_library_master` (`folder`; vacío la quita) establece la biblioteca maestra de General, una carpeta de la empresa que `sync_library` toma como `source` cuando no se nombra ninguna y con la que el editor compara al abrir el proyecto (`masters` de `list_standards`). `set_library_follow` (`mode`: `offer` o `apply`; `followed` de `list_standards`) define cómo sigue el proyecto esa biblioteca maestra: con `apply`, el editor toma sin preguntar los elementos más recientes en la biblioteca maestra, como un solo paso de deshacer, al abrir el proyecto y en *Sincronizar biblioteca…*, y solo ofrece el resto (nunca un elemento nuevo, uno cambiado en ambos lados, una copia más reciente del proyecto o un elemento fijado); se rechaza sin biblioteca maestra, y quitar la biblioteca maestra quita también el modo. `set_standards` y `remove_library_item` se rechazan, nombrando las páginas, cuando un marco que usan las páginas dejaría de encontrarse. Editar o borrar un elemento que oculta una norma lo rechazan `set_frame`, `delete_frame`, `save_page_template`, `delete_page_template`, `save_panel_macro` e `import_plot_styles`; `list_page_templates` da `standard` (la norma de la que viene una plantilla) y cuenta una plantilla como `builtin` solo mientras ninguna norma la tiene; `parts_company_forms` deja fuera los marcos que oculta una norma y los nombra en `shadowed`. La comprobación `standards` lista los marcos de las páginas tomados de una norma más abajo en la lista que la primera que tiene su tipo. Los nombres de normas se escriben en minúsculas y solo contienen letras, dígitos, `_`, `-` y `.`; los nombres de un archivo de proyecto se normalizan igual al leerlo (`general` es General: sus elementos en `libraries` se descartan). `copy_library_item` solo copia en una norma de la lista del tipo. Un proyecto compartido solo pasa al formato 9 en el servidor de proyectos mientras ninguna otra sesión lo tiene abierto (el guardado se rechaza hasta que cierren), porque las sesiones de versiones anteriores no notarían el cambio. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
+El plugin integrado `standards` tiene los comandos `list_standards`, `set_standards` (`order`, `kind`), `copy_library_item`, `remove_library_item`, `pin_library_item` (un `standard` vacío retira la fijación; se rechaza si no hay ninguna) y `resolve_library_item` (`kind`, `key`). `set_library_master` (`folder`; vacío la quita) establece la biblioteca maestra de General, una carpeta de la empresa que `sync_library` toma como `source` cuando no se nombra ninguna y con la que el editor compara al abrir el proyecto (`masters` de `list_standards`). `set_library_follow` (`mode`: `offer` o `apply`; `followed` de `list_standards`) define cómo sigue el proyecto esa biblioteca maestra: con `apply`, el editor toma sin preguntar los elementos más recientes en la biblioteca maestra, como un solo paso de deshacer, al abrir el proyecto y en *Sincronizar biblioteca…*, y solo ofrece el resto (nunca un elemento nuevo, uno cambiado en ambos lados, una copia más reciente del proyecto o un elemento fijado); se rechaza sin biblioteca maestra, y quitar la biblioteca maestra quita también el modo. `list_standards` nombra los tipos que una norma puede contener en `can_hold` y los que siguen siendo de General en `general_only` (`kinds` y `reason`). `set_standards`, `pin_library_item`, `copy_library_item` y `remove_library_item` responden con `changed`: los marcos, cajetines, formularios, esquemas y definiciones de informe, las tablas de sustitución globales que nombran los formatos, el esquema de marcado elegido y los esquemas de numeración de los tipos cuyos elementos guardan un número que difieren tras el cambio (`kind`, `key`, `from` y `to`: las normas, null para un elemento integrado), sus páginas (`pages`), cuáles de ellas están liberadas (`released`) y sus bloques de informe (`report_blocks`); las páginas liberadas también cambian. `set_standards` y `remove_library_item` se rechazan, nombrando las páginas, cuando un marco, un cajetín, un esquema o una definición de informe que usan las páginas (o los bloques de informe) dejaría de encontrarse (un cajetín con el nombre de uno integrado vuelve a este; un informe sin formulario propio muestra todas sus columnas), y cuando un formato perdería su tabla de sustitución o el marcado el esquema de marcado elegido. Editar o borrar un elemento que oculta una norma lo rechazan `set_frame`, `delete_frame`, `set_title_block`, `title_block_from_dxf`, `add_title_block_image`, `rename_title_block`, `delete_title_block`, `set_report_scheme`, `move_report_column`, `define_report`, `delete_report`, `save_page_template`, `delete_page_template`, `save_panel_macro`, `import_plot_styles`, `define_replacement_table` y `remove_replacement_table` (nivel `global`), `set_marking_scheme` (elegirlo no se rechaza), `move_marking_column`, `set_import_scheme`, `remove_import_scheme`, `set_export_profile`, `remove_export_profile` y `set_numbering_scheme`; `list_page_templates` y `list_title_blocks` dan `standard` (la norma de la que viene un elemento, null para uno integrado) y cuentan un elemento como `builtin` solo mientras ninguna norma lo tiene; `list_report_schemes`, `list_report_definitions`, `marking_schemes`, `list_import_schemes`, `list_export_profiles` y `list_numbering_schemes` también dan `standard`; una biblioteca de propiedades que se carga deja fuera las tablas de sustitución que oculta una norma; `parts_company_forms` deja fuera los marcos, cajetines, esquemas y definiciones de informe que oculta una norma y los nombra en `shadowed`. La comprobación `standards` lista los marcos, cajetines, formularios, esquemas y definiciones de informe de las páginas, las tablas de sustitución de los formatos, el esquema de marcado elegido y los esquemas de numeración de los tipos cuyos elementos guardan un número tomados de una norma más abajo en la lista que la primera que tiene su tipo. Los nombres de normas se escriben en minúsculas y solo contienen letras, dígitos, `_`, `-` y `.`; los nombres de un archivo de proyecto se normalizan igual al leerlo (`general` es General: sus elementos en `libraries` se descartan). `copy_library_item` solo copia en una norma de la lista del tipo. Un proyecto compartido solo pasa al formato 9 en el servidor de proyectos mientras ninguna otra sesión lo tiene abierto (el guardado se rechaza hasta que cierren), porque las sesiones de versiones anteriores no notarían el cambio. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
 ### Números de elemento del proyecto
 
-Los símbolos y definiciones de función del proyecto guardan un número de elemento propio (hoja de ruta 3.7), según el esquema de numeración de su tipo (`list_numbering_schemes`): `number` de un símbolo y de una definición de función en el archivo de proyecto, omitido cuando está vacío (un proyecto que contiene uno se escribe en el formato 2026.12.21). `set_item_number` (plugin `numbering`; `kind` `symbol` o `function_definition`, `key`, `number`, vacío lo retira) lo asigna en un paso de deshacer y rechaza un número que no se ajusta al esquema, que tiene otro elemento del tipo (para una definición de función también uno suministrado) o cuyo segmento de puntos de conexión (el quinto; `n` para cualquier cantidad) difiere de los puntos de conexión del elemento; `list_item_numbers` (`kind`, opcional) lista los elementos con su `number` (`null`: ninguno). `list_function_definitions` y `define_function` muestran `number` (una definición suministrada su número derivado); una copia bajo otra clave (`from`) no toma el número de su base. La comprobación `item_numbers` informa de esos números escritos a mano en los archivos. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
+Los símbolos y definiciones de función del proyecto guardan un número de elemento propio (hoja de ruta 3.7), según el esquema de numeración de su tipo (`list_numbering_schemes`): `number` de un símbolo y de una definición de función en el archivo de proyecto, omitido cuando está vacío (un proyecto que contiene uno se escribe en el formato 2026.12.21). `set_item_number` (plugin `numbering`; `kind` `symbol` o `function_definition`, `key`, `number`, vacío lo retira) lo asigna en un paso de deshacer y rechaza un número que no se ajusta al esquema, que tiene otro elemento del tipo (para una definición de función también uno suministrado) o cuyo segmento de puntos de conexión (el quinto; `n` para cualquier cantidad) difiere de los puntos de conexión del elemento; `set_numbering_scheme` (`kind`, `segments`: objetos con `key`, `name` y `step`, o `remove`) da al proyecto un esquema propio para uno de los dos tipos (`numbering_schemes` en el archivo de proyecto, omitido cuando está vacío; el tipo de biblioteca `numbering_scheme`, que también puede tener una norma), no cambia ningún número y responde con los elementos cuyo número no encaja (`misfits`), y se compara el segmento `points` de ese esquema; `list_numbering_schemes` da los esquemas que se aplican en el proyecto abierto con la norma de la que vienen (`standard`; `null`: suministrado); `list_item_numbers` (`kind`, opcional) lista los elementos con su `number` (`null`: ninguno). `list_function_definitions` y `define_function` muestran `number` (una definición suministrada su número derivado); una copia bajo otra clave (`from`) no toma el número de su base. La comprobación `item_numbers` informa de esos números escritos a mano en los archivos. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
 El comando `edit_routing_path` (plugin `routing`; `enclosure`, `id` y, opcionalmente, `points`, `height`, `width`, `kind`, `classes`, `reserve`, `name`, `closed`, `length`) cambia una ruta de tendido en un solo paso de deshacer (hoja de ruta 2.27); lo que no se indica se queda, unas `classes` vacías las permiten todas. `closed` y `length` son campos nuevos de una ruta en el archivo del proyecto, omitidos cuando no dicen nada (necesitan el formato 2026.12.22, en el que se escribe todo proyecto). Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
-Los comandos `add_route_rule` (plugin `routing`; `wire` como `from|to`, `through` y `avoid` con ID de canaletas y rutas de tendido, opcionalmente `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) y `remove_route_rule` (`id`) cambian la lista ordenada de reglas de tendido, un paso de deshacer cada uno; `list_route_rules` da las reglas con sus pasos y problemas (hoja de ruta 2.27). La primera regla tiene la prioridad más alta. La comprobación `route_rules` notifica cada paso omitido. `route_rules` es un campo nuevo de la disposición en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.22, en el que se escribe todo proyecto): `{"id": 7, "applies_to": {"Wire": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. En lugar de `wire`, una regla general tiene `potential` (un nombre), `class` (`power`, `control` o `signal`) o `all` (`cables` o `wires`), exactamente uno de ellos; `list_route_rules` devuelve la misma clave, y el archivo del proyecto tiene `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` o `"Wires"` en `applies_to`. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
+Los comandos `add_route_rule` (plugin `routing`; `wire` como `from|to`, `through` y `avoid` con ID de canaletas y rutas de tendido, opcionalmente `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) y `remove_route_rule` (`id`) cambian la lista ordenada de reglas de tendido, un paso de deshacer cada uno; `list_route_rules` da las reglas con sus pasos y problemas (hoja de ruta 2.27). La primera regla tiene la prioridad más alta. La comprobación `route_rules` notifica cada paso omitido. `route_rules` es un campo nuevo de la disposición en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.22, en el que se escribe todo proyecto): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. En lugar de `wire`, una regla general tiene `potential` (un nombre), `class` (`power`, `control` o `signal`) o `all` (`cables` o `wires`), exactamente uno de ellos; `list_route_rules` devuelve la misma clave, y el archivo del proyecto tiene `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` o `"Wires"` en `applies_to`. Desde el formato 2026.12.24 la lista contiene también cómo se tiende un recorrido a mano: una regla con el destino `{"Route": "<route>"}` (`{"Wire": …}` se sigue leyendo como tal), cuyos pasos son `{"point": {…}}` y `{"beside": {"route": …, "from": {…}, "to": {…}}}`. El campo `controls` de la disposición conserva solo la capa y los extremos pelados de un recorrido; sus antiguos `points`, `slant_end` y `follow` se leen y se convierten en tales reglas. Los comandos de recorridos conservan sus nombres, parámetros y respuestas; `list_route_rules` da estas reglas con la clave `route`, y `edit_route_rule` las rechaza. Una regla así puede tener varios pasos `beside`, en su orden: el recorrido va junto a cada uno entre su `from` y su `to`, y el tendido automático tiende el camino entre dos de ellos; `follow_route` toma `stretch` (desde 1) para uno más y devuelve en `further` los recorridos que sigue más adelante. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
 Los comandos `add_door_crossing` (plugin `routing`; `enclosure`, `y` y, opcionalmente, `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` y lo que cambia) y `remove_door_crossing` (`enclosure`, `id`) cambian los pasos de las hojas de puerta, un paso de deshacer cada uno; `list_door_crossings` los da con sus problemas, que también notifica la comprobación `door_crossings` (hoja de ruta 2.27). Solo se guardan: todavía no se tiende nada por ellos. `leaf` cuenta desde 1 en los comandos. `door_crossings` es un campo nuevo de un armario en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.22, en el que se escribe todo proyecto), donde `leaf` cuenta desde 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
@@ -1484,8 +1635,9 @@ El comando `field_edit_segment` (plugin `field`; `segment` y, opcionalmente, `a`
 
 `list_library_items` (plugin `library`, solo lectura) lista los elementos de biblioteca del
 proyecto (artículos, símbolos, cajetines, marcos, macros, esquemas de informes y los demás
-tipos que una carpeta de proyecto escribe como archivos de `library/`), cada uno con `kind`,
-`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`; otro
+tipos que una carpeta de proyecto escribe como archivos de `library/`), cada uno con
+`standard` (`general`, o la norma del proyecto que lo contiene), `kind`,
+`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`; otro
 nombre es un error que los enumera.
 
 `pin_library_revision` (`kind`, `key`; `unpin` lo quita) fija un elemento de biblioteca en la
@@ -1495,6 +1647,17 @@ se rechaza. Las fijaciones se guardan en `standards.revision_pins` (por tipo, lo
 elementos, de modo que una fijación sigue a un cambio de nombre); `list_library_items` las da como
 `revision_pins`. `unpin` también acepta un ID así como `key`: la fijación de un elemento que ya no
 existe no la encuentra ninguna clave.
+
+Una norma distinta de General tiene su propia biblioteca maestra: `set_library_master`, `set_library_follow`,
+`sync_library` y `pin_library_revision` aceptan `standard` (una norma que el proyecto nombra; General si falta).
+Una sincronización es de una sola norma: lee los archivos de `library/<norma>/` de su biblioteca maestra, conoce
+los mismos casos que la de General y no cambia ni la lista, ni las fijaciones, ni los elementos de otra norma. Sus
+filas llevan `standard` y se llaman `<norma>:<tipo>:<clave>` (`acme:title_block:Client`), también en `take`; los
+nombres de General quedan como están. Un elemento nuevo o renombrado tras el cual el proyecto encontraría un
+elemento que usa en otra norma no se toma por defecto: su fila tiene `moves` (`from`, `to`: las normas, null para
+un elemento integrado; `used_by`: las páginas y los bloques de informe, vacío cuando lo usa el proyecto entero), y
+`take` con su nombre lo toma. La respuesta tiene `changed`, como la de `set_standards`, y una toma tras la cual
+una página ya no encontraría su elemento se rechaza nombrando las páginas.
 
 El hash es el hash BLAKE3, en 64 dígitos hexadecimales, del contenido del elemento en una
 forma normal: el `item` de su archivo como JSON sin espacios, las claves de cada objeto
@@ -1528,7 +1691,7 @@ igualmente, con el hash que tendría su propio archivo. La ampliación es compat
 versiones anteriores; `API_VERSION` no cambia.
 
 ```json
-{"items": [{"kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
+{"items": [{"standard": "general", "kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
 ```
 
 ### Scripts guardados

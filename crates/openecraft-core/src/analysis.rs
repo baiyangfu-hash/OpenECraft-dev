@@ -134,6 +134,12 @@ impl QueryDb {
         &mut self.checks
     }
 
+    /// The queries of the netlists: their page scans are kept in the project folder
+    /// (`store::results`).
+    pub fn net_queries_mut(&mut self) -> &mut NetQueries {
+        &mut self.queries
+    }
+
     /// How often the query of this name ran its function since the first build (the
     /// queries of the index, the netlists and the panels; names are unique), for tests
     /// and the profile of the session.
@@ -252,6 +258,7 @@ impl Analysis {
         step(Step::Wiring);
         panels.sync_changed(prj, &conns, changes.as_ref());
         let (mut wiring, open_wires) = panels.wiring(prj, &conns);
+        crate::routing3d::over_door::wires_beside_cables(prj, &mut wiring, &conns, &open);
         // The queries are not shared between threads: these run before the routing.
         let (field, changes, weights) = (panels.field(prj, &conns), panels.changes(prj), panels.weights(prj));
         step(Step::Routing);

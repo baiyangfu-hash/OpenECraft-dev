@@ -213,6 +213,10 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("add_shield", json!({ "cable": "-W1", "extent": "group", "cores": "BN GNYE" }));
     let shield = c.prepare("list_cable_cores", json!({ "cable": "-W1" }))["shields"][0]["id"].clone();
     c.step("remove_shield", json!({ "cable": "-W1", "shield": shield }));
+    c.step("set_core_values", json!({ "cable": "-W1", "core": "BN", "color": "VT" }));
+    c.step("select_line", json!({ "cable": "-W5", "parts": "GEN.CBL-5G2.5" }));
+    let bare = c.prepare("list_connections", json!({})).as_array().unwrap().iter().find(|x| x["cable"] == "" && x["from"]["symbol"] != x["to"]["symbol"]).unwrap()["key"].clone();
+    c.step("generate_lines", json!({ "connections": bare }));
     c.covers(CTX_COMMANDS);
 }
 
@@ -284,6 +288,37 @@ fn cable_cores_carry_connections_and_shields_through_a_reload() {
     assert!(s.project().unwrap().cable("-W1").unwrap().shields.is_empty());
 }
 
+/// Plan 2.29, PR 3c: the shield `set_cable_shield` sets is the cable's shield row over all cores,
+/// with its ends, and a shield of extent `none` takes a shield its type names away.
+#[test]
+fn the_shield_of_a_cable_is_its_shield_row() {
+    let mut s = demo();
+    let c = run(&mut s, "set_cable_shield", json!({ "cable": "-W1", "shielded": true, "ends": "second" })).unwrap();
+    assert_eq!((c["shielded"].as_bool(), c["ends"].as_str()), (Some(true), Some("second")));
+    let cable = s.project().unwrap().cable("-W1").unwrap().clone();
+    assert_eq!((cable.shields.len(), cable.shields[0].extent.key(), cable.shields[0].ends.key()), (1, "all", "second"));
+    let listed = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap();
+    assert_eq!((listed["shields"][0]["extent"].clone(), listed["shields"][0]["ends"].clone()), (json!("all"), json!("second")));
+    let c = run(&mut s, "set_cable_shield", json!({ "cable": "-W1", "shielded": false })).unwrap();
+    assert_eq!((c["shielded"].as_bool(), c["ends"].as_str()), (Some(false), Some("second")));
+    assert_eq!(s.project().unwrap().cable("-W1").unwrap().shields.len(), 1);
+    let id = s.project().unwrap().cable("-W1").unwrap().shields[0].id;
+    run(&mut s, "remove_shield", json!({ "cable": "-W1", "shield": id })).unwrap();
+    s.project_mut().unwrap().cables[0].cable_type = "LiYCY 4x0.5".into();
+    assert!(s.project().unwrap().cable("-W1").unwrap().is_shielded());
+    let none = run(&mut s, "add_shield", json!({ "cable": "-W1", "extent": "none" })).unwrap();
+    assert!(!s.project().unwrap().cable("-W1").unwrap().is_shielded());
+    // The opposite is the same row turned, not a second one that decides nothing.
+    let all = run(&mut s, "add_shield", json!({ "cable": "-W1", "extent": "all", "name": "S1" })).unwrap();
+    assert_eq!(all["shield"], none["shield"]);
+    let cable = s.project().unwrap().cable("-W1").unwrap().clone();
+    assert_eq!((cable.is_shielded(), cable.shields.len(), cable.shields[0].name.as_str()), (true, 1, "S1"));
+    // Set to what it is, nothing changes: no id is used up.
+    let next = s.project().unwrap().next_id;
+    run(&mut s, "set_cable_shield", json!({ "cable": "-W1", "shielded": true })).unwrap();
+    assert_eq!(s.project().unwrap().next_id, next);
+}
+
 #[test]
 fn renamed_cores_keep_their_connection() {
     let mut s = demo();
@@ -304,7 +339,9 @@ fn the_core_rows_follow_the_wires_in_the_step_of_the_edit() {
     let cable = prj.cable("-W1").unwrap();
     let carried: Vec<String> = cable.core_rows.iter().filter(|r| r.connection.is_some()).map(|r| r.name.clone()).collect();
     assert!(carried.len() > 1, "{carried:?}");
-    let (page, w) = prj.pages.iter().find_map(|pg| pg.wires.iter().find(|w| w.cable == "-W1" && w.core == carried[0]).map(|w| (pg.name.clone(), w.id))).unwrap();
+    // The wire that shows the core (its field is on the row, plan 2.29 PR 3b-2).
+    let (pi, w, _) = openecraft_core::line::cores_of(&prj, "-W1").into_iter().find(|w| w.2 == carried[0]).unwrap();
+    let page = prj.pages[pi].name.clone();
     let after = crate::builtin::step_testing::step(&plugins, &prj, "update_wire", json!({ "page": page, "id": w, "cable": "", "core": "" }), false, &[]);
     let row = |p: &Project, core: &str| p.cable("-W1").unwrap().core_row(core).and_then(|r| r.connection);
     assert_eq!(row(&after, &carried[0]), None);
@@ -338,7 +375,7 @@ fn control_points_on_surfaces_and_following_routes_by_command() {
     let out = run(&mut s, "follow_route", json!({ "key": f })).unwrap();
     assert!(!out["control_points"].as_array().unwrap().is_empty() && out["follows"].is_null());
     run(&mut s, "remove_control_point", json!({ "key": f })).unwrap();
-    assert!(s.project().unwrap().layout.controls.iter().all(|c| c.key != f));
+    assert!(s.project().unwrap().layout.laid().iter().all(|c| c.key != f));
 }
 
 #[test]
@@ -364,7 +401,7 @@ fn a_route_is_laid_in_one_step_and_tells_how_it_came_out() {
     let by_hand = run(&mut s, "list_routing", json!({ "by_hand": true })).unwrap();
     assert_eq!(by_hand["items"].as_array().unwrap().len(), 2);
     // Nothing changes where something is wrong.
-    let before = s.project().unwrap().layout.controls.clone();
+    let before = s.project().unwrap().layout.laid();
     for (args, says) in [
         (json!({ "key": l, "points": [] }), "at least one point"),
         (json!({ "key": l, "points": [{ "x": 1 }] }), "Point 1"),
@@ -378,7 +415,7 @@ fn a_route_is_laid_in_one_step_and_tells_how_it_came_out() {
         let e = run(&mut s, "lay_route", args).unwrap_err();
         assert!(e.contains(says), "{e}");
     }
-    assert_eq!(s.project().unwrap().layout.controls, before);
+    assert_eq!(s.project().unwrap().layout.laid(), before);
 }
 
 #[test]
@@ -404,7 +441,7 @@ fn routes_are_stacked_in_the_cable_ducts() {
     for key in [a, b] {
         run(&mut s, "stack_route", json!({ "key": key, "place": "automatic" })).unwrap();
     }
-    assert!(s.project().unwrap().layout.controls.is_empty());
+    assert!(s.project().unwrap().layout.laid().is_empty());
 }
 
 #[test]
@@ -618,10 +655,26 @@ fn a_cable_is_stripped_and_its_cores_run_on_one_by_one() {
     // Taken back it is as before.
     let back = run(&mut s, "strip_cable", json!({ "key": "-W1", "end": end + 1 })).unwrap();
     assert_eq!((&back["route"]["way"], &back["route"]["length_mm"], &back["route"]["cores"]), (&shown["way"], &shown["length_mm"], &json!([])));
-    assert!(s.project().unwrap().layout.controls.is_empty());
+    assert!(s.project().unwrap().layout.laid().is_empty());
     for args in [json!({ "key": "-W1", "end": 3 }), json!({ "key": "-K1:2|-X1:1", "end": 1, "point": point })] {
         assert!(run(&mut s, "strip_cable", args).is_err());
     }
+}
+
+/// A sheath does not end in front of the closed door, and a cable with no way tells why.
+#[test]
+fn a_sheath_ends_inside_of_the_cabinet_and_a_cable_without_a_way_tells_why() {
+    let mut s = demo();
+    let depth = s.project().unwrap().layout.enclosures[0].depth;
+    let mut strip = |z: f32| run(&mut s, "strip_cable", json!({ "key": "-W1", "end": 1, "point": { "face": "plate", "x": 130, "y": 690, "z": z } }));
+    let e = strip(depth + 40.0).unwrap_err();
+    assert!(e.contains("outside of +CAB1"), "{e}");
+    assert!(strip(30.0).is_ok());
+    let before = run(&mut s, "show_route", json!({ "key": "-W1", "surfaces": false })).unwrap();
+    assert_eq!(before["problem"], Value::Null);
+    run(&mut s, "set_cable_shield", json!({ "cable": "-W1", "diameter": 400 })).unwrap();
+    let route = run(&mut s, "show_route", json!({ "key": "-W1", "surfaces": false })).unwrap();
+    assert!(route["length_mm"] == json!(0.0) && route["problem"].as_str().is_some_and(|p| p.contains("-W1 cannot be routed")), "{route}");
 }
 
 #[test]
@@ -754,8 +807,8 @@ fn a_rule_leads_a_wire_and_a_deleted_duct_is_reported() {
         .filter(|(w, d)| w.route.runs.iter().all(|r| r.duct != *d))
         .find_map(|(w, d)| {
             let mut led = prj.clone();
-            let applies_to = RuleTarget::Wire(routing3d::wire_key(w).into());
-            led.layout.route_rules.push(RouteRule { id: 1, applies_to, steps: vec![RouteStep { take: Take::Through, object: d }] });
+            let applies_to = RuleTarget::Route(routing3d::wire_key(w).into());
+            led.layout.route_rules.push(RouteRule { id: 1, applies_to, steps: vec![RouteStep::Object { take: Take::Through, object: d }], ..Default::default() });
             let key = routing3d::wire_key(w);
             Analysis::build(&led).wiring.iter().any(|x| routing3d::wire_key(x) == key && x.ruled.led).then_some((key, d))
         })
@@ -853,9 +906,9 @@ fn a_routing_rule_comes_before_what_is_set_by_hand() {
     assert!(!through(&s));
     run(&mut s, "add_route_rule", json!({ "wire": f, "through": duct.to_string() })).unwrap();
     assert!(through(&s), "not along the ducts of the wire it follows");
-    let layout = &mut s.project_mut().unwrap().layout;
-    let point = routing3d::ControlPoint { enclosure: layout.enclosures[0].id, at: [130.0, 310.0, 50.0], ..Default::default() };
-    layout.controls = vec![routing3d::RouteControl { key: f.into(), points: vec![point], ..Default::default() }];
+    let prj = s.project_mut().unwrap();
+    let point = routing3d::ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [130.0, 310.0, 50.0], ..Default::default() };
+    prj.edit_control(f, |c| (c.points, c.follow) = (vec![point], None));
     assert!(through(&s), "not through its control point");
     let listed = run(&mut s, "list_route_rules", json!({})).unwrap();
     assert!(listed["problems"][0].as_str().unwrap().contains("control points are not used"), "{listed}");
@@ -874,7 +927,7 @@ fn a_general_rule_leads_the_wires_it_names() {
     let ducts: Vec<u64> = prj.layout.enclosures[0].items.iter().filter(|i| i.kind == openecraft_core::panel::ItemKind::Duct && i.face == openecraft_core::panel::Face::Plate).map(|i| i.id).collect();
     let ruled = |applies_to: RuleTarget, take: Take, object: u64| {
         let mut led = prj.clone();
-        led.layout.route_rules.push(RouteRule { id: 1, applies_to, steps: vec![RouteStep { take, object }] });
+        led.layout.route_rules.push(RouteRule { id: 1, applies_to, steps: vec![RouteStep::Object { take, object }], ..Default::default() });
         Analysis::build(&led)
     };
     let (duct, potential) = ducts
@@ -908,6 +961,45 @@ fn a_general_rule_leads_the_wires_it_names() {
     assert!(Analysis::build(&c.prj).wiring == start.wiring);
 }
 
+/// Roadmap 2.27, one list: the points of a wire laid by hand are a rule with a place in the list, which decides
+/// between them and the rules for cable ducts.
+#[test]
+fn the_place_of_the_points_in_the_list_decides() {
+    use crate::builtin::step_testing::Chain;
+    let mut prj = demo().project().unwrap().clone();
+    prj.layout.duct_fill_limit = 1000.0;
+    let key = "-Q1:2|-K1:1";
+    let wire = |prj: &Project| Analysis::build(prj).wiring.into_iter().find(|w| routing3d::wire_key(w) == key).unwrap();
+    let potential = wire(&prj).potential.clone();
+    let mut c = Chain::new(prj);
+    c.step("lay_route", json!({ "key": key, "points": [{ "face": "plate", "x": 130, "y": 230 }, { "face": "plate", "x": 130, "y": 310 }] }));
+    let laid = wire(&c.prj);
+    let listed = c.prepare("list_route_rules", json!({}))["rules"][0].clone();
+    let by_hand = listed["id"].as_u64().unwrap();
+    assert_eq!((listed["route"].as_str(), listed.get("wire"), listed["steps"].as_array().unwrap().len()), (Some(key), None, 2), "{listed}");
+    assert!((listed["steps"][0]["point"]["at"][0].as_f64().unwrap() - 130.0).abs() < 1.5, "{listed}");
+    let mut s = with_project(c.prj.clone());
+    assert!(run(&mut s, "edit_route_rule", json!({ "id": by_hand, "all": "wires" })).unwrap_err().to_string().contains("by hand"));
+    // Below the points a general rule changes nothing for the wire, above them it leads it.
+    let duct = c.prj.layout.enclosures[0].items.iter().filter(|i| i.kind == openecraft_core::panel::ItemKind::Duct).nth(5).unwrap().id;
+    c.step("add_route_rule", json!({ "potential": potential, "through": duct.to_string() }));
+    assert_eq!(wire(&c.prj).length, laid.length);
+    let problems = |c: &mut Chain| c.prepare("list_route_rules", json!({}))["problems"].to_string();
+    c.step("move_route_rule", json!({ "id": by_hand, "position": 2 }));
+    let led = wire(&c.prj);
+    assert!(led.ruled.led && led.route.runs.iter().any(|r| r.duct == duct), "{:?}", led.ruled);
+    assert!(problems(&mut c).contains("whose control points are not used"));
+    c.step("move_route_rule", json!({ "id": by_hand, "position": 1 }));
+    assert_eq!((wire(&c.prj).length, wire(&c.prj).ruled.led), (laid.length, false));
+    // Its own rule for a duct goes before its points.
+    c.step("add_route_rule", json!({ "wire": key, "through": duct.to_string() }));
+    assert_eq!(c.prj.layout.route_rules[1].id, by_hand);
+    assert!(wire(&c.prj).ruled.led);
+    // Without its points only the rules are left.
+    c.step("remove_control_point", json!({ "key": key }));
+    assert!(c.prj.layout.route_rules.len() == 2 && c.prj.layout.laid().is_empty());
+}
+
 /// All cables are led through a duct and, when the rule says so, out of it; a frozen route is left as it is.
 #[test]
 fn a_general_rule_leads_the_cables() {
@@ -925,7 +1017,7 @@ fn a_general_rule_leads_the_cables() {
     let skipped = |an: &Analysis| cables(an).iter().filter(|i| !i.ruled.skipped.is_empty()).map(|i| i.key.clone()).collect::<Vec<_>>();
     let through = |duct: u64| {
         let mut prj = s.project().unwrap().clone();
-        prj.layout.route_rules.push(RouteRule { id: 1, applies_to: RuleTarget::Cables, steps: vec![RouteStep { take: Take::Through, object: duct }] });
+        prj.layout.route_rules.push(RouteRule { id: 1, applies_to: RuleTarget::Cables, steps: vec![RouteStep::Object { take: Take::Through, object: duct }], ..Default::default() });
         Analysis::build(&prj)
     };
     let plate = layout(&s).enclosures[0].items.iter().filter(|i| i.kind == openecraft_core::panel::ItemKind::Duct && i.face == openecraft_core::panel::Face::Plate).map(|i| i.id).collect::<Vec<_>>();
@@ -967,6 +1059,111 @@ fn a_general_rule_names_one_thing_that_exists() {
     refused(json!({ "class": "mains" }), "Unknown class");
     refused(json!({ "class": "fluid" }), "no hoses");
     refused(json!({ "all": "hoses" }), "Not cables or wires");
+}
+
+/// The connections of the demo as `list_connections` gives them.
+fn connections(s: &mut Session) -> Vec<Value> {
+    run(s, "list_connections", json!({})).unwrap().as_array().unwrap().clone()
+}
+
+/// Plan 2.29, PR 5: the colour and cross-section of a core row are what the connection it carries reads
+/// where its wires set none, and empty values give back those of the designation and the cable.
+#[test]
+fn the_values_of_a_core_are_read_by_its_connection() {
+    let mut s = demo();
+    let conn = connections(&mut s).into_iter().find(|c| c["cable"] == "-W1" && c["core"] != "").expect("a connection on a core of -W1");
+    let core = conn["core"].as_str().unwrap().to_string();
+    let read = |s: &mut Session| connections(s).into_iter().find(|c| c["key"] == conn["key"]).map(|c| (c["color"].clone(), c["cross_section"].clone())).unwrap();
+    // The demo's wires set their own values, which come first.
+    for w in s.project_mut().unwrap().pages.iter_mut().flat_map(|p| &mut p.wires).filter(|w| conn["wires"].as_array().unwrap().iter().any(|x| x["id"] == w.id)) {
+        (w.color, w.cross_section) = (String::new(), String::new());
+    }
+    let before = read(&mut s);
+    assert_eq!(before.0, json!(core), "the colour its designation names");
+    let out = run(&mut s, "set_core_values", json!({ "cable": "-W1", "core": core, "color": "VT", "cross_section": "4 mm²" })).unwrap();
+    assert_eq!((out["color"].as_str(), out["cross_section"].as_str()), (Some("VT"), Some("4 mm²")));
+    assert_eq!(read(&mut s), (json!("VT"), json!("4 mm²")));
+    let listed = run(&mut s, "list_cable_cores", json!({ "cable": "-W1" })).unwrap();
+    let row = listed["cores"].as_array().unwrap().iter().find(|c| c["core"] == core.as_str()).unwrap().clone();
+    assert_eq!((row["color"].as_str(), row["cross_section"].as_str()), (Some("VT"), Some("4 mm²")));
+    run(&mut s, "set_core_values", json!({ "cable": "-W1", "core": core, "color": "", "cross_section": "" })).unwrap();
+    assert_eq!(read(&mut s), before);
+    assert!(run(&mut s, "set_core_values", json!({ "cable": "-W1", "core": "XX", "color": "RD" })).unwrap_err().contains("No core"));
+}
+
+/// Plan 2.29, PR 5: `generate_lines` puts connections without a cable on new cables, one core each, the
+/// cores are no longer unused, a dry run changes nothing and a second run finds nothing left.
+#[test]
+fn lines_are_generated_for_connections_without_a_cable_and_their_cores_are_used() {
+    let mut s = demo();
+    let bare: Vec<Value> = connections(&mut s).into_iter().filter(|c| c["cable"] == "" && c["from"]["symbol"] != c["to"]["symbol"]).collect();
+    let keys: Vec<String> = bare.iter().take(3).map(|c| c["key"].as_str().unwrap().to_string()).collect();
+    assert!(!keys.is_empty(), "the demo has connections without a cable");
+    let before = serde_json::to_value(s.project().unwrap()).unwrap();
+    let dry = run(&mut s, "generate_lines", json!({ "connections": keys.join(" "), "dry_run": true })).unwrap();
+    assert_eq!(serde_json::to_value(s.project().unwrap()).unwrap(), before, "a dry run changes nothing");
+    let made = run(&mut s, "generate_lines", json!({ "connections": keys.join(" ") })).unwrap();
+    assert_eq!(made, dry);
+    let cables = made["cables"].as_array().unwrap();
+    let carried: Vec<String> = cables.iter().flat_map(|c| c["connections"].as_array().unwrap().iter().map(|k| k.as_str().unwrap().to_string())).collect();
+    assert_eq!(carried.len(), keys.len());
+    for c in connections(&mut s).into_iter().filter(|c| keys.iter().any(|k| c["key"] == k.as_str())) {
+        assert!(cables.iter().any(|m| m["cable"] == c["cable"]), "{c}");
+    }
+    let tag = cables[0]["cable"].as_str().unwrap();
+    let unused = run(&mut s, "unused_cores", json!({ "cable": tag })).unwrap();
+    assert_eq!(unused["unused"], json!([]), "every core carries a connection");
+    let again = run(&mut s, "generate_lines", json!({ "connections": keys.join(" ") })).unwrap();
+    assert_eq!(again["cables"], json!([]), "nothing left without a cable");
+    assert!(run(&mut s, "generate_lines", json!({ "connections": "999:0-998:0" })).unwrap_err().contains("No connection"));
+    // Without keys only connections between devices of different locations qualify.
+    let all = run(&mut s, "generate_lines", json!({ "dry_run": true })).unwrap();
+    for c in all["cables"].as_array().unwrap() {
+        let place = |t: &Value| openecraft_core::model::structure::Dt::parse(t.as_str().unwrap()).location;
+        assert_ne!(place(&c["from"]), place(&c["to"]), "{c}");
+    }
+}
+
+/// Plan 2.29, PR 5: `select_line` takes the first part of the list with enough cores for the used
+/// cores and spares, the cores keep their connections, and `unused_cores` lists the rest.
+#[test]
+fn a_line_takes_the_first_part_with_enough_cores_and_keeps_its_connections() {
+    let mut s = demo();
+    let (k1, _) = two_keys(&mut s);
+    for (number, cores) in [("TWO", "1 2"), ("THREE", "1 2 3"), ("FIVE", "1 2 3 4 5")] {
+        s.project_mut().unwrap().parts.push(openecraft_core::parts::Part { number: number.into(), group: "Cables".into(), type_number: number.into(), tech_data: format!("Cores: {cores}"), ..Default::default() });
+    }
+    let id = s.project_mut().unwrap().new_id();
+    s.project_mut().unwrap().cables.push(Cable { id, tag: "-W77".into(), cores: "A B C D E F G H".into(), ..Default::default() });
+    run(&mut s, "assign_core", json!({ "cable": "-W77", "core": "G", "connection": k1 })).unwrap();
+    let unused = run(&mut s, "unused_cores", json!({ "cable": "-W77" })).unwrap();
+    assert_eq!(unused["unused"].as_array().unwrap().len(), 7);
+    let before = serde_json::to_value(s.project().unwrap()).unwrap();
+    let dry = run(&mut s, "select_line", json!({ "cable": "-W77", "parts": "TWO THREE FIVE", "spares": 2, "dry_run": true })).unwrap();
+    assert_eq!((dry["part"].as_str(), dry["cores_needed"].as_u64()), (Some("THREE"), Some(3)));
+    assert_eq!(serde_json::to_value(s.project().unwrap()).unwrap(), before);
+    run(&mut s, "select_line", json!({ "cable": "-W77", "parts": "TWO THREE FIVE", "spares": 2 })).unwrap();
+    let c = s.project().unwrap().cable("-W77").unwrap();
+    assert_eq!((c.part.as_str(), c.cores.as_str()), ("THREE", "1 2 3"));
+    assert_eq!(c.core_rows.iter().find(|r| r.connection.is_some()).map(|r| (r.name.as_str(), r.connection.unwrap().to_string())), Some(("1", k1.clone())));
+    assert!(run(&mut s, "select_line", json!({ "cable": "-W77", "parts": "TWO", "spares": 5 })).unwrap_err().contains("No cable part"));
+    assert!(run(&mut s, "select_line", json!({ "cable": "-W77", "parts": "NOPE" })).unwrap_err().contains("No part"));
+}
+
+/// Without a list no thinner cable than the planned one is taken, and blank parameters count as missing.
+#[test]
+fn a_line_selected_without_a_list_keeps_the_cross_section() {
+    let mut s = demo();
+    let id = s.project_mut().unwrap().new_id();
+    s.project_mut().unwrap().cables.push(Cable { id, tag: "-W78".into(), cores: "1 2 3".into(), cross_section: "2.5 mm²".into(), ..Default::default() });
+    let out = run(&mut s, "select_line", json!({ "cable": "-W78", "spares": 3, "dry_run": true })).unwrap();
+    let number = out["part"].as_str().unwrap().to_string();
+    let part = s.project().unwrap().parts.iter().chain(openecraft_core::parts::catalog().iter()).find(|p| p.number == number).cloned().unwrap();
+    assert_eq!(part.tech_value("Cross-section"), Some("2.5 mm²"), "{number}");
+    let blank = run(&mut s, "select_line", json!({ "cable": "-W78", "parts": " ", "spares": 3, "dry_run": true })).unwrap();
+    assert_eq!(blank, out);
+    let all = run(&mut s, "generate_lines", json!({ "dry_run": true })).unwrap();
+    assert_eq!(run(&mut s, "generate_lines", json!({ "connections": "", "dry_run": true })).unwrap(), all);
 }
 
 #[test]
@@ -1028,4 +1225,136 @@ fn a_door_crossing_keeps_its_hinge_when_hinge_and_leaves_change_in_one_step() {
     run(&mut s, "add_door_crossing", json!({ "enclosure": "+CAB1", "y": 300, "leaf": 2 })).unwrap();
     // One leaf hinged on the right: the crossing of the right leaf stays, that of the left one has no hinge.
     assert_eq!(set(&mut s, "1", "right"), [1, 0]);
+}
+
+/// #1681: a wire that its own rule leads was said to run to the door because it has control points too.
+#[test]
+fn only_a_wire_to_the_door_is_said_to_run_there() {
+    let mut s = demo();
+    let said = |s: &Session, key: &str| {
+        let an = Analysis::build(s.project().unwrap());
+        let problem = an.routing.item(key).unwrap().control_error.clone();
+        (problem, an.routing.problems.iter().filter(|p| p.message.contains("runs to the door")).count())
+    };
+    let ruled = "-K1:84|-A1:I0.2";
+    run(&mut s, "lay_route", json!({ "key": ruled, "points": [{ "face": "plate", "x": 330, "y": 480 }] })).unwrap();
+    assert_eq!(said(&s, ruled), (None, 0));
+    let duct = s.project().unwrap().layout.enclosures[0].items.iter().find(|i| i.kind == panel::ItemKind::Duct && i.w > i.h && i.y > 400.0).unwrap().id;
+    run(&mut s, "add_route_rule", json!({ "wire": ruled, "through": duct.to_string() })).unwrap();
+    assert_eq!(said(&s, ruled), (None, 0));
+    let rules = run(&mut s, "list_route_rules", json!({})).unwrap();
+    assert!(rules.to_string().contains("whose control points are not used"), "{rules}");
+    // From one device on the door to another: its points in the cabinet cannot lead it.
+    let an = Analysis::build(s.project().unwrap());
+    let on_door = an.wiring.iter().find(|w| w.door.0.is_some() && w.door.1.is_some()).map(routing3d::wire_key).unwrap();
+    let prj = s.project_mut().unwrap();
+    let points = prj.layout.control(ruled).unwrap().points;
+    prj.edit_control(&on_door, |c| c.points = points);
+    let (problem, count) = said(&s, &on_door);
+    assert!(problem.is_some_and(|p| p.contains("runs to the door")) && count == 1);
+}
+
+/// Plan 2.29, PR 4: a hose line's cores carry hoses, which take its tag as their number (with the core
+/// where it has several), and refuse electrical connections; a cable refuses a hose.
+#[test]
+fn a_hose_line_carries_hoses_and_numbers_them() {
+    let mut s = with_project((openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == "pneumatic_press").unwrap().build)());
+    let hoses = |s: &mut Session| run(s, "list_hoses", json!({})).unwrap()["hoses"].as_array().unwrap().clone();
+    let first = hoses(&mut s)[0].clone();
+    let key = first["key"].as_str().unwrap().to_string();
+    let wire = connections(&mut s)[0]["key"].as_str().unwrap().to_string();
+    let made = run(&mut s, "add_cable", json!({ "tag": "-H1", "cores": "1 2", "media": "hose" })).unwrap();
+    assert_eq!(made["media"], "hose");
+    assert!(run(&mut s, "assign_core", json!({ "cable": "-H1", "core": "2", "connection": wire })).unwrap_err().contains("No hose"));
+    run(&mut s, "assign_core", json!({ "cable": "-H1", "core": "1", "connection": key })).unwrap();
+    let number = |s: &mut Session| hoses(s).into_iter().find(|h| h["key"] == key.as_str()).unwrap()["number"].clone();
+    assert_eq!(number(&mut s), "-H1:1");
+    run(&mut s, "set_cable", json!({ "cable": "-H1", "cores": "1" })).unwrap();
+    assert_eq!(number(&mut s), "-H1");
+    assert_eq!(run(&mut s, "list_cable_cores", json!({ "cable": "-H1" })).unwrap()["media"], "hose");
+    run(&mut s, "add_cable", json!({ "tag": "-W90", "cores": "1" })).unwrap();
+    assert!(run(&mut s, "assign_core", json!({ "cable": "-W90", "core": "1", "connection": key })).unwrap_err().contains("No connection"));
+    assert!(run(&mut s, "set_cable", json!({ "cable": "-H1", "media": "rope" })).unwrap_err().contains("Unknown line medium"));
+    // Back to a cable, the hose keeps the number of its net.
+    run(&mut s, "set_cable", json!({ "cable": "-H1", "media": "cable" })).unwrap();
+    assert_eq!(number(&mut s), first["number"]);
+    let prj = s.project().unwrap();
+    assert_eq!(Project::from_json(&prj.to_json()).unwrap().cable("-H1"), prj.cable("-H1"));
+}
+
+/// `follow_route` with `stretch` lays a route beside a further one behind where it leaves the first (#1518), and
+/// `list_route_rules` shows both steps beside other routes in one rule.
+#[test]
+fn a_route_follows_a_further_route_by_command() {
+    let mut s = demo();
+    let (l, f, m) = ("-K1:2|-X1:1", "-K1:4|-X1:2", "-K1:6|-X1:3");
+    let at = |x: f64, y: f64| json!({ "enclosure": "+CAB1", "face": "plate", "x": x, "y": y });
+    for (key, points) in [(l, [(140.0, 460.0), (300.0, 460.0)]), (m, [(420.0, 460.0), (420.0, 560.0)])] {
+        for (x, y) in points {
+            run(&mut s, "add_control_point", json!({ "key": key, "enclosure": "+CAB1", "face": "plate", "x": x, "y": y })).unwrap();
+        }
+    }
+    run(&mut s, "follow_route", json!({ "key": f, "leader": l, "from": at(140.0, 460.0), "to": at(300.0, 460.0) })).unwrap();
+    assert!(run(&mut s, "follow_route", json!({ "key": f, "leader": m, "stretch": 2 })).unwrap_err().contains("(from)"));
+    assert!(run(&mut s, "follow_route", json!({ "key": f, "leader": m, "stretch": 3, "from": at(420.0, 460.0) })).unwrap_err().contains("no stretch 3"));
+    let out = run(&mut s, "follow_route", json!({ "key": f, "leader": m, "stretch": 2, "from": at(420.0, 460.0), "to": at(420.0, 560.0) })).unwrap();
+    assert_eq!((&out["follows"], &out["further"]), (&json!(l), &json!([m])), "{out}");
+    let rules = run(&mut s, "list_route_rules", json!({})).unwrap();
+    let rule = rules["rules"].as_array().unwrap().iter().find(|r| r["route"] == json!(f)).unwrap().clone();
+    let besides: Vec<&Value> = rule["steps"].as_array().unwrap().iter().filter_map(|s| s.get("beside")).collect();
+    assert_eq!(besides, [&json!(l), &json!(m)], "{rule}");
+    // Without leader, from and to the further stretch goes, the first one stays.
+    let out = run(&mut s, "follow_route", json!({ "key": f, "stretch": 2 })).unwrap();
+    assert_eq!((&out["follows"], out.get("further")), (&json!(l), None), "{out}");
+}
+
+/// A wire beside one route and further on beside another one, laid by command as in
+/// `a_wire_follows_one_route_and_further_on_another_one` (#1688).
+fn beside_two() -> (Session, [&'static str; 3]) {
+    let (lead, first, second) = ("-K1:2|-X1:1", "-K1:4|-X1:2", "-K1:6|-X1:3");
+    let mut s = demo();
+    let plate = |x: f32, y: f32| json!({ "enclosure": "+CAB1", "face": "plate", "x": x, "y": y });
+    for (key, points) in [(lead, &[(140.0, 460.0), (300.0, 460.0), (300.0, 560.0)][..]), (second, &[(420.0, 460.0), (420.0, 560.0)])] {
+        for &(x, y) in points {
+            let mut a = plate(x, y);
+            a["key"] = json!(key);
+            run(&mut s, "add_control_point", a).unwrap();
+        }
+    }
+    run(&mut s, "follow_route", json!({ "key": first, "leader": lead })).unwrap();
+    run(&mut s, "follow_route", json!({ "key": first, "from": plate(140.0, 460.0), "to": plate(300.0, 460.0) })).unwrap();
+    let out = run(&mut s, "follow_route", json!({ "key": first, "stretch": 2, "leader": second, "from": plate(420.0, 460.0), "to": plate(420.0, 560.0) })).unwrap();
+    assert_eq!((out["follows"].clone(), out["further"].clone()), (json!(lead), json!([second])));
+    (s, [lead, first, second])
+}
+
+#[test]
+fn a_further_stretch_beside_another_route_by_command() {
+    let (mut s0, [lead, first, second]) = beside_two();
+    // Every stretch beside another route is a step of the rule that lays the wire.
+    let rules = run(&mut s0, "list_route_rules", json!({})).unwrap();
+    let rule = rules["rules"].as_array().unwrap().iter().find(|r| r["route"] == json!(first)).unwrap().clone();
+    let besides: Vec<Value> = rule["steps"].as_array().unwrap().iter().filter_map(|st| st.get("beside").cloned()).collect();
+    assert_eq!(besides, [json!(lead), json!(second)], "{rule}");
+    assert!(rule["steps"].as_array().unwrap().iter().filter(|st| st.get("beside").is_some()).all(|st| !st["from"].is_null() && !st["to"].is_null()), "{rule}");
+    assert!(run(&mut s0, "follow_route", json!({ "key": first, "stretch": 0, "leader": second })).unwrap_err().contains("no stretch 0"));
+    // Another route for the first stretch, named with its places or its number, keeps the further one.
+    let other = "-Q1:2|-K1:1";
+    for extra in [json!({ "stretch": 1 }), json!({ "from": {} }), json!({ "to": { "enclosure": "+CAB1", "face": "plate", "x": 300, "y": 460 } })] {
+        let (mut s, _) = beside_two();
+        let mut a = json!({ "key": first, "leader": other });
+        a.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        let out = run(&mut s, "follow_route", a).unwrap();
+        assert_eq!((out["follows"].clone(), out["further"].clone()), (json!(other), json!([second])), "{extra}");
+    }
+    // A leader alone replaces the whole way.
+    let (mut s, _) = beside_two();
+    let out = run(&mut s, "follow_route", json!({ "key": first, "leader": other })).unwrap();
+    assert!(out["follows"] == json!(other) && out.get("further").is_none(), "{out}");
+    // The further stretch without leader and places is removed; the first one stays.
+    let (mut s, _) = beside_two();
+    let out = run(&mut s, "follow_route", json!({ "key": first, "stretch": 2 })).unwrap();
+    assert!(out["follows"] == json!(lead) && out.get("further").is_none(), "{out}");
+    let c = s.project().unwrap().layout.control(first).unwrap();
+    assert!(c.then.is_empty() && c.follow.as_deref() == Some(lead), "{c:?}");
 }

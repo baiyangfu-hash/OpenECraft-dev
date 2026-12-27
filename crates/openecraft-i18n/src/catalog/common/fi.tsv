@@ -33,10 +33,6 @@ Add link	Lisää linkki
 Add to favorites	Lisää suosikkeihin
 Address	Osoite
 Administrator	Järjestelmänvalvoja
-Align bottom	Tasaa alas
-Align left	Tasaa vasemmalle
-Align right	Tasaa oikealle
-Align top	Tasaa ylös
 Aluminium	Alumiini
 Ambient temperature	Ympäristön lämpötila
 Angle	Kulma
@@ -89,6 +85,7 @@ Cables	Kaapelit
 Calculate	Laske
 Calculating …	Lasketaan …
 Cancel	Peruuta
+Cancelled	Peruutettu
 Cannot read {}: {}	Ei voi lukea kohdetta {}: {}
 Cannot run git: {}	gitiä ei voi suorittaa: {}
 Cannot start {}: {}	Kohdetta {} ei voi käynnistää: {}
@@ -98,9 +95,7 @@ Catalog id	Luettelon ID
 Category	Luokka
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Luokka; \" / \" erottaa sen tasot, esim. Moottorit / Tähti-kolmio
 Centimetre	Senttimetri
-Centre horizontally	Keskitä vaakasuunnassa
 Centre point	Keskipiste
-Centre vertically	Keskitä pystysuunnassa
 Centred	Keskitetty
 Certificates	Sertifikaatit
 Change	Muutos
@@ -137,6 +132,7 @@ Compacting the database…	Tiivistetään tietokantaa…
 Company	Yritys
 Component	Yksittäisosa
 Components (assembly)	Komponentit (kokoonpano)
+Condition	Ehto
 Conductor	Johdin
 Conductor material	Johdinmateriaali
 Configurator	Konfiguraattori
@@ -190,6 +186,7 @@ Data type	Tietotyyppi
 Datasheet	Tietolehti
 Date	Päivämäärä
 Daylight factor	Päivänvalokerroin
+Default	Oletus
 Default value	Oletusarvo
 Degree of protection	Kotelointiluokka
 Delete	Poista
@@ -236,6 +233,8 @@ Drawing	Piirustus
 Drawings	Piirustukset
 Drilling pattern	Porauskuvio
 Drilling pattern {}	Porauskuvio {}
+Drive	Käyttö
+Drives	Käytöt
 EMC clearance	EMC-etäisyys
 EPLAN macro	EPLAN-makro
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal ja muut nimet ovat omistajiensa tavaramerkkejä. OpenECraft on itsenäinen projekti.
@@ -253,6 +252,7 @@ Enclosures	Kotelot
 Endpoint	Päätepiste
 Engineering	Suunnittelu
 Enterprise integration	Yritysintegraatio
+Entire project	Koko projekti
 Equipotential bonding	Potentiaalintasaus
 Error	Virhe
 Errors	Virheet
@@ -301,6 +301,7 @@ Full page name	Sivun koko nimi
 Function	Toiminto
 Function (=)	Toiminto (=)
 Function definition	Toimintomäärittely
+Function definitions	Toimintomäärittelyt
 Function template	Toimintomalli
 Function test	Toimintakoe
 Function text	Toimintoteksti
@@ -310,10 +311,12 @@ Fuse	Sulake
 General	Yleiset
 Generate	Luo
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generaattorin liitäntäkotelo (laite), johon ketjut tulevat, sieltä DC-pääkaapeli kullekin vaihtosuuntaajalle; tyhjä: ei mitään
+Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen sivujen lukitus poistetaan
 Gland plate	Läpivientilevy
 Glare rating	Häikäisyluku
 Graphics	Grafiikka
+Grid	Ruudukko
 Grid operator	Verkkoyhtiö
 Group	Ryhmä
 Group the pages by structure	Ryhmittele sivut rakenteen mukaan
@@ -374,6 +377,7 @@ Inverter	Invertteri
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Se ei ole näiden nimien omistajien yhteistyökumppani, hyväksymä eikä sponsoroima.
 Italic	Kursivointi
 Item ids (default: the whole page as a page macro)	Kohteiden tunnisteet (oletus: koko sivu sivumakrona)
+Items	Kohteet
 Its MPP tracker (input), from 1	Sen MPP-seurain (tulo), alkaen 1
 Job	Työ
 Join the Discord server	Liity Discord-palvelimelle
@@ -439,6 +443,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Valovirta
 MTTFd (years)	MTTFd (vuotta)
 Machine	Kone
+Macro	Makro
 Macro name	Makron nimi
 Macro of the library (default: its only macro)	Kirjaston makro (oletus: sen ainoa makro)
 Macro placeholder values by name	Makron paikkamerkkien arvot nimen mukaan
@@ -648,7 +653,6 @@ Page templates	Sivumallit
 Page to put it under	Sivu, jonka alle se sijoitetaan
 Page type	Sivutyyppi
 Page {}	Sivu {}
-Page {} is a fixed page output from another project	Sivu {} on toisen projektin kiinteä tulostesivu
 Page {} is no report page	Sivu {} ei ole raporttisivu
 Page {} of {}	Sivu {} / {}
 Page {}: {}	Sivu {}: {}
@@ -689,6 +693,7 @@ Plate standoff	Levyn välitappi
 Plinth	Sokkeli
 Plot	Tontti
 Plot frame	Piirustuskehys
+Plot frames	Piirustuskehykset
 Plug	Pistoliitin
 Plug diagram	Pistoliitinkaavio
 Plugins	Laajennukset
@@ -716,6 +721,7 @@ Printing failed: {}	Tulostus epäonnistui: {}
 Privacy	Tietosuoja
 Problem	Ongelma
 Problems	Ongelmat
+Problems in the files of the project ({}):\n{}	Ongelmia projektin tiedostoissa ({}):\n{}
 Process engineering	Prosessitekniikka
 Product	Tuote
 Product designation levels	Tuotetunnuksen tasot
@@ -789,8 +795,10 @@ Repair	Korjaus
 Report	Raportti
 Report blocks	Raporttilohkot
 Report data and visual inspection	Pöytäkirjan tiedot ja silmämääräinen tarkastus
+Report forms	Raporttilomakkeet
 Report: {}	Raportti: {}
 Reports	Raportit
+Representation types	Esitystyypit
 Represented by	Edustaja
 Required	Vaadittu
 Required illuminance	Vaadittu valaistusvoimakkuus
@@ -825,6 +833,7 @@ SELV	SELV
 SELV, PELV and separation	SELV, PELV ja erotus
 Safety function	Turvatoiminto
 Save	Tallenna
+Save the open project first	Tallenna avoin projekti ensin
 Saved	Tallennettu
 Saved catalog {}	Luettelo {} tallennettiin
 Saved user {}	Käyttäjä {} tallennettiin
@@ -866,6 +875,7 @@ Sign out	Kirjaudu ulos
 Sign the report	Allekirjoita pöytäkirja
 Signal lamp	Merkkivalo
 Signal type	Signaalityyppi
+Signature	Allekirjoitus
 Signed	Allekirjoitettu
 Signed by {} on {}	Allekirjoittanut {} {}
 Signed in as {}	Kirjautunut käyttäjänä {}
@@ -943,6 +953,7 @@ The PE terminals contact the mounting rail: connected with each other and with t
 The PLC plugin is switched off	PLC-laajennus on poistettu käytöstä
 The change could not be made an undo step and was not made	Muutoksesta ei voitu tehdä kumoamisvaihetta, eikä sitä tehty
 The change gives objects ids that repeat	Muutos antaa objekteille päällekkäisiä tunnisteita
+The changes are listed as files only: {}	Muutokset luetellaan vain tiedostoina: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Ovet näytetään suljettuina (muuten ne jätetään pois ja sisäpuoli näkyy)
 The first {} of {} rows	Ensimmäiset {} riviä {} rivistä
 The freestanding PV array {} stands outside the plot boundary	Maa-asennettu aurinkopaneelikenttä {} on tontin rajan ulkopuolella
@@ -959,13 +970,16 @@ The plugin Sheets is switched off	Liitännäinen Arkit on poistettu käytöstä
 The plugin of the lighting calculation is switched off	Valaistuslaskennan laajennus on poistettu käytöstä
 The project changed: the simulation starts at rest again	Projekti muuttui: simulaatio alkaa uudelleen lepotilasta
 The project has no circuits fed from the mains	Projektissa ei ole verkosta syötettyjä virtapiirejä
+The project has no collected file {}	Projektissa ei ole koottua tiedostoa {}
+The project is in no commit yet	Projekti ei ole vielä missään commitissa
+The project is not a project folder or split project	Projekti ei ole projektikansio eikä jaettu projekti
 The project name is empty	Projektin nimi on tyhjä
+The project was renamed or moved since the last commit, which has it as {}	Projekti on nimetty uudelleen tai siirretty edellisen commitin jälkeen, jossa se on nimellä {}
 The reference drawing {} has no linked file	Viitepiirustuksella {} ei ole linkitettyä tiedostoa
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Tontin vertailupisteellä ei ole leveys- ja pituusastetta: aurinkoa ei voi sijoittaa
 The required values are not reached	Vaadittuja arvoja ei saavuteta
 The required values are reached	Vaaditut arvot saavutetaan
 The ridge (or the slope of a shed roof) runs along z instead of x	Harja (tai pulpettikaton kallistus) kulkee z-akselin suuntaisesti x-akselin sijaan
-The scheme needs a name	Skeema tarvitsee nimen
 The selected symbols are drawn with different symbols	Valitut symbolit on piirretty eri symboleilla
 The sign-in was cancelled	Kirjautuminen peruttiin
 The template has no parameter {}	Mallissa ei ole parametria {}
@@ -976,6 +990,7 @@ This text cannot be typed into	Tähän tekstiin ei voi kirjoittaa
 Thyristor, triac, transistor	Tyristori, triac, transistori
 Time	Aika
 Title block	Nimiö
+Title blocks	Nimiöt
 To	Mihin
 To check	Tarkistettava
 Tools	Työkalut
@@ -1007,6 +1022,7 @@ Unknown function definition: {}	Tuntematon toimintomäärittely: {}
 Unknown kind of library item: {}	Tuntematon kirjaston nimikkeen laji: {}
 Unknown kind of library item: {} (kinds: {})	Tuntematon kirjaston kohteen laji: {} (lajit: {})
 Unknown language: {}	Tuntematon kieli: {}
+Unknown macro	Tuntematon makro
 Unknown macro box	Tuntematon makrolaatikko
 Unknown name {} in the formula	Tuntematon nimi {} kaavassa
 Unknown node: {}	Tuntematon solmu: {}
@@ -1018,6 +1034,7 @@ Unknown part: {}	Tuntematon osa: {}
 Unknown property: {}	Tuntematon ominaisuus: {}
 Unknown report step: {}	Tuntematon raporttivaihe: {}
 Unknown report: {}	Tuntematon raportti: {}
+Unknown representation type: {}	Tuntematon esitystyyppi: {}
 Unknown scheme: {}	Tuntematon skeema: {}
 Unknown segment	Tuntematon segmentti
 Unknown segment: {}	Tuntematon osuus: {}
@@ -1040,6 +1057,7 @@ Variant	Muunnelma
 Variant of the macro (default: its first)	Makron muunnelma (oletus: ensimmäinen)
 Verified	Todennettu
 Version	Versio
+View	Näytä
 Viewer	Katselija
 Visual inspection	Silmämääräinen tarkastus
 Voltage	Jännite
@@ -1088,7 +1106,6 @@ left	vasemmalle
 missing	puuttuu
 mm	mm
 none	ei mitään
-normal	normaali
 not bonded	ei liitetty
 not connected	ei liitetty
 open	avoin

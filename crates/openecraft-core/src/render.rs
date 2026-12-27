@@ -1,6 +1,7 @@
 //! Backend independent page rendering. The same code draws to the egui canvas and
 //! to SVG export, so what you see is what you print.
 
+use crate::format_lang::{Link, Run};
 use crate::panel::EnclosureExt;
 use crate::panel::PanelItemExt;
 use openecraft_i18n::{tr, tr_fmt};
@@ -13,6 +14,7 @@ use crate::panel::{self, Enclosure, Face, ItemKind, PanelItem};
 use crate::parts::{Model2d, Prim2d};
 use crate::parts::{self, FnKind};
 use crate::analysis::Analysis;
+use crate::props::parts::{self as text_parts, Shown};
 use crate::{graphics, references, structure, text, wirenum};
 use crate::symbols::{Anchor, BlockRow, ContactKind, FieldKind, Func, PictureSource, Prim, SymbolDef, SymbolRef};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -810,14 +812,24 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
         s.tag.clone()
     };
     let reference_lines = if xrefs && references::has_field(def, s) { references::shown(prj, idx, page_i, def, s) } else { Vec::new() };
-    let property = |key: &str| if key == references::PROPERTY { references::text(&reference_lines) }
-        else { crate::props::symbol_property_text(prj, page_i, s, key) };
+    // What a list counts is found once for all its texts at the symbol.
+    let _lists = crate::block_format::lists::keep(prj);
+    // Numbered once for all texts of a card.
+    let io_points: std::cell::OnceCell<Vec<&crate::index::Loc>> = std::cell::OnceCell::new();
+    let io_reference = |key: &str| {
+        crate::properties::io_point(key)?;
+        references::io_reference_of(prj, io_points.get_or_init(|| references::io_points(prj, idx, s)), page_i, s, key)
+    };
+    let property = |key: &str| if key == references::PROPERTY { references::text(&reference_lines).into() }
+        else if let Some(r) = io_reference(key) { r.text.into() }
+        else { crate::props::symbol_property_shown(prj, page_i, s, key) };
+    let refs = |key: &str| if key == references::PROPERTY { Some(reference_lines.clone()) } else { io_reference(key).filter(|r| xrefs && r.page.is_some()).map(|r| vec![r]) };
     let picture = |source| part_picture::of(prj, s, source);
     d.begin_symbol(def, s);
     if tag != s.tag || s.is_placement() {
-        draw_symbol_resolved(d, def, &with_function_texts(prj, s, tag), ink, (&property, &reference_lines, Some(&picture), Some(&prj.structures.notation)));
+        draw_symbol_resolved(d, def, &with_function_texts(prj, s, tag), ink, (&property, &refs, Some(&picture), Some(&prj.structures.notation)));
     } else {
-        draw_symbol_resolved(d, def, s, ink, (&property, &reference_lines, Some(&picture), Some(&prj.structures.notation)));
+        draw_symbol_resolved(d, def, s, ink, (&property, &refs, Some(&picture), Some(&prj.structures.notation)));
     }
     draw_annotations(d, prj, idx, page_i, export, xrefs, def, s, ink);
     d.end_symbol();
@@ -856,17 +868,20 @@ pub fn symbol_targets(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef
 
 /// Draws only the symbol graphics (used for canvas, ghost and library previews).
 pub fn draw_symbol(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
-    draw_symbol_resolved(d, def, s, ink, (&|key| s.values.get(key).cloned().unwrap_or_default(), &[], None, None));
+    draw_symbol_resolved(d, def, s, ink, (&|key| s.values.get(key).cloned().unwrap_or_default().into(), &|_| None, None, None));
 }
 
 /// The pictures of the parts of a placed symbol ([`Prim::PartPicture`]); none where no
 /// project is at hand (previews), which show the placeholders' frames.
 type Pictures<'a> = Option<&'a dyn Fn(PictureSource) -> Option<crate::document::Document>>;
 
+/// The cross references a property shows with their links; `None` for one that is a plain text.
+type References<'a> = &'a dyn Fn(&str) -> Option<Vec<references::Reference>>;
+
 /// What the fields of a placed symbol show: its properties, its cross references, the
 /// pictures of its parts and the notation its tag fields are shown in (the tag of the
 /// instance stays in the default notation, which the fields parse).
-type Resolve<'a> = (&'a dyn Fn(&str) -> String, &'a [references::Reference], Pictures<'a>, Option<&'a crate::structure::notation::Notation>);
+type Resolve<'a> = (&'a dyn Fn(&str) -> Shown, References<'a>, Pictures<'a>, Option<&'a crate::structure::notation::Notation>);
 
 fn draw_symbol_resolved(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink: Ink, resolve: Resolve) {
     // A device box drawn to its size.
@@ -898,7 +913,7 @@ fn draw_symbol_resolved(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink: 
 
 /// Symbol graphics placed like the instance `s` (also used by the symbol editor).
 pub fn draw_prims(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: Ink) {
-    draw_prims_resolved(d, prims, s, ink, (&|key| s.values.get(key).cloned().unwrap_or_default(), &[], None, None), true);
+    draw_prims_resolved(d, prims, s, ink, (&|key| s.values.get(key).cloned().unwrap_or_default().into(), &|_| None, None, None), true);
 }
 
 /// The text of a field; the tag fields parse the stored tag and show it in `notation`.
@@ -919,6 +934,30 @@ pub fn field_text(s: &SymbolInst, kind: FieldKind, notation: Option<&crate::stru
     }
 }
 
+/// A polygon of a symbol with its outline in `pen` and its fill. One with a fill in the colour of its outline is a single
+/// polygon, its outline solid.
+#[allow(clippy::too_many_arguments)]
+fn draw_outlined(d: &mut dyn Draw, pts: &[P], closed: bool, width: f32, pen: Ink, fill: Option<Ink>, dashed: bool, paint: crate::symbols::Paint) {
+    if paint.is_plain() && (fill.is_some() || !dashed) {
+        return d.poly(pts, closed, width, pen, fill.is_some());
+    }
+    if let Some(fill) = fill {
+        d.poly(pts, true, 0.0, fill, true);
+        if paint.no_stroke {
+            return;
+        }
+    }
+    if !dashed {
+        return d.poly(pts, closed, width, pen, false);
+    }
+    for pair in pts.windows(2) {
+        d.line(pair[0], pair[1], width, pen, true);
+    }
+    if closed && pts.len() > 2 {
+        d.line(pts[pts.len() - 1], pts[0], width, pen, true);
+    }
+}
+
 /// Symbol graphics, with or without the label fields (`labels`). Graphics with a colour
 /// of their own keep it in the line and frame inks (a coloured logo in the artwork of a
 /// plot frame), not when highlighted or greyed.
@@ -935,11 +974,31 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
             // Only the symbol editor draws a symbol with its conditions.
             Prim::When { draw, .. } => draw_prims_resolved(d, std::slice::from_ref(draw), s, ink, (property, refs, pictures, notation), labels),
             Prim::Line { a, b, dashed, color, width } => d.line(tf(*a), tf(*b), if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink), *dashed),
-            Prim::Poly { pts, closed, fill, color, width } => {
+            Prim::Poly { pts, closed, fill, color, width, dashed, paint } => {
                 let v: Vec<P> = pts.iter().map(|q| tf(*q)).collect();
-                d.poly(&v, *closed, if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink), *fill);
+                let fill = fill.then(|| own(&paint.fill_color.or(*color), ink));
+                draw_outlined(d, &v, *closed, if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink), fill, *dashed, *paint);
             }
-            Prim::Circle { c, r, fill, color } => d.circle(tf(*c), *r, SYMBOL_W, own(color, ink), *fill),
+            Prim::Circle { c, r, fill, color, width, dashed, paint } => {
+                let (c, width, pen) = (tf(*c), if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink));
+                if !*dashed && (paint.is_plain() || !*fill) {
+                    d.circle(c, *r, width, pen, *fill);
+                    continue;
+                }
+                // A circle, not a polygon: the DXF export of a page fills it.
+                if *fill {
+                    d.circle(c, *r, 0.0, own(&paint.fill_color.or(*color), ink), true);
+                }
+                if *fill && paint.no_stroke {
+                    continue;
+                }
+                if *dashed {
+                    let ring: Vec<P> = (0..72).map(|i| c + p(*r, 0.0).turned(i as f32 * 5.0)).collect();
+                    patterned(d, &ring, true, width, pen, 2.5, &[(0.0, 1.5)]);
+                } else {
+                    d.circle(c, *r, width, pen, false);
+                }
+            }
             Prim::Image { name, data, corners } => {
                 let world = corners.map(tf);
                 let image = ImageItem {
@@ -954,20 +1013,16 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
                 let picture = pictures.and_then(|of| of(*source)).or_else(fallback);
                 part_picture::draw(d, corners.map(tf), picture, pictures.is_none());
             }
-            Prim::Path { pts, closed, fill, width, color, dashed } => {
-                let pen = own(color, ink);
+            Prim::Path { pts, closed, fill, width, color, dashed, paint } => {
                 let points: Vec<_> = pts.iter().map(|q| tf(*q)).collect();
-                if *dashed && !*fill {
-                    for pair in points.windows(2) { d.line(pair[0],pair[1],*width,pen,true); }
-                    if *closed && points.len()>2 { d.line(points[points.len()-1],points[0],*width,pen,true); }
-                } else {
-                    d.poly(&points,*closed,*width,pen,*fill);
-                }
+                let fill = fill.then(|| own(&paint.fill_color.or(*color), ink));
+                draw_outlined(d, &points, *closed, *width, own(color, ink), fill, *dashed, *paint);
             }
-            Prim::Text { pos, text, size, anchor, angle, color } => {
+            Prim::Text { pos, text, size, anchor, angle, color, width_factor } => {
                 let text_ink = own(color, text_ink);
                 d.graphic(true);
-                draw_symbol_text(d, s, *pos, text, &TextStyle::plain(*size, *anchor, VAnchor::Middle), *angle, text_ink, &graphics);
+                let style = TextStyle { width: crate::model::width_factor(*width_factor), ..TextStyle::plain(*size, *anchor, VAnchor::Middle) };
+                draw_symbol_text(d, s, *pos, text, &style, *angle, text_ink, &graphics);
                 d.graphic(false);
             }
             Prim::Field { kind, pos, size, anchor, angle } => {
@@ -1014,16 +1069,26 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
     }
 }
 
-fn draw_property_block(d: &mut dyn Draw, block: &crate::symbols::PropertyBlock, s: &SymbolInst, ink: Ink, property: &dyn Fn(&str) -> String, refs: &[references::Reference], notation: Option<&crate::structure::notation::Notation>) {
+fn draw_property_block(d: &mut dyn Draw, block: &crate::symbols::PropertyBlock, s: &SymbolInst, ink: Ink, property: &dyn Fn(&str) -> Shown, refs: References, notation: Option<&crate::structure::notation::Notation>) {
     // Text, page and symbol of a cross reference, field.
     let mut lines: Vec<(String, Option<LinkTarget>, Option<String>)> = Vec::new();
+    // The parts of the lines that have some, common to all rows: their columns are one grid.
+    let mut parts: BTreeMap<usize, Vec<Run>> = BTreeMap::new();
+    let mut targets = Vec::new();
     for row in &block.rows {
-        if matches!(row, BlockRow::Property(key) if key == references::PROPERTY) {
-            lines.extend(refs.iter().map(|r| (r.text.clone(), r.page.map(|page| (page, r.sym_id)), None)));
+        if let Some(refs) = if let BlockRow::Property(key) = row { refs(key) } else { None } {
+            lines.extend(refs.into_iter().map(|r| (r.text, r.page.map(|page| (page, r.sym_id)), None)));
             continue;
         }
         let (value, field) = match row {
-            BlockRow::Property(key) => (property(key), Some(key.clone())),
+            BlockRow::Property(key) => {
+                let shown = property(key);
+                if let Some(rich) = shown.parts.and_then(|r| r.split(&shown.text.split('\n').map(|l| l.trim_end_matches('\r')).collect::<Vec<_>>())) {
+                    parts.extend((lines.len()..).zip(rich));
+                    targets.extend(shown.targets);
+                }
+                (shown.text, Some(key.clone()))
+            }
             BlockRow::Field(kind) => (field_text(s, *kind, notation), Some(field_name(*kind))),
             BlockRow::Text(text) => (text.clone(), None),
         };
@@ -1032,7 +1097,18 @@ fn draw_property_block(d: &mut dyn Draw, block: &crate::symbols::PropertyBlock, 
     let text_ink = if ink == Ink::Line { Ink::Text } else { ink };
     let pen = if matches!(ink, Ink::Line | Ink::Frame) { block.color.map(Ink::Color).unwrap_or(text_ink) } else { ink };
     let style = TextStyle::plain(block.size, block.anchor, VAnchor::Middle);
+    if !parts.is_empty() {
+        let actual = symbol_text_style(s, style, block.angle);
+        let at: Vec<P> = parts.keys().map(|i| s.pos + block.row_pos(*i, lines.len()).transform(s.rot, s.mirror)).collect();
+        let runs: Vec<Vec<Run>> = parts.values().cloned().collect();
+        let ink_of = |own: Option<[u8; 3]>| own.filter(|_| matches!(ink, Ink::Line | Ink::Frame)).map_or(pen, Ink::Color);
+        let fields: Vec<&str> = parts.keys().map(|i| lines[*i].2.as_deref().unwrap_or_default()).collect();
+        draw_text_parts(d, &at, &fields, &runs, &actual, &ink_of, &|e| targets.iter().find(|(known, _)| known == e).map(|(_, place)| *place));
+    }
     for (i, (line, target, field)) in lines.iter().enumerate() {
+        if parts.contains_key(&i) {
+            continue;
+        }
         let pos = block.row_pos(i, lines.len());
         d.field(field.as_deref());
         draw_symbol_text(d, s, pos, line, &style, Some(block.angle), pen, &R::nothing);
@@ -1069,7 +1145,12 @@ fn draw_symbol_text(d: &mut dyn Draw, s: &SymbolInst, pos: P, text: &str, plain:
             d.styled_text(tf(pos + offset), line, &style, ink);
         }
     } else {
-        d.text(tf(pos), text, plain.size, rotated_anchor(plain.h, s, pos, graphics), VAnchor::Middle, ink);
+        let h = rotated_anchor(plain.h, s, pos, graphics);
+        if plain.width == 1.0 {
+            d.text(tf(pos), text, plain.size, h, VAnchor::Middle, ink);
+        } else {
+            d.styled_text(tf(pos), text, &TextStyle { h, ..*plain }, ink);
+        }
     }
 }
 
@@ -1530,7 +1611,14 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
         match pl {
             None if xrefs => draw_placed_references(d, prj, idx, page_i, def, s, pp),
             None => {}
-            Some(pl) => with_field(d, &pp.key, |d| draw_placed_prop(d, prj, export, def, s, pp, pl, text_ink)),
+            Some(pl) => {
+                with_field(d, &pp.key, |d| draw_placed_prop(d, prj, export, def, s, pp, pl, text_ink));
+                let r = (xrefs && pl.visible).then(|| references::io_reference(prj, idx, page_i, s, &pp.key)).flatten();
+                if let Some((r, page)) = r.and_then(|r| r.page.map(|page| (r, page))).filter(|_| graphics::shown(prj, &pp.text.layer, export)) {
+                    d.link_symbol(r.sym_id);
+                    d.link(pl.bounds.min, pl.bounds.max, page);
+                }
+            }
         }
     }
 
@@ -1928,7 +2016,8 @@ fn draw_placed_prop(d: &mut dyn Draw, prj: &Project, export: bool, def: &SymbolD
     }
     let layer = Some(pp.text.layer.as_str()).filter(|l| !l.is_empty());
     d.layer(layer);
-    let ink = text_ink_on(prj, &pp.text.layer, pp.text.color, ink, export);
+    let base = ink;
+    let ink = text_ink_on(prj, &pp.text.layer, pp.text.color, base, export);
     if pp.text_box.fill {
         d.poly(&pl.corners, true, 0.0, Ink::Paper, true);
     }
@@ -1940,10 +2029,53 @@ fn draw_placed_prop(d: &mut dyn Draw, prj: &Project, export: bool, def: &SymbolD
             d.line(a, b, SYMBOL_W * 0.5, Ink::Line, false);
         }
     }
-    for (q, line) in &pl.lines {
-        d.styled_text(*q, line, &pl.style, ink);
+    match &pl.parts {
+        Some(parts) => {
+            let ink_of = |own: Option<[u8; 3]>| own.map_or(ink, |c| text_ink_on(prj, &pp.text.layer, Some(c), base, export));
+            let at: Vec<P> = pl.lines.iter().map(|(q, _)| *q).collect();
+            draw_text_parts(d, &at, &[], parts, &pl.style, &ink_of, &|e| text_parts::target(prj, e));
+        }
+        None => {
+            for (q, line) in &pl.lines {
+                d.styled_text(*q, line, &pl.style, ink);
+            }
+        }
     }
     d.layer(None);
+}
+
+/// The lines of a text with parts, each at its anchor point (`at`): every part in its look
+/// at its place, with the area of a link over it. `fields` are the fields of the lines, if they
+/// have their own, and `target` finds the place of an element.
+#[allow(clippy::too_many_arguments)]
+fn draw_text_parts(d: &mut dyn Draw, at: &[P], fields: &[&str], lines: &[Vec<Run>], style: &TextStyle, ink: &dyn Fn(Option<[u8; 3]>) -> Ink, target: &dyn Fn(&str) -> Option<(usize, u64)>) {
+    let placed = text_parts::place(lines, style, &|t, st| text_parts::drawn(d, t, st));
+    for (i, (q, pieces)) in at.iter().zip(placed).enumerate() {
+        if let Some(name) = fields.get(i) {
+            d.field(Some(name));
+        }
+        for piece in pieces {
+            d.styled_text(*q + text::rotate(piece.at, style.angle), &piece.text, &piece.style, ink(piece.color));
+            let Some(link) = piece.link.as_ref().filter(|_| d.links()) else { continue };
+            let half = 0.7 * piece.style.size;
+            let mut area = R::nothing();
+            for c in [p(0.0, -half), p(piece.width, -half), p(piece.width, half), p(0.0, half)] {
+                area.extend(*q + text::rotate(piece.at + c, style.angle));
+            }
+            match link {
+                Link::Url(url) => d.link_url(area.min, area.max, url),
+                Link::Element(e) => {
+                    if let Some((page, id)) = target(e) {
+                        d.link_symbol(id);
+                        d.link(area.min, area.max, page);
+                    }
+                }
+            }
+        }
+        if !fields.is_empty() {
+            d.field(None);
+        }
+    }
 }
 
 /// How the connection point designations of `s` are drawn (as [`arranged_text`] does).
@@ -2263,7 +2395,7 @@ pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
     let offset = crate::frame::column_offset(prj, page_i, f.column_numbering);
     if !f.artwork.is_empty() {
         let instance = SymbolInst::default();
-        let property = |key: &str| crate::props::symbol_property_text(prj, page_i, &instance, key);
+        let property = |key: &str| crate::props::symbol_property_shown(prj, page_i, &instance, key);
         for prim in &f.artwork {
             // The special texts of the frame: placeholders, and the column and row at the text.
             let filled = match prim {
@@ -2276,7 +2408,7 @@ pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
                 }
                 _ => None,
             };
-            draw_prims_resolved(d, std::slice::from_ref(filled.as_ref().unwrap_or(prim)), &instance, Ink::Frame, (&property, &[], Some(&|_| None), None), true);
+            draw_prims_resolved(d, std::slice::from_ref(filled.as_ref().unwrap_or(prim)), &instance, Ink::Frame, (&property, &|_| None, Some(&|_| None), None), true);
         }
         return;
     }
@@ -2461,6 +2593,13 @@ fn device_tag_links(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, cell:
     linked
 }
 
+/// The parts of the lines a cell was wrapped to; a cell has no columns of its own, a tab is a blank in it.
+fn cell_runs(rich: &crate::format_lang::Rich, lines: &[String]) -> Option<Vec<Vec<Run>>> {
+    let mut out = rich.split(&lines.iter().map(String::as_str).collect::<Vec<_>>())?;
+    out.iter_mut().flatten().for_each(|r| r.tab = None);
+    Some(out)
+}
+
 fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &crate::frame::PlotFrame) {
     let area = frame.area();
     let (x0, x1) = (area.min.x + 7.0, area.max.x - 10.0);
@@ -2504,10 +2643,23 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
     // Every cell wrapped at its words (at most three lines); rows as high as their
     // highest cell, all of them lower if the page would overflow.
     let depth_of = |ri: usize| t.depth.get(ri).copied().unwrap_or(0);
-    let wrapped: Vec<Vec<Vec<String>>> =
-        t.rows.iter().enumerate().map(|(ri, row)| (0..t.headers.len()).map(|i| wrap_cell(row.get(i).map(String::as_str).unwrap_or(""), chars(i, depth_of(ri)), 3)).collect()).collect();
+    // The parts of a cell, while it still shows their text, and how much larger than the
+    // text of the table the largest of them is.
+    let parts = |ri: usize, i: usize| -> Option<(&crate::table::CellParts, f32)> {
+        let cell = t.parts.get(ri)?.iter().find(|c| c.column == i)?;
+        let grown = cell.rich.runs.iter().map(|r| r.look.size(size) / size).fold(1.0, f32::max);
+        (cell.rich.text() == *t.rows.get(ri)?.get(i)?).then_some((cell, grown))
+    };
+    let grown = |ri: usize, i: usize| parts(ri, i).map_or(1.0, |c| c.1);
+    let wrapped: Vec<Vec<Vec<String>>> = t
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(ri, row)| (0..t.headers.len()).map(|i| wrap_cell(row.get(i).map(String::as_str).unwrap_or(""), ((chars(i, depth_of(ri)) as f32 / grown(ri, i)) as usize).max(2), 3)).collect())
+        .collect();
     let line_h = size * text::LINE;
-    let heights: Vec<f32> = wrapped.iter().map(|cells| row_h + line_h * (cells.iter().map(Vec::len).max().unwrap_or(1).max(1) - 1) as f32).collect();
+    let heights: Vec<f32> =
+        wrapped.iter().enumerate().map(|(ri, cells)| row_h + line_h * (cells.iter().enumerate().map(|(i, c)| c.len().max(1) as f32 * grown(ri, i)).fold(1.0, f32::max) - 1.0)).collect();
     let room = area.max.y - y - 17.0 - if t.totals.is_empty() { 0.0 } else { row_h };
     let scale = (room / heights.iter().sum::<f32>().max(0.01)).min(1.0);
     // Where the texts of column `i` are anchored.
@@ -2520,10 +2672,20 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
         };
         (x, align)
     };
-    let cells = |d: &mut dyn Draw, lines: &[Vec<String>], y: f32, h: f32, depth: u8, linked: bool| {
+    let cells = |d: &mut dyn Draw, lines: &[Vec<String>], y: f32, h: f32, depth: u8, linked: bool, row: Option<usize>| {
         for (i, cell) in lines.iter().enumerate() {
             let ink = if linked && t.link_column == Some(i) { Ink::CrossRef } else { Ink::Text };
             let (x, align) = anchor(i, depth);
+            if let Some((own, grown, runs)) = row.and_then(|ri| parts(ri, i)).and_then(|(c, g)| Some((c, g, cell_runs(&c.rich, cell)?))) {
+                let line_h = line_h * grown * scale;
+                let first = y + h / 2.0 - (cell.len().max(1) - 1) as f32 * line_h / 2.0;
+                let at: Vec<P> = (0..cell.len()).map(|k| p(x, first + k as f32 * line_h)).collect();
+                let k = scale.max(0.6);
+                let runs: Vec<Vec<Run>> = runs.into_iter().map(|line| line.into_iter().map(|mut r| { r.look.bigger *= f64::from(k); r }).collect()).collect();
+                let ink_of = |own: Option<[u8; 3]>| own.map_or(ink, Ink::Color);
+                draw_text_parts(d, &at, &[], &runs, &TextStyle::plain(size * k, align, VAnchor::Middle), &ink_of, &|e| own.targets.iter().find(|(known, _)| known == e).map(|(_, place)| *place));
+                continue;
+            }
             let first = y + h / 2.0 - (cell.len().max(1) - 1) as f32 * line_h * scale / 2.0;
             for (k, txt) in cell.iter().enumerate() {
                 d.text(p(x, first + k as f32 * line_h * scale), txt, size * scale.max(0.6), align, VAnchor::Middle, ink);
@@ -2541,6 +2703,8 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
             let cell = t.rows.get(ri).and_then(|r| r.get(c)).map(String::as_str).unwrap_or("");
             tags_linked |= device_tag_links(d, t, cell, lines.get(c).map(Vec::as_slice).unwrap_or_default(), x, align, (y, h), size * scale.max(0.6), line_h * scale);
         }
+        // So does a row whose cells have links of their own.
+        tags_linked |= t.parts.get(ri).is_some_and(|row| row.iter().any(|c| parts(ri, c.column).is_some() && c.rich.runs.iter().any(|r| r.link.is_some())));
         // The device's cell links to it (blue as cross references), else the whole row.
         if let (false, Some(Some((page, _)))) = (tags_linked, t.targets.get(ri)) {
             match t.link_column {
@@ -2551,7 +2715,7 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
         if t.shade_rows && ri % 2 == 1 {
             d.rect(p(x0, y), p(x1, y + h), 0.0, Ink::Plate, true);
         }
-        cells(d, lines, y, h, depth_of(ri), matches!(t.targets.get(ri), Some(Some(_))));
+        cells(d, lines, y, h, depth_of(ri), matches!(t.targets.get(ri), Some(Some(_))), Some(ri));
         tops.push((y, h));
         y += h;
         d.line(p(x0, y), p(x1, y), 0.1, Ink::Frame, false);
@@ -2562,7 +2726,7 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
     let totals: Vec<Vec<String>> = t.totals.iter().enumerate().map(|(i, c)| wrap_cell(c, chars(i, 0), 1)).collect();
     if !t.totals.is_empty() {
         d.line(p(x0, y), p(x1, y), 0.4, Ink::Frame, false);
-        cells(d, &totals, y, row_h, 0, false);
+        cells(d, &totals, y, row_h, 0, false, None);
         y += row_h;
     }
     for x in &xs {
