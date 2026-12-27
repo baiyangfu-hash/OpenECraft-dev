@@ -2237,6 +2237,15 @@ impl App {
             self.session.rights = rights;
         }
     }
+
+    /// Hands the settings of the shell to the drawing views; `gl`: the window draws with the graphics card.
+    fn set_up_views(&mut self, gl: bool) {
+        self.panel_ui.wall_opacity = self.shell.wall_opacity;
+        self.panel_ui.double_click_other = self.shell.double_click_other;
+        self.panel_ui.gpu_3d = self.shell.gpu_3d && gl;
+        self.lighting.view.gpu_3d = self.panel_ui.gpu_3d;
+        self.editor.gpu_pages = openecraft_canvas::scene2d::gpu::from_env() && gl;
+    }
 }
 
 impl eframe::App for App {
@@ -2273,11 +2282,7 @@ impl eframe::App for App {
         crate::style::set_dark(self.dark);
         openecraft_canvas::env::set_dark_sheets(!self.shell.white_sheets);
         self.apply_scale(&ctx);
-        self.panel_ui.wall_opacity = self.shell.wall_opacity;
-        self.panel_ui.double_click_other = self.shell.double_click_other;
-        self.panel_ui.gpu_3d = self.shell.gpu_3d && frame.gl().is_some();
-        self.lighting.view.gpu_3d = self.panel_ui.gpu_3d;
-        self.editor.gpu_pages = openecraft_canvas::scene2d::gpu::from_env() && frame.gl().is_some();
+        self.set_up_views(frame.gl().is_some());
         openecraft_ui::nav::set(&ctx, self.editor.gestures.nav(self.shell.nav));
         crate::shortcuts::set(&ctx, &self.editor.shortcuts);
         crate::gestures::set(&ctx, &self.editor.gestures);
