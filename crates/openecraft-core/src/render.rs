@@ -178,6 +178,12 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
 /// drawn fields `g` of the page (none while they load).
 #[allow(clippy::too_many_arguments)]
 fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, core_text: CoreTexts<'_>, g: Option<PageGraphics<'_>>) {
+    prj.languages.in_first(|| draw_page_texts(d, prj, idx, an, page_i, opts, core_text, g));
+}
+
+/// [`draw_page_drawn`] in the current language.
+#[allow(clippy::too_many_arguments)]
+fn draw_page_texts(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, core_text: CoreTexts<'_>, g: Option<PageGraphics<'_>>) {
     let page = &prj.pages[page_i];
     if !opts.hide_ref_drawings {
         for r in g.map_or(&[][..], |g| g.ref_drawings()) {
@@ -362,14 +368,14 @@ fn draw_sheet_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): 
     d.layer(None);
 }
 
-/// The text of a free text as shown: placeholders such as `{page}` or `{prop:Name}`
-/// (special texts) are filled in.
+/// The text of a free text as shown: in the languages it shows ([`TextItem::languages`]), placeholders such
+/// as `{page}` or `{prop:Name}` (special texts) filled in.
 pub fn text_shown(prj: &Project, page_i: usize, t: &TextItem) -> String {
-    if t.text.contains('{') {
-        crate::forms::fill(&t.text, prj, page_i)
-    } else {
-        t.text.clone()
-    }
+    let langs = &prj.languages;
+    langs.compose(&t.languages, &|lang| {
+        let text = langs.translate(&t.text, lang);
+        if text.contains('{') { crate::forms::fill(&text, prj, page_i) } else { text }
+    })
 }
 
 /// Area of a free text as shown (picking).
@@ -794,7 +800,7 @@ pub fn cable_def_text_bounds(prj: &Project, page: &Page, cd: &CableDef) -> Vec<R
 /// The symbol with the tag `tag` and the texts of its function, as its fields show them.
 fn with_function_texts(prj: &Project, s: &SymbolInst, tag: String) -> SymbolInst {
     let f = prj.function_of(s);
-    SymbolInst { tag, label: f.label.clone(), function_text: f.function_text.clone(), ..s.clone() }
+    SymbolInst { tag, label: f.label.clone(), function_text: prj.languages.shown(&f.function_text), ..s.clone() }
 }
 
 /// A symbol of a page with its fields, references (`xrefs`) and annotations.
@@ -823,7 +829,7 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     let refs = |key: &str| if key == references::PROPERTY { Some(reference_lines.clone()) } else { io_reference(key).filter(|r| xrefs && r.page.is_some()).map(|r| vec![r]) };
     let picture = |source| part_picture::of(prj, s, source);
     d.begin_symbol(def, s);
-    if tag != s.tag || s.is_placement() {
+    if tag != s.tag || s.is_placement() || !prj.languages.display.is_empty() {
         draw_symbol_resolved(d, def, &with_function_texts(prj, s, tag), ink, (&property, &refs, Some(&picture), Some(&prj.structures.notation)));
     } else {
         draw_symbol_resolved(d, def, s, ink, (&property, &refs, Some(&picture), Some(&prj.structures.notation)));
@@ -1143,10 +1149,13 @@ fn draw_symbol_text(d: &mut dyn Draw, s: &SymbolInst, pos: P, text: &str, plain:
         }
     } else {
         let h = rotated_anchor(plain.h, s, pos, graphics);
-        if plain.width == 1.0 {
-            d.text(tf(pos), text, plain.size, h, VAnchor::Middle, ink);
-        } else {
-            d.styled_text(tf(pos), text, &TextStyle { h, ..*plain }, ink);
+        for (i, line) in text.lines().enumerate() {
+            let at = tf(pos) + p(0.0, i as f32 * plain.size * text::LINE);
+            if plain.width == 1.0 {
+                d.text(at, line, plain.size, h, VAnchor::Middle, ink);
+            } else {
+                d.styled_text(at, line, &TextStyle { h, ..*plain }, ink);
+            }
         }
     }
 }
@@ -1773,7 +1782,7 @@ fn tag_field_boxes(def: &SymbolDef, s: &SymbolInst) -> Vec<R> {
 /// clear of them and of wires, else it stays. Blocks placed by hand stay where they
 /// are.
 fn tag_block_layout(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> (Vec<TagLine>, TagSide) {
-    let mut lines: Vec<TagLine> = if def.has_function_text_field() { Vec::new() } else { prj.function_of(s).function_text.lines().map(|l| TagLine::text(l.to_string(), 2.0, "FUNCTION_TEXT")).collect() };
+    let mut lines: Vec<TagLine> = if def.has_function_text_field() { Vec::new() } else { prj.languages.shown(&prj.function_of(s).function_text).lines().map(|l| TagLine::text(l.to_string(), 2.0, "FUNCTION_TEXT")).collect() };
     lines.extend(references::in_tag_block(prj, idx, page_i, def, s).into_iter().map(|r| TagLine { text: r.text, size: 2.0, reference: true, target: r.page.map(|page| (page, r.sym_id)), field: None }));
     let tag = (!s.tag.is_empty() && !hides_tag(prj, page_i, def, s) && !def.has_tag_field()).then(|| TagLine::text(prj.structures.notation.show(&structure::relative_at(&prj.pages[page_i], s.pos, &s.tag)), TAG_SIZE, "TAG"));
     let usual = TagSide::order(s)[0];
@@ -2383,7 +2392,7 @@ pub fn draw_bare_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
                 Prim::Text { pos, text, .. } if text.contains('{') => {
                     let mut filled = prim.clone();
                     if let Prim::Text { text: t, .. } = &mut filled {
-                        *t = crate::forms::fill_frame_text(text, prj, page_i, f, offset, *pos);
+                        *t = prj.languages.one_line(&|_| crate::forms::fill_frame_text(text, prj, page_i, f, offset, *pos));
                     }
                     Some(filled)
                 }
@@ -2490,7 +2499,7 @@ fn draw_cover(d: &mut dyn Draw, prj: &Project, frame: &crate::frame::PlotFrame, 
         return;
     }
     d.text(p(cx, at(80.0)), &info.name, 10.0, Anchor::Center, VAnchor::Middle, Ink::Text);
-    for (i, l) in info.description.lines().enumerate() {
+    for (i, l) in prj.languages.shown(&info.description).lines().enumerate() {
         d.text(p(cx, at(100.0) + i as f32 * 8.0), l, 5.0, Anchor::Center, VAnchor::Middle, Ink::Text);
     }
     let rows = crate::cover::rows(prj);
@@ -2591,8 +2600,13 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
     let area = frame.area();
     let (x0, x1) = (area.min.x + 7.0, area.max.x - 10.0);
     let top = area.min.y;
-    d.text(p(x0, top + 9.0), &t.title, 6.0, Anchor::Left, VAnchor::Middle, Ink::Text);
+    // The title in the further display languages below it, smaller; the table starts below the last.
     let mut table_top = top + 19.0;
+    for (i, line) in t.title.lines().enumerate() {
+        let (y, size) = if i == 0 { (9.0, 6.0) } else { (10.5 + 4.5 * i as f32, 3.5) };
+        d.text(p(x0, top + y), line, size, Anchor::Left, VAnchor::Middle, Ink::Text);
+        table_top = table_top.max(top + y + 4.0);
+    }
     if !t.lineup.is_empty() {
         draw_lineup(d, &t.lineup, p(x0, table_top), x1 - x0);
         table_top += LINEUP_H;
@@ -2610,8 +2624,13 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
     let row_h = (5.0f32).min((area.max.y - table_top - 17.0) / t.per_page.max(1) as f32).max(2.0);
     let size = if t.text_size > 0.0 { t.text_size.min(row_h * 0.8) } else { 2.2 * row_h / 5.0 };
     let mut y = table_top;
-    // Headers wrapped at their words (two lines at most) when their column is too narrow.
-    let heads: Vec<Vec<String>> = t.headers.iter().enumerate().map(|(i, h)| wrap_cell(h, (((xs[i + 1] - xs[i] - 1.8) / (2.4 * CELL_LETTER)) as usize).max(2), 2)).collect();
+    // Headers wrapped at their words (two lines at most, in each display language) when their column is too narrow.
+    let heads: Vec<Vec<String>> = t
+        .headers
+        .iter()
+        .enumerate()
+        .map(|(i, h)| h.split('\n').flat_map(|l| wrap_cell(l, (((xs[i + 1] - xs[i] - 1.8) / (2.4 * CELL_LETTER)) as usize).max(2), 2)).collect())
+        .collect();
     let head_lines = heads.iter().map(Vec::len).max().unwrap_or(1).max(1);
     let head_h = 5.0 + 2.8 * (head_lines - 1) as f32;
     for (i, lines) in heads.iter().enumerate() {

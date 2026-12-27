@@ -34,27 +34,18 @@ pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> St
     if v.is_empty() {
         return v;
     }
-    let neutral = pp.format.languages == PropLanguages::Neutral;
-    let name = (pp.name && !neutral).then(|| d.title_of(&pp.key));
+    let langs = &prj.languages;
+    let name = pp.name.then(|| d.title_of(&pp.key));
     let with_name = |t: String| match &name {
+        // Beside a text in the display languages the name is in the language of each.
+        Some(_) if !langs.display.is_empty() => format!("{}: {t}", d.title_of(&pp.key)),
         Some(n) => format!("{n}: {t}"),
         None => t,
     };
-    let langs = &prj.languages;
     match &pp.format.languages {
-        PropLanguages::Source => with_name(v),
         PropLanguages::Neutral => v,
-        PropLanguages::One(code) => with_name(langs.translate(&v, code)),
-        PropLanguages::Stacked | PropLanguages::SideBySide => {
-            let mut shown: Vec<String> = Vec::new();
-            for l in langs.all() {
-                let t = with_name(langs.translate(&v, &l));
-                if !shown.contains(&t) {
-                    shown.push(t);
-                }
-            }
-            shown.join(if pp.format.languages == PropLanguages::Stacked { "\n" } else { " / " })
-        }
+        PropLanguages::Source if !crate::translation::translatable(d) => with_name(v),
+        which => langs.compose(which, &|l| with_name(langs.translate(&v, l))),
     }
 }
 
@@ -129,6 +120,7 @@ pub fn symbol_property_shown(prj: &Project, page_i: usize, symbol: &SymbolInst, 
     };
     let Some(object) = object else { return parts::Shown::default() };
     let text = properties::display(prj, &object, key);
+    let text = if properties::valid_key(prj, key).is_some_and(crate::translation::translatable) { prj.languages.shown(&text) } else { text };
     let parts = parts::of(prj, &object, key, &text);
     let targets = parts.as_ref().map(|r| parts::targets(prj, r)).unwrap_or_default();
     parts::Shown { text, parts, targets }

@@ -221,6 +221,9 @@ fn shorten_tags(cell: &str, parts: &crate::model::TagParts) -> String {
     out
 }
 
+/// The columns (English headers) whose cells are project texts, shown in the display languages.
+const TEXT_COLUMNS: [&str; 2] = ["Function text", "Description"];
+
 /// Content of a report page; `None` for other pages.
 pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTable> {
     let page = prj.pages.get(page_i)?;
@@ -328,12 +331,25 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
             }
         }
     }
-    let kind_title = kind.title();
-    let base = form.map(|f| f.title.as_str()).filter(|t| !t.is_empty()).unwrap_or(&kind_title);
-    let title = match part.group.as_deref() {
-        Some(g) if !g.is_empty() => format!("{base} {g}"),
-        _ => base.to_string(),
+    let langs = &prj.languages;
+    let title_in = |lang: &str| {
+        let base = form.map(|f| f.title.as_str()).filter(|t| !t.is_empty()).map_or_else(|| kind.title(), |t| langs.translate(t, lang));
+        match part.group.as_deref() {
+            Some(g) if !g.is_empty() => format!("{base} {g}"),
+            _ => base,
+        }
     };
+    // Graphical and drawn forms have room for one line of title and place the header texts themselves.
+    let stacks = !graphic && layout.is_none();
+    let title = if stacks { langs.compose(&crate::model::PropLanguages::Source, &title_in) } else { langs.one_line(&title_in) };
+    let header = |c: usize| if stacks { langs.compose(&crate::model::PropLanguages::Source, &|_| table.header_text(c).to_string()) } else { table.header_text(c).to_string() };
+    if !langs.display.is_empty() {
+        for (i, _) in cols.iter().enumerate().filter(|(_, &c)| TEXT_COLUMNS.iter().any(|k| *table.headers[c] == **k)) {
+            for cell in out_rows.iter_mut().filter_map(|r| r.get_mut(i)) {
+                *cell = langs.one_line(&|lang| langs.translate(cell, lang));
+            }
+        }
+    }
     let lineup = if kind == ReportId::from(ReportKind::TerminalLineup) { lineup_boxes(&table, &shown) } else { Vec::new() };
     let table_form = form.filter(|_| !graphic && layout.is_none());
     let totals = match table_form {
@@ -356,7 +372,7 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
     Some(PageTable {
         title,
         // A column the graphic leaves out has no header either.
-        headers: cols.iter().enumerate().map(|(i, &c)| if blank.contains(&i) { String::new() } else { table.header_text(c).to_string() }).collect(),
+        headers: cols.iter().enumerate().map(|(i, &c)| if blank.contains(&i) { String::new() } else { header(c) }).collect(),
         widths: cols.iter().map(|&c| width(c)).collect(),
         rows: out_rows,
         targets: shown.iter().map(|&i| table.targets[i]).collect(),

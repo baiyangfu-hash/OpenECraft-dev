@@ -5,10 +5,12 @@
 //! entry with [`placeholders`] every line that differs from it only in its numbers.
 //! Documentation is put out per language: [`with_language`] translates the project
 //! texts and generates the reports, title blocks and check messages in that
-//! language, too, if the UI knows it.
+//! language, too, if the UI knows it. A project with display languages shows its texts on
+//! the pages in several languages at once ([`Languages::compose`]).
 
 use openecraft_i18n::{tr, Lang};
 use crate::model::prop_value::PropValue;
+use crate::model::PropLanguages;
 use crate::model::Project;
 use std::borrow::Cow;
 use std::cell::RefCell;
@@ -20,7 +22,7 @@ pub mod placeholders;
 
 impl Default for Languages {
     fn default() -> Self {
-        Languages { source: "en".into(), targets: Vec::new(), dictionary: BTreeMap::new(), machine: BTreeMap::new(), keep: BTreeMap::new() }
+        Languages { source: "en".into(), targets: Vec::new(), dictionary: BTreeMap::new(), machine: BTreeMap::new(), keep: BTreeMap::new(), display: Vec::new(), separator: String::new() }
     }
 }
 
@@ -97,6 +99,135 @@ impl Languages {
             .collect::<Vec<_>>()
             .join("\n")
     }
+}
+
+thread_local! {
+    /// The language [`Languages::versions`] makes a text in: the texts it is filled with are in that one alone.
+    static ONLY: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
+/// Runs `f` with [`ONLY`] set to `lang`, and what is generated in that language.
+fn only<R>(lang: &str, f: impl FnOnce() -> R) -> R {
+    struct Restore(Option<String>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            ONLY.set(self.0.take());
+        }
+    }
+    let _restore = Restore(ONLY.replace(Some(lang.to_string())));
+    openecraft_i18n::with_lang(ui_language(lang), f)
+}
+
+/// The language generated texts of output in `lang` are in: English where the UI does not have it.
+fn ui_language(lang: &str) -> Lang {
+    Lang::from_code(lang).unwrap_or(Lang::En)
+}
+
+/// The variable language of a text limited to one ([`PropLanguages::One`]) that is the language of the user interface.
+pub const DIALOG: &str = "dialog";
+/// The variable languages that are the first to fifth display language of the project.
+pub const DISPLAY: [&str; 5] = ["display1", "display2", "display3", "display4", "display5"];
+
+/// The languages shown on the pages.
+impl Languages {
+    /// The language a text limited to `code` is in; None: a display language the project does not have. Without display
+    /// languages each of them is the source language.
+    fn resolve(&self, code: &str) -> Option<String> {
+        if code == DIALOG {
+            let ui = openecraft_i18n::chosen_lang().code();
+            let primary = |c: &str| c.split('-').next().unwrap_or(c).to_string();
+            let all = self.all();
+            let found = all.iter().find(|c| *c == ui).or_else(|| all.iter().find(|c| primary(c) == primary(ui)));
+            return Some(found.unwrap_or(&self.source).clone());
+        }
+        match DISPLAY.iter().position(|d| *d == code) {
+            Some(_) if self.display.is_empty() => Some(self.source.clone()),
+            Some(i) => self.display.get(i).cloned(),
+            None => Some(code.to_string()),
+        }
+    }
+
+    /// What `make` gives for each language `which` shows, in their order: equal texts once (as a text without a
+    /// translation is the source text), empty ones not. A text made inside another has the language of that one.
+    pub fn versions(&self, which: &PropLanguages, make: &dyn Fn(&str) -> String) -> Vec<String> {
+        let outer = ONLY.with_borrow(Clone::clone);
+        let codes = match (which, outer) {
+            (PropLanguages::One(code), _) => self.resolve(code).into_iter().collect(),
+            (_, Some(code)) => vec![code],
+            // As before there were display languages: generated texts stay in the language of the UI.
+            (PropLanguages::Source | PropLanguages::Neutral, None) if self.display.is_empty() => return vec![make(&self.source)],
+            (PropLanguages::Neutral, None) => vec![self.source.clone()],
+            (_, None) if self.display.is_empty() => self.all(),
+            (_, None) => self.display.clone(),
+        };
+        let mut out: Vec<String> = Vec::new();
+        for code in &codes {
+            let text = only(code, || make(code));
+            if !text.trim().is_empty() && !out.iter().any(|t| t.trim() == text.trim()) {
+                out.push(text);
+            }
+        }
+        out
+    }
+
+    /// [`Languages::versions`] as one text: one below the other, or on one line as the project or `which` says.
+    pub fn compose(&self, which: &PropLanguages, make: &dyn Fn(&str) -> String) -> String {
+        let versions = self.versions(which, make);
+        match which {
+            PropLanguages::SideBySide => versions.join(" / "),
+            PropLanguages::Stacked => versions.join("\n"),
+            _ if self.separator.is_empty() => versions.join("\n"),
+            _ => side_by_side(&versions, &self.separator),
+        }
+    }
+
+    /// The versions of a text in the display languages where there is room for one line only.
+    pub fn one_line(&self, make: &dyn Fn(&str) -> String) -> String {
+        side_by_side(&self.versions(&PropLanguages::Source, make), if self.separator.is_empty() { " / " } else { &self.separator })
+    }
+
+    /// A project text as the pages show it: in the display languages, without any as it is.
+    pub fn shown(&self, text: &str) -> String {
+        self.compose(&PropLanguages::Source, &|lang| self.translate(text, lang))
+    }
+
+    /// Runs `f` with what it generates in the first display language: the page around the texts shown in all of them.
+    pub fn in_first<R>(&self, f: impl FnOnce() -> R) -> R {
+        match self.display.first() {
+            Some(lang) => openecraft_i18n::with_lang(ui_language(lang), f),
+            None => f(),
+        }
+    }
+
+    /// A text that is no text on the page (the data of a QR code, a condition) in the first display language alone.
+    pub fn first(&self, make: &dyn Fn(&str) -> String) -> String {
+        self.versions(&PropLanguages::Source, make).into_iter().next().unwrap_or_default()
+    }
+
+    /// The display languages without those that are no language of the project any more.
+    pub fn retain_display(&mut self) {
+        let all = self.all();
+        self.display.retain(|l| all.contains(l));
+    }
+}
+
+/// The versions of a text beside each other: each line with the same line of the others, equal ones once.
+fn side_by_side(versions: &[String], separator: &str) -> String {
+    let [first, rest @ ..] = versions else { return String::new() };
+    if rest.is_empty() {
+        return first.clone();
+    }
+    let lines: Vec<Vec<&str>> = versions.iter().map(|t| t.lines().collect()).collect();
+    let line = |i: usize| {
+        let mut out: Vec<&str> = Vec::new();
+        for l in lines.iter().filter_map(|l| l.get(i)).map(|l| l.trim_end()) {
+            if !l.trim().is_empty() && !out.iter().any(|o| o.trim() == l.trim()) {
+                out.push(if out.is_empty() { l } else { l.trim_start() });
+            }
+        }
+        out.join(separator)
+    };
+    (0..lines.iter().map(Vec::len).max().unwrap_or(0)).map(line).collect::<Vec<_>>().join("\n")
 }
 
 /// Normalized language code: lower case, `de_DE` → `de-de`; None if it is no code.
@@ -282,13 +413,30 @@ pub fn missing_words(prj: &Project, lang: &str) -> Vec<MissingWord> {
     with_system(|dict| out.into_iter().map(|(text, places)| MissingWord { system: suggestion(dict, &text, &prj.languages.source, lang), text, places }).collect())
 }
 
-/// The project with its texts in `lang`.
+/// Whether the values of a property are project texts, which the display languages translate: the built-in texts
+/// [`visit`] has and those with the Translate flag, never a designation.
+pub fn translatable(d: &crate::model::properties::PropDef) -> bool {
+    const TEXTS: [&str; 6] = ["project.description", "page.description", "device.description", "device.function_text", "function.function_text", "cable.description"];
+    d.translate || TEXTS.contains(&d.key.as_str())
+}
+
+/// The project with its texts in `lang` alone: it has no display languages. A free text limited to a language keeps it.
 pub fn translated(prj: &Project, lang: &str) -> Project {
     let mut out = prj.clone();
     if lang != prj.languages.source {
         let langs = prj.languages.clone();
         visit(&mut out, &mut |t, _| *t = langs.translate(t, lang));
+        let kept = |t: &&crate::model::TextItem| match &t.languages {
+            PropLanguages::One(code) => !DISPLAY.contains(&code.as_str()),
+            l => *l == PropLanguages::Neutral,
+        };
+        for (i, page) in prj.pages.iter().enumerate() {
+            for t in page.texts.iter().filter(kept) {
+                out.pages[i].texts.iter_mut().filter(|o| o.id == t.id).for_each(|o| o.text = t.text.clone());
+            }
+        }
     }
+    out.languages.display.clear();
     out
 }
 
@@ -296,10 +444,13 @@ pub fn translated(prj: &Project, lang: &str) -> Project {
 /// (reports, title blocks) in that language if the UI has it, otherwise in English.
 pub fn with_language<R>(prj: &Project, lang: &str, f: impl FnOnce(&Project) -> R) -> R {
     let t = translated(prj, lang);
-    match Lang::from_code(lang) {
-        Some(l) => openecraft_i18n::with_lang(l, || f(&t)),
-        None => openecraft_i18n::with_lang(Lang::En, || f(&t)),
-    }
+    openecraft_i18n::with_lang(ui_language(lang), || f(&t))
+}
+
+/// Generates output of the project as it is, no language chosen: the pages in the display languages, what else is
+/// generated in the source language.
+pub fn with_own_languages<R>(prj: &Project, f: impl FnOnce(&Project) -> R) -> R {
+    openecraft_i18n::with_lang(ui_language(&prj.languages.source), || f(prj))
 }
 
 /// The lines of `lines` without a translation into `lang`; none for the source language.

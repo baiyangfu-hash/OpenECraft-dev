@@ -327,3 +327,78 @@ fn the_system_dictionary_gives_the_numbers_of_a_group_it_has() {
     assert_eq!(prj.languages.lookup("Motor 1", "de").as_deref(), Some("Hauptantrieb"));
     assert_eq!(missing_words(&prj, "de")[0].places.len(), 2);
 }
+
+fn with_display(display: &[&str]) -> Languages {
+    let mut langs = Languages { targets: vec!["de".into(), "fr".into()], display: display.iter().map(|l| l.to_string()).collect(), ..Default::default() };
+    langs.set("Pump", "de", "Pumpe");
+    langs.set("Pump", "fr", "Pompe");
+    langs.set("Motor", "de", "Motor");
+    langs.set("Fan", "fr", "Ventilateur");
+    langs
+}
+
+#[test]
+fn a_text_is_shown_in_the_display_languages_in_their_order() {
+    assert_eq!(with_display(&[]).shown("Pump"), "Pump", "without display languages in the source language");
+    assert_eq!(with_display(&["de", "fr"]).shown("Pump"), "Pumpe\nPompe");
+    assert_eq!(with_display(&["fr", "en", "de"]).shown("Pump"), "Pompe\nPump\nPumpe");
+    assert_eq!(with_display(&["de"]).shown("Pump"), "Pumpe");
+}
+
+#[test]
+fn a_missing_translation_is_the_source_text_and_equal_texts_are_shown_once() {
+    let langs = with_display(&["de", "en", "fr"]);
+    assert_eq!(langs.shown("Motor"), "Motor", "the same word in every language");
+    assert_eq!(langs.shown("Fan"), "Fan\nVentilateur", "no German translation: the source text stands for it, once");
+    assert_eq!(langs.shown("Valve"), "Valve");
+    assert_eq!(langs.shown(""), "");
+}
+
+#[test]
+fn with_a_separator_each_line_has_its_languages_beside_it() {
+    let langs = Languages { separator: " | ".into(), ..with_display(&["de", "fr"]) };
+    assert_eq!(langs.shown("Pump\nMotor\nFan"), "Pumpe | Pompe\nMotor\nFan | Ventilateur");
+    assert_eq!(with_display(&["de", "fr"]).shown("Pump\nFan"), "Pumpe\nFan\nPompe\nVentilateur", "one below the other whole texts are");
+    assert_eq!(with_display(&["de", "fr"]).one_line(&|l| langs.translate("Pump", l)), "Pumpe / Pompe");
+}
+
+#[test]
+fn a_text_limited_to_a_language_follows_a_variable_one() {
+    let langs = with_display(&["fr", "de"]);
+    let shown = |langs: &Languages, code: &str| langs.compose(&PropLanguages::One(code.into()), &|l| langs.translate("Pump", l));
+    assert_eq!(shown(&langs, "de"), "Pumpe");
+    assert_eq!(shown(&langs, "display1"), "Pompe");
+    assert_eq!(shown(&langs, "display2"), "Pumpe");
+    assert_eq!(shown(&langs, "display3"), "", "the project has two");
+    assert_eq!(shown(&with_display(&[]), "display2"), "Pump", "without display languages the source language");
+    let ui = openecraft_i18n::chosen_lang().code();
+    assert_eq!(shown(&langs, DIALOG), langs.translate("Pump", ui), "the language of the user interface");
+    // A text inside a limited one has its language.
+    assert_eq!(langs.compose(&PropLanguages::One("de".into()), &|_| langs.shown("Pump")), "Pumpe");
+}
+
+#[test]
+fn output_in_a_chosen_language_shows_that_one_alone_but_for_the_texts_limited_to_another() {
+    let mut prj = project();
+    prj.languages = with_display(&["de", "fr"]);
+    let text = |id, languages| crate::model::TextItem { id, text: "Pump".into(), languages, ..Default::default() };
+    prj.pages[0].texts = vec![text(20, PropLanguages::Source), text(21, PropLanguages::One("fr".into())), text(22, PropLanguages::One("display2".into()))];
+    let de = translated(&prj, "de");
+    assert!(de.languages.display.is_empty());
+    let shown = |prj: &Project, i: usize| { let t = &prj.pages[0].texts[i]; prj.languages.compose(&t.languages, &|l| prj.languages.translate(&t.text, l)) };
+    assert_eq!([shown(&de, 0), shown(&de, 1), shown(&de, 2)], ["Pumpe", "Pompe", "Pumpe"]);
+    assert_eq!(shown(&translated(&prj, "en"), 0), "Pump", "the source language alone too");
+}
+
+#[test]
+fn a_project_without_display_languages_is_saved_as_before() {
+    let mut prj = project();
+    prj.pages[0].texts.push(crate::model::TextItem { id: 20, text: "Pump".into(), ..Default::default() });
+    let langs = serde_json::to_value(&prj.languages).unwrap();
+    assert!(langs.get("display").is_none() && langs.get("separator").is_none());
+    assert!(serde_json::to_value(&prj.pages[0].texts[0]).unwrap().get("languages").is_none());
+    prj.languages.display = vec!["de".into(), "en".into()];
+    prj.languages.targets.clear();
+    prj.languages.retain_display();
+    assert_eq!(prj.languages.display, ["en"], "a language the project no longer has is not shown");
+}

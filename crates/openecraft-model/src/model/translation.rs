@@ -22,6 +22,12 @@ pub struct Languages {
     /// branches that add texts merge.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub keep: BTreeMap<String, Kept>,
+    /// Languages the pages show the project texts in, in this order; empty: the source language alone.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub display: Vec<String>,
+    /// Between the display languages of a text on one line, such as ` / `; empty: they are one below the other.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub separator: String,
 }
 
 /// An entry of [`Languages::keep`].
