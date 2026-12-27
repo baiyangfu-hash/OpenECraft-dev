@@ -1432,6 +1432,7 @@ Items copied: {}	Skopiowane elementy: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Skopiowane elementy: {} (pominięte urządzenia: {}, urządzenie umieszcza się tylko raz)
 Items cut: {}	Wycięte elementy: {}
 Items cut: {} (devices back to the devices to place: {})	Wycięte elementy: {} (urządzenia z powrotem w urządzeniach do umieszczenia: {})
+Items numbered: {}	Ponumerowane elementy: {}
 Items on the layer	Elementy na warstwie
 Items pasted: {}	Wklejone elementy: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Elementy z zakotwiczeniem zachowują je; pozostałe są wstawiane względem miejsca kliknięcia.
@@ -1513,6 +1514,8 @@ Left button	Lewy przycisk
 Left edges	Lewe krawędzie
 Left leaf	Lewe skrzydło
 Left out when it is empty in every row	Pomijana, gdy jest pusta w każdym wierszu
+Legend number	Numer legendy
+Legend numbers	Numery legendy
 Legend plates (door devices)	Tabliczki opisowe (urządzenia na drzwiach)
 Length from the node to the device	Długość od węzła do urządzenia
 Length inside an enclosure	Długość wewnątrz obudowy
@@ -1924,6 +1927,7 @@ Number cores	Numeruj żyły
 Number devices	Numeruj urządzenia
 Number of points	Liczba punktów
 Number prefix	Prefiks numeru
+Number the legend	Numeruj legendę
 Number wires	Numeruj przewody
 Number within the section if the target is in the same section	Numer w sekcji, jeśli cel jest w tej samej sekcji
 Numbering	Numeracja
@@ -2410,6 +2414,7 @@ Remove the folder from the database	Usuń folder z bazy danych
 Remove the language (its translations stay in the dictionary)	Usuń język (jego tłumaczenia pozostają w słowniku)
 Remove the macro box (its items stay)	Usuń ramkę makra (jej elementy pozostają)
 Remove the mounting plane with everything mounted on it	Usuń płaszczyznę montażową ze wszystkim, co jest na niej zamontowane
+Remove the numbers	Usuń numery
 Remove the value	Usuń wartość
 Remove the {} messages no longer reported	Usuń komunikaty, które nie są już zgłaszane ({})
 Remove unused	Usuń nieużywane
@@ -2573,6 +2578,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	Punkty krzywej: {}
 SVG drawing	Rysunek SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Funkcje bezpieczeństwa wg ISO 13849-1: każdy podsystem (wejście, logika, wyjście) z urządzeniami kanału, jego kategorią, pokryciem diagnostycznym i liczbą cykli łączeniowych na rok. Urządzenia są uwzględniane z PL / PFHd, MTTFd lub B10d ich artykułów.
+Same number for the same part	Ten sam numer dla tego samego artykułu
 Save a selection under this name with another variant to add one.	Zapisz zaznaczenie pod tą nazwą z innym wariantem, aby go dodać.
 Save access	Zapisz dostęp
 Save and release	Zapisz i zwolnij
@@ -2888,6 +2894,7 @@ Start byte	Bajt początkowy
 Start of a move: Keep connections the other way round	Początek przesuwania: Zachowaj połączenia odwrotnie
 Start of the arc	Początek łuku
 Start point	Punkt początkowy
+Start value	Wartość początkowa
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Uruchamia symulację projektu w stanie spoczynku, a użyte ponownie kończy ją; dopóki działa, nie można edytować stron
 Station	Stacja
 Stations and racks	Stacje i kasety
@@ -3585,6 +3592,7 @@ changed in the library	zmienione w bibliotece
 computed	obliczone
 connection point	punkt połączenia
 connection point (generated)	punkt połączenia (wygenerowany)
+counted	liczony
 current	aktualne
 description	opis
 device centre	środek urządzenia
@@ -3998,25 +4006,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista rur / przewodów rurowych
 🔎 Data portal	🔎 Portal danych
 🗄 Parts database	🗄 Baza danych artykułów
-Legend numbers	Numery legendy
-Legend number	Numer legendy
-counted	liczony
-Start value	Wartość początkowa
-Row by row	Wiersz po wierszu
-Column by column	Kolumna po kolumnie
-By device tag	Według oznaczenia urządzenia
-Same number for the same part	Ten sam numer dla tego samego artykułu
-Number the legend	Numeruj legendę
-Items numbered: {}	Ponumerowane elementy: {}
-Remove the numbers	Usuń numery
-Placing {} devices in a row	Umieszczanie {} urządzeń w rzędzie
-Place {} devices in a row	Umieść {} urządzeń w rzędzie
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Umieszcza naraz wszystkie urządzenia z listy, każde obok poprzedniego. Ctrl+kliknięcie lub Shift+kliknięcie na liście wybiera niektóre z nich.
-Devices placed: {}	Umieszczone urządzenia: {}
-Devices placed: {}, no room here for {}	Umieszczone urządzenia: {}, brak tu miejsca dla {}
-To the right	W prawo
-To the left	W lewo
-Downwards	W dół
-Upwards	W górę
-An enclosure named {} already exists	Szafa o nazwie {} już istnieje
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Plan montażu – przeciągnij urządzenia, szyny i kanały, aby przesunąć je w szafie; dwukrotne kliknięcie pokazuje właściwości

@@ -1431,6 +1431,7 @@ Items copied: {}	Zkopírované prvky: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Zkopírované prvky: {} (vynechané přístroje: {}, přístroj se umisťuje jen jednou)
 Items cut: {}	Vyjmuté prvky: {}
 Items cut: {} (devices back to the devices to place: {})	Vyjmuté prvky: {} (přístroje vrácené mezi přístroje k umístění: {})
+Items numbered: {}	Očíslované prvky: {}
 Items on the layer	Objekty ve vrstvě
 Items pasted: {}	Vložené prvky: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Prvky s ukotvením si je ponechají; ostatní se vloží relativně ke kliknutí.
@@ -1512,6 +1513,8 @@ Left button	Levé tlačítko
 Left edges	Levé hrany
 Left leaf	Levé křídlo
 Left out when it is empty in every row	Vynechán, je-li prázdný v každém řádku
+Legend number	Číslo legendy
+Legend numbers	Čísla legendy
 Legend plates (door devices)	Popisné štítky (přístroje ve dveřích)
 Length from the node to the device	Délka od uzlu k přístroji
 Length inside an enclosure	Délka uvnitř skříně
@@ -1923,6 +1926,7 @@ Number cores	Očíslovat žíly
 Number devices	Očíslovat přístroje
 Number of points	Počet bodů
 Number prefix	Předpona čísla
+Number the legend	Číslovat legendu
 Number wires	Očíslovat vodiče
 Number within the section if the target is in the same section	Číslo v oddílu, pokud je cíl ve stejném oddílu
 Numbering	Číslování
@@ -2409,6 +2413,7 @@ Remove the folder from the database	Odebrat složku z databáze
 Remove the language (its translations stay in the dictionary)	Odebrat jazyk (jeho překlady zůstanou ve slovníku)
 Remove the macro box (its items stay)	Odebrat rámeček makra (jeho prvky zůstanou)
 Remove the mounting plane with everything mounted on it	Odebrat montážní rovinu se vším, co je na ní namontováno
+Remove the numbers	Odebrat čísla
 Remove the value	Odebrat hodnotu
 Remove the {} messages no longer reported	Odebrat {} hlášení, která se již nehlásí
 Remove unused	Odebrat nepoužívané
@@ -2572,6 +2577,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	Body křivky: {}
 SVG drawing	Výkres SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Bezpečnostní funkce podle ISO 13849-1: každý subsystém (vstup, logika, výstup) s přístroji jednoho kanálu, jeho kategorií, diagnostickým pokrytím a počtem operací za rok. Přístroje se započítávají s PL / PFHd, MTTFd nebo B10d svých artiklů.
+Same number for the same part	Stejné číslo pro stejný artikl
 Save a selection under this name with another variant to add one.	Chcete-li přidat variantu, uložte výběr pod tímto názvem s jinou variantou.
 Save access	Uložit přístup
 Save and release	Uložit a uvolnit
@@ -2887,6 +2893,7 @@ Start byte	Počáteční bajt
 Start of a move: Keep connections the other way round	Začátek přesunu: Zachovat propojení obráceně
 Start of the arc	Začátek oblouku
 Start point	Počáteční bod
+Start value	Počáteční hodnota
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Spustí simulaci projektu v klidu, opětovným použitím ji ukončí; dokud běží, nelze stránky upravovat
 Station	Stanice
 Stations and racks	Stanice a nosné rámy
@@ -3583,6 +3590,7 @@ changed in the library	změněno v knihovně
 computed	vypočteno
 connection point	přípojný bod
 connection point (generated)	přípojný bod (vygenerovaný)
+counted	počítáno
 current	aktuální
 description	popis
 device centre	střed přístroje
@@ -3993,25 +4001,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Seznam trubek / potrubí
 🔎 Data portal	🔎 Datový portál
 🗄 Parts database	🗄 Databáze artiklů
-Legend numbers	Čísla legendy
-Legend number	Číslo legendy
-counted	počítáno
-Start value	Počáteční hodnota
-Row by row	Řada po řadě
-Column by column	Sloupec po sloupci
-By device tag	Podle označení přístroje
-Same number for the same part	Stejné číslo pro stejný artikl
-Number the legend	Číslovat legendu
-Items numbered: {}	Očíslované prvky: {}
-Remove the numbers	Odebrat čísla
-Placing {} devices in a row	Umísťování {} přístrojů v řadě
-Place {} devices in a row	Umístit {} přístrojů v řadě
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Umístí najednou všechny přístroje v seznamu, každý vedle předchozího. Ctrl+klik nebo Shift+klik v seznamu vybere některé z nich.
-Devices placed: {}	Umístěné přístroje: {}
-Devices placed: {}, no room here for {}	Umístěné přístroje: {}, není zde místo pro {}
-To the right	Doprava
-To the left	Doleva
-Downwards	Dolů
-Upwards	Nahoru
-An enclosure named {} already exists	Skříň s názvem {} již existuje
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montážní plán – tažením přístrojů, lišt a kanálů je přesunete ve skříni; dvojklik zobrazí vlastnosti

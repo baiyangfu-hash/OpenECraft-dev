@@ -1439,6 +1439,7 @@ Items copied: {}	Kopyalanan öğeler: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Kopyalanan öğeler: {} (atlanan cihazlar: {}, bir cihaz yalnızca bir kez yerleştirilir)
 Items cut: {}	Kesilen öğeler: {}
 Items cut: {} (devices back to the devices to place: {})	Kesilen öğeler: {} (yerleştirilecek cihazlara geri dönen cihazlar: {})
+Items numbered: {}	Numaralanan öğeler: {}
 Items on the layer	Katmandaki öğeler
 Items pasted: {}	Yapıştırılan öğeler: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Ankrajı olan öğeler ankrajlarını korur; diğerleri tıklanan noktaya göre eklenir.
@@ -1521,6 +1522,8 @@ Left button	Sol düğme
 Left edges	Sol kenarlar
 Left leaf	Sol kanat
 Left out when it is empty in every row	Her satırda boşsa atlanır
+Legend number	Lejant numarası
+Legend numbers	Lejant numaraları
 Legend plates (door devices)	Tanıtım plakaları (kapı cihazları)
 Length from the node to the device	Düğümden cihaza uzunluk
 Length inside an enclosure	Pano içi uzunluk
@@ -1933,6 +1936,7 @@ Number cores	Damarları numaralandır
 Number devices	Cihazları numaralandır
 Number of points	Nokta sayısı
 Number prefix	Numara öneki
+Number the legend	Lejantı numaralandır
 Number wires	Telleri numaralandır
 Number within the section if the target is in the same section	Hedef aynı bölümdeyse bölüm içindeki numara
 Numbering	Numaralandırma
@@ -2420,6 +2424,7 @@ Remove the folder from the database	Klasörü veritabanından kaldır
 Remove the language (its translations stay in the dictionary)	Dili kaldır (çevirileri sözlükte kalır)
 Remove the macro box (its items stay)	Makro kutusunu kaldır (öğeleri kalır)
 Remove the mounting plane with everything mounted on it	Montaj düzlemini üzerine monte edilen her şeyle birlikte kaldır
+Remove the numbers	Numaraları kaldır
 Remove the value	Değeri kaldır
 Remove the {} messages no longer reported	Artık bildirilmeyen {} mesajı kaldır
 Remove unused	Kullanılmayanları kaldır
@@ -2584,6 +2589,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	{} noktadan geçer
 SVG drawing	SVG çizimi
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	ISO 13849-1 güvenlik fonksiyonları: bir kanalın cihazları, kategorisi, tanı kapsamı ve yıllık çalışma sayısıyla her alt sistem (giriş, mantık, çıkış). Cihazlar, parçalarının PL / PFHd, MTTFd veya B10d değerleriyle hesaba katılır.
+Same number for the same part	Aynı ürün için aynı numara
 Save a selection under this name with another variant to add one.	Varyant eklemek için bir seçimi bu adla ve başka bir varyantla kaydedin.
 Save access	Erişimi kaydet
 Save and release	Kaydet ve kilidi kaldır
@@ -2899,6 +2905,7 @@ Start byte	Başlangıç baytı
 Start of a move: Keep connections the other way round	Taşıma başlangıcı: Bağlantıları koru tersine
 Start of the arc	Yayın başlangıcı
 Start point	Başlangıç noktası
+Start value	Başlangıç değeri
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Projenin simülasyonunu durağan durumda başlatır, yeniden seçildiğinde sonlandırır; simülasyon çalışırken sayfalar düzenlenemez
 Station	İstasyon
 Stations and racks	İstasyonlar ve raflar
@@ -3596,6 +3603,7 @@ changed in the library	kütüphanede değişti
 computed	hesaplanan
 connection point	bağlantı noktası
 connection point (generated)	bağlantı noktası (oluşturulan)
+counted	sayılan
 current	güncel
 description	açıklama
 device centre	cihaz merkezi
@@ -4006,25 +4014,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Tüp / boru listesi
 🔎 Data portal	🔎 Veri portalı
 🗄 Parts database	🗄 Parça veritabanı
-Legend numbers	Lejant numaraları
-Legend number	Lejant numarası
-counted	sayılan
-Start value	Başlangıç değeri
-Row by row	Satır satır
-Column by column	Sütun sütun
-By device tag	Cihaz işaretine göre
-Same number for the same part	Aynı ürün için aynı numara
-Number the legend	Lejantı numaralandır
-Items numbered: {}	Numaralanan öğeler: {}
-Remove the numbers	Numaraları kaldır
-Placing {} devices in a row	{} cihaz sıra halinde yerleştiriliyor
-Place {} devices in a row	{} cihazı sıra halinde yerleştir
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Listelenen tüm cihazları bir kerede, her birini öncekinin yanına yerleştirir. Listede Ctrl+tıklama veya Shift+tıklama bazılarını seçer.
-Devices placed: {}	Yerleştirilen cihazlar: {}
-Devices placed: {}, no room here for {}	Yerleştirilen cihazlar: {}, burada {} cihaz için yer yok
-To the right	Sağa
-To the left	Sola
-Downwards	Aşağıya
-Upwards	Yukarıya
-An enclosure named {} already exists	{} adlı bir pano zaten var
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montaj planı – cihazları, rayları ve kanalları sürükleyerek panoda taşıyın; özellikler için çift tıklayın

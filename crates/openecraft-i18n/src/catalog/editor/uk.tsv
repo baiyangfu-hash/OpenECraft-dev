@@ -1430,6 +1430,7 @@ Items copied: {}	Скопійовано елементів: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Скопійовано елементів: {} (пропущено пристроїв: {}, пристрій розміщується лише один раз)
 Items cut: {}	Вирізано елементів: {}
 Items cut: {} (devices back to the devices to place: {})	Вирізано елементів: {} (пристроїв повернуто до пристроїв для розміщення: {})
+Items numbered: {}	Пронумеровано елементів: {}
 Items on the layer	Об’єкти на шарі
 Items pasted: {}	Вставлено елементів: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Елементи з прив’язкою зберігають її; інші вставляються відносно місця клацання.
@@ -1511,6 +1512,8 @@ Left button	Ліва кнопка
 Left edges	Ліві краї
 Left leaf	Ліва стулка
 Left out when it is empty in every row	Пропускається, якщо порожній в усіх рядках
+Legend number	Номер легенди
+Legend numbers	Номери легенди
 Legend plates (door devices)	Таблички з написами (пристрої на дверях)
 Length from the node to the device	Довжина від вузла до пристрою
 Length inside an enclosure	Довжина всередині шафи
@@ -1922,6 +1925,7 @@ Number cores	Нумерувати жили
 Number devices	Нумерувати пристрої
 Number of points	Кількість точок
 Number prefix	Префікс номера
+Number the legend	Пронумерувати легенду
 Number wires	Нумерувати проводи
 Number within the section if the target is in the same section	Номер у розділі, якщо ціль у тому самому розділі
 Numbering	Нумерація
@@ -2408,6 +2412,7 @@ Remove the folder from the database	Вилучити папку з бази да
 Remove the language (its translations stay in the dictionary)	Вилучити мову (її переклади залишаються в словнику)
 Remove the macro box (its items stay)	Вилучити рамку макросу (її елементи залишаються)
 Remove the mounting plane with everything mounted on it	Вилучити монтажну площину з усім, що на ній змонтовано
+Remove the numbers	Вилучити номери
 Remove the value	Вилучити значення
 Remove the {} messages no longer reported	Вилучити повідомлення, про які більше не повідомляється ({})
 Remove unused	Вилучити невикористані
@@ -2571,6 +2576,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	Точок кривої: {}
 SVG drawing	Креслення SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Функції безпеки за ISO 13849-1: кожна підсистема (вхід, логіка, вихід) з пристроями каналу, її категорією, охопленням діагностикою та кількістю циклів комутації на рік. Пристрої враховуються з PL / PFHd, MTTFd або B10d їхніх виробів.
+Same number for the same part	Однаковий номер для того самого виробу
 Save a selection under this name with another variant to add one.	Щоб додати варіант, збережіть виділене під цією назвою з іншим варіантом.
 Save access	Зберегти доступ
 Save and release	Зберегти та звільнити
@@ -2886,6 +2892,7 @@ Start byte	Початковий байт
 Start of a move: Keep connections the other way round	Початок переміщення: «Зберігати з'єднання» навпаки
 Start of the arc	Початок дуги
 Start point	Початкова точка
+Start value	Початкове значення
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Запускає симуляцію проєкту зі стану спокою, повторний виклик завершує її; поки вона триває, сторінки не можна редагувати
 Station	Станція
 Stations and racks	Станції та монтажні каркаси
@@ -3582,6 +3589,7 @@ changed in the library	змінено в бібліотеці
 computed	обчислено
 connection point	точка підключення
 connection point (generated)	точка підключення (згенерована)
+counted	за лічбою
 current	актуальний
 description	опис
 device centre	центр пристрою
@@ -3992,25 +4000,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Перелік труб / шлангів
 🔎 Data portal	🔎 Портал даних
 🗄 Parts database	🗄 База даних виробів
-Legend numbers	Номери легенди
-Legend number	Номер легенди
-counted	за лічбою
-Start value	Початкове значення
-Row by row	Ряд за рядом
-Column by column	Стовпець за стовпцем
-By device tag	За позначенням пристрою
-Same number for the same part	Однаковий номер для того самого виробу
-Number the legend	Пронумерувати легенду
-Items numbered: {}	Пронумеровано елементів: {}
-Remove the numbers	Вилучити номери
-Placing {} devices in a row	Розміщення {} пристроїв у ряд
-Place {} devices in a row	Розмістити {} пристроїв у ряд
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Розміщує одразу всі пристрої списку, кожен поруч із попереднім. Ctrl+клацання або Shift+клацання у списку вибирає деякі з них.
-Devices placed: {}	Розміщено пристроїв: {}
-Devices placed: {}, no room here for {}	Розміщено пристроїв: {}, тут немає місця для {}
-To the right	Праворуч
-To the left	Ліворуч
-Downwards	Вниз
-Upwards	Вгору
-An enclosure named {} already exists	Шафа з назвою {} уже існує
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	План монтажу – перетягуйте пристрої, рейки та канали, щоб перемістити їх у шафі; подвійне клацання показує властивості
