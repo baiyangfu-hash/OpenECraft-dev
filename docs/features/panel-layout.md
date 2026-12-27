@@ -1361,8 +1361,8 @@ taken, and a higher rule wins. Where a rule avoids every crossing, the wire cros
 without crossings. The cores of a cable follow the rules of their cable, and a route led by hand
 on the door crosses where it is laid. The check *Routing rules* names a step that could not be
 followed. The front view of the door shows each crossing as a hatched area at the hinge with its
-name, dashed because it lies on the inside; the 3D view, printed pages and 3D model views show it
-too. Exported 3D models (STEP, IFC and others) leave the crossings out.
+name, dashed because it lies on the inside; the 3D view, printed pages and 3D model views with doors
+show it too. Exported 3D models (STEP, IFC and others) leave the crossings out.
 
 The wires of a cabinet with cable ducts on its mounting plate run through the ducts
 (layout setting *Route wires in 3D* routes them like cables instead). In a cabinet

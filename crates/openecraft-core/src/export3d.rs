@@ -206,14 +206,15 @@ fn enclosure_sources(prj: &Project, e: &Enclosure) -> Vec<(Source, Solid)> {
 pub const CROSSING: [u8; 3] = [64, 132, 214];
 
 /// The solids of an enclosure as a 3D view shows them: with the crossings at the hinges of its door, which are places
-/// and no parts, so that the exchange files leave them out.
+/// and no parts, so that the exchange files leave them out. They go with the door: like it they are see-through solids,
+/// which a view without doors leaves out.
 fn shown_solids(prj: &Project, e: &Enclosure) -> Vec<Solid> {
     let up = |y: f32| e.height - y;
     let mut out = enclosure_solids(prj, e);
     out.extend(e.door_crossings.iter().filter_map(|c| {
         let (lo, hi) = panel::crossings::place(e, c)?;
         let triangles = box_triangles([lo[0], up(hi[1]), lo[2]], [hi[0], up(lo[1]), hi[2]]);
-        Some(Solid { name: format!("Door crossing {}", c.name), color: CROSSING, transparent: false, triangles, colors: Vec::new() })
+        Some(Solid { name: format!("Door crossing {}", c.name), color: CROSSING, transparent: true, triangles, colors: Vec::new() })
     }));
     out
 }

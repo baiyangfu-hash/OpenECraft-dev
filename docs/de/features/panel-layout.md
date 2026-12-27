@@ -1535,7 +1535,7 @@ Kabels folgen den Regeln ihres Kabels, und ein auf der Tür von Hand geführter 
 dort, wo er liegt. Die Prüfung *Verlegeregeln* nennt einen Schritt, der nicht befolgt werden
 konnte. Die Vorderansicht der Tür zeigt jeden Übergang als schraffierte Fläche am Scharnier mit
 seinem Namen, gestrichelt, weil er innen liegt; die 3D-Ansicht, gedruckte Seiten und
-3D-Modellansichten zeigen ihn auch. Exportierte 3D-Modelle (STEP, IFC und andere) lassen die
+3D-Modellansichten mit Türen zeigen ihn auch. Exportierte 3D-Modelle (STEP, IFC und andere) lassen die
 Übergänge weg.
 
 Die Drähte eines Schranks mit Kabelkanälen auf seiner Montageplatte laufen durch die

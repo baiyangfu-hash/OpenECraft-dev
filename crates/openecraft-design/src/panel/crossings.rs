@@ -136,10 +136,11 @@ pub(super) fn taken<'e>(e: &'e Enclosure, x: f32, y: f32, who: Crosser, led: boo
     let mut found: Vec<(&DoorCrossing, f32)> = e.door_crossings.iter().filter(|c| c.leaf == leaf && admits(c)).filter_map(|c| Some((c, place(c)?))).collect();
     found.retain(|(_, at)| !led || (at - y).abs() < TOUCH);
     let on_leaf: Vec<Step> = who.steps.iter().filter(|s| e.door_crossings.iter().any(|c| c.id == s.object && c.leaf == leaf)).copied().collect();
+    let open: Vec<u64> = found.iter().map(|(c, _)| c.id).collect();
     let skipped = by_rules(&on_leaf, &mut found, led);
     let taken = found.into_iter().min_by(|(a, at), (b, bt)| meant(b).cmp(&meant(a)).then((at - y).abs().total_cmp(&(bt - y).abs())));
-    // The steps that decided it: of several crossings to take the one taken.
-    let holds = |s: &Step| skipped.iter().all(|(x, _)| x != s) && (s.take == Take::Avoid || taken.is_some_and(|(c, _)| c.id == s.object));
+    // The steps that decided it: of several crossings to take the one taken, of those to avoid the ones that admit it.
+    let holds = |s: &Step| skipped.iter().all(|(x, _)| x != s) && (s.take == Take::Avoid && open.contains(&s.object) || taken.is_some_and(|(c, _)| c.id == s.object));
     let crossings = on_leaf.iter().filter(|s| holds(s)).copied().collect();
     (taken, Ruled { crossings, skipped, ..Default::default() })
 }

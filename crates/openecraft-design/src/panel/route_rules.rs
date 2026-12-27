@@ -443,6 +443,13 @@ fn crosses(layout: &Layout, w: &RoutedWire, ei: usize, c: &DoorCrossing) -> bool
     !w.on_door() && (there(w.enclosure, w.door.0) || there(w.last_enclosure(), w.door.1))
 }
 
+/// Something the rule `r` applies to runs over the hinge of this leaf (`at`: enclosure, leaf) of a door: where one does,
+/// a step of the rule for a crossing there decided it or was skipped.
+fn crossed(r: &RouteRule, at: (usize, usize), layout: &Layout, ruled: &[&Ruled]) -> bool {
+    let there: Vec<usize> = steps_of(r).filter(|s| s.take == Take::Through && crossing(layout, s.object).is_some_and(|(ei, c)| (ei, c.leaf) == at)).map(|s| s.index).collect();
+    ruled.iter().any(|x| x.crossings.iter().chain(x.skipped.iter().map(|(s, _)| s)).any(|s| s.rule == r.id && there.contains(&s.index)))
+}
+
 fn duct_line(e: &Enclosure, duct: &super::PanelItem) -> [V3; 2] {
     let (lo, hi) = item_box(e, duct);
     let middle = scale(add(lo, hi), 0.5);
@@ -496,8 +503,8 @@ pub fn problems(prj: &Project, wiring: &[RoutedWire], cables: &[RuledCable], lea
         let mut say = |issue: Issue, what: String| out.push(issue.about([r.id]).discriminated(what));
         let wire = key.as_str().split_once('|').and_then(|(a, b)| wires.get(&ends(a, b)).copied());
         let label = key.as_str().replace('|', " – ");
-        // It names more than door crossings, and none of those holds.
-        let inside = steps_of(r).any(|s| crossing(layout, s.object).is_none()) && wire.is_some_and(|w| w.ruled.crossings.iter().all(|s| s.rule != r.id));
+        // It names a duct or path there is, and none of its door crossings holds.
+        let inside = steps_of(r).any(|s| object(layout, s.object).is_some()) && wire.is_some_and(|w| w.ruled.crossings.iter().all(|s| s.rule != r.id));
         match wire {
             None => say(crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} is not in the panel wiring", n, label), "wire".into()),
             Some(w) if !w.cable.is_empty() => {
@@ -652,6 +659,7 @@ fn general_problems(prj: &Project, (n, r): (usize, &RouteRule), number: &HashMap
         .chain(cables.iter().map(|c| (c.tag.to_string(), RouteKind::Cable, c.class, c.ruled)))
         .filter(|l| !l.3.skipped.is_empty())
         .collect();
+    let ruled: Vec<&Ruled> = wires.iter().map(|w| &w.ruled).chain(cables.iter().map(|c| c.ruled)).collect();
     for s in steps_of(r) {
         let index = s.index;
         let step = index + 1;
@@ -659,6 +667,10 @@ fn general_problems(prj: &Project, (n, r): (usize, &RouteRule), number: &HashMap
             say(crate::issue!(Severity::Warning, None, "Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped", n, step), format!("step {step}"));
             continue;
         };
+        if known && s.take == Take::Through && crossing(layout, s.object).is_some_and(|(_, c)| !crossed(r, (ei, c.leaf), layout, &ruled)) {
+            say(crate::issue!(Severity::Warning, None, "Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped", n, name, step), format!("step {step} hinge"));
+            continue;
+        }
         let path = layout.enclosures[ei].paths.iter().find(|x| x.id == s.object);
         let closed = path.map_or_else(|| layout.enclosures[ei].item(s.object).is_some_and(|i| i.closed), |x| x.closed);
         let mut reasons: Vec<(Why, Vec<String>)> = Vec::new();

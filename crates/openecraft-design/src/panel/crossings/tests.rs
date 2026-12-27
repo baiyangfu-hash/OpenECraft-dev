@@ -144,6 +144,7 @@ fn the_routing_rules_choose_among_the_crossings_that_admit_it() {
     // One that does not admit it, and one of the other leaf, which is no matter of this one.
     assert_eq!(by(&[(9, yes, 4)], 100.0, false), (Some(1), vec![], vec![(4, None)]));
     assert_eq!(by(&[(9, yes, 5)], 100.0, false), (Some(1), vec![], vec![]));
+    assert_eq!(by(&[(9, no, 4)], 100.0, false), (Some(1), vec![], vec![]), "not open to it anyway");
     // All avoided: as on a door without crossings.
     assert_eq!(by(&[(9, no, 1), (9, no, 2), (9, no, 3)], 100.0, false), (None, vec![1, 2, 3], vec![]));
     // Laid by hand it crosses where it is laid.

@@ -731,6 +731,63 @@ fn routing_rules_lead_wires_and_cables_through_the_crossings_they_name() {
     assert!(told.len() == 1 && told[0].contains("does not admit them, step 1 is skipped for -W9"), "{told:?}");
 }
 
+/// What the check of the routing rules says.
+fn told(prj: &Project) -> Vec<String> {
+    let an = Analysis::build(prj);
+    manual::rule_problems(prj, &an.wiring, &an.routing).iter().map(|i| i.message()).collect()
+}
+
+#[test]
+fn a_rule_of_a_wire_between_points_says_that_its_crossing_is_gone() {
+    let mut prj = demo_project();
+    // Without cable ducts on the mounting plate wires are laid from connection point to connection point.
+    prj.layout.enclosures[0].items.retain(|i| i.kind != ItemKind::Duct || i.face != Face::Plate);
+    crossing(&mut prj, 100.0, PathKind::Any, 0.0);
+    rule(&mut prj, RuleTarget::Route(LEAD.into()), Take::Through, 0);
+    assert!((crosses(&Analysis::build(&prj), LEAD).0 - 100.0).abs() <= 20.1);
+    assert_eq!(told(&prj), Vec::<String>::new());
+    prj.layout.enclosures[0].door_crossings.clear();
+    assert_eq!(told(&prj), ["Routing rule 1: the cable duct, routing path or door crossing of step 1 is gone, the step is skipped"]);
+}
+
+#[test]
+fn a_general_rule_says_that_nothing_runs_over_the_hinge_of_its_crossing() {
+    let mut prj = with_cable("-K1", "-P1");
+    assert!(doors::set(&mut prj.layout.enclosures[0], "2"));
+    let e = &prj.layout.enclosures[0];
+    let there = doors::leaf_index(e, e.items.iter().find(|i| i.tag == "-P1").unwrap().center().x);
+    let name = e.name.clone();
+    crossing(&mut prj, 100.0, PathKind::Any, 0.0);
+    let id = prj.layout.enclosures[0].door_crossings[0].id;
+    rule(&mut prj, RuleTarget::Cables, Take::Through, 0);
+    prj.layout.enclosures[0].door_crossings[0].leaf = there;
+    assert_eq!(told(&prj), Vec::<String>::new());
+    prj.layout.enclosures[0].door_crossings[0].leaf = 1 - there;
+    assert_eq!(told(&prj), [format!("Routing rule 1: nothing it applies to runs over the door hinge of the door crossing C{id} ({name}), step 1 is skipped")]);
+    // To keep off it there is nothing to say.
+    prj.layout.route_rules.clear();
+    rule(&mut prj, RuleTarget::Cables, Take::Avoid, 0);
+    assert_eq!(told(&prj), Vec::<String>::new());
+}
+
+#[test]
+fn a_wire_that_follows_a_cable_over_the_door_crosses_with_it_whatever_a_rule_says() {
+    let mut prj = with_cable("-K1", "-P1");
+    let points = vec![door(&prj, 300.0, 560.0), door(&prj, 120.0, 560.0)];
+    let last = Analysis::build(&prj).routing.item(CABLE).unwrap().ends[1].tag == "-P1";
+    let an = lay(&mut prj, CABLE, if last { points.into_iter().rev().collect() } else { points });
+    manual::follow(&mut prj, &an.routing, &an.wiring, OTHER, CABLE).unwrap();
+    let beside = crosses(&Analysis::build(&prj), OTHER);
+    crossing(&mut prj, 100.0, PathKind::Any, 0.0);
+    rule(&mut prj, RuleTarget::Route(OTHER.into()), Take::Through, 0);
+    let an = Analysis::build(&prj);
+    assert_eq!(crosses(&an, OTHER), beside, "where the cable does");
+    let w = an.wiring.iter().find(|w| openecraft_core::routing3d::wire_key(w) == OTHER).unwrap();
+    assert!(w.ruled.crossings.is_empty() && w.ruled.skipped.len() == 1, "told once: {:?}", w.ruled);
+    let said = told(&prj);
+    assert!(said.iter().filter(|m| m.contains("finds no way through the door crossing")).count() == 1, "{said:?}");
+}
+
 #[test]
 fn a_frozen_cable_gets_the_length_of_a_crossing_at_its_place_and_is_laid_again_for_one_elsewhere() {
     use openecraft_core::routing3d::{freeze, Status};

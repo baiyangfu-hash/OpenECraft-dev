@@ -1538,7 +1538,7 @@ puerta sin pasos. Los conductores de un cable siguen las reglas de su cable, y u
 mano por la puerta cruza donde está tendido. La comprobación *Reglas de tendido* nombra un paso de
 la regla que no se pudo seguir. La vista frontal de la puerta muestra cada paso como una zona
 rayada en la bisagra con su nombre, a trazos porque está en el interior; la vista 3D, las páginas
-impresas y las vistas del modelo 3D también lo muestran. Los modelos 3D exportados (STEP, IFC y
+impresas y las vistas del modelo 3D con puertas también lo muestran. Los modelos 3D exportados (STEP, IFC y
 otros) omiten los pasos.
 
 Los hilos de un armario con canaletas en su placa de montaje discurren por las canaletas

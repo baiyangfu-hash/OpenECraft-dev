@@ -1571,7 +1571,7 @@ d'un câble suivent les règles de leur câble, et un trajet mené à la main su
 là où il est posé. Le contrôle *Règles de routage* nomme une étape qui n'a pas pu être suivie. La
 vue de face de la porte montre chaque passage comme une zone hachurée à la charnière avec son nom,
 en tirets parce qu'il se trouve à l'intérieur ; la vue 3D, les pages imprimées et les vues du
-modèle 3D le montrent aussi. Les modèles 3D exportés (STEP, IFC et autres) omettent les passages.
+modèle 3D avec portes le montrent aussi. Les modèles 3D exportés (STEP, IFC et autres) omettent les passages.
 
 Les fils d'une armoire ayant des goulottes sur sa plaque de montage passent par les
 goulottes (le paramètre d'implantation *Router les fils en 3D* les route plutôt comme
