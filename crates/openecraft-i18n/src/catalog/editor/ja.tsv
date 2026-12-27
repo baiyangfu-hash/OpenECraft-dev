@@ -1599,6 +1599,7 @@ Measure	測定
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	配置図で測定：2点をクリックすると距離、東西・南北の差、北からの方向が分かります
 Measured	測定値
 Measures against common cause failure (at least 65 points)	共通原因故障に対する対策 (65 ポイント以上)
+Mechanics	機械
 Median illuminance outside	屋外の中央値照度
 Merge a symbol library file	シンボルライブラリファイルをマージ
 Merge devices	デバイスを結合
@@ -2370,7 +2371,6 @@ Rename in the whole project	プロジェクト全体で名前を変更
 Rename property	プロパティの名前を変更
 Renames the code on all pages	すべてのページでコードの名前を変更します
 Renames the devices (all their functions, also on other pages)	デバイス名を変更します (すべての機能、他のページも含む)
-Renames the identifier and the levels below it on all pages and in all device tags	すべてのページとすべてのデバイスタグで、識別子とその下位の階層の名前を変更します
 Rename…	名前の変更…
 Renumber 1 … n	番号を振り直す 1 … n
 Renumber contact	接点番号を振り直す

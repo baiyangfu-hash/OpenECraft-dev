@@ -297,7 +297,6 @@ Deletes a work area	Видаляє робочу область
 Deletes symbols, wires, texts and shapes	Видаляє символи, проводи, тексти та фігури
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Видаляє блоки звітів на рівні структури та нижче разом зі створеними ними сторінками; фіксовані сторінки з іншого проєкту залишаються
 Depth in mm	Глибина в мм
-Device boxes	Блоки пристроїв
 Device description id (empty: from the parts)	Ідентифікатор опису пристрою (порожньо: з виробів)
 Device description id of the head (list_device_descriptions)	Ідентифікатор опису пристрою головного модуля (list_device_descriptions)
 Device group {} already exists	Група пристроїв {} вже існує
@@ -508,7 +507,6 @@ Hose number prefix, e.g. H	Префікс номерів шлангів, нап�
 Hoses / pipes: length in m	Шланги / трубопроводи: довжина в м
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Шланги / трубопроводи: середовище (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; порожньо = стандарт проєкту)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Шланги, гідропневматичні мережі та групи, електрогідропневматичні зв’язки та контури PCT
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Як відображаються контакти: mirror (контакти з їхніми точками підключення, за замовчуванням) або cross (перехресні посилання під замикальним і розмикальним контактом)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Наскільки вона звисає під стелею в mm (0: на стелі)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Наскільки він опущений від верхнього краю вікна, від 0 (угорі) до 1 (повністю опущено)
 Hyperlink (URL)	Гіперпосилання (URL)
@@ -837,7 +835,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Нат
 Navigators and lists of objects as definitions	Навігатори та списки об'єктів у вигляді визначень
 New corners of the outline in mm	Нові кути контуру в мм
 New device tag	Нове позначення пристрою
-New identifier	Нове позначення
 New name (the wires of the class keep it)	Нова назва (проводи класу зберігають його)
 New name of the title block	Нова назва основного напису
 New page name	Нова назва сторінки
@@ -923,7 +920,6 @@ Number of the point after which a new point at x, z is added	Номер точк
 Number of the point that goes to x, z (1: the start)	Номер точки, яка переміщується в x, z (1: початок)
 Number of the point that is taken out	Номер точки, яка вилучається
 Numbering schemes of the library items and the shipped items in number order	Схеми нумерації елементів бібліотеки й постачені елементи в порядку номерів
-Numbers the pages with a start value and step; released pages keep their name	Нумерує сторінки з початковим значенням і кроком; затверджені сторінки зберігають назву
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Нумерує клеми колодки 1 … n у порядку колодки; нечислові позначення, як-от PE, зберігаються
 Numbers the wires by the numbering scheme of the project	Нумерує проводи за схемою нумерації проєкту
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=значення, OPTION!=значення, OPTION=a|b, об’єднані через & (порожньо: завжди)
@@ -1258,7 +1254,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Задає спосіб з’єднання клем перемички
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Задає оконцювання кінців проводів без вибраного оконцювання: з наконечниками або без них, і з подвійними наконечниками там, де два проводи підключені до однієї точки
 Sets property values of an object; an empty value removes it	Задає значення властивостей об’єкта; порожнє значення вилучає його
-Sets the aspects the pages use	Задає аспекти, які використовують сторінки
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Задає код, який отримують нові пристрої класу літерного коду (напр. реле KF, контактор QA); система стає власною системою проєкту, починаючи з кодів обраної раніше, і шаблон проєкту передає її далі
 Sets the collision class of a panel item (empty: automatic)	Задає клас колізій елемента компонування (порожньо: автоматично)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Задає денне світло ділянки для розрахунку освітлення: освітленість під відкритим похмурим небом, за якої приміщення розраховуються зі своїми світильниками та денним світлом разом, і зовнішню освітленість, яку досягає половина світлових годин року в цьому місці. З другою приміщення, призначення якого вимагає денного світла, вимагає коефіцієнта денного світла, що дає при ній 300 lx; виводить обидва значення та цей коефіцієнт денного світла

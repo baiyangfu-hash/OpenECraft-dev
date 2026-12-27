@@ -298,7 +298,6 @@ Deletes a work area	Usuwa obszar roboczy
 Deletes symbols, wires, texts and shapes	Usuwa symbole, przewody, teksty i kształty
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Usuwa bloki raportów na poziomie struktury i poniżej wraz ze stronami, które wygenerowały; stałe strony z innego projektu pozostają
 Depth in mm	Głębokość w mm
-Device boxes	Skrzynki urządzeń
 Device description id (empty: from the parts)	Identyfikator opisu urządzenia (puste: z artykułów)
 Device description id of the head (list_device_descriptions)	Identyfikator opisu urządzenia głowicy (list_device_descriptions)
 Device group {} already exists	Grupa urządzeń {} już istnieje
@@ -510,7 +509,6 @@ Hose number prefix, e.g. H	Prefiks numerów węży, np. H
 Hoses / pipes: length in m	Węże / rury: długość w m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Węże / rury: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; puste = domyślne projektu)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Węże, sieci i grupy płynowe, powiązania elektro-płynowe i pętle PCT
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Jak rysowane są obrazy styków: mirror (styki z ich punktami połączeń, domyślnie) lub cross (odsyłacze pod stykiem zwiernym i rozwiernym)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Jak nisko wisi pod sufitem w mm (0: przy suficie)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Jak nisko jest opuszczona od górnej krawędzi okna, od 0 (podniesiona) do 1 (całkowicie opuszczona)
 Hyperlink (URL)	Hiperłącze (URL)
@@ -839,7 +837,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Natywn
 Navigators and lists of objects as definitions	Nawigatory i listy obiektów jako definicje
 New corners of the outline in mm	Nowe narożniki obrysu w mm
 New device tag	Nowe oznaczenie urządzenia
-New identifier	Nowy identyfikator
 New name (the wires of the class keep it)	Nowa nazwa (przewody klasy ją zachowują)
 New name of the title block	Nowa nazwa tabliczki rysunkowej
 New page name	Nowa nazwa strony
@@ -925,7 +922,6 @@ Number of the point after which a new point at x, z is added	Numer punktu, po kt
 Number of the point that goes to x, z (1: the start)	Numer punktu, który przechodzi do x, z (1: początek)
 Number of the point that is taken out	Numer punktu, który jest usuwany
 Numbering schemes of the library items and the shipped items in number order	Schematy numeracji elementów biblioteki i dostarczane elementy w kolejności numerów
-Numbers the pages with a start value and step; released pages keep their name	Numeruje strony od wartości początkowej z krokiem; wydane strony zachowują swoją nazwę
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Numeruje zaciski listwy 1 … n w kolejności listwy; oznaczenia nienumeryczne, takie jak PE, pozostają
 Numbers the wires by the numbering scheme of the project	Numeruje przewody według schematu numeracji projektu
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=wartość, OPTION!=wartość, OPTION=a|b połączone przez & (puste: zawsze)
@@ -1260,7 +1256,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Ustawia sposób zmostkowania zacisków mostka
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Określa zakończenie końców przewodów bez wybranego zakończenia: z tulejkami lub gołe, oraz z tulejkami podwójnymi tam, gdzie dwa przewody dzielą punkt połączenia
 Sets property values of an object; an empty value removes it	Ustawia wartości właściwości obiektu; pusta wartość ją usuwa
-Sets the aspects the pages use	Ustawia aspekty używane przez strony
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Ustawia kod, który otrzymują nowe urządzenia klasy kodu literowego (np. przekaźnik KF, stycznik QA); system staje się własnym systemem projektu, zaczynając od kodów wybranego wcześniej, a szablon projektu przekazuje go dalej
 Sets the collision class of a panel item (empty: automatic)	Ustawia klasę kolizji elementu zabudowy (puste: automatycznie)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Ustawia światło dzienne działki dla obliczeń oświetlenia: natężenie oświetlenia pod otwartym, pochmurnym niebem, przy którym pomieszczenia są obliczane z ich oprawami i światłem dziennym razem, oraz natężenie oświetlenia na zewnątrz, które w tym miejscu osiąga połowa godzin dziennych w roku. Przy drugim pomieszczenie, którego przeznaczenie wymaga światła dziennego, wymaga współczynnika światła dziennego, który daje przy nim 300 lx; podaje obie wartości i ten współczynnik światła dziennego

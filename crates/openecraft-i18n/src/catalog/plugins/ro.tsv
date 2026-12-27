@@ -297,7 +297,6 @@ Deletes a work area	Șterge o zonă de lucru
 Deletes symbols, wires, texts and shapes	Șterge simboluri, conductoare, texte și forme
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Șterge blocurile de raport de pe un nivel de structură și de sub el, împreună cu paginile generate de ele; paginile fixe dintr-un alt proiect rămân
 Depth in mm	Adâncime în mm
-Device boxes	Casete de dispozitiv
 Device description id (empty: from the parts)	ID descriere de dispozitiv (gol: din articole)
 Device description id of the head (list_device_descriptions)	ID-ul descrierii de dispozitiv a capului (list_device_descriptions)
 Device group {} already exists	Grupul de dispozitive {} există deja
@@ -508,7 +507,6 @@ Hose number prefix, e.g. H	Prefixul numerelor de furtun, de ex. H
 Hoses / pipes: length in m	Furtunuri / conducte: lungime în m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Furtunuri / conducte: mediu (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; gol = implicit proiect)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Furtunuri, rețele și grupuri fluidice, legături electro-fluidice și bucle PCT
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Cum se desenează imaginile contactelor: mirror (contactele cu punctele lor de conexiune, implicit) sau cross (referințele încrucișate sub un contact normal deschis și un contact normal închis)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Cât de jos este suspendat sub tavan, în mm (0: pe tavan)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Cât de mult este coborâtă de la muchia superioară a ferestrei, de la 0 (sus) la 1 (complet coborâtă)
 Hyperlink (URL)	Hyperlink (URL)
@@ -837,7 +835,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Macro 
 Navigators and lists of objects as definitions	Navigatoare și liste de obiecte ca definiții
 New corners of the outline in mm	Colțurile noi ale conturului în mm
 New device tag	Identificator de dispozitiv nou
-New identifier	Identificator nou
 New name (the wires of the class keep it)	Nume nou (conductoarele clasei o păstrează)
 New name of the title block	Numele nou al cartușului
 New page name	Nume de pagină nou
@@ -923,7 +920,6 @@ Number of the point after which a new point at x, z is added	Numărul punctului 
 Number of the point that goes to x, z (1: the start)	Numărul punctului care se mută la x, z (1: începutul)
 Number of the point that is taken out	Numărul punctului care este eliminat
 Numbering schemes of the library items and the shipped items in number order	Schemele de numerotare ale elementelor de bibliotecă și elementele livrate în ordinea numerelor
-Numbers the pages with a start value and step; released pages keep their name	Numerotează paginile cu o valoare de start și un pas; paginile aprobate își păstrează numele
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Numerotează bornele unui șir 1 … n în ordinea din șir; denumirile nenumerice, precum PE, rămân
 Numbers the wires by the numbering scheme of the project	Numerotează conductoarele după schema de numerotare a proiectului
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=valoare, OPTION!=valoare, OPTION=a|b legate prin & (gol: întotdeauna)
@@ -1258,7 +1254,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Setează modul în care sunt puntate bornele unei punți
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Stabilește cum se termină capetele de conductor fără terminație aleasă: cu manșoane de capăt sau dezizolate, și cu manșoane duble unde două conductoare împart un punct de conexiune
 Sets property values of an object; an empty value removes it	Setează valorile proprietăților unui obiect; o valoare goală o elimină
-Sets the aspects the pages use	Setează aspectele pe care le folosesc paginile
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Stabilește codul pe care îl primesc dispozitivele noi ale unei clase a codului de litere (de ex. releu KF, contactor QA); schema devine cea proprie a proiectului, pornind de la codurile celei alese înainte, iar un șablon de proiect o transmite mai departe
 Sets the collision class of a panel item (empty: automatic)	Setează clasa de coliziune a unui element de tablou (gol: automat)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Stabilește lumina naturală a terenului pentru calculul iluminatului: iluminarea sub cerul liber și înnorat la care sunt calculate încăperile cu corpurile lor de iluminat și lumina naturală împreună, și iluminarea exterioară pe care o atinge jumătate din orele de zi ale unui an în acel loc. Cu a doua, o încăpere a cărei utilizare cere lumină naturală cere factorul de lumină naturală care dă 300 lx la aceasta; furnizează ambele valori și acest factor de lumină naturală

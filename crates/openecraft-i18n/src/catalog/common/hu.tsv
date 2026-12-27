@@ -58,6 +58,7 @@ Breaking capacity	Megszakítóképesség
 Breaking capacity of {} below the fault current at the origin	{} megszakítóképessége a betáplálási pont zárlati árama alatt
 Bridge	Híd
 Building	Épület
+Building installation	Épületinstalláció
 Buildings	Épületek
 Built-in scheme: copy it to change it.	Beépített séma: a módosításhoz másolja le.
 Bundles	Kötegek
@@ -187,6 +188,7 @@ Designation	Megnevezés
 Device	Készülék
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Eszköz (PV-generátor), amelyhez a modulok tartoznak; alkatrészei ekkor számolják őket az anyagjegyzékben
 Device box	Eszközdoboz
+Device boxes	Eszközdobozok
 Device connection point	Eszköz csatlakozási pontja
 Device description	Eszközleírás
 Device tag	Készülékazonosító
@@ -268,6 +270,7 @@ Floor plan	Alaprajz
 Fluid device	Fluidkészülék
 Fluid device groups	Fluid-készülékcsoportok
 Fluid netlist	Fluid-hálózatlista
+Fluid power	Fluidtechnika
 Format	Formátum
 Frame	Keret
 Frequency	Frekvencia
@@ -457,6 +460,7 @@ Name of the title block	A szövegmező neve
 Net	Hálózat
 Never	Soha
 New group	Új csoport
+New identifier	Új azonosító
 New installation	Új létesítés
 New name	Új név
 New part number	Új cikkszám
@@ -587,6 +591,7 @@ PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Csomagolási egység
 Page	Oldal
 Page description	Oldalleírás
+Page name	Oldalnév
 Page name as shown by list_pages	Oldalnév a list_pages kimenete szerint
 Page name as shown by list_pages (default: all pages)	Oldalnév, ahogy a list_pages megjeleníti (alapértelmezés: minden oldal)
 Page name {} is used more than once: cross references are ambiguous	A(z) {} oldalnév többször szerepel: a kereszthivatkozások nem egyértelműek

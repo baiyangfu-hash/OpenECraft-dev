@@ -3448,3 +3448,32 @@ fn a_macro_with_parameters_is_defined_and_inserted() {
     assert!(run(&mut s, "insert_macro", json!({"page": page, "macro": m, "preset": "Quad"})).unwrap_err().contains("Quad"));
     assert_eq!(*s.project().unwrap(), before);
 }
+
+#[test]
+fn contact_images_take_their_options_from_the_project_or_the_device() {
+    let mut s = new_session();
+    let coil = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 100, "tag": "-K1" })).unwrap()["id"].clone();
+    let contact = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "nc", "x": 300, "y": 60, "tag": "-K1" })).unwrap()["id"].clone();
+    let project = run(&mut s, "set_contact_image", json!({ "form": "table", "underline_nc": true, "nc_heading": "NC" })).unwrap();
+    assert_eq!((project["form"].as_str(), project["underline_nc"].as_bool(), project["upright"].as_bool()), (Some("table"), Some(true), Some(false)), "{project}");
+    // A device without settings of its own follows the project; asking changes nothing.
+    let follows = run(&mut s, "set_contact_image", json!({ "id": coil })).unwrap();
+    assert_eq!((follows["form"].as_str(), follows["as_project"].as_bool()), (Some("table"), Some(true)));
+    let own = run(&mut s, "set_contact_image", json!({ "id": coil, "form": "mirror", "place": "bottom", "references_left": true })).unwrap();
+    assert_eq!((own["form"].as_str(), own["place"].as_str(), own["as_project"].as_bool()), (Some("mirror"), Some("bottom"), Some(false)));
+    run(&mut s, "set_contact_image", json!({ "form": "cross" })).unwrap();
+    let prj = Project::from_json(&s.project().unwrap().to_json()).unwrap();
+    let symbol = &prj.pages[0].symbols[0];
+    assert_eq!((symbol.contact_image_style(&prj).form, prj.xref.contact_image_form), (ContactImageForm::Mirror, ContactImageForm::Cross));
+    assert!(symbol.contact_image_style(&prj).options.references_left && symbol.contact_image_style(&prj).options.underline_nc);
+    // A scheme saved from the symbol carries the settings.
+    let scheme = openecraft_core::props::capture(&prj.symbol_table(), symbol, "Coil");
+    assert_eq!(scheme.contact_image_style, symbol.contact_image_style);
+    let back = run(&mut s, "set_contact_image", json!({ "id": coil, "as_project": true })).unwrap();
+    assert_eq!((back["form"].as_str(), back["place"].as_str(), back["as_project"].as_bool()), (Some("cross"), Some("symbol"), Some(true)));
+    // Only a device can have none, and only a main function has an image.
+    assert!(run(&mut s, "set_contact_image", json!({ "place": "none" })).is_err());
+    assert_eq!(run(&mut s, "set_contact_image", json!({ "id": coil, "place": "none" })).unwrap()["place"].as_str(), Some("none"));
+    assert!(run(&mut s, "set_contact_image", json!({ "id": contact, "upright": true })).is_err());
+    assert!(run(&mut s, "set_contact_image", json!({ "form": "circle" })).is_err());
+}

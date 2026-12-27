@@ -298,7 +298,6 @@ Deletes a work area	Exclui uma área de trabalho
 Deletes symbols, wires, texts and shapes	Exclui símbolos, fios, textos e formas
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Exclui os blocos de relatório de um nível de estrutura e dos níveis abaixo com as páginas que geraram; páginas fixas de outro projeto permanecem
 Depth in mm	Profundidade em mm
-Device boxes	Caixas de dispositivo
 Device description id (empty: from the parts)	ID da descrição de dispositivo (vazio: das peças)
 Device description id of the head (list_device_descriptions)	ID da descrição de dispositivo do cabeçote (list_device_descriptions)
 Device group {} already exists	O grupo de dispositivos {} já existe
@@ -509,7 +508,6 @@ Hose number prefix, e.g. H	Prefixo dos números de mangueira, por exemplo, H
 Hoses / pipes: length in m	Mangueiras / tubulações: comprimento em m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Mangueiras / tubulações: meio (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; vazio = padrão do projeto)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Mangueiras, redes e grupos de fluidos, vínculos eletrofluídicos e malhas PCT
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Como os espelhos de contatos são desenhados: mirror (os contatos com seus pontos de conexão, padrão) ou cross (as referências cruzadas abaixo de um contato NA e um contato NF)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Quanto ela fica suspensa abaixo do teto em mm (0: no teto)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Quanto está abaixada a partir da borda superior da janela, 0 (levantada) a 1 (totalmente abaixada)
 Hyperlink (URL)	Hiperlink (URL)
@@ -838,7 +836,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Macro 
 Navigators and lists of objects as definitions	Navegadores e listas de objetos como definições
 New corners of the outline in mm	Novos cantos do contorno em mm
 New device tag	Novo identificador de dispositivo
-New identifier	Novo identificador
 New name (the wires of the class keep it)	Novo nome (os fios da classe a mantêm)
 New name of the title block	Novo nome do selo
 New page name	Novo nome de página
@@ -924,7 +921,6 @@ Number of the point after which a new point at x, z is added	Número do ponto ap
 Number of the point that goes to x, z (1: the start)	Número do ponto que vai para x, z (1: o início)
 Number of the point that is taken out	Número do ponto que é removido
 Numbering schemes of the library items and the shipped items in number order	Esquemas de numeração dos itens de biblioteca e os itens fornecidos em ordem de número
-Numbers the pages with a start value and step; released pages keep their name	Numera as páginas com um valor inicial e um passo; páginas liberadas mantêm seu nome
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Numera os bornes de uma régua de 1 … n na ordem da régua; designações não numéricas, como PE, permanecem
 Numbers the wires by the numbering scheme of the project	Numera os fios conforme o esquema de numeração do projeto
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=valor, OPTION!=valor, OPTION=a|b unidos por & (vazio: sempre)
@@ -1259,7 +1255,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Define como os bornes de uma ponte são interligados
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Define como as extremidades de fio sem terminação escolhida são terminadas: com ponteiras ou desencapadas, e com terminais tubulares duplos onde dois fios compartilham um ponto de conexão
 Sets property values of an object; an empty value removes it	Define valores de propriedades de um objeto; um valor vazio o remove
-Sets the aspects the pages use	Define os aspectos que as páginas usam
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Define o código que os novos dispositivos de uma classe do código de letras recebem (p. ex. relé KF, contator QA); o esquema passa a ser o próprio do projeto, partindo dos códigos do escolhido antes, e um modelo de projeto o transmite
 Sets the collision class of a panel item (empty: automatic)	Define a classe de colisão de um item do painel (vazio: automático)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Define a luz do dia do terreno para o cálculo de iluminação: a iluminância sob o céu aberto e nublado na qual as salas são calculadas com suas luminárias e a luz do dia juntas, e a iluminância externa que metade das horas de luz do dia de um ano atinge no local. Com a segunda, uma sala cujo uso exige luz do dia exige o fator de luz do dia que dá 300 lx nela; fornece os dois valores e esse fator de luz do dia

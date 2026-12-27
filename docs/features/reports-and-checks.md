@@ -265,6 +265,9 @@ language (`page.location = "+CAB1"`; empty: all of them), and changes the values
 used. `list_working_sections` lists them with the number of their objects, their pages and the sections they overlap.
 In the editor *Project data › Reports › Working sections* shows them with the number of their objects and their overlaps, and makes, changes and
 deletes one, each as one undo step: *Preview* lists the objects the filter selects, or says why it fails.
+The choice beside the tools of the *Pages* pane limits its list to a section, and *Previous page* and *Next page* turn only
+to the pages of it; the page open stays listed. A filter of pages can ask for the functions placed on them:
+`any(page_functions, definition = "Motor")`. `list_pages --working_section` lists the pages of a section.
 The page exports (PDF, HTML, SVG, pictures, DXF, DWG, Visio) take one as `working_section`, on the command line, over MCP, in an export
 profile and in the window of *File › Export*: they write the pages of the section, or those its devices or cables are
 drawn on. A section chosen in that window empties the page of a DXF or DWG drawing; a page entered after it is written only if
@@ -338,6 +341,13 @@ trade always do. Commands:
 tools `export_check_scheme`, `import_check_scheme`; `check` shows codes and
 fingerprints.
 
+**Working through the messages.** The Messages pane can show only the messages of the current page, of the
+*Selection* (what is selected on the page, and the devices of its symbols) or of one trade; checks that
+belong to no trade are shown with each. *Next message* (`Shift+F4`) and *Previous message* go through the
+messages shown, one after another, and show the object of each. Where a message is about several objects,
+such as two pages of one name, *Go to the other objects* in its context menu leads to them. The levels, the
+page and the trade chosen are kept after a restart.
+
 **In the web editor** the check runs in a worker beside the page, so the page keeps
 answering while it runs; *Cancel* beside *Checking the project* in the status bar stops
 it at once. The results shown are then those of an earlier state: the counts in the
@@ -373,6 +383,16 @@ or to outgoing on the last, and about one whose next (or previous) page of the n
 point that comes in (goes out) there; the points of the first page count as going out and
 those of the last as coming in, whatever their arrows. Interruption points without a counterpart and
 symbols that are not defined are reported by the check *Devices and connection points*.
+
+**Boxes, stacked symbols and forms.** *Interruption points* (`interruption_points`) warns about a
+point without a name and names those of one name that are all on one page. *Device boxes*
+(`device_boxes`) warns about a component in two device boxes of which neither lies in the other,
+and names an empty box without connection points. *Symbols on each other* (`stacked_symbols`) finds
+two symbols with one insertion point, *Functions beside the plot frame* (`beside_the_frame`) the
+functions a cross reference can only name by their page. *Plot frames, title blocks and report
+schemes of the pages* (`missing_forms`) warns about a page that names one the project does not have,
+and *Drilling patterns of the parts* (`drilling_patterns`) about patterns without a name or with
+one name twice.
 
 **Standards** (check `standards`): a project can look its plot frames, title blocks, report
 forms, report schemes, report definitions, 3D macros, page templates, plot style table, global replacement tables, labeling schemes, import

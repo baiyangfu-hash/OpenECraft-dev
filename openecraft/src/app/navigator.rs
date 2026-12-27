@@ -13,8 +13,10 @@ impl App {
                 self.page_marks.follow(stamp);
                 let def = self.shell.pane_views.shown(&self.plugins, &self.session.prj, ReportRoot::Page);
                 self.pages_toolbar(ui, def.name == "pages_by_structure");
+                self.page_filter.follow(&self.session, &self.shell.page_filter, ui.ctx());
                 let env = PagesEnv {
                     area: self.session.prj.structures.work_area(&self.work_area).cloned(),
+                    filter: self.page_filter.kept(),
                     scroll: self.scroll_nav,
                     limits: openecraft_panes::app::remote_ui::PageLimits {
                         shared: self.remote.shared.as_ref().filter(|_| self.current == crate::projects::MAIN),
@@ -69,6 +71,7 @@ impl App {
             LeftTab::Check => {
                 let user = self.user_name();
                 let out = super::check_ui::check_pane(&mut self.session, &self.plugins, &mut self.check_ui, &self.editor.selection, &user, ui);
+                self.shell.message_filter = self.check_ui.kept();
                 self.check_asked(ui.ctx(), out);
             }
             LeftTab::Unplaced => {
@@ -107,6 +110,7 @@ impl App {
                 self.icon_cmd(ui, Cmd::MovePageUp);
                 self.icon_cmd(ui, Cmd::MovePageDown);
                 self.icon_cmd(ui, Cmd::RenumberPages);
+                page_filter_ui::filter_choice(ui, &self.session.prj, &self.page_filter, &mut self.shell.page_filter);
             });
         });
     }

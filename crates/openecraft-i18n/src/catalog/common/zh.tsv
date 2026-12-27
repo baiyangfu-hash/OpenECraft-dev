@@ -181,6 +181,7 @@ Designation	标识
 Device	设备
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	组件所属的设备（光伏发电机）；其部件在物料清单中计算组件数量
 Device box	设备框
+Device boxes	设备框
 Device connection point	设备连接点
 Device description	设备描述
 Device tag	设备标识符
@@ -260,6 +261,7 @@ Floor plan	平面图
 Fluid device	流体设备
 Fluid device groups	流体设备组
 Fluid netlist	流体网络表
+Fluid power	流体动力
 Format	格式
 Frame	外框
 Frequency	频率
@@ -448,6 +450,7 @@ Name of the title block	标题栏名称
 Net	网络
 Never	从不
 New group	新建组
+New identifier	新标识符
 New installation	新安装
 New name	新名称
 New part number	新部件编号
@@ -578,6 +581,7 @@ PVC (70 °C)	PVC (70 °C)
 Packaging quantity	包装数量
 Page	页
 Page description	页描述
+Page name	页名
 Page name as shown by list_pages	list_pages 显示的页名
 Page name as shown by list_pages (default: all pages)	list_pages 显示的页名（默认：所有页）
 Page name {} is used more than once: cross references are ambiguous	页名 {} 被多次使用：交叉引用不明确

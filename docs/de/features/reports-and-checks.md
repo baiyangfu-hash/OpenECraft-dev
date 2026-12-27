@@ -308,7 +308,10 @@ vorhandenen; `delete_working_section` löscht einen. Er hält keine Liste seiner
 Verwendung ausgewertet. `list_working_sections` listet sie mit der Anzahl ihrer Objekte, ihren Seiten und den
 Abschnitten, mit denen sie sich überschneiden. Im Editor zeigt *Projektdaten › Berichte › Arbeitsabschnitte* sie mit der
 Anzahl ihrer Objekte und ihren Überschneidungen und legt einen an, ändert oder löscht ihn, jeweils als ein
-Rückgängig-Schritt: *Vorschau* listet die Objekte, die der Filter auswählt, oder nennt, warum er fehlschlägt. Die Exporte von Seiten (PDF, HTML, SVG, Bilder, DXF, DWG, Visio) nehmen einen als
+Rückgängig-Schritt: *Vorschau* listet die Objekte, die der Filter auswählt, oder nennt, warum er fehlschlägt. Die Auswahl neben den Werkzeugen des Bereichs *Seiten* begrenzt dessen Liste auf einen
+Abschnitt, und *Vorherige Seite* und *Nächste Seite* blättern nur zu dessen Seiten; die geöffnete Seite bleibt gelistet. Ein
+Filter von Seiten kann nach den darauf platzierten Funktionen fragen: `any(page_functions, definition = "Motor")`.
+`list_pages --working_section` listet die Seiten eines Abschnitts. Die Exporte von Seiten (PDF, HTML, SVG, Bilder, DXF, DWG, Visio) nehmen einen als
 `working_section`, auf der Kommandozeile, über MCP, in einem Exportprofil und im Fenster von *Datei › Export*: sie
 schreiben die Seiten des Abschnitts oder die, auf denen seine Betriebsmittel oder Kabel gezeichnet sind. Ein in
 diesem Fenster gewählter Abschnitt leert die Seite einer DXF- oder DWG-Zeichnung; eine danach eingegebene Seite wird nur
@@ -398,6 +401,13 @@ ohne Gewerk immer. Befehle:
 Werkzeuge `export_check_scheme`, `import_check_scheme`; `check` zeigt Codes und
 Fingerabdrücke.
 
+**Die Meldungen durcharbeiten.** Der Bereich Meldungen kann nur die Meldungen der aktuellen Seite, der
+*Auswahl* (was auf der Seite ausgewählt ist, und die Betriebsmittel seiner Symbole) oder eines Gewerks
+zeigen; Prüfungen ohne Gewerk erscheinen bei jedem. *Nächste Meldung* (`Umschalt+F4`) und *Vorherige Meldung*
+gehen die gezeigten Meldungen nacheinander durch und zeigen das Objekt jeder. Betrifft eine Meldung mehrere
+Objekte, etwa zwei Seiten eines Namens, führt *Zu den anderen Objekten gehen* in ihrem Kontextmenü zu ihnen.
+Die gewählten Stufen, die Seite und das Gewerk bleiben nach einem Neustart erhalten.
+
 **Im Web-Editor** läuft die Prüfung in einem Worker neben der Seite, so dass die Seite
 währenddessen bedienbar bleibt; *Abbrechen* neben *Projekt wird geprüft* in der Statusleiste
 beendet sie sofort. Die angezeigten Ergebnisse sind dann die eines früheren Stands: Die Zahlen in
@@ -435,6 +445,15 @@ die Punkte der ersten Seite gelten als ausgehend und die der letzten als eingehe
 immer ihre Pfeile zeigen.
 Unterbrechungspunkte ohne Gegenstelle und nicht definierte Symbole meldet die Prüfung
 *Geräte und Anschlüsse*.
+
+**Boxen, übereinander liegende Symbole und Formulare.** *Unterbrechungspunkte* (`interruption_points`) warnt
+vor einem Punkt ohne Namen und nennt Punkte eines Namens, die alle auf einer Seite liegen. *Geräteboxen*
+(`device_boxes`) warnt vor einem Bauteil in zwei Geräteboxen, von denen keine in der anderen liegt, und nennt
+eine leere Box ohne Anschlusspunkte. *Übereinander liegende Symbole* (`stacked_symbols`) findet zwei Symbole
+mit einem Einfügepunkt, *Funktionen neben dem Plotrahmen* (`beside_the_frame`) die Funktionen, die ein
+Querverweis nur mit ihrer Seite nennen kann. *Plotrahmen, Schriftfelder und Auswertungsschemata der Seiten*
+(`missing_forms`) warnt vor einer Seite, die etwas nennt, das das Projekt nicht hat, und *Bohrbilder der
+Artikel* (`drilling_patterns`) vor Bohrbildern ohne Namen oder mit einem Namen, der zweimal vorkommt.
 
 **Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, Schriftfelder,
 Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen, die Plotstiltabelle, globale

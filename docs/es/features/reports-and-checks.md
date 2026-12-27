@@ -294,7 +294,10 @@ lenguaje de formatos (`filter`, `page.location = "+CAB1"`; vacío: todos), y cam
 `delete_working_section` elimina una. No guarda ninguna lista de objetos: el filtro se evalúa en cada uso.
 `list_working_sections` las lista con el número de sus objetos, sus páginas y las secciones con las que se solapan. En el
 editor, *Datos de proyecto › Informes › Secciones de trabajo* las muestra con el número de sus objetos y sus solapamientos, y crea,
-cambia o elimina una, cada vez en un solo paso de deshacer: *Vista previa* lista los objetos que selecciona el filtro, o dice por qué falla. Las
+cambia o elimina una, cada vez en un solo paso de deshacer: *Vista previa* lista los objetos que selecciona el filtro, o dice por qué falla. La elección junto a las herramientas del panel *Páginas* limita su lista
+a una sección, y *Página anterior* y *Página siguiente* solo pasan a sus páginas; la página abierta sigue en la lista. Un
+filtro de páginas puede preguntar por las funciones colocadas en ellas: `any(page_functions, definition = "Motor")`.
+`list_pages --working_section` lista las páginas de una sección. Las
 exportaciones de páginas (PDF, HTML, SVG, imágenes, DXF, DWG, Visio) aceptan una como `working_section`, en la línea de comandos, por
 MCP, en un perfil de exportación y en la ventana de *Archivo › Exportar*: escriben las páginas de la sección, o
 aquellas en las que están dibujados sus dispositivos o cables. Una sección elegida en esa ventana vacía la
@@ -375,6 +378,13 @@ oficio siempre. Comandos:
 herramientas `export_check_scheme`, `import_check_scheme`; `check` muestra los códigos y
 las huellas.
 
+**Recorrer los mensajes.** El panel Mensajes puede mostrar solo los mensajes de la página actual, de la
+*Selección* (lo seleccionado en la página y los dispositivos de sus símbolos) o de un oficio; las
+comprobaciones sin oficio aparecen con cada uno. *Mensaje siguiente* (`Mayús+F4`) y *Mensaje anterior*
+recorren los mensajes mostrados uno tras otro y muestran el objeto de cada uno. Si un mensaje trata de varios
+objetos, como dos páginas con el mismo nombre, *Ir a los otros objetos* en su menú contextual lleva a ellos.
+Los niveles, la página y el oficio elegidos se conservan tras reiniciar.
+
 **En el editor web** la comprobación se ejecuta en un worker junto a la página, que así sigue
 respondiendo mientras tanto; *Cancelar* junto a *Comprobando el proyecto* en la barra de estado
 la detiene al instante. Los resultados mostrados son entonces los de un estado anterior: los
@@ -411,6 +421,15 @@ de un punto definido como entrante en la primera página de su nombre o como sal
 (salga) allí; los puntos de la primera página cuentan como salientes y los de la última como
 entrantes, sea cual sea su flecha. Los puntos de interrupción sin contraparte y los símbolos no definidos los
 notifica la comprobación *Dispositivos y puntos de conexión*.
+
+**Cajas, símbolos superpuestos y formularios.** *Puntos de interrupción* (`interruption_points`) avisa de un
+punto sin nombre y nombra los de un mismo nombre que están todos en una página. *Cajas de dispositivo*
+(`device_boxes`) avisa de un componente en dos cajas de dispositivo de las que ninguna está dentro de la otra,
+y nombra una caja vacía sin puntos de conexión. *Símbolos superpuestos* (`stacked_symbols`) encuentra dos
+símbolos con un mismo punto de inserción, *Funciones junto al marco de plano* (`beside_the_frame`) las
+funciones que una referencia cruzada solo puede nombrar por su página. *Marcos de plano, cajetines y esquemas
+de informe de las páginas* (`missing_forms`) avisa de una página que nombra uno que el proyecto no tiene, y
+*Patrones de taladrado de los artículos* (`drilling_patterns`) de patrones sin nombre o con un nombre repetido.
 
 **Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, cajetines,
 formularios, esquemas y definiciones de informe, macros 3D, plantillas de página, su tabla de estilos de trazado, tablas de

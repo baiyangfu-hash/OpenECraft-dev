@@ -291,7 +291,10 @@ d'une section existante ; `delete_working_section` en supprime une. Elle ne gard
 évalué à chaque utilisation. `list_working_sections` les liste avec le nombre de leurs objets, leurs pages et les
 sections qu'elles recoupent. Dans l'éditeur, *Données de projet › Rapports › Sections de travail* les affiche avec le nombre de
 leurs objets et leurs recoupements, et en crée, modifie ou supprime une, chaque fois en une seule étape d'annulation :
-*Aperçu* liste les objets que le filtre sélectionne, ou indique pourquoi il échoue. Les exports de pages (PDF, HTML, SVG, images, DXF, DWG, Visio) en acceptent une comme
+*Aperçu* liste les objets que le filtre sélectionne, ou indique pourquoi il échoue. Le choix à côté des outils du volet *Pages* limite sa liste à une
+section, et *Page précédente* et *Page suivante* ne tournent que vers ses pages ; la page ouverte reste listée. Un filtre
+de pages peut demander les fonctions qui y sont placées : `any(page_functions, definition = "Motor")`.
+`list_pages --working_section` liste les pages d'une section. Les exports de pages (PDF, HTML, SVG, images, DXF, DWG, Visio) en acceptent une comme
 `working_section`, en ligne de commande, par MCP, dans un profil d'export et dans la fenêtre de *Fichier › Export* :
 ils écrivent les pages de la section, ou celles où ses appareils ou câbles sont dessinés. Une section choisie
 dans cette fenêtre vide la page d'un dessin DXF ou DWG ; une page saisie ensuite n'est écrite que si la section la
@@ -374,6 +377,13 @@ pas sous lui, celles sans corps de métier toujours. Commandes :
 outils `export_check_scheme`, `import_check_scheme` ; `check` montre les codes et les
 empreintes.
 
+**Parcourir les messages.** Le volet Messages peut ne montrer que les messages de la page actuelle, de la
+*Sélection* (ce qui est sélectionné sur la page, et les appareils de ses symboles) ou d'un corps de métier ;
+les vérifications sans corps de métier apparaissent avec chacun. *Message suivant* (`Maj+F4`) et *Message
+précédent* parcourent les messages affichés l'un après l'autre et montrent l'objet de chacun. Si un message
+porte sur plusieurs objets, par exemple deux pages du même nom, *Aller aux autres objets* dans son menu
+contextuel y mène. Les niveaux, la page et le corps de métier choisis sont conservés après un redémarrage.
+
 **Dans l'éditeur web**, la vérification s'exécute dans un worker à côté de la page, qui reste ainsi
 utilisable pendant ce temps ; *Annuler* à côté de *Vérification du projet* dans la barre d'état
 l'arrête aussitôt. Les résultats affichés sont alors ceux d'un état antérieur : les compteurs de la
@@ -410,6 +420,15 @@ première page comptent comme sortants et ceux de la dernière comme entrants, q
 soient leurs flèches. Les points
 d'interruption sans correspondant et les symboles non définis sont signalés par la
 vérification *Appareils et points de connexion*.
+
+**Boîtes, symboles superposés et formulaires.** *Points d'interruption* (`interruption_points`) avertit d'un
+point sans nom et nomme ceux d'un même nom qui sont tous sur une page. *Boîtes d'appareil* (`device_boxes`)
+avertit d'un composant dans deux boîtes d'appareil dont aucune n'est dans l'autre, et nomme une boîte vide
+sans points de connexion. *Symboles superposés* (`stacked_symbols`) trouve deux symboles avec un même point
+d'insertion, *Fonctions à côté du cadre de plan* (`beside_the_frame`) les fonctions qu'un renvoi ne peut
+nommer que par leur page. *Cadres de plan, cartouches et schémas de rapport des pages* (`missing_forms`)
+avertit d'une page qui en nomme un que le projet n'a pas, et *Plans de perçage des articles*
+(`drilling_patterns`) des plans sans nom ou dont le nom apparaît deux fois.
 
 **Normes** (vérification `standards`) : un projet peut chercher ses cadres, cartouches,
 formulaires, schémas et définitions de rapport, macros 3D, modèles de page, sa table de styles de tracé, ses tables de

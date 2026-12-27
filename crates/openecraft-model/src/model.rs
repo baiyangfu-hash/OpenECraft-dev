@@ -103,10 +103,14 @@ pub mod climate;
 pub mod lighting;
 pub mod props;
 pub mod arrangement;
+pub mod contact_image;
+pub mod reference_format;
 pub mod standards;
 pub mod ref_drawing;
 pub use ref_drawing::{RefDrawing, RefLayer};
 pub use arrangement::*;
+pub use contact_image::*;
+pub use reference_format::*;
 pub mod extra;
 pub mod page_graphics;
 pub mod file_format;
@@ -1805,6 +1809,9 @@ pub struct SymbolInst {
     /// or the point where its lines cross (a cross) relative to `pos`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contact_image_offset: Option<P>,
+    /// Form and options of the contact image of this device; None: those of the project.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub contact_image_style: Option<ContactImageStyle>,
     /// Connection point designations placed by hand, one per symbol pin (missing or
     /// default ones are placed automatically).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -2083,6 +2090,7 @@ impl Default for SymbolInst {
             tag_offset: None,
             contact_image_place: None,
             contact_image_offset: None,
+            contact_image_style: None,
             pin_placements: Vec::new(),
             text_side: TextSide::Auto,
             label_place: None,
@@ -3021,10 +3029,20 @@ pub struct CrossRefs {
     /// How contact images are drawn: rows of contacts or a cross of references.
     #[serde(skip_serializing_if = "is_zero")]
     pub contact_image_form: ContactImageForm,
+    /// Further options of the contact images unless a device has its own.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub contact_image_options: ContactImageOptions,
     /// A function lists only the first cross reference to the functions of each
     /// representation type (the first main function, device box), not all.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub first_only: bool,
+    /// The pairs of representation types (their keys, from and to) between which functions show no
+    /// cross references (roadmap F07.1); empty: all that count for cross references do.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unreferred: Vec<(String, String)>,
+    /// Further settings of how a reference is written (roadmap F07.4).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub format: ReferenceFormat,
 }
 
 impl Default for CrossRefs {
@@ -3043,7 +3061,10 @@ impl Default for CrossRefs {
             contact_image_devices: false,
             contact_image_place: ContactImagePlace::Symbol,
             contact_image_form: ContactImageForm::Mirror,
+            contact_image_options: ContactImageOptions::default(),
             first_only: false,
+            unreferred: Vec::new(),
+            format: ReferenceFormat::default(),
         }
     }
 }
@@ -3057,16 +3078,23 @@ pub enum ContactImagePlace {
     Symbol,
     /// At the bottom of the page, above the title block, in the column of the symbol.
     PageBottom,
+    /// Nowhere: the device lists its contacts among its cross references instead. Only a
+    /// device has it; the project switches its contact images off ([`CrossRefs::hide_contact_image`]).
+    None,
 }
 
 impl ContactImagePlace {
-    pub const ALL: [ContactImagePlace; 2] = [ContactImagePlace::Symbol, ContactImagePlace::PageBottom];
+    pub const ALL: [ContactImagePlace; 3] = [ContactImagePlace::Symbol, ContactImagePlace::PageBottom, ContactImagePlace::None];
+    /// The places the project can set for all devices.
+    pub const PROJECT: [ContactImagePlace; 2] = [ContactImagePlace::Symbol, ContactImagePlace::PageBottom];
+    pub const PROJECT_KEYS: [&'static str; 2] = [ContactImagePlace::Symbol.code(), ContactImagePlace::PageBottom.code()];
 
     /// Name in the command line and MCP.
     pub const fn code(self) -> &'static str {
         match self {
             ContactImagePlace::Symbol => "symbol",
             ContactImagePlace::PageBottom => "bottom",
+            ContactImagePlace::None => "none",
         }
     }
 
@@ -3092,16 +3120,20 @@ pub enum ContactImageForm {
     /// A cross: the cross references below a normally open and a normally closed contact
     /// (and the main contacts, if there are any), without connection points.
     Cross,
+    /// A ruled table: a column per kind of contact with its heading and the cross
+    /// references below it, contacts not placed by their connection points.
+    Table,
 }
 
 impl ContactImageForm {
-    pub const ALL: [ContactImageForm; 2] = [ContactImageForm::Mirror, ContactImageForm::Cross];
+    pub const ALL: [ContactImageForm; 3] = [ContactImageForm::Mirror, ContactImageForm::Cross, ContactImageForm::Table];
 
     /// Name in the command line and MCP.
     pub const fn code(self) -> &'static str {
         match self {
             ContactImageForm::Mirror => "mirror",
             ContactImageForm::Cross => "cross",
+            ContactImageForm::Table => "table",
         }
     }
 

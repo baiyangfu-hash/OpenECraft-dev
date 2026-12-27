@@ -50,5 +50,6 @@ pub mod shortest;
 pub mod sizing;
 pub mod strips;
 pub mod structure_boxes;
+pub mod structure_edit;
 pub mod symbol_inputs;
 pub mod wirenum;
