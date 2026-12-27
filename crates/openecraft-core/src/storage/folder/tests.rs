@@ -603,7 +603,8 @@ fn a_page_of_a_recorded_save_another_program_wrote_is_changed_by_both_at_the_nex
 }
 
 /// A file of a recorded save that took its place at once and was changed by another program after that is theirs: read in,
-/// no conflict, and never written over when it is put back to the state before the save.
+/// no conflict, and not written over when it is put back to the state before the save once that is finished. Before, nobody
+/// can tell it from a lost file: the folder is refused.
 #[test]
 fn a_file_of_a_recorded_save_changed_after_it_took_its_place_is_of_the_other_program() {
     let (old, mut new, _) = old_and_new();
@@ -625,6 +626,14 @@ fn a_file_of_a_recorded_save_changed_after_it_took_its_place_is_of_the_other_pro
         let mut theirs = new.clone();
         theirs.pages[1].description = if back { was.description.clone() } else { "Theirs".into() };
         let content = split(&theirs).unwrap()[&page].clone();
+        if back {
+            fs.write(&path, &content).unwrap();
+            assert!(save_tracked_in(&fs, index, &new, &mut tracked).unwrap_err().contains("two states"));
+            assert!(fs.read(&path).unwrap() == content);
+            fs.write(&path, &split(&new).unwrap()[&page]).unwrap();
+            fs.hold("");
+            open_in(&fs, index).unwrap();
+        }
         fs.write(&path, &content).unwrap();
         fs.hold("");
         assert_eq!(save_tracked_in(&fs, index, &new, &mut tracked).unwrap().foreign, 1, "{back}");
