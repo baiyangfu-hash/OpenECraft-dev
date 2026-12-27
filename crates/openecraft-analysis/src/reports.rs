@@ -21,6 +21,7 @@ pub(crate) use fluid_reports::tubing_cells;
 mod diagrams;
 pub(crate) mod electrical_reports;
 mod fluid_reports;
+mod overviews;
 mod structure_overview;
 mod totals;
 
@@ -96,6 +97,13 @@ pub(crate) fn step_table(prj: &Project, an: &Analysis, kind: ReportKind) -> Tabl
         ReportKind::BoardOverview => electrical_reports::board_overview(prj, netlist, conns),
         ReportKind::CopperBars => copper_bars(prj),
         ReportKind::KnxDevices => knx_devices(prj),
+        ReportKind::DevicePartsList => overviews::parts_list(prj, idx, &an.wiring, conns),
+        ReportKind::PartCompanies => overviews::companies(prj, idx, &an.wiring, conns),
+        ReportKind::PlugOverview => overviews::plug_overview(prj, netlist, open),
+        ReportKind::SymbolOverview => overviews::symbol_overview(prj),
+        ReportKind::FormsOverview => overviews::forms_overview(prj),
+        ReportKind::FrameOverview => overviews::frame_overview(prj),
+        ReportKind::OptionsOverview => overviews::options_overview(prj),
         ReportKind::PlcAssignment
         | ReportKind::TubingList
         | ReportKind::PctLoops
@@ -187,6 +195,18 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
             vec![Pages, Rest, Layout, Parts, Forms, Index, Connections, Wiring],
             Arc::new(move |rd: &Reader| Ok(bom(&rd.view(&[Pages, Rest, Layout, Parts, Forms]), rd.index(), rd.wiring(), rd.connections()))),
         )),
+        ReportKind::DevicePartsList | ReportKind::PartCompanies => {
+            let table = if k == ReportKind::DevicePartsList { overviews::parts_list } else { overviews::companies };
+            Some((
+                vec![Pages, Rest, Layout, Parts, Index, Connections, Wiring],
+                Arc::new(move |rd: &Reader| Ok(table(&rd.view(&[Pages, Rest, Layout, Parts]), rd.index(), rd.wiring(), rd.connections()))),
+            ))
+        }
+        ReportKind::PlugOverview => Some((vec![Pages, Rest, Netlist, Open], Arc::new(move |rd: &Reader| Ok(overviews::plug_overview(&rd.view(&project), rd.netlist(), rd.open()))))),
+        ReportKind::SymbolOverview => Some((vec![Pages, Rest], Arc::new(move |rd: &Reader| Ok(overviews::symbol_overview(&rd.view(&project)))))),
+        ReportKind::FormsOverview => Some((vec![Pages, Rest, Forms], Arc::new(|rd: &Reader| Ok(overviews::forms_overview(&rd.view(&[Pages, Rest, Forms])))))),
+        ReportKind::FrameOverview => Some((vec![Pages, Rest, Forms], Arc::new(|rd: &Reader| Ok(overviews::frame_overview(&rd.view(&[Pages, Rest, Forms])))))),
+        ReportKind::OptionsOverview => Some((vec![Pages, Rest], Arc::new(move |rd: &Reader| Ok(overviews::options_overview(&rd.view(&project)))))),
         ReportKind::CableOverview => Some((vec![Pages, Rest, Connections], Arc::new(move |rd: &Reader| Ok(cable_overview(&rd.view(&project), rd.connections()))))),
         ReportKind::CableDiagram => Some((vec![Pages, Rest, Connections], Arc::new(move |rd: &Reader| Ok(cable_diagram(&rd.view(&project), rd.connections()))))),
         ReportKind::TemperatureRise => Some((vec![Pages, Rest], Arc::new(move |rd: &Reader| Ok(openecraft_core::climate::rise::table(&rd.view(&project)))))),
@@ -268,6 +288,12 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
         K::SafetyFunctions => &["ISO 13849-1", "DIN EN ISO 13849-1", "Performance level", "SIL"],
         K::Verification => &["IEC 60204-1", "IEC 61439-1", "UL 508A", "NFPA 79", "ISO 13849-1"],
         K::BillOfMaterials => &["BOM", "Parts list"],
+        K::DevicePartsList => &["Parts list", "Device-wise", "Artikelstückliste", "Nomenclature"],
+        K::PartCompanies => &["Vendors", "Addresses", "Herstellerliste", "Lieferantenliste"],
+        K::SymbolOverview => &["Legend", "Symbolübersicht"],
+        K::FormsOverview => &["Title blocks", "Formulardokumentation"],
+        K::FrameOverview => &["Sheet format", "Normblattdokumentation"],
+        K::OptionsOverview => &["Variants", "Projektoptionen"],
         K::KnxDevices => &["KNX", "ETS", "Physical address", "Bus load", "Line coupler", "Physikalische Adresse", "Busspannungsversorgung"],
         K::DrillingPattern => &["Drilling plan", "Hole pattern", "Bohrbild", "NC"],
         K::StructureOverview => &["IEC 81346", "IEC 61355", "Legend", "Strukturkennzeichenübersicht"],
@@ -748,12 +774,25 @@ pub(crate) fn bom_groups(prj: &Project, idx: &Index, wiring: &[RoutedWire], conn
     }
     // The quantity of each line beyond the devices': its assembly is expanded below.
     let mut loose: BTreeMap<String, f32> = BTreeMap::new();
-    let mut add = |part: &str, qty: f32, used: &mut dyn Iterator<Item = String>| {
-        let g = groups.entry(part.to_string()).or_default();
+    for (part, qty, used) in loose_material(prj, idx, wiring, conns) {
+        let g = groups.entry(part.clone()).or_default();
         g.qty += qty;
         g.used.extend(used);
-        *loose.entry(part.to_string()).or_default() += qty;
-    };
+        *loose.entry(part).or_default() += qty;
+    }
+    for (part, qty) in loose {
+        if let Some(g) = groups.get_mut(&part) {
+            add_components(&mut g.components, openecraft_core::parts::assembly_components(prj, &part, qty));
+        }
+    }
+    groups
+}
+
+/// The material of the bill of materials that is no part of a device: part, quantity and where it is
+/// used. Metered cable without a length has the quantity 0.
+fn loose_material(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) -> Vec<(String, f32, Vec<String>)> {
+    let mut out = Vec::new();
+    let mut add = |part: &str, qty: f32, used: &mut dyn Iterator<Item = String>| out.push((part.to_string(), qty, used.collect()));
     // Finished harnesses per piece.
     for h in prj.harnesses.iter().filter(|h| !h.part.is_empty()) {
         add(&h.part, 1.0, &mut std::iter::once(h.tag.clone()));
@@ -780,12 +819,7 @@ pub(crate) fn bom_groups(prj: &Project, idx: &Index, wiring: &[RoutedWire], conn
     for (part, n) in openecraft_core::marking::material(&openecraft_core::marking::markers(prj, idx, conns)) {
         add(&part, n as f32, &mut std::iter::once("marking".to_string()));
     }
-    for (part, qty) in loose {
-        if let Some(g) = groups.get_mut(&part) {
-            add_components(&mut g.components, openecraft_core::parts::assembly_components(prj, &part, qty));
-        }
-    }
-    groups
+    out
 }
 
 /// The part data the forms of the bill of materials name (its standard form and its schemes)

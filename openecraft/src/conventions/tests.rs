@@ -621,7 +621,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("pinout", &["geom", "issue", "line", "model", "netlist", "parts", "plugs", "potentials", "render", "structure", "svg", "symbols"]),
     ("harness", &["analysis", "geom", "model", "netlist", "panel", "plugs", "production", "routing3d", "symbols"]),
     ("nailboard", &["analysis", "geom", "harness", "model", "render", "svg", "symbols"]),
-    ("marking", &["index", "model", "netlist", "panel", "strips", "structure", "xlsx"]),
+    ("marking", &["analysis", "forms", "index", "model", "netlist", "panel", "params", "report_blocks", "strips", "structure", "table", "xlsx", "xml"]),
     ("fluid", &["issue", "model", "netlist", "panel", "symbols", "wirenum"]),
     ("references", &["frame", "functions", "index", "model", "netlist", "properties", "representation", "structure", "symbols"]),
     ("electrofluid", &["fluid", "index", "issue", "model", "references", "structure", "symbols"]),
@@ -667,7 +667,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("wiring", &["model", "panel", "production"]),
     ("production", &["dxf", "dxf_header", "geom", "model", "netlist", "panel", "parts"]),
     ("parts", &["model", "symbols"]),
-    ("tables", &["electrical", "index", "inspection", "line", "model", "netlist", "ops", "panel", "parts", "plc", "plugs", "potentials", "properties", "schema", "sizing", "strips", "symbols", "wirenum", "xlsx"]),
+    ("tables", &["electrical", "index", "inspection", "interchange", "line", "model", "netlist", "ops", "panel", "params", "parts", "plc", "plugs", "potentials", "properties", "schema", "sections", "sizing", "strips", "symbols", "translation", "wirenum", "xlsx"]),
     ("revision", &["compare", "geom", "graphics", "line", "model", "netlist", "properties", "review", "settings", "structure"]),
     ("review", &["geom", "model", "render", "structure", "symbols", "text"]),
     ("branch", &["archive", "collab", "compare", "engine", "fsys", "model", "props", "storage", "structure"]),
@@ -684,7 +684,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("document", &["draw", "frame", "geom", "model", "ops", "render", "symbols"]),
     ("forms", &["frame", "geom", "graphics", "model", "params", "properties", "qr", "render", "revision", "schema", "structure", "symbols", "table", "text"]),
     ("cover", &["frame", "geom", "model", "ops", "page_templates", "properties", "symbols", "text"]),
-    ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "sections", "strips", "symbols", "table"]),
+    ("report_blocks", &["analysis", "block_format", "ext", "format_lang", "forms", "model", "ops", "properties", "sections", "strips", "structure", "symbols", "table"]),
     ("item_numbers", &["forms", "frame", "functions", "issue", "item_number", "item_schemes", "letter_codes", "model", "page_templates", "panel", "properties", "props", "symbols"]),
     ("testkit", &["analysis", "geom", "issue", "model", "parts", "symbols"]),
     // 6 derived data, checks, reports, registry
@@ -697,7 +697,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("ext", &["analysis", "charset", "engine", "interchange", "issue", "model", "options", "params", "property_gallery", "report_queries", "simulation", "table"]),
     // the issues of an analysis are an area a report can declare (`Area::Issues`, roadmap 2.4 E3)
     ("report_queries", &["analysis", "ext", "field", "index", "issue", "model", "netlist", "panel", "parts", "production", "routing3d", "table"]),
-    ("exporters", &["analysis", "charset", "dxf", "ext", "harness", "interchange", "lighting", "marking", "model", "nailboard", "netlist", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "production", "render", "revision", "svg", "table", "translation", "working_sections", "xlsx"]),
+    ("exporters", &["analysis", "charset", "dxf", "ext", "harness", "interchange", "lighting", "marking", "model", "nailboard", "netlist", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "production", "render", "revision", "svg", "table", "tables", "translation", "working_sections", "xlsx"]),
     // 7 output and exchange formats
     ("render", &["analysis", "block_format", "cabledef", "conndef", "cover", "device_boxes", "document", "draw", "electrofluid", "export3d", "format_lang", "forms", "frame", "geom", "graphics", "index", "installation", "lighting", "macro_boxes", "manufacturing", "model", "modelview", "netlist", "panel", "parts", "potentials", "production", "properties", "props", "ref_drawing", "references", "report_blocks", "review", "revision", "settings", "structure", "structure_boxes", "symbols", "symlib", "table", "text", "text_height", "wirenum"]),
     ("plotstyle", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
@@ -2095,6 +2095,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-model/src/model/jumper_links.rs", "the upgrade of older files"),
         ("crates/openecraft-model/src/model/options.rs", "the lists themselves"),
         ("crates/openecraft-model/src/model/page_graphics.rs", "the drawings of all pages"),
+        ("crates/openecraft-core/src/tables.rs", "a device that is switched off is not unplaced"),
         ("crates/openecraft-model/src/model/potentials.rs", "connection classes follow a rename"),
         ("crates/openecraft-model/src/model/region.rs", "the identifiers of all structure boxes"),
         ("crates/openecraft-model/src/model/report_blocks.rs", "the pages of a report block"),

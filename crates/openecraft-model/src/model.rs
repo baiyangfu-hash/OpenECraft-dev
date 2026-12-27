@@ -825,20 +825,32 @@ pub enum ReportKind {
     AssemblyRatings,
     /// The KNX devices with their individual addresses, lines and bus current.
     KnxDevices,
+    /// Every part where it is used, not summed (the bill of materials sums them).
+    DevicePartsList,
+    PlugOverview,
+    PartCompanies,
+    SymbolOverview,
+    /// Title blocks, report forms and report definitions with the pages that use them.
+    FormsOverview,
+    FrameOverview,
+    OptionsOverview,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 57] = [
+    pub const ALL: [ReportKind; 64] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
         ReportKind::BillOfMaterials,
+        ReportKind::DevicePartsList,
+        ReportKind::PartCompanies,
         ReportKind::TerminalDiagram,
         ReportKind::TerminalLineup,
         ReportKind::TerminalStripOverview,
         ReportKind::TerminalConnections,
         ReportKind::PlugDiagram,
         ReportKind::PinConnections,
+        ReportKind::PlugOverview,
         ReportKind::ConnectionList,
         ReportKind::DeviceConnections,
         ReportKind::PlcAssignment,
@@ -886,6 +898,10 @@ impl ReportKind {
         ReportKind::BoardOverview,
         ReportKind::AssemblyRatings,
         ReportKind::KnxDevices,
+        ReportKind::SymbolOverview,
+        ReportKind::FormsOverview,
+        ReportKind::FrameOverview,
+        ReportKind::OptionsOverview,
     ];
 
     /// English catalog key of the title.
@@ -948,6 +964,13 @@ impl ReportKind {
             ReportKind::CopperBars => tr_const!("Copper bars"),
             ReportKind::AssemblyRatings => tr_const!("Assembly ratings (IEC 61439)"),
             ReportKind::KnxDevices => tr_const!("KNX devices (individual addresses, bus current)"),
+            ReportKind::DevicePartsList => tr_const!("Parts list (per device)"),
+            ReportKind::PlugOverview => tr_const!("Plug overview"),
+            ReportKind::PartCompanies => tr_const!("Manufacturers and suppliers"),
+            ReportKind::SymbolOverview => tr_const!("Symbol overview"),
+            ReportKind::FormsOverview => tr_const!("Forms documentation"),
+            ReportKind::FrameOverview => tr_const!("Plot frame documentation"),
+            ReportKind::OptionsOverview => tr_const!("Project options overview"),
         }
     }
 
@@ -1016,6 +1039,13 @@ impl ReportKind {
             ReportKind::CopperBars => "copper_bars",
             ReportKind::AssemblyRatings => "assembly_ratings",
             ReportKind::KnxDevices => "knx_devices",
+            ReportKind::DevicePartsList => "device_parts_list",
+            ReportKind::PlugOverview => "plug_overview",
+            ReportKind::PartCompanies => "part_companies",
+            ReportKind::SymbolOverview => "symbol_overview",
+            ReportKind::FormsOverview => "forms_overview",
+            ReportKind::FrameOverview => "frame_overview",
+            ReportKind::OptionsOverview => "options_overview",
         }
     }
 
@@ -3374,6 +3404,10 @@ pub struct TextItem {
     /// have none of their own.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub path_function: bool,
+    /// A report table drawn live in place of the text, which is its title; `width` is that of the table (0:
+    /// [`report_blocks::PlacedReport::WIDTH`]) and `size` the text height of its rows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub table: Option<Box<report_blocks::PlacedReport>>,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -3400,6 +3434,7 @@ impl Default for TextItem {
             background: false,
             link: String::new(),
             path_function: false,
+            table: None,
             extra: Default::default(),
         }
     }

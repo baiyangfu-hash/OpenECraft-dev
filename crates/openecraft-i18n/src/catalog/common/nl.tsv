@@ -20,6 +20,7 @@ Above {} V: no SELV or PELV	Boven {} V: geen SELV of PELV
 Access token	Toegangstoken
 Accessories	Toebehoren
 Accessory	Toebehoren
+Active	Actief
 Actuated	Bediend
 Add	Toevoegen
 Add a PDF of all pages	Een PDF van alle pagina's toevoegen
@@ -59,6 +60,7 @@ Bridge	Brug
 Building	Gebouw
 Building installation	Gebouwinstallatie
 Buildings	Gebouwen
+Built-in	Ingebouwd
 Built-in scheme: copy it to change it.	Ingebouwd schema: kopieer het om het te wijzigen.
 Bundles	Bundels
 Busbar	Stroomrail
@@ -113,6 +115,8 @@ Coding: {}	Codering: {}
 Coil voltage	Spoelspanning
 Collision class	Botsingsklasse
 Colour	Kleur
+Column numbering	Kolomnummering
+Columns	Kolommen
 Comment	Commentaar
 Commercial data	Commerciële gegevens
 Compacting the database…	Database wordt gecomprimeerd…
@@ -183,6 +187,7 @@ Depth	Diepte
 Descending	Aflopend
 Description	Beschrijving
 Description (page macros: default the page description)	Beschrijving (paginamacro's: standaard de paginabeschrijving)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Omschrijving van de gegenereerde pagina's; {report}, {group}, {from}, {to}, {page}, {pages} en kolomnamen tussen accolades worden vervangen; leeg: de titel van het rapport met de groep
 Designation	Benaming
 Device	Apparaat
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Apparaat (PV-generator) waartoe de modules behoren; zijn artikelen tellen ze dan in de stuklijst
@@ -227,6 +232,7 @@ Editor	Bewerker
 Electrical engineering	Elektrotechniek
 Electrical separation	Elektrische scheiding
 Electro-fluid cross reference	Elektro-fluïdum-kruisverwijzingen
+Elements	Elementen
 Email	E-mail
 Emergency stop	Noodstop
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Leeg: de standaard. Stel andere waarden in waar de editie van de norm waartegen de installatie wordt geverifieerd afwijkt.
@@ -271,6 +277,7 @@ Fluid device groups	Vloeistoftechnische apparaatgroepen
 Fluid netlist	Fluïdumnetlijst
 Fluid power	Fluïdtechniek
 Format	Indeling
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Formaat van het project dat zegt of het blok geldt, bijv. project.name = \"Line 1\"; een blok dat niet geldt heeft geen pagina's; leeg: het geldt
 Frame	Kader
 Frequency	Frequentie
 Frequency converter	Frequentieomvormer
@@ -376,6 +383,7 @@ Length counted for what runs along it, in mm (0: as drawn)	Lengte in mm die telt
 Letter-code class	Lettercodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letters A tot en met Z, verdere toegestane codes na | (QA|FC); leeg: de letters van de symbolen
 Level	Niveau
+Library	Bibliotheek
 Library items	Bibliotheekitems
 Lifecycle	Levenscyclus
 Light	Licht
@@ -557,12 +565,15 @@ Off	Uit
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Oudere versies van OpenECraft, ook die van collega's, kunnen het geconverteerde project niet openen.
 On	Aan
 Only rows containing this text	Alleen rijen die deze tekst bevatten
+Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all	Alleen de groepen die aan deze patronen voldoen, bijv. -X* (gescheiden door komma's); leeg: alle
+Only the rows that lead to an item of this page	Alleen de rijen die naar een item van deze pagina leiden
 Only web and e-mail addresses (http, https, mailto) are links	Alleen web- en e-mailadressen (http, https, mailto) zijn links
 Open the dialogs again that were open at exit in the reopened project	De dialoogvensters die bij het afsluiten open waren opnieuw openen in het heropende project
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft wordt zonder garantie geleverd. De berekeningen en controles ondersteunen het ontwerp; een gekwalificeerd persoon moet de resultaten toetsen aan de geldende normen en voorschriften.
 Opening	Opening
 Operating pressure	Werkdruk
+Option	Optie
 Option {}: {} is not one of its choices	Optie {}: {} is geen van de keuzes
 Order number	Bestelnummer
 Orientation	Oriëntatie
@@ -614,6 +625,7 @@ Part number already exists	Artikelnummer bestaat al
 Part number of the luminaire	Artikelnummer van het armatuur
 Part picture	Artikelafbeelding
 Part {}	Artikel {}
+Part {} exists already	Artikel {} bestaat al
 Partition	Scheidingswand
 Parts	Artikelen
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)	Artikelen (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)
@@ -760,12 +772,14 @@ Role	Rol
 Roof	Dak
 Room	Ruimte
 Room (location, e.g. +ROOM1); without: every room	Ruimte (locatie, bijv. +ROOM1); zonder: elke ruimte
+Room for so many rows; more of them are counted below the table	Ruimte voor zoveel rijen; de overige worden onder de tabel geteld
 Rooms	Ruimtes
 Rotation	Draaiing
 Round	Rond
 Route	Routeren
 Routing	Routering
 Routing rules	Routeringsregels
+Rows	Rijen
 Rows of modules (east-west: rows of pairs)	Rijen modules (oost-west: rijen van paren)
 Rule	Regel
 Rule set	Regelset
@@ -887,6 +901,7 @@ The PLC plugin is switched off	De PLC-plugin is uitgeschakeld
 The change could not be made an undo step and was not made	De wijziging kon geen stap voor ongedaan maken worden en is niet uitgevoerd
 The changes are listed as files only: {}	De wijzigingen worden alleen als bestanden vermeld: {}
 The doors shown closed (otherwise they are left out and the inside shows)	De deuren gesloten getoond (anders worden ze weggelaten en is de binnenkant te zien)
+The export profile {} is no scheme of a table	Het exportprofiel {} is geen schema van een tabel
 The first {} of {} rows	De eerste {} van {} rijen
 The freestanding PV array {} stands outside the plot boundary	Het vrijstaande PV-veld {} staat buiten de perceelgrens
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	De verblinding wordt beoordeeld op aangenomen zitplaatsen: op een raster, zittend, kijkend langs beide assen van de ruimte
@@ -896,6 +911,7 @@ The long side of the modules along the rows	De lange zijde van de modules langs 
 The macro needs a name	De macro heeft een naam nodig
 The month is 1 to 12 and the day one of that month	De maand is 1 tot 12 en de dag een dag van die maand
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	De totale breedte en hoogte bemaat (de diepte in een bovenaanzicht; niet in een isometrisch aanzicht)
+The pages of a group take the function and location of its device tag instead of those of the block	De pagina's van een groep krijgen de functie en locatie van hun apparaatcodering in plaats van die van het blok
 The plugin Project management is switched off	De plugin Projectbeheer is uitgeschakeld
 The plugin Sheets is switched off	De plugin Bladen is uitgeschakeld
 The plugin of the lighting calculation is switched off	De plugin van de verlichtingsberekening is uitgeschakeld
@@ -916,6 +932,7 @@ There is a connection symbol at this point already	Op dit punt is al een verbind
 Thermal	Thermisch
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Deze pagina plaatst geen cookies, gebruikt geen tracking en laadt niets van andere servers.
 Time	Tijd
+Title	Titel
 Title block	Titelblok
 Title blocks	Titelblokken
 To	Naar
@@ -956,6 +973,7 @@ Unknown option {}	Onbekende optie {}
 Unknown parameter: {}	Onbekende parameter: {}
 Unknown part: {}	Onbekend artikel: {}
 Unknown property: {}	Onbekende eigenschap: {}
+Unknown report scheme: {}	Onbekend rapportschema: {}
 Unknown report step: {}	Onbekende rapportstap: {}
 Unknown report: {}	Onbekend rapport: {}
 Unknown representation type: {}	Onbekend weergavetype: {}
@@ -965,6 +983,7 @@ Unknown segment: {}	Onbekend segment: {}
 Unknown setting: {}	Onbekende instelling: {}
 Unknown symbol {}	Onbekend symbool {}
 Unknown symbol: {}	Onbekend symbool: {}
+Unknown table: {}	Onbekende tabel: {}
 Unknown view: {}	Onbekende weergave: {}
 Unplaced	Niet geplaatst
 Update	Bijwerken
@@ -994,6 +1013,7 @@ Weather file (EPW)	Weerbestand (EPW)
 Weight	Gewicht
 Why the message is accepted	Waarom de melding is geaccepteerd
 Width	Breedte
+Width (mm)	Breedte (mm)
 Width and height must be greater than 0	Breedte en hoogte moeten groter zijn dan 0
 Window	Raam
 Wire	Draad

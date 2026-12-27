@@ -8,6 +8,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::geom::{p, P, R};
 use crate::index::{Index, Loc};
 use crate::model::*;
+use crate::model::report_blocks::{PlacedReport, RowKind};
 use crate::model::wiring::{WireLabel, WireLabelKind};
 use crate::netlist;
 use crate::panel::{self, Enclosure, Face, ItemKind, PanelItem};
@@ -212,6 +213,7 @@ fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
         PageKind::Document => crate::document::draw(d, &frame, g.and_then(|g| g.document())),
         PageKind::Schematic | PageKind::Overview | PageKind::Graphic => {}
     }
+    draw_placed_reports(d, prj, an, page_i, opts);
     // The items changed since the last revision as the revision style marks them.
     let marks = if opts.hide_revision_marks { Default::default() } else { revision_marks::item_marks(&prj.revision_style(), an, page_i) };
     if marks.is_empty() {
@@ -356,7 +358,7 @@ fn draw_sheet_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): 
         let ink = if opts.selected.contains(&cd.id) { Ink::Selected } else { Ink::Line };
         draw_conn_def(d, page, cd, ink);
     }
-    for t in page.texts.iter().filter(|t| shown(&t.layer)) {
+    for t in page.texts.iter().filter(|t| t.table.is_none() && shown(&t.layer)) {
         d.layer(Some(&t.layer));
         d.item(Some(t.id));
         let styled = graphics::Look::of(prj, &t.layer).text(t);
@@ -2379,17 +2381,21 @@ fn draw_cover(d: &mut dyn Draw, prj: &Project, frame: &crate::frame::PlotFrame, 
 /// Height of the terminal line-up drawing above the table.
 const LINEUP_H: f32 = 58.0;
 
-/// A report page whose report no plugin provides (a plugin that is not loaded) and
-/// that has no frozen table: says so instead of staying empty. `pending`: it is provided and has no table yet.
-fn draw_missing_report(d: &mut dyn Draw, kind: ReportId, frame: &crate::frame::PlotFrame, pending: bool) {
-    let area = frame.area();
-    d.text(p(area.min.x + 7.0, area.min.y + 9.0), &kind.title(), 6.0, Anchor::Left, VAnchor::Middle, Ink::Text);
-    let note = if pending {
+/// Why there is no table of the report. `pending`: it is provided and has no table yet.
+fn missing_report_note(kind: ReportId, pending: bool) -> String {
+    if pending {
         tr("Generating the report").to_string()
     } else {
         tr_fmt!("Report {} is not available: the plugin that provides it is not loaded", kind.as_str())
-    };
-    d.text(area.center(), &note, 3.5, Anchor::Center, VAnchor::Middle, Ink::Text);
+    }
+}
+
+/// A report page whose report no plugin provides (a plugin that is not loaded) and
+/// that has no frozen table: says so instead of staying empty.
+fn draw_missing_report(d: &mut dyn Draw, kind: ReportId, frame: &crate::frame::PlotFrame, pending: bool) {
+    let area = frame.area();
+    d.text(p(area.min.x + 7.0, area.min.y + 9.0), &kind.title(), 6.0, Anchor::Left, VAnchor::Middle, Ink::Text);
+    d.text(area.center(), &missing_report_note(kind, pending), 3.5, Anchor::Center, VAnchor::Middle, Ink::Text);
 }
 
 /// For each of the `lines` [`wrap_cell`] made of `cell`, whether its first and its last
@@ -2457,12 +2463,65 @@ fn cell_runs(rich: &crate::format_lang::Rich, lines: &[String]) -> Option<Vec<Ve
     Some(out)
 }
 
+/// The report tables placed on the page, each in its area.
+fn draw_placed_reports(d: &mut dyn Draw, prj: &Project, an: &Analysis, page_i: usize, opts: &Opts) {
+    let page = &prj.pages[page_i];
+    for t in page.texts.iter().filter(|t| graphics::shown(prj, &t.layer, !opts.screen)) {
+        let Some(placed) = &t.table else { continue };
+        d.layer(Some(&t.layer));
+        d.item(Some(t.id));
+        let [min, _, max, _] = text::corners(t, "", 0.0);
+        if t.background {
+            d.rect(min, max, 0.0, Ink::Paper, true);
+        }
+        let mut table = crate::report_blocks::placed_table(prj, an, page_i, placed);
+        if let Some(table) = &mut table {
+            if !t.text.trim().is_empty() {
+                table.title = text_shown(prj, page_i, t);
+            }
+            table.text_size = t.size;
+            table.lineup.clear();
+            draw_table(d, table, &TableArea { min, max, row_h: PlacedReport::row_height(t.size), placed: true });
+        } else {
+            let note = missing_report_note(placed.report, an.behind);
+            d.text(min + p(1.2, PlacedReport::TITLE_H / 2.0), &note, 3.0, Anchor::Left, VAnchor::Middle, Ink::FrameText);
+            d.rect(min, max, 0.2, Ink::Frame, false);
+        }
+        // The area it takes, to see where it can be picked.
+        if opts.selected.contains(&t.id) {
+            d.rect(min, max, 0.2, Ink::Selected, false);
+        }
+    }
+    d.item(None);
+    d.layer(None);
+}
+
+/// Where a table is drawn.
+struct TableArea {
+    min: P,
+    max: P,
+    /// Height of a row of one line.
+    row_h: f32,
+    /// On a drawing page, not one of its own.
+    placed: bool,
+}
+
 fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &crate::frame::PlotFrame) {
     let area = frame.area();
-    let (x0, x1) = (area.min.x + 7.0, area.max.x - 10.0);
+    let table_top = area.min.y + 19.0 + if t.lineup.is_empty() { 0.0 } else { LINEUP_H };
+    // Rows get lower (and their text smaller) when more of them must fit.
+    let row_h = (5.0f32).min((area.max.y - table_top - 17.0) / t.per_page.max(1) as f32).max(2.0);
+    draw_table(d, t, &TableArea { min: p(area.min.x + 7.0, area.min.y), max: p(area.max.x - 10.0, area.max.y), row_h, placed: false });
+}
+
+#[allow(clippy::too_many_lines)]
+fn draw_table(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, area: &TableArea) {
+    let (x0, x1) = (area.min.x, area.max.x);
     let top = area.min.y;
-    d.text(p(x0, top + 9.0), &t.title, 6.0, Anchor::Left, VAnchor::Middle, Ink::Text);
-    let mut table_top = top + 19.0;
+    // Heights of the title and of the room below the rows.
+    let (title_y, title_size, title_h, foot) = if area.placed { (PlacedReport::TITLE_H / 2.0, 3.5, PlacedReport::TITLE_H, PlacedReport::NOTE_H) } else { (9.0, 6.0, 19.0, 17.0) };
+    d.text(p(x0, top + title_y), &t.title, title_size, Anchor::Left, VAnchor::Middle, Ink::Text);
+    let mut table_top = top + title_h;
     if !t.lineup.is_empty() {
         draw_lineup(d, &t.lineup, p(x0, table_top), x1 - x0);
         table_top += LINEUP_H;
@@ -2476,8 +2535,7 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
     while xs.len() <= t.headers.len() {
         xs.push(x1);
     }
-    // Rows get lower (and their text smaller) when more of them must fit.
-    let row_h = (5.0f32).min((area.max.y - table_top - 17.0) / t.per_page.max(1) as f32).max(2.0);
+    let row_h = area.row_h;
     let size = if t.text_size > 0.0 { t.text_size.min(row_h * 0.8) } else { 2.2 * row_h / 5.0 };
     let mut y = table_top;
     // Headers wrapped at their words (two lines at most) when their column is too narrow.
@@ -2497,6 +2555,8 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
     // A character is about half an em wide (`text_width`), on screen wider; more, so that
     // no line runs into the next column.
     let chars = |i: usize, depth: u8| (((xs[i + 1] - text_x(i, depth) - 0.6) / (size * CELL_LETTER)) as usize).max(2);
+    let mark = |ri: usize| t.marks.get(ri).copied().unwrap_or_default();
+    let is_heading = |ri: usize| mark(ri).kind == RowKind::Heading;
     // Every cell wrapped at its words (at most three lines); rows as high as their
     // highest cell, all of them lower if the page would overflow.
     let depth_of = |ri: usize| t.depth.get(ri).copied().unwrap_or(0);
@@ -2512,12 +2572,13 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
         .rows
         .iter()
         .enumerate()
-        .map(|(ri, row)| (0..t.headers.len()).map(|i| wrap_cell(row.get(i).map(String::as_str).unwrap_or(""), ((chars(i, depth_of(ri)) as f32 / grown(ri, i)) as usize).max(2), 3)).collect())
+        // The text of a heading goes across the table.
+        .map(|(ri, row)| if is_heading(ri) { vec![row.first().cloned().into_iter().collect()] } else { (0..t.headers.len()).map(|i| wrap_cell(row.get(i).map(String::as_str).unwrap_or(""), ((chars(i, depth_of(ri)) as f32 / grown(ri, i)) as usize).max(2), 3)).collect() })
         .collect();
     let line_h = size * text::LINE;
     let heights: Vec<f32> =
         wrapped.iter().enumerate().map(|(ri, cells)| row_h + line_h * (cells.iter().enumerate().map(|(i, c)| c.len().max(1) as f32 * grown(ri, i)).fold(1.0, f32::max) - 1.0)).collect();
-    let room = area.max.y - y - 17.0 - if t.totals.is_empty() { 0.0 } else { row_h };
+    let room = area.max.y - y - foot - if t.totals.is_empty() { 0.0 } else { row_h };
     let scale = (room / heights.iter().sum::<f32>().max(0.01)).min(1.0);
     // Where the texts of column `i` are anchored.
     let anchor = |i: usize, depth: u8| {
@@ -2550,8 +2611,28 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
         }
     };
     let mut tops: Vec<(f32, f32)> = Vec::new();
+    // Rows since the last heading: the shading starts again below it.
+    let mut shaded = 0;
+    // The parts of the page with columns: no column lines through the headings.
+    let mut columns: Vec<(f32, f32)> = vec![(table_top, y)];
     for (ri, lines) in wrapped.iter().enumerate() {
         let h = heights[ri] * scale;
+        if is_heading(ri) {
+            let x = x0 + 1.2 + f32::from(mark(ri).level) * INDENT;
+            let style = TextStyle { bold: true, ..TextStyle::plain(size * 1.1 * scale.max(0.6), Anchor::Left, VAnchor::Middle) };
+            d.rect(p(x0, y), p(x1, y + h), 0.0, Ink::Plate, true);
+            d.styled_text(p(x, y + h / 2.0), lines.first().and_then(|l| l.first()).map(String::as_str).unwrap_or(""), &style, Ink::Text);
+            tops.push((y, h));
+            y += h;
+            d.line(p(x0, y), p(x1, y), 0.2, Ink::Frame, false);
+            columns.push((y, y));
+            shaded = 0;
+            continue;
+        }
+        shaded += 1;
+        if mark(ri).kind == RowKind::Sum {
+            d.line(p(x0, y), p(x1, y), 0.3, Ink::Frame, false);
+        }
         // Every device tag of these columns links to its main function; a row without one
         // links to where it leads as before.
         let mut tags_linked = false;
@@ -2569,13 +2650,16 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
                 None => d.link(p(x0, y), p(x1, y + h), *page),
             }
         }
-        if t.shade_rows && ri % 2 == 1 {
+        if t.shade_rows && shaded % 2 == 0 {
             d.rect(p(x0, y), p(x1, y + h), 0.0, Ink::Plate, true);
         }
         cells(d, lines, y, h, depth_of(ri), matches!(t.targets.get(ri), Some(Some(_))), Some(ri));
         tops.push((y, h));
         y += h;
         d.line(p(x0, y), p(x1, y), 0.1, Ink::Frame, false);
+        if let Some(c) = columns.last_mut() {
+            c.1 = y;
+        }
     }
     if let Some(c) = t.tree {
         draw_tree(d, &t.depth, &tops, xs[c] + 1.2, INDENT, table_top + head_h);
@@ -2585,22 +2669,29 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
         d.line(p(x0, y), p(x1, y), 0.4, Ink::Frame, false);
         cells(d, &totals, y, row_h, 0, false, None);
         y += row_h;
+        if let Some(c) = columns.last_mut() {
+            c.1 = y;
+        }
     }
     for x in &xs {
-        d.line(p(*x, table_top), p(*x, y), 0.15, Ink::Frame, false);
+        for (from, to) in columns.iter().filter(|(from, to)| to > from) {
+            d.line(p(*x, *from), p(*x, *to), 0.15, Ink::Frame, false);
+        }
     }
     d.rect(p(x0, table_top), p(x1, y), 0.3, Ink::Frame, false);
     let note = if t.rows.is_empty() {
         Some(tr("(no entries)").to_string())
     } else if t.continued {
         Some(tr("Continued on the next page").to_string())
+    } else if t.more > 0 && area.placed {
+        Some(tr_fmt!("… {} more rows", t.more))
     } else if t.more > 0 {
         Some(tr_fmt!("… {} more rows: Page properties › Continue on following pages", t.more))
     } else {
         None
     };
     if let Some(note) = note {
-        d.text(p(x0 + 2.0, y + 5.0), &note, 2.5, Anchor::Left, VAnchor::Middle, Ink::FrameText);
+        d.text(p(x0 + 2.0, y + if area.placed { 3.0 } else { 5.0 }), &note, 2.5, Anchor::Left, VAnchor::Middle, Ink::FrameText);
     }
     if !t.source.is_empty() {
         d.text(p(x1, top + 9.0), &tr_fmt!("Output from project {}", t.source), 2.5, Anchor::Right, VAnchor::Middle, Ink::FrameText);
