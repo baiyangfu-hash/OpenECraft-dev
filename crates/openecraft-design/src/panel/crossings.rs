@@ -59,7 +59,7 @@ impl CableClasses {
     pub fn of_cables(prj: &Project, conns: &[Connection], tags: &BTreeSet<&str>) -> CableClasses {
         let mut cores: BTreeMap<&str, Vec<&Connection>> = BTreeMap::new();
         conns.iter().filter(|c| tags.contains(c.cable.as_str())).for_each(|c| cores.entry(c.cable.as_str()).or_default().push(c));
-        let class = |(tag, cores): (&str, Vec<&Connection>)| Some((tag.to_string(), crate::routing3d::class_of_cable(prj, prj.cable(tag)?, &cores)));
+        let class = |(tag, cores): (&str, Vec<&Connection>)| Some((tag.to_string(), super::network::class_of_cable(prj, prj.cable(tag)?, &cores)));
         CableClasses(cores.into_iter().filter_map(class).collect())
     }
 
