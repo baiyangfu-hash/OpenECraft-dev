@@ -214,7 +214,7 @@ pub fn page_json(pg: &Page) -> Value {
         "description": pg.description,
         "kind": kind_name(pg.kind),
         "structure": structure::page_structure(pg),
-        "full_name": structure::page_full_name(pg),
+        "full_name": prj.page_full_name(pg),
         "function": pg.function,
         "installation": pg.installation,
         "location": pg.location,

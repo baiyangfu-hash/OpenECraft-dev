@@ -142,7 +142,7 @@ pub fn tree(prj: &Project, shown: &[usize]) -> Vec<Group> {
     if levels.is_empty() {
         let mut groups: Vec<Group> = Vec::new();
         for &i in shown {
-            let d = page_designation(&prj.pages[i]);
+            let d = prj.page_designation(&prj.pages[i]);
             match groups.iter_mut().find(|g| g.id == d) {
                 Some(g) => g.pages.push(i),
                 None => groups.push(Group { level: None, designation: d.clone(), id: d, pages: vec![i], children: Vec::new() }),

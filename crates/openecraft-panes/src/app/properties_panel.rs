@@ -308,7 +308,7 @@ impl PropertiesState<'_> {
         }
         if sel.is_empty() {
             let pg = &self.session.prj.pages[pi];
-            let page_name = structure::page_full_name(pg);
+            let page_name = prj.page_full_name(pg);
             let page_kind = pg.kind.label();
             let mut description = pg.description.clone();
             let mut open_page_props = false;
@@ -639,7 +639,7 @@ impl PropertiesState<'_> {
             };
             return;
         };
-        let name = structure::page_full_name(&self.session.prj.pages[page]);
+        let name = self.session.prj.page_full_name(&self.session.prj.pages[page]);
         if ui.link(tr_fmt!("Further placement of the function on page {}", name)).on_hover_text(tr("Its label, function text and properties are those of the function; editing them here changes the function.")).clicked() {
             self.asked.jump = Some((page, function));
         }

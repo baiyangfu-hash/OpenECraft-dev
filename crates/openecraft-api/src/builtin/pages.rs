@@ -588,7 +588,7 @@ fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let id = ctx.project().pages[i].id;
     if let Some(name) = a.str("name") {
         let prj = ctx.project();
-        let name = structure::page_name::check(prj, Some(i), name, &structure::page_designation(&prj.pages[i]))?;
+        let name = structure::page_name::check(prj, Some(i), name, &prj.page_designation(&prj.pages[i]))?;
         ctx.set(id, PropRef::PageName, Prop::Text(name))?;
     }
     if let Some(d) = a.str("description") {
@@ -814,7 +814,7 @@ fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if !clashes.is_empty() {
         const SHOWN: usize = 10;
         let prj = ctx.project();
-        let mut pages: Vec<String> = clashes.iter().take(SHOWN).map(|&(i, other)| tr_fmt!("{} as page {}", structure::page_full_name(&prj.pages[i]), structure::page_full_name(&prj.pages[other]))).collect();
+        let mut pages: Vec<String> = clashes.iter().take(SHOWN).map(|&(i, other)| tr_fmt!("{} as page {}", prj.page_full_name(&prj.pages[i]), prj.page_full_name(&prj.pages[other]))).collect();
         if clashes.len() > SHOWN {
             pages.push("…".into());
         }

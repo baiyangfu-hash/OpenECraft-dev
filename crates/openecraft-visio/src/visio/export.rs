@@ -780,7 +780,7 @@ pub fn export_pages_with(prj: &Project, an: &Analysis, sel: &[usize], mode: Outp
         }
 
         let base_name = {
-            let full = structure::page_full_name(page);
+            let full = prj.page_full_name(page);
             if full.trim().is_empty() { format!("Page {}", idx + 1) } else { full }
         };
         let mut name = base_name.clone();

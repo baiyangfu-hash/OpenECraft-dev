@@ -19,7 +19,7 @@ impl Loc {
     /// Complete cross reference, e.g. `/3.4` or `=A1+CAB1&EFS/3.4`.
     pub fn reference(&self, prj: &Project) -> String {
         let page = &prj.pages[self.page];
-        format!("{}{}", structure::page_designation(page), crate::frame::reference(prj, self.page, self.pos))
+        format!("{}{}", prj.page_designation(page), crate::frame::reference(prj, self.page, self.pos))
     }
 
     /// Cross reference as shown on page `from` ([`crate::properties::position_from`]).

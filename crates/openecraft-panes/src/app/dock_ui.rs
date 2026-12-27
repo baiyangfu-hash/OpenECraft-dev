@@ -153,7 +153,7 @@ pub fn page_tabs(session: &Session, env: &TabsEnv<'_>, ui: &mut egui::Ui) -> Tab
                         ui.spacing_mut().item_spacing.x = 2.0;
                         for &id in env.tabs {
                             let Some((i, pg)) = session.prj.pages.iter().enumerate().find(|(_, p)| p.id == id) else { continue };
-                            let name = structure::page_full_name(pg);
+                            let name = prj.page_full_name(pg);
                             let full = if pg.description.is_empty() { name } else { format!("{name}  {}", pg.description) };
                             let label = dock::truncate_label(&full, 28);
                             let read_only = env.limits.read_only(id);

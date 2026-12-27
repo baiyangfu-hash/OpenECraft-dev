@@ -149,7 +149,7 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
                 }
                 for h in &st.hits {
                     ui.weak(kind_title(h.kind));
-                    let page = h.page.map(|p| openecraft_core::structure::page_full_name(&session.prj.pages[p])).unwrap_or_default();
+                    let page = h.page.map(|p| session.prj.page_full_name(&session.prj.pages[p])).unwrap_or_default();
                     ui.label(RichText::new(page).monospace());
                     match (h.page, pane_of(h.kind)) {
                         (Some(p), _) => {
