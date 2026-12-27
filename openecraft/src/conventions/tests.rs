@@ -33,7 +33,7 @@ fn the_storage_folder_module_is_named_only_inside_store() {
 
 /// Plan 3.6: the title blocks are read through the standards of the project (`forms::find`, `forms::names`,
 /// `Project::library_title_block`). Only these files name the field that holds General's own: they edit, count,
-/// convert or store it.
+/// convert or store it, or follow the rename of a property through General and every standard (`schema.rs`).
 const GENERAL_TITLE_BLOCKS: &[&str] = &[
     "crates/openecraft-api/src/builtin/sheets.rs",
     "crates/openecraft-core/src/forms.rs",
@@ -43,6 +43,7 @@ const GENERAL_TITLE_BLOCKS: &[&str] = &[
     "crates/openecraft-epr/src/epr/convert.rs",
     "crates/openecraft-model/src/identity.rs",
     "crates/openecraft-model/src/model/standards.rs",
+    "crates/openecraft-model/src/schema.rs",
     "crates/openecraft-model/src/text_sizes.rs",
     "crates/openecraft-panes/src/app/forms_ui.rs",
 ];
@@ -102,6 +103,8 @@ const GENERAL_NAMED_KINDS: &[&str] = &[
     "crates/openecraft-design/src/interchange.rs",
     "crates/openecraft-model/src/identity.rs",
     "crates/openecraft-model/src/model/standards.rs",
+    // The rename of a property follows General and every standard.
+    "crates/openecraft-model/src/schema.rs",
     "crates/openecraft-panes/src/app/engineering/steps.rs",
 ];
 
@@ -599,7 +602,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // cable (`line::assign`), the core a wire shows is read from the rows (`line::cores_of`, `potentials::row_core`;
     // roadmap 2.29 PR 3b-2)
     ("ops", &["device_boxes", "document", "electrofluid", "engine", "functions", "geom", "graphics", "harness", "letter_codes", "line", "model", "placements", "plc_hw", "properties", "sections", "structure", "symbol_inputs", "symbols", "symlib", "text"]),
-    ("letter_codes", &["issue", "model", "ops", "parts", "structure", "symbols"]),
+    ("letter_codes", &["issue", "model", "ops", "parts", "structure", "symbols", "symlib"]),
     // panel, installation, electrical, inspection, loads, emc: the kind of a placed symbol by its
     // function definition (`functions::kind_of`, `functions::residual_release`, #1065)
     ("panel", &["climate", "electrofluid", "functions", "geom", "harness", "issue", "model", "netlist", "parts", "production", "raster", "shortest", "sizing", "strips", "symbols", "wallscan"]),
@@ -659,7 +662,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("tables", &["electrical", "index", "inspection", "line", "model", "netlist", "ops", "panel", "parts", "plc", "plugs", "potentials", "properties", "schema", "sizing", "strips", "symbols", "wirenum", "xlsx"]),
     ("revision", &["compare", "geom", "graphics", "line", "model", "netlist", "properties", "review", "settings", "structure"]),
     ("review", &["geom", "model", "render", "structure", "symbols", "text"]),
-    ("branch", &["archive", "collab", "compare", "engine", "fsys", "model", "storage", "structure"]),
+    ("branch", &["archive", "collab", "compare", "engine", "fsys", "model", "props", "storage", "structure"]),
     ("compare", &["block_format", "format_lang", "line", "model", "objectid", "options", "panel", "placements", "properties", "revision", "settings", "structure"]),
     ("config", &["macros", "model"]),
     ("macros", &["device_boxes", "geom", "line", "model", "ops", "properties", "symbols", "symlib"]),
@@ -718,7 +721,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("solidcraft", &["zip"]),
     ("integration", &["analysis", "cross_select", "freecad", "interchange", "issue", "kicad", "model", "netlist", "objectid", "panel", "parts", "structure", "wiring"]),
     // 8 project files, sharing, verification
-    ("collab", &["checks", "engine", "error_kind", "inspection", "model", "ops", "options", "placements", "properties", "report_blocks", "review", "routing3d", "structure", "working_sections"]),
+    ("collab", &["checks", "engine", "error_kind", "inspection", "model", "ops", "options", "placements", "properties", "report_blocks", "review", "routing3d", "structure", "symlib", "tables", "working_sections"]),
     ("archive", &["analysis", "document", "error_kind", "ext", "fsys", "model", "pdf", "storage", "zip"]),
     ("storage", &["archive", "document", "error_kind", "format_lang", "fsys", "model", "objectid", "options", "parallel", "phases", "properties", "schema"]),
     ("store", &["archive", "changes", "engine", "error_kind", "fsys", "model", "parallel", "phases", "storage", "uuid", "working_copy", "zip"]),
@@ -729,7 +732,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("share", &["archive", "model", "parts"]),
     ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),
     ("design_spec", &["geom", "model", "ops", "parts", "potentials", "project_templates", "sample", "structure", "symbols", "transfer", "xlsx"]),
-    ("project_templates", &["archive", "config", "formula", "geom", "model", "panel", "parts", "potentials", "sample", "structure", "uuid"]),
+    ("project_templates", &["archive", "config", "formula", "geom", "model", "panel", "parts", "potentials", "sample", "simulation", "structure", "uuid"]),
     ("verify", &["analysis", "issue", "model", "objectid", "options", "placements", "properties", "structure", "symbols"]),
     ("working_copy", &["fsys", "issue", "model", "objectid"]),
     ("sample", &["checks", "electrofluid", "geom", "harness", "installation", "issue", "lighting", "line", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "properties", "ref_drawing", "review", "revision", "sections", "simulation", "sizing", "structure", "symbols", "wirenum"]),
@@ -2041,10 +2044,12 @@ fn the_strip_order_guard_finds_reads_and_rows_only() {
 #[test]
 fn switched_off_content_is_read_by_the_listed_files_alone() {
     const READERS: &[(&str, &str)] = &[
+        ("crates/openecraft-api/src/builtin/devices.rs", "a device of a switched-off symbol is not left over"),
         ("crates/openecraft-api/src/builtin/management.rs", "the commands of the options"),
         ("crates/openecraft-api/src/builtin/pages.rs", "pages of a removed page type"),
         ("crates/openecraft-api/src/builtin/standards.rs", "the arrangement a switched-off symbol names is in use"),
         ("crates/openecraft-api/src/builtin/tables.rs", "the command find, when it is asked for"),
+        ("crates/openecraft-api/src/external.rs", "the report block a plugin names on a page"),
         ("crates/openecraft-canvas/src/editor.rs", "the page shown draws it faint"),
         ("crates/openecraft-core/src/collab.rs", "the locks and the merge of a page cover all it holds"),
         ("crates/openecraft-core/src/collab/section_rights.rs", "the rights on a page cover all it holds"),
@@ -2080,6 +2085,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-model/src/model/page_graphics.rs", "the drawings of all pages"),
         ("crates/openecraft-model/src/model/potentials.rs", "connection classes follow a rename"),
         ("crates/openecraft-model/src/model/region.rs", "the identifiers of all structure boxes"),
+        ("crates/openecraft-model/src/model/report_blocks.rs", "the pages of a report block"),
         ("crates/openecraft-model/src/model/structure_levels.rs", "the levels of all identifiers"),
         ("crates/openecraft-model/src/model/structure_refs.rs", "the rows of all identifiers"),
         ("crates/openecraft-model/src/options.rs", "the filter"),
