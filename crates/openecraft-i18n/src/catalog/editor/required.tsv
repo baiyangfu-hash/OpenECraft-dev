@@ -263,6 +263,7 @@ Add the facing cutout in {}	Gegenüberliegenden Ausschnitt in {} hinzufügen	Ajo
 Add the missing ones	Fehlende hinzufügen	Ajouter ceux qui manquent	Añadir los que faltan
 Add the project {}	Projekt {} hinzufügen	Ajouter le projet {}	Añadir el proyecto {}
 Add to device	Zum Betriebsmittel hinzufügen	Ajouter à l'appareil	Añadir al dispositivo
+Add to project	Zum Projekt hinzufügen	Ajouter au projet	Añadir al proyecto
 Add to the device's parts	Zu den Artikeln des Betriebsmittels hinzufügen	Ajouter aux articles de l'appareil	Añadir a los artículos del dispositivo
 Add to the pre-planning	In die Vorplanung übernehmen	Ajouter à la pré-étude	Añadir a la preplanificación
 Add user	Benutzer hinzufügen	Ajouter un utilisateur	Añadir usuario
@@ -714,6 +715,7 @@ Choose image…	Bild wählen…	Choisir une image…	Elegir imagen…
 Choose on the mounting plate	Auf der Montageplatte wählen	Choisir sur la plaque de montage	Elegir en la placa de montaje
 Choose pages	Seiten wählen	Choisir les pages	Elegir páginas
 Choose the building.	Das Gebäude wählen.	Choisir le bâtiment.	Elija el edificio.
+Choose the folder of the master library	Den Ordner der Stammbibliothek wählen	Choisir le dossier de la bibliothèque maître	Elegir la carpeta de la biblioteca maestra
 Choose the symbol to draw instead	Wählen Sie das Symbol, das stattdessen gezeichnet wird	Choisissez le symbole à dessiner à la place	Elija el símbolo que se dibujará en su lugar
 Choose the symbol to draw instead. A double click replaces at once.	Wählen Sie das Symbol, das stattdessen gezeichnet wird. Ein Doppelklick ersetzt sofort.	Choisissez le symbole à dessiner à la place. Un double-clic remplace aussitôt.	Elija el símbolo que se dibujará en su lugar. Un doble clic lo reemplaza de inmediato.
 Choose the symbol to replace	Wählen Sie das Symbol, das ersetzt wird	Choisissez le symbole à remplacer	Elija el símbolo que se reemplazará
@@ -935,7 +937,6 @@ Conflicts without a side: {}	Konflikte ohne gewählte Seite: {}	Conflits sans c�
 Connect an AI service in the settings first.	Verbinden Sie zuerst in den Einstellungen einen KI-Dienst.	Connectez d'abord un service IA dans les paramètres.	Conecte primero un servicio de IA en los ajustes.
 Connect an AI service…	KI-Dienst verbinden…	Connecter un service IA…	Conectar un servicio de IA…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Verbinden Sie den KI-Dienst Ihrer Wahl: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, ein Modell auf diesem Computer (Ollama, LM Studio) oder einen beliebigen Dienst mit der OpenAI-Schnittstelle.	Connectez le service IA de votre choix : Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, un modèle sur cet ordinateur (Ollama, LM Studio) ou tout service doté de l'interface OpenAI.	Conecte el servicio de IA que prefiera: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, un modelo en este equipo (Ollama, LM Studio) o cualquier servicio con la interfaz de OpenAI.
-Connected devices	Angeschlossene Betriebsmittel	Appareils raccordés	Dispositivos conectados
 Connected to the project server	Mit dem Projektserver verbunden	Connecté au serveur de projets	Conectado al servidor de proyectos
 Connected to:	Verbunden mit:	Relié à :	Conectado a:
 Connected with {} ({}). Waiting for it to let this computer in; the code is {}.	Verbunden mit {} ({}). Warten, bis er diesen Computer zulässt; der Code ist {}.	Connecté à {} ({}). En attente de l'admission de cet ordinateur ; le code est {}.	Conectado con {} ({}). Esperando a que admita este equipo; el código es {}.
@@ -998,6 +999,7 @@ Copies the selected pages of the page list (Ctrl+C there)	Kopiert die ausgewähl
 Copies the selected pages of the page list after them: the copies get free page names and their devices new tags (Ctrl+click and Shift+click select several pages)	Kopiert die ausgewählten Seiten der Seitenliste hinter sie: Die Kopien erhalten freie Seitennamen und ihre Betriebsmittel neue BMK (Strg+Klick und Umschalt+Klick wählen mehrere Seiten)	Copie les pages sélectionnées de la liste des pages après elles : les copies reçoivent des noms de page libres et leurs appareils de nouveaux repères (Ctrl+clic et Maj+clic sélectionnent plusieurs pages)	Copia las páginas seleccionadas de la lista de páginas detrás de ellas: las copias reciben nombres de página libres y sus dispositivos nuevas identificaciones (Ctrl+clic y Mayús+clic seleccionan varias páginas)
 Copies the selected projects into a folder, each stored as its original	Kopiert die ausgewählten Projekte in einen Ordner, jedes so gespeichert wie das Original	Copie les projets sélectionnés dans un dossier, chacun enregistré comme son original	Copia los proyectos seleccionados en una carpeta, cada uno guardado como su original
 Copies the selection for the following I/O points of the card	Kopiert die Auswahl für die folgenden E/A-Punkte der Karte	Copie la sélection pour les points d'E/S suivants de la carte	Copia la selección para los siguientes puntos de E/S de la tarjeta
+Copies the selection for the following entries of the list	Kopiert die Auswahl für die folgenden Einträge der Liste	Copie la sélection pour les entrées suivantes de la liste	Copia la selección para las entradas siguientes de la lista
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopiert die Auswahl der Seite, ohne Auswahl die aktuelle Seite, mit neuen IDs in ein anderes geöffnetes Projekt, gezeichnet im Standard jenes Projekts; die Auswahl kommt auf die im Fenster des anderen Projekts angezeigte Seite (eine Schaltplan-, Übersichts- oder Grafikseite), an dieselbe Stelle wie auf ihrer Seite; eine Seite kann auch aus der Seitenliste auf das Fenster des anderen Projekts gezogen werden. Dazu muss ein zweites Projekt in einem eigenen Fenster geöffnet sein (Ansicht › Programmfenster › Projekt in neuem Fenster öffnen…)	Copie la sélection de la page, ou sans sélection la page courante, dans un autre projet ouvert avec de nouveaux identifiants, dessinée selon le standard de ce projet ; la sélection va sur la page affichée dans la fenêtre de l'autre projet (une page de schéma, de vue d'ensemble ou graphique), à la place qu'elle occupait sur sa page ; une page peut aussi être glissée de la liste des pages sur la fenêtre de l'autre projet. Il faut un second projet dans une fenêtre à part (Affichage › Fenêtres › Ouvrir un projet dans une nouvelle fenêtre…)	Copia la selección de la página, o sin ella la página actual, en otro proyecto abierto con nuevos ID, dibujada en el estándar de ese proyecto; la selección va a la página mostrada en la ventana del otro proyecto (una página de esquema, de vista general o gráfica), en el lugar que ocupaba en su página; una página también puede arrastrarse desde la lista de páginas a la ventana del otro proyecto. Requiere un segundo proyecto en una ventana propia (Ver › Ventanas › Abrir proyecto en una ventana nueva…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopiert die Auswahl mehrfach; Betriebsmittel erhalten neue Kennzeichen, Klemmen neue Nummern.	Copie la sélection plusieurs fois ; les appareils reçoivent de nouveaux repères, les bornes de nouveaux numéros.	Copia la selección varias veces; los dispositivos reciben nuevas identificaciones, los bornes nuevos números.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Kopiert die Symbole der Plugins in die Projektbibliothek, wo das Einfügezentrum sie anbietet; das Projekt zeichnet sie dann ohne die Plugins	Copie les symboles des plugins dans la bibliothèque du projet, où le Centre d'insertion les propose ; le projet les dessine ensuite sans les plugins	Copia los símbolos de los plugins en la biblioteca del proyecto, donde el Centro de inserción los ofrece; el proyecto los dibuja después sin los plugins
@@ -1487,6 +1489,7 @@ Enter a user name and a valid HTTP or HTTPS server address to remember this sign
 Enter a user name: other users see it on your locks.	Geben Sie einen Benutzernamen ein: andere Benutzer sehen ihn an Ihren Sperren.	Saisissez un nom d'utilisateur : les autres utilisateurs le voient sur vos verrous.	Introduzca un nombre de usuario: los demás usuarios lo ven en sus bloqueos.
 Enter coordinates	Koordinaten eingeben	Saisir des coordonnées	Introducir coordenadas
 Enter coordinates…	Koordinaten eingeben…	Saisir des coordonnées…	Introducir coordenadas…
+Entries of a list	Einträge einer Liste	Entrées d'une liste	Entradas de una lista
 Entry	Eintrag	Entrée	Entrada
 Equal centre distances horizontally	Gleiche Mittenabstände waagerecht	Entraxes égaux horizontalement	Distancias iguales entre centros en horizontal
 Equal centre distances vertically	Gleiche Mittenabstände senkrecht	Entraxes égaux verticalement	Distancias iguales entre centros en vertical
@@ -1744,6 +1747,7 @@ Furniture, task areas and observers	Möbel, Bereiche der Sehaufgabe und Beobacht
 Further devices	Weitere Betriebsmittel	Autres appareils	Otros equipos
 Further placement of the function on page {}	Weitere Platzierung der Funktion auf Seite {}	Placement supplémentaire de la fonction à la page {}	Colocación adicional de la función en la página {}
 Further project settings	Weitere Projekteinstellungen	Autres paramètres du projet	Más ajustes del proyecto
+Gallery	Galerie	Galerie	Galería
 Gap	Abstand	Écart	Separación
 Gap between devices	Abstand zwischen Geräten	Écart entre appareils	Separación entre aparatos
 Gap between docked texts	Abstand zwischen angedockten Texten	Écart entre textes ancrés	Espacio entre textos acoplados
@@ -2063,8 +2067,7 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Beschriftung, Funktionstext und Eigenschaften sind die der Funktion; eine Änderung hier ändert die Funktion.	Son libellé, son texte de fonction et ses propriétés sont ceux de la fonction ; les modifier ici modifie la fonction.	Su etiqueta, texto de función y propiedades son los de la función; al cambiarlos aquí se cambia la función.
 Its middle band is half as wide; a wider route is an open area or several routes	Sein Mittelstreifen ist halb so breit; ein breiterer Weg ist ein Antipanikbereich oder mehrere Wege	Sa bande centrale est moitié moins large ; un chemin plus large est une zone antipanique ou plusieurs chemins	Su banda central tiene la mitad de ancho; una ruta más ancha es una zona antipánico o varias rutas
 Its middle in the floor plan of the room	Ihre Mitte im Grundriss des Raums	Son centre dans le plan de la salle	Su centro en la planta de la sala
-Its newer items are offered	Ihre neueren Elemente werden angeboten	Ses éléments plus récents sont proposés	Sus elementos más nuevos se ofrecen
-Its newer items are taken without asking	Ihre neueren Elemente werden ohne Nachfrage übernommen	Ses éléments plus récents sont repris sans demander	Sus elementos más nuevos se toman sin preguntar
+Its newer items are taken without asking when the project is opened; otherwise they are offered	Ihre neueren Elemente werden beim Öffnen des Projekts ohne Nachfrage übernommen; sonst werden sie angeboten	Ses éléments plus récents sont repris sans demander à l'ouverture du projet ; sinon ils sont proposés	Sus elementos más nuevos se toman sin preguntar al abrir el proyecto; si no, se ofrecen
 Its pages and subsections go to the section above	Seine Seiten und Unterabschnitte kommen in den übergeordneten Abschnitt	Ses pages et sous-sections passent dans la section parente	Sus páginas y subsecciones pasan a la sección superior
 Its pages replace the pages taken out	Seine Seiten ersetzen die ausgelagerten Seiten	Ses pages remplacent les pages extraites	Sus páginas sustituyen a las páginas extraídas
 Its wires take their values from the potential or the project default again	Ihre Verbindungen übernehmen ihre Werte wieder vom Potenzial oder der Projektvorgabe	Ses fils reprennent leurs valeurs du potentiel ou de la valeur par défaut du projet	Sus cables vuelven a tomar sus valores del potencial o del valor por defecto del proyecto
@@ -2622,6 +2625,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macros yet. Select items in a schematic and save them as a macro.	Noch keine Makros. Wählen Sie Elemente in einem Schaltplan und speichern Sie sie als Makro.	Aucune macro pour l'instant. Sélectionnez des éléments dans un schéma et enregistrez-les comme macro.	Aún no hay macros. Selecciona elementos en un esquema y guárdalos como macro.
 No modules: plug in PLC cards of the schematic.	Keine Baugruppen: Stecken Sie SPS-Karten des Schaltplans.	Aucun module : insérez des cartes automate du schéma.	No hay módulos: inserte tarjetas PLC del esquema.
 No numbers for	Keine Nummern für	Pas de numéros pour	Sin números para
+No object of this project gives a text for it	Kein Objekt dieses Projekts ergibt dafür einen Text	Aucun objet de ce projet ne donne de texte pour elle	Ningún objeto de este proyecto da un texto para ella
 No other symbol fits the selected symbols	Kein anderes Symbol passt zu den ausgewählten Symbolen	Aucun autre symbole ne convient aux symboles sélectionnés	Ningún otro símbolo se ajusta a los símbolos seleccionados
 No other symbol fits these placements	Kein anderes Symbol passt zu diesen Platzierungen	Aucun autre symbole ne convient à ces placements	Ningún otro símbolo se ajusta a estas colocaciones
 No page looks different	Keine Seite sieht anders aus	Aucune page n'a un aspect différent	Ninguna página se ve distinta
@@ -2735,6 +2739,7 @@ Nothing was committed in {}: open the project to see why	In {} wurde nichts comm
 Number contacts automatically (13/14, 21/22 …)	Kontakte automatisch nummerieren (13/14, 21/22 …)	Numéroter les contacts automatiquement (13/14, 21/22 …)	Numerar los contactos automáticamente (13/14, 21/22 …)
 Number cores	Adern nummerieren	Numéroter les conducteurs	Numerar conductores
 Number devices	Betriebsmittel nummerieren	Numéroter les appareils	Numerar dispositivos
+Number of entries	Anzahl der Einträge	Nombre d'entrées	Número de entradas
 Number of objects	Anzahl der Objekte	Nombre d'objets	Número de objetos
 Number of points	Anzahl der Punkte	Nombre de points	Número de puntos
 Number prefix	Nummernpräfix	Préfixe de numéro	Prefijo de número
@@ -3071,6 +3076,7 @@ Pitch X / Y	Raster X / Y	Pas X / Y	Paso X / Y
 Place a comment on the page	Einen Kommentar auf die Seite setzen	Placer un commentaire sur la page	Colocar un comentario en la página
 Place again at all symbols using it	An allen Symbolen, die es verwenden, neu platzieren	Replacer sur tous les symboles qui l'utilisent	Volver a colocar en todos los símbolos que lo usan
 Place all	Alle platzieren	Tout placer	Colocar todos
+Place all: {}	Alle platzieren: {}	Tout placer : {}	Colocar todo: {}
 Place an enclosure, device or machine location at this node	Schaltschrank, Gerät oder Maschinenort an diesem Knoten platzieren	Placer une armoire, un appareil ou un emplacement de machine sur ce nœud	Colocar un armario, aparato o ubicación de máquina en este nodo
 Place connection definition point	Verbindungsdefinitionspunkt setzen	Placer un point de définition de liaison	Colocar punto de definición de conexión
 Place connection points	Anschlusspunkte setzen	Placer des points de connexion	Colocar puntos de conexión
@@ -3102,6 +3108,7 @@ Placement schemes	Platzierungsschemata	Schémas de placement	Esquemas de colocac
 Placements: {} of {} checked	Platzierungen: {} von {} angehakt	Placements : {} sur {} cochés	Colocaciones: {} de {} marcadas
 Places	Plätze	Emplacements	Posiciones
 Places the devices not placed yet one after the other: a click in the site plan below for each	Platziert die noch nicht platzierten Betriebsmittel nacheinander: ein Klick in den Lageplan unten für jedes	Place les appareils pas encore placés l'un après l'autre : un clic dans le plan de masse ci-dessous pour chacun	Coloca uno tras otro los dispositivos aún no colocados: un clic en el plano de situación de abajo para cada uno
+Places the texts of every entry of the list, one row per entry; texts placed already stay where they are	Platziert die Texte jedes Eintrags der Liste, eine Zeile je Eintrag; bereits platzierte Texte bleiben, wo sie sind	Place les textes de chaque entrée de la liste, une ligne par entrée ; les textes déjà placés restent où ils sont	Coloca los textos de cada entrada de la lista, una fila por entrada; los textos ya colocados se quedan donde están
 Placing symbols	Symbole platzieren	Placer des symboles	Colocar símbolos
 Placing {}	Platzieren: {}	Placement de {}	Colocando {}
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Geräte im Übersichtsschaltplan planen, den Stromlaufplan erzeugen und beide synchron halten	Planifier les appareils dans le schéma unifilaire, générer le schéma développé et garder les deux synchronisés	Planificar los equipos en el esquema unifilar, generar el esquema desarrollado y mantener ambos sincronizados
@@ -3176,6 +3183,7 @@ Preserve junction target paths	Zielpfade des Verbindungsknotens beibehalten	Cons
 Press a key…	Taste drücken…	Appuyez sur une touche…	Pulse una tecla…
 Pressure: {} bar	Druck: {} bar	Pression : {} bar	Presión: {} bar
 Preview	Vorschau	Aperçu	Vista previa
+Preview at {}	Vorschau an {}	Aperçu pour {}	Vista previa en {}
 Preview only. Applying replaces the manual positions of these core labels.	Nur Vorschau. Anwenden ersetzt die manuellen Positionen dieser Adertexte.	Aperçu uniquement. Appliquer remplace les positions manuelles de ces textes de conducteurs.	Solo vista previa. Aplicar sustituye las posiciones manuales de estos textos de conductores.
 Preview: {}	Vorschau: {}	Aperçu : {}	Vista previa: {}
 Previous hash	Vorheriger Hash	Hash précédent	Hash anterior
@@ -3255,6 +3263,7 @@ Property name shown	Eigenschaftsname angezeigt	Nom de la propriété affiché	No
 Property placement	Eigenschaftsplatzierung	Placement des propriétés	Colocación de propiedades
 Property removed with {} values	Eigenschaft mit {} Werten entfernt	Propriété supprimée avec {} valeurs	Propiedad eliminada con {} valores
 Property values no definition explains ({})	Eigenschaftswerte, die keine Definition erklärt ({})	Valeurs de propriétés qu'aucune définition n'explique ({})	Valores de propiedades que ninguna definición explica ({})
+Property {} added	Eigenschaft {} hinzugefügt	Propriété {} ajoutée	Propiedad {} añadida
 Proposal	Vorschlag	Proposition	Propuesta
 Propose to delete it	Zum Löschen vorschlagen	Proposer de le supprimer	Proponer su eliminación
 Proposed	Vorgeschlagen	Proposé	Propuesto
@@ -3755,6 +3764,7 @@ Select a macro.	Wählen Sie ein Makro.	Sélectionnez une macro.	Selecciona una m
 Select a part. Double click adds it to the device.	Wählen Sie einen Artikel. Doppelklick fügt ihn dem Betriebsmittel hinzu.	Sélectionnez un article. Un double-clic l'ajoute à l'appareil.	Selecciona un artículo. Doble clic lo añade al dispositivo.
 Select a part. Double click puts it in place of {}.	Wählen Sie einen Artikel. Doppelklick setzt ihn an die Stelle von {}.	Sélectionnez un article. Un double-clic le met à la place de {}.	Selecciona un artículo. Doble clic lo pone en lugar de {}.
 Select a placement scheme. A scheme places properties beside symbols; symbols using it are updated when it changes.	Platzierungsschema auswählen. Ein Schema platziert Eigenschaften neben Symbolen; Symbole, die es verwenden, werden bei Änderungen aktualisiert.	Sélectionnez un schéma de placement. Un schéma place des propriétés à côté des symboles ; les symboles qui l'utilisent sont mis à jour lorsqu'il change.	Seleccione un esquema de colocación. Un esquema coloca propiedades junto a los símbolos; los símbolos que lo usan se actualizan cuando cambia.
+Select a premade property. It is not part of the project until you add it; then its format can be changed like that of any other.	Wählen Sie eine vorgefertigte Eigenschaft. Sie gehört erst zum Projekt, wenn Sie sie hinzufügen; danach kann ihr Format wie bei jeder anderen geändert werden.	Sélectionnez une propriété prête à l'emploi. Elle ne fait partie du projet qu'une fois ajoutée ; son format peut alors être modifié comme celui de toute autre.	Seleccione una propiedad prediseñada. No forma parte del proyecto hasta que la añada; después su formato se puede cambiar como el de cualquier otra.
 Select a project in the list	Wählen Sie ein Projekt in der Liste	Sélectionnez un projet dans la liste	Seleccione un proyecto de la lista
 Select a report block.	Einen Auswertungsblock wählen.	Sélectionnez un bloc de rapports.	Seleccione un bloque de informes.
 Select a request.	Einen Antrag auswählen.	Sélectionnez une demande.	Seleccione una solicitud.
@@ -4041,6 +4051,7 @@ Standard form of the report	Standardformular der Auswertung	Formulaire standard 
 Standard size	Standardgröße	Taille standard	Tamaño estándar
 Standard symbols	Standardsymbole	Symboles standard	Símbolos estándar
 Standard workspaces	Standard-Arbeitsbereiche	Espaces de travail standard	Espacios de trabajo estándar
+Standard: {}	Norm: {}	Norme : {}	Norma: {}
 Standards of the project, first match first: {}	Normen des Projekts, erster Treffer zuerst: {}	Normes du projet, première correspondance d'abord : {}	Normas del proyecto, la primera coincidencia primero: {}
 Standing	Stehend	Debout	De pie
 Standoff height	Abstandshöhe	Hauteur d'entretoise	Altura del distanciador
@@ -4162,6 +4173,7 @@ Synchronize function texts	Funktionstexte abgleichen	Synchroniser les textes de 
 Synchronize library	Bibliothek abgleichen	Synchroniser la bibliothèque	Sincronizar biblioteca
 Synchronize library…	Bibliothek abgleichen…	Synchroniser la bibliothèque…	Sincronizar biblioteca…
 Synchronize project parts from database	Projektartikel aus der Datenbank synchronisieren	Synchroniser les articles du projet depuis la base	Sincronizar los artículos del proyecto desde la base de datos
+Synchronize with the master library	Mit der Stammbibliothek abgleichen	Synchroniser avec la bibliothèque maître	Sincronizar con la biblioteca maestra
 Synchronizes the library items of the project from its master library or another project folder by their hashes and histories, with the fields each item changes: newer items are taken, older ones kept (desktop only)	Gleicht die Bibliothekselemente des Projekts anhand ihrer Hashes und Historien mit seiner Stammbibliothek oder einem anderen Projektordner ab, mit den Feldern, die jedes Element ändert: neuere Elemente werden übernommen, ältere bleiben (nur Desktop)	Synchronise les éléments de bibliothèque du projet depuis sa bibliothèque maître ou un autre dossier de projet selon leurs empreintes et historiques, avec les champs que chaque élément modifie : les éléments plus récents sont repris, les plus anciens conservés (bureau uniquement)	Sincroniza los elementos de biblioteca del proyecto desde su biblioteca maestra u otra carpeta de proyecto según sus hashes e historiales, con los campos que cambia cada elemento: los elementos más recientes se toman, los más antiguos se conservan (solo escritorio)
 System {}: {} new, {} changed, {} unchanged, {} ambiguous	System {}: {} neu, {} geändert, {} unverändert, {} nicht eindeutig	Système {} : {} nouveaux, {} modifiés, {} inchangés, {} ambigus	Sistema {}: {} nuevos, {} modificados, {} sin cambios, {} ambiguos
 T-connections	T-Verbindungen	Jonctions en T	Uniones en T
@@ -4197,6 +4209,7 @@ Take single-line from the open page	Einpolig aus der offenen Seite übernehmen	R
 Take the acceptance back	Akzeptanz zurücknehmen	Annuler l'acceptation	Deshacer la aceptación
 Take the branch's	Die des Zweigs übernehmen	Prendre ceux de la branche	Tomar los de la rama
 Take the branch's changes into the project as one undo step	Die Änderungen des Zweigs als ein Rückgängig-Schritt ins Projekt übernehmen	Reprendre les modifications de la branche dans le projet en une seule étape d'annulation	Llevar los cambios de la rama al proyecto como un solo paso de deshacer
+Take the master library away (the items stay)	Die Stammbibliothek wegnehmen (die Elemente bleiben)	Retirer la bibliothèque maître (les éléments restent)	Quitar la biblioteca maestra (los elementos se quedan)
 Take the merge back	Merge zurücknehmen	Annuler la fusion	Deshacer la fusión
 Take the panel layout from the open mounting layout	Schaltschrankaufbau aus dem offenen Montageplan übernehmen	Reprendre l'implantation d'armoire de l'implantation ouverte	Tomar el diseño del armario de la distribución de montaje abierta
 Take the room out of the building; it stays where it stands	Raum aus dem Gebäude nehmen; er bleibt, wo er steht	Retirer la pièce du bâtiment ; elle reste où elle est	Sacar la sala del edificio; queda donde está
@@ -4431,6 +4444,8 @@ The macro's own drawing: save the selection or the page as a macro of the same n
 The main project is closed: nothing can be copied into it.	Das Hauptprojekt ist geschlossen: Es kann nichts hineinkopiert werden.	Le projet principal est fermé : rien ne peut y être copié.	El proyecto principal está cerrado: no se puede copiar nada en él.
 The master library could not be read: {}	Die Stammbibliothek konnte nicht gelesen werden: {}	La bibliothèque maître n'a pas pu être lue : {}	No se pudo leer la biblioteca maestra: {}
 The master library has newer library items: check them before you synchronize	Die Stammbibliothek hat neuere Bibliothekselemente: Prüfen Sie sie, bevor Sie abgleichen	La bibliothèque maître a des éléments de bibliothèque plus récents : vérifiez-les avant de synchroniser	La biblioteca maestra tiene elementos de biblioteca más recientes: revíselos antes de sincronizar
+The master library of the standard {} could not be read: {}	Die Stammbibliothek der Norm {} konnte nicht gelesen werden: {}	La bibliothèque maître de la norme {} n'a pas pu être lue : {}	No se pudo leer la biblioteca maestra de la norma {}: {}
+The master library of the standard {} has newer library items: check them before you synchronize	Die Stammbibliothek der Norm {} hat neuere Bibliothekselemente: Prüfen Sie sie, bevor Sie abgleichen	La bibliothèque maître de la norme {} a des éléments de bibliothèque plus récents : vérifiez-les avant de synchroniser	La biblioteca maestra de la norma {} tiene elementos de biblioteca más recientes: revíselos antes de sincronizar
 The merge driver and the hooks of OpenECraft are not registered in this repository on this computer:	Der Merge-Treiber und die Hooks von OpenECraft sind in diesem Repository auf diesem Computer nicht registriert:	Le pilote de fusion et les hooks d'OpenECraft ne sont pas enregistrés dans ce dépôt sur cet ordinateur :	El controlador de fusión y los hooks de OpenECraft no están registrados en este repositorio en este equipo:
 The merge is finished: the branch is at {}	Der Merge ist abgeschlossen: Der Zweig steht auf {}	La fusion est terminée : la branche est à {}	La fusión está terminada: la rama está en {}
 The merge was taken back: the files are as before the pull	Der Merge wurde zurückgenommen: Die Dateien sind wie vor dem Pull	La fusion a été annulée : les fichiers sont comme avant le pull	La fusión se deshizo: los archivos están como antes del pull
@@ -4709,6 +4724,7 @@ This branch does not follow the one at GitHub yet. Push it: nothing is sent then
 This branch: {}	Dieser Zweig: {}	Cette branche : {}	Esta rama: {}
 This cannot be undone.	Das kann nicht rückgängig gemacht werden.	Ceci ne peut pas être annulé.	Esto no se puede deshacer.
 This change would edit the released pages {}.	Diese Änderung würde die freigegebenen Seiten {} ändern.	Cette modification changerait les pages libérées {}.	Este cambio modificaría las páginas liberadas {}.
+This format defines a list of values: edit it on the Text tab.	Dieses Format definiert eine Liste von Werten: Bearbeiten Sie es auf der Registerkarte Text.	Ce format définit une liste de valeurs : modifiez-le dans l'onglet Texte.	Este formato define una lista de valores: edítelo en la pestaña Texto.
 This format is saved when the property is saved in the property database.	Dieses Format wird gespeichert, wenn die Eigenschaft in der Eigenschaftsdatenbank gespeichert wird.	Ce format est enregistré lorsque la propriété est enregistrée dans la base de propriétés.	Este formato se guarda cuando se guarda la propiedad en la base de propiedades.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Dieser Grafiktreiber zeichnet ein Fenster ohne die Titelleiste des Systems gegen den Mauszeiger verschoben: OpenECraft behält sie	Ce pilote graphique dessine une fenêtre sans la barre de titre du système décalée par rapport au pointeur de la souris : OpenECraft la garde	Este controlador gráfico dibuja una ventana sin la barra de título del sistema desplazada respecto al puntero del ratón: OpenECraft la mantiene
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Diese Installation wird von ihrer Paketverwaltung oder von Hand aktualisiert: OpenECraft meldet nur eine neue Version.	Cette installation est mise à jour par son gestionnaire de paquets ou à la main : OpenECraft signale seulement une nouvelle version.	Esta instalación se actualiza con su gestor de paquetes o a mano: OpenECraft solo avisa de una nueva versión.
@@ -5060,6 +5076,8 @@ Workspaces	Arbeitsbereiche	Espaces de travail	Espacios de trabajo
 Workspaces (JSON)	Arbeitsbereiche (JSON)	Espaces de travail (JSON)	Espacios de trabajo (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Arbeitsbereiche für den Schaltplan, den Schaltschrankaufbau, die Verdrahtungs- und Montageassistenten, die Kommentierung und die Vorplanung.	Espaces de travail pour le schéma, l'implantation d'armoire, les assistants de câblage et de montage, la révision et la préplanification.	Espacios de trabajo para el esquema, el diseño del armario, los asistentes de cableado y montaje, la revisión y la preplanificación.
 Workspaces imported: {}	Arbeitsbereiche importiert: {}	Espaces de travail importés : {}	Espacios de trabajo importados: {}
+Would come from {} instead of {} in the whole project	Käme im ganzen Projekt aus {} statt aus {}	Viendrait de {} au lieu de {} dans tout le projet	Vendría de {} en lugar de {} en todo el proyecto
+Would come from {} instead of {} on {}	Käme aus {} statt aus {} auf {}	Viendrait de {} au lieu de {} sur {}	Vendría de {} en lugar de {} en {}
 Wrap width (mm)	Umbruchbreite (mm)	Largeur de retour à la ligne (mm)	Ancho de ajuste (mm)
 Write a GitHub workflow that checks the project on every pull request	Einen GitHub-Workflow schreiben, der das Projekt bei jedem Pull Request prüft	Écrire un workflow GitHub qui vérifie le projet à chaque pull request	Escribir un workflow de GitHub que comprueba el proyecto en cada pull request
 Write cable lengths	Kabellängen schreiben	Écrire les longueurs de câble	Escribir longitudes de cable
@@ -5157,6 +5175,7 @@ e.g. {}	z. B. {}	p. ex. {}	p. ej. {}
 empty	leer	vide	vacía
 failed	fehlgeschlagen	échoué	fallida
 female	Buchse	femelle	hembra
+follow	folgen	suivre	seguir
 for	für	pendant	durante
 found on the search path	im Suchpfad gefunden	trouvé dans le chemin de recherche	encontrado en la ruta de búsqueda
 from the cross-section	aus dem Querschnitt	selon la section	según la sección

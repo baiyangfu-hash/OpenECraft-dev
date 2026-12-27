@@ -270,26 +270,38 @@ impl PropDef {
         }
     }
 
-    /// Value keys of the property: the key itself or `key[1]` … `key[n]`.
+    /// Value keys of the property: the key itself or `key[1]` … `key[n]`; none for a list,
+    /// whose entries depend on the object ([`keys_at`]).
     pub fn value_keys(&self) -> Vec<String> {
-        if self.indices == 0 {
+        if self.is_list() {
+            Vec::new()
+        } else if self.indices == 0 {
             vec![self.key.clone()]
         } else {
             (1..=self.indices).map(|i| format!("{}[{i}]", self.key)).collect()
         }
     }
 
+    /// Whether its format counts something and gives a value for every part of every entry
+    /// (`crate::block_format::lists`).
+    pub fn is_list(&self) -> bool {
+        !self.format.text.is_empty() && crate::format_lang::is_list(&self.format.text)
+    }
+
     /// Name of a value key, e.g. "Supplementary field [3]".
     pub fn title_of(&self, value_key: &str) -> String {
+        if let Some(entry) = value_key.strip_prefix(self.key.as_str()).filter(|_| self.is_list()) {
+            return format!("{} {entry}", self.title()).trim_end().to_string();
+        }
         match split_key(value_key).1 {
             Some(i) => format!("{} [{i}]", self.title()),
             None => self.title(),
         }
     }
 
-    /// The value may be set at `level` (a definition without levels allows all).
+    /// The value may be set at `level` (a definition without levels allows all, a list none).
     pub fn allows(&self, level: OverrideLevel) -> bool {
-        self.override_levels.is_empty() || self.override_levels.iter().any(|l| l == level.key())
+        !self.is_list() && (self.override_levels.is_empty() || self.override_levels.iter().any(|l| l == level.key()))
     }
 
     /// The value can be changed in the editor (stored or written to its model field): not
@@ -317,6 +329,9 @@ impl PropDef {
     pub fn check_limits(&self, v: &str) -> Result<(), String> {
         if v.is_empty() {
             return Ok(());
+        }
+        if self.key == AUTOMATIC_TEXT_FORMAT {
+            crate::block_format::parse(v).map_err(|e| crate::block_format::describe(v, &e))?;
         }
         if let Some(b) = self.bounds {
             // A quantity is compared in SI, as it is stored and as its bounds are given.
@@ -675,11 +690,15 @@ pub fn check_user_key(key: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Splits `key[3]` into `("key", Some(3))`.
+/// Splits `key[3]` into `("key", Some(3))`; the entry of a list (`key[3].part`) has no index.
 pub fn split_key(key: &str) -> (&str, Option<u16>) {
     if let Some(open) = key.strip_suffix(']').and_then(|k| k.rfind('[')) {
         if let Ok(i) = key[open + 1..key.len() - 1].parse::<u16>() {
             return (&key[..open], Some(i));
+        }
+    } else if let Some(open) = key.find('[') {
+        if crate::format_lang::split_entry(&key[open..]).is_some() {
+            return (&key[..open], None);
         }
     }
     (key, None)
@@ -695,8 +714,12 @@ pub fn def<'a>(prj: &'a Project, key: &str) -> Option<&'a PropDef> {
 /// A key with an index that the definition does not have is not a property.
 pub fn valid_key<'a>(prj: &'a Project, key: &str) -> Option<&'a PropDef> {
     let d = def(prj, key)?;
+    if d.is_list() {
+        let list = crate::block_format::lists::list_of(d)?;
+        return crate::block_format::lists::entry_of(d, &list, key).map(|_| d);
+    }
     match split_key(key).1 {
-        None if d.indices == 0 => Some(d),
+        None if d.indices == 0 && key == d.key => Some(d),
         Some(i) if i >= 1 && i <= d.indices => Some(d),
         _ => None,
     }
@@ -731,7 +754,14 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
         if d.indices > 0 {
             return Err(tr_fmt!("{} has several values: a format computes one", d.key));
         }
-        crate::block_format::parse(&format_text).map_err(|e| crate::block_format::describe(&format_text, &e))?;
+        if d.is_list() {
+            crate::block_format::lists::parsed(&format_text).map_err(|e| crate::block_format::describe(&format_text, &e))?;
+            if !matches!(d.ty, DataType::Text | DataType::MultiLine) {
+                return Err(tr_fmt!("{} is a list: its values are texts", d.key));
+            }
+        } else {
+            crate::block_format::parse(&format_text).map_err(|e| crate::block_format::describe(&format_text, &e))?;
+        }
     }
     // The same text keeps the bindings it had; only the names without one are bound.
     // A text that differs (a draft opened before a rename) brings its own bindings: only those
@@ -954,7 +984,7 @@ impl Project {
             pg.values.retain(|k, _| !gone(k));
             pg.symbols.iter_mut().for_each(|s| s.values.retain(|k, _| !gone(k)));
         });
-        self.devices.values_mut().for_each(|d| d.values.retain(|k, _| !gone(k)));
+        self.devices.update(|_, d| d.values.retain(|k, _| !gone(k)));
         self.cables.iter_mut().for_each(|c| c.values.retain(|k, _| !gone(k)));
         moved
     }
@@ -1116,7 +1146,7 @@ pub fn remove_disallowed_values(prj: &mut Project) -> usize {
         prj.whole_pages_mut().for_each(|pg| pg.values.edit(purge));
         prj.each_symbol_mut(&mut |s| s.values.edit(purge));
         prj.whole_pages_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| purge(&mut r.values));
-        prj.devices.values_mut().for_each(|d| purge(&mut d.values));
+        prj.devices.update(|_, d| purge(&mut d.values));
         prj.cables.iter_mut().for_each(|c| purge(&mut c.values));
     }
     found.iter().map(|(.., n)| n).sum()
@@ -1144,7 +1174,7 @@ pub fn undefine(prj: &mut Project, key: &str) -> Result<usize, String> {
     purge(&mut prj.property_db.project_defaults);
     prj.whole_pages_mut().for_each(|pg| pg.values.edit(&mut purge));
     prj.each_symbol_mut(&mut |s| s.values.edit(&mut purge));
-    prj.devices.values_mut().for_each(|d| purge(&mut d.values));
+    prj.devices.update(|_, d| purge(&mut d.values));
     prj.cables.iter_mut().for_each(|c| purge(&mut c.values));
     prj.each_symbol_mut(&mut |s| s.props.retain(|pp| split_key(&pp.key).0 != key));
     Ok(n + hidden)
@@ -1512,6 +1542,8 @@ struct DeviceSymbols {
     by_id: HashMap<u64, (usize, usize)>,
     bound: HashMap<String, Vec<(usize, usize)>>,
     parts: HashMap<String, usize>,
+    /// The interruption points by what they are joined by ([`SymbolInst::interruption_key`]).
+    interruptions: HashMap<String, Vec<(usize, usize)>>,
 }
 
 thread_local! {
@@ -1525,7 +1557,8 @@ pub struct KeptDeviceSymbols<'a> {
     before: Option<DeviceSymbols>,
     /// Kept already when it was made: its drop leaves them.
     again: bool,
-    _project: std::marker::PhantomData<&'a Project>,
+    /// What the lists count is found once too.
+    _lists: crate::block_format::lists::KeptLists<'a>,
 }
 
 impl Drop for KeptDeviceSymbols<'_> {
@@ -1552,7 +1585,7 @@ fn kept_symbols<T>(prj: &Project, read: impl FnOnce(&DeviceSymbols) -> T) -> Opt
 /// Already kept for `prj`, it keeps them as they are.
 pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
     if kept_symbols(prj, |_| ()).is_some() {
-        return KeptDeviceSymbols { before: None, again: true, _project: std::marker::PhantomData };
+        return KeptDeviceSymbols { before: None, again: true, _lists: crate::block_format::lists::keep(prj) };
     }
     let table = prj.symbol_table();
     let mut places: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
@@ -1570,6 +1603,10 @@ pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
             }
         }
     }
+    let mut interruptions: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
+    for (pi, i, key) in all_interruptions(prj) {
+        interruptions.entry(key).or_default().push((pi, i));
+    }
     let mut parts: HashMap<String, usize> = HashMap::new();
     for (i, p) in prj.parts.iter().enumerate() {
         parts.entry(p.number.clone()).or_insert(i);
@@ -1580,8 +1617,8 @@ pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
             !matches!(table.get(&s.sym).map(|d| s.func(&d)), Some(Func::Main { .. }))
         });
     }
-    let kept = DeviceSymbols { project: prj, places, by_id, bound, parts };
-    KeptDeviceSymbols { before: DEVICE_SYMBOLS.with(|k| k.borrow_mut().replace(kept)), again: false, _project: std::marker::PhantomData }
+    let kept = DeviceSymbols { project: prj, places, by_id, bound, parts, interruptions };
+    KeptDeviceSymbols { before: DEVICE_SYMBOLS.with(|k| k.borrow_mut().replace(kept)), again: false, _lists: crate::block_format::lists::keep(prj) }
 }
 
 /// The symbols of a device in the order of the project, without further placements of its functions.
@@ -1592,6 +1629,20 @@ pub fn placed_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<&'a SymbolInst> {
     }
     walked();
     prj.pages.iter().flat_map(|pg| pg.symbols.iter()).filter(|s| s.tag == tag && !s.is_placement()).collect()
+}
+
+fn all_interruptions(prj: &Project) -> impl Iterator<Item = (usize, usize, String)> + '_ {
+    let points = |pg: &crate::model::Page| pg.symbols.iter().enumerate().filter(|(_, s)| !s.label.is_empty() && prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Interruption)).map(|(i, s)| (i, s.interruption_key())).collect::<Vec<_>>();
+    prj.pages.iter().enumerate().filter(|(_, pg)| prj.analysed(pg)).flat_map(move |(pi, pg)| points(pg).into_iter().map(move |(i, key)| (pi, i, key)))
+}
+
+/// The interruption points with a key, the page and the position on it.
+pub(crate) fn interruptions(prj: &Project, key: &str) -> Vec<(usize, usize)> {
+    if let Some(places) = kept_symbols(prj, |k| k.interruptions.get(key).cloned().unwrap_or_default()) {
+        return places;
+    }
+    walked();
+    all_interruptions(prj).filter(|(_, _, k)| k == key).map(|(pi, i, _)| (pi, i)).collect()
 }
 
 /// The symbols of a device with linked PLC channels (page, position on it), further placements included.
@@ -2264,14 +2315,21 @@ fn set_part(prj: &mut Project, obj: &Object, d: &PropDef, value: &str) -> Result
     Ok(())
 }
 
+/// The value keys a definition has at an object: [`PropDef::value_keys`], those of its entries for a list.
+pub fn keys_at(prj: &Project, obj: &Object, d: &PropDef) -> Vec<String> {
+    if d.is_list() { crate::block_format::lists::keys(prj, obj, d) } else { d.value_keys() }
+}
+
 /// Property keys of an object with their definitions: all value keys of the
 /// definitions of its classes (`relevant`: only groups that fit its function
-/// definition; `filled`: only keys with a value).
+/// definition; `filled`: only keys with a value). The entries of a list are only counted:
+/// all parts of those it has are given, also an empty one.
 pub fn keys_of<'a>(prj: &'a Project, obj: &Object, relevant: bool, filled: bool) -> Vec<(String, &'a PropDef)> {
     let classes = obj.classes(prj);
     let groups = function_def(prj, obj).map(|f| f.category.groups());
     let channels=if let Object::Function(id)=obj {function_at(prj,*id).and_then(|(_,s)|prj.symbol(&s.sym)).map(|d|d.plc_channels.len()).unwrap_or(0)} else {0};
     let mut out = Vec::new();
+    let _kept = crate::block_format::lists::keep(prj);
     // A setting of this computer is no property of the project to show or pick.
     for d in all_defs(prj).filter(|d| classes.iter().any(|c| crate::schema::applies(d, *c)) && !(d.setting && crate::settings::machine_only(&d.key))) {
         if relevant && !d.group.is_common() && !(channels>0 && d.group==Group::Plc) && groups.is_some_and(|g| !g.contains(&d.group)) {
@@ -2281,9 +2339,9 @@ pub fn keys_of<'a>(prj: &'a Project, obj: &Object, relevant: bool, filled: bool)
         if matches!(d.key.as_str(), IO_ADDRESS | IO_DESCRIPTION | IO_LOCATION) {
             continue;
         }
-        let keys=if d.key.starts_with("function.plc_") {(1..=channels.min(usize::from(d.indices))).map(|i|format!("{}[{i}]",d.key)).collect()} else {d.value_keys()};
+        let keys=if d.key.starts_with("function.plc_") {(1..=channels.min(usize::from(d.indices))).map(|i|format!("{}[{i}]",d.key)).collect()} else {keys_at(prj,obj,d)};
         for k in keys {
-            if !filled || !get(prj, obj, &k).is_empty() {
+            if !filled || d.is_list() || !get(prj, obj, &k).is_empty() {
                 out.push((k, d));
             }
         }
@@ -2296,6 +2354,31 @@ pub fn keys_of<'a>(prj: &'a Project, obj: &Object, relevant: bool, filled: bool)
 pub fn undefined_values(prj: &Project, obj: &Object) -> Vec<(String, String)> {
     let obj = &*data_object(prj, obj, "");
     values(prj, obj).map(|v| v.entries().into_iter().filter(|(k, _)| valid_key(prj, k).is_none()).collect()).unwrap_or_default()
+}
+
+/// Enters the automatic function text of the functions `ids` (all of the project without any) that have none of their
+/// own as their function text, where it can be computed and their page can be changed. Returns those changed. One of
+/// `ids` without a text on a released page is refused.
+pub fn enter_automatic_texts(prj: &mut Project, ids: &[u64]) -> Result<Vec<u64>, String> {
+    let asked = |s: &SymbolInst| ids.contains(&s.id) && prj.function_of(s).function_text.trim().is_empty();
+    let released: Vec<u64> = prj.pages.iter().filter(|pg| pg.locked && pg.symbols.iter().any(asked)).map(|pg| pg.id).collect();
+    if !released.is_empty() {
+        return Err(crate::model::released::Refusal::of(prj, released).refuse());
+    }
+    let texts: Vec<(u64, String)> = {
+        let _kept = keep_device_symbols(prj);
+        let functions = prj.pages.iter().filter(|pg| pg.is_editable()).flat_map(|pg| pg.symbols.iter()).filter(|s| !s.is_placement() && prj.function_of(s).function_text.trim().is_empty() && (ids.is_empty() || ids.contains(&s.id)));
+        functions
+            .filter(|s| prj.symbol(&s.sym).is_some_and(|d| s.func(&d).has_tag()))
+            .filter(|s| automatic_text_error(prj, &Object::Function(s.id)).is_none())
+            .map(|s| (s.id, get(prj, &Object::Function(s.id), AUTOMATIC_TEXT)))
+            .filter(|(_, t)| !t.trim().is_empty())
+            .collect()
+    };
+    for (id, text) in &texts {
+        set(prj, &Object::Function(*id), "function.function_text", text)?;
+    }
+    Ok(texts.into_iter().map(|(id, _)| id).collect())
 }
 
 /// Copies all stored values of one object to others (of the same kind).
@@ -2370,6 +2453,38 @@ type ReferenceText = fn(&Project, usize, &SymbolInst, &str) -> String;
 /// `device.shown_function_text` read.
 pub fn shown_function_text<'a>(prj: &'a Project, page: usize, s: &'a SymbolInst) -> &'a str {
     crate::text::function_text(prj, page, s)
+}
+
+/// The function text of a function that need not be entered: the one entered, else what its format gives.
+pub const AUTOMATIC_TEXT: &str = "function.automatic_text";
+/// The format of [`AUTOMATIC_TEXT`], set for the project, a function definition or one function; without one it is the
+/// path function text of the column.
+pub const AUTOMATIC_TEXT_FORMAT: &str = "function.automatic_text_format";
+
+fn automatic_text(prj: &Project, page: usize, s: &SymbolInst, id: u64) -> String {
+    let own = &prj.function_of(s).function_text;
+    if !own.trim().is_empty() {
+        return own.clone();
+    }
+    let obj = Object::Function(id);
+    let format = get(prj, &obj, AUTOMATIC_TEXT_FORMAT);
+    if format.trim().is_empty() {
+        return shown_function_text(prj, page, s).to_owned();
+    }
+    let d = PropDef { key: AUTOMATIC_TEXT.into(), format: FormatDef { text: format, ..Default::default() }, ..Default::default() };
+    crate::block_format::stored_text(&d, &crate::block_format::compute(prj, &obj, &d, AUTOMATIC_TEXT).value)
+}
+
+/// Why the automatic function text of a function cannot be computed.
+pub fn automatic_text_error(prj: &Project, obj: &Object) -> Option<String> {
+    let Object::Function(id) = obj else { return None };
+    let (_, s) = find_symbol(prj, *id)?;
+    let format = get(prj, obj, AUTOMATIC_TEXT_FORMAT);
+    if !prj.function_of(s).function_text.trim().is_empty() || format.trim().is_empty() {
+        return None;
+    }
+    let d = PropDef { key: AUTOMATIC_TEXT.into(), format: FormatDef { text: format, ..Default::default() }, ..Default::default() };
+    crate::block_format::text_of(&d, &crate::block_format::compute(prj, obj, &d, AUTOMATIC_TEXT).value).err()
 }
 
 /// The value of a property that needs the device index of the netlist layer above the model, which installs it
@@ -2565,6 +2680,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "terminal.number" => prj.terminal_key(f),
                 "function.label" | "plc.address" => f.label.clone(),
                 "function.function_text" => f.function_text.clone(),
+                AUTOMATIC_TEXT => automatic_text(prj, pi, s, *id),
                 "function.part_index" => match selected_part_number(prj, s) {
                     Some(number) => prj.devices.get(&s.tag).and_then(|d| d.parts.iter().position(|p| p.number == number)).map(|i| (i+1).to_string()).unwrap_or_else(|| "1".into()),
                     None if f.values.contains_key("function.part_number") => "0".into(),
@@ -2575,6 +2691,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "function.symbol" => sd.map(|d| tr(d.name).to_string()).unwrap_or_default(),
                 "function.symbol_key" => s.sym.clone(),
                 "function.position" => position(prj, pi, s),
+                "function.short_position" => short_position(prj, pi, s),
                 "function.page" => prj.pages[pi].name.clone(),
                 _ if key == CROSS_REFERENCES || io_point(key).is_some() => REFERENCE_TEXT.get().map(|f| f(prj, pi, s, key)).unwrap_or_default(),
                 "function.definition" => functions::of_symbol(prj, s).map(|f| f.title()).unwrap_or_default(),
@@ -2684,6 +2801,54 @@ fn listed_functions<'a>(prj: &Project, symbols: &[(usize, &'a SymbolInst)]) -> V
         a.0.cmp(&b.0).then_with(|| if a.0 == 2 { by_place(place(a), place(b)) } else { std::cmp::Ordering::Equal })
     });
     v
+}
+
+thread_local! {
+    /// The page a text is drawn on ([`seen_from`]).
+    static SEEN_FROM: std::cell::Cell<Option<(*const Project, usize)>> = const { std::cell::Cell::new(None) };
+}
+
+/// A page texts are drawn on while it lives ([`seen_from`]).
+#[must_use]
+pub struct SeenFrom(Option<(*const Project, usize)>);
+
+impl Drop for SeenFrom {
+    fn drop(&mut self) {
+        SEEN_FROM.with(|p| p.set(self.0));
+    }
+}
+
+/// Until the result is dropped, the values read of `prj` are shown on this page: `function.short_position` leaves out
+/// what the page has in common with the function.
+pub(crate) fn seen_from(prj: &Project, page: usize) -> SeenFrom {
+    SeenFrom(SEEN_FROM.with(|p| p.replace(Some((prj, page)))))
+}
+
+/// The place `pos` of the page `page` as a cross reference shows it on page `from` (without column outside the plot
+/// frame): the designation is left out if both pages have the same; with [`XrefPage::LocalInSection`] the page is named
+/// by its number within the section if both pages are in the same section and no page has that number as its full name
+/// (a top-level page `19` beside `1.4.19`).
+pub fn position_from(prj: &Project, page: usize, pos: crate::geom::P, from: usize) -> String {
+    use crate::model::{XrefPage, XrefStructure};
+    let (there, here) = (&prj.pages[page], &prj.pages[from]);
+    let full = match prj.xref.structure {
+        XrefStructure::Always => true,
+        XrefStructure::Never => false,
+        XrefStructure::Different => crate::structure::page_designation(there) != crate::structure::page_designation(here),
+    };
+    let local = (prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, page) == crate::sections::of_page(prj, from))
+        .then(|| crate::sections::local_name(prj, page))
+        .filter(|n| !prj.pages.iter().any(|p| p.name == *n));
+    let reference = crate::frame::cross_reference_named(prj, page, local.unwrap_or(there.name.as_str()), pos);
+    if full { format!("{}{reference}", crate::structure::page_designation(there)) } else { reference }
+}
+
+/// The position of a function as a cross reference on the page it is shown on; in full where there is none, as in a report.
+fn short_position(prj: &Project, page: usize, s: &SymbolInst) -> String {
+    match SEEN_FROM.with(std::cell::Cell::get).filter(|(p, from)| std::ptr::eq(*p, prj) && *from < prj.pages.len()) {
+        Some((_, from)) => position_from(prj, page, s.pos, from),
+        None => position(prj, page, s),
+    }
 }
 
 fn position(prj: &Project, page_i: usize, s: &SymbolInst) -> String {

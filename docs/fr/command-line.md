@@ -309,7 +309,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   format de fichier 9, que les versions plus anciennes refusent.
 - Un **dossier de projet** `Name.oecproj` conserve le projet sous forme de fichiers lisibles :
   le fichier `Name.oecproj` (nom, format de fichier, ID du projet, normes), `project.json`
-  et les dossiers `pages`, `data`, `documents`, `models` et `library` (un fichier par article, symbole, cartouche, cadre, schéma de rapport, macro, disposition de propriétés, définition de fonction, définition de propriété, table de remplacement globale, modèle de page, calque, formulaire de rapport, jeu de règles, schéma de repérage et définition de rapport, et un pour la table de styles de tracé et un pour le dictionnaire, dans `library/general/<kind>/` ; un article dans le dossier de son préfixe de fabricant, nommé d'après sa référence, `library/general/part/SIE/3RT2015-1BB41.json`). Indiquez un
+  et les dossiers `pages`, `data`, `documents`, `models` et `library` (un fichier par article, symbole, cartouche, cadre, schéma de rapport, macro, disposition de propriétés, définition de fonction, définition de propriété, table de remplacement globale, modèle de page, calque, formulaire de rapport, jeu de règles, schéma de repérage et définition de rapport, et un pour la table de styles de tracé et un pour le dictionnaire, dans `library/general/<kind>/` ; un article dans le dossier de son préfixe de fabricant, nommé d'après sa référence, `library/general/part/SIE/3RT2015-1BB41.json` ; les éléments d'une autre norme du projet, chacun avec son propre ID, dans `library/<norme>/<kind>/` (le fichier `.oecproj` nomme les normes ; le dossier d'une norme qu'il ne nomme pas est conservé, signalé et non lu, et `apply_library_files` le reprend)). Indiquez un
   fichier `.oecproj` comme `--project` ou `path` : chaque commande qui modifie le projet
   écrit aussitôt les fichiers modifiés, il n'y a donc rien à enregistrer.
   `convert_project --format oecproj` en écrit un, `--format oecz` l'emballe avec ses
@@ -393,6 +393,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   ces types. Tout texte du projet qui mentionne un élément le conserve, de même qu'une
   révision (`kept_for_revisions`). Les éléments utilisés à la main, comme les modèles de page,
   les macros 3D et les scripts, restent et sont nommés (`not_judged`).
+  `collect_referenced_files` liste les fichiers que des liens de textes, de propriétés
+  et d'articles nomment par un chemin, avec leur taille ; `--dry_run false` reprend ceux du dossier de projet dans le
+  projet, afin que les archives, sauvegardes et copies les contiennent, et change les liens en `document:<name>` en une
+  seule étape d'annulation. Un fichier hors du dossier de projet, sur un autre ordinateur ou de plus de 20 Mo n'est
+  repris que si `--files "<path>;<path>"` le nomme. Les originaux restent. `list_referenced_files` liste ce que contient
+  le projet, `export_collected_file --name manual.pdf --path out.pdf` réécrit un fichier sur le disque, et
+  `remove_collected_file` supprime un fichier qu'aucun lien ne nomme plus.
   `reorganize_project` garde une copie du dossier de projet à côté
   (`<folder>.reorganized-<date>.bak`), réécrit chaque fichier dans l'organisation et le
   format actuels, supprime les fichiers des pages et enregistrements que le projet n'a plus
