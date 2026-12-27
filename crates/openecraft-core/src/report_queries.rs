@@ -576,6 +576,12 @@ impl ReportDb {
         self.1.lock().ok()?.get(&id).cloned()
     }
 
+    pub(crate) fn forget_last(&self) {
+        if let Ok(mut last) = self.1.lock() {
+            last.clear();
+        }
+    }
+
     pub(crate) fn keep_last(&self, id: ReportId, table: &Arc<Table>) {
         if let Ok(mut last) = self.1.lock() {
             last.insert(id, table.clone());
