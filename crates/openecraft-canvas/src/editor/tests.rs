@@ -4515,6 +4515,7 @@ fn functions_placed_in_sequence_follow_each_other_and_a_drop_between_leaves_them
     assert_eq!(found, want);
 }
 
+#[test]
 fn spikes_on_an_outline_do_not_fill_its_notch() {
     // A HATCH drawn over points of the grid, which are spikes of 0.005 mm on its boundary.
     let pts = [(298.0, 179.0), (270.0, 139.0), (270.005, 139.0), (270.0, 139.0), (302.0, 111.0), (302.0, 111.005), (302.0, 111.0), (302.005, 111.0), (302.0, 111.0), (302.0, 110.995), (302.0, 111.0), (246.0, 67.0), (350.0, 87.0), (349.995, 87.0), (350.0, 87.0), (298.0, 179.0), (298.0, 178.995)].map(|(x, y)| p(x, -y));
