@@ -449,6 +449,7 @@ Name of the copy	Název kopie
 Name of the plot, e.g. the cadastral parcel	Název pozemku, např. katastrální parcela
 Name of the point, e.g. a survey point	Název bodu, např. geodetický bod
 Name of the template	Název šablony
+Name of the title block	Název rohového razítka
 Net	Síť
 Never	Nikdy
 New group	Nová skupina
@@ -533,6 +534,7 @@ Not passed	Nevyhovuje
 Not rated	Nehodnoceno
 Not signed	Nepodepsáno
 Not tested	Nezkoušeno
+Not verified	Neověřeno
 Note	Poznámka
 Notes	Poznámky
 Number	Číslo
@@ -574,6 +576,7 @@ PLC address {} used on several cards: {}	Adresa PLC {} použita na více kartác
 PLC address {} used {} times on card {}	Adresa PLC {} použita {}krát na kartě {}
 PLC card	Karta PLC
 PLC channels	Kanály PLC
+PLC modules of the station	Moduly PLC stanice
 PV array	FV pole
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Balicí jednotka
@@ -766,6 +769,7 @@ Saved catalog {}	Katalog {} uložen
 Saved user {}	Uživatel {} uložen
 Saved {}	Uloženo: {}
 Scale	Měřítko
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Měřítko výkresu: 20 pro výkres 1:20, jehož popisové pole je nakresleno 20krát větší (výchozí: 1)
 Scenarios	Scénáře
 Schematic	Schéma
 Screw	Šroub
