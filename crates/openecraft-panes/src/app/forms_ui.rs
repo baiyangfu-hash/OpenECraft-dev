@@ -714,12 +714,7 @@ pub fn item_properties(ui: &mut egui::Ui, fu: &mut FormsUi, items: &mut Vec<Form
             ui.end_row();
         }
         FormItem::Area { pts, holes, color, .. } => {
-            let first = pts.iter().copied().reduce(|a, b| p(a.x.min(b.x), a.y.min(b.y))).unwrap_or_default();
-            let mut to = first;
-            if pt(ui, tr("Corner"), &mut to) {
-                pts.iter_mut().chain(holes.iter_mut().flatten()).for_each(|q| *q = *q + (to - first));
-                changed = true;
-            }
+            changed |= move_area(pts, holes, |corner| pt(ui, tr("Corner"), corner));
             changed |= color_row(ui, color);
         }
         FormItem::Qr { a, size, text, .. } => {
@@ -818,6 +813,17 @@ pub fn item_properties(ui: &mut egui::Ui, fu: &mut FormsUi, items: &mut Vec<Form
         edit.clicked(true, "delete_form_element");
     }
     edit
+}
+
+/// Moves an area with its holes by its upper left corner, which `edit` changes; gives whether it did.
+fn move_area(pts: &mut [P], holes: &mut [Vec<P>], edit: impl FnOnce(&mut P) -> bool) -> bool {
+    let first = pts.iter().copied().reduce(|a, b| p(a.x.min(b.x), a.y.min(b.y))).unwrap_or_default();
+    let mut to = first;
+    let moved = edit(&mut to);
+    if moved {
+        pts.iter_mut().chain(holes.iter_mut().flatten()).for_each(|q| *q = *q + (to - first));
+    }
+    moved
 }
 
 /// Own colour of an element instead of the frame or text colour; gives whether it changed.
