@@ -33,7 +33,7 @@ thread_local! {
 }
 
 /// The entry chosen in the menu of a row: its place among the entries of the same name, and the pass it was chosen in.
-#[derive(Clone)]
+#[derive(Clone, Default)]
 struct Pressed {
     label: String,
     nth: usize,
@@ -70,7 +70,7 @@ fn open(ui: &Ui, id: Id) -> Row {
 /// A row begins at the cursor of `ui`: before its first cell in a grid, before its `ui.horizontal` elsewhere. `id` names
 /// what the row shows (the ID of the object, not its place), once in the pane.
 pub fn begin(ui: &Ui, id: impl std::hash::Hash + std::fmt::Debug) -> Row {
-    let mut row = open(ui, Id::unique(("row_menu", ui.id(), id)));
+    let mut row = open(ui, Id::unique(("row_menu", ui.scope_id(), id)));
     // Below the buttons of the row, where it was drawn last; no stop of the Tab key.
     let place = row.id.with("place");
     if let Some(rect) = ui.data(|d| d.get_temp::<Rect>(place)) {

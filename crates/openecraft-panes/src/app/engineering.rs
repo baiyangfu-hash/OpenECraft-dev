@@ -313,6 +313,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     });
                 }
                 ui.add_space(6.0);
+                let menu = row_menu::actions(ui, "macros");
                 ui.horizontal_wrapped(|ui| {
                     let label = if m.kind == MacroKind::Page { tr("➕ Insert as new page") } else { tr("➕ Insert (click into the page)") };
                     if ui.button(label).offered(label).clicked() {
@@ -322,6 +323,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         delete = Some(i);
                     }
                 });
+                menu.end_actions(ui.ctx());
             });
         });
     });
