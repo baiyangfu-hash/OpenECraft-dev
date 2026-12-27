@@ -4556,7 +4556,7 @@ struct Pages(std::sync::Arc<std::sync::atomic::AtomicUsize>);
 
 impl openecraft_api::Plugin for Pages {
     fn info(&self) -> openecraft_api::Info {
-        openecraft_api::Info { id: "pages".into(), name: "Pages".into(), version: "1".into(), description: "".into() }
+        openecraft_api::Info { id: "drawn_shapes".into(), name: "Drawn shapes".into(), version: "1".into(), description: "".into() }
     }
     fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
         use openecraft_core::report_queries::Area;
@@ -4579,7 +4579,7 @@ fn a_reopened_project_asks_a_sandboxed_plugin_nothing_after_an_edited_session() 
     use std::sync::atomic::Ordering;
     let runs = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let mut plugins = Plugins::new(Vec::<String>::new());
-    plugins.add(&Pages(runs.clone()), openecraft_api::Origin::External("pages".into())).unwrap();
+    plugins.add(&Pages(runs.clone()), openecraft_api::Origin::External("drawn_shapes".into())).unwrap();
     let (dir, manifest) = project_folder("results-content");
     let ran = || runs.swap(0, Ordering::Relaxed);
     let found = |s: &Session| s.analysis.issues.iter().find(|i| i.check == "drawn_shapes").unwrap().message().to_string();
