@@ -3987,3 +3987,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Rör- / slanglista
 🔎 Data portal	🔎 Dataportal
 🗄 Parts database	🗄 Artikeldatabas
+Placing {} devices in a row	Placerar {} apparater i rad
+Place {} devices in a row	Placera {} apparater i rad
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Placerar alla apparater i listan på en gång, var och en bredvid den föregående. Ctrl+klick eller Skift+klick i listan väljer några av dem.
+Devices placed: {}	Placerade apparater: {}
+Devices placed: {}, no room here for {}	Placerade apparater: {}, ingen plats här för {}
+To the right	Åt höger
+To the left	Åt vänster
+Downwards	Nedåt
+Upwards	Uppåt
+An enclosure named {} already exists	Ett skåp med namnet {} finns redan

@@ -711,3 +711,46 @@ fn terminals_lose_their_power_once_and_a_device_is_placed_once() {
         run(&mut s, "place_panel_device", json!({ "enclosure": "+CAB8", "tag": "", "width": 40, "height": 50, "x": x })).unwrap();
     }
 }
+
+#[test]
+fn a_cabinet_is_built_by_commands_and_renamed() {
+    let mut s = demo();
+    run(&mut s, "add_enclosure", json!({ "name": "+NEW1", "width": 600, "height": 800, "depth": 250 })).unwrap();
+    let rail = run(&mut s, "place_mounting_profile", json!({ "enclosure": "+NEW1", "kind": "rail", "x": 50, "y": 200, "length": 400 })).unwrap();
+    assert_eq!((&rail["kind"], &rail["part"], &rail["w"], &rail["h"]), (&json!("rail"), &json!(panel::RAIL_PART), &json!(400.0), &json!(35.0)));
+    let duct = run(&mut s, "place_mounting_profile", json!({ "enclosure": "+NEW1", "kind": "duct", "x": 10, "y": 50, "length": 600, "vertical": true })).unwrap();
+    assert_eq!((&duct["x"], &duct["y"], &duct["h"]), (&json!(10.0), &json!(50.0), &json!(600.0)));
+    let before = s.project().unwrap().to_json();
+    // A duct is no rail, a piece shorter than wide would lie across, and an unknown part.
+    for args in [json!({ "kind": "rail", "part": panel::DUCT_PART, "length": 400 }), json!({ "kind": "duct", "length": 30 }), json!({ "kind": "rail", "part": "NO.SUCH", "length": 400 }), json!({ "kind": "pipe", "length": 400 })] {
+        let mut args = args;
+        args["enclosure"] = json!("+NEW1");
+        assert!(run(&mut s, "place_mounting_profile", args.clone()).is_err(), "{args}");
+    }
+    assert_eq!(s.project().unwrap().to_json(), before);
+
+    // The devices of the demo move over in a row.
+    let tags: Vec<String> = s.project().unwrap().layout.enclosures[0].items.iter().filter(|i| i.kind == panel::ItemKind::Device && i.face == Face::Plate && i.terminal.is_empty()).map(|i| i.tag.clone()).take(3).collect();
+    assert!(tags.len() == 3);
+    let out = run(&mut s, "place_devices_in_row", json!({ "enclosure": "+NEW1", "tags": tags, "x": 60, "y": 180, "distance": 5 })).unwrap();
+    let items = out["items"].as_array().unwrap();
+    assert_eq!((items.len(), &out["left"]), (3, &json!([])));
+    for pair in items.windows(2) {
+        let (a, b) = (&pair[0], &pair[1]);
+        assert!((b["x"].as_f64().unwrap() - a["x"].as_f64().unwrap() - a["w"].as_f64().unwrap() - 5.0).abs() < 0.01, "{a} {b}");
+        assert_eq!(b["mounted_on"], rail["id"]);
+    }
+    assert!(run(&mut s, "place_devices_in_row", json!({ "enclosure": "+NEW1", "tags": ["-NONE9"] })).is_err());
+    assert!(run(&mut s, "place_devices_in_row", json!({ "enclosure": "+NEW1", "tags": tags, "direction": "inwards" })).is_err());
+
+    // Its layout page follows the new name.
+    let prj = s.project_mut().unwrap();
+    let (id, page) = (prj.layout.enclosures.iter().find(|e| e.name == "+NEW1").unwrap().id, prj.new_id());
+    prj.pages.push(openecraft_core::model::Page::new(page, "L9", "Mounting layout +NEW1", openecraft_core::model::PageKind::Mounting(id)));
+    let taken = prj.layout.enclosures[0].name.clone();
+    assert!(run(&mut s, "rename_enclosure", json!({ "enclosure": "+NEW1", "new_name": taken })).is_err());
+    assert!(run(&mut s, "rename_enclosure", json!({ "enclosure": "+NEW1", "new_name": " " })).is_err());
+    let out = run(&mut s, "rename_enclosure", json!({ "enclosure": "+NEW1", "new_name": "+CAB9" })).unwrap();
+    assert_eq!(out, json!({ "enclosure": "+CAB9", "pages": ["L9"] }));
+    assert_eq!(s.project().unwrap().pages.last().unwrap().description, "Mounting layout +CAB9");
+}

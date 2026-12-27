@@ -3986,3 +3986,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Перелік труб / шлангів
 🔎 Data portal	🔎 Портал даних
 🗄 Parts database	🗄 База даних виробів
+Placing {} devices in a row	Розміщення {} пристроїв у ряд
+Place {} devices in a row	Розмістити {} пристроїв у ряд
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Розміщує одразу всі пристрої списку, кожен поруч із попереднім. Ctrl+клацання або Shift+клацання у списку вибирає деякі з них.
+Devices placed: {}	Розміщено пристроїв: {}
+Devices placed: {}, no room here for {}	Розміщено пристроїв: {}, тут немає місця для {}
+To the right	Праворуч
+To the left	Ліворуч
+Downwards	Вниз
+Upwards	Вгору
+An enclosure named {} already exists	Шафа з назвою {} уже існує

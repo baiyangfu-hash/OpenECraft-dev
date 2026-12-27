@@ -3987,3 +3987,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Seznam trubek / potrubí
 🔎 Data portal	🔎 Datový portál
 🗄 Parts database	🗄 Databáze artiklů
+Placing {} devices in a row	Umísťování {} přístrojů v řadě
+Place {} devices in a row	Umístit {} přístrojů v řadě
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Umístí najednou všechny přístroje v seznamu, každý vedle předchozího. Ctrl+klik nebo Shift+klik v seznamu vybere některé z nich.
+Devices placed: {}	Umístěné přístroje: {}
+Devices placed: {}, no room here for {}	Umístěné přístroje: {}, není zde místo pro {}
+To the right	Doprava
+To the left	Doleva
+Downwards	Dolů
+Upwards	Nahoru
+An enclosure named {} already exists	Skříň s názvem {} již existuje

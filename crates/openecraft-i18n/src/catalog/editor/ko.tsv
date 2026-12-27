@@ -3861,3 +3861,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 튜브 / 배관 목록
 🔎 Data portal	🔎 데이터 포털
 🗄 Parts database	🗄 부품 데이터베이스
+Placing {} devices in a row	장치 {}개를 한 줄로 배치 중
+Place {} devices in a row	장치 {}개를 한 줄로 배치
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	목록의 모든 장치를 한 번에 각각 앞 장치 옆에 배치합니다. 목록에서 Ctrl+클릭 또는 Shift+클릭하면 일부를 선택합니다.
+Devices placed: {}	배치한 장치: {}
+Devices placed: {}, no room here for {}	배치한 장치: {}, 여기에는 {}개를 놓을 자리가 없습니다
+To the right	오른쪽으로
+To the left	왼쪽으로
+Downwards	아래로
+Upwards	위로
+An enclosure named {} already exists	{} 이름의 함이 이미 있습니다

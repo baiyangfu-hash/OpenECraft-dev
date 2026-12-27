@@ -3987,3 +3987,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista de tubos / tubulações
 🔎 Data portal	🔎 Portal de dados
 🗄 Parts database	🗄 Banco de dados de peças
+Placing {} devices in a row	Posicionando {} aparelhos em fila
+Place {} devices in a row	Posicionar {} aparelhos em fila
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Posiciona de uma vez todos os aparelhos da lista, cada um ao lado do anterior. Ctrl+clique ou Shift+clique na lista escolhe alguns deles.
+Devices placed: {}	Aparelhos posicionados: {}
+Devices placed: {}, no room here for {}	Aparelhos posicionados: {}, sem espaço aqui para {}
+To the right	Para a direita
+To the left	Para a esquerda
+Downwards	Para baixo
+Upwards	Para cima
+An enclosure named {} already exists	Já existe um armário chamado {}

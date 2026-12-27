@@ -3987,3 +3987,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Buis- / leidinglijst
 🔎 Data portal	🔎 Dataportaal
 🗄 Parts database	🗄 Artikeldatabase
+Placing {} devices in a row	{} apparaten op een rij plaatsen
+Place {} devices in a row	Plaats {} apparaten op een rij
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Plaatst alle apparaten in de lijst in één keer, elk naast het vorige. Ctrl+klik of Shift+klik in de lijst kiest er enkele.
+Devices placed: {}	Apparaten geplaatst: {}
+Devices placed: {}, no room here for {}	Apparaten geplaatst: {}, hier geen plaats voor {}
+To the right	Naar rechts
+To the left	Naar links
+Downwards	Naar beneden
+Upwards	Naar boven
+An enclosure named {} already exists	Er bestaat al een kast met de naam {}

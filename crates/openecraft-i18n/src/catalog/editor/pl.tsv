@@ -3992,3 +3992,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista rur / przewodów rurowych
 🔎 Data portal	🔎 Portal danych
 🗄 Parts database	🗄 Baza danych artykułów
+Placing {} devices in a row	Umieszczanie {} urządzeń w rzędzie
+Place {} devices in a row	Umieść {} urządzeń w rzędzie
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Umieszcza naraz wszystkie urządzenia z listy, każde obok poprzedniego. Ctrl+kliknięcie lub Shift+kliknięcie na liście wybiera niektóre z nich.
+Devices placed: {}	Umieszczone urządzenia: {}
+Devices placed: {}, no room here for {}	Umieszczone urządzenia: {}, brak tu miejsca dla {}
+To the right	W prawo
+To the left	W lewo
+Downwards	W dół
+Upwards	W górę
+An enclosure named {} already exists	Szafa o nazwie {} już istnieje

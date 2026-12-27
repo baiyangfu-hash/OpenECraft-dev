@@ -5119,3 +5119,13 @@ x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Putki- / putkistoluettelo
 🔎 Data portal	🔎 Dataportaali
 🗄 Parts database	🗄 Osatietokanta
+Placing {} devices in a row	Sijoitetaan {} laitetta riviin
+Place {} devices in a row	Sijoita {} laitetta riviin
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Sijoittaa kaikki luettelon laitteet kerralla, kunkin edellisen viereen. Ctrl+napsautus tai Vaihto+napsautus luettelossa valitsee osan niistä.
+Devices placed: {}	Sijoitettuja laitteita: {}
+Devices placed: {}, no room here for {}	Sijoitettuja laitteita: {}, tässä ei ole tilaa: {}
+To the right	Oikealle
+To the left	Vasemmalle
+Downwards	Alaspäin
+Upwards	Ylöspäin
+An enclosure named {} already exists	Kotelo nimeltä {} on jo olemassa

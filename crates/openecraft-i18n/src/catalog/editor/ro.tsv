@@ -3986,3 +3986,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Listă de tuburi / conducte
 🔎 Data portal	🔎 Portal de date
 🗄 Parts database	🗄 Bază de date de articole
+Placing {} devices in a row	Se plasează {} aparate în rând
+Place {} devices in a row	Plasează {} aparate în rând
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Plasează dintr-o dată toate aparatele din listă, fiecare lângă cel anterior. Ctrl+clic sau Shift+clic în listă alege câteva dintre ele.
+Devices placed: {}	Aparate plasate: {}
+Devices placed: {}, no room here for {}	Aparate plasate: {}, aici nu este loc pentru {}
+To the right	Spre dreapta
+To the left	Spre stânga
+Downwards	În jos
+Upwards	În sus
+An enclosure named {} already exists	Există deja un dulap cu numele {}

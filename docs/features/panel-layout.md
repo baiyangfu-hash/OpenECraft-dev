@@ -60,6 +60,14 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   "devices to place" list with their real dimensions from the parts data (contactor +
   auxiliary block add up in depth, terminal strips are as long as their terminals and
   spares) and snapped onto rails; rotate, delete.
+- Several devices in one go: Ctrl+click or Shift+click chooses them in the list, *Place …
+  devices in a row* takes all it shows (the filter narrows it). One click puts the first one
+  down and each other one beside the one before it: in the direction and at the *Distance*
+  set above the view (`R` turns the direction), on the rail the first one lies on or on the
+  face, past devices already there. Those that find no room on the rail or face stay to be
+  placed with the next click. Commands: `place_devices_in_row`; `place_mounting_profile`
+  places a rail, duct or busbar system of a length, `rename_enclosure` gives an enclosure
+  another name with its layout pages.
 - Cut, copy and paste in the front view: right click an item for *Cut*, *Copy*,
   *Paste*, *Properties* and *Remove* (devices go back to the devices to place), or
   `Ctrl+X` / `Ctrl+C` / `Ctrl+V`. Rails, ducts, busbars, cutouts and accessories are

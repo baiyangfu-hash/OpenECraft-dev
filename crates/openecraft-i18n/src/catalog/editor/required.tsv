@@ -5684,3 +5684,29 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Rohr- / Schlauchmaterialliste	📊 Liste des tubes / tuyauteries	📊 Lista de tubos / tuberías
 🔎 Data portal	🔎 Data Portal	🔎 Portail de données	🔎 Portal de datos
 🗄 Parts database	🗄 Artikeldatenbank	🗄 Base d'articles	🗄 Base de datos de artículos
+Placing {} devices in a row	Platziert {} Geräte in einer Reihe	Placement de {} appareils en rangée	Colocando {} aparatos en fila
+Place {} devices in a row	{} Geräte in einer Reihe platzieren	Placer {} appareils en rangée	Colocar {} aparatos en fila
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Platziert alle aufgeführten Geräte auf einmal, jedes neben dem vorigen. Strg+Klick oder Umschalt+Klick in der Liste wählt einige davon.	Place en une fois tous les appareils de la liste, chacun à côté du précédent. Ctrl+clic ou Maj+clic dans la liste en choisit quelques-uns.	Coloca de una vez todos los aparatos de la lista, cada uno junto al anterior. Ctrl+clic o Mayús+clic en la lista elige algunos de ellos.
+Devices placed: {}	Geräte platziert: {}	Appareils placés : {}	Aparatos colocados: {}
+Devices placed: {}, no room here for {}	Geräte platziert: {}, hier kein Platz für {}	Appareils placés : {}, pas de place ici pour {}	Aparatos colocados: {}, aquí no caben {}
+To the right	Nach rechts	Vers la droite	Hacia la derecha
+To the left	Nach links	Vers la gauche	Hacia la izquierda
+Downwards	Nach unten	Vers le bas	Hacia abajo
+Upwards	Nach oben	Vers le haut	Hacia arriba
+An enclosure named {} already exists	Ein Gehäuse mit dem Namen {} existiert bereits	Une armoire nommée {} existe déjà	Ya existe un armario llamado {}
+Places several devices of the schematic in one go, each beside the one before it, on the rail the first one lies on or on the face; places taken by other devices are passed over, devices that find no room are listed (left)	Platziert mehrere Geräte des Schaltplans auf einmal, jedes neben dem vorigen, auf der Schiene, auf der das erste liegt, oder auf der Fläche; von anderen Geräten belegte Plätze werden übersprungen, Geräte ohne Platz werden aufgeführt (left)	Place plusieurs appareils du schéma en une fois, chacun à côté du précédent, sur le rail où se trouve le premier ou sur la face ; les places prises par d'autres appareils sont sautées, les appareils sans place sont listés (left)	Coloca varios aparatos del esquema de una vez, cada uno junto al anterior, en el carril donde está el primero o en la cara; se saltan los sitios ocupados por otros aparatos y se enumeran los que no caben (left)
+Device tags in their order	Betriebsmittelkennzeichen in ihrer Reihenfolge	Repères d'appareil dans leur ordre	Identificadores de aparato en su orden
+Left edge of the first device on the face in mm	Linke Kante des ersten Geräts auf der Fläche in mm	Bord gauche du premier appareil sur la face en mm	Borde izquierdo del primer aparato en la cara en mm
+Top edge of the first device on the face in mm	Obere Kante des ersten Geräts auf der Fläche in mm	Bord supérieur du premier appareil sur la face en mm	Borde superior del primer aparato en la cara en mm
+right (default), left, down or up	right (Vorgabe), left, down oder up	right (par défaut), left, down ou up	right (predeterminado), left, down o up
+Free space between two devices in mm (0 by default)	Freier Raum zwischen zwei Geräten in mm (Vorgabe 0)	Espace libre entre deux appareils en mm (0 par défaut)	Espacio libre entre dos aparatos en mm (0 de forma predeterminada)
+Places a mounting rail, a cable duct or a busbar system of a length on a face of an enclosure	Platziert eine Tragschiene, einen Kabelkanal oder ein Sammelschienensystem einer Länge auf einer Fläche eines Gehäuses	Place un rail de montage, une goulotte ou un système de jeux de barres d'une longueur sur une face d'une armoire	Coloca un carril de montaje, una canaleta o un sistema de barras de una longitud en una cara de un armario
+rail, duct or busbar	rail, duct oder busbar	rail, duct ou busbar	rail, duct o busbar
+Part number; the generic part of the kind by default	Artikelnummer; Vorgabe ist der generische Artikel der Art	Numéro d'article ; par défaut l'article générique du type	Número de artículo; por defecto el artículo genérico del tipo
+It runs down instead of to the right	Verläuft nach unten statt nach rechts	Il descend au lieu d'aller à droite	Baja en lugar de ir a la derecha
+The length must be more than the width of the part ({} mm)	Die Länge muss größer sein als die Breite des Artikels ({} mm)	La longueur doit dépasser la largeur de l'article ({} mm)	La longitud debe ser mayor que la anchura del artículo ({} mm)
+A busbar system goes into a cabinet, not into a room	Ein Sammelschienensystem gehört in einen Schrank, nicht in einen Raum	Un système de jeux de barres va dans une armoire, pas dans un local	Un sistema de barras va en un armario, no en una sala
+Part {} is not made for this kind of item	Artikel {} ist nicht für diese Art von Element gemacht	L'article {} n'est pas fait pour ce type d'élément	El artículo {} no está hecho para este tipo de elemento
+Gives an enclosure or room another name; its layout pages and the installation plans that name it follow, device tags stay	Gibt einem Gehäuse oder Raum einen anderen Namen; seine Aufbauseiten und die Installationspläne, die ihn nennen, folgen, Betriebsmittelkennzeichen bleiben	Donne un autre nom à une armoire ou un local ; ses pages d'implantation et les plans d'installation qui le nomment suivent, les repères d'appareil restent	Da otro nombre a un armario o una sala; sus páginas de distribución y los planos de instalación que lo nombran lo siguen, los identificadores de aparato se quedan
+Length in mm	Länge in mm	Longueur en mm	Longitud en mm
+Enter a name	Einen Namen eingeben	Saisissez un nom	Introduzca un nombre

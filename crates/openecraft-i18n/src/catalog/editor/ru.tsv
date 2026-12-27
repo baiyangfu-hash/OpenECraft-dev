@@ -3986,3 +3986,13 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Список труб / трубок
 🔎 Data portal	🔎 Портал данных
 🗄 Parts database	🗄 База данных изделий
+Placing {} devices in a row	Размещение {} устройств в ряд
+Place {} devices in a row	Разместить {} устройств в ряд
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Размещает сразу все устройства списка, каждое рядом с предыдущим. Ctrl+щелчок или Shift+щелчок в списке выбирает некоторые из них.
+Devices placed: {}	Размещено устройств: {}
+Devices placed: {}, no room here for {}	Размещено устройств: {}, здесь нет места для {}
+To the right	Вправо
+To the left	Влево
+Downwards	Вниз
+Upwards	Вверх
+An enclosure named {} already exists	Шкаф с именем {} уже существует
