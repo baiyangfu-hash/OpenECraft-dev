@@ -17,7 +17,7 @@ use std::path::PathBuf;
 pub struct OnBranch {
     branch: Arc<Stored>,
     manifest: PathBuf,
-    fs: Option<Fs>,
+    pub(super) fs: Option<Fs>,
     /// The state of the history the branch was last written at; none after a write that failed: what the disk holds is
     /// not known then.
     pub(super) written: Option<u64>,
