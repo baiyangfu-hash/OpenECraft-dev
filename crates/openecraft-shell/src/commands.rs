@@ -71,6 +71,7 @@ pub enum Cmd {
     DuplicatePage,
     CopyPages,
     PastePages,
+    PastePagesAdapted,
     SavePageAsTemplate,
     Undo,
     Redo,
@@ -173,6 +174,8 @@ pub enum Cmd {
     PreviousPage,
     NextPage,
     NextPane,
+    NextMessage,
+    PreviousMessage,
     PreviousPane,
     HidePane,
     DockPane,
@@ -298,6 +301,7 @@ pub enum Cmd {
     ReplaceSymbol,
     BulkReplaceSymbols,
     PlaceInAnotherRepresentation,
+    UnplaceFunction,
     CopySymbolToProject,
     Forms,
     LibraryItems,
@@ -740,6 +744,8 @@ pub static ALL: &[Def] = &[
     d(C::CopyPages, "copy_pages", tr_const!("Copy pages"), I::Copy).tip(tr_const!("Copies the selected pages of the page list (Ctrl+C there)")),
     d(C::PastePages, "paste_pages", tr_const!("Paste pages"), I::Paste)
         .tip(tr_const!("Inserts the copied pages after the current page (Ctrl+V in the page list): the copies get free page names and their devices new tags")),
+    d(C::PastePagesAdapted, "paste_pages_adapted", tr_const!("Paste pages adapted…"), I::Paste)
+        .tip(tr_const!("Inserts the copied pages after the current page and first shows their structure, names, descriptions and device tags to change them on the way")),
     d(C::SavePageAsTemplate, "save_page_as_template", tr_const!("Save page as template…"), I::Template),
     d(C::Undo, "undo", tr_const!("Undo"), I::Undo).keys("Ctrl+Z"),
     d(C::Redo, "redo", tr_const!("Redo"), I::Redo).keys("Ctrl+Y|Ctrl+Shift+Z"),
@@ -883,6 +889,8 @@ pub static ALL: &[Def] = &[
     d(C::ViewForward, "view_forward", tr_const!("View forward"), I::ChevronRight).keys("Alt+Right").tip(tr_const!("Goes forward to the view left by View back")),
     d(C::PreviousPage, "previous_page", tr_const!("Previous page"), I::Previous).keys("PageUp"),
     d(C::NextPage, "next_page", tr_const!("Next page"), I::Next).keys("PageDown"),
+    d(C::NextMessage, "next_message", tr_const!("Next message"), I::ChevronDown).keys("Shift+F4").tip(tr_const!("Goes to the object of the next message the Messages pane shows")),
+    d(C::PreviousMessage, "previous_message", tr_const!("Previous message"), I::ChevronUp).tip(tr_const!("Goes to the object of the message before in the Messages pane")),
     d(C::NextPane, "next_pane", tr_const!("Next pane"), I::Panes).keys("F6"),
     d(C::PreviousPane, "previous_pane", tr_const!("Previous pane"), I::Panes).keys("Shift+F6"),
     d(C::HidePane, "hide_pane", tr_const!("Hide pane to edge"), I::ChevronLeft).tip(tr_const!("Hides the active pane to a tab on its edge of the window; the pane shows while the pointer is over the tab")),
@@ -1090,6 +1098,7 @@ pub static ALL: &[Def] = &[
     d(C::BulkReplaceSymbols, "bulk_replace_symbols", tr_const!("Bulk replace symbols"), I::ReplaceSymbol)
         .tool(ToolPane::BulkReplace)
         .tip(tr_const!("Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages")),
+    d(C::UnplaceFunction, "unplace_function", tr_const!("Take off the page"), I::Unplaced).tip(tr_const!("The function of the selected symbol leaves the page and stays in the Unplaced pane with its tag, text and properties, to be placed again")),
     d(C::PlaceInAnotherRepresentation, "place_in_another_representation", tr_const!("Place in another representation"), I::SingleLine)
         .tip(tr_const!("Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data")),
     d(C::CopySymbolToProject, "copy_symbol_to_project", tr_const!("Copy symbol into project and edit"), I::SymbolEditor)

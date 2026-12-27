@@ -1643,6 +1643,7 @@ Measure	Měřit
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Měření v situačním plánu: klikněte na dva body pro vzdálenost, posun na východ a sever a směr od severu
 Measured	Naměřeno
 Measures against common cause failure (at least 65 points)	Opatření proti poruchám se společnou příčinou (alespoň 65 bodů)
+Mechanics	Mechanika
 Median illuminance outside	Medián venkovní osvětlenosti
 Merge a symbol library file	Sloučit soubor knihovny symbolů
 Merge devices	Sloučit přístroje
@@ -2443,7 +2444,6 @@ Rename in the whole project	Přejmenovat v celém projektu
 Rename property	Přejmenovat vlastnost
 Renames the code on all pages	Přejmenuje kód na všech stránkách
 Renames the devices (all their functions, also on other pages)	Přejmenuje přístroje (všechny jejich funkce, i na jiných stránkách)
-Renames the identifier and the levels below it on all pages and in all device tags	Přejmenuje identifikátor a úrovně pod ním na všech stránkách a ve všech označeních přístrojů
 Rename…	Přejmenovat…
 Renumber 1 … n	Přečíslovat 1 … n
 Renumber contact	Přečíslovat kontakt
@@ -3947,6 +3947,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} byl importován do databáze artiklů; jeho stránka už neexistuje
 {} was not opened: the original could not be kept.	{} nebyl otevřen: originál nebylo možné uchovat.
 {} was taken there and is now {}.	{} tam již bylo použito a nyní je {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} bylo zapsáno bez změn jiného programu a projekt zůstává tam, kde byl: {}
 {} windows	Okna: {}
 {} wire pieces joined	Sloučeno úseků vodičů: {}
 {} wires changed	Změněno vodičů: {}
