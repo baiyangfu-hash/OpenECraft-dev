@@ -111,14 +111,14 @@ fn search_finds_the_start_of_a_number() {
     assert!(found.contains(&Entry::Symbol("no".into())), "the NO contact is 1.10.20.10.2.0.1.A");
     assert!(!found.contains(&Entry::Symbol("coil".into())));
     // Whole segments only: `1.1` is no start of `1.10`.
-    assert!(!InsertCenter { query: "1.1".into(), ..Default::default() }.matches_number(&ItemNumber::parse("1.10.20").unwrap()));
+    assert!(!InsertCenter { query: "1.1".into(), ..Default::default() }.matches_entry(&[], Some(&ItemNumber::parse("1.10.20").unwrap())));
 }
 
 /// A digit alone is no number search: `3` would bring the whole trade 3 (process engineering).
 #[test]
 fn a_digit_alone_finds_texts_only() {
     let center = InsertCenter { query: "3".into(), ..Default::default() };
-    assert!(!center.matches_number(&ItemNumber::parse("3.10.10.10.2.0.1.A").unwrap()));
+    assert!(!center.matches_entry(&[], Some(&ItemNumber::parse("3.10.10.10.2.0.1.A").unwrap())));
     let found: Vec<Entry> = symbol_tree(&Project::default(), &no_parts(), &center).iter().flat_map(entries).collect();
     assert!(!found.contains(&Entry::Symbol("pid_pump".into())), "3.10.10.10.2.0.1.A, no 3 in its texts");
     assert!(found.iter().all(|e| match e {
@@ -132,9 +132,9 @@ fn a_digit_alone_finds_texts_only() {
 fn a_number_is_one_word_of_the_search() {
     let n = ItemNumber::parse("1.10.20.10.2.0.1.A").unwrap();
     for query in ["1.10.20", "1.10.20.", "1.10.*", "1.?0.20", "1.10.20.10.2.0.1.a"] {
-        assert!(InsertCenter { query: query.into(), ..Default::default() }.matches_number(&n), "{query}");
+        assert!(InsertCenter { query: query.into(), ..Default::default() }.matches_entry(&[], Some(&n)), "{query}");
     }
-    assert!(!InsertCenter { query: "1.".into(), ..Default::default() }.matches_number(&ItemNumber::parse("2.10").unwrap()));
+    assert!(!InsertCenter { query: "1.".into(), ..Default::default() }.matches_entry(&[], Some(&ItemNumber::parse("2.10").unwrap())));
     let center = InsertCenter { query: "1.10.20 nc".into(), ..Default::default() };
     let found: Vec<Entry> = symbol_tree(&Project::default(), &no_parts(), &center).iter().flat_map(entries).collect();
     assert!(found.contains(&Entry::Symbol("nc".into())) && !found.contains(&Entry::Symbol("no".into())), "{found:?}");
@@ -507,4 +507,18 @@ fn a_project_symbol_shows_its_item_number_and_is_found_by_it() {
     let search = |query: &str| valve(&symbol_tree(&prj, &no_parts(), &InsertCenter { query: query.into(), ..Default::default() }));
     assert!(search("2.10.10").is_some(), "found by the start of its number");
     assert!(search("2.20.10").is_none());
+}
+
+#[test]
+fn search_takes_operators_quotes_and_item_numbers_together() {
+    let found = |query: &str, texts: &[&str], number: Option<&str>| {
+        let number = number.map(|n| ItemNumber::parse(n).unwrap());
+        InsertCenter { query: query.into(), ..Default::default() }.matches_entry(texts, number.as_ref())
+    };
+    assert!(found("contact NOT nc", &["Contact NO"], None) && !found("contact NOT nc", &["Contact NC"], None));
+    assert!(found("coil OR motor", &["Motor 3-phase"], None));
+    assert!(found("\"relay coil\"", &["Relay coil, slow"], None) && !found("\"coil relay\"", &["Relay coil"], None));
+    assert!(!found("\"re*y\"", &["Relay coil"], None) && found("re*y", &["Relay coil"], None), "no placeholders in quotes");
+    assert!(found("RCD NOT 2-pole", &["Residual current device 4-pole"], None), "synonyms");
+    assert!(found("1.10 NOT nc", &["Contact NO"], Some("1.10.20")) && !found("NOT 1.10", &["Contact NO"], Some("1.10.20")));
 }

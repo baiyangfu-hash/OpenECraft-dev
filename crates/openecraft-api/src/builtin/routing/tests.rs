@@ -69,6 +69,28 @@ fn rules_paths_and_reservations() {
 }
 
 #[test]
+fn ways_are_closed_and_preferred_and_paths_lie_on_the_door() {
+    let mut s = demo();
+    let added = run(&mut s, "add_routing_path", json!({ "enclosure": "+CAB1", "face": "door", "points": [[100, 200], [100, 400]], "height": 20 })).unwrap();
+    let id = added["id"].as_u64().unwrap();
+    let depth = s.project().unwrap().layout.enclosures[0].depth;
+    assert_eq!(added["points"], json!([[100.0, 200.0, depth - 20.0], [100.0, 400.0, depth - 20.0]]));
+    // The height given on the door again, the corners kept.
+    let set = run(&mut s, "edit_routing_path", json!({ "enclosure": "+CAB1", "id": id, "face": "door", "height": 30, "preferred": true })).unwrap();
+    assert_eq!((set["points"][1].clone(), set["preferred"].as_bool()), (json!([100.0, 400.0, depth - 30.0]), Some(true)));
+    assert!(run(&mut s, "add_routing_path", json!({ "enclosure": "+CAB1", "face": "nowhere", "points": [[1, 1], [2, 2]] })).unwrap_err().contains("Unknown face"));
+    let list = run(&mut s, "list_routing", json!({})).unwrap();
+    assert_eq!(list["paths"][0]["preferred"], true);
+    let item = |s: &Session, duct: bool| s.project().unwrap().layout.enclosures[0].items.iter().find(|i| (i.kind == panel::ItemKind::Duct) == duct).unwrap().id;
+    let (duct, other) = (item(&s, true), item(&s, false));
+    let r = run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": duct, "closed": true, "preferred": true })).unwrap();
+    assert_eq!((r["closed"].as_bool(), r["preferred"].as_bool()), (Some(true), Some(true)));
+    let r = run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": duct, "closed": false })).unwrap();
+    assert_eq!((r["closed"].as_bool(), r["preferred"].as_bool()), (Some(false), Some(true)));
+    assert!(run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": other, "closed": true })).unwrap_err().contains("cable duct"));
+}
+
+#[test]
 fn routing_list_freezing_and_shields() {
     let mut s = demo();
     let list = run(&mut s, "list_routing", json!({ "kind": "cable" })).unwrap();
@@ -171,7 +193,9 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("installation_zones", json!({ "name": "ZX", "kind": "above_floor", "from": 600, "to": 800 }));
     c.step("add_routing_path", json!({ "enclosure": "+CAB1", "points": [[300, 50], [300, 700]], "kind": "cables", "classes": "signal, control", "width": 40 }));
     let id = c.prj.layout.enclosures[0].paths[0].id;
-    c.step("edit_routing_path", json!({ "enclosure": "+CAB1", "id": id, "closed": true, "width": 60 }));
+    c.step("edit_routing_path", json!({ "enclosure": "+CAB1", "id": id, "closed": true, "width": 60, "preferred": true }));
+    let duct = c.prj.layout.enclosures[0].items.iter().find(|i| i.kind == panel::ItemKind::Duct).unwrap().id;
+    c.step("set_panel_item", json!({ "enclosure": "+CAB1", "id": duct, "closed": true, "preferred": true }));
     c.step("add_routing_reservation", json!({ "enclosure": "+CAB1", "x": 300, "y": 600, "w": 200, "h": 100, "mode": "power" }));
     let id = c.prepare("list_routing", json!({}))["paths"][0]["id"].as_u64().unwrap();
     c.step("remove_routing_object", json!({ "enclosure": "+CAB1", "id": id }));
@@ -217,7 +241,17 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("select_line", json!({ "cable": "-W5", "parts": "GEN.CBL-5G2.5" }));
     let bare = c.prepare("list_connections", json!({})).as_array().unwrap().iter().find(|x| x["cable"] == "" && x["from"]["symbol"] != x["to"]["symbol"]).unwrap()["key"].clone();
     c.step("generate_lines", json!({ "connections": bare }));
+    let made = c.prepare("list_cables", json!({})).as_array().unwrap().iter().find(|x| x["generated"] == true).unwrap()["cable"].clone();
+    c.step("keep_generated_cables", json!({ "cables": made }));
+    let bare = c.prepare("list_connections", json!({})).as_array().unwrap().iter().find(|x| x["cable"] == "" && x["from"]["symbol"] != x["to"]["symbol"]).unwrap()["key"].clone();
+    c.step("generate_lines", json!({ "connections": bare }));
+    c.step("delete_generated_cables", json!({}));
     c.step("delete_cable", json!({ "cable": "-W5" }));
+    c.step("assign_core", json!({ "cable": "-W1", "core": "BK" }));
+    c.step("reassign_cores", json!({ "cable": "-W1" }));
+    c.step("number_cables", json!({ "start": 10 }));
+    c.step("cable_selection", json!({ "list": [{ "part": "GEN.CBL-5G2.5", "max_voltage": 500 }, "GEN.CBL-NYY-12X2.5"], "spares": 1 }));
+    c.step("select_cable_parts", json!({ "manual": true }));
     c.covers(CTX_COMMANDS);
 }
 
@@ -844,6 +878,20 @@ fn a_rule_leads_a_wire_and_a_deleted_duct_is_reported() {
         assert_eq!(runs(&Analysis::build(&read), &key), (way.clone(), longer));
     }
 
+    // Closed: no rule leads through it, and it is told.
+    let enclosure = c.prj.layout.enclosures[0].name.clone();
+    c.step("set_panel_item", json!({ "enclosure": enclosure, "id": duct, "closed": true }));
+    assert!(!runs(&Analysis::build(&c.prj), &key).0.contains(&duct));
+    let told = problems(&c.prj);
+    assert!(told.len() == 1 && told[0].ends_with("is closed, step 1 is skipped"), "{told:?}");
+    // The same for a rule of all wires.
+    let mut all = c.prj.clone();
+    all.layout.route_rules[0].applies_to = RuleTarget::Wires;
+    let told = problems(&all);
+    assert!(told.len() == 1 && told[0].ends_with("is closed, step 1 is skipped"), "{told:?}");
+    c.step("set_panel_item", json!({ "enclosure": enclosure, "id": duct, "closed": false }));
+    assert_eq!(runs(&Analysis::build(&c.prj), &key), (way.clone(), longer));
+
     c.prj.layout.enclosures[0].items.retain(|i| i.id != duct);
     let gone = Analysis::build(&c.prj);
     assert!(!runs(&gone, &key).0.contains(&duct));
@@ -1123,6 +1171,43 @@ fn lines_are_generated_for_connections_without_a_cable_and_their_cores_are_used(
         let place = |t: &Value| openecraft_core::model::structure::Dt::parse(t.as_str().unwrap()).location;
         assert_ne!(place(&c["from"]), place(&c["to"]), "{c}");
     }
+}
+
+/// F09.7: only generated cables are deleted or kept, and a run takes one kind of scope.
+#[test]
+fn generated_cables_are_told_from_those_made_by_hand() {
+    let mut s = demo();
+    let key = connections(&mut s).into_iter().find(|c| c["cable"] == "" && c["from"]["symbol"] != c["to"]["symbol"]).unwrap()["key"].clone();
+    let made = run(&mut s, "generate_lines", json!({ "connections": key })).unwrap();
+    let tag = made["cables"][0]["cable"].as_str().unwrap().to_string();
+    let generated = |s: &mut Session| run(s, "list_cables", json!({})).unwrap().as_array().unwrap().iter().filter(|c| c["generated"] == true).map(|c| c["cable"].clone()).collect::<Vec<_>>();
+    assert_eq!(generated(&mut s), [json!(tag)]);
+    assert!(run(&mut s, "delete_generated_cables", json!({ "cables": "-W1" })).unwrap_err().contains("not generated"));
+    assert!(run(&mut s, "generate_lines", json!({ "connections": key, "devices": "-M1" })).unwrap_err().contains("not several"));
+    assert!(run(&mut s, "generate_lines", json!({ "devices": "-NOPE1" })).unwrap_err().contains("No device"));
+    assert_eq!(run(&mut s, "keep_generated_cables", json!({ "cables": tag })).unwrap()["kept"], json!([tag]));
+    assert_eq!(run(&mut s, "delete_generated_cables", json!({})).unwrap()["deleted"], json!([]));
+    assert!(s.project().unwrap().cable(&tag).is_some());
+}
+
+/// F09.7 to F09.9: generated, numbered and given parts in one step; the settings are refused when wrong.
+#[test]
+fn one_run_generates_numbers_and_selects() {
+    let mut s = demo();
+    let key = connections(&mut s).into_iter().find(|c| c["cable"] == "" && c["from"]["symbol"] != c["to"]["symbol"]).unwrap()["key"].clone();
+    assert!(run(&mut s, "cable_selection", json!({ "list": ["NOPE"] })).unwrap_err().contains("No part"));
+    assert!(run(&mut s, "cable_selection", json!({ "list": [{ "part": "GEN.CBL-5G2.5", "max_voltage": -1 }] })).unwrap_err().contains("voltage"));
+    let set = run(&mut s, "cable_selection", json!({ "list": ["GEN.CBL-NYY-12X2.5"], "spares": 2 })).unwrap();
+    assert_eq!(set, run(&mut s, "cable_selection", json!({})).unwrap());
+    let args = |dry: bool| json!({ "connections": key, "number": true, "select": true, "dry_run": dry });
+    let dry = run(&mut s, "generate_lines", args(true)).unwrap();
+    let made = run(&mut s, "generate_lines", args(false)).unwrap();
+    assert_eq!(made, dry);
+    assert_eq!((made["parts"][0]["part"].as_str(), made["parts"][0]["cores_needed"].as_u64()), (Some("GEN.CBL-NYY-12X2.5"), Some(3)));
+    let tag = made["parts"][0]["cable"].as_str().unwrap();
+    assert_eq!(s.project().unwrap().cable(tag).unwrap().part, "GEN.CBL-NYY-12X2.5");
+    run(&mut s, "set_cable", json!({ "cable": tag, "manual_part": true })).unwrap();
+    assert_eq!(run(&mut s, "select_cable_parts", json!({})).unwrap()["cables"], json!([]));
 }
 
 /// Plan 2.29, PR 5: `select_line` takes the first part of the list with enough cores for the used

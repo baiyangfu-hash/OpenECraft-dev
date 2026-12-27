@@ -55,6 +55,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   its last expression is the answer, with what it wrote with `console.log`. `--dry_run` takes the
   changes back and answers with them, as for `batch`. `describe_tool` shows the TypeScript
   signature of each command (`tsSignature`).
+  In the editor *Plugins › Scripts* keeps such programs, previews and runs them.
 - **Unattended runs:** `run_script` runs the same steps on several projects one after
   another: `--files "a.oec;b.oecproj"` or `--folder <folder>` (with its subfolders) chooses
   them, `--steps '[{"command": "set_project_info", "args": {"company": "ACME"}}, {"command": "check"}]'`
@@ -838,9 +839,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `out_of_date`; `set_report_block --frozen true` keeps the pages of a block as they are,
   `detach_report_pages --name List` makes these pages of their own, and
   `generate_report_blocks --out_of_date true` generates only the blocks out of date, also
-  as the last step of a batch. `set_setting --key regenerate_report_blocks --value true`
-  has them generated again at the end of each batch (`batch`, `run_code`, a stored script,
-  a project of `run_script`), in its undo step; it is off by default.
+  as the last step of a batch.
+  `--empty_page true` keeps one page without rows for a report with pages per group that has none.
+  `set_setting --key regenerate_report_blocks --value true` has them generated again at the
+  end of each batch (`batch`, `run_code`, a stored script, a project of `run_script`), in
+  its undo step; it is off by default.
 
 The MCP server is `openecraft-cli` of the packages: on Windows the setup component
 *Command line and MCP server* (installation type *Full*, not part of *Editor*), in

@@ -1803,19 +1803,22 @@ fn analyst(reads: &'static [&'static str], log: Arc<Mutex<Vec<Value>>>) -> Plugi
     p
 }
 
-/// A symbol on no net whose place changes neither the connections nor the nets, by page and index.
-pub(super) fn loose_symbol(prj: &Project) -> (usize, usize) {
+/// Adds a symbol without a wire, away from all others (the sample has none): its page and index. Its place changes
+/// neither the connections nor the nets.
+pub(super) fn loose_symbol(prj: &mut Project) -> (usize, usize) {
     use openecraft_core::analysis::QueryDb;
-    let an = QueryDb::default().analyse(prj);
-    let on_net: std::collections::HashSet<(usize, usize)> = an.netlist.nets.iter().flat_map(|n| n.pins.iter().chain(&n.view_pins)).map(|p| (p.page, p.sym)).collect();
-    let all = prj.pages.iter().enumerate().flat_map(|(page, pg)| (0..pg.symbols.len()).map(move |sym| (page, sym)));
-    let stays = |&(page, sym): &(usize, usize)| {
-        let mut moved = prj.clone();
-        moved.pages[page].symbols[sym].pos.x += 1.0;
-        let now = QueryDb::default().analyse(&moved);
-        now.connections == an.connections && now.netlist.nets == an.netlist.nets
-    };
-    all.filter(|at| !on_net.contains(at)).find(stays).expect("the sample has a symbol without a wire")
+    let end = QueryDb::default().analyse(prj).connections[0].a;
+    let mut loose = prj.pages[end.page].symbols[end.sym].clone();
+    loose.id = prj.new_id();
+    loose.tag = "-Z999".into();
+    (loose.pos.x, loose.pos.y) = (10_003.0, 10_007.0);
+    prj.pages[end.page].symbols.push(loose);
+    let at = (end.page, prj.pages[end.page].symbols.len() - 1);
+    let mut moved = prj.clone();
+    moved.pages[at.0].symbols[at.1].pos.x += 1.0;
+    let (an, now) = (QueryDb::default().analyse(prj), QueryDb::default().analyse(&moved));
+    assert!(now.connections == an.connections && now.netlist.nets == an.netlist.nets, "the symbol is on no net");
+    at
 }
 
 /// Plan 2.13, PR 4: what a plugin reads of the analysis is sent, and only a change of it asks again.
@@ -1827,6 +1830,7 @@ fn a_plugin_that_reads_connections_or_nets_is_asked_again_only_when_they_change(
         let p = analyst(reads, log.clone());
         let check = p.checks().find(|c| c.name == "wiring_seen").unwrap().clone();
         let (mut prj, mut cache) = (demo_project(), QueryDb::default());
+        let (page, sym) = loose_symbol(&mut prj);
         let mut ask = |prj: &Project| {
             let an = cache.analyse(prj);
             let issues = cache.checks_mut().issues(&check, prj, &an).unwrap();
@@ -1844,7 +1848,6 @@ fn a_plugin_that_reads_connections_or_nets_is_asked_again_only_when_they_change(
         assert_eq!(issues.iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, 0)), None], "a page the rows name, and none the project does not have");
 
         // A symbol moved without a change of the wiring, and what neither shows.
-        let (page, sym) = loose_symbol(&prj);
         prj.pages[page].symbols[sym].pos.x += 1.0;
         prj.info.name = "Other plant".into();
         prj.pages[0].name.push_str(" (new)");
@@ -1876,6 +1879,7 @@ fn a_definition_of_one_step_that_reads_connections_is_kept_until_they_change() {
     let mut prj = demo_project();
     prj.forms.report_defs.push(openecraft_core::forms::ReportDef { name: "wired".into(), code: "wiring_seen".into(), ..Default::default() });
     assert!(prj.forms.report_defs.last().unwrap().is_step());
+    let (page, sym) = loose_symbol(&mut prj);
     let mut cache = QueryDb::default();
     let mut table = |prj: &Project| {
         let mut an = cache.analyse(prj);
@@ -1890,7 +1894,6 @@ fn a_definition_of_one_step_that_reads_connections_is_kept_until_they_change() {
     let (first, asked) = table(&prj);
     assert_eq!((first.targets.clone(), asked), (vec![Some((last, 0)), None], 1));
 
-    let (page, sym) = loose_symbol(&prj);
     prj.pages[page].symbols[sym].pos.x += 1.0;
     let (kept, asked) = table(&prj);
     assert!(Arc::ptr_eq(&first, &kept) && asked == 1, "kept after an edit that changes no connection");
@@ -1915,6 +1918,7 @@ fn the_analysis_is_sent_to_reports_steps_and_runs_outside_the_queries_and_only_w
     };
     let step = plugin_steps(&p).next().unwrap().clone();
     assert_eq!(step.reads.as_ref().unwrap().areas, [Area::Parts, Area::SentConnections, Area::SentNets]);
+    assert_eq!(crate::output::step_reads(&step), Some(json!(["parts", "connections", "nets"])), "by the names of the protocol");
 
     let report = p.report("wiring_seen").unwrap();
     let table = report.reads.as_ref().unwrap()(&Reader::plain(&prj, &an)).unwrap();

@@ -240,7 +240,8 @@ fn symbols_are_listed_pinned_and_resolved_through_the_standards() {
     let shown = run(&mut s, "set_standards", json!({ "order": "nfpa", "kind": "symbol" })).unwrap();
     assert_eq!(shown["kinds"], json!({ "symbol": ["nfpa", "general"] }));
     let resolved = run(&mut s, "resolve_library_item", json!({ "kind": "symbol", "key": "coil" })).unwrap();
-    assert_eq!((resolved["standard"].clone(), resolved["in"].clone()), (json!("nfpa"), json!(["iec", "nfpa"])));
+    // The standards of the list first, then the shipped ones it does not name.
+    assert_eq!((resolved["standard"].clone(), resolved["in"].clone()), (json!("nfpa"), json!(["nfpa", "iec"])));
     assert_eq!(run(&mut s, "resolve_library_item", json!({ "kind": "symbol", "key": "term" })).unwrap()["standard"], "iec");
     // An IEC symbol in a project of NFPA is named by the check.
     let prj = s.project().unwrap();
@@ -786,6 +787,34 @@ fn a_released_page_keeps_the_arrangement_its_symbols_were_placed_by() {
     assert!(e.contains(&page.unwrap()), "{e}");
     assert_eq!(references_of(s.project().unwrap(), symbol), references_of(&before, symbol));
     assert_eq!(s.project().unwrap().standards, before.standards);
+}
+
+#[test]
+fn a_released_page_an_option_switched_off_keeps_its_arrangement_too() {
+    use openecraft_core::options;
+    let (mut s, symbol) = chosen_by_id();
+    let prj = s.project_mut().unwrap();
+    let at = prj.pages.iter().position(|p| p.symbols.iter().any(|x| x.id == symbol)).unwrap();
+    let (page, name) = (prj.pages[at].id, prj.pages[at].name.clone());
+    options::define(prj, "Spare", "", "").unwrap();
+    options::assign(prj, "Spare", &[page]).unwrap();
+    prj.pages[at].locked = true;
+    options::set_active(prj, "Spare", false).unwrap();
+    assert!(prj.pages.iter().all(|p| p.id != page), "switched off");
+    let before = s.project().unwrap().clone();
+    let e = run(&mut s, "remove_library_item", json!({ "kind": "property_scheme", "key": "A", "standard": "acme" })).unwrap_err();
+    assert!(e.contains(&name), "{e}");
+    assert_eq!(s.project().unwrap().model_options, before.model_options);
+}
+
+#[test]
+fn a_check_scheme_of_a_standard_off_the_list_is_not_found_by_its_id() {
+    let (mut s, _) = chosen_by_id();
+    let prj = s.project_mut().unwrap();
+    let id = prj.standard_library_id("acme", "check_scheme", "A");
+    assert_eq!(prj.find_check_scheme(&id).as_deref(), Some("A"));
+    prj.standards.order.clear();
+    assert_eq!(prj.find_check_scheme(&id), None);
 }
 
 #[test]

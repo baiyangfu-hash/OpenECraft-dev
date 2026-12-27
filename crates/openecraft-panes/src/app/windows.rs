@@ -472,7 +472,7 @@ fn fits(session: &Session) -> Result<(), String> {
 /// Adds the part `number` chosen in the part selection to the device `tag` as the step `assign_part` of the command
 /// line; a device no longer in the project is refused.
 pub fn assign_part(session: &mut Session, db: &openecraft_core::parts::PartsDb, tag: &str, number: &str) -> Result<(), String> {
-    if !session.prj.all_tags().iter().any(|t| t == tag) {
+    if !session.prj.all_tags().iter().any(|t| t == tag) && !session.prj.unplaced_tags().any(|t| t == tag) {
         return Err(tr_fmt!("No device {}", tag));
     }
     edit_copy(session, "assign_part", |prj| {
@@ -962,7 +962,10 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
     let mut steps = Vec::new();
     let mut move_to = None;
     let mut edited = None;
+    // As the page itself: from the table shown last while the project is analysed again.
+    session.analysis.behind = !session.analysis_current();
     let report_info = report_page_ui::report_info(&session.prj, &session.analysis, pi);
+    session.analysis.behind = false;
     if pi < session.prj.pages.len() {
         let tb_names = openecraft_core::forms::names(&session.prj);
         let frame_names = openecraft_core::frame::names(&session.prj);

@@ -7,12 +7,13 @@ use crate::panel::EnclosureExt;
 use crate::panel::fastening::FasteningExt;
 use crate::geom::{p, P, R};
 use crate::model::{natural_cmp, Project};
+use crate::netlist::Connection;
 use crate::panel::{doors, DoorLeaf, Enclosure, Face, Fastening, ItemKind, PanelItem, PanelRotation, Sheet};
 use crate::parts::vec3::{add, cross, dot, norm, scale, sub, Tri, V3};
 use crate::parts::{Cutout, Part, PlacedCutout};
 pub use crate::model::panel::{FerruleCode, Termination, WireTermination};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt::Write;
 
 /// Rails: M5 holes 12.5 mm from the ends, at most every 200 mm.
@@ -246,10 +247,62 @@ pub const STANDOFF_THREAD: &str = "M6";
 
 /// Drilling pattern (and weld studs) of a face; of side 0 of a mounting plane the holes
 /// of both of its sides (its sheet is drilled once), those of its other side mirrored.
+/// Items that are not machined are left out.
 pub fn holes_on(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Hole> {
-    let mut v: Vec<Hole> = e.items.iter().filter(|it| it.face == face).flat_map(|it| item_holes(it, parts)).collect();
+    points_on(e, parts, face, |it| !it.not_machined)
+}
+
+/// The fixing points of all items of a face, also of those whose holes the machine does
+/// not make: they are screwed on all the same.
+pub fn fixing_points(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Hole> {
+    points_on(e, parts, face, |_| true)
+}
+
+/// Why items of a sheet are not drilled as their maker says.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Unsure {
+    /// Without drilling data: their holes are assumed in two corners, their cutout in the
+    /// door by their outline.
+    pub assumed: Vec<u64>,
+    /// Not machined, by their own switch.
+    pub left_out: Vec<u64>,
+}
+
+/// The items of a sheet that are drilled by assumption or not at all.
+pub fn unsure(e: &Enclosure, parts: &[Part], s: impl Into<Sheet>) -> Unsure {
+    let s = s.into();
+    let mut out = Unsure::default();
+    let back = back_of(e, s.face).map(|b| b.0);
+    let on_sheet = |it: &&PanelItem| (it.face == s.face && s.holds(e, it.center().x)) || Some(it.face) == back;
+    for it in e.items.iter().filter(on_sheet) {
+        let part = parts.iter().chain(crate::parts::catalog()).find(|p| p.number == it.part);
+        if it.not_machined {
+            if it.kind == ItemKind::Cutout || !item_holes(it, parts).is_empty() || !item_cutouts(part, it).is_empty() {
+                out.left_out.push(it.id);
+            }
+        } else if assumed(it, part) {
+            out.assumed.push(it.id);
+        }
+    }
+    out
+}
+
+/// Whether the holes or the door cutout of an item are assumed: its part says nothing.
+fn assumed(it: &PanelItem, part: Option<&Part>) -> bool {
+    if !matches!(it.kind, ItemKind::Device | ItemKind::Accessory) || part.is_some_and(|p| p.drilling_pattern(&it.pattern).is_some()) {
+        return false;
+    }
+    if it.kind == ItemKind::Device && it.face == Face::Door {
+        return part.is_none_or(|p| p.cutouts(true).is_empty());
+    }
+    let big = it.w > 2.0 * DEVICE_HOLE_INSET && it.h > 2.0 * DEVICE_HOLE_INSET;
+    big && Fastening::resolve(it, part).has_points() && part.and_then(part_holes).is_none()
+}
+
+fn points_on(e: &Enclosure, parts: &[Part], face: Face, of: impl Fn(&PanelItem) -> bool) -> Vec<Hole> {
+    let mut v: Vec<Hole> = e.items.iter().filter(|it| it.face == face && of(it)).flat_map(|it| item_holes(it, parts)).collect();
     if let Some((back, w)) = back_of(e, face) {
-        v.extend(e.items.iter().filter(|it| it.face == back).flat_map(|it| item_holes(it, parts)).map(|h| Hole { pos: p(w - h.pos.x, h.pos.y), ..h }));
+        v.extend(e.items.iter().filter(|it| it.face == back && of(it)).flat_map(|it| item_holes(it, parts)).map(|h| Hole { pos: p(w - h.pos.x, h.pos.y), ..h }));
     }
     v.extend(standoff_holes(e, face));
     v.sort_by(|a, b| a.pos.y.total_cmp(&b.pos.y).then(a.pos.x.total_cmp(&b.pos.x)));
@@ -392,6 +445,27 @@ fn item_cutouts(part: Option<&Part>, it: &PanelItem) -> Vec<PlacedCutout> {
     }
 }
 
+/// How much larger an accessory was made than its part (width, height of the front view):
+/// its cutout grows and shrinks with it.
+fn accessory_scale(part: Option<&Part>, it: &PanelItem) -> [f32; 2] {
+    let Some([w, h, _]) = part.and_then(|p| p.size()).filter(|[w, h, _]| it.kind == ItemKind::Accessory && *w > 0.0 && *h > 0.0) else {
+        return [1.0, 1.0];
+    };
+    let (iw, ih) = if crate::panel::item_rotation(it, h).is_quarter() { (it.h, it.w) } else { (it.w, it.h) };
+    let factor = |is: f32, was: f32| if is <= 0.0 || (is - was).abs() < 0.5 { 1.0 } else { is / was };
+    [factor(iw, w), factor(ih, h)]
+}
+
+/// The cutout `c` in a front `sx` times as wide and `sy` times as high; a round one stays
+/// round and within the smaller of both.
+fn scaled(c: &PlacedCutout, [sx, sy]: [f32; 2]) -> PlacedCutout {
+    let shape = match c.shape {
+        Cutout::Round { d } => Cutout::Round { d: d * sx.min(sy) },
+        Cutout::Rect { w, h } => Cutout::Rect { w: w * sx, h: h * sy },
+    };
+    PlacedCutout { shape, offset: [c.offset[0] * sx, c.offset[1] * sy], ..*c }
+}
+
 /// The cutouts in the door in front of a device on the mounting plate: the front cutouts
 /// of its part (typed, otherwise `Front cutout` of the technical data), none for most.
 /// Not its door cutouts: those are its cutout when it is mounted in the door.
@@ -405,14 +479,14 @@ fn front_cutouts(part: &Part) -> Vec<PlacedCutout> {
 /// Openings of a face: cutout items, one per door device on the door, the cutouts of
 /// accessories and devices whose parts have one (`Cutout: 177 x 177`, fans, cable
 /// glands), and in the door those of the devices on the mounting plate behind it whose
-/// parts have a front cutout.
+/// parts have a front cutout. Items that are not machined are left out.
 pub fn openings(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Opening> {
     let mut v = Vec::new();
     // The sheet of a mounting plane: also what is cut into it from its other side.
     if let Some((back, w)) = back_of(e, face) {
         v.extend(openings(e, parts, back).into_iter().map(|o| Opening { center: p(w - o.center.x, o.center.y), angle: (360.0 - o.angle).rem_euclid(360.0), ..o }));
     }
-    for it in e.items.iter().filter(|i| i.face == face) {
+    for it in e.items.iter().filter(|i| i.face == face && !i.not_machined) {
         if it.kind == ItemKind::Cutout {
             v.push(Opening { item: it.id, center: it.center(), w: it.w, h: it.h, round: it.round, angle: 0.0, radius: 0.0 });
             continue;
@@ -421,12 +495,13 @@ pub fn openings(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Opening> {
             continue;
         }
         let part = parts.iter().chain(crate::parts::catalog()).find(|p| p.number == it.part);
-        v.extend(item_cutouts(part, it).iter().map(|c| place_cutout(it, part, c)));
+        let scale = accessory_scale(part, it);
+        v.extend(item_cutouts(part, it).iter().map(|c| place_cutout(it, part, &scaled(c, scale))));
     }
     // An assembly has no door.
     if face == Face::Door && e.faces().contains(&Face::Door) {
         let (plate, door) = (e.face_offset(Face::Plate), e.face_offset(Face::Door));
-        for it in e.items.iter().filter(|i| i.face == Face::Plate && i.kind == ItemKind::Device) {
+        for it in e.items.iter().filter(|i| i.face == Face::Plate && i.kind == ItemKind::Device && !i.not_machined) {
             let Some(part) = parts.iter().chain(crate::parts::catalog()).find(|p| p.number == it.part) else { continue };
             // Where the device is, seen in the door.
             let front = PanelItem { x: it.x + plate.x - door.x, y: it.y + plate.y - door.y, ..it.clone() };
@@ -1286,17 +1361,6 @@ fn chosen_for<'a>(prj: &'a Project, at: &str, to: &str) -> Option<&'a WireTermin
         })
 }
 
-/// End treatment of the end `at` of the wire of `cross_section` from `at` to `to`: as
-/// chosen ([`termination_of`]), otherwise ferrules or the bare conductor as the layout
-/// sets; without the other wires at `at` (twin ferrules are not paired, see [`Ends`]).
-pub fn end_at(prj: &Project, at: &str, to: &str, cross_section: &str) -> Option<EndTreatment> {
-    let code = prj.layout.ferrule_code;
-    match termination_of(prj, at, to) {
-        Some(kind) => treatment(cross_section, kind, code).map(|e| e.for_opening(0.0, chosen_for(prj, at, to))),
-        None => end_treatment(cross_section, prj.layout.ferrules, code),
-    }
-}
-
 /// Chooses the termination of the wire ends at `at` (a connection point or a device),
 /// only of the wire to `to` where it is given; `None` goes back to the layout setting.
 pub fn set_termination(prj: &mut Project, at: &str, to: &str, kind: Option<Termination>) {
@@ -1468,6 +1532,48 @@ pub fn choose_termination(prj: &mut Project, ends: &Ends, at: &str, to: &str, ki
         }
     }
     set_termination(prj, at, to, kind);
+}
+
+/// The single wires needed of one part ([`wire_material`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct WireMaterial {
+    /// Metres for a part sold by the metre, else one per connection.
+    pub quantity: f32,
+    /// A part sold by the metre has connections without a length: the quantity is not all of it.
+    pub unknown: bool,
+}
+
+/// The parts of the single wires, as their definition points name them ([`Connection::part`]), by part
+/// number. A connection is as long as its definition point says, else as it is routed in the panel
+/// layout, else its length is not known. The cores of a cable, the wires of a harness with a part of its
+/// own and the jumpers of a strip are material of those.
+pub fn wire_material(prj: &Project, conns: &[Connection], wiring: &[crate::panel::RoutedWire]) -> BTreeMap<String, WireMaterial> {
+    let mut out: BTreeMap<String, WireMaterial> = BTreeMap::new();
+    let wires = |c: &&Connection| {
+        let made = !c.harness.is_empty() && prj.harnesses.iter().any(|h| h.tag == c.harness && !h.part.is_empty());
+        !c.part.is_empty() && c.cable.is_empty() && c.joint.is_empty() && !made
+    };
+    // The routed lengths in mm by their ends, each for one of the parallel wires.
+    let ends = |a: String, b: String| if a <= b { (a, b) } else { (b, a) };
+    let mut routed: HashMap<(String, String), Vec<f32>> = HashMap::new();
+    if conns.iter().any(|c| wires(&c)) {
+        for w in wiring.iter().filter(|w| w.cable.is_empty() && w.length > 0.0) {
+            routed.entry(ends(w.from.clone(), w.to.clone())).or_default().push(w.length);
+        }
+    }
+    for c in conns.iter().filter(wires) {
+        // Taken also where the point gives the length: this wire is that one of the parallel ones.
+        let laid = routed.get_mut(&ends(crate::netlist::pin_designation(prj, c.a), crate::netlist::pin_designation(prj, c.b))).and_then(Vec::pop);
+        let metres = if c.length > 0.0 { Some(c.length) } else { laid.map(|mm| mm / 1000.0) };
+        let metered = crate::parts::find_part(prj, None, &c.part).is_some_and(|p| p.quantity_unit == "m");
+        let m = out.entry(c.part.clone()).or_default();
+        match metres {
+            _ if !metered => m.quantity += 1.0,
+            Some(l) => m.quantity += l,
+            None => m.unknown = true,
+        }
+    }
+    out
 }
 
 /// Ferrules and terminals needed for the routed wires of the panel: (part, count); a

@@ -113,6 +113,10 @@ each, the terminal diagram names both wires of a side.
 
 **Joining and splitting levels** (strip window, *Levels* for the marked rows): marked terminals become the levels of one block, or of blocks of two, three or four levels; eight terminals in threes give two three-level terminals and two single ones. The first terminal is at the bottom, or on the top level with *First terminal on the top level*. A block joins with all its levels, *Split into single terminals* puts them side by side again; designations and jumpers stay. Levels that share a designation are numbered before they are split. Commands: `join_terminals`, `split_terminals`.
 
+**PLC address behind a terminal or pin**: the terminal diagram and the plug diagram have the column *PLC address* with the addresses of the PLC points a terminal or pin leads to, also through further terminals, jumpers and plugs. The table form shows it when the report form names it; report definitions over terminals and plug pins have it as `plc_address`. Supply potentials name no address.
+
+**Findings of a strip**: the terminal strip window lists what the project check found about the terminals of the strip, jumpers and levels that do not fit among them; a click leads to the terminal. While the findings are of an earlier state the window says so, and *Check this strip* brings those of this strip up to date. On the command line and MCP: `check` with `device` and the tag of the strip.
+
 **Same wire number on both sides** (strip window, `set_strip same_number=true`): the
 terminals of the strip are feed-through terminals for the wire numbers. When the
 connections are numbered, the wires on both sides of a terminal get one number, that of the
@@ -247,3 +251,14 @@ Murrplastik and Partex (starting points – copy and adjust to the program versi
 own schemes are stored in the project; one of a standard of the project comes first and is copied to change it (commands `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, exporters `marking` / `marking_xlsx` with
 `scheme`).
+**Labeling files**: a scheme can also write a file by texts of its own (*Labeling file* in
+the marking pane, exporter `labeling`, `set_marking_scheme` with `file`): a header, a
+label and a footer with placeholders for the columns (`{Text}`, `{Enclosure}` …), the
+project (`{project}`, `{date}`), the number of labels (`{labels}`) and the page of the file
+(`{file.page}`, `{file.pages}`). The labels are the markers or the rows of any report,
+filtered and sorted by a report scheme (`{Device tag}`, `{Function text}` …); they stand one
+below the other or side by side, in pages with a limit of rows, each as often as wanted
+(`repeat` of the export goes before the scheme). The file is text or XML, in UTF-8, UTF-16
+or Windows-1252; a character the set does not have stops the export and is named. The
+language is that of the export (`language`). The built-in schemes *XML* and *Text, 4 x 10*
+are examples to copy.

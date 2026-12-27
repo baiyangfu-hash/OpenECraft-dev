@@ -79,8 +79,9 @@ pub fn insert_center_step(session: &mut Session, step: Step) -> Result<Done, Str
                 done = if !missing.is_empty() {
                     Done::Missing(missing)
                 } else if m.kind == MacroKind::Page {
-                    Done::Page(macros::insert_page(prj, after, &m, &values))
+                    Done::Page(macros::insert_page(prj, after, &m, &values)?)
                 } else {
+                    m.placed(prj, &values)?;
                     Done::Window
                 };
                 Ok(())
@@ -101,7 +102,7 @@ pub fn insert_center_step(session: &mut Session, step: Step) -> Result<Done, Str
                 if accept {
                     macros::accept_properties(prj, &m);
                 }
-                at = macros::insert_page(prj, after, &m, &values);
+                at = macros::insert_page(prj, after, &m, &values)?;
                 Ok(())
             })?;
             Ok(Done::Page(at))
@@ -285,7 +286,7 @@ impl Entries<'_> {
                                 let lbl = if let Entry::Part(number) = e {
                                     openecraft_ui::part_editor::drag_row(ui, true, number, label)
                                 } else if let Some(symbol) = e.symbol_key(self.prj) {
-                                    let payload = PlacePayload { symbol, tag: String::new(), label: String::new(), pins: Vec::new() };
+                                    let payload = PlacePayload { symbol, tag: String::new(), label: String::new(), pins: Vec::new(), stored: 0 };
                                     drag_source(ui, ui.make_persistent_id(("ic_drag", symbol)), payload, label)
                                 } else {
                                     label(ui)
@@ -356,7 +357,7 @@ impl Entries<'_> {
                     let r = match e {
                         Entry::Symbol(k) => match e.symbol_key(self.prj) {
                             Some(symbol) => {
-                                let payload = PlacePayload { symbol, tag: String::new(), label: String::new(), pins: Vec::new() };
+                                let payload = PlacePayload { symbol, tag: String::new(), label: String::new(), pins: Vec::new(), stored: 0 };
                                 drag_source(ui, ui.make_persistent_id(("ic_drag", symbol)), payload, |ui| symbol_icon(ui, self.prj, k, egui::vec2(56.0, 40.0)))
                             }
                             None => symbol_icon(ui, self.prj, k, egui::vec2(56.0, 40.0)),
@@ -405,8 +406,10 @@ pub fn insert_center_pane(session: &Session, macro_lib: &MacroLibrary, parts_db:
     let mut pick: Option<Pick> = None;
     openecraft_ui::ui_kit::toolbar(ui, |ui| {
         openecraft_ui::ui_kit::row_from_right(ui, |ui| {
-            let r = icons::button(ui, Icon::Dots, tr("Favorites"));
+            let r = icons::button(ui, Icon::Dots, tr("Placing and favorites"));
             egui::Popup::menu(&r).show(|ui| {
+                ui.checkbox(&mut st.center.all_functions, tr("Place all functions of a device")).on_hover_text(tr("After the first symbol of a device each click places its next function (contacts, further poles); Esc ends it"));
+                ui.separator();
                 if ui.button(tr("Export favorites…")).clicked() {
                     out.export = Some(st.center.favorites_json());
                     ui.close();
@@ -423,7 +426,7 @@ pub fn insert_center_pane(session: &Session, macro_lib: &MacroLibrary, parts_db:
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                 icons::show(ui, Icon::Find, 16.0);
                 let w = ui.available_width().max(60.0);
-                ui.add(egui::TextEdit::singleline(&mut st.center.query).hint_text(tr("Search (* and ? as placeholders)…")).desired_width(w));
+                ui.add(egui::TextEdit::singleline(&mut st.center.query).hint_text(tr("Search (* and ? as placeholders)…")).desired_width(w)).on_hover_text(tr("All words must be found; AND, OR and NOT in capitals, texts in quotes, * and ? as placeholders"));
             });
         });
     });
@@ -541,8 +544,8 @@ pub fn insert_center_pane(session: &Session, macro_lib: &MacroLibrary, parts_db:
                 ui.weak(tr("Drag an entry into the page, or click it and then click into the page."));
                 visible_rows(ui, ui.spacing().interact_size.y, unplaced.len(), |ui, index| {
                     let u = unplaced[index];
-                    let payload = PlacePayload { symbol: u.symbol, tag: u.tag.clone(), label: u.label.clone(), pins: u.pins.clone() };
-                    let r = drag_source(ui, ui.make_persistent_id(("ic_unplaced", &u.tag, &u.title)), payload, |ui| ui.link(format!("{}  {}", u.tag, u.title)));
+                    let payload = super::unplaced_pane::payload(u);
+                    let r = drag_source(ui, ui.make_persistent_id(("ic_unplaced", &u.tag, &u.title, u.id)), payload, |ui| ui.link(format!("{}  {}", u.tag, u.title)));
                     if r.clicked() {
                         pick = Some(Pick::Unplaced(u.clone()));
                     }

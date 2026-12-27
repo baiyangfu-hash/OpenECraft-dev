@@ -358,7 +358,7 @@ fn macro_boxes_are_listed() {
     let sel: std::collections::BTreeSet<u64> = [prj.pages[1].symbols[0].id].into();
     let m = openecraft_core::macros::from_selection(&prj.pages[1], &sel, "One");
     let values = [("NAME".to_string(), "X".to_string())].into();
-    openecraft_core::macro_boxes::place(&mut prj, 1, &m, &values, openecraft_core::geom::p(200.0, 150.0));
+    openecraft_core::macro_boxes::place(&mut prj, 1, &m, &values, openecraft_core::geom::p(200.0, 150.0)).unwrap();
     let list = p.run(p.command("list_macro_boxes").unwrap(), &mut prj, &Map::new()).unwrap();
     assert_eq!(list[0]["macro"], "One");
     assert_eq!(list[0]["items"], 1);
@@ -841,7 +841,7 @@ fn bring_to_front_and_send_to_back_order_the_placements_and_keep_their_order() {
     let p = Plugins::new(Vec::<String>::new());
     let mut prj = demo_project();
     let page = prj.pages.iter().position(|pg| pg.symbols.len() >= 3).unwrap();
-    let name = openecraft_core::structure::page_full_name(&prj.pages[page]);
+    let name = prj.page_full_name(&prj.pages[page]);
     let ids = |prj: &openecraft_core::model::Project| prj.pages[page].symbols.iter().map(|s| s.id).collect::<Vec<u64>>();
     let report = |prj: &mut openecraft_core::model::Project| {
         let tool = crate::output::find("report").unwrap();
@@ -877,4 +877,24 @@ fn every_built_in_check_explains_its_messages() {
     for c in p.checks().filter_map(|c| c.explanation.as_ref().map(|e| (c.name.as_str(), e))) {
         assert!(c.1.contains("Fix: "), "{}: {}", c.0, c.1);
     }
+}
+
+#[test]
+fn the_import_report_lists_what_an_eplan_export_lost_also_after_a_save() {
+    let p = Plugins::new(Vec::<String>::new());
+    let export = r#"<EplanPxfRoot Name="Demo" Type="Project"><O21 A902="Form"><P11 P12033="420" P12034="297"/></O21>
+ <O4 A1="4/1" A47="1" A1101="1 1:3"><P11 P11016="Form" P11020="NN"/></O4>
+ <O4 A1="4/2" A47="8" A1101="1 1:4"><P11 P11011="Plate"/></O4></EplanPxfRoot>"#;
+    let got = (p.importer_for("plant.epj").unwrap().run)(export.as_bytes(), &crate::Args(&serde_json::Map::new())).unwrap();
+    assert!(got.left_out.iter().any(|s| s == "The report Import report lists what was left out, in 2 entries"), "{:?}", got.left_out);
+    let project: Project = serde_json::from_str(&serde_json::to_string(&got.project).unwrap()).unwrap();
+    let report = p.report("import_report").unwrap();
+    let analysis = openecraft_analysis::builtin_analysis(&project);
+    let table = (report.run)(&project, &analysis).unwrap();
+    assert_eq!(table.rows, [
+        ["4", "Panel layout or model view page", "Plate", "", "1", "4/2"],
+        ["", "Property not read", "O4 11020", "NN", "1", "4/1"],
+    ]);
+    // A project that was not imported has none.
+    assert!((report.run)(&Project::default(), &analysis).unwrap().rows.is_empty());
 }
