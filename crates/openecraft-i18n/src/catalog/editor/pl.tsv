@@ -1290,6 +1290,7 @@ Holders on the roof	Uchwyty na dachu
 Holders on the walls	Uchwyty na ścianach
 Holds the time of the simulation; devices can still be operated	Zatrzymuje czas symulacji; urządzenia można nadal przełączać
 Hole to sheet edge	Otwór od krawędzi blachy
+Holes and cutouts by machine	Otwory i wycięcia maszynowo
 Home	Narzędzia główne
 Hook distance	Odstęp haków
 Horizontal	Poziomy
@@ -1597,6 +1598,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Opraw
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Oprawy: {} ({} × {}), {} lx średnio, równomierność {}
 Luminance of the background	Luminancja tła
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Strumień świetlny, który ta oprawa daje podczas pracy awaryjnej z własnym modułem awaryjnym, niezależnie od tego, co podaje jej artykuł; 0: jak podaje jej artykuł
+Machining	Obróbka
 Macro boxes	Ramki makr
 Macro boxes ({})	Ramki makr ({})
 Macro saved to the library	Zapisano makro w bibliotece
@@ -4006,29 +4008,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista rur / przewodów rurowych
 🔎 Data portal	🔎 Portal danych
 🗄 Parts database	🗄 Baza danych artykułów
-Machining	Obróbka
-Holes and cutouts by machine	Otwory i wycięcia maszynowo
-Drilling data	Dane wiercenia
-{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: brak danych wiercenia, otwory lub wycięcia na {} są założone: {}
-Legend numbers	Numery legendy
-Legend number	Numer legendy
-counted	liczony
-Start value	Wartość początkowa
-Row by row	Wiersz po wierszu
-Column by column	Kolumna po kolumnie
-By device tag	Według oznaczenia urządzenia
-Same number for the same part	Ten sam numer dla tego samego artykułu
-Number the legend	Numeruj legendę
-Items numbered: {}	Ponumerowane elementy: {}
-Remove the numbers	Usuń numery
-Placing {} devices in a row	Umieszczanie {} urządzeń w rzędzie
-Place {} devices in a row	Umieść {} urządzeń w rzędzie
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Umieszcza naraz wszystkie urządzenia z listy, każde obok poprzedniego. Ctrl+kliknięcie lub Shift+kliknięcie na liście wybiera niektóre z nich.
-Devices placed: {}	Umieszczone urządzenia: {}
-Devices placed: {}, no room here for {}	Umieszczone urządzenia: {}, brak tu miejsca dla {}
-To the right	W prawo
-To the left	W lewo
-Downwards	W dół
-Upwards	W górę
-An enclosure named {} already exists	Szafa o nazwie {} już istnieje
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Plan montażu – przeciągnij urządzenia, szyny i kanały, aby przesunąć je w szafie; dwukrotne kliknięcie pokazuje właściwości

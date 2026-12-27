@@ -1288,6 +1288,7 @@ Holders on the roof	Тримачі на даху
 Holders on the walls	Тримачі на стінах
 Holds the time of the simulation; devices can still be operated	Зупиняє час симуляції; пристрої й далі можна приводити в дію
 Hole to sheet edge	Від отвору до краю листа
+Holes and cutouts by machine	Отвори та вирізи верстатом
 Home	Основне
 Hook distance	Крок гаків
 Horizontal	Горизонтальний
@@ -1595,6 +1596,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Св�
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Світильники: {} ({} × {}), {} lx у середньому, рівномірність {}
 Luminance of the background	Яскравість фону
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Світловий потік, який цей світильник дає в аварійному режимі з власним аварійним модулем, незалежно від того, що вказує його виріб; 0: як вказує його виріб
+Machining	Обробка
 Macro boxes	Рамки макросів
 Macro boxes ({})	Рамки макросів ({})
 Macro saved to the library	Макрос збережено в бібліотеці
@@ -4000,29 +4002,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Перелік труб / шлангів
 🔎 Data portal	🔎 Портал даних
 🗄 Parts database	🗄 База даних виробів
-Machining	Обробка
-Holes and cutouts by machine	Отвори та вирізи верстатом
-Drilling data	Дані свердління
-{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: немає даних свердління, отвори або вирізи на {} припущені: {}
-Legend numbers	Номери легенди
-Legend number	Номер легенди
-counted	за лічбою
-Start value	Початкове значення
-Row by row	Ряд за рядом
-Column by column	Стовпець за стовпцем
-By device tag	За позначенням пристрою
-Same number for the same part	Однаковий номер для того самого виробу
-Number the legend	Пронумерувати легенду
-Items numbered: {}	Пронумеровано елементів: {}
-Remove the numbers	Вилучити номери
-Placing {} devices in a row	Розміщення {} пристроїв у ряд
-Place {} devices in a row	Розмістити {} пристроїв у ряд
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Розміщує одразу всі пристрої списку, кожен поруч із попереднім. Ctrl+клацання або Shift+клацання у списку вибирає деякі з них.
-Devices placed: {}	Розміщено пристроїв: {}
-Devices placed: {}, no room here for {}	Розміщено пристроїв: {}, тут немає місця для {}
-To the right	Праворуч
-To the left	Ліворуч
-Downwards	Вниз
-Upwards	Вгору
-An enclosure named {} already exists	Шафа з назвою {} уже існує
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	План монтажу – перетягуйте пристрої, рейки та канали, щоб перемістити їх у шафі; подвійне клацання показує властивості

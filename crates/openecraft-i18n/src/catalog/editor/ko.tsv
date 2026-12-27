@@ -1256,6 +1256,7 @@ Holders on the roof	지붕 위 지지대
 Holders on the walls	벽의 지지대
 Holds the time of the simulation; devices can still be operated	시뮬레이션 시간을 정지합니다. 장치는 계속 조작할 수 있습니다
 Hole to sheet edge	구멍과 판금 가장자리 간 거리
+Holes and cutouts by machine	구멍과 절개를 기계로
 Home	홈
 Hook distance	후크 간격
 Horizontal	수평
@@ -1550,6 +1551,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	조�
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	조명기구: {} ({} × {}), 평균 {} lx, 균제도 {}
 Luminance of the background	배경 휘도
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	이 조명기구가 자체 비상 유닛으로 비상 운전 시 내는 광속. 부품의 값과 무관; 0: 부품의 값을 따름
+Machining	가공
 Macro boxes	매크로 박스
 Macro boxes ({})	매크로 박스({})
 Macro saved to the library	매크로를 라이브러리에 저장했습니다
@@ -3875,29 +3877,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 튜브 / 배관 목록
 🔎 Data portal	🔎 데이터 포털
 🗄 Parts database	🗄 부품 데이터베이스
-Machining	가공
-Holes and cutouts by machine	구멍과 절개를 기계로
-Drilling data	드릴링 데이터
-{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: 드릴링 데이터 없음, {}의 구멍 또는 절개는 가정값: {}
-Legend numbers	범례 번호
-Legend number	범례 번호
-counted	자동
-Start value	시작 값
-Row by row	행별
-Column by column	열별
-By device tag	장치 태그순
-Same number for the same part	같은 부품에 같은 번호
-Number the legend	범례에 번호 매기기
-Items numbered: {}	번호를 매긴 항목: {}
-Remove the numbers	번호 제거
-Placing {} devices in a row	장치 {}개를 한 줄로 배치 중
-Place {} devices in a row	장치 {}개를 한 줄로 배치
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	목록의 모든 장치를 한 번에 각각 앞 장치 옆에 배치합니다. 목록에서 Ctrl+클릭 또는 Shift+클릭하면 일부를 선택합니다.
-Devices placed: {}	배치한 장치: {}
-Devices placed: {}, no room here for {}	배치한 장치: {}, 여기에는 {}개를 놓을 자리가 없습니다
-To the right	오른쪽으로
-To the left	왼쪽으로
-Downwards	아래로
-Upwards	위로
-An enclosure named {} already exists	{} 이름의 함이 이미 있습니다
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	장착 레이아웃 – 장치, 레일, 덕트를 끌어 함 안에서 이동합니다. 두 번 클릭하면 속성을 표시합니다

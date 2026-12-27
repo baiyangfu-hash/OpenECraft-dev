@@ -1258,6 +1258,7 @@ Holders on the roof	屋根の支持金具
 Holders on the walls	壁の支持金具
 Holds the time of the simulation; devices can still be operated	シミュレーションの時間を止めます。デバイスは引き続き操作できます
 Hole to sheet edge	穴から板端まで
+Holes and cutouts by machine	穴と切り欠きを機械で加工
 Home	ホーム
 Hook distance	フック間隔
 Horizontal	水平
@@ -1552,6 +1553,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	照�
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	照明器具: {} ({} × {})、平均 {} lx、均斉度 {}
 Luminance of the background	背景の輝度
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	この照明器具が独自の非常用ユニットで非常時に与える光束(部品の値に関わらず)。0: 部品の値による
+Machining	加工
 Macro boxes	マクロボックス
 Macro boxes ({})	マクロボックス ({})
 Macro saved to the library	マクロをライブラリに保存しました
@@ -3880,29 +3882,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
-Machining	加工
-Holes and cutouts by machine	穴と切り欠きを機械で加工
-Drilling data	穴あけデータ
-{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: 穴あけデータがなく、{} の穴または切り欠きは仮定です: {}
-Legend numbers	凡例番号
-Legend number	凡例番号
-counted	自動
-Start value	開始値
-Row by row	行ごと
-Column by column	列ごと
-By device tag	機器タグ順
-Same number for the same part	同じ部品には同じ番号
-Number the legend	凡例に番号を付ける
-Items numbered: {}	番号を付けた項目: {}
-Remove the numbers	番号を削除
-Placing {} devices in a row	{} 台の機器を一列に配置中
-Place {} devices in a row	{} 台の機器を一列に配置
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	一覧のすべての機器を一度に、それぞれ前の機器の隣に配置します。一覧で Ctrl+クリックまたは Shift+クリックすると一部を選択します。
-Devices placed: {}	配置した機器: {}
-Devices placed: {}, no room here for {}	配置した機器: {}、ここに {} 台分の場所がありません
-To the right	右へ
-To the left	左へ
-Downwards	下へ
-Upwards	上へ
-An enclosure named {} already exists	{} という名前の盤はすでにあります
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	取付図 – 機器、レール、ダクトをドラッグすると盤内で移動します。ダブルクリックでプロパティを表示します

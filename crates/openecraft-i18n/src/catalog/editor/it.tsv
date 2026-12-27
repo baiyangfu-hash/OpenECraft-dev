@@ -1289,6 +1289,7 @@ Holders on the roof	Supporti sul tetto
 Holders on the walls	Supporti sui muri
 Holds the time of the simulation; devices can still be operated	Ferma il tempo della simulazione; i dispositivi possono ancora essere azionati
 Hole to sheet edge	Foro dal bordo della lamiera
+Holes and cutouts by machine	Fori e ritagli a macchina
 Home	Home
 Hook distance	Distanza dei ganci
 Horizontal	Orizzontale
@@ -1596,6 +1597,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Appar
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Apparecchi di illuminazione: {} ({} × {}), {} lx in media, uniformità {}
 Luminance of the background	Luminanza dello sfondo
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Flusso luminoso fornito da questo apparecchio di illuminazione in funzionamento di emergenza con un proprio modulo di emergenza, indipendentemente da ciò che dice il suo articolo; 0: come dice il suo articolo
+Machining	Lavorazione
 Macro boxes	Riquadri macro
 Macro boxes ({})	Riquadri macro ({})
 Macro saved to the library	Macro salvata nella libreria
@@ -4001,29 +4003,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista tubi / tubazioni
 🔎 Data portal	🔎 Data Portal
 🗄 Parts database	🗄 Database articoli
-Machining	Lavorazione
-Holes and cutouts by machine	Fori e ritagli a macchina
-Drilling data	Dati di foratura
-{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: nessun dato di foratura, fori o ritagli su {} presunti: {}
-Legend numbers	Numeri di legenda
-Legend number	Numero di legenda
-counted	contato
-Start value	Valore iniziale
-Row by row	Riga per riga
-Column by column	Colonna per colonna
-By device tag	Per sigla apparecchio
-Same number for the same part	Stesso numero per lo stesso articolo
-Number the legend	Numera la legenda
-Items numbered: {}	Elementi numerati: {}
-Remove the numbers	Rimuovi i numeri
-Placing {} devices in a row	Posizionamento di {} apparecchi in fila
-Place {} devices in a row	Posiziona {} apparecchi in fila
-Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Posiziona in una volta tutti gli apparecchi elencati, ciascuno accanto al precedente. Ctrl+clic o Maiusc+clic nell'elenco ne sceglie alcuni.
-Devices placed: {}	Apparecchi posizionati: {}
-Devices placed: {}, no room here for {}	Apparecchi posizionati: {}, qui non c'è posto per {}
-To the right	Verso destra
-To the left	Verso sinistra
-Downwards	Verso il basso
-Upwards	Verso l'alto
-An enclosure named {} already exists	Esiste già un armadio di nome {}
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Layout di montaggio – trascinare apparecchi, guide e canaline per spostarli nell'armadio; doppio clic per le proprietà
