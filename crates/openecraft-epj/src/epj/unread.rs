@@ -194,7 +194,7 @@ pub(super) fn missing(project: &Project, pages: &[ExportPage], naming: &BTreeSet
             out.push(Entry { value: p.selected.clone(), ..entry(Kind::Placeholder, &p.name, &p.object) });
         }
         for t in &v.transfers {
-            out.push(Entry { value: format!("{} → {}", t.label, t.target), ..entry(Kind::Transfer, tag_of.get(t.object.as_str()).copied().unwrap_or_default(), &t.object) });
+            out.push(Entry { value: format!("{} > {}", t.label, t.target), ..entry(Kind::Transfer, tag_of.get(t.object.as_str()).copied().unwrap_or_default(), &t.object) });
         }
         out.extend(v.warnings.iter().filter_map(|w| warning(w)).map(|e| Entry { page: page.id, page_name: page.name.clone(), ..e }));
     }

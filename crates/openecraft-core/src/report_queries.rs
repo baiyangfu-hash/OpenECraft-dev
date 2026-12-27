@@ -25,6 +25,8 @@ use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex};
 
+pub mod sent;
+
 /// A part of the project or of its analysis a report or a check can declare to read ([`Report::areas`],
 /// [`crate::ext::Declared::areas`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -70,9 +72,15 @@ pub enum Area {
     OpenWires,
     /// `Analysis::duct_fill`: the fill levels of the cable ducts.
     DuctFill,
+    /// What importers kept of their files (`Project::import_sources`), not part of [`Area::Rest`].
+    Sources,
     /// `Analysis::issues`: what the checks found, for a report. The host sets it after the analysis was built, so it
     /// is compared each time a report that declares it is asked for.
     Issues,
+    /// `Analysis::connections` with the names of their ends, as external plugins get them ([`sent`]).
+    SentConnections,
+    /// The nets of `Analysis::netlist` with the names of their points, as external plugins get them ([`sent`]).
+    SentNets,
 }
 
 /// The pages, the sections and the page types, one input.
@@ -201,13 +209,14 @@ impl<'a> Reader<'a> {
                 Area::Forms => (view.forms, view.standards) = (self.prj.forms.clone(), self.prj.standards.clone()),
                 Area::Template => view.template = self.prj.template.clone(),
                 Area::Info => view.info = self.prj.info.clone(),
+                Area::Sources => view.import_sources = self.prj.import_sources.clone(),
                 Area::Printing => {
                     (view.layers, view.default_layers, view.revisions) = (self.prj.layers.clone(), self.prj.default_layers.clone(), self.prj.revisions.clone());
                     view.revision_marking = self.prj.revision_marking.clone();
                     // The revision style and the numbering of the index may come from a standard.
                     view.standards = self.prj.standards.clone();
                 }
-                Area::Rest | Area::Netlist | Area::Open | Area::Connections | Area::Index | Area::Ends | Area::Routing | Area::Field | Area::Wiring | Area::OpenWires | Area::DuctFill | Area::Issues => {}
+                Area::Rest | Area::Netlist | Area::Open | Area::Connections | Area::Index | Area::Ends | Area::Routing | Area::Field | Area::Wiring | Area::OpenWires | Area::DuctFill | Area::Issues | Area::SentConnections | Area::SentNets => {}
             }
         }
         view
@@ -277,6 +286,18 @@ impl<'a> Reader<'a> {
     pub fn issues(&self) -> &'a [crate::issue::Issue] {
         self.read(Area::Issues);
         &self.an.issues
+    }
+
+    /// The connections as an external plugin gets them.
+    pub fn sent_connections(&self) -> &'a [sent::Connection] {
+        self.read(Area::SentConnections);
+        self.an.sent.connections(self.prj, self.an)
+    }
+
+    /// The nets as an external plugin gets them.
+    pub fn sent_nets(&self) -> &'a [sent::Net] {
+        self.read(Area::SentNets);
+        self.an.sent.nets(self.prj, self.an)
     }
 
     /// The part of the project a check made with [`crate::ext::Check::declared`] reads.
@@ -377,6 +398,7 @@ struct Copies {
     forms: Option<Arc<(Forms, Standards)>>,
     template: Option<Arc<TemplateDefinition>>,
     info: Option<Arc<ProjectInfo>>,
+    sources: Option<Arc<Sources>>,
     printing: Option<Arc<Printing>>,
     routing: Option<Arc<crate::routing3d::Routing>>,
     field: Option<Arc<crate::field::Plan>>,
@@ -384,7 +406,12 @@ struct Copies {
     open_wires: Option<Arc<Vec<crate::panel::OpenWire>>>,
     duct_fill: Option<Arc<Vec<crate::panel::DuctFill>>>,
     issues: Option<Arc<Vec<crate::issue::Issue>>>,
+    sent_connections: Option<Arc<Vec<sent::Connection>>>,
+    sent_nets: Option<Arc<Vec<sent::Net>>>,
 }
+
+/// What [`Area::Sources`] holds.
+type Sources = BTreeMap<String, crate::parts::Shared<serde_json::Value>>;
 
 /// What [`Area::Printing`] holds: the layers, the default layers, the revisions and their marking.
 type Printing = (Vec<Layer>, DefaultLayers, Vec<Revision>, RevisionMarking, Standards);
@@ -409,6 +436,7 @@ fn keep_shared<V: PartialEq>(held: &mut Option<Arc<V>>, now: &Arc<V>) -> bool {
     *held = Some(now.clone());
     changed
 }
+
 
 /// The areas of a project and its analysis as inputs of a query database: each area is the input
 /// `area(n)`, a number raised whenever the area differs from the copy compared last.
@@ -449,6 +477,7 @@ impl Areas {
                 Area::Index => keep(&mut c.index, |v| *v == an.index, || an.index.clone()),
                 Area::Ends => keep(&mut c.ends, |v| *v == an.ends, || an.ends.clone()),
                 Area::Info => keep(&mut c.info, |i| *i == prj.info, || prj.info.clone()),
+                Area::Sources => keep(&mut c.sources, |v| *v == prj.import_sources, || prj.import_sources.clone()),
                 Area::Printing => keep(
                     &mut c.printing,
                     |(l, d, r, m, s)| *l == prj.layers && *d == prj.default_layers && *r == prj.revisions && *m == prj.revision_marking && *s == prj.standards,
@@ -460,6 +489,8 @@ impl Areas {
                 Area::OpenWires => keep(&mut c.open_wires, |v| *v == an.open_wires, || an.open_wires.clone()),
                 Area::DuctFill => keep(&mut c.duct_fill, |v| *v == an.duct_fill, || an.duct_fill.clone()),
                 Area::Issues => keep(&mut c.issues, |v| *v == an.issues, || an.issues.clone()),
+                Area::SentConnections => keep_shared(&mut c.sent_connections, an.sent.connections(prj, an)),
+                Area::SentNets => keep_shared(&mut c.sent_nets, an.sent.nets(prj, an)),
             };
             if new {
                 *self.numbers.entry(*area).or_default() += 1;
