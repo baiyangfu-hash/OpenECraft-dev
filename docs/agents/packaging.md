@@ -23,6 +23,9 @@ the installers, the Docker images, CI and releases.
   `cargo build -p openecraft` straight after that build: 12 min 44 s before, 4 min 42 s with the features
   named except `parallel` of `cc` (its time was not measured). Packages it compiles again: 182 before, 77 without `parallel`, 47 with it (30 of the workspace: tests turn on
   features of `openecraft-core` and others; 17 external), 22 after a build without `--all-targets`
+- Patched crates (`vendor/`, each with its `PATCHED.md`) are no members of the workspace, so the three checks
+  do not run their tests. **After every change under `vendor/snow`** (the encryption of shared folders) run
+  `cargo test --manifest-path vendor/snow/Cargo.toml` too: only its `tests/zeroize.rs` checks that keys are overwritten
 - Speed budgets: `cargo bench -p openecraft-analysis --bench speed` measures open, edit + analysis
   refresh, drawing and switching a page and the full checks on the generated 500-page project and exits
   with an error over a limit (`-- 2000`, `-- 5000` or `-- all` for the larger ones, minutes and several
