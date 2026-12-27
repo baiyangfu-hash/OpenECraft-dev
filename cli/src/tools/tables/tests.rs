@@ -115,7 +115,7 @@ fn a_table_goes_through_an_excel_workbook() {
     let renamed = dir.join("devices.csv");
     std::fs::write(&renamed, xlsx::write(&sheets)).unwrap();
     let r = one_step(&mut s, "table_import", json!({ "table": "devices", "path": renamed.to_str().unwrap() }), "table_import");
-    assert_eq!(r, json!({ "changed": 1, "problems": [] }));
+    assert_eq!(r, json!({ "changed": 1, "created": [], "problems": [] }));
     assert_eq!(s.project().unwrap().devices["-K1"].description, "Main contactor");
     std::fs::write(&file, b"\xd0\xcf\x11\xe0").unwrap();
     refused(&mut s, "table_import", import);

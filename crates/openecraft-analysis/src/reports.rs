@@ -97,8 +97,8 @@ pub(crate) fn step_table(prj: &Project, an: &Analysis, kind: ReportKind) -> Tabl
         ReportKind::BoardOverview => electrical_reports::board_overview(prj, netlist, conns),
         ReportKind::CopperBars => copper_bars(prj),
         ReportKind::KnxDevices => knx_devices(prj),
-        ReportKind::PartsList => overviews::parts_list(prj, idx, &an.wiring, conns),
-        ReportKind::Companies => overviews::companies(prj, idx, &an.wiring, conns),
+        ReportKind::DevicePartsList => overviews::parts_list(prj, idx, &an.wiring, conns),
+        ReportKind::PartCompanies => overviews::companies(prj, idx, &an.wiring, conns),
         ReportKind::PlugOverview => overviews::plug_overview(prj, netlist, open),
         ReportKind::SymbolOverview => overviews::symbol_overview(prj),
         ReportKind::FormsOverview => overviews::forms_overview(prj),
@@ -195,8 +195,8 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
             vec![Pages, Rest, Layout, Parts, Forms, Index, Connections, Wiring],
             Arc::new(move |rd: &Reader| Ok(bom(&rd.view(&[Pages, Rest, Layout, Parts, Forms]), rd.index(), rd.wiring(), rd.connections()))),
         )),
-        ReportKind::PartsList | ReportKind::Companies => {
-            let table = if k == ReportKind::PartsList { overviews::parts_list } else { overviews::companies };
+        ReportKind::DevicePartsList | ReportKind::PartCompanies => {
+            let table = if k == ReportKind::DevicePartsList { overviews::parts_list } else { overviews::companies };
             Some((
                 vec![Pages, Rest, Layout, Parts, Index, Connections, Wiring],
                 Arc::new(move |rd: &Reader| Ok(table(&rd.view(&[Pages, Rest, Layout, Parts]), rd.index(), rd.wiring(), rd.connections()))),
@@ -288,8 +288,8 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
         K::SafetyFunctions => &["ISO 13849-1", "DIN EN ISO 13849-1", "Performance level", "SIL"],
         K::Verification => &["IEC 60204-1", "IEC 61439-1", "UL 508A", "NFPA 79", "ISO 13849-1"],
         K::BillOfMaterials => &["BOM", "Parts list"],
-        K::PartsList => &["Parts list", "Device-wise", "Artikelstückliste", "Nomenclature"],
-        K::Companies => &["Vendors", "Addresses", "Herstellerliste", "Lieferantenliste"],
+        K::DevicePartsList => &["Parts list", "Device-wise", "Artikelstückliste", "Nomenclature"],
+        K::PartCompanies => &["Vendors", "Addresses", "Herstellerliste", "Lieferantenliste"],
         K::SymbolOverview => &["Legend", "Symbolübersicht"],
         K::FormsOverview => &["Title blocks", "Formulardokumentation"],
         K::FrameOverview => &["Sheet format", "Normblattdokumentation"],
