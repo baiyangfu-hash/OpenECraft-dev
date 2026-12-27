@@ -476,8 +476,10 @@ fn copied(a: &Project, b: &Project) -> usize {
     a.pages.as_arcs().iter().zip(b.pages.as_arcs()).filter(|(a, b)| !std::sync::Arc::ptr_eq(a, b)).count()
 }
 
+type Edit = (&'static str, fn(&mut Project));
+
 /// Edits of one page, of all, of the list of pages and of what lies beside it, some of which copy pages they leave as they were.
-const EDITS: [(&str, fn(&mut Project)); 9] = [
+const EDITS: [Edit; 9] = [
     ("change", |p| p.pages[2].description.push('x')),
     ("change by a walk that copies every page", |p| p.pages.iter_mut().enumerate().filter(|(i, _)| *i == 3).for_each(|(_, pg)| pg.description.push('y'))),
     ("delete", |p| _ = p.pages.remove(4)),
