@@ -449,25 +449,28 @@ fn diff_body(ui: &mut egui::Ui, name: &str, fields: Option<&[Field]>) {
         return;
     }
     ui.strong(tr_fmt!("{}: {} fields differ", name, fields.len()));
-    egui::ScrollArea::vertical().id_salt("library_sync_diff").max_height(ui.available_height() - 40.0).auto_shrink([false, true]).show(ui, |ui| {
-        egui::Grid::new("library_sync_diff_grid").striped(true).num_columns(3).show(ui, |ui| {
-            for title in [tr("Field"), tr("Project"), tr("Source")] {
-                ui.strong(title);
+    egui::ScrollArea::vertical().id_salt("library_sync_diff").max_height(ui.available_height() - 40.0).auto_shrink([false, true]).show(ui, |ui| diff_grid(ui, fields));
+}
+
+/// The project's value of each field beside the source's.
+pub fn diff_grid(ui: &mut egui::Ui, fields: &[Field]) {
+    egui::Grid::new("library_sync_diff_grid").striped(true).num_columns(3).show(ui, |ui| {
+        for title in [tr("Field"), tr("Project"), tr("Source")] {
+            ui.strong(title);
+        }
+        ui.end_row();
+        for f in fields {
+            ui.monospace(&f.path);
+            for value in [&f.before, &f.after] {
+                let full = value.as_ref().map(|v| v.to_string()).unwrap_or_default();
+                let short: String = if full.chars().count() > 80 { full.chars().take(79).chain(['…']).collect() } else { full.clone() };
+                let label = ui.monospace(short);
+                if full.chars().count() > 80 {
+                    label.on_hover_text(full);
+                }
             }
             ui.end_row();
-            for f in fields {
-                ui.monospace(&f.path);
-                for value in [&f.before, &f.after] {
-                    let full = value.as_ref().map(|v| v.to_string()).unwrap_or_default();
-                    let short: String = if full.chars().count() > 80 { full.chars().take(79).chain(['…']).collect() } else { full.clone() };
-                    let label = ui.monospace(short);
-                    if full.chars().count() > 80 {
-                        label.on_hover_text(full);
-                    }
-                }
-                ui.end_row();
-            }
-        });
+        }
     });
 }
 

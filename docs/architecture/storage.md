@@ -289,7 +289,8 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   in group files by the IDs of their devices (`data/devices/0.16-31.json`, "Tables by device" below). The first save or
   commit of an older folder writes them and removes the files of a row each. Older builds refuse a folder of layout 27
   by its layout and an archive of it by its index layout, so the archive version stays 18.
-- Eleventh slice (folder layout 28): the numbering schemes of the library items (`Project::numbering_schemes`, roadmap
+- 
+Eleventh slice (folder layout 28): the numbering schemes of the library items (`Project::numbering_schemes`, roadmap
   3.7) are the kind `numbering_scheme`, keyed by the kind they number, taken out of the index (`numbering_schemes`). No
   earlier version knew them: the first save or commit of a folder of layout 27 only raises its layout, and the mark of
   the index stays `"library": 2`. Older builds refuse a folder of layout 28 by its layout and an archive of it by the
@@ -311,6 +312,12 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
   the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
   save or commit of an older folder only raises its layout.
+- Thirteenth slice (folder layout 31, roadmap 2.49): the macros with parameters the project uses
+  (`Project::component_classes`) are the kind `component_class`, keyed by their name, taken out of the index
+  (`component_classes`). They are written as the macro library has them, tags as text, so their hash is that of the same
+  macro in any other project. The first save or commit of a folder of layout 30 only raises its layout; a project
+  without such a macro gets no other file or key. Older builds refuse a folder of layout 31 by its layout and an archive
+  of it by the archive version 22.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own
