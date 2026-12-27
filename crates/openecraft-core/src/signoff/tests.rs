@@ -708,6 +708,14 @@ fn data_of_the_safety_checks_is_recorded_whatever_the_setting() {
 }
 
 #[test]
+fn a_new_safety_function_is_recorded_without_its_empty_fields() {
+    let prj = project();
+    let done = step(&prj, &agent(), |p| p.electrical.safety.push(SafetyFunction { name: "Stop".into(), ..Default::default() })).unwrap();
+    let data: Vec<_> = done.check_settings.agent_changes.iter().filter(|c| c.setting == "safety_data").collect();
+    assert!(!data.is_empty() && data.iter().all(|c| shown(&c.before) != shown(&c.after)), "{data:?}");
+}
+
+#[test]
 fn the_names_of_an_approval_are_no_text_for_a_program() {
     let prj = project();
     assert!(step(&prj, &agent(), |p| _ = p.info.properties.insert("project.approved_by".into(), "Anna".into())).is_err());

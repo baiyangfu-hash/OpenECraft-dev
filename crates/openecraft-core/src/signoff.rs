@@ -788,6 +788,9 @@ fn leaves(before: &Value, after: &Value) -> Vec<(String, String, String)> {
                 }
             }
             Value::Null => {}
+            // Empty is the same as not there.
+            Value::String(s) if s.is_empty() => {}
+            Value::Array(list) if list.is_empty() => {}
             Value::String(s) => _ = out.insert(at.to_string(), s.clone()),
             other => _ = out.insert(at.to_string(), other.to_string()),
         }

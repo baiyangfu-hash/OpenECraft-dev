@@ -379,9 +379,10 @@ fn agent_changes(session: &Session, weak: &mut Option<Counted>, outside: &mut Ou
     let prj = &session.prj;
     let changes = signoff::changes_since_release(prj);
     let waiting = prj.check_settings.suggestions.len();
-    // Counted when the project changed, and again once its analysis is ready; no check runs where none is off or lowered.
+    // Counted at once, then with every analysis that is ready (seconds on thousands of pages); no check runs where none is
+    // off or lowered.
     let now = (session.history.rev, session.analysis_current());
-    if weak.as_ref().is_none_or(|(at, _)| *at != now) {
+    if weak.as_ref().is_none_or(|(at, _)| now.1 && *at != now) {
         *weak = Some((now, signoff::weak_checks(prj, &session.analysis)));
     }
     ui.add_space(6.0);
