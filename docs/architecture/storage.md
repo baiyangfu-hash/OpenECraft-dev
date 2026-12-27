@@ -1575,11 +1575,16 @@ What still runs on the window's thread:
   device tables and the enclosures with the project. An edit after it copies the shared parts it changes (not measured);
 - the copy of the project the autosave takes when the state of the app is stored: the same copy, under 1 ms. It waits
   for the write of the autosave before, 30 seconds earlier, should that still run;
-- the second try of a Save whose job failed or found files another program changed: such files are compared, read and
-  merged into the open project here, also those a fold finds (`Session::settle_foreign`);
-- Save and Save as of a session that follows a host as its guest;
-- the waits when the project is left or the window closes, for the jobs under way: without a limit for a share that stops
-  answering during a write.
+- after a fold or a Save that met files another program changed: the folder is read, the changes made here are made on it
+  again and folded (`Session::settle_foreign`). The Save itself then runs beside the window once more
+  (`Session::save_again_beside`). To move the rest, the read needs a job of its own that Save, Save as, the folds and what
+  leaves the project wait for;
+- the second try of a Save whose job failed for another reason, or that met such files where the fold did not look;
+- Save and Save as of a session that follows a host as its guest: the whole project is compared with the files. To move it,
+  the job must not write while the session takes the host's place, or its host changes.
+
+While the user works, the window is to wait for no write. Leaving the project and closing the window wait for the last one,
+so that nothing is lost: without a limit for a share that stops answering during a write.
 
 Measured on 2026-12-23 (Windows 11 on NTFS with Defender, 32 threads, release build, the machine loaded with other builds,
 so the order of magnitude only). The parts of a fold are those of `cargo bench -p openecraft-core --bench storage -- journal

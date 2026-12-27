@@ -261,6 +261,16 @@ impl Session {
         self.saved_beside == Some(false)
     }
 
+    /// After a save beside the window that kept files another program changed ([`Session::take_saved`]): takes them in and
+    /// starts the save again. False where none waits to be read, or it cannot run beside the window.
+    pub fn save_again_beside(&mut self) -> bool {
+        if self.foreign.is_none() {
+            return false;
+        }
+        self.fold_now();
+        self.save_beside()
+    }
+
     /// What came of [`Session::save_beside`], once: true when the files have the project as it was
     /// then; false when it failed or kept files another program changed: the caller saves again
     /// itself, which settles such files and tells the error.

@@ -1326,8 +1326,11 @@ fn a_save_beside_the_window_that_finds_changed_files_is_finished_by_the_window()
     app.save(&ctx, false);
     assert!(app.session.is_saving());
     app.session.finish_fold();
+    let told = app.messages.len();
     app.tell_saves(&ctx, true);
     assert_eq!((app.session.prj.pages[0].name.as_str(), page_on_disk(&file).as_str()), ("Theirs", "Theirs"));
+    assert!(app.session.is_saving() && !app.messages[told..].iter().any(|m| m.text.contains("plant.oecproj")), "the whole project is compared beside the window");
+    app.finish_saves(&ctx);
     assert!(!app.session.dirty() && app.messages.last().is_some_and(|m| m.text.contains("plant.oecproj")));
     drop(app);
     let _ = std::fs::remove_dir_all(&dir);
@@ -1463,6 +1466,7 @@ fn a_save_that_finds_changed_files_waits_for_the_end_of_an_edit() {
     assert_ne!(openecraft_core::projects::read_path(&file).unwrap().0.pages[1].name, "Typed", "not half-made");
     app.windows_busy = false;
     app.commit_frame(&ctx);
+    app.finish_saves(&ctx);
     assert!(!app.session.is_saving() && !app.session.dirty());
     assert!(app.messages[told..].iter().any(|m| m.text.contains("plant.oecproj")));
     drop(app);

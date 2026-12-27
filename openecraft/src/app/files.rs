@@ -86,7 +86,8 @@ impl App {
     }
 
     /// Tells what came of the saves beside the window ([`App::save`]) of all open projects. One that
-    /// failed or kept files another program changed is made again here, which tells why; without
+    /// failed or kept files another program changed is made again here, which tells why, or beside the window once such files are
+    /// taken in; without
     /// `again` (an edit may be in progress) it waits for a later call.
     pub(super) fn tell_saves(&mut self, ctx: &egui::Context, again: bool) {
         let take = |s: &mut crate::session::Session| if again || !s.save_unmade() { s.take_saved() } else { None };
@@ -95,7 +96,12 @@ impl App {
         for (project, saved) in done {
             self.with_project(project, |app| {
                 let path = app.session.file_name.clone().filter(|_| saved);
-                let Some(path) = path else { return app.save_here(ctx, false) };
+                let Some(path) = path else {
+                    if !app.session.save_again_beside() {
+                        app.save_here(ctx, false);
+                    }
+                    return;
+                };
                 app.remember_recent(&path);
                 if project == crate::projects::MAIN {
                     app.recovery = None;
@@ -135,6 +141,7 @@ impl App {
             failed |= p.session.save_as_failed();
         }
         self.tell_saves(ctx, true);
+        self.finish_again(ctx);
         if !done {
             self.notify_warning(ctx, tr("The project is being saved."));
         }
@@ -145,6 +152,15 @@ impl App {
     pub(super) fn finish_saves(&mut self, ctx: &egui::Context) {
         self.finish_folds();
         self.tell_saves(ctx, true);
+        self.finish_again(ctx);
+    }
+
+    /// A save made again beside the window ([`App::tell_saves`]) is waited for and told too.
+    fn finish_again(&mut self, ctx: &egui::Context) {
+        if self.session.is_saving() || self.parked.iter().any(|p| p.session.is_saving()) {
+            self.finish_folds();
+            self.tell_saves(ctx, true);
+        }
     }
 
     /// [`App::save`] on the window's thread: done when it returns, but for a server and the browser.
