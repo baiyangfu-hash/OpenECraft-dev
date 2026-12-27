@@ -413,7 +413,7 @@ pub(super) fn diff_pages_with(before: &Project, after: &Project, pages: &[u64], 
     debug_assert!(
         {
             let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), names: before.names.clone(), parts: before.parts.clone(), ..Project::default() };
-            // Ops that do not apply (a NaN is not equal to itself) are refused by the caller ([`super::Engine::apply_over_in`]).
+            // Ops that do not apply are refused by the caller ([`super::Engine::apply_over_in`]).
             !ops.iter().all(|o| o.apply(&mut check).is_ok()) || FieldValue::pages(check.pages.clone()).is_in(after) && check.devices == after.devices && check.names == after.names && check.parts == after.parts
         },
         "a step changed pages or devices it did not name: {pages:?}"
