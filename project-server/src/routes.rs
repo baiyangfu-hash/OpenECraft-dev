@@ -19,8 +19,10 @@ use openecraft_core::collab::{
     InspectionSheet, InspectionUpdate, OpenRequest, Opened, Owned, Policy, ProjectAccess, ProjectProperties, ProjectRight, ProjectRole, ProjectSummary, ProjectUser, PropertiesUpdate, Right, SaveRequest, SectionRights, ServerInfo, Session, SessionList, Settings, Snapshot, Status, Subject,
     Target, UserUpdate, API_PREFIX, SERVER,
 };
+use openecraft_core::finite::first_not_finite;
 use openecraft_core::inspection;
 use openecraft_core::model::Project;
+use openecraft_core::structure::page_full_name;
 use openecraft_parts::api::error_codes;
 use openecraft_parts::api::{bearer_token, token_matches, ApiError, DirectoryTest};
 use openecraft_view::ProjectView;
@@ -599,11 +601,24 @@ async fn move_project(State(state): State<AppState>, headers: HeaderMap, Path(na
     server.change_folders(|f| f.place(&name, &req.folder))
 }
 
+/// Refuses a project with a number that is not finite (one too large for its field is read as infinity): stored it would
+/// be a project that cannot be opened again. The answer names the page, the symbol and the field.
+fn refuse_not_finite(project: &Project) -> Result<()> {
+    let Some(path) = first_not_finite(project) else { return Ok(()) };
+    let index = |list: &str| path.split_once(&format!("{list}["))?.1.split_once(']')?.0.parse::<usize>().ok();
+    let page = index("pages").filter(|_| path.starts_with("pages[")).and_then(|i| project.pages.get(i));
+    let symbol = page.zip(index("].symbols")).and_then(|(page, i)| page.symbols.get(i)).filter(|s| !s.tag.is_empty());
+    let on = page.map(|page| format!(" on page {}", page_full_name(page))).unwrap_or_default();
+    let of = symbol.map(|s| format!(" of {}", s.tag)).unwrap_or_default();
+    Err(AppError::new(StatusCode::UNPROCESSABLE_ENTITY, format!("not saved: a number{of}{on} is not finite or too large ({path})")))
+}
+
 async fn create(State(state): State<AppState>, headers: HeaderMap, Json(body): Json<serde_json::Value>) -> Result<(StatusCode, Json<Opened>)> {
     if body.get("project").is_none_or(serde_json::Value::is_null) {
         return Err(bad("the request needs the project"));
     }
     let req: CreateRequest = serde_json::from_value(body).map_err(|e| AppError::new(StatusCode::UNPROCESSABLE_ENTITY, format!("invalid request: {e}")))?;
+    refuse_not_finite(&req.project)?;
     let (mut server, mut caller) = server(&state, &headers)?;
     let user = caller.name(&req.user, &server.users)?;
     if !caller.may(&req.name, ProjectRight::Create) {
@@ -685,6 +700,7 @@ async fn save_properties(State(state): State<AppState>, headers: HeaderMap, Path
     project.info = req.info;
     caller.admit(&name, &entry.project, &mut project)?;
     server.may_raise_format(&name, "", &project)?;
+    refuse_not_finite(&project)?;
     let revision = server.store.save(&name, project, &user, openecraft_auth::unix_now())?;
     log::info!("{user} changed the properties of {name} (revision {revision})");
     Ok(Json(server.properties(&name, &caller)?))
@@ -767,6 +783,7 @@ async fn open(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
 /// With the base revision of the request, free targets it changed are locked for it
 /// first; the changes left out are listed in the answer (`ignored`).
 async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Path<String>, Json(mut req): Json<SaveRequest>) -> Result<Json<Snapshot>> {
+    refuse_not_finite(&req.project)?;
     let (mut server, caller) = server(&state, &headers)?;
     let name = canonical(&server, name);
     caller.see(&name)?;
@@ -1076,6 +1093,7 @@ async fn save_inspection(
         if project.inspection != entry.project.inspection {
             caller.admit(&name, &entry.project, &mut project)?;
             server.may_raise_format(&name, "", &project)?;
+            refuse_not_finite(&project)?;
             let revision = server.store.save(&name, project, &user, openecraft_auth::unix_now())?;
             log::info!("{user} entered {what} of the inspection in {name} (revision {revision})");
         }

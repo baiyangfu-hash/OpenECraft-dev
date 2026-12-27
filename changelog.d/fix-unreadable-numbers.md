@@ -1,0 +1,1 @@
+- **Numbers a project cannot hold are refused:** commands, scripts, AI agents and some imports could bring in a number that is not finite or too large, and the saved project could not be opened again. Commands and the project server now refuse it and name it; the imports leave it out.
