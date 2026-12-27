@@ -422,6 +422,21 @@ fn a_manifest_held_for_good_ends_the_save_as_with_the_error() {
     is_cleared(&gated);
 }
 
+/// What the program knew of the files it removed again does not keep the next Save as from writing them.
+#[test]
+fn a_save_as_to_the_folder_of_one_that_failed_writes_every_file() {
+    let (gated, mut s) = unnamed(Duration::from_millis(600), |g| g.held = Some(aside()));
+    named(&mut s);
+    s.commit(true);
+    assert!(matches!(s.take_saved_as(), Some(Err(_))));
+    is_cleared(&gated);
+    gated.set(|g| g.held = None);
+    s.save_as_patience = Some(LONG);
+    assert!(save_as(&mut s));
+    assert!(s.finish_save_as() && matches!(s.take_saved_as(), Some(Ok(_))));
+    assert!(gated.fs.is_file(&target().with_file_name("journal").join("folded.json")));
+}
+
 /// Nobody waits for the job that removes the files.
 fn is_cleared(gated: &Gated) {
     let start = std::time::Instant::now();

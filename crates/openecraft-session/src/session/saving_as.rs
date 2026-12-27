@@ -331,8 +331,9 @@ impl Session {
     /// `rev`. The steps made since are written into its journal and folded into its files.
     fn move_to(&mut self, mut place: Place, written: Arc<Project>, rev: u64, mark: u64) {
         self.feed_journal();
-        if self.unfolded_since != Some(0) {
-            // The journal of the folder of before has every step: nothing waits for its files.
+        if self.unfolded_since != Some(0) && !self.journal.as_ref().is_some_and(|j| j.is_read_only()) {
+            // The journal of the folder of before has every step: nothing waits for its files. One that cannot be
+            // written leaves them to the fold of its host.
             self.unfolded_since = None;
         }
         // With the last steps of its guests.

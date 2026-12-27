@@ -329,6 +329,7 @@ Communication	通信
 Communication and data	通信与数据
 Communication module	通信模块
 Compact enclosure (wall-mounted)	紧凑型机柜（壁挂式）
+Comparison schemes	比较方案
 Completed	已完成
 Components must be UL listed or recognized (UL 508A, 29)	元件必须经过 UL 列名或认可 (UL 508A, 29)
 Compressed air	压缩空气
@@ -798,6 +799,7 @@ Gas flow switch NC	气体流量开关，常闭
 Gas flow switch NO	气体流量开关，常开
 Gateway	网关
 Gear ratio	传动比
+Generate report blocks that are out of date again after a batch	批处理后重新生成过期的报表块
 Generated page {} is released	生成的页 {} 已发布
 Generic EtherCAT bus coupler	通用 EtherCAT 总线耦合器
 Generic PLC CPU with EtherCAT master	带 EtherCAT 主站的通用 PLC CPU
@@ -1746,6 +1748,7 @@ Replace needs the text to find	替换需要提供要查找的文本
 Replacement part number	替换部件编号
 Replacement table {} comes from standard {}, further down the list than {}	替换表 {} 来自标准 {}，在列表中位于 {} 之后
 Replacement tables	替换表
+Report block {} stays out of date: {}	报表块 {} 仍为过期状态：{}
 Report definition {} comes from standard {}, further down the list than {}	报表定义 {} 来自标准 {}，在列表中位于 {} 之后
 Report definitions	报表定义
 Report form	报表表单
