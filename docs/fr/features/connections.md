@@ -296,7 +296,7 @@ les points de connexion en face, `add_break_point`, `update_connection_symbol`,
 
 *Accueil › Couper la section* coupe la sélection en gardant ses liaisons : chaque fil qui quitte la section se termine à un
 point d'interruption portant le prochain numéro libre, et la section emporte un point du même numéro sur un fil court. Collée sur
-une autre page, elle est reliée comme avant, et chaque point renvoie à sa contrepartie. La commande `move_section` fait les deux en
+une autre page, elle est reliée comme avant, et chaque point renvoie à sa contrepartie. La commande `move_circuit_section` fait les deux en
 une étape, avec un `prefix` pour les numéros.
 
 ## Source et cible

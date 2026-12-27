@@ -294,7 +294,7 @@ hilos hacia los puntos de conexión enfrentados, `add_break_point`, `update_conn
 
 *Inicio › Cortar sección* corta la selección conservando sus conexiones: cada hilo que sale de la sección termina en un
 punto de interrupción con el siguiente número libre, y la sección se lleva un punto del mismo número en un hilo corto. Pegada en
-otra página está conectada como antes, y cada punto remite a su contraparte. El comando `move_section` hace ambas cosas en
+otra página está conectada como antes, y cada punto remite a su contraparte. El comando `move_circuit_section` hace ambas cosas en
 un paso, con un `prefix` para los números.
 
 ## Origen y destino
