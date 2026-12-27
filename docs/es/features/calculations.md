@@ -45,6 +45,17 @@ Si los artículos de un dispositivo no tienen plantillas de función, protege su
 principal; la comprobación notifica un dispositivo dibujado como dispositivo de
 protección del que ningún artículo lo es con una corriente nominal.
 
+**Un dispositivo de protección o un relé de sobrecarga cuenta con aquello a lo que se puede
+ajustar su artículo**, sea lo que sea lo indicado en el dispositivo como *Ajuste de
+corriente* o *Corriente nominal*: un fusible y un interruptor automático de característica
+B, C, D, K o Z conservan la corriente del artículo, un rango de ajuste limita el valor a sus
+extremos, y la comprobación lo dice. Si el artículo solo indica una corriente que puede ser
+el extremo superior de un rango (un disparador electrónico, un relé) y se indica menos, el
+resultado es *No verificado*: indique el rango de ajuste en el artículo, por ejemplo
+`100 - 250 A`. Un relé cuyo rango termina por debajo de la corriente de su motor es una
+advertencia. Los resultados que se basan en los valores de ejemplo de un artículo inventado
+(`GEN.…`) nombran el artículo.
+
 ## Cálculos eléctricos y verificación
 
 Las comprobaciones del cortocircuito, del dimensionado de hilos y cables, de la protección

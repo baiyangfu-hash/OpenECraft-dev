@@ -37,3 +37,11 @@
   they are not verified. A cable to a load without a rated current is reported.
 - **Load calculation:** the message and the report name the diversity factor the current of a protective
   device is reduced by.
+- **A current entered at a protective device no longer hides an error:** a fuse and a circuit breaker of
+  characteristic B, C, D, K or Z count with the current of their part, a setting range limits the value to
+  its ends, and a warning says so. Where the part states only one current that may be the top of a setting
+  range, a lower value is *Not verified*: enter the setting range at the part.
+- **What the checks could not follow is named:** a protective device beside the load of a cable, a motor
+  without a designation, one behind a soft starter or a frequency converter, and an overload relay without a
+  motor. A relay whose range ends below the current of its motor is a warning.
+- **Example values:** a short circuit or safety result that rests on an invented part (`GEN.*`) names it.

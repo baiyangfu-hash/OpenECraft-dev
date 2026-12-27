@@ -42,6 +42,17 @@ Berechnungen nehmen dann den des Artikels. Haben die Artikel eines Geräts keine
 Funktionsvorlagen, schützt sein Hauptartikel; die Prüfung meldet ein als Schutzorgan
 gezeichnetes Gerät, von dem kein Artikel eines mit einem Bemessungsstrom ist.
 
+**Eine Schutzeinrichtung oder ein Überlastrelais zählt mit dem, worauf sich der Artikel
+einstellen lässt**, was auch immer am Gerät als *Stromeinstellung* oder *Bemessungsstrom*
+eingetragen ist: Eine Sicherung und ein Leitungsschutzschalter der Charakteristik B, C, D,
+K oder Z behalten den Strom des Artikels, ein Einstellbereich begrenzt den Wert auf seine
+Enden, und die Prüfung sagt es. Nennt der Artikel nur einen Strom, der das obere Ende eines
+Bereichs sein kann (ein elektronischer Auslöser, ein Relais), und ist weniger eingetragen,
+ist das Ergebnis *Nicht nachgewiesen*: Den Einstellbereich am Artikel eintragen, zum
+Beispiel `100 - 250 A`. Ein Relais, dessen Bereich unter dem Strom seines Motors endet, ist
+eine Warnung. Ergebnisse mit den Beispielwerten eines erfundenen Artikels (`GEN.…`) nennen
+den Artikel.
+
 ## Elektrische Berechnungen und Nachweise
 
 Die Prüfungen des Kurzschlusses, der Dimensionierung von Drähten und Kabeln, des
