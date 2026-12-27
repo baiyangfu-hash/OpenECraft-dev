@@ -97,6 +97,12 @@ places them automatically again. Cable overview and
 cable diagram reports, cables in the BOM by length, checks for unknown cables, cores
 used twice or not in the cable.
 
+The cores of a cable are typed as designations separated by blanks (`BN BK GY GNYE`) or as a
+notation: `4x1.5` gives the cores 1 to 4 of 1.5 mm², `4G1.5` three cores and the protective conductor
+GNYE, `2x2x0.5` two pairs, `3x14 AWG` a size in AWG, and `4G` the cores alone. The wires stay on the
+cores at their place. Enter or leaving the field takes the cores; a notation that gives no cable
+(`3x120+70`, `0x1.5`) is refused with the reason. `add_cable` and `set_cable` take the same in `cores`.
+
 **Generate cables…** in *Connections › Cables* makes cables for the connections that have none:
 those between devices of different locations (`+`) in the whole project or on the current page, or
 all connections of the devices selected. Each pair of devices gets one cable with a core per
@@ -350,6 +356,22 @@ connection list, the production wire list with its terminations of both ends, an
    tag with its structure identifiers comes first, then the connection point, so that two
    functions give the same source wherever and whenever they are drawn). Ends without a tag
    keep the placement.
+
+A cable has a source and a target of its own, which the cable overview, the cable diagram and the
+cable connections list first and second. *Source and target of cables* in *Connections › Wire
+crossings…* (`cable_end_rules`) holds the rules in their order; the first that tells the two ends
+apart decides, looking at the first connection of the cable. A new project has these:
+
+1. the end at a terminal or plug is the source, when the other end is at none;
+2. the end whose structure identifiers come first in the structure management is the source;
+3. an end with the letter X is the target of one with other letters;
+4. the end whose device tag comes first is the source, numbers by their value (`-X4` before `-X33`).
+
+Rules can be moved, turned round, added and removed; without a rule that decides, the source of the
+first connection counts. A project from before these rules has none, so its reports stay as they were;
+*Default rules* (`cable_end_rules --default true`) takes those of a new project. The table belongs to the project and goes along with a settings scheme.
+*Exchange source and target* in the context menu of a cable in the cable navigator
+(`set_cable --exchange_ends true`) turns one cable round. The connections themselves keep their source.
 
 ## Wire numbers
 

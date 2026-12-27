@@ -748,6 +748,38 @@ fn a_connection_is_followed_as_net_signal_and_potential() {
     assert_eq!(found.wires.iter().map(|w| w.1).collect::<Vec<_>>(), [supply]);
 }
 
+#[test]
+fn the_wire_colours_of_a_page_follow_the_project_while_the_netlist_stays() {
+    // As in a drag: the project changes frame by frame under the netlists of the last analysis.
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.wire_colors = true;
+    // No wire sets a value: each page is known to have none until one is set.
+    for w in prj.pages.iter_mut().flat_map(|pg| &mut pg.wires) {
+        (w.color, w.cross_section, w.class) = Default::default();
+    }
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let of_pages = |prj: &Project, nl: &Netlist, open: &Netlist| (0..prj.pages.len()).map(|i| wire_colors(prj, nl, open, Some(i))).collect::<Vec<_>>();
+    let check = |prj: &Project, what: &str| {
+        assert_eq!(of_pages(prj, &nl, &open), of_pages(prj, &nl.clone(), &open.clone()), "{what}");
+        let all = wire_colors(prj, &nl, &open, None);
+        assert_eq!(of_pages(prj, &nl, &open).into_iter().flatten().collect::<std::collections::HashMap<_, _>>(), all, "{what}");
+    };
+    check(&prj, "as built");
+    let net = open.nets.iter().find(|n| n.wires.windows(2).any(|w| w[0].0 != w[1].0)).expect("a net on several pages").clone();
+    let wire = |prj: &mut Project, (page, id): (usize, u64), f: &dyn Fn(&mut Wire)| f(prj.pages[page].wires.iter_mut().find(|w| w.id == id).unwrap());
+    let last = *net.wires.last().unwrap();
+    wire(&mut prj, last, &|w| w.color = "VT".into());
+    check(&prj, "a colour set on another page");
+    assert_eq!(wire_colors(&prj, &nl, &open, Some(last.0))[&last.1], "VT");
+    wire(&mut prj, last, &|w| w.color.clear());
+    check(&prj, "and taken away");
+    prj.potentials.iter_mut().for_each(|d| d.color = "OG".into());
+    check(&prj, "the colours of the potentials");
+    let gone = net.wires[0];
+    prj.pages[gone.0].wires.retain(|w| w.id != gone.1);
+    check(&prj, "a wire deleted");
+}
+
 /// F06.4: wire type and part come from the wire or its point, else the class, the potential, the project; each
 /// level wins in turn and is named, and a project without them is stored as before.
 #[test]
@@ -821,47 +853,6 @@ fn a_potential_is_found_at_its_places_on_every_page() {
     assert_eq!(of("X9").wires, [(0, first)]);
     assert_eq!((ids("L1").len(), of("L1").pages()), (1, vec![0]));
     assert!(of("N").symbols.is_empty() && of("N").wires.is_empty(), "defined, but not drawn");
-}
-
-/// F06.12: a signal takes what it does not set from its potential, names it as the source, and tracking the
-/// potential runs through it, tracking a signal does not leave it.
-#[test]
-fn a_signal_belongs_to_its_potential() {
-    let mut prj = Project::new_default();
-    let (supply, fused) = branch(&mut prj, "fuse");
-    sym(&mut prj, "pot_l1", 100.0, 136.0, "", "1L1");
-    prj.fix_next_id();
-    let tracked = |prj: &Project, wire: u64, extent| {
-        let t = track(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), wire, extent).unwrap();
-        (t.wires.iter().map(|w| w.1).collect::<Vec<_>>(), t.potential, t.signal)
-    };
-    prj.potentials.push(PotentialDef { name: "1L1".into(), color: "BN".into(), ..Default::default() });
-    assert_eq!(tracked(&prj, supply, Extent::Potential), (vec![supply], "L1".into(), String::new()), "another potential");
-    prj.potentials.last_mut().unwrap().signal_of = "L1".into();
-    let def = prj.potential("1L1").unwrap().into_owned();
-    let l1 = prj.potential("L1").unwrap().into_owned();
-    assert_eq!((def.color.as_str(), &def.cross_section, &def.voltage, def.kind), ("BN", &l1.cross_section, &l1.voltage, l1.kind));
-    let p = props(&prj, fused);
-    assert_eq!((p.potential.as_str(), p.color.as_str(), p.color_source), ("1L1", "BN", Source::Potential("1L1".into())));
-    assert_eq!((&p.cross_section, p.cross_section_source), (&l1.cross_section, Source::Potential("L1".into())));
-    assert_eq!(tracked(&prj, supply, Extent::Potential), (vec![supply, fused], "L1".into(), String::new()));
-    assert_eq!(tracked(&prj, fused, Extent::Potential), (vec![supply, fused], "L1".into(), "1L1".into()));
-    assert_eq!(tracked(&prj, fused, Extent::Signal).0, [fused]);
-    let said = |prj: &Project| openecraft_analysis::checked_analysis(prj).issues.iter().map(|i| i.message()).filter(|m| m.contains("signal of")).collect::<Vec<_>>();
-    assert!(said(&prj).is_empty());
-    let mut lost = prj.clone();
-    lost.potentials.retain(|d| d.name != "L1");
-    assert_eq!(said(&lost), ["1L1 is a signal of L1, which is no defined potential"]);
-    assert_eq!(lost.potential("1L1").unwrap().cross_section, "", "nothing to take");
-    // The project default comes after what the potential gives its signal.
-    let mut open = prj.clone();
-    open.wire_defaults.through_potentials = true;
-    open.wire_defaults.cross_section = "1 mm²".into();
-    assert_eq!(props(&open, fused).cross_section_source, Source::Potential("L1".into()));
-    open.potentials.iter_mut().for_each(|d| d.cross_section.clear());
-    assert_eq!((props(&open, fused).cross_section, props(&open, fused).cross_section_source), ("1 mm²".into(), Source::Default));
-    prj.rename_signal_potential("L1", "L10");
-    assert_eq!(prj.potentials.last().unwrap().signal_of, "L10");
 }
 
 /// D-06-1: the project default passes on through a defined potential for each of the four values the potential
@@ -946,34 +937,43 @@ fn a_protective_conductor_takes_no_default_colour() {
     assert_eq!((p.color.as_str(), p.cross_section.as_str()), ("", "0.75 mm²"));
 }
 
+/// F06.12: a signal takes what it does not set from its potential, names it as the source, and tracking the
+/// potential runs through it, tracking a signal does not leave it.
 #[test]
-fn the_wire_colours_of_a_page_follow_the_project_while_the_netlist_stays() {
-    // As in a drag: the project changes frame by frame under the netlists of the last analysis.
-    let mut prj = openecraft_core::sample::demo_project();
-    prj.wire_colors = true;
-    // No wire sets a value: each page is known to have none until one is set.
-    for w in prj.pages.iter_mut().flat_map(|pg| &mut pg.wires) {
-        (w.color, w.cross_section, w.class) = Default::default();
-    }
-    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
-    let of_pages = |prj: &Project, nl: &Netlist, open: &Netlist| (0..prj.pages.len()).map(|i| wire_colors(prj, nl, open, Some(i))).collect::<Vec<_>>();
-    let check = |prj: &Project, what: &str| {
-        assert_eq!(of_pages(prj, &nl, &open), of_pages(prj, &nl.clone(), &open.clone()), "{what}");
-        let all = wire_colors(prj, &nl, &open, None);
-        assert_eq!(of_pages(prj, &nl, &open).into_iter().flatten().collect::<std::collections::HashMap<_, _>>(), all, "{what}");
+fn a_signal_belongs_to_its_potential() {
+    let mut prj = Project::new_default();
+    let (supply, fused) = branch(&mut prj, "fuse");
+    sym(&mut prj, "pot_l1", 100.0, 136.0, "", "1L1");
+    prj.fix_next_id();
+    let tracked = |prj: &Project, wire: u64, extent| {
+        let t = track(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), wire, extent).unwrap();
+        (t.wires.iter().map(|w| w.1).collect::<Vec<_>>(), t.potential, t.signal)
     };
-    check(&prj, "as built");
-    let net = open.nets.iter().find(|n| n.wires.windows(2).any(|w| w[0].0 != w[1].0)).expect("a net on several pages").clone();
-    let wire = |prj: &mut Project, (page, id): (usize, u64), f: &dyn Fn(&mut Wire)| f(prj.pages[page].wires.iter_mut().find(|w| w.id == id).unwrap());
-    let last = *net.wires.last().unwrap();
-    wire(&mut prj, last, &|w| w.color = "VT".into());
-    check(&prj, "a colour set on another page");
-    assert_eq!(wire_colors(&prj, &nl, &open, Some(last.0))[&last.1], "VT");
-    wire(&mut prj, last, &|w| w.color.clear());
-    check(&prj, "and taken away");
-    prj.potentials.iter_mut().for_each(|d| d.color = "OG".into());
-    check(&prj, "the colours of the potentials");
-    let gone = net.wires[0];
-    prj.pages[gone.0].wires.retain(|w| w.id != gone.1);
-    check(&prj, "a wire deleted");
+    prj.potentials.push(PotentialDef { name: "1L1".into(), color: "BN".into(), ..Default::default() });
+    assert_eq!(tracked(&prj, supply, Extent::Potential), (vec![supply], "L1".into(), String::new()), "another potential");
+    prj.potentials.last_mut().unwrap().signal_of = "L1".into();
+    let def = prj.potential("1L1").unwrap().into_owned();
+    let l1 = prj.potential("L1").unwrap().into_owned();
+    assert_eq!((def.color.as_str(), &def.cross_section, &def.voltage, def.kind), ("BN", &l1.cross_section, &l1.voltage, l1.kind));
+    let p = props(&prj, fused);
+    assert_eq!((p.potential.as_str(), p.color.as_str(), p.color_source), ("1L1", "BN", Source::Potential("1L1".into())));
+    assert_eq!((&p.cross_section, p.cross_section_source), (&l1.cross_section, Source::Potential("L1".into())));
+    assert_eq!(tracked(&prj, supply, Extent::Potential), (vec![supply, fused], "L1".into(), String::new()));
+    assert_eq!(tracked(&prj, fused, Extent::Potential), (vec![supply, fused], "L1".into(), "1L1".into()));
+    assert_eq!(tracked(&prj, fused, Extent::Signal).0, [fused]);
+    let said = |prj: &Project| openecraft_analysis::checked_analysis(prj).issues.iter().map(|i| i.message()).filter(|m| m.contains("signal of")).collect::<Vec<_>>();
+    assert!(said(&prj).is_empty());
+    let mut lost = prj.clone();
+    lost.potentials.retain(|d| d.name != "L1");
+    assert_eq!(said(&lost), ["1L1 is a signal of L1, which is no defined potential"]);
+    assert_eq!(lost.potential("1L1").unwrap().cross_section, "", "nothing to take");
+    // The project default comes after what the potential gives its signal.
+    let mut open = prj.clone();
+    open.wire_defaults.through_potentials = true;
+    open.wire_defaults.cross_section = "1 mm²".into();
+    assert_eq!(props(&open, fused).cross_section_source, Source::Potential("L1".into()));
+    open.potentials.iter_mut().for_each(|d| d.cross_section.clear());
+    assert_eq!((props(&open, fused).cross_section, props(&open, fused).cross_section_source), ("1 mm²".into(), Source::Default));
+    prj.rename_signal_potential("L1", "L10");
+    assert_eq!(prj.potentials.last().unwrap().signal_of, "L10");
 }

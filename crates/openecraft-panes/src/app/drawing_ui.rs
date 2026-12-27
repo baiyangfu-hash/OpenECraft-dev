@@ -1649,13 +1649,14 @@ impl PropertiesState<'_> {
             let was = self.session.prj.cables[row].clone();
             let mut drawn = was.clone();
             let c = &mut drawn;
+            let mut cores = None;
             ui.separator();
             egui::Grid::new("cbdcable_data").num_columns(2).show(ui, |ui| {
                 ui.label(tr("Type"));
                 ui.text_edit_singleline(&mut c.cable_type);
                 ui.end_row();
                 ui.label(tr("Cores"));
-                ui.text_edit_singleline(&mut c.cores).on_hover_text(tr("Core designations separated by blanks"));
+                cores = super::cables_ui::cable_cores_input(ui, c);
                 ui.end_row();
                 ui.label(tr("Cross-section"));
                 ui.text_edit_singleline(&mut c.cross_section);
@@ -1674,6 +1675,9 @@ impl PropertiesState<'_> {
                 let mut cables = self.session.prj.cables.clone();
                 cables[row] = drawn;
                 edits.push(Step::OpenCables(cables));
+            }
+            if let Some(text) = cores {
+                edits.push(Step::Cores(def.cable.clone(), text));
             }
         }
         let uses = openecraft_core::render::cable_wires(&self.session.prj, &self.session.analysis.connections).remove(&def.cable).unwrap_or_default();

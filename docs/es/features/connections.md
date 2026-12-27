@@ -102,6 +102,12 @@ cables y
 diagrama de cables, cables en la lista de materiales por longitud, comprobaciones de
 cables desconocidos y de conductores usados dos veces o que no están en el cable.
 
+Los conductores de un cable se introducen como designaciones separadas por espacios (`BN BK GY GNYE`) o en
+notación abreviada: `4x1.5` da los conductores 1 a 4 de 1,5 mm², `4G1.5` tres conductores y el conductor de
+protección GNYE, `2x2x0.5` dos pares, `3x14 AWG` un tamaño en AWG y `4G` solo los conductores. Los hilos
+siguen en los conductores de su lugar. Intro o salir del campo toma los conductores; una notación que no da
+un cable (`3x120+70`, `0x1.5`) se rechaza con el motivo. `add_cable` y `set_cable` toman lo mismo en `cores`.
+
 **Generar cables…** en *Conexiones › Cables* crea cables para las conexiones que no tienen:
 las que unen dispositivos de ubicaciones distintas (`+`) en todo el proyecto o en la página actual,
 o todas las conexiones de los dispositivos seleccionados. Cada par de dispositivos recibe un cable
@@ -383,6 +389,22 @@ conexiones, la lista de hilos de fabricación con las terminaciones de ambos ext
    primero, después el punto de conexión, de modo que dos funciones den el mismo origen
    dondequiera y cuandoquiera que se dibujen). Los extremos sin identificación conservan la
    colocación.
+
+Un cable tiene su propio origen y su propio destino, que el resumen de cables, el diagrama de cables
+y las conexiones de cable muestran en primer y segundo lugar. *Origen y destino de los cables* en
+*Conexiones › Cruces de cables…* (`cable_end_rules`) contiene las reglas en su orden; decide la primera
+que distingue los dos extremos, según la primera conexión del cable. Un proyecto nuevo tiene estas:
+
+1. el extremo en un borne o un conector es el origen, cuando el otro no está en ninguno;
+2. el extremo cuyos identificadores de estructura van primero en la gestión de identificadores de estructura es el origen;
+3. un extremo con la letra X es el destino de uno con otras letras;
+4. el extremo cuya identificación va primero es el origen, los números por su valor (`-X4` antes que `-X33`).
+
+Las reglas se pueden mover, invertir, añadir y quitar; si ninguna decide, cuenta el origen de la primera
+conexión. Un proyecto anterior a estas reglas no tiene ninguna, así que sus informes quedan como estaban;
+*Reglas predeterminadas* (`cable_end_rules --default true`) toma las de un proyecto nuevo. La tabla pertenece al proyecto y acompaña a un esquema de ajustes.
+*Intercambiar origen y destino* en el menú contextual de un cable en el navegador de cables
+(`set_cable --exchange_ends true`) da la vuelta a un solo cable. Las conexiones mismas conservan su origen.
 
 ## Números de hilo
 
