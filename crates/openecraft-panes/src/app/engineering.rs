@@ -9,7 +9,7 @@ use crate::insert_center::{CatalogNode, Entry};
 use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
 use openecraft_core::properties::PropDef;
 use openecraft_core::model::*;
-use openecraft_core::ops::Clip;
+use openecraft_core::ops::{Clip, PasteTags};
 use openecraft_core::render::{self, Draw, Ink};
 use openecraft_core::marking::{self, Category, Column, Scheme};
 use openecraft_core::{macro_boxes, plc, strips, symbols};
@@ -37,6 +37,8 @@ pub struct EngineeringUi {
     pub saving_variant: String,
     /// Variant of the selected macro.
     pub macro_variant: String,
+    /// The tags of devices the project has already, for the next insertion.
+    pub macro_tags: PasteTags,
     pub show_strips: bool,
     pub show_potentials: bool,
     pub strip: String,
@@ -190,6 +192,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         st.macro_sel = Some(name);
                         st.macro_values.clear();
                         st.macro_variant.clear();
+                        st.macro_tags = PasteTags::New;
                     }
                 });
             });
@@ -203,6 +206,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
             };
             let values = &mut st.macro_values;
             let variant = &mut st.macro_variant;
+            let tags = &mut st.macro_tags;
             let m = &mut lib.macros[i];
             if m.with_variant(variant).is_none() {
                 variant.clear();
@@ -310,6 +314,17 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     });
                 }
                 ui.add_space(6.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(tr("Devices the project has already"));
+                    let name = |t: PasteTags| match t {
+                        PasteTags::New => tr("New tags"),
+                        PasteTags::Keep => tr("Keep the tags"),
+                    };
+                    egui::ComboBox::from_id_salt("mtags").selected_text(name(*tags)).show_ui(ui, |ui| {
+                        ui.selectable_value(tags, PasteTags::New, name(PasteTags::New));
+                        ui.selectable_value(tags, PasteTags::Keep, name(PasteTags::Keep));
+                    }).response.on_hover_text(tr("Keep the tags: the functions of the macro join the devices of the same tag, on pages of the schematic"));
+                });
                 ui.horizontal_wrapped(|ui| {
                     let label = if m.kind == MacroKind::Page { tr("➕ Insert as new page") } else { tr("➕ Insert (click into the page)") };
                     if ui.button(label).clicked() {
