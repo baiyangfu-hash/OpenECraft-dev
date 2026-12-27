@@ -130,6 +130,7 @@ An option cannot hide all pages	Opcja nie może ukryć wszystkich stron
 Analog input module	Moduł wejść analogowych
 Analog output module	Moduł wyjść analogowych
 Analysis	Analiza
+Another program changed library items of the master library during the send: the contents before that are in {}	Inny program zmienił elementy biblioteki głównej podczas wysyłania: wcześniejsza zawartość jest w {}
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Inny program, w którym projekt jest otwarty, ma w dzienniku operacji zmiany, których jeszcze nie ma w plikach: pozostawia się je jemu
 Another section here has this number	Inna sekcja tutaj ma już ten numer
 Antenna outlet	Gniazdo antenowe

@@ -120,6 +120,7 @@ An option cannot hide all pages	选项不能隐藏所有页
 Analog input module	模拟量输入模块
 Analog output module	模拟量输出模块
 Analysis	分析
+Another program changed library items of the master library during the send: the contents before that are in {}	发送期间另一个程序更改了主库的条目：更改前的内容在 {}
 Another section here has this number	此处另一个分节已使用此编号
 Antenna outlet	天线插座
 Anticlockwise	逆时针
