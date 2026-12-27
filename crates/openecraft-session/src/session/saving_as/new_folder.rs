@@ -1,12 +1,13 @@
 //! The folder a Save as writes, as a file system for its job ([`NewFolder`]).
 
 use openecraft_core::fsys::{Entry, FileSystem, Fs, Stat};
-use openecraft_core::store::fold::Retry;
+use openecraft_core::store::{journal, layout};
 use openecraft_i18n::{io_error, tr_fmt};
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 /// The file system of the job: it notes what the job makes, refuses to change what somebody else made, and keeps the
@@ -18,6 +19,23 @@ pub(super) struct NewFolder {
     manifest: PathBuf,
     aside: PathBuf,
     made: Mutex<Made>,
+    /// Every file is there: the manifest waits for its name.
+    written: AtomicBool,
+}
+
+/// Why the manifest did not get its name ([`NewFolder::finish`]).
+pub(super) enum Unnamed {
+    /// Another program holds the file, or the share does not answer: worth another try.
+    ForNow(String),
+    Failed(String),
+}
+
+impl Unnamed {
+    pub(super) fn why(self) -> String {
+        match self {
+            Unnamed::ForNow(why) | Unnamed::Failed(why) => why,
+        }
+    }
 }
 
 #[derive(Debug, Default)]
@@ -40,8 +58,16 @@ fn occupied(path: &Path) -> io::Error {
 impl NewFolder {
     pub(super) fn new(fs: Fs, manifest: &Path) -> NewFolder {
         let mut aside = manifest.as_os_str().to_owned();
-        aside.push(".saving");
-        NewFolder { fs, manifest: manifest.to_path_buf(), aside: aside.into(), made: Mutex::default() }
+        aside.push(layout::SAVING);
+        NewFolder { fs, manifest: manifest.to_path_buf(), aside: aside.into(), made: Mutex::default(), written: AtomicBool::new(false) }
+    }
+
+    pub(super) fn set_written(&self) {
+        self.written.store(true, Ordering::Release);
+    }
+
+    pub(super) fn is_written(&self) -> bool {
+        self.written.load(Ordering::Acquire)
     }
 
     fn made(&self) -> MutexGuard<'_, Made> {
@@ -79,13 +105,35 @@ impl NewFolder {
         written
     }
 
-    /// Makes the folder a project: the manifest gets its name, unless something has it by now.
-    pub(super) fn finish(&self, retry: &Retry) -> Result<(), String> {
-        let failed = |e: io::Error| tr_fmt!("Cannot write {}: {}", self.manifest.display(), io_error(&e));
-        if !self.is_vacant(&self.manifest).map_err(failed)? {
-            return Err(failed(occupied(&self.manifest)));
+    /// Whether the manifest has its name already: a share may do the rename and lose its answer. An error when that
+    /// cannot be told.
+    fn is_named(&self) -> io::Result<bool> {
+        if !self.is_vacant(&self.aside)? {
+            return Ok(false);
         }
-        retry.run(|| self.fs.rename(&self.aside, &self.manifest)).map_err(failed)?;
+        let written = self.made().files.get(&self.aside).copied();
+        match self.fs.read(&self.manifest) {
+            Ok(bytes) => Ok(written == Some(hash(&bytes))),
+            Err(e) if e.kind() == ErrorKind::NotFound => Ok(false),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Makes the folder a project: the manifest gets its name, unless something has it by now.
+    pub(super) fn finish(&self) -> Result<(), Unnamed> {
+        let why = |e: &io::Error| tr_fmt!("Cannot write {}: {}", self.manifest.display(), io_error(e));
+        // One that cannot be told is not known to have failed.
+        let unknown = |e: io::Error| Unnamed::ForNow(why(&e));
+        if !self.is_named().map_err(unknown)? {
+            if !self.is_vacant(&self.manifest).map_err(unknown)? {
+                return Err(Unnamed::Failed(why(&occupied(&self.manifest))));
+            }
+            if let Err(e) = self.fs.rename(&self.aside, &self.manifest) {
+                if !self.is_named().map_err(unknown)? {
+                    return Err(if journal::held(&e) { Unnamed::ForNow(why(&e)) } else { Unnamed::Failed(why(&e)) });
+                }
+            }
+        }
         if let Some(dir) = self.manifest.parent() {
             _ = self.fs.flush(dir);
         }
@@ -94,7 +142,12 @@ impl NewFolder {
 
     /// Removes the files the job wrote that still have its content, and the folders it made that are empty then.
     pub(super) fn clear(&self) {
-        let Made { files, folders } = std::mem::take(&mut *self.made());
+        self.written.store(false, Ordering::Release);
+        let Made { mut files, folders } = std::mem::take(&mut *self.made());
+        // Renamed after all, on a share that did not say so.
+        if let Some(manifest) = files.get(&self.aside).copied() {
+            files.insert(self.manifest.clone(), manifest);
+        }
         for (path, written) in files {
             if self.fs.link_target(&path).is_none() && self.fs.read(&path).is_ok_and(|bytes| hash(&bytes) == written) {
                 _ = self.fs.remove_file(&path);

@@ -1468,9 +1468,11 @@ it runs at once on the calling thread; the command line and the servers do not u
   The job then writes the project as it is into the new folder, under the new project ID, through a file system of its own
   (`NewFolder`): it changes nothing the job did not make, and keeps the manifest under another name (`.saving`), so that
   no program can open the folder yet. After an error the files the job wrote go, if they still have its content, and the
-  folders it made, if they are empty; a crash leaves them, without a project. The session stays in the folder of before
-  until the job is over: the edits made meanwhile have lines in its journal. Then the manifest gets its name and the
-  session moves (`Session::move_to`): file name, project ID, client number, journal, host and drawings are those of the
+  folders it made, if they are empty; a crash leaves them, without a project, and the next Save as to the folder says so. The session stays in the folder of before
+  until the job is over: the edits made meanwhile have lines in its journal. Then the manifest gets its name (`Session::name_place`;
+  tried again for a minute, or five seconds where the window waits, while a sync client or a virus scanner holds the
+  file or the share does not answer; if it stays held, a job removes the files) and the session moves
+  (`Session::move_to`): file name, project ID, client number, journal, host and drawings are those of the
   new folder, whose journal gets the lines of these edits too (or the program that hosts the folder on a share, if this
   one could not at once), and a fold beside the window writes them into its files. They stay in the folder of before as well: its next open replays
   them. The project does not move while an edit is open, requests of other programs are answered or git changes the

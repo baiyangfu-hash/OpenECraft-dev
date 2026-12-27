@@ -64,7 +64,7 @@ impl Default for Retry {
 impl Retry {
     /// Runs `f` until it succeeds, fails with another error than a file held by another
     /// program, or the tries are used up.
-    pub fn run(&self, mut f: impl FnMut() -> io::Result<()>) -> io::Result<()> {
+    pub(crate) fn run(&self, mut f: impl FnMut() -> io::Result<()>) -> io::Result<()> {
         let mut wait = self.first;
         for _ in 1..self.tries.max(1) {
             match f() {

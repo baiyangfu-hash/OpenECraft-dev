@@ -30,6 +30,10 @@ pub(in crate::session) struct Gate {
     pub(in crate::session) killed: bool,
     /// The next change of the folds fails.
     pub(in crate::session) fail_once: bool,
+    /// Another program holds this file: it is not renamed.
+    pub(in crate::session) held: Option<PathBuf>,
+    /// The next rename by the window is done, but its answer is lost.
+    pub(in crate::session) unanswered: bool,
     /// This folder cannot be listed.
     pub(in crate::session) unlisted: Option<PathBuf>,
 }
@@ -100,7 +104,14 @@ impl FileSystem for Gated {
     }
     fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
         self.pass()?;
-        self.fs.rename(from, to)
+        if self.gate.lock().unwrap().held.as_deref() == Some(from) {
+            return Err(io::Error::new(io::ErrorKind::PermissionDenied, "another program has the file"));
+        }
+        self.fs.rename(from, to)?;
+        if std::thread::current().id() == self.window && std::mem::take(&mut self.gate.lock().unwrap().unanswered) {
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "the share does not answer"));
+        }
+        Ok(())
     }
     fn remove_file(&self, path: &Path) -> io::Result<()> {
         self.pass()?;

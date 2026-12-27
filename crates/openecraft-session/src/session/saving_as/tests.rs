@@ -227,10 +227,12 @@ fn a_project_that_is_there_already_outlives_a_save_as_to_its_folder() {
     gated.set(|g| g.unlisted = None);
     assert!(write().is_err());
     // Without the look into the folder: nothing of others is written over.
-    let folder: Fs = Arc::new(NewFolder::new(fs.clone(), &target()));
+    let folder = NewFolder::new(fs.clone(), &target());
     let index = dir.join("project.json");
     let before = gated.fs.read(&index).unwrap();
     assert!(folder.write(&index, b"x").is_err() && folder.write_atomic(&index, b"x").is_err() && folder.remove_file(&index).is_err());
+    // The file beside it that was to take its place.
+    folder.clear();
     assert_eq!(gated.fs.read(&index).unwrap(), before);
     assert_eq!(gated.fs.list(&dir).unwrap().len(), there);
     assert_eq!(names(&load(&gated.fs, &target())), names(&demo_project()));
@@ -341,4 +343,114 @@ fn the_journal_of_the_new_folder_has_every_step_of_a_long_save_as() {
     s.wait_folded();
     std::mem::forget(s);
     assert_eq!(names(&opened(&gated.fs.clone(), &target()).prj), ["First 19", "Second"]);
+}
+
+fn aside() -> PathBuf {
+    PathBuf::from(format!("{}{}", target().display(), layout::SAVING))
+}
+
+/// A session whose Save as is written while another program holds the manifest, with its clock.
+fn held() -> (Arc<Gated>, Session, Arc<std::sync::atomic::AtomicU64>) {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    let time = Arc::new(std::sync::atomic::AtomicU64::new((s.clock)()));
+    let clock = time.clone();
+    s.clock = Arc::new(move || clock.load(std::sync::atomic::Ordering::SeqCst));
+    gated.set(|g| g.held = Some(aside()));
+    assert!(save_as(&mut s));
+    s.wait_folded();
+    s.commit(true);
+    assert!(s.is_saving() && s.take_saved_as().is_none() && s.fold_due_in().is_some(), "tried again later");
+    (gated, s, time)
+}
+
+/// A sync client or a virus scanner looks at the new files.
+#[test]
+fn a_save_as_waits_for_a_program_that_holds_the_manifest() {
+    let (gated, mut s, time) = held();
+    rename_page(&mut s, 0, "First");
+    gated.set(|g| g.held = None);
+    s.commit(true);
+    assert!(s.is_saving(), "not at every frame");
+    time.fetch_add(NAME_AGAIN_MS, std::sync::atomic::Ordering::SeqCst);
+    s.commit(true);
+    assert!(matches!(s.take_saved_as(), Some(Ok(_))) && s.file_name.as_deref() == target().to_str());
+    s.finish_fold();
+    assert_eq!(load(&gated.fs, &target()).pages[0].name, "First");
+    assert!(!gated.fs.exists(&aside()));
+}
+
+#[test]
+fn a_manifest_held_for_good_ends_the_save_as_with_the_error() {
+    for leaving in [false, true] {
+        let (gated, mut s, time) = held();
+        let mut tries = 1;
+        while !leaving && s.folding.as_ref().is_some_and(|f| f.place().unwrap().folder.is_written()) {
+            assert!(tries <= NAME_TRIES, "given up after {NAME_TRIES} tries");
+            time.fetch_add(NAME_AGAIN_MS, std::sync::atomic::Ordering::SeqCst);
+            s.commit(true);
+            tries += 1;
+            s.wait_folded();
+        }
+        assert!(leaving || tries == NAME_TRIES, "{tries}");
+        s.finish_fold();
+        assert!(matches!(s.take_saved_as(), Some(Err(_))) && !s.is_saving());
+        assert_eq!(s.file_name.as_deref(), manifest().to_str());
+        assert!(!gated.fs.exists(target().parent().unwrap()), "nothing is left");
+    }
+}
+
+/// A window that closes waits for the file, which another program holds for a moment only.
+#[cfg(windows)]
+#[test]
+fn closing_waits_for_a_manifest_held_for_a_moment() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let dir = std::env::temp_dir().join(format!("openecraft-session-save-as-held-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut s = Session::new(demo_project(), None);
+    s.set_runner(Some(threads()));
+    let copy = dir.join("copy.oecproj");
+    s.serving = true;
+    assert!(s.save_as_beside(copy.to_str().unwrap()));
+    s.wait_folded();
+    let file = std::fs::OpenOptions::new().read(true).share_mode(0).open(dir.join(format!("copy.oecproj{}", layout::SAVING))).unwrap();
+    let holder = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(600));
+        drop(file);
+    });
+    s.serving = false;
+    s.finish_fold();
+    holder.join().unwrap();
+    assert!(matches!(s.take_saved_as(), Some(Ok(_))) && copy.is_file());
+    drop(s);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_manifest_renamed_without_an_answer_of_the_share_is_a_success() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    s.serving = true;
+    assert!(save_as(&mut s));
+    s.wait_folded();
+    s.serving = false;
+    gated.set(|g| g.unanswered = true);
+    s.finish_fold();
+    assert!(matches!(s.take_saved_as(), Some(Ok(_))) && s.file_name.as_deref() == target().to_str());
+    assert_eq!(names(&load(&gated.fs, &target())), names(&demo_project()));
+}
+
+/// The program ends before the move: the files it wrote are no project, and the next Save as says what they are.
+#[test]
+fn the_rest_of_a_save_as_is_named_when_its_folder_is_chosen_again() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    s.serving = true;
+    assert!(save_as(&mut s));
+    s.wait_folded();
+    std::mem::forget(s);
+    let mut s = open(gated.fs.clone());
+    assert!(!is_there(&gated) && !save_as(&mut s), "left to the caller");
+    let why = ProjectFolderStore::create_in(&gated.fs, &target(), &demo_project()).err().unwrap();
+    assert!(why.contains("did not finish"), "{why}");
 }

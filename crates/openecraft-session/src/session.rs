@@ -1734,7 +1734,8 @@ impl Session {
     /// ([`Session::serve_clients`]).
     pub fn fold_due_in(&self) -> Option<std::time::Duration> {
         let now = (self.clock)();
-        let retry = self.unhosted.as_ref().map(local::Unhosted::retry_at);
+        let named = self.folding.as_ref().and_then(|folding| folding.place()).map(saving_as::Place::named_again_at).filter(|at| *at > 0 && !self.stays_for_now());
+        let retry = self.unhosted.as_ref().map(local::Unhosted::retry_at).or(named);
         if self.folding.is_some() || !self.unfolded() {
             return retry.map(|at| std::time::Duration::from_millis(at.saturating_sub(now)));
         }

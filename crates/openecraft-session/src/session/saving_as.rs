@@ -19,11 +19,18 @@ mod new_folder;
 
 use super::folding::{Folded, Folding};
 use super::*;
-use new_folder::NewFolder;
+use new_folder::{NewFolder, Unnamed};
 use openecraft_core::engine::Txn;
 use openecraft_core::fsys::FileSystem;
-use openecraft_core::store::fold::Retry;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+/// How often and how long apart the manifest is given its name while another program holds it (a sync client, a virus
+/// scanner) or the share does not answer: for a minute between frames, for five seconds where the window waits.
+const NAME_TRIES: u32 = 60;
+const NAME_AGAIN_MS: u64 = 1_000;
+const LEAVING_TRIES: u32 = 20;
+const LEAVING_AGAIN: Duration = Duration::from_millis(250);
 
 /// The new folder of a Save as.
 pub(super) struct Place {
@@ -37,9 +44,25 @@ pub(super) struct Place {
     steps: Vec<(u64, Txn)>,
     /// Some of them are missing here.
     gap: bool,
+    naming: Naming,
+}
+
+/// The tries to give the manifest its name so far.
+#[derive(Default)]
+struct Naming {
+    tries: u32,
+    /// Those where the window waited.
+    waited: u32,
+    /// When the next one is (milliseconds of the session's clock).
+    next: u64,
 }
 
 impl Place {
+    /// When the manifest is tried again to get its name; 0 before the first try.
+    pub(super) fn named_again_at(&self) -> u64 {
+        self.naming.next
+    }
+
     /// Takes the steps of `history` made since the last time.
     pub(super) fn note(&mut self, history: &History) {
         let entries = history.log().entries();
@@ -65,7 +88,7 @@ fn write_new(folder: &Arc<NewFolder>, manifest: &Path, prj: &Project) -> Result<
     let dir = manifest.parent().unwrap_or(Path::new(""));
     let free = is_free(&*fs, dir).map_err(|e| openecraft_i18n::tr_fmt!("Cannot read {}: {}", dir.display(), openecraft_i18n::io_error(&e)));
     // One that is not free is refused there.
-    free.and_then(|_| ProjectFolderStore::create_in(&fs, manifest, prj)).inspect_err(|_| folder.clear())
+    free.and_then(|_| ProjectFolderStore::create_in(&fs, manifest, prj)).inspect(|_| folder.set_written()).inspect_err(|_| folder.clear())
 }
 
 /// Whether the folder `dir` is empty or missing; an error when it cannot be read.
@@ -96,7 +119,7 @@ impl Session {
         let id = if self.file_name.is_none() && !before.is_empty() { before.clone() } else { openecraft_core::uuid::v7() };
         self.saved_as = None;
         let folder = Arc::new(NewFolder::new(self.file_system(), &manifest));
-        self.save_as_due = Some(Due { place: Place { manifest, folder, id, step: 0, steps: Vec::new(), gap: false }, folded: false });
+        self.save_as_due = Some(Due { place: Place { manifest, folder, id, step: 0, steps: Vec::new(), gap: false, naming: Naming::default() }, folded: false });
         self.start_save_as();
         true
     }
@@ -185,12 +208,55 @@ impl Session {
         self.saved_as.take()
     }
 
+    /// Gives the manifest its name once the job of the Save as wrote everything. False while that has to wait: another
+    /// program holds the file (tried again later, `leaving`: after a wait here), or the files written are removed by a
+    /// job, since it cannot be done.
+    pub(super) fn name_place(&mut self, leaving: bool) -> bool {
+        let now = (self.clock)();
+        // No wait in the browser, see `replace_in`.
+        let tries = if self.fs.is_some() { 1 } else { LEAVING_TRIES };
+        let runner = self.runner.clone().unwrap_or_else(Runner::inline);
+        let Some((place, job)) = self.folding.as_mut().and_then(Folding::placing) else { return true };
+        if !job.is_over() || !place.folder.is_written() {
+            return true;
+        }
+        if !leaving && now < place.naming.next {
+            return false;
+        }
+        let naming = &mut place.naming;
+        naming.tries += 1;
+        naming.waited += u32::from(leaving);
+        let last = if leaving { naming.waited >= tries } else { naming.tries >= NAME_TRIES };
+        let why = match place.folder.finish() {
+            Ok(()) => return true,
+            Err(Unnamed::ForNow(_)) if !last => {
+                place.naming.next = now + NAME_AGAIN_MS;
+                if leaving {
+                    std::thread::sleep(LEAVING_AGAIN);
+                }
+                return false;
+            }
+            Err(unnamed) => unnamed.why(),
+        };
+        // A large project takes a while to remove: beside the window too.
+        if let Some(Outcome::Done(folded)) = job.take() {
+            let folder = place.folder.clone();
+            *job = runner.start("", move |_| {
+                folder.clear();
+                Folded { result: Err(why.into()), ..folded }
+            });
+        }
+        // Over already with a runner without threads.
+        job.is_over()
+    }
+
     /// The job of the Save as is over: the project moves to its folder, or stays with the error.
     pub(super) fn placed(&mut self, place: Place, committed: Arc<Project>, rev: u64, result: Result<(), String>) {
-        // No wait in the browser, see `replace_in`.
-        let retry = if self.fs.is_some() { Retry { tries: 1, ..Retry::default() } } else { Retry::default() };
-        // A job that ended with a panic left its files.
-        let result = result.and_then(|()| place.folder.finish(&retry)).inspect_err(|_| place.folder.clear());
+        if let (Err(_), Some(runner)) = (&result, &self.runner) {
+            // A job that ended with a panic left its files.
+            let folder = place.folder.clone();
+            runner.start::<_, ()>("", move |_| folder.clear());
+        }
         self.saved_as = Some(match result {
             Ok(()) => {
                 let (path, mark) = (place.manifest.display().to_string(), self.file_system().barrier());
