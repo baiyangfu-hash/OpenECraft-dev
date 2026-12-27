@@ -60,8 +60,10 @@ Building	Edifício
 Buildings	Edifícios
 Built-in scheme: copy it to change it.	Esquema integrado: copie-o para alterá-lo.
 Bundles	Feixes
+Bus coupler	Acoplador de barramento
 Busbar	Barramento
 Busbar holder	Suporte de barramento
+CPU	CPU
 Cable	Cabo
 Cable clamp rail	Trilho de fixação de cabos
 Cable core	Veia do cabo
@@ -77,6 +79,7 @@ Cannot read {}: {}	Não é possível ler {}: {}
 Cannot run git: {}	Não é possível executar o git: {}
 Cannot start {}: {}	Não é possível iniciar {}: {}
 Cannot write {}: {}	Não é possível gravar {}: {}
+Card	Cartão
 Catalog	Catálogo
 Catalog id	ID do catálogo
 Category	Categoria
@@ -450,6 +453,7 @@ Name of the copy	Nome da cópia
 Name of the plot, e.g. the cadastral parcel	Nome do terreno, p. ex. o lote cadastral
 Name of the point, e.g. a survey point	Nome do ponto, p. ex. um marco topográfico
 Name of the template	Nome do modelo
+Name of the title block	Nome do selo
 Net	Rede
 Never	Nunca
 New group	Novo grupo
@@ -643,6 +647,7 @@ Potentials	Potenciais
 Power	Potência
 Power (kW)	Potência (kW)
 Power loss	Perda de potência
+Power supply	Alimentação
 Power supply unit	Fonte de alimentação
 Pre-planning	Pré-planejamento
 Preferred: the routing takes a longer way along it	Preferido: o roteamento aceita um trajeto mais longo por ele
@@ -720,6 +725,7 @@ Remove the level	Remover o nível
 Remove the lightning protection system	Remover o SPDA
 Remove the reference point	Remover o ponto de referência
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} entradas de histórico e {} arquivos removidos; o banco de dados tem {} MB em vez de {} MB
+Removes the point	Remove o ponto
 Rename the devices whose letters do not fit the scheme	Renomear os dispositivos cujas letras não estão de acordo com o esquema
 Repair	Reparo
 Report	Relatório
@@ -746,6 +752,7 @@ Rework	Retrabalho
 Right	Direita
 Right side	Lado direito
 Role	Função
+Roles	Funções
 Roof	Teto
 Room	Sala
 Room (location, e.g. +ROOM1); without: every room	Sala (localização, p. ex. +ROOM1); sem: todas as salas
@@ -767,6 +774,7 @@ Saved catalog {}	Catálogo {} salvo
 Saved user {}	Usuário {} salvo
 Saved {}	{} salvo
 Scale	Escala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Escala do desenho: 20 para um a 1:20, cuja legenda é desenhada 20 vezes maior (padrão: 1)
 Scenarios	Cenários
 Schematic	Esquema elétrico
 Screw	Parafuso
@@ -799,6 +807,7 @@ Sign in with Cloudflare Access in the web browser…	Login com Cloudflare Access
 Sign out	Sair
 Sign the report	Assinar o relatório
 Signal lamp	Sinaleiro
+Signal range	Faixa do sinal
 Signal type	Tipo de sinal
 Signature	Assinatura
 Signed	Assinado
@@ -814,6 +823,7 @@ Single-line diagram	Diagrama unifilar
 Site	Terreno
 Site plan	Planta de situação
 Size	Tamanho
+Slot	Ranhura
 Smallest illuminance	Menor iluminância
 Socket side	Lado do soquete
 Solenoid not linked	Solenoide não vinculado
@@ -827,6 +837,7 @@ Standards	Normas
 Start	Início
 Started	Iniciado
 State	Estado
+Station	Estação
 Status	Status
 Step {} of the batch ({}) failed, the batch was taken back: {}	A etapa {} do lote ({}) falhou, o lote foi desfeito: {}
 Stop	Desligar

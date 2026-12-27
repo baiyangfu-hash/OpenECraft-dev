@@ -60,8 +60,10 @@ Building	Edificio
 Buildings	Edifici
 Built-in scheme: copy it to change it.	Schema predefinito: copialo per modificarlo.
 Bundles	Fasci
+Bus coupler	Accoppiatore bus
 Busbar	Sbarra
 Busbar holder	Supporto per sbarre
+CPU	CPU
 Cable	Cavo
 Cable clamp rail	Barra fermacavi
 Cable core	Anima del cavo
@@ -77,6 +79,7 @@ Cannot read {}: {}	Impossibile leggere {}: {}
 Cannot run git: {}	Impossibile eseguire git: {}
 Cannot start {}: {}	Impossibile avviare {}: {}
 Cannot write {}: {}	Impossibile scrivere {}: {}
+Card	Scheda
 Catalog	Catalogo
 Catalog id	ID catalogo
 Category	Categoria
@@ -450,6 +453,7 @@ Name of the copy	Nome della copia
 Name of the plot, e.g. the cadastral parcel	Nome del lotto, p. es. la particella catastale
 Name of the point, e.g. a survey point	Nome del punto, p. es. un caposaldo
 Name of the template	Nome del modello
+Name of the title block	Nome del cartiglio
 Net	Rete
 Never	Mai
 New group	Nuovo gruppo
@@ -643,6 +647,7 @@ Potentials	Potenziali
 Power	Potenza
 Power (kW)	Potenza (kW)
 Power loss	Potenza dissipata
+Power supply	Alimentazione
 Power supply unit	Alimentatore
 Pre-planning	Preprogettazione
 Preferred: the routing takes a longer way along it	Preferito: il percorso accetta un tragitto più lungo per passarvi
@@ -720,6 +725,7 @@ Remove the level	Rimuovi il livello
 Remove the lightning protection system	Rimuovi il sistema di protezione contro i fulmini
 Remove the reference point	Rimuovi il punto di riferimento
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Rimosse {} voci di cronologia e {} file; il database occupa {} MB invece di {} MB
+Removes the point	Rimuove il punto
 Rename the devices whose letters do not fit the scheme	Rinomina i dispositivi le cui lettere non sono conformi allo schema
 Repair	Riparazione
 Report	Report
@@ -746,6 +752,7 @@ Rework	Rilavorazione
 Right	Destra
 Right side	Lato destro
 Role	Ruolo
+Roles	Ruoli
 Roof	Tetto
 Room	Locale
 Room (location, e.g. +ROOM1); without: every room	Locale (ubicazione, ad es. +ROOM1); senza: ogni locale
@@ -767,6 +774,7 @@ Saved catalog {}	Catalogo {} salvato
 Saved user {}	Utente {} salvato
 Saved {}	{} salvato
 Scale	Scala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Scala del disegno: 20 per uno in 1:20, il cui cartiglio è disegnato 20 volte più grande (predefinito: 1)
 Scenarios	Scenari
 Schematic	Schema
 Screw	Vite
@@ -799,6 +807,7 @@ Sign in with Cloudflare Access in the web browser…	Accesso con Cloudflare Acce
 Sign out	Esci
 Sign the report	Firma il rapporto
 Signal lamp	Lampada di segnalazione
+Signal range	Campo del segnale
 Signal type	Tipo di segnale
 Signature	Firma
 Signed	Firmato
@@ -814,6 +823,7 @@ Single-line diagram	Schema unifilare
 Site	Lotto
 Site plan	Planimetria
 Size	Dimensione
+Slot	Asola
 Smallest illuminance	Illuminamento minimo
 Socket side	Lato femmina
 Solenoid not linked	Bobina non collegata
@@ -827,6 +837,7 @@ Standards	Norme
 Start	Inizio
 Started	Avviato
 State	Stato
+Station	Stazione
 Status	Stato
 Step {} of the batch ({}) failed, the batch was taken back: {}	Il passo {} del lotto ({}) non è riuscito, il lotto è stato annullato: {}
 Stop	Arresto

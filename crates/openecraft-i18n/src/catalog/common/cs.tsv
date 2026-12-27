@@ -60,8 +60,10 @@ Building	Budova
 Buildings	Budovy
 Built-in scheme: copy it to change it.	Vestavěné schéma: chcete-li jej změnit, zkopírujte jej.
 Bundles	Svazky
+Bus coupler	Sběrnicový modul
 Busbar	Přípojnice
 Busbar holder	Držák přípojnic
+CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kotevní lišta kabelů
 Cable core	Žíla kabelu
@@ -77,6 +79,7 @@ Cannot read {}: {}	Nelze číst {}: {}
 Cannot run git: {}	Nelze spustit git: {}
 Cannot start {}: {}	Nelze spustit {}: {}
 Cannot write {}: {}	Nelze zapsat {}: {}
+Card	Karta
 Catalog	Katalog
 Catalog id	ID katalogu
 Category	Kategorie
@@ -450,6 +453,7 @@ Name of the copy	Název kopie
 Name of the plot, e.g. the cadastral parcel	Název pozemku, např. katastrální parcela
 Name of the point, e.g. a survey point	Název bodu, např. geodetický bod
 Name of the template	Název šablony
+Name of the title block	Název rohového razítka
 Net	Síť
 Never	Nikdy
 New group	Nová skupina
@@ -643,6 +647,7 @@ Potentials	Potenciály
 Power	Výkon
 Power (kW)	Výkon (kW)
 Power loss	Ztrátový výkon
+Power supply	Napájení
 Power supply unit	Napájecí zdroj
 Pre-planning	Předběžné plánování
 Preferred: the routing takes a longer way along it	Upřednostněno: vedení kvůli tomu volí i delší cestu
@@ -720,6 +725,7 @@ Remove the level	Odebrat úroveň
 Remove the lightning protection system	Odstranit ochranu před bleskem
 Remove the reference point	Odstranit referenční bod
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Odstraněno {} záznamů historie a {} souborů; databáze má {} MB místo {} MB
+Removes the point	Odebere bod
 Rename the devices whose letters do not fit the scheme	Přejmenovat přístroje, jejichž písmena neodpovídají systému
 Repair	Oprava
 Report	Výkaz
@@ -746,6 +752,7 @@ Rework	Přepracování
 Right	Vpravo
 Right side	Pravá strana
 Role	Role
+Roles	Role
 Roof	Střecha
 Room	Místnost
 Room (location, e.g. +ROOM1); without: every room	Místnost (umístění, např. +ROOM1); bez zadání: každá místnost
@@ -767,6 +774,7 @@ Saved catalog {}	Katalog {} uložen
 Saved user {}	Uživatel {} uložen
 Saved {}	Uloženo: {}
 Scale	Měřítko
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Měřítko výkresu: 20 pro výkres 1:20, jehož popisové pole je nakresleno 20krát větší (výchozí: 1)
 Scenarios	Scénáře
 Schematic	Schéma
 Screw	Šroub
@@ -799,6 +807,7 @@ Sign in with Cloudflare Access in the web browser…	Přihlášení přes Cloudf
 Sign out	Odhlásit se
 Sign the report	Podepsat zprávu
 Signal lamp	Signálka
+Signal range	Rozsah signálu
 Signal type	Druh signálu
 Signature	Podpis
 Signed	Podepsáno
@@ -814,6 +823,7 @@ Single-line diagram	Jednopólové schéma
 Site	Pozemek
 Site plan	Situační plán
 Size	Velikost
+Slot	Drážka
 Smallest illuminance	Nejmenší osvětlenost
 Socket side	Strana zdířek
 Solenoid not linked	Cívka není propojena
@@ -827,6 +837,7 @@ Standards	Normy
 Start	Začátek
 Started	Zahájeno
 State	Stav
+Station	Stanice
 Status	Stav
 Step {} of the batch ({}) failed, the batch was taken back: {}	Krok {} dávky ({}) selhal, dávka byla vrácena zpět: {}
 Stop	Stop

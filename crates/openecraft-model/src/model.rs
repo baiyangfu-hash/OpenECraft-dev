@@ -2877,6 +2877,9 @@ pub struct PlcCard {
     /// Integrated modules with address ranges of their own (E-10-034), at most [`plc_hw::MAX_SUBDEVICES`].
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub subdevices: Vec<plc_hw::Subdevice>,
+    /// Points of the card kept without a placed symbol (F10.2), by designation.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub points: Vec<plc_hw::CardPoint>,
 }
 
 impl PlcCard {
@@ -4226,6 +4229,12 @@ impl Project {
         self.symbol_cache.table(&self.symbols, &self.standards)
     }
 
+    /// The pages to look at for the symbols of the device `only`, of every device without one
+    /// ([`crate::properties::device_pages`]).
+    pub(crate) fn device_pages(&self, only: Option<&str>) -> Vec<usize> {
+        crate::properties::device_pages(self, only)
+    }
+
     /// A new id of this working copy's client. The counter of client 0 starts at 1 (id 0
     /// stands for none), that of every other client at 0.
     pub fn new_id(&mut self) -> u64 {
@@ -4366,6 +4375,7 @@ impl Project {
                 }
                 self.sync_device_ids();
                 self.upgrade_plc_ids();
+                self.settle_report_blocks();
                 self.upgrade_route_points();
                 let floor = self.property_rows.next_prop_of(self.client);
                 self.property_db.assign_ids_above(self.client, floor);
