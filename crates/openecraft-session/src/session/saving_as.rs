@@ -252,7 +252,7 @@ impl Session {
             Kind::Over => Box::new(move |writer| {
                 writer.set_origin(Origin::Editor);
                 writer.command = "save".into();
-                match open_folder(&fs, &manifest, own_fs).and_then(|folder| folder.save_with(&project, Some(writer))) {
+                match open_folder(&fs, &manifest, own_fs).and_then(|mut folder| folder.save_with(&project, Some(writer))) {
                     Ok(saved) => (Ok(()), Written { foreign: saved.foreign, tracked: None, seen: Some(Seen::of(&*fs, &manifest)) }),
                     Err(why) => (Err(why), Written::default()),
                 }

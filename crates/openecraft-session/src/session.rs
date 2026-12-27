@@ -389,7 +389,7 @@ pub struct Session {
     /// ([`local`]): their requests are answered by [`Session::serve_clients`].
     host: Option<openecraft_core::store::local::Host>,
     /// What the guests of the host are still to hear, told beside the window.
-    telling: telling::Telling,
+    to_guests: telling::Telling,
     /// Requests of other programs waiting for the end of an edit.
     requests: Vec<openecraft_core::store::local::Incoming>,
     /// The steps of this session a host on a share journaled lately (number of the line, of the
@@ -900,7 +900,7 @@ impl Session {
             fold_times: FoldTimes::default(),
             fold_retry: None,
             host: None,
-            telling: telling::Telling::default(),
+            to_guests: telling::Telling::default(),
             requests: Vec::new(),
             own_lines: std::collections::VecDeque::new(),
             guest: None,

@@ -388,7 +388,7 @@ impl Session {
     /// the old host's lines it did not read as folded) and hands the lease back.
     fn give_up_share(&mut self, resend: Vec<(u64, Txn)>, seen: u64, why: String) {
         self.requests.clear();
-        self.telling.finish();
+        self.to_guests.finish();
         self.host = None;
         self.lease = None;
         self.replayed.clear();
@@ -455,7 +455,7 @@ impl Session {
             return self.tell(Word::Reset(seq));
         }
         // Nobody follows and nobody waits for an answer: the next guest reads them from the disk.
-        if !host.has_guests() && self.telling.is_over() {
+        if !host.has_guests() && self.to_guests.is_over() {
             for (seq, txn) in &recorded {
                 host.publish(*seq, txn);
             }
@@ -468,7 +468,7 @@ impl Session {
     /// Tells the guests `word` after what they are still to hear, beside the window where the session has a runner.
     fn tell(&self, word: Word) {
         if let Some(host) = &self.host {
-            self.telling.tell(&self.runner.clone().unwrap_or_else(Runner::inline), host.teller(), word);
+            self.to_guests.tell(&self.runner.clone().unwrap_or_else(Runner::inline), host.teller(), word);
         }
     }
 
@@ -1001,7 +1001,7 @@ impl Session {
             // A Save as ended with it: the project left this host with its folder.
             return;
         }
-        self.telling.finish();
+        self.to_guests.finish();
         let Some(host) = self.host.take() else { return };
         self.keep_approvals(&host);
         drop(host);
@@ -1052,7 +1052,7 @@ impl Session {
             }
         }
         self.requests.clear();
-        self.telling.finish();
+        self.to_guests.finish();
         // The lease of a share went with the host (handed over, unless lost): nothing fences a
         // write from here, and what that fold left stays in the journal.
         if let Some(host) = self.host.take() {

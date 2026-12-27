@@ -431,14 +431,14 @@ fn the_guests_hear_of_the_steps_of_the_host_beside_the_window_and_in_their_order
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
     assert!(second.dirty() && second.prj.pages[1].name == name, "not told before its line is on the disk");
-    assert!(!first.telling.is_over());
+    assert!(!first.to_guests.is_over());
     run(&jobs);
     serve_until(&mut [&mut second], |s| s[0].prj.pages[1].name == "From the first" && !s[0].dirty());
-    assert!(first.telling.is_over());
+    assert!(first.to_guests.is_over());
     assert_eq!(second.prj.pages[0].name, "From the second");
     // A host that goes tells what waits first.
     first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "The last one".into());
-    first.telling.finish();
+    first.to_guests.finish();
     serve_until(&mut [&mut second], |s| s[0].prj.pages[1].name == "The last one");
     first.set_runner(None);
 }

@@ -223,7 +223,7 @@ fn the_project_moves_once_the_edit_is_over_and_closing_waits() {
 
 #[test]
 fn a_save_as_is_left_to_the_caller_where_it_cannot_run_beside_the_window() {
-    let (gated, mut s) = gated();
+    let (_, mut s) = gated();
     rarely(&mut s);
     assert!(!s.save_as_beside("/projects/copy/copy.oec") && !s.save_as_beside(manifest().to_str().unwrap()), "a file, its own folder");
     s.set_runner(None);
@@ -286,7 +286,7 @@ fn a_project_is_saved_over_another_one_beside_the_window() {
     assert_eq!(s.prj.info.id, there, "the ID of the folder stays");
     drop(s);
     let copy = load(&gated.fs, &target());
-    assert_eq!((names(&copy), copy.info.id), (["First", "Second"], there));
+    assert_eq!((names(&copy), &copy.info.id), (["First", "Second"], &there));
     assert_eq!(names(&load(&gated.fs, &manifest())), ["First", "Second"]);
 }
 
