@@ -18,6 +18,8 @@ pub struct PlugsUi {
     pub plug: String,
     /// Pin designation under the pointer (face or table), drawn emphasised.
     pub hover: Option<String>,
+    /// The marked pins and their numbering.
+    pub numbering: super::member_numbers_ui::NumberingUi,
 }
 
 /// Width of a face in drawing millimetres (as in the SVG export).
@@ -104,6 +106,9 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
     let capacity = plugs::capacity(&session.prj, &plug);
     let used = rows.iter().filter(|r| !r.pins.is_empty()).count();
     let highlight = st.hover.as_ref().and_then(|l| po.pins.iter().position(|p| &p.label == l));
+    let ids: Vec<u64> = rows.iter().filter_map(|r| r.pins.first()).map(|p| p.id).collect();
+    st.numbering.keep(&ids);
+    let mut number = false;
     let (mut sort, mut moved, mut jump, mut diagram, mut hover) = (false, None, None, false, None);
     ui.scope(|ui| {
         if tags.is_empty() {
@@ -120,6 +125,7 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
                 });
                 ui.separator();
                 sort = ui.button(tr("Sort by designation")).clicked();
+                ui.toggle_value(&mut st.numbering.open, tr("Number by rule…")).on_hover_text(tr("Start, step, prefix, sequence and what becomes of letters, N and PE; the pins of a coupled counterpart follow"));
                 diagram = icons::text_button(ui, Icon::Report, tr("Plug diagram")).clicked();
             });
             ui.horizontal_wrapped(|ui| {
@@ -135,6 +141,11 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
                 }
             });
         });
+        if st.numbering.open {
+            let plan = |ids: &[u64], rule: &_| openecraft_core::member_numbers::plan_pins(&session.prj, &session.analysis.netlist, &session.analysis.connections, &plug, ids, rule);
+            let off = plugins.command("number_plug_pins").is_none().then(|| tr_fmt!("The plugin {} is switched off", tr("Plugs")));
+            number = super::member_numbers_ui::numbering_card(ui, &mut st.numbering, false, off.as_deref(), plan);
+        }
         egui::ScrollArea::vertical().id_salt("plugs_pane").auto_shrink([false, false]).show(ui, |ui| {
             openecraft_ui::ui_kit::card(ui, |ui| {
                 egui::CollapsingHeader::new(RichText::new(tr("Pin-out")).strong()).id_salt("pinout").default_open(true).show(ui, |ui| {
@@ -190,6 +201,7 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
                                 continue;
                             }
                             ui.horizontal(|ui| {
+                                st.numbering.mark(ui, &ids, r.pins[0].id);
                                 if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
                                     moved = Some((i, true));
                                 }
@@ -222,6 +234,8 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
     // `before` for the end.
     let command = if sort {
         Some(("sort_plug_pins", serde_json::json!({ "plug": plug })))
+    } else if number {
+        Some(("number_plug_pins", super::member_numbers_ui::args("plug", &plug, &st.numbering.ids(), &st.numbering.rule)))
     } else {
         moved
             .and_then(|(i, up)| plugs::step(&session.prj, &plug, i, up))
