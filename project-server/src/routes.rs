@@ -886,7 +886,12 @@ fn planned(req: &SaveRequest, name: &str, caller: &Caller, stored: &Project, bas
         }
         return Ok(SavePlan::default());
     };
-    let (mine, theirs) = (changes(base, &req.project), changes(base, stored));
+    let (mut mine, theirs) = (changes(base, &req.project), changes(base, stored));
+    if mine.iter().any(|t| theirs.contains(t)) {
+        // What is stored already is no conflict: the client sends a save again whose answer it did not get.
+        let open = changes(stored, &req.project);
+        mine.retain(|t| open.contains(t));
+    }
     let may = |t: Target| caller.reaches(name, right_of(t));
     let mut plan = save_plan(&mine, &theirs, locks, &req.session.session, may);
     // What cannot be separated from a change left out is left out too.

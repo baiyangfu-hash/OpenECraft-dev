@@ -1990,3 +1990,36 @@ async fn rights_are_judged_when_a_save_has_its_turn_and_an_ended_session_does_no
     let entry = server.store.get("X").unwrap();
     assert_eq!((entry.revision, entry.project.pages[0].description.as_str(), entry.project.pages[1].description.as_str()), (2, "Saved", opened[1].snapshot.project.pages[1].description.as_str()));
 }
+
+/// A browser or a proxy gives up on a save that takes long: the editor sends it again, with the revision it knows.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_save_sent_again_after_its_answer_was_lost_is_no_conflict() {
+    let (dir, state, app, x, _) = two_projects("again").await;
+    let page = Target::Page(x.snapshot.project.pages[0].id);
+    let mut save = page_save(&x, 0, "Mine");
+    // The page is free again after the save, so nothing but its content tells whose change it is.
+    save.release = vec![page];
+    for strict in [false, true] {
+        save.strict = strict;
+        let mut held = hold(&state, crate::store::writing::Point::Before);
+        if !strict {
+            let first = put_save(&app, "X", save.clone());
+            held.there().await;
+            first.abort();
+        }
+        let again = put_save(&app, "X", save.clone());
+        held.go();
+        let (code, body) = again.await.unwrap();
+        assert_eq!(code, StatusCode::OK, "{body}");
+        let snapshot: Snapshot = serde_json::from_str(&body).unwrap();
+        assert!(snapshot.ignored.is_empty() && snapshot.revision == 2, "{strict}: {:?}", snapshot.ignored);
+    }
+    // Another change of the page since is a conflict as before.
+    let ben: Opened = ok(&app, "POST", "/api/v1/projects/X/open", &OpenRequest { user: "ben".into() }).await;
+    let mut theirs = page_save(&ben, 0, "Theirs");
+    theirs.release = vec![page];
+    assert_eq!(put_save(&app, "X", theirs).await.unwrap().0, StatusCode::OK);
+    assert_eq!(put_save(&app, "X", save).await.unwrap().0, StatusCode::CONFLICT);
+    assert_eq!(both_states(&state, &dir, "X")[1].1[0], "Theirs");
+    let _ = std::fs::remove_dir_all(dir);
+}
