@@ -162,13 +162,23 @@ impl Index {
         idx
     }
 
-    /// The counterparts an interruption point refers to (see [`InterruptionMode`]), in
-    /// schematic order.
-    pub fn interruption_targets(&self, prj: &Project, name: &str, me: u64) -> Vec<Loc> {
-        let Some(locs) = self.interruptions.get(name) else { return Vec::new() };
-        let mut all: Vec<Loc> = locs.clone();
+    /// The interruption points of a name (its [`SymbolInst::interruption_key`]) in their order: those given a
+    /// place by hand ([`crate::references::set_order`]) first, then the others in schematic order.
+    pub fn interruption_points(&self, prj: &Project, name: &str) -> Vec<Loc> {
+        let mut all: Vec<Loc> = self.interruptions.get(name).cloned().unwrap_or_default();
         // The order reads the frame of the page: once per point, not once per comparison.
         all.sort_by_cached_key(|l| l.order(prj));
+        all.sort_by_cached_key(|l| {
+            let key = prj.pages[l.page].symbols.iter().find(|s| s.id == l.sym_id).map_or("", |s| s.sort_key.as_str());
+            (key.is_empty(), key)
+        });
+        all
+    }
+
+    /// The counterparts an interruption point refers to (see [`InterruptionMode`]), in
+    /// their order ([`Self::interruption_points`]).
+    pub fn interruption_targets(&self, prj: &Project, name: &str, me: u64) -> Vec<Loc> {
+        let all = self.interruption_points(prj, name);
         let Some(at) = all.iter().position(|l| l.sym_id == me) else { return Vec::new() };
         match prj.xref.interruptions {
             InterruptionMode::All => all.into_iter().filter(|l| l.sym_id != me).collect(),
@@ -190,14 +200,19 @@ impl Index {
     }
 }
 
-/// From page to page ([`InterruptionMode::Chain`]): the points of one name `all`, in schematic order, that the
+/// From page to page ([`InterruptionMode::Chain`]): the points of one name `all`, in their order, that the
 /// point `at` refers to, and whether they run the other way. The points of the first page go on and those of the
 /// last page come from before, whatever their arrows; the others go as [`outgoing`] says. A point goes on to the
 /// next page of the name (comes from the previous one) and refers to the points there that come in (go out), or to
 /// all points there when none does (`false`). On one page the points refer to each other.
 pub fn chain_targets(prj: &Project, all: &[Loc], at: usize) -> (Vec<Loc>, bool) {
-    let mut pages: Vec<usize> = all.iter().map(|l| l.page).collect();
-    pages.dedup();
+    // Each page once, at the place of its first point: an order by hand can come back to a page.
+    let mut pages: Vec<usize> = Vec::new();
+    for l in all {
+        if !pages.contains(&l.page) {
+            pages.push(l.page);
+        }
+    }
     let (first, last) = (pages[0], pages[pages.len() - 1]);
     if first == last {
         return (all.iter().filter(|l| l.sym_id != all[at].sym_id).copied().collect(), true);
