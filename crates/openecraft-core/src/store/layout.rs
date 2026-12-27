@@ -1634,9 +1634,13 @@ impl ProjectFolder {
             return Ok(None);
         }
         if super::journal::live_floor(fs, dir, None).is_some() {
-            return Err(tr_fmt!("{} is open in another program: close it there or choose another place", self.manifest_path.display()));
+            return Err(self.in_use());
         }
         Ok(Some(last))
+    }
+
+    fn in_use(&self) -> String {
+        tr_fmt!("{} is open in another program: close it there or choose another place", self.manifest_path.display())
     }
 
     /// `replaces`: the folder has another project ([`ProjectFolder::save_over`]).
@@ -1781,6 +1785,10 @@ impl ProjectFolder {
         let Staged { mut writes, written, .. } = staged;
         // The record is a cache: a folder of the journal that cannot be made leaves it out.
         let record = self.record_change(&seen).filter(|_| fs.create_dir_all(&dir.join(super::journal::DIR)).is_ok());
+        // A large project takes a while: a program that opened the folder meanwhile has lines the number does not count.
+        if replaces && self.lines_left()? != left {
+            return Err(self.in_use().into());
+        }
         // Before the files of a raised layout or of a standard it names now, as by a commit.
         if raised && over {
             first.extend(manifest.take());

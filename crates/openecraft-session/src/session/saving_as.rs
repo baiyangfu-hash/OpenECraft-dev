@@ -160,8 +160,7 @@ impl Session {
     /// read or written first.
     pub fn save_as_beside(&mut self, path: &str) -> bool {
         let manifest = PathBuf::from(path);
-        let own = [self.stored_at.clone(), self.branches_manifest()].iter().flatten().any(|at| *at == manifest);
-        if own || !layout::is_manifest(&manifest) || !self.may_save_as() {
+        if self.is_own_folder(&manifest) || !layout::is_manifest(&manifest) || !self.may_save_as() {
             return false;
         }
         let fs = self.place_files();

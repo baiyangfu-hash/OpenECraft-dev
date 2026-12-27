@@ -3332,6 +3332,8 @@ fn a_new_host_removes_the_fences_and_sessions_of_the_hosts_before_after_its_firs
 struct Crashing {
     fs: Fs,
     renames_left: std::sync::Mutex<Option<usize>>,
+    /// A file another program writes in the middle of a save: once the folder of the models is made.
+    meanwhile: std::sync::Mutex<Option<(PathBuf, Vec<u8>)>>,
 }
 
 impl FileSystem for Crashing {
@@ -3360,6 +3362,11 @@ impl FileSystem for Crashing {
         self.fs.remove_dir(path)
     }
     fn create_dir_all(&self, path: &Path) -> std::io::Result<()> {
+        if path.ends_with(MODELS) {
+            if let Some((file, bytes)) = self.meanwhile.lock().unwrap().take() {
+                self.fs.write(&file, &bytes)?;
+            }
+        }
         self.fs.create_dir_all(path)
     }
     fn list(&self, dir: &Path) -> std::io::Result<Vec<fsys::Entry>> {
@@ -3384,7 +3391,7 @@ impl FileSystem for Crashing {
 
 /// A folder hosted under a lease whose commit dies once its save journal took its place.
 fn crashed_commit(name: &str) -> (Fs, PathBuf, ProjectFolderStore, Project) {
-    let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None) });
+    let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None), meanwhile: Default::default() });
     let (fs, dir, mut store, _clock) = leased_folder_in(crashing.clone(), name);
     let loaded = store.load().unwrap().project;
     let mut edited = loaded.clone();
@@ -3461,7 +3468,7 @@ fn a_whole_save_over_a_folder_killed_at_any_step_leaves_the_old_or_the_new_proje
     for leased in [false, true] {
         let (mut old, mut new) = (0, 0);
         for renames in 0.. {
-            let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None) });
+            let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None), meanwhile: Default::default() });
             let (fs, dir, mut store) = if leased {
                 let (fs, dir, store, _clock) = leased_folder_in(crashing.clone(), "killed-save");
                 (fs, dir, store)
@@ -3497,7 +3504,7 @@ fn a_whole_save_over_a_folder_killed_at_any_step_leaves_the_old_or_the_new_proje
 /// A folder whose program was killed with a step in its journal that no fold wrote.
 fn folder_with_a_line_left() -> (std::sync::Arc<Crashing>, PathBuf) {
     use crate::engine::{ClientId, Op, Origin, PropRef, Txn, TypedOp, Value};
-    let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None) });
+    let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None), meanwhile: Default::default() });
     let fs: Fs = crashing.clone();
     let manifest = PathBuf::from("/replaced/plant/Plant.oecproj");
     let prj = ProjectFolderStore::create_in(&fs, &manifest, &demo_project()).unwrap().load().unwrap().project;
@@ -3558,6 +3565,26 @@ fn a_project_replaced_takes_the_steps_of_its_journal_along_wherever_the_save_is_
 }
 
 #[test]
+fn a_project_another_program_edits_during_the_save_is_not_replaced() {
+    use super::super::journal;
+    let (crashing, manifest) = folder_with_a_line_left();
+    let fs: Fs = crashing.clone();
+    let segment = fs.list(&manifest.parent().unwrap().join(journal::DIR)).unwrap().into_iter().map(|e| e.path).find(|p| p.extension().is_some_and(|e| e == journal::SEGMENT_EXT)).unwrap();
+    let line = fs.read(&segment).unwrap();
+    // The other program writes its first line once the save has begun.
+    fs.remove_file(&segment).unwrap();
+    assert_eq!(opened_names(&fs, &manifest).1, 0);
+    *crashing.meanwhile.lock().unwrap() = Some((segment, line));
+    let mut ours = demo_project();
+    ours.pages[0].name = "Ours".into();
+    let e = ProjectFolder::open_in(&fs, &manifest).unwrap().save_over(&ours, None).unwrap_err();
+    assert!(e.contains("is open in another program"), "{e}");
+    assert!(crashing.meanwhile.lock().unwrap().is_none(), "written during the save");
+    let (names, lines) = opened_names(&fs, &manifest);
+    assert_eq!((names[0].as_str(), lines), ("Left", 1));
+}
+
+#[test]
 fn a_project_whose_journal_cannot_be_read_is_not_replaced() {
     use super::super::journal;
     let (crashing, manifest) = folder_with_a_line_left();
@@ -3598,7 +3625,7 @@ fn a_new_folder_is_on_the_disk_before_its_manifest_makes_it_a_project() {
 
 #[test]
 fn a_save_that_ends_later_says_so() {
-    let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None) });
+    let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None), meanwhile: Default::default() });
     let fs: Fs = crashing.clone();
     let manifest = PathBuf::from("/told/plant/Plant.oecproj");
     let mut store = ProjectFolderStore::create_in(&fs, &manifest, &demo_project()).unwrap();

@@ -777,6 +777,34 @@ fn parts_the_project_refuses_leave_the_database_as_it_was_and_report_the_failure
     assert!(app.parts_import.as_ref().unwrap().report.outcome.is_err(), "the report tells the failure");
 }
 
+/// The session does not write its own folder (`stored` is none, as after files that could not be read): the step a program
+/// left in the journal there is not in this project, and a save must not count it as written.
+#[test]
+fn a_save_to_the_own_folder_keeps_the_steps_left_in_its_journal() {
+    use openecraft_core::engine::{ClientId, Op, Origin, PropRef, Txn, TypedOp, Value};
+    use openecraft_core::store::{journal::Journal, replay, ProjectFolderStore};
+    let root = std::env::temp_dir().join(format!("openecraft-app-own-lines-{}", std::process::id()));
+    for own in [true, false] {
+        let _ = std::fs::remove_dir_all(&root);
+        let (dir, manifest) = (root.join("plant"), root.join("plant").join("plant.oecproj"));
+        ProjectFolderStore::create(&manifest, &openecraft_core::sample::demo_project()).unwrap();
+        let prj = ProjectFolderStore::open(&manifest).unwrap().load().unwrap().project;
+        let op = TypedOp::set(&prj, prj.pages[0].id, PropRef::PageName, Value::Text("Left".into())).unwrap();
+        let mut journal = Journal::open_inline(openecraft_core::fsys::native(), &dir, 1).unwrap();
+        journal.record(&Txn::new(ClientId(1), Origin::Editor, "rename_page", 0, vec![Op::Typed(op)])).unwrap();
+        journal.flush().unwrap();
+        drop(journal);
+        let (mut app, _ctx) = app();
+        let path = manifest.display().to_string();
+        app.session.file_name = own.then(|| path.clone());
+        assert!(!app.session.has_folder_of(&manifest) && app.session.is_own_folder(&manifest) == own);
+        app.write_with_id(&path).unwrap();
+        let left = replay::pending(&openecraft_core::fsys::Native, &dir).unwrap().seqs().count();
+        assert_eq!(left, usize::from(own), "own folder: {own}");
+    }
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[test]
 fn a_branch_is_not_saved_over_the_project_folder_it_belongs_to() {
     use openecraft_core::store::{layout, ProjectFolder};
