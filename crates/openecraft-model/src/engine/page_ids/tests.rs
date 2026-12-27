@@ -1,6 +1,6 @@
 use super::*;
 use crate::engine::op::FieldValue;
-use crate::engine::{Object, Place};
+use crate::engine::{Object, Place, PropRef, Value};
 use crate::model::page_graphics::{Drawing, GraphicsSource};
 use crate::model::{PageKind, Shape, TextItem, Wire};
 
@@ -35,6 +35,8 @@ fn a_step_on_what_pages_hold_names_them() {
     assert_eq!(ids.pages_of_step(&prj, &[create(200, 300)]), None, "the id of another page itself");
     let name = Op::Typed(TypedOp::Create { at: Place { parent: crate::engine::PROJECT, index: 0 }, object: Object::Page(Box::default()) });
     assert_eq!(ids.pages_of_step(&prj, &[name]), None, "a page added");
+    let title = TypedOp::set(&prj, 200, PropRef::PageDescription, Value::Text("T".into())).expect("the page");
+    assert_eq!(ids.pages_of_step(&prj, &[create(200, 400), Op::Typed(title)]), None, "a property of the page itself");
 }
 
 #[test]

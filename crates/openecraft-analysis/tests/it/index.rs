@@ -97,4 +97,7 @@ fn the_pages_of_a_device_follow_the_project_while_the_index_stays() {
     check(&prj, "a page deleted");
     prj.pages.reverse();
     check(&prj, "the pages in another order");
+    let last = prj.pages.iter().rposition(|pg| pg.symbols.iter().any(|s| prj.devices.contains_key(&s.tag))).unwrap();
+    prj.pages.truncate(last);
+    check(&prj, "the last pages deleted");
 }

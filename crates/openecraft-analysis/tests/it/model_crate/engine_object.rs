@@ -618,6 +618,7 @@ fn a_step_does_what_its_ops_do_one_after_the_other() {
             let (before, mut step) = (prj.clone(), prj.clone());
             step.apply_step_on(&ops, &mut ids).unwrap_or_else(|e| panic!("seed {seed}: {ops:?}: {e}"));
             assert_eq!(step.pages, there.pages, "seed {seed}: {ops:?}");
+            assert_eq!(step.bound_ids(), there.bound_ids(), "seed {seed}: {ops:?}");
             // The first op a second time: mostly stale, and refused with the same error as alone.
             let again: Vec<Op> = ops.iter().chain(&ops[..1]).cloned().collect();
             let alone = one_by_one(&mut before.clone(), &again).map(|(_, e)| e);

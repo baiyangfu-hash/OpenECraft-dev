@@ -5,7 +5,7 @@ use std::sync::{Arc, Weak};
 
 use crate::model::{Page, Project};
 
-use super::object::{objects_on, ObjectKind, PropRef, TypedOp};
+use super::object::{objects_on, TypedOp};
 use super::op::{is_id_counter, on_page, Op};
 
 /// The ids on each page as last read. A page is read again when it changed, which its address tells: the weak
@@ -44,7 +44,7 @@ impl PageIds {
         let (mut named, mut ids) = (Vec::new(), Vec::new());
         for op in ops.iter().filter(|op| !is_id_counter(op)) {
             let Op::Typed(t) = op else { return None };
-            if !on_page(op) || of_page_itself(t) {
+            if !on_page(op) {
                 return None;
             }
             ids.extend(t.objects());
@@ -72,7 +72,7 @@ impl PageIds {
                 return None;
             }
         }
-        // A page of the step that is missing or there twice.
+        // A page of the step that is missing (the project is none: an op on the page itself names it) or there twice.
         (on.len() == named.len() && on.iter().all(|i| on.iter().filter(|j| self.0[**j].page == self.0[*i].page).count() == 1)).then_some(on)
     }
 
@@ -87,15 +87,6 @@ impl PageIds {
                 None => self.0.push(Read::new(page)),
             }
         }
-    }
-}
-
-/// Whether the op changes the properties of a page, not what it holds.
-fn of_page_itself(op: &TypedOp) -> bool {
-    match op {
-        TypedOp::SetProp { prop, .. } => PropRef::kind(*prop) == ObjectKind::Page,
-        TypedOp::Update { before, after, .. } => before.kind() == ObjectKind::Page || after.kind() == ObjectKind::Page,
-        _ => false,
     }
 }
 

@@ -407,3 +407,10 @@ fn the_wire_numbers_of_a_page_are_those_of_the_project_while_the_netlist_stays()
     check(&prj, "a number on a wire");
     assert_eq!(wire_numbers(&prj, &open, Some(net.wires[0].0))[&net.wires[0].1], "W1");
 }
+
+#[test]
+fn a_net_whose_wires_come_back_to_a_page_is_on_it_once() {
+    let mut open = Netlist::default();
+    open.nets.push(Net { wires: vec![(0, 1), (1, 2), (0, 3)], ..Default::default() });
+    assert_eq!([0, 1, 2].map(|page| open.nets_on(page).count()), [1, 1, 0]);
+}

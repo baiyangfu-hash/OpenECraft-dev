@@ -709,6 +709,10 @@ fn the_wire_colours_of_a_page_follow_the_project_while_the_netlist_stays() {
     // As in a drag: the project changes frame by frame under the netlists of the last analysis.
     let mut prj = openecraft_core::sample::demo_project();
     prj.wire_colors = true;
+    // No wire sets a value: each page is known to have none until one is set.
+    for w in prj.pages.iter_mut().flat_map(|pg| &mut pg.wires) {
+        (w.color, w.cross_section, w.class) = Default::default();
+    }
     let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
     let of_pages = |prj: &Project, nl: &Netlist, open: &Netlist| (0..prj.pages.len()).map(|i| wire_colors(prj, nl, open, Some(i))).collect::<Vec<_>>();
     let check = |prj: &Project, what: &str| {
