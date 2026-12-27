@@ -384,32 +384,35 @@ pub fn evaluate(prj: &Project, f: &SafetyFunction) -> Evaluation {
 
 /// Check messages of the safety functions: a requirement missed and a result that cannot be verified are errors.
 pub fn problems(prj: &Project) -> Vec<Issue> {
+    prj.electrical.safety.iter().flat_map(|f| problems_of(prj, f)).collect()
+}
+
+/// The [`problems`] of one safety function.
+pub fn problems_of(prj: &Project, f: &SafetyFunction) -> Vec<Issue> {
     let mut out = Vec::new();
-    for f in &prj.electrical.safety {
-        let e = evaluate(prj, f);
-        for s in &e.subsystems {
-            // Told apart by the text in every language alike, so that an acceptance survives a change of it.
-            let by = |p: &IssueText| format!("{}|{}", f.name, p.stable());
-            for p in &s.problems {
-                out.push(crate::issue!(Severity::Error, None, "Safety function {}: {}", f.name, p.text()).discriminated(by(p)));
-            }
-            for p in &s.missing {
-                out.push(crate::issue!(Severity::Error, None, "Safety function {} not verified: {}", f.name, p.text()).discriminated(by(p)));
-            }
-            for p in &s.notes {
-                out.push(crate::issue!(Severity::Info, None, "Safety function {}: {}", f.name, p.text()).discriminated(by(p)));
-            }
+    let e = evaluate(prj, f);
+    for s in &e.subsystems {
+        // Told apart by the text in every language alike, so that an acceptance survives a change of it.
+        let by = |p: &IssueText| format!("{}|{}", f.name, p.stable());
+        for p in &s.problems {
+            out.push(crate::issue!(Severity::Error, None, "Safety function {}: {}", f.name, p.text()).discriminated(by(p)));
         }
-        let required = f.required.title();
-        let perhaps_e: Vec<&str> = e.subsystems.iter().filter(|s| s.perhaps_e).map(|s| s.name.as_str()).collect();
-        match (e.achieved, e.at_most()) {
-            (Some(Pl::D), _) if f.required == Pl::E && !perhaps_e.is_empty() => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches PL d by the simplified procedure, PL e is required; a PFHd calculated in detail (annex K, SISTEMA) may show e for {}: enter it at the parts of the devices", f.name, perhaps_e.join(", "))),
-            (Some(a), _) if a < f.required => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches PL {}, PL {} is required", f.name, a.title(), required)),
-            (None, _) if e.below_every_pl() => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches no performance level, PL {} is required", f.name, required)),
-            (None, Some(a)) if a < f.required => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches PL {} at most, PL {} is required", f.name, a.title(), required)),
-            (None, None) if f.subsystems.is_empty() => out.push(crate::issue!(Severity::Error, None, "Safety function {} has no subsystems", f.name)),
-            _ => {}
+        for p in &s.missing {
+            out.push(crate::issue!(Severity::Error, None, "Safety function {} not verified: {}", f.name, p.text()).discriminated(by(p)));
         }
+        for p in &s.notes {
+            out.push(crate::issue!(Severity::Info, None, "Safety function {}: {}", f.name, p.text()).discriminated(by(p)));
+        }
+    }
+    let required = f.required.title();
+    let perhaps_e: Vec<&str> = e.subsystems.iter().filter(|s| s.perhaps_e).map(|s| s.name.as_str()).collect();
+    match (e.achieved, e.at_most()) {
+        (Some(Pl::D), _) if f.required == Pl::E && !perhaps_e.is_empty() => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches PL d by the simplified procedure, PL e is required; a PFHd calculated in detail (annex K, SISTEMA) may show e for {}: enter it at the parts of the devices", f.name, perhaps_e.join(", "))),
+        (Some(a), _) if a < f.required => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches PL {}, PL {} is required", f.name, a.title(), required)),
+        (None, _) if e.below_every_pl() => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches no performance level, PL {} is required", f.name, required)),
+        (None, Some(a)) if a < f.required => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches PL {} at most, PL {} is required", f.name, a.title(), required)),
+        (None, None) if f.subsystems.is_empty() => out.push(crate::issue!(Severity::Error, None, "Safety function {} has no subsystems", f.name)),
+        _ => {}
     }
     out
 }
