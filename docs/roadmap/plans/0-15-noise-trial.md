@@ -2,10 +2,11 @@
 
 Roadmap item [0.15](../phase-0-decisions.md#0-15), [ADR 0008](../../adr/0008-network-share-collaboration.md),
 [the security of the connections](../../architecture/collaboration.md#security-of-the-connections). Trial of 2026-12-26 on
-`master` at `92eb6a2`. The owner decided to move the connection from the project's own construction (`store::share::wire`) to
+`master` at `92eb6a2`. The contributor proposed to move the connection from the project's own construction (`store::share::wire`) to
 Noise, for reviewability; no hole was found in today's code.
 
-**Decided 2026-12-26: A, with keys overwritten.** The maintainer of `snow` had written that change already, on a branch without a
+**Chosen by the contributor on 2026-12-26: A, with keys overwritten.** Open until the maintainer of OpenECraft approves it by
+merging [#1857](https://github.com/nilres/OpenECraft/pull/1857). The maintainer of `snow` had written that change already, on a branch without a
 release; the project carries that commit in `vendor/snow` until a release has it. The connection is built
 ([ADR 0008](../../adr/0008-network-share-collaboration.md#review-2026-12-26-noise)). "Today" below is the connection before it.
 
@@ -15,7 +16,7 @@ The move works with the library `snow` 0.10.3, but **one property of today would
 memory** when a connection ends. Everything else asked for holds. No Noise library for Rust that was looked at overwrites all
 of its keys. The trial therefore stops here for a decision.
 
-**To decide by the owner:**
+**To decide:**
 
 | | Choice | For | Against |
 | --- | --- | --- | --- |

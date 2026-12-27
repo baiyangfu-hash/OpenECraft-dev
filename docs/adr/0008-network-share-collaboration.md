@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Accepted 2026-11-30; amended 2026-12-03 (see Review); the server-enforced lock replaced 2026-12-03 by a file lease ([below](#review-2026-12-03-file-lease), [D-R2](../roadmap/decisions.md#d-r2)); the connection on Noise 2026-12-26 ([below](#review-2026-12-26-noise)) |
+| **Status** | Accepted 2026-11-30; amended 2026-12-03 (see Review); the server-enforced lock replaced 2026-12-03 by a file lease ([below](#review-2026-12-03-file-lease), [D-R2](../roadmap/decisions.md#d-r2)); the connection on Noise proposed 2026-12-26 ([below](#review-2026-12-26-noise)) |
 | **Roadmap item** | [0.15](../roadmap/phase-0-decisions.md#0-15) |
 
 ## Context
@@ -114,7 +114,9 @@ not honour. The session is a **lease** kept in files.
 <a id="review-2026-12-26-noise"></a>
 ## Review 2026-12-26: Noise
 
-Decided by the maintainer: the connection uses the [Noise Protocol Framework](https://noiseprotocol.org/noise.html)
+Proposed and chosen by the contributor of [#1857](https://github.com/nilres/OpenECraft/pull/1857); open until the maintainer
+of OpenECraft approves it by merging. That goes for the move to Noise, for the unreleased commit of `snow` and for leaving out an
+outside review. The connection uses the [Noise Protocol Framework](https://noiseprotocol.org/noise.html)
 instead of a handshake and a cipher construction of the project's own. The reason is that a published design can be reviewed; no hole
 was found in what it replaces. The [trial](../roadmap/plans/0-15-noise-trial.md) compares the libraries and checks each property.
 
@@ -123,6 +125,7 @@ was found in what it replaces. The [trial](../roadmap/plans/0-15-noise-trial.md)
   host is part of the prologue, against replays.
 - **`snow` is patched** (`vendor/snow`): the released 0.10.3 does not overwrite its keys in memory. The copy is its
   maintainer's own unreleased commit that does; it is dropped once a release has it. That commit is newer than the audit.
+  The alternative without it: the released `snow` 0.10.3, which does not overwrite the keys of a connection.
 - **Device keys are converted** from Ed25519 to X25519, so nobody met by a development build has to be approved again. The
   one secret of a computer was used for Ed25519 before and is used for X25519 now.
 - **Development builds before Noise and programs after it refuse each other.** No release had the connections before: 0.1.7
