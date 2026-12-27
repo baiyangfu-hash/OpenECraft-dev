@@ -294,10 +294,14 @@ pub fn project_key(path: &Path) -> Option<String> {
     project_key_in(&fsys::native(), path)
 }
 
+/// The project ID of the folder of the manifest `path` on the file system `fs`.
+pub fn project_id_in(fs: &Fs, path: &Path) -> Option<String> {
+    is_manifest(path).then(|| ProjectFolder::open_in(fs, path).ok().map(|f| f.manifest.id)).flatten().filter(|id| !id.is_empty())
+}
+
 /// [`project_key`] of a folder on the file system `fs` (the browser's private one).
 pub fn project_key_in(fs: &Fs, path: &Path) -> Option<String> {
-    let id = is_manifest(path).then(|| ProjectFolder::open_in(fs, path).ok().map(|f| f.manifest.id)).flatten().filter(|id| !id.is_empty());
-    id.or_else(|| (is_manifest(path) || split_folder::is_index(path)).then(|| SHARED_KEY.to_string()))
+    project_id_in(fs, path).or_else(|| (is_manifest(path) || split_folder::is_index(path)).then(|| SHARED_KEY.to_string()))
 }
 
 /// What the computer's record counts the ids of the project at `path` under: its [`project_key`], and in a linked work tree

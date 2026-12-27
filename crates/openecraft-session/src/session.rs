@@ -388,6 +388,8 @@ pub struct Session {
     /// The host of the folder for the other programs on this computer that open it
     /// ([`local`]): their requests are answered by [`Session::serve_clients`].
     host: Option<openecraft_core::store::local::Host>,
+    /// What the guests of the host are still to hear, told beside the window.
+    telling: telling::Telling,
     /// Requests of other programs waiting for the end of an edit.
     requests: Vec<openecraft_core::store::local::Incoming>,
     /// The steps of this session a host on a share journaled lately (number of the line, of the
@@ -424,10 +426,12 @@ pub struct Session {
     save_due: bool,
     /// What came of the last one ([`Session::take_saved`]).
     saved_beside: Option<bool>,
-    /// A Save as another project folder was asked for and has yet to start ([`Session::save_as_beside`]).
+    /// A Save as was asked for and has yet to start ([`Session::save_as_beside`]).
     save_as_due: Option<saving_as::Due>,
     /// What came of the last one ([`Session::take_saved_as`]).
     saved_as: Option<Result<String, String>>,
+    /// [`Session::saved_as_kept`].
+    saved_as_kept: usize,
     naming: Option<saving_as::Naming>,
     /// How long a manifest another program holds is tried; none: as long as usual.
     save_as_patience: Option<std::time::Duration>,
@@ -896,6 +900,7 @@ impl Session {
             fold_times: FoldTimes::default(),
             fold_retry: None,
             host: None,
+            telling: telling::Telling::default(),
             requests: Vec::new(),
             own_lines: std::collections::VecDeque::new(),
             guest: None,
@@ -916,6 +921,7 @@ impl Session {
             saved_beside: None,
             save_as_due: None,
             saved_as: None,
+            saved_as_kept: 0,
             naming: None,
             save_as_patience: None,
             serving: false,
@@ -1197,14 +1203,20 @@ impl Session {
 
     /// Takes over the files another program changed in the folder (`names`) from
     /// the project read again, into the project and its undo and redo steps: undo
-    /// must not take back the changes of others. The result counts as saved.
+    /// must not take back the changes of others. The result counts as saved if the project did.
     pub fn take_over(&mut self, from: &Project, names: &std::collections::BTreeSet<String>, tracked: Tracked) {
         let after = |p: &Project| openecraft_core::storage::take_over(p, from, names);
+        // Not in the files: edits made while a save beside the window wrote them.
+        let whole = !self.dirty();
         // The files do not tell who changed them.
         self.rebase_over(&after, &after, Some(&|_| Some((openecraft_core::engine::UNKNOWN, Default::default()))));
         self.tracked = Some(tracked);
         self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
-        self.mark_saved();
+        if whole {
+            self.mark_saved();
+        } else {
+            self.saved = None;
+        }
     }
 
     /// Changes the project by `f` as a change the user did not make (the server of a shared project refused
@@ -4198,6 +4210,7 @@ fn first_schematic(prj: &Project) -> usize {
 
 mod folding;
 mod saving_as;
+mod telling;
 mod local;
 
 /// The author the revision lines of library items name: the identity the user set
@@ -4244,6 +4257,7 @@ pub mod branches;
 mod library_files;
 mod switching;
 pub use library_files::{LibraryFiles, LIBRARY_FILES};
+pub use saving_as::WriteFile;
 
 #[cfg(any(test, feature = "test-support"))]
 mod test_support;

@@ -16,7 +16,7 @@
 //! - A fold that fails, or whose job panics, leaves the journal as it was and is tried again.
 //! - An explicit Save is such a job too ([`Session::save_beside`]): the fold, then a save of the whole
 //!   project it was of.
-//! - A Save as another project folder ([`Session::save_as_beside`]) takes the same place: no fold is
+//! - A Save as ([`Session::save_as_beside`]), and the Save of a project in a file, takes the same place: no fold is
 //!   written while its job runs.
 
 use super::*;
@@ -64,13 +64,15 @@ struct Lines {
 
 /// What came of a fold.
 pub(super) struct Folded {
-    /// The folder as written, with the mark of its changes (`FileSystem::barrier`).
-    pub(super) result: Result<(ProjectFolderStore, Saved, u64), fold::Stopped>,
+    /// The folder as written, with the mark of its changes (`FileSystem::barrier`); none after a Save as.
+    pub(super) result: Result<Option<(ProjectFolderStore, Saved, u64)>, fold::Stopped>,
     /// The folded number, if it was to be written.
     pub(super) seq: Option<u64>,
     pub(super) writer: Writer,
     /// The save of the whole project after it wrote everything and kept no file of another program.
     pub(super) saved: bool,
+    /// What a Save as wrote.
+    pub(super) placed: saving_as::Written,
 }
 
 /// A fold being written, with the state of the session it is of.
@@ -86,7 +88,7 @@ pub(super) struct Folding {
     /// [`Fold::due`] and [`Fold::save`].
     due: bool,
     save: bool,
-    /// No fold, but a Save as into this new folder.
+    /// No fold, but a Save as to this place.
     place: Option<saving_as::Place>,
 }
 
@@ -154,7 +156,7 @@ impl Fold {
             }
             _ => false,
         };
-        Folded { result, seq, writer: self.writer, saved }
+        Folded { result: result.map(Some), seq, writer: self.writer, saved, placed: Default::default() }
     }
 
     fn commit(&mut self, seq: Option<u64>) -> Result<(ProjectFolderStore, Saved), fold::Stopped> {
@@ -210,14 +212,20 @@ impl Session {
     /// file is compared with the project, as [`Session::fold_now`] and a whole save do. It starts once
     /// the fold being written is over; [`Session::take_saved`] tells what came of it. False, with
     /// nothing done, where the caller has to save itself: without a runner or a folder this session
-    /// writes, with an edit still open, and where the project or the user's answer is needed first
+    /// writes, and where the project or the user's answer is needed first
     /// (files another program changed, a newer file format), and while a job or a merge of git
-    /// changes the folder.
+    /// changes the folder. An edit still open ends here, as it does for a Save on the window's thread that reads files
+    /// another program changed: what is shown is saved, and what the user goes on typing is the next step.
     pub fn save_beside(&mut self) -> bool {
         self.take_merged();
         let here = self.runner.is_some() && self.stored.is_some() && self.on_branch.is_none() && self.guest.is_none();
         let own = self.stored_at.as_deref() == self.file_name.as_deref().map(std::path::Path::new);
-        if !here || !own || self.files_held() || self.lost || self.foreign.is_some() || self.has_open_ops() || self.raised_from().is_some() {
+        if !here || !own || self.files_held() || self.lost || self.foreign.is_some() {
+            return false;
+        }
+        self.commit(true);
+        // The edit may need the newest file format.
+        if self.raised_from().is_some() {
             return false;
         }
         (self.raise.held, self.raise.told, self.discarded) = (false, false, false);
@@ -375,18 +383,18 @@ impl Session {
         if let Some(drawings) = &self.drawings {
             drawings.set_folding(false);
         }
-        let Folded { result, seq, writer, saved: written } = match outcome {
+        let Folded { result, seq, writer, saved: written, placed } = match outcome {
             Outcome::Done(folded) => folded,
-            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false },
+            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false, placed: Default::default() },
             Outcome::Failed(why) => {
                 // How far it came is not known: the next one compares the whole project.
                 (self.folded_rev, self.stored_checked) = (None, false);
-                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false }
+                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false, placed: Default::default() }
             }
         };
         self.writer.take_back(writer);
         if let Some(place) = place {
-            return self.placed(place, committed, rev, result.map(|_| ()).map_err(|stopped| stopped.error));
+            return self.placed(place, committed, rev, result.map(|_| placed).map_err(|stopped| stopped.error));
         }
         if save {
             self.saved_beside = Some(written);
@@ -397,7 +405,8 @@ impl Session {
             }
         }
         let (store, saved, mark) = match result {
-            Ok(written) => written,
+            Ok(Some(written)) => written,
+            Ok(None) => return,
             Err(fold::Stopped { error, journaled }) => {
                 // The next fold finishes this step first: its changes count from here, also when
                 // an undo takes these back meanwhile.

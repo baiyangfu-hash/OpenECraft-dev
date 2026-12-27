@@ -536,16 +536,22 @@ pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Optio
         // A manifest that is not there yet makes a project folder.
         let saved = ProjectFolderStore::save_to(file, prj, writer)?;
         Ok(saved.foreign)
-    } else if is_split(path) {
-        FolderStore::save_to(Path::new(path), prj, tracked).map(|saved| saved.foreign)
     } else {
-        // A file another program rewrote in a newer format is kept (D-R5).
-        if let Ok(bytes) = std::fs::read(path) {
-            openecraft_core::archive::refuse_newer_file(&bytes)?;
-        }
-        keep_backup(path, openecraft_core::settings::auto_backup())?;
-        io.save_to(path, &prj.checked_json()?).map(|_| 0)
+        write_file(path, prj, tracked, |path, json| io.save_to(path, json))
     }
+}
+
+/// [`write_project`] for a file, a single one or the index of a split project, on any thread; `save` writes a single one.
+pub fn write_file(path: &str, prj: &Project, tracked: &mut Option<Tracked>, save: impl FnOnce(&str, &str) -> Result<(), String>) -> Result<usize, String> {
+    if is_split(path) {
+        return FolderStore::save_to(Path::new(path), prj, tracked).map(|saved| saved.foreign);
+    }
+    // A file another program rewrote in a newer format is kept (D-R5).
+    if let Ok(bytes) = std::fs::read(path) {
+        openecraft_core::archive::refuse_newer_file(&bytes)?;
+    }
+    keep_backup(path, openecraft_core::settings::auto_backup())?;
+    save(path, &prj.checked_json()?).map(|_| 0)
 }
 
 #[cfg(test)]

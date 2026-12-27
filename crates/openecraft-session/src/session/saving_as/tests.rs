@@ -226,31 +226,231 @@ fn a_save_as_is_left_to_the_caller_where_it_cannot_run_beside_the_window() {
     let (gated, mut s) = gated();
     rarely(&mut s);
     assert!(!s.save_as_beside("/projects/copy/copy.oec") && !s.save_as_beside(manifest().to_str().unwrap()), "a file, its own folder");
-    gated.fs.create_dir_all(Path::new("/projects/full")).unwrap();
-    gated.fs.write(Path::new("/projects/full/other.txt"), b"x").unwrap();
-    assert!(!s.save_as_beside("/projects/full/full.oecproj"), "something is there");
     s.set_runner(None);
     assert!(!save_as(&mut s), "no runner");
-    s.set_runner(Some(threads()));
-    let op = TypedOp::set(&s.prj, s.prj.pages[0].id, PropRef::PageName, Value::Text("Typed".into())).unwrap();
-    s.apply_typed(vec![op]).unwrap();
-    assert!(!save_as(&mut s), "an edit is open");
-    s.commit(true);
-    s.create_branch("variant").unwrap();
-    s.enter_branch("variant").unwrap();
-    assert!(!save_as(&mut s) && s.saving_to().is_none(), "a branch");
+    assert!(!s.save_file_beside("/projects/copy.oec", Box::new(|_, _, _| panic!("not written"))));
 }
 
-/// The share does not answer for a moment, so that nobody can tell what is in the folder.
+#[test]
+fn a_save_as_into_a_folder_with_other_files_tells_why_not() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    gated.fs.create_dir_all(Path::new("/projects/full")).unwrap();
+    gated.fs.write(Path::new("/projects/full/other.txt"), b"x").unwrap();
+    assert!(s.save_as_beside("/projects/full/full.oecproj"));
+    s.finish_save_as();
+    assert!(matches!(s.take_saved_as(), Some(Err(_))) && s.file_name.as_deref() == manifest().to_str());
+    assert_eq!(files(&*gated.fs, Path::new("/projects/full")), [Path::new("/projects/full/other.txt")]);
+}
+
+#[test]
+fn an_edit_still_open_goes_along_with_a_save_as() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    let op = TypedOp::set(&s.prj, s.prj.pages[0].id, PropRef::PageName, Value::Text("Typed".into())).unwrap();
+    s.apply_typed(vec![op]).unwrap();
+    assert!(save_as(&mut s) && !s.has_open_ops());
+    s.finish_save_as();
+    assert!(matches!(s.take_saved_as(), Some(Ok(_))));
+    assert_eq!(names(&load(&gated.fs, &target()))[0], "Typed");
+}
+
+/// The folder of [`target`] with another project, and its ID.
+fn occupied(gated: &Arc<Gated>) -> String {
+    let fs: Fs = gated.clone();
+    let mut other = demo_project();
+    other.info.id = "the other".into();
+    other.pages[0].name = "Other".into();
+    ProjectFolderStore::create_in(&fs, &target(), &other).unwrap();
+    load(&fs, &target()).info.id
+}
+
+#[test]
+fn a_project_is_saved_over_another_one_beside_the_window() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    let there = occupied(&gated);
+    rename_page(&mut s, 0, "First");
+    s.fold_now();
+    gated.set(|g| g.pass = Some(0));
+    assert!(save_as(&mut s) && gated.stopped(&s));
+    rename_page(&mut s, 1, "Second");
+    s.commit(true);
+    assert_eq!(load(&gated.fs, &target()).pages[0].name, "Other");
+    gated.open();
+    named(&mut s);
+    s.commit(true);
+    assert_eq!(s.take_saved_as(), Some(Ok(target().display().to_string())));
+    s.finish_fold();
+    assert!(!s.dirty() && s.foreign.is_none());
+    assert_eq!(s.prj.info.id, there, "the ID of the folder stays");
+    drop(s);
+    let copy = load(&gated.fs, &target());
+    assert_eq!((names(&copy), copy.info.id), (["First", "Second"], there));
+    assert_eq!(names(&load(&gated.fs, &manifest())), ["First", "Second"]);
+}
+
+/// The program ends at every change the job makes: the folder has the one project or the other.
+#[test]
+fn a_kill_at_any_change_of_a_save_over_a_project_leaves_one_of_them_whole() {
+    let whole = |p: &Project| (p.pages.iter().map(|p| p.name.clone()).collect::<Vec<_>>(), p.pages.iter().map(|p| p.symbols.len()).collect::<Vec<_>>());
+    for changes in 0.. {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        occupied(&gated);
+        let before = whole(&load(&gated.fs, &target()));
+        rename_page(&mut s, 0, "First");
+        s.fold_now();
+        let ours = whole(&s.prj);
+        gated.set(|g| g.pass = Some(changes));
+        assert!(save_as(&mut s));
+        let stopped = gated.stopped(&s);
+        rename_page(&mut s, 1, "Second");
+        s.commit(true);
+        gated.set(|g| (g.killed, g.pass) = (true, None));
+        s.wait_folded();
+        std::mem::forget(s);
+        let files: Fs = gated.fs.clone();
+        assert_eq!(names(&open(files.clone()).prj), ["First", "Second"], "killed after {changes} changes");
+        let left = whole(&opened(&files, &target()).prj);
+        assert!(left == before || left == ours, "killed after {changes} changes: {left:?}");
+        if !stopped {
+            assert!(changes > 3 && left == ours);
+            return;
+        }
+    }
+}
+
+/// An open edit keeps the project where it is; another program opens the folder saved over meanwhile.
+#[test]
+fn what_another_program_changed_in_the_folder_saved_over_stays() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    occupied(&gated);
+    assert!(save_as(&mut s));
+    s.wait_folded();
+    let op = TypedOp::set(&s.prj, s.prj.pages[0].id, PropRef::PageName, Value::Text("Typed".into())).unwrap();
+    s.apply_typed(vec![op]).unwrap();
+    s.take_folded();
+    assert!(s.is_saving());
+    let mut other = opened(&gated.fs, &target());
+    rename_page(&mut other, 1, "Theirs");
+    other.fold_now();
+    drop(other);
+    s.commit(true);
+    s.commit(true);
+    assert!(matches!(s.take_saved_as(), Some(Ok(_))));
+    s.serve_clients(true);
+    s.fold_now();
+    assert_eq!(names(&s.prj), ["Typed", "Theirs"]);
+    assert_eq!(names(&load(&gated.fs, &target())), ["Typed", "Theirs"]);
+}
+
+#[test]
+fn a_branch_is_saved_as_a_project_beside_the_window_and_kept() {
+    for over in [false, true] {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        if over {
+            occupied(&gated);
+        }
+        s.create_branch("variant").unwrap();
+        s.enter_branch("variant").unwrap();
+        rename_page(&mut s, 0, "First");
+        s.commit(true);
+        assert!(save_as(&mut s));
+        rename_page(&mut s, 1, "Second");
+        s.commit(true);
+        assert!(s.finish_save_as());
+        assert!(matches!(s.take_saved_as(), Some(Ok(_))) && s.branch_name().is_none());
+        assert_eq!(s.file_name.as_deref(), target().to_str());
+        s.fold_now();
+        drop(s);
+        assert_eq!(names(&load(&gated.fs, &target())), ["First", "Second"], "{over}");
+        assert_eq!(names(&load(&gated.fs, &manifest())), names(&demo_project()), "the project waits without it");
+        let mut s = open(gated.fs.clone());
+        s.enter_branch("variant").unwrap();
+        assert_eq!(names(&s.prj), ["First", "Second"], "the branch has every step");
+    }
+}
+
+/// Writes a project as the text of a file on `fs`, as the front end does.
+fn write_to(fs: &Arc<Gated>) -> WriteFile {
+    let fs = fs.clone();
+    Box::new(move |path, prj, _| {
+        let beside = path.with_extension("tmp");
+        fs.write(&beside, prj.checked_json()?.as_bytes()).and_then(|_| fs.rename(&beside, path)).map(|_| 0).map_err(|e| e.to_string())
+    })
+}
+
+fn in_file(gated: &Gated, path: &str) -> Project {
+    serde_json::from_slice(&gated.fs.read(Path::new(path)).unwrap()).unwrap()
+}
+
+#[test]
+fn a_file_is_written_beside_the_window_and_the_edits_since_stay_unsaved() {
+    const FILE: &str = "/projects/plant.oec";
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    let id = s.prj.info.id.clone();
+    rename_page(&mut s, 0, "First");
+    gated.set(|g| g.pass = Some(0));
+    assert!(s.save_file_beside(FILE, write_to(&gated)));
+    rename_page(&mut s, 1, "Second");
+    s.commit(true);
+    gated.open();
+    s.finish_save_as();
+    assert_eq!((s.take_saved_as(), s.file_name.as_deref(), s.dirty()), (Some(Ok(FILE.into())), Some(FILE), true));
+    assert!(s.journal.is_none() && s.prj.info.id != id, "a project of its own");
+    assert_eq!((names(&in_file(&gated, FILE)), &in_file(&gated, FILE).info.id), (["First", demo_project().pages[1].name.as_str()], &s.prj.info.id));
+    assert_eq!(names(&load(&gated.fs, &manifest())), ["First", "Second"]);
+    // Save: the same file, and the state it has is known.
+    let of_the_file = s.prj.info.id.clone();
+    gated.set(|g| g.pass = Some(0));
+    assert!(s.save_file_beside(FILE, write_to(&gated)) && gated.stopped(&s));
+    rename_page(&mut s, 0, "Third");
+    s.commit(true);
+    gated.open();
+    s.finish_save_as();
+    assert_eq!((s.take_saved_as(), s.dirty(), &s.prj.info.id), (Some(Ok(FILE.into())), true, &of_the_file));
+    assert_eq!(names(&in_file(&gated, FILE)), ["First", "Second"]);
+    s.undo();
+    s.commit(true);
+    assert!(!s.dirty(), "as the file has it");
+}
+
+#[test]
+fn a_file_that_cannot_be_written_stays_as_it_was_at_every_change() {
+    const FILE: &str = "/projects/plant.oec";
+    for changes in 0..2 {
+        let (gated, _) = gated();
+        let mut s = Session::new(demo_project(), Some(FILE.into()));
+        s.set_runner(Some(threads()));
+        gated.fs.write(Path::new(FILE), demo_project().checked_json().unwrap().as_bytes()).unwrap();
+        rename_page(&mut s, 0, "First");
+        gated.set(|g| g.pass = Some(changes));
+        assert!(s.save_file_beside(FILE, write_to(&gated)) && gated.stopped(&s));
+        gated.set(|g| (g.full, g.pass) = (true, None));
+        s.finish_save_as();
+        assert!(matches!(s.take_saved_as(), Some(Err(_))) && s.dirty() && s.file_name.as_deref() == Some(FILE));
+        assert_eq!(names(&in_file(&gated, FILE)), names(&demo_project()));
+        gated.set(|g| g.full = false);
+        assert!(s.save_file_beside(FILE, write_to(&gated)));
+        s.finish_save_as();
+        assert!(matches!(s.take_saved_as(), Some(Ok(_))) && !s.dirty());
+        assert_eq!(in_file(&gated, FILE).pages[0].name, "First");
+    }
+}
+
+/// The share does not answer for a moment, so that nobody can tell/// The share does not answer for a moment, so that nobody can tell what is in the folder.
 #[test]
 fn a_project_that_is_there_already_outlives_a_save_as_to_its_folder() {
-    let (gated, mut s) = gated();
+    let (gated, s) = gated();
     let fs: Fs = gated.clone();
     let dir = target().parent().unwrap().to_path_buf();
     ProjectFolderStore::create_in(&fs, &target(), &demo_project()).unwrap();
     let there = gated.fs.list(&dir).unwrap().len();
     gated.set(|g| g.unlisted = Some(dir.clone()));
-    assert!(!save_as(&mut s), "left to the caller");
     let write = || write_new(&Arc::new(NewFolder::new(fs.clone(), &target())), &target(), &s.prj.project);
     assert!(write().is_err());
     gated.set(|g| g.unlisted = None);
@@ -597,7 +797,8 @@ fn the_rest_of_a_save_as_is_named_when_its_folder_is_chosen_again() {
     s.wait_folded();
     std::mem::forget(s);
     let mut s = open(gated.fs.clone());
-    assert!(!is_there(&gated) && !save_as(&mut s), "left to the caller");
-    let why = ProjectFolderStore::create_in(&gated.fs, &target(), &demo_project()).err().unwrap();
+    assert!(!is_there(&gated) && save_as(&mut s));
+    s.finish_save_as();
+    let why = s.take_saved_as().unwrap().unwrap_err();
     assert!(why.contains("did not finish"), "{why}");
 }

@@ -1366,6 +1366,65 @@ fn save_as_a_project_folder_runs_beside_the_window_and_moves_the_project_there()
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A project in a single file, and in a split project: written beside the window by Save and Save as.
+#[test]
+fn a_project_in_a_file_is_saved_beside_the_window() {
+    let (mut app, ctx, dir, _) = app_with_folder("save-file-beside");
+    for name in ["plant.oec", "split/plant.oecp"] {
+        let file = dir.join(name);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let path = file.display().to_string();
+        rename_page(&mut app, "Copied");
+        assert!(app.write_beside(&path));
+        rename_page(&mut app, "Meanwhile");
+        let told = app.messages.len();
+        app.tell_saves(&ctx, true);
+        assert!(app.saves_under_way() && app.messages.len() == told, "{name}");
+        assert!(app.copies_done(&ctx, false));
+        assert_eq!((app.session.file_name.as_deref(), app.session.dirty(), page_on_disk(&file).as_str()), (Some(path.as_str()), true, "Copied"));
+        app.save(&ctx, false);
+        assert!(app.session.is_saving() && app.session.dirty(), "{name}");
+        app.session.finish_fold();
+        app.tell_saves(&ctx, true);
+        assert_eq!((app.session.dirty(), page_on_disk(&file).as_str()), (false, "Meanwhile"));
+        assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Ok && m.text.contains("plant.oec")), "{:?}", app.messages.last().map(|m| &m.text));
+    }
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Files of a split project another program changed are read in; what was edited while it was written stays unsaved.
+#[test]
+fn a_split_project_saved_beside_the_window_takes_the_files_of_others_in() {
+    let (mut app, ctx, dir, _) = app_with_folder("save-split-beside");
+    let file = dir.join("split").join("plant.oecp");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    assert!(app.write_beside(&file.display().to_string()));
+    assert!(app.copies_done(&ctx, false) && !app.session.dirty());
+    let mut theirs = app.session.prj.project.clone();
+    theirs.pages[0].name = "Theirs".into();
+    let (before, after) = (openecraft_core::storage::split(&app.session.prj).unwrap(), openecraft_core::storage::split(&theirs).unwrap());
+    let (name, text) = after.iter().find(|(name, text)| before.get(*name) != Some(text)).unwrap();
+    std::fs::write(file.with_file_name("").join(name), text).unwrap();
+    app.session.prj.test_edit().pages[1].name = "Ours".into();
+    app.session.commit(true);
+    app.save(&ctx, false);
+    assert!(app.session.is_saving());
+    app.session.prj.test_edit().pages[2].name = "Meanwhile".into();
+    app.session.commit(true);
+    app.session.finish_fold();
+    app.tell_saves(&ctx, true);
+    let names = |p: &openecraft_core::model::Project| p.pages[..3].iter().map(|p| p.name.clone()).collect::<Vec<_>>();
+    assert_eq!((names(&app.session.prj), app.session.dirty()), (vec!["Theirs".to_string(), "Ours".into(), "Meanwhile".into()], true));
+    app.save(&ctx, false);
+    app.session.finish_fold();
+    app.tell_saves(&ctx, true);
+    assert!(!app.session.dirty());
+    assert_eq!(names(&openecraft_core::projects::read_path(&file).unwrap().0), ["Theirs", "Ours", "Meanwhile"]);
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The error of a Save as beside the window is seen: a window that closes stays for it, once.
 #[test]
 fn closing_stays_open_with_the_error_of_a_save_as() {
