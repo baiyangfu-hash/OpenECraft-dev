@@ -341,6 +341,14 @@ des liaisons et la liste de fils de l'armoire ; vérifications des numéros cont
 et en double. Un projet avec des numéros de liaison est écrit au format de fichier 2026.12.20,
 que la version 0.1.6 et les plus anciennes refusent d'ouvrir.
 
+Une numérotation porte sur le projet entier, la page actuelle ou les fils sélectionnés,
+et remplace les numéros automatiques, tous ou aucun : dans ce cas, seules les liaisons
+sans numéro en reçoivent un, le prochain libre. Elle peut commencer à un numéro à elle.
+*Aperçu* liste d'abord les anciens et nouveaux numéros ; *Supprimer les numéros* retire
+les automatiques, ceux fixés à la main ou tous. Les liaisons sur des pages validées
+gardent leurs numéros. En ligne de commande :
+`renumber_wires --pages 7 --overwrite none --dry_run` et `remove_wire_numbers`.
+
 Pour des fils précoupés, le projet peut plutôt numéroter chaque fil (*Un numéro par
 fil* dans la numérotation des fils, `set_wire_numbering --per wire`) : une liaison est
 divisée en ses fils tels qu'ils sont dessinés entre les points de raccordement des

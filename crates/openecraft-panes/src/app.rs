@@ -35,6 +35,7 @@ pub mod bulk_replace;
 pub mod format_ui;
 pub mod released_ui;
 pub mod switched_off_ui;
+pub mod bill_ui;
 pub mod bug_report_ui;
 pub mod parts_import_ui;
 pub mod check_ui;
@@ -109,6 +110,7 @@ pub mod structure_ui;
 pub mod preplanning_ui;
 pub mod window_frame_ui;
 pub mod process_ui;
+pub mod programs_ui;
 pub mod typed_text;
 pub mod simulation_ui;
 pub mod singleline_ui;
@@ -127,6 +129,7 @@ pub mod symbol_editor;
 pub mod symbol_inputs_ui;
 pub mod update_ui;
 pub mod vault_ui;
+pub mod view_filter_ui;
 pub mod whats_new;
 
 /// Storage keys of the shell.

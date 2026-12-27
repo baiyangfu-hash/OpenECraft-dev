@@ -1147,7 +1147,8 @@ conexión, y `select_part` la fija en las funciones que empareja. `open_template
 plantillas que ninguna función completa, cada una con su número `template`;
 `unpaired_functions` lista las funciones que ninguna plantilla proporciona;
 `place_open_template` coloca una función a partir de una plantilla libre (sin `template`, la
-primera) en `page`, `x` e `y`, con las designaciones de la plantilla, y fija su `template`. Un
+primera) en `page`, `x` e `y`, con las designaciones de la plantilla, y fija su `template`; `place_open_functions`
+coloca todas las libres en un paso, cada una `dx` y `dy` más allá de la anterior. Un
 proyecto con una función así se escribe en el formato de archivo más reciente.
 
 `Enclosure.device_tag` liga un cuerpo físico a su asignación de dispositivo primaria, como
@@ -1425,6 +1426,17 @@ otro completa lo que falta. Las comprobaciones señalan dos funciones principale
 regleteros, conectores, tarjetas PLC o cabezas de estación PLC, ni dos equipos que tengan ambos
 resultados en el informe de inspección y ensayo. Sin `merge` se rechaza un identificador
 existente.
+
+`exchange_device_tags` intercambia los identificadores de dos dispositivos (`tag`, `other`) en un paso: cada uno
+conserva su id, funciones, artículos, datos, lugares y conexiones. Se rechazan los cables y mazos, y los
+dispositivos con funciones en páginas liberadas.
+
+`create_devices` crea dispositivos sin símbolo para colocarlos más tarde: `count` dispositivos (predeterminado
+1) a partir de `tag`, cuyo último número se sigue contando y conserva sus ceros iniciales, cada uno con
+`description` y el artículo principal `part`. Sin `tag` se toma el siguiente identificador libre, con las
+letras del artículo y en `structure`. Si uno de los identificadores ya existe, no se crea nada.
+`list_unplaced_devices` lista los dispositivos con datos, sin símbolo y sin lugar en el diseño del armario
+(`tag`, `description`, `parts`).
 
 `delete_device` acepta el identificador `tag` de un dispositivo y lo elimina de todo el
 proyecto: sus funciones en todas las páginas, sus posiciones en la disposición del armario

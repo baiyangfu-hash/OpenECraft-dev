@@ -364,6 +364,14 @@ der Leitungsliste des Schaltschranks; Prüfungen auf widersprüchliche und doppe
 Nummern. Ein Projekt mit Verbindungsnummern wird im Dateiformat 2026.12.20 geschrieben, das
 Version 0.1.6 und ältere nicht öffnen.
 
+Ein Nummerierungslauf gilt für das ganze Projekt, die aktuelle Seite oder die
+ausgewählten Leitungen und ersetzt die automatischen Nummern, alle oder keine: Dann
+erhalten nur Verbindungen ohne Nummer eine, die nächste freie. Er kann bei einer eigenen
+Nummer beginnen. *Vorschau* listet zuerst die alten und neuen Nummern; *Nummern
+entfernen* nimmt die automatischen, die von Hand gesetzten oder alle weg. Verbindungen
+auf freigegebenen Seiten behalten ihre Nummern. Auf der Befehlszeile:
+`renumber_wires --pages 7 --overwrite none --dry_run` und `remove_wire_numbers`.
+
 Für vorkonfektionierte Leitungen kann das Projekt stattdessen jede Leitung nummerieren
 (*Eine Nummer je Leitung* in der Leitungsnummerierung, `set_wire_numbering --per wire`):
 Eine Verbindung wird in ihre Leitungen geteilt, wie sie zwischen den Anschlüssen der

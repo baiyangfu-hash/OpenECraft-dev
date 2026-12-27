@@ -1154,7 +1154,8 @@ et `select_part` le fixe sur les fonctions qu'il associe. `open_templates` liste
 qu'aucune fonction ne complète, chacun avec son numéro `template` ; `unpaired_functions` liste
 les fonctions qu'aucun modèle ne fournit ; `place_open_template` place une fonction à partir
 d'un modèle libre (sans `template`, le premier) à `page`, `x` et `y`, avec les désignations du
-modèle, et fixe son `template`. Un projet avec une telle fonction est écrit dans le format de
+modèle, et fixe son `template` ; `place_open_functions` place toutes les fonctions libres en une
+étape, chacune décalée de `dx` et `dy` par rapport à la précédente. Un projet avec une telle fonction est écrit dans le format de
 fichier le plus récent.
 
 `Enclosure.device_tag` lie un corps physique à son affectation d'appareil primaire, comme
@@ -1425,6 +1426,17 @@ article principal, sa description et ses valeurs, l'autre complète ce qui manqu
 principales sont signalées par les contrôles. Deux borniers, connecteurs, cartes API ou têtes de
 station API ne sont pas fusionnés, ni deux appareils qui ont tous deux des résultats dans le
 rapport de vérification. Sans `merge`, un repère existant est refusé.
+
+`exchange_device_tags` échange les repères de deux appareils (`tag`, `other`) en une étape : chacun garde son id,
+ses fonctions, articles, données, emplacements et liaisons. Les câbles et faisceaux, ainsi que les appareils ayant
+des fonctions sur des pages validées, sont refusés.
+
+`create_devices` crée des appareils sans symbole, à placer plus tard : `count` appareils (par défaut 1) à
+partir de `tag`, dont le dernier numéro est incrémenté et garde ses zéros de tête, chacun avec
+`description` et l'article principal `part`. Sans `tag`, le prochain repère libre est pris, avec les
+lettres de l'article et dans `structure`. Si l'un des repères existe déjà, rien n'est créé.
+`list_unplaced_devices` liste les appareils qui ont des données, aucun symbole et aucune place dans l'implantation
+d'armoire (`tag`, `description`, `parts`).
 
 `delete_device` accepte le repère `tag` d'un appareil et le supprime de tout le projet :
 ses fonctions sur toutes les pages, ses emplacements dans l'implantation et ses données
