@@ -324,7 +324,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                         out.overview = icons::text_button(ui, Icon::Report, tr("Revision overview")).clicked();
                     });
                     marking = marking_choice(&session.prj, ui);
-                    marking = marking.or(draft_pages(session, rui, ui, &mut out));
+                    marking = marking.or(draft_pages(session, &mut *st, ui, &mut out));
                     look = marker_look(&session.prj.revision_marking.marker, ui);
                     for pc in &session.analysis.changes {
                         let title = match pc.page {
