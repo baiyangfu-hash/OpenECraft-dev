@@ -45,6 +45,8 @@ n'en est un avec un courant assigné.
 Un fusible et un disjoncteur de caractéristique B, C, D, K ou Z ne se règlent pas : ils
 gardent le courant assigné de leur article, et le contrôle signale un autre courant défini
 pour l'appareil.
+Lorsque l'article ne dit pas s'il est réglable (ni caractéristique, ni plage de réglage),
+le plus grand des deux courants compte, avec un message.
 
 ## Calculs électriques et vérification
 

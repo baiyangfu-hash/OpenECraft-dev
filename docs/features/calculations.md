@@ -39,6 +39,8 @@ whose parts have no function templates its main part protects; the check reports
 device drawn as a protective device none of whose parts is one with a rated current.
 A fuse and a circuit breaker of characteristic B, C, D, K or Z cannot be set: they keep the
 rated current of their part, and the check reports another one set for the device.
+Where the part does not tell whether it can be set (no characteristic, no setting range),
+the larger of the two currents counts, with a message.
 
 ## Electrical calculations and verification
 

@@ -106,7 +106,7 @@ fn a_power_supply_and_a_transformer_keep_their_kind_of_power() {
 #[test]
 fn the_ratings_are_those_of_the_leading_function() {
     // A circuit breaker with a motor operator, a motor with a brake.
-    let mut prj = device("cb3", "-Q1", FnKind::Breaker3, "160 A", "");
+    let mut prj = device("cb3", "-Q1", FnKind::Breaker3, "100 - 160 A", "");
     sym(&mut prj, "motor1", 150.0, 100.0, "-Q1", "");
     assign(&mut prj, "-Q1", part_with("OPERATOR", Some(FnKind::Motor1), "0.5 A", ""));
     set(&mut prj, "-Q1", CURRENT, "125 A");
@@ -121,15 +121,24 @@ fn the_ratings_are_those_of_the_leading_function() {
 
 #[test]
 fn a_protective_device_protects_at_the_rated_current_set_for_it() {
-    let mut prj = device("cb1", "-F1", FnKind::Breaker1, "16 A", "");
+    let mut prj = device("cb1", "-F1", FnKind::Breaker1, "8 - 16 A", "");
     set(&mut prj, "-F1", CURRENT, "10 A");
     assert_eq!(protective_current(&prj, "-F1"), Some(10.0));
     let found = of_device(&prj, "-F1").unwrap();
     assert_eq!((found.part.as_str(), found.rated), ("P1", 10.0));
+    let told = |prj: &Project| problems(prj).iter().map(|i| i.message()).collect::<Vec<_>>();
+    assert!(told(&prj).is_empty());
+    // One current and no characteristic: not known whether it can be set, the larger current counts.
+    prj.parts[0].current = "16 A".into();
+    for (value, counts) in [("10", 16.0), ("20", 20.0)] {
+        set(&mut prj, "-F1", CURRENT, value);
+        assert_eq!((protective_current(&prj, "-F1"), of_device(&prj, "-F1").unwrap().rated), (Some(counts), counts));
+        assert_eq!(told(&prj), [format!("-F1: {value} A set for the device, but its part P1 states 16 A and not whether it can be set: the calculations take the larger, {counts} A")]);
+    }
+    set(&mut prj, "-F1", CURRENT, "10 A");
     // A characteristic that is not adjustable: the part counts, and the check says so.
     prj.parts[0].tech_data = "Characteristic: C".into();
     assert_eq!((protective_current(&prj, "-F1"), of_device(&prj, "-F1").unwrap().rated), (Some(16.0), 16.0));
-    let told = |prj: &Project| problems(prj).iter().map(|i| i.message()).collect::<Vec<_>>();
     assert_eq!(told(&prj), ["-F1: 10 A set for the device, but its part P1 is rated 16 A and cannot be set to that: the calculations take 16 A"]);
     // So does the rated current of a fuse link.
     prj.parts[0].tech_data.clear();

@@ -43,6 +43,8 @@ gezeichnetes Gerät, von dem kein Artikel eines mit einem Bemessungsstrom ist.
 Eine Sicherung und ein Leitungsschutzschalter der Charakteristik B, C, D, K oder Z lassen
 sich nicht einstellen: Sie behalten den Bemessungsstrom ihres Artikels, und die Prüfung
 meldet einen anderen, der am Gerät gesetzt ist.
+Sagt der Artikel nicht, ob er sich einstellen lässt (keine Charakteristik, kein
+Einstellbereich), zählt der größere der beiden Ströme, mit einer Meldung.
 
 ## Elektrische Berechnungen und Nachweise
 

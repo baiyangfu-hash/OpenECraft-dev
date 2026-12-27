@@ -199,6 +199,14 @@ pub(crate) fn is_fixed(part: &Part, kind: FnKind) -> bool {
     !relay && stated(part, kind, electronic).is_some_and(|c| !matches!(c, Characteristic::Motor | Characteristic::Electronic))
 }
 
+/// The part tells that its current can be set: a motor protection switch or relay, an electronic release, a setting
+/// range (`100 - 250 A`). Of a part that is neither this nor [`is_fixed`] it is not known.
+pub(crate) fn is_adjustable(part: &Part, kind: FnKind) -> bool {
+    let electronic = part.tech_value("Short-time pickup").and_then(first_number).is_some();
+    let range = part.current.split_once('-').is_some_and(|(low, _)| low.chars().any(|c| c.is_ascii_digit()));
+    range || matches!(kind, FnKind::MotorProtection | FnKind::Overload) || stated(part, kind, electronic).is_some_and(|c| matches!(c, Characteristic::Motor | Characteristic::Electronic))
+}
+
 /// The tripping characteristic of the device `tag` as its parts state it; `None` where
 /// the calculations assume C ([`of_device`]).
 pub fn stated_characteristic(prj: &Project, tag: &str) -> Option<Characteristic> {

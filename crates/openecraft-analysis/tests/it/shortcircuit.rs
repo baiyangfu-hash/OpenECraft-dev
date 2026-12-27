@@ -266,7 +266,13 @@ fn the_pole_pairs_of_a_breaker_change_no_fault() {
 
 #[test]
 fn a_current_set_by_hand_hides_no_error_of_a_breaker_that_cannot_be_set() {
-    let mut k = feeder((FnKind::Breaker1, "63 A", "Characteristic: C\nBreaking capacity: 10 kA"), "2.5 mm²", 60.0);
+    // Without a characteristic C is assumed, and it is not known whether the breaker can be set.
+    for tech in ["Characteristic: C\nBreaking capacity: 10 kA", "Breaking capacity: 10 kA"] {
+        hides_no_error(feeder((FnKind::Breaker1, "63 A", tech), "2.5 mm²", 60.0));
+    }
+}
+
+fn hides_no_error(mut k: Kit) {
     k.part("-E1", FnKind::Heater, "1 2", |p| (p.current, p.voltage) = ("8 A".into(), "230 V AC".into()));
     let errors = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.severity == Severity::Error).map(|i| i.message()).collect::<Vec<_>>();
     let before = errors(&k);
