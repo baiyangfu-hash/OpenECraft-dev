@@ -100,7 +100,7 @@ pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, Strin
             letters_of(&dt.name).is_some_and(|l| opts.letters.is_empty() || opts.letters.iter().any(|x| x.eq_ignore_ascii_case(&l)))
                 && (opts.pages.is_empty() || opts.pages.contains(&l.page))
                 && !locked.contains(tag.as_str())
-                && (!opts.only_open || structure::is_open_tag(tag))
+                && (!opts.only_open || crate::structure::is_open_tag(tag))
                 && !(opts.skip_terminals && !opts.only_open && terminal(tag))
         });
         match covered {
@@ -162,7 +162,7 @@ pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, Strin
 /// The devices and cables whose tags are still to be numbered, as issues.
 pub fn open_tags(prj: &Project) -> Vec<crate::issue::Issue> {
     let places: BTreeMap<&str, (usize, u64)> = prj.pages.iter().enumerate().rev().flat_map(|(i, pg)| pg.symbols.iter().rev().map(move |s| (s.tag.as_str(), (i, s.id)))).collect();
-    let mut tags: Vec<String> = prj.all_tags().into_iter().chain(prj.unplaced_tags().map(String::from)).chain(prj.cables.iter().map(|c| c.tag.clone())).filter(|t| structure::is_open_tag(t)).collect();
+    let mut tags: Vec<String> = prj.all_tags().into_iter().chain(prj.unplaced_tags().map(String::from)).chain(prj.cables.iter().map(|c| c.tag.clone())).filter(|t| crate::structure::is_open_tag(t)).collect();
     tags.sort_by(|a, b| crate::model::natural_cmp(a, b));
     tags.dedup();
     tags.into_iter().map(|tag| crate::issue!(crate::issue::Severity::Warning, places.get(tag.as_str()).copied(), "{} is still to be numbered", tag)).collect()
