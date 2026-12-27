@@ -122,7 +122,7 @@ pub const PUBLISH: FolderTool = FolderTool {
         optional("target", Kind::Str, tr_const!("The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)")),
         optional("standard", Kind::Str, tr_const!("The standard of the project whose items are sent, to its own master library; default: general")),
         optional("dry_run", Kind::Bool, tr_const!("Only list what would be sent (default true); false sends it")),
-        optional("items", Kind::Str, tr_const!("Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item is sent only when named here if the master library had its state before (earlier_state) or was changed outside its history (outside_history): that takes a state away from everyone")),
+        optional("items", Kind::Str, tr_const!("Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone")),
         optional("new", Kind::Bool, tr_const!("Also send every item the master library does not have")),
     ],
 };

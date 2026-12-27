@@ -4024,5 +4024,5 @@ Nothing can be sent: the master library {} was written by a newer version	Inget 
 The missing history of {} library items was added to the master library	Den saknade historiken för {} biblioteksobjekt lades till i huvudbiblioteket
 another sender took over the lock	en annan avsändare tog över låset
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} innehåller det tidigare innehållet i {}, sparat av en avbruten sändning: jämför dem och ta sedan bort filen
-{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} ändrades i huvudbiblioteket utanför dess historik (för hand, av en äldre version eller från en kopia): sändningen skriver över det läget
-{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: huvudbiblioteket hade detta läge tidigare och har gått vidare. Sändningen tar tillbaka objektet för alla
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historiken visar inte att projektets läge gjordes av det i huvudbiblioteket ({}). Sändningen skriver över det läget för alla
+{}; it is not known whether the item arrived, the next send tells	{}; det är inte känt om objektet kom fram, nästa sändning visar det

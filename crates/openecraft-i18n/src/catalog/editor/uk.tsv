@@ -4023,5 +4023,5 @@ Nothing can be sent: the master library {} was written by a newer version	Ніч
 The missing history of {} library items was added to the master library	Відсутню історію елементів бібліотеки ({}) додано до головної бібліотеки
 another sender took over the lock	інший відправник перехопив блокування
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} містить попередній вміст {}, збережений перерваним надсиланням: порівняйте їх, потім видаліть файл
-{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{}: елемент змінено в головній бібліотеці поза її історією (вручну, старішою версією або з копії), надсилання перезапише цей стан
-{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: головна бібліотека вже мала цей стан і пішла далі. Надсилання поверне елемент назад для всіх
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: історія не показує, що стан проєкту отримано зі стану в головній бібліотеці ({}). Надсилання перезапише цей стан для всіх
+{}; it is not known whether the item arrived, the next send tells	{}; невідомо, чи дійшов елемент, це покаже наступне надсилання

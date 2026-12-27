@@ -4031,5 +4031,5 @@ Nothing can be sent: the master library {} was written by a newer version	Semmi 
 The missing history of {} library items was added to the master library	{} könyvtárelem hiányzó előzményei bekerültek a törzskönyvtárba
 another sender took over the lock	egy másik küldő átvette a zárolást
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} a(z) {} korábbi tartalmát őrzi egy megszakadt küldésből: hasonlítsa össze őket, majd törölje a fájlt
-{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} a törzskönyvtárban az előzményein kívül változott (kézzel, régebbi verzióval vagy másolatból): a küldés felülírja ezt az állapotot
-{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: a törzskönyvtárnak korábban ez volt az állapota, és azóta továbblépett. A küldés mindenki számára visszaállítja az elemet
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: az előzmények nem mutatják, hogy a projekt állapota a törzskönyvtárban lévőből készült ({}). A küldés mindenkinél felülírja azt az állapotot
+{}; it is not known whether the item arrived, the next send tells	{}; nem ismert, hogy az elem megérkezett-e, a következő küldés megmutatja

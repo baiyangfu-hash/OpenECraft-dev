@@ -1,8 +1,8 @@
 //! Send back… in the *Synchronize library* dialog (roadmap 3.8 PR 3): the library items of the project
 //! sent to the folder the dialog compares with, by the rule of `openecraft_core::store::library_send`. The
 //! items newer in the project are chosen, a new one only by the user; one the other folder has in a newer or another
-//! state is shown and cannot be chosen. One that would take a state of that folder away (an earlier state, an item changed there
-//! outside its history) is chosen only by the user, with a warning. Undo of the project does not reach that folder, and the view says so. The
+//! state is shown and cannot be chosen. One the history does not show to be made from the state in that folder is chosen
+//! only by the user, with a warning. Undo of the project does not reach that folder, and the view says so. The
 //! choices ([`SendDialog`]) are kept apart from the drawing.
 
 use super::library_items_ui::time_text;

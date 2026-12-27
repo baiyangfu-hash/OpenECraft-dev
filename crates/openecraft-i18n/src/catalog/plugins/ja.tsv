@@ -948,7 +948,7 @@ Only the pages of this work area (list_structure)	この作業領域のページ
 Only the settings that come from this level: default, company, workstation, user or project	このレベルからの設定のみ: default、company、workstation、user または project
 Only the symbols of this device or the cable definitions of this cable (its tag)	このデバイスのシンボルまたはこのケーブルのケーブル定義のみ (そのタグ)
 Only these identifying letters (separated by commas, e.g. K,Q)	これらの識別文字のみ (カンマ区切り、例: K,Q)
-Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item is sent only when named here if the master library had its state before (earlier_state) or was changed outside its history (outside_history): that takes a state away from everyone	これらの項目のみ。<kind>:<key> をコンマで区切ります (回答が一覧表示する名前)。マスターライブラリに以前あった状態の項目 (earlier_state) と、履歴の外で変更された項目 (outside_history) は、ここで指定した場合のみ送信されます。すべてのユーザーの状態が失われるためです
+Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	これらの項目のみ。<kind>:<key> をコンマで区切ります (回答が一覧表示する名前)。uncertain と示された項目は、ここで指定した場合のみ送信されます。その状態がマスターライブラリの状態から作成されたことを履歴が示しておらず、送信するとすべてのユーザーの状態が上書きされるためです
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	これらの種類のみ (カンマ区切り): page、device、function_text、text、wire_number、terminal、cable、part、description、property
 Only these kinds, separated by commas: page, function_text, text, description	これらの種類のみ (カンマ区切り): page、function_text、text、description
 Only these objects (ids of page items)	これらのオブジェクトのみ (ページアイテムの ID)

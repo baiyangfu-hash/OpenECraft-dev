@@ -4024,5 +4024,5 @@ Nothing can be sent: the master library {} was written by a newer version	Non si
 The missing history of {} library items was added to the master library	La cronologia mancante di {} elementi di libreria è stata aggiunta alla libreria master
 another sender took over the lock	un altro mittente ha preso il blocco
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} contiene il contenuto precedente di {}, conservato da un invio interrotto: confrontateli, poi rimuovete il file
-{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} è stato modificato nella libreria master fuori dalla sua cronologia (a mano, da una versione meno recente o da una copia): l'invio sovrascrive quello stato
-{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: la libreria master aveva già questo stato ed è andata avanti. L'invio riporta indietro l'elemento per tutti
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: la cronologia non mostra che lo stato del progetto derivi da quello della libreria master ({}). L'invio sovrascrive quello stato per tutti
+{}; it is not known whether the item arrived, the next send tells	{}; non si sa se l'elemento sia arrivato, lo dirà il prossimo invio

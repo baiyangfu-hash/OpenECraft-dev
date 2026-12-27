@@ -1661,9 +1661,10 @@ existe no la encuentra ninguna clave.
 `publish_library` (línea de comandos, MCP y el asistente del editor) envía elementos en el otro sentido, a la biblioteca
 maestra o a la carpeta `target`. Lista lo que se enviaría salvo que `dry_run` sea `false`, pues deshacer no llega a esa carpeta.
 Se envían los elementos más recientes en el proyecto (`newer`); uno que la biblioteca maestra no tiene (`new`) solo con `items`
-(`<kind>:<key>`, separados por comas: solo estos) o `new`. Otros dos solo van si se nombran, pues quitan a todos un estado de la biblioteca maestra, y la respuesta
-avisa de ello: un elemento que volvió a un estado anterior de esta (`earlier_state`, por ejemplo tras deshacer una sincronización)
-y uno que se cambió allí fuera del historial (`outside_history`). Los demás se listan con su caso y nunca se escriben, tampoco si se
+(`<kind>:<key>`, separados por comas: solo estos) o `new`. Uno marcado `uncertain` (fecha y autor del estado de la
+biblioteca maestra) solo va si se nombra: los historiales no muestran que el estado del proyecto proceda del actual de la biblioteca
+maestra, por ejemplo tras deshacer una sincronización, también con un cambio posterior, o si esta no tiene historial del elemento.
+El envío sobrescribe ese estado para todos, y la respuesta avisa de ello. Los demás se listan con su caso y nunca se escriben, tampoco si se
 nombran: `newer_in_master`, `both_changed`, `no_history`, `removed_in_master` y `removed_in_project`. Para enviar un elemento
 cambiado en ambos lados, tome el de la biblioteca maestra con `sync_library` y luego deshaga ese paso o cambie el elemento de nuevo: el
 elemento del proyecto sigue entonces al de la biblioteca maestra. Las revisiones van a `history/` de la biblioteca maestra, con una

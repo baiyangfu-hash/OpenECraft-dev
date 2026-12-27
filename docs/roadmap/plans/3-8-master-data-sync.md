@@ -49,10 +49,14 @@ master (offered, or applied automatically), stay **pinned at its revision**, or 
    on both sides is never written, also when named; taking the master's and undoing it makes the project's the newer
    one. The sender holds `journal/library.lock` in the master's folder and plans again under it. The master's save
    journal is not used, since it belongs to the program that has the master open.
-5. **What a sync calls newer is not enough for the master**, which is everybody's. The project of someone who undid a sync has
-   the longer history, but undo means "not in my project". So a state the master's history already has (`earlier_state`)
-   and an item changed outside that history go only when named. Nothing goes while the history or a folder of the
-   master cannot be read whole: what is missing could be the newer state.
+5. **What a sync calls newer is not enough for the master**, which is everybody's and has no undo. Unasked an item goes only when
+   the steps of the histories, never their times, show that the project's state was made from the one the master has now:
+   the master's last revision has that state and none left it; every way back from the project's state leads there and
+   past none of the states it was made from (an undone sync, also with an edit after it); every line of the master the project does not know is a
+   step forward in the project's history too. A step back in the master is a decision there: `both_changed`. In any other
+   case the item goes only when named, with a warning (`uncertain`). The price: an edit undone and made again across
+   saves is asked for too. Nothing goes while the history or a folder of the master cannot be read whole. The same rule for a
+   sync, where an undo exists, is a follow-up.
 6. **No file of the master is lost on the way.** Every file is written beside its place first; an item goes into the file of
    another only after that one has moved; for a swap the contents before stay in the folder (`*.kept.tmp`) until all are in
    place, are put back on an error and named by the next send after a crash. That send also adds the history lines a

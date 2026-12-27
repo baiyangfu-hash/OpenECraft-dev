@@ -3903,5 +3903,5 @@ Nothing can be sent: the master library {} was written by a newer version	何も
 The missing history of {} library items was added to the master library	{} 個のライブラリ項目の不足している履歴をマスターライブラリに追加しました
 another sender took over the lock	別の送信者がロックを取得しました
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} には、中断された送信が保存した {} の以前の内容があります。比較してから削除してください
-{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} はマスターライブラリで履歴の外で変更されました (手動、古いバージョン、またはコピー)。送信するとその状態が上書きされます
-{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: マスターライブラリは以前この状態で、その後変更されました。送信するとすべてのユーザーの項目が以前の状態に戻ります
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: プロジェクトの状態がマスターライブラリの状態 ({}) から作成されたことを履歴が示していません。送信するとすべてのユーザーのその状態が上書きされます
+{}; it is not known whether the item arrived, the next send tells	{}。項目が届いたかどうかは不明です。次の送信で確認できます

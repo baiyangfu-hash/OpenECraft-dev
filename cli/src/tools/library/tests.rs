@@ -340,6 +340,7 @@ fn rename_x(s: &mut Session, name: &str) {
 #[test]
 fn publish_library_lists_first_and_sends_only_what_the_master_has_older() {
     let (mut s, dir) = folder_session("library-publish");
+    rename_x(&mut s, "X 0");
     let master = copy_beside(&dir, "master");
     rename_x(&mut s, "X 1");
     assert!(run(&mut s, "publish_library", json!({})).unwrap_err().contains("set_library_master"));
@@ -351,7 +352,7 @@ fn publish_library_lists_first_and_sends_only_what_the_master_has_older() {
     let mut librarian = session();
     librarian.open(manifest.to_str().unwrap()).unwrap();
     let name = |s: &Session| s.project().unwrap().symbols.iter().find(|u| u.key == "user:x").unwrap().name.clone();
-    assert_eq!(name(&librarian), "X", "a list writes nothing");
+    assert_eq!(name(&librarian), "X 0", "a list writes nothing");
     let done = run(&mut s, "publish_library", json!({ "dry_run": false })).unwrap();
     assert_eq!((done["sent"].clone(), done["notes"].clone()), (json!(1), json!([])), "{done}");
     let mut librarian = session();
@@ -359,7 +360,7 @@ fn publish_library_lists_first_and_sends_only_what_the_master_has_older() {
     assert_eq!(name(&librarian), "X 1");
     assert_eq!(state(&run(&mut s, "publish_library", json!({})).unwrap()), None, "the same on both sides");
 
-    // Changed on both sides: refused by name. The master's state taken and taken back again, the project's is the newer one.
+    // Changed on both sides: refused by name. The master's state taken and taken back again: it goes, but only when named.
     rename_x(&mut librarian, "X master");
     rename_x(&mut s, "X 2");
     let refused = run(&mut s, "publish_library", json!({ "items": "symbol:user:x", "dry_run": false })).unwrap_err();
@@ -371,10 +372,11 @@ fn publish_library_lists_first_and_sends_only_what_the_master_has_older() {
     run(&mut s, "undo", json!({})).unwrap();
     s.commit();
     let listed = run(&mut s, "publish_library", json!({})).unwrap();
-    assert_eq!(state(&listed), Some(("newer".into(), true)), "{listed}");
+    assert_eq!(state(&listed), Some(("newer".into(), false)), "{listed}");
 
     // A sync that only brought the master's newer state, undone: "not in my project", not "back for everyone".
-    run(&mut s, "publish_library", json!({ "dry_run": false })).unwrap();
+    let sent = run(&mut s, "publish_library", json!({ "items": "symbol:user:x", "dry_run": false })).unwrap();
+    assert_eq!(state(&sent), Some(("newer".into(), true)), "{sent}");
     let mut librarian = session();
     librarian.open(manifest.to_str().unwrap()).unwrap();
     rename_x(&mut librarian, "X 9");

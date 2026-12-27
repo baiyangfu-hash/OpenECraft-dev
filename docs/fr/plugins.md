@@ -1658,9 +1658,10 @@ comme `key` : l'épinglage d'un élément qui n'existe plus n'est trouvé par au
 `publish_library` (ligne de commande, MCP et l'assistant de l'éditeur) envoie des éléments dans l'autre sens, à la
 bibliothèque maître ou au dossier `target`. Il liste ce qui serait envoyé sauf si `dry_run` est `false`, car l'annulation
 n'atteint pas ce dossier. Sont envoyés les éléments plus récents dans le projet (`newer`) ; un élément que la bibliothèque maître
-n'a pas (`new`) seulement avec `items` (`<kind>:<key>`, séparés par des virgules : seulement ceux-ci) ou `new`. Deux autres ne partent que s'ils sont nommés, car ils retirent à tous un état de la bibliothèque
-maître, et la réponse en avertit : un élément revenu à un état antérieur de celle-ci (`earlier_state`, par exemple après une
-synchronisation annulée) et un élément qui y a été modifié hors de l'historique (`outside_history`). Les autres sont
+n'a pas (`new`) seulement avec `items` (`<kind>:<key>`, séparés par des virgules : seulement ceux-ci) ou `new`. Un élément marqué `uncertain` (date et auteur de l'état de la
+bibliothèque maître) ne part que s'il est nommé : les historiques ne montrent pas que l'état du projet est issu de l'état actuel de la
+bibliothèque maître, par exemple après une synchronisation annulée, même suivie d'une modification, ou si celle-ci n'a pas d'historique
+de l'élément. L'envoi écrase cet état pour tous, et la réponse en avertit. Les autres sont
 listés avec leur cas et jamais écrits, même s'ils sont nommés : `newer_in_master`, `both_changed`, `no_history`,
 `removed_in_master` et `removed_in_project`. Pour envoyer un élément modifié des deux côtés, reprenez celui de la bibliothèque
 maître avec `sync_library`, puis annulez cette étape ou modifiez l'élément à nouveau : l'élément du projet suit alors celui de la

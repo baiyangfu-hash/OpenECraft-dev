@@ -1553,9 +1553,10 @@ pin of an item that is gone is found by no key.
 `publish_library` (command line, MCP and the editor's assistant) sends items the other way, to the master library or
 the folder `target`. It lists what would be sent unless `dry_run` is `false`, since undo does not reach that folder.
 Sent are the items newer in the project (`newer`); one the master does not have (`new`) only with `items`
-(`<kind>:<key>`, separated by commas: only these) or `new`. Two more go only when named, since they take a state of the
-master away from everyone, and the answer warns of them: an item back at a state the master had before
-(`earlier_state`, such as after an undone sync) and one changed there outside its history (`outside_history`). The others are listed with their case and never written, also when named:
+(`<kind>:<key>`, separated by commas: only these) or `new`. One marked `uncertain` (the date and author of
+the master's state) goes only when named: the histories do not show that the project's state was made from the one the master
+has now, such as after an undone sync, also with an edit after it, or when the master has no history of the item. Sending it
+overwrites that state for everyone, and the answer warns of it. The others are listed with their case and never written, also when named:
 `newer_in_master`, `both_changed`, `no_history`, `removed_in_master` and `removed_in_project`. To send an item
 changed on both sides, take the master's with `sync_library`, then undo that step or change the item again: the project's item then
 follows the master's. The revisions go into the master's `history/`, with an entry `publish_library` in the

@@ -3896,5 +3896,5 @@ Nothing can be sent: the master library {} was written by a newer version	无法
 The missing history of {} library items was added to the master library	已将 {} 个库条目缺少的历史添加到主库
 another sender took over the lock	其他发送者已接管锁定
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} 包含 {} 的先前内容，由中断的发送保留：请比较后删除该文件
-{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} 在主库中于历史之外被更改（手动、旧版本或副本）：发送会覆盖该状态
-{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}：主库以前有过此状态，之后有更改。发送会为所有人还原该条目
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}：历史未显示项目的状态是由主库中的状态 ({}) 生成的。发送会为所有人覆盖该状态
+{}; it is not known whether the item arrived, the next send tells	{}；无法确定该条目是否已到达，下次发送时会显示

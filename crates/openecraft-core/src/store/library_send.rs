@@ -4,10 +4,11 @@
 //! master does not have, can be sent ([`Case::sendable`]); one that is newer in the master, changed on both sides or
 //! removed on a side stays as it is there and is reported. An item is never removed from the master.
 //!
-//! What a sync takes for newer is not enough here, since the master is everybody's: a state the master had before
-//! ([`Case::Earlier`]: an undone sync) and an item changed outside the master's history are sent only when named, and
-//! nothing is sent while the history or a folder of the master cannot be read whole ([`SendPlan::unsure`]) or the
-//! master is a project of another file format ([`fits`]).
+//! What a sync takes for newer is not enough here, since the master is everybody's and no undo gives it back: unasked an
+//! item goes only when the histories show that the project's state was made from the one the master has now
+//! ([`standing`]). Any other goes only when named, with a warning ([`SendRow::warning`]). Nothing is sent while the
+//! history or a folder of the master cannot be read whole ([`SendPlan::unsure`]) or the master is a project of another
+//! file format ([`fits`]).
 //!
 //! [`send`] writes into another folder, so it is no undo step of the project. It holds [`LOCK`] in the
 //! master's folder and reads the master under it: of two people who send at once the second one finds the
@@ -45,6 +46,8 @@ pub const LOCK: &str = "journal/library.lock";
 const TMP: &str = ".send.tmp";
 /// The end of the names of the contents kept while items swap their files. Never removed by another send.
 const KEPT: &str = ".kept.tmp";
+/// The end of the name of a content on its way back to its place; ends with [`TMP`].
+const KEPT_BACK: &str = ".back.send.tmp";
 /// How long the lock of another sender is waited for.
 const WAIT: Duration = Duration::from_secs(3);
 /// The age after which a lock counts as left by a program that stopped.
@@ -103,8 +106,9 @@ pub struct SendRow {
     pub case: Case,
     /// The row of the sync with the master as the taking side: its `project_*` are the master's, its `source_*` the project's.
     pub row: Row,
-    /// The master's state is in no revision of its history: changed by hand, by an older version or from a copy.
-    pub outside: bool,
+    /// The histories do not show that the project's state was made from the master's ([`standing`]), whose state this is:
+    /// its date and author.
+    pub uncertain: Option<String>,
     /// Why the item cannot be sent although its case could.
     pub blocked: Option<String>,
 }
@@ -123,18 +127,13 @@ impl SendRow {
     /// project holds items that are of no use to the others; so are those that take a state of the master away
     /// ([`SendRow::warning`]).
     pub fn by_default(&self) -> bool {
-        self.case == Case::Newer && self.row.by_default && self.blocked.is_none() && !self.outside
+        self.case == Case::Newer && self.row.by_default && self.blocked.is_none() && self.uncertain.is_none()
     }
 
     /// What the user has to know before the item is sent.
     pub fn warning(&self) -> Option<String> {
-        if !self.sendable() {
-            None
-        } else if self.outside {
-            Some(tr_fmt!("{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state", self.name()))
-        } else {
-            (self.case == Case::Earlier).then(|| tr_fmt!("{}: the master library had this state before and went on from it. Sending it takes the item back for everyone", self.name()))
-        }
+        let state = self.uncertain.as_ref().filter(|_| self.sendable())?;
+        Some(tr_fmt!("{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone", self.name(), state))
     }
 
     pub fn project_changed(&self) -> Option<&str> {
@@ -156,6 +155,73 @@ pub struct SendPlan {
     pub unsure: Option<String>,
 }
 
+/// One revision of an item for [`standing`]: its line, the state after it and those it was made from.
+#[derive(Clone, Debug)]
+struct Step<'a> {
+    line: (&'a str, u64),
+    hash: Option<&'a str>,
+    prev: Vec<&'a str>,
+}
+
+fn steps<'a>(side: &'a Side, kind: &str, id: Option<&String>) -> Vec<Step<'a>> {
+    let revisions = id.map(|id| side.history.revisions(kind, id)).unwrap_or_default();
+    revisions.iter().map(|r| Step { line: (&r.copy, r.seq), hash: r.hash.as_deref(), prev: r.prev.iter().map(String::as_str).collect() }).collect()
+}
+
+/// What the histories say of the project's state of an item towards the master's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Standing {
+    /// Made from it: nothing of the master is lost.
+    Builds,
+    /// The master went back to a state the project went on from: a decision there.
+    Returned,
+    /// Neither is shown.
+    Uncertain,
+}
+
+/// Whether the project's state `now` of an item was made from the master's state `there`, by their revisions `ours` and
+/// `master`. Only the steps count (`prev` to `hash`), never the times. It was, when
+///
+/// 1. the master's last revision has its state, and no revision of the master ever left that state;
+/// 2. every way back from `now` through `ours` leads to `there`, and to none of the states `there` was made from before: an
+///    undone sync with an edit after it goes past `there`, although `there` is in the project's history;
+/// 3. every line of the master the project does not know is a step forward in the project's history too.
+fn standing(now: &str, there: &str, ours: &[Step], master: &[Step]) -> Standing {
+    let sources = |state: &str| ours.iter().filter(move |s| s.hash == Some(state)).flat_map(|s| s.prev.iter().copied().filter(|p| Some(*p) != s.hash)).collect::<Vec<_>>();
+    // The states before `state`, not looked further back than `end`.
+    let before = |state: &str, end: Option<&str>| {
+        let (mut seen, mut left) = (BTreeSet::new(), sources(state));
+        while let Some(at) = left.pop() {
+            if seen.insert(at) && Some(at) != end {
+                left.extend(sources(at));
+            }
+        }
+        seen
+    };
+    let known: BTreeSet<(&str, u64)> = ours.iter().map(|s| s.line).collect();
+    let mut certain = master.last().is_some_and(|s| s.hash == Some(there)) && !master.iter().any(|s| s.hash != Some(there) && s.prev.contains(&there));
+    for s in master.iter().filter(|s| !known.contains(&s.line)) {
+        let Some(hash) = s.hash else {
+            certain = false;
+            continue;
+        };
+        for prev in s.prev.iter().filter(|p| **p != hash) {
+            match (before(hash, None).contains(prev), before(prev, None).contains(hash)) {
+                (true, false) => {}
+                (false, true) if hash == there => return Standing::Returned,
+                _ => certain = false,
+            }
+        }
+    }
+    let way = before(now, Some(there));
+    let made_from = before(there, None);
+    // A state that came from nowhere (removed and made again) was made from nothing of the master.
+    let from_nowhere = |state: &str| ours.iter().any(|s| s.hash == Some(state) && s.prev.is_empty()) || sources(state).is_empty();
+    let mut own = way.iter().copied().filter(|s| *s != there).chain([now]);
+    let builds = way.contains(there) && own.all(|s| !made_from.contains(s) && !from_nowhere(s));
+    if certain && builds { Standing::Builds } else { Standing::Uncertain }
+}
+
 /// The rule of a send of the project's items to `master` ([`Case`]).
 pub fn plan(project: &Side, master: &Side) -> SendPlan {
     let sync = library_sync::plan(master, project);
@@ -166,15 +232,26 @@ pub fn plan(project: &Side, master: &Side) -> SendPlan {
     let filed: BTreeSet<(String, String)> = project.files.iter().filter_map(|(rel, content)| library::item_of_file(rel, content)).map(|i| (i.kind, i.key)).collect();
     let row = |row: Row| {
         let mut case = Case::of(row.case)?;
-        let chain = row.project_id.as_ref().map(|id| master.history.chain(&row.kind, id)).unwrap_or_default();
-        if case == Case::Newer && row.source_hash.as_deref().is_some_and(|hash| chain.contains(hash)) {
-            case = Case::Earlier;
+        let mut uncertain = None;
+        if case == Case::Newer {
+            let (now, there) = (row.source_hash.as_deref().unwrap_or_default(), row.project_hash.as_deref().unwrap_or_default());
+            let (ours, theirs) = (steps(project, &row.kind, row.source_id.as_ref()), steps(master, &row.kind, row.project_id.as_ref()));
+            match standing(now, there, &ours, &theirs) {
+                Standing::Builds => {}
+                Standing::Returned => case = Case::BothChanged,
+                Standing::Uncertain => {
+                    if theirs.iter().any(|s| s.hash == Some(now) || s.prev.contains(&now)) {
+                        case = Case::Earlier;
+                    }
+                    let last = row.project_id.as_ref().and_then(|id| master.history.revisions(&row.kind, id).iter().rev().find(|r| r.hash.as_deref() == Some(there)));
+                    let state = last.map(|r| format!("{} {}", r.time, r.author).trim().to_string()).or_else(|| row.project_changed.clone());
+                    uncertain = Some(state.unwrap_or_else(|| there.chars().take(12).collect()));
+                }
+            }
         }
-        let there = master.items.iter().find(|i| i.kind == row.kind && Some(&i.id) == row.project_id.as_ref());
-        let outside = there.is_some_and(|i| master.history.of(i).outside);
         let no_file = || (!filed.contains(&(row.kind.clone(), row.key.clone()))).then(|| tr_fmt!("{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)", row.name()));
         let blocked = if case.sendable() { unsure.clone().or_else(no_file) } else { None };
-        Some(SendRow { case, outside, blocked, row })
+        Some(SendRow { case, uncertain, blocked, row })
     };
     SendPlan { rows: sync.rows.into_iter().filter_map(row).collect(), same, unsure }
 }
@@ -183,7 +260,9 @@ pub fn plan(project: &Side, master: &Side) -> SendPlan {
 pub fn preview(project: &Side, master: &Side, plan: &SendPlan, names: Option<&BTreeSet<String>>) -> (BTreeSet<String>, Vec<String>) {
     let mut notes = Vec::new();
     let changes = select(project, master, plan, names, &mut notes);
-    (changes.iter().map(|c| c.row.name()).collect(), notes)
+    let would: BTreeSet<String> = changes.iter().map(|c| c.row.name()).collect();
+    notes.extend(plan.rows.iter().filter(|r| would.contains(&r.name())).filter_map(SendRow::warning));
+    (would, notes)
 }
 
 /// What a send did.
@@ -239,6 +318,9 @@ pub fn send(fs: &Fs, dir: &Path, project: &Side, names: Option<&BTreeSet<String>
     }
     let changes = select(project, &master, &done.plan, names, &mut done.notes);
     let written = if changes.is_empty() { Vec::new() } else { write(&**fs, dir, &changes, &|| lock.held(), &mut done.notes)? };
+    // Told of what was written, not of an item kept in the end.
+    let warned = |row: &&SendRow| written.iter().any(|i| changes[*i].row.name() == row.name());
+    done.notes.extend(done.plan.rows.iter().filter(warned).filter_map(SendRow::warning));
     let (mut old, mut new, mut synced) = (Vec::<Item>::new(), Vec::<Item>::new(), Vec::<Synced>::new());
     for c in written.iter().map(|i| &changes[*i]) {
         old.extend(c.old.as_ref().and_then(|(rel, content)| library::item_of_file(rel, content)));
@@ -378,10 +460,7 @@ fn select<'a>(project: &Side, master: &Side, plan: &'a SendPlan, names: Option<&
     let mut out: Vec<Change> = Vec::new();
     for r in chosen {
         match change(&ours, &theirs, &r.row) {
-            Ok(c) => {
-                notes.extend(r.warning());
-                out.push(c);
-            }
+            Ok(c) => out.push(c),
             Err(why) => notes.push(why),
         }
     }
@@ -471,9 +550,12 @@ struct Places<'a> {
 /// Why a file did not take its place.
 type Stop = (PathBuf, String);
 
+/// Whether the lock is still held ([`Lock::held`]).
+type Held<'a> = &'a dyn Fn() -> io::Result<bool>;
+
 /// Writes the files of `changes`: all beside their places first, then each into its place. Gives those that took theirs;
 /// an error leaves every file as it was.
-fn write(fs: &dyn FileSystem, dir: &Path, changes: &[Change], held: &dyn Fn() -> bool, notes: &mut Vec<String>) -> Result<Vec<usize>, String> {
+fn write(fs: &dyn FileSystem, dir: &Path, changes: &[Change], held: Held, notes: &mut Vec<String>) -> Result<Vec<usize>, String> {
     let mut holds: BTreeMap<String, Option<&[u8]>> = changes.iter().map(|c| (c.place(), None)).collect();
     holds.extend(changes.iter().filter_map(|c| c.old.as_ref()).map(|(rel, content)| (rel.to_lowercase(), Some(content.as_slice()))));
     let mut places = Places { fs, dir, changes, holds, nonce: fs.nonce() };
@@ -523,11 +605,12 @@ impl Places<'_> {
 
     /// Whether the place `rel` holds what this send last read or wrote there.
     fn as_read(&self, rel: &str) -> bool {
-        match (self.holds.get(&rel.to_lowercase()).copied().flatten(), self.fs.read(&self.dir.join(rel))) {
-            (Some(content), Ok(now)) => content == now,
-            (None, Err(e)) => e.kind() == ErrorKind::NotFound,
-            _ => false,
-        }
+        self.look(rel).is_ok_and(|same| same)
+    }
+
+    /// [`Places::as_read`]; an error: the place cannot be read now.
+    fn look(&self, rel: &str) -> io::Result<bool> {
+        holds(self.fs, &self.dir.join(rel), self.holds.get(&rel.to_lowercase()).copied().flatten())
     }
 
     /// An error when a file is no longer as the plan read it: an open project of the master saved it, or a sync client.
@@ -540,7 +623,7 @@ impl Places<'_> {
     }
 
     /// Puts the files of `group` ([`order`]) into their places, all or, after an error, none.
-    fn group(&mut self, group: &[usize], staged: &[(PathBuf, PathBuf)], held: &dyn Fn() -> bool, notes: &mut Vec<String>) -> Result<(), Stop> {
+    fn group(&mut self, group: &[usize], staged: &[(PathBuf, PathBuf)], held: Held, notes: &mut Vec<String>) -> Result<(), Stop> {
         // In a circle each takes the file of the next before that one has its own: the contents stay beside them.
         let mut kept: Vec<PathBuf> = Vec::new();
         if group.len() > 1 {
@@ -554,10 +637,10 @@ impl Places<'_> {
             }
         }
         let before = self.holds.clone();
-        let mut placed: Vec<usize> = Vec::new();
         for i in group {
             if let Err(why) = self.place(*i, &staged[*i], held) {
-                if self.put_back(&placed, &before) {
+                // The kept contents go only when every place was seen to hold its own again.
+                if kept.is_empty() || self.put_back(group, &before) {
                     clear(self.fs, kept.iter());
                 } else {
                     let paths: Vec<String> = kept.iter().map(|p| fsys::display_path(p).to_string()).collect();
@@ -566,35 +649,51 @@ impl Places<'_> {
                 self.holds = before;
                 return Err((staged[*i].1.clone(), why));
             }
-            placed.push(*i);
         }
         clear(self.fs, kept.iter());
         Ok(())
     }
 
-    /// Moves the file of the change `i` into its place, tried again while another program holds it. The lock and the
-    /// files it takes the place of are looked at right before.
-    fn place(&mut self, i: usize, (tmp, path): &(PathBuf, PathBuf), held: &dyn Fn() -> bool) -> Result<(), String> {
+    /// Moves the file of the change `i` into its place, tried again while another program holds it or the folder does not
+    /// answer. The lock and the file it takes the place of are looked at right before.
+    fn place(&mut self, i: usize, (tmp, path): &(PathBuf, PathBuf), held: Held) -> Result<(), String> {
         let c = &self.changes[i];
         let mut wait = Duration::from_millis(20);
-        let mut tries = 0;
-        loop {
-            if !held() {
-                return Err(tr("another sender took over the lock").to_string());
+        let mut failed: Option<io::Error> = None;
+        for tries in 1.. {
+            // A share may lose the answer of a move it made: our content there is looked for before anything else, or it
+            // would be taken for the change of another program.
+            let mut arrived = Ok(false);
+            if failed.is_some() {
+                arrived = holds(self.fs, path, Some(&c.content));
+                if arrived.as_ref().is_ok_and(|there| *there) {
+                    let _ = self.fs.remove_file(tmp);
+                    break;
+                }
             }
-            if !self.as_read(&c.rel) {
-                return Err(tr("another program changed it").to_string());
-            }
-            let Err(e) = self.fs.rename(tmp, path) else { break };
-            // A share may lose the answer of a move it made.
-            let there = self.fs.read(path);
-            if there.as_ref().is_ok_and(|now| *now == c.content) {
-                let _ = self.fs.remove_file(tmp);
-                break;
-            }
-            tries += 1;
-            if tries >= TRIES || e.kind() == ErrorKind::NotFound && there.is_ok() {
-                return Err(io_error(&e));
+            let ready = arrived.and_then(|_| Ok((held()?, self.look(&c.rel)?)));
+            let e = match ready {
+                Ok((false, _)) => return Err(tr("another sender took over the lock").to_string()),
+                Ok((_, false)) => return Err(tr("another program changed it").to_string()),
+                Ok(_) => match self.fs.rename(tmp, path) {
+                    Ok(()) => break,
+                    Err(e) => failed.insert(e),
+                },
+                Err(e) if tries >= TRIES && failed.is_some() => return Err(tr_fmt!("{}; it is not known whether the item arrived, the next send tells", io_error(&e))),
+                Err(e) if tries >= TRIES => return Err(io_error(&e)),
+                Err(_) => {
+                    std::thread::sleep(wait);
+                    wait *= 2;
+                    continue;
+                }
+            };
+            if tries >= TRIES {
+                let why = io_error(e);
+                match holds(self.fs, path, Some(&c.content)) {
+                    Ok(true) => break,
+                    Ok(false) => return Err(why),
+                    Err(_) => return Err(tr_fmt!("{}; it is not known whether the item arrived, the next send tells", why)),
+                }
             }
             std::thread::sleep(wait);
             wait *= 2;
@@ -603,20 +702,35 @@ impl Places<'_> {
         Ok(())
     }
 
-    /// Gives the places of the changes `placed` their contents `before` back, those that still hold what was sent.
-    fn put_back(&self, placed: &[usize], before: &BTreeMap<String, Option<&[u8]>>) -> bool {
+    /// Gives the places of the changes `group` their contents `before` back, those that hold what was sent: also one whose
+    /// move failed, since only its place tells whether it was made. True when every place was read again and has its own.
+    fn put_back(&self, group: &[usize], before: &BTreeMap<String, Option<&[u8]>>) -> bool {
         let back = |i: &usize| {
             let c = &self.changes[*i];
             let path = self.dir.join(&c.rel);
             let Some(content) = before.get(&c.place()).copied().flatten() else { return false };
-            let tmp = beside(&path, self.nonce, TMP);
-            let moved = self.as_read(&c.rel) && create(self.fs, &tmp, content).and_then(|()| self.fs.rename(&tmp, &path)).is_ok();
-            if !moved {
-                let _ = self.fs.remove_file(&tmp);
+            let mut wait = Duration::from_millis(20);
+            for _ in 0..TRIES {
+                match self.fs.read(&path) {
+                    Ok(now) if now == content => return true,
+                    Ok(now) if now == c.content => {
+                        let tmp = beside(&path, self.nonce, KEPT_BACK);
+                        let _ = create(self.fs, &tmp, content).and_then(|()| self.fs.rename(&tmp, &path));
+                        let _ = self.fs.remove_file(&tmp);
+                        if self.fs.read(&path).is_ok_and(|now| now == content) {
+                            return true;
+                        }
+                    }
+                    // Of another program.
+                    Ok(_) => return false,
+                    Err(_) => {}
+                }
+                std::thread::sleep(wait);
+                wait *= 2;
             }
-            moved || self.fs.read(&path).is_ok_and(|now| now == content)
+            false
         };
-        placed.iter().map(back).fold(true, |all, one| all && one)
+        group.iter().map(back).fold(true, |all, one| all && one)
     }
 
     /// Removes the files the items `written` had under their former keys, unless another item has the place now or, before
@@ -636,6 +750,15 @@ impl Places<'_> {
             // Told once.
             self.holds.insert(place, None);
         }
+    }
+}
+
+/// Whether the file `path` has `content` (none: is not there); an error: it cannot be read now.
+fn holds(fs: &dyn FileSystem, path: &Path, content: Option<&[u8]>) -> io::Result<bool> {
+    match fs.read(path) {
+        Ok(now) => Ok(content == Some(now.as_slice())),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(content.is_none()),
+        Err(e) => Err(e),
     }
 }
 
@@ -674,8 +797,8 @@ pub fn answer(plan: &SendPlan, target: &Path, dry_run: bool, sent: &BTreeSet<Str
             if let Some(key) = &r.row.project_key {
                 v["master_key"] = json!(key);
             }
-            if r.outside {
-                v["outside_history"] = json!(true);
+            if let Some(state) = &r.uncertain {
+                v["uncertain"] = json!(state);
             }
             if let Some(why) = r.blocked.as_ref().filter(|why| plan.unsure.as_ref() != Some(why)) {
                 v["blocked"] = json!(why);

@@ -4037,5 +4037,5 @@ Nothing can be sent: the master library {} was written by a newer version	Hiçbi
 The missing history of {} library items was added to the master library	{} kitaplık öğesinin eksik geçmişi ana kitaplığa eklendi
 another sender took over the lock	başka bir gönderen kilidi devraldı
 {} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{}, yarıda kalan bir gönderimin sakladığı {} dosyasının önceki içeriğini tutuyor: karşılaştırın, sonra dosyayı kaldırın
-{} was changed in the master library outside its history (by hand, by an older version or from a copy): sending it overwrites that state	{} ana kitaplıkta geçmişinin dışında değiştirildi (elle, eski bir sürümle veya bir kopyadan): gönderim bu durumun üzerine yazar
-{}: the master library had this state before and went on from it. Sending it takes the item back for everyone	{}: ana kitaplık daha önce bu durumdaydı ve ilerledi. Gönderim öğeyi herkes için geri alır
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: geçmiş, projedeki durumun ana kitaplıktakinden ({}) yapıldığını göstermiyor. Gönderim bu durumu herkes için değiştirir
+{}; it is not known whether the item arrived, the next send tells	{}; öğenin ulaşıp ulaşmadığı bilinmiyor, sonraki gönderim gösterir

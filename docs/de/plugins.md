@@ -1654,9 +1654,10 @@ Elements, das es nicht mehr gibt, findet kein Schlüssel.
 `publish_library` (Kommandozeile, MCP und der Assistent des Editors) sendet Elemente in die andere Richtung, an die
 Stammbibliothek oder den Ordner `target`. Es listet auf, was gesendet würde, außer `dry_run` ist `false`, denn Rückgängig
 reicht nicht bis in diesen Ordner. Gesendet werden die im Projekt neueren Elemente (`newer`); eines, das die Stammbibliothek nicht
-hat (`new`), nur mit `items` (`<kind>:<key>`, durch Kommas getrennt: nur diese) oder `new`. Zwei weitere gehen nur, wenn sie genannt sind, denn sie nehmen allen einen
-Stand der Stammbibliothek weg, und die Antwort warnt davor: ein Element, das zu einem früheren Stand der Stammbibliothek zurückgekehrt ist
-(`earlier_state`, etwa nach einer rückgängig gemachten Synchronisierung), und eines, das dort außerhalb der Historie geändert wurde (`outside_history`). Die anderen werden mit ihrem
+hat (`new`), nur mit `items` (`<kind>:<key>`, durch Kommas getrennt: nur diese) oder `new`. Eines mit `uncertain` (Datum und Autor des Stands der
+Stammbibliothek) geht nur, wenn es genannt ist: Die Historien zeigen nicht, dass der Stand des Projekts aus dem jetzigen der Stammbibliothek
+entstanden ist, etwa nach einer rückgängig gemachten Synchronisierung, auch mit einer Änderung danach, oder wenn die Stammbibliothek
+keine Historie des Elements hat. Das Senden überschreibt diesen Stand für alle, und die Antwort warnt davor. Die anderen werden mit ihrem
 Fall aufgelistet und nie geschrieben, auch wenn sie genannt werden: `newer_in_master`, `both_changed`, `no_history`,
 `removed_in_master` und `removed_in_project`. Um ein auf beiden Seiten geändertes Element zu senden, übernehmen Sie das der
 Stammbibliothek mit `sync_library` und machen den Schritt dann rückgängig oder ändern das Element erneut: Das Element des Projekts folgt dann auf
