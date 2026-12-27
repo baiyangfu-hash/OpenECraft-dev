@@ -1345,15 +1345,16 @@ impl App {
             self.show_pane(Pane::Tool(ToolPane::ReplayConflicts));
         }
         let (journal, save) = (self.session.take_journal_error(), self.session.take_save_error());
-        if self.session.folder_failed() && self.session.journal_error().is_some() {
+        let outage = status_bar::Outage::of(&self.session);
+        if self.session.folder_lost() || (self.session.folder_failed() && self.session.journal_error().is_some()) {
             // Neither the journal nor the files take the changes: one message says so.
             if let Some(e) = save.or(journal) {
-                self.notify_failure(ctx, status_bar::journal_lost(true), e);
+                self.notify_failure(ctx, outage.text(), e);
             }
             return;
         }
         if let Some(e) = journal {
-            self.notify_failure(ctx, status_bar::journal_lost(false), e);
+            self.notify_failure(ctx, outage.text(), e);
         }
         if let Some(e) = save {
             self.notify_error(ctx, tr_fmt!("The changes could not be saved: {}", e));

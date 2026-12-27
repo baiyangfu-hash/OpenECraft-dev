@@ -263,13 +263,34 @@ impl App {
     }
 }
 
-/// What it means that the operation journal cannot be written (`Session::journal_error`); `folder_failed`: nor can the
-/// project files (`Session::folder_failed`), so that nothing of the changes is on the disk.
-pub(super) fn journal_lost(folder_failed: bool) -> &'static str {
-    if folder_failed {
-        return tr("Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, or restore the connection to it. Or save the project in another place with Save as. The program tries again by itself.");
+/// What of the changes is written while the operation journal or the project files cannot be.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Outage {
+    /// The files take them (`Session::journal_error`).
+    Journal,
+    /// Nothing; it is tried again (`Session::folder_failed`).
+    Folder,
+    /// Nothing, for good: the worker of the browser failed (`Session::folder_lost`).
+    Browser,
+}
+
+impl Outage {
+    pub(super) fn of(session: &crate::session::Session) -> Outage {
+        match (session.folder_lost(), session.folder_failed()) {
+            (true, _) => Outage::Browser,
+            (false, true) => Outage::Folder,
+            (false, false) => Outage::Journal,
+        }
     }
-    tr("The operation journal of the project cannot be written: as long as this lasts, each change goes into the project files at once")
+
+    /// What it means and what to do.
+    pub(super) fn text(self) -> &'static str {
+        match self {
+            Outage::Journal => tr("The operation journal of the project cannot be written: as long as this lasts, each change goes into the project files at once"),
+            Outage::Folder => tr("Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back."),
+            Outage::Browser => tr("The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file."),
+        }
+    }
 }
 
 impl App {
@@ -315,14 +336,16 @@ impl App {
             // Written, not yet confirmed by the browser's file system; or a Save beside the window.
             text = format!("{text} – {}", tr("Saving…"));
         }
-        let journal = self.session.journal_error();
+        // While it is not known whether the files take the changes, nothing is said of them.
+        let journal = self.session.journal_error().filter(|_| !self.session.journal_in_doubt());
         let (color, icon, tip) = match &journal {
             Some(why) => {
-                let lost = self.session.folder_failed();
+                let outage = Outage::of(&self.session);
+                let lost = outage != Outage::Journal;
                 text = format!("{text} – {}", if lost { tr("Changes not written") } else { tr("Journal not written") });
                 // The writer tries again beside the window: the note goes once it succeeds.
                 ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
-                (if lost || color == c.error { c.error } else { c.warning }, icon.or(Some(Icon::Warning)), format!("{tip}\n{}\n{why}", journal_lost(lost)))
+                (if lost || color == c.error { c.error } else { c.warning }, icon.or(Some(Icon::Warning)), format!("{tip}\n{}\n{why}", outage.text()))
             }
             None => (color, icon, tip),
         };

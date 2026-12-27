@@ -187,6 +187,7 @@ impl App {
         if !save_as && self.web_target.is_some() {
             return self.write_back(ctx);
         }
+        self.session.retry_drawings();
         let ext = self.project_ext();
         let filter = (tr("OpenECraft project"), ext);
         let result = match (&self.session.file_name, save_as) {

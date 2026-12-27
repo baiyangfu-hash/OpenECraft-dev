@@ -1327,6 +1327,12 @@ impl Session {
         self.lost || self.fold_retry.is_some()
     }
 
+    /// The file system of the folder lost a change (the worker of the browser): nothing is written there any more, and
+    /// nothing is tried again.
+    pub fn folder_lost(&self) -> bool {
+        self.lost
+    }
+
     /// The project folder of `manifest` on the file system of the project file. One of its own has
     /// no daily backup, which nobody could reach there, and no open cache until the times of its
     /// files are checked in browsers (plan 3.30).
@@ -2033,8 +2039,18 @@ impl Session {
         }
     }
 
-    /// [`Session::journal_error`] when it was not told since the journal last wrote: once per outage.
+    /// The journal cannot be written, and whether the files take the changes is not known yet: a fold is due or being
+    /// written. What it means for the user depends on that.
+    pub fn journal_in_doubt(&self) -> bool {
+        !self.journal_told && self.journal_error().is_some() && !self.folder_failed() && (self.folding.is_some() || self.unfolded())
+    }
+
+    /// [`Session::journal_error`] when it was not told since the journal last wrote: once per outage, and not while it is
+    /// [in doubt](Session::journal_in_doubt).
     pub fn take_journal_error(&mut self) -> Option<String> {
+        if self.journal_in_doubt() {
+            return None;
+        }
         let error = self.journal_error();
         let told = std::mem::replace(&mut self.journal_told, error.is_some());
         error.filter(|_| !told)
@@ -2781,6 +2797,27 @@ impl Session {
         self.views.evaluated()
     }
 
+    /// Lets the drawing of `page` be read again if it could not be, in the project, its history and the copy of the folder.
+    fn retry_drawing(&mut self, page: u64) {
+        if !self.prj.retry_graphics(page) {
+            return;
+        }
+        self.history.retry_graphics(page);
+        if let Some(stored) = &mut self.stored {
+            Arc::make_mut(stored).retry_graphics(page);
+        }
+        if let Some(folding) = &mut self.folding {
+            folding.retry_graphics(page);
+        }
+    }
+
+    /// Before a save: the drawings that could not be read are tried again, as the folder may be back.
+    pub fn retry_drawings(&mut self) {
+        for page in self.prj.pages.iter().map(|pg| pg.id).collect::<Vec<_>>() {
+            self.retry_drawing(page);
+        }
+    }
+
     /// Keeps the drawings of the pages shown last loaded and drops those of the others that
     /// are on disk and unchanged (plan 3.27, section 6: the 32 most recent), in the project, its
     /// history and the copy of the folder (`stored`, which shares the pages' cells). A page shown
@@ -2790,14 +2827,8 @@ impl Session {
         openecraft_core::model::page_graphics::load_requested();
         let Some(id) = self.prj.pages.get(self.page).map(|pg| pg.id) else { return };
         let Some(drawings) = self.drawings.clone() else { return };
-        if self.shown_pages.last() != Some(id) && self.prj.retry_graphics(id) {
-            self.history.retry_graphics(id);
-            if let Some(stored) = &mut self.stored {
-                Arc::make_mut(stored).retry_graphics(id);
-            }
-            if let Some(folding) = &mut self.folding {
-                folding.retry_graphics(id);
-            }
+        if self.shown_pages.last() != Some(id) {
+            self.retry_drawing(id);
         }
         let mut dropped = false;
         for page in self.shown_also.iter().copied().chain([id]) {

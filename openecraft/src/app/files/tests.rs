@@ -962,7 +962,7 @@ fn save_on_a_folder_kept_in_the_browser_keeps_it_there() {
 fn a_folder_kept_in_the_browser_that_cannot_be_written_is_downloaded_by_save() {
     use openecraft_core::fsys::mirror::MirrorFs;
     use openecraft_core::fsys::FileSystem;
-    let (mut app, _ctx) = app();
+    let (mut app, ctx) = app();
     let mirror = std::sync::Arc::new(MirrorFs::new(1));
     mirror.load(mirror.id(), 0, vec![(std::path::PathBuf::from("/projects"), None)]).unwrap();
     let fs: openecraft_core::fsys::Fs = mirror.clone();
@@ -978,6 +978,9 @@ fn a_folder_kept_in_the_browser_that_cannot_be_written_is_downloaded_by_save() {
     mirror.fail(batch.mirror, batch.first, "QuotaExceededError");
     assert!(app.session.poll_disk());
     assert!(!app.kept_in_browser() && app.session.dirty());
+    // Nothing is tried again there: the message names Save.
+    app.tell_session_notes(&ctx);
+    assert!(app.messages.iter().any(|m| m.text == status_bar::Outage::Browser.text() && m.detail.contains("QuotaExceededError")));
 }
 
 /// Saved as a file elsewhere (a download in the browser): the folder kept is no longer the
@@ -1486,7 +1489,7 @@ fn a_journal_that_cannot_be_written_shows_in_the_status_bar() {
     app.session.fold_now();
     app.tell_session_notes(&ctx);
     app.tell_session_notes(&ctx);
-    let told = app.messages.iter().filter(|m| m.text == status_bar::journal_lost(false)).count();
+    let told = app.messages.iter().filter(|m| m.text == status_bar::Outage::Journal.text()).count();
     assert_eq!(told, 1, "{:?}", app.session.journal_error());
     assert!(shown(&mut app));
 }
@@ -1509,6 +1512,8 @@ fn changes_that_cannot_be_written_anywhere_are_told_as_such() {
     for name in ["Edited", "Edited again"] {
         app.session.prj.test_edit().info.name = name.into();
         app.session.commit(true);
+        // Before the files were tried.
+        app.tell_session_notes(&ctx);
         app.session.fold_now();
         app.tell_session_notes(&ctx);
         app.tell_session_notes(&ctx);
@@ -1516,8 +1521,8 @@ fn changes_that_cannot_be_written_anywhere_are_told_as_such() {
     assert!(app.session.folder_failed() && app.session.journal_error().is_some());
     assert!(shown(&mut app, "Changes not written") && !shown(&mut app, "Journal not written"));
     let told = |app: &App, text: &str| app.messages.iter().filter(|m| m.text == text).count();
-    assert_eq!(told(&app, status_bar::journal_lost(true)), 1, "{:?}", app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
-    assert_eq!(told(&app, status_bar::journal_lost(false)), 0, "the files do not have the changes");
+    assert_eq!(told(&app, status_bar::Outage::Folder.text()), 1, "{:?}", app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
+    assert_eq!(told(&app, status_bar::Outage::Journal.text()), 0, "the files do not have the changes");
     fs.remove_file(&dir).unwrap();
     fs.rename(&away, &dir).unwrap();
     app.session.fold_now();
