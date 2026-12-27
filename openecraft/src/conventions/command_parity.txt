@@ -55,7 +55,7 @@ copy_objects_to_project	gap	copy_pages_from_project copies whole pages	openecraf
 copy_title_block	command	set_title_block
 copy_user_symbol	gap	symbol editor	crates/openecraft-panes/src/app/symbol_editor.rs
 create_revision	gap	revision workflow: without approvers revision::create releases at once, so a command may only make a draft	crates/openecraft-panes/src/app/revisions_ui.rs
-cut	gap	delete_items on a page; no command removes items from the panel layout	openecraft/src/app/commands_ui.rs
+cut	gap	delete_items on a page, delete_panel_items in the panel layout; not certain for every kind of item, as delete	openecraft/src/app/commands_ui.rs
 decide_revision	person	approving or rejecting a revision; its preparation is a gap (submit_revision)	crates/openecraft-panes/src/app/revisions_ui.rs
 default_title_block	command	set_default_title_block
 delete	gap	delete_items: not certain for every kind of item (dimensions, definition points, regions)	openecraft/src/app/commands_ui.rs
@@ -137,7 +137,7 @@ release_revision	person	releasing a revision; its preparation is a gap (create_r
 remove_accepted_message	command	accept_message
 remove_air_rod	command	set_air_rod
 remove_building	command	set_building
-remove_cable	gap	cables: none removes one	crates/openecraft-panes/src/app/cables_ui.rs
+remove_cable	command	delete_cable
 remove_config_option	command	delete_option
 remove_earth_electrode	command	set_earth_electrode
 remove_floor_plan	command	set_floor_plan
@@ -249,10 +249,11 @@ crates/openecraft-canvas/src/editor/text_mode.rs::text_arrows	command	move_text
 crates/openecraft-canvas/src/editor/text_mode.rs::text_mouse	command	move_text
 crates/openecraft-canvas/src/editor/text_mode.rs::turn_fields	command	format_text
 crates/openecraft-canvas/src/panel_ui.rs::control_points_2d	command	move_control_point
+crates/openecraft-canvas/src/panel_ui.rs::end_move	command	set_panel_item mount_panel_item
 crates/openecraft-canvas/src/panel_ui.rs::fittings_menu	command	attach_enclosure set_covers
-crates/openecraft-canvas/src/panel_ui.rs::front_view	gap	placing has commands; no command removes items from the panel layout
+crates/openecraft-canvas/src/panel_ui.rs::front_view	gap	placing and removing (delete_panel_items) have commands; not checked for every tool
 crates/openecraft-canvas/src/panel_ui.rs::go_along	follows	routes led by hand go along with the items moved
-crates/openecraft-canvas/src/panel_ui.rs::item_menu	gap	no command removes items from the panel layout
+crates/openecraft-canvas/src/panel_ui.rs::item_menu	gap	delete_panel_items removes items; the other entries are not checked
 crates/openecraft-canvas/src/panel_ui.rs::rotate_while_moving	command	arrange_panel_items set_panel_item
 crates/openecraft-canvas/src/panel_ui.rs::select_and_move	command	set_panel_item
 crates/openecraft-canvas/src/panel_ui.rs::site_canvas	command	set_plot
@@ -268,6 +269,8 @@ crates/openecraft-canvas/src/panel_ui/hand_ui.rs::hand_keys	gap	move_control_poi
 crates/openecraft-canvas/src/panel_ui/hand_ui.rs::hand_menu	command	set_route_slant remove_control_point
 crates/openecraft-canvas/src/panel_ui/hand_ui.rs::stack_menu	command	stack_route
 crates/openecraft-canvas/src/panel_ui/hand_ui.rs::strip_menu	command	strip_cable
+crates/openecraft-canvas/src/panel_ui/pairs_ui.rs::drag_in_3d	command	set_panel_item mount_panel_item
+crates/openecraft-canvas/src/panel_ui/pairs_ui.rs::place_in_3d	command	place_panel_device mount_panel_item
 crates/openecraft-canvas/src/panel_ui/plan.rs::place	gap	texts of rooms
 crates/openecraft-canvas/src/panel_ui/plan.rs::plan_view	gap	walls and openings have commands; no command removes items from a room
 crates/openecraft-canvas/src/panel_ui/plan.rs::reset	gap	texts of rooms
@@ -284,8 +287,8 @@ crates/openecraft-canvas/src/panel_ui/text_mode.rs::place	gap	labels of panel it
 crates/openecraft-canvas/src/panel_ui/text_mode.rs::reset	gap	labels of panel items
 crates/openecraft-canvas/src/panel_ui/text_mode.rs::restore	gap	labels of panel items
 crates/openecraft-canvas/src/panel_ui/text_mode.rs::set_format	gap	labels of panel items
-crates/openecraft-canvas/src/panel_ui/view3d.rs::menu_3d	gap	no command removes items from the panel layout
-crates/openecraft-canvas/src/panel_ui/view3d.rs::view_3d	gap	no command removes items from the panel layout
+crates/openecraft-canvas/src/panel_ui/view3d.rs::menu_3d	gap	delete_panel_items removes items; the other entries are not checked
+crates/openecraft-canvas/src/panel_ui/view3d.rs::view_3d	gap	delete_panel_items removes items; the other edits are not checked
 crates/openecraft-panes/src/app/buildings_ui.rs::open_site	command	set_building set_level set_shaft set_stair set_roof set_roof_window set_pv_array set_pv_string set_site_link set_plot set_reference_point set_floor_plan set_earth_electrode set_lightning_protection set_air_rod
 crates/openecraft-panes/src/app/cables_ui.rs::open_cables	command	set_cable apply_cable_part
 crates/openecraft-panes/src/app/cables_ui.rs::open_numbering	command	set_wire_numbering
