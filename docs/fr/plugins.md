@@ -1025,7 +1025,9 @@ touche. `number_cables` donne aux câbles de nouveaux repères dans l'ordre du d
 `manual_first`, `by_ends`, `cables`, `dry_run`). `cable_selection` montre et règle la liste de présélection du projet (`list` d'objets avec `part`
 et `max_voltage`, `spares`, `spares_from`), que `select_line` prend aussi ; `select_cable_parts` y choisit les articles
 des câbles générés (`cables`, `manual` : aussi ceux créés à la main, `dry_run`) et nomme dans `not_verified` ce qui n'a
-pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `generate_lines` numérote et
+pas été comparé faute de données. Un câble avec `manual_part` (`set_cable`) reste tel quel. `reassign_cores` place les liaisons d'un câble sur
+des conducteurs de leur type, couleur et section (`all`, `dry_run`) et nomme dans `not_fitting` celles auxquelles aucun
+ne convient. `generate_lines` numérote et
 choisit dans la même étape avec `number` et `select`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
 diffère des conducteurs que nomme son article.
 Une ligne regroupe un milieu (`media` de `add_cable` et `set_cable` : `cable`, `conduit`, `pipe`, `hose` ou
