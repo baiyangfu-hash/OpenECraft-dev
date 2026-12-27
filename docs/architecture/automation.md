@@ -62,9 +62,12 @@ because nothing tells an agent from a person yet; the table names the ones known
 
 A safety finding can also be switched off without a name or a reason: by `set_message_level`, `set_check`,
 `set_message_type`, `define_check_scheme`, `use_check_scheme`, `import_check_scheme` and `rule_sets` (disable, remove).
-Whether agents may do that becomes a setting ([D-H11](../roadmap/decisions.md#d-h11), not built yet): only suggest it for
-safety checks, change no check settings, or change all of them with every change recorded and shown before a release (the
-default). Today agents may change all of them, and nothing shows it before a release.
+Whether agents may do that becomes a setting ([D-H11](../roadmap/decisions.md#d-h11)): only suggest it for safety
+checks, change no check settings, or change all of them (the default). The default is a deliberate exception beside
+D-H1: switching a check off removes the finding, but accepts nothing. Every such change is to be recorded and shown
+before a release to the person, who answers for it; this relies on that person reading the list. The setting, the record
+and the list come with [#1874](https://github.com/nilres/OpenECraft/pull/1874). Until then agents may change all check
+settings, and nothing shows it before a release.
 
 **The gaps.** Not every edit has its command yet. `openecraft/src/conventions/command_parity.txt` lists the edits whose
 command has another name, those reserved for a person, those that only follow from another edit, and the known gaps
