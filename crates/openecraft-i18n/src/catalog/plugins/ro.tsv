@@ -1797,3 +1797,6 @@ z of the foot of the rod in the floor plan of the building, mm	z al bazei tijei 
 {}: part {} is discontinued, successor {}	{}: articolul {} este scos din fabricație, succesor {}
 {}: the program to run is missing	{}: lipsește programul de executat
 {}: {} is too large	{}: {} este prea mare
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Numele unei scheme pe care un plugin o oferă pentru tip (offered din list_numbering_schemes), copiată în proiect în locul segments
+Give the segments or the scheme of a plugin, not both	Indicați segmentele sau schema unui plugin, nu ambele
+No plugin offers a numbering scheme {} for the kind {}	Niciun plugin nu oferă o schemă de numerotare {} pentru tipul {}

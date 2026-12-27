@@ -1797,3 +1797,6 @@ z of the foot of the rod in the floor plan of the building, mm	A rúd talppontj�
 {}: part {} is discontinued, successor {}	{}: a(z) {} alkatrész megszűnt, utódja: {}
 {}: the program to run is missing	{}: hiányzik a futtatandó program
 {}: {} is too large	{}: a(z) {} túl nagy
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Egy bővítmény által a fajtához kínált séma neve (list_numbering_schemes: offered), a segments helyett ez másolódik a projektbe
+Give the segments or the scheme of a plugin, not both	Adja meg a szegmenseket vagy egy bővítmény sémáját, ne mindkettőt
+No plugin offers a numbering scheme {} for the kind {}	Egyetlen bővítmény sem kínál {} számozási sémát a(z) {} fajtához

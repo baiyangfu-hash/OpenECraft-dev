@@ -1797,3 +1797,6 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {}: part {} is discontinued, successor {}	{}: изделие {} снято с производства, преемник {}
 {}: the program to run is missing	{}: отсутствует запускаемая программа
 {}: {} is too large	{}: {} слишком велико
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Имя схемы, которую плагин предлагает для вида (offered в list_numbering_schemes); копируется в проект вместо segments
+Give the segments or the scheme of a plugin, not both	Укажите сегменты или схему плагина, но не то и другое
+No plugin offers a numbering scheme {} for the kind {}	Ни один плагин не предлагает схему нумерации {} для вида {}

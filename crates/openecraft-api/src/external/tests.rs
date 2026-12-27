@@ -1640,6 +1640,46 @@ fn a_plugin_adds_premade_properties_to_the_gallery() {
 }
 
 #[test]
+fn a_numbering_scheme_of_a_plugin_is_offered_and_copied_into_the_project() {
+    let plugin = |scheme: Value| {
+        let info = Info { id: "shop".into(), name: Text::Owned("Shop".into()), version: "1".into(), description: Text::Owned(String::new()) };
+        External::new(info, Arc::new(move |req: &Value| match req["method"].as_str() {
+            Some("describe") => Ok(json!({ "numbering_schemes": [scheme] })),
+            m => Err(format!("unexpected {m:?}")),
+        }))
+    };
+    let good = json!({ "name": "shop_symbols", "title": "Shop symbols", "kind": "symbol", "segments": [{ "key": "plant", "name": "Plant", "step": 10 }, { "key": "points" }] });
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&plugin(good.clone()), Origin::External("shop".into())).unwrap();
+    let mut prj = demo_project();
+    let run = |p: &Plugins, prj: &mut Project, name: &str, args: Value| {
+        let c = p.command(name).unwrap().clone();
+        p.run(&c, prj, args.as_object().unwrap())
+    };
+    let segments = json!([{ "key": "plant", "name": "Plant", "step": 10 }, { "key": "points", "name": "Connection points", "step": 1 }]);
+    let listed = run(&p, &mut prj, "list_numbering_schemes", json!({})).unwrap();
+    assert_eq!(listed["offered"], json!([{ "name": "shop_symbols", "title": "Shop symbols", "description": "", "kind": "symbol", "segments": segments }]));
+    assert!(prj.numbering_schemes.is_empty(), "offered, not taken");
+    for bad in [json!({ "kind": "symbol", "scheme": "none" }), json!({ "kind": "function_definition", "scheme": "shop_symbols" }), json!({ "kind": "symbol", "scheme": "shop_symbols", "segments": [{ "key": "a" }] })] {
+        assert!(run(&p, &mut prj, "set_numbering_scheme", bad.clone()).is_err(), "{bad}");
+        assert!(prj.numbering_schemes.is_empty(), "{bad}");
+    }
+    let set = run(&p, &mut prj, "set_numbering_scheme", json!({ "kind": "symbol", "scheme": "shop_symbols" })).unwrap();
+    assert_eq!((&set["segments"], &set["standard"]), (&segments, &json!("general")));
+    // The project keeps the scheme when the plugin is switched off, which offers it no longer.
+    p.set_enabled("shop", false);
+    let listed = run(&p, &mut prj, "list_numbering_schemes", json!({})).unwrap();
+    assert_eq!(listed["offered"], json!([]));
+    assert_eq!(listed["schemes"].as_array().unwrap().iter().find(|s| s["kind"] == "symbol").unwrap()["segments"], segments);
+    // A kind that keeps no numbers, segments that number nothing and a bad name refuse the plugin.
+    for (field, value) in [("kind", json!("part")), ("segments", json!([])), ("name", json!("Shop symbols"))] {
+        let mut bad = good.clone();
+        bad[field] = value;
+        assert!(Plugins::new(Vec::<String>::new()).add(&plugin(bad), Origin::External("shop".into())).is_err(), "{field}");
+    }
+}
+
+#[test]
 fn translators_are_read_from_describe_and_answered_by_translate() {
     let info = Info { id: "translate".into(), name: Text::Owned("Translate".into()), version: "1".into(), description: Text::Owned(String::new()) };
     let plugin = External::new(info, Arc::new(|req: &Value| match req["method"].as_str() {
@@ -1705,6 +1745,7 @@ fn every_kind_of_extension_is_open_to_external_plugins() {
         importers: _,
         mergers: _,
         letter_schemes: _,
+        numbering_schemes: _,
         views: _,
         prompts: _,
         device_models: _,
@@ -1719,7 +1760,7 @@ fn every_kind_of_extension_is_open_to_external_plugins() {
         removal_checks: _,
     } = Default::default();
     let keys = [
-        "commands", "operations", "checks", "reports", "report_source", "report_steps", "exporters", "importers", "mergers", "letter_schemes", "views", "prompts",
+        "commands", "operations", "checks", "reports", "report_source", "report_steps", "exporters", "importers", "mergers", "letter_schemes", "numbering_schemes", "views", "prompts",
         "device_models", "plc_gateways", "ribbon", "panes", "symbols", "events", "translators", "gallery", "record_kinds", "before_removal",
     ];
     let docs = include_str!("../../../../docs/plugins.md");

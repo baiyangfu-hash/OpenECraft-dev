@@ -1798,3 +1798,6 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {}: part {} is discontinued, successor {}	{}: artikel {} har utgått, efterföljare {}
 {}: the program to run is missing	{}: programmet som ska köras saknas
 {}: {} is too large	{}: {} är för stort
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Namn på ett schema som ett plugin erbjuder för typen (offered i list_numbering_schemes), kopieras till projektet i stället för segments
+Give the segments or the scheme of a plugin, not both	Ange segmenten eller schemat från ett plugin, inte båda
+No plugin offers a numbering scheme {} for the kind {}	Inget plugin erbjuder numreringsschemat {} för typen {}

@@ -1798,3 +1798,6 @@ z of the foot of the rod in the floor plan of the building, mm	z do pé da haste
 {}: part {} is discontinued, successor {}	{}: a peça {} foi descontinuada, sucessora {}
 {}: the program to run is missing	{}: o programa a executar está ausente
 {}: {} is too large	{}: {} é grande demais
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Nome de um esquema que um plugin oferece para o tipo (offered de list_numbering_schemes), copiado para o projeto no lugar de segments
+Give the segments or the scheme of a plugin, not both	Indique os segmentos ou o esquema de um plugin, não ambos
+No plugin offers a numbering scheme {} for the kind {}	Nenhum plugin oferece um esquema de numeração {} para o tipo {}

@@ -1814,3 +1814,6 @@ z of the foot of the rod in the floor plan of the building, mm	Çubuğun ayağı
 {}: part {} is discontinued, successor {}	{}: {} parçasının üretimi durduruldu, halefi {}
 {}: the program to run is missing	{}: çalıştırılacak program eksik
 {}: {} is too large	{}: {} çok büyük
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Bir eklentinin tür için sunduğu şemanın adı (list_numbering_schemes içindeki offered); segments yerine projeye kopyalanır
+Give the segments or the scheme of a plugin, not both	Segmentleri veya bir eklentinin şemasını verin, ikisini birden değil
+No plugin offers a numbering scheme {} for the kind {}	Hiçbir eklenti {} numaralandırma şemasını {} türü için sunmuyor
