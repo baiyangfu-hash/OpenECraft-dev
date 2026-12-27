@@ -577,6 +577,11 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "routing_3d" => check_routing(&an.routing),
         "harnesses" => check_harnesses(prj, an),
         "moved_lines" => check_moved_lines(prj),
+        "interruption_points" => classes::interruption_points(prj),
+        "device_boxes" => classes::device_boxes(prj),
+        "stacked_symbols" => classes::stacked_symbols(prj),
+        "beside_the_frame" => classes::beside_the_frame(prj),
+        "missing_forms" => classes::missing_forms(prj),
         _ => unreachable!("{name}"),
     }
 }
