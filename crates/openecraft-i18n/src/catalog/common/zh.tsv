@@ -180,6 +180,7 @@ Designation	标识
 Device	设备
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	组件所属的设备（光伏发电机）；其部件在物料清单中计算组件数量
 Device box	设备框
+Device boxes	设备框
 Device connection point	设备连接点
 Device description	设备描述
 Device tag	设备标识符
@@ -574,6 +575,7 @@ PVC (70 °C)	PVC (70 °C)
 Packaging quantity	包装数量
 Page	页
 Page description	页描述
+Page name	页名
 Page name as shown by list_pages	list_pages 显示的页名
 Page name as shown by list_pages (default: all pages)	list_pages 显示的页名（默认：所有页）
 Page name {} is used more than once: cross references are ambiguous	页名 {} 被多次使用：交叉引用不明确

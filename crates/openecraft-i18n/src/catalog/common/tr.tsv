@@ -185,6 +185,7 @@ Designation	Tanım
 Device	Cihaz
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Modüllerin ait olduğu cihaz (PV jeneratörü); parçaları onları malzeme listesinde sayar
 Device box	Cihaz kutusu
+Device boxes	Cihaz kutuları
 Device connection point	Cihaz bağlantı noktası
 Device description	Cihaz tanımı
 Device tag	Cihaz etiketi
@@ -581,6 +582,7 @@ PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Ambalaj miktarı
 Page	Sayfa
 Page description	Sayfa açıklaması
+Page name	Sayfa adı
 Page name as shown by list_pages	list_pages tarafından gösterilen sayfa adı
 Page name as shown by list_pages (default: all pages)	list_pages tarafından gösterilen sayfa adı (varsayılan: tüm sayfalar)
 Page name {} is used more than once: cross references are ambiguous	{} sayfa adı birden fazla kez kullanılıyor: çapraz referanslar belirsiz

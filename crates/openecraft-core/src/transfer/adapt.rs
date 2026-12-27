@@ -2,7 +2,7 @@
 //! descriptions and device tags, and pages of the target they replace.
 
 use super::*;
-use crate::structure::{Dt, PageAspectKind};
+use crate::structure::{Aspect, Dt, PageAspectKind};
 
 /// The changes of one page; what is `None` stays as in the source.
 #[derive(Clone, Debug, Default, PartialEq)]
