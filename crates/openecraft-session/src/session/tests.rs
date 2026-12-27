@@ -7014,6 +7014,38 @@ fn a_failed_journal_is_not_told_before_the_files_were_tried() {
     }
 }
 
+/// While the files wait (for the answer about the newest file format, for a job), a failed journal is told at once and
+/// not as if the files took the changes; also when it was told so before.
+#[test]
+fn a_failed_journal_is_told_while_the_files_wait() {
+    for told_before in [false, true] {
+        let blocked = Blocked::new();
+        let fs: openecraft_core::fsys::Fs = blocked.clone();
+        let (mut s, _) = folder_on(&fs);
+        let clock = test_clock(&mut s);
+        if told_before {
+            blocked.set(Some(Block::Journal));
+            rename_page(&mut s, 0, "Before");
+            (0..2).for_each(|_| frame(&mut s, &clock, 60_000));
+            assert!(!s.dirty() && s.take_journal_error().is_some() && !s.folds_wait(), "the files took it");
+        }
+        blocked.set(Some(Block::ReadOnly));
+        rename_page(&mut s, 1, "Waiting");
+        // No project of this build needs a newer format, so the question is set here.
+        s.raise.held = true;
+        assert!(s.dirty() && s.journal_error().is_some() && !s.folder_failed());
+        assert!(s.folds_wait() && !s.journal_in_doubt());
+        assert!(s.take_journal_error().is_some(), "told before: {told_before}");
+        assert!(s.take_journal_error().is_none(), "once");
+        blocked.set(None);
+        s.agree_raise();
+        rename_page(&mut s, 1, "Written");
+        (0..3).for_each(|_| frame(&mut s, &clock, 60_000));
+        assert!(!s.dirty() && !s.folds_wait() && s.journal_error().is_none());
+        assert!(s.take_journal_error().is_none());
+    }
+}
+
 /// A program that ends during the outage, with half a line in the journal: the project opens during it and after it, with
 /// the steps up to the first that was not written.
 #[test]

@@ -3091,6 +3091,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	열린 프로젝트는 이 프로젝트의 로컬 복구 사본입니다. 그 변경 내용은 프로젝트 서버에 없으며 사본에 포함되지 않습니다.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	열린 프로젝트는 로컬 복구 사본입니다. 변경 사항은 프로젝트 서버에 저장되지 않았습니다. 공유 프로젝트를 열기 전에 로컬에 저장할지 버릴지 결정합니다.
 The open project keeps its own number of undo steps: {}	열린 프로젝트에는 자체 실행 취소 단계 수가 있습니다: {}
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	프로젝트의 작업 저널을 쓸 수 없으며 프로젝트 파일은 대기 중입니다. 최신 파일 형식에 대한 답변을 기다리거나 폴더에서 작업 또는 병합이 끝나기를 기다립니다. 그때까지 변경 내용은 이 프로그램의 메모리에만 있습니다. 프로그램을 열어 두십시오. 저장을 사용하면 파일이 무엇을 기다리는지 표시됩니다.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	프로젝트의 라이브러리 항목을 찾는 순서 있는 표준, 종류별 목록, 그리고 각 항목의 표준과 고정
 The page belongs to a switched-off option – read only	이 페이지는 비활성 옵션에 속합니다 – 읽기 전용
 The page has changed	페이지가 변경되었습니다

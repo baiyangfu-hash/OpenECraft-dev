@@ -3094,6 +3094,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	開いているプロジェクトは、このプロジェクトのローカル復元コピーです。その変更はプロジェクトサーバーになく、コピーにも含まれません。
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	開いているプロジェクトはローカル復元コピーです。その変更はプロジェクトサーバーに保存されていません。共有プロジェクトを開く前に、ローカルに保存するか破棄するかを決めます。
 The open project keeps its own number of undo steps: {}	開いているプロジェクトは独自の元に戻す回数を持っています: {}
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	プロジェクトの操作ジャーナルを書き込めません。プロジェクトのファイルは、最新のファイル形式についての回答、またはフォルダー内のジョブかマージの終了を待っています。それまで変更はこのプログラムのメモリにのみあります。プログラムを開いたままにしてください。「保存」を使用すると、ファイルが何を待っているかが表示されます。
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	プロジェクトのライブラリ項目を探す順序付き規格、種類ごとのリスト、および各項目の規格と固定
 The page belongs to a switched-off option – read only	このページは無効なオプションに属しています – 読み取り専用
 The page has changed	ページが変更されました

@@ -1529,3 +1529,68 @@ fn changes_that_cannot_be_written_anywhere_are_told_as_such() {
     assert!(!app.session.folder_failed(), "{:?}", app.session.take_save_error());
     assert!(!shown(&mut app, "Changes not written"));
 }
+
+/// A job holds the files while the journal cannot be written: the message does not say that the files take the changes.
+#[test]
+fn a_failed_journal_while_a_job_holds_the_files_is_told_as_such() {
+    use openecraft_core::store::{journal, layout, ProjectFolder};
+    let dir = std::env::temp_dir().join(format!("openecraft-app-journal-held-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    ProjectFolder::create(&dir.join("plant"), &openecraft_core::sample::demo_project()).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    // A file where the folder of the journal belongs.
+    let lines = manifest.parent().unwrap().join(journal::DIR);
+    let _ = std::fs::remove_dir_all(&lines);
+    std::fs::create_dir_all(lines.parent().unwrap()).unwrap();
+    std::fs::write(&lines, b"in the way").unwrap();
+    let (mut app, ctx) = app();
+    app.file_loaded(&ctx, load(&manifest, Purpose::Project));
+    app.finish_reading(&ctx);
+    let hold = app.session.hold_files().unwrap();
+    app.session.prj.test_edit().info.name = "Edited".into();
+    app.session.commit(true);
+    for _ in 0..1000 {
+        if app.session.journal_error().is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(app.session.journal_error().is_some() && app.session.dirty());
+    assert_eq!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
+    app.messages.clear();
+    app.tell_session_notes(&ctx);
+    let texts: Vec<&str> = app.messages.iter().map(|m| m.text.as_str()).collect();
+    assert_eq!(texts.iter().filter(|t| **t == status_bar::Outage::Waiting.text()).count(), 1, "{texts:?}");
+    assert!(!texts.contains(&status_bar::Outage::Journal.text()), "{texts:?}");
+    drop(hold);
+    assert_ne!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Save as split project reads a drawing again that could not be read while the folder was gone.
+#[test]
+fn a_split_project_is_saved_once_the_drawings_can_be_read_again() {
+    let (mut app, _ctx) = app();
+    let fs: openecraft_core::fsys::Fs = openecraft_core::fsys::MemoryFs::shared();
+    let manifest = std::path::PathBuf::from("/openecraft/projects/plant-1/plant.oecproj");
+    let mut prj = openecraft_core::sample::demo_project();
+    let id = prj.new_id();
+    prj.pages[2].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+    openecraft_core::store::ProjectFolderStore::create_in(&fs, &manifest, &prj).unwrap();
+    let loaded = openecraft_core::store::ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();
+    app.replace_project_in(Some(fs.clone()), false, loaded.project, Some(manifest.display().to_string()));
+    let (folder, away) = (manifest.parent().unwrap(), std::path::Path::new("/openecraft/projects/away"));
+    fs.rename(folder, away).unwrap();
+    assert!(app.session.prj.pages[2].graphics().shapes().is_empty());
+    assert!(app.session.prj.pages[2].graphics_on_disk().is_some_and(|cell| cell.failed().is_some()), "not loaded before");
+    fs.rename(away, folder).unwrap();
+    let dir = std::env::temp_dir().join(format!("openecraft-app-split-again-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let result = app.write_project_as(dir.join("copy").with_extension(io::INDEX_EXT).display().to_string());
+    assert!(result.is_ok(), "{result:?}");
+    assert_eq!(app.session.prj.pages[2].graphics().shapes().len(), 1);
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}

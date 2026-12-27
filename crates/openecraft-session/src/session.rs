@@ -357,6 +357,8 @@ pub struct Session {
     journal_unopened: Option<std::io::Error>,
     /// The error of the journal that lasts was told ([`Session::take_journal_error`]).
     journal_told: bool,
+    /// It was told while the files took the changes: told again once they wait ([`Session::folds_wait`]).
+    journal_told_kept: bool,
     /// The number of the last entry of the history's log handed to the journal.
     journaled: u64,
     /// The segments of the journal of other sessions replayed on opening the folder: they go
@@ -885,6 +887,7 @@ impl Session {
             journal: None,
             journal_unopened: None,
             journal_told: false,
+            journal_told_kept: false,
             journaled: 0,
             replayed: Vec::new(),
             folded_line: 0,
@@ -2040,6 +2043,12 @@ impl Session {
         }
     }
 
+    /// Nothing is written to the files of the folder for now, and no fold is due: the newest file format waits for the user's
+    /// answer, or a job or a merge of git holds the files.
+    pub fn folds_wait(&self) -> bool {
+        self.stored.is_some() && self.guest.is_none() && !self.lost && (self.raise.held || self.files_held())
+    }
+
     /// The journal cannot be written, and whether the files take the changes is not known yet: a fold is due or being
     /// written. What it means for the user depends on that.
     pub fn journal_in_doubt(&self) -> bool {
@@ -2047,13 +2056,18 @@ impl Session {
     }
 
     /// [`Session::journal_error`] when it was not told since the journal last wrote: once per outage, and not while it is
-    /// [in doubt](Session::journal_in_doubt).
+    /// [in doubt](Session::journal_in_doubt); once more when the files, which took the changes, [wait](Session::folds_wait) now.
     pub fn take_journal_error(&mut self) -> Option<String> {
         if self.journal_in_doubt() {
             return None;
         }
         let error = self.journal_error();
-        let told = std::mem::replace(&mut self.journal_told, error.is_some());
+        let waits = self.folds_wait();
+        let told = self.journal_told && !(waits && self.journal_told_kept);
+        if error.is_none() || !told {
+            self.journal_told_kept = error.is_some() && !waits && !self.folder_failed();
+        }
+        self.journal_told = error.is_some();
         error.filter(|_| !told)
     }
 

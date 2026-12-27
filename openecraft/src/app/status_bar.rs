@@ -268,6 +268,8 @@ impl App {
 pub(super) enum Outage {
     /// The files take them (`Session::journal_error`).
     Journal,
+    /// Nothing, while the files wait for an answer or a job (`Session::folds_wait`).
+    Waiting,
     /// Nothing; it is tried again (`Session::folder_failed`).
     Folder,
     /// Nothing, for good: the worker of the browser failed (`Session::folder_lost`).
@@ -279,6 +281,7 @@ impl Outage {
         match (session.folder_lost(), session.folder_failed()) {
             (true, _) => Outage::Browser,
             (false, true) => Outage::Folder,
+            (false, false) if session.folds_wait() => Outage::Waiting,
             (false, false) => Outage::Journal,
         }
     }
@@ -287,6 +290,7 @@ impl Outage {
     pub(super) fn text(self) -> &'static str {
         match self {
             Outage::Journal => tr("The operation journal of the project cannot be written: as long as this lasts, each change goes into the project files at once"),
+            Outage::Waiting => tr("The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for."),
             Outage::Folder => tr("Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back."),
             Outage::Browser => tr("The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file."),
         }
