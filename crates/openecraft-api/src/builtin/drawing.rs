@@ -1748,14 +1748,14 @@ pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
         return Ok(json!({ "page": prj.pages[at].name, "variant": variant, "symbol_definitions": definitions }));
     }
     let page = editable(prj, page)?;
-    place_window(prj, page, &m, &values, at, |_, clip| clip)
+    place_window(prj, page, &m, &values, at, |_| ())
 }
 
 /// A window macro put on the page at `at` as a macro box, its drawing changed by `edit`.
-fn place_window(prj: &mut Project, page: usize, m: &macros::Macro, values: &std::collections::BTreeMap<String, String>, at: P, edit: impl FnOnce(&Project, ops::Clip) -> ops::Clip) -> Result<Value, String> {
+fn place_window(prj: &mut Project, page: usize, m: &macros::Macro, values: &std::collections::BTreeMap<String, String>, at: P, edit: impl FnOnce(&mut ops::Clip)) -> Result<Value, String> {
     let m = m.for_page(&prj.pages[page]);
     let mut placed = m.placed(prj, values)?;
-    placed.clip = edit(prj, placed.clip);
+    edit(&mut placed.clip);
     let definitions = placed.clip.symbol_defs.len();
     let ids = ops::paste(prj, page, &placed.clip, at);
     let macro_box = macro_boxes::record(prj, page, &m, values, &ids);
@@ -1953,13 +1953,9 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let tag = entered_tag(prj, i, pos, a)?;
     let tag = tag.as_deref();
     // The maker's macro has its own tags: with a tag the function of that device is placed.
-    if let Some(m) = openecraft_core::part_macros::schematic(&part).filter(|_| key.is_none() && tag.is_none()) {
+    if let Some(m) = (key.is_none() && tag.is_none()).then(|| openecraft_core::part_macros::schematic(prj, &db, &number)).flatten() {
         openecraft_core::macros::import_properties(prj, &m, false);
-        let mut out = place_window(prj, i, &m, &Default::default(), pos, |prj, clip| {
-            let mut clip = openecraft_core::part_macros::with_required(prj, &db, &number, clip);
-            clip.transform(rot, a.flag("mirror"));
-            clip
-        })?;
+        let mut out = place_window(prj, i, &m, &Default::default(), pos, |clip| clip.transform(rot, a.flag("mirror")))?;
         out["part"] = json!(number);
         out["macro"] = json!(m.name);
         let device = prj.pages[i].symbols.iter().filter(|s| out["ids"].as_array().is_some_and(|ids| ids.contains(&json!(s.id)))).find(|s| parts::main_row(prj, &s.tag, &number).is_some()).map(|s| s.tag.clone());

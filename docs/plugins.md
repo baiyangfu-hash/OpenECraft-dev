@@ -1091,7 +1091,7 @@ window macro as JSON, `panel_macro` the name of a 3D macro of the project with a
 the part has none. `place_part` without `variant` and `tag` then draws the window macro, and the answer has its `ids`,
 `macro_box` and the `tag` of the device. `place_cabinet_device` and `place_accessory` bring the other items of the 3D
 macro, in one group with the item placed, and list them in `macro_items`; a device that is placed again only
-moves, with what is mounted on it.
+moves, on the same face with what is mounted on it.
 
 `place_part` and `assign_part` add the required accessories of a part the device did not have, and
 list the ones added in `accessories` and those still to choose in `offered_accessories` (so does

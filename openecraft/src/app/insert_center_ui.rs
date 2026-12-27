@@ -41,7 +41,7 @@ impl App {
             }
             Entry::Macro(n) => {
                 let Some(m) = self.macro_lib.get(n).cloned() else { return };
-                if !self.arm_macro(ctx, m, None) {
+                if !self.arm_macro(ctx, m) {
                     return;
                 }
             }
@@ -69,9 +69,8 @@ impl App {
         self.insert_center.used(&e);
     }
 
-    /// Puts a macro into the project or gets its window ready to be placed, that of a part with what comes
-    /// with it; `false` when it cannot be.
-    fn arm_macro(&mut self, ctx: &egui::Context, m: Macro, part: Option<&str>) -> bool {
+    /// Puts a macro into the project or gets its window ready to be placed; `false` when it cannot be.
+    fn arm_macro(&mut self, ctx: &egui::Context, m: Macro) -> bool {
         let values = Default::default();
         let page = self.session.page;
         match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), BTreeMap::clone(&values))) {
@@ -96,10 +95,7 @@ impl App {
                     }
                 };
                 self.set_tool(Tool::Insert);
-                self.editor.insert = Some(match part {
-                    Some(number) => part_macros::with_required(&self.session.prj, &self.parts_db, number, placed.clip),
-                    None => placed.clip,
-                });
+                self.editor.insert = Some(placed.clip);
                 self.editor.insert_macro = Some((m, values));
             }
         }
@@ -107,9 +103,9 @@ impl App {
     }
 
     pub(super) fn arm_part(&mut self, ctx: &egui::Context, number: &str, key: Option<&str>) {
-        let own = parts::find_part(&self.session.prj, Some(&self.parts_db), number).filter(|_| key.is_none()).and_then(|p| part_macros::schematic(&p));
+        let own = if key.is_none() { part_macros::schematic(&self.session.prj, &self.parts_db, number) } else { None };
         if let Some(m) = own {
-            self.arm_macro(ctx, m, Some(number));
+            self.arm_macro(ctx, m);
             return;
         }
         let Some(p) = parts::lookup(&self.session.prj, Some(&self.parts_db), number).cloned() else { return };

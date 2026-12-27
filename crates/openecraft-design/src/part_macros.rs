@@ -29,18 +29,21 @@ pub fn of_part(part: &Part) -> Option<Macro> {
     Some(m)
 }
 
-/// The macro drawn when the part is placed on a page.
-pub fn schematic(part: &Part) -> Option<Macro> {
-    of_part(part).filter(|m| !m.clip.is_empty())
+/// The macro drawn when part `number` is placed on a page, with what comes when the part is assigned.
+pub fn schematic(prj: &Project, db: &PartsDb, number: &str) -> Option<Macro> {
+    let mut m = of_part(&*parts::find_part(prj, Some(db), number)?).filter(|m| !m.clip.is_empty())?;
+    clips(&mut m).filter(|c| !c.is_empty()).for_each(|c| with_required(prj, db, number, c));
+    Some(m)
 }
 
-/// The drawing `clip` of the macro of part `number` with what comes when the part is assigned: the
-/// record as the parts database has it, with its bases, and the required accessories its device lacks.
-pub fn with_required(prj: &Project, db: &PartsDb, number: &str, mut clip: Clip) -> Clip {
-    // A project of the clip alone: `prj` takes the clip only when it is placed.
-    let mut own = Project { parts: std::mem::take(&mut clip.parts), ..Default::default() };
-    own.parts.retain(|p| p.number != number);
-    parts::copy_with_bases(&mut own, number, &|n| parts::stored_part(prj, Some(db), n).cloned());
+/// Gives a drawing of the macro of part `number` the record as the parts database has it, with its
+/// bases and components, and the required accessories its device lacks.
+fn with_required(prj: &Project, db: &PartsDb, number: &str, clip: &mut Clip) {
+    let known = |n: &str| prj.parts.iter().any(|p| p.number == n);
+    // A project of its own: `prj` takes the clip only when it is placed.
+    let mut own = Project { parts: prj.parts.clone(), ..Default::default() };
+    own.parts.extend(std::mem::take(&mut clip.parts).into_iter().filter(|p| p.number != number && !known(&p.number)));
+    parts::ensure_in_project(&mut own, db, number);
     if parts::adds_required_accessories(prj) {
         for (tag, d) in std::mem::take(&mut clip.devices) {
             let has = d.parts.iter().any(|r| r.number == number);
@@ -51,8 +54,7 @@ pub fn with_required(prj: &Project, db: &PartsDb, number: &str, mut clip: Clip) 
         }
         clip.devices = own.devices.iter().map(|(tag, d)| (tag.clone(), d.clone())).collect();
     }
-    clip.parts = own.parts;
-    clip
+    clip.parts = own.parts.into_iter().filter(|p| p.number == number || !known(&p.number)).collect();
 }
 
 /// Gives the part the macro `m`, `None` takes its own away.
@@ -88,8 +90,16 @@ pub fn set(part: &mut Part, m: Option<Macro>) -> Result<(), String> {
 pub fn place_panel_items(prj: &mut Project, enc: usize, id: u64) -> Vec<u64> {
     let item = prj.layout.enclosures.get(enc).and_then(|e| e.item(id));
     let part = item.and_then(|it| panel::part_by_number(prj, &it.part)).filter(|p| p.native_macro.is_some());
-    let Some(m) = part.and_then(|p| of_part(&p)?.panel(&Default::default())) else { return Vec::new() };
-    panel::macros::insert_around(prj, enc, id, &m)
+    let Some((m, parts)) = part.and_then(|p| of_part(&p)).and_then(|m| Some((m.panel(&Default::default())?, m.clip.parts))) else { return Vec::new() };
+    let ids = panel::macros::insert_around(prj, enc, id, &m);
+    // The macro has the parts of its items for a project that lacks them.
+    for part in parts {
+        let used = prj.layout.enclosures[enc].items.iter().any(|i| ids.contains(&i.id) && i.part == part.number);
+        if used && !prj.parts.iter().any(|p| p.number == part.number) {
+            prj.parts.push(part);
+        }
+    }
+    ids
 }
 
 #[cfg(test)]

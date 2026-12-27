@@ -470,12 +470,15 @@ fn on_surfaces(e: &Enclosure, parts: &[Part], item: &PanelItem, handle: &str, at
     let mut found = Vec::new();
     let Some(handle) = handles(item, false, parts).into_iter().find(|h| h.key == handle) else { return found };
     let on_face = on_face(e, item, parts);
+    // The points a part brings may lie beside its item.
+    let beside = parts.iter().any(|p| !p.mounting_data.points.is_empty());
     for plane in types::auto_planes(e, item.face) {
         let (on, area) = match plane {
             AutoPlane::Face(face) => (None, mounting_area(e, face)),
             AutoPlane::Front(s) => (Some(s), s.rect()),
         };
-        if !area.expand(reach).contains(crate::geom::p(at[0], at[1])) || on.is_some_and(|s| !types::carries(s, PointKind::Surface, item) || carried_by(e, s.id, item.id)) {
+        let near = area.expand(reach).contains(crate::geom::p(at[0], at[1])) || beside && on.is_some();
+        if !near || on.is_some_and(|s| !types::carries(s, PointKind::Surface, item) || carried_by(e, s.id, item.id)) {
             continue;
         }
         for point in on.map_or_else(|| face_points(e, item.face), |s| receivers(s, parts)) {

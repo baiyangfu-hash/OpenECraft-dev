@@ -1140,7 +1140,7 @@ elemento del artículo; sin ninguna de las dos, el artículo no tiene. `place_pa
 entonces la macro de ventana, y la respuesta tiene sus `ids`, `macro_box` y el `tag` del dispositivo.
 `place_cabinet_device` y `place_accessory` traen los demás elementos de la macro 3D, en un grupo con el elemento
 colocado, y los listan en `macro_items`; un dispositivo colocado de nuevo solo se mueve,
-con lo que está montado en él.
+en la misma cara con lo que está montado en él.
 
 `place_part` y `assign_part` añaden los accesorios obligatorios de un artículo que el dispositivo no
 tenía, y listan los añadidos en `accessories` y los que aún se pueden elegir en `offered_accessories`

@@ -52,3 +52,12 @@ fn a_name_is_read_from_a_key() {
         assert!(!is_key(other), "{other}");
     }
 }
+
+#[test]
+fn a_point_beside_the_part_that_has_it_catches_an_item() {
+    let parts = [part("BASE", "receiver top 5/-20/60 30 x 20"), part("P", "handle pin 20/90/0")];
+    let e = Enclosure { width: 600.0, height: 800.0, depth: 300.0, items: vec![item(1, "BASE"), item(2, "P")], ..Default::default() };
+    // 20 mm above the base, farther than the reach.
+    let found = crate::panel::pairs::candidate_receivers(&e, &parts, e.item(2).unwrap(), "point:pin", [120.0, 180.0], 5.0);
+    assert!(found.iter().any(|c| c.support == 1 && c.receiver == "area:top:top"), "{found:?}");
+}

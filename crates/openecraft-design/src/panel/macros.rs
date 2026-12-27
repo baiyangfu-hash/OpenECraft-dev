@@ -168,7 +168,7 @@ pub fn insert_macro(prj: &mut Project, enc: usize, m: &PanelMacro, face: Face, a
 
 /// Puts the items of `m` around the item `id`, which stands for the first item of `m` of the same
 /// part and takes the items mounted on that; as accessories, all in one group. One the device
-/// has among its parts already is not counted twice. Returns the ids of the new items.
+/// has among its parts already is not billed twice. Returns the ids of the new items.
 pub fn insert_around(prj: &mut Project, enc: usize, id: u64, m: &PanelMacro) -> Vec<u64> {
     let Some(placed) = prj.layout.enclosures.get(enc).and_then(|e| e.item(id)).cloned() else { return Vec::new() };
     let Some(n) = m.items.iter().position(|i| i.part == placed.part).filter(|_| m.items.len() > 1) else { return Vec::new() };
@@ -181,7 +181,12 @@ pub fn insert_around(prj: &mut Project, enc: usize, id: u64, m: &PanelMacro) -> 
     }
     // What stood beside it on a rail or plate the macro has not goes beside it on its support.
     let beside = |i: &PanelItem| main.mounted_on != 0 && i.mounted_on == main.mounted_on && m.items.iter().all(|s| s.id != main.mounted_on);
-    let own: Vec<String> = prj.devices.get(&placed.tag).map(|d| d.parts.iter().map(|r| r.number.clone()).collect()).unwrap_or_default();
+    // How many of each part the device has besides the item placed.
+    let mut own: std::collections::HashMap<String, u32> = Default::default();
+    for r in prj.devices.get(&placed.tag).iter().flat_map(|d| &d.parts) {
+        *own.entry(r.number.clone()).or_default() += r.count;
+    }
+    own.entry(placed.part.clone()).and_modify(|n| *n = n.saturating_sub(1));
     for i in &mut rest.items {
         if carried.contains(&i.mounted_on) || beside(i) {
             i.z += placed.z - main.z;
@@ -189,7 +194,10 @@ pub fn insert_around(prj: &mut Project, enc: usize, id: u64, m: &PanelMacro) -> 
         if i.kind == ItemKind::Device {
             i.kind = ItemKind::Accessory;
         }
-        i.bom_excluded |= own.contains(&i.part);
+        if let Some(n) = own.get_mut(&i.part).filter(|n| **n > 0 && !i.bom_excluded) {
+            *n -= 1;
+            i.bom_excluded = true;
+        }
     }
     rest.face = main.face;
     let group = prj.new_id();

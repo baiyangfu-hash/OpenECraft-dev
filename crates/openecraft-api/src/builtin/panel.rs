@@ -1241,6 +1241,7 @@ fn place_cabinet_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let id=panel::place_device_on(prj,ei,&tag,at,face).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}",a.req("enclosure"))))?;
         let moved=old.is_some();
         if let Some((oe,was))=old {
+            let was_id=was.id;
             prj.layout.enclosures[oe].items.retain(|i|i.id!=was.id);
             if oe==ei {
                 let e=&mut prj.layout.enclosures[ei];
@@ -1254,6 +1255,8 @@ fn place_cabinet_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 if let Some(it)=before.iter_mut().find(|it|it.id==id) {*it=PanelItem {id,..was};}
                 panel::carry_mounts(e,&before,&[id]);
             }
+            // What stays behind is on nothing now.
+            panel::remove_items(&mut prj.layout.enclosures[oe],&[was_id]);
         }
         let around=if !moved {openecraft_core::part_macros::place_panel_items(prj,ei,id)} else {Vec::new()};
         let it=prj.layout.enclosures[ei].item(id).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}",a.req("enclosure"))))?;

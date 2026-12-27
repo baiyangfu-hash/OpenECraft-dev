@@ -1122,3 +1122,44 @@ fn a_part_brings_its_schematic_and_3d_macros_and_snaps_by_its_mounting_points() 
     assert_eq!(s.project().unwrap().to_json(), before);
     assert!(run(&mut s, "set_part_macro", json!({ "part": "T.DRIVE" })).unwrap()["macro"].is_null());
 }
+
+#[test]
+fn a_variant_keeps_what_it_inherits_when_it_gets_mounting_points() {
+    let (_, mut prj) = crate::builtin::step_testing::setup();
+    let mut base = parts::Part { number: "T.B".into(), description: "Base".into(), native_macro: Some(json!({ "name": "M" }).into()), ..Default::default() };
+    assert!(base.mounting_data.set("Mounting points", "handle foot 1/2/3") && base.mounting_data.set("Power loss", "7"));
+    prj.parts.push(base);
+    prj.parts.push(parts::Part { number: "T.V".into(), variant_of: "T.B".into(), ..Default::default() });
+    prj.normalize();
+    let mut s = with_project(prj);
+    let own = |s: &Session| s.project().unwrap().parts.iter().find(|p| p.number == "T.V").unwrap().clone();
+    let before = own(&s);
+    // Only shown: the points of the base, and the variant still takes them from it.
+    assert_eq!(run(&mut s, "set_part_mounting", json!({ "part": "T.V" })).unwrap()["points"], "handle foot 1/2/3");
+    assert_eq!(own(&s), before);
+    let set = run(&mut s, "set_part_mounting", json!({ "part": "T.V", "points": "receiver top 1/1/1" })).unwrap();
+    assert_eq!((set["points"].as_str(), set["handles"].as_array().unwrap().len()), (Some("receiver top 1/1/1"), 0));
+    let v = own(&s);
+    assert_eq!((v.description.as_str(), v.native_macro.is_none(), v.mounting_data.get("Power loss").as_deref()), ("", true, Some("7")));
+    // Its own macro away, it has that of its base again.
+    assert_eq!(run(&mut s, "set_part_macro", json!({ "part": "T.V" })).unwrap()["macro"], "M");
+    assert_eq!(own(&s).description, "");
+}
+
+#[test]
+fn a_device_placed_on_another_face_leaves_what_was_on_it() {
+    let (_, mut prj) = crate::builtin::step_testing::setup();
+    prj.parts.push(parts::Part { number: "T.D".into(), width: 60.0, height: 90.0, depth: 50.0, ..Default::default() });
+    prj.parts.push(parts::Part { number: "T.C".into(), accessory: true, width: 10.0, height: 10.0, depth: 5.0, ..Default::default() });
+    prj.devices.entry("-T9".into()).or_default().parts.push(parts::PartRef { number: "T.D".into(), count: 1, ..Default::default() });
+    prj.normalize();
+    let mut s = with_project(prj);
+    let e = run(&mut s, "add_enclosure", json!({ "name": "+T1", "width": 600, "height": 800, "depth": 300 })).unwrap()["name"].clone();
+    let at = |face: &str| json!({ "enclosure": e, "tag": "-T9", "x": 100, "y": 100, "face": face });
+    let id = run(&mut s, "place_cabinet_device", at("plate")).unwrap()["id"].clone();
+    let cap = run(&mut s, "place_accessory", json!({ "enclosure": e, "part": "T.C", "face": "plate", "x": 110, "y": 110 })).unwrap()["id"].as_u64().unwrap();
+    run(&mut s, "mount_panel_item", json!({ "enclosure": e, "id": cap, "support": id, "handle": "middle", "receiver": "middle" })).unwrap();
+    run(&mut s, "place_cabinet_device", at("door")).unwrap();
+    let it = s.project().unwrap().layout.enclosures.iter().find_map(|e| e.item(cap)).unwrap().clone();
+    assert_eq!((it.mounted_on, it.pair.is_empty()), (0, true));
+}

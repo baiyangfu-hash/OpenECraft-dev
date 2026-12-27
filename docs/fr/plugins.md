@@ -1146,7 +1146,7 @@ l'article) : `macro` est une macro de fenêtre en JSON, `panel_macro` le nom d'u
 alors la macro de fenêtre, et la réponse a ses `ids`, `macro_box` et le `tag` de l'appareil.
 `place_cabinet_device` et `place_accessory` apportent les autres éléments de la macro 3D, dans un groupe avec
 l'élément placé, et les listent dans `macro_items` ; un appareil placé de nouveau est seulement déplacé,
-avec ce qui est monté dessus.
+sur la même face avec ce qui est monté dessus.
 
 `place_part` et `assign_part` ajoutent les accessoires obligatoires d'un article que l'appareil
 n'avait pas, et listent ceux ajoutés dans `accessories` et ceux encore à choisir dans

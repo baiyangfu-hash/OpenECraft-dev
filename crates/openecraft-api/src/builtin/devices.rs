@@ -607,16 +607,16 @@ fn set_part_mounting(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     use openecraft_core::panel::{part_points, PanelItem};
     let number = a.req("part").trim();
     ctx.edit(|prj| {
-        let p = parts::part_to_edit(prj, number).cloned().ok_or_else(|| unknown_part(Some(prj), number, None))?;
-        let p = if let Some(points) = a.str("points") {
-            let p = parts::part_to_edit(prj, number).expect("found above");
-            if !p.mounting_data.set("Mounting points", points) {
+        let resolved = |prj: &Project| parts::project_part(prj, number).map(|p| p.into_owned()).ok_or_else(|| unknown_part(Some(prj), number, None));
+        if let Some(points) = a.str("points") {
+            // A variant takes its mounting data as a whole from its base: with other points it has its own.
+            let mut data = resolved(prj)?.mounting_data;
+            if !data.set("Mounting points", points) {
                 return Err(tr_fmt!("Mounting points that cannot be read or have the same name: {}", points));
             }
-            p.clone()
-        } else {
-            p
-        };
+            prj.parts.iter_mut().find(|p| p.number == number).expect("found above").mounting_data = data;
+        }
+        let p = resolved(prj)?;
         // The keys as an item of the part has them.
         let item = PanelItem { part: number.into(), w: p.width, h: p.height, d: p.depth, ..Default::default() };
         let keys = |role| part_points::of(&item, std::slice::from_ref(&p), role).into_iter().map(|m| json!({ "key": m.key, "at": m.at })).collect::<Vec<_>>();
@@ -646,12 +646,17 @@ fn set_part_macro(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             let panel = panel.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No macro named {}", name)))?;
             m.get_or_insert_with(Macro::default).set_representation(MacroRepresentation { kind: PANEL_2D.into(), panel: Some(panel), ..Default::default() })?;
         }
-        if !prj.parts.iter().any(|p| p.number == number) {
-            return Err(unknown_part(Some(prj), number, None));
+        if let Some(m) = &mut m {
+            // The parts of the 3D macro come with it into other projects.
+            let items: BTreeSet<String> = m.panel(&Default::default()).into_iter().flat_map(|p| p.items).map(|i| i.part).collect();
+            let missing = prj.parts.iter().filter(|p| items.contains(&p.number) && !m.clip.parts.iter().any(|q| q.number == p.number)).cloned().collect::<Vec<_>>();
+            m.clip.parts.extend(missing);
         }
-        let p = parts::part_to_edit(prj, number).expect("checked above");
+        let p = prj.parts.iter_mut().find(|p| p.number == number);
+        let Some(p) = p else { return Err(unknown_part(Some(prj), number, None)) };
         openecraft_core::part_macros::set(p, m)?;
-        let m = openecraft_core::part_macros::of_part(p);
+        // Without one of its own a variant has that of its base.
+        let m = parts::project_part(prj, number).and_then(|p| openecraft_core::part_macros::of_part(&p));
         let items = m.as_ref().and_then(|m| m.panel(&Default::default())).map_or(0, |p| p.items.len());
         Ok(json!({ "part": number, "macro": m.as_ref().map(|m| &m.name), "symbols": m.as_ref().map_or(0, |m| m.clip.symbols.len()), "panel_items": items }))
     })

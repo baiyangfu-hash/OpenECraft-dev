@@ -1143,7 +1143,7 @@ einem Element des Artikels; ohne beide hat der Artikel keines. `place_part` ohne
 dann das Fenstermakro, und die Antwort enthält seine `ids`, `macro_box` und das `tag` des Geräts.
 `place_cabinet_device` und `place_accessory` bringen die übrigen Elemente des 3D-Makros mit, in einer Gruppe mit dem
 platzierten Element, und geben sie als `macro_items` aus; ein erneut platziertes Gerät wird nur
-verschoben, mit dem, was darauf montiert ist.
+verschoben, auf derselben Fläche mit dem, was darauf montiert ist.
 
 `place_part` und `assign_part` fügen das erforderliche Zubehör eines Artikels hinzu, den das Gerät
 noch nicht hatte, und geben das hinzugefügte als `accessories` und das noch wählbare als

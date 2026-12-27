@@ -273,3 +273,19 @@ fn a_part_with_a_macro_is_placed_as_its_window() {
     assert!(clip.parts.iter().any(|p| p.number == number) && clip.devices.values().any(|d| d.parts.iter().any(|r| r.number == number)));
     assert!(app.editor.insert_macro.is_some());
 }
+
+#[test]
+fn the_accessories_of_a_part_come_with_its_macro_after_the_question_about_its_properties() {
+    let (mut app, ctx, _) = card_app();
+    let m = with_definition(window_macro(&app.session));
+    let mut prj = app.session.prj.clone();
+    prj.accept_properties_from_macros = openecraft_core::properties::AcceptProperties::Ask;
+    prj.parts.push(parts::Part { number: "Cap".into(), accessory: true, ..Default::default() });
+    let part = prj.parts.iter_mut().find(|p| p.number == "Card").unwrap();
+    part.required_accessories = vec!["Cap".into()];
+    part_macros::set(part, Some(m)).unwrap();
+    app.replace_project(prj, None);
+    app.arm_part(&ctx, "Card", None);
+    let (m, _) = app.eng.accepting.take().expect("the question is open");
+    assert!(m.clip.devices.values().any(|d| d.parts.iter().any(|r| r.number == "Cap")));
+}
