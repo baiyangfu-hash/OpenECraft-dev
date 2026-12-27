@@ -465,6 +465,8 @@ fn a_block_that_stops_following_the_project_is_told_out_of_date() {
     let rename = |session: &mut Session, from: &str, to: &str| {
         session.edit(Origin::Editor, "rename", |prj| prj.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| s.tag == from).for_each(|s| s.tag = to.into()));
     };
+    // Opened and shown, as in the editor: from then on a block that follows gets its pages after each edit.
+    assert!(!outdated(&mut session, &plugins)[0]);
     // The rows change, not their number: a block that follows is up to date, also when it stops.
     rename(&mut session, "-K1", "-K91");
     assert!(!outdated(&mut session, &plugins)[0]);
