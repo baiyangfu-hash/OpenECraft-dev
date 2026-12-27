@@ -3200,3 +3200,7 @@ The table takes 1 to {} rows	La tabella accetta da 1 a {} righe
 The width of the table must be from 20 to 1000 mm	La larghezza della tabella deve essere da 20 a 1000 mm
 The text height of the table must be from 1 to 10 mm	L'altezza del testo della tabella deve essere da 1 a 10 mm
 No report table with id {}	Nessuna tabella di report con ID {}
+Unknown zoom {}: keep, page or 10 to 1600 percent	Zoom sconosciuto {}: keep, page o da 10 a 1600 percento
+Unknown order of the bookmarks: {}	Ordine dei segnalibri sconosciuto: {}
+What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Cosa mostra un collegamento a un punto di una pagina: keep (lo zoom del visualizzatore, predefinito), page (l'intera pagina) o una percentuale della dimensione del disegno, ad es. 200
+Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Segnalibri secondo l'albero delle pagine (structure, predefinito) o in un gruppo per tipo di pagina (page_type)

@@ -3053,3 +3053,7 @@ The table takes 1 to {} rows	표는 1~{}개 행을 받습니다
 The width of the table must be from 20 to 1000 mm	표 너비는 20~1000 mm여야 합니다
 The text height of the table must be from 1 to 10 mm	표의 글자 높이는 1~10 mm여야 합니다
 No report table with id {}	ID가 {}인 보고서 표가 없습니다
+Unknown zoom {}: keep, page or 10 to 1600 percent	알 수 없는 확대/축소 {}: keep, page 또는 10~1600퍼센트
+Unknown order of the bookmarks: {}	알 수 없는 책갈피 배열: {}
+What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	페이지의 위치로 가는 링크가 표시하는 것: keep(뷰어의 배율, 기본값), page(전체 페이지) 또는 도면 크기의 백분율, 예: 200
+Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	책갈피를 페이지 트리별(structure, 기본값) 또는 페이지 유형별 그룹(page_type)으로 정렬

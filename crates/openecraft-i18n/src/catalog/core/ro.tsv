@@ -3194,3 +3194,7 @@ The table takes 1 to {} rows	Tabelul acceptă între 1 și {} rânduri
 The width of the table must be from 20 to 1000 mm	Lățimea tabelului trebuie să fie între 20 și 1000 mm
 The text height of the table must be from 1 to 10 mm	Înălțimea textului tabelului trebuie să fie între 1 și 10 mm
 No report table with id {}	Niciun tabel de raport cu ID-ul {}
+Unknown zoom {}: keep, page or 10 to 1600 percent	Zoom necunoscut {}: keep, page sau 10 până la 1600 la sută
+Unknown order of the bookmarks: {}	Ordine necunoscută a marcajelor: {}
+What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Ce arată un link către un loc de pe o pagină: keep (zoomul vizualizatorului, implicit), page (toată pagina) sau un procent din dimensiunea desenului, de ex. 200
+Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Marcaje după arborele paginilor (structure, implicit) sau într-un grup pe tip de pagină (page_type)

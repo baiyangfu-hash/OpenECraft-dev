@@ -3191,3 +3191,7 @@ The table takes 1 to {} rows	Tablo 1 ile {} arasında satır alır
 The width of the table must be from 20 to 1000 mm	Tablo genişliği 20 ile 1000 mm arasında olmalıdır
 The text height of the table must be from 1 to 10 mm	Tablonun metin yüksekliği 1 ile 10 mm arasında olmalıdır
 No report table with id {}	{} kimlikli rapor tablosu yok
+Unknown zoom {}: keep, page or 10 to 1600 percent	Bilinmeyen yakınlaştırma {}: keep, page veya yüzde 10 ile 1600 arası
+Unknown order of the bookmarks: {}	Bilinmeyen yer imi düzeni: {}
+What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Sayfadaki bir yere giden bağlantının gösterdiği: keep (görüntüleyicinin yakınlaştırması, varsayılan), page (tüm sayfa) veya çizim boyutunun yüzdesi, ör. 200
+Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Sayfa ağacına göre (structure, varsayılan) veya sayfa türü başına bir grupta (page_type) yer imleri

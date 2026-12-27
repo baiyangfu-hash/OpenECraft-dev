@@ -3192,3 +3192,7 @@ The table takes 1 to {} rows	Таблиця вміщує від 1 до {} ряд
 The width of the table must be from 20 to 1000 mm	Ширина таблиці має бути від 20 до 1000 мм
 The text height of the table must be from 1 to 10 mm	Висота тексту таблиці має бути від 1 до 10 мм
 No report table with id {}	Немає таблиці звіту з ідентифікатором {}
+Unknown zoom {}: keep, page or 10 to 1600 percent	Невідомий масштаб {}: keep, page або від 10 до 1600 відсотків
+Unknown order of the bookmarks: {}	Невідомий порядок закладок: {}
+What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Що показує посилання на місце сторінки: keep (масштаб переглядача, типово), page (уся сторінка) або відсоток від розміру креслення, напр. 200
+Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Закладки за деревом сторінок (structure, типово) або групою на кожен тип сторінки (page_type)

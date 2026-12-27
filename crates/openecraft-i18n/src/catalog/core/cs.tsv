@@ -3195,3 +3195,7 @@ The table takes 1 to {} rows	Tabulka pojme 1 až {} řádků
 The width of the table must be from 20 to 1000 mm	Šířka tabulky musí být 20 až 1000 mm
 The text height of the table must be from 1 to 10 mm	Výška textu tabulky musí být 1 až 10 mm
 No report table with id {}	Žádná tabulka výkazu s ID {}
+Unknown zoom {}: keep, page or 10 to 1600 percent	Neznámé přiblížení {}: keep, page nebo 10 až 1600 procent
+Unknown order of the bookmarks: {}	Neznámé uspořádání záložek: {}
+What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Co ukáže odkaz na místo na stránce: keep (přiblížení prohlížeče, výchozí), page (celá stránka) nebo procento velikosti výkresu, např. 200
+Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Záložky podle stromu stránek (structure, výchozí) nebo ve skupině pro každý typ stránky (page_type)

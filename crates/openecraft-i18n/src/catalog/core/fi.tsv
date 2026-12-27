@@ -4087,3 +4087,7 @@ The table takes 1 to {} rows	Taulukkoon mahtuu 1–{} riviä
 The width of the table must be from 20 to 1000 mm	Taulukon leveyden on oltava 20–1000 mm
 The text height of the table must be from 1 to 10 mm	Taulukon tekstin korkeuden on oltava 1–10 mm
 No report table with id {}	Ei raporttitaulukkoa tunnisteella {}
+Unknown zoom {}: keep, page or 10 to 1600 percent	Tuntematon zoomaus {}: keep, page tai 10–1600 prosenttia
+Unknown order of the bookmarks: {}	Tuntematon kirjanmerkkien järjestys: {}
+What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Mitä linkki sivun kohtaan näyttää: keep (katseluohjelman zoomaus, oletus), page (koko sivu) tai prosenttiosuus piirustuksen koosta, esim. 200
+Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Kirjanmerkit sivupuun mukaan (structure, oletus) tai ryhmänä sivutyyppiä kohti (page_type)

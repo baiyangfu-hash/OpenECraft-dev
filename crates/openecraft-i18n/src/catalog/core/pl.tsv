@@ -3222,3 +3222,7 @@ The table takes 1 to {} rows	Tabela mieści od 1 do {} wierszy
 The width of the table must be from 20 to 1000 mm	Szerokość tabeli musi wynosić od 20 do 1000 mm
 The text height of the table must be from 1 to 10 mm	Wysokość tekstu tabeli musi wynosić od 1 do 10 mm
 No report table with id {}	Brak tabeli raportu o identyfikatorze {}
+Unknown zoom {}: keep, page or 10 to 1600 percent	Nieznane powiększenie {}: keep, page lub od 10 do 1600 procent
+Unknown order of the bookmarks: {}	Nieznany układ zakładek: {}
+What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Co pokazuje łącze do miejsca na stronie: keep (powiększenie przeglądarki, domyślnie), page (cała strona) lub procent rozmiaru rysunku, np. 200
+Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Zakładki według drzewa stron (structure, domyślnie) lub w grupie na typ strony (page_type)
