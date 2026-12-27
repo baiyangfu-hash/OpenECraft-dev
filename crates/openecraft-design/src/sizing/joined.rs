@@ -3,6 +3,11 @@
 
 use super::*;
 
+/// The neutral pole of a switch or residual current device ("N", "N'").
+pub(super) fn neutral_pole(s: &SymbolInst, pin: usize) -> bool {
+    s.pins.get(pin).is_some_and(|x| x.trim().trim_end_matches('\'').eq_ignore_ascii_case("n"))
+}
+
 pub(super) struct Joined<'a> {
     prj: &'a Project,
     ends: HashMap<PinRef, Vec<PinRef>>,
@@ -64,7 +69,7 @@ impl<'a> Joined<'a> {
                 let s = &self.prj.pages[p.page].symbols[p.sym];
                 let line = on_line_side(s, p.pin, &BTreeSet::new()) != Some(false);
                 if passes_current(self.prj, s) || conductor_partner(self.prj, s, p.pin).is_some() {
-                    todo.extend(through_partner(self.prj, s, p.pin).filter(|_| line).map(|pin| PinRef { pin, ..p }));
+                    todo.extend(through_partner(self.prj, s, p.pin).filter(|_| line && !neutral_pole(s, p.pin)).map(|pin| PinRef { pin, ..p }));
                 } else if (line && is_protective(self.prj, s)) || kind_of(self.prj, s).is_some_and(|k| crate::loads::MAINS_LOADS.contains(&k)) {
                     return Some(s.tag.clone()).filter(|t| !t.is_empty());
                 }

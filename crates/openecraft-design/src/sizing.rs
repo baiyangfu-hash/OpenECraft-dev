@@ -608,7 +608,7 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             // The current passes a contactor, an overload relay or a switch to the load behind it.
             let line = on_line_side(s, p.pin, &BTreeSet::new());
             if passes_current(prj, s) || conductor_partner(prj, s, p.pin).is_some() {
-                if let Some(pin) = through_partner(prj, s, p.pin).filter(|_| line != Some(false)) {
+                if let Some(pin) = through_partner(prj, s, p.pin).filter(|_| line != Some(false) && !joined::neutral_pole(s, p.pin)) {
                     queue.extend(joined.reach(PinRef { pin, ..p }, &mut passed).into_iter().map(|q| (q, by)));
                 }
                 continue;
@@ -629,11 +629,14 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             let providing: Vec<&Part> = parts.iter().map(|p| &**p).filter(|p| kind.is_some_and(|k| p.functions.iter().any(|f| f.kind == k))).collect();
             let all: Vec<&Part> = parts.iter().map(|p| &**p).collect();
             let chosen = if providing.is_empty() { all } else { providing };
-            if silent.is_none() && kind.is_some_and(|k| crate::loads::MAINS_LOADS.contains(&k)) && chosen.iter().all(|p| parse_current(&p.current).is_none()) {
+            // A heater draws its power at its voltage; on three phases it is less.
+            let heater = |p: &Part| Some(crate::loads::parse_power(&p.power)? / parse_voltage(&p.voltage).filter(|u| *u > 0.0)?);
+            let rated = |p: &Part| parse_current(&p.current).or_else(|| heater(p).filter(|_| kind == Some(FnKind::Heater)));
+            if silent.is_none() && kind.is_some_and(|k| crate::loads::MAINS_LOADS.contains(&k)) && chosen.iter().all(|p| rated(p).is_none()) {
                 silent = Some(&s.tag);
             }
             for part in chosen {
-                if let Some(i) = parse_current(&part.current) {
+                if let Some(i) = rated(part) {
                     if load.as_ref().is_none_or(|l| i > l.1) {
                         load = Some((s.tag.clone(), i, parse_voltage(&part.voltage), by));
                     }
