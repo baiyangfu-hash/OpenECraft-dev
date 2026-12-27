@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn every_place_of_a_device_has_an_entry_that_leads_there() {
     let prj = openecraft_core::sample::demo_project();
-    let tag = prj.layout.enclosures.iter().flat_map(|e| &e.items).find(|i| prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == i.tag).count() > 1).expect("a placed device with several functions").tag.clone();
+    let tag = prj.layout.enclosures.iter().flat_map(|e| &e.items).find(|i| !i.tag.is_empty() && prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == i.tag).count() > 1).expect("a placed device with several functions").tag.clone();
     let all = entries(&prj, &tag);
     let symbols: Vec<(usize, u64)> = prj.pages.iter().enumerate().flat_map(|(i, p)| p.symbols.iter().filter(|s| s.tag == tag).map(move |s| (i, s.id))).collect();
     let pages: Vec<(usize, u64)> = all.iter().filter_map(|(_, t)| if let Target::Page { page, id } = t { Some((*page, *id)) } else { None }).collect();
