@@ -14,7 +14,7 @@ use openecraft_core::checks;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::forms::{LevelKey, ReportRoot, ViewDef};
 use openecraft_core::issue::{Issue, Severity};
-use openecraft_core::model::checks::{CheckSettings, Level};
+use openecraft_core::model::checks::{AgentPolicy, CheckSettings, Level};
 use openecraft_core::model::natural_cmp;
 use openecraft_view::{IssueRow, ViewParams};
 use openecraft_ui::icons::{self, Icon};
@@ -182,6 +182,10 @@ pub enum Step {
     UseScheme(String),
     /// Accepted messages come back when their text changes (`true`) or stay accepted.
     ReopenChanged(bool),
+    /// What programs and AI agents may change of the check settings.
+    Agents(AgentPolicy),
+    /// Confirms or dismisses the suggestion of a program with the number `id`, by the user on the date.
+    Decide { id: u64, confirm: bool, user: String, date: String },
     /// Runs the quick fix of a message: the command of the plugins with its arguments.
     Fix(String, serde_json::Value),
 }
@@ -220,9 +224,57 @@ pub fn open_check_settings(session: &mut Session, after: CheckSettings) -> Resul
     session.apply_ops(vec![Op::Typed(op)]).map_err(|e| e.to_string())
 }
 
+/// The choices of what programs may change of the check settings, as shown.
+pub fn policy_title(policy: AgentPolicy) -> &'static str {
+    match policy {
+        AgentPolicy::All => tr("Change everything; each change is recorded"),
+        AgentPolicy::SuggestSafety => tr("Only suggest changes of safety checks and rule sets"),
+        AgentPolicy::None => tr("Change nothing, only suggest"),
+    }
+}
+
+/// The section of programs and AI agents: what they may change, what they suggest and what they changed.
+pub fn agents_section(ui: &mut egui::Ui, settings: &CheckSettings, commands: bool, user: &str, date: &str) -> Option<Step> {
+    let mut step = None;
+    egui::CollapsingHeader::new(RichText::new(tr("Programs and AI agents")).strong()).default_open(!settings.suggestions.is_empty()).show(ui, |ui| {
+        for policy in AgentPolicy::ALL {
+            if ui.add_enabled(commands, egui::RadioButton::new(settings.agents == policy, policy_title(policy))).on_disabled_hover_text(plugin_off()).clicked() && settings.agents != policy {
+                step = Some(Step::Agents(policy));
+            }
+        }
+        ui.weak(tr("Releases, safety findings and the signature of the inspection report are left to a person with every choice."));
+        if !settings.suggestions.is_empty() {
+            ui.label(RichText::new(tr_fmt!("Suggestions ({})", settings.suggestions.len())).strong());
+        }
+        for s in &settings.suggestions {
+            ui.horizontal_wrapped(|ui| {
+                for (confirm, icon, hint) in [(true, Icon::Check, tr("Confirm the suggestion")), (false, Icon::Close, tr("Dismiss the suggestion"))] {
+                    if ui.add_enabled_ui(commands, |ui| icons::button(ui, icon, hint)).inner.clicked() {
+                        step = Some(Step::Decide { id: s.id, confirm, user: user.to_string(), date: date.to_string() });
+                    }
+                }
+                let args = s.args.iter().map(|(k, v)| format!("{k}: {}", v.as_str().map_or_else(|| v.to_string(), str::to_string))).collect::<Vec<_>>().join(", ");
+                ui.monospace(&s.command);
+                ui.label(args);
+                ui.label(&s.reason);
+                ui.weak(format!("{} {}", s.by, s.date));
+            });
+        }
+        if !settings.agent_changes.is_empty() {
+            ui.label(RichText::new(tr_fmt!("Changes made by programs ({})", settings.agent_changes.len())).strong());
+            egui::ScrollArea::vertical().id_salt("agent_log").max_height(160.0).show(ui, |ui| {
+                for c in settings.agent_changes.iter().rev() {
+                    ui.label(openecraft_core::signoff::change_text(c));
+                }
+            });
+        }
+    });
+    step
+}
+
 /// The commands of the check settings plugin are there (the plugin is switched on).
 pub fn commands_on(plugins: &Plugins) -> bool {
-    ["accept_message", "set_message_level", "set_check", "use_check_scheme", "reopen_changed_messages"].iter().all(|c| plugins.command(c).is_some())
+    ["accept_message", "set_message_level", "set_check", "use_check_scheme", "reopen_changed_messages", "set_agent_check_policy", "decide_check_suggestion"].iter().all(|c| plugins.command(c).is_some())
 }
 
 /// Why the clicks that run its commands are unavailable.
@@ -235,7 +287,7 @@ pub fn plugin_off() -> &'static str {
 /// switched off they give [`plugin_off`] and change nothing (the pane disables them); taking back what no check reports any more and
 /// importing a check scheme have no command and are steps of the pane.
 pub fn check_step(session: &mut Session, plugins: &Plugins, step: Step) -> Result<(), String> {
-    let command_step = matches!(step, Step::Accept { .. } | Step::Level(..) | Step::Check(..) | Step::UseScheme(..) | Step::ReopenChanged(..));
+    let command_step = matches!(step, Step::Accept { .. } | Step::Level(..) | Step::Check(..) | Step::UseScheme(..) | Step::ReopenChanged(..) | Step::Agents(..) | Step::Decide { .. });
     if command_step && !commands_on(plugins) {
         return Err(plugin_off().to_string());
     }
@@ -260,6 +312,8 @@ pub fn check_step(session: &mut Session, plugins: &Plugins, step: Step) -> Resul
         Step::Check(name, enabled) => plugins_ui::run_named(session, plugins, "set_check", json!({ "name": name, "enabled": enabled })).map(|_| ()),
         Step::UseScheme(name) => plugins_ui::run_named(session, plugins, "use_check_scheme", json!({ "name": name })).map(|_| ()),
         Step::ReopenChanged(on) => plugins_ui::run_named(session, plugins, "reopen_changed_messages", json!({ "enabled": on })).map(|_| ()),
+        Step::Agents(policy) => plugins_ui::run_named(session, plugins, "set_agent_check_policy", json!({ "policy": policy.key() })).map(|_| ()),
+        Step::Decide { id, confirm, user, date } => plugins_ui::run_named(session, plugins, "decide_check_suggestion", json!({ "id": id, "confirm": confirm, "user": user, "date": date })).map(|_| ()),
         Step::Fix(command, args) => plugins_ui::run_named(session, plugins, &command, args).map(|_| ()),
         Step::ApplyScheme(json) => edit_copy(session, "import_check_scheme", |prj| openecraft_core::checks::apply_scheme(prj, &json)),
         Step::RemoveStale(ids) => edit_copy(session, "remove_stale_accepted", |prj| {

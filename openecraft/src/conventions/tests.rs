@@ -715,7 +715,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("store", &["archive", "changes", "engine", "error_kind", "fsys", "model", "parallel", "phases", "storage", "uuid", "working_copy", "zip"]),
     ("object_history", &["compare", "engine", "fsys", "model", "revision", "store"]),
     ("merge_check", &["allocation", "engine", "model", "netlist", "ops", "placements", "storage", "store", "structure", "wirenum"]),
-    ("projects", &["archive", "fsys", "index", "issue", "model", "properties", "storage", "store", "verify"]),
+    ("projects", &["archive", "error_kind", "fsys", "index", "issue", "model", "properties", "revision", "signoff", "storage", "store", "verify"]),
     ("project_copy", &["archive", "model", "projects", "store"]),
     ("share", &["archive", "model", "parts"]),
     ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),

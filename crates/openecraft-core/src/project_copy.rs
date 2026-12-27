@@ -174,6 +174,7 @@ fn header(prj: &Project) -> Project {
     // devices that are not copied (the coordination of protective devices is by part
     // number: master data, kept).
     out.check_settings.accepted.clear();
+    out.check_settings.suggestions.clear();
     out.electrical.safety.clear();
     unlink(&mut out);
     out.normalize();

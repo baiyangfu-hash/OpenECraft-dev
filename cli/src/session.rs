@@ -159,6 +159,8 @@ pub struct Session {
     pub company_plugins: Option<PathBuf>,
     /// The plugins the editor keeps, with the answers for them: no agent writes it.
     pub editor_plugins: Option<PathBuf>,
+    /// The name the client of the MCP server gave itself.
+    pub agent: Option<String>,
     /// Where the changes of `edit` come from; the MCP server sets `Mcp`.
     pub origin: openecraft_core::engine::Origin,
     /// The running simulation of the open project (`simulation_step`).
@@ -266,6 +268,7 @@ impl Session {
             trusted_plugins: None,
             company_plugins: None,
             editor_plugins: None,
+            agent: None,
             origin: openecraft_core::engine::Origin::Cli,
             simulation: None,
             parts_index: RefCell::new(None),
@@ -321,6 +324,7 @@ impl Session {
         run.mcp_kept = self.mcp_kept.clone();
         run.mcp_branch = self.mcp_branch.clone();
         run.origin = self.origin;
+        run.agent = self.agent.clone();
         run
     }
 
@@ -429,7 +433,13 @@ impl Session {
             if let Some(reason) = openecraft_api::removal::ask(self.plugins.removal_checks(), h.committed(), &next).refused {
                 return Err(reason);
             }
-            let ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
+            let mut ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
+            match command {
+                // The branch takes over what stands in the project already.
+                openecraft_core::collab::held::BRANCH_UPDATE => {}
+                "branch_merge" | "replay_conflicts" => openecraft_core::signoff::take_over(h, &next, &ops, origin, self.plugins.ask_sign_off)?,
+                _ => openecraft_core::signoff::settle_step(h, &mut next, &mut ops, origin, None, self.plugins.ask_sign_off)?,
+            }
             // The ops are all that differs from the committed project.
             let done = ops.is_empty() || with_origin(h, origin, |h| {
                 h.set_known(true);
@@ -541,6 +551,7 @@ impl Session {
             }
             None => self.history = Some(History::new(&prj)),
         }
+        self.name_program();
         // Opening is no step of the history.
         self.historied = self.last_step();
         if let Some(h) = &mut self.history {
@@ -1722,6 +1733,19 @@ impl Session {
         ran.map_err(|e| openecraft_api::handler_error(&answer.cause.plugin, e))
     }
 
+    /// Names who makes the steps from now on in the record of changed check settings: the agent of the MCP server, else the
+    /// command line with its author.
+    pub fn name_program(&mut self) {
+        let name = match (&self.agent, self.origin) {
+            (Some(agent), openecraft_core::engine::Origin::Mcp) => format!("MCP ({agent})"),
+            (None, openecraft_core::engine::Origin::Mcp) => "MCP".into(),
+            _ => format!("command line ({})", self.author_name()),
+        };
+        if let Some(h) = &mut self.history {
+            h.program = openecraft_core::history::Program { name, person: openecraft_session::session::default_author(), today: self.plugins.today };
+        }
+    }
+
     /// Keeps as many undo steps as the setting asks for now (`settings::UNDO_STEPS`):
     /// after a write of a settings file. A new step reads it by itself
     /// (`History::limit_by`); undo and redo never drop a step.
@@ -1757,6 +1781,7 @@ impl Session {
     fn undo_step(&mut self, rest: bool) -> Result<bool, String> {
         let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) else { return Err(no_project()) };
         let can = h.can_undo();
+        may_move(self.origin, h.next_undo().map(openecraft_core::engine::Txn::inverse).as_ref(), prj)?;
         let refused = if rest { h.undo_rest(prj) } else { h.undo(prj) };
         self.write_folder();
         refused.map_or(Ok(can), Err).and_then(|can| self.host_refused().map(|()| can))
@@ -1765,10 +1790,19 @@ impl Session {
     pub fn redo(&mut self) -> Result<bool, String> {
         let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) else { return Err(no_project()) };
         let can = h.can_redo();
+        may_move(self.origin, h.next_redo(), prj)?;
         let refused = h.redo(prj);
         self.write_folder();
         refused.map_or(Ok(can), Err).and_then(|can| self.host_refused().map(|()| can))
     }
+}
+
+/// Whether a program may undo or do again the step `txn`: not one that brings back or removes a sign-off.
+fn may_move(origin: openecraft_core::engine::Origin, txn: Option<&openecraft_core::engine::Txn>, prj: &Project) -> Result<(), String> {
+    use openecraft_core::engine::Origin;
+    let Some(txn) = txn.filter(|_| origin == Origin::Mcp) else { return Ok(()) };
+    let own = matches!(txn.origin, Origin::Mcp | Origin::Plugin);
+    openecraft_core::signoff::moved(prj, &txn.ops, own).map_or(Ok(()), Err)
 }
 
 impl Drop for Session {

@@ -261,7 +261,7 @@ fn search_projects(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let mut b = Batch::default();
+    let mut b = Batch { by_program: true, ..Default::default() };
     if let Some(Value::Object(set)) = a.value("set") {
         for (k, v) in set {
             let v = match v {

@@ -83,7 +83,7 @@ time = "0.3"
 
 # The same for Windows.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { workspace = true, features = [
     "Wdk_Foundation",
     "Wdk_Storage_FileSystem",
     "Wdk_System_IO",
