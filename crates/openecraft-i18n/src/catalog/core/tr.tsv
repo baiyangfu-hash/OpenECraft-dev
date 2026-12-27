@@ -122,6 +122,7 @@ Ampere	Amper
 Ampere-hour meter	Amper-saat sayacı
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	{1} dosyası olmayan {0} istemcisinin bir kimliği (dosyalarda bu istemcinin {2} kimliği var)
 An address expected instead of {}	{} yerine bir adres bekleniyor
+An enclosure needs a name	Panonun bir adı olmalı
 An enclosure or panel item shows a tag other than the name of its device	Bir pano veya pano öğesi cihazının adından farklı bir etiket gösteriyor
 An escape route has at least two points	Bir kaçış yolunun en az iki noktası vardır
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Bir kaçış yolu {} ila {} mm genişliğindedir; daha geniş olan bir panik önleme alanı veya birkaç yoldur
@@ -355,6 +356,7 @@ Communication	İletişim
 Communication and data	İletişim ve veri
 Communication module	İletişim modülü
 Compact enclosure (wall-mounted)	Kompakt pano (duvara monte)
+Comparison schemes	Karşılaştırma şemaları
 Completed	Tamamlandı
 Components must be UL listed or recognized (UL 508A, 29)	Bileşenler UL listeli veya UL tanınmış olmalıdır (UL 508A, 29)
 Compressed air	Basınçlı hava
@@ -2292,6 +2294,7 @@ The first column must be Key	İlk sütun Key olmalıdır
 The first value of a variable has to be a constant	Bir değişkenin başlangıç değeri sabit olmalıdır
 The folder {} already holds the project {}: a split project needs a folder of its own	{} klasörü zaten {} projesini içeriyor: bölünmüş bir proje kendi klasörüne ihtiyaç duyar
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	{} klasörü hiçbir projeye ait olmayan dosyalar içeriyor ({}): bölünmüş bir proje kendi klasörüne ihtiyaç duyar
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	{} klasörü tamamlanmamış bir farklı kaydetme işleminin dosyalarını içeriyor: klasörü boşaltın veya başka bir klasör seçin
 The form of the report {} comes from standard {}, further down the list than {}	{0} raporunun formu, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	{} raporunun formu {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The format ended with an error	Biçim bir hatayla sona erdi

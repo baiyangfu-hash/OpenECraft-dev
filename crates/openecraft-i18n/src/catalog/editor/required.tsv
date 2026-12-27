@@ -1767,7 +1767,6 @@ Generated page – edit via page properties	Erzeugte Seite – bearbeiten über 
 Generates the pages of all report blocks again	Erzeugt die Seiten aller Auswertungsblöcke neu	Génère à nouveau les pages de tous les blocs de rapports	Vuelve a generar las páginas de todos los bloques de informes
 Generates the pages of the report blocks at and below this level again	Erzeugt die Seiten der Auswertungsblöcke auf und unter dieser Ebene neu	Génère à nouveau les pages des blocs de rapports de ce niveau et des niveaux inférieurs	Genera de nuevo las páginas de los bloques de informes de este nivel y de los niveles inferiores
 Generates {} pages	Erzeugt {} Seiten	Génère {} pages	Genera {} páginas
-Generating the report	Der Bericht wird erzeugt	Génération du rapport	Generando el informe
 Generation failed: {}	Erzeugen fehlgeschlagen: {}	Échec de la génération : {}	Error al generar: {}
 Generator junction box	Generatoranschlusskasten	Boîte de jonction générateur	Caja de conexión del generador
 Generic	Generisch	Générique	Genérico
@@ -5603,6 +5602,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} was not opened: the read was stopped to close the window.	{} wurde nicht geöffnet: das Lesen wurde angehalten, um das Fenster zu schließen.	{} n'a pas été ouvert : la lecture a été arrêtée pour fermer la fenêtre.	{} no se abrió: la lectura se detuvo para cerrar la ventana.
 {} was not read again; Save asks where to keep the project.	{} wurde nicht erneut gelesen; Speichern fragt, wo das Projekt abgelegt werden soll.	{} n'a pas été relu ; Enregistrer demande où conserver le projet.	{} no se volvió a leer; Guardar pregunta dónde guardar el proyecto.
 {} was taken there and is now {}.	{} war dort schon vergeben und heißt jetzt {}.	{} y était déjà pris et devient {}.	{} ya estaba en uso allí y ahora es {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} wurde ohne die Änderungen eines anderen Programms geschrieben, und das Projekt bleibt, wo es war: {}	{} a été écrit sans les modifications d'un autre programme, et le projet reste où il était : {}	{} se ha escrito sin lo que cambió otro programa, y el proyecto se queda donde estaba: {}
 {} windows	{} Fenster	{} fenêtres	{} ventanas
 {} wire pieces joined	{} Verbindungsstücke zusammengefasst	{} segments de fil fusionnés	{} tramos de cable unidos
 {} wires changed	{} Verbindungen geändert	{} fils modifiés	{} cables modificados
