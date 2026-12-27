@@ -904,7 +904,7 @@ fn surfaces_are_listed_with_keys_and_exchange_their_equipment() {
     assert!(run(&mut s, "list_surfaces", json!({ "key": "902/front" })).is_err());
     // The left side is as deep as the cabinet and has a flange: the item reaches over its lower edge.
     let done = run(&mut s, "exchange_mounting_surfaces", json!({ "enclosure": "+C1", "face": "plate", "other": "left" })).unwrap();
-    assert_eq!(done["moved"], json!([901]));
+    assert_eq!(done["moved"], json!([901]), "{done}");
     assert_eq!(done["misfits"][0]["items"], json!([901]));
     assert_eq!(run(&mut s, "list_enclosures", json!({})).unwrap()[0]["faces"][0]["face"], "left");
     assert!(run(&mut s, "exchange_mounting_surfaces", json!({ "enclosure": "+C1", "face": "plate", "other": "lid" })).is_err());
