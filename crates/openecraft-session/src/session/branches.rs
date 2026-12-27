@@ -324,7 +324,7 @@ impl Session {
     }
 
     /// The user discarded the changes of the branch ([`Session::discard_unfolded`]).
-    pub(super) fn discard_branch(&mut self) {
+    pub(super) fn discard_shown(&mut self) {
         let last = self.last_entry();
         if let Some(on) = &mut self.on_branch {
             on.discarded = Some(last);

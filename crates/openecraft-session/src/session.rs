@@ -1822,7 +1822,7 @@ impl Session {
     /// be written is not tried again when it is left for what the user was asked about ([`Session::keep_discarded`]).
     pub fn discard_unfolded(&mut self) {
         self.finish_fold();
-        self.discard_branch();
+        self.discard_shown();
         if self.stored.is_some() && self.guest.is_none() {
             self.feed_journal();
             self.discarded = true;
