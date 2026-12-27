@@ -51,6 +51,11 @@ page)** place une macro de fenêtre à la souris, **➕ Insérer comme nouvelle 
 une macro de page après la page ouverte, et **Supprimer la macro** retire la macro de la
 bibliothèque.
 
+Une macro de fenêtre reste au curseur après un clic, pour être placée plusieurs fois : chaque placement est une boîte de
+macro avec ses propres repères et sa propre étape d'annulation. Tab (*Paramètres › Raccourcis clavier*) passe l'aperçu à la variante
+suivante, dont le nom figure dans l'indication ; les variantes qui n'acceptent pas les valeurs données sont passées. Échap ou
+un clic droit termine et sélectionne la macro placée en dernier.
+
 **Macros 3D** de l'implantation : un ensemble inséré à partir d'une macro 3D la retient.
 Enregistrer de nouveau une macro 3D sous son nom (*Enregistrer comme macro 3D…*) ou une *Synchroniser la bibliothèque* qui la modifie
 (*Mettre à jour les macros 3D placées*) donne à chacun de ses ensembles les nouveaux
