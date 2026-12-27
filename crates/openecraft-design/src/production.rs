@@ -139,6 +139,28 @@ pub fn item_holes(it: &PanelItem, parts: &[Part]) -> Vec<Hole> {
         .collect()
 }
 
+/// The drill holes the data of an item's part gives it: those of the drilling pattern it is
+/// fitted with (which may have none), otherwise the part's own, with their thread and their
+/// places on the face, turned with the item. `None` for a part without such data.
+pub fn part_hole_places(it: &PanelItem, parts: &[Part]) -> Option<(String, Vec<P>)> {
+    let part = parts.iter().find(|x| x.number == it.part).or_else(|| crate::parts::catalog().iter().find(|x| x.number == it.part))?;
+    let (thread, places) = match part.drilling_pattern(&it.pattern) {
+        Some(dp) => {
+            let thread = if dp.hole_thread.is_empty() { &part.mounting_data.hole_thread } else { &dp.hole_thread };
+            (thread.clone(), dp.holes.iter().map(|[x, y]| p(*x, *y)).collect())
+        }
+        None => part_holes(part)?,
+    };
+    // Turned devices (width and height swapped) turn their pattern.
+    let swapped = (part.width - part.height).abs() > 0.5 && (it.w - part.height).abs() < 0.5 && (it.h - part.width).abs() < 0.5;
+    let rotation = it.rotation.unwrap_or(if swapped { PanelRotation::Deg90 } else { PanelRotation::Deg0 });
+    let turned = |q: P| {
+        let [x, y] = rotation.map([q.x, q.y], [part.width, part.height]);
+        p(it.x + x, it.y + y)
+    };
+    Some((thread, places.into_iter().map(turned).collect()))
+}
+
 /// Fixing points of an item as tapped holes (the pattern, independent of the
 /// fastening).
 fn pattern_holes(it: &PanelItem, parts: &[Part]) -> Vec<Hole> {
@@ -169,27 +191,8 @@ fn pattern_holes(it: &PanelItem, parts: &[Part]) -> Vec<Hole> {
             v
         }
         ItemKind::Device | ItemKind::Accessory | ItemKind::MountingPlate => {
-            let part = parts.iter().find(|x| x.number == it.part).or_else(|| crate::parts::catalog().iter().find(|x| x.number == it.part));
-            // The drilling pattern the device is fitted with (it may have no holes),
-            // otherwise the part's own.
-            let spec = match part.and_then(|pd| pd.drilling_pattern(&it.pattern).map(|dp| (pd, dp))) {
-                Some((pd, dp)) => {
-                    let thread = if dp.hole_thread.is_empty() { &pd.mounting_data.hole_thread } else { &dp.hole_thread };
-                    Some((thread.clone(), dp.holes.iter().map(|[x, y]| p(*x, *y)).collect()))
-                }
-                None => part.and_then(part_holes),
-            };
-            match spec {
-                Some((thread, pts)) => {
-                    // Turned devices (width and height swapped) turn their pattern.
-                    let pd = part.unwrap();
-                    let inferred=if (pd.width - pd.height).abs() > 0.5 && (it.w - pd.height).abs() < 0.5 && (it.h - pd.width).abs() < 0.5 {crate::panel::PanelRotation::Deg90} else {crate::panel::PanelRotation::Deg0};
-                    let rotation=it.rotation.unwrap_or(inferred);
-                    pts.into_iter()
-                        .map(|q| {let [x,y]=rotation.map([q.x,q.y],[pd.width,pd.height]);p(it.x+x,it.y+y)})
-                        .map(|q| hole(it.id, q, &thread))
-                        .collect()
-                }
+            match part_hole_places(it, parts) {
+                Some((thread, places)) => places.into_iter().map(|q| hole(it.id, q, &thread)).collect(),
                 None if it.kind!=ItemKind::MountingPlate && it.w > 2.0 * DEVICE_HOLE_INSET && it.h > 2.0 * DEVICE_HOLE_INSET => {
                     let i = DEVICE_HOLE_INSET;
                     vec![hole(it.id, p(it.x + i, it.y + i), "M4"), hole(it.id, p(it.x + it.w - i, it.y + it.h - i), "M4")]
@@ -1289,17 +1292,6 @@ fn chosen_for<'a>(prj: &'a Project, at: &str, to: &str) -> Option<&'a WireTermin
             let mut wider = std::iter::successors(at.rsplit_once(':'), |(d, _)| d.rsplit_once(':')).map(|(d, _)| d);
             wider.find_map(|d| chosen.iter().find(|t| t.at == d && t.to.is_empty()))
         })
-}
-
-/// End treatment of the end `at` of the wire of `cross_section` from `at` to `to`: as
-/// chosen ([`termination_of`]), otherwise ferrules or the bare conductor as the layout
-/// sets; without the other wires at `at` (twin ferrules are not paired, see [`Ends`]).
-pub fn end_at(prj: &Project, at: &str, to: &str, cross_section: &str) -> Option<EndTreatment> {
-    let code = prj.layout.ferrule_code;
-    match termination_of(prj, at, to) {
-        Some(kind) => treatment(cross_section, kind, code).map(|e| e.for_opening(0.0, chosen_for(prj, at, to))),
-        None => end_treatment(cross_section, prj.layout.ferrules, code),
-    }
 }
 
 /// Chooses the termination of the wire ends at `at` (a connection point or a device),
