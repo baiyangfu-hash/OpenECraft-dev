@@ -550,6 +550,115 @@ fn the_breaker_of_a_feed_has_the_rated_current_set_for_the_device() {
     assert_eq!((f.protection.rated, f.trip_current), (63.0, 5.0 * 63.0));
 }
 
+/// Sets a value of -F1 by hand.
+fn by_hand(k: &mut Kit, key: &str, value: &str) {
+    openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F1".into()), key, value).unwrap();
+}
+
+/// Rated and tripping current of -F1 in the short circuit, with its rated current in the sizing.
+fn currents(k: &Kit) -> (f32, f32, Option<f32>) {
+    let f = &faults_of(k)[0];
+    (f.protection.rated, f.trip_current, openecraft_core::sizing::protective_current(&k.prj, "-F1"))
+}
+
+const C63: &str = "Characteristic: C\nBreaking capacity: 10 kA\nLet-through energy: 0.1 kA: 5000; 10 kA: 1000000";
+
+#[test]
+fn a_breaker_that_cannot_be_set_keeps_the_current_of_its_part() {
+    let mut k = feeder((FnKind::Breaker1, "63 A", C63), "2.5 mm²", 60.0);
+    k.part("-E1", FnKind::Heater, "1 2", |p| (p.current, p.voltage) = ("8 A".into(), "230 V AC".into()));
+    let errors = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.severity == Severity::Error).map(|i| i.message()).collect::<Vec<_>>();
+    let (before, was) = (errors(&k), currents(&k));
+    assert_eq!((was.0, was.2), (63.0, Some(63.0)));
+    assert!(before.len() >= 3, "{before:?}");
+    for key in ["device.rated_current", "device.current_setting"] {
+        for value in ["10", "100"] {
+            let mut k = Kit { prj: k.prj.clone() };
+            by_hand(&mut k, key, value);
+            assert_eq!((errors(&k), currents(&k)), (before.clone(), was), "{key} {value}");
+            assert!(messages(&k).contains(&format!("-F1: {value} A set for the device, but its part {} is rated 63 A and cannot be set to that: the calculations take 63 A", k.prj.devices["-F1"].parts[0].number)), "{:?}", messages(&k));
+        }
+    }
+    // The value of the part again: no contradiction.
+    by_hand(&mut k, "device.rated_current", "63");
+    assert!(!messages(&k).iter().any(|m| m.contains("set for the device")));
+}
+
+#[test]
+fn a_fuse_and_a_device_with_two_protective_parts_keep_the_currents_of_their_parts() {
+    let mut k = feeder((FnKind::Fuse, "63 A", "Utilisation category: gG\nBreaking capacity: 100 kA"), "2.5 mm²", 60.0);
+    let was = currents(&k);
+    by_hand(&mut k, "device.rated_current", "16");
+    assert_eq!(currents(&k), was);
+    // The link in a fuse base.
+    let mut k = feeder((FnKind::Fuse, "160 A", ""), "2.5 mm²", 60.0);
+    k.part("-F1", FnKind::Generic, "", |p| (p.current, p.subgroup, p.tech_data) = ("63 A".into(), openecraft_core::sizing::FUSE_LINK.into(), "Utilisation category: gG\nBreaking capacity: 100 kA".into()));
+    assert_eq!((currents(&k).0, currents(&k).2), (63.0, Some(63.0)));
+    by_hand(&mut k, "device.rated_current", "16");
+    assert_eq!((currents(&k).0, currents(&k).2), (63.0, Some(63.0)));
+    // The smaller part first.
+    let mut k = feeder((FnKind::Breaker1, "16 A", C63), "2.5 mm²", 60.0);
+    k.part("-F1", FnKind::Breaker1, "1 2", |p| (p.current, p.tech_data) = ("63 A".into(), C63.into()));
+    assert_eq!((currents(&k).0, currents(&k).2), (63.0, Some(63.0)));
+    by_hand(&mut k, "device.rated_current", "10");
+    assert_eq!((currents(&k).0, currents(&k).2), (63.0, Some(63.0)));
+}
+
+#[test]
+fn an_adjustable_release_counts_with_one_value_within_its_range() {
+    let lsi = "Characteristic: LSI\nBreaking capacity: 36 kA\nInstantaneous trip: 10 x In";
+    for (kind, tech, range, part) in [(FnKind::Breaker1, lsi, "100 - 250 A", (100.0, 250.0)), (FnKind::MotorProtection, "Breaking capacity: 36 kA", "40 - 63 A", (40.0, 63.0))] {
+        for key in ["device.rated_current", "device.current_setting"] {
+            let rated = |value: &str| {
+                let mut k = feeder((kind, range, tech), "70 mm²", 500.0);
+                by_hand(&mut k, key, value);
+                (currents(&k).0, currents(&k).2, messages(&k).iter().any(|m| m.contains("outside the setting range")))
+            };
+            assert_eq!(rated("10"), (part.0, Some(part.0), true), "{range} {key}");
+            assert_eq!(rated("50000"), (part.1, Some(part.1), true), "{range} {key}");
+            let within = part.0 + 10.0;
+            assert_eq!(rated(&within.to_string()), (within, Some(within), false), "{range} {key}");
+        }
+    }
+    // The setting goes before the rated current.
+    let mut k = feeder((FnKind::Breaker1, "100 - 250 A", lsi), "70 mm²", 500.0);
+    by_hand(&mut k, "device.rated_current", "250");
+    by_hand(&mut k, "device.current_setting", "120");
+    assert_eq!((currents(&k).0, currents(&k).2), (120.0, Some(120.0)));
+}
+
+#[test]
+fn a_part_with_one_current_that_may_be_the_top_of_a_range_is_not_verified_below_it() {
+    let mut k = feeder((FnKind::Breaker1, "250 A", "Characteristic: LSI\nBreaking capacity: 36 kA"), "70 mm²", 50.0);
+    assert_eq!(currents(&k).0, 250.0);
+    by_hand(&mut k, "device.rated_current", "100");
+    let said = "-F1: not verified, 100 A set, but its part states 250 A only and no setting range";
+    assert!(faults_of(&k).is_empty());
+    assert_eq!(about_f1(&k), [(Severity::Error, said.to_string())]);
+    let sizing: Vec<_> = openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.check == "cable_sizing" && i.message() == said).map(|i| i.severity).collect();
+    assert_eq!(sizing, [Severity::Warning]);
+}
+
+#[test]
+fn a_current_setting_that_is_no_number_above_zero_is_told() {
+    let mut k = feeder((FnKind::MotorProtection, "4 - 6 A", ""), "2.5 mm²", 5.0);
+    for value in ["0", "-3"] {
+        by_hand(&mut k, "device.current_setting", value);
+        assert!(messages(&k).iter().any(|m| m.starts_with(&format!("-F1: the current setting \"{value}\" of the device is no number above 0"))), "{:?}", messages(&k));
+    }
+}
+
+#[test]
+fn results_with_the_values_of_an_invented_part_name_it() {
+    let mut k = feeder((FnKind::Breaker1, "16 A", C63), "2.5 mm²", 5.0);
+    let about = |k: &Kit| messages(k).into_iter().filter(|m| m.contains("invented part")).collect::<Vec<_>>();
+    assert!(about(&k).is_empty());
+    let number = k.prj.devices["-F1"].parts[0].number.clone();
+    k.prj.parts.iter_mut().find(|p| p.number == number).unwrap().number = "GEN.MCB".into();
+    k.prj.devices.get_mut("-F1").unwrap().parts[0].number = "GEN.MCB".into();
+    assert_eq!(about(&k), ["-F1: calculated with the example values of the invented part GEN.MCB"]);
+}
+
 #[test]
 fn devices_behind_a_short_circuit_of_two_phases_are_not_verified() {
     let mut k = feeder((FnKind::Breaker1, "16 A", "Breaking capacity: 10 kA\nLet-through energy: 0.1 kA: 5000; 10 kA: 28000"), "2.5 mm²", 10.0);

@@ -191,14 +191,19 @@ fn stated(part: &Part, kind: FnKind, electronic: bool) -> Option<Characteristic>
     })
 }
 
+/// The current of the part cannot be set: a fuse, or a circuit breaker whose part states the characteristic of a
+/// thermal-magnetic release that is not adjustable.
+pub(crate) fn is_fixed(part: &Part, kind: FnKind) -> bool {
+    let electronic = part.tech_value("Short-time pickup").and_then(first_number).is_some();
+    let relay = matches!(kind, FnKind::MotorProtection | FnKind::Overload);
+    !relay && stated(part, kind, electronic).is_some_and(|c| !matches!(c, Characteristic::Motor | Characteristic::Electronic))
+}
+
 /// The tripping characteristic of the device `tag` as its parts state it; `None` where
 /// the calculations assume C ([`of_device`]).
 pub fn stated_characteristic(prj: &Project, tag: &str) -> Option<Characteristic> {
-    crate::sizing::protective_parts(prj, tag, None).into_iter().find_map(|(p, kind)| {
-        let part = crate::sizing::fuse_link(prj, tag).unwrap_or(p);
-        crate::sizing::parse_current(&part.current)?;
-        stated(&part, kind, part.tech_value("Short-time pickup").and_then(first_number).is_some())
-    })
+    let (part, kind) = crate::sizing::leading_part(prj, tag, None)?;
+    stated(&part, kind, part.tech_value("Short-time pickup").and_then(first_number).is_some())
 }
 
 impl Protection {
@@ -341,26 +346,25 @@ impl Protection {
 }
 
 /// Protection data of a device: its part with a protective function; none for a fuse
-/// switch disconnector fitted with solid links (an isolator).
+/// switch disconnector fitted with solid links (an isolator). Its rated current is the one that counts with the
+/// values set for the device ([`crate::ratings`]); none where that is not known. Of several protective parts the one
+/// with the highest current counts.
 pub fn of_device(prj: &Project, tag: &str) -> Option<Protection> {
     if crate::sizing::isolates_only(prj, tag) {
         return None;
     }
-    crate::sizing::protective_parts(prj, tag, None).into_iter().find_map(|(p, kind)| {
-        // A fuse base or fuse switch disconnector protects with its fuse links.
-        let link = crate::sizing::fuse_link(prj, tag);
-        let mut found = Protection::of_part(&link.unwrap_or(p), kind)?;
-        // The magnetic release of a motor protection switch is fixed: a lower setting of the device does not lower its
-        // current.
-        if found.characteristic == Characteristic::Motor {
-            let full = crate::sizing::part(prj, &found.part).and_then(|p| crate::sizing::parse_current(&p.current));
-            if let Some(full) = full {
-                let (lo, hi) = found.instantaneous;
-                found.instantaneous = (lo * full / found.rated, hi * full / found.rated);
-            }
+    let (part, kind) = crate::sizing::leading_part(prj, tag, None)?;
+    let mut found = Protection::of_part(&part, kind)?;
+    // The magnetic release of a motor protection switch is fixed: a lower setting of the device does not lower its
+    // current.
+    if found.characteristic == Characteristic::Motor {
+        let full = crate::sizing::part(prj, &found.part).and_then(|p| crate::sizing::parse_current(&p.current));
+        if let Some(full) = full {
+            let (lo, hi) = found.instantaneous;
+            found.instantaneous = (lo * full / found.rated, hi * full / found.rated);
         }
-        Some(found)
-    })
+    }
+    Some(found)
 }
 
 #[cfg(test)]

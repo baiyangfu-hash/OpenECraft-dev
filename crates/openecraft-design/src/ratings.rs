@@ -5,16 +5,18 @@
 //! push button's not those of its lamp.
 
 use crate::functions::kind_of;
-use crate::issue::{Issue, Severity};
+use crate::issue::{Issue, IssueText, Severity};
 use crate::loads::{demand, output_voltage, parse_apparent, parse_power, MAINS_LOADS};
 use crate::model::*;
 use crate::parts::{FnKind, Part};
 use crate::properties::{self, Object, Origin};
 use crate::sizing::{device_parts, parse_current, parse_voltage, part, PROTECTIVE};
+use openecraft_i18n::tr_const;
 use std::borrow::Cow;
 
 const CURRENT: &str = "device.rated_current";
 const POWER: &str = "device.rated_power";
+const SETTING: &str = "device.current_setting";
 
 /// Loads of a control voltage whose rated current and power are what they draw, not what their contacts carry.
 pub(crate) const DC_LOADS: [FnKind; 6] = [FnKind::MotorDc, FnKind::Heater, FnKind::Valve, FnKind::Brake, FnKind::Actuator, FnKind::Signal];
@@ -39,6 +41,78 @@ fn own(prj: &Project, tag: &str, key: &str) -> Option<f32> {
 /// Rated current set for the device itself, A.
 pub fn own_current(prj: &Project, tag: &str) -> Option<f32> {
     own(prj, tag, CURRENT)
+}
+
+/// The current a protective device or an overload relay is set to by hand, A: its current setting, else the rated
+/// current set for the device. What of it counts the part tells ([`settle`]).
+pub(crate) fn hand_set(prj: &Project, tag: &str) -> Option<f32> {
+    let object = Object::Device(tag.into());
+    properties::stored(prj, &object, SETTING).and_then(|t| usable(&t)).or_else(|| own_current(prj, tag))
+}
+
+/// Why a current set by hand does not count as it is.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Conflict {
+    /// The part cannot be set (a fuse link, a circuit breaker of characteristic B, C, D, K or Z), or not that high:
+    /// its rated current counts.
+    Part { set: f32, part: String, rated: f32 },
+    /// Outside the setting range of the part: the nearest end of it counts.
+    Range { set: f32, part: String, low: f32, high: f32 },
+    /// The part states one current only, which may be the top of a setting range: nothing is known.
+    Unknown { set: f32, rated: f32 },
+}
+
+/// The currents, A, a protective part or overload relay can be set to, with `set` by hand for its device: one value
+/// where it is set or cannot be. The one place that weighs a value set by hand against the part, for the sizing, the
+/// short circuit and the loads alike.
+pub(crate) fn settle(p: &Part, kind: FnKind, set: Option<f32>) -> (Option<(f32, f32)>, Option<Conflict>) {
+    let Some(high) = parse_current(&p.current) else { return (set.map(|s| (s, s)), None) };
+    let low = lowest(&p.current).filter(|l| *l < high);
+    let Some(set) = set else { return (Some((low.unwrap_or(high), high)), None) };
+    let near = |x: f32| (set - x).abs() <= 0.005 * x;
+    let part = p.number.clone();
+    match low {
+        _ if near(high) => (Some((high, high)), None),
+        Some(low) if set > high || (set < low && !near(low)) => {
+            let end = set.clamp(low, high);
+            (Some((end, end)), Some(Conflict::Range { set, part, low, high }))
+        }
+        Some(_) => (Some((set, set)), None),
+        None if set > high || crate::protection::is_fixed(p, kind) => (Some((high, high)), Some(Conflict::Part { set, part, rated: high })),
+        None => (None, Some(Conflict::Unknown { set, rated: high })),
+    }
+}
+
+/// The lowest value of a setting range ("2.5 - 4 A" → 2.5, "4 A" → 4).
+fn lowest(text: &str) -> Option<f32> {
+    let range = &text[..text.find('A')?];
+    range.replace(',', ".").split(|c: char| !c.is_ascii_digit() && c != '.').filter_map(|x| x.parse::<f32>().ok()).reduce(f32::min)
+}
+
+/// The protective part `p` with the current that counts for it ([`settle`]); none where it is not known.
+pub(crate) fn settled<'a>(p: Cow<'a, Part>, kind: FnKind, set: Option<f32>) -> Cow<'a, Part> {
+    if set.is_none() {
+        return p;
+    }
+    let mut out = p.into_owned();
+    out.current = settle(&out, kind, set).0.map(|x| format!("{} A", x.1)).unwrap_or_default();
+    Cow::Owned(out)
+}
+
+/// The conflicts of the current set by hand for a device with its protective parts and overload relays.
+fn conflicts(prj: &Project, tag: &str) -> Vec<Conflict> {
+    let Some(set) = hand_set(prj, tag) else { return Vec::new() };
+    let relays = device_parts(prj, tag).into_iter().filter(|p| p.functions.iter().any(|f| f.kind == FnKind::Overload)).map(|p| (p, FnKind::Overload));
+    let parts = crate::sizing::protecting_parts(prj, tag, None).into_iter().chain(relays);
+    parts.filter_map(|(p, k)| settle(&p, k, Some(set)).1).collect()
+}
+
+/// A device set by hand to a current of which its part does not tell whether it can be set to it.
+pub(crate) fn unsettled(prj: &Project, tag: &str) -> Option<IssueText> {
+    conflicts(prj, tag).into_iter().find_map(|c| match c {
+        Conflict::Unknown { set, rated } => Some(IssueText::new(tr_const!("{}: not verified, {} A set, but its part states {} A only and no setting range"), &[&tag, &set, &rated])),
+        _ => None,
+    })
 }
 
 /// Keeps the symbols of the devices for a calculation that asks for the ratings of many, when any device has some.
@@ -172,7 +246,8 @@ pub fn rated_part<'a>(prj: &'a Project, tag: &str, kind: FnKind) -> Option<Cow<'
     OwnRatings::of(prj, tag, kind).on(part_of(prj, tag, kind))
 }
 
-/// Check messages: ratings set for a device that are no number above 0, which the calculations cannot use.
+/// Check messages: ratings set for a device that are no number above 0, which the calculations cannot use, and
+/// currents its protective parts cannot be set to.
 pub(crate) fn problems(prj: &Project) -> Vec<Issue> {
     let mut out = Vec::new();
     for tag in prj.devices.keys() {
@@ -185,6 +260,22 @@ pub(crate) fn problems(prj: &Project) -> Vec<Issue> {
             } else {
                 crate::issue!(Severity::Warning, target, "{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part", tag, text)
             });
+        }
+        let target = || prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == *tag).map(|s| (pi, s.id)));
+        if let Some(text) = properties::stored(prj, &object, SETTING).filter(|t| usable(t).is_none()) {
+            out.push(crate::issue!(Severity::Warning, target(), "{}: the current setting \"{}\" of the device is no number above 0, the calculations leave it out", tag, text));
+        }
+        for c in conflicts(prj, tag) {
+            match c {
+                Conflict::Part { set, part, rated } => {
+                    out.push(crate::issue!(Severity::Warning, target(), "{}: {} A set for the device, but its part {} is rated {} A and cannot be set to that: the calculations take {} A", tag, set, part, rated, rated));
+                }
+                Conflict::Range { set, part, low, high } => {
+                    out.push(crate::issue!(Severity::Warning, target(), "{}: {} A set for the device, outside the setting range {} - {} A of its part {}: the calculations take {} A", tag, set, low, high, part, set.clamp(low, high)));
+                }
+                // Not verified, which the checks that need the current say.
+                Conflict::Unknown { .. } => {}
+            }
         }
     }
     out

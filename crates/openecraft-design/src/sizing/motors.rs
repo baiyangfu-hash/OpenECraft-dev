@@ -18,33 +18,25 @@ fn motor_current(prj: &Project, tag: &str, kind: FnKind) -> Option<f32> {
     own.current.or_else(|| of_parts().filter(|_| own.power.is_none()))
 }
 
-/// The lowest and the highest current, A, the overload protection of the device `tag` can be set to:
-/// its current setting or, without one, the rated current set for the device, else the setting range of
-/// its parts. A value below that range counts as the lowest of the range: the device cannot be set to it.
+/// The lowest and the highest current, A, the overload protection of the device `tag` can be set to: one value where
+/// it is set by hand, else the setting range of its parts ([`crate::ratings::settle`]).
 pub fn overload_setting(prj: &Project, tag: &str) -> Option<(f32, f32)> {
-    let object = crate::properties::Object::Device(tag.into());
-    let set = crate::properties::number_in_unit(prj, &object, "device.current_setting").map(|v| v as f32).filter(|v| *v > 0.0);
-    match set.or_else(|| OwnRatings::of(prj, tag, FnKind::Overload).current) {
-        Some(set) => Some(reachable(prj, tag, set)).map(|x| (x, x)),
-        None => range(prj, tag),
+    let set = hand_set(prj, tag);
+    let parts = overload_parts(prj, tag);
+    if parts.is_empty() {
+        return set.map(|s| (s, s));
     }
+    let mut out: Option<(f32, f32)> = None;
+    for p in parts.iter().filter(|p| parse_current(&p.current).is_some() || set.is_some()) {
+        let (low, high) = settle(p, FnKind::Overload, set).0?;
+        out = Some(out.map_or((low, high), |x| (x.0.min(low), x.1.max(high))));
+    }
+    out
 }
 
-/// The current `set` for a device by hand, not below the setting range of its parts.
-pub(super) fn reachable(prj: &Project, tag: &str, set: f32) -> f32 {
-    range(prj, tag).filter(|(low, high)| low < high).map_or(set, |(low, _)| set.max(low))
-}
-
-/// The setting range of the parts of a device, A.
-fn range(prj: &Project, tag: &str) -> Option<(f32, f32)> {
-    let ranges = device_parts(prj, tag).into_iter().filter(|p| p.functions.is_empty() || p.functions.iter().any(|f| matches!(f.kind, FnKind::Overload | FnKind::MotorProtection)));
-    ranges.filter_map(|p| Some((lowest(&p.current)?, parse_current(&p.current)?))).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)))
-}
-
-/// The lowest value of a setting range ("2.5 - 4 A" → 2.5, "4 A" → 4).
-fn lowest(text: &str) -> Option<f32> {
-    let range = &text[..text.find('A')?];
-    range.replace(',', ".").split(|c: char| !c.is_ascii_digit() && c != '.').filter_map(|x| x.parse::<f32>().ok()).reduce(f32::min)
+fn overload_parts<'a>(prj: &'a Project, tag: &str) -> Vec<Cow<'a, Part>> {
+    let overload = |p: &Part| p.functions.is_empty() || p.functions.iter().any(|f| matches!(f.kind, FnKind::Overload | FnKind::MotorProtection));
+    device_parts(prj, tag).into_iter().filter(|p| overload(p)).collect()
 }
 
 /// An overload relay or a motor protection switch and the motors it protects.
@@ -57,6 +49,13 @@ pub struct MotorOverload {
     pub relay: bool,
     /// [`overload_setting`].
     pub setting: Option<(f32, f32)>,
+    /// It is set by hand: `setting` is that value.
+    pub set: bool,
+    /// Its part states one current only, which may be the top of its setting range.
+    pub top_only: bool,
+    /// A motor behind it has both ends of its windings connected (star-delta): the relay may carry the
+    /// current of a winding.
+    pub windings: bool,
     /// The motors behind it with their rated current: of the device where the project states it, else of its parts.
     pub motors: Vec<(String, Option<f32>)>,
 }
@@ -67,20 +66,47 @@ impl MotorOverload {
         self.motors.iter().map(|m| m.1).sum()
     }
 
-    /// It can be set to the current of its motors (`None`: no data).
+    /// It can be set as low as the current of its motors (`None`: no data).
     pub fn suits(&self) -> Option<bool> {
-        Some(self.setting?.0 <= self.current()? * ROUNDING + 0.01)
+        self.not_above(ROUNDING)
     }
 
     /// It is not set far above the current of its motors, [`SET_TOO_HIGH`] (`None`: no data).
     pub fn protects(&self) -> Option<bool> {
-        Some(self.setting?.0 <= self.current()? * SET_TOO_HIGH + 0.01)
+        self.not_above(SET_TOO_HIGH)
     }
+
+    fn not_above(&self, times: f32) -> Option<bool> {
+        let fits = self.setting?.0 <= self.current()? * times + 0.01;
+        (fits || !self.top_only).then_some(fits)
+    }
+
+    /// It can be set as high as the current of its motors, else it trips before their rated load (`None`: no data).
+    pub fn reaches(&self) -> Option<bool> {
+        let needed = self.current()? / if self.windings { 3f32.sqrt() } else { 1.0 };
+        Some(self.setting?.1 * ROUNDING + 0.01 >= needed)
+    }
+}
+
+/// What the walk behind an overload device finds beside the motors it can name.
+#[derive(Default)]
+struct Behind {
+    /// A motor without a designation.
+    unnamed: bool,
+    /// A soft starter or a frequency converter: the motor behind it is not followed.
+    drive: Option<String>,
+    /// Another load of the mains, or another overload device that protects the motor.
+    other: bool,
 }
 
 /// The overload protection of every motor circuit: the device nearest to the motors, over the
 /// contactors between them.
 pub fn motor_overloads(prj: &Project, nl: &Netlist) -> Vec<MotorOverload> {
+    walk(prj, nl).into_iter().map(|o| o.0).filter(|o| !o.motors.is_empty()).collect()
+}
+
+/// [`motor_overloads`] with the devices behind which no motor is found, and what is there instead.
+fn walk(prj: &Project, nl: &Netlist) -> Vec<(MotorOverload, Behind)> {
     let _kept = keep_symbols(prj);
     let turned = fed_at_even(prj, nl);
     let mut out: Vec<(MotorOverload, BTreeSet<usize>)> = Vec::new();
@@ -90,22 +116,43 @@ pub fn motor_overloads(prj: &Project, nl: &Netlist) -> Vec<MotorOverload> {
             Some(o) => o.1.extend(nets),
             None => {
                 let relay = kind_of(prj, s) == Some(FnKind::Overload);
-                out.push((MotorOverload { device: s.tag.clone(), target: (pi, s.id), relay, setting: overload_setting(prj, &s.tag), motors: Vec::new() }, nets));
+                let set = hand_set(prj, &s.tag).is_some();
+                let single = |p: &Cow<Part>| settle(p, FnKind::Overload, None).0.is_some_and(|(low, high)| low == high);
+                let top_only = !set && overload_parts(prj, &s.tag).iter().any(single);
+                let setting = overload_setting(prj, &s.tag);
+                out.push((MotorOverload { device: s.tag.clone(), target: (pi, s.id), relay, setting, set, top_only, windings: false, motors: Vec::new() }, nets));
             }
         }
     }
     let relays: BTreeSet<usize> = out.iter().filter(|o| o.0.relay).flat_map(|o| o.1.iter().copied()).collect();
-    for (o, nets) in &mut out {
-        // Behind a switch with a relay after it the relay protects the motor.
-        for p in nets.iter().filter(|n| o.relay || !relays.contains(n)).flat_map(|&n| &nl.nets[n].pins) {
-            let s = &prj.pages[p.page].symbols[p.sym];
-            let motor = kind_of(prj, s).filter(|k| matches!(k, FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc));
-            if let Some(kind) = motor.filter(|_| !s.tag.is_empty() && !o.motors.iter().any(|m| m.0 == s.tag)) {
-                o.motors.push((s.tag.clone(), motor_current(prj, &s.tag, kind)));
+    let mut found = Vec::new();
+    for (mut o, nets) in out {
+        let mut behind = Behind::default();
+        for &n in &nets {
+            // Behind a switch with a relay after it the relay protects the motor.
+            if !o.relay && relays.contains(&n) {
+                behind.other = true;
+                continue;
+            }
+            for p in &nl.nets[n].pins {
+                let s = &prj.pages[p.page].symbols[p.sym];
+                match kind_of(prj, s) {
+                    Some(FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc) if s.tag.is_empty() => behind.unnamed = true,
+                    Some(kind @ (FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc)) => {
+                        if !o.motors.iter().any(|m| m.0 == s.tag) {
+                            o.motors.push((s.tag.clone(), motor_current(prj, &s.tag, kind)));
+                        }
+                        o.windings |= s.pins.iter().enumerate().any(|(i, x)| matches!(x.trim(), "U2" | "V2" | "W2") && nl.pin_net.contains_key(&(s.id, i)));
+                    }
+                    Some(FnKind::SoftStarter | FnKind::FrequencyConverter) => behind.drive = Some(s.tag.clone()),
+                    Some(kind) if crate::ratings::draws_from_mains(kind) => behind.other = true,
+                    _ => {}
+                }
             }
         }
+        found.push((o, behind));
     }
-    out.into_iter().map(|o| o.0).filter(|o| !o.motors.is_empty()).collect()
+    found
 }
 
 /// The devices of one of the kinds in the schematic: page, index and symbol.
@@ -118,23 +165,56 @@ fn devices<'a>(prj: &'a Project, kinds: &'a [FnKind]) -> impl Iterator<Item = (u
 /// What the check of the overload protection of the motors finds, with the symbol it is about.
 pub(super) fn problems(prj: &Project, nl: &Netlist) -> Vec<(Severity, IssueText, (usize, u64))> {
     let mut out = Vec::new();
-    for o in motor_overloads(prj, nl) {
+    for (o, behind) in walk(prj, nl) {
         let motors = o.motors.iter().map(|m| m.0.as_str()).collect::<Vec<_>>().join(", ");
-        for (motor, _) in o.motors.iter().filter(|m| m.1.is_none()) {
-            out.push((Severity::Warning, IssueText::new(tr_const!("{}: not verified, rated current of the motor {} missing: its overload protection"), &[&o.device, motor]), o.target));
+        let mut say = |severity: Severity, text: IssueText| out.push((severity, text, o.target));
+        if behind.unnamed {
+            say(Severity::Warning, IssueText::new(tr_const!("{}: not verified, a motor behind it has no designation: its overload protection"), &[&o.device]));
         }
-        match (o.setting, o.current()) {
+        if let Some(drive) = &behind.drive {
+            say(Severity::Warning, IssueText::new(tr_const!("{}: not verified, the motor behind {} is not followed: its overload protection"), &[&o.device, drive]));
+        }
+        if o.motors.is_empty() {
+            // A motor protection switch may protect another load alone, whose wires are checked.
+            if !behind.unnamed && behind.drive.is_none() && (o.relay || !behind.other) {
+                say(Severity::Warning, IssueText::new(tr_const!("{}: not verified, no motor found behind it: its overload protection"), &[&o.device]));
+            }
+            continue;
+        }
+        for (motor, _) in o.motors.iter().filter(|m| m.1.is_none()) {
+            say(Severity::Warning, IssueText::new(tr_const!("{}: not verified, rated current of the motor {} missing: its overload protection"), &[&o.device, motor]));
+        }
+        let Some((low, high)) = o.setting else {
             // A motor protection switch without a current is named with the wires behind it.
-            (None, _) if o.relay => out.push((Severity::Warning, IssueText::new(tr_const!("{}: not verified, setting range or current setting missing: the overload protection of {}"), &[&o.device, &motors]), o.target)),
-            (Some((low, _)), Some(current)) if o.protects() == Some(false) => {
-                let text = tr_const!("{}: set to {} A or more, {} takes {} A: no protection against overload (above {} times the current, a limit of OpenECraft, not of a standard)");
-                out.push((Severity::Error, IssueText::new(text, &[&o.device, &low, &motors, &current, &SET_TOO_HIGH]), o.target));
+            if o.relay {
+                say(Severity::Warning, crate::ratings::unsettled(prj, &o.device).unwrap_or_else(|| {
+                    IssueText::new(tr_const!("{}: not verified, setting range or current setting missing: the overload protection of {}"), &[&o.device, &motors])
+                }));
             }
-            (Some((low, _)), Some(current)) if o.suits() == Some(false) => {
-                let text = tr_const!("{}: cannot be set to the {} A of {}, its lowest setting is {} A");
-                out.push((Severity::Warning, IssueText::new(text, &[&o.device, &current, &motors, &low]), o.target));
-            }
-            _ => {}
+            continue;
+        };
+        let Some(current) = o.current() else { continue };
+        if o.protects() == Some(false) {
+            let text = if o.set {
+                tr_const!("{}: set to {} A, {} takes {} A: no protection against overload (above {} times the current, a limit of OpenECraft, not of a standard)")
+            } else {
+                tr_const!("{}: set to {} A or more, {} takes {} A: no protection against overload (above {} times the current, a limit of OpenECraft, not of a standard)")
+            };
+            say(Severity::Error, IssueText::new(text, &[&o.device, &low, &motors, &current, &SET_TOO_HIGH]));
+        } else if o.suits() == Some(false) {
+            say(Severity::Warning, if o.set {
+                IssueText::new(tr_const!("{}: set to {} A, above the {} A of {}"), &[&o.device, &low, &current, &motors])
+            } else {
+                IssueText::new(tr_const!("{}: cannot be set to the {} A of {}, its lowest setting is {} A"), &[&o.device, &current, &motors, &low])
+            });
+        } else if o.suits().is_none() {
+            say(Severity::Warning, IssueText::new(tr_const!("{}: not verified, its part states {} A only and no setting range: the overload protection of {} with {} A"), &[&o.device, &high, &motors, &current]));
+        } else if o.reaches() == Some(false) {
+            say(Severity::Warning, if o.set {
+                IssueText::new(tr_const!("{}: set to {} A, below the {} A of {}: it trips before their rated load"), &[&o.device, &high, &current, &motors])
+            } else {
+                IssueText::new(tr_const!("{}: cannot be set to the {} A of {}, its highest setting is {} A"), &[&o.device, &current, &motors, &high])
+            });
         }
     }
     out

@@ -279,3 +279,65 @@ fn the_load_of_a_cable_is_the_motor_behind_the_contactor_and_the_relay() {
     let d = &drops(&k)[0];
     assert_eq!(d.missing().iter().map(|t| t.text()).collect::<Vec<_>>(), ["-W1: voltage drop not verified, -E1 may be fed over it, the current is not known"]);
 }
+
+fn sizing_of(k: &Kit) -> Vec<(Severity, String)> {
+    let issues = openecraft_analysis::checked_analysis(&k.prj).issues;
+    issues.into_iter().filter(|i| i.check == "cable_sizing" && i.severity <= Severity::Warning).map(|i| (i.severity, i.message())).collect()
+}
+
+fn set_f2(k: &mut Kit, value: &str) {
+    openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F2".into()), "device.current_setting", value).unwrap();
+}
+
+#[test]
+fn a_relay_that_cannot_reach_the_current_of_its_motor_is_told() {
+    let has = |k: &Kit, m: &str| sizing_of(k).iter().any(|x| x.0 == Severity::Warning && x.1 == m);
+    let mut k = starter("35 A", "2.5 - 4 A", "9 A", "10 mm²");
+    assert!(has(&k, "-F2: cannot be set to the 9 A of -M1, its highest setting is 4 A"), "{:?}", sizing_of(&k));
+    // Above the range: the top of it counts.
+    set_f2(&mut k, "10");
+    assert!(has(&k, "-F2: set to 4 A, below the 9 A of -M1: it trips before their rated load"), "{:?}", sizing_of(&k));
+    let mut k = starter("35 A", "4 - 12 A", "9 A", "10 mm²");
+    assert_eq!(sizing_of(&k), []);
+    set_f2(&mut k, "10");
+    assert!(has(&k, "-F2: set to 10 A, above the 9 A of -M1"), "{:?}", sizing_of(&k));
+    // One current only: it may be the top of a range.
+    let mut k = starter("35 A", "10 A", "8 A", "10 mm²");
+    assert!(has(&k, "-F2: not verified, its part states 10 A only and no setting range: the overload protection of -M1 with 8 A"), "{:?}", sizing_of(&k));
+    set_f2(&mut k, "1");
+    assert!(has(&k, "-F2: not verified, 1 A set, but its part states 10 A only and no setting range"), "{:?}", sizing_of(&k));
+}
+
+#[test]
+fn an_overload_device_without_a_motor_to_check_is_not_verified() {
+    let one = |sym: &str, kind: FnKind, tag: &str| {
+        let mut k = starter("35 A", "2.5 - 4 A", "3 A", "10 mm²");
+        let m1 = k.prj.pages[0].symbols.last().unwrap().id;
+        k.prj.pages[0].symbols.last_mut().unwrap().sym = sym.into();
+        k.prj.pages[0].symbols.last_mut().unwrap().tag = tag.into();
+        k.prj.devices.remove("-M1");
+        assert!(m1 > 0);
+        if !tag.is_empty() {
+            k.part(tag, kind, "", |p| p.current = "3 A".into());
+        }
+        sizing_of(&k).into_iter().map(|x| x.1).filter(|m| m.starts_with("-F2")).collect::<Vec<_>>()
+    };
+    assert_eq!(one("motor3", FnKind::Motor3, ""), ["-F2: not verified, a motor behind it has no designation: its overload protection"]);
+    assert_eq!(one("heater", FnKind::Heater, "-E1"), ["-F2: not verified, no motor found behind it: its overload protection"]);
+}
+
+#[test]
+fn a_protective_device_beside_the_load_of_a_cable_is_not_left_out() {
+    // -W1 feeds the heater and, from the same point, the breaker -F3.
+    let mut k = parallel(&[("-W1", "35 mm²", 10.0)]);
+    let last = k.prj.parts.len() - 1;
+    k.prj.parts[last].current = "1 A".into();
+    let drops = |k: &Kit| cable_drops(&k.prj, &openecraft_core::analysis::Analysis::build(&k.prj).connections);
+    assert_eq!(drops(&k)[0].verdict(5.0), Some(openecraft_core::issue::Verdict::Pass));
+    let e1 = k.prj.pages[0].symbols[2].id;
+    let f3 = k.sym("cb1", 140.0, 100.0, "-F3", "");
+    k.part("-F3", FnKind::Breaker1, "1 2", |p| p.current = "16 A".into());
+    k.wire((e1, "1"), (f3, "1"));
+    let d = &drops(&k)[0];
+    assert_eq!((d.behind.as_deref(), d.verdict(5.0)), (Some("-F3"), Some(openecraft_core::issue::Verdict::NotVerified)), "{d:?}");
+}

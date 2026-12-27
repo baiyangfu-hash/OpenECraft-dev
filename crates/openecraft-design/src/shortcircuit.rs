@@ -359,6 +359,9 @@ impl Fault {
         if let (None, None, Some(b), Some(m)) = (&self.backup, self.protection.making, self.protection.breaking, self.making()) {
             out.push(IssueText::new(tr_const!("{}: making capacity {} kA assumed from its breaking capacity {} kA with the factor {} of IEC 60947-2"), &[&self.device, &format!("{m:.1}"), &b, &making_factor(b)]));
         }
+        if crate::parts::is_invented(&self.protection.part) {
+            out.push(IssueText::new(tr_const!("{}: calculated with the example values of the invented part {}"), &[&self.device, &self.protection.part]));
+        }
         if let Some(rcd) = &self.assumed_rcd {
             out.push(IssueText::new(tr_const!("{}: rated residual current 30 mA assumed, its data states none"), &[rcd]));
         }
@@ -1100,7 +1103,11 @@ pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<Issue>
         out.extend(f.missing().into_iter().map(|t| t.issue(Severity::Error, Some(f.target))));
     }
     for f in &unknown {
-        out.push(crate::issue!(Severity::Error, Some((f.page, f.symbol)), "{}: not verified, rated current missing", f.device));
+        let target = Some((f.page, f.symbol));
+        out.push(match crate::ratings::unsettled(prj, &f.device) {
+            Some(text) => text.issue(Severity::Error, target),
+            None => crate::issue!(Severity::Error, target, "{}: not verified, rated current missing", f.device),
+        });
     }
     // The defaults the results rest on, each once.
     let mut assumed: Vec<Issue> = Vec::new();

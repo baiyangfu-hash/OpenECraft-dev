@@ -1145,6 +1145,7 @@ Breaking capacity: 100 kA".into();
     door_fronts(&mut c);
     let mut parts = c.parts;
     parts.iter_mut().for_each(example_energy);
+    parts.iter_mut().for_each(example_safety);
     parts.iter_mut().for_each(add_generated_models);
     parts.iter_mut().for_each(|p| {
         p.migrate_tech_data();
@@ -1160,7 +1161,7 @@ fn example_energy(p: &mut Part) {
     let breaker = p.functions.iter().any(|f| matches!(f.kind, Breaker1 | Breaker2 | Breaker3 | Breaker4 | MotorProtection));
     let fuse = p.tech_value("Utilisation category") == Some("gG");
     let rated = p.current.split(" A").next().and_then(|t| t.split(' ').next_back()).and_then(|t| t.parse::<f32>().ok());
-    let (true, Some(rated)) = (p.number.starts_with("GEN.") && (breaker || fuse) && p.tech_value("Let-through energy").is_none(), rated) else { return };
+    let (true, Some(rated)) = (crate::is_invented(&p.number) && (breaker || fuse) && p.tech_value("Let-through energy").is_none(), rated) else { return };
     if fuse {
         if p.tech_value("Breaking capacity").is_none() {
             p.tech_data += "\nBreaking capacity: 100 kA";
@@ -1175,6 +1176,14 @@ fn example_energy(p: &mut Part) {
         p.tech_data += &format!("\nLet-through energy: {at_once:.3} kA: {:.0}; {breaking:.0} kA: {:.0}", (at_once * 1000.0).powi(2) * 0.02, 1800.0 * rated);
     }
     p.note = "Invented part: its short-circuit data are example values, not from a data sheet".into();
+}
+
+/// Says in an invented part that its safety data are example values.
+fn example_safety(p: &mut Part) {
+    if crate::is_invented(&p.number) && ["PL", "PFHd", "MTTFd", "B10d"].iter().any(|k| p.tech_value(k).is_some()) {
+        let note = "Invented part: its safety data are example values, not from a data sheet";
+        p.note = if p.note.is_empty() { note.into() } else { format!("{}\n{note}", p.note) };
+    }
 }
 
 /// How far the devices in the door stand out of it (`Outside`): bezels, lenses and

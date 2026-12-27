@@ -16,7 +16,7 @@ use crate::netlist::{Connection, Net, Netlist, PinRef};
 use crate::functions::kind_of;
 use crate::parts::{FnKind, Part};
 use crate::potentials::{joined_net, short_between, Source};
-use crate::ratings::{keep_symbols, main_part, OwnRatings};
+use crate::ratings::{hand_set, keep_symbols, main_part, settle, settled, OwnRatings};
 pub use crate::functions::{declared_partner, primary_partner};
 use crate::issue::{Issue, IssueText, Severity, Verdict};
 use crate::symbols::{ContactKind, Func};
@@ -122,12 +122,17 @@ pub fn isolates_only(prj: &Project, tag: &str) -> bool {
     !tag.is_empty() && device_parts(prj, tag).iter().any(|p| p.subgroup == SOLID_LINK)
 }
 
-/// The fuse link of a device (the one with the highest rated current), if it has one, with the ratings set for the
-/// device.
+/// The fuse link of a device (the one with the highest rated current), if it has one. It cannot be set: a current set
+/// for the device counts only where the link states none.
 pub fn fuse_link<'a>(prj: &'a Project, tag: &str) -> Option<Cow<'a, Part>> {
+    let link = link_of(prj, tag)?;
+    Some(settled(link, FnKind::Fuse, hand_set(prj, tag))).filter(|p| parse_current(&p.current).is_some())
+}
+
+/// [`fuse_link`] as its part states it.
+fn link_of<'a>(prj: &'a Project, tag: &str) -> Option<Cow<'a, Part>> {
     let current = |p: &Part| parse_current(&p.current).unwrap_or(0.0);
-    let link = device_parts(prj, tag).into_iter().filter(|p| p.subgroup == FUSE_LINK).max_by(|a, b| current(a).total_cmp(&current(b)))?;
-    OwnRatings::of(prj, tag, FnKind::Fuse).on(Some(link)).filter(|p| parse_current(&p.current).is_some())
+    device_parts(prj, tag).into_iter().filter(|p| p.subgroup == FUSE_LINK).max_by(|a, b| current(a).total_cmp(&current(b)))
 }
 
 /// Rated current of a protective device: that of its fuse links, otherwise the largest
@@ -141,12 +146,22 @@ fn rated_current(prj: &Project, tag: &str, symbol: Option<&SymbolInst>) -> Optio
     if isolates_only(prj, tag) {
         return None;
     }
+    leading_part(prj, tag, symbol).and_then(|(p, _)| parse_current(&p.current))
+}
+
+/// The protective part a device counts with, its current the one that counts ([`crate::ratings::settle`]): the fuse
+/// link, otherwise the part with the highest rated current. None where the current of one of them is not known for
+/// the value set for the device, or none has one.
+pub(crate) fn leading_part<'a>(prj: &'a Project, tag: &str, symbol: Option<&SymbolInst>) -> Option<(Cow<'a, Part>, FnKind)> {
+    let parts = protective_parts(prj, tag, symbol);
     if let Some(link) = fuse_link(prj, tag) {
-        return parse_current(&link.current);
+        return Some((link, parts.first().map_or(FnKind::Fuse, |x| x.1)));
     }
-    let rated = protective_parts(prj, tag, symbol).into_iter().filter_map(|(p, _)| parse_current(&p.current)).reduce(f32::max)?;
-    // One set for the device protects no thinner wire than its parts can be set to.
-    Some(if crate::ratings::own_current(prj, tag).is_some() { motors::reachable(prj, tag, rated) } else { rated })
+    if crate::ratings::unsettled(prj, tag).is_some() {
+        return None;
+    }
+    let current = |p: &Part| parse_current(&p.current);
+    parts.into_iter().filter(|(p, _)| current(p).is_some()).reduce(|a, b| if current(&b.0) > current(&a.0) { b } else { a })
 }
 
 /// The parts of the device `tag` that protect, with their protective function, chosen
@@ -159,17 +174,30 @@ fn rated_current(prj: &Project, tag: &str, symbol: Option<&SymbolInst>) -> Optio
 /// A rated current set for the device is that of these parts, and enough for a device
 /// that has none.
 pub(crate) fn protective_parts<'a>(prj: &'a Project, tag: &str, symbol: Option<&SymbolInst>) -> Vec<(Cow<'a, Part>, FnKind)> {
+    let set = hand_set(prj, tag);
+    named_parts(prj, tag, symbol, set).into_iter().map(|(p, k)| (settled(p, k, set), k)).collect()
+}
+
+/// The parts a current set for the device `tag` has to fit, as they state it: its fuse link, otherwise the
+/// [`protective_parts`].
+pub(crate) fn protecting_parts<'a>(prj: &'a Project, tag: &str, symbol: Option<&SymbolInst>) -> Vec<(Cow<'a, Part>, FnKind)> {
+    match link_of(prj, tag) {
+        Some(link) => vec![(link, FnKind::Fuse)],
+        None => named_parts(prj, tag, symbol, hand_set(prj, tag)),
+    }
+}
+
+fn named_parts<'a>(prj: &'a Project, tag: &str, symbol: Option<&SymbolInst>, set: Option<f32>) -> Vec<(Cow<'a, Part>, FnKind)> {
     if tag.is_empty() {
         return Vec::new();
     }
-    let own = OwnRatings::of(prj, tag, FnKind::Breaker1);
     let templated: Vec<(Cow<Part>, FnKind)> =
         device_parts(prj, tag).into_iter().filter_map(|p| p.functions.iter().find(|f| PROTECTIVE.contains(&f.kind)).map(|f| f.kind).map(|k| (p, k))).collect();
     if !templated.is_empty() {
-        return templated.into_iter().filter_map(|(p, k)| Some((own.on(Some(p))?, k))).collect();
+        return templated;
     }
     let main = main_part(prj, tag).filter(|p| p.functions.is_empty());
-    if main.is_none() && own.current.is_none() {
+    if main.is_none() && set.is_none() {
         return Vec::new();
     }
     let fuse = |k: &FnKind| matches!(k, FnKind::Fuse | FnKind::Fuse3);
@@ -178,8 +206,8 @@ pub(crate) fn protective_parts<'a>(prj: &'a Project, tag: &str, symbol: Option<&
         None => prj.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| s.tag == tag).filter_map(|s| kind_of(prj, s)).collect(),
     };
     let protective = || kinds.iter().copied().filter(|k| PROTECTIVE.contains(k));
-    let kind = protective().find(|k| !fuse(k) && main.is_some()).or_else(|| protective().next().filter(|_| own.current.is_some()));
-    kind.and_then(|k| Some((own.on(main)?, k))).into_iter().collect()
+    let kind = protective().find(|k| !fuse(k) && main.is_some()).or_else(|| protective().next().filter(|_| set.is_some()));
+    kind.map(|k| (main.unwrap_or_default(), k)).into_iter().collect()
 }
 
 /// Smallest cross-section of the table that carries `current` under the installation
@@ -452,7 +480,11 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
             let nets = protected_nets(prj, nl, pi, si, &turned);
             let Some(rated) = rated_current(prj, &s.tag, Some(s)) else {
                 if let Some(&wire) = nets.iter().flat_map(|&n| &nl.nets[n].wires).next() {
-                    not_verified(tr_const!("{}: not verified, rated current missing: the wires behind it are not checked"), "", wire);
+                    match crate::ratings::unsettled(prj, &s.tag) {
+                        Some(text) if told.insert((s.tag.clone(), String::new())) => unknown.push((text, wire)),
+                        Some(_) => {}
+                        None => not_verified(tr_const!("{}: not verified, rated current missing: the wires behind it are not checked"), "", wire),
+                    }
                 }
                 continue;
             };
@@ -516,8 +548,8 @@ pub struct CableDrop {
     pub load: String,
     /// A load at the cable's ends whose parts state no rated current.
     pub unrated: Option<String>,
-    /// Without a load at its ends: a protective device or a load that may be fed over it, which is not
-    /// followed.
+    /// A protective device fed over it, or without a load at its ends a load that may be: what flows there is
+    /// not known, also beside a load that is.
     pub behind: Option<String>,
     /// The drawing does not tell what it connects ([`joined::Joined::untraced`]).
     pub untraced: bool,
@@ -543,7 +575,9 @@ impl CableDrop {
             out.push(IssueText::new(tr_const!("{}: not verified, the drawing does not tell which connections it has"), &[&self.cable]));
             return out;
         }
-        if let Some(load) = &self.unrated {
+        if self.unrated.as_deref() == Some("") {
+            out.push(IssueText::new(tr_const!("{}: not verified, a load behind it has no designation, its rated current is not known"), &[&self.cable]));
+        } else if let Some(load) = &self.unrated {
             out.push(IssueText::new(tr_const!("{}: not verified, rated current of the load {} missing"), &[&self.cable, load]));
         }
         if let Some(behind) = &self.behind {
@@ -696,7 +730,7 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             cross_section: cable.cross_section.clone(),
             load: load.as_ref().map(|l| l.0.clone()).unwrap_or_default(),
             unrated: silent.map(String::from),
-            behind: if load.is_none() && silent.is_none() { device.map(String::from).or_else(|| joined.load_of(&on)) } else { None },
+            behind: device.map(String::from).or_else(|| joined.load_of(&on).filter(|_| load.is_none() && silent.is_none())),
             current,
             voltage,
             three_phase,

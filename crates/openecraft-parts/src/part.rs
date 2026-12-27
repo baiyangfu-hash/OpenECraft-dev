@@ -682,6 +682,11 @@ impl Default for Part {
     }
 }
 
+/// A part of the catalog nobody makes (`GEN.`, "Generic"): its data are example values, not from a data sheet.
+pub fn is_invented(number: &str) -> bool {
+    number.starts_with("GEN.")
+}
+
 impl Part {
     /// Whether the part takes the fields it leaves at their default from a base
     /// ([`crate::variant::resolve`]); a variant with an ID is whole.
