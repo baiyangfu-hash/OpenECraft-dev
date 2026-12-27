@@ -590,10 +590,11 @@ impl Macro {
         clip.plugs = clip.plugs.into_iter().map(|(tag, p)| (fill(&tag, values), crate::model::plugs::PlugData {
             order: labels(p.order),
             mate: None,
-            definition: p.definition.map(|d| crate::model::plugs::PlugDef {
-                function_text: fill(&d.function_text, values),
-                pins: d.pins.into_iter().map(|(l, k)| (fill(&l, values), k)).collect(),
-                ..d
+            definition: p.definition.map(|crate::model::plugs::PlugDef { kind, side, function_text, pins }| crate::model::plugs::PlugDef {
+                kind,
+                side,
+                function_text: fill(&function_text, values),
+                pins: pins.into_iter().map(|(l, k)| (fill(&l, values), k)).collect(),
             }),
         })).collect();
         clip.plc_cards = clip.plc_cards.into_iter().map(|(tag, card)| (fill(&tag, values), card)).collect();

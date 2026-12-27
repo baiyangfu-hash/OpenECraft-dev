@@ -278,7 +278,8 @@ fn kind(k: PinKind) -> &'static str {
 }
 
 fn definition_json(d: &plugs::PlugDef) -> Value {
-    json!({ "kind": d.kind.code(), "side": if d.side == PinKind::Pair { "both" } else { kind(d.side) }, "function_text": d.function_text })
+    let plugs::PlugDef { kind: what, side, function_text, .. } = d;
+    json!({ "kind": what.code(), "side": if *side == PinKind::Pair { "both" } else { kind(*side) }, "function_text": function_text })
 }
 
 fn get_plug(prj: &Project, a: &Args) -> Result<Value, String> {
