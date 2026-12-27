@@ -160,18 +160,9 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
             return Err(e);
         }
     };
-    let moved = |k: &str| -> Option<String> { (split_key(k).0 == old).then(|| format!("{new_key}{}", &k[old.len()..])) };
-    let rekeyed = |v: &mut Values| -> usize {
-        let keys: Vec<String> = v.keys().filter(|k| moved(k).is_some()).cloned().collect();
-        for k in &keys {
-            if let (Some(val), Some(to)) = (v.remove(k), moved(k)) {
-                v.insert(to, val);
-            }
-        }
-        keys.len()
-    };
+    let names = NewKey { old: &old, new: new_key, short: own_short.then_some(short.as_str()) };
     let mut n = 0;
-    let mut values = |v: &mut Values| n += rekeyed(v);
+    let mut values = |v: &mut Values| n += names.values(v);
     values(&mut prj.info.properties);
     prj.whole_pages_mut().for_each(|pg| pg.values.edit(&mut values));
     prj.each_symbol_mut(&mut |s| s.values.edit(&mut values));
@@ -180,35 +171,98 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     prj.property_db.functions.iter_mut().for_each(|f| values(&mut f.defaults));
     values(&mut prj.property_db.project_defaults);
     prj.whole_pages_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| values(&mut r.values));
-    let rekey = |pp: &mut crate::model::PlacedProp| {
-        if let Some(k) = moved(&pp.key) {
+    prj.each_symbol_mut(&mut |s| s.props.iter_mut().for_each(|pp| names.placed(pp)));
+    rename_in_texts_and_rules(prj, names);
+    rename_in_items(prj, names);
+    for (i, f) in renamed {
+        prj.property_db.properties[i].format = f;
+    }
+    for (r, i, text) in texts {
+        let format = match r {
+            Defined::Report(0, r) => prj.forms.report_defs[r].formats_mut().nth(i),
+            Defined::Report(shelf, r) => prj.standards.libraries.values_mut().nth(shelf - 1).and_then(|l| l.report_definition[r].formats_mut().nth(i)),
+            Defined::View(v) => prj.forms.view_defs[v].formats_mut().nth(i),
+        };
+        if let Some(f) = format {
+            *f = text;
+        }
+    }
+    Ok(n)
+}
+
+/// The new key of a property that is renamed, for everything that names the old one.
+#[derive(Clone, Copy)]
+struct NewKey<'a> {
+    old: &'a str,
+    new: &'a str,
+    /// The short name, when it means this property in a placeholder.
+    short: Option<&'a str>,
+}
+
+impl NewKey<'_> {
+    /// The new form of the key `k`, with its index; none for the key of another property.
+    fn moved(self, k: &str) -> Option<String> {
+        (split_key(k).0 == self.old).then(|| format!("{}{}", self.new, &k[self.old.len()..]))
+    }
+
+    /// Moves the values of the property and returns their number.
+    fn values(self, v: &mut Values) -> usize {
+        let keys: Vec<String> = v.keys().filter(|k| self.moved(k).is_some()).cloned().collect();
+        for k in &keys {
+            if let (Some(val), Some(to)) = (v.remove(k), self.moved(k)) {
+                v.insert(to, val);
+            }
+        }
+        keys.len()
+    }
+
+    fn placed(self, pp: &mut crate::model::PlacedProp) {
+        if let Some(k) = self.moved(&pp.key) {
             pp.key = k;
         }
-    };
-    prj.each_symbol_mut(&mut |s| s.props.iter_mut().for_each(rekey));
-    let named = |key: &str| moved(key).or_else(|| (own_short && key == short).then(|| new_key.to_string()));
-    let refilled = |text: &mut String| {
-        if let Some(t) = with_placeholders(text, &named) {
-            *text = t;
+    }
+
+    /// A text with the placeholders of the property named anew; none when nothing changes.
+    fn filled(self, text: &str) -> Option<String> {
+        with_placeholders(text, &|key| self.moved(key).or_else(|| (self.short == Some(key)).then(|| self.new.to_string())))
+    }
+}
+
+/// [`rename`] in the free texts of the pages and the conditions of the project's rules.
+fn rename_in_texts_and_rules(prj: &mut Project, names: NewKey) {
+    let refilled = |x: &mut crate::model::TextItem| {
+        if let Some(t) = names.filled(&x.text) {
+            x.text = t;
         }
     };
-    // The free texts of the pages, also those an option switches off. Other pages are not copied where they are shared.
-    let reads = |pg: &crate::model::Page| pg.texts.iter().any(|x| with_placeholders(&x.text, &named).is_some());
-    prj.whole_pages_mut_if(&reads).flat_map(|pg| pg.texts.iter_mut()).for_each(|x| refilled(&mut x.text));
+    // Also those an option switches off. Other pages are not copied where they are shared.
+    let reads = |pg: &crate::model::Page| pg.texts.iter().any(|x| names.filled(&x.text).is_some());
+    prj.whole_pages_mut_if(reads).flat_map(|pg| pg.texts.iter_mut()).for_each(refilled);
     prj.each_switched_off_mut(&mut |item| {
         if let crate::options::Item::Text(x) = item {
-            refilled(&mut x.text);
+            refilled(x);
         }
     });
-    // The conditions of the project's rules name a property of the project as `prop:key`, by its full key alone.
+    // A condition names a property of the project as `prop:key`, by its full key alone.
     for check in prj.electrical.rule_sets.iter_mut().flat_map(|set| set.checks.iter_mut()) {
         for condition in check.when.iter_mut().chain(std::iter::once(&mut check.require)) {
-            if let Some(k) = condition.field.strip_prefix("prop:").and_then(moved) {
+            if let Some(k) = condition.field.strip_prefix("prop:").and_then(|k| names.moved(k)) {
                 condition.field = format!("prop:{k}");
             }
         }
     }
-    // The items of the project and of every standard, also of one no list names.
+}
+
+/// [`rename`] in the items of the project and of every standard, also of one no list names.
+fn rename_in_items(prj: &mut Project, names: NewKey) {
+    let moved = |k: &str| names.moved(k);
+    let rekeyed = |v: &mut Values| names.values(v);
+    let rekey = |pp: &mut crate::model::PlacedProp| names.placed(pp);
+    let refilled = |text: &mut String| {
+        if let Some(t) = names.filled(text) {
+            *text = t;
+        }
+    };
     let libraries = &mut prj.standards.libraries;
     let schemes = prj.property_db.schemes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.property_scheme.iter_mut()));
     schemes.flat_map(|s| s.entries.iter_mut()).for_each(rekey);
@@ -250,20 +304,6 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
         content.regions.iter_mut().for_each(|r| _ = rekeyed(&mut r.values));
         content.texts.iter_mut().for_each(|x| refilled(&mut x.text));
     }
-    for (i, f) in renamed {
-        prj.property_db.properties[i].format = f;
-    }
-    for (r, i, text) in texts {
-        let format = match r {
-            Defined::Report(0, r) => prj.forms.report_defs[r].formats_mut().nth(i),
-            Defined::Report(shelf, r) => prj.standards.libraries.values_mut().nth(shelf - 1).and_then(|l| l.report_definition[r].formats_mut().nth(i)),
-            Defined::View(v) => prj.forms.view_defs[v].formats_mut().nth(i),
-        };
-        if let Some(f) = format {
-            *f = text;
-        }
-    }
-    Ok(n)
 }
 
 /// `text` with the property of every placeholder `{prop:key}` that `named` gives another name; none when nothing
