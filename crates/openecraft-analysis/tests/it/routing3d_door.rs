@@ -558,8 +558,11 @@ fn crosses(an: &Analysis, key: &str) -> (f32, f32) {
     (route.points.last().unwrap().y, w.length)
 }
 
+/// A route: its key, its length and its points.
+type LaidRoute = (String, f32, Vec<V3>);
+
 /// The wires and routes as lists show them.
-fn laid(an: &Analysis) -> (Vec<openecraft_core::panel::RoutedWire>, Vec<(String, f32, Vec<V3>)>) {
+fn laid(an: &Analysis) -> (Vec<openecraft_core::panel::RoutedWire>, Vec<LaidRoute>) {
     (an.wiring.to_vec(), an.routing.items.iter().map(|i| (i.key.clone(), i.length, i.points.clone())).collect())
 }
 
