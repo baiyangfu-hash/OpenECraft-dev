@@ -403,6 +403,11 @@ fn supply_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical) {
                 ui.checkbox(&mut s.neutral, tr("Distributed neutral")).on_hover_text(tr("The second fault is checked at the line-to-earth voltage"));
                 ui.end_row();
             }
+            if s.earthing == Earthing::Tt {
+                ui.label(tr("Earth resistance RA"));
+                ui.add(egui::DragValue::new(&mut s.earth_resistance).speed(0.1).range(0.0..=10000.0).clamp_existing_to_range(false).suffix(" Ω")).on_hover_text(tr("0 = not given"));
+                ui.end_row();
+            }
             let mut fed = s.transformer.is_some();
             ui.label(tr("Source"));
             ui.horizontal_wrapped(|ui| {

@@ -25,6 +25,8 @@ use std::collections::{BTreeMap, BTreeSet};
 /// Voltage factors of IEC 60909-0 for low voltage (tolerance ±10 %).
 pub const C_MAX: f32 = 1.1;
 pub const C_MIN: f32 = 0.95;
+/// Highest permitted touch voltage, V AC (IEC 60364-4-41, 411.5.3).
+const TOUCH_VOLTAGE: f32 = 50.0;
 /// Reactance of a conductor, Ω/m.
 const X_CABLE: f32 = 0.08e-3;
 /// Locked-rotor to rated current and peak factor of low-voltage motors
@@ -204,6 +206,9 @@ pub struct Fault {
     pub assumed_rcd: Option<String>,
     /// TT system without a residual current device: the earth fault loop is unknown.
     pub needs_rcd: bool,
+    /// TT system with a residual current device: the earth resistance given (`None`: not given) and the highest
+    /// one permitted, Ω (IEC 60364-4-41, 411.5.3: RA × IΔn ≤ 50 V).
+    pub earth: Option<(Option<f32>, f32)>,
     /// Energy let through and what the end cable withstands (k²S²), A²s.
     pub energy: Option<(f32, f32)>,
     /// `energy` covers the highest fault current too; without it only a failure is certain.
@@ -253,12 +258,13 @@ impl Fault {
 
     /// Disconnects in time with the data there is ([`Fault::disconnection`]).
     pub fn disconnects(&self) -> bool {
-        !self.needs_rcd && (self.limit.is_none() || self.residual.is_some() || self.limit.is_some_and(|l| self.time <= l))
+        !self.needs_rcd && self.earth.is_none_or(|(ra, max)| ra.is_none_or(|ra| ra <= max)) && (self.limit.is_none() || self.residual.is_some() || self.limit.is_some_and(|l| self.time <= l))
     }
 
     /// Disconnects in time (`None`: a cable lacks data; the impedance it adds only lowers the current).
     pub fn disconnection(&self) -> Option<bool> {
-        let known = self.residual.is_some() || (self.cables_without_data.is_empty() && self.unknown_upstream.is_empty());
+        let earth = self.earth.is_none_or(|e| e.0.is_some());
+        let known = earth && (self.residual.is_some() || (self.cables_without_data.is_empty() && self.unknown_upstream.is_empty()));
         if self.disconnects() { known.then_some(true) } else { Some(false) }
     }
 
@@ -279,6 +285,9 @@ impl Fault {
         }
         if !self.cable.is_empty() && self.withstands().is_none() {
             out.push(IssueText::new(tr_const!("{}: not verified, let-through energy for cable {} missing"), &[&self.device, &self.cable]));
+        }
+        if let Some((None, max)) = self.earth {
+            out.push(IssueText::new(tr_const!("{}: not verified, earth resistance RA of the TT system missing, at most {} Ω are permitted"), &[&self.device, &format!("{max:.0}")]));
         }
         for up in &self.unknown_upstream {
             out.push(IssueText::new(tr_const!("{}: not verified, no protection data of {} upstream"), &[&self.device, up]));
@@ -628,6 +637,7 @@ pub fn calculate(prj: &Project, nl: &Netlist, conns: &[Connection]) -> (Vec<Faul
                 beyond_curve: p.beyond_curve(ik_min_end),
                 residual: c.residual,
                 needs_rcd: tt && c.residual.is_none(),
+                earth: c.residual.filter(|_| tt).map(|ma| (Some(s.earth_resistance).filter(|r| *r > 0.0), TOUCH_VOLTAGE / (ma.max(1e-3) / 1000.0))),
                 assumed_rcd: c.rcd.clone().filter(|tag| crate::electrical::stated_residual_current(prj, tag).is_none()),
                 energy,
                 energy_complete,
@@ -952,6 +962,8 @@ pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<Issue>
         }
         if f.needs_rcd {
             out.push(crate::issue!(Severity::Error, Some(f.target), "{}: a TT system needs a residual current device", f.device));
+        } else if let Some((Some(ra), max)) = f.earth.filter(|_| !f.disconnects()) {
+            out.push(crate::issue!(Severity::Error, Some(f.target), "{}: earth resistance RA {} Ω above the {} Ω its residual current device permits in the TT system", f.device, ra, format!("{max:.0}")));
         } else if !f.disconnects() {
             let at = if f.cable.is_empty() { f.device.clone() } else { f.cable.clone() };
             let limit = format!("{}", f.limit.unwrap_or(0.0));

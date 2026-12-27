@@ -19,10 +19,28 @@ pub use crate::model::safety::{Category, Pl, SafetyFunction, Subsystem};
 
 /// Band of a value: 0 none / too low, 1 low, 2 medium, 3 high.
 fn band(v: f32, limits: [f32; 3]) -> usize {
-    limits.iter().filter(|l| v >= **l - 1e-6).count()
+    // A weighted mean of 99 % is 98.99999 in f32.
+    limits.iter().filter(|l| v >= **l * (1.0 - 1e-5)).count()
 }
 
 /// Number of a reliability value ("150 a", "2.5E-9", "2,5E-9", "1 000 000", "1.300.000").
+/// `None` for a unit other than `units` and for a text before the number (a bound as `> 100 a` is one).
+fn quantity(text: &str, units: &[&str]) -> Option<f32> {
+    let t = text.trim().trim_start_matches(['>', '≥', '=', ' ']);
+    if !t.starts_with(|c: char| c.is_ascii_digit()) {
+        return None;
+    }
+    // The unit starts at the first letter or sign that is no part of the number.
+    let number = |c: char| c.is_ascii_digit() || matches!(c, '.' | ',' | ' ' | '_' | '-' | '+');
+    let at = t.char_indices().find(|&(i, c)| !(number(c) || (matches!(c, 'e' | 'E') && t[i + 1..].trim_start_matches(['+', '-']).starts_with(|c: char| c.is_ascii_digit())))).map_or(t.len(), |x| x.0);
+    let unit = t[at..].trim().to_lowercase();
+    (unit.is_empty() || units.contains(&unit.as_str())).then(|| parse_number(&t[..at]))?
+}
+
+const YEARS: &[&str] = &["a", "y", "yr", "yrs", "year", "years", "jahr", "jahre", "an", "ans", "año", "años"];
+const CYCLES: &[&str] = &["cycles", "operations", "schaltspiele", "cycles de manoeuvre", "manoeuvres", "ciclos", "maniobras"];
+const PER_HOUR: &[&str] = &["1/h", "/h", "h-1", "h^-1", "h⁻¹", "per hour"];
+
 fn parse_number(text: &str) -> Option<f32> {
     // Blanks between groups of thousands go.
     let chars: Vec<char> = text.chars().collect();
@@ -66,10 +84,10 @@ fn device_data(prj: &Project, tag: &str) -> DeviceData {
     let mut d = DeviceData::default();
     for p in crate::sizing::device_parts(prj, tag) {
         d.pl = d.pl.or_else(|| p.tech_value("PL").and_then(Pl::parse));
-        d.pfh = d.pfh.or_else(|| p.tech_value("PFHd").and_then(parse_number));
-        d.mttfd = d.mttfd.or_else(|| p.tech_value("MTTFd").and_then(parse_number));
-        d.b10d = d.b10d.or_else(|| p.tech_value("B10d").and_then(parse_number));
-        d.dc = d.dc.or_else(|| p.tech_value("DC").and_then(parse_number));
+        d.pfh = d.pfh.or_else(|| p.tech_value("PFHd").and_then(|v| quantity(v, PER_HOUR)));
+        d.mttfd = d.mttfd.or_else(|| p.tech_value("MTTFd").and_then(|v| quantity(v, YEARS)));
+        d.b10d = d.b10d.or_else(|| p.tech_value("B10d").and_then(|v| quantity(v, CYCLES)));
+        d.dc = d.dc.or_else(|| p.tech_value("DC").and_then(|v| quantity(v, &["%"])));
     }
     d
 }
@@ -84,6 +102,10 @@ pub struct SubsystemResult {
     /// PFHd of the subsystem: the sum of its devices' when all have one.
     pub pfh: Option<f32>,
     pub pl: Option<Pl>,
+    /// The levels in series it is made of: one per certified device and one of the others together.
+    pub elements: Vec<Pl>,
+    /// The sum of the PFHd its devices state, also when not all do.
+    pub pfh_known: f32,
     /// Requirements of the category that are not met.
     pub problems: Vec<IssueText>,
     /// The data the PL needs and nobody gave.
@@ -182,12 +204,18 @@ pub fn symmetrise(c1: f32, c2: f32) -> f32 {
 }
 
 fn evaluate_subsystem(prj: &Project, s: &Subsystem) -> SubsystemResult {
-    let mut r = SubsystemResult { name: s.name.clone(), mttfd: None, dc: s.dc, pfh: None, pl: None, problems: Vec::new(), missing: Vec::new(), notes: Vec::new() };
+    let mut r = SubsystemResult { name: s.name.clone(), mttfd: None, dc: s.dc, pfh: None, pl: None, elements: Vec::new(), pfh_known: 0.0, problems: Vec::new(), missing: Vec::new(), notes: Vec::new() };
     if s.devices.is_empty() {
         r.missing.push(IssueText::new(tr_const!("Subsystem {} has no devices"), &[&s.name]));
         return r;
     }
-    let mut certified: Option<Pl> = None;
+    if s.category.is_some_and(|c| c <= Category::Two) && (!s.channel2.is_empty() || s.identical) {
+        r.missing.push(IssueText::new(tr_const!("{}: category {} has one channel, but a second channel is given"), &[&s.name, &s.category.map_or("–", Category::title)]));
+    }
+    for tag in s.channel2.iter().filter(|t| s.devices.iter().any(|d| d.as_str() == t.as_str())) {
+        r.missing.push(IssueText::new(tr_const!("{}: {} is in both channels: a device installed twice is stated with Identical"), &[&s.name, &tag.as_str()]));
+    }
+    let contradiction = !r.missing.is_empty();
     let mut pfh = Some(0.0);
     let mut channels = Vec::new();
     let mut without_dc = Vec::new();
@@ -202,7 +230,8 @@ fn evaluate_subsystem(prj: &Project, s: &Subsystem) -> SubsystemResult {
             let d = device_data(prj, tag);
             pfh = pfh.zip(d.pfh).map(|(a, b)| a + b);
             if let Some(pl) = d.pl.or_else(|| d.pfh.and_then(Pl::of_pfh)) {
-                certified = Some(certified.map_or(pl, |c| c.min(pl)));
+                r.elements.push(pl);
+                r.pfh_known += d.pfh.unwrap_or(0.0);
                 continue;
             }
             ch.computed = true;
@@ -238,7 +267,7 @@ fn evaluate_subsystem(prj: &Project, s: &Subsystem) -> SubsystemResult {
     }
     let computed = channels.iter().any(|c| c.computed);
     // The devices lack data already: nothing to calculate with.
-    let no_devices = !r.missing.is_empty();
+    let no_devices = contradiction || !r.missing.is_empty();
     let has_dc = s.dc > 0.0 || channels.iter().any(|c| c.has_dc);
     if computed {
         match s.category {
@@ -260,7 +289,6 @@ fn evaluate_subsystem(prj: &Project, s: &Subsystem) -> SubsystemResult {
         return r;
     }
     r.pfh = pfh;
-    let mut pl = certified;
     if let (true, Some(category)) = (computed, s.category) {
         let cap = if category == Category::Four { 2500.0 } else { 100.0 };
         let channel = |c: &Channel| match (s.mttfd > 0.0 && c.computed, c.inv > 0.0) {
@@ -294,10 +322,13 @@ fn evaluate_subsystem(prj: &Project, s: &Subsystem) -> SubsystemResult {
             _ => {}
         }
         let figure = if r.problems.is_empty() && r.missing.is_empty() { figure5(category, dc, m) } else { None };
-        pl = figure.map(|f| pl.map_or(f, |c| c.min(f)));
+        r.elements.extend(figure);
     }
     if r.problems.is_empty() && r.missing.is_empty() {
-        r.pl = pl;
+        r.pl = series(&r.elements, r.pfh, r.pfh_known);
+        if r.pl.is_none() {
+            r.problems.push(IssueText::new(tr_const!("{}: its devices together reach no performance level"), &[&s.name]));
+        }
     }
     r
 }
@@ -317,17 +348,20 @@ pub fn combine(pls: &[Pl]) -> Option<Pl> {
     }
 }
 
+/// PL of elements in series: the sum of their PFHd where all have one (`pfh`), at most the lowest PL; else table 11,
+/// at most what the PFHd known (`known`) leave.
+fn series(elements: &[Pl], pfh: Option<f32>, known: f32) -> Option<Pl> {
+    let low = *elements.iter().min()?;
+    Some(Pl::of_pfh(pfh.unwrap_or(known))?.min(if pfh.is_some() { low } else { combine(elements)? }))
+}
+
 pub fn evaluate(prj: &Project, f: &SafetyFunction) -> Evaluation {
     let subsystems: Vec<SubsystemResult> = f.subsystems.iter().map(|s| evaluate_subsystem(prj, s)).collect();
-    let pls: Option<Vec<Pl>> = subsystems.iter().map(|s| s.pl).collect();
-    let pls = pls.filter(|p| !p.is_empty());
     let pfh: Option<f32> = subsystems.iter().map(|s| s.pfh).sum::<Option<f32>>().filter(|_| !subsystems.is_empty());
-    // The sum of the PFHd replaces table 11, the PL of each subsystem still caps it.
-    let achieved = match (&pls, pfh) {
-        (Some(p), Some(sum)) => Pl::of_pfh(sum).zip(p.iter().min().copied()).map(|(a, b)| a.min(b)),
-        (Some(p), None) => combine(p),
-        _ => None,
-    };
+    // Every device counts, not every subsystem: a subsystem may hold several in series.
+    let elements: Vec<Pl> = subsystems.iter().flat_map(|s| s.elements.iter().copied()).collect();
+    let known = subsystems.iter().map(|s| s.pfh_known).sum();
+    let achieved = subsystems.iter().all(|s| s.pl.is_some()).then(|| series(&elements, pfh, known)).flatten();
     Evaluation { function: f.name.clone(), required: f.required, achieved, pfh, subsystems }
 }
 

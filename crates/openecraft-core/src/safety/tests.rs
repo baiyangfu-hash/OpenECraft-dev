@@ -7,6 +7,8 @@ fn levels_and_their_combination() {
     assert_eq!(Pl::parse("PL e"), Some(Pl::E));
     assert_eq!(Pl::parse("d"), Some(Pl::D));
     assert_eq!(Pl::parse("x"), None);
+    assert_eq!((Pl::parse("EN ISO 13849-1 PL c"), Pl::parse("e (SIL 3)"), Pl::parse("PL e, Cat. 4")), (Some(Pl::C), Some(Pl::E), Some(Pl::E)));
+    assert_eq!((Pl::parse("EN ISO 13849-1"), Pl::parse("d / e"), Pl::parse("depends")), (None, None, None));
     assert_eq!(Pl::of_pfh(2.5e-9), Some(Pl::E));
     assert_eq!(Pl::of_pfh(5e-7), Some(Pl::D));
     assert_eq!(Pl::of_pfh(2e-6), Some(Pl::C));
@@ -128,14 +130,16 @@ fn the_pfhd_of_the_subsystems_add_up() {
     k.prj.parts[2].tech_data = "PFHd: 6E-8".into();
     k.prj.parts[3].tech_data = "PFHd: 6E-8".into();
     let e = evaluate(&k.prj, &k.prj.electrical.safety[0]);
-    assert!(e.subsystems.iter().all(|s| s.pl == Some(Pl::E)));
+    // Two devices of 6E-8 in series are no e any more.
+    assert_eq!(e.subsystems.iter().map(|s| s.pl).collect::<Vec<_>>(), [Some(Pl::E), Some(Pl::E), Some(Pl::D)]);
     assert!((e.subsystems[2].pfh.unwrap() - 1.2e-7).abs() < 1e-12);
     // Table 11 would give e, the sum 1.725E-7 gives d.
     assert!((e.pfh.unwrap() - 1.725e-7).abs() < 1e-12);
     assert_eq!(e.achieved, Some(Pl::D));
     // A device without a PFHd leaves table 11.
     k.prj.parts[0].tech_data = "PL: e".into();
-    assert_eq!(evaluate(&k.prj, &k.prj.electrical.safety[0]).achieved, Some(Pl::E));
+    // Table 11 would give e; the PFHd known add up to 1.225E-7 already.
+    assert_eq!(evaluate(&k.prj, &k.prj.electrical.safety[0]).achieved, Some(Pl::D));
 }
 
 #[test]
@@ -240,4 +244,46 @@ fn an_accepted_safety_finding_keeps_its_key_in_every_language() {
     k.prj.electrical.safety[0].subsystems[2].identical = false;
     let key = |lang| openecraft_i18n::with_lang(lang, || problems(&k.prj)[0].finding_key());
     assert_eq!(key(openecraft_i18n::Lang::En), key(openecraft_i18n::Lang::De));
+}
+
+#[test]
+fn certified_devices_in_one_subsystem_count_as_those_of_several() {
+    let mut k = machine();
+    for p in &mut k.prj.parts {
+        p.tech_data = "PL: d".into();
+    }
+    let f = &mut k.prj.electrical.safety[0];
+    f.subsystems = vec![Subsystem { name: "All".into(), devices: ["-S1", "-A1", "-K1", "-K2"].map(Into::into).to_vec(), ..Default::default() }];
+    let e = evaluate(&k.prj, &k.prj.electrical.safety[0]);
+    assert_eq!((e.subsystems[0].pl, e.achieved, e.verdict()), (Some(Pl::C), Some(Pl::C), Verdict::Fail));
+    // Two and two in two subsystems are four as well.
+    let f = &mut k.prj.electrical.safety[0];
+    let mut second = f.subsystems[0].clone();
+    f.subsystems[0].devices.truncate(2);
+    second.devices.drain(..2);
+    f.subsystems.push(second);
+    let e = evaluate(&k.prj, &k.prj.electrical.safety[0]);
+    assert_eq!((e.subsystems[0].pl, e.subsystems[1].pl, e.achieved), (Some(Pl::D), Some(Pl::D), Some(Pl::C)));
+}
+
+#[test]
+fn a_second_channel_that_contradicts_the_subsystem_is_not_verified() {
+    let mut k = machine();
+    let output = &mut k.prj.electrical.safety[0].subsystems[2];
+    (output.devices, output.channel2, output.identical) = (vec!["-K1".into()], vec!["-K2".into()], false);
+    let missing = |k: &Kit| texts(&evaluate(&k.prj, &k.prj.electrical.safety[0]).subsystems[2].missing);
+    assert!(missing(&k).is_empty());
+    k.prj.electrical.safety[0].subsystems[2].category = Some(Category::One);
+    assert_eq!(missing(&k), ["Output: category 1 has one channel, but a second channel is given"]);
+    let output = &mut k.prj.electrical.safety[0].subsystems[2];
+    (output.category, output.channel2) = (Some(Category::Three), vec!["-K1".into()]);
+    assert_eq!(missing(&k), ["Output: -K1 is in both channels: a device installed twice is stated with Identical"]);
+}
+
+#[test]
+fn values_with_an_unknown_unit_are_refused_and_a_coverage_of_99_is_high() {
+    assert_eq!((quantity("150 a", YEARS), quantity("> 100 years", YEARS), quantity("50000 h", YEARS)), (Some(150.0), Some(100.0), None));
+    assert_eq!((quantity("2,5E-9 1/h", PER_HOUR), quantity("2.5E-9", PER_HOUR), quantity("2.5E-9 FIT", PER_HOUR)), (Some(2.5e-9), Some(2.5e-9), None));
+    assert_eq!((quantity("1 300 000 cycles", CYCLES), quantity("1.3 million", CYCLES), quantity("about 5", CYCLES)), (Some(1.3e6), None, None));
+    assert_eq!((band(98.99999, [60.0, 90.0, 99.0]), band(98.9, [60.0, 90.0, 99.0])), (3, 2));
 }

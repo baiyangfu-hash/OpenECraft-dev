@@ -1144,6 +1144,7 @@ Breaking capacity: 100 kA".into();
     knx::parts(&mut c);
     door_fronts(&mut c);
     let mut parts = c.parts;
+    parts.iter_mut().for_each(example_energy);
     parts.iter_mut().for_each(add_generated_models);
     parts.iter_mut().for_each(|p| {
         p.migrate_tech_data();
@@ -1154,6 +1155,29 @@ Breaking capacity: 100 kA".into();
 
 /// How far the devices in the door stand out of it (`Outside`): bezels, lenses and
 /// buttons of the 22 mm devices, the front frames of the meters.
+/// Gives a generic protective device the short-circuit data the demo and the examples are checked with. The parts
+/// `GEN.` are invented: the values are plausible for their rating, from no data sheet, and the part says so.
+fn example_energy(p: &mut Part) {
+    let breaker = p.functions.iter().any(|f| matches!(f.kind, Breaker1 | Breaker2 | Breaker3 | Breaker4 | MotorProtection));
+    let fuse = p.tech_value("Utilisation category") == Some("gG");
+    let rated = p.current.split(" A").next().and_then(|t| t.split(' ').next_back()).and_then(|t| t.parse::<f32>().ok());
+    let (true, Some(rated)) = (p.number.starts_with("GEN.") && (breaker || fuse) && p.tech_value("Let-through energy").is_none(), rated) else { return };
+    if fuse {
+        if p.tech_value("Breaking capacity").is_none() {
+            p.tech_data += "\nBreaking capacity: 100 kA";
+        }
+        // The total clearing energy of a current-limiting fuse.
+        p.tech_data += &format!("\nLet-through energy: {:.0} A²s", 8.0 * rated * rated);
+    } else {
+        let Some(breaking) = p.tech_value("Breaking capacity").and_then(crate::cabinet::kilo_amps) else { return };
+        // From the current that trips at once in any case, there over 20 ms, up to the breaking capacity.
+        let instantaneous = if p.functions.iter().any(|f| f.kind == MotorProtection) { 15.6 } else if p.tech_value("Characteristic") == Some("B") { 5.0 } else { 10.0 };
+        let at_once = instantaneous * rated / 1000.0;
+        p.tech_data += &format!("\nLet-through energy: {at_once:.3} kA: {:.0}; {breaking:.0} kA: {:.0}", (at_once * 1000.0).powi(2) * 0.02, 1800.0 * rated);
+    }
+    p.note = "Invented part: its short-circuit data are example values, not from a data sheet".into();
+}
+
 fn door_fronts(c: &mut C) {
     for p in c.parts.iter_mut() {
         let out = match p.subgroup.as_str() {

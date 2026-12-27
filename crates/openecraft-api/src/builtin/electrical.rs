@@ -80,6 +80,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("ik_max", Kind::Num, tr_const!("Highest three-phase short-circuit current at the supply in kA")),
             optional("ik_min", Kind::Num, tr_const!("Lowest line-to-earth fault current at the supply in kA (0: from ik_max)")),
             optional("rated_current", Kind::Num, tr_const!("Rated current of the supply in A (0: not limited)")),
+            optional("earth_resistance", Kind::Num, tr_const!("TT system: earth resistance RA of the exposed parts in Ω (0: not given)")),
             optional("rx", Kind::Num, tr_const!("R/X ratio of the supply impedance")),
             optional("transformer_kva", Kind::Num, tr_const!("Rated power of the transformer feeding the supply in kVA (0: none, the short-circuit currents are given)")),
             optional("transformer_uk", Kind::Num, tr_const!("Short-circuit voltage of the transformer in %")),
@@ -163,6 +164,9 @@ fn electrical_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = int_in(a, "grouped", 1, u32::MAX.into())? {
             el.conditions.grouped = v as u32;
         }
+        if let Some(v) = num_in(a, "earth_resistance", 0.0, NO_MAX)? {
+            el.supply.earth_resistance = v;
+        }
         if let Some(v) = num_in(a, "rx", 0.0, NO_MAX)? {
             el.supply.rx = v;
         }
@@ -192,6 +196,7 @@ fn electrical_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             "earthing": EARTHING.iter().find(|x| x.1 == el.supply.earthing).map(|x| x.0),
             "ik_max_ka": el.supply.ik_max,
             "ik_min_ka": el.supply.ik_min,
+            "earth_resistance_ohm": el.supply.earth_resistance,
             "rx": el.supply.rx,
             "transformer": el.supply.transformer.as_ref().map(|t| json!({ "kva": t.power, "uk_percent": t.uk, "losses_w": t.load_losses(), "network_mva": t.network })),
             "motors": el.supply.motors,

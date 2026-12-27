@@ -17,21 +17,20 @@ pub(crate) fn known_gaps(prj: &Project) -> usize {
     openecraft_analysis::checked_analysis(prj).issues.iter().filter(|i| i.severity == Severity::Error && known_gap(i)).count()
 }
 
-/// Nothing but known gaps, and the rarer ones among them by name: a new one is looked at.
+/// Nothing but known gaps, each by name: a new one, or one that is gone, is looked at.
 #[test]
 fn the_demo_and_the_examples_lack_only_data_their_parts_do_not_state() {
-    let (mut found, mut rare) = (Vec::new(), Vec::new());
+    let (mut found, mut gaps) = (Vec::new(), Vec::new());
     for (key, prj) in std::iter::once(("demo", demo_project())).chain(EXAMPLES.iter().map(|e| (e.key, (e.build)()))) {
         let an = openecraft_analysis::checked_analysis(&prj);
         let shown = |i: &openecraft_core::issue::Issue| format!("{key}: {}", i.message());
         let open: Vec<_> = an.issues.iter().filter(|i| i.severity <= Severity::Warning && !i.accepted).collect();
         found.extend(open.iter().filter(|i| !known_gap(i)).map(|i| shown(i)));
-        // Most parts of a circuit breaker lack the let-through energy.
-        rare.extend(open.iter().filter(|i| known_gap(i)).map(|i| shown(i)).filter(|m| !m.contains("let-through energy")));
+        gaps.extend(open.iter().filter(|i| known_gap(i)).map(|i| shown(i)));
     }
     assert!(found.is_empty(), "{found:#?}");
     assert_eq!(
-        rare,
+        gaps,
         [
             "building_services: =MD+MD-F11: not verified, breaking capacity missing",
             "building_services: =AIR+CC2-Q1: not verified, breaking capacity missing",

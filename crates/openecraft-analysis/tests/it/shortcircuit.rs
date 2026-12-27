@@ -69,13 +69,13 @@ fn breaking_capacity_below_the_short_circuit_current() {
 
 #[test]
 fn cables_must_withstand_the_energy_let_through() {
-    let k = feeder((FnKind::Fuse, "32 A", "Utilisation category: gG\nBreaking capacity: 100 kA"), "0.75 mm²", 18.0);
+    let k = feeder((FnKind::Fuse, "32 A", "Utilisation category: gG\nBreaking capacity: 100 kA\nLet-through energy: 9000 A²s"), "0.75 mm²", 18.0);
     let f = &faults_of(&k)[0];
     let (e, allowed) = f.energy.unwrap();
     assert_eq!(allowed, (115.0f32 * 0.75).powi(2));
     assert!(e > allowed && f.withstands() == Some(false));
     assert!(messages(&k).iter().any(|m| m.starts_with("-F1: lets through") && m.ends_with(&format!("cable -W1 withstands {allowed:.0} A²s"))));
-    let k = feeder((FnKind::Fuse, "32 A", "Utilisation category: gG\nBreaking capacity: 100 kA"), "6 mm²", 18.0);
+    let k = feeder((FnKind::Fuse, "32 A", "Utilisation category: gG\nBreaking capacity: 100 kA\nLet-through energy: 9000 A²s"), "6 mm²", 18.0);
     assert!(faults_of(&k)[0].withstands() == Some(true));
 }
 
@@ -218,14 +218,15 @@ fn tt_systems_need_a_residual_current_device() {
 
 #[test]
 fn fuses_beyond_their_curve_disconnect_faster_than_its_shortest_time() {
-    let k = feeder((FnKind::Fuse, "10 A", "Utilisation category: gG\nBreaking capacity: 100 kA"), "16 mm²", 2.0);
+    let k = feeder((FnKind::Fuse, "10 A", "Utilisation category: gG\nBreaking capacity: 100 kA\nLet-through energy: 9000 A²s"), "16 mm²", 2.0);
     let f = &faults_of(&k)[0];
     assert!(f.ik_min_end > 2000.0, "{}", f.ik_min_end);
     assert_eq!((f.time, f.beyond_curve), (openecraft_core::protection::FUSE_MIN_TIME, true));
-    // The checks compare the shortest time: within the limit, the energy at 4 ms.
+    // The checks compare the shortest time: within the limit.
     assert!(f.disconnects() && f.withstands() == Some(true));
     let (e, _) = f.energy.unwrap();
-    assert!((e - f.ik_max_end * f.ik_max_end * openecraft_core::protection::FUSE_MIN_TIME).abs() < 1e-3 * e);
+    // The energy its maker states, not the square of the current over 4 ms.
+    assert_eq!(e, 9000.0);
     let an = openecraft_analysis::checked_analysis(&k.prj);
     let row = &an.report(&k.prj, ReportKind::ShortCircuit).unwrap().rows[0];
     assert!(row.contains(&"< 0.004".to_string()), "{row:?}");
@@ -236,7 +237,7 @@ fn fuses_beyond_their_curve_disconnect_faster_than_its_shortest_time() {
     let row = &openecraft_analysis::checked_analysis(&k.prj).report(&k.prj, ReportKind::ShortCircuit).unwrap().rows[0];
     assert!(row.contains(&"< 0.001".to_string()), "{row:?}");
     // Within the curve the time is shown as before.
-    let k = feeder((FnKind::Fuse, "10 A", "Utilisation category: gG\nBreaking capacity: 100 kA"), "1.5 mm²", 60.0);
+    let k = feeder((FnKind::Fuse, "10 A", "Utilisation category: gG\nBreaking capacity: 100 kA\nLet-through energy: 9000 A²s"), "1.5 mm²", 60.0);
     let f = &faults_of(&k)[0];
     assert!(!f.beyond_curve && f.time > openecraft_core::protection::FUSE_MIN_TIME, "{}", f.time);
 }
@@ -315,7 +316,7 @@ fn a_device_passes_only_with_all_its_data() {
         assert_eq!(row[10..], ["Not verified", missing]);
     }
     // A fuse has no making capacity, and its energy follows from its curve.
-    let k = feeder((FnKind::Fuse, "16 A", "Utilisation category: gG\nBreaking capacity: 100 kA"), "2.5 mm²", 30.0);
+    let k = feeder((FnKind::Fuse, "16 A", "Utilisation category: gG\nBreaking capacity: 100 kA\nLet-through energy: 9000 A²s"), "2.5 mm²", 30.0);
     assert_eq!((result(&k), not_verified(&k)), (Verdict::Pass, Vec::new()));
 }
 
@@ -391,4 +392,28 @@ fn the_defaults_a_result_rests_on_are_listed() {
     k.wire((q1, "2"), (f1, "1"));
     k.part("-Q1", FnKind::ResidualCurrent, "1 3 5 N 2 4 6 N'", |p| p.current = "40 A".into());
     assert_eq!(infos(&k), ["-Q1: rated residual current 30 mA assumed, its data states none"]);
+}
+
+#[test]
+fn a_fuse_beyond_its_curve_without_a_stated_energy_is_not_verified() {
+    let k = feeder((FnKind::Fuse, "10 A", "Utilisation category: gG\nBreaking capacity: 100 kA"), "16 mm²", 2.0);
+    assert_eq!((result(&k), not_verified(&k)), (Verdict::NotVerified, vec!["-F1: not verified, let-through energy for cable -W1 missing".to_string()]));
+}
+
+#[test]
+fn a_residual_current_device_in_a_tt_system_needs_the_earth_resistance() {
+    let mut k = feeder((FnKind::Breaker1, "16 A", FULL), "2.5 mm²", 30.0);
+    let (l1, f1) = (k.prj.pages[0].symbols[0].id, k.prj.pages[0].symbols[1].id);
+    let q1 = k.sym("rcd4", 60.0, 40.0, "-Q1", "");
+    k.prj.pages[0].wires.remove(0);
+    k.wire((l1, ""), (q1, "1"));
+    k.wire((q1, "2"), (f1, "1"));
+    k.part("-Q1", FnKind::ResidualCurrent, "1 3 5 N 2 4 6 N'", |p| p.tech_data = "Rated residual current: 3000 mA".into());
+    k.prj.electrical.supply.earthing = Earthing::Tt;
+    assert_eq!((result(&k), not_verified(&k)), (Verdict::NotVerified, vec!["-F1: not verified, earth resistance RA of the TT system missing, at most 17 Ω are permitted".to_string()]));
+    k.prj.electrical.supply.earth_resistance = 10.0;
+    assert_eq!(result(&k), Verdict::Pass);
+    k.prj.electrical.supply.earth_resistance = 30.0;
+    assert_eq!(result(&k), Verdict::Fail);
+    assert!(messages(&k).contains(&"-F1: earth resistance RA 30 Ω above the 17 Ω its residual current device permits in the TT system".to_string()));
 }
