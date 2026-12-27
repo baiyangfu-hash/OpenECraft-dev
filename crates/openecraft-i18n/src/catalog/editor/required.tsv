@@ -5871,9 +5871,9 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {}: drag to move it, a double-click shows the floor	{}: ziehen zum Verschieben, Doppelklick zeigt den Boden	{} : faire glisser pour déplacer, double-clic pour afficher le sol	{}: arrastre para mover, doble clic para mostrar el suelo
 {}: drag to move, R: turn by 90°	{}: ziehen zum Verschieben, R: um 90° drehen	{} : faire glisser pour déplacer, R : tourner de 90°	{}: arrastrar para mover, R: girar 90°
 {}: external	{}: extern	{} : externe	{}: externa
+{}: new in the project	{}: neu im Projekt	{} : nouveau dans le projet	{}: nuevo en el proyecto
 {}: no core has its colour	{}: keine Ader hat ihre Farbe	{} : aucun conducteur n'a sa couleur	{}: ningún conductor tiene su color
 {}: no core states a sufficient cross-section	{}: keine Ader gibt einen ausreichenden Querschnitt an	{} : aucun conducteur n'indique une section suffisante	{}: ningún conductor indica una sección suficiente
-{}: new in the project	{}: neu im Projekt	{} : nouveau dans le projet	{}: nuevo en el proyecto
 {}: no field differs	{}: Kein Feld unterscheidet sich	{} : aucun champ ne diffère	{}: ningún campo difiere
 {}: none	{}: keiner	{} : aucun	{}: ninguno
 {}: nothing to change	{}: nichts zu ändern	{} : rien à modifier	{}: nada que cambiar

@@ -58,7 +58,7 @@ fn pairs(list: [(&str, &str); 4]) -> Vec<(String, String)> {
     list.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect()
 }
 
-fn wire<'a>(prj: &'a mut Project, x: usize) -> &'a mut Wire {
+fn wire(prj: &mut Project, x: usize) -> &mut Wire {
     &mut prj.pages[0].wires[x]
 }
 
