@@ -197,6 +197,9 @@ pub struct RevisionMarking {
     /// Pages changed since the last released revision show a watermark until they are completed (roadmap F19.3).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub drafts: bool,
+    /// The pages deleted from revision to revision, and those of the next one a reason is given for.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub deleted: Vec<super::revision::DeletedPage>,
     #[serde(flatten, skip_serializing_if = "Extra::is_empty")]
     pub extra: Extra,
 }

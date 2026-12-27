@@ -52,6 +52,17 @@ Schriftfeld zeigt die Daten des letzten Eintrags mit `{page.revision}`, `{page.r
 nicht auf sie. Der Inhalt von Auswertungsseiten folgt aus dem Projekt und wird nicht betrachtet. Befehle: `page_revisions`
 listet die Seiten auf, `complete_pages` schließt sie ab, `set_revision_marking` mit `drafts` schaltet das Wasserzeichen.
 
+**Gelöschte Seiten** im Bereich *Revisionen* listet die seit der letzten freigegebenen Revision gelöschten Seiten und die der
+Revisionen davor auf, jede mit dem Index der Revision ohne die Seite. Geben Sie einen *Grund für das Löschen* an und behalten
+Sie ihn für die Seiten ohne Grund; eine Freigabe hält auch die übrigen fest, ohne Grund. Eine Seite, die wieder da ist, wird
+nicht mehr aufgeführt. Befehle: `deleted_pages` und `explain_deleted_pages`.
+
+**Revisionen zusammenführen** macht aus freigegebenen Revisionen, die aufeinander folgen, eine (*Erste Revision*, *Letzte Revision*, ein *Name*,
+vorgegeben der der letzten). Sie behält den Stand der letzten; die Stände dazwischen gehen verloren, und Rückgängig holt sie
+zurück, solange das Projekt offen ist. Die Änderungen seit der Revision davor bleiben vergleichbar. Die Beschreibungen werden
+verbunden, die Einträge der Seiten und der gelöschten Seiten gehen auf die zusammengeführte Revision über, Prüfpunkte und
+aufgezeichnete Genehmigungen bleiben. Befehl: `merge_revisions`.
+
 Eine Änderung, die freigegebene Seiten ändern würde (Umbenennen eines Geräts oder Kabels, einer
 Kennung der Struktur, eine Tabellenzelle, ein Symbol auf einer Seite, die Buchstabencodes), wird
 nicht einfach abgelehnt: Der Editor nennt die freigegebenen Seiten und bietet an, die nächste
@@ -70,6 +81,7 @@ bereitet sie vor und wird abgelehnt, wenn ein Schritt eine abschließen würde, 
 
 - eine Revision freigeben, eine freigegebene ändern oder löschen, Genehmigungen und Genehmiger;
 - Entwurfsseiten abschließen, ihre Revisionsdaten ändern und das Wasserzeichen der Entwurfsseiten ausschalten;
+- den Grund für gelöschte Seiten angeben und Revisionen zusammenführen;
 - eine Meldung einer Sicherheitsprüfung akzeptieren (Sicherheitsfunktionen, Kurzschluss, Bemessungswerte der
   Sammelschienen und der Schaltgerätekombination);
 - Prüfer, die Antworten OK und Nicht OK, die Grenzwerte und die Unterschrift des Prüfprotokolls sowie jede Änderung

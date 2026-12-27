@@ -50,6 +50,17 @@ enviar la revisión a comprobación, y la liberación no las espera. El contenid
 y no se examina. Comandos: `page_revisions` enumera las páginas, `complete_pages` las completa, `set_revision_marking` con
 `drafts` activa o desactiva la marca de agua.
 
+**Páginas eliminadas** del panel *Revisiones* enumera las páginas eliminadas desde la última revisión liberada y las de las
+revisiones anteriores, cada una con el índice de la revisión sin la página. Indique un *Motivo de la eliminación* y guárdelo
+para las páginas sin motivo; una liberación registra también las demás, sin motivo. Una página que ha vuelto ya no se enumera.
+Comandos: `deleted_pages` y `explain_deleted_pages`.
+
+**Fusionar revisiones** hace una sola de revisiones liberadas que se siguen (*Primera revisión*, *Última revisión*, un *Nombre*, por defecto el de la
+última). Guarda el estado de la última; los estados intermedios se pierden, y deshacer los recupera mientras el proyecto está
+abierto. Los cambios desde la revisión anterior siguen siendo comparables. Las descripciones se unen, las entradas de las
+páginas y de las páginas eliminadas pasan a la revisión fusionada, y los puntos de control y las aprobaciones registradas se
+mantienen. Comando: `merge_revisions`.
+
 Un cambio que modificaría páginas liberadas (renombrar un dispositivo o un cable, un
 identificador de la estructura, una celda de una tabla, un símbolo en una página, los códigos
 de letras) no se rechaza sin más: el editor indica qué páginas están liberadas y ofrece iniciar
@@ -68,6 +79,7 @@ se rechaza cuando un paso completaría una, sea cual sea el comando:
 
 - liberar una revisión, cambiar o eliminar una liberada, las aprobaciones y los aprobadores;
 - completar páginas en borrador, cambiar sus datos de revisión y desactivar la marca de agua de esas páginas;
+- indicar el motivo de las páginas eliminadas y fusionar revisiones;
 - aceptar un mensaje de una comprobación de seguridad (funciones de seguridad, cortocircuito, valores asignados de los
   embarrados y del conjunto);
 - el inspector, quien ensaya, las respuestas OK y No conforme, los límites y la firma del informe de inspección, y
