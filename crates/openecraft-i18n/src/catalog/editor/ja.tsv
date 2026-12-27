@@ -1959,8 +1959,8 @@ Only a join has separators	区切りがあるのは join だけです
 Only a project folder (.oecproj) has a project ID	プロジェクト ID を持つのはプロジェクトフォルダー（.oecproj）だけです
 Only devices on the current page	現在のページのデバイスのみ
 Only frames no page uses can be deleted	削除できるのはどのページでも使用されていない図枠のみです
-Only informs	情報のみ
 Only in the project	プロジェクトのみ
+Only informs	情報のみ
 Only messages of the current page	現在のページのメッセージのみ
 Only of this page	このページのみ
 Only on pages of these types (none ticked: on all)	これらの種類のページのみ（未選択 = すべて）

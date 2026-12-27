@@ -1957,8 +1957,8 @@ Only a join has separators	구분자는 join에만 있습니다
 Only a project folder (.oecproj) has a project ID	프로젝트 폴더(.oecproj)만 프로젝트 ID를 가집니다
 Only devices on the current page	현재 페이지의 장치만
 Only frames no page uses can be deleted	어떤 페이지도 사용하지 않는 프레임만 삭제할 수 있습니다
-Only informs	정보용
 Only in the project	프로젝트에만 있음
+Only informs	정보용
 Only messages of the current page	현재 페이지의 메시지만
 Only of this page	이 페이지만
 Only on pages of these types (none ticked: on all)	이 유형의 페이지에서만(선택 없음 = 모두)
