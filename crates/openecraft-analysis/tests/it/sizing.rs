@@ -171,8 +171,19 @@ fn parallel(cables: &[(&str, &str, f32)]) -> Kit {
     let f1 = k.sym("cb1", 100.0, 40.0, "-F1", "");
     let e1 = k.sym("heater", 100.0, 80.0, "-E1", "");
     k.wire((l1, ""), (f1, "1"));
-    for (tag, cross_section, length) in cables {
-        k.core((f1, "2"), (e1, "1"), tag, "1");
+    for (i, (tag, cross_section, length)) in cables.iter().enumerate() {
+        if i == 0 {
+            k.core((f1, "2"), (e1, "1"), tag, "1");
+        } else {
+            // Beside the first one, between the same points.
+            let (a, b) = (p(100.0, 44.0), k.prj.pages[0].wires.last().unwrap().b);
+            for (a, b) in [(a, p(140.0, a.y)), (p(140.0, a.y), p(140.0, b.y)), (p(140.0, b.y), b)] {
+                let id = k.prj.new_id();
+                let mut w = Wire { id, a, b, core: "1".into(), ..Default::default() };
+                w.set_cable(tag);
+                k.prj.pages[0].wires.push(w);
+            }
+        }
         k.cable(tag, "1 2 GNYE", cross_section, *length);
     }
     k.part("-F1", FnKind::Breaker1, "1 2", |p| p.current = "100 A".into());
@@ -219,4 +230,27 @@ fn the_preset_installation_conditions_are_listed_as_assumed() {
     assert!(has(&k));
     k.prj.electrical.conditions.ambient = 35.0;
     assert!(!has(&k));
+}
+
+#[test]
+fn the_load_of_a_cable_is_the_motor_behind_the_contactor_and_the_relay() {
+    let mut k = starter("35 A", "4 - 6 A", "4.8 A", "1.5 mm²");
+    // The breaker, and a cable from it to the contactor.
+    let w = k.prj.pages[0].wires[1].id;
+    k.prj.pages[0].wires.iter_mut().find(|x| x.id == w).unwrap().set_cable("-W1");
+    k.cable("-W1", "1 2 GNYE", "1.5 mm²", 10.0);
+    let motor = k.prj.parts.len() - 1;
+    k.prj.parts[motor].voltage = "400 V AC".into();
+    let drops = |k: &Kit| cable_drops(&k.prj, &openecraft_core::analysis::Analysis::build(&k.prj).connections);
+    let d = &drops(&k)[0];
+    assert_eq!((d.load.as_str(), d.current, d.missing().len()), ("-M1", Some(4.8), 0), "{d:?}");
+    // Up to the terminal before a load the load is not at its end, but not left out either.
+    let mut k = parallel(&[("-W1", "35 mm²", 10.0)]);
+    let x1 = k.sym("term", 100.0, 60.0, "-X1", "1");
+    let (f1, e1) = (k.prj.pages[0].symbols[1].id, k.prj.pages[0].symbols[2].id);
+    k.prj.pages[0].wires.pop();
+    k.core((f1, "2"), (x1, ""), "-W1", "1");
+    k.wire((x1, ""), (e1, "1"));
+    let d = &drops(&k)[0];
+    assert_eq!(d.missing().iter().map(|t| t.text()).collect::<Vec<_>>(), ["-W1: voltage drop not verified, -E1 may be fed over it, the current is not known"]);
 }

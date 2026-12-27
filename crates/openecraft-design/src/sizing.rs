@@ -22,6 +22,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 pub use motors::{motor_overloads, overload_setting, relay_wires, MotorOverload};
 use parallel::{Parallel, Share};
 
+mod joined;
 mod motors;
 mod parallel;
 
@@ -494,6 +495,11 @@ pub struct CableDrop {
     pub load: String,
     /// A load at the cable's ends whose parts state no rated current.
     pub unrated: Option<String>,
+    /// Without a load at its ends: a protective device or a load that may be fed over it, which is not
+    /// followed.
+    pub behind: Option<String>,
+    /// The drawing does not tell what it connects ([`joined::Joined::untraced`]).
+    pub untraced: bool,
     pub current: Option<f32>,
     pub voltage: Option<f32>,
     pub three_phase: bool,
@@ -512,8 +518,15 @@ impl CableDrop {
     /// The data the checks need and nobody gave; nothing for a cable without a load.
     pub fn missing(&self) -> Vec<IssueText> {
         let mut out = Vec::new();
+        if self.untraced {
+            out.push(IssueText::new(tr_const!("{}: not verified, the drawing does not tell which connections it has"), &[&self.cable]));
+            return out;
+        }
         if let Some(load) = &self.unrated {
             out.push(IssueText::new(tr_const!("{}: not verified, rated current of the load {} missing"), &[&self.cable, load]));
+        }
+        if let Some(behind) = &self.behind {
+            out.push(IssueText::new(tr_const!("{}: voltage drop not verified, {} may be fed over it, the current is not known"), &[&self.cable, behind]));
         }
         if self.current.is_none() {
             return out;
@@ -538,7 +551,7 @@ impl CableDrop {
 
     /// The result with the voltage drop limit `limit` (%); `None` without a load.
     pub fn verdict(&self, limit: f32) -> Option<Verdict> {
-        if self.current.is_none() && self.unrated.is_none() {
+        if self.current.is_none() && self.unrated.is_none() && self.behind.is_none() && !self.untraced {
             return None;
         }
         let failed = self.carries == Some(false) || self.drop.is_some_and(|d| d.1 > limit);
@@ -550,6 +563,7 @@ impl CableDrop {
 pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
     let mut out = Vec::new();
     let parallel = Parallel::new(prj, conns);
+    let joined = joined::Joined::new(prj, conns);
     for cable in &prj.cables {
         let on: Vec<&Connection> = conns.iter().filter(|c| c.cable == cable.tag).collect();
         // The load: the device at the cable's ends with the highest rated current
@@ -561,6 +575,9 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
         let mut load: Option<(String, f32, Option<f32>, &str)> = None;
         // A load whose parts state no rated current.
         let mut silent: Option<&str> = None;
+        // A protective device it feeds: the loads behind it are not followed.
+        let mut device: Option<&str> = None;
+        let mut passed: HashSet<PinRef> = HashSet::new();
         let mut tags: Vec<&str> = Vec::new();
         let end = |tag: &str, key: &str| prj.cables.iter().find(|c| c.tag == tag).and_then(|c| c.own(prj, key)).map(|v| v.into_owned());
         // What only the protective conductor reaches (a residual current device on the PE rail) draws no current.
@@ -587,6 +604,17 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
                     queue.extend(conns.iter().filter(|c| c.cable == t).flat_map(|c| [(c.a, t), (c.b, t)]));
                 }
                 continue;
+            }
+            // The current passes a contactor, an overload relay or a switch to the load behind it.
+            let line = on_line_side(s, p.pin, &BTreeSet::new());
+            if passes_current(prj, s) || conductor_partner(prj, s, p.pin).is_some() {
+                if let Some(pin) = through_partner(prj, s, p.pin).filter(|_| line != Some(false)) {
+                    queue.extend(joined.reach(PinRef { pin, ..p }, &mut passed).into_iter().map(|q| (q, by)));
+                }
+                continue;
+            }
+            if line == Some(true) && is_protective(prj, s) {
+                device.get_or_insert(&s.tag);
             }
             let func = prj.symbol(&s.sym).map(|d| s.func(&d));
             let measuring = matches!(kind_of(prj, s), Some(FnKind::Meter | FnKind::CurrentTransformer));
@@ -624,6 +652,8 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             Some(Share::Uneven) => (1.0, true),
             None => (1.0, false),
         };
+        let untraced = joined.untraced(&cable.tag, &on);
+        let uneven = uneven || untraced;
         let drop = match (current, voltage, mm2) {
             (Some(i), Some(u), Some(a)) if cable.length > 0.0 && u > 0.0 && !uneven => {
                 let du = if three_phase { 3f32.sqrt() } else { 2.0 } * i / alike * cable.length * prj.electrical.conditions.rho_hot() / a;
@@ -637,12 +667,14 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             cross_section: cable.cross_section.clone(),
             load: load.as_ref().map(|l| l.0.clone()).unwrap_or_default(),
             unrated: silent.map(String::from),
+            behind: if load.is_none() && silent.is_none() { device.map(String::from).or_else(|| joined.load_of(&on)) } else { None },
             current,
             voltage,
             three_phase,
             drop,
             ampacity: mm2.and_then(|a| capacity(prj, a)).map(|iz| iz * alike),
             uneven,
+            untraced,
             carries: mm2.zip(current).filter(|_| !uneven).and_then(|(a, i)| carries(prj, a, i / alike)),
         });
     }

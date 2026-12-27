@@ -165,7 +165,7 @@ pub fn relay_wires(prj: &Project, nl: &Netlist, conns: &[Connection], nets: &BTr
     let turned = fed_at_even(prj, nl);
     let tap = |p: &PinRef| is_protective(prj, symbol(p)) && on_line_side(symbol(p), p.pin, &turned) == Some(true);
     let on = |p: &PinRef| nl.pin_net.get(&(symbol(p).id, p.pin)).is_some_and(|n| nets.contains(n));
-    let wires = conns.iter().filter(|k| k.cable.is_empty() && k.joint.is_empty() && on(&k.a) && !tap(&k.a) && !tap(&k.b));
+    let wires = conns.iter().filter(|k| k.cable.is_empty() && k.joint.is_empty() && (on(&k.a) || on(&k.b)) && !tap(&k.a) && !tap(&k.b));
     let mut out: Vec<f32> = wires.filter_map(|k| crate::production::cross_section_mm2(&k.cross_section)).filter(|&a| carries(prj, a, rated) == Some(false)).collect();
     out.sort_by(f32::total_cmp);
     out.dedup();

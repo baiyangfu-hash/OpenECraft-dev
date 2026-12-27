@@ -430,7 +430,7 @@ fn a_cross_section_the_table_does_not_have_is_not_verified() {
     let messages = |cs: &str, breaker: &str| -> Vec<(Severity, String)> {
         let (prj, _, _) = circuit("300 mm²", cs, breaker);
         let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
-        problems(&prj, &nl, &open, &openecraft_core::netlist::connections(&prj, &nl, &open)).into_iter().map(|i| (i.severity, i.message())).collect()
+        problems(&prj, &nl, &open, &openecraft_core::netlist::connections(&prj, &nl, &open)).into_iter().filter(|i| i.severity != Severity::Info).map(|i| (i.severity, i.message())).collect()
     };
     let not = |text: &str| (Severity::Warning, format!("-F1: not verified, {text}"));
     // 300 mm² carry more than the 208 A of the last cross-section of the table.
@@ -463,9 +463,9 @@ fn a_cable_with_a_load_names_the_data_its_checks_need() {
     assert_eq!(drop(&prj).verdict(5.0), Some(openecraft_core::issue::Verdict::Pass));
     prj.cables[0].length = 5000.0;
     assert_eq!(drop(&prj).verdict(5.0), Some(openecraft_core::issue::Verdict::Fail));
-    // Without a load of a known current there is nothing to compare.
+    // A load without a rated current is named.
     prj.parts[0].current.clear();
-    assert_eq!(drop(&prj).verdict(5.0), None);
+    assert_eq!(drop(&prj).verdict(5.0), Some(openecraft_core::issue::Verdict::NotVerified));
 }
 
 #[test]

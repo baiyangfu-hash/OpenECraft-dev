@@ -384,11 +384,20 @@ fn the_defaults_a_result_rests_on_are_listed() {
     };
     let mut k = feeder((FnKind::Breaker1, "16 A", &FULL.replace("Characteristic: C\n", "")), "2.5 mm²", 30.0);
     let characteristic = "-F1: characteristic C assumed, its part states none";
-    assert_eq!(infos(&k), [characteristic, "Short-circuit current at the supply point: the preset 10 kA is assumed"]);
+    let rx = "R/X of the supply: the preset 0.1 is assumed";
+    let pe = "Protective conductors of the cables: assumed as thick as the phase conductors";
+    let conditions = "Current-carrying capacities: the preset 40 °C ambient temperature and 1 loaded circuit without others beside it are assumed";
+    assert_eq!(infos(&k), [conditions, characteristic, "Short-circuit current at the supply point: the preset 10 kA is assumed", rx, pe]);
     assert_eq!(faults_of(&k)[0].assumptions().iter().map(|t| t.text()).collect::<Vec<_>>(), [characteristic]);
     k.prj.parts[0].tech_data = FULL.into();
     k.prj.electrical.supply.ik_max = 6.0;
-    assert_eq!(infos(&k), Vec::<String>::new());
+    k.prj.electrical.supply.rx = 0.3;
+    k.prj.electrical.conditions.ambient = 35.0;
+    assert_eq!(infos(&k), [pe]);
+    k.prj.electrical.supply.ik_min = 0.0;
+    let derived = "Lowest fault current at the supply point: not given, derived from the highest one with twice its impedance";
+    assert_eq!(assumptions(&k.prj, false).iter().map(|t| t.text()).collect::<Vec<_>>(), [derived]);
+    k.prj.electrical.supply.ik_min = 5.0;
     // A residual current device before it that states no rated residual current.
     let (l1, f1) = (k.prj.pages[0].symbols[0].id, k.prj.pages[0].symbols[1].id);
     let q1 = k.sym("rcd4", 60.0, 40.0, "-Q1", "");
@@ -396,7 +405,7 @@ fn the_defaults_a_result_rests_on_are_listed() {
     k.wire((l1, ""), (q1, "1"));
     k.wire((q1, "2"), (f1, "1"));
     k.part("-Q1", FnKind::ResidualCurrent, "1 3 5 N 2 4 6 N'", |p| p.current = "40 A".into());
-    assert_eq!(infos(&k), ["-Q1: rated residual current 30 mA assumed, its data states none"]);
+    assert_eq!(infos(&k), ["-Q1: rated residual current 30 mA assumed, its data states none", pe]);
 }
 
 #[test]
@@ -423,8 +432,16 @@ fn a_residual_current_device_in_a_tt_system_needs_the_earth_resistance() {
     assert!(messages(&k).contains(&"-F1: earth resistance RA 30 Ω above the 17 Ω its residual current device permits in the TT system".to_string()));
 }
 
-/// L1 → -F1 → terminal -X1 → cables of (tag, cross-section, length, from terminal, to terminal or heater).
-fn cabled(current: &str, cables: &[(&str, &str, f32, &str, &str)]) -> Kit {
+/// The connection point `i` of a symbol on the page.
+fn point(k: &Kit, id: u64, i: usize) -> openecraft_core::geom::P {
+    let s = k.prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
+    k.prj.symbol(&s.sym).unwrap().pin_world(i, s.pos, s.rot, s.mirror)
+}
+
+/// L1 → -F1 → a bar over the terminals -X1:1, :2 … of the branches of cables (tag, cross-section,
+/// length) in series, a terminal between two and a heater -E1, -E2 … at the end.
+fn branches(current: &str, branches: &[&[(&str, &str, f32)]]) -> Kit {
+    use openecraft_core::geom::p;
     let mut k = Kit::new();
     let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
     let f1 = k.sym("cb1", 100.0, 40.0, "-F1", "");
@@ -433,62 +450,93 @@ fn cabled(current: &str, cables: &[(&str, &str, f32, &str, &str)]) -> Kit {
         p.current = current.into();
         p.tech_data = FULL.into();
     });
-    let mut at = std::collections::BTreeMap::new();
-    for (i, tag) in cables.iter().flat_map(|c| [c.3, c.4]).collect::<std::collections::BTreeSet<_>>().into_iter().enumerate() {
-        let (x, y) = (100.0 + 12.0 * i as f32, 60.0 + 20.0 * i as f32);
-        let heater = tag.starts_with("-E");
-        at.insert(tag, (k.sym(if heater { "heater" } else { "term" }, x, y, tag, if heater { "" } else { "1" }), if heater { "1" } else { "" }));
+    let line = |k: &mut Kit, a, b, cable: &str| {
+        let id = k.prj.new_id();
+        let mut w = Wire { id, a, b, ..Default::default() };
+        if !cable.is_empty() {
+            w.set_cable(cable);
+            w.core = "1".into();
+        }
+        k.prj.pages[0].wires.push(w);
+    };
+    if branches.len() > 1 {
+        line(&mut k, p(100.0, 52.0), p(100.0 + 40.0 * (branches.len() - 1) as f32, 52.0), "");
     }
-    k.wire((f1, "2"), at["-X1"]);
-    for (tag, cross_section, length, from, to) in cables {
-        k.core(at[from], at[to], tag, "1");
-        k.cable(tag, "1 2 GNYE", cross_section, *length);
+    for (b, cables) in branches.iter().enumerate() {
+        let x = 100.0 + 40.0 * b as f32;
+        let mut at = k.sym("term", x, 60.0, "-X1", &(b + 1).to_string());
+        let top = point(&k, at, 0);
+        line(&mut k, if b == 0 { p(100.0, 44.0) } else { p(x, 52.0) }, top, "");
+        for (c, (tag, cross_section, length)) in cables.iter().enumerate() {
+            let y = 100.0 + 40.0 * c as f32;
+            let next = if c + 1 == cables.len() { k.sym("heater", x, y, &format!("-E{}", b + 1), "") } else { k.sym("term", x, y, &format!("-X{}", c + 2), &(b + 1).to_string()) };
+            let (from, to) = (point(&k, at, 1), point(&k, next, 0));
+            line(&mut k, from, to, tag);
+            k.cable(tag, "1 2 GNYE", cross_section, *length);
+            at = next;
+        }
     }
     k
 }
 
 #[test]
 fn cables_in_series_add_up() {
-    let one = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 60.0, "-X1", "-E1")])).remove(0);
+    let one = faults_of(&branches("16 A", &[&[("-W1", "2.5 mm²", 60.0)]])).remove(0);
     assert_eq!(one.disconnection(), Some(true));
-    let two = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 60.0, "-X1", "-X2"), ("-W2", "2.5 mm²", 50.0, "-X2", "-E1")])).remove(0);
-    let sum = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 110.0, "-X1", "-E1")])).remove(0);
+    let two = faults_of(&branches("16 A", &[&[("-W1", "2.5 mm²", 60.0), ("-W2", "2.5 mm²", 50.0)]])).remove(0);
+    let sum = faults_of(&branches("16 A", &[&[("-W1", "2.5 mm²", 110.0)]])).remove(0);
     assert_eq!((two.cable.as_str(), two.disconnection()), ("-W2", Some(false)));
     assert!((two.ik_min_end - sum.ik_min_end).abs() < 0.1, "{} {}", two.ik_min_end, sum.ik_min_end);
     // Side by side each counts for itself.
-    let beside = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 60.0, "-X1", "-E1"), ("-W2", "2.5 mm²", 50.0, "-X1", "-E2")])).remove(0);
+    let beside = faults_of(&branches("16 A", &[&[("-W1", "2.5 mm²", 60.0)], &[("-W2", "2.5 mm²", 50.0)]])).remove(0);
     assert_eq!((beside.cable.as_str(), beside.ik_min_end, beside.disconnection()), ("-W1", one.ik_min_end, Some(true)));
 }
 
 #[test]
 fn each_cable_withstands_the_energy_at_its_start() {
     // The thin short cable beside a long one, at the full current of the device.
-    let k = cabled("16 A", &[("-W1", "10 mm²", 90.0, "-X1", "-E1"), ("-W2", "0.5 mm²", 1.0, "-X1", "-E2")]);
+    let k = branches("16 A", &[&[("-W1", "10 mm²", 90.0)], &[("-W2", "0.5 mm²", 1.0)]]);
     let f = faults_of(&k).remove(0);
     assert_eq!((f.cable.as_str(), f.withstands()), ("-W1", Some(false)));
     assert_eq!(f.weakest().map(|t| t.cable.as_str()), Some("-W2"));
     assert!(messages(&k).iter().any(|m| m.starts_with("-F1: lets through") && m.contains("cable -W2 withstands")));
     // Behind the long cable the energy is that of the lower current.
-    let alone = |k: &Kit| faults_of(k)[0].thermal.iter().find(|t| t.cable == "-W2").and_then(|t| t.energy).unwrap();
-    let behind = cabled("16 A", &[("-W1", "10 mm²", 90.0, "-X1", "-X2"), ("-W2", "0.5 mm²", 1.0, "-X2", "-E2")]);
-    assert!(alone(&behind) < alone(&k), "{} {}", alone(&behind), alone(&k));
+    let energy = |k: &Kit| faults_of(k)[0].thermal.iter().find(|t| t.cable == "-W2").and_then(|t| t.energy).unwrap();
+    let behind = branches("16 A", &[&[("-W1", "10 mm²", 90.0), ("-W2", "0.5 mm²", 1.0)]]);
+    assert!(energy(&behind) < energy(&k), "{} {}", energy(&behind), energy(&k));
 }
 
 #[test]
 fn cables_in_parallel_are_not_verified() {
-    let k = cabled("16 A", &[("-W1", "2.5 mm²", 30.0, "-X1", "-E1"), ("-W2", "2.5 mm²", 30.0, "-X1", "-E1")]);
+    let mut k = branches("16 A", &[&[("-W1", "2.5 mm²", 30.0)], &[("-W2", "2.5 mm²", 30.0)]]);
+    assert_eq!(result(&k), Verdict::Pass);
+    // The far ends joined: a ring.
+    let ends: Vec<_> = k.prj.pages[0].symbols.iter().filter(|s| s.sym == "heater").map(|s| s.id).collect();
+    k.wire((ends[0], "1"), (ends[1], "1"));
     let f = faults_of(&k).remove(0);
     assert_eq!((f.unordered.len(), f.disconnection(), f.withstands(), result(&k)), (2, None, None, Verdict::NotVerified));
-    let text = "-F1: not verified, the drawing does not tell how cable -W1 lies to the other cables of the circuit (in parallel or in a ring)";
+    let text = "-F1: not verified, the drawing does not tell how cable -W1, -W2 lies to the other cables of the circuit (in parallel or in a ring)";
     assert!(not_verified(&k).contains(&text.to_string()), "{:?}", not_verified(&k));
 }
 
 #[test]
+fn a_cable_no_connection_names_is_not_left_out() {
+    // Two cables drawn over each other: the connections name one of them only.
+    let mut k = feeder((FnKind::Breaker1, "16 A", FULL), "2.5 mm²", 30.0);
+    assert_eq!(result(&k), Verdict::Pass);
+    let (f1, e1) = (k.prj.pages[0].symbols[1].id, k.prj.pages[0].symbols[2].id);
+    k.core((f1, "2"), (e1, "1"), "-W2", "1");
+    k.cable("-W2", "1 2 GNYE", "0.5 mm²", 1.0);
+    assert_eq!(result(&k), Verdict::NotVerified);
+}
+
+#[test]
 fn every_cable_on_the_way_to_a_device_lowers_its_current() {
-    let mut k = cabled("63 A", &[("-W1", "10 mm²", 20.0, "-X1", "-X2"), ("-W2", "10 mm²", 20.0, "-X2", "-E1")]);
-    let f2 = k.sym("cb1", 140.0, 140.0, "-F2", "");
-    let x2 = k.prj.pages[0].symbols.iter().rfind(|s| s.tag == "-E1").unwrap().id;
-    k.wire((x2, "1"), (f2, "1"));
+    let mut k = branches("63 A", &[&[("-W1", "10 mm²", 20.0), ("-W2", "10 mm²", 20.0)]]);
+    let f2 = k.sym("cb1", 100.0, 180.0, "-F2", "");
+    let end = k.prj.pages[0].symbols.iter().rposition(|s| s.sym == "heater").unwrap();
+    k.prj.pages[0].symbols.remove(end);
+    k.prj.pages[0].wires.last_mut().unwrap().b = point(&k, f2, 0);
     k.part("-F2", FnKind::Breaker1, "1 2", |p| {
         p.current = "16 A".into();
         p.tech_data = FULL.into();
@@ -497,20 +545,4 @@ fn every_cable_on_the_way_to_a_device_lowers_its_current() {
     assert_eq!(f.feeders, ["-W1", "-W2"]);
     let direct = faults_of(&chain(40.0, 30.0)).remove(1);
     assert!((f.ik_max - direct.ik_max).abs() < 0.5, "{} {}", f.ik_max, direct.ik_max);
-}
-
-#[test]
-fn dbg_conns() {
-    let show = |prj: &Project, filter: &str| {
-        let an = Analysis::build(prj);
-        let name = |p: openecraft_core::netlist::PinRef| { let s = &prj.pages[p.page].symbols[p.sym]; format!("{}:{}[{}] {} p{}", s.tag, s.label, s.pins.get(p.pin).cloned().unwrap_or_default(), s.sym, p.page) };
-        for c in an.connections.iter().filter(|c| filter.is_empty() || c.cable.starts_with(filter)) {
-            println!("{} | {} -> {} | net {} | wires {:?} | cs {} | joint {:?}", c.cable, name(c.a), name(c.b), c.net, c.wires, c.cross_section, c.joint);
-        }
-        for f in faults(prj, &an.netlist, &an.connections) { println!("F {} cable {} feeders {:?} unordered {:?} thermal {}", f.device, f.cable, f.feeders, f.unordered, f.thermal.len()); }
-    };
-    println!("-- parallel"); show(&cabled("16 A", &[("-W1", "2.5 mm²", 30.0, "-X1", "-E1"), ("-W2", "2.5 mm²", 30.0, "-X1", "-E1")]).prj, "");
-    println!("-- beside"); show(&cabled("16 A", &[("-W1", "10 mm²", 90.0, "-X1", "-E1"), ("-W2", "0.5 mm²", 1.0, "-X1", "-E2")]).prj, "");
-    println!("-- series"); show(&cabled("16 A", &[("-W1", "2.5 mm²", 60.0, "-X1", "-X2"), ("-W2", "2.5 mm²", 50.0, "-X2", "-E1")]).prj, "");
-    println!("-- hv"); show(&openecraft_core::sample::example("industrial_main_distribution").unwrap(), "=GRID");
 }

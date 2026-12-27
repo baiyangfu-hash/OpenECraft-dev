@@ -320,15 +320,18 @@ impl Fault {
         if self.breaks().is_none() {
             out.push(IssueText::new(tr_const!("{}: not verified, breaking capacity missing"), &[&self.device]));
         }
-        for t in self.thermal.iter().filter(|t| t.verdict().is_none()) {
-            out.push(if t.cable.is_empty() {
-                IssueText::new(tr_const!("{}: not verified, let-through energy for the wires of {} mm² missing"), &[&self.device, &t.mm2])
-            } else {
-                IssueText::new(tr_const!("{}: not verified, let-through energy for cable {} missing"), &[&self.device, &t.cable])
-            });
+        // One finding for the device, with all its cables.
+        let open = || self.thermal.iter().filter(|t| t.verdict().is_none());
+        let cables: Vec<&str> = open().map(|t| t.cable.as_str()).filter(|c| !c.is_empty()).collect();
+        if !cables.is_empty() {
+            out.push(IssueText::new(tr_const!("{}: not verified, let-through energy for cable {} missing"), &[&self.device, &cables.join(", ")]));
         }
-        for cable in &self.unordered {
-            out.push(IssueText::new(tr_const!("{}: not verified, the drawing does not tell how cable {} lies to the other cables of the circuit (in parallel or in a ring)"), &[&self.device, cable]));
+        let wires: Vec<String> = open().filter(|t| t.cable.is_empty()).map(|t| t.mm2.to_string()).collect();
+        if !wires.is_empty() {
+            out.push(IssueText::new(tr_const!("{}: not verified, let-through energy for the wires of {} mm² missing"), &[&self.device, &wires.join(", ")]));
+        }
+        if !self.unordered.is_empty() {
+            out.push(IssueText::new(tr_const!("{}: not verified, the drawing does not tell how cable {} lies to the other cables of the circuit (in parallel or in a ring)"), &[&self.device, &self.unordered.join(", ")]));
         }
         if let Some((None, max)) = self.earth {
             out.push(IssueText::new(tr_const!("{}: not verified, earth resistance RA of the TT system missing, at most {} Ω are permitted"), &[&self.device, &format!("{max:.0}")]));
@@ -418,7 +421,8 @@ impl Run {
     }
 }
 
-/// Cables with a core on one of the nets, sorted by their tag.
+/// Cables with a core on one of the nets, sorted by their tag: also those only a wire names, where the
+/// drawing does not tell which connection it belongs to.
 fn all_cables_at<'a>(prj: &'a Project, nl: &Netlist, conns: &[Connection], nets: &BTreeSet<usize>) -> Vec<&'a Cable> {
     let mut tags: Vec<&str> = conns
         .iter()
@@ -426,6 +430,8 @@ fn all_cables_at<'a>(prj: &'a Project, nl: &Netlist, conns: &[Connection], nets:
         .filter(|k| [k.a, k.b].iter().any(|p| nl.pin_net.get(&(prj.pages[p.page].symbols[p.sym].id, p.pin)).is_some_and(|n| nets.contains(n))))
         .map(|k| k.cable.as_str())
         .collect();
+    let wires = prj.pages.iter().flat_map(|p| &p.wires).filter(|w| !w.cable.is_empty());
+    tags.extend(wires.filter(|w| nl.wire_net.get(&w.id).is_some_and(|n| nets.contains(n))).map(|w| w.cable.as_str()));
     tags.sort();
     tags.dedup();
     tags.into_iter().filter_map(|t| prj.cable(t)).collect()
