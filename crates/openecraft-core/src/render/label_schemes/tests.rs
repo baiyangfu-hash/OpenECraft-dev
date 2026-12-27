@@ -109,11 +109,11 @@ fn a_label_that_fits_no_way_gets_a_number_unless_the_scheme_says_so() {
 fn the_text_of_a_scheme_is_a_format_read_at_the_item_and_at_its_device() {
     let mut prj = page_of(600.0, ducts());
     let texts = |prj: &Project, holds: &str| labels(&drawn(prj), holds).iter().map(|t| t.1.clone()).collect::<Vec<_>>();
-    assert_eq!(texts(&prj, "40 × 60 mm").len(), 2);
+    assert_eq!(texts(&prj, "L = ").len(), 2);
     let format = |f: &str| LabelRule { format: f.into(), ..LabelRule::new(Labelled::Duct) };
     with_rule(&mut prj, format("\"only \" & item.length"));
     assert_eq!(texts(&prj, "only"), ["only 400", "only 200"]);
-    assert!(texts(&prj, "40 × 60 mm").is_empty(), "every duct follows");
+    assert!(texts(&prj, "L = ").is_empty(), "every duct follows");
     with_rule(&mut prj, format("\"only \" & item.cross_section & \"/\" & item.kind & \"/\" & item.part & \"/\" & item.enclosure"));
     assert_eq!(texts(&prj, "only")[0], "only 40 × 60/duct/D40/+S1");
     // A format that fails shows it, it does not leave the label out.
@@ -170,10 +170,10 @@ fn what_the_user_set_at_an_item_goes_before_the_scheme() {
 fn a_scheme_of_the_company_goes_before_one_of_the_project() {
     let mut prj = page_of(600.0, ducts());
     let format = |f: &str| LabelRule { format: f.into(), ..LabelRule::new(Labelled::Duct) };
-    with_rule(&mut prj, format("\"project\""));
-    assert_eq!(labels(&drawn(&prj), "project").len(), 2);
+    with_rule(&mut prj, format("\"ours\""));
+    assert_eq!(labels(&drawn(&prj), "ours").len(), 2);
     prj.standards.order = vec!["acme".into()];
-    prj.standards.libraries.entry("acme".into()).or_default().panel_label_scheme.push(PanelLabelScheme { name: "Mine".into(), rules: vec![format("\"company\"")] });
+    prj.standards.libraries.entry("acme".into()).or_default().panel_label_scheme.push(PanelLabelScheme { name: "Mine".into(), rules: vec![format("\"theirs\"")] });
     let d = drawn(&prj);
-    assert_eq!((labels(&d, "project").len(), labels(&d, "company").len()), (0, 2));
+    assert_eq!((labels(&d, "ours").len(), labels(&d, "theirs").len()), (0, 2));
 }

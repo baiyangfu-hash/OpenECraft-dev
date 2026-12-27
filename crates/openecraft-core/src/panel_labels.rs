@@ -4,7 +4,8 @@
 use crate::block_format;
 use crate::model::panel_labels::{PanelLabelScheme, KIND};
 use crate::model::Project;
-use crate::properties::DerivedKind;
+use crate::model::properties::ObjectClass;
+use crate::properties::{self, DerivedKind};
 use openecraft_i18n::{tr, tr_fmt};
 
 /// The schemes of the project and its standards, by name.
@@ -32,6 +33,11 @@ pub fn check(prj: &Project, scheme: &PanelLabelScheme) -> Result<(), String> {
             let found = block_format::check_beside(prj, rule.item.class(), DerivedKind::Item, &rule.format);
             if let Some(e) = found.errors.first() {
                 return Err(tr_fmt!("The label of {}: {}", item, e));
+            }
+            // The check of a format knows the relation to a device, whatever the object: no part leads to one.
+            let readable = |key: &String| properties::def(prj, key).is_none_or(|d| matches!(d.class, ObjectClass::Part | ObjectClass::Project));
+            if let Some(key) = found.reads.iter().find(|key| rule.item.class() == ObjectClass::Part && !readable(key)) {
+                return Err(tr_fmt!("The label of {}: {}", item, tr_fmt!("Unknown property {} in the format", key)));
             }
         }
     }
