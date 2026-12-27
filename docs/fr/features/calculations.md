@@ -8,8 +8,8 @@ Dimensionnement des conducteurs, court-circuit et coordination des protections, 
 protection – depuis son côté charge, à travers les contacts principaux et les relais de
 surcharge – doivent supporter son courant assigné (`Current` de l'article, la valeur
 haute d'une plage de réglage ; courant admissible selon le tableau 6, méthode B2) ;
-les câbles reçoivent leur chute de tension jusqu'à la charge de plus fort courant
-assigné à leurs extrémités (√3 pour trois conducteurs, cuivre à la température de
+les câbles reçoivent leur chute de tension jusqu'aux charges en aval
+(√3 pour trois conducteurs, cuivre à la température de
 service), rapport *Dimensionnement des câbles* ; le contrôle signale les fils et câbles
 trop fins (erreurs) et les chutes de tension supérieures à 5 %. Le courant admissible
 est corrigé selon la température ambiante, le groupement des circuits
@@ -55,6 +55,22 @@ est *Non vérifié* : saisir la plage de réglage dans l'article, par exemple `1
 Un relais dont la plage finit en dessous du courant de son moteur est un avertissement. Les
 résultats qui reposent sur les valeurs d'exemple d'un article inventé (`GEN.…`) nomment
 l'article.
+Un courant de l'article se lit comme `63 A`, `3 x 63 A` ou une plage telle que `10 - 16 A`,
+`10...16 A` ou `10 to 16 A` ; un autre texte est signalé.
+
+**Les charges en aval d'un câble sont additionnées**, par conducteur et supposées en service
+en même temps, à travers les bornes, d'autres câbles, les contacts et les contacteurs ; une
+information les nomme et aucun facteur de simultanéité n'est appliqué. Un moteur atteint deux
+fois (inversion, étoile-triangle) compte une fois. Les contacteurs qui se verrouillent
+mutuellement ne sont pas reconnus : leurs moteurs sont additionnés. Des prises, la plus
+grande compte, au plus avec ce que l'appareil de protection en amont laisse à côté des autres
+charges. Un appareil qui n'indique que ce que ses contacts supportent, ou une charge sans
+indication de sa consommation, ne fait échouer aucun câble : le résultat est *Non vérifié*,
+de même lorsque le dessin n'indique pas de quel côté un câble est alimenté.
+
+**Un relais de surcharge dans les enroulements d'un moteur étoile-triangle**, entre le
+contacteur de ligne et le moteur, conduit le courant assigné divisé par 1,73 et lui est
+comparé ; un relais en amont des contacteurs conduit le courant entier.
 
 ## Calculs électriques et vérification
 

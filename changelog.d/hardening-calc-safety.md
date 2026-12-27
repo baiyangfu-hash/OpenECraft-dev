@@ -44,3 +44,11 @@
   without a designation, one behind a soft starter or a frequency converter, and an overload relay without a
   motor. A relay whose range ends below the current of its motor is a warning.
 - **Example values:** a short circuit or safety result that rests on an invented part (`GEN.*`) names it.
+- **Several loads on one cable are added:** until now a cable was checked with the largest load alone, so two
+  heaters of 10 A passed as 10 A. The loads count per conductor, taken as running together, also behind
+  terminals, further cables and contacts; an information names them. Socket outlets count once. Cables that
+  looked fine before may show errors now.
+- **Star-delta starters:** an overload relay in the windings is compared with the motor current divided by
+  1.73; before, one set 1.73 times too high passed there.
+- **Devices fed at their even connection points** (2, 4, 6) are followed in every calculation, the loads of
+  cables included.

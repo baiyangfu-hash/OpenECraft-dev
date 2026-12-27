@@ -7,8 +7,8 @@ Conductor sizing, short circuit and protection coordination, load calculation, E
 **Electrical sizing** (IEC 60204-1): the wires behind a protective device – from its
 load side through main contacts and overload relays – must carry its rated current
 (part `Current`, the upper value of a setting range; current-carrying capacity per
-table 6, method B2); cables get their voltage drop to the load with the highest rated
-current at their ends (√3 for three cores, copper at operating temperature), report
+table 6, method B2); cables get their voltage drop to the loads behind
+them (√3 for three cores, copper at operating temperature), report
 *Cable sizing*; the check reports too thin wires and cables (errors) and voltage
 drops above 5 %. The capacity is corrected for ambient temperature, bunched
 circuits (IEC 60364-5-52, B.52.17), aluminium and XLPE insulation. A fuse switch
@@ -48,6 +48,21 @@ only that may be the top of a range (an electronic release, a relay) and less is
 the result is *Not verified*: enter the setting range at the part, for example
 `100 - 250 A`. A relay whose range ends below the current of its motor is a warning.
 Results that rest on the example values of an invented part (`GEN.…`) name the part.
+A current of the part is read as `63 A`, `3 x 63 A` or a range such as `10 - 16 A`, `10...16 A`
+or `10 to 16 A`; another text is reported.
+
+**The loads behind a cable are added**, per conductor and taken as running together, over
+terminals, further cables, contacts and contactors; an information names them, and no
+diversity factor is applied. A motor reached twice (reversing, star-delta) counts once.
+Contactors that lock each other out are not recognised: their motors are added. Of socket
+outlets the largest counts, at most with what the protective device in front leaves beside
+the other loads. A device that states only what its contacts carry, or a load that does not
+state what it draws, never fails a cable: the result is *Not verified*, and so it is where
+the drawing does not tell from which side a cable is fed.
+
+**An overload relay in the windings of a star-delta motor**, between the main contactor and
+the motor, carries the rated current divided by 1.73 and is compared with it; one ahead of
+the contactors carries the whole current.
 
 ## Electrical calculations and verification
 

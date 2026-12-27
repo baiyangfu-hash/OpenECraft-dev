@@ -8,8 +8,8 @@ Dimensionado de conductores, cortocircuito y coordinación de protecciones, cál
 protección – desde su lado de carga, a través de contactos principales y relés de
 sobrecarga – deben soportar su corriente asignada (`Current` del artículo, el valor
 superior de un rango de ajuste; intensidad admisible según la tabla 6, método B2); los
-cables reciben su caída de tensión hasta la carga con la mayor corriente asignada en sus
-extremos (√3 para tres conductores, cobre a temperatura de servicio), informe
+cables reciben su caída de tensión hasta las cargas aguas
+abajo (√3 para tres conductores, cobre a temperatura de servicio), informe
 *Dimensionado de cables*; la comprobación notifica los hilos y cables demasiado delgados
 (errores) y las caídas de tensión superiores al 5 %. La intensidad admisible se corrige
 según la temperatura ambiente, la agrupación de circuitos (IEC 60364-5-52, B.52.17), el
@@ -56,6 +56,22 @@ resultado es *No verificado*: indique el rango de ajuste en el artículo, por ej
 `100 - 250 A`. Un relé cuyo rango termina por debajo de la corriente de su motor es una
 advertencia. Los resultados que se basan en los valores de ejemplo de un artículo inventado
 (`GEN.…`) nombran el artículo.
+Una corriente del artículo se lee como `63 A`, `3 x 63 A` o un rango como `10 - 16 A`,
+`10...16 A` o `10 to 16 A`; otro texto se notifica.
+
+**Las cargas detrás de un cable se suman**, por conductor y supuestas en servicio a la vez, a
+través de bornes, otros cables, contactos y contactores; una información las nombra y no se
+aplica ningún factor de simultaneidad. Un motor alcanzado dos veces (inversión,
+estrella-triángulo) cuenta una vez. Los contactores que se enclavan entre sí no se reconocen:
+sus motores se suman. De las tomas de corriente cuenta la mayor, como máximo con lo que deja
+el dispositivo de protección anterior junto a las otras cargas. Un dispositivo que solo
+indica lo que soportan sus contactos, o una carga sin indicación de su consumo, no hace
+fallar ningún cable: el resultado es *No verificado*, igual que donde el dibujo no indica
+desde qué lado se alimenta un cable.
+
+**Un relé de sobrecarga en los devanados de un motor estrella-triángulo**, entre el contactor
+de línea y el motor, conduce la corriente nominal dividida por 1,73 y se compara con ella;
+uno antes de los contactores conduce la corriente completa.
 
 ## Cálculos eléctricos y verificación
 

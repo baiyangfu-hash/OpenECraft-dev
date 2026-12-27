@@ -7,6 +7,7 @@ use openecraft_core::parts::FnKind;
 use openecraft_core::protection::Protection;
 use openecraft_core::parts::Part;
 use openecraft_core::analysis::Analysis;
+use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::testkit::Kit;
 
 /// L1 → -F1 → cable -W1 (one core) → heater -E1.

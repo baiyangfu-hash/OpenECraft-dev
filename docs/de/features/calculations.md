@@ -8,7 +8,7 @@ Leiterdimensionierung, Kurzschluss und Schutzkoordination, Lastberechnung, EMV, 
 Schutzeinrichtung – von ihrer Lastseite über Hauptkontakte und Überlastrelais – müssen
 ihren Bemessungsstrom führen können (Artikel `Current`, der obere Wert eines
 Einstellbereichs; Strombelastbarkeit nach Tabelle 6, Verlegeart B2); Kabel erhalten
-ihren Spannungsfall bis zur Last mit dem höchsten Bemessungsstrom an ihren Enden (√3
+ihren Spannungsfall bis zu den Lasten dahinter (√3
 bei drei Adern, Kupfer bei Betriebstemperatur), Auswertung *Kabeldimensionierung*; die
 Prüfung meldet zu dünne Leitungen und Kabel (Fehler) und Spannungsfälle über 5 %. Die
 Belastbarkeit wird für Umgebungstemperatur, Häufung von Stromkreisen
@@ -53,6 +53,22 @@ ist das Ergebnis *Nicht nachgewiesen*: Den Einstellbereich am Artikel eintragen,
 Beispiel `100 - 250 A`. Ein Relais, dessen Bereich unter dem Strom seines Motors endet, ist
 eine Warnung. Ergebnisse mit den Beispielwerten eines erfundenen Artikels (`GEN.…`) nennen
 den Artikel.
+Ein Strom des Artikels wird als `63 A`, `3 x 63 A` oder Bereich wie `10 - 16 A`,
+`10...16 A` oder `10 to 16 A` gelesen; ein anderer Text wird gemeldet.
+
+**Die Lasten hinter einem Kabel werden addiert**, je Leiter und als gleichzeitig in Betrieb
+angenommen, über Klemmen, weitere Kabel, Kontakte und Schütze; eine Information nennt sie,
+ein Gleichzeitigkeitsfaktor wird nicht angewandt. Ein zweimal erreichter Motor (Wendeschütz,
+Stern-Dreieck) zählt einmal. Gegeneinander verriegelte Schütze werden nicht erkannt: ihre
+Motoren werden addiert. Von Steckdosen zählt die größte, höchstens mit dem, was das
+Schutzorgan davor neben den anderen Lasten übrig lässt. Ein Gerät, das nur angibt, was seine
+Kontakte führen, oder eine Last ohne Angabe ihrer Stromaufnahme lässt kein Kabel
+durchfallen: Das Ergebnis ist *Nicht nachgewiesen*, ebenso wo die Zeichnung nicht zeigt, von
+welcher Seite ein Kabel gespeist wird.
+
+**Ein Überlastrelais in den Wicklungen eines Stern-Dreieck-Motors**, zwischen Netzschütz und
+Motor, führt den Bemessungsstrom geteilt durch 1,73 und wird damit verglichen; eines vor den
+Schützen führt den ganzen Strom.
 
 ## Elektrische Berechnungen und Nachweise
 
