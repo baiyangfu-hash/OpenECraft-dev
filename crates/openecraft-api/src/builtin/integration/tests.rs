@@ -374,3 +374,14 @@ fn an_export_finds_a_profile_only_a_standard_has_without_a_master_library() {
     prj.standards.masters.insert("general".into(), dir.to_string_lossy().into_owned());
     assert_eq!(super::import_scheme(&fs, &prj, "ERP").unwrap().key.column, "", "acme's, not the master's");
 }
+
+#[test]
+fn what_an_import_kept_of_its_file_is_forgotten_in_one_step() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, mut prj) = setup();
+    prj.import_sources.insert("eplan:page:4/1".into(), json!({ "page": 0, "record": "<O4/>" }).into());
+    let pages = prj.pages.len();
+    let prj = step(&p, &prj, "forget_import_sources", json!({}), true, &[]);
+    assert!(prj.import_sources.is_empty());
+    assert_eq!(prj.pages.len(), pages);
+}

@@ -114,6 +114,6 @@ fn a_long_value_is_shortened() {
 fn an_import_with_nothing_left_out_keeps_no_list() {
     let text = r#"<EplanPxfRoot Type="Project"><O21 A902="Form"><P11 P12033="420" P12034="297"/></O21><O4 A1="4/1" A47="1" A1101="1"><P11 P11016="Form"/></O4></EplanPxfRoot>"#;
     let got = super::super::import(text.as_bytes()).unwrap();
-    assert!(got.project.import_sources.is_empty());
+    assert!(!got.project.import_sources.contains_key(left_out::SOURCE));
     assert!(!got.left_out.iter().any(|s| s.contains("Import report")), "{:?}", got.left_out);
 }

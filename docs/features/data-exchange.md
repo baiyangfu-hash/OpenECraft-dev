@@ -283,6 +283,11 @@ its number, with how often it occurs and its first value, so a lost function tex
 beside the pages by their name. A row jumps to its object or its page. The attributes of the records
 themselves are not listed.
 
+The record of every page also stays in the project as the export has it, so that a later version can read more
+of it or write it back; the libraries, forms and parts of the file do not. These records can hold names
+and notes of the source project that OpenECraft does not show. The command `forget_import_sources` removes
+them together with the import report.
+
 The numbers in front of the page number of a page identifier (`1 2:5`) are not structure
 texts, and the export holds no link from them to the texts, so the structure of the pages
 is not imported: pages keep their numbers and devices their plain tags. Only a device or a

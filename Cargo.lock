@@ -4567,9 +4567,11 @@ dependencies = [
 name = "openecraft-epj"
 version = "0.1.7"
 dependencies = [
+ "blake3",
  "openecraft-core",
  "openecraft-i18n",
  "openecraft-parts",
+ "serde_json",
 ]
 
 [[package]]

@@ -4601,3 +4601,4 @@ yellow	gelb	jaune	amarillo
 Δt0.5 (K)	Δt0,5 (K)	Δt0,5 (K)	Δt0,5 (K)
 Δt1.0 (K)	Δt1,0 (K)	Δt1,0 (K)	Δt1,0 (K)
 … {} more rows: Page properties › Continue on following pages	… {} weitere Zeilen: Seiteneigenschaften › Auf Folgeseiten fortsetzen	… {} lignes de plus : Propriétés de la page › Continuer sur les pages suivantes	… {} filas más: Propiedades de la página › Continuar en las páginas siguientes
+The records of {} pages ({} kB) are kept in the project as the export has them; the command forget_import_sources removes them	Die Datensätze von {} Seiten ({} kB) bleiben im Projekt, wie der Export sie enthält; der Befehl forget_import_sources entfernt sie	Les enregistrements de {} pages ({} ko) sont conservés dans le projet tels que l'export les contient ; la commande forget_import_sources les supprime	Los registros de {} páginas ({} kB) se conservan en el proyecto tal como los contiene la exportación; el comando forget_import_sources los elimina

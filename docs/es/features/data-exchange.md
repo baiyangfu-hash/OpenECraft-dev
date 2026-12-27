@@ -307,6 +307,11 @@ lee (por su número, con su frecuencia y su primer valor, de modo que se ve un t
 los registros fuera de las páginas por su nombre. Una fila lleva a su objeto o a su página. Los atributos
 de los propios registros no se enumeran.
 
+El registro de cada página también queda en el proyecto tal como lo contiene la exportación, para que una versión
+posterior pueda leer más de él o volver a escribirlo; las bibliotecas, formularios y artículos del archivo no. Estos
+registros pueden contener nombres y notas del proyecto de origen que OpenECraft no muestra. El comando
+`forget_import_sources` los elimina junto con el informe de importación.
+
 Los números delante del número de página de un identificador de página (`1 2:5`) no son textos de
 estructura, y la exportación no los vincula con los textos; por eso la estructura de las páginas no
 se importa: las páginas conservan sus números y los aparatos sus identificadores simples. Solo un

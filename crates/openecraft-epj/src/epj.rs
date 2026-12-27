@@ -55,6 +55,7 @@ use openecraft_parts::xml::{self, Element};
 use openecraft_parts::{from_project_properties, function_templates_from_export, Part, PartRef};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod source;
 mod unread;
 
 /// A project read from an export.
@@ -109,6 +110,8 @@ struct Export {
     notes: Vec<String>,
     /// The records and properties the import does not read, for the import report.
     unread: Vec<Entry>,
+    /// What the project keeps of the file for the way back.
+    source: source::Kept,
 }
 
 /// A schematic page of the export.
@@ -219,12 +222,12 @@ fn read(bytes: &[u8]) -> Result<Export, String> {
     let mut unread = unread::records(text, &mut properties);
     schematic.iter().for_each(|page| properties.add(page));
     unread.extend(properties.entries());
-    Ok(Export { name: name.trim().to_string(), parts, cores, pages, left_out, notes, unread })
+    Ok(Export { name: name.trim().to_string(), parts, cores, pages, left_out, notes, unread, source: source::read(bytes, text, &libraries) })
 }
 
 /// Makes a project of an [`Export`].
 fn apply(export: Export) -> Import {
-    let Export { name, parts, cores: part_cores, pages, left_out: not_read, notes: mut left_out, unread } = export;
+    let Export { name, parts, cores: part_cores, pages, left_out: not_read, notes: mut left_out, unread, source } = export;
     let mut project = Project::default();
     project.pages.clear();
     project.info.name = name;
@@ -306,6 +309,8 @@ fn apply(export: Export) -> Import {
         left_out.push(tr_fmt!("The report Import report lists what was left out, in {} entries", entries.len()));
     }
     left_out::keep(&mut project, SYSTEM, entries);
+    left_out.push(tr_fmt!("The records of {} pages ({} kB) are kept in the project as the export has them; the command forget_import_sources removes them", source.pages(), source.kilobytes()));
+    source.keep(&mut project);
     Import { project, left_out }
 }
 

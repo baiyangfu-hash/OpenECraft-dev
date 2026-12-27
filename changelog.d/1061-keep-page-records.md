@@ -1,0 +1,1 @@
+- **EPLAN import keeps the page records:** a project opened from an EPLAN project export (`.epj`) keeps the record of every page as the export has it, so that a later version can read more of it or write it back to EPLAN. The command `forget_import_sources` removes these records and the import report.

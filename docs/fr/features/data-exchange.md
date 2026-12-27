@@ -318,6 +318,11 @@ ne lit pas (par son numéro, avec sa fréquence et sa première valeur, si bien 
 perdu se remarque) et les enregistrements hors des pages par leur nom. Une ligne mène à son objet ou à
 sa page. Les attributs des enregistrements eux-mêmes ne sont pas listés.
 
+L'enregistrement de chaque page reste aussi dans le projet tel que l'export le contient, pour qu'une version
+ultérieure puisse en lire davantage ou le réécrire ; pas les bibliothèques, formulaires et articles du fichier. Ces
+enregistrements peuvent contenir des noms et des notes du projet source qu'OpenECraft ne montre pas. La
+commande `forget_import_sources` les supprime avec le rapport d'importation.
+
 Les nombres devant le numéro de page d'un identifiant de page (`1 2:5`) ne sont pas des textes de
 structure, et l'export ne les relie pas aux textes ; la structure des pages n'est donc pas
 importée : les pages gardent leurs numéros et les appareils leurs repères simples. Seul un appareil

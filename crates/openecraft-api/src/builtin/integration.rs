@@ -119,6 +119,17 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: remove_foreign_key,
     },
     CtxSpec {
+        name: "forget_import_sources",
+        help: tr_const!("Removes what an import kept of its file in the project: the records of the pages and the import report; the project itself stays as it is, but it can no longer be compared with the file or written back to it"),
+        params: &[],
+        run: |c, _| {
+            c.edit(|prj| {
+                let removed = std::mem::take(&mut prj.import_sources).len();
+                Ok(json!({ "removed": removed }))
+            })
+        },
+    },
+    CtxSpec {
         name: "list_import_schemes",
         help: tr_const!("Lists the import schemes of the project: how the columns of a file of another system become devices (import_into scheme)"),
         params: &[],

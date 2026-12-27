@@ -305,6 +305,11 @@ nicht liest (mit ihrer Nummer, ihrer Häufigkeit und ihrem ersten Wert, sodass e
 auffällt), und die Datensätze neben den Seiten mit ihrem Namen. Eine Zeile springt zu ihrem Objekt oder
 ihrer Seite. Die Attribute der Datensätze selbst werden nicht aufgeführt.
 
+Auch der Datensatz jeder Seite bleibt so im Projekt, wie der Export ihn enthält, damit eine spätere Version mehr
+daraus lesen oder ihn zurückschreiben kann; die Bibliotheken, Formulare und Artikel der Datei nicht. Diese
+Datensätze können Namen und Notizen des Quellprojekts enthalten, die OpenECraft nicht zeigt. Der Befehl
+`forget_import_sources` entfernt sie zusammen mit dem Importbericht.
+
 Die Zahlen vor der Seitennummer einer Seitenkennung (`1 2:5`) sind keine Strukturtexte, und der
 Export verknüpft sie nicht mit den Texten; die Struktur der Seiten wird deshalb nicht importiert:
 Seiten behalten ihre Nummern, Geräte ihre einfachen Kennzeichen. Nur ein Gerät oder Kabel in einem
