@@ -3859,3 +3859,35 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 管材 / 管道列表
 🔎 Data portal	🔎 数据门户
 🗄 Parts database	🗄 部件数据库
+Also send every item the master library does not have	同时发送主库中没有的所有条目
+Cannot remove {}: {}	无法删除 {}：{}
+Chosen: the item is written into the target with its revisions	已选择：条目连同其修订一起写入目标
+Name the folder to send to: the project has no master library (set_library_master)	请指定要发送到的文件夹：项目没有主库 (set_library_master)
+Newer in the project	项目中较新
+Newer in the target	目标中较新
+Nothing to send: the target has every library item of the project as it is.	没有可发送的内容：目标中已有项目的所有库条目，且内容相同。
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	未发送任何内容：其间另一个程序更改了主库中的 {}。请重试
+Nothing was sent: {} cannot be written ({})	未发送任何内容：无法写入 {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	未发送任何内容：{} 正在向此主库发送库条目 ({})。请稍后重试
+Only in the project	仅在项目中
+Only list what would be sent (default true); false sends it	仅列出将发送的内容（默认 true）；false 表示发送
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	仅这些条目，格式为 <kind>:<key>，以逗号分隔（回答中列出的名称）
+Only {} of {} items were sent: {} cannot be written ({})	仅发送了 {} 个条目，共 {} 个：无法写入 {} ({})
+Removed in the target	已在目标中删除
+Send back…	送回…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	将项目的库条目连同其修订发送到主库（另一个项目文件夹或库文件夹），撤销操作无法收回：除非 dry_run 为 false，否则仅列出将发送的内容。发送项目中较新的条目，新条目仅在指定名称或使用 new 时发送。主库中较新、两侧均已更改或在一侧已删除的条目不会写入，而是连同其情况和两个日期一起列出 (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project)：请先同步 (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	显示项目中比此文件夹更新的条目，以便发送到该处
+Target: {}	目标：{}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	条目将写入此文件夹，供所有使用者使用。撤销操作不会将其从该处收回。
+The project cannot send its library items to its own folder	项目不能将其库条目发送到自己的文件夹
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	要发送到的项目文件夹（或其清单）或库文件夹；默认：项目的主库 (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	要发送其条目的项目标准，发送到该标准自己的主库；默认：general
+The target's state is never overwritten: synchronize the item first	目标的状态不会被覆盖：请先同步该条目
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	无法发送 {} ({})：主库的状态不会被覆盖。请先同步 (sync_library)
+{} cannot be sent: another item of the master library has its file {}	无法发送 {}：主库的另一个条目占用了其文件 {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	无法发送 {}：主库的另一个条目具有此键（请同时发送该条目，或重命名此条目）
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	无法发送 {}：项目没有将其保存在单独的文件中（其键或文件名重复）
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} 不是与主库不同的库条目（名称为 <kind>:<key>，如试运行所列）
+{} library items sent	已发送 {} 个库条目
+{} was not sent: the master library has another state of it now	未发送 {}：主库中现在是它的另一个状态
+Target folder	目标文件夹

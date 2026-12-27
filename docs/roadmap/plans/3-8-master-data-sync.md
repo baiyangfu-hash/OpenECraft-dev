@@ -44,6 +44,11 @@ master (offered, or applied automatically), stay **pinned at its revision**, or 
 3. **Send back is the mirror rule.** `plan(master, project)`: only `source_newer` and `new` rows are written to the
    master folder, with the project's revisions copied into its `history/` as a sync copies them; `older_in_source`
    (the master is newer) is never overwritten. It writes another folder, so it is no undo step of the project.
+4. **PR 3 as built** (`store::library_send`). A new item is sent only when named: a project holds items that are of no
+   use to others, and no undo takes them out of the master. The tool lists unless `dry_run` is `false`. An item changed
+   on both sides is never written, also when named; taking the master's and undoing it makes the project's the newer
+   one. The sender holds `journal/library.lock` in the master's folder and plans again under it. The master's save
+   journal is not used, since it belongs to the program that has the master open.
 
 ## Pull requests
 
@@ -58,5 +63,5 @@ master (offered, or applied automatically), stay **pinned at its revision**, or 
 - **Older builds ignore pins.** A project opened in 0.1.6 or before syncs a pinned item like any other. Accepted:
   the pin is a choice of the current build, and history shows the take.
 - **A pin on a removed item** stays in `revision_pins` until unpinned; it pins nothing (the ID no longer matches).
-- **Send back writes outside the project** (PR 3): two projects sending back at once to a share race on the item
-  file; the history lines still tell which is newer at the next sync, and 3.26's folder lock closes it later.
+- **Send back writes outside the project** (PR 3): two projects sending back at once are kept apart by the lock file. A
+  program that has the master open and saves the same item in the moment between the comparison and the write is not.

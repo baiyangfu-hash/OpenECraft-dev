@@ -3987,3 +3987,35 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Seznam trubek / potrubí
 🔎 Data portal	🔎 Datový portál
 🗄 Parts database	🗄 Databáze artiklů
+Also send every item the master library does not have	Odeslat i každou položku, kterou hlavní knihovna nemá
+Cannot remove {}: {}	Nelze odebrat {}: {}
+Chosen: the item is written into the target with its revisions	Vybráno: položka se zapíše do cíle se svými revizemi
+Name the folder to send to: the project has no master library (set_library_master)	Uveďte složku, do které se má odeslat: projekt nemá hlavní knihovnu (set_library_master)
+Newer in the project	Novější v projektu
+Newer in the target	Novější v cíli
+Nothing to send: the target has every library item of the project as it is.	Není co odeslat: cíl má každou položku knihovny projektu tak, jak je.
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Nic nebylo odesláno: jiný program mezitím změnil {} v hlavní knihovně. Zkuste to znovu
+Nothing was sent: {} cannot be written ({})	Nic nebylo odesláno: nelze zapsat {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Nic nebylo odesláno: {} právě odesílá položky do této hlavní knihovny ({}). Zkuste to za chvíli znovu
+Only in the project	Jen v projektu
+Only list what would be sent (default true); false sends it	Jen vypsat, co by se odeslalo (výchozí true); false to odešle
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Jen tyto položky, jako <kind>:<key> oddělené čárkami (názvy, které vypisuje odpověď)
+Only {} of {} items were sent: {} cannot be written ({})	Odesláno bylo jen {} z {} položek: nelze zapsat {} ({})
+Removed in the target	Odebráno v cíli
+Send back…	Odeslat zpět…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Odešle položky knihovny projektu s jejich revizemi do hlavní knihovny (jiné složky projektu nebo knihovny), což krok zpět nevrátí: vypíše, co by se odeslalo, pokud dry_run není false. Odesílají se položky novější v projektu, nová jen když je uvedena, nebo s new. Položka novější v hlavní knihovně, změněná na obou stranách nebo na jedné straně odebraná se nikdy nezapíše a vypíše se se svým případem a oběma daty (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): nejprve synchronizujte (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	Zobrazí položky projektu, které jsou novější než v této složce, aby se tam daly odeslat
+Target: {}	Cíl: {}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Položky se zapíší do této složky pro všechny, kdo ji používají. Krok zpět je tam nevrátí.
+The project cannot send its library items to its own folder	Projekt nemůže odeslat své položky knihovny do vlastní složky
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Složka projektu (nebo její manifest) nebo složka knihovny, do které se odesílá; výchozí: hlavní knihovna projektu (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	Norma projektu, jejíž položky se odesílají, do její vlastní hlavní knihovny; výchozí: general
+The target's state is never overwritten: synchronize the item first	Stav cíle se nikdy nepřepíše: položku nejprve synchronizujte
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} nelze odeslat ({}): stav hlavní knihovny se nikdy nepřepíše. Nejprve synchronizujte (sync_library)
+{} cannot be sent: another item of the master library has its file {}	{} nelze odeslat: jiná položka hlavní knihovny má její soubor {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} nelze odeslat: jiná položka hlavní knihovny má tento klíč (odešlete i tu položku, nebo tuto přejmenujte)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} nelze odeslat: projekt ji nemá ve vlastním souboru (její klíč nebo název souboru není jedinečný)
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} není položka knihovny, která se liší od hlavní knihovny (názvy jsou <kind>:<key>, jak je vypisuje zkušební běh)
+{} library items sent	Odeslané položky knihovny: {}
+{} was not sent: the master library has another state of it now	{} nebylo odesláno: hlavní knihovna má nyní její jiný stav
+Target folder	Cílová složka

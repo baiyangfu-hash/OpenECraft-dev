@@ -3994,3 +3994,35 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Cső- / tömlőanyag-lista
 🔎 Data portal	🔎 Adatportál
 🗄 Parts database	🗄 Alkatrész-adatbázis
+Also send every item the master library does not have	Minden olyan elem küldése is, amely a törzskönyvtárban nincs meg
+Cannot remove {}: {}	{} nem távolítható el: {}
+Chosen: the item is written into the target with its revisions	Kiválasztva: az elem a revízióival együtt a célba íródik
+Name the folder to send to: the project has no master library (set_library_master)	Adja meg a mappát, ahová küldeni kell: a projektnek nincs törzskönyvtára (set_library_master)
+Newer in the project	Újabb a projektben
+Newer in the target	Újabb a célban
+Nothing to send: the target has every library item of the project as it is.	Nincs mit küldeni: a cél a projekt minden könyvtárelemét úgy tartalmazza, ahogy van.
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Semmi sem lett elküldve: egy másik program közben módosította a törzskönyvtárban: {}. Próbálja újra
+Nothing was sent: {} cannot be written ({})	Semmi sem lett elküldve: {} nem írható ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Semmi sem lett elküldve: {} éppen könyvtárelemeket küld ebbe a törzskönyvtárba ({}). Próbálja újra egy pillanat múlva
+Only in the project	Csak a projektben
+Only list what would be sent (default true); false sends it	Csak listázza, mi kerülne elküldésre (alapértelmezés true); a false elküldi
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Csak ezek az elemek, <kind>:<key> alakban, vesszővel elválasztva (a válaszban felsorolt nevek)
+Only {} of {} items were sent: {} cannot be written ({})	Csak {} elem lett elküldve ennyiből: {}; {} nem írható ({})
+Removed in the target	Eltávolítva a célban
+Send back…	Visszaküldés…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	A projekt könyvtárelemeit revízióikkal együtt egy törzskönyvtárba (másik projektmappába vagy könyvtármappába) küldi, amit a visszavonás nem von vissza: felsorolja, mi kerülne elküldésre, hacsak a dry_run nem false. A projektben újabb elemeket küldi el, az újat csak megnevezve vagy a new megadásával. A törzskönyvtárban újabb, mindkét oldalon módosított vagy az egyik oldalon eltávolított elemet soha nem írja, hanem az esetével és mindkét dátummal felsorolja (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): előbb szinkronizáljon (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	Megmutatja a projekt azon elemeit, amelyek újabbak, mint ebben a mappában, hogy oda elküldhesse őket
+Target: {}	Cél: {}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Az elemek ebbe a mappába íródnak mindenki számára, aki használja. A visszavonás ott nem vonja vissza őket.
+The project cannot send its library items to its own folder	A projekt nem küldheti a könyvtárelemeit a saját mappájába
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	A projektmappa (vagy a manifesztje) vagy könyvtármappa, ahová küldeni kell; alapértelmezés: a projekt törzskönyvtára (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	A projekt azon szabványa, amelynek elemeit elküldi, a saját törzskönyvtárába; alapértelmezés: general
+The target's state is never overwritten: synchronize the item first	A cél állapota soha nem íródik felül: előbb szinkronizálja az elemet
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} nem küldhető el ({}): a törzskönyvtár állapota soha nem íródik felül. Előbb szinkronizáljon (sync_library)
+{} cannot be sent: another item of the master library has its file {}	{} nem küldhető el: a törzskönyvtár egy másik eleméé a fájlja: {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} nem küldhető el: a törzskönyvtár egy másik elemének ez a kulcsa (küldje el azt az elemet is, vagy nevezze át ezt)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} nem küldhető el: a projekt nem saját fájlban tartja (a kulcsa vagy a fájlneve nem egyedi)
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} nem olyan könyvtárelem, amely eltér a törzskönyvtártól (a nevek <kind>:<key> alakúak, ahogy a próbafutás felsorolja)
+{} library items sent	{} könyvtárelem elküldve
+{} was not sent: the master library has another state of it now	{} nem lett elküldve: a törzskönyvtárban most más állapota van
+Target folder	Célmappa

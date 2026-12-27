@@ -3986,3 +3986,35 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Список труб / трубок
 🔎 Data portal	🔎 Портал данных
 🗄 Parts database	🗄 База данных изделий
+Also send every item the master library does not have	Отправить также каждый элемент, которого нет в основной библиотеке
+Cannot remove {}: {}	Не удаётся удалить {}: {}
+Chosen: the item is written into the target with its revisions	Выбрано: элемент записывается в целевую папку вместе со своими ревизиями
+Name the folder to send to: the project has no master library (set_library_master)	Укажите папку, в которую отправить: у проекта нет основной библиотеки (set_library_master)
+Newer in the project	Новее в проекте
+Newer in the target	Новее в целевой папке
+Nothing to send: the target has every library item of the project as it is.	Нечего отправлять: в целевой папке есть каждый элемент библиотеки проекта в его текущем виде.
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Ничего не отправлено: другая программа тем временем изменила {} в основной библиотеке. Повторите попытку
+Nothing was sent: {} cannot be written ({})	Ничего не отправлено: не удаётся записать {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Ничего не отправлено: {} сейчас отправляет элементы в эту основную библиотеку ({}). Повторите попытку чуть позже
+Only in the project	Только в проекте
+Only list what would be sent (default true); false sends it	Только перечислить, что было бы отправлено (по умолчанию true); false отправляет
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Только эти элементы, в виде <kind>:<key> через запятую (имена, которые перечисляет ответ)
+Only {} of {} items were sent: {} cannot be written ({})	Отправлено только {} из {} элементов: не удаётся записать {} ({})
+Removed in the target	Удалён в целевой папке
+Send back…	Отправить обратно…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Отправляет элементы библиотеки проекта с их ревизиями в основную библиотеку (другую папку проекта или библиотеки), чего отмена не возвращает: перечисляет, что было бы отправлено, если dry_run не равен false. Отправляются элементы, которые новее в проекте, новый — только если он назван, или с new. Элемент, который новее в основной библиотеке, изменён с обеих сторон или удалён с одной стороны, никогда не записывается и перечисляется со своим случаем и обеими датами (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): сначала синхронизируйте (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	Показывает элементы проекта, которые новее, чем в этой папке, чтобы отправить их туда
+Target: {}	Цель: {}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Элементы записываются в эту папку для всех, кто её использует. Отмена не убирает их оттуда.
+The project cannot send its library items to its own folder	Проект не может отправить свои элементы библиотеки в собственную папку
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Папка проекта (или её манифест) или папка библиотеки, в которую отправить; по умолчанию: основная библиотека проекта (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	Стандарт проекта, элементы которого отправляются, в его собственную основную библиотеку; по умолчанию: general
+The target's state is never overwritten: synchronize the item first	Состояние целевой папки никогда не перезаписывается: сначала синхронизируйте элемент
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	Не удаётся отправить {} ({}): состояние основной библиотеки никогда не перезаписывается. Сначала синхронизируйте (sync_library)
+{} cannot be sent: another item of the master library has its file {}	Не удаётся отправить {}: его файл {} занят другим элементом основной библиотеки
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	Не удаётся отправить {}: этот ключ есть у другого элемента основной библиотеки (отправьте и тот элемент или переименуйте этот)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	Не удаётся отправить {}: проект не хранит его в отдельном файле (его ключ или имя файла не уникальны)
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} не является элементом библиотеки, отличающимся от основной библиотеки (имена имеют вид <kind>:<key>, как их перечисляет пробный запуск)
+{} library items sent	Отправлено элементов библиотеки: {}
+{} was not sent: the master library has another state of it now	{} не отправлен: в основной библиотеке теперь другое его состояние
+Target folder	Целевая папка

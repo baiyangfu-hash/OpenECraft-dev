@@ -379,7 +379,7 @@ pub fn apply(prj: &Project, ours: &Side, theirs: &Side, plan: &SyncPlan, chosen:
 }
 
 /// What the save that writes the take of `row` records.
-fn synced(ours: &Side, theirs: &Side, row: &Row) -> Synced {
+pub(super) fn synced(ours: &Side, theirs: &Side, row: &Row) -> Synced {
     let id = row.id().to_string();
     let known: BTreeSet<(&str, u64)> = ours.history.revisions(&row.kind, &id).iter().map(|r| (r.copy.as_str(), r.seq)).collect();
     let copied = row.source_id.as_ref().map(|sid| theirs.history.revisions(&row.kind, sid)).unwrap_or_default();

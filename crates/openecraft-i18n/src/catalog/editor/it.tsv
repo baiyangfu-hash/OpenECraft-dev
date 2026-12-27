@@ -3987,3 +3987,35 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista tubi / tubazioni
 🔎 Data portal	🔎 Data Portal
 🗄 Parts database	🗄 Database articoli
+Also send every item the master library does not have	Invia anche ogni elemento che la libreria principale non ha
+Cannot remove {}: {}	Impossibile rimuovere {}: {}
+Chosen: the item is written into the target with its revisions	Scelto: l'elemento viene scritto nella destinazione con le sue revisioni
+Name the folder to send to: the project has no master library (set_library_master)	Indicare la cartella a cui inviare: il progetto non ha una libreria principale (set_library_master)
+Newer in the project	Più recente nel progetto
+Newer in the target	Più recente nella destinazione
+Nothing to send: the target has every library item of the project as it is.	Niente da inviare: la destinazione ha ogni elemento di libreria del progetto così com'è.
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Non è stato inviato nulla: nel frattempo un altro programma ha modificato {} nella libreria principale. Riprovare
+Nothing was sent: {} cannot be written ({})	Non è stato inviato nulla: impossibile scrivere {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Non è stato inviato nulla: {} sta inviando elementi a questa libreria principale proprio ora ({}). Riprovare tra un momento
+Only in the project	Solo nel progetto
+Only list what would be sent (default true); false sends it	Elenca solo ciò che verrebbe inviato (predefinito true); false lo invia
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Solo questi elementi, come <kind>:<key> separati da virgole (i nomi elencati dalla risposta)
+Only {} of {} items were sent: {} cannot be written ({})	Sono stati inviati solo {} elementi su {}: impossibile scrivere {} ({})
+Removed in the target	Rimosso nella destinazione
+Send back…	Rinvia…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Invia elementi di libreria del progetto con le loro revisioni a una libreria principale (un'altra cartella di progetto o di libreria), cosa che l'annullamento non ritira: elenca ciò che verrebbe inviato, a meno che dry_run sia false. Vengono inviati gli elementi più recenti nel progetto, uno nuovo solo se nominato o con new. Un elemento più recente nella libreria principale, modificato su entrambi i lati o rimosso su un lato non viene mai scritto ed è elencato con il suo caso ed entrambe le date (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): sincronizzare prima (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	Mostra gli elementi del progetto più recenti che in questa cartella, per inviarli lì
+Target: {}	Destinazione: {}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Gli elementi vengono scritti in questa cartella per tutti coloro che la usano. L'annullamento non li ritira da lì.
+The project cannot send its library items to its own folder	Il progetto non può inviare i suoi elementi di libreria alla propria cartella
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	La cartella di progetto (o il suo manifesto) o di libreria a cui inviare; predefinita: la libreria principale del progetto (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	La norma del progetto i cui elementi vengono inviati, alla propria libreria principale; predefinita: general
+The target's state is never overwritten: synchronize the item first	Lo stato della destinazione non viene mai sovrascritto: sincronizzare prima l'elemento
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} non può essere inviato ({}): lo stato della libreria principale non viene mai sovrascritto. Sincronizzare prima (sync_library)
+{} cannot be sent: another item of the master library has its file {}	{} non può essere inviato: un altro elemento della libreria principale ha il suo file {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} non può essere inviato: un altro elemento della libreria principale ha questa chiave (inviare anche quell'elemento o rinominare questo)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} non può essere inviato: il progetto non lo tiene in un file proprio (la sua chiave o il nome del file non è univoco)
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} non è un elemento di libreria diverso dalla libreria principale (i nomi sono <kind>:<key>, come li elenca la prova)
+{} library items sent	{} elementi di libreria inviati
+{} was not sent: the master library has another state of it now	{} non è stato inviato: la libreria principale ne ha ora un altro stato
+Target folder	Cartella di destinazione

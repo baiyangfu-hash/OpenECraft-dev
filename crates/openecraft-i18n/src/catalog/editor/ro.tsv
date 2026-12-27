@@ -3986,3 +3986,35 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Listă de tuburi / conducte
 🔎 Data portal	🔎 Portal de date
 🗄 Parts database	🗄 Bază de date de articole
+Also send every item the master library does not have	Trimite și fiecare element pe care biblioteca principală nu îl are
+Cannot remove {}: {}	{} nu poate fi eliminat: {}
+Chosen: the item is written into the target with its revisions	Ales: elementul este scris în destinație cu reviziile sale
+Name the folder to send to: the project has no master library (set_library_master)	Indicați folderul în care se trimite: proiectul nu are bibliotecă principală (set_library_master)
+Newer in the project	Mai nou în proiect
+Newer in the target	Mai nou în destinație
+Nothing to send: the target has every library item of the project as it is.	Nimic de trimis: destinația are fiecare element de bibliotecă al proiectului așa cum este.
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Nu s-a trimis nimic: între timp alt program a modificat {} în biblioteca principală. Încercați din nou
+Nothing was sent: {} cannot be written ({})	Nu s-a trimis nimic: {} nu poate fi scris ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Nu s-a trimis nimic: {} trimite chiar acum elemente în această bibliotecă principală ({}). Încercați din nou peste o clipă
+Only in the project	Numai în proiect
+Only list what would be sent (default true); false sends it	Doar listează ce s-ar trimite (implicit true); false trimite
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Numai aceste elemente, ca <kind>:<key> separate prin virgule (numele listate de răspuns)
+Only {} of {} items were sent: {} cannot be written ({})	S-au trimis doar {} din {} elemente: {} nu poate fi scris ({})
+Removed in the target	Eliminat în destinație
+Send back…	Trimite înapoi…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Trimite elemente de bibliotecă ale proiectului, cu reviziile lor, într-o bibliotecă principală (alt folder de proiect sau de bibliotecă), ceea ce anularea nu retrage: listează ce s-ar trimite, dacă dry_run nu este false. Se trimit elementele mai noi în proiect, unul nou numai când este numit sau cu new. Un element mai nou în biblioteca principală, modificat pe ambele părți sau eliminat pe o parte nu este scris niciodată și este listat cu cazul său și ambele date (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): sincronizați mai întâi (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	Arată elementele proiectului mai noi decât în acest folder, pentru a le trimite acolo
+Target: {}	Destinație: {}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Elementele sunt scrise în acest folder pentru toți cei care îl folosesc. Anularea nu le retrage de acolo.
+The project cannot send its library items to its own folder	Proiectul nu își poate trimite elementele de bibliotecă în propriul folder
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Folderul de proiect (sau manifestul său) sau de bibliotecă în care se trimite; implicit: biblioteca principală a proiectului (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	Standardul proiectului ale cărui elemente se trimit, în propria bibliotecă principală; implicit: general
+The target's state is never overwritten: synchronize the item first	Starea destinației nu este suprascrisă niciodată: sincronizați mai întâi elementul
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} nu poate fi trimis ({}): starea bibliotecii principale nu este suprascrisă niciodată. Sincronizați mai întâi (sync_library)
+{} cannot be sent: another item of the master library has its file {}	{} nu poate fi trimis: alt element al bibliotecii principale are fișierul său {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} nu poate fi trimis: alt element al bibliotecii principale are această cheie (trimiteți și acel element sau redenumiți-l pe acesta)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} nu poate fi trimis: proiectul nu îl păstrează într-un fișier propriu (cheia sau numele fișierului nu este unic)
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} nu este un element de bibliotecă ce diferă de biblioteca principală (numele sunt <kind>:<key>, așa cum le listează rularea de probă)
+{} library items sent	{} elemente de bibliotecă trimise
+{} was not sent: the master library has another state of it now	{} nu a fost trimis: biblioteca principală are acum altă stare a sa
+Target folder	Folder de destinație

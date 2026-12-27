@@ -4000,3 +4000,35 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Tüp / boru listesi
 🔎 Data portal	🔎 Veri portalı
 🗄 Parts database	🗄 Parça veritabanı
+Also send every item the master library does not have	Ana kütüphanede bulunmayan her öğeyi de gönder
+Cannot remove {}: {}	{} kaldırılamıyor: {}
+Chosen: the item is written into the target with its revisions	Seçildi: öğe, revizyonlarıyla birlikte hedefe yazılır
+Name the folder to send to: the project has no master library (set_library_master)	Gönderilecek klasörü belirtin: projenin ana kütüphanesi yok (set_library_master)
+Newer in the project	Projede daha yeni
+Newer in the target	Hedefte daha yeni
+Nothing to send: the target has every library item of the project as it is.	Gönderilecek bir şey yok: hedefte projenin her kütüphane öğesi olduğu gibi var.
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Hiçbir şey gönderilmedi: bu sırada başka bir program ana kütüphanede şunu değiştirdi: {}. Yeniden deneyin
+Nothing was sent: {} cannot be written ({})	Hiçbir şey gönderilmedi: {} yazılamıyor ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Hiçbir şey gönderilmedi: {} şu anda bu ana kütüphaneye kütüphane öğeleri gönderiyor ({}). Birazdan yeniden deneyin
+Only in the project	Yalnızca projede
+Only list what would be sent (default true); false sends it	Yalnızca nelerin gönderileceğini listele (varsayılan true); false gönderir
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Yalnızca bu öğeler, virgülle ayrılmış <kind>:<key> olarak (yanıtın listelediği adlar)
+Only {} of {} items were sent: {} cannot be written ({})	{1} öğeden yalnızca {0} tanesi gönderildi: {2} yazılamıyor ({3})
+Removed in the target	Hedefte kaldırıldı
+Send back…	Geri gönder…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Projenin kütüphane öğelerini revizyonlarıyla birlikte bir ana kütüphaneye (başka bir proje klasörü veya kütüphane klasörü) gönderir; geri alma bunu geri almaz: dry_run false olmadıkça nelerin gönderileceğini listeler. Projede daha yeni olan öğeler gönderilir, yeni bir öğe yalnızca adı verildiğinde veya new ile gönderilir. Ana kütüphanede daha yeni, iki tarafta da değiştirilmiş veya bir tarafta kaldırılmış bir öğe asla yazılmaz; durumu ve iki tarihiyle listelenir (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): önce eşitleyin (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	Projenin bu klasördekinden daha yeni olan öğelerini, oraya göndermek için gösterir
+Target: {}	Hedef: {}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Öğeler, bu klasörü kullanan herkes için buraya yazılır. Geri alma onları oradan geri almaz.
+The project cannot send its library items to its own folder	Proje, kütüphane öğelerini kendi klasörüne gönderemez
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Gönderilecek proje klasörü (veya bildirimi) ya da kütüphane klasörü; varsayılan: projenin ana kütüphanesi (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	Öğeleri kendi ana kütüphanesine gönderilen proje standardı; varsayılan: general
+The target's state is never overwritten: synchronize the item first	Hedefin durumunun üzerine asla yazılmaz: önce öğeyi eşitleyin
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} gönderilemez ({}): ana kütüphanenin durumunun üzerine asla yazılmaz. Önce eşitleyin (sync_library)
+{} cannot be sent: another item of the master library has its file {}	{} gönderilemez: dosyası ana kütüphanenin başka bir öğesine ait: {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} gönderilemez: ana kütüphanenin başka bir öğesi bu anahtara sahip (o öğeyi de gönderin veya bunu yeniden adlandırın)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} gönderilemez: proje onu kendi dosyasında tutmuyor (anahtarı veya dosya adı benzersiz değil)
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} ana kütüphaneden farklı bir kütüphane öğesi değil (adlar, deneme çalıştırmasının listelediği gibi <kind>:<key> biçimindedir)
+{} library items sent	{} kütüphane öğesi gönderildi
+{} was not sent: the master library has another state of it now	{} gönderilmedi: ana kütüphanede şimdi başka bir durumu var
+Target folder	Hedef klasör

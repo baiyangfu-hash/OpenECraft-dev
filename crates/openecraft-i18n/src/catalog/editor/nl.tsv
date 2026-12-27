@@ -3987,3 +3987,35 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Buis- / leidinglijst
 🔎 Data portal	🔎 Dataportaal
 🗄 Parts database	🗄 Artikeldatabase
+Also send every item the master library does not have	Ook elk item verzenden dat de hoofdbibliotheek niet heeft
+Cannot remove {}: {}	Kan {} niet verwijderen: {}
+Chosen: the item is written into the target with its revisions	Gekozen: het item wordt met zijn revisies naar het doel geschreven
+Name the folder to send to: the project has no master library (set_library_master)	Noem de map waarnaar moet worden verzonden: het project heeft geen hoofdbibliotheek (set_library_master)
+Newer in the project	Nieuwer in het project
+Newer in the target	Nieuwer in het doel
+Nothing to send: the target has every library item of the project as it is.	Niets te verzenden: het doel heeft elk bibliotheekitem van het project zoals het is.
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Er is niets verzonden: een ander programma heeft {} intussen in de hoofdbibliotheek gewijzigd. Probeer het opnieuw
+Nothing was sent: {} cannot be written ({})	Er is niets verzonden: kan {} niet schrijven ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Er is niets verzonden: {} verzendt op dit moment bibliotheekitems naar deze hoofdbibliotheek ({}). Probeer het zo weer
+Only in the project	Alleen in het project
+Only list what would be sent (default true); false sends it	Alleen tonen wat zou worden verzonden (standaard true); false verzendt het
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Alleen deze items, als <kind>:<key> gescheiden door komma's (de namen die het antwoord toont)
+Only {} of {} items were sent: {} cannot be written ({})	Slechts {} van {} items zijn verzonden: kan {} niet schrijven ({})
+Removed in the target	Verwijderd in het doel
+Send back…	Terugzenden…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Verzendt bibliotheekitems van het project met hun revisies naar een hoofdbibliotheek (een andere projectmap of bibliotheekmap), wat ongedaan maken niet terugneemt: toont wat zou worden verzonden, tenzij dry_run false is. De items die nieuwer zijn in het project worden verzonden, een nieuw item alleen als het wordt genoemd of met new. Een item dat nieuwer is in de hoofdbibliotheek, aan beide kanten is gewijzigd of aan een kant is verwijderd, wordt nooit geschreven en wordt getoond met zijn geval en beide datums (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchroniseer eerst (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	Toont de items van het project die nieuwer zijn dan in deze map, om ze daarheen te verzenden
+Target: {}	Doel: {}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	De items worden in deze map geschreven voor iedereen die haar gebruikt. Ongedaan maken neemt ze daar niet terug.
+The project cannot send its library items to its own folder	Het project kan zijn bibliotheekitems niet naar zijn eigen map verzenden
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	De projectmap (of haar manifest) of bibliotheekmap waarnaar wordt verzonden; standaard: de hoofdbibliotheek van het project (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	De norm van het project waarvan de items worden verzonden, naar haar eigen hoofdbibliotheek; standaard: general
+The target's state is never overwritten: synchronize the item first	De toestand van het doel wordt nooit overschreven: synchroniseer het item eerst
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} kan niet worden verzonden ({}): de toestand van de hoofdbibliotheek wordt nooit overschreven. Synchroniseer eerst (sync_library)
+{} cannot be sent: another item of the master library has its file {}	{} kan niet worden verzonden: een ander item van de hoofdbibliotheek heeft zijn bestand {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} kan niet worden verzonden: een ander item van de hoofdbibliotheek heeft deze sleutel (verzend ook dat item, of hernoem dit)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} kan niet worden verzonden: het project bewaart het niet in een eigen bestand (de sleutel of bestandsnaam is niet uniek)
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} is geen bibliotheekitem dat van de hoofdbibliotheek verschilt (namen zijn <kind>:<key>, zoals de proefrun ze toont)
+{} library items sent	{} bibliotheekitems verzonden
+{} was not sent: the master library has another state of it now	{} is niet verzonden: de hoofdbibliotheek heeft er nu een andere toestand van
+Target folder	Doelmap

@@ -3866,3 +3866,35 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
+Also send every item the master library does not have	マスターライブラリにないすべての項目も送信する
+Cannot remove {}: {}	{} を削除できません: {}
+Chosen: the item is written into the target with its revisions	選択: 項目はリビジョンとともに送信先に書き込まれます
+Name the folder to send to: the project has no master library (set_library_master)	送信先のフォルダを指定してください: プロジェクトにマスターライブラリがありません (set_library_master)
+Newer in the project	プロジェクトの方が新しい
+Newer in the target	送信先の方が新しい
+Nothing to send: the target has every library item of the project as it is.	送信するものはありません: 送信先にはプロジェクトのすべてのライブラリ項目がそのままあります。
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	何も送信されませんでした: その間に別のプログラムがマスターライブラリの {} を変更しました。もう一度実行してください
+Nothing was sent: {} cannot be written ({})	何も送信されませんでした: {} に書き込めません ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	何も送信されませんでした: {} が現在このマスターライブラリにライブラリ項目を送信しています ({})。しばらくしてからもう一度実行してください
+Only in the project	プロジェクトのみ
+Only list what would be sent (default true); false sends it	送信される内容を一覧表示するだけ (既定は true)。false で送信します
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	これらの項目のみ。<kind>:<key> をコンマで区切ります (回答が一覧表示する名前)
+Only {} of {} items were sent: {} cannot be written ({})	{1} 件中 {0} 件の項目のみ送信されました: {2} に書き込めません ({3})
+Removed in the target	送信先で削除済み
+Send back…	送り返す…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	プロジェクトのライブラリ項目をリビジョンとともにマスターライブラリ (別のプロジェクトフォルダまたはライブラリフォルダ) に送信します。元に戻すでは取り消せません。dry_run が false でない限り、送信される内容を一覧表示します。プロジェクトの方が新しい項目が送信され、新しい項目は名前を指定したときか new を付けたときだけ送信されます。マスターの方が新しい項目、両側で変更された項目、片側で削除された項目は書き込まれず、状態と両方の日付とともに一覧表示されます (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project)。先に同期してください (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	このフォルダより新しいプロジェクトの項目を表示し、そこに送信できるようにします
+Target: {}	送信先: {}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	項目は、このフォルダを使用するすべての人のために書き込まれます。元に戻すでは、そこから取り消されません。
+The project cannot send its library items to its own folder	プロジェクトは自分のフォルダにライブラリ項目を送信できません
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	送信先のプロジェクトフォルダ (またはそのマニフェスト) またはライブラリフォルダ。既定: プロジェクトのマスターライブラリ (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	項目を送信するプロジェクトの規格。その規格のマスターライブラリに送信されます。既定: general
+The target's state is never overwritten: synchronize the item first	送信先の状態は上書きされません: 先に項目を同期してください
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} は送信できません ({}): マスターライブラリの状態は上書きされません。先に同期してください (sync_library)
+{} cannot be sent: another item of the master library has its file {}	{} は送信できません: マスターライブラリの別の項目がそのファイル {} を使用しています
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} は送信できません: マスターライブラリの別の項目がこのキーを使用しています (その項目も送信するか、この項目の名前を変更してください)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} は送信できません: プロジェクトはこれを専用のファイルに保存していません (キーまたはファイル名が一意ではありません)
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} はマスターライブラリと異なるライブラリ項目ではありません (名前は dry_run が一覧表示する <kind>:<key> です)
+{} library items sent	{} 件のライブラリ項目を送信しました
+{} was not sent: the master library has another state of it now	{} は送信されませんでした: マスターライブラリには現在、別の状態があります
+Target folder	送信先フォルダ

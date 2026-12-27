@@ -5119,3 +5119,35 @@ x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Putki- / putkistoluettelo
 🔎 Data portal	🔎 Dataportaali
 🗄 Parts database	🗄 Osatietokanta
+Also send every item the master library does not have	Lähetä myös jokainen kohde, jota pääkirjastossa ei ole
+Cannot remove {}: {}	Kohdetta {} ei voi poistaa: {}
+Chosen: the item is written into the target with its revisions	Valittu: kohde kirjoitetaan kohdekansioon revisioineen
+Name the folder to send to: the project has no master library (set_library_master)	Anna kansio, johon lähetetään: projektilla ei ole pääkirjastoa (set_library_master)
+Newer in the project	Uudempi projektissa
+Newer in the target	Uudempi kohdekansiossa
+Nothing to send: the target has every library item of the project as it is.	Ei lähetettävää: kohdekansiossa on projektin jokainen kirjastokohde sellaisenaan.
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Mitään ei lähetetty: toinen ohjelma muutti sillä välin tiedostoa {} pääkirjastossa. Yritä uudelleen
+Nothing was sent: {} cannot be written ({})	Mitään ei lähetetty: {} ei ole kirjoitettavissa ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Mitään ei lähetetty: {} lähettää juuri nyt kirjastokohteita tähän pääkirjastoon ({}). Yritä hetken kuluttua uudelleen
+Only in the project	Vain projektissa
+Only list what would be sent (default true); false sends it	Luettele vain, mitä lähetettäisiin (oletus true); false lähettää
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Vain nämä kohteet muodossa <kind>:<key> pilkuilla erotettuina (vastauksen luettelemat nimet)
+Only {} of {} items were sent: {} cannot be written ({})	Vain {} / {} kohdetta lähetettiin: {} ei ole kirjoitettavissa ({})
+Removed in the target	Poistettu kohdekansiossa
+Send back…	Lähetä takaisin…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Lähettää projektin kirjastokohteita revisioineen pääkirjastoon (toinen projektikansio tai kirjastokansio), mitä kumoaminen ei peru: luettelee, mitä lähetettäisiin, ellei dry_run ole false. Lähetetään projektissa uudemmat kohteet, uusi vain nimettynä tai valinnalla new. Pääkirjastossa uudempaa, molemmilla puolilla muutettua tai toisella puolella poistettua kohdetta ei koskaan kirjoiteta, vaan se luetellaan tapauksineen ja molempine päivämäärineen (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synkronoi ensin (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	Näyttää projektin kohteet, jotka ovat uudempia kuin tässä kansiossa, niiden lähettämiseksi sinne
+Target: {}	Kohdekansio: {}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Kohteet kirjoitetaan tähän kansioon kaikille sen käyttäjille. Kumoaminen ei peru niitä siellä.
+The project cannot send its library items to its own folder	Projekti ei voi lähettää kirjastokohteitaan omaan kansioonsa
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Projektikansio (tai sen manifesti) tai kirjastokansio, johon lähetetään; oletus: projektin pääkirjasto (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	Projektin standardi, jonka kohteet lähetetään sen omaan pääkirjastoon; oletus: general
+The target's state is never overwritten: synchronize the item first	Kohdekansion tilaa ei koskaan korvata: synkronoi kohde ensin
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} ei ole lähetettävissä ({}): pääkirjaston tilaa ei koskaan korvata. Synkronoi ensin (sync_library)
+{} cannot be sent: another item of the master library has its file {}	{} ei ole lähetettävissä: toisella pääkirjaston kohteella on sen tiedosto {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} ei ole lähetettävissä: toisella pääkirjaston kohteella on tämä avain (lähetä myös se kohde tai nimeä tämä uudelleen)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} ei ole lähetettävissä: projekti ei pidä sitä omassa tiedostossaan (sen avain tai tiedostonimi ei ole yksilöllinen)
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} ei ole kirjastokohde, joka eroaa pääkirjastosta (nimet ovat <kind>:<key>, kuten koeajo ne luettelee)
+{} library items sent	{} kirjastokohdetta lähetetty
+{} was not sent: the master library has another state of it now	{} jäi lähettämättä: pääkirjastossa on nyt sen toinen tila
+Target folder	Kohdekansio

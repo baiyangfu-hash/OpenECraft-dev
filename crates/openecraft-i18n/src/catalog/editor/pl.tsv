@@ -3992,3 +3992,35 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista rur / przewodów rurowych
 🔎 Data portal	🔎 Portal danych
 🗄 Parts database	🗄 Baza danych artykułów
+Also send every item the master library does not have	Wyślij także każdy element, którego nie ma biblioteka główna
+Cannot remove {}: {}	Nie można usunąć {}: {}
+Chosen: the item is written into the target with its revisions	Wybrano: element zostanie zapisany w miejscu docelowym wraz ze swoimi rewizjami
+Name the folder to send to: the project has no master library (set_library_master)	Podaj folder, do którego wysłać: projekt nie ma biblioteki głównej (set_library_master)
+Newer in the project	Nowszy w projekcie
+Newer in the target	Nowszy w miejscu docelowym
+Nothing to send: the target has every library item of the project as it is.	Nie ma nic do wysłania: miejsce docelowe ma każdy element biblioteki projektu w obecnym stanie.
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Nic nie wysłano: inny program zmienił w międzyczasie {} w bibliotece głównej. Spróbuj ponownie
+Nothing was sent: {} cannot be written ({})	Nic nie wysłano: nie można zapisać {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Nic nie wysłano: {} właśnie wysyła elementy do tej biblioteki głównej ({}). Spróbuj ponownie za chwilę
+Only in the project	Tylko w projekcie
+Only list what would be sent (default true); false sends it	Tylko wypisz, co zostałoby wysłane (domyślnie true); false wysyła
+Only these items, as <kind>:<key> separated by commas (the names the answer lists)	Tylko te elementy, jako <kind>:<key> oddzielone przecinkami (nazwy wypisane w odpowiedzi)
+Only {} of {} items were sent: {} cannot be written ({})	Wysłano tylko {} z {} elementów: nie można zapisać {} ({})
+Removed in the target	Usunięty w miejscu docelowym
+Send back…	Odeślij…
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Wysyła elementy biblioteki projektu wraz z ich rewizjami do biblioteki głównej (innego folderu projektu lub biblioteki), czego cofnięcie nie wycofa: wypisuje, co zostałoby wysłane, chyba że dry_run ma wartość false. Wysyłane są elementy nowsze w projekcie, nowy tylko wtedy, gdy zostanie wymieniony, lub z new. Element nowszy w bibliotece głównej, zmieniony po obu stronach lub usunięty po jednej stronie nigdy nie jest zapisywany i jest wypisany ze swoim przypadkiem i obiema datami (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): najpierw zsynchronizuj (sync_library)
+Shows the items of the project that are newer than in this folder, to send them there	Pokazuje elementy projektu nowsze niż w tym folderze, aby je tam wysłać
+Target: {}	Miejsce docelowe: {}
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Elementy są zapisywane w tym folderze dla wszystkich, którzy z niego korzystają. Cofnięcie ich stamtąd nie wycofa.
+The project cannot send its library items to its own folder	Projekt nie może wysłać swoich elementów biblioteki do własnego folderu
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Folder projektu (lub jego manifest) lub folder biblioteki, do którego wysłać; domyślnie: biblioteka główna projektu (set_library_master)
+The standard of the project whose items are sent, to its own master library; default: general	Norma projektu, której elementy są wysyłane, do jej własnej biblioteki głównej; domyślnie: general
+The target's state is never overwritten: synchronize the item first	Stan miejsca docelowego nigdy nie jest nadpisywany: najpierw zsynchronizuj element
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	Nie można wysłać {} ({}): stan biblioteki głównej nigdy nie jest nadpisywany. Najpierw zsynchronizuj (sync_library)
+{} cannot be sent: another item of the master library has its file {}	Nie można wysłać {}: inny element biblioteki głównej ma jego plik {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	Nie można wysłać {}: inny element biblioteki głównej ma ten klucz (wyślij także tamten element lub zmień nazwę tego)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	Nie można wysłać {}: projekt nie przechowuje go we własnym pliku (jego klucz lub nazwa pliku nie jest unikatowa)
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} nie jest elementem biblioteki różniącym się od biblioteki głównej (nazwy mają postać <kind>:<key>, jak wypisuje je przebieg próbny)
+{} library items sent	Wysłane elementy biblioteki: {}
+{} was not sent: the master library has another state of it now	Nie wysłano {}: biblioteka główna ma teraz inny jego stan
+Target folder	Folder docelowy
