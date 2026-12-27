@@ -106,6 +106,8 @@ const GENERAL_NAMED_KINDS: &[&str] = &[
     "crates/openecraft-model/src/model/standards.rs",
     // The rename of a property follows General and every standard.
     "crates/openecraft-model/src/schema.rs",
+    // The upgrade of the text heights does too.
+    "crates/openecraft-model/src/text_sizes.rs",
     "crates/openecraft-panes/src/app/engineering/steps.rs",
 ];
 
