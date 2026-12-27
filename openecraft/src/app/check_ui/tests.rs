@@ -371,7 +371,7 @@ fn the_quick_fixes_of_a_kind_of_message_are_one_step() {
     for (n, &pi) in pages.iter().enumerate() {
         let y = 200.0 + 10.0 * n as f32;
         let id = prj.new_id();
-        prj.pages[pi].wires.push(openecraft_core::model::Wire { id, points: vec![openecraft_core::geom::p(380.0, y), openecraft_core::geom::p(390.0, y)], ..Default::default() });
+        prj.pages[pi].wires.push(openecraft_core::model::Wire { id, a: openecraft_core::geom::p(380.0, y), b: openecraft_core::geom::p(390.0, y), ..Default::default() });
     }
     let mut session = Session::new(prj, None);
     let plugins = plugins();
