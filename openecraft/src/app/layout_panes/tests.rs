@@ -261,7 +261,7 @@ fn the_assistants_mark_what_is_clicked_without_the_app_and_give_back_refusals() 
 #[test]
 fn a_layout_that_working_sections_keep_is_looked_at_only() {
     use openecraft_core::model::routing3d::{ControlPoint, RouteControl};
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let mut prj = openecraft_core::sample::demo_project();
     let point = ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [100.0, 100.0, 50.0], ..Default::default() };
     let id = prj.new_id();
