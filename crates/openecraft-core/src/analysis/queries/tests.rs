@@ -511,6 +511,35 @@ fn a_symbol_off_its_wires_wires_its_line_up_only() {
     assert_eq!(["wiring_of", "rows_at", "enclosure_weight"].map(|n| q.recomputed(n)), ran, "cable");
 }
 
+/// Terminals of a wired strip on a page without a connection: they place the others in the strip, and one of them at the
+/// bottom of a block names the wired one on it.
+#[test]
+fn terminals_on_a_page_without_wires_count_in_the_wiring() {
+    let mut prj = example("building_services");
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "before");
+    let before = q.wiring(&prj, &conns_of(&prj)).0;
+    let end = before.iter().map(|w| w.to.split_once(':').unwrap().0.to_string()).find(|t| crate::strips::terminals(&prj, t).len() > 1).expect("a wire to a strip");
+    let ends: Vec<_> = conns_of(&prj).iter().flat_map(|c| [c.a, c.b]).collect();
+    let wired = ends.into_iter().find(|p| prj.pages[p.page].symbols[p.sym].tag == end).unwrap();
+    let mut page = Page::default();
+    (page.id, page.name, page.kind) = (prj.new_id(), "99".into(), crate::model::PageKind::Schematic);
+    for label in ["0", "00"] {
+        let mut s = prj.pages[wired.page].symbols[wired.sym].clone();
+        (s.id, s.label, s.pos.x) = (prj.new_id(), label.into(), 50.0 * label.len() as f32);
+        page.symbols.push(s);
+    }
+    let bottom = page.symbols[0].id;
+    prj.pages.push(page);
+    assert_queries(&mut q, &prj, "two terminals more");
+    assert!(q.wiring(&prj, &conns_of(&prj)).0 != before, "the strip is longer");
+    let s = &mut prj.pages[wired.page].symbols[wired.sym];
+    (s.block, s.level) = (bottom, Some(2));
+    assert_queries(&mut q, &prj, "on a block");
+    prj.pages.last_mut().unwrap().symbols.remove(0);
+    assert_queries(&mut q, &prj, "bottom terminal gone");
+}
+
 /// The wiring reads the potential of a connection where a rule or a potential of the project names it.
 #[test]
 fn a_rule_for_a_net_that_nothing_named_before_reaches_its_wires() {

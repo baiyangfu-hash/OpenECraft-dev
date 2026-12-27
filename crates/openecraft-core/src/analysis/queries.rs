@@ -22,6 +22,7 @@
 //!   cross enclosures through the passages of a line-up only. It reads the enclosures of
 //!   the line-up and those the wires reach, so a move in another line-up does not run it.
 //!   `rerouted(k)` is its second pass, only run while a duct is overfull anywhere.
+//! - `tag_pages`, `wire_pages(k)`: the pages holding symbols of each device; those the wiring of line-up `k` reads.
 //! - `rules_of(k)`: the routing rules for the wires of line-up `k`, so that a rule wires its
 //!   line-up only.
 //! - `wiring`: the line-ups joined in the order of the connections, with the names of their nets ([`virtual_wiring`]).
@@ -73,6 +74,8 @@ const CABLE_PARTS: Query<(), Vec<Cable>> = Query { name: "cable_parts", run: cab
 const LINEUPS: Query<(), Vec<Vec<usize>>> = Query { name: "lineups", run: lineups };
 const GROUPS: Query<(), Vec<Vec<usize>>> = Query { name: "groups", run: groups };
 const WIRE_CONNS: Query<u64, Wires> = Query { name: "wire_conns", run: wire_conns };
+const TAG_PAGES: Query<(), BTreeMap<String, BTreeSet<usize>>> = Query { name: "tag_pages", run: tag_pages };
+const WIRE_PAGES: Query<u64, BTreeSet<usize>> = Query { name: "wire_pages", run: wire_pages };
 const RULES_OF: Query<u64, Vec<RouteRule>> = Query { name: "rules_of", run: rules_of };
 const WIRING_OF: Query<u64, Raw> = Query { name: "wiring_of", run: wiring_of };
 const REROUTED: Query<u64, Vec<RoutedWire>> = Query { name: "rerouted", run: rerouted };
@@ -184,6 +187,31 @@ fn pages_of(conns: &[Connection]) -> BTreeSet<usize> {
     conns.iter().flat_map(|c| [c.a.page, c.b.page]).collect()
 }
 
+fn tag_pages(db: &Db, (): ()) -> Result<BTreeMap<String, BTreeSet<usize>>, Error> {
+    let mut out: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
+    for i in 0..count(db, "pages")? {
+        for s in &db.input::<u64, Arc<Page>>("symbols", &(i as u64))?.symbols {
+            out.entry(s.tag.clone()).or_default().insert(i);
+        }
+    }
+    Ok(out)
+}
+
+/// The pages of the ends of `conns` and every other page of their devices: the terminals of a strip on
+/// any page place each other, and the bottom terminal of a block names those on it.
+fn device_pages(db: &Db, conns: &[Connection]) -> Result<BTreeSet<usize>, Error> {
+    let (mut pages, of) = (pages_of(conns), db.get(&TAG_PAGES, ())?);
+    for p in conns.iter().flat_map(|c| [c.a, c.b]) {
+        let page = db.input::<u64, Arc<Page>>("symbols", &(p.page as u64))?;
+        pages.extend(of.get(&page.symbols[p.sym].tag).into_iter().flatten());
+    }
+    Ok(pages)
+}
+
+fn wire_pages(db: &Db, k: u64) -> Result<BTreeSet<usize>, Error> {
+    device_pages(db, &db.get(&WIRE_CONNS, k)?.0)
+}
+
 fn placed(db: &Db, (): ()) -> Result<Placed, Error> {
     let conns = db.input::<(), Conns>("conns", &())?;
     let mut prj = project(db, &pages_of(&conns), Some(&|_| false))?;
@@ -253,7 +281,7 @@ fn rules_of(db: &Db, k: u64) -> Result<Vec<RouteRule>, Error> {
     }
     let wires = db.get(&WIRE_CONNS, k)?;
     let sub = &wires.0;
-    let prj = project(db, &pages_of(sub), None)?;
+    let prj = project(db, &*db.get(&WIRE_PAGES, k)?, None)?;
     let end = |p| crate::netlist::pin_designation(&prj, p);
     let wires: Vec<(String, String)> = sub.iter().map(|c| (end(c.a), end(c.b))).collect();
     let layout = crate::model::Layout { route_rules: (*rules).clone(), ..Default::default() };
@@ -265,17 +293,18 @@ fn rules_of(db: &Db, k: u64) -> Result<Vec<RouteRule>, Error> {
 /// The project as the wiring of line-up `k` reads it; none without connections.
 fn lineup_host(db: &Db, k: u64) -> Result<Option<Project>, Error> {
     let (lineups, wires, rules) = (db.get(&LINEUPS, ())?, db.get(&WIRE_CONNS, k)?, db.get(&RULES_OF, k)?);
-    let k = k as usize;
     let (sub, ends) = &*wires;
     if sub.is_empty() {
         return Ok(None);
     }
+    let pages = db.get(&WIRE_PAGES, k)?;
+    let k = k as usize;
     let mut real: BTreeSet<usize> = lineups.get(k).into_iter().flatten().copied().collect();
     // The unplaced group wires nothing: its result does not depend on the enclosures.
     if k < lineups.len() {
         real.extend(ends);
     }
-    let mut prj = project(db, &pages_of(sub), Some(&|ei| real.contains(&ei)))?;
+    let mut prj = project(db, &pages, Some(&|ei| real.contains(&ei)))?;
     // Both ends of a wire stand in these enclosures: the rows of other devices place nothing here.
     for ei in &real {
         add_rows(&mut prj, &*db.get(&ROWS_AT, *ei as u64)?);
@@ -334,7 +363,7 @@ fn wiring(db: &Db, (): ()) -> Result<(Vec<RoutedWire>, Vec<OpenWire>), Error> {
 
 fn ends(db: &Db, (): ()) -> Result<Ends, Error> {
     let conns = db.input::<(), Conns>("conns", &())?;
-    let mut prj = project(db, &pages_of(&conns), None)?;
+    let mut prj = project(db, &device_pages(db, &conns)?, None)?;
     // The openings are those of the connection points of the parts of the devices (`panel::opening_depths`).
     if panel::has_openings(&prj) {
         all_rows(db, &mut prj)?;

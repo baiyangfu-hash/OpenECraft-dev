@@ -271,8 +271,8 @@ struct Nets {
     passed: HashMap<usize, Option<String>>,
     /// The pages they run over.
     pages: BTreeSet<usize>,
-    /// They read more of the project than those pages: a further placement shows a function on any page, a terminal on a
-    /// block is keyed by the bottom terminal of it, the cables of a page with a cable per connection are looked up on
+    /// They read more of the project than those pages: a terminal on a block is keyed by the bottom
+    /// terminal of it, the cables of a page with a cable per connection are looked up on
     /// every page; and an ID a page repeats (old files) names what another net has. The rest is empty then.
     whole: bool,
 }
@@ -291,7 +291,7 @@ fn page_nets(db: &Db, owner: u64) -> Result<Nets, Error> {
     let mut bridged: HashMap<usize, usize> = HashMap::new();
     for (at, &ni) in owned.iter().enumerate() {
         let net = &open.nets[ni];
-        let far = net.pins.iter().chain(&net.view_pins).any(|p| symbol(p).is_placement() || on_block(symbol(p)));
+        let far = net.pins.iter().chain(&net.view_pins).any(|p| on_block(symbol(p)));
         let repeated = net.wires.iter().any(|(_, id)| open.wire_net.get(id) != Some(&ni)) || net.pins.iter().any(|p| open.pin_net.get(&(symbol(p).id, p.pin)) != Some(&ni));
         if far || repeated || per_connection(&prj, net) {
             return Ok(Nets { whole: true, ..Nets::default() });

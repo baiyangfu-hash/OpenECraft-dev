@@ -852,7 +852,7 @@ fn random_edits_of_pages_cables_and_strips_give_what_the_legacy_build_gives() {
         for step in 0..40 {
             let mut after = prj.clone();
             let pi = next(after.pages.len());
-            let kind = next(12);
+            let kind = next(16);
             match kind {
                 0 | 1 if !after.pages[pi].symbols.is_empty() => {
                     let si = next(after.pages[pi].symbols.len());
@@ -893,6 +893,29 @@ fn random_edits_of_pages_cables_and_strips_give_what_the_legacy_build_gives() {
                 9 if !after.layout.enclosures.is_empty() => {
                     let ei = next(after.layout.enclosures.len());
                     after.layout.enclosures[ei].items.pop();
+                }
+                // What makes the nets of a page read the whole project.
+                12 | 13 => {
+                    let flag = ["page.cable_per_connection", "page.use_drawn_wire_targets"][kind - 12];
+                    let on = after.pages[pi].values.get(flag).is_some_and(|v| v == "true");
+                    after.pages[pi].values.insert(flag.into(), if on { "false" } else { "true" }.into());
+                }
+                14 => {
+                    let terminals: Vec<(usize, usize)> = after.pages.iter().enumerate().flat_map(|(p, pg)| pg.symbols.iter().enumerate().map(move |(s, sym)| (p, s, sym))).filter(|(.., s)| after.symbol(&s.sym).is_some_and(|d| d.func == Func::Terminal)).map(|(p, s, _)| (p, s)).collect();
+                    if !terminals.is_empty() {
+                        let ((p, s), (on, bottom)) = (terminals[next(terminals.len())], terminals[next(terminals.len())]);
+                        let (id, tag) = (after.pages[on].symbols[bottom].id, after.pages[on].symbols[bottom].tag.clone());
+                        let s = &mut after.pages[p].symbols[s];
+                        (s.block, s.level, s.tag) = (id, Some(2), tag);
+                    }
+                }
+                15 if !after.pages[pi].symbols.is_empty() => {
+                    // An id used twice, as old files have it.
+                    let other = next(after.pages.len());
+                    if let Some(id) = after.pages[other].symbols.first().map(|s| s.id) {
+                        let si = next(after.pages[pi].symbols.len());
+                        after.pages[pi].symbols[si].id = id;
+                    }
                 }
                 _ => after = back.clone(),
             }
