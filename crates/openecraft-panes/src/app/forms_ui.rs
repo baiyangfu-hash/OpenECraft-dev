@@ -153,7 +153,7 @@ pub enum Put {
     /// The project's title block of that name (the first of it).
     TitleBlock(String, Form),
     /// The form of a report, or of its scheme of that name.
-    Report(ReportId, String, ReportForm),
+    Report(ReportId, String, Box<ReportForm>),
     Stamp(Stamp),
 }
 
@@ -173,13 +173,13 @@ pub fn put(forms: &mut Forms, put: Put) -> Result<(), String> {
     match put {
         Put::TitleBlock(name, form) => *forms.title_blocks.iter_mut().find(|f| f.name == name).ok_or_else(|| tr_fmt!("No title block of the project named {}", name))? = form,
         Put::Report(kind, scheme, form) if scheme.is_empty() => {
-            if form == ReportForm::default() {
+            if *form == ReportForm::default() {
                 forms.reports.remove(&kind);
             } else {
-                forms.reports.insert(kind, form);
+                forms.reports.insert(kind, *form);
             }
         }
-        Put::Report(kind, scheme, form) => forms.schemes.iter_mut().find(|s| s.kind == kind && s.name == scheme).ok_or_else(|| tr_fmt!("Unknown scheme: {}", scheme))?.form = form,
+        Put::Report(kind, scheme, form) => forms.schemes.iter_mut().find(|s| s.kind == kind && s.name == scheme).ok_or_else(|| tr_fmt!("Unknown scheme: {}", scheme))?.form = *form,
         Put::Stamp(stamp) => forms.stamp = stamp,
     }
     Ok(())
@@ -1601,7 +1601,7 @@ fn report_form_tab(session: &mut Session, plugins: &Plugins, fu: &mut FormsUi, e
             edit.clicked(true, "move_report_column");
         }
     }
-    let edits = vec![(edit, Put::Report(kind, fu.scheme.clone(), form))];
+    let edits = vec![(edit, Put::Report(kind, fu.scheme.clone(), Box::new(form)))];
     out.errors = forms_write(session, fu, edits, steps);
     out.typed = name;
     if let Some(args) = command {
