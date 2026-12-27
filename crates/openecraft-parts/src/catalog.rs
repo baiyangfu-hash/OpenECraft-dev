@@ -1271,6 +1271,10 @@ fn rack_parts(c: &mut C) {
         ("GEN.RK-UPS-2U", "UPS 19-inch, 1500 VA, line interactive, 2 U", "GU", 980.0, (2.0, 450.0, 22.0), &[(Generic, "L N")][..], 40.0),
     ] {
         let p = c.add(number, desc, "General", "19-inch device", ident, price, dims(u, d, kg), functions);
+        if number == "GEN.RK-PDU-8" {
+            // As its description states them.
+            (p.voltage, p.current) = ("230 V AC".into(), "16 A".into());
+        }
         // The power inlet at the rear, on the right, its cable up along the rack.
         let (w, h) = (RACK_WIDTH, u * RACK_UNIT);
         let pins: Vec<String> = p.functions.iter().flat_map(|f| f.pin_list()).collect();

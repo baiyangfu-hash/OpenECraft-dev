@@ -203,11 +203,29 @@ fn conductors_in_parallel_count_together_where_they_are_alike() {
         let issues = openecraft_analysis::checked_analysis(&k.prj).issues;
         issues.into_iter().filter(|i| i.check == "cable_sizing" && i.severity != Severity::Info).map(|i| i.message()).collect()
     };
-    assert_eq!(sizing(&parallel(&[("-W1", "16 mm²", 10.0), ("-W2", "16 mm²", 10.0)])), Vec::<String>::new());
     assert!(sizing(&parallel(&[("-W1", "16 mm²", 10.0)])).iter().any(|m| m.contains("carries 60.0 A")));
-    let uneven = sizing(&parallel(&[("-W1", "16 mm²", 10.0), ("-W2", "16 mm²", 25.0)]));
-    assert!(uneven.iter().any(|m| m == "-W1: not verified, in parallel with cables of another cross-section or length"), "{uneven:?}");
-    assert!(uneven.iter().any(|m| m.starts_with("-F1: not verified, conductors of 16 mm² in parallel")), "{uneven:?}");
+    // One cable with two cores between the breaker and the heater, on a way of its own each.
+    let mut k = parallel(&[("-W1", "16 mm²", 10.0)]);
+    let (a, b) = (k.prj.pages[0].wires[1].a, k.prj.pages[0].wires[1].b);
+    k.prj.pages[0].wires.pop();
+    let (c, d) = (p(a.x, a.y + 8.0), p(b.x, b.y - 8.0));
+    for (a, b) in [(a, c), (d, b), (c, d), (c, p(140.0, c.y)), (p(140.0, c.y), p(140.0, d.y)), (p(140.0, d.y), d)] {
+        let id = k.prj.new_id();
+        k.prj.pages[0].wires.push(Wire { id, a, b, explicit_junctions: Some(true), ..Default::default() });
+    }
+    let ends = (k.prj.pages[0].symbols[1].id, k.prj.pages[0].symbols[2].id);
+    let key = openecraft_core::model::connection::ConnectionKey::new((ends.0, 1), (ends.1, 0));
+    for core in ["1", "2"] {
+        let id = k.prj.new_id();
+        k.prj.cables[0].core_row_mut(core, || id).unwrap().connection = Some(key);
+    }
+    assert_eq!(sizing(&k), Vec::<String>::new());
+    k.prj.cables[0].cross_section = "6 mm²".into();
+    assert!(sizing(&k).iter().any(|m| m == "-W1: 6 mm² carries 64.0 A, the load -E1 needs 95 A"), "{:?}", sizing(&k));
+    // Cables beside each other whose connections the drawing does not tell.
+    let two = sizing(&parallel(&[("-W1", "16 mm²", 10.0), ("-W2", "16 mm²", 25.0)]));
+    assert!(two.iter().any(|m| m.starts_with("-F1: not verified, conductors of 16 mm² in parallel")), "{two:?}");
+    assert!(["-W1", "-W2"].iter().all(|w| two.contains(&format!("{w}: not verified, the drawing does not tell which connections it has"))), "{two:?}");
 }
 
 #[test]
@@ -249,10 +267,11 @@ fn the_load_of_a_cable_is_the_motor_behind_the_contactor_and_the_relay() {
     // Up to the terminal before a load the load is not at its end, but not left out either.
     let mut k = parallel(&[("-W1", "35 mm²", 10.0)]);
     let x1 = k.sym("term", 100.0, 60.0, "-X1", "1");
-    let (f1, e1) = (k.prj.pages[0].symbols[1].id, k.prj.pages[0].symbols[2].id);
-    k.prj.pages[0].wires.pop();
+    let f1 = k.prj.pages[0].symbols[1].id;
+    let end = k.prj.pages[0].wires.pop().unwrap().b;
     k.core((f1, "2"), (x1, ""), "-W1", "1");
-    k.wire((x1, ""), (e1, "1"));
+    let id = k.prj.new_id();
+    k.prj.pages[0].wires.push(Wire { id, a: p(100.0, 64.0), b: end, ..Default::default() });
     let d = &drops(&k)[0];
     assert_eq!(d.missing().iter().map(|t| t.text()).collect::<Vec<_>>(), ["-W1: voltage drop not verified, -E1 may be fed over it, the current is not known"]);
 }
