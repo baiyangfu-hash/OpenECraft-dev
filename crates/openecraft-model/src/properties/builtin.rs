@@ -172,7 +172,6 @@ pub(super) const ROWS: &[Row] = &[
     r("device.definition", tr_const!("Function definition"), Device, General, Text, "").ro(),
     r("device.technical", tr_const!("Technical characteristics"), Device, General, Text, ""),
     r("device.note", tr_const!("Note"), Device, General, MultiLine, ""),
-    r("device.report_scheme", tr_const!("Report scheme"), Device, General, Text, ""),
     r("device.mounting_site", tr_const!("Mounting site"), Device, General, Text, ""),
     r("device.comment", tr_const!("Comment"), Device, General, Text, ""),
     r("device.keywords", tr_const!("Keywords"), Device, General, Text, ""),
@@ -526,7 +525,6 @@ pub(super) const ROWS: &[Row] = &[
     r("cable.uv_resistant", tr_const!("UV resistant"), Cable, Environment, Bool, ""),
     r("cable.oil_resistant", tr_const!("Oil resistant"), Cable, Environment, Bool, ""),
     r("cable.drag_chain", tr_const!("Suitable for drag chains"), Cable, Environment, Bool, ""),
-    r("cable.report_scheme", tr_const!("Report scheme"), Cable, General, Text, ""),
     r("cable.route", tr_const!("Cable route"), Cable, General, Text, ""),
     r("cable.source", tr_const!("Source"), Cable, General, Text, ""),
     r("cable.target", tr_const!("Target"), Cable, General, Text, ""),
@@ -647,4 +645,7 @@ pub(super) const ROWS: &[Row] = &[
     // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
     r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
+    // The report scheme the pages of this device or cable take in a block with pages per group (F14.4).
+    r("device.report_scheme", tr_const!("Report scheme"), Device, General, Text, ""),
+    r("cable.report_scheme", tr_const!("Report scheme"), Cable, General, Text, ""),
 ];

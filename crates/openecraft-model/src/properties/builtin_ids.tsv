@@ -539,5 +539,5 @@
 539	plc.channel_designation
 540	device.motors_together
 541	project.motors_together
-680	device.report_scheme
-681	cable.report_scheme
+542	device.report_scheme
+543	cable.report_scheme
