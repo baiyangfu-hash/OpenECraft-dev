@@ -321,13 +321,12 @@ fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> 
 /// A step of `run_script`: the tool or command and its parameters.
 type Step = (String, Map<String, Value>);
 
-/// The steps of `run_script` from `steps` or the file `script`, checked before any project is opened.
 /// The steps given as `steps` or in the file `script`; exactly one of them.
-pub(super) fn listed_steps(a: &Args) -> Result<Value, String> {
+pub(super) fn listed_steps(a: &Args) -> Result<Vec<Value>, String> {
     // Empty values, as MCP clients send for those not given, are none.
     let steps = a.value("steps").filter(|v| !v.is_null() && v.as_array().is_none_or(|l| !l.is_empty()));
     let script = a.str("script").map(str::trim).filter(|p| !p.is_empty());
-    Ok(match (steps, script) {
+    let listed = match (steps, script) {
         (Some(steps), None) => steps.clone(),
         (None, Some(path)) => {
             let bytes = read(Path::new(path))?;
@@ -339,12 +338,14 @@ pub(super) fn listed_steps(a: &Args) -> Result<Value, String> {
             }
         }
         _ => return Err(tr("Pass either steps or a script").into()),
-    })
+    };
+    let Value::Array(list) = listed else { return Err(tr("The steps are a list: [{\"command\": …, \"args\": {…}}, …]").into()) };
+    Ok(list)
 }
 
+/// The steps of `run_script` from `steps` or the file `script`, checked before any project is opened.
 fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
-    let listed = listed_steps(a)?;
-    let Value::Array(list) = listed else { return Err(tr("The steps are a list: [{\"command\": …, \"args\": {…}}, …]").into()) };
+    let list = listed_steps(a)?;
     let mut out = Vec::new();
     for (i, step) in list.iter().enumerate() {
         let name = step.get("command").and_then(Value::as_str).unwrap_or_default();

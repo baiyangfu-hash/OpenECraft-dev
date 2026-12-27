@@ -1333,6 +1333,8 @@ fn the_steps_of_a_batch_in_a_file_are_looked_at_like_those_of_the_call() {
     assert_eq!((&r["isError"], text(&r)["steps"].as_u64()), (&json!(false), Some(1)), "{r}");
     assert_eq!(call_tool(&mut s, "batch", json!({ "script": good, "steps": [{ "command": "list_pages" }] }))["isError"], true);
     assert_eq!(call_tool(&mut s, "batch", json!({}))["isError"], true);
+    let none = file("none.json", json!({ "commands": [{ "command": "add_page" }] }));
+    assert_eq!(call_tool(&mut s, "batch", json!({ "script": none }))["isError"], true, "a file without a list of steps");
     // With a root folder, a script outside it and a file a step names outside it are refused.
     let root = dir.join("root");
     std::fs::create_dir_all(&root).unwrap();

@@ -476,7 +476,7 @@ const BATCH_PARAMS: &[Param] = &[
 
 fn batch(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut args = a.0.clone();
-    args.insert("steps".into(), super::management::listed_steps(a)?);
+    args.insert("steps".into(), Value::Array(super::management::listed_steps(a)?));
     // The steps of a file are looked at like those of the call.
     if a.str("script").is_some_and(|f| !f.trim().is_empty()) {
         if let Some(limits) = s.mcp_limits() {
