@@ -390,7 +390,7 @@ Verbindungsliste, die Fertigungsleitungsliste mit den Abschlüssen beider Enden 
 Ein Kabel hat eine eigene Quelle und ein eigenes Ziel, die Kabelübersicht, Kabelplan und
 Kabelverbindungen an erster und zweiter Stelle nennen. *Quelle und Ziel von Kabeln* in *Verbindungen ›
 Leitungskreuzungen…* (`cable_end_rules`) enthält die Regeln in ihrer Reihenfolge; die erste, die die
-beiden Enden unterscheidet, entscheidet anhand der ersten Verbindung des Kabels. Ohne Änderung sind es:
+beiden Enden unterscheidet, entscheidet anhand der ersten Verbindung des Kabels. Ein neues Projekt hat diese:
 
 1. das Ende an einer Klemme oder einem Stecker ist die Quelle, wenn das andere an keiner liegt;
 2. das Ende, dessen Strukturkennzeichen in der Strukturkennzeichenverwaltung zuerst kommen, ist die Quelle;
@@ -398,7 +398,8 @@ beiden Enden unterscheidet, entscheidet anhand der ersten Verbindung des Kabels.
 4. das Ende, dessen BMK zuerst kommt, ist die Quelle, Zahlen nach ihrem Wert (`-X4` vor `-X33`).
 
 Regeln lassen sich verschieben, umkehren, hinzufügen und entfernen; entscheidet keine, zählt die
-Quelle der ersten Verbindung. Die Tabelle gehört zum Projekt und geht mit einem Einstellungsschema mit.
+Quelle der ersten Verbindung. Ein Projekt aus der Zeit vor diesen Regeln hat keine, seine Auswertungen
+bleiben also, wie sie waren; *Standardregeln* (`cable_end_rules --default true`) nimmt die eines neuen Projekts. Die Tabelle gehört zum Projekt und geht mit einem Einstellungsschema mit.
 *Quelle und Ziel vertauschen* im Kontextmenü eines Kabels im Kabel-Navigator
 (`set_cable --exchange_ends true`) dreht ein einzelnes Kabel um. Die Verbindungen selbst behalten ihre Quelle.
 

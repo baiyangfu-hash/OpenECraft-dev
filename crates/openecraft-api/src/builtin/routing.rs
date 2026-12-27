@@ -2203,7 +2203,7 @@ fn selection_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 
 fn cable_end_rules(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let now = &ctx.project().wire_settings.cable_ends;
-    let mut rules = if a.flag("default") { EndRules::default() } else { now.clone() };
+    let mut rules = if a.flag("default") { EndRules::standard() } else { now.clone() };
     if let Some(list) = a.value("rules").and_then(Value::as_array) {
         rules.0 = list.iter().map(|v| {
             let text = |k: &str| v[k].as_str().unwrap_or_default().trim().to_string();

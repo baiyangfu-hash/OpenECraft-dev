@@ -67,6 +67,10 @@ fn the_rules_for_the_ends_of_cables_are_one_step() {
     let before = project(&session);
     let rev = session.history.rev;
     let mut s = session.prj.wire_settings.clone();
+    // A project of before the rules has none; one click takes those of a new project.
+    assert!(s.cable_ends.is_empty());
+    s.cable_ends = EndRules::standard();
+    open_wire_settings(&mut session, s.clone()).unwrap();
     s.cable_ends.0.swap(0, 3);
     open_wire_settings(&mut session, s.clone()).unwrap();
     s.cable_ends.0.pop();
@@ -74,6 +78,6 @@ fn the_rules_for_the_ends_of_cables_are_one_step() {
     session.commit(true);
     assert_eq!((session.history.rev, &session.prj.wire_settings.cable_ends), (rev + 1, &s.cable_ends));
     session.undo();
-    assert_eq!(session.prj.wire_settings.cable_ends, EndRules::default());
+    assert!(session.prj.wire_settings.cable_ends.is_empty());
     assert_eq!(project(&session), before);
 }

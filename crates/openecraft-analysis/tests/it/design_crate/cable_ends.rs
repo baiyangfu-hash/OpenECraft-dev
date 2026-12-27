@@ -1,8 +1,9 @@
 use openecraft_core::cable_ends::{connections_of, devices};
 use openecraft_core::model::cable_ends::{EndBy, EndRule, EndRules};
 use openecraft_core::model::*;
-use openecraft_core::netlist::{connections, Netlist};
+use openecraft_core::netlist::{connections, Connection, Netlist, PinRef};
 use openecraft_core::testkit::Kit;
+use openecraft_core::{project_templates, project_wizard, sample};
 use ConnectionEnd::{Source, Target};
 
 /// A device at the top and one at the bottom, a wire between them on the cable -W1.
@@ -73,11 +74,56 @@ fn without_a_rule_the_source_of_the_first_connection_counts() {
     let mut prj = cable((COIL, "-K1"), (TERM, "-X1"));
     prj.wire_settings.cable_ends = EndRules(Vec::new());
     assert_eq!(ends(&prj), from_to("-K1", "-X1"));
-    // An empty table is kept, not taken for a missing one.
-    let back: WireSettings = serde_json::from_str(&serde_json::to_string(&prj.wire_settings).unwrap()).unwrap();
-    assert_eq!(back.cable_ends, EndRules(Vec::new()));
-    assert_eq!(serde_json::from_str::<WireSettings>("{}").unwrap().cable_ends, EndRules::default());
-    assert!(WireSettings::default().is_default());
+}
+
+#[test]
+fn a_project_without_a_table_keeps_the_order_of_the_drawing_and_a_new_one_has_the_rules() {
+    // A file of before the rules, and one saved without them.
+    let old: Project = serde_json::from_str("{}").unwrap();
+    assert!(old.wire_settings.cable_ends.is_empty() && WireSettings::default().is_default());
+    assert!(!serde_json::to_string(&WireSettings::default()).unwrap().contains("cable_ends"));
+    let mut prj = cable((COIL, "-K1"), (TERM, "-X1"));
+    prj.wire_settings = old.wire_settings.clone();
+    assert_eq!(ends(&prj), from_to("-K1", "-X1"));
+
+    let wizard = project_wizard::build(&project_wizard::Wizard::default(), &project_wizard::catalog()).unwrap();
+    let new = [Project::new_default(), Project::new_with_id(), wizard].into_iter().chain(project_templates::BUILTIN.iter().map(|(n, _)| project_templates::builtin(n).unwrap()));
+    for made in new {
+        assert_eq!(made.wire_settings.cable_ends, EndRules::standard(), "{}", made.template.name);
+        // They are written, so that a file never falls back to the order of the drawing.
+        let back: WireSettings = serde_json::from_str(&serde_json::to_string(&made.wire_settings).unwrap()).unwrap();
+        assert_eq!(back.cable_ends, EndRules::standard());
+    }
+}
+
+/// How the reports turned the connections of a cable before there were rules.
+fn before_rules(prj: &Project, conns: &[Connection], cable: &str) -> Vec<Connection> {
+    let device = |at: PinRef| prj.pages[at.page].symbols[at.sym].tag.clone();
+    let mut v: Vec<Connection> = conns.iter().filter(|c| c.cable == cable).cloned().collect();
+    if let Some(first) = v.first() {
+        let (from, to) = (device(first.a), device(first.b));
+        for c in &mut v {
+            if device(c.b) == from || device(c.a) == to {
+                std::mem::swap(&mut c.a, &mut c.b);
+            }
+        }
+    }
+    v
+}
+
+#[test]
+fn an_update_changes_no_cable_of_a_project_without_a_table() {
+    let mut cables = 0;
+    for mut prj in std::iter::once(sample::demo_project()).chain(sample::EXAMPLES.iter().filter_map(|e| sample::example(e.key))) {
+        prj.wire_settings.cable_ends = EndRules::default();
+        let all = connections(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+        for c in &prj.cables {
+            let ends = |v: Vec<Connection>| v.iter().map(|c| (c.a, c.b)).collect::<Vec<_>>();
+            assert_eq!(ends(connections_of(&prj, &all, &c.tag)), ends(before_rules(&prj, &all, &c.tag)), "{} {}", prj.info.name, c.tag);
+            cables += 1;
+        }
+    }
+    assert!(cables > 20, "{cables}");
 }
 
 #[test]

@@ -72,10 +72,10 @@ pub fn connections_of<'a>(prj: &Project, conns: impl IntoIterator<Item = &'a Con
     let [source, target] = of_connection(prj, cable, first).map(device);
     for c in &mut list {
         let (a, b) = (device(c.a), device(c.b));
-        let [from, to] = if a == source || b == target {
-            [c.a, c.b]
-        } else if b == source || a == target {
+        let [from, to] = if b == source || a == target {
             [c.b, c.a]
+        } else if a == source || b == target {
+            [c.a, c.b]
         } else {
             of_connection(prj, cable, c)
         };

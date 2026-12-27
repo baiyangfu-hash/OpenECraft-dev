@@ -52,19 +52,19 @@ impl EndRule {
 }
 
 /// The rules of a project in their order: the first that tells the ends of a cable apart decides.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+/// None, as in a project of before there were rules: the order of the drawing.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct EndRules(pub Vec<EndRule>);
 
-impl Default for EndRules {
-    fn default() -> Self {
+impl EndRules {
+    /// The rules of a new project.
+    pub fn standard() -> EndRules {
         use ConnectionEnd::{Source, Target};
         EndRules(vec![EndRule::new(EndBy::Terminal, "", Source), EndRule::new(EndBy::Structure, "", Source), EndRule::new(EndBy::Letters, "X", Target), EndRule::new(EndBy::Tag, "", Source)])
     }
-}
 
-impl EndRules {
-    pub fn is_default(&self) -> bool {
-        *self == EndRules::default()
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
     }
 }
