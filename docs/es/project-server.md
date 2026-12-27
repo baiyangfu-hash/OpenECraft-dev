@@ -72,9 +72,10 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
 - **Proyectos que el servidor no puede abrir:** un proyecto con archivos dañados, o de un formato de
   archivo más reciente, se omite al iniciar: el servidor deja sus archivos como están, mantiene
   su nombre ocupado, escribe el motivo en su registro y sirve los demás proyectos. Los
-  administradores ven los nombres y los motivos en la *Vista general* de la página web. Restaure los archivos
-  desde una copia de seguridad: el servidor vuelve a intentar un proyecto omitido a los 10 segundos,
-  después a intervalos crecientes de hasta 10 minutos, y en cada inicio. Si `folders.json` no se puede leer, todos
+  administradores ven los nombres y los motivos en la *Vista general* de la página web. Restaure el proyecto
+  desde una copia de seguridad: cópielo primero a otra carpeta de la misma unidad y mueva después la carpeta completa y
+  su `<name>.state.json` a su sitio. El servidor vuelve a intentar un proyecto omitido a los 10 segundos, después a
+  intervalos crecientes de hasta 10 minutos, cuando sus archivos ya no cambian, y en cada inicio. Si `folders.json` no se puede leer, todos
   los proyectos están en el nivel superior y el servidor rechaza los cambios de las carpetas hasta
   que se restaure o se quite el archivo y se reinicie el servidor; los derechos de acceso quedan
   como están.
@@ -348,7 +349,7 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   `SessionList`) (véase
   `openecraft_core::collab`). `GET /info` también indica el `user` con sesión iniciada (el
   token del servidor inicia sesión como `admin`), lo que puede hacer el llamante (`access`)
-  y si la página web está activada (`web`), y a los administradores los proyectos que no se pudieron abrir (`skipped`). Con `--web` además `GET /texts?lang=de` (los
+  y si la página web está activada (`web`), y a los administradores los proyectos que no se pudieron abrir (`skipped`) y notas sobre los guardados (`notes`). Con `--web` además `GET /texts?lang=de` (los
   textos de la página), `GET /projects/{name}/view?lang=de` (páginas, secciones,
   estructuras, dispositivos, bloqueos y los derechos del llamante, de `openecraft_view`) y
   `GET /projects/{name}/pages/{id}/svg` (una página como SVG); ambos necesitan el derecho a

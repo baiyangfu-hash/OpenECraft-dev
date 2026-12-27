@@ -163,6 +163,9 @@ impl PanelUi {
         for [a, b] in cab.edges(panel::sheet_box(e, pl)) {
             painter.line_segment([a, b], Stroke::new(2.0, PLANE_MARK));
         }
+        if self.shut.is_some() {
+            return;
+        }
         let grips = panel::plane_grips(e, pl);
         let centre = grips.iter().find(|g| g.0 == PlaneGrip::Move).and_then(|g| cab.screen(g.1));
         for (grip, at) in grips {

@@ -8,7 +8,7 @@ use crate::engine::{Object, FieldValue, Op, Origin, PropRef, TypedOp, Value};
 use crate::error_kind::{coded, ErrorKind};
 use crate::history::History;
 use crate::inspection::Field;
-use crate::issue::Severity;
+use crate::issue::{Issue, Severity};
 use crate::model::checks::{Accepted, AgentChange, AgentPolicy, CheckEntry, CheckScheme, CheckSettings, Level};
 use crate::model::inspection::{Inspection, TestResult};
 use crate::model::revision::{Revision, State};
@@ -37,6 +37,16 @@ pub fn is_safety(code: &str) -> bool {
 /// The name of an agent that gave none.
 const MCP: &str = "MCP";
 
+/// The question to a person at the terminal (the command line only).
+#[derive(Clone, Copy)]
+pub struct Ask<'a> {
+    /// Shows the text and takes the answer.
+    pub confirm: fn(&str) -> bool,
+    /// The finding with this key in the project as it is, found by running its check now: what is signed is what the
+    /// project says, not what the caller wrote.
+    pub finding: &'a dyn Fn(&Project, &str) -> Option<Issue>,
+}
+
 /// Who makes a step.
 #[derive(Clone, Copy, Default)]
 pub struct Maker<'a> {
@@ -49,7 +59,7 @@ pub struct Maker<'a> {
     /// The person of this computer by its settings: who signs what is confirmed at the terminal.
     pub person: &'a str,
     /// Asks the person at the terminal whether to complete what the text names (the command line only).
-    pub ask: Option<fn(&str) -> bool>,
+    pub ask: Option<Ask<'a>>,
 }
 
 impl Maker<'_> {
@@ -133,14 +143,16 @@ pub struct Sign {
     pub reason: String,
     /// What exactly is signed, by name.
     pub what: Vec<String>,
+    /// It accepts findings: their text comes from the caller and is not what is shown to who signs.
+    findings: bool,
 }
 
 fn sign(reason: &str, what: Vec<String>) -> Option<Sign> {
-    Some(Sign { reason: reason.to_string(), what })
+    Some(Sign { reason: reason.to_string(), what, findings: false })
 }
 
 /// [`settle`] for the step `ops` on top of `history`, made by `origin` through the plugin or script `code`.
-pub fn settle_step(history: &History, after: &mut Project, ops: &mut Vec<Op>, origin: Origin, code: Option<&str>, ask: Option<fn(&str) -> bool>) -> Result<(), String> {
+pub fn settle_step(history: &History, after: &mut Project, ops: &mut Vec<Op>, origin: Origin, code: Option<&str>, ask: Option<Ask>) -> Result<(), String> {
     let code = code.or_else(|| history.cause.as_ref().map(|c| c.plugin.as_str()));
     let program = &history.program;
     let maker = Maker { origin, code, name: &program.name, date: "", person: &program.person, ask };
@@ -160,19 +172,28 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
         return Ok(());
     }
     if let Some(sign) = completed(before, after, &touched, false).or_else(|| not_allowed(before, after, &touched, &maker.label())) {
-        let question = || {
-            let what = sign.what.iter().map(|w| format!("  {w}\n")).collect::<String>();
-            format!("{}\n{what}{}", sign.reason, tr_fmt!("Signed as: {}", maker.person))
-        };
         // The answer of the person at the terminal makes it their step, under their own name.
-        return match maker.ask.filter(|_| maker.origin == Origin::Cli) {
-            Some(_) if maker.person.trim().is_empty() => Err(coded(ErrorKind::Refused, tr("A sign-off needs your name: set project.identity in the settings of this computer, then run the command again").to_string())),
-            Some(ask) if ask(&question()) => {
-                sign_as(before, after, ops, maker);
-                Ok(())
-            }
-            _ => Err(coded(ErrorKind::Refused, sign.reason)),
-        };
+        let Some(ask) = maker.ask.filter(|_| maker.origin == Origin::Cli) else { return Err(coded(ErrorKind::Refused, sign.reason)) };
+        if maker.person.trim().is_empty() {
+            return Err(coded(ErrorKind::Refused, tr("A sign-off needs your name: set project.identity in the settings of this computer, then run the command again").to_string()));
+        }
+        // Everything the step signs, each as the project has it.
+        let found = found(before, after, &ask)?;
+        let mut what = found.iter().map(|(_, i)| finding_text(after, i)).collect::<Vec<_>>();
+        what.extend(signs(before, after, &touched, false).filter(|s| !s.findings).flat_map(|s| s.what));
+        if !sign.findings && !what.iter().any(|w| sign.what.contains(w)) {
+            what.extend(sign.what);
+        }
+        if before.inspection != after.inspection {
+            what.push(report_text(after));
+        }
+        let what = what.iter().map(|w| format!("  {w}\n")).collect::<String>();
+        let question = format!("{}\n{what}{}", sign.reason, tr_fmt!("Signed as: {}", maker.person));
+        if !(ask.confirm)(&question) {
+            return Err(coded(ErrorKind::Refused, sign.reason));
+        }
+        sign_as(before, after, ops, maker, &found);
+        return Ok(());
     }
     let rules = touched.has("electrical") && (rules_of(before) != rules_of(after) || !level_changes(before, after).is_empty());
     if !touched.has("check_settings") && !rules && !touched.standards() {
@@ -213,11 +234,45 @@ fn push_settings(old: CheckSettings, after: &Project, ops: &mut Vec<Op>) {
     }
 }
 
+/// The findings the step accepts, by their keys, as the project has them; refused for one it does not have.
+fn found(before: &Project, after: &Project, ask: &Ask) -> Result<Vec<(String, Issue)>, String> {
+    let new = after.check_settings.accepted.iter().filter(|a| is_new(a, &before.check_settings.accepted));
+    new.map(|a| match (ask.finding)(after, &a.id) {
+        Some(issue) => Ok((a.id.clone(), issue)),
+        None => Err(coded(ErrorKind::NotFound, tr_fmt!("The project has no finding {} now: check it again", a.id))),
+    })
+    .collect()
+}
+
+/// A finding as it is signed: its level, its text and its place.
+pub fn finding_text(prj: &Project, i: &Issue) -> String {
+    let level = match i.severity {
+        Severity::Error => tr("Error"),
+        Severity::Warning => tr("Warning"),
+        Severity::Info => tr("Info"),
+    };
+    match i.target.and_then(|t| prj.pages.get(t.0)) {
+        Some(page) => tr_fmt!("Accept the finding ({}, page {}): {}", level, page.name, i.message()),
+        None => tr_fmt!("Accept the finding ({}): {}", level, i.message()),
+    }
+}
+
+/// What the inspection report of the project comes to with what is entered.
+fn report_text(prj: &Project) -> String {
+    let an = crate::analysis::Analysis::build(prj);
+    let r = crate::inspection::Report::of(prj, &an.netlist, &an.connections);
+    let passed = r.circuits.iter().filter(|c| c.verdict == crate::inspection::Verdict::Passed).count();
+    tr_fmt!("Result of the inspection report: {}, {} of {} circuits passed", r.verdict.title(), passed, r.circuits.len())
+}
+
 /// What the person at the terminal confirmed carries their name by the settings of the computer, not the one a parameter gave.
-fn sign_as(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &Maker) {
+fn sign_as(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &Maker, found: &[(String, Issue)]) {
     let old = after.check_settings.clone();
     for a in after.check_settings.accepted.iter_mut().filter(|a| is_new(a, &before.check_settings.accepted)) {
         (a.user, a.date) = (maker.person.to_string(), maker.date.to_string());
+        if let Some((_, issue)) = found.iter().find(|(id, _)| *id == a.id) {
+            (a.message, a.content) = (issue.message(), issue.content_key());
+        }
     }
     push_settings(old, after, ops);
     let (was, is) = (&before.inspection.header, &after.inspection.header);
@@ -256,7 +311,7 @@ fn policy(before: &Project, after: &Project) -> Option<Sign> {
 
 /// The step `ops` takes a branch or the journal over: refused for a program when it brings a sign-off, whoever signed it
 /// there. A person at the terminal is asked; the names of who signed stay.
-pub fn take_over(history: &History, after: &Project, ops: &[Op], origin: Origin, ask: Option<fn(&str) -> bool>) -> Result<(), String> {
+pub fn take_over(history: &History, after: &Project, ops: &[Op], origin: Origin, ask: Option<Ask>) -> Result<(), String> {
     if origin == Origin::Editor && history.cause.is_none() {
         return Ok(());
     }
@@ -267,7 +322,7 @@ pub fn take_over(history: &History, after: &Project, ops: &[Op], origin: Origin,
     let reason = tr("This brings releases or safety sign-offs, which only a person takes over: in the editor, after looking at them");
     let question = || format!("{reason}\n{}", brought.iter().map(|w| format!("  {w}\n")).collect::<String>());
     match ask.filter(|_| origin == Origin::Cli) {
-        Some(ask) if ask(&question()) => Ok(()),
+        Some(ask) if (ask.confirm)(&question()) => Ok(()),
         _ => Err(coded(ErrorKind::Refused, reason.to_string())),
     }
 }
@@ -401,7 +456,7 @@ fn accepted(before: &Project, after: &Project) -> Option<Sign> {
     if new.is_empty() {
         return None;
     }
-    sign(tr("A finding of a safety check is accepted by a person only: accept it in the Messages pane of the editor, or suggest it with suggest_check_change"), new)
+    sign(tr("A finding of a safety check is accepted by a person only: accept it in the Messages pane of the editor, or suggest it with suggest_check_change"), new).map(|s| Sign { findings: true, ..s })
 }
 
 /// The answers that are a verdict and the names of who gave them.
@@ -445,7 +500,7 @@ fn not_allowed(before: &Project, after: &Project, touched: &Touched, by: &str) -
     let own = |user: &str| user.is_empty() || user == by || user == MCP;
     let named: Vec<_> = is.accepted.iter().filter(|a| !own(&a.user) && is_new(a, &was.accepted)).map(|a| tr_fmt!("Accept the finding {}: {}", a.id, a.message)).collect();
     if !named.is_empty() {
-        return sign(tr("A program accepts a finding under its own name: leave out user"), named);
+        return sign(tr("A program accepts a finding under its own name: leave out user"), named).map(|s| Sign { findings: true, ..s });
     }
     let what = || check_changes(before, after).iter().map(|c| format!("{} {}: {} › {}", setting_title(&c.setting), c.name, c.before, c.after)).collect::<Vec<_>>();
     match was.agents {
