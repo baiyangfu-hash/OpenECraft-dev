@@ -121,6 +121,7 @@ Ammeter, reactive current	Amperímetro, corrente reativa
 Ampere	Ampère
 Ampere-hour meter	Medidor de ampère-hora
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Um ID do cliente {}, que não tem o arquivo {} ({} IDs deste cliente nos arquivos)
+An accessory list needs a name	Uma lista de acessórios precisa de um nome
 An address expected instead of {}	Um endereço é esperado em vez de {}
 An enclosure or panel item shows a tag other than the name of its device	Um gabinete ou item do painel mostra um identificador diferente do nome do seu dispositivo
 An escape route has at least two points	Uma rota de fuga tem pelo menos dois pontos
@@ -2251,6 +2252,7 @@ The PLC has no input or output {}	O CLP não tem nenhuma entrada ou saída {}
 The SolidCraft design has no bodies	O projeto do SolidCraft não tem corpos
 The SolidCraft design is damaged	O projeto do SolidCraft está danificado
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	O projeto do SolidCraft foi salvo sem o seu modelo: salve-o no SolidCraft com o cache do modelo
+The accessory list {} is empty	A lista de acessórios {} está vazia
 The answer is OK, Not OK or Not applicable, not {}	A resposta é OK, Não OK ou Não aplicável, não {}
 The archive contains no project	O arquivo compactado não contém nenhum projeto
 The archive has no manifest	O arquivo compactado não tem manifesto
@@ -3064,6 +3066,7 @@ yellow	amarelo
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: o dispositivo não tem função principal para posicionar no layout do painel; use place_panel_device
 {}: the device {} of PV array {} does not exist	{}: o dispositivo {} do sistema fotovoltaico {} não existe
 {}: the devices on the busbar system {} take {} A with the diversity factor {}, above its rated current {} A	{}: os dispositivos no sistema de barramento {} consomem {} A com o fator de diversidade {}, acima da sua corrente nominal {} A
+{}: the door crossing {} has a loop of {} mm, the hinge needs {} mm	{}: a passagem de porta {} tem um laço de {} mm, a dobradiça precisa de {} mm
 {}: the earthing busbar {} of PV array {} does not exist	{}: o barramento de aterramento {} do arranjo FV {} não existe
 {}: the freestanding PV array {} stands on {}	{}: o arranjo FV no solo {} fica sobre {}
 {}: the freestanding PV arrays {} and {} stand on each other	{}: os arranjos FV no solo {} e {} se sobrepõem

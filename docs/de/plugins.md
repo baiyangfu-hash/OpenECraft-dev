@@ -759,6 +759,9 @@ Anschlüsse von Benutzersymbolen können `internal: true` für Anschlussknoten v
 setzen. Sie nehmen weiterhin an lokalen Brücken teil, erscheinen aber nicht als
 physische Endpunkte des Betriebsmittels. Ein Leiter, der durch einen internen Anschluss
 läuft, verbindet sich mit ihm; andere Anschlüsse brauchen dort ein Leiterende.
+`find_shorts` nennt die Leitungen, Symbole und Brücken, die Potenziale verbinden, deren
+Kurzschluss die Prüfung meldet; `together` sagt, dass alle davon entfallen müssen, um die
+Potenziale zu trennen.
 `list_nets` gibt die native Zugehörigkeit nach Symbol-ID und nullbasiertem
 Anschlussindex aus; sein Array `pins` enthält physische Endpunkte von Betriebsmitteln.
 Das zusätzliche Array `connection_points` enthält Verbindungsknoten und interne
@@ -813,6 +816,9 @@ Verbindungspunkte und Prüfungen offener Enden verwenden dieselben Regeln.
 `device_box_roles` fügt Geräteboxen `SymbolInst.box_role` hinzu: `extension` fügt dem
 Betriebsmittel des Kennzeichens der Box Anschlusspunkte hinzu, `view` zeigt Anschlusspunkte, die es schon hat, und verbindet sie über
 Seiten hinweg nach Betriebsmittel und Bezeichnung; der Standard `device` wird in der Datei ausgelassen.
+`device_box_outline` fügt Geräteboxen `SymbolInst.outline` (Ecken `{"x", "y"}` relativ zu `pos`, vor der
+Drehung; leer bei einem Rechteck, sonst ist `size` die Ausdehnung) und `SymbolInst.scale_texts` (ihre Texte im
+Maßstab der Seite, nur auf Schaltplanseiten) hinzu; beide werden bei ihrem Standard in der Datei ausgelassen.
 Eine Instanz eines Unterbrechungspunkts kann `function.connection_scope` in ihren
 `values` speichern. Punkte verbinden und querverweisen nur andere mit demselben
 Geltungsbereich und derselben Beschriftung; ein leerer Geltungsbereich behält das
@@ -1125,6 +1131,17 @@ seiner Hauptzeile fehlen, als ihre Zubehörzeilen hinzu, außer die Einstellung
 `add_accessories` fügt die hinzu, die einem Gerät noch fehlen; die Prüfung
 `required_accessories` meldet einen Artikel ohne eines davon. `replace_part` und
 `replace_device_part` fügen die des neuen Artikels ebenso hinzu.
+
+`place_part` und `assign_part` fügen das erforderliche Zubehör eines Artikels hinzu, den das Gerät
+noch nicht hatte, und geben das hinzugefügte als `accessories` und das noch wählbare als
+`offered_accessories` aus (ebenso `select_part`). Eine gemeinsame Zubehörliste ist ein
+Artikeldatensatz mit `accessory_list` (`choice`: eines ihrer Zubehörteile muss gewählt werden, wenn
+die Liste erforderlich ist, `complete`: alle kommen mit dem Artikel): Ihre `number` ist der Schlüssel,
+auf den `accessories` und `required_accessories` der Artikel verweisen, ihre `description` der Name,
+ihre `components` das Zubehör mit den Mengen. `list_accessory_lists` gibt die Listen aus,
+`set_accessory_list` legt eine an oder ändert sie, `set_part_accessory` und `remove_part_accessory`
+bearbeiten das Zubehör eines Projektartikels, und `add_accessory` mit dem Schlüssel einer Liste fügt
+ihr gesamtes Zubehör hinzu.
 
 Eine Funktion behält die Funktionsschablone, mit der sie gepaart wurde: `template` ihres
 Symbols, die Nummer der Schablone unter den Schablonen der Artikel des Geräts (ab 1; 0 oder
@@ -1647,7 +1664,7 @@ Der Befehl `edit_routing_path` (Plugin `routing`; `enclosure`, `id` und wahlweis
 
 Die Befehle `add_route_rule` (Plugin `routing`; `wire` als `from|to`, `through` und `avoid` mit IDs von Kabelkanälen und Verlegewegen, wahlweise `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) und `remove_route_rule` (`id`) ändern die geordnete Liste der Verlegeregeln, je ein Rückgängig-Schritt; `list_route_rules` gibt die Regeln mit ihren Schritten und Problemen (Roadmap 2.27). Die erste Regel hat den höchsten Vorrang. Die Prüfung `route_rules` meldet jeden übersprungenen Schritt. `route_rules` ist ein neues Feld des Layouts in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Statt `wire` hat eine allgemeine Regel `potential` (ein Name), `class` (`power`, `control` oder `signal`) oder `all` (`cables` oder `wires`), genau eines davon; `list_route_rules` gibt denselben Schlüssel zurück, und in der Projektdatei steht `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` oder `"Wires"` in `applies_to`. Seit dem Format 2026.12.24 steht in der Liste auch, wie ein Weg von Hand verlegt ist: eine Regel mit dem Ziel `{"Route": "<route>"}` (als das `{"Wire": …}` weiterhin gelesen wird), deren Schritte `{"point": {…}}` und `{"beside": {"route": …, "from": {…}, "to": {…}}}` sind. Das Feld `controls` des Layouts behält nur die Lage und die abgesetzten Enden eines Wegs; seine älteren `points`, `slant_end` und `follow` werden gelesen und zu solchen Regeln. Die Befehle für Wege behalten Namen, Parameter und Antworten; `list_route_rules` gibt diese Regeln unter dem Schlüssel `route`, und `edit_route_rule` lehnt sie ab. Eine solche Regel kann mehrere Schritte `beside` haben, in ihrer Reihenfolge: Die Verlegung verläuft neben jeder zwischen deren `from` und `to`, und die automatische Verlegung legt den Weg zwischen zweien; `follow_route` nimmt `stretch` (ab 1) für einen weiteren und gibt die Verlegungen, denen sie weiter folgt, unter `further` zurück. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
-Die Befehle `add_door_crossing` (Plugin `routing`; `enclosure`, `y` und wahlweise `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` und was sich ändert) und `remove_door_crossing` (`enclosure`, `id`) ändern die Übergänge der Türflügel, je ein Rückgängig-Schritt; `list_door_crossings` gibt sie mit ihren Problemen, die auch die Prüfung `door_crossings` meldet (Roadmap 2.27). Sie werden nur gespeichert: Noch wird nichts durch sie verlegt. `leaf` zählt in den Befehlen ab 1. `door_crossings` ist ein neues Feld eines Schranks in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird); dort zählt `leaf` ab 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
+Die Befehle `add_door_crossing` (Plugin `routing`; `enclosure`, `y` und wahlweise `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` und was sich ändert) und `remove_door_crossing` (`enclosure`, `id`) ändern die Übergänge der Türflügel, je ein Rückgängig-Schritt; `list_door_crossings` gibt sie mit ihren Problemen, die auch die Prüfung `door_crossings` meldet (Roadmap 2.27). Drähte, Kabel und die berechnete Länge der Schläuche gehen durch sie: zuerst durch einen für ihre Art oder Klasse, dann durch den nächsten. `leaf` zählt in den Befehlen ab 1. `door_crossings` ist ein neues Feld eines Schranks in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird); dort zählt `leaf` ab 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
 Der Befehl `field_edit_segment` (Plugin `field`; `segment` und wahlweise `a`, `b`, `kind`, `width`, `height`, `classes`, `divider`, `reserve`, `part`, `length`, `bend_radius`, `closed`, `name`) ändert einen Abschnitt des Trassennetzes der Anlage in einem Rückgängig-Schritt (Roadmap 2.27); was nicht angegeben ist, bleibt, leere `classes` erlauben alle. In einem Abschnitt mit `closed` wird kein Kabel verlegt; auch `field_add_segment` nimmt `closed`, und `field_plan` zeigt es. `closed` ist ein neues Feld eines Abschnitts in der Projektdatei, weggelassen, wenn es nicht gesetzt ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird). Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 

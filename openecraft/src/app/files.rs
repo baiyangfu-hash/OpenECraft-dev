@@ -946,6 +946,9 @@ impl App {
                     }
                 }
                 Ok(Done::Reorganized(done)) => self.reorganized(ctx, done),
+                Ok(Done::Referenced { of, found }) => self.referenced_found(of, found),
+                Ok(Done::Collected { of, files, failed }) => self.files_collected(ctx, &of, files, &failed),
+                Ok(Done::Opened { name, result }) => self.collected_opened(ctx, &name, result),
                 Err(err) => self.notify_error(ctx, tr_fmt!("{} stopped with an error: {}", job.label, err)),
             }
         }
@@ -1755,7 +1758,7 @@ impl App {
         let AfterReading::Loaded { handle, bytes, new_window, target } = then else { return };
         let loaded_name = name;
         match result {
-            Ok(io::Opened { project: prj, conversion: conv, archive: is_archive, tracked, changed }) => {
+            Ok(io::Opened { project: prj, conversion: conv, archive: is_archive, tracked, changed, notes }) => {
                 let merged = io::changed_note(&prj, &changed);
                 let format = conv.from;
                 let keep = match handle {
@@ -1786,8 +1789,8 @@ impl App {
                             app.web_target = Some(io::WebTarget::File { handle, archive: is_archive, format });
                         }
                     }
-                    if let Some(merged) = merged {
-                        app.notify_warning(ctx, merged);
+                    for note in merged.into_iter().chain(notes) {
+                        app.notify_warning(ctx, note);
                     }
                 });
                 let note = Some(tr_fmt!("Opened {}", io::short_name(&loaded_name)));

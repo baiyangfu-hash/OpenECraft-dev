@@ -742,6 +742,8 @@ already has gets a new id. `set_accept_properties_from_macros` (`value`: `ask`,
 User symbol pins may set `internal: true` for jumper attachment nodes. They still
 participate in local bridges but do not appear as physical device endpoints. A wire
 passing through an internal pin connects to it; other pins need a wire end there.
+`find_shorts` names the wires, symbols and jumpers that join potentials the check reports
+as a short circuit; `together` says that all of them have to go to part the potentials.
 `list_nets` exposes native membership by symbol ID and zero-based pin index;
 its `pins` array contains physical device endpoints. The additional
 `connection_points` array includes junction and internal bridge attachment points
@@ -787,6 +789,9 @@ contacts. Junction dots and open-end checks use the same rules.
 `device_box_roles` adds `SymbolInst.box_role` to device boxes: `extension` adds connection points to
 the device of the box's tag, `view` shows connection points it already has and connects them across
 pages by device and designation; the default `device` is left out of the file.
+`device_box_outline` adds `SymbolInst.outline` (corners `{"x", "y"}` relative to `pos`, before the
+rotation; empty for a rectangle, else `size` is the extent) and `SymbolInst.scale_texts` (its texts in the
+scale of the page, on schematic pages only) to device boxes; both are left out of the file at their default.
 An interruption instance can store `function.connection_scope` in its `values`.
 Points connect and cross-reference only others with the same scope and label;
 an empty scope retains the existing project-wide behavior. The label stays the
@@ -1075,6 +1080,16 @@ accessory rows of it, unless the setting `project.skip_required_accessories` is 
 lists them as `accessories`; `add_accessories` adds those a device still lacks; the check
 `required_accessories` reports a part without one. `replace_part` and `replace_device_part`
 add those of the new part in the same way.
+
+`place_part` and `assign_part` add the required accessories of a part the device did not have, and
+list the ones added in `accessories` and those still to choose in `offered_accessories` (so does
+`select_part`). A shared accessory list is a part record with `accessory_list` (`choice`: one of its
+accessories has to be chosen when the list is required, `complete`: all of them come with the part):
+its `number` is the key the `accessories` and `required_accessories` of parts refer to, its
+`description` the name, its `components` the accessories with their quantities. `list_accessory_lists`
+gives the lists, `set_accessory_list` makes or changes one, `set_part_accessory` and
+`remove_part_accessory` edit the accessories of a project part, and `add_accessory` with the key of a
+list adds all its accessories.
 
 A function keeps the function template it was paired with: `template` of its symbol, the
 template's number among the templates of the device's parts (from 1; 0 or missing is none).
@@ -1546,7 +1561,7 @@ The command `edit_routing_path` (plugin `routing`; `enclosure`, `id`, and option
 
 The commands `add_route_rule` (plugin `routing`; `wire` as `from|to`, `through` and `avoid` with IDs of cable ducts and routing paths, optionally `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) and `remove_route_rule` (`id`) change the ordered list of routing rules, one undo step each; `list_route_rules` gives the rules with their steps and problems (roadmap 2.27). The first rule has the highest priority. The check `route_rules` reports each step that is skipped. `route_rules` is a new field of the layout in the project file, left out when empty (it needs format 2026.12.22, in which every project is written): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Instead of `wire` a general rule has `potential` (a name), `class` (`power`, `control` or `signal`) or `all` (`cables` or `wires`), exactly one of them; `list_route_rules` gives the same key back, and the project file has `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` or `"Wires"` in `applies_to`. Since format 2026.12.24 the list also holds how a route is laid by hand: a rule with the target `{"Route": "<route>"}` (which `{"Wire": …}` is still read as) whose steps are `{"point": {…}}` and `{"beside": {"route": …, "from": {…}, "to": {…}}}`. The layout field `controls` keeps only the layer and the stripped ends of a route; its older `points`, `slant_end` and `follow` are read and become such rules. The commands for routes keep their names, parameters and answers; `list_route_rules` gives these rules under the key `route`, and `edit_route_rule` refuses them. Such a rule may hold several `beside` steps, in order: the route runs beside each between its `from` and `to`, and the automatic routing lays the way between two of them; `follow_route` takes `stretch` (from 1) for a further one and answers the routes it follows further on under `further`. The additions are backwards compatible; `API_VERSION` is unchanged.
 
-The commands `add_door_crossing` (plugin `routing`; `enclosure`, `y`, and optionally `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` and what changes) and `remove_door_crossing` (`enclosure`, `id`) change the crossings of the door leaves, one undo step each; `list_door_crossings` gives them with their problems, which the check `door_crossings` reports too (roadmap 2.27). They are stored only: nothing is routed through them yet. `leaf` counts from 1 in the commands. `door_crossings` is a new field of an enclosure in the project file, left out when empty (it needs format 2026.12.22, in which every project is written), where `leaf` counts from 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. The additions are backwards compatible; `API_VERSION` is unchanged.
+The commands `add_door_crossing` (plugin `routing`; `enclosure`, `y`, and optionally `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` and what changes) and `remove_door_crossing` (`enclosure`, `id`) change the crossings of the door leaves, one undo step each; `list_door_crossings` gives them with their problems, which the check `door_crossings` reports too (roadmap 2.27). Wires, cables and the calculated length of hoses go through them: first through one for their kind or class, then the nearest. `leaf` counts from 1 in the commands. `door_crossings` is a new field of an enclosure in the project file, left out when empty (it needs format 2026.12.22, in which every project is written), where `leaf` counts from 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 The command `field_edit_segment` (plugin `field`; `segment`, and optionally `a`, `b`, `kind`, `width`, `height`, `classes`, `divider`, `reserve`, `part`, `length`, `bend_radius`, `closed`, `name`) changes a segment of the route network of the plant in one undo step (roadmap 2.27); what is not given stays, empty `classes` allow all. No cable is laid in a segment that is `closed`; `field_add_segment` takes `closed` too, and `field_plan` shows it. `closed` is a new field of a segment in the project file, left out when it is not set (it needs format 2026.12.22, in which every project is written). The additions are backwards compatible; `API_VERSION` is unchanged.
 

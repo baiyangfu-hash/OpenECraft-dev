@@ -175,6 +175,7 @@ Add user	Додати користувача
 Add view	Додати вигляд
 Added to both ends of the length for the cut length (insertion depth)	Додається до обох кінців довжини для довжини відрізання (глибина вставлення)
 Added to each cable end in the enclosure	Додається до кожного кінця кабелю в корпусі
+Added to the device with the part	Додається до пристрою разом з виробом
 Added {} to Vault	{} додано до Vault
 Additional power loss	Додаткові втрати потужності
 Address scheme	Схема адресації
@@ -814,6 +815,7 @@ Deselect	Скасувати вибір
 Designation side	Сторона позначення
 Designations separated by blanks; empty: those of the symbol	Позначення через пробіл; порожньо: позначення символу
 Destination: each end shows the connection point at the other end	Призначення: кожен кінець показує точку підключення на іншому кінці
+Device box with corners	Блок пристрою з кутами
 Device description (GSDML, ESI)	Опис пристрою (GSDML, ESI)
 Device descriptions	Описи пристроїв
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Описи пристроїв PROFINET (GSDML) і EtherCAT (ESI)
@@ -947,6 +949,7 @@ Drawn as a connection dot; the routing stays	Малюється як точка 
 Drawn form	Накреслена форма
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Малює вибрані розміщення символу в усьому проєкті іншим символом за один крок скасування, без виділення їх на сторінках
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Креслить функцію вибраного символу ще раз, наприклад на однолінійній або оглядовій сторінці: новий символ показує її дані
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Малює сторінки та 3D-вигляди за допомогою OpenGL 3 / WebGL 2, набагато швидше для великих сторінок і приміщень; вимк.: малює процесор
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Малює виділені символи, тексти, зображення та фігури поверх інших того ж виду
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Малює виділені символи, тексти, зображення та фігури під іншими того ж виду
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Відображає колодку з клемами та перемичками, кабелі з жилами або мідні шини для цеху замість таблиці; стовпці форми не використовуються
@@ -1240,6 +1243,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Графічна лінія
 Graphic rectangle	Графічний прямокутник
 Graphical form	Графічна форма
+Graphics card	Відеокарта
 Greatest distance of the conductor holders on the roof and on the walls	Найбільша відстань між тримачами провідника на даху та на стінах
 Greatest distance of the posts along a table	Найбільша відстань між стійками вздовж стола
 Greatest distance of the roof hooks along a rail	Найбільша відстань покрівельних гаків уздовж рейки
@@ -1748,6 +1752,7 @@ Names as its author	Вказує автором
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Імена: letter (літерний код), n (лічильник), page, column і row (місце розміщення пристрою), з'єднані знаком &; pad_digits(page, 2) записує сторінку 9 як 09. Без n другий пристрій у тому самому місці отримує .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Імена: letter (літерний код), n (лічильник), page, column і row (місце головної функції), з'єднані знаком &
 Navigators	Навігатори
+Nested in {}	Вкладено в {}
 Neutral exchange file…	Нейтральний файл обміну…
 New	Новий
 New barrier	Нове огородження
@@ -1990,7 +1995,6 @@ Open demo project	Відкрити демонстраційний проєкт
 Open door	Відкрити двері
 Open in a new page tab	Відкрити в новій вкладці сторінки
 Open in new window	Відкрити в новому вікні
-Open link	Відкрити посилання
 Open local recovery copy	Відкрити локальну копію відновлення
 Open or create a project first	Спочатку відкрийте або створіть проєкт
 Open project	Відкрити проєкт
@@ -2498,6 +2502,7 @@ Representation {} added to macro {}	Подання {} додано до макр
 Representation {} of macro {} replaced	Подання {} макросу {} замінено
 Requester	Ініціатор
 Required in the surroundings	Потрібно в навколишній зоні
+Required: it comes with the part	Обов'язково: додається разом з виробом
 Reservation	Резервування
 Reservations	Резервування
 Reserve per cable end	Запас на кінець кабелю
@@ -3043,6 +3048,7 @@ Test joints	Контрольні з'єднання
 Text contrast	Контраст тексту
 Text offset	Зміщення тексту
 Text size	Розмір тексту
+Texts in the page scale	Тексти в масштабі сторінки
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal пропонує лише пошук і читання виробів: відкрийте вікно порталу даних, щоб додати його вироби.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Центр вставлення знаходить символи, макроси, пристрої та нерозміщені функції; вибрані й нещодавні йдуть першими.
 The PLC runs: {} cycles of {} ms	ПЛК працює: {} циклів по {} ms
@@ -3285,7 +3291,6 @@ The sun does not rise or set on this day	Цього дня сонце не сх�
 The sun is below the horizon	Сонце під горизонтом
 The sun is seen from a seat	Сонце видно з місця
 The symbol is no longer in the library	Символу більше немає в бібліотеці
-The symbol is placed in the project	Символ використовується в проєкті
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Система не повідомляє, де розташовані вікна: скопіюйте сторінку через її контекстне меню › Копіювати до проєкту.
 The tables the plugins show of the open project, up to date after every change	Таблиці, які плагіни показують для відкритого проєкту, актуальні після кожної зміни
 The target languages changed meanwhile	Цільові мови тим часом змінилися
@@ -3516,6 +3521,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Чи починаються стовпці заново на кожній сторінці, чи продовжуються сторінками проєкту або тієї самої структури
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Поки інструмент чекає на точку: введіть її в мм як x y від базової точки, @dx dy або @довжина<кут від останньої точки чи !x y на сторінці; діє як клацання
 Who created the project on the project server and when; not the drawing author below	Хто і коли створив проєкт на сервері проєктів; це не автор креслення нижче
+Whole accessory list: {}	Увесь список приладдя: {}
 Whole building	Уся будівля
 Whole line-up	Увесь ряд
 Whole words	Цілі слова
