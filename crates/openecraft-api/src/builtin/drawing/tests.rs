@@ -1388,13 +1388,13 @@ fn a_section_is_moved_to_another_page_with_its_connections() {
         list.as_array().unwrap().iter().filter(|c| c["from"]["symbol"] != c["to"]["symbol"]).count()
     };
     assert_eq!(net(&mut s), 1);
-    let r = run(&mut s, "move_section", json!({ "page": "1", "ids": [coil], "to_page": "2", "x": 60, "y": 60 })).unwrap();
+    let r = run(&mut s, "move_circuit_section", json!({ "page": "1", "ids": [coil], "to_page": "2", "x": 60, "y": 60 })).unwrap();
     assert_eq!(r["interruption_points"], json!(["1"]));
     let on = |s: &Session, page: &str| s.project().unwrap().pages.iter().find(|p| p.name == page).unwrap().symbols.iter().map(|x| x.sym.clone()).collect::<BTreeSet<_>>();
     assert_eq!((on(&s, "1"), on(&s, "2")), (["intr", "no"].map(String::from).into(), ["coil", "intr"].map(String::from).into()));
     assert_eq!(net(&mut s), 1, "still one connection from the contact to the coil");
-    assert!(run(&mut s, "move_section", json!({ "page": "2", "ids": [], "to_page": "1", "x": 60, "y": 60 })).is_err());
-    assert!(run(&mut s, "move_section", json!({ "page": "2", "ids": [1], "to_page": "2", "x": 60, "y": 60 })).is_err());
+    assert!(run(&mut s, "move_circuit_section", json!({ "page": "2", "ids": [], "to_page": "1", "x": 60, "y": 60 })).is_err());
+    assert!(run(&mut s, "move_circuit_section", json!({ "page": "2", "ids": [1], "to_page": "2", "x": 60, "y": 60 })).is_err());
 }
 
 #[test]
@@ -3539,7 +3539,9 @@ fn an_unplaced_connection_is_adopted_by_its_drawing_and_back() {
     assert_eq!(listed(&mut s), ["W42 BU 1.5 mm² 0"]);
     // Drawn: one connection with the values, and no plan left.
     let ids: Vec<u64> = s.project().unwrap().pages[0].symbols.iter().map(|x| x.id).collect();
-    run(&mut s, "autoconnect", json!({ "page": "1", "ids": ids })).unwrap();
+    // As one step, which hands the values over.
+    let drawn = step(&s.plugins, s.project().unwrap(), "autoconnect", json!({ "page": "1", "ids": ids }), true, &[]);
+    *s.project_mut().unwrap() = drawn;
     assert_eq!(listed(&mut s), ["W42 BU 1.5 mm² 1"]);
     let pg = &s.project().unwrap().pages[0];
     assert_eq!((pg.conn_defs.len(), Some(pg.conn_defs[0].id), pg.conn_defs[0].line, pg.wires[0].color.as_str()), (1, plan["id"].as_u64(), pg.wires[0].id, "BU"));
