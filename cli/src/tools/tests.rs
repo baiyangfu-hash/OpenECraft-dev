@@ -73,8 +73,9 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // 165: `check_merged` reads the sides of the last merge from git (roadmap 3.31);
     // 166: `git_status` reads the repository of a project folder and its files on disk (roadmap 3.29);
     // 167: `branch_update` writes `branches/` of a project folder like the other branch tools (roadmap 2.39);
-    // 168 and 169: `collect_referenced_files` reads the files links name from the disk, `export_collected_file` writes one (roadmap 3.23).
-    assert!(all().count() <= 169, "the project commands are plugin commands: {}", all().count());
+    // 168 and 169: `collect_referenced_files` reads the files links name from the disk, `export_collected_file` writes one (roadmap 3.23);
+    // 170: `title_block_to_file` writes a title block and its pictures as drawing files (#1754).
+    assert!(all().count() <= 170, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]
