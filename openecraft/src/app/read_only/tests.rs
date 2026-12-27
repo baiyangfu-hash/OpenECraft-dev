@@ -490,7 +490,7 @@ fn a_branch_exchanges_no_surfaces_and_no_enclosure_part() {
 /// The accessories of a terminal strip: added, moved and removed neither with the controls of the strip nor by their steps.
 #[test]
 fn a_kept_strip_keeps_its_accessories() {
-    use crate::app::engineering::{steps::engineering_step, steps::Step, strips_pane};
+    use openecraft_panes::app::engineering::{steps::engineering_step, steps::Step, strips_pane};
     use openecraft_core::model::strip_accessories::StripAccessory;
     let mut open = engineered();
     let part = openecraft_core::parts::group_choices(&open.parts, None, "Terminals").into_iter().find(|p| !openecraft_core::strips::is_terminal_part(p)).unwrap().number.clone();

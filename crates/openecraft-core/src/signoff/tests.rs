@@ -10,6 +10,11 @@ fn agent() -> Maker<'static> {
     Maker { origin: Origin::Mcp, name: "MCP (test)", date: "2026-12-26", ..Maker::default() }
 }
 
+/// A person in the editor.
+fn person() -> Maker<'static> {
+    Maker { origin: Origin::Editor, ..Maker::default() }
+}
+
 /// What `maker` gets for the change `f` of `before`.
 fn step(before: &Project, maker: &Maker, f: impl FnOnce(&mut Project)) -> Result<Project, String> {
     change(before, maker, Way::Step, f)
@@ -830,8 +835,8 @@ fn a_program_completes_no_page_and_keeps_the_watermark() {
     let finish = |p: &mut Project| {
         complete(p, &[id], &with).unwrap();
     };
-    assert!(step(&before, &agent(), finish).unwrap_err().contains(&tr_fmt!("Complete page {} for revision {}", before.pages[1].name, "B")));
-    let done = step(&before, &Maker::default(), finish).unwrap();
+    assert!(step(&before, &agent(), finish).unwrap_err().contains("completed for a revision by a person"));
+    let done = step(&before, &person(), finish).unwrap();
     assert!(drafts(&done).is_empty());
     assert!(step(&done, &agent(), |p| p.pages[1].revision_data[0].user = "Anna".into()).is_err(), "nor changes the data");
     // It may edit the page: that makes it a draft again.
@@ -843,7 +848,7 @@ fn a_program_completes_no_page_and_keeps_the_watermark() {
     // The watermark: on by anybody, off by a person.
     let on = step(&before, &agent(), |p| p.revision_marking.drafts = true).unwrap();
     assert!(step(&on, &agent(), |p| p.revision_marking.drafts = false).is_err());
-    assert!(step(&on, &Maker::default(), |p| p.revision_marking.drafts = false).is_ok());
+    assert!(step(&on, &person(), |p| p.revision_marking.drafts = false).is_ok());
 }
 
 /// Roadmap F19.3: the reason for a deleted page is given by a person, and revisions are merged by one.
@@ -856,10 +861,10 @@ fn a_program_neither_explains_deleted_pages_nor_merges_revisions() {
     before.pages.pop();
     let explain = |p: &mut Project| deleted::explain(p, &[id], "x", "", "").unwrap();
     assert!(step(&before, &agent(), explain).is_err());
-    assert!(step(&before, &Maker::default(), explain).is_ok());
+    assert!(step(&before, &person(), explain).is_ok());
     let join = |p: &mut Project| drop(merge(p, "A", "B", "", "", "", "").unwrap());
     assert!(step(&before, &agent(), join).is_err());
-    assert_eq!(step(&before, &Maker::default(), join).unwrap().revisions.len(), 1);
+    assert_eq!(step(&before, &person(), join).unwrap().revisions.len(), 1);
 }
 
 /// The demo with two wired wires, the first found correct by Anna; `person`: only a person checks.
@@ -887,7 +892,7 @@ fn a_program_checks_wires_under_its_own_name() {
     // The verdict of a person replaced, or only given another name: that of the program.
     let after = step(&prj, &agent(), |p| set_check(p, &wires[0], Some(Verdict::Correct), "Kim", "", "").unwrap()).unwrap();
     assert_eq!(verdict_of(&after, &wires[0]).unwrap().by, "MCP (test)");
-    let after = step(&prj, &Maker::default(), |p| set_check(p, &wires[1], Some(Verdict::Correct), "Kim", "2026-12-27", "").unwrap()).unwrap();
+    let after = step(&prj, &person(), |p| set_check(p, &wires[1], Some(Verdict::Correct), "Kim", "2026-12-27", "").unwrap()).unwrap();
     assert_eq!(verdict_of(&after, &wires[1]).unwrap().by, "Kim", "a person in the editor");
 }
 
@@ -908,16 +913,16 @@ fn the_check_of_the_wiring_can_be_left_to_a_person() {
     let tag = wires[0].from.split(':').next().unwrap().to_string();
     let after = step(&prj, &agent(), |p| crate::ops::rename_device(p, &tag, "-K77")).unwrap();
     assert_eq!(after.wiring_marks[0].check.as_ref().unwrap().by, "Anna");
-    let after = step(&prj, &Maker::default(), |p| set_check(p, &wires[1], Some(Verdict::Correct), "Kim", "", "").unwrap()).unwrap();
+    let after = step(&prj, &person(), |p| set_check(p, &wires[1], Some(Verdict::Correct), "Kim", "", "").unwrap()).unwrap();
     assert_eq!(verdict_of(&after, &wires[1]).unwrap().by, "Kim");
 }
 
 #[test]
 fn only_a_person_says_who_checks_the_wiring() {
-    for person in [false, true] {
-        let (prj, _) = wired(person);
-        let change = |p: &mut Project| p.check_settings.person_checks_wiring = !person;
+    for alone in [false, true] {
+        let (prj, _) = wired(alone);
+        let change = |p: &mut Project| p.check_settings.person_checks_wiring = !alone;
         assert!(step(&prj, &agent(), change).is_err());
-        step(&prj, &Maker::default(), change).unwrap();
+        step(&prj, &person(), change).unwrap();
     }
 }
