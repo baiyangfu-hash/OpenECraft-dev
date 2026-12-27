@@ -4489,3 +4489,36 @@ fn a_minus_typed_over_the_page_opens_the_field() {
     frame(&mut ed, &ctx, &mut prj, 0, vec![text("-")]);
     assert_eq!(ed.dynamic.typing.as_deref(), Some("-"));
 }
+
+#[test]
+fn the_corner_tool_draws_a_device_box_of_any_shape() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::DeviceBoxOutline);
+    assert!(ed.hint().contains("corners of the device box"), "{}", ed.hint());
+    for q in [p(40.0, 40.0), p(120.0, 40.0), p(120.0, 80.0), p(80.0, 80.0), p(80.0, 120.0), p(40.0, 120.0), p(40.0, 40.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    let b = prj.pages[0].symbols[0].clone();
+    assert_eq!((b.sym.as_str(), b.tag.as_str(), b.outline.len()), ("devbox", "-A1", 6));
+    assert_eq!(ed.selection, BTreeSet::from([b.id]));
+    assert!(out.open_properties);
+    // Two corners are no box: nothing is added and the reason is told.
+    for q in [p(200.0, 40.0), p(240.0, 40.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert_eq!(prj.pages[0].symbols.len(), 1);
+    assert!(out.message.unwrap().contains("at least 3 corners"));
+    // It is picked at its outline, not at an edge of its extent.
+    ed.set_tool(Tool::Select);
+    assert_eq!(ed.hit(&prj, 0, p(80.0, 100.0)), Some(b.id));
+    assert_eq!(ed.hit(&prj, 0, p(120.0, 104.0)), None);
+    // Its corner grip moves that corner.
+    click(&mut ed, &ctx, &mut prj, 0, p(80.0, 100.0));
+    drag(&mut ed, &ctx, &mut prj, 0, p(80.0, 80.0), p(60.0, 60.0));
+    assert_eq!(openecraft_core::device_boxes::corners(&prj, &prj.pages[0].symbols[0]).unwrap()[3], p(60.0, 60.0));
+}

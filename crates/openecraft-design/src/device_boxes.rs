@@ -1,6 +1,6 @@
 //! Freely drawn device boxes (in the spirit of EPLAN's device boxes) and the device
 //! connection points placed on them. A box is a symbol [`DEVICE_BOX`] whose outline is
-//! [`SymbolInst::size`]; a connection point is a symbol with [`Func::Connection`] and
+//! [`SymbolInst::size`], or [`SymbolInst::outline`] for one that is no rectangle; a connection point is a symbol with [`Func::Connection`] and
 //! one connection point. A point belongs to the device of its tag: placed on a box it
 //! takes the box's tag, and the points of a box (its device, on its outline or inside)
 //! move, turn, copy and delete with it. Different points are different connections.
@@ -12,6 +12,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use crate::geom::{dist_to_segment, p, P, R, GRID};
+use crate::model::region::{self, Fault};
 use crate::model::{DeviceBoxRole, Page, Project, SymbolInst};
 use crate::ops;
 use crate::symbols::{Func, DEVICE_BOX, DEVICE_POINT};
@@ -29,15 +30,34 @@ pub fn is_point(prj: &Project, s: &SymbolInst) -> bool {
     s.sym == DEVICE_POINT || prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Connection)
 }
 
-/// Outline of a box on its page.
+/// The extent of a box on its page: its outline, unless it has corners of its own ([`corners`]).
 pub fn rect(prj: &Project, s: &SymbolInst) -> Option<R> {
     prj.symbol(&s.sym).map(|d| s.bounds(&d))
 }
 
-/// Does `q` lie on the outline of `r` (within `tol`)?
-pub fn outline_hit(r: R, q: P, tol: f32) -> bool {
-    let c = [r.min, p(r.max.x, r.min.y), r.max, p(r.min.x, r.max.y)];
-    (0..4).any(|i| dist_to_segment(q, c[i], c[(i + 1) % 4]) <= tol)
+/// The corners of the outline of a box on its page, in drawing order.
+pub fn corners(prj: &Project, s: &SymbolInst) -> Option<Vec<P>> {
+    s.page_outline().or_else(|| rect(prj, s).map(rectangle))
+}
+
+/// The corners of `r`, clockwise from the top left one.
+fn rectangle(r: R) -> Vec<P> {
+    vec![r.min, p(r.max.x, r.min.y), r.max, p(r.min.x, r.max.y)]
+}
+
+/// The edges of a closed outline.
+fn edges(outline: &[P]) -> impl Iterator<Item = (P, P)> + '_ {
+    (0..outline.len()).map(|i| (outline[i], outline[(i + 1) % outline.len()]))
+}
+
+/// Does `q` lie on the outline (within `tol`)?
+pub fn outline_hit(outline: &[P], q: P, tol: f32) -> bool {
+    edges(outline).any(|(a, b)| dist_to_segment(q, a, b) <= tol)
+}
+
+/// Does `q` lie on the outline of the box `s` or inside it?
+pub fn holds(prj: &Project, s: &SymbolInst, q: P) -> bool {
+    rect(prj, s).is_some_and(|r| r.expand(TOUCH).contains(q)) && s.page_outline().is_none_or(|o| region::contains(&o, q))
 }
 
 /// The box at `q` (on its outline or inside); the smallest one where boxes nest.
@@ -45,7 +65,8 @@ pub fn box_at<'a>(prj: &Project, page: &'a Page, q: P) -> Option<&'a SymbolInst>
     page.symbols
         .iter()
         .filter(|s| is_box(s))
-        .filter_map(|s| rect(prj, s).filter(|r| r.expand(TOUCH).contains(q)).map(|r| (r.width() * r.height(), s)))
+        .filter(|s| holds(prj, s, q))
+        .filter_map(|s| corners(prj, s).map(|o| (region::area(&o), s)))
         .min_by(|a, b| a.0.total_cmp(&b.0))
         .map(|(_, s)| s)
 }
@@ -54,11 +75,10 @@ pub fn box_at<'a>(prj: &Project, page: &'a Page, q: P) -> Option<&'a SymbolInst>
 /// page that lie on its outline or inside.
 pub fn points_of(prj: &Project, page: &Page, box_id: u64) -> Vec<u64> {
     let Some(b) = page.symbols.iter().find(|s| s.id == box_id && is_box(s)) else { return Vec::new() };
-    let Some(r) = rect(prj, b) else { return Vec::new() };
     if b.tag.is_empty() {
         return Vec::new();
     }
-    page.symbols.iter().filter(|s| s.tag == b.tag && is_point(prj, s) && r.expand(TOUCH).contains(s.pos)).map(|s| s.id).collect()
+    page.symbols.iter().filter(|s| s.tag == b.tag && is_point(prj, s) && holds(prj, b, s.pos)).map(|s| s.id).collect()
 }
 
 /// The selection with the connection points of the boxes in it (move, turn, copy and
@@ -76,32 +96,28 @@ pub fn with_points(prj: &Project, page_i: usize, sel: &BTreeSet<u64>) -> BTreeSe
 /// the box shows it.
 pub fn on_own_box(prj: &Project, page: &Page, s: &SymbolInst) -> bool {
     !s.tag.is_empty()
-        && page.symbols.iter().any(|b| is_box(b) && b.tag == s.tag && rect(prj, b).is_some_and(|r| r.expand(TOUCH).contains(s.pos)))
+        && page.symbols.iter().any(|b| is_box(b) && b.tag == s.tag && holds(prj, b, s.pos))
 }
 
-/// Outlines of the pin views on a page with the tags of their devices.
-pub fn view_outlines<'a>(prj: &Project, page: &'a Page) -> Vec<(&'a str, R)> {
-    page.symbols
-        .iter()
-        .filter(|s| is_box(s) && s.box_role == DeviceBoxRole::View && !s.tag.is_empty())
-        .filter_map(|s| rect(prj, s).map(|r| (s.tag.as_str(), r.expand(TOUCH))))
-        .collect()
+/// The pin views on a page.
+fn views(page: &Page) -> Vec<&SymbolInst> {
+    page.symbols.iter().filter(|s| is_box(s) && s.box_role == DeviceBoxRole::View && !s.tag.is_empty()).collect()
 }
 
-fn on_view(views: &[(&str, R)], s: &SymbolInst) -> bool {
-    views.iter().any(|(tag, r)| *tag == s.tag && r.contains(s.pos))
+fn on_view(prj: &Project, views: &[&SymbolInst], s: &SymbolInst) -> bool {
+    views.iter().any(|b| b.tag == s.tag && holds(prj, b, s.pos))
 }
 
 /// Is the connection point on a pin view of its device?
 pub fn is_view_point(prj: &Project, page: &Page, s: &SymbolInst) -> bool {
-    is_point(prj, s) && on_view(&view_outlines(prj, page), s)
+    is_point(prj, s) && on_view(prj, &views(page), s)
 }
 
 /// Does the symbol continue a device placed elsewhere: a box with a role, or a
 /// connection point on one?
 pub fn continues_device(prj: &Project, page: &Page, s: &SymbolInst) -> bool {
     !s.box_role.is_device()
-        || (is_point(prj, s) && page.symbols.iter().any(|b| is_box(b) && !b.box_role.is_device() && b.tag == s.tag && rect(prj, b).is_some_and(|r| r.expand(TOUCH).contains(s.pos))))
+        || (is_point(prj, s) && page.symbols.iter().any(|b| is_box(b) && !b.box_role.is_device() && b.tag == s.tag && holds(prj, b, s.pos)))
 }
 
 /// Do the designations of this function name connection points of its device?
@@ -114,8 +130,8 @@ pub fn names_device_pins(func: Func) -> bool {
 pub fn device_pins(prj: &Project, tag: &str) -> Vec<String> {
     let mut pins: Vec<String> = Vec::new();
     for page in prj.pages.iter().filter(|pg| prj.analysed(pg)) {
-        let views = view_outlines(prj, page);
-        for s in page.symbols.iter().filter(|s| s.tag == tag && !(is_point(prj, s) && on_view(&views, s))) {
+        let views = views(page);
+        for s in page.symbols.iter().filter(|s| s.tag == tag && !(is_point(prj, s) && on_view(prj, &views, s))) {
             if !prj.symbol(&s.sym).is_some_and(|d| names_device_pins(s.func(&d))) {
                 continue;
             }
@@ -146,8 +162,8 @@ pub fn increment(designation: &str) -> Option<String> {
 pub fn next_designation(prj: &Project, tag: &str) -> String {
     let mut best: Option<(u64, String)> = None;
     for page in &prj.pages {
-        let views = view_outlines(prj, page);
-        for s in page.symbols.iter().filter(|s| s.tag == tag && is_point(prj, s) && !on_view(&views, s)) {
+        let views = views(page);
+        for s in page.symbols.iter().filter(|s| s.tag == tag && is_point(prj, s) && !on_view(prj, &views, s)) {
             let Some(d) = s.pins.first() else { continue };
             let digits = d.chars().rev().take_while(char::is_ascii_digit).count();
             let Ok(n) = d[d.len() - digits..].parse::<u64>() else { continue };
@@ -178,23 +194,25 @@ pub fn shown_pins(prj: &Project, page: &Page, box_id: u64) -> Vec<String> {
     page.symbols.iter().filter(|s| points.contains(&s.id)).filter_map(|s| s.pins.first().cloned()).collect()
 }
 
+/// The direction an edge of an outline faces, away from the inside (quarter turns clockwise from
+/// upwards); a slanted one faces up or down unless it is steeper than 45 degrees.
+fn facing(outline: &[P], (a, b): (P, P)) -> u8 {
+    let turn: f32 = edges(outline).map(|(a, b)| a.x * b.y - b.x * a.y).sum();
+    let d = (b - a) * turn.signum();
+    match (d.x.abs() >= d.y.abs(), d.x > 0.0, d.y > 0.0) {
+        (true, true, _) => 0,
+        (true, false, _) => 2,
+        (false, _, true) => 1,
+        (false, _, false) => 3,
+    }
+}
+
 /// The direction a connection point at `q` on the outline of a box leads away from it
 /// (quarter turns clockwise from upwards: top edge 0, right 1, bottom 2, left 3);
-/// None off the outline (corners count to the top and bottom edges).
+/// None off the outline (corners count to the edges that face up or down).
 pub fn direction_at(prj: &Project, page: &Page, q: P) -> Option<u8> {
-    let r = rect(prj, box_at(prj, page, q)?)?;
-    let on = |a: f32, b: f32| (a - b).abs() < TOUCH;
-    if on(q.y, r.min.y) {
-        Some(0)
-    } else if on(q.y, r.max.y) {
-        Some(2)
-    } else if on(q.x, r.max.x) {
-        Some(1)
-    } else if on(q.x, r.min.x) {
-        Some(3)
-    } else {
-        None
-    }
+    let outline = corners(prj, box_at(prj, page, q)?)?;
+    edges(&outline).filter(|(a, b)| dist_to_segment(q, *a, *b) < TOUCH).map(|e| facing(&outline, e)).min_by_key(|d| d % 2)
 }
 
 /// The tag a new connection point at `q` takes: the device of the box there.
@@ -248,8 +266,187 @@ pub fn place_point(prj: &mut Project, page_i: usize, pos: P, rot: u8, tag: &str,
     Ok(id)
 }
 
+/// Moves a connection point to `q`, the wire ends at it follow.
+fn move_point(prj: &mut Project, page_i: usize, id: u64, q: P) {
+    let symbols = prj.symbol_table();
+    let page = &mut prj.pages[page_i];
+    let Some(d) = page.symbols.iter().find(|s| s.id == id).map(|s| q - s.pos) else { return };
+    if d.x != 0.0 || d.y != 0.0 {
+        let one = BTreeSet::from([id]);
+        let attached = ops::attached_wire_ends(&symbols, page, &one);
+        ops::translate(page, &one, &attached, d);
+    }
+}
+
+/// Draws a box with the outline `outline` (its corners, on the grid) as a new device, as
+/// [`add_box`] does. Refuses an outline that crosses itself or holds no area.
+pub fn add_outline_box(prj: &mut Project, page_i: usize, outline: &[P], tag: &str, function_text: &str) -> Result<u64, String> {
+    let r = extent(&checked(outline)?);
+    let id = add_box(prj, page_i, r.min, r.max, tag, function_text)?;
+    // Points of the device that are there already stay.
+    reshape(prj, page_i, id, &Shape { corners: rectangle(r), points: Vec::new() }, outline)?;
+    Ok(id)
+}
+
+/// The corners `outline` on the grid as the outline of a box: not crossing itself, with an area.
+fn checked(outline: &[P]) -> Result<Vec<P>, String> {
+    let mut corners: Vec<P> = outline.iter().map(|q| q.snap(GRID)).collect();
+    corners.dedup_by(|a, b| a.same(*b));
+    let corners = region::without_closing_corner(corners);
+    region::check_polygon(&corners).map_err(|fault| match fault {
+        Fault::Crosses => tr("The outline of the device box crosses itself").to_string(),
+        Fault::TooFewCorners | Fault::NoArea => tr("A device box needs at least 3 corners on the grid (4 mm) that enclose an area").to_string(),
+        Fault::TooManyCorners => tr_fmt!("A device box has at most {} corners", region::MAX_CORNERS),
+        Fault::NotFinite | Fault::TooFar => tr("A corner of the device box lies too far from the page").to_string(),
+    })?;
+    Ok(corners)
+}
+
+/// Why `outline` is no outline of a device box.
+pub fn check_outline(outline: &[P]) -> Result<(), String> {
+    checked(outline).map(|_| ())
+}
+
+fn extent(outline: &[P]) -> R {
+    let mut r = R::nothing();
+    outline.iter().for_each(|q| r.extend(*q));
+    r
+}
+
+/// The outline of a box and the places of its connection points, as they were before its corners move.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Shape {
+    pub corners: Vec<P>,
+    points: Vec<(u64, P)>,
+}
+
+impl Shape {
+    pub fn of(prj: &Project, page: &Page, box_id: u64) -> Result<Shape, String> {
+        let b = page.symbols.iter().find(|s| s.id == box_id && is_box(s)).ok_or_else(|| tr("No device box with this id on the page").to_string())?;
+        let ids = points_of(prj, page, box_id);
+        Ok(Shape { corners: corners(prj, b).ok_or("devbox")?, points: page.symbols.iter().filter(|s| ids.contains(&s.id)).map(|s| (s.id, s.pos)).collect() })
+    }
+}
+
+/// Gives a box the outline `outline` (its corners, on the grid). With as many corners as before
+/// the connection points follow the edge they are on ([`reshape`]), else they stay where they are.
+pub fn set_outline(prj: &mut Project, page_i: usize, box_id: u64, outline: &[P]) -> Result<(), String> {
+    let from = Shape::of(prj, &prj.pages[page_i], box_id)?;
+    let to = checked(outline)?;
+    // The same corners in another order are other edges.
+    let same_edges = to.len() == from.corners.len() && to.iter().zip(&from.corners).any(|(a, b)| a.same(*b));
+    let from = if same_edges { from } else { Shape { points: Vec::new(), ..from } };
+    reshape(prj, page_i, box_id, &from, &to)
+}
+
+/// Moves the corners of a box from `from` to `to` (as many, on the grid). A connection point on an
+/// edge that moves goes to the nearest free point of the grid on it, one on a corner with the
+/// corner, their wires follow. Where the edge has no such point it stays where it was: off the
+/// outline it still belongs to its device and shows the tag of it.
+pub fn reshape(prj: &mut Project, page_i: usize, box_id: u64, from: &Shape, to: &[P]) -> Result<(), String> {
+    let to = checked(to)?;
+    let old: Vec<(P, P)> = edges(&from.corners).collect();
+    let new: Vec<(P, P)> = edges(&to).collect();
+    let edge_of = |q: P| old.iter().position(|(a, b)| dist_to_segment(q, *a, *b) < TOUCH).filter(|_| new.len() == old.len());
+    let mut taken: Vec<P> = from.points.iter().filter(|(_, q)| edge_of(*q).is_none_or(|i| old[i] == new[i])).map(|(_, q)| *q).collect();
+    for &(id, q) in &from.points {
+        let at = match edge_of(q) {
+            Some(i) if old[i].0.same(q) => new[i].0,
+            Some(i) if old[i].1.same(q) => new[i].1,
+            Some(i) if old[i] != new[i] => {
+                let near = grid_points(new[i]).into_iter().filter(|g| !taken.iter().any(|t| t.same(*g))).min_by(|a, b| a.dist(q).total_cmp(&b.dist(q))).unwrap_or(q);
+                taken.push(near);
+                near
+            }
+            _ => q,
+        };
+        move_point(prj, page_i, id, at);
+    }
+    let r = extent(&to);
+    if let Some(b) = prj.pages[page_i].symbols.iter_mut().find(|s| s.id == box_id) {
+        b.pos = r.min;
+        b.rot = 0;
+        b.mirror = false;
+        b.size = Some(r.max - r.min);
+        // Four corners of a rectangle are one, in whatever order they were drawn.
+        let is_rect = to.len() == 4 && edges(&to).all(|(a, b)| a.x == b.x || a.y == b.y);
+        b.outline = if is_rect { Vec::new() } else { to.iter().map(|q| *q - r.min).collect() };
+    }
+    ops::cleanup_wires(&mut prj.pages[page_i]);
+    Ok(())
+}
+
+/// Splits the tag of a connection point as it is entered, `-A1:L`, into the device tag and the
+/// designation (empty without one). A device whose tag holds a colon (`exists`: older files) is
+/// known first, else the first colon ends the tag.
+pub fn split_point(entered: &str, exists: impl Fn(&str) -> bool) -> (&str, &str) {
+    let entered = entered.trim();
+    if exists(entered) {
+        return (entered, "");
+    }
+    let at = entered.rmatch_indices(':').map(|(i, _)| i).find(|i| exists(&entered[..*i])).or_else(|| entered.find(':'));
+    at.map_or((entered, ""), |i| (entered[..i].trim_end(), entered[i + 1..].trim()))
+}
+
+/// The device tag and the designation of a designation entered with its device (`-A1:L`); None
+/// for a designation alone (`L`, `+24V`, `X1:3`).
+pub fn entered_point(prj: &Project, page_i: usize, at: P, entered: &str) -> Option<(String, String)> {
+    let here = crate::structure::scope(&prj.pages[page_i], at);
+    let tags = prj.all_tags();
+    let (tag, designation) = split_point(entered, |t| tags.contains(&here.complete(t)));
+    let names_device = tag.starts_with(['-', '=', '+', '#']) && !crate::structure::Dt::parse(tag).name.is_empty();
+    (names_device && !designation.is_empty()).then(|| (here.complete(tag), designation.to_string()))
+}
+
+/// The smallest other box with a tag the box lies in.
+pub fn outer_box<'a>(prj: &Project, page: &'a Page, box_id: u64) -> Option<&'a SymbolInst> {
+    let inner = corners(prj, page.symbols.iter().find(|s| s.id == box_id && is_box(s))?)?;
+    let size = region::area(&inner);
+    page.symbols
+        .iter()
+        .filter(|b| b.id != box_id && is_box(b) && !b.tag.is_empty())
+        .filter_map(|b| corners(prj, b).map(|o| (region::area(&o), o, b)))
+        .filter(|(area, o, _)| *area > size && region::encloses(o, &inner))
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, _, b)| b)
+}
+
+/// Is the tag `tag` nested in the device `outer` (`-A1-X1` in `-A1`)?
+pub fn nested_in(tag: &str, outer: &str) -> bool {
+    tag.strip_prefix(outer).is_some_and(|rest| rest.starts_with('-'))
+}
+
+/// Puts the tag of the box around a box before its own (`-X1` in `-A1`: `-A1-X1`), or takes it
+/// away again. The device is renamed everywhere, and the devices nested in it with it.
+pub fn nest(prj: &mut Project, page_i: usize, box_id: u64, nested: bool) -> Result<(), String> {
+    let page = &prj.pages[page_i];
+    let Some(b) = page.symbols.iter().find(|s| s.id == box_id && is_box(s)) else { return Err(tr("No device box with this id on the page").into()) };
+    if !b.box_role.is_device() || b.tag.is_empty() {
+        return Err(tr("Only a device box that is a device of its own has a tag to nest").into());
+    }
+    let name = crate::structure::Dt::parse(&b.tag).name;
+    let old = b.tag.clone();
+    let new = if nested {
+        let outer = outer_box(prj, page, box_id).ok_or_else(|| tr("The device box lies in no other device box").to_string())?;
+        format!("{}{name}", outer.tag)
+    } else {
+        crate::structure::scope(page, b.pos).complete(&name)
+    };
+    if new == old {
+        return Ok(());
+    }
+    let mut renames = vec![(old.clone(), new.clone())];
+    renames.extend(prj.all_tags().into_iter().filter(|t| nested_in(t, &old)).map(|t| (t.clone(), format!("{new}{}", &t[old.len()..]))));
+    if let Some(problem) = renames.iter().find_map(|(old, new)| ops::rename_problem_typed(prj, old, new)) {
+        return Err(problem);
+    }
+    renames.iter().for_each(|(old, new)| ops::rename_device(prj, old, new));
+    Ok(())
+}
+
 /// Gives a box the outline `to` (corners on the grid). Connection points on an edge
-/// that moves go with it, their wires follow; points inside stay.
+/// that moves go with it, their wires follow; points inside stay. A box with corners of its own
+/// is stretched to `to`.
 pub fn resize(prj: &mut Project, page_i: usize, box_id: u64, to: R) -> Result<(), String> {
     let to = R::from_points(to.min.snap(GRID), to.max.snap(GRID));
     if to.width() < GRID || to.height() < GRID {
@@ -258,6 +455,11 @@ pub fn resize(prj: &mut Project, page_i: usize, box_id: u64, to: R) -> Result<()
     let page = &prj.pages[page_i];
     let Some(b) = page.symbols.iter().find(|s| s.id == box_id && is_box(s)) else { return Err(tr("No device box with this id on the page").into()) };
     let from = rect(prj, b).ok_or("devbox")?;
+    if let Some(old) = b.page_outline() {
+        let scaled = |v: f32, lo: f32, hi: f32, nlo: f32, nhi: f32| nlo + (v - lo) * (nhi - nlo) / (hi - lo);
+        let new: Vec<P> = old.iter().map(|q| p(scaled(q.x, from.min.x, from.max.x, to.min.x, to.max.x), scaled(q.y, from.min.y, from.max.y, to.min.y, to.max.y))).collect();
+        return reshape(prj, page_i, box_id, &Shape::of(prj, page, box_id)?, &new);
+    }
     let points = points_of(prj, page, box_id);
     let edge = |v: f32, lo: f32, hi: f32, nlo: f32, nhi: f32| {
         if (v - lo).abs() < TOUCH {
@@ -268,17 +470,10 @@ pub fn resize(prj: &mut Project, page_i: usize, box_id: u64, to: R) -> Result<()
             v
         }
     };
-    let symbols = prj.symbol_table();
     for id in points {
-        let page = &mut prj.pages[page_i];
-        let Some(s) = page.symbols.iter().find(|s| s.id == id) else { continue };
+        let Some(s) = prj.pages[page_i].symbols.iter().find(|s| s.id == id) else { continue };
         let q = p(edge(s.pos.x, from.min.x, from.max.x, to.min.x, to.max.x), edge(s.pos.y, from.min.y, from.max.y, to.min.y, to.max.y));
-        let d = q - s.pos;
-        if d.x != 0.0 || d.y != 0.0 {
-            let one = BTreeSet::from([id]);
-            let attached = ops::attached_wire_ends(&symbols, page, &one);
-            ops::translate(page, &one, &attached, d);
-        }
+        move_point(prj, page_i, id, q);
     }
     if let Some(b) = prj.pages[page_i].symbols.iter_mut().find(|s| s.id == box_id) {
         b.pos = to.min;
@@ -287,6 +482,13 @@ pub fn resize(prj: &mut Project, page_i: usize, box_id: u64, to: R) -> Result<()
         b.size = Some(p(to.width(), to.height()));
     }
     ops::cleanup_wires(&mut prj.pages[page_i]);
+    Ok(())
+}
+
+/// Whether the texts of a box are drawn in the scale of the page ([`SymbolInst::text_factor`]).
+pub fn set_scale_texts(prj: &mut Project, page_i: usize, box_id: u64, on: bool) -> Result<(), String> {
+    let Some(b) = prj.pages[page_i].symbols.iter_mut().find(|s| s.id == box_id && is_box(s)) else { return Err(tr("No device box with this id on the page").into()) };
+    b.scale_texts = on;
     Ok(())
 }
 
@@ -300,15 +502,26 @@ pub fn set_role(prj: &mut Project, page_i: usize, box_id: u64, role: DeviceBoxRo
     Ok(())
 }
 
-/// A free place for a connection point on the outline, on the grid: along the top,
-/// then the bottom, right and left edge.
-fn free_place(prj: &Project, page: &Page, r: R) -> Option<P> {
-    let along = |lo: f32, hi: f32| ((lo / GRID).floor() as i32 + 1..).step_by(2).map(|n| n as f32 * GRID).take_while(move |v| *v < hi);
-    let top = along(r.min.x, r.max.x).map(|x| p(x, r.min.y));
-    let bottom = along(r.min.x, r.max.x).map(|x| p(x, r.max.y));
-    let right = along(r.min.y, r.max.y).map(|y| p(r.max.x, y));
-    let left = along(r.min.y, r.max.y).map(|y| p(r.min.x, y));
-    top.chain(bottom).chain(right).chain(left).find(|q| q.snap(GRID).same(*q) && !page.symbols.iter().any(|s| is_point(prj, s) && s.pos.same(*q)))
+/// The points of the grid on an edge, its ends left out, from the left (or the top) on.
+fn grid_points((a, b): (P, P)) -> Vec<P> {
+    let level = (b.x - a.x).abs() >= (b.y - a.y).abs();
+    let along = |q: P| if level { q.x } else { q.y };
+    let (a, b) = if along(a) <= along(b) { (a, b) } else { (b, a) };
+    ((along(a) / GRID).floor() as i32 + 1..)
+        .map(|n| n as f32 * GRID)
+        .take_while(|v| *v < along(b) - TOUCH)
+        .map(|v| a + (b - a) * ((v - along(a)) / (along(b) - along(a))))
+        .filter(|q| q.snap(GRID).same(*q))
+        .map(|q| q.snap(GRID))
+        .collect()
+}
+
+/// A free place for a connection point on the outline, on the grid: along the edges
+/// facing up, then down, right and left.
+fn free_place(prj: &Project, page: &Page, outline: &[P]) -> Option<P> {
+    let mut sides: Vec<(P, P)> = edges(outline).collect();
+    sides.sort_by_key(|e| [0, 2, 1, 3][facing(outline, *e) as usize]);
+    sides.into_iter().flat_map(|e| grid_points(e).into_iter().step_by(2)).find(|q| !page.symbols.iter().any(|s| is_point(prj, s) && s.pos.same(*q)))
 }
 
 /// Makes a pin view show exactly the connection points `designations`: new ones go to
@@ -317,7 +530,7 @@ pub fn show_pins(prj: &mut Project, page_i: usize, box_id: u64, designations: &[
     let page = &prj.pages[page_i];
     let Some(b) = page.symbols.iter().find(|s| s.id == box_id && is_box(s) && s.box_role == DeviceBoxRole::View) else { return Err(tr("No pin view with this id on the page").into()) };
     let tag = b.tag.clone();
-    let r = rect(prj, b).ok_or("devbox")?;
+    let outline = corners(prj, b).ok_or("devbox")?;
     let known = device_pins(prj, &tag);
     if let Some(d) = designations.iter().find(|d| !known.contains(d)) {
         return Err(tr_fmt!("The device {} has no connection point {}", tag, d));
@@ -328,7 +541,7 @@ pub fn show_pins(prj: &mut Project, page_i: usize, box_id: u64, designations: &[
     let shown = shown_pins(prj, &prj.pages[page_i], box_id);
     for d in designations.iter().filter(|d| !shown.contains(d)) {
         let page = &prj.pages[page_i];
-        let at = free_place(prj, page, r).ok_or_else(|| tr("There is no free place for another connection point on the outline of this box").to_string())?;
+        let at = free_place(prj, page, &outline).ok_or_else(|| tr("There is no free place for another connection point on the outline of this box").to_string())?;
         let rot = direction_at(prj, page, at).unwrap_or(0);
         place_point(prj, page_i, at, rot, &tag, d)?;
     }
@@ -369,3 +582,6 @@ pub fn boxes(page: &Page) -> Vec<(u64, String, String)> {
 pub fn box_of(prj: &Project, page: &Page, point: &SymbolInst) -> Option<u64> {
     page.symbols.iter().filter(|b| is_box(b) && b.tag == point.tag && !b.tag.is_empty()).find(|b| points_of(prj, page, b.id).contains(&point.id)).map(|b| b.id)
 }
+
+#[cfg(test)]
+mod tests;
