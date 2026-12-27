@@ -58,8 +58,10 @@ soportar la energía pasante en su comienzo; donde el dibujo no indica el orden 
 en anillo) no están verificados. Detrás de un relé de sobrecarga cuenta su ajuste; los hilos
 delante de él también pueden dimensionarse según el ajuste, pero deben soportar la energía
 que deja pasar el dispositivo que tienen delante. Un relé o guardamotor que solo se puede
-ajustar a más de 1,2 veces la corriente de sus motores es un error. El comando `size_wires` sustituye una sección demasiado pequeña, también una escrita a mano, y no indica los hilos
-que no puede dimensionar.
+ajustar a más de 1,2 veces la corriente de sus motores es un error (un límite de OpenECraft,
+no de una norma), a partir de 1,05 veces una advertencia. El comando `size_wires` sustituye
+una sección demasiado pequeña, también una escrita a mano, y no indica los hilos que no
+puede dimensionar.
 
 Un subsistema redundante (categoría 3 o 4) nombra los dispositivos de su segundo canal o
 indica con *Idéntico* que sus dispositivos están instalados dos veces; un subsistema nuevo

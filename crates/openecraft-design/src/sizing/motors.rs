@@ -3,10 +3,12 @@
 
 use super::*;
 
-/// A device may be set to at most this many times the current of the motors behind it. Not a value of
-/// a standard, which asks for the rated current of the motor (IEC 60204-1, 7.3): a device whose range
-/// begins just above it is not taken for a mistake.
-const SET_TOO_HIGH: f32 = 1.2;
+/// A device is set to the rated current of the motor behind it; up to this many times it is rounding.
+const ROUNDING: f32 = 1.05;
+
+/// Above this many times the current of its motors a device is taken not to protect them. A limit of
+/// our own, not a value of a standard.
+pub const SET_TOO_HIGH: f32 = 1.2;
 
 /// The lowest and the highest current, A, the overload protection of the device `tag` can be set to:
 /// its current setting where the project states it, else the setting range of its parts.
@@ -45,7 +47,12 @@ impl MotorOverload {
         self.motors.iter().map(|m| m.1).sum()
     }
 
-    /// It is not set far above the current of its motors (`None`: no data).
+    /// It can be set to the current of its motors (`None`: no data).
+    pub fn suits(&self) -> Option<bool> {
+        Some(self.setting?.0 <= self.current()? * ROUNDING + 0.01)
+    }
+
+    /// It is not set far above the current of its motors, [`SET_TOO_HIGH`] (`None`: no data).
     pub fn protects(&self) -> Option<bool> {
         Some(self.setting?.0 <= self.current()? * SET_TOO_HIGH + 0.01)
     }
@@ -86,21 +93,24 @@ fn devices<'a>(prj: &'a Project, kinds: &'a [FnKind]) -> impl Iterator<Item = (u
     symbols.filter(|(_, _, s)| !s.tag.is_empty() && kind_of(prj, s).is_some_and(|k| kinds.contains(&k)))
 }
 
-/// What the check of the overload protection of the motors finds: whether each is a failure (else not
-/// verified) and the symbol it is about.
-pub(super) fn problems(prj: &Project, nl: &Netlist) -> Vec<(bool, IssueText, (usize, u64))> {
+/// What the check of the overload protection of the motors finds, with the symbol it is about.
+pub(super) fn problems(prj: &Project, nl: &Netlist) -> Vec<(Severity, IssueText, (usize, u64))> {
     let mut out = Vec::new();
     for o in motor_overloads(prj, nl) {
         let motors = o.motors.iter().map(|m| m.0.as_str()).collect::<Vec<_>>().join(", ");
         for (motor, _) in o.motors.iter().filter(|m| m.1.is_none()) {
-            out.push((false, IssueText::new(tr_const!("{}: not verified, rated current of the motor {} missing: its overload protection"), &[&o.device, motor]), o.target));
+            out.push((Severity::Warning, IssueText::new(tr_const!("{}: not verified, rated current of the motor {} missing: its overload protection"), &[&o.device, motor]), o.target));
         }
         match (o.setting, o.current()) {
             // A motor protection switch without a current is named with the wires behind it.
-            (None, _) if o.relay => out.push((false, IssueText::new(tr_const!("{}: not verified, setting range or current setting missing: the overload protection of {}"), &[&o.device, &motors]), o.target)),
+            (None, _) if o.relay => out.push((Severity::Warning, IssueText::new(tr_const!("{}: not verified, setting range or current setting missing: the overload protection of {}"), &[&o.device, &motors]), o.target)),
             (Some((low, _)), Some(current)) if o.protects() == Some(false) => {
-                let text = tr_const!("{}: set to {} A or more, {} takes {} A: no protection against overload");
-                out.push((true, IssueText::new(text, &[&o.device, &format!("{low}"), &motors, &format!("{current}")]), o.target));
+                let text = tr_const!("{}: set to {} A or more, {} takes {} A: no protection against overload (above {} times the current, a limit of OpenECraft, not of a standard)");
+                out.push((Severity::Error, IssueText::new(text, &[&o.device, &low, &motors, &current, &SET_TOO_HIGH]), o.target));
+            }
+            (Some((low, _)), Some(current)) if o.suits() == Some(false) => {
+                let text = tr_const!("{}: cannot be set to the {} A of {}, its lowest setting is {} A");
+                out.push((Severity::Warning, IssueText::new(text, &[&o.device, &current, &motors, &low]), o.target));
             }
             _ => {}
         }

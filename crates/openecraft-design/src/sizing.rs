@@ -718,9 +718,7 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
     }
     v.extend(unknown.into_iter().map(|(text, wire)| text.issue(Severity::Warning, Some(wire))));
     v.extend(cables.iter().flat_map(CableDrop::missing).map(|text| text.issue(Severity::Warning, None)));
-    for (failed, text, target) in motors::problems(prj, nl) {
-        v.push(text.issue(if failed { Severity::Error } else { Severity::Warning }, Some(target)));
-    }
+    v.extend(motors::problems(prj, nl).into_iter().map(|(severity, text, target)| text.issue(severity, Some(target))));
     if prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).any(|s| is_protective(prj, s)) || cables.iter().any(|d| d.current.is_some()) {
         v.extend(assumed_conditions(prj).map(|text| text.issue(Severity::Info, None)));
     }

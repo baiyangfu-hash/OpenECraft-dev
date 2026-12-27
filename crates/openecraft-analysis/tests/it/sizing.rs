@@ -152,7 +152,7 @@ fn wires_that_rely_on_a_relay_have_to_withstand_the_short_circuit() {
 #[test]
 fn an_overload_device_set_far_above_its_motor_does_not_protect_it() {
     let k = starter("63 A", "25 - 40 A", "4.8 A", "10 mm²");
-    assert_eq!(errors(&k), ["-F2: set to 25 A or more, -M1 takes 4.8 A: no protection against overload"]);
+    assert_eq!(errors(&k), ["-F2: set to 25 A or more, -M1 takes 4.8 A: no protection against overload (above 1.2 times the current, a limit of OpenECraft, not of a standard)"]);
     let o = motor_overloads(&k.prj, &Netlist::build(&k.prj, true));
     assert_eq!((o.len(), o[0].device.as_str(), o[0].relay, o[0].setting, o[0].protects()), (1, "-F2", true, Some((25.0, 40.0)), Some(false)));
     assert_eq!(errors(&starter("63 A", "4 - 6 A", "4.8 A", "10 mm²")), Vec::<String>::new());
@@ -161,6 +161,8 @@ fn an_overload_device_set_far_above_its_motor_does_not_protect_it() {
     openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F2".into()), "device.current_setting", "4.8").unwrap();
     assert_eq!(errors(&k), Vec::<String>::new());
     let unknown = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.severity == Severity::Warning).map(|i| i.message()).collect::<Vec<_>>();
+    let cannot = |range: &str| unknown(&starter("63 A", range, "4.8 A", "10 mm²")).iter().any(|m| m.starts_with("-F2: cannot be set to the 4.8 A of -M1"));
+    assert_eq!([cannot("4 - 6 A"), cannot("5 - 8 A"), cannot("5.5 - 8 A"), cannot("6 - 9 A")], [false, false, true, false]);
     assert!(unknown(&starter("63 A", "4 - 6 A", "", "10 mm²")).contains(&"-F2: not verified, rated current of the motor -M1 missing: its overload protection".to_string()));
 }
 

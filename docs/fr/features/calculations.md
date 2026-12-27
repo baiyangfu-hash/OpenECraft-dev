@@ -59,8 +59,10 @@ le dessin n'indique pas l'ordre (en parallèle, en boucle), ils ne sont pas vér
 Derrière un relais de surcharge, c'est son réglage qui compte ; les fils placés devant lui
 peuvent aussi être dimensionnés selon ce réglage, mais doivent supporter l'énergie que
 laisse passer l'appareil placé devant eux. Un relais ou un disjoncteur moteur qui ne peut
-être réglé qu'à plus de 1,2 fois le courant de ses moteurs est une erreur. La commande `size_wires` remplace une section trop faible, même saisie à la main, et n'indique pas les fils
-qu'il ne peut pas dimensionner.
+être réglé qu'à plus de 1,2 fois le courant de ses moteurs est une erreur (une limite
+d'OpenECraft, pas d'une norme), à partir de 1,05 fois un avertissement. La commande
+`size_wires` remplace une section trop faible, même saisie à la main, et n'indique pas les
+fils qu'il ne peut pas dimensionner.
 
 Un sous-système redondant (catégorie 3 ou 4) nomme les appareils de son deuxième canal ou
 indique par *Identique* que ses appareils sont installés en double ; un nouveau sous-système
