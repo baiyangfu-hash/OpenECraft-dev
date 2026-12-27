@@ -865,9 +865,9 @@ fn loads_pass_a_junction_box_only_downstream() {
     let conns = openecraft_core::netlist::connections(&prj, &nl, &open);
     let drops = openecraft_core::sizing::cable_drops(&prj, &conns);
     let to = |t: &String| prj.cables.iter().find(|c| c.own(&prj, "cable.target").is_some_and(|v| v == t.as_str())).unwrap().tag.clone();
-    // The light's cable carries no load of the socket; the box's feeder does.
+    // The light's cable carries no load of the socket; the box's feeder carries both.
     assert_ne!(drops.iter().find(|d| d.cable == to(&l)).unwrap().load, x);
-    assert_eq!(drops.iter().find(|d| d.cable == to(&j)).unwrap().load, x);
+    assert_eq!(drops.iter().find(|d| d.cable == to(&j)).unwrap().load, format!("{l}, {x}"));
 }
 
 #[test]
