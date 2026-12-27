@@ -67,6 +67,8 @@ and the plan (`docs/roadmap/`). `docs/archive/` holds finished plans: do not rea
 - API types and request paths of the parts server live in `openecraft_parts::api`, the requests in
   `openecraft-client`; change server and client together. The same holds for the project server with
   `openecraft_core::collab`, which also holds the merge and lock rules of shared projects.
+- A dependency several crates take has its version in `[workspace.dependencies]` of the root
+  `Cargo.toml`; a crate names it with `{ workspace = true }` and the features only it needs.
 - New crates are added to `[workspace] members` in the root `Cargo.toml`; the
   convention, glyph and catalog tests read that list, so their rules apply to every member.
 
@@ -84,6 +86,13 @@ at once. New features must use and grow this system instead of bypassing it:
   `project_checks`, `project_reports`, `project_exports`, `project_imports`): a new built-in one is
   a new entry there. Front ends never special-case a built-in plugin; they only show what `Plugins`
   offers.
+- **Everything in the editor also works for scripts and AI agents.** Every change of the project a user can make in the
+  editor is a command of the registry or, when it needs the session or the machine, a tool of the command line and MCP
+  server. The exception: releases and safety sign-offs (releasing or approving a revision, accepting a safety finding,
+  signing an inspection report and its verdicts) stay with a named person; an agent may prepare them, never complete
+  them. The conventions test `every_edit_of_the_editor_has_a_command` fails an
+  edit without a command. `openecraft/src/conventions/command_parity.txt` names the commands of edits called otherwise
+  and the known gaps, a list that only shrinks. Name a step by a literal, best the name of its command.
 - When a feature needs something a plugin cannot do yet (a new kind of extension such as symbols,
   importers or project events, or more data for an existing one), add the extension point to
   `Registry` first, consume it in every front end (editor, command line / MCP) and in the external

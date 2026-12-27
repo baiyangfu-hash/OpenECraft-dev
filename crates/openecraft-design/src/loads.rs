@@ -17,7 +17,7 @@ use crate::symbols::Func;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Functions that draw power from the mains.
-const MAINS_LOADS: [FnKind; 8] =
+pub(crate) const MAINS_LOADS: [FnKind; 8] =
     [FnKind::Motor3, FnKind::Motor1, FnKind::Heater, FnKind::FrequencyConverter, FnKind::SoftStarter, FnKind::PowerSupply, FnKind::Transformer, FnKind::SocketOutlet];
 
 /// A load of the mains.
@@ -48,6 +48,8 @@ pub struct Feeder {
     pub loads: usize,
     /// Current with the diversity factor, A.
     pub current: f32,
+    /// The diversity factor `current` is reduced by (1: none, a single load on the phase).
+    pub diversity: f32,
 }
 
 /// The load budget of a power supply.
@@ -165,8 +167,8 @@ pub fn demand(p: &Part, kind: FnKind, u: f32, three_phase: bool) -> Option<(f32,
     }
 }
 
-/// The part of a device with a function of this kind.
-fn part_with<'a>(prj: &'a Project, tag: &str, kind: FnKind) -> Option<std::borrow::Cow<'a, Part>> {
+/// The part of a device with a function of this kind, otherwise its first part.
+pub fn part_with<'a>(prj: &'a Project, tag: &str, kind: FnKind) -> Option<std::borrow::Cow<'a, Part>> {
     let mut parts = device_parts(prj, tag);
     let i = parts.iter().position(|p| p.functions.iter().any(|f| f.kind == kind)).unwrap_or(0);
     (i < parts.len()).then(|| parts.swap_remove(i))
@@ -354,8 +356,11 @@ pub fn calculate(prj: &Project, nl: &Netlist) -> LoadCalc {
                 *e = (e.0 + l.current, e.1 + 1);
             }
         }
-        let current = phases.values().map(|&(sum, n)| sum * if n > 1 { diversity(n) } else { 1.0 }).fold(0.0, f32::max);
-        calc.feeders.push(Feeder { device: c.device.clone(), target: (c.page, c.symbol), rated: c.protection.rated, loads: loads.len(), current });
+        let (current, factor) = phases
+            .values()
+            .map(|&(sum, n)| if n > 1 { (sum * diversity(n), diversity(n)) } else { (sum, 1.0) })
+            .fold((0.0, 1.0), |a, b| if b.0 > a.0 { b } else { a });
+        calc.feeders.push(Feeder { device: c.device.clone(), target: (c.page, c.symbol), rated: c.protection.rated, loads: loads.len(), current, diversity: factor });
     }
     // The sum of no loads is -0.0, shown as "-0.00": fold from +0.0.
     calc.installed = (calc.loads.iter().map(|l| l.power).fold(0.0, |a, b| a + b), calc.loads.iter().map(|l| l.apparent).fold(0.0, |a, b| a + b));
@@ -386,7 +391,12 @@ pub fn problems(prj: &Project, nl: &Netlist) -> Vec<Issue> {
     let mut out = Vec::new();
     for f in &calc.feeders {
         if f.current > f.rated * usable + 0.01 {
-            out.push(crate::issue!(Severity::Warning, Some(f.target), "{}: load {} A above the usable {} A", f.device, format!("{:.1}", f.current), format!("{:.1}", f.rated * usable)));
+            let (load, usable) = (format!("{:.1}", f.current), format!("{:.1}", f.rated * usable));
+            out.push(if f.diversity < 1.0 {
+                crate::issue!(Severity::Warning, Some(f.target), "{}: load {} A with the diversity factor {} above the usable {} A", f.device, load, f.diversity, usable)
+            } else {
+                crate::issue!(Severity::Warning, Some(f.target), "{}: load {} A above the usable {} A", f.device, load, usable)
+            });
         }
     }
     let rated = prj.electrical.supply.rated_current;
