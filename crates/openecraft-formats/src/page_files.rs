@@ -3,7 +3,7 @@
 
 use openecraft_core::model::Project;
 use openecraft_core::page_tree::{self, Group, Level};
-use openecraft_core::{projects, structure, zip};
+use openecraft_core::{projects, zip};
 use std::collections::{HashMap, HashSet};
 
 /// The files `content` makes of `pages` (indices) in a ZIP archive; `folders`: in a folder per
