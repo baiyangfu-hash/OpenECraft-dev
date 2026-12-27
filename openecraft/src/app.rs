@@ -2278,13 +2278,13 @@ impl App {
 
 impl eframe::App for App {
     /// Tab picks the next routing of the connection symbol tool, or the next variant of the
-    /// macro being placed, while no widget has the keyboard focus, instead of moving the
-    /// focus to the first widget.
+    /// symbol or macro being placed, while no widget has the keyboard focus, instead of moving
+    /// the focus to the first widget.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let macro_placed = self.editor.tool == crate::editor::Tool::Insert && self.editor.insert_macro.is_some();
-        if (macro_placed || matches!(self.editor.tool, crate::editor::Tool::Junction(_))) && ctx.memory(|m| m.focused().is_none()) {
+        if ctx.memory(|m| m.focused().is_none()) && (macro_placed || self.editor.has_next_routing(&self.session.prj)) {
             for _ in 0..self.editor.shortcuts.take_tab(raw_input, crate::shortcuts::Action::NextRouting) {
-                self.editor.next_routing();
+                self.editor.next_routing(&self.session.prj);
                 self.editor.next_variant(&self.session.prj, self.session.page);
             }
         }

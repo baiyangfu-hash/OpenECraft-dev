@@ -459,6 +459,7 @@ As a click on the page: a switch changes over, a push button is pressed for a mo
 As a tree: every device below the one it is fed from	Als Baum: jedes Betriebsmittel unter dem, von dem es gespeist wird	En arbre : chaque appareil sous celui qui l'alimente	Como árbol: cada dispositivo bajo el que lo alimenta
 As an expression	Als Ausdruck	Comme expression	Como expresión
 As defined by the check	Wie von der Prüfung festgelegt	Comme défini par la vérification	Como lo define la comprobación
+As drawn	Wie gezeichnet	Tel que dessiné	Como está dibujada
 As files beside the drawing	Als Dateien neben der Zeichnung	En fichiers à côté du dessin	Como archivos junto al dibujo
 As in the project	Wie im Projekt	Comme dans le projet	Como en el proyecto
 As set all year	Ganzjährig wie eingestellt	Comme réglés toute l'année	Como ajustadas todo el año
@@ -1270,6 +1271,7 @@ Delete the {} checked parts?	Die {} angehakten Artikel löschen?	Supprimer les {
 Delete this workspace	Diesen Arbeitsbereich löschen	Supprimer cet espace de travail	Eliminar este espacio de trabajo
 Delete unplaced connection	Unplatzierte Verbindung löschen	Supprimer la liaison non placée	Eliminar conexión sin colocar
 Delete variant	Variante löschen	Supprimer la variante	Eliminar variante
+Delete variant {}	Variante {} löschen	Supprimer la variante {}	Eliminar la variante {}
 Delete zone	Zone löschen	Supprimer la zone	Eliminar zona
 Delete {}?	{} löschen?	Supprimer {} ?	¿Eliminar {}?
 Deleted	Gelöscht	Supprimé	Eliminado
@@ -2764,6 +2766,7 @@ New title block	Neues Schriftfeld	Nouveau cartouche	Nuevo cajetín
 New token	Neues Token	Nouveau jeton	Nuevo token
 New tool	Neues Werkzeug	Nouvel outil	Herramienta nueva
 New unplaced connection	Neue unplatzierte Verbindung	Nouvelle liaison non placée	Nueva conexión sin colocar
+New variant	Neue Variante	Nouvelle variante	Nueva variante
 New zone	Neue Zone	Nouvelle zone	Nueva zona
 New, empty placement scheme	Neues, leeres Platzierungsschema	Nouveau schéma de placement vide	Nuevo esquema de colocación vacío
 Newer in the source	Neuer in der Quelle	Plus récent dans la source	Más reciente en el origen
@@ -2778,7 +2781,7 @@ Next multiple of	Nächstes Vielfaches von	Multiple suivant de	Siguiente múltipl
 Next open pane	Nächstes offenes Fenster	Panneau ouvert suivant	Siguiente panel abierto
 Next page tab	Nächste Seitenregisterkarte	Onglet de page suivant	Pestaña de página siguiente
 Next pane	Nächstes Fenster	Panneau suivant	Panel siguiente
-Next routing of the connection symbol, or next variant of the macro, to place	Nächste Verlegung des Verbindungssymbols oder nächste Variante des Makros, das platziert wird	Cheminement suivant du symbole de liaison ou variante suivante de la macro à placer	Siguiente tendido del símbolo de conexión o siguiente variante de la macro que se va a colocar
+Next routing of the connection symbol, or next variant of the symbol or macro, to place	Nächste Verlegung des Verbindungssymbols oder nächste Variante des Symbols oder Makros, das platziert wird	Cheminement suivant du symbole de liaison ou variante suivante du symbole ou de la macro à placer	Siguiente tendido del símbolo de conexión o siguiente variante del símbolo o la macro que se va a colocar
 Next row	Nächste Zeile	Ligne suivante	Fila siguiente
 Next tab	Nächste Registerkarte	Onglet suivant	Pestaña siguiente
 Next wire	Nächster Draht	Fil suivant	Cable siguiente
@@ -5275,6 +5278,9 @@ Turn along a vertical conductor	An senkrechtem Leiter entlang drehen	Tourner le 
 Turn blocks into symbols and their attributes into device tag and properties	Blöcke in Symbole und ihre Attribute in Betriebsmittelkennzeichen und Eigenschaften umwandeln	Transformer les blocs en symboles et leurs attributs en repère et propriétés de l'appareil	Convertir los bloques en símbolos y sus atributos en designación y propiedades del dispositivo
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	Einschalten, wenn das Fenster einen schwarzen Rand hat und Klicks neben dem Mauszeiger landen: manche Grafiktreiber zeichnen ein Fenster ohne die Titelleiste des Systems verschoben	À activer si la fenêtre a un bord noir et que les clics tombent à côté du pointeur de la souris : certains pilotes graphiques dessinent décalée une fenêtre sans la barre de titre du système	Actívalo cuando la ventana tenga un borde negro y los clics caigan junto al puntero del ratón: algunos controladores gráficos dibujan desplazada una ventana sin la barra de título del sistema
 Turn the 3D view to the point	3D-Ansicht auf den Punkt ausrichten	Tourner la vue 3D vers le point	Girar la vista 3D hacia el punto
+Turned by 180°	Um 180° gedreht	Tournée de 180°	Girada 180°
+Turned by 270°	Um 270° gedreht	Tournée de 270°	Girada 270°
+Turned by 90°	Um 90° gedreht	Tournée de 90°	Girada 90°
 Turns forward	Dreht im Rechtslauf	Tourne en marche avant	Gira en marcha directa
 Turns in reverse	Dreht im Linkslauf	Tourne en marche arrière	Gira en marcha inversa
 Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points	Dreht die Verbindung der gewählten Leitung um: ihre Quelle wird zum Ziel; die Abschlüsse bleiben an ihren Anschlüssen	Inverse la liaison du fil sélectionné : sa source devient la cible ; les terminaisons restent à leurs points de connexion	Invierte la conexión del hilo seleccionado: su origen pasa a ser el destino; las terminaciones se quedan en sus puntos de conexión
@@ -5322,6 +5328,7 @@ Unreadable property values	Nicht lesbare Eigenschaftswerte	Valeurs de propriét�
 Unresolved placements ({})	Nicht aufgelöste Platzierungen ({})	Placements non résolus ({})	Colocaciones sin resolver ({})
 Unused schemes: {}	Nicht verwendete Schemas: {}	Schémas inutilisés : {}	Esquemas sin usar: {}
 Up	Oben	Haut	Arriba
+Up to eight drawings of the symbol with the same connection points; a key changes them while the symbol is placed. New graphics belong to the variant shown	Bis zu acht Zeichnungen des Symbols mit denselben Anschlüssen; eine Taste wechselt sie beim Platzieren. Neue Grafik gehört zur angezeigten Variante	Jusqu'à huit dessins du symbole avec les mêmes points de connexion ; une touche en change pendant le placement. Les nouveaux graphismes appartiennent à la variante affichée	Hasta ocho dibujos del símbolo con los mismos puntos de conexión; una tecla los cambia al colocarlo. Los gráficos nuevos pertenecen a la variante mostrada
 Update all	Alle aktualisieren	Tout mettre à jour	Actualizar todo
 Update every placement of this macro	Jede Platzierung dieses Makros aktualisieren	Mettre à jour chaque placement de cette macro	Actualizar cada colocación de esta macro
 Update its {} placements	Seine {} Platzierungen aktualisieren	Mettre à jour ses {} placements	Actualizar sus {} colocaciones
@@ -5373,8 +5380,10 @@ Valve terminals, service units and manifolds: their fluid devices in slot order,
 Variable	Variable	Variable	Variable
 Variable of the program	Variable des Programms	Variable du programme	Variable del programa
 Variables	Variablen	Variables	Variables
+Variant {} ({}) · {} next variant	Variante {} ({}) · {} nächste Variante	Variante {} ({}) · {} variante suivante	Variante {} ({}) · {} variante siguiente
 Variant {} of macro {} replaced	Variante {} von Makro {} ersetzt	Variante {} de la macro {} remplacée	Variante {} de la macro {} reemplazada
 Variant {} of macro {} saved	Variante {} von Makro {} gespeichert	Variante {} de la macro {} enregistrée	Variante {} de la macro {} guardada
+Variants	Varianten	Variantes	Variantes
 Vault	Vault	Coffre	Almacén
 Vault Professional 2025.2 or newer (Vault Data API)	Vault Professional 2025.2 oder neuer (Vault Data API)	Vault Professional 2025.2 ou plus récent (Vault Data API)	Vault Professional 2025.2 o posterior (Vault Data API)
 Vault: the session names no vault	Vault: Die Sitzung nennt keinen Vault	Vault : la session n'indique aucun coffre	Vault: la sesión no indica ningún almacén

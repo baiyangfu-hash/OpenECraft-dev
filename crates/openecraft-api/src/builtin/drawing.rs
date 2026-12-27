@@ -16,7 +16,7 @@ use openecraft_core::panel::{self, PanelItem};
 use openecraft_core::parts;
 use openecraft_core::settings;
 use openecraft_core::symbols::{self, Anchor, Func, SymbolRef};
-use openecraft_core::symlib::Symbols;
+use openecraft_core::symlib::{inputs, variants, Symbols};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
 use openecraft_core::{cabledef, conndef, graphics, macro_boxes, placement_ops, references, render, representation, routing, symbol_inputs};
@@ -376,6 +376,24 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("graphics", Kind::Object, tr_const!("Conditions of graphics by their zero-based index in the whole symbol; empty: always there")),
         ],
         run: |c, a| c.edit(|p| define_symbol_inputs(p, a)),
+    },
+    CtxSpec {
+        name: "make_symbol_variant",
+        help: tr_const!("Makes a drawn variant (A to H) of a user symbol as a turned or mirrored copy of another one, with the same connection points; the drawing of a symbol without variants becomes variant A. A symbol is placed with it by its key, e.g. user:lamp?variant=B, and changed to it with set_symbol_inputs"),
+        params: &[
+            param("symbol", Kind::Str, tr_const!("Symbol key")),
+            optional("variant", Kind::Str, tr_const!("Letter of the new variant (default: the next free one)")),
+            optional("from", Kind::Str, tr_const!("Letter of the variant to copy (default: the default variant)")),
+            ROTATION,
+            MIRROR,
+        ],
+        run: |c, a| c.edit(|p| make_symbol_variant(p, a)),
+    },
+    CtxSpec {
+        name: "remove_symbol_variant",
+        help: tr_const!("Removes a drawn variant of a user symbol; the symbols placed with it are drawn with the default variant, their wires follow. The default variant stays"),
+        params: &[param("symbol", Kind::Str, tr_const!("Symbol key")), param("variant", Kind::Str, tr_const!("Letter of the variant"))],
+        run: |c, a| c.edit(|p| remove_symbol_variant(p, a)),
     },
     CtxSpec {
         name: "place_part",
@@ -1860,6 +1878,27 @@ fn define_symbol_inputs(prj: &mut Project, a: &Args) -> Result<Value, String> {
         })
         .collect();
     Ok(json!({ "symbol": key, "inputs": u.inputs, "pins": pins, "graphics": graphics }))
+}
+
+/// The variants of the user symbol `key`, for the answer of a command.
+fn variants_json(prj: &Project, key: &str) -> Value {
+    let u = prj.symbols.iter().find(|u| u.key == key);
+    json!({ "symbol": key, "variants": u.map(variants::letters), "default": u.and_then(variants::default_letter) })
+}
+
+fn make_symbol_variant(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("symbol");
+    let letter = symbol_inputs::make_symbol_variant(prj, key, a.str("variant"), a.str("from"), rotation(a)?.unwrap_or_default(), a.flag("mirror"))?;
+    let mut out = variants_json(prj, key);
+    out["key"] = inputs::with_values(key, &[(variants::INPUT.to_string(), letter.clone())].into()).into();
+    out["variant"] = letter.into();
+    Ok(out)
+}
+
+fn remove_symbol_variant(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("symbol");
+    symbol_inputs::remove_symbol_variant(prj, key, a.req("variant"))?;
+    Ok(variants_json(prj, key))
 }
 
 fn merge_symbol_definitions(prj:&mut Project,a:&Args)->Result<Value,String> {
