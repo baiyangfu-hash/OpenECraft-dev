@@ -97,7 +97,7 @@ fn a_second_run_leaves_one_set_of_generated_cables_and_no_manual_one_is_touched(
     // The brake has a cable made by hand.
     let first = run(&mut prj, &Options::default());
     let by_hand = first.cables.iter().find(|c| c.to == BRAKE || c.from == BRAKE).unwrap().tag.clone();
-    assert_eq!(cablegen::keep(&mut prj, Some(&BTreeSet::from([by_hand.clone()]))), [by_hand.clone()]);
+    assert_eq!(cablegen::keep(&mut prj, Some(&BTreeSet::from([by_hand.clone()]))), std::slice::from_ref(&by_hand));
     let manual = (prj.cable(&by_hand).unwrap().clone(), prj.pages[0].cable_defs.iter().filter(|d| d.cable == by_hand).cloned().collect::<Vec<_>>());
     let motor = generated(&prj)[0].tag.clone();
     prj.cables.iter_mut().find(|c| c.tag == motor).unwrap().length = 12.0;
