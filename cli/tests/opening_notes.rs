@@ -15,12 +15,16 @@ fn folder(name: &str) -> PathBuf {
 
 /// The answer of a command on the project `file` and what it wrote to stderr.
 fn run(dir: &Path, file: &str, command: &str) -> (serde_json::Value, String) {
+    run_with(dir, file, &[command])
+}
+
+fn run_with(dir: &Path, file: &str, command: &[&str]) -> (serde_json::Value, String) {
     let mut program = Command::new(env!("CARGO_BIN_EXE_openecraft-cli"));
     for name in ["OPENECRAFT_PLUGINS", "OPENECRAFT_MCP_ROOT", "OPENECRAFT_PROJECT_SERVER"] {
         program.env_remove(name);
     }
     program.current_dir(dir).env("OPENECRAFT_INSTALLED_PLUGINS", dir.join("plugins"));
-    let out = program.args(["--lang", "en", "--project", file, command]).output().unwrap();
+    let out = program.args(["--lang", "en", "--project", file]).args(command).output().unwrap();
     let told = String::from_utf8(out.stderr).unwrap();
     assert!(out.status.success(), "{told}");
     (serde_json::from_slice(&out.stdout).expect("the answer is JSON"), told)
@@ -31,10 +35,13 @@ fn a_command_tells_the_copy_of_unsaved_content_beside_the_file() {
     let dir = folder("copy");
     std::fs::write(dir.join("plant.oec"), Project::new_default().to_json()).unwrap();
     assert_eq!(run(&dir, "plant.oec", "project_info").1, "");
+    let script = r#"{ "name": "hello", "help": "Names the project", "steps": [{ "command": "set_project_info", "args": { "company": "ACME" } }] }"#;
+    run_with(&dir, "plant.oec", &["define_script", "--definition", script]);
     std::fs::write(dir.join("plant.oec.unsaved-copy-1"), "{}").unwrap();
-    for command in ["project_info", "list_pages", "check"] {
+    // A stored script is a command of the project, which is opened to find it.
+    for command in ["project_info", "list_pages", "check", "script_hello"] {
         let (_, told) = run(&dir, "plant.oec", command);
-        assert!(told.contains("plant.oec.unsaved-copy-1"), "{command}: {told}");
+        assert_eq!(told.matches("plant.oec.unsaved-copy-1").count(), 1, "{command}: {told}");
     }
     let _ = std::fs::remove_dir_all(dir);
 }

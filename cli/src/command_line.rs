@@ -135,11 +135,6 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
             let params = tools::from_cli(tool.clone(), json.as_deref(), &inv.params)?;
             if tool.needs_project() && session.project().is_err() {
                 open(&mut session, &inv.options)?;
-                // What opening found (a lost save, copies of unsaved content): the tool starts with none of it, and its answer
-                // stays as a script reads it.
-                for note in session.take_warnings() {
-                    eprintln!("{note}");
-                }
             }
             // A folder changed since this app wrote it (a merge, a pull): the files and
             // the data check as read, before the command writes the folder.
@@ -221,6 +216,11 @@ fn open(session: &mut Session, options: &args::Options) -> Result<(), String> {
         session.open_shared(path)?;
     } else {
         session.open_as(path, if options.upgrade { Upgrade::Agreed } else { Upgrade::Convert })?;
+    }
+    // What opening found (a lost save, copies of unsaved content): the tool starts with none of it, and its answer stays as
+    // a script reads it.
+    for note in session.take_warnings() {
+        eprintln!("{note}");
     }
     Ok(())
 }
