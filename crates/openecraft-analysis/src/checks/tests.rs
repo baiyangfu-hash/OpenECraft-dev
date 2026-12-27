@@ -120,8 +120,8 @@ fn check_schemes_are_exchanged_without_the_accepted_messages() {
     let mut b = openecraft_core::sample::demo_project();
     b.check_settings.accepted.push(openecraft_core::model::checks::Accepted { id: "y".into(), ..Default::default() });
     apply_scheme(&mut b, &json).unwrap();
-    assert_eq!(b.check_settings.disabled_checks(), vec!["cables".to_string()]);
-    assert_eq!(b.check_settings.message_levels().len(), 1);
+    assert_eq!(b.checks().disabled_checks(), vec!["cables".to_string()]);
+    assert_eq!(b.checks().message_levels().len(), 1);
     assert_eq!(b.check_settings.accepted.len(), 1, "own acceptances stay");
     assert!(apply_scheme(&mut b, "[1, 2]").is_err());
 }
@@ -137,9 +137,9 @@ fn other_json_objects_are_no_check_scheme() {
         let err = apply_scheme(&mut prj, json).unwrap_err();
         assert!(err.contains("Not a check scheme"), "{err}");
     }
-    assert_eq!(prj.check_settings.disabled_checks(), vec!["cables".to_string()], "unchanged");
+    assert_eq!(prj.checks().disabled_checks(), vec!["cables".to_string()], "unchanged");
     apply_scheme(&mut prj, "{}").unwrap();
-    assert!(prj.check_settings.disabled_checks().is_empty(), "an empty scheme switches every check on");
+    assert!(prj.checks().disabled_checks().is_empty(), "an empty scheme switches every check on");
 }
 
 #[test]
@@ -754,7 +754,9 @@ fn the_connections_of_some_nets_are_those_of_the_whole_project() {
         assert!(some.iter().all(|c| rest.any(|a| a == c)), "{key}: a connection of the nets taken differs or is out of order");
         let numbers = openecraft_core::wirenum::wire_numbers_by_page(&prj, &open);
         let cored = openecraft_core::netlist::CoredPages::new(&prj, &nl, &open);
+        let drawn = openecraft_core::wirenum::numbers_drawn_by_page(&prj, &open);
         for (pi, numbers) in numbers.iter().enumerate() {
+            assert_eq!(drawn[pi], openecraft_core::wirenum::numbers_drawn(&prj, &open, pi), "{key} page {pi}: numbered once for all pages");
             assert_eq!(cored.on_page(pi), openecraft_core::netlist::cored_on_page(&prj, &nl, &open, pi), "{key} page {pi}: read with the reads of the project found once");
             assert_eq!(*numbers, openecraft_core::wirenum::wire_numbers(&prj, &open, Some(pi)), "{key} page {pi}");
             let before = all.iter().filter(|c| c.wires.iter().any(|w| w.0 == pi)).cloned().collect::<Vec<_>>();
@@ -1795,4 +1797,33 @@ fn a_record_that_names_a_deleted_object_is_reported() {
     let issues = check_record_references(&records_without_object(&prj));
     assert_eq!(issues.len(), 1);
     assert!(issues[0].message().contains("Measuring point"), "{}", issues[0].message());
+}
+
+/// The one list of the checks whose findings only a person accepts (`signoff::SAFETY_CHECKS`) follows the registry: every
+/// check that runs the functional safety, the short-circuit calculation or the ratings against it is on it, and so is one
+/// whose name or title says it. The registry has no mark of its own to hang it on.
+#[test]
+fn the_safety_checks_are_all_on_the_list_of_the_sign_offs() {
+    use openecraft_core::signoff::{SAFETY_CHECKS, SAFETY_TRADE};
+    let source = include_str!("../checks.rs");
+    let body = &source[source.find("pub fn builtin()").unwrap()..];
+    let body = &body[..body.find("\n}\n").unwrap()];
+    let checks = builtin();
+    let place = |name: &str| ["reading(", "Check::declared("].iter().find_map(|f| body.find(&format!("{f}\"{name}\"")));
+    let mut starts: Vec<usize> = checks.iter().filter_map(|c| place(&c.name)).collect();
+    starts.sort_unstable();
+    let mut found = Vec::new();
+    for c in &checks {
+        let entry = place(&c.name).map_or("", |at| &body[at..starts.iter().copied().find(|s| *s > at).unwrap_or(body.len())]);
+        let runs = ["::safety::", "::shortcircuit::", "::assembly::"].iter().any(|m| entry.contains(m));
+        let said = format!("{} {}", c.name, c.title).to_lowercase();
+        if runs || ["safety", "short circuit", "short_circuit", "short-circuit", "sccr"].iter().any(|w| said.contains(w)) {
+            found.push(c.name.as_str());
+        }
+    }
+    found.sort_unstable();
+    let mut listed = SAFETY_CHECKS.to_vec();
+    listed.sort_unstable();
+    assert_eq!(found, listed, "add the check to openecraft_core::signoff::SAFETY_CHECKS");
+    assert!(SAFETY_CHECKS.iter().all(|c| trade_of(c) == SAFETY_TRADE));
 }

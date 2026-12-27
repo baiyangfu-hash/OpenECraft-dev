@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 
 #[test]
@@ -33,10 +34,6 @@ use crate::session::Session;
 use openecraft_core::model::forms::Picture;
 use openecraft_panes::app::report_page_ui::{self, ReportAction};
 use openecraft_core::model::report_blocks::ReportPart;
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
 
 fn plugins() -> openecraft_api::Plugins {
     openecraft_api::Plugins::new(Vec::<String>::new())
@@ -603,4 +600,27 @@ fn the_parts_pane_runs_without_the_app() {
         assert_eq!(parts_ui.no_project, closed);
     }
     assert_eq!((project(&session), session.history.rev), (before, rev));
+}
+
+#[test]
+fn parts_that_working_sections_keep_say_why() {
+    let ctx = egui::Context::default();
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let mut db = openecraft_core::parts::PartsDb::new(openecraft_core::parts::default_catalog());
+    let mut copy = ViewCopy::default();
+    let part = session.prj.parts[0].number.clone();
+    for kept in [None, Some("kept by a branch".to_string())] {
+        let mut parts_ui = PartsUi::default();
+        parts_ui.kept = kept.clone();
+        parts_ui.show_part(&part, true);
+        let mut texts = Vec::new();
+        for _ in 0..2 {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400., 900.))), ..Default::default() };
+            let output = ctx.run_ui(input, |ui| _ = parts_pane(&mut session, &mut copy, &mut parts_ui, &mut db, false, ui));
+            texts.clear();
+            output.shapes.iter().for_each(|clipped| drawn(&clipped.shape, &mut texts));
+            output.drop_without_applying_deltas();
+        }
+        assert_eq!(texts.iter().any(|t| t.contains("kept by a branch")), kept.is_some(), "{texts:?}");
+    }
 }

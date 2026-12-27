@@ -5,11 +5,12 @@ How AI agents and scripts create and change projects, with or without the editor
 OpenECraft is designed for AI agents as much as for people. Whatever an agent uses to reach it, now or later, it gets
 the same powers as the editor.
 
-- **One command registry for every front end.** Every function of the editor is a command of a plugin; the Rust API,
-  the command line, the MCP server and any future protocol take their commands from the same registry, so nothing is
-  available only in the editor. Every command can also be reached without hover or a right-click (from the ribbon,
-  a pane or a selection's command list), so a touch interface (item [6.16](../roadmap/phase-6-beyond.md#6-16)) offers
-  the same commands.
+- **One command registry for every front end.** The Rust API, the command line, the MCP server and any future protocol
+  take their commands from the same registry. The rule is that every change a user can make in the editor is a command
+  there ([D-H1](../roadmap/decisions.md#d-h1)). That is not reached yet: see
+  [Parity with the editor](#parity-with-the-editor). Every command is also to be reached without hover or a
+  right-click (from the ribbon, a pane or a selection's command list), so a touch interface (item
+  [6.16](../roadmap/phase-6-beyond.md#6-16)) offers the same commands.
 - **Without the editor.** The engine runs headless: an agent creates, opens, changes, checks and exports projects
   through the command line, MCP or the API without the editor ever starting.
 - **Through the files.** The project folder is readable: library items are JSON files with a published schema per
@@ -39,6 +40,108 @@ the same powers as the editor.
 - **Safe ways to work:** a dry run that previews an agent's operations as a diff, branches that people review and
   merge, and batches that change much at once and recompute once (section
   [Operations and history](operations.md#operations-and-history)).
+
+## Parity with the editor
+
+**The rule.** Every change of the project a user can make in the editor is a command of the registry or, when it needs
+the session or the machine (files, undo, branches), a tool of the command line and MCP server.
+
+**The exception.** Releases and safety sign-offs stay with a named person: releasing or approving a revision, accepting
+a safety finding, and the signature and verdicts of an inspection report. An agent may prepare them, never complete
+them. The editor's steps `release_revision` and `decide_revision` have no command. What holds the exception is
+[below](#sign-offs-and-check-settings).
+
+**The gaps.** Not every edit has its command yet. `openecraft/src/conventions/command_parity.txt` lists the edits whose
+command has another name, those reserved for a person, those that only follow from another edit, and the known gaps
+with a note each. An edit whose equivalent is not certain is on the list of gaps too. The largest gaps are creating and
+deleting harnesses, the revision workflow (create, submit, withdraw), reviews and change requests, the symbol editor and
+removing items from the panel layout.
+
+**The test.** `every_edit_of_the_editor_has_a_command` (`openecraft/src/conventions/steps.rs`) reads the source of the
+editor, its crates and the website as syntax trees and follows the name of every undo step to where it is written, also
+through imports under another name. It fails for a step that is neither a command nor in the file, for a name or a call
+it cannot read and for a line no longer needed. The lines without a command (gaps, reserved for a person, no change of
+their own) each have a highest number in the test. It is to be lowered whenever lines go: it is no exact count, so it can
+stay above the lines there are after merges, and what is left between them would let a new edit in.
+
+The test compares names, not what a command does. A reviewer has to watch what it cannot see:
+
+- a step that takes the name of a command, or of a line that maps to one, but changes something else;
+- a further change inside a step that is listed already, or in the same file under a listed name;
+- a change made by a method of the session that names no step, such as `Session::sync` or `Session::replace`;
+- a further change inside a view that writes its copy of the project while it is drawn (the page editor, the panel
+  layout, the property panes): only the function that writes is listed.
+
+## Sign-offs and check settings
+
+What a program may not complete, and what it may change of the project check. One gate decides it,
+`openecraft_core::signoff`: it reads the recorded ops of a step before it is committed, so it does not matter which command,
+plugin, script or program made the step. A step whose ops touch none of the guarded fields (revisions, approvers, protections,
+reviews, check settings, rule sets, inspection, the revision index, page locks) costs a look at its ops, however large the
+project is. Otherwise only those fields are compared, never the pages, except the page snapshot of a revision the step itself wrote.
+
+Not decided from ops: a plain plugin command (`Registry::command`), whose ops are made by comparison at its end as before;
+`Plugins::run` without a history; and `batch_project_properties`, which writes files and compares the revision index only.
+Opening or replacing a whole project is no step and is not looked at.
+
+**Person or program.** A step carries where it came from (`engine::Origin`):
+
+| Way in | Taken as |
+| --- | --- |
+| The editor: a click, a typed value, a built-in command | A person |
+| The editor: a command of an external or WASM plugin, a stored script | A program |
+| An event handler of a plugin or script | A program |
+| The assistant of the editor, agents at its MCP endpoint, the MCP server of the command line, `run_code` there | A program |
+| The command line at a terminal (input and error output both) | A program that asks: it names what is signed, and the person answers `yes`. The name signed with is that of the settings of the computer, not a parameter |
+| The command line without a terminal (a script, a pipe, a scheduled run) | A program |
+| Another editor on a shared folder or a project server | As it was taken where the step was made; the receiving side cannot check it |
+
+**What cannot be told apart.** The question at the terminal protects against accidents and ordinary agents: an agent with a
+terminal of its own can answer it like a person. So can a program signed in at the project server, whose web page takes every
+request as its user's. An agent that controls the mouse and keyboard of the editor is the person for the program. Whoever may
+write the files of a project can change them without any command. The gate keeps an agent from completing a sign-off by
+the ordinary commands; it is no protection against somebody who controls the computer. Library files another program changed
+while the editor is open are read back as a person's edit, too: a check scheme changed that way is not recorded.
+
+**Always left to a person,** whatever the setting below says:
+
+- a revision released, a released one changed or deleted, an approval given or changed, the approvers, the pages of a
+  revision under review, the revision index of the project once something is released;
+- released pages unlocked without a revision that takes the changes, and a protection taken off;
+- a finding of a safety check accepted (`signoff::SAFETY_CHECKS`: functional safety, short circuit, the ratings of busbars
+  and of the assembly; the check of the SCCR joins them when there is one);
+- in the inspection report the inspector, the tester, the signature, the limits and every answer that is a verdict
+  (OK, Not OK, Not applicable), and any change of a signed report;
+- the setting below. The record of what programs changed is written by the gate: what a program writes there is dropped.
+
+A program prepares: it starts the next revision as a draft when something is released, fills in the measured values of
+the inspection report, and suggests an acceptance or a check setting (`suggest_check_change`), which a person confirms
+in the check settings of the editor (`decide_check_suggestion`).
+
+A program does not undo or redo a step when that would bring back or remove one of these. A program does not take over a branch, or values of the journal,
+that bring one either, even if a person signed it there: a person takes such a branch over. The editor then lists the
+sign-offs it brought, since the files of a branch may have been written by another program. Bringing a branch up to date
+with its project is not looked at: what it takes over stands in the project already.
+
+**The setting** ([D-H11](../roadmap/decisions.md#d-h11)), `set_agent_check_policy`, says what programs may do to the check settings (checks switched on or off,
+levels, types, schemes, trades, rule sets), to the required performance level of the safety functions and to findings of other checks they accept, always under their own name:
+
+| Value | A program may |
+| --- | --- |
+| `all` (the default, also for a project without the setting) | Change all of them. Every change is recorded: what, when, by which program, the value before |
+| `suggest_safety` | Change those of other checks, recorded; for the safety checks, a lower performance level, a safety function removed and the rule sets only suggest |
+| `none` | Change none, only suggest |
+
+A higher performance level or a new safety function is recorded with every value and never refused. Where a program may lower
+a level or remove a safety function, the accepted findings of that function lapse and count again.
+
+It is kept in the check settings of the project (`CheckSettings::agents`), so it travels with the project and its
+templates and is shown in the check settings of the editor. The file format version stays: the fields are optional, and
+a build that does not know them drops them when it saves, which gives the default again. The default is a deliberate exception beside
+D-H1: switching a check off removes the finding, but accepts nothing. It relies on the person who releases reading the list. The Revisions pane always shows the setting in force, so
+that a reset is seen, and lists what programs changed since the last release beside the button that releases: the safety
+checks first and marked, with how many of their findings the settings hide or lower now. Every record has an ID of its own,
+so it stays listed after a change back, a save, a branch and a merge, until a release holds it.
 
 ## Operation events
 

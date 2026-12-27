@@ -214,7 +214,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    `inspection` (the inspection and test report: its data, visual inspection and
    signature, the circuits with their limits and results, the verdicts; shared projects
    merge the header and the results of each circuit as records, like the review),
-   `report_blocks`, `item_numbers` (roadmap 3.7: the item numbers of the shipped library items of every kind, derived and never stored), `revision`, `review`, `compare`, `object_history` (roadmap 3.29: the lines of `history/` about one page or device, with the device tags as they were at each line), `transfer` (pages and objects copied
+   `report_blocks`, `item_numbers` (roadmap 3.7: the item numbers of the shipped library items of every kind, derived and never stored), `revision`, `signoff` (what stays with a person, whichever way a step is made: `docs/architecture/automation.md`), `review`, `compare`, `object_history` (roadmap 3.29: the lines of `history/` about one page or device, with the device tags as they were at each line), `transfer` (pages and objects copied
    into another project with new ids, drawn in the target's standard: its library items
    of the same key are used, only those it lacks are copied), `simulation` (the circuits of the
    project simulated: `Circuit` with the nets as nodes and the paths through the symbols
@@ -313,8 +313,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    files; it saves every committed change, only the files that changed, and packs the
    folder as an `.oecz` archive of version 16, versions 1 to 15 still read; the files of
    a commit take their places as one step of the save journal `store/fold`
-   (`.save/fold.json`, flushed before the renames, finished by the next open; a full save
-   is not journaled across files yet, unlike the split project's `.oecp-save`);
+   (`.save/fold.json`, flushed before the renames, finished by the next open), as do those of a
+   full save over a folder; only a new folder gets its files one by one, the manifest last;
    there is no database store: the files are the project, ADR 0015; `store/journal` is the
    writer of the operation journal, roadmap 3.26: a thread appends every transaction as a
    line of `engine::journal` to `journal/<client>-<date>-<session>.jsonl`, with its own
@@ -797,12 +797,14 @@ runs only that part (about a minute at 500 pages on an idle machine), `forms` on
   (`history.rs`, a thin wrapper over `engine`) applies them as steps. Nothing finds a change by
   comparing the open project afterwards (2.3's last pull request removed `History::track`,
   `track_as`, `amend` and `Prj::legacy_mut`). Heavy payloads (part models, embedded documents) are shared
-  with `Arc` so that copies stay cheap, and so are the pages: `Project::pages` is a `PageList`
-  (`model/page_list.rs`), whose clone copies no page and which copies a shared page when it is
+  with `Arc` so that copies stay cheap, and so are the pages and the enclosures of the panel layout: `Project::pages` and `Layout::enclosures` are a `SharedList`
+  (`model/shared_list.rs`), whose clone copies no row and which copies a shared row when it is
   changed. The committed project, `Session::snapshot`, the inputs of the queries and the project a
-  declared check or report gets (`Reader::view`) hold the same pages. A walk with `iter_mut` copies every
-  shared page it is handed: pick the pages first (`iter_mut().filter(…)`, `.find(…)`,
-  `Project::whole_pages_mut_if`), or use `PageList::update` when only the change itself tells. Derived state is written in one of four places, each
+  declared check or report gets (`Reader::view`) hold the same rows. A walk with `iter_mut` copies every
+  shared row it is handed: pick the rows first (`iter_mut().filter(…)`, `.find(…)`,
+  `Project::whole_pages_mut_if`), or use `SharedList::update` when only the change itself tells. A step shares the
+  pages it left alone again (`PageList::share`: `Ctx::edit` with the project before it, the engine with the working project),
+  and a comparison takes a page both sides share as unchanged without reading it (`stats::Counts::pages_read` counts the others). Derived state is written in one of four places, each
   before the history starts or inside a step: `Project::normalize` and the working copy of a
   project folder run on the project before `History::new` / `History::replace`; the client
   number a project takes when it becomes a working copy later (`Session::work_on_copy`) is
