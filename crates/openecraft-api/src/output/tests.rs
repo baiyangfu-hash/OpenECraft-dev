@@ -503,3 +503,12 @@ fn a_batch_adds_a_page_and_sets_the_project_info_in_one_step() {
     assert!(batch_steps(&plugins, Some(&prj), json!({ "steps": [{ "command": "undo" }] }).as_object().unwrap()).is_err());
     assert!(plugins.batch(&[json!({ "command": "add_page" })]).is_err());
 }
+
+#[test]
+fn the_page_of_an_export_of_several_pages_counts() {
+    let mut prj = demo_project();
+    let mut export = |page: &str| run("export", Some(&mut prj), json!({ "format": "pdf", "page": page }), &mut NoFiles).map(|v| v.as_str().unwrap().matches("/Type /Page ").count());
+    let one = export("1").unwrap();
+    assert!(one >= 1 && export("1, 2").unwrap() == 2 * one, "{one}");
+    assert!(export("no such page").unwrap_err().contains("no such page"));
+}

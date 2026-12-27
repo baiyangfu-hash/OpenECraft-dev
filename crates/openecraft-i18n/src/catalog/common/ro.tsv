@@ -191,6 +191,7 @@ Device tag	Identificator de dispozitiv
 Device tag of the board (default: the next free one)	Identificatorul de dispozitiv al plăcii (implicit: următorul liber)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Aparatul la care merge conductorul de împământare al structurii (bară de împământare sau de echipotențializare); gol: niciunul
 Device {}	Dispozitiv {}
+Device {} already exists	Dispozitivul {} există deja
 Devices	Dispozitive
 Diameter (mm)	Diametru (mm)
 Dimensions	Dimensiuni
@@ -449,6 +450,7 @@ Name of the copy	Numele copiei
 Name of the plot, e.g. the cadastral parcel	Numele terenului, de ex. parcela cadastrală
 Name of the point, e.g. a survey point	Numele punctului, de ex. un punct geodezic
 Name of the template	Numele șablonului
+Name of the title block	Numele cartușului
 Net	Rețea
 Never	Niciodată
 New group	Grup nou
@@ -719,6 +721,7 @@ Remove the level	Elimină nivelul
 Remove the lightning protection system	Elimină protecția contra trăsnetului
 Remove the reference point	Eliminați punctul de referință
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Au fost eliminate {} intrări de istoric și {} fișiere; baza de date are {} MB în loc de {} MB
+Removes the point	Elimină punctul
 Rename the devices whose letters do not fit the scheme	Redenumirea dispozitivelor ale căror litere nu corespund schemei
 Repair	Reparație
 Report	Raport
@@ -766,6 +769,7 @@ Saved catalog {}	Catalogul {} a fost salvat
 Saved user {}	Utilizatorul {} a fost salvat
 Saved {}	S-a salvat {}
 Scale	Scară
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Scara desenului: 20 pentru unul la 1:20, al cărui indicator este desenat de 20 de ori mai mare (implicit: 1)
 Scenarios	Scenarii
 Schematic	Schemă
 Screw	Șurub
@@ -798,6 +802,7 @@ Sign in with Cloudflare Access in the web browser…	Autentificare cu Cloudflare
 Sign out	Deconectare
 Sign the report	Semnează raportul
 Signal lamp	Lampă de semnalizare
+Signal range	Domeniu de semnal
 Signal type	Tip de semnal
 Signature	Semnătură
 Signed	Semnat

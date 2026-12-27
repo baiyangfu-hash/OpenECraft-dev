@@ -547,7 +547,7 @@ pub fn resolved<'a>(plugins: &Plugins, prj: &'a Project, run: &CheckRun, issues:
     let ran = |id: &str| {
         let check = crate::accepted_check(id);
         let code = id.split(':').next().unwrap_or_default();
-        plugins.checks().any(|c| c.name == check && c.runs(prj)) && !failed.contains(check) && prj.check_settings.level(code) != Some(Level::Off)
+        plugins.checks().any(|c| c.name == check && c.runs(prj)) && !failed.contains(check) && prj.checks().level(code) != Some(Level::Off)
     };
     let objects = |id: &str| openecraft_core::issue::parse_key(id).map(|(_, _, ids)| ids).unwrap_or_default();
     let scope = run.object_ids(prj);
@@ -648,11 +648,11 @@ fn check_scheme(plugins: &Plugins, prj: &mut Project, a: &Args, files: &mut dyn 
     };
     // The scheme applies to this run only: the project keeps its own.
     let mut with_scheme = prj.clone();
-    let named = (!scheme.starts_with('{')).then(|| prj.check_settings.find(scheme)).flatten();
+    let named = (!scheme.starts_with('{')).then(|| prj.find_check_scheme(scheme)).flatten();
     if let Some(named) = named {
         // Checks switched off by a file of an earlier version stay with the scheme the project uses.
         with_scheme.check_settings.upgrade();
-        with_scheme.check_settings.scheme_id = named.id.clone();
+        with_scheme.check_settings.scheme_id = prj.id_of_key(openecraft_core::model::checks::KIND, &named).unwrap_or_default();
         return Ok(check_run_json(plugins, &with_scheme, &run));
     }
     let text = if scheme.starts_with('{') {
@@ -662,6 +662,11 @@ fn check_scheme(plugins: &Plugins, prj: &mut Project, a: &Args, files: &mut dyn 
         let bytes = files.read(scheme).map_err(|e| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no check scheme {}, and it cannot be read as a file: {}", scheme, e)))?;
         String::from_utf8(bytes).map_err(|e| tr_fmt!("Not a check scheme: {}", e))?
     };
+    // A scheme of a standard is read only: this run changes a copy of it.
+    if let (Err(_), Some(used)) = (with_scheme.check_settings_mut(), prj.checks().scheme) {
+        let name = (1..).map(|n| format!("{} {n}", used.name)).find(|n| prj.check_scheme(n).is_none()).unwrap_or_default();
+        with_scheme.check_settings.scheme_id = with_scheme.check_settings.add(openecraft_core::model::checks::CheckScheme { name, ..used.clone() });
+    }
     openecraft_core::checks::apply_scheme(&mut with_scheme, &text)?;
     Ok(check_run_json(plugins, &with_scheme, &run))
 }
@@ -701,7 +706,13 @@ fn list_report_steps(plugins: &Plugins, _: Option<&mut Project>, _: &Args, _: &m
 
 /// The areas a code step declares, by the names of the external protocol (lower case); None: it reads everything.
 pub fn step_reads(s: &crate::ReportStep) -> Option<Value> {
-    s.reads.as_ref().map(|r| r.areas.iter().map(|a| format!("{a:?}").to_lowercase()).collect())
+    use openecraft_core::report_queries::Area;
+    let name = |a: &Area| match a {
+        Area::SentConnections => "connections".to_string(),
+        Area::SentNets => "nets".to_string(),
+        a => format!("{a:?}").to_lowercase(),
+    };
+    s.reads.as_ref().map(|r| r.areas.iter().map(name).collect())
 }
 
 fn list_views(plugins: &Plugins, prj: Option<&mut Project>, _: &Args, _: &mut dyn Files) -> Result<Value, String> {
@@ -973,8 +984,11 @@ pub fn export_content(plugins: &Plugins, fs: Option<&dyn FileSystem>, prj: &Proj
         None => Map::new(),
     };
     let charset = args.remove(interchange::CHARSET);
-    if let Some(page) = a.str("page").filter(|_| takes("page")) {
-        args.insert("page".into(), page.into());
+    if let Some(page) = a.str("page") {
+        // An export of several pages takes names and ranges.
+        if let Some(name) = ["page", "pages"].into_iter().find(|n| takes(n)) {
+            args.insert(name.into(), page.into());
+        }
     }
     if let Some(section) = a.str("working_section").filter(|s| !s.trim().is_empty()) {
         if !takes("working_section") {
