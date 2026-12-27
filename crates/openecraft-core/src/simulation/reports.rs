@@ -32,7 +32,7 @@ fn switched_motor(prj: &Project) -> Option<(&str, (usize, u64))> {
     };
     let (_, motor, _) = kinds().find(|(_, _, k)| matches!(k, K::Motor3 | K::Motor1 | K::MotorDc))?;
     let main: std::collections::HashSet<&str> = kinds().filter(|(_, _, k)| matches!(k, K::MainContacts3 | K::MainContacts4 | K::MainContact)).map(|(_, s, _)| s.tag.as_str()).collect();
-    let coil = |s: &crate::model::SymbolInst| prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == crate::symbols::Func::Coil);
+    let coil = |s: &crate::model::SymbolInst| crate::functions::kind_of(prj, s) == Some(K::Coil);
     let contactor = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).any(|s| main.contains(s.tag.as_str()) && coil(s));
     let page = prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.id == motor.id))?;
     contactor.then_some((motor.tag.as_str(), (page, motor.id)))
@@ -42,7 +42,7 @@ fn switched_motor(prj: &Project) -> Option<(&str, (usize, u64))> {
 /// tests how a contactor switches a motor: the other checks find no missing self-holding contact.
 pub fn scenario_issues(prj: &Project, nl: &Netlist, models: &[Model]) -> Vec<Issue> {
     if prj.simulation.scenarios.is_empty() {
-        let note = |(tag, target)| crate::issue!(Severity::Info, Some(target), "No simulation scenario tests that {} starts and stops as intended", tag);
+        let note = |(tag, target): (&str, (usize, u64))| crate::issue!(Severity::Info, Some(target), "No simulation scenario tests that {} starts and stops as intended", tag);
         return switched_motor(prj).map(note).into_iter().collect();
     }
     let circuit = Circuit::build_with(prj, nl, models);

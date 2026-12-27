@@ -16,13 +16,13 @@ fn project(steps: &str) -> Project {
 fn a_motor_behind_a_contactor_without_a_scenario_is_noted() {
     let mut prj = crate::sample::demo_project();
     prj.simulation.scenarios.clear();
-    let nl = crate::netlist::build(&prj);
+    let nl = crate::netlist::Netlist::build(&prj, true);
     let found = scenario_issues(&prj, &nl, &builtin());
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].severity, Severity::Info);
     assert!(found[0].message().contains("-M1"), "{}", found[0].message());
     let relay = crate::sample::example("self_holding_relay").unwrap();
-    assert!(scenario_issues(&relay, &crate::netlist::build(&relay), &builtin()).is_empty(), "no motor, no note");
+    assert!(scenario_issues(&relay, &crate::netlist::Netlist::build(&relay, true), &builtin()).is_empty(), "no motor, no note");
 }
 
 #[test]
