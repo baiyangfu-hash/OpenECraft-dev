@@ -314,6 +314,26 @@ fn door_sides_have_their_own_tools() {
 }
 
 #[test]
+fn a_routing_path_is_drawn_on_the_inside_of_the_door() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut ui = PanelUi { face: Face::Door, ..Default::default() };
+    assert!(!ui.tool_allowed(&Tool::RoutingPath));
+    ui.door_inside = true;
+    assert!(ui.tool_allowed(&Tool::RoutingPath) && !ui.tool_allowed(&Tool::Reservation));
+    ui.path_points = vec![p(100.0, 200.0), p(100.0, 400.0)];
+    let id = ui.add_routing_path(&mut prj, 0);
+    let e = &prj.layout.enclosures[0];
+    let z = e.depth - ui.path_height;
+    assert_eq!(e.paths.iter().find(|x| x.id == id).unwrap().points, [[100.0, 200.0, z], [100.0, 400.0, z]]);
+    // Corners clicked on one face are none of another one.
+    ui.path_points = vec![p(100.0, 200.0)];
+    ui.show_face(Face::Door, true);
+    assert_eq!(ui.path_points.len(), 1);
+    ui.show_face(Face::Plate, false);
+    assert!(ui.path_points.is_empty());
+}
+
+#[test]
 fn chosen_profile_parts_are_kept_per_kind_and_door() {
     let mut ui = PanelUi::default();
     ui.choose_profile_part(ItemKind::Duct, "GEN.DUCT-60X80");
@@ -1225,7 +1245,7 @@ fn wires_are_laid_out_on_another_thread_with_their_progress_shown() {
     let mut moved = prj.clone();
     let device = moved.layout.enclosures[0].items.iter().position(|i| i.kind == ItemKind::Device).unwrap();
     moved.layout.enclosures[0].items[device].x += 30.0;
-    ui.drag = Some(MoveDrag { start: openecraft_core::geom::p(0.0, 0.0), originals: Vec::new(), resize: None, before: None });
+    ui.drag = Some(MoveDrag { start: openecraft_core::geom::p(0.0, 0.0), ..Default::default() });
     let dragged = ui.scene_3d(&ctx, &moved, &an, 0, &shown);
     assert!(dragged.waiting.is_some() && ui.layouts.progress().is_none());
 }
