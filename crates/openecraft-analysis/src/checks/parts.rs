@@ -4,7 +4,7 @@
 
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::model::Project;
-use openecraft_core::parts::quality;
+use openecraft_core::parts::{quality, stored_part, variant};
 use openecraft_i18n::tr_const;
 use std::collections::BTreeMap;
 
@@ -40,15 +40,23 @@ fn property_text(template: &str) -> Option<&'static str> {
     PROPERTIES.iter().copied().find(|t| t.strip_prefix("Part {}: ") == Some(template))
 }
 
-/// One finding for every faulty property of a part; a missing one is a note.
+/// One finding for every faulty property of a part; a missing one is a note. A variant that takes fields from its
+/// base is checked with them.
 pub(super) fn check_properties(prj: &Project) -> Vec<Issue> {
-    quality::check_parts(&prj.parts, false)
+    let whole = prj.parts.iter().any(|p| p.inherits()).then(|| prj.parts.iter().map(|p| variant::resolve(p, &|n| stored_part(prj, None, n)).into_owned()).collect::<Vec<_>>());
+    // Two faults of one kind of a part (two list prices) are told apart by their place.
+    let mut met: BTreeMap<(usize, &str), usize> = BTreeMap::new();
+    quality::check_parts(whole.as_deref().unwrap_or(&prj.parts), false)
         .into_iter()
         .filter_map(|(i, f)| {
             let number = prj.parts[i].number.clone();
             let severity = if f.template.ends_with("is missing") { Severity::Info } else { Severity::Warning };
             let args = std::iter::once(number.clone()).chain(f.args).collect();
-            Some(Issue::new(severity, property_text(f.template)?, args, None).discriminated(prj.library_id("part", &number)).of_parts([number]))
+            let id = prj.library_id("part", &number);
+            let nth = met.entry((i, f.template)).or_default();
+            *nth += 1;
+            let by = if *nth == 1 { id } else { format!("{id}#{nth}") };
+            Some(Issue::new(severity, property_text(f.template)?, args, None).discriminated(by).of_parts([number]))
         })
         .collect()
 }
@@ -56,7 +64,8 @@ pub(super) fn check_properties(prj: &Project) -> Vec<Issue> {
 /// The part numbers several parts of the project have, with how many and the library ID.
 pub(super) fn given_twice(prj: &Project) -> Vec<(String, String, usize)> {
     let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
-    for p in &prj.parts {
+    // One without a number is a finding of its own (`check_properties`).
+    for p in prj.parts.iter().filter(|p| !p.number.trim().is_empty()) {
         *counts.entry(&p.number).or_default() += 1;
     }
     counts.into_iter().filter(|(_, n)| *n > 1).map(|(number, n)| (prj.library_id("part", number), number.to_string(), n)).collect()

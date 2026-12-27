@@ -774,15 +774,18 @@ fn read_components(part: &mut Part, el: &Element, variant: Option<&Element>, num
 }
 
 /// Groups the parts `read` from one `<part>` (each with its variant id): the one with the number `partnr`, otherwise the
-/// first, is the part and the others are its variants ([`Part::variant_of`]). They stay whole parts. An id met before
-/// becomes what the number adds to that of the part.
+/// first, is the part and the others are its variants ([`Part::variant_of`]). They stay whole parts, without the ERP number
+/// of the part, which belongs to it alone. An id met before becomes what the number adds to that of the part.
 fn group_variants(read: &mut [(String, Part)], partnr: &str) {
     let Some(base) = read.iter().position(|(_, p)| p.number == partnr).or((!read.is_empty()).then_some(0)) else { return };
-    let number = read[base].1.number.clone();
+    let (number, erp) = (read[base].1.number.clone(), read[base].1.erp_number.clone());
     let mut met: Vec<String> = Vec::new();
     for (_, (id, part)) in read.iter_mut().enumerate().filter(|(i, (_, p))| *i != base && p.number != number) {
         part.variant = if met.contains(id) { crate::variant::id_of(&number, &part.number) } else { id.clone() };
         part.variant_of = number.clone();
+        if part.erp_number == erp {
+            part.erp_number.clear();
+        }
         met.push(part.variant.clone());
     }
 }

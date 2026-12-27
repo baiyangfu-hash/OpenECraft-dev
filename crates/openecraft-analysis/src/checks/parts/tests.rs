@@ -57,3 +57,24 @@ fn one_erp_or_pdm_number_belongs_to_one_part() {
     prj.parts[1].erp_number = "101".into();
     assert_eq!(messages(&prj).len(), 1, "the number of the part comes first");
 }
+
+#[test]
+fn a_part_that_takes_its_fields_from_a_base_is_checked_with_them() {
+    let variant = Part { number: "ACME.1-V2".into(), variant_of: "ACME.1".into(), voltage: "24".into(), ..Default::default() };
+    let found = check_properties(&project(vec![variant, part("ACME.1")]));
+    assert_eq!(found.iter().map(Issue::message).collect::<Vec<_>>(), ["Part ACME.1-V2: the voltage '24' needs its unit, e.g. V"]);
+}
+
+#[test]
+fn parts_without_a_number_do_not_share_one() {
+    assert!(given_twice(&project(vec![part(""), part("")])).is_empty(), "each is reported for its missing number");
+}
+
+#[test]
+fn two_faults_of_one_kind_of_a_part_have_keys_of_their_own() {
+    use openecraft_core::parts::ListPrice;
+    let prices = [("EUR", -1.0), ("USD", -2.0)].map(|(currency, price)| (currency.to_string(), ListPrice { price, ..Default::default() }));
+    let found = check_properties(&project(vec![Part { prices: prices.into(), ..part("ACME.1") }]));
+    assert_eq!(found.len(), 2);
+    assert_ne!(found[0].finding_key(), found[1].finding_key(), "accepting one leaves the other open");
+}
