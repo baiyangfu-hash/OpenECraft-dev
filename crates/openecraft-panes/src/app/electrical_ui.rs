@@ -142,7 +142,7 @@ fn sizing_tables(ui: &mut egui::Ui, n: &mut Nfpa, tables: Option<&Tables>) {
     ui.end_row();
     ui.label(tr("Current-carrying conductors together"));
     let mut count = n.conductors.unwrap_or(0);
-    if ui.add(egui::DragValue::new(&mut count).speed(0.1).range(0..=1000)).on_hover_text(tr("0 = three for each bunched circuit")).changed() {
+    if ui.add(egui::DragValue::new(&mut count).speed(0.1).range(0..=1000).clamp_existing_to_range(false)).on_hover_text(tr("0 = three for each bunched circuit")).changed() {
         n.conductors = (count > 0).then_some(count);
     }
     ui.end_row();
