@@ -81,10 +81,13 @@ fn symbol(prj: &Project, at: PinRef) -> &SymbolInst {
     &prj.pages[at.page].symbols[at.sym]
 }
 
-/// The connection is a protective conductor: by its potential, its colour or a point named PE.
+/// The connection is a protective conductor: by its potential, a point named PE or the colour set on
+/// its wires. The colour it has from the core it is on says nothing: the core can be the wrong one.
 fn protective(prj: &Project, c: &Connection) -> bool {
     let named = |at: PinRef| symbol(prj, at).pins.get(at.pin).is_some_and(|l| l == "PE");
-    [&c.potential, &c.net].iter().any(|n| crate::potentials::is_protective(prj, n)) || is_protective_core(&c.color) || named(c.a) || named(c.b)
+    let wire = |&(pi, id): &(usize, u64)| prj.pages.get(pi)?.wires.iter().find(|w| w.id == id);
+    let colored = if c.cable.is_empty() { is_protective_core(&c.color) } else { c.wires.iter().filter_map(wire).any(|w| is_protective_core(&w.color)) };
+    [&c.potential, &c.net].iter().any(|n| crate::potentials::is_protective(prj, n)) || colored || named(c.a) || named(c.b)
 }
 
 fn pair(prj: &Project, c: &Connection) -> (String, String) {
@@ -249,11 +252,13 @@ fn lines_of(prj: &Project, tag: &str) -> Vec<u64> {
     prj.pages.iter().flat_map(|pg| &pg.cable_defs).filter(|d| d.cable == tag).map(|d| d.id).collect()
 }
 
-/// The cores of `cable` carry the connections `keys` and no others.
+/// The cores of `cable` carry the connections `keys` and no others, a protective core none but a
+/// protective conductor.
 fn carries(cable: &Cable, keys: &[(ConnectionKey, bool)]) -> bool {
     let names = cable.core_list();
     let carried: HashSet<ConnectionKey> = cable.core_rows.iter().filter(|r| names.contains(&r.name)).filter_map(|r| r.connection).collect();
-    carried.len() == keys.len() && keys.iter().all(|k| carried.contains(&k.0))
+    let wrong = |r: &line::Core| is_protective_core(&r.name) && keys.iter().any(|k| !k.1 && r.connection == Some(k.0));
+    carried.len() == keys.len() && keys.iter().all(|k| carried.contains(&k.0)) && !cable.core_rows.iter().any(wrong)
 }
 
 /// Puts the connections `keys` (with whether each is a protective conductor) on the cores of the
@@ -261,7 +266,8 @@ fn carries(cable: &Cable, keys: &[(ConnectionKey, bool)]) -> bool {
 /// protective conductor the green-yellow one. A core missing is added.
 fn assign(prj: &mut Project, index: usize, keys: &[(ConnectionKey, bool)]) {
     for r in &mut prj.cables[index].core_rows {
-        r.connection = r.connection.filter(|k| keys.iter().any(|n| n.0 == *k));
+        // No other conductor keeps a protective core.
+        r.connection = r.connection.filter(|k| keys.iter().any(|n| n.0 == *k && (n.1 || !is_protective_core(&r.name))));
     }
     let mut names = prj.cables[index].core_list();
     let part = !prj.cables[index].part.is_empty();
