@@ -110,8 +110,54 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("marker", Kind::Bool, tr_const!("Whether the revision markers are drawn at all (false hides them, also where the style puts them)")),
             optional("marker_color", Kind::Str, tr_const!("Colour of the revision markers as #rrggbb; empty: that of the style's marks")),
             optional("marker_size", Kind::Num, tr_const!("Height of the revision markers in mm (1.5 to 20); 0: the default of 3.8 mm")),
+            optional("drafts", Kind::Bool, tr_const!("Whether pages changed since the last released revision show a watermark until they are completed (complete_pages); only a person switches it off")),
         ],
         run: set_revision_marking,
+    },
+    CtxSpec {
+        name: "page_revisions",
+        help: tr_const!("Lists the revision data of the pages: for each page that has some or is a draft, whether it is a draft (changed since the last released revision and not completed) and the revisions it was completed for with description, reason, date and user"),
+        params: &[],
+        run: |c, _| Ok(page_revisions(c.project())),
+    },
+    CtxSpec {
+        name: "complete_pages",
+        help: tr_const!("Completes draft pages for the revision being prepared, else for the next one, with a description and a reason for the change; the watermark goes and the title block can show the data. Left to a person. A page changed afterwards is a draft again"),
+        params: &[
+            optional("pages", Kind::List, tr_const!("Page names as shown by list_pages (default: all draft pages)")),
+            optional("description", Kind::Str, tr_const!("What was changed")),
+            optional("reason", Kind::Str, tr_const!("Reason for the change (a description or a reason is needed)")),
+            optional("date", Kind::Str, tr_const!("Date (YYYY-MM-DD)")),
+        ],
+        run: complete_pages,
+    },
+    CtxSpec {
+        name: "deleted_pages",
+        help: tr_const!("Lists the pages deleted from one released revision to the next and since the last one: page, description, the index of the revision without the page, reason, date and user"),
+        params: &[],
+        run: |c, _| Ok(json!({ "pages": openecraft_core::revision::deleted::all(c.project()).iter().map(deleted_json).collect::<Vec<_>>() })),
+    },
+    CtxSpec {
+        name: "explain_deleted_pages",
+        help: tr_const!("Gives the reason why pages were deleted since the last released revision; it stays in the list of deleted pages (deleted_pages). Left to a person"),
+        params: &[
+            param("reason", Kind::Str, tr_const!("Why the pages were deleted")),
+            optional("pages", Kind::List, tr_const!("Page names as shown by deleted_pages (default: all without a reason)")),
+            optional("date", Kind::Str, tr_const!("Date (YYYY-MM-DD)")),
+        ],
+        run: explain_deleted_pages,
+    },
+    CtxSpec {
+        name: "merge_revisions",
+        help: tr_const!("Merges released revisions that follow each other into one, which keeps the state of the last of them; the states between are lost and the changes since the revision before stay comparable. The entries of the pages and of the deleted pages go to the merged revision, checkpoints stay. Left to a person"),
+        params: &[
+            param("from", Kind::Str, tr_const!("Name of the first revision")),
+            param("to", Kind::Str, tr_const!("Name of the last revision")),
+            optional("name", Kind::Str, tr_const!("Name of the merged revision (default: that of the last one)")),
+            optional("description", Kind::Str, tr_const!("Description (default: those of the merged revisions, one below the other)")),
+            optional("date", Kind::Str, tr_const!("Date (YYYY-MM-DD)")),
+        ],
+        run: merge_revisions,
     },
     CtxSpec {
         name: "edit_revision",
@@ -447,7 +493,7 @@ fn set_revision_marking(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let styles: Vec<&str> = prj.resolved_items("revision_style", |s| s.revision_style.as_slice()).into_iter().map(|s| s.name.as_str()).collect();
         let look = &prj.revision_marking.marker;
         let marker = json!({ "shown": !look.hidden, "color": look.color.map(|[r, g, b]| format!("#{r:02x}{g:02x}{b:02x}")), "size": (f64::from(look.height()) * 100.0).round() / 100.0 });
-        json!({ "style": prj.revision_style().name, "since": revision::marked_index(prj).map(|i| prj.revisions[i].name.clone()), "styles": styles, "marker": marker })
+        json!({ "style": prj.revision_style().name, "since": revision::marked_index(prj).map(|i| prj.revisions[i].name.clone()), "styles": styles, "marker": marker, "drafts": prj.revision_marking.drafts })
     };
     let (style, since) = (a.str("style").map(str::trim), a.str("since").map(str::trim));
     let color = match a.str("marker_color").map(str::trim) {
@@ -459,11 +505,14 @@ fn set_revision_marking(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if size.is_some_and(|s| s != 0.0 && !MarkerLook::SIZES.contains(&s)) {
         return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The size of the revision marker is 1.5 to 20 mm, or 0 for the default").to_string()));
     }
-    if style.is_none() && since.is_none() && a.value("marker").is_none() && color.is_none() && size.is_none() {
+    if style.is_none() && since.is_none() && a.value("marker").is_none() && color.is_none() && size.is_none() && a.value("drafts").is_none() {
         return Ok(report(ctx.project()));
     }
     ctx.beside_pages().edit(|prj| {
         revision::set_marking(prj, style, since).map_err(|e| crate::coded(crate::ErrorKind::NotFound, e))?;
+        if let Some(drafts) = a.value("drafts").and_then(Value::as_bool) {
+            prj.revision_marking.drafts = drafts;
+        }
         let look = &mut prj.revision_marking.marker;
         if let Some(shown) = a.value("marker").and_then(Value::as_bool) {
             look.hidden = !shown;
@@ -475,6 +524,67 @@ fn set_revision_marking(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             look.size = size;
         }
         Ok(report(prj))
+    })
+}
+
+fn page_revisions(prj: &Project) -> Value {
+    use openecraft_core::revision::pages;
+    let drafts = pages::drafts(prj);
+    let listed = prj.pages.iter().filter(|p| !p.revision_data.is_empty() || drafts.contains(&p.id));
+    let pages: Vec<Value> = listed
+        .map(|p| {
+            let revisions: Vec<Value> = p.revision_data.iter().map(|r| json!({ "revision": r.index, "description": r.description, "reason": r.reason, "date": r.date, "user": r.user })).collect();
+            json!({ "page": prj.page_full_name(p), "draft": drafts.contains(&p.id), "revisions": revisions })
+        })
+        .collect();
+    json!({ "watermark": prj.revision_marking.drafts, "highest": pages::highest(prj), "pages": pages })
+}
+
+fn deleted_json(d: &openecraft_core::model::revision::DeletedPage) -> Value {
+    json!({ "page": d.name, "id": d.page, "description": d.description, "revision": d.index, "reason": d.reason, "date": d.date, "user": d.user })
+}
+
+fn explain_deleted_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::revision::deleted;
+    let prj = ctx.project();
+    let pending = deleted::pending(prj);
+    let ids: Vec<u64> = match a.value("pages").and_then(Value::as_array) {
+        Some(names) => {
+            let find = |n: &str| pending.iter().find(|d| d.name == n.trim()).map(|d| d.page).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Page {} was not deleted since the last released revision", n)));
+            names.iter().map(|n| find(n.as_str().unwrap_or_default())).collect::<Result<_, String>>()?
+        }
+        None => pending.iter().filter(|d| d.reason.is_empty()).map(|d| d.page).collect(),
+    };
+    let user = openecraft_core::settings::signer(&[], &prj.info.creator);
+    ctx.beside_pages().edit(|prj| {
+        deleted::explain(prj, &ids, a.req("reason"), a.str("date").unwrap_or_default(), &user)?;
+        Ok(json!({ "pages": deleted::pending(prj).iter().filter(|d| ids.contains(&d.page)).map(deleted_json).collect::<Vec<_>>() }))
+    })
+}
+
+fn merge_revisions(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let author = openecraft_core::settings::signer(&[], &ctx.project().info.creator);
+    let text = |name: &str| a.str(name).unwrap_or_default();
+    ctx.edit(|prj| {
+        let name = openecraft_core::revision::merge::merge(prj, a.req("from"), a.req("to"), text("name"), text("description"), text("date"), &author)?;
+        let i = revision_named(prj, &name)?;
+        Ok(revision_json(&prj.revisions[i]))
+    })
+}
+
+fn complete_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::revision::pages;
+    let prj = ctx.project();
+    let ids: Vec<u64> = match a.value("pages").and_then(Value::as_array) {
+        Some(names) => names.iter().map(|n| Ok(prj.pages[crate::builtin::common::page_index(prj, n.as_str().unwrap_or_default())?].id)).collect::<Result<_, String>>()?,
+        None => pages::drafts(prj),
+    };
+    let text = |name: &str| a.str(name).unwrap_or_default().to_string();
+    let with = pages::Completion { description: text("description"), reason: text("reason"), date: text("date"), user: openecraft_core::settings::signer(&[], &prj.info.creator) };
+    ctx.edit(|prj| {
+        let index = pages::complete(prj, &ids, &with)?;
+        let names: Vec<String> = prj.pages.iter().filter(|p| ids.contains(&p.id)).map(|p| prj.page_full_name(p)).collect();
+        Ok(json!({ "revision": index, "pages": names }))
     })
 }
 

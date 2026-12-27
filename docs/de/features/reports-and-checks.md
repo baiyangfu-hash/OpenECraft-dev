@@ -350,9 +350,9 @@ Definition – die Betriebsmittel (weitere Arten von Objekten folgen), die ein F
 gruppiert: nach der Struktur (`structure`), ein Betriebsmittel auch unter seinen weiteren Kennzeichen, nach dem Typ
 (`type`) oder nach dem Wert eines Formats wie `{"format": "device.location"}`. Ohne Ebenen ist die Ansicht eine
 Liste. `leaf` gibt den Titel eines Objekts an, `sorts` die Reihenfolge und `columns` weitere Texte, alle als
-Formate; jede der `inputs` ist ein Text, der die Objekte behält, die ihn enthalten. Siebzehn Ansichten sind
+Formate; jede der `inputs` ist ein Text, der die Objekte behält, die ihn enthalten. Zwanzig Ansichten sind
 eingebaut, `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (die Nummerierungseinheiten der Verbindungen,
-Wurzel `wire_unit`, aus der Analyse) und dieselben gruppiert, `connections_by_device`, `connections_by_potential`, `connections_by_class`, `connections_by_cable`, `connections_by_page`, `cables`, `messages` (die Meldungen der Prüfung, Wurzel `issue`),
+Wurzel `wire_unit`, aus der Analyse) und dieselben gruppiert, `connections_by_device`, `connections_by_potential`, `connections_by_class`, `connections_by_cable`, `connections_by_page`, `cables`, `cables_by_structure`, `cables_by_type`, `cables_by_part`, `messages` (die Meldungen der Prüfung, Wurzel `issue`),
 `comments` (die Kommentare des Reviews, Wurzel `comment`), `plc` (die Kanäle der SPS-Karten, platziert und frei,
 Wurzel `plc_point`), `terminal_strips` (Klemmen und Reserveklemmen, Wurzel `strip_terminal`), `plugs` (Stifte und
 unbenutzte Stifte, Wurzel `plug_contact`) und `unplaced` (was noch kein Symbol hat, Wurzel `unplaced`), und Plugins können weitere mitbringen. `define_view`
@@ -546,6 +546,11 @@ mit einem Einfügepunkt, *Funktionen neben dem Plotrahmen* (`beside_the_frame`) 
 Querverweis nur mit ihrer Seite nennen kann. *Plotrahmen, Schriftfelder und Auswertungsschemata der Seiten*
 (`missing_forms`) warnt vor einer Seite, die etwas nennt, das das Projekt nicht hat, und *Bohrbilder der
 Artikel* (`drilling_patterns`) vor Bohrbildern ohne Namen oder mit einem Namen, der zweimal vorkommt.
+*Platzhalter und Spalten der Formulare* (`form_contents`) sieht in die Formulare selbst: Die Prüfung nennt
+die Platzhalter von Schriftfeldern, Plotrahmen, Stempel und gezeichneten Berichtsformularen, die durch nichts
+gefüllt werden, die Spalten, die ein Berichtsformular oder Schema nennt und die seine Auswertung nicht hat, und die
+Betriebsmittel und Kabel, deren eigenes Auswertungsschema keine Auswertung hat. Formulare von Auswertungen, die ein Plugin
+macht, werden nicht beurteilt.
 
 **Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, Schriftfelder,
 Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen, die Plotstiltabelle, globale

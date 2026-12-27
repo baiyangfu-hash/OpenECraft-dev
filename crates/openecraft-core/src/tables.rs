@@ -922,37 +922,31 @@ pub fn to_xlsx(prj: &Project, kind: TableKind, rows: &[Row]) -> Vec<u8> {
     xlsx::write_exact(&[(kind.title().to_string(), exported_rows(prj, kind, rows))])
 }
 
-/// What applying a file did.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Applied {
-    /// Cells changed in rows there were.
-    pub changed: usize,
-    /// The designations of the objects new rows made.
-    pub created: Vec<String>,
-    /// Why single rows or cells were left out.
-    pub problems: Vec<String>,
-}
-
 /// Applies a file written by [`to_csv`] or [`to_xlsx`] (and changed in a spreadsheet), told
 /// apart by its content, as [`apply_csv`] does.
-pub fn apply_file(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, bytes: &[u8]) -> Result<Applied, String> {
-    apply_bytes(prj, nl, open, kind, bytes, None)
+///
+/// `keeps` tells of a changed cell why it may not take the value the file has ([`ReadOnly::entry`] of a working
+/// section); those cells are left out, and so are new rows it tells of.
+///
+/// [`ReadOnly::entry`]: crate::collab::ReadOnly::entry
+pub fn apply_file(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, bytes: &[u8], keeps: &Keeps) -> Result<Imported, String> {
+    apply_bytes(prj, nl, open, kind, bytes, None, keeps)
 }
 
-/// Applies a file `scheme` has written: its columns are found by the headings of the scheme, those that only inform
-/// are left out.
-pub fn apply_scheme(prj: &mut Project, nl: &Netlist, open: &Netlist, scheme: &scheme::Scheme, bytes: &[u8]) -> Result<Applied, String> {
+/// Applies a file `scheme` has written, as [`apply_file`] does: its columns are found by the headings of the scheme,
+/// those that only inform are left out.
+pub fn apply_scheme(prj: &mut Project, nl: &Netlist, open: &Netlist, scheme: &scheme::Scheme, bytes: &[u8], keeps: &Keeps) -> Result<Imported, String> {
     let reading = scheme.reading(prj, nl, open)?;
-    apply_bytes(prj, nl, open, scheme.kind, bytes, Some(&reading))
+    apply_bytes(prj, nl, open, scheme.kind, bytes, Some(&reading), keeps)
 }
 
-fn apply_bytes(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, bytes: &[u8], reading: Option<&Reading>) -> Result<Applied, String> {
+fn apply_bytes(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, bytes: &[u8], reading: Option<&Reading>, keeps: &Keeps) -> Result<Imported, String> {
     if bytes.starts_with(b"PK") {
         let rows = table_sheet(prj, kind, xlsx::read_cells(bytes)?, reading)?;
-        return apply_rows(prj, nl, open, kind, &rows, true, reading);
+        return apply_rows(prj, nl, open, kind, &rows, true, reading, keeps);
     }
     let text = std::str::from_utf8(bytes).map_err(|_| tr("Neither an Excel workbook (.xlsx) nor a CSV file in UTF-8").to_string())?;
-    apply_text(prj, nl, open, kind, text, reading)
+    apply_rows(prj, nl, open, kind, &csv_cells(text), false, reading, keeps)
 }
 
 /// The column of the table under the heading of a file.
@@ -960,10 +954,20 @@ fn file_column(prj: &Project, kind: TableKind, heading: &str, reading: Option<&R
     reading.map_or_else(|| column_index(prj, kind, heading), |r| r.column(prj, kind, heading))
 }
 
-fn apply_text(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, text: &str, reading: Option<&Reading>) -> Result<Applied, String> {
-    let records = crate::parts::parse_csv(text.trim_start_matches('\u{feff}'));
-    let records: Vec<Vec<Cell>> = records.into_iter().map(|r| r.into_iter().map(Cell::Text).collect()).collect();
-    apply_rows(prj, nl, open, kind, &records, false, reading)
+/// Why the cell of a row in a column may not get a value, in the project as it is then.
+pub type Keeps<'a> = dyn Fn(&Project, &Row, usize, &str) -> Option<String> + 'a;
+
+/// What a file ([`apply_file`]) or a replacement ([`replace`]) changed in a table.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Imported {
+    /// The number of changed cells.
+    pub changed: usize,
+    /// The designations of the new objects ([`creates`]).
+    pub created: Vec<String>,
+    /// The problems of single rows.
+    pub problems: Vec<String>,
+    /// The number of cells and new rows left out because they may not change, and why the first of them may not.
+    pub kept: Option<(usize, String)>,
 }
 
 fn is_key(cell: Option<&Cell>) -> bool {
@@ -993,12 +997,17 @@ fn table_sheet(prj: &Project, kind: TableKind, sheets: Vec<xlsx::Sheet<Cell>>, r
 /// another row and a designation of its own (a copied row), makes a new device, cable, page or part
 /// ([`creates`]). Returns the number of changed cells and new objects and the problems of single rows.
 pub fn apply_csv(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, text: &str) -> Result<(usize, Vec<String>), String> {
-    let done = apply_text(prj, nl, open, kind, text, None)?;
+    let done = apply_rows(prj, nl, open, kind, &csv_cells(text), false, None, &|_, _, _, _| None)?;
     Ok((done.changed + done.created.len(), done.problems))
 }
 
+fn csv_cells(text: &str) -> Vec<Vec<Cell>> {
+    crate::parts::parse_csv(text.trim_start_matches('\u{feff}')).into_iter().map(|r| r.into_iter().map(Cell::Text).collect()).collect()
+}
+
 /// `cleared`: the cells a row ends before are empty (a workbook leaves them out), not missing.
-fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, records: &[Vec<Cell>], cleared: bool, reading: Option<&Reading>) -> Result<Applied, String> {
+#[allow(clippy::too_many_arguments)]
+fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, records: &[Vec<Cell>], cleared: bool, reading: Option<&Reading>, keeps: &Keeps) -> Result<Imported, String> {
     let Some((header, data)) = records.split_first() else { return Err(tr("The file is empty").to_string()) };
     if !is_key(header.first()) {
         return Err(tr("The first column must be Key").to_string());
@@ -1006,8 +1015,10 @@ fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, 
     let shown = |c: &Cell| match c {
         Cell::Text(v) | Cell::Error(v) | Cell::Formula(v) => v.trim().to_string(),
     };
-    let columns: Vec<Option<usize>> = header.iter().skip(1).map(|h| file_column(prj, kind, &shown(h), reading)).collect();
-    if columns.iter().all(Option::is_none) && header.len() > 1 {
+    // In the order of the table, whatever the file has: a cable before its core.
+    let mut columns: Vec<(usize, usize)> = header.iter().enumerate().skip(1).filter_map(|(i, h)| Some((i, file_column(prj, kind, &shown(h), reading)?))).collect();
+    columns.sort_by_key(|(_, c)| *c);
+    if columns.is_empty() && header.len() > 1 {
         return Err(tr("No column of the file belongs to the table: read a file written with a scheme with that scheme").to_string());
     }
     let informs = |c: usize| reading.is_some_and(|r| r.informs(c));
@@ -1016,8 +1027,8 @@ fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, 
     let by_key: HashMap<&str, &Row> = current.iter().rev().map(|x| (x.key.trim(), x)).collect();
     let empty = Cell::Text(String::new());
     let built_in = kind.columns().len();
-    let (mut changed, mut problems) = (0, Vec::new());
-    let designation = columns.iter().position(|c| *c == Some(0)).map(|i| i + 1).filter(|_| creates(kind) && !informs(0));
+    let mut problems = Vec::new();
+    let designation = columns.iter().find(|(_, c)| *c == 0).map(|(i, _)| *i).filter(|_| creates(kind) && !informs(0));
     let own = |r: &Vec<Cell>| designation.and_then(|i| r.get(i)).map(shown).unwrap_or_default();
     // The key of each row that stands for its object: of several the one with its designation, else the first.
     let mut stands: HashMap<String, usize> = HashMap::new();
@@ -1031,7 +1042,7 @@ fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, 
     }
     let mut new = Vec::new();
     // Device renames last, so that the other cells still find the device by its key.
-    let mut renames = Vec::new();
+    let (mut edits, mut renames) = (Vec::new(), Vec::new());
     for (at, r) in data.iter().enumerate() {
         let key = r.first().map(shown).unwrap_or_default();
         let copied = stands.get(&key).is_some_and(|i| *i != at) && !own(r).is_empty() && own(r) != own(&data[stands[&key]]);
@@ -1048,8 +1059,8 @@ fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, 
             continue;
         };
         let key = &row.key;
-        for (i, c) in columns.iter().enumerate() {
-            let (Some(c), Some(entered)) = (c, r.get(i + 1).or(cleared.then_some(&empty))) else { continue };
+        for (i, c) in &columns {
+            let Some(entered) = r.get(*i).or(cleared.then_some(&empty)) else { continue };
             let value = &shown(entered);
             // As exported: a text with a space at its end or a `\n` of its own is no change.
             if informs(*c) || (*c < built_in && !kind.columns()[*c].editable) || row.cells.get(*c).is_none_or(|cell| exported(cell).trim() == exported(value).trim()) {
@@ -1060,37 +1071,30 @@ fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, 
             }
             if let Some(written) = reading.and_then(|r| r.translated(row, *c)) {
                 if exported(written).trim() != exported(value).trim() {
-                    problems.push(tr_fmt!("{}: column {} is a translation: change it in the dictionary of the project", key, shown(&header[i + 1])));
+                    problems.push(tr_fmt!("{}: column {} is a translation: change it in the dictionary of the project", key, shown(&header[*i])));
                 }
                 continue;
             }
             if !matches!(entered, Cell::Text(_)) {
-                problems.push(tr_fmt!("{}: column {} holds a formula without a value: {}", key, shown(&header[i + 1]), value));
+                problems.push(tr_fmt!("{}: column {} holds a formula without a value: {}", key, shown(&header[*i]), value));
                 continue;
             }
-            if kind == TableKind::Devices && *c == 0 {
-                renames.push((key.clone(), value.clone()));
-                continue;
-            }
-            match set_cell(prj, open, kind, key, *c, value, &ViewUnits::new()) {
-                Ok(true) => changed += 1,
-                Ok(false) => {}
-                Err(e) => problems.push(format!("{key}: {e}")),
-            }
+            let last = kind == TableKind::Devices && *c == 0;
+            if last { &mut renames } else { &mut edits }.push(Edit { row, name: key, column: *c, value: value.clone() });
         }
     }
-    for (key, value) in renames {
-        match set_cell(prj, open, kind, &key, 0, &value, &ViewUnits::new()) {
-            Ok(true) => changed += 1,
-            Ok(false) => {}
-            Err(e) => problems.push(format!("{key}: {e}")),
-        }
-    }
+    edits.extend(renames);
+    let (mut done, _) = set_open(prj, open, kind, &edits, &ViewUnits::new(), keeps);
+    problems.append(&mut done.problems);
     // The new objects last: they can take a designation a rename has set free.
-    let mut created = Vec::new();
     for at in new {
         let name = own(&data[at]);
-        let cell = |c: usize| columns.iter().position(|x| *x == Some(c)).and_then(|i| data[at].get(i + 1)).map(shown).unwrap_or_default();
+        let cell = |c: usize| columns.iter().find(|(_, x)| *x == c).and_then(|(i, _)| data[at].get(*i)).map(shown).unwrap_or_default();
+        let row = Row { key: name.clone(), cells: vec![name.clone()], target: None, locked: false };
+        if let Some(why) = keeps(prj, &row, 0, &name) {
+            done.kept.get_or_insert((0, why)).0 += 1;
+            continue;
+        }
         // A page comes after the one of the row before it.
         let after = data[..at].iter().rev().find_map(|r| r.first().map(shown).filter(|k| !k.is_empty()));
         let key = match create(prj, kind, &name, &cell, after.as_deref()) {
@@ -1100,21 +1104,66 @@ fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, 
                 continue;
             }
         };
-        for (i, c) in columns.iter().enumerate() {
-            let (Some(c), Some(entered)) = (c, data[at].get(i + 1)) else { continue };
+        for (i, c) in &columns {
+            let Some(entered) = data[at].get(*i) else { continue };
             let value = shown(entered);
             if *c == 0 || value.is_empty() || informs(*c) || *c < built_in && !kind.columns()[*c].editable {
                 continue;
             }
             if !matches!(entered, Cell::Text(_)) {
-                problems.push(tr_fmt!("{}: column {} holds a formula without a value: {}", name, shown(&header[i + 1]), value));
+                problems.push(tr_fmt!("{}: column {} holds a formula without a value: {}", name, shown(&header[*i]), value));
             } else if let Err(e) = set_cell(prj, open, kind, &key, *c, &value, &ViewUnits::new()) {
                 problems.push(format!("{name}: {e}"));
             }
         }
-        created.push(name);
+        done.created.push(name);
     }
-    Ok(Applied { changed, created, problems })
+    Ok(Imported { problems, ..done })
+}
+
+/// A cell to change; `name`: the row in a problem.
+struct Edit<'a> {
+    row: &'a Row,
+    name: &'a str,
+    column: usize,
+    value: String,
+}
+
+/// Makes the changes `edits` but those `keeps` tells of, with the released pages of the rows refused.
+fn set_open(prj: &mut Project, open: &Netlist, kind: TableKind, edits: &[Edit], units: &ViewUnits, keeps: &Keeps) -> (Imported, crate::model::released::Refusal) {
+    let (mut done, mut refused) = (Imported::default(), crate::model::released::Refusal::default());
+    let ask = |prj: &Project, e: &Edit| keeps(prj, e.row, e.column, e.value.trim());
+    // A core given to a connection is not free for the next one, so these are asked in turn; all others before anything changes.
+    let in_turn = kind == TableKind::Connections;
+    let asked: Vec<Option<String>> = edits.iter().map(|e| if in_turn { None } else { ask(prj, e) }).collect();
+    // A core is one of its cable, a designation one in its strip: it is not entered into the one that stays.
+    let (whole, part) = match kind {
+        TableKind::Connections => (6, 7),
+        TableKind::Terminals => (0, 1),
+        _ => (usize::MAX, usize::MAX),
+    };
+    let mut stays: HashMap<&str, String> = HashMap::new();
+    for (e, why) in edits.iter().zip(asked) {
+        let why = why.or_else(|| stays.get(e.row.key.as_str()).filter(|_| e.column == part).cloned()).or_else(|| if in_turn { ask(prj, e) } else { None });
+        if let Some(why) = why {
+            if e.column == whole {
+                stays.insert(&e.row.key, why.clone());
+            }
+            done.kept.get_or_insert((0, why)).0 += 1;
+            continue;
+        }
+        match set_cell(prj, open, kind, &e.row.key, e.column, &e.value, units) {
+            Ok(true) => done.changed += 1,
+            Ok(false) => {}
+            Err(problem) => {
+                if let Some(refusal) = crate::model::released::take(&problem) {
+                    refused.merge(refusal);
+                }
+                done.problems.push(format!("{}: {problem}", e.name));
+            }
+        }
+    }
+    (done, refused)
 }
 
 /// Whether a new row of the table makes a new object: a device without a symbol, a cable, a page or a part.
@@ -1187,28 +1236,15 @@ pub fn matches(row: &Row, filter: &str) -> bool {
     f.is_empty() || row.key.to_lowercase() == f || row.cells.iter().any(|c| c.to_lowercase().contains(&f))
 }
 
-/// Replaces `find` by `replace` in column `column` of the given rows. Returns the
-/// number of changed cells, the problems and the released pages of the rows it refused
+/// Replaces `find` by `replace` in column `column` of the given rows, without the cells `keeps`
+/// tells of. Returns what changed and the released pages of the rows it refused
 /// (all of them, so that one revision can take every row).
 /// An empty `find` sets the whole cell (fill).
 #[allow(clippy::too_many_arguments)]
-pub fn replace(prj: &mut Project, open: &Netlist, kind: TableKind, rows: &[Row], column: usize, find: &str, replace: &str, units: &ViewUnits) -> (usize, Vec<String>, crate::model::released::Refusal) {
-    let (mut changed, mut problems, mut refused) = (0, Vec::new(), crate::model::released::Refusal::default());
-    for r in rows {
-        let Some(cell) = r.cells.get(column) else { continue };
-        let new = if find.is_empty() { replace.to_string() } else if cell.contains(find) { cell.replace(find, replace) } else { continue };
-        match set_cell(prj, open, kind, &r.key, column, &new, units) {
-            Ok(true) => changed += 1,
-            Ok(false) => {}
-            Err(e) => {
-                if let Some(refusal) = crate::model::released::take(&e) {
-                    refused.merge(refusal);
-                }
-                problems.push(format!("{}: {e}", r.cells.first().cloned().unwrap_or_default()));
-            }
-        }
-    }
-    (changed, problems, refused)
+pub fn replace(prj: &mut Project, open: &Netlist, kind: TableKind, rows: &[Row], column: usize, find: &str, replace: &str, units: &ViewUnits, keeps: &Keeps) -> (Imported, crate::model::released::Refusal) {
+    let new = |cell: &str| if find.is_empty() { Some(replace.to_string()) } else { cell.contains(find).then(|| cell.replace(find, replace)) };
+    let edits: Vec<Edit> = rows.iter().filter_map(|row| Some(Edit { row, name: row.cells.first()?, column, value: new(row.cells.get(column)?)? })).collect();
+    set_open(prj, open, kind, &edits, units, keeps)
 }
 
 #[cfg(test)]
