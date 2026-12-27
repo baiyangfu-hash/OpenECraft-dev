@@ -428,7 +428,6 @@ Calculation	Hesaplama
 Calculations	Hesaplamalar
 Calling {}…	{} çağrılıyor…
 Cancel / select tool / clear selection	İptal / araç seç / seçimi temizle
-Card	Kart
 Cards without station: {}	İstasyonsuz kartlar: {}
 Carry the sums over to the next page	Toplamları sonraki sayfaya aktar
 Cell temperatures of the strings	Dizilerin hücre sıcaklıkları
@@ -2896,7 +2895,6 @@ Skip this version	Bu sürümü atla
 Sky	Gökyüzü
 Slat distance	Lamel aralığı
 Slat width	Lamel genişliği
-Slot	Yuva
 Slot depth	Kanal derinliği
 Slots	Slotlar
 Smallest	En küçük
@@ -2949,7 +2947,6 @@ Start of the arc	Yayın başlangıcı
 Start point	Başlangıç noktası
 Start value	Başlangıç değeri
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Projenin simülasyonunu durağan durumda başlatır, yeniden seçildiğinde sonlandırır; simülasyon çalışırken sayfalar düzenlenemez
-Station	İstasyon
 Stations and racks	İstasyonlar ve raflar
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	CPU'lar ve bus kuplörleri için istasyonlar, bus sistemleri, slotlar, başlangıç adresleri, nokta adresleri, IP adresleri ve hat topolojisi
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Bir PLC aracından istasyonlar, modüller, adresler, alt ağlar ve değişken açıklamaları
