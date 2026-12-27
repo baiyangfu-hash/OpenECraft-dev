@@ -58,6 +58,7 @@ Breaking capacity	Zdolność wyłączania
 Breaking capacity of {} below the fault current at the origin	Zdolność wyłączalna {} poniżej prądu zwarciowego w złączu
 Bridge	Mostek
 Building	Budynek
+Building installation	Instalacje w budynkach
 Buildings	Budynki
 Built-in	Wbudowana
 Built-in scheme: copy it to change it.	Schemat wbudowany: skopiuj go, aby go zmienić.
@@ -166,6 +167,7 @@ Currency	Waluta
 Current	Prąd
 Current (A)	Prąd (A)
 Custom	Niestandardowy
+Cut threads on the machine	Nacinaj gwinty na maszynie
 Cutout	Wycięcie
 Cutouts	Wycięcia
 DCavg (%)	DCavg (%)
@@ -192,12 +194,14 @@ Designation	Oznaczenie
 Device	Urządzenie
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Urządzenie (generator PV), do którego należą moduły; jego części liczą je wtedy w zestawieniu materiałów
 Device box	Skrzynka urządzenia
+Device boxes	Skrzynki urządzeń
 Device connection point	Punkt przyłączeniowy urządzenia
 Device description	Opis urządzenia
 Device tag	Oznaczenie urządzenia
 Device tag of the board (default: the next free one)	Oznaczenie urządzenia płytki (domyślnie: następne wolne)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Urządzenie, do którego biegnie przewód uziemiający konstrukcji (szyna uziemiająca lub wyrównawcza); puste: brak
 Device {}	Urządzenie {}
+Device {} already exists	Urządzenie {} już istnieje
 Devices	Urządzenia
 Diameter (mm)	Średnica (mm)
 Dimensions	Wymiary
@@ -220,6 +224,7 @@ Downloading {}…	Pobieranie {}…
 Drag to turn the model	Przeciągnij, aby obrócić model
 Drawing	Rysunek
 Drawings	Rysunki
+Drill	Wiertło
 Drilling pattern	Wzór wierceń
 Drilling pattern {}	Wzór wierceń {}
 Drive	Napęd
@@ -238,6 +243,7 @@ Emergency stop	Zatrzymanie awaryjne
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Puste: wartość domyślna. Ustaw inne wartości tam, gdzie wydanie normy, według której sprawdza się instalację, się różni.
 Enclosure	Obudowa
 Enclosures	Obudowy
+End mill	Frez trzpieniowy
 Engineering	Inżynieria
 Enterprise integration	Integracja przedsiębiorstwa
 Entire project	Cały projekt
@@ -276,6 +282,7 @@ Floor plan	Rzut
 Fluid device	Urządzenie płynowe
 Fluid device groups	Grupy urządzeń płynowych
 Fluid netlist	Lista sieci płynowych
+Fluid power	Technika płynowa
 Format	Format
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Format projektu mówiący, czy blok obowiązuje, np. project.name = \"Line 1\"; blok, który nie obowiązuje, nie ma stron; puste: obowiązuje
 Frame	Ramka
@@ -365,6 +372,8 @@ Kind	Rodzaj
 Label	Etykieta
 Language	Język
 Languages	Języki
+Larger round holes are milled, mm	Większe otwory okrągłe są frezowane, mm
+Largest difference between hole and tool, mm	Największa różnica między otworem a narzędziem, mm
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Największy dopuszczalny wskaźnik olśnienia (UGR), od 10 do 40; 0: wartość dla przeznaczenia
 Largest illuminance	Największe natężenie oświetlenia
 Last change	Ostatnia zmiana
@@ -379,7 +388,7 @@ Legal and privacy	Informacje prawne i prywatność
 Legal notice	Nota prawna
 Legal notice of the operator, disclaimer and privacy notice	Nota prawna operatora, wyłączenie odpowiedzialności i informacja o ochronie prywatności
 Length	Długość
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Długość w mm liczona dla przewodów i węży między korytkami kablowymi (0: jak narysowano)
+Length counted for what runs along it, in mm (0: as drawn)	Długość w mm liczona dla wszystkiego, co nią biegnie (0: jak narysowano)
 Letter-code class	Klasa kodu literowego
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litery od A do Z, dalsze dopuszczalne kody po | (QA|FC); puste: litery symboli
 Level	Poziom
@@ -467,6 +476,7 @@ Name of the title block	Nazwa tabliczki rysunkowej
 Net	Sieć
 Never	Nigdy
 New group	Nowa grupa
+New identifier	Nowy identyfikator
 New installation	Nowa instalacja
 New name	Nowa nazwa
 New part number	Nowy numer artykułu
@@ -480,8 +490,10 @@ No circuit {}	Brak obwodu {}
 No circuits found	Nie znaleziono obwodów
 No connection point {}	Brak punktu przyłączeniowego {}
 No connection {}	Brak połączenia {}
+No copper bar {}	Brak szyny miedzianej {}
 No core {} on cable {}	Brak żyły {} w kablu {}
 No device {}	Brak urządzenia {}
+No enclosure named {}	Brak obudowy o nazwie {}
 No enclosure {}	Brak obudowy {}
 No escape route {}	Brak drogi ewakuacyjnej {}
 No fixing {}	Brak mocowania {}
@@ -572,6 +584,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft jest dostarczany bez gwarancji. Jego obliczenia i kontrole wspomagają projektowanie; wykwalifikowana osoba musi sprawdzić wyniki pod kątem obowiązujących norm i przepisów.
 Opening	Otwór
 Operating pressure	Ciśnienie robocze
+Operations	Operacje
 Option	Opcja
 Option {}: {} is not one of its choices	Opcja {}: {} nie jest jedną z jej wartości do wyboru
 Order number	Numer zamówieniowy
@@ -594,12 +607,12 @@ PLC address {} used on several cards: {}	Adres PLC {} użyty na kilku kartach: {
 PLC address {} used {} times on card {}	Adres PLC {} użyty {} razy na karcie {}
 PLC card	Karta PLC
 PLC channels	Kanały PLC
-PLC modules of the station	Moduły PLC stacji
 PV array	Instalacja PV
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Ilość w opakowaniu
 Page	Strona
 Page description	Opis strony
+Page name	Nazwa strony
 Page name as shown by list_pages	Nazwa strony w postaci wyświetlanej przez list_pages
 Page name as shown by list_pages (default: all pages)	Nazwa strony wyświetlana przez list_pages (domyślnie: wszystkie strony)
 Page name {} is used more than once: cross references are ambiguous	Nazwa strony {} jest używana więcej niż raz: odsyłacze są niejednoznaczne
@@ -667,6 +680,7 @@ Power (kW)	Moc (kW)
 Power loss	Straty mocy
 Power supply unit	Zasilacz
 Pre-planning	Planowanie wstępne
+Preferred: the routing takes a longer way along it	Preferowana: prowadzenie wybiera nią nawet dłuższą drogę
 Press	Prasa
 Previous page	Poprzednia strona
 Price	Cena
@@ -718,6 +732,7 @@ Rear wall	Ściana tylna
 Reason for the test	Powód badania
 Rectangle	Prostokąt
 Rectangular	Prostokątny
+Rectangular punch	Stempel prostokątny
 Redo	Ponów
 Reference drawings	Rysunki referencyjne
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Oznaczenia (J1) lub prefiksy oznaczeń (J) komponentów, których piny stają się punktami przyłączeniowymi, oddzielone przecinkami (domyślnie: złącza)
@@ -741,6 +756,7 @@ Remove the level	Usuń poziom
 Remove the lightning protection system	Usuń ochronę odgromową
 Remove the reference point	Usuń punkt odniesienia
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Usunięto {} wpisów historii i {} plików; baza danych ma {} MB zamiast {} MB
+Removes the point	Usuwa punkt
 Rename the devices whose letters do not fit the scheme	Zmień nazwy urządzeń, których litery nie pasują do systemu
 Repair	Naprawa
 Report	Raport
@@ -774,6 +790,7 @@ Room for so many rows; more of them are counted below the table	Miejsce na tyle 
 Rooms	Pomieszczenia
 Rotation	Obrót
 Round	Okrągły
+Round punch	Stempel okrągły
 Route	Prowadź
 Routing	Prowadzenie
 Routing rules	Reguły prowadzenia
@@ -812,6 +829,7 @@ Shape	Kształt
 Sheets	Arkusze
 Short-circuit current	Prąd zwarciowy
 Short-circuit voltage	Napięcie zwarcia
+Shortest path between the hits of a tool	Najkrótsza droga między uderzeniami narzędzia
 Show history	Pokaż historię
 Show the logos of the catalogs	Pokaż loga katalogów
 Show the page that was open last in the reopened project	Pokaż ostatnio otwartą stronę w ponownie otwartym projekcie
@@ -823,6 +841,7 @@ Sign in with Cloudflare Access in the web browser…	Logowanie przez Cloudflare 
 Sign out	Wyloguj się
 Sign the report	Podpisz protokół
 Signal lamp	Lampka sygnalizacyjna
+Signal range	Zakres sygnału
 Signal type	Rodzaj sygnału
 Signature	Podpis
 Signed	Podpisany
@@ -876,6 +895,7 @@ T-junction	Trójnik
 Table of contents	Spis treści
 Tables	Tabele
 Tag	Oznaczenie
+Tap	Gwintownik
 Target	Cel
 Task area	Obszar zadania wzrokowego
 Technical data	Dane techniczne
@@ -928,6 +948,7 @@ The sign-in was cancelled	Logowanie zostało anulowane
 The template has no parameter {}	Szablon nie ma parametru {}
 There is a connection symbol at this point already	W tym punkcie jest już symbol połączenia
 Thermal	Termika
+Thickest sheet or bar, mm	Najgrubsza blacha lub szyna, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Ta strona nie zapisuje plików cookie, nie stosuje śledzenia i nie ładuje niczego z innych serwerów.
 Thyristor, triac, transistor	Tyrystor, triak, tranzystor
 Time	Czas
@@ -1065,6 +1086,7 @@ yes	tak
 {} does not stand on the floor: choose a part marked for floor mounting	{} nie stoi na podłodze: wybierz artykuł oznaczony do montażu na podłodze
 {} exists already	{} już istnieje
 {} exists already: pass overwrite to replace it	{} już istnieje: podaj overwrite, aby go zastąpić
+{} has nothing to manufacture	{} nie ma nic do wyprodukowania
 {} is missing at this revision	Brak {} w tej rewizji
 {} is not a PNG or JPEG image	{} nie jest obrazem PNG ani JPEG
 {} is not a number	{} nie jest liczbą

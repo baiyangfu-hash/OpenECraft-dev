@@ -238,6 +238,7 @@ Buzzer	Brzęczyk
 Buzzer BZ (JIS)	Brzęczyk BZ (JIS)
 By cross-section (thickest first)	Według przekroju (od najgrubszego)
 By device	Według urządzenia
+By device tag	Według oznaczenia urządzenia
 By position (top left first)	Według położenia (od lewego górnego)
 By wire number	Według numeru przewodu
 CH (Switzerland)	CH (Szwajcaria)
@@ -356,6 +357,7 @@ Colour of highlighted objects	Kolor wyróżnionych obiektów
 Colour of new objects being placed	Kolor nowych obiektów podczas wstawiania
 Colour of selected objects	Kolor zaznaczonych obiektów
 Column Segment is missing	Brak kolumny Segment
+Column by column	Kolumna po kolumnie
 Column of the main function	Kolumna funkcji głównej
 Column {} cannot be changed	Nie można zmienić kolumny {}
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Kolumny w kolejności, rozdzielone ;, według nazwy lub klucza właściwości, każda z własnym nagłówkiem po = (domyślnie: wszystkie kolumny)
@@ -550,7 +552,6 @@ Device model {}: the symbols or the paths are missing	Model urządzenia {}: brak
 Device tag {} must not contain blanks or the separators ; | , :	Oznaczenie {} nie może zawierać spacji ani separatorów ; | , :
 Device tag {} must not contain the reserved character {}	Oznaczenie urządzenia {} nie może zawierać zastrzeżonego znaku {}
 Device tag {} must start with -, =, + or #	Oznaczenie {} musi zaczynać się od -, =, + lub #
-Device {} already exists	Urządzenie {} już istnieje
 Device {} does not exist	Urządzenie {} nie istnieje
 Devices and connection points	Urządzenia i punkty połączeń
 Devices by structure	Urządzenia według struktury
@@ -609,12 +610,13 @@ Door leaf {} (front view)	Skrzydło drzwi {} (widok z przodu)
 Double socket outlet with PE	Gniazdo podwójne z uziemieniem
 Downstream	Za
 Downward shift of the connection point designations	Przesunięcie oznaczeń punktów połączeń w dół
+Downwards	W dół
 Drag chain	Prowadnik kablowy
 Drawing number	Numer rysunku
 Drawn	Rysowany
-Drill	Wiertło
 Drilling	Wiercenie
 Drilling and milling centre	Centrum wiertarsko-frezarskie
+Drilling data	Dane wiercenia
 Drive type	Rodzaj napędu
 Driven by	Napędzany przez
 Driven machine	Maszyna napędzana
@@ -678,7 +680,6 @@ Enclosures and panel items bound to the device of their tag	Obudowy i elementy z
 Encoder	Enkoder
 End bracket	Uchwyt końcowy
 End customer	Klient końcowy
-End mill	Frez trzpieniowy
 End of a suite, free-standing	Koniec szeregu, wolnostojąca
 End of a suite, wall mounted	Koniec szeregu, montaż naścienny
 End plate	Pokrywa końcowa
@@ -779,7 +780,6 @@ Flow switch NO (NFPA)	Czujnik przepływu, zwierny (NFPA)
 Fluid	Płyn
 Fluid component	Element płynowy
 Fluid port connected to an electrical connection point: {}	Przyłącze płynowe połączone z elektrycznym punktem połączenia: {}
-Fluid power	Technika płynowa
 Fluid power (ISO 1219)	Napędy płynowe (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Technika płynowa i elektryka w jednym projekcie: schemat pneumatyczny z zespołem przygotowania powietrza, wyspą zaworową, zaworami 5/2, zaworami dławiąco-zwrotnymi i siłownikami; cewki elektrozaworów i wyłączniki krańcowe są powiązane z zaworami i siłownikami.
 Fluid power and process	Technika płynowa i procesowa
@@ -1567,7 +1567,6 @@ PV strings	Łańcuchy PV
 Page / column (3.4.1)	Strona / kolumna (3.4.1)
 Page designation	Oznaczenie strony
 Page designation (=A1+CAB1&EFS)	Oznaczenie strony (=A1+CAB1&EFS)
-Page name	Nazwa strony
 Page number	Numer strony
 Page numbers used more than once	Numery stron użyte więcej niż raz
 Page order	Kolejność stron
@@ -1835,7 +1834,6 @@ Rated speed	Prędkość znamionowa
 Rated torque	Moment znamionowy
 Reached	Osiągnięte
 Reception	Recepcja
-Rectangular punch	Stempel prostokątny
 Rectifier	Prostownik
 Rectifier / inverter AC/DC, bidirectional	Prostownik / falownik AC/DC, dwukierunkowy
 Redline	Redline
@@ -1947,10 +1945,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Pomieszczenia i oprawy dla DIALux i Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Pomieszczenia i oprawy dla DIALux i Relux (STF)
 Rooms without a level	Pomieszczenia bez poziomu
-Round punch	Stempel okrągły
 Route {}	Trasa {}
 Route {} has no control point {}	Trasa {} nie ma punktu pośredniego {}
 Routing list (3D)	Lista prowadzenia (3D)
+Row by row	Wiersz po wierszu
 Row {} not found	Nie znaleziono wiersza {}
 Row {}: no job	Wiersz {}: brak zlecenia
 Row {}: unknown status {}	Wiersz {}: nieznany status {}
@@ -2070,7 +2068,6 @@ Signal	Sygnał
 Signal and operating devices	Aparatura sygnalizacyjna i sterownicza
 Signal devices	Aparatura sygnalizacyjna
 Signal name	Nazwa sygnału
-Signal range	Zakres sygnału
 Signed by	Podpisał
 Signed on	Data podpisu
 Silencer	Tłumik
@@ -2248,7 +2245,6 @@ Tabloid landscape	Tabloid poziomo
 Tachometer	Obrotomierz
 Tank	Zbiornik
 Tanks	Zbiorniki
-Tap	Gwintownik
 Tapped hole	Otwór gwintowany
 Task area {}	Obszar zadania wzrokowego {}
 Task areas	Obszary zadania wzrokowego
@@ -2520,6 +2516,8 @@ Timer relay coil, on-delay	Cewka przekaźnika czasowego, opóźnione zadziałani
 Title block {} comes from standard {}, further down the list than {}	Tabliczka rysunkowa {} pochodzi z normy {}, niżej na liście niż {}
 Title blocks and report forms	Tabliczki rysunkowe i formularze raportów
 To order	Do zamówienia
+To the left	W lewo
+To the right	W prawo
 Tonne	Tona
 Total length (m)	Długość całkowita (m)
 Total length (mm)	Długość całkowita (mm)
@@ -2613,6 +2611,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Nieznane powiększenie {}: kee
 Unused connection points	Nieużywane punkty przyłączeniowe
 Upper limit of the setting range	Górna granica zakresu nastawy
 Upstream	Przed
+Upwards	W górę
 User defined	Zdefiniowane przez użytkownika
 User symbols	Symbole użytkownika
 Utilisation (%)	Wykorzystanie (%)
@@ -2870,7 +2869,6 @@ yellow	żółty
 {} has no input {}	{} nie ma wejścia {}
 {} has no part {}	{} nie ma artykułu {}
 {} has no symbol for a function text	{} nie ma symbolu dla tekstu funkcji
-{} has nothing to manufacture	{} nie ma nic do wyprodukowania
 {} has the project open with OpenECraft {} (connection version {}), this program is OpenECraft {} (connection version {}): everyone who shares the folder has to use the same version	{} ma projekt otwarty w OpenECraft {} (wersja połączenia {}), ten program to OpenECraft {} (wersja połączenia {}): wszyscy, którzy współdzielą folder, muszą używać tej samej wersji
 {} has three phases: it needs a three-phase protective device	{} ma trzy fazy: wymaga trójfazowego urządzenia zabezpieczającego
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} zawiera konflikt scalania git: dwie kopie robocze wzięły ten sam numer klienta. Przerwij scalanie (git merge --abort), uruchom resolve_client_clash w kopii jednej z dwóch gałęzi, zatwierdź i scal ponownie (scalanie, nie rebase: git pull --no-rebase); skonfiguruj sterownik scalania; wybór jednej wersji pozostawiłby identyfikatory użyte dwukrotnie
@@ -3034,6 +3032,7 @@ yellow	żółty
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: wycięcia elementów {} i {} na {} są zbyt blisko siebie (mostek {} mm, co najmniej {} mm)
 {}: designation '{}' used more than once	{}: oznaczenie '{}' użyte więcej niż raz
 {}: device tag without device name	{}: oznaczenie urządzenia bez nazwy urządzenia
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: narysowane jako urządzenie zabezpieczające, ale żaden z jego artykułów nie jest takim z prądem znamionowym, obliczenia zabezpieczeń je pomijają
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: uziom {} nie ma ścian, wzdłuż których biegnie: budynek nie ma pomieszczeń ani dachów
 {}: earth rod {} stands inside the walls of the building	{}: uziom pionowy {} stoi wewnątrz ścian budynku
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: prąd zwarciowy {} A w {} nie powoduje wyłączenia w ciągu {} s (wymagane {} A)
@@ -3065,6 +3064,7 @@ yellow	żółty
 {}: mounting planes {} and {} run into each other	{}: płaszczyzny montażowe {} i {} przenikają się
 {}: mounting problem {}: {}	{}: problem montażowy {}: {}
 {}: no consumption data for {}	{}: brak danych o poborze dla {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: brak danych wiercenia, otwory lub wycięcia na {} są założone: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: brak artykułu mostka dla mostka {} (dane techniczne Jumper artykułu zacisku)
 {}: no light	{}: brak światła
 {}: no part assigned	{}: nie przypisano artykułu
@@ -3140,6 +3140,8 @@ yellow	żółty
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: ochrona odgromowa nie ma ścian, wzdłuż których biegnie: budynek nie ma pomieszczeń ani dachów
 {}: the module {} of PV array {} has no electrical data	{}: moduł {} instalacji PV {} nie ma danych elektrycznych
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: pary, przez które przepływa prąd, nie pasują do punktów połączenia jego definicji funkcji, obliczenia zatrzymują się tam
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: prąd znamionowy \"{}\" ustawiony dla urządzenia nie jest liczbą większą od 0, obliczenia biorą prąd jego artykułu
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: moc znamionowa \"{}\" ustawiona dla urządzenia nie jest liczbą większą od 0, obliczenia biorą moc jego artykułu
 {}: the representation type {} is not active in this project	{}: typ reprezentacji {} nie jest aktywny w tym projekcie
 {}: the station has no port {}	{}: stacja nie ma portu {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: łańcuchy instalacji PV {} łączą {} modułów, instalacja ma {}

@@ -207,7 +207,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
             if m.with_variant(variant).is_none() {
                 variant.clear();
             }
-            let shown = m.with_variant(variant).unwrap_or_else(|| m.clone());
+            let shown = m.drawn(variant).unwrap_or_else(|| m.clone());
             egui::ScrollArea::vertical().id_salt("macrodetail").auto_shrink([false, false]).show(ui, |ui| {
                 card(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
@@ -252,24 +252,26 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 card(ui, |ui| {
                     clip_preview(ui, &session.prj, &shown.clip, vec2(ui.available_width().clamp(180.0, 420.0), 200.0));
                 });
-                let placeholders = shown.placeholders();
-                if !placeholders.is_empty() {
+                let names_of_values = shown.value_names();
+                let label = |name: &String| if m.parameters.iter().any(|p| p.name == *name) { name.clone() } else { format!("{{{name}}}") };
+                let labels: Vec<(&String, String)> = names_of_values.iter().map(|n| (n, label(n))).collect();
+                if !labels.is_empty() {
                     ui.add_space(6.0);
                     card(ui, |ui| {
                         card_header(ui, tr("Value sets"));
                         let mut remove = None;
                         egui::ScrollArea::horizontal().id_salt("valuesets_h").auto_shrink([false, true]).show(ui, |ui| {
-                            egui::Grid::new("valuesets").striped(true).num_columns(placeholders.len() + 2).show(ui, |ui| {
+                            egui::Grid::new("valuesets").striped(true).num_columns(labels.len() + 2).show(ui, |ui| {
                                 ui.label(RichText::new(tr("Name")).strong());
-                                for ph in &placeholders {
-                                    ui.label(RichText::new(format!("{{{ph}}}")).strong());
+                                for (_, label) in &labels {
+                                    ui.label(RichText::new(label).strong());
                                 }
                                 ui.label("");
                                 ui.end_row();
                                 for (vi, vs) in m.value_sets.iter_mut().enumerate() {
                                     ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut vs.name));
-                                    for ph in &placeholders {
-                                        ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(vs.values.entry(ph.clone()).or_default()));
+                                    for (ph, _) in &labels {
+                                        ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(vs.values.entry(ph.to_string()).or_default()));
                                     }
                                     if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
                                         remove = Some(vi);
@@ -299,9 +301,9 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                             });
                         });
                         egui::Grid::new("insertvalues").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-                            for ph in &placeholders {
-                                ui.label(format!("{{{ph}}}"));
-                                ui.text_edit_singleline(values.entry(ph.clone()).or_default());
+                            for (ph, label) in &labels {
+                                ui.label(label);
+                                ui.text_edit_singleline(values.entry(ph.to_string()).or_default());
                                 ui.end_row();
                             }
                         });
@@ -696,6 +698,8 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
         out.errors.extend(steps::number_terminal(session, id, &text).err());
     }
     let rows = strips::rows(&session.prj, &strip, &session.analysis.netlist, &session.analysis.open);
+    let scope = openecraft_api::CheckRun { scope: openecraft_api::RunScope::Items(rows.iter().filter_map(|r| r.terminal.as_ref()).map(|t| (t.page, t.id)).collect()), ..Default::default() };
+    let mut check = false;
     let layout = strips::strip_layout(&session.prj, &strip);
     let jumpers = strips::strip_jumpers(&session.prj, &strip);
     let level_problems = strips::level_problems(&session.prj, &strip);
@@ -818,8 +822,37 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     });
                 }
             });
-            for problem in &level_problems {
+            // The findings of the last check that are about a terminal of the strip.
+            let covers = scope.covering(&session.prj);
+            let findings: Vec<_> = session.analysis.issues.iter().filter(|i| !i.accepted && covers(i)).collect();
+            let shown: Vec<String> = findings.iter().map(|i| i.message()).collect();
+            for problem in level_problems.iter().filter(|p| !shown.contains(p)) {
                 ui.colored_label(crate::style::lock(), problem);
+            }
+            ui.horizontal(|ui| {
+                // Without a check of the project as it is, none found is no result.
+                if !session.issues_current() {
+                    ui.weak(tr("The findings are those of an earlier state of the project"));
+                    let why = tr("Only while the messages are of an earlier state and the project as it is now is analysed");
+                    check = ui.add_enabled(session.can_check_scoped(), egui::Button::new(tr("Check this strip"))).on_disabled_hover_text(why).clicked();
+                } else if findings.is_empty() {
+                    ui.weak(tr("The check found nothing about the terminals of this strip"));
+                } else {
+                    ui.label(tr_fmt!("Findings of the check: {}", findings.len()));
+                }
+            });
+            for (i, message) in findings.iter().zip(&shown) {
+                let text = RichText::new(message).color(if i.severity == openecraft_core::issue::Severity::Error { crate::style::error() } else { crate::style::lock() });
+                match i.target.filter(|t| t.1 != 0) {
+                    Some(target) => {
+                        if ui.add(egui::Label::new(text).sense(egui::Sense::click())).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                            out.jump = Some(target);
+                        }
+                    }
+                    None => {
+                        ui.label(text);
+                    }
+                }
             }
             ui.weak(tr("Terminals with the same jumper number are bridged (same potential). Spare terminals are counted in the bill of materials."));
         });
@@ -885,6 +918,9 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
             });
         });
     });
+    if check {
+        session.check_scoped(plugins, &scope);
+    }
     if spares != data.spares {
         opens.insert(0, Open::Spares { strip: strip.clone(), spares });
     }
@@ -1033,7 +1069,7 @@ pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut Engi
         out.error = super::plc_ui::open_card(session, &card, data).err();
     }
     for (point, address, symbolic, comment) in edits {
-        out.notes.extend(steps::open_edit(session, Open::PlcPoint { point, address, symbolic, comment }).err());
+        out.notes.extend(steps::open_edit(session, Open::PlcPoint { point: Box::new(point), address, symbolic, comment }).err());
     }
     if readdress {
         out.step = Some(Step::Readdress(card));

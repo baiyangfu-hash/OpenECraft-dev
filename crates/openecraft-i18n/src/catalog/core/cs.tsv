@@ -236,6 +236,7 @@ Buzzer	Bzučák
 Buzzer BZ (JIS)	Bzučák BZ (JIS)
 By cross-section (thickest first)	Podle průřezu (nejsilnější první)
 By device	Podle přístroje
+By device tag	Podle označení přístroje
 By position (top left first)	Podle polohy (nejdříve vlevo nahoře)
 By wire number	Podle čísla vodiče
 CH (Switzerland)	CH (Švýcarsko)
@@ -353,6 +354,7 @@ Colour of highlighted objects	Barva zvýrazněných objektů
 Colour of new objects being placed	Barva nových objektů při umísťování
 Colour of selected objects	Barva vybraných objektů
 Column Segment is missing	Chybí sloupec Segment
+Column by column	Sloupec po sloupci
 Column of the main function	Sloupec hlavní funkce
 Column {} cannot be changed	Sloupec {} nelze změnit
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Sloupce v pořadí, oddělené ;, podle názvu nebo klíče vlastnosti, každý s vlastním nadpisem za = (výchozí: všechny sloupce)
@@ -543,7 +545,6 @@ Device model {}: the symbols or the paths are missing	Model přístroje {}: chyb
 Device tag {} must not contain blanks or the separators ; | , :	Označení {} nesmí obsahovat mezery ani oddělovače ; | , :
 Device tag {} must not contain the reserved character {}	Označení přístroje {} nesmí obsahovat vyhrazený znak {}
 Device tag {} must start with -, =, + or #	Označení {} musí začínat znakem -, =, + nebo #
-Device {} already exists	Přístroj {} již existuje
 Device {} does not exist	Přístroj {} neexistuje
 Devices and connection points	Přístroje a přípojné body
 Devices by structure	Přístroje podle struktury
@@ -602,12 +603,13 @@ Door leaf {} (front view)	Křídlo dveří {} (čelní pohled)
 Double socket outlet with PE	Dvojitá zásuvka s ochranným kolíkem
 Downstream	Následný
 Downward shift of the connection point designations	Posun označení přípojných bodů dolů
+Downwards	Dolů
 Drag chain	Energetický řetěz
 Drawing number	Číslo výkresu
 Drawn	Kresleno
-Drill	Vrták
 Drilling	Vrtání
 Drilling and milling centre	Vrtací a frézovací centrum
+Drilling data	Data vrtání
 Drive type	Typ pohonu
 Driven by	Poháněno
 Driven machine	Poháněný stroj
@@ -671,7 +673,6 @@ Enclosures and panel items bound to the device of their tag	Skříně a prvky ro
 Encoder	Snímač
 End bracket	Koncová příchytka
 End customer	Koncový zákazník
-End mill	Stopková fréza
 End of a suite, free-standing	Krajní v řadě, volně stojící
 End of a suite, wall mounted	Krajní v řadě, montáž na stěnu
 End plate	Koncový kryt
@@ -772,7 +773,6 @@ Flow switch NO (NFPA)	Průtokový spínač, spínací (NFPA)
 Fluid	Tekutiny
 Fluid component	Tekutinová komponenta
 Fluid port connected to an electrical connection point: {}	Přípoj tekutiny spojen s elektrickým přípojným bodem: {}
-Fluid power	Tekutinová technika
 Fluid power (ISO 1219)	Tekutinové mechanismy (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Tekutinové mechanismy a elektro v jednom projektu: pneumatické schéma s jednotkou úpravy vzduchu, ventilovým terminálem, ventily 5/2, škrticími ventily a válci; cívky a polohové spínače jsou propojeny s ventily a válci.
 Fluid power and process	Tekutinová a procesní technika
@@ -1555,7 +1555,6 @@ PV strings	FV stringy
 Page / column (3.4.1)	Stránka / sloupec (3.4.1)
 Page designation	Označení stránky
 Page designation (=A1+CAB1&EFS)	Označení stránky (=A1+CAB1&EFS)
-Page name	Název stránky
 Page number	Číslo stránky
 Page numbers used more than once	Čísla stránek použitá vícekrát
 Page order	Pořadí stránek
@@ -1822,7 +1821,6 @@ Rated speed	Jmenovité otáčky
 Rated torque	Jmenovitý moment
 Reached	Dosaženo
 Reception	Recepce
-Rectangular punch	Obdélníkový razník
 Rectifier	Usměrňovač
 Rectifier / inverter AC/DC, bidirectional	Usměrňovač / střídač AC/DC, obousměrný
 Redline	Redline
@@ -1934,10 +1932,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Místnosti a svítidla pro DIALux a Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Místnosti a svítidla pro DIALux a Relux (STF)
 Rooms without a level	Místnosti bez podlaží
-Round punch	Kruhový razník
 Route {}	Trasa {}
 Route {} has no control point {}	Trasa {} nemá průchozí bod {}
 Routing list (3D)	Seznam vedení (3D)
+Row by row	Řada po řadě
 Row {} not found	Řádek {} nenalezen
 Row {}: no job	Řádek {}: žádná zakázka
 Row {}: unknown status {}	Řádek {}: neznámý stav {}
@@ -2055,7 +2053,6 @@ Signal	Signál
 Signal and operating devices	Signalizační a ovládací přístroje
 Signal devices	Signalizační přístroje
 Signal name	Název signálu
-Signal range	Rozsah signálu
 Signed by	Podepsal
 Signed on	Podepsáno dne
 Silencer	Tlumič hluku
@@ -2232,7 +2229,6 @@ Tabloid landscape	Tabloid na šířku
 Tachometer	Otáčkoměr
 Tank	Nádrž
 Tanks	Nádrže
-Tap	Závitník
 Tapped hole	Závitový otvor
 Task area {}	Oblast zrakového úkolu {}
 Task areas	Oblasti zrakového úkolu
@@ -2501,6 +2497,8 @@ Timer relay coil, on-delay	Cívka časového relé, zpožděný přítah
 Title block {} comes from standard {}, further down the list than {}	Rohové razítko {} pochází z normy {}, níže v seznamu než {}
 Title blocks and report forms	Rohová razítka a formuláře výkazů
 To order	K objednání
+To the left	Doleva
+To the right	Doprava
 Tonne	Tuna
 Total length (m)	Celková délka (m)
 Total length (mm)	Celková délka (mm)
@@ -2594,6 +2592,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Neznámé přiblížení {}: k
 Unused connection points	Nepoužité připojovací body
 Upper limit of the setting range	Horní mez rozsahu nastavení
 Upstream	Předřazený
+Upwards	Nahoru
 User defined	Uživatelsky definováno
 User symbols	Uživatelské symboly
 Utilisation (%)	Využití (%)
@@ -2851,7 +2850,6 @@ yellow	žlutá
 {} has no input {}	{} nemá vstup {}
 {} has no part {}	{} nemá artikl {}
 {} has no symbol for a function text	{} nemá symbol pro text funkce
-{} has nothing to manufacture	{} nemá nic k výrobě
 {} has the project open with OpenECraft {} (connection version {}), this program is OpenECraft {} (connection version {}): everyone who shares the folder has to use the same version	{} má projekt otevřený v OpenECraft {} (verze připojení {}), tento program je OpenECraft {} (verze připojení {}): všichni, kdo složku sdílejí, musí používat stejnou verzi
 {} has three phases: it needs a three-phase protective device	{} má tři fáze: potřebuje třípólový ochranný přístroj
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} obsahuje konflikt sloučení gitu: dvě pracovní kopie vzaly stejné číslo klienta. Přerušte sloučení (git merge --abort), spusťte resolve_client_clash v kopii jedné ze dvou větví, proveďte commit a slučte znovu (sloučení, ne rebase: git pull --no-rebase); nastavte ovladač sloučení; ponechání jedné verze by zachovalo dvakrát použitá ID
@@ -3009,6 +3007,7 @@ yellow	žlutá
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: výřezy {} a {} na {} jsou příliš blízko ({} mm můstek, alespoň {} mm)
 {}: designation '{}' used more than once	{}: označení '{}' použito vícekrát
 {}: device tag without device name	{}: označení přístroje bez názvu přístroje
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: nakresleno jako ochranný přístroj, ale žádný z jeho artiklů jím není se jmenovitým proudem, výpočty ochrany jej vynechávají
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: zemnič {} nemá zdi, podél kterých by vedl: budova nemá místnosti ani střechy
 {}: earth rod {} stands inside the walls of the building	{}: tyčový zemnič {} stojí uvnitř zdí budovy
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: poruchový proud {} A na {} neodpojí do {} s (potřeba {} A)
@@ -3040,6 +3039,7 @@ yellow	žlutá
 {}: mounting planes {} and {} run into each other	{}: montážní roviny {} a {} se prolínají
 {}: mounting problem {}: {}	{}: problém s montáží {}: {}
 {}: no consumption data for {}	{}: žádné údaje o spotřebě pro {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: žádná data vrtání, otvory nebo výřezy na {} jsou předpokládané: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: žádný artikl propojky pro propojku {} (technické údaje Jumper artiklu svorky)
 {}: no light	{}: žádné světlo
 {}: no part assigned	{}: není přiřazen žádný artikl
@@ -3115,6 +3115,8 @@ yellow	žlutá
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: ochrana před bleskem nemá zdi, podél kterých by vedla: budova nemá místnosti ani střechy
 {}: the module {} of PV array {} has no electrical data	{}: modul {} FV pole {} nemá elektrická data
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: páry, kterými prochází proud, neodpovídají přípojným bodům jeho definice funkce, výpočty tam končí
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: jmenovitý proud \"{}\" nastavený u přístroje není číslo větší než 0, výpočty berou proud jeho artiklu
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: jmenovitý výkon \"{}\" nastavený u přístroje není číslo větší než 0, výpočty berou výkon jeho artiklu
 {}: the representation type {} is not active in this project	{}: typ zobrazení {} není v tomto projektu aktivní
 {}: the station has no port {}	{}: stanice nemá port {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: stringy FV pole {} spojují {} modulů, pole má {}

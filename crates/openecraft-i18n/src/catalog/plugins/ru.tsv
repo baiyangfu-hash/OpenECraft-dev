@@ -261,7 +261,6 @@ Cut lengths of cables rounded up to this step in mm	Длины отрезков 
 Cut lengths of tubes rounded up to this step in mm	Длины отрезков трубок округляются вверх до этого шага в мм
 Cut lengths of wires rounded up to this step in mm	Длины отрезков проводов округляются вверх до этого шага в мм
 Cut lengths rounded up to this step in metres	Длины отрезков округляются вверх до этого шага в метрах
-Cut threads on the machine	Нарезать резьбу на станке
 Cutting allowance per tube end in mm	Припуск на резку на каждый конец трубки в мм
 Cycle time in ms (default: 10)	Время цикла в ms (по умолчанию: 10)
 Date (YYYY-MM-DD)	Дата (ГГГГ-ММ-ДД)
@@ -284,7 +283,6 @@ Deletes a configurator rule	Удаляет правило конфигурато
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Удаляет устройство из всего проекта: его функции на всех страницах, его места в компоновке шкафа и его данные устройства
 Deletes a fluid device group	Удаляет группу устройств гидропневматики
 Deletes a motion of the simulation	Удаляет движение симуляции
-Deletes a page	Удаляет лист
 Deletes a page template of the project	Удаляет шаблон листа проекта
 Deletes a plot frame of the project that no page uses	Удаляет рамку листа проекта, которая не используется ни одним листом
 Deletes a potential definition	Удаляет определение потенциала
@@ -298,7 +296,6 @@ Deletes a work area	Удаляет рабочую область
 Deletes symbols, wires, texts and shapes	Удаляет символы, провода, тексты и графические элементы
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Удаляет блоки отчётов на уровне структуры и ниже вместе с созданными ими страницами; фиксированные страницы из другого проекта остаются
 Depth in mm	Глубина в мм
-Device boxes	Блоки устройств
 Device description id (empty: from the parts)	ID описания устройства (пусто: из изделий)
 Device description id of the head (list_device_descriptions)	ID описания устройства головного модуля (list_device_descriptions)
 Device group {} already exists	Группа устройств {} уже существует
@@ -325,6 +322,7 @@ Diameter of the rod, mm (default 16)	Диаметр стержня, мм (по �
 Direction of the stem: left, right, up or down (default: from the wires there)	Направление ножки: left, right, up или down (по умолчанию: по проводам в этой точке)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Направление взгляда в градусах, по часовой стрелке на плане: 0 смотрит вдоль x
 Distance between power and signal or fluid in mm	Расстояние между силовыми и сигнальными линиями или гидропневматикой в мм
+Distance downwards in mm	Расстояние вниз в мм
 Distance from devices, rails and busbars in mm	Расстояние от устройств, реек и шин в мм
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Расстояние между рядами на плоской крыше или у наземного поля в мм (0: без затенения зимой)
 Distance from the face in mm (rails: standoff height)	Расстояние от поверхности в мм (рейки: высота стоек)
@@ -335,6 +333,7 @@ Distance of devices to cable ducts	Расстояние от устройств 
 Distance of devices to the plate edge	Расстояние от устройств до края панели
 Distance of the border from the paper edge in mm	Расстояние от рамки до края бумаги в мм
 Distance of the points of the calculation in mm; 0: by the size of the room	Расстояние между точками расчёта в mm; 0: по размеру помещения
+Distance to the right in mm	Расстояние вправо в мм
 Distribute vertically (default horizontally)	Распределить по вертикали (по умолчанию по горизонтали)
 Distributes symbols, texts and graphics evenly between the first and the last one	Равномерно распределяет символы, тексты и графику между первым и последним
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Коэффициент одновременности нагрузок (0: IEC 61439-1, таблица 101)
@@ -509,7 +508,6 @@ Hose number prefix, e.g. H	Префикс номеров шлангов, нап�
 Hoses / pipes: length in m	Шланги / трубы: длина в м
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Шланги / трубы: среда (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; пусто = по умолчанию для проекта)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Шланги, гидропневматические сети и группы, электро-гидропневматические связи и контуры PCT
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Как рисуются зеркала контактов: mirror (контакты с их точками подключения, по умолчанию) или cross (перекрёстные ссылки под замыкающим и размыкающим контактом)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Насколько он свисает ниже потолка в mm (0: на потолке)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Насколько опущены от верхнего края окна, от 0 (вверх) до 1 (полностью вниз)
 Hyperlink (URL)	Гиперссылка (URL)
@@ -607,8 +605,6 @@ Label shown with the value	Надпись, показываемая вместе
 Landscape (true) or portrait (false)	Альбомная (true) или книжная (false)
 Language of the project texts and reports (a project language, default the source language)	Язык текстов проекта и отчётов (язык проекта, по умолчанию исходный язык)
 Language the project texts are written in, e.g. en	Язык, на котором написаны тексты проекта, например en
-Larger round holes are milled, mm	Круглые отверстия большего размера фрезеруются, мм
-Largest difference between hole and tool, mm	Максимальная разница между отверстием и инструментом, мм
 Latitude in degrees, north positive; give it with the longitude	Широта в градусах, север положителен; задайте её вместе с долготой
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Широта года без файла в градусах, север положителен; без указания: широта участка (вместе с долготой)
 Layer name	Имя слоя
@@ -677,8 +673,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Выводит строки текстов проекта без перевода для каждого целевого языка с местами, где они встречаются
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Перечисляет монтажные плоскости шкафов с их поверхностями, листами и стойками
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Показывает точки монтажа шкафа (поверхности, рейки, монтажные платы), точки захвата реечных креплений его устройств и пары, которыми смонтированы элементы, с их местом на поверхности; с id все точки захвата и монтажа этого элемента
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Показывает точки монтажа реек шкафа и точки захвата его устройств с их местом на поверхности, а также пару, которой смонтировано каждое устройство
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Выводит схемы нумерации элементов библиотеки: вид, сегменты и уровни дерева
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Выводит схемы нумерации элементов библиотеки: вид, сегменты, уровни дерева и стандарт открытого проекта, из которого взята схема (general: собственная схема проекта, null: поставляемая)
 Lists the page templates (built-in and the project's own)	Выводит список шаблонов листов (встроенных и собственных шаблонов проекта)
 Lists the page types: the built-in ones and those of the project, with their flags	Выводит типы листов: встроенные и типы проекта, с их признаками
@@ -843,7 +837,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Нат
 Navigators and lists of objects as definitions	Навигаторы и списки объектов в виде определений
 New corners of the outline in mm	Новые углы контура в мм
 New device tag	Новое обозначение устройства
-New identifier	Новый идентификатор
 New name (the wires of the class keep it)	Новое имя (провода класса сохраняют его)
 New name of the title block	Новое имя основной надписи
 New page name	Новое имя листа
@@ -862,11 +855,9 @@ No connection class {}	Нет класса соединения {}
 No connection point {} on this page	На этом листе нет точки подключения {}
 No connection symbol with id {}	Нет символа соединения с id {}
 No control point {}	Нет опорной точки {}
-No copper bar {}	Нет медной шины {}
 No device description {}	Нет описания устройства {}
 No device group {}	Нет группы устройств {}
 No earth electrode {} in building {}	Нет заземлителя {} в здании {}
-No enclosure named {}	Нет корпуса с именем {}
 No entry for {} and {}	Нет записи для {} и {}
 No freestanding PV array {}	Нет наземного фотоэлектрического поля {}
 No hose {}	Нет шланга {}
@@ -930,7 +921,6 @@ Number of the point after which a new point at x, z is added	Номер точк
 Number of the point that goes to x, z (1: the start)	Номер точки, которая переходит в x, z (1: начало)
 Number of the point that is taken out	Номер точки, которая удаляется
 Numbering schemes of the library items and the shipped items in number order	Схемы нумерации элементов библиотеки и поставляемые элементы в порядке номеров
-Numbers the pages with a start value and step; released pages keep their name	Нумерует листы с начальным значением и шагом; выпущенные листы сохраняют своё имя
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Нумерует клеммы колодки 1 … n в порядке колодки; нечисловые обозначения, например PE, сохраняются
 Numbers the wires by the numbering scheme of the project	Нумерует провода по схеме нумерации проекта
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=значение, OPTION!=значение, OPTION=a|b, объединённые через & (пусто: всегда)
@@ -942,6 +932,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Один конец соединения, например -K1:13
 One end, e.g. -K1:A1	Один конец, например -K1:A1
 One row per printed label instead of a count	Одна строка на каждый печатаемый маркер вместо количества
+Only a cable duct can be closed or preferred	Закрыть или сделать предпочтительным можно только кабельный канал
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Под другим ключом, ключом поставляемого символа, можно скопировать только символ: {}
 Only devices on these pages (names separated by commas)	Только устройства на этих листах (имена через запятую)
 Only doors and windows open	Открываются только двери и окна
@@ -975,7 +966,6 @@ Only wires with this state: open, wired, changed or problem	Только про�
 Opaque background in the paper colour	Непрозрачный фон цвета бумаги
 Openings: auto (punch of the size, else contour) or contour	Вырезы: auto (пуансон нужного размера, иначе контур) или contour
 Operating pressure in bar (0 = hose ratings are not checked)	Рабочее давление в bar (0 = номинальное давление шлангов не проверяется)
-Operations	Операции
 Option name	Имя параметра
 Option name, e.g. STARTER	Имя параметра, например STARTER
 Option {} needs the form name=value	Параметр {} должен иметь вид имя=значение
@@ -1269,7 +1259,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Задаёт способ соединения клемм перемычки
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Задаёт оконцевание концов проводов без выбранного оконцевания: с наконечниками или без них, и с двойными наконечниками там, где два провода подключены к одной точке
 Sets property values of an object; an empty value removes it	Задаёт значения свойств объекта; пустое значение удаляет свойство
-Sets the aspects the pages use	Задаёт аспекты, используемые листами
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Задаёт код, который получают новые устройства класса буквенного кода (напр. реле KF, контактор QA); система становится собственной системой проекта, начиная с кодов выбранной ранее, и шаблон проекта передаёт её дальше
 Sets the collision class of a panel item (empty: automatic)	Задаёт класс коллизий элемента компоновки (пусто: автоматически)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Задаёт дневной свет участка для расчёта освещения: освещённость под открытым пасмурным небом, при которой помещения рассчитываются со светильниками и дневным светом вместе, и освещённость снаружи, которой достигает половина светлых часов года в этом месте. С вторым помещение, назначение которого требует дневного света, требует коэффициент естественной освещённости, дающий при ней 300 lx; выдаёт оба значения и этот коэффициент естественной освещённости
@@ -1309,7 +1298,6 @@ Short circuit, load, EMC and safety calculations, rule sets and project verifica
 Short-circuit currents, breaking capacities, disconnection times, short-circuit withstand of the cables and selectivity of the protective devices	Токи короткого замыкания, отключающие способности, времена отключения, стойкость кабелей к короткому замыканию и селективность защитных устройств
 Short-circuit power of the network upstream of the transformer in MVA (0: infinite)	Мощность короткого замыкания сети перед трансформатором в MVA (0: бесконечная)
 Short-circuit voltage of the transformer in %	Напряжение короткого замыкания трансформатора в %
-Shortest path between the hits of a tool	Кратчайший путь между ударами инструмента
 Shortest rail, duct or busbar	Минимальная длина рейки, канала или сборной шины
 Shortest straight length next to a bend	Минимальная прямая длина рядом с гибом
 Show as \"Name: value\"	Показывать как «Имя: значение»
@@ -1445,7 +1433,6 @@ Text height of the rows in mm (default 2.2)	Высота текста строк
 Text in id, name or order number	Текст в ID, имени или номере для заказа
 Text in the key or name	Текст в ключе или имени
 Text in the line or a translation	Текст в строке или в переводе
-Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Текст строки модулей ПЛК станции с заполнителями: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (по умолчанию: {tag}  {description}  {ref})
 Text of the file	Текст файла
 Text to find; empty: fill	Искомый текст; пусто: заполнить
 Text when everything is released, e.g. AS BUILT	Текст, когда всё выпущено, например ИСПОЛНИТЕЛЬНЫЙ
@@ -1556,7 +1543,6 @@ The wire has no length	У соединения нет длины
 The wire that jumps: vertical or horizontal	Провод, который перескакивает: vertical или horizontal
 The wrap width must not be negative	Ширина переноса не может быть отрицательной
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	Тепловое моделирование монтажной панели: температуры воздуха, горячая точка, источники тепла и температура у каждого устройства
-Thickest sheet or bar, mm	Максимальная толщина листа или шины, мм
 Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	Толщина наружных стен в mm, от 0 до 2000 (по умолчанию 300): проёмы окон так же глубоки
 This format needs an output file (path)	Для этого формата нужен выходной файл (path)
 Tilt of the modules on a flat roof or of freestanding tables in degrees	Наклон модулей на плоской крыше или столов наземного поля в градусах
@@ -1707,6 +1693,7 @@ Wires crossing without connection: none, arc, bridge or gap	Провода, пе
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Слишком тонкие провода для их защитного устройства и падение напряжения в кабелях (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	При line 0: точка подключения, к которой ведёт соединение, <id символа>:<индекс вывода>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	При line 0: точка подключения, от которой идёт соединение, <id символа>:<индекс вывода>
+With pages for every group: one page without rows while no group has any (default false)	С листами для каждой группы: один лист без строк, пока ни в одной группе их нет (по умолчанию false)
 With the daylight factor of every point of the grid	С коэффициентом естественной освещённости каждой точки сетки
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Слова для поиска в названиях, именах и ключевых словах (стандартах, например VDE 0100-600) отчётов
 Working area in x, mm	Рабочая зона по x, мм

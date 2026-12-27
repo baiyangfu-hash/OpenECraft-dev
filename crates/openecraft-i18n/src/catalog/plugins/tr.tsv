@@ -262,7 +262,6 @@ Cut lengths of cables rounded up to this step in mm	Kabloların kesim uzunluklar
 Cut lengths of tubes rounded up to this step in mm	Tüplerin kesim uzunlukları mm cinsinden bu adıma yuvarlanır
 Cut lengths of wires rounded up to this step in mm	Tellerin kesim uzunlukları mm cinsinden bu adıma yuvarlanır
 Cut lengths rounded up to this step in metres	Kesim uzunlukları metre cinsinden bu adıma yukarı yuvarlanır
-Cut threads on the machine	Dişleri makinede aç
 Cutting allowance per tube end in mm	mm cinsinden tüp ucu başına kesme payı
 Cycle time in ms (default: 10)	ms cinsinden çevrim süresi (varsayılan: 10)
 Date (YYYY-MM-DD)	Tarih (YYYY-AA-GG)
@@ -286,8 +285,8 @@ Deletes a configurator rule	Bir yapılandırıcı kuralını siler
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Bir cihazı tüm projeden siler: tüm sayfalardaki fonksiyonlarını, pano yerleşimindeki yerlerini ve cihaz verilerini
 Deletes a fluid device group	Bir akışkan cihaz grubunu siler
 Deletes a motion of the simulation	Simülasyonun bir hareketini siler
-Deletes a page	Bir sayfayı siler
 Deletes a page template of the project	Projenin bir sayfa şablonunu siler
+Deletes a page; with the first page of a report also the pages the report continues on	Bir sayfayı siler; raporun ilk sayfasıyla birlikte devam sayfalarını da siler
 Deletes a plot frame of the project that no page uses	Projenin hiçbir sayfanın kullanmadığı bir çizim çerçevesini siler
 Deletes a potential definition	Bir potansiyel tanımını siler
 Deletes a region; the devices in it take the structure of the place around	Bir bölgeyi siler; içindeki cihazlar çevresindeki yerin yapısını alır
@@ -302,7 +301,6 @@ Deletes symbols, wires, texts and shapes	Sembolleri, telleri, metinleri ve şeki
 Deletes the items mounted on them too	Üzerlerine monte edilen öğeleri de siler
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Bir yapı seviyesindeki ve altındaki rapor bloklarını oluşturdukları sayfalarla birlikte siler; başka bir projeden gelen sabit sayfalar kalır
 Depth in mm	mm cinsinden derinlik
-Device boxes	Cihaz kutuları
 Device description id (empty: from the parts)	Cihaz tanımı kimliği (boş: parçalardan)
 Device description id of the head (list_device_descriptions)	Kafa modülünün cihaz tanımı kimliği (list_device_descriptions)
 Device group {} already exists	Cihaz grubu {} zaten var
@@ -329,6 +327,7 @@ Diameter of the rod, mm (default 16)	Çubuğun çapı, mm (varsayılan 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Gövdenin yönü: left, right, up veya down (varsayılan: oradaki tellere göre)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Derece cinsinden bakış yönü, planda saat yönünde: 0, x boyunca bakar
 Distance between power and signal or fluid in mm	mm cinsinden güç ile sinyal veya akışkan arasındaki mesafe
+Distance downwards in mm	mm cinsinden aşağı uzaklık
 Distance from devices, rails and busbars in mm	mm cinsinden cihazlara, raylara ve baralara olan mesafe
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Düz çatıda veya arazi tipinde sıradan sıraya mesafe, mm (0: kışın gölgesiz)
 Distance from the face in mm (rails: standoff height)	mm cinsinden yüzeyden uzaklık (raylar: mesafe tutucu yüksekliği)
@@ -339,6 +338,7 @@ Distance of devices to cable ducts	Cihazların kablo kanallarına mesafesi
 Distance of devices to the plate edge	Cihazların plaka kenarına mesafesi
 Distance of the border from the paper edge in mm	mm cinsinden çerçevenin kâğıt kenarına uzaklığı
 Distance of the points of the calculation in mm; 0: by the size of the room	Hesaplama noktalarının mm cinsinden aralığı; 0: odanın boyutuna göre
+Distance to the right in mm	mm cinsinden sağa uzaklık
 Distribute vertically (default horizontally)	Dikey dağıt (varsayılan yatay)
 Distributes symbols, texts and graphics evenly between the first and the last one	Sembolleri, metinleri ve grafikleri ilk ve son öğe arasında eşit olarak dağıtır
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Yüklerin eş zamanlılık faktörü (0: IEC 61439-1, tablo 101)
@@ -460,6 +460,7 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Bir yapı seviyesindeki ve altındaki rapor bloklarının sayfalarını yeniden oluşturur; diğer bloklar ve sabit sayfalar olduğu gibi kalır
 Generates the program of the busbar machine: cuts, punched holes and bends	Bara işleme makinesinin programını oluşturur: kesimler, zımbalanmış delikler ve bükümler
 Give a device tag or a part number	Bir cihaz etiketi veya parça numarası girin
+Give a tag or untagged, not both	tag veya untagged verin, ikisini birden değil
 Give either a page or a building and a level	Ya bir sayfa ya da bir bina ve bir seviye verin
 Give either view or definition	view veya definition parametrelerinden yalnızca birini verin
 Give only one of {}	{} içinden yalnızca birini verin
@@ -513,7 +514,6 @@ Hose number prefix, e.g. H	Hortum numarası öneki, ör. H
 Hoses / pipes: length in m	Hortumlar / borular: m cinsinden uzunluk
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Hortumlar / borular: ortam (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; boş = proje varsayılanı)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Hortumlar, akışkan ağları ve grupları, elektro-akışkan bağlantıları ve PCT döngüleri
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Kontak görüntülerinin çizilme biçimi: mirror (bağlantı noktalarıyla kontaklar, varsayılan) veya cross (bir NA ve bir NK kontağın altındaki çapraz referanslar)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Tavanın mm cinsinden ne kadar altında asılı olduğu (0: tavanda)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Pencerenin üst kenarından ne kadar indirildiği, 0 (yukarıda) ila 1 (tamamen aşağıda)
 Hyperlink (URL)	Köprü (URL)
@@ -611,8 +611,6 @@ Label shown with the value	Değerle birlikte gösterilen yazı
 Landscape (true) or portrait (false)	Yatay (true) veya dikey (false)
 Language of the project texts and reports (a project language, default the source language)	Proje metinlerinin ve raporların dili (bir proje dili, varsayılan kaynak dil)
 Language the project texts are written in, e.g. en	Proje metinlerinin yazıldığı dil, ör. en
-Larger round holes are milled, mm	Daha büyük yuvarlak delikler frezelenir, mm
-Largest difference between hole and tool, mm	Delik ile takım arasındaki en büyük fark, mm
 Latitude in degrees, north positive; give it with the longitude	Derece cinsinden enlem, kuzey pozitif; boylamla birlikte verin
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Dosyasız yılın derece cinsinden enlemi, kuzey pozitif; verilmezse: arsanınki (boylamla birlikte)
 Layer name	Katman adı
@@ -683,8 +681,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Proje metinlerinin çevirisi olmayan satırlarını her hedef dil için kullanıldıkları yerlerle listeler
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Panoların montaj düzlemlerini yüzeyleri, sacları ve mesafe parçalarıyla listeler
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Bir panonun montaj noktalarını (yüzeyler, raylar, montaj plakaları), cihazlarının ray klipslerinin tutma noktalarını ve öğelerin monte edildiği çiftleri yüzeydeki yerleriyle listeler; id ile o öğenin tüm tutma ve montaj noktaları
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Bir panonun raylarının montaj noktalarını ve cihazlarının tutma noktalarını yüzeydeki yerleriyle ve her cihazın monte edildiği çifti listeler
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Kütüphane öğelerinin numaralandırma şemalarını listeler: tür, segmentler ve ağacın düzeyleri
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Kütüphane öğelerinin numaralandırma şemalarını listeler: tür, segmentler, ağacın düzeyleri ve şemanın geldiği açık proje standardı (general: projenin kendisininki, null: birlikte gelen)
 Lists the page templates (built-in and the project's own)	Sayfa şablonlarını listeler (yerleşik ve projenin kendi şablonları)
 Lists the page types: the built-in ones and those of the project, with their flags	Sayfa tiplerini listeler: yerleşik olanlar ve projeninkiler, işaretleriyle
@@ -850,7 +846,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	JSON b
 Navigators and lists of objects as definitions	Tanım olarak gezginler ve nesne listeleri
 New corners of the outline in mm	Dış hattın mm cinsinden yeni köşeleri
 New device tag	Yeni cihaz etiketi
-New identifier	Yeni tanımlayıcı
 New name (the wires of the class keep it)	Yeni ad (sınıfın telleri onu korur)
 New name of the enclosure (location, e.g. +CAB2)	Panonun yeni adı (konum, örn. +CAB2)
 New name of the title block	Antedin yeni adı
@@ -870,11 +865,9 @@ No connection class {}	{} bağlantı sınıfı yok
 No connection point {} on this page	Bu sayfada {} bağlantı noktası yok
 No connection symbol with id {}	{} kimlikli bağlantı sembolü yok
 No control point {}	Ara nokta yok: {}
-No copper bar {}	{} bakır barası yok
 No device description {}	{} cihaz tanımı yok
 No device group {}	{} cihaz grubu yok
 No earth electrode {} in building {}	{1} binasında {0} topraklama elektrodu yok
-No enclosure named {}	{} adlı pano yok
 No entry for {} and {}	{} ve {} için giriş yok
 No freestanding PV array {}	Arazi tipi PV dizisi {} yok
 No hose {}	{} hortumu yok
@@ -938,7 +931,6 @@ Number of the point after which a new point at x, z is added	Ardından x, z konu
 Number of the point that goes to x, z (1: the start)	x, z konumuna giden noktanın numarası (1: başlangıç)
 Number of the point that is taken out	Çıkarılan noktanın numarası
 Numbering schemes of the library items and the shipped items in number order	Kütüphane öğelerinin numaralandırma şemaları ve numara sırasına göre birlikte gelen öğeler
-Numbers the pages with a start value and step; released pages keep their name	Sayfaları başlangıç değeri ve adımla numaralandırır; yayımlanmış sayfalar adlarını korur
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Bir şeridin klemenslerini şerit sırasına göre 1 … n olarak numaralandırır; PE gibi sayısal olmayan tanımlar kalır
 Numbers the wires by the numbering scheme of the project	Telleri projenin numaralandırma şemasına göre numaralandırır
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=değer, OPTION!=değer, OPTION=a|b, & ile birleştirilir (boş: her zaman)
@@ -950,6 +942,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Bağlantının bir ucu, örn. -K1:13
 One end, e.g. -K1:A1	Bir uç, ör. -K1:A1
 One row per printed label instead of a count	Sayı yerine yazdırılan her etiket için bir satır
+Only a cable duct can be closed or preferred	Yalnızca bir kablo kanalı kapatılabilir veya tercihli yapılabilir
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Yalnızca bir sembol başka bir anahtarla, programla gelen bir sembolün anahtarıyla kopyalanabilir: {}
 Only devices on these pages (names separated by commas)	Yalnızca bu sayfalardaki cihazlar (adlar virgülle ayrılmış)
 Only doors and windows open	Yalnızca kapılar ve pencereler açılır
@@ -983,7 +976,6 @@ Only wires with this state: open, wired, changed or problem	Yalnızca bu durumda
 Opaque background in the paper colour	Kağıt renginde opak arka plan
 Openings: auto (punch of the size, else contour) or contour	Açıklıklar: auto (boyuta uygun zımba, yoksa kontur) veya contour
 Operating pressure in bar (0 = hose ratings are not checked)	bar cinsinden çalışma basıncı (0 = hortum basınç sınıfları kontrol edilmez)
-Operations	İşlemler
 Option name	Seçenek adı
 Option name, e.g. STARTER	Seçenek adı, ör. STARTER
 Option {} needs the form name=value	{} seçeneği ad=değer biçiminde olmalı
@@ -1079,6 +1071,7 @@ Places the line-up of an enclosure in the room (3D view of all enclosures); with
 Places the name and the cross reference of interruption points on a side of the arrow, or by hand at an offset from the insertion point	Kesinti noktalarının adını ve çapraz referansını okun bir tarafına veya elle ekleme noktasından bir uzaklıkla yerleştirir
 Places the project logo on the cover page (mm from the top left corner of the drawing area); without parameters it shows the place	Proje logosunu kapak sayfasına yerleştirir (çizim alanının sol üst köşesinden mm); parametresiz yeri gösterir
 Places the properties of a scheme at symbols; without ids it is placed again at all symbols using it	Bir şemanın özelliklerini sembollere yerleştirir; kimlik verilmezse bunu kullanan tüm sembollere yeniden yerleştirilir
+Places the symbol without a tag, e.g. on a single-line or overview page: it makes no device	Sembolü etiketsiz yerleştirir, örn. tek hat veya genel bakış sayfasında: cihaz oluşturmaz
 Places the table of a report on a drawing page; it follows the project	Bir raporun tablosunu çizim sayfasına yerleştirir; projeyi izler
 Planned part number	Planlanan parça numarası
 Planned power in kW	kW cinsinden planlanan güç
@@ -1283,7 +1276,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Bir köprünün klemenslerinin nasıl köprüleneceğini ayarlar
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Sonlandırması seçilmemiş tel uçlarının nasıl sonlandırılacağını belirler: yüksüklü veya çıplak, iki telin bir bağlantı noktasını paylaştığı yerlerde ikiz yüksüklü
 Sets property values of an object; an empty value removes it	Bir nesnenin özellik değerlerini ayarlar; boş değer onu kaldırır
-Sets the aspects the pages use	Sayfaların kullandığı yönleri ayarlar
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Bir harf kodu sınıfının yeni cihazlarının aldığı kodu belirler (ör. röle KF, kontaktör QA); düzen, önceden seçilenin kodlarıyla başlayarak projenin kendi düzeni olur ve bir proje şablonu onu aktarır
 Sets the collision class of a panel item (empty: automatic)	Bir pano öğesinin çakışma sınıfını ayarlar (boş: otomatik)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Aydınlatma hesaplaması için arsanın gün ışığını belirler: odaların armatürleri ve gün ışığıyla birlikte hesaplandığı açık, kapalı gökyüzü altındaki aydınlık şiddeti ve bir yılın gün ışığı saatlerinin yarısının yerinde ulaştığı dış aydınlık şiddeti. İkincisiyle, kullanımı gün ışığı isteyen bir oda, onda 300 lx veren gün ışığı faktörünü ister; her iki değeri ve bu gün ışığı faktörünü verir
@@ -1323,7 +1315,6 @@ Short circuit, load, EMC and safety calculations, rule sets and project verifica
 Short-circuit currents, breaking capacities, disconnection times, short-circuit withstand of the cables and selectivity of the protective devices	Kısa devre akımları, kesme kapasiteleri, açma süreleri, kabloların kısa devre dayanımı ve koruma cihazlarının seçiciliği
 Short-circuit power of the network upstream of the transformer in MVA (0: infinite)	Transformatörün üst tarafındaki şebekenin MVA cinsinden kısa devre gücü (0: sonsuz)
 Short-circuit voltage of the transformer in %	Transformatörün % cinsinden kısa devre gerilimi
-Shortest path between the hits of a tool	Bir takımın vuruşları arasındaki en kısa yol
 Shortest rail, duct or busbar	En kısa ray, kanal veya bara
 Shortest straight length next to a bend	Bir bükümün yanındaki en kısa düz uzunluk
 Show as \"Name: value\"	\"Ad: değer\" olarak göster
@@ -1459,7 +1450,6 @@ Text height of the rows in mm (default 2.2)	Satırların metin yüksekliği, mm 
 Text in id, name or order number	Kimlik, ad veya sipariş numarasındaki metin
 Text in the key or name	Anahtar veya addaki metin
 Text in the line or a translation	Satırdaki veya bir çevirideki metin
-Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	İstasyonun PLC modülleri listesindeki bir satırın metni, yer tutucularla: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (varsayılan: {tag}  {description}  {ref})
 Text of the file	Dosyanın metni
 Text to find; empty: fill	Aranacak metin; boş: doldur
 Text when everything is released, e.g. AS BUILT	Her şey yayımlandığında metin, ör. YAPILDIĞI GİBİ
@@ -1570,7 +1560,6 @@ The wire has no length	Bağlantının uzunluğu yok
 The wire that jumps: vertical or horizontal	Atlayan tel: vertical veya horizontal
 The wrap width must not be negative	Kaydırma genişliği negatif olamaz
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	Montaj plakasının termik simülasyonu: hava sıcaklıkları, sıcak nokta, ısı kaynakları ve her cihazdaki sıcaklık
-Thickest sheet or bar, mm	En kalın sac veya bara, mm
 Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	Dış duvarların mm cinsinden kalınlığı, 0 ila 2000 (varsayılan 300): pencerelerin açıklıkları o kadar derindir
 This format needs an output file (path)	Bu biçim bir çıktı dosyası (path) gerektirir
 Tilt of the modules on a flat roof or of freestanding tables in degrees	Düz çatıdaki modüllerin veya arazi tipi masaların eğimi, derece
@@ -1721,6 +1710,7 @@ Wires crossing without connection: none, arc, bridge or gap	Bağlantısız kesi�
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Koruma cihazlarına göre fazla ince teller ve kabloların gerilim düşümü (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	line 0 ile: bağlantının gittiği bağlantı noktası, <sembol kimliği>:<pin dizini>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	line 0 ile: bağlantının başladığı bağlantı noktası, <sembol kimliği>:<pin dizini>
+With pages for every group: one page without rows while no group has any (default false)	Her grup için sayfalarla: hiçbir grupta satır yokken satırsız bir sayfa (varsayılan false)
 With the daylight factor of every point of the grid	Izgaranın her noktasının gün ışığı faktörüyle
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Raporların başlık, ad ve arama terimlerinde (VDE 0100-600 gibi standartlar) aranacak kelimeler
 Working area in x, mm	x yönünde çalışma alanı, mm

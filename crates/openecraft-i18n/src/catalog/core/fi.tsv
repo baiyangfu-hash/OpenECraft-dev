@@ -338,6 +338,7 @@ Buzzer	Summeri
 Buzzer BZ (JIS)	Summeri BZ (JIS)
 By cross-section (thickest first)	Poikkipinta-alan mukaan (paksuin ensin)
 By device	Laitteen mukaan
+By device tag	Laitetunnuksen mukaan
 By position (top left first)	Paikan mukaan (vasen ylä ensin)
 By wire number	Johtonumeron mukaan
 B{}: {}° down, R {} mm, at {} mm	B{}: {}° alas, R {} mm, kohdassa {} mm
@@ -482,6 +483,7 @@ Colour of highlighted objects	Korostettujen objektien väri
 Colour of new objects being placed	Sijoitettavien uusien objektien väri
 Colour of selected objects	Valittujen objektien väri
 Column Segment is missing	Sarake Segment puuttuu
+Column by column	Sarake sarakkeelta
 Column of the main function	Päätoiminnon sarake
 Column {} cannot be changed	Saraketta {} ei voi muuttaa
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Sarakkeet järjestyksessä, erottimena ;, nimen tai ominaisuuden avaimen mukaan, kullakin oma otsikko merkin = jälkeen (oletus: kaikki sarakkeet)
@@ -704,7 +706,6 @@ Device only	Vain laite
 Device tag {} must not contain blanks or the separators ; | , :	Tunnus {} ei saa sisältää välilyöntejä tai erottimia ; | , :
 Device tag {} must not contain the reserved character {}	Laitetunnus {} ei saa sisältää varattua merkkiä {}
 Device tag {} must start with -, =, + or #	Tunnuksen {} on alettava merkillä -, =, + tai #
-Device {} already exists	Laite {} on jo olemassa
 Device {} does not exist	Laitetta {} ei ole olemassa
 Device {} is protected: its parts cannot be changed and its functions cannot be deleted	Laite {} on suojattu: sen osia ei voi muuttaa eikä sen toimintoja voi poistaa
 Devices and connection points	Laitteet ja liitäntäpisteet
@@ -769,12 +770,13 @@ Doors and windows go into walls	Ovet ja ikkunat sijoitetaan seiniin
 Double socket outlet with PE	Maadoitettu 2-osainen pistorasia
 Downstream	Jälkeinen
 Downward shift of the connection point designations	Liitäntäpisteiden merkintöjen siirto alaspäin
+Downwards	Alaspäin
 Drag chain	Kaapelinvetoketju
 Drawing number	Piirustusnumero
 Drawn	Piirretty
-Drill	Pora
 Drilling	Poraus
 Drilling and milling centre	Pora- ja jyrsinkeskus
+Drilling data	Poraustiedot
 Drive type	Käytön tyyppi
 Driven by	Käyttävä laite
 Driven machine	Käytettävä kone
@@ -842,7 +844,6 @@ Encoder	Enkooderi
 Encrypted PDF files cannot be read	Salattuja PDF-tiedostoja ei voi lukea
 End bracket	Päätypidike
 End customer	Loppuasiakas
-End mill	Varsijyrsin
 End of a suite, free-standing	Rivin pääty, vapaasti seisova
 End of a suite, wall mounted	Rivin pääty, seinäasennus
 End plate	Päätylevy
@@ -954,7 +955,6 @@ Flow switch NO (NFPA)	Virtauskytkin, sulkeutuva (NFPA)
 Fluid	Fluidi
 Fluid component	Fluidikomponentti
 Fluid port connected to an electrical connection point: {}	Fluidiportti yhdistetty sähköiseen liitäntäpisteeseen: {}
-Fluid power	Fluiditekniikka
 Fluid power (ISO 1219)	Fluidivoimatekniikka (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Fluiditekniikka ja sähkö samassa projektissa: pneumatiikkakaavio huoltoyksikköineen, venttiiliterminaaleineen, 5/2-venttiileineen, virtauksensäätöventtiileineen ja sylintereineen; magneettikelat ja rajakytkimet on linkitetty venttiileihin ja sylintereihin.
 Fluid power and process	Fluidi- ja prosessitekniikka
@@ -1924,7 +1924,6 @@ PV strings	Aurinkopaneeliketjut
 Page / column (3.4.1)	Sivu / sarake (3.4.1)
 Page designation	Sivun tunnus
 Page designation (=A1+CAB1&EFS)	Sivun tunnus (=A1+CAB1&EFS)
-Page name	Sivun nimi
 Page name {}: a subpage is missing after a period	Sivunimi {}: pisteen jälkeen puuttuu alasivu
 Page name {}: no /, comma or semicolon, and no structure sign at its start	Sivunimi {}: ei /-merkkiä, pilkkua eikä puolipistettä, eikä rakennemerkkiä alussa
 Page name {}: the page number is missing before the subpage	Sivunimi {}: alasivua edeltävä sivunumero puuttuu
@@ -2249,7 +2248,6 @@ Reached	Saavutettu
 Readability of the pages	Sivujen luettavuus
 Reception	Vastaanotto
 Recessed light	Uppovalaisin
-Rectangular punch	Suorakulmainen lävistin
 Rectifier	Tasasuuntaaja
 Rectifier / inverter AC/DC, bidirectional	Tasa- / vaihtosuuntaaja AC/DC, kaksisuuntainen
 Redline	Redline
@@ -2370,11 +2368,11 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Tilat ja valaisimet DIALuxia ja Reluxia varten (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Tilat ja valaisimet DIALuxia ja Reluxia varten (STF)
 Rooms without a level	Tilat ilman kerrosta
-Round punch	Pyöreä lävistin
 Route {}	Reitti {}
 Route {} has no control point {}	Reitillä {} ei ole ohjauspistettä {}
 Routing cables and pipes in 3D	Reititetään kaapeleita ja putkia 3D-tilassa
 Routing list (3D)	Reititysluettelo (3D)
+Row by row	Rivi riviltä
 Row {} not found	Riviä {} ei löytynyt
 Row {}: no job	Rivi {}: ei työtä
 Row {}: unknown status {}	Rivi {}: tuntematon tila {}
@@ -2510,7 +2508,6 @@ Signal	Signaali
 Signal and operating devices	Merkinanto- ja ohjauslaitteet
 Signal devices	Merkinantolaitteet
 Signal name	Signaalin nimi
-Signal range	Signaalialue
 Signed by	Allekirjoittaja
 Signed on	Allekirjoituspäivä
 Silencer	Äänenvaimennin
@@ -2717,7 +2714,6 @@ Tachometer	Kierroslukumittari
 Taking the keys of the standard {} would change the drawing of {}	Standardin {} avainten ottaminen muuttaisi kohteen {} piirtotapaa
 Tank	Säiliö
 Tanks	Säiliöt
-Tap	Kierretappi
 Tape	Teippi
 Tapped hole	Kierrereikä
 Task area {}	Tehtäväalue {}
@@ -3113,6 +3109,8 @@ Timer relay coil, on-delay	Aikareleen kela, vetoviive
 Title block {} comes from standard {}, further down the list than {}	Nimiö {} tulee standardista {}, listassa alempana kuin {}
 Title blocks and report forms	Nimiöt ja raporttilomakkeet
 To order	Tilattava
+To the left	Vasemmalle
+To the right	Oikealle
 Tonne	Tonni
 Too warm: {}	Liian lämmin: {}
 Total length (m)	Kokonaispituus (m)
@@ -3231,6 +3229,7 @@ Unterminated symbol record	Päättämätön symbolitietue
 Unused connection points	Käyttämättömät liitäntäpisteet
 Upper limit of the setting range	Asettelualueen yläraja
 Upstream	Edeltävä
+Upwards	Ylöspäin
 Use drawn wire targets	Käytä piirrettyjä johdinkohteita
 User defined	Käyttäjän määrittämä
 User symbols	Käyttäjän symbolit
@@ -3577,7 +3576,6 @@ yellow	keltainen
 {} has no unit	Kohteella {} ei ole yksikköä
 {} has no value to freeze	Kohteella {} ei ole jäädytettävää arvoa
 {} has no {} free rack units	Kohteessa {} ei ole {} vapaata räkkikorkeusyksikköä
-{} has nothing to manufacture	Kohteella {} ei ole mitään valmistettavaa
 {} has several values: a format computes one	Kohteella {} on useita arvoja: muotoilu laskee yhden
 {} has the function kind {} in every standard, not {}	Kohteella {} on kaikissa standardeissa toimintolaji {}, ei {}
 {} has three phases: it needs a three-phase protective device	{} on kolmivaiheinen: se tarvitsee kolmivaiheisen suojalaitteen
@@ -3841,6 +3839,7 @@ yellow	keltainen
 {}: device box extends or shows a device that is not placed	{}: laitelaatikko laajentaa tai näyttää laitteen, jota ei ole sijoitettu
 {}: device box shows connection point '{}' that the device does not have	{}: laitelaatikko näyttää liitäntäpisteen '{}', jota laitteella ei ole
 {}: device tag without device name	{}: laitetunnus ilman laitteen nimeä
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: piirretty suojalaitteeksi, mutta mikään sen osista ei ole suojalaite, jolla on nimellisvirta, suojauslaskelmat jättävät sen pois
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: maadoituselektrodilla {} ei ole seiniä, joita seurata: rakennuksessa ei ole huoneita eikä kattoja
 {}: earth rod {} stands inside the walls of the building	{}: maadoitussauva {} on rakennuksen seinien sisäpuolella
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: vikavirta {} A kohdassa {} ei katkaise {} sekunnin kuluessa (tarvitaan {} A)
@@ -3878,6 +3877,7 @@ yellow	keltainen
 {}: mounting problem {}: {}	{}: asennusongelma {}: {}
 {}: neither a rated short-time withstand current (Icw) nor a rated conditional short-circuit current (Icc) is declared	{}: lyhytaikaista mitoituskestovirtaa (Icw) eikä ehdollista mitoitusoikosulkuvirtaa (Icc) ole ilmoitettu
 {}: no consumption data for {}	{}: ei kulutustietoja kohteelle {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: ei poraustietoja, reiät tai aukot pinnalla {} ovat oletettuja: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: sillalle {} ei ole siltaosaa (riviliitinosan tekninen tieto Jumper)
 {}: no light	{}: ei valoa
 {}: no part assigned	{}: osaa ei ole määritetty
@@ -3979,6 +3979,8 @@ yellow	keltainen
 {}: the module {} of PV array {} has no electrical data	{0}: aurinkopaneelikentän {2} moduulilla {1} ei ole sähkötietoja
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: parit, joiden läpi virta kulkee, eivät sovi sen funktiomäärittelyn liitäntäpisteisiin, laskelmat päättyvät siihen
 {}: the rated conditional short-circuit current holds with a short-circuit protective device, but none is at or upstream of the incoming terminals	{}: ehdollinen mitoitusoikosulkuvirta pätee oikosulkusuojalaitteen kanssa, mutta syöttöliittimissä tai niitä ennen ei ole sellaista
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: laitteelle asetettu nimellisvirta \"{}\" ei ole lukua 0 suurempi luku, laskelmat käyttävät sen osan arvoa
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: laitteelle asetettu nimellisteho \"{}\" ei ole lukua 0 suurempi luku, laskelmat käyttävät sen osan arvoa
 {}: the representation type {} is not active in this project	{}: esitystyyppi {} ei ole käytössä tässä projektissa
 {}: the station has no port {}	{}: asemalla ei ole porttia {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: aurinkopaneelikentän {} paneeliketjut kytkevät {} moduulia, kentässä on {}

@@ -160,6 +160,7 @@ Currency	통화
 Current	전류
 Current (A)	전류(A)
 Custom	사용자 지정
+Cut threads on the machine	기계에서 나사 가공
 Cutout	컷아웃
 Cutouts	컷아웃
 DCavg (%)	DCavg (%)
@@ -186,11 +187,13 @@ Designation	명칭
 Device	장치
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	모듈이 속한 장치(태양광 발전기); 그 부품이 자재 명세서에서 모듈을 셉니다
 Device box	장치 박스
+Device boxes	장치 박스
 Device connection point	장치 연결 지점
 Device description	장치 설명
 Device tag	장치 태그
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	가대의 접지 도체가 연결되는 장치 (접지 또는 등전위 본딩 부스바); 비어 있음: 없음
 Device {}	장치 {}
+Device {} already exists	장치 {}이(가) 이미 있습니다
 Devices	장치
 Diameter (mm)	직경(mm)
 Dimensions	치수
@@ -213,6 +216,7 @@ Downloading {}…	{} 다운로드 중…
 Drag to turn the model	끌어서 모델 회전
 Drawing	도면
 Drawings	도면
+Drill	드릴
 Drive	드라이브
 Drives	드라이브
 EMC clearance	EMC 이격 거리
@@ -229,6 +233,7 @@ Emergency stop	비상 정지
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	비어 있음: 기본값. 설비를 검증하는 규격의 판이 다르면 다른 값을 설정하세요.
 Enclosure	외함
 Enclosures	외함
+End mill	엔드밀
 Engineering	엔지니어링
 Enterprise integration	엔터프라이즈 통합
 Entire project	전체 프로젝트
@@ -266,6 +271,7 @@ Floor plan	평면도
 Fluid device	유체 장치
 Fluid device groups	유체 장치 그룹
 Fluid netlist	유체 네트 목록
+Fluid power	유체 동력
 Format	형식
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	블록 적용 여부를 나타내는 프로젝트 형식, 예: project.name = \"Line 1\". 적용되지 않는 블록에는 페이지가 없습니다. 비어 있음: 적용
 Frame	프레임
@@ -354,6 +360,8 @@ Kind	종류
 Label	레이블
 Language	언어
 Languages	언어
+Larger round holes are milled, mm	이보다 큰 원형 구멍은 밀링 가공(mm)
+Largest difference between hole and tool, mm	구멍과 공구 간 최대 차이(mm)
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	허용되는 최대 눈부심 등급(UGR), 10~40; 0: 용도의 값
 Largest illuminance	최대 조도
 Last change	마지막 변경
@@ -368,7 +376,7 @@ Legal and privacy	법적 고지 및 개인정보 보호
 Legal notice	법적 고지
 Legal notice of the operator, disclaimer and privacy notice	운영자의 법적 고지, 면책 조항 및 개인정보 처리방침
 Length	길이
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	배선 덕트 사이의 전선과 호스에 적용되는 길이(mm, 0: 그린 대로)
+Length counted for what runs along it, in mm (0: as drawn)	이 경로를 지나는 모든 것에 적용되는 길이(mm, 0: 그린 대로)
 Letter-code class	문자 코드 클래스
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A부터 Z까지의 문자, 추가로 허용되는 코드는 | 뒤에(QA|FC). 비우면: 기호의 문자
 Level	레벨
@@ -456,6 +464,7 @@ Name of the title block	표제란 이름
 Net	네트
 Never	안 함
 New group	새 그룹
+New identifier	새 식별자
 New installation	신규 설치
 New name	새 이름
 New part number	새 부품 번호
@@ -469,8 +478,10 @@ No circuit {}	회로 {} 없음
 No circuits found	회로를 찾을 수 없음
 No connection point {}	연결 지점 {} 없음
 No connection {}	연결 {} 없음
+No copper bar {}	동바 {}이(가) 없습니다
 No core {} on cable {}	케이블 {1}에 심선 {0}이(가) 없습니다
 No device {}	장치 {} 없음
+No enclosure named {}	이름이 {}인 외함 없음
 No enclosure {}	외함 {} 없음
 No escape route {}	피난 경로 {} 없음
 No fixing {}	고정 부품 {} 없음
@@ -561,6 +572,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft는 보증 없이 제공됩니다. 계산과 검사는 설계를 지원하는 것이며, 자격을 갖춘 사람이 적용되는 표준과 규정에 따라 결과를 확인해야 합니다.
 Opening	개구부
 Operating pressure	작동 압력
+Operations	작업
 Option	옵션
 Option {}: {} is not one of its choices	옵션 {0}: {1}은(는) 선택 항목에 없습니다
 Order number	주문 번호
@@ -583,12 +595,12 @@ PLC address {} used on several cards: {}	PLC 주소 {0}이(가) 여러 카드에
 PLC address {} used {} times on card {}	PLC 주소 {0}이(가) 카드 {2}에서 {1}번 사용됨
 PLC card	PLC 카드
 PLC channels	PLC 채널
-PLC modules of the station	스테이션의 PLC 모듈
 PV array	태양광 어레이
 PVC (70 °C)	PVC(70 °C)
 Packaging quantity	포장 수량
 Page	페이지
 Page description	페이지 설명
+Page name	페이지 이름
 Page name as shown by list_pages	list_pages에 표시된 페이지 이름
 Page name as shown by list_pages (default: all pages)	list_pages에 표시되는 페이지 이름(기본값: 모든 페이지)
 Page name {} is used more than once: cross references are ambiguous	페이지 이름 {}이(가) 두 번 이상 사용되었습니다. 상호 참조가 모호합니다
@@ -656,6 +668,7 @@ Power (kW)	전력(kW)
 Power loss	전력 손실
 Power supply unit	전원 장치
 Pre-planning	사전 계획
+Preferred: the routing takes a longer way along it	우선: 더 길어지더라도 이 경로를 따라 배선함
 Press	프레스
 Previous page	이전 페이지
 Price	가격
@@ -707,6 +720,7 @@ Rear wall	후면벽
 Reason for the test	시험 사유
 Rectangle	사각형
 Rectangular	사각형
+Rectangular punch	사각 펀치
 Redo	다시 실행
 Reference drawings	참조 도면
 Reflectance of the ceiling	천장의 반사율
@@ -762,6 +776,7 @@ Room for so many rows; more of them are counted below the table	이만큼의 행
 Rooms	방
 Rotation	회전
 Round	원형
+Round punch	원형 펀치
 Route	경로 설정
 Routing	배선 경로
 Routing rules	배선 경로 규칙
@@ -800,6 +815,7 @@ Shape	모양
 Sheets	시트
 Short-circuit current	단락 전류
 Short-circuit voltage	단락 전압
+Shortest path between the hits of a tool	공구 타격 간 최단 경로
 Show history	기록 표시
 Show the logos of the catalogs	카탈로그 로고 표시
 Show the page that was open last in the reopened project	다시 연 프로젝트에서 마지막으로 열려 있던 페이지 표시
@@ -811,6 +827,7 @@ Sign in with Cloudflare Access in the web browser…	웹 브라우저에서 Clou
 Sign out	로그아웃
 Sign the report	보고서 서명
 Signal lamp	표시등
+Signal range	신호 범위
 Signal type	신호 유형
 Signature	서명
 Signed	서명됨
@@ -864,6 +881,7 @@ T-junction	T분기점
 Table of contents	목차
 Tables	테이블
 Tag	태그
+Tap	탭
 Target	대상
 Task area	작업 영역
 Technical data	기술 데이터
@@ -912,6 +930,7 @@ The sign-in was cancelled	로그인이 취소되었습니다
 The template has no parameter {}	템플릿에 매개 변수 {}이(가) 없습니다
 There is a connection symbol at this point already	이 지점에는 이미 연결 기호가 있습니다
 Thermal	열
+Thickest sheet or bar, mm	최대 판금 또는 바 두께(mm)
 This page sets no cookies, uses no tracking and loads nothing from other servers.	이 페이지는 쿠키를 설정하지 않고, 추적을 사용하지 않으며, 다른 서버에서 아무것도 불러오지 않습니다.
 Thyristor, triac, transistor	사이리스터, 트라이액, 트랜지스터
 Time	시간
@@ -1046,6 +1065,7 @@ yes	예
 {} does not stand on the floor: choose a part marked for floor mounting	{}은(는) 바닥 설치형이 아닙니다: 바닥 설치로 표시된 부품을 선택하십시오
 {} exists already	{}이(가) 이미 있습니다
 {} exists already: pass overwrite to replace it	{}이(가) 이미 있습니다. 바꾸려면 overwrite를 지정하세요
+{} has nothing to manufacture	{}에는 제작할 항목이 없습니다
 {} is not a PNG or JPEG image	{}은(는) PNG 또는 JPEG 이미지가 아닙니다
 {} is not a number	{}은(는) 숫자가 아닙니다
 {} is not defined	{}이(가) 정의되어 있지 않습니다

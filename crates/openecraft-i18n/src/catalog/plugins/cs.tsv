@@ -261,7 +261,6 @@ Cut lengths of cables rounded up to this step in mm	Délky řezu kabelů zaokrou
 Cut lengths of tubes rounded up to this step in mm	Délky řezu trubek zaokrouhlené nahoru na tento krok v mm
 Cut lengths of wires rounded up to this step in mm	Délky řezu vodičů zaokrouhlené nahoru na tento krok v mm
 Cut lengths rounded up to this step in metres	Délky řezu zaokrouhlené nahoru na tento krok v metrech
-Cut threads on the machine	Řezat závity na stroji
 Cutting allowance per tube end in mm	Přídavek na řez na každý konec trubky v mm
 Cycle time in ms (default: 10)	Doba cyklu v ms (výchozí: 10)
 Date (YYYY-MM-DD)	Datum (RRRR-MM-DD)
@@ -285,7 +284,6 @@ Deletes a configurator rule	Odstraní pravidlo konfigurátoru
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Odstraní zařízení z celého projektu: jeho funkce na všech stránkách, jeho místa v rozvržení rozvaděče a jeho data zařízení
 Deletes a fluid device group	Odstraní skupinu tekutinových přístrojů
 Deletes a motion of the simulation	Odstraní pohyb simulace
-Deletes a page	Odstraní stránku
 Deletes a page template of the project	Odstraní šablonu stránky projektu
 Deletes a plot frame of the project that no page uses	Odstraní rámeček výkresu projektu, který nepoužívá žádná stránka
 Deletes a potential definition	Odstraní definici potenciálu
@@ -299,7 +297,6 @@ Deletes a work area	Odstraní pracovní oblast
 Deletes symbols, wires, texts and shapes	Odstraní symboly, vodiče, texty a grafiku
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Odstraní bloky výkazů na úrovni struktury a pod ní se stránkami, které vygenerovaly; pevné stránky z jiného projektu zůstanou
 Depth in mm	Hloubka v mm
-Device boxes	Boxy zařízení
 Device description id (empty: from the parts)	ID popisu zařízení (prázdné: z artiklů)
 Device description id of the head (list_device_descriptions)	ID popisu zařízení hlavního modulu (list_device_descriptions)
 Device group {} already exists	Skupina přístrojů {} již existuje
@@ -326,6 +323,7 @@ Diameter of the rod, mm (default 16)	Průměr tyče, mm (výchozí 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Směr stopky: left, right, up nebo down (výchozí: podle vodičů v místě)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Směr pohledu ve stupních, ve směru hodinových ručiček v plánu: 0 se dívá podél x
 Distance between power and signal or fluid in mm	Vzdálenost mezi silovými a signálními obvody nebo tekutinami v mm
+Distance downwards in mm	Vzdálenost dolů v mm
 Distance from devices, rails and busbars in mm	Vzdálenost od přístrojů, lišt a přípojnic v mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Vzdálenost mezi řadami na ploché střeše nebo u pozemního pole v mm (0: v zimě bez zastínění)
 Distance from the face in mm (rails: standoff height)	Vzdálenost od plochy v mm (lišty: výška distančních sloupků)
@@ -336,6 +334,7 @@ Distance of devices to cable ducts	Vzdálenost přístrojů od kabelových kaná
 Distance of devices to the plate edge	Vzdálenost přístrojů od okraje desky
 Distance of the border from the paper edge in mm	Vzdálenost rámečku od okraje papíru v mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Vzdálenost bodů výpočtu v mm; 0: podle velikosti místnosti
+Distance to the right in mm	Vzdálenost doprava v mm
 Distribute vertically (default horizontally)	Rozmístit svisle (výchozí vodorovně)
 Distributes symbols, texts and graphics evenly between the first and the last one	Rovnoměrně rozmístí symboly, texty a grafiku mezi prvním a posledním
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Součinitel soudobosti spotřebičů (0: IEC 61439-1, tabulka 101)
@@ -510,7 +509,6 @@ Hose number prefix, e.g. H	Předpona čísel hadic, např. H
 Hoses / pipes: length in m	Hadice / potrubí: délka v m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Hadice / potrubí: médium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; prázdné = výchozí nastavení projektu)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Hadice, tekutinové sítě a skupiny, elektro-tekutinová propojení a smyčky PCT
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Jak se kreslí zrcadla kontaktů: mirror (kontakty s jejich přípojnými body, výchozí) nebo cross (křížové odkazy pod spínacím a rozpínacím kontaktem)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Jak hluboko visí pod stropem v mm (0: na stropě)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Jak daleko je spuštěno od horní hrany okna, 0 (nahoře) až 1 (zcela dole)
 Hyperlink (URL)	Hypertextový odkaz (URL)
@@ -608,8 +606,6 @@ Label shown with the value	Popisek zobrazený s hodnotou
 Landscape (true) or portrait (false)	Na šířku (true) nebo na výšku (false)
 Language of the project texts and reports (a project language, default the source language)	Jazyk textů projektu a výkazů (jazyk projektu, výchozí je zdrojový jazyk)
 Language the project texts are written in, e.g. en	Jazyk, ve kterém jsou texty projektu napsány, např. en
-Larger round holes are milled, mm	Větší kruhové otvory se frézují, mm
-Largest difference between hole and tool, mm	Největší rozdíl mezi otvorem a nástrojem, mm
 Latitude in degrees, north positive; give it with the longitude	Zeměpisná šířka ve stupních, sever kladně; zadejte ji spolu se zeměpisnou délkou
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Zeměpisná šířka roku bez souboru ve stupních, sever kladně; bez zadání: hodnota pozemku (se zeměpisnou délkou)
 Layer name	Název vrstvy
@@ -678,8 +674,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Vypíše řádky textů projektu bez překladu pro každý cílový jazyk s místy, kde se vyskytují
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Vypíše montážní roviny rozváděčů s jejich plochami, plechy a distančními sloupky
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Vypíše montážní body skříně (plochy, lišty, montážní desky), úchopové body lištových úchytů jejích přístrojů a dvojice, kterými jsou prvky namontovány, s polohou na ploše; s id všechny úchopové a montážní body daného prvku
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Vypíše montážní body lišt skříně a úchopové body jejích přístrojů s jejich polohou na ploše a dvojici, kterou je každý přístroj namontován
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Vypíše schémata číslování položek knihovny: druh, segmenty a úrovně stromu
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Vypíše schémata číslování položek knihovny: druh, segmenty, úrovně stromu a normu otevřeného projektu, ze které schéma pochází (general: vlastní projektu, null: dodané)
 Lists the page templates (built-in and the project's own)	Vypíše šablony stránek (vestavěné i vlastní šablony projektu)
 Lists the page types: the built-in ones and those of the project, with their flags	Vypíše typy stránek: vestavěné a typy projektu, s jejich příznaky
@@ -844,7 +838,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Nativn
 Navigators and lists of objects as definitions	Navigátory a seznamy objektů jako definice
 New corners of the outline in mm	Nové rohy obrysu v mm
 New device tag	Nové označení přístroje
-New identifier	Nový identifikátor
 New name (the wires of the class keep it)	Nový název (vodiče třídy si ji ponechají)
 New name of the title block	Nový název rohového razítka
 New page name	Nový název stránky
@@ -863,11 +856,9 @@ No connection class {}	Žádná třída spojení {}
 No connection point {} on this page	Na této stránce není přípojný bod {}
 No connection symbol with id {}	Žádný symbol spojení s id {}
 No control point {}	Žádný průchozí bod {}
-No copper bar {}	Žádná měděná přípojnice {}
 No device description {}	Žádný popis zařízení {}
 No device group {}	Žádná skupina přístrojů {}
 No earth electrode {} in building {}	Žádný zemnič {} v budově {}
-No enclosure named {}	Žádná skříň s názvem {}
 No entry for {} and {}	Žádná položka pro {} a {}
 No freestanding PV array {}	Žádné pozemní FV pole {}
 No hose {}	Žádná hadice {}
@@ -931,7 +922,6 @@ Number of the point after which a new point at x, z is added	Číslo bodu, za kt
 Number of the point that goes to x, z (1: the start)	Číslo bodu, který se přesune na x, z (1: začátek)
 Number of the point that is taken out	Číslo bodu, který se odebere
 Numbering schemes of the library items and the shipped items in number order	Schémata číslování položek knihovny a dodávané položky v pořadí čísel
-Numbers the pages with a start value and step; released pages keep their name	Očísluje stránky s počáteční hodnotou a krokem; uvolněné stránky si ponechají název
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Očísluje svorky svorkovnice 1 … n v pořadí svorkovnice; nečíselná označení jako PE zůstanou
 Numbers the wires by the numbering scheme of the project	Očísluje vodiče podle schématu číslování projektu
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=hodnota, OPTION!=hodnota, OPTION=a|b spojené pomocí & (prázdné: vždy)
@@ -943,6 +933,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Jeden konec spojení, např. -K1:13
 One end, e.g. -K1:A1	Jeden konec, např. -K1:A1
 One row per printed label instead of a count	Jeden řádek na každý vytištěný štítek místo počtu
+Only a cable duct can be closed or preferred	Uzavřít nebo upřednostnit lze jen kabelový kanál
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Pod jiným klíčem, klíčem dodávaného symbolu, lze kopírovat jen symbol: {}
 Only devices on these pages (names separated by commas)	Pouze přístroje na těchto stránkách (názvy oddělené čárkami)
 Only doors and windows open	Otevírají se jen dveře a okna
@@ -976,7 +967,6 @@ Only wires with this state: open, wired, changed or problem	Jen vodiče s tímto
 Opaque background in the paper colour	Neprůhledné pozadí v barvě papíru
 Openings: auto (punch of the size, else contour) or contour	Otvory: auto (razník dané velikosti, jinak obrys) nebo contour
 Operating pressure in bar (0 = hose ratings are not checked)	Provozní tlak v bar (0 = tlakové třídy hadic se nekontrolují)
-Operations	Operace
 Option name	Název volby
 Option name, e.g. STARTER	Název volby, např. STARTER
 Option {} needs the form name=value	Volba {} vyžaduje tvar název=hodnota
@@ -1270,7 +1260,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Nastaví, jak se propojí svorky propojky
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Nastaví zakončení konců vodičů bez zvoleného zakončení: s dutinkami nebo holé, a s dvojitými dutinkami tam, kde dva vodiče sdílejí přípojný bod
 Sets property values of an object; an empty value removes it	Nastaví hodnoty vlastností objektu; prázdná hodnota ji odebere
-Sets the aspects the pages use	Nastaví aspekty, které stránky používají
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Nastaví kód, který dostanou nové přístroje třídy písmenného kódu (např. relé KF, stykač QA); systém se stane vlastním systémem projektu, počínaje kódy dříve zvoleného, a šablona projektu jej předává dál
 Sets the collision class of a panel item (empty: automatic)	Nastaví třídu kolize prvku rozváděče (prázdné: automaticky)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Nastaví denní světlo pozemku pro výpočet osvětlení: osvětlenost pod otevřenou zataženou oblohou, při které se místnosti počítají se svítidly a denním světlem dohromady, a venkovní osvětlenost, kterou dosáhne polovina denních hodin roku na daném místě. S druhou hodnotou místnost, jejíž využití požaduje denní světlo, požaduje činitel denní osvětlenosti, který při ní dává 300 lx; vrátí obě hodnoty a tento činitel denní osvětlenosti
@@ -1310,7 +1299,6 @@ Short circuit, load, EMC and safety calculations, rule sets and project verifica
 Short-circuit currents, breaking capacities, disconnection times, short-circuit withstand of the cables and selectivity of the protective devices	Zkratové proudy, vypínací schopnosti, doby odpojení, zkratová odolnost kabelů a selektivita ochranných přístrojů
 Short-circuit power of the network upstream of the transformer in MVA (0: infinite)	Zkratový výkon sítě před transformátorem v MVA (0: nekonečný)
 Short-circuit voltage of the transformer in %	Napětí nakrátko transformátoru v %
-Shortest path between the hits of a tool	Nejkratší dráha mezi zdvihy nástroje
 Shortest rail, duct or busbar	Nejkratší lišta, kanál nebo přípojnice
 Shortest straight length next to a bend	Nejkratší rovná délka vedle ohybu
 Show as \"Name: value\"	Zobrazit jako \"Název: hodnota\"
@@ -1446,7 +1434,6 @@ Text height of the rows in mm (default 2.2)	Výška textu řádků v mm (výchoz
 Text in id, name or order number	Text v ID, názvu nebo objednacím čísle
 Text in the key or name	Text v klíči nebo názvu
 Text in the line or a translation	Text v řádku nebo v překladu
-Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Text řádku modulů PLC stanice se zástupnými symboly: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (výchozí: {tag}  {description}  {ref})
 Text of the file	Text souboru
 Text to find; empty: fill	Hledaný text; prázdné: vyplnit
 Text when everything is released, e.g. AS BUILT	Text, když je vše uvolněno, např. SKUTEČNÉ PROVEDENÍ
@@ -1557,7 +1544,6 @@ The wire has no length	Spoj nemá délku
 The wire that jumps: vertical or horizontal	Vodič, který přeskakuje: vertical nebo horizontal
 The wrap width must not be negative	Šířka zalomení nesmí být záporná
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	Tepelná simulace montážní desky: teploty vzduchu, horké místo, zdroje tepla a teplota u každého přístroje
-Thickest sheet or bar, mm	Nejsilnější plech nebo přípojnice, mm
 Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	Tloušťka vnějších stěn v mm, 0 až 2000 (výchozí 300): otvory oken jsou stejně hluboké
 This format needs an output file (path)	Tento formát vyžaduje výstupní soubor (path)
 Tilt of the modules on a flat roof or of freestanding tables in degrees	Sklon modulů na ploché střeše nebo stolů pozemního pole ve stupních
@@ -1708,6 +1694,7 @@ Wires crossing without connection: none, arc, bridge or gap	Vodiče křížící
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Vodiče příliš tenké pro svůj ochranný přístroj a úbytek napětí kabelů (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	S line 0: přípojný bod, ke kterému spojení vede, <id symbolu>:<index pinu>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	S line 0: přípojný bod, ze kterého spojení vychází, <id symbolu>:<index pinu>
+With pages for every group: one page without rows while no group has any (default false)	Se stránkami pro každou skupinu: jedna stránka bez řádků, dokud žádná skupina žádné nemá (výchozí false)
 With the daylight factor of every point of the grid	S činitelem denní osvětlenosti každého bodu mřížky
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Slova hledaná v názvech, jménech a hledaných výrazech (normách jako VDE 0100-600) výkazů
 Working area in x, mm	Pracovní prostor v ose x, mm

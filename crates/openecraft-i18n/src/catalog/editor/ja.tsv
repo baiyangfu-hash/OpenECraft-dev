@@ -104,6 +104,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	新しいリリースはステータス バーに表示されます。更新をインストール でダウンロードしてインストールします。
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	フォルダーのようにページを含む番号付きセクション。ページ名はその番号で始まります (2.3.1)
 A page for every level that has none yet	まだページがないレベルごとに 1 ページ
+A page without rows while no group has any	どのグループにも行がない間、行のないページ
 A picture kept in the form, e.g. the company logo	フォームに保存される画像（例: 会社のロゴ）
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	プロファイルは、ニュートラルフィールドを特定のシステムの列名に対応付けます (例: SAP の ERP 番号には MATNR)。マッピングがない場合は、一般的な英語名とドイツ語名が認識されます。
 A profile needs a name that no other profile has	プロファイルには、他のプロファイルにない名前が必要です
@@ -815,6 +816,8 @@ Devices go back to the devices to place	デバイスは配置するデバイス�
 Devices in the box: {}	ボックス内のデバイス: {}
 Devices of a channel	チャンネルのデバイス
 Devices placed on the page get its structure; their tags are shown without it.	ページに配置されたデバイスはページの構造を引き継ぎます。タグは構造なしで表示されます。
+Devices placed: {}	配置した機器: {}
+Devices placed: {}, no room here for {}	配置した機器: {}、ここに {} 台分の場所がありません
 Devices to place	配置するデバイス
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	主機能がボックス内にあるデバイスは、ここで設定した識別子を取ります。空のアスペクトはページまたは外側のボックスから継承されます。
 Devices, connections and terminals: filter, fill, find and replace, CSV	デバイス、接続、端子: フィルター、入力、検索と置換、CSV
@@ -1275,6 +1278,7 @@ Holders on the roof	屋根の支持金具
 Holders on the walls	壁の支持金具
 Holds the time of the simulation; devices can still be operated	シミュレーションの時間を止めます。デバイスは引き続き操作できます
 Hole to sheet edge	穴から板端まで
+Holes and cutouts by machine	穴と切り欠きを機械で加工
 Home	ホーム
 Hook distance	フック間隔
 Horizontal	水平
@@ -1413,6 +1417,7 @@ Items copied: {}	コピーした要素: {}
 Items copied: {} (devices left out: {}, a device is placed once)	コピーした要素: {} (除外したデバイス: {}、デバイスは一度だけ配置されます)
 Items cut: {}	切り取った要素: {}
 Items cut: {} (devices back to the devices to place: {})	切り取った要素: {} (配置するデバイスに戻したデバイス: {})
+Items numbered: {}	番号を付けた項目: {}
 Items on the layer	レイヤー上のアイテム
 Items pasted: {}	貼り付けた要素: {}
 Items with an anchor keep it; the others are inserted relative to the click.	アンカーを持つアイテムはそれを保持し、その他はクリック位置を基準に挿入されます。
@@ -1493,6 +1498,8 @@ Left edges	左端
 Left leaf	左扉
 Left or top end	左端または上端
 Left out when it is empty in every row	すべての行で空の場合は省略
+Legend number	凡例番号
+Legend numbers	凡例番号
 Legend plates (door devices)	銘板 (扉取付機器)
 Length from the node to the device	ノードからデバイスまでの長さ
 Length inside an enclosure	エンクロージャー内の長さ
@@ -1569,6 +1576,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	照�
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	照明器具: {} ({} × {})、平均 {} lx、均斉度 {}
 Luminance of the background	背景の輝度
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	この照明器具が独自の非常用ユニットで非常時に与える光束(部品の値に関わらず)。0: 部品の値による
+Machining	加工
 Macro boxes	マクロボックス
 Macro boxes ({})	マクロボックス ({})
 Macro saved to the library	マクロをライブラリに保存しました
@@ -1614,6 +1622,7 @@ Measure	測定
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	配置図で測定：2点をクリックすると距離、東西・南北の差、北からの方向が分かります
 Measured	測定値
 Measures against common cause failure (at least 65 points)	共通原因故障に対する対策 (65 ポイント以上)
+Mechanics	機械
 Median illuminance outside	屋外の中央値照度
 Merge a symbol library file	シンボルライブラリファイルをマージ
 Merge devices	デバイスを結合
@@ -1652,6 +1661,7 @@ Mounted on	取付先
 Mounting assistant: the panel items in mounting order with their place and part	取付アシスタント: 盤アイテムを取付順に位置と部品とともに表示
 Mounting clearance side by side; parts add theirs (Clearance left / right)	横方向の取付クリアランス。部品は独自の値を加算します (Clearance left / right)
 Mounting height: {}	取付高さ: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	取付図 – 機器、レール、ダクトをドラッグすると盤内で移動します。ダブルクリックでプロパティを表示します
 Mounting planes	取付面
 Mounting plate: {} holes, {} cutouts	取付板: 穴 {} 個、切り欠き {} 個
 Mounting point	取付点
@@ -1895,6 +1905,7 @@ Number cores	心線に番号を付ける
 Number devices	デバイスに番号を付ける
 Number of points	点の数
 Number prefix	番号のプレフィックス
+Number the legend	凡例に番号を付ける
 Number the pages with every generation	生成のたびにページに番号を付ける
 Number wires	電線に番号を付ける
 Numbering	番号付け
@@ -2161,6 +2172,7 @@ Place in the site plan	配置図に配置
 Place text	テキストを配置
 Place the georeferenced point everything is measured from	すべての測定の基準となるジオリファレンス点を配置します
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	設備のジオリファレンス点を配置図に配置します。座標は建物ペインで入力し、すべての点はそこから測定されます
+Place {} devices in a row	{} 台の機器を一列に配置
 Placed	配置済み
 Placed by hand	手動で配置
 Placed by hand; choosing a side places them anew.	手動で配置済み。側を選ぶと配置し直します。
@@ -2174,12 +2186,13 @@ Placeholders are filled, e.g. a link with {project} and {page}	プレースホ�
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	タグ、テキスト、機能テキスト内の {MOTOR} などのプレースホルダーは、挿入時に値が入ります。
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	プレースホルダー: {n} カウンター (残りのテキストの値ごとにカウント)、{page}、{column}、{row}、{potential}、{kind}、{color}、{cross_section}。{n} がない場合、同じテキストの接続は同じ番号を共有します。
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	プレースホルダー: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
-Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	プレースホルダー: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	配置スキーム
 Places	位置数
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	一覧のすべての機器を一度に、それぞれ前の機器の隣に配置します。一覧で Ctrl+クリックまたは Shift+クリックすると一部を選択します。
 Places the table of a report on the page; it follows the project	レポートの表をページに配置します。プロジェクトに追従します
 Placing symbols	シンボルの配置
 Placing {}	{} を配置中
+Placing {} devices in a row	{} 台の機器を一列に配置中
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	単線結線図でデバイスを計画し、回路図を生成して両方を同期します
 Plant layout	プラントレイアウト
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	プラントレイアウト、ルートネットワーク、フィールドケーブル計画、等電位ボンディング、ケーブル付属品
@@ -2373,6 +2386,7 @@ Remove the folder from the database	フォルダーをデータベースから�
 Remove the language (its translations stay in the dictionary)	言語を削除 (その翻訳は辞書に残ります)
 Remove the macro box (its items stay)	マクロボックスを削除 (アイテムは残ります)
 Remove the mounting plane with everything mounted on it	取付面を、取り付けられているものすべてと一緒に削除
+Remove the numbers	番号を削除
 Remove the value	値を削除
 Remove the {} messages no longer reported	報告されなくなった {} 件のメッセージを削除
 Remove unused	未使用のものを削除
@@ -2394,7 +2408,6 @@ Rename in the whole project	プロジェクト全体で名前を変更
 Rename property	プロパティの名前を変更
 Renames the code on all pages	すべてのページでコードの名前を変更します
 Renames the devices (all their functions, also on other pages)	デバイス名を変更します (すべての機能、他のページも含む)
-Renames the identifier and the levels below it on all pages and in all device tags	すべてのページとすべてのデバイスタグで、識別子とその下位の階層の名前を変更します
 Rename…	名前の変更…
 Renumber 1 … n	番号を振り直す 1 … n
 Renumber contact	接点番号を振り直す
@@ -2534,6 +2547,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	{} 個の点を通過
 SVG drawing	SVG 図面
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	ISO 13849-1 の安全機能: 各サブシステム (入力、ロジック、出力) と、そのチャンネルのデバイス、カテゴリ、診断範囲、年間動作回数。デバイスは部品の PL / PFHd、MTTFd、または B10d で計算されます。
+Same number for the same part	同じ部品には同じ番号
 Save a selection under this name with another variant to add one.	別のバリアントを追加するには、この名前で別のバリアントとして選択範囲を保存してください。
 Save access	アクセスを保存
 Save and release	保存して解放
@@ -2836,6 +2850,7 @@ Start again when the page structure changes	ページの構造が変わったら
 Start at	開始番号
 Start byte	開始バイト
 Start of a move: Keep connections the other way round	移動の開始時：接続を保持を逆にする
+Start value	開始値
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	プロジェクトのシミュレーションを初期状態から開始します。もう一度実行すると終了します。実行中はページを編集できません
 Station	ステーション
 Stations and racks	ステーションとラック
@@ -3061,7 +3076,6 @@ The linked file is not found; the embedded copy is drawn	リンクされたフ�
 The list changed since it was shown	一覧は表示後に変更されました
 The list changed since it was shown. Try again.	表示後に一覧が変更されました。もう一度お試しください。
 The list changed since it was shown; nothing was changed.	表示してからリストが変更されました。何も変更していません。
-The list of its cards at a CPU, a line per card	CPUのカードの一覧、カードごとに1行
 The local recovery copy is of {}: your latest changes are not in it yet	ローカル復元コピーは {} のものです: 最新の変更はまだ含まれていません
 The lock was refused	ロックが拒否されました
 The logo is fitted into this area keeping its aspect ratio	ロゴは縦横比を保ってこの領域に収まります
@@ -3481,6 +3495,7 @@ Withdraw	取り下げ
 Without a reference point the plant is measured from its origin, north towards the rear.	基準点がない場合、設備は原点から測定され、北は後方です。
 Without approvers a new revision is released directly.	承認者がいない場合、新しいリビジョンは直接リリースされます。
 Without bus system	バスシステムなし
+Without it, a report with no rows has no page. A block without groups always has one.	これがないと、行のないレポートにはページがありません。グループなしのブロックには常に 1 ページあります。
 Without it, pages keep the names they have	これがない場合、ページは名前を保持します
 Without picture	画像がない場合
 Without power loss data: {}	損失電力データなし: {}
@@ -3532,6 +3547,7 @@ changed in the library	ライブラリで変更済み
 computed	計算値
 connection point	接続ポイント
 connection point (generated)	接続ポイント (生成)
+counted	自動
 current	最新
 description	説明
 device centre	デバイスの中心
@@ -3864,6 +3880,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} を部品データベースにインポートしました。ページはもう存在しません
 {} was not opened: the original could not be kept.	{} は開かれませんでした: 元のファイルを保持できませんでした。
 {} was taken there and is now {}.	{} はコピー先で使われていたため {} になりました。
+{} was written without what another program changed, and the project stays where it was: {}	{} は別のプログラムによる変更を含まずに書き込まれ、プロジェクトは元の場所のままです: {}
 {} windows	ウィンドウ {} 個
 {} wire pieces joined	{} 個の電線部分を結合しました
 {} wires changed	{} 本の電線を変更しました

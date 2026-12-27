@@ -58,6 +58,7 @@ Breaking capacity	Отключающая способность
 Breaking capacity of {} below the fault current at the origin	Отключающая способность {} ниже тока КЗ на вводе
 Bridge	Мост
 Building	Здание
+Building installation	Электроустановки зданий
 Buildings	Здания
 Built-in	Встроенная
 Built-in scheme: copy it to change it.	Встроенная схема: чтобы изменить, скопируйте её.
@@ -165,6 +166,7 @@ Currency	Валюта
 Current	Ток
 Current (A)	Ток (A)
 Custom	Пользовательский
+Cut threads on the machine	Нарезать резьбу на станке
 Cutout	Вырез
 Cutouts	Вырезы
 DCavg (%)	DCavg (%)
@@ -191,12 +193,14 @@ Designation	Обозначение
 Device	Устройство
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Устройство (фотоэлектрический генератор), к которому относятся модули; его изделия тогда учитывают их в спецификации
 Device box	Блок устройства
+Device boxes	Блоки устройств
 Device connection point	Точка подключения устройства
 Device description	Описание устройства
 Device tag	Обозначение устройства
 Device tag of the board (default: the next free one)	Обозначение устройства платы (по умолчанию: следующее свободное)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Устройство, к которому идёт заземляющий проводник конструкции (шина заземления или уравнивания потенциалов); пусто: нет
 Device {}	Устройство {}
+Device {} already exists	Устройство {} уже существует
 Devices	Устройства
 Diameter (mm)	Диаметр (мм)
 Dimensions	Размеры
@@ -219,6 +223,7 @@ Downloading {}…	Скачивание {}…
 Drag to turn the model	Перетащите, чтобы повернуть модель
 Drawing	Чертёж
 Drawings	Чертежи
+Drill	Сверло
 Drive	Привод
 Drives	Приводы
 EMC clearance	Зазор ЭМС
@@ -235,6 +240,7 @@ Emergency stop	Аварийный останов
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Пусто: значение по умолчанию. Задайте другие значения там, где издание стандарта, по которому проверяется установка, отличается.
 Enclosure	Корпус
 Enclosures	Корпуса
+End mill	Концевая фреза
 Engineering	Проектирование
 Enterprise integration	Интеграция с корпоративными системами
 Entire project	Весь проект
@@ -272,6 +278,7 @@ Floor plan	План помещения
 Fluid device	Устройство гидропневматики
 Fluid device groups	Группы устройств гидропневматики
 Fluid netlist	Список цепей гидропневматики
+Fluid power	Гидропневматика
 Format	Формат
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Формат проекта, который говорит, действует ли блок, например project.name = \"Line 1\"; у недействующего блока нет страниц; пусто: действует
 Frame	Рамка
@@ -361,6 +368,8 @@ Kind	Вид
 Label	Надпись
 Language	Язык
 Languages	Языки
+Larger round holes are milled, mm	Круглые отверстия большего размера фрезеруются, мм
+Largest difference between hole and tool, mm	Максимальная разница между отверстием и инструментом, мм
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Наибольшая допустимая оценка блескости (UGR), от 10 до 40; 0: как у назначения
 Largest illuminance	Наибольшая освещённость
 Last change	Последнее изменение
@@ -375,7 +384,7 @@ Legal and privacy	Правовая информация и конфиденци�
 Legal notice	Выходные данные
 Legal notice of the operator, disclaimer and privacy notice	Выходные данные оператора, отказ от ответственности и уведомление о конфиденциальности
 Length	Длина
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Длина в мм, учитываемая для проводов и шлангов между кабельными каналами (0: как начерчено)
+Length counted for what runs along it, in mm (0: as drawn)	Длина в мм, учитываемая для всего, что по нему проложено (0: как начерчено)
 Letter-code class	Класс буквенного кода
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Буквы от A до Z, другие допустимые коды после | (QA|FC); пусто: буквы символов
 Level	Уровень
@@ -463,6 +472,7 @@ Name of the title block	Имя основной надписи
 Net	Цепь
 Never	Никогда
 New group	Новая группа
+New identifier	Новый идентификатор
 New installation	Новая установка
 New name	Новое имя
 New part number	Новый номер изделия
@@ -476,8 +486,10 @@ No circuit {}	Нет цепи {}
 No circuits found	Цепи не найдены
 No connection point {}	Нет точки подключения {}
 No connection {}	Нет соединения {}
+No copper bar {}	Нет медной шины {}
 No core {} on cable {}	Нет жилы {} в кабеле {}
 No device {}	Нет устройства {}
+No enclosure named {}	Нет корпуса с именем {}
 No enclosure {}	Нет корпуса {}
 No escape route {}	Нет эвакуационного пути {}
 No fixing {}	Нет крепления {}
@@ -568,6 +580,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft предоставляется без гарантий. Его расчёты и проверки помогают при проектировании; квалифицированный специалист должен проверить результаты на соответствие действующим стандартам и нормам.
 Opening	Проём
 Operating pressure	Рабочее давление
+Operations	Операции
 Option	Параметр
 Option {}: {} is not one of its choices	Параметр {}: {} не входит в его варианты выбора
 Order number	Номер для заказа
@@ -590,12 +603,12 @@ PLC address {} used on several cards: {}	Адрес ПЛК {} используе
 PLC address {} used {} times on card {}	Адрес ПЛК {} используется {} раз на плате {}
 PLC card	Плата ПЛК
 PLC channels	Каналы ПЛК
-PLC modules of the station	Модули ПЛК станции
 PV array	Фотоэлектрическое поле
 PVC (70 °C)	ПВХ (70 °C)
 Packaging quantity	Количество в упаковке
 Page	Лист
 Page description	Описание листа
+Page name	Имя листа
 Page name as shown by list_pages	Имя листа, как его показывает list_pages
 Page name as shown by list_pages (default: all pages)	Имя листа, как показывает list_pages (по умолчанию: все листы)
 Page name {} is used more than once: cross references are ambiguous	Имя листа {} используется несколько раз: перекрёстные ссылки неоднозначны
@@ -663,6 +676,7 @@ Power (kW)	Мощность (kW)
 Power loss	Потери мощности
 Power supply unit	Блок питания
 Pre-planning	Предварительное планирование
+Preferred: the routing takes a longer way along it	Предпочтительный: прокладка идёт по нему и более длинным путём
 Press	Пресс
 Previous page	Предыдущий лист
 Price	Цена
@@ -714,6 +728,7 @@ Rear wall	Задняя стенка
 Reason for the test	Причина испытания
 Rectangle	Прямоугольник
 Rectangular	Прямоугольный
+Rectangular punch	Прямоугольный пуансон
 Redo	Повторить
 Reference drawings	Опорные чертежи
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Обозначения (J1) или префиксы обозначений (J) компонентов, контакты которых становятся точками подключения, через запятую (по умолчанию: разъёмы)
@@ -737,6 +752,7 @@ Remove the level	Удалить уровень
 Remove the lightning protection system	Удалить молниезащиту
 Remove the reference point	Удалить опорную точку
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Удалено записей истории: {}, файлов: {}; база данных занимает {} МБ вместо {} МБ
+Removes the point	Удаляет точку
 Rename the devices whose letters do not fit the scheme	Переименовать устройства, буквы которых не соответствуют системе
 Repair	Ремонт
 Report	Отчёт
@@ -770,6 +786,7 @@ Room for so many rows; more of them are counted below the table	Место дл�
 Rooms	Помещения
 Rotation	Поворот
 Round	Круглый
+Round punch	Круглый пуансон
 Route	Обход
 Routing	Прокладка
 Routing rules	Правила прокладки
@@ -808,6 +825,7 @@ Shape	Форма
 Sheets	Оформление листов
 Short-circuit current	Ток короткого замыкания
 Short-circuit voltage	Напряжение короткого замыкания
+Shortest path between the hits of a tool	Кратчайший путь между ударами инструмента
 Show history	Показать историю
 Show the logos of the catalogs	Показывать логотипы каталогов
 Show the page that was open last in the reopened project	Показывать в снова открытом проекте страницу, открытую последней
@@ -819,6 +837,7 @@ Sign in with Cloudflare Access in the web browser…	Вход через Cloudfl
 Sign out	Выйти
 Sign the report	Подписать протокол
 Signal lamp	Сигнальная лампа
+Signal range	Диапазон сигнала
 Signal type	Тип сигнала
 Signature	Подпись
 Signed	Подписано
@@ -872,6 +891,7 @@ T-junction	Т-образный узел
 Table of contents	Содержание
 Tables	Таблицы
 Tag	Обозначение
+Tap	Метчик
 Target	Цель
 Task area	Рабочая зона
 Technical data	Технические данные
@@ -924,6 +944,7 @@ The sign-in was cancelled	Вход отменён
 The template has no parameter {}	У шаблона нет параметра {}
 There is a connection symbol at this point already	В этой точке уже есть символ соединения
 Thermal	Тепловой режим
+Thickest sheet or bar, mm	Максимальная толщина листа или шины, мм
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Эта страница не устанавливает файлы cookie, не использует отслеживание и ничего не загружает с других серверов.
 Thyristor, triac, transistor	Тиристор, симистор, транзистор
 Time	Время
@@ -1061,6 +1082,7 @@ yes	да
 {} does not stand on the floor: choose a part marked for floor mounting	{} не устанавливается на пол: выберите изделие с отметкой напольного монтажа
 {} exists already	{} уже существует
 {} exists already: pass overwrite to replace it	{} уже существует: укажите overwrite, чтобы заменить
+{} has nothing to manufacture	{}: нечего изготавливать
 {} is missing at this revision	{} отсутствует в этой ревизии
 {} is not a PNG or JPEG image	{} не является изображением PNG или JPEG
 {} is not a number	{} не является числом

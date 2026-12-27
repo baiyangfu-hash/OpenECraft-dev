@@ -244,12 +244,14 @@ pub fn graphic_columns(kind: impl Into<ReportId>) -> &'static [&'static str] {
 }
 
 /// The columns of a report only its graphic reads (the jumper kind and conductor as
-/// codes, the devices wired directly, the geometry of a copper bar): the table form
-/// leaves them out unless its report form names them.
+/// codes, the devices wired directly, the geometry of a copper bar) and the PLC address behind
+/// a terminal or pin: the table form leaves them out unless its report form names them.
 pub fn helper_columns(kind: impl Into<ReportId>) -> &'static [&'static str] {
     let kind = kind.into();
     if kind == ReportId::from(ReportKind::TerminalDiagram) {
-        &["Jumper kind", "Conductor kind", "External wired", "Internal wired"]
+        &["Jumper kind", "Conductor kind", "External wired", "Internal wired", "PLC address"]
+    } else if kind == ReportId::from(ReportKind::PlugDiagram) {
+        &["PLC address"]
     } else if kind == ReportId::from(ReportKind::CopperBars) {
         &["Geometry"]
     } else {
@@ -837,16 +839,13 @@ pub fn block_pages_of(prj: &Project, table: Option<&Table>, block: &ReportBlock)
     };
     if !block.per_group {
         let rows: Vec<usize> = (0..table.rows.len()).filter(|&i| matches(&block.groups, of_row(i))).collect();
-        if rows.is_empty() && !block.keeps_empty_page() {
-            return Vec::new();
-        }
         return starts(rows, block.group_rows).into_iter().map(|f| (None, f)).collect();
     }
     let mut out = Vec::new();
     for g in groups(&table, gc).into_iter().filter(|g| matches(&block.groups, g)) {
         out.extend(starts((0..table.rows.len()).filter(|&i| of_row(i) == g).collect(), 0).into_iter().map(|f| (Some(g.clone()), f)));
     }
-    if out.is_empty() && block.keeps_empty_page() {
+    if out.is_empty() && block.empty_page {
         out.push((None, 0));
     }
     out
@@ -969,10 +968,10 @@ fn number_pages(prj: &mut Project, pages: &[usize], n: BlockNumbering) {
     let mut head: Option<(Option<String>, String, u32)> = None;
     for &i in pages {
         let group = prj.pages[i].report.as_ref().and_then(|r| r.group.clone());
-        let alike = |a: usize| sections::of_page(prj, a) == sections::of_page(prj, i) && (!per || sections::same_designation(&prj.pages[a], &prj.pages[i]));
+        let alike = |a: usize| sections::of_page(prj, a) == sections::of_page(prj, i) && (!per || sections::same_designation(prj, &prj.pages[a], &prj.pages[i]));
         let taken = |name: &str| {
-            let others = prj.pages.iter().enumerate().filter(|(j, _)| !pages.contains(j)).any(|(j, p)| p.name == name && (!per || sections::same_designation(&prj.pages[j], &prj.pages[i])));
-            others || pages.iter().zip(&names).any(|(&j, own)| own == name && (!per || sections::same_designation(&prj.pages[j], &prj.pages[i])))
+            let others = prj.pages.iter().enumerate().filter(|(j, _)| !pages.contains(j)).any(|(j, p)| p.name == name && (!per || sections::same_designation(prj, &prj.pages[j], &prj.pages[i])));
+            others || pages.iter().zip(&names).any(|(&j, own)| own == name && (!per || sections::same_designation(prj, &prj.pages[j], &prj.pages[i])))
         };
         let further = head.as_ref().is_some_and(|h| h.0 == group);
         if let Some((_, base, k)) = head.as_mut().filter(|_| further && n.subpages) {
@@ -1102,6 +1101,11 @@ pub struct Regenerated {
     pub refused: Vec<String>,
 }
 
+/// The message that a report block got no pages, with the reason.
+pub fn stays_out_of_date(block: &str, reason: &str) -> String {
+    tr_fmt!("Report block {} stays out of date: {}", block, reason)
+}
+
 /// A block a batch may generate again: a frozen one stays as it is, one that follows the project does so by itself
 /// ([`follow`]), and a branch limited to a working section leaves the report pages to the project it is merged into.
 pub fn regenerates(prj: &Project) -> bool {
@@ -1151,7 +1155,7 @@ pub fn regenerate_outdated(prj: &mut Project, mut analyse: impl FnMut(&Project) 
             reasons
         });
         // Told in the language of the program.
-        out.refused.extend(reasons.into_iter().map(|(i, reason)| tr_fmt!("Report block {} stays out of date: {}", prj.report_blocks[i].name, reason)));
+        out.refused.extend(reasons.into_iter().map(|(i, reason)| stays_out_of_date(&prj.report_blocks[i].name, &reason)));
     }
     out
 }
@@ -1319,6 +1323,8 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
     let order = if prj.pages.iter().any(mine) { block_groups(prj, an, &b) } else { Vec::new() };
     let rank = |p: &Page| key_of(p).map(|(g, first)| (g.map_or(0, |g| order.iter().position(|o| *o == g).unwrap_or(order.len())), first));
     let first_page = (0..prj.pages.len()).filter(|&i| mine(&prj.pages[i])).min_by_key(|&i| (rank(&prj.pages[i]), i));
+    // New pages look like the first one.
+    let look = first_page.map(|i| (prj.pages[i].frame.clone(), prj.pages[i].title_block.clone())).unwrap_or_default();
     let section = match sections::get(prj, b.section) {
         Some(s) => Some(s.id),
         None => first_page.map(|i| sections::of_page(prj, i)),
@@ -1373,11 +1379,14 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
                 None => crate::ops::next_page_name(prj, at),
             },
         };
-        let description = describe(key);
+        // The page before it with the same rows says what they are, also in the words of the user.
+        let same = before.filter(|&i| prj.pages[i].report.as_ref().is_some_and(|r| r.group == key.0));
+        let description = same.map_or_else(|| describe(key), |i| prj.pages[i].description.clone());
         let id = prj.new_id();
         let mut page = Page::new(id, &name, &description, PageKind::Report(b.kind));
         page.function = b.function.clone();
         page.location = b.location.clone();
+        (page.frame, page.title_block) = look.clone();
         let groups = b.page_groups(key.0.as_deref()).to_string();
         page.report = Some(ReportPart { block: b.name.clone(), block_id: b.id, scheme: b.scheme.clone(), group: key.0.clone(), first: key.1, view, groups, rows: rows_until_next(&b, &want, key.1), ..Default::default() });
         let i = crate::ops::insert_page(prj, at, page);

@@ -58,6 +58,7 @@ Breaking capacity	Brydeevne
 Breaking capacity of {} below the fault current at the origin	Brydeevne for {} under fejlstrømmen ved forsyningspunktet
 Bridge	Bro
 Building	Bygning
+Building installation	Elinstallation i bygninger
 Buildings	Bygninger
 Built-in	Indbygget
 Built-in scheme: copy it to change it.	Indbygget skema: kopiér det for at ændre det.
@@ -165,6 +166,7 @@ Currency	Valuta
 Current	Strøm
 Current (A)	Strøm (A)
 Custom	Brugerdefineret
+Cut threads on the machine	Skær gevind på maskinen
 Cutout	Udskæring
 Cutouts	Udskæringer
 DCavg (%)	DCavg (%)
@@ -191,12 +193,14 @@ Designation	Betegnelse
 Device	Enhed
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Enhed (solcellegenerator), som modulerne hører til; dens dele tæller dem så i styklisten
 Device box	Enhedsboks
+Device boxes	Enhedsbokse
 Device connection point	Enhedstilslutningspunkt
 Device description	Enhedsbeskrivelse
 Device tag	Enhedsmærkning
 Device tag of the board (default: the next free one)	Printkortets enhedsmærkning (standard: den næste ledige)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparat, som stativets jordleder går til (jord- eller potentialudligningsskinne); tom: ingen
 Device {}	Enhed {}
+Device {} already exists	Enheden {} findes allerede
 Devices	Enheder
 Diameter (mm)	Diameter (mm)
 Dimensions	Dimensioner
@@ -219,6 +223,7 @@ Downloading {}…	Downloader {}…
 Drag to turn the model	Træk for at dreje modellen
 Drawing	Tegning
 Drawings	Tegninger
+Drill	Bor
 Drive	Drev
 Drives	Drev
 EMC clearance	EMC-afstand
@@ -235,6 +240,7 @@ Emergency stop	Nødstop
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Tom: standardværdien. Angiv andre værdier, hvor udgaven af standarden, som installationen kontrolleres efter, afviger.
 Enclosure	Kapsling
 Enclosures	Kapslinger
+End mill	Endefræser
 Engineering	Engineering
 Enterprise integration	Virksomhedsintegration
 Entire project	Hele projektet
@@ -272,6 +278,7 @@ Floor plan	Plantegning
 Fluid device	Fluidenhed
 Fluid device groups	Fluidenhedsgrupper
 Fluid netlist	Fluidnetliste
+Fluid power	Fluidteknik
 Format	Format
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Projektformat, der siger, om blokken gælder, f.eks. project.name = \"Line 1\"; en blok, der ikke gælder, har ingen sider; tom: den gælder
 Frame	Ramme
@@ -361,6 +368,8 @@ Kind	Type
 Label	Etiket
 Language	Sprog
 Languages	Sprog
+Larger round holes are milled, mm	Større runde huller fræses, mm
+Largest difference between hole and tool, mm	Største forskel mellem hul og værktøj, mm
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Største tilladte blændingsvurdering (UGR), 10 til 40; 0: den for anvendelsen
 Largest illuminance	Største belysningsstyrke
 Last change	Seneste ændring
@@ -375,7 +384,7 @@ Legal and privacy	Juridisk information og privatliv
 Legal notice	Juridisk information
 Legal notice of the operator, disclaimer and privacy notice	Operatørens juridiske information, ansvarsfraskrivelse og privatlivsmeddelelse
 Length	Længde
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Længde i mm, der regnes for ledninger og slanger mellem kabelkanaler (0: som tegnet)
+Length counted for what runs along it, in mm (0: as drawn)	Længde i mm, der regnes for alt, der føres ad den (0: som tegnet)
 Letter-code class	Bogstavkodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Bogstaverne A til Z, yderligere tilladte koder efter | (QA|FC); tom: symbolernes bogstaver
 Level	Niveau
@@ -463,6 +472,7 @@ Name of the title block	Tegningshovedets navn
 Net	Net
 Never	Aldrig
 New group	Ny gruppe
+New identifier	Ny betegnelse
 New installation	Ny installation
 New name	Nyt navn
 New part number	Nyt artikelnummer
@@ -476,8 +486,10 @@ No circuit {}	Ingen kreds {}
 No circuits found	Ingen kredse fundet
 No connection point {}	Intet tilslutningspunkt {}
 No connection {}	Ingen forbindelse {}
+No copper bar {}	Ingen kobberskinne {}
 No core {} on cable {}	Ingen leder {} i kabel {}
 No device {}	Ingen enhed {}
+No enclosure named {}	Ingen kapsling med navnet {}
 No enclosure {}	Ingen kapsling {}
 No escape route {}	Ingen flugtvej {}
 No fixing {}	Ingen fastgørelse {}
@@ -568,6 +580,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft leveres uden garanti. Dets beregninger og kontroller understøtter projekteringen; en kvalificeret person skal kontrollere resultaterne mod de gældende standarder og forskrifter.
 Opening	Åbning
 Operating pressure	Driftstryk
+Operations	Operationer
 Option	Indstilling
 Option {}: {} is not one of its choices	Indstillingen {}: {} er ikke en af dens valgmuligheder
 Order number	Bestillingsnummer
@@ -590,12 +603,12 @@ PLC address {} used on several cards: {}	PLC-adressen {} bruges på flere kort: 
 PLC address {} used {} times on card {}	PLC-adressen {} bruges {} gange på kort {}
 PLC card	PLC-kort
 PLC channels	PLC-kanaler
-PLC modules of the station	Stationens PLC-moduler
 PV array	Solcelleanlæg
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Pakningsstørrelse
 Page	Side
 Page description	Sidebeskrivelse
+Page name	Sidenavn
 Page name as shown by list_pages	Sidenavn som vist af list_pages
 Page name as shown by list_pages (default: all pages)	Sidenavn som vist af list_pages (standard: alle sider)
 Page name {} is used more than once: cross references are ambiguous	Sidenavnet {} bruges mere end én gang: krydsreferencer er tvetydige
@@ -663,6 +676,7 @@ Power (kW)	Effekt (kW)
 Power loss	Effekttab
 Power supply unit	Strømforsyning
 Pre-planning	Forprojektering
+Preferred: the routing takes a longer way along it	Foretrukket: føringen tager en længere vej ad den
 Press	Presse
 Previous page	Forrige side
 Price	Pris
@@ -714,6 +728,7 @@ Rear wall	Bagvæg
 Reason for the test	Årsag til afprøvningen
 Rectangle	Rektangel
 Rectangular	Rektangulær
+Rectangular punch	Rektangulært stempel
 Redo	Annuller fortryd
 Reference drawings	Referencetegninger
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Referencer (J1) eller referencepræfikser (J) for de komponenter, hvis ben bliver tilslutningspunkter, adskilt af kommaer (standard: stikkene)
@@ -737,6 +752,7 @@ Remove the level	Fjern niveauet
 Remove the lightning protection system	Fjern lynbeskyttelsen
 Remove the reference point	Fjern referencepunktet
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Fjernede {} historikposter og {} filer; databasen fylder {} MB i stedet for {} MB
+Removes the point	Fjerner punktet
 Rename the devices whose letters do not fit the scheme	Omdøb de enheder, hvis bogstaver ikke passer til skemaet
 Repair	Reparation
 Report	Rapport
@@ -770,6 +786,7 @@ Room for so many rows; more of them are counted below the table	Plads til så ma
 Rooms	Rum
 Rotation	Rotation
 Round	Rund
+Round punch	Rundt stempel
 Route	Før
 Routing	Føring
 Routing rules	Føringsregler
@@ -808,6 +825,7 @@ Shape	Form
 Sheets	Ark
 Short-circuit current	Kortslutningsstrøm
 Short-circuit voltage	Kortslutningsspænding
+Shortest path between the hits of a tool	Korteste vej mellem et værktøjs slag
 Show history	Vis historik
 Show the logos of the catalogs	Vis katalogernes logoer
 Show the page that was open last in the reopened project	Vis den side, der sidst var åben, i det genåbnede projekt
@@ -819,6 +837,7 @@ Sign in with Cloudflare Access in the web browser…	Login med Cloudflare Access
 Sign out	Log af
 Sign the report	Underskriv rapporten
 Signal lamp	Signallampe
+Signal range	Signalområde
 Signal type	Signaltype
 Signature	Underskrift
 Signed	Underskrevet
@@ -872,6 +891,7 @@ T-junction	T-stykke
 Table of contents	Indholdsfortegnelse
 Tables	Tabeller
 Tag	Betegnelse
+Tap	Gevindtap
 Target	Mål
 Task area	Synsopgaveområde
 Technical data	Tekniske data
@@ -924,6 +944,7 @@ The sign-in was cancelled	Login blev annulleret
 The template has no parameter {}	Skabelonen har ingen parameter {}
 There is a connection symbol at this point already	Der er allerede et forbindelsessymbol i dette punkt
 Thermal	Termik
+Thickest sheet or bar, mm	Tykkeste plade eller skinne, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Denne side sætter ingen cookies, bruger ingen sporing og indlæser intet fra andre servere.
 Time	Tid
 Title	Titel
@@ -1060,6 +1081,7 @@ yes	ja
 {} does not stand on the floor: choose a part marked for floor mounting	{} står ikke på gulvet: vælg en artikel, der er markeret til gulvmontage
 {} exists already	{} findes allerede
 {} exists already: pass overwrite to replace it	{} findes allerede: angiv overwrite for at erstatte den
+{} has nothing to manufacture	{} har intet at producere
 {} is missing at this revision	{} mangler i denne revision
 {} is not a PNG or JPEG image	{} er ikke et PNG- eller JPEG-billede
 {} is not a number	{} er ikke et tal

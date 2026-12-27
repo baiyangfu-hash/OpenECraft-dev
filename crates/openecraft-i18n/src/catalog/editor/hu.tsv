@@ -106,6 +106,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	Az új verzió megjelenik az állapotsorban; a Frissítés telepítése letölti és telepíti.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Számozott szakasz, amely mappaként tartalmazza az oldalakat; az oldalnevek a számával kezdődnek (2.3.1)
 A page for every level that has none yet	Egy oldal minden olyan szinthez, amelynek még nincs
+A page without rows while no group has any	Egy oldal sorok nélkül, amíg egyik csoportnak sincs sora
 A picture kept in the form, e.g. the company logo	Az űrlapban tárolt kép, pl. a cég logója
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	A profil a semleges mezőket egy adott rendszer oszlopneveihez rendeli (pl. MATNR az ERP-számhoz SAP-ban). Hozzárendelés nélkül a szokásos angol és német nevek felismerésre kerülnek.
 A profile needs a name that no other profile has	A profilnak olyan névre van szüksége, amilyen más profilnak nincs
@@ -839,6 +840,8 @@ Devices in the box: {}	Készülékek a keretben: {}
 Devices of a channel	Egy csatorna készülékei
 Devices of {}	{} eszközei
 Devices placed on the page get its structure; their tags are shown without it.	Az oldalon elhelyezett készülékek megkapják annak struktúráját; azonosítóik nélküle jelennek meg.
+Devices placed: {}	Elhelyezett készülékek: {}
+Devices placed: {}, no room here for {}	Elhelyezett készülékek: {}, itt nincs hely ennyinek: {}
 Devices to place	Elhelyezendő készülékek
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	Azok a készülékek, amelyek főfunkciója a keretben van, az itt megadott azonosítókat kapják; az üres aspektusok az oldaltól vagy egy befoglaló kerettől öröklődnek.
 Devices, connections and terminals: filter, fill, find and replace, CSV	Készülékek, összeköttetések és sorkapcsok: szűrés, kitöltés, keresés és csere, CSV
@@ -1309,6 +1312,7 @@ Holders on the roof	Tartók a tetőn
 Holders on the walls	Tartók a falakon
 Holds the time of the simulation; devices can still be operated	Megállítja a szimuláció idejét; a készülékek továbbra is működtethetők
 Hole to sheet edge	Furat a lemezszéltől
+Holes and cutouts by machine	Furatok és kivágások géppel
 Home	Kezdőlap
 Hook distance	Kampótávolság
 Horizontal	Vízszintes
@@ -1452,6 +1456,7 @@ Items copied: {}	Másolt elemek: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Másolt elemek: {} (kihagyott készülékek: {}, egy készüléket csak egyszer lehet elhelyezni)
 Items cut: {}	Kivágott elemek: {}
 Items cut: {} (devices back to the devices to place: {})	Kivágott elemek: {} (az elhelyezendő készülékek közé visszakerült készülékek: {})
+Items numbered: {}	Számozott elemek: {}
 Items on the layer	A réteg elemei
 Items pasted: {}	Beillesztett elemek: {}
 Items with an anchor keep it; the others are inserted relative to the click.	A horgonnyal rendelkező elemek megtartják azt; a többi a kattintáshoz képest kerül beszúrásra.
@@ -1536,6 +1541,8 @@ Left edges	Bal élek
 Left leaf	Bal szárny
 Left or top end	Bal vagy felső vég
 Left out when it is empty in every row	Kimarad, ha minden sorban üres
+Legend number	Jelmagyarázat száma
+Legend numbers	Jelmagyarázat számai
 Legend plates (door devices)	Feliratos táblák (ajtókészülékek)
 Length from the node to the device	Hossz a csomóponttól a készülékig
 Length inside an enclosure	Hossz a szekrényen belül
@@ -1616,6 +1623,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Lámp
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Lámpatestek: {} ({} × {}), átlagosan {} lx, egyenletesség {}
 Luminance of the background	A háttér luminanciája
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Fényáram, amelyet ez a lámpatest biztonsági üzemben saját biztonsági egységgel ad, bármit is mond az alkatrésze; 0: ahogy az alkatrésze mondja
+Machining	Megmunkálás
 Macro boxes	Makródobozok
 Macro boxes ({})	Makródobozok ({})
 Macro saved to the library	Makró mentve a könyvtárba
@@ -1661,6 +1669,7 @@ Measure	Mérés
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Mérés a helyszínrajzon: kattintson két pontra a távolsághoz, a keleti és északi eltéréshez és az északtól mért irányhoz
 Measured	Mért
 Measures against common cause failure (at least 65 points)	Közös okú meghibásodás elleni intézkedések (legalább 65 pont)
+Mechanics	Mechanika
 Median illuminance outside	A kinti megvilágítás mediánja
 Merge a symbol library file	Szimbólumkönyvtár-fájl egyesítése
 Merge devices	Készülékek összevonása
@@ -1699,6 +1708,7 @@ Mounted on	Szerelve erre
 Mounting assistant: the panel items in mounting order with their place and part	Szerelési asszisztens: az elrendezési elemek szerelési sorrendben, helyükkel és alkatrészükkel
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Szerelési szabad tér egymás mellett; az alkatrészek hozzáadják a sajátjukat (Clearance left / right)
 Mounting height: {}	Szerelési magasság: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Szerelési terv – a készülékek, sínek és csatornák húzásával mozgathatók a szekrényben; dupla kattintás a tulajdonságokhoz
 Mounting planes	Szerelősíkok
 Mounting plate: {} holes, {} cutouts	Szerelőlap: {} furat, {} kivágás
 Mounting point	Szerelési pont
@@ -1954,6 +1964,7 @@ Number cores	Erek számozása
 Number devices	Készülékek számozása
 Number of points	Pontok száma
 Number prefix	Számelőtag
+Number the legend	Jelmagyarázat számozása
 Number the pages with every generation	Oldalak számozása minden létrehozáskor
 Number wires	Vezetékek számozása
 Number within the section if the target is in the same section	Szakaszon belüli szám, ha a cél ugyanabban a szakaszban van
@@ -2226,6 +2237,7 @@ Place in the site plan	Elhelyezés a helyszínrajzon
 Place text	Szöveg elhelyezése
 Place the georeferenced point everything is measured from	A georeferált pont elhelyezése, amelytől minden mérés indul
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	A létesítmény georeferált pontjának elhelyezése a helyszínrajzon; koordinátái az Épületek panelre kerülnek, minden pontot tőle mérnek
+Place {} devices in a row	{} készülék elhelyezése egy sorban
 Placed	Elhelyezve
 Placed by hand	Kézzel elhelyezve
 Placed by hand; choosing a side places them anew.	Kézzel elhelyezve; egy oldal választása újra elhelyezi őket.
@@ -2239,13 +2251,14 @@ Placeholders are filled, e.g. a link with {project} and {page}	A helyőrzők kit
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Az azonosítókban, szövegekben és funkciószövegekben lévő helyőrzők, például {MOTOR}, beszúráskor töltődnek ki.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Helyőrzők: {n} számláló (a szöveg többi részének értékenként számolva), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. {n} nélkül az azonos szövegű összeköttetések ugyanazt a számot kapják.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Helyőrzők: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
-Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Helyőrzők: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Elhelyezési sémák
 Placements: {} of {} checked	Elhelyezések: {} / {} bejelölve
 Places	Helyek
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Egyszerre helyezi el a lista összes készülékét, mindegyiket az előző mellé. Ctrl+kattintás vagy Shift+kattintás a listában néhányat választ ki.
 Places the table of a report on the page; it follows the project	Egy kimutatás táblázatát helyezi az oldalra; követi a projektet
 Placing symbols	Szimbólumok elhelyezése
 Placing {}	{} elhelyezése
+Placing {} devices in a row	{} készülék elhelyezése sorban
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Készülékek tervezése az egyvonalas rajzon, a kapcsolási rajz generálása és a kettő szinkronban tartása
 Plant layout	Létesítmény-elrendezés
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Létesítmény-elrendezés, nyomvonalhálózat, terepi kábeltervezés, potenciálkiegyenlítés és kábeltartozékok
@@ -2449,6 +2462,7 @@ Remove the folder from the database	A mappa eltávolítása az adatbázisból
 Remove the language (its translations stay in the dictionary)	A nyelv eltávolítása (a fordításai a szótárban maradnak)
 Remove the macro box (its items stay)	A makródoboz eltávolítása (az elemei megmaradnak)
 Remove the mounting plane with everything mounted on it	A szerelősík eltávolítása mindennel, ami rá van szerelve
+Remove the numbers	Számok eltávolítása
 Remove the value	Érték eltávolítása
 Remove the {} messages no longer reported	A {} már nem jelentett üzenet eltávolítása
 Remove unused	Nem használtak eltávolítása
@@ -2462,7 +2476,6 @@ Removes the definitions no page or device uses	Eltávolítja azokat a definíci�
 Removes the list of this kind: its items are looked up in the project's list again	Eltávolítja ennek a fajtának a listáját: elemeit újra a projekt listájában keresik
 Removes the mounting plane with everything mounted on it	Eltávolítja a szerelősíkot mindennel, ami rá van szerelve
 Removes the option; its content stays in the project	Eltávolítja az opciót; a tartalma a projektben marad
-Removes the point	Eltávolítja a pontot
 Removes this drawing and those of the levels below it	Eltávolítja ezt a rajzot és az alatta lévő szintekét
 Rename	Átnevezés
 Rename device	Készülék átnevezése
@@ -2472,7 +2485,6 @@ Rename in the whole project	Átnevezés a teljes projektben
 Rename property	Tulajdonság átnevezése
 Renames the code on all pages	Átnevezi a kódot az összes oldalon
 Renames the devices (all their functions, also on other pages)	Átnevezi a készülékeket (az összes funkciójukat, más oldalakon is)
-Renames the identifier and the levels below it on all pages and in all device tags	Átnevezi az azonosítót és az alatta lévő szinteket az összes oldalon és az összes készülékazonosítóban
 Rename…	Átnevezés…
 Renumber 1 … n	Újraszámozás 1 … n
 Renumber contact	Érintkező újraszámozása
@@ -2614,6 +2626,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	{} ponton halad át
 SVG drawing	SVG-rajz
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Az ISO 13849-1 biztonsági funkciói: minden alrendszer (bemenet, logika, kimenet) egy csatorna készülékeivel, a kategóriájával, diagnosztikai lefedettségével és évenkénti kapcsolási számával. A készülékek az alkatrészeik PL / PFHd, MTTFd vagy B10d értékével számítanak.
+Same number for the same part	Azonos szám az azonos cikkhez
 Save a selection under this name with another variant to add one.	Változat hozzáadásához mentsen egy kijelölést ezen a néven egy másik változattal.
 Save access	Hozzáférés mentése
 Save and release	Mentés és zárolás feloldása
@@ -2928,6 +2941,7 @@ Start byte	Kezdőbájt
 Start of a move: Keep connections the other way round	Mozgatás kezdete: Kapcsolatok megtartása fordítva
 Start of the arc	Az ív kezdete
 Start point	Kezdőpont
+Start value	Kezdőérték
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Nyugalmi állapotból elindítja a projekt szimulációját, ismételten pedig befejezi; amíg fut, az oldalak nem szerkeszthetők
 Station	Állomás
 Stations and racks	Állomások és modultartók
@@ -3160,7 +3174,6 @@ The linked file is not found; the embedded copy is drawn	A kapcsolt fájl nem ta
 The list changed since it was shown	A lista megváltozott a megjelenítése óta
 The list changed since it was shown. Try again.	A lista megváltozott a megjelenítés óta. Próbálja újra.
 The list changed since it was shown; nothing was changed.	A lista megváltozott a megjelenítés óta; semmi sem változott.
-The list of its cards at a CPU, a line per card	A CPU kártyáinak listája, kártyánként egy sor
 The local recovery copy is of {}: your latest changes are not in it yet	A helyi helyreállítási másolat {} időpontú: a legutóbbi módosításai még nincsenek benne
 The lock was refused	A zárolást elutasították
 The logo is fitted into this area keeping its aspect ratio	A logó a méretarány megtartásával illeszkedik erre a területre
@@ -3589,6 +3602,7 @@ Withdraw	Visszavonás
 Without a reference point the plant is measured from its origin, north towards the rear.	Referenciapont nélkül a létesítményt az origójától mérik, észak hátrafelé.
 Without approvers a new revision is released directly.	Jóváhagyók nélkül az új revízió közvetlenül kiadásra kerül.
 Without bus system	Buszrendszer nélkül
+Without it, a report with no rows has no page. A block without groups always has one.	Enélkül a sorok nélküli jelentésnek nincs oldala. A csoportok nélküli blokknak mindig van.
 Without it, pages keep the names they have	Enélkül az oldalak megtartják a nevüket
 Without picture	Kép nélkül
 Without power loss data: {}	Veszteségi teljesítmény adata nélkül: {}
@@ -3644,6 +3658,7 @@ changed in the library	módosult a könyvtárban
 computed	számított
 connection point	csatlakozási pont
 connection point (generated)	csatlakozási pont (generált)
+counted	számolt
 current	aktuális
 description	leírás
 device centre	készülék közepe
@@ -3992,6 +4007,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} bekerült az alkatrész-adatbázisba; az oldala már nem létezik
 {} was not opened: the original could not be kept.	{} nem nyílt meg: az eredetit nem sikerült megőrizni.
 {} was taken there and is now {}.	{} ott már foglalt volt, most {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} egy másik program módosításai nélkül lett kiírva, és a projekt a helyén marad: {}
 {} windows	{} ablak
 {} wire pieces joined	{} vezetékdarab egyesítve
 {} wires changed	{} vezeték módosítva
