@@ -254,10 +254,11 @@ import tables for Phoenix Contact CLIP PROJECT, Weidmüller M-Print PRO, Brady,
 Murrplastik and Partex (starting points – copy and adjust to the program version),
 own schemes are stored in the project; one of a standard of the project comes first and is copied to change it (commands `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, exporters `marking` / `marking_xlsx` with
-`scheme`).
+`scheme`). A scheme can also show the part of what is marked – the main part of the device, the part of the
+terminal, the wire or the cable: `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Labeling files**: a scheme can also write a file by texts of its own (*Labeling file* in
 the marking pane, exporter `labeling`, `set_marking_scheme` with `file`): a header, a
-label and a footer with placeholders for the columns (`{Text}`, `{Enclosure}` …), the
+label and a footer with placeholders for the columns (`{Text}`, `{Enclosure}`, `{PartNumber}` …), the
 project (`{project}`, `{date}`), the number of labels (`{labels}`) and the page of the file
 (`{file.page}`, `{file.pages}`). The labels are the markers or the rows of any report,
 filtered and sorted by a report scheme (`{Device tag}`, `{Function text}` …); they stand one

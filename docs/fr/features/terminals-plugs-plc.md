@@ -283,11 +283,12 @@ PRO, Brady, Murrplastik et Partex (points de départ – à copier et à adapter
 du programme), les schémas personnels sont enregistrés dans le projet ; celui d'une norme du projet passe avant et se copie pour être modifié (commandes
 `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, exporteurs `marking` / `marking_xlsx` avec
-`scheme`).
+`scheme`). Un schéma peut aussi montrer l'article de ce qui est repéré – l'article principal de l'appareil, l'article
+de la borne, du fil ou du câble : `PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`.
 **Fichiers d'étiquetage** : un schéma peut aussi écrire un fichier d'après ses propres textes
 (*Fichier d'étiquetage* dans le volet de repérage, export `labeling`, `set_marking_scheme`
 avec `file`) : un en-tête, une étiquette et un pied avec des paramètres pour les colonnes
-(`{Text}`, `{Enclosure}` …), le projet (`{project}`, `{date}`), le nombre d'étiquettes
+(`{Text}`, `{Enclosure}`, `{PartNumber}` …), le projet (`{project}`, `{date}`), le nombre d'étiquettes
 (`{labels}`) et la page du fichier (`{file.page}`, `{file.pages}`). Les étiquettes sont les
 repères ou les lignes d'un rapport quelconque, filtrées et triées par un schéma de rapport
 (`{Device tag}`, `{Function text}` …) ; elles se suivent l'une sous l'autre ou côte à côte,
