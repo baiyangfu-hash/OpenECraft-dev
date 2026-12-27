@@ -6741,8 +6741,14 @@ fn steps_made_while_nothing_can_be_written_reach_the_folder_once_it_can() {
         assert_eq!(names(&s.prj), ours, "{block:?}: the project in memory");
         // The room for a few writes may be enough for the first steps, never for all of them.
         assert!(s.dirty() && s.folder_failed(), "{block:?}: unsaved");
-        assert!(s.take_save_error().is_some() && s.journal_error().is_some(), "{block:?}: told");
-        rename_page(&mut s, 2, "Two again");
+        assert!(s.take_save_error().is_some(), "{block:?}: told");
+        // A disk may have had room for the lines of these steps, but not for the files; now it is full for the journal too.
+        for name in ["Two again", "Two once more"] {
+            rename_page(&mut s, 2, name);
+            frame(&mut s, &clock, 60_000);
+        }
+        assert!(s.journal_error().is_some(), "{block:?}: neither the journal nor the files");
+        s.take_save_error();
         rename_page(&mut s, 2, "Two");
         frame(&mut s, &clock, 60_000);
         assert!(s.take_save_error().is_none(), "{block:?}: told once per outage");
@@ -6757,7 +6763,7 @@ fn steps_made_while_nothing_can_be_written_reach_the_folder_once_it_can() {
         let read = || ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
         assert_eq!(names(&read()), ours, "{block:?}: the files");
         // The steps are steps still: the one before the outage too.
-        for _ in 0..5 {
+        for _ in 0..6 {
             s.undo();
         }
         // The first frame commits the undo, the next one folds it once the idle time is over.
