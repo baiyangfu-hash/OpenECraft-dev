@@ -2,6 +2,7 @@
 
 
 use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 use super::options::Item;
 use super::Project;
 use openecraft_i18n::tr;
@@ -40,6 +41,10 @@ pub struct ColorCode {
 pub struct PotentialDef {
     /// Potential name as on the potential connection points, e.g. `L1`.
     pub name: String,
+    /// The potential this name is a signal of (`1L1` behind the breaker of `L1`): what the signal does not
+    /// set itself it takes from there ([`Project::potential`]). Empty: a potential.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub signal_of: String,
     pub kind: PotentialKind,
     /// e.g. "400 V AC".
     pub voltage: String,
@@ -171,8 +176,39 @@ impl Preset {
 }
 
 impl Project {
-    pub fn potential(&self, name: &str) -> Option<&PotentialDef> {
-        self.potentials.iter().find(|p| p.name == name)
+    /// The definition of the potential or signal `name`; a signal with the values it does not set itself
+    /// taken from its potential ([`Project::potential_of`]). What it sets itself: [`Project::potentials`].
+    pub fn potential(&self, name: &str) -> Option<Cow<'_, PotentialDef>> {
+        let d = self.potentials.iter().find(|p| p.name == name)?;
+        let Some(of) = self.potential_of(d) else { return Some(Cow::Borrowed(d)) };
+        let mut d = d.clone();
+        if d.kind == PotentialKind::Other {
+            d.kind = of.kind;
+        }
+        for (own, given) in [(&mut d.voltage, &of.voltage), (&mut d.color, &of.color), (&mut d.cross_section, &of.cross_section), (&mut d.wire_type, &of.wire_type), (&mut d.part, &of.part)] {
+            if own.is_empty() {
+                own.clone_from(given);
+            }
+        }
+        Some(Cow::Owned(d))
+    }
+
+    /// The definition of the potential the definition `d` is a signal of; none for a potential, and
+    /// where the name it states is unknown or that of a signal.
+    pub fn potential_of(&self, d: &PotentialDef) -> Option<&PotentialDef> {
+        self.potentials.iter().find(|p| !d.signal_of.is_empty() && p.name == d.signal_of && p.signal_of.is_empty() && p.name != d.name)
+    }
+
+    /// The name of the potential of `name`: that of its potential for a signal, else itself.
+    pub fn potential_root<'a>(&'a self, name: &'a str) -> &'a str {
+        self.potentials.iter().find(|p| p.name == name).and_then(|d| self.potential_of(d)).map_or(name, |p| p.name.as_str())
+    }
+
+    /// Gives the signals of the potential `old` its new name.
+    pub fn rename_signal_potential(&mut self, old: &str, new: &str) {
+        for d in self.potentials.iter_mut().filter(|d| !old.is_empty() && d.signal_of == old) {
+            d.signal_of = new.to_string();
+        }
     }
 
     /// The connection class `name`; none for an empty or unknown name.
@@ -231,8 +267,8 @@ impl Project {
     pub fn apply_preset(&mut self, preset: Preset) {
         for d in preset.defs() {
             match self.potentials.iter_mut().find(|p| p.name == d.name) {
-                // It names no wire type and no part: those stay.
-                Some(p) => *p = PotentialDef { wire_type: std::mem::take(&mut p.wire_type), part: std::mem::take(&mut p.part), ..d },
+                // It names no signal, no wire type and no part: those stay.
+                Some(p) => *p = PotentialDef { signal_of: std::mem::take(&mut p.signal_of), wire_type: std::mem::take(&mut p.wire_type), part: std::mem::take(&mut p.part), ..d },
                 None => self.potentials.push(d),
             }
         }

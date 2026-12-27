@@ -172,6 +172,7 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> Asked {
     }
     let mut steps = Vec::new();
     let mut asked = Asked::default();
+    let mut renamed = None;
     let mut prj = Draft { potentials: session.prj.potentials.clone(), wire_colors: session.prj.wire_colors, wire_defaults: session.prj.wire_defaults.clone() };
     let own = prj.wire_defaults.colors.clone();
     let palette = Palette::new(&own);
@@ -202,13 +203,30 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> Asked {
         egui::ScrollArea::vertical().id_salt("potentials_pane").auto_shrink([false, false]).show(ui, |ui| {
             openecraft_ui::ui_kit::card(ui, |ui| {
                 egui::ScrollArea::horizontal().id_salt("potentials_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("potentials").striped(true).num_columns(10).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in [tr("Potential"), tr("Type"), tr("Voltage"), tr("Colour"), tr("Cross-section"), tr("Wire type"), tr("Part"), tr("Description"), tr("Wires"), ""] {
+                    egui::Grid::new("potentials").striped(true).num_columns(11).spacing([10.0, 4.0]).show(ui, |ui| {
+                        for h in [tr("Potential"), tr("Signal of"), tr("Type"), tr("Voltage"), tr("Colour"), tr("Cross-section"), tr("Wire type"), tr("Part"), tr("Description"), tr("Wires"), ""] {
                             ui.label(RichText::new(h).strong());
                         }
                         ui.end_row();
+                        let roots: Vec<String> = prj.potentials.iter().filter(|d| d.signal_of.is_empty()).map(|d| d.name.clone()).collect();
+                        let holds: Vec<String> = prj.potentials.iter().map(|d| d.signal_of.clone()).filter(|n| !n.is_empty()).collect();
                         for (i, d) in prj.potentials.iter_mut().enumerate() {
+                            let name = d.name.clone();
                             ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(70.0));
+                            if d.name != name {
+                                renamed = Some((name.clone(), d.name.clone()));
+                            }
+                            // A potential with signals is no signal itself.
+                            ui.add_enabled_ui(!holds.contains(&name), |ui| {
+                                egui::ComboBox::from_id_salt(("potsignal", i)).selected_text(d.signal_of.as_str()).width(60.0).show_ui(ui, |ui| {
+                                    ui.selectable_value(&mut d.signal_of, String::new(), tr("(none)"));
+                                    for of in roots.iter().filter(|r| **r != name) {
+                                        ui.selectable_value(&mut d.signal_of, of.clone(), of);
+                                    }
+                                })
+                                .response
+                                .on_hover_text(tr("A signal takes the values it does not set from its potential; tracking the potential runs through its signals"));
+                            });
                             egui::ComboBox::from_id_salt(("potkind", i)).selected_text(d.kind.title()).show_ui(ui, |ui| {
                                 for k in PotentialKind::ALL {
                                     ui.selectable_value(&mut d.kind, k, k.title());
@@ -279,6 +297,11 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> Asked {
             });
         });
     });
+    if let Some((old, new)) = renamed {
+        for d in prj.potentials.iter_mut().filter(|d| !old.is_empty() && d.signal_of == old) {
+            d.signal_of.clone_from(&new);
+        }
+    }
     let writes = session.prj.writes();
     let mut error = open_potentials(session, prj).err();
     let acted = !steps.is_empty() || session.prj.writes() != writes;

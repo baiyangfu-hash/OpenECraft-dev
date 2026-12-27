@@ -49,6 +49,12 @@ Die Karte *Stellen im Schaltplan* im Bereich Potenziale (*Verbindungen › Poten
 auch eines ohne Definition: die Querverweise seiner Potenzialsymbole und Unterbrechungspunkte (ein Klick zeigt einen), seine Seiten
 und *Potenzial verfolgen*, das es von dort aus verfolgt. Der Befehl `list_potential_places` (wahlweise `name`) liefert dasselbe mit den Leitungen.
 
+Ein Name kann ein **Signal** eines Potenzials sein: `1L1` hinter dem Schutzschalter von `L1`, gewählt in *Signal von* im Bereich
+Potenziale oder mit `signal_of` von `set_potential`. Das Signal übernimmt Typ, Spannung, Farbe, Querschnitt, Leitertyp und Artikel von
+seinem Potenzial, wo es selbst nichts setzt. *Potenzial verfolgen* läuft durch die Signale eines Potenzials, *Signal verfolgen* bleibt auf
+einem. `list_connections` gibt das `signal` aus, Auswertungsformate lesen `connection.signal` und `connection.signal_potential`, und die Prüfung der
+Potenzialdefinitionen meldet ein Signal, dessen Potenzial nicht definiert ist.
+
 ## Verbindungsklassen
 
 **Verbindungsklassen** (*Verbindungen › Verbindungsklassen*) geben Verbindungen, die

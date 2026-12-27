@@ -672,7 +672,7 @@ pub fn plan<'a>(prj: &Project, open: &'a Netlist, bridged: &Netlist, run: &Run) 
     let group_of = groups_of(prj, &units);
     let mut group_number: HashMap<usize, String> = HashMap::new();
     let points = crate::model::connection::Index::all(prj);
-    let def_of = |name: &str| prj.potentials.iter().find(|d| d.name == name);
+    let def_of = |name: &str| prj.potential(name);
     // The numbers of the connections planned and not drawn yet are taken.
     let mut used: HashSet<String> = prj.pages.iter().flat_map(|pg| &pg.conn_defs).filter(|c| c.planned().is_some() && !c.number.is_empty()).map(|c| c.number.clone()).collect();
     // The connections that stay out of it, with the numbers they have.
@@ -759,6 +759,7 @@ pub fn plan<'a>(prj: &Project, open: &'a Netlist, bridged: &Netlist, run: &Run) 
             NumberScheme::Format => {
                 let pot = potential_of(prj, net, bridged).filter(|p| p.named);
                 let def = pot.and_then(|p| def_of(&p.name));
+                let def = def.as_deref();
                 let w = wires_of(prj, net);
                 let color = w.iter().map(|w| w.color.as_str()).find(|c| !c.is_empty()).or(def.map(|d| d.color.as_str())).unwrap_or("");
                 let cs = w.iter().map(|w| w.cross_section.as_str()).find(|c| !c.is_empty()).or(def.map(|d| d.cross_section.as_str())).unwrap_or("");
