@@ -100,6 +100,30 @@ fn a_listed_macro_brings_its_other_variants_to_the_cursor() {
     assert_eq!(shown(&app).as_deref(), Some("C"));
 }
 
+#[test]
+fn the_tags_chosen_in_the_macro_list_go_with_a_window_and_a_page_macro() {
+    use openecraft_core::ops::PasteTags;
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(openecraft_core::sample::demo_project(), None);
+    app.session.page = 1;
+    let page = macros::from_page(&app.session.prj.pages[1], "Page");
+    let window = macros::Macro { name: "Window".into(), kind: MacroKind::Window, ..page.clone() };
+    app.macro_lib.macros = vec![window, page];
+    for (tags, keeps) in [(PasteTags::New, false), (PasteTags::Keep, true)] {
+        app.eng.macro_tags = tags;
+        app.insert_listed_macro(&ctx, 0);
+        assert_eq!(app.editor.insert_macro.as_ref().unwrap().keeps_tags(), keeps);
+        app.insert_listed_macro(&ctx, 1);
+        let coil = app.session.prj.pages[app.session.page].symbols.iter().any(|s| s.tag == "-K1");
+        assert_eq!(coil, keeps);
+        app.session.page = 1;
+    }
+    // A macro of the Insert center has no list with the choice: new tags again.
+    app.ask_macro_properties(app.macro_lib.macros[0].clone(), Vec::new());
+    assert_eq!(app.eng.macro_tags, PasteTags::New);
+}
+
 /// One frame of `pane` in a window wide and high enough for the whole of it.
 fn draw(app: &mut App, ctx: &egui::Context, pane: fn(&mut App, &mut egui::Ui)) {
     // The pointer moves over the pane: a frame with input, as the user makes them.
