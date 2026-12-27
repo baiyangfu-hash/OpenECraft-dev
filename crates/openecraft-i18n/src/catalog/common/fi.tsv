@@ -142,6 +142,7 @@ Connected to	Yhdistetty kohteeseen
 Connecting…	Yhdistetään…
 Connection class	Yhteysluokka
 Connection class {} already exists	Yhteysluokka {} on jo olemassa
+Connection definition point	Yhteyden määrityspiste
 Connection point	Liitäntäpiste
 Connection point index {} is out of range	Liitäntäpisteen indeksi {} on sallitun alueen ulkopuolella
 Connection point {}	Liitäntäpiste {}
@@ -324,6 +325,7 @@ Graphics	Grafiikka
 Grid	Ruudukko
 Grid operator	Verkkoyhtiö
 Group	Ryhmä
+Group by	Ryhmittelyperuste
 Group the pages by structure	Ryhmittele sivut rakenteen mukaan
 Groups	Ryhmät
 Harness	Johtosarja
@@ -600,6 +602,7 @@ Not a title block file: {}	Ei nimiötiedosto: {}
 Not a valid design specification: {}	Virheellinen suunnittelumäärittely: {}
 Not a valid rule set file: {}	Ei kelvollinen sääntökokoelmatiedosto: {}
 Not applicable	Ei sovellu
+Not imported	Ei tuotu
 Not in the file	Ei tiedostossa
 Not in the schematic	Ei piirikaaviossa
 Not passed	Hylätty
@@ -612,6 +615,7 @@ Note	Huomautus
 Notes	Huomautukset
 Number	Numero
 Number of cables	Kaapelien määrä
+Number of devices	Laitteiden määrä
 Number of down conductors (0: as many as the class needs for the walls)	Alastulojohtimien määrä (0: niin monta kuin luokka seinille vaatii)
 Number of slots (0: no limit)	Paikkojen määrä (0: ei rajoitusta)
 Number the sections 1, 2, 3 … on every level first	Numeroi ensin osiot 1, 2, 3 … jokaisella tasolla

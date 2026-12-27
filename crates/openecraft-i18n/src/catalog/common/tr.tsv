@@ -128,6 +128,7 @@ Connected to	Şuna bağlı
 Connecting…	Bağlanıyor…
 Connection class	Bağlantı sınıfı
 Connection class {} already exists	{} bağlantı sınıfı zaten var
+Connection definition point	Bağlantı tanım noktası
 Connection point	Bağlantı noktası
 Connection point {}	Bağlantı noktası {}
 Connection points	Bağlantı noktaları
@@ -294,6 +295,7 @@ Glare rating	Kamaşma değerlendirmesi
 Graphics	Grafik
 Grid	Izgara
 Group	Grup
+Group by	Gruplama ölçütü
 Group the pages by structure	Sayfaları yapıya göre grupla
 Groups	Gruplar
 Harness	Kablo demeti
@@ -535,6 +537,7 @@ Not a symbol id: {}	Sembol kimliği değil: {}
 Not a title block file: {}	Antet dosyası değil: {}
 Not a valid rule set file: {}	Geçerli bir kural seti dosyası değil: {}
 Not applicable	Uygulanamaz
+Not imported	İçe aktarılmadı
 Not in the schematic	Şemada değil
 Not passed	Geçmedi
 Not rated	Değerlendirilmedi
@@ -545,6 +548,7 @@ Note	Not
 Notes	Notlar
 Number	Numara
 Number of cables	Kablo sayısı
+Number of devices	Cihaz sayısı
 Number of down conductors (0: as many as the class needs for the walls)	İniş iletkeni sayısı (0: sınıfın duvarlar için gerektirdiği kadar)
 Number the sections 1, 2, 3 … on every level first	Önce bölümleri her düzeyde 1, 2, 3 … olarak numaralandır
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Cihaz etiketlerini yapı ve tanıtıcı harf başına şema sırasına göre (sayfa, sütun, yukarıdan aşağıya) numaralandırır
