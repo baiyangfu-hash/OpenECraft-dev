@@ -660,6 +660,8 @@ pub struct CableDrop {
     pub source: Option<String>,
     /// Loads on both sides, more than the cable allows, and the drawing does not tell which of them it feeds.
     pub undirected: bool,
+    /// No potential feeds it: the side it is fed at is taken from the designations of what it is connected to.
+    pub assumed: bool,
     /// A protective device fed over it, or without a load at its ends a load that may be: what flows there is
     /// not known, also beside a load that is.
     pub behind: Option<String>,
@@ -799,6 +801,7 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -
                 unstated: None,
                 source: None,
                 undirected: false,
+                assumed: found.assumed && !counted.is_empty(),
                 behind: found.named(Open::Behind),
                 current,
                 voltage,
@@ -839,6 +842,18 @@ fn drops_on(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -
         out.push(CableDrop { unstated, source, undirected, ..checked });
     }
     out
+}
+
+/// The cables with a load and the protective devices no potential feeds, in one message: the side they are fed at is
+/// assumed.
+fn assumed_feed(prj: &Project, nl: &Netlist, cables: &[CableDrop]) -> Option<IssueText> {
+    let turned = fed_at_even(prj, nl);
+    let connected = |s: &SymbolInst| (0..s.pins.len()).any(|i| nl.pin_net.get(&(s.id, i)).is_some_and(|&n| nl.nets[n].pins.len() > 1));
+    let symbols = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols);
+    let devices = symbols.filter(|s| !s.tag.is_empty() && is_protective(prj, s) && !turned.knows(s) && !isolates_only(prj, &s.tag) && connected(s)).map(|s| s.tag.as_str());
+    let tags: BTreeSet<&str> = cables.iter().filter(|d| d.assumed).map(|d| d.cable.as_str()).chain(devices).collect();
+    let text = tr_const!("No potential is drawn that feeds {}: the feed side is assumed, for a protective device the odd connection points");
+    (!tags.is_empty()).then(|| IssueText::new(text, &[&shortened(&tags.into_iter().collect::<Vec<_>>())]))
 }
 
 /// The installation conditions the current-carrying capacities rest on while they are still the ones a
@@ -889,6 +904,7 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
     for d in cables.iter().filter(|d| d.outlets > 1 || (d.outlets == 1 && d.loads.len() > 1)) {
         v.push(IssueText::new(tr_const!("{}: its socket outlets count once, with the largest, and at most with what the protective device in front leaves beside the other loads"), &[&d.cable]).issue(Severity::Info, None));
     }
+    v.extend(assumed_feed(prj, nl, &cables).map(|text| text.issue(Severity::Info, None)));
     v.extend(motors::problems(prj, nl).into_iter().map(|(severity, text, target)| text.issue(severity, Some(target))));
     if prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).any(|s| is_protective(prj, s)) || cables.iter().any(|d| d.current.is_some()) {
         v.extend(assumed_conditions(prj).map(|text| text.issue(Severity::Info, None)));

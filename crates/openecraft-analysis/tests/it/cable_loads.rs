@@ -263,6 +263,31 @@ fn the_loads_of_both_sides_count_where_the_drawing_does_not_tell_the_feed() {
 }
 
 #[test]
+fn a_drawing_without_a_potential_is_told_once_and_never_passes_between_two_protective_devices() {
+    let about = |k: &Kit| -> Vec<(Severity, String)> { sizing_of(k).into_iter().filter(|x| x.1.contains("feed side is assumed")).collect() };
+    // Two cables behind -F1, one after the other, and no potential.
+    let (mut k, ends) = feeder(&["L1"]);
+    let e1 = heater(&mut k, 60.0, 140.0, "-E1", "1 A");
+    behind(&mut k, ends[0], e1, "1");
+    let w = k.prj.pages[0].wires.last_mut().unwrap();
+    w.set_cable("-W2");
+    w.core = "1".into();
+    k.cable("-W2", "1 2", "2.5 mm²", 5.0);
+    assert_eq!(about(&k), []);
+    k.prj.pages[0].symbols.retain(|s| s.sym != "pot_l1");
+    assert_eq!(about(&k), [(Severity::Info, "No potential is drawn that feeds -F1, -W1, -W2: the feed side is assumed, for a protective device the odd connection points".to_string())]);
+    assert!(drops_of(&k).iter().all(|d| d.current == Some(1.0) && d.verdict(4.0) == Some(Verdict::Pass)), "{:?}", drops_of(&k));
+    // A second protective device at the other end: which of them protects the cable is not known.
+    let f2 = k.sym("cb1", 160.0, 40.0, "-F2", "");
+    k.part("-F2", FnKind::Breaker1, "1 2", |p| p.current = "63 A".into());
+    k.wire((f2, "2"), (e1, "1"));
+    for d in drops_of(&k) {
+        assert_eq!(d.verdict(4.0), Some(Verdict::NotVerified), "{d:?}");
+        assert!(d.behind.as_deref().is_some_and(|b| b.contains("-F2")), "{d:?}");
+    }
+}
+
+#[test]
 fn cores_without_names_are_told_apart_by_their_nets() {
     let (mut k, ends) = feeder(&["L1", "L2", "L3"]);
     k.prj.pages[0].wires.iter_mut().filter(|w| !w.cable.is_empty()).for_each(|w| w.core.clear());

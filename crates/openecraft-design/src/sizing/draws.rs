@@ -69,6 +69,8 @@ pub(super) struct Found<'a> {
     /// The loads of the other side of a cable whose feed side the drawing does not tell, or only the designation of a
     /// contactor or a protective device no potential feeds: the cable has to be enough for them too.
     pub against: Vec<Draw<'a>>,
+    /// The feed side is assumed: no potential tells it.
+    pub assumed: bool,
     /// The rated current of the protective device in front of a core, A.
     pub ahead: BTreeMap<Core<'a>, f32>,
 }
@@ -109,6 +111,7 @@ impl<'a> Found<'a> {
     fn take(&mut self, other: Found<'a>) {
         self.open.extend(other.open);
         self.undirected |= other.undirected;
+        self.assumed |= other.assumed;
         self.ahead.extend(other.ahead);
         add(&mut self.draws, other.draws);
         add(&mut self.against, other.against);
@@ -250,6 +253,7 @@ impl<'a> Search<'a> {
                     let (more, mut less) = if weight(&a) > weight(&b) { (a, b) } else { (b, a) };
                     let mut both = more;
                     both.against = std::mem::take(&mut less.draws);
+                    both.assumed = true;
                     both.undirected = known;
                     both.take(less);
                     (both, na || nb)
@@ -290,6 +294,7 @@ impl<'a> Search<'a> {
             } else {
                 behind.0.against = other.0.draws;
             }
+            behind.0.assumed = true;
         }
         behind.with(core, feed.rated)
     }
