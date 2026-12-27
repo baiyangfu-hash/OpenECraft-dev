@@ -522,13 +522,15 @@ fn list_unplaced(prj: &Project, _: &Args) -> Result<Value, String> {
 }
 
 /// The devices only their record is left of, planned or forgotten: no symbol (also of an inactive
-/// option), item, enclosure, strip, plug, PLC card, cable or harness has the tag, and it is no
-/// material of the project.
+/// option), item, enclosure, strip, plug, PLC card or station, cable, harness, place of the plant layout
+/// or fluid group has the tag, and it is no material of the project.
 fn list_unplaced_devices(prj: &Project, _: &Args) -> Result<Value, String> {
     let mut used: BTreeSet<&str> = prj.pages.iter().flat_map(|page| &page.symbols).map(|s| s.tag.as_str()).collect();
     used.extend(prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.as_str()));
     used.extend(prj.layout.enclosures.iter().flat_map(|e| e.items.iter().map(|i| i.tag.as_str()).chain([e.device_tag.as_str()])));
     used.extend(prj.strips.keys().chain(prj.plugs.keys()).chain(prj.plc_cards.keys()).map(String::as_str));
+    used.extend(prj.plc.stations.iter().map(|s| &*s.tag).chain(prj.fluid.groups.iter().map(|g| &*g.tag)));
+    used.extend(prj.field.places.iter().map(|p| p.tag.as_str()));
     used.extend(prj.cables.iter().map(|c| c.tag.as_str()).chain(prj.harnesses.iter().map(|h| h.tag.as_str())));
     let mut left: Vec<_> = prj.devices.iter().filter(|(tag, d)| !used.contains(tag.as_str()) && !parts::is_material_device(prj, tag, d)).collect();
     left.sort_by(|a, b| openecraft_core::model::natural_cmp(a.0, b.0));
