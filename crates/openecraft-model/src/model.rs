@@ -31,7 +31,7 @@ pub mod fluid;
 pub mod process;
 pub mod options;
 pub mod page_templates;
-pub mod page_list;
+pub mod shared_list;
 pub mod page_types;
 pub mod records;
 pub mod numbering_schemes;
@@ -109,7 +109,7 @@ pub mod file_format;
 pub use file_format::FileFormat;
 pub use jumper_links::{JumperEnd, JumperLink};
 pub use page_graphics::{PageGraphics, PageGraphicsMut, RecentPages};
-pub use page_list::PageList;
+pub use shared_list::{EnclosureList, PageList, SharedList};
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
 /// ([`crate::properties::rows`]), 5 a row with a hidden id for each level of a
@@ -154,7 +154,7 @@ pub const DATED_FORMAT: FileFormat = FileFormat::dated(2026, 12, 20);
 /// row, a property of its own), a part variant (`Part::variant_of`, which those builds would
 /// show without the data of its base), a grid operator profile with checks ([`grid::Profile::checks`],
 /// which those builds would drop on a save), a dictionary entry with placeholders
-/// ([`translation::Languages::holds_newest`], which those builds would take as a literal text), a check scheme with trades ([`checks::CheckScheme::trades`],
+/// ([`translation::placeholders::has`], which those builds would take as a literal text), a check scheme with trades ([`checks::CheckScheme::trades`],
 /// dropped on a save too), an item number of a symbol or function definition of its own
 /// (dropped on a save as well, roadmap 3.7), a symbol with inputs or conditions
 /// ([`symlib::SymbolInput`], roadmap 2.48), segment definitions or the hashes of a `refines` link
