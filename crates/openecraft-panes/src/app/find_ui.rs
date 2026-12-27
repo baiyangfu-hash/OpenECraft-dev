@@ -42,7 +42,7 @@ pub struct FindUi {
     pub this_page: bool,
     pub saved: Vec<SavedSearch>,
     /// The name being typed for the search to save.
-    name: String,
+    pub name: String,
 }
 
 impl FindUi {
