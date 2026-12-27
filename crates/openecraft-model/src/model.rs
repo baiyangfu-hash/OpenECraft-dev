@@ -42,6 +42,7 @@ pub mod checks;
 pub mod mounting;
 pub mod preplanning;
 pub mod macro_box;
+pub mod macro_class;
 pub mod plugs;
 pub mod terminal_blocks;
 pub mod terminal_order;
@@ -80,6 +81,7 @@ pub mod grid;
 pub mod integration;
 pub mod field;
 pub mod plc_hw;
+mod station_cards;
 pub mod devdesc;
 pub mod symlib;
 pub mod forms;
@@ -317,6 +319,10 @@ pub struct Project {
     /// shipped scheme (`openecraft_core::item_numbers::schemes`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub numbering_schemes: Vec<numbering_schemes::ItemScheme>,
+    /// The comparison schemes of the project (roadmap 2.25), beside the shipped one
+    /// (`openecraft_core::compare::matching::scheme`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub comparison_schemes: Vec<comparison::ComparisonScheme>,
     /// The files collected from the links of the project (roadmap 3.23), each name once: a link `document:<name>`
     /// means the one of that name (`openecraft_core::collected_files`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -443,7 +449,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -486,6 +492,7 @@ impl Project {
             page_types: page_types.clone(),
             scripts: scripts.clone(),
             numbering_schemes: numbering_schemes.clone(),
+            comparison_schemes: comparison_schemes.clone(),
             collected_files: collected_files.clone(),
             record_kinds: record_kinds.clone(),
             records: records.clone(),
@@ -570,6 +577,7 @@ impl Default for Project {
             page_types: Vec::new(),
             scripts: Vec::new(),
             numbering_schemes: Vec::new(),
+            comparison_schemes: Vec::new(),
             collected_files: Vec::new(),
             record_kinds: Default::default(),
             records: Default::default(),
@@ -2869,6 +2877,9 @@ pub struct PlcCard {
     /// Integrated modules with address ranges of their own (E-10-034), at most [`plc_hw::MAX_SUBDEVICES`].
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub subdevices: Vec<plc_hw::Subdevice>,
+    /// Points of the card kept without a placed symbol (F10.2), by designation.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub points: Vec<plc_hw::CardPoint>,
 }
 
 impl PlcCard {
@@ -4218,6 +4229,12 @@ impl Project {
         self.symbol_cache.table(&self.symbols, &self.standards)
     }
 
+    /// The pages to look at for the symbols of the device `only`, of every device without one
+    /// ([`crate::properties::device_pages`]).
+    pub(crate) fn device_pages(&self, only: Option<&str>) -> Vec<usize> {
+        crate::properties::device_pages(self, only)
+    }
+
     /// A new id of this working copy's client. The counter of client 0 starts at 1 (id 0
     /// stands for none), that of every other client at 0.
     pub fn new_id(&mut self) -> u64 {
@@ -4358,6 +4375,7 @@ impl Project {
                 }
                 self.sync_device_ids();
                 self.upgrade_plc_ids();
+                self.settle_report_blocks();
                 self.upgrade_route_points();
                 let floor = self.property_rows.next_prop_of(self.client);
                 self.property_db.assign_ids_above(self.client, floor);
