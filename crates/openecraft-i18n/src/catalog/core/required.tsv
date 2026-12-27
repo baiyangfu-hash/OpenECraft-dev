@@ -226,6 +226,7 @@ Additional page description	Zusätzliche Seitenbeschreibung	Description de page 
 Additional protection by RCDs of at most 30 mA where required	Zusätzlicher Schutz durch RCDs mit höchstens 30 mA, wo gefordert	Protection complémentaire par DDR de 30 mA au plus là où elle est exigée	Protección adicional mediante diferenciales de 30 mA como máximo donde se exige
 Address ranges of {} and {} overlap	Adressbereiche von {} und {} überschneiden sich	Les plages d'adresses de {} et {} se chevauchent	Los rangos de direcciones de {} y {} se solapan
 Address {} is used by {} and {}	Adresse {} wird von {} und {} verwendet	L'adresse {} est utilisée par {} et {}	La dirección {} la usan {} y {}
+Address {} is used {} times ({})	Adresse {} ist {}-mal verwendet ({})	L'adresse {} est utilisée {} fois ({})	La dirección {} se usa {} veces ({})
 Adhesive	Kleben	Collé	Adhesivo
 Adjustable output voltage	Einstellbare Ausgangsspannung	Tension de sortie réglable	Tensión de salida ajustable
 Administer the server	Server verwalten	Administrer le serveur	Administrar el servidor
@@ -503,6 +504,9 @@ Capacitor	Kondensator	Condensateur	Condensador
 Capacitor (NFPA)	Kondensator (NFPA)	Condensateur (NFPA)	Condensador (NFPA)
 Capacitor, polarized	Kondensator, gepolt	Condensateur polarisé	Condensador polarizado
 Card supply	Kartenversorgung	Alimentation de carte	Alimentación de tarjeta
+Card {} does not fit at byte {}: its words start on an even byte	Karte {} passt nicht auf Byte {}: Ihre Wörter beginnen auf einem geraden Byte	La carte {} ne convient pas à l'octet {} : ses mots commencent sur un octet pair	La tarjeta {} no encaja en el byte {}: sus palabras empiezan en un byte par
+Card {} does not fit behind byte {}	Karte {} passt nicht hinter Byte {}	La carte {} ne tient pas après l'octet {}	La tarjeta {} no cabe después del byte {}
+Cards {} and {} share addresses from {}	Die Karten {} und {} teilen sich Adressen ab {}	Les cartes {} et {} partagent des adresses à partir de {}	Las tarjetas {} y {} comparten direcciones a partir de {}
 Carried forward	Übertrag	À reporter	Suma y sigue
 Category tree of the part browser	Kategoriebaum der Artikelauswahl	Arborescence des catégories de l'explorateur d'articles	Árbol de categorías del explorador de artículos
 Ceiling	Decke	Plafond	Techo
@@ -537,6 +541,7 @@ Check schemes	Prüfschemata	Schémas de contrôle	Esquemas de comprobación
 Check valve	Rückschlagventil	Clapet anti-retour	Válvula antirretorno
 Checked	Geprüft	Vérifiés	Comprobados
 Checked by	Geprüft von	Vérifié par	Revisado por
+Choose a PLC station	Wählen Sie eine SPS-Station	Choisissez une station API	Elija una estación PLC
 Choose the objects to copy	Wählen Sie die zu kopierenden Objekte	Choisissez les objets à copier	Elija los objetos que desea copiar
 Choose the pages of the subproject	Wählen Sie die Seiten des Teilprojekts	Choisissez les pages du sous-projet	Elija las páginas del subproyecto
 Choose the pages to copy	Wählen Sie die zu kopierenden Seiten	Choisissez les pages à copier	Elija las páginas que desea copiar
@@ -1547,6 +1552,7 @@ Leakage current	Ableitstrom	Courant de fuite	Corriente de fuga
 Leakage line	Leckölleitung	Conduite de fuite	Línea de fugas
 Least height of the texts on the pages	Kleinste Höhe der Texte auf den Seiten	Hauteur la plus petite des textes sur les pages	Altura más pequeña de los textos en las páginas
 Leave out	Auslassen	Omettre	Omitir
+Leave out of addressing	Von der Adressierung ausnehmen	Exclure de l'adressage	Excluir del direccionamiento
 Leave these designations	Diese Bezeichnungen belassen	Laisser ces désignations	Dejar estas designaciones
 Leave, but count	Belassen, aber mitzählen	Laisser, mais compter	Dejar, pero contar
 Left door leaf	Linker Türflügel	Vantail gauche de la porte	Hoja izquierda de la puerta
@@ -2945,6 +2951,7 @@ Station 20: assembly	Station 20: Montage	Poste 20 : assemblage	Estación 20: mon
 Station 30: testing	Station 30: Prüfung	Poste 30 : contrôle	Estación 30: prueba
 Station name (PROFINET)	Gerätename (PROFINET)	Nom de station (PROFINET)	Nombre de estación (PROFINET)
 Station name {} is used {} times	Stationsname {} wird {}-mal verwendet	Le nom de station {} est utilisé {} fois	El nombre de estación {} se usa {} veces
+Station {} has no PLC cards	Station {} hat keine SPS-Karten	La station {} n'a pas de cartes API	La estación {} no tiene tarjetas PLC
 Station {} is not connected to bus {}	Station {} ist nicht mit Bus {} verbunden	La station {} n'est pas reliée au bus {}	La estación {} no está conectada al bus {}
 Station {}: bus system {} does not exist	Station {}: Bussystem {} existiert nicht	Station {} : le système de bus {} n'existe pas	Estación {}: el sistema de bus {} no existe
 Station {}: configuration project {} does not exist	Station {}: Konfigurationsprojekt {} existiert nicht	Station {} : le projet de configuration {} n'existe pas	Estación {}: el proyecto de configuración {} no existe
@@ -3135,6 +3142,7 @@ The address has to start with https:// or ssh://, or read user@server:path	Die A
 The address holds a sign-in (the part before the @), which would be kept in the repository: leave it out. Git asks for it with its credential helper	Die Adresse enthält eine Anmeldung (den Teil vor dem @), die im Repository gespeichert würde: Lassen Sie sie weg. Git fragt mit seinem Credential Helper danach	L'adresse contient une identification (la partie avant le @), qui serait conservée dans le dépôt : retirez-la. Git la demande avec son assistant d'identification	La dirección contiene un inicio de sesión (la parte antes de la @), que se guardaría en el repositorio: quítelo. Git lo pide con su asistente de credenciales
 The address {} is out of range	Die Adresse {} liegt außerhalb des Bereichs	L'adresse {} est hors de la plage	La dirección {} está fuera del rango
 The address, the function text and the linked location of each I/O point of a card as texts of their own	Die Adresse, der Funktionstext und der verlinkte Ort jedes E/A-Punkts einer Karte als eigene Texte	L'adresse, le texte de fonction et l'emplacement lié de chaque point E/S d'une carte sous forme de textes séparés	La dirección, el texto de función y la ubicación enlazada de cada punto de E/S de una tarjeta como textos propios
+The addresses of station {} count from the slot of a card: there is no start byte to give	Die Adressen der Station {} zählen ab dem Steckplatz einer Karte: Es gibt kein Startbyte anzugeben	Les adresses de la station {} comptent à partir de l'emplacement d'une carte : il n'y a pas d'octet de départ à indiquer	Las direcciones de la estación {} cuentan desde la ranura de una tarjeta: no hay byte inicial que indicar
 The answer is OK, Not OK or Not applicable, not {}	Die Antwort ist OK, Nicht OK oder Entfällt, nicht {}	La réponse est OK, Non conforme ou Sans objet, pas {}	La respuesta es OK, No conforme o No aplicable, no {}
 The answer of gh cannot be read. A newer version of gh can help	Die Antwort von gh ist nicht lesbar. Eine neuere Version von gh kann helfen	La réponse de gh est illisible. Une version plus récente de gh peut aider	La respuesta de gh no se puede leer. Una versión más reciente de gh puede ayudar
 The archive contains no project	Das Archiv enthält kein Projekt	L'archive ne contient aucun projet	El archivo comprimido no contiene ningún proyecto
