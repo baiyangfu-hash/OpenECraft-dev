@@ -1023,6 +1023,7 @@ Inverter, DC/DC converter, charge controller	Инвертор, преобраз�
 Is UTF-16: save the file as UTF-8	В кодировке UTF-16: сохраните файл в UTF-8
 Isolating and switching devices in the right places	Устройства отключения и коммутации в нужных местах
 It holds data of a newer version of OpenECraft: open the project again	Он содержит данные более новой версии OpenECraft: откройте проект снова
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Неизвестно, отправлен ли {}: папка не отвечает ({}). Это покажет следующая отправка
 Item	Элемент
 Item ID	ID позиции
 Item number {} has {} segments, the numbering scheme of its kind has {}	Номер элемента {} имеет {} сегментов, схема нумерации его вида имеет {}
@@ -1092,6 +1093,7 @@ Letters (A, B, C)	Буквы (A, B, C)
 Letters before IEC 81346: -K1 relay and contactor, -H1 signal lamp, -V1 diode, -Y1 solenoid valve	Буквы до IEC 81346: -K1 реле и контактор, -H1 сигнальная лампа, -V1 диод, -Y1 электромагнитный клапан
 Level sensor	Датчик уровня
 Level switch	Сигнализатор уровня
+Library items of the master library could not be put back: their former contents are in {}	Не удалось вернуть элементы главной библиотеки: их прежнее содержимое находится в {}
 Lifecycle state	Состояние жизненного цикла
 Light source	Источник света
 Lighting of the rooms (illuminance)	Освещение помещений (освещённость)
@@ -1395,6 +1397,9 @@ Not redone: {} changed {} since the undo	Не повторено: {} измен�
 Not undone: another program or user changed {} since this step	Не отменено: другая программа или другой пользователь изменили {} после этого шага
 Not undone: the project no longer holds what this step left	Не отменено: проект больше не содержит того, что оставил этот шаг
 Not undone: {} changed {} since this step	Не отменено: {} изменил {} после этого шага
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Ничего нельзя отправить: главную библиотеку не удаётся прочитать целиком, а недостающее может быть более новым состоянием ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Ничего нельзя отправить: главная библиотека {} имеет более старый формат файла, и старые программы, которые её ещё читают, прочитали бы элементы неверно. Сначала откройте и сохраните её в этой версии
+Nothing can be sent: the master library {} was written by a newer version	Ничего нельзя отправить: главная библиотека {} записана более новой версией
 Nothing required	Ничего не требуется
 Nothing was sent: another program changed {} in the master library meanwhile. Try again	Ничего не отправлено: другая программа тем временем изменила {} в основной библиотеке. Повторите попытку
 Nothing was sent: {} cannot be written ({})	Ничего не отправлено: не удаётся записать {} ({})
@@ -1996,6 +2001,7 @@ Selector switch SA (GB)	Переключатель SA (GB)
 Selector switch SA (GOST)	Переключатель SA (ГОСТ)
 Semiconductor components	Полупроводниковые компоненты
 Semiconductor contactor 3-pole	Полупроводниковый контактор 3-полюсный
+Sending stopped and the master library was changed: {} cannot be written ({})	Отправка остановлена, и главная библиотека изменена: не удаётся записать {} ({})
 Sensing distance	Расстояние срабатывания
 Sensing principle	Принцип обнаружения
 Sensor and measurement	Датчики и измерения
@@ -2340,6 +2346,7 @@ The middle of the device would not be on the rail	Середина устрой�
 The middle of the furniture has to lie in the floor plan of {}	Середина мебели должна лежать в плане {}
 The middle of the item would not be on its support	Середина элемента оказалась бы вне его опоры
 The middle of the task area has to lie in the floor plan of {}	Середина рабочей зоны должна лежать в плане {}
+The missing history of {} library items was added to the master library	Недостающая история элементов библиотеки ({}) добавлена в главную библиотеку
 The netlist has no component {} with connected pins	В списке цепей нет компонента {} с подключёнными контактами
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	В списке цепей нет разъёмов (обозначения J, P, X, CN, TB): укажите компоненты, контакты которых являются подключениями платы
 The next free id is already in use	Следующий свободный идентификатор уже занят
@@ -2670,6 +2677,7 @@ accepted	принят
 added	добавлено
 and {} more parts	и ещё {} изделий
 and {} more task areas	и ещё {} рабочих зон
+another sender took over the lock	другой отправитель перехватил блокировку
 auto: {} (cable {})	авто: {} (кабель {})
 auto: {} (connection class {})	авто: {} (класс соединения {})
 auto: {} (potential {})	авто: {} (потенциал {})
@@ -2827,6 +2835,7 @@ yellow	жёлтый
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} содержит конфликт слияния git: две рабочие копии взяли один и тот же номер клиента. Прервите слияние (git merge --abort), выполните resolve_client_clash в копии одной из двух веток, сделайте коммит и выполните слияние снова (слияние, а не rebase: git pull --no-rebase); настройте драйвер слияния; выбор одной версии оставит дважды использованные ID
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} содержит неразрешённый конфликт слияния git: файл был объединён как текст. Возьмите одну версию файла (git checkout --ours или --theirs), затем настройте драйвер слияния для разделённых проектов (merge_project_file) перед повторным слиянием
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} содержит обе стороны конфликта слияния: разрешите конфликт в git, затем снова откройте проект
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} содержит прежнее содержимое {}, сохранённое прерванной отправкой: сравните их, затем удалите файл
 {} is a built-in function definition	{} – встроенное определение функции
 {} is a built-in property	{} – встроенное свойство
 {} is a built-in scheme	{} – встроенная схема
@@ -3079,6 +3088,7 @@ yellow	жёлтый
 {}: the further designation {} is not a reference designation	{}: дополнительное обозначение {} не является референсным обозначением
 {}: the further designation {} is the tag of another device	{}: дополнительное обозначение {} является обозначением другого устройства
 {}: the generator junction box {} of PV array {} does not exist	{}: генераторной соединительной коробки {} фотоэлектрического поля {} не существует
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: история не показывает, что состояние проекта получено из состояния в главной библиотеке ({}). Отправка перезапишет это состояние для всех
 {}: the labels of the two symbols differ	{}: метки двух символов различаются
 {}: the lightning protection has no earth electrode	{}: у молниезащиты нет заземлителя
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: у молниезащиты нет стен, вдоль которых она проходит: у здания нет помещений и крыш

@@ -1272,6 +1272,7 @@ Is UTF-16: save the file as UTF-8	On UTF-16-muodossa: tallenna tiedosto UTF-8-mu
 Isolating and switching devices in the right places	Erotus- ja kytkinlaitteet oikeissa paikoissa
 Isometric	Isometrinen
 It holds data of a newer version of OpenECraft: open the project again	Se sisältää uudemman OpenECraft-version tietoja: avaa projekti uudelleen
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Ei tiedetä, lähetettiinkö {}: kansio ei vastaa ({}). Seuraava lähetys kertoo sen
 Item	Kohde
 Item ID	Nimikkeen ID
 Item number {} has {} segments, the numbering scheme of its kind has {}	Nimikenumerossa {} on {} segmenttiä, sen lajin numerointikaavassa on {}
@@ -1355,6 +1356,7 @@ Letters before IEC 81346: -K1 relay and contactor, -H1 signal lamp, -V1 diode, -
 Level not found - choose another one in the page properties	Kerrosta ei löydy - valitse toinen sivun ominaisuuksista
 Level sensor	Pinnankorkeusanturi
 Level switch	Pintakytkin
+Library items of the master library could not be put back: their former contents are in {}	Pääkirjaston kohteita ei voitu palauttaa: niiden aiempi sisältö on tiedostoissa {}
 Lifecycle state	Elinkaaren tila
 Light source	Valonlähde
 Lighting of the rooms (illuminance)	Tilojen valaistus (valaistusvoimakkuus)
@@ -1738,6 +1740,9 @@ Not redone: {} changed {} since the undo	Ei tehty uudelleen: {} muutti kohdetta 
 Not undone: another program or user changed {} since this step	Ei kumottu: toinen ohjelma tai käyttäjä muutti kohdetta {} tämän vaiheen jälkeen
 Not undone: the project no longer holds what this step left	Ei kumottu: projekti ei enää sisällä sitä, minkä tämä vaihe jätti
 Not undone: {} changed {} since this step	Ei kumottu: {} muutti kohdetta {} tämän vaiheen jälkeen
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Mitään ei voi lähettää: pääkirjastoa ei voi lukea kokonaan, ja puuttuva osa voi olla uudempi tila ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Mitään ei voi lähettää: pääkirjastolla {} on vanhempi tiedostomuoto, ja sitä yhä lukevat vanhemmat ohjelmat lukisivat kohteet väärin. Avaa ja tallenna se ensin tällä versiolla
+Nothing can be sent: the master library {} was written by a newer version	Mitään ei voi lähettää: pääkirjaston {} on kirjoittanut uudempi versio
 Nothing required	Ei vaadittu
 Nothing to show in this model view	Tässä mallinäkymässä ei ole näytettävää
 Nothing was sent: another program changed {} in the master library meanwhile. Try again	Mitään ei lähetetty: toinen ohjelma muutti sillä välin tiedostoa {} pääkirjastossa. Yritä uudelleen
@@ -2444,6 +2449,7 @@ Selector switch SA (GB)	Valintakytkin SA (GB)
 Selector switch SA (GOST)	Valintakytkin SA (GOST)
 Semiconductor components	Puolijohdekomponentit
 Semiconductor contactor 3-pole	Puolijohdekontaktori, 3-napainen
+Sending stopped and the master library was changed: {} cannot be written ({})	Lähetys keskeytyi ja pääkirjasto muuttui: kohdetta {} ei voi kirjoittaa ({})
 Sensing distance	Tunnistusetäisyys
 Sensing principle	Tunnistusperiaate
 Sensor and measurement	Anturit ja mittaus
@@ -2903,6 +2909,7 @@ The middle of the device would not be on the rail	Laitteen keskikohta ei olisi k
 The middle of the furniture has to lie in the floor plan of {}	Kalusteen keskikohdan on oltava tilan {} pohjapiirroksessa
 The middle of the item would not be on its support	Osan keskikohta ei olisi sen alustalla
 The middle of the task area has to lie in the floor plan of {}	Tehtäväalueen keskikohdan on oltava tilan {} pohjapiirroksessa
+The missing history of {} library items was added to the master library	{} kirjastokohteen puuttuva historia lisättiin pääkirjastoon
 The name of a replacement table must not be empty or start or end with a blank	Korvaustaulukon nimi ei saa olla tyhjä eikä alkaa tai päättyä välilyöntiin
 The netlist has no component {} with connected pins	Netlistassa ei ole komponenttia {}, jolla on kytkettyjä nastoja
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Netlistassa ei ole liittimiä (viitteet J, P, X, CN, TB): nimeä komponentit, joiden nastat ovat piirilevyn liitännät
@@ -3330,6 +3337,7 @@ accepted	hyväksytty
 added	lisätty
 and {} more parts	ja {} osaa lisää
 and {} more task areas	ja {} tehtäväaluetta lisää
+another sender took over the lock	toinen lähettäjä otti lukon haltuunsa
 auto: {} (cable {})	auto: {} (kaapeli {})
 auto: {} (connection class {})	auto: {} (yhteysluokka {})
 auto: {} (potential {})	auto: {} (potentiaali {})
@@ -3560,6 +3568,7 @@ yellow	keltainen
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} sisältää yhdistämisristiriidan molemmat puolet: ratkaise ristiriita gitissä ja avaa projekti sitten uudelleen
 {} holds its project in project.oecdb, which this version no longer reads. The JSON files from before the conversion are in {}.	{} säilyttää projektinsa tiedostossa project.oecdb, jota tämä versio ei enää lue. Muunnosta edeltävät JSON-tiedostot ovat kansiossa {}.
 {} holds no library items (no folder library)	{} ei sisällä kirjastokohteita (library-kansiota ei ole)
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} sisältää kohteen {} aiemman sisällön, jonka keskeytynyt lähetys säilytti: vertaa niitä ja poista sitten tiedosto
 {} in all	{} yhteensä
 {} is a built-in function definition	{} on sisäinen toimintomäärittely
 {} is a built-in property	{} on sisäinen ominaisuus
@@ -3943,6 +3952,7 @@ yellow	keltainen
 {}: the further designation {} is not a reference designation	{}: lisätunnus {} ei ole viitetunnus
 {}: the further designation {} is the tag of another device	{}: lisätunnus {} on toisen laitteen tunnus
 {}: the generator junction box {} of PV array {} does not exist	{0}: aurinkopaneelikentän {2} generaattorin liitäntäkoteloa {1} ei ole
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historia ei osoita, että projektin tila on tehty pääkirjaston tilasta ({}). Lähetys korvaa sen tilan kaikilta
 {}: the labels of the two symbols differ	{}: kahden symbolin tunnisteet eroavat
 {}: the level of the room no longer exists	{}: tilan kerrosta ei enää ole
 {}: the lightning protection has no earth electrode	{}: ukkossuojauksella ei ole maadoituselektrodia

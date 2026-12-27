@@ -971,6 +971,7 @@ Each example builds on the one before and shows more of the features.	Hvert ekse
 Each point-to-point connection can belong to a harness	Hver punkt-til-punkt-forbindelse kan høre til et ledningsnet
 Each request can still be taken back with one undo or Restore	Hver anmodning kan stadig tages tilbage med én fortrydelse eller Gendan
 Earlier in the order of the pages	Tidligere i sidernes rækkefølge
+Earlier state of the target	Tidligere tilstand af målet
 Earth electrodes	Jordelektroder
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	En bygnings jordelektroder (fundament- og ringjord, jordspyd klikket ind i situationsplanen) og dens lynbeskyttelse med fangstængerne klikket på tagene
 Earth fault	Jordslutning
@@ -4017,14 +4018,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Rør- / slangeliste
 🔎 Data portal	🔎 Dataportal
 🗄 Parts database	🗄 Artikeldatabase
-Earlier state of the target	Tidligere tilstand af målet
-Library items of the master library could not be put back: their former contents are in {}	Elementer i masterbiblioteket kunne ikke sættes tilbage: deres tidligere indhold er i {}
-Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Intet kan sendes: masterbiblioteket kan ikke læses helt, og det, der mangler, kan være en nyere tilstand ({})
-Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Intet kan sendes: masterbiblioteket {} har et ældre filformat, og ældre programmer, der stadig læser det, ville læse elementerne forkert. Åbn og gem det først med denne version
-Nothing can be sent: the master library {} was written by a newer version	Intet kan sendes: masterbiblioteket {} er skrevet af en nyere version
-The missing history of {} library items was added to the master library	Den manglende historik for {} bibliotekselementer blev føjet til masterbiblioteket
-another sender took over the lock	en anden afsender overtog låsen
-{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} indeholder det tidligere indhold af {}, gemt af en afbrudt afsendelse: sammenlign dem, og fjern derefter filen
-{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historikken viser ikke, at projektets tilstand er lavet ud fra den i masterbiblioteket ({}). Afsendelsen overskriver den tilstand for alle
-It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Det vides ikke, om {} blev sendt: mappen svarer ikke ({}). Næste afsendelse viser det
-Sending stopped and the master library was changed: {} cannot be written ({})	Afsendelsen stoppede, og masterbiblioteket blev ændret: {} kan ikke skrives ({})

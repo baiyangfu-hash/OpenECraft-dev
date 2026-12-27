@@ -947,6 +947,7 @@ Each example builds on the one before and shows more of the features.	各サン�
 Each point-to-point connection can belong to a harness	各ポイントツーポイント接続は 1 つのハーネスに属することができます
 Each request can still be taken back with one undo or Restore	各リクエストは、1 回の元に戻すまたは「復元」で取り消せます
 Earlier in the order of the pages	ページの順序で前へ
+Earlier state of the target	ターゲットの以前の状態
 Earth electrodes	接地極
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	建物の接地極 (基礎接地極と環状接地極、配置図でクリックして置く接地棒) と、屋根の上にクリックして置く突針を含む雷保護
 Earth fault	地絡
@@ -3896,14 +3897,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
-Earlier state of the target	ターゲットの以前の状態
-Library items of the master library could not be put back: their former contents are in {}	マスターライブラリの項目を元に戻せませんでした。以前の内容は {} にあります
-Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	何も送信できません。マスターライブラリの全体を読み取れず、不足部分がより新しい状態である可能性があります ({})
-Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	何も送信できません。マスターライブラリ {} は古いファイル形式で、それを読み取る古いプログラムは項目を正しく読み取れません。先にこのバージョンで開いて保存してください
-Nothing can be sent: the master library {} was written by a newer version	何も送信できません。マスターライブラリ {} は新しいバージョンで書き込まれています
-The missing history of {} library items was added to the master library	{} 個のライブラリ項目の不足している履歴をマスターライブラリに追加しました
-another sender took over the lock	別の送信者がロックを取得しました
-{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} には、中断された送信が保存した {} の以前の内容があります。比較してから削除してください
-{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: プロジェクトの状態がマスターライブラリの状態 ({}) から作成されたことを履歴が示していません。送信するとすべてのユーザーのその状態が上書きされます
-It is not known whether {} was sent: the folder does not answer ({}). The next send tells	{} が送信されたかどうかは不明です。フォルダーが応答しません ({})。次の送信で確認できます
-Sending stopped and the master library was changed: {} cannot be written ({})	送信が停止し、マスターライブラリが変更されました。{} に書き込めません ({})

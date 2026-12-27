@@ -1296,6 +1296,7 @@ Each point-to-point connection can belong to a harness	Jokainen pisteestä piste
 Each request can still be taken back with one undo or Restore	Jokaisen pyynnön voi edelleen perua yhdellä kumoamisella tai Palauta-toiminnolla
 Each side names only what a wire connects to the terminal there (device and connection point, cable and core) instead of every device of its potential	Kumpikin puoli ilmoittaa vain sen, minkä johdin kytkee riviliittimeen (laite ja liitäntäpiste, kaapeli ja johdin) kaikkien saman potentiaalin laitteiden sijaan
 Earlier in the order of the pages	Aiemmaksi sivujen järjestyksessä
+Earlier state of the target	Kohteen aiempi tila
 Earth electrodes	Maadoituselektrodit
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Rakennuksen maadoituselektrodit (perustus- ja rengasmaadoitus, asemapiirrokseen napsautetut maadoitussauvat) ja sen ukkossuojaus katoille napsautettuine ukkosenjohdatintankoineen
 Earth fault	Maasulku
@@ -5142,14 +5143,3 @@ x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Putki- / putkistoluettelo
 🔎 Data portal	🔎 Dataportaali
 🗄 Parts database	🗄 Osatietokanta
-Earlier state of the target	Kohteen aiempi tila
-Library items of the master library could not be put back: their former contents are in {}	Pääkirjaston kohteita ei voitu palauttaa: niiden aiempi sisältö on tiedostoissa {}
-Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Mitään ei voi lähettää: pääkirjastoa ei voi lukea kokonaan, ja puuttuva osa voi olla uudempi tila ({})
-Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Mitään ei voi lähettää: pääkirjastolla {} on vanhempi tiedostomuoto, ja sitä yhä lukevat vanhemmat ohjelmat lukisivat kohteet väärin. Avaa ja tallenna se ensin tällä versiolla
-Nothing can be sent: the master library {} was written by a newer version	Mitään ei voi lähettää: pääkirjaston {} on kirjoittanut uudempi versio
-The missing history of {} library items was added to the master library	{} kirjastokohteen puuttuva historia lisättiin pääkirjastoon
-another sender took over the lock	toinen lähettäjä otti lukon haltuunsa
-{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} sisältää kohteen {} aiemman sisällön, jonka keskeytynyt lähetys säilytti: vertaa niitä ja poista sitten tiedosto
-{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historia ei osoita, että projektin tila on tehty pääkirjaston tilasta ({}). Lähetys korvaa sen tilan kaikilta
-It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Ei tiedetä, lähetettiinkö {}: kansio ei vastaa ({}). Seuraava lähetys kertoo sen
-Sending stopped and the master library was changed: {} cannot be written ({})	Lähetys keskeytyi ja pääkirjasto muuttui: kohdetta {} ei voi kirjoittaa ({})

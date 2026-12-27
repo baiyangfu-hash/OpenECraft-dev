@@ -971,6 +971,7 @@ Each example builds on the one before and shows more of the features.	Fiecare ex
 Each point-to-point connection can belong to a harness	Fiecare conexiune punct la punct poate aparține unui cablaj
 Each request can still be taken back with one undo or Restore	Fiecare cerere poate fi în continuare anulată cu o singură anulare sau cu Restaurare
 Earlier in the order of the pages	Mai devreme în ordinea paginilor
+Earlier state of the target	Stare anterioară a destinației
 Earth electrodes	Prize de pământ
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Prizele de pământ ale unei clădiri (de fundație și inelare, electrozi verticali plasați cu clic în planul de situație) și protecția ei contra trăsnetului cu tijele de captare plasate cu clic pe acoperișuri
 Earth fault	Punere la pământ
@@ -4016,14 +4017,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Listă de tuburi / conducte
 🔎 Data portal	🔎 Portal de date
 🗄 Parts database	🗄 Bază de date de articole
-Earlier state of the target	Stare anterioară a destinației
-Library items of the master library could not be put back: their former contents are in {}	Elemente ale bibliotecii principale nu au putut fi puse la loc: conținutul lor anterior este în {}
-Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Nu se poate trimite nimic: biblioteca principală nu poate fi citită în întregime, iar ce lipsește ar putea fi o stare mai nouă ({})
-Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Nu se poate trimite nimic: biblioteca principală {} are un format de fișier mai vechi, iar programele mai vechi care încă o citesc ar citi greșit elementele. Deschideți-o și salvați-o întâi cu această versiune
-Nothing can be sent: the master library {} was written by a newer version	Nu se poate trimite nimic: biblioteca principală {} a fost scrisă de o versiune mai nouă
-The missing history of {} library items was added to the master library	Istoricul lipsă al {} elemente de bibliotecă a fost adăugat în biblioteca principală
-another sender took over the lock	alt expeditor a preluat blocarea
-{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} conține conținutul anterior al {}, păstrat de o trimitere întreruptă: comparați-le, apoi eliminați fișierul
-{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: istoricul nu arată că starea proiectului provine din cea a bibliotecii principale ({}). Trimiterea suprascrie acea stare pentru toți
-It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Nu se știe dacă {} a fost trimis: dosarul nu răspunde ({}). Următoarea trimitere o va arăta
-Sending stopped and the master library was changed: {} cannot be written ({})	Trimiterea s-a oprit și biblioteca principală a fost modificată: {} nu poate fi scris ({})

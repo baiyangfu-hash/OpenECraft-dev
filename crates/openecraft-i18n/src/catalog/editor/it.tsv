@@ -971,6 +971,7 @@ Each example builds on the one before and shows more of the features.	Ogni esemp
 Each point-to-point connection can belong to a harness	Ogni collegamento punto-punto può appartenere a un cablaggio
 Each request can still be taken back with one undo or Restore	Ogni richiesta si può comunque annullare con un solo annullamento o con Ripristina
 Earlier in the order of the pages	Prima nell'ordine delle pagine
+Earlier state of the target	Stato precedente della destinazione
 Earth electrodes	Dispersori
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Dispersori di un edificio (di fondazione e ad anello, picchetti posizionati con un clic nella planimetria) e la sua protezione contro i fulmini con le aste di captazione posizionate con un clic sui tetti
 Earth fault	Guasto a terra
@@ -4017,14 +4018,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista tubi / tubazioni
 🔎 Data portal	🔎 Data Portal
 🗄 Parts database	🗄 Database articoli
-Earlier state of the target	Stato precedente della destinazione
-Library items of the master library could not be put back: their former contents are in {}	Non è stato possibile ripristinare elementi della libreria master: i loro contenuti precedenti sono in {}
-Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Non si può inviare nulla: la libreria master non è leggibile per intero e ciò che manca potrebbe essere uno stato più recente ({})
-Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Non si può inviare nulla: la libreria master {} ha un formato di file meno recente e i programmi meno recenti che ancora la leggono leggerebbero male gli elementi. Apritela e salvatela prima con questa versione
-Nothing can be sent: the master library {} was written by a newer version	Non si può inviare nulla: la libreria master {} è stata scritta da una versione più recente
-The missing history of {} library items was added to the master library	La cronologia mancante di {} elementi di libreria è stata aggiunta alla libreria master
-another sender took over the lock	un altro mittente ha preso il blocco
-{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} contiene il contenuto precedente di {}, conservato da un invio interrotto: confrontateli, poi rimuovete il file
-{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: la cronologia non mostra che lo stato del progetto derivi da quello della libreria master ({}). L'invio sovrascrive quello stato per tutti
-It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Non si sa se {} sia stato inviato: la cartella non risponde ({}). Lo dirà il prossimo invio
-Sending stopped and the master library was changed: {} cannot be written ({})	L'invio si è interrotto e la libreria master è stata modificata: impossibile scrivere {} ({})

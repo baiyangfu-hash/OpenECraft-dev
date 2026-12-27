@@ -985,6 +985,7 @@ Inverter DC/AC	インバーター DC/AC
 Inverter, DC/DC converter, charge controller	インバーター、DC/DC コンバーター、充電コントローラー
 Is UTF-16: save the file as UTF-8	UTF-16 です: ファイルを UTF-8 で保存してください
 Isolating and switching devices in the right places	断路器と開閉器の位置が正しい
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	{} が送信されたかどうかは不明です。フォルダーが応答しません ({})。次の送信で確認できます
 Item	アイテム
 Item ID	アイテム ID
 Items from standards further down the list	リストの下位の規格からの項目
@@ -1044,6 +1045,7 @@ Letters (A, B, C)	文字 (A、B、C)
 Letters before IEC 81346: -K1 relay and contactor, -H1 signal lamp, -V1 diode, -Y1 solenoid valve	IEC 81346 以前の文字: -K1 リレーと電磁接触器、-H1 表示灯、-V1 ダイオード、-Y1 電磁弁
 Level sensor	レベルセンサー
 Level switch	レベルスイッチ
+Library items of the master library could not be put back: their former contents are in {}	マスターライブラリの項目を元に戻せませんでした。以前の内容は {} にあります
 Lifecycle state	ライフサイクル状態
 Light source	光源
 Lighting of the rooms (illuminance)	部屋の照明(照度)
@@ -1334,6 +1336,9 @@ Not redone: another program or user changed {} since the undo	やり直せませ
 Not redone: {} changed {} since the undo	やり直せません: {} が元に戻した後に {} を変更しました
 Not undone: another program or user changed {} since this step	元に戻せません: 別のプログラムまたはユーザーがこの手順の後に {} を変更しました
 Not undone: {} changed {} since this step	元に戻せません: {} がこの手順の後に {} を変更しました
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	何も送信できません。マスターライブラリの全体を読み取れず、不足部分がより新しい状態である可能性があります ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	何も送信できません。マスターライブラリ {} は古いファイル形式で、それを読み取る古いプログラムは項目を正しく読み取れません。先にこのバージョンで開いて保存してください
+Nothing can be sent: the master library {} was written by a newer version	何も送信できません。マスターライブラリ {} は新しいバージョンで書き込まれています
 Nothing required	必要値なし
 Nothing was sent: another program changed {} in the master library meanwhile. Try again	何も送信されませんでした: その間に別のプログラムがマスターライブラリの {} を変更しました。もう一度実行してください
 Nothing was sent: {} cannot be written ({})	何も送信されませんでした: {} に書き込めません ({})
@@ -1929,6 +1934,7 @@ Selector switch SA (GB)	セレクタースイッチ SA (GB)
 Selector switch SA (GOST)	セレクタースイッチ SA (GOST)
 Semiconductor components	半導体部品
 Semiconductor contactor 3-pole	半導体接触器 3 極
+Sending stopped and the master library was changed: {} cannot be written ({})	送信が停止し、マスターライブラリが変更されました。{} に書き込めません ({})
 Sensing distance	検出距離
 Sensing principle	検出方式
 Sensor and measurement	センサーと計測
@@ -2252,6 +2258,7 @@ The middle of the device would not be on the rail	機器の中心がレール上
 The middle of the furniture has to lie in the floor plan of {}	家具の中心は {} の平面図内にある必要があります
 The middle of the item would not be on its support	部品の中心が取り付け先の上になりません
 The middle of the task area has to lie in the floor plan of {}	作業領域の中心は {} の平面図内にある必要があります
+The missing history of {} library items was added to the master library	{} 個のライブラリ項目の不足している履歴をマスターライブラリに追加しました
 The next free id is already in use	次の空き ID はすでに使用されています
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	リビジョン番号用に選択された番号体系はプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	種類 {} の番号体系は規格 {} からのもので、リストで {} より下にあります
@@ -2571,6 +2578,7 @@ accepted	受理
 added	追加
 and {} more parts	ほか {} 個の部品
 and {} more task areas	ほか {} 個の作業領域
+another sender took over the lock	別の送信者がロックを取得しました
 auto: {} (cable {})	自動: {} (ケーブル {})
 auto: {} (connection class {})	自動: {} (接続クラス {})
 auto: {} (potential {})	自動: {} (電位 {})
@@ -2720,6 +2728,7 @@ yellow	黄
 {} has nothing to manufacture	{} には製造するものがありません
 {} has three phases: it needs a three-phase protective device	{} は三相です：三相の保護機器が必要です
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} にはマージの競合の両方の版が含まれています。git で競合を解決してから、プロジェクトを開き直してください
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} には、中断された送信が保存した {} の以前の内容があります。比較してから削除してください
 {} is a built-in function definition	{} は組み込みの機能定義です
 {} is a built-in property	{} は組み込みのプロパティです
 {} is a built-in scheme	{} は組み込みのスキームです
@@ -2961,6 +2970,7 @@ yellow	黄
 {}: the further designation {} is not a reference designation	{}: 追加の指定 {} は参照指定ではありません
 {}: the further designation {} is the tag of another device	{}: 追加の指定 {} は別のデバイスのタグです
 {}: the generator junction box {} of PV array {} does not exist	{0}：PVアレイ {2} の接続箱 {1} は存在しません
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: プロジェクトの状態がマスターライブラリの状態 ({}) から作成されたことを履歴が示していません。送信するとすべてのユーザーのその状態が上書きされます
 {}: the labels of the two symbols differ	{}: 2 つのシンボルのラベルが異なります
 {}: the lightning protection has no earth electrode	{}：雷保護に接地極がありません
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}：雷保護には沿うべき壁がありません。建物に部屋も屋根もありません

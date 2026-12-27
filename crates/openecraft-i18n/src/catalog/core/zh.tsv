@@ -980,6 +980,7 @@ Inverter DC/AC	逆变器 DC/AC
 Inverter, DC/DC converter, charge controller	逆变器、DC/DC 变换器、充电控制器
 Is UTF-16: save the file as UTF-8	是 UTF-16：请将文件保存为 UTF-8
 Isolating and switching devices in the right places	隔离和开关装置位置正确
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	无法确定 {} 是否已发送：文件夹没有响应 ({})。下次发送时会显示
 Item	元素
 Item ID	物料 ID
 Items from standards further down the list	来自列表中靠后标准的项
@@ -1027,6 +1028,7 @@ Letters (A, B, C)	字母（A、B、C）
 Letters before IEC 81346: -K1 relay and contactor, -H1 signal lamp, -V1 diode, -Y1 solenoid valve	IEC 81346 之前的字母：-K1 继电器和接触器、-H1 信号灯、-V1 二极管、-Y1 电磁阀
 Level sensor	液位传感器
 Level switch	液位开关
+Library items of the master library could not be put back: their former contents are in {}	无法还原主库的条目：其先前的内容在 {}
 Lifecycle state	生命周期状态
 Light source	光源
 Lighting of the rooms (illuminance)	房间照明（照度）
@@ -1312,6 +1314,9 @@ Not redone: another program or user changed {} since the undo	未重做：其他
 Not redone: {} changed {} since the undo	未重做：{} 在撤销之后更改了 {}
 Not undone: another program or user changed {} since this step	未撤销：其他程序或用户在此步骤之后更改了 {}
 Not undone: {} changed {} since this step	未撤销：{} 在此步骤之后更改了 {}
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	无法发送任何内容：主库无法完整读取，缺少的部分可能是较新的状态 ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	无法发送任何内容：主库 {} 的文件格式较旧，仍在读取它的旧程序会错误地读取条目。请先用此版本打开并保存
+Nothing can be sent: the master library {} was written by a newer version	无法发送任何内容：主库 {} 由较新的版本写入
 Nothing required	无要求
 Nothing was sent: another program changed {} in the master library meanwhile. Try again	未发送任何内容：其间另一个程序更改了主库中的 {}。请重试
 Nothing was sent: {} cannot be written ({})	未发送任何内容：无法写入 {} ({})
@@ -1904,6 +1909,7 @@ Selector switch SA (GB)	选择开关 SA (GB)
 Selector switch SA (GOST)	选择开关 SA (GOST)
 Semiconductor components	半导体元件
 Semiconductor contactor 3-pole	半导体接触器，3 极
+Sending stopped and the master library was changed: {} cannot be written ({})	发送已停止，且主库已被更改：无法写入 {} ({})
 Sensing distance	感应距离
 Sensing principle	检测原理
 Sensor and measurement	传感与测量
@@ -2226,6 +2232,7 @@ The middle of the device would not be on the rail	设备的中心将不在导轨
 The middle of the furniture has to lie in the floor plan of {}	家具的中心必须位于 {} 的平面图内
 The middle of the item would not be on its support	元件的中心将不在其支承上
 The middle of the task area has to lie in the floor plan of {}	任务区的中心必须位于 {} 的平面图内
+The missing history of {} library items was added to the master library	已将 {} 个库条目缺少的历史添加到主库
 The next free id is already in use	下一个空闲 ID 已被占用
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	为修订索引选择的编号方案已不在项目的任何标准中，不再适用：请选择其他方案或恢复其文件
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	类型 {} 的编号方案来自标准 {}，在列表中位于 {} 之后
@@ -2542,6 +2549,7 @@ accepted	已接受
 added	已添加
 and {} more parts	以及另外 {} 个部件
 and {} more task areas	以及另外 {} 个任务区
+another sender took over the lock	其他发送者已接管锁定
 auto: {} (cable {})	自动：{}（电缆 {}）
 auto: {} (connection class {})	自动：{}（连接类别 {}）
 auto: {} (potential {})	自动：{}（电位 {}）
@@ -2691,6 +2699,7 @@ yellow	黄色
 {} has nothing to manufacture	{} 没有要制造的内容
 {} has three phases: it needs a three-phase protective device	{} 为三相：需要三相保护设备
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} 包含合并冲突的两个版本：请在 git 中解决冲突，然后重新打开项目
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} 包含 {} 的先前内容，由中断的发送保留：请比较后删除该文件
 {} is a built-in function definition	{} 是内置功能定义
 {} is a built-in property	{} 是内置属性
 {} is a built-in scheme	{} 是内置方案
@@ -2932,6 +2941,7 @@ yellow	黄色
 {}: the further designation {} is not a reference designation	{}：其他代号 {} 不是参照代号
 {}: the further designation {} is the tag of another device	{}：其他代号 {} 是另一设备的标识符
 {}: the generator junction box {} of PV array {} does not exist	{0}：光伏阵列 {2} 的光伏汇流箱 {1} 不存在
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}：历史未显示项目的状态是由主库中的状态 ({}) 生成的。发送会为所有人覆盖该状态
 {}: the labels of the two symbols differ	{}: 两个符号的标签不同
 {}: the lightning protection has no earth electrode	{}：防雷没有接地极
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}：防雷没有可沿着敷设的墙：建筑物没有房间或屋顶
