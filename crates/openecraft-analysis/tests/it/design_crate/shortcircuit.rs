@@ -1,6 +1,7 @@
 use openecraft_core::shortcircuit::*;
 // uses of the module
 use openecraft_core::electrical::{circuits, Circuit};
+use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::model::*;
 use openecraft_core::netlist::{Connection, Netlist};
 use openecraft_core::parts::FnKind;

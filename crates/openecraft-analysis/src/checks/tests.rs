@@ -608,7 +608,6 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "grid_operator" => openecraft_core::grid::problems(prj),
         "routing_3d" => check_routing(&an.routing),
         "harnesses" => check_harnesses(prj, an),
-        "motor_rotation" => check_motor_rotation(prj, &an.netlist),
         "moved_lines" => check_moved_lines(prj),
         "interruption_points" => classes::interruption_points(prj),
         "device_boxes" => classes::device_boxes(prj),

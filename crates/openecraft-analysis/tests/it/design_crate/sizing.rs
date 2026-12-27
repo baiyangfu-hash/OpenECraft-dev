@@ -1,6 +1,7 @@
 use openecraft_core::sizing::*;
 // uses of the module
 use openecraft_core::model::*;
+use openecraft_core::issue::Severity;
 use openecraft_core::units::{check_rating, parse_current, parse_voltage};
 use openecraft_core::netlist::Netlist;
 use openecraft_core::parts::{FnKind, Part};
