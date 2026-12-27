@@ -1,11 +1,11 @@
 use super::*;
-use crate::session::folding::{gated, lines, manifest, names, open, rarely, rename_page, threads, Gated};
+use crate::session::folding::{gated, lines, manifest, names, open, rarely, rename_page, root, threads, Gated};
 use openecraft_core::engine::{Origin, PropRef, Value};
 use openecraft_core::fsys::MemoryFs;
 use openecraft_core::sample::demo_project;
 
 fn target() -> PathBuf {
-    PathBuf::from("/projects/copy/copy.oecproj")
+    root().join("copy").join("copy.oecproj")
 }
 
 fn load(fs: &Fs, manifest: &Path) -> Project {
@@ -214,7 +214,7 @@ fn the_project_moves_once_the_edit_is_over_and_closing_waits() {
     // Closed while it is written.
     let mut s = open(files.clone());
     s.replace_in(Some(gated.clone()), load(&files, &target()), Some(target().display().to_string()), None);
-    let last = PathBuf::from("/projects/last/last.oecproj");
+    let last = root().join("last").join("last.oecproj");
     assert!(s.save_as_beside(last.to_str().unwrap()));
     rename_page(&mut s, 1, "Second");
     drop(s);
@@ -225,22 +225,23 @@ fn the_project_moves_once_the_edit_is_over_and_closing_waits() {
 fn a_save_as_is_left_to_the_caller_where_it_cannot_run_beside_the_window() {
     let (_, mut s) = gated();
     rarely(&mut s);
-    assert!(!s.save_as_beside("/projects/copy/copy.oec") && !s.save_as_beside(manifest().to_str().unwrap()), "a file, its own folder");
+    assert!(!s.save_as_beside(root().join("copy.oec").to_str().unwrap()) && !s.save_as_beside(manifest().to_str().unwrap()), "a file, its own folder");
     s.set_runner(None);
     assert!(!save_as(&mut s), "no runner");
-    assert!(!s.save_file_beside("/projects/copy.oec", Box::new(|_, _, _| panic!("not written"))));
+    assert!(!s.save_file_beside(root().join("copy.oec").to_str().unwrap(), Box::new(|_, _, _| panic!("not written"))));
 }
 
 #[test]
 fn a_save_as_into_a_folder_with_other_files_tells_why_not() {
     let (gated, mut s) = gated();
     rarely(&mut s);
-    gated.fs.create_dir_all(Path::new("/projects/full")).unwrap();
-    gated.fs.write(Path::new("/projects/full/other.txt"), b"x").unwrap();
-    assert!(s.save_as_beside("/projects/full/full.oecproj"));
+    let full = root().join("full");
+    gated.fs.create_dir_all(&full).unwrap();
+    gated.fs.write(&full.join("other.txt"), b"x").unwrap();
+    assert!(s.save_as_beside(full.join("full.oecproj").to_str().unwrap()));
     s.finish_save_as();
     assert!(matches!(s.take_saved_as(), Some(Err(_))) && s.file_name.as_deref() == manifest().to_str());
-    assert_eq!(files(&*gated.fs, Path::new("/projects/full")), [Path::new("/projects/full/other.txt")]);
+    assert_eq!(files(&*gated.fs, &full), [full.join("other.txt")]);
 }
 
 #[test]
@@ -393,32 +394,33 @@ fn in_file(gated: &Gated, path: &str) -> Project {
 
 #[test]
 fn a_file_is_written_beside_the_window_and_the_edits_since_stay_unsaved() {
-    const FILE: &str = "/projects/plant.oec";
+    let file = root().join("plant.oec").display().to_string();
+    let file = file.as_str();
     let (gated, mut s) = gated();
     rarely(&mut s);
     let id = s.prj.info.id.clone();
     rename_page(&mut s, 0, "First");
     s.fold_now();
     gated.set(|g| g.pass = Some(0));
-    assert!(s.save_file_beside(FILE, write_to(&gated)) && gated.stopped(&s));
+    assert!(s.save_file_beside(file, write_to(&gated)) && gated.stopped(&s));
     rename_page(&mut s, 1, "Second");
     s.commit(true);
     gated.open();
     s.finish_save_as();
-    assert_eq!((s.take_saved_as(), s.file_name.as_deref(), s.dirty()), (Some(Ok(FILE.into())), Some(FILE), true));
+    assert_eq!((s.take_saved_as(), s.file_name.as_deref(), s.dirty()), (Some(Ok(file.into())), Some(file), true));
     assert!(s.journal.is_none() && s.prj.info.id != id, "a project of its own");
-    assert_eq!((names(&in_file(&gated, FILE)), &in_file(&gated, FILE).info.id), (["First", demo_project().pages[1].name.as_str()], &s.prj.info.id));
+    assert_eq!((names(&in_file(&gated, file)), &in_file(&gated, file).info.id), (["First", demo_project().pages[1].name.as_str()], &s.prj.info.id));
     assert_eq!(names(&load(&gated.fs, &manifest())), ["First", "Second"]);
     // Save: the same file, and the state it has is known.
     let of_the_file = s.prj.info.id.clone();
     gated.set(|g| g.pass = Some(0));
-    assert!(s.save_file_beside(FILE, write_to(&gated)) && gated.stopped(&s));
+    assert!(s.save_file_beside(file, write_to(&gated)) && gated.stopped(&s));
     rename_page(&mut s, 0, "Third");
     s.commit(true);
     gated.open();
     s.finish_save_as();
-    assert_eq!((s.take_saved_as(), s.dirty(), &s.prj.info.id), (Some(Ok(FILE.into())), true, &of_the_file));
-    assert_eq!(names(&in_file(&gated, FILE)), ["First", "Second"]);
+    assert_eq!((s.take_saved_as(), s.dirty(), &s.prj.info.id), (Some(Ok(file.into())), true, &of_the_file));
+    assert_eq!(names(&in_file(&gated, file)), ["First", "Second"]);
     s.undo();
     s.commit(true);
     assert!(!s.dirty(), "as the file has it");
@@ -456,24 +458,25 @@ fn a_split_project_whose_save_ended_with_an_error_is_saved_the_next_time() {
 
 #[test]
 fn a_file_that_cannot_be_written_stays_as_it_was_at_every_change() {
-    const FILE: &str = "/projects/plant.oec";
+    let file = root().join("plant.oec").display().to_string();
+    let file = file.as_str();
     for changes in 0..2 {
         let (gated, _) = gated();
-        let mut s = Session::new(demo_project(), Some(FILE.into()));
+        let mut s = Session::new(demo_project(), Some(file.into()));
         s.set_runner(Some(threads()));
-        gated.fs.write(Path::new(FILE), demo_project().checked_json().unwrap().as_bytes()).unwrap();
+        gated.fs.write(Path::new(file), demo_project().checked_json().unwrap().as_bytes()).unwrap();
         rename_page(&mut s, 0, "First");
         gated.set(|g| g.pass = Some(changes));
-        assert!(s.save_file_beside(FILE, write_to(&gated)) && gated.stopped(&s));
+        assert!(s.save_file_beside(file, write_to(&gated)) && gated.stopped(&s));
         gated.set(|g| (g.full, g.pass) = (true, None));
         s.finish_save_as();
-        assert!(matches!(s.take_saved_as(), Some(Err(_))) && s.dirty() && s.file_name.as_deref() == Some(FILE));
-        assert_eq!(names(&in_file(&gated, FILE)), names(&demo_project()));
+        assert!(matches!(s.take_saved_as(), Some(Err(_))) && s.dirty() && s.file_name.as_deref() == Some(file));
+        assert_eq!(names(&in_file(&gated, file)), names(&demo_project()));
         gated.set(|g| g.full = false);
-        assert!(s.save_file_beside(FILE, write_to(&gated)));
+        assert!(s.save_file_beside(file, write_to(&gated)));
         s.finish_save_as();
         assert!(matches!(s.take_saved_as(), Some(Ok(_))) && !s.dirty());
-        assert_eq!(in_file(&gated, FILE).pages[0].name, "First");
+        assert_eq!(in_file(&gated, file).pages[0].name, "First");
     }
 }
 

@@ -108,6 +108,14 @@ impl Gated {
     }
 }
 
+impl Drop for Gated {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            assert!(!root().exists(), "a test in memory wrote to the disk: {}", root().display());
+        }
+    }
+}
+
 impl FileSystem for Gated {
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
         // Poisoned by one of the tests.
@@ -188,8 +196,14 @@ pub(in crate::session) fn threads() -> Runner {
     Runner::new(|work| drop(std::thread::spawn(work)), || {})
 }
 
+/// Where the projects of the tests in memory lie. A session that takes the computer's disk by mistake writes below the
+/// temporary folder, and the test that ends next fails ([`Gated`]).
+pub(in crate::session) fn root() -> PathBuf {
+    std::env::temp_dir().join(format!("openecraft-in-memory-{}", std::process::id()))
+}
+
 pub(in crate::session) fn manifest() -> PathBuf {
-    PathBuf::from("/projects/plant/plant.oecproj")
+    root().join("plant").join("plant.oecproj")
 }
 
 fn read(fs: &Fs) -> Project {

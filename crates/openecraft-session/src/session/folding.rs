@@ -464,7 +464,7 @@ impl Session {
 }
 
 #[cfg(test)]
-pub(super) use tests::{gated, lines, manifest, names, open, rarely, rename_page, threads, Gate, Gated};
+pub(super) use tests::{gated, lines, manifest, names, open, rarely, rename_page, root, threads, Gate, Gated};
 
 #[cfg(test)]
 mod tests;
