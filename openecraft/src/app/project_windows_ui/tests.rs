@@ -502,3 +502,13 @@ fn each_project_is_compared_with_its_own_source() {
     assert_eq!(app.session.prj.info.name, "Third");
     assert!(app.compare_ui.source.is_none());
 }
+
+#[test]
+fn a_project_opened_beside_draws_with_the_graphics_card_from_its_first_frame() {
+    let (mut app, _ctx) = app();
+    app.editor.gpu_pages = true;
+    // In front before the next frame hands the renderer round.
+    let n = second(&mut app, "Second");
+    app.bring_to_front(n);
+    assert!(app.editor.gpu_pages);
+}
