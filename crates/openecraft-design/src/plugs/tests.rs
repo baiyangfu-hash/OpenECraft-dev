@@ -38,7 +38,7 @@ fn names(v: &[&str]) -> Vec<String> {
 fn defined_plug() -> Project {
     let mut prj = Project::default();
     prj.parts.push(housing("T.HOUSING", &["1", "2", "", "PE"], "female"));
-    define(&mut prj, "-X10", Definition { kind: Some(PlugKind::Coupling), function_text: Some("Sensor".into()), ..Default::default() }).unwrap();
+    define(&mut prj, "-X10", Definition { kind: Some(PlugKind::Coupling), text: Some("Sensor".into()), ..Default::default() }).unwrap();
     parts::add_to_device(&mut prj, &db(), "-X10", "T.HOUSING", 1);
     assert_eq!(add_part_pins(&mut prj, "-X10"), Ok(4));
     set_contacts(&mut prj, &db(), "-X10", &names(&["1", "2"]), &names(&["T.PIN"])).unwrap();
@@ -72,7 +72,7 @@ fn a_plug_exists_with_its_definition_alone() {
     assert_eq!(crate::properties::get(&prj, &crate::properties::Object::Device("-X10".into()), "device.function_text"), "Sensor");
     let mut renamed = prj.clone();
     crate::properties::set(&mut renamed, &crate::properties::Object::Device("-X10".into()), "device.function_text", "Valve").unwrap();
-    assert_eq!(definition(&renamed, "-X10").unwrap().function_text, "Valve");
+    assert_eq!(definition(&renamed, "-X10").unwrap().text, "Valve");
     assert!(problems(&prj).is_empty());
     // It is found again in the file, which other plugs leave as it was.
     let saved = serde_json::to_string(&prj.plugs).unwrap();
@@ -246,14 +246,14 @@ fn a_copy_is_a_plug_of_its_own_and_a_cut_pin_comes_back() {
 #[test]
 fn a_macro_brings_the_definition_with_its_placeholders_filled() {
     let mut prj = defined_plug();
-    define(&mut prj, "-X10", Definition { function_text: Some("{Text}".into()), ..Default::default() }).unwrap();
+    define(&mut prj, "-X10", Definition { text: Some("{Text}".into()), ..Default::default() }).unwrap();
     let id = place(&mut prj, "plug_f", 100.0, "-X10");
     let m = crate::macros::Macro { clip: ops::copy_with_data(&prj, 0, &BTreeSet::from([id])), ..Default::default() };
     let clip = m.resolve(&std::collections::BTreeMap::from([("Text".to_string(), "Valve".to_string())]));
     let mut other = Project::default();
     ops::paste(&mut other, 0, &clip, p(100.0, 100.0));
     let def = definition(&other, "-X10").unwrap();
-    assert_eq!((def.function_text.as_str(), def.pins.len()), ("Valve", 4));
+    assert_eq!((def.text.as_str(), def.pins.len()), ("Valve", 4));
 }
 
 #[test]

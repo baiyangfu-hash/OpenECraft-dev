@@ -170,7 +170,7 @@ fn definition_card(ui: &mut egui::Ui, st: &mut PlugsUi, def: Option<&plugs::Plug
             }
         });
         ui.label(tr("Function text"));
-        if let Some(text) = text_field(ui, ("plug_text", plug), &def.function_text, 160.0) {
+        if let Some(text) = text_field(ui, ("plug_text", plug), &def.text, 160.0) {
             command = Some(("define_plug", json!({ "plug": plug, "function_text": text })));
         }
     });

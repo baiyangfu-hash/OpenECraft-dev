@@ -407,7 +407,7 @@ pub fn pin_symbol(kind: PinKind) -> &'static str {
 pub struct Definition {
     pub kind: Option<PlugKind>,
     pub side: Option<PinKind>,
-    pub function_text: Option<String>,
+    pub text: Option<String>,
 }
 
 /// Defines `plug`, or changes its definition. A new one takes over the pins placed so far, and the
@@ -440,8 +440,8 @@ pub fn define(prj: &mut Project, plug: &str, set: Definition) -> Result<(), Stri
         let old = std::mem::replace(&mut def.side, side);
         def.pins.values_mut().filter(|k| **k == old).for_each(|k| *k = side);
     }
-    if let Some(text) = set.function_text {
-        def.function_text = text;
+    if let Some(text) = set.text {
+        def.text = text;
     }
     Ok(())
 }

@@ -2675,7 +2675,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
             Some(match key {
                 "device.tag" => tag.clone(),
                 "device.description" => dev.map(|d| d.description.clone()).unwrap_or_default(),
-                "device.function_text" => syms.first().map(|(_, s)| s.function_text.clone()).or_else(|| crate::model::plugs::definition(prj, tag).map(|d| d.function_text.clone())).unwrap_or_default(),
+                "device.function_text" => syms.first().map(|(_, s)| s.function_text.clone()).or_else(|| crate::model::plugs::definition(prj, tag).map(|d| d.text.clone())).unwrap_or_default(),
                 "device.letter" => dt.name.trim_start_matches('-').chars().take_while(|c| c.is_alphabetic()).collect(),
                 "device.structure" => dt.structure(),
                 "device.assignment" => dt.assignment.clone(),
@@ -2938,7 +2938,7 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
                 let first = device_symbols(prj, tag).first().map(|(_, s)| s.id);
                 // A plug without a placed pin has the text on its definition.
                 if let (None, Some(d)) = (first, crate::model::plugs::definition(prj, tag).is_some().then(|| prj.plugs.get_mut(tag)).flatten().and_then(|d| d.definition.as_mut())) {
-                    d.function_text = v;
+                    d.text = v;
                     return Ok(());
                 }
                 let id = first.ok_or_else(missing)?;

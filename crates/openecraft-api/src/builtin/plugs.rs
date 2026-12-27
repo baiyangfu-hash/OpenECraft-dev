@@ -236,7 +236,7 @@ fn define_plug(prj: &mut Project, a: &Args) -> Result<Value, String> {
         return Err(super::devices::unknown_part(Some(prj), n, None));
     }
     let new = plugs::definition(prj, plug).is_none();
-    plugs::define(prj, plug, plugs::Definition { kind, side, function_text: a.str("function_text").map(String::from) })?;
+    plugs::define(prj, plug, plugs::Definition { kind, side, text: a.str("function_text").map(String::from) })?;
     if let Some(n) = part.filter(|n| !prj.devices.get(plug).is_some_and(|d| d.parts.iter().any(|r| r.of_device() && r.number == **n))) {
         openecraft_core::parts::add_to_device(prj, &db, plug, n, 1);
         prj.settle_part_refs();
@@ -278,8 +278,7 @@ fn kind(k: PinKind) -> &'static str {
 }
 
 fn definition_json(d: &plugs::PlugDef) -> Value {
-    let plugs::PlugDef { kind: what, side, function_text, .. } = d;
-    json!({ "kind": what.code(), "side": if *side == PinKind::Pair { "both" } else { kind(*side) }, "function_text": function_text })
+    json!({ "kind": d.kind.code(), "side": if d.side == PinKind::Pair { "both" } else { kind(d.side) }, "function_text": d.text })
 }
 
 fn get_plug(prj: &Project, a: &Args) -> Result<Value, String> {

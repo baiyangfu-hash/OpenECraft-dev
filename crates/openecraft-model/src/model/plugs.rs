@@ -35,7 +35,8 @@ pub struct PlugDef {
     /// The side new pins are of: pins, sockets or both as one component.
     pub side: PinKind,
     #[serde(skip_serializing_if = "String::is_empty")]
-    pub function_text: String,
+    #[serde(rename = "function_text")]
+    pub text: String,
     /// The pins by designation, with what each is.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub pins: BTreeMap<String, PinKind>,
