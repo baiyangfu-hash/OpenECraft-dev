@@ -333,7 +333,7 @@ pub fn next_open(steps: &[Step], current: Option<usize>) -> Option<usize> {
 
 /// Checklist with the wiring state as CSV (machine readable, English headers).
 pub fn csv(prj: &Project, ends: &Ends, wiring: &[RoutedWire], order: Order) -> String {
-    let mut out = String::from("Enclosure;Wire no.;From;To;Colour;Cross-section;Length (mm);Strip (mm);Termination from;Termination to;Status;Note;Connected end\n");
+    let mut out = String::from("Enclosure;Wire no.;From;To;Colour;Cross-section;Length (mm);Strip (mm);Termination from;Termination to;Status;Note\n");
     for s in steps(prj, ends, wiring, None, order) {
         let w = &wiring[s.wire];
         let [a, b] = s.ends.map(|e| e.map(|e| format!("{:.0}", e.strip)).unwrap_or_default());
@@ -345,11 +345,11 @@ pub fn csv(prj: &Project, ends: &Ends, wiring: &[RoutedWire], order: Order) -> S
                 None => part,
             }
         });
-        let status = s.status.code();
-        let connected = if let Status::OneEnd(side) = s.status { side.of(w) } else { "" };
+        // With the end that is connected: `one_end (-K1:13)`.
+        let status = if let Status::OneEnd(side) = s.status { format!("{} ({})", s.status.code(), side.of(w)) } else { s.status.code().to_string() };
         let _ = writeln!(
             out,
-            "{};{};{};{};{};{};{:.0};{strip};{from_end};{to_end};{status};{};{connected}",
+            "{};{};{};{};{};{};{:.0};{strip};{from_end};{to_end};{status};{}",
             w.enclosure_names(&prj.layout),
             w.number,
             w.from,

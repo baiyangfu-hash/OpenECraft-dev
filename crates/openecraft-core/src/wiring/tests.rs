@@ -61,6 +61,8 @@ fn a_wire_at_one_end_counts_half_and_the_second_end_finishes_it() {
     let w = &an.wiring[0];
     set_state(&mut prj, w, State::End(Side::To), "").unwrap();
     assert_eq!(status(&prj, w), Status::OneEnd(Side::To));
+    let list = csv(&prj, &an.ends, &an.wiring, Order::Device);
+    assert!(list.lines().any(|l| l.ends_with(&format!(";one_end ({});", w.to))), "{list}");
     // Routed the other way round it is the same end.
     let mut turned = w.clone();
     std::mem::swap(&mut turned.from, &mut turned.to);
