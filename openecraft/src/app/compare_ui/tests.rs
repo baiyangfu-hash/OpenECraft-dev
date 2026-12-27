@@ -408,15 +408,19 @@ fn an_object_only_the_other_project_has_leads_to_no_page_by_a_scheme() {
 /// Roadmap 2.25: the pane names who deleted an object, from the history of the project folder.
 #[test]
 fn a_deleted_object_is_shown_with_who_deleted_it_once_it_is_saved() {
+    use openecraft_core::settings::{self, Levels};
     use openecraft_core::store::{layout, ProjectFolder};
     let dir = std::env::temp_dir().join(format!("openecraft-compare-deleted-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     ProjectFolder::create(&dir.join("plant"), &openecraft_core::sample::demo_project()).unwrap();
     let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
     let mut session = Session::new(Project::default(), None);
-    session.replace(ProjectFolder::open(&manifest).unwrap().load().unwrap().project, Some(manifest.display().to_string()), None);
-    session.writer.author = "Ann".into();
-    assert!(session.fold_committed() && !session.dirty());
+    // The history names the identity set when the project is opened.
+    let mut levels = Levels::default();
+    settings::set_in(&mut levels.user, settings::IDENTITY, "Ann").unwrap();
+    let plant = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    settings::with_levels(levels, || session.replace(plant, Some(manifest.display().to_string()), None));
+    assert!(!session.dirty(), "as the folder has it");
     let before = project(&session);
     let gone = before.pages[before.pages.len() - 1].id;
 
