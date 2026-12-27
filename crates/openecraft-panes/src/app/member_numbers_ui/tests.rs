@@ -99,3 +99,34 @@ fn the_marked_rows_move_together() {
     assert_eq!(strips::terminals(&session.prj, "-X1").iter().map(|t| t.id).collect::<Vec<_>>(), [ids[1], ids[3], ids[0], ids[2]]);
     assert_eq!(session.history.rev, rev + 1);
 }
+
+/// Terminals that a working section keeps are not numbered or moved with the marked ones.
+#[test]
+fn what_a_working_section_keeps_is_not_numbered_or_moved() {
+    use openecraft_core::collab::held;
+    use openecraft_core::forms::{ReportRoot, ViewDef};
+    let ctx = egui::Context::default();
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = openecraft_core::sample::demo_project();
+    for t in strips::terminals(&prj, "-X1") {
+        prj.pages[t.page].description = "Kept".into();
+    }
+    prj.forms.view_defs.push(ViewDef { name: "Kept".into(), root: ReportRoot::Page, filter: "page.description = \"Kept\"".into(), working_section: true, ..Default::default() });
+    let limit = held::take(&prj, "sub", "Kept").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+    let sections = [Arc::new(held::read_only(&prj))];
+    let mut session = Session::new(prj, None);
+    session.refresh(&plugins, false);
+    let ids: Vec<u64> = strips::terminals(&session.prj, "-X1").iter().map(|t| t.id).collect();
+    let mut st = EngineeringUi { strip: "-X1".into(), ..Default::default() };
+    st.numbering.open = true;
+    st.numbering.rule.start = 20;
+    st.numbering.marked = ids.iter().copied().collect();
+    for button in ["Assign numbers", "Marked rows to the end"] {
+        let out = crate::app::testkit::click(&ctx, tr(button), Default::default(), &mut |ui| strips_pane(&mut session, &plugins, &mut st, true, &sections, ui));
+        assert!(out.steps.is_empty(), "{button}: {:?}", out.steps);
+    }
+    let changes = openecraft_core::member_numbers::plan_terminals(&session.prj, &session.analysis.netlist, &session.analysis.connections, "-X1", &[], &st.numbering.rule).unwrap();
+    assert!(!changes.is_empty() && open_changes(&session.prj, changes.clone(), &[]).is_ok());
+    assert!(open_changes(&session.prj, changes, &sections).unwrap_err().contains("Kept"));
+}
