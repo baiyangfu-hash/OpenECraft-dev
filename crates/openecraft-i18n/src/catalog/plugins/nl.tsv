@@ -278,12 +278,12 @@ Defines a user property or changes it	Definieert een gebruikerseigenschap of wij
 Defines all identifiers in use and / or removes the definitions nobody uses	Definieert alle gebruikte aanduidingen en / of verwijdert de definities die niemand gebruikt
 Definition to start from	Uitgangsdefinitie
 Deletes a PCT loop of the pre-planning	Verwijdert een PCT-lus van de voorplanning
+Deletes a cable; its wires stay and lose cable and core	Verwijdert een kabel; de draden blijven en verliezen kabel en ader
 Deletes a configurator option	Verwijdert een configuratoroptie
 Deletes a configurator rule	Verwijdert een configuratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Verwijdert een apparaat uit het hele project: zijn functies op alle pagina's, zijn plaatsen in de kastindeling en zijn apparaatgegevens
 Deletes a fluid device group	Verwijdert een vloeistoftechnische apparaatgroep
 Deletes a motion of the simulation	Verwijdert een beweging van de simulatie
-Deletes a page	Verwijdert een pagina
 Deletes a page template of the project	Verwijdert een paginasjabloon van het project
 Deletes a plot frame of the project that no page uses	Verwijdert een plotkader van het project dat door geen enkele pagina wordt gebruikt
 Deletes a potential definition	Verwijdert een potentiaaldefinitie
@@ -822,7 +822,6 @@ Name of the scenario	Naam van het scenario
 Name of the scheme	Naam van het schema
 Name of the scheme (empty: the selected one)	Naam van het schema (leeg: het geselecteerde)
 Name of the segment	Naam van het segment
-Name of the title block	Naam van het titelblok
 Name of the title block (with page_type: empty removes the choice)	Naam van het titelblok (met page_type: leeg verwijdert de keuze)
 Name of the view definition	Naam van de weergavedefinitie
 Name of the work area	Naam van het werkgebied
@@ -1686,6 +1685,7 @@ Wires crossing without connection: none, arc, bridge or gap	Draden die elkaar kr
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Draden die te dun zijn voor hun beveiliging en de spanningsval van de kabels (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Met line 0: het aansluitpunt waar de verbinding naartoe loopt, <symbool-id>:<pinindex>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Met line 0: het aansluitpunt waar de verbinding begint, <symbool-id>:<pinindex>
+With pages for every group: one page without rows while no group has any (default false)	Met pagina's voor elke groep: één pagina zonder rijen zolang geen groep er heeft (standaard false)
 With the daylight factor of every point of the grid	Met de daglichtfactor van elk punt van het raster
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Woorden om te zoeken in de titels, namen en zoektermen (normen zoals VDE 0100-600) van de rapporten
 Working area in x, mm	Werkbereik in x, mm

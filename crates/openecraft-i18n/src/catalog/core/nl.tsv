@@ -355,6 +355,7 @@ Communication	Communicatie
 Communication and data	Communicatie en data
 Communication module	Communicatiemodule
 Compact enclosure (wall-mounted)	Compacte behuizing (wandmontage)
+Comparison schemes	Vergelijkingsschema's
 Completed	Voltooid
 Components must be UL listed or recognized (UL 508A, 29)	Componenten moeten UL-listed of UL-recognized zijn (UL 508A, 29)
 Compressed air	Perslucht
@@ -530,7 +531,6 @@ Device model {}: the symbols or the paths are missing	Apparaatmodel {}: de symbo
 Device tag {} must not contain blanks or the separators ; | , :	Apparaatcode {} mag geen spaties of de scheidingstekens ; | , : bevatten
 Device tag {} must not contain the reserved character {}	Apparaataanduiding {} mag het gereserveerde teken {} niet bevatten
 Device tag {} must start with -, =, + or #	Apparaatcode {} moet beginnen met -, =, + of #
-Device {} already exists	Apparaat {} bestaat al
 Device {} does not exist	Apparaat {} bestaat niet
 Devices and connection points	Apparaten en aansluitpunten
 Devices by structure	Apparaten op structuur
@@ -727,6 +727,7 @@ Field segment {} refers to the missing node {}	Tracésegment {} verwijst naar he
 Fieldbus	Veldbus
 File name written into the file header	Bestandsnaam die in de bestandskop wordt geschreven
 Fill level (%)	Vullingsgraad (%)
+Filled area	Gevuld vlak
 Filter fan with outlet filter	Filterventilator met uitblaasfilter
 Filter rating	Filterfijnheid
 Fire barriers and protection against thermal effects	Brandscheidingen en bescherming tegen thermische effecten
@@ -835,6 +836,7 @@ Gas flow switch NC	Gasstromingsschakelaar verbreekcontact
 Gas flow switch NO	Gasstromingsschakelaar maakcontact
 Gateway	Gateway
 Gear ratio	Overbrengingsverhouding
+Generate report blocks that are out of date again after a batch	Verouderde rapportblokken na een batch opnieuw genereren
 Generated page {} is released	Gegenereerde pagina {} is vrijgegeven
 Generic EtherCAT bus coupler	Generieke EtherCAT-buskoppelaar
 Generic PLC CPU with EtherCAT master	Generieke PLC-CPU met EtherCAT-master
@@ -974,6 +976,7 @@ Input voltage	Ingangsspanning
 Inputs from	Ingangen van
 Inrush current	Inschakelstroom
 Inside (°C)	Binnen (°C)
+Inside a square: a QR code with this content	In een vierkant: een QR-code met deze inhoud
 Inspected circuit {}	Geïnspecteerde stroomkring {}
 Inspection and test report: SELV, PELV and separation	Inspectie- en testrapport: SELV, PELV en scheiding
 Inspection and test report: data	Inspectie- en testrapport: gegevens
@@ -1839,6 +1842,7 @@ Replace needs the text to find	Vervangen heeft de te zoeken tekst nodig
 Replacement part number	Artikelnummer vervangend artikel
 Replacement table {} comes from standard {}, further down the list than {}	Vervangingstabel {} komt uit norm {}, verder omlaag in de lijst dan {}
 Replacement tables	Vervangingstabellen
+Report block {} stays out of date: {}	Rapportblok {} blijft verouderd: {}
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitie {} komt uit norm {}, verder omlaag in de lijst dan {}
 Report definitions	Rapportdefinities
 Report form	Rapportformulier
@@ -2290,6 +2294,7 @@ The first column must be Key	De eerste kolom moet Key zijn
 The first value of a variable has to be a constant	De beginwaarde van een variabele moet een constante zijn
 The folder {} already holds the project {}: a split project needs a folder of its own	De map {} bevat al het project {}: een gesplitst project heeft een eigen map nodig
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	De map {} bevat bestanden die bij geen project horen ({}): een gesplitst project heeft een eigen map nodig
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	De map {} bevat de bestanden van een Opslaan als dat niet is voltooid: maak de map leeg of kies een andere map
 The form of the report {} comes from standard {}, further down the list than {}	Het formulier van rapport {} komt uit norm {}, verder omlaag in de lijst dan {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het formulier van rapport {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The format ended with an error	Het formaat eindigde met een fout
@@ -2389,6 +2394,7 @@ The revision is already released	De revisie is al vrijgegeven
 The revision is not approved	De revisie is niet goedgekeurd
 The revision is not in review	De revisie is niet in review
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	De ruimte van de koppeling met de pompen: pompmotoren gevoed via kabelwartels in de daken van de kasten, een pomp en een tank op de vloer, kogelkranen en een manometer aan de wand, en de DN25-leidingen van het watercircuit in 3D gelegd langs een leidingtracé aan de wand.
+The scale must be greater than 0	De schaal moet groter zijn dan 0
 The scheme needs a name	Het schema heeft een naam nodig
 The separator of join stays its first argument	Het scheidingsteken van join blijft zijn eerste argument
 The slanted walls of {} rooms: they got corners at right angles	De schuine wanden van {} ruimtes: ze hebben rechte hoeken gekregen

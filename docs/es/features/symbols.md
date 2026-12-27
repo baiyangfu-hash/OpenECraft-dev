@@ -129,7 +129,9 @@ de línea, un texto dinámico y cada fila de un bloque de atributos como un text
 los puntos de conexión como bloques `OEC_PIN` con campos y los puentes como líneas de la capa
 `OEC_BRIDGE`; lo que ningún objeto de un dibujo contiene, como las condiciones, se guarda en campos
 ocultos. En un símbolo con imágenes PNG o JPEG, un diálogo pregunta si se escriben como archivos
-junto al dibujo o si el dibujo es un solo archivo con marcadores de posición.
+junto al dibujo o si el dibujo es un solo archivo con marcadores de posición. El diálogo ofrece
+también los **puntos de la cuadrícula** alrededor del símbolo, para alinear puntos de conexión en el
+programa CAD: están en la capa bloqueada `OEC_GRID` y nunca se vuelven a leer.
 *Importar…* vuelve a leer un dibujo así, también tras cambiarlo en un programa CAD, y el
 dibujo de cualquier otro programa como gráfico de un símbolo nuevo; si el símbolo abierto
 tiene objetos, el editor pregunta si se añade a él. Un dibujo puede tener hasta 5 MB y
@@ -182,7 +184,8 @@ falta no se intercambian.
 **Reemplazar los N símbolos de este tipo** en ese selector reemplaza todas las
 colocaciones de ese tipo de símbolo en el proyecto (se ignora el factor de escala),
 cada una conserva su escala, en un solo paso de deshacer (`replace_symbol_for_all`); las colocaciones en páginas
-liberadas y en páginas bloqueadas por otros usuarios permanecen como estaban.
+liberadas, en páginas bloqueadas por otros usuarios y en páginas que retiene una sección de trabajo permanecen como estaban; el
+selector dice antes cuántas retiene una sección.
 Sin seleccionar nada en las páginas, el panel **Reemplazar símbolos en bloque** (cinta
 **Datos maestros**, grupo **Símbolos**, o **Ver › Paneles**) enumera cada símbolo colocado
 en el proyecto con el número de sus colocaciones (`list_symbol_types`). Al elegir uno se

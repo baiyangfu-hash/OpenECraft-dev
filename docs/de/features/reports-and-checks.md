@@ -124,8 +124,8 @@ eines Verteilers in den Abschnitt seiner Etage); neue Seiten kommen nach der Sei
 Berichtsblock seinen Seiten gibt, stellen ihn in die Struktur. `list_report_tree` listet
 die Blöcke als Baum nach diesen Ebenen (zuerst die Funktionsebenen, `=A1` über `=A1.P2`,
 dann die Orte, in der Reihenfolge der Strukturverwaltung) mit ihren Seiten; feste Seiten
-aus einem anderen Projekt sind als `frozen` markiert, die eines Blocks, den dieses
-Projekt nicht hat, stehen auf der Ebene ihrer eigenen Struktur. `update_report_level`
+sind als `frozen` markiert, die aus einem anderen Projekt und gelöste stehen auf der Ebene
+ihrer eigenen Struktur. `update_report_level`
 erzeugt die Seiten der Blöcke auf einer Ebene und darunter neu (`--function A1`: `=A1`
 und `=A1.P2`, nicht `=A10`; `--location` grenzt sie ein, keins von beiden: das ganze
 Projekt); die anderen Blöcke behalten ihre Seiten, und feste Seiten bleiben, wie sie
@@ -135,6 +135,13 @@ gesperrte oder geschützte Seite verhindert es. Jeder Befehl ist ein Rückgängi
 Der Bereich *Auswertungsblöcke* zeigt denselben Baum, einen Block mit der Zahl seiner
 Seiten und seiner eingefrorenen, und jede Ebene hat Schaltflächen, um ihre Blöcke neu zu
 erzeugen und um sie zu löschen.
+
+**Seiten eines Auswertungsblocks**: Ein Block und seine Seiten sind über eine verborgene ID
+verbunden, daher kann ein Block umbenannt werden und ein anderer seinen alten Namen bekommen,
+ohne dass eine Seite den Block wechselt. Eingefrorene Seiten bleiben auch ohne Zeilen, und ein Projekt behält
+seine letzte Seite. *Mindestzeilen einer Gruppe* (`group_rows=`) ist für mehrere Gruppen auf
+einer Seite: Eine Gruppe, die unten auf einer Seite mit weniger Zeilen begänne, beginnt auf der
+nächsten; eine Gruppe, die länger als eine Seite ist, läuft auf den folgenden Seiten weiter.
 
 **Veraltet und eingefroren**: Ein Auswertungsblock merkt sich einen Hash der Auswertung, aus
 der seine Seiten erzeugt wurden. Hat sich die Auswertung seitdem geändert, zeigt der
@@ -148,6 +155,25 @@ veraltet ist; nur die Seitenumbrüche sind die alten. *Eingefroren*
 Sie ändern sich nicht mehr mit dem Projekt, und kein Befehl erzeugt sie neu, bis der Block
 wieder freigegeben wird. Ein Block, der dem Projekt folgt, ist nur veraltet, wenn seine
 Seiten nicht folgen können.
+`generate_report_blocks out_of_date=true` erzeugt nur die veralteten Blöcke und nennt die, die
+es auslässt, weil eine ihrer Seiten gesperrt oder geschützt ist; als letzter Schritt eines Stapels
+bringt es die Auswertungen im Rückgängig-Schritt des Stapels auf den neuesten Stand. *Seiten lösen*
+(`detach_report_pages name=`) macht die Seiten eines eingefrorenen Blocks zu eigenständigen
+Seiten, die ihren Inhalt behalten: Der Block hat keine, bis er aufgetaut und erzeugt wird.
+Die Einstellung *Veraltete Auswertungsblöcke nach einem Stapel neu erzeugen*
+(`project.regenerate_report_blocks`, anfangs aus) tut das am Ende jedes Stapels von Befehlen:
+`batch`, `run_code`, ein gespeichertes Skript und jedes Projekt von `run_script`, im
+Rückgängig-Schritt des Stapels und in der Sprache der Seiten. Im Stapel gelöschte
+Auswertungsseiten kommen zurück, und ein nie erzeugter Block bekommt seine Seiten. Ein Block
+mit einer gesperrten oder geschützten Seite bleibt veraltet und wird genannt, einmal je Grund.
+Antwortet ein Plugin auf den Stapel mit einer eigenen Änderung, werden die Blöcke danach
+erzeugt, im Rückgängig-Schritt seiner letzten Antwort. Im Editor kommen die Seiten, sobald
+die Auswertung des Projekts fertig ist; nach einer Änderung oder einem Rückgängig davor bleiben
+die Blöcke veraltet.
+Mit Seiten für jede Gruppe hat ein Bericht ohne Zeilen keine Seite,
+außer der Block behält eine (*Eine Seite ohne Zeilen, solange keine Gruppe welche hat*,
+`set_report_block name= empty_page=true`): Diese Seite behält Identität, Namen und Platz, wenn die
+erste Gruppe kommt und wenn die letzte entfällt; nur ihre Beschreibung wird jedes Mal neu geschrieben.
 
 ## Formulare
 
@@ -169,8 +195,21 @@ hinauslaufende Linien an seinen Kanten abgeschnitten, Attribute als die zu ihren
 angegebenen Platzhalter (`DRAWINGTITLE1={page.description}`), verschachtelte Blöcke
 aufgelöst, nicht geplottete Layer ausgelassen. Ein Rechteck, das niedriger als der
 Schriftfeldbereich ist, sitzt unten rechts darin; ein höheres braucht seine Höhe als
-*Höhe des Schriftfelds* des Plotrahmens (`set_frame title_height=…`). Ein
-Bildelement behält sein eigenes
+*Höhe des Schriftfelds* des Plotrahmens (`set_frame title_height=…`).
+**Schriftfelder als Zeichnungen:** *Formulare und Rahmen › Schriftfelder › Exportieren…* schreibt
+das angezeigte Schriftfeld als DXF- oder DWG-Zeichnung zum Ändern in einem CAD-Programm, und
+*Importieren…* liest sie zurück, auch mit einem eigenen, darin eingesetzten Schriftfeld
+(`title_block_to_file` und `title_block_from_file` auf der Kommandozeile). Ein Platzhalter ist ein
+Text wie `<page.description>`, ein QR-Code ein Quadrat mit dem Text `QR: <page.document>` und ein
+PNG- oder JPEG-Bild eine Datei neben der Zeichnung oder, in einer Zeichnung aus einer Datei, ein
+Kasten mit `IMAGE: logo.png`. Was kein Objekt einer Zeichnung aufnimmt, etwa Bedingungen, steht in
+verborgenen Feldern: unveränderte oder verschobene Elemente behalten es, ebenso Linien, Rechtecke
+und Flächen mit geänderter Größe. Eine Vollschraffur wird zu einer **gefüllten Fläche**, einem
+Element mit Umriss, Löchern und Farbe; Musterschraffuren werden ausgelassen und genannt. Der Export
+bietet Hilfslinien an, die nie zurückgelesen werden, auf gesperrten, nicht geplotteten Layern: den
+Seitenrahmen mit einer Liste der Platzhalter (`OEC_HELP`) und die Rasterpunkte (`OEC_GRID`). Ist ein
+Schriftfeld des Projekts angezeigt, fragt der Import, ob es ersetzt oder ein neues hinzugefügt wird.
+Ein Bildelement behält sein eigenes
 Bild
 (PNG, JPEG, z. B. das Firmenlogo, das mit der Schriftfelddatei mitwandert) oder zeigt das
 Projektlogo aus *Projekteigenschaften › Logo* (z. B. das des Kunden, in jedem

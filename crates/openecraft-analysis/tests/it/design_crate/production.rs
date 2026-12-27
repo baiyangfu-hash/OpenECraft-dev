@@ -391,7 +391,7 @@ fn an_assembly_has_no_door_to_cut_for_front_cutouts() {
     assert!(!drilling(&e, &parts).iter().any(|d| d.face == Face::Door));
     let mut prj = demo_project();
     prj.parts.extend(parts);
-    prj.layout.enclosures = vec![e];
+    prj.layout.enclosures = vec![e].into();
     let programs = openecraft_core::manufacturing::handoff::programs(&prj, 0).unwrap();
     assert!(!programs.iter().any(|p| p.face == Some(Face::Door)), "{:?}", programs.iter().map(|p| &p.name).collect::<Vec<_>>());
 }
@@ -424,7 +424,7 @@ fn the_leaves_of_a_double_door_are_drilled_apart() {
     // The NC data of a leaf: its outline and its cutouts.
     let mut prj = Project::new_default();
     prj.parts.push(lamp.clone());
-    prj.layout.enclosures = vec![e];
+    prj.layout.enclosures = vec![e].into();
     let csv = nc_csv(&prj, 0, door[1]);
     assert_eq!(csv.lines().count(), 1 + 2);
     assert!(csv.lines().skip(1).all(|l| l.contains(";Right door leaf;")) && csv.contains(";215.0;785.0;22.5;"), "{csv}");
@@ -449,7 +449,7 @@ fn a_cutout_over_the_joint_of_the_leaves_is_cut_on_each_leaf() {
     assert!(!over_edge(&o[0], 500.0) && over_edge(&o[1], 500.0));
     // The machine leaves the round one to the hand.
     let mut prj = Project::new_default();
-    prj.layout.enclosures = vec![e];
+    prj.layout.enclosures = vec![e].into();
     let m = openecraft_core::manufacturing::machines::get(&prj, openecraft_core::manufacturing::machines::DEFAULT_SHEET).unwrap();
     let plan = openecraft_core::manufacturing::strategy::plan(&prj, 0, right, &m, &Default::default());
     assert!(plan.problems.iter().any(|p| p.contains("reaches over the joint")), "{:?}", plan.problems);
@@ -488,7 +488,7 @@ fn cutouts_sit_where_the_part_has_them_and_turn_with_the_item() {
     // The NC data carry the turn and the corner radius, the DXF the outline.
     let mut prj = Project::new_default();
     prj.parts.push(part.clone());
-    prj.layout.enclosures = vec![e];
+    prj.layout.enclosures = vec![e].into();
     let csv = nc_csv(&prj, 0, Face::Door);
     assert!(csv.lines().next().unwrap().ends_with(";Angle;Radius"));
     assert!(csv.lines().any(|l| l.contains("Cutout rectangular") && l.ends_with(";30.0;3.0")), "{csv}");
@@ -739,4 +739,17 @@ fn a_ferrule_is_chosen_for_the_opening_it_goes_into() {
     set(&mut prj, 0.0, 0.0).unwrap();
     assert_eq!(end(&prj).part(), "GEN.FER-1.5-12");
     assert!(prj.layout.terminations.is_empty(), "{:?}", prj.layout.terminations);
+}
+
+#[test]
+fn the_cutout_of_a_resized_accessory_follows_its_size() {
+    let fan = |w, h| PanelItem { id: 1, kind: ItemKind::Accessory, part: "GEN.FAN-OUTLET-120".into(), face: Face::Door, x: 100.0, y: 100.0, w, h, ..Default::default() };
+    let cutout = |it: PanelItem| {
+        let found = openings(&Enclosure { items: vec![it], ..Default::default() }, &[], Face::Door);
+        assert_eq!(found.len(), 1);
+        (found[0].w, found[0].h)
+    };
+    assert_eq!(cutout(fan(204.0, 204.0)), (177.0, 177.0));
+    let (w, h) = cutout(fan(250.0, 100.0));
+    assert!((w - 177.0 * 250.0 / 204.0).abs() < 0.1 && (h - 177.0 * 100.0 / 204.0).abs() < 0.1, "{w} x {h}");
 }

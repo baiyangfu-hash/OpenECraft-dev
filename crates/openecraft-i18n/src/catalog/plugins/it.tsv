@@ -278,12 +278,12 @@ Defines a user property or changes it	Definisce una proprietà utente o la modif
 Defines all identifiers in use and / or removes the definitions nobody uses	Definisce tutti gli identificatori in uso e / o rimuove le definizioni non utilizzate
 Definition to start from	Definizione di partenza
 Deletes a PCT loop of the pre-planning	Elimina un loop PCT della preprogettazione
+Deletes a cable; its wires stay and lose cable and core	Elimina un cavo; i suoi fili restano e perdono cavo e conduttore
 Deletes a configurator option	Elimina un'opzione del configuratore
 Deletes a configurator rule	Elimina una regola del configuratore
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Elimina un dispositivo dall'intero progetto: le sue funzioni su tutte le pagine, le sue posizioni nel layout del quadro e i suoi dati dispositivo
 Deletes a fluid device group	Elimina un gruppo di dispositivi fluidici
 Deletes a motion of the simulation	Elimina un movimento della simulazione
-Deletes a page	Elimina una pagina
 Deletes a page template of the project	Elimina un modello di pagina del progetto
 Deletes a plot frame of the project that no page uses	Elimina una cornice di stampa del progetto non utilizzata da alcuna pagina
 Deletes a potential definition	Elimina una definizione di potenziale
@@ -822,7 +822,6 @@ Name of the scenario	Nome dello scenario
 Name of the scheme	Nome dello schema
 Name of the scheme (empty: the selected one)	Nome dello schema (vuoto: quello selezionato)
 Name of the segment	Nome del segmento
-Name of the title block	Nome del cartiglio
 Name of the title block (with page_type: empty removes the choice)	Nome del cartiglio (con page_type: vuoto rimuove la scelta)
 Name of the view definition	Nome della definizione di vista
 Name of the work area	Nome dell'area di lavoro
@@ -1686,6 +1685,7 @@ Wires crossing without connection: none, arc, bridge or gap	Fili che si incrocia
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Conduttori troppo sottili per il loro dispositivo di protezione e caduta di tensione dei cavi (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Con line 0: il punto di connessione a cui porta il collegamento, <id del simbolo>:<indice del pin>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Con line 0: il punto di connessione da cui parte il collegamento, <id del simbolo>:<indice del pin>
+With pages for every group: one page without rows while no group has any (default false)	Con pagine per ogni gruppo: una pagina senza righe finché nessun gruppo ne ha (predefinito false)
 With the daylight factor of every point of the grid	Con il fattore di luce diurna di ogni punto della griglia
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Parole da cercare nei titoli, nomi e termini di ricerca (norme come VDE 0100-600) dei report
 Working area in x, mm	Area di lavoro in x, mm

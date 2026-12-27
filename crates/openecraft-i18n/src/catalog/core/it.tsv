@@ -355,6 +355,7 @@ Communication	Comunicazione
 Communication and data	Comunicazione e dati
 Communication module	Modulo di comunicazione
 Compact enclosure (wall-mounted)	Custodia compatta (montaggio a parete)
+Comparison schemes	Schemi di confronto
 Completed	Concluso
 Components must be UL listed or recognized (UL 508A, 29)	I componenti devono essere UL listed o recognized (UL 508A, 29)
 Compressed air	Aria compressa
@@ -530,7 +531,6 @@ Device model {}: the symbols or the paths are missing	Modello di dispositivo {}:
 Device tag {} must not contain blanks or the separators ; | , :	La sigla {} non deve contenere spazi né i separatori ; | , :
 Device tag {} must not contain the reserved character {}	La sigla {} non deve contenere il carattere riservato {}
 Device tag {} must start with -, =, + or #	La sigla {} deve iniziare con -, =, + o #
-Device {} already exists	Il dispositivo {} esiste già
 Device {} does not exist	Il dispositivo {} non esiste
 Devices and connection points	Dispositivi e punti di connessione
 Devices by structure	Dispositivi per struttura
@@ -727,6 +727,7 @@ Field segment {} refers to the missing node {}	Il tratto {} fa riferimento al no
 Fieldbus	Bus di campo
 File name written into the file header	Nome del file scritto nell'intestazione del file
 Fill level (%)	Livello di riempimento (%)
+Filled area	Area riempita
 Filter fan with outlet filter	Ventilatore con filtro e filtro di uscita
 Filter rating	Grado di filtrazione
 Fire barriers and protection against thermal effects	Barriere tagliafuoco e protezione contro gli effetti termici
@@ -835,6 +836,7 @@ Gas flow switch NC	Flussostato per gas NC
 Gas flow switch NO	Flussostato per gas NA
 Gateway	Gateway
 Gear ratio	Rapporto di trasmissione
+Generate report blocks that are out of date again after a batch	Generare di nuovo i blocchi di report non aggiornati dopo un batch
 Generated page {} is released	La pagina generata {} è rilasciata
 Generic EtherCAT bus coupler	Accoppiatore bus EtherCAT generico
 Generic PLC CPU with EtherCAT master	CPU PLC generica con master EtherCAT
@@ -974,6 +976,7 @@ Input voltage	Tensione d'ingresso
 Inputs from	Ingressi da
 Inrush current	Corrente di spunto
 Inside (°C)	Interna (°C)
+Inside a square: a QR code with this content	In un quadrato: un codice QR con questo contenuto
 Inspected circuit {}	Circuito verificato {}
 Inspection and test report: SELV, PELV and separation	Rapporto di verifica: SELV, PELV e separazione
 Inspection and test report: data	Rapporto di verifica: dati
@@ -1838,6 +1841,7 @@ Replace needs the text to find	La sostituzione richiede il testo da cercare
 Replacement part number	Codice articolo sostitutivo
 Replacement table {} comes from standard {}, further down the list than {}	La tabella di sostituzione {} viene dalla norma {}, più in basso nell'elenco di {}
 Replacement tables	Tabelle di sostituzione
+Report block {} stays out of date: {}	Il blocco di report {} resta non aggiornato: {}
 Report definition {} comes from standard {}, further down the list than {}	La definizione di report {} viene dalla norma {}, più in basso nell'elenco di {}
 Report definitions	Definizioni di report
 Report form	Modulo di report
@@ -2289,6 +2293,7 @@ The first column must be Key	La prima colonna deve essere Key
 The first value of a variable has to be a constant	Il valore iniziale di una variabile deve essere una costante
 The folder {} already holds the project {}: a split project needs a folder of its own	La cartella {} contiene già il progetto {}: un progetto suddiviso richiede una cartella propria
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	La cartella {} contiene file che non appartengono a nessun progetto ({}): un progetto suddiviso richiede una cartella propria
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	La cartella {} contiene i file di un Salva come non terminato: svuotarla o scegliere un'altra cartella
 The form of the report {} comes from standard {}, further down the list than {}	Il modulo del report {} viene dalla norma {}, più in basso nell'elenco di {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Il modulo del report {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
 The format ended with an error	Il formato è terminato con un errore
@@ -2388,6 +2393,7 @@ The revision is already released	La revisione è già rilasciata
 The revision is not approved	La revisione non è approvata
 The revision is not in review	La revisione non è in riesame
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Il locale dell'affiancamento con le sue pompe: motori delle pompe alimentati tramite pressacavi nei tetti degli armadi, una pompa e un serbatoio a pavimento, valvole a sfera e un manometro a parete e le tubazioni DN25 del circuito dell'acqua instradate in 3D lungo un percorso tubazioni a parete.
+The scale must be greater than 0	La scala deve essere maggiore di 0
 The scheme needs a name	Lo schema richiede un nome
 The separator of join stays its first argument	Il separatore di join resta il suo primo argomento
 The slanted walls of {} rooms: they got corners at right angles	Le pareti oblique di {} locali: hanno ricevuto angoli retti

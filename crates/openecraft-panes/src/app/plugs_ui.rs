@@ -194,6 +194,64 @@ fn definition_card(ui: &mut egui::Ui, st: &mut PlugsUi, def: Option<&plugs::Plug
     command
 }
 
+/// The mating faces of the plug: the pin under the pointer and the place of the one clicked.
+fn pinout_card(ui: &mut egui::Ui, po: &pinout::Pinout, highlight: Option<usize>) -> (Option<String>, Option<(usize, u64)>) {
+    let (mut hover, mut jump) = (None, None);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        egui::CollapsingHeader::new(RichText::new(tr("Pin-out")).strong()).id_salt("pinout").default_open(true).show(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                match &po.layout {
+                    Some(l) => ui.label(tr_fmt!("Pin layout: {}", l.text())),
+                    None => ui.weak(tr("No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).")),
+                };
+                if !po.coding.is_empty() {
+                    ui.separator();
+                    ui.label(tr_fmt!("Coding: {}", po.coding));
+                }
+            });
+            let width = ((ui.available_width() - 12.0) / 2.0).clamp(120.0, 320.0);
+            ui.horizontal_top(|ui| {
+                for side in [Side::Pin, Side::Socket] {
+                    ui.vertical(|ui| {
+                        ui.set_width(width);
+                        let (h, clicked) = face_view(ui, po, side, width, highlight);
+                        if let Some(i) = h {
+                            hover = Some(po.pins[i].label.clone());
+                            if clicked {
+                                jump = po.pins[i].pins.first().map(|p| (p.page, p.id));
+                            }
+                        }
+                        ui.vertical_centered(|ui| ui.label(side.title()));
+                    });
+                }
+            });
+            ui.weak(tr("Seen on the mating faces; the colours are those of the wires and cable cores at the pins."));
+        });
+    });
+    (hover, jump)
+}
+
+/// The cells of a pin of the definition without a symbol, which can be dragged into the page.
+fn open_row(ui: &mut egui::Ui, prj: &openecraft_core::model::Project, plug: &str, r: &plugs::Row, kind: PinKind) -> (Option<Command>, Option<PlacePayload>) {
+    let (mut edit, mut place) = (None, None);
+    ui.label("");
+    if let Some(new) = text_field(ui, ("plug_pin", plug, &r.label), &r.label, 50.0) {
+        edit = Some(("rename_plug_pin", serde_json::json!({ "plug": plug, "pin": r.label, "new": new })));
+    }
+    let payload = PlacePayload { symbol: plugs::pin_symbol(kind), tag: plug.to_string(), label: r.label.clone(), pins: Vec::new() };
+    if free_entry(ui, ("plug_open", plug, &r.label), payload.clone(), tr_fmt!("Not placed: {}", kind_text(&[kind]))) {
+        place = Some(payload);
+    }
+    for text in [&r.socket, &r.pin, &r.potential] {
+        ui.label(text);
+    }
+    for _ in 0..3 {
+        ui.label("");
+    }
+    let edit = edit.or(contact_cells(ui, prj, plug, &r.label));
+    (edit, place)
+}
+
 pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui: &mut egui::Ui) -> PlugsOut {
     let tags = plugs::plug_tags(&session.prj);
     if !tags.contains(&st.plug) {
@@ -242,37 +300,7 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
         egui::ScrollArea::vertical().id_salt("plugs_pane").auto_shrink([false, false]).show(ui, |ui| {
             openecraft_ui::ui_kit::card(ui, |ui| edit = edit.take().or(definition_card(ui, st, definition.as_ref(), &plug)));
             ui.add_space(6.0);
-            openecraft_ui::ui_kit::card(ui, |ui| {
-                egui::CollapsingHeader::new(RichText::new(tr("Pin-out")).strong()).id_salt("pinout").default_open(true).show(ui, |ui| {
-                    ui.horizontal_wrapped(|ui| {
-                        match &po.layout {
-                            Some(l) => ui.label(tr_fmt!("Pin layout: {}", l.text())),
-                            None => ui.weak(tr("No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).")),
-                        };
-                        if !po.coding.is_empty() {
-                            ui.separator();
-                            ui.label(tr_fmt!("Coding: {}", po.coding));
-                        }
-                    });
-                    let width = ((ui.available_width() - 12.0) / 2.0).clamp(120.0, 320.0);
-                    ui.horizontal_top(|ui| {
-                        for side in [Side::Pin, Side::Socket] {
-                            ui.vertical(|ui| {
-                                ui.set_width(width);
-                                let (h, clicked) = face_view(ui, &po, side, width, highlight);
-                                if let Some(i) = h {
-                                    hover = Some(po.pins[i].label.clone());
-                                    if clicked {
-                                        jump = po.pins[i].pins.first().map(|p| (p.page, p.id));
-                                    }
-                                }
-                                ui.vertical_centered(|ui| ui.label(side.title()));
-                            });
-                        }
-                    });
-                    ui.weak(tr("Seen on the mating faces; the colours are those of the wires and cable cores at the pins."));
-                });
-            });
+            (hover, jump) = pinout_card(ui, &po, highlight);
             ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
                 egui::ScrollArea::horizontal().id_salt("plugpins_scroll").auto_shrink([false, true]).show(ui, |ui| {
@@ -293,21 +321,9 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
                             let emphasised = st.hover.as_deref() == Some(r.label.as_str());
                             let label = if emphasised { RichText::new(&r.label).monospace().strong().underline() } else { RichText::new(&r.label).monospace() };
                             if let (true, Some(kind)) = (r.pins.is_empty(), r.open) {
-                                ui.label("");
-                                if let Some(new) = text_field(ui, ("plug_pin", &plug, &r.label), &r.label, 50.0) {
-                                    edit = Some(("rename_plug_pin", serde_json::json!({ "plug": plug, "pin": r.label, "new": new })));
-                                }
-                                let payload = PlacePayload { symbol: plugs::pin_symbol(kind), tag: plug.clone(), label: r.label.clone(), pins: Vec::new() };
-                                if free_entry(ui, ("plug_open", &plug, &r.label), payload.clone(), tr_fmt!("Not placed: {}", kind_text(&[kind]))) {
-                                    place = Some(payload);
-                                }
-                                for text in [&r.socket, &r.pin, &r.potential] {
-                                    ui.label(text);
-                                }
-                                for _ in 0..3 {
-                                    ui.label("");
-                                }
-                                edit = edit.take().or(contact_cells(ui, &session.prj, &plug, &r.label));
+                                let (command, dragged) = open_row(ui, &session.prj, &plug, r, kind);
+                                edit = edit.take().or(command);
+                                place = place.take().or(dragged);
                                 ui.end_row();
                                 continue;
                             }
