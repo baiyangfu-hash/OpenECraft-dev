@@ -2941,8 +2941,8 @@ Only below these identifiers: devices, terminals and cables by their tag, the re
 Only connections without a number get one; every number there is stays	Nur Verbindungen ohne Nummer erhalten eine; jede vorhandene Nummer bleibt	Seules les liaisons sans numéro en reçoivent un ; tout numéro existant reste	Solo las conexiones sin número reciben uno; todo número existente se conserva
 Only devices on the current page	Nur Betriebsmittel auf der aktuellen Seite	Seulement les appareils de la page courante	Solo los dispositivos de la página actual
 Only frames no page uses can be deleted	Nur Rahmen, die keine Seite verwendet, sind löschbar	Seuls les cadres qu'aucune page n'utilise peuvent être supprimés	Solo se pueden eliminar marcos que ninguna página usa
-Only messages about what is selected on the page and its devices	Nur Meldungen zu dem, was auf der Seite ausgewählt ist, und zu dessen Betriebsmitteln	Seulement les messages sur ce qui est sélectionné sur la page et ses appareils	Solo mensajes sobre lo seleccionado en la página y sus dispositivos
 Only in the project: {}	Nur im Projekt: {}	Seulement dans le projet : {}	Solo en el proyecto: {}
+Only messages about what is selected on the page and its devices	Nur Meldungen zu dem, was auf der Seite ausgewählt ist, und zu dessen Betriebsmitteln	Seulement les messages sur ce qui est sélectionné sur la page et ses appareils	Solo mensajes sobre lo seleccionado en la página y sus dispositivos
 Only messages of the current page	Nur Meldungen der aktuellen Seite	Seulement les messages de la page courante	Solo los mensajes de la página actual
 Only messages of this trade and of those that belong to none, such as pages and texts	Nur Meldungen dieses Gewerks und solche ohne Gewerk, etwa zu Seiten und Texten	Seulement les messages de ce métier et ceux qui n'appartiennent à aucun, comme les pages et les textes	Solo mensajes de este oficio y de los que no pertenecen a ninguno, como páginas y textos
 Only on pages of these types (none ticked: on all)	Nur auf Seiten dieser Typen (keiner angehakt: auf allen)	Uniquement sur les pages de ces types (aucun coché : sur toutes)	Solo en páginas de estos tipos (ninguno marcado: en todas)
@@ -3980,8 +3980,8 @@ Select same type	Gleichen Typ auswählen	Sélectionner le même type	Seleccionar
 Select wire	Verbindung auswählen	Sélectionner le fil	Seleccionar el cable
 Select wires on this page	Verbindungsstücke auf dieser Seite auswählen	Sélectionner les fils sur cette page	Seleccionar los cables de esta página
 Selected objects: {}	Ausgewählte Objekte: {}	Objets sélectionnés : {}	Objetos seleccionados: {}
-Selection	Auswahl	Sélection	Selección
 Selected wires ({})	Ausgewählte Leitungen ({})	Fils sélectionnés ({})	Hilos seleccionados ({})
+Selection	Auswahl	Sélection	Selección
 Selection ({})	Auswahl ({})	Sélection ({})	Selección ({})
 Selective main circuit breakers	Selektive Hauptleitungsschutzschalter	Disjoncteurs de branchement sélectifs	Interruptores automáticos selectivos de acometida
 Selective up to (kA)	Selektiv bis (kA)	Sélectif jusqu'à (kA)	Selectivo hasta (kA)
