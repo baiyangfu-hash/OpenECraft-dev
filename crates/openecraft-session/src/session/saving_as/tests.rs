@@ -289,7 +289,12 @@ fn a_project_put_there_before_the_move_is_not_written_over() {
     s.finish_save_as();
     assert!(matches!(s.take_saved_as(), Some(Err(_))) && s.file_name.as_deref() == manifest().to_str());
     assert_eq!(gated.fs.read(&target()).unwrap(), b"theirs");
-    assert_eq!(gated.fs.list(target().parent().unwrap()).unwrap().len(), 1, "the job's files are gone");
+    let start = std::time::Instant::now();
+    while gated.fs.list(target().parent().unwrap()).unwrap().len() > 1 {
+        assert!(start.elapsed() < Duration::from_secs(20), "the job's files go");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(gated.fs.read(&target()).unwrap(), b"theirs");
 }
 
 /// Another program changed the page edited here in the folder of before.
@@ -414,7 +419,51 @@ fn a_manifest_held_for_good_ends_the_save_as_with_the_error() {
     s.commit(true);
     assert!(matches!(s.take_saved_as(), Some(Err(_))) && !s.is_saving());
     assert_eq!(s.file_name.as_deref(), manifest().to_str());
-    assert!(!gated.fs.exists(target().parent().unwrap()), "nothing is left");
+    is_cleared(&gated);
+}
+
+/// Nobody waits for the job that removes the files.
+fn is_cleared(gated: &Gated) {
+    let start = std::time::Instant::now();
+    while gated.fs.exists(target().parent().unwrap()) {
+        assert!(start.elapsed() < Duration::from_secs(20), "nothing is left");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+/// The share is dead by the time the files are to be removed.
+#[test]
+fn the_error_of_a_save_as_does_not_wait_until_its_files_are_removed() {
+    let (gated, mut s) = unnamed(Duration::from_millis(800), |g| g.held = Some(aside()));
+    gated.set(|g| g.stuck = true);
+    assert!(s.finish_save_as() && !s.is_saving(), "the window may close");
+    assert!(matches!(s.take_saved_as(), Some(Err(_))) && gated.fs.is_file(&aside()));
+    gated.set(|g| g.stuck = false);
+    is_cleared(&gated);
+    // Out of reach: not asked for every file.
+    let gated = Gated::new(MemoryFs::shared());
+    let folder = Arc::new(NewFolder::new(gated.clone(), &target()));
+    write_new(&folder, &target(), &demo_project()).unwrap();
+    gated.set(|g| g.lost = Some(0));
+    folder.clear();
+    assert_eq!(gated.reads_lost(), Some(1));
+}
+
+/// The files of the folder of before cannot be read once the copy has its name.
+#[test]
+fn a_copy_left_without_the_changes_of_another_program_is_named() {
+    let (gated, mut s) = unnamed(LONG, |g| g.frozen = true);
+    let theirs = manifest().parent().unwrap().join(format!("pages/{}.json", s.prj.pages[0].id));
+    gated.fs.write(&theirs, b"{").unwrap();
+    s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+    s.commit(true);
+    s.fold_now();
+    assert!(s.foreign.is_some() && s.is_saving());
+    gated.set(|g| g.frozen = false);
+    assert!(s.finish_save_as() && is_there(&gated));
+    let why = s.take_saved_as().unwrap().unwrap_err();
+    assert!(why.contains(&target().display().to_string()) && why.contains("stays where it was"), "{why}");
+    assert_eq!((s.file_name.as_deref(), s.prj.pages[0].description.as_str()), (manifest().to_str(), "Ours"));
 }
 
 /// The window waits a few seconds before the project is left, and says when that was not enough.

@@ -223,7 +223,15 @@ impl Session {
         // No wait in the browser, see `replace_in`.
         let patience = self.save_as_patience.unwrap_or(if self.fs.is_some() { Duration::ZERO } else { PATIENCE });
         let lang = openecraft_i18n::lang();
-        let job = runner.start("", move |_| openecraft_i18n::with_lang(lang, || folder.finish_within(patience).inspect_err(|_| folder.clear())));
+        let cleaner = runner.clone();
+        let job = runner.start("", move |_| {
+            let named = openecraft_i18n::with_lang(lang, || folder.finish_within(patience));
+            if named.is_err() {
+                // Nobody waits for it: a share that does not answer may take long for every file.
+                cleaner.start::<_, ()>("", move |_| folder.clear());
+            }
+            named
+        });
         self.naming = Some(Naming { place, written, rev, job, waited: false });
     }
 
@@ -249,6 +257,11 @@ impl Session {
     fn move_named(&mut self) {
         let Some(naming) = self.naming.take() else { return };
         match naming.job.take() {
+            Some(Outcome::Done(Ok(()))) if self.foreign.is_some() => {
+                // The copy is a project already.
+                let (copy, why) = (naming.place.manifest.display().to_string(), self.foreign_unread());
+                self.not_saved_as(openecraft_i18n::tr_fmt!("{} was written without what another program changed, and the project stays where it was: {}", copy, why));
+            }
             Some(Outcome::Done(Ok(()))) => {
                 let (path, mark) = (naming.place.manifest.display().to_string(), self.file_system().barrier());
                 self.move_to(naming.place, naming.written, naming.rev, mark);
@@ -286,19 +299,13 @@ impl Session {
             let naming = self.naming.take();
             self.settle_foreign();
             self.naming = naming;
-            if self.foreign.is_some() {
-                self.naming = None;
-                let why = self.foreign_unread();
-                self.not_saved_as(why);
-                return true;
-            }
         }
         self.move_named();
         true
     }
 
-    /// Waits a few seconds for a Save as beside the window: before the project is left or replaced. False when it is
-    /// not over yet. Its job goes on; leaving now, the new folder lacks the edits made since it started, which the
+    /// Before the project is left or replaced: waits for the files of a Save as beside the window, without a limit as for
+    /// a fold, and up to [`LEAVING`] for the name of its manifest. False when it has none yet. Its job goes on; leaving now, the new folder lacks the edits made since it started, which the
     /// folder of before has.
     pub fn finish_save_as(&mut self) -> bool {
         self.finish_fold();

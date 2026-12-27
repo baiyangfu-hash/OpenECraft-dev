@@ -37,6 +37,9 @@ pub(in crate::session) struct Gate {
     pub(in crate::session) unanswered: bool,
     pub(in crate::session) unreachable: usize,
     pub(in crate::session) frozen: bool,
+    /// A file read by a job does not come back; or it fails, as the share is out of reach, and is counted.
+    pub(in crate::session) stuck: bool,
+    pub(in crate::session) lost: Option<usize>,
     /// This folder cannot be listed.
     pub(in crate::session) unlisted: Option<PathBuf>,
 }
@@ -49,6 +52,10 @@ impl Gated {
     pub(in crate::session) fn set(&self, f: impl FnOnce(&mut Gate)) {
         f(&mut self.gate.lock().unwrap());
         self.moved.notify_all();
+    }
+
+    pub(in crate::session) fn reads_lost(&self) -> Option<usize> {
+        self.gate.lock().unwrap().lost
     }
 
     pub(in crate::session) fn open(&self) {
@@ -95,6 +102,16 @@ impl Gated {
 
 impl FileSystem for Gated {
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        // Poisoned by one of the tests.
+        let mut g = self.gate.lock().unwrap_or_else(|e| e.into_inner());
+        if g.stuck && std::thread::current().id() != self.window {
+            g = self.moved.wait_timeout_while(g, PATIENCE, |g| g.stuck).unwrap().0;
+        }
+        if let Some(n) = &mut g.lost {
+            *n += 1;
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        drop(g);
         self.fs.read(path)
     }
     fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {

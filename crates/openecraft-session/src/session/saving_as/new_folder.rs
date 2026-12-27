@@ -154,7 +154,8 @@ impl NewFolder {
         entries.iter().any(|entry| entry.path != self.manifest && !made.files.contains_key(&entry.path) && !made.folders.contains(&entry.path))
     }
 
-    /// Removes the files the job wrote that still have its content, and the folders it made that are empty then.
+    /// Removes the files the job wrote that still have its content, and the folders it made that are empty then. They stay
+    /// on a share out of reach.
     pub(super) fn clear(&self) {
         let Made { mut files, folders } = std::mem::take(&mut *self.made());
         // Renamed after all, on a share that did not say so.
@@ -162,8 +163,14 @@ impl NewFolder {
             files.insert(self.manifest.clone(), manifest);
         }
         for (path, written) in files {
-            if self.fs.link_target(&path).is_none() && self.fs.read(&path).is_ok_and(|bytes| hash(&bytes) == written) {
-                _ = self.fs.remove_file(&path);
+            let removed = match self.fs.read(&path) {
+                Ok(bytes) if hash(&bytes) == written && self.fs.link_target(&path).is_none() => self.fs.remove_file(&path),
+                Ok(_) => Ok(()),
+                Err(e) => Err(e),
+            };
+            // Each further call would take as long.
+            if removed.is_err_and(|e| is_out_of_reach(&e)) {
+                return;
             }
         }
         // Those inside others were made after them.
