@@ -36,8 +36,8 @@ pub struct MachiningUi {
     pub numbers: Option<Strategy>,
     /// The sheets as they were last planned, and what of.
     pub sheets: Option<(MadeOf, Rc<Vec<SheetRow>>)>,
-    /// The wires as they were last counted, and the state of the project they are of.
-    pub wires: Option<(u64, WireCounts)>,
+    /// The wires as they were last counted, and what of: the state of the project and its analysis.
+    pub wires: Option<((u64, u64), WireCounts)>,
     /// The row of [`WIRE_LISTS`] saved.
     pub wire_list: usize,
 }
@@ -146,15 +146,19 @@ pub fn record_wires(session: &mut Session, plugins: &Plugins) -> Result<String, 
 /// The wires for the wire machines: what is new or changed, and what is to be taken out.
 fn wires_card(ui: &mut egui::Ui, session: &Session, plugins: &Plugins, st: &mut MachiningUi, out: &mut MachiningOut, commands: &mut Vec<(&'static str, Value)>) {
     ui_kit::card_header(ui, tr("Wires for wire machines"));
-    let current = session.analysis_current();
-    let generation = session.prj.generation();
-    if current && st.wires.is_none_or(|(g, _)| g != generation) {
+    // Not before every wire is routed: one without its length yet would be missing in the list, but recorded.
+    let current = session.analysis_current() && !session.analysis.routes_pending;
+    let made_of = (session.prj.generation(), session.analysis.id);
+    if current && st.wires.is_none_or(|(m, _)| m != made_of) {
         let counts = wire_record::status(&session.prj, &session.analysis)
             .map(|s| WireCounts { new: s.new, changed: s.changed, exported: s.exported, removals: s.removals.iter().filter(|r| r.1 != Removal::NotRouted).count() })
             .unwrap_or_default();
-        st.wires = Some((generation, counts));
+        st.wires = Some((made_of, counts));
     }
     let n = st.wires.map(|w| w.1).unwrap_or_default();
+    if !current {
+        ui.weak(tr("Calculating …"));
+    }
     ui.label(tr_fmt!("{} new, {} changed, {} exported and unchanged", n.new, n.changed, n.exported));
     ui.add_enabled_ui(current, |ui| {
         ui.horizontal_wrapped(|ui| {
