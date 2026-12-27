@@ -46,3 +46,18 @@ fn the_rack_table_moves_cards_and_numbers_the_rack_one_step_each() {
     assert_eq!(s.prj.plc_cards["-A4"].slot, "4", "numbering is one step");
     assert_eq!(order(&s, rack), ["-A1", "-A4", "-A2", "-A3"]);
 }
+
+/// A text typed in the PLC tab of a device is not taken for the device selected before the field was left.
+#[test]
+fn a_text_typed_for_a_device_does_not_go_to_the_next_one() {
+    use crate::app::testkit::{click, frame};
+    let (s, _) = rack();
+    let ctx = egui::Context::default();
+    let mut out = Edits::default();
+    click(&ctx, "CPU1", egui::Modifiers::NONE, &mut |ui: &mut egui::Ui| plc_properties(&s.prj, ui, "-A1", &mut out));
+    frame(&ctx, vec![egui::Event::Text("X".into())], &mut |ui: &mut egui::Ui| plc_properties(&s.prj, ui, "-A1", &mut out));
+    for _ in 0..3 {
+        frame(&ctx, Vec::new(), &mut |ui: &mut egui::Ui| plc_properties(&s.prj, ui, "-A2", &mut out));
+    }
+    assert!(out.steps.is_empty());
+}

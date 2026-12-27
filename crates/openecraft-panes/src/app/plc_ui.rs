@@ -508,7 +508,9 @@ fn plc_rack_table(session: &Session, state: &mut PlcUi, ui: &mut egui::Ui, st: &
                 for row in &rows {
                     let mut data = session.prj.plc_cards.get(&row.card).cloned().unwrap_or_default();
                     let mut slot: u32 = row.slot.trim().parse().unwrap_or(0);
-                    if ui.add(egui::DragValue::new(&mut slot).range(0..=999).clamp_existing_to_range(false)).changed() {
+                    // By the card: a drag that changes the order of the rows stays with its card.
+                    let changed = ui.push_id(&row.card, |ui| ui.add(egui::DragValue::new(&mut slot).range(0..=999).clamp_existing_to_range(false)).changed()).inner;
+                    if changed {
                         data.slot = slot.to_string();
                         actions.push(Action::Card(row.card.clone(), Box::new(data)));
                     }
@@ -1033,12 +1035,12 @@ pub fn plc_properties(prj: &Project, ui: &mut egui::Ui, tag: &str, out: &mut Edi
             }
             ui.end_row();
             ui.label(tr("Slot"));
-            if let Some(n) = committed(ui, "plcpropslot", &card.slot, 60.0).and_then(|t| t.parse::<u32>().ok()) {
+            if let Some(n) = committed(ui, ("plcpropslot", tag), &card.slot, 60.0).and_then(|t| t.parse::<u32>().ok()) {
                 set("slot", n.into());
             }
             ui.end_row();
             ui.label(tr("Card name"));
-            if let Some(t) = committed(ui, "plcpropname", &card.description, 160.0) {
+            if let Some(t) = committed(ui, ("plcpropname", tag), &card.description, 160.0) {
                 set("description", t.into());
             }
             ui.end_row();
@@ -1067,7 +1069,7 @@ pub fn plc_properties(prj: &Project, ui: &mut egui::Ui, tag: &str, out: &mut Edi
                 ui.end_row();
             }
             ui.label(tr("CPU name"));
-            if let Some(t) = ui.add_enabled_ui(card.cpu, |ui| committed(ui, "plcpropcpu", &card.cpu_name, 120.0)).inner {
+            if let Some(t) = ui.add_enabled_ui(card.cpu, |ui| committed(ui, ("plcpropcpu", tag), &card.cpu_name, 120.0)).inner {
                 set("cpu_name", t.into());
             }
             ui.end_row();
@@ -1106,7 +1108,7 @@ pub fn plc_properties(prj: &Project, ui: &mut egui::Ui, tag: &str, out: &mut Edi
                 ];
                 for (key, title, now, number) in fields {
                     ui.label(title);
-                    if let Some(t) = committed(ui, ("plcsub", s.index, key), &now, 120.0) {
+                    if let Some(t) = committed(ui, ("plcsub", tag, s.index, key), &now, 120.0) {
                         // An empty start byte removes it, an empty data length is 0.
                         let value = match (number, t.parse::<i64>()) {
                             (false, _) => Some(t.into()),
@@ -1123,12 +1125,15 @@ pub fn plc_properties(prj: &Project, ui: &mut egui::Ui, tag: &str, out: &mut Edi
     });
 }
 
-/// A text field applied when it loses the focus: the trimmed text then, if it differs from `now`.
+/// A text field applied when it loses the focus: the trimmed text then, if it differs from `now` (Escape
+/// leaves it). `id` names the
+/// device too: a text typed for one is not taken for the device selected next, whose field is at the same place.
 fn committed(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, now: &str, width: f32) -> Option<String> {
     let key = ui.scope_id().with(id);
     let mut text: String = ui.data_mut(|d| d.get_temp(key)).unwrap_or_else(|| now.to_string());
-    let r = ui.add(openecraft_ui::ui_kit::text_field(ui, &mut text, width));
-    let done = (r.lost_focus() && text.trim() != now).then(|| text.trim().to_string());
+    let r = ui.add(openecraft_ui::ui_kit::text_field(ui, &mut text, width).id(key.with("edit")));
+    let discarded = ui.input(|i| i.key_pressed(egui::Key::Escape));
+    let done = (r.lost_focus() && !discarded && text.trim() != now).then(|| text.trim().to_string());
     if r.has_focus() {
         ui.data_mut(|d| d.insert_temp(key, text));
     } else {

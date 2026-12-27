@@ -6,7 +6,6 @@ use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
-use openecraft_core::parts::FnKind;
 use openecraft_core::plc_hw::{self, BusKind, BusPort, BusSystem, DeviceDescription, PortRef, Scheme, Station, StationKind};
 use openecraft_core::report_queries::Area;
 use openecraft_core::table::Table;
@@ -681,9 +680,7 @@ fn set_plc_card(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 /// `card` is a PLC device (E-10-004): a PLC box of the schematic, a card already configured or a
 /// device with a PLC part, placed or not.
 fn plc_device(prj: &Project, card: &str) -> Result<(), String> {
-    let plc_templates = || openecraft_core::parts::available_functions(prj, None, card).iter().any(|t| matches!(t.kind, FnKind::PlcInput | FnKind::PlcOutput | FnKind::PlcAnalogInput | FnKind::PlcAnalogOutput));
-    let known = prj.plc_cards.get(card).is_some() || openecraft_core::plc::cards(prj).iter().any(|c| c == card) || plc_hw::description_of(prj, card).is_some() || plc_templates();
-    if known || plc_hw::is_plc_device(prj, card) { Ok(()) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("{} is not a PLC device", card))) }
+    if plc_hw::is_plc_device(prj, card) { Ok(()) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("{} is not a PLC device", card))) }
 }
 
 /// The card `card` of `a`, which has to be a PLC device.

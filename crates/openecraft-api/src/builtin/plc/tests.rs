@@ -539,6 +539,17 @@ fn a_device_with_a_plc_part_is_a_card_before_it_is_drawn() {
     assert!(s.project().unwrap().plc_cards["-A9"].cpu);
 }
 
+/// A part with functions of PLC points makes a PLC device, drawn or not: the commands and the PLC tab ask the same.
+#[test]
+fn a_device_with_plc_functions_is_a_plc_device() {
+    let mut prj = templates_card();
+    assert!(openecraft_core::plc_hw::is_plc_device(&prj, "-A3"));
+    prj.pages[0].symbols.clear();
+    assert!(openecraft_core::plc_hw::is_plc_device(&prj, "-A3"));
+    prj.parts.clear();
+    assert!(!openecraft_core::plc_hw::is_plc_device(&prj, "-A3") && !openecraft_core::plc_hw::is_plc_device(&prj, ""));
+}
+
 /// The report of the racks lists the cards of every rack in the order of its table with their card name and roles.
 #[test]
 fn the_rack_report_lists_the_cards_in_table_order() {

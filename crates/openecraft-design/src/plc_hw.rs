@@ -822,9 +822,22 @@ pub fn rack_cards(prj: &Project, rack: u64) -> Vec<String> {
 }
 
 /// A PLC device (E-10-004): a PLC box of the schematic, a card configured already or a device with a PLC
-/// part, placed or not.
+/// part (one with a device description or with functions of PLC points), placed or not. Asked for the selected
+/// device in every frame: only the symbols with its tag are looked up.
 pub fn is_plc_device(prj: &Project, tag: &str) -> bool {
-    prj.plc_cards.get(tag).is_some() || crate::plc::cards(prj).iter().any(|c| c == tag) || description_of(prj, tag).is_some()
+    use crate::parts::FnKind;
+    if tag.is_empty() {
+        return false;
+    }
+    if prj.plc_cards.get(tag).is_some() || description_of(prj, tag).is_some() {
+        return true;
+    }
+    let symbols = prj.symbol_table();
+    if prj.pages.iter().flat_map(|p| p.symbols.iter()).any(|s| s.tag == tag && crate::plc::is_plc(&symbols, s)) {
+        return true;
+    }
+    let functions = crate::parts::available_functions(prj, None, tag);
+    functions.iter().any(|t| matches!(t.kind, FnKind::PlcInput | FnKind::PlcOutput | FnKind::PlcAnalogInput | FnKind::PlcAnalogOutput))
 }
 
 /// A row of the rack table (E-10-083): a card of a rack, in the order of [`rack_cards`].
