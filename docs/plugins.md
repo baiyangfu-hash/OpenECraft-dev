@@ -1086,7 +1086,8 @@ The pairing takes it before the connection point designations, and `select_part`
 the functions it pairs. `open_templates` lists the templates no function fills, each with its
 `template` number; `unpaired_functions` lists the functions no template provides;
 `place_open_template` places a function from an open template (without `template` the first
-one) at `page`, `x` and `y`, with the template's designations, and sets its `template`. A
+one) at `page`, `x` and `y`, with the template's designations, and sets its `template`;
+`place_open_functions` places all open ones in one step, each `dx` and `dy` further than the one before. A
 project with such a function is written in the newest file format.
 
 `Enclosure.device_tag` binds a physical body to its primary device assignment, like
@@ -1324,6 +1325,16 @@ it keeps its id, main part, description and values, the other device fills what 
 main functions are left to the checks. Two terminal strips, plugs, PLC cards or heads of PLC
 stations are not merged, nor two devices that both have results in the inspection and test
 report. Without `merge` a tag that exists is refused.
+
+`exchange_device_tags` exchanges the tags of two devices (`tag`, `other`) in one step: each keeps its id,
+functions, parts, data, places and connections. Cables and harnesses, and devices with functions on released
+pages, are refused.
+
+`create_devices` makes devices without a symbol, to be placed later: `count` devices (default 1) from `tag` on,
+whose last number is counted on and keeps its leading zeros, each with `description` and the main part
+`part`. Without `tag` the next free one is taken, by the letters of the part and in `structure`. When one of
+the tags exists already nothing is created. `list_unplaced_devices` lists the devices with data, no symbol
+and no place in the panel layout (`tag`, `description`, `parts`).
 
 `delete_device` takes a device `tag` and deletes the device from the whole project:
 its functions on all pages, its places in the panel layout and its device data. Pages

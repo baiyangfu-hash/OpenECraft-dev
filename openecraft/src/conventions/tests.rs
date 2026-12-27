@@ -570,7 +570,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("arrange", &["geom", "model", "ops", "routing", "symlib"]),
     // the patterns of a query are those of the format language, its scope a node of the structure
     ("search", &["format_lang", "model", "properties", "schema", "structure", "symbols"]),
-    ("unplaced", &["model", "parts", "plc", "plc_hw", "symbols"]),
+    ("unplaced", &["index", "letter_codes", "model", "ops", "parts", "plc", "plc_hw", "symbols"]),
     ("unused_items", &["block_format", "forms", "frame", "functions", "marking", "model", "preplanning", "properties"]),
     ("mounting", &["model"]),
     ("wirenum", &["frame", "model", "netlist"]),
@@ -2066,6 +2066,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-core/src/storage.rs", "the files of a project"),
         ("crates/openecraft-core/src/subproject.rs", "a subproject takes it along"),
         ("crates/openecraft-core/src/transfer.rs", "a copied page takes it along"),
+        ("crates/openecraft-core/src/unplaced.rs", "a device of a switched-off symbol is not to be placed"),
         ("crates/openecraft-core/src/verify.rs", "the integrity of all data"),
         ("crates/openecraft-design/src/conndef.rs", "an end that is switched off is no orphan"),
         ("crates/openecraft-design/src/interchange.rs", "ids in use"),

@@ -1064,6 +1064,11 @@ impl App {
             self.placed(&ctx, page, id, &part);
             if matches!(self.editor.tool, Tool::Place(_)) {
                 self.arm_part(&ctx, &part, None);
+            } else if self.insert_center.all_functions {
+                let tag = self.session.prj.pages.get(page).and_then(|p| p.symbols.iter().find(|s| s.id == id)).map(|s| s.tag.clone());
+                if let Some(tag) = tag.filter(|t| !t.is_empty()) {
+                    self.place_open_functions(&tag);
+                }
             }
         } else if let Some(id) = out.placed {
             let linked = link_placed_channel(&mut self.session, &self.parts_db, page, id);
@@ -1213,7 +1218,7 @@ impl App {
                 ui.separator();
             }
             if self.selected_tag().is_some() {
-                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
+                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::ExchangeDeviceTags, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
                     self.cmd_button(ui, c);
                 }
                 // A device placed in a cabinet or room: there in the layout or in 3D.

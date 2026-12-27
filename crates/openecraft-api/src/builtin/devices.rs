@@ -68,6 +68,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| list_unplaced_devices(c.project(), a),
     },
     CtxSpec {
+        name: "create_devices",
+        help: tr_const!("Creates devices without a symbol, to be placed later: one or several counted on from a tag, each with a description and a main part (its required accessories come with it); nothing is created when a tag exists already"),
+        params: &[
+            optional("tag", Kind::Str, tr_const!("Tag of the first device; its last number is counted on (default: the next free tag by the letters of the part)")),
+            optional("count", Kind::Int, tr_const!("Number of devices (default 1)")),
+            optional("structure", Kind::Str, tr_const!("Structure of a tag given automatically, e.g. =A1+CAB1")),
+            optional("part", Kind::Str, tr_const!("Part number")),
+            optional("description", Kind::Str, tr_const!("Description of each device")),
+        ],
+        run: create_devices,
+    },
+    CtxSpec {
         name:"add_device_part",
         help:tr_const!("Assigns a part with a per-terminal or total quantity to a device"),
         params:&[param("tag",Kind::Str,tr_const!("Device tag")),param("part",Kind::Str,tr_const!("Part number")),
@@ -134,6 +146,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: rename_device,
     },
     CtxSpec {
+        name: "exchange_device_tags",
+        help: tr_const!("Exchanges the tags of two devices as one step: each keeps its functions, parts, data, places and connections"),
+        params: &[param("tag", Kind::Str, tr_const!("Device tag")), param("other", Kind::Str, tr_const!("Tag of the other device"))],
+        run: exchange_device_tags,
+    },
+    CtxSpec {
         name: "delete_device",
         help: tr_const!("Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data"),
         params: &[param("tag", Kind::Str, tr_const!("Device tag"))],
@@ -196,6 +214,19 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("y", Kind::Num, tr_const!("Y position in mm (downwards)")),
         ],
         run: |c, a| c.edit(|p| place_open_template(p, a)),
+    },
+    CtxSpec {
+        name: "place_open_functions",
+        help: tr_const!("Places all functions of a device its parts still have open in one step, one beside the other, each with its connection point designations; terminals, plug pins and PLC points stay with their strip, plug or card"),
+        params: &[
+            param("tag", Kind::Str, tr_const!("Device tag")),
+            crate::builtin::common::PAGE,
+            param("x", Kind::Num, tr_const!("X position in mm")),
+            param("y", Kind::Num, tr_const!("Y position in mm (downwards)")),
+            optional("dx", Kind::Num, tr_const!("Step to the right from one function to the next in mm (default 24)")),
+            optional("dy", Kind::Num, tr_const!("Step downwards from one function to the next in mm (default 0)")),
+        ],
+        run: |c, a| c.edit(|p| place_open_functions(p, a)),
     },
     CtxSpec {
         name: "replace_part",
@@ -581,6 +612,31 @@ fn place_open_template(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(out)
 }
 
+fn place_open_functions(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let tag = a.req("tag").trim();
+    check_device(prj, tag)?;
+    let start = [num_in(a, "x", -1e6, 1e6)?.unwrap_or_default(), num_in(a, "y", -1e6, 1e6)?.unwrap_or_default()];
+    let step = [num_in(a, "dx", -1e4, 1e4)?.unwrap_or(24.0), num_in(a, "dy", -1e4, 1e4)?.unwrap_or_default()];
+    if step == [0.0, 0.0] {
+        return Err(tr("dx and dy are both 0: the functions would lie on each other").into());
+    }
+    let db = accessory_db();
+    // The numbers of the templates stay while they are filled one after the other.
+    let open: Vec<u32> = openecraft_core::unplaced::open_function_templates(prj, Some(&db), tag).into_iter().map(|(n, _)| n).collect();
+    if open.is_empty() {
+        return Err(tr_fmt!("{} has no open function template", tag));
+    }
+    let mut placed = Vec::new();
+    for (i, n) in open.into_iter().enumerate() {
+        let at = |axis: usize| start[axis] + step[axis] * i as f32;
+        let args = json!({ "tag": tag, "template": n, "page": a.req("page"), "x": at(0), "y": at(1) });
+        let mut out = place_open_template(prj, &Args(args.as_object().expect("an object")))?;
+        out.as_object_mut().expect("an object").remove("open");
+        placed.push(out);
+    }
+    Ok(json!({ "tag": tag, "placed": placed, "open": open_json(&parts::open_templates(prj, Some(&db), tag)) }))
+}
+
 fn replace_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let (tag, old, number) = (a.req("tag").trim(), a.req("old").trim(), a.req("part").trim());
@@ -602,6 +658,26 @@ fn list_unplaced(prj: &Project, _: &Args) -> Result<Value, String> {
     v.extend(openecraft_core::unplaced::device_functions(prj, None).into_iter().map(|u| item("function", u)));
     v.extend(openecraft_core::unplaced::potentials(prj).into_iter().map(|u| item("potential", u)));
     Ok(Value::Array(v))
+}
+
+fn create_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::unplaced;
+    let text = |key: &str| a.str(key).unwrap_or_default().trim().to_string();
+    let (tag, part, structure) = (text("tag"), text("part"), text("structure"));
+    if !tag.is_empty() && !structure.is_empty() {
+        return Err(tr("Give tag or structure, not both: a tag names its structure itself").into());
+    }
+    let count = int_in(a, "count", 1, unplaced::MAX_NEW.into())?.unwrap_or(1) as u32;
+    let db = accessory_db();
+    ctx.edit(|prj| {
+        if !part.is_empty() && parts::find_part(prj, Some(&db), &part).is_none() {
+            return Err(unknown_part(Some(prj), &part, None));
+        }
+        let tag = if tag.is_empty() { unplaced::next_tag(prj, Some(&db), &structure, &part) } else { tag };
+        let required = !openecraft_core::settings::get_bool(prj, openecraft_core::settings::SKIP_REQUIRED_ACCESSORIES);
+        let new = unplaced::NewDevices { first: tag, count, description: text("description"), part };
+        Ok(json!({ "created": unplaced::create_devices(prj, &db, &new, required)? }))
+    })
 }
 
 /// The devices only their record is left of, planned or forgotten: no symbol (also of an inactive
@@ -788,6 +864,23 @@ fn rename_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn exchange_device_tags(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::placement_ops::{exchange_problem, exchange_released, exchange_tags};
+    ctx.edit(|prj| {
+        let (tag, other) = (a.req("tag").trim(), a.req("other").trim());
+        if let Some(problem) = exchange_problem(prj, tag, other) {
+            return Err(problem);
+        }
+        let released = exchange_released(prj, tag, other);
+        if !released.is_empty() {
+            return Err(released.refuse());
+        }
+        exchange_tags(prj, tag, other);
+        openecraft_core::netlist::ends::align_routes(prj);
+        Ok(json!({ "exchanged": [tag, other] }))
+    })
+}
+
 fn delete_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let tag = a.req("tag").trim();
@@ -823,9 +916,9 @@ pub fn unknown_part(prj: Option<&Project>, number: &str, server: Option<String>)
     }
 }
 
-/// That `tag` is a device of the project: `assign_part` asks before it looks for the part.
+/// That `tag` is a device of the project, placed or not: `assign_part` asks before it looks for the part.
 pub fn check_tag(prj: &Project, tag: &str) -> Result<(), String> {
-    match prj.all_tags().iter().any(|t| t == tag) {
+    match !tag.is_empty() && (prj.all_tags().iter().any(|t| t == tag) || prj.unplaced_tags().any(|t| t == tag)) {
         true => Ok(()),
         false => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", tag))),
     }
