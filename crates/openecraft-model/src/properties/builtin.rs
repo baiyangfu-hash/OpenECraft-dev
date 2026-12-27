@@ -643,4 +643,5 @@ pub(super) const ROWS: &[Row] = &[
     r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
     r("project.regenerate_report_blocks", tr_const!("Generate report blocks that are out of date again after a batch"), Project, General, Bool, "").setting(),
+    r("function.station_modules", tr_const!("PLC modules of the station"), Function, General, MultiLine, "").ro(),
 ];
