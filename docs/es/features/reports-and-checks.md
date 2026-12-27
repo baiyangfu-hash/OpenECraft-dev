@@ -146,6 +146,13 @@ antiguos. *Congelado* (`set_report_block name= frozen=true`) mantiene las págin
 como están ahora: ya no cambian con el proyecto y ningún comando las genera de nuevo hasta que
 el bloque se descongele. Un bloque que sigue el proyecto solo está desactualizado cuando sus
 páginas no pueden seguirlo.
+El ajuste *Generar de nuevo los bloques de informes desactualizados tras un lote*
+(`project.regenerate_report_blocks`, desactivado de forma predeterminada) lo hace al final de
+cada lote de comandos: `batch`, `run_code`, un script guardado y cada proyecto de `run_script`,
+en el paso de deshacer del lote y en el idioma de las páginas. Un bloque con una página
+bloqueada o protegida sigue desactualizado y se nombra. En el editor las páginas llegan cuando
+el análisis está listo; tras un cambio o un deshacer anterior, los bloques siguen
+desactualizados.
 
 ## Formularios
 

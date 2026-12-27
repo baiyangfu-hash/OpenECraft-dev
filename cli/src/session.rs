@@ -1555,33 +1555,57 @@ impl Session {
         };
         let before = h.state();
         let (value, _) = self.plugins.run_txn(command, h, prj, self.origin, sync_ids, args)?;
-        let after = self.history.as_ref().map(History::state);
-        // A follow that cannot be a step leaves the command's step as it is; the answer warns.
-        if let Err(e) = self.follow_report_blocks() {
-            self.warnings.push(e);
-        }
-        // The pages that follow join the step of the command; after a command that changed nothing they stay a step of their own.
-        if let Some(h) = self.history.as_mut().filter(|h| after != Some(before) && Some(h.state()) != after) {
-            h.join_last();
-        }
+        // A stored script is a batch of its commands.
+        self.follow_run(before, command.script.is_some());
         Ok(value)
     }
 
+    /// What follows a run that began at the history state `before`, in its undo step: the pages of the report blocks that
+    /// follow the project, and after a batch those of the blocks that are out of date where the setting asks for it
+    /// ([`Plugins::regenerates_after_batch`]).
+    fn follow_run(&mut self, before: u64, batch: bool) {
+        // Pages that follow after a command that changed nothing stay a step of their own.
+        let made = self.state() != Some(before);
+        self.follow_step(made, Session::follow_report_blocks);
+        if batch && made {
+            self.regenerate_after(before);
+        }
+    }
+
+    /// At the end of a batch that began at the history state `before`: the report blocks that are out of date are
+    /// generated again in its last undo step, where the setting asks for it. A batch that changed nothing generates nothing.
+    pub fn regenerate_after(&mut self, before: u64) {
+        let made = self.state().filter(|s| *s != before);
+        if made.is_none() || !self.project.as_ref().is_some_and(|p| self.plugins.regenerates_after_batch(p)) {
+            return;
+        }
+        self.follow_step(true, Session::regenerate_report_blocks);
+        // New pages can move the rows of a block that follows the project (a table of contents).
+        if self.state() != made {
+            self.follow_step(true, Session::follow_report_blocks);
+        }
+    }
+
+    /// Runs `follow`, whose step joins the one before (`join`). One that cannot be a step leaves that as it is; the answer warns.
+    fn follow_step(&mut self, join: bool, follow: fn(&mut Session) -> Result<(), String>) {
+        let after = self.state();
+        if let Err(e) = follow(self) {
+            self.warnings.push(e);
+        }
+        if let Some(h) = self.history.as_mut().filter(|h| join && Some(h.state()) != after) {
+            h.join_last();
+        }
+    }
+
     /// Runs the commands of `batch` as one transaction of the history (see [`Plugins::run_batch`]): one undo step, a
-    /// failure of any of them changes nothing and names it. Report blocks that follow the project get their pages once,
-    /// after the last command, in the same undo step.
+    /// failure of any of them changes nothing and names it. Report blocks that follow the project, and by a setting those that
+    /// are out of date, get their pages once, after the last command, in the same undo step.
     pub fn run_batch(&mut self, batch: &openecraft_api::Batch) -> Result<Vec<serde_json::Value>, String> {
         let sync_ids = self.is_folder();
         let (Some(prj), Some(h)) = (&mut self.project, &mut self.history) else { return Err(no_project()) };
         let before = h.state();
         let (values, _) = self.plugins.run_batch(batch, h, prj, self.origin, sync_ids, false)?;
-        let after = self.history.as_ref().map(History::state);
-        if let Err(e) = self.follow_report_blocks() {
-            self.warnings.push(e);
-        }
-        if let Some(h) = self.history.as_mut().filter(|h| after != Some(before) && Some(h.state()) != after) {
-            h.join_last();
-        }
+        self.follow_run(before, true);
         Ok(values)
     }
 
@@ -1627,13 +1651,7 @@ impl Session {
                 return Err(e);
             }
         };
-        let after = self.history.as_ref().map(History::state);
-        if let Err(e) = self.follow_report_blocks() {
-            self.warnings.push(e);
-        }
-        if let Some(h) = self.history.as_mut().filter(|h| after != Some(before) && Some(h.state()) != after) {
-            h.join_last();
-        }
+        self.follow_run(before, true);
         Ok(value)
     }
 
@@ -1654,6 +1672,19 @@ impl Session {
             openecraft_core::report_blocks::follow(&mut next, &an);
             Ok((next, ()))
         })
+    }
+
+    /// Generates the report blocks that are out of date again, as a step of its own; the answer names those that could not be.
+    fn regenerate_report_blocks(&mut self) -> Result<(), String> {
+        engine::stats::cloned_project();
+        let mut next = self.project()?.clone();
+        let (queries, plugins) = (&mut self.queries, &self.plugins);
+        let done = openecraft_core::report_blocks::regenerate_outdated(&mut next, |p| openecraft_session::session::analyse(p, queries, None, plugins.reports_of(p), |_, _, _| Vec::new(), &|_| {}));
+        self.warnings.extend(done.refused);
+        if done.blocks.is_empty() {
+            return Ok(());
+        }
+        self.edit_typed("generate_report_blocks", |_| Ok((next, ())))
     }
 
     /// The state of the history (none without a project): [`Session::take_back`] returns to it.
