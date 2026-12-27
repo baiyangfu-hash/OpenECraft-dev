@@ -117,7 +117,15 @@ fn an_overload_device_set_far_above_its_motor_does_not_protect_it() {
     let unknown = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.severity == Severity::Warning).map(|i| i.message()).collect::<Vec<_>>();
     let cannot = |range: &str| unknown(&starter("63 A", range, "4.8 A", "10 mm²")).iter().any(|m| m.starts_with("-F2: cannot be set to the 4.8 A of -M1"));
     assert_eq!([cannot("4 - 6 A"), cannot("5 - 8 A"), cannot("5.5 - 8 A"), cannot("6 - 9 A")], [false, false, true, false]);
-    assert!(unknown(&starter("63 A", "4 - 6 A", "", "10 mm²")).contains(&"-F2: not verified, rated current of the motor -M1 missing: its overload protection".to_string()));
+    let missing = "-F2: not verified, rated current of the motor -M1 missing: its overload protection".to_string();
+    let mut k = starter("63 A", "4 - 6 A", "", "10 mm²");
+    assert!(unknown(&k).contains(&missing));
+    // The current stated for the motor itself is enough.
+    let set = |k: &mut Kit, a: &str| openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-M1".into()), "device.rated_current", a).unwrap();
+    set(&mut k, "4.8");
+    assert!(!unknown(&k).contains(&missing) && errors(&k).is_empty());
+    set(&mut k, "2");
+    assert!(errors(&k)[0].starts_with("-F2: set to 4 A or more, -M1 takes 2 A"), "{:?}", errors(&k));
 }
 
 /// -F1 of 100 A feeding heater -E1 over the cables (tag, cross-section, length).
@@ -190,6 +198,11 @@ fn a_load_without_a_rated_current_is_named_with_its_cable() {
     let drops = |k: &Kit| cable_drops(&k.prj, &openecraft_core::analysis::Analysis::build(&k.prj).connections);
     let d = &drops(&k)[0];
     assert_eq!((d.missing()[0].text().as_str(), d.verdict(5.0)), ("-W1: not verified, rated current of the load -E1 missing", Some(openecraft_core::issue::Verdict::NotVerified)));
+    // The current stated for the load itself is enough.
+    let heater = openecraft_core::properties::Object::Device("-E1".into());
+    openecraft_core::properties::set(&mut k.prj, &heater, "device.rated_current", "40").unwrap();
+    assert_eq!((drops(&k)[0].current, drops(&k)[0].missing().len()), (Some(40.0), 0));
+    openecraft_core::properties::set(&mut k.prj, &heater, "device.rated_current", "").unwrap();
     // Nothing at the end of the cable is no load.
     k.prj.pages[0].symbols.last_mut().unwrap().sym = "term".into();
     let d = &drops(&k)[0];

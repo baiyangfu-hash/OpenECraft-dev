@@ -243,7 +243,7 @@ fn a_program_changes_neither_the_setting_nor_the_record() {
 fn only_the_command_line_asks() {
     let prj = released();
     let i = prj.revisions.len() - 1;
-    let run = |origin, ask: fn(&str) -> bool| step(&prj, &Maker { origin, ask: Some(ask), person: "Kim", ..agent() }, |p| _ = revision::delete(p, i).unwrap());
+    let run = |origin, ask: fn(&str) -> bool| step(&prj, &Maker { origin, ask: asked(ask), person: "Kim", ..agent() }, |p| _ = revision::delete(p, i).unwrap());
     assert!(run(Origin::Cli, |_| true).is_ok());
     assert!(run(Origin::Cli, |_| false).is_err());
     assert!(run(Origin::Mcp, |_| true).is_err());
@@ -328,19 +328,50 @@ fn undo_and_redo_of_a_program_neither_remove_nor_bring_back_a_sign_off() {
     assert!(moved(&on, &ops(&on, &before), true).is_none() && moved(&on, &ops(&on, &before), false).is_some());
 }
 
+fn no_finding(_: &Project, _: &str) -> Option<Issue> {
+    None
+}
+
+fn asked(confirm: fn(&str) -> bool) -> Option<Ask<'static>> {
+    Some(Ask { confirm, finding: &no_finding })
+}
+
+/// A command somebody prepared with a harmless text: the person sees, and signs, what the project says.
 #[test]
-fn the_question_names_what_is_signed_and_the_name_is_that_of_the_settings() {
+fn the_question_shows_the_finding_of_the_project_and_the_name_of_the_settings() {
+    fn found(_: &Project, key: &str) -> Option<Issue> {
+        (key == "safety.1a:2:3").then(|| Issue::plain(Severity::Error, "Stop reaches PL a, PL e is required".to_string(), Some((0, 0))))
+    }
     fn told(question: &str) -> bool {
-        ["safety.1a:2:3", "No category", "Kim"].iter().all(|w| question.contains(w))
+        ["Stop reaches PL a, PL e is required", "Error", "Kim"].iter().all(|w| question.contains(w)) && !question.contains("typo")
     }
     let prj = project();
-    let cli = Maker { origin: Origin::Cli, person: "Kim", date: "2026-12-26", ask: Some(told), ..Maker::default() };
-    let done = step(&prj, &cli, |p| p.check_settings.accepted.push(Accepted { id: "safety.1a:2:3".into(), message: "No category".into(), user: "Anna".into(), ..Default::default() })).unwrap();
-    assert_eq!(done.check_settings.accepted.last().unwrap().user, "Kim");
+    let cli = Maker { origin: Origin::Cli, person: "Kim", date: "2026-12-26", ask: Some(Ask { confirm: told, finding: &found }), ..Maker::default() };
+    let accept = |id: &'static str| move |p: &mut Project| p.check_settings.accepted.push(Accepted { id: id.into(), message: "A typo in a text".into(), user: "Anna".into(), ..Default::default() });
+    let done = step(&prj, &cli, accept("safety.1a:2:3")).unwrap();
+    let a = done.check_settings.accepted.last().unwrap();
+    assert_eq!((a.user.as_str(), a.message.as_str()), ("Kim", "Stop reaches PL a, PL e is required"));
+    assert!(!a.content.is_empty());
+    // Nothing the project does not say is signed, whatever the answer; also not beside something else.
+    let yes = Maker { ask: Some(Ask { confirm: |_| true, finding: &found }), ..cli };
+    assert!(step(&prj, &yes, accept("safety.1a:9:9")).is_err());
+    let both = |p: &mut Project| {
+        p.check_settings.agents = AgentPolicy::None;
+        accept("safety.1a:9:9")(p);
+    };
+    assert!(step(&prj, &yes, both).is_err());
+    // All that a step signs is named, not only the first of it.
+    let all = Maker { ask: Some(Ask { confirm: |q| q.contains("set_agent_check_policy") && q.contains("PL e is required"), finding: &found }), ..cli };
+    let both = |p: &mut Project| {
+        p.check_settings.agents = AgentPolicy::None;
+        accept("safety.1a:2:3")(p);
+    };
+    step(&prj, &all, both).unwrap();
     // Without a name nobody signs, whatever the answer.
-    let e = step(&prj, &Maker { person: " ", ask: Some(|_| true), ..cli }, |p| p.inspection.header.signed_by = "Anna".into()).unwrap_err();
+    let e = step(&prj, &Maker { person: " ", ..yes }, |p| p.inspection.header.signed_by = "Anna".into()).unwrap_err();
     assert!(e.contains("project.identity"), "{e}");
-    let done = step(&prj, &Maker { ask: Some(|q| q.contains("Kim")), ..cli }, |p| p.inspection.header.signed_by = "Anna".into()).unwrap();
+    // The report is signed with the result it has.
+    let done = step(&prj, &Maker { ask: asked(|q| q.contains("Kim") && q.contains("Result of the inspection report")), ..cli }, |p| p.inspection.header.signed_by = "Anna".into()).unwrap();
     assert_eq!(done.inspection.header.signed_by, "Kim");
 }
 
@@ -370,13 +401,13 @@ fn a_program_takes_over_no_branch_that_brings_a_sign_off() {
     signed.check_settings.accepted.push(Accepted { id: "safety.1:2:3".into(), user: "Anna".into(), ..Default::default() });
     let run = |after: &Project, origin, ask: Option<fn(&str) -> bool>| {
         let ops: Vec<Op> = crate::engine::diff(&before, after).into_iter().map(Op::Typed).collect();
-        (take_over(&history, after, &ops, origin, ask), super::brought(&before, after, &ops))
+        (take_over(&history, after, &ops, origin, ask.and_then(asked)), super::brought(&before, after, &ops))
     };
     let (taken, brought) = run(&signed, Origin::Mcp, Some(|_| true));
     assert!(taken.is_err());
     assert_eq!(brought.len(), 2, "all of them are told: {brought:?}");
     assert!(run(&signed, Origin::Cli, None).0.is_err());
-    assert!(run(&signed, Origin::Cli, Some(|q| q.contains("safety.1:2:3"))).0.is_ok());
+    assert!(run(&signed, Origin::Cli, Some(|q| q.contains("safety.1:2:3") && q.contains("Sign the inspection report"))).0.is_ok());
     assert!(run(&signed, Origin::Editor, None).0.is_ok());
     let (taken, brought) = run(&drawn, Origin::Mcp, None);
     assert!(taken.is_ok() && brought.is_empty());

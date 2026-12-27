@@ -381,8 +381,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   copie antérieure du projet (`--other @file`) possède et que le projet n'a plus : chacun avec
   son ID, son nom et sa page, et avec l'heure (UTC), l'auteur, le client, la session,
   l'interface et la commande de sa suppression d'après `history/`. Ces valeurs sont `null`
-  quand l'historique ne les nomme pas : la ligne a été nettoyée, ou l'objet a disparu sans
-  suppression propre, par exemple quand une option de modèle est désactivée. Les articles, les
+  quand l'historique ne les nomme pas : la ligne a été nettoyée, l'objet a disparu sans
+  suppression propre, par exemple quand une option de modèle est désactivée, ou une étape
+  ultérieure a remplacé le projet ou tous les objets du type. Elles sont aussi `null` pour un
+  bornier, un connecteur ou une carte API retiré alors que son appareil reste. Une page
+  supprimée vaut pour tout ce qu'elle portait : ses éléments ne sont pas listés. `pages_only`
+  vaut `true` pour une révision qui ne garde que ses pages (un brouillon, une révision en
+  revue ou diffusée par une ancienne version) : les appareils, câbles, faisceaux et
+  enveloppes supprimés ne sont alors pas listés. Les articles, les
   potentiels et les classes de liaison n'ont pas d'ID et sont omis. Le point d'accès MCP de
   l'éditeur le propose aussi.
 - **Maintenance du projet :** `compress_project` liste ce que le projet n'utilise plus :
@@ -929,10 +935,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   fixes restent tels quels ; `delete_report_level` supprime les blocs d'un niveau avec
   les pages qu'ils ont générées. Chacune est une étape d'annulation.
   `list_report_blocks` et `list_report_tree` disent quels blocs sont périmés
-  (`out_of_date`) ; `set_report_block --frozen true` fige les pages d'un bloc.
-  `set_setting --key regenerate_report_blocks --value true` les fait générer à nouveau à la
-  fin de chaque lot (`batch`, `run_code`, un script enregistré, un projet de `run_script`),
-  dans son étape d'annulation ; ce réglage est désactivé par défaut.
+  (`out_of_date`) ; `set_report_block --frozen true` fige les pages d'un bloc,
+  `detach_report_pages --name List` en fait des pages indépendantes, et
+  `generate_report_blocks --out_of_date true` ne génère que les blocs périmés, aussi en
+  dernière étape d'un lot. `set_setting --key regenerate_report_blocks --value true` les fait
+  générer à nouveau à la fin de chaque lot (`batch`, `run_code`, un script enregistré, un projet
+  de `run_script`), dans son étape d'annulation ; ce réglage est désactivé par défaut.
 
 Le serveur MCP est le `openecraft-cli` des paquets : sous Windows le composant d'installation
 *Ligne de commande et serveur MCP pour les agents IA* (type d'installation *Installation
