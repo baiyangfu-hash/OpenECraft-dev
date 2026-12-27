@@ -46,6 +46,11 @@ fn list_deletions_names_who_deleted_what_a_revision_still_has() {
 
     let by_file = ask(&prj, json!({ "other": serde_json::to_value(&before).unwrap() })).unwrap();
     assert_eq!((&by_file["deleted"], &by_file["revision"]), (&by_revision["deleted"], &Value::Null));
+    assert_eq!((&by_revision["pages_only"], &by_file["pages_only"]), (&json!(false), &json!(false)));
+    // A revision that keeps no project of its own, as one released before #1178, says that it knows the pages alone.
+    let mut old = prj.clone();
+    old.revisions[0].project = Default::default();
+    assert_eq!(ask(&old, json!({ "revision": "B1" })).unwrap()["pages_only"], json!(true));
     assert_eq!(ask(&before, json!({ "revision": "B1" })).unwrap()["deleted"], json!([]));
     assert!(ask(&prj, json!({ "revision": "none" })).is_err());
     assert_eq!(ask(&Project::default(), json!({})).unwrap_err(), ask(&Project::default(), json!({ "revision": " " })).unwrap_err(), "nothing released");
