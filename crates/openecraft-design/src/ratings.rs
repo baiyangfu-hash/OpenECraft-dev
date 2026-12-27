@@ -69,6 +69,23 @@ fn rank(kind: FnKind) -> u8 {
     }
 }
 
+/// The protective part `p` with the ratings set for its device, except one that cannot be set (a fuse, a circuit
+/// breaker of characteristic B, C, D, K or Z): its own current counts. Where the part does not tell whether it can be
+/// set, the larger of the two currents counts. Of one whose current cannot be read the one set for the device counts.
+/// The check tells all of it ([`problems`]).
+pub(crate) fn settable(own: OwnRatings, p: Cow<Part>, kind: FnKind) -> Option<Cow<Part>> {
+    let Some(rated) = crate::protection::stated_current(&p) else { return own.on(Some(p)) };
+    let fixed = crate::protection::is_fixed(&p, kind);
+    if !fixed && (crate::protection::is_adjustable(&p, kind) || own.current.is_none_or(|set| set >= rated)) {
+        return own.on(Some(p));
+    }
+    if parse_current(&p.current) == Some(rated) {
+        return Some(p);
+    }
+    // A range the other readers do not know.
+    Some(Cow::Owned(Part { current: format!("{rated} A"), ..p.into_owned() }))
+}
+
 /// The device is drawn with a function of this kind.
 pub(crate) fn drawn_as(prj: &Project, tag: &str, kind: FnKind) -> bool {
     properties::placed_symbols(prj, tag).into_iter().any(|s| kind_of(prj, s) == Some(kind))

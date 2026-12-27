@@ -14,7 +14,7 @@ use crate::netlist::{Connection, Netlist, PinRef};
 use crate::functions::kind_of;
 use crate::parts::{FnKind, Part};
 use crate::potentials::{joined_net, props_of, short_between, Source};
-use crate::ratings::{keep_symbols, main_part, OwnRatings};
+use crate::ratings::{keep_symbols, main_part, settable, OwnRatings};
 pub use crate::functions::{declared_partner, primary_partner};
 use crate::issue::{Issue, Severity};
 use crate::symbols::{ContactKind, Func};
@@ -117,23 +117,6 @@ pub fn fuse_link<'a>(prj: &'a Project, tag: &str) -> Option<Cow<'a, Part>> {
 fn link_of<'a>(prj: &'a Project, tag: &str) -> Option<Cow<'a, Part>> {
     let current = |p: &Part| parse_current(&p.current).unwrap_or(0.0);
     device_parts(prj, tag).into_iter().filter(|p| p.subgroup == FUSE_LINK).max_by(|a, b| current(a).total_cmp(&current(b)))
-}
-
-/// The protective part `p` with the ratings set for its device, except one that cannot be set (a fuse, a circuit
-/// breaker of characteristic B, C, D, K or Z): its own current counts. Where the part does not tell whether it can be
-/// set, the larger of the two currents counts. Of one whose current cannot be read the one set for the device counts.
-/// The check tells all of it (`ratings::problems`).
-fn settable(own: OwnRatings, p: Cow<Part>, kind: FnKind) -> Option<Cow<Part>> {
-    let Some(rated) = crate::protection::stated_current(&p) else { return own.on(Some(p)) };
-    let fixed = crate::protection::is_fixed(&p, kind);
-    if !fixed && (crate::protection::is_adjustable(&p, kind) || own.current.is_none_or(|set| set >= rated)) {
-        return own.on(Some(p));
-    }
-    if parse_current(&p.current) == Some(rated) {
-        return Some(p);
-    }
-    // A range the other readers do not know.
-    Some(Cow::Owned(Part { current: format!("{rated} A"), ..p.into_owned() }))
 }
 
 /// The parts of the device `tag` that protect, as they state themselves: its fuse link, otherwise those of
