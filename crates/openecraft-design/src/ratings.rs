@@ -191,7 +191,7 @@ pub(crate) fn problems(prj: &Project) -> Vec<Issue> {
             }
             let target = prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == *tag).map(|s| (pi, s.id)));
             if crate::protection::is_unreadable(&p) {
-                out.push(crate::issue!(Severity::Warning, target, "{}: the current \"{}\" of its part {} cannot be read (expected as 63 A), the calculations take the {} A set for the device", tag, p.current, p.number, set));
+                out.push(crate::issue!(Severity::Warning, target, "{}: the current \"{}\" of its part {} cannot be read (expected as 63 A), the calculations take the {} A set for the device: a lower current than that of the part can hide errors", tag, p.current, p.number, set));
                 continue;
             }
             let Some(rated) = crate::protection::stated_current(&p).filter(|r| (set - r).abs() > 0.005 * r) else { continue };

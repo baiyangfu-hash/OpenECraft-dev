@@ -391,7 +391,7 @@ pub fn of_device(prj: &Project, tag: &str) -> Option<Protection> {
         // The magnetic release of a motor protection switch is fixed: a lower setting of the device does not lower its
         // current.
         if found.characteristic == Characteristic::Motor {
-            let full = crate::sizing::part(prj, &found.part).and_then(|p| crate::sizing::parse_current(&p.current));
+            let full = crate::sizing::part(prj, &found.part).and_then(|p| stated_current(&p));
             if let Some(full) = full {
                 let (lo, hi) = found.instantaneous;
                 found.instantaneous = (lo * full / found.rated, hi * full / found.rated);

@@ -156,7 +156,7 @@ fn a_protective_device_protects_at_the_rated_current_set_for_it() {
 fn no_way_to_write_the_current_of_a_part_lets_an_error_pass_silently() {
     const FIXED: &str = "is rated 63 A and cannot be set to that: the calculations take 63 A";
     const LARGER: &str = "states 63 A and not whether it can be set: the calculations take the larger, 63 A";
-    const UNREAD: &str = "cannot be read (expected as 63 A), the calculations take the 10 A set for the device";
+    const UNREAD: &str = "cannot be read (expected as 63 A), the calculations take the 10 A set for the device: a lower current than that of the part can hide errors";
     // The current of the part; with the characteristic C and without one what counts with 10 A set for the device, and
     // the end of the message ("": none).
     let rows = [
@@ -215,7 +215,7 @@ fn a_fuse_base_with_an_unreadable_link_counts_with_the_current_set() {
     set(&mut prj, "-F1", CURRENT, "63 A");
     assert_eq!((protective_current(&prj, "-F1"), of_device(&prj, "-F1").map(|p| p.rated)), (Some(63.0), Some(63.0)));
     let found: Vec<String> = problems(&prj).iter().map(|i| i.message()).collect();
-    assert_eq!(found, ["-F1: the current \"63\" of its part LINK cannot be read (expected as 63 A), the calculations take the 63 A set for the device"]);
+    assert_eq!(found, ["-F1: the current \"63\" of its part LINK cannot be read (expected as 63 A), the calculations take the 63 A set for the device: a lower current than that of the part can hide errors"]);
 }
 
 #[test]
@@ -225,6 +225,15 @@ fn the_magnetic_release_of_a_motor_protection_switch_does_not_follow_its_setting
     let (_, lo, hi) = release(&prj);
     set(&mut prj, "-Q1", CURRENT, "8 A");
     assert_eq!(release(&prj), (8.0, lo, hi));
+    // It follows the top of a setting range, whatever way the range is written.
+    prj.parts[0].current = "16 A".into();
+    set(&mut prj, "-Q1", CURRENT, "");
+    let (_, lo, hi) = release(&prj);
+    set(&mut prj, "-Q1", CURRENT, "12 A");
+    for range in ["10 - 16 A", "10...16 A", "10..16 A", "10 … 16 A", "10 to 16 A", "10 A - 16 A"] {
+        prj.parts[0].current = range.into();
+        assert_eq!(release(&prj), (12.0, lo, hi), "{range}");
+    }
 }
 
 #[test]
