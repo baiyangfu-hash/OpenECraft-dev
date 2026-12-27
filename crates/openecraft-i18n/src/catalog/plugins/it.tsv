@@ -1803,3 +1803,4 @@ z of the foot of the rod in the floor plan of the building, mm	z del piede dell'
 {}: part {} is discontinued, successor {}	{}: l'articolo {} è fuori produzione, successore {}
 {}: the program to run is missing	{}: manca il programma da eseguire
 {}: {} is too large	{}: {} è troppo grande
+With pages for every group: one page without rows while no group has any (default false)	Con pagine per ogni gruppo: una pagina senza righe finché nessun gruppo ne ha (predefinito false)

@@ -3987,3 +3987,5 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Rør- / slangeliste
 🔎 Data portal	🔎 Dataportal
 🗄 Parts database	🗄 Artikeldatabase
+A page without rows while no group has any	En side uden rækker, så længe ingen gruppe har nogen
+Without it, a report with no rows has no page. A block without groups always has one.	Uden den har en rapport uden rækker ingen side. En blok uden grupper har altid en.

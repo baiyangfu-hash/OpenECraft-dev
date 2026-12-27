@@ -1803,3 +1803,4 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {}: part {} is discontinued, successor {}	{}: artikel {} er udgået, efterfølger {}
 {}: the program to run is missing	{}: programmet, der skal køres, mangler
 {}: {} is too large	{}: {} er for stort
+With pages for every group: one page without rows while no group has any (default false)	Med sider for hver gruppe: en side uden rækker, så længe ingen gruppe har nogen (standard false)

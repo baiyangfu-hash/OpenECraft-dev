@@ -574,7 +574,21 @@ pub fn block_pages_of(prj: &Project, table: Option<&Table>, block: &ReportBlock)
         let n = table.rows.iter().filter(|r| r.get(gc) == Some(&g)).count();
         out.extend(chunks(n).map(|f| (Some(g.clone()), f)));
     }
+    if out.is_empty() && block.empty_page {
+        out.push((None, 0));
+    }
     out
+}
+
+/// The groups a page of block `b` for `group` is limited to: a page of all groups shows those the block takes.
+fn page_groups<'a>(b: &'a ReportBlock, group: &Option<String>) -> &'a str {
+    if b.per_group && group.is_some() { "" } else { &b.groups }
+}
+
+/// A page of all groups in block `b` with pages for every group ([`ReportBlock::empty_page`]) is limited to groups the
+/// block no longer takes: neither its place nor its rows tell.
+fn other_groups(prj: &Project, b: &ReportBlock) -> bool {
+    b.per_group && prj.pages.iter().filter_map(|p| p.report.as_ref()).any(|r| r.is_of(&b.name) && r.group.is_none() && r.groups != b.groups)
 }
 
 /// Removes the pages that `mine` selects and returns where they were and their names.
@@ -629,7 +643,7 @@ fn out_of_date(prj: &Project, an: &Analysis, b: &ReportBlock) -> Option<bool> {
     // Without the catalog of its language the texts of the report would be English: its hash tells nothing then.
     let readable = b.result.split_once(':').and_then(|(code, _)| openecraft_i18n::Lang::from_code(code)).is_none_or(openecraft_i18n::loaded);
     let changed = !b.auto && !b.result.is_empty() && readable && result(prj, an, b).is_some_and(|now| now != b.result);
-    Some(changed || have != block_pages_of(prj, Some(&table), b).len())
+    Some(changed || have != block_pages_of(prj, Some(&table), b).len() || other_groups(prj, b))
 }
 
 /// Whether each report block is out of date (derived, nothing is stored; none: its report is not there). `analyse`
@@ -854,7 +868,7 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
         let mut page = Page::new(id, &name, &description, PageKind::Report(b.kind));
         page.function = b.function.clone();
         page.location = b.location.clone();
-        page.report = Some(ReportPart { block: b.name.clone(), scheme: b.scheme.clone(), group: key.0.clone(), first: key.1, view, groups: if b.per_group { String::new() } else { b.groups.clone() }, ..Default::default() });
+        page.report = Some(ReportPart { block: b.name.clone(), scheme: b.scheme.clone(), group: key.0.clone(), first: key.1, view, groups: page_groups(&b, &key.0).to_string(), ..Default::default() });
         let i = crate::ops::insert_page(prj, at, page);
         prj.page_number_given(i);
         // The first page of the block in a section that has no pages yet.
@@ -873,12 +887,11 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
     }
     // The kept pages take the block's report, scheme and groups.
     let kind = PageKind::Report(b.kind);
-    let groups = if b.per_group { "" } else { &b.groups };
-    let other = |p: &&Page| mine(p) && (p.kind != kind || p.report.as_ref().is_some_and(|r| r.scheme != b.scheme || r.groups != groups));
+    let other = |p: &&Page| mine(p) && (p.kind != kind || p.report.as_ref().is_some_and(|r| r.scheme != b.scheme || r.groups != page_groups(&b, &r.group)));
     for p in prj.pages.iter_mut().filter(other) {
         let Some(r) = p.report.as_mut() else { continue };
         r.scheme = b.scheme.clone();
-        r.groups = groups.to_string();
+        r.groups = page_groups(&b, &r.group).to_string();
         if p.kind != kind {
             p.kind = kind;
             p.description = describe(&r.group);
@@ -933,7 +946,7 @@ fn fits(prj: &Project, an: &Analysis, b: &ReportBlock) -> bool {
     let mut have: Vec<(Option<String>, usize)> = prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.is_of(&b.name)).map(|r| (r.group.clone(), r.first)).collect();
     want.sort();
     have.sort();
-    want == have
+    want == have && !other_groups(prj, b)
 }
 
 /// Makes the tables of the blocks `which` takes before the first block changes the pages: a table is of the

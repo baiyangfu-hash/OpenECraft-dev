@@ -5684,3 +5684,5 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Rohr- / Schlauchmaterialliste	📊 Liste des tubes / tuyauteries	📊 Lista de tubos / tuberías
 🔎 Data portal	🔎 Data Portal	🔎 Portail de données	🔎 Portal de datos
 🗄 Parts database	🗄 Artikeldatenbank	🗄 Base d'articles	🗄 Base de datos de artículos
+A page without rows while no group has any	Eine Seite ohne Zeilen, solange keine Gruppe welche hat	Une page sans lignes tant qu'aucun groupe n'en a	Una página sin filas mientras ningún grupo tenga
+Without it, a report with no rows has no page. A block without groups always has one.	Ohne sie hat ein Bericht ohne Zeilen keine Seite. Ein Block ohne Gruppen hat immer eine.	Sans elle, un rapport sans lignes n'a pas de page. Un bloc sans groupes en a toujours une.	Sin ella, un informe sin filas no tiene página. Un bloque sin grupos siempre tiene una.

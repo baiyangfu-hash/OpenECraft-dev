@@ -1803,3 +1803,4 @@ z of the foot of the rod in the floor plan of the building, mm	z основи с
 {}: part {} is discontinued, successor {}	{}: виріб {} знято з виробництва, наступник {}
 {}: the program to run is missing	{}: відсутня програма для запуску
 {}: {} is too large	{}: {} завелике
+With pages for every group: one page without rows while no group has any (default false)	Зі сторінками для кожної групи: одна сторінка без рядків, поки в жодній групі їх немає (за замовчуванням false)

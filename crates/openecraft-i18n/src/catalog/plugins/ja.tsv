@@ -1782,3 +1782,4 @@ z of the foot of the rod in the floor plan of the building, mm	建物の平面�
 {}: part {} is discontinued, successor {}	{}: 部品 {} は生産終了です。後継品 {}
 {}: the program to run is missing	{}: 実行するプログラムがありません
 {}: {} is too large	{}: {} は大きすぎます
+With pages for every group: one page without rows while no group has any (default false)	グループごとのページの場合: どのグループにも行がない間、行のないページを 1 つ (既定値 false)

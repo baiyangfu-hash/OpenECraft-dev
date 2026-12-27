@@ -3272,3 +3272,4 @@ z of the foot of the rod in the floor plan of the building, mm	z des Fußes der 
 {}: part {} is discontinued, successor {}	{}: Artikel {} ist abgekündigt, Nachfolger {}	{} : l'article {} est arrêté, successeur {}	{}: el artículo {} está descatalogado, sucesor {}
 {}: the program to run is missing	{}: das auszuführende Programm fehlt	{} : le programme à exécuter manque	{}: falta el programa que se ejecuta
 {}: {} is too large	{}: {} ist zu groß	{} : {} est trop grand	{}: {} es demasiado grande
+With pages for every group: one page without rows while no group has any (default false)	Mit Seiten für jede Gruppe: eine Seite ohne Zeilen, solange keine Gruppe welche hat (Standard: false)	Avec des pages pour chaque groupe : une page sans lignes tant qu'aucun groupe n'en a (par défaut false)	Con páginas para cada grupo: una página sin filas mientras ningún grupo tenga (por defecto false)
