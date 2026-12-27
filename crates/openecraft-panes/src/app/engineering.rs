@@ -582,11 +582,11 @@ fn file_editor(ui: &mut egui::Ui, prj: &Project, x: &mut Scheme, after: &mut Sch
             }
             ui.label(tr("Labels side by side"));
             ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut x.file.across).range(0..=100));
+                ui.add(egui::DragValue::new(&mut x.file.across).range(0..=100).clamp_existing_to_range(false));
                 ui.label(tr("Rows per page"));
-                ui.add(egui::DragValue::new(&mut x.file.rows_per_page).range(0..=10_000)).on_hover_text(tr("0: all labels on one page"));
+                ui.add(egui::DragValue::new(&mut x.file.rows_per_page).range(0..=10_000).clamp_existing_to_range(false)).on_hover_text(tr("0: all labels on one page"));
                 ui.label(tr("Repetitions"));
-                ui.add(egui::DragValue::new(&mut x.file.repeat).range(0..=1_000)).on_hover_text(tr("How often every label is written"));
+                ui.add(egui::DragValue::new(&mut x.file.repeat).range(0..=1_000).clamp_existing_to_range(false)).on_hover_text(tr("How often every label is written"));
             });
             ui.end_row();
         });
