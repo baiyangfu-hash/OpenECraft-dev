@@ -8,8 +8,7 @@ use crate::parts::{FnKind, FunctionTemplate, PartRef};
 /// Data the parts of the demo, the examples, the templates and the project wizard do not state (or the table
 /// of the current-carrying capacity does not have), so that a check cannot verify them: nobody invents the
 /// values. Everything else a check finds there is a mistake in the project.
-const KNOWN_GAPS: [(&str, &str); 5] = [
-    ("short_circuit", "{}: not verified, making capacity missing"),
+const KNOWN_GAPS: [(&str, &str); 4] = [
     ("short_circuit", "{}: not verified, let-through energy for cable {} missing"),
     ("short_circuit", "{}: not verified, breaking capacity missing"),
     ("cable_sizing", "{}: not verified, no current-carrying capacity known for the cross-section {} behind it"),
