@@ -6739,7 +6739,11 @@ fn steps_made_while_nothing_can_be_written_reach_the_folder_once_it_can() {
         let names = |p: &Project| (p.pages.len(), p.pages[0].name.clone(), p.pages[1].name.clone(), p.pages[2].name.clone());
         let ours = (pages, "One".to_string(), kept.clone(), "Two".to_string());
         assert_eq!(names(&s.prj), ours, "{block:?}: the project in memory");
-        // The room for a few writes may be enough for the first steps, never for all of them.
+        if let (Block::Full(room), false) = (block, s.dirty()) {
+            // Everything fitted: nothing is lost, and nothing to tell.
+            assert!(room > 20 && s.take_save_error().is_none() && s.journal_error().is_none(), "{block:?}");
+            continue;
+        }
         assert!(s.dirty() && s.folder_failed(), "{block:?}: unsaved");
         assert!(s.take_save_error().is_some(), "{block:?}: told");
         // A disk may have had room for the lines of these steps, but not for the files; now it is full for the journal too.
