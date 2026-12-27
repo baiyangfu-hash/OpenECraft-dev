@@ -124,6 +124,7 @@ Ammeter, reactive current	Ampermetre, reaktif akım
 Ampere	Amper
 Ampere-hour meter	Amper-saat sayacı
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	{1} dosyası olmayan {0} istemcisinin bir kimliği (dosyalarda bu istemcinin {2} kimliği var)
+An accessory list needs a name	Aksesuar listesinin bir adı olmalıdır
 An address expected instead of {}	{} yerine bir adres bekleniyor
 An enclosure needs a name	Panonun bir adı olmalı
 An enclosure or panel item shows a tag other than the name of its device	Bir pano veya pano öğesi cihazının adından farklı bir etiket gösteriyor
@@ -227,7 +228,6 @@ Buried	Toprağa gömülü
 Bus address	Bus adresi
 Bus connection to {}: the station does not exist	{} ile bus bağlantısı: istasyon mevcut değil
 Bus connection {} - {}: cable {} does not exist	Bus bağlantısı {} - {}: {} kablosu mevcut değil
-Bus coupler	Bus kuplörü
 Busbar machine	Bara işleme makinesi
 Busbar ratings	Bara anma değerleri
 Busbar system	Bara sistemi
@@ -240,7 +240,6 @@ By device tag	Cihaz işaretine göre
 By position (top left first)	Konuma göre (önce sol üst)
 By wire number	Tel numarasına göre
 CH (Switzerland)	CH (İsviçre)
-CPU	CPU
 CPU of the card	Kartın CPU'su
 Cable bridge	Kablo köprüsü
 Cable connection diagram	Kablo bağlantı şeması
@@ -1706,7 +1705,6 @@ Power module	Güç modülü
 Power per area (W/m²)	Alan başına güç (W/m²)
 Power supplies, transformers	Güç kaynakları, transformatörler
 Power supplies, transformers and batteries	Güç kaynakları, transformatörler ve bataryalar
-Power supply	Enerji beslemesi
 Power supply AC/DC	Güç kaynağı AC/DC
 Power supply and transformers	Güç kaynağı ve transformatörler
 Power supply load budget	Güç kaynağı yük bilançosu
@@ -2277,6 +2275,7 @@ The PLC has no input or output {}	PLC'de {} girişi veya çıkışı yok
 The SolidCraft design has no bodies	SolidCraft tasarımında gövde yok
 The SolidCraft design is damaged	SolidCraft tasarımı hasarlı
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	SolidCraft tasarımı modeli olmadan kaydedilmiş: SolidCraft içinde model önbelleğiyle kaydedin
+The accessory list {} is empty	{} aksesuar listesi boş
 The answer is OK, Not OK or Not applicable, not {}	Yanıt OK, Not OK veya Uygulanamaz olmalı, {} değil
 The archive contains no project	Arşiv proje içermiyor
 The archive has no manifest	Arşivin manifestosu yok
@@ -2816,6 +2815,7 @@ yellow	sarı
 {} (rear)	{} (arka)
 {} (routed)	{} (yönlendirilmiş)
 {} (set on another wire of this connection)	{} (bu bağlantının başka bir telinde ayarlanmış)
+{} (the files as they were: {})	{} (dosyaların önceki hâli: {})
 {} (unused)	{} (kullanılmıyor)
 {} ({}) is not connected to the equipotential bonding	{} ({}) eş potansiyel kuşaklamaya bağlı değil
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} ve {} klemens dizisi, fiş veya PLC kartıdır ve birleştirilemez

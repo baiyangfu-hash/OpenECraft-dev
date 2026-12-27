@@ -63,8 +63,10 @@ Buildings	Byggnader
 Built-in	Inbyggd
 Built-in scheme: copy it to change it.	Inbyggt schema: kopiera det för att ändra det.
 Bundles	Knippen
+Bus coupler	Busskopplare
 Busbar	Samlingsskena
 Busbar holder	Samlingsskenhållare
+CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelfästskena
 Cable core	Kabelledare
@@ -80,6 +82,7 @@ Cannot read {}: {}	Det går inte att läsa {}: {}
 Cannot run git: {}	Kan inte köra git: {}
 Cannot start {}: {}	Det går inte att starta {}: {}
 Cannot write {}: {}	Det går inte att skriva {}: {}
+Card	Kort
 Catalog	Katalog
 Catalog id	Katalog-ID
 Category	Kategori
@@ -471,6 +474,7 @@ Name of the template	Mallens namn
 Name of the title block	Namnrutans namn
 Net	Nät
 Never	Aldrig
+New accessory list	Ny tillbehörslista
 New group	Ny grupp
 New identifier	Ny beteckning
 New installation	Ny installation
@@ -674,6 +678,7 @@ Potentials	Potentialer
 Power	Effekt
 Power (kW)	Effekt (kW)
 Power loss	Effektförlust
+Power supply	Matning
 Power supply unit	Nätaggregat
 Pre-planning	Förplanering
 Preferred: the routing takes a longer way along it	Föredragen: dragningen tar en längre väg längs den
@@ -779,6 +784,7 @@ Rework	Omarbetning
 Right	Höger
 Right side	Höger sida
 Role	Roll
+Roles	Roller
 Roof	Tak
 Room	Rum
 Room (location, e.g. +ROOM1); without: every room	Rum (plats, t.ex. +ROOM1); utan: alla rum
@@ -853,6 +859,7 @@ Single-line diagram	Enlinjeschema
 Site	Tomt
 Site plan	Situationsplan
 Size	Storlek
+Slot	Kortplats
 Smallest illuminance	Minsta belysningsstyrka
 Socket side	Hylssida
 Solenoid not linked	Magnetspole inte länkad
@@ -866,6 +873,7 @@ Standards	Standarder
 Start	Start
 Started	Påbörjad
 State	Tillstånd
+Station	Station
 Status	Status
 Step {} of the batch ({}) failed, the batch was taken back: {}	Steg {} i batchen ({}) misslyckades, batchen togs tillbaka: {}
 Stop	Stopp
@@ -914,6 +922,7 @@ Texts	Texter
 The PLC plugin is switched off	PLC-pluginet är avstängt
 The change could not be made an undo step and was not made	Ändringen kunde inte bli ett ångra-steg och gjordes inte
 The changes are listed as files only: {}	Ändringarna listas bara som filer: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Kommandona i sin ordning: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Dörrarna visas stängda (annars utelämnas de och insidan syns)
 The export profile {} is no scheme of a table	Exportprofilen {} är inget schema för en tabell
 The first {} of {} rows	De första {} av {} rader

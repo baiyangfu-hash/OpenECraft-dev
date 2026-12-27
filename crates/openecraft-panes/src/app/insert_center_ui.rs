@@ -9,6 +9,7 @@ use crate::editor::{symbol_icon, PlacePayload};
 use crate::insert_center::{CatalogCache, CatalogNode, Entry, InsertCenter};
 use openecraft_core::item_number::ItemNumber;
 use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
+use openecraft_core::ops::PasteTags;
 use openecraft_core::parts::PartsDb;
 use openecraft_core::properties::PropDef;
 use openecraft_core::symlib::ema;
@@ -39,11 +40,11 @@ pub enum Pick {
 /// A click of the Insert center that changes the project: one undo step each ([`insert_center_step`]).
 pub enum Step {
     /// A macro entry: the property definitions it brings along are taken over as the project setting says; a page macro
-    /// is inserted after page `after` (the values fill its placeholders).
-    Macro(usize, Macro, BTreeMap<String, String>),
+    /// is inserted after page `after` (the values fill its placeholders; the tags of the devices there already).
+    Macro(usize, Macro, BTreeMap<String, String>, PasteTags),
     /// A page macro as a new page after page `after`, when the question about its definitions is answered: with `true` they
     /// are taken over in the same step.
-    InsertPage(usize, Macro, BTreeMap<String, String>, bool),
+    InsertPage(usize, Macro, BTreeMap<String, String>, PasteTags, bool),
     /// The property definitions of a window macro, after the question about them was answered with yes.
     TakeProperties(Macro),
     /// The symbols of the representations of a part, put in the project for the previews or the window macro.
@@ -72,14 +73,14 @@ pub enum Done {
 /// definitions over), so they are steps of the pane; nothing changes when there is nothing to put in, or when it fails.
 pub fn insert_center_step(session: &mut Session, step: Step) -> Result<Done, String> {
     match step {
-        Step::Macro(after, m, values) => {
+        Step::Macro(after, m, values, tags) => {
             let mut done = Done::Window;
             edit_copy(session, "insert_macro", |prj| {
                 let missing = macros::import_properties(prj, &m, true);
                 done = if !missing.is_empty() {
                     Done::Missing(missing)
                 } else if m.kind == MacroKind::Page {
-                    Done::Page(macros::insert_page(prj, after, &m, &values)?)
+                    Done::Page(macros::insert_page_as(prj, after, &m, &values, tags)?)
                 } else {
                     m.placed(prj, &values)?;
                     Done::Window
@@ -93,7 +94,7 @@ pub fn insert_center_step(session: &mut Session, step: Step) -> Result<Done, Str
             Ok(())
         })
         .map(|()| Done::Window),
-        Step::InsertPage(after, m, values, accept) => {
+        Step::InsertPage(after, m, values, tags, accept) => {
             let mut at = 0;
             edit_copy(session, "insert_macro", |prj| {
                 if m.kind != MacroKind::Page {
@@ -102,7 +103,7 @@ pub fn insert_center_step(session: &mut Session, step: Step) -> Result<Done, Str
                 if accept {
                     macros::accept_properties(prj, &m);
                 }
-                at = macros::insert_page(prj, after, &m, &values)?;
+                at = macros::insert_page_as(prj, after, &m, &values, tags)?;
                 Ok(())
             })?;
             Ok(Done::Page(at))

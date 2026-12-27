@@ -672,7 +672,9 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("line", &["model", "netlist", "potentials"]),
     ("wiring", &["model", "panel", "production"]),
     ("production", &["dxf", "dxf_header", "geom", "model", "netlist", "panel", "parts"]),
-    ("parts", &["model", "symbols"]),
+    // `settings`: whether a part placed or assigned brings its required accessories, one rule for every caller;
+    // `uuid`: the keys of new accessory lists (F13.4).
+    ("parts", &["model", "settings", "symbols", "uuid"]),
     ("tables", &["electrical", "index", "inspection", "interchange", "line", "model", "netlist", "ops", "panel", "params", "parts", "plc", "plugs", "potentials", "properties", "schema", "sections", "sizing", "strips", "symbols", "translation", "wirenum", "xlsx"]),
     ("revision", &["compare", "geom", "graphics", "line", "model", "netlist", "properties", "review", "settings", "structure"]),
     ("review", &["geom", "model", "render", "structure", "symbols", "text"]),
@@ -2113,7 +2115,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-model/src/placements.rs", "a function that is switched off is not gone"),
         ("crates/openecraft-model/src/properties.rs", "the property values of all symbols"),
         ("crates/openecraft-model/src/props.rs", "the property arrangement of all symbols"),
-        ("crates/openecraft-model/src/props/settle.rs", "a merge settles the arrangements of all symbols"),
+        ("crates/openecraft-model/src/props/settle.rs", "the arrangement a switched-off symbol names, at the merge of a branch"),
         ("crates/openecraft-model/src/schema.rs", "a renamed property of all symbols"),
         ("crates/openecraft-model/src/sections.rs", "page names follow the number of their section"),
         ("crates/openecraft-model/src/structure.rs", "page codes follow a rename, those in use stay"),

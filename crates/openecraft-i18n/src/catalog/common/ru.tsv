@@ -63,8 +63,10 @@ Buildings	Здания
 Built-in	Встроенная
 Built-in scheme: copy it to change it.	Встроенная схема: чтобы изменить, скопируйте её.
 Bundles	Пучки
+Bus coupler	Шинный соединитель
 Busbar	Шина
 Busbar holder	Держатель сборных шин
+CPU	CPU
 Cable	Кабель
 Cable clamp rail	Шина крепления кабелей
 Cable core	Жила кабеля
@@ -80,6 +82,7 @@ Cannot read {}: {}	Не удаётся прочитать {}: {}
 Cannot run git: {}	Не удаётся запустить git: {}
 Cannot start {}: {}	Не удаётся запустить {}: {}
 Cannot write {}: {}	Не удаётся записать {}: {}
+Card	Плата
 Catalog	Каталог
 Catalog id	ID каталога
 Category	Категория
@@ -471,6 +474,7 @@ Name of the template	Имя шаблона
 Name of the title block	Имя основной надписи
 Net	Цепь
 Never	Никогда
+New accessory list	Новый список принадлежностей
 New group	Новая группа
 New identifier	Новый идентификатор
 New installation	Новая установка
@@ -674,6 +678,7 @@ Potentials	Потенциалы
 Power	Мощность
 Power (kW)	Мощность (kW)
 Power loss	Потери мощности
+Power supply	Электропитание
 Power supply unit	Блок питания
 Pre-planning	Предварительное планирование
 Preferred: the routing takes a longer way along it	Предпочтительный: прокладка идёт по нему и более длинным путём
@@ -779,6 +784,7 @@ Rework	Доработка
 Right	Справа
 Right side	Правая сторона
 Role	Роль
+Roles	Роли
 Roof	Крыша
 Room	Помещение
 Room (location, e.g. +ROOM1); without: every room	Помещение (место установки, напр. +ROOM1); без указания: каждое помещение
@@ -853,6 +859,7 @@ Single-line diagram	Однолинейная схема
 Site	Участок
 Site plan	Генплан
 Size	Размер
+Slot	Паз
 Smallest illuminance	Наименьшая освещённость
 Socket side	Сторона гнёзд
 Solenoid not linked	Катушка не связана
@@ -866,6 +873,7 @@ Standards	Стандарты
 Start	Начало
 Started	Начато
 State	Состояние
+Station	Станция
 Status	Состояние
 Step {} of the batch ({}) failed, the batch was taken back: {}	Шаг {} пакета ({}) не выполнен, пакет отменён: {}
 Stop	Стоп
@@ -914,6 +922,7 @@ Texts	Тексты
 The PLC plugin is switched off	Плагин ПЛК отключён
 The change could not be made an undo step and was not made	Изменение не удалось сделать шагом отмены, и оно не выполнено
 The changes are listed as files only: {}	Изменения показаны только как файлы: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Команды по порядку: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Двери показаны закрытыми (иначе они не показываются и видно внутреннее пространство)
 The export profile {} is no scheme of a table	Профиль экспорта {} не является схемой таблицы
 The first {} of {} rows	Первые {} из {} строк

@@ -502,7 +502,8 @@ pub fn unsaved_copies(path: &Path) -> Vec<PathBuf> {
 }
 
 /// Gives the new content `tmp` of `path` a name people find, `<file>.unsaved-copy-<n>`, and lets the group of the file
-/// `old` read it where the system allows. Under the name it has when it can get no other.
+/// `old` read it where the system allows. Where that name cannot be made (a long one), `oec-unsaved-<16 digits>`, which no
+/// clean-up takes.
 fn keep_copy(tmp: &Path, path: &Path, old: &std::fs::Metadata) -> PathBuf {
     share_with_group(tmp, old);
     for n in 1..1000 {
@@ -520,7 +521,8 @@ fn keep_copy(tmp: &Path, path: &Path, old: &std::fs::Metadata) -> PathBuf {
             Err(_) => break,
         }
     }
-    tmp.to_path_buf()
+    let copy = path.with_file_name(format!("oec-unsaved-{:016x}", Native.nonce()));
+    if std::fs::rename(tmp, &copy).is_ok() { copy } else { tmp.to_path_buf() }
 }
 
 /// Gives the file `tmp` the group of `old` and that group its rights; others get none.

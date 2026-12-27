@@ -2,7 +2,7 @@
 //! setting of the project, and its change, which renames the sub-pages there are.
 
 use crate::model::structure::SubpageStyle;
-use crate::model::{Page, Project};
+use crate::model::{Page, PageKind, Project};
 use crate::sections;
 use openecraft_base::error_kind::{coded, ErrorKind};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -98,14 +98,15 @@ fn renamed(prefix: &str, name: &str, style: SubpageStyle) -> Option<String> {
 }
 
 /// Sets how sub-pages are named and renames those there are (`3.a`, `3.b` become `3.1`, `3.2`): each keeps
-/// its place among the pages and its number. Released pages and suffixes that are no number and no letters
+/// its place among the pages and its number. Released pages, those of reports and suffixes that are no number and no letters
 /// keep their name; [`SubpageStyle::None`] renames none. Refused, with nothing changed, when two pages would get one
 /// full name. Returns the number of pages renamed.
 pub fn set_style(prj: &mut Project, style: SubpageStyle) -> Result<usize, String> {
     let prefixes: HashMap<u64, String> = std::iter::once(0).chain(prj.sections.iter().map(|s| s.id)).map(|id| (id, sections::prefix(prj, id))).collect();
     let new_name = |section: u64, pg: &Page| {
         let prefix = prefixes.get(&section).map_or("", String::as_str);
-        if pg.locked || style == SubpageStyle::None { None } else { renamed(prefix, &pg.name, style) }
+        // The pages of a report are named by its generator (`R1.1`).
+        if pg.locked || style == SubpageStyle::None || matches!(pg.kind, PageKind::Report(_)) { None } else { renamed(prefix, &pg.name, style) }
     };
     let names: Vec<(usize, String)> = prj.pages.iter().enumerate().filter_map(|(i, pg)| Some((i, new_name(sections::of_page(prj, i), pg)?))).collect();
     let mut held: HashMap<(String, &str), usize> = HashMap::new();

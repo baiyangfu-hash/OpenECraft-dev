@@ -37,7 +37,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   identificadores ocultos es un paso para deshacer propio: `undo` justo después de `save_project` solo revierte esos identificadores. Un archivo comprimido
   indicado como `--project` no se modifica: guarde el proyecto como archivo de proyecto
   (`save_project --path <file>.oec`) o convierta el archivo comprimido (`convert_project`).
-- **Lotes:** `batch` ejecuta comandos de los plugins uno tras otro como un solo cambio, dados
+- **Lotes:** `batch` ejecuta comandos de los plugins, `add_page` y `set_project_info` (sin archivo de
+  logotipo) uno tras otro como un solo cambio, dados en un archivo JSON con `--script` o
   como `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'`: un solo paso de deshacer,
   y lo que sigue a un cambio (las páginas de informe que siguen al proyecto, los archivos de una
   carpeta de proyecto, en el editor el análisis y el dibujo) sigue una vez, tras el último comando.
@@ -348,7 +349,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   fusión de git se toma de `backup.oecz`, y se vuelven a hacer los cambios posteriores a la
   copia de seguridad que contiene `history/` (`source`: `backup`, `history` o `lost`).
   `as_saved` indica si el archivo reparado es el último que escribió OpenECraft (`false`:
-  faltan cambios posteriores; `null`: no se sabe), y `notes` nombra lo que no se pudo
+  faltan cambios posteriores; `null`: no se sabe), `half_merged` que el archivo tenía los
+  dos lados de una fusión, de los que el reparado solo tiene el de esta carpeta (la copia tiene ambos), y `notes` nombra lo que no se pudo
   recuperar. `--apply` copia los archivos dañados junto a la carpeta
   (`<folder>.damaged-<date>.bak`) y escribe los reparados; los demás archivos se quedan como
   están, también si son más recientes que la copia. Solo el dibujo de una página perdida pasa a
