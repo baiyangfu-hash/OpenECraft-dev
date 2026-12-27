@@ -217,6 +217,8 @@ pines no usados se arrastran a la página. El botón junto a *Regletas de bornes
 ventana de regletas) crea una regleta sin bornes; **Añadir un borne de reserva** en el
 menú de una regleta añade uno al final, listo para arrastrarlo a la página.
 
+**Bornes según un patrón** (**Generar bornes…** en el menú de una regleta del navegador y en la ventana de regletas; `generate_terminals`): las designaciones del primer borne, separadas por comas y con el nivel inferior primero, y el número de bornes. El primer número de cada designación se incrementa: 1, 1+, 1-, 1PE para cinco bornes da 20 designaciones en cinco bornes de cuatro niveles. Un rango al final dice lo mismo en una línea (`1,1+,1-,1PE,2-5PE`, o `1-10` para diez bornes). Con *Cada designación es un borne propio* quedan uno junto a otro. Una designación con PE es un borne de tierra. El diálogo lista lo que se crea, y se rechaza una designación que la regleta ya tiene. Los bornes están enseguida en su regleta, en el carril, en la lista de materiales y como bornes de reserva en el plano de bornes, pero todavía en ninguna página. El navegador lista cada uno como *sin colocar*: arrastrado a una página o colocado con `place_unplaced_function` sigue siendo el mismo borne en su bloque, y **Eliminar borne** en su menú lo quita. Los puentes y niveles se ajustan una vez colocado el borne.
+
 ## Navegador de PLC
 
 **Navegador de PLC** (pestaña de navegador *PLC*): las tarjetas con sus canales en el

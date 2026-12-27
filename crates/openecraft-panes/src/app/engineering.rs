@@ -51,6 +51,8 @@ pub struct EngineeringUi {
     pub drawn_kind: Option<JumperKind>,
     /// The tag typed for a new terminal strip (New terminal strip dialog).
     pub new_strip: Option<String>,
+    /// The Generate terminals dialog.
+    pub generate: Option<super::terminal_gen_ui::GenerateUi>,
     pub show_plc: bool,
     pub card: String,
     pub show_revisions: bool,
@@ -753,6 +755,9 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 ui.separator();
                 ui.label(tr("Spare terminals"));
                 ui.add(egui::DragValue::new(&mut spares).range(0..=strips::MAX_SPARES).clamp_existing_to_range(false));
+                if ui.add_enabled(can_add, egui::Button::new(tr("Generate terminals…"))).on_hover_text(tr("Terminals by a numbering pattern, to be placed later")).clicked() {
+                    st.generate = Some(super::terminal_gen_ui::GenerateUi::new(&strip));
+                }
                 ui.separator();
                 if ui.add_enabled(commands, egui::Button::new(tr("Renumber 1 … n"))).on_hover_text(tr("In strip order; PE and other non-numeric terminals keep their designation")).on_disabled_hover_text(&off).clicked() {
                     out.steps.push(Step::Renumber(strip.clone()));
