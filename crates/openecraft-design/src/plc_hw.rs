@@ -134,7 +134,7 @@ pub fn used(prj: &Project, card: &str) -> (u32, u32) {
 /// (Placed points, digitally addressed points, bytes of single analog points) for each
 /// direction. Analog channel names of modules do not allocate bits in the estimated
 /// process image.
-fn point_counts(prj: &Project, card: &str) -> [(u32, u32, u32); 2] {
+pub(crate) fn point_counts(prj: &Project, card: &str) -> [(u32, u32, u32); 2] {
     let mut counts = [(0, 0, 0); 2];
     let mut seen=std::collections::HashSet::new();
     for s in prj.pages.iter().filter(|p|prj.analysed(p)).flat_map(|p| &p.symbols).filter(|s| s.tag == card && !s.is_placement()) {

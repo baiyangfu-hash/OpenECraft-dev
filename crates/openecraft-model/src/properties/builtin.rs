@@ -672,4 +672,6 @@ pub(super) const ROWS: &[Row] = &[
     r("page.alike_count", tr_const!("Number of pages with the same value"), Page, General, Integer, "").ro(),
     r("page.alike_names", tr_const!("Names of the pages with the same value"), Page, General, Text, "").ro(),
     r("page.alike_counter", tr_const!("Counter among the pages with the same value"), Page, General, Integer, "").ro(),
+    // A point that keeps the address typed for it when its card or station is addressed (F10.4).
+    r("plc.not_addressed", tr_const!("Leave out of addressing"), PlcPoint, Plc, Bool, ""),
 ];

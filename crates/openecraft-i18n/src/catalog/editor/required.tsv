@@ -307,6 +307,8 @@ Additional power loss	Zusätzliche Verlustleistung	Puissance dissipée suppléme
 Address of the repository	Adresse des Repositorys	Adresse du dépôt	Dirección del repositorio
 Address or path of the plugin	Adresse oder Pfad des Plugins	Adresse ou chemin du plugin	Dirección o ruta del plugin
 Address scheme	Adressschema	Schéma d'adressage	Esquema de direcciones
+Address the cards	Karten adressieren	Adresser les cartes	Direccionar las tarjetas
+Address the station	Station adressieren	Adresser la station	Direccionar la estación
 Addresses and sign-in of the servers are set in their panes:	Adressen und Anmeldung der Server werden in ihren Fenstern eingestellt:	Les adresses et la connexion des serveurs se règlent dans leurs panneaux :	Las direcciones y el inicio de sesión de los servidores se ajustan en sus paneles:
 Adds / replaces all parts of the local database on the server	Fügt alle Artikel der lokalen Datenbank auf dem Server hinzu / ersetzt sie	Ajoute / remplace tous les articles de la base locale sur le serveur	Añade / reemplaza en el servidor todos los artículos de la base de datos local
 Adds a line type to the line-type table of the project	Fügt der Linientyptabelle des Projekts einen Linientyp hinzu	Ajoute un type de trait à la table des types de trait du projet	Añade un tipo de línea a la tabla de tipos de línea del proyecto
@@ -422,6 +424,8 @@ An item or a point of it is gone	Ein Element oder ein Punkt davon fehlt	Un élé
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Eine alte Zeichnung als Grafik auf einer neuen Schaltplanseite (Linien, Bögen, Texte, Blöcke)	Un ancien dessin comme graphique sur une nouvelle page de schéma (lignes, arcs, textes, blocs)	Un dibujo antiguo como gráfico en una nueva página de esquema (líneas, arcos, textos, bloques)
 An older version of OpenECraft that saved the project resets this to the default	Eine ältere Version von OpenECraft, die das Projekt gespeichert hat, setzt dies auf den Standard zurück	Une version plus ancienne d'OpenECraft qui a enregistré le projet remet ce réglage à sa valeur par défaut	Una versión anterior de OpenECraft que guardó el proyecto restablece esto al valor predeterminado
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Ein offener Elektro-CAE-Editor im Sinne von EPLAN Electric P8.	Un éditeur CAO électrique ouvert dans l'esprit d'EPLAN Electric P8.	Un editor CAE eléctrico abierto al estilo de EPLAN Electric P8.
+Analog inputs from byte	Analogeingänge ab Byte	Entrées analogiques à partir de l'octet	Entradas analógicas desde el byte
+Analog outputs from byte	Analogausgänge ab Byte	Sorties analogiques à partir de l'octet	Salidas analógicas desde el byte
 Analysing the project	Das Projekt wird analysiert	Analyse du projet	Analizando el proyecto
 Anew at every corner	An jeder Ecke neu	À nouveau à chaque coin	De nuevo en cada esquina
 Another gesture for the same function	Eine weitere Geste für dieselbe Funktion	Un autre geste pour la même fonction	Otro gesto para la misma función
@@ -1637,6 +1641,7 @@ Emergency	Notbetrieb	Secours	Emergencia
 Emergency lighting	Notbeleuchtung	Éclairage de secours	Alumbrado de emergencia
 Emergency unit	Notlichtbaustein	Module de secours	Kit de emergencia
 Empty the table	Tabelle leeren	Vider le tableau	Vaciar la tabla
+Empty: from the first byte the cards have now; analog cards run on with the others	Leer: ab dem ersten Byte, das die Karten jetzt haben; Analogkarten laufen mit den übrigen weiter	Vide : à partir du premier octet actuel des cartes ; les cartes analogiques suivent les autres	Vacío: desde el primer byte que tienen ahora las tarjetas; las tarjetas analógicas siguen a las demás
 Empty: the contact itself	Leer: der Kontakt selbst	Vide : le contact lui-même	Vacío: el propio contacto
 Empty: the title of the report	Leer: der Titel der Auswertung	Vide : le titre du rapport	Vacío: el título del informe
 Enabled	Aktiviert	Activé	Activado
@@ -2258,6 +2263,7 @@ Input bytes	Eingangsbytes	Octets d'entrée	Bytes de entrada
 Input of the PLC	Eingang der SPS	Entrée de l'automate	Entrada del PLC
 Inputs	Eingänge	Entrées	Entradas
 Inputs ({})	Eingaben ({})	Entrées ({})	Entradas ({})
+Inputs from byte	Eingänge ab Byte	Entrées à partir de l'octet	Entradas desde el byte
 Insert	Einfügen	Insertion	Insertar
 Insert 1 page	1 Seite einfügen	Insérer 1 page	Insertar 1 página
 Insert a group of items (anchored items go to their place, the others where you click)	Eine Gruppe von Elementen einfügen (verankerte an ihren Platz, die anderen an die Klickstelle)	Insérer un groupe d'éléments (les éléments ancrés à leur place, les autres là où vous cliquez)	Insertar un grupo de elementos (los anclados en su sitio, los demás donde haga clic)
@@ -3338,6 +3344,7 @@ Output of the PLC	Ausgang der SPS	Sortie de l'automate	Salida del PLC
 Output to another project	Ausgabe in ein anderes Projekt	Sortie dans un autre projet	Emitir a otro proyecto
 Output to project…	In Projekt ausgeben…	Sortir dans un projet…	Emitir al proyecto…
 Outputs	Ausgänge	Sorties	Salidas
+Outputs from byte	Ausgänge ab Byte	Sorties à partir de l'octet	Salidas desde el byte
 Outside the curves of IEC/TR 60890: their last value is taken	Außerhalb der Kurven von IEC/TR 60890: ihr letzter Wert wird genommen	En dehors des courbes de l'IEC/TR 60890 : leur dernière valeur est prise	Fuera de las curvas de IEC/TR 60890: se toma su último valor
 Outside the plot boundary: {}	Außerhalb der Grundstücksgrenze: {}	Hors de la limite du terrain : {}	Fuera del límite de la parcela: {}
 Over all cores	Über alle Adern	Sur tous les conducteurs	Sobre todos los conductores
@@ -4907,6 +4914,7 @@ The cable changed while this dialog was open. Reopen it to rename the cable.	Das
 The cable ends here; from here on its cores run one by one to their connection points, through the slots of the cable ducts too	Das Kabel endet hier; ab hier laufen seine Adern einzeln zu ihren Anschlüssen, auch durch die Schlitze der Kabelkanäle	Le câble se termine ici ; à partir d'ici, ses conducteurs vont un par un à leurs bornes, aussi par les fentes des goulottes	El cable termina aquí; desde aquí sus conductores van uno a uno a sus conexiones, también por las ranuras de las canaletas
 The cable has no free core to connect.	Das Kabel hat keine freie Ader zum Anschließen.	Le câble n'a aucun conducteur libre à raccorder.	El cable no tiene ningún conductor libre que conectar.
 The canvas shows the symbol with these values; what is not there is faint and can still be selected	Die Zeichenfläche zeigt das Symbol mit diesen Werten; was nicht da ist, ist blass und lässt sich weiter auswählen	La zone de dessin montre le symbole avec ces valeurs ; ce qui n'est pas présent est pâle et reste sélectionnable	El lienzo muestra el símbolo con estos valores; lo que no está presente aparece tenue y se puede seleccionar
+The cards follow each other in the order of their racks. Points left out of addressing keep their address.	Die Karten folgen einander in der Reihenfolge ihrer Baugruppenträger. Von der Adressierung ausgenommene Anschlüsse behalten ihre Adresse.	Les cartes se suivent dans l'ordre de leurs châssis. Les points exclus de l'adressage gardent leur adresse.	Las tarjetas se suceden en el orden de sus bastidores. Los puntos excluidos del direccionamiento conservan su dirección.
 The change request is gone	Der Änderungsantrag ist nicht mehr da	La demande de modification n'existe plus	La solicitud de cambio ya no existe
 The changes are written in English.	Die Änderungen sind auf Englisch geschrieben.	Les modifications sont rédigées en anglais.	Los cambios están escritos en inglés.
 The changes before {} were dropped by a clean-up of the history	Die Änderungen vor {} hat eine Bereinigung des Verlaufs entfernt	Les modifications antérieures au {} ont été supprimées par un nettoyage de l'historique	Una limpieza del historial eliminó los cambios anteriores a {}
@@ -6020,6 +6028,7 @@ used {} times	{}-mal verwendet	utilisé {} fois	usado {} veces
 value set…	Wertesatz …	jeu de valeurs…	conjunto de valores…
 vertical	senkrecht	verticale	vertical
 with bus cables	mit Buskabeln	avec câbles de bus	con cables de bus
+with the remote stations	mit den dezentralen Stationen	avec les stations décentralisées	con las estaciones remotas
 x y	x y	x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y vom Basispunkt · @dx dy oder @Länge<Winkel vom letzten Punkt · !x y auf der Seite (immer mm, auch in Rastereinheiten; Grad gegen den Uhrzeigersinn) · Enter im leeren Feld beendet die Form	x y depuis le point de base · @dx dy ou @longueur<angle depuis le dernier point · !x y sur la page (toujours en mm, même en unités de grille ; degrés dans le sens antihoraire) · Entrée dans le champ vide termine la forme	x y desde el punto base · @dx dy o @longitud<ángulo desde el último punto · !x y en la página (siempre mm, también en unidades de rejilla; grados en sentido antihorario) · Intro en el campo vacío termina la forma
 x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
@@ -6088,6 +6097,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} added to device {}	{} zum Betriebsmittel {} hinzugefügt	{} ajouté à l'appareil {}	{} añadido al dispositivo {}
 {} added: drag its grips to move it	{} hinzugefügt: an den Griffen ziehen, um die Ebene zu verschieben	{} ajouté : faites glisser ses poignées pour le déplacer	{} añadido: arrastre sus tiradores para moverlo
 {} additional cores required; {} conflicting assignments. No wire assignments will be changed.	{} zusätzliche Adern erforderlich; {} widersprüchliche Zuordnungen. Keine Drahtzuordnung wird geändert.	{} conducteurs supplémentaires nécessaires ; {} affectations en conflit. Aucune affectation de fil ne sera modifiée.	Se requieren {} conductores adicionales; {} asignaciones en conflicto. No se modificará ninguna asignación de hilos.
+{} addresses change, {} points keep theirs	{} Adressen ändern sich, {} Anschlüsse behalten ihre	{} adresses changent, {} points gardent la leur	{} direcciones cambian, {} puntos conservan la suya
 {} addresses changed	{} Adressen geändert	{} adresses modifiées	{} direcciones cambiadas
 {} air-termination rods	{} Fangstangen	{} tiges captrices	{} puntas captadoras
 {} already exists on the project server.	{} gibt es auf dem Projektserver schon.	{} existe déjà sur le serveur de projets.	{} ya existe en el servidor de proyectos.
