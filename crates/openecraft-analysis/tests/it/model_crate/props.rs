@@ -15,10 +15,10 @@ fn unbound_core_marker_values_remain_individually_editable() {
     let mut prj=Project::default();
     prj.pages[0].symbols=vec![SymbolInst {id:10,values:[("function.cable_core[1]".into(),"BN".into())].into(),..Default::default()}];
     let object=properties::Object::Function(10);
-    assert_eq!(function_property_text(&prj,10,"function.cable_core[1]"),"BN");
+    assert_eq!(properties::display(&prj,&object,"function.cable_core[1]"),"BN");
     properties::set(&mut prj,&object,"function.cable_core[1]","BU").unwrap();
     let reopened=Project::from_json(&prj.to_json()).unwrap();
-    assert_eq!(function_property_text(&reopened,10,"function.cable_core[1]"),"BU");
+    assert_eq!(properties::display(&reopened,&object,"function.cable_core[1]"),"BU");
 }
 
 #[test]
@@ -212,7 +212,7 @@ fn id(prj: &Project, name: &str) -> String {
     prj.library_id(KIND, name)
 }
 
-fn arrangement(name: &str) -> Scheme {
+pub(crate) fn arrangement(name: &str) -> Scheme {
     Scheme {
         name: name.into(),
         entries: vec![PlacedProp { key: "device.description".into(), offset: p(1.0, 2.0), ..Default::default() }],

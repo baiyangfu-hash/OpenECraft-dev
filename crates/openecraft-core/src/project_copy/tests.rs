@@ -366,6 +366,6 @@ fn a_project_that_starts_anew_takes_no_record_of_programs_along() {
     assert_eq!(copy(&prj, Scope::Full).check_settings.agent_changes.len(), 1);
     for made in [copy(&prj, Scope::HeaderOnly), crate::project_templates::as_template(&prj)] {
         assert!(made.check_settings.agent_changes.is_empty() && made.check_settings.suggestions.is_empty());
-        assert!(!made.check_settings.is_enabled("safety"));
+        assert!(!made.checks().is_enabled("safety"));
     }
 }

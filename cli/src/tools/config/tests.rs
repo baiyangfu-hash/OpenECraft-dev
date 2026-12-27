@@ -61,7 +61,7 @@ fn macro_boxes_are_updated_from_a_library_file() {
         .edit("", |prj| {
             let sel: std::collections::BTreeSet<u64> = [prj.pages[1].symbols[0].id].into();
             let m = openecraft_core::macros::from_selection(&prj.pages[1], &sel, "One");
-            openecraft_core::macro_boxes::place(prj, 1, &m, &Default::default(), openecraft_core::geom::p(200.0, 150.0));
+            openecraft_core::macro_boxes::place(prj, 1, &m, &Default::default(), openecraft_core::geom::p(200.0, 150.0)).unwrap();
             m
         })
         .unwrap();
@@ -260,7 +260,7 @@ fn an_imported_check_scheme_is_held_to_the_setting_for_programs() {
             s.edit("", |p| p.check_settings.agents = policy).unwrap();
             s.origin = origin;
             assert!(run(&mut s, "import_check_scheme", import.clone()).is_err(), "{origin:?} {policy:?}");
-            assert!(s.project().unwrap().check_settings.is_enabled("safety"));
+            assert!(s.project().unwrap().checks().is_enabled("safety"));
         }
     }
     s.origin = openecraft_core::engine::Origin::Editor;
@@ -283,4 +283,38 @@ fn a_program_does_not_set_the_name_a_person_signs_with() {
         let e = run(&mut s, "set_setting_level", set.clone()).unwrap_err();
         assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{origin:?} {terminal}: {e}");
     }
+}
+
+#[test]
+fn settings_are_taken_without_the_checks_a_standard_sets() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let mut other = s.project().unwrap().clone();
+    other.wire_colors = !other.wire_colors;
+    other.check_settings.disabled.push("cables".into());
+    let dir = temp_dir("settings-of-a-standard");
+    let (all, checks) = (dir.join("settings.json"), dir.join("checks.json"));
+    std::fs::write(&all, openecraft_core::settings_scheme::export(&other)).unwrap();
+    std::fs::write(&checks, r#"{ "checks_off": ["cables"] }"#).unwrap();
+    s.edit("", |p| {
+        p.standards.order = vec!["acme".into()];
+        p.standards.libraries.entry("acme".into()).or_default().put("check_scheme", "House", Some(json!({ "name": "House" }))).unwrap();
+    })
+    .unwrap();
+    // The item has its ID after the edit that brought it.
+    s.edit("", |p| {
+        p.check_settings.scheme_id = p.id_of_key("check_scheme", "House").unwrap();
+    })
+    .unwrap();
+    let before = s.project().unwrap().check_settings.clone();
+    let r = run(&mut s, "import_settings", json!({ "path": all.to_str().unwrap() })).unwrap();
+    assert_eq!(s.project().unwrap().wire_colors, other.wire_colors);
+    assert_eq!(s.project().unwrap().check_settings, before);
+    let taken = r["taken"].as_array().unwrap();
+    assert!(!taken.contains(&json!("Checks")) && !taken.contains(&json!("Message levels")), "{r}");
+    let why = r["left_out"].as_str().unwrap();
+    assert!(why.contains("House") && why.contains("acme"), "{why}");
+    // A file with nothing else changes nothing and says why.
+    let e = run(&mut s, "import_settings", json!({ "path": checks.to_str().unwrap() })).unwrap_err();
+    assert!(e.contains("House") && e.contains("acme"), "{e}");
 }

@@ -185,7 +185,7 @@ fn the_setting_decides_about_check_settings() {
         p.check_settings.add(s);
     })
     .unwrap();
-    let id = made.check_settings.find("weak").unwrap().id.clone();
+    let id = made.check_settings.schemes.iter().find(|s| s.name == "weak").unwrap().id.clone();
     assert!(step(&made, &agent(), |p| p.check_settings.scheme_id = id).is_err());
 
     prj.check_settings.agents = AgentPolicy::None;
@@ -465,6 +465,32 @@ fn a_weakened_safety_check_stays_listed_until_the_release() {
     assert_eq!(out.check_settings.agent_changes.len(), p.check_settings.agent_changes.len(), "the record itself stays");
     let later = step(&out, &agent(), set("safety", false)).unwrap();
     assert_eq!(names(&later), [safety("off")]);
+}
+
+/// The scheme in use may come from a standard of the project (3.6), which no check setting shows.
+#[test]
+fn a_check_scheme_of_a_standard_is_held_to_the_same_rules() {
+    let mut prj = project();
+    let strong = CheckScheme { name: "House".into(), ..Default::default() };
+    prj.check_settings.scheme_id = prj.check_settings.add(strong);
+    let shadow = |p: &mut Project| {
+        let weak = serde_json::json!({ "name": "House", "checks": { "safety": { "enabled": false } } });
+        p.standards.order = vec!["acme".into()];
+        p.standards.libraries.entry("acme".into()).or_default().put("check_scheme", "House", Some(weak)).unwrap();
+    };
+    let done = step(&prj, &agent(), shadow).unwrap();
+    assert!(!done.checks().is_enabled("safety"), "the standard's scheme is the one in use");
+    let list = changes_since_release(&done);
+    assert!(list.iter().any(|c| c.net.setting == "scheme_in_use" && c.net.safety && c.net.after == "House (acme)"), "{list:?}");
+    assert!(list.iter().any(|c| c.net.setting == "check" && c.net.name.starts_with("safety") && c.net.after == "off"), "{list:?}");
+    assert!(weak(&done).iter().any(|w| w.0 == "safety" && w.1), "shown before a release");
+    // Taking the standard off the list again is told too, and undone by nobody unseen.
+    let back = step(&done, &agent(), |p| p.standards.order.clear()).unwrap();
+    assert!(back.checks().is_enabled("safety") && back.check_settings.agent_changes.len() > done.check_settings.agent_changes.len());
+    for policy in [AgentPolicy::SuggestSafety, AgentPolicy::None] {
+        prj.check_settings.agents = policy;
+        assert!(step(&prj, &agent(), shadow).is_err(), "{policy:?}");
+    }
 }
 
 fn weak(prj: &Project) -> Vec<(&'static str, bool, usize)> {

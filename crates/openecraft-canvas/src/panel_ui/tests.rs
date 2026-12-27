@@ -314,6 +314,26 @@ fn door_sides_have_their_own_tools() {
 }
 
 #[test]
+fn a_routing_path_is_drawn_on_the_inside_of_the_door() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut ui = PanelUi { face: Face::Door, ..Default::default() };
+    assert!(!ui.tool_allowed(&Tool::RoutingPath));
+    ui.door_inside = true;
+    assert!(ui.tool_allowed(&Tool::RoutingPath) && !ui.tool_allowed(&Tool::Reservation));
+    ui.path_points = vec![p(100.0, 200.0), p(100.0, 400.0)];
+    let id = ui.add_routing_path(&mut prj, 0);
+    let e = &prj.layout.enclosures[0];
+    let z = e.depth - ui.path_height;
+    assert_eq!(e.paths.iter().find(|x| x.id == id).unwrap().points, [[100.0, 200.0, z], [100.0, 400.0, z]]);
+    // Corners clicked on one face are none of another one.
+    ui.path_points = vec![p(100.0, 200.0)];
+    ui.show_face(Face::Door, true);
+    assert_eq!(ui.path_points.len(), 1);
+    ui.show_face(Face::Plate, false);
+    assert!(ui.path_points.is_empty());
+}
+
+#[test]
 fn chosen_profile_parts_are_kept_per_kind_and_door() {
     let mut ui = PanelUi::default();
     ui.choose_profile_part(ItemKind::Duct, "GEN.DUCT-60X80");
@@ -1225,7 +1245,7 @@ fn wires_are_laid_out_on_another_thread_with_their_progress_shown() {
     let mut moved = prj.clone();
     let device = moved.layout.enclosures[0].items.iter().position(|i| i.kind == ItemKind::Device).unwrap();
     moved.layout.enclosures[0].items[device].x += 30.0;
-    ui.drag = Some(MoveDrag { start: openecraft_core::geom::p(0.0, 0.0), originals: Vec::new(), resize: None, before: None });
+    ui.drag = Some(MoveDrag { start: openecraft_core::geom::p(0.0, 0.0), ..Default::default() });
     let dragged = ui.scene_3d(&ctx, &moved, &an, 0, &shown);
     assert!(dragged.waiting.is_some() && ui.layouts.progress().is_none());
 }
@@ -4004,6 +4024,100 @@ fn the_panel_layout_of_a_native_macro_is_placed_once_where_it_is_clicked() {
     // No device -K7 waits in the schematic: the item is placed as an accessory of the macro's group.
     assert_eq!((e.items.len(), e.groups.iter().map(|g| g.source.as_str()).collect::<Vec<_>>()), (1, vec!["Motor"]));
     assert_eq!(ui.tool, Tool::Select, "placed once");
+}
+
+/// A layout with three devices of which the selected ones a key or a menu entry would remove.
+fn shut_layout() -> (Project, PanelUi) {
+    let device = |id: u64, x: f32| PanelItem { id, kind: ItemKind::Device, tag: format!("-K{id}"), x, y: 100.0, w: 60.0, h: 80.0, d: 60.0, ..Default::default() };
+    let mut prj = Project { next_id: 10, ..Default::default() };
+    prj.layout.enclosures.push(Enclosure { items: vec![device(1, 100.0), device(2, 200.0), device(3, 300.0)], mounting_origin: Some([0.0; 3]), ..Default::default() });
+    let ui = PanelUi { offset: egui::Vec2::ZERO, zoom: 1.0, fit_pending: false, shut: Some("kept by a branch".into()), selection: BTreeSet::from([1, 2, 3]), keys_active: true, ..Default::default() };
+    (prj, ui)
+}
+
+/// A frame of the kept layout: the texts drawn with their colours, of the menus too.
+fn shut_frame(ctx: &egui::Context, ui: &mut PanelUi, prj: &Project, an: &Analysis, events: Vec<egui::Event>) -> Vec<(String, egui::Rect)> {
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0))), events, ..Default::default() };
+    let out = ctx.run_ui(input, |ui_| ui.canvas_shut(ui_, prj, an, &PartsDb::default(), "kept by a branch"));
+    let texts = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some((t.galley.text().to_string(), t.visual_bounding_rect())) } else { None }).collect();
+    out.drop_without_applying_deltas();
+    texts
+}
+
+#[test]
+fn a_kept_layout_refuses_keys_and_drags_and_keeps_the_selection() {
+    let (prj, mut ui) = shut_layout();
+    let an = Analysis::build(&prj);
+    let ctx = egui::Context::default();
+    let all = ui.selection.clone();
+    let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+    for event in [key(Key::Delete), egui::Event::Cut] {
+        ui.status.clear();
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![event]);
+        assert_eq!((&ui.selection, ui.status.as_str()), (&all, "kept by a branch"));
+    }
+    // A tool chosen elsewhere is given up with the reason.
+    ui.status.clear();
+    ui.tool = Tool::Rail;
+    shut_frame(&ctx, &mut ui, &prj, &an, Vec::new());
+    assert_eq!((ui.tool.clone(), ui.status.as_str()), (Tool::Select, "kept by a branch"));
+    // A device is not dragged: nothing moves under the pointer.
+    let at = shut_frame(&ctx, &mut ui, &prj, &an, Vec::new()).into_iter().find(|t| t.0.contains("-K1")).unwrap().1.center();
+    shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at)]);
+    shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers: Default::default() }]);
+    for x in [20.0, 60.0] {
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at + vec2(x, 0.0))]);
+        assert!(!ui.busy());
+    }
+    // The 3D view keeps the selection too.
+    ui.view = View::ThreeD;
+    shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers: Default::default() }]);
+    ui.selection = all.clone();
+    ui.keys_active = true;
+    shut_frame(&ctx, &mut ui, &prj, &an, vec![key(Key::Delete)]);
+    assert_eq!((&ui.selection, ui.status.as_str()), (&all, "kept by a branch"));
+    // Nor is what is selected dragged there: wherever the press is, no item goes with the pointer.
+    for at in [at, egui::pos2(450.0, 350.0)] {
+        ui.selection = all.clone();
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at)]);
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers: Default::default() }]);
+        for x in [20.0, 60.0] {
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at + vec2(x, 0.0))]);
+            assert!(!ui.busy());
+        }
+        shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers: Default::default() }]);
+    }
+}
+
+#[test]
+fn the_menus_of_a_kept_layout_offer_no_edit() {
+    for (view, entries) in [(View::Front, vec!["Cut", "Paste", "Remove"]), (View::ThreeD, vec!["Delete"])] {
+        for entry in entries.into_iter().chain([crate::commands::def(Cmd::DeleteCompletely).title]) {
+            let (prj, mut ui) = shut_layout();
+            let an = Analysis::build(&prj);
+            let ctx = egui::Context::default();
+            ui.view = view;
+            ui.clip = Some(panel::copy_items(&prj.layout.enclosures[0], &[1]));
+            let all = ui.selection.clone();
+            let at = egui::pos2(450.0, 350.0);
+            let button = |pos, button, pressed| egui::Event::PointerButton { pos, button, pressed, modifiers: Default::default() };
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(at)]);
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![button(at, PointerButton::Secondary, true)]);
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![button(at, PointerButton::Secondary, false)]);
+            // What was picked by the right click does not matter here.
+            ui.selection = all.clone();
+            shut_frame(&ctx, &mut ui, &prj, &an, Vec::new());
+            let texts = shut_frame(&ctx, &mut ui, &prj, &an, Vec::new());
+            let on = texts.iter().find(|t| t.0 == tr(entry)).unwrap_or_else(|| panic!("{entry}: {texts:?}")).1.center();
+            ui.status.clear();
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![egui::Event::PointerMoved(on), button(on, PointerButton::Primary, true)]);
+            shut_frame(&ctx, &mut ui, &prj, &an, vec![button(on, PointerButton::Primary, false)]);
+            // Refused by the entry itself, so there is nothing to refuse or to ask for.
+            assert_ne!(ui.status, "kept by a branch", "{entry}");
+            assert!(!ui.take_delete_request(), "{entry}");
+            assert_eq!((&ui.selection, &ui.tool), (&all, &Tool::Select), "{entry}");
+        }
+    }
 }
 
 #[test]

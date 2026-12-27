@@ -450,6 +450,7 @@ impl Plugins {
     fn share(&self) {
         if let Ok(mut models) = self.models.write() {
             models.set(self.device_models().cloned().collect());
+            models.foreign = self.loaded.iter().any(|l| l.enabled && l.origin != Origin::BuiltIn && !l.registry.device_models.is_empty());
             models.plc_backends = self.plc_backends().cloned().collect();
         }
         if let Ok(mut reports) = self.reports.write() {
@@ -970,11 +971,6 @@ impl Plugins {
         &self.rights
     }
 
-    /// The right per function `command` needs, if any.
-    pub fn command_right(&self, command: &str) -> Option<FunctionRight> {
-        self.command(command)?.right.as_deref().and_then(FunctionRight::from_name)
-    }
-
     /// Whether the rights allow `command` before it runs: its right per function and, for a command that changes the
     /// project, a right to edit or to review it. What a step changed is checked after it ([`Rights::refused`]), so a command cannot
     /// do more than its caller may.
@@ -999,6 +995,16 @@ impl Plugins {
 
     fn may_run(&self, right: Option<FunctionRight>, effect: crate::Effect) -> Result<(), String> {
         self.lacks(right, effect).map_or(Ok(()), |title| Err(collab::refusal(title)))
+    }
+
+    /// Whether the report blocks of `prj` that are out of date are generated again at the end of a batch
+    /// (`report_blocks::regenerate_outdated`): the setting asks for it, there is a block it concerns, and the user may
+    /// generate them with the command.
+    pub fn regenerates_after_batch(&self, prj: &Project) -> bool {
+        use openecraft_core::settings;
+        openecraft_core::report_blocks::regenerates(prj)
+            && settings::get_bool(prj, settings::REGENERATE_REPORT_BLOCKS)
+            && self.command("generate_report_blocks").is_some_and(|c| self.allowed(c).is_ok())
     }
 
     /// The right (its English title) missing for `command` ([`Plugins::allowed`]), for a front end that greys it out.

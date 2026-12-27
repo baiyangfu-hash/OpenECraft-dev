@@ -805,7 +805,7 @@ impl LibraryHistory {
 /// The check schemes of `prj` in the project folder `dir` that no line of its history knows as they are: written by another
 /// program. `unsaved`: the folder lacks changes of the project, so that nothing is told.
 pub fn schemes_changed_outside(fs: &dyn FileSystem, dir: &Path, prj: &crate::model::Project, unsaved: bool) -> Vec<String> {
-    if prj.check_settings.schemes.is_empty() {
+    if prj.check_settings.schemes.is_empty() && prj.standards.libraries.values().all(|l| l.check_scheme.is_empty()) {
         return Vec::new();
     }
     let history = LibraryHistory { unsaved, ..library(fs, dir) };

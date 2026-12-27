@@ -168,11 +168,11 @@ fn a_check_scheme_changed_outside_is_recorded_or_named() {
     assert!(s.schemes_changed_outside().is_empty());
     scheme_file(&fs, &manifest, false);
     s.poll_library().unwrap();
-    assert!(!s.prj.check_settings.is_enabled("safety"));
+    assert!(!s.prj.checks().is_enabled("safety"));
     let changes = &s.prj.check_settings.agent_changes;
     assert!(changes.iter().any(|c| c.name.starts_with("safety") && c.safety && c.by == "library files"), "{changes:?}");
     s.fold_now();
-    let name = s.prj.check_settings.active().unwrap().name.clone();
+    let name = s.prj.checks().scheme.unwrap().name.clone();
     drop(s);
     scheme_file(&fs, &manifest, true);
     let loaded = ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();

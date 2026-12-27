@@ -1984,15 +1984,16 @@ mod rights {
     #[test]
     fn a_built_in_command_needs_its_right_per_function() {
         let mut p = Plugins::new(Vec::<String>::new());
+        let of_command = |p: &Plugins, name: &str| p.command(name)?.right.as_deref().and_then(FunctionRight::from_name);
         for (name, right) in [("pin_library_item", FunctionRight::EditLibrary), ("select_part", FunctionRight::EditParts), ("generate_meter_cabinet", FunctionRight::Generate), ("set_revision_marking", FunctionRight::Release), ("export_grid_profiles", FunctionRight::Export)] {
-            assert_eq!((crate::builtin::right(name), p.command_right(name)), (Some(right), Some(right)), "{name}");
+            assert_eq!((crate::builtin::right(name), of_command(&p, name)), (Some(right), Some(right)), "{name}");
             p.set_rights(Rights { project: None, functions: Some(Default::default()) });
             let e = p.allowed(p.command(name).unwrap()).unwrap_err();
             assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused, "{name}: {e}");
             p.set_rights(Rights { project: None, functions: Some([right].into()) });
             assert_eq!(p.allowed(p.command(name).unwrap()), Ok(()), "{name}");
         }
-        assert!(crate::builtin::right("list_pages").is_none() && p.command_right("list_pages").is_none());
+        assert!(crate::builtin::right("list_pages").is_none() && of_command(&p, "list_pages").is_none());
         p.set_rights(Rights::default());
         assert!(p.commands().all(|c| p.allowed(c).is_ok()), "the default allows every command");
     }
@@ -2477,7 +2478,7 @@ mod sign_offs {
             [a, b] if a.by == "MCP (test)" && b.by == "MCP (test)" => (a.id, b.id),
             other => panic!("{other:?}"),
         };
-        assert!(prj.check_settings.accepted.iter().all(|a| a.id != safety()) && prj.check_settings.is_enabled("emc"));
+        assert!(prj.check_settings.accepted.iter().all(|a| a.id != safety()) && prj.checks().is_enabled("emc"));
         for (command, a) in [("delete_revision", json!({ "revision": "A" })), ("accept_message", json!({ "fingerprint": "safety.3f9a1c:3f9a1c2b:7" })), ("set_check", json!({})), ("set_agent_check_policy", json!({ "policy": "all" }))] {
             assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "suggest_check_change", suggest(command, a)).is_err(), "{command}");
         }
@@ -2489,7 +2490,7 @@ mod sign_offs {
         assert_eq!(a.message, "Safety function Stop has no subsystems", "the finding, not the text of the program");
         assert_eq!((a.user.as_str(), a.date.as_str(), a.note.as_str()), ("Kim", "2026-12-27", "a spare channel"));
         run(&p, &mut h, &mut prj, EngineOrigin::Editor, "decide_check_suggestion", decide(second, false)).unwrap();
-        assert!(prj.check_settings.suggestions.is_empty() && prj.check_settings.is_enabled("emc"));
+        assert!(prj.check_settings.suggestions.is_empty() && prj.checks().is_enabled("emc"));
     }
 
     #[test]
@@ -2556,4 +2557,26 @@ fn the_gate_costs_the_same_on_every_project() {
         println!("{pages} pages: counting what all four hide: {:?} {hidden:?}", start.elapsed());
         println!("{pages} pages: edit {without:?} without, {with:?} with the gate; the gate alone {:?}", gate);
     }
+}
+
+/// Report blocks are generated again after a batch only where the setting asks for it, for a block that may change, and
+/// for a user who may generate them with the command.
+#[test]
+fn a_batch_generates_report_blocks_again_only_by_the_setting_and_with_the_right() {
+    use openecraft_core::{collab::{ProjectRole, Rights}, model::ReportKind, report_blocks::ReportBlock, settings};
+    let mut p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    prj.report_blocks = vec![ReportBlock { name: "Devices".into(), kind: ReportKind::DeviceList.into(), ..Default::default() }];
+    assert!(!p.regenerates_after_batch(&prj), "off by default");
+    settings::set(&mut prj, settings::REGENERATE_REPORT_BLOCKS, "true").unwrap();
+    assert!(p.regenerates_after_batch(&prj));
+    for (frozen, auto) in [(true, false), (false, true)] {
+        let mut other = prj.clone();
+        (other.report_blocks[0].frozen, other.report_blocks[0].auto) = (frozen, auto);
+        assert!(!p.regenerates_after_batch(&other), "frozen {frozen}, auto {auto}");
+    }
+    p.set_rights(Rights { project: Some(Default::default()), functions: None });
+    assert!(!p.regenerates_after_batch(&prj), "without the right to edit");
+    p.set_rights(Rights::of_role(ProjectRole::Manager));
+    assert!(p.regenerates_after_batch(&prj));
 }

@@ -116,7 +116,8 @@ pub static TOOLS: &[Tool] = &[
             optional("segment", Kind::Str, tr_const!("Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
             optional("variant", Kind::Str, tr_const!("Variant of the macro (default: its first)")),
-            optional("values", Kind::Object, tr_const!("Macro placeholder values by name")),
+            optional("values", Kind::Object, tr_const!("Values of the macro's parameters and placeholders by name")),
+            optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
             optional("x", Kind::Num, tr_const!("X position in mm (window macros)")),
             optional("y", Kind::Num, tr_const!("Y position in mm, downwards (window macros)")),
         ],
@@ -164,8 +165,13 @@ fn set_setting_level(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn import_settings(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    let left_out = openecraft_core::settings_scheme::left_out(s.project()?, &text);
     let taken = edit_copy(s, "import_settings", |prj| openecraft_core::settings_scheme::apply(prj, &text))?;
-    Ok(json!({ "taken": taken }))
+    let mut answer = json!({ "taken": taken });
+    if let Some(why) = left_out {
+        answer["left_out"] = json!(why);
+    }
+    Ok(answer)
 }
 
 fn import_plot_styles(s: &mut Session, a: &Args) -> Result<Value, String> {
@@ -197,8 +203,8 @@ fn import_check_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
             Some(name) => openecraft_core::checks::import_scheme(prj, name, &text)?,
             None => openecraft_core::checks::apply_scheme(prj, &text)?,
         }
-        let cs = &prj.check_settings;
-        Ok(json!({ "scheme": cs.active().map(|x| x.name.as_str()).unwrap_or_default(), "scheme_id": cs.scheme_id, "disabled": cs.disabled_checks(), "levels": cs.message_levels().len() }))
+        let cs = prj.checks();
+        Ok(json!({ "scheme": cs.scheme.map(|x| x.name.as_str()).unwrap_or_default(), "scheme_id": cs.settings.scheme_id, "disabled": cs.disabled_checks(), "levels": cs.message_levels().len() }))
     })
 }
 
@@ -210,7 +216,7 @@ fn update_macro_boxes(s: &mut Session, a: &Args) -> Result<Value, String> {
         return Err(tr_fmt!("No macro named {}", name));
     }
     let r = edit_copy(s, "update_macro_boxes", |prj| Ok(openecraft_core::macro_boxes::update_macro(prj, &lib, name)))?;
-    Ok(json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing, "pages": r.pages }))
+    Ok(json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing, "refused": r.refused, "pages": r.pages }))
 }
 
 fn read_library(path: &str) -> Result<MacroLibrary, String> {
@@ -269,6 +275,7 @@ fn list_macros(_: &mut Session, a: &Args) -> Result<Value, String> {
                 "variants": m.variant_names(),
                 "representations": m.representation_keys(),
                 "placeholders": m.placeholders(),
+                "parameters": m.parameters,
                 "value_sets": m.value_sets.iter().map(|v| v.name.as_str()).collect::<Vec<_>>(),
                 "symbols": m.clip.symbols.len(),
                 "wires": m.clip.wires.len(),

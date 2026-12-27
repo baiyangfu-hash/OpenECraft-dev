@@ -90,7 +90,7 @@ impl Maker<'_> {
 }
 
 /// The project fields that hold what the gate guards.
-const GUARDED: &[&str] = &["revisions", "workflow", "protection", "review", "check_settings", "electrical", "inspection", "info", "property_rows"];
+const GUARDED: &[&str] = &["revisions", "workflow", "protection", "review", "check_settings", "electrical", "inspection", "info", "property_rows", "standards"];
 
 /// The properties printed as an approval in title blocks.
 pub const APPROVAL_TEXTS: &[&str] = &["project.approved_by", "page.approved_by", "page.approval_date"];
@@ -120,7 +120,7 @@ impl Touched {
             match op {
                 Op::Typed(TypedOp::SetField { before, after }) => {
                     if let (FieldValue::layout(was), FieldValue::layout(is)) = (&**before, &**after) {
-                        t.ratings.extend(ratings(&was.enclosures, &is.enclosures));
+                        t.ratings.extend(ratings(was.enclosures.iter(), is.enclosures.iter()));
                     }
                     let name = after.name();
                     t.pages_replaced |= name == "pages";
@@ -434,7 +434,7 @@ pub fn brought(before: &Project, after: &Project, ops: &[Op]) -> Vec<String> {
 /// sign-off, or changes check settings: a merge of single files has no project to judge ([`judge`]), so an AI agent leaves
 /// all of these to the merge of git or of a branch.
 pub fn merge_guarded(name: &str, ours: &[u8], merged: &[u8]) -> bool {
-    const KEYS: &[&str] = &["revisions", "workflow", "protection", "review", "inspection", "check_settings", "locked", "values", "properties"];
+    const KEYS: &[&str] = &["revisions", "workflow", "protection", "review", "inspection", "check_settings", "standards", "locked", "values", "properties"];
     let name = name.replace('\\', "/");
     if ours == merged {
         return false;
@@ -470,6 +470,7 @@ pub fn moved(prj: &Project, ops: &[Op], own: bool) -> Option<String> {
         info: prj.info.clone(),
         property_rows: prj.property_rows.clone(),
         property_db: prj.property_db.clone(),
+        standards: prj.standards.clone(),
         subprojects: prj.subprojects.clone(),
         ..Project::default()
     };
@@ -675,7 +676,7 @@ fn not_allowed(before: &Project, after: &Project, by: &str, way: Way) -> Vec<Sig
     let weaker = !weakened(before, after).is_empty();
     let what = || changes.iter().filter(|c| c.setting != "accepted" || was.agents == AgentPolicy::None).map(|c| format!("{} {}: {} › {}", setting_title(&c.setting), c.name, shown(&c.before), shown(&c.after))).collect::<Vec<_>>();
     match was.agents {
-        AgentPolicy::SuggestSafety if weaker || rules_of(before) != rules_of(after) || (was != is && safety(was) != safety(is)) => {
+        AgentPolicy::SuggestSafety if weaker || rules_of(before) != rules_of(after) || safety(before) != safety(after) => {
             out.extend(sign(tr("This project lets programs only suggest changes of the safety checks and the rule sets, and lower performance levels of the safety functions: use suggest_check_change, a person confirms it in the check settings of the editor"), what()));
         }
         // A safety function added or asked more of is a design edit, no check setting.
@@ -742,10 +743,11 @@ fn lapsed(prj: &Project, functions: &[&SafetyFunction]) -> BTreeSet<String> {
 }
 
 /// The declared ratings that differ between two lists of enclosures, by the name of the enclosure.
-fn ratings(before: &[Enclosure], after: &[Enclosure]) -> Vec<(String, AssemblyRatings, AssemblyRatings)> {
-    let of = |list: &[Enclosure], id: u64| list.iter().find(|e| e.id == id).map(|e| e.ratings.clone()).unwrap_or_default();
-    let all: BTreeMap<u64, &str> = before.iter().chain(after).map(|e| (e.id, e.name.as_str())).collect();
-    all.into_iter().map(|(id, name)| (name.to_string(), of(before, id), of(after, id))).filter(|(_, was, is)| was != is).collect()
+fn ratings<'a>(before: impl Iterator<Item = &'a Enclosure>, after: impl Iterator<Item = &'a Enclosure>) -> Vec<(String, AssemblyRatings, AssemblyRatings)> {
+    let (before, after): (Vec<_>, Vec<_>) = (before.collect(), after.collect());
+    let of = |list: &[&Enclosure], id: u64| list.iter().find(|e| e.id == id).map(|e| e.ratings.clone()).unwrap_or_default();
+    let all: BTreeMap<u64, &str> = before.iter().chain(&after).map(|e| (e.id, e.name.as_str())).collect();
+    all.into_iter().map(|(id, name)| (name.to_string(), of(&before, id), of(&after, id))).filter(|(_, was, is)| was != is).collect()
 }
 
 /// What a program changed of the data the safety checks work with: never refused, as entering it is its work, but told.
@@ -803,15 +805,15 @@ fn leaves(before: &Value, after: &Value) -> Vec<(String, String, String)> {
     keys.into_iter().filter(|k| b.get(*k) != a.get(*k)).map(|k| (k.clone(), get(&b, k), get(&a, k))).collect()
 }
 
-/// The settings in effect for the safety checks.
-fn safety(s: &CheckSettings) -> impl PartialEq + use<> {
-    let s = upgraded(s);
+/// The settings in effect for the safety checks, with the scheme in use from whichever standard it comes.
+fn safety(p: &Project) -> impl PartialEq + use<> {
+    let s = p.checks();
     let checks: Vec<_> = SAFETY_CHECKS.iter().map(|c| (s.is_enabled(c), s.level(c))).collect();
     let of = |key: &String| is_safety(key);
-    let active = s.active();
-    let levels: BTreeMap<_, _> = active.map(|a| a.levels.iter().filter(|(k, _)| of(k)).map(|(k, l)| (k.clone(), *l)).collect()).unwrap_or_default();
+    let active = s.scheme;
+    let levels: BTreeMap<_, _> = s.message_levels().into_iter().filter(|(k, _)| of(k)).collect();
     let types: BTreeMap<_, _> = active.map(|a| a.types.iter().filter(|(k, _)| of(k)).map(|(k, t)| (k.clone(), *t)).collect()).unwrap_or_default();
-    (checks, levels, types, s.keeps_trade(SAFETY_TRADE), s.reopen_changed)
+    (checks, levels, types, s.keeps_trade(SAFETY_TRADE), s.settings.reopen_changed)
 }
 
 fn rules_of(p: &Project) -> (&[String], &[crate::model::rules::RuleSet]) {
@@ -827,12 +829,19 @@ fn upgraded(s: &CheckSettings) -> CheckSettings {
 
 const NO_SCHEME: &CheckScheme = &CheckScheme { id: String::new(), name: String::new(), origin: String::new(), description: String::new(), checks: BTreeMap::new(), levels: BTreeMap::new(), types: BTreeMap::new(), trades: Vec::new() };
 
+/// The check schemes of General by their ID and those of the other standards by their name, each with its standard.
+fn schemes<'a>(p: &'a Project, general: &'a CheckSettings) -> BTreeMap<(String, String), &'a CheckScheme> {
+    let own = general.schemes.iter().map(|s| ((String::new(), s.id.clone()), s));
+    let others = p.standards.libraries.iter().filter(|(name, _)| *name != crate::model::standards::GENERAL);
+    own.chain(others.flat_map(|(name, l)| l.check_scheme.iter().map(move |s| ((name.clone(), s.name.clone()), s)))).collect()
+}
+
 /// What differs in the check settings and the rule sets, without who and when.
 pub fn check_changes(before: &Project, after: &Project) -> Vec<AgentChange> {
     let (was, is) = (upgraded(&before.check_settings), upgraded(&after.check_settings));
     let mut out = Vec::new();
     let weaker: BTreeSet<&str> = weakened(before, after).iter().map(|f| f.name.as_str()).collect();
-    let reach = safety(&before.check_settings) != safety(&after.check_settings);
+    let reach = safety(before) != safety(after);
     let mut note = |setting: &str, name: String, before: String, after: String| {
         if before != after {
             let safety = match setting {
@@ -844,14 +853,20 @@ pub fn check_changes(before: &Project, after: &Project) -> Vec<AgentChange> {
             out.push(AgentChange { setting: setting.into(), name, safety, before, after, ..AgentChange::default() });
         }
     };
-    let in_use = |s: &CheckSettings| s.active().map(|a| a.name.clone()).unwrap_or_default();
-    note("scheme_in_use", String::new(), in_use(&was), in_use(&is));
+    // The scheme of a standard other than General is told with it: the same name may stand for another one.
+    let in_use = |p: &Project, s: &CheckSettings| match p.checks().scheme {
+        Some(a) => p.resolve(crate::model::checks::KIND, &a.name).filter(|r| r.standard != crate::model::standards::GENERAL).map_or_else(|| a.name.clone(), |r| format!("{} ({})", a.name, r.standard)),
+        // One made of the settings of an earlier version.
+        None => s.schemes.iter().find(|x| x.id == s.scheme_id && !x.id.is_empty()).map(|a| a.name.clone()).unwrap_or_default(),
+    };
+    note("scheme_in_use", String::new(), in_use(before, &was), in_use(after, &is));
     note("reopen_changed", String::new(), on(was.reopen_changed), on(is.reopen_changed));
-    let ids: BTreeSet<&str> = was.schemes.iter().chain(&is.schemes).map(|s| s.id.as_str()).collect();
-    for id in ids {
-        let find = |s: &'_ CheckSettings| s.schemes.iter().position(|x| x.id == id);
-        let (b, a) = (find(&was).map(|i| &was.schemes[i]), find(&is).map(|i| &is.schemes[i]));
-        note("scheme", String::new(), b.map(|s| s.name.clone()).unwrap_or_default(), a.map(|s| s.name.clone()).unwrap_or_default());
+    let (schemes_was, schemes_is) = (schemes(before, &was), schemes(after, &is));
+    let keys: BTreeSet<&(String, String)> = schemes_was.keys().chain(schemes_is.keys()).collect();
+    for key in keys {
+        let (b, a) = (schemes_was.get(key).copied(), schemes_is.get(key).copied());
+        let title = |s: Option<&CheckScheme>| s.map(|s| if key.0.is_empty() { s.name.clone() } else { format!("{} ({})", s.name, key.0) }).unwrap_or_default();
+        note("scheme", String::new(), title(b), title(a));
         // A deleted scheme says nothing about single checks any more.
         let Some(a) = a else { continue };
         let b = b.unwrap_or(NO_SCHEME);
@@ -1017,9 +1032,9 @@ impl Weak {
 /// The safety checks that are off or lowered in `prj`, whoever set it and whenever. It runs the checks concerned, none
 /// where nothing is off or lowered: for a view that shows it, once per change of the project.
 pub fn weak_checks(prj: &Project, an: &crate::analysis::Analysis) -> Vec<Weak> {
-    let s = &prj.check_settings;
+    let s = prj.checks();
     let runs = |check: &str| s.is_enabled(check) && s.keeps_trade(SAFETY_TRADE);
-    let lowers = |check: &str| !runs(check) || s.active().is_some_and(|a| a.checks.get(check).is_some_and(|e| e.severity.is_some()) || a.levels.keys().any(|k| check_of(k) == check));
+    let lowers = |check: &str| !runs(check) || s.scheme.is_some_and(|a| a.checks.get(check).is_some_and(|e| e.severity.is_some())) || s.message_levels().keys().any(|k| check_of(k) == check);
     let count = |check: &'static str| {
         let weaker = |i: Issue| {
             let i = Issue { check: check.into(), ..i };

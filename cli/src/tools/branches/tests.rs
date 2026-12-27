@@ -432,7 +432,7 @@ fn a_branch_brings_no_check_change_the_project_forbids() {
     s.origin = Origin::Mcp;
     let e = run(&mut s, "branch_merge", json!({ "name": "b" })).unwrap_err();
     assert!(e.contains("only suggest"), "{e}");
-    assert!(s.project().unwrap().check_settings.is_enabled("safety"));
+    assert!(s.project().unwrap().checks().is_enabled("safety"));
     s.origin = Origin::Editor;
     s.edit("", |p| p.check_settings.agents = AgentPolicy::All).unwrap();
     s.origin = Origin::Mcp;
