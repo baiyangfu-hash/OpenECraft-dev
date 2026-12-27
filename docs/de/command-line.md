@@ -760,6 +760,18 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   nimmt nicht zurück, was das andere Programm geändert hat) und merkt sich die Dateien
   zwischen den Läufen, sodass ein Pull, der gemacht wurde, während er geschlossen war,
   ebenso behandelt wird.
+  In einem Projektordner macht ein Befehl, der eine auch von einem anderen Programm geänderte
+  Seite geändert hat, seine Änderung auf der jetzigen Seite noch einmal. Wo beide denselben
+  Wert geändert haben, wird nichts geschrieben: Der Befehl endet mit `changed_elsewhere` und
+  nennt die Werte.
+- **Eine Projektdatei (`.oec`), die ein anderes Programm geändert hat**, nachdem sie geöffnet
+  wurde, wird nicht überschrieben. Der Editor fragt: unter anderem Namen speichern,
+  überschreiben oder abbrechen. Ein Befehl endet mit `changed_elsewhere` (Exit-Status 18) und
+  sagt, was nicht gespeichert ist; führen Sie ihn erneut aus, oder mit `--overwrite_changed`.
+  In einer MCP-Sitzung bleibt das Projekt mit den Änderungen offen;
+  `save_project --overwrite_changed` überschreibt die Datei. Beim Überschreiben bleibt, was
+  das andere Programm geschrieben hatte, neben der Datei als `<file>.replaced-<n>` erhalten;
+  das nächste Öffnen nennt die Kopie.
 - Parameter sind `--name value` (auch `--name=value`, oder alle auf einmal mit
   `--json '{…}'`); Listen als `--ids 3,4` und Punkte als `--points "0,0 40,0"`; Listen von Codes,
   Kennzeichen oder Sprachen werden durch Kommas oder Leerzeichen getrennt. Werte
@@ -1056,6 +1068,7 @@ Text), und ein Plugin nennt ihn in seiner Antwort (`"code"`, siehe
 | `needs_upgrade` | 15 | die Datei oder das Plugin wurde für eine neuere Version geschrieben |
 | `cancelled` | 16 | angehalten, bevor es fertig war: ein Plugin, das nicht rechtzeitig antwortete, eine Anfrage, die der Benutzer des Editors anhielt |
 | `conflict` | 17 | die Änderung erzeugt eine Meldung einer Art, die das Prüfschema auf Fehler verhindern setzt (`set_message_type`) |
+| `changed_elsewhere` | 18 | ein anderes Programm hat die Datei oder dieselben Werte eines Projektordners geändert, nachdem sie gelesen wurden: Es wurde nichts geschrieben |
 
 `OPENECRAFT_LOG` nennt eine Protokolldatei der Kommandozeile und des MCP-Servers: Sie erhält
 Namen und Code jedes fehlgeschlagenen Befehls und die Panics (auch fehlgeschlagene

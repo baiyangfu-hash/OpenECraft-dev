@@ -748,6 +748,17 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   (l'annulation ne reprend pas ce que l'autre programme a modifié) et mémorise les fichiers
   d'une exécution à l'autre : un pull fait pendant qu'il était fermé est donc traité de la
   même façon.
+  Dans un dossier de projet, une commande qui a modifié une page qu'un autre programme a
+  modifiée aussi refait sa modification sur la page telle qu'elle est maintenant. Là où les
+  deux ont modifié la même valeur, rien n'est écrit : la commande se termine par
+  `changed_elsewhere` et nomme les valeurs.
+- **Un fichier de projet (`.oec`) modifié par un autre programme** après son ouverture n'est
+  pas écrasé. L'éditeur demande : enregistrer sous un autre nom, écraser ou annuler. Une
+  commande se termine par `changed_elsewhere` (code de sortie 18) et dit ce qui n'est pas
+  enregistré ; relancez-la, ou avec `--overwrite_changed`. Dans une session MCP, le projet
+  reste ouvert avec les modifications ; `save_project --overwrite_changed` écrase le fichier.
+  Ce que l'autre programme avait écrit est alors conservé à côté du fichier sous
+  `<file>.replaced-<n>` ; l'ouverture suivante nomme la copie.
 - Les paramètres s'écrivent `--name value` (aussi `--name=value`, ou tous à la fois avec
   `--json '{…}'`) ; les listes comme `--ids 3,4` et les points comme `--points "0,0 40,0"` ;
   les listes de codes, de repères ou de langues sont séparées par des virgules ou des
@@ -1045,6 +1056,7 @@ plugin le nomme dans sa réponse (`"code"`, voir [plugins](plugins.md#protocole)
 | `needs_upgrade` | 15 | le fichier ou le plugin a été écrit pour une version plus récente |
 | `cancelled` | 16 | arrêté avant d'être terminé : un plugin qui n'a pas répondu à temps, une requête que l'utilisateur de l'éditeur a arrêtée |
 | `conflict` | 17 | la modification produit un message d'un type que le schéma de vérification règle sur empêcher les erreurs (`set_message_type`) |
+| `changed_elsewhere` | 18 | un autre programme a modifié le fichier, ou les mêmes valeurs d'un dossier de projet, après leur lecture : rien n'a été écrit |
 
 `OPENECRAFT_LOG` nomme un fichier journal de la ligne de commande et du serveur MCP : il
 reçoit le nom et le code de chaque commande échouée et les paniques (aussi les debug

@@ -670,6 +670,15 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   editor keeps the undo steps (undo does not take back what the other program
   changed) and remembers the files between runs, so a pull made while it was closed
   is treated the same way.
+  In a project folder, a command that changed a page another program changed too makes its
+  change again on the page as it is now. Where both changed the same value nothing is
+  written: the command ends with `changed_elsewhere` and names the values.
+- **A project file (`.oec`) another program changed** after it was opened is not written
+  over. The editor asks: save under another name, overwrite or cancel. A command ends with
+  `changed_elsewhere` (exit status 18) and says what is not saved; run it again, or with
+  `--overwrite_changed`. In an MCP session the project stays open with the changes;
+  `save_project --overwrite_changed` writes the file over. Overwriting keeps what the other
+  program had written beside the file as `<file>.replaced-<n>`; the next open names the copy.
 - Parameters are `--name value` (also `--name=value`, or all at once with `--json '{…}'`);
   lists as `--ids 3,4` and points as `--points "0,0 40,0"`; lists of codes, tags or
   languages are separated by commas or blanks. Values outside their range are refused
@@ -938,6 +947,7 @@ plugin names it in its answer (`"code"`, see [plugins](plugins.md#protocol)).
 | `needs_upgrade` | 15 | the file or plugin was written for a newer version |
 | `cancelled` | 16 | stopped before it was done: a plugin that did not answer in time, a request the user of the editor stopped |
 | `conflict` | 17 | the change makes a message of a kind the check scheme sets to prevent errors (`set_message_type`) |
+| `changed_elsewhere` | 18 | another program changed the file, or the same values of a project folder, after they were read: nothing was written |
 
 `OPENECRAFT_LOG` names a log file of the command line and the MCP server: it gets the
 name and code of every failed command and the panics (failed debug asserts too), one line

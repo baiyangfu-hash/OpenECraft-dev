@@ -730,6 +730,16 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   El editor conserva los pasos de deshacer (deshacer no revierte lo que cambió el otro
   programa) y recuerda los archivos entre ejecuciones, de modo que un pull hecho mientras
   estaba cerrado se trata del mismo modo.
+  En una carpeta de proyecto, un comando que cambió una página que otro programa cambió también
+  repite su cambio en la página como está ahora. Donde ambos cambiaron el mismo valor no se
+  escribe nada: el comando termina con `changed_elsewhere` y nombra los valores.
+- **Un archivo de proyecto (`.oec`) que otro programa modificó** después de abrirse no se
+  sobrescribe. El editor pregunta: guardar con otro nombre, sobrescribir o cancelar. Un
+  comando termina con `changed_elsewhere` (código de salida 18) y dice qué no se guardó;
+  ejecútelo de nuevo, o con `--overwrite_changed`. En una sesión MCP el proyecto sigue abierto
+  con los cambios; `save_project --overwrite_changed` sobrescribe el archivo. Lo que el otro
+  programa había escrito se conserva entonces junto al archivo como `<file>.replaced-<n>`; la
+  siguiente apertura nombra la copia.
 - Los parámetros son `--name value` (también `--name=value`, o todos a la vez con `--json '{…}'`);
   las listas como `--ids 3,4` y los puntos como `--points "0,0 40,0"`; las listas de
   códigos, identificadores de dispositivo o idiomas se separan con comas o espacios. Los
@@ -1024,6 +1034,7 @@ lo nombra en su respuesta (`"code"`, véase [plugins](plugins.md#protocolo)).
 | `needs_upgrade` | 15 | el archivo o el plugin se escribió para una versión más reciente |
 | `cancelled` | 16 | detenido antes de terminar: un plugin que no respondió a tiempo, una petición que el usuario del editor detuvo |
 | `conflict` | 17 | el cambio produce un mensaje de un tipo que el esquema de comprobación fija en impedir errores (`set_message_type`) |
+| `changed_elsewhere` | 18 | otro programa modificó el archivo, o los mismos valores de una carpeta de proyecto, después de leerlos: no se escribió nada |
 
 `OPENECRAFT_LOG` nombra un archivo de registro de la línea de comandos y del servidor MCP:
 recibe el nombre y el código de cada comando fallido y los pánicos (también los debug
