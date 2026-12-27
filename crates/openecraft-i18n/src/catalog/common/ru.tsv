@@ -1007,6 +1007,7 @@ Window	Окно
 Wire	Провод
 Wire colour code {} is used {} times (wires, potentials, wire default)	Код цвета провода {} используется {} раз (провода, потенциалы, по умолчанию)
 Wire colours	Цвета проводов
+Wire list	Список проводов
 Wire number	Номер провода
 Wire numbering	Нумерация проводов
 Wired	Смонтирован

@@ -110,3 +110,24 @@ fn the_hand_off_records_a_job_and_a_changed_built_in_machine_goes_back() {
     let e = refused(&mut session, |s| run_named(s, &plugins, "set_cnc_machine", json!({ "id": "own_mill", "remove": true })));
     assert!(e.contains("in use"), "{e}");
 }
+
+#[test]
+fn only_a_saved_wire_list_counts_as_exported() {
+    let mut prj = demo_project();
+    prj.info.id = "0190a8b4-7c1e-7d2a-9f00-123456789abc".into();
+    let plugins = plugins();
+    let mut session = Session::new(prj, None);
+    session.analysis_now(&plugins);
+    let mut st = MachiningUi::default();
+    let ctx = egui::Context::default();
+    // The click hands the list over; nothing is recorded before it is saved.
+    let out = no_step(&mut session, |s| click(&ctx, "Save new wires…", |ui| machining_pane(s, &plugins, &mut st, 0, ui)));
+    let (name, ext, content) = out.save.expect("a list");
+    assert_eq!((name.as_str(), ext, out.record_wires, out.error), ("harness_processing.csv", "csv", true, None));
+    let wires = String::from_utf8(content).unwrap().lines().count() - 1;
+    let note = one_step(&mut session, "mark_wires_exported", |s| record_wires(s, &plugins).unwrap());
+    assert_eq!(note, format!("{wires} wires recorded as exported"));
+    session.analysis_now(&plugins);
+    let out = no_step(&mut session, |s| click(&ctx, "Save new wires…", |ui| machining_pane(s, &plugins, &mut st, 0, ui)));
+    assert_eq!((out.save, st.wires.unwrap().1), (None, WireCounts { exported: wires, ..Default::default() }), "nothing is new");
+}

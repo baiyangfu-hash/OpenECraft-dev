@@ -1007,6 +1007,7 @@ Window	Janela
 Wire	Fio
 Wire colour code {} is used {} times (wires, potentials, wire default)	O código de cor de fio {} é usado {} vezes (fios, potenciais, padrão)
 Wire colours	Cores dos fios
+Wire list	Lista de fios
 Wire number	Número do fio
 Wire numbering	Numeração de fios
 Wired	Fiado

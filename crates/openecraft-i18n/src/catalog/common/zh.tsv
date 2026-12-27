@@ -995,6 +995,7 @@ Window	窗
 Wire	导线
 Wire colour code {} is used {} times (wires, potentials, wire default)	导线颜色代码 {} 被使用 {} 次（导线、电位、默认值）
 Wire colours	导线颜色
+Wire list	导线列表
 Wire number	线号
 Wire numbering	导线编号
 Wired	已接线
