@@ -2,7 +2,6 @@ use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt};
 use super::App;
 use crate::dock::{Pane, ToolPane};
-use crate::editor::Tool;
 use crate::io::Purpose;
 use openecraft_core::macro_boxes;
 use openecraft_panes::app::insert_center_ui::{insert_center_step, Done, Step as InsertStep};
