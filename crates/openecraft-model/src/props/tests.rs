@@ -75,4 +75,25 @@ fn texts_of_one_property_keep_their_marks_together() {
     // So none of them is lost when the scheme is placed again.
     reapply(&mut prj, "Mine");
     assert_eq!(sizes(&prj, 0).len(), 2);
+    // Both as the scheme places them: both follow it.
+    prj.pages[0].symbols[0].props[1].offset.y -= 5.0;
+    unmark_as_placed(&mut prj, POWER);
+    assert_eq!(sizes(&prj, 0), [(6.5, false), (6.5, false)]);
+}
+
+#[test]
+fn a_text_removed_at_the_symbol_does_not_come_back() {
+    let mut prj = motors(1, &[POWER, POWER]);
+    let props = &mut prj.pages[0].symbols[0].props;
+    props.remove(1);
+    (props[0].size, props[0].local) = (6.5, true);
+    let from = props[0].clone();
+    take(&mut prj, &from);
+    reapply(&mut prj, "Mine");
+    assert_eq!(sizes(&prj, 0), [(6.5, true)], "one text of two");
+    // Two texts in the place of one entry are not those of the scheme either.
+    let props = &mut prj.pages[0].symbols[0].props;
+    props.push(props[0].clone());
+    unmark_as_placed(&mut prj, POWER);
+    assert_eq!(sizes(&prj, 0), [(6.5, true), (6.5, true)]);
 }

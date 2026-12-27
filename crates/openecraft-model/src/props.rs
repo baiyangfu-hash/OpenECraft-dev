@@ -393,8 +393,9 @@ fn is_as_placed(e: &PlacedProp, r: P, pp: &PlacedProp) -> bool {
 }
 
 /// Takes the mark (`local`) away from the texts of the property `key` that are just what the scheme of their symbol places,
-/// after the scheme took their settings: they follow the scheme again. A symbol with another marked text of `key` that
-/// differs keeps the marks of all, as its marked texts take the place of the scheme's together ([`place_again`]).
+/// after the scheme took their settings: they follow the scheme again. A symbol whose texts of `key` are not one for one
+/// those of the scheme (one differs, one was removed there) keeps the marks: placing the scheme again would lose one or
+/// bring one back ([`place_again`]).
 /// Released pages stay as they are.
 pub fn unmark_as_placed(prj: &mut Project, key: &str) {
     let mut entries = std::collections::HashMap::<String, Vec<PlacedProp>>::new();
@@ -413,7 +414,9 @@ pub fn unmark_as_placed(prj: &mut Project, key: &str) {
     let as_placed = |s: &SymbolInst| {
         let Some(list) = entries.get(&s.scheme).filter(|_| s.props.iter().any(marked)) else { return false };
         let r = reference(&symbols, s);
-        s.props.iter().filter(|pp| marked(pp)).all(|pp| list.iter().any(|e| is_as_placed(e, r, pp)))
+        let mut left: Vec<&PlacedProp> = list.iter().collect();
+        let mut of_key = s.props.iter().filter(|pp| pp.key == key);
+        of_key.all(|pp| left.iter().position(|e| is_as_placed(e, r, pp)).map(|i| left.swap_remove(i)).is_some()) && left.is_empty()
     };
     let uses = |pg: &Page| pg.is_editable() && pg.symbols.iter().any(as_placed);
     for s in prj.whole_pages_mut_if(uses).flat_map(|pg| pg.symbols.iter_mut()) {
