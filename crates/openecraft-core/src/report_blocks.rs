@@ -719,7 +719,7 @@ pub fn set_frozen(prj: &mut Project, an: &Analysis, block: usize, frozen: bool) 
     }
     let mut routed = (frozen && an.routes_pending).then(|| complete(prj, an));
     // A block that follows the project may have the pages of an interim routing.
-    if frozen && !fits(prj, routed.as_ref().unwrap_or(an), &b) {
+    if frozen && !fits(prj, routed.as_ref().unwrap_or(an), &b, false) {
         generate_pages(prj, routed.as_ref().unwrap_or(an), block)?;
         routed = Some(complete(prj, an));
     }
