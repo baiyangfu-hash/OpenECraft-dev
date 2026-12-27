@@ -13,7 +13,7 @@ use std::path::PathBuf;
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Row {
     pub structure: Dt,
-    pub document: BTreeMap<String, String>,
+    pub codes: BTreeMap<String, String>,
     /// Empty: the name the copy gets by itself.
     pub name: String,
     pub description: String,
@@ -48,7 +48,7 @@ impl AdaptPages {
         let rows: Vec<Row> = chosen.iter().zip(&fitting.pages).map(|(&i, fit)| {
             let page = &source.pages[i];
             let structure = fit.structure.clone().unwrap_or_else(|| Dt::of_page(page));
-            Row { structure, document: page.designation.clone(), name: String::new(), description: page.description.clone() }
+            Row { structure, codes: page.designation.clone(), name: String::new(), description: page.description.clone() }
         }).collect();
         let used = target.structures.page_aspects();
         let aspects = Aspect::ALL.into_iter().filter(|a| used.contains(a) || rows.iter().any(|r| !r.structure.get(*a).is_empty())).collect();
@@ -73,7 +73,7 @@ impl AdaptPages {
             let name = row.name.trim();
             PageAdapt {
                 structure: (row.structure != Dt::of_page(page)).then(|| row.structure.clone()),
-                designation: (row.document != page.designation).then(|| row.document.clone()),
+                designation: (row.codes != page.designation).then(|| row.codes.clone()),
                 name: (!name.is_empty()).then(|| name.to_string()),
                 description: (row.description != page.description).then(|| row.description.clone()),
             }
@@ -130,7 +130,7 @@ pub fn adapt_pages(ui: &mut egui::Ui, state: &mut AdaptPages, target: &Project, 
                     }
                 }
                 for k in PAGE_ASPECTS {
-                    let code = |r: &Row| r.document.get(k.key).cloned().unwrap_or_default();
+                    let code = |r: &Row| r.codes.get(k.key).cloned().unwrap_or_default();
                     let same = state.rows.iter().all(|r| code(r) == code(&state.rows[0]));
                     let mut text = if same { code(&state.rows[0]) } else { String::new() };
                     if cell(ui, &mut text, 60.0, if same { "" } else { tr("different") }) {
@@ -146,7 +146,7 @@ pub fn adapt_pages(ui: &mut egui::Ui, state: &mut AdaptPages, target: &Project, 
                     cell(ui, row.structure.get_mut(*a), 90.0, "");
                 }
                 for k in PAGE_ASPECTS {
-                    let mut code = row.document.get(k.key).cloned().unwrap_or_default();
+                    let mut code = row.codes.get(k.key).cloned().unwrap_or_default();
                     if cell(ui, &mut code, 60.0, "") {
                         set_code(row, k.key, &code);
                     }
@@ -215,8 +215,8 @@ fn cell(ui: &mut egui::Ui, text: &mut String, width: f32, hint: &str) -> bool {
 
 fn set_code(row: &mut Row, key: &str, code: &str) {
     match code.is_empty() {
-        true => row.document.remove(key),
-        false => row.document.insert(key.into(), code.into()),
+        true => row.codes.remove(key),
+        false => row.codes.insert(key.into(), code.into()),
     };
 }
 
