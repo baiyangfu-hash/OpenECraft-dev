@@ -203,7 +203,7 @@ impl PanelUi {
         }
         // A selected item dragged moves too, with no modifier held (those pan and orbit).
         let pose = shown.iter().find(|s| s.0 == ei).map(|s| s.1);
-        if let (true, Some(pose), Some(origin)) = (resp.drag_started_by(PointerButton::Primary) && self.plane_drag.is_none() && !self.look_only && !self.selection.is_empty() && ui.input(|i| i.modifiers.is_none()), pose, ui.input(|i| i.pointer.press_origin())) {
+        if let (true, Some(pose), Some(origin)) = (resp.drag_started_by(PointerButton::Primary) && self.plane_drag.is_none() && !self.look_only && self.shut.is_none() && !self.selection.is_empty() && ui.input(|i| i.modifiers.is_none()), pose, ui.input(|i| i.pointer.press_origin())) {
             let (eye, right, up, fwd) = self.cam.unwrap_or(fitted).basis();
             let camera = Camera { eye, right, up, fwd, f };
             let hit = pick_face(&scene, &camera, rect, origin).and_then(|t| Some((t.0?, t.2)));
@@ -631,7 +631,7 @@ impl PanelUi {
             }
             return tr("Click on the mounting plate, a wall, the roof or the bottom: place the mounting plane in front of it · Esc: stop · drag: orbit · wheel: zoom");
         }
-        if self.selected_plane.is_some() {
+        if self.selected_plane.is_some() && self.shut.is_none() {
             return tr("Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect");
         }
         if hanging {
@@ -641,7 +641,7 @@ impl PanelUi {
             }
             return tr("Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom");
         }
-        if !placing && !self.selection.is_empty() && !self.look_only {
+        if !placing && !self.selection.is_empty() && !self.look_only && self.shut.is_none() {
             return tr("Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer");
         }
         if !placing {
