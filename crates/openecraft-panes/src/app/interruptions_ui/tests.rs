@@ -1,5 +1,5 @@
 use super::*;
-use crate::app::testkit::click;
+use crate::app::testkit::{click, click_nth};
 use openecraft_api::Plugins;
 use openecraft_core::geom::p;
 use openecraft_core::model::{InterruptionMode, Project, SymbolInst};
@@ -38,7 +38,8 @@ fn a_click_shows_sorts_and_places() {
     let none = egui::Modifiers::NONE;
     let reference = names_of(&session)[0].points[1].reference.clone();
     click(&ctx, "A (2)", none, &mut |ui| pane.ui(&session, true, ui));
-    let asked = click(&ctx, &reference, none, &mut |ui| pane.ui(&session, true, ui));
+    // The first text with the reference is what the point before refers to.
+    let asked = click_nth(&ctx, &reference, 1, egui::PointerButton::Primary, none, &mut |ui| pane.ui(&session, true, ui));
     assert_eq!((asked.jump, asked.place, asked.steps.len()), (Some((0, ids[1])), None, 0));
     pane.only_alone = true;
     let (_, texts) = crate::app::testkit::frame(&ctx, Vec::new(), &mut |ui| pane.ui(&session, true, ui));
