@@ -210,7 +210,6 @@ Buried	直埋
 Bus address	总线地址
 Bus connection to {}: the station does not exist	到 {} 的总线连接：该站不存在
 Bus connection {} - {}: cable {} does not exist	总线连接 {} - {}：电缆 {} 不存在
-Bus coupler	总线耦合器
 Busbar machine	母线加工机
 Busbar ratings	母线额定值
 Busbar system	母线系统
@@ -221,7 +220,6 @@ By device	按设备
 By device tag	按设备标识
 By position (top left first)	按位置（左上优先）
 By wire number	按线号
-CPU	CPU
 Cable connection diagram	电缆连接图
 Cable definition on page {} refers to the unknown cable {}	页 {} 上的电缆定义引用了未知电缆 {}
 Cable definition {} on page {} crosses no wire	页 {1} 上的电缆定义 {0} 未穿过任何导线
@@ -1021,7 +1019,6 @@ Larger than 20 MB	大于 20 MB
 Last column of the page	页面的最后一列
 Last edited by	上次编辑者
 Last inspection	上次检验
-Last revision	最新修订
 Latching	自锁
 Latitude is within ±90° and longitude within ±180°	纬度在 ±90° 以内，经度在 ±180° 以内
 Lead time (days)	交货期（天）
@@ -1168,7 +1165,6 @@ Minimum height of the texts on the pages	页面上文本的最小高度
 Minimum operating temperature	最低工作温度
 Minute	分
 Mirror contacts	镜像触点
-Mirrored	已镜像
 Mission time	任务时间
 Moisture	湿度
 Moment of inertia	转动惯量
@@ -1615,7 +1611,6 @@ Power module	电源模块
 Power per area (W/m²)	单位面积功率 (W/m²)
 Power supplies, transformers	电源、变压器
 Power supplies, transformers and batteries	电源、变压器和电池
-Power supply	供电
 Power supply AC/DC	电源 AC/DC
 Power supply and transformers	电源和变压器
 Power supply load budget	电源装置负载预算
@@ -2685,6 +2680,7 @@ yellow	黄色
 {} (rear)	{}（后侧）
 {} (routed)	{}（已布线）
 {} (set on another wire of this connection)	{}（在此连接的另一条导线上设置）
+{} (the files as they were: {})	{}(原来的文件:{})
 {} (unused)	{}（未使用）
 {} ({}) is not connected to the equipotential bonding	{} ({}) 未连接到等电位联结
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} 和 {} 都是端子排、插头或 PLC 卡，不能合并

@@ -32,7 +32,7 @@ página se guarda de vuelta en la biblioteca (comando `list_macro_boxes`, herram
 `update_macro_boxes`). El botón junto a una caja modificada actualiza cada colocación
 de esa macro sola; el comando `update_macro` (JSON de macro o de biblioteca, `name`) y
 `update_macro_boxes` con `name` hacen lo mismo en un paso de deshacer y responden con
-las páginas modificadas (`pages`). Cada colocación conserva sus identificadores y los
+las páginas modificadas (`pages`). Las cajas que retiene una sección de trabajo se quedan como están y se cuentan (`kept_by_working_sections`). Cada colocación conserva sus identificadores y los
 valores de sus marcadores de posición.
 
 **El panel Macros** (*Ver › Paneles › Datos maestros › Macros*) contiene la biblioteca
@@ -55,6 +55,13 @@ Una macro de ventana permanece en el cursor tras un clic, para colocarla varias 
 con identificadores propios y un paso de deshacer propio. Tab (*Ajustes › Atajos de teclado*) cambia la vista previa a la variante
 siguiente, cuyo nombre aparece en la indicación; las variantes que no aceptan los valores dados se saltan. Esc o un clic
 derecho termina y selecciona la macro colocada en último lugar.
+
+**Equipos que el proyecto ya tiene**: con *Identificadores nuevos* los equipos de una macro reciben los siguientes
+identificadores libres; con *Conservar los identificadores* sus funciones se unen al equipo del mismo identificador, una
+función principal más como función auxiliar, y el equipo conserva sus artículos y datos. Los cables reciben en ambos casos
+identificadores propios. La elección está junto a *➕ Insertar* en el panel Macros, vuelve a los identificadores nuevos con otra
+macro y vale para las macros de ventana y de página en páginas de esquema; el centro de inserción siempre da
+identificadores nuevos. Comandos: `insert_macro` e `insert_library_macro` con `tags` (`new` o `keep`).
 
 **Macros 3D** de la disposición del armario: un conjunto insertado a partir de una macro
 3D la recuerda. Guardar de nuevo una macro 3D con su nombre (*Guardar como macro 3D…*) o un *Sincronizar biblioteca* que la cambia

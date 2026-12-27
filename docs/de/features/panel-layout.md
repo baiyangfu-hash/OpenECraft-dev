@@ -79,6 +79,16 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   ausgewählte Element auf seiner Fläche gezogen wird und ein zu platzierendes Betriebsmittel
   auf die angeklickte Fläche kommt. Die Eigenschaften zeigen und ändern *Anfasspunkt* und
   *Montagepunkt*; die Wahl eines Punktes verschiebt das Element dorthin.
+- **Bedingungen.** *Zeichnen › Bedingung* legt fest, wie zwei Elemente eines Schranks zueinander
+  liegen: einen Punkt des ersten und einen des zweiten anklicken, in der Vorderansicht oder der
+  3D-Ansicht; die Punkte neben dem Mauszeiger sind markiert. Die Art wird unter *Bedingungen* in
+  den Eigenschaften gewählt: Punkte aufeinander, in einer Flucht, Abstand, Versatz, Winkel oder
+  ein Element, das an seinem Platz bleibt. Beide Ansichten zeichnen jede Bedingung mit dem
+  gemessenen Wert: grün, wenn sie erfüllt ist, rot mit dem verlangten Wert, wenn sie verletzt
+  ist. Die Eigenschaften des Schranks und eines Elements führen sie auf, ändern Wert und Achse
+  und löschen sie; ohne *muss gelten* misst eine Bedingung nur. Kein Element bewegt sich durch
+  eine Bedingung, und die Prüfung `layout_constraints` meldet eine verletzte. Befehle:
+  `add_constraint`, `edit_constraint`, `delete_constraint`, `list_constraints`.
 - Mehrere Geräte auf einmal: Strg+Klick oder Umschalt+Klick wählt sie in der Liste, *…
   Geräte in einer Reihe platzieren* nimmt alle, die sie zeigt (der Filter grenzt sie ein).
   Ein Klick setzt das erste ab und jedes weitere neben das vorige: in der Richtung und mit
@@ -1411,6 +1421,36 @@ haben keine. Ein Projekt mit Montageebenen wird im neuesten Dateiformat geschrie
 das Versionen vor ihnen nicht lesen können. Das Beispiel *Schaltschrank mit einer Platte auf Abstandsbolzen* zeigt
 ein Relais auf einer Platte vor der Montageplatte mit den Drähten zwischen den beiden
 Ebenen.
+
+## Montageflächen tauschen
+
+*Montageflächen* in den Eigenschaften eines Gehäuses führt die Flächen auf, die etwas
+tragen; ein Klick zeigt eine. *Tauschen* wechselt alles auf der gezeigten Fläche gegen
+alles auf der *Anderen Fläche*, zum Beispiel was auf der Montageplatte ist gegen das auf
+einer Platte auf Abstandsbolzen; *Hinüberbringen* nimmt es dorthin mit und lässt, was
+die andere trägt. Ausschnitte und Kupferschienen gehen mit, Betriebsmittel bleiben auf
+ihrer Schiene, und jedes Element behält seinen Abstand von der linken oberen Ecke. Es
+ist ein einziger Schritt zum Rückgängigmachen.
+
+Nichts wird aus Platzmangel abgelehnt. Was an seinem neuen Platz nicht passt, wird mit
+dem Grund aufgeführt: außerhalb der Fläche, in einer Kollision, in einem Sperrbereich,
+zu nah an den Nachbarn oder ein Zubehör, dessen Artikel nicht für diese Fläche gemacht
+ist. Ein Klick wählt die Elemente aus, und was in Ordnung gebracht wurde, verschwindet
+aus der Liste. Befehl: `exchange_mounting_surfaces`.
+
+## Artikel eines Gehäuses tauschen
+
+*Tauschen…* neben dem Artikel in den Eigenschaften eines Gehäuses öffnet die Suche der
+Gehäuseartikel. Der gewählte Artikel gibt dem Gehäuse seine Größe, sein System und seine
+Montageplatte sowie Sockel, Türanschlag und Türflügel, wo er sie angibt. Alles im Gehäuse
+bleibt: Jedes Element behält seinen Abstand von der linken oberen Ecke seiner Fläche oder
+von den Kanten, an denen es verankert ist. Das ist ein Rückgängig-Schritt, und das
+Betriebsmittel des Gehäuses bekommt den neuen Artikel ebenfalls.
+
+Was nicht mehr passt, wird mit dem Grund aufgeführt, auch eine Montageebene, die
+hinausragt, und ein Zubehör, das für den bisherigen Artikel gemacht ist, aber nicht für
+diesen. Was schon vor dem Tausch nicht passte, wird dort nicht wiederholt. Ein Artikel
+ohne Breite, Höhe und Tiefe wird abgelehnt. Befehl: `exchange_enclosure_part`.
 
 ## Innere Unterteilung (IEC 61439-2)
 

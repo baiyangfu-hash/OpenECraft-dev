@@ -75,6 +75,15 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   front view and in the 3D view, where the selected item is dragged on its face and a device to place
   goes on the face clicked. The properties show *Handle* and *Mounting point* and change them;
   choosing a point moves the item there.
+- **Constraints.** *Draw › Constraint* states how two items of an enclosure lie to each other:
+  click a point of the first and one of the second, in the front view or the 3D view; the points
+  next to the pointer are marked. The kind is chosen under *Constraints* in the properties:
+  points on each other, in line, distance, offset, angle, or an item that stays in its place.
+  Both views draw each constraint with what is measured: green when it holds, red with the value
+  it should have when it is broken. The properties of the enclosure and of an item list them,
+  change value and axis and delete them; without *is to hold* a constraint only measures. No item
+  moves by a constraint, and the check `layout_constraints` reports a broken one. Commands:
+  `add_constraint`, `edit_constraint`, `delete_constraint`, `list_constraints`.
 - Cut, copy and paste in the front view: right click an item for *Cut*, *Copy*,
   *Paste*, *Properties* and *Remove* (devices go back to the devices to place), or
   `Ctrl+X` / `Ctrl+C` / `Ctrl+V`. Rails, ducts, busbars, cutouts and accessories are
@@ -1251,6 +1260,34 @@ none. A project with mounting planes is written in the newest file format, which
 versions before them cannot read. The example
 *Cabinet with a plate on stand-offs* shows a relay on a plate in front of the mounting
 plate with the wires between the two levels.
+
+## Exchange mounting surfaces
+
+*Mounting surfaces* in the properties of an enclosure lists the surfaces that carry
+something; a click shows one. *Exchange* swaps everything on the surface shown with
+everything on the *Other surface*, for example what is on the mounting plate with what
+is on a plate on stand-offs; *Move over* takes it there and leaves what the other one
+carries. Cutouts and copper bars go along, devices stay on their rail, and each item
+keeps its distance from the left top corner. It is one undo step.
+
+Nothing is refused for want of room. What does not fit in its new place is listed with
+the reason: outside the surface, in collision, in a restricted area, too close to its
+neighbours, or an accessory whose part is not made for that surface. A click selects the
+items, and what was put right leaves the list. Command: `exchange_mounting_surfaces`.
+
+## Exchange the part of an enclosure
+
+*Exchange…* beside the part in the properties of an enclosure opens the search of the
+enclosure parts. The part chosen gives the enclosure its size, system and mounting plate,
+and its plinth, hinge and door leaves where it states them. Everything in the enclosure
+stays: each item keeps its distance from the left top corner of its surface, or from the
+edges it is anchored to. It is one undo step, and the device of the enclosure gets the new
+part too.
+
+What does not fit any more is listed with the reason, also a mounting plane that reaches
+outside and an accessory made for the part before but not for this one. What did not fit
+before the exchange either is not repeated there. A part without a width, height and depth
+is refused. Command: `exchange_enclosure_part`.
 
 ## Internal separation (IEC 61439-2)
 

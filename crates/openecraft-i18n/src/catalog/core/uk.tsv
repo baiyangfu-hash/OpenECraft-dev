@@ -124,6 +124,7 @@ Ammeter, reactive current	Амперметр, реактивний струм
 Ampere	Ампер
 Ampere-hour meter	Лічильник ампер-годин
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID клієнта {}, у якого немає файлу {} (кількість ID цього клієнта у файлах: {})
+An accessory list needs a name	Списку приладдя потрібна назва
 An address expected instead of {}	Замість {} очікується адреса
 An enclosure or panel item shows a tag other than the name of its device	Корпус або елемент компонування показує позначення, відмінне від імені свого пристрою
 An escape route has at least two points	Евакуаційний шлях має щонайменше дві точки
@@ -226,7 +227,6 @@ Buried	У землі
 Bus address	Адреса на шині
 Bus connection to {}: the station does not exist	Шинне з’єднання з {}: станція не існує
 Bus connection {} - {}: cable {} does not exist	Шинне з’єднання {} - {}: кабель {} не існує
-Bus coupler	Шинний з’єднувач
 Busbar machine	Верстат для обробки шин
 Busbar ratings	Номінальні параметри збірних шин
 Busbar system	Система збірних шин
@@ -239,7 +239,6 @@ By device tag	За позначенням пристрою
 By position (top left first)	За положенням (спочатку зліва вгорі)
 By wire number	За номером проводу
 CH (Switzerland)	CH (Швейцарія)
-CPU	CPU
 Cable bridge	Кабельна естакада
 Cable connection diagram	Схема підключення кабелів
 Cable definition on page {} refers to the unknown cable {}	Визначення кабелю на сторінці {} посилається на невідомий кабель {}
@@ -783,6 +782,8 @@ Foot switch NO	Педальний вимикач, замикальний
 Foot switch NO (NFPA)	Педальний вимикач, замикальний (NFPA)
 Force	Сила
 Fork terminal	Вилковий наконечник
+Form of the report {}: nothing fills in the placeholder {}	Форма звіту {}: заповнювач {} нічим не заповнюється
+Form of the report {}: the report has no column {}	Форма звіту {}: у звіті немає стовпця {}
 Form {}	Форма {}
 Format (placeholders)	Формат (заповнювачі)
 Forms documentation	Документація форм
@@ -1086,7 +1087,6 @@ Larger than 20 MB	Більше 20 МБ
 Last column of the page	Останній стовпець сторінки
 Last edited by	Останнє редагування
 Last inspection	Остання перевірка
-Last revision	Остання ревізія
 Latching	З фіксацією
 Latitude is within ±90° and longitude within ±180°	Широта лежить у межах ±90°, а довгота — у межах ±180°
 Lead time (days)	Термін поставки (днів)
@@ -1240,7 +1240,6 @@ Minimum height of the texts on the pages	Мінімальна висота те�
 Minimum operating temperature	Мінімальна робоча температура
 Minute	Хвилина
 Mirror contacts	Дзеркальні контакти
-Mirrored	Віддзеркалено
 Mission time	Тривалість експлуатації
 Moisture	Вологість
 Moment of inertia	Момент інерції
@@ -1633,6 +1632,7 @@ Pins	Контакти
 Pipe	Трубопровід
 Piston diameter	Діаметр поршня
 Piston rod diameter	Діаметр штока
+Placeholders and columns of the forms	Заповнювачі та стовпці форм
 Planned	Заплановано
 Plant	Установка
 Plant number	Номер установки
@@ -1644,6 +1644,7 @@ Plate {}	Панель {}
 Plot frame documentation	Документація рамок аркуша
 Plot frame of the page	Рамка сторінки
 Plot frame {} comes from standard {}, further down the list than {}	Рамка аркуша {} походить зі стандарту {}, нижче у списку, ніж {}
+Plot frame {}: nothing fills in the placeholder {}	Рамка {}: заповнювач {} нічим не заповнюється
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Роз'єми з їхніми виробами: датчик на M12 і клапан на M8, вентилятор і його термостат на авіаційних роз'ємах GX16 і GX12, зумер на D-sub 9 і пульт оператора на плоскому шлейфі між двома роз'ємами IDC; вікно роз'ємів показує розпіновку кожного роз'єму на його боках з'єднання з кольорами проводів і жил.
 Plug data of {} without pins	Дані штекера {} без штирів
 Plug female socket	Гніздо штекера
@@ -1704,7 +1705,6 @@ Power module	Модуль живлення
 Power per area (W/m²)	Потужність на площу (W/m²)
 Power supplies, transformers	Блоки живлення, трансформатори
 Power supplies, transformers and batteries	Блоки живлення, трансформатори та батареї
-Power supply	Живлення
 Power supply AC/DC	Блок живлення AC/DC
 Power supply and transformers	Електроживлення і трансформатори
 Power supply load budget	Баланс навантаження блоків живлення
@@ -1977,6 +1977,8 @@ Scenario	Сценарій
 Scenario step	Крок сценарію
 Schematic (multi-line)	Схема (багатолінійна)
 Schematic A4 portrait	Схема A4 книжкова
+Scheme {} of the report {}: nothing fills in the placeholder {}	Схема {} звіту {}: заповнювач {} нічим не заповнюється
+Scheme {} of the report {}: the report has no column {}	Схема {} звіту {}: у звіті немає стовпця {}
 Screen fabric, 5 % open	Тканина screen, 5 % відкрито
 Second	Секунда
 Second end only	Лише другий кінець
@@ -2118,6 +2120,7 @@ Square metre	Квадратний метр
 Square millimetre	Квадратний міліметр
 Stainless steel	Нержавна сталь
 Stainless steel V4A	Нержавна сталь V4A
+Stamp: nothing fills in the placeholder {}	Штамп: заповнювач {} нічим не заповнюється
 Star	Зірка
 Star contactor	Контактор зірки
 Star time	Час роботи в зірці
@@ -2275,6 +2278,7 @@ The PLC has no input or output {}	ПЛК не має входу або вихо�
 The SolidCraft design has no bodies	У проєкті SolidCraft немає тіл
 The SolidCraft design is damaged	Проєкт SolidCraft пошкоджено
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Проєкт SolidCraft збережено без моделі: збережіть його в SolidCraft з кешем моделі
+The accessory list {} is empty	Список приладдя {} порожній
 The answer is OK, Not OK or Not applicable, not {}	Відповідь: OK, Не OK або Не застосовується, а не {}
 The archive contains no project	Архів не містить проєкту
 The archive has no manifest	Архів не має маніфесту
@@ -2494,6 +2498,7 @@ Timer coil, on-delay	Котушка реле часу, із затримкою �
 Timer relay coil, off-delay	Котушка реле часу, із затримкою вимкнення
 Timer relay coil, on-delay	Котушка реле часу, із затримкою ввімкнення
 Title block {} comes from standard {}, further down the list than {}	Основний напис {} походить зі стандарту {}, нижче у списку, ніж {}
+Title block {}: nothing fills in the placeholder {}	Основний напис {}: заповнювач {} нічим не заповнюється
 Title blocks and report forms	Основні написи та форми звітів
 To order	Замовити
 To the left	Ліворуч
@@ -2813,6 +2818,7 @@ yellow	жовтий
 {} (rear)	{} (ззаду)
 {} (routed)	{} (прокладено)
 {} (set on another wire of this connection)	{} (задано на іншому проводі цього з’єднання)
+{} (the files as they were: {})	{} (файли в попередньому вигляді: {})
 {} (unused)	{} (не використовується)
 {} ({}) is not connected to the equipotential bonding	{} ({}) не підключено до системи вирівнювання потенціалів
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} і {} — клемники, роз'єми або карти ПЛК, їх не можна об'єднати
@@ -3041,6 +3047,7 @@ yellow	жовтий
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: немає виробу перемички для перемички {} (технічні дані Jumper виробу клеми)
 {}: no light	{}: немає світла
 {}: no part assigned	{}: виріб не призначено
+{}: no report has a scheme {}, so its pages take that of the report block	{}: жоден звіт не має схеми {}, тому його сторінки беруть схему блоку звіту
 {}: no service space of {} mm in front of {} (the door is too close)	{}: немає простору для обслуговування {} мм перед {} (дверцята надто близько)
 {}: none for this cross-section	{}: немає для цього перерізу
 {}: not in the single-line diagram	{}: немає в однолінійній схемі

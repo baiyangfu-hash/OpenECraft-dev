@@ -498,6 +498,9 @@ pub fn column_offsets(prj: &Project) -> Vec<usize> {
 /// [`column_offsets`] with the numbering of each page's frame.
 fn offsets_and_numberings(prj: &Project) -> Vec<(usize, ColumnNumbering)> {
     let mut frames = FrameColumns(Vec::new());
+    let own: Vec<(usize, ColumnNumbering)> = (0..prj.pages.len()).map(|i| frames.of(prj, i)).collect();
+    // Drawing a page asks for this in every frame: the groups are counted only when a frame numbers by them.
+    let grouped = own.iter().any(|(_, numbering)| matches!(numbering, ColumnNumbering::Structure(_)));
     let mut project = 0;
     // Columns so far per aspect and identifiers of it and the aspects above.
     let mut groups: std::collections::HashMap<(Aspect, Vec<&str>), usize> = std::collections::HashMap::new();
@@ -505,8 +508,7 @@ fn offsets_and_numberings(prj: &Project) -> Vec<(usize, ColumnNumbering)> {
         Aspect::ALL.into_iter().take_while(|x| *x <= a).map(|x| crate::model::structure_levels::page_aspect(page, x)).collect()
     }
     let mut out = Vec::with_capacity(prj.pages.len());
-    for (i, page) in prj.pages.iter().enumerate() {
-        let (columns, numbering) = frames.of(prj, i);
+    for (page, (columns, numbering)) in prj.pages.iter().zip(own) {
         let offset = match numbering {
             ColumnNumbering::Page => 0,
             ColumnNumbering::Project => project,
@@ -515,7 +517,7 @@ fn offsets_and_numberings(prj: &Project) -> Vec<(usize, ColumnNumbering)> {
         out.push((offset, numbering));
         if has_strips(page.kind) {
             project += columns;
-            for a in Aspect::ALL {
+            for a in Aspect::ALL.into_iter().filter(|_| grouped) {
                 *groups.entry((a, key(page, a))).or_insert(0) += columns;
             }
         }
@@ -612,7 +614,8 @@ pub fn reference(prj: &Project, page_i: usize, pos: P) -> String {
 /// [`reference`] with `page` in place of the page name.
 pub fn reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> String {
     let (names_page, place) = place_behind(prj, page_i, page, pos);
-    format!("{}{}{place}", prj.xref.prefix, if names_page { "" } else { page })
+    let page = if names_page { String::new() } else { prj.printed_page_name(page_i, page) };
+    format!("{}{page}{place}", prj.xref.prefix)
 }
 
 /// What a reference has behind the page: column and row with their separators, or a rung; whether that names the page
@@ -641,12 +644,12 @@ fn place_behind(prj: &Project, page_i: usize, page: &str, pos: P) -> (bool, Stri
 pub fn cross_reference_named(prj: &Project, page_i: usize, page: &str, pos: P, same_page: bool) -> String {
     let prefix = prj.xref.prefix_to(prj.pages[page_i].kind);
     if !page_frame(prj, page_i).inside(pos) {
-        return format!("{prefix}{page}");
+        return format!("{prefix}{}", prj.printed_page_name(page_i, page));
     }
     match place_behind(prj, page_i, page, pos) {
         (true, rung) => format!("{prefix}{rung}"),
         (false, place) if same_page && prj.xref.format.omit_same_page => place,
-        (false, place) => format!("{prefix}{page}{place}"),
+        (false, place) => format!("{prefix}{}{place}", prj.printed_page_name(page_i, page)),
     }
 }
 

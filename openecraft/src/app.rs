@@ -57,6 +57,8 @@ mod insert_center_ui;
 mod layout_panes;
 mod navigator;
 mod maintenance_ui;
+mod collected_files_ui;
+mod repair_ui;
 mod numbering_ui;
 mod properties_panel;
 mod ribbon_ui;
@@ -272,8 +274,13 @@ pub struct App {
     shutdown: Option<crate::shutdown::Shutdown>,
     /// Page (id) whose deletion waits for the confirmation, with its items counted when the command ran.
     confirm_delete_page: Option<(u64, usize)>,
+    /// A file read into a table, waiting for the answer whether the cells working sections keep are left out: the table, the
+    /// file and what is told.
+    import_kept: Option<tables_ui::KeptImport>,
     /// The window Project maintenance, when open.
     maintenance: Option<maintenance_ui::Maintenance>,
+    /// Project folders that did not open and their repair, planned, asked about or made, one after the other.
+    repairs: Vec<repair_ui::Repair>,
     /// The index of a split project picked in the browser: its folder is asked for.
     pick_folder: Option<(String, Option<openecraft_ui::io::Handle>)>,
     /// The file or folder the browser opened the project from: Save writes there.
@@ -350,6 +357,7 @@ pub struct App {
     languages_ui: languages_ui::LanguagesUi,
     tables_ui: tables_ui::TablesUi,
     bill_ui: openecraft_panes::app::bill_ui::BillUi,
+    object_table: openecraft_panes::app::object_table_ui::ObjectTableUi,
     view_filter: Option<openecraft_panes::app::view_filter_ui::ViewFilter>,
     programs_ui: openecraft_panes::app::programs_ui::ProgramsUi,
     config_ui: config_ui::ConfigUi,
@@ -506,6 +514,7 @@ impl App {
             match d {
                 Deferred::Cmd(cmd) => self.run(ctx, cmd),
                 Deferred::Focus(tag, three_d) => self.focus_device(&tag, three_d),
+                Deferred::FocusItem(enclosure, id, three_d) => self.show_layout_item(enclosure, id, three_d),
                 Deferred::Goto(page, id) => self.goto(page, id),
                 Deferred::GotoPage(page, id, opened) => self.show_page(page, id, opened),
                 Deferred::SecondPage(place, page) => {
@@ -788,7 +797,9 @@ impl App {
             closed,
             shutdown: None,
             confirm_delete_page: None,
+            import_kept: None,
             maintenance: None,
+            repairs: Vec::new(),
             pick_folder: None,
             web_target: None,
             web_saving: None,
@@ -839,6 +850,7 @@ impl App {
             languages_ui: Default::default(),
             tables_ui: Default::default(),
             bill_ui: Default::default(),
+            object_table: Default::default(),
             view_filter: None,
             programs_ui: openecraft_panes::app::programs_ui::ProgramsUi::new(programs),
             config_ui: Default::default(),
@@ -1309,9 +1321,10 @@ impl App {
                 self.ask_upgrade(ctx, files::Upgrade { name, conv, keep, question: String::new(), note: None, handle: None, open, decline: App::detach });
             }
             Err(e) => {
-                self.session.file_name = None;
-                self.session.attach_store();
-                self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&path)), e);
+                // The copy may be the only one of what the folder lost: nothing replaces it unasked.
+                self.detach();
+                self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&path)), e.clone());
+                self.offer_repair(ctx, path, e, &files::AfterReading::Reopened { unsaved });
             }
         }
     }
@@ -1580,9 +1593,11 @@ impl App {
         self.report_designer_ui.forget_project(self.current);
         self.assistant.programs.forget_project(self.current);
         self.working_sections_ui.forget_project(self.current);
+        self.structure_ui.forget_project(self.current);
         self.review_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
+        self.object_table.clear();
         self.find_ui.clear_results();
         self.editor.cancel();
     }
@@ -1612,6 +1627,7 @@ impl App {
         self.report_designer_ui.forget_project(self.current);
         self.assistant.programs.forget_project(self.current);
         self.working_sections_ui.forget_project(self.current);
+        self.structure_ui.forget_project(self.current);
         self.review_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
@@ -2035,6 +2051,15 @@ impl App {
         }
     }
 
+    /// Shows the item `id` of an enclosure in the panel layout, `three_d`: in the 3D view.
+    pub(super) fn show_layout_item(&mut self, enclosure: usize, id: u64, three_d: bool) {
+        if self.in_dock {
+            self.deferred.push(Deferred::FocusItem(enclosure, id, three_d));
+        } else if self.panel_ui.show_item(&self.session.prj, enclosure, id, three_d) {
+            self.bring_layout_view();
+        }
+    }
+
     /// Switches the workspace: its own arrangement of the panes comes back.
     pub(super) fn set_workspace(&mut self, w: Workspace) {
         // While the panes are drawn the tree of the workspace is not in `dock`.
@@ -2273,13 +2298,13 @@ impl App {
 
 impl eframe::App for App {
     /// Tab picks the next routing of the connection symbol tool, or the next variant of the
-    /// macro being placed, while no widget has the keyboard focus, instead of moving the
-    /// focus to the first widget.
+    /// symbol or macro being placed, while no widget has the keyboard focus, instead of moving
+    /// the focus to the first widget.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let macro_placed = self.editor.tool == crate::editor::Tool::Insert && self.editor.insert_macro.is_some();
-        if (macro_placed || matches!(self.editor.tool, crate::editor::Tool::Junction(_))) && ctx.memory(|m| m.focused().is_none()) {
+        if ctx.memory(|m| m.focused().is_none()) && (macro_placed || self.editor.has_next_routing(&self.session.prj)) {
             for _ in 0..self.editor.shortcuts.take_tab(raw_input, crate::shortcuts::Action::NextRouting) {
-                self.editor.next_routing();
+                self.editor.next_routing(&self.session.prj);
                 self.editor.next_variant(&self.session.prj, self.session.page);
             }
         }
@@ -2310,9 +2335,7 @@ impl eframe::App for App {
         self.apply_scale(&ctx);
         self.panel_ui.wall_opacity = self.shell.wall_opacity;
         self.panel_ui.double_click_other = self.shell.double_click_other;
-        self.panel_ui.gpu_3d = self.shell.gpu_3d && frame.gl().is_some();
-        self.lighting.view.gpu_3d = self.panel_ui.gpu_3d;
-        self.editor.gpu_pages = openecraft_canvas::scene2d::gpu::from_env() && frame.gl().is_some();
+        self.follow_graphics_card(frame.gl());
         openecraft_ui::nav::set(&ctx, self.editor.gestures.nav(self.shell.nav));
         crate::shortcuts::set(&ctx, &self.editor.shortcuts);
         crate::gestures::set(&ctx, &self.editor.gestures);
@@ -2331,6 +2354,7 @@ impl eframe::App for App {
         }
         self.follow_focused_window(&ctx);
         self.follow_front_window(&ctx);
+        openecraft_ui::links::offer(&ctx, self.current);
         let dropped = ctx.input(|i| i.raw.dropped_files.clone());
         self.take_opens(&ctx, dropped);
         self.poll_browser_projects(&ctx);
@@ -2341,6 +2365,9 @@ impl eframe::App for App {
             self.poll_jobs(&ctx);
         }
         self.poll_reading(&ctx);
+        if self.reading.is_none() {
+            self.poll_repair(&ctx);
+        }
         self.with_main(|app| {
             app.poll_remote(&ctx);
             app.poll_vault(&ctx);
@@ -2432,6 +2459,7 @@ impl eframe::App for App {
         self.cross_select_frame();
         self.session.index = idx;
         self.windows(&ctx);
+        self.open_collected_links(&ctx);
         self.probe_repaint(&ctx);
 
         let can_commit = self.commit_frame(&ctx);

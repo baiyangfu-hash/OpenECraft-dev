@@ -41,6 +41,28 @@ qu'une révision libérée conservait sont perdues, la révision du projet revie
 libérée restante et les modifications sont marquées depuis celle-ci. Les commandes sont
 `edit_revision` et `delete_revision`.
 
+**Pages brouillon** : une page modifiée depuis la dernière révision diffusée est un brouillon jusqu'à ce qu'elle soit
+terminée. *Filigrane sur les pages brouillon* du volet *Révisions* écrit BROUILLON en travers de ces pages, à l'écran et dans
+les exports (désactivé par défaut). *Pages brouillon* les énumère : indiquez une *Description* ou un *Motif de la modification*
+et terminez une page ou toutes. La page garde alors l'indice de révision, les deux textes, la date et l'utilisateur, une
+entrée par révision. Une page terminée puis modifiée redevient un brouillon. Un cartouche affiche les données de la dernière
+entrée avec `{page.revision}`, `{page.revision.description}`, `{page.revision.reason}`, `{page.revision.date}` et
+`{page.revision.user}`, et l'indice le plus élevé de toutes les pages avec `{revision.highest}`. Les pages sont terminées avant
+que la révision soit soumise à la vérification, et la diffusion ne les attend pas. Le contenu des pages de rapport découle du
+projet et n'est pas examiné. Commandes : `page_revisions` énumère les pages, `complete_pages` les termine,
+`set_revision_marking` avec `drafts` règle le filigrane.
+
+**Pages supprimées** du volet *Révisions* énumère les pages supprimées depuis la dernière révision diffusée et celles des
+révisions précédentes, chacune avec l'indice de la révision sans la page. Indiquez un *Motif de la suppression* et gardez-le
+pour les pages sans motif ; une diffusion enregistre aussi les autres, sans motif. Une page revenue n'est plus énumérée.
+Commandes : `deleted_pages` et `explain_deleted_pages`.
+
+**Fusionner des révisions** fait une seule révision de révisions diffusées qui se suivent (*Première révision*, *Dernière révision*, un *Nom*, par défaut celui
+de la dernière). Elle garde l'état de la dernière ; les états intermédiaires sont perdus, et l'annulation les ramène tant que
+le projet est ouvert. Les modifications depuis la révision précédente restent comparables. Les descriptions sont réunies, les
+entrées des pages et des pages supprimées passent à la révision fusionnée, les points de contrôle et les approbations
+enregistrées restent. Commande : `merge_revisions`.
+
 Une modification qui changerait des pages libérées (renommer un appareil ou un câble, un
 identifiant de la structure, une cellule d'un tableau, un symbole sur une page, les codes
 lettres) n'est pas simplement refusée : l'éditeur indique quelles pages sont libérées et
@@ -58,6 +80,8 @@ Les diffusions et les validations de sécurité reviennent à une personne. Un s
 est refusé quand une étape en achèverait une, quelle que soit la commande :
 
 - diffuser une révision, modifier ou supprimer une révision diffusée, les approbations et les approbateurs ;
+- terminer des pages brouillon, modifier leurs données de révision et désactiver le filigrane des pages brouillon ;
+- indiquer le motif des pages supprimées et fusionner des révisions ;
 - accepter un message d'une vérification de sécurité (fonctions de sécurité, court-circuit, valeurs assignées des jeux de
   barres et de l'ensemble) ;
 - le vérificateur, le testeur, les réponses OK et Non conforme, les limites et la signature du rapport de vérification, et
@@ -128,6 +152,12 @@ Un projet peut garder ses propres schémas de comparaison, des éléments de bib
 norme peut contenir aussi : `set_comparison_scheme` fixe pour chaque type d'objet les clés
 d'association (des formats, essayés dans l'ordre) et les propriétés comparées, ou supprime un
 schéma ; `list_comparison_schemes` liste ceux que `scheme` peut nommer.
+
+Dans la fenêtre de comparaison, *Associer les objets par* choisit entre l'ID et un schéma de comparaison. Avec un
+schéma, la fenêtre indique aussi combien d'objets de chaque type sont associés et liste ceux dont la clé n'est pas
+unique. Rien ne peut alors être repris, car la reprise se fait par les ID. Le schéma vient du projet ouvert.
+Une révision ou un point de contrôle est comparé par l'ID lorsqu'on le choisit. Si une comparaison s'arrête avant la fin,
+la fenêtre indique que la liste n'est pas complète.
 
 Pour un projet dans un dossier de projet, `list_deletions` (ligne de commande, MCP) nomme, d'après
 l'historique du dossier, qui a supprimé les objets qu'une révision ou un point de contrôle possède
@@ -210,7 +240,11 @@ telle quelle jusqu'à la fusion de la branche ; les deux refusent toute autre mo
   tableau* dont quelque chose est retenu, avec les commandes et les cellules qui seraient refusées désactivées, et sur une branche
   ou avec des droits sur une section, les articles du projet et l'implantation de l'armoire en entier. *Remplir* et *Remplacer* dans
   le tableau et un remplacement de symboles dans tout le projet laissent de côté ce qui est retenu et disent avant combien et
-  pourquoi.
+  pourquoi ; de même un fichier CSV ou Excel lu dans un tableau, *Copier dans le projet et modifier les N placements* et une mise à
+  jour de boîtes de macro.
+- **Borniers, Connecteurs, API et Non placés** désactivent, avec la raison, ce qui serait refusé : les pontages et les réglages d'un
+  bornier, une borne ou une broche qui ne peut pas être déplacée, une carte, son octet de départ et ses points. Les potentiels, le
+  matériel automate et les symboles du projet sont en lecture seule en entier sur une branche et avec des droits sur une section.
 - **Les modifications du projet depuis** atteignent la branche avec *Reprendre les modifications du projet* : ce qui est hors de la
   section est repris tel quel, ce qui est dedans est fusionné. La branche garde ses objets et ceux qu'elle a créés. Ce que le projet
   a ajouté entre-temps à la section reste en lecture seule sur la branche, car le projet ne le retient pas, et les nouveaux objets

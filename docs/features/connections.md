@@ -43,6 +43,24 @@ devices (fuses, circuit breakers) up to the main contacts that switch it and the
 main contacts and main switches too. Tracking stops where a wire has a potential name of its own (`1L1` behind a breaker). The command
 `track_connection` (`wire`, `extent` net, signal or potential) lists the pages, wires and connection points reached.
 
+The card *Places in the drawing* of the Potentials pane (*Connections › Potentials*) lists every potential with a symbol, also one
+without a definition: the cross references of its potential symbols and interruption points (a click shows one), its pages, and
+*Track potential*, which tracks it from there. The command `list_potential_places` (optional `name`) gives the same with the wires.
+The card is a tree: the signals of a potential stand below it, and *Nets* opens the nets each name reaches, also through fuses and main
+contacts, with their wire numbers and connection points; a click shows a net, the button before it tracks it. The command
+`list_potential_nets` (optional `name`) gives the tree. Nets without a potential are not in it.
+
+A name can be a **signal** of a potential: `1L1` behind the breaker of `L1`, chosen in *Signal of* of the Potentials pane or with
+`signal_of` of `set_potential`. The signal takes type, voltage, colour, cross-section, wire type and part from its potential where it sets
+none itself. *Track potential* runs through the signals of a potential, *Track signal* stays on one. `list_connections` gives the
+`signal`, report formats read `connection.signal` and `connection.signal_potential`, and the check of the potential definitions reports a
+signal whose potential is not defined.
+
+A potential and a connection definition point can name a **layer** (*Layer* in the Potentials pane and in the properties of the point,
+`line_layer` of `set_potential` and of the commands of the definition points): the connections are drawn with the line type and line
+weight of the layer, and with its colour where they show no wire colour, on screen, in print and in exports. The point comes before the potential, a
+signal takes the layer of its potential. Hiding the layer, or not printing it, does not hide the connections.
+
 ## Connection classes
 
 **Connection classes** (*Connections › Connection classes*) give wires that are
@@ -60,6 +78,18 @@ renaming or removing a class whose wires lie on released pages asks for the next
 revision. Pages copied into another project bring the classes the target lacks. The
 check names wires of a class the project does not have.
 
+The **wire type** and the **part** (part number) of a wire have defaults in the same order as the colour: a
+connection class, the definition of the potential and, for connections without a defined potential, the project
+(*Connections › Potentials*, commands `set_connection_class`, `set_potential` and `set_wire_defaults`) can name them. An
+empty field of a wire or a definition point shows the value in effect and where it comes from. Cable cores take no default, because
+the cable is their material.
+
+In a new project the defaults of the project pass on through the potentials: a connection of a defined potential takes from the
+project each value (colour, cross-section, wire type, part) that neither its wire, its class nor the potential sets. A protective
+conductor takes no default colour. A project from before keeps showing what it did until *Pass on through the potentials* is
+switched on in the Potentials pane, which says first how many connections get other values; the command `set_wire_defaults` takes
+`through_potentials`, and `dry_run` only counts.
+
 ## Cables
 
 Cable definitions (tag, type, cores, cross-section, length, part from the
@@ -74,6 +104,12 @@ in the wire properties (or `update_wire` with an empty `core_offset` / `cable_of
 places them automatically again. Cable overview and
 cable diagram reports, cables in the BOM by length, checks for unknown cables, cores
 used twice or not in the cable.
+
+The cores of a cable are typed as designations separated by blanks (`BN BK GY GNYE`) or as a
+notation: `4x1.5` gives the cores 1 to 4 of 1.5 mm², `4G1.5` three cores and the protective conductor
+GNYE, `2x2x0.5` two pairs, `3x14 AWG` a size in AWG, and `4G` the cores alone. The wires stay on the
+cores at their place. Enter or leaving the field takes the cores; a notation that gives no cable
+(`3x120+70`, `0x1.5`) is refused with the reason. `add_cable` and `set_cable` take the same in `cores`.
 
 **Generate cables…** in *Connections › Cables* makes cables for the connections that have none:
 those between devices of different locations (`+`) in the whole project or on the current page, or
@@ -99,6 +135,10 @@ listed as *Not verified*. The list, the spare cores and the voltage of each entr
 project; without a list every cable part is a candidate. *Choose the part by hand only* in the cable
 navigator keeps a cable out of the selection. *Generate cables…* can number the cables and choose
 their parts in the same step.
+
+The filter box of the cable navigator keeps the cables whose tag, type, part or description contains
+the text. *Choose view* in the pane menu (`⋯`) offers *Cables by structure*, *Cables by type* and *Cables by part*;
+the same views run with `run_view`, with the text as its input `text`.
 
 **Reassign cores** in the context menu of a cable in the cable navigator puts its connections on
 cores that fit: a protective conductor on a protective core, a shield on a shield, and a connection
@@ -329,6 +369,22 @@ connection list, the production wire list with its terminations of both ends, an
    functions give the same source wherever and whenever they are drawn). Ends without a tag
    keep the placement.
 
+A cable has a source and a target of its own, which the cable overview, the cable diagram and the
+cable connections list first and second. *Source and target of cables* in *Connections › Wire
+crossings…* (`cable_end_rules`) holds the rules in their order; the first that tells the two ends
+apart decides, looking at the first connection of the cable. A new project has these:
+
+1. the end at a terminal or plug is the source, when the other end is at none;
+2. the end whose structure identifiers come first in the structure management is the source;
+3. an end with the letter X is the target of one with other letters;
+4. the end whose device tag comes first is the source, numbers by their value (`-X4` before `-X33`).
+
+Rules can be moved, turned round, added and removed; without a rule that decides, the source of the
+first connection counts. A project from before these rules has none, so its reports stay as they were;
+*Default rules* (`cable_end_rules --default true`) takes those of a new project. The table belongs to the project and goes along with a settings scheme.
+*Exchange source and target* in the context menu of a cable in the cable navigator
+(`set_cable --exchange_ends true`) turns one cable round. The connections themselves keep their source.
+
 ## Wire numbers
 
 One number per connection (all its wire segments; the two sides of a
@@ -380,7 +436,9 @@ with start and step, restarting per structure and keeping sub-pages (`3.a`; *Hom
 sub-page* inserts `3.1`, `3.2`, … after the current page). How sub-pages are named is a setting of the project
 (*Structure management › Sub-pages*, `set_subpages`): lower-case letters (`3.a`), upper-case letters (`3.A`), numbers (`3.1`) or no
 sub-pages; without a choice they are numbers, and letters once there are sections. A change renames the sub-pages there are, their order and
-the references to them stay; it is refused while two pages would get one name. Page sections hold pages
+the references to them stay; it is refused while two pages would get one name. *Minimum length of page names* beside it (`set_page_name_length`)
+prints page names with zeros in front: with 3 characters page `7` reads `007` in reports, cross references and title blocks, `3.a` stays, and the page keeps
+its name `7`. Page sections hold pages
 and subsections like directories (*Home › New section*, drag pages onto them in the
 *Pages* navigator); the page names carry the section numbers (`2.3.1`), follow when a
 section is renumbered or moved, and renumbering counts per section. *Section properties* sets what stands between the section and the page number in the names of all sections: `.` (`C.1`, the default), nothing (`C1`) or another character (`C-1`); a page moved to another section keeps its number (`C3` becomes `D3`; `set_section_separator`). The wire

@@ -5,6 +5,7 @@ use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::ui_kit;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::editor::{EguiDraw, Palette};
+use openecraft_core::dxf::DxfStyle;
 use openecraft_core::geom::{p, P, R, GRID};
 use openecraft_core::grips::symbol as symbol_grips;
 use openecraft_core::letter_codes;
@@ -14,10 +15,13 @@ use openecraft_core::properties::{self, ObjectClass};
 use openecraft_core::render::{self, Draw, Ink, VAnchor};
 use openecraft_core::symbols::{self, Anchor, BlockAlign, BlockRow, FieldKind, Func, PictureSource, PlcPoint, Prim, PropertyBlock};
 use openecraft_core::symbol_inputs::Definition;
-use openecraft_core::symlib::{self, Hit, SymbolLibrary, UserPin, UserSymbol, DRAW_SNAP};
+use openecraft_core::symlib::{self, variants, Hit, SymbolLibrary, UserPin, UserSymbol, DRAW_SNAP};
 use crate::handles::{Handle, Handles, Turn};
 use crate::io::{FileSet, Purpose};
+use super::remote_ui::kept;
+use super::replace_symbol::Outside;
 use crate::session::Session;
+use openecraft_core::collab::ReadOnly;
 use openecraft_canvas::text_host::{Screen, TextHost};
 use openecraft_core::text_fields::{self, Format, TextField};
 use egui::{pos2, vec2, Key, PointerButton, Pos2, RichText, Sense, Stroke};
@@ -54,8 +58,8 @@ impl SymTool {
     /// A graphic with the attributes of those the tool draws with the pen.
     fn draws(self) -> Option<Prim> {
         match self {
-            SymTool::Line | SymTool::Arc | SymTool::HalfCircle => Some(Prim::Line { a: P::default(), b: P::default(), dashed: false, color: None, width: 0.0 }),
-            SymTool::Polyline | SymTool::Polygon | SymTool::Rect | SymTool::Circle => Some(Prim::Circle { c: P::default(), r: 1.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }),
+            SymTool::Line | SymTool::Arc | SymTool::HalfCircle => Some(Prim::Line { a: P::default(), b: P::default(), dashed: Default::default(), color: None, width: 0.0 }),
+            SymTool::Polyline | SymTool::Polygon | SymTool::Rect | SymTool::Circle => Some(Prim::Circle { c: P::default(), r: 1.0, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() }),
             _ => None,
         }
     }
@@ -569,8 +573,8 @@ impl SymbolEditor {
 
     fn add_line(&mut self, u: &mut UserSymbol, pts: Vec<P>, closed: bool) {
         u.prims.push(self.pen.draw(match pts[..] {
-            [a, b] => Prim::Line { a, b, dashed: false, color: None, width: 0.0 },
-            _ => Prim::Poly { pts, closed, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
+            [a, b] => Prim::Line { a, b, dashed: Default::default(), color: None, width: 0.0 },
+            _ => Prim::Poly { pts, closed, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() },
         }));
         self.hit = Some(Hit::Prim(u.prims.len() - 1));
     }
@@ -589,11 +593,15 @@ pub enum Step {
     Add { command: &'static str, symbol: Box<UserSymbol> },
     /// Changes the inputs of the symbol and the conditions of its elements, for all its placements.
     Inputs { key: String, change: Definition },
+    /// Makes a drawn variant of the symbol from its variant `from`, mirrored and turned by `rot` quarter turns.
+    MakeVariant { key: String, from: Option<String>, rot: u8, mirror: bool },
+    /// Removes a drawn variant of the symbol.
+    RemoveVariant { key: String, letter: String },
     /// Copies the built-in symbol `key` into the project, named `name`, and draws every placement of it with the copy,
     /// so that a change of the copy shows on all of them (`edit_builtin_symbol`, `ops::copy_symbol_for_all`).
-    /// Placements on the pages `held` (ids: locked by other users of a shared project) are left as they are, as those
-    /// on released pages.
-    EditBuiltin { key: String, name: String, held: std::collections::BTreeSet<u64> },
+    /// Placements on the pages `held` (ids: locked by other users of a shared project, or kept by working sections:
+    /// `outside`) are left as they are, as those on released pages.
+    EditBuiltin { key: String, name: String, held: std::collections::BTreeSet<u64>, outside: Option<Outside> },
     /// Appends the graphics, connection points and bridges of a drawing to the symbol `key` (`import_dxf_symbol_append`).
     Append { key: String, parts: Box<openecraft_core::dxf_geometry::SymbolParts> },
 }
@@ -656,9 +664,11 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
             Ok(())
         })?,
         Step::Inputs { key, change } => super::edit_copy(session, "define_symbol_inputs", |prj| openecraft_core::symbol_inputs::define_symbol_inputs(prj, &key, &change))?,
-        Step::EditBuiltin { key, name, held } => super::edit_copy(session, "edit_builtin_symbol", |prj| {
+        Step::MakeVariant { key, from, rot, mirror } => super::edit_copy(session, "make_symbol_variant", |prj| openecraft_core::symbol_inputs::make_symbol_variant(prj, &key, None, from.as_deref(), rot, mirror).map(|_| ()))?,
+        Step::RemoveVariant { key, letter } => super::edit_copy(session, "remove_symbol_variant", |prj| openecraft_core::symbol_inputs::remove_symbol_variant(prj, &key, &letter))?,
+        Step::EditBuiltin { key, name, held, outside } => super::edit_copy(session, "edit_builtin_symbol", |prj| {
             let done = openecraft_core::ops::copy_symbol_for_all(prj, &key, &name, &held)?;
-            told = left_message(&done);
+            told = left_message(&done, outside.as_ref());
             shown = Some(done.key);
             Ok(())
         })?,
@@ -667,20 +677,23 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
 }
 
 /// What *Copy into project and edit all N placements* left drawn with the built-in symbol, if anything.
-pub fn left_message(done: &openecraft_core::ops::CopiedForAll) -> Option<String> {
+pub fn left_message(done: &openecraft_core::ops::CopiedForAll, outside: Option<&Outside>) -> Option<String> {
     let mut told = Vec::new();
     if done.locked > 0 {
         told.push(tr_fmt!("{} on released pages were left as they are", done.locked));
     }
-    if done.held > 0 {
-        told.push(tr_fmt!("{} on pages locked by other users were left as they are", done.held));
+    let locked = done.held.saturating_sub(outside.map_or(0, |o| o.count));
+    if locked > 0 {
+        told.push(tr_fmt!("{} on pages locked by other users were left as they are", locked));
     }
+    told.extend(outside.map(Outside::done));
     (!told.is_empty()).then(|| told.join("\n"))
 }
 
 /// The properties of the built-in symbol `def`, placed `count` times: read only, the copies the project has of it,
-/// *Copy into project and edit all N placements* and *Place in schematic*.
-pub fn builtin_properties(ui: &mut egui::Ui, prj: &Project, def: &symbols::SymbolDef, count: usize) -> Option<Action> {
+/// *Copy into project and edit all N placements* and *Place in schematic*. `sections`: what working sections keep off the
+/// project; the placements there stay drawn with the built-in symbol, which is told before.
+pub fn builtin_properties(ui: &mut egui::Ui, prj: &Project, def: &symbols::SymbolDef, count: usize, sections: &[Arc<ReadOnly>]) -> Option<Action> {
     let mut action = None;
     ui_kit::identity_header(ui, Icon::Symbol, tr(def.name), def.key, None, |_| ());
     crate::editor::symbol_icon(ui, prj, def.key, vec2(160.0, 120.0));
@@ -692,14 +705,18 @@ pub fn builtin_properties(ui: &mut egui::Ui, prj: &Project, def: &symbols::Symbo
     }
     ui.separator();
     ui.horizontal_wrapped(|ui| {
-        let copy = icons::text_button(ui, Icon::SymbolEditor, tr_fmt!("Copy into project and edit all {} placements", count).as_str());
-        if copy.on_hover_text(tr("Copies the built-in symbol into the symbols of the project and draws all its placements with the copy, so that a change of the copy shows on them")).clicked() {
+        let shut = kept(sections, |l| l.library());
+        let copy = ui.add_enabled_ui(shut.is_none(), |ui| icons::text_button(ui, Icon::SymbolEditor, tr_fmt!("Copy into project and edit all {} placements", count).as_str())).inner;
+        if copy.on_disabled_hover_text(shut.unwrap_or_default()).on_hover_text(tr("Copies the built-in symbol into the symbols of the project and draws all its placements with the copy, so that a change of the copy shows on them")).clicked() {
             action = Some(Action::EditBuiltin(def.key.to_string(), String::new()));
         }
         if icons::text_button(ui, Icon::Markup, tr("Place in schematic")).clicked() {
             action = Some(Action::Place(def.key.to_string()));
         }
     });
+    if let Some(outside) = Outside::of(prj, def.key, sections) {
+        ui.weak(outside.label());
+    }
     action
 }
 
@@ -719,6 +736,7 @@ pub fn open_symbol(session: &mut crate::session::Session, index: usize, mut afte
     if same_symbol(now, &after) {
         return Ok(());
     }
+    prj.refuse_shadowed("symbol", &after.key)?;
     if (now.name.trim(), now.library.trim()) != (after.name.trim(), after.library.trim()) && name_taken(prj, &after) {
         return Err(tr_fmt!("Another symbol of the library {} is named {}", after.library.trim(), after.name.trim()));
     }
@@ -756,6 +774,10 @@ pub enum Action {
     EditFormat(String),
     /// Change the inputs of the selected symbol or the conditions of its elements.
     Inputs(Definition),
+    /// Make a variant of the selected symbol from the one shown, mirrored and turned by quarter turns.
+    MakeVariant(u8, bool),
+    /// Delete the variant of the selected symbol.
+    RemoveVariant(String),
 }
 
 /// Whether another symbol of the library of `u` has the name `name` (its key tells them apart, the lists show the
@@ -902,13 +924,47 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
     ui.weak(tr_fmt!("Key: {}", u.key));
 }
 
+/// The drawn variants of the symbol: the one the canvas shows, a new one from it and its removal.
+pub fn variant_properties(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &UserSymbol) -> Option<Action> {
+    let mut action = None;
+    let shown = variants::letter_of(u, &se.preview).map(str::to_string);
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tr("Variants")).on_hover_text(tr("Up to eight drawings of the symbol with the same connection points; a key changes them while the symbol is placed. New graphics belong to the variant shown"));
+        for letter in variants::letters(u) {
+            if ui.selectable_label(shown.as_ref() == Some(letter), letter).clicked() {
+                se.preview.insert(variants::INPUT.into(), letter.clone());
+            }
+        }
+        if variants::letters(u).len() < variants::LETTERS.len() {
+            ui.menu_button(tr("New variant"), |ui| {
+                for (title, rot, mirror) in NEW_VARIANT {
+                    if ui.button(tr(title)).clicked() {
+                        action = Some(Action::MakeVariant(rot, mirror));
+                        ui.close();
+                    }
+                }
+            });
+        }
+        if let Some(letter) = shown.filter(|l| variants::default_letter(u) != Some(l.as_str())) {
+            if icons::button(ui, Icon::Delete, &tr_fmt!("Delete variant {}", letter)).clicked() {
+                action = Some(Action::RemoveVariant(letter));
+            }
+        }
+    });
+    action
+}
+
+/// How a new variant is made from the one shown: title, quarter turns, mirrored.
+const NEW_VARIANT: [(&str, u8, bool); 5] =
+    [(tr_const!("As drawn"), 0, false), (tr_const!("Turned by 90°"), 1, false), (tr_const!("Turned by 180°"), 2, false), (tr_const!("Turned by 270°"), 3, false), (tr_const!("Mirrored"), 0, true)];
+
 /// The inputs of the symbol and the values the canvas shows it with.
 pub fn input_properties(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &UserSymbol) -> Option<Action> {
     let change = super::symbol_inputs_ui::inputs_list(ui, u);
-    if !u.inputs.is_empty() {
+    if u.inputs.len() > usize::from(!variants::letters(u).is_empty()) {
         ui.label(tr("Preview")).on_hover_text(tr("The canvas shows the symbol with these values; what is not there is faint and can still be selected"));
         egui::Grid::new("symbol_inputs_preview").num_columns(2).show(ui, |ui| {
-            for input in &u.inputs {
+            for input in u.inputs.iter().filter(|i| i.name != variants::INPUT || variants::letters(u).is_empty()) {
                 ui.label(&input.name);
                 let id = egui::Id::unique(("symbol_preview", &u.key, &input.name));
                 match super::symbol_inputs_ui::value_field(ui, id, input, se.preview.get(&input.name).map(String::as_str)) {
@@ -1687,14 +1743,14 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
             None => se.start = Some(q),
             Some(a) if !a.same(q) => {
                 let prim = match se.tool {
-                    SymTool::Line => Prim::Line { a, b: q, dashed: false, color: None, width: 0.0 },
-                    SymTool::Rect => Prim::Poly { pts: vec![a, p(q.x, a.y), q, p(a.x, q.y)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
+                    SymTool::Line => Prim::Line { a, b: q, dashed: Default::default(), color: None, width: 0.0 },
+                    SymTool::Rect => Prim::Poly { pts: vec![a, p(q.x, a.y), q, p(a.x, q.y)], closed: true, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() },
                     SymTool::PartPicture => {
                         let r = openecraft_core::geom::R::from_points(a, q);
                         let corners = [r.min, p(r.max.x, r.min.y), r.max, p(r.min.x, r.max.y)];
                         Prim::PartPicture { source: PictureSource::default(), corners, name: String::new(), data: Default::default() }
                     }
-                    _ => Prim::Circle { c: a, r: a.dist(q), fill: false, color:None, width: 0.0, dashed: false, paint: Default::default() },
+                    _ => Prim::Circle { c: a, r: a.dist(q), fill: false, color:None, width: 0.0, dashed: Default::default(), paint: Default::default() },
                 };
                 u.prims.push(se.pen.draw(prim));
                 se.hit = Some(Hit::Prim(u.prims.len() - 1));
@@ -1926,17 +1982,27 @@ pub struct DrawingExport {
     pub frame: bool,
     /// The drawing has the points of the grid on a locked layer.
     pub grid: bool,
+    /// The parts of [`DxfStyle`], for a DXF drawing.
+    pub index_colors: bool,
+    pub no_line_weights: bool,
+    pub utf8: bool,
+}
+
+impl DrawingExport {
+    pub fn style(&self) -> DxfStyle {
+        DxfStyle { index_colors: self.index_colors, no_line_weights: self.no_line_weights, utf8: self.utf8 }
+    }
 }
 
 impl Default for DrawingExport {
     fn default() -> Self {
-        Self { pictures_inside: false, frame: true, grid: false }
+        Self { pictures_inside: false, frame: true, grid: false, index_colors: false, no_line_weights: false, utf8: false }
     }
 }
 
 /// Asks before a drawing is exported how it holds its `pictures`, when it has some, and with which guides it comes, the
-/// page `frame` only for a title block; gives true for Export and false for Cancel.
-pub fn drawing_ask(ctx: &egui::Context, title: &str, pictures: bool, frame: bool, choice: &mut DrawingExport) -> Option<bool> {
+/// page `frame` only for a title block, and how a `dxf` file is written; gives true for Export and false for Cancel.
+pub fn drawing_ask(ctx: &egui::Context, title: &str, pictures: bool, frame: bool, dxf: bool, choice: &mut DrawingExport) -> Option<bool> {
     let mut export = None;
     egui::Modal::new(egui::Id::unique("drawing_pictures")).show(ctx, |ui| {
         ui.set_width(380.0);
@@ -1952,6 +2018,13 @@ pub fn drawing_ask(ctx: &egui::Context, title: &str, pictures: bool, frame: bool
             ui.checkbox(&mut choice.frame, tr("Page frame and placeholders")).on_hover_text(tr("On a locked layer that is not plotted and not imported"));
         }
         ui.checkbox(&mut choice.grid, tr("Grid points")).on_hover_text(tr("On a locked layer that is not plotted and not imported"));
+        if dxf {
+            ui.add_space(4.0);
+            ui.label(tr("For programs that do not read every DXF file"));
+            ui.checkbox(&mut choice.index_colors, tr("Colours of the colour index only")).on_hover_text(tr("The nearest of 255 colours instead of the exact one; black and white become the line colour"));
+            ui.checkbox(&mut choice.no_line_weights, tr("Without line weights"));
+            ui.checkbox(&mut choice.utf8, tr("Texts in UTF-8 (AutoCAD 2007)")).on_hover_text(tr("Otherwise characters beyond ASCII are written as codes, which programs read from AutoCAD 2004 on"));
+        }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if ui.button(tr("Export…")).clicked() {
@@ -1965,10 +2038,10 @@ pub fn drawing_ask(ctx: &egui::Context, title: &str, pictures: bool, frame: bool
     export
 }
 
-/// The DXF drawing of a symbol with the files of its pictures, none when the drawing holds them `inside`, and with the points of the `grid`.
-pub fn symbol_dxf_files(u: &UserSymbol, inside: bool, grid: bool, stem: &str, taken: &dyn Fn(&str, &[u8]) -> bool) -> Result<FileSet, String> {
-    let pictures = if inside { Vec::new() } else { openecraft_core::dxf::symbol_pictures(u, stem, taken) };
-    let content = openecraft_dwg::dwg::symbol_dxf_2004(u, &pictures, grid)?.into_bytes();
+/// The DXF drawing of a symbol with the files of its pictures, written as `choice` says.
+pub fn symbol_dxf_files(u: &UserSymbol, choice: DrawingExport, stem: &str, taken: &dyn Fn(&str, &[u8]) -> bool) -> Result<FileSet, String> {
+    let pictures = if choice.pictures_inside { Vec::new() } else { openecraft_core::dxf::symbol_pictures(u, stem, taken) };
+    let content = openecraft_dwg::dwg::symbol_dxf_2004(u, &pictures, choice.grid, choice.style())?.into_bytes();
     Ok(FileSet { content, beside: pictures.into_iter().map(|f| (f.name, f.bytes)).collect() })
 }
 
@@ -1993,7 +2066,7 @@ pub struct SymbolsOut {
 
 /// The Symbol editor pane. `drawing`: the choices of the last export as a drawing.
 #[allow(clippy::too_many_lines)]
-pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing: &mut DrawingExport, ui: &mut egui::Ui) -> SymbolsOut {
+pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing: &mut DrawingExport, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> SymbolsOut {
     let mut out = SymbolsOut::default();
     if se.drawing_ask.is_some() {
         out.told.extend(drawing_import_ask(session, se, ui.ctx()));
@@ -2015,6 +2088,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
     if builtin_sel.is_none() && se.sel.as_ref().map(|k| !prj.symbols.iter().any(|u| &u.key == k)).unwrap_or(true) {
         se.show_symbol(prj.symbols.first().map(|u| u.key.clone()));
     }
+    super::remote_ui::kept_note(ui, kept(sections, |l| l.library()));
     ui.scope(|ui| {
         // The properties sit in a side panel the user resizes (egui remembers its width); the canvas takes the
         // room that is left, in width and height.
@@ -2040,6 +2114,9 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                     ui_kit::identity_header(ui, Icon::Symbol, &u.name, &tr_fmt!("Placed {}× in the project", usage), None, |_| ());
                     ui.weak(tr("Click an element in the drawing to edit it."));
                     ui_kit::card(ui, |ui| symbol_properties(ui, prj, u));
+                    if let Some(a) = ui_kit::card(ui, |ui| variant_properties(ui, se, u)) {
+                        action = Some(a);
+                    }
                     if let Some(a) = ui_kit::card(ui, |ui| input_properties(ui, se, u)) {
                         action = Some(a);
                     }
@@ -2065,7 +2142,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
             let (min, default, _) = PROPS_WIDTH;
             let max = props_max(ui.available_width(), ui.spacing().item_spacing.x);
             let panel = egui::Panel::right("symbol_editor_props").resizable(true).default_size(default).size_range(min..=max).show(ui, |ui| {
-                if let Some(a) = builtin_properties(ui, prj, def, counts.get(def.key).copied().unwrap_or(0)) {
+                if let Some(a) = builtin_properties(ui, prj, def, counts.get(def.key).copied().unwrap_or(0), sections) {
                     action = Some(a);
                 }
             });
@@ -2079,10 +2156,10 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                     if icons::text_button(ui, Icon::Plus, tr("New")).clicked() {
                         let mut u = UserSymbol::default();
                         u.key = symlib::new_key(&prj.symbols, &u.name);
-                        u.prims.push(Prim::Poly { pts: vec![p(-4.0, -4.0), p(4.0, -4.0), p(4.0, 4.0), p(-4.0, 4.0)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() });
+                        u.prims.push(Prim::Poly { pts: vec![p(-4.0, -4.0), p(4.0, -4.0), p(4.0, 4.0), p(-4.0, 4.0)], closed: true, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() });
                         u.pins = vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false, ..Default::default() }];
-                        u.prims.push(Prim::Line { a: p(0.0, -8.0), b: p(0.0, -4.0), dashed: false, color: None, width: 0.0 });
-                        u.prims.push(Prim::Line { a: p(0.0, 4.0), b: p(0.0, 8.0), dashed: false, color: None, width: 0.0 });
+                        u.prims.push(Prim::Line { a: p(0.0, -8.0), b: p(0.0, -4.0), dashed: Default::default(), color: None, width: 0.0 });
+                        u.prims.push(Prim::Line { a: p(0.0, 4.0), b: p(0.0, 8.0), dashed: Default::default(), color: None, width: 0.0 });
                         action = Some(Action::Add("new_user_symbol", Box::new(u)));
                     }
                     // Stays open while the search is used; the search has the focus when it opens.
@@ -2211,7 +2288,12 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                 });
             }
         });
-        if let (Some(si), Some(edited)) = (selected, edited) {
+        if let (Some(si), Some(mut edited)) = (selected, edited) {
+            // What was just drawn belongs to the variant the canvas shows.
+            let had = &prj.symbols[si];
+            if let Some(letter) = variants::letter_of(had, &se.preview).filter(|_| edited.prims.len() > had.prims.len() || edited.pins.len() > had.pins.len()) {
+                variants::bind_new(&mut edited, had.prims.len(), had.pins.len(), letter);
+            }
             if !same_symbol(&edited, &prj.symbols[si]) {
                 written = Some((si, edited));
             }
@@ -2256,6 +2338,12 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
         Some(Action::FromImage) => out.open = Some(Purpose::SymbolImage),
         Some(Action::EditFormat(key)) => out.format = Some(key),
         Some(Action::Inputs(change)) => step = se.sel.clone().map(|key| Step::Inputs { key, change }),
+        Some(Action::MakeVariant(rot, mirror)) => {
+            let u = se.sel.as_ref().and_then(|key| session.prj.symbols.iter().find(|u| u.key == *key));
+            let from = u.and_then(|u| variants::letter_of(u, &se.preview)).map(str::to_string);
+            step = se.sel.clone().map(|key| Step::MakeVariant { key, from, rot, mirror });
+        }
+        Some(Action::RemoveVariant(letter)) => step = se.sel.clone().map(|key| Step::RemoveVariant { key, letter }),
         None => {}
     }
     if let Some(step) = step {
@@ -2270,7 +2358,7 @@ fn symbol_export_ask(prj: &Project, se: &mut SymbolEditor, choice: &mut DrawingE
     let shown = se.export_ask.as_ref().and_then(|key| prj.symbols.iter().find(|u| &u.key == key));
     let pictures = shown.is_some_and(|u| !openecraft_core::dxf::symbol_pictures(u, "symbol", |_, _| false).is_empty());
     let title = if pictures { tr("Pictures of the symbol") } else { tr("Symbol") };
-    let export = drawing_ask(ctx, title, pictures, false, choice)?;
+    let export = drawing_ask(ctx, title, pictures, false, true, choice)?;
     se.export_ask.take().filter(|_| export)
 }
 
@@ -2278,8 +2366,20 @@ fn symbol_export_ask(prj: &Project, se: &mut SymbolEditor, choice: &mut DrawingE
 /// the message to show, or why it was refused.
 pub fn symbol_step(session: &mut Session, se: &mut SymbolEditor, step: Step) -> Option<Result<String, String>> {
     let removing = matches!(step, Step::Remove { .. });
+    let variant = match &step {
+        Step::MakeVariant { key, .. } | Step::RemoveVariant { key, .. } => Some(key.clone()),
+        _ => None,
+    };
+    let letters = |session: &Session| variant.as_ref().and_then(|key| session.prj.symbols.iter().find(|u| u.key == *key)).map(|u| variants::letters(u).to_vec()).unwrap_or_default();
+    let had = letters(session);
     match run_step(session, step) {
         Ok((shown, told)) => {
+            // The canvas shows the variant just made, the default one after a removal.
+            if variant.is_some() {
+                se.preview.remove(variants::INPUT);
+                let made = letters(session).into_iter().rfind(|l| !had.contains(l) && (!had.is_empty() || l != variants::LETTERS[0]));
+                se.preview.extend(made.map(|l| (variants::INPUT.to_string(), l)));
+            }
             match shown {
                 Some(key) => se.show_symbol(Some(key)),
                 None if removing => se.show_symbol(None),

@@ -617,7 +617,7 @@ fn the_active_check_scheme_is_changed_only_in_general() {
 /// The shipped symbol `key` as a symbol a project holds under that key, with a circle of its own.
 fn own_drawing(key: &str) -> crate::symlib::UserSymbol {
     let def = crate::symbols::builtin(key).unwrap();
-    let circle = crate::symbols::Prim::Circle { c: crate::geom::p(0.0, 0.0), r: 1.25, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
+    let circle = crate::symbols::Prim::Circle { c: crate::geom::p(0.0, 0.0), r: 1.25, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() };
     crate::symlib::UserSymbol { key: key.into(), prims: vec![circle], ..crate::symlib::from_def(def, &[]) }
 }
 
@@ -689,10 +689,10 @@ fn what_an_own_symbol_changes_beside_the_drawing_is_told() {
     // Only a junction can join with directions (`to_def`): beside its function that is told too.
     let own = crate::symlib::UserSymbol { func: crate::symbols::Func::Junction, directed_junction: true, ..own_drawing("coil") };
     assert_eq!(with(own), told(false, true, true));
-    // The points in another order are the same points.
+    // A placed symbol keeps its designations by the order of the points: another order gives them to other points.
     let mut own = own_drawing("coil");
     own.pins.reverse();
-    assert!(with(own).is_empty());
+    assert_eq!(with(own), told(true, false, false));
     // A symbol of the project under a key of its own replaces none.
     assert!(with(crate::symlib::UserSymbol { key: "user:coil".into(), func: crate::symbols::Func::Auxiliary, ..own_drawing("coil") }).is_empty());
 }
@@ -708,6 +708,11 @@ fn a_symbol_with_other_connection_points_is_refused_naming_them() {
     after.standards.libraries.entry("acme".into()).or_default().symbol.push(own);
     let e = crate::symlib::refuse_other_points(&before, &after).unwrap_err();
     assert!(e.contains("coil") && e.contains(&moved), "{e}");
+    // The same points in another order would swap the designations of the placed symbols.
+    let mut own = own_drawing("coil");
+    own.pins.reverse();
+    after.standards.libraries.get_mut("acme").unwrap().symbol[0] = own;
+    assert!(crate::symlib::refuse_other_points(&before, &after).unwrap_err().contains("coil"));
     after.standards.libraries.get_mut("acme").unwrap().symbol[0] = own_drawing("coil");
     crate::symlib::refuse_other_points(&before, &after).unwrap();
     crate::symlib::refuse_other_points(&after, &before).unwrap();

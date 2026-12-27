@@ -524,6 +524,34 @@ fn renumber_pages_refuses_a_name_another_page_has() {
 }
 
 #[test]
+fn the_setting_of_the_subpages_renames_them_in_one_step_and_new_ones_follow_it() {
+    let (p, prj) = setup();
+    let added = step(&p, &prj, "add_subpage", json!({ "page": "3" }), false, &[]);
+    let at = added.pages.iter().position(|pg| pg.name == "3.1").unwrap();
+    let id = added.pages[at].id;
+    let lettered = step(&p, &added, "set_subpages", json!({ "style": "lower_case" }), true, &[id]);
+    assert_eq!(lettered.pages[at].name, "3.a");
+    let next = step(&p, &lettered, "add_subpage", json!({ "page": "3.a" }), false, &[]);
+    assert_eq!(next.pages[at + 1].name, "3.b");
+    let mut none = step(&p, &next, "set_subpages", json!({ "style": "none" }), true, &[]);
+    let run = |prj: &mut Project, name: &str, args: Value| p.run(p.command(name).unwrap(), prj, args.as_object().unwrap());
+    let e = run(&mut none, "add_subpage", json!({ "page": "3" })).unwrap_err();
+    assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused);
+    assert!(run(&mut none, "set_subpages", json!({ "style": "roman" })).is_err());
+}
+
+#[test]
+fn page_names_are_printed_with_the_length_set_in_reports_and_title_blocks() {
+    let (p, prj) = setup();
+    let after = step(&p, &prj, "set_page_name_length", json!({ "length": 3 }), true, &[]);
+    assert_eq!(after.pages[1].name, prj.pages[1].name);
+    let shown = |name: &str| openecraft_core::forms::placeholder(&after, 1, name).unwrap();
+    assert_eq!((shown("page.name"), shown("page.next")), ("002".into(), "003".into()));
+    let run = |args: Value| p.run(p.command("set_page_name_length").unwrap(), &mut prj.clone(), args.as_object().unwrap());
+    assert_eq!(crate::kind_of(&run(json!({ "length": 10 })).unwrap_err()), crate::ErrorKind::OutOfRange);
+}
+
+#[test]
 fn the_continuation_of_a_report_goes_with_its_first_page() {
     use openecraft_core::model::ReportKind;
     use openecraft_core::report_blocks::{ReportBlock, ReportPart};
@@ -544,21 +572,4 @@ fn the_continuation_of_a_report_goes_with_its_first_page() {
     prj.pages.iter_mut().filter_map(|p| p.report.as_mut()).filter(|r| r.block == "R1" && r.first == 0).for_each(|r| r.frozen = Some(Default::default()));
     let fixed = step(&p, &prj, "delete_page", json!({ "page": "R1" }), true, &[]);
     assert_eq!((names(&fixed), fixed.report_blocks.len()), (vec!["R1.1".to_string(), "R1.2".to_string()], 1));
-}
-
-#[test]
-fn the_setting_of_the_subpages_renames_them_in_one_step_and_new_ones_follow_it() {
-    let (p, prj) = setup();
-    let added = step(&p, &prj, "add_subpage", json!({ "page": "3" }), false, &[]);
-    let at = added.pages.iter().position(|pg| pg.name == "3.1").unwrap();
-    let id = added.pages[at].id;
-    let lettered = step(&p, &added, "set_subpages", json!({ "style": "lower_case" }), true, &[id]);
-    assert_eq!(lettered.pages[at].name, "3.a");
-    let next = step(&p, &lettered, "add_subpage", json!({ "page": "3.a" }), false, &[]);
-    assert_eq!(next.pages[at + 1].name, "3.b");
-    let mut none = step(&p, &next, "set_subpages", json!({ "style": "none" }), true, &[]);
-    let run = |prj: &mut Project, name: &str, args: Value| p.run(p.command(name).unwrap(), prj, args.as_object().unwrap());
-    let e = run(&mut none, "add_subpage", json!({ "page": "3" })).unwrap_err();
-    assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused);
-    assert!(run(&mut none, "set_subpages", json!({ "style": "roman" })).is_err());
 }

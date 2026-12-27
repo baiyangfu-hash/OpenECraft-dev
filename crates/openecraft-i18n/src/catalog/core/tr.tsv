@@ -124,6 +124,7 @@ Ammeter, reactive current	Ampermetre, reaktif akım
 Ampere	Amper
 Ampere-hour meter	Amper-saat sayacı
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	{1} dosyası olmayan {0} istemcisinin bir kimliği (dosyalarda bu istemcinin {2} kimliği var)
+An accessory list needs a name	Aksesuar listesinin bir adı olmalıdır
 An address expected instead of {}	{} yerine bir adres bekleniyor
 An enclosure needs a name	Panonun bir adı olmalı
 An enclosure or panel item shows a tag other than the name of its device	Bir pano veya pano öğesi cihazının adından farklı bir etiket gösteriyor
@@ -227,7 +228,6 @@ Buried	Toprağa gömülü
 Bus address	Bus adresi
 Bus connection to {}: the station does not exist	{} ile bus bağlantısı: istasyon mevcut değil
 Bus connection {} - {}: cable {} does not exist	Bus bağlantısı {} - {}: {} kablosu mevcut değil
-Bus coupler	Bus kuplörü
 Busbar machine	Bara işleme makinesi
 Busbar ratings	Bara anma değerleri
 Busbar system	Bara sistemi
@@ -240,7 +240,6 @@ By device tag	Cihaz işaretine göre
 By position (top left first)	Konuma göre (önce sol üst)
 By wire number	Tel numarasına göre
 CH (Switzerland)	CH (İsviçre)
-CPU	CPU
 CPU of the card	Kartın CPU'su
 Cable bridge	Kablo köprüsü
 Cable connection diagram	Kablo bağlantı şeması
@@ -494,6 +493,9 @@ DC/DC converter	DC/DC dönüştürücü
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (eski şemalar)
 DWG export failed: {}	DWG dışa aktarımı başarısız oldu: {}
+DXF: texts in UTF-8 (AutoCAD 2007) instead of character codes	DXF: karakter kodları yerine UTF-8 metinler (AutoCAD 2007)
+DXF: the nearest colour of the colour index instead of true colours	DXF: gerçek renkler yerine renk indeksinin en yakın rengi
+DXF: without line weights	DXF: çizgi kalınlıkları olmadan
 Data or antenna outlet	Veri veya anten prizi
 Data outlet	Veri prizi
 Data sheet	Veri sayfası
@@ -785,6 +787,8 @@ Foot switch NO	Ayak şalteri NA
 Foot switch NO (NFPA)	Ayak şalteri NA (NFPA)
 Force	Kuvvet
 Fork terminal	Çatal kablo pabucu
+Form of the report {}: nothing fills in the placeholder {}	Rapor formu {}: {} yer tutucusunu hiçbir şey doldurmuyor
+Form of the report {}: the report has no column {}	Rapor formu {}: raporda {} sütunu yok
 Form {}	Form {}
 Format (placeholders)	Format (yer tutucular)
 Forms documentation	Form dokümantasyonu
@@ -1088,7 +1092,6 @@ Larger than 20 MB	20 MB'tan büyük
 Last column of the page	Sayfanın son sütunu
 Last edited by	Son düzenleyen
 Last inspection	Son muayene
-Last revision	Son revizyon
 Latching	Kalıcı
 Latitude is within ±90° and longitude within ±180°	Enlem ±90° ve boylam ±180° içindedir
 Lead time (days)	Teslim süresi (gün)
@@ -1242,7 +1245,6 @@ Minimum height of the texts on the pages	Sayfalardaki metinlerin en küçük yü
 Minimum operating temperature	Minimum çalışma sıcaklığı
 Minute	Dakika
 Mirror contacts	Ayna kontaklar
-Mirrored	Yansıtılmış
 Mission time	Görev süresi
 Moisture	Nem
 Moment of inertia	Atalet momenti
@@ -1496,7 +1498,9 @@ Over the project	Tüm projede
 Over the structure: {}	Yapıya göre: {}
 Overcast sky	Kapalı gökyüzü
 Overload aux contact NC	Aşırı yük yardımcı kontağı NK
+Overload aux contact NO	Aşırı yük yardımcı kontağı NA
 Overload auxiliary contact	Aşırı yük rölesi yardımcı kontağı
+Overload auxiliary contact (normally open)	Aşırı yük rölesi yardımcı kontağı (normalde açık)
 Overload capacity	Aşırı yük kapasitesi
 Overload contact NC (NFPA)	Aşırı yük kontağı NK (NFPA)
 Overload heater (NFPA)	Aşırı yük ısıtıcısı (NFPA)
@@ -1636,6 +1640,7 @@ Pins	Pinler
 Pipe	Boru
 Piston diameter	Piston çapı
 Piston rod diameter	Piston kolu çapı
+Placeholders and columns of the forms	Formların yer tutucuları ve sütunları
 Planned	Planlandı
 Plant	Tesis
 Plant number	Tesis numarası
@@ -1647,6 +1652,7 @@ Plate {}	Plaka {}
 Plot frame documentation	Çizim çerçevesi dokümantasyonu
 Plot frame of the page	Sayfanın çizim çerçevesi
 Plot frame {} comes from standard {}, further down the list than {}	Çizim çerçevesi {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
+Plot frame {}: nothing fills in the placeholder {}	Çizim çerçevesi {}: {} yer tutucusunu hiçbir şey doldurmuyor
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Parçalarıyla konnektörler: M12 üzerinde bir sensör ve M8 üzerinde bir valf, GX16 ve GX12 havacılık konnektörlerinde bir fan ve termostatı, D-sub 9 üzerinde bir buzzer ve iki IDC soket arasındaki şerit kablo üzerinde bir operatör paneli; konnektör penceresi her konnektörün pin dizilimini eşleşme yüzlerinde tel ve damar renkleriyle gösterir.
 Plug data of {} without pins	Pini olmayan {} fiş verileri
 Plug female socket	Fiş dişi soketi
@@ -1707,7 +1713,6 @@ Power module	Güç modülü
 Power per area (W/m²)	Alan başına güç (W/m²)
 Power supplies, transformers	Güç kaynakları, transformatörler
 Power supplies, transformers and batteries	Güç kaynakları, transformatörler ve bataryalar
-Power supply	Enerji beslemesi
 Power supply AC/DC	Güç kaynağı AC/DC
 Power supply and transformers	Güç kaynağı ve transformatörler
 Power supply load budget	Güç kaynağı yük bilançosu
@@ -1980,6 +1985,8 @@ Scenario	Senaryo
 Scenario step	Senaryo adımı
 Schematic (multi-line)	Şema (çok hatlı)
 Schematic A4 portrait	Şema A4 dikey
+Scheme {} of the report {}: nothing fills in the placeholder {}	Şema {}, rapor {}: {} yer tutucusunu hiçbir şey doldurmuyor
+Scheme {} of the report {}: the report has no column {}	Şema {}, rapor {}: raporda {} sütunu yok
 Screen fabric, 5 % open	Screen kumaş, % 5 açık
 Second	Saniye
 Second end only	Yalnızca ikinci uç
@@ -2120,6 +2127,7 @@ Square metre	Metrekare
 Square millimetre	Milimetrekare
 Stainless steel	Paslanmaz çelik
 Stainless steel V4A	Paslanmaz çelik V4A
+Stamp: nothing fills in the placeholder {}	Damga: {} yer tutucusunu hiçbir şey doldurmuyor
 Star	Yıldız
 Star contactor	Yıldız kontaktörü
 Star time	Yıldız süresi
@@ -2278,6 +2286,7 @@ The PLC has no input or output {}	PLC'de {} girişi veya çıkışı yok
 The SolidCraft design has no bodies	SolidCraft tasarımında gövde yok
 The SolidCraft design is damaged	SolidCraft tasarımı hasarlı
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	SolidCraft tasarımı modeli olmadan kaydedilmiş: SolidCraft içinde model önbelleğiyle kaydedin
+The accessory list {} is empty	{} aksesuar listesi boş
 The answer is OK, Not OK or Not applicable, not {}	Yanıt OK, Not OK veya Uygulanamaz olmalı, {} değil
 The archive contains no project	Arşiv proje içermiyor
 The archive has no manifest	Arşivin manifestosu yok
@@ -2443,6 +2452,7 @@ The time zone is -12 to 14 hours from UTC	Saat dilimi UTC'den -12 ila 14 saat fa
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Antet {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The view {} has no input named {}	{} görünümünde {} adlı bir giriş yok
 The wall zone and the distance of the points cannot be negative	Duvar bölgesi ve noktaların aralığı negatif olamaz
+The way is narrowest at {} mm in {}.	Yol en dar {} mm konumunda, {} içinde.
 The weather file has {} of the 8760 hours of a year	Hava durumu dosyasında bir yılın 8760 saatinden {} tanesi var
 The weather file states no latitude and longitude	Hava durumu dosyası enlem ve boylam belirtmiyor
 The workbook has no sheet	Çalışma kitabında sayfa yok
@@ -2498,6 +2508,7 @@ Timer coil, on-delay	Zaman rölesi bobini, çekmede gecikmeli
 Timer relay coil, off-delay	Zaman rölesi bobini, düşmede gecikmeli
 Timer relay coil, on-delay	Zaman rölesi bobini, çekmede gecikmeli
 Title block {} comes from standard {}, further down the list than {}	Antet {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
+Title block {}: nothing fills in the placeholder {}	Antet {}: {} yer tutucusunu hiçbir şey doldurmuyor
 Title blocks and report forms	Antetler ve rapor formları
 To order	Sipariş edilecek
 To the left	Sola
@@ -2683,6 +2694,7 @@ Wiring machine	Kablo işleme makinesi
 Wiring machine job list (CSV)	Kablo işleme makinesi iş listesi (CSV)
 Wiring marks	Kablolama işaretleri
 Wiring problem {} – {}: {}	Kablolama sorunu {} – {}: {}
+With a bend radius of {} mm there is a way.	{} mm bükme yarıçapıyla bir yol var.
 With the reference drawings themselves (with reference)	Referans çizimlerinin kendisiyle (başvuruyla)
 Within a suite, free-standing	Dizi içinde, serbest duran
 Within a suite, wall mounted	Dizi içinde, duvara monte
@@ -2817,6 +2829,7 @@ yellow	sarı
 {} (rear)	{} (arka)
 {} (routed)	{} (yönlendirilmiş)
 {} (set on another wire of this connection)	{} (bu bağlantının başka bir telinde ayarlanmış)
+{} (the files as they were: {})	{} (dosyaların önceki hâli: {})
 {} (unused)	{} (kullanılmıyor)
 {} ({}) is not connected to the equipotential bonding	{} ({}) eş potansiyel kuşaklamaya bağlı değil
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} ve {} klemens dizisi, fiş veya PLC kartıdır ve birleştirilemez
@@ -2909,6 +2922,7 @@ yellow	sarı
 {} is used before it is defined	{} tanımlanmadan önce kullanılıyor
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} yapısını korur: ana fonksiyonları farklı yapı kutularında veya bölgelerde ({})
 {} keeps its structure: {} exists already	{} yapısını korur: {} zaten var
+{} leaves too little room at {} mm in {}.	{}, {} mm konumunda ({}) çok az yer bırakıyor.
 {} lies on the common edge of the regions {} and {}, which give it different values	{}, {} ve {} bölgelerinin ortak kenarında duruyor; bu bölgeler ona farklı değerler veriyor
 {} lies outside page {}	{} sayfa {} dışında
 {} lx with daylight, uniformity {}	Gün ışığıyla {} lx, düzgünlük {}
@@ -2992,6 +3006,8 @@ yellow	sarı
 {}: category 4 needs a high DCavg and MTTFd	{}: kategori 4 yüksek DCavg ve MTTFd gerektirir
 {}: category {} needs a DCavg of at least 60 %	{}: kategori {} en az %60 DCavg gerektirir
 {}: category {} needs measures against common cause failure	{}: kategori {} ortak nedenli arızalara karşı önlemler gerektirir
+{}: characteristic {} disconnects within {} s at the same rated current	{}: {} karakteristiği aynı anma akımında {} s içinde açar
+{}: characteristic {} disconnects within {} s up to a rated current of {} A	{}: {} karakteristiği {} s içinde en fazla {} A anma akımına kadar açar
 {}: column {} holds a formula without a value: {}	{}: {} sütununda değeri olmayan bir formül var: {}
 {}: column {} is a translation: change it in the dictionary of the project	{}: {} sütunu bir çeviri: projenin sözlüğünde değiştirin
 {}: compression method not supported	{}: sıkıştırma yöntemi desteklenmiyor
@@ -3045,7 +3061,9 @@ yellow	sarı
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: {} köprüsü için köprü parçası yok (klemens parçasının Jumper teknik verisi)
 {}: no light	{}: ışık yok
 {}: no part assigned	{}: atanmış parça yok
+{}: no report has a scheme {}, so its pages take that of the report block	{}: hiçbir raporda {} şeması yok, bu yüzden sayfaları rapor bloğunun şemasını alır
 {}: no service space of {} mm in front of {} (the door is too close)	{0}: {2} önünde {1} mm servis alanı yok (kapı çok yakın)
+{}: no terminal uses part {}, it is missing from the bill of materials	{}: {} parçasını hiçbir klemens kullanmıyor, malzeme listesinde eksik
 {}: none for this cross-section	{}: bu kesit için yok
 {}: not in the single-line diagram	{}: tek hat şemasında yok
 {}: not placed in the panel layout	{}: pano yerleşiminde yerleştirilmemiş

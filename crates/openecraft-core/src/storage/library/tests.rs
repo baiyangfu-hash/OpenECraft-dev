@@ -202,12 +202,13 @@ fn numbering_scheme() -> crate::model::numbering_schemes::ItemScheme {
     ItemScheme { kind: "symbol".into(), segments: vec![Segment { key: "plant".into(), name: "Plant".into(), step: 10 }, Segment { key: "symbol".into(), ..Segment::default() }] }
 }
 
-/// The kind of folder layout 31 (roadmap 2.25).
+/// The kind of folder layout 31 (roadmap F16.9).
 fn label_scheme() -> crate::model::panel_labels::PanelLabelScheme {
     use crate::model::panel_labels::{LabelRule, Labelled, PanelLabelScheme};
     PanelLabelScheme { name: "Workshop".into(), rules: vec![LabelRule { format: "item.length".into(), ..LabelRule::new(Labelled::Duct) }] }
 }
 
+/// The kind of folder layout 30 (roadmap 2.25).
 fn comparison_scheme() -> crate::model::comparison::ComparisonScheme {
     use crate::model::comparison::ComparisonScheme;
     ComparisonScheme { name: "Retrofit".into(), ..ComparisonScheme::standard() }

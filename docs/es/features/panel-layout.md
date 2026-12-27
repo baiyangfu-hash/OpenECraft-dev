@@ -77,6 +77,16 @@ los muestran.
   la vista frontal y en la vista 3D, donde el elemento seleccionado se arrastra en su cara y
   un dispositivo por colocar va a la cara en la que se hace clic. Las propiedades muestran y
   cambian *Punto de agarre* y *Punto de montaje*; elegir un punto mueve el elemento allí.
+- **Restricciones.** *Dibujar › Restricción* establece cómo quedan dos elementos de un armario
+  entre sí: haga clic en un punto del primero y en uno del segundo, en la vista frontal o en la
+  vista 3D; los puntos cercanos al puntero se marcan. El tipo se elige en *Restricciones*, en las
+  propiedades: puntos superpuestos, alineados, distancia, desplazamiento, ángulo o un elemento
+  que permanece en su sitio. Ambas vistas dibujan cada restricción con el valor medido: en verde
+  cuando se cumple, en rojo con el valor pedido cuando no. Las propiedades del armario y de un
+  elemento las enumeran, cambian el valor y el eje y las eliminan; sin *debe cumplirse*, una
+  restricción solo mide. Ningún elemento se mueve por una restricción, y la comprobación
+  `layout_constraints` avisa de la que no se cumple. Comandos: `add_constraint`,
+  `edit_constraint`, `delete_constraint`, `list_constraints`.
 - Varios aparatos de una vez: Ctrl+clic o Mayús+clic los elige en la lista, *Colocar …
   aparatos en fila* toma todos los que muestra (el filtro la reduce). Un clic coloca el
   primero y cada uno de los demás junto al anterior: en la dirección y a la *Distancia*
@@ -1417,6 +1427,36 @@ Los planos son paralelos a una cara del armario; las salas y los conjuntos de mo
 abiertos no tienen ninguno. Un proyecto con planos de montaje se escribe en el formato
 de archivo más reciente, que las versiones anteriores no pueden leer. El ejemplo *Armario con una placa sobre separadores* muestra
 un relé en una placa delante de la placa de montaje, con los hilos entre los dos niveles.
+
+## Intercambiar superficies de montaje
+
+*Superficies de montaje* en las propiedades de una envolvente enumera las superficies
+que llevan algo; un clic muestra una. *Intercambiar* cambia todo lo de la superficie
+mostrada por todo lo de la *Otra superficie*, por ejemplo lo que lleva la placa de
+montaje por lo que lleva una placa sobre separadores; *Pasar al otro lado* lo lleva allí
+y deja lo que la otra tiene. Los recortes y las barras de cobre van con ello, los
+dispositivos siguen en su carril y cada elemento conserva su distancia a la esquina
+superior izquierda. Es un solo paso de deshacer.
+
+Nada se rechaza por falta de espacio. Lo que no cabe en su nuevo lugar se enumera con el
+motivo: fuera de la superficie, en colisión, en una zona restringida, demasiado cerca de
+sus vecinos, o un accesorio cuyo artículo no está hecho para esa superficie. Un clic
+selecciona los elementos, y lo que se corrigió sale de la lista. Comando:
+`exchange_mounting_surfaces`.
+
+## Intercambiar el artículo de una envolvente
+
+*Intercambiar…* junto al artículo en las propiedades de una envolvente abre la búsqueda de
+artículos de envolvente. El artículo elegido da a la envolvente su tamaño, su sistema y su
+placa de montaje, y su zócalo, bisagra y hojas de puerta cuando los indica. Todo lo que hay
+en la envolvente se queda: cada elemento conserva su distancia a la esquina superior
+izquierda de su superficie, o a los bordes a los que está anclado. Es un solo paso de
+deshacer, y el aparato de la envolvente recibe también el artículo nuevo.
+
+Lo que ya no cabe se enumera con el motivo, también un plano de montaje que sobresale y un
+accesorio hecho para el artículo anterior pero no para este. Lo que ya no cabía antes del
+intercambio no se repite allí. Un artículo sin anchura, altura y profundidad se rechaza.
+Comando: `exchange_enclosure_part`.
 
 ## Separación interna (IEC 61439-2)
 

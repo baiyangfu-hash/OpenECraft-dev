@@ -8,14 +8,17 @@ use openecraft_api::Plugins;
 use openecraft_core::engine::{self, FieldValue, Op, TypedOp};
 use openecraft_core::macros::MacroLibrary;
 use openecraft_core::marking::{Scheme, Settings, WireText};
+use openecraft_core::member_order::{Move, SortBy};
 use openecraft_core::model::*;
 use openecraft_core::parts::{self, PartsDb};
 use openecraft_core::{macro_boxes, panel, plc, strips};
 use openecraft_i18n::{tr, tr_fmt};
 use serde_json::{json, Value};
 
+use super::super::member_numbers_ui::move_marked_args;
 use super::super::plugins_ui::{move_args, run_named};
 use super::super::{edit_copy, stale_list};
+use super::super::replace_symbol::Outside;
 use super::{wiring_off, SchemeClick};
 
 /// A macro box addressed by the position and id of its page and its own id.
@@ -52,9 +55,9 @@ impl Material {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Step {
     /// The macro boxes whose macro changed in the library take its new content: those of
-    /// the macro `name`, of every macro without one; boxes on the pages `held` (ids: locked
-    /// by another user of a shared project) stay as they are.
-    UpdateBoxes { name: Option<String>, held: std::collections::BTreeSet<u64> },
+    /// the macro `name`, of every macro without one; the boxes `held` (their ids, or those of pages locked by
+    /// another user of a shared project) stay as they are, `outside` of them for working sections.
+    UpdateBoxes { name: Option<String>, held: std::collections::BTreeSet<u64>, outside: Option<Outside> },
     /// The content of the box is saved as its macro in the library.
     SaveBox(BoxAt),
     /// The box is removed (its items stay).
@@ -71,8 +74,18 @@ pub enum Step {
     RenumberJumpers(String),
     /// A terminal (by its designation) moved before another one (none: to the end).
     Move { strip: String, terminal: String, before: Option<String> },
-    /// The terminals in the order of their designations.
-    Sort(String),
+    /// Several terminals (by their ids) moved in one step.
+    MoveMarked { strip: String, ids: Vec<u64>, to: Move },
+    /// Terminals joined into multi-level ones: all into one or in groups of `levels`.
+    Join { strip: String, ids: Vec<u64>, levels: Option<u8>, falling: bool },
+    /// The blocks of these terminals split into single terminals.
+    Split { strip: String, ids: Vec<u64> },
+    /// The terminals sorted by a criterion.
+    Sort { strip: String, by: SortBy },
+    /// The terminals numbered by a rule: the parameters of the command `number_terminals`.
+    Number { strip: String, args: Value },
+    /// The lines drawn between neighbouring terminals made jumpers of this kind.
+    DrawnJumpers { strip: String, kind: JumperKind },
     /// The terminals numbered 1 … n.
     Renumber(String),
     /// The level of the terminal as the strip shows it.
@@ -102,7 +115,7 @@ pub enum Open {
 
 /// The commands of the terminal strip plugin the strip pane runs are there.
 pub fn terminals_on(plugins: &Plugins) -> bool {
-    ["set_strip", "set_jumper_kind", "move_terminal", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
+    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "number_terminals", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
 }
 
 /// Why the clicks of the strip pane that run its commands are unavailable.
@@ -215,7 +228,7 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
     let terminals = |plugins: &Plugins| if terminals_on(plugins) { Ok(()) } else { Err(terminals_off()) };
     let wiring = |plugins: &Plugins| if wiring_on(plugins) { Ok(()) } else { Err(wiring_off().to_string()) };
     match step {
-        Step::UpdateBoxes { name, held } => {
+        Step::UpdateBoxes { name, held, outside } => {
             let mut done = macro_boxes::Updated::default();
             edit_copy(session, "update_macro_boxes", |prj| {
                 done = macro_boxes::update_except(prj, lib, name.as_deref(), &held);
@@ -228,8 +241,12 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             if done.locked > 0 {
                 msg = format!("{msg}\n{}", tr_fmt!("{} on released pages were left as they are", done.locked));
             }
-            if done.held > 0 {
-                msg = format!("{msg}\n{}", tr_fmt!("{} on pages locked by other users were left as they are", done.held));
+            let locked = done.held.saturating_sub(outside.as_ref().map_or(0, |o| o.count));
+            if locked > 0 {
+                msg = format!("{msg}\n{}", tr_fmt!("{} on pages locked by other users were left as they are", locked));
+            }
+            if let Some(outside) = outside {
+                msg = format!("{msg}\n{}", outside.done());
             }
             for reason in &done.refused {
                 msg = format!("{msg}\n{reason}");
@@ -297,9 +314,36 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             // The designations as they are; no `before` for the end.
             run_named(session, plugins, "move_terminal", move_args(json!({ "strip": strip, "terminal": terminal }), before)).map(|_| None)
         }
-        Step::Sort(strip) => {
+        Step::MoveMarked { strip, ids, to } => {
             terminals(plugins)?;
-            run_named(session, plugins, "set_strip", json!({ "strip": strip, "order": "" })).map(|_| None)
+            run_named(session, plugins, "move_terminals", move_marked_args("strip", &strip, &ids, to)).map(|_| None)
+        }
+        Step::Join { strip, ids, levels, falling } => {
+            terminals(plugins)?;
+            let mut args = json!({ "strip": strip, "ids": ids, "falling": falling });
+            if let Some(n) = levels {
+                args["levels"] = json!(n);
+            }
+            run_named(session, plugins, "join_terminals", args).map(|_| None)
+        }
+        Step::Split { strip, ids } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "split_terminals", json!({ "strip": strip, "ids": ids })).map(|_| None)
+        }
+        Step::Sort { strip, by } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "sort_strip", json!({ "strip": strip, "by": by.key() })).map(|_| None)
+        }
+        Step::Number { strip, args } => {
+            terminals(plugins)?;
+            let out = run_named(session, plugins, "number_terminals", args)?;
+            Ok(Some(tr_fmt!("{}: {} terminals renumbered", strip, out["numbered"].as_array().map_or(0, Vec::len))))
+        }
+        Step::DrawnJumpers { strip, kind } => {
+            terminals(plugins)?;
+            let out = run_named(session, plugins, "jumpers_from_drawing", json!({ "strip": strip, "kind": kind.code() }))?;
+            let made = out["drawn"].as_array().map_or(0, |d| d.iter().filter(|d| d["jumper"] == true).count());
+            Ok(Some(tr_fmt!("{}: {} lines are jumpers now", strip, made)))
         }
         Step::Renumber(strip) => {
             terminals(plugins)?;

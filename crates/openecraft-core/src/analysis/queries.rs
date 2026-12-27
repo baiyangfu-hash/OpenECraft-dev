@@ -520,6 +520,7 @@ impl PanelQueries {
                 .map(|s| {
                     let mut s = s.clone();
                     (s.pos, s.rot, s.mirror, s.size, s.label_place, s.xref_place) = (Default::default(), 0, false, None, None, None);
+                    s.outline.clear();
                     s
                 })
                 .collect();
@@ -614,6 +615,11 @@ impl PanelQueries {
     /// [`crate::revision::pending`] of the project last synced.
     pub fn changes(&self, prj: &Project) -> Vec<PageChanges> {
         crate::revision::marked_index(prj).map(|i| self.changes_since(prj, i)).unwrap_or_default()
+    }
+
+    /// [`crate::revision::pages::drafts`] of the project last synced.
+    pub fn drafts(&self, prj: &Project) -> Vec<u64> {
+        crate::revision::last_released_index(prj).map(|i| crate::revision::pages::among(prj, &self.changes_since(prj, i))).unwrap_or_default()
     }
 
     /// [`crate::revision::pending_since`] revision `i` of the project last synced.

@@ -39,6 +39,28 @@ quita tanto un borrador como una revisión liberada tras preguntar: las páginas
 liberada se pierden, la revisión del proyecto vuelve a la última liberada que queda y los cambios
 se marcan desde ella. Los comandos son `edit_revision` y `delete_revision`.
 
+**Páginas en borrador**: una página cambiada desde la última revisión liberada es un borrador hasta que se completa. *Marca de
+agua en páginas en borrador* del panel *Revisiones* escribe BORRADOR a través de esas páginas, en pantalla y en las
+exportaciones (desactivada por defecto). *Páginas en borrador* las enumera: indique una *Descripción* o un *Motivo del cambio* y
+complete una página o todas. La página guarda entonces el índice de revisión, ambos textos, la fecha y el usuario, una entrada
+por revisión. Una página completada que se vuelve a cambiar es de nuevo un borrador. Un cajetín muestra los datos de la última
+entrada con `{page.revision}`, `{page.revision.description}`, `{page.revision.reason}`, `{page.revision.date}` y
+`{page.revision.user}`, y el índice más alto de todas las páginas con `{revision.highest}`. Las páginas se completan antes de
+enviar la revisión a comprobación, y la liberación no las espera. El contenido de las páginas de informe se deriva del proyecto
+y no se examina. Comandos: `page_revisions` enumera las páginas, `complete_pages` las completa, `set_revision_marking` con
+`drafts` activa o desactiva la marca de agua.
+
+**Páginas eliminadas** del panel *Revisiones* enumera las páginas eliminadas desde la última revisión liberada y las de las
+revisiones anteriores, cada una con el índice de la revisión sin la página. Indique un *Motivo de la eliminación* y guárdelo
+para las páginas sin motivo; una liberación registra también las demás, sin motivo. Una página que ha vuelto ya no se enumera.
+Comandos: `deleted_pages` y `explain_deleted_pages`.
+
+**Fusionar revisiones** hace una sola de revisiones liberadas que se siguen (*Primera revisión*, *Última revisión*, un *Nombre*, por defecto el de la
+última). Guarda el estado de la última; los estados intermedios se pierden, y deshacer los recupera mientras el proyecto está
+abierto. Los cambios desde la revisión anterior siguen siendo comparables. Las descripciones se unen, las entradas de las
+páginas y de las páginas eliminadas pasan a la revisión fusionada, y los puntos de control y las aprobaciones registradas se
+mantienen. Comando: `merge_revisions`.
+
 Un cambio que modificaría páginas liberadas (renombrar un dispositivo o un cable, un
 identificador de la estructura, una celda de una tabla, un símbolo en una página, los códigos
 de letras) no se rechaza sin más: el editor indica qué páginas están liberadas y ofrece iniciar
@@ -56,6 +78,8 @@ Las liberaciones y las aprobaciones de seguridad corresponden a una persona. Un 
 se rechaza cuando un paso completaría una, sea cual sea el comando:
 
 - liberar una revisión, cambiar o eliminar una liberada, las aprobaciones y los aprobadores;
+- completar páginas en borrador, cambiar sus datos de revisión y desactivar la marca de agua de esas páginas;
+- indicar el motivo de las páginas eliminadas y fusionar revisiones;
 - aceptar un mensaje de una comprobación de seguridad (funciones de seguridad, cortocircuito, valores asignados de los
   embarrados y del conjunto);
 - el inspector, quien ensaya, las respuestas OK y No conforme, los límites y la firma del informe de inspección, y
@@ -123,6 +147,12 @@ Un proyecto puede guardar esquemas de comparación propios, elementos de bibliot
 puede contener una norma: `set_comparison_scheme` fija para cada tipo de objeto las claves de
 emparejamiento (formatos, probados en orden) y las propiedades comparadas, o elimina un esquema;
 `list_comparison_schemes` lista los que puede nombrar `scheme`.
+
+En la ventana de comparación, *Emparejar objetos por* elige entre el ID y un esquema de comparación. Con un esquema,
+la ventana indica también cuántos objetos de cada tipo se emparejaron y lista aquellos cuya clave no es única. Entonces
+no se puede adoptar nada, porque eso va por los ID. El esquema se lee del proyecto abierto.
+Una revisión o un punto de control se compara por el ID al elegirlo. Si una comparación termina antes de tiempo, la
+ventana indica que la lista no está completa.
 
 En un proyecto de una carpeta de proyecto, `list_deletions` (línea de comandos, MCP) nombra, según
 el historial de la carpeta, quién eliminó los objetos que una revisión o un punto de control aún
@@ -200,7 +230,12 @@ que se fusione la rama; ambos rechazan cualquier otro cambio e indican el motivo
 - **Las listas junto a las páginas** marcan lo mismo con 🔒 y el motivo: un dispositivo, un cable o una fila de *Editar en tabla* de
   los que algo está retenido, con los comandos y celdas que se rechazarían desactivados, y en una rama o con derechos sobre una
   sección, los artículos del proyecto y el diseño del armario en su conjunto. *Rellenar* y *Reemplazar* en la tabla y un
-  reemplazo de símbolos en todo el proyecto omiten lo retenido y dicen antes cuántos y por qué.
+  reemplazo de símbolos en todo el proyecto omiten lo retenido y dicen antes cuántos y por qué;
+  lo mismo un archivo CSV o Excel leído en una tabla, *Copiar en el proyecto y editar las N colocaciones* y una actualización de
+  cajas de macro.
+- **Regletas de bornes, Conectores, PLC y No colocados** desactivan, con el motivo, lo que se rechazaría: los puentes y ajustes de
+  una regleta, un borne o un pin que no se puede mover, una tarjeta, su byte inicial y sus puntos. Los potenciales, el hardware
+  PLC y los símbolos del proyecto son de solo lectura en su conjunto en una rama y con derechos sobre una sección.
 - **Los cambios del proyecto desde entonces** llegan a la rama con *Tomar los cambios del proyecto*: lo de fuera de la sección se toma
   tal como está, lo de dentro se fusiona. La rama conserva sus objetos y los que creó. Lo que el proyecto añadió entretanto a la
   sección queda de solo lectura en la rama, porque el proyecto no lo retiene, y los objetos nuevos siguen el filtro tal como lo

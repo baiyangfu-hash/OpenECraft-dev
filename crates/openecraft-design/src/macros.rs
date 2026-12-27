@@ -8,7 +8,7 @@ use crate::ops::ClipExt;
 use openecraft_i18n::tr_fmt;
 use crate::model::macro_class::{Binding, Children, Combination, Parameter};
 use crate::model::*;
-use crate::ops::{self, Clip};
+use crate::ops::{self, Clip, PasteTags};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -123,14 +123,22 @@ fn native_items(prims: &mut Vec<crate::symbols::Prim>) -> (Vec<Shape>, Vec<TextI
         id += 1;
         id
     };
+    let typed = |mut shape: Shape, dash: crate::symbols::Dash| {
+        shape.dashed = !dash.is_solid();
+        // Dashed is the flag alone, as for a shape drawn on a page.
+        if shape.dashed && dash != crate::symbols::Dash::Dashed {
+            shape.line_type = dash.name().into();
+        }
+        shape
+    };
     *prims = prims.iter().flat_map(Prim::one_coloured).collect();
     prims.retain(|prim| {
         match prim {
-            Prim::Line { a, b, dashed, color, width } => shapes.push(Shape { id: next(), kind: ShapeKind::Line, a: *a, b: *b, dashed: *dashed, color: *color, width: *width, ..Default::default() }),
-            Prim::Poly { pts, closed, fill, color, width, dashed, .. } => shapes.push(poly(next(), pts, *closed, *fill, *width, *color, *dashed)),
-            Prim::Path { pts, closed, fill, color, width, dashed, .. } => shapes.push(poly(next(), pts, *closed, *fill, *width, *color, *dashed)),
+            Prim::Line { a, b, dashed, color, width } => shapes.push(typed(Shape { id: next(), kind: ShapeKind::Line, a: *a, b: *b, color: *color, width: *width, ..Default::default() }, *dashed)),
+            Prim::Poly { pts, closed, fill, color, width, dashed, .. } => shapes.push(typed(poly(next(), pts, *closed, *fill, *width, *color), *dashed)),
+            Prim::Path { pts, closed, fill, color, width, dashed, .. } => shapes.push(typed(poly(next(), pts, *closed, *fill, *width, *color), *dashed)),
             Prim::Circle { c, r, fill, color, width, dashed, .. } => {
-                shapes.push(Shape { id: next(), kind: ShapeKind::Circle, a: *c, b: *c + crate::geom::p(*r, 0.0), fill: *fill, color: *color, width: *width, dashed: *dashed, ..Default::default() })
+                shapes.push(typed(Shape { id: next(), kind: ShapeKind::Circle, a: *c, b: *c + crate::geom::p(*r, 0.0), fill: *fill, color: *color, width: *width, ..Default::default() }, *dashed))
             }
             Prim::Text { pos, text, size, anchor, angle, color, width_factor } => {
                 // Upside-down text is turned half a turn and anchored on the other side,
@@ -156,13 +164,13 @@ fn native_items(prims: &mut Vec<crate::symbols::Prim>) -> (Vec<Shape>, Vec<TextI
     (shapes, texts)
 }
 
-fn poly(id: u64, pts: &[crate::geom::P], closed: bool, fill: bool, width: f32, color: Option<[u8; 3]>, dashed: bool) -> Shape {
+fn poly(id: u64, pts: &[crate::geom::P], closed: bool, fill: bool, width: f32, color: Option<[u8; 3]>) -> Shape {
     let kind = if closed && fill { ShapeKind::Polygon } else { ShapeKind::Polyline };
     let mut pts = pts.to_vec();
     if closed && !fill {
         pts.extend(pts.first().copied());
     }
-    Shape { id, kind, pts, width, color, dashed, fill: closed && fill, ..Default::default() }
+    Shape { id, kind, pts, width, color, fill: closed && fill, ..Default::default() }
 }
 
 fn window(v: &crate::symlib::ema::Variant) -> Macro {
@@ -802,28 +810,37 @@ pub fn capture(prj: &Project, page_i: usize, items: Option<&BTreeSet<u64>>, name
 /// as the macro's own type, becomes an overview page (roadmap 4.2). Returns the index
 /// of the new page; refused for values the macro does not take ([`Macro::placed`]).
 pub fn insert_page(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>) -> Result<usize, String> {
+    insert_page_as(prj, after, m, values, PasteTags::New)
+}
+
+/// [`insert_page`] with the tags of the devices the project has already as `tags` says.
+pub fn insert_page_as(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>, tags: PasteTags) -> Result<usize, String> {
     let after_overview = prj.pages.get(after).is_some_and(|p| p.kind == PageKind::Overview);
-    insert_drawing(prj, after, m, values, after_overview)
+    insert_drawing(prj, after, m, values, after_overview, tags)
 }
 
 /// Adds a page macro as a new last page, for pages that are generated: whatever page is the last
 /// one now, the macro's own type decides the kind of the new one. Returns its index.
 pub fn append_page(prj: &mut Project, m: &Macro, values: &BTreeMap<String, String>) -> Result<usize, String> {
     let last = prj.pages.len().saturating_sub(1);
-    insert_drawing(prj, last, m, values, false)
+    insert_drawing(prj, last, m, values, false, PasteTags::New)
 }
 
 /// [`insert_page`] with the single-line drawing of the macro if it has one and `overview` asks for it.
-fn insert_drawing(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>, overview: bool) -> Result<usize, String> {
+fn insert_drawing(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>, overview: bool, tags: PasteTags) -> Result<usize, String> {
     let single = (overview || m.representation_key() == SINGLE_LINE).then(|| m.as_representation(SINGLE_LINE)).flatten();
     let kind = if single.is_some() { PageKind::Overview } else { PageKind::Schematic };
     let m = single.as_ref().unwrap_or(m);
     let crate::macro_class::Placed { clip, page_description, .. } = m.placed(prj, values)?;
-    Ok(insert_clip_page(prj, after, &clip, &page_description, kind))
+    Ok(clip_page(prj, after, &clip, &page_description, kind, tags))
 }
 
 /// [`insert_page`] with the items `clip` as they are, on a page of the kind `kind`.
 pub fn insert_clip_page(prj: &mut Project, after: usize, clip: &Clip, page_description: &str, kind: PageKind) -> usize {
+    clip_page(prj, after, clip, page_description, kind, PasteTags::New)
+}
+
+fn clip_page(prj: &mut Project, after: usize, clip: &Clip, page_description: &str, kind: PageKind, tags: PasteTags) -> usize {
     let at = (after + 1).min(prj.pages.len());
     let id = prj.new_id();
     let mut page = Page::new(id, &ops::next_page_name(prj, at), page_description, kind);
@@ -832,6 +849,6 @@ pub fn insert_clip_page(prj: &mut Project, after: usize, clip: &Clip, page_descr
     prj.page_number_given(at);
     // Items keep their position on the page.
     let origin = clip.bounds().min;
-    ops::paste(prj, at, clip, origin);
+    ops::paste_as(prj, at, clip, origin, tags);
     at
 }

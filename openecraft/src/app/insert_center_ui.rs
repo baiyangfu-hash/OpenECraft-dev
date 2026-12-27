@@ -37,7 +37,7 @@ impl App {
                 let Some(m) = self.macro_lib.get(n).cloned() else { return };
                 let values = Default::default();
                 let page = self.session.page;
-                match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), BTreeMap::clone(&values))) {
+                match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), BTreeMap::clone(&values), Default::default())) {
                     Err(e) => {
                         self.notify_warning(ctx, e);
                         return;
@@ -47,7 +47,7 @@ impl App {
                     Ok(Done::Page(at)) => self.goto_page(at, 0),
                     Ok(_) if self.place_on_mounting(ctx, &m, &values) => {}
                     Ok(_) => {
-                        if let Err(e) = self.editor.start_macro(&self.session.prj, page, m, "", values) {
+                        if let Err(e) = self.editor.start_macro(&self.session.prj, page, m, "", values, Default::default()) {
                             self.notify_warning(ctx, e);
                             return;
                         }
@@ -90,7 +90,7 @@ impl App {
                     return;
                 }
             }
-            match self.editor.start_macro(&self.session.prj, self.session.page, m, "", Default::default()) {
+            match self.editor.start_macro(&self.session.prj, self.session.page, m, "", Default::default(), Default::default()) {
                 Ok(()) => self.set_tool(Tool::Insert),
                 Err(e) => self.notify_warning(ctx, e),
             }

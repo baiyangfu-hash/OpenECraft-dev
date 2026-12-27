@@ -303,18 +303,18 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   commit of an older folder writes the files. Older builds refuse a folder of layout 29 by its layout; an archive of it
   names its standards in the manifest of the folder too, and the archive version rises to 20, because a build before would read it
   without these items.
+- Twelfth slice (folder layout 30): the comparison schemes (`Project::comparison_schemes`, roadmap 2.25) are the kind
+  `comparison_scheme`, keyed by their names, taken out of the index (`comparison_schemes`). No earlier version knew
+  them: the first save or commit of an older folder only raises its layout, and the mark of the index stays
+  `"library": 2`. Older builds refuse a folder of layout 30 by its layout and an archive of it by the archive version 21.
 - Symbols of the other standards (folder layout 30, plan 3.6 PR 8): files `library/<standard>/symbol/<stem>.json`. A build
   before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
   the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
   save or commit of an older folder only raises its layout.
-- Twelfth slice (folder layout 31): the comparison schemes (`Project::comparison_schemes`, roadmap 2.25) are the kind
-  `comparison_scheme`, keyed by their names, taken out of the index (`comparison_schemes`). No earlier version knew
-  them: the first save or commit of an older folder only raises its layout, and the mark of the index stays
-  `"library": 2`. Older builds refuse a folder of layout 31 by its layout and an archive of it by the archive version 22.
-- Thirteenth slice (folder layout 32): the label schemes of the mounting layout pages (`Project::panel_label_schemes`,
+- Thirteenth slice (folder layout 31): the label schemes of the mounting layout pages (`Project::panel_label_schemes`,
   roadmap F16.9) are the kind `panel_label_scheme`, keyed by their names, taken out of the index (`panel_label_schemes`).
   No earlier version knew them: the first save or commit of an older folder only raises its layout. Older builds refuse a
-  folder of layout 32 by its layout and an archive of it by the archive version 23.
+  folder of layout 31 by its layout and an archive of it by the archive version 22.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own
@@ -906,12 +906,21 @@ whose use the project records (`JUDGED`); items used by hand (`BY_HAND`: page te
 view definitions, report forms, import schemes, export profiles) and those in place of a built-in one stay and are named.
 What a revision shows stays and is listed, and the items of the other standards are not touched. Not built yet: the
 filter by structure and the planning data of compress, synchronising (3.4), the
-journal fold and the history entry (3.26); the editor's window offers all four.
+journal fold and the history entry (3.26); the editor's window offers all five.
 Collected files (#1799): a plain file put into `documents/` would be in no archive or copy, and a save may remove it. So
 the project holds them, `Project::collected_files` (`openecraft_core::collected_files`), written to `documents/` by
 their hash like every embedded document, and a link names one: `document:<name>`, read through that list, also where
 there is no folder. The tool `collect_referenced_files` reads the disk, the command `embed_referenced_files` changes the
-project. The editor does not offer it yet.
+project. In the editor it is *Find linked files* of Project maintenance (#2029): the files are looked for and read in
+jobs beside the window, the list has their size and what is missing, and the ticked ones are taken by the step of the
+same command, one undo step. That step runs in the window without handling the content: the thread of the journal makes
+the line with it into text. Files outside the project folder, on another computer or over 20 MB are not ticked, and at
+most 150 MB are taken at once, as the project keeps its files in memory and a guest or a project server gets them in one
+message. A link `document:<name>` opens wherever a web link does (`openecraft_ui::links`, which asks the application for
+the file): as a read-only copy in a new temporary folder for documents and pictures, and saved through the file dialog
+for every other type, since a project may come from somebody else. It needs the right to export. A path is never opened,
+nor is the link of a part of the parts database or a parts server, which was written in another project
+(`links::without_project`).
 
 ## Backups and integrity
 
@@ -925,9 +934,11 @@ for the commits of a project folder; the replay of lines not folded comes with P
 The other ways to write a project:
 
 - **A whole save over a project folder** (a command of the command line on a folder no program hosts, Save as over a
-  folder, reorganize) takes the same step as a commit, under the lease of a share in its fence.
+  folder, reorganize) takes the same step as a commit, under the lease of a share in its fence. A step whose journal
+  cannot be read is refused, not dropped: the folder may hold files of two states.
 - **A new project folder** (also one unpacked from an archive) gets its files one by one; they and their folders are
-  flushed before the manifest is written, which makes it a project: a crash leaves a folder that is no project yet.
+  flushed before the manifest is written, which makes it a project: a crash leaves a folder that is no project yet. A Save as
+  beside the window writes the same way; its manifest gets its name at the end.
 - **A split project** (`.oecp`, also each project of the project server) has a save journal of its own, `.oecp-save`,
   with the same order of flushes and the hashes of the files (`storage/folder`). Once the journal is on the disk the save
   counts: when another program holds a file, the next save or open finishes it, and the project server confirms it. When
@@ -1002,7 +1013,12 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   files it changes to `<folder>.damaged-<date>.bak` beside the folder, then writes the repaired ones and the record as one
   step of the save journal `store::fold`, and opens the project. Refused: no backup, a damaged one, one of another project
   ID or of another file layout that cannot be converted, a folder a running program has open. Limits: a folder still in an
-  older file layout gets the state of the backup without the later changes; the editor does not offer the repair yet.
+  older file layout gets the state of the backup without the later changes. The editor offers the repair when a folder
+  does not open (`app/repair_ui.rs`): it plans in a job, lists the files with what becomes of each, the notes and where the
+  copies go, and applies only when agreed; a folder another program has open is named as such and planned again on demand.
+  The copy of the last session, detached from the folder that did not open, is written into the folder again after a repair
+  that brought everything back, as at every start; otherwise, or when it had no unsaved changes and was edited since (it may be
+  older than the folder), it stays open and the repaired project opens in a window of its own.
 - **Pull requests of a project repository:** built (3.17b, second half; not yet tried in a run on GitHub):
   `setup_git --workflow` writes the template
   `crates/openecraft-git/templates/project-check.yml` as a GitHub workflow, which runs `check_files`, `check` and `changed_pages` on the
@@ -1519,6 +1535,19 @@ it runs at once on the calling thread; the command line and the servers do not u
   them. The project does not move while an edit is open, requests of other programs are answered or git changes the
   folder of before. A failure is told and changes nothing. No other window opens the new folder meanwhile
   (`Session::saving_to`), and Save waits for the move. A project without a folder gets its first one the same way.
+- **A step on a branch** (`Session::flush_branch`, `session/branches.rs`) writes the operations file of the branch, whole, as a job
+  started as soon as the step is committed: one write at a time, and the next one is of the newest state, so the steps
+  made meanwhile are one write. Leaving, updating and merging the branch, another project and closing wait for the newest
+  state (`Session::finish_branch`), without a limit, as for every fold: a share that stops answering during the write holds
+  the window that long. A failure is told once for the state it is of; the branch stays unsaved and is
+  written with the next step or when it is left (`Session::close_branch`: one more try,
+  unless the user discarded the changes in the question about them). What the disk holds after a failure is not known: a
+  share may have done the write and lost the answer, which the next write finds (`Stored::write`); changes discarded after such a write stay in the file. A branch has no journal: a crash loses the steps whose write is not
+  over, as it loses the lines of the journal that are not flushed yet, for at most the write under way and the one after
+  it. The file before stays whole until then: each file is written beside its place, flushed and renamed over
+  (`fsys::write_durable`), and an update, which gives the branch another start, writes the files of the new start under
+  names of their own and the IDs, which name the start, last. The tests of `branches/tests.rs` end the program at every
+  change of both writes: the next open has the branch before or after.
 - **The state of the app** (eframe, every 30 seconds) waits for no fold where the journal has every change the files lack
   (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes,
   so that the next start reads the folder and replays the journal. Changes without a line (a restored project, a line the
@@ -1536,15 +1565,14 @@ it runs at once on the calling thread; the command line and the servers do not u
 
 What still runs on the window's thread:
 
-- the copy of the project at the start of a fold, a Save or a Save as. Its pages are shared with the project since the
-  numbers below were taken, so it copies what is beside the pages (the devices and the libraries);
+- the copy of the project at the start of a fold, a Save or a Save as, under 1 ms at 5,000 pages: it shares the pages, the
+  device tables and the enclosures with the project. An edit after it copies the shared parts it changes (not measured);
 - a Save the job cannot do: with an edit still open (a value being typed, a drag), while the session follows a host as
   its guest, and after a job that failed or found files another program changed;
 - a Save as the job does not do: as a single file or a split project, over a project that is there already (its files are
   compared and may need an answer), of a branch, as a guest, with an edit open, and while the files of the folder of
   before wait for a merge or for another program's changes;
 - the copy of the project the autosave takes when the state of the app is stored;
-- the operations file of a branch, written whole after every step on the branch;
 - the flush of the journal for every transaction while other programs follow this window as its guests, who are told of
   a transaction only once it is on the disk (3 to 7 ms on a local disk).
 
@@ -1558,8 +1586,19 @@ so the order of magnitude only). The parts of a fold are those of `cargo bench -
 | 2,000 | 0.25 ms | 7.4 ms | 1,024 ms (624 + 374 + 27) | 1.6 s | 3.8 s | 40 to 45 ms |
 | 5,000 | | | | | | 207 to 219 ms |
 
-At 5,000 pages the copy alone is longer than a frame by far: pages shared between copies would make it small. A Save
-takes the same one copy; its fold and its comparison of every file are written by the job (not measured apart).
+The copy was longer than a frame by far at 5,000 pages then; pages, device tables and enclosures shared between copies
+made it small. A Save takes the same one copy; its fold and its comparison of every file are written by the job.
+
+Measured again on 2026-12-27 with `journal 500 2000 5000`, three times, on a desktop with nothing else building (Core Ultra
+9 285HX, 24 threads, 64 GB, NVMe SSD, Windows 11, release build). The median of the three, with the lowest and the highest,
+and the limit (`LIMITS` of the benchmark: the median plus half, rounded; for the copy 1 ms). The benchmark ends with exit
+code 1 over a limit; CI does not run it, and another machine may need more:
+
+| Pages | Copy of the project | Fold, one symbol | Save of the whole project | Save as a new folder |
+| --- | --- | --- | --- | --- |
+| 500 | 0.04 ms, limit 1 ms | 65 ms (49 to 78), limit 100 ms | 538 ms (531 to 547), limit 810 ms | 1.29 s (1.12 to 1.30), limit 1.9 s |
+| 2,000 | 0.10 ms (0.09 to 0.11), limit 1 ms | 194 ms (192 to 218), limit 290 ms | 1.99 s (1.99 to 2.03), limit 3 s | 5.96 s (5.78 to 6.02), limit 8.9 s |
+| 5,000 | 0.23 ms (0.22 to 0.25), limit 1 ms | 564 ms (470 to 633), limit 850 ms | 4.71 s (4.58 to 5.15), limit 7.1 s | 15.8 s (15.4 to 15.9), limit 24 s |
 
 ### The results cache (roadmap 2.11)
 

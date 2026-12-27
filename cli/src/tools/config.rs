@@ -2,6 +2,7 @@
 //! macros) and generating pages from them.
 
 use super::{common, edit_copy, optional, param, Args, Kind, Tool};
+use openecraft_api::params::optional_values;
 use crate::session::Session;
 use openecraft_core::config::{self};
 use openecraft_core::preplanning;
@@ -120,6 +121,7 @@ pub static TOOLS: &[Tool] = &[
             optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
             optional("x", Kind::Num, tr_const!("X position in mm (window macros)")),
             optional("y", Kind::Num, tr_const!("Y position in mm, downwards (window macros)")),
+            optional_values("tags", tr_const!("Devices the project has already: new (default; the macro brings devices with tags of their own), keep (its functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open); on pages of the schematic"), &openecraft_core::ops::PasteTags::KEYS),
         ],
         needs_project: true,
         run: insert_library_macro,
@@ -210,8 +212,16 @@ fn update_macro_boxes(s: &mut Session, a: &Args) -> Result<Value, String> {
     if let Some(name) = name.filter(|n| lib.get(n).is_none()) {
         return Err(tr_fmt!("No macro named {}", name));
     }
-    let r = edit_copy(s, "update_macro_boxes", |prj| Ok(openecraft_core::macro_boxes::update_macro(prj, &lib, name)))?;
-    Ok(json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing, "refused": r.refused, "pages": r.pages }))
+    let (r, left) = edit_copy(s, "update_macro_boxes", |prj| {
+        let limits = openecraft_core::collab::held::read_only(prj);
+        let (kept, left) = openecraft_core::collab::kept_boxes(prj, &lib, name, &[&limits]);
+        Ok((openecraft_core::macro_boxes::update_except(prj, &lib, name, &kept), left))
+    })?;
+    let mut told = json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing, "refused": r.refused, "pages": r.pages, "kept_by_working_sections": r.held });
+    if let Some((_, why)) = left {
+        told["kept_because"] = why.into();
+    }
+    Ok(told)
 }
 
 fn read_library(path: &str) -> Result<MacroLibrary, String> {

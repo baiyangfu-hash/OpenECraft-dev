@@ -78,22 +78,25 @@ impl App {
                 self.check_asked(ui.ctx(), out);
             }
             LeftTab::Unplaced => {
-                let out = self.unplaced_pane.ui(ui, &self.session, &self.parts_db);
+                let out = self.unplaced_pane.ui(ui, &self.session, &self.parts_db, &sections);
                 self.places_action(&ui.ctx().clone(), out);
             }
             LeftTab::Plc => {
-                let out = self.plc_pane.ui(ui, &self.session);
+                let out = self.plc_pane.ui(ui, &self.session, &sections);
                 self.places_action(&ui.ctx().clone(), out);
             }
             LeftTab::Strips => {
                 let can_add = self.cmd_enabled(Cmd::NewTerminalStrip);
-                let out = self.strips_pane.ui(ui, &self.session, can_add);
+                let out = self.strips_pane.ui(ui, &self.session, can_add, &sections);
                 self.places_action(&ui.ctx().clone(), out.places);
                 if out.new_strip {
                     self.run(&ui.ctx().clone(), Cmd::NewTerminalStrip);
                 }
                 if let Some(tag) = out.spare {
                     self.add_spare_terminal(&ui.ctx().clone(), &tag);
+                }
+                if let Some(tag) = out.generate {
+                    self.eng.generate = Some(openecraft_panes::app::terminal_gen_ui::GenerateUi::new(&tag));
                 }
             }
         }

@@ -212,7 +212,6 @@ Buried	地中埋設
 Bus address	バスアドレス
 Bus connection to {}: the station does not exist	{} へのバス接続: ステーションが存在しません
 Bus connection {} - {}: cable {} does not exist	バス接続 {} - {}: ケーブル {} が存在しません
-Bus coupler	バスカプラー
 Busbar machine	ブスバー加工機
 Busbar system	ブスバーシステム
 Buzzer	ブザー
@@ -223,7 +222,6 @@ By device tag	機器タグ順
 By position (top left first)	位置順 (左上から)
 By wire number	電線番号順
 CH (Switzerland)	CH (スイス)
-CPU	CPU
 Cable connection diagram	ケーブル接続図
 Cable definition on page {} refers to the unknown cable {}	ページ {} のケーブル定義が不明なケーブル {} を参照しています
 Cable definition {} on page {} crosses no wire	ページ {} のケーブル定義 {} がどの電線とも交差していません
@@ -1038,7 +1036,6 @@ Larger than 20 MB	20 MB を超えています
 Last column of the page	ページの最後の列
 Last edited by	最終編集者
 Last inspection	前回の点検
-Last revision	最終リビジョン
 Latching	保持形
 Latitude is within ±90° and longitude within ±180°	緯度は ±90°、経度は ±180° の範囲です
 Lead time (days)	リードタイム (日)
@@ -1190,7 +1187,6 @@ Minimum height of the texts on the pages	ページのテキストの最小の高
 Minimum operating temperature	最低動作温度
 Minute	分
 Mirror contacts	ミラー接点
-Mirrored	反転
 Mission time	ミッションタイム
 Moisture	湿度
 Moment of inertia	慣性モーメント
@@ -1640,7 +1636,6 @@ Power module	電源モジュール
 Power per area (W/m²)	面積あたりの電力 (W/m²)
 Power supplies, transformers	電源装置、変圧器
 Power supplies, transformers and batteries	電源装置、変圧器、バッテリー
-Power supply	電源供給
 Power supply AC/DC	電源 AC/DC
 Power supply and transformers	電源と変圧器
 Power supply load budget	電源装置の負荷バジェット
@@ -2714,6 +2709,7 @@ yellow	黄
 {} (rear)	{} (後ろ)
 {} (routed)	{} (配線ルート)
 {} (set on another wire of this connection)	{} (この接続の別の電線で設定)
+{} (the files as they were: {})	{} (元のファイル: {})
 {} (unused)	{} (未使用)
 {} ({}) is not connected to the equipotential bonding	{} ({}) は等電位ボンディングに接続されていません
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} と {} はどちらも端子台、プラグまたは PLC カードのため、結合できません

@@ -124,6 +124,7 @@ Ammeter, reactive current	Amperímetro, corrente reativa
 Ampere	Ampère
 Ampere-hour meter	Medidor de ampère-hora
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Um ID do cliente {}, que não tem o arquivo {} ({} IDs deste cliente nos arquivos)
+An accessory list needs a name	Uma lista de acessórios precisa de um nome
 An address expected instead of {}	Um endereço é esperado em vez de {}
 An enclosure or panel item shows a tag other than the name of its device	Um gabinete ou item do painel mostra um identificador diferente do nome do seu dispositivo
 An escape route has at least two points	Uma rota de fuga tem pelo menos dois pontos
@@ -227,7 +228,6 @@ Buried	Enterrado
 Bus address	Endereço de barramento
 Bus connection to {}: the station does not exist	Conexão de barramento para {}: a estação não existe
 Bus connection {} - {}: cable {} does not exist	Conexão de barramento {} - {}: o cabo {} não existe
-Bus coupler	Acoplador de barramento
 Busbar machine	Máquina de processamento de barramentos
 Busbar ratings	Valores nominais dos barramentos
 Busbar system	Sistema de barramentos
@@ -240,7 +240,6 @@ By device tag	Por identificação do aparelho
 By position (top left first)	Por posição (superior esquerdo primeiro)
 By wire number	Por número do fio
 CH (Switzerland)	CH (Suíça)
-CPU	CPU
 Cable bridge	Ponte de cabos
 Cable connection diagram	Diagrama de conexões de cabos
 Cable definition on page {} refers to the unknown cable {}	A definição de cabo na página {} se refere ao cabo desconhecido {}
@@ -784,6 +783,8 @@ Foot switch NO	Pedal NA
 Foot switch NO (NFPA)	Pedal NA (NFPA)
 Force	Força
 Fork terminal	Terminal garfo
+Form of the report {}: nothing fills in the placeholder {}	Formulário do relatório {}: nada preenche o marcador {}
+Form of the report {}: the report has no column {}	Formulário do relatório {}: o relatório não tem a coluna {}
 Form {}	Forma {}
 Format (placeholders)	Formato (espaços reservados)
 Forms documentation	Documentação de formulários
@@ -1087,7 +1088,6 @@ Larger than 20 MB	Maior que 20 MB
 Last column of the page	Última coluna da página
 Last edited by	Última edição por
 Last inspection	Última inspeção
-Last revision	Última revisão
 Latching	Com retenção
 Latitude is within ±90° and longitude within ±180°	A latitude fica dentro de ±90° e a longitude dentro de ±180°
 Lead time (days)	Prazo de entrega (dias)
@@ -1242,7 +1242,6 @@ Minimum height of the texts on the pages	Altura mínima dos textos nas páginas
 Minimum operating temperature	Temperatura de operação mínima
 Minute	Minuto
 Mirror contacts	Contatos espelho
-Mirrored	Espelhado
 Mission time	Tempo de missão
 Moisture	Umidade
 Moment of inertia	Momento de inércia
@@ -1637,6 +1636,7 @@ Pins	Pinos
 Pipe	Tubulação
 Piston diameter	Diâmetro do pistão
 Piston rod diameter	Diâmetro da haste do pistão
+Placeholders and columns of the forms	Marcadores e colunas dos formulários
 Planned	Planejado
 Plant	Planta
 Plant number	Número da planta
@@ -1648,6 +1648,7 @@ Plate {}	Placa {}
 Plot frame documentation	Documentação de molduras de plotagem
 Plot frame of the page	Moldura de plotagem da página
 Plot frame {} comes from standard {}, further down the list than {}	A moldura de plotagem {} vem da norma {}, mais abaixo na lista que {}
+Plot frame {}: nothing fills in the placeholder {}	Moldura {}: nada preenche o marcador {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Conectores com suas peças: um sensor em M12 e uma válvula em M8, um ventilador e seu termostato em conectores aviação GX16 e GX12, uma campainha em um D-sub 9 e um painel de operação em um cabo flat entre dois soquetes IDC; a janela de conectores mostra a pinagem de cada conector em suas faces de acoplamento com as cores dos fios e condutores.
 Plug data of {} without pins	Dados de plugue de {} sem pinos
 Plug female socket	Soquete fêmea de plugue
@@ -1708,7 +1709,6 @@ Power module	Módulo de alimentação
 Power per area (W/m²)	Potência por área (W/m²)
 Power supplies, transformers	Fontes de alimentação, transformadores
 Power supplies, transformers and batteries	Fontes de alimentação, transformadores e baterias
-Power supply	Alimentação
 Power supply AC/DC	Fonte de alimentação CA/CC
 Power supply and transformers	Alimentação e transformadores
 Power supply load budget	Balanço de carga das fontes de alimentação
@@ -1981,6 +1981,8 @@ Scenario	Cenário
 Scenario step	Passo do cenário
 Schematic (multi-line)	Esquema elétrico (multifilar)
 Schematic A4 portrait	Esquema elétrico A4 retrato
+Scheme {} of the report {}: nothing fills in the placeholder {}	Esquema {} do relatório {}: nada preenche o marcador {}
+Scheme {} of the report {}: the report has no column {}	Esquema {} do relatório {}: o relatório não tem a coluna {}
 Screen fabric, 5 % open	Tecido screen, 5 % aberto
 Second	Segundo
 Second end only	Somente a segunda extremidade
@@ -2122,6 +2124,7 @@ Square metre	Metro quadrado
 Square millimetre	Milímetro quadrado
 Stainless steel	Aço inoxidável
 Stainless steel V4A	Aço inoxidável V4A
+Stamp: nothing fills in the placeholder {}	Carimbo: nada preenche o marcador {}
 Star	Estrela
 Star contactor	Contator de estrela
 Star time	Tempo em estrela
@@ -2279,6 +2282,7 @@ The PLC has no input or output {}	O CLP não tem nenhuma entrada ou saída {}
 The SolidCraft design has no bodies	O projeto do SolidCraft não tem corpos
 The SolidCraft design is damaged	O projeto do SolidCraft está danificado
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	O projeto do SolidCraft foi salvo sem o seu modelo: salve-o no SolidCraft com o cache do modelo
+The accessory list {} is empty	A lista de acessórios {} está vazia
 The answer is OK, Not OK or Not applicable, not {}	A resposta é OK, Não OK ou Não aplicável, não {}
 The archive contains no project	O arquivo compactado não contém nenhum projeto
 The archive has no manifest	O arquivo compactado não tem manifesto
@@ -2500,6 +2504,7 @@ Timer coil, on-delay	Bobina de temporizador, retardo na energização
 Timer relay coil, off-delay	Bobina de relé temporizador, retardo na desenergização
 Timer relay coil, on-delay	Bobina de relé temporizador, retardo na energização
 Title block {} comes from standard {}, further down the list than {}	O selo {} vem da norma {}, mais abaixo na lista que {}
+Title block {}: nothing fills in the placeholder {}	Legenda {}: nada preenche o marcador {}
 Title blocks and report forms	Selos e formulários de relatório
 To order	A pedir
 To the left	Para a esquerda
@@ -2819,6 +2824,7 @@ yellow	amarelo
 {} (rear)	{} (atrás)
 {} (routed)	{} (roteado)
 {} (set on another wire of this connection)	{} (definido em outro fio desta conexão)
+{} (the files as they were: {})	{} (os arquivos como estavam: {})
 {} (unused)	{} (não usado)
 {} ({}) is not connected to the equipotential bonding	{} ({}) não está conectado à equipotencialização
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} e {} são ambos uma régua de bornes, um conector ou um cartão de CLP e não podem ser unidos
@@ -3049,6 +3055,7 @@ yellow	amarelo
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: nenhuma peça de ponte para a ponte {} (dados técnicos Jumper da peça de borne)
 {}: no light	{}: sem luz
 {}: no part assigned	{}: nenhuma peça atribuída
+{}: no report has a scheme {}, so its pages take that of the report block	{}: nenhum relatório tem um esquema {}, por isso suas páginas usam o do bloco de relatório
 {}: no service space of {} mm in front of {} (the door is too close)	{}: não há espaço de serviço de {} mm à frente de {} (a porta está muito próxima)
 {}: none for this cross-section	{}: nenhum para esta seção
 {}: not in the single-line diagram	{}: fora do diagrama unifilar

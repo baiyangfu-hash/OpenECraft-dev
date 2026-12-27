@@ -103,7 +103,7 @@ pub fn applies(d: &PropDef, kind: ObjectClass) -> bool {
 /// the property texts placed on pages; the formats of block properties and report
 /// and view definitions that read it name it anew, as do the free texts of the pages with their translations, the
 /// stamp, the conditions of the project's rules and the property arrangements, title blocks, plot frames, report forms,
-/// page templates, symbols and comparison schemes of the project and of all its standards. Returns the number of values moved.
+/// page templates, comparison schemes and symbols of the project and of all its standards. Returns the number of values moved.
 pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, String> {
     let Some(old) = Schema::of(prj).by_id(id).filter(|d| !d.builtin).map(|d| d.key.clone()) else {
         return Err(tr_fmt!("No user defined property {}", id.0));

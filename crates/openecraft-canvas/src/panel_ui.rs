@@ -31,6 +31,7 @@ use std::sync::Arc;
 use view3d::default_cam;
 
 mod accessory_drop;
+mod constraints_ui;
 mod cross;
 pub(crate) mod faces3d;
 mod gpu3d;
@@ -48,6 +49,7 @@ mod plan;
 mod planes_ui;
 mod routing_ui;
 mod rules_ui;
+mod surfaces_ui;
 mod scene3d;
 pub mod site_plan;
 mod site_tools;
@@ -106,6 +108,8 @@ pub enum Tool {
     FollowRoute,
     /// The route right-clicked lies under the one clicked next in the cable ducts.
     LayUnder,
+    /// A constraint between points of two items (`constraints_ui`): click them one after the other.
+    Constraint,
 }
 
 impl Tool {
@@ -707,6 +711,8 @@ pub struct PanelUi {
     pub frames_open: bool,
     /// Current angle of the swing frames (radians), animated towards `frames_open`.
     frame_angle: f32,
+    /// The exchange of the equipment of two surfaces.
+    exchange: surfaces_ui::Exchange,
     /// The user's settings of the 3D view (stored by the application).
     pub prefs_3d: Prefs3d,
     /// Cable ducts coloured by their fill level.
@@ -716,6 +722,8 @@ pub struct PanelUi {
     /// The next cable duct or routing path clicked becomes a step of a routing rule.
     rule_pick: Option<rules_ui::RulePick>,
     kept: rules_ui::Kept,
+    /// The constraint the tool makes next.
+    pub making: constraints_ui::Making,
     /// Estimated air temperature over the mounting plate.
     pub show_heat: bool,
     /// The 3D view shows the enclosures bayed to the current one as well.
@@ -1041,11 +1049,13 @@ impl Default for PanelUi {
             door_angle: DOOR_OPEN_ANGLE,
             frames_open: false,
             frame_angle: 0.0,
+            exchange: surfaces_ui::Exchange::default(),
             prefs_3d: Prefs3d::default(),
             show_fill: true,
             show_network: false,
             rule_pick: None,
             kept: Default::default(),
+            making: Default::default(),
             show_heat: false,
             show_lineup: true,
             show_site: false,
@@ -1635,6 +1645,9 @@ impl PanelUi {
         if matches!(t, Tool::RouteByHand | Tool::FollowRoute | Tool::LayUnder) {
             return self.hand_allowed();
         }
+        if *t == Tool::Constraint {
+            return true;
+        }
         // Mounting planes divide the inside of a cabinet.
         if matches!(t, Tool::Plane(_)) {
             return !self.in_room;
@@ -1685,6 +1698,7 @@ impl PanelUi {
 
     fn set_tool(&mut self, tool: Tool) {
         self.end_rule_pick();
+        self.forget_first_point();
         self.tool = tool;
         self.start = None;
         self.path_points.clear();
@@ -1785,8 +1799,12 @@ impl PanelUi {
     /// cabinet or room, a device on the floor of a room in the floor plan; in the 3D
     /// view with the camera close to it.
     pub fn focus_device(&mut self, prj: &Project, tag: &str, three_d: bool) -> bool {
-        let Some((ei, it)) = panel::locate(prj, tag) else { return false };
-        let e = &prj.layout.enclosures[ei];
+        panel::locate(prj, tag).is_some_and(|(ei, it)| self.show_item(prj, ei, it.id, three_d))
+    }
+
+    /// [`PanelUi::focus_device`] for the item `id` of the enclosure `ei`; false when it is not there.
+    pub fn show_item(&mut self, prj: &Project, ei: usize, id: u64, three_d: bool) -> bool {
+        let Some((e, it)) = prj.layout.enclosures.get(ei).and_then(|e| Some((e, e.item(id)?))) else { return false };
         if self.enclosure != ei {
             self.cam = None;
         }
@@ -2530,6 +2548,9 @@ impl PanelUi {
             if let Some(ask) = pair.filter(|_| !self.selection.is_empty()) {
                 self.pair_asked(prj, ei, id, ask);
             }
+            if !self.selection.is_empty() {
+                self.constraints_section(ui, prj, ei, Some(id));
+            }
             if let Some(part) = new_part.filter(|_| !self.selection.is_empty()) {
                 parts::ensure_in_project(prj, db, &part);
                 panel::change_profile(prj, ei, id, &part);
@@ -2573,6 +2594,7 @@ impl PanelUi {
         };
         let e = &mut prj.layout.enclosures[ei];
         let size_before = (e.width, e.height, e.depth);
+        let mut exchange_part = false;
         ui.label(RichText::new(tr("Enclosure")).strong());
         egui::Grid::new("penc").num_columns(2).spacing([10.0, 5.0]).show(ui, |ui| {
             ui.label(tr("Location"));
@@ -2615,7 +2637,11 @@ impl PanelUi {
                 ui.end_row();
             }
             ui.label(tr("Part"));
-            ui.label(RichText::new(if e.part.is_empty() { "–" } else { &e.part }).monospace());
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(if e.part.is_empty() { "–" } else { &e.part }).monospace());
+                let hint = tr("Another part with its size, door and mounting plate; everything in the enclosure stays at its place, and what does not fit any more is listed");
+                exchange_part = !e.is_assembly() && ui.button(tr("Exchange…")).on_hover_text(hint).clicked();
+            });
             ui.end_row();
             ui.label(tr("Width × height"));
             let old_width = e.width;
@@ -2708,11 +2734,17 @@ impl PanelUi {
                 }
             });
         });
+        if exchange_part {
+            self.exchange_part_dialog(prj, ei);
+        }
         self.legend_section(ui, prj, ei);
         self.planes_section(ui, prj, ei);
+        self.surfaces_section(ui, prj, ei);
+        self.misfits_list(ui, prj, ei);
         self.lineup_section(ui, prj, ei);
         self.routing_section(ui, prj, an, ei);
         self.rules_section(ui, prj, an, ei);
+        self.constraints_section(ui, prj, ei, None);
         ui.horizontal(|ui| {
             ui.label(tr("Wire reserve per connection"));
             ui.add(egui::DragValue::new(&mut prj.layout.wire_reserve).speed(5.0).range(0.0..=2000.0).clamp_existing_to_range(false).suffix(" mm"));
@@ -3559,7 +3591,7 @@ impl PanelUi {
             if self.view == View::ThreeD || (self.view == View::Front && !matches!(self.face, Face::Wall(_) | Face::Inner(..))) {
                 self.view = View::Plan;
             }
-        } else if matches!(tool, Tool::Plane(_) | Tool::RouteByHand | Tool::FollowRoute | Tool::LayUnder) {
+        } else if matches!(tool, Tool::Plane(_) | Tool::RouteByHand | Tool::FollowRoute | Tool::LayUnder | Tool::Constraint) {
             // A mounting plane is placed in the 3D view or on the face shown, a route is
             // laid by hand there too.
             if self.view != View::ThreeD {
@@ -4784,7 +4816,7 @@ impl PanelUi {
             }
             // Esc closes an open context menu only.
             if esc && !egui::Popup::is_any_open(ui.ctx()) {
-                if self.end_rule_pick() {
+                if self.end_rule_pick() || self.forget_first_point() {
                     // Only the choice ends, the selection stays.
                 } else if self.start.is_some() || !self.path_points.is_empty() {
                     self.start = None;
@@ -4932,7 +4964,7 @@ impl PanelUi {
             }
             Tool::RouteByHand if self.control_points_2d(ui, &resp, prj, ei, rect, an) => {}
             Tool::RouteByHand | Tool::FollowRoute | Tool::LayUnder => self.with_front(prj, ei, rect, |ui, prj, f| ui.hand_2d(&resp, prj, an, f)),
-            Tool::Walls | Tool::InnerWalls => {}
+            Tool::Walls | Tool::InnerWalls | Tool::Constraint => {}
             Tool::Paste => {
                 if let (true, Some(q)) = (resp.clicked_by(PointerButton::Primary), plate) {
                     self.place_clip(prj.write(), db, ei, q);
@@ -5276,6 +5308,7 @@ impl PanelUi {
         // An accessory dragged from the parts management: where it fits.
         let zoom = self.zoom;
         let screen = move |q: P| origin + vec2(mirror.map(|m| m - (q.x + fm.x)).unwrap_or(q.x + fm.x), q.y + fm.y) * zoom;
+        self.constraints_2d(&resp, &painter, prj, ei, &screen);
         self.accessory_drop_2d(ui, &resp, prj, ei, plate, &screen);
         if self.text_mode() {
             self.draw_text_mode(ui, &painter, &pal, prj, ei, rect);

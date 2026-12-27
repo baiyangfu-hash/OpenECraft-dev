@@ -23,6 +23,7 @@ pub use inputs::library_key;
 pub mod ema;
 mod front_view;
 pub mod inputs;
+pub mod variants;
 
 /// The kind of library item of symbols.
 const SYMBOL: &str = "symbol";
@@ -210,8 +211,8 @@ fn hash_stroke(color: Option<[u8; 3]>, width: f32, h: &mut impl Hasher) {
 }
 
 /// What a shape has beyond its first properties, hashed only where it is set, as in [`hash_stroke`].
-fn hash_paint(width: f32, dashed: bool, paint: symbols::Paint, h: &mut impl Hasher) {
-    if width != 0.0 || dashed || !paint.is_plain() {
+fn hash_paint(width: f32, dashed: symbols::Dash, paint: symbols::Paint, h: &mut impl Hasher) {
+    if width != 0.0 || !dashed.is_solid() || !paint.is_plain() {
         ("paint", width.to_bits(), dashed, paint.fill_color, paint.no_stroke).hash(h);
     }
 }
@@ -254,7 +255,7 @@ fn hash_prim(prim: &Prim, h: &mut impl Hasher) {
         Prim::Path {pts,closed,fill,color,width,dashed,paint} => {
             for point in pts {hash_point(*point,h);}
             (closed,fill,color,width.to_bits(),dashed).hash(h);
-            hash_paint(0.0, false, *paint, h);
+            hash_paint(0.0, symbols::Dash::Solid, *paint, h);
         }
         Prim::Text { pos, text, size, anchor, angle, color, width_factor } => {
             color.hash(h);
@@ -707,7 +708,7 @@ fn made_of(defs: &Defs, made: &Made, key: &str) -> Option<SymbolRef> {
 pub struct OtherThanShipped {
     pub key: String,
     pub standard: String,
-    /// Other connection points, by designation or position.
+    /// Other connection points, by designation, position or order: a placed symbol keeps its designations by their order.
     pub points: bool,
     /// Another function ([`Func`]).
     pub function: bool,
@@ -726,7 +727,7 @@ pub fn other_than_shipped(prj: &Project) -> Vec<OtherThanShipped> {
     let plain = Project { standards, ..Default::default() };
     let (table, shipped) = (prj.symbol_table(), plain.symbol_table());
     let point = |d: &SymbolDef, i: usize| d.pins.get(i).map(|p| (p.label.to_string(), (p.pos.x * 100.0).round() as i64, (p.pos.y * 100.0).round() as i64));
-    let points = |d: &SymbolDef| -> BTreeSet<_> { (0..d.pins.len()).filter_map(|i| point(d, i)).collect() };
+    let points = |d: &SymbolDef| -> Vec<_> { (0..d.pins.len()).filter_map(|i| point(d, i)).collect() };
     let joined = |d: &SymbolDef| {
         let bridges: BTreeSet<_> = d.bridges.iter().map(|&(a, b)| (point(d, a), point(d, b))).map(|(a, b)| if a <= b { (a, b) } else { (b, a) }).collect();
         let internal: BTreeSet<_> = (0..d.pins.len()).filter(|&i| d.pins[i].internal).map(|i| point(d, i)).collect();
@@ -749,7 +750,8 @@ pub fn other_than_shipped(prj: &Project) -> Vec<OtherThanShipped> {
 
 /// Refuses a change of the standards from `before` to `after` in which a symbol the project holds for a standard takes
 /// the place of one with other connection points, or gives it back: wires end at the points of a placed symbol, which
-/// have to stay. The points are compared by designation and position; the first symbol is named with those that differ.
+/// have to stay. The points are compared by designation and position, and by their order, by which a placed symbol keeps
+/// its designations; the first symbol is named with those that differ.
 pub fn refuse_other_points(before: &Project, after: &Project) -> Result<(), String> {
     let held = |prj: &Project| -> BTreeSet<String> { prj.standards.libraries.values().flat_map(|l| l.symbol.iter()).map(|u| u.key.clone()).collect() };
     let mut keys = held(before);
@@ -769,6 +771,11 @@ pub fn refuse_other_points(before: &Project, after: &Project) -> Result<(), Stri
         if !gone.is_empty() || !added.is_empty() || old.len() != new.len() {
             let list = |points: Vec<String>| if points.is_empty() { "-".to_string() } else { points.join(", ") };
             return Err(tr_fmt!("The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions", key, list(gone), list(added)));
+        }
+        let moved = old.iter().zip(&new).any(|((l, p), (label, at))| l != label || (p.x - at.x).abs() >= 0.01 || (p.y - at.y).abs() >= 0.01);
+        if moved {
+            let order = |points: &[(String, P)]| points.iter().map(|(label, at)| format!("{label} ({}, {})", at.x, at.y)).collect::<Vec<_>>().join(", ");
+            return Err(tr_fmt!("The symbol {} would have its connection points in another order than the one it replaces: {} instead of {}. Give both the same order", key, order(&new), order(&old)));
         }
     }
     Ok(())
@@ -936,7 +943,7 @@ pub fn problems(u: &UserSymbol) -> Vec<String> {
         if a.pos.x % GRID != 0.0 || a.pos.y % GRID != 0.0 {
             v.push(tr_fmt!("Connection point {} is not on the {} mm grid.", i + 1, GRID));
         }
-        if u.pins[..i].iter().any(|b| b.pos.same(a.pos)) {
+        if u.pins[..i].iter().any(|b| b.pos.same(a.pos) && !variants::apart(a, b)) {
             v.push(tr_fmt!("Connection point {} lies on another one.", i + 1));
         }
     }

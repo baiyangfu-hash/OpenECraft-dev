@@ -176,6 +176,10 @@ pub enum BoxEdit {
     /// The connection points a pin view shows.
     Pins(Vec<String>),
     Resize(R),
+    /// Its texts in the scale of the page.
+    ScaleTexts(bool),
+    /// The tag of the box around it before its own.
+    Nested(bool),
 }
 
 /// A page as the pane drew it: its position and its id. Old files repeat page ids, so an edit
@@ -204,7 +208,7 @@ pub enum Open {
     /// Colour, cross-section, type and class of several wires: only the fields given, the others stay as each wire has them.
     Wires { page: PageRef, wires: Vec<u64>, color: Option<String>, cross_section: Option<String>, wire_type: Option<String>, class: Option<String> },
     /// Values of several connection definition points; the wires of their connections take them.
-    Points { page: PageRef, points: Vec<u64>, change: conndef::Change },
+    Points { page: PageRef, points: Vec<u64>, change: Box<conndef::Change> },
     Wire { page: PageRef, wire: u64, before: Box<WireFields>, after: Box<WireFields> },
     /// The number of a connection: its wires as (page, wire id).
     WireNumber { wires: Vec<(PageRef, u64)>, number: String },
@@ -254,11 +258,15 @@ pub enum Step {
     ApplyDesignations { tag: String },
     /// Runs the command `rename_symbol_device` of the devices plugin.
     RenameDevice { symbol: u64, tag: String },
+    /// Runs the command `adopt_device_tag`.
+    AdoptTag { symbol: u64 },
     /// Runs the command `assign_function_definition` of the properties plugin.
     FunctionDefinition { symbol: u64, key: String },
     /// Sets the value of a property on several objects, on all of them or on none, by the command
     /// `set_properties` of the properties plugin.
     Shared { objects: Vec<String>, key: String, value: String },
+    /// Runs the command `name` of a plugin with `args`, as the PLC tab does with those of the plugin `plc`.
+    Command { name: &'static str, args: serde_json::Value },
     /// A suggestion of the dictionaries chosen under a text field: `text` sets the field, the translations of
     /// `chosen` the project dictionary has not yet go into it.
     Suggestion { text: Open, chosen: openecraft_core::translation::Suggestion },
@@ -420,6 +428,8 @@ impl Open {
                     BoxEdit::Tag(tag) => device_boxes::set_tag(prj, pi, id, &tag),
                     BoxEdit::Pins(pins) => device_boxes::show_pins(prj, pi, id, &pins)?,
                     BoxEdit::Resize(to) => device_boxes::resize(prj, pi, id, to)?,
+                    BoxEdit::ScaleTexts(on) => device_boxes::set_scale_texts(prj, pi, id, on)?,
+                    BoxEdit::Nested(nested) => device_boxes::nest(prj, pi, id, nested)?,
                 }
             }
             Open::PointBox { page, id, device_box } => {
@@ -540,7 +550,9 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, parts_db: &Part
         .map(|()| None),
         Step::SymbolInput { symbol, name, value } => run_named(session, plugins, "set_symbol_inputs", serde_json::json!({ "id": symbol, "values": { name: value } })).map(|_| None),
         Step::RenameDevice { symbol, tag } => run_named(session, plugins, "rename_symbol_device", serde_json::json!({ "id": symbol, "new_tag": tag })).map(|_| None),
+        Step::AdoptTag { symbol } => run_named(session, plugins, "adopt_device_tag", serde_json::json!({ "id": symbol })).map(|_| None),
         Step::FunctionDefinition { symbol, key } => run_named(session, plugins, "assign_function_definition", serde_json::json!({ "id": symbol, "function": key })).map(|_| None),
+        Step::Command { name, args } => run_named(session, plugins, name, args).map(|_| None),
         Step::Suggestion { text, chosen } => edit_copy(session, "take_translation_suggestion", |prj| {
             text.write(prj)?;
             openecraft_core::translation::take(&mut prj.languages, &chosen);

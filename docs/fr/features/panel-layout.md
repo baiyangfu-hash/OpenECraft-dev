@@ -78,6 +78,16 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   et dans la vue 3D, où l'élément sélectionné est glissé sur sa face et où un appareil à
   placer va sur la face cliquée. Les propriétés affichent et modifient *Point d'accroche* et
   *Point de montage* ; choisir un point y déplace l'élément.
+- **Contraintes.** *Dessiner › Contrainte* fixe la position de deux éléments d'une armoire l'un
+  par rapport à l'autre : cliquez un point du premier et un du deuxième, en vue de face ou en vue
+  3D ; les points proches du pointeur sont marqués. Le type se choisit sous *Contraintes* dans
+  les propriétés : points superposés, alignés, distance, décalage, angle, ou un élément qui reste
+  à sa place. Les deux vues dessinent chaque contrainte avec la valeur mesurée : en vert quand
+  elle est respectée, en rouge avec la valeur demandée quand elle ne l'est pas. Les propriétés de
+  l'armoire et d'un élément les énumèrent, changent la valeur et l'axe et les suppriment ; sans
+  *doit être respectée*, une contrainte mesure seulement. Aucun élément ne bouge à cause d'une
+  contrainte, et le contrôle `layout_constraints` signale celle qui n'est pas respectée.
+  Commandes : `add_constraint`, `edit_constraint`, `delete_constraint`, `list_constraints`.
 - Plusieurs appareils en une fois : Ctrl+clic ou Maj+clic les choisit dans la liste, *Placer
   … appareils en rangée* prend tous ceux qu'elle montre (le filtre la réduit). Un clic pose
   le premier et chaque autre à côté du précédent : dans la direction et à la *Distance*
@@ -1443,6 +1453,36 @@ montage ouverts n'en ont pas. Un projet avec des plans de montage est écrit dan
 format de fichier le plus récent, que les versions antérieures ne peuvent pas lire.
 L'exemple *Armoire avec une plaque sur entretoises* montre un relais sur une
 plaque devant la plaque de montage, avec les fils entre les deux niveaux.
+
+## Échanger des surfaces de montage
+
+*Surfaces de montage* dans les propriétés d'une enveloppe énumère les surfaces qui
+portent quelque chose ; un clic en affiche une. *Échanger* permute tout ce qui est sur
+la surface affichée avec tout ce qui est sur l'*Autre surface*, par exemple ce que porte
+la plaque de montage avec ce que porte une plaque sur entretoises ; *Déplacer là-bas*
+l'y emmène et laisse ce que l'autre porte. Les découpes et les barres de cuivre suivent,
+les appareils restent sur leur rail, et chaque élément garde sa distance au coin
+supérieur gauche. C'est une seule étape d'annulation.
+
+Rien n'est refusé par manque de place. Ce qui ne tient pas à sa nouvelle place est
+énuméré avec la raison : hors de la surface, en collision, dans une zone interdite, trop
+près des voisins, ou un accessoire dont l'article n'est pas prévu pour cette surface. Un
+clic sélectionne les éléments, et ce qui a été corrigé quitte la liste. Commande :
+`exchange_mounting_surfaces`.
+
+## Échanger l'article d'une enveloppe
+
+*Échanger…* à côté de l'article dans les propriétés d'une enveloppe ouvre la recherche des
+articles d'enveloppe. L'article choisi donne à l'enveloppe sa taille, son système et sa
+platine de montage, ainsi que son socle, sa charnière et ses vantaux là où il les indique.
+Tout ce qui est dans l'enveloppe reste : chaque élément garde sa distance au coin
+supérieur gauche de sa surface, ou aux bords auxquels il est ancré. C'est une seule étape
+d'annulation, et l'appareil de l'enveloppe reçoit aussi le nouvel article.
+
+Ce qui ne convient plus est énuméré avec la raison, y compris un plan de montage qui
+dépasse et un accessoire prévu pour l'article précédent mais pas pour celui-ci. Ce qui ne
+convenait déjà pas avant l'échange n'y est pas répété. Un article sans largeur, hauteur et
+profondeur est refusé. Commande : `exchange_enclosure_part`.
 
 ## Séparation interne (IEC 61439-2)
 

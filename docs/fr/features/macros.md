@@ -31,7 +31,7 @@ réenregistrée dans la bibliothèque (commande `list_macro_boxes`, outil
 `update_macro_boxes`). Le bouton à côté d'une boîte modifiée met à jour chaque placement
 de cette seule macro ; la commande `update_macro` (JSON de macro ou de bibliothèque,
 `name`) et `update_macro_boxes` avec `name` font de même en une étape d'annulation et
-répondent avec les pages modifiées (`pages`). Chaque placement conserve ses repères et
+répondent avec les pages modifiées (`pages`). Les boîtes qu'une section de travail retient restent inchangées et sont comptées (`kept_by_working_sections`). Chaque placement conserve ses repères et
 les valeurs de ses espaces réservés.
 
 **Le volet Macros** (*Affichage › Panneaux › Données de base › Macros*) contient la
@@ -55,6 +55,13 @@ Une macro de fenêtre reste au curseur après un clic, pour être placée plusie
 macro avec ses propres repères et sa propre étape d'annulation. Tab (*Paramètres › Raccourcis clavier*) passe l'aperçu à la variante
 suivante, dont le nom figure dans l'indication ; les variantes qui n'acceptent pas les valeurs données sont passées. Échap ou
 un clic droit termine et sélectionne la macro placée en dernier.
+
+**Appareils que le projet a déjà** : avec *Nouveaux repères*, les appareils d'une macro reçoivent les prochains repères
+libres ; avec *Garder les repères*, ses fonctions rejoignent l'appareil du même repère, une fonction principale de plus comme
+fonction auxiliaire, et l'appareil garde ses articles et ses données. Les câbles reçoivent dans les deux cas leurs propres
+repères. Le choix se trouve à côté de *➕ Insérer* dans le volet Macros, revient aux nouveaux repères avec une autre macro et
+vaut pour les macros de fenêtre et de page sur les folios de schéma ; le centre d'insertion donne toujours de nouveaux
+repères. Commandes : `insert_macro` et `insert_library_macro` avec `tags` (`new` ou `keep`).
 
 **Macros 3D** de l'implantation : un ensemble inséré à partir d'une macro 3D la retient.
 Enregistrer de nouveau une macro 3D sous son nom (*Enregistrer comme macro 3D…*) ou une *Synchroniser la bibliothèque* qui la modifie

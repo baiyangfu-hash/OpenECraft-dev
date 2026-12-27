@@ -1,24 +1,12 @@
-#![allow(unused_imports)]
-use openecraft_core::netlist::queries::*;
 // uses of the parents
 use openecraft_core::netlist::*;
-use openecraft_core::netlist::paths::LocalRoutes;
 use openecraft_core::netlist::queries::NetQueries;
-use openecraft_core::netlist::landing::landings;
 use openecraft_core::geom::P;
-use openecraft_core::device_boxes;
 use openecraft_core::model::{Page, PageKind, Project, SymbolInst};
-use openecraft_core::symbols::{Func, SymbolDef};
-use std::collections::{HashMap, HashSet};
-use std::hash::Hash;
-use std::sync::Arc;
+use openecraft_core::symbols::Func;
+use std::collections::HashSet;
 // uses of the module
-use openecraft_core::netlist::*;
-
 use openecraft_core::changes::ChangeSet;
-
-use openecraft_query::{Db, Durability, Error, Query};
-
 use openecraft_core::geom::p;
 
 /// What the queries give for `prj`.
@@ -507,9 +495,16 @@ fn a_jumper_on_an_upper_level_of_a_block_joins_as_in_a_whole_build() {
     prj.pages[last].symbols[0].label = "B".into();
     assert_same(&prj, &mut q, "the bottom terminal renamed");
     assert_eq!(q.scanned(), 4, "its page and the page standing on its block, not every page");
-    prj.pages[last].symbols.clear();
+    // Kept on no page (roadmap F08.10) it still names the block, and no longer once it is deleted.
+    let bottom = prj.pages[last].symbols.remove(0);
+    let id = bottom.id;
+    prj.keep_unplaced(bottom, 0);
+    assert_same(&prj, &mut q, "the bottom terminal on no page");
+    let (nl, _, _) = queried(&mut q, &prj);
+    assert_eq!(node(&prj, &nl, "1+"), node(&prj, &nl, "PE"), "the jumper joins 1+ and PE without 1 on a page");
+    prj.take_unplaced(id);
     assert_same(&prj, &mut q, "the bottom terminal deleted");
-    assert_eq!(q.scanned(), 4, "its page and the page standing on its block, not every page");
+    assert_eq!(q.scanned(), 2, "the page standing on its block, not every page");
     assert_eq!(q.entries(), fresh_entries(&prj));
 }
 

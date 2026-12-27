@@ -33,7 +33,7 @@ Bibliothek zurückgespeichert (Befehl `list_macro_boxes`, Werkzeug `update_macro
 Die Schaltfläche neben einem geänderten Kasten aktualisiert jede Platzierung nur dieses
 Makros; der Befehl `update_macro` (Makro- oder Bibliotheks-JSON, `name`) und
 `update_macro_boxes` mit `name` tun dasselbe als ein Rückgängig-Schritt und antworten mit
-den geänderten Seiten (`pages`). Jede Platzierung behält ihre Betriebsmittelkennzeichen und
+den geänderten Seiten (`pages`). Kästen, die ein Arbeitsabschnitt behält, bleiben, wie sie sind, und werden gezählt (`kept_by_working_sections`). Jede Platzierung behält ihre Betriebsmittelkennzeichen und
 Platzhalterwerte.
 
 **Das Fenster Makros** (*Ansicht › Fenster › Stammdaten › Makros*) enthält die
@@ -56,6 +56,13 @@ Ein Fenstermakro bleibt nach einem Klick am Cursor, sodass es mehrmals platziert
 Makrokasten mit eigenen Betriebsmittelkennzeichen und einem eigenen Rückgängig-Schritt. Tab (*Einstellungen ›
 Tastenkürzel*) wechselt die Vorschau zur nächsten Variante, deren Name im Hinweis steht; Varianten, die die angegebenen Werte
 nicht annehmen, werden übergangen. Esc oder ein Rechtsklick beendet und wählt das zuletzt platzierte Makro aus.
+
+**Betriebsmittel, die das Projekt schon hat**: Mit *Neue Kennzeichen* erhalten die Betriebsmittel eines Makros die nächsten
+freien Kennzeichen; mit *Kennzeichen behalten* kommen seine Funktionen zum Betriebsmittel mit demselben Kennzeichen, eine
+weitere Hauptfunktion als Hilfsfunktion, und das Betriebsmittel behält seine Artikel und Daten. Kabel erhalten in beiden
+Fällen eigene Kennzeichen. Die Auswahl steht neben *➕ Einfügen* im Bereich Makros, kehrt mit einem anderen Makro zu neuen
+Kennzeichen zurück und gilt für Fenster- und Seitenmakros auf Schaltplanseiten; das Einfügezentrum vergibt immer neue
+Kennzeichen. Befehle: `insert_macro` und `insert_library_macro` mit `tags` (`new` oder `keep`).
 
 **3D-Makros** des Aufbauplans: eine aus einem 3D-Makro eingefügte Baugruppe merkt sich
 das Makro. Wird ein 3D-Makro unter seinem Namen erneut gespeichert (*Als 3D-Makro

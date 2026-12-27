@@ -40,6 +40,7 @@ pub mod scripts;
 pub mod bill_numbers;
 pub mod graphics;
 pub mod potentials;
+pub mod cable_ends;
 pub mod cable_selection;
 pub mod checks;
 pub mod mounting;
@@ -196,7 +197,11 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// Functions can be kept unplaced ([`Project::unplaced_functions`], roadmap F04.12), which the builds before would drop on
 /// a save.
 /// A definition point can set the wire type, the part and the length of its connection ([`ConnDef`], roadmap F06.6),
-/// which the builds before would drop on a save.
+/// which the builds before would drop on a save, as they would the wire type and the part of a potential, a connection
+/// class and the project default ([`potentials::WireDefaults`], roadmap F06.4), that the default passes on
+/// through the potentials, and the potential a name is a signal of ([`potentials::PotentialDef::signal_of`],
+/// roadmap F06.12). A potential and a definition point also name the layer their connections are drawn as
+/// (roadmap F06.6).
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -1276,6 +1281,9 @@ pub struct Page {
     /// check "Lines left by a move" lists those whose connection point is still open.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub moved_lines: Vec<MovedLine>,
+    /// The revisions the page was completed for, the latest last (roadmap F19.3).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub revision_data: Vec<revision::PageRevision>,
     /// The items of the page that belong to inactive options (roadmap 2.23): the lists above hold
     /// only what is in effect, so that no reader takes these by mistake
     /// ([`Page::switched_off_items`]).
@@ -1806,6 +1814,7 @@ impl Page {
             structure_boxes: Vec::new(),
             regions: Vec::new(),
             moved_lines: Vec::new(),
+            revision_data: Vec::new(),
             switched_off: Vec::new(),
             extra: Default::default(),
             disk: None,
@@ -1966,6 +1975,10 @@ pub struct SymbolInst {
     /// `set_main_function`).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub auxiliary: bool,
+    /// The tag was adopted from the neighbour in the search direction (roadmap F04.4) and is
+    /// derived again when the symbol is moved; a tag set by hand ([`SymbolInst::set_tag`]) is its own.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub adopted: bool,
     /// Function, terminal and PLC connection point property values.
     #[serde(skip_serializing_if = "properties::SymbolValues::is_empty")]
     pub values: properties::SymbolValues,
@@ -1976,6 +1989,14 @@ pub struct SymbolInst {
     /// +x / +y before the rotation (see [`crate::device_boxes`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<P>,
+    /// Corners of a device box that is no rectangle, from `pos` before the rotation; `size` is
+    /// then the extent of them, for versions that know rectangles only. Empty: a rectangle.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub outline: Vec<P>,
+    /// Device box: on a schematic page its texts are drawn in the scale of the page
+    /// ([`Page::scale`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub scale_texts: bool,
     /// Connection point designation placed by hand (symbols with one connection point,
     /// such as device connection points); None: beside the connection point.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2034,6 +2055,7 @@ impl SymbolInst {
     /// every commit runs) looks the tag up: a tag that exists joins that device.
     pub fn set_tag(&mut self, tag: impl Into<String>) {
         self.tag = tag.into();
+        self.adopted = false;
         self.device = Default::default();
         self.cable_ref = Default::default();
     }
@@ -2059,9 +2081,26 @@ impl SymbolInst {
     /// else the symbol's.
     pub fn local_bounds(&self, def: &crate::symbols::SymbolDef) -> crate::geom::R {
         match self.size {
+            Some(_) if self.outline.len() >= 3 => {
+                let mut r = crate::geom::R::nothing();
+                self.outline.iter().for_each(|q| r.extend(*q));
+                r
+            }
             Some(sz) => crate::geom::R::from_points(p(0.0, 0.0), sz),
             None => def.bounds,
         }
+    }
+
+    /// The corners on the page of a device box that is no rectangle (a device box is not
+    /// mirrored).
+    pub fn page_outline(&self) -> Option<Vec<P>> {
+        (self.size.is_some() && self.outline.len() >= 3).then(|| self.outline.iter().map(|q| self.pos + q.transform(self.rot, false)).collect())
+    }
+
+    /// How much larger the texts of the symbol are drawn on `page`: those of a device box set
+    /// to it follow the scale of a schematic page (1 : 2 draws them half as large).
+    pub fn text_factor(&self, page: &Page) -> f32 {
+        if self.scale_texts && page.kind == PageKind::Schematic { 1.0 / crate::graphics::page_scale(page) } else { 1.0 }
     }
 
     /// Area of the symbol graphics on the page (a device box is not mirrored).
@@ -2197,9 +2236,12 @@ impl Default for SymbolInst {
             function_def: String::new(),
             function: 0,
             auxiliary: false,
+            adopted: false,
             values: Default::default(),
             plc_bindings: BTreeMap::new(),
             size: None,
+            outline: Vec::new(),
+            scale_texts: false,
             pin_label: None,
             pin_ends: BTreeMap::new(),
             box_role: DeviceBoxRole::Device,
@@ -2693,6 +2735,9 @@ pub struct Cable {
     /// Its part is chosen by hand only: the automatic selection leaves it alone.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub manual_part: bool,
+    /// Source and target are the other way round than the rules say ([`WireSettings::cable_ends`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub exchange_ends: bool,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -3328,6 +3373,10 @@ pub struct WireSettings {
     /// The preselection list of the automatic cable selection.
     #[serde(skip_serializing_if = "cable_selection::CableSelection::is_default")]
     pub cables: cable_selection::CableSelection,
+    /// Which end of a cable is its source: the first rule that tells its ends apart decides,
+    /// without one the source of its first connection.
+    #[serde(skip_serializing_if = "cable_ends::EndRules::is_empty")]
+    pub cable_ends: cable_ends::EndRules,
 }
 
 /// How the source of a connection is chosen.
@@ -3946,6 +3995,9 @@ pub struct ConnDef {
     /// Length of the connection set by hand in metres (0: not set).
     #[serde(skip_serializing_if = "is_zero")]
     pub length: f32,
+    /// Layer whose colour, line type and line weight the connection is drawn with.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub layer: String,
     /// Cable and core of the wire it sits on.
     #[serde(skip_serializing_if = "String::is_empty", serialize_with = "device_ref::pair::first", deserialize_with = "device_ref::pair::read_first")]
     pub cable: String,
@@ -4421,9 +4473,9 @@ impl Project {
     }
 
     /// The pages to look at for the symbols of the device `only`, of every device without one
-    /// ([`crate::properties::device_pages`]).
-    pub(crate) fn device_pages(&self, only: Option<&str>) -> Vec<usize> {
-        crate::properties::device_pages(self, only)
+    /// ([`crate::properties::device_pages`]); the pages `on`, when given.
+    pub(crate) fn device_pages(&self, only: Option<&str>, on: Option<&[usize]>) -> Vec<usize> {
+        on.map_or_else(|| crate::properties::device_pages(self, only), <[usize]>::to_vec)
     }
 
     /// A new id of this working copy's client. The counter of client 0 starts at 1 (id 0

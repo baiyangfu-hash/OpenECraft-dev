@@ -2,6 +2,7 @@
 //! entries. The derived data they read is [`openecraft_core::analysis::Analysis`], the project
 //! checks are in [`crate::checks`].
 
+use openecraft_core::cable_ends::connections_of;
 use openecraft_core::production::SheetExt;
 use openecraft_core::manufacturing::bars::CopperBarExt;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -648,7 +649,7 @@ fn toc(prj: &Project) -> Table {
     cols.extend([(tr_const!("Description"), 4.0), (tr_const!("Type"), 2.0), (tr_const!("Devices"), 1.0)]);
     let mut t = Table::with_widths(&cols);
     for (i, pg) in prj.pages.iter().enumerate() {
-        let mut row = vec![pg.name.clone()];
+        let mut row = vec![prj.printed_page_name(i, &pg.name)];
         row.extend(levels.iter().map(|l| l.of(pg)));
         row.extend([pg.description.clone(), pg.kind.label(), pg.symbols.len().to_string()]);
         t.push(row, Some((i, 0)));
@@ -1290,21 +1291,6 @@ pub(crate) fn device_of(prj: &Project, pin: PinRef) -> String {
     prj.pages[pin.page].symbols[pin.sym].tag.clone()
 }
 
-/// Connections of a cable, oriented alike: the end at the device where the first
-/// connection starts comes first.
-pub(crate) fn cable_connections<'a>(prj: &Project, conns: impl IntoIterator<Item = &'a Connection>, cable: &str) -> Vec<Connection> {
-    let mut v: Vec<Connection> = conns.into_iter().filter(|c| c.cable == cable).cloned().collect();
-    if let Some(first) = v.first() {
-        let (from, to) = (device_of(prj, first.a), device_of(prj, first.b));
-        for c in &mut v {
-            if device_of(prj, c.b) == from || device_of(prj, c.a) == to {
-                std::mem::swap(&mut c.a, &mut c.b);
-            }
-        }
-    }
-    v
-}
-
 pub(crate) fn sorted_cables(prj: &Project) -> Vec<&Cable> {
     let mut v: Vec<&Cable> = prj.cables.iter().collect();
     v.sort_by(|a, b| natural_cmp(&a.tag, &b.tag));
@@ -1324,7 +1310,7 @@ fn cable_overview(prj: &Project, conns: &[Connection]) -> Table {
         (tr_const!("Description"), 2.0),
     ]);
     for cable in sorted_cables(prj) {
-        let used = cable_connections(prj, conns, &cable.tag);
+        let used = connections_of(prj, conns, &cable.tag);
         let ends = |f: fn(&Connection) -> PinRef| {
             let mut v: Vec<String> = used.iter().map(|c| device_of(prj, f(c))).collect();
             v.sort_by(|a, b| natural_cmp(a, b));
@@ -1372,7 +1358,7 @@ fn cable_diagram(prj: &Project, conns: &[Connection]) -> Table {
         ("Cross-section", 0.9),
     ]);
     for cable in sorted_cables(prj) {
-        let used = cable_connections(prj, conns, &cable.tag);
+        let used = connections_of(prj, conns, &cable.tag);
         let mut cores = cable.core_list();
         // Cores in use that the cable does not list (shown by the project check).
         for c in &used {
@@ -1484,7 +1470,7 @@ fn potential_list(prj: &Project, nl: &Netlist) -> Table {
     for net in nets {
         let (pins, pages) = potential_cells(prj, net);
         let name = potential_name(prj, net);
-        let def = prj.potential(&name).cloned().unwrap_or_default();
+        let def = prj.potential(&name).map(std::borrow::Cow::into_owned).unwrap_or_default();
         let kind = if prj.potential(&name).is_some() { def.kind.title().to_string() } else { String::new() };
         t.push(vec![name, kind, def.voltage, def.color, def.cross_section, pins, pages], net_place(prj, net));
     }
@@ -1517,7 +1503,7 @@ pub(crate) fn potential_cells(prj: &Project, net: &Net) -> (String, String) {
     pins.sort_by(|a, b| natural_cmp(a, b));
     pins.dedup();
     let pages: BTreeSet<usize> = net.pins.iter().map(|p| p.page).chain(net.wires.iter().map(|w| w.0)).collect();
-    let pages: Vec<String> = pages.iter().map(|&p| prj.pages[p].name.clone()).collect();
+    let pages: Vec<String> = pages.iter().map(|&p| prj.printed_page_name(p, &prj.pages[p].name)).collect();
     (pins.join(", "), pages.join(", "))
 }
 

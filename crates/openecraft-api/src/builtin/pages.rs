@@ -127,6 +127,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_subpages,
     },
     CtxSpec {
+        name: "set_page_name_length",
+        help: tr_const!("Sets how many characters page names have at least in reports, cross references and title blocks, with zeros in front (3: page 7 is printed 007, 3.a stays); the pages keep their names"),
+        params: &[param("length", Kind::Int, tr_const!("0 (as they are, the default) to 9"))],
+        run: set_page_name_length,
+    },
+    CtxSpec {
         name: "add_subpage",
         help: tr_const!("Adds a schematic sub-page after a page and its sub-pages (3.a after 3), in the structure of the page"),
         params: &[PAGE],
@@ -369,6 +375,14 @@ fn set_subpages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let renamed = subpages::set_style(prj, style)?;
         Ok(json!({ "style": style.key(), "renamed": renamed }))
+    })
+}
+
+fn set_page_name_length(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let length = a.value("length").and_then(Value::as_u64).filter(|n| *n <= 9).ok_or_else(|| crate::coded(crate::ErrorKind::OutOfRange, tr("The length is 0 to 9 characters").into()))?;
+    ctx.edit(|prj| {
+        prj.structures.page_name_length = length as u8;
+        Ok(json!({ "length": length }))
     })
 }
 

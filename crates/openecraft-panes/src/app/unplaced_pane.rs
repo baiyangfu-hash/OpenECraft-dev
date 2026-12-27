@@ -7,13 +7,16 @@
 
 use super::plc_pane::{by_tag, PlacesOut};
 use super::pane_views::{self, PaneViews};
+use super::remote_ui::kept;
 use super::*;
 use crate::editor::PlacePayload;
 use openecraft_api::Plugins;
+use openecraft_core::collab::ReadOnly;
 use openecraft_core::forms::{ReportRoot, ViewDef};
 use openecraft_core::parts::PartsDb;
 use openecraft_core::unplaced::Unplaced;
 use openecraft_view::{UnplacedKind, ViewParams};
+use std::sync::Arc;
 
 /// The shipped view: what the pane shows until another is chosen, and the insert center always.
 pub const VIEW: &str = "unplaced";
@@ -116,8 +119,9 @@ impl UnplacedPane {
             .map(|(title, kind)| (title, by_tag(Self::of(rows, kind), |u| &u.tag)))
     }
 
-    /// The groups with their entries: each is dragged into the page or placed by a click.
-    pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, db: &PartsDb) -> PlacesOut {
+    /// The groups with their entries: each is dragged into the page or placed by a click, unless `sections` (what working
+    /// sections keep off the project) place nothing of its device.
+    pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, db: &PartsDb, sections: &[Arc<ReadOnly>]) -> PlacesOut {
         let mut out = PlacesOut::default();
         self.show(ui.ctx(), session, db);
         ui.weak(tr("Drag an entry into the page, or click it and then click into the page."));
@@ -134,10 +138,16 @@ impl UnplacedPane {
                         openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(tr_fmt!("{} ({})", title, count)).strong()).default_open(true), title, |ui| {
                             for (tag, items) in &devices {
                                 openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(format!("{tag}  ({})", items.len())).monospace()), (title, tag), |ui| {
-                                    if items.len() > 1 && !tag.is_empty() && ui.small_button(tr("Place all in sequence")).on_hover_text(tr("Each click into the page places the next one; Esc ends it")).clicked() {
+                                    let shut = kept(sections, |l| l.symbols(tag));
+                                    let off = |u: &Unplaced| shut.or_else(|| kept(sections, ReadOnly::unplaced).filter(|_| payload(u).stored != 0));
+                                    if !items.iter().any(|u| off(u).is_some()) && items.len() > 1 && !tag.is_empty() && ui.small_button(tr("Place all in sequence")).on_hover_text(tr("Each click into the page places the next one; Esc ends it")).clicked() {
                                         out.place_all = items.iter().map(|u| payload(u)).collect();
                                     }
                                     for u in items {
+                                        if let Some(why) = off(u) {
+                                            ui.weak(format!("🔒 {}", u.title)).on_hover_text(why);
+                                            continue;
+                                        }
                                         let payload = payload(u);
                                         let r = drag_source(ui, ui.make_persistent_id(("unplaced", &u.tag, &u.title, u.id)), payload.clone(), |ui| ui.link(&u.title).on_hover_text(tr("Click, or drag it into the page")));
                                         if r.clicked() {

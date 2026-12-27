@@ -124,6 +124,7 @@ Ammeter, reactive current	Stroommeter, blindstroom
 Ampere	Ampère
 Ampere-hour meter	Ampère-uurmeter
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Een ID van client {}, die geen bestand {} heeft ({} ID's van deze client in de bestanden)
+An accessory list needs a name	Een accessoirelijst heeft een naam nodig
 An address expected instead of {}	In plaats van {} wordt een adres verwacht
 An enclosure or panel item shows a tag other than the name of its device	Een behuizing of element toont een andere aanduiding dan de naam van zijn apparaat
 An escape route has at least two points	Een vluchtroute heeft minstens twee punten
@@ -227,7 +228,6 @@ Buried	Ondergronds
 Bus address	Busadres
 Bus connection to {}: the station does not exist	Busverbinding met {}: het station bestaat niet
 Bus connection {} - {}: cable {} does not exist	Busverbinding {} - {}: kabel {} bestaat niet
-Bus coupler	Buskoppelaar
 Busbar machine	Railbewerkingsmachine
 Busbar ratings	Nominale waarden van de rails
 Busbar system	Stroomrailsysteem
@@ -240,7 +240,6 @@ By device tag	Op apparaatcodering
 By position (top left first)	Per positie (linksboven eerst)
 By wire number	Per draadnummer
 CH (Switzerland)	CH (Zwitserland)
-CPU	CPU
 Cable bridge	Kabelbrug
 Cable connection diagram	Kabelaansluitschema
 Cable definition on page {} refers to the unknown cable {}	Kabeldefinitie op pagina {} verwijst naar de onbekende kabel {}
@@ -784,6 +783,8 @@ Foot switch NO	Voetschakelaar maakcontact
 Foot switch NO (NFPA)	Voetschakelaar maakcontact (NFPA)
 Force	Kracht
 Fork terminal	Vorkkabelschoen
+Form of the report {}: nothing fills in the placeholder {}	Formulier van het rapport {}: niets vult de plaatsaanduiding {}
+Form of the report {}: the report has no column {}	Formulier van het rapport {}: het rapport heeft geen kolom {}
 Form {}	Vorm {}
 Format (placeholders)	Indeling (tijdelijke aanduidingen)
 Forms documentation	Documentatie formulieren
@@ -1087,7 +1088,6 @@ Larger than 20 MB	Groter dan 20 MB
 Last column of the page	Laatste kolom van de pagina
 Last edited by	Laatst bewerkt door
 Last inspection	Laatste keuring
-Last revision	Laatste revisie
 Latching	Vergrendelend
 Latitude is within ±90° and longitude within ±180°	De breedtegraad ligt binnen ±90° en de lengtegraad binnen ±180°
 Lead time (days)	Levertijd (dagen)
@@ -1241,7 +1241,6 @@ Minimum height of the texts on the pages	Minimale hoogte van de teksten op de pa
 Minimum operating temperature	Minimale bedrijfstemperatuur
 Minute	Minuut
 Mirror contacts	Spiegelcontacten
-Mirrored	Gespiegeld
 Mission time	Gebruiksduur
 Moisture	Vochtigheid
 Moment of inertia	Traagheidsmoment
@@ -1638,6 +1637,7 @@ Pins	Pinnen
 Pipe	Pijpleiding
 Piston diameter	Zuigerdiameter
 Piston rod diameter	Zuigerstangdiameter
+Placeholders and columns of the forms	Plaatsaanduidingen en kolommen van de formulieren
 Planned	Gepland
 Plant	Installatie
 Plant number	Installatienummer
@@ -1649,6 +1649,7 @@ Plate {}	Plaat {}
 Plot frame documentation	Documentatie plotkaders
 Plot frame of the page	Plotkader van de pagina
 Plot frame {} comes from standard {}, further down the list than {}	Plotkader {} komt uit norm {}, verder omlaag in de lijst dan {}
+Plot frame {}: nothing fills in the placeholder {}	Tekenkader {}: niets vult de plaatsaanduiding {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Connectoren met hun artikelen: een sensor op M12 en een ventiel op M8, een ventilator en zijn thermostaat op GX16- en GX12-luchtvaartconnectoren, een zoemer op een D-sub 9 en een bedienpaneel op een lintkabel tussen twee IDC-connectoren; het connectorvenster toont de pinbezetting van elke connector op de steekzijden met de kleuren van draden en aders.
 Plug data of {} without pins	Stekkergegevens van {} zonder pinnen
 Plug female socket	Stekkerbus
@@ -1709,7 +1710,6 @@ Power module	Voedingsmodule
 Power per area (W/m²)	Vermogen per oppervlak (W/m²)
 Power supplies, transformers	Voedingen, transformatoren
 Power supplies, transformers and batteries	Voedingen, transformatoren en batterijen
-Power supply	Voeding
 Power supply AC/DC	Voeding AC/DC
 Power supply and transformers	Voeding en transformatoren
 Power supply load budget	Belastingsbudget van de voedingen
@@ -1982,6 +1982,8 @@ Scenario	Scenario
 Scenario step	Stap van het scenario
 Schematic (multi-line)	Schema (meerlijnig)
 Schematic A4 portrait	Schema A4 staand
+Scheme {} of the report {}: nothing fills in the placeholder {}	Schema {} van het rapport {}: niets vult de plaatsaanduiding {}
+Scheme {} of the report {}: the report has no column {}	Schema {} van het rapport {}: het rapport heeft geen kolom {}
 Screen fabric, 5 % open	Screendoek, 5 % open
 Second	Seconde
 Second end only	Alleen tweede uiteinde
@@ -2123,6 +2125,7 @@ Square metre	Vierkante meter
 Square millimetre	Vierkante millimeter
 Stainless steel	Roestvrij staal
 Stainless steel V4A	Roestvast staal V4A
+Stamp: nothing fills in the placeholder {}	Stempel: niets vult de plaatsaanduiding {}
 Star	Ster
 Star contactor	Stermagneetschakelaar
 Star time	Stertijd
@@ -2280,6 +2283,7 @@ The PLC has no input or output {}	De PLC heeft geen ingang of uitgang {}
 The SolidCraft design has no bodies	Het SolidCraft-ontwerp bevat geen lichamen
 The SolidCraft design is damaged	Het SolidCraft-ontwerp is beschadigd
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Het SolidCraft-ontwerp is zonder zijn model opgeslagen: sla het in SolidCraft op met de modelcache
+The accessory list {} is empty	De accessoirelijst {} is leeg
 The answer is OK, Not OK or Not applicable, not {}	Het antwoord is OK, Niet OK of Niet van toepassing, niet {}
 The archive contains no project	Het archief bevat geen project
 The archive has no manifest	Het archief heeft geen manifest
@@ -2501,6 +2505,7 @@ Timer coil, on-delay	Tijdrelaisspoel, opkomvertraagd
 Timer relay coil, off-delay	Spoel tijdrelais, afvalvertraagd
 Timer relay coil, on-delay	Spoel tijdrelais, opkomvertraagd
 Title block {} comes from standard {}, further down the list than {}	Titelblok {} komt uit norm {}, verder omlaag in de lijst dan {}
+Title block {}: nothing fills in the placeholder {}	Titelblok {}: niets vult de plaatsaanduiding {}
 Title blocks and report forms	Titelblokken en rapportformulieren
 To order	Te bestellen
 To the left	Naar links
@@ -2820,6 +2825,7 @@ yellow	geel
 {} (rear)	{} (achter)
 {} (routed)	{} (gerouteerd)
 {} (set on another wire of this connection)	{} (ingesteld op een andere draad van deze verbinding)
+{} (the files as they were: {})	{} (de bestanden zoals ze waren: {})
 {} (unused)	{} (ongebruikt)
 {} ({}) is not connected to the equipotential bonding	{} ({}) is niet aangesloten op de potentiaalvereffening
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} en {} zijn beide een klemmenstrook, stekker of PLC-kaart en kunnen niet worden samengevoegd
@@ -3050,6 +3056,7 @@ yellow	geel
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: geen brugartikel voor brug {} (technische gegevens Jumper van het klemartikel)
 {}: no light	{}: geen licht
 {}: no part assigned	{}: geen artikel toegewezen
+{}: no report has a scheme {}, so its pages take that of the report block	{}: geen rapport heeft een schema {}, dus de pagina's nemen dat van het rapportblok
 {}: no service space of {} mm in front of {} (the door is too close)	{}: geen serviceruimte van {} mm voor {} (de deur is te dichtbij)
 {}: none for this cross-section	{}: geen voor deze doorsnede
 {}: not in the single-line diagram	{}: niet in het eenlijnschema

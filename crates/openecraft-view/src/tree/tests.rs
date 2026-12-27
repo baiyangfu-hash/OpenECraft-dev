@@ -649,3 +649,22 @@ fn unplaced_connections_are_listed_too() {
     let u = units.iter().find(|u| u.plan != 0).unwrap();
     assert_eq!((u.id(), u.number.as_str(), u.source.as_str(), u.target.as_str()), (999_999, "U1", tags[0].as_str(), tags[1].as_str()));
 }
+
+/// F09.10: the cables stand in the structure of their tags, each once.
+#[test]
+fn cables_are_grouped_by_the_structure_of_their_tags() {
+    let mut prj = sample::demo_project();
+    prj.cables = ["=A1+L1-W1", "=A1+L2-W2", "-W3"].map(|tag| openecraft_core::model::Cable { tag: tag.into(), ..Default::default() }).to_vec();
+    let def = view("cables_by_structure");
+    let found = rows(&prj, &Index::build(&prj), &def).unwrap();
+    let root = tree(&prj, &def, &found, &ViewParams::default()).unwrap();
+    assert_eq!(root.count, 3);
+    fn walk(n: &TreeNode, out: &mut Vec<(String, usize)>) {
+        out.extend(n.rows.iter().map(|&i| (n.key.clone(), i)));
+        n.children.iter().for_each(|c| walk(c, out));
+    }
+    let mut at = Vec::new();
+    walk(&root, &mut at);
+    at.sort_by_key(|a| a.1);
+    assert_eq!(at, [("1:=A1+L1".to_string(), 0), ("1:=A1+L2".to_string(), 1), ("1:".to_string(), 2)]);
+}

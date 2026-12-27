@@ -55,6 +55,7 @@ pub enum Cmd {
     Copy,
     Paste,
     PasteKeepTags,
+    PasteNumberLater,
     MultipleCopy,
     CopyToProject,
     NewSchematicPage,
@@ -112,6 +113,7 @@ pub enum Cmd {
     InterruptionPoint,
     PotentialPoint,
     DeviceBoxTool,
+    DeviceBoxOutlineTool,
     DeviceConnectionTool,
     InsertMacro,
     SaveSelectionAsMacro,
@@ -165,6 +167,7 @@ pub enum Cmd {
     ShowInLayout,
     ShowIn3d,
     ShowInSchematic,
+    GoTo,
     CrossSelect,
     // View
     FitPage,
@@ -263,6 +266,7 @@ pub enum Cmd {
     ReportsPane,
     BillOfMaterials,
     TablesPane,
+    ObjectTable,
     FindPane,
     CableEditor,
     Potentials,
@@ -367,6 +371,7 @@ pub enum Cmd {
     LayoutReservation,
     LayoutRouteByHand,
     LayoutFollowRoute,
+    LayoutConstraint,
     LayoutSlantRoute,
     LayoutRouteAutomatically,
     LayoutAccessory,
@@ -526,6 +531,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::CutSection
             | Cmd::Paste
             | Cmd::PasteKeepTags
+            | Cmd::PasteNumberLater
             | Cmd::ReplaceSymbol
             | Cmd::CopySymbolToProject
             | Cmd::Delete
@@ -558,6 +564,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::InterruptionPoint
             | Cmd::PotentialPoint
             | Cmd::DeviceBoxTool
+            | Cmd::DeviceBoxOutlineTool
             | Cmd::DeviceConnectionTool
             | Cmd::LineTool
             | Cmd::RectTool
@@ -730,6 +737,8 @@ pub static ALL: &[Def] = &[
     d(C::PasteKeepTags, "paste_keep_tags", tr_const!("Paste and keep tags"), I::Paste)
         .keys("Shift+V")
         .tip(tr_const!("The pasted functions keep their device tags: they join the device of the same tag instead of becoming a new one")),
+    d(C::PasteNumberLater, "paste_number_later", tr_const!("Paste to number later"), I::Paste)
+        .tip(tr_const!("The pasted devices get tags with a question mark (-K1?); the device numbering gives them their numbers")),
     d(C::MultipleCopy, "multiple_copy", tr_const!("Multiple copy…"), I::MultiCopy),
     d(C::CopyToProject, "copy_to_project", tr_const!("Copy to project"), I::Copy).menu()
         .tip(tr_const!("Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)")),
@@ -813,6 +822,8 @@ pub static ALL: &[Def] = &[
     d(C::PotentialPoint, "potential_point", tr_const!("Potential"), I::Potential),
     d(C::DeviceBoxTool, "device_box", tr_const!("Device box"), I::DeviceBox)
         .tip(tr_const!("Device box: draw a box of any size as a device (power supply, measuring instrument, control module)")),
+    d(C::DeviceBoxOutlineTool, "device_box_outline", tr_const!("Device box with corners"), I::DeviceBox)
+        .tip(tr_const!("Device box with corners: draw a device box with an outline of any shape, corner by corner")),
     d(C::DeviceConnectionTool, "device_connection_point", tr_const!("Device connection point"), I::DeviceConnection)
         .tip(tr_const!("Device connection point: placed on a device box it is a connection of its device, numbered on")),
     d(C::InsertMacro, "insert_macro", tr_const!("Macro…"), I::Macro),
@@ -882,6 +893,7 @@ pub static ALL: &[Def] = &[
     d(C::NumberCables, "number_cables", tr_const!("Number cables…"), I::Numbering),
     d(C::RenameCable, "rename_cable", tr_const!("Rename cable…"), I::CableDef),
     d(C::PartSelection, "part_selection", tr_const!("Part selection…"), I::Parts),
+    d(C::GoTo, "go_to", tr_const!("Go to"), I::CrossRef).menu().tip(tr_const!("Every place of the selected device: its functions on the pages, its items in the panel layout")),
     d(C::ShowInLayout, "show_in_layout", tr_const!("Show in panel layout"), I::Enclosure).tip(tr_const!("The selected device in the layout of its cabinet or room")),
     d(C::ShowIn3d, "show_in_3d", tr_const!("Show in 3D view"), I::Cube).keys("Ctrl+Shift+D").tip(tr_const!("The selected device in the 3D view of its cabinet or room, seen from close by")),
     d(C::ShowInSchematic, "show_in_schematic", tr_const!("Show in schematic"), I::Symbol)
@@ -1040,6 +1052,9 @@ pub static ALL: &[Def] = &[
     d(C::TablesPane, "edit_in_table", tr_const!("Edit in table"), I::Table)
         .tool(ToolPane::Tables)
         .tip(tr_const!("Devices, connections and terminals: filter, fill, find and replace, CSV")),
+    d(C::ObjectTable, "object_table", tr_const!("Table of objects"), I::Table)
+        .tool(ToolPane::ObjectTable)
+        .tip(tr_const!("Functions, devices and cables of several selections in one table, with the properties you pick as columns")),
     d(C::FindPane, "find_results", tr_const!("Find results"), I::Find).tool(ToolPane::Find),
     d(C::CableEditor, "cables", tr_const!("Cables"), I::Cable).tool(ToolPane::Cables),
     d(C::Potentials, "potentials", tr_const!("Potentials"), I::Potential).tool(ToolPane::Potentials),
@@ -1234,6 +1249,9 @@ pub static ALL: &[Def] = &[
     d(C::LayoutRouteByHand, "layout_route_by_hand", tr_const!("Route by hand"), I::RouteByHand)
         .toggle()
         .tip(tr_const!("Lay a wire, cable, hose or pipe by hand: select it (or click it first), then click the surfaces it passes, one after the other. From one control point to the next it runs with two bends at most, keeping its bend radius and clear of everything")),
+    d(C::LayoutConstraint, "layout_constraint", tr_const!("Constraint"), I::Dimension)
+        .toggle()
+        .tip(tr_const!("Relate two items: click a point of each, in the front view or the 3D view. The relation is measured, drawn and checked; no item moves by it. Its kind is chosen under Constraints in the properties")),
     d(C::LayoutFollowRoute, "layout_follow_route", tr_const!("Follow a route"), I::FollowRoute)
         .toggle()
         .tip(tr_const!("Lay a wire, cable, hose or pipe beside another one: select it (or click it first), then click the one it follows. It goes along when that one changes")),
@@ -1468,6 +1486,7 @@ pub fn acts_in_layout_view(cmd: Cmd) -> bool {
             | C::LayoutReservation
             | C::LayoutRouteByHand
             | C::LayoutFollowRoute
+            | C::LayoutConstraint
             | C::LayoutSlantRoute
             | C::LayoutRouteAutomatically
             | C::LayoutFloorPlan

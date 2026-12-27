@@ -1288,7 +1288,7 @@ fn imported_symbols_are_scaled_with_their_wires_and_keep_their_texts() {
     let mut s = new_session();
     s.project_mut().unwrap().symbols.push(UserSymbol {
         key: "user:big".into(),
-        prims: vec![Prim::Line { a: p(0., -16.), b: p(0., 16.), dashed: false, color: None, width: 0.0 }, Prim::Text { pos: p(4., 0.), text: "BIG".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 }],
+        prims: vec![Prim::Line { a: p(0., -16.), b: p(0., 16.), dashed: Default::default(), color: None, width: 0.0 }, Prim::Text { pos: p(4., 0.), text: "BIG".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 }],
         pins: vec![UserPin { pos: p(0., -16.), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0., 16.), label: "2".into(), internal: false, ..Default::default() }],
         ..Default::default()
     });
@@ -1585,6 +1585,42 @@ fn macros_are_made_and_inserted_with_variants_pages_and_macro_boxes() {
     assert_eq!(prj.pages.len(), pages + 1);
     let new = prj.pages.iter().find(|p| json!(p.name) == inserted["page"]).unwrap();
     assert_eq!((&new.description, new.symbols.len()), (&page.description, page.symbols.len()));
+}
+
+#[test]
+fn insert_macro_gives_new_tags_or_keeps_them_and_joins_the_devices() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].clone();
+    let motor = page.symbols.iter().find(|x| x.tag == "-M1").unwrap().clone();
+    let window = run(&mut s, "make_macro", json!({"page": page.name, "ids": [motor.id], "name": "Motor"})).unwrap()["macro"].to_string();
+    let whole = run(&mut s, "make_macro", json!({"page": page.name, "name": "Feeder"})).unwrap()["macro"].to_string();
+    let device = |s: &Session| s.project().unwrap().devices.get("-M1").cloned();
+    let before = device(&s);
+    let place = |s: &mut Session, more: Value| {
+        let mut request = json!({"page": page.name, "macro": window, "x": 300, "y": 200});
+        request.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        let ids = run(s, "insert_macro", request).unwrap()["ids"].clone();
+        let placed = s.project().unwrap().pages[1].symbols.iter().find(|x| ids.as_array().unwrap().contains(&json!(x.id))).unwrap().clone();
+        (placed.tag, placed.auxiliary)
+    };
+    let (tag, auxiliary) = place(&mut s, json!({}));
+    assert!(tag != "-M1" && !auxiliary, "{tag}: a device of its own");
+    assert_ne!(place(&mut s, json!({"tags": "new"})).0, "-M1");
+    assert_eq!(place(&mut s, json!({"tags": "keep"})), ("-M1".to_string(), true), "a further function of the motor");
+    assert_eq!(device(&s), before, "the motor keeps its data");
+
+    let tags = |p: &Page| p.symbols.iter().map(|x| x.tag.clone()).filter(|t| t.starts_with("-K") || t.starts_with("-M")).collect::<BTreeSet<_>>();
+    for (mode, kept) in [("new", false), ("keep", true)] {
+        let inserted = run(&mut s, "insert_macro", json!({"page": page.name, "macro": whole, "tags": mode})).unwrap();
+        let new = s.project().unwrap().pages.iter().find(|p| json!(p.name) == inserted["page"]).unwrap().clone();
+        assert_eq!(tags(&new) == tags(&page), kept, "{mode}: {:?}", tags(&new));
+    }
+
+    let before = s.project().unwrap().clone();
+    let e = run(&mut s, "insert_macro", json!({"segment": "Plant", "macro": window, "tags": "keep"})).unwrap_err();
+    assert_eq!(e, tr("Device tags are kept on pages of the schematic only"));
+    assert!(run(&mut s, "insert_macro", json!({"page": page.name, "macro": window, "tags": "other"})).is_err());
+    assert_eq!(*s.project().unwrap(), before);
 }
 
 #[test]
@@ -3368,7 +3404,7 @@ fn inputs_of_symbols_are_defined_and_set_by_commands() {
     let mut prj = Project::new_default();
     let page = prj.pages[0].id;
     let pin = |x: f32, label: &str| UserPin { pos: openecraft_core::geom::p(x, -8.0), label: label.into(), ..Default::default() };
-    let line = symbols::Prim::Line { a: openecraft_core::geom::p(0.0, -8.0), b: openecraft_core::geom::p(0.0, 0.0), dashed: false, color: None, width: 0.0 };
+    let line = symbols::Prim::Line { a: openecraft_core::geom::p(0.0, -8.0), b: openecraft_core::geom::p(0.0, 0.0), dashed: Default::default(), color: None, width: 0.0 };
     prj.symbols.push(UserSymbol { key: "user:socket".into(), name: "Socket".into(), letter: "X".into(), func: Func::Main { mirror: false }, prims: vec![line], pins: vec![pin(0.0, "L"), pin(4.0, "D")], ..Default::default() });
     prj.pages[0].symbols.push(SymbolInst { id: 20, sym: "user:socket".into(), tag: "-X1".into(), pos: openecraft_core::geom::p(60.0, 100.0), pins: vec!["L".into(), "D".into()], ..Default::default() });
     prj.fix_next_id();
@@ -3465,6 +3501,36 @@ fn one_macro_holds_four_representation_types_and_each_page_kind_draws_its_own() 
     assert!(run(&mut s, "insert_macro", json!({"segment": "Plant", "macro": plain})).unwrap_err().contains("pre-planning"));
     assert!(run(&mut s, "insert_macro", json!({"page": schematic, "segment": "Plant", "macro": m})).is_err());
     assert!(run(&mut s, "insert_macro", json!({"macro": m})).is_err());
+}
+
+#[test]
+fn copy_symbol_for_all_and_update_macro_leave_out_what_a_working_section_keeps() {
+    use openecraft_core::macros::{self, MacroLibrary};
+    use openecraft_core::{collab::held, forms::{ReportRoot, ViewDef}, model::macro_box::MacroBox};
+    let mut s = crate::builtin::testing::new_session();
+    let prj = s.project_mut().unwrap();
+    *prj = two_coils();
+    let mut second = Page::new(prj.new_id(), "2", "", PageKind::Schematic);
+    second.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: p(60.0, 100.0), tag: "-K2".into(), pins: vec!["A1".into(), "A2".into()], ..Default::default() });
+    prj.pages.push(second);
+    // An outdated box around the first coil of each page.
+    let mut lib = MacroLibrary::default();
+    lib.upsert(macros::from_selection(&prj.pages[0], &[prj.pages[0].symbols[0].id].into(), "Box"));
+    for page in 0..2 {
+        let (id, items) = (prj.new_id(), vec![prj.pages[page].symbols[0].id]);
+        prj.pages[page].macro_boxes.push(MacroBox { id, name: "Box".into(), items, source: 1, ..Default::default() });
+    }
+    prj.forms.view_defs.push(ViewDef { name: "Kept".into(), root: ReportRoot::Page, filter: "page.name = \"2\"".into(), working_section: true, ..Default::default() });
+    prj.sync_device_ids();
+    let limit = held::take(prj, "sub", "Kept").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+    let done = run(&mut s, "update_macro", json!({"macro": lib.to_json(), "name": "Box"})).unwrap();
+    assert_eq!((&done["updated"], &done["kept_by_working_sections"]), (&json!(1), &json!(1)), "{done}");
+    assert!(done["kept_because"].as_str().unwrap().contains("Kept (sub)"), "{done}");
+    let done = run(&mut s, "copy_symbol_for_all", json!({"symbol": "coil", "name": "Mine"})).unwrap();
+    assert_eq!((&done["drawn"], &done["kept_by_working_sections"]), (&json!(2), &json!(1)), "{done}");
+    assert!(done["kept_because"].as_str().unwrap().contains("Kept (sub)"), "{done}");
+    assert_eq!(s.project_mut().unwrap().pages[1].symbols[0].sym, "coil");
 }
 
 #[test]
@@ -3605,6 +3671,34 @@ fn what_is_no_function_of_a_device_is_not_kept_unplaced() {
 }
 
 #[test]
+fn variants_of_a_symbol_are_made_placed_changed_and_removed_by_commands() {
+    use crate::builtin::step_testing::{refused, step};
+    use openecraft_core::geom::p;
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let (plugins, _) = setup();
+    let mut prj = Project::new_default();
+    let pin = |y: f32, label: &str| UserPin { pos: p(0.0, y), label: label.into(), ..Default::default() };
+    let line = symbols::Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false.into(), color: None, width: 0.0 };
+    prj.symbols.push(UserSymbol { key: "user:lamp".into(), name: "Lamp".into(), letter: "P".into(), prims: vec![line], pins: vec![pin(-8.0, "X1"), pin(8.0, "X2")], ..Default::default() });
+    prj.fix_next_id();
+    let page = prj.pages[0].id;
+    let made = step(&plugins, &prj, "make_symbol_variant", json!({"symbol": "user:lamp", "rotation": 90}), true, &[]);
+    let mut s = new_session();
+    *s.project_mut().unwrap() = made.clone();
+    let told = run(&mut s, "make_symbol_variant", json!({"symbol": "user:lamp", "variant": "D", "from": "B", "mirror": true})).unwrap();
+    assert_eq!(told, json!({"symbol": "user:lamp", "variant": "D", "key": "user:lamp?variant=D", "variants": ["A", "B", "D"], "default": "A"}));
+    let placed = step(&plugins, &made, "place_symbol", json!({"page": "1", "symbol": "user:lamp?variant=B", "x": 80, "y": 80, "tag": "-P1"}), true, &[page]);
+    let lamp = placed.pages[0].symbols.last().unwrap();
+    assert_eq!((lamp.sym.as_str(), &lamp.pins[..]), ("user:lamp?variant=B", &["X1".to_string(), "X2".to_string()][..]));
+    let back = step(&plugins, &placed, "set_symbol_inputs", json!({"id": lamp.id, "values": {"variant": "A"}}), true, &[page]);
+    assert_eq!(back.pages[0].symbols.last().unwrap().sym, "user:lamp?variant=A");
+    let removed = step(&plugins, &placed, "remove_symbol_variant", json!({"symbol": "user:lamp", "variant": "B"}), true, &[page]);
+    assert_eq!((removed.pages[0].symbols.last().unwrap().sym.as_str(), &removed.symbols[0]), ("user:lamp", &prj.symbols[0]));
+    assert!(refused(&plugins, &placed, "remove_symbol_variant", json!({"symbol": "user:lamp", "variant": "A"})).contains('A'));
+    assert!(refused(&plugins, &placed, "make_symbol_variant", json!({"symbol": "coil"})).contains("coil"));
+}
+
+#[test]
 fn a_symbol_can_be_placed_without_a_tag() {
     let mut s = new_session();
     let bare = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "cb3", "x": 100, "y": 100, "untagged": true })).unwrap();
@@ -3732,4 +3826,27 @@ fn definition_points_take_wire_type_part_and_length() {
     run(&mut s, "update_connections", json!({ "wires": [wire], "part": "", "length": 0 })).unwrap();
     assert_eq!(values(&mut s), (json!("H07V-K"), json!(""), json!(0.0)));
     assert!(run(&mut s, "update_connections", json!({ "wires": [wire], "length": -1 })).is_err());
+}
+
+#[test]
+fn new_wires_take_a_colour() {
+    let mut s = new_session();
+    run(&mut s, "add_wire", json!({ "page": "1", "points": [[40, 40], [80, 40]], "color": "BU" })).unwrap();
+    run(&mut s, "add_wire", json!({ "page": "1", "points": [[40, 60], [80, 60]] })).unwrap();
+    let colors: Vec<_> = s.project().unwrap().pages[0].wires.iter().map(|w| w.color.clone()).collect();
+    assert_eq!(colors, ["BU", ""]);
+}
+
+#[test]
+fn own_symbols_are_renamed_and_deleted_while_not_placed() {
+    let mut s = new_session();
+    run(&mut s, "merge_symbol_definitions", json!({ "definitions": { "items": [{ "key": "user:a", "name": "Pump", "pins": [{ "label": "1" }] }] } })).unwrap();
+    run(&mut s, "rename_symbol_definition", json!({ "symbol": "user:a", "name": "Pump 2" })).unwrap();
+    assert_eq!(s.project().unwrap().symbols[0].name, "Pump 2");
+    let placed = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "user:a", "x": 100, "y": 100 })).unwrap();
+    assert!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).is_err());
+    run(&mut s, "delete_items", json!({ "page": "1", "ids": [placed["id"]] })).unwrap();
+    run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).unwrap();
+    assert!(s.project().unwrap().symbols.is_empty());
+    assert!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "coil" })).is_err(), "a built-in symbol stays");
 }
