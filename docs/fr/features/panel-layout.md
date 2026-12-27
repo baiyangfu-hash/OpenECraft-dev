@@ -218,6 +218,14 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   fois) ; les armoires à la pièce. La légende de l'armoire liste chaque rail, goulotte
   et jeu de barres après les appareils avec sa référence d'article, sa section
   (largeur × hauteur) et sa longueur de coupe.
+- Les éléments se modifient aussi sur la page d'implantation : avec l'outil de sélection,
+  faites glisser un appareil, un rail ou une goulotte pour le déplacer par pas de 5 mm (ce
+  qui est monté dessus suit, un appareil s'enclenche sur le rail où il arrive),
+  déplacez-le avec les touches fléchées, pivotez-le ou supprimez-le. La page ne garde pas
+  de copie : la vue 3D et toutes les autres pages de l'armoire montrent aussitôt la
+  modification. Un clic sélectionne aussi l'élément dans l'implantation d'armoire, où s'affichent ses
+  propriétés ; un double-clic l'y ouvre. Une page validée reste telle quelle. Commandes :
+  `move_panel_items`, `remove_panel_items`.
 - Une page d'implantation peut montrer une seule face (`set_page --mounting_face door`,
   `all` pour toutes les faces) : seulement la partie de la face qu'occupent ses
   appareils, avec 40 mm autour, tracée en tirets à la plus grande échelle qui tient, et

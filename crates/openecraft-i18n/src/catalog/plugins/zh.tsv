@@ -1782,3 +1782,5 @@ z of the foot of the rod in the floor plan of the building, mm	接闪杆底部�
 {}: part {} is discontinued, successor {}	{}：部件 {} 已停产，后续产品 {}
 {}: the program to run is missing	{}：缺少要运行的程序
 {}: {} is too large	{}：{} 过大
+Distance to the right in mm	向右的距离 (mm)
+Distance downwards in mm	向下的距离 (mm)

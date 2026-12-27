@@ -1,4 +1,5 @@
 use super::*;
+use super::mounting_page::draw as draw_mounting_page;
 
 #[test]
 fn cable_label_hit_areas_follow_the_drawn_text_without_changing_its_layout() {

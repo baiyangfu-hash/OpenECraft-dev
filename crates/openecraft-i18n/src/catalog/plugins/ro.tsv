@@ -1803,3 +1803,5 @@ z of the foot of the rod in the floor plan of the building, mm	z al bazei tijei 
 {}: part {} is discontinued, successor {}	{}: articolul {} este scos din fabricație, succesor {}
 {}: the program to run is missing	{}: lipsește programul de executat
 {}: {} is too large	{}: {} este prea mare
+Distance to the right in mm	Distanța spre dreapta în mm
+Distance downwards in mm	Distanța în jos în mm

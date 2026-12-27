@@ -637,7 +637,7 @@ fn profile_part_combo(ui: &mut egui::Ui, id_source: &str, choices: &[panel::Prof
 }
 
 /// The item and the other members of its group (assembly).
-fn with_group(e: &Enclosure, id: u64) -> Vec<u64> {
+pub(crate) fn with_group(e: &Enclosure, id: u64) -> Vec<u64> {
     let ids=match e.item(id).map(|i| i.group) {
         Some(g) if g != 0 => panel::group_members(e, g),
         _ => vec![id],
@@ -5434,7 +5434,7 @@ fn hidden_behind_door(inside: bool, it: &PanelItem) -> bool {
 
 /// The item at `q` on a face, the top layer first: devices, busbars, ducts, rails,
 /// cutouts.
-fn item_at(e: &Enclosure, face: Face, inside: bool, q: P, tol: f32) -> Option<u64> {
+pub(crate) fn item_at(e: &Enclosure, face: Face, inside: bool, q: P, tol: f32) -> Option<u64> {
     let mut items: Vec<&PanelItem> = e.items.iter().filter(|i| i.face == face && !hidden_behind_door(inside, i) && i.rect().expand(tol).contains(q)).collect();
     items.sort_by_key(|i| std::cmp::Reverse(i.kind.layer()));
     items.first().map(|i| i.id)
