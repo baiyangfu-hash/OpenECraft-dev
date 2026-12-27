@@ -6,7 +6,7 @@
 use crate::device_boxes::with_points;
 use crate::geom::P;
 use crate::model::inspection::{SourceResult, TestResult};
-use crate::model::released::Refusal;
+pub use crate::model::released::released;
 use crate::model::{Project, SymbolInst};
 use crate::placements::{self, can_be_placement, draws_main, main_candidates, may_be_main};
 use crate::properties::{self, find_symbol};
@@ -40,16 +40,6 @@ pub fn drawn(prj: &Project, id: u64) -> Result<(usize, &SymbolInst, SymbolRef), 
         return Err(tr_fmt!("Symbol {} belongs to no device: it is no placement of a function", id));
     }
     Ok((page, s, def))
-}
-
-/// Refuses an edit of released pages among `pages`.
-pub fn released(prj: &Project, pages: impl IntoIterator<Item = usize>) -> Result<(), String> {
-    let refusal = Refusal::of(prj, pages.into_iter().map(|i| prj.pages[i].id));
-    if refusal.is_empty() {
-        Ok(())
-    } else {
-        Err(refusal.refuse())
-    }
 }
 
 /// The pages of the function `function` and of its placements.
