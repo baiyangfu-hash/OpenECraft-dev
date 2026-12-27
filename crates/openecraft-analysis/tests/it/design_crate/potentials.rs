@@ -963,7 +963,7 @@ fn a_connection_takes_the_layer_of_its_point_or_potential() {
     prj.potentials.push(PotentialDef { name: "1L1".into(), signal_of: "L1".into(), ..Default::default() });
     assert_eq!(prj.potential("1L1").unwrap().layer, "Power");
     let id = prj.new_id();
-    prj.pages[0].conn_defs.push(ConnDef { id, line: fused, t: 0.5, layer: "Special".into(), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id, pos: p(100.0, 132.0), line: fused, t: 0.5, layer: "Special".into(), ..Default::default() });
     assert_eq!((on(&prj, supply), on(&prj, fused)), ("Power".into(), "Special".into()));
     assert_eq!((graphics::layer_count(&prj, "Power"), graphics::layer_count(&prj, "Special")), (1, 1));
     graphics::rename_layer(&mut prj, "Power", "Mains");
@@ -973,4 +973,12 @@ fn a_connection_takes_the_layer_of_its_point_or_potential() {
     assert_eq!((on(&read, supply), on(&read, fused)), ("Mains".into(), "Extra".into()));
     graphics::remove_layer(&mut prj, "Extra");
     assert_eq!(on(&prj, fused), "Mains");
+    // Of two points on one connection the one nearer the source gives the layer, whatever their order.
+    sym(&mut prj, "lamp", 100.0, 144.0, "-P1", "");
+    prj.pages[0].conn_defs.clear();
+    for (y, layer) in [(138.0, "Mains"), (126.0, "Near")] {
+        let id = prj.new_id();
+        prj.pages[0].conn_defs.push(ConnDef { id, pos: p(100.0, y), line: fused, t: (y - 124.0) / 16.0, layer: layer.into(), ..Default::default() });
+    }
+    assert_eq!(on(&prj, fused), "Near");
 }

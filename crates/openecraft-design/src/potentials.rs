@@ -158,10 +158,12 @@ pub fn wire_layers(prj: &Project, nl: &Netlist, open: &Netlist, page: usize) -> 
             continue;
         }
         let index = crate::model::connection::Index::new(prj, net.wires.iter().map(|w| w.0));
-        for run in runs(prj, net) {
-            let layer = crate::model::connection::values_of(&crate::wirenum::points_in(prj, &index, &run)).layer.text;
+        let runs = runs(prj, net);
+        // The whole net keeps its connection points, which tell the point nearer the source.
+        for run in if runs.len() == 1 { std::slice::from_ref(net) } else { &runs } {
+            let layer = crate::model::connection::values_of(&crate::wirenum::points_in(prj, &index, run)).layer.text;
             if !layer.is_empty() {
-                give(&run, &layer);
+                give(run, &layer);
             }
         }
     }
