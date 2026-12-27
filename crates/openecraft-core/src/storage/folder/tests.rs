@@ -602,6 +602,37 @@ fn a_page_of_a_recorded_save_another_program_wrote_is_changed_by_both_at_the_nex
     }
 }
 
+/// A file of a recorded save that took its place at once and was changed by another program after that is theirs: read in,
+/// no conflict, and never written over when it is put back to the state before the save.
+#[test]
+fn a_file_of_a_recorded_save_changed_after_it_took_its_place_is_of_the_other_program() {
+    let (old, mut new, _) = old_and_new();
+    // `new` lacks the second page of `old`.
+    let was = &old.pages[2];
+    new.pages[1].description = "New".into();
+    assert_eq!(was.id, new.pages[1].id);
+    let index = Path::new("/data/p.oecp");
+    let [held, page] = [0, 1].map(|i| format!("pages/{}.json", new.pages[i].id));
+    for back in [false, true] {
+        let fs = Faulty::new();
+        write_in(&fs, index, &split(&old).unwrap()).unwrap();
+        let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+        fs.hold(&held);
+        save_tracked_in(&fs, index, &new, &mut tracked).unwrap();
+        assert!(tracked.as_ref().unwrap().pending().is_some());
+        let path = Path::new("/data").join(&page);
+        assert!(fs.read(&path).unwrap() == split(&new).unwrap()[&page], "in its place");
+        let mut theirs = new.clone();
+        theirs.pages[1].description = if back { was.description.clone() } else { "Theirs".into() };
+        let content = split(&theirs).unwrap()[&page].clone();
+        fs.write(&path, &content).unwrap();
+        fs.hold("");
+        assert_eq!(save_tracked_in(&fs, index, &new, &mut tracked).unwrap().foreign, 1, "{back}");
+        assert!(fs.read(&path).unwrap() == content);
+        assert_eq!(open_in(&fs, index).unwrap().0.pages[0].description, "New");
+    }
+}
+
 /// The same with a group file: the records of both are merged, also when the recorded file was merged already.
 #[test]
 fn a_group_file_of_a_recorded_save_another_program_wrote_is_merged_at_the_next_save() {
@@ -644,16 +675,25 @@ fn a_group_file_of_a_recorded_save_another_program_wrote_is_merged_at_the_next_s
 #[test]
 fn a_commit_after_a_recorded_save_names_the_files_it_left() {
     let (old, new, _) = old_and_new();
-    let (fs, index) = (Faulty::new(), Path::new("/data/p.oecp"));
-    write_in(&fs, index, &split(&old).unwrap()).unwrap();
-    let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+    let index = Path::new("/data/p.oecp");
     let page = format!("pages/{}.json", new.pages[0].id);
-    fs.hold(&page);
-    save_tracked_in(&fs, index, &new, &mut tracked).unwrap();
-    fs.write(&Path::new("/data").join(&page), b"{}").unwrap();
-    fs.hold("");
-    let refused = commit_tracked_in(&fs, index, &[], &BTreeSet::new(), &mut tracked).unwrap_err();
-    assert!(refused.contains(&page), "{refused}");
+    for lost in [false, true] {
+        let fs = Faulty::new();
+        write_in(&fs, index, &split(&old).unwrap()).unwrap();
+        let mut tracked = Some(open_tracked_in(&fs, index).unwrap().2);
+        fs.hold(if lost { ".json" } else { &page });
+        save_tracked_in(&fs, index, &new, &mut tracked).unwrap();
+        fs.hold("");
+        if lost {
+            for file in fs.fs.files().into_iter().filter(|file| file.extension().is_some_and(|e| e == "tmp")) {
+                fs.fs.remove_file(&file).unwrap();
+            }
+        } else {
+            fs.write(&Path::new("/data").join(&page), b"{}").unwrap();
+        }
+        let refused = commit_tracked_in(&fs, index, &[], &BTreeSet::new(), &mut tracked).unwrap_err();
+        assert!(refused.contains(&page) && refused.contains("was lost") == lost, "{refused}");
+    }
 }
 
 #[test]

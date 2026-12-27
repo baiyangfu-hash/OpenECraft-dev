@@ -192,7 +192,8 @@ pub struct Tracked {
     /// `reformed` of a version before, with SHA-256 hashes.
     #[serde(rename = "reformed", skip_serializing_if = "BTreeMap::is_empty")]
     reformed_sha256: BTreeMap<String, String>,
-    /// The files of the last save while it is [`Tracked::pending`]. Stored with the stamps: a later run may finish it.
+    /// The files of the last save that did not take their place while it is [`Tracked::pending`]. Stored with the stamps:
+    /// a later run may finish it.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     unfinished: BTreeMap<String, Unfinished>,
     /// The files a save that was pending did not put in place, which `last` has all the same, each with the content its
@@ -201,7 +202,7 @@ pub struct Tracked {
     unplaced: BTreeMap<String, Option<Vec<u8>>>,
 }
 
-/// A file of a save that is recorded but not finished: another program may write it before it takes its place.
+/// A file that did not take its place yet in a save that is recorded: another program may write it before.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 struct Unfinished {
@@ -212,6 +213,17 @@ struct Unfinished {
     /// The content of a group file the save was made from.
     #[serde(skip)]
     before: Option<Vec<u8>>,
+}
+
+impl Unfinished {
+    /// The file `name` at `path` is as the save wrote it, or gone if it removes it.
+    fn is_in_place(&self, fs: &dyn FileSystem, path: &Path, name: &str) -> Result<bool, String> {
+        match fs.read(path) {
+            Ok(content) => Ok(self.wrote.as_ref() == Some(&hash(name, &content))),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(self.wrote.is_none()),
+            Err(e) => Err(cannot_read(path, &e)),
+        }
+    }
 }
 
 impl Tracked {
@@ -256,13 +268,7 @@ impl Tracked {
     fn settle(&mut self, fs: &dyn FileSystem) -> Result<(), String> {
         let mut unplaced = Vec::new();
         for (name, file) in &self.unfinished {
-            let path = file_path(folder(&self.index), &self.index, name);
-            let now = match fs.read(&path) {
-                Ok(content) => Some(hash(name, &content)),
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-                Err(e) => return Err(cannot_read(&path, &e)),
-            };
-            if now != file.wrote {
+            if !file.is_in_place(fs, &file_path(folder(&self.index), &self.index, name), name)? {
                 unplaced.push(name.clone());
             }
         }
@@ -637,11 +643,6 @@ pub(crate) fn commit_tracked_in(fs: &dyn FileSystem, index: &Path, write: &[&Fil
     settled(fs, index, tracked, &notes)?;
     super::refuse_newer_index(fs.read(index).ok().as_deref())?;
     let dir = folder(index);
-    let unplaced = tracked.iter().filter(|t| t.index == index).flat_map(|t| t.unplaced.keys());
-    let left: Vec<&str> = unplaced.filter(|name| !remove.contains(*name) && !write.iter().any(|files| files.contains_key(*name))).map(String::as_str).collect();
-    if !left.is_empty() {
-        return Err(changed_by_both(&left));
-    }
     let base = match tracked.as_ref().filter(|t| t.index == index) {
         // A file of the stamps of a version before that differs from them counts as another program's.
         Some(seen) if !seen.sha256.is_empty() => seen.migrated(fs, &Project::default())?,
@@ -649,6 +650,14 @@ pub(crate) fn commit_tracked_in(fs: &dyn FileSystem, index: &Path, write: &[&Fil
         None => track_in(fs, index)?,
     };
     let disk = on_disk(fs, index, Some(&base), stamps::now(fs, dir))?;
+    let left = base.unplaced.keys().filter(|name| !remove.contains(*name) && !write.iter().any(|files| files.contains_key(*name)));
+    let (lost, both): (Vec<&str>, Vec<&str>) = left.map(String::as_str).partition(|name| disk.get(*name).map(|now| &now.hash) == base.files.get(*name).map(|was| &was.hash));
+    if !both.is_empty() {
+        return Err(changed_by_both(&both));
+    }
+    if !lost.is_empty() {
+        return Err(save_lost(&lost));
+    }
     let empty_hash = stamps::hash(&graphics::empty_file());
     let mut files = base.files.clone();
     files.extend(disk.iter().filter(|(name, now)| base.files.get(*name).is_some_and(|was| was.hash == now.hash)).map(|(name, now)| (name.clone(), now.clone())));
@@ -920,6 +929,7 @@ impl Journal {
 /// A save whose journal is on the disk while a file did not take its place.
 struct Recorded {
     why: String,
+    /// Those not in their places: what another program makes of the others comes after the save.
     files: BTreeMap<String, Unfinished>,
 }
 
@@ -1004,7 +1014,11 @@ fn commit(fs: &dyn FileSystem, dir: &Path, index: &Path, writes: &[(&str, &[u8])
         Ok(entry)
     };
     let entry = journal().map_err(unstage)?;
-    Ok(apply(fs, dir, index, &names, removes).and_then(|()| drop_journal(fs, dir, &path)).err().map(|why| Recorded { why, files: entry.unfinished() }))
+    Ok(apply(fs, dir, index, &names, removes).and_then(|()| drop_journal(fs, dir, &path)).err().map(|why| {
+        let mut files = entry.unfinished();
+        files.retain(|name, file| !file.is_in_place(fs, &placed(fs, dir, index, name), name).unwrap_or(false));
+        Recorded { why, files }
+    }))
 }
 
 /// The hash of the file `path`, empty when there is none.
@@ -1115,6 +1129,11 @@ fn recover(fs: &dyn FileSystem, index: &Path) -> Result<Vec<String>, String> {
     Ok(notes)
 }
 
+/// The message of a recorded save that was given up: its new files `lost` were gone.
+fn save_lost(lost: &[&str]) -> String {
+    tr_fmt!("A recorded save of this project was lost, the project is as it was before it: new files were gone ({})", lost.join(", "))
+}
+
 /// What is left to do of the save `journal`: the files to put in place and those to remove.
 fn left_to_do<'a>(fs: &dyn FileSystem, dir: &Path, index: &Path, journal: &'a Journal, notes: &mut Vec<String>) -> Result<(Vec<&'a str>, Vec<String>), String> {
     if !journal.hashed() {
@@ -1150,7 +1169,7 @@ fn left_to_do<'a>(fs: &dyn FileSystem, dir: &Path, index: &Path, journal: &'a Jo
         if begun {
             return Err(tr_fmt!("A save of this project was stopped and new files of it are lost ({}): the folder holds files of two states. Restore it from a backup", lost.join(", ")));
         }
-        notes.push(tr_fmt!("A recorded save of this project was lost, the project is as it was before it: new files were gone ({})", lost.join(", ")));
+        notes.push(save_lost(&lost));
         return Ok((Vec::new(), Vec::new()));
     }
     if !theirs.is_empty() {
