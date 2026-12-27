@@ -118,11 +118,11 @@ pub fn wire_data_fields(ui: &mut egui::Ui, cd: &mut ConnDef, auto: &potentials::
 }
 
 /// The menu of the layers a potential or a definition point draws its connections as.
-fn line_layer_menu(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, layer: &mut String, names: &[String]) {
+fn line_layer_menu(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, layer: &mut String, prj: &openecraft_core::model::Project) {
     let shown = if layer.is_empty() { tr("(none)").to_string() } else { layer.clone() };
     egui::ComboBox::from_id_salt(id).selected_text(shown).width(80.0).show_ui(ui, |ui| {
         ui.selectable_value(layer, String::new(), tr("(none)"));
-        for n in names.iter().filter(|n| !n.is_empty()) {
+        for n in openecraft_core::graphics::layer_names(prj).iter().filter(|n| !n.is_empty()) {
             ui.selectable_value(layer, n.clone(), n);
         }
     })
@@ -131,9 +131,9 @@ fn line_layer_menu(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug
 }
 
 /// [`line_layer_menu`] as a row of the properties.
-pub fn line_layer_row(ui: &mut egui::Ui, layer: &mut String, names: &[String]) {
+pub fn line_layer_row(ui: &mut egui::Ui, layer: &mut String, prj: &openecraft_core::model::Project) {
     ui.label(tr("Layer"));
-    line_layer_menu(ui, "line_layer", layer, names);
+    line_layer_menu(ui, "line_layer", layer, prj);
     ui.end_row();
 }
 
@@ -230,7 +230,6 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> Asked {
                             ui.label(RichText::new(h).strong());
                         }
                         ui.end_row();
-                        let layers = openecraft_core::graphics::layer_names(&session.prj);
                         let roots: Vec<String> = prj.potentials.iter().filter(|d| d.signal_of.is_empty()).map(|d| d.name.clone()).collect();
                         let holds: Vec<String> = prj.potentials.iter().map(|d| d.signal_of.clone()).filter(|n| !n.is_empty()).collect();
                         for (i, d) in prj.potentials.iter_mut().enumerate() {
@@ -260,7 +259,7 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> Asked {
                             ui.add(egui::TextEdit::singleline(&mut d.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
                             ui.add(egui::TextEdit::singleline(&mut d.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
                             ui.add(egui::TextEdit::singleline(&mut d.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
-                            line_layer_menu(ui, ("potlayer", i), &mut d.layer, &layers);
+                            line_layer_menu(ui, ("potlayer", i), &mut d.layer, &session.prj);
                             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, 180.0));
                             ui.label(wires.get(d.name.as_str()).copied().unwrap_or(0).to_string());
                             if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
