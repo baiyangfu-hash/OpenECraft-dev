@@ -2081,8 +2081,9 @@ impl Session {
     /// A fold failed with `error`: the next try waits longer every time.
     fn retry_fold(&mut self, error: String) {
         let (at, failed) = self.fold_retry.unwrap_or((0, 0));
-        // Shown once per transaction, not at every try.
-        if at == 0 {
+        // Shown once per transaction, not at every try; once per outage where the journal takes nothing either: every
+        // edit would tell the same again.
+        if at == 0 && (failed == 0 || self.journal_error().is_none()) {
             self.save_error = Some(error);
         }
         let wait = FOLD_RETRY_MS.saturating_mul(1 << failed.min(5)).min(FOLD_RETRY_MAX_MS);

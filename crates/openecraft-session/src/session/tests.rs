@@ -6742,6 +6742,10 @@ fn steps_made_while_nothing_can_be_written_reach_the_folder_once_it_can() {
         // The room for a few writes may be enough for the first steps, never for all of them.
         assert!(s.dirty() && s.folder_failed(), "{block:?}: unsaved");
         assert!(s.take_save_error().is_some() && s.journal_error().is_some(), "{block:?}: told");
+        rename_page(&mut s, 2, "Two again");
+        rename_page(&mut s, 2, "Two");
+        frame(&mut s, &clock, 60_000);
+        assert!(s.take_save_error().is_none(), "{block:?}: told once per outage");
         assert!(s.replay_conflicts().is_empty(), "{block:?}: nobody else changed a file");
 
         blocked.set(None);
@@ -6753,10 +6757,11 @@ fn steps_made_while_nothing_can_be_written_reach_the_folder_once_it_can() {
         let read = || ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
         assert_eq!(names(&read()), ours, "{block:?}: the files");
         // The steps are steps still: the one before the outage too.
-        for _ in 0..3 {
+        for _ in 0..5 {
             s.undo();
         }
-        frame(&mut s, &clock, 60_000);
+        // The first frame commits the undo, the next one folds it once the idle time is over.
+        (0..2).for_each(|_| frame(&mut s, &clock, 60_000));
         assert_ne!(s.prj.pages[2].name, "Two", "{block:?}");
         assert_eq!(names(&read()), names(&s.prj), "{block:?}: undone after it");
         assert!(!s.dirty());
