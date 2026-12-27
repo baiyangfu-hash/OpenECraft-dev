@@ -963,12 +963,18 @@ impl Session {
         // The record of the counter before the files that hold the new ids: without it they are not written.
         self.keep_counter_of(prj)?;
         if layout::is_manifest(&path) {
+            let own = self.saved.is_some() && self.path.as_deref() == Some(path.as_path());
             // A new manifest makes a folder of its own: `create` refuses one with other files in it.
             let (path, saved) = if path.is_file() {
                 self.writer.set_origin(self.origin);
                 self.writer.command = "save_project".into();
-                let saved = ProjectFolderStore::save_to(&path, prj, Some(&mut self.writer))?;
-                (path, saved)
+                let store = ProjectFolderStore::open(&path)?;
+                let mut store = if own { store.whole() } else { store };
+                match store.save_with(prj, Some(&mut self.writer)) {
+                    // The files of others are read, and the changes made here are made on them.
+                    Err(e) if own && is_changed_elsewhere(&e) => return self.save_over_others(path, e),
+                    saved => (path, saved?),
+                }
             } else {
                 let path = layout::place(&path);
                 ProjectFolderStore::create(&path, prj)?;
@@ -1082,6 +1088,10 @@ impl Session {
             }
             return;
         }
+        // Another program changed the same values: nothing is written before that is told.
+        if self.refused.is_some() {
+            return;
+        }
         let (Some(path), Some(prj), Some(saved)) = (self.path.as_ref().filter(|p| layout::is_manifest(p) && p.is_file()), &self.project, &self.saved) else { return };
         if prj == saved {
             return;
@@ -1091,15 +1101,30 @@ impl Session {
         if self.keep_original(&path).is_err() {
             return;
         }
-        let (Some(prj), Some(saved)) = (&self.project, &self.saved) else { return };
+        for _ in 0..FOREIGN_TRIES {
+            match self.commit_folder(&path) {
+                // Another program changed files the run changes too: nothing was written.
+                Err(e) if is_changed_elsewhere(&e) => {
+                    if let Err(e) = self.redo_over_files(&path) {
+                        self.refused = Some(e);
+                        return;
+                    }
+                }
+                // After an error the project stays unsaved: `write_back` tries a full save, which reports it.
+                _ => return,
+            }
+        }
+    }
+
+    /// Writes what the project has and the files of its folder `path` lack, all of it or nothing
+    /// ([`ProjectFolderStore::whole`]).
+    fn commit_folder(&mut self, path: &Path) -> Result<(), String> {
+        let (Some(prj), Some(saved)) = (&self.project, &self.saved) else { return Ok(()) };
         // The files as read may name other rows than the project has (an older format, rows that loading joined): the first write puts them right.
         let checked = self.rows_checked;
-        // The record of the counter before the files that hold the new ids: without it the
-        // project stays unsaved and `write_back` reports the error.
+        // The record of the counter before the files that hold the new ids.
         if let Some((key, _)) = &self.working {
-            if working_copy::keep_here(prj, key).is_err() {
-                return;
-            }
+            working_copy::keep_here(prj, key)?;
         }
         // The client number registered on reading is not in the folder yet.
         let mut base = saved.clone();
@@ -1111,31 +1136,66 @@ impl Session {
             self.writer.follow(history.log(), self.origin);
         }
         self.writer.client = prj.client;
-        let writer = &mut self.writer;
-        let done = ProjectFolderStore::open(&path).and_then(|mut store| {
-            let stale = !checked && store.pages_stale(&base)?;
-            let changes = store.changes(Some(&base), prj, stale)?;
-            let saved = store.commit_with(&changes, Some(writer))?;
-            // Files another program changed: an error, as a commit of the trait gives it.
-            if saved.foreign > 0 { Err(String::new()) } else { Ok(saved) }
-        });
-        // An error also covers files another program changed (kept as they are): a full save by `write_back` reads them in.
-        if done.is_ok() {
-            self.saved = self.project.clone();
-            self.rows_checked = true;
-            if let (Some((segments, seq)), Some(dir)) = (self.replayed.take(), path.parent()) {
-                drop_replayed(dir, &segments, seq);
-            }
-            // After the replayed lines: the run's lines are numbered after them.
-            if let Some(dir) = path.parent() {
-                self.keep_history(dir);
-            }
-            if let Some((_, registered)) = &mut self.working {
-                *registered = false;
-            }
-            // An MCP server that took the folder over from a host that went hosts it from now on.
-            self.host_folder(self.last_step());
+        let mut store = ProjectFolderStore::open(path)?.whole();
+        let stale = !checked && store.pages_stale(&base)?;
+        let changes = store.changes(Some(&base), prj, stale)?;
+        store.commit_with(&changes, Some(&mut self.writer))?;
+        self.saved = self.project.clone();
+        self.rows_checked = true;
+        if let (Some((segments, seq)), Some(dir)) = (self.replayed.take(), path.parent()) {
+            drop_replayed(dir, &segments, seq);
         }
+        // After the replayed lines: the run's lines are numbered after them.
+        if let Some(dir) = path.parent() {
+            self.keep_history(dir);
+        }
+        if let Some((_, registered)) = &mut self.working {
+            *registered = false;
+        }
+        // An MCP server that took the folder over from a host that went hosts it from now on.
+        self.host_folder(self.last_step());
+        Ok(())
+    }
+
+    /// Saves the project to its folder `path`, where another program changed files ([`Session::redo_over_files`]); `e` when
+    /// it does not stop changing them.
+    fn save_over_others(&mut self, path: PathBuf, mut e: String) -> Result<PathBuf, String> {
+        for _ in 0..FOREIGN_TRIES {
+            self.redo_over_files(&path)?;
+            match self.commit_folder(&path) {
+                Ok(()) => return Ok(path),
+                Err(again) if is_changed_elsewhere(&again) => e = again,
+                Err(other) => return Err(other),
+            }
+        }
+        Err(e)
+    }
+
+    /// Reads the folder `path` again, whose files another program changed, and makes what was changed here since the last
+    /// write again on it, as one step. Where both changed one value nothing is written: an error of the kind
+    /// `changed_elsewhere` names the values. A run of the command line then has the project of the files; an MCP server,
+    /// which stays, keeps its other changes, and the conflicts wait for `take_replayed`.
+    fn redo_over_files(&mut self, path: &Path) -> Result<(), String> {
+        let (Some(before), Some(now)) = (self.saved.clone(), self.project.clone()) else { return Err(no_project()) };
+        let command = self.history.as_ref().and_then(|h| h.log().entries().last().map(|e| step_txn(e).command)).unwrap_or_default();
+        let loaded = ProjectFolderStore::open(path)?.load()?;
+        let waiting = std::mem::take(&mut self.replay_conflicts);
+        let (replayed, raise) = (self.replayed.take(), self.raise);
+        self.replace_tracked(loaded.project, Some(path.to_path_buf()), None);
+        self.changed = loaded.changed;
+        (self.replayed, self.raise) = (replayed, raise);
+        let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) else { return Err(no_project()) };
+        let (next, report) = replay::redo(prj, &before, &now, 0);
+        let (changed, left_out) = (report.changed(), conflict_texts(&next, &report.conflicts));
+        self.replay_conflicts = openecraft_session::conflicts::join(waiting, report.conflicts, &now, &next);
+        let made = changed && (left_out.is_empty() || self.hosts);
+        if made && with_origin(h, self.origin, |h| h.track_ops(&next, engine::diff(prj, &next).into_iter().map(Op::Typed).collect(), &command)) {
+            *prj = next;
+        }
+        if !left_out.is_empty() {
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::ChangedElsewhere, tr_fmt!("Not saved: another program changed the same values in {} meanwhile, which has its values. The changes not saved: {}", path.display(), left_out.join("; "))));
+        }
+        Ok(())
     }
 
     /// Whether another program hosts the project folder: it writes its files.
@@ -1861,6 +1921,20 @@ fn step_txn(e: &engine::log::Entry) -> engine::Txn {
         engine::Kind::Undo => engine::Txn { command: "undo".into(), sent: String::new(), ..e.txn.clone() },
         engine::Kind::Redo => engine::Txn { command: "redo".into(), sent: String::new(), ..e.txn.clone() },
     }
+}
+
+/// How often a write starts anew for files another program keeps changing.
+const FOREIGN_TRIES: usize = 3;
+
+/// Whether the error `e` tells that another program changed what was to be written.
+fn is_changed_elsewhere(e: &str) -> bool {
+    openecraft_api::kind_of(e) == openecraft_api::ErrorKind::ChangedElsewhere
+}
+
+/// The changes `conflicts` left out over the project `prj`, for the user: what, the value of the run and that of the files.
+fn conflict_texts(prj: &Project, conflicts: &[Conflict]) -> Vec<String> {
+    let value = |v: Option<String>| v.unwrap_or_else(|| tr("deleted").to_string());
+    openecraft_session::conflicts::rows(prj, conflicts).into_iter().map(|c| tr_fmt!("{} {}: {} (now in the file: {})", c.subject, c.property, value(c.journal), value(c.files))).collect()
 }
 
 /// The program that hosts the project folder of `manifest` on this computer, which has

@@ -694,6 +694,8 @@ pub struct ProjectFolder {
     graphics: Option<std::sync::Arc<FolderGraphics>>,
     /// Takes the daily backup ([`ProjectFolderStore::without_copies`]).
     backup: bool,
+    /// Writes everything or nothing ([`ProjectFolderStore::whole`]).
+    whole: bool,
 }
 
 thread_local! {
@@ -792,7 +794,7 @@ impl ProjectFolder {
         // ([`id_at`]). Nothing of the working copy it was.
         let id = if prj.info.id.is_empty() { new_id(&**fs, dir, &prj.info.name) } else { prj.info.id.clone() };
         let manifest = Manifest { id, standards: vec!["general".into()], ..Default::default() };
-        let folder = ProjectFolder { fs: fs.clone(), manifest_path: manifest_path.to_path_buf(), manifest, cache: CacheFor::None, backup: true, lease: None, writer: None, graphics: None };
+        let folder = ProjectFolder { fs: fs.clone(), manifest_path: manifest_path.to_path_buf(), manifest, cache: CacheFor::None, backup: true, whole: false, lease: None, writer: None, graphics: None };
         folder.save(&prj.as_new_project())?;
         ProjectFolder::open_in(fs, manifest_path)
     }
@@ -818,7 +820,7 @@ impl ProjectFolder {
         if data.layout > FOLDER_LAYOUT || data.layout == DB_LAYOUT {
             return Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NeedsUpgrade, tr_fmt!("The project was written by a newer version (file layout {})", data.layout)));
         }
-        Ok(ProjectFolder { fs: fs.clone(), manifest_path: manifest.to_path_buf(), manifest: data, cache: CacheFor::opened(), backup: true, lease: None, writer: None, graphics: None })
+        Ok(ProjectFolder { fs: fs.clone(), manifest_path: manifest.to_path_buf(), manifest: data, cache: CacheFor::opened(), backup: true, whole: false, lease: None, writer: None, graphics: None })
     }
 
     /// The manifest on disk: none when there is none, an error when it is damaged or
@@ -1740,6 +1742,7 @@ impl ProjectFolder {
                 }
             }
         }
+        self.nothing_of_others(saved)?;
         let Staged { mut writes, written, .. } = staged;
         // The record is a cache: a folder of the journal that cannot be made leaves it out.
         let record = self.record_change(&seen).filter(|_| fs.create_dir_all(&dir.join(super::journal::DIR)).is_ok());
@@ -1943,6 +1946,7 @@ impl ProjectFolder {
             seen.remove(rel);
         }
         self.stage_manifest(changes, &naming.standards, &mut manifest, &mut staged.writes, &mut saved)?;
+        self.nothing_of_others(saved)?;
         // The record of the hashes, and the folded number, after the files: in the same step. The
         // record is a cache: a folder of the journal that cannot be made (a file in its place) leaves
         // both out instead of failing the step.
@@ -1959,6 +1963,12 @@ impl ProjectFolder {
         saved.changed += gone.len();
         self.put_in_place(Places { under, backed, writes: first.into_iter().chain(raised).chain(files).collect(), written, gone, record }, seen, retry)?;
         Ok(saved)
+    }
+
+    /// Ends a save or commit that writes everything or nothing ([`ProjectFolderStore::whole`]) before its files take their
+    /// places when it would keep files of another program.
+    fn nothing_of_others(&self, saved: Saved) -> Result<(), fold::Stopped> {
+        if self.whole && saved.foreign > 0 { Err(super::kept_as_they_are(saved.foreign).into()) } else { Ok(()) }
     }
 
     /// Takes the daily backup before a save or commit. Under a lease nothing is written outside the
@@ -2993,6 +3003,14 @@ impl ProjectFolderStore {
     pub fn without_copies(mut self) -> ProjectFolderStore {
         self.folder.backup = false;
         self.folder.cache = CacheFor::None;
+        self
+    }
+
+    /// Commits and saves of this store write everything or nothing: when another program changed a file they would write
+    /// or remove, they are an error of the kind [`crate::error_kind::ErrorKind::ChangedElsewhere`] instead of keeping that
+    /// file and writing the others.
+    pub fn whole(mut self) -> ProjectFolderStore {
+        self.folder.whole = true;
         self
     }
 

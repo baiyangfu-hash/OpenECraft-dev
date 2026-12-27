@@ -568,6 +568,60 @@ fn a_save_that_keeps_files_another_program_changed_keeps_the_runs_steps_in_the_h
     assert_eq!(kept_history(&plant), [("cli".to_string(), "rename".to_string())]);
 }
 
+/// Changes the description of the first page and the name of the project in a run, as a tool does.
+fn describe_in_run(s: &mut Session, text: &str) {
+    s.edit_typed("describe", |prj| {
+        let mut next = prj.clone();
+        next.pages[0].description = text.into();
+        next.info.name = text.into();
+        Ok((next, ()))
+    })
+    .unwrap();
+    s.commit();
+}
+
+/// The first page of the project folder `file` as another program writes it.
+fn page_of_another(file: &Path, change: impl FnOnce(&mut openecraft_core::model::Page)) {
+    let store = ProjectFolderStore::open(file).unwrap();
+    let mut prj = store.peek().unwrap().project;
+    let before = prj.clone();
+    change(&mut prj.pages[0]);
+    let changes = store.changes(Some(&before), &prj, false).unwrap();
+    for (name, content) in &changes.pages {
+        std::fs::write(file.parent().unwrap().join(name), content).unwrap();
+    }
+}
+
+#[test]
+fn a_run_makes_its_change_on_a_page_another_program_changed_meanwhile() {
+    let dir = temp_dir("session-both-changed");
+    let file = demo_folder(&dir);
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    page_of_another(&file, |pg| pg.name = "Theirs".into());
+    describe_in_run(&mut s, "Ours");
+    s.write_back().unwrap();
+    let prj = ProjectFolder::open(&file).unwrap().load().unwrap().project;
+    assert_eq!((prj.pages[0].name.as_str(), prj.pages[0].description.as_str(), prj.info.name.as_str()), ("Theirs", "Ours", "Ours"));
+    assert!(!s.unsaved());
+}
+
+#[test]
+fn a_run_that_changed_a_value_another_program_changed_too_writes_nothing_and_says_so() {
+    let dir = temp_dir("session-same-value");
+    let file = demo_folder(&dir);
+    let name = ProjectFolder::open(&file).unwrap().load().unwrap().project.info.name;
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    page_of_another(&file, |pg| pg.description = "Theirs".into());
+    describe_in_run(&mut s, "Ours");
+    let e = s.write_back().unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e).code(), "changed_elsewhere", "{e}");
+    assert!(e.contains("Ours") && e.contains("Theirs"), "names the change that is not saved: {e}");
+    let prj = ProjectFolder::open(&file).unwrap().load().unwrap().project;
+    assert_eq!((prj.pages[0].description.as_str(), &prj.info.name), ("Theirs", &name), "the run can be made again");
+}
+
 #[test]
 fn steps_the_history_could_not_keep_are_kept_with_the_next_write() {
     let dir = temp_dir("session-history-retry");
