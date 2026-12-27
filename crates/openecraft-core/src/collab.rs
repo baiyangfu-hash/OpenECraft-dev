@@ -1476,10 +1476,8 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *page_templates == b.page_templates
         && *page_types == b.page_types
         && *scripts == b.scripts
-        && *numbering_schemes == b.numbering_schemes
-        && *comparison_schemes == b.comparison_schemes
-        && *panel_label_schemes == b.panel_label_schemes
-        && *address_schemes == b.address_schemes
+        && (numbering_schemes, comparison_schemes) == (&b.numbering_schemes, &b.comparison_schemes)
+        && (panel_label_schemes, address_schemes) == (&b.panel_label_schemes, &b.address_schemes)
         && *collected_files == b.collected_files
         && *bill_numbers == b.bill_numbers
         && *record_kinds == b.record_kinds

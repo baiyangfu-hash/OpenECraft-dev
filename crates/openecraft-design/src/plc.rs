@@ -409,8 +409,14 @@ pub(crate) fn single_points(prj: &Project, symbols: &crate::symlib::Symbols, car
 /// that name it) readdresses it. Returns the number of changed addresses.
 pub fn set_card(prj: &mut Project, card: &str, data: PlcCard) -> usize {
     let old = prj.plc_cards.get(card).cloned().unwrap_or_default();
-    let held = (old.station != data.station).then(|| crate::plc_hw::schemes::Held::new(prj));
     let mut data = data;
+    let held = (old.station != data.station).then(|| {
+        // Its points without a symbol, too, are in the scheme of the station it leaves.
+        for p in &mut data.points {
+            p.address = crate::plc_hw::standard(prj, card, &p.address).into_owned();
+        }
+        crate::plc_hw::schemes::Held::new(prj)
+    });
     if data.areas == old.areas {
         data.follow_starts(&old);
     }
