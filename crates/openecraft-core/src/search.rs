@@ -456,7 +456,7 @@ pub fn find(prj: &Project, q: &Query) -> Result<Vec<Hit>, String> {
             for m in &pg.macro_boxes {
                 if q.matches(&m.name)? {
                     // A box is seen only by what the macro placed.
-                    let item = m.items.iter().copied().find(|id| crate::options::item_ids(pg).contains(id)).unwrap_or(0);
+                    let item = m.items.iter().copied().find(|id| pg.symbols.iter().any(|s| s.id == *id) || pg.wires.iter().any(|w| w.id == *id) || pg.texts.iter().any(|t| t.id == *id)).unwrap_or(0);
                     hit(Kind::Macro, item, format!("{} {}", m.name, m.variant).trim().to_string());
                 }
             }

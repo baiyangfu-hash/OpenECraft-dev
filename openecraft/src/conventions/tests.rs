@@ -568,7 +568,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("text", &["frame", "geom", "model", "symbols", "text_height"]),
     ("numbering", &["allocation", "frame", "index", "model", "ops", "sections", "structure"]),
     ("arrange", &["geom", "model", "ops", "routing", "symlib"]),
-    ("search", &["model", "properties", "schema", "symbols"]),
+    // the patterns of a query are those of the format language, its scope a node of the structure
+    ("search", &["format_lang", "model", "properties", "schema", "structure", "symbols"]),
     ("unplaced", &["model", "parts", "plc", "plc_hw", "symbols"]),
     ("unused_items", &["block_format", "forms", "frame", "functions", "marking", "model", "preplanning", "properties"]),
     ("mounting", &["model"]),
@@ -2091,6 +2092,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-model/src/placements.rs", "a function that is switched off is not gone"),
         ("crates/openecraft-model/src/properties.rs", "the property values of all symbols"),
         ("crates/openecraft-model/src/props.rs", "the property arrangement of all symbols"),
+        ("crates/openecraft-model/src/props/settle.rs", "a merge settles the arrangements of all symbols"),
         ("crates/openecraft-model/src/schema.rs", "a renamed property of all symbols"),
         ("crates/openecraft-model/src/sections.rs", "page names follow the number of their section"),
         ("crates/openecraft-model/src/structure.rs", "page codes follow a rename, those in use stay"),
