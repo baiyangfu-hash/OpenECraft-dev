@@ -412,7 +412,10 @@ fn a_deleted_object_is_shown_with_who_deleted_it_once_it_is_saved() {
     use openecraft_core::store::{layout, ProjectFolder};
     let dir = std::env::temp_dir().join(format!("openecraft-compare-deleted-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    ProjectFolder::create(&dir.join("plant"), &openecraft_core::sample::demo_project()).unwrap();
+    // With a project id, which every project of a user has and the sample does not.
+    let mut plant = openecraft_core::sample::demo_project();
+    plant.renew_id();
+    ProjectFolder::create(&dir.join("plant"), &plant).unwrap();
     let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
     let mut session = Session::new(Project::default(), None);
     // The history names the identity set when the project is opened.
@@ -422,6 +425,7 @@ fn a_deleted_object_is_shown_with_who_deleted_it_once_it_is_saved() {
     settings::with_levels(levels, || session.replace(plant, Some(manifest.display().to_string()), None));
     assert!(!session.dirty(), "as the folder has it");
     let before = project(&session);
+    assert!(!before.info.id.is_empty());
     let gone = before.pages[before.pages.len() - 1].id;
 
     session.edit_typed(openecraft_core::engine::Origin::Editor, "delete_page", |prj| {
