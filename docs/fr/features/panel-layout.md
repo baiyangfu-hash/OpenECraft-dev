@@ -1456,6 +1456,22 @@ près des voisins, ou un accessoire dont l'article n'est pas prévu pour cette s
 clic sélectionne les éléments, et ce qui a été corrigé quitte la liste. Commande :
 `exchange_mounting_surfaces`.
 
+## Monter sur les côtés d'un élément
+
+*Monter sur ses côtés* dans les propriétés d'un élément d'une armoire fait de sa face avant, de son
+côté gauche ou droit, de son dessus ou de son dessous une surface de montage et l'affiche : une
+étiquette sur le côté d'une goulotte, une borne sur le côté d'un transformateur. Ce qui s'y trouve
+suit l'élément quand il est déplacé, tourné ou redimensionné. Le côté est une face comme les autres
+dans *Monté sur*, dans les vues, dans le routage des fils et dans l'échange des surfaces de montage ;
+en ligne de commande, elle se nomme `item12_left`. Un élément ne va pas sur un de ses propres côtés
+ni sur un côté de ce qu'il porte.
+
+Le côté d'un élément n'est pas une tôle de l'armoire : il ne figure dans aucune nomenclature, aucun
+plan de perçage ni aucun programme de machine, si bien que les trous de ce qui y est vissé ne sont pas
+listés non plus. Supprimer l'élément, ou la surface par *Retirer*, supprime ce qui y est monté. Les
+éléments sur la porte, les découpes et les appareils posés sur le fond n'ont pas de tels côtés, les
+pièces non plus. Commandes : `add_item_surface`, `remove_item_surface`.
+
 ## Échanger l'article d'une enveloppe
 
 *Échanger…* à côté de l'article dans les propriétés d'une enveloppe ouvre la recherche des

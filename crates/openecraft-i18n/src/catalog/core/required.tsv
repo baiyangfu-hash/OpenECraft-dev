@@ -1969,6 +1969,7 @@ Not undone: the project no longer holds what this step left	Nicht rückgängig g
 Not undone: the steps before {} were removed from the history of the project folder	Nicht rückgängig gemacht: Die Schritte vor dem {} wurden aus dem Verlauf des Projektordners entfernt	Non annulé : les étapes antérieures au {} ont été supprimées de l'historique du dossier de projet	No deshecho: los pasos anteriores al {} se eliminaron del historial de la carpeta de proyecto
 Not undone: {} changed {} since this step	Nicht rückgängig gemacht: {} hat seit diesem Schritt {} geändert	Non annulé : {} a modifié {} depuis cette étape	No deshecho: {} cambió {} desde este paso
 Not verified, {}: it decides about {}	Nicht nachgewiesen, {}: davon hängt ab {}	Non vérifié, {} : cela décide de {}	No verificado, {}: de ello depende {}
+Nothing can be mounted on the sides of {}	Auf den Seiten von {} kann nichts montiert werden	Rien ne peut être monté sur les côtés de {}	No se puede montar nada en los lados de {}
 Nothing required	Nichts gefordert	Rien de requis	Nada requerido
 Nothing tells whether a page number was given automatically: rename one of the pages	Nichts sagt, ob eine Seitennummer automatisch vergeben wurde: eine der Seiten umbenennen	Rien n'indique si un numéro de page a été donné automatiquement : renommez l'une des pages	Nada indica si un número de página se dio automáticamente: cambie el nombre de una de las páginas
 Nothing to show in this model view	Diese Modellansicht zeigt nichts	Rien à afficher dans cette vue du modèle	Esta vista del modelo no muestra nada
@@ -2814,6 +2815,7 @@ Short-circuit current at the supply point: the preset {} kA is assumed	Kurzschlu
 Shortest trip time of selective RCDs at 5 × IΔn (ms)	Kürzeste Auslösezeit selektiver RCDs bei 5 × IΔn (ms)	Temps de déclenchement minimal des DDR sélectifs à 5 × IΔn (ms)	Tiempo mínimo de disparo de diferenciales selectivos a 5 × IΔn (ms)
 Shortest trip time of selective RCDs at IΔn (ms)	Kürzeste Auslösezeit selektiver RCDs bei IΔn (ms)	Temps de déclenchement minimal des DDR sélectifs à IΔn (ms)	Tiempo mínimo de disparo de diferenciales selectivos a IΔn (ms)
 Shut-off valve	Absperrventil	Vanne d'arrêt	Válvula de cierre
+Side of an item that is gone	Seite eines Elements, das es nicht mehr gibt	Côté d'un élément qui n'existe plus	Lado de un elemento que ya no existe
 Side of the connection point designations	Seite der Anschlussbezeichnungen	Côté des désignations de connexion	Lado de las designaciones de conexión
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
 Sign the inspection report	Das Prüfprotokoll unterschreiben	Signer le rapport de vérification	Firmar el informe de inspección

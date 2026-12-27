@@ -950,6 +950,9 @@ pub struct Enclosure {
     /// (see `crate::panel::planes`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub planes: Vec<MountingPlane>,
+    /// Cabinets: sides of items that carry items (see `crate::panel::item_surfaces`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub item_surfaces: Vec<ItemSurface>,
     /// Relations between points of the items that the user states (see
     /// `crate::panel::constraints`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1584,7 +1587,8 @@ pub enum Face {
     /// seen from above like the ceiling; `z` upwards.
     RoofTop,
     /// Side 0 or 1 of the mounting plane of a cabinet with this id ([`MountingPlane`]),
-    /// seen onto that side (cabinets only, not in `Face::ALL`); `z` away from the sheet.
+    /// seen onto that side (cabinets only, not in `Face::ALL`); `z` away from the sheet. Side 0 with the id of an
+    /// [`ItemSurface`]: that side of an item.
     Plane(u64, u8),
 }
 
@@ -1741,6 +1745,46 @@ pub struct MountingPlane {
     /// Swing frames: the edge the frame is hinged at, seen from the front.
     #[serde(skip_serializing_if = "DoorHinge::is_left")]
     pub hinge: DoorHinge,
+}
+
+/// A side of an item in a cabinet that carries other items (see `crate::panel::item_surfaces`): its place and
+/// size follow from the item, and what is on it goes along with that.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ItemSurface {
+    pub id: u64,
+    pub item: u64,
+    pub side: Side,
+}
+
+/// A side of an item, as the item itself is turned: `Left` stays the same side of the part.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Side {
+    #[default]
+    Front,
+    Left,
+    Right,
+    Top,
+    Bottom,
+}
+
+impl Side {
+    pub const ALL: [Side; 5] = [Side::Front, Side::Left, Side::Right, Side::Top, Side::Bottom];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Side::Front => "front",
+            Side::Left => "left",
+            Side::Right => "right",
+            Side::Top => "top",
+            Side::Bottom => "bottom",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Side> {
+        Side::ALL.into_iter().find(|s| s.key() == key)
+    }
 }
 
 /// What a [`MountingPlane`] is.
@@ -2001,6 +2045,7 @@ impl Default for Enclosure {
             plan_texts: Vec::new(),
             level: 0,
             planes: Vec::new(),
+            item_surfaces: Vec::new(),
             constraints: Vec::new(),
             ratings: Default::default(),
             separation: None,

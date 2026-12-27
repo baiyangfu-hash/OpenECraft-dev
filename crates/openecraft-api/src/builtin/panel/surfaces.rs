@@ -4,15 +4,15 @@ use crate::builtin::common::enclosure_index;
 use crate::params::Args;
 use crate::Ctx;
 use openecraft_core::model::Project;
-use openecraft_core::panel::surfaces::{self, Misfit, Of, Surface, SurfaceRef};
-use openecraft_core::panel::{enclosure_part, types, Enclosure, EnclosureExt};
+use openecraft_core::panel::surfaces::{self, Misfit, Of, Side, Surface, SurfaceRef};
+use openecraft_core::panel::{enclosure_part, item_surfaces, types, Enclosure, EnclosureExt};
 use openecraft_core::parts::{self, PartsDb};
 use openecraft_i18n::tr_fmt;
 use serde_json::{json, Value};
 
 fn surface_json(e: &Enclosure, s: &Surface) -> Value {
     let (face, item, takes_items) = match s.of {
-        Of::Face(f) => (Some(e.face_key(f)), None, types::takes_items(e, f)),
+        Of::Face(f) => (Some(e.face_key(f)), item_surfaces::host(e, f).map(|i| i.id), types::takes_items(e, f)),
         Of::Item(id, _) => (None, Some(id), false),
     };
     let [origin, right, down, normal] = s.frame;
@@ -78,5 +78,33 @@ pub(super) fn exchange_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 "misfits": misfits_json(&enclosure_part::misfits(prj, ei, &before)),
             }))
         })
+    })
+}
+
+/// The item and the side the parameters name.
+fn side_arg(a: &Args) -> Result<(u64, Side), String> {
+    let side = Side::from_key(a.req("side").trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown side: {}", a.req("side"))))?;
+    Ok((a.int("item").and_then(|v| u64::try_from(v).ok()).unwrap_or(0), side))
+}
+
+pub(super) fn add_item_surface(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let (item, side) = side_arg(a)?;
+        let face = item_surfaces::add_surface(prj, ei, item, side)?;
+        let e = &prj.layout.enclosures[ei];
+        Ok(json!({ "face": e.face_key(face), "title": e.face_title(face), "size": e.face_size(face), "room": e.face_room(face), "key": surfaces::face_ref(e, face).to_string() }))
+    })
+}
+
+pub(super) fn remove_item_surface(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let (item, side) = side_arg(a)?;
+        let e = &mut prj.layout.enclosures[ei];
+        let before = e.items.len();
+        let face = item_surfaces::of(e, item, side).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No surface {}", SurfaceRef { owner: item, surface: side.key().into() })))?;
+        item_surfaces::remove_surface(e, face);
+        Ok(json!({ "items_removed": before - e.items.len() }))
     })
 }
