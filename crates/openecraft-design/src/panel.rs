@@ -24,6 +24,7 @@ pub mod buildings;
 pub mod copper;
 pub mod busbars;
 pub mod doors;
+pub mod enclosure_part;
 pub mod clipboard;
 pub mod checks;
 pub mod drives;
@@ -57,6 +58,7 @@ pub mod solar;
 pub mod rooms;
 pub mod row;
 pub mod stairs;
+pub mod surfaces;
 pub mod system;
 pub mod thermal;
 pub mod types;
@@ -255,44 +257,49 @@ pub fn free_name(layout: &Layout, prefix: &str) -> String {
 pub fn new_enclosure(prj: &mut Project, part: &str, name: &str) -> Enclosure {
     let mut e = Enclosure { id: prj.new_id(), name: name.into(), part: part.into(), ..Default::default() };
     if let Some(pd) = part_by_number(prj, part) {
-        if pd.width > 0.0 && pd.height > 0.0 {
-            e.width = pd.width;
-            e.height = pd.height;
-            e.depth = if pd.depth > 0.0 { pd.depth } else { e.depth };
-        }
-        if let Some(s) = system_of_part(&pd) {
-            apply_system(&mut e, s.id(), None);
-        }
-        // An enclosure delivered with its plinth (part data `Plinth: 200`).
-        if let Some(h) = pd.tech_value("Plinth").and_then(|v| v.trim().trim_end_matches("mm").trim().parse::<f32>().ok()).filter(|h| *h > 0.0) {
-            e.build.plinth = h;
-            e.build.plinth_included = true;
-        }
-        // The mounting plate of the maker's enclosure (part data `Mounting origin:
-        // 25/12.5/20`: its top left front corner from the left, top and rear, mm).
-        // The door of the maker's enclosure hinged on the right (`Door hinge: right`).
-        if let Some(hinge) = pd.tech_value("Door hinge").and_then(DoorHinge::from_key) {
-            e.door_hinge = hinge;
-        }
-        // A double door (`Door leaves: 275 + 525`: the widths of its leaves from the left).
-        if let Some(leaves) = pd.tech_value("Door leaves").and_then(|v| doors::parse(v, e.width)) {
-            e.door_leaves = leaves;
-        }
-        // A terminal box without a mounting plate (`Mounting plate: no`).
-        if pd.tech_value("Mounting plate").is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "no" | "false" | "0")) {
-            e.no_implicit_plate = true;
-        }
-        // Its size (`Mounting size: 550 x 575`); without its place it is centred.
-        let size = pd.tech_value("Mounting size").and_then(mounting_size);
-        if let Some(origin) = pd.tech_value("Mounting origin").and_then(mounting_origin) {
-            e.mounting_origin = Some(origin);
-            e.mounting_size = size;
-        } else if let Some([w, h]) = size.filter(|[w, h]| *w <= e.width && *h <= e.height) {
-            e.mounting_origin = Some([(e.width - w) / 2.0, (e.height - h) / 2.0, PLATE_Z]);
-            e.mounting_size = Some([w, h]);
-        }
+        take_part(&mut e, &pd);
     }
     e
+}
+
+/// Gives an enclosure what its part states: size, system, plinth, door and mounting plate.
+fn take_part(e: &mut Enclosure, pd: &crate::parts::Part) {
+    if pd.width > 0.0 && pd.height > 0.0 {
+        e.width = pd.width;
+        e.height = pd.height;
+        e.depth = if pd.depth > 0.0 { pd.depth } else { e.depth };
+    }
+    if let Some(s) = system_of_part(pd) {
+        apply_system(e, s.id(), None);
+    }
+    // An enclosure delivered with its plinth (part data `Plinth: 200`).
+    if let Some(h) = pd.tech_value("Plinth").and_then(|v| v.trim().trim_end_matches("mm").trim().parse::<f32>().ok()).filter(|h| *h > 0.0) {
+        e.build.plinth = h;
+        e.build.plinth_included = true;
+    }
+    // The mounting plate of the maker's enclosure (part data `Mounting origin:
+    // 25/12.5/20`: its top left front corner from the left, top and rear, mm).
+    // The door of the maker's enclosure hinged on the right (`Door hinge: right`).
+    if let Some(hinge) = pd.tech_value("Door hinge").and_then(DoorHinge::from_key) {
+        e.door_hinge = hinge;
+    }
+    // A double door (`Door leaves: 275 + 525`: the widths of its leaves from the left).
+    if let Some(leaves) = pd.tech_value("Door leaves").and_then(|v| doors::parse(v, e.width)) {
+        e.door_leaves = leaves;
+    }
+    // A terminal box without a mounting plate (`Mounting plate: no`).
+    if pd.tech_value("Mounting plate").is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "no" | "false" | "0")) {
+        e.no_implicit_plate = true;
+    }
+    // Its size (`Mounting size: 550 x 575`); without its place it is centred.
+    let size = pd.tech_value("Mounting size").and_then(mounting_size);
+    if let Some(origin) = pd.tech_value("Mounting origin").and_then(mounting_origin) {
+        e.mounting_origin = Some(origin);
+        e.mounting_size = size;
+    } else if let Some([w, h]) = size.filter(|[w, h]| *w <= e.width && *h <= e.height) {
+        e.mounting_origin = Some([(e.width - w) / 2.0, (e.height - h) / 2.0, PLATE_Z]);
+        e.mounting_size = Some([w, h]);
+    }
 }
 
 /// The restricted areas of `kind` of the enclosure's part on a face (its maker's
@@ -989,6 +996,31 @@ pub fn device_size(prj: &Project, tag: &str) -> Option<DeviceSize> {
     Some(DeviceSize { tag: tag.into(), part: main.number.clone(), w, h: mh, d: strip_depth(&parts), from_part: true })
 }
 
+/// The items of terminal strip `tag` placed whole with the length `length` of its blocks: enclosure, index, and
+/// whether it stands on end.
+fn fitted(prj: &Project, tag: &str, length: f32) -> Vec<(usize, usize, bool)> {
+    let mut fits = Vec::new();
+    for (ei, e) in prj.layout.enclosures.iter().enumerate() {
+        for (k, it) in e.items.iter().enumerate() {
+            let whole = it.kind == ItemKind::Device && it.tag == tag && !it.single_part && it.terminal.is_empty();
+            if !whole || part_by_number(prj, &it.part).is_none_or(|p| !is_strip_part(&p)) {
+                continue;
+            }
+            let rotated = device_rotation(prj, it).is_quarter();
+            if ((if rotated { it.h } else { it.w }) - length).abs() < 0.05 {
+                fits.push((ei, k, rotated));
+            }
+        }
+    }
+    fits
+}
+
+/// Whether terminal strip `tag` is placed with the length of its blocks, which a new number of them changes
+/// ([`refit_strip`]).
+pub fn follows_blocks(prj: &Project, tag: &str) -> bool {
+    !fitted(prj, tag, crate::strips::strip_length(prj, tag)).is_empty()
+}
+
 /// Terminal strips placed whole whose length along the rail is `old` (mm, the length
 /// of their strip layout before a change) take the length of the layout now, so that
 /// the blocks keep their width when levels, spare terminals or the order change the
@@ -999,19 +1031,7 @@ pub fn refit_strip(prj: &mut Project, tag: &str, old: f32) -> usize {
     if new <= 0.0 || (new - old).abs() < 0.01 {
         return 0;
     }
-    let mut fits = Vec::new();
-    for (ei, e) in prj.layout.enclosures.iter().enumerate() {
-        for (k, it) in e.items.iter().enumerate() {
-            let whole = it.kind == ItemKind::Device && it.tag == tag && !it.single_part && it.terminal.is_empty();
-            if !whole || part_by_number(prj, &it.part).is_none_or(|p| !is_strip_part(&p)) {
-                continue;
-            }
-            let rotated = device_rotation(prj, it).is_quarter();
-            if ((if rotated { it.h } else { it.w }) - old).abs() < 0.05 {
-                fits.push((ei, k, rotated));
-            }
-        }
-    }
+    let fits = fitted(prj, tag, old);
     for &(ei, k, rotated) in &fits {
         let e = &mut prj.layout.enclosures[ei];
         let mut it = e.items[k].clone();

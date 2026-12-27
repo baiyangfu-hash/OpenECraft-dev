@@ -2,7 +2,7 @@
 //! potential), the default of nets without a defined potential, presets and connection
 //! classes (wire colour, cross-section and wire type that wires refer to by name).
 
-use crate::builtin::common::{cross_section, hex_color, wire_color};
+use crate::builtin::common::{cross_section, hex_color, line_layer_arg, wire_color, LINE_LAYER};
 use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
@@ -39,17 +39,25 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| list_places(c.project(), a),
     },
     CtxSpec {
+        name: "list_potential_nets",
+        help: tr_const!("Lists the potentials with their signals and the nets each reaches, also through fuses and main contacts: the wires, the wire number and the connection points of every net"),
+        params: &[optional("name", Kind::Str, tr_const!("Potential name; left out: all"))],
+        run: |c, a| list_nets(c.project(), a),
+    },
+    CtxSpec {
         name: "set_potential",
         help: tr_const!("Creates or changes a potential definition; its wires take the colour, cross-section, wire type and part unless set on the wire or its connection class"),
         params: &[
             param("name", Kind::Str, tr_const!("Potential name, e.g. L1 or +24V")),
             optional("new_name", Kind::Str, tr_const!("New name")),
+            optional("signal_of", Kind::Str, tr_const!("Potential this name is a signal of, e.g. L1 for 1L1 behind a breaker; what the signal does not set it takes from there (empty: a potential)")),
             optional("kind", Kind::Str, tr_const!("l, n, pe, dc_plus, dc_minus, signal or other")),
             optional("voltage", Kind::Str, tr_const!("Voltage, e.g. 400 V AC")),
             optional("color", Kind::Str, tr_const!("Wire colour (IEC 60757), e.g. BK")),
             optional("cross_section", Kind::Str, tr_const!("Cross section, e.g. 1.5 mm²")),
             optional("wire_type", Kind::Str, tr_const!("Wire type, e.g. H07V-K")),
             optional("part", Kind::Str, tr_const!("Part number of the wire")),
+            LINE_LAYER,
             optional("description", Kind::Str, tr_const!("Description")),
         ],
         run: set_potential,
@@ -146,12 +154,14 @@ fn kind_name(k: PotentialKind) -> &'static str {
 fn def_json(d: &PotentialDef) -> Value {
     json!({
         "name": d.name,
+        "signal_of": d.signal_of,
         "kind": kind_name(d.kind),
         "voltage": d.voltage,
         "color": d.color,
         "cross_section": d.cross_section,
         "wire_type": d.wire_type,
         "part": d.part,
+        "line_layer": d.layer,
         "description": d.description,
     })
 }
@@ -189,6 +199,29 @@ fn code_json(c: &ColorCode) -> Value {
 
 fn list_potentials(prj: &Project, _: &Args) -> Result<Value, String> {
     list(prj)
+}
+
+fn list_nets(prj: &Project, a: &Args) -> Result<Value, String> {
+    use openecraft_core::netlist::{pin_designation, Netlist};
+    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    let mut all = openecraft_core::potentials::tree(prj, &nl, &open);
+    if let Some(name) = a.str("name").map(str::trim) {
+        all.retain(|p| p.name == name);
+        if all.is_empty() {
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No potential {}", name)));
+        }
+    }
+    let index = openecraft_core::model::connection::Index::all(prj);
+    let net = |i: &usize| {
+        let net = &open.nets[*i];
+        json!({
+            "number": openecraft_core::wirenum::number_in(prj, &index, net),
+            "wires": net.wires.iter().map(|w| w.1).collect::<Vec<_>>(),
+            "points": net.pins.iter().map(|p| pin_designation(prj, *p)).collect::<Vec<_>>(),
+        })
+    };
+    let signal = |s: &openecraft_core::potentials::SignalNode| json!({ "name": s.at.name, "nets": s.nets.iter().map(net).collect::<Vec<_>>() });
+    Ok(Value::Array(all.iter().map(|p| json!({ "name": p.name, "signals": p.signals.iter().map(signal).collect::<Vec<_>>() })).collect()))
 }
 
 fn list_places(prj: &Project, a: &Args) -> Result<Value, String> {
@@ -236,8 +269,16 @@ fn set_potential(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Potential {} already exists", new)));
             }
         }
+        let signal_of = a.str("signal_of").map(str::trim);
+        if let Some(of) = signal_of.filter(|of| !of.is_empty()) {
+            let known = prj.potentials.iter().find(|p| p.name == of).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No potential definition {}", of)))?;
+            if of == name || !known.signal_of.is_empty() || prj.potentials.iter().any(|p| p.signal_of == name) {
+                return Err(tr_fmt!("{} cannot be a signal of {}: a signal belongs to a potential that is no signal itself", name, of));
+            }
+        }
         let color = a.str("color").map(|v| wire_color(prj, v)).transpose()?;
         let cross = a.str("cross_section").map(cross_section).transpose()?;
+        let layer = line_layer_arg(prj, a)?;
         let i = match prj.potentials.iter().position(|p| p.name == name) {
             Some(i) => i,
             None => {
@@ -260,10 +301,17 @@ fn set_potential(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(c) = cross {
             d.cross_section = c;
         }
+        if let Some(l) = layer {
+            d.layer = l;
+        }
+        if let Some(of) = signal_of {
+            d.signal_of = of.into();
+        }
         if let Some(new) = a.str("new_name") {
             d.name = new.trim().into();
+            prj.rename_signal_potential(&name, new.trim());
         }
-        Ok(def_json(d))
+        Ok(def_json(&prj.potentials[i]))
     })
 }
 

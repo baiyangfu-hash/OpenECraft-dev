@@ -109,7 +109,7 @@ pub static TABS: &[Tab] = &[
         key_tip: 'I',
         context: false,
         groups: &[
-            g("symbols", tr_const!("Symbols"), &[L(C::InsertCenter), S(C::UnplacedPane), S(C::DeviceBoxTool), S(C::DeviceConnectionTool)]),
+            g("symbols", tr_const!("Symbols"), &[L(C::InsertCenter), S(C::UnplacedPane), S(C::DeviceBoxTool), S(C::DeviceBoxOutlineTool), S(C::DeviceConnectionTool)]),
             g(
                 "connections",
                 tr_const!("Connections"),
@@ -297,7 +297,7 @@ pub static TABS: &[Tab] = &[
             g(
                 "draw",
                 tr_const!("Draw"),
-                &[S(C::LayoutRail), S(C::LayoutDuct), S(C::LayoutBusbar), S(C::LayoutCutout), S(C::LayoutPlatePlane), S(C::LayoutPartition), S(C::LayoutBarrier), S(C::LayoutSwingFrame), S(C::LayoutRoutingPath), S(C::LayoutReservation), S(C::LayoutDrawWalls), S(C::LayoutInnerWalls), S(C::LayoutRoomDoor), S(C::LayoutRoomWindow), S(C::LayoutRoomPenetration), S(C::LayoutRoomEntry), S(C::LayoutPipeRun)],
+                &[S(C::LayoutRail), S(C::LayoutDuct), S(C::LayoutBusbar), S(C::LayoutCutout), S(C::LayoutPlatePlane), S(C::LayoutPartition), S(C::LayoutBarrier), S(C::LayoutSwingFrame), S(C::LayoutRoutingPath), S(C::LayoutReservation), S(C::LayoutConstraint), S(C::LayoutDrawWalls), S(C::LayoutInnerWalls), S(C::LayoutRoomDoor), S(C::LayoutRoomWindow), S(C::LayoutRoomPenetration), S(C::LayoutRoomEntry), S(C::LayoutPipeRun)],
             ),
             g("routing", tr_const!("Routing"), &[L(C::LayoutRouteByHand), S(C::LayoutFollowRoute), S(C::LayoutSlantRoute), S(C::LayoutRouteAutomatically)]),
             g(

@@ -542,3 +542,5 @@
 542	function.interruption_star
 543	device.report_scheme
 544	cable.report_scheme
+545	page.printed_name
+546	page.counter

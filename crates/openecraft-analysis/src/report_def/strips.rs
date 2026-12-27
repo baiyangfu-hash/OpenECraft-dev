@@ -37,7 +37,7 @@ pub(super) fn strips(prj: &Project, nl: &Netlist, open: &Netlist) -> DerivedRows
             *parts.entry(e.part.as_str()).or_default() += 1;
         }
         let parts: Vec<String> = parts.iter().map(|(p, n)| if *n > 1 { format!("{n}× {p}") } else { p.to_string() }).collect();
-        let mut pages: Vec<String> = terms.iter().map(|t| prj.pages[t.page].name.clone()).collect();
+        let mut pages: Vec<String> = terms.iter().map(|t| prj.printed_page_name(t.page, &prj.pages[t.page].name)).collect();
         pages.dedup();
         let enclosure = prj.layout.find_device(&strip).map(|(e, _)| prj.layout.enclosures[e].name.clone()).unwrap_or_default();
         let length: f32 = layout.iter().map(|e| e.width).sum();

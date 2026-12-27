@@ -47,6 +47,20 @@ les contacts principaux et interrupteurs principaux aussi. Le suivi s'arrête o�
 La carte *Emplacements dans le schéma* du volet Potentiels (*Liaisons › Potentiels*) liste chaque potentiel qui a un symbole,
 même sans définition : les renvois de ses symboles de potentiel et points d'interruption (un clic en montre un), ses pages et
 *Suivre le potentiel*, qui le suit à partir de là. La commande `list_potential_places` (`name` facultatif) donne la même chose avec les fils.
+La carte est un arbre : les signaux d'un potentiel se trouvent sous lui, et *Réseaux* ouvre les réseaux que chaque nom atteint, aussi à travers
+les fusibles et les contacts principaux, avec leurs numéros de fil et points de raccordement ; un clic montre un réseau, le bouton devant lui
+le suit. La commande `list_potential_nets` (`name` facultatif) donne l'arbre. Les réseaux sans potentiel n'y figurent pas.
+
+Un nom peut être un **signal** d'un potentiel : `1L1` derrière le disjoncteur de `L1`, choisi dans *Signal de* du volet Potentiels ou
+avec `signal_of` de `set_potential`. Le signal prend de son potentiel le type, la tension, la couleur, la section, le type de conducteur et
+l'article qu'il ne définit pas. *Suivre le potentiel* traverse les signaux d'un potentiel, *Suivre le signal* reste sur un seul.
+`list_connections` donne le `signal`, les formats de rapport lisent `connection.signal` et `connection.signal_potential`, et la vérification des
+définitions de potentiel signale un signal dont le potentiel n'est pas défini.
+
+Un potentiel et un point de définition de liaison peuvent nommer un **calque** (*Calque* dans le volet Potentiels et dans les propriétés du
+point, `line_layer` de `set_potential` et des commandes des points de définition) : les liaisons sont dessinées avec le type et l'épaisseur
+de ligne du calque, et avec sa couleur là où elles ne montrent pas de couleur de fil, à l'écran, à l'impression et dans les exports. Le point passe avant
+le potentiel, un signal prend le calque de son potentiel. Masquer le calque, ou ne pas l'imprimer, ne masque pas les liaisons.
 
 ## Classes de liaison
 
@@ -127,6 +141,10 @@ pas être comparé faute de données est indiqué sous *Non vérifié*. La liste
 et la tension de chaque entrée appartiennent au projet ; sans liste, chaque câble est candidat.
 *Choisir l'article à la main seulement* dans le navigateur des câbles exclut un câble de la sélection.
 *Générer des câbles…* peut numéroter les câbles et choisir leurs articles dans la même étape.
+
+Le champ de filtre du navigateur des câbles garde les câbles dont le repère, le type, l'article ou la
+description contient le texte. *Choisir la vue* dans le menu du volet (`⋯`) propose *Câbles par structure*,
+*Câbles par type* et *Câbles par article* ; `run_view` affiche les mêmes vues, avec le texte comme entrée `text`.
 
 **Réaffecter les conducteurs** dans le menu contextuel d'un câble du navigateur des câbles place ses
 liaisons sur des conducteurs qui conviennent : un conducteur de protection sur un conducteur de
@@ -457,7 +475,9 @@ recommençant par structure et en gardant les sous-pages (`3.a` ; *Accueil › N
 › Nouvelle sous-page* insère `3.1`, `3.2`, … après la page courante). La forme du nom des sous-pages est un réglage du projet
 (*Gestion des identificateurs de structure › Sous-pages*, `set_subpages`) : minuscules (`3.a`), majuscules (`3.A`), nombres (`3.1`) ou aucune
 sous-page ; sans choix ce sont des nombres, et des lettres dès qu'il y a des sections. Un changement renomme les sous-pages existantes, leur
-ordre et les renvois vers elles restent ; il est refusé tant que deux pages auraient le même nom. Les sections de
+ordre et les renvois vers elles restent ; il est refusé tant que deux pages auraient le même nom. *Longueur minimale des noms de page*, à côté (`set_page_name_length`),
+écrit les noms de page avec des zéros devant : avec 3 caractères, la page `7` se lit `007` dans les rapports, les renvois et les cartouches, `3.a` reste, et la
+page garde son nom `7`. Les sections de
 pages contiennent des pages et des sous-sections comme des répertoires (*Accueil ›
 Nouvelle section*, faites glisser des pages dessus dans le navigateur *Pages*) ; les noms
 des pages portent les numéros de section (`2.3.1`), suivent quand une section est
