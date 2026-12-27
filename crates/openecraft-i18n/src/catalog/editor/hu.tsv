@@ -179,6 +179,7 @@ Add user	Felhasználó hozzáadása
 Add view	Nézet hozzáadása
 Added to both ends of the length for the cut length (insertion depth)	A vágási hosszhoz a hossz mindkét végén hozzáadódik (bedugási mélység)
 Added to each cable end in the enclosure	A szekrényben minden kábelvéghez hozzáadódik
+Added to the device with the part	A cikkel együtt kerül a készülékhez
 Added {} to Vault	{} hozzáadva a Vaulthoz
 Additional power loss	További veszteségi teljesítmény
 Address scheme	Címséma
@@ -953,6 +954,7 @@ Drawn as a connection dot; the routing stays	Csatlakozási pontként rajzolva; a
 Drawn form	Rajzolt űrlap
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Egy szimbólum kiválasztott elhelyezéseit a teljes projektben egy másik szimbólummal rajzolja meg egyetlen visszavonási lépésben, anélkül hogy kijelölné őket az oldalakon
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Még egyszer megrajzolja a kijelölt szimbólum funkcióját, pl. egyvonalas vagy áttekintő oldalon: az új szimbólum a funkció adatait mutatja
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Az oldalakat és a 3D nézeteket OpenGL 3 / WebGL 2 segítségével rajzolja, nagy oldalaknál és helyiségeknél sokkal gyorsabban; ki: a processzor rajzol
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú fölé rajzolja
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú alá rajzolja
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Táblázat helyett megrajzolja a lécet a sorkapcsokkal és áthidalásokkal, a kábeleket az ereikkel, illetve a rézsíneket a műhely számára; az űrlap oszlopai nem használatosak
@@ -1252,6 +1254,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafikus vonal
 Graphic rectangle	Grafikus téglalap
 Graphical form	Grafikus űrlap
+Graphics card	Grafikus kártya
 Greatest distance of the conductor holders on the roof and on the walls	A vezetőtartók legnagyobb távolsága a tetőn és a falakon
 Greatest distance of the posts along a table	Az oszlopok legnagyobb távolsága egy asztal mentén
 Greatest distance of the roof hooks along a rail	A tetőkampók legnagyobb távolsága egy sín mentén
@@ -2538,6 +2541,7 @@ Representation {} added to macro {}	A(z) {} ábrázolás hozzáadva a(z) {} makr
 Representation {} of macro {} replaced	A(z) {1} makró {0} ábrázolása lecserélve
 Requester	Kérelmező
 Required in the surroundings	Előírt a környezetben
+Required: it comes with the part	Kötelező: a cikkel együtt kerül be
 Reservation	Foglalás
 Reservations	Foglalások
 Reserve per cable end	Ráhagyás kábelvégenként
@@ -3565,6 +3569,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Az oszlopok minden oldalon újrakezdődnek-e, vagy folytatódnak a projekt vagy ugyanazon struktúra oldalain
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Amíg egy eszköz pontra vár: írja be mm-ben x y-ként a bázisponttól, @dx dy vagy @hossz<szög alakban az utolsó ponttól, vagy !x y-ként a lapon; kattintásként hat
 Who created the project on the project server and when; not the drawing author below	Ki és mikor hozta létre a projektet a projektszerveren; nem a lenti rajz szerzője
+Whole accessory list: {}	Teljes tartozéklista: {}
 Whole building	Egész épület
 Whole line-up	Teljes sor
 Whole words	Csak teljes szavak

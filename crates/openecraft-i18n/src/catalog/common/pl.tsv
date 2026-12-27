@@ -480,6 +480,7 @@ Name of the template	Nazwa szablonu
 Name of the title block	Nazwa tabliczki rysunkowej
 Net	Sieć
 Never	Nigdy
+New accessory list	Nowa lista akcesoriów
 New group	Nowa grupa
 New identifier	Nowy identyfikator
 New installation	Nowa instalacja
@@ -927,6 +928,7 @@ Texts	Teksty
 The PLC plugin is switched off	Wtyczka PLC jest wyłączona
 The change could not be made an undo step and was not made	Zmiana nie mogła zostać krokiem cofania i nie została wykonana
 The changes are listed as files only: {}	Zmiany są wymienione tylko jako pliki: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Polecenia w kolejności: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Drzwi pokazane jako zamknięte (w przeciwnym razie są pomijane i widać wnętrze)
 The export profile {} is no scheme of a table	Profil eksportu {} nie jest schematem tabeli
 The first {} of {} rows	Pierwsze {} z {} wierszy

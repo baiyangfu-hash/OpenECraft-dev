@@ -476,6 +476,7 @@ Name of the template	Naam van de sjabloon
 Name of the title block	Naam van het titelblok
 Net	Net
 Never	Nooit
+New accessory list	Nieuwe accessoirelijst
 New group	Nieuwe groep
 New identifier	Nieuwe aanduiding
 New installation	Nieuwe installatie
@@ -923,6 +924,7 @@ Texts	Teksten
 The PLC plugin is switched off	De PLC-plugin is uitgeschakeld
 The change could not be made an undo step and was not made	De wijziging kon geen stap voor ongedaan maken worden en is niet uitgevoerd
 The changes are listed as files only: {}	De wijzigingen worden alleen als bestanden vermeld: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	De opdrachten in hun volgorde: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	De deuren gesloten getoond (anders worden ze weggelaten en is de binnenkant te zien)
 The export profile {} is no scheme of a table	Het exportprofiel {} is geen schema van een tabel
 The first {} of {} rows	De eerste {} van {} rijen
