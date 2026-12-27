@@ -623,7 +623,6 @@ Conflicts	Çakışmalar
 Connect an AI service in the settings first.	Önce ayarlarda bir yapay zeka hizmeti bağlayın.
 Connect an AI service…	Yapay zeka hizmeti bağla…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Seçtiğiniz yapay zeka hizmetini bağlayın: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, bu bilgisayardaki bir model (Ollama, LM Studio) veya OpenAI arayüzüne sahip herhangi bir hizmet.
-Connected devices	Bağlı cihazlar
 Connected to:	Şuna bağlı:
 Connection classes	Bağlantı sınıfları
 Connection definition point	Bağlantı tanım noktası
@@ -1445,8 +1444,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Yazısı, fonksiyon metni ve özellikleri fonksiyona aittir; burada değiştirmek fonksiyonu değiştirir.
 Its middle band is half as wide; a wider route is an open area or several routes	Orta şeridi yarı genişliktedir; daha geniş bir yol bir panik önleme alanı veya birkaç yoldur
 Its middle in the floor plan of the room	Odanın kat planındaki ortası
-Its newer items are offered	Daha yeni öğeleri önerilir
-Its newer items are taken without asking	Daha yeni öğeleri sorulmadan alınır
 Its pages and subsections go to the section above	Sayfaları ve alt bölümleri üst bölüme geçer
 Its pages replace the pages taken out	Sayfaları dışarı alınan sayfaların yerini alır
 Its wires take their values from the potential or the project default again	Telleri değerlerini yeniden potansiyelden veya proje varsayılanından alır

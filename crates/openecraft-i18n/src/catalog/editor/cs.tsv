@@ -618,7 +618,6 @@ Conflicts	Konflikty
 Connect an AI service in the settings first.	Nejprve připojte službu AI v nastavení.
 Connect an AI service…	Připojit službu AI…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Připojte službu AI podle svého výběru: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, model na tomto počítači (Ollama, LM Studio) nebo libovolnou službu s rozhraním OpenAI.
-Connected devices	Připojené přístroje
 Connected to:	Připojeno k:
 Connection classes	Třídy spojení
 Connection definition point	Bod definice spojení
@@ -1437,8 +1436,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Popisek, text funkce a vlastnosti patří funkci; jejich úprava zde mění funkci.
 Its middle band is half as wide; a wider route is an open area or several routes	Její střední pás je poloviční šířky; širší cesta je protipanická oblast nebo několik cest
 Its middle in the floor plan of the room	Její střed v půdorysu místnosti
-Its newer items are offered	Její novější položky se nabízejí
-Its newer items are taken without asking	Její novější položky se přebírají bez dotazu
 Its pages and subsections go to the section above	Jeho stránky a pododdíly přejdou do nadřazeného oddílu
 Its pages replace the pages taken out	Jeho stránky nahradí vyčleněné stránky
 Its wires take their values from the potential or the project default again	Její vodiče převezmou hodnoty opět z potenciálu nebo z výchozího nastavení projektu

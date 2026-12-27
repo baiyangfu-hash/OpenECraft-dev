@@ -601,7 +601,6 @@ Conflicts	충돌
 Connect an AI service in the settings first.	먼저 설정에서 AI 서비스를 연결하십시오.
 Connect an AI service…	AI 서비스 연결…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	원하는 AI 서비스를 연결하십시오: Anthropic(Claude), OpenAI, Google Gemini, Mistral, OpenRouter, 이 컴퓨터의 모델(Ollama, LM Studio) 또는 OpenAI 인터페이스를 갖춘 모든 서비스.
-Connected devices	연결된 장치
 Connected to:	연결 대상:
 Connection classes	연결 클래스 목록
 Connection definition point	연결 정의점
@@ -1399,8 +1398,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	레이블, 기능 텍스트 및 속성은 기능의 것이며, 여기서 편집하면 기능이 변경됩니다.
 Its middle band is half as wide; a wider route is an open area or several routes	중간 띠는 절반 너비입니다. 더 넓은 경로는 개방 영역이거나 여러 경로입니다
 Its middle in the floor plan of the room	방 평면도에서의 중심
-Its newer items are offered	더 새로운 항목을 제안합니다
-Its newer items are taken without asking	더 새로운 항목을 묻지 않고 가져옵니다
 Its pages and subsections go to the section above	페이지와 하위 구역은 상위 구역으로 이동됩니다
 Its pages replace the pages taken out	해당 페이지가 반출된 페이지를 대체합니다
 Its wires take their values from the potential or the project default again	해당 전선은 다시 전위 또는 프로젝트 기본값에서 값을 받습니다
