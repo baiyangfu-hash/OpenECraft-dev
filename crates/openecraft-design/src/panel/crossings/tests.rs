@@ -114,3 +114,20 @@ fn what_goes_to_the_door_takes_the_crossing_meant_for_it_then_the_nearest() {
     e.door_crossings[0].y = 1100.0;
     assert!(taken(&e, 100.0, 1000.0, wire, false).is_none());
 }
+
+#[test]
+fn a_loop_shorter_than_the_hinge_needs_is_reported() {
+    let mut e = Enclosure { name: "+S1".into(), width: 800.0, height: 1000.0, ..Default::default() };
+    assert!(doors::set(&mut e, "2"));
+    for leaf in 0..2 {
+        let needs = needed(&e, &doors::leaves(&e)[leaf]);
+        assert!(needs > 100.0 && needs < 200.0, "{needs}");
+        e.door_crossings = vec![DoorCrossing { length: 10.0, ..crossing(1, leaf, 100.0, 50.0) }];
+        assert_eq!(said(&e), [format!("+S1: the door crossing C1 has a loop of 10 mm, the hinge needs {:.0} mm", needs.ceil())]);
+        // Worked out, or long enough.
+        for length in [0.0, needs, 400.0] {
+            e.door_crossings[0].length = length;
+            assert_eq!(said(&e), [""; 0], "{length}");
+        }
+    }
+}

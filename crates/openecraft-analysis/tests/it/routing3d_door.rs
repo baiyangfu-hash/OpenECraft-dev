@@ -639,3 +639,67 @@ fn a_wire_led_by_hand_on_the_door_crosses_where_its_last_point_says() {
     let through = crosses(&Analysis::build(&prj), LEAD);
     assert!(through.0 == alone.0 && through.1 > alone.1 + 100.0, "{through:?} {alone:?}");
 }
+
+#[test]
+fn the_cores_of_a_mixed_cable_take_the_crossing_of_the_cable() {
+    use openecraft_core::model::potentials::{PotentialDef, PotentialKind};
+    let mut prj = demo_project();
+    let an = Analysis::build(&prj);
+    let name = |p| openecraft_core::netlist::pin_designation(&prj, p);
+    let pin = |p: openecraft_core::netlist::PinRef| (prj.pages[p.page].symbols[p.sym].id, p.pin);
+    let cores: Vec<(ConnectionKey, String)> = [OTHER, LEAD]
+        .map(|key| an.connections.iter().find(|c| format!("{}|{}", name(c.a), name(c.b)) == key).unwrap())
+        .map(|c| (ConnectionKey::new(pin(c.a), pin(c.b)), c.net.clone()))
+        .into();
+    assert_ne!(cores[0].1, cores[1].1, "on two nets");
+    let core_rows = cores.iter().zip(["BN", "BU"]).enumerate().map(|(n, ((key, _), name))| Core { id: 987_001 + n as u64, name: name.into(), connection: Some(*key), ..Default::default() }).collect();
+    prj.cables.push(Cable { id: 987_000, tag: CABLE.into(), cores: "BN BU".into(), cross_section: "0.75 mm²".into(), core_rows, ..Default::default() });
+    for ((_, net), kind) in cores.iter().zip([PotentialKind::L, PotentialKind::Signal]) {
+        prj.potentials.retain(|p| p.name != *net);
+        prj.potentials.push(PotentialDef { name: net.clone(), kind, ..Default::default() });
+    }
+    let height = prj.layout.enclosures[0].height;
+    for (y, class) in [(height / 2.0, Class::Power), (height - 60.0, Class::Signal)] {
+        crossing(&mut prj, y, PathKind::Any, 0.0);
+        prj.layout.enclosures[0].door_crossings.last_mut().unwrap().classes = vec![class];
+    }
+    let an = Analysis::build(&prj);
+    let classes: Vec<Class> = cores.iter().map(|(_, net)| openecraft_core::routing3d::class_of_net(&prj, net)).collect();
+    assert_eq!(classes, [Class::Power, Class::Signal]);
+    assert_eq!(an.routing.item(CABLE).unwrap().class, Class::Power);
+    for key in [OTHER, LEAD] {
+        assert_eq!(an.wiring.iter().find(|w| openecraft_core::routing3d::wire_key(w) == key).unwrap().cable, CABLE);
+        let (y, _) = crosses(&an, key);
+        assert!((y - height / 2.0).abs() <= 20.1, "{key} with its cable: {y}");
+    }
+    assert!(laid(&QueryDb::default().analyse(&prj)) == laid(&an));
+    // Without the cable the wire of the signal goes to its own crossing.
+    prj.cables.clear();
+    assert!((crosses(&Analysis::build(&prj), LEAD).0 - (height - 60.0)).abs() <= 20.1);
+}
+
+#[test]
+fn a_frozen_cable_gets_the_length_of_a_crossing_at_its_place_and_is_laid_again_for_one_elsewhere() {
+    use openecraft_core::routing3d::{freeze, Status};
+    let mut prj = with_cable("-K1", "-P1");
+    let an = Analysis::build(&prj);
+    let before = an.routing.item(CABLE).unwrap().clone();
+    let along = on_door(&prj, &before);
+    let hinge = if before.ends[0].door.is_some() { along[along.len() - 1] } else { along[0] };
+    assert_eq!(freeze(&mut prj, &an.routing, &[CABLE.to_string()]), 1);
+    // Where it crosses already: the same way, with the loop set there instead of 150 mm.
+    crossing(&mut prj, hinge[1], PathKind::Cables, 400.0);
+    let an = Analysis::build(&prj);
+    let same = an.routing.item(CABLE).unwrap();
+    assert!(same.status == Status::Frozen && same.points == before.points, "{:?}", same.status);
+    assert!((same.length - before.length - 250.0).abs() < 0.5, "{} {}", same.length, before.length);
+    let change = an.routing.changes.iter().find(|c| c.key == CABLE).expect("told against the length it was frozen with");
+    assert!(change.before == before.length && change.after == Some(same.length));
+    // Elsewhere: the frozen way starts at another place, so it is routed again, and that is told.
+    let height = prj.layout.enclosures[0].height;
+    let y = if hinge[1] > height / 2.0 { 100.0 } else { height - 100.0 };
+    prj.layout.enclosures[0].door_crossings[0].y = y;
+    let an = Analysis::build(&prj);
+    let moved = an.routing.item(CABLE).unwrap();
+    assert!(moved.status == Status::Rerouted && moved.points != before.points, "{:?}", moved.status);
+}

@@ -2029,15 +2029,20 @@ pub struct Wired {
 
 /// First pass of [`virtual_wiring`]: every connection routed on its own, shortest way.
 pub fn wire_connections(prj: &Project, conns: &[Connection]) -> Wired {
-    wire_with(prj, conns, None)
+    wire_connections_of(prj, conns, &crossings::CableClasses::of(prj, conns))
+}
+
+/// [`wire_connections`] for some of the connections of the project, with the classes of all its cables.
+pub fn wire_connections_of(prj: &Project, conns: &[Connection], cables: &crossings::CableClasses) -> Wired {
+    wire_with(prj, conns, None, cables)
 }
 
 /// [`wire_connections`] for one connection, its wire led along the door by `control`.
-pub fn wire_led(prj: &Project, conn: &Connection, control: &crate::model::routing3d::RouteControl) -> Wired {
-    wire_with(prj, std::slice::from_ref(conn), Some(control))
+pub fn wire_led(prj: &Project, conn: &Connection, control: &crate::model::routing3d::RouteControl, cables: &crossings::CableClasses) -> Wired {
+    wire_with(prj, std::slice::from_ref(conn), Some(control), cables)
 }
 
-fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::routing3d::RouteControl>) -> Wired {
+fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::routing3d::RouteControl>, cables: &crossings::CableClasses) -> Wired {
     let mut routed = Vec::new();
     let mut ends = Vec::new();
     let mut open = Vec::new();
@@ -2090,7 +2095,7 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
                 Some(_) => EndKind::Generated,
             };
             let hand = if it.face == Face::Door { led_on_door(e, it.center().x, control, last) } else { Vec::new() };
-            let (w, extra, door_route) = wiring_end_by(e, it, point, (&hand, carried), looped, radius, &|s, t| on_door(ei, s, t));
+            let (w, extra, door_route) = wiring_end_by(e, it, point, (&hand, carried.map(|x| cables.carried(x, &c.cable))), looped, radius, &|s, t| on_door(ei, s, t));
             let door = (it.face == Face::Door).then(|| door_point(e, it, point));
             let c = it.center();
             let at = point.map(|pt| pt.pos).unwrap_or([c.x, c.y, it.z + it.d]);

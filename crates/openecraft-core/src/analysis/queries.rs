@@ -238,8 +238,10 @@ fn wiring_of(db: &Db, k: u64) -> Result<Raw, Error> {
     let Some((prj, at, sub)) = lineup_host(db, k)? else {
         return Ok(Raw { wired: Wired { routed: Vec::new(), ends: Vec::new(), routed_at: Vec::new(), open: Vec::new(), open_at: Vec::new() }, overfull: false });
     };
-    let mut wired = panel::wire_connections(&prj, &sub);
-    crate::routing3d::manual::follow_doors(&prj, &sub, &mut wired);
+    // (The cores of a cable may be in several line-ups.)
+    let cables = panel::crossings::CableClasses::of(&prj, &db.input::<(), Conns>("conns", &())?);
+    let mut wired = panel::wire_connections_of(&prj, &sub, &cables);
+    crate::routing3d::manual::follow_doors(&prj, &sub, &cables, &mut wired);
     for n in wired.routed_at.iter_mut().chain(&mut wired.open_at) {
         *n = at[*n];
     }
