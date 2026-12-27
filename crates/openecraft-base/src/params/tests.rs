@@ -122,7 +122,7 @@ fn a_typed_number_is_finite() {
 #[test]
 fn a_number_no_field_can_hold_is_refused_wherever_it_stands() {
     use crate::error_kind::{kind_of, ErrorKind};
-    let params = [optional("x", Kind::Num, "".into()), optional("points", Kind::Points, "".into()), optional("set", Kind::Object, "".into()), optional("rows", Kind::List, "".into())];
+    let params = [optional("x", Kind::Num, ""), optional("points", Kind::Points, ""), optional("set", Kind::Object, ""), optional("rows", Kind::List, "")];
     for (args, name) in [
         (json!({ "x": 1e39 }), "x"),
         (json!({ "x": -1e39 }), "x"),

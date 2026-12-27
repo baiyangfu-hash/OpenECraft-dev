@@ -329,18 +329,21 @@ pub(super) fn not_finite<'a>(ops: impl IntoIterator<Item = &'a TypedOp>) -> Opti
     let on = |page: u64, object: u64, path: Option<String>| path.map(|path| if page == PROJECT { Odd { page: object, object: PROJECT, path } } else { Odd { page, object, path } });
     let beside = |path: Option<String>| path.map(|path| Odd { page: PROJECT, object: PROJECT, path });
     let row = |name: &str, path: Option<String>| beside(path.map(|path| format!("{name}: {path}")));
-    ops.into_iter().find_map(|op| match op {
-        TypedOp::Create { at, object } => on(at.parent, object.id(), first_not_finite(object)),
-        TypedOp::Update { object, page, before, after } => on(*page, *object, first_brought(Some(before), after)),
-        TypedOp::SetProp { object, page, before, after, .. } => on(*page, *object, first_brought(Some(before), after)),
-        TypedOp::Device { tag, before, after: Some(after), .. } => row(tag, first_brought(before.as_ref(), after)),
-        TypedOp::PartRow { before, after: Some(after), .. } => row(&after.number, first_brought(before.as_ref(), after)),
-        TypedOp::Record { before, after: Some(after), .. } => beside(first_brought(before.as_ref(), after)),
-        TypedOp::SetField { before, after } => match (&**before, &**after) {
-            (FieldValue::pages(before), FieldValue::pages(after)) => odd_on_pages(before.iter(), after.iter()),
-            (before, after) => beside(first_brought(Some(before), after)),
-        },
-        _ => None,
+    // The content of a file is no number: a writer it is handed to is not asked.
+    crate::model::document::with_writer(Box::new(|_| Some(String::new())), || {
+        ops.into_iter().find_map(|op| match op {
+            TypedOp::Create { at, object } => on(at.parent, object.id(), first_not_finite(object)),
+            TypedOp::Update { object, page, before, after } => on(*page, *object, first_brought(Some(before), after)),
+            TypedOp::SetProp { object, page, before, after, .. } => on(*page, *object, first_brought(Some(before), after)),
+            TypedOp::Device { tag, before, after: Some(after), .. } => row(tag, first_brought(before.as_ref(), after)),
+            TypedOp::PartRow { before, after: Some(after), .. } => row(&after.number, first_brought(before.as_ref(), after)),
+            TypedOp::Record { before, after: Some(after), .. } => beside(first_brought(before.as_ref(), after)),
+            TypedOp::SetField { before, after } => match (&**before, &**after) {
+                (FieldValue::pages(before), FieldValue::pages(after)) => odd_on_pages(before.iter(), after.iter()),
+                (before, after) => beside(first_brought(Some(before), after)),
+            },
+            _ => None,
+        })
     })
 }
 
