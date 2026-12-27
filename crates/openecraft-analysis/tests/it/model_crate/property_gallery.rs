@@ -21,8 +21,8 @@ fn every_entry_is_a_format_without_errors_and_is_shown_somewhere() {
         assert_eq!(c.errors, Vec::<String>::new(), "{}", e.key);
         assert!(c.cost <= block_format::EXPENSIVE_STEPS, "{}: {}", e.key, c.cost);
         assert!(entries[..i].iter().all(|x| x.key != e.key), "{} is there twice", e.key);
-        // The example has no module with all its channels on one symbol.
-        if e.key != "plc_channel_list" {
+        // The example has no module with all its channels on one symbol and no station in its PLC hardware.
+        if !["plc_channel_list", "plc_card_list"].contains(&e.key.as_ref()) {
             let (object, text) = preview(&prj, e).unwrap_or_else(|| panic!("{} gives nothing", e.key));
             assert!(object.exists(&prj) && !text.trim().is_empty(), "{}", e.key);
         }
@@ -71,4 +71,17 @@ fn an_entry_a_project_could_not_take_is_refused() {
     ] {
         assert!(bad.check().is_err(), "{bad:?}");
     }
+}
+
+#[test]
+fn the_card_list_gives_the_cards_of_a_station() {
+    use openecraft_core::model::{plc_hw::{Rack, Station}, PlcCard, SymbolInst};
+    use openecraft_core::properties::Object;
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 1010, sym: "plc_in".into(), tag: "-A1".into(), ..Default::default() });
+    prj.plc.stations.push(Station { id: 50, name: "PLC1".into(), tag: "-A1".into(), racks: vec![Rack { id: 61, number: "0".into(), ..Default::default() }], ..Default::default() });
+    prj.plc_cards.insert("-A2".into(), PlcCard { station: 50, rack: 61, slot: "4".into(), description: "DI 8".into(), ..Default::default() });
+    assert_eq!(add(&mut prj, &entry("plc_card_list").unwrap(), Some("user.cards")).unwrap(), "user.cards");
+    let row = ["rack", "slot", "card", "description"].map(|part| get(&prj, &Object::Device("-A1".into()), &format!("user.cards[1].{part}")));
+    assert_eq!(row, ["0", "4", "-A2", "DI 8"]);
 }

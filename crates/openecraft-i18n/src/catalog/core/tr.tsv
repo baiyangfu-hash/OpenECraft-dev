@@ -1516,6 +1516,7 @@ PLC assignment list	PLC atama listesi
 PLC card 8 digital inputs	PLC kartı 8 dijital giriş
 PLC card 8 digital outputs	PLC kartı 8 dijital çıkış
 PLC card data of {} without PLC points	PLC noktası olmayan {} PLC kartı verileri
+PLC card list	PLC kart listesi
 PLC card {} is not assigned to a station	PLC kartı {} bir istasyona atanmamış
 PLC card {}: station {} does not exist	PLC kartı {}: {} istasyonu mevcut değil
 PLC channel {}	PLC kanalı {}
@@ -2261,6 +2262,7 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	Düzen imalatçısı 
 The board has no outline on the layer Edge.Cuts	Kartın Edge.Cuts katmanında dış hattı yok
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Odasındaki yan yana panolar: L biçimli kat planı, iç duvar, kapı ve pencere, yerindeki pano dizisi, bir duvarda prizli bir ray, duvara monte acil durum aydınlatması ve tavan altında bir kablo tavası.
 The cable of {} needs at least {} cores	{} kablosu en az {} damar gerektirir
+The cards of the station of a CPU or bus coupler: rack, slot, linked tag and description of each	Bir CPU veya bus kuplörü istasyonunun kartları: her birinin rack'i, slotu, bağlantılı etiketi ve açıklaması
 The change would change what {} stands for in another element	Değişiklik, {} adının başka bir öğedeki anlamını değiştirir
 The codes set class by class for this project; a project template passes them on	Bu proje için sınıf sınıf belirlenen kodlar; bir proje şablonu bunları aktarır
 The comment does not end	Açıklama sonlanmıyor

@@ -95,6 +95,13 @@ const ENTRIES: &[Entry] = &[
         "each channel in channels\nname:     channel.name\naddress:  channel.address\nsymbol:   channel.symbol\ncomment:  channel.comment",
     ),
     shipped(
+        "plc_card_list",
+        tr_const!("PLC card list"),
+        tr_const!("The cards of the station of a CPU or bus coupler: rack, slot, linked tag and description of each"),
+        ObjectClass::Device,
+        "each card in station_cards\nrack:         card.rack\nslot:         card.slot\ncard:         link(card.device.tag, card)\ndescription:  card.description",
+    ),
+    shipped(
         "device_function_list",
         tr_const!("Functions of a device"),
         tr_const!("Each function of a device, such as the contacts of a relay, with its connection points and linked location"),
