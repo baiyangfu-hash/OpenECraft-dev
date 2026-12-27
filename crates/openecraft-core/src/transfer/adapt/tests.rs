@@ -13,7 +13,7 @@ fn source() -> Project {
     prj.pages.clear();
     for (i, (name, structure)) in [("1", "=A1+CAB1"), ("2", "=A1+CAB1"), ("3", "=A2")].into_iter().enumerate() {
         let id = prj.new_id();
-        let mut page = Page { id, name: name.into(), description: format!("Sheet {name}"), ..Default::default() };
+        let mut page = Page::new(id, name, &format!("Sheet {name}"), PageKind::Schematic);
         dt(structure).apply_to(&mut page);
         prj.pages.push(page);
         let symbols: &[(&str, &str)] = match i {
