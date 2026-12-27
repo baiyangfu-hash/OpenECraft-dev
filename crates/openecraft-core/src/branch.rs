@@ -464,8 +464,8 @@ pub struct Stored {
     folder: PathBuf,
     fs: Fs,
     seen: Vec<u8>,
-    /// Those of a write that failed: a share may have done it and lost the answer.
-    tried: Option<Vec<u8>>,
+    /// The branch of a write that failed, with its operations: a share may have done it and lost the answer.
+    tried: Option<(Branch, Vec<u8>)>,
 }
 
 /// A name of a branch: letters, digits, `-` and `_`, as a folder name every system allows (at most 64 characters, no
@@ -598,6 +598,14 @@ impl Stored {
     /// it is another one. Refused when another program changed the branch since it was read or written here: its steps
     /// would be lost.
     pub fn write(&mut self, head: &Project) -> Result<(), String> {
+        if let Some((branch, ops)) = &self.tried {
+            // Written after all: the branch goes on from there, also from another start.
+            let there = self.fs.read(&self.folder.join(file_of(OPS_FILE, branch.start())));
+            if there.is_ok_and(|there| there == *ops) && branch.merged_in(&self.fs, &self.folder).is_ok() {
+                (self.branch, self.seen) = (branch.clone(), ops.clone());
+                self.tried = None;
+            }
+        }
         let mut next = self.at(head)?;
         let ops = next.ops_file()?;
         let (was, start) = (self.branch.start(), next.start());
@@ -606,25 +614,25 @@ impl Stored {
             return Ok(());
         }
         next.merged |= self.branch.merged_in(&self.fs, &self.folder)?;
-        let there = self.fs.read(&self.folder.join(file_of(OPS_FILE, was))).map_err(|e| self.branch.unwritable(io_error(&e)))?;
-        if there != self.seen {
-            // Written after all, on a share that did not say so.
-            if self.tried.as_ref() != Some(&there) {
-                return Err(self.branch.unwritable(tr("another program changed it")));
-            }
-            self.seen = there;
+        if self.fs.read(&self.folder.join(file_of(OPS_FILE, was))).map_err(|e| self.branch.unwritable(io_error(&e)))? != self.seen {
+            return Err(self.branch.unwritable(tr("another program changed it")));
         }
         let write = |file: &str, bytes: &[u8]| fsys::write_durable(&*self.fs, &self.folder.join(file), bytes).map_err(|e| self.branch.unwritable(io_error(&e)));
-        if was == start {
-            self.tried = Some(ops.clone());
-            write(&file_of(OPS_FILE, start), &ops)?;
+        let written = if was == start {
+            write(&file_of(OPS_FILE, start), &ops)
         } else {
             // The ids name the start: until they are written the branch is as it was, from then on the new one.
             let files = next.to_files()?;
-            for file in [BASE_FILE, OPS_FILE, IDS_FILE] {
+            [BASE_FILE, OPS_FILE, IDS_FILE].into_iter().try_for_each(|file| {
                 let name = if file == IDS_FILE { file.to_string() } else { file_of(file, start) };
-                write(&name, &files[file])?;
-            }
+                write(&name, &files[file])
+            })
+        };
+        if let Err(e) = written {
+            self.tried = Some((next, ops));
+            return Err(e);
+        }
+        if was != start {
             // What is left of the start before is read by nobody.
             for file in [BASE_FILE, OPS_FILE] {
                 _ = self.fs.remove_file(&self.folder.join(file_of(file, was)));

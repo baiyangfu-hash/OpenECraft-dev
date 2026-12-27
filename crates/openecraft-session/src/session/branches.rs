@@ -18,10 +18,13 @@ pub struct OnBranch {
     branch: Arc<Stored>,
     manifest: PathBuf,
     fs: Option<Fs>,
-    /// The state of the history the branch was last written at.
-    pub(super) written: u64,
+    /// The state of the history the branch was last written at; none after a write that failed: what the disk holds is
+    /// not known then.
+    pub(super) written: Option<u64>,
     /// The state that could not be written: tried again with the next step or when the branch is left.
     failed: Option<u64>,
+    /// The state the user discarded in the question about unsaved changes: it is not written when the branch is left.
+    pub(super) discarded: Option<u64>,
     /// The write of the state beside the window ([`Session::flush_branch`]), with the branch as it is after it.
     pub(super) writing: Option<(u64, Handle<(Stored, Result<(), String>)>)>,
     /// The conflicts of the project that waits, if the user has some to decide.
@@ -185,7 +188,7 @@ impl Session {
             None => Some(Undecided { conflicts: self.replay_conflicts.clone(), list: self.replay_list, project: self.prj.project.clone(), keep: self.undecided }),
         };
         self.replace_in(None, head, None, None);
-        self.on_branch = Some(OnBranch { branch: Arc::new(branch), manifest, fs, written: self.history.state(), failed: None, writing: None, undecided });
+        self.on_branch = Some(OnBranch { branch: Arc::new(branch), manifest, fs, written: Some(self.history.state()), failed: None, discarded: None, writing: None, undecided });
         Ok(())
     }
 
@@ -228,14 +231,14 @@ impl Session {
         // An error of the job is of a state written again here.
         _ = self.take_written(true);
         let state = self.history.state();
-        let Some(on) = self.on_branch.as_mut().filter(|on| on.written != state) else { return Ok(()) };
-        on.failed = Some(state);
+        let Some(on) = self.on_branch.as_mut().filter(|on| on.written != Some(state) && on.discarded != Some(state)) else { return Ok(()) };
+        (on.written, on.failed) = (None, Some(state));
         if let Err(e) = Arc::make_mut(&mut on.branch).write(self.history.committed()) {
             // Told by the caller.
             self.refused.retain(|told| *told != e);
             return Err(e);
         }
-        (on.written, on.failed) = (state, None);
+        (on.written, on.failed) = (Some(state), None);
         Ok(())
     }
 
@@ -258,10 +261,10 @@ impl Session {
             Outcome::Failed(why) => Err(why),
         };
         if let Err(e) = result {
-            on.failed = Some(state);
+            (on.written, on.failed) = (None, Some(state));
             return Err(e);
         }
-        (on.written, on.failed) = (state, None);
+        (on.written, on.failed) = (Some(state), None);
         Ok(())
     }
 
@@ -272,7 +275,7 @@ impl Session {
             self.refused.push(e);
         }
         let (state, open) = (self.history.state(), self.has_open_ops());
-        let Some(on) = self.on_branch.as_mut().filter(|on| !open && on.writing.is_none() && on.failed != Some(state) && on.written != state) else { return };
+        let Some(on) = self.on_branch.as_mut().filter(|on| !open && on.writing.is_none() && on.failed != Some(state) && on.written != Some(state)) else { return };
         let Some(runner) = &self.runner else {
             if let Err(e) = self.write_branch() {
                 self.refused.push(e);
@@ -309,7 +312,8 @@ impl Session {
         }
     }
 
-    /// The branch is left for good: waits for it, and tries once more what could not be written.
+    /// The branch is left for good: waits for it, and tries once more what could not be written,
+    /// unless the user discarded it.
     pub(super) fn close_branch(&mut self) {
         self.finish_branch();
         let state = self.history.state();

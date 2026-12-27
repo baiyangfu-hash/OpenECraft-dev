@@ -1490,7 +1490,9 @@ it runs at once on the calling thread; the command line and the servers do not u
   made meanwhile are one write. Leaving, updating and merging the branch, another project and closing wait for the newest
   state (`Session::finish_branch`), without a limit, as for every fold: a share that stops answering during the write holds
   the window that long. A failure is told once for the state it is of; the branch stays unsaved and is
-  written with the next step or when it is left (`Session::close_branch`: one more try). A branch has no journal: a crash loses the steps whose write is not
+  written with the next step or when it is left (`Session::close_branch`: one more try,
+  unless the user discarded the changes in the question about them). What the disk holds after a failure is not known: a
+  share may have done the write and lost the answer, which the next write finds (`Stored::write`). A branch has no journal: a crash loses the steps whose write is not
   over, as it loses the lines of the journal that are not flushed yet, for at most the write under way and the one after
   it. The file before stays whole until then: each file is written beside its place, flushed and renamed over
   (`fsys::write_durable`), and an update, which gives the branch another start, writes the files of the new start under

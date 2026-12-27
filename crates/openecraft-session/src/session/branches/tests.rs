@@ -543,7 +543,7 @@ fn an_undo_during_the_write_of_a_branch_is_unsaved_until_it_is_written_again() {
     s.commit(true);
     assert!(gated.stopped(&s));
     s.undo();
-    assert_eq!(s.on_branch.as_ref().unwrap().written, s.history.state());
+    assert_eq!(s.on_branch.as_ref().unwrap().written, Some(s.history.state()));
     assert!(s.dirty());
     gated.open();
     s.finish_fold();
@@ -564,6 +564,22 @@ fn a_branch_that_could_not_be_written_is_tried_once_more_when_it_is_left() {
         gated.set(|g| g.full = false);
         way(s);
         assert_eq!(stored(&gated)[0], "First");
+    }
+}
+
+#[test]
+fn what_the_user_discards_of_a_branch_is_not_written_when_it_is_left() {
+    let ways: [fn(Session); 3] = [|mut s| s.replace(Project::default(), None, None), drop, |mut s| _ = s.leave_branch().unwrap()];
+    for way in ways {
+        let (gated, mut s) = beside();
+        let before = stored(&gated);
+        gated.set(|g| g.full = true);
+        rename_page(&mut s, 0, "First");
+        s.commit(true);
+        s.discard_unfolded();
+        gated.set(|g| g.full = false);
+        way(s);
+        assert_eq!(stored(&gated), before);
     }
 }
 

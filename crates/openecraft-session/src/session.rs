@@ -1817,9 +1817,14 @@ impl Session {
     /// The user discards the changes the folder lacks (they wait for the newest file format, or
     /// a fold failed): nothing folds them, and closing or replacing the project takes their lines
     /// out of the journal, so that the next open does not replay them. Another edit or Save keeps them after all.
-    /// Nothing for a session that follows a host: the host has its steps and writes them.
+    /// Nothing for a session that follows a host: the host has its steps and writes them. On a branch: what could not
+    /// be written is not tried again.
     pub fn discard_unfolded(&mut self) {
         self.finish_fold();
+        let state = self.history.state();
+        if let Some(on) = &mut self.on_branch {
+            on.discarded = Some(state);
+        }
         if self.stored.is_some() && self.guest.is_none() {
             self.feed_journal();
             self.discarded = true;
@@ -2216,7 +2221,7 @@ impl Session {
         // A branch shown writes its operations after every step: only what is not written yet, or could not be, is
         // unsaved. After an undo to the state written before, the file is about to get the step undone.
         if let Some(on) = &self.on_branch {
-            return on.written != self.history.state() || on.writing.is_some();
+            return on.written != Some(self.history.state()) || on.writing.is_some();
         }
         self.saved != Some(self.history.state()) || self.unconfirmed.is_some() || self.is_folding()
     }
