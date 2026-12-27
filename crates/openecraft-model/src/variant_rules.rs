@@ -42,9 +42,15 @@ pub struct VariantChoice {
 pub fn select_variants(prj: &mut Project, db: &PartsDb, tags: &[String], required: bool) -> VariantChoice {
     prj.settle_part_refs();
     let mut out = VariantChoice::default();
+    // The variants and their bases: the rows of other parts need no search of the database.
+    let mut family = std::collections::HashSet::new();
+    for p in prj.parts.iter().chain(db.summaries()).filter(|p| !p.variant_of.is_empty()) {
+        family.insert(p.number.clone());
+        family.insert(p.variant_of.clone());
+    }
     for tag in tags {
         let rows = prj.devices.get(tag).map(|d| d.parts.clone()).unwrap_or_default();
-        for r in rows.iter().filter(|r| r.role != PartRole::Accessory) {
+        for r in rows.iter().filter(|r| r.role != PartRole::Accessory && family.contains(&r.number)) {
             let Some(part) = find_part(prj, Some(db), &r.number) else { continue };
             if !part.variant_of.is_empty() && part.variant_rule.trim().is_empty() {
                 continue;
