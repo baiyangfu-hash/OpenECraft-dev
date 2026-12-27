@@ -854,7 +854,7 @@ impl Page {
             (Some(a), Some(b)) => std::ptr::eq(a, b),
             _ => false,
         };
-        same_place && self.same_refs(other) && super::page_list::same(self, other)
+        same_place && self.same_refs(other) && super::shared_list::same(self, other)
     }
 
     /// The same drawing: by the cell when both are the same file, else by content (the edits of

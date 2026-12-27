@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use crate::model::page_list::same;
+use crate::model::shared_list::same;
 use crate::model::{Page, PageList, Project};
 
 use super::stats;
