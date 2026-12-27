@@ -16,11 +16,11 @@ use crate::parts::{self, FnKind};
 use crate::analysis::Analysis;
 use crate::props::parts::{self as text_parts, Shown};
 use crate::{graphics, references, structure, text, wirenum};
-use crate::symbols::{Anchor, BlockRow, ContactKind, FieldKind, Func, PictureSource, Prim, SymbolDef, SymbolRef};
+use crate::symbols::{Anchor, BlockRow, ContactKind, Dash, FieldKind, Func, PictureSource, Prim, SymbolDef, SymbolRef};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 
-pub use crate::draw::{baseline, image_placeholder, Draw, Ink, CAP_HEIGHT};
+pub use crate::draw::{baseline, image_placeholder, Draw, Ink, Shapes, CAP_HEIGHT};
 pub use crate::model::VAnchor;
 pub use crate::text::TextStyle;
 
@@ -158,7 +158,7 @@ fn drawing_of<'a>(page: &'a Page, opts: &Opts) -> Option<PageGraphics<'a>> {
 /// disk is read for the call and not kept loaded (`Page::with_graphics`, plan 3.27 / 3.3), so
 /// exporting every page of a project keeps no drawing in memory that was not there before.
 pub fn draw_page(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts) {
-    let cores = netlist::wire_cores_on_page(&an.connections, page_i);
+    let cores = an.wire_cores(page_i);
     let labels = core_labels_with_index(prj, idx, &cores, page_i);
     if opts.drawing_ready {
         return draw_page_with_core_labels(d, prj, idx, an, page_i, opts, (&labels, &cores));
@@ -881,11 +881,11 @@ type References<'a> = &'a dyn Fn(&str) -> Option<Vec<references::Reference>>;
 type Resolve<'a> = (&'a dyn Fn(&str) -> Shown, References<'a>, Pictures<'a>, Option<&'a crate::structure::notation::Notation>);
 
 fn draw_symbol_resolved(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink: Ink, resolve: Resolve) {
-    // A device box drawn to its size.
+    // A device box drawn to its size or its outline.
     if let Some(sz) = s.size {
-        let c = [p(0.0, 0.0), p(sz.x, 0.0), sz, p(0.0, sz.y)].map(|q| s.pos + q.transform(s.rot, false));
-        for i in 0..4 {
-            d.line(c[i], c[(i + 1) % 4], SYMBOL_W, ink, true);
+        let c = s.page_outline().unwrap_or_else(|| [p(0.0, 0.0), p(sz.x, 0.0), sz, p(0.0, sz.y)].map(|q| s.pos + q.transform(s.rot, false)).to_vec());
+        for i in 0..c.len() {
+            d.line(c[i], c[(i + 1) % c.len()], SYMBOL_W, ink, true);
         }
         return;
     }
@@ -931,11 +931,19 @@ pub fn field_text(s: &SymbolInst, kind: FieldKind, notation: Option<&crate::stru
     }
 }
 
+/// The strokes of a line type that is neither solid nor dashed, which the back ends draw themselves.
+fn beyond_dashed(dash: Dash, width: f32) -> Option<graphics::Dashes> {
+    if matches!(dash, Dash::Solid | Dash::Dashed) {
+        return None;
+    }
+    graphics::find_line_type(&[], dash.name())?.dashes(0.0, width)
+}
+
 /// A polygon of a symbol with its outline in `pen` and its fill. One with a fill in the colour of its outline is a single
 /// polygon, its outline solid.
 #[allow(clippy::too_many_arguments)]
-fn draw_outlined(d: &mut dyn Draw, pts: &[P], closed: bool, width: f32, pen: Ink, fill: Option<Ink>, dashed: bool, paint: crate::symbols::Paint) {
-    if paint.is_plain() && (fill.is_some() || !dashed) {
+fn draw_outlined(d: &mut dyn Draw, pts: &[P], closed: bool, width: f32, pen: Ink, fill: Option<Ink>, dash: Dash, paint: crate::symbols::Paint) {
+    if paint.is_plain() && (fill.is_some() || dash.is_solid()) {
         return d.poly(pts, closed, width, pen, fill.is_some());
     }
     if let Some(fill) = fill {
@@ -944,8 +952,11 @@ fn draw_outlined(d: &mut dyn Draw, pts: &[P], closed: bool, width: f32, pen: Ink
             return;
         }
     }
-    if !dashed {
+    if dash.is_solid() {
         return d.poly(pts, closed, width, pen, false);
+    }
+    if let Some(pattern) = beyond_dashed(dash, width) {
+        return patterned(d, pts, closed, width, pen, pattern.period, &pattern.marks);
     }
     for pair in pts.windows(2) {
         d.line(pair[0], pair[1], width, pen, true);
@@ -970,7 +981,13 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
             Prim::PropertyBlock(block) => draw_property_block(d, block, s, ink, property, refs, notation),
             // Only the symbol editor draws a symbol with its conditions.
             Prim::When { draw, .. } => draw_prims_resolved(d, std::slice::from_ref(draw), s, ink, (property, refs, pictures, notation), labels),
-            Prim::Line { a, b, dashed, color, width } => d.line(tf(*a), tf(*b), if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink), *dashed),
+            Prim::Line { a, b, dashed, color, width } => {
+                let (a, b, width, pen) = (tf(*a), tf(*b), if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink));
+                match beyond_dashed(*dashed, width) {
+                    Some(pattern) => patterned(d, &[a, b], false, width, pen, pattern.period, &pattern.marks),
+                    None => d.line(a, b, width, pen, !dashed.is_solid()),
+                }
+            }
             Prim::Poly { pts, closed, fill, color, width, dashed, paint } => {
                 let v: Vec<P> = pts.iter().map(|q| tf(*q)).collect();
                 let fill = fill.then(|| own(&paint.fill_color.or(*color), ink));
@@ -978,7 +995,7 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
             }
             Prim::Circle { c, r, fill, color, width, dashed, paint } => {
                 let (c, width, pen) = (tf(*c), if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink));
-                if !*dashed && (paint.is_plain() || !*fill) {
+                if dashed.is_solid() && (paint.is_plain() || !*fill) {
                     d.circle(c, *r, width, pen, *fill);
                     continue;
                 }
@@ -989,9 +1006,10 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
                 if *fill && paint.no_stroke {
                     continue;
                 }
-                if *dashed {
+                if !dashed.is_solid() {
                     let ring: Vec<P> = (0..72).map(|i| c + p(*r, 0.0).turned(i as f32 * 5.0)).collect();
-                    patterned(d, &ring, true, width, pen, 2.5, &[(0.0, 1.5)]);
+                    let pattern = beyond_dashed(*dashed, width).unwrap_or(graphics::Dashes { period: 2.5, marks: vec![(0.0, 1.5)] });
+                    patterned(d, &ring, true, width, pen, pattern.period, &pattern.marks);
                 } else {
                     d.circle(c, *r, width, pen, false);
                 }
@@ -1539,13 +1557,14 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
 }
 
 fn draw_placed_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst, pp: &PlacedProp) {
+    let size = pp.size * s.text_factor(&prj.pages[page_i]);
     for (i, r) in references::shown(prj, idx, page_i, def, s).iter().enumerate() {
         let shown = if pp.name && i == 0 { format!("{}: {}", tr("Cross references"), r.text) } else { r.text.clone() };
-        let q = s.pos + pp.offset + p(0., i as f32 * pp.size * 1.35);
-        d.text(q, &shown, pp.size, pp.anchor, VAnchor::Middle, Ink::CrossRef);
+        let q = s.pos + pp.offset + p(0., i as f32 * size * 1.35);
+        d.text(q, &shown, size, pp.anchor, VAnchor::Middle, Ink::CrossRef);
         if let Some(page) = r.page {
             d.link_symbol(r.sym_id);
-            link_text(d, q, &shown, pp.size, pp.anchor, page);
+            link_text(d, q, &shown, size, pp.anchor, page);
         }
     }
 }
@@ -1692,7 +1711,10 @@ fn tag_block_origin(def: &SymbolDef, s: &SymbolInst, sizes: &[f32], side: TagSid
     match (s.tag_offset, side) {
         (Some(o), _) => (s.pos.x + o.x, s.pos.y + o.y, Anchor::Left),
         // Inside the top left corner of a device box, clear of the points on its outline.
-        (None, _) if crate::device_boxes::is_box(s) => (bounds.min.x + 1.5, bounds.min.y + 1.5, Anchor::Left),
+        (None, _) if crate::device_boxes::is_box(s) => {
+            let at = s.page_outline().map_or(bounds.min + p(1.5, 1.5), |polygon| crate::model::region::Region { polygon, ..Default::default() }.label_pos() + p(0.5, 0.5));
+            (at.x, at.y, Anchor::Left)
+        }
         (None, TagSide::Left) => (bounds.min.x - 1.2, bounds.center().y - total / 2.0, Anchor::Right),
         (None, TagSide::Right) => (bounds.max.x + 1.2, bounds.center().y - total / 2.0, Anchor::Left),
         (None, TagSide::Above) => (bounds.center().x, bounds.min.y - 1.0 - total, Anchor::Center),
@@ -1773,6 +1795,15 @@ fn tag_field_boxes(def: &SymbolDef, s: &SymbolInst) -> Vec<R> {
 /// clear of them and of wires, else it stays. Blocks placed by hand stay where they
 /// are.
 fn tag_block_layout(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> (Vec<TagLine>, TagSide) {
+    let (mut lines, side) = tag_block_lines(prj, idx, page_i, def, s);
+    // Only the texts of a device box have a factor, and its block stands inside it on any side.
+    let factor = s.text_factor(&prj.pages[page_i]);
+    lines.iter_mut().for_each(|l| l.size *= factor);
+    (lines, side)
+}
+
+/// [`tag_block_layout`] before the scale of the page.
+fn tag_block_lines(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> (Vec<TagLine>, TagSide) {
     let mut lines: Vec<TagLine> = if def.has_function_text_field() { Vec::new() } else { prj.function_of(s).function_text.lines().map(|l| TagLine::text(l.to_string(), 2.0, "FUNCTION_TEXT")).collect() };
     lines.extend(references::in_tag_block(prj, idx, page_i, def, s).into_iter().map(|r| TagLine { text: r.text, size: 2.0, reference: true, target: r.page.map(|page| (page, r.sym_id)), field: None }));
     let tag = (!s.tag.is_empty() && !hides_tag(prj, page_i, def, s) && !def.has_tag_field()).then(|| TagLine::text(prj.structures.notation.show(&structure::relative_at(&prj.pages[page_i], s.pos, &s.tag)), TAG_SIZE, "TAG"));
@@ -1968,14 +1999,15 @@ pub fn props_bounds(prj: &Project, page_i: usize, s: &SymbolInst, def: Option<&S
         .map(|(pp, pl)| match pl {
             Some(pl) => pl.bounds,
             None => {
-                let w = 3.0 * pp.size * text::LETTER;
+                let size = pp.size * s.text_factor(&prj.pages[page_i]);
+                let w = 3.0 * size * text::LETTER;
                 let q = s.pos + pp.offset;
                 let x0 = match pp.anchor {
                     Anchor::Left => q.x,
                     Anchor::Center => q.x - w / 2.0,
                     Anchor::Right => q.x - w,
                 };
-                R::from_points(p(x0, q.y - pp.size * 0.7), p(x0 + w, q.y + pp.size * 0.7))
+                R::from_points(p(x0, q.y - size * 0.7), p(x0 + w, q.y + size * 0.7))
             }
         })
         .collect()
@@ -2181,7 +2213,7 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
     let dev = idx.devices.get(&s.tag)?;
     // A main function without a contact image of its own lists only its contacts.
     let contacts_only = !matches!(def.func, Func::Main { mirror: true });
-    let rows = contact_rows(prj, page_i, &s.tag, &references::main_auxs(prj, &s.tag, dev), contacts_only);
+    let rows = contact_rows(prj, idx, page_i, &s.tag, &references::main_auxs(prj, &s.tag, dev), contacts_only);
     if rows.is_empty() {
         return None;
     }
@@ -2227,7 +2259,7 @@ fn pins_right(def: &SymbolDef, s: &SymbolInst) -> f32 {
 /// The rows of the contact image of device `tag`: its placed contacts and other auxiliary
 /// functions (`auxs`), these with their own symbol, then the unused contacts of its parts
 /// as reserve.
-fn contact_rows(prj: &Project, page_i: usize, tag: &str, auxs: &[Loc], contacts_only: bool) -> Vec<ContactRow> {
+fn contact_rows(prj: &Project, idx: &Index, page_i: usize, tag: &str, auxs: &[Loc], contacts_only: bool) -> Vec<ContactRow> {
     let mut rows = Vec::new();
     for loc in auxs {
         let (Some(def), Some(inst)) = (find_symbol(prj, loc), find_inst(prj, loc)) else { continue };
@@ -2239,7 +2271,7 @@ fn contact_rows(prj: &Project, page_i: usize, tag: &str, auxs: &[Loc], contacts_
         }
     }
     // Unused contacts of the assigned parts (function templates) are shown as reserve.
-    for f in parts::reserve_functions(prj, None, tag) {
+    for f in parts::reserve_functions_on(prj, None, tag, &idx.pages_of(prj, tag)) {
         let kind = match f.kind {
             FnKind::No => ContactKind::No,
             FnKind::Nc => ContactKind::Nc,
@@ -3615,7 +3647,64 @@ fn draw_model_2d_in(d: &mut dyn Draw, m: &Model2d, it: &PanelItem, tf: &dyn Fn(f
         let point=panel::front_point(it,rotation,at,len,[q[0]/m.width,q[1]/m.height]);tf(point.x,point.y)
     };
     let angle=if it.rotation.is_some() {-(rotation.degrees() as f32)} else {0.};
-    draw_prims_2d_at_angle(d, &m.prims, &map, s * k, 0.15, ink,angle);
+    // What comes after the first text stays above it.
+    let leading = m.prims.iter().position(|q| matches!(q, Prim2d::Text { .. })).unwrap_or(m.prims.len());
+    let (shapes, rest) = m.prims.split_at(leading);
+    let origin = map([0.0, 0.0]);
+    let local = |q: [f32; 2]| map(q) - origin;
+    let outline = || shapes_outline(shapes, [m.width, m.height], &local, s * k, ink);
+    let shared = shapes.len() >= SHARED_SHAPES
+        && d.shapes(&Shapes { at: origin, ink, outline: &outline }, &|d| draw_prims_2d_at_angle(d, shapes, &local, s * k, 0.15, ink, angle));
+    draw_prims_2d_at_angle(d, if shared { rest } else { &m.prims }, &map, s * k, 0.15, ink,angle);
+}
+
+/// Front views with fewer shapes are shorter drawn in place.
+const SHARED_SHAPES: usize = 8;
+
+/// What tells the shapes of a front view of `size` placed by `map` from others, and their bounds.
+fn shapes_outline(prims: &[Prim2d], size: [f32; 2], map: &dyn Fn([f32; 2]) -> P, s: f32, ink: Ink) -> (u64, R) {
+    use std::hash::{Hash, Hasher};
+    let mut hash = std::hash::DefaultHasher::new();
+    let mut bounds = R::from_points(map([0.0, 0.0]), map([0.0, 0.0]));
+    // The size on paper to a hundredth of a millimetre: equal parts differ by the rounding of their positions.
+    let (u, v) = (map([size[0], 0.0]), map([0.0, size[1]]));
+    [u.x, u.y, v.x, v.y, s * size[0]].map(|v| (v * 100.0).round() as i64).hash(&mut hash);
+    size.map(f32::to_bits).hash(&mut hash);
+    format!("{ink:?}").hash(&mut hash);
+    let mut add = |q: &[f32; 2], r: f32| {
+        q.map(f32::to_bits).hash(&mut hash);
+        r.to_bits().hash(&mut hash);
+        let c = map(*q);
+        bounds.extend(c - p(r * s, r * s));
+        bounds.extend(c + p(r * s, r * s));
+    };
+    let mut kinds = Vec::with_capacity(prims.len());
+    for prim in prims {
+        match prim {
+            Prim2d::Line { a, b } => {
+                add(a, 0.0);
+                add(b, 0.0);
+                kinds.push((0, 2, false, false));
+            }
+            Prim2d::Rect { min, max, fill } => {
+                add(min, 0.0);
+                add(max, 0.0);
+                kinds.push((1, 2, true, *fill));
+            }
+            Prim2d::Circle { c, r, fill } => {
+                add(c, *r);
+                kinds.push((2, 1, true, *fill));
+            }
+            Prim2d::Polyline { pts, closed, fill } => {
+                pts.iter().for_each(|q| add(q, 0.0));
+                kinds.push((3, pts.len(), *closed, *fill));
+            }
+            Prim2d::Text { .. } => {}
+        }
+    }
+    kinds.hash(&mut hash);
+    // Room for the lines of a plot style (up to 2.11 mm) and the tips of sharp corners: a PDF clips at the bounds.
+    (hash.finish(), bounds.expand(1.5))
 }
 
 /// The elements of a terminal strip: each part's front view in its cell, a plain
