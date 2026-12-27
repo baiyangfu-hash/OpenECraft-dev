@@ -158,6 +158,8 @@ impl NewFolder {
     /// on a share out of reach.
     pub(super) fn clear(&self) {
         let Made { mut files, folders } = std::mem::take(&mut *self.made());
+        // The next Save as to this folder writes every file again, also those with the content of now.
+        layout::forget(&self.fs, &self.manifest);
         // Renamed after all, on a share that did not say so.
         if let Some(manifest) = files.get(&self.aside).copied() {
             files.insert(self.manifest.clone(), manifest);

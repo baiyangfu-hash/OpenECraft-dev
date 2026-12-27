@@ -971,7 +971,12 @@ impl Session {
     fn leave_lost_host(&mut self, tries: usize) {
         self.requests.clear();
         // Written or refused by the fence of the lease: what the files lack is known then.
+        let at = self.stored_at.clone();
         self.finish_fold();
+        if self.stored_at != at {
+            // A Save as ended with it: the project left this host with its folder.
+            return;
+        }
         let Some(host) = self.host.take() else { return };
         self.keep_approvals(&host);
         drop(host);

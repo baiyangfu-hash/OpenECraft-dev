@@ -149,8 +149,9 @@ impl App {
         if !save_as && self.session.files_held() {
             return self.notify(ctx, self.session.held_text());
         }
-        // The project folder gets what its journal holds at once (Save folds); Save as folds once the place is chosen.
-        if !save_as {
+        // The project folder gets what its journal holds at once (Save folds); Save as folds once the place is chosen,
+        // which the browser does not tell.
+        if !save_as || !FileIo::can_save_in_place() {
             self.session.fold_now();
         }
         // The record of the counter before the files that hold the new ids: without it
@@ -1367,10 +1368,16 @@ impl App {
                 }
             }
             Purpose::Preplanning => self.import_preplanning(ctx, &loaded.bytes),
-            Purpose::SettingsScheme => match step(&mut self.session, "import_settings", |prj| openecraft_core::settings_scheme::apply(prj, &loaded.text())) {
-                Ok(parts) => self.notify(ctx, tr_fmt!("Settings taken over: {}", parts.iter().map(|p| tr(p)).collect::<Vec<_>>().join(", "))),
-                Err(e) => self.notify_error(ctx, e),
-            },
+            Purpose::SettingsScheme => {
+                let left_out = openecraft_core::settings_scheme::left_out(&self.session.prj, &loaded.text());
+                match step(&mut self.session, "import_settings", |prj| openecraft_core::settings_scheme::apply(prj, &loaded.text())) {
+                    Ok(parts) => {
+                        let taken = tr_fmt!("Settings taken over: {}", parts.iter().map(|p| tr(p)).collect::<Vec<_>>().join(", "));
+                        self.notify(ctx, std::iter::once(taken).chain(left_out).collect::<Vec<_>>().join("\n"));
+                    }
+                    Err(e) => self.notify_error(ctx, e),
+                }
+            }
             Purpose::PlotStyles => self.import_plot_styles(ctx, &loaded.bytes),
             Purpose::CheckScheme => match crate::app::check_ui::check_step(&mut self.session, &self.plugins, crate::app::check_ui::Step::ApplyScheme(loaded.text())) {
                 Ok(()) => self.notify(ctx, tr("Check scheme taken over")),
@@ -2021,7 +2028,7 @@ fn marking_choices(prj: &openecraft_core::model::Project) -> [Vec<String>; 2] {
             revisions.push(r.name.clone());
         }
     }
-    [prj.revision_marking.styles.iter().map(|s| s.name.clone()).filter(|n| !n.is_empty()).collect(), revisions]
+    [prj.resolved_items("revision_style", |s| s.revision_style.as_slice()).into_iter().map(|s| s.name.clone()).filter(|n| !n.is_empty()).collect(), revisions]
 }
 
 /// The label and the choices of the parameter `name` of the export `e` when it is one of its revision marking
