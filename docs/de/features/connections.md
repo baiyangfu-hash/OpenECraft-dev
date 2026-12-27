@@ -39,7 +39,7 @@ zeigen sie so, wie sie geschrieben sind. Ein Code, den Verbindungen oder Potenzi
 verwenden, kann nicht gelöscht werden.
 
 **Verfolgen** (*Ansicht › Anzeigen*) hebt die Verbindung der ausgewählten Leitung auf jeder Seite hervor und bleibt beim
-Blättern an; derselbe Befehl erneut schaltet es aus. *Netz verfolgen* folgt den Leitungen über Abbruchstellen bis zu den
+Blättern an; derselbe Befehl erneut schaltet es aus. *Netz verfolgen* folgt den Leitungen über Unterbrechungspunkte bis zu den
 nächsten Anschlüssen von Betriebsmitteln und Klemmen, *Signal verfolgen* geht weiter durch Klemmen, Stecker und
 Schutzgeräte (Sicherungen, Leitungsschutzschalter) bis zu den Hauptkontakten, die es schalten, und den Verbrauchern, *Potenzial verfolgen* auch
 durch Hauptkontakte und Hauptschalter. Das Verfolgen endet, wo eine Leitung einen eigenen Potenzialnamen hat (`1L1` hinter einem Schutzschalter). Der Befehl
