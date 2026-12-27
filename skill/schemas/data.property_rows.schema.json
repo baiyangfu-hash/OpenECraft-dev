@@ -8445,12 +8445,12 @@
             {
               "additionalProperties": false,
               "properties": {
-                "text": {
-                  "type": "string"
+                "bool": {
+                  "type": "boolean"
                 }
               },
               "required": [
-                "text"
+                "bool"
               ],
               "type": "object"
             },
@@ -8458,8 +8458,8 @@
               "$ref": "#/$defs/value"
             }
           ],
-          "description": "Channel designation",
-          "title": "plc.channel_designation"
+          "description": "Leave out of addressing",
+          "title": "plc.not_addressed"
         },
         "0.54": {
           "anyOf": [
@@ -8490,6 +8490,27 @@
             {
               "additionalProperties": false,
               "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Channel designation",
+          "title": "plc.channel_designation"
+        },
+        "0.541": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
                 "bool": {
                   "type": "boolean"
                 }
@@ -8506,7 +8527,7 @@
           "description": "The motors behind it run together",
           "title": "device.motors_together"
         },
-        "0.541": {
+        "0.542": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8527,7 +8548,7 @@
           "description": "The motors behind a protective device run together",
           "title": "project.motors_together"
         },
-        "0.542": {
+        "0.543": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8548,7 +8569,7 @@
           "description": "Source of the star",
           "title": "function.interruption_star"
         },
-        "0.543": {
+        "0.544": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8569,7 +8590,7 @@
           "description": "Report scheme",
           "title": "device.report_scheme"
         },
-        "0.544": {
+        "0.545": {
           "anyOf": [
             {
               "additionalProperties": false,
