@@ -166,8 +166,11 @@ pub const DATED_FORMAT: FileFormat = FileFormat::dated(2026, 12, 20);
 /// refer to their station by its ID (roadmap 2.30 PR 2), which 0.1.7 would read as unassigned;
 /// opening an older file gives its stations IDs ([`Project::upgrade_plc_ids`]).
 pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
-/// The newest file format this version reads and writes: 2026.12.27 (0.1.8), the format 2026.12.24 of its
-/// development builds named after the release. 2026.12.22 names the device or cable of a
+/// The newest file format this version reads and writes. 2026.12.28 holds what came after 0.1.8, which writes
+/// 2026.12.27 (the format 2026.12.24 of its development builds named after the release): line types of symbol graphics
+/// by name ([`crate::symbols::Dash`]), which 0.1.8 cannot read, and the outlines of device boxes
+/// ([`SymbolInst::outline`]), what AI agents may change of the checks and the seals of inspection reports, which it
+/// would drop on a save. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
@@ -188,7 +191,7 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// release renames it after the release's date (`docs/releasing.md`). Development builds thus
 /// write a format every later release reads (as older, upgraded with a backup) and no earlier
 /// one does.
-pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 27);
+pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 28);
 /// See [`Project::id_floor`]: equal to every other one, so that it is never compared. The
 /// counter, and the drawn IDs the source of the pages on disk read after the open.
 #[derive(Clone, Debug, Default)]
@@ -1871,6 +1874,14 @@ pub struct SymbolInst {
     /// +x / +y before the rotation (see [`crate::device_boxes`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<P>,
+    /// Corners of a device box that is no rectangle, from `pos` before the rotation; `size` is
+    /// then the extent of them, for versions that know rectangles only. Empty: a rectangle.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub outline: Vec<P>,
+    /// Device box: on a schematic page its texts are drawn in the scale of the page
+    /// ([`Page::scale`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub scale_texts: bool,
     /// Connection point designation placed by hand (symbols with one connection point,
     /// such as device connection points); None: beside the connection point.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1954,9 +1965,26 @@ impl SymbolInst {
     /// else the symbol's.
     pub fn local_bounds(&self, def: &crate::symbols::SymbolDef) -> crate::geom::R {
         match self.size {
+            Some(_) if self.outline.len() >= 3 => {
+                let mut r = crate::geom::R::nothing();
+                self.outline.iter().for_each(|q| r.extend(*q));
+                r
+            }
             Some(sz) => crate::geom::R::from_points(p(0.0, 0.0), sz),
             None => def.bounds,
         }
+    }
+
+    /// The corners on the page of a device box that is no rectangle (a device box is not
+    /// mirrored).
+    pub fn page_outline(&self) -> Option<Vec<P>> {
+        (self.size.is_some() && self.outline.len() >= 3).then(|| self.outline.iter().map(|q| self.pos + q.transform(self.rot, false)).collect())
+    }
+
+    /// How much larger the texts of the symbol are drawn on `page`: those of a device box set
+    /// to it follow the scale of a schematic page (1 : 2 draws them half as large).
+    pub fn text_factor(&self, page: &Page) -> f32 {
+        if self.scale_texts && page.kind == PageKind::Schematic { 1.0 / crate::graphics::page_scale(page) } else { 1.0 }
     }
 
     /// Area of the symbol graphics on the page (a device box is not mirrored).
@@ -2094,6 +2122,8 @@ impl Default for SymbolInst {
             values: Default::default(),
             plc_bindings: BTreeMap::new(),
             size: None,
+            outline: Vec::new(),
+            scale_texts: false,
             pin_label: None,
             pin_ends: BTreeMap::new(),
             box_role: DeviceBoxRole::Device,

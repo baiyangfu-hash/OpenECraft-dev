@@ -3,6 +3,8 @@
 The notable changes of each OpenECraft release. The section of a version is the text of
 its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
+## [0.1.9] - unreleased
+
 ## [0.1.8] - 2026-12-27
 
 - **File dialogs:** the dialogs that open or save a file or choose a folder belong to the window of the program and stay in front of it. Before, a click beside such a dialog could send it behind the window, and OpenECraft looked frozen (#2101).
