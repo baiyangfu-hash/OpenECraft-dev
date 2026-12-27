@@ -276,12 +276,14 @@ fn an_imported_check_scheme_is_held_to_the_setting_for_programs() {
 fn a_program_does_not_set_the_name_a_person_signs_with() {
     use openecraft_core::engine::Origin;
     let mut s = session();
-    let set = json!({ "key": openecraft_core::settings::IDENTITY, "value": "Anna", "level": "user" });
-    for (origin, terminal) in [(Origin::Mcp, false), (Origin::Mcp, true), (Origin::Cli, false)] {
-        s.origin = origin;
-        s.plugins.ask_sign_off = terminal.then_some(|_: &str| true);
-        let e = run(&mut s, "set_setting_level", set.clone()).unwrap_err();
-        assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{origin:?} {terminal}: {e}");
+    // By its short name and with blanks too, as the settings take them.
+    for key in ["project.identity", "identity", " identity "] {
+        for (origin, terminal) in [(Origin::Mcp, false), (Origin::Mcp, true), (Origin::Cli, false)] {
+            s.origin = origin;
+            s.plugins.ask_sign_off = terminal.then_some(|_: &str| true);
+            let e = run(&mut s, "set_setting_level", json!({ "key": key, "value": "Anna", "level": "user" })).unwrap_err();
+            assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{key} {origin:?} {terminal}: {e}");
+        }
     }
 }
 

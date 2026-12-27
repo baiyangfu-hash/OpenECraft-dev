@@ -1787,14 +1787,19 @@ impl Session {
         ran.map_err(|e| openecraft_api::handler_error(&answer.cause.plugin, e))
     }
 
-    /// Names who makes the steps from now on in the record of changed check settings: the agent of the MCP server, else the
-    /// command line with its author.
-    pub fn name_program(&mut self) {
-        let name = match (&self.agent, self.origin) {
+    /// The name of this program in the record of what programs change.
+    pub fn program_name(&self) -> String {
+        match (&self.agent, self.origin) {
             (Some(agent), openecraft_core::engine::Origin::Mcp) => format!("MCP ({agent})"),
             (None, openecraft_core::engine::Origin::Mcp) => "MCP".into(),
             _ => format!("command line ({})", self.author_name()),
-        };
+        }
+    }
+
+    /// Names who makes the steps from now on in the record of changed check settings: the agent of the MCP server, else the
+    /// command line with its author.
+    pub fn name_program(&mut self) {
+        let name = self.program_name();
         // Read for a person at a terminal alone, who may release.
         let outside = match (self.plugins.ask_sign_off, self.folder(), &self.project) {
             (Some(_), Some(dir), Some(prj)) => openecraft_core::store::history::schemes_changed_outside(&openecraft_core::fsys::Native, &dir, prj, false),

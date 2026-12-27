@@ -469,16 +469,18 @@ impl WeakChecks {
 /// The check schemes changed outside the program, asked of the history of the project folder when the schemes changed.
 #[derive(Default)]
 pub struct Outside {
-    of: Option<Vec<CheckScheme>>,
+    /// The folder and the schemes of General and of the other standards it is of.
+    of: Option<(Option<String>, Vec<CheckScheme>)>,
     names: Vec<String>,
 }
 
 impl Outside {
-    fn of(&mut self, session: &Session) -> &[String] {
-        let schemes = &session.prj.check_settings.schemes;
-        if self.of.as_ref() != Some(schemes) {
-            self.names = if schemes.is_empty() { Vec::new() } else { session.schemes_changed_outside() };
-            self.of = Some(schemes.clone());
+    pub fn of(&mut self, session: &Session) -> &[String] {
+        let prj = &session.prj;
+        let schemes = || prj.check_settings.schemes.iter().chain(prj.standards.libraries.values().flat_map(|l| &l.check_scheme));
+        if !self.of.as_ref().is_some_and(|(file, of)| *file == session.file_name && of.iter().eq(schemes())) {
+            self.names = session.schemes_changed_outside();
+            self.of = Some((session.file_name.clone(), schemes().cloned().collect()));
         }
         &self.names
     }

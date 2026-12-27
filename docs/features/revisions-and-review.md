@@ -75,12 +75,12 @@ them and whenever: in the *Revisions* pane, in the question that starts the next
 check that is off stays off after the release, and is named again before the next one.
 
 The setting does not cover the data the safety checks work with: the supply, the channels of a safety function, the declared
-ratings of an enclosure. A program may always enter them; each change is recorded and listed with the others. When the project
+ratings of an enclosure. A program may always enter them; each change is recorded and listed with the others. Changes of part data (breaking capacity, for example) are not recorded. When the project
 later gives other verdicts or limits than those an inspection report was signed with, the report shows the signature as
 *Out of date*.
 
 Before a branch is merged, the *Project branches* pane lists the releases and sign-offs it brings, with their names and dates. It cannot
-tell which program wrote them. A check scheme whose file another program changes is taken over and recorded while the project is
+tell which program wrote them. An AI agent with a shell can run git or `merge_project_file` itself; the refusal holds for MCP only. A check scheme whose file another program changes is taken over and recorded while the project is
 open; one changed while it was closed is named in the *Revisions* pane. A master library the project follows is recorded the same way.
 
 The program takes an edit in the editor as made by a person, unless a plugin or a stored script made it. The question

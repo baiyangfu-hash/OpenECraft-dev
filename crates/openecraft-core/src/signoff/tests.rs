@@ -481,9 +481,13 @@ fn a_check_scheme_of_a_standard_is_held_to_the_same_rules() {
     let done = step(&prj, &agent(), shadow).unwrap();
     assert!(!done.checks().is_enabled("safety"), "the standard's scheme is the one in use");
     let list = changes_since_release(&done);
-    assert!(list.iter().any(|c| c.net.setting == "scheme_in_use" && c.net.safety && c.net.after == "House (acme)"), "{list:?}");
+    assert!(list.iter().any(|c| c.net.setting == "scheme_in_use" && c.net.safety && c.net.after == "House, acme"), "{list:?}");
     assert!(list.iter().any(|c| c.net.setting == "check" && c.net.name.starts_with("safety") && c.net.after == "off"), "{list:?}");
     assert!(weak(&done).iter().any(|w| w.0 == "safety" && w.1), "shown before a release");
+    // The line of a scheme names it with its standard, also when it is gone again.
+    let gone = step(&done, &agent(), |p| p.standards.libraries.clear()).unwrap();
+    let lines: Vec<String> = changes_since_release(&gone).iter().filter(|c| c.net.setting == "scheme").map(|c| change_text(&c.net)).collect();
+    assert!(lines.iter().any(|l| l.contains("House, acme")), "{lines:?}");
     // Taking the standard off the list again is told too, and undone by nobody unseen.
     let back = step(&done, &agent(), |p| p.standards.order.clear()).unwrap();
     assert!(back.checks().is_enabled("safety") && back.check_settings.agent_changes.len() > done.check_settings.agent_changes.len());

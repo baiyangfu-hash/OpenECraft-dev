@@ -166,35 +166,62 @@ fn files_of_a_split_project_are_merged_for_git() {
     assert_eq!(std::fs::read_to_string(&ours).unwrap(), "15\n");
 }
 
-/// git merges with the command line; an agent brings no release or sign-off in by the merge of a single file.
+/// git merges with the command line. An agent merges no single file: the files are those of a saved folder and of a saved
+/// split project, where the signature and the policy lie deep in the index.
 #[test]
-fn an_agent_merges_no_sign_off_out_of_a_file() {
+fn an_agent_merges_no_file_of_a_project() {
+    use openecraft_core::engine::Origin;
+    use openecraft_core::model::checks::AgentPolicy;
     let dir = temp_dir("mgmt-merge-signed");
+    let plain = openecraft_core::sample::demo_project();
+    let mut signed = plain.clone();
+    signed.inspection.header.signed_by = "Anna".into();
+    signed.check_settings.agents = AgentPolicy::None;
     let mut s = session();
-    let file = |name: &str, content: &str| {
-        let path = dir.join(name);
-        std::fs::write(&path, content).unwrap();
-        path.display().to_string()
+    let saved = |name: &str, prj: &openecraft_core::model::Project, folder: bool| {
+        let at = dir.join(name);
+        let entry = at.join(if folder { "p.oecproj" } else { "p.oecp" });
+        if folder {
+            openecraft_core::store::ProjectFolderStore::create(&entry, prj).unwrap();
+        } else {
+            std::fs::create_dir_all(&at).unwrap();
+            openecraft_core::store::FolderStore::create(&entry, prj).unwrap();
+        }
+        at
     };
-    let plain = r#"{"info":{"name":"P"},"inspection":{"header":{"ze":"1"}}}"#;
-    let signed = r#"{"info":{"name":"P"},"inspection":{"header":{"ze":"1","signed_by":"Anna"}}}"#;
-    let named = r#"{"info":{"name":"Q"},"inspection":{"header":{"ze":"1"}}}"#;
-    let (base, theirs, other) = (file("base", plain), file("theirs", signed), file("other", named));
-    let (locked, unlocked) = (file("locked", r#"{"id":1,"locked":true}"#), file("unlocked", r#"{"id":1}"#));
-    let revisions = (file("none", "[]"), file("one", r#"[{"name":"A"}]"#));
-    s.origin = openecraft_core::engine::Origin::Mcp;
-    for (base, theirs, name) in [(&base, &theirs, "p.oecproj"), (&locked, &unlocked, "pages/1.json"), (&revisions.0, &revisions.1, "data/revisions.json")] {
-        let ours = file("ours", &std::fs::read_to_string(base).unwrap());
-        let before = std::fs::read(&ours).unwrap();
-        let e = run(&mut s, "merge_project_file", json!({ "base": base, "ours": ours, "theirs": theirs, "name": name })).unwrap_err();
-        assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{name}: {e}");
-        assert_eq!(std::fs::read(&ours).unwrap(), before, "{name}");
+    let holds = |file: &std::path::Path| std::fs::read_to_string(file).is_ok_and(|t| t.contains("\"signed_by\": \"Anna\""));
+    for folder in [true, false] {
+        let (a, b) = (saved(&format!("a{folder}"), &plain, folder), saved(&format!("b{folder}"), &signed, folder));
+        let name = std::fs::read_dir(&b).unwrap().flatten().map(|e| e.path()).find(|p| p.is_file() && holds(p)).expect("the index holds the signature");
+        let name = name.file_name().unwrap().to_str().unwrap().to_string();
+        let path = |p: std::path::PathBuf| p.display().to_string();
+        let ours = dir.join(format!("ours{folder}"));
+        std::fs::copy(a.join(&name), &ours).unwrap();
+        let args = json!({ "base": path(a.join(&name)), "ours": path(ours.clone()), "theirs": path(b.join(&name)), "name": name });
+        s.origin = Origin::Mcp;
+        let e = run(&mut s, "merge_project_file", args.clone()).unwrap_err();
+        assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{e}");
+        assert!(!holds(&ours));
+        s.origin = Origin::Cli;
+        run(&mut s, "merge_project_file", args).unwrap();
+        assert!(holds(&ours), "git merges it");
     }
-    let ours = file("ours", plain);
-    run(&mut s, "merge_project_file", json!({ "base": base, "ours": ours, "theirs": other, "name": "p.oecproj" })).unwrap();
-    s.origin = openecraft_core::engine::Origin::Cli;
-    run(&mut s, "merge_project_file", json!({ "base": base, "ours": ours, "theirs": theirs, "name": "p.oecproj" })).unwrap();
-    assert!(std::fs::read_to_string(&ours).unwrap().contains("Anna"));
+}
+
+/// A file is changed without a session: what a program may not complete is refused there as in a step.
+#[test]
+fn a_batch_over_files_signs_nothing() {
+    let dir = temp_dir("mgmt-batch-signed");
+    let file = dir.join("p.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().checked_json().unwrap()).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    let mut s = session();
+    for origin in [openecraft_core::engine::Origin::Mcp, openecraft_core::engine::Origin::Cli] {
+        s.origin = origin;
+        let out = run(&mut s, "batch_project_properties", json!({ "files": file.display().to_string(), "set": { "project.approved_by": "Anna" } })).unwrap();
+        assert!(out[0]["error"].as_str().is_some_and(|e| !e.is_empty()), "{out}");
+        assert_eq!(std::fs::read(&file).unwrap(), before);
+    }
 }
 
 #[test]

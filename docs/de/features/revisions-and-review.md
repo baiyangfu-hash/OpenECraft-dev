@@ -83,11 +83,11 @@ Frage am Terminal. Eine ausgeschaltete Prüfung bleibt nach der Freigabe ausgesc
 
 Die Einstellung gilt nicht für die Daten, mit denen die Sicherheitsprüfungen arbeiten: die Einspeisung, die Kanäle einer
 Sicherheitsfunktion, die angegebenen Bemessungswerte eines Schaltschranks. Ein Programm darf sie immer eintragen; jede Änderung
-wird aufgezeichnet und mit den anderen aufgelistet. Ergibt das Projekt später andere Ergebnisse oder Grenzwerte als bei der
+wird aufgezeichnet und mit den anderen aufgelistet. Änderungen der Artikeldaten (etwa des Schaltvermögens) werden nicht aufgezeichnet. Ergibt das Projekt später andere Ergebnisse oder Grenzwerte als bei der
 Unterschrift eines Prüfprotokolls, zeigt das Protokoll die Unterschrift als *Veraltet*.
 
 Bevor ein Zweig zusammengeführt wird, listet der Bereich *Projektzweige* die Freigaben und Abnahmen auf, die er mitbringt, mit Namen und
-Datum. Welches Programm sie geschrieben hat, ist nicht erkennbar. Ein Prüfschema, dessen Datei ein anderes Programm ändert, wird bei
+Datum. Welches Programm sie geschrieben hat, ist nicht erkennbar. Ein KI-Agent mit einer Shell kann git oder `merge_project_file` selbst ausführen; die Ablehnung gilt nur für MCP. Ein Prüfschema, dessen Datei ein anderes Programm ändert, wird bei
 geöffnetem Projekt übernommen und aufgezeichnet; eines, das bei geschlossenem Projekt geändert wurde, nennt der Bereich *Revisionen*.
 Eine Masterbibliothek, der das Projekt folgt, wird ebenso aufgezeichnet.
 

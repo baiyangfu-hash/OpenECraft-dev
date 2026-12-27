@@ -82,7 +82,11 @@ of it at once: what is left to a person, what the setting forbids, what is recor
 conventions test `every_way_of_changing_a_project_asks_the_gate_of_the_sign_offs` lists the callers that put steps into a project. Otherwise only those fields are compared, never the pages, except the page snapshot of a revision the step itself wrote.
 
 Not decided from ops: a plain plugin command (`Registry::command`), whose ops are made by comparison at its end as before;
-`Plugins::run` without a history; and `batch_project_properties`, which writes files and compares the revision index only.
+and `Plugins::run` without a history. A tool that changes a project file without a session (`batch_project_properties`,
+`output_reports`) gives the gate the project before and after (`signoff::settle_file`), so it does not matter by which name or
+parameter a value was written. Two tests hold the pattern: every writing tool of the command line is in a group that says how
+the sign-offs stay with a person there (`every_writing_tool_is_known_to_the_sign_offs`), and every place that writes a project file
+or a setting is listed (`every_place_of_a_program_that_writes_a_project_file_is_listed`).
 Opening or replacing a whole project is no step and is not looked at.
 
 **Person or program.** A step carries where it came from (`engine::Origin`):
@@ -105,8 +109,9 @@ the ordinary commands; it is no protection against somebody who controls the com
 
 Library files (check schemes) another program changed while the project is open, and a master library the project follows, are
 read as they are and recorded as "library files" (`signoff::Way::Files`): nobody knows who wrote them, and a refusal would leave
-the file and the project apart. A scheme changed while the project was closed is found by the history of the folder
-(`store::history::schemes_changed_outside`) and named in the Revisions pane and in the question at the terminal.
+the file and the project apart. A scheme changed while the project was closed, of General or of another standard, is found by the history of the folder
+(`store::history::schemes_changed_outside`) and named in the Revisions pane and in the question at the terminal. A new scheme file without a
+revision is not named: the schemes of a folder just made have none either. A safety check it switches off is shown like any other.
 
 **Always left to a person,** whatever the setting below says:
 
@@ -131,8 +136,9 @@ A program does not undo or redo a step when that would bring back or remove one 
 that bring one either, even if a person signed it there: a person takes such a branch over. The editor lists the
 sign-offs before the merge, with name and date, since the files of a branch may have been written by another program; which one
 it does not tell, as the merge reads the two states and not the steps between them. The setting of the project that receives the branch
-holds for what comes in, and its acceptances lapse as in a step. `merge_project_file` sees one file and no project: an agent
-is refused where the merge changes releases, sign-offs or check settings, git calls it from the command line. Bringing a branch up to date
+holds for what comes in, and its acceptances lapse as in a step. `merge_project_file` sees one file and no project, so
+it is refused to agents over MCP; git calls it from the command line. An agent with a shell can run git or this command itself:
+the refusal holds for MCP only. Bringing a branch up to date
 with its project is not looked at: what it takes over stands in the project already.
 
 **The setting** ([D-H11](../roadmap/decisions.md#d-h11)), `set_agent_check_policy`, says what programs may do to the check settings (checks switched on or off,
@@ -148,7 +154,8 @@ A higher performance level or a new safety function is recorded with every value
 a level or remove a safety function, the accepted findings of that function lapse, each recorded, and count again.
 
 The setting does not cover the data the safety checks work with (`Electrical`, the declared ratings of an enclosure): entering it is the
-work of a program, and any value can make a finding go. It is recorded value by value as safety data and never refused. A signed
+work of a program, and any value can make a finding go. It is recorded value by value as safety data and never refused. Changes of part data (breaking
+capacity, for example) are not recorded. A signed
 inspection report keeps the verdicts and limits it was signed with (`Header::sealed`) and is shown out of date when the project gives others.
 
 It is kept in the check settings of the project (`CheckSettings::agents`), so it travels with the project and its

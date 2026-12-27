@@ -84,11 +84,11 @@ la suivante.
 
 Le réglage ne couvre pas les données avec lesquelles travaillent les vérifications de sécurité : l'alimentation, les canaux d'une
 fonction de sécurité, les valeurs assignées déclarées d'une armoire. Un programme peut toujours les saisir ; chaque modification est
-enregistrée et listée avec les autres. Quand le projet donne plus tard d'autres verdicts ou limites que lors de la signature d'un
+enregistrée et listée avec les autres. Les modifications des données d'article (le pouvoir de coupure, par exemple) ne sont pas enregistrées. Quand le projet donne plus tard d'autres verdicts ou limites que lors de la signature d'un
 rapport de vérification, le rapport montre la signature comme *Périmé*.
 
 Avant la fusion d'une branche, le volet *Branches du projet* liste les diffusions et les validations qu'elle apporte, avec les noms et les
-dates. Il ne peut pas dire quel programme les a écrites. Un schéma de vérification dont un autre programme modifie le fichier est
+dates. Il ne peut pas dire quel programme les a écrites. Un agent IA qui dispose d'un shell peut lancer lui-même git ou `merge_project_file` ; le refus ne vaut que pour MCP. Un schéma de vérification dont un autre programme modifie le fichier est
 repris et enregistré tant que le projet est ouvert ; celui modifié pendant qu'il était fermé est nommé dans le volet *Révisions*.
 Une bibliothèque maître que le projet suit est enregistrée de la même façon.
 

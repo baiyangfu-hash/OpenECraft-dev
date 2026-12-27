@@ -430,25 +430,16 @@ pub fn brought(before: &Project, after: &Project, ops: &[Op]) -> Vec<String> {
     judge(before, after, ops, "", Way::TakeOver, false).signs.into_iter().flat_map(|s| s.what).collect()
 }
 
-/// Whether a merge of the project file `name` from `ours` to `merged` brings or takes away a release, an approval or a
-/// sign-off, or changes check settings: a merge of single files has no project to judge ([`judge`]), so an AI agent leaves
-/// all of these to the merge of git or of a branch.
-pub fn merge_guarded(name: &str, ours: &[u8], merged: &[u8]) -> bool {
-    const KEYS: &[&str] = &["revisions", "workflow", "protection", "review", "inspection", "check_settings", "standards", "locked", "values", "properties"];
-    let name = name.replace('\\', "/");
-    if ours == merged {
-        return false;
-    }
-    if name.split('/').any(|part| ["revisions", "revisions.json", "review.json", "property_rows"].contains(&part) || part == "check_scheme") {
-        return true;
-    }
-    let (Ok(Value::Object(was)), Ok(Value::Object(is))) = (serde_json::from_slice(ours), serde_json::from_slice(merged)) else { return false };
-    let approvals = |v: &serde_json::Map<String, Value>, key: &str| match key {
-        "values" | "properties" => Value::Array(APPROVAL_TEXTS.iter().map(|k| v.get(key).and_then(|of| of.get(k)).cloned().unwrap_or_default()).collect()),
-        key => v.get(key).cloned().unwrap_or_default(),
-    };
-    let info = |v: &serde_json::Map<String, Value>| v.get("info").and_then(|i| i.get("properties")).and_then(|p| p.get(APPROVAL_TEXTS[0])).cloned();
-    KEYS.iter().any(|k| approvals(&was, k) != approvals(&is, k)) || info(&was) != info(&is)
+/// The gate for a program that changes a project in its file, without a session: `after` is what it is about to write over
+/// `before`. Judged as a step is, by the values and not by the names the program gave.
+pub fn settle_file(before: &Project, after: &mut Project, program: &str, date: &str) -> Result<(), String> {
+    let mut ops: Vec<Op> = crate::engine::diff(before, after).into_iter().map(Op::Typed).collect();
+    settle(before, after, &mut ops, &Maker { name: program, date, ..Maker::default() }, Way::Step)
+}
+
+/// Whether the setting `key`, by its full name or its last part, is one a person sets alone: the name they sign with.
+pub fn persons_setting(key: &str) -> bool {
+    crate::settings::def(key).is_some_and(|d| d.key == crate::settings::IDENTITY)
 }
 
 /// Why a program may not undo or do again the step `ops`, on `prj` as it is: it would bring back or remove what a person
@@ -855,7 +846,7 @@ pub fn check_changes(before: &Project, after: &Project) -> Vec<AgentChange> {
     };
     // The scheme of a standard other than General is told with it: the same name may stand for another one.
     let in_use = |p: &Project, s: &CheckSettings| match p.checks().scheme {
-        Some(a) => p.resolve(crate::model::checks::KIND, &a.name).filter(|r| r.standard != crate::model::standards::GENERAL).map_or_else(|| a.name.clone(), |r| format!("{} ({})", a.name, r.standard)),
+        Some(a) => p.resolve(crate::model::checks::KIND, &a.name).filter(|r| r.standard != crate::model::standards::GENERAL).map_or_else(|| a.name.clone(), |r| format!("{}, {}", a.name, r.standard)),
         // One made of the settings of an earlier version.
         None => s.schemes.iter().find(|x| x.id == s.scheme_id && !x.id.is_empty()).map(|a| a.name.clone()).unwrap_or_default(),
     };
@@ -865,12 +856,14 @@ pub fn check_changes(before: &Project, after: &Project) -> Vec<AgentChange> {
     let keys: BTreeSet<&(String, String)> = schemes_was.keys().chain(schemes_is.keys()).collect();
     for key in keys {
         let (b, a) = (schemes_was.get(key).copied(), schemes_is.get(key).copied());
-        let title = |s: Option<&CheckScheme>| s.map(|s| if key.0.is_empty() { s.name.clone() } else { format!("{} ({})", s.name, key.0) }).unwrap_or_default();
-        note("scheme", String::new(), title(b), title(a));
+        // Named with its standard: another one may have a scheme of the same name.
+        let title = |s: &CheckScheme| if key.0.is_empty() { s.name.clone() } else { format!("{}, {}", s.name, key.0) };
+        let named = |s: Option<&CheckScheme>| s.map(title).unwrap_or_default();
+        note("scheme", named(b.or(a)), named(b), named(a));
         // A deleted scheme says nothing about single checks any more.
         let Some(a) = a else { continue };
         let b = b.unwrap_or(NO_SCHEME);
-        let of = |name: &str| format!("{name} ({})", a.name);
+        let of = |name: &str| format!("{name} ({})", title(a));
         let checks: BTreeSet<&String> = b.checks.keys().chain(a.checks.keys()).collect();
         for c in checks {
             note("check", of(c), entry_text(c, b.checks.get(c)), entry_text(c, a.checks.get(c)));
@@ -885,7 +878,7 @@ pub fn check_changes(before: &Project, after: &Project) -> Vec<AgentChange> {
             let text = |s: &CheckScheme| s.types.get(code).map(|t| t.key().to_string()).unwrap_or_default();
             note("type", of(code), text(b), text(a));
         }
-        note("trades", a.name.clone(), b.trades.join(", "), a.trades.join(", "));
+        note("trades", title(a), b.trades.join(", "), a.trades.join(", "));
     }
     let (rb, ra) = (&before.electrical, &after.electrical);
     let standards: BTreeSet<&String> = rb.standards.iter().chain(&ra.standards).collect();

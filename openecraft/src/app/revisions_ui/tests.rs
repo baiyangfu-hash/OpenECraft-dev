@@ -325,3 +325,42 @@ fn the_findings_of_a_weakened_check_are_counted_beside_the_window() {
     let other = Session::new(openecraft_core::sample::demo_project(), None);
     assert!(found(&mut weak, &other).is_empty());
 }
+
+/// A project whose only check scheme is a standard's: the pane asks again when that one changes, General having none.
+#[test]
+fn a_scheme_of_a_standard_changed_outside_is_named_in_the_pane() {
+    use openecraft_core::fsys::{Fs, MemoryFs};
+    use openecraft_core::store::{ProjectFolderStore, ProjectStore};
+    let fs: Fs = MemoryFs::shared();
+    let manifest = std::path::PathBuf::from("/projects/plant/plant.oecproj");
+    ProjectFolderStore::create_in(&fs, &manifest, &openecraft_core::sample::demo_project()).unwrap();
+    let open = || {
+        let loaded = ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();
+        let mut s = Session::new(Project::default(), None);
+        s.replace_in(Some(fs.clone()), loaded.project, Some(manifest.display().to_string()), None);
+        s
+    };
+    let mut s = open();
+    let mut outside = Outside::default();
+    assert!(outside.of(&s).is_empty());
+    let scheme = |on: bool| serde_json::json!({ "name": "House", "checks": { "safety": { "enabled": on } } });
+    s.prj.test_edit().standards.order = vec!["acme".into()];
+    s.prj.test_edit().standards.libraries.entry("acme".into()).or_default().put("check_scheme", "House", Some(scheme(true))).unwrap();
+    s.commit(true);
+    s.fold_now();
+    assert!(s.prj.check_settings.schemes.is_empty() && outside.of(&s).is_empty());
+    let mut stack = vec![manifest.parent().unwrap().join("library/acme/check_scheme")];
+    while let Some(at) = stack.pop() {
+        for e in fs.list(&at).unwrap() {
+            if e.stat.is_dir {
+                stack.push(e.path);
+            } else {
+                let mut file: serde_json::Value = serde_json::from_slice(&fs.read(&e.path).unwrap()).unwrap();
+                file["item"]["checks"]["safety"]["enabled"] = false.into();
+                fs.write(&e.path, &serde_json::to_vec_pretty(&file).unwrap()).unwrap();
+            }
+        }
+    }
+    drop(s);
+    assert_eq!(outside.of(&open()), ["House"], "the same pane, which knew the scheme as it was");
+}

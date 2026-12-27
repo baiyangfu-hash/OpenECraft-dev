@@ -82,11 +82,11 @@ siguiente.
 
 El ajuste no abarca los datos con los que trabajan las comprobaciones de seguridad: la alimentación, los canales de una función de
 seguridad, los valores asignados declarados de un armario. Un programa siempre puede introducirlos; cada cambio queda registrado y
-se enumera con los demás. Cuando el proyecto da más tarde otros veredictos o límites que al firmar un informe de inspección, el
+se enumera con los demás. Los cambios de los datos de artículo (el poder de corte, por ejemplo) no se registran. Cuando el proyecto da más tarde otros veredictos o límites que al firmar un informe de inspección, el
 informe muestra la firma como *Desactualizado*.
 
 Antes de fusionar una rama, el panel *Ramas del proyecto* enumera las liberaciones y aprobaciones que trae, con sus nombres y fechas. No puede
-saber qué programa las escribió. Un esquema de comprobación cuyo archivo cambia otro programa se incorpora y queda registrado mientras
+saber qué programa las escribió. Un agente de IA con un shell puede ejecutar git o `merge_project_file` por sí mismo; el rechazo solo vale para MCP. Un esquema de comprobación cuyo archivo cambia otro programa se incorpora y queda registrado mientras
 el proyecto está abierto; uno cambiado mientras estaba cerrado se nombra en el panel *Revisiones*. Una biblioteca maestra que
 el proyecto sigue queda registrada del mismo modo.
 

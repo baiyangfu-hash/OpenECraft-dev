@@ -2207,3 +2207,36 @@ fn the_guard_of_the_sign_offs_finds_the_calls() {
         assert!(!changes_a_project(code), "{code}");
     }
 }
+
+/// What a program writes into a project file or a setting beside the steps of a session: each place says why no sign-off is
+/// completed there. A new one compares the project before and after (`signoff::settle_file`).
+#[test]
+fn every_place_of_a_program_that_writes_a_project_file_is_listed() {
+    const PLACES: [(&str, usize, &str); 8] = [
+        ("cli/src/testing.rs", 1, "a project of the tests"),
+        ("cli/src/session.rs", 4, "the open project saved as it is: its steps asked the gate"),
+        ("cli/src/tools/config.rs", 1, "a setting of the computer; the name a person signs with is refused (`signoff::persons_setting`)"),
+        ("cli/src/tools/files.rs", 1, "damaged files of a folder come from its own backup and history"),
+        ("cli/src/tools/management.rs", 10, "batch_project_properties asks `settle_file`; merge_project_file is refused to agents; the others write a project as it is, copied, converted or reorganized, or the part taken out of it"),
+        ("cli/src/tools/reports.rs", 1, "output_reports asks `settle_file`"),
+        ("cli/src/tools/vault.rs", 1, "the open project sent to the vault as it is"),
+        ("crates/openecraft-git/src/merge_check.rs", 1, "compares two states, writes nothing"),
+    ];
+    let mut found: std::collections::BTreeMap<String, usize> = Default::default();
+    for dir in ["cli/src", "crates/openecraft-api/src", "crates/openecraft-assistant/src", "crates/openecraft-git/src"] {
+        for p in rust_files(&root().join(dir)).into_iter().filter(|p| !is_test_file(p)) {
+            let n = std::fs::read_to_string(&p).unwrap().lines().filter(|l| writes_a_project_file(&code_of(l))).count();
+            if n > 0 {
+                found.insert(display(&p), n);
+            }
+        }
+    }
+    let listed: std::collections::BTreeMap<String, usize> = PLACES.iter().map(|(file, n, _)| (file.to_string(), *n)).collect();
+    assert_eq!(found, listed, "a program that writes a project file asks `openecraft_core::signoff::settle_file` with the project before and after, or is listed here with the reason");
+}
+
+/// Whether a line of code writes a project file, or makes its content, or writes a setting of the computer.
+fn writes_a_project_file(code: &str) -> bool {
+    const CALLS: [&str; 12] = ["FolderStore::create", "FolderStore::save_to(", ".checked_json()", "write_copy(", "copy_into(", "layout::reorganize(", "merge_file(", "repair::plan(", ".apply_on_disk(", ".apply_to_file(", "output_to_file(", "places::set_setting_level("];
+    !code.trim_start().starts_with("fn ") && CALLS.iter().any(|c| code.contains(c))
+}

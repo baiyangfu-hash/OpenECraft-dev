@@ -263,7 +263,7 @@ fn search_projects(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let mut b = Batch { by_program: true, ..Default::default() };
+    let mut b = Batch { program: Some(s.program_name()), ..Default::default() };
     if let Some(Value::Object(set)) = a.value("set") {
         for (k, v) in set {
             let v = match v {
@@ -731,6 +731,11 @@ fn reorganize_project(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn merge_project_file(s: &mut Session, a: &Args) -> Result<Value, String> {
+    // One file is no project the gate of the sign-offs could judge. git calls the command line; an agent has the merge of a
+    // branch, which is judged as a whole.
+    if s.origin == openecraft_core::engine::Origin::Mcp {
+        return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr("An AI agent merges no single project file: use branch_merge, or a person merges with git").to_string()));
+    }
     let (ours, name) = (Path::new(a.req("ours")), a.req("name"));
     let theirs = read(Path::new(a.req("theirs")))?;
     let ours_bytes = read(ours)?;
@@ -738,10 +743,6 @@ fn merge_project_file(s: &mut Session, a: &Args) -> Result<Value, String> {
         return Err(tr_fmt!("Client number {} was taken by two working copies, of the computers {} and {}: abort the merge, run resolve_client_clash in a copy of one of those two branches and commit, then merge again (a merge, not a rebase: git pull --no-rebase)", number, mine, other));
     }
     let merged = merge::merge_file(name, &read(Path::new(a.req("base")))?, &ours_bytes, &theirs)?;
-    // git calls the command line; an agent has the merge of a branch, which is judged as a whole.
-    if s.origin == openecraft_core::engine::Origin::Mcp && openecraft_core::signoff::merge_guarded(name, &ours_bytes, &merged.content) {
-        return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr_fmt!("The merge of {} changes releases, sign-offs or check settings: a person merges it with git, or use branch_merge", name)));
-    }
     write(ours, &merged.content)?;
     if merged.conflicts.is_empty() {
         Ok(json!({ "file": name, "conflicts": [] }))
