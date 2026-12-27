@@ -123,6 +123,7 @@ Connected to	连接到
 Connecting…	正在连接…
 Connection class	连接类别
 Connection class {} already exists	连接类别 {} 已存在
+Connection definition point	连接定义点
 Connection point	连接点
 Connection point {}	连接点 {}
 Connection points	连接点
@@ -285,6 +286,7 @@ Glare rating	眩光评级
 Graphics	图形
 Grid	栅格
 Group	组
+Group by	分组依据
 Group the pages by structure	按结构对页分组
 Groups	组
 Harness	线束
@@ -523,6 +525,7 @@ Not a symbol id: {}	不是符号 ID：{}
 Not a title block file: {}	不是标题栏文件：{}
 Not a valid rule set file: {}	不是有效的规则集文件：{}
 Not applicable	不适用
+Not imported	未导入
 Not in the schematic	不在原理图中
 Not passed	未通过
 Not rated	未评定
@@ -533,6 +536,7 @@ Note	注释
 Notes	备注
 Number	编号
 Number of cables	电缆数
+Number of devices	设备数
 Number of down conductors (0: as many as the class needs for the walls)	引下线数量（0：按类别对墙体所需的数量）
 Number the sections 1, 2, 3 … on every level first	先在每一级将分节编号为 1, 2, 3 …
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	按结构和标识字母以原理图顺序（页、列、从上到下）为设备标识符编号
