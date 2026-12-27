@@ -570,7 +570,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "single_line" => openecraft_core::singleline::problems(prj, &an.index, &an.netlist).into_iter().map(|(severity, message, target)| Issue::plain(severity, message, target)).collect(),
         "twin_ferrules" => check_twin_ferrules(prj, &an.ends),
         "open_wire_ends" => check_open_wire_ends(prj, &an.open),
-        "orphan_definition_point" => openecraft_core::conndef::orphans(prj),
+        "orphan_definition_point" => check_orphan_points(prj),
         "cable_cores" => check_cable_cores(prj, &an.open, &an.connections),
         "core_count_mismatch" => check_core_count(prj),
         "conflicting_definition_points" => [openecraft_core::conndef::conflicts(prj, &an.open), openecraft_core::conndef::drawn_plans(prj, &an.connections)].concat(),
@@ -1836,6 +1836,45 @@ fn a_record_that_names_a_deleted_object_is_reported() {
     let issues = check_record_references(&records_without_object(&prj));
     assert_eq!(issues.len(), 1);
     assert!(issues[0].message().contains("Measuring point"), "{}", issues[0].message());
+}
+
+/// The "done when" of roadmap F04.5.
+#[test]
+fn a_device_box_with_corners_and_points_entered_with_their_device_passes_the_checks() {
+    use openecraft_core::device_boxes;
+    use openecraft_core::geom::p;
+    use openecraft_core::model::Wire;
+    let mut prj = Project::default();
+    prj.pages[0].scale = 0.5;
+    let mut ids = Vec::new();
+    for x in [0.0, 120.0] {
+        let outline = [p(40.0, 40.0), p(80.0, 40.0), p(80.0, 60.0), p(120.0, 60.0), p(120.0, 100.0), p(40.0, 100.0)].map(|q| q + p(x, 0.0));
+        let id = device_boxes::add_outline_box(&mut prj, 0, &outline, "", "Control module").unwrap();
+        device_boxes::set_scale_texts(&mut prj, 0, id, true).unwrap();
+        let tag = prj.pages[0].symbols.last().unwrap().tag.clone();
+        for (dx, name) in [(92.0, "L"), (100.0, "N")] {
+            let at = p(x + dx, 60.0);
+            let (device, designation) = device_boxes::entered_point(&prj, 0, at, &format!("{tag}:{name}")).unwrap();
+            ids.push(device_boxes::place_point(&mut prj, 0, at, 0, &device, &designation).unwrap());
+        }
+    }
+    for (x, y) in [(92.0, 20.0), (100.0, 28.0)] {
+        let id = prj.new_id();
+        prj.pages[0].wires.push(Wire { id, a: p(x, 56.0), b: p(x, y), ..Default::default() });
+        let id = prj.new_id();
+        prj.pages[0].wires.push(Wire { id, a: p(x, y), b: p(x + 120.0, y), ..Default::default() });
+        let id = prj.new_id();
+        prj.pages[0].wires.push(Wire { id, a: p(x + 120.0, y), b: p(x + 120.0, 56.0), ..Default::default() });
+    }
+    let found = |prj: &Project| -> Vec<String> { crate::checked_analysis(prj).issues.iter().filter(|i| i.severity != Severity::Info).map(|i| i.message()).collect() };
+    assert!(found(&prj).is_empty(), "{:?}", found(&prj));
+    // Texts drawn half as large are measured as drawn: too small to read.
+    prj.pages[0].scale = 2.0;
+    let small = found(&prj);
+    assert!(small.len() == 2 && small.iter().all(|m| m.contains("mm high")), "{small:?}");
+    let at = |id: &u64| prj.pages[0].symbols.iter().position(|s| s.id == *id).unwrap();
+    let names: Vec<String> = ids.iter().map(|id| openecraft_core::netlist::pin_designation(&prj, openecraft_core::netlist::PinRef { page: 0, sym: at(id), pin: 0 })).collect();
+    assert_eq!(names, ["-A1:L", "-A1:N", "-A2:L", "-A2:N"]);
 }
 
 /// The messages of the errors of the checks with these names.
