@@ -359,11 +359,7 @@ pub struct Tracked {
 /// potential. The name of an interruption point alone only says where its wire goes on.
 fn names_potential(prj: &Project, nl: &Netlist, n: usize) -> bool {
     let net = &nl.nets[n];
-    let symbol = |q: &PinRef| {
-        let s = prj.pages.get(q.page).and_then(|page| page.symbols.get(q.sym));
-        s.is_some_and(|s| prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == crate::symbols::Func::Potential))
-    };
-    net.named && (prj.potentials.iter().any(|d| d.name == net.name) || net.pins.iter().any(symbol))
+    net.named && (prj.potentials.iter().any(|d| d.name == net.name) || net.pins.iter().any(|q| crate::netlist::on_potential_symbol(prj, *q)))
 }
 
 /// Follows the connection of the wire `wire` as far as `extent` says. It does not run into a
