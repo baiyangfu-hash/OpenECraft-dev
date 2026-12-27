@@ -617,6 +617,25 @@ fn content_that_does_not_reach_its_file_is_kept_under_a_name_people_find() {
 }
 
 #[test]
+fn content_kept_under_no_name_of_its_file_is_left_by_the_clean_up() {
+    let (dir, _) = user_file("native-save-long");
+    // `.unsaved-copy-1` makes the name too long for the file system.
+    let file = dir.join(format!("{}.oec", "p".repeat(246)));
+    std::fs::write(&file, b"old").unwrap();
+    let held = std::fs::File::open(&file).unwrap();
+    held.lock().unwrap();
+    let error = save_with(&file, b"new", |_, _| Err(ErrorKind::PermissionDenied.into()), rename_held, |_| Ok(())).unwrap_err().to_string();
+    drop(held);
+    let kept = names(&dir).into_iter().find(|name| name.starts_with("oec-unsaved-")).unwrap();
+    assert!(error.contains(&kept), "{error}");
+    let copy = dir.join(&kept);
+    std::fs::File::options().write(true).open(&copy).unwrap().set_modified(SystemTime::now() - LEFT * 2).unwrap();
+    save_file(&dir.join("Plant.oec"), b"x").unwrap();
+    assert_eq!(std::fs::read(&copy).unwrap(), b"new");
+    _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn only_old_temporary_files_of_a_save_are_cleaned_up() {
     let (dir, file) = user_file("native-save-left");
     let week = Duration::from_secs(8 * 24 * 3600);

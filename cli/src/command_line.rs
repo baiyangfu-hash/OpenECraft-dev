@@ -222,6 +222,11 @@ fn open(session: &mut Session, options: &args::Options) -> Result<(), String> {
         session.open_as(path, if options.upgrade { Upgrade::Agreed } else { Upgrade::Convert })?;
         session.overwrite_changed = options.overwrite_changed;
     }
+    // What opening found (a lost save, copies of unsaved content): the tool starts with none of it, and its answer stays as
+    // a script reads it.
+    for note in session.take_warnings() {
+        eprintln!("{note}");
+    }
     Ok(())
 }
 
