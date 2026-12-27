@@ -51,6 +51,23 @@ fn a_project_file_is_replaced_whole_by_a_save() {
 }
 
 #[test]
+fn an_open_tells_the_copies_of_content_a_stopped_save_left() {
+    let dir = temp_dir("session-copies");
+    let file = dir.join("a.oec");
+    let mut s = session();
+    s.replace(Project::default(), None);
+    s.save(Some(file.to_str().unwrap())).unwrap();
+    s.open(file.to_str().unwrap()).unwrap();
+    assert!(s.take_warnings().is_empty());
+    std::fs::write(dir.join("a.oec.unsaved-copy-1"), "{}").unwrap();
+    s.open(file.to_str().unwrap()).unwrap();
+    assert!(s.take_warnings().iter().any(|w| w.contains("a.oec.unsaved-copy-1")));
+    // A damaged file names it in its error.
+    std::fs::write(&file, "{").unwrap();
+    assert!(s.open(file.to_str().unwrap()).unwrap_err().contains("a.oec.unsaved-copy-1"));
+}
+
+#[test]
 fn split_projects_are_saved_in_place() {
     let dir = temp_dir("session-split");
     let mut s = session();
