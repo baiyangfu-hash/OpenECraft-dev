@@ -98,6 +98,7 @@ pub mod inspection_ui;
 pub mod plc_ui;
 pub mod plugins_ui;
 pub mod records_ui;
+pub mod machining_ui;
 pub mod plugs_ui;
 pub mod tables_ui;
 pub mod page_filter_ui;

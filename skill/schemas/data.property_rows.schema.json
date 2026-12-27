@@ -6948,6 +6948,8 @@
                     "DO",
                     "AI",
                     "AO",
+                    "DI/DO",
+                    "AI/AO",
                     "F-DI",
                     "F-DO"
                   ]
@@ -8443,12 +8445,12 @@
             {
               "additionalProperties": false,
               "properties": {
-                "bool": {
-                  "type": "boolean"
+                "text": {
+                  "type": "string"
                 }
               },
               "required": [
-                "bool"
+                "text"
               ],
               "type": "object"
             },
@@ -8456,8 +8458,8 @@
               "$ref": "#/$defs/value"
             }
           ],
-          "description": "The motors behind it run together",
-          "title": "device.motors_together"
+          "description": "Channel designation",
+          "title": "plc.channel_designation"
         },
         "0.54": {
           "anyOf": [
@@ -8484,6 +8486,27 @@
           "title": "project.emc"
         },
         "0.540": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "The motors behind it run together",
+          "title": "device.motors_together"
+        },
+        "0.541": {
           "anyOf": [
             {
               "additionalProperties": false,

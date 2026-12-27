@@ -2046,7 +2046,7 @@ fn an_analysis_that_ends_while_groups_are_typed_leaves_them() {
     plugins.add(&Slow(Calls::default()), openecraft_api::Origin::BuiltIn).unwrap();
     let mut prj = demo_project();
     let kind = ReportId::new("slow_names");
-    prj.report_blocks.push(ReportBlock { name: "Names".into(), kind, auto: true, empty_page: Some(true), groups: "-Y*".into(), ..Default::default() });
+    prj.report_blocks.push(ReportBlock { name: "Names".into(), kind, auto: true, empty_page: true, groups: "-Y*".into(), ..Default::default() });
     let reports = plugins.reports_of(&prj);
     assert_eq!(generate_all_with(&mut prj, reports), Ok(1));
     let mut s = Session::new(prj, None);
@@ -6756,7 +6756,7 @@ fn a_held_empty_page_keeps_its_groups_and_the_reason_is_told() {
     let plugins = Plugins::new(Vec::<String>::new());
     let (mut s, queue) = device_list_session(&plugins, true, |p| {
         let b = &mut p.report_blocks[0];
-        (b.per_group, b.empty_page, b.groups) = (true, Some(true), "none".into());
+        (b.per_group, b.empty_page, b.groups) = (true, true, "none".into());
         let reports = plugins.reports_of(p);
         generate_all_with(p, reports).unwrap();
         let objects = report_pages(p, Some("Devices")).into_iter().map(|i| p.pages[i].id).collect();

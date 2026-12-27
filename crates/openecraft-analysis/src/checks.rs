@@ -33,7 +33,7 @@ pub fn trade_of(check: &str) -> &'static str {
         "assembly_cycle" | "variant_cycle" | "part_number_case" | "accessories" | "required_accessories" | "main_functions" | "integration" | "foreign_keys" | "record_references" | "structure" | "irregular_tags"
         | "representation_types" | "page_numbers" | "letter_codes" | "translations" | "readability" | "moved_lines" | "expensive_formats" | "standards"
         | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" | "bill_numbers" | "symbol_inputs" | "stacked_symbols" | "beside_the_frame" | "missing_forms" => "",
-        "mounting_pages" | "duct_fill" | "climate" | "temperature_rise" | "enclosure_models" | "separation" | "mounting_marks" | "routing_3d" | "route_rules" | "door_crossings" | "drilling_patterns" => "mechanical",
+        "mounting_pages" | "duct_fill" | "climate" | "temperature_rise" | "enclosure_models" | "separation" | "mounting_marks" | "routing_3d" | "route_rules" | "door_crossings" | "drilling_patterns" | "drilling_data" => "mechanical",
         "fluid_and_process" => "fluid",
         "buildings" | "installation" | "knx" => "installation",
         _ => "electrical",
@@ -110,6 +110,7 @@ pub fn builtin() -> Vec<Check> {
         reading("routing_3d", tr_const!("3D routing"), &[Area::Routing], |_, rd| check_routing(rd.routing())).explained(tr_const!("A wire, cable or tube finds no way through the enclosure in 3D, or a frozen route changed its length. The way needs free space for its thickness and room to bend with its radius. Fix: move its ends or the items in the way, add a duct or a routing path, or choose a thinner line; release a frozen route to route it anew.")),
         reading("route_rules", tr_const!("Routing rules"), &[Area::Rest, Area::Wiring, Area::Routing], |prj, rd| if prj.layout.route_rules.is_empty() { Vec::new() } else { openecraft_core::routing3d::manual::rule_problems(prj, rd.wiring(), rd.routing()) }).explained(tr_const!("A routing rule leads a wire, or all wires and cables it applies to, through cable ducts and routing paths or round them. A step is skipped where its duct or path is gone, closed, does not admit them or lies on no way of theirs; the other steps still hold. Fix: change or remove the rule, or open the way.")),
         reading("door_crossings", tr_const!("Door crossings"), &[Area::Rest], |prj, _| openecraft_core::panel::crossings::problems(prj)).explained(tr_const!("A door crossing is where wires, cables and tubes cross the hinge of a door leaf. It has to lie on a leaf that exists, within its height and beside the other crossings of the leaf. Fix: move, narrow or remove the crossing, or give it another leaf.")),
+        reading("drilling_data", tr_const!("Drilling data"), &[Area::Layout, Area::Parts], |prj, _| panel::drilling_problems(prj)).explained(tr_const!("A device or accessory is screwed onto a sheet or sits in the door, but its part has neither mounting holes nor a cutout. The drilling pattern and the programs of the machines assume two holes in opposite corners, or a cutout of its outline, which seldom fits the real device. Fix: enter the mounting holes or the cutout of the part from the maker's drawing, or switch Machining off for the item and make them by hand.")),
         reading("structure", tr_const!("Structure identifiers"), &[Area::Pages, Area::Rest], |prj, _| {
             let mut v: Vec<Issue> = openecraft_core::structure::problems(prj).into_iter().map(|message| Issue::plain(Severity::Warning, message, None)).collect();
             v.extend(openecraft_core::structure_boxes::problems(prj));
@@ -247,9 +248,8 @@ fn check_interruption_directions(prj: &Project, idx: &Index) -> Vec<Issue> {
         return Vec::new();
     }
     let mut v = Vec::new();
-    for locs in idx.interruptions.values() {
-        let mut all = locs.clone();
-        all.sort_by_key(|l| l.order(prj));
+    for name in idx.interruptions.keys() {
+        let all = idx.interruption_points(prj, name);
         let (first, last) = (all[0].page, all[all.len() - 1].page);
         if first == last {
             continue;
@@ -269,7 +269,7 @@ fn check_interruption_directions(prj: &Project, idx: &Index) -> Vec<Issue> {
             let (there, other_way) = chain_targets(prj, &all, at);
             if let Some(t) = there.first().filter(|_| !other_way) {
                 let page = &prj.pages[t.page].name;
-                let found = if t.page > l.page {
+                let found = if all.iter().position(|x| x.sym_id == t.sym_id) > Some(at) {
                     openecraft_core::issue!(Severity::Warning, target, "Interruption point '{}' goes on at page {}, where no point of its name comes in", s.label, page)
                 } else {
                     openecraft_core::issue!(Severity::Warning, target, "Interruption point '{}' comes from page {}, where no point of its name goes out", s.label, page)
@@ -749,9 +749,11 @@ pub fn check(prj: &Project, idx: &Index, nl: &Netlist) -> Vec<Issue> {
     }
     v.extend(open_points(prj, nl, false));
     for net in &nl.nets {
-        if net.name.contains(" / ") {
-            let target = net.pins.first().map(|p| (p.page, prj.pages[p.page].symbols[p.sym].id));
-            v.push(openecraft_core::issue!(Severity::Error, target, "Short circuit between potentials {}", net.name));
+        let target = || net.pins.first().map(|p| (p.page, prj.pages[p.page].symbols[p.sym].id));
+        if let Some(potentials) = openecraft_core::potentials::short_name(prj, net) {
+            v.push(openecraft_core::issue!(Severity::Error, target(), "Short circuit between potentials {}", potentials));
+        } else if let Some((a, b)) = openecraft_core::potentials::doubtful_between(prj, net) {
+            v.push(openecraft_core::issue!(Severity::Warning, target(), "The potentials {} and {} are joined: check that this is intended", a, b));
         }
     }
     v.sort_by_key(|i| i.severity);
@@ -1245,7 +1247,7 @@ fn check_core_count(prj: &Project) -> Vec<Issue> {
 
 /// Potential definitions and the colours / cross-sections of the connections.
 fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
-    use openecraft_core::potentials::{is_protective, normalize_color, props_of, runs, sets_values, Source};
+    use openecraft_core::potentials::{is_protective, joined_net, normalize_color, props_of, runs, sets_values, short_between, Source};
     let mut v = Vec::new();
     let mut names: HashMap<&str, usize> = HashMap::new();
     for d in &prj.potentials {
@@ -1291,11 +1293,24 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
         let Some(&(pi, wid)) = run.wires.first() else { continue };
         let at = Some((pi, wid));
         let p = props_of(prj, nl, run);
-        if p.potential.contains(" / ") {
-            continue;
-        }
+        let protective = match joined_net(nl, &p.potential) {
+            Some(n) if short_between(prj, n).is_some() => continue,
+            // The joined name has no definition: nobody chose this colour.
+            Some(_) if p.color_source == Source::Default => continue,
+            // Behind a pole it is no protective conductor (`passed_potential`).
+            Some(_) if p.passed => false,
+            Some(n) => {
+                let symbols = || n.labels.iter().filter(|l| l.1).map(|l| is_protective(prj, &l.0));
+                // 0V or N on PE: the net does not tell which of its wires are protective conductors.
+                if symbols().any(|p| p) && !symbols().all(|p| p) {
+                    continue;
+                }
+                symbols().all(|p| p)
+            }
+            None => is_protective(prj, &p.potential),
+        };
         let color = normalize_color(&p.color);
-        if is_protective(prj, &p.potential) {
+        if protective {
             if !color.is_empty() && color != "GNYE" {
                 v.push(openecraft_core::issue!(Severity::Error, at, "Protective conductor {} with wire colour {} (must be GNYE)", p.potential, p.color));
             }
@@ -1346,7 +1361,14 @@ fn check_pole_pairs(prj: &Project) -> Vec<Issue> {
 fn check_strips_and_plc(prj: &Project, nl: &Netlist) -> Vec<Issue> {
     use openecraft_core::strips::LinkProblem;
     let mut v = Vec::new();
+    // A finding with the terminals it is about and its place at the first one, so that a check of the
+    // strip alone finds it and a click leads there.
+    let at_terminals = |severity, message: String, ids: Vec<u64>| {
+        let place = ids.first().and_then(|id| prj.pages.iter().enumerate().find(|(_, p)| p.symbols.iter().any(|s| s.id == *id)).map(|(page, _)| (page, *id)));
+        Issue::plain(severity, message, place).about(ids)
+    };
     for strip in prj.strips.keys() {
+        let chains = openecraft_core::strips::chains(prj, strip);
         for p in openecraft_core::strips::link_problems(prj, strip) {
             v.push(match p {
                 LinkProblem::Loose { key: Some(key), ids } => openecraft_core::issue!(Severity::Warning, None, "{}: a jumper of terminal {} ends at a terminal that is not on the strip", strip, key).about(ids).discriminated("loose"),
@@ -1358,9 +1380,9 @@ fn check_strips_and_plc(prj: &Project, nl: &Netlist) -> Vec<Issue> {
         for j in openecraft_core::strips::strip_jumpers(prj, strip) {
             let Some(message) = j.problem_text(strip) else { continue };
             let severity = if j.problem == Some(openecraft_core::strips::JumperProblem::NoPart) { Severity::Info } else { Severity::Warning };
-            v.push(Issue::plain(severity, message, None));
+            v.push(at_terminals(severity, message, chains.iter().find(|c| c.number == j.number).map(|c| c.ids.clone()).unwrap_or_default()));
         }
-        v.extend(openecraft_core::strips::level_problems(prj, strip).into_iter().map(|m| Issue::plain(Severity::Warning, m, None)));
+        v.extend(openecraft_core::strips::level_findings(prj, strip).into_iter().map(|(m, ids)| at_terminals(Severity::Warning, m, ids)));
     }
     for (addr, points) in openecraft_core::plc::duplicate_addresses(prj, nl) {
         let mut cards: Vec<&str> = points.iter().map(|p| p.card.as_str()).collect();

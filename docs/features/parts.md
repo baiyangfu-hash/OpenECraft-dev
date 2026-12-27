@@ -241,6 +241,10 @@ its part. The report shows the numbers as position. A part without one has no po
 and the check `bill_numbers` names it, as well as a number given twice. Commands:
 `number_bill_of_materials`, `set_bill_position`, `remove_bill_positions`.
 
+*Parts without a device* at the end of the pane lists what the project holds without using it.
+Dragged onto a schematic page, a part becomes a device there. Commands:
+`list_parts_without_device`, `place_part`.
+
 ## Import and export
 
 - **CSV** (`;` separated, header names) and **JSON**, import and export.

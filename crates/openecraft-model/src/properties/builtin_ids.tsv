@@ -536,6 +536,8 @@
 536	function.automatic_text_format
 537	function.short_position
 538	project.regenerate_report_blocks
-539	device.motors_together
-540	project.motors_together
-541	function.station_modules
+539	plc.channel_designation
+540	device.motors_together
+541	project.motors_together
+542	page.printed_name
+543	page.counter
