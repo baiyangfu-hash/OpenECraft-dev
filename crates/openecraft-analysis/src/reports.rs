@@ -840,7 +840,9 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
     let cuts = panel::cut_pieces(prj);
     // Totals per currency: prices in different currencies are never added up.
     let mut sums: BTreeMap<String, (f32, bool)> = BTreeMap::new();
-    for (i, (part, BomGroup { qty, used: tags, components })) in groups.iter().enumerate() {
+    for (pos, part) in crate::bill::positions(prj, groups.keys()) {
+        let BomGroup { qty, used: tags, components } = &groups[part];
+        let below = |k: usize| if pos.is_empty() { String::new() } else { format!("{pos}.{k}") };
         let pd = openecraft_core::parts::find_part(prj, None, part).map(std::borrow::Cow::into_owned).unwrap_or_else(|| Part {
             description: "(part not in project – synchronize parts)".into(),
             ..Default::default()
@@ -858,7 +860,7 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
         let cells = part_cells(&pd);
         t.push(
             [vec![
-                (i + 1).to_string(),
+                pos.clone(),
                 uncertain(if qty.fract() == 0.0 { format!("{qty:.0}") } else { format!("{qty:.2}") }, *qty == 0.0),
                 pd.quantity_unit.clone(),
                 part.clone(),
@@ -878,7 +880,7 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
             let cells = part_cells(&sd);
             t.push(
                 [vec![
-                    format!("{}.{}", i + 1, k + 1),
+                    below(k + 1),
                     uncertain(if n.fract() == 0.0 { format!("{n:.0}") } else { format!("{n:.2}") }, *qty == 0.0),
                     sd.quantity_unit.clone(),
                     sub.clone(),
@@ -894,10 +896,10 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
         }
         // Rails, ducts and busbars: the pieces to cut from it, per enclosure (no part
         // number: the material is the row above).
-        for (k, (_, enclosure, length, n)) in cuts.iter().filter(|c| &c.0 == part).enumerate() {
+        for (k, (_, enclosure, length, n)) in cuts.iter().filter(|c| c.0 == *part).enumerate() {
             t.push(
                 [vec![
-                    format!("{}.{}", i + 1, first_cut + k),
+                    below(first_cut + k),
                     n.to_string(),
                     tr("pcs").to_string(),
                     String::new(),

@@ -935,3 +935,27 @@ fn project_parts_take_the_chosen_fields_of_a_database_in_one_step() {
     assert!(run(&mut s, "sync_project_parts", json!({ "database": database, "parts": "NOPE.1" })).unwrap_err().contains("NOPE.1"));
     assert!(run(&mut s, "sync_project_parts", json!({ "database": [1] })).is_err());
 }
+
+#[test]
+fn the_parts_get_item_numbers_that_can_be_set_and_removed() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    let numbered = step(&p, &prj, "number_bill_of_materials", json!({ "start": 100, "step": 5, "sort_by": "description" }), true, &[]);
+    let numbers: BTreeSet<u32> = numbered.bill_numbers.numbers.values().copied().collect();
+    assert_eq!(numbers.iter().copied().collect::<Vec<_>>(), (0..numbers.len() as u32).map(|i| 100 + 5 * i).collect::<Vec<_>>());
+    let part = numbered.bill_numbers.numbers.keys().next().unwrap().clone();
+    let set = step(&p, &numbered, "set_bill_position", json!({ "part": part, "number": 7 }), true, &[]);
+    assert_eq!(set.bill_numbers.numbers[&part], 7);
+    let without = step(&p, &set, "set_bill_position", json!({ "part": part }), true, &[]);
+    assert!(!without.bill_numbers.numbers.contains_key(&part));
+    assert!(step(&p, &set, "remove_bill_positions", json!({}), true, &[]).bill_numbers.is_empty());
+
+    let mut s = demo_session();
+    run(&mut s, "number_bill_of_materials", json!({ "restart": "manufacturer" })).unwrap();
+    let listed = run(&mut s, "list_bill_of_materials", json!({ "group_by": "manufacturer" })).unwrap();
+    assert!(listed.as_array().unwrap().iter().all(|g| g["parts"][0]["position"] == 1));
+    assert_eq!(run(&mut s, "number_bill_of_materials", json!({ "only_missing": true })).unwrap()["changed"], 0);
+    assert!(run(&mut s, "number_bill_of_materials", json!({ "only_missing": true, "restart": "never" })).is_err());
+    assert!(run(&mut s, "number_bill_of_materials", json!({ "start": 0 })).is_err());
+    assert!(run(&mut s, "set_bill_position", json!({ "part": "NOPE.1", "number": 3 })).unwrap_err().contains("NOPE.1"));
+}

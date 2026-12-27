@@ -46,3 +46,20 @@ fn a_quantity_is_one_undo_step_and_the_list_follows() {
     assert_eq!(Project::clone(&session.prj), before);
     assert!(set_quantity(&mut session, &plugins, "-NOPE1", 1, 2).is_err());
 }
+
+#[test]
+fn the_menu_numbers_the_parts_in_one_undo_step() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    session.wait_opened(&plugins);
+    let (before, rev) = (Project::clone(&session.prj), session.history.rev);
+    number_parts(&mut session, &plugins, Numbering { start: 10, step: 10, ..Default::default() }).unwrap();
+    assert_eq!(session.history.rev, rev + 1);
+    session.refresh(&plugins, false);
+    let mut st = BillUi::default();
+    assert_eq!(draw(&mut session, &plugins, &mut st), BillOut::default());
+    let items: Vec<_> = st.made.as_ref().unwrap().1[0].lines.iter().map(|l| l.item).collect();
+    assert!(items.len() > 2 && items.iter().enumerate().all(|(i, n)| *n == Some(10 * (i as u32 + 1))), "{items:?}");
+    session.undo();
+    assert_eq!(Project::clone(&session.prj), before);
+}
