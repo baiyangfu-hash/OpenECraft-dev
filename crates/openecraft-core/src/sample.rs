@@ -383,7 +383,7 @@ pub(crate) fn control_rails(g: &mut Pg) {
 
 /// The demo with the bent and drilled copper bar that joins the PE bar of its enclosure to the mounting plate.
 fn conveyor() -> Project {
-    use crate::manufacturing::{Bend, CopperBar};
+    use crate::model::manufacturing::{Bend, CopperBar};
     let mut prj = demo_project();
     let id = prj.new_id();
     let bend = |angle: f32| Bend { angle, ..Default::default() };
