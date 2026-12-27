@@ -48,10 +48,16 @@ openecraft-panes = { path = "../crates/openecraft-panes" }
 # `Remote::deliver_for_test`.
 openecraft-remote = { path = "../crates/openecraft-remote", features = ["test-support"] }
 openecraft-panes = { path = "../crates/openecraft-panes", features = ["test-support"] }
+# The stand-in for gh, and the project of a commit.
+openecraft-git = { path = "../crates/openecraft-git", features = ["test-support"] }
 # The deferred runner of the compare pane's job test.
 openecraft-jobs = { path = "../crates/openecraft-jobs" }
 # The time limits of the tests of a PLC outside the simulation.
 openecraft-base = { path = "../crates/openecraft-base" }
+# The conventions test of the editor's steps reads the source as a syntax tree (`conventions/steps.rs`).
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2.0.119", features = ["full", "visit"] }
 
 # Not used either, there is no build script: the feature for the build scripts of
 # blake3, ring and wayland-backend, see the comment below.

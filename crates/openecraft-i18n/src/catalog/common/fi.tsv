@@ -71,8 +71,10 @@ Building entry	Taloliittymän sisäänvienti
 Buildings	Rakennukset
 Built-in scheme: copy it to change it.	Sisäinen skeema: kopioi se muuttaaksesi sitä.
 Bundles	Niput
+Bus coupler	Väyläliitin
 Busbar	Kokoojakisko
 Busbar holder	Kokoojakiskon pidike
+CPU	CPU
 Cabinet	Keskuskaappi
 Cable	Kaapeli
 Cable clamp rail	Kaapelinkiinnityskisko
@@ -90,6 +92,7 @@ Cannot read {}: {}	Ei voi lukea kohdetta {}: {}
 Cannot run git: {}	gitiä ei voi suorittaa: {}
 Cannot start {}: {}	Kohdetta {} ei voi käynnistää: {}
 Cannot write {}: {}	Ei voi kirjoittaa kohdetta {}: {}
+Card	Kortti
 Catalog	Luettelo
 Catalog id	Luettelon ID
 Category	Luokka
@@ -208,6 +211,7 @@ Device tag	Laitetunnus
 Device tag of the board (default: the next free one)	Piirilevyn laitetunnus (oletus: seuraava vapaa)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Laite, johon telineen maadoitusjohdin kulkee (maadoitus- tai potentiaalintasauskisko); tyhjä: ei mitään
 Device {}	Laite {}
+Device {} already exists	Laite {} on jo olemassa
 Devices	Laitteet
 Diameter (mm)	Halkaisija (mm)
 Dimensions	Mitat
@@ -311,6 +315,7 @@ Functions	Toiminnot
 Fuse	Sulake
 General	Yleiset
 Generate	Luo
+Generating the report	Luodaan raporttia
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generaattorin liitäntäkotelo (laite), johon ketjut tulevat, sieltä DC-pääkaapeli kullekin vaihtosuuntaajalle; tyhjä: ei mitään
 Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen sivujen lukitus poistetaan
@@ -497,6 +502,7 @@ Name of the copy	Kopion nimi
 Name of the plot, e.g. the cadastral parcel	Tontin nimi, esim. kiinteistötunnus
 Name of the point, e.g. a survey point	Pisteen nimi, esim. mittapiste
 Name of the template	Mallin nimi
+Name of the title block	Nimiön nimi
 Name of the title block (one of the project's own is replaced)	Nimiön nimi (projektin oma vastaava korvataan)
 Names changed because the target does not accept them: {}	Nimet muutettu, koska kohde ei hyväksy niitä: {}
 Net	Verkko
@@ -711,6 +717,7 @@ Potentials	Potentiaalit
 Power	Teho
 Power (kW)	Teho (kW)
 Power loss	Häviöteho
+Power supply	Sähkönsyöttö
 Power supply unit	Virtalähde
 Pre-planning	Esisuunnittelu
 Preferred: the routing takes a longer way along it	Suosittu: reititys kulkee sitä pitkin, vaikka matka olisi pidempi
@@ -791,6 +798,7 @@ Remove the level	Poista taso
 Remove the lightning protection system	Poista ukkossuojaus
 Remove the reference point	Poista vertailupiste
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Poistettiin {} historiamerkintää ja {} tiedostoa; tietokanta on {} Mt eikä {} Mt
+Removes the point	Poistaa pisteen
 Rename the devices whose letters do not fit the scheme	Nimeä uudelleen laitteet, joiden kirjaimet eivät sovi skeemaan
 Repair	Korjaus
 Report	Raportti
@@ -818,6 +826,7 @@ Rework	Jälkityö
 Right	Oikea
 Right side	Oikea puoli
 Role	Rooli
+Roles	Roolit
 Roof	Katto
 Room	Tila
 Room (location, e.g. +ROOM1); without: every room	Tila (sijainti, esim. +ROOM1); ilman: jokainen tila
@@ -841,6 +850,7 @@ Saved user {}	Käyttäjä {} tallennettiin
 Saved {}	Tallennettu {}
 Scale	Mittakaava
 Scale of the drawing: 100 for 1:100	Piirustuksen mittakaava: 100 arvolle 1:100
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Piirustuksen mittakaava: 20, kun se on 1:20 ja otsikkotaulu on piirretty 20 kertaa suurempana (oletus: 1)
 Scenarios	Skenaariot
 Schematic	Piirikaavio
 Screw	Ruuvi
@@ -875,6 +885,7 @@ Sign in with Cloudflare Access in the web browser…	Cloudflare Access-kirjautum
 Sign out	Kirjaudu ulos
 Sign the report	Allekirjoita pöytäkirja
 Signal lamp	Merkkivalo
+Signal range	Signaalialue
 Signal type	Signaalityyppi
 Signature	Allekirjoitus
 Signed	Allekirjoitettu
@@ -890,6 +901,7 @@ Single-line diagram	Yksinapainen kaavio
 Site	Tontti
 Site plan	Asemapiirros
 Size	Koko
+Slot	Ura
 Smallest illuminance	Pienin valaistusvoimakkuus
 Socket side	Holkkipuoli
 Solenoid not linked	Magneettikelaa ei linkitetty
@@ -904,6 +916,7 @@ Start	Aloitus
 Started	Aloitettu
 Starts the next revision when the change would edit released pages: they are unlocked and the revision keeps what they look like now	Aloittaa uuden revision, jos muutos muokkaisi hyväksyttyjä sivuja: niiden lukitus avataan ja revisio säilyttää nykyisen tilan
 State	Tila
+Station	Asema
 Status	Tila
 Step {} of the batch ({}) failed, the batch was taken back: {}	Erän vaihe {} ({}) epäonnistui, erä peruttiin: {}
 Stop	Seis
