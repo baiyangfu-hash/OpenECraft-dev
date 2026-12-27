@@ -690,7 +690,9 @@ translation is shown in the source language, equal texts once; device tags and o
 A field of the title block keeps to its place: its languages are written smaller around the line there was. A free text
 or a placed property can show one language only (*Languages* in its properties): one of the project, the
 language of the user interface, or display language 1 to 5, which follows the order chosen. An export in one language
-leaves the others out. Without display languages the pages show the source language as before.
+leaves the others out, except in texts limited to another language and on frozen report pages, which keep what they
+show. The words a report writes into its rows (types, states) stay in the language of the user interface, in an export
+in its language. Without display languages the pages show the source language as before.
 
 One entry covers all texts that differ only in their numbers: in the source line and its
 translation, `%0` to `%99` each stand for one run of digits. `Motor %0` translates

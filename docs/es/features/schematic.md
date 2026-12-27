@@ -764,7 +764,9 @@ Un texto sin traducción se muestra en el idioma de origen, los textos iguales u
 otras designaciones quedan como están. Un campo del cajetín conserva su sitio: sus idiomas se escriben más pequeños
 alrededor de la línea que había. Un texto libre o una propiedad colocada puede mostrar un solo idioma (*Idiomas* en
 sus propiedades): uno del proyecto, el idioma de la interfaz o el idioma de visualización 1 a 5, que sigue el orden
-elegido. Una exportación en un idioma omite los demás. Sin idiomas de visualización, las páginas muestran el idioma de
+elegido. Una exportación en un idioma omite los demás, salvo en los textos limitados a otro idioma y en las
+páginas de informe congeladas, que conservan lo que muestran. Las palabras que un informe escribe en sus filas (tipos,
+estados) quedan en el idioma de la interfaz, en una exportación en el de esta. Sin idiomas de visualización, las páginas muestran el idioma de
 origen como antes.
 
 Una entrada cubre todos los textos que solo difieren en sus números: en la línea de origen

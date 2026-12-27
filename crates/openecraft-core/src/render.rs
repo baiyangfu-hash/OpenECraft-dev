@@ -178,12 +178,14 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
 /// drawn fields `g` of the page (none while they load).
 #[allow(clippy::too_many_arguments)]
 fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, core_text: CoreTexts<'_>, g: Option<PageGraphics<'_>>) {
-    prj.languages.in_first(|| draw_page_texts(d, prj, idx, an, page_i, opts, core_text, g));
+    // In the language its pages were generated in, whose groups they name, and which the panes ask the report in.
+    let table = crate::report_blocks::page_table(prj, an, page_i);
+    prj.languages.in_first(|| draw_page_texts(d, prj, idx, an, page_i, opts, core_text, g, table));
 }
 
-/// [`draw_page_drawn`] in the current language.
+/// [`draw_page_drawn`] in the current language, with the table of a report page.
 #[allow(clippy::too_many_arguments)]
-fn draw_page_texts(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, core_text: CoreTexts<'_>, g: Option<PageGraphics<'_>>) {
+fn draw_page_texts(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, core_text: CoreTexts<'_>, g: Option<PageGraphics<'_>>, table: Option<crate::model::report_blocks::PageTable>) {
     let page = &prj.pages[page_i];
     if !opts.hide_ref_drawings {
         for r in g.map_or(&[][..], |g| g.ref_drawings()) {
@@ -197,7 +199,7 @@ fn draw_page_texts(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
     let frame = crate::frame::of_page(prj, page_i);
     match page.kind {
         PageKind::Cover => draw_cover(d, prj, &frame, crate::cover::own_layout(prj, page)),
-        PageKind::Report(kind) => match crate::report_blocks::page_table(prj, an, page_i) {
+        PageKind::Report(kind) => match table {
             Some(t) => {
                 if let Some(layout) = &t.layout {
                     crate::forms::draw_layout(d, layout, &t, prj, page_i, frame.area().min);
@@ -824,7 +826,7 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
         references::io_reference_of(prj, io_points.get_or_init(|| references::io_points(prj, idx, s)), page_i, s, key)
     };
     let property = |key: &str| if key == references::PROPERTY { references::text(&reference_lines).into() }
-        else if let Some(r) = io_reference(key) { r.text.into() }
+        else if let Some(r) = io_reference(key) { crate::props::in_languages(prj, key, r.text).into() }
         else { crate::props::symbol_property_shown(prj, page_i, s, key) };
     let refs = |key: &str| if key == references::PROPERTY { Some(reference_lines.clone()) } else { io_reference(key).filter(|r| xrefs && r.page.is_some()).map(|r| vec![r]) };
     let picture = |source| part_picture::of(prj, s, source);

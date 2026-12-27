@@ -231,7 +231,18 @@ fn display_languages(ui: &mut egui::Ui, langs: &mut translation::Languages, step
             langs.separator = if one_line { " / ".into() } else { String::new() };
         }
         if one_line {
-            ui.add(egui::TextEdit::singleline(&mut langs.separator).desired_width(40.0));
+            // An emptied field is no separator yet: the last one stays until another is typed.
+            let id = egui::Id::unique("languages_separator_edit");
+            let mut typed = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| langs.separator.clone());
+            let resp = ui.add(egui::TextEdit::singleline(&mut typed).id(id).desired_width(40.0));
+            if resp.changed() && !typed.is_empty() {
+                langs.separator = typed.clone();
+            }
+            if resp.has_focus() {
+                ui.data_mut(|d| d.insert_temp(id, typed));
+            } else {
+                ui.data_mut(|d| d.remove_temp::<String>(id));
+            }
         }
     }
 }

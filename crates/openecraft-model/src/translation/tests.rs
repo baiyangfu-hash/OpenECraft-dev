@@ -402,3 +402,20 @@ fn a_project_without_display_languages_is_saved_as_before() {
     prj.languages.retain_display();
     assert_eq!(prj.languages.display, ["en"], "a language the project no longer has is not shown");
 }
+
+#[test]
+fn a_placed_property_limited_to_a_language_keeps_it_in_output_in_another() {
+    let mut prj = project();
+    prj.languages = with_display(&[]);
+    prj.pages[0].symbols[0].function_text = "Pump\n  Fan".into();
+    let shown = |prj: &Project, languages| {
+        let pp = crate::model::PlacedProp { key: "function.function_text".into(), format: crate::model::PropFormat { languages, ..Default::default() }, ..Default::default() };
+        crate::props::text(prj, 0, &prj.pages[0].symbols[0], &pp)
+    };
+    let de = translated(&prj, "de");
+    assert_eq!(shown(&de, PropLanguages::One("fr".into())), "Pompe\n  Ventilateur");
+    assert_eq!(shown(&de, PropLanguages::One("en".into())), "Pump\n  Fan");
+    assert_eq!(shown(&de, PropLanguages::One("display1".into())), "Pumpe\n  Fan", "a display language is the one of the output");
+    assert_eq!(shown(&de, PropLanguages::Source), "Pumpe\n  Fan");
+    assert!(serde_json::to_value(&de.languages).unwrap().get("origin").is_none());
+}

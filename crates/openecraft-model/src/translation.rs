@@ -22,7 +22,7 @@ pub mod placeholders;
 
 impl Default for Languages {
     fn default() -> Self {
-        Languages { source: "en".into(), targets: Vec::new(), dictionary: BTreeMap::new(), machine: BTreeMap::new(), keep: BTreeMap::new(), display: Vec::new(), separator: String::new() }
+        Languages { source: "en".into(), targets: Vec::new(), dictionary: BTreeMap::new(), machine: BTreeMap::new(), keep: BTreeMap::new(), display: Vec::new(), separator: String::new(), origin: BTreeMap::new() }
     }
 }
 
@@ -85,6 +85,9 @@ impl Languages {
 
     /// A text in `lang`: every line with a translation is replaced, the others stay.
     pub fn translate(&self, text: &str, lang: &str) -> String {
+        let limited = !self.origin.is_empty() && ONLY.with_borrow(|o| o.as_ref().is_some_and(|o| o.limited));
+        let source = limited.then(|| self.source_of(text));
+        let text = source.as_deref().unwrap_or(text);
         if lang == self.source || !text.chars().any(char::is_alphabetic) {
             return text.to_string();
         }
@@ -99,22 +102,36 @@ impl Languages {
             .collect::<Vec<_>>()
             .join("\n")
     }
+
+    /// `text` with every line that is a translation replaced by its source line ([`Languages::origin`]).
+    fn source_of(&self, text: &str) -> String {
+        let line = |l: &str| self.origin.get(l.trim()).map_or_else(|| l.to_string(), |s| format!("{}{s}", &l[..l.len() - l.trim_start().len()]));
+        text.split('\n').map(line).collect::<Vec<_>>().join("\n")
+    }
+}
+
+/// The language [`Languages::versions`] makes a text in.
+#[derive(Clone)]
+struct Only {
+    lang: String,
+    /// The text is limited to this language, whatever the language of the output.
+    limited: bool,
 }
 
 thread_local! {
-    /// The language [`Languages::versions`] makes a text in: the texts it is filled with are in that one alone.
-    static ONLY: RefCell<Option<String>> = const { RefCell::new(None) };
+    /// The texts a text is filled with are in its language alone.
+    static ONLY: RefCell<Option<Only>> = const { RefCell::new(None) };
 }
 
-/// Runs `f` with [`ONLY`] set to `lang`, and what is generated in that language.
-fn only<R>(lang: &str, f: impl FnOnce() -> R) -> R {
-    struct Restore(Option<String>);
+/// Runs `f` with [`ONLY`] set, and what is generated in that language.
+fn only<R>(lang: &str, limited: bool, f: impl FnOnce() -> R) -> R {
+    struct Restore(Option<Only>);
     impl Drop for Restore {
         fn drop(&mut self) {
             ONLY.set(self.0.take());
         }
     }
-    let _restore = Restore(ONLY.replace(Some(lang.to_string())));
+    let _restore = Restore(ONLY.replace(Some(Only { lang: lang.to_string(), limited })));
     openecraft_i18n::with_lang(ui_language(lang), f)
 }
 
@@ -151,9 +168,15 @@ impl Languages {
     /// translation is the source text), empty ones not. A text made inside another has the language of that one.
     pub fn versions(&self, which: &PropLanguages, make: &dyn Fn(&str) -> String) -> Vec<String> {
         let outer = ONLY.with_borrow(Clone::clone);
+        // A display language of a project made for output in one language is that one.
+        let limited = match which {
+            PropLanguages::One(code) => !(self.display.is_empty() && DISPLAY.contains(&code.as_str())),
+            _ => outer.as_ref().map_or(*which == PropLanguages::Neutral, |o| o.limited),
+        };
         let codes = match (which, outer) {
             (PropLanguages::One(code), _) => self.resolve(code).into_iter().collect(),
-            (_, Some(code)) => vec![code],
+            (_, Some(outer)) => vec![outer.lang],
+            (PropLanguages::Neutral, None) if !self.origin.is_empty() => vec![self.source.clone()],
             // As before there were display languages: generated texts stay in the language of the UI.
             (PropLanguages::Source | PropLanguages::Neutral, None) if self.display.is_empty() => return vec![make(&self.source)],
             (PropLanguages::Neutral, None) => vec![self.source.clone()],
@@ -162,7 +185,7 @@ impl Languages {
         };
         let mut out: Vec<String> = Vec::new();
         for code in &codes {
-            let text = only(code, || make(code));
+            let text = only(code, limited, || make(code));
             if !text.trim().is_empty() && !out.iter().any(|t| t.trim() == text.trim()) {
                 out.push(text);
             }
@@ -413,12 +436,21 @@ pub fn missing_words(prj: &Project, lang: &str) -> Vec<MissingWord> {
     with_system(|dict| out.into_iter().map(|(text, places)| MissingWord { system: suggestion(dict, &text, &prj.languages.source, lang), text, places }).collect())
 }
 
-/// The project with its texts in `lang` alone: it has no display languages. A free text limited to a language keeps it.
+/// The project with its texts in `lang` alone: it has no display languages. A text limited to a language keeps it.
 pub fn translated(prj: &Project, lang: &str) -> Project {
     let mut out = prj.clone();
     if lang != prj.languages.source {
         let langs = prj.languages.clone();
-        visit(&mut out, &mut |t, _| *t = langs.translate(t, lang));
+        let mut origin = BTreeMap::new();
+        visit(&mut out, &mut |t, _| {
+            let made = langs.translate(t, lang);
+            // shortcut: of two source lines with one translation the last counts, keep the source beside each text when that matters.
+            if made.split('\n').count() == t.split('\n').count() {
+                origin.extend(made.split('\n').zip(t.split('\n')).filter(|(m, l)| m != l).map(|(m, l)| (m.trim().to_string(), l.trim().to_string())));
+            }
+            *t = made;
+        });
+        out.languages.origin = origin;
         let kept = |t: &&crate::model::TextItem| match &t.languages {
             PropLanguages::One(code) => !DISPLAY.contains(&code.as_str()),
             l => *l == PropLanguages::Neutral,

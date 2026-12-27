@@ -28,6 +28,10 @@ pub struct Languages {
     /// Between the display languages of a text on one line, such as ` / `; empty: they are one below the other.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub separator: String,
+    /// Translated line → the source line it stands for, in a project made for output in one language
+    /// (`crate::translation::translated`): the texts limited to another language are made from the source line.
+    #[serde(skip)]
+    pub origin: BTreeMap<String, String>,
 }
 
 /// An entry of [`Languages::keep`].

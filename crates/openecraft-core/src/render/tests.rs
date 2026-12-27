@@ -3143,10 +3143,8 @@ fn a_symbol_text_is_drawn_with_its_width_factor_upright_and_turned() {
     }
 }
 
-/// A card whose symbol shows the texts of its I/O points: they are drawn, the locations lead to the exact points and
-/// are not listed a second time beside the symbol.
-#[test]
-fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
+/// A card whose symbol shows the texts of its I/O points, which are on the second page.
+fn card_with_points() -> Project {
     use crate::symbols::{BlockAlign, BlockRow, PropertyBlock};
     let mut prj = Project::default();
     let id = prj.new_id();
@@ -3159,6 +3157,13 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
     for (id, x, label, text) in [(11, 200., "I0.1", "Stop"), (12, 60., "I0.0", "Start")] {
         prj.pages[1].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A1".into(), label: label.into(), function_text: text.into(), pos: p(x, 180.), ..Default::default() });
     }
+    prj
+}
+
+/// They are drawn, the locations lead to the exact points and are not listed a second time beside the symbol.
+#[test]
+fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
+    let prj = card_with_points();
     let an = Analysis::build(&prj);
     let mut d = Rec::default();
     draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
@@ -3291,4 +3296,82 @@ fn report_headings_and_texts_are_in_the_display_languages() {
     assert!(!d.texts.iter().any(|t| t.1 == "WRONG"));
     prj.languages.display.clear();
     assert!(shown(&prj).texts.iter().any(|t| t.1 == "Pump"));
+}
+
+#[test]
+fn the_function_texts_a_symbol_shows_of_other_functions_are_in_the_display_languages() {
+    let mut prj = card_with_points();
+    prj.languages = in_display_languages(&["de", "fr"]).languages;
+    prj.pages[1].symbols[1].function_text = "Pump".into();
+    let point = &mut prj.pages[1].symbols[0];
+    point.function_text = "Cooling".into();
+    point.props.push(crate::model::PlacedProp { key: "function.automatic_text".into(), offset: p(20., 0.), ..Default::default() });
+    let texts = |page: usize| {
+        let mut d = Rec::default();
+        let an = Analysis::build(&prj);
+        draw_page(&mut d, &prj, &an.index, &an, page, &Opts::default());
+        d.texts.into_iter().map(|t| t.1).collect::<Vec<_>>()
+    };
+    let card = texts(0);
+    for text in ["Pumpe", "Pompe", "Kuehlung", "Refroidissement", "I0.0"] {
+        assert!(card.iter().any(|t| t == text), "{text}: {card:?}");
+    }
+    assert!(!card.iter().any(|t| t == "Pump"), "{card:?}");
+    // The function text in the tag block and the automatic one placed at the symbol.
+    let points = texts(1);
+    assert_eq!(points.iter().filter(|t| *t == "Refroidissement").count(), 2, "{points:?}");
+}
+
+#[test]
+fn a_text_limited_to_a_language_is_filled_in_that_language_in_output_in_another() {
+    let mut prj = in_display_languages(&["de", "fr"]);
+    prj.pages[0].texts = [(20, PropLanguages::One("fr".into())), (21, PropLanguages::Neutral), (22, PropLanguages::Source), (23, PropLanguages::One("en".into()))]
+        .map(|(id, languages)| TextItem { id, text: "{page.description}".into(), languages, ..Default::default() })
+        .into();
+    let shown = |prj: &Project| (0..4).map(|i| text_shown(prj, 0, &prj.pages[0].texts[i])).collect::<Vec<_>>();
+    assert_eq!(shown(&prj), ["Refroidissement", "Cooling", "Kuehlung\nRefroidissement", "Cooling"]);
+    assert_eq!(shown(&crate::translation::translated(&prj, "de")), ["Refroidissement", "Cooling", "Kuehlung", "Cooling"]);
+}
+
+/// Pages name their group, and the panes ask the report, in the language of the user interface.
+#[test]
+fn a_report_page_keeps_its_group_and_its_table_with_display_languages() {
+    use openecraft_i18n::{tr, with_lang, Lang};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+    let runs = Arc::new(AtomicUsize::new(0));
+    let mut reg = crate::ext::Registry::default();
+    let count = runs.clone();
+    reg.report("device_list", "Device list", move |_: &Project, _: &Analysis| {
+        count.fetch_add(1, Ordering::Relaxed);
+        let mut t = crate::table::Table::new(["Type", "Device"]);
+        t.push(vec![tr("Cover").into(), "K1".into()], None);
+        t.push(vec![tr("Report").into(), "K2".into()], None);
+        Ok(t)
+    });
+    let mut prj = in_display_languages(&["de", "en"]);
+    let kind = crate::model::ReportKind::DeviceList;
+    prj.pages[0] = Page::new(5, "1", "", PageKind::Report(kind.into()));
+    with_lang(Lang::En, || {
+        prj.pages[0].report = Some(crate::model::report_blocks::ReportPart { group: Some(tr("Cover").into()), ..Default::default() });
+        let mut an = Analysis::build(&prj);
+        an.set_reports(reg.reports.clone());
+        let drawn = |prj: &Project| {
+            let mut d = Rec::default();
+            draw_page(&mut d, prj, &an.index, &an, 0, &Opts::default());
+            d.texts.into_iter().map(|t| t.1).collect::<Vec<_>>()
+        };
+        let live = drawn(&prj);
+        assert!(live.iter().any(|t| t == "K1") && !live.iter().any(|t| t == "K2"), "{live:?}");
+        assert!(live.iter().any(|t| t == openecraft_i18n::translate("Device", Lang::De)), "the headings are in the first display language: {live:?}");
+        for _ in 0..3 {
+            an.report(&prj, kind);
+            drawn(&prj);
+        }
+        assert_eq!(runs.load(Ordering::Relaxed), 1, "the pane and the page share the table");
+        // A frozen page keeps what it shows.
+        let table = crate::report_blocks::page_table(&prj, &an, 0);
+        prj.pages[0].report.as_mut().unwrap().frozen = table;
+        assert_eq!(drawn(&prj), live);
+    });
 }

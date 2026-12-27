@@ -770,7 +770,9 @@ sans traduction s'affiche dans la langue source, des textes égaux une seule foi
 désignations restent tels quels. Un champ du cartouche garde sa place : ses langues sont écrites plus petit autour de la
 ligne d'origine. Un texte libre ou une propriété placée peut n'afficher qu'une langue (*Langues* dans ses propriétés) :
 une du projet, la langue de l'interface ou la langue d'affichage 1 à 5, qui suit l'ordre choisi. Un export dans une
-langue omet les autres. Sans langue d'affichage, les pages montrent la langue source comme avant.
+langue omet les autres, sauf dans les textes limités à une autre langue et sur les pages de rapport figées, qui gardent
+ce qu'elles montrent. Les mots qu'un rapport écrit dans ses lignes (types, états) restent dans la langue de l'interface,
+dans un export dans la langue de celui-ci. Sans langue d'affichage, les pages montrent la langue source comme avant.
 
 Une entrée couvre tous les textes qui ne diffèrent que par leurs nombres : dans la ligne
 source et sa traduction, `%0` à `%99` représentent chacun une suite de chiffres. `Motor %0`
