@@ -10,6 +10,12 @@ const ROUNDING: f32 = 1.05;
 /// our own, not a value of a standard.
 pub const SET_TOO_HIGH: f32 = 1.2;
 
+/// The rated current, A, the project states for the device itself.
+pub(super) fn stated_current(prj: &Project, tag: &str) -> Option<f32> {
+    let object = crate::properties::Object::Device(tag.into());
+    crate::properties::number_in_unit(prj, &object, "device.rated_current").map(|v| v as f32).filter(|v| *v > 0.0)
+}
+
 /// The lowest and the highest current, A, the overload protection of the device `tag` can be set to:
 /// its current setting where the project states it, else the setting range of its parts.
 pub fn overload_setting(prj: &Project, tag: &str) -> Option<(f32, f32)> {
@@ -37,7 +43,7 @@ pub struct MotorOverload {
     pub relay: bool,
     /// [`overload_setting`].
     pub setting: Option<(f32, f32)>,
-    /// The motors behind it with the rated current of their parts.
+    /// The motors behind it with their rated current: of the device where the project states it, else of its parts.
     pub motors: Vec<(String, Option<f32>)>,
 }
 
@@ -79,7 +85,7 @@ pub fn motor_overloads(prj: &Project, nl: &Netlist) -> Vec<MotorOverload> {
         for p in nets.iter().filter(|n| o.relay || !relays.contains(n)).flat_map(|&n| &nl.nets[n].pins) {
             let s = &prj.pages[p.page].symbols[p.sym];
             if matches!(kind_of(prj, s), Some(FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc)) && !s.tag.is_empty() && !o.motors.iter().any(|m| m.0 == s.tag) {
-                o.motors.push((s.tag.clone(), device_parts(prj, &s.tag).iter().filter_map(|p| parse_current(&p.current)).reduce(f32::max)));
+                o.motors.push((s.tag.clone(), stated_current(prj, &s.tag).or_else(|| device_parts(prj, &s.tag).iter().filter_map(|p| parse_current(&p.current)).reduce(f32::max))));
             }
         }
     }

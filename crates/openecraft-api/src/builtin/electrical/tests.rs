@@ -158,11 +158,14 @@ fn the_context_commands_of_the_area_are_typed() {
 
 #[test]
 fn what_is_not_known_is_null_and_named_not_true() {
-    let mut s = demo_session();
+    let mut prj = openecraft_core::sample::demo_project();
+    let switch = prj.parts.iter_mut().find(|p| p.number == "GEN.MPS-1.6-2.5A").unwrap();
+    switch.tech_data = switch.tech_data.lines().filter(|l| !l.starts_with("Let-through energy")).collect::<Vec<_>>().join("\n");
+    let mut s = with_project(prj);
     let sc = run(&mut s, "short_circuit", json!({})).unwrap();
     assert_eq!(sc["supply_assumed"], true);
     let q1 = sc["devices"].as_array().unwrap().iter().find(|d| d["device"] == "-Q1").unwrap();
-    // The motor protection switch of the demo does not state its let-through energy; its making capacity is derived.
+    // The motor protection switch does not state its let-through energy; its making capacity is derived.
     assert_eq!((&q1["makes"], &q1["making_capacity_stated"], &q1["withstands"], &q1["result"]), (&json!(true), &json!(false), &Value::Null, &json!("not_verified")));
     assert_eq!(q1["missing"], json!(["-Q1: not verified, let-through energy for cable -W1 missing"]));
 

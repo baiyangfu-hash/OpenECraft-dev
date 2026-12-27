@@ -69,6 +69,7 @@ con las normas.
 - Lo que el esquema deja abierto queda *no verificado*, nunca como sin carga: anillos, hilos en
   paralelo, un segundo camino u otra alimentación. El neutro y otros conductores de retorno no
   se comprueban, ni los hilos a la salida de una fuente sin dispositivo de protección.
+- Una bobina no cuenta como carga; la corriente de su artículo es la de los contactos.
 - Sin número de conductores indicado cuentan los hilos del cable.
 - Los motores pueden estar enclavados entre sí, lo que el esquema no dice. La propiedad *Los
   motores que alimenta funcionan a la vez* del dispositivo de protección lo indica; que lo
@@ -106,7 +107,8 @@ en anillo) no están verificados. Detrás de un relé de sobrecarga cuenta su aj
 delante de él también pueden dimensionarse según el ajuste, pero deben soportar la energía
 que deja pasar el dispositivo que tienen delante. Un relé o guardamotor que solo se puede
 ajustar a más de 1,2 veces la corriente de sus motores es un error (un límite de OpenECraft,
-no de una norma), a partir de 1,05 veces una advertencia. El comando `size_wires` sustituye
+no de una norma), a partir de 1,05 veces una advertencia. La corriente
+de un motor es la de su artículo o la *Corriente nominal* indicada en el dispositivo. El comando `size_wires` sustituye
 una sección demasiado pequeña, también una escrita a mano, y no indica los hilos que no
 puede dimensionar.
 
