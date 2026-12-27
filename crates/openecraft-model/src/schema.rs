@@ -276,16 +276,6 @@ fn rename_in_items(prj: &mut Project, names: NewKey) {
             *text = t;
         }
     };
-    // The free texts of the pages, also those an option switches off. Other pages are not copied where they are shared.
-    let reads = |pg: &crate::model::Page| pg.texts.iter().any(|x| names.filled(&x.text).is_some());
-    prj.whole_pages_mut_if(&reads).flat_map(|pg| pg.texts.iter_mut()).for_each(|x| refilled(&mut x.text));
-    prj.each_switched_off_mut(&mut |item| {
-        if let crate::options::Item::Text(x) = item {
-            refilled(&mut x.text);
-        }
-    });
-    // The conditions of the project's rules name a property of the project as `prop:key`, by its full key alone.
-    rename_in_conditions(prj, &moved);
     let libraries = &mut prj.standards.libraries;
     let schemes = prj.property_db.schemes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.property_scheme.iter_mut()));
     schemes.flat_map(|s| s.entries.iter_mut()).for_each(rekey);
@@ -342,17 +332,6 @@ fn rename_in_items(prj: &mut Project, names: NewKey) {
     }
 }
 
-/// Gives the conditions of the project's rules that name a property as `prop:key` the name `moved` has for it.
-fn rename_in_conditions(prj: &mut Project, moved: &dyn Fn(&str) -> Option<String>) {
-    for check in prj.electrical.rule_sets.iter_mut().flat_map(|set| set.checks.iter_mut()) {
-        for condition in check.when.iter_mut().chain(std::iter::once(&mut check.require)) {
-            if let Some(k) = condition.field.strip_prefix("prop:").and_then(moved) {
-                condition.field = format!("prop:{k}");
-            }
-        }
-    }
-}
-
 /// Gives the rows of a property block that name a property the name `moved` has for it, also in a graphic drawn on a
 /// condition.
 fn rename_in_block(prim: &mut Prim, moved: &dyn Fn(&str) -> Option<String>) {
@@ -369,6 +348,8 @@ fn rename_in_block(prim: &mut Prim, moved: &dyn Fn(&str) -> Option<String>) {
         Prim::When { draw, .. } => rename_in_block(draw, moved),
         _ => {}
     }
+=======
+>>>>>>> refs/new/1894
 }
 
 /// `text` with the property of every placeholder `{prop:key}` that `named` gives another name; none when nothing
