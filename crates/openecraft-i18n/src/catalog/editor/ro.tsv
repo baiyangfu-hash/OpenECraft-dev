@@ -2499,6 +2499,7 @@ Restart and update	Repornește și actualizează
 Restore	Restaurare
 Restore down	Restabilire
 Restored as it was last saved	Restaurat așa cum a fost salvat ultima dată
+Restored without the changes of the other side of the merge: the copy has both sides	Restaurat fără modificările celeilalte părți a îmbinării: copia conține ambele părți
 Restored, but later changes are missing	Restaurat, dar lipsesc modificări ulterioare
 Restored; whether later changes are missing is not known	Restaurat; nu se știe dacă lipsesc modificări ulterioare
 Resulting: {} · {} · {} · {} m	Rezultat: {} · {} · {} · {} m
@@ -3058,7 +3059,7 @@ The comment or markup is no longer in the project	Comentariul sau marcajul nu ma
 The connection runs from {} to {} now	Conexiunea merge acum de la {} la {}
 The coordinates start from the page origin again	Coordonatele pornesc din nou de la originea paginii
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Copia este creată din starea salvată pe serverul de proiecte. Modificările pe care alți utilizatori nu le-au salvat încă nu fac parte din ea. Sesiunile, blocările și drepturile de acces nu se copiază; originalul rămâne așa cum este.
-The copy of the last session stays open until you agree to replace it.	Copia ultimei sesiuni rămâne deschisă până când acceptați înlocuirea ei.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Copia ultimei sesiuni poate conține modificări care lipsesc din dosarul reparat: rămâne deschisă, iar proiectul reparat se deschide într-o fereastră proprie.
 The crossed wires get free cores of the cable in order	Conductoarele intersectate primesc pe rând fire libere ale cablului
 The current page belongs to option {}.	Pagina curentă aparține opțiunii {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Cel mai întunecat punct de pe marginile benzii cu jumătate din lățimea căii: jumătate din ce cere axa
@@ -3300,6 +3301,7 @@ They stay and shine with the field; otherwise the field takes their place	Rămâ
 They stay kept and are tried again at the next start.	Rămân păstrate și se încearcă din nou la următoarea pornire.
 Thickness	Grosime
 Thinner air needs more air flow	Aerul mai rarefiat necesită un debit de aer mai mare
+This editor has the project open in another window: close it there, then try again	Acest editor are proiectul deschis în altă fereastră: închideți-l acolo, apoi încercați din nou
 This format is saved when the property is saved in the property database.	Acest format este salvat când proprietatea este salvată în baza de date de proprietăți.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Acest driver grafic desenează o fereastră fără bara de titlu a sistemului deplasată față de cursorul mouse-ului: OpenECraft o păstrează
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Această instalare este actualizată de managerul ei de pachete sau manual: OpenECraft doar anunță o versiune nouă.

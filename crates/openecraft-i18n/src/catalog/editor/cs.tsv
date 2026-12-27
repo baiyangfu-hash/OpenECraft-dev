@@ -2499,6 +2499,7 @@ Restart and update	Restartovat a aktualizovat
 Restore	Obnovit
 Restore down	Obnovit
 Restored as it was last saved	Obnoveno v naposledy uloženém stavu
+Restored without the changes of the other side of the merge: the copy has both sides	Obnoveno bez změn druhé strany sloučení: kopie obsahuje obě strany
 Restored, but later changes are missing	Obnoveno, ale pozdější změny chybí
 Restored; whether later changes are missing is not known	Obnoveno; není známo, zda chybí pozdější změny
 Resulting: {} · {} · {} · {} m	Výsledek: {} · {} · {} · {} m
@@ -3058,7 +3059,7 @@ The comment or markup is no longer in the project	Komentář nebo značka už v 
 The connection runs from {} to {} now	Spojení nyní vede z {} do {}
 The coordinates start from the page origin again	Souřadnice opět začínají od počátku stránky
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopie vzniká ze stavu uloženého na projektovém serveru. Změny, které ostatní uživatelé ještě neuložili, do ní nepatří. Relace, zámky a přístupová práva se nekopírují; originál zůstává, jak je.
-The copy of the last session stays open until you agree to replace it.	Kopie z poslední relace zůstane otevřená, dokud nebudete souhlasit s jejím nahrazením.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Kopie z poslední relace může obsahovat změny, které v opravené složce chybí: zůstane otevřená a opravený projekt se otevře ve vlastním okně.
 The crossed wires get free cores of the cable in order	Překřížené vodiče dostanou postupně volné žíly kabelu
 The current page belongs to option {}.	Aktuální stránka patří k volbě {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Nejtmavší bod na okrajích pásu poloviční šířky než cesta: polovina toho, co požaduje osa
@@ -3301,6 +3302,7 @@ They stay and shine with the field; otherwise the field takes their place	Zůst�
 They stay kept and are tried again at the next start.	Zůstanou uložené a při příštím spuštění se zkusí načíst znovu.
 Thickness	Tloušťka
 Thinner air needs more air flow	Řidší vzduch vyžaduje větší průtok vzduchu
+This editor has the project open in another window: close it there, then try again	Tento editor má projekt otevřený v jiném okně: zavřete jej tam a zkuste to znovu
 This format is saved when the property is saved in the property database.	Tento formát se uloží, až se vlastnost uloží v databázi vlastností.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Tento grafický ovladač vykresluje okno bez záhlaví systému posunuté vůči ukazateli myši: OpenECraft si ho ponechá
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Tato instalace se aktualizuje správcem balíčků nebo ručně: OpenECraft jen oznámí novou verzi.

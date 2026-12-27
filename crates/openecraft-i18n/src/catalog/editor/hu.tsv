@@ -2504,6 +2504,7 @@ Restart and update	Újraindítás és frissítés
 Restore	Visszaállítás
 Restore down	Előző méret
 Restored as it was last saved	Helyreállítva az utolsó mentés szerint
+Restored without the changes of the other side of the merge: the copy has both sides	Helyreállítva az egyesítés másik oldalának módosításai nélkül: a másolat mindkét oldalt tartalmazza
 Restored, but later changes are missing	Helyreállítva, de későbbi módosítások hiányoznak
 Restored; whether later changes are missing is not known	Helyreállítva; nem ismert, hogy hiányoznak-e későbbi módosítások
 Resulting: {} · {} · {} · {} m	Eredmény: {} · {} · {} · {} m
@@ -3064,7 +3065,7 @@ The comment or markup is no longer in the project	A megjegyzés vagy a jelölés
 The connection runs from {} to {} now	A kapcsolat most innen: {}, ide: {}
 The coordinates start from the page origin again	A koordináták ismét a lap origójától indulnak
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	A másolat a projektszerveren mentett állapotból készül. Azok a módosítások, amelyeket más felhasználók még nem mentettek, nem részei. A munkamenetek, zárolások és hozzáférési jogok nem másolódnak; az eredeti változatlan marad.
-The copy of the last session stays open until you agree to replace it.	Az utolsó munkamenet másolata nyitva marad, amíg bele nem egyezik a cseréjébe.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Az utolsó munkamenet másolata olyan módosításokat tartalmazhat, amelyek a javított mappából hiányoznak: nyitva marad, a javított projekt pedig saját ablakban nyílik meg.
 The crossed wires get free cores of the cable in order	A keresztezett vezetékek sorban megkapják a kábel szabad ereit
 The current page belongs to option {}.	Az aktuális oldal a(z) {} opcióhoz tartozik.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	A legsötétebb pont az útvonal felényi széles sávjának szélein: a fele annak, amit a középvonal kér
@@ -3306,6 +3307,7 @@ They stay and shine with the field; otherwise the field takes their place	Megmar
 They stay kept and are tried again at the next start.	Megmaradnak, és a következő indításkor a program újra megpróbálja betölteni őket.
 Thickness	Vastagság
 Thinner air needs more air flow	A ritkább levegőhöz nagyobb légáram szükséges
+This editor has the project open in another window: close it there, then try again	Ebben a szerkesztőben a projekt egy másik ablakban meg van nyitva: zárja be ott, majd próbálja újra
 This format is saved when the property is saved in the property database.	Ez a formátum akkor kerül mentésre, amikor a tulajdonságot a tulajdonság-adatbázisban menti.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Ez a grafikus illesztőprogram a rendszer címsora nélküli ablakot az egérmutatóhoz képest eltolva rajzolja: az OpenECraft megtartja
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Ezt a telepítést a csomagkezelője vagy kézzel lehet frissíteni: az OpenECraft csak jelzi az új verziót.

@@ -259,8 +259,8 @@ pub struct App {
     confirm_delete_page: Option<(u64, usize)>,
     /// The window Project maintenance, when open.
     maintenance: Option<maintenance_ui::Maintenance>,
-    /// A project folder that did not open and its repair, planned, asked about or made.
-    repair: Option<repair_ui::Repair>,
+    /// Project folders that did not open and their repair, planned, asked about or made, one after the other.
+    repairs: Vec<repair_ui::Repair>,
     /// The index of a split project picked in the browser: its folder is asked for.
     pick_folder: Option<(String, Option<openecraft_ui::io::Handle>)>,
     /// The file or folder the browser opened the project from: Save writes there.
@@ -760,7 +760,7 @@ impl App {
             shutdown: None,
             confirm_delete_page: None,
             maintenance: None,
-            repair: None,
+            repairs: Vec::new(),
             pick_folder: None,
             web_target: None,
             web_saving: None,
@@ -1276,8 +1276,8 @@ impl App {
                 self.ask_upgrade(ctx, files::Upgrade { name, conv, keep, question: String::new(), note: None, handle: None, open, decline: App::detach });
             }
             Err(e) => {
-                self.session.file_name = None;
-                self.session.attach_store();
+                // The copy may be the only one of what the folder lost: nothing replaces it unasked.
+                self.detach();
                 self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&path)), e.clone());
                 self.offer_repair(ctx, path, e, &files::AfterReading::Reopened { unsaved });
             }

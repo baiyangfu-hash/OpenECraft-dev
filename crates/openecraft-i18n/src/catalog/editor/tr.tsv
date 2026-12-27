@@ -2510,6 +2510,7 @@ Restart and update	Yeniden başlat ve güncelle
 Restore	Geri yükle
 Restore down	Önceki boyut
 Restored as it was last saved	Son kaydedildiği hâliyle geri yüklendi
+Restored without the changes of the other side of the merge: the copy has both sides	Birleştirmenin diğer tarafındaki değişiklikler olmadan geri yüklendi: kopyada iki taraf da var
 Restored, but later changes are missing	Geri yüklendi, ancak sonraki değişiklikler eksik
 Restored; whether later changes are missing is not known	Geri yüklendi; sonraki değişikliklerin eksik olup olmadığı bilinmiyor
 Resulting: {} · {} · {} · {} m	Sonuç: {} · {} · {} · {} m
@@ -3070,7 +3071,7 @@ The comment or markup is no longer in the project	Yorum veya işaret artık proj
 The connection runs from {} to {} now	Bağlantı artık {} noktasından {} noktasına gidiyor
 The coordinates start from the page origin again	Koordinatlar yeniden sayfanın başlangıç noktasından başlar
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopya, proje sunucusunda kayıtlı durumdan oluşturulur. Diğer kullanıcıların henüz kaydetmediği değişiklikler kopyaya dahil değildir. Oturumlar, kilitler ve erişim hakları kopyalanmaz; aslı olduğu gibi kalır.
-The copy of the last session stays open until you agree to replace it.	Son oturumun kopyası, değiştirilmesini kabul edene kadar açık kalır.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Son oturumun kopyası, onarılan klasörde eksik olan değişiklikler içerebilir: açık kalır ve onarılan proje kendi penceresinde açılır.
 The crossed wires get free cores of the cable in order	Kesişen teller kablonun boş damarlarını sırayla alır
 The current page belongs to option {}.	Geçerli sayfa {} seçeneğine ait.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Yolun yarısı genişliğindeki şeridin kenarlarındaki en karanlık nokta: orta çizginin istediğinin yarısı
@@ -3313,6 +3314,7 @@ They stay and shine with the field; otherwise the field takes their place	Kalır
 They stay kept and are tried again at the next start.	Saklanmaya devam ederler ve sonraki başlatmada yeniden denenirler.
 Thickness	Kalınlık
 Thinner air needs more air flow	Daha seyrek hava daha fazla hava debisi gerektirir
+This editor has the project open in another window: close it there, then try again	Bu düzenleyicide proje başka bir pencerede açık: orada kapatın, ardından yeniden deneyin
 This format is saved when the property is saved in the property database.	Bu biçim, özellik özellik veritabanında kaydedildiğinde kaydedilir.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Bu grafik sürücüsü, sistemin başlık çubuğu olmayan bir pencereyi fare işaretçisine göre kaydırılmış çizer: OpenECraft başlık çubuğunu korur
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Bu kurulum paket yöneticisiyle veya elle güncellenir: OpenECraft yalnızca yeni bir sürümü bildirir.

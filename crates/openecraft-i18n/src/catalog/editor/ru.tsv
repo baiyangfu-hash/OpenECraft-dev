@@ -2498,6 +2498,7 @@ Restart and update	Перезапустить и обновить
 Restore	Восстановить
 Restore down	Восстановить
 Restored as it was last saved	Восстановлено в последнем сохранённом виде
+Restored without the changes of the other side of the merge: the copy has both sides	Восстановлено без изменений другой стороны слияния: в копии есть обе стороны
 Restored, but later changes are missing	Восстановлено, но более поздние изменения отсутствуют
 Restored; whether later changes are missing is not known	Восстановлено; неизвестно, отсутствуют ли более поздние изменения
 Resulting: {} · {} · {} · {} m	Итог: {} · {} · {} · {} м
@@ -3057,7 +3058,7 @@ The comment or markup is no longer in the project	Комментария или 
 The connection runs from {} to {} now	Соединение теперь идёт от {} к {}
 The coordinates start from the page origin again	Координаты снова отсчитываются от начала страницы
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Копия создаётся из состояния, сохранённого на сервере проектов. Изменения, которые другие пользователи ещё не сохранили, в неё не входят. Сеансы, блокировки и права доступа не копируются; оригинал остаётся как есть.
-The copy of the last session stays open until you agree to replace it.	Копия последнего сеанса остаётся открытой, пока вы не согласитесь её заменить.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Копия последнего сеанса может содержать изменения, которых нет в исправленной папке: она остаётся открытой, а исправленный проект откроется в отдельном окне.
 The crossed wires get free cores of the cable in order	Пересекаемые провода по порядку получают свободные жилы кабеля
 The current page belongs to option {}.	Текущий лист относится к опции {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Самая тёмная точка на краях полосы вдвое уже пути: половина того, что требует осевая линия
@@ -3300,6 +3301,7 @@ They stay and shine with the field; otherwise the field takes their place	Они
 They stay kept and are tried again at the next start.	Они остаются сохранёнными, и при следующем запуске попытка повторится.
 Thickness	Толщина
 Thinner air needs more air flow	Разреженный воздух требует большего расхода воздуха
+This editor has the project open in another window: close it there, then try again	Проект открыт в другом окне этого редактора: закройте его там и повторите попытку
 This format is saved when the property is saved in the property database.	Этот формат сохраняется, когда свойство сохраняется в базе данных свойств.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Этот графический драйвер рисует окно без системного заголовка со смещением относительно указателя мыши: OpenECraft оставляет заголовок
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Эта установка обновляется менеджером пакетов или вручную: OpenECraft только сообщает о новой версии.

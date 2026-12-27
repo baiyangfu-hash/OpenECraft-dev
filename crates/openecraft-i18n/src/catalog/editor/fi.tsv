@@ -3229,6 +3229,7 @@ Restart and update	Käynnistä uudelleen ja päivitä
 Restore	Palauta
 Restore down	Palauta
 Restored as it was last saved	Palautettu sellaisena kuin se viimeksi tallennettiin
+Restored without the changes of the other side of the merge: the copy has both sides	Palautettu ilman yhdistämisen toisen puolen muutoksia: kopiossa ovat molemmat puolet
 Restored, but later changes are missing	Palautettu, mutta myöhempiä muutoksia puuttuu
 Restored; whether later changes are missing is not known	Palautettu; ei tiedetä, puuttuuko myöhempiä muutoksia
 Resulting: {} · {} · {} · {} m	Tulos: {} · {} · {} · {} m
@@ -3939,7 +3940,7 @@ The connection runs from {} to {} now	Liitäntä kulkee nyt kohteesta {} kohtees
 The conversion cannot be applied, the column is not imported: {}	Muunnosta ei voi käyttää, saraketta ei tuoda: {}
 The coordinates start from the page origin again	Koordinaatit alkavat taas sivun origosta
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopio luodaan projektipalvelimelle tallennetusta tilasta. Muutokset, joita muut käyttäjät eivät ole vielä tallentaneet, eivät kuulu siihen. Istuntoja, lukituksia ja käyttöoikeuksia ei kopioida; alkuperäinen säilyy ennallaan.
-The copy of the last session stays open until you agree to replace it.	Viime istunnon kopio pysyy avoinna, kunnes hyväksyt sen korvaamisen.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Viime istunnon kopiossa voi olla muutoksia, jotka puuttuvat korjatusta kansiosta: se pysyy avoinna, ja korjattu projekti avautuu omaan ikkunaansa.
 The cover sheet has its own layout now	Kansilehdellä on nyt oma asettelunsa
 The crossed wires get free cores of the cable in order	Ristityt johdot saavat kaapelin vapaat johtimet järjestyksessä
 The current page belongs to option {}.	Nykyinen sivu kuuluu vaihtoehtoon {}.
@@ -4264,6 +4265,7 @@ Thickness	Paksuus
 Thinner air needs more air flow	Ohuempi ilma vaatii suuremman ilmavirran
 This cannot be undone.	Tätä ei voi kumota.
 This change would edit the released pages {}.	Tämä muutos muokkaisi julkaistuja sivuja {}.
+This editor has the project open in another window: close it there, then try again	Projekti on avoinna tämän editorin toisessa ikkunassa: sulje se siellä ja yritä uudelleen
 This format is saved when the property is saved in the property database.	Tämä muoto tallennetaan, kun ominaisuus tallennetaan ominaisuustietokantaan.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Tämä näytönohjaimen ajuri piirtää ikkunan ilman järjestelmän otsikkopalkkia siirrettynä hiiren osoittimeen nähden: OpenECraft pitää sen
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Tämä asennus päivitetään paketinhallinnalla tai käsin: OpenECraft vain ilmoittaa uudesta versiosta.

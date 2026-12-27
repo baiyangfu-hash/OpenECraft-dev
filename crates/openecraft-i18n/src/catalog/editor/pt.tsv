@@ -2499,6 +2499,7 @@ Restart and update	Reiniciar e atualizar
 Restore	Restaurar
 Restore down	Restaurar
 Restored as it was last saved	Restaurado como foi salvo pela última vez
+Restored without the changes of the other side of the merge: the copy has both sides	Restaurado sem as alterações do outro lado da mesclagem: a cópia tem os dois lados
 Restored, but later changes are missing	Restaurado, mas faltam alterações posteriores
 Restored; whether later changes are missing is not known	Restaurado; não se sabe se faltam alterações posteriores
 Resulting: {} · {} · {} · {} m	Resultado: {} · {} · {} · {} m
@@ -3058,7 +3059,7 @@ The comment or markup is no longer in the project	O comentário ou a marcação 
 The connection runs from {} to {} now	A conexão vai agora de {} para {}
 The coordinates start from the page origin again	As coordenadas voltam a partir da origem da página
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	A cópia é criada a partir do estado salvo no servidor de projetos. As alterações que outros usuários ainda não salvaram não fazem parte dela. Sessões, bloqueios e direitos de acesso não são copiados; o original permanece como está.
-The copy of the last session stays open until you agree to replace it.	A cópia da última sessão permanece aberta até que você aceite substituí-la.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	A cópia da última sessão pode conter alterações que faltam na pasta reparada: ela permanece aberta, e o projeto reparado abre em uma janela própria.
 The crossed wires get free cores of the cable in order	Os fios cruzados recebem veias livres do cabo em ordem
 The current page belongs to option {}.	A página atual pertence à opção {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	O ponto mais escuro nas bordas da faixa com metade da largura da rota: metade do que a linha central exige
@@ -3301,6 +3302,7 @@ They stay and shine with the field; otherwise the field takes their place	Elas p
 They stay kept and are tried again at the next start.	Eles continuam mantidos e uma nova tentativa é feita na próxima inicialização.
 Thickness	Espessura
 Thinner air needs more air flow	Ar mais rarefeito precisa de mais vazão de ar
+This editor has the project open in another window: close it there, then try again	Este editor tem o projeto aberto em outra janela: feche-o lá e tente novamente
 This format is saved when the property is saved in the property database.	Este formato é salvo quando a propriedade é salva no banco de dados de propriedades.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Este driver gráfico desenha uma janela sem a barra de título do sistema deslocada em relação ao ponteiro do mouse: o OpenECraft a mantém
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Esta instalação é atualizada pelo seu gerenciador de pacotes ou manualmente: o OpenECraft apenas avisa de uma nova versão.

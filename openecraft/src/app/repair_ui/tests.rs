@@ -55,7 +55,7 @@ fn loaded(new_window: bool) -> AfterReading {
 /// Waits for the job of the repair.
 fn wait(app: &mut App, ctx: &egui::Context) {
     let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
-    while app.repair.as_ref().is_some_and(|r| matches!(r.step, Step::Planning(_) | Step::Applying { .. })) {
+    while app.repairs.first().is_some_and(|r| matches!(r.step, Step::Planning(_) | Step::Applying { .. })) {
         assert!(std::time::Instant::now() < end, "the repair does not end");
         std::thread::sleep(std::time::Duration::from_millis(2));
         app.poll_repair(ctx);
@@ -92,8 +92,18 @@ fn shown(app: &mut App, ctx: &egui::Context) -> String {
     text
 }
 
+fn escape() -> egui::RawInput {
+    let esc = egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+    egui::RawInput { events: vec![esc], ..Default::default() }
+}
+
+/// Escape in the question.
+fn press_escape(app: &mut App, ctx: &egui::Context) {
+    ctx.run_ui(escape(), |ui| app.repair_window(ui.ctx())).drop_without_applying_deltas();
+}
+
 fn plan_of(app: &App) -> &Plan {
-    match app.repair.as_ref().map(|r| &r.step) {
+    match app.repairs.first().map(|r| &r.step) {
         Some(Step::Ask(plan)) => plan,
         _ => panic!("no plan is asked about: {:?}", app.messages.last().map(|m| (&m.text, &m.detail))),
     }
@@ -116,7 +126,7 @@ fn a_damaged_folder_is_repaired_once_agreed_and_opens() {
 
     app.agree_repair(&ctx);
     wait(&mut app, &ctx);
-    assert!(app.repair.is_none());
+    assert!(app.repairs.is_empty());
     assert_eq!(std::fs::read(&page).unwrap(), good);
     assert_eq!(std::fs::read(plant.copies().unwrap().join(&file)).unwrap(), DAMAGED.as_bytes(), "the damaged file is kept");
     app.poll_loaded(&ctx);
@@ -135,12 +145,11 @@ fn cancel_leaves_the_damaged_folder_as_it_is() {
     let (mut app, ctx) = super::super::tests::demo_app();
     let before = app.session.prj.info.name.clone();
     ask(&mut app, &ctx, &plant, loaded(false));
-    // The last save is not in the backup and no history was kept of it: said before the repair.
-    assert!(shown(&mut app, &ctx).contains("Restored, but later changes are missing"));
-    let esc = egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
-    let input = egui::RawInput { events: vec![esc], ..Default::default() };
-    ctx.run_ui(input, |ui| app.repair_window(ui.ctx())).drop_without_applying_deltas();
-    assert!(app.repair.is_none());
+    // The copy alone has the other side of the merge: said before the repair.
+    assert!(shown(&mut app, &ctx).contains("Restored without the changes of the other side of the merge"));
+    assert!(!complete(plan_of(&app)));
+    press_escape(&mut app, &ctx);
+    assert!(app.repairs.is_empty());
     assert_eq!(std::fs::read_to_string(plant.page(0)).unwrap(), merged);
     assert_eq!(plant.copies(), None);
     assert_eq!(app.session.prj.info.name, before);
@@ -166,20 +175,142 @@ fn a_page_that_cannot_be_recovered_is_named_before_the_repair() {
     assert_eq!(std::fs::read(kept).unwrap(), DAMAGED.as_bytes(), "what is left of the page is kept");
 }
 
-#[test]
-fn the_copy_of_the_last_session_is_not_replaced_unasked_when_changes_are_lost() {
-    let plant = Plant::new("reopened");
+/// The editor with the copy of the last session of `plant`, whose company is `company`.
+fn last_session(plant: &Plant, company: &str) -> (App, egui::Context) {
     let (mut app, ctx) = super::super::tests::demo_app();
-    app.session = crate::session::Session::new(plant.prj.clone(), None);
+    let mut prj = plant.prj.clone();
+    prj.info.company = company.into();
+    app.session = crate::session::Session::new(prj, None);
     app.session.file_name = Some(plant.name());
+    (app, ctx)
+}
+
+#[test]
+fn the_copy_of_the_last_session_stays_beside_a_project_repaired_with_losses() {
+    let plant = Plant::new("reopened");
+    let (mut app, ctx) = last_session(&plant, "");
     std::fs::write(plant.page(0), DAMAGED).unwrap();
     ask(&mut app, &ctx, &plant, AfterReading::Reopened { unsaved: false });
-    assert!(shown(&mut app, &ctx).contains("The copy of the last session stays open"));
+    let text = shown(&mut app, &ctx);
+    assert!(text.contains("Restored, but later changes are missing"), "{text}");
+    assert!(text.contains("The copy of the last session may hold changes"), "{text}");
     app.agree_repair(&ctx);
     wait(&mut app, &ctx);
-    assert!(matches!(app.discard.pending(), Some(Replace::Path(p)) if *p == plant.name()), "asked first");
-    assert_eq!(app.session.prj.pages[0].name, "Later", "the only copy of the last change");
-    assert_eq!(app.session.file_name, None);
+    app.poll_loaded(&ctx);
+    app.finish_reading(&ctx);
+    assert!(app.discard.pending().is_none());
+    let copy = app.session_of(MAIN).unwrap();
+    assert_eq!(copy.prj.pages[0].name, "Later", "the only copy of the last change");
+    assert!(copy.file_name.is_none() && copy.dirty());
+    let repaired = app.session_of(*app.projects.ids().last().unwrap()).unwrap();
+    assert_eq!(repaired.prj.info.name, "Repaired plant");
+    assert_ne!(repaired.prj.pages[0].name, "Later");
+}
+
+#[test]
+fn unsaved_changes_of_the_last_session_go_on_in_the_repaired_folder() {
+    for (unsaved, company) in [(true, "Recovered"), (false, "")] {
+        let plant = Plant::new("recovered");
+        let (mut app, ctx) = last_session(&plant, company);
+        std::fs::write(plant.page(1), DAMAGED).unwrap();
+        ask(&mut app, &ctx, &plant, AfterReading::Reopened { unsaved });
+        assert!(!shown(&mut app, &ctx).contains("The copy of the last session"));
+        app.agree_repair(&ctx);
+        wait(&mut app, &ctx);
+        app.finish_reading(&ctx);
+        assert_eq!(app.session.file_name, Some(plant.name()));
+        assert!(app.discard.pending().is_none());
+        app.session.commit(true);
+        app.session.fold_now();
+        assert!(!app.session.dirty());
+        let stored = ProjectFolderStore::open(&plant.manifest).unwrap().load().unwrap().project;
+        assert_eq!((stored.info.company.as_str(), stored.pages[0].name.as_str()), (if unsaved { company } else { plant.prj.info.company.as_str() }, "Later"));
+    }
+}
+
+#[test]
+fn another_project_replaces_the_copy_of_the_last_session_only_after_a_question() {
+    let plant = Plant::new("other");
+    std::fs::write(plant.page(0), DAMAGED).unwrap();
+    let file = plant.root.join("other.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().to_json()).unwrap();
+    for cancelled in [false, true] {
+        let (mut app, ctx) = last_session(&plant, "");
+        app.read_folder(&ctx, plant.name(), AfterReading::Reopened { unsaved: false });
+        app.finish_reading(&ctx);
+        assert!(matches!(app.repairs[0].step, Step::Planning(_)));
+        if cancelled {
+            wait(&mut app, &ctx);
+            press_escape(&mut app, &ctx);
+            assert!(app.repairs.is_empty());
+        }
+        app.request_replace(&ctx, Replace::Path(file.display().to_string()));
+        assert!(app.discard.pending().is_some(), "asked first, cancelled: {cancelled}");
+        assert_eq!(app.session.prj.pages[0].name, "Later");
+        // Agreed: the repaired folder does not take the place of the project chosen instead.
+        let agreed = app.discard.discard().unwrap();
+        app.perform(&ctx, agreed);
+        app.poll_loaded(&ctx);
+        assert_eq!(app.session.file_name, Some(file.display().to_string()));
+        assert!(cancelled || app.repairs[0].then == Then::NewWindow);
+    }
+}
+
+#[test]
+fn a_second_damaged_folder_is_asked_about_after_the_first() {
+    let (first, second) = (Plant::new("first"), Plant::new("second"));
+    for plant in [&first, &second] {
+        std::fs::write(plant.page(1), DAMAGED).unwrap();
+    }
+    let (mut app, ctx) = super::super::tests::demo_app();
+    ask(&mut app, &ctx, &first, loaded(false));
+    ask(&mut app, &ctx, &second, loaded(false));
+    // The same folder again is asked about once.
+    ask(&mut app, &ctx, &first, loaded(false));
+    assert_eq!(app.repairs.iter().map(|r| r.name.clone()).collect::<Vec<_>>(), [first.name(), second.name()]);
+    press_escape(&mut app, &ctx);
+    wait(&mut app, &ctx);
+    plan_of(&app);
+    assert_eq!(app.repairs[0].name, second.name());
+}
+
+#[test]
+fn escape_answers_the_question_about_unsaved_changes_alone() {
+    let plant = Plant::new("escape");
+    std::fs::write(plant.page(1), DAMAGED).unwrap();
+    let (mut app, ctx) = super::super::tests::demo_app();
+    ask(&mut app, &ctx, &plant, loaded(false));
+    app.session.mark_unsaved();
+    app.request_replace(&ctx, Replace::Close { restart: false });
+    assert!(app.discard.pending().is_some());
+    ctx.run_ui(escape(), |ui| app.windows(ui.ctx())).drop_without_applying_deltas();
+    assert!(app.discard.pending().is_none());
+    plan_of(&app);
+}
+
+#[test]
+fn a_project_repaired_for_a_window_closed_meanwhile_opens_in_a_new_one() {
+    let plant = Plant::new("window");
+    std::fs::write(plant.page(1), DAMAGED).unwrap();
+    let (mut app, ctx) = super::super::tests::demo_app();
+    let main = app.session.prj.info.name.clone();
+    ask(&mut app, &ctx, &plant, AfterReading::Loaded { handle: None, bytes: Vec::new(), new_window: false, target: Some(77) });
+    app.agree_repair(&ctx);
+    wait(&mut app, &ctx);
+    app.poll_loaded(&ctx);
+    app.finish_reading(&ctx);
+    assert_eq!(app.session_of(MAIN).unwrap().prj.info.name, main);
+    assert_eq!(app.project_label(*app.projects.ids().last().unwrap()), "Repaired plant");
+}
+
+#[test]
+fn a_folder_this_editor_has_open_is_named_as_such() {
+    let plant = Plant::new("here");
+    let (mut app, ctx) = super::super::tests::demo_app();
+    app.read_folder(&ctx, plant.name(), loaded(false));
+    app.finish_reading(&ctx);
+    app.offer_repair(&ctx, plant.name(), "damaged".into(), &loaded(true));
+    assert!(shown(&mut app, &ctx).contains("This editor has the project open"));
 }
 
 #[test]
@@ -201,7 +332,7 @@ fn a_folder_open_in_another_program_is_left_alone_and_asked_about_again() {
     // Still open there, then closed.
     app.agree_repair(&ctx);
     wait(&mut app, &ctx);
-    assert!(matches!(app.repair.as_ref().unwrap().step, Step::Blocked(_)));
+    assert!(matches!(app.repairs[0].step, Step::Blocked(_)));
     drop(host);
     app.agree_repair(&ctx);
     wait(&mut app, &ctx);
@@ -215,7 +346,7 @@ fn a_folder_without_a_backup_is_told_and_nothing_is_asked() {
     std::fs::write(plant.page(1), DAMAGED).unwrap();
     let (mut app, ctx) = super::super::tests::demo_app();
     ask(&mut app, &ctx, &plant, loaded(false));
-    assert!(app.repair.is_none());
+    assert!(app.repairs.is_empty());
     let told = app.messages.last().unwrap();
     assert!(told.text.contains("cannot be repaired from its backup") && told.detail.contains("has no backup"), "{} {}", told.text, told.detail);
 }
@@ -226,11 +357,11 @@ fn a_file_changed_since_the_question_stops_the_repair() {
     std::fs::write(plant.page(1), DAMAGED).unwrap();
     let (mut app, ctx) = super::super::tests::demo_app();
     ask(&mut app, &ctx, &plant, loaded(true));
-    assert_eq!(app.repair.as_ref().unwrap().then, Then::NewWindow);
+    assert_eq!(app.repairs[0].then, Then::NewWindow);
     std::fs::write(plant.page(1), "{\"by hand").unwrap();
     app.agree_repair(&ctx);
     wait(&mut app, &ctx);
-    assert!(app.repair.is_none());
+    assert!(app.repairs.is_empty());
     assert!(app.messages.last().unwrap().text.contains("could not be repaired"));
     assert_eq!(std::fs::read_to_string(plant.page(1)).unwrap(), "{\"by hand");
     assert_eq!(plant.copies(), None);

@@ -2419,6 +2419,7 @@ Restart and update	重新启动并更新
 Restore	恢复
 Restore down	向下还原
 Restored as it was last saved	已恢复到上次保存的状态
+Restored without the changes of the other side of the merge: the copy has both sides	已恢复,但不含合并另一方的更改:副本中保留了双方内容
 Restored, but later changes are missing	已恢复,但缺少之后的更改
 Restored; whether later changes are missing is not known	已恢复;不确定是否缺少之后的更改
 Resulting: {} · {} · {} · {} m	结果：{} · {} · {} · {} m
@@ -2962,7 +2963,7 @@ The comment or markup is no longer in the project	批注或标记已不在项目
 The connection runs from {} to {} now	连接现在从 {} 到 {}
 The coordinates start from the page origin again	坐标重新从页面原点开始
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	副本根据项目服务器上保存的状态创建。其他用户尚未保存的更改不包含在内。会话、锁定和访问权限不会被复制；原项目保持不变。
-The copy of the last session stays open until you agree to replace it.	上次会话的副本会保持打开,直到您同意替换它。
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	上次会话的副本可能包含修复后的文件夹所缺少的更改:它会保持打开,修复后的项目将在单独的窗口中打开。
 The crossed wires get free cores of the cable in order	穿过的导线按顺序获得电缆的空闲芯线
 The current page belongs to option {}.	当前页属于选项 {}。
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	宽度为路线一半的带，其边缘上的最暗点：中心线要求值的一半
@@ -3194,6 +3195,7 @@ They stay and shine with the field; otherwise the field takes their place	它们
 They stay kept and are tried again at the next start.	它们会继续保留，并在下次启动时重试。
 Thickness	厚度
 Thinner air needs more air flow	空气越稀薄，所需风量越大
+This editor has the project open in another window: close it there, then try again	此编辑器已在另一个窗口中打开该项目:请先在那里关闭,然后重试
 This format is saved when the property is saved in the property database.	在属性数据库中保存该属性时，此格式才会保存。
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	此显卡驱动会将没有系统标题栏的窗口绘制在偏离鼠标指针的位置：OpenECraft 会保留系统标题栏
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	此安装由其软件包管理器或手动更新：OpenECraft 只会提示新版本。

@@ -971,7 +971,8 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   older file layout gets the state of the backup without the later changes. The editor offers the repair when a folder
   does not open (`app/repair_ui.rs`): it plans in a job, lists the files with what becomes of each, the notes and where the
   copies go, and applies only when agreed; a folder another program has open is named as such and planned again on demand.
-  The copy of the last session is not replaced without a question when the repair could not bring everything back.
+  The copy of the last session, detached from the folder that did not open, is written into the folder again after a repair
+  that brought everything back, as at every start; otherwise it stays open and the repaired project opens in a window of its own.
 - **Pull requests of a project repository:** built (3.17b, second half; not yet tried in a run on GitHub):
   `setup_git --workflow` writes the template
   `crates/openecraft-git/templates/project-check.yml` as a GitHub workflow, which runs `check_files`, `check` and `changed_pages` on the

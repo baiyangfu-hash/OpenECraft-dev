@@ -7,6 +7,7 @@ use super::files::AfterReading;
 use super::{App, Replace};
 use crate::io::{self, Purpose};
 use crate::jobs::Job;
+use crate::projects::MAIN;
 use egui::RichText;
 use openecraft_core::error_kind::{kind_of, ErrorKind};
 use openecraft_core::store::repair::{self, Plan, Repaired, Source};
@@ -29,18 +30,19 @@ pub(super) struct Repair {
 /// Where the repaired project opens.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Then {
-    /// In place of the project `target` (none: the one in front).
+    /// In place of the project `target` (none: the one in front); in a new window once that is closed.
     Replace { target: Option<u32> },
     NewWindow,
-    /// In place of the copy kept of the last session, which was read again at the start.
-    Reopened,
+    /// As the folder of the last session read again at the start: its copy in the main window, at the
+    /// `state` of its history, has changes the folder lacks when `unsaved`.
+    Reopened { unsaved: bool, state: u64 },
 }
 
 enum Step {
     /// None: there is nothing to tell but that the folder did not open.
     Planning(Job<Option<Result<Plan, Failed>>>),
     Ask(Plan),
-    /// Another program has the folder open, as the text says.
+    /// Another program or this editor has the folder open, as the text says.
     Blocked(String),
     Applying { job: Job<Result<PathBuf, Failed>>, complete: bool },
 }
@@ -56,20 +58,21 @@ fn coded(e: String) -> Failed {
     (kind_of(&e), e)
 }
 
-fn plan_job(ctx: &egui::Context, name: &str) -> Step {
-    let path = PathBuf::from(name);
-    Step::Planning(Job::start(tr("Reading the project folder").to_string(), ctx, move || path.is_file().then(|| repair::plan(&path).map_err(coded))))
+/// Whether the file has everything that was saved in it; none: not known.
+fn restored(f: &Repaired) -> Option<bool> {
+    if f.source == Source::Lost || f.half_merged { Some(false) } else { f.as_saved }
 }
 
 /// Whether the repaired project has everything that was saved.
 fn complete(plan: &Plan) -> bool {
-    plan.files.iter().all(|f| f.source != Source::Lost && f.as_saved == Some(true))
+    plan.files.iter().all(|f| restored(f) == Some(true))
 }
 
 /// What becomes of a file, in a few words.
 fn outcome(f: &Repaired) -> &'static str {
     match (f.source, f.as_saved) {
         (Source::Lost, _) => tr("Cannot be recovered"),
+        _ if f.half_merged => tr("Restored without the changes of the other side of the merge: the copy has both sides"),
         (_, Some(true)) => tr("Restored as it was last saved"),
         (_, Some(false)) => tr("Restored, but later changes are missing"),
         (_, None) => tr("Restored; whether later changes are missing is not known"),
@@ -82,7 +85,7 @@ fn plan_text(ui: &mut egui::Ui, plan: &Plan) {
     egui::ScrollArea::vertical().max_height(240.0).show(ui, |ui| {
         for f in &plan.files {
             let text = format!("{}: {}", f.file, outcome(f));
-            if f.source == Source::Lost || f.as_saved == Some(false) {
+            if restored(f) == Some(false) {
                 ui.colored_label(crate::style::error(), text);
             } else {
                 ui.label(text);
@@ -101,24 +104,50 @@ fn plan_text(ui: &mut egui::Ui, plan: &Plan) {
 
 impl App {
     /// The project folder of the manifest `name` did not open (`error`, told already): looks
-    /// beside the window whether it can be repaired and then asks.
+    /// beside the window whether it can be repaired and then asks. A folder that fails while
+    /// another one is asked about has its turn after it.
     pub(super) fn offer_repair(&mut self, ctx: &egui::Context, name: String, error: String, then: &AfterReading) {
-        let folder = openecraft_ui::io::has_file_system() && openecraft_core::store::layout::is_manifest(Path::new(&name));
-        if !folder || self.repair.as_ref().is_some_and(|r| matches!(r.step, Step::Applying { .. })) {
+        if !openecraft_ui::io::has_file_system() || !openecraft_core::store::layout::is_manifest(Path::new(&name)) {
             return;
         }
         let then = match then {
             AfterReading::Loaded { new_window: true, .. } => Then::NewWindow,
             AfterReading::Loaded { target, .. } => Then::Replace { target: *target },
-            AfterReading::Reopened { .. } => Then::Reopened,
+            AfterReading::Reopened { unsaved } => Then::Reopened { unsaved: *unsaved, state: self.session_of(MAIN).map_or(0, |s| s.history.state()) },
         };
-        let step = plan_job(ctx, &name);
-        self.repair = Some(Repair { name, error, then, step });
+        // Tried again meanwhile: what is known of it is old.
+        self.repairs.retain(|r| r.name != name || r.asks());
+        if !self.repairs.iter().any(|r| r.name == name) {
+            let step = self.plan_repair(ctx, &name);
+            self.repairs.push(Repair { name, error, then, step });
+        }
     }
 
-    /// Goes on with a repair planned or made beside the window.
+    /// Another project replaced the main one, the copy of the last session: a repaired folder of
+    /// that session opens beside it.
+    pub(super) fn forget_reopened_repair(&mut self) {
+        for r in self.repairs.iter_mut().filter(|r| matches!(r.then, Then::Reopened { .. })) {
+            r.then = Then::NewWindow;
+        }
+    }
+
+    /// Plans the repair of the folder of `name` beside the window, unless this editor has it open.
+    fn plan_repair(&self, ctx: &egui::Context, name: &str) -> Step {
+        if let Some(why) = self.open_here(name) {
+            return Step::Blocked(why);
+        }
+        let path = PathBuf::from(name);
+        Step::Planning(Job::start(tr("Reading the project folder").to_string(), ctx, move || path.is_file().then(|| repair::plan(&path).map_err(coded))))
+    }
+
+    /// Tells that a project window of this editor has the folder of `name` open, if one has.
+    fn open_here(&self, name: &str) -> Option<String> {
+        self.project_with_folder(name, None).map(|_| tr("This editor has the project open in another window: close it there, then try again").to_string())
+    }
+
+    /// Goes on with the repair planned or made beside the window.
     pub(super) fn poll_repair(&mut self, ctx: &egui::Context) {
-        let Some(r) = &mut self.repair else { return };
+        let Some(r) = self.repairs.first_mut() else { return };
         match &r.step {
             Step::Planning(job) => {
                 let Some(planned) = job.take() else { return };
@@ -126,11 +155,10 @@ impl App {
                     Some(Ok(plan)) => r.step = Step::Ask(plan),
                     Some(Err((ErrorKind::Locked, e))) => r.step = Step::Blocked(e),
                     // The message that the folder did not open says it all: a newer format, no folder.
-                    Some(Err((ErrorKind::NeedsUpgrade, _))) | None => self.repair = None,
+                    Some(Err((ErrorKind::NeedsUpgrade, _))) | None => drop(self.repairs.remove(0)),
                     Some(Err((_, e))) => {
-                        let text = tr_fmt!("{} cannot be repaired from its backup.", io::short_name(&r.name));
-                        self.repair = None;
-                        self.notify_failure(ctx, text, e);
+                        let r = self.repairs.remove(0);
+                        self.notify_failure(ctx, tr_fmt!("{} cannot be repaired from its backup.", io::short_name(&r.name)), e);
                     }
                 }
             }
@@ -138,15 +166,14 @@ impl App {
                 let (Some(applied), complete) = (job.take(), *complete) else { return };
                 match applied.unwrap_or_else(|e| Err((ErrorKind::Failed, e))) {
                     Ok(kept) => {
-                        let Some(Repair { name, then, .. }) = self.repair.take() else { return };
+                        let Repair { name, then, .. } = self.repairs.remove(0);
                         self.notify_ok(ctx, tr_fmt!("{} was repaired. The files as they were: {}", io::short_name(&name), openecraft_core::fsys::display_path(&kept)));
                         self.open_repaired(ctx, name, then, complete);
                     }
                     Err((ErrorKind::Locked, e)) => r.step = Step::Blocked(e),
                     Err((_, e)) => {
-                        let text = tr_fmt!("{} could not be repaired.", io::short_name(&r.name));
-                        self.repair = None;
-                        self.notify_failure(ctx, text, e);
+                        let r = self.repairs.remove(0);
+                        self.notify_failure(ctx, tr_fmt!("{} could not be repaired.", io::short_name(&r.name)), e);
                     }
                 }
             }
@@ -155,35 +182,35 @@ impl App {
     }
 
     /// Opens the repaired project where it was asked for; unsaved changes of the project it
-    /// replaces are asked about.
+    /// replaces are asked about. The copy of the last session goes on in the folder, with its
+    /// unsaved changes, when the repair brought everything back (`complete`); otherwise it may be
+    /// the only one of what is missing and stays open beside the repaired project.
     fn open_repaired(&mut self, ctx: &egui::Context, name: String, then: Then, complete: bool) {
         match then {
-            Then::NewWindow => {
+            Then::Reopened { unsaved, state } if complete && self.session_of(MAIN).is_some_and(|s| s.file_name.is_none()) => {
+                self.bring_to_front(MAIN);
+                let unsaved = unsaved || self.session.history.state() != state;
+                self.session.file_name = Some(name.clone());
+                self.reopen_folder(ctx, name, unsaved);
+            }
+            Then::Replace { target } if target.is_none_or(|p| self.session_of(p).is_some()) => {
+                if let Some(p) = target {
+                    self.bring_to_front(p);
+                }
+                self.request_replace(ctx, Replace::Path(name));
+            }
+            Then::NewWindow | Then::Reopened { .. } | Then::Replace { .. } => {
                 if let Err(e) = self.io.open_path(&name, Purpose::ProjectInWindow) {
                     self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&name)), e);
                 }
-                return;
-            }
-            Then::Replace { target } => {
-                if let Some(p) = target.filter(|p| self.session_of(*p).is_some()) {
-                    self.bring_to_front(p);
-                }
-            }
-            Then::Reopened => {
-                self.bring_to_front(crate::projects::MAIN);
-                // The copy of the last session may be the only one of what the repair could not bring back.
-                if !complete && self.session.file_name.is_none() {
-                    self.session.mark_unsaved();
-                }
             }
         }
-        self.request_replace(ctx, Replace::Path(name));
     }
 
     /// The question about the repair of a project folder that did not open. Cancel leaves the
     /// folder as it is.
     pub(super) fn repair_window(&mut self, ctx: &egui::Context) {
-        let Some(r) = self.repair.as_mut().filter(|r| r.asks()) else { return };
+        let Some(r) = self.repairs.first().filter(|r| r.asks()) else { return };
         let (mut go, mut cancel) = (false, false);
         egui::Modal::new(egui::Id::unique("repair_project_folder")).show(ctx, |ui| {
             ui.set_width(560.0);
@@ -194,8 +221,8 @@ impl App {
             let button = match &r.step {
                 Step::Ask(plan) => {
                     plan_text(ui, plan);
-                    if r.then == Then::Reopened && !complete(plan) {
-                        ui.label(tr("The copy of the last session stays open until you agree to replace it."));
+                    if matches!(r.then, Then::Reopened { .. }) && !complete(plan) {
+                        ui.label(tr("The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own."));
                     }
                     tr("Repair project folder")
                 }
@@ -216,24 +243,28 @@ impl App {
             });
         });
         if cancel {
-            self.repair = None;
+            self.repairs.remove(0);
         } else if go {
             self.agree_repair(ctx);
         }
     }
 
     /// The button of the question: makes the repair shown, or plans it again for a folder
-    /// another program had open.
+    /// that was open somewhere.
     fn agree_repair(&mut self, ctx: &egui::Context) {
-        let Some(r) = &mut self.repair else { return };
-        r.step = match &r.step {
-            Step::Ask(plan) => {
-                let (plan, complete) = (plan.clone(), complete(plan));
-                Step::Applying { job: Job::start(tr("Repairing the project folder").to_string(), ctx, move || plan.apply().map_err(coded)), complete }
-            }
-            Step::Blocked(_) => plan_job(ctx, &r.name),
+        let Some(r) = self.repairs.first() else { return };
+        let step = match &r.step {
+            Step::Ask(plan) => match self.open_here(&r.name) {
+                Some(why) => Step::Blocked(why),
+                None => {
+                    let (plan, complete) = (plan.clone(), complete(plan));
+                    Step::Applying { job: Job::start(tr("Repairing the project folder").to_string(), ctx, move || plan.apply().map_err(coded)), complete }
+                }
+            },
+            Step::Blocked(_) => self.plan_repair(ctx, &r.name),
             Step::Planning(_) | Step::Applying { .. } => return,
         };
+        self.repairs[0].step = step;
     }
 }
 
