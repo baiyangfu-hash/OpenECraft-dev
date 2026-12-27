@@ -303,7 +303,6 @@ fn a_drag_onto_a_mounting_point_is_one_step() {
 }
 
 #[test]
-#[test]
 fn a_layout_that_working_sections_keep_is_looked_at_only() {
     use openecraft_core::model::routing3d::{ControlPoint, RouteControl};
     let (ctx, mut app) = opened_demo();

@@ -149,7 +149,7 @@ fn started_projects_pass_the_checks() {
 fn started_projects_pass_their_scenarios() {
     use crate::simulation::reports::scenario_issues;
     let issues = |prj: &Project| -> Vec<String> {
-        let nl = crate::netlist::build(prj);
+        let nl = crate::netlist::Netlist::build(prj, true);
         scenario_issues(prj, &nl, &crate::simulation::models::builtin()).iter().map(|i| i.message()).collect()
     };
     for name in ["Motor starter direct on line", "Motor starter star-delta", "Motor starter reversing"] {
@@ -166,12 +166,12 @@ fn started_projects_pass_their_scenarios() {
     // L1 and L2 exchanged at the terminals.
     let motor = swapped.pages[1].symbols.iter_mut().find(|s| s.tag == "-M1").unwrap();
     motor.pins.swap(0, 1);
-    let nl = crate::netlist::build(&swapped);
+    let nl = crate::netlist::Netlist::build(&swapped, true);
     let found = crate::electrical::reversed_motors(&swapped, &nl);
     assert_eq!(found.iter().map(|m| (m.tag.as_str(), m.phases.each_ref().map(String::as_str))).collect::<Vec<_>>(), [("-M1", ["L2", "L1", "L3"])]);
     for name in ["Motor starter direct on line", "Motor starter star-delta", "Motor starter reversing"] {
         let prj = instantiate(&builtin(name).unwrap(), "", "", &BTreeMap::new()).unwrap();
-        assert!(crate::electrical::reversed_motors(&prj, &crate::netlist::build(&prj)).is_empty(), "{name}");
+        assert!(crate::electrical::reversed_motors(&prj, &crate::netlist::Netlist::build(&prj, true)).is_empty(), "{name}");
     }
 }
 

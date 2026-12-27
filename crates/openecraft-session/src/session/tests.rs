@@ -2020,7 +2020,7 @@ fn an_analysis_that_ends_while_groups_are_typed_leaves_them() {
     plugins.add(&Slow(Calls::default()), openecraft_api::Origin::BuiltIn).unwrap();
     let mut prj = demo_project();
     let kind = ReportId::new("slow_names");
-    prj.report_blocks.push(ReportBlock { name: "Names".into(), kind, auto: true, empty_page: true, groups: "-Y*".into(), ..Default::default() });
+    prj.report_blocks.push(ReportBlock { name: "Names".into(), kind, auto: true, empty_page: Some(true), groups: "-Y*".into(), ..Default::default() });
     let reports = plugins.reports_of(&prj);
     assert_eq!(generate_all_with(&mut prj, reports), Ok(1));
     let mut s = Session::new(prj, None);

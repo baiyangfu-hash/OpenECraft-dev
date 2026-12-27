@@ -348,8 +348,6 @@ fn rename_in_block(prim: &mut Prim, moved: &dyn Fn(&str) -> Option<String>) {
         Prim::When { draw, .. } => rename_in_block(draw, moved),
         _ => {}
     }
-=======
->>>>>>> refs/new/1894
 }
 
 /// `text` with the property of every placeholder `{prop:key}` that `named` gives another name; none when nothing
