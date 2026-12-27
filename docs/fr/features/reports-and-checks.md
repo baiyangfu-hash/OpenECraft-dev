@@ -160,9 +160,12 @@ projet n'est périmé que si ses pages ne peuvent pas suivre.
 Le réglage *Générer à nouveau les blocs de rapports périmés après un lot*
 (`project.regenerate_report_blocks`, désactivé par défaut) le fait à la fin de chaque lot de
 commandes : `batch`, `run_code`, un script enregistré et chaque projet de `run_script`, dans
-l'étape d'annulation du lot et dans la langue des pages. Un bloc avec une page verrouillée ou
-protégée reste périmé et est nommé. Dans l'éditeur, les pages viennent dès que l'analyse est
-prête ; après une modification ou une annulation avant cela, les blocs restent périmés.
+l'étape d'annulation du lot et dans la langue des pages. Les pages de rapport supprimées dans
+le lot reviennent, et un bloc jamais généré reçoit ses pages. Un bloc avec une page
+verrouillée ou protégée reste périmé et est nommé, une fois par raison.
+Quand un plugin répond au lot par une modification à lui, les blocs sont générés après elle,
+dans l'étape d'annulation de sa dernière réponse. Dans l'éditeur, les pages viennent dès que
+l'analyse est prête ; après une modification ou une annulation avant cela, les blocs restent périmés.
 `generate_report_blocks out_of_date=true` ne génère que les blocs périmés et nomme ceux qu'il
 laisse parce qu'une de leurs pages est verrouillée ou protégée ; en dernière étape d'un lot, il met
 les rapports à jour dans l'étape d'annulation du lot. *Détacher les pages*

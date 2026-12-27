@@ -165,8 +165,11 @@ Seiten nicht folgen können.
 Die Einstellung *Veraltete Auswertungsblöcke nach einem Stapel neu erzeugen*
 (`project.regenerate_report_blocks`, anfangs aus) tut das am Ende jedes Stapels von Befehlen:
 `batch`, `run_code`, ein gespeichertes Skript und jedes Projekt von `run_script`, im
-Rückgängig-Schritt des Stapels und in der Sprache der Seiten. Ein Block mit einer gesperrten
-oder geschützten Seite bleibt veraltet und wird genannt. Im Editor kommen die Seiten, sobald
+Rückgängig-Schritt des Stapels und in der Sprache der Seiten. Im Stapel gelöschte
+Auswertungsseiten kommen zurück, und ein nie erzeugter Block bekommt seine Seiten. Ein Block
+mit einer gesperrten oder geschützten Seite bleibt veraltet und wird genannt, einmal je Grund.
+Antwortet ein Plugin auf den Stapel mit einer eigenen Änderung, werden die Blöcke danach
+erzeugt, im Rückgängig-Schritt seiner letzten Antwort. Im Editor kommen die Seiten, sobald
 die Auswertung des Projekts fertig ist; nach einer Änderung oder einem Rückgängig davor bleiben
 die Blöcke veraltet.
 `generate_report_blocks out_of_date=true` erzeugt nur die veralteten Blöcke und nennt die, die

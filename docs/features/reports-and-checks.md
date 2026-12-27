@@ -144,9 +144,12 @@ unfrozen. A block that follows the project is only out of date when its pages ca
 The setting *Generate report blocks that are out of date again after a batch*
 (`project.regenerate_report_blocks`, off by default) does so at the end of each batch of
 commands: `batch`, `run_code`, a stored script and each project of `run_script`, in the undo
-step of the batch and in the language the pages have. A block with a locked or protected page
-stays out of date and is named. In the editor the pages come once the analysis is ready;
-after a change or an undo before that, the blocks stay out of date.
+step of the batch and in the language the pages have. Report pages deleted in the batch come
+back, and a block that was never generated gets its pages. A block with a locked or protected
+page stays out of date and is named, once per reason. When a plugin answers the batch with
+an edit of its own, the blocks are generated after it, in the undo step of its last answer.
+In the editor the pages come once the analysis is ready; after a change or an undo before
+that, the blocks stay out of date.
 `generate_report_blocks out_of_date=true` generates only the blocks that are out of date and
 names those it leaves because a page of theirs is locked or protected; as the last step of a
 batch it brings the reports up to date in the undo step of the batch. *Detach pages*
