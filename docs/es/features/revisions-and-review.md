@@ -50,6 +50,34 @@ por otra razón y nunca se desbloquean así. En la línea de comandos y en MCP, 
 cambia el proyecto admite el parámetro `start_revision` para ese sí; sin él, el rechazo nombra
 las páginas y el parámetro.
 
+## Programas y agentes de IA
+
+Las liberaciones y las aprobaciones de seguridad corresponden a una persona. Un script, un plugin o un agente de IA las prepara y
+se rechaza cuando un paso completaría una, sea cual sea el comando:
+
+- liberar una revisión, cambiar o eliminar una liberada, las aprobaciones y los aprobadores;
+- aceptar un mensaje de una comprobación de seguridad (funciones de seguridad, cortocircuito, valores asignados de los
+  embarrados y del conjunto);
+- el inspector, quien ensaya, las respuestas OK y No conforme, los límites y la firma del informe de inspección, y
+  cualquier cambio de un informe firmado;
+- quitar una protección, y desbloquear páginas liberadas sin iniciar la revisión siguiente;
+- incorporar una rama que traiga algo de esto.
+
+Un programa puede iniciar la revisión siguiente como borrador cuando hay una liberada, rellenar los valores medidos y proponer un
+cambio de los ajustes de comprobación o la aceptación de un mensaje con `suggest_check_change`. Una persona confirma o descarta la
+propuesta en los *Ajustes de comprobación*.
+
+*Ajustes de comprobación › Programas y agentes de IA* fija lo que los programas pueden cambiar en los ajustes de comprobación: todo
+(lo predeterminado), solo propuestas para las comprobaciones de seguridad, un nivel de prestaciones requerido más bajo o una función de seguridad eliminada
+y los conjuntos de reglas, o solo propuestas. Cuando un programa baja ese nivel, los mensajes aceptados de esa función vuelven a contar. Un programa no
+puede cambiar este ajuste. Cada cambio de un programa queda registrado con la fecha, el programa y el valor anterior; el panel
+*Revisiones* enumera los hechos desde la última liberación junto al botón que libera y muestra siempre el ajuste vigente. Se guarda en el
+proyecto; una versión anterior de OpenECraft que guarda el proyecto lo restablece al valor predeterminado.
+
+Una edición en el editor cuenta como de una persona, salvo que la haga un plugin o un script guardado. La pregunta en
+un terminal protege de descuidos y de agentes corrientes, no de alguien con un terminal propio. El programa tampoco puede saber
+quién maneja el ratón o cambió un archivo del proyecto fuera de él.
+
 ## Flujo de liberación
 
 Con aprobadores definidos (*Datos de proyecto › Revisiones… › Flujo de
@@ -88,6 +116,15 @@ ID que otro sistema dio a ambos y después por nombre, identificador, designaci�
 objetos que no se pueden distinguir figuran como ambiguos, no como añadidos o eliminados. Los
 hallazgos de las comprobaciones se siguen reconociendo por los ID: entre proyectos así,
 `verify_incoming` da casi todos como nuevos.
+
+Un proyecto puede guardar esquemas de comparación propios, elementos de biblioteca que también
+puede contener una norma: `set_comparison_scheme` fija para cada tipo de objeto las claves de
+emparejamiento (formatos, probados en orden) y las propiedades comparadas, o elimina un esquema;
+`list_comparison_schemes` lista los que puede nombrar `scheme`.
+
+En un proyecto de una carpeta de proyecto, `list_deletions` (línea de comandos, MCP) nombra, según
+el historial de la carpeta, quién eliminó los objetos que una revisión o un punto de control aún
+tiene, y cuándo.
 
 ## Revisión: comentarios y marcado en rojo
 
@@ -158,6 +195,10 @@ que se fusione la rama; ambos rechazan cualquier otro cambio e indican el motivo
   sus *Propiedades* nombran la sección, en el proyecto también la rama que la retiene. En una página así, los textos de un
   dispositivo que aún puede cambiar siguen editables en *Propiedades*; en una página sin marca, *Propiedades* nombra el
   dispositivo retenido.
+- **Las listas junto a las páginas** marcan lo mismo con 🔒 y el motivo: un dispositivo, un cable o una fila de *Editar en tabla* de
+  los que algo está retenido, con los comandos y celdas que se rechazarían desactivados, y en una rama o con derechos sobre una
+  sección, los artículos del proyecto y el diseño del armario en su conjunto. *Rellenar* y *Reemplazar* en la tabla y un
+  reemplazo de símbolos en todo el proyecto omiten lo retenido y dicen antes cuántos y por qué.
 - **Los cambios del proyecto desde entonces** llegan a la rama con *Tomar los cambios del proyecto*: lo de fuera de la sección se toma
   tal como está, lo de dentro se fusiona. La rama conserva sus objetos y los que creó. Lo que el proyecto añadió entretanto a la
   sección queda de solo lectura en la rama, porque el proyecto no lo retiene, y los objetos nuevos siguen el filtro tal como lo
@@ -224,6 +265,9 @@ hacer sobre los archivos recibidos. *Push* nunca reemplaza commits de otros: cua
 ofrece el pull. El primer push de una rama define su rama upstream, y con varios remotos usted elige uno. git inicia sesión como
 en el resto de este equipo (asistente de credenciales, agente SSH); nada pregunta en un terminal, y *Cancelar* termina un
 servidor que no responde.
+Si un repositorio aún no tiene remoto, cree uno vacío en GitHub o en otro servidor, escriba su dirección en el panel y haga clic
+en *Añadir el remoto*. *Cambiar la dirección* la corrige mientras no se haya enviado ni obtenido nada; después use
+`git remote set-url`.
 
 Una fusión con conflictos sigue en curso: el panel lista los archivos, que conservan por ahora el lado de su rama, y sus cambios
 se conservan sin escribirse en los archivos. Para cada valor que cambiaron los dos lados muestra el objeto, la propiedad, el

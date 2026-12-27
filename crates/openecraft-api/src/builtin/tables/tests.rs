@@ -13,3 +13,20 @@ fn the_table_commands_make_typed_steps_that_undo() {
     cabled.pages[0].symbols = vec![SymbolInst { id: 11, sym: "coil".into(), tag: "-Shared".into(), ..Default::default() }];
     step(&p, &cabled, "table_set", json!({ "table": "cables", "key": "10", "column": "Cable", "value": "-W20" }), true, &[]);
 }
+
+#[test]
+fn a_connection_is_tracked_over_the_pages() {
+    use crate::builtin::testing::*;
+    let mut s = new_session();
+    for (symbol, tag, y) in [("coil", "-K1", 40), ("coil", "-K2", 80)] {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": 100, "y": y, "tag": tag })).unwrap();
+    }
+    let wire = run(&mut s, "add_wire", json!({ "page": "1", "points": [[100, 44], [100, 76]] })).unwrap()["ids"][0].clone();
+    for extent in ["net", "signal", "potential"] {
+        let t = run(&mut s, "track_connection", json!({ "wire": wire, "extent": extent })).unwrap();
+        assert_eq!((t["extent"].as_str(), &t["pages"][0]["wires"]), (Some(extent), &json!([wire])), "{t}");
+        assert_eq!(t["points"], json!(["-K1:A2", "-K2:A1"]));
+    }
+    assert!(run(&mut s, "track_connection", json!({ "wire": wire, "extent": "all" })).unwrap_err().contains("net, signal or potential"));
+    assert_eq!(run(&mut s, "track_connection", json!({ "wire": 999_999 })).unwrap_err(), "No wire with id 999999");
+}

@@ -125,7 +125,9 @@ Linienbreiten, einen dynamischen Text und jede Zeile eines Attributblocks als Te
 die Anschlusspunkte als Blöcke `OEC_PIN` mit Feldern und die Brücken als Linien der Ebene
 `OEC_BRIDGE`; was kein Objekt einer Zeichnung aufnimmt, etwa Bedingungen, steht in verborgenen
 Feldern. Bei einem Symbol mit PNG- oder JPEG-Bildern fragt ein Dialog, ob sie als Dateien neben der
-Zeichnung geschrieben werden oder die Zeichnung eine Datei mit Platzhaltern ist. *Importieren…*
+Zeichnung geschrieben werden oder die Zeichnung eine Datei mit Platzhaltern ist. Der Dialog bietet
+auch die **Rasterpunkte** um das Symbol an, um Anschlusspunkte im CAD-Programm auszurichten: Sie
+liegen auf dem gesperrten Layer `OEC_GRID` und werden nie zurückgelesen. *Importieren…*
 liest eine solche Zeichnung zurück, auch nach Änderungen in einem CAD-Programm, und die
 Zeichnung jedes anderen Programms als Grafik eines neuen Symbols; enthält das geöffnete
 Symbol Objekte, fragt der Editor, ob die Zeichnung daran angehängt wird. Eine Zeichnung
@@ -178,7 +180,8 @@ Bibliothekssymbol fehlt, werden nicht getauscht.
 **Alle N Symbole dieses Typs ersetzen** in dieser Auswahl ersetzt stattdessen alle
 Platzierungen dieses Symboltyps im Projekt (ein Maßstab wird übergangen), jede
 behält ihren Maßstab, in einem Rückgängig-Schritt (`replace_symbol_for_all`); Platzierungen auf freigegebenen
-Seiten und auf Seiten, die von anderen Benutzern gesperrt sind, bleiben unverändert.
+Seiten, auf Seiten, die von anderen Benutzern gesperrt sind, und auf Seiten, die ein Arbeitsabschnitt hält, bleiben
+unverändert; die Auswahl nennt vorher, wie viele ein Abschnitt hält.
 Ohne etwas auf den Seiten zu markieren, listet der Bereich **Symbole massenweise ersetzen**
 (Menüband **Stammdaten**, Gruppe **Symbole**, oder **Ansicht › Fenster**) jedes im Projekt
 platzierte Symbol mit der Anzahl seiner Platzierungen (`list_symbol_types`). Wird eines
@@ -220,6 +223,11 @@ bis zum ersten Betriebsmittel, das es unterbricht: Ein SPS-Eingang zeigt dann de
 `enter_automatic_function_texts` trägt die Texte ein, wo keiner eingegeben ist, damit sie bei Änderungen der Schaltung
 bleiben.
 
+Auch der Symboleditor zeigt die Einträge einer Liste: Wählen Sie einen für eine Zeile eines Attributblocks, und
+**Wiederholen** kopiert die ausgewählten Texte, Rahmen und Linien für die folgenden Einträge, wie unten für die
+E/A-Punkte. **Position als Querverweis** ist der Ort einer Funktion so kurz wie ein Querverweis auf der Seite, die ihn
+zeigt (`/4.2`).
+
 Das Symbol einer SPS-Karte oder ihre Übersicht kann die E/A-Punkte des Betriebsmittels zeigen: **E/A-Punkt: Adresse
 [n]**, **E/A-Punkt: Beschreibung [n]** und **E/A-Punkt: Position [n]** sind die Adresse, der Funktionstext und der
 Querverweis des n-ten Punkts, nach Adresse sortiert. Sie folgen den Punkten, an denen die Werte geändert werden; eine
@@ -228,6 +236,16 @@ die Adresse und den Kommentar seines n-ten Kanals, ohne Position. Die Position i
 Editor, ein Klick im PDF. **Texte eines E/A-Punkts hinzufügen** (Kontextmenü des Symboleditors) setzt die drei Texte
 des nächsten Punkts. Sind sie ausgewählt, kopiert **Wiederholen** unter **E/A-Punkte** die Auswahl, auch Rahmen und
 Linien, für die angegebene Anzahl der Punkte und im angegebenen Abstand.
+
+**SPS-Baugruppen der Station** listet die Karten einer CPU auf: eine Zeile je Karte mit ihrem
+Betriebsmittelkennzeichen, ihrem Funktionstext (oder der Beschreibung der Karte) und ihrer Position, nach
+Baugruppenträger und in der Reihenfolge seiner Tabelle. Die Liste wächst mit der Station und braucht keine Formate.
+Sie wird am Symbol der CPU platziert wie jede andere Eigenschaft oder als Zeile eines Attributblocks eingefügt. Jede
+Zeile ist ein Link zum Symbol der Karte: Strg + Klick im Editor, ein Klick im PDF. An einer Karte zeigt dieselbe
+Eigenschaft die CPU ihrer Station. Die CPU ist das Betriebsmittelkennzeichen der Station im Fenster der SPS-Hardware,
+sonst ihre als CPU gekennzeichnete Karte; eine Karte ohne Station wird nicht aufgeführt. **Text einer Zeile** in den
+Einstellungen der Querverweise legt fest, was jede Zeile zeigt, mit den Platzhaltern `{tag}`, `{description}`,
+`{ref}`, `{rack}`, `{slot}`, `{addresses}` und `{part}`; was eine Karte nicht hat, entfällt.
 
 ## Ein Symbol beitragen
 

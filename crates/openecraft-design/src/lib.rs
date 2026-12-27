@@ -4,9 +4,11 @@
 use openecraft_base::{charset, geom, issue, parallel, raster, table, units, wallscan};
 use openecraft_model::{changes, devdesc, document, engine, frame, functions, graphics, model, parts, placements, properties, representation, sections, settings, structure, symbols, symlib, text};
 
+pub mod beyond;
 pub mod bill;
 pub mod cabledef;
 pub mod climate;
+pub mod conductors;
 pub mod conndef;
 pub mod device_boxes;
 pub mod dxf_header;
@@ -39,6 +41,7 @@ pub mod references;
 pub mod routing;
 pub mod routing3d;
 pub mod rules;
+pub mod section_cut;
 pub mod shortcircuit;
 pub mod shortest;
 pub mod sizing;
