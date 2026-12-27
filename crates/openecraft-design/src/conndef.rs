@@ -152,7 +152,7 @@ impl Change {
 pub fn crossings(page: &Page, open: &Netlist, a: P, b: P) -> Vec<(u64, P)> {
     let mut found: Vec<(f32, u64, P)> = page.wires.iter()
         .filter(|w| !w.a.same(w.b))
-        .filter_map(|w| crate::cabledef::wire_crossing(w, a, b).map(|(t, _)| (t, w.id, w.at_share(w.share_at(a + (b - a) * t)))))
+        .filter_map(|w| w.crossed_by(a, b).map(|(t, _)| (t, w.id, w.at_share(w.share_at(a + (b - a) * t)))))
         .collect();
     found.sort_by(|x, y| x.0.total_cmp(&y.0));
     let net = |id: u64| open.net_of_wire(id).map(std::ptr::from_ref);
