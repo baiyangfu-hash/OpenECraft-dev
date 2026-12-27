@@ -222,6 +222,7 @@ Device tag of the board (default: the next free one)	Betriebsmittelkennzeichen d
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Gerät, zu dem der Erdungsleiter der Unterkonstruktion führt (Erdungs- oder Potentialausgleichsschiene); leer: keines	Appareil auquel mène le conducteur de terre du support (barre de terre ou de liaison équipotentielle) ; vide : aucun	Equipo al que va el conductor de tierra de la estructura (barra de tierra o de equipotencialidad); vacío: ninguno
 Device {}	Betriebsmittel {}	Appareil {}	Dispositivo {}
 Devices	Betriebsmittel	Appareils	Dispositivos
+Devices the project has already: new (default; the macro brings devices with tags of their own) or keep (its functions join the device of the same tag); on pages of the schematic	Betriebsmittel, die das Projekt schon hat: new (Vorgabe; das Makro bringt Betriebsmittel mit eigenen Kennzeichen) oder keep (seine Funktionen kommen zum Betriebsmittel mit demselben Kennzeichen); auf Schaltplanseiten	Appareils que le projet a déjà : new (par défaut ; la macro apporte des appareils avec leurs propres repères) ou keep (ses fonctions rejoignent l'appareil du même repère) ; sur les folios de schéma	Equipos que el proyecto ya tiene: new (predeterminado; la macro trae equipos con identificadores propios) o keep (sus funciones se unen al equipo del mismo identificador); en páginas de esquema
 Diameter (mm)	Durchmesser (mm)	Diamètre (mm)	Diámetro (mm)
 Dimensions	Abmessungen	Dimensions	Dimensiones
 Diode	Diode	Diode	Diodo

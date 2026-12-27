@@ -401,7 +401,7 @@ fn a_macro_is_placed_until_esc_or_a_right_click_and_the_hint_names_its_variant()
     let ctx = egui::Context::default();
     let mut ed = Editor::default();
     frame(&mut ed, &ctx, &mut prj, 1, vec![]);
-    ed.start_macro(&prj, 1, m.clone(), "", Default::default()).unwrap();
+    ed.start_macro(&prj, 1, m.clone(), "", Default::default(), Default::default()).unwrap();
     click(&mut ed, &ctx, &mut prj, 1, p(60.0, 60.0));
     // Turning and deleting are for what is selected, not for the macro just placed.
     let before = prj.clone();
@@ -416,7 +416,7 @@ fn a_macro_is_placed_until_esc_or_a_right_click_and_the_hint_names_its_variant()
     frame(&mut ed, &ctx, &mut prj, 1, vec![key(Key::Escape)]);
     assert!(ed.tool == Tool::Select && ed.insert.is_none());
     assert_eq!(ed.selection.len(), coil.len(), "the macro placed last is selected");
-    ed.start_macro(&prj, 1, m, "", Default::default()).unwrap();
+    ed.start_macro(&prj, 1, m, "", Default::default(), Default::default()).unwrap();
     let at = ed.w2s(SCREEN, p(60.0, 120.0));
     frame(&mut ed, &ctx, &mut prj, 1, vec![Event::PointerMoved(at), secondary_button(at, true, Modifiers::default())]);
     frame(&mut ed, &ctx, &mut prj, 1, vec![secondary_button(at, false, Modifiers::default())]);

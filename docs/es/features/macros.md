@@ -56,6 +56,13 @@ con identificadores propios y un paso de deshacer propio. Tab (*Ajustes › Ataj
 siguiente, cuyo nombre aparece en la indicación; las variantes que no aceptan los valores dados se saltan. Esc o un clic
 derecho termina y selecciona la macro colocada en último lugar.
 
+**Equipos que el proyecto ya tiene**: con *Identificadores nuevos* los equipos de una macro reciben los siguientes
+identificadores libres; con *Conservar los identificadores* sus funciones se unen al equipo del mismo identificador, una
+función principal más como función auxiliar, y el equipo conserva sus artículos y datos. Los cables reciben en ambos casos
+identificadores propios. La elección está junto a *➕ Insertar* en el panel Macros, vuelve a los identificadores nuevos con otra
+macro y vale para las macros de ventana y de página en páginas de esquema; el centro de inserción siempre da
+identificadores nuevos. Comandos: `insert_macro` e `insert_library_macro` con `tags` (`new` o `keep`).
+
 **Macros 3D** de la disposición del armario: un conjunto insertado a partir de una macro
 3D la recuerda. Guardar de nuevo una macro 3D con su nombre (*Guardar como macro 3D…*) o un *Sincronizar biblioteca* que la cambia
 (*Actualizar las macros 3D colocadas*) da a cada uno de sus conjuntos los nuevos

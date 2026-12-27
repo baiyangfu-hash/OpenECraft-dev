@@ -1524,6 +1524,42 @@ fn macros_are_made_and_inserted_with_variants_pages_and_macro_boxes() {
 }
 
 #[test]
+fn insert_macro_gives_new_tags_or_keeps_them_and_joins_the_devices() {
+    let mut s = Session::new(demo_project());
+    let page = s.project().unwrap().pages[1].clone();
+    let motor = page.symbols.iter().find(|x| x.tag == "-M1").unwrap().clone();
+    let window = run(&mut s, "make_macro", json!({"page": page.name, "ids": [motor.id], "name": "Motor"})).unwrap()["macro"].to_string();
+    let whole = run(&mut s, "make_macro", json!({"page": page.name, "name": "Feeder"})).unwrap()["macro"].to_string();
+    let device = |s: &Session| s.project().unwrap().devices.get("-M1").cloned();
+    let before = device(&s);
+    let place = |s: &mut Session, more: Value| {
+        let mut request = json!({"page": page.name, "macro": window, "x": 300, "y": 200});
+        request.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        let ids = run(s, "insert_macro", request).unwrap()["ids"].clone();
+        let placed = s.project().unwrap().pages[1].symbols.iter().find(|x| ids.as_array().unwrap().contains(&json!(x.id))).unwrap().clone();
+        (placed.tag, placed.auxiliary)
+    };
+    let (tag, auxiliary) = place(&mut s, json!({}));
+    assert!(tag != "-M1" && !auxiliary, "{tag}: a device of its own");
+    assert_ne!(place(&mut s, json!({"tags": "new"})).0, "-M1");
+    assert_eq!(place(&mut s, json!({"tags": "keep"})), ("-M1".to_string(), true), "a further function of the motor");
+    assert_eq!(device(&s), before, "the motor keeps its data");
+
+    let tags = |p: &Page| p.symbols.iter().map(|x| x.tag.clone()).filter(|t| t.starts_with("-K") || t.starts_with("-M")).collect::<BTreeSet<_>>();
+    for (mode, kept) in [("new", false), ("keep", true)] {
+        let inserted = run(&mut s, "insert_macro", json!({"page": page.name, "macro": whole, "tags": mode})).unwrap();
+        let new = s.project().unwrap().pages.iter().find(|p| json!(p.name) == inserted["page"]).unwrap().clone();
+        assert_eq!(tags(&new) == tags(&page), kept, "{mode}: {:?}", tags(&new));
+    }
+
+    let before = s.project().unwrap().clone();
+    let e = run(&mut s, "insert_macro", json!({"segment": "Plant", "macro": window, "tags": "keep"})).unwrap_err();
+    assert_eq!(e, tr("Device tags are kept on pages of the schematic only"));
+    assert!(run(&mut s, "insert_macro", json!({"page": page.name, "macro": window, "tags": "other"})).is_err());
+    assert_eq!(*s.project().unwrap(), before);
+}
+
+#[test]
 fn update_symbol_draws_another_symbol_with_the_data_and_wires_of_the_placed_one() {
     let mut s = new_session();
     run(&mut s, "place_symbol", json!({"page":"1","symbol":"pb_no","x":60,"y":120})).unwrap();
