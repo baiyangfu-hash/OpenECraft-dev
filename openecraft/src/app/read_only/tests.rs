@@ -517,7 +517,7 @@ fn a_kept_strip_keeps_its_accessories() {
         let steps = [Step::AddAccessory { strip: strip(), part: part.clone() }, Step::MoveAccessory { strip: strip(), index: 0, terminal: None, before: true }, Step::RemoveAccessory { strip: strip(), index: 0 }];
         for step in steps {
             let before = app.session.prj.strips.clone();
-            let done = engineering_step(&mut app.session, &app.plugins, &app.parts_db, &mut app.macros, step);
+            let done = engineering_step(&mut app.session, &app.plugins, &app.parts_db, &mut app.macro_lib, step);
             match kept {
                 "" => assert!(done.is_ok() && app.session.prj.strips != before, "{done:?}"),
                 _ => assert!(done.unwrap_err().contains(kept) && app.session.prj.strips == before),
