@@ -122,7 +122,6 @@ Ampere	Amper
 Ampere-hour meter	Amperóra-számláló
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	A(z) {} kliens azonosítója, amelynek nincs {} fájlja (a kliens {} azonosítója a fájlokban)
 An address expected instead of {}	{} helyett cím várható
-An enclosure named {} already exists	Már létezik {} nevű szekrény
 An enclosure or panel item shows a tag other than the name of its device	Egy szekrény vagy elrendezési elem a készüléke nevétől eltérő azonosítót mutat
 An escape route has at least two points	A menekülési útvonalnak legalább két pontja van
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	A menekülési útvonal {}–{} mm széles; a szélesebb nyílt terület vagy több útvonal
@@ -2904,6 +2903,7 @@ yellow	sárga
 {} single part assignments converted to part lists	{} egyedi alkatrész-hozzárendelés alkatrészlistává alakítva
 {} stands outside the plot boundary	{} a telekhatáron kívül áll
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} szimbólum vagy szimbólum-alapérték olyan tulajdonságelrendezést nevez meg, amely már a projekt egyik szabványában sincs meg: rendeljen hozzá másikat, vagy állítsa vissza a fájlját
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} szimbólum más szövegeket mutat, mint amelyeket a tulajdonságelrendezése ({}) elhelyez: helyezze el újra minden azt használó szimbólumon; a szimbólumon módosított szövegek megmaradnak
 {} symbols, {} wires, {} texts / graphics	{} szimbólum, {} vezeték, {} szöveg / grafika
 {} takes a colour written #rrggbb, not {}	{} #rrggbb formában írt színt fogad el, nem {}
 {} takes a number	{} számot fogad

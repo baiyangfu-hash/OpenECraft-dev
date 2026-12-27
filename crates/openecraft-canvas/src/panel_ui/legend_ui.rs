@@ -9,10 +9,10 @@ impl PanelUi {
             let how = &mut self.numbering;
             egui::Grid::new("plegend").num_columns(2).spacing([10.0, 5.0]).show(ui, |ui| {
                 ui.label(tr("Start value"));
-                ui.add(egui::DragValue::new(&mut how.start).speed(0.1).range(1..=99_999));
+                ui.add(egui::DragValue::new(&mut how.start).speed(0.1).range(1..=99_999).clamp_existing_to_range(false));
                 ui.end_row();
                 ui.label(tr("Step"));
-                ui.add(egui::DragValue::new(&mut how.step).speed(0.1).range(1..=1000));
+                ui.add(egui::DragValue::new(&mut how.step).speed(0.1).range(1..=1000).clamp_existing_to_range(false));
                 ui.end_row();
                 ui.label(tr("Order"));
                 egui::ComboBox::from_id_salt("legendorder").selected_text(how.order.title()).show_ui(ui, |ui| {

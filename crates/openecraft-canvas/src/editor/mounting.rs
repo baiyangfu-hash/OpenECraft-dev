@@ -3,6 +3,7 @@
 //! of the panel layout, which the 3D view draws too.
 
 use super::*;
+use crate::panel_ui::go_along;
 use openecraft_core::panel::{self, Enclosure, PanelItem};
 use openecraft_core::render::mounting_page::{self, FaceView};
 use openecraft_core::routing3d::manual;
@@ -165,7 +166,7 @@ impl Editor {
         }
         if !held {
             let routes = self.mounting.drag.take().and_then(|d| d.routes);
-            go_along(prj, an, routes);
+            go_along(prj, an, routes.as_ref());
         }
     }
 
@@ -196,7 +197,7 @@ impl Editor {
             let e = &mut prj.write().layout.enclosures[ei];
             let from = e.items.clone();
             panel::move_items(e, &from, &ids, d);
-            go_along(prj, an, routes);
+            go_along(prj, an, routes.as_ref());
         }
     }
 
@@ -210,7 +211,7 @@ impl Editor {
         let routes = manual::Before::of(prj, ei);
         let ids: Vec<u64> = self.mounting.selected.iter().copied().collect();
         panel::rotate_items(&mut prj.write().layout.enclosures[ei], &ids);
-        go_along(prj, an, routes);
+        go_along(prj, an, routes.as_ref());
     }
 
     /// Marks what is picked and what lies under the pointer on a mounting layout page.
@@ -220,13 +221,6 @@ impl Editor {
             let ink = if *strong { pal.selected } else { pal.selected.gamma_multiply(0.55) };
             painter.with_clip_rect(rect).rect_stroke(sr, 0.0, Stroke::new(if *strong { 2.0 } else { 1.5 }, ink), egui::StrokeKind::Outside);
         }
-    }
-}
-
-/// The routes laid by hand go along with the items moved.
-fn go_along(prj: &mut CopyOnWrite<'_>, an: &Analysis, before: Option<manual::Before>) {
-    if let Some(before) = before.filter(|b| b.moved(prj)) {
-        manual::go_along(prj.write(), &an.routing, &before);
     }
 }
 

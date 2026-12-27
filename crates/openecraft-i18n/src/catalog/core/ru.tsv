@@ -122,7 +122,6 @@ Ampere	Ампер
 Ampere-hour meter	Счётчик ампер-часов
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID клиента {}, у которого нет файла {} (число ID этого клиента в файлах: {})
 An address expected instead of {}	Вместо {} ожидается адрес
-An enclosure named {} already exists	Шкаф с именем {} уже существует
 An enclosure or panel item shows a tag other than the name of its device	Корпус или элемент компоновки показывает обозначение, отличное от имени своего устройства
 An escape route has at least two points	У эвакуационного пути должно быть не менее двух точек
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Ширина эвакуационного пути от {} до {} mm; более широкий путь — это открытая зона или несколько путей
@@ -2905,6 +2904,7 @@ yellow	жёлтый
 {} single part assignments converted to part lists	Отдельных назначений изделий преобразовано в списки изделий: {}
 {} stands outside the plot boundary	{} находится за границей участка
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Символы или значения символов по умолчанию ({}) указывают расположение свойств, которого больше нет ни в одном стандарте проекта: назначьте другое или восстановите его файл
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	Символы ({}) показывают не те тексты, которые размещает их расположение свойств {}: разместите его заново у всех символов, которые его используют; тексты, изменённые у символа, сохраняются
 {} symbols, {} wires, {} texts / graphics	Символов: {}, проводов: {}, текстов / графики: {}
 {} takes a colour written #rrggbb, not {}	{} принимает цвет в виде #rrggbb, а не {}
 {} takes a number	{} принимает число

@@ -113,7 +113,6 @@ Ampere	アンペア
 Ampere-hour meter	アンペア時計
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	クライアント {} の ID ですが、ファイル {} がありません (ファイル内のこのクライアントの ID の数: {})
 An address expected instead of {}	{} ではなくアドレスが必要です
-An enclosure named {} already exists	{} という名前の盤はすでにあります
 An enclosure or panel item shows a tag other than the name of its device	エンクロージャーまたは盤アイテムに、そのデバイスの名前と異なるタグが表示されています
 An escape route has at least two points	避難経路には2点以上が必要です
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	避難経路の幅は {} ～ {} mm です。これより広いものは開放領域または複数の経路です
@@ -2253,7 +2252,7 @@ The middle of the furniture has to lie in the floor plan of {}	家具の中心�
 The middle of the item would not be on its support	部品の中心が取り付け先の上になりません
 The middle of the task area has to lie in the floor plan of {}	作業領域の中心は {} の平面図内にある必要があります
 The next free id is already in use	次の空き ID はすでに使用されています
-The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	改訂インデックス用に選択された番号付けスキームはプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
+The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	リビジョン番号用に選択された番号体系はプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	種類 {} の番号体系は規格 {} からのもので、リストで {} より下にあります
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	種類 {} の番号体系は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The operation journal cannot be written ({}): {}	操作ジャーナルを書き込めません（{}）：{}
@@ -2306,7 +2305,7 @@ The result of a format needs at least one part	書式の結果には少なくと
 The revision is already released	このリビジョンは既にリリースされています
 The revision is not approved	このリビジョンは承認されていません
 The revision is not in review	このリビジョンはレビュー中ではありません
-The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	選択された改訂スタイルはプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
+The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	選択されたリビジョンスタイルはプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	列盤とポンプのある部屋: 盤の天板のケーブルグランドから給電されるポンプモーター、床置きのポンプとタンク、壁のボールバルブと圧力計、壁の配管ルートに沿って 3D で配線された水回路の DN25 配管。
 The scale must be greater than 0	尺度は 0 より大きくしてください
 The scheme needs a name	スキームには名前が必要です
@@ -2796,6 +2795,7 @@ yellow	黄
 {} single part assignments converted to part lists	単一の部品割り当て {} 件を部品リストに変換しました
 {} stands outside the plot boundary	{} が敷地境界の外にあります
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} 個のシンボルまたはシンボルの既定値が、プロジェクトのどの規格にもなくなったプロパティ配置を参照しています。別のものを割り当てるか、ファイルを復元してください
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} 個のシンボルが、プロパティ配置 {} で配置されるものとは異なるテキストを表示しています。使用しているすべてのシンボルに再配置してください。シンボルで変更したテキストは保持されます
 {} symbols, {} wires, {} texts / graphics	シンボル {} 個、電線 {} 本、テキスト / 図形 {} 個
 {} takes a colour written #rrggbb, not {}	{} は #rrggbb 形式の色を受け取ります。{} ではありません
 {} takes a number from {} to {}	{} は {} から {} までの数値を取ります
