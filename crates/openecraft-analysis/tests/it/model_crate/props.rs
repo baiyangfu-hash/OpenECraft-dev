@@ -321,12 +321,14 @@ fn two_texts_of_a_property_are_left_when_all_schemes_take_the_settings_of_one() 
     s.props[0].size = 6.5;
     mark_changes(&before, s);
     let marks = |prj: &Project| prj.pages[0].symbols[0].props.iter().map(|pp| (pp.key.clone(), pp.offset, pp.local)).collect::<Vec<_>>();
-    let changed = marks(&prj);
-    assert_eq!(changed.iter().map(|m| m.2).collect::<Vec<_>>(), [true, true, false], "the other text of the property too, no other");
+    let mut kept = marks(&prj);
+    assert_eq!(kept.iter().map(|m| m.2).collect::<Vec<_>>(), [true, false, false]);
     let from = prj.pages[0].symbols[0].props[0].clone();
     let (schemes, symbols) = edit_many(&mut prj, &[], |sc| Ok(take_settings(sc, &from))).unwrap();
     assert_eq!((schemes, symbols), (vec!["Twice".to_string()], 1));
-    assert_eq!(marks(&prj), changed);
+    // The other text of the property is kept with it, and marked.
+    kept[1].2 = true;
+    assert_eq!(marks(&prj), kept);
     // Without a scheme there is nothing to keep them from.
     let mut free = SymbolInst { scheme: String::new(), ..before.clone() };
     free.props[0].size = 6.5;

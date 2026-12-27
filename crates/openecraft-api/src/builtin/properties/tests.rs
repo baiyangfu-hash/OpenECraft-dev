@@ -398,7 +398,7 @@ fn both_texts_of_a_property_stay_when_one_of_them_is_changed_at_the_symbol() {
     openecraft_core::props::apply_to(prj, "Twice", &[id]).unwrap();
     run(&mut s, "place_property", json!({ "id": id, "key": "device.speed", "size": 6.5 })).unwrap();
     let texts = |s: &mut Session| s.project().unwrap().pages[0].symbols.iter().find(|x| x.id == id).unwrap().props.iter().map(|pp| (pp.size, pp.local)).collect::<Vec<_>>();
-    assert_eq!(texts(&mut s), [(6.5, true), (2.0, true)]);
+    assert_eq!(texts(&mut s), [(6.5, true), (2.0, false)]);
     run(&mut s, "edit_property_schemes", json!({ "schemes": "Twice", "settings": { "bold": true } })).unwrap();
     assert_eq!(texts(&mut s), [(6.5, true), (2.0, true)]);
 }

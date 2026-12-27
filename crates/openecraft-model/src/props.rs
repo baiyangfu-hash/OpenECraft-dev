@@ -359,9 +359,11 @@ fn placed(e: &PlacedProp, r: P) -> PlacedProp {
 }
 
 /// Places a scheme again at a symbol that uses it ([`apply_scheme`]), keeping the texts changed
-/// at the symbol (`local`): they take the place of the scheme's entries of their key.
+/// at the symbol (`local`): they take the place of the scheme's entries of their key. With one of them all texts of its key
+/// stay and are marked, so that none is lost.
 pub fn place_again(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme, id: &str) {
-    let local: Vec<PlacedProp> = s.props.iter().filter(|pp| pp.local).cloned().collect();
+    let kept = |pp: &&PlacedProp| s.props.iter().any(|q| q.local && q.key == pp.key);
+    let local: Vec<PlacedProp> = s.props.iter().filter(kept).map(|pp| PlacedProp { local: true, ..pp.clone() }).collect();
     apply_scheme(symbols, s, scheme, id);
     let mut props: Vec<PlacedProp> = Vec::new();
     for pp in std::mem::take(&mut s.props) {
@@ -377,17 +379,10 @@ pub fn place_again(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme, id: &
 }
 
 /// Marks the texts of a symbol of a scheme that differ from those it had `before` or are new, so that placing the scheme
-/// again keeps them ([`mark_property`]).
+/// again keeps them.
 pub fn mark_changes(before: &SymbolInst, s: &mut SymbolInst) {
-    let changed: std::collections::BTreeSet<String> = s.props.iter().filter(|pp| !before.props.contains(pp)).map(|pp| pp.key.clone()).collect();
-    changed.iter().for_each(|key| mark_property(s, key));
-}
-
-/// Marks all texts of the property `key` at a symbol of a scheme: they take the place of the scheme's texts of `key`
-/// together ([`place_again`]), so one left without the mark would be lost.
-pub fn mark_property(s: &mut SymbolInst, key: &str) {
     if !s.scheme.is_empty() {
-        s.props.iter_mut().filter(|pp| pp.key == key).for_each(|pp| pp.local = true);
+        s.props.iter_mut().filter(|pp| !before.props.contains(pp)).for_each(|pp| pp.local = true);
     }
 }
 

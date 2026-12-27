@@ -1082,7 +1082,6 @@ fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
             sym.props.len() - 1
         }
     };
-    props::mark_property(sym, key);
     let sym = &prj.pages[pi].symbols[si];
     let text = props::text(prj, pi, sym, &sym.props[at]);
     Ok(json!({ "id": id, "key": key, "text": text, "placed": sym.props.len(), "settings": settings }))
