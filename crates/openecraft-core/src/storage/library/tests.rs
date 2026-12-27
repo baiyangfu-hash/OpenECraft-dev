@@ -201,7 +201,7 @@ fn numbering_scheme() -> crate::model::numbering_schemes::ItemScheme {
     ItemScheme { kind: "symbol".into(), segments: vec![Segment { key: "plant".into(), name: "Plant".into(), step: 10 }, Segment { key: "symbol".into(), ..Segment::default() }] }
 }
 
-/// The kind of folder layout 31 (roadmap 2.25).
+/// The kind of folder layout 30 (roadmap 2.25).
 fn comparison_scheme() -> crate::model::comparison::ComparisonScheme {
     use crate::model::comparison::ComparisonScheme;
     ComparisonScheme { name: "Retrofit".into(), ..ComparisonScheme::standard() }
