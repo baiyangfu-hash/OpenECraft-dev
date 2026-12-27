@@ -652,4 +652,6 @@ pub(super) const ROWS: &[Row] = &[
     // The name of a page where it is printed (`Project::printed_page_name`) and its place among the pages.
     r("page.printed_name", tr_const!("Page number as printed"), Page, General, Text, "").ro(),
     r("page.counter", tr_const!("Page counter"), Page, General, Integer, "").ro(),
+    // The prices are never converted: a part without one in this currency has none (roadmap 4.4).
+    r("project.part_currency", tr_const!("Currency of the part prices"), Project, Commercial, Text, "").setting(),
 ];
