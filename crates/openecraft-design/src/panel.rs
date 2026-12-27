@@ -502,6 +502,8 @@ pub fn change_profile(prj: &mut Project, ei: usize, id: u64, part: &str) -> bool
             e.items[j] = dev;
         }
     }
+    // Its edges moved: one of them is no longer on the point it was mounted on.
+    pairs::release_moved(e, &[id], &prj.parts);
     crate::parts::replace_device_part(prj,&old.tag,&old.part,part);
     true
 }

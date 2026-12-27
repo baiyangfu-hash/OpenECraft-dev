@@ -1330,7 +1330,9 @@ impl super::Project {
                 if item.kind != ItemKind::Device {
                     continue;
                 }
-                let seated = e.items.iter().any(|rail| (!item.mounting_explicit || item.mounted_on==rail.id) && item.seated_on(rail));
+                // On a point of its face (a pair without a support) no rail carries it.
+                let on_face_point = item.mounted_on == 0 && !item.pair.is_empty();
+                let seated = !on_face_point && e.items.iter().any(|rail| (!item.mounting_explicit || item.mounted_on==rail.id) && item.seated_on(rail));
                 let item = &mut e.items[i];
                 item.seated_on_rail = seated;
                 if item.rail_mount_override {continue;}
