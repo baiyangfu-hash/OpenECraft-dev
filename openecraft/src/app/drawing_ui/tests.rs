@@ -352,11 +352,11 @@ fn placed(prj: &Project, tag: &str) -> usize {
     prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == tag).count()
 }
 
-/// Two placed devices the dialog offers to merge, or with `refused` two it does not.
-fn two_devices(prj: &Project, refused: bool) -> (String, String) {
+/// Two placed devices the dialog offers to merge.
+fn two_devices(prj: &Project) -> (String, String) {
     let tags: Vec<String> = prj.all_tags().iter().filter(|t| placed(prj, t) > 0).cloned().collect();
     let pair = |a: &String, b: &String| {
-        placement_ops::meets_device(prj, a, b) && ops::rename_problem_split(prj, a, b).0.is_some() && placement_ops::merge_problem(prj, a, b).is_some() == refused
+        placement_ops::meets_device(prj, a, b) && ops::rename_problem_split(prj, a, b).0.is_some() && placement_ops::merge_problem(prj, a, b).is_none()
     };
     tags.iter().find_map(|a| tags.iter().find(|b| pair(a, b)).map(|b| (a.clone(), b.clone()))).expect("two devices")
 }
@@ -365,7 +365,7 @@ fn two_devices(prj: &Project, refused: bool) -> (String, String) {
 fn a_rename_onto_a_tag_that_exists_asks_and_merges_by_a_click_in_one_undo_step() {
     use super::super::test_steps::one_step;
     let (ctx, mut app) = app();
-    let (old, new) = two_devices(&app.session.prj, false);
+    let (old, new) = two_devices(&app.session.prj);
     let functions = placed(&app.session.prj, &old) + placed(&app.session.prj, &new);
     let before = Project::clone(&app.session.prj);
     let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
@@ -396,7 +396,7 @@ fn a_rename_onto_a_tag_that_exists_asks_and_merges_by_a_click_in_one_undo_step()
 #[test]
 fn enter_renames_a_device_to_a_free_tag_and_cancel_leaves_a_merge() {
     let (ctx, mut app) = app();
-    let (old, new) = two_devices(&app.session.prj, false);
+    let (old, new) = two_devices(&app.session.prj);
     let before = Project::clone(&app.session.prj);
     let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
     open_rename(&ctx, &mut app, &old, &new);
@@ -416,7 +416,13 @@ fn enter_renames_a_device_to_a_free_tag_and_cancel_leaves_a_merge() {
 #[test]
 fn two_devices_that_cannot_be_merged_show_why_and_the_button_does_nothing() {
     let (ctx, mut app) = app();
-    let (old, new) = two_devices(&app.session.prj, true);
+    // Both were tested: their results are never mixed.
+    let mut prj = openecraft_core::sample::demo_project();
+    let (old, new) = two_devices(&prj);
+    for tag in [&old, &new] {
+        prj.inspection.results.push(openecraft_core::model::inspection::TestResult { circuit: tag.as_str().into(), polarity: "ok".into(), ..Default::default() });
+    }
+    app.replace_project(prj, None);
     let problem = placement_ops::merge_problem(&app.session.prj, &old, &new).unwrap();
     let before = Project::clone(&app.session.prj);
     let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
@@ -433,7 +439,7 @@ fn a_merge_on_released_pages_asks_for_the_next_revision_first() {
     let mut prj = openecraft_core::sample::demo_project();
     openecraft_core::revision::create(&mut prj, "A", "2026-10-01", "T. Tester", "First release", true);
     app.replace_project(prj, None);
-    let (old, new) = two_devices(&app.session.prj, false);
+    let (old, new) = two_devices(&app.session.prj);
     let functions = placed(&app.session.prj, &old) + placed(&app.session.prj, &new);
     let before = Project::clone(&app.session.prj);
     let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
