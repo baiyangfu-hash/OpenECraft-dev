@@ -699,16 +699,18 @@ pub fn builtin_properties(ui: &mut egui::Ui, prj: &Project, def: &symbols::Symbo
         ui.label(tr_fmt!("Project copies: {}", copies.join(", ")));
     }
     ui.separator();
+    let menu = row_menu::actions(ui, "symbol");
     ui.horizontal_wrapped(|ui| {
         let shut = kept(sections, |l| l.library());
         let copy = ui.add_enabled_ui(shut.is_none(), |ui| icons::text_button(ui, Icon::SymbolEditor, tr_fmt!("Copy into project and edit all {} placements", count).as_str())).inner;
-        if copy.on_disabled_hover_text(shut.unwrap_or_default()).on_hover_text(tr("Copies the built-in symbol into the symbols of the project and draws all its placements with the copy, so that a change of the copy shows on them")).clicked() {
+        if copy.refused(shut.unwrap_or_default()).on_hover_text(tr("Copies the built-in symbol into the symbols of the project and draws all its placements with the copy, so that a change of the copy shows on them")).clicked() {
             action = Some(Action::EditBuiltin(def.key.to_string(), String::new()));
         }
         if icons::text_button(ui, Icon::Markup, tr("Place in schematic")).clicked() {
             action = Some(Action::Place(def.key.to_string()));
         }
     });
+    menu.end_actions(ui.ctx());
     if let Some(outside) = Outside::of(prj, def.key, sections) {
         ui.weak(outside.label());
     }

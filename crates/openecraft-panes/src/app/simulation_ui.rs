@@ -410,6 +410,7 @@ fn watch_card(ui: &mut egui::Ui, sim: &openecraft_session::simulator::Simulator)
                 }
                 ui.end_row();
                 for w in &rows {
+                    let menu = row_menu::begin(ui, ("variable", &w.name));
                     ui.label(&w.name).on_hover_text(match w.input {
                         Some(true) => tr("Input of the PLC"),
                         Some(false) => tr("Output of the PLC"),
@@ -442,11 +443,12 @@ fn watch_card(ui: &mut egui::Ui, sim: &openecraft_session::simulator::Simulator)
                                 set = Some((w.variable, Some(Value::Real(number))));
                             }
                         }
-                        if w.forced && ui.small_button(tr("Let go")).on_hover_text(tr("The input reads its connection again, the output follows the program")).clicked() {
+                        if w.forced && ui.small_button(tr("Let go")).on_hover_text(tr("The input reads its connection again, the output follows the program")).offered(tr("Let go")).clicked() {
                             set = Some((w.variable, None));
                         }
                     });
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });

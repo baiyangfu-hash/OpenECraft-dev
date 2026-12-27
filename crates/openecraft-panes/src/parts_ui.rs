@@ -172,7 +172,7 @@ enum Confirm {
 pub struct PartsUi {
     pub open: bool,
     source: Source,
-    filter: PartFilter,
+    pub filter: PartFilter,
     selected: Option<String>,
     /// Parts checked in the tree, for deleting several at once.
     checked_parts: std::collections::BTreeSet<String>,
