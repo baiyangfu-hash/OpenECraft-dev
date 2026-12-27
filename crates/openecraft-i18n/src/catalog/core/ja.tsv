@@ -306,7 +306,6 @@ Circuit breaker 4-pole, thermal-magnetic	遮断器 4 極 (熱動電磁式)
 Circuit breakers, fuses, disconnectors and overload relays	遮断器、ヒューズ、断路器、過負荷リレー
 Circuit diagrams	回路図
 Circuits, protective devices, switches and terminals labelled	回路、保護装置、スイッチ、端子に表示あり
-Circular milling	円弧フライス加工
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	固有機能による 2019 年版のクラス: -KF1 リレー、-QA1 電磁接触器、-SJ1 押しボタン
 Classroom	教室
 Clear sky	晴天
@@ -336,6 +335,7 @@ Communication	通信
 Communication and data	通信とデータ
 Communication module	通信モジュール
 Compact enclosure (wall-mounted)	コンパクトエンクロージャー (壁掛け型)
+Comparison schemes	比較スキーム
 Completed	完了済み
 Components must be UL listed or recognized (UL 508A, 29)	部品は UL リステッドまたはレコグナイズドである必要があります (UL 508A、29)
 Compressed air	圧縮空気
@@ -373,7 +373,6 @@ Contacts	接点
 Contacts of relays, contactors and timers	リレー、電磁接触器、タイマーの接点
 Contents	内容
 Continued on the next page	次のページに続く
-Contour milling	輪郭フライス加工
 Contractor	請負業者
 Control cabinet	制御盤
 Control circuit {}	制御回路 {}
@@ -422,7 +421,6 @@ Counter switch NO	カウンタースイッチ a接点
 Country of origin	原産国
 Cover	表紙
 Cover and front matter	表紙と前付け
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	表紙、単線概要、回路図ページ、部品表、盤内温度、温度上昇の検証と短絡のレポート
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	表紙、目次、機能と取付場所付きの回路図ページ、デバイスリスト、部品表、端子図、ケーブル図
 Create projects	プロジェクトの作成
 Creation date	作成日
@@ -457,7 +455,6 @@ Cylinder, single-acting	シリンダー、単動
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC 制御回路は青にしてください (IEC 60204-1、13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC 制御回路は青にしてください (NFPA 79、13.2.4)
 DC/DC converter	DC/DC コンバーター
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (旧来の回路図)
@@ -708,6 +705,7 @@ Field segment {} refers to the missing node {}	フィールド区間 {} が存�
 Fieldbus	フィールドバス
 File name written into the file header	ファイルヘッダーに書き込むファイル名
 Fill level (%)	充填率 (%)
+Filled area	塗りつぶし領域
 Filter fan with outlet filter	排気フィルター付きフィルターファン
 Filter rating	ろ過精度
 Firmware version	ファームウェアバージョン
@@ -811,6 +809,7 @@ Gas flow switch NC	ガスフロースイッチ b接点
 Gas flow switch NO	ガスフロースイッチ a接点
 Gateway	ゲートウェイ
 Gear ratio	減速比
+Generate report blocks that are out of date again after a batch	一括処理の後に古いレポートブロックを再生成する
 Generated page {} is released	生成されたページ {} はリリース済みです
 Generic EtherCAT bus coupler	汎用 EtherCAT バスカプラー
 Generic PLC CPU with EtherCAT master	EtherCAT マスター付き汎用 PLC CPU
@@ -937,7 +936,6 @@ Inductive sensor, 2-wire	誘導形センサー (2 線式)
 Inductive sensor, 3-wire	誘導形センサー (3 線式)
 Inductor	インダクター
 Inductor, choke	インダクター、チョーク
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	北米向け産業用制御盤: リスト登録部品、AWG 断面積、導体の色
 Info	情報
 Initial value	初期値
 Inner wall	内壁
@@ -947,6 +945,7 @@ Input voltage	入力電圧
 Inputs from	入力元
 Inrush current	突入電流
 Inside (°C)	内部 (°C)
+Inside a square: a QR code with this content	正方形の中: この内容の QR コード
 Inspected circuit {}	点検回路 {}
 Inspection and test report: SELV, PELV and separation	点検・試験報告書：SELV、PELV、分離
 Inspection and test report: data	点検・試験報告書：データ
@@ -1127,7 +1126,6 @@ Manual switch NC	手動スイッチ b接点
 Manual switch NC, latching	手動スイッチ b接点 (保持形)
 Manual switch NO	手動スイッチ a接点
 Manual switch NO, latching	手動スイッチ a接点 (保持形)
-Manual work	手作業
 Manufacturer's table	メーカーの表
 Manufacturing line (stations as levels)	製造ライン (ステーションを階層として)
 Marker {}	マーカー {}
@@ -1276,7 +1274,6 @@ Neutral (N)	中性線 (N)
 Neutral and protective conductors identified	中性線と保護導体に表示あり
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	中性線は水色である必要があります (IEC 60204-1、13.2.3)
 New own item of the visual inspection	目視点検の新しい独自項目
-Nibbling	ニブリング
 No blind is \"{}\": {}	ブラインド \"{}\" はありません: {}
 No connection between {} and {}	{} と {} の間に接続がありません
 No devices to add to the single-line diagram	単線結線図に追加するデバイスはありません
@@ -1495,7 +1492,6 @@ Page {} is locked	ページ {} はロックされています
 Page {} is no schematic, overview or graphics page: it takes no objects	ページ {} は回路図、概要、グラフィックのいずれのページでもないため、オブジェクトを配置できません
 Page {} is out in subproject {}: insert or discard the subproject first	ページ {} はサブプロジェクト {} に取り出されています: 先にサブプロジェクトを戻すか破棄してください
 Page {} is released: it cannot be changed	ページ {} はリリース済みです。変更できません
-Page {} is released: unlock it to rename its devices	ページ {} はリリース済みです。デバイスの名前を変更するにはロックを解除してください
 Page {} shows an enclosure that no longer exists	ページ {} に存在しないエンクロージャーが表示されています
 Page {} takes no placements of functions: its symbols are graphics	ページ {} には機能を配置できません: このページのシンボルは図形です
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	ページ {}: ページ、構造ボックスまたは領域の構造識別子が行 {} を指していますが、ファイルにありません: もう一度設定してください
@@ -1696,7 +1692,6 @@ Pulse counter, electrical reset	パルスカウンター (電気リセット)
 Pulse counter, manual reset	パルスカウンター (手動リセット)
 Pulse frequency	パルス周波数
 Pumps	ポンプ
-Punching	パンチング
 Punching machine	パンチングマシン
 Push button (installation)	押しボタン (屋内配線)
 Push button NC	押しボタン b接点
@@ -1783,6 +1778,7 @@ Replace needs the text to find	置換には検索するテキストが必要で�
 Replacement part number	代替部品番号
 Replacement table {} comes from standard {}, further down the list than {}	置換テーブル {} は規格 {} からのもので、リストで {} より下にあります
 Replacement tables	置換表
+Report block {} stays out of date: {}	レポートブロック {} は古いままです: {}
 Report definition {} comes from standard {}, further down the list than {}	レポート定義 {} は規格 {} からのもので、リストで {} より下にあります
 Report definitions	レポート定義
 Report form	レポートフォーム
@@ -2133,6 +2129,9 @@ Switchgear assembly {}	盤 {}
 Switching frequency	開閉頻度
 Switching output	スイッチング出力
 Symbol {} belongs to no device: it is no placement of a function	シンボル {} はどのデバイスにも属していません: 機能の配置ではありません
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	シンボル {}（規格 {}）の機能は、置き換える付属シンボルと異なります。配置ページのネットが変わる可能性があります
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	シンボル {}（規格 {}）の接続点は、置き換える付属シンボルと異なります。電線が届かなくなっている可能性があります
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	シンボル {}（規格 {}）の接続点のつなぎ方は、置き換える付属シンボルと異なります。配置ページのネットが変わる可能性があります
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	記号を、機器記号と接続点を属性として持つブロックではなく、個別の線とテキストとして出力
 Syntax error in the formula at {}	数式の {} に構文エラーがあります
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	ページ {} のT分岐がその接続線と合いません：その方向に1本、横方向に2本の接続線が必要で、その位置に接続点があってはなりません
@@ -2142,7 +2141,6 @@ Tank	タンク
 Tanks	タンク
 Tap	タップ
 Tapped hole	タップ穴
-Tapping	タップ加工
 Task area {}	作業領域 {}
 Task areas	作業領域
 Task areas that do not reach their values: {}	値に達していない作業領域: {}
@@ -2193,6 +2191,7 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	アセンブリの製
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	部屋に設置した列盤：L 字形の平面図、内壁、扉とウィンドウ、所定の位置の列盤、壁のコンセント付きレール、壁付けの非常灯、天井下のケーブルラック。
 The cable of {} needs at least {} cores	{} のケーブルには少なくとも {} 本の心線が必要です
 The change would change what {} stands for in another element	この変更により、別の要素で {} が指すものが変わります
+The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	選択されたチェックスキームはプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
 The codes set class by class for this project; a project template passes them on	このプロジェクトでクラスごとに設定したコード。プロジェクトテンプレートが引き継ぎます
 The comment does not end	コメントが閉じられていません
 The comparison scheme {} has more than one rule for the kind {}	比較スキーム {} には種類 {} の規則が複数あります
@@ -2218,6 +2217,7 @@ The file {} is outside the folder that may be used	ファイル {} は使用で�
 The first column must be Key	最初の列は Key である必要があります
 The first value of a variable has to be a constant	変数の初期値は定数である必要があります
 The folder {} already holds the project {}: a split project needs a folder of its own	フォルダー {} には既にプロジェクト {} があります。分割プロジェクトには専用のフォルダーが必要です
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	フォルダー {} には完了しなかった別名保存のファイルがあります。空にするか、別のフォルダーを選択してください
 The form of the report {} comes from standard {}, further down the list than {}	レポート {} のフォームは規格 {} からのもので、リストで {} より下にあります
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	レポート {} のフォームは規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The format ended with an error	書式がエラーで終了しました
@@ -2227,6 +2227,7 @@ The function definition needs a key and a name	機能定義にはキーと名前
 The function shown by {} is in an inactive option or outside this subproject	{} が示す機能は無効なオプション内、またはこのサブプロジェクトの外にあります
 The function shown by {} is not in the project	{} が示す機能はプロジェクトにありません
 The glare from the windows at the seat with the most: DGP {}, {}	最も条件の悪い席での窓からのグレア: DGP {}、{}
+The handle {} does not fit on the mounting point {}	基準点 {} は取付点 {} に取り付けできません
 The illuminance outside is above 0	屋外照度は0より大きい値です
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	インポートスキーム {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The inputs of a view need names of their own	ビューの入力にはそれぞれ固有の名前が必要です
@@ -2250,8 +2251,10 @@ The matching key {} cannot be computed for {}: {}	照合キー {} を {} につ�
 The median illuminance outside is 0 or above	屋外の中央値照度は0以上です
 The middle of the device would not be on the rail	機器の中心がレール上になりません
 The middle of the furniture has to lie in the floor plan of {}	家具の中心は {} の平面図内にある必要があります
+The middle of the item would not be on its support	部品の中心が取り付け先の上になりません
 The middle of the task area has to lie in the floor plan of {}	作業領域の中心は {} の平面図内にある必要があります
 The next free id is already in use	次の空き ID はすでに使用されています
+The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	改訂インデックス用に選択された番号付けスキームはプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	種類 {} の番号体系は規格 {} からのもので、リストで {} より下にあります
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	種類 {} の番号体系は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The operation journal cannot be written ({}): {}	操作ジャーナルを書き込めません（{}）：{}
@@ -2304,14 +2307,17 @@ The result of a format needs at least one part	書式の結果には少なくと
 The revision is already released	このリビジョンは既にリリースされています
 The revision is not approved	このリビジョンは承認されていません
 The revision is not in review	このリビジョンはレビュー中ではありません
+The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	選択された改訂スタイルはプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	列盤とポンプのある部屋: 盤の天板のケーブルグランドから給電されるポンプモーター、床置きのポンプとタンク、壁のボールバルブと圧力計、壁の配管ルートに沿って 3D で配線された水回路の DN25 配管。
-The row lies on a released page	この行はリリース済みのページ上にあります
+The scale must be greater than 0	尺度は 0 より大きくしてください
 The scheme needs a name	スキームには名前が必要です
 The separator of join stays its first argument	join の区切り文字は最初の引数のままです
 The slanted walls of {} rooms: they got corners at right angles	{} 部屋の斜めの壁: 直角の角になりました
 The subproject needs a name	サブプロジェクトには名前が必要です
 The symbol has no connection points.	シンボルに接続ポイントがありません。
 The symbol has no name.	シンボルに名前がありません。
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	シンボル {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	シンボル {} の接続点が、置き換えるシンボルと異なります。不足: {}、新規: {}。両方に同じ名称と位置を指定してください
 The time of day is 0 to 24 hours	時刻は0～24時間です
 The time zone is -12 to 14 hours from UTC	タイムゾーンは UTC から -12～14 時間です
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	表題欄 {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
@@ -2753,7 +2759,6 @@ yellow	黄
 {} is not in the library {} of {}	{0} は {2} のライブラリ {1} にありません
 {} is not on the same level as {}	{} は {} と同じレベルにありません
 {} is not placed in the plant layout	{} はプラントレイアウトに配置されていません
-{} is on page {}, which is released: renaming it would change the page	{} はリリース済みのページ {} にあります: 名前を変更するとページが変わります
 {} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)	{} はプロジェクトのリビジョンに固定されています：先に固定を解除してください（pin_library_revision に unpin）
 {} is placed at the missing node {}	{} は存在しないノード {} に配置されています
 {} is planned twice ({} and {})	{} が二重に計画されています ({} と {})
@@ -2783,7 +2788,6 @@ yellow	黄
 {} placed properties converted to property keys	配置されたプロパティ {} 件をプロパティキーに変換しました
 {} planned devices are not in the schematic yet	{} 個の計画済みデバイスがまだ回路図にありません
 {} poles	{} 極
-{} protective devices of the mains have no breaking capacity data	電源系統の {} 個の保護機器に遮断容量データがありません
 {} regions were left out: a region cannot belong to a model option	{} 個の領域を除外しました: 領域はモデル オプションに属することができません
 {} report references converted to report names	レポート参照 {} 件をレポート名に変換しました
 {} revision lines of library items could not be written to the history of the project folder and were given up	ライブラリ項目のリビジョン行 {} 件をプロジェクトフォルダーの履歴に書き込めなかったため、破棄しました
@@ -2792,6 +2796,7 @@ yellow	黄
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} 枚のシートが平面図です: 部屋 {}、ドア {}、機器 {}
 {} single part assignments converted to part lists	単一の部品割り当て {} 件を部品リストに変換しました
 {} stands outside the plot boundary	{} が敷地境界の外にあります
+{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} 個のシンボルまたはシンボルの既定値が、プロジェクトのどの規格にもなくなったプロパティ配置を参照しています。別のものを割り当てるか、ファイルを復元してください
 {} symbols, {} wires, {} texts / graphics	シンボル {} 個、電線 {} 本、テキスト / 図形 {} 個
 {} takes a colour written #rrggbb, not {}	{} は #rrggbb 形式の色を受け取ります。{} ではありません
 {} takes a number from {} to {}	{} は {} から {} までの数値を取ります
@@ -2934,10 +2939,6 @@ yellow	黄
 {}: terminal {} does not stand next to its block {}	{}: 端子 {} はブロック {} の隣にありません
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: 端子 {} はすでにあります。その段の2つ目の記号は同じ端子になります
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: 端子 {} のプロジェクトファイルの段は 1 から 9 ではありません。段なしになります
-{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: 端子 {} の段は端子台から来ます。そこで変更する（id なしの set_terminal）か、先に 1 にしてください
-{}: terminal {} has its levels on its symbols; change them there	{}: 端子 {} の段は記号にあります。そこで変更してください
-{}: terminal {} has levels both from the strip and on its symbols	{}: 端子 {} には端子台からの段と記号の段の両方があります
-{}: terminal {} is on level {}, but no terminal block is before it	{}: 端子 {} は {} 段目にありますが、その前に端子ブロックがありません
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: 端子 {} は端子台にない端子のブロックにあります
 {}: terminal {} uses {} levels, its part {} has {}	{}: 端子 {} は {} 段を使用していますが、その部品 {} は {} 段です
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: 端子 {} は床面から {} mm です。{} mm 以上必要です
@@ -3027,4 +3028,3 @@ yellow	黄
 {}{} has to be reworked: {}	{}{} は手直しが必要です: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} は位置から {} mm ずれています (許容差 {} mm)
 ~ length assumed: no wire of the connector has a length	~ 長さは推定値: コネクターのどの電線にも長さがありません
-… {} more rows – see Reports window / CSV export	… ほか {} 行 – レポートウィンドウ / CSV エクスポートを参照

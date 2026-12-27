@@ -1328,7 +1328,7 @@ impl DerivedKind {
             ],
             DerivedKind::TerminalStrip => &["strip", "description", "enclosure", "terminals", "spares", "connected", "jumpers", "length", "length_text", "parts", "pages"],
             DerivedKind::StripElement => &["strip", "number", "element", "kind", "designation", "jumper", "part", "width", "width_text", "start", "end", "place"],
-            DerivedKind::Safety => &["function", "subsystem", "kind", "category", "dc", "dc_text", "mttfd", "mttfd_text", "pfh", "pfh_text", "pl", "required", "result", "met"],
+            DerivedKind::Safety => &["function", "subsystem", "kind", "category", "dc", "dc_text", "mttfd", "mttfd_text", "pfh", "pfh_text", "pl", "required", "result", "met", "missing", "verdict"],
             DerivedKind::RuleCheck => &["set", "rule", "checked", "violations", "items"],
             // The cells of the report in its order (the tests by the keys of their fields), then the data behind them.
             DerivedKind::InspectionCircuit => &[
@@ -1845,11 +1845,6 @@ pub fn map_text<'a, V: ValueMap + ?Sized>(prj: &Project, values: &'a V, key: &st
 pub fn no_values() -> &'static Values {
     static NONE: OnceLock<Values> = OnceLock::new();
     NONE.get_or_init(Values::new)
-}
-
-/// Whether the own value of a yes / no property ([`own`]) is yes.
-pub fn own_flag<V: ValueMap + ?Sized>(prj: &Project, object: rows::ObjectId, values: &V, key: &str) -> bool {
-    own(prj, object, values, key).is_some_and(|v| v == "true")
 }
 
 /// Writes the own value of a property without the checks of [`set`], for the bookkeeping of
@@ -2435,6 +2430,14 @@ fn set_function_part_index(prj: &mut Project, id: u64, value: &str) -> Result<()
 /// The key of the cross references of a function (`openecraft_core::references`).
 pub const CROSS_REFERENCES: &str = "function.cross_references";
 
+/// The cards of the PLC station whose head a function is, or the head of the station of a card, one per line.
+pub const STATION_MODULES: &str = "function.station_modules";
+
+/// A property that lists references, one per line with a link of its own: drawn as they are, not as one text.
+pub fn lists_references(key: &str) -> bool {
+    matches!(key, CROSS_REFERENCES | STATION_MODULES)
+}
+
 /// The address, the function text and the location of the n-th I/O point of a device ([`io_point`]).
 pub const IO_ADDRESS: &str = "function.io_address";
 pub const IO_DESCRIPTION: &str = "function.io_description";
@@ -2491,7 +2494,7 @@ pub fn automatic_text_error(prj: &Project, obj: &Object) -> Option<String> {
 /// ([`set_reference_text`]): the cross references of a symbol on a page and the I/O points of its device.
 static REFERENCE_TEXT: std::sync::OnceLock<ReferenceText> = std::sync::OnceLock::new();
 
-/// Installs the function [`CROSS_REFERENCES`] and the keys of [`io_point`] are read with; the first one stays.
+/// Installs the function the properties of [`lists_references`] and the keys of [`io_point`] are read with; the first one stays.
 pub fn set_reference_text(f: ReferenceText) {
     let _ = REFERENCE_TEXT.set(f);
 }
@@ -2691,8 +2694,9 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "function.symbol" => sd.map(|d| tr(d.name).to_string()).unwrap_or_default(),
                 "function.symbol_key" => s.sym.clone(),
                 "function.position" => position(prj, pi, s),
+                "function.short_position" => short_position(prj, pi, s),
                 "function.page" => prj.pages[pi].name.clone(),
-                _ if key == CROSS_REFERENCES || io_point(key).is_some() => REFERENCE_TEXT.get().map(|f| f(prj, pi, s, key)).unwrap_or_default(),
+                _ if lists_references(key) || io_point(key).is_some() => REFERENCE_TEXT.get().map(|f| f(prj, pi, s, key)).unwrap_or_default(),
                 "function.definition" => functions::of_symbol(prj, s).map(|f| f.title()).unwrap_or_default(),
                 "function.category" => functions::of_symbol(prj, s).map(|f| f.category.title().to_string()).unwrap_or_default(),
                 "function.main" => yes_no(matches!(prj.symbol(&f.sym).map(|d| f.func(&d)), Some(Func::Main { .. }))),
@@ -2800,6 +2804,54 @@ fn listed_functions<'a>(prj: &Project, symbols: &[(usize, &'a SymbolInst)]) -> V
         a.0.cmp(&b.0).then_with(|| if a.0 == 2 { by_place(place(a), place(b)) } else { std::cmp::Ordering::Equal })
     });
     v
+}
+
+thread_local! {
+    /// The page a text is drawn on ([`seen_from`]).
+    static SEEN_FROM: std::cell::Cell<Option<(*const Project, usize)>> = const { std::cell::Cell::new(None) };
+}
+
+/// A page texts are drawn on while it lives ([`seen_from`]).
+#[must_use]
+pub struct SeenFrom(Option<(*const Project, usize)>);
+
+impl Drop for SeenFrom {
+    fn drop(&mut self) {
+        SEEN_FROM.with(|p| p.set(self.0));
+    }
+}
+
+/// Until the result is dropped, the values read of `prj` are shown on this page: `function.short_position` leaves out
+/// what the page has in common with the function.
+pub(crate) fn seen_from(prj: &Project, page: usize) -> SeenFrom {
+    SeenFrom(SEEN_FROM.with(|p| p.replace(Some((prj, page)))))
+}
+
+/// The place `pos` of the page `page` as a cross reference shows it on page `from` (without column outside the plot
+/// frame): the designation is left out if both pages have the same; with [`XrefPage::LocalInSection`] the page is named
+/// by its number within the section if both pages are in the same section and no page has that number as its full name
+/// (a top-level page `19` beside `1.4.19`).
+pub fn position_from(prj: &Project, page: usize, pos: crate::geom::P, from: usize) -> String {
+    use crate::model::{XrefPage, XrefStructure};
+    let (there, here) = (&prj.pages[page], &prj.pages[from]);
+    let full = match prj.xref.structure {
+        XrefStructure::Always => true,
+        XrefStructure::Never => false,
+        XrefStructure::Different => crate::structure::page_designation(there) != crate::structure::page_designation(here),
+    };
+    let local = (prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, page) == crate::sections::of_page(prj, from))
+        .then(|| crate::sections::local_name(prj, page))
+        .filter(|n| !prj.pages.iter().any(|p| p.name == *n));
+    let reference = crate::frame::cross_reference_named(prj, page, local.unwrap_or(there.name.as_str()), pos);
+    if full { format!("{}{reference}", crate::structure::page_designation(there)) } else { reference }
+}
+
+/// The position of a function as a cross reference on the page it is shown on; in full where there is none, as in a report.
+fn short_position(prj: &Project, page: usize, s: &SymbolInst) -> String {
+    match SEEN_FROM.with(std::cell::Cell::get).filter(|(p, from)| std::ptr::eq(*p, prj) && *from < prj.pages.len()) {
+        Some((_, from)) => position_from(prj, page, s.pos, from),
+        None => position(prj, page, s),
+    }
 }
 
 fn position(prj: &Project, page_i: usize, s: &SymbolInst) -> String {

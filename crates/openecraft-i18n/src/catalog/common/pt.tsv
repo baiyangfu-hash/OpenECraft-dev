@@ -449,6 +449,7 @@ Name of the copy	Nome da cópia
 Name of the plot, e.g. the cadastral parcel	Nome do terreno, p. ex. o lote cadastral
 Name of the point, e.g. a survey point	Nome do ponto, p. ex. um marco topográfico
 Name of the template	Nome do modelo
+Name of the title block	Nome do selo
 Net	Rede
 Never	Nunca
 New group	Novo grupo
@@ -534,6 +535,7 @@ Not passed	Reprovado
 Not rated	Não avaliado
 Not signed	Não assinado
 Not tested	Não verificado
+Not verified	Não verificado
 Note	Nota
 Notes	Notas
 Number	Número
@@ -574,6 +576,7 @@ PLC address {} used on several cards: {}	Endereço de CLP {} usado em vários ca
 PLC address {} used {} times on card {}	Endereço de CLP {} usado {} vezes no cartão {}
 PLC card	Cartão de CLP
 PLC channels	Canais de CLP
+PLC modules of the station	Módulos de CLP da estação
 PV array	Sistema fotovoltaico
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Quantidade por embalagem
@@ -766,6 +769,7 @@ Saved catalog {}	Catálogo {} salvo
 Saved user {}	Usuário {} salvo
 Saved {}	{} salvo
 Scale	Escala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Escala do desenho: 20 para um a 1:20, cuja legenda é desenhada 20 vezes maior (padrão: 1)
 Scenarios	Cenários
 Schematic	Esquema elétrico
 Screw	Parafuso
