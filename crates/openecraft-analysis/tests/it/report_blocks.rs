@@ -724,7 +724,8 @@ fn every_group_can_start_at_a_round_number() {
 fn pages_take_the_structure_of_their_group() {
     let mut prj = demo_project();
     openecraft_core::ops::rename_device(&mut prj, "-X1", "=A1+CAB1-X1");
-    prj.report_blocks.push(ReportBlock { own_structure: true, function: "DOC".into(), location: "X".into(), ..block("Strips", ReportKind::TerminalDiagram) });
+    let id = prj.new_id();
+    prj.report_blocks.push(ReportBlock { id, own_structure: true, function: "DOC".into(), location: "X".into(), ..block("Strips", ReportKind::TerminalDiagram) });
     let an = openecraft_analysis::checked_analysis(&prj);
     generate(&mut prj, &an, 0).unwrap();
     let page = |prj: &Project| {
