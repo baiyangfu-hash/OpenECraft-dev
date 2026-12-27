@@ -441,6 +441,17 @@ pressing the mouse over the page gives the page back to the pointer; F9 shows or
 the cursor. The keys stay with a text field that has the keyboard; they can be changed in
 *File › Settings › Keys and gestures*.
 
+With several symbols selected, the *Properties* pane lists the properties their devices and
+their functions have in common. A value they share is shown, *(several)* stands where they
+differ, and an entry goes to all of them as one undo step, or to none when one refuses it.
+*Home › Find › Select same type* extends the selection to the same symbols, wires, texts or
+shapes of the page. Command: `set_properties` with `objects`.
+
+*Paste* makes the copied devices new ones with the next free tags. *Paste and keep tags*
+(`Shift+V`) leaves their tags as they are: the functions join the device of the same tag, a
+further main function of it as an auxiliary one; cables get tags of their own either way.
+Command: `copy_items` with `tags` and `to_page`.
+
 ## Texts
 
 Free texts with rotation (0 … 359°, e.g. reading upwards along a terminal
@@ -676,10 +687,19 @@ pins, cables, part numbers, descriptions) with case and whole-word options, jump
 to the hits and replaces text in free texts, function texts and descriptions
 (released pages stay). Commands: `find`, `replace_text`.
 
+The text is read as it is written, with wildcards (`*` any characters but blanks, `?` one of
+them: `M1*` finds `-M1` and `-M12`, not `-KM1`) or as a regular expression, whose first group
+is `$1` in the replacement. *Only the current page* and *In the structure* (`=A1+L1`: devices,
+terminals and cables by their tag, the rest by its page) limit the search and the replacement.
+Potentials and placed macros are found by name.
+
+Hits ticked in the list are replaced alone with *Replace chosen*; *Next hit* and *Previous
+hit* (`Ctrl+G`, `Ctrl+Shift+G`) go through the results on their pages.
+
 ## Navigators
 
 Pages (optionally grouped by structure with the descriptions of the
-structure management), devices (select on page, place further functions, rename),
+structure management), devices (select on page, place further functions, rename, select a part),
 connections (filter, show, select, add a connection definition), cables (cores in
 their order with their wires, *Move up* / *Move down*, cable definitions, draw a cable definition), layers and the check.
 The *Unplaced* tab lists what the project data has but the schematic does not: the
@@ -689,6 +709,19 @@ channels of PLC cards with a device description that have no input / output symb
 that no potential connection point carries yet; drag one into the page (or click it, then
 into the page) to place it with tag, address and designations. Command:
 `list_unplaced`.
+
+The *Devices* tab lists the devices without a symbol too, marked *(no symbol)*: those planned
+ahead and those whose symbols were deleted while their data stayed. *New device…* (the button
+of the tab and *Devices › Devices* of the ribbon) creates them with tag, part and description, one or a
+row whose last number is counted on (`-K08`, `-K09`, `-K10`). Their context menu places
+the device with the symbol of its part, selects a part or deletes the device with its data.
+Commands: `create_devices`, `list_unplaced_devices`, `delete_device`.
+
+*Place all open functions in sequence* (context menu of a device) and *Place all in sequence*
+(at a device of the *Unplaced* tab, also for the free channels of a PLC card) place one
+function with every click, each with its tag and designations; Esc ends it and the rest stays
+unplaced. With *Place all functions of a device* in the menu of the Insert center a device
+placed from there goes on with its other functions.
 
 Where a device appears, the command `list_placements` lists: its symbols on the pages and
 its items in the panel layout, each with its representation type (`multi_line`,

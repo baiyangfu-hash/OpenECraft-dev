@@ -99,10 +99,11 @@ fn devices<'a>(prj: &'a Project, kinds: &'a [FnKind]) -> impl Iterator<Item = (u
     symbols.filter(|(_, _, s)| !s.tag.is_empty() && kind_of(prj, s).is_some_and(|k| kinds.contains(&k)))
 }
 
-/// What the check of the overload protection of the motors finds, with the symbol it is about.
-pub(super) fn problems(prj: &Project, nl: &Netlist) -> Vec<(Severity, IssueText, (usize, u64))> {
+/// What the check of the overload protection of the motors finds, with the symbol it is about. Not for the devices
+/// `judged` by the rules of NFPA already.
+pub(super) fn problems(prj: &Project, nl: &Netlist, judged: &BTreeSet<String>) -> Vec<(Severity, IssueText, (usize, u64))> {
     let mut out = Vec::new();
-    for o in motor_overloads(prj, nl) {
+    for o in motor_overloads(prj, nl).into_iter().filter(|o| !judged.contains(&o.device)) {
         let motors = o.motors.iter().map(|m| m.0.as_str()).collect::<Vec<_>>().join(", ");
         for (motor, _) in o.motors.iter().filter(|m| m.1.is_none()) {
             out.push((Severity::Warning, IssueText::new(tr_const!("{}: not verified, rated current of the motor {} missing: its overload protection"), &[&o.device, motor]), o.target));

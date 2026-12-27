@@ -31,6 +31,9 @@ su descripción y el número de páginas y dispositivos que lo llevan, los nivel
 de páginas primero: la leyenda al principio de la documentación. *Totales de cables por
 tipo* suma las longitudes de cable por artículo (los cables sin artículo por tipo,
 núcleos y sección) con una fila de total; los cables sin longitud añaden `+ ?`.
+Indica el cable más largo y, para un artículo con `Stock length: 100 m` en sus datos, las bobinas
+que hay que pedir: ningún cable se compone de dos trozos, así que tres cables de 57 m necesitan
+tres bobinas de 100 m.
 *Totales de canaletas y carriles (barras)* suma las longitudes de corte de las canaletas
 y los carriles de montaje de todas las envolventes por artículo y da las barras que hay
 que pedir: de la longitud en los datos del artículo `Stock length: 2000 mm`, si no de la
@@ -319,6 +322,12 @@ borne junto al otro); sus textos toman las columnas como marcadores de posición
 cajetín. El editor de formularios (*Formularios de informe › Formulario dibujado
 propio*) parte de la tabla del informe y muestra la página con sus filas reales mientras
 se añaden y se arrastran líneas, rectángulos y textos.
+
+*Elegir vista › Filtro…* lista solo los objetos cuyas propiedades encajan: líneas de propiedad,
+operador (*contiene*, *es* con `*`, `?` y alternativas como `K*; Q?`, *menor que*, *mayor que*,
+*está vacío*) y valor, cada una también negada, de las que deben cumplirse todas o una. Una
+vista integrada se guarda como copia filtrada en el proyecto. Un filtro que las líneas no pueden
+expresar se edita como expresión. Comando: `set_view_filter`.
 
 ![La forma gráfica del diagrama de bornes con soportes finales, tapas finales y los destinos de cada borne](../../images/terminal-diagram.png)
 
