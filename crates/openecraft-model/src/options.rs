@@ -436,24 +436,6 @@ pub fn item_ids(pg: &Page) -> Vec<u64> {
     ids
 }
 
-/// Ids of a page's items, the drawn ones read from `g`, the graphics of `pg` (of
-/// [`Page::with_graphics`] for a reader of the whole project); in the order of [`item_ids_mut`].
-pub fn item_ids_with(pg: &Page, g: page_graphics::PageGraphics<'_>) -> Vec<u64> {
-    let mut ids: Vec<u64> = pg.symbols.iter().map(|x| x.id).collect();
-    ids.extend(pg.wires.iter().map(|x| x.id));
-    ids.extend(pg.texts.iter().map(|x| x.id));
-    ids.extend(g.shapes().iter().map(|x| x.id));
-    ids.extend(g.dimensions().iter().map(|x| x.id));
-    ids.extend(g.images().iter().map(|x| x.id));
-    ids.extend(g.ref_drawings().iter().map(|x| x.id));
-    ids.extend(pg.conn_defs.iter().map(|x| x.id));
-    ids.extend(pg.cable_defs.iter().map(|x| x.id));
-    ids.extend(pg.junctions.iter().map(|x| x.id));
-    ids.extend(pg.structure_boxes.iter().map(|x| x.id));
-    ids.extend(pg.regions.iter().map(|x| x.id));
-    ids
-}
-
 /// Hands the id of every item of a page to `f`, in the order of [`item_ids`]: the one walk of
 /// those that give items new ids (the repair of duplicate ids, a page taken from another
 /// project, an inserted subproject).
@@ -670,16 +652,6 @@ pub fn by_conditions(prj: &Project) -> Result<Vec<(String, bool)>, String> {
         .map(|o| Ok((o.name.clone(), prj.configuration.holds(&o.condition)?)))
         .collect::<Result<_, String>>()?;
     Ok(wanted.into_iter().filter(|(name, active)| prj.model_options.get(name).is_some_and(|o| o.active != *active)).collect())
-}
-
-/// Sets the options with a condition by the configurator options. Returns the
-/// options switched with their new state.
-pub fn apply_conditions(prj: &mut Project) -> Result<Vec<(String, bool)>, String> {
-    let wanted = by_conditions(prj)?;
-    for (name, active) in &wanted {
-        set_active(prj, name, *active)?;
-    }
-    Ok(wanted)
 }
 
 /// The id is a page or an item on a page.
