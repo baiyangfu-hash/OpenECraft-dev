@@ -3690,6 +3690,7 @@ Visio drawing (.vsdx, .vdx)	Visio-Zeichnung (.vsdx, .vdx)	Dessin Visio (.vsdx, .
 Volt	Volt	Volt	Voltio
 Volt-ampere	Voltampere	Voltampère	Voltiamperio
 Voltage drop (V)	Spannungsfall (V)	Chute de tension (V)	Caída de tensión (V)
+Voltage drop not verified for {} cables, length missing: {}	Spannungsfall von {} Kabeln nicht nachgewiesen, Länge fehlt: {}	Chute de tension non vérifiée pour {} câbles, longueur manquante : {}	Caída de tensión no verificada en {} cables, falta la longitud: {}
 Voltage protection level	Schutzpegel	Niveau de protection en tension	Nivel de protección de tensión
 Voltage range	Spannungsbereich	Plage de tension	Rango de tensión
 Voltage type	Spannungsart	Type de tension	Tipo de tensión

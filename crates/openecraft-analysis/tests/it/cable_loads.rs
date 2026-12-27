@@ -288,6 +288,30 @@ fn a_drawing_without_a_potential_is_told_once_and_never_passes_between_two_prote
 }
 
 #[test]
+fn cables_without_a_length_are_told_in_one_message() {
+    let (mut k, ends) = feeder(&["L1"]);
+    let mut from = ends[0];
+    for i in 2..=8 {
+        // Each cable behind the one before, to a terminal of the next strip.
+        let t = k.sym("term", 60.0, 40.0 + 40.0 * i as f32, &format!("-X{i}"), "1");
+        behind(&mut k, from, t, "");
+        let w = k.prj.pages[0].wires.last_mut().unwrap();
+        w.set_cable(&format!("-W{i}"));
+        w.core = "1".into();
+        k.cable(&format!("-W{i}"), "1 2", "2.5 mm²", 0.0);
+        from = t;
+    }
+    let e1 = heater(&mut k, 60.0, 420.0, "-E1", "1 A");
+    behind(&mut k, from, e1, "1");
+    let about = |k: &Kit| -> Vec<String> { sizing_of(k).into_iter().map(|x| x.1).filter(|m| m.contains("length missing")).collect() };
+    assert_eq!(about(&k), ["Voltage drop not verified for 7 cables, length missing: -W2, -W3, -W4, -W5, -W6, … (7)"]);
+    assert!(drops_of(&k).iter().skip(1).all(|d| d.verdict(4.0) == Some(Verdict::NotVerified) && missing(d).len() == 1));
+    // One alone by its name.
+    k.prj.cables.iter_mut().filter(|c| c.tag != "-W3").for_each(|c| c.length = 1.0);
+    assert_eq!(about(&k), ["-W3: voltage drop not verified, length missing"]);
+}
+
+#[test]
 fn cores_without_names_are_told_apart_by_their_nets() {
     let (mut k, ends) = feeder(&["L1", "L2", "L3"]);
     k.prj.pages[0].wires.iter_mut().filter(|w| !w.cable.is_empty()).for_each(|w| w.core.clear());

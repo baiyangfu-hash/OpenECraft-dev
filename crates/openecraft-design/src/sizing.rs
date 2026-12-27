@@ -682,6 +682,11 @@ pub struct CableDrop {
 }
 
 impl CableDrop {
+    /// Only its length is missing for the voltage drop.
+    fn lacks_length(&self) -> bool {
+        self.current.is_some() && !self.uneven && self.length <= 0.0
+    }
+
     /// The data the checks need and nobody gave; nothing for a cable without a load.
     pub fn missing(&self) -> Vec<IssueText> {
         let mut out = Vec::new();
@@ -718,8 +723,8 @@ impl CableDrop {
         } else if self.carries.is_none() {
             out.push(IssueText::new(tr_const!("{}: not verified, no current-carrying capacity known for its cross-section {}"), &[&self.cable, &self.cross_section]));
         }
-        if self.length <= 0.0 {
-            out.push(IssueText::new(tr_const!("{}: voltage drop not verified, length missing"), &[&self.cable]));
+        if self.lacks_length() {
+            out.push(IssueText::new(NO_LENGTH, &[&self.cable]));
         }
         if self.voltage.is_none_or(|u| u <= 0.0) {
             out.push(IssueText::new(tr_const!("{}: voltage drop not verified, voltage of the load {} missing"), &[&self.cable, &self.load]));
@@ -736,6 +741,8 @@ impl CableDrop {
         Some(Verdict::of(failed, !self.missing().is_empty()))
     }
 }
+
+const NO_LENGTH: &str = tr_const!("{}: voltage drop not verified, length missing");
 
 /// Devices by name, the first few of many.
 fn shortened(tags: &[&str]) -> String {
@@ -896,7 +903,13 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
         }
     }
     v.extend(unknown.into_iter().map(|(text, wire)| text.issue(Severity::Warning, Some(wire))));
-    v.extend(cables.iter().flat_map(CableDrop::missing).map(|text| text.issue(Severity::Warning, None)));
+    // Early in a project no cable has a length: one message for all of them.
+    let short: Vec<&str> = cables.iter().filter(|d| d.lacks_length()).map(|d| d.cable.as_str()).collect();
+    let told = |text: &IssueText| short.len() < 2 || !matches!(text, IssueText::Template { key, .. } if *key == NO_LENGTH);
+    v.extend(cables.iter().flat_map(CableDrop::missing).filter(told).map(|text| text.issue(Severity::Warning, None)));
+    if short.len() > 1 {
+        v.push(IssueText::new(tr_const!("Voltage drop not verified for {} cables, length missing: {}"), &[&short.len(), &shortened(&short)]).issue(Severity::Warning, None));
+    }
     for d in cables.iter().filter(|d| d.loads.len() > 1) {
         let sum = format!("{:.1}", d.current.unwrap_or(0.0));
         v.push(IssueText::new(tr_const!("{}: {} A, the loads {} are added, taken as running together; no diversity factor is applied"), &[&d.cable, &sum, &d.load]).issue(Severity::Info, None));
