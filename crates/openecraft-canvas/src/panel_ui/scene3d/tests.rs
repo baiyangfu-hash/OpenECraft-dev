@@ -479,7 +479,8 @@ fn the_cores_of_a_stripped_cable_come_out_of_its_sheath() {
 fn a_door_crossing_turns_with_its_door() {
     let mut prj = openecraft_core::sample::demo_project();
     let an = Analysis::build(&prj);
-    let mut ui = PanelUi::default();
+    // Without the wires: led over the crossing, they pass through other fingers of the ducts, which are left out.
+    let mut ui = PanelUi { show_wires: false, ..Default::default() };
     let before = scene_of(&mut ui, &prj, &an, 0).0.faces.len();
     let id = prj.new_id();
     prj.layout.enclosures[0].door_crossings.push(openecraft_core::routing3d::DoorCrossing { id, name: "C1".into(), y: 100.0, width: 50.0, ..Default::default() });
