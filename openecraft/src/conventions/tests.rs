@@ -2079,6 +2079,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-model/src/placements.rs", "a function that is switched off is not gone"),
         ("crates/openecraft-model/src/properties.rs", "the property values of all symbols"),
         ("crates/openecraft-model/src/props.rs", "the property arrangement of all symbols"),
+        ("crates/openecraft-model/src/props/settle.rs", "the arrangement a switched-off symbol names, at the merge of a branch"),
         ("crates/openecraft-model/src/schema.rs", "a renamed property of all symbols"),
         ("crates/openecraft-model/src/sections.rs", "page names follow the number of their section"),
         ("crates/openecraft-model/src/structure.rs", "page codes follow a rename, those in use stay"),
