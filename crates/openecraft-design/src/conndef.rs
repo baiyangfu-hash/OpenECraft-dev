@@ -115,6 +115,152 @@ fn give(prj: &mut Project, open: &Netlist, page: usize, id: u64, cores: &mut Vec
     }
 }
 
+/// Values for several points at once: a field left out stays as each point has it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Change {
+    pub number: Option<String>,
+    pub color: Option<String>,
+    pub cross_section: Option<String>,
+    pub class: Option<String>,
+    pub description: Option<String>,
+}
+
+impl Change {
+    pub fn is_empty(&self) -> bool {
+        *self == Change::default()
+    }
+
+    /// Writes the fields given onto `cd`.
+    pub fn put(&self, cd: &mut ConnDef) {
+        for (field, value) in [
+            (&mut cd.number, &self.number),
+            (&mut cd.color, &self.color),
+            (&mut cd.cross_section, &self.cross_section),
+            (&mut cd.class, &self.class),
+            (&mut cd.description, &self.description),
+        ] {
+            if let Some(v) = value {
+                field.clone_from(v);
+            }
+        }
+    }
+}
+
+/// Where the line `a`–`b` crosses the wires of the page (wire id, place on it), in order from
+/// `a`: one place for each connection where several of its wires meet on the line.
+pub fn crossings(page: &Page, open: &Netlist, a: P, b: P) -> Vec<(u64, P)> {
+    let mut found: Vec<(f32, u64, P)> = page.wires.iter()
+        .filter(|w| !w.a.same(w.b))
+        .filter_map(|w| w.crossed_by(a, b).map(|(t, _)| (t, w.id, w.at_share(w.share_at(a + (b - a) * t)))))
+        .collect();
+    found.sort_by(|x, y| x.0.total_cmp(&y.0));
+    let net = |id: u64| open.net_of_wire(id).map(std::ptr::from_ref);
+    let mut out: Vec<(u64, P)> = Vec::new();
+    for (_, id, pos) in found {
+        if !out.iter().any(|o| o.1.same(pos) && net(o.0) == net(id)) {
+            out.push((id, pos));
+        }
+    }
+    out
+}
+
+/// Places a point with the values of `change` on every wire the line `a`–`b` crosses
+/// ([`crossings`]), each else as [`adopt_on`] makes it; a wire with a point placed by hand
+/// there keeps it, and it takes the values. Returns the points, in order from `a`, and the
+/// number of wires changed.
+pub fn place_across(prj: &mut Project, open: &Netlist, page: usize, a: P, b: P, change: &Change) -> (Vec<u64>, usize) {
+    let mut ids = Vec::new();
+    for (line, pos) in crossings(&prj.pages[page], open, a, b) {
+        let there = prj.pages[page].conn_defs.iter().find(|c| !c.hidden && c.line == line && c.pos.dist(pos) < SAME_PLACE).map(|c| c.id);
+        ids.push(there.unwrap_or_else(|| {
+            let id = prj.new_id();
+            let cd = ConnDef { id, ..adopt_on(prj, open, page, line, pos) };
+            prj.pages[page].conn_defs.push(cd);
+            id
+        }));
+    }
+    let wires = change_points(prj, open, page, &ids, change);
+    (ids, wires)
+}
+
+/// Gives the connection of the wire `line` the values of `change`, as an edit in a list of the
+/// connections does: on its points placed by hand, all of them, else on a new one in the middle
+/// of the wire that shows its number. A value given empty is taken off the points and the wires, so
+/// that the connection takes the one of its class, its potential or the project again. The
+/// number is that of the numbering unit of the wire. Returns whether anything changed.
+pub fn set_values(prj: &mut Project, open: &Netlist, line: u64, change: &Change) -> bool {
+    let (Some(net), Some(unit)) = (open.net_of_wire(line).cloned(), crate::wirenum::unit_of_wire(prj, open, line)) else { return false };
+    let before = prj.clone();
+    if let Some(number) = &change.number {
+        crate::model::connection::set_number(prj, &unit.wires, number, !number.is_empty());
+    }
+    let change = Change { number: None, ..change.clone() };
+    if !change.is_empty() {
+        let mut points: Vec<(usize, u64)> = {
+            let index = Index::new(prj, net.wires.iter().map(|w| w.0));
+            let ids: HashSet<u64> = definition_points_of(&index, &net.wires).into_iter().filter(|c| !c.hidden).map(|c| c.id).collect();
+            let mut pages: Vec<usize> = net.wires.iter().map(|w| w.0).collect();
+            pages.sort_unstable();
+            pages.dedup();
+            pages.iter().flat_map(|&pi| prj.pages[pi].conn_defs.iter().filter(|c| ids.contains(&c.id)).map(move |c| (pi, c.id))).collect()
+        };
+        let gives = [&change.color, &change.cross_section, &change.class, &change.description].into_iter().flatten().any(|v| !v.is_empty());
+        if points.is_empty() && gives {
+            let first = unit.wires.iter().map(|w| w.0).min().unwrap_or_default();
+            let at = crate::wirenum::label_wire(&prj.pages[first], first, &unit).map(|w| (w.id, w.at_share(0.5)));
+            if let Some((on, pos)) = at {
+                let id = prj.new_id();
+                // Only what is given: the values the wires have stay theirs.
+                let mut cd = ConnDef { id, pos, line: on, ..Default::default() };
+                cd.bind(&prj.pages[first].wires);
+                prj.pages[first].conn_defs.push(cd);
+                points.push((first, id));
+            }
+        }
+        for (value, field) in [
+            (&change.color, (|w| &mut w.color) as fn(&mut Wire) -> &mut String),
+            (&change.cross_section, |w| &mut w.cross_section),
+            (&change.class, |w| &mut w.class),
+        ] {
+            if value.as_ref().is_some_and(String::is_empty) {
+                for &(pi, id) in &net.wires {
+                    if let Some(w) = prj.pages[pi].wires.iter_mut().find(|w| w.id == id) {
+                        field(w).clear();
+                    }
+                }
+            }
+        }
+        for &(pi, id) in &points {
+            if let Some(cd) = prj.pages[pi].conn_defs.iter_mut().find(|c| c.id == id) {
+                change.put(cd);
+            }
+        }
+        let mut cores = Vec::new();
+        if let Some(&(pi, id)) = points.first() {
+            give(prj, open, pi, id, &mut cores);
+        }
+        crate::line::assign(prj, &cores);
+    }
+    prj.pages.iter().zip(before.pages.iter()).any(|(a, b)| a.wires != b.wires || a.conn_defs != b.conn_defs)
+}
+
+/// How near to each other two points on one wire stand at the same place, in millimetres.
+const SAME_PLACE: f32 = 0.5;
+
+/// Gives the points `ids` of the page the values of `change`, and their connections what the
+/// points say then ([`apply`]). Returns the number of wires changed.
+pub fn change_points(prj: &mut Project, open: &Netlist, page: usize, ids: &[u64], change: &Change) -> usize {
+    let before = prj.clone();
+    for cd in prj.pages[page].conn_defs.iter_mut().filter(|c| ids.contains(&c.id)) {
+        change.put(cd);
+    }
+    let mut cores = Vec::new();
+    for &id in ids {
+        give(prj, open, page, id, &mut cores);
+    }
+    with_cores(prj, &before, &cores)
+}
+
 fn count_changed(before: &Project, after: &Project) -> usize {
     before
         .pages

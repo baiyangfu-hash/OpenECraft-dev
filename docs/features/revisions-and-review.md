@@ -47,6 +47,32 @@ for another reason and are never unlocked this way. On the command line and in M
 that changes the project takes the parameter `start_revision` for that yes; without it the
 refusal names the pages and the parameter.
 
+## Programs and AI agents
+
+Releases and safety sign-offs are left to a person. A script, a plugin or an AI agent prepares them and is refused when a
+step would complete one, by whatever command:
+
+- releasing a revision, changing or deleting a released one, approvals and approvers;
+- accepting a finding of a safety check (safety functions, short circuit, busbar and assembly ratings);
+- the inspector, the tester, the answers OK and Not OK, the limits and the signature of the inspection report, and any
+  change of a signed report;
+- taking a protection off, and unlocking released pages without starting the next revision;
+- taking over a branch that brings one of these.
+
+A program can start the next revision as a draft when one is released, fill in measured values, and suggest a change
+of the check settings or an acceptance with `suggest_check_change`. A person confirms or dismisses it in the *Check settings*.
+
+*Check settings › Programs and AI agents* sets what programs may change of the check settings: everything (the default),
+only suggestions for the safety checks, for a lower required performance level or a safety function removed and for the rule sets, or only
+suggestions. Where a program lowers such a level, the accepted messages of that safety function count again. A program cannot change this setting. Each
+change a program makes is recorded with its date, the program and the value before; the *Revisions* pane lists those since the last
+release beside the button that releases, and always shows the setting in force. The setting is saved in the project; an older version
+of OpenECraft that saves the project resets it to the default.
+
+The program takes an edit in the editor as made by a person, unless a plugin or a stored script made it. The question
+at a terminal protects against accidents and ordinary agents, not against somebody with a terminal of their own. Nor can the
+program tell who controls the mouse or changed a project file outside it.
+
 ## Release workflow
 
 With approvers defined (*Project data › Revisions… › Approval
@@ -82,6 +108,14 @@ Two projects without a common history have no ids in common. With the parameter 
 system gave both, then by name, tag, designation and number. Objects that cannot be told apart
 are listed as ambiguous, not as added or removed. The check findings are still recognized by the
 ids: between such projects `verify_incoming` lists almost all of them as new.
+
+A project can keep comparison schemes of its own, as library items that a standard can hold too:
+`set_comparison_scheme` sets for each kind of object the matching keys (formats, tried in order)
+and the properties compared, or removes a scheme; `list_comparison_schemes` lists those that can
+be named in `scheme`.
+
+For a project in a project folder, `list_deletions` (command line, MCP) names who deleted the
+objects a revision or checkpoint still has, and when, from the history of the folder.
 
 ## Review: comments and redlining
 
@@ -146,6 +180,10 @@ until the branch is merged; both refuse any other edit with the reason.
   section in the project, has 🔒 on its tab and in the page list and is read only, and the page and its *Properties* name the
   section, in the project also the branch that holds it. On such a page the texts of a device that may still change stay
   editable in *Properties*; on a page that is not marked, *Properties* names the device that is kept.
+- **The lists beside the pages** mark the same with 🔒 and the reason: a device, a cable or a row of *Edit in table* of which
+  something is kept, with the commands and cells off that would be refused, and on a branch or with rights on a section the parts
+  of the project and the panel layout as a whole. *Fill* and *Replace* in the table and a replacement of symbols throughout the
+  project leave out what is kept and say before how many and why.
 - **Changes of the project since** reach the branch with *Take project changes*: what is outside the section is taken as it is, what
   is inside is merged. The branch keeps its objects and those it made. What the project added to the section meanwhile stays
   read only on the branch, since the project does not hold it, and new objects follow the filter as the project has it now.
@@ -209,6 +247,8 @@ number* puts that right; commit it, then pull again. Go on working during a pull
 came in. *Push* never replaces commits of others: when the remote has some that you lack, the pane offers the pull. The first
 push of a branch sets its upstream branch, and with several remotes you choose one. git signs in as it does elsewhere on
 this computer (a credential helper, an SSH agent); nothing asks in a terminal, and *Cancel* ends a server that does not answer.
+Where a repository has no remote yet, make an empty one at GitHub or another server, enter its address in the pane and click
+*Add the remote*. *Change the address* corrects it until something was pushed or fetched; after that use `git remote set-url`.
 
 A merge with conflicts stays under way: the pane lists the files, which keep the side of your branch for now, and your edits
 are kept but not written to the files. For each value both sides changed it shows the object, the property, the value before

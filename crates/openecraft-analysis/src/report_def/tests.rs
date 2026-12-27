@@ -684,7 +684,7 @@ fn expected(prj: &Project, an: &Analysis, k: ReportKind) -> Table {
 // The old functions of the safety functions and the verification, as they were.
 
 fn safety_table(prj: &Project) -> Table {
-    use crate::reports::electrical_reports::{num, ok};
+    use crate::reports::electrical_reports::num;
     let mut t = Table::with_widths(&[
         ("Safety function", 1.0),
         ("Subsystem", 0.9),
@@ -694,8 +694,10 @@ fn safety_table(prj: &Project) -> Table {
         ("PFHd (1/h)", 0.6),
         ("PL", 0.6),
         ("Required", 0.6),
-        ("Result", 0.5),
+        ("Result", 0.7),
+        ("Missing data", 1.8),
     ]);
+    let missing = |r: &openecraft_core::safety::SubsystemResult| r.missing.iter().map(|t| t.text()).collect::<Vec<_>>().join("; ");
     let pfh = |p: Option<f32>| p.map(|p| format!("{p:.2e}")).unwrap_or_else(|| "–".into());
     for f in &prj.electrical.safety {
         let e = openecraft_core::safety::evaluate(prj, f);
@@ -704,19 +706,20 @@ fn safety_table(prj: &Project) -> Table {
                 vec![
                     f.name.clone(),
                     s.name.clone(),
-                    s.category.title().into(),
+                    s.category.map_or("–", |c| c.title()).into(),
                     num(r.dc, 0),
                     r.mttfd.map(|m| num(m, 1)).unwrap_or_else(|| "–".into()),
                     pfh(r.pfh),
-                    openecraft_core::safety::pl_text(r.pl),
+                    r.pl_text(),
                     String::new(),
                     String::new(),
+                    missing(r),
                 ],
                 None,
             );
         }
         t.push(
-            vec![f.name.clone(), tr("Safety function").into(), String::new(), String::new(), String::new(), pfh(e.pfh), openecraft_core::safety::pl_text(e.achieved), openecraft_core::safety::pl_text(Some(f.required)), ok(e.is_met())],
+            vec![f.name.clone(), tr("Safety function").into(), String::new(), String::new(), String::new(), pfh(e.pfh), e.pl_text(), openecraft_core::safety::pl_text(Some(f.required)), e.verdict().title().into(), String::new()],
             None,
         );
     }
@@ -756,7 +759,7 @@ fn load_table(prj: &Project, nl: &Netlist) -> Table {
         t.push(vec![l.device.clone(), l.kind.title().into(), l.feeder.clone(), phases, num(l.power, 2), num(l.apparent, 2), num(l.current, 2)], Some(l.target));
     }
     for f in &c.feeders {
-        t.push(vec![f.device.clone(), tr_fmt!("Loads behind it: {}", f.loads), String::new(), String::new(), String::new(), num(f.rated, 1), num(f.current, 2)], Some(f.target));
+        t.push(vec![f.device.clone(), if f.diversity < 1.0 { tr_fmt!("Loads behind it: {} (diversity factor {})", f.loads, num(f.diversity, 2)) } else { tr_fmt!("Loads behind it: {}", f.loads) }, String::new(), String::new(), String::new(), num(f.rated, 1), num(f.current, 2)], Some(f.target));
     }
     let mut row = |label: String, kw: String, kva: String, a: String| t.push(vec![label, String::new(), String::new(), String::new(), kw, kva, a], None);
     row(tr("Installed").into(), num(c.installed.0, 2), num(c.installed.1, 2), String::new());
@@ -1436,7 +1439,8 @@ fn safety_values() -> Project {
     let sub = |name: &str, devices: &[&str], category: Category, dc: f32, mttfd: f32| Subsystem {
         name: name.into(),
         devices: devices.iter().map(|d| (*d).into()).collect(),
-        category,
+        category: Some(category),
+        identical: true,
         dc,
         mttfd,
         ccf: true,
@@ -1490,7 +1494,7 @@ fn the_values_of_a_subsystem_filter_and_sort_as_numbers() {
         let number = format!("SAFE{tag}");
         prj.parts.push(openecraft_core::parts::Part { number: number.clone(), tech_data: data.into(), ..Default::default() });
         prj.devices.insert(tag.into(), DeviceData { parts: vec![PartRef { number, count: 1, ..Default::default() }], ..Default::default() });
-        subsystems.push(Subsystem { name: tag.into(), devices: vec![tag.into()], category: Category::Three, dc: 90.0, ccf: true, ..Default::default() });
+        subsystems.push(Subsystem { name: tag.into(), devices: vec![tag.into()], category: Some(Category::Three), identical: true, dc: 90.0, ccf: true, ..Default::default() });
     }
     prj.electrical.safety = vec![SafetyFunction { name: "SF1".into(), subsystems, ..Default::default() }];
     let an = Analysis::build(&prj);
@@ -1539,7 +1543,7 @@ fn supply_values() -> Project {
     let mut e = openecraft_core::model::panel::Enclosure { name: "+A1".into(), separation: Some(Separation::Form2b), ..Default::default() };
     e.items = ["-Q1", "-F1"].iter().enumerate().map(|(i, tag)| openecraft_core::model::panel::PanelItem { id: 9000 + i as u64, tag: (*tag).into(), ..Default::default() }).collect();
     e.ratings = AssemblyRatings { current: 125.0, diversity: 0.85, icw: 15.5, icw_time: 0.5, ipk: 30.0, icc: 50.0, icc_protection: 160.0, ip: " IP54 ".into() };
-    prj.layout.enclosures = vec![e, openecraft_core::model::panel::Enclosure { name: "+A2".into(), ..Default::default() }];
+    prj.layout.enclosures = vec![e, openecraft_core::model::panel::Enclosure { name: "+A2".into(), ..Default::default() }].into();
     prj
 }
 
@@ -2198,10 +2202,21 @@ fn connection_list() -> ReportDef {
     }
 }
 
+/// The connection list without its supply connections, whose source is their potential.
+fn without_supply(mut t: Table) -> Table {
+    let keep: Vec<bool> = t.rows.iter().map(|r| r[1] != r[2]).collect();
+    let mut kept = keep.iter();
+    t.rows.retain(|_| *kept.next().unwrap());
+    let mut kept = keep.iter();
+    t.targets.retain(|_| *kept.next().unwrap());
+    t
+}
+
 #[test]
 fn the_connection_list_runs_from_a_definition_equal_to_its_function() {
     assert!(shipped(ReportKind::ConnectionList).is_step(), "the connection list keeps its function");
-    assert!(assert_same(&connection_list(), ReportKind::ConnectionList) > 0, "some project has connections");
+    // The function lists the supply connections too: they are no rows of the root.
+    assert!(assert_same_with(&connection_list(), ReportKind::ConnectionList, without_supply) > 0, "some project has connections");
 }
 
 #[test]
@@ -2212,7 +2227,7 @@ fn a_connection_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names()
     let alone = run_alone(&prj, &def).unwrap();
     assert!(!alone.rows.is_empty());
     assert_eq!(alone.rows, run(&prj, &an, &def).unwrap().rows);
-    assert_eq!(alone.targets, table(&prj, &an, ReportKind::ConnectionList).targets, "a row leads to the symbol at its source end");
+    assert_eq!(alone.targets, without_supply(table(&prj, &an, ReportKind::ConnectionList)).targets, "a row leads to the symbol at its source end");
     let rows = DerivedRows::of(&prj, &an, &ReportRoot::Connection).unwrap();
     let read = |obj: &Object, text: &str| evaluate_text_in(&prj, Some(&rows), obj, text).unwrap().value;
     let tag = |p: openecraft_core::netlist::PinRef| prj.pages[p.page].symbols[p.sym].tag.clone();
@@ -2282,7 +2297,7 @@ fn the_data_of_a_connection_is_shown_as_typed_and_says_whether_it_is_drawn() {
         (c.number, c.cross_section, c.core, c.wire_type, c.color, c.route_traced) = (v(0), v(1), v(2), v(3), v(4), i % 2 == 0);
     }
     assert!(an.connections.len() > values.len());
-    let (new, old) = (run(&prj, &an, &connection_list()).unwrap(), table(&prj, &an, ReportKind::ConnectionList));
+    let (new, old) = (run(&prj, &an, &connection_list()).unwrap(), without_supply(table(&prj, &an, ReportKind::ConnectionList)));
     assert_eq!((new.rows, new.targets), (old.rows, old.targets));
     let drawn = ReportDef { filter: "route_traced".into(), columns: vec![col("Key", "key", 1.0)], ..connection_list() };
     let keys: Vec<String> = an.connections.iter().step_by(2).map(|c| c.key.to_string()).collect();

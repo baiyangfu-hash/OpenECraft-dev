@@ -2,6 +2,8 @@
 
 Features grouped by area of the [EPLAN reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/README.md), built on the foundations of phases 2 and 3. Cross-area items are listed here; each area has a file of its own.
 
+What of it was built on 27 December 2026, and what could be built next: [state-2026-12-27.md](state-2026-12-27.md).
+
 ## Areas
 
 One file per area of the reference; the files are listed in the table below once written.
