@@ -124,8 +124,8 @@ eines Verteilers in den Abschnitt seiner Etage); neue Seiten kommen nach der Sei
 Berichtsblock seinen Seiten gibt, stellen ihn in die Struktur. `list_report_tree` listet
 die Blöcke als Baum nach diesen Ebenen (zuerst die Funktionsebenen, `=A1` über `=A1.P2`,
 dann die Orte, in der Reihenfolge der Strukturverwaltung) mit ihren Seiten; feste Seiten
-aus einem anderen Projekt sind als `frozen` markiert, die eines Blocks, den dieses
-Projekt nicht hat, stehen auf der Ebene ihrer eigenen Struktur. `update_report_level`
+sind als `frozen` markiert, die aus einem anderen Projekt und gelöste stehen auf der Ebene
+ihrer eigenen Struktur. `update_report_level`
 erzeugt die Seiten der Blöcke auf einer Ebene und darunter neu (`--function A1`: `=A1`
 und `=A1.P2`, nicht `=A10`; `--location` grenzt sie ein, keins von beiden: das ganze
 Projekt); die anderen Blöcke behalten ihre Seiten, und feste Seiten bleiben, wie sie
@@ -135,6 +135,16 @@ gesperrte oder geschützte Seite verhindert es. Jeder Befehl ist ein Rückgängi
 Der Bereich *Auswertungsblöcke* zeigt denselben Baum, einen Block mit der Zahl seiner
 Seiten und seiner eingefrorenen, und jede Ebene hat Schaltflächen, um ihre Blöcke neu zu
 erzeugen und um sie zu löschen.
+
+**Seiten eines Auswertungsblocks**: Ein Block und seine Seiten sind über eine verborgene ID
+verbunden, daher kann ein Block umbenannt werden und ein anderer seinen alten Namen bekommen,
+ohne dass eine Seite den Block wechselt. *Eine Seite auch ohne Zeilen*
+(`set_report_block empty_page=`) bestimmt, ob ein leeres Ergebnis eine Seite lässt oder keine:
+Ein Block mit einer Seite je Gruppe hat keine, wenn es nicht gewählt ist, ein anderer hat eine,
+wenn es nicht abgeschaltet ist. Eingefrorene Seiten bleiben in jedem Fall, und ein Projekt behält
+seine letzte Seite. *Mindestzeilen einer Gruppe* (`group_rows=`) ist für mehrere Gruppen auf
+einer Seite: Eine Gruppe, die unten auf einer Seite mit weniger Zeilen begänne, beginnt auf der
+nächsten; eine Gruppe, die länger als eine Seite ist, läuft auf den folgenden Seiten weiter.
 
 **Veraltet und eingefroren**: Ein Auswertungsblock merkt sich einen Hash der Auswertung, aus
 der seine Seiten erzeugt wurden. Hat sich die Auswertung seitdem geändert, zeigt der
@@ -155,6 +165,11 @@ Rückgängig-Schritt des Stapels und in der Sprache der Seiten. Ein Block mit ei
 oder geschützten Seite bleibt veraltet und wird genannt. Im Editor kommen die Seiten, sobald
 die Auswertung des Projekts fertig ist; nach einer Änderung oder einem Rückgängig davor bleiben
 die Blöcke veraltet.
+`generate_report_blocks out_of_date=true` erzeugt nur die veralteten Blöcke und nennt die, die
+es auslässt, weil eine ihrer Seiten gesperrt oder geschützt ist; als letzter Schritt eines Stapels
+bringt es die Auswertungen im Rückgängig-Schritt des Stapels auf den neuesten Stand. *Seiten lösen*
+(`detach_report_pages name=`) macht die Seiten eines eingefrorenen Blocks zu eigenständigen
+Seiten, die ihren Inhalt behalten: Der Block hat keine, bis er aufgetaut und erzeugt wird.
 
 ## Formulare
 
