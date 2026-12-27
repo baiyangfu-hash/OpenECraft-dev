@@ -1,6 +1,4 @@
 use super::*;
-use openecraft_core::macro_class::MacroClassExt;
-use openecraft_core::macros::MacroExt;
 use crate::insert_center::Entry;
 use std::collections::BTreeMap;
 pub(crate) use openecraft_panes::app::insert_center_ui::*;
