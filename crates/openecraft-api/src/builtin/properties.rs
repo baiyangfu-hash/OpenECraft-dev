@@ -14,12 +14,24 @@ use openecraft_core::properties::{self, DataType, FormatDef, Group, Object, Obje
 use openecraft_core::schema::path::{self, Comparison, Path};
 use openecraft_core::schema::{self, Schema};
 use openecraft_core::props::{self, Scheme};
+use openecraft_core::property_gallery;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
 
 mod placement;
 
-pub struct Properties;
+/// The property gallery of the enabled plugins of a host, kept current by `Plugins`.
+pub type Gallery = std::sync::Arc<std::sync::RwLock<Vec<property_gallery::Entry>>>;
+
+pub struct Properties {
+    gallery: Gallery,
+}
+
+impl Properties {
+    pub fn new(gallery: Gallery) -> Properties {
+        Properties { gallery }
+    }
+}
 
 impl Plugin for Properties {
     fn info(&self) -> Info {
@@ -27,7 +39,31 @@ impl Plugin for Properties {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_ctx_commands(reg, CTX_COMMANDS)
+        add_ctx_commands(reg, CTX_COMMANDS)?;
+        reg.gallery.extend(property_gallery::builtin());
+        // The entries are read when a command runs: those of other plugins may come later.
+        let entries = |g: &Gallery| g.read().map(|g| g.clone()).unwrap_or_default();
+        let g = self.gallery.clone();
+        reg.command_ctx(
+            "list_property_gallery",
+            tr_const!("Lists the premade properties that ship with the program or come from plugins, each with what it gives at an object: none is part of the project until add_gallery_property adds it"),
+            vec![
+                optional("filter", Kind::Str, tr_const!("Part of the key, name or description")),
+                optional("object", Kind::Str, tr_const!("Object to show them at, e.g. device:-A1 (default: the first of the project that gives a text)")),
+            ],
+            move |c, a| list_gallery(c.project(), a, &entries(&g)),
+        );
+        let g = self.gallery.clone();
+        reg.command_ctx(
+            "add_gallery_property",
+            tr_const!("Adds a premade property to the project as a user defined one, whose format can be changed"),
+            vec![
+                param("entry", Kind::Str, tr_const!("Key of the entry, see list_property_gallery")),
+                optional("key", Kind::Str, tr_const!("Key of the new property (default: user. and the key of the entry)")),
+            ],
+            move |c, a| c.edit(|prj| add_gallery(prj, a, &entries(&g))),
+        );
+        Ok(())
     }
 }
 
@@ -292,10 +328,30 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|prj| set_default_scheme(prj, a)),
     },
     CtxSpec {
+        name: "enter_automatic_function_texts",
+        help: tr_const!("Enters the automatic function text of the functions without a function text of their own as their function text, which then stays when the circuit changes"),
+        params: &[optional("ids", Kind::Ids, tr_const!("Symbol ids (default: every function of the project)"))],
+        run: |c, a| c.edit(|prj| {
+            let changed = properties::enter_automatic_texts(prj, &a.ids("ids"))?;
+            Ok(json!({ "changed": changed }))
+        }),
+    },
+    CtxSpec {
         name: "place_property",
         help: tr_const!("Shows a property as a text beside a symbol, or changes the settings of the text already placed: text, format, text box, alignment box, value and unit and position"),
         params: placement::PARAMS,
         run: |c, a| on_symbol_page(c, a, place_property),
+    },
+    CtxSpec {
+        name: "place_list_property",
+        help: tr_const!("Shows every entry of a list property as texts beside a symbol, one row per entry and one column per part; texts placed already stay where they are"),
+        params: &[
+            param("id", Kind::Int, tr_const!("Symbol id")),
+            param("key", Kind::Str, tr_const!("Key of the list, e.g. user.io")),
+            optional("parts", Kind::Str, tr_const!("Parts of the entries to show, separated by commas (default: all)")),
+            optional("distance", Kind::Num, tr_const!("From one entry to the next in mm (default 5), such as the distance between the connection points")),
+        ],
+        run: |c, a| on_symbol_page(c, a, place_list_property),
     },
     CtxSpec {
         name: "remove_placed_property",
@@ -341,6 +397,8 @@ fn def_json(d: &PropDef) -> Value {
         "indices": d.indices,
         "read_only": d.read_only,
         "format": d.format.text,
+        // The parts every entry of a list has: `key[1].part`.
+        "parts": block_format::lists::list_of(d).map(|l| l.parts.iter().map(|(p, _)| p.clone()).collect::<Vec<_>>()),
         "inherit_from_region": d.inherit_from_region,
         "translate": d.translate,
         "builtin": d.builtin,
@@ -1027,6 +1085,57 @@ fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let sym = &prj.pages[pi].symbols[si];
     let text = props::text(prj, pi, sym, &sym.props[at]);
     Ok(json!({ "id": id, "key": key, "text": text, "placed": sym.props.len(), "settings": settings }))
+}
+
+fn list_gallery(prj: &Project, a: &Args, entries: &[property_gallery::Entry]) -> Result<Value, String> {
+    let at = a.str("object").filter(|o| !o.trim().is_empty()).map(|o| Object::parse(prj, o)).transpose()?;
+    let entries: Vec<Value> = entries
+        .iter()
+        .filter(|e| e.matches(a.str("filter").unwrap_or_default()))
+        .map(|e| {
+            let shown = match &at {
+                Some(o) if o.classes(prj).contains(&e.class) => property_gallery::shown_at(prj, e, o).map(|t| (o.clone(), t)),
+                Some(_) => None,
+                None => property_gallery::preview(prj, e),
+            };
+            json!({
+                "entry": e.key,
+                "name": e.title(),
+                "description": e.description(),
+                "class": e.class.key(),
+                "format": e.format,
+                "preview": shown.map(|(o, text)| json!({ "object": path::reference(prj, &o), "text": text })),
+            })
+        })
+        .collect();
+    Ok(json!({ "count": entries.len(), "entries": entries }))
+}
+
+fn add_gallery(prj: &mut Project, a: &Args, entries: &[property_gallery::Entry]) -> Result<Value, String> {
+    let name = a.req("entry").trim();
+    let e = entries.iter().find(|e| e.key == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The gallery has no property {}", name)))?;
+    let key = property_gallery::add(prj, e, a.str("key"))?;
+    Ok(def_json(properties::def(prj, &key).unwrap()))
+}
+
+fn place_list_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = symbol_id(a)?;
+    let key = a.req("key").trim();
+    let distance = a.num("distance").unwrap_or(5.0);
+    if !(0.1..=1000.0).contains(&distance) {
+        return Err(tr_fmt!("{} is no distance in mm", distance));
+    }
+    let (pi, si) = editable_symbol(prj, id)?;
+    let mut sym = prj.pages[pi].symbols[si].clone();
+    let placed = props::place_list(prj, pi, &mut sym, key, &names_of(a.str("parts").unwrap_or_default()), distance)?;
+    // Changed at a symbol of a scheme: placing the scheme again keeps them.
+    let local = !sym.scheme.is_empty();
+    let before = sym.props.len() - placed;
+    sym.props[before..].iter_mut().for_each(|pp| pp.local = local);
+    let keys: Vec<String> = sym.props[before..].iter().map(|pp| pp.key.clone()).collect();
+    let total = sym.props.len();
+    prj.pages[pi].symbols[si] = sym;
+    Ok(json!({ "id": id, "key": key, "added": keys, "placed": total }))
 }
 
 fn remove_placed_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
