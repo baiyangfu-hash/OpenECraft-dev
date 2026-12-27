@@ -802,7 +802,9 @@ runs only that part (about a minute at 500 pages on an idle machine), `forms` on
   changed. The committed project, `Session::snapshot`, the inputs of the queries and the project a
   declared check or report gets (`Reader::view`) hold the same pages. A walk with `iter_mut` copies every
   shared page it is handed: pick the pages first (`iter_mut().filter(…)`, `.find(…)`,
-  `Project::whole_pages_mut_if`), or use `PageList::update` when only the change itself tells. Derived state is written in one of four places, each
+  `Project::whole_pages_mut_if`), or use `PageList::update` when only the change itself tells. A step shares the
+  pages it left alone again (`PageList::share`: `Ctx::edit` with the project before it, the engine with the working project),
+  and a comparison takes a page both sides share as unchanged without reading it (`stats::Counts::pages_read` counts the others). Derived state is written in one of four places, each
   before the history starts or inside a step: `Project::normalize` and the working copy of a
   project folder run on the project before `History::new` / `History::replace`; the client
   number a project takes when it becomes a working copy later (`Session::work_on_copy`) is

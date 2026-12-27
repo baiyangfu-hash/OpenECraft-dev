@@ -4,12 +4,20 @@
 
 use super::Page;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::ops::{Index, IndexMut, Range, RangeBounds, RangeFrom, RangeInclusive, RangeTo};
 use std::sync::Arc;
 
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct PageList(Vec<Arc<Page>>);
+
+/// Whether `a` and `b` hold the same, a value that is not a number too (`==` never finds such a value equal to itself):
+/// those that are not equal to themselves are compared by their text, which costs nothing for the others.
+#[allow(clippy::eq_op)]
+pub(crate) fn same<T: PartialEq + std::fmt::Debug + ?Sized>(a: &T, b: &T) -> bool {
+    a == b || (a != a && b != b && format!("{a:?}") == format!("{b:?}"))
+}
 
 pub type Iter<'a> = std::iter::Map<std::slice::Iter<'a, Arc<Page>>, fn(&'a Arc<Page>) -> &'a Page>;
 pub type IntoIter = std::iter::Map<std::vec::IntoIter<Arc<Page>>, fn(Arc<Page>) -> Page>;
@@ -74,6 +82,29 @@ impl PageList {
         if let Some(slot) = self.0.iter_mut().find(|pg| pg.id == page.id) {
             *slot = page;
         }
+    }
+
+    /// Shares the pages with `other` that can stand for each other ([`Page::interchangeable`]), of those
+    /// here that `of` names by id: a step leaves the pages it did not change shared, so that the next one
+    /// tells by their address that they did not change. A page both share is not looked at. Gives how many were.
+    pub fn share(&mut self, other: &PageList, of: impl Fn(u64) -> bool) -> usize {
+        let mut read = 0;
+        let mut by_id: Option<HashMap<u64, &Arc<Page>>> = None;
+        for (i, own) in self.0.iter_mut().enumerate() {
+            let at = other.0.get(i);
+            if at.is_some_and(|pg| Arc::ptr_eq(own, pg)) || !of(own.id) {
+                continue;
+            }
+            // The list may have other pages before this one.
+            let found = at.filter(|pg| pg.id == own.id).or_else(|| by_id.get_or_insert_with(|| other.0.iter().map(|pg| (pg.id, pg)).collect()).get(&own.id).copied());
+            if let Some(pg) = found.filter(|pg| !Arc::ptr_eq(own, pg)) {
+                read += 1;
+                if own.interchangeable(pg) {
+                    *own = pg.clone();
+                }
+            }
+        }
+        read
     }
 
     pub fn pop(&mut self) -> Option<Page> {
