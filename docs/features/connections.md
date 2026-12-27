@@ -47,6 +47,12 @@ The card *Places in the drawing* of the Potentials pane (*Connections › Potent
 without a definition: the cross references of its potential symbols and interruption points (a click shows one), its pages, and
 *Track potential*, which tracks it from there. The command `list_potential_places` (optional `name`) gives the same with the wires.
 
+A name can be a **signal** of a potential: `1L1` behind the breaker of `L1`, chosen in *Signal of* of the Potentials pane or with
+`signal_of` of `set_potential`. The signal takes type, voltage, colour, cross-section, wire type and part from its potential where it sets
+none itself. *Track potential* runs through the signals of a potential, *Track signal* stays on one. `list_connections` gives the
+`signal`, report formats read `connection.signal` and `connection.signal_potential`, and the check of the potential definitions reports a
+signal whose potential is not defined.
+
 ## Connection classes
 
 **Connection classes** (*Connections › Connection classes*) give wires that are

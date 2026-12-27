@@ -366,8 +366,16 @@ pub struct Tracked {
     pub wires: Vec<(usize, u64)>,
     /// The connection points reached.
     pub pins: Vec<PinRef>,
-    /// The potential of the connection: its own, else the one passed on to it.
+    /// The potential of the connection: its own, else the one passed on to it; for a signal the
+    /// potential it is one of ([`PotentialDef::signal_of`]).
     pub potential: String,
+    /// The signal of the connection; empty where its name is a potential.
+    pub signal: String,
+}
+
+/// `name` where it is a signal of another potential ([`PotentialDef::signal_of`]), else empty.
+pub fn signal_name<'a>(prj: &Project, name: &'a str) -> &'a str {
+    if prj.potential_root(name) == name { "" } else { name }
 }
 
 /// Whether the net `n` has a potential of its own: a potential symbol on it, or the name of a defined
@@ -378,12 +386,16 @@ fn names_potential(prj: &Project, nl: &Netlist, n: usize) -> bool {
 }
 
 /// Follows the connection of the wire `wire` as far as `extent` says. It does not run into a
-/// net that names another potential: behind a breaker, `1L1` is one of its own.
+/// net that names another potential: behind a breaker, `1L1` is one of its own. The signals of one
+/// potential are the same potential for [`Extent::Potential`].
 pub fn track(prj: &Project, nl: &Netlist, open: &Netlist, wire: u64, extent: Extent) -> Option<Tracked> {
     let (net, &start) = (open.net_of_wire(wire)?, nl.wire_net.get(&wire)?);
     let own = |n: usize| names_potential(prj, nl, n).then(|| nl.nets[n].name.clone());
     let potential = own(start).or_else(|| passed_name(prj, nl, start, |n| names_potential(prj, nl, n)));
-    let mut out = Tracked { potential: potential.clone().unwrap_or_default(), ..Default::default() };
+    let name = potential.clone().unwrap_or_default();
+    let root = prj.potential_root(&name).to_string();
+    let mut out = Tracked { signal: if root == name { String::new() } else { name }, potential: root, ..Default::default() };
+    let same = |a: &str, b: &str| if extent == Extent::Potential { prj.potential_root(a) == prj.potential_root(b) } else { a == b };
     if extent == Extent::Net {
         (out.wires, out.pins) = (net.wires.clone(), net.pins.clone());
     } else {
@@ -399,7 +411,7 @@ pub fn track(prj: &Project, nl: &Netlist, open: &Netlist, wire: u64, extent: Ext
                     continue;
                 }
                 let Some(&m) = potential_partner(prj, s, pin.pin).and_then(|other| nl.pin_net.get(&(s.id, other))) else { continue };
-                if own(m).is_none_or(|name| potential.as_ref().is_none_or(|p| *p == name)) && seen.insert(m) {
+                if own(m).is_none_or(|name| potential.as_ref().is_none_or(|p| same(p, &name))) && seen.insert(m) {
                     todo.push(m);
                 }
             }
@@ -536,8 +548,9 @@ impl WireData {
     /// where it reaches the connection, as colour and cross-section in [`connection_props`].
     pub fn or_defaults(mut self, prj: &Project, potential: &str) -> WireData {
         let def = prj.potential(potential);
+        let def = def.as_deref();
         let default = |of: fn(&PotentialDef) -> &String, project: &String| match def {
-            Some(d) if !of(d).is_empty() => (of(d).clone(), Source::Potential(d.name.clone())),
+            Some(d) if !of(d).is_empty() => (of(d).clone(), given_by(prj, d, of)),
             _ if !project.is_empty() && default_reaches(prj, def) => (project.clone(), Source::Default),
             _ => Default::default(),
         };
@@ -562,6 +575,14 @@ pub fn data_of_wire(prj: &Project, nl: &Netlist, open: &Netlist, wire: u64) -> W
         return data;
     }
     data.or_defaults(prj, &potential_and_passed(prj, nl, net, &mut HashMap::new()).0)
+}
+
+/// Where the value `of` of the definition `d` ([`Project::potential`]) comes from: from the potential where the
+/// signal does not set it itself.
+fn given_by(prj: &Project, d: &PotentialDef, of: fn(&PotentialDef) -> &String) -> Source {
+    let own = prj.potentials.iter().find(|p| p.name == d.name);
+    let from = own.filter(|own| of(own).is_empty()).and_then(|own| prj.potential_of(own));
+    Source::Potential(from.map_or(&d.name, |p| &p.name).clone())
 }
 
 /// Whether the project default counts for a connection whose potential has the definition `def`: without one,
@@ -597,10 +618,11 @@ fn connection_props(prj: &Project, nl: &Netlist, net: &Net, wires: &[&Wire], pas
         class_props(prj, w, &mut props);
     }
     let def = prj.potential(&potential);
+    let def = def.as_deref();
     if props.color.is_empty() {
         if let Some(d) = def.filter(|d| !d.color.is_empty()) {
             props.color = d.color.clone();
-            props.color_source = Source::Potential(d.name.clone());
+            props.color_source = given_by(prj, d, |d| &d.color);
         } else if default_reaches(prj, def) && !prj.wire_defaults.color.is_empty() && !is_protective(prj, &potential) {
             props.color = prj.wire_defaults.color.clone();
             props.color_source = Source::Default;
@@ -609,7 +631,7 @@ fn connection_props(prj: &Project, nl: &Netlist, net: &Net, wires: &[&Wire], pas
     if props.cross_section.is_empty() {
         if let Some(d) = def.filter(|d| !d.cross_section.is_empty()) {
             props.cross_section = d.cross_section.clone();
-            props.cross_section_source = Source::Potential(d.name.clone());
+            props.cross_section_source = given_by(prj, d, |d| &d.cross_section);
         } else if default_reaches(prj, def) && !prj.wire_defaults.cross_section.is_empty() {
             props.cross_section = prj.wire_defaults.cross_section.clone();
             props.cross_section_source = Source::Default;
@@ -785,13 +807,13 @@ enum Level {
 /// The level of the potential `name`; none for a signal and a name without a definition or a
 /// kind of its own.
 fn level(prj: &Project, name: &str) -> Option<Level> {
-    let voltage = prj.potential(name).map_or("", |d| d.voltage.as_str());
-    let volts = parse_voltage(voltage);
+    let voltage = prj.potential(name).map(|d| d.voltage.clone()).unwrap_or_default();
+    let volts = parse_voltage(&voltage);
     let kind = net_kind(prj, name);
     let direct = matches!(kind, PotentialKind::DcPlus | PotentialKind::DcMinus) || (kind == PotentialKind::L && voltage.contains("DC"));
     let below = |t: &str| t.trim_start().strip_prefix(['-', '\u{2212}']).is_some_and(|t| t.trim_start().starts_with(|c: char| c.is_ascii_digit()));
     match kind {
-        _ if direct && (below(name) || below(voltage)) => Some(Level::Minus),
+        _ if direct && (below(name) || below(&voltage)) => Some(Level::Minus),
         PotentialKind::Pe | PotentialKind::N | PotentialKind::DcMinus => Some(Level::Zero),
         _ if direct => Some(Level::Dc(volts)),
         PotentialKind::L => Some(Level::Phase(phase_of(name), volts)),

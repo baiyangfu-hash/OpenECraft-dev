@@ -1266,6 +1266,9 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
     for (name, n) in names.iter().filter(|(_, n)| **n > 1) {
         v.push(openecraft_core::issue!(Severity::Error, None, "Potential {} defined {} times", name, n));
     }
+    for d in prj.potentials.iter().filter(|d| !d.signal_of.is_empty() && prj.potential_of(d).is_none()) {
+        v.push(openecraft_core::issue!(Severity::Warning, None, "{} is a signal of {}, which is no defined potential", d.name, d.signal_of));
+    }
     if !prj.potentials.is_empty() {
         let mut undefined: BTreeMap<String, (usize, u64)> = BTreeMap::new();
         for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
