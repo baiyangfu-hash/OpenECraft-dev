@@ -4058,7 +4058,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista rur / przewodów rurowych
 🔎 Data portal	🔎 Portal danych
 🗄 Parts database	🗄 Baza danych artykułów
-Another program changed library items of the master library during the send: the contents before that are in {}	Inny program zmienił elementy biblioteki głównej podczas wysyłania: wcześniejsza zawartość jest w {}
 {}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: projekt wrócił do swojego stanu ({}) albo historia nie pokazuje, że stan źródła z niego powstał. Zostanie zastąpiony tylko po wybraniu elementu
 Project (stays unless chosen)	Projekt (zostaje, jeśli nie wybrano)
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: historii projektu nie można odczytać w całości, a projekt mógł usunąć element. Zostanie przejęty tylko po wybraniu

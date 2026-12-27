@@ -5176,7 +5176,6 @@ x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Putki- / putkistoluettelo
 🔎 Data portal	🔎 Dataportaali
 🗄 Parts database	🗄 Osatietokanta
-Another program changed library items of the master library during the send: the contents before that are in {}	Toinen ohjelma muutti pääkirjaston kohteita lähetyksen aikana: aiempi sisältö on kohteessa {}
 {}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: projekti palasi tilaansa ({}), tai historia ei osoita, että lähteen tila on tehty siitä. Se korvataan vain, kun valitset kohteen
 Project (stays unless chosen)	Projekti (säilyy, ellei valita)
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: projektin historiaa ei voi lukea kokonaan, ja projekti on voinut poistaa kohteen. Se otetaan vain, kun valitset sen

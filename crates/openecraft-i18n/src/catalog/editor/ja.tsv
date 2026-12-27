@@ -3933,7 +3933,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
-Another program changed library items of the master library during the send: the contents before that are in {}	送信中に別のプログラムがマスターライブラリの項目を変更しました。変更前の内容は {} にあります
 {}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: プロジェクトがその状態 ({}) に戻ったか、ソースの状態がそこから作成されたことを履歴が示していません。項目を選択した場合のみ置き換えられます
 Project (stays unless chosen)	プロジェクト (選択しない限り維持)
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: プロジェクトの履歴をすべて読み取ることができず、プロジェクトがこの項目を削除した可能性があります。選択した場合のみ取り込まれます
