@@ -1803,3 +1803,5 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {}: part {} is discontinued, successor {}	{}: výroba artiklu {} je ukončena, nástupce {}
 {}: the program to run is missing	{}: chybí program ke spuštění
 {}: {} is too large	{}: {} je příliš velké
+Distance to the right in mm	Vzdálenost doprava v mm
+Distance downwards in mm	Vzdálenost dolů v mm

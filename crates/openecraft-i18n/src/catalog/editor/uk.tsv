@@ -3990,3 +3990,25 @@ Machining	Обробка
 Holes and cutouts by machine	Отвори та вирізи верстатом
 Drilling data	Дані свердління
 {}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: немає даних свердління, отвори або вирізи на {} припущені: {}
+Legend numbers	Номери легенди
+Legend number	Номер легенди
+counted	за лічбою
+Start value	Початкове значення
+Row by row	Ряд за рядом
+Column by column	Стовпець за стовпцем
+By device tag	За позначенням пристрою
+Same number for the same part	Однаковий номер для того самого виробу
+Number the legend	Пронумерувати легенду
+Items numbered: {}	Пронумеровано елементів: {}
+Remove the numbers	Вилучити номери
+Placing {} devices in a row	Розміщення {} пристроїв у ряд
+Place {} devices in a row	Розмістити {} пристроїв у ряд
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Розміщує одразу всі пристрої списку, кожен поруч із попереднім. Ctrl+клацання або Shift+клацання у списку вибирає деякі з них.
+Devices placed: {}	Розміщено пристроїв: {}
+Devices placed: {}, no room here for {}	Розміщено пристроїв: {}, тут немає місця для {}
+To the right	Праворуч
+To the left	Ліворуч
+Downwards	Вниз
+Upwards	Вгору
+An enclosure named {} already exists	Шафа з назвою {} уже існує
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	План монтажу – перетягуйте пристрої, рейки та канали, щоб перемістити їх у шафі; подвійне клацання показує властивості

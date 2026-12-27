@@ -35,12 +35,14 @@ mod cross;
 pub(crate) mod faces3d;
 mod gpu3d;
 mod instancing;
+mod legend_ui;
 mod grips_ui;
 mod hand_ui;
 mod text_mode;
 mod menu_write;
 mod nav3d;
 mod new_enclosure;
+mod place_row;
 mod plan;
 mod planes_ui;
 mod routing_ui;
@@ -71,6 +73,8 @@ pub enum Tool {
     Busbar,
     Cutout,
     PlaceDevice(String),
+    /// Several devices in one go, each beside the one before it.
+    PlaceRow(Vec<String>),
     /// Accessory of this part.
     Accessory(String),
     /// 3D macro of this name.
@@ -634,7 +638,7 @@ fn profile_part_combo(ui: &mut egui::Ui, id_source: &str, choices: &[panel::Prof
 }
 
 /// The item and the other members of its group (assembly).
-fn with_group(e: &Enclosure, id: u64) -> Vec<u64> {
+pub(crate) fn with_group(e: &Enclosure, id: u64) -> Vec<u64> {
     let ids=match e.item(id).map(|i| i.group) {
         Some(g) if g != 0 => panel::group_members(e, g),
         _ => vec![id],
@@ -778,6 +782,10 @@ pub struct PanelUi {
     /// View the 3D camera glides to, and the camera as this frame left it.
     cam_goal: Option<(Orbit, Orbit)>,
     device_filter: String,
+    /// How the legend of an enclosure is numbered anew.
+    numbering: panel::legend::Numbering,
+    /// How several devices are placed in one go.
+    row_options: panel::row::RowOptions,
     new_enclosure: Option<new_enclosure::NewEnclosure>,
     /// The search of the last new enclosure dialog, kept for the next one.
     enclosure_filter: Option<parts::EnclosureFilter>,
@@ -1058,6 +1066,8 @@ impl Default for PanelUi {
             cam: None,
             cam_goal: None,
             device_filter: String::new(),
+            numbering: Default::default(),
+            row_options: Default::default(),
             new_enclosure: None,
             enclosure_filter: None,
             fetch_part: None,
@@ -2009,9 +2019,11 @@ impl PanelUi {
         ui.add(egui::TextEdit::singleline(&mut self.device_filter).hint_text(tr("Filter…")));
         let todo = panel::devices_to_place(prj);
         let f = self.device_filter.to_lowercase();
+        let listed: Vec<String> = todo.iter().filter(|d| f.is_empty() || d.tag.to_lowercase().contains(&f)).map(|d| d.tag.clone()).collect();
+        self.place_all_button(ui, &listed);
         egui::ScrollArea::vertical().id_salt("todo").max_height(ui.available_height() * 0.5).auto_shrink([false, true]).show(ui, |ui| {
             for d in todo.iter().filter(|d| f.is_empty() || d.tag.to_lowercase().contains(&f)) {
-                let active = self.tool == Tool::PlaceDevice(d.tag.clone());
+                let active = self.placing(&d.tag);
                 let text = format!("{}   {:.0}×{:.0}×{:.0}", d.tag, d.w, d.h, d.d);
                 let clicked = ui
                     .horizontal(|ui| {
@@ -2027,7 +2039,8 @@ impl PanelUi {
                     })
                     .inner;
                 if clicked {
-                    self.set_tool(Tool::PlaceDevice(d.tag.clone()));
+                    let mods = ui.input(|i| i.modifiers);
+                    self.pick_to_place(&d.tag, &listed, mods);
                     if self.view == View::ThreeD {
                         self.view = View::Front;
                     }
@@ -2328,6 +2341,12 @@ impl PanelUi {
                     }
                     ui.end_row();
                 }
+                if panel::legend::listed(&it) {
+                    ui.label(tr("Legend number"));
+                    ui.add(egui::DragValue::new(&mut it.legend_number).speed(0.1).range(0..=99_999).custom_formatter(|n, _| if n == 0.0 { tr("counted").into() } else { format!("{n:.0}") }))
+                        .on_hover_text(tr("Position number in the panel legend and on the mounting layout pages; 0: counted"));
+                    ui.end_row();
+                }
                 if it.kind != ItemKind::Cutout {
                     ui.label(tr("Fastening"));
                     let resolved = Fastening::resolve(&PanelItem { fastening: Fastening::Auto, ..it.clone() }, part.as_ref());
@@ -2621,6 +2640,7 @@ impl PanelUi {
                 }
             });
         });
+        self.legend_section(ui, prj, ei);
         self.planes_section(ui, prj, ei);
         self.lineup_section(ui, prj, ei);
         self.routing_section(ui, prj, an, ei);
@@ -3388,11 +3408,15 @@ impl PanelUi {
         let placing = if let Tool::PlaceDevice(tag) = &self.tool { Some(tag.clone()) } else { None };
         let profile = self.profile_here();
         // The 3D view gets the full height: its title is drawn over it.
-        let row = self.view != View::ThreeD || placing.is_some() || profile.is_some();
+        let in_row = matches!(self.tool, Tool::PlaceRow(_));
+        let row = self.view != View::ThreeD || placing.is_some() || in_row || profile.is_some();
         if row {
             ui.horizontal(|ui| {
                 if let Some(tag) = &placing {
                     ui.label(RichText::new(tr_fmt!("Placing {}", tag)).strong());
+                }
+                if in_row {
+                    self.row_options_ui(ui);
                 }
                 if let Some((kind, part)) = profile {
                     let choices = panel::profile_choices(kind, db.summaries().iter().chain(&prj.parts));
@@ -4673,7 +4697,9 @@ impl PanelUi {
             if !self.tool_allowed(&self.tool) {
                 self.set_tool(Tool::Select);
             }
-            if r && !self.selection.is_empty() {
+            if r && matches!(self.tool, Tool::PlaceRow(_)) {
+                self.turn_row();
+            } else if r && !self.selection.is_empty() {
                 rotate(&mut prj.write().layout.enclosures[ei], &self.selection);
             }
             if f {
@@ -4807,6 +4833,11 @@ impl PanelUi {
                     // Continue with the next unplaced device.
                     let next = panel::devices_to_place(prj).into_iter().next();
                     self.set_tool(next.map(|d| Tool::PlaceDevice(d.tag)).unwrap_or(Tool::Select));
+                }
+            }
+            Tool::PlaceRow(tags) => {
+                if let (true, Some(q)) = (resp.clicked_by(PointerButton::Primary), plate) {
+                    self.place_row(prj.write(), ei, &tags, q);
                 }
             }
             Tool::RouteByHand if self.control_points_2d(ui, &resp, prj, ei, rect, an) => {}
@@ -5103,6 +5134,13 @@ impl PanelUi {
                 let ghost = panel::device_preview(prj,e,tag,p(q.x-w/2.,q.y-h/2.),self.face);
                 g.rect(p(ghost.x, ghost.y) + m, p(ghost.x + ghost.w, ghost.y + ghost.h) + m, 0.6, Ink::Ghost, false);
                 g.text(ghost.center() + m, tag, (w.min(h) * 0.22).clamp(3.0, 9.0), openecraft_core::symbols::Anchor::Center, render::VAnchor::Middle, Ink::Ghost);
+            }
+            (Tool::PlaceRow(tags), _, Some(q)) => {
+                for ghost in self.row_at(prj, ei, tags, q).items {
+                    let r = ghost.rect();
+                    g.rect(r.min + m, r.max + m, 0.6, Ink::Ghost, false);
+                    g.text(r.center() + m, &ghost.tag, (ghost.w.min(ghost.h) * 0.22).clamp(3.0, 9.0), openecraft_core::symbols::Anchor::Center, render::VAnchor::Middle, Ink::Ghost);
+                }
             }
             (Tool::Paste, _, Some(q)) => {
                 if let Some(clip) = &self.clip {
@@ -5415,7 +5453,7 @@ fn hidden_behind_door(inside: bool, it: &PanelItem) -> bool {
 
 /// The item at `q` on a face, the top layer first: devices, busbars, ducts, rails,
 /// cutouts.
-fn item_at(e: &Enclosure, face: Face, inside: bool, q: P, tol: f32) -> Option<u64> {
+pub(crate) fn item_at(e: &Enclosure, face: Face, inside: bool, q: P, tol: f32) -> Option<u64> {
     let mut items: Vec<&PanelItem> = e.items.iter().filter(|i| i.face == face && !hidden_behind_door(inside, i) && i.rect().expand(tol).contains(q)).collect();
     items.sort_by_key(|i| std::cmp::Reverse(i.kind.layer()));
     items.first().map(|i| i.id)

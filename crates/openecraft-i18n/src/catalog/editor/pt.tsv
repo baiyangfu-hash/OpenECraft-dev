@@ -3991,3 +3991,25 @@ Machining	Usinagem
 Holes and cutouts by machine	Furos e recortes por máquina
 Drilling data	Dados de furação
 {}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: sem dados de furação, furos ou recortes em {} são supostos: {}
+Legend numbers	Números da legenda
+Legend number	Número da legenda
+counted	contado
+Start value	Valor inicial
+Row by row	Linha por linha
+Column by column	Coluna por coluna
+By device tag	Por identificação do aparelho
+Same number for the same part	Mesmo número para o mesmo artigo
+Number the legend	Numerar a legenda
+Items numbered: {}	Itens numerados: {}
+Remove the numbers	Remover os números
+Placing {} devices in a row	Posicionando {} aparelhos em fila
+Place {} devices in a row	Posicionar {} aparelhos em fila
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Posiciona de uma vez todos os aparelhos da lista, cada um ao lado do anterior. Ctrl+clique ou Shift+clique na lista escolhe alguns deles.
+Devices placed: {}	Aparelhos posicionados: {}
+Devices placed: {}, no room here for {}	Aparelhos posicionados: {}, sem espaço aqui para {}
+To the right	Para a direita
+To the left	Para a esquerda
+Downwards	Para baixo
+Upwards	Para cima
+An enclosure named {} already exists	Já existe um armário chamado {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Layout de montagem – arraste aparelhos, trilhos e canaletas para movê-los no armário; clique duplo para as propriedades

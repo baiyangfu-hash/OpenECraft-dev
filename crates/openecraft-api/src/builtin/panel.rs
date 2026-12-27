@@ -115,6 +115,41 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run:place_cabinet_device,
     },
     CtxSpec {
+        name: "place_devices_in_row",
+        help: tr_const!("Places several devices of the schematic in one go, each beside the one before it, on the rail the first one lies on or on the face; places taken by other devices are passed over, devices that find no room are listed (left)"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("tags", Kind::List, tr_const!("Device tags in their order")),
+            optional("face", Kind::Str, FACE),
+            optional("x", Kind::Num, tr_const!("Left edge of the first device on the face in mm")),
+            optional("y", Kind::Num, tr_const!("Top edge of the first device on the face in mm")),
+            optional("direction", Kind::Str, tr_const!("right (default), left, down or up")),
+            optional("distance", Kind::Num, tr_const!("Free space between two devices in mm (0 by default)")),
+        ],
+        run: place_devices_in_row,
+    },
+    CtxSpec {
+        name: "place_mounting_profile",
+        help: tr_const!("Places a mounting rail, a cable duct or a busbar system of a length on a face of an enclosure"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("kind", Kind::Str, tr_const!("rail, duct or busbar")),
+            param("length", Kind::Num, tr_const!("Length in mm")),
+            optional("part", Kind::Str, tr_const!("Part number; the generic part of the kind by default")),
+            optional("x", Kind::Num, tr_const!("Left edge on the face in mm")),
+            optional("y", Kind::Num, tr_const!("Top edge on the face in mm")),
+            optional("vertical", Kind::Bool, tr_const!("It runs down instead of to the right")),
+            optional("face", Kind::Str, FACE),
+        ],
+        run: place_mounting_profile,
+    },
+    CtxSpec {
+        name: "rename_enclosure",
+        help: tr_const!("Gives an enclosure or room another name; its layout pages and the installation plans that name it follow, device tags stay"),
+        params: &[param("enclosure", Kind::Str, ENCLOSURE), param("new_name", Kind::Str, tr_const!("New name"))],
+        run: rename_enclosure,
+    },
+    CtxSpec {
         name: "set_auto_glands",
         help: tr_const!("Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)"),
         params: &[param("on", Kind::Bool, tr_const!("Add cable glands for new cables"))],
@@ -332,6 +367,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("owner_device",Kind::Str,tr_const!("Material owner device tag")),
             optional("bom_excluded",Kind::Bool,tr_const!("Exclude from bill of materials")),
             optional("cover",Kind::Bool,tr_const!("Panel of a field grid: with its plastic cover (false: taken off)")),
+            optional("legend_number",Kind::Int,tr_const!("Position number in the legend; 0: counted")),
         ],
         run: set_panel_item,
     },
@@ -395,6 +431,23 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: constraints::delete,
     },
     CtxSpec {
+        name: "move_panel_items",
+        help: tr_const!("Moves items by a distance on their face with everything mounted on them; a device moved without its rail snaps onto the rail it comes to lie on"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("ids", Kind::Ids, IDS),
+            optional("dx", Kind::Num, tr_const!("Distance to the right in mm")),
+            optional("dy", Kind::Num, tr_const!("Distance downwards in mm")),
+        ],
+        run: move_panel_items,
+    },
+    CtxSpec {
+        name: "remove_panel_items",
+        help: tr_const!("Takes items out of an enclosure; devices go back to the devices to place, what was mounted on a removed item stays where it is"),
+        params: &[param("enclosure", Kind::Str, ENCLOSURE), param("ids", Kind::Ids, IDS)],
+        run: remove_panel_items,
+    },
+    CtxSpec {
         name: "arrange_panel_items",
         help: tr_const!("Aligns items, spaces them evenly, lines devices up on a rail or copies items in a pattern"),
         params: &[
@@ -409,6 +462,19 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("pitch_y", Kind::Num, tr_const!("Vertical pitch of the pattern in mm")),
         ],
         run: arrange_panel_items,
+    },
+    CtxSpec {
+        name: "number_panel_legend",
+        help: tr_const!("Numbers the items of the legend of an enclosure (devices, rails, cable ducts and busbars) anew and stores the numbers: the panel legend and the mounting layout pages show them"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            optional("start", Kind::Int, tr_const!("First number (1 by default)")),
+            optional("step", Kind::Int, tr_const!("Step from one number to the next (1 by default)")),
+            optional("order", Kind::Str, tr_const!("rows (row by row from the top, default), columns (column by column from the left) or tag (by device tag)")),
+            optional("same", Kind::Bool, tr_const!("Items of the same part get the same number")),
+            optional("clear", Kind::Bool, tr_const!("Take the numbers away: the legend counts its items again")),
+        ],
+        run: number_panel_legend,
     },
     CtxSpec {
         name: "copy_panel_items",
@@ -654,6 +720,7 @@ pub(super) fn item_json(prj: &Project, it: &PanelItem) -> Value {
         "handle":it.pair.handle,"receiver":it.pair.receiver,
         "uncovered":it.uncovered,
         "machining":!it.not_machined,
+        "legend_number":it.legend_number,
     })
 }
 
@@ -1084,6 +1151,93 @@ fn place_panel_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn place_devices_in_row(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use panel::row::{place_row, RowDirection, RowOptions};
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let face = face_arg(&prj.layout.enclosures[ei], a, "face")?.unwrap_or_default();
+        if !prj.layout.enclosures[ei].faces().contains(&face) {
+            return Err(tr("Open assemblies support only the mounting face").into());
+        }
+        let mut tags: Vec<String> = Vec::new();
+        for tag in a.value("tags").and_then(Value::as_array).into_iter().flatten() {
+            let tag = tag.as_str().unwrap_or_default().trim();
+            let known = prj.devices.contains_key(tag) || prj.pages.iter().any(|pg| pg.symbols.iter().any(|s| s.tag == tag));
+            if tag.is_empty() || !known {
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown device or part: {}", tag)));
+            }
+            if !tags.iter().any(|t| t == tag) {
+                tags.push(tag.to_string());
+            }
+        }
+        let direction = match a.str("direction").filter(|d| !d.trim().is_empty()) {
+            Some(d) => RowDirection::from_key(d).ok_or_else(|| tr_fmt!("Unknown direction: {}", d))?,
+            None => RowDirection::default(),
+        };
+        let distance = num_in(a, "distance", 0.0, NO_MAX)?.unwrap_or(0.0);
+        let at = p(a.num("x").unwrap_or(0.0), a.num("y").unwrap_or(0.0));
+        let (ids, left) = place_row(prj, ei, &tags, at, face, RowOptions { direction, distance });
+        let e = &prj.layout.enclosures[ei];
+        Ok(json!({ "items": ids.iter().filter_map(|id| e.item(*id)).map(|i| item_json(prj, i)).collect::<Vec<_>>(), "left": left }))
+    })
+}
+
+fn place_mounting_profile(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use panel::ItemKind;
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let face = face_arg(&prj.layout.enclosures[ei], a, "face")?.unwrap_or_default();
+        let (kind, generic) = match a.req("kind").trim() {
+            "rail" => (ItemKind::Rail, panel::RAIL_PART),
+            "duct" => (ItemKind::Duct, panel::DUCT_PART),
+            "busbar" => (ItemKind::Busbar, panel::BUSBAR_PART),
+            other => return Err(tr_fmt!("Unknown kind: {}", other)),
+        };
+        let e = &prj.layout.enclosures[ei];
+        if !e.faces().contains(&face) {
+            return Err(tr("Open assemblies support only the mounting face").into());
+        }
+        if e.is_room() && kind == ItemKind::Busbar {
+            return Err(tr("A busbar system goes into a cabinet, not into a room").into());
+        }
+        let part = a.str("part").map(str::trim).filter(|n| !n.is_empty()).unwrap_or(generic).to_string();
+        let found = panel::part_by_number(prj, &part).map(|p| p.subgroup.clone()).or_else(|| shipped_part(&part).map(|p| p.subgroup.clone()));
+        let subgroup = found.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part: {}", part)))?;
+        // The part of another kind, such as a duct as a rail; one without a subgroup is taken as told.
+        if [ItemKind::Rail, ItemKind::Duct, ItemKind::Busbar].into_iter().any(|k| k != kind && panel::profile_subgroup(k) == Some(subgroup.as_str())) {
+            return Err(tr_fmt!("Part {} is not made for this kind of item", part));
+        }
+        // The part and, for a busbar system, its holder come into the project.
+        let holder = (kind == ItemKind::Busbar).then_some(openecraft_core::production::BUSBAR_HOLDER);
+        for number in std::iter::once(part.as_str()).chain(holder) {
+            if !openecraft_core::parts::catalog().iter().any(|p| p.number == number) {
+                openecraft_core::parts::copy_with_bases(prj, number, &|n| shipped_part(n).cloned());
+            }
+        }
+        let length = num_in(a, "length", 10.0, NO_MAX)?.unwrap_or(10.0);
+        let (x, y) = (a.num("x").unwrap_or(0.0), a.num("y").unwrap_or(0.0));
+        let (across, _) = panel::profile(prj, kind, &part);
+        // A piece shorter than it is wide would lie the other way.
+        if length <= across {
+            return Err(tr_fmt!("The length must be more than the width of the part ({} mm)", panel::mm_text(across)));
+        }
+        let (from, to) = if a.flag("vertical") { (p(x + across / 2.0, y), p(x + across / 2.0, y + length)) } else { (p(x, y + across / 2.0), p(x + length, y + across / 2.0)) };
+        let item = PanelItem { face, ..panel::new_profile(prj, kind, &part, from, to) };
+        prj.layout.enclosures[ei].items.push(item);
+        Ok(item_json(prj, prj.layout.enclosures[ei].items.last().unwrap()))
+    })
+}
+
+fn rename_enclosure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        panel::rename_enclosure(prj, ei, a.req("new_name"))?;
+        let e = &prj.layout.enclosures[ei];
+        let pages: Vec<&str> = prj.pages.iter().filter(|pg| pg.kind.enclosure() == Some(e.id)).map(|pg| pg.name.as_str()).collect();
+        Ok(json!({ "enclosure": e.name, "pages": pages }))
+    })
+}
+
 /// The enclosures a command names: the one of `enclosure`, else every one that is no room.
 fn named_or_all(prj: &Project, a: &Args) -> Result<Vec<usize>, String> {
     match a.str("enclosure") {
@@ -1214,6 +1368,7 @@ fn changed_item(prj: &mut Project, a: &Args, ei: usize) -> Result<Value, String>
     if let Some(excluded)=bool_arg(a,"bom_excluded") {it.bom_excluded=excluded;}
     if let Some(cover)=bool_arg(a,"cover") {it.uncovered = !cover;}
     if let Some(machining)=bool_arg(a,"machining") {it.not_machined=!machining;}
+    if let Some(n)=int_in(a,"legend_number",0,NUMBER_MAX)? {it.legend_number=n as u32;}
     if let Some(parent)=a.int("mounted_on") {
         if parent<0 || !panel::can_mount(e,id,parent as u64) {return Err(tr("Invalid mounting parent").into());}
         it.mounted_on=parent as u64;
@@ -1321,6 +1476,41 @@ fn mount_panel_item(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+/// The items `ids` names, which are all in the enclosure.
+fn known_items(e: &Enclosure, a: &Args) -> Result<Vec<u64>, String> {
+    let ids = a.ids("ids");
+    match ids.iter().find(|id| e.item(**id).is_none()) {
+        Some(id) => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item {}", id))),
+        None => Ok(ids),
+    }
+}
+
+fn move_panel_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let ids = known_items(&prj.layout.enclosures[ei], a)?;
+        let d = p(a.num("dx").unwrap_or(0.0), a.num("dy").unwrap_or(0.0));
+        moving(prj, ei, |prj| {
+            let e = &mut prj.layout.enclosures[ei];
+            let from = e.items.clone();
+            panel::move_items(e, &from, &ids, d);
+            let e = &prj.layout.enclosures[ei];
+            let moved = e.items.iter().filter(|i| from.iter().any(|f| f.id == i.id && f != *i));
+            Ok(json!({ "items": moved.map(|i| item_json(prj, i)).collect::<Vec<_>>() }))
+        })
+    })
+}
+
+fn remove_panel_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let e = &mut prj.layout.enclosures[ei];
+        let ids = known_items(e, a)?;
+        let devices: Vec<String> = e.items.iter().filter(|i| ids.contains(&i.id) && i.kind == panel::ItemKind::Device && !i.tag.is_empty()).map(|i| i.tag.clone()).collect();
+        Ok(json!({ "removed": panel::remove_items(e, &ids), "devices_to_place": devices }))
+    })
+}
+
 fn arrange_panel_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ei = enclosure_index(prj, a.req("enclosure"))?;
@@ -1359,6 +1549,30 @@ fn arranged(prj: &mut Project, a: &Args, ei: usize) -> Result<Value, String> {
     let e = &prj.layout.enclosures[ei];
     let items: Vec<Value> = e.items.iter().filter(|i| ids.contains(&i.id) || created.contains(&i.id)).map(|i| item_json(prj, i)).collect();
     Ok(json!({ "items": items, "created": created }))
+}
+
+/// The largest position number that can be entered.
+const NUMBER_MAX: i64 = 99_999;
+
+fn number_panel_legend(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use panel::legend::{self, NumberOrder, Numbering};
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let number = |name: &str| Ok::<_, String>(int_in(a, name, 1, NUMBER_MAX)?.map_or(1, |n| n as u32));
+        let order = match a.str("order").filter(|o| !o.trim().is_empty()) {
+            Some(o) => NumberOrder::from_key(o).ok_or_else(|| tr_fmt!("Unknown order: {}", o))?,
+            None => NumberOrder::default(),
+        };
+        let how = Numbering { start: number("start")?, step: number("step")?, order, same: a.flag("same") };
+        let e = &mut prj.layout.enclosures[ei];
+        if a.flag("clear") {
+            legend::clear(e);
+        } else {
+            legend::renumber(e, how);
+        }
+        let rows: Vec<Value> = legend::numbered(e).into_iter().map(|(n, i)| json!({ "number": n, "id": i.id, "tag": i.tag, "part": i.part })).collect();
+        Ok(json!({ "enclosure": e.name, "legend": rows }))
+    })
 }
 
 fn copy_panel_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

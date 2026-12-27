@@ -3998,3 +3998,25 @@ Machining	Megmunkálás
 Holes and cutouts by machine	Furatok és kivágások géppel
 Drilling data	Fúrási adatok
 {}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: nincs fúrási adat, a furatok vagy kivágások itt: {} feltételezettek: {}
+Legend numbers	Jelmagyarázat számai
+Legend number	Jelmagyarázat száma
+counted	számolt
+Start value	Kezdőérték
+Row by row	Sorról sorra
+Column by column	Oszlopról oszlopra
+By device tag	Készülékjelölés szerint
+Same number for the same part	Azonos szám az azonos cikkhez
+Number the legend	Jelmagyarázat számozása
+Items numbered: {}	Számozott elemek: {}
+Remove the numbers	Számok eltávolítása
+Placing {} devices in a row	{} készülék elhelyezése sorban
+Place {} devices in a row	{} készülék elhelyezése egy sorban
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Egyszerre helyezi el a lista összes készülékét, mindegyiket az előző mellé. Ctrl+kattintás vagy Shift+kattintás a listában néhányat választ ki.
+Devices placed: {}	Elhelyezett készülékek: {}
+Devices placed: {}, no room here for {}	Elhelyezett készülékek: {}, itt nincs hely ennyinek: {}
+To the right	Jobbra
+To the left	Balra
+Downwards	Lefelé
+Upwards	Felfelé
+An enclosure named {} already exists	Már létezik {} nevű szekrény
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Szerelési terv – a készülékek, sínek és csatornák húzásával mozgathatók a szekrényben; dupla kattintás a tulajdonságokhoz

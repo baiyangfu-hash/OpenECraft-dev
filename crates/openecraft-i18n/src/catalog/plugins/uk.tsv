@@ -1803,3 +1803,5 @@ z of the foot of the rod in the floor plan of the building, mm	z основи с
 {}: part {} is discontinued, successor {}	{}: виріб {} знято з виробництва, наступник {}
 {}: the program to run is missing	{}: відсутня програма для запуску
 {}: {} is too large	{}: {} завелике
+Distance to the right in mm	Відстань праворуч у мм
+Distance downwards in mm	Відстань униз у мм

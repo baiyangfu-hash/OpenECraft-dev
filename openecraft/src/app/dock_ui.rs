@@ -1022,6 +1022,9 @@ impl App {
         } else if out.open_properties && !(out.double_clicked && self.double_click_shows_layout(&ctx)) {
             self.open_properties(&ctx);
         }
+        if let Some(items) = out.layout_items {
+            self.picked_on_mounting_page(items);
+        }
         if let Some(url) = out.open_url {
             ctx.open_url(egui::OpenUrl::new_tab(url));
         }
@@ -1176,6 +1179,16 @@ impl App {
     /// Right click on the page: the commands for the selection or the page.
     /// On a page that cannot be edited only the entries that change nothing are shown.
     fn page_context_menu(&mut self, ui: &mut egui::Ui) {
+        if self.mounted_picked() {
+            for c in [Cmd::Rotate, Cmd::Delete, Cmd::DeleteCompletely] {
+                self.cmd_button(ui, c);
+            }
+            ui.separator();
+            for c in [Cmd::ShowInLayout, Cmd::ShowIn3d, Cmd::ShowInSchematic] {
+                self.cmd_button(ui, c);
+            }
+            return;
+        }
         let has_sel = !self.editor.selection.is_empty();
         let editable = self.page_editable();
         let shown = |c: Cmd| editable || !crate::commands::changes_page(c);

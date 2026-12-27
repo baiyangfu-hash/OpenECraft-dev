@@ -3991,3 +3991,25 @@ Machining	Obrábění
 Holes and cutouts by machine	Otvory a výřezy strojem
 Drilling data	Data vrtání
 {}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: žádná data vrtání, otvory nebo výřezy na {} jsou předpokládané: {}
+Legend numbers	Čísla legendy
+Legend number	Číslo legendy
+counted	počítáno
+Start value	Počáteční hodnota
+Row by row	Řada po řadě
+Column by column	Sloupec po sloupci
+By device tag	Podle označení přístroje
+Same number for the same part	Stejné číslo pro stejný artikl
+Number the legend	Číslovat legendu
+Items numbered: {}	Očíslované prvky: {}
+Remove the numbers	Odebrat čísla
+Placing {} devices in a row	Umísťování {} přístrojů v řadě
+Place {} devices in a row	Umístit {} přístrojů v řadě
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Umístí najednou všechny přístroje v seznamu, každý vedle předchozího. Ctrl+klik nebo Shift+klik v seznamu vybere některé z nich.
+Devices placed: {}	Umístěné přístroje: {}
+Devices placed: {}, no room here for {}	Umístěné přístroje: {}, není zde místo pro {}
+To the right	Doprava
+To the left	Doleva
+Downwards	Dolů
+Upwards	Nahoru
+An enclosure named {} already exists	Skříň s názvem {} již existuje
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montážní plán – tažením přístrojů, lišt a kanálů je přesunete ve skříni; dvojklik zobrazí vlastnosti
