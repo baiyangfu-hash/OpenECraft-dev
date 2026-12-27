@@ -1039,6 +1039,7 @@ Window	Ablak
 Wire	Vezeték
 Wire colour code {} is used {} times (wires, potentials, wire default)	A(z) {} érszínkód {} alkalommal használt (vezetékek, potenciálok, alapértelmezés)
 Wire colours	Érszínek
+Wire list	Vezetéklista
 Wire number	Vezetékszám
 Wire numbering	Vezetékszámozás
 Wired	Bekötve

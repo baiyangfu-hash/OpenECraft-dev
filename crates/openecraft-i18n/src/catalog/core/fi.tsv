@@ -513,6 +513,7 @@ Conduit	Asennusputki
 Connected	Käytössä
 Connection definition point on page {} is not on a wire	Yhteyden määrityspiste sivulla {} ei ole johdolla
 Connection list	Yhteysluettelo
+Connection path	Yhteysreitti
 Connection plan	Kytkentäsuunnitelma
 Connection point descriptions	Liitäntäpisteiden kuvaukset
 Connection point {} ({}) lost its line in a move	Liitäntäpiste {} ({}) menetti viivansa siirrossa
@@ -522,6 +523,7 @@ Connection point {} lies on another one.	Liitäntäpiste {} on toisen päällä.
 Connection scope	Yhteysalue
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Sivun {} liitossymboli johdottaa liitoksensa silmukaksi: liitoksen symbolit antavat sille enemmän johtimia kuin sen laitteet tarvitsevat
 Connection symbols	Liitossymbolit
+Connection tracking	Yhteyksien seuranta
 Connection type	Liitäntätyyppi
 Connection {}	Yhteys {}
 Connection {} has contradicting connection definition points	Yhteydellä {} on ristiriitaisia yhteyden määrityspisteitä
@@ -2608,6 +2610,7 @@ Station {}: bus system {} does not exist	Asema {}: väyläjärjestelmää {} ei 
 Station {}: its bus system was deleted	Asema {}: sen väyläjärjestelmä on poistettu
 Steam	Höyry
 Steel, hot-dip galvanised	Kuumasinkitty teräs
+Step no.	Vaihe nro
 Stock	Varasto
 Stock length (mm)	Varastopituus (mm)
 Stop category	Pysäytysluokka

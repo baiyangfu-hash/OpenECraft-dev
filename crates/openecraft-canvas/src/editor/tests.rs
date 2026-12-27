@@ -391,6 +391,40 @@ fn macro_insertion_waits_for_the_click() {
 }
 
 #[test]
+fn a_macro_is_placed_until_esc_or_a_right_click_and_the_hint_names_its_variant() {
+    let mut prj = demo_project();
+    let coil: BTreeSet<u64> = prj.pages[1].symbols.iter().filter(|s| s.tag == "-K1").map(|s| s.id).collect();
+    let mut m = openecraft_core::macros::capture(&prj, 1, Some(&coil), "Starter").unwrap();
+    let clip = m.clip.clone();
+    m.set_variant("B", String::new(), clip, String::new());
+    let boxes = prj.pages[1].macro_boxes.len();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    frame(&mut ed, &ctx, &mut prj, 1, vec![]);
+    ed.start_macro(&prj, 1, m.clone(), "", Default::default()).unwrap();
+    click(&mut ed, &ctx, &mut prj, 1, p(60.0, 60.0));
+    // Turning and deleting are for what is selected, not for the macro just placed.
+    let before = prj.clone();
+    frame(&mut ed, &ctx, &mut prj, 1, vec![key(Key::R), key(Key::Delete)]);
+    assert_eq!(prj, before);
+    // The window takes Tab before egui moves the focus with it (`App::raw_input_hook`).
+    ed.next_variant(&prj, 1);
+    assert!(ed.hint().contains("(variant B)"), "{}", ed.hint());
+    click(&mut ed, &ctx, &mut prj, 1, p(120.0, 60.0));
+    let placed: Vec<&str> = prj.pages[1].macro_boxes[boxes..].iter().map(|b| b.variant.as_str()).collect();
+    assert_eq!(placed, ["", "B"]);
+    frame(&mut ed, &ctx, &mut prj, 1, vec![key(Key::Escape)]);
+    assert!(ed.tool == Tool::Select && ed.insert.is_none());
+    assert_eq!(ed.selection.len(), coil.len(), "the macro placed last is selected");
+    ed.start_macro(&prj, 1, m, "", Default::default()).unwrap();
+    let at = ed.w2s(SCREEN, p(60.0, 120.0));
+    frame(&mut ed, &ctx, &mut prj, 1, vec![Event::PointerMoved(at), secondary_button(at, true, Modifiers::default())]);
+    frame(&mut ed, &ctx, &mut prj, 1, vec![secondary_button(at, false, Modifiers::default())]);
+    assert_eq!(ed.tool, Tool::Select);
+    assert_eq!(prj.pages[1].macro_boxes.len(), boxes + 2);
+}
+
+#[test]
 fn released_pages_are_not_edited() {
     let mut prj = demo_project();
     let page = 1;
