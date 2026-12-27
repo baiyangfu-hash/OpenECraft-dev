@@ -307,6 +307,10 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   `comparison_scheme`, keyed by their names, taken out of the index (`comparison_schemes`). No earlier version knew
   them: the first save or commit of an older folder only raises its layout, and the mark of the index stays
   `"library": 2`. Older builds refuse a folder of layout 30 by its layout and an archive of it by the archive version 21.
+- Symbols of the other standards (folder layout 30, plan 3.6 PR 8): files `library/<standard>/symbol/<stem>.json`. A build
+  before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
+  the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
+  save or commit of an older folder only raises its layout.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own
@@ -1122,8 +1126,8 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   it at, a new key of 32 bytes, its program and process into `.session/<n>.json` (`SessionFile::address`, `key`,
   `app`, `pid`), and a thread renews the heartbeat, in the time of the share (`lease::share_now`), while it runs (`share::Hosting`), also when nobody edits. The
   next finds the address there and joins it with the requests of one computer (`Request`, `Answer`), sealed
-  (`share::wire`: both sides prove the key with a keyed BLAKE3 hash of two random numbers, then every message is
-  encrypted with a key stream of BLAKE3 and carries a keyed hash; the key never crosses the network). The host
+  (`share::wire`: a handshake of the Noise Protocol Framework, `Noise_XXpsk0_25519_ChaChaPoly_BLAKE2s`, with the key as
+  the pre-shared key, which never crosses the network; [collaboration.md](collaboration.md#security-of-the-connections)). The host
   flushes every transaction to the share before it publishes it to a guest or confirms it, and checks the lease
   before it applies a guest's transaction and after the flush (`Host::confirm`, `share::confirmed`, which the
   session's `apply_for_client` uses): a check that fails, also for a moment (the share), answers nothing, so the
