@@ -34,14 +34,14 @@ fn selections_of_several_pages_are_one_table_without_doubles() {
 #[test]
 fn a_column_is_filled_in_one_undo_step_and_only_where_the_property_is() {
     let (mut session, plugins, mut st) = collected(&["-K1", "-Q1"]);
-    st.refresh(&session.prj);
+    st.refresh(&session);
     let key = "device.description";
     let c = st.columns.iter().position(|k| k == key).unwrap();
     let (_, objects, _, cells) = st.made.clone().unwrap();
     assert!(cells.iter().any(|r| r[c].is_none()) && cells.iter().any(|r| r[c].is_some()), "functions have no device description");
     let first = objects.iter().zip(&cells).find(|(_, r)| r[c].is_some()).unwrap().0 .1.clone();
     set_cells(&mut session, &plugins, &[first], key, "Spare").unwrap();
-    st.refresh(&session.prj);
+    st.refresh(&session);
     let (_, objects, _, cells) = st.made.clone().unwrap();
     let (value, to) = filling(&objects, &cells, c).expect("the other device differs");
     assert_eq!((value.as_str(), to.len()), ("Spare", 1));
@@ -49,7 +49,7 @@ fn a_column_is_filled_in_one_undo_step_and_only_where_the_property_is() {
     set_cells(&mut session, &plugins, &to, key, &value).unwrap();
     assert_eq!(session.history.rev, rev + 1);
     assert_eq!((session.prj.devices["-K1"].description.as_str(), session.prj.devices["-Q1"].description.as_str()), ("Spare", "Spare"));
-    st.refresh(&session.prj);
+    st.refresh(&session);
     let (_, objects, _, cells) = st.made.clone().unwrap();
     assert_eq!(filling(&objects, &cells, c), None, "nothing is left to fill");
     session.undo();

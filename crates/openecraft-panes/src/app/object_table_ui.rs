@@ -86,8 +86,9 @@ impl ObjectTableUi {
     }
 
     /// Makes the table anew when the project, the rows or the columns changed; objects that are gone leave it.
-    fn refresh(&mut self, prj: &Project) {
-        let now = prj.generation();
+    fn refresh(&mut self, session: &Session) {
+        let prj: &Project = &session.prj;
+        let now = session.prj.generation();
         let same = |m: &Made| m.0 == now && m.1.len() == self.rows.len() && m.1.iter().zip(&self.rows).all(|(a, b)| a.0 == *b) && m.2 == self.columns;
         if self.made.as_ref().is_some_and(same) {
             return;
@@ -133,7 +134,7 @@ pub fn object_table_pane(session: &mut Session, plugins: &Plugins, st: &mut Obje
             }
         });
     });
-    st.refresh(&session.prj);
+    st.refresh(session);
     let Some((_, objects, columns, cells)) = &st.made else { return None };
     if objects.is_empty() {
         ui.weak(tr("Select functions or wires on a page and add them; then go to the next page and add more."));
