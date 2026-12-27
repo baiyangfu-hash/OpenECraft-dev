@@ -503,7 +503,9 @@ Unterseiten (`3.a`; *Start › Neue Seite › Neue
 Unterseite* fügt `3.1`, `3.2`, … nach der aktuellen Seite ein). Wie Unterseiten heißen, ist eine Einstellung des Projekts
 (*Strukturkennzeichenverwaltung › Unterseiten*, `set_subpages`): Kleinbuchstaben (`3.a`), Großbuchstaben (`3.A`), Zahlen (`3.1`) oder keine
 Unterseiten; ohne Wahl sind es Zahlen, und Buchstaben, sobald es Abschnitte gibt. Eine Änderung benennt die vorhandenen Unterseiten um, ihre
-Reihenfolge und die Verweise auf sie bleiben; sie wird abgelehnt, solange zwei Seiten einen Namen bekämen. Seitenabschnitte
+Reihenfolge und die Verweise auf sie bleiben; sie wird abgelehnt, solange zwei Seiten einen Namen bekämen. *Mindestlänge der Seitennamen* daneben (`set_page_name_length`) gibt
+Seitennamen mit führenden Nullen aus: Mit 3 Zeichen heißt Seite `7` in Auswertungen, Querverweisen und Schriftfeldern `007`, `3.a` bleibt, und die
+Seite behält ihren Namen `7`. Seitenabschnitte
 enthalten Seiten
 und Unterabschnitte wie Verzeichnisse (*Start › Neuer Abschnitt*, Seiten im Navigator
 *Seiten* darauf ziehen); die Seitennamen tragen die Abschnittsnummern (`2.3.1`), folgen,

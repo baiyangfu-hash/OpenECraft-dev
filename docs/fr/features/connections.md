@@ -475,7 +475,9 @@ recommençant par structure et en gardant les sous-pages (`3.a` ; *Accueil › N
 › Nouvelle sous-page* insère `3.1`, `3.2`, … après la page courante). La forme du nom des sous-pages est un réglage du projet
 (*Gestion des identificateurs de structure › Sous-pages*, `set_subpages`) : minuscules (`3.a`), majuscules (`3.A`), nombres (`3.1`) ou aucune
 sous-page ; sans choix ce sont des nombres, et des lettres dès qu'il y a des sections. Un changement renomme les sous-pages existantes, leur
-ordre et les renvois vers elles restent ; il est refusé tant que deux pages auraient le même nom. Les sections de
+ordre et les renvois vers elles restent ; il est refusé tant que deux pages auraient le même nom. *Longueur minimale des noms de page*, à côté (`set_page_name_length`),
+écrit les noms de page avec des zéros devant : avec 3 caractères, la page `7` se lit `007` dans les rapports, les renvois et les cartouches, `3.a` reste, et la
+page garde son nom `7`. Les sections de
 pages contiennent des pages et des sous-sections comme des répertoires (*Accueil ›
 Nouvelle section*, faites glisser des pages dessus dans le navigateur *Pages*) ; les noms
 des pages portent les numéros de section (`2.3.1`), suivent quand une section est

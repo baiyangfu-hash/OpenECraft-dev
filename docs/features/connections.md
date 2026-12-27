@@ -436,7 +436,9 @@ with start and step, restarting per structure and keeping sub-pages (`3.a`; *Hom
 sub-page* inserts `3.1`, `3.2`, … after the current page). How sub-pages are named is a setting of the project
 (*Structure management › Sub-pages*, `set_subpages`): lower-case letters (`3.a`), upper-case letters (`3.A`), numbers (`3.1`) or no
 sub-pages; without a choice they are numbers, and letters once there are sections. A change renames the sub-pages there are, their order and
-the references to them stay; it is refused while two pages would get one name. Page sections hold pages
+the references to them stay; it is refused while two pages would get one name. *Minimum length of page names* beside it (`set_page_name_length`)
+prints page names with zeros in front: with 3 characters page `7` reads `007` in reports, cross references and title blocks, `3.a` stays, and the page keeps
+its name `7`. Page sections hold pages
 and subsections like directories (*Home › New section*, drag pages onto them in the
 *Pages* navigator); the page names carry the section numbers (`2.3.1`), follow when a
 section is renumbered or moved, and renumbering counts per section. *Section properties* sets what stands between the section and the page number in the names of all sections: `.` (`C.1`, the default), nothing (`C1`) or another character (`C-1`); a page moved to another section keeps its number (`C3` becomes `D3`; `set_section_separator`). The wire

@@ -2688,6 +2688,8 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "page.name" => pg.name.clone(),
                 "page.description" => pg.description.clone(),
                 "page.full_name" => format!("{}/{}", prj.page_designation(pg), pg.name),
+                "page.printed_name" => prj.printed_page_name(page_i, &pg.name),
+                "page.counter" => (page_i + 1).to_string(),
                 "page.designation" => prj.page_designation(pg),
                 "page.document" => pg.designation.get("document").cloned().unwrap_or_default(),
                 "page.document.description" => prj.structures.code_description("document", pg.designation.get("document").map_or("", String::as_str)).to_string(),

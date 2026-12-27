@@ -119,6 +119,8 @@ pub enum Step {
     PageNumbers(PageNumbers),
     /// How sub-pages are named; those there are are renamed.
     Subpages(SubpageStyle),
+    /// The characters page names are printed with at least.
+    PageNameLength(u8),
     /// A new work area with a free name.
     AddWorkArea,
     /// Deletes the work area of the row and the name.
@@ -254,6 +256,7 @@ pub fn structure_step(session: &mut Session, plugins: &Plugins, step: Step) -> R
             let answer = plugins_ui::run_named(session, plugins, "set_subpages", json!({ "style": style.key() }))?;
             Ok(answer["renamed"].as_u64().filter(|n| *n > 0).map(|n| tr_fmt!("{} pages renamed", n)))
         }
+        Step::PageNameLength(length) => plugins_ui::run_named(session, plugins, "set_page_name_length", json!({ "length": length })).map(|_| None),
         Step::AddWorkArea => {
             let s = &session.prj.structures;
             let name = (1..).map(|n| tr_fmt!("Work area {}", n)).find(|n| s.work_area(n).is_none()).unwrap_or_default();
@@ -484,6 +487,24 @@ pub fn page_tree_settings(ui: &mut egui::Ui, structures: &Structures, subpages: 
             .on_hover_text(tr("The sub-pages there are are renamed; their order and the references to them stay"));
         if style != subpages {
             *action = Some(Action::Edit(Step::Subpages(style)));
+        }
+        ui.label(tr("Minimum length of page names"));
+        let text = |n: u8| if n == 0 { tr("as they are").to_string() } else { format!("{n} ({:0>1$})", 7, usize::from(n)) };
+        let mut length = structures.page_name_length;
+        egui::ComboBox::from_id_salt("page_name_length")
+            .selected_text(text(length))
+            .show_ui(ui, |ui| {
+                for n in 0..=9 {
+                    // One character is what every name has.
+                    if n != 1 {
+                        ui.selectable_value(&mut length, n, text(n));
+                    }
+                }
+            })
+            .response
+            .on_hover_text(tr("Reports, cross references and title blocks print page names with zeros in front up to this number of characters, the sub-page included; the pages keep their names"));
+        if length != structures.page_name_length {
+            *action = Some(Action::Edit(Step::PageNameLength(length)));
         }
     });
 }

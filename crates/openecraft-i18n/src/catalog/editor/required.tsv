@@ -2640,6 +2640,7 @@ Millimetres of the drawing per millimetre of the page	Millimeter der Zeichnung j
 Min. bend radius	Min. Biegeradius	Rayon de courbure min.	Radio de curvatura mín.
 Minimize	Minimieren	Réduire	Minimizar
 Minimize the ribbon	Menüband minimieren	Réduire le ruban	Minimizar la cinta de opciones
+Minimum length of page names	Mindestlänge der Seitennamen	Longueur minimale des noms de page	Longitud mínima de los nombres de página
 Mirror	Spiegeln	Miroir	Reflejar
 Mirror (selection or symbol being placed)	Spiegeln (Auswahl oder zu platzierendes Symbol)	Miroir (sélection ou symbole en cours de placement)	Reflejar (selección o símbolo que se coloca)
 Mixed	Gemischt	Mixte	Mixto
@@ -3956,6 +3957,7 @@ Report name (page heading)	Name der Auswertung (Seitenüberschrift)	Nom du rappo
 Report page	Berichtsseite	Page de rapport	Página de informe
 Report table	Auswertungstabelle	Tableau de rapport	Tabla de informe
 Report with all harness wires	Bericht mit allen Kabelbaum-Leitungen	Rapport avec tous les fils du faisceau	Informe con todos los hilos del mazo
+Reports, cross references and title blocks print page names with zeros in front up to this number of characters, the sub-page included; the pages keep their names	Auswertungen, Querverweise und Schriftfelder geben Seitennamen mit führenden Nullen bis zu dieser Zahl von Zeichen aus, die Unterseite eingeschlossen; die Seiten behalten ihre Namen	Les rapports, les renvois et les cartouches écrivent les noms de page avec des zéros devant jusqu'à ce nombre de caractères, sous-page comprise ; les pages gardent leurs noms	Los informes, las referencias cruzadas y los cajetines escriben los nombres de página con ceros delante hasta este número de caracteres, subpágina incluida; las páginas conservan sus nombres
 Representation	Darstellung	Représentation	Representación
 Representation {} added to macro {}	Darstellungsart {} zum Makro {} hinzugefügt	Type de représentation {} ajouté à la macro {}	Tipo de representación {} añadido a la macro {}
 Representation {} of macro {} replaced	Darstellungsart {} des Makros {} ersetzt	Type de représentation {} de la macro {} remplacé	Tipo de representación {} de la macro {} reemplazado
@@ -5772,6 +5774,7 @@ always last	immer zuletzt	toujours en dernier	siempre la última
 and {} more	und {} weitere	et {} de plus	y {} más
 and {} more objects	und {} weitere Objekte	et {} autres objets	y {} objetos más
 any	beliebig	quelconque	cualquiera
+as they are	wie sie sind	tels quels	tal como son
 automatic, or e.g. {report} {from} – {to}	automatisch oder z. B. {report} {from} – {to}	automatique, ou p. ex. {report} {from} – {to}	automático, o p. ej. {report} {from} – {to}
 both ends	beide Enden	les deux extrémités	ambos extremos
 built-in	eingebaut	intégrée	integrada
