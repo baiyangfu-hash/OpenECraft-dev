@@ -43,6 +43,20 @@ fn the_text_entered_wins_over_the_format_and_comes_back_when_it_is_cleared() {
 }
 
 #[test]
+fn a_text_is_not_entered_on_a_released_page() {
+    let mut prj = station();
+    let Object::Function(id) = point(&prj, "I0.0") else { unreachable!() };
+    set(&mut prj, &Object::Function(id), "function.function_text", "").unwrap();
+    set_project_default(&mut prj, AUTOMATIC_TEXT_FORMAT, "\"Point \" & plc.address").unwrap();
+    let page = prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.id == id)).unwrap();
+    prj.pages[page].locked = true;
+    assert!(properties::enter_automatic_texts(&mut prj, &[id]).is_err(), "asked for by its id");
+    assert!(!properties::enter_automatic_texts(&mut prj, &[]).unwrap().contains(&id), "all: those that can be changed");
+    prj.pages[page].locked = false;
+    assert_eq!(properties::enter_automatic_texts(&mut prj, &[id]).unwrap(), [id]);
+}
+
+#[test]
 fn a_text_that_is_no_format_is_refused_and_one_that_reads_itself_says_so() {
     let mut prj = station();
     let i0 = point(&prj, "I0.0");

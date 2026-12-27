@@ -984,7 +984,7 @@ impl Project {
             pg.values.retain(|k, _| !gone(k));
             pg.symbols.iter_mut().for_each(|s| s.values.retain(|k, _| !gone(k)));
         });
-        self.devices.values_mut().for_each(|d| d.values.retain(|k, _| !gone(k)));
+        self.devices.update(|_, d| d.values.retain(|k, _| !gone(k)));
         self.cables.iter_mut().for_each(|c| c.values.retain(|k, _| !gone(k)));
         moved
     }
@@ -1146,7 +1146,7 @@ pub fn remove_disallowed_values(prj: &mut Project) -> usize {
         prj.whole_pages_mut().for_each(|pg| pg.values.edit(purge));
         prj.each_symbol_mut(&mut |s| s.values.edit(purge));
         prj.whole_pages_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| purge(&mut r.values));
-        prj.devices.values_mut().for_each(|d| purge(&mut d.values));
+        prj.devices.update(|_, d| purge(&mut d.values));
         prj.cables.iter_mut().for_each(|c| purge(&mut c.values));
     }
     found.iter().map(|(.., n)| n).sum()
@@ -1174,7 +1174,7 @@ pub fn undefine(prj: &mut Project, key: &str) -> Result<usize, String> {
     purge(&mut prj.property_db.project_defaults);
     prj.whole_pages_mut().for_each(|pg| pg.values.edit(&mut purge));
     prj.each_symbol_mut(&mut |s| s.values.edit(&mut purge));
-    prj.devices.values_mut().for_each(|d| purge(&mut d.values));
+    prj.devices.update(|_, d| purge(&mut d.values));
     prj.cables.iter_mut().for_each(|c| purge(&mut c.values));
     prj.each_symbol_mut(&mut |s| s.props.retain(|pp| split_key(&pp.key).0 != key));
     Ok(n + hidden)
@@ -2357,8 +2357,14 @@ pub fn undefined_values(prj: &Project, obj: &Object) -> Vec<(String, String)> {
 }
 
 /// Enters the automatic function text of the functions `ids` (all of the project without any) that have none of their
-/// own as their function text, where it can be computed and their page can be changed. Returns those changed.
+/// own as their function text, where it can be computed and their page can be changed. Returns those changed. One of
+/// `ids` without a text on a released page is refused.
 pub fn enter_automatic_texts(prj: &mut Project, ids: &[u64]) -> Result<Vec<u64>, String> {
+    let asked = |s: &SymbolInst| ids.contains(&s.id) && prj.function_of(s).function_text.trim().is_empty();
+    let released: Vec<u64> = prj.pages.iter().filter(|pg| pg.locked && pg.symbols.iter().any(asked)).map(|pg| pg.id).collect();
+    if !released.is_empty() {
+        return Err(crate::model::released::Refusal::of(prj, released).refuse());
+    }
     let texts: Vec<(u64, String)> = {
         let _kept = keep_device_symbols(prj);
         let functions = prj.pages.iter().filter(|pg| pg.is_editable()).flat_map(|pg| pg.symbols.iter()).filter(|s| !s.is_placement() && prj.function_of(s).function_text.trim().is_empty() && (ids.is_empty() || ids.contains(&s.id)));
