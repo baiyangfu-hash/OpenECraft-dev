@@ -256,6 +256,9 @@ pub struct App {
     shutdown: Option<crate::shutdown::Shutdown>,
     /// Page (id) whose deletion waits for the confirmation, with its items counted when the command ran.
     confirm_delete_page: Option<(u64, usize)>,
+    /// A file read into a table, waiting for the answer whether the cells working sections keep are left out: the table, the
+    /// file and what is told.
+    import_kept: Option<(openecraft_core::tables::TableKind, Vec<u8>, String)>,
     /// The window Project maintenance, when open.
     maintenance: Option<maintenance_ui::Maintenance>,
     /// The index of a split project picked in the browser: its folder is asked for.
@@ -756,6 +759,7 @@ impl App {
             closed,
             shutdown: None,
             confirm_delete_page: None,
+            import_kept: None,
             maintenance: None,
             pick_folder: None,
             web_target: None,
