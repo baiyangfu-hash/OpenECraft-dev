@@ -122,7 +122,6 @@ Ampere	Ampere
 Ampere-hour meter	Contatore di amperora
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Un ID del client {}, che non ha un file {} ({} ID di questo client nei file)
 An address expected instead of {}	È atteso un indirizzo al posto di {}
-An enclosure named {} already exists	Esiste già un armadio di nome {}
 An enclosure or panel item shows a tag other than the name of its device	Un armadio o elemento del layout mostra una sigla diversa dal nome del suo dispositivo
 An escape route has at least two points	Una via di fuga ha almeno due punti
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Una via di fuga è larga da {} a {} mm; una più larga è un'area antipanico o più vie
@@ -2913,6 +2912,7 @@ yellow	giallo
 {} single part assignments converted to part lists	{} assegnazioni di singoli articoli convertite in elenchi di articoli
 {} stands outside the plot boundary	{} si trova fuori dal confine del lotto
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} simboli o impostazioni predefinite di simboli indicano una disposizione delle proprietà che non è più in nessuna norma del progetto: assegnane un'altra o ripristina il suo file
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} simboli mostrano testi diversi da quelli collocati dalla loro disposizione delle proprietà {}: posizionala di nuovo su tutti i simboli che la utilizzano; i testi modificati su un simbolo restano
 {} symbols, {} wires, {} texts / graphics	{} simboli, {} conduttori, {} testi / grafiche
 {} takes a colour written #rrggbb, not {}	{} accetta un colore scritto #rrggbb, non {}
 {} takes a number	{} accetta un numero

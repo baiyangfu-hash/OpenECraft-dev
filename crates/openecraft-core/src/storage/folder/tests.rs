@@ -282,8 +282,13 @@ fn a_save_stopped_by_a_crash_is_finished_or_never_happened() {
     assert!(!dir.join(JOURNAL).exists() && list(&fsys::Native, &index).unwrap().1.is_empty());
     assert!(!dir.join(format!("pages/{}.json", removed.id)).exists());
     assert!(read(&index).unwrap() == wanted);
-    // A journal that cannot be read is dropped.
-    std::fs::write(dir.join(JOURNAL), "{").unwrap();
+    // A journal that cannot be read tells nothing of the files: refused until the user decides.
+    for damaged in ["{", "", "\0\0\0\0"] {
+        std::fs::write(dir.join(JOURNAL), damaged).unwrap();
+        assert!(open(&index).err().unwrap().contains(JOURNAL), "{damaged:?}");
+        assert!(save(&index, &old).unwrap_err().contains(JOURNAL) && dir.join(JOURNAL).exists());
+    }
+    std::fs::remove_file(dir.join(JOURNAL)).unwrap();
     assert!(reads_as(&index, &new));
     assert!(!dir.join(JOURNAL).exists());
 }
@@ -505,10 +510,46 @@ fn a_recorded_save_whose_files_are_lost_is_given_up_or_refused() {
         for file in fs.fs.files().into_iter().filter(|file| file.extension().is_some_and(|e| e == "tmp")) {
             fs.fs.remove_file(&file).unwrap();
         }
-        match open_in(&fs, index) {
-            Ok((read, _)) => assert!(!begun && read == old),
+        match open_tracked_in(&fs, index) {
+            Ok((read, _, seen)) => {
+                assert!(!begun && read == old);
+                assert!(seen.notes().len() == 1 && seen.notes()[0].contains("was lost"), "{:?}", seen.notes());
+            }
             Err(e) => assert!(begun && e.contains("two states"), "{e}"),
         }
+    }
+}
+
+#[test]
+fn a_file_another_program_changed_while_a_save_waited_is_kept_and_told() {
+    let (old, new, _) = old_and_new();
+    let (fs, index) = (Faulty::new(), Path::new("/data/p.oecp"));
+    write_in(&fs, index, &split(&old).unwrap()).unwrap();
+    let page = format!("pages/{}.json", new.pages[0].id);
+    fs.hold(&page);
+    save_tracked_in(&fs, index, &new, &mut Some(open_tracked_in(&fs, index).unwrap().2)).unwrap();
+    // The program that holds the page writes its own version.
+    let mut theirs = old.clone();
+    theirs.pages[0].description = "Theirs".into();
+    fs.write(&Path::new("/data").join(&page), &split(&theirs).unwrap()[&page]).unwrap();
+    fs.hold("");
+    let (read, _, seen) = open_tracked_in(&fs, index).unwrap();
+    assert_eq!((read.pages[0].description.as_str(), read.info.name.as_str()), ("Theirs", "New"));
+    assert!(seen.notes().len() == 1 && seen.notes()[0].contains(&page), "{:?}", seen.notes());
+}
+
+#[test]
+fn a_save_that_is_made_does_not_fail_for_a_file_beside_the_project() {
+    let (old, new, _) = old_and_new();
+    let (fs, index) = (fsys::MemoryFs::new(), Path::new("/data/p.oecp"));
+    // A folder in the place of the temporary file of `.gitattributes`.
+    fs.create_dir_all(Path::new("/data/.gitattributes.tmp/x")).unwrap();
+    let mut tracked = None;
+    for prj in [&old, &new] {
+        save_tracked_in(&fs, index, prj, &mut tracked).unwrap();
+        let seen = tracked.as_ref().unwrap();
+        assert!(seen.pending().is_none() && seen.notes().len() == 1 && seen.notes()[0].contains(ATTRIBUTES_FILE), "{:?}", seen.notes());
+        assert!(open_in(&fs, index).unwrap().0 == *prj);
     }
 }
 

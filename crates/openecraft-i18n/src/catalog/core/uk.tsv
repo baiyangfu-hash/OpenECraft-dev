@@ -122,7 +122,6 @@ Ampere	Ампер
 Ampere-hour meter	Лічильник ампер-годин
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID клієнта {}, у якого немає файлу {} (кількість ID цього клієнта у файлах: {})
 An address expected instead of {}	Замість {} очікується адреса
-An enclosure named {} already exists	Шафа з назвою {} уже існує
 An enclosure or panel item shows a tag other than the name of its device	Корпус або елемент компонування показує позначення, відмінне від імені свого пристрою
 An escape route has at least two points	Евакуаційний шлях має щонайменше дві точки
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Евакуаційний шлях має ширину від {} до {} mm; ширший є антипанічною зоною або кількома шляхами
@@ -2905,6 +2904,7 @@ yellow	жовтий
 {} single part assignments converted to part lists	Окремих призначень виробів, перетворених на списки виробів: {}
 {} stands outside the plot boundary	{} розташовано за межею ділянки
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Символи або типові значення символів ({}) вказують розташування властивостей, якого більше немає в жодному стандарті проєкту: призначте інше або відновіть його файл
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	Символи ({}) показують не ті тексти, які розміщує їхнє розташування властивостей {}: розмістіть його знову на всіх символах, що його використовують; тексти, змінені біля символу, зберігаються
 {} symbols, {} wires, {} texts / graphics	Символів: {}, проводів: {}, текстів / графіки: {}
 {} takes a colour written #rrggbb, not {}	{} приймає колір у вигляді #rrggbb, а не {}
 {} takes a number	{} приймає число
