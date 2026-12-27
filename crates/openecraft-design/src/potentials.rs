@@ -139,6 +139,35 @@ pub fn wire_colors(prj: &Project, nl: &Netlist, open: &Netlist, page: Option<usi
     open.nets.iter().filter(shown).flat_map(|net| values_on(prj, nl, net, page, &mut passed)).filter(|(_, p)| !p.color.is_empty()).map(|(id, p)| (id, p.color)).collect()
 }
 
+/// The layer each wire of the page `page` is drawn as, by wire id: the one a connection definition point gives its
+/// connection ([`runs`]), else that of its potential. Empty where neither names one.
+pub fn wire_layers(prj: &Project, nl: &Netlist, open: &Netlist, page: usize) -> HashMap<u64, String> {
+    let given: HashSet<u64> = prj.pages.iter().flat_map(|p| &p.conn_defs).filter(|c| !c.layer.is_empty()).map(|c| c.line).collect();
+    let mut out = HashMap::new();
+    if given.is_empty() && prj.potentials.iter().all(|d| d.layer.is_empty()) {
+        return out;
+    }
+    let mut passed = HashMap::new();
+    let mut give = |net: &Net, layer: &str| out.extend(net.wires.iter().filter(|w| w.0 == page).map(|w| (w.1, layer.to_string())));
+    for net in open.nets.iter().filter(|n| n.wires.iter().any(|w| w.0 == page)) {
+        let name = potential_and_passed(prj, nl, net, &mut passed).0;
+        if let Some(d) = prj.potential(&name).filter(|d| !d.layer.is_empty()) {
+            give(net, &d.layer);
+        }
+        if !net.wires.iter().any(|w| given.contains(&w.1)) {
+            continue;
+        }
+        let index = crate::model::connection::Index::new(prj, net.wires.iter().map(|w| w.0));
+        for run in runs(prj, net) {
+            let layer = crate::model::connection::values_of(&crate::wirenum::points_in(prj, &index, &run)).layer.text;
+            if !layer.is_empty() {
+                give(&run, &layer);
+            }
+        }
+    }
+    out
+}
+
 /// The colour and cross-section of every wire of the connection `net` (an `open` net), the one
 /// answer the page, the properties, the connection and wire lists, the reports and MCP give
 /// (#1059). Strongest first: what is set on the wire; for a cable core the colour its core
