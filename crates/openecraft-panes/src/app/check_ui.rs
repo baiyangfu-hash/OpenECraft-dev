@@ -15,7 +15,7 @@ use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::forms::{LevelKey, ReportRoot, ViewDef};
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::model::checks::{AgentPolicy, CheckSettings, Level};
-use openecraft_core::model::{natural_cmp, Project};
+use openecraft_core::model::natural_cmp;
 use openecraft_view::{IssueRow, ViewParams};
 use openecraft_ui::icons::{self, Icon};
 use egui::RichText;

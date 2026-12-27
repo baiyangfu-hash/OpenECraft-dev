@@ -2371,6 +2371,39 @@ mod sign_offs {
         }
     }
 
+    /// Completing pages, the watermark of the others, the reason for a deleted page and the merge of revisions
+    /// (roadmap F19.3) go through the same gate.
+    #[test]
+    fn a_program_completes_no_page_and_merges_no_revisions() {
+        let (p, mut prj, _) = setup();
+        revision::create(&mut prj, "B", "2026-11-01", "Anna", "Second release", true);
+        prj.revision_marking.drafts = true;
+        prj.pages.iter_mut().for_each(|page| page.locked = false);
+        prj.pages[0].description.push('!');
+        let gone = prj.page_full_name(prj.pages.last().unwrap());
+        prj.pages.pop();
+        let page = prj.page_full_name(&prj.pages[0]);
+        let before = prj.clone();
+        let calls = [
+            ("complete_pages", json!({ "pages": [page], "reason": "Request 7" })),
+            ("complete_pages", json!({ "reason": "Request 7" })),
+            ("set_revision_marking", json!({ "drafts": false })),
+            ("explain_deleted_pages", json!({ "pages": [gone], "reason": "Not needed" })),
+            ("merge_revisions", json!({ "from": "A", "to": "B" })),
+        ];
+        for (name, a) in calls {
+            for origin in [EngineOrigin::Mcp, EngineOrigin::Plugin, EngineOrigin::Cli] {
+                let mut h = History::new(&prj);
+                let e = run(&p, &mut h, &mut prj, origin, name, a.clone()).expect_err(name);
+                assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused, "{name} {a}: {e}");
+                assert!(prj == before && h.undo_steps() == 0, "{name} {a} left something");
+            }
+            let (mut mine, mut h) = (prj.clone(), History::new(&prj));
+            run(&p, &mut h, &mut mine, EngineOrigin::Editor, name, a.clone()).unwrap_or_else(|e| panic!("{name} {a}: {e}"));
+            assert!(mine != before, "{name}: a person");
+        }
+    }
+
     #[test]
     fn a_person_at_the_terminal_is_asked_and_an_agent_never() {
         let (mut p, mut prj, mut h) = setup();

@@ -463,3 +463,26 @@ fn a_station_with_a_held_card_is_neither_removed_nor_silently_kept() {
         }
     }
 }
+
+/// The exchange of the equipment of two mounting surfaces and of the part of an enclosure in the panel layout: a branch
+/// limited to a section makes no such step, however the change came about.
+#[test]
+fn a_branch_exchanges_no_surfaces_and_no_enclosure_part() {
+    use openecraft_core::panel::{enclosure_part, surfaces, Face};
+    let open = listed();
+    let mut kept = open.clone();
+    kept.subprojects.limit = Some(held::take(&open, "sub", "Cabinet A").unwrap());
+    let part = openecraft_core::parts::catalog().iter().find(|p| openecraft_core::parts::is_enclosure(p) && p.depth > 100.0).unwrap().number.clone();
+    for (prj, may) in [(open, true), (kept, false)] {
+        for exchange_part in [false, true] {
+            let (mut app, _) = app(prj.clone());
+            let before = app.session.prj.layout.clone();
+            app.layout_view_as(true, |_, p, _, _| match exchange_part {
+                true => _ = enclosure_part::exchange(p, 0, &part).unwrap(),
+                false => _ = surfaces::exchange(p, 0, Face::Plate, Face::Left, false).unwrap(),
+            });
+            app.session.commit(true);
+            assert_eq!(app.session.prj.layout != before, may, "part: {exchange_part}");
+        }
+    }
+}
