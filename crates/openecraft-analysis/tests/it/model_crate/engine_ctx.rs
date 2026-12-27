@@ -670,13 +670,14 @@ fn a_page_with_a_value_that_is_no_number_can_be_edited_and_repaired() {
 fn an_edit_that_brings_a_value_that_is_no_number_is_refused_by_name() {
     use openecraft_core::structure::page_full_name;
     let (mut prj, mut h, at, odd) = with_no_number();
-    let (page, symbol) = (page_full_name(&prj.pages[at]), prj.pages[at].symbols[0].clone());
+    let tagged = prj.pages[at].symbols.iter().position(|s| !s.tag.is_empty()).unwrap();
+    let (page, symbol) = (page_full_name(&prj.pages[at]), prj.pages[at].symbols[tagged].clone());
     let id = prj.pages[at].id;
     let object = format!("The change gives object {} ({}) on page {page} a value that is not a number", symbol.tag, symbol.id);
     let twin = prj.pages[odd].symbols[0].clone();
     let fresh = prj.next_id + 1000;
     let cases: [(String, Change); 3] = [
-        (object.clone(), &|p| p.pages[at].symbols[0].pos.y = f32::NAN),
+        (object.clone(), &|p| p.pages[at].symbols[tagged].pos.y = f32::NAN),
         (format!("The change gives page {page} a value that is not a number"), &|p| p.pages[at].scale = f32::NAN),
         (format!("The change gives object {fresh} on page {page} a value that is not a number"), &|p| p.pages[at].symbols.push(openecraft_core::model::SymbolInst { id: fresh, tag: String::new(), ..twin.clone() })),
     ];
