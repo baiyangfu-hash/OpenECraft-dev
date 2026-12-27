@@ -2903,7 +2903,7 @@ fn write_new_folder(fs: &dyn FileSystem, dir: &Path, files: &[(String, Vec<u8>)]
 }
 
 /// Why no project folder is made in `dir`, which holds `found`.
-fn not_empty(dir: &Path, found: &[fsys::Entry]) -> String {
+pub fn not_empty(dir: &Path, found: &[fsys::Entry]) -> String {
     if found.iter().any(|entry| entry.name.ends_with(SAVING)) {
         return tr_fmt!("The folder {} holds the files of a Save as that did not finish: empty it or choose another folder", dir.display());
     }

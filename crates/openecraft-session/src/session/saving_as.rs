@@ -137,7 +137,7 @@ fn write_new(folder: &Arc<NewFolder>, manifest: &Path, prj: &Project) -> Result<
     let fs: Fs = folder.clone();
     let dir = manifest.parent().unwrap_or(Path::new(""));
     let free = is_free(&*fs, dir).map_err(|e| openecraft_i18n::tr_fmt!("Cannot read {}: {}", dir.display(), openecraft_i18n::io_error(&e)));
-    // One that is not free is refused there.
+    let free = free.and_then(|free| if free { Ok(()) } else { Err(folder.not_empty()) });
     free.and_then(|_| ProjectFolderStore::create_in(&fs, manifest, prj)).inspect_err(|_| folder.clear())
 }
 
@@ -163,7 +163,7 @@ impl Session {
         if own || !layout::is_manifest(&manifest) || !self.may_save_as() {
             return false;
         }
-        let fs = self.file_system();
+        let fs = self.place_fs().unwrap_or_else(openecraft_core::fsys::native);
         let (kind, id) = if fs.is_file(&manifest) {
             (Kind::Over, layout::project_id_in(&fs, &manifest))
         } else {
@@ -184,6 +184,11 @@ impl Session {
         let id = own.then(|| self.prj.info.id.clone());
         self.save_to_place(file, Kind::File { write: Some(write), own }, id);
         true
+    }
+
+    /// The file system of its own the project is on: that of the folder of a branch shown.
+    fn place_fs(&self) -> Option<Fs> {
+        self.on_branch.as_ref().map_or_else(|| self.fs.clone(), |on| on.fs.clone())
     }
 
     fn may_save_as(&mut self) -> bool {
@@ -242,7 +247,8 @@ impl Session {
             drawings.set_folding(true);
         }
         let (manifest, project) = (place.manifest.clone(), committed.clone());
-        let (fs, own_fs) = (self.file_system(), self.fs.is_some());
+        let own_fs = self.place_fs();
+        let (fs, own_fs) = (own_fs.clone().unwrap_or_else(openecraft_core::fsys::native), own_fs.is_some());
         let mut writer = self.writer.lend();
         let work: Box<dyn FnOnce(&mut Writer) -> (Result<(), String>, Written) + Send> = match &mut place.kind {
             Kind::New(folder) => {
@@ -498,6 +504,7 @@ impl Session {
     fn move_to(&mut self, mut place: Place, written: Arc<Project>, wrote: Written, rev: u64, mark: u64) {
         // After an edit it could not be written with: once more.
         self.close_branch();
+        self.fs = self.place_fs();
         self.on_branch = None;
         self.feed_journal();
         if self.unfolded_since != Some(0) && !self.journal.as_ref().is_some_and(|j| j.is_read_only()) {

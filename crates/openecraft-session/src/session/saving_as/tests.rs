@@ -285,6 +285,8 @@ fn a_project_is_saved_over_another_one_beside_the_window() {
     assert!(!s.dirty() && s.foreign.is_none());
     assert_eq!(s.prj.info.id, there, "the ID of the folder stays");
     drop(s);
+    let file = target().with_file_name("pages").join(format!("{}.json", demo_project().pages[1].id));
+    assert!(String::from_utf8(gated.fs.read(&file).unwrap()).unwrap().contains("\"Second\""), "in the file itself");
     let copy = load(&gated.fs, &target());
     assert_eq!((names(&copy), &copy.info.id), (["First", "Second"], &there));
     assert_eq!(names(&load(&gated.fs, &manifest())), ["First", "Second"]);
@@ -307,15 +309,17 @@ fn a_kill_at_any_change_of_a_save_over_a_project_leaves_one_of_them_whole() {
         let stopped = gated.stopped(&s);
         rename_page(&mut s, 1, "Second");
         s.commit(true);
+        // The job was over before: the project moved, and the journal there has the edit.
+        let after = whole(&s.prj);
         gated.set(|g| (g.killed, g.pass) = (true, None));
         s.wait_folded();
         std::mem::forget(s);
         let files: Fs = gated.fs.clone();
         assert_eq!(names(&open(files.clone()).prj), ["First", "Second"], "killed after {changes} changes");
         let left = whole(&opened(&files, &target()).prj);
-        assert!(left == before || left == ours, "killed after {changes} changes: {left:?}");
+        assert!(left == before || left == ours || !stopped && left == after, "killed after {changes} changes: {left:?}");
         if !stopped {
-            assert!(changes > 3 && left == ours);
+            assert!(changes > 3 && left != before);
             return;
         }
     }
@@ -394,8 +398,9 @@ fn a_file_is_written_beside_the_window_and_the_edits_since_stay_unsaved() {
     rarely(&mut s);
     let id = s.prj.info.id.clone();
     rename_page(&mut s, 0, "First");
+    s.fold_now();
     gated.set(|g| g.pass = Some(0));
-    assert!(s.save_file_beside(FILE, write_to(&gated)));
+    assert!(s.save_file_beside(FILE, write_to(&gated)) && gated.stopped(&s));
     rename_page(&mut s, 1, "Second");
     s.commit(true);
     gated.open();
