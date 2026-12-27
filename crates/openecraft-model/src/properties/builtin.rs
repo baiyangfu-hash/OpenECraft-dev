@@ -645,6 +645,8 @@ pub(super) const ROWS: &[Row] = &[
     r("project.regenerate_report_blocks", tr_const!("Generate report blocks that are out of date again after a batch"), Project, General, Bool, "").setting(),
     // The channel designation of a PLC point (F10.2, E-10-011); without one the point shows that of its template.
     r("plc.channel_designation", tr_const!("Channel designation"), PlcPoint, Plc, Text, ""),
+    // The prices are never converted: a part without one in this currency has none (roadmap 4.4).
+    r("project.part_currency", tr_const!("Currency of the part prices"), Project, Commercial, Text, "").setting(),
     // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
     r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
@@ -655,8 +657,6 @@ pub(super) const ROWS: &[Row] = &[
     // The name of a page where it is printed (`Project::printed_page_name`) and its place among the pages.
     r("page.printed_name", tr_const!("Page number as printed"), Page, General, Text, "").ro(),
     r("page.counter", tr_const!("Page counter"), Page, General, Integer, "").ro(),
-    // The prices are never converted: a part without one in this currency has none (roadmap 4.4).
-    r("project.part_currency", tr_const!("Currency of the part prices"), Project, Commercial, Text, "").setting(),
     // Where a function looks for the tag it adopts, other than its page (F04.4, `ops::SearchMode`).
     r("function.tag_search_direction", tr_const!("Search direction of tag adoption"), Function, General, Choice, "").of(&["Alternative", "Only from boxes"]),
     // The syntax rules of device tags (F04.6, `tag_syntax`).
