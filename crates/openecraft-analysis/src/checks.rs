@@ -13,10 +13,9 @@ use openecraft_core::panel::{self, RoutedWire};
 use crate::reports::{fill_spot, loc_str};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::report_queries::{Area, Reader};
-use openecraft_core::issue::{Fix, Issue, IssueText, Severity};
+use openecraft_core::issue::{json, Fix, Issue, IssueText, Severity, Value};
 use openecraft_core::harness::Wired;
 use openecraft_core::symbols::Func;
-use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// A check that reads the `areas` of its reader and nothing else: `run` gets the project with only the project
@@ -27,7 +26,7 @@ fn reading(name: &'static str, title: &'static str, areas: &'static [Area], run:
 
 /// The quick fix `text` (a catalog entry) with the texts `with`: the command of the plugins with its arguments. A check
 /// gives one only where the message has a single repair; a test runs each of them (`quick_fixes` in `openecraft-api`).
-fn quick_fix(text: &'static str, with: &[&String], command: &str, args: serde_json::Value) -> Fix {
+fn quick_fix(text: &'static str, with: &[&String], command: &str, args: Value) -> Fix {
     Fix { text: IssueText::Template { key: text, args: with.iter().map(|t| t.to_string()).collect() }, command: command.into(), args }
 }
 
@@ -75,7 +74,7 @@ pub fn builtin() -> Vec<Check> {
         }).explained(tr_const!("Two definition points on one connection give it different values, or a point plans a connection that is drawn by now, so its values are not read. Fix: delete one of the points, or give both the same values.")),
         reading("cable_cores", tr_const!("Cable cores and shields"), &[Area::Pages, Area::Rest, Area::Open, Area::Connections], |prj, rd| check_cable_cores(prj, rd.open(), rd.connections())).explained(tr_const!("The core table of a cable does not fit the cable or the schematic: data for a core the cable does not have, a core that carries a connection no longer drawn, or a connection carried by several cores. Fix: assign the cores of the cable again, or remove the core or shield that is left over.")),
         reading("core_count_mismatch", tr_const!("Cores against the cable part"), &[Area::Rest], |prj, _| check_core_count(prj)).explained(tr_const!("The cable has another number of cores than its part names: a core was added or removed by hand, or the part was changed in the parts database. Fix: select the part again (select_line or apply_cable_part), or correct the cores of the cable.")),
-        reading("orphan_definition_point", tr_const!("Definition points on no line"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::conndef::orphans(prj)).explained(tr_const!("A connection definition point gives a wire its data (cross-section, colour, number) only where it sits on the wire. This one sits on no wire, so its data is not used. Fix: move it onto its wire, or delete it.")),
+        reading("orphan_definition_point", tr_const!("Definition points on no line"), &[Area::Pages, Area::Rest], |prj, _| check_orphan_points(prj)).explained(tr_const!("A connection definition point gives a wire its data (cross-section, colour, number) only where it sits on the wire. This one sits on no wire, so its data is not used. Fix: move it onto its wire, or delete it.")),
         reading("connection_symbols", tr_const!("Connection symbols"), &[Area::Pages, Area::Rest, Area::Open], |prj, rd| openecraft_core::netlist::junctions::problems(prj, rd.open())).explained(tr_const!("A T-junction, corner, crossing or bridge does not fit the wires at it, lies on another one, or leads the connection in a loop. Its direction is then not used. Fix: turn or move the symbol so that each of its arms meets a wire, or delete it.")),
         reading("cable_definitions", tr_const!("Cable definitions"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::cabledef::problems(prj)).explained(tr_const!("A cable definition line has no cable, names an unknown one, crosses no wire, or crosses more wires than the cable has free cores. Fix: select the cable of the line, draw the line across the wires, or choose a cable with more cores.")),
         reading("cable_sizing", tr_const!("Cable sizing"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Open, Area::Connections], |prj, rd| openecraft_core::sizing::problems(prj, rd.netlist(), rd.open(), rd.connections())).explained(tr_const!("A wire or cable carries less than its protective device lets through, or its voltage drop is above the limit. Fix: choose a larger cross-section or a smaller protective device, shorten the cable, or correct its length and installation conditions.")),
@@ -160,9 +159,21 @@ pub fn builtin() -> Vec<Check> {
         Check::declared("item_numbers", tr_const!("Item numbers of the project's symbols and function definitions"), |prj| (openecraft_core::item_numbers::schemes(prj), openecraft_core::item_numbers::stored(prj)), |(schemes, found)| openecraft_core::item_numbers::problems(schemes, found)).explained(tr_const!("A symbol or function definition of the project keeps an item number that does not fit the numbering scheme of its kind, that another item of its kind has, or whose connection points segment differs from its connection points. Fix: give it another number with set_item_number, or correct its connection points.")),
         reading("symbol_inputs", tr_const!("Inputs of symbols"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::symbol_inputs::problems(prj)).explained(tr_const!("A symbol draws by its inputs, such as the number of outlets of a socket. A placed symbol gives an input no value although it has no default, or a value the input does not take, or a condition of the symbol does not work. Everything that depends on it is drawn, so that no connection point goes missing. Fix: set the value in the properties of the placed symbol, or correct the input or condition in the symbol editor.")),
         Check::declared("values_at_disallowed_levels", tr_const!("Property values at levels no longer allowed"), openecraft_core::properties::disallowed_values, |found| check_disallowed_values(found)).explained(tr_const!("The definition of a property was narrowed to fewer levels, but values set before stay at a level it no longer allows. They no longer apply and cannot be changed; they apply again when the level is allowed again. Fix: remove them, or allow the level in the property definition again.")),
-        Check::declared("property_arrangements", tr_const!("Property arrangements"), |prj| (prj.property_db.clone(), prj.whole_project().scheme_usage(), prj.library_ids.get(openecraft_core::props::KIND).cloned().unwrap_or_default()), |(db, used, ids)| db.unused_schemes(used, &|name| ids.get(name).cloned().unwrap_or_else(|| Project::derived_library_id(openecraft_core::props::KIND, name))).into_iter().map(|s| openecraft_core::issue!(Severity::Info, None, "Property arrangement {} is not used", s.name).fixed_by(quick_fix(tr_const!("Delete the property arrangement {} from the project"), &[&s.name], "delete_property_scheme", json!({ "name": s.name })))).collect()).explained(tr_const!("No object of the project uses this property arrangement. Fix: assign it where it is needed, or delete it from the project.")),
+        Check::declared("property_arrangements", tr_const!("Property arrangements"), |prj| (prj.property_db.clone(), prj.scheme_usage_everywhere(), prj.library_ids.get(openecraft_core::props::KIND).cloned().unwrap_or_default()), |(db, used, ids)| db.unused_schemes(used, &|name| ids.get(name).cloned().unwrap_or_else(|| Project::derived_library_id(openecraft_core::props::KIND, name))).into_iter().map(|s| openecraft_core::issue!(Severity::Info, None, "Property arrangement {} is not used", s.name).fixed_by(quick_fix(tr_const!("Delete the property arrangement {} from the project"), &[&s.name], "delete_property_scheme", json!({ "name": s.name })))).collect()).explained(tr_const!("No object of the project uses this property arrangement. Fix: assign it where it is needed, or delete it from the project.")),
     ];
     checks.into_iter().map(|c| { let trade = trade_of(&c.name); Check { stored: true, ..c.of_trade(trade) } }).collect()
+}
+
+/// The connection definition points on no line, each with a quick fix that deletes it unless its page is released.
+fn check_orphan_points(prj: &Project) -> Vec<Issue> {
+    let fixed = |found: Issue| {
+        let Some((pi, id)) = found.target.filter(|t| !prj.pages[t.0].locked && prj.pages[t.0].is_editable()) else { return found };
+        match openecraft_core::structure::name_of_page(prj, pi) {
+            Some(page) => found.fixed_by(quick_fix(tr_const!("Delete the connection definition point"), &[], "delete_items", json!({ "page": page, "ids": [id] }))),
+            None => found,
+        }
+    };
+    openecraft_core::conndef::orphans(prj).into_iter().map(fixed).collect()
 }
 
 /// Symbols of devices drawn in a representation type the project does not use

@@ -6,7 +6,6 @@ description = "The analysis of a project with the built-in checks and reports, a
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-serde_json = { workspace = true }
 openecraft-core = { path = "../openecraft-core" }
 openecraft-i18n = { path = "../openecraft-i18n" }
 openecraft-parts = { path = "../openecraft-parts" }
@@ -17,6 +16,7 @@ openecraft-integration = { path = "../openecraft-integration" }
 openecraft-base = { path = "../openecraft-base" }
 openecraft-core = { path = "../openecraft-core", features = ["testkit"] }
 serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
 openecraft-api = { path = "../openecraft-api" }
 openecraft-jobs = { path = "../openecraft-jobs" }
 openecraft-session = { path = "../openecraft-session" }
