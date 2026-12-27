@@ -195,7 +195,7 @@ fn a_core_of_a_hose_line_is_offered_hoses() {
 #[test]
 fn the_filter_box_keeps_the_cables_that_contain_its_text() {
     let mut s = Session::new(sample::demo_project(), None);
-    for args in [json!({ "tag": "=T1-W901", "type": "XYZ-J 5x1.5" }), json!({ "tag": "=T1-W902" }), json!({ "tag": "=T2-W903" })] {
+    for args in [json!({ "tag": "=T1-W901", "cable_type": "XYZ-J 5x1.5" }), json!({ "tag": "=T1-W902" }), json!({ "tag": "=T2-W903" })] {
         super::super::plugins_ui::run_named(&mut s, &plugins(), "add_cable", args).unwrap();
     }
     s.edit(Origin::default(), "part", |p| p.cables.iter_mut().find(|c| c.tag == "=T1-W902").unwrap().part = "MAKER.xyz".into());
