@@ -253,6 +253,15 @@ gekennzeichnetem Ort ist Seite 3 von `=F1+MC` in Querverweisen, Auswertungen und
 zwei Seiten danach einen vollen Namen hätten, wird die Änderung abgelehnt und nennt sie, höchstens zehn. Befehl:
 `set_structure_aspects --describing`.
 
+**Welche Aspekte ein Betriebsmittel benennen.** *Betriebsmittelkennzeichen* in der Strukturverwaltung legt für
+allgemeine Betriebsmittel, Klemmenleisten, Kabel und Geräteboxen fest, was jeder Aspekt tut: *Identifizierend*
+heißt Teil des Kennzeichens, *Beschreibend* nicht Teil davon, sondern der des Ortes des Betriebsmittels, und was
+*Nicht vorhanden* ist, haben die Betriebsmittel nicht. Beschreibt der Einbauort die Klemmenleisten, wird `=F1+MC-X1` zu
+`=F1-X1`, und neue Leisten heißen ebenso; die Eigenschaft Einbauort sagt weiter `MC`. Die Betriebsmittel werden in einem
+Schritt umbenannt. Solange zwei danach ein Kennzeichen hätten oder sich eine freigegebene Seite ändern würde, wird
+es abgelehnt. Die Prüfung *Aspekte der Betriebsmittelkennzeichen* findet Kennzeichen, die anders hereinkamen.
+Befehl: `set_device_scheme`.
+
 **Mehrere Kennzeichen auf einmal.** *Mehrere Kennzeichen bearbeiten* in der Strukturverwaltung ersetzt einen
 Text in den Kennzeichen und ihren Beschreibungen, wandelt Kennzeichen in Großbuchstaben um oder definiert die
 kopierten Zeilen einer Tabellenkalkulation (Kennzeichen, Beschreibung). Es zeigt vorher, was sich ändert; ein
