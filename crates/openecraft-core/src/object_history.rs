@@ -20,7 +20,7 @@ use crate::model::structure_levels::{at_or_below, renamed};
 use crate::model::{Page, Project, SymbolInst};
 use crate::revision::{symbol_details, text_details, wire_details};
 use crate::store::history::parse_time;
-use crate::store::journal_history::{files, order, ordered, parse, read, read_checked, touches, Segment};
+use crate::store::journal_history::{files, order, ordered, parse, read_checked, touches, Segment};
 use openecraft_i18n::tr_const;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
