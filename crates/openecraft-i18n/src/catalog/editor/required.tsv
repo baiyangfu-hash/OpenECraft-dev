@@ -522,6 +522,7 @@ Auto-connect	Autoverbinden	Connexion auto	Autoconexión
 Auto-connect found no free connection point facing its arms: draw the missing wires to it, or place it in line with free connection points	Autoverbinden hat keinen freien Anschlusspunkt gegenüber seinen Armen gefunden: die fehlenden Verbindungslinien dorthin zeichnen oder es in einer Linie mit freien Anschlusspunkten setzen	La connexion auto n'a trouvé aucun point de connexion libre face à ses bras : tracez les fils manquants jusqu'à lui, ou placez-le dans l'alignement de points de connexion libres	La autoconexión no encontró ningún punto de conexión libre frente a sus brazos: dibuje los cables que faltan hasta él, o colóquelo alineado con puntos de conexión libres
 Auto-connect selection	Auswahl autoverbinden	Connecter automatiquement la sélection	Autoconectar la selección
 AutoCAD colour index of the lines without a colour of their own; 0 = none	AutoCAD-Farbindex der Linien ohne eigene Farbe; 0 = keiner	Indice de couleur AutoCAD des traits sans couleur propre ; 0 = aucun	Índice de color de AutoCAD de las líneas sin color propio; 0 = ninguno
+AutoCAD colour index, 1 to 255	AutoCAD-Farbindex, 1 bis 255	Index de couleur AutoCAD, 1 à 255	Índice de color de AutoCAD, 1 a 255
 Autodesk Vault	Autodesk Vault	Autodesk Vault	Autodesk Vault
 Automatic (from the potential definition)	Automatisch (aus der Potenzialdefinition)	Automatique (selon la définition du potentiel)	Automático (de la definición del potencial)
 Automatic ({})	Automatisch ({})	Automatique ({})	Automática ({})
@@ -1240,6 +1241,7 @@ Default medium	Standardmedium	Fluide par défaut	Medio predeterminado
 Default of the definition	Vorgabe der Definition	Par défaut de la définition	Predeterminado de la definición
 Default properties	Standardeigenschaften	Propriétés par défaut	Propiedades predeterminadas
 Default rules	Standardregeln	Règles par défaut	Reglas predeterminadas
+Default settings	Standardeinstellungen	Réglages par défaut	Ajustes predeterminados
 Default values	Vorgabewerte	Valeurs par défaut	Valores predeterminados
 Defaults of the project	Vorgaben des Projekts	Valeurs par défaut du projet	Valores por defecto del proyecto
 Define	Definieren	Définir	Definir
@@ -1674,6 +1676,7 @@ Every page with this scheme follows	Jede Seite mit diesem Schema folgt	Chaque pa
 Every part of the project with its quantity and devices, by manufacturer, product group or structure: change quantities, replace parts	Jeder Artikel des Projekts mit Menge und Betriebsmitteln, nach Hersteller, Produktgruppe oder Struktur: Mengen ändern, Artikel ersetzen	Chaque article du projet avec sa quantité et ses appareils, par fabricant, groupe de produits ou structure : changer les quantités, remplacer les articles	Cada artículo del proyecto con su cantidad y sus dispositivos, por fabricante, grupo de productos o estructura: cambiar cantidades, reemplazar artículos
 Every place of the selected device: its functions on the pages, its items in the panel layout	Alle Stellen des ausgewählten Betriebsmittels: seine Funktionen auf den Seiten, seine Elemente im Schaltschrankaufbau	Tous les endroits de l'appareil sélectionné : ses fonctions sur les pages, ses éléments dans l'implantation d'armoire	Todos los lugares del dispositivo seleccionado: sus funciones en las páginas, sus elementos en el diseño del armario
 Every project without a value of its own takes this one	Jedes Projekt ohne eigenen Wert übernimmt diesen	Chaque projet sans valeur propre prend celle-ci	Cada proyecto sin valor propio toma este
+Every sheet of the enclosure with a hole or a cutout, in one ZIP file	Jedes Blech des Gehäuses mit einer Bohrung oder einem Ausschnitt, in einer ZIP-Datei	Chaque tôle de l'enveloppe avec un perçage ou une découpe, dans un fichier ZIP	Cada chapa de la envolvente con un taladro o un recorte, en un archivo ZIP
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Jeder Start beginnt ohne Projekt: zuletzt verwendete Projekte, die Demo- und die Beispielprojekte und das Tutorial	Chaque démarrage commence sans projet : projets récents, le projet de démonstration et les exemples, et le tutoriel	Cada inicio comienza sin proyecto: proyectos recientes, el proyecto de demostración y los de ejemplo, y el tutorial
 Every symbol of the project is placed	Jedes Symbol des Projekts ist platziert	Chaque symbole du projet est placé	Todos los símbolos del proyecto están colocados
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Jedes Werkzeug ist ein Fenster: seine Registerkarte neben die Seite, zu den Navigatoren oder als eigenes Fenster ziehen.	Chaque outil est un panneau : faites glisser son onglet à côté de la page, dans les navigateurs ou hors de la fenêtre.	Cada herramienta es un panel: arrastre su pestaña junto a la página, a los navegadores o fuera como ventana.
@@ -2480,6 +2483,7 @@ Lightning protection	Blitzschutz	Protection contre la foudre	Protección contra 
 Lightning protection of building {}	Blitzschutz von Gebäude {}	Protection contre la foudre du bâtiment {}	Protección contra el rayo del edificio {}
 Lights	Leuchten	Luminaires	Luminarias
 Like two fingers	Wie zwei Finger	Comme deux doigts	Como dos dedos
+Limit diameter	Grenzdurchmesser	Diamètre limite	Diámetro límite
 Limits in effect	Geltende Grenzwerte	Limites en vigueur	Límites vigentes
 Line spacing	Zeilenabstand	Interligne	Interlineado
 Line to PE at the supply point; 0 = from the highest short-circuit current	Außenleiter gegen PE am Einspeisepunkt; 0 = aus dem größten Kurzschlussstrom	Phase-PE au point d'alimentation ; 0 = à partir du courant de court-circuit maximal	Fase-PE en el punto de alimentación; 0 = a partir de la corriente de cortocircuito máxima
@@ -2741,6 +2745,7 @@ My page	Meine Seite	Ma page	Mi página
 NC data	NC-Daten	Données CN	Datos CN
 NC data (DWG)	NC-Daten (DWG)	Données CN (DWG)	Datos NC (DWG)
 NC data (DXF)	NC-Daten (DXF)	Données CN (DXF)	Datos NC (DXF)
+NC data as DXF and DWG	NC-Daten als DXF und DWG	Données CN en DXF et DWG	Datos CN en DXF y DWG
 NC data of this face (DWG)	NC-Daten dieser Fläche (DWG)	Données CN de cette face (DWG)	Datos CN de esta cara (DWG)
 NC data of this face (DXF)	NC-Daten dieser Fläche (DXF)	Données CN de cette face (DXF)	Datos CN de esta cara (DXF)
 NFPA 70, table 310.17; NFPA 79 has no table for it	NFPA 70, Tabelle 310.17; NFPA 79 hat keine Tabelle dafür	NFPA 70, table 310.17 ; NFPA 79 n'a pas de table pour ce cas	NFPA 70, tabla 310.17; NFPA 79 no tiene tabla para ello
@@ -2924,7 +2929,6 @@ No dot: plain T	Kein Punkt: einfaches T	Pas de point : T simple	Sin punto: T sim
 No drives: a function joins one with a drive name in its properties.	Keine Antriebe: Eine Funktion kommt mit einem Antriebsnamen in ihren Eigenschaften in einen.	Aucun entraînement : une fonction en rejoint un avec un nom d'entraînement dans ses propriétés.	Sin accionamientos: una función se une a uno con un nombre de accionamiento en sus propiedades.
 No earth electrode yet: a foundation earth electrode in the foundation slab, a ring earth electrode round the walls or earth rods.	Noch kein Erder: ein Fundamenterder in der Bodenplatte, ein Ringerder um die Wände oder Tiefenerder.	Pas encore de prise de terre : une prise de terre de fondation dans le radier, une boucle de terre autour des murs ou des piquets de terre.	Aún no hay electrodo de tierra: un electrodo de cimentación en la losa, un anillo de tierra alrededor de los muros o picas de tierra.
 No emergency luminaire within {} m of the exit	Keine Notleuchte innerhalb von {} m des Ausgangs	Pas de bloc de secours à moins de {} m de la sortie	Ninguna luminaria de emergencia a menos de {} m de la salida
-No enclosure in the panel layout yet.	Noch kein Gehäuse im Schaltschrankaufbau.	Pas encore d'enveloppe dans l'implantation.	Todavía no hay ninguna envolvente en el montaje.
 No enclosure yet – create one with New enclosure, or a room for cabinets with New room.	Noch kein Gehäuse – mit Neues Gehäuse anlegen, oder mit Neuer Raum einen Raum für Schaltschränke.	Pas encore d'enveloppe – créez-en une avec Nouvelle enveloppe, ou une salle pour les armoires avec Nouvelle salle.	Aún no hay envolvente – cree una con Nueva envolvente, o una sala para armarios con Nueva sala.
 No fault	Kein Fehler	Aucun défaut	Sin defecto
 No feeder cables with lengths up to the board	Keine Zuleitungskabel mit Längen bis zum Verteiler	Aucun câble d'alimentation avec longueur jusqu'au tableau	No hay cables de alimentación con longitud hasta el cuadro
@@ -3019,6 +3023,7 @@ No voltage: no source reaches this wire	Keine Spannung: Keine Quelle erreicht di
 No wires are selected	Keine Leitungen ausgewählt	Aucun fil n'est sélectionné	No hay hilos seleccionados
 Node	Knoten	Nœud	Nodo
 Nodes	Knoten	Nœuds	Nodos
+Nominal diameter only	Nur Nenndurchmesser	Diamètre nominal seulement	Solo diámetro nominal
 None – draw it with the redline / greenline tools of the toolbar.	Keine – mit den Redline- / Greenline-Werkzeugen der Werkzeugleiste zeichnen.	Aucune – à dessiner avec les outils redline / greenline de la barre d'outils.	Ninguna – dibújelas con las herramientas redline / greenline de la barra de herramientas.
 None – editing a page or the project data locks it.	Keine – das Bearbeiten einer Seite oder der Projektdaten sperrt sie.	Aucun – modifier une page ou les données du projet les verrouille.	Ninguno – editar una página o los datos del proyecto los bloquea.
 None, only fill the gaps	Keine, nur Lücken füllen	Aucun, seulement combler les manques	Ninguno, solo rellenar los huecos
@@ -3523,6 +3528,7 @@ Placeholders are filled, e.g. a link with {project} and {page}	Platzhalter werde
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Platzhalter wie {MOTOR} in Kennzeichen, Texten und Funktionstexten werden beim Einfügen gefüllt.	Les variables comme {MOTOR} dans les repères, textes et textes de fonction sont remplies à l'insertion.	Los marcadores como {MOTOR} en designaciones, textos y textos de función se rellenan al insertar.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Platzhalter: {n} Zähler (je Wert des übrigen Texts gezählt), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Ohne {n} teilen sich Verbindungen mit gleichem Text die Nummer.	Espaces réservés : {n} compteur (compté par valeur du reste), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Sans {n}, les liaisons au même texte partagent le numéro.	Marcadores: {n} contador (contado por valor del resto), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Sin {n}, las conexiones con el mismo texto comparten el número.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Platzhalter: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Espaces réservés : {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Marcadores: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {}	Platzhalter: {}	Espaces réservés : {}	Marcadores: {}
 Placement schemes	Platzierungsschemata	Schémas de placement	Esquemas de colocación
 Placements: {} of {} checked	Platzierungen: {} von {} angehakt	Placements : {} sur {} cochés	Colocaciones: {} de {} marcadas
 Places	Plätze	Emplacements	Posiciones
@@ -4078,6 +4084,7 @@ Rotate right	Nach rechts drehen	Tourner à droite	Girar a la derecha
 Rotate what is being moved	Das Verschobene drehen	Tourner ce qui est déplacé	Girar lo que se está moviendo
 Rotate what is being moved counter-clockwise	Das Verschobene gegen den Uhrzeigersinn drehen	Tourner ce qui est déplacé dans le sens antihoraire	Girar lo que se mueve en sentido antihorario
 Round cutouts facing each other in both side walls	Runde Ausschnitte gegenüber in beiden Seitenwänden	Découpes rondes face à face dans les deux parois latérales	Recortes redondos enfrentados en ambas paredes laterales
+Round holes and cutouts up to this diameter are written as holes, larger ones as cutouts; 0: each as it is defined. A tapped hole is always a hole.	Runde Bohrungen und Ausschnitte bis zu diesem Durchmesser werden als Bohrungen geschrieben, größere als Ausschnitte; 0: jede wie festgelegt. Eine Gewindebohrung ist immer eine Bohrung.	Les perçages et découpes ronds jusqu'à ce diamètre sont écrits comme perçages, les plus grands comme découpes ; 0 : chacun comme défini. Un trou taraudé est toujours un perçage.	Los taladros y recortes redondos hasta este diámetro se escriben como taladros, los mayores como recortes; 0: cada uno como está definido. Un agujero roscado es siempre un taladro.
 Route automatically	Automatisch verlegen	Router automatiquement	Enrutar automáticamente
 Route by hand	Von Hand verlegen	Router à la main	Enrutar a mano
 Route definition of {}	Trassendefinition von {}	Définition du cheminement de {}	Definición del recorrido de {}
@@ -4131,6 +4138,8 @@ Same on both sides	Auf beiden Seiten gleich	Identique des deux côtés	Igual en 
 Same wire number on both sides	Dieselbe Leitungsnummer auf beiden Seiten	Même numéro de fil des deux côtés	Mismo número de hilo a ambos lados
 Save a selection under this name with another variant to add one.	Eine Auswahl unter diesem Namen mit einer anderen Variante speichern, um eine hinzuzufügen.	Enregistrer une sélection sous ce nom avec une autre variante pour en ajouter une.	Guardar una selección con este nombre y otra variante para añadir una.
 Save access	Zugriff speichern	Enregistrer l'accès	Guardar acceso
+Save all sheets as DWG…	Alle Bleche als DWG speichern…	Enregistrer toutes les tôles en DWG…	Guardar todas las chapas en DWG…
+Save all sheets as DXF…	Alle Bleche als DXF speichern…	Enregistrer toutes les tôles en DXF…	Guardar todas las chapas en DXF…
 Save and release	Speichern und freigeben	Enregistrer et libérer	Guardar y liberar
 Save and release all locks	Speichern und alle Sperren freigeben	Enregistrer et libérer tous les verrous	Guardar y liberar todos los bloqueos
 Save and release page	Speichern und Seite freigeben	Enregistrer et libérer la page	Guardar y liberar página
@@ -4774,6 +4783,9 @@ Takes the tag of the nearest function in the search direction, now and whenever 
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Nimmt den Weg mit dem geringsten Gewicht: seine Länge in Rasterschritten, 1,2 je Knick und 1,5 je gekreuzter Leitung. Aus: Die Leitungen werden gedehnt und behalten ihre Ecken.	Prend le chemin du plus faible poids : sa longueur en pas de grille, 1,2 par coude et 1,5 par fil croisé. Désactivé : les fils s'étirent et gardent leurs angles.	Toma el camino de menor peso: su longitud en pasos de cuadrícula, 1,2 por codo y 1,5 por cable cruzado. Desactivado: los cables se estiran y conservan sus esquinas.
 Takes the year of weather out of the project	Nimmt das Wetterjahr aus dem Projekt	Retire l'année météorologique du projet	Quita el año meteorológico del proyecto
 Taking the merge back	Der Merge wird zurückgenommen	Annulation de la fusion	Deshaciendo la fusión
+Tap drill and nominal diameter	Kernloch und Nenndurchmesser	Avant-trou et diamètre nominal	Taladro previo y diámetro nominal
+Tap drill only	Nur Kernloch	Avant-trou seulement	Solo taladro previo
+Tapped holes	Gewindebohrungen	Trous taraudés	Agujeros roscados
 Target languages	Zielsprachen	Langues cibles	Idiomas de destino
 Task area on it	Sehaufgabe darauf	Zone de travail dessus	Área de tarea encima
 Tell me of new releases, install them when I say so	Neue Versionen melden, erst auf meinen Wunsch installieren	Me signaler les nouvelles versions, les installer quand je le décide	Avisarme de las nuevas versiones e instalarlas cuando yo lo diga

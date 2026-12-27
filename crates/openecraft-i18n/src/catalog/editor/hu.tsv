@@ -765,6 +765,7 @@ Default label	Alapértelmezett felirat
 Default medium	Alapértelmezett közeg
 Default of the definition	A definíció alapértelmezése
 Default rules	Alapértelmezett szabályok
+Default settings	Alapértelmezett beállítások
 Default values	Alapértelmezett értékek
 Define	Definiálás
 Define all used	Az összes használt definiálása
@@ -1586,6 +1587,7 @@ Lighting view	Világítási nézet
 Lightning protection	Villámvédelem
 Lightning protection of building {}	A(z) {} épület villámvédelme
 Like two fingers	Mint két ujj
+Limit diameter	Határátmérő
 Limits in effect	Érvényes határértékek
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fázis–PE a betáplálási pontnál; 0 = a legnagyobb zárlati áramból
 Line up on the rail	Felsorakoztatás a sínen
@@ -1772,6 +1774,7 @@ My page	Saját oldal
 NC data	NC-adatok
 NC data (DWG)	NC-adatok (DWG)
 NC data (DXF)	NC-adatok (DXF)
+NC data as DXF and DWG	NC-adatok DXF és DWG formátumban
 NC data of this face (DWG)	E felület NC-adatai (DWG)
 NC data of this face (DXF)	A felület NC-adatai (DXF)
 Nailboard (SVG)…	Szögestábla (SVG)…
@@ -1938,6 +1941,7 @@ No terminal strips: place terminals in a schematic first.	Nincsenek sorkapocslé
 No user symbols yet. Create one or copy a built-in symbol.	Még nincsenek felhasználói szimbólumok. Hozzon létre egyet, vagy másoljon egy beépített szimbólumot.
 No voltage: no source reaches this wire	Nincs feszültség: egyetlen forrás sem éri el ezt a vezetéket
 Node	Csomópont
+Nominal diameter only	Csak névleges átmérő
 None – draw it with the redline / greenline tools of the toolbar.	Nincs – rajzolja meg az eszköztár redline / greenline eszközeivel.
 None – editing a page or the project data locks it.	Nincs – egy oldal vagy a projektadatok szerkesztése zárolja azokat.
 None: it stays dark	Nincs: sötét marad
@@ -3082,6 +3086,8 @@ Takes the point out of the route	Kiveszi a pontot az útvonalból
 Takes the rights of the role away, whatever other grants give	Visszavonja a szerepkör jogosultságait, függetlenül attól, hogy más hozzárendelések mit adnak
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	A legkisebb súlyú utat választja: hossza rácslépésekben, töréspontonként 1,2 és keresztezett vezetékenként 1,5. Ki: a vezetékek megnyúlnak, és megtartják a sarkaikat.
 Takes the year of weather out of the project	Kiveszi az időjárási évet a projektből
+Tap drill only	Csak magfurat
+Tapped holes	Menetes furatok
 Target languages	Célnyelvek
 Task area on it	Látási feladat területe rajta
 Tell me of new releases, install them when I say so	Új verziók jelzése, telepítés csak kérésre

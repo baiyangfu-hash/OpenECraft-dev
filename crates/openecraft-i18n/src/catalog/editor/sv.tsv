@@ -764,6 +764,7 @@ Default label	Standardetikett
 Default medium	Standardmedium
 Default of the definition	Definitionens standard
 Default rules	Standardregler
+Default settings	Standardinställningar
 Default values	Standardvärden
 Define	Definiera
 Define all used	Definiera alla använda
@@ -1583,6 +1584,7 @@ Lighting view	Belysningsvy
 Lightning protection	Åskskydd
 Lightning protection of building {}	Åskskydd för byggnad {}
 Like two fingers	Som två fingrar
+Limit diameter	Gränsdiameter
 Limits in effect	Gällande gränsvärden
 Line to PE at the supply point; 0 = from the highest short-circuit current	Fas mot PE vid matningspunkten; 0 = från den högsta kortslutningsströmmen
 Line up on the rail	Rada upp på skenan
@@ -1769,6 +1771,7 @@ My page	Min sida
 NC data	NC-data
 NC data (DWG)	NC-data (DWG)
 NC data (DXF)	NC-data (DXF)
+NC data as DXF and DWG	NC-data som DXF och DWG
 NC data of this face (DWG)	NC-data för den här ytan (DWG)
 NC data of this face (DXF)	NC-data för den här ytan (DXF)
 Nailboard (SVG)…	Spikbräde (SVG)…
@@ -1934,6 +1937,7 @@ No terminal strips: place terminals in a schematic first.	Inga plintrader: place
 No user symbols yet. Create one or copy a built-in symbol.	Inga användarsymboler ännu. Skapa en eller kopiera en inbyggd symbol.
 No voltage: no source reaches this wire	Ingen spänning: ingen källa når den här ledningen
 Node	Nod
+Nominal diameter only	Endast nominell diameter
 None – draw it with the redline / greenline tools of the toolbar.	Inga – rita dem med redline- / greenline-verktygen i verktygsfältet.
 None – editing a page or the project data locks it.	Inga – när du redigerar en sida eller projektdata låses den.
 None: it stays dark	Ingen: den förblir mörk
@@ -3077,6 +3081,8 @@ Takes the point out of the route	Tar bort punkten från vägen
 Takes the rights of the role away, whatever other grants give	Tar bort rollens behörigheter, oavsett vad andra tilldelningar ger
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Tar vägen med lägst vikt: dess längd i rastersteg, 1,2 per böj och 1,5 per korsad ledning. Av: ledningarna sträcks och behåller sina hörn.
 Takes the year of weather out of the project	Tar bort väderåret från projektet
+Tap drill only	Endast gänghål
+Tapped holes	Gängade hål
 Target languages	Målspråk
 Task area on it	Synuppgiftsområde på den
 Tell me of new releases, install them when I say so	Berätta om nya versioner, installera dem när jag säger till

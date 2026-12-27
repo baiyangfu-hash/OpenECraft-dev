@@ -435,6 +435,19 @@ de la envolvente en un archivo ZIP, un clic en un programa solo ese; *Entregar c
 los registra, y la comprobación nombra los programas que cambian después. Las órdenes son
 `machining_strategy`, `set_cnc_machine` y `manufacturing_handoff`.
 
+Para una máquina que lee un dibujo, *Datos CN en DXF y DWG* en la misma ventana fija la capa y
+el color del contorno, los taladros, las roscas, los espárragos soldados y los recortes. Un
+nombre de capa puede contener `{face}`, `{diameter}` y `{thread}`: `HOLE_D{diameter}` da una
+capa por diámetro. *Diámetro límite* decide qué se taladra: los taladros y recortes redondos
+hasta ese diámetro se escriben como taladros, los mayores como recortes, pero un agujero
+roscado es siempre un taladro. Un agujero roscado recibe su taladro previo y su diámetro
+nominal, o solo uno de los dos, entonces en la capa de las roscas. *Nombre del archivo* acepta
+`{project}`, `{enclosure}` y `{face}`. *Guardar todas las chapas en DXF…* y *… en DWG…*
+escriben cada chapa con un taladro o un recorte en un archivo ZIP. La orden es
+`nc_dxf_settings`, las exportaciones son `nc_dxf`, `nc_dwg` y `nc_csv` (`enclosure`, `face`) y
+`nc_zip` (`files=dxf`, `dwg` o `csv`). Los desarrollos de las pletinas de cobre conservan sus
+propias capas.
+
 ## Cableado virtual y grados de llenado de las canaletas
 
 Cada conexión del esquema entre dispositivos colocados se tiende desde su punto de

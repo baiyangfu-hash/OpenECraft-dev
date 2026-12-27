@@ -11,6 +11,7 @@ use openecraft_core::manufacturing::machines::{self, Dialect, Machine, MachineKi
 use openecraft_core::manufacturing::{handoff, post, strategy, Method, Strategy};
 use openecraft_core::model::Project;
 use openecraft_core::panel::Face;
+use openecraft_core::production::nc_dxf::{self, NcDxf, ThreadCircle};
 use openecraft_core::production::{self, SheetExt};
 use openecraft_core::zip::ZipWriter;
 use openecraft_harness_formats::wire_record::{self, Removal};
@@ -34,6 +35,8 @@ pub struct MachiningUi {
     pub draft: Option<Machine>,
     /// The strategy while a number of it is dragged or typed.
     pub numbers: Option<Strategy>,
+    /// The settings of the NC data as they are being edited, not in the project yet.
+    pub nc: Option<NcDxf>,
     /// The sheets as they were last planned, and what of.
     pub sheets: Option<(MadeOf, Rc<Vec<SheetRow>>)>,
     /// The wires as they were last counted, and what of: the state of the project and its analysis.
@@ -133,7 +136,7 @@ pub fn programs_zip(prj: &Project, enc: usize) -> Result<(String, Vec<u8>), Stri
 fn exported(session: &Session, plugins: &Plugins, name: &str, args: Value) -> Result<(String, &'static str, Vec<u8>), String> {
     let e = plugins.exporter(name).ok_or_else(|| tr_fmt!("Unknown export: {}", name))?;
     let file = (e.run)(&session.prj, &session.analysis, &Args(&args.as_object().cloned().unwrap_or_default()))?;
-    let ext = if e.extension == "xml" { "xml" } else { "csv" };
+    let ext = ["xml", "zip"].into_iter().find(|x| *x == e.extension).unwrap_or("csv");
     Ok((format!("{name}.{ext}"), ext, file.into_bytes()))
 }
 
@@ -267,7 +270,7 @@ pub fn machining_pane(session: &mut Session, plugins: &Plugins, st: &mut Machini
     }
     let rows = st.sheets.as_ref().map(|(_, r)| r.clone()).unwrap_or_default();
     let all = machines::all(&session.prj);
-    let on = ["machining_strategy", "set_cnc_machine", "manufacturing_handoff", "mark_wires_exported", "forget_exported_wires"].iter().all(|c| plugins.command(c).is_some());
+    let on = ["machining_strategy", "nc_dxf_settings", "set_cnc_machine", "manufacturing_handoff", "mark_wires_exported", "forget_exported_wires"].iter().all(|c| plugins.command(c).is_some());
     let prj = &session.prj;
     let name = prj.layout.enclosures[enc].name.clone();
     ui_kit::toolbar(ui, |ui| {
@@ -306,6 +309,8 @@ pub fn machining_pane(session: &mut Session, plugins: &Plugins, st: &mut Machini
             ui.add_space(6.0);
             ui_kit::card(ui, |ui| strategy_row(ui, &prj.layout.manufacturing.strategy, &mut st.numbers, &mut commands));
             ui.add_space(6.0);
+            ui_kit::card(ui, |ui| nc_card(ui, session, plugins, &name, &mut st.nc, &mut out, &mut commands));
+            ui.add_space(6.0);
             ui_kit::card(ui, |ui| machine_editor(ui, prj, &all, st, &rows, &mut commands));
         });
     });
@@ -314,6 +319,7 @@ pub fn machining_pane(session: &mut Session, plugins: &Plugins, st: &mut Machini
             Ok(v) if command == "manufacturing_handoff" => out.note = v["job"].as_str().map(|job| tr_fmt!("Handed off as job {}", job)),
             // Stored: shown as the project has it.
             Ok(_) if command == "set_cnc_machine" => st.draft = None,
+            Ok(_) if command == "nc_dxf_settings" => st.nc = None,
             Ok(_) => {}
             Err(e) => out.error = Some(e),
         }
@@ -433,6 +439,85 @@ fn strategy_row(ui: &mut egui::Ui, now: &Strategy, numbers: &mut Option<Strategy
             *numbers = Some(s);
         }
     });
+}
+
+/// The arguments of `nc_dxf_settings` that store `s`.
+pub fn nc_args(s: &NcDxf) -> Value {
+    let mut v = json!({ "limit_diameter": s.limit_diameter, "thread_circle": s.thread_circle.key(), "file_name": s.file_name });
+    for ((key, _, _), layer) in nc_dxf::LAYERS.iter().zip(nc_dxf::layers_of(s)) {
+        v[format!("{key}_layer")] = layer.name.clone().into();
+        v[format!("{key}_color")] = layer.color.into();
+    }
+    v
+}
+
+fn circle_title(c: ThreadCircle) -> &'static str {
+    match c {
+        ThreadCircle::Both => tr("Tap drill and nominal diameter"),
+        ThreadCircle::Core => tr("Tap drill only"),
+        ThreadCircle::Nominal => tr("Nominal diameter only"),
+    }
+}
+
+/// How the sheets are written as DXF and DWG for machines that take a drawing.
+fn nc_card(ui: &mut egui::Ui, session: &Session, plugins: &Plugins, enclosure: &str, draft: &mut Option<NcDxf>, out: &mut MachiningOut, commands: &mut Vec<(&'static str, Value)>) {
+    ui_kit::card_header(ui, tr("NC data as DXF and DWG"));
+    let stored = &session.prj.layout.manufacturing.nc_dxf;
+    let mut s = draft.clone().unwrap_or_else(|| stored.clone());
+    ui.horizontal_wrapped(|ui| {
+        if draft.is_some() {
+            let problem = nc_dxf::check(&s).err();
+            if ui.add_enabled(problem.is_none(), egui::Button::new(tr("Apply"))).clicked() {
+                commands.push(("nc_dxf_settings", nc_args(&s)));
+            }
+            if ui.button(tr("Discard changes")).clicked() {
+                s = stored.clone();
+            }
+            if let Some(p) = problem {
+                ui.colored_label(ui.visuals().warn_fg_color, p);
+            }
+            return;
+        }
+        for (label, files) in [(tr("Save all sheets as DXF…"), "dxf"), (tr("Save all sheets as DWG…"), "dwg")] {
+            if icons::text_button(ui, Icon::Download, label).on_hover_text(tr("Every sheet of the enclosure with a hole or a cutout, in one ZIP file")).clicked() {
+                match exported(session, plugins, "nc_zip", json!({ "enclosure": enclosure, "files": files })) {
+                    Ok(file) => out.save = Some(file),
+                    Err(e) => out.error = Some(e),
+                }
+            }
+        }
+        if !stored.is_default() && ui.button(tr("Default settings")).clicked() {
+            commands.push(("nc_dxf_settings", json!({ "reset": true })));
+        }
+    });
+    egui::Grid::new("machining_nc_layers").num_columns(3).spacing([12.0, 4.0]).show(ui, |ui| {
+        for h in [tr("Kind"), tr("Layer"), tr("Colour")] {
+            ui.label(RichText::new(h).strong());
+        }
+        ui.end_row();
+        for ((_, title, known), layer) in nc_dxf::LAYERS.iter().zip(nc_dxf::layers_mut(&mut s)) {
+            ui.label(tr(title));
+            let list: Vec<String> = known.iter().map(|k| format!("{{{k}}}")).collect();
+            ui.text_edit_singleline(&mut layer.name).on_hover_text(tr_fmt!("Placeholders: {}", list.join(", ")));
+            ui.add(DragValue::new(&mut layer.color).range(1..=255).clamp_existing_to_range(false)).on_hover_text(tr("AutoCAD colour index, 1 to 255"));
+            ui.end_row();
+        }
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tr("Limit diameter")).on_hover_text(tr("Round holes and cutouts up to this diameter are written as holes, larger ones as cutouts; 0: each as it is defined. A tapped hole is always a hole."));
+        mm(ui, &mut s.limit_diameter);
+        ui.label(tr("Tapped holes"));
+        egui::ComboBox::from_id_salt("machining_nc_threads").selected_text(circle_title(s.thread_circle)).show_ui(ui, |ui| {
+            for c in ThreadCircle::ALL {
+                ui.selectable_value(&mut s.thread_circle, c, circle_title(c));
+            }
+        });
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tr("File name"));
+        ui.text_edit_singleline(&mut s.file_name).on_hover_text(tr_fmt!("Placeholders: {}", "{project}, {enclosure}, {face}"));
+    });
+    *draft = (s != *stored).then_some(s);
 }
 
 fn machine_editor(ui: &mut egui::Ui, prj: &Project, all: &[Machine], st: &mut MachiningUi, rows: &[SheetRow], commands: &mut Vec<(&'static str, Value)>) {

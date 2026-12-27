@@ -743,6 +743,7 @@ Default label	既定のラベル
 Default medium	既定の媒体
 Default of the definition	定義の既定値
 Default rules	既定のルール
+Default settings	既定の設定
 Default values	既定値
 Define	定義
 Define all used	使用中のものをすべて定義
@@ -1538,6 +1539,7 @@ Lighting view	照明ビュー
 Lightning protection	雷保護
 Lightning protection of building {}	建物 {} の雷保護
 Like two fingers	2 本指と同じ
+Limit diameter	限界直径
 Limits in effect	適用中の制限値
 Line to PE at the supply point; 0 = from the highest short-circuit current	電源供給点での線-PE 間。0 = 最大短絡電流から算出
 Line up on the rail	レール上に整列
@@ -1723,6 +1725,7 @@ My page	マイページ
 NC data	NC データ
 NC data (DWG)	NC データ (DWG)
 NC data (DXF)	NC データ (DXF)
+NC data as DXF and DWG	DXF と DWG の NC データ
 NC data of this face (DWG)	この面の NC データ (DWG)
 NC data of this face (DXF)	この面の NC データ (DXF)
 Nailboard (SVG)…	布線板 (SVG)…
@@ -1880,6 +1883,7 @@ No terminal strips: place terminals in a schematic first.	端子台がありま�
 No user symbols yet. Create one or copy a built-in symbol.	ユーザーシンボルはまだありません。作成するか、組み込みシンボルをコピーしてください。
 No voltage: no source reaches this wire	電圧なし: どの電源もこの電線に達していません
 Node	ノード
+Nominal diameter only	呼び径のみ
 None – draw it with the redline / greenline tools of the toolbar.	なし – ツールバーのレッドライン / グリーンラインツールで描画してください。
 None – editing a page or the project data locks it.	なし – ページまたはプロジェクトデータを編集するとロックされます。
 None: it stays dark	なし: 消灯のまま
@@ -2985,6 +2989,8 @@ Takes the point out of the route	経路から点を取り除きます
 Takes the rights of the role away, whatever other grants give	他の付与内容にかかわらず、ロールの権限を取り消します
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	重みが最小の経路を選びます: グリッド単位の長さ、曲がりごとに 1.2、交差する配線ごとに 1.5。オフ: 配線は伸びて角を保ちます。
 Takes the year of weather out of the project	プロジェクトから年間気象を取り除きます
+Tap drill only	下穴のみ
+Tapped holes	ねじ穴
 Target languages	ターゲット言語
 Task area on it	その上の作業領域
 Tell me of new releases, install them when I say so	新しいリリースを知らせ、指示したときにインストールする

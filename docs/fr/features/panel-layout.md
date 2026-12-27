@@ -437,6 +437,19 @@ l'enveloppe dans un fichier ZIP, un clic sur un programme seulement celui-ci ; *
 comme ordre* les enregistre, et le contrôle nomme les programmes modifiés ensuite. Les
 commandes sont `machining_strategy`, `set_cnc_machine` et `manufacturing_handoff`.
 
+Pour une machine qui lit un dessin, *Données CN en DXF et DWG* dans la même fenêtre fixe le
+calque et la couleur du contour, des perçages, des filetages, des goujons soudés et des
+découpes. Un nom de calque peut contenir `{face}`, `{diameter}` et `{thread}` :
+`HOLE_D{diameter}` donne un calque par diamètre. *Diamètre limite* décide de ce qui est percé :
+les perçages et découpes ronds jusqu'à ce diamètre sont écrits comme perçages, les plus grands
+comme découpes, mais un trou taraudé est toujours un perçage. Un trou taraudé reçoit son
+avant-trou et son diamètre nominal, ou un seul des deux, alors sur le calque des filetages.
+*Nom du fichier* accepte `{project}`, `{enclosure}` et `{face}`. *Enregistrer toutes les tôles
+en DXF…* et *… en DWG…* écrivent chaque tôle avec un perçage ou une découpe dans un fichier
+ZIP. La commande est `nc_dxf_settings`, les exports sont `nc_dxf`, `nc_dwg` et `nc_csv`
+(`enclosure`, `face`) et `nc_zip` (`files=dxf`, `dwg` ou `csv`). Les développés des barres de
+cuivre gardent leurs propres calques.
+
 ## Câblage virtuel et taux de remplissage des goulottes
 
 Chaque liaison du schéma entre appareils placés est routée depuis son point de

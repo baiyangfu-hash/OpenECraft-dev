@@ -763,6 +763,7 @@ Default label	Стандартна мітка
 Default medium	Стандартне середовище
 Default of the definition	За замовчуванням з визначення
 Default rules	Стандартні правила
+Default settings	Типові налаштування
 Default values	Значення за замовчуванням
 Define	Визначити
 Define all used	Визначити всі використані
@@ -1582,6 +1583,7 @@ Lighting view	Вигляд освітлення
 Lightning protection	Блискавкозахист
 Lightning protection of building {}	Блискавкозахист будівлі {}
 Like two fingers	Як два пальці
+Limit diameter	Граничний діаметр
 Limits in effect	Чинні граничні значення
 Line to PE at the supply point; 0 = from the highest short-circuit current	Фаза – PE у точці живлення; 0 = з найбільшого струму короткого замикання
 Line up on the rail	Вишикувати на рейці
@@ -1768,6 +1770,7 @@ My page	Моя сторінка
 NC data	Дані ЧПК
 NC data (DWG)	Дані ЧПК (DWG)
 NC data (DXF)	Дані ЧПК (DXF)
+NC data as DXF and DWG	Дані ЧПК у DXF і DWG
 NC data of this face (DWG)	Дані ЧПК цієї грані (DWG)
 NC data of this face (DXF)	Дані ЧПК цієї грані (DXF)
 Nailboard (SVG)…	Шаблон джгута (SVG)…
@@ -1933,6 +1936,7 @@ No terminal strips: place terminals in a schematic first.	Немає клемн�
 No user symbols yet. Create one or copy a built-in symbol.	Символів користувача ще немає. Створіть символ або скопіюйте вбудований.
 No voltage: no source reaches this wire	Немає напруги: жодне джерело не досягає цього проводу
 Node	Вузол
+Nominal diameter only	Лише номінальний діаметр
 None – draw it with the redline / greenline tools of the toolbar.	Немає – малюйте її інструментами червоної / зеленої розмітки на панелі інструментів.
 None – editing a page or the project data locks it.	Немає – редагування сторінки або даних проєкту блокує їх.
 None: it stays dark	Немає: залишається темним
@@ -3076,6 +3080,8 @@ Takes the point out of the route	Вилучає точку зі шляху
 Takes the rights of the role away, whatever other grants give	Позбавляє прав ролі незалежно від того, що надають інші призначення
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Обирає шлях із найменшою вагою: його довжина в кроках сітки, 1,2 за згин і 1,5 за перетнутий провід. Вимк.: проводи розтягуються та зберігають свої кути.
 Takes the year of weather out of the project	Вилучає рік погоди з проєкту
+Tap drill only	Лише отвір під різьбу
+Tapped holes	Різьбові отвори
 Target languages	Цільові мови
 Task area on it	Зона зорової задачі на ньому
 Tell me of new releases, install them when I say so	Повідомляти про нові версії, встановлювати за моїм рішенням

@@ -2345,6 +2345,7 @@ Thermometer / pyrometer	온도계 / 고온계
 This format needs a page	이 형식에는 페이지가 필요합니다
 This is subproject {} of {}	{1}의 하위 프로젝트 {0}입니다
 This project is not a subproject	이 프로젝트는 하위 프로젝트가 아닙니다
+Threads	나사산
 Through hole	관통 구멍
 Through hole with nut	너트 체결 관통 구멍
 Through-beam receiver, 3-wire	투과형 수광기, 3선식
@@ -2530,6 +2531,7 @@ Wattmeter, recording	전력계, 기록식
 Wavemeter	파장계
 Wearing part	소모품
 Weld stud	용접 스터드
+Weld studs	용접 스터드
 Wetted material	접액부 재질
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	페이지의 위치로 가는 링크가 표시하는 것: keep(뷰어의 배율, 기본값), page(전체 페이지) 또는 도면 크기의 백분율, 예: 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	유리의 오염이 남기는 주광은 0 초과 1 이하입니다

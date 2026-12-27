@@ -2338,6 +2338,7 @@ Thermometer / pyrometer	温度计 / 高温计
 This format needs a page	此格式需要一个页
 This is subproject {} of {}	这是 {1} 的子项目 {0}
 This project is not a subproject	此项目不是子项目
+Threads	螺纹
 Through hole	通孔
 Through hole with nut	带螺母的通孔
 Through-beam receiver, 3-wire	对射式接收器，3 线制
@@ -2520,6 +2521,7 @@ Wattmeter, recording	功率记录仪
 Wavemeter	波长计
 Wearing part	易损件
 Weld stud	焊接螺柱
+Weld studs	焊接螺柱
 Wetted material	接液材料
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	指向页面某处的链接显示的内容：keep（查看器的缩放，默认）、page（整页）或图纸尺寸的百分比，例如 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	窗玻璃上污垢留下的日光大于 0 且至多为 1

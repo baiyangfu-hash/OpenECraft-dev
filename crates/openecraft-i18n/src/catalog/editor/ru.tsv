@@ -763,6 +763,7 @@ Default label	Подпись по умолчанию
 Default medium	Среда по умолчанию
 Default of the definition	По умолчанию из определения
 Default rules	Правила по умолчанию
+Default settings	Настройки по умолчанию
 Default values	Значения по умолчанию
 Define	Определить
 Define all used	Определить все используемые
@@ -1582,6 +1583,7 @@ Lighting view	Вид освещения
 Lightning protection	Молниезащита
 Lightning protection of building {}	Молниезащита здания {}
 Like two fingers	Как два пальца
+Limit diameter	Предельный диаметр
 Limits in effect	Действующие пределы
 Line to PE at the supply point; 0 = from the highest short-circuit current	Фаза – PE в точке питания; 0 = из наибольшего тока короткого замыкания
 Line up on the rail	Выстроить на рейке
@@ -1768,6 +1770,7 @@ My page	Мой лист
 NC data	Данные ЧПУ
 NC data (DWG)	Данные ЧПУ (DWG)
 NC data (DXF)	Данные ЧПУ (DXF)
+NC data as DXF and DWG	Данные ЧПУ в DXF и DWG
 NC data of this face (DWG)	Данные ЧПУ этой поверхности (DWG)
 NC data of this face (DXF)	Данные ЧПУ этой поверхности (DXF)
 Nailboard (SVG)…	Плаз (SVG)…
@@ -1933,6 +1936,7 @@ No terminal strips: place terminals in a schematic first.	Нет клеммны�
 No user symbols yet. Create one or copy a built-in symbol.	Пользовательских символов пока нет. Создайте символ или скопируйте встроенный.
 No voltage: no source reaches this wire	Нет напряжения: ни один источник не доходит до этого провода
 Node	Узел
+Nominal diameter only	Только номинальный диаметр
 None – draw it with the redline / greenline tools of the toolbar.	Нет – рисуйте их инструментами красной / зелёной правки на панели инструментов.
 None – editing a page or the project data locks it.	Нет – изменение листа или данных проекта блокирует их.
 None: it stays dark	Нет: остаётся тёмным
@@ -3076,6 +3080,8 @@ Takes the point out of the route	Убирает точку из пути
 Takes the rights of the role away, whatever other grants give	Отнимает права роли независимо от того, что дают другие назначения
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Выбирает путь с наименьшим весом: его длина в шагах сетки, 1,2 за изгиб и 1,5 за пересечённый провод. Выкл.: провода растягиваются и сохраняют свои углы.
 Takes the year of weather out of the project	Убирает год погоды из проекта
+Tap drill only	Только отверстие под резьбу
+Tapped holes	Резьбовые отверстия
 Target languages	Целевые языки
 Task area on it	Рабочая зона на нём
 Tell me of new releases, install them when I say so	Сообщать о новых версиях, устанавливать по моему решению

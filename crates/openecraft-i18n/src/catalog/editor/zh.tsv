@@ -741,6 +741,7 @@ Default label	默认标签
 Default medium	默认介质
 Default of the definition	定义的默认值
 Default rules	默认规则
+Default settings	默认设置
 Default values	默认值
 Define	定义
 Define all used	定义所有已使用的
@@ -1535,6 +1536,7 @@ Lighting view	照明视图
 Lightning protection	防雷
 Lightning protection of building {}	建筑物 {} 的防雷
 Like two fingers	与双指相同
+Limit diameter	极限直径
 Limits in effect	生效的限值
 Line to PE at the supply point; 0 = from the highest short-circuit current	电源进线点的相对 PE 故障电流；0 = 根据最大短路电流计算
 Line up on the rail	在导轨上排列
@@ -1720,6 +1722,7 @@ My page	我的页
 NC data	NC 数据
 NC data (DWG)	NC 数据 (DWG)
 NC data (DXF)	NC 数据 (DXF)
+NC data as DXF and DWG	DXF 和 DWG 格式的 NC 数据
 NC data of this face (DWG)	此面的 NC 数据 (DWG)
 NC data of this face (DXF)	此面的 NC 数据 (DXF)
 Nailboard (SVG)…	钉板图 (SVG)…
@@ -1876,6 +1879,7 @@ No terminal strips: place terminals in a schematic first.	无端子排：请先�
 No user symbols yet. Create one or copy a built-in symbol.	尚无用户符号。创建一个符号或复制内置符号。
 No voltage: no source reaches this wire	无电压：没有电源到达此导线
 Node	节点
+Nominal diameter only	仅公称直径
 None – draw it with the redline / greenline tools of the toolbar.	无 – 使用工具栏中的红线 / 绿线工具绘制。
 None – editing a page or the project data locks it.	无 – 编辑页或项目数据时会将其锁定。
 None: it stays dark	无：保持不亮
@@ -2979,6 +2983,8 @@ Takes the point out of the route	将点从路线中移除
 Takes the rights of the role away, whatever other grants give	收回该角色的权限，不论其他授权如何
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	采用权重最小的路径：以栅格步数计的长度，每个弯折 1.2，每跨过一根导线 1.5。关闭：导线拉伸并保留其拐角。
 Takes the year of weather out of the project	将气象年从项目中移除
+Tap drill only	仅底孔
+Tapped holes	螺纹孔
 Target languages	目标语言
 Task area on it	其上的任务区
 Tell me of new releases, install them when I say so	提示新版本，由我决定何时安装
