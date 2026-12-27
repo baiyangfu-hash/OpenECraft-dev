@@ -1055,7 +1055,10 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
         (tr_const!("Conductor kind"), 0.5),
         (tr_const!("External wired"), 2.0),
         (tr_const!("Internal wired"), 2.0),
+        (tr_const!("PLC address"), 0.8),
     ]);
+    let columns = t.headers.len();
+    let addresses = openecraft_core::plc::addresses_by_net(prj, nl);
     use openecraft_core::strips::ElementKind;
     let mut phases = None;
     for strip in openecraft_core::strips::strip_tags(prj) {
@@ -1066,7 +1069,7 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
         for e in openecraft_core::strips::strip_layout(prj, &strip) {
             let accessory = |title: &str| {
                 let mut v = vec![strip.clone(), title.to_string(), String::new(), String::new(), e.part.clone()];
-                v.resize(13, String::new());
+                v.resize(columns, String::new());
                 v
             };
             match &e.kind {
@@ -1080,7 +1083,8 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
                         let level = if e.levels.is_empty() { String::new() } else { r.level.to_string() };
                         let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
                         let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, conns, &strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
-                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired], target);
+                        let address = target.map(|(_, id)| address_at(&addresses, nl, id)).unwrap_or_default();
+                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired, address], target);
                     }
                 }
                 ElementKind::EndBracket => t.push(accessory(tr("End bracket")), None),
@@ -1091,12 +1095,18 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
         for j in strip_jumpers {
             let level = if j.level > 1 { j.level.to_string() } else { String::new() };
             let mut row = vec![strip.clone(), openecraft_core::strips::jumper_kind_title(j.kind).into(), level, j.number.to_string(), j.part.clone(), j.length_text(), String::new(), j.broken_text(), j.span_text()];
-            row.resize(13, String::new());
+            row.resize(columns, String::new());
             t.push(row, None);
         }
     }
     t
 }
+
+/// The PLC address behind the terminal or pin symbol `id` ([`openecraft_core::plc::addresses_by_net`]).
+fn address_at(addresses: &std::collections::HashMap<usize, String>, nl: &Netlist, id: u64) -> String {
+    nl.pin_net.get(&(id, 0)).and_then(|n| addresses.get(n)).cloned().unwrap_or_default()
+}
+
 fn plug_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
     let mut t = Table::with_widths(&[
         (tr_const!("Plug"), 0.8),
@@ -1106,11 +1116,14 @@ fn plug_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
         (tr_const!("Potential"), 1.0),
         (tr_const!("Location"), 0.8),
         (tr_const!("Function text"), 1.6),
+        (tr_const!("PLC address"), 0.8),
     ]);
+    let addresses = openecraft_core::plc::addresses_by_net(prj, nl);
     for plug in openecraft_core::plugs::plug_tags(prj) {
         for r in openecraft_core::plugs::rows(prj, &plug, nl, open) {
             let target = r.pins.first().map(|p| (p.page, p.id));
-            t.push(vec![plug.clone(), r.label, r.socket, r.pin, r.potential, r.location, r.function_text], target);
+            let address = target.map(|(_, id)| address_at(&addresses, nl, id)).unwrap_or_default();
+            t.push(vec![plug.clone(), r.label, r.socket, r.pin, r.potential, r.location, r.function_text, address], target);
         }
     }
     t
