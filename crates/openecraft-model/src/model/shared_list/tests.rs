@@ -263,10 +263,11 @@ fn every_kind_of_holder_is_bound_and_named_on_a_page_of_its_own() {
 #[test]
 fn a_value_that_is_not_a_number_changes_nothing_else_of_a_comparison() {
     use crate::model::device_ref::{CableRef, DeviceRef};
-    type Row = (f32, DeviceRef, CableRef, f32, &'static str, char);
-    let row = |text| -> Row { (f32::NAN, DeviceRef(7), CableRef(0), 0.0, text, '"') };
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    struct Row(f32, DeviceRef, CableRef, f32, &'static str, char);
+    let row = |text| Row(f32::NAN, DeviceRef(7), CableRef(0), 0.0, text, '"');
     let a = row("a \"-0.0\" \\");
-    assert!(same(&a, &a.clone()));
+    assert!(same(&a, &row(a.4)));
     assert!(same(&a, &Row { 1: DeviceRef(12), 2: CableRef(3), 3: -0.0, ..a }));
     assert!(!same(&a, &Row { 3: -0.05, ..a }) && !same(&Row { 3: 0.05, ..a }, &Row { 3: -0.05, ..a }));
     assert!(!same(&a, &Row { 0: f32::INFINITY, ..a }) && !same(&a, &Row { 0: 1.0, ..a }));

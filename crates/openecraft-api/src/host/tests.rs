@@ -1055,7 +1055,7 @@ fn commands_work_in_a_project_with_a_value_that_is_not_a_number() {
         ("rename_device", json!({ "tag": "-Q1", "new_tag": "-K79" })),
         ("rename_symbol_device", json!({ "id": odd, "new_tag": "-K80" })),
         ("rename_symbol_device", json!({ "id": other, "new_tag": "-K81" })),
-        ("renumber_devices", json!({})),
+        ("renumber_devices", json!({ "start": 50 })),
         ("place_symbol", json!({ "page": name, "symbol": "coil", "x": 40, "y": 40, "tag": "-K82" })),
     ] {
         let mut prj = prj.clone();
