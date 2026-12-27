@@ -13,7 +13,7 @@ use openecraft_core::model::*;
 use openecraft_core::netlist::{pin_designation, Connection, Net, Netlist, PinRef};
 use openecraft_core::params::Text;
 use openecraft_core::symbols::Func;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, OnceLock};
 
 pub(crate) use fluid_reports::tubing_cells;
@@ -104,6 +104,7 @@ pub(crate) fn step_table(prj: &Project, an: &Analysis, kind: ReportKind) -> Tabl
         ReportKind::FormsOverview => overviews::forms_overview(prj),
         ReportKind::FrameOverview => overviews::frame_overview(prj),
         ReportKind::OptionsOverview => overviews::options_overview(prj),
+        ReportKind::ConnectionTracking => connection_tracking(prj, netlist, conns),
         ReportKind::PlcAssignment
         | ReportKind::TubingList
         | ReportKind::PctLoops
@@ -207,6 +208,7 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
         ReportKind::FormsOverview => Some((vec![Pages, Rest, Forms], Arc::new(|rd: &Reader| Ok(overviews::forms_overview(&rd.view(&[Pages, Rest, Forms])))))),
         ReportKind::FrameOverview => Some((vec![Pages, Rest, Forms], Arc::new(|rd: &Reader| Ok(overviews::frame_overview(&rd.view(&[Pages, Rest, Forms])))))),
         ReportKind::OptionsOverview => Some((vec![Pages, Rest], Arc::new(move |rd: &Reader| Ok(overviews::options_overview(&rd.view(&project)))))),
+        ReportKind::ConnectionTracking => Some((vec![Pages, Rest, Netlist, Connections], Arc::new(move |rd: &Reader| Ok(connection_tracking(&rd.view(&project), rd.netlist(), rd.connections()))))),
         ReportKind::CableOverview => Some((vec![Pages, Rest, Connections], Arc::new(move |rd: &Reader| Ok(cable_overview(&rd.view(&project), rd.connections()))))),
         ReportKind::CableDiagram => Some((vec![Pages, Rest, Connections], Arc::new(move |rd: &Reader| Ok(cable_diagram(&rd.view(&project), rd.connections()))))),
         ReportKind::TemperatureRise => Some((vec![Pages, Rest], Arc::new(move |rd: &Reader| Ok(openecraft_core::climate::rise::table(&rd.view(&project)))))),
@@ -294,6 +296,7 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
         K::FormsOverview => &["Title blocks", "Formulardokumentation"],
         K::FrameOverview => &["Sheet format", "Normblattdokumentation"],
         K::OptionsOverview => &["Variants", "Projektoptionen"],
+        K::ConnectionTracking => &["Signal path", "Trace", "Wire path", "Verbindungsverfolgung"],
         K::KnxDevices => &["KNX", "ETS", "Physical address", "Bus load", "Line coupler", "Physikalische Adresse", "Busspannungsversorgung"],
         K::DrillingPattern => &["Drilling plan", "Hole pattern", "Bohrbild", "NC"],
         K::StructureOverview => &["IEC 81346", "IEC 61355", "Legend", "Strukturkennzeichenübersicht"],
@@ -1173,6 +1176,39 @@ fn connection_list(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connect
         cells[2] = c.net.clone();
         cells[4] = pin_place(prj, c.b);
         t.push(cells.into(), Some((c.b.page, prj.pages[c.b.page].symbols[c.b.sym].id)));
+    }
+    t
+}
+
+/// The connections in the order they are followed from device to device ([`openecraft_core::tracking`]), a way after the
+/// other: named by its first and its last connection point, with a number where ways share both.
+fn connection_tracking(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Table {
+    let mut t = Table::with_widths(&[
+        (tr_const!("Connection path"), 1.8),
+        (tr_const!("Step no."), 0.4),
+        (tr_const!("From"), 1.4),
+        (tr_const!("To"), 1.4),
+        (tr_const!("Potential"), 0.8),
+        (tr_const!("Wire no."), 0.7),
+        (tr_const!("Cable"), 0.8),
+        (tr_const!("Core"), 0.5),
+        (tr_const!("Page"), 0.6),
+    ]);
+    let mut names: HashMap<String, usize> = HashMap::new();
+    for track in openecraft_core::tracking::tracks(prj, nl, conns) {
+        let (Some(first), Some(last)) = (track.first(), track.last()) else { continue };
+        let mut name = format!("{} – {}", pin_designation(prj, first.from), pin_designation(prj, last.to));
+        let n = names.entry(name.clone()).or_default();
+        *n += 1;
+        if *n > 1 {
+            name = format!("{name} ({n})");
+        }
+        for (k, s) in track.iter().enumerate() {
+            let c = &conns[s.connection];
+            let target = (s.to.page, prj.pages[s.to.page].symbols[s.to.sym].id);
+            let cells = [name.clone(), (k + 1).to_string(), pin_designation(prj, s.from), pin_designation(prj, s.to), c.potential.clone(), c.number.clone(), c.cable.clone(), c.core.clone(), pin_place(prj, s.to)];
+            t.push(cells.into(), Some(target));
+        }
     }
     t
 }

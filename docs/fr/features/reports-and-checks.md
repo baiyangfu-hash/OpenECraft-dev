@@ -56,6 +56,12 @@ viennent en dernier avec un nom vide. La *Vue d'ensemble des symboles*
 *Documentation des cadres* (`frame_overview`) et la *Vue d'ensemble des options du projet*
 (`options_overview`) listent ce avec quoi le projet est dessiné et les pages concernées.
 
+**Suivi des connexions** : *Suivi des connexions* (`connection_tracking`) liste les connexions dans l'ordre où on les suit
+d'appareil en appareil, à travers les bornes, les connecteurs accouplés, les pôles et les contacts (ouverts ou fermés) :
+chemin, étape, les deux points de raccordement, potentiel, numéro de fil, câble, conducteur et page. Chaque connexion est
+sur un seul chemin. Là où un chemin se divise, la première branche continue et chacune des autres est un chemin à part ;
+une boucle s'arrête là où elle se ferme. Un filtre du formulaire de rapport sur *Chemin de connexion* ou *Potentiel* en montre un.
+
 **Barres de cuivre** : le rapport *Barres de cuivre* (`copper_bars`) liste les barres de
 cuivre pliées et percées de l'implantation (`add_copper_bar`) avec leur profil, leur
 nombre, leur longueur développée, le nombre de pliages, de trous et de trous oblongs, et

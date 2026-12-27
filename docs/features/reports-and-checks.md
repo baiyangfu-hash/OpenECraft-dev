@@ -50,6 +50,12 @@ used with their part numbers; parts without a company come last with an empty na
 frame documentation* (`frame_overview`) and *Project options overview*
 (`options_overview`) list what the project is drawn with and the pages that use it.
 
+**Connection tracking**: *Connection tracking* (`connection_tracking`) lists the connections in the order they are
+followed from device to device, through terminals, coupled plugs, poles and contacts (open or closed): path, step, both
+connection points, potential, wire number, cable, core and page. Every connection is on one path. Where a path
+branches, the first branch goes on and each further one is a path of its own; a loop ends where it closes. A filter of
+the report form on *Connection path* or *Potential* shows one of them.
+
 **Copper bars**: the report *Copper bars* (`copper_bars`) lists the bent and drilled
 copper bars of the layout (`add_copper_bar`) with profile, count, developed length, the
 number of bends, holes and slotted holes, and their problems. On a report page it is a
