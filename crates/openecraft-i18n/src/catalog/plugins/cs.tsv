@@ -324,6 +324,7 @@ Diameter of the rod, mm (default 16)	Průměr tyče, mm (výchozí 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Směr stopky: left, right, up nebo down (výchozí: podle vodičů v místě)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Směr pohledu ve stupních, ve směru hodinových ručiček v plánu: 0 se dívá podél x
 Distance between power and signal or fluid in mm	Vzdálenost mezi silovými a signálními obvody nebo tekutinami v mm
+Distance downwards in mm	Vzdálenost dolů v mm
 Distance from devices, rails and busbars in mm	Vzdálenost od přístrojů, lišt a přípojnic v mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Vzdálenost mezi řadami na ploché střeše nebo u pozemního pole v mm (0: v zimě bez zastínění)
 Distance from the face in mm (rails: standoff height)	Vzdálenost od plochy v mm (lišty: výška distančních sloupků)
@@ -334,6 +335,7 @@ Distance of devices to cable ducts	Vzdálenost přístrojů od kabelových kaná
 Distance of devices to the plate edge	Vzdálenost přístrojů od okraje desky
 Distance of the border from the paper edge in mm	Vzdálenost rámečku od okraje papíru v mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Vzdálenost bodů výpočtu v mm; 0: podle velikosti místnosti
+Distance to the right in mm	Vzdálenost doprava v mm
 Distribute vertically (default horizontally)	Rozmístit svisle (výchozí vodorovně)
 Distributes symbols, texts and graphics evenly between the first and the last one	Rovnoměrně rozmístí symboly, texty a grafiku mezi prvním a posledním
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Součinitel soudobosti spotřebičů (0: IEC 61439-1, tabulka 101)
@@ -1803,5 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {}: part {} is discontinued, successor {}	{}: výroba artiklu {} je ukončena, nástupce {}
 {}: the program to run is missing	{}: chybí program ke spuštění
 {}: {} is too large	{}: {} je příliš velké
-Distance to the right in mm	Vzdálenost doprava v mm
-Distance downwards in mm	Vzdálenost dolů v mm

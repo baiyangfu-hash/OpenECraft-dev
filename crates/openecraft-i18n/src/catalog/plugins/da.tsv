@@ -324,6 +324,7 @@ Diameter of the rod, mm (default 16)	Stangens diameter, mm (standard 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Stammens retning: left, right, up eller down (standard: efter lederne der)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Synsretning i grader, med uret på planen: 0 ser langs x
 Distance between power and signal or fluid in mm	Afstand mellem kraft og signal eller fluid i mm
+Distance downwards in mm	Afstand nedad i mm
 Distance from devices, rails and busbars in mm	Afstand fra enheder, skinner og samleskinner i mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Afstand fra række til række på et fladt tag eller jordmonteret i mm (0: skyggefri om vinteren)
 Distance from the face in mm (rails: standoff height)	Afstand fra fladen i mm (skinner: afstandshøjde)
@@ -334,6 +335,7 @@ Distance of devices to cable ducts	Enhedernes afstand til kabelkanaler
 Distance of devices to the plate edge	Enhedernes afstand til pladekanten
 Distance of the border from the paper edge in mm	Rammens afstand fra papirkanten i mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Afstand mellem beregningspunkterne i mm; 0: efter rummets størrelse
+Distance to the right in mm	Afstand til højre i mm
 Distribute vertically (default horizontally)	Fordel lodret (standard vandret)
 Distributes symbols, texts and graphics evenly between the first and the last one	Fordeler symboler, tekster og grafik jævnt mellem det første og det sidste
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Belastningernes samtidighedsfaktor (0: IEC 61439-1, tabel 101)
@@ -1803,5 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {}: part {} is discontinued, successor {}	{}: artikel {} er udgået, efterfølger {}
 {}: the program to run is missing	{}: programmet, der skal køres, mangler
 {}: {} is too large	{}: {} er for stort
-Distance to the right in mm	Afstand til højre i mm
-Distance downwards in mm	Afstand nedad i mm

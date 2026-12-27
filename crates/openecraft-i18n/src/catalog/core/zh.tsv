@@ -112,6 +112,7 @@ Ampere	安
 Ampere-hour meter	安时计
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	客户端 {} 的 ID，但该客户端没有文件 {}（文件中该客户端的 ID 数：{}）
 An address expected instead of {}	此处应为地址，而不是 {}
+An enclosure named {} already exists	名为 {} 的机柜已存在
 An enclosure or panel item shows a tag other than the name of its device	机柜或布局元件显示的标识符与其设备名称不同
 An escape route has at least two points	疏散路线至少有两个点
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	疏散路线宽 {} 至 {} mm；更宽的是开放区域或多条路线
@@ -562,6 +563,7 @@ Door leaf {} (front view)	门扇 {}（正视图）
 Double socket outlet with PE	带 PE 的双联插座
 Downstream	下级
 Downward shift of the connection point designations	连接点标识向下偏移
+Downwards	向下
 Drag chain	拖链
 Drawing number	图号
 Drill	钻头
@@ -2339,6 +2341,8 @@ Timer relay coil, on-delay	时间继电器线圈，通电延时
 Title block {} comes from standard {}, further down the list than {}	标题栏 {} 来自标准 {}，在列表中位于 {} 之后
 Title blocks and report forms	标题栏和报表表单
 To order	待订购
+To the left	向左
+To the right	向右
 Total length (m)	总长度 (m)
 Total length (mm)	总长度 (mm)
 Total price	总价
@@ -2426,6 +2430,7 @@ Unknown variable {}	未知变量 {}
 Unused connection points	未使用的连接点
 Upper limit of the setting range	设定范围上限
 Upstream	上级
+Upwards	向上
 User defined	用户定义
 User symbols	用户符号
 Utilisation (%)	利用率 (%)

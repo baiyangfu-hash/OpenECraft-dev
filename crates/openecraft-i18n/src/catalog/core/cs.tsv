@@ -122,6 +122,7 @@ Ampere	Ampér
 Ampere-hour meter	Elektroměr ampérhodin
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID klienta {}, který nemá soubor {} (počet ID tohoto klienta v souborech: {})
 An address expected instead of {}	Místo {} se očekává adresa
+An enclosure named {} already exists	Skříň s názvem {} již existuje
 An enclosure or panel item shows a tag other than the name of its device	Skříň nebo prvek rozváděče zobrazuje jiné označení než název svého přístroje
 An escape route has at least two points	Úniková cesta má alespoň dva body
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Úniková cesta je široká {} až {} mm; širší je protipanická oblast nebo několik cest
@@ -594,6 +595,7 @@ Door leaf {} (front view)	Křídlo dveří {} (čelní pohled)
 Double socket outlet with PE	Dvojitá zásuvka s ochranným kolíkem
 Downstream	Následný
 Downward shift of the connection point designations	Posun označení přípojných bodů dolů
+Downwards	Dolů
 Drag chain	Energetický řetěz
 Drawing number	Číslo výkresu
 Drill	Vrták
@@ -2464,6 +2466,8 @@ Timer relay coil, on-delay	Cívka časového relé, zpožděný přítah
 Title block {} comes from standard {}, further down the list than {}	Rohové razítko {} pochází z normy {}, níže v seznamu než {}
 Title blocks and report forms	Rohová razítka a formuláře výkazů
 To order	K objednání
+To the left	Doleva
+To the right	Doprava
 Tonne	Tuna
 Total length (m)	Celková délka (m)
 Total length (mm)	Celková délka (mm)
@@ -2553,6 +2557,7 @@ Unknown variable {}	Neznámá proměnná {}
 Unused connection points	Nepoužité připojovací body
 Upper limit of the setting range	Horní mez rozsahu nastavení
 Upstream	Předřazený
+Upwards	Nahoru
 User defined	Uživatelsky definováno
 User symbols	Uživatelské symboly
 Utilisation (%)	Využití (%)
