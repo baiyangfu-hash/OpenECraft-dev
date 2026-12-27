@@ -517,7 +517,13 @@ fn part_from<'a>(get: &dyn Fn(&str) -> Option<&'a str>, templates: Vec<&Element>
     let values = |names: &[&str]| names.iter().filter_map(|n| get(n)).collect::<Vec<_>>();
     part.descriptions = language_texts(&values(&["P_ARTICLE_DESCR1"]), &part.description);
     part.notes = language_texts(&values(&["P_ARTICLE_DESCR2", "P_ARTICLE_DESCR3", "P_ARTICLE_NOTE"]), &part.note);
-    part.identifier = text("P_ARTICLE_ERPNR");
+    // Files written before parts had an ERP number hold the identifying letters here.
+    let erp = text("P_ARTICLE_ERPNR");
+    if erp.chars().count() <= 3 && erp.chars().all(|c| c.is_ascii_uppercase()) {
+        part.identifier = erp;
+    } else {
+        part.erp_number = erp;
+    }
     part.price = num(get("P_ARTICLE_SALESPRICE_1").or_else(|| get("P_ARTICLE_PURCHASEPRICE_1")));
     part.price_unit = num(get("P_ARTICLE_PRICEUNIT")).max(0.0) as u32;
     part.pack_quantity = num(get("P_ARTICLE_PACKAGINGQUANTITY")).max(0.0) as u32;
@@ -930,7 +936,7 @@ fn attributes(p: &Part) -> Vec<(String, String)> {
         ("P_ARTICLE_SUPPLIER", p.supplier.clone()),
         ("P_ARTICLE_DESCR1", texts(&p.description, &p.descriptions)),
         ("P_ARTICLE_NOTE", texts(&p.note, &p.notes)),
-        ("P_ARTICLE_ERPNR", p.identifier.clone()),
+        ("P_ARTICLE_ERPNR", if p.erp_number.is_empty() { p.identifier.clone() } else { p.erp_number.clone() }),
         ("P_ARTICLE_SALESPRICE_1", n(p.price)),
         ("P_ARTICLE_PRICEUNIT", if p.price_unit > 0 { p.price_unit.to_string() } else { String::new() }),
         ("P_ARTICLE_PACKAGINGQUANTITY", if p.pack_quantity > 0 { p.pack_quantity.to_string() } else { String::new() }),

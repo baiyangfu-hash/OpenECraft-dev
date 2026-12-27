@@ -71,3 +71,16 @@ fn using_successors_is_a_typed_step_that_undoes() {
     let after = step(&p, &prj, "use_successor_parts", json!({ "number": number }), true, &[]);
     assert!(after.devices[&tag].parts.iter().any(|r| r.number == "NEW.1"));
 }
+
+#[test]
+fn a_discontinued_part_no_device_has_is_reported_with_its_successor() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    prj.parts.push(Part { number: "OLD.1".into(), lifecycle: Lifecycle::Discontinued, successor: "NEW.1".into(), ..Default::default() });
+    let of = |prj: &Project, number: &str| p.check(prj, &Analysis::build(prj)).into_iter().filter(|i| i.check == "part_lifecycle" && i.parts == [number]).map(|i| i.message()).collect::<Vec<_>>();
+    assert_eq!(of(&prj, "OLD.1"), ["Part OLD.1 is discontinued, successor NEW.1"]);
+    // One a device has is reported at the device.
+    let (tag, number) = discontinued(&mut prj, "");
+    let found = of(&prj, &number);
+    assert!(!found.is_empty() && found.iter().any(|m| m.starts_with(&tag)) && !found.iter().any(|m| m.starts_with("Part ")), "{found:?}");
+}

@@ -25,7 +25,7 @@ impl Plugin for PartLifecycle {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        reg.checks.push(Check::declared("part_lifecycle", tr_const!("Part lifecycle"), affected, |found| issues(found)));
+        reg.checks.push(Check::declared("part_lifecycle", tr_const!("Part lifecycle"), |prj| (affected(prj), unused(prj)), |(used, unused)| issues(used).into_iter().chain(unused_issues(unused)).collect()));
         reg.report("part_lifecycle", tr_const!("Parts phased out or discontinued"), |prj, _| Ok(report(prj)))
             .reads(&[Area::Rest], None, |rd| Ok(report(&rd.view(&[Area::Rest]))))
             .command_ctx(
@@ -60,6 +60,26 @@ fn affected(prj: &Project) -> Vec<Affected> {
     out
 }
 
+/// The discontinued parts of the project no device has: library ID, part number, successor.
+fn unused(prj: &Project) -> Vec<(String, String, String)> {
+    let used = |number: &str| prj.devices.values().any(|d| d.parts.iter().any(|r| r.number == number));
+    let discontinued = prj.parts.iter().filter(|p| p.lifecycle == Lifecycle::Discontinued && !used(&p.number));
+    discontinued.map(|p| (prj.library_id("part", &p.number), p.number.clone(), p.successor.clone())).collect()
+}
+
+fn unused_issues(unused: &[(String, String, String)]) -> Vec<Issue> {
+    unused
+        .iter()
+        .map(|(id, number, successor)| {
+            let found = match successor.is_empty() {
+                true => openecraft_core::issue!(Severity::Warning, None, "Part {} is discontinued", number),
+                false => openecraft_core::issue!(Severity::Warning, None, "Part {} is discontinued, successor {}", number, successor),
+            };
+            found.discriminated(id).of_parts([number.clone()])
+        })
+        .collect()
+}
+
 fn issues(affected: &[Affected]) -> Vec<Issue> {
     let mut out = Vec::new();
     for (number, lifecycle, successor, devices) in affected {
@@ -71,7 +91,7 @@ fn issues(affected: &[Affected]) -> Vec<Issue> {
                 (_, true) => tr_fmt!("{}: part {} is being phased out", tag, number),
                 (_, false) => tr_fmt!("{}: part {} is being phased out, successor {}", tag, number, successor),
             };
-            out.push(Issue::plain(severity, message, None));
+            out.push(Issue::plain(severity, message, None).of_parts([number.clone()]));
         }
     }
     out

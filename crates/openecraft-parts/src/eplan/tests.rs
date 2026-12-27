@@ -650,3 +650,13 @@ fn an_accessory_list_is_exported_as_the_accessories_of_its_parts() {
     // One of the list to choose from is not required by itself.
     assert_eq!((flat.len(), flat[0].accessories.join(" "), flat[0].required_accessories.join(" ")), (3, "A B".into(), "A".into()));
 }
+
+#[test]
+fn the_erp_number_goes_out_and_comes_back() {
+    let back = |part: Part| from_eplan_xml(&to_eplan_xml(&[part])).unwrap().remove(0);
+    let numbered = back(Part { number: "ACME.1".into(), identifier: "K".into(), erp_number: "4711".into(), ..Default::default() });
+    assert_eq!((numbered.erp_number.as_str(), numbered.identifier.as_str()), ("4711", ""));
+    // A file of an earlier version holds the identifying letter there.
+    let lettered = back(Part { number: "ACME.2".into(), identifier: "K".into(), ..Default::default() });
+    assert_eq!((lettered.erp_number.as_str(), lettered.identifier.as_str()), ("", "K"));
+}
