@@ -2006,8 +2006,10 @@ pub fn rename_enclosure(prj: &mut Project, ei: usize, name: &str) -> Result<(), 
         prj.layout.enclosures[ei].name = name.into();
         return Ok(());
     }
-    let shown: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].plan.rooms.contains(&old)).collect();
-    crate::placement_ops::released(prj, shown)?;
+    let refusal = Refusal::of(prj, prj.pages.iter().filter(|p| p.plan.rooms.contains(&old)).map(|p| p.id));
+    if !refusal.is_empty() {
+        return Err(refusal.refuse());
+    }
     prj.layout.enclosures[ei].name = name.into();
     let made = &mut prj.layout.manufacturing;
     let named = made.bars.iter_mut().map(|b| &mut b.enclosure).chain(made.jobs.iter_mut().map(|j| &mut j.enclosure));
