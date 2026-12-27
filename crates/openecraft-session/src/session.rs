@@ -1241,7 +1241,8 @@ impl Session {
     /// The journal of the folder starts a new editing session; what the folder before lacked
     /// is not written to it (fold first, as Save and [`Session::replace`] do).
     pub fn attach_store(&mut self) {
-        // A branch saved as a project of its own is that project from now on.
+        // A branch saved as a project of its own is that project from now on; the branch keeps its steps too.
+        self.keep_discarded();
         self.close_branch();
         self.on_branch = None;
         let from = self.drawings.take();
@@ -1819,7 +1820,8 @@ impl Session {
     /// a fold failed): nothing folds them, and closing or replacing the project takes their lines
     /// out of the journal, so that the next open does not replay them. Another edit or Save keeps them after all.
     /// Nothing for a session that follows a host: the host has its steps and writes them. On a branch: what could not
-    /// be written is not tried again when it is left for what the user was asked about ([`Session::keep_discarded`]).
+    /// be written is not tried again when it is left for what the user was asked about ([`Session::keep_discarded`]);
+    /// an edit still open that is committed before that is another edit.
     pub fn discard_unfolded(&mut self) {
         self.finish_fold();
         self.discard_shown();

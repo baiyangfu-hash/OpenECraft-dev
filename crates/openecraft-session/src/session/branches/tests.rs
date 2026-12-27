@@ -601,6 +601,11 @@ fn a_discard_holds_only_for_what_the_user_was_asked_about() {
     s.keep_discarded();
     s.leave_branch().unwrap();
     assert_eq!(stored(&gated)[0], "First");
+    // Saved as a project of its own.
+    let (gated, mut s) = discarded();
+    s.attach_store();
+    assert!(s.branch_name().is_none());
+    assert_eq!(stored(&gated)[0], "First");
     // The same state again, written on this thread.
     let (gated, mut s) = discarded();
     s.set_runner(None);
