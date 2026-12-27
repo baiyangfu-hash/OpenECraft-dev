@@ -1774,6 +1774,32 @@ mod tracked_changes {
         assert!(synced < 40, "most edits sync what they changed only: {synced}");
     }
 
+    /// Roadmap 2.4, PR E5: the count of the ids in use reads the enclosures of the panel layout only.
+    #[test]
+    fn counting_the_ids_copies_no_shared_enclosure() {
+        let mut prj = openecraft_core::sample::bench_project(120, 1);
+        // A cable gland would be a change of an enclosure of its own.
+        prj.layout.auto_glands = false;
+        for name in ["+T1", "+T2"] {
+            let id = prj.new_id();
+            prj.layout.enclosures.push(openecraft_core::panel::Enclosure { id, name: name.into(), ..Default::default() });
+        }
+        let mut s = Session::new(prj, None);
+        let sym = s.prj.pages.as_arcs()[s.prj.pages.len() / 2..].iter().find(|pg| !pg.symbols.is_empty()).unwrap().symbols[0].id;
+        // The first commit syncs the ids of the whole project, the first new tag after it counts them.
+        s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, 31.0)]).unwrap();
+        let before = s.prj.project.clone();
+        let op = Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolTag, Value::Text("-K9999".into())).unwrap());
+        stats::reset();
+        s.edit_ops(Origin::Editor, "tag", vec![op]).unwrap();
+        assert_eq!(stats::counts().ids_counted, 1);
+        for now in [&s.prj.project, s.history.committed()] {
+            let (was, now) = (before.layout.enclosures.as_arcs(), now.layout.enclosures.as_arcs());
+            assert_eq!(was.len(), now.len());
+            assert!(was.iter().zip(now).all(|(was, now)| std::sync::Arc::ptr_eq(was, now)));
+        }
+    }
+
     #[test]
     fn moves_on_a_project_holding_a_value_that_is_no_number_commit_without_a_panic() {
         let mut prj = openecraft_core::sample::bench_project(20, 1);
