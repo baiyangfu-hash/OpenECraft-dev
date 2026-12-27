@@ -1,5 +1,5 @@
 //! A write of a project in three steps, so that the store is free while the disk works: the store gives a [`Write`]
-//! ([`Store::begin_save`], [`Store::begin_create`]), [`Write::run`] writes the files without the store, and
+//! ([`Prepared`], [`Store::begin`]), [`Write::run`] writes the files without the store, and
 //! [`Store::finish`] takes over what came of it. From the first to the last step nobody else may write the project
 //! (`crate::project_locks`); [`Store::save`] and [`Store::create`] make the three steps at once.
 //!
@@ -16,6 +16,53 @@ enum Kind {
     Save,
     /// The project is stored, its state file is not.
     Record,
+}
+
+/// A project ready to be stored, compared with the stored one without the store: that takes long for a large project.
+pub struct Prepared {
+    name: String,
+    /// [`Kind::Record`]: it is as it is stored.
+    kind: Kind,
+    entry: Entry,
+    raised_from: Option<FileFormat>,
+}
+
+impl Prepared {
+    /// `project` as the revision of `user` at `now` that follows `old`, the project `name` as it is stored: nobody may
+    /// store another one before it is.
+    pub fn save(name: &str, old: &Entry, mut project: Project, user: &str, now: u64) -> io::Result<Prepared> {
+        refuse_newer(&project)?;
+        project.next_id = old.next_id;
+        project.format = project.file_format();
+        let name = name.to_string();
+        if project == old.project {
+            return Ok(Prepared { name, kind: Kind::Record, entry: old.clone(), raised_from: None });
+        }
+        let mut meta = old.meta.clone();
+        meta.changed(user, now);
+        let revision = old.revision + 1;
+        let mut saves = old.saves.clone();
+        saves.push(Saved { revision, user: user.into(), at: now, targets: changes(&old.project, &project).into_iter().collect() });
+        saves.drain(..saves.len().saturating_sub(KEPT_SAVES));
+        let raised_from = Some(old.format).filter(|from| *from < project.format);
+        let entry = Entry { format: project.format, project, revision, next_id: old.next_id, meta, copied_from: old.copied_from.clone(), saves };
+        Ok(Prepared { name, kind: Kind::Save, entry, raised_from })
+    }
+
+    /// `project` as the new project `name` of `user`, made at `now`; `from`: the project it is a copy of.
+    pub fn create(name: &str, mut project: Project, user: &str, now: u64, from: Option<CopySource>) -> io::Result<Prepared> {
+        refuse_newer(&project)?;
+        project.normalize();
+        project.format = project.file_format();
+        let (next_id, format) = (project.next_id, project.format);
+        let entry = Entry { project, revision: 1, next_id, meta: ProjectMeta::created(user, now), copied_from: from, format, saves: Vec::new() };
+        Ok(Prepared { name: name.to_string(), kind: Kind::New, entry, raised_from: None })
+    }
+
+    /// The file format its files get.
+    pub fn format(&self) -> FileFormat {
+        self.entry.format
+    }
 }
 
 /// What the store wants written.
@@ -217,46 +264,44 @@ impl Due {
 }
 
 impl Store {
-    /// The first step of [`Store::save`].
-    pub fn begin_save(&mut self, name: &str, mut project: Project, user: &str, now: u64) -> io::Result<Begun> {
-        refuse_newer(&project)?;
+    /// The first step of [`Store::save`], all of it at once.
+    #[cfg(test)]
+    pub fn begin_save(&mut self, name: &str, project: Project, user: &str, now: u64) -> io::Result<Begun> {
         let Some(old) = self.projects.get(name) else {
             return Err(io::Error::new(io::ErrorKind::NotFound, name.to_string()));
         };
-        project.next_id = old.next_id;
-        project.format = project.file_format();
-        let due = self.state_due.contains(name);
-        if project == old.project {
-            if !due {
-                return Ok(Begun::Stored(old.revision));
-            }
-            let entry = old.clone();
-            return Ok(Begun::Write(Box::new(self.write(name, Kind::Record, entry, None, None))));
-        }
-        let mut meta = old.meta.clone();
-        meta.changed(user, now);
-        let revision = old.revision + 1;
-        let mut saves = old.saves.clone();
-        saves.push(Saved { revision, user: user.into(), at: now, targets: changes(&old.project, &project).into_iter().collect() });
-        saves.drain(..saves.len().saturating_sub(KEPT_SAVES));
-        let raised_from = Some(old.format).filter(|from| *from < project.format);
-        let entry = Entry { format: project.format, project, revision, next_id: old.next_id, meta, copied_from: old.copied_from.clone(), saves };
-        let due = due.then(|| old.clone());
-        Ok(Begun::Write(Box::new(self.write(name, Kind::Save, entry, raised_from, due))))
+        let prepared = Prepared::save(name, old, project, user, now)?;
+        self.begin(prepared)
     }
 
-    /// The first step of [`Store::create`].
-    pub fn begin_create(&mut self, name: &str, mut project: Project, user: &str, now: u64, from: Option<CopySource>) -> io::Result<Write> {
-        refuse_newer(&project)?;
-        // The files of a skipped project are not written over (nor removed when that fails).
-        if let Some(other) = self.skipped.keys().find(|n| name_key(n) == name_key(name)) {
-            return Err(io::Error::new(io::ErrorKind::AlreadyExists, format!("{other} is a project on disk that the server could not open")));
+    /// The first step of [`Store::create`], all of it at once.
+    #[cfg(test)]
+    pub fn begin_create(&mut self, name: &str, project: Project, user: &str, now: u64, from: Option<CopySource>) -> io::Result<Write> {
+        match self.begin(Prepared::create(name, project, user, now, from)?)? {
+            Begun::Write(write) => Ok(*write),
+            Begun::Stored(_) => Err(io::ErrorKind::AlreadyExists.into()),
         }
-        project.normalize();
-        project.format = project.file_format();
-        let (next_id, format) = (project.next_id, project.format);
-        let entry = Entry { project, revision: 1, next_id, meta: ProjectMeta::created(user, now), copied_from: from, format, saves: Vec::new() };
-        Ok(self.write(name, Kind::New, entry, None, None))
+    }
+
+    /// The end of the first step: gives what is to be written of `prepared`, with what the store knows of the files.
+    pub fn begin(&mut self, prepared: Prepared) -> io::Result<Begun> {
+        let Prepared { name, kind, entry, raised_from } = prepared;
+        if kind == Kind::New {
+            // The files of a skipped project are not written over (nor removed when that fails).
+            if let Some(other) = self.taken(&name) {
+                return Err(io::Error::new(io::ErrorKind::AlreadyExists, format!("{other} is a project already, or one on disk that the server could not open")));
+            }
+            return Ok(Begun::Write(Box::new(self.write(&name, kind, entry, None, None))));
+        }
+        let Some(old) = self.projects.get(&name) else {
+            return Err(io::Error::new(io::ErrorKind::NotFound, name));
+        };
+        let due = self.state_due.contains(&name);
+        if kind == Kind::Record && !due {
+            return Ok(Begun::Stored(old.revision));
+        }
+        let due = (due && kind == Kind::Save).then(|| old.clone());
+        Ok(Begun::Write(Box::new(self.write(&name, kind, entry, raised_from, due))))
     }
 
     fn write(&mut self, name: &str, kind: Kind, entry: Entry, raised_from: Option<FileFormat>, due: Option<Entry>) -> Write {

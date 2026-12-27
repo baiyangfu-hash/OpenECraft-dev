@@ -1956,3 +1956,37 @@ async fn a_skipped_project_that_loads_slowly_holds_nobody_up() {
     assert!(state.server.lock().unwrap().store.skipped().contains_key("Broken"));
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn rights_are_judged_when_a_save_has_its_turn_and_an_ended_session_does_not_fail_one_that_is_made() {
+    let state = state(Some(TOKEN), false);
+    let app = router(state.clone());
+    let tokens = sign_in(&app, &[("anna", Some(ProjectRole::Editor), &[]), ("ben", Some(ProjectRole::Editor), &[])]).await;
+    let (_, body) = with(&app, "POST", "/api/v1/projects", TOKEN, &CreateRequest { name: "X".into(), user: "admin".into(), project: two_pages() }).await;
+    assert!(serde_json::from_str::<Opened>(&body).is_ok(), "{body}");
+    let mut opened = Vec::new();
+    for (user, token) in ["anna", "ben"].into_iter().zip(&tokens) {
+        let (_, body) = with(&app, "POST", "/api/v1/projects/X/open", token, &OpenRequest { user: user.into() }).await;
+        opened.push(serde_json::from_str::<Opened>(&body).unwrap());
+    }
+    let mut held = hold(&state, crate::store::writing::Point::Made);
+    let put = |i: usize| {
+        let (app, token, save) = (app.clone(), tokens[i].clone(), page_save(&opened[i], i, "Saved"));
+        tokio::spawn(async move { with(&app, "PUT", "/api/v1/projects/X", &token, &save).await })
+    };
+    let first = put(0);
+    held.there().await;
+    let mut second = put(1);
+    assert!(waits(&mut second).await);
+    // Ben's save waits for its turn: he may only view by then. Anna's is being written: her session ends.
+    let (code, body) = with(&app, "PUT", "/api/v1/users/ben", TOKEN, &UserUpdate { role: Some(ProjectRole::Viewer), ..Default::default() }).await;
+    assert!(code.is_success(), "{body}");
+    state.server.lock().unwrap().sessions.close_user("anna");
+    held.go();
+    let (first, second) = (first.await.unwrap(), second.await.unwrap());
+    assert_eq!(first.0, StatusCode::OK, "{}", first.1);
+    assert!(second.0.is_client_error(), "{} {}", second.0, second.1);
+    let server = state.server.lock().unwrap();
+    let entry = server.store.get("X").unwrap();
+    assert_eq!((entry.revision, entry.project.pages[0].description.as_str(), entry.project.pages[1].description.as_str()), (2, "Saved", opened[1].snapshot.project.pages[1].description.as_str()));
+}
