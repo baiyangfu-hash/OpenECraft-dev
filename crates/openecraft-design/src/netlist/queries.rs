@@ -92,6 +92,7 @@ pub fn rest(prj: &Project) -> Project {
     r.scripts.clear();
     r.numbering_schemes.clear();
     r.comparison_schemes.clear();
+    r.panel_label_schemes.clear();
     r.collected_files.clear();
     r.bill_numbers = Default::default();
     r.forms = Default::default();
@@ -192,6 +193,7 @@ fn page_connections(db: &Db, (key, schematic): (u64, u64)) -> Result<Page, Error
         let (bridged, apart) = (inert(&scan, &nl, pi), inert(&scan_open, &open, pi));
         for s in page.symbols.iter_mut().filter(|s| bridged.contains(&s.id) && apart.contains(&s.id)) {
             (s.pos, s.rot, s.mirror, s.size) = (crate::geom::p(0.0, 0.0), 0, false, None);
+            s.outline.clear();
         }
     }
     Ok(page)

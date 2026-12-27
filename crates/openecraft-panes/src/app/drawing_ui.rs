@@ -493,9 +493,9 @@ pub fn text_properties(ui: &mut egui::Ui, prj: &crate::session::Prj, t: &mut Tex
         ui.label(tr("Link"));
         ui.horizontal(|ui| {
             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut t.link, 150.0));
-            if openecraft_parts::api::is_web_link(&t.link) {
+            if openecraft_ui::links::opens(ui.ctx(), &t.link) {
                 if ui.button(tr("Open link")).on_hover_text(tr("Ctrl + click on the text opens it as well")).clicked() {
-                    ui.ctx().open_url(egui::OpenUrl::new_tab(t.link.trim().to_string()));
+                    openecraft_ui::links::open(ui.ctx(), &t.link);
                 }
             } else if !t.link.trim().is_empty() {
                 ui.colored_label(crate::style::warning(), tr("Only web and e-mail addresses (http, https, mailto) are links"));
@@ -1571,6 +1571,7 @@ impl PropertiesState<'_> {
             super::potentials_ui::wire_fields(ui, openecraft_core::potentials::Palette::of(&self.session.prj), &mut cd.color, &mut cd.cross_section, &auto);
             super::potentials_ui::class_field(ui, &mut cd.class, &self.session.prj.connection_classes);
             super::potentials_ui::wire_data_fields(ui, &mut cd, &data);
+            super::potentials_ui::line_layer_row(ui, &mut cd.layer, &self.session.prj);
             ui.label(tr("Cable"));
             let shown = if cd.cable.is_empty() { "(none)".to_string() } else { cd.cable.clone() };
             egui::ComboBox::from_id_salt("cdcable").selected_text(shown).show_ui(ui, |ui| {

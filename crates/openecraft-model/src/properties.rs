@@ -1289,6 +1289,8 @@ pub enum DerivedKind {
     FieldCable,
     /// A bonding conductor or a bonding point.
     Bonding,
+    /// An item of a panel layout whose label a scheme writes (`model::panel_labels`).
+    Item,
 }
 
 impl DerivedKind {
@@ -1320,6 +1322,7 @@ impl DerivedKind {
             DerivedKind::Bundle => "bundle",
             DerivedKind::FieldCable => "field_cable",
             DerivedKind::Bonding => "bonding",
+            DerivedKind::Item => "item",
         }
     }
 
@@ -1341,7 +1344,7 @@ impl DerivedKind {
             DerivedKind::Marker => &["material", "category", "category_code", "text", "count", "enclosure", "group"],
             DerivedKind::Connection => &[
                 "number", "potential", "from", "to", "page", "color", "cross_section", "cable", "core", "wire_type", "key", "from_device", "to_device", "to_page",
-                "harness", "route_traced", "kind", "administration", "part", "length",
+                "harness", "route_traced", "kind", "administration", "part", "length", "signal", "signal_potential",
             ],
             DerivedKind::Terminal => &["strip", "terminal", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address"],
             DerivedKind::PlugPin => &["plug", "pin", "side", "side_code", "target", "number", "cable", "core", "color", "cross_section", "page", "plc_address"],
@@ -1380,6 +1383,7 @@ impl DerivedKind {
                 "cable", "from", "to", "class", "route", "network", "length", "cut_length", "network_text", "length_text", "cut_length_text", "routed", "status",
             ],
             DerivedKind::Bonding => &["from", "to", "kind", "cross_section", "length", "length_text", "part", "point", "bonded", "state"],
+            DerivedKind::Item => &["label", "kind", "tag", "short_tag", "part", "enclosure", "cross_section", "length", "width", "height", "depth"],
         }
     }
 
@@ -1439,6 +1443,7 @@ impl Object {
             Object::Derived(DerivedKind::Bundle, i) => tr_fmt!("Bundle {}", i + 1),
             Object::Derived(DerivedKind::FieldCable, i) => tr_fmt!("Field cable {}", i + 1),
             Object::Derived(DerivedKind::Bonding, i) => tr_fmt!("Bonding {}", i + 1),
+            Object::Derived(DerivedKind::Item, i) => tr_fmt!("Item {}", i + 1),
         }
     }
 
@@ -2683,6 +2688,8 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "page.name" => pg.name.clone(),
                 "page.description" => pg.description.clone(),
                 "page.full_name" => format!("{}/{}", prj.page_designation(pg), pg.name),
+                "page.printed_name" => prj.printed_page_name(page_i, &pg.name),
+                "page.counter" => (page_i + 1).to_string(),
                 "page.designation" => prj.page_designation(pg),
                 "page.document" => pg.designation.get("document").cloned().unwrap_or_default(),
                 "page.document.description" => prj.structures.code_description("document", pg.designation.get("document").map_or("", String::as_str)).to_string(),

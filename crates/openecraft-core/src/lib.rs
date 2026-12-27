@@ -45,6 +45,7 @@ pub mod page_templates;
 pub mod nailboard;
 pub mod page_select;
 pub mod preplanning;
+pub mod panel_labels;
 pub mod pinout;
 pub mod plotstyle;
 pub mod process;

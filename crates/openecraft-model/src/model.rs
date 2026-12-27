@@ -93,6 +93,7 @@ pub mod report_blocks;
 pub mod document;
 pub mod routing3d;
 pub mod panel;
+pub mod panel_labels;
 pub mod ops;
 pub mod functions;
 pub mod safety;
@@ -201,8 +202,10 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// would drop on a save.
 /// A definition point can set the wire type, the part and the length of its connection ([`ConnDef`], roadmap F06.6),
 /// which the builds before would drop on a save, as they would the wire type and the part of a potential, a connection
-/// class and the project default ([`potentials::WireDefaults`], roadmap F06.4) and that the default passes on
-/// through the potentials.
+/// class and the project default ([`potentials::WireDefaults`], roadmap F06.4), that the default passes on
+/// through the potentials, and the potential a name is a signal of ([`potentials::PotentialDef::signal_of`],
+/// roadmap F06.12). A potential and a definition point also name the layer their connections are drawn as
+/// (roadmap F06.6).
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -345,6 +348,9 @@ pub struct Project {
     /// (`openecraft_core::compare::matching::scheme`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub comparison_schemes: Vec<comparison::ComparisonScheme>,
+    /// The labelling schemes of the mounting layout pages (roadmap F16.9), named by [`Page::label_scheme`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub panel_label_schemes: Vec<panel_labels::PanelLabelScheme>,
     /// The files collected from the links of the project (roadmap 3.23), each name once: a link `document:<name>`
     /// means the one of that name (`openecraft_core::collected_files`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -474,7 +480,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, collected_files, bill_numbers, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, panel_label_schemes, collected_files, bill_numbers, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -518,6 +524,7 @@ impl Project {
             scripts: scripts.clone(),
             numbering_schemes: numbering_schemes.clone(),
             comparison_schemes: comparison_schemes.clone(),
+            panel_label_schemes: panel_label_schemes.clone(),
             collected_files: collected_files.clone(),
             bill_numbers: bill_numbers.clone(),
             record_kinds: record_kinds.clone(),
@@ -604,6 +611,7 @@ impl Default for Project {
             scripts: Vec::new(),
             numbering_schemes: Vec::new(),
             comparison_schemes: Vec::new(),
+            panel_label_schemes: Vec::new(),
             collected_files: Vec::new(),
             bill_numbers: Default::default(),
             record_kinds: Default::default(),
@@ -1226,6 +1234,9 @@ pub struct Page {
     /// all faces that carry items side by side.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mounting_face: Option<panel::Face>,
+    /// The labelling scheme of a mounting layout page (roadmap F16.9); empty: the drawing chooses the labels.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub label_scheme: String,
     /// Report pages: what part of the report the page shows (report blocks, pages
     /// output from other projects); none: the first rows of the whole report.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1274,6 +1285,9 @@ pub struct Page {
     /// check "Lines left by a move" lists those whose connection point is still open.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub moved_lines: Vec<MovedLine>,
+    /// The revisions the page was completed for, the latest last (roadmap F19.3).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub revision_data: Vec<revision::PageRevision>,
     /// The items of the page that belong to inactive options (roadmap 2.23): the lists above hold
     /// only what is in effect, so that no reader takes these by mistake
     /// ([`Page::switched_off_items`]).
@@ -1749,6 +1763,7 @@ impl Page {
             plan: PlanView::default(),
             model: ModelView::default(),
             mounting_face: None,
+            label_scheme: String::new(),
             report: None,
             symbols: Vec::new(),
             wires: Vec::new(),
@@ -1765,6 +1780,7 @@ impl Page {
             structure_boxes: Vec::new(),
             regions: Vec::new(),
             moved_lines: Vec::new(),
+            revision_data: Vec::new(),
             switched_off: Vec::new(),
             extra: Default::default(),
             disk: None,
@@ -1939,6 +1955,14 @@ pub struct SymbolInst {
     /// +x / +y before the rotation (see [`crate::device_boxes`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<P>,
+    /// Corners of a device box that is no rectangle, from `pos` before the rotation; `size` is
+    /// then the extent of them, for versions that know rectangles only. Empty: a rectangle.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub outline: Vec<P>,
+    /// Device box: on a schematic page its texts are drawn in the scale of the page
+    /// ([`Page::scale`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub scale_texts: bool,
     /// Connection point designation placed by hand (symbols with one connection point,
     /// such as device connection points); None: beside the connection point.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2023,9 +2047,26 @@ impl SymbolInst {
     /// else the symbol's.
     pub fn local_bounds(&self, def: &crate::symbols::SymbolDef) -> crate::geom::R {
         match self.size {
+            Some(_) if self.outline.len() >= 3 => {
+                let mut r = crate::geom::R::nothing();
+                self.outline.iter().for_each(|q| r.extend(*q));
+                r
+            }
             Some(sz) => crate::geom::R::from_points(p(0.0, 0.0), sz),
             None => def.bounds,
         }
+    }
+
+    /// The corners on the page of a device box that is no rectangle (a device box is not
+    /// mirrored).
+    pub fn page_outline(&self) -> Option<Vec<P>> {
+        (self.size.is_some() && self.outline.len() >= 3).then(|| self.outline.iter().map(|q| self.pos + q.transform(self.rot, false)).collect())
+    }
+
+    /// How much larger the texts of the symbol are drawn on `page`: those of a device box set
+    /// to it follow the scale of a schematic page (1 : 2 draws them half as large).
+    pub fn text_factor(&self, page: &Page) -> f32 {
+        if self.scale_texts && page.kind == PageKind::Schematic { 1.0 / crate::graphics::page_scale(page) } else { 1.0 }
     }
 
     /// Area of the symbol graphics on the page (a device box is not mirrored).
@@ -2165,6 +2206,8 @@ impl Default for SymbolInst {
             values: Default::default(),
             plc_bindings: BTreeMap::new(),
             size: None,
+            outline: Vec::new(),
+            scale_texts: false,
             pin_label: None,
             pin_ends: BTreeMap::new(),
             box_role: DeviceBoxRole::Device,
@@ -3921,6 +3964,9 @@ pub struct ConnDef {
     /// Length of the connection set by hand in metres (0: not set).
     #[serde(skip_serializing_if = "is_zero")]
     pub length: f32,
+    /// Layer whose colour, line type and line weight the connection is drawn with.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub layer: String,
     /// Cable and core of the wire it sits on.
     #[serde(skip_serializing_if = "String::is_empty", serialize_with = "device_ref::pair::first", deserialize_with = "device_ref::pair::read_first")]
     pub cable: String,

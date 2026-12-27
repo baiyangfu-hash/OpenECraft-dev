@@ -941,3 +941,10 @@ fn a_shadowed_title_block_is_not_edited_and_a_pin_follows_its_name() {
     assert!(prj.standards.pins.is_empty());
     assert_eq!((prj.pages[1].title_block.as_str(), text_of(&title_block(&prj, 1))), ("Client", "acme"));
 }
+
+#[test]
+fn placeholder_names_are_those_a_text_is_filled_with() {
+    assert_eq!(placeholder_names("{project} {{no}} { page } a}b {rev.1.name}"), ["project", "page", "rev.1.name"]);
+    assert_eq!(placeholder_names("{open"), Vec::<&str>::new());
+    assert_eq!(placeholder_names("{{{sheet}}}"), ["sheet"]);
+}
