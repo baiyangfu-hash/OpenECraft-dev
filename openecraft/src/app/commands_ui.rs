@@ -935,7 +935,7 @@ impl App {
                 }
             }
             Cmd::HighlightDevice => self.shell.highlight_device = !self.shell.highlight_device,
-            Cmd::TrackNet | Cmd::TrackSignal | Cmd::TrackPotential => self.track(ctx, cmd),
+            Cmd::TrackNet | Cmd::TrackSignal | Cmd::TrackPotential => self.follow_connection(ctx, cmd),
             Cmd::WorkspaceSchematic => self.set_workspace(Workspace::Schematic),
             Cmd::WorkspacePanel => self.set_workspace(Workspace::Panel),
             Cmd::WorkspaceWiring => self.set_workspace(Workspace::Wiring),
@@ -1801,7 +1801,7 @@ impl App {
 
     /// Follows the connection of the selected wire over the pages, on every page pane, and says
     /// where it runs; the same command again on it, or without a wire, ends it.
-    fn track(&mut self, ctx: &egui::Context, cmd: Cmd) {
+    fn follow_connection(&mut self, ctx: &egui::Context, cmd: Cmd) {
         let Some(extent) = tracked_extent(cmd) else { return };
         let was = self.editor.tracking.as_ref().filter(|t| t.extent == extent).map(|t| t.wire);
         let wire = self.selected_wire().filter(|w| Some(*w) != was);
