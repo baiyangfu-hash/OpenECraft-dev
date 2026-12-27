@@ -6,36 +6,30 @@ use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::{plugs, strips};
 
-fn frame<T>(ctx: &egui::Context, events: Vec<egui::Event>, modifiers: egui::Modifiers, mut pane: impl FnMut(&mut egui::Ui) -> T) -> T {
-    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), events, modifiers, ..Default::default() };
-    let mut out = None;
-    ctx.run_ui(input, |ui| out = Some(pane(ui))).drop_without_applying_deltas();
-    out.unwrap()
-}
-
 /// The marks of the rows as clicks on their boxes set them.
 #[test]
 fn a_click_with_shift_marks_the_rows_between() {
     let ctx = egui::Context::default();
     let mut st = NumberingUi::default();
     let rows = [1, 2, 3, 4, 5];
-    let mut at = std::collections::BTreeMap::new();
-    let mut draw = |st: &mut NumberingUi, events: Vec<egui::Event>, modifiers| {
-        frame(&ctx, events, modifiers, |ui| {
+    // Clicks the box of row `id`, which stands left of its number.
+    let click = |st: &mut NumberingUi, id: u64, modifiers: egui::Modifiers| {
+        let mut draw = |ui: &mut egui::Ui| {
             for id in rows {
-                let top = ui.cursor().min;
-                st.mark(ui, &rows, id);
-                at.insert(id, top + egui::vec2(8.0, 8.0));
+                ui.horizontal(|ui| {
+                    st.mark(ui, &rows, id);
+                    ui.label(format!("row {id}"));
+                });
             }
-        });
-        at.clone()
-    };
-    draw(&mut st, vec![], Default::default());
-    let mut click = |st: &mut NumberingUi, id: u64, modifiers: egui::Modifiers| {
-        let pos = draw(st, vec![], modifiers)[&id];
+        };
+        crate::app::testkit::frame(&ctx, vec![], &mut draw);
+        let (_, texts) = crate::app::testkit::frame(&ctx, vec![], &mut draw);
+        let text = texts.iter().find(|(t, _)| *t == format!("row {id}")).unwrap().1;
+        let pos = egui::pos2(text.left() - 16.0, text.center().y);
         let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers };
-        draw(st, vec![egui::Event::PointerMoved(pos), button(true)], modifiers);
-        draw(st, vec![button(false)], modifiers);
+        crate::app::testkit::frame(&ctx, vec![egui::Event::PointerMoved(pos), egui::Event::ModifiersChanged(modifiers)], &mut draw);
+        crate::app::testkit::frame(&ctx, vec![button(true)], &mut draw);
+        crate::app::testkit::frame(&ctx, vec![button(false)], &mut draw);
     };
     click(&mut st, 2, Default::default());
     assert_eq!(st.ids(), [2]);
