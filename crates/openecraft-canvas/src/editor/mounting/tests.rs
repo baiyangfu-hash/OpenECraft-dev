@@ -66,10 +66,11 @@ fn a_rail_dragged_on_the_page_takes_its_devices_along() {
     let (device_at, rail_at) = (at(&prj, device), at(&prj, rail));
     // Grabbed where no device covers it.
     let free = (0..200).map(|i| p(r.x + 1.0 + r.w * i as f32 / 200.0, r.center().y)).find(|q| crate::panel_ui::item_at(e, Face::Plate, false, *q, 0.0) == Some(rail)).unwrap();
-    let (a, b) = (on_page(&prj, page, free), on_page(&prj, page, free + p(0.0, 20.0)));
+    // Further than the pointer may move in a click.
+    let (a, b) = (on_page(&prj, page, free), on_page(&prj, page, free + p(0.0, 60.0)));
     drag(&mut ed, &ctx, &mut prj, page, a, b);
     let d = at(&prj, rail) - rail_at;
-    assert!((d.y - 20.0).abs() <= panel::SNAP && d.x.abs() <= panel::SNAP, "{d:?}");
+    assert!((d.y - 60.0).abs() <= panel::SNAP && d.x.abs() <= panel::SNAP, "{d:?}");
     assert!((at(&prj, device) - device_at).dist(d) < 0.01);
 }
 
