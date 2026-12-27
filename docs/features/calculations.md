@@ -25,9 +25,44 @@ designations (1, 3, 5), the even ones (2, 4, 6) of a device fed at them, such as
 fuse switch turned over. A conductor that ends at a smaller protective device – a tap
 from a
 busbar to a circuit breaker – is protected against overload by that device
-(IEC 60364-4-43, 433.2.2), unless it feeds a contact or a switch too.
+(IEC 60364-4-43, 433.2.2), unless it feeds a contact or a switch too that no overload
+relay follows.
 
 ## Electrical calculations and verification
+
+The checks of short circuit, of the sizing of wires and cables, of the overload protection
+of motors and of functional safety have one of three results: *OK*, *Not OK* or *Not
+verified*. *Not verified* names the device and what is missing (`-Q3: not verified, breaking
+capacity missing`). It is an error for functional safety and for short circuit (breaking
+capacity, let-through energy, busbar withstand data, length and cross-section of the cables)
+and a warning for the sizing. The load calculation, the budget of the power supplies and the
+assembly ratings do not have it yet: they leave out what lacks data, such as a motor without
+a power and a current.
+
+Defaults a result rests on are listed as assumptions (a message of the level information):
+characteristic C, a rated residual current of 30 mA, a making capacity derived from the
+breaking capacity, the preset 10 kA and R/X at the supply point, a lowest fault current
+derived from the highest, protective conductors as thick as the phase conductors, 40 °C and
+one circuit alone.
+
+Each wire counts with its own cross-section, a core of a cable with the one its row in the
+cable states, else with that of the cable; a cross-section above 120 mm² counts with the
+current of 120 mm² and is not verified where that is too little. Conductors in parallel
+between the same two connection points count together when they are alike, otherwise they
+are not verified. Cables in series behind a protective device add up, and each has to
+withstand the energy let through at its start; where the drawing does not tell the order (in
+parallel, in a ring) they are not verified. Behind an overload relay its setting counts; the
+wires in front of it may be sized for the setting too, but have to withstand the energy the
+device in front of them lets through. A relay or motor protection switch that can only be
+set to more than 1.2 times the current of its motors is an error (a limit of OpenECraft, not
+of a standard), from 1.05 times on a warning. The command `size_wires` replaces a
+cross-section that is too small, one typed by hand too, and does not say which wires it
+cannot size.
+
+A redundant safety subsystem (category 3 or 4) names the devices of its second channel or
+states with *Identical* that its devices are installed twice; a new subsystem starts without
+a category, a DCavg and the measures against common cause failure. The test equipment of
+category 2 is not checked.
 
 **Electrical calculations and verification** (*Tools › Electrical calculations…*):
 - *Supply*: voltage, earthing system (TN-S, TN-C, TN-C-S, TT, IT), highest and lowest

@@ -3,21 +3,28 @@
 //! corrected for the installation conditions of the project) and the voltage drop of
 //! cables to their loads. Rated currents come from the parts (`Current` field, e.g.
 //! "16 A" or the setting range "2.5 - 4 A"); fuse bases and fuse switch disconnectors
-//! protect at the rated current of the fuse links put into them ([`FUSE_LINK`]).
+//! protect at the rated current of the fuse links put into them ([`FUSE_LINK`]). Every wire
+//! counts with its own cross-section; what cannot be checked (no cross-section, one the table
+//! does not have, no rated current, no length) is not verified, which is a warning.
 
 use std::borrow::Cow;
-use crate::electrical::ConditionsExt;
-use openecraft_i18n::tr_fmt;
+use crate::electrical::{Conditions, ConditionsExt};
+use openecraft_i18n::{tr_const, tr_fmt};
 use crate::model::*;
 pub use crate::units::{check_rating, parse_current, parse_voltage};
-use crate::netlist::{Connection, Netlist, PinRef};
+use crate::netlist::{Connection, Net, Netlist, PinRef};
 use crate::functions::kind_of;
 use crate::parts::{FnKind, Part};
-use crate::potentials::props_of;
 pub use crate::functions::{declared_partner, primary_partner};
-use crate::issue::{Issue, Severity};
+use crate::issue::{Issue, IssueText, Severity, Verdict};
 use crate::symbols::{ContactKind, Func};
-use std::collections::{BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+pub use motors::{motor_overloads, overload_setting, relay_wires, MotorOverload};
+use parallel::{Parallel, Share};
+
+mod joined;
+mod motors;
+mod parallel;
 
 /// Current-carrying capacity (A) per cross-section (mm²), IEC 60204-1 table 6, B2.
 const AMPACITY: [(f32, f32); 14] = [
@@ -61,8 +68,16 @@ pub fn capacity(prj: &Project, mm2: f32) -> Option<f32> {
     ampacity(mm2).map(|i| i * prj.electrical.conditions.factor())
 }
 
-
-
+/// A conductor of `mm2` carries `current` under the installation conditions of the project
+/// (`None`: not known, the table ends below it and its last cross-section does not carry it).
+pub fn carries(prj: &Project, mm2: f32, current: f32) -> Option<bool> {
+    let enough = |iz: f32| iz + 0.01 >= current;
+    match capacity(prj, mm2) {
+        Some(iz) => Some(enough(iz)),
+        // Above the table: it carries at least what the last cross-section does.
+        None => (mm2 > 0.0 && capacity(prj, AMPACITY[AMPACITY.len() - 1].0).is_some_and(enough)).then_some(true),
+    }
+}
 
 /// A part of the project or the built-in catalog, a variant resolved (roadmap 2.22).
 pub fn part<'a>(prj: &'a Project, number: &str) -> Option<Cow<'a, Part>> {
@@ -170,29 +185,26 @@ pub fn cross_section_for(prj: &Project, current: f32) -> Option<f32> {
 /// cross-section of their cable). Returns the number of wires changed.
 pub fn size_wires(prj: &mut Project) -> usize {
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let mut needed: std::collections::HashMap<usize, f32> = std::collections::HashMap::new();
-    for o in overloads(prj, &nl, &open) {
-        if let Some(&n) = open.wire_net.get(&o.target.1) {
-            let rated = needed.entry(n).or_insert(0.0);
+    // The wires of a cable core, as their connections read them from the core rows.
+    let connections = crate::netlist::cored(prj, &nl, &open);
+    let mut needed: BTreeMap<(usize, u64), f32> = BTreeMap::new();
+    for o in loading(prj, &nl, &open, &connections).0 {
+        for w in o.wires {
+            let rated = needed.entry(w).or_insert(0.0);
             *rated = rated.max(o.rated);
         }
     }
-    // The wires of a cable core, as their connections read them from the core rows.
-    let cabled: std::collections::HashSet<(usize, u64)> = {
-        let connections = crate::netlist::cored(prj, &nl, &open);
+    let cabled: HashSet<(usize, u64)> = {
         let cores = crate::netlist::wire_cores(&connections);
         let wires = prj.pages.iter().enumerate().flat_map(|(pi, pg)| pg.wires.iter().map(move |w| (pi, w)));
         wires.filter(|&(pi, w)| !crate::netlist::wire_core(&cores, pi, w).0.is_empty()).map(|(pi, w)| (pi, w.id)).collect()
     };
     let mut changed = 0;
-    for (n, rated) in needed {
+    for ((pi, wid), rated) in needed {
         let Some(mm2) = cross_section_for(prj, rated) else { continue };
-        let cs = format!("{mm2} mm²");
-        for &(pi, wid) in &open.nets[n].wires {
-            if let Some(w) = prj.pages[pi].wires.iter_mut().find(|w| w.id == wid && !cabled.contains(&(pi, wid))) {
-                w.cross_section = cs.clone();
-                changed += 1;
-            }
+        if let Some(w) = prj.pages[pi].wires.iter_mut().find(|w| w.id == wid && !cabled.contains(&(pi, wid))) {
+            w.cross_section = format!("{mm2} mm²");
+            changed += 1;
         }
     }
     changed
@@ -308,33 +320,50 @@ pub struct Overload {
     pub rated: f32,
     pub cross_section: String,
     pub ampacity: f32,
+    /// The first of `wires`.
     pub target: (usize, u64),
+    /// The wires (page, id) of the connection that have this cross-section and are not protected otherwise.
+    pub wires: Vec<(usize, u64)>,
 }
 
-/// Cross-section of a connection: resolved (wire, potential, default), cable cores
-/// from their cable.
-fn cross_section_of(prj: &Project, nl: &Netlist, net: &crate::netlist::Net) -> String {
-    let props = props_of(prj, nl, net);
-    if !props.cross_section.is_empty() {
-        return props.cross_section;
-    }
-    crate::wirenum::wires_of(prj, net).iter().find_map(|w| prj.cable(&w.cable)).map(|c| c.cross_section.clone()).unwrap_or_default()
+/// The wires (page, id) of a connection with the cross-section each is made with: its own, that of
+/// its cable core or cable, of its run, its connection class, its potential, the project default
+/// ([`crate::potentials::net_values`]).
+fn wire_sections(prj: &Project, nl: &Netlist, net: &Net, cores: &crate::netlist::WireCores, passed: &mut HashMap<usize, Option<String>>) -> Vec<((usize, u64), String)> {
+    let mut values: HashMap<u64, crate::potentials::WireProps> = crate::potentials::net_values(prj, nl, net, passed).into_iter().collect();
+    net.wires
+        .iter()
+        .filter_map(|&(pi, id)| {
+            let mut props = values.remove(&id)?;
+            // A core only its row in the cable names, not the wire.
+            if let Some(&(cable, core)) = cores.get(&(pi, id)) {
+                let w = prj.pages[pi].wires.iter().find(|w| w.id == id)?;
+                if w.cable.is_empty() {
+                    props = crate::potentials::core_props(prj, cable, core, Some(w), props);
+                }
+            }
+            Some(((pi, id), props.cross_section))
+        })
+        .collect()
 }
 
-/// The rated current of the protective devices other than `tag` whose line side is on
-/// the connection `net` (`None`: there is none): the conductor to them is protected
+/// The rated current of the protective devices other than `tag` whose line side is among
+/// `pins` of a connection (`None`: there is none): the conductor to them is protected
 /// against overload at its end (IEC 60364-4-43, 433.2.2), as a tap from a busbar to a
 /// circuit breaker is. Not when it feeds the line side of a contact or switch too, or
 /// of a protective device without a rated current (a fuse switch with solid links,
-/// which may be fed from either side, is neither).
-fn protected_at_end(prj: &Project, net: &crate::netlist::Net, tag: &str, turned: &BTreeSet<u64>) -> Option<f32> {
+/// which may be fed from either side, is neither). An overload relay counts with its setting, also
+/// behind a contactor ([`motors::relay_ahead`]).
+fn protected_at_end(prj: &Project, nl: &Netlist, pins: &[PinRef], tag: &str, turned: &BTreeSet<u64>) -> Option<f32> {
     let mut rated: Option<f32> = None;
-    for p in &net.pins {
+    for p in pins {
         let s = &prj.pages[p.page].symbols[p.sym];
         if s.tag == tag || on_line_side(s, p.pin, turned) != Some(true) {
             continue;
         }
-        if is_protective(prj, s) && !isolates_only(prj, &s.tag) && !s.tag.is_empty() {
+        if let Some(set) = motors::relay_ahead(prj, nl, *p, turned, &mut BTreeSet::new()) {
+            rated = Some(rated.map_or(set, |x| x.max(set)));
+        } else if is_protective(prj, s) && !isolates_only(prj, &s.tag) && !s.tag.is_empty() {
             let r = rated_current(prj, &s.tag, Some(s))?;
             rated = Some(rated.map_or(r, |x| x.max(r)));
         } else if (passes_current(prj, s) || declared_partner(prj, s, p.pin).is_some()) && !is_protective(prj, s) {
@@ -344,36 +373,124 @@ fn protected_at_end(prj: &Project, net: &crate::netlist::Net, tag: &str, turned:
     rated
 }
 
-/// Connections behind protective devices whose cross-section is too small for the
+/// Wire `wire` of the connection `net` behind `tag` is protected against overload at its end: all
+/// that is fed through it are protective devices of at most `iz` A ([`protected_at_end`]), or surge
+/// protective devices alone, which draw no load current (a tap straight from a busbar to them). The
+/// connection is cut at the wire, so that a tap is not taken as protected by a device another
+/// branch leads to; where the drawing does not tell the sides, the whole connection counts.
+fn protected_ahead(prj: &Project, nl: &Netlist, net: &Net, tag: &str, turned: &BTreeSet<u64>, wire: (usize, u64), iz: f32) -> bool {
+    let within = |pins: &[PinRef]| protected_at_end(prj, nl, pins, tag, turned).is_some_and(|r| r <= iz + 0.01);
+    let surge = |p: &PinRef| kind_of(prj, &prj.pages[p.page].symbols[p.sym]) == Some(FnKind::SurgeProtection);
+    // Most connections end at no smaller device at all.
+    if !net.pins.iter().any(|p| surge(p) || within(&[*p])) {
+        return false;
+    }
+    let Some(sides) = crate::wirenum::cut(prj, net, wire) else { return within(&net.pins) };
+    let symbol = |p: &PinRef| &prj.pages[p.page].symbols[p.sym];
+    // The current comes from the device, the load side of another or an unknown side of a pass-through device ...
+    let feeds = |p: &PinRef| {
+        let s = symbol(p);
+        let through = passes_current(prj, s) || is_protective(prj, s) || conductor_partner(prj, s, p.pin).is_some();
+        s.tag == tag || (through && on_line_side(s, p.pin, turned) != Some(true))
+    };
+    let known = net.pins.iter().any(feeds);
+    // ... else over a terminal or from another page.
+    let source = |p: &PinRef| if known { feeds(p) } else { prj.symbol(&symbol(p).sym).is_none_or(|d| symbol(p).func(&d).is_feedthrough() || !symbol(p).func(&d).has_tag()) };
+    sides.iter().all(|(a, b)| [a, b].into_iter().any(|side| !side.iter().any(source) && (within(side) || (!side.is_empty() && side.iter().all(surge)))))
+}
+
+/// Connections behind protective devices with a cross-section too small for the
 /// rated current of the device; not those protected at their end by a smaller device
-/// ([`protected_at_end`]).
+/// ([`protected_ahead`]). A connection drawn with several cross-sections is checked at each.
 pub fn overloads(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Overload> {
-    let mut out = Vec::new();
+    loading(prj, nl, open, &crate::netlist::cored(prj, nl, open)).0
+}
+
+/// A check that is not verified and the wire (page, id) it is about.
+pub type Unverified = (IssueText, (usize, u64));
+
+/// What [`overloads`] cannot check, with the wire it is about: wires without a cross-section or with
+/// one the table does not have, protective devices without a rated current.
+pub fn unverified(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Unverified> {
+    loading(prj, nl, open, &crate::netlist::cored(prj, nl, open)).1
+}
+
+/// [`overloads`] and [`unverified`]; `conns`: the connections of the project, those of the cables at least.
+fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> (Vec<Overload>, Vec<Unverified>) {
+    let (mut out, mut unknown) = (Vec::new(), Vec::<Unverified>::new());
     let turned = fed_at_even(prj, nl);
+    let cores = crate::netlist::wire_cores(conns);
+    let (mut sections, mut passed) = (HashMap::new(), HashMap::new());
+    let relays = motors::behind_relays(prj, nl, &turned);
+    let parallel = Parallel::new(prj, conns);
+    let mut told: HashSet<(String, String)> = HashSet::new();
     for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for (si, s) in pg.symbols.iter().enumerate() {
-            if !is_protective(prj, s) || s.tag.is_empty() {
+            if !is_protective(prj, s) || s.tag.is_empty() || isolates_only(prj, &s.tag) {
                 continue;
             }
-            let Some(rated) = rated_current(prj, &s.tag, Some(s)) else { continue };
+            // Each once for a device and a cross-section.
+            let mut not_verified = |text: &'static str, cs: &str, wire: (usize, u64)| {
+                if told.insert((s.tag.clone(), format!("{text}{cs}"))) {
+                    let args: [&dyn std::fmt::Display; 2] = [&s.tag, &cs];
+                    unknown.push((IssueText::new(text, &args[..if cs.is_empty() { 1 } else { 2 }]), wire));
+                }
+            };
+            let nets = protected_nets(prj, nl, pi, si, &turned);
+            let Some(rated) = rated_current(prj, &s.tag, Some(s)) else {
+                if let Some(&wire) = nets.iter().flat_map(|&n| &nl.nets[n].wires).next() {
+                    not_verified(tr_const!("{}: not verified, rated current missing: the wires behind it are not checked"), "", wire);
+                }
+                continue;
+            };
             let mut checked: HashSet<usize> = HashSet::new();
-            for n in protected_nets(prj, nl, pi, si, &turned) {
-                for (wp, wid) in &nl.nets[n].wires {
+            for n in nets {
+                // Behind an overload relay its setting counts.
+                let relay = relays.get(&n);
+                let rated = relay.copied().flatten().map_or(rated, |set| set.min(rated));
+                for (_, wid) in &nl.nets[n].wires {
                     let Some(&on) = open.wire_net.get(wid) else { continue };
                     if !checked.insert(on) {
                         continue;
                     }
-                    let cs = cross_section_of(prj, nl, &open.nets[on]);
-                    let Some(iz) = crate::production::cross_section_mm2(&cs).and_then(|a| capacity(prj, a)) else { continue };
-                    let at_end = protected_at_end(prj, &open.nets[on], &s.tag, &turned).is_some_and(|r| r <= iz + 0.01);
-                    if iz + 0.01 < rated && !at_end {
-                        out.push(Overload { device: s.tag.clone(), rated, cross_section: cs, ampacity: iz, target: (*wp, *wid) });
+                    let mut thin: Vec<Overload> = Vec::new();
+                    for (wire, cs) in sections.entry(on).or_insert_with(|| wire_sections(prj, nl, &open.nets[on], &cores, &mut passed)).iter() {
+                        let mm2 = crate::production::cross_section_mm2(cs);
+                        match mm2.and_then(|a| carries(prj, a, rated)) {
+                            Some(true) => {}
+                            Some(false) => {
+                                let iz = mm2.and_then(|a| capacity(prj, a)).unwrap_or(0.0);
+                                if protected_ahead(prj, nl, &open.nets[on], &s.tag, &turned, *wire, iz) {
+                                    continue;
+                                }
+                                if relay == Some(&None) {
+                                    not_verified(tr_const!("{}: not verified, no setting of the overload relay in front of the wires of {} behind it"), cs, *wire);
+                                    continue;
+                                }
+                                let iz = match parallel.wire(*wire) {
+                                    Some(Share::Alike(n)) if iz * n as f32 + 0.01 >= rated => continue,
+                                    Some(Share::Alike(n)) => iz * n as f32,
+                                    None if !parallel::in_a_ring(prj, &open.nets[on], *wire) => iz,
+                                    _ => {
+                                        not_verified(tr_const!("{}: not verified, conductors of {} in parallel or in a ring behind it, how the current divides is not known"), cs, *wire);
+                                        continue;
+                                    }
+                                };
+                                match thin.iter_mut().find(|o| o.cross_section == *cs) {
+                                    Some(o) => o.wires.push(*wire),
+                                    None => thin.push(Overload { device: s.tag.clone(), rated, cross_section: cs.clone(), ampacity: iz, target: *wire, wires: vec![*wire] }),
+                                }
+                            }
+                            None if cs.trim().is_empty() => not_verified(tr_const!("{}: not verified, cross-section of wires behind it missing"), "", *wire),
+                            None => not_verified(tr_const!("{}: not verified, no current-carrying capacity known for the cross-section {} behind it"), cs, *wire),
+                        }
                     }
+                    out.extend(thin);
                 }
             }
         }
     }
-    out
+    (out, unknown)
 }
 
 /// Voltage drop of a cable to its load.
@@ -382,19 +499,79 @@ pub struct CableDrop {
     pub cable: String,
     pub length: f32,
     pub cross_section: String,
-    /// The load at the cable's ends with the highest rated current.
+    /// The load at the cable's ends with the highest rated current; empty: none has one.
     pub load: String,
+    /// A load at the cable's ends whose parts state no rated current.
+    pub unrated: Option<String>,
+    /// Without a load at its ends: a protective device or a load that may be fed over it, which is not
+    /// followed.
+    pub behind: Option<String>,
+    /// The drawing does not tell what it connects ([`joined::Joined::untraced`]).
+    pub untraced: bool,
     pub current: Option<f32>,
     pub voltage: Option<f32>,
     pub three_phase: bool,
     /// Voltage drop in V and in % of the voltage.
     pub drop: Option<(f32, f32)>,
+    /// Current-carrying capacity, of the cables in parallel together.
     pub ampacity: Option<f32>,
+    /// It is in parallel with cables of another cross-section or length, or with some cores only: how the
+    /// current divides is not known.
+    pub uneven: bool,
+    /// The cable carries the current of the load ([`carries`]).
+    pub carries: Option<bool>,
+}
+
+impl CableDrop {
+    /// The data the checks need and nobody gave; nothing for a cable without a load.
+    pub fn missing(&self) -> Vec<IssueText> {
+        let mut out = Vec::new();
+        if self.untraced {
+            out.push(IssueText::new(tr_const!("{}: not verified, the drawing does not tell which connections it has"), &[&self.cable]));
+            return out;
+        }
+        if let Some(load) = &self.unrated {
+            out.push(IssueText::new(tr_const!("{}: not verified, rated current of the load {} missing"), &[&self.cable, load]));
+        }
+        if let Some(behind) = &self.behind {
+            out.push(IssueText::new(tr_const!("{}: voltage drop not verified, {} may be fed over it, the current is not known"), &[&self.cable, behind]));
+        }
+        if self.current.is_none() {
+            return out;
+        }
+        if self.uneven {
+            out.push(IssueText::new(tr_const!("{}: not verified, in parallel with cables of another cross-section or length"), &[&self.cable]));
+            return out;
+        }
+        if crate::production::cross_section_mm2(&self.cross_section).is_none() {
+            out.push(IssueText::new(tr_const!("{}: not verified, cross-section missing or unreadable"), &[&self.cable]));
+        } else if self.carries.is_none() {
+            out.push(IssueText::new(tr_const!("{}: not verified, no current-carrying capacity known for its cross-section {}"), &[&self.cable, &self.cross_section]));
+        }
+        if self.length <= 0.0 {
+            out.push(IssueText::new(tr_const!("{}: voltage drop not verified, length missing"), &[&self.cable]));
+        }
+        if self.voltage.is_none_or(|u| u <= 0.0) {
+            out.push(IssueText::new(tr_const!("{}: voltage drop not verified, voltage of the load {} missing"), &[&self.cable, &self.load]));
+        }
+        out
+    }
+
+    /// The result with the voltage drop limit `limit` (%); `None` without a load.
+    pub fn verdict(&self, limit: f32) -> Option<Verdict> {
+        if self.current.is_none() && self.unrated.is_none() && self.behind.is_none() && !self.untraced {
+            return None;
+        }
+        let failed = self.carries == Some(false) || self.drop.is_some_and(|d| d.1 > limit);
+        Some(Verdict::of(failed, !self.missing().is_empty()))
+    }
 }
 
 /// Voltage drop and current-carrying capacity of every cable.
 pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
     let mut out = Vec::new();
+    let parallel = Parallel::new(prj, conns);
+    let joined = joined::Joined::new(prj, conns);
     for cable in &prj.cables {
         let on: Vec<&Connection> = conns.iter().filter(|c| c.cable == cable.tag).collect();
         // The load: the device at the cable's ends with the highest rated current
@@ -404,9 +581,15 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
         // cables know their source and target (`place_installation`; a cable drawn in
         // the schematic passes on none). The load and the cable it was found at.
         let mut load: Option<(String, f32, Option<f32>, &str)> = None;
+        // A load whose parts state no rated current.
+        let mut silent: Option<&str> = None;
+        // A protective device it feeds: the loads behind it are not followed.
+        let mut device: Option<&str> = None;
+        let mut passed: HashSet<PinRef> = HashSet::new();
         let mut tags: Vec<&str> = Vec::new();
         let end = |tag: &str, key: &str| prj.cables.iter().find(|c| c.tag == tag).and_then(|c| c.own(prj, key)).map(|v| v.into_owned());
-        let mut queue: Vec<(PinRef, &str)> = on.iter().flat_map(|c| [(c.a, cable.tag.as_str()), (c.b, cable.tag.as_str())]).collect();
+        // What only the protective conductor reaches (a residual current device on the PE rail) draws no current.
+        let mut queue: Vec<(PinRef, &str)> = on.iter().filter(|c| !crate::potentials::is_protective(prj, &c.net)).flat_map(|c| [(c.a, cable.tag.as_str()), (c.b, cable.tag.as_str())]).collect();
         let mut cables: Vec<&str> = vec![cable.tag.as_str()];
         let mut boxes: Vec<&str> = Vec::new();
         let mut k = 0;
@@ -430,6 +613,17 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
                 }
                 continue;
             }
+            // The current passes a contactor, an overload relay or a switch to the load behind it.
+            let line = on_line_side(s, p.pin, &BTreeSet::new());
+            if passes_current(prj, s) || conductor_partner(prj, s, p.pin).is_some() {
+                if let Some(pin) = through_partner(prj, s, p.pin).filter(|_| line != Some(false) && !joined::neutral_pole(s, p.pin)) {
+                    queue.extend(joined.reach(PinRef { pin, ..p }, &mut passed).into_iter().map(|q| (q, by)));
+                }
+                continue;
+            }
+            if line == Some(true) && is_protective(prj, s) {
+                device.get_or_insert(&s.tag);
+            }
             let func = prj.symbol(&s.sym).map(|d| s.func(&d));
             let measuring = matches!(kind_of(prj, s), Some(FnKind::Meter | FnKind::CurrentTransformer));
             if func.is_some_and(|f| f.is_feedthrough()) || is_protective(prj, s) || measuring || tags.contains(&s.tag.as_str()) {
@@ -442,8 +636,15 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             let kind = kind_of(prj, s);
             let providing: Vec<&Part> = parts.iter().map(|p| &**p).filter(|p| kind.is_some_and(|k| p.functions.iter().any(|f| f.kind == k))).collect();
             let all: Vec<&Part> = parts.iter().map(|p| &**p).collect();
-            for part in if providing.is_empty() { all } else { providing } {
-                if let Some(i) = parse_current(&part.current) {
+            let chosen = if providing.is_empty() { all } else { providing };
+            // A heater draws its power at its voltage; on three phases it is less.
+            let heater = |p: &Part| Some(crate::loads::parse_power(&p.power)? / parse_voltage(&p.voltage).filter(|u| *u > 0.0)?);
+            let rated = |p: &Part| parse_current(&p.current).or_else(|| heater(p).filter(|_| kind == Some(FnKind::Heater)));
+            if silent.is_none() && kind.is_some_and(|k| crate::loads::MAINS_LOADS.contains(&k)) && chosen.iter().all(|p| rated(p).is_none()) {
+                silent = Some(&s.tag);
+            }
+            for part in chosen {
+                if let Some(i) = rated(part) {
                     if load.as_ref().is_none_or(|l| i > l.1) {
                         load = Some((s.tag.clone(), i, parse_voltage(&part.voltage), by));
                     }
@@ -457,9 +658,16 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
         let voltage = load.as_ref().and_then(|l| l.2).or_else(|| on.iter().find_map(|c| prj.potential(&c.net).and_then(|d| parse_voltage(&d.voltage))));
         let mm2 = crate::production::cross_section_mm2(&cable.cross_section);
         let current = load.as_ref().map(|l| l.1);
+        let (alike, uneven) = match parallel.cable(&cable.tag) {
+            Some(Share::Alike(n)) => (n as f32, false),
+            Some(Share::Uneven) => (1.0, true),
+            None => (1.0, false),
+        };
+        let untraced = joined.untraced(&cable.tag, &on);
+        let uneven = uneven || untraced;
         let drop = match (current, voltage, mm2) {
-            (Some(i), Some(u), Some(a)) if cable.length > 0.0 && u > 0.0 => {
-                let du = if three_phase { 3f32.sqrt() } else { 2.0 } * i * cable.length * prj.electrical.conditions.rho_hot() / a;
+            (Some(i), Some(u), Some(a)) if cable.length > 0.0 && u > 0.0 && !uneven => {
+                let du = if three_phase { 3f32.sqrt() } else { 2.0 } * i / alike * cable.length * prj.electrical.conditions.rho_hot() / a;
                 Some((du, du / u * 100.0))
             }
             _ => None,
@@ -469,22 +677,36 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             length: cable.length,
             cross_section: cable.cross_section.clone(),
             load: load.as_ref().map(|l| l.0.clone()).unwrap_or_default(),
+            unrated: silent.map(String::from),
+            behind: if load.is_none() && silent.is_none() { device.map(String::from).or_else(|| joined.load_of(&on)) } else { None },
             current,
             voltage,
             three_phase,
             drop,
-            ampacity: mm2.and_then(|a| capacity(prj, a)),
+            ampacity: mm2.and_then(|a| capacity(prj, a)).map(|iz| iz * alike),
+            uneven,
+            untraced,
+            carries: mm2.zip(current).filter(|_| !uneven).and_then(|(a, i)| carries(prj, a, i / alike)),
         });
     }
     out
 }
 
-/// Check messages: wires and cables too thin (errors), voltage drops above the limit.
+/// The installation conditions the current-carrying capacities rest on while they are still the ones a
+/// new project has.
+pub fn assumed_conditions(prj: &Project) -> Option<IssueText> {
+    let (c, preset) = (&prj.electrical.conditions, Conditions::default());
+    (c.ambient == preset.ambient && c.grouped == preset.grouped)
+        .then(|| IssueText::new(tr_const!("Current-carrying capacities: the preset {} °C ambient temperature and {} loaded circuit without others beside it are assumed"), &[&c.ambient, &c.grouped]))
+}
+
+/// Check messages: wires and cables too thin (errors), voltage drops above the limit and what is not verified.
 pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Vec<Issue> {
     let limits = crate::rules::limits(prj);
     let mut v = Vec::new();
     let mut issue = |error: bool, message: String, target| v.push(Issue::plain(if error { Severity::Error } else { Severity::Warning }, message, target));
-    for o in overloads(prj, nl, open) {
+    let (thin, unknown) = loading(prj, nl, open, conns);
+    for o in thin {
         let message = tr_fmt!(
             "Cross-section {} carries {} A, less than the {} A of {}",
             o.cross_section,
@@ -494,8 +716,9 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
         );
         issue(true, message, Some(o.target));
     }
-    for d in cable_drops(prj, conns) {
-        if let (Some(i), Some(iz)) = (d.current, d.ampacity) {
+    let cables = cable_drops(prj, conns);
+    for d in &cables {
+        if let (Some(i), Some(iz), false) = (d.current, d.ampacity, d.uneven) {
             if iz + 0.01 < i {
                 issue(true, tr_fmt!("{}: {} carries {} A, the load {} needs {} A", d.cable, d.cross_section, format!("{iz:.1}"), d.load, format!("{i}")), None);
             }
@@ -503,6 +726,12 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
         if let Some((du, pct)) = d.drop.filter(|x| x.1 > limits.voltage_drop) {
             issue(false, tr_fmt!("{}: voltage drop {} V ({} %) above {} %", d.cable, format!("{du:.1}"), format!("{pct:.1}"), limits.voltage_drop), None);
         }
+    }
+    v.extend(unknown.into_iter().map(|(text, wire)| text.issue(Severity::Warning, Some(wire))));
+    v.extend(cables.iter().flat_map(CableDrop::missing).map(|text| text.issue(Severity::Warning, None)));
+    v.extend(motors::problems(prj, nl).into_iter().map(|(severity, text, target)| text.issue(severity, Some(target))));
+    if prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).any(|s| is_protective(prj, s)) || cables.iter().any(|d| d.current.is_some()) {
+        v.extend(assumed_conditions(prj).map(|text| text.issue(Severity::Info, None)));
     }
     v
 }
