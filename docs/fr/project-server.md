@@ -68,7 +68,10 @@ En conteneur : `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   (`<name>/<name>.oecp` avec un petit fichier par page, appareil et article ; il s'ouvre
   dans l'éditeur de bureau et peut être placé sous gestion de versions) à côté de
   `<name>.state.json` (révision, compteur d'identifiants, qui a créé et modifié en dernier
-  le projet, les 50 derniers enregistrements : qui, quand et ce qu'ils ont modifié) dans le répertoire de données. Un enregistrement n'écrit que les fichiers qui ont changé. Les fichiers de projet de versions antérieures (`<name>.oec`) sont convertis au
+  le projet, les 50 derniers enregistrements : qui, quand et ce qu'ils ont modifié) dans le répertoire de données. Un enregistrement n'écrit que les fichiers qui ont changé. Un fichier qu'un autre programme a modifié entre-temps
+  reste tel quel jusqu'au prochain démarrage du serveur, sauf si l'enregistrement le modifie aussi : le projet du serveur compte alors,
+  le fichier est remplacé et les administrateurs voient son nom dans la *Vue d'ensemble* de la page web. Quand un fichier ne peut
+  pas être lu ou écrit, l'enregistrement échoue et rien n'est remplacé : enregistrez de nouveau. Les fichiers de projet de versions antérieures (`<name>.oec`) sont convertis au
   premier démarrage et conservés comme `<name>.oec.bak`.
 - **Projets que le serveur ne peut pas ouvrir :** un projet dont les fichiers sont endommagés, ou d'un
   format de fichier plus récent, est ignoré au démarrage : le serveur laisse ses fichiers tels

@@ -101,6 +101,75 @@ fn the_project_of_the_server_replaces_files_changed_by_another_program() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// The project `p` with the page `i` changed by another program in its file; the path and the content of that.
+fn changed_page(dir: &Path, store: &Store, i: usize) -> (PathBuf, String) {
+    let id = store.get("p").unwrap().project.pages[i].id;
+    let page = dir.join("p").join("pages").join(format!("{id}.json"));
+    let mut text = std::fs::read_to_string(&page).unwrap();
+    text.insert(text.len() - 1, ' ');
+    std::fs::write(&page, &text).unwrap();
+    (page, text)
+}
+
+#[test]
+fn a_save_replaces_only_the_files_it_changed_too_and_tells_the_administrators_which() {
+    let dir = temp_dir("foreign-both");
+    let mut store = Store::open(&dir).unwrap();
+    store.create("p", openecraft_core::sample::demo_project(), "anna", 100, None).unwrap();
+    let (both, _) = changed_page(&dir, &store, 0);
+    let (theirs, content) = changed_page(&dir, &store, 1);
+    let stem = |path: &Path| path.file_name().unwrap().to_str().unwrap().to_string();
+    // A save was stopped before the page took its place: the note on it says that the version of the other program is kept.
+    let journal = serde_json::json!({ "index": "p.oecp", "new": false, "write": [format!("pages/{}", stem(&both))], "remove": [], "blake3": ["new"], "before": ["before"], "removed": [] });
+    std::fs::write(dir.join("p").join(".oecp-save"), journal.to_string()).unwrap();
+    let mut prj = store.get("p").unwrap().project.clone();
+    prj.pages[0].description = "Server".into();
+    assert_eq!(store.save("p", prj, "ben", 200).unwrap(), 2);
+    assert!(std::fs::read_to_string(&both).unwrap().contains("Server"));
+    assert_eq!(std::fs::read_to_string(&theirs).unwrap(), content, "a page only the other program changed stays");
+    let notes = &store.notes()["p"];
+    assert_eq!(notes.len(), 2, "{notes:?}");
+    assert!(notes[0].contains("its version is kept") && notes[1].contains("were replaced"), "{notes:?}");
+    assert!(notes.iter().all(|note| note.contains(&stem(&both)) && !note.contains(&stem(&theirs))), "{notes:?}");
+    // The next save has nothing to replace.
+    let mut prj = store.get("p").unwrap().project.clone();
+    prj.pages[0].description = "Again".into();
+    store.save("p", prj, "ben", 300).unwrap();
+    assert_eq!((store.notes()["p"].len(), std::fs::read_to_string(&theirs).unwrap()), (2, content));
+    assert_eq!(Store::open(&dir).unwrap().get("p").unwrap().project.pages[0].description, "Again");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_file_that_cannot_be_read_for_a_moment_replaces_nothing() {
+    let dir = temp_dir("foreign-held");
+    let mut store = Store::open(&dir).unwrap();
+    store.create("p", openecraft_core::sample::demo_project(), "anna", 100, None).unwrap();
+    let (theirs, content) = changed_page(&dir, &store, 1);
+    let mut prj = store.get("p").unwrap().project.clone();
+    prj.pages[0].description = "Server".into();
+    // The record of a stopped save cannot be read: a folder has its name.
+    let held = dir.join("p").join(".oecp-save");
+    std::fs::create_dir(&held).unwrap();
+    let before = all_files(&dir);
+    let e = store.save("p", prj.clone(), "ben", 200).unwrap_err().to_string();
+    assert!(e.contains("was not saved") && e.contains("save it again"), "{e}");
+    assert!(all_files(&dir) == before && store.get("p").unwrap().revision == 1, "nothing is written, the project is as it was");
+    // It can be read a moment later: the same save goes on.
+    let freed = std::thread::spawn({
+        let held = held.clone();
+        move || {
+            std::thread::sleep(Duration::from_millis(50));
+            std::fs::remove_dir(held).unwrap();
+        }
+    });
+    assert_eq!(store.save("p", prj, "ben", 210).unwrap(), 2);
+    freed.join().unwrap();
+    assert_eq!(std::fs::read_to_string(&theirs).unwrap(), content, "what only the other program changed stays");
+    assert_eq!(Store::open(&dir).unwrap().get("p").unwrap().project.pages[0].description, "Server");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn project_files_of_earlier_versions_are_converted() {
     let dir = temp_dir("convert");

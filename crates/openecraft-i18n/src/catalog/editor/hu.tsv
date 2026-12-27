@@ -4052,3 +4052,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Cső- / tömlőanyag-lista
 🔎 Data portal	🔎 Adatportál
 🗄 Parts database	🗄 Alkatrész-adatbázis
+Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}	Azokat a fájlokat, amelyeket egy másik program és egy mentés is módosított, a kiszolgáló projektje felülírta, akkor is, ha egy korábbi megjegyzés szerint az ő változata megmaradt: {}

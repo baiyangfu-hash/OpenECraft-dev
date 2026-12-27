@@ -64,7 +64,10 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   (`<name>/<name>.oecp` with one small file per page, device and part; it opens in the
   desktop editor and can be kept under version control) next to `<name>.state.json`
   (revision, id counter, who created and last changed the project, the last 50 saves: who, when and what they changed) in the data
-  directory. A save writes only the files that changed. Project files of earlier versions (`<name>.oec`) are converted at the
+  directory. A save writes only the files that changed. A file another program changed meanwhile stays
+  as it is until the server is started again, unless the save changes it too: then the server's project counts, the file is
+  replaced and administrators see its name in the *Overview* of the web page. When a file cannot be read or written, the
+  save fails and nothing is replaced: save again. Project files of earlier versions (`<name>.oec`) are converted at the
   first start and kept as `<name>.oec.bak`.
 - **Projects the server cannot open:** a project whose files are damaged, or of a newer file format, is
   skipped at the start: the server leaves its files as they are, keeps its name taken, writes

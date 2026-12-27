@@ -571,6 +571,12 @@ impl FolderStore {
         folder::save_tracked_in(&fsys::Native, index, prj, seen)
     }
 
+    /// [`FolderStore::save_recorded`] for the project of a server, which counts before its files: those changed by both are
+    /// replaced and named in `seen` ([`Tracked::replaced`]). An error is never such a file: nothing was written.
+    pub fn save_replacing(index: &Path, prj: &Project, seen: &mut Option<Tracked>) -> Result<Saved, String> {
+        folder::save_replacing_in(&fsys::Native, index, prj, seen)
+    }
+
     /// The project as [`ProjectStore::load`] reads it, without remembering its files for a save:
     /// for tools that only read.
     pub fn peek(&self) -> Result<Loaded, String> {

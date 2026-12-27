@@ -67,7 +67,10 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   (`<name>/<name>.oecp` con un archivo pequeño por página, dispositivo y artículo; se abre
   en el editor de escritorio y se puede mantener bajo control de versiones) junto a
   `<name>.state.json` (revisión, contador de identificadores, quién creó y modificó por
-  última vez el proyecto, los últimos 50 guardados: quién, cuándo y qué cambiaron) en el directorio de datos. Un guardado escribe solo los archivos que han cambiado. Los archivos de proyecto de versiones anteriores (`<name>.oec`) se convierten en el
+  última vez el proyecto, los últimos 50 guardados: quién, cuándo y qué cambiaron) en el directorio de datos. Un guardado escribe solo los archivos que han cambiado. Un archivo que otro programa ha cambiado entretanto
+  se queda como está hasta el próximo inicio del servidor, salvo que el guardado también lo cambie: entonces cuenta el proyecto del
+  servidor, el archivo se reemplaza y los administradores ven su nombre en la *Vista general* de la página web. Cuando un archivo no se
+  puede leer o escribir, el guardado falla y no se reemplaza nada: guarde de nuevo. Los archivos de proyecto de versiones anteriores (`<name>.oec`) se convierten en el
   primer inicio y se conservan como `<name>.oec.bak`.
 - **Proyectos que el servidor no puede abrir:** un proyecto con archivos dañados, o de un formato de
   archivo más reciente, se omite al iniciar: el servidor deja sus archivos como están, mantiene

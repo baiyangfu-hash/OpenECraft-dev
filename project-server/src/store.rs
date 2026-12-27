@@ -154,8 +154,8 @@ impl Store {
         let mut state_due = BTreeSet::new();
         for (name, old) in found {
             match load(dir, &name, old) {
-                Ok((entry, files, due)) => {
-                    note(&mut notes, &name, files.as_ref());
+                Ok((entry, mut files, due)) => {
+                    note(&mut notes, &name, taken_notes(&mut files));
                     if due {
                         state_due.insert(name.clone());
                     }
@@ -371,20 +371,24 @@ fn load(dir: &Path, name: &str, old: bool) -> Result<(Entry, Option<Tracked>, bo
 /// The most notes kept of a project.
 const KEPT_NOTES: usize = 20;
 
-/// Logs the notes of `files` of the project `name` and keeps them for the administrators.
-fn note(notes: &mut BTreeMap<String, Vec<String>>, name: &str, files: Option<&Tracked>) {
-    let new = files.map(Tracked::notes).unwrap_or_default();
+/// The notes of `files`, each taken once.
+fn taken_notes(files: &mut Option<Tracked>) -> Vec<String> {
+    files.as_mut().map(Tracked::take_notes).unwrap_or_default()
+}
+
+/// Logs the notes `new` on the files of the project `name` and keeps them for the administrators.
+fn note(notes: &mut BTreeMap<String, Vec<String>>, name: &str, new: Vec<String>) {
     if new.is_empty() {
         return;
     }
-    for text in new {
+    for text in &new {
         log::warn!("{name}: {text}");
     }
     let kept = notes.entry(name.to_string()).or_default();
     // One told already would push out the others.
     for text in new {
-        if !kept.contains(text) {
-            kept.push(text.clone());
+        if !kept.contains(&text) {
+            kept.push(text);
         }
     }
     kept.drain(..kept.len().saturating_sub(KEPT_NOTES));
