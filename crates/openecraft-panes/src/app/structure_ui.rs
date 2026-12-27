@@ -750,7 +750,9 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                                 Some(e) => {
                                     // Enter starts a new line.
                                     let lines = e.description.split('\n').count();
-                                    ui.add(egui::TextEdit::multiline(&mut e.description).desired_rows(lines).desired_width(220.0));
+                                    // Sized: in a grid the field would take the width of the heading.
+                                    let height = lines as f32 * ui.text_style_height(&egui::TextStyle::Body) + 2.0 * ui.spacing().button_padding.y;
+                                    ui.add_sized([220.0, height], egui::TextEdit::multiline(&mut e.description).desired_rows(lines));
                                 }
                                 None => {
                                     ui.colored_label(crate::style::lock(), tr("not defined"));
