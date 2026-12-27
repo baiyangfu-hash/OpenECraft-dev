@@ -201,7 +201,7 @@ fn the_pane_runs_its_clicks_without_the_app_and_gives_back_the_rest() {
 
 #[test]
 fn a_new_safety_function_presets_nothing_that_counts_for_its_level() {
-    let (_, mut app) = app();
+    let (_, mut app) = opened_demo();
     act(&mut app, Action::AddSafety);
     act(&mut app, Action::AddSubsystem(0));
     let f = &app.session.prj.electrical.safety[0];
