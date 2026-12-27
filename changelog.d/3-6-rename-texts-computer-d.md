@@ -1,0 +1,1 @@
+- **Renaming a property reaches texts, report forms and rules:** free texts on pages, the texts of report forms and the conditions of the rules of a project name the new key after a rename. Before, the texts stayed empty and the rules no longer found the property.

@@ -100,8 +100,9 @@ pub fn applies(d: &PropDef, kind: ObjectClass) -> bool {
 
 /// Gives a user defined property a new key. Its id stays and so do its values and
 /// the property texts placed on pages; the formats of block properties and report
-/// and view definitions that read it name it anew, as do the property arrangements, title blocks,
-/// plot frames and page templates of the project and of all its standards. Returns the number of values moved.
+/// and view definitions that read it name it anew, as do the free texts of the pages, the conditions of the
+/// project's rules and the property arrangements, title blocks, plot frames, report forms and page templates of the
+/// project and of all its standards. Returns the number of values moved.
 pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, String> {
     let Some(old) = Schema::of(prj).by_id(id).filter(|d| !d.builtin).map(|d| d.key.clone()) else {
         return Err(tr_fmt!("No user defined property {}", id.0));
@@ -185,21 +186,43 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
         }
     };
     prj.each_symbol_mut(&mut |s| s.props.iter_mut().for_each(rekey));
-    // The items of the project and of every standard, also of one no list names.
+    let named = |key: &str| moved(key).or_else(|| (own_short && key == short).then(|| new_key.to_string()));
     let refilled = |text: &mut String| {
-        let named = |key: &str| moved(key).or_else(|| (own_short && key == short).then(|| new_key.to_string()));
         if let Some(t) = with_placeholders(text, &named) {
             *text = t;
         }
     };
+    // The free texts of the pages, also those an option switches off. Other pages are not copied where they are shared.
+    let reads = |pg: &crate::model::Page| pg.texts.iter().any(|x| with_placeholders(&x.text, &named).is_some());
+    prj.whole_pages_mut_if(&reads).flat_map(|pg| pg.texts.iter_mut()).for_each(|x| refilled(&mut x.text));
+    prj.each_switched_off_mut(&mut |item| {
+        if let crate::options::Item::Text(x) = item {
+            refilled(&mut x.text);
+        }
+    });
+    // The conditions of the project's rules name a property of the project as `prop:key`, by its full key alone.
+    for check in prj.electrical.rule_sets.iter_mut().flat_map(|set| set.checks.iter_mut()) {
+        for condition in check.when.iter_mut().chain(std::iter::once(&mut check.require)) {
+            if let Some(k) = condition.field.strip_prefix("prop:").and_then(moved) {
+                condition.field = format!("prop:{k}");
+            }
+        }
+    }
+    // The items of the project and of every standard, also of one no list names.
     let libraries = &mut prj.standards.libraries;
     let schemes = prj.property_db.schemes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.property_scheme.iter_mut()));
     schemes.flat_map(|s| s.entries.iter_mut()).for_each(rekey);
     let title_blocks = prj.forms.title_blocks.iter_mut().chain(libraries.values_mut().flat_map(|l| l.title_block.iter_mut()));
-    for item in title_blocks.flat_map(|b| b.items.iter_mut()) {
+    let drawn = |item: &mut FormItem| {
         if let FormItem::Text { text, .. } | FormItem::Qr { text, .. } = item {
             refilled(text);
         }
+    };
+    title_blocks.flat_map(|b| b.items.iter_mut()).for_each(drawn);
+    let forms = prj.forms.reports.values_mut().chain(prj.forms.schemes.iter_mut().map(|s| &mut s.form));
+    let held = libraries.values_mut().flat_map(|l| l.report_form.values_mut().chain(l.report_scheme.iter_mut().map(|s| &mut s.form)));
+    for layout in forms.chain(held).filter_map(|f| f.layout.as_mut()) {
+        layout.header.iter_mut().chain(&mut layout.row).for_each(drawn);
     }
     let frames = prj.forms.frames.iter_mut().chain(libraries.values_mut().flat_map(|l| l.plot_frame.iter_mut()));
     for prim in frames.flat_map(|f| f.artwork.iter_mut()) {
