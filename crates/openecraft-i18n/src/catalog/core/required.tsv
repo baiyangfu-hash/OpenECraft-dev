@@ -87,6 +87,7 @@ A pair the current passes through joins connection point {} to itself	Ein Paar, 
 A paper space layout per page (AutoCAD 2004) instead of the pages side by side in model space	Ein Papierbereichs-Layout je Seite (AutoCAD 2004) statt der Seiten nebeneinander im Modellbereich	Une présentation de l'espace papier par page (AutoCAD 2004) au lieu des pages côte à côte dans l'espace objet	Una presentación del espacio papel por página (AutoCAD 2004) en lugar de las páginas una junto a otra en el espacio modelo
 A picture is {} to {} pixels wide, not {}	Ein Bild ist {} bis {} Pixel breit, nicht {}	Une image fait de {} à {} pixels de large, pas {}	Una imagen tiene de {} a {} píxeles de ancho, no {}
 A picture of {} x {} pixels is too large (at most {} million pixels): choose a smaller width	Ein Bild von {} x {} Pixeln ist zu groß (höchstens {} Millionen Pixel): eine kleinere Breite wählen	Une image de {} x {} pixels est trop grande (au plus {} millions de pixels) : choisir une largeur plus petite	Una imagen de {} x {} píxeles es demasiado grande (como máximo {} millones de píxeles): elegir un ancho menor
+A pin needs a designation	Ein Pin braucht eine Bezeichnung	Une broche a besoin d'une désignation	Un pin necesita una designación
 A pipe run turns at right angles	Eine Rohrtrasse knickt im rechten Winkel ab	Un chemin de tuyauterie tourne à angle droit	Un recorrido de tuberías gira en ángulo recto
 A planning aid, not a verification according to a standard: the maintained illuminance of the room from the light distributions of its luminaires and the light its surfaces and its furniture reflect, without daylight	Eine Planungshilfe, kein Nachweis nach einer Norm: der Wartungswert der Beleuchtungsstärke des Raums aus den Lichtverteilungen seiner Leuchten und dem Licht, das seine Flächen und seine Möbel reflektieren, ohne Tageslicht	Une aide à la planification, pas une vérification selon une norme : l'éclairement à maintenir de la salle d'après les distributions lumineuses de ses luminaires et la lumière que ses surfaces et son mobilier réfléchissent, sans lumière du jour	Una ayuda de planificación, no una verificación según una norma: la iluminancia mantenida de la sala a partir de las distribuciones luminosas de sus luminarias y de la luz que reflejan sus superficies y su mobiliario, sin luz natural
 A planning object needs a tag	Ein Planungsobjekt braucht ein Kennzeichen	Un objet de planification a besoin d'un repère	Un objeto de planificación necesita una identificación
@@ -572,7 +573,6 @@ Contactor coil KM (GOST)	Schützspule KM (GOST)	Bobine de contacteur KM (GOST)	B
 Contactor main contacts KM (GB)	Hauptkontakte Schütz KM (GB)	Contacts principaux de contacteur KM (GB)	Contactos principales de contactor KM (GB)
 Contactor main contacts KM (GOST)	Hauptkontakte Schütz KM (GOST)	Contacts principaux de contacteur KM (GOST)	Contactos principales de contactor KM (GOST)
 Contactor main contacts MC (JIS)	Hauptkontakte Schütz MC (JIS)	Contacts principaux de contacteur MC (JIS)	Contactos principales de contactor MC (JIS)
-Contacts	Kontakte	Contacts	Contactos
 Contacts of relays, contactors and timers	Kontakte von Relais, Schützen und Zeitrelais	Contacts de relais, contacteurs et relais temporisés	Contactos de relés, contactores y temporizadores
 Contents	Inhalt	Contenu	Contenido
 Continued on the next page	Fortsetzung auf der nächsten Seite	Suite à la page suivante	Continúa en la página siguiente
@@ -630,6 +630,7 @@ Counter contact NO, cam operated	Zählerkontakt Schließer, nockenbetätigt	Cont
 Counter switch NC	Zählschalter Öffner	Commutateur de comptage NF	Interruptor de conteo NC
 Counter switch NO	Zählschalter Schließer	Commutateur de comptage NO	Interruptor de conteo NA
 Country of origin	Ursprungsland	Pays d'origine	País de origen
+Coupling	Kupplung	Prolongateur	Acoplador
 Cover	Deckblatt	Page de garde	Portada
 Cover and front matter	Deckblatt und Vorspann	Page de garde et pages liminaires	Portada y páginas preliminares
 Cover sheet layout	Layout des Deckblatts	Mise en page de la page de garde	Diseño de la portada
@@ -697,7 +698,6 @@ Default folder of libraries	Standardordner der Bibliotheken	Dossier par défaut 
 Default folder of projects	Standardordner der Projekte	Dossier par défaut des projets	Carpeta predeterminada de los proyectos
 Default folder of templates	Standardordner der Vorlagen	Dossier par défaut des modèles	Carpeta predeterminada de las plantillas
 Default {} ({})	Vorgabe {} ({})	Par défaut {} ({})	Por defecto {} ({})
-Definition	Definition	Définition	Definición
 Definition points on no line	Definitionspunkte auf keiner Verbindung	Points de définition sur aucun fil	Puntos de definición sin línea
 Definition points that contradict each other	Widersprüchliche Definitionspunkte	Points de définition contradictoires	Puntos de definición contradictorios
 Degree	Grad	Degré	Grado
@@ -2149,12 +2149,16 @@ Plug pin and socket	Steckerstift und Buchse	Broche et douille de connecteur	Pin 
 Plug pin {}	Steckerstift {}	Broche de connecteur {}	Pin de conector {}
 Plug pins	Steckerstifte	Broches de connecteur	Pines de conector
 Plug tag, e.g. -X10 (default: all plugs)	Steckerkennzeichen, z. B. -X10 (Standard: alle Stecker)	Repère du connecteur, p. ex. -X10 (par défaut : tous les connecteurs)	Identificador del conector, p. ej. -X10 (por defecto: todos los conectores)
+Plug {} already has a pin {}	Stecker {} hat schon einen Pin {}	Le connecteur {} a déjà une broche {}	El conector {} ya tiene un pin {}
 Plug {} cannot be its own counterpart	Stecker {} kann nicht sein eigener Gegenstecker sein	Le connecteur {} ne peut pas être son propre contre-connecteur	El conector {} no puede ser su propio conector complementario
+Plug {} has no defined pin {}	Stecker {} hat keinen definierten Pin {}	Le connecteur {} n'a pas de broche définie {}	El conector {} no tiene un pin definido {}
+Plug {} has no definition	Stecker {} hat keine Definition	Le connecteur {} n'a pas de définition	El conector {} no tiene definición
 Plug, socket outlet	Stecker, Steckdose	Fiche, prise de courant	Clavija, toma de corriente
 Plug-in jumper	Steckbrücke	Pont enfichable	Puente enchufable
 Plug: female socket	Stecker: Buchse	Connecteur : douille femelle	Conector: hembra
 Plug: male pin	Stecker: Stift	Connecteur : broche mâle	Conector: pin macho
 Plug: pin and socket	Stecker: Stift und Buchse	Connecteur : broche et douille	Conector: macho y hembra
+Plugs {} and {} are of the same side and cannot be coupled	Die Stecker {} und {} sind von derselben Seite und lassen sich nicht koppeln	Les connecteurs {} et {} sont du même côté et ne peuvent pas être couplés	Los conectores {} y {} son del mismo lado y no se pueden acoplar
 Points of the calculation	Berechnungspunkte	Points du calcul	Puntos del cálculo
 Pollution degree	Verschmutzungsgrad	Degré de pollution	Grado de contaminación
 Port size	Anschlussgröße	Taille de raccord	Tamaño de conexión
@@ -2338,6 +2342,7 @@ Rated torque	Bemessungsmoment	Couple assigné	Par nominal
 Rated voltage (V)	Bemessungsspannung (V)	Tension assignée (V)	Tensión asignada (V)
 Reached	Erreicht	Atteint	Alcanzado
 Readability of the pages	Lesbarkeit der Seiten	Lisibilité des pages	Legibilidad de las páginas
+Receptacle	Einbaudose	Embase	Base de conector
 Reception	Empfang	Accueil	Recepción
 Recessed light	Einbauleuchte	Encastré lumineux	Luminaria empotrada
 Record {} ({}): the object of the field {} does not exist	Datensatz {} ({}): Das Objekt des Feldes {} existiert nicht	Enregistrement {} ({}) : l'objet du champ {} n'existe pas	Registro {} ({}): el objeto del campo {} no existe
@@ -4357,6 +4362,7 @@ yellow	gelb	jaune	amarillo
 {}: {} outputs used, the module has {}	{}: {} Ausgänge verwendet, die Baugruppe hat {}	{} : {} sorties utilisées, le module en a {}	{}: {} salidas usadas, el módulo tiene {}
 {}: {} outside the mounting plate / enclosure	{}: {} außerhalb der Montageplatte / des Gehäuses	{} : {} en dehors de la plaque de montage / de l'enveloppe	{}: {} fuera de la placa de montaje / de la envolvente
 {}: {} overhangs the end of its mounting rail	{}: {} ragt über das Ende seiner Tragschiene	{} : {} dépasse l'extrémité de son rail de montage	{}: {} sobresale del extremo de su carril de montaje
+{}: {} pins defined, the plug parts have {}	{}: {} Pins definiert, die Steckerartikel haben {}	{} : {} broches définies, les articles du connecteur en ont {}	{}: {} pines definidos, los artículos del conector tienen {}
 {}: {} pins used, the plug parts have {}	{}: {} Stifte belegt, die Steckerartikel haben {}	{} : {} broches utilisées, les articles du connecteur en ont {}	{}: {} pines usados, los artículos del conector tienen {}
 {}: {} reaches about {} °C at its place, allowed {} °C	{}: {} erreicht an seinem Platz etwa {} °C, zulässig {} °C	{} : {} atteint environ {} °C à son emplacement, admis {} °C	{}: {} alcanza unos {} °C en su lugar, admisible {} °C
 {}: {} reaches into mounting plane {}	{}: {} ragt in die Montageebene {} hinein	{} : {} pénètre dans le plan de montage {}	{}: {} penetra en el plano de montaje {}

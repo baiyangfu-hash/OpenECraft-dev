@@ -119,7 +119,7 @@ fn ensure_with(prj: &mut Project, db: &PartsDb, number: &str, seen: &mut Vec<Str
 pub fn add_to_device(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, count: u32) {
     ensure_in_project(prj, db, number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
-    match dev.parts.iter_mut().find(|r| r.number == number && !r.total) {
+    match dev.parts.iter_mut().find(|r| r.number == number && !r.total && r.of_device()) {
         Some(r) => r.count += count,
         None => dev.parts.push(PartRef { number: number.into(), count, total:false, ..Default::default() }),
     }
@@ -192,7 +192,7 @@ fn replace_rows(prj: &mut Project, db: &PartsDb, tag: &str, old: &str, part: &Pa
                 (r.role, r.accessory_of) = (PartRole::Further, 0);
             }
         }
-        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total) {
+        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total && x.of_device() && r.of_device()) {
             Some(x) => {
                 x.count += r.count;
                 if r.id != 0 {

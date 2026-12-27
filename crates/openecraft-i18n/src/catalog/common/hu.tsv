@@ -138,6 +138,7 @@ Connector	Csatlakozó
 Contact image	Érintkezőtükör
 Contact voltage UB (V)	Érintési feszültség UB (V)
 Contactor	Mágneskapcsoló
+Contacts	Érintkezők
 Contacts bounce when they close	Az érintkezők záráskor peregnek
 Content	Tartalom
 Control	Vezérlés
@@ -174,6 +175,7 @@ Date	Dátum
 Daylight factor	Nappali fénytényező
 Default	Alapértelmezett
 Default value	Alapértelmezett érték
+Definition	Definíció
 Degree of protection	Védettségi fokozat
 Delete	Törlés
 Density	Sűrűség
@@ -532,6 +534,7 @@ Not a valid rule set file: {}	Nem érvényes szabálykészletfájl: {}
 Not applicable	Nem alkalmazható
 Not in the schematic	Nincs a kapcsolási rajzon
 Not passed	Nem felelt meg
+Not placed	Nincs elhelyezve
 Not rated	Nincs értékelve
 Not signed	Nincs aláírva
 Not tested	Nincs vizsgálva
