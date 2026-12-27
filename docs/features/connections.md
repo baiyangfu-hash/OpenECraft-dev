@@ -75,6 +75,31 @@ places them automatically again. Cable overview and
 cable diagram reports, cables in the BOM by length, checks for unknown cables, cores
 used twice or not in the cable.
 
+**Generate cables…** in *Connections › Cables* makes cables for the connections that have none:
+those between devices of different locations (`+`) in the whole project or on the current page, or
+all connections of the devices selected. Each pair of devices gets one cable with a core per
+connection, or each symbol of a device its own (the motor and its brake); the protective conductor
+takes the green-yellow core. The dialog lists the cables before anything changes, and a cable
+definition line is drawn across the wires that run side by side. A cross-section no connection gives
+stays empty. A further run, also with other settings, replaces the cables generated before; a cable
+that still carries a connection keeps its tag, part and length. Cables made by hand are never
+changed: *Keep as manual cables* turns generated ones into such cables, *Delete generated cables*
+removes them. Cables shown on released pages stay as they are.
+
+**Number cables…** in *Connections › Numbering* gives the cables new tags in the order of the
+drawing, counted per structure and identifying letters, with a list of old and new tags first. *Keep
+existing cable tags* numbers only the cables whose tag has a question mark (`-?W`).
+
+**Select cable parts…** in *Connections › Cables* gives the generated cables (or all of them) a part:
+the first of the preselection list with enough cores for the connections and the spare cores. A
+protective conductor needs a green-yellow core, and no other conductor is put on one. A part is never
+thinner than the cable planned, nor for a lower voltage than its potentials state; of several
+voltages the lowest that suffices is taken. What cannot be compared because the data is missing is
+listed as *Not verified*. The list, the spare cores and the voltage of each entry belong to the
+project; without a list every cable part is a candidate. *Choose the part by hand only* in the cable
+navigator keeps a cable out of the selection. *Generate cables…* can number the cables and choose
+their parts in the same step.
+
 ## Connection and cable definitions
 
 Cable core labels keep clear of the definition line and their wire automatically.
@@ -291,6 +316,13 @@ terminal are separate connections). Automatic numbering: sequential, page/column
 set numbers are kept. Shown on the schematic, in the connection list and the panel
 wire list; checks for conflicting and duplicate numbers. A project with connection numbers
 is written in file format 2026.12.20, which version 0.1.6 and older refuse to open.
+
+A numbering run is for the whole project, the current page or the selected wires, and
+replaces the automatic numbers, all of them, or none: then only connections without a
+number get one, the next free. It can start at a number of its own. *Preview* lists the
+old and new numbers first; *Remove numbers* takes away the automatic ones, those set by
+hand or all. Connections on released pages keep their numbers. On the command line:
+`renumber_wires --pages 7 --overwrite none --dry_run` and `remove_wire_numbers`.
 
 For pre-cut wires the project can number every wire instead (*One number per wire*
 in the wire numbering, `set_wire_numbering --per wire`): a connection is split into
