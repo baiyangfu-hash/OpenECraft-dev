@@ -1087,7 +1087,7 @@ fn a_file_of_the_format_before_ids_is_written_only_with_upgrade() {
     let dir = temp_dir("session-raise");
     let file = dir.join("plant.oec");
     let path = file.to_str().unwrap();
-    let on_disk = || archive::file_format(&std::fs::read(&file).unwrap());
+    let on_disk = || openecraft_core::archive::file_format(&std::fs::read(&file).unwrap());
     let mut prj = Project::default();
     prj.pages[0].symbols.push(SymbolInst { id: 900_001, sym: "coil".into(), tag: "-K1".into(), ..Default::default() });
     prj.sync_device_ids();

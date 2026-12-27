@@ -528,13 +528,11 @@ pub fn keep_replaced(path: &Path, bytes: &[u8]) -> io::Result<PathBuf> {
         options.write(true).create_new(true);
         #[cfg(unix)]
         std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-        let mut file = match options.open(&copy) {
-            Ok(file) => file,
+        let written = match options.open(&copy) {
+            Ok(mut file) => io::Write::write_all(&mut file, bytes),
             Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
             Err(e) => return Err(e),
         };
-        let written = io::Write::write_all(&mut file, bytes);
-        drop(file);
         if let Err(e) = written.and_then(|()| Native.flush(&copy)) {
             let _ = std::fs::remove_file(&copy);
             return Err(e);
