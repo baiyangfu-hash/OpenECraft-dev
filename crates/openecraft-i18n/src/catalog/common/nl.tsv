@@ -129,6 +129,7 @@ Connected to	Verbonden met
 Connecting…	Verbinden…
 Connection class	Verbindingsklasse
 Connection class {} already exists	Verbindingsklasse {} bestaat al
+Connection definition point	Verbindingsdefinitiepunt
 Connection point	Aansluitpunt
 Connection point {}	Aansluitpunt {}
 Connection points	Aansluitpunten
@@ -294,6 +295,7 @@ Glare rating	Verblindingswaarde
 Graphics	Grafiek
 Grid	Raster
 Group	Groep
+Group by	Groeperen op
 Group the pages by structure	De pagina's groeperen op structuur
 Groups	Groepen
 Harness	Kabelboom
@@ -533,6 +535,7 @@ Not a symbol id: {}	Geen symbool-ID: {}
 Not a title block file: {}	Geen titelblokbestand: {}
 Not a valid rule set file: {}	Geen geldig regelsetbestand: {}
 Not applicable	Niet van toepassing
+Not imported	Niet geïmporteerd
 Not in the schematic	Niet in het schema
 Not passed	Afgekeurd
 Not rated	Niet beoordeeld
@@ -543,6 +546,7 @@ Note	Opmerking
 Notes	Notities
 Number	Nummer
 Number of cables	Aantal kabels
+Number of devices	Aantal apparaten
 Number of down conductors (0: as many as the class needs for the walls)	Aantal afleidingen (0: zoveel als de klasse voor de muren nodig heeft)
 Number the sections 1, 2, 3 … on every level first	Eerst de secties op elk niveau nummeren met 1, 2, 3 …
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Nummert de apparaataanduidingen per structuur en kenletter in schemavolgorde (pagina, kolom, van boven naar beneden)
