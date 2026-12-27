@@ -123,6 +123,7 @@ Conductor	Проводник
 Conductor material	Материал проводника
 Configurator	Конфигуратор
 Connect	Подключиться
+Connected devices	Подключённые устройства
 Connected to	Соединено с
 Connecting…	Подключение…
 Connection class	Класс соединения
@@ -365,7 +366,7 @@ Legal and privacy	Правовая информация и конфиденци�
 Legal notice	Выходные данные
 Legal notice of the operator, disclaimer and privacy notice	Выходные данные оператора, отказ от ответственности и уведомление о конфиденциальности
 Length	Длина
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Длина в мм, учитываемая для проводов и шлангов между кабельными каналами (0: как начерчено)
+Length counted for what runs along it, in mm (0: as drawn)	Длина в мм, учитываемая для всего, что по нему проложено (0: как начерчено)
 Letter-code class	Класс буквенного кода
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Буквы от A до Z, другие допустимые коды после | (QA|FC); пусто: буквы символов
 Level	Уровень
@@ -644,6 +645,7 @@ Power (kW)	Мощность (kW)
 Power loss	Потери мощности
 Power supply unit	Блок питания
 Pre-planning	Предварительное планирование
+Preferred: the routing takes a longer way along it	Предпочтительный: прокладка идёт по нему и более длинным путём
 Press	Пресс
 Previous page	Предыдущий лист
 Price	Цена
@@ -888,6 +890,7 @@ The plugin Sheets is switched off	Плагин «Оформление листо
 The plugin of the lighting calculation is switched off	Плагин расчёта освещения выключен
 The project changed: the simulation starts at rest again	Проект изменён: симуляция снова начинается из состояния покоя
 The project has no circuits fed from the mains	В проекте нет цепей, питаемых от сети
+The project has no collected file {}	В проекте нет собранного файла {}
 The project is in no commit yet	Проекта ещё нет ни в одном коммите
 The project is not a project folder or split project	Проект не является ни папкой проекта, ни разделённым проектом
 The project name is empty	Имя проекта пустое
@@ -938,6 +941,7 @@ Unknown macro	Неизвестный макрос
 Unknown macro box	Неизвестная рамка макроса
 Unknown name {} in the formula	Неизвестное имя {} в формуле
 Unknown node: {}	Неизвестный узел: {}
+Unknown object class: {}	Неизвестный класс объекта: {}
 Unknown option {}	Неизвестный параметр {}
 Unknown parameter: {}	Неизвестный параметр: {}
 Unknown part: {}	Неизвестное изделие: {}

@@ -253,6 +253,7 @@ Another tab of the browser holds the folder	O altă filă a browserului foloseș
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	O altă variantă a unui macro existent cu acest nume (de ex. B), aleasă la inserare
 Answer the open question first, then drop the project again	Răspundeți mai întâi la întrebarea deschisă, apoi plasați din nou proiectul
 Any project file: its settings, forms, structure, potentials and pages start the new project	Orice fișier de proiect: setările, formularele, structura, potențialele și paginile sale stau la baza noului proiect
+Anywhere along the rail	Oriunde pe șină
 Appearance	Aspect
 Append to the open symbol	Adaugă la simbolul deschis
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Se aplică tuturor conductoarelor acestei conexiuni; numerotarea automată păstrează numerele manuale
@@ -327,7 +328,6 @@ Avoid:	Evitare:
 Back	Înapoi
 Back to its automatic place	Înapoi la locul automat
 Back to main window	Înapoi în fereastra principală
-Back to the project (Esc)	Înapoi la proiect (Esc)
 Back to what the part of the window says, or to the usual values	Revenire la ce indică articolul ferestrei sau la valorile uzuale
 Back-up up to (kA)	Protecție de rezervă până la (kA)
 Background	Fundal
@@ -364,8 +364,10 @@ Border distance (mm)	Distanță față de margine (mm)
 Both sides are open: the wires need no cutout	Ambele părți sunt deschise: conductoarele nu necesită decupaj
 Bottom edges	Marginile de jos
 Bottom left	Stânga jos
+Bottom left corner	Colțul din stânga jos
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Partea inferioară a carcasei (fără soclu) deasupra podelei; înălțimile sunt verificate dacă aceasta este cunoscută sau dacă carcasa stă pe un soclu
 Bottom right	Dreapta jos
+Bottom right corner	Colțul din dreapta jos
 Boundary	Limită
 Boxes	Doze
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Capacitatea de rupere față de curentul de scurtcircuit la fiecare dispozitiv de protecție al rețelei, deconectarea la cel mai mic curent de defect la capătul circuitului său, rezistența la scurtcircuit a cablurilor și selectivitatea față de dispozitivul din amonte.
@@ -406,7 +408,6 @@ Cable ends	Capetele cablului
 Cable from	Cablu de la
 Cable markers	Marcaje de cablu
 Cable passage to {}	Trecere de cabluri spre {}
-Cable {}: {} cores assigned	Cablul {}: {} fire atribuite
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Cablurile și țevile sunt pozate din nou în fundal; până atunci vederea 3D arată traseele anterioare.
 Cables and tubes	Cabluri și tuburi
 Cables…	Cabluri…
@@ -507,6 +508,7 @@ Click in a room to place {}	Faceți clic într-o încăpere pentru a plasa {}
 Click in the panel layout: a single item of an assembly	Clic în amplasarea în tablou: un singur element al unui ansamblu
 Click into the page to place the image	Faceți clic în pagină pentru a plasa imaginea
 Click into the page to place {}	Faceți clic în pagină pentru a plasa {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Faceți clic pe o față a tabloului: plasează aparatul · A: următorul punct de prindere · Esc: oprire · glisare: orbitare · rotiță: zoom
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Faceți clic pe o pagină pentru a desena funcția încă o dată, de ex. pe o pagină monofilară sau de ansamblu · {} rotire · {} oglindire · Esc sau clic dreapta anulează
 Click on a roof of building {}	Faceți clic pe un acoperiș al clădirii {}
 Click on a wall	Faceți clic pe un perete
@@ -620,7 +622,6 @@ Conflicts	Conflicte
 Connect an AI service in the settings first.	Conectați mai întâi un serviciu IA în setări.
 Connect an AI service…	Conectare serviciu IA…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Conectați serviciul IA ales: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, un model pe acest computer (Ollama, LM Studio) sau orice serviciu cu interfața OpenAI.
-Connected devices	Dispozitive conectate
 Connected to:	Conectat la:
 Connection classes	Clase de conexiune
 Connection definition point	Punct de definire a conexiunii
@@ -916,10 +917,10 @@ Drag an end of a selected wire to move only that end. Alt-drag reverses Keep con
 Drag an entry into the page, or click it and then click into the page.	Trageți o intrare în pagină sau faceți clic pe ea și apoi faceți clic în pagină.
 Drag the contact image of a selected symbol to place it by hand.	Glisați imaginea contactelor unui simbol selectat pentru a o plasa manual.
 Drag the contact image of the selected symbol to place it.	Glisați imaginea contactelor simbolului selectat pentru a o plasa.
-Drag the core designation or the cable tag of the selected wire to place it.	Glisați denumirea firului sau identificatorul cablului firului selectat pentru a le plasa.
 Drag the name or the cross reference of the selected point to place it.	Glisați numele sau referința încrucișată a punctului selectat pentru a-l plasa.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Glisați pătratul: mută planul de montaj · mânerul din față: distanța · mânerele de pe margini: dimensiunea · Del: elimină · clic în altă parte: deselectare
 Drag the tag of the selected symbol to place it.	Glisați identificatorul simbolului selectat pentru a-l plasa.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Glisarea selecției: mutare pe fața ei · A: următorul punct de prindere · glisare în altă parte: orbitare · glisare cu butonul dreapta/din mijloc sau Shift: deplasare · rotiță: zoom la indicator
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Glisare: orbitare · glisare cu butonul dreapta/din mijloc sau Shift: deplasare · rotiță: zoom la indicator · dublu clic: privește acolo · W A S D / săgeți, Q E: mișcare · clic: selectare
 Draw	Desenare
 Draw a line across the wires that are cores of this cable	Trasați o linie peste conductoarele care sunt fire ale acestui cablu
@@ -949,6 +950,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenează șirul cu bornele și punțile sale, cablurile cu firele lor sau barele de cupru pentru atelier, în locul unui tabel; coloanele formularului nu sunt folosite
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Desenează simbolul mai mare sau mai mic; textele lui își păstrează mărimea, iar conductoarele conectate îl urmează
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Desenează estompat ce păstrează opțiunile dezactivate pe pagini, altfel este ascuns; nu se tipărește niciodată
+Drill hole {}	Gaură {}
 Drilling list (CSV)	Listă de găuri (CSV)
 Drilling list of this face (CSV)	Listă de găurire a acestei fețe (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Modelul de găurire al feței afișate ca DXF, DWG sau CSV
@@ -958,7 +960,6 @@ Drop between the rows or onto a section	Plasați între rânduri sau pe o secți
 Drop between two buildings to move it there	Plasați între două clădiri pentru a o muta acolo
 Drop between two rows to move the enclosure there; a bayed one moves within its line-up, or with it	Plasați între două rânduri pentru a muta carcasa acolo; una alăturată se mută în rândul ei sau împreună cu el
 Drop between two rows to move the room there, onto a level to put it on that level	Plasați între două rânduri pentru a muta încăperea acolo, pe un nivel pentru a o pune pe acel nivel
-Drop onto a level to put the room on it	Plasați pe un nivel pentru a pune încăperea pe el
 Drop {} here	Plasați {} aici
 Drop {} onto one of the highlighted places	Plasați {} pe unul dintre locurile evidențiate
 Drop {} onto {} to add it to the device	Plasați {} pe {} pentru a-l adăuga la echipament
@@ -1252,6 +1253,8 @@ Groups shown	Grupuri afișate
 Guides (not imported)	Ghidaje (nu se importă)
 HEATER=yes	ÎNCĂLZIRE=da
 Half down	Pe jumătate coborâtă
+Handle	Punct de prindere
+Handle: {} · {}: next handle	Punct de prindere: {} · {}: punctul următor
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Configurație hardware și variabile PLC pentru TIA Portal și alte instrumente PLC
 Harness {} cannot be told from another one by its tag: rename it	Cablajul {} nu se deosebește de altul după etichetă: redenumiți-l
 Harness {} has blanks around its tag: remove them	Cablajul {} are spații în jurul etichetei: eliminați-le
@@ -1365,7 +1368,6 @@ Imported {} macros	S-au importat {} macro-uri
 Imported {} page templates	S-au importat {} șabloane de pagină
 Imported {} parts into the database	S-au importat {} articole în baza de date
 Imported {} rule sets	S-au importat {} seturi de reguli
-Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses and {} texts changed	S-au importat {} stații, {} module, {} sisteme de magistrală, {} conexiuni; {} adrese și {} texte modificate
 Imported {} title blocks, {} report schemes and {} report definitions	S-au importat {} cartușe, {} scheme de raport și {} definiții de raport
 Imported {}. Not imported: {}	{} importat. Neimportat: {}
 Importing {} from the parts server…	Se importă {} de pe serverul de articole…
@@ -1477,7 +1479,7 @@ Keyboard cursor to the next point on the right	Cursorul de tastatură la următo
 Keyboard shortcuts	Comenzi rapide de la tastatură
 Keyboard shortcuts…	Comenzi rapide de la tastatură…
 Keys and gestures	Taste și gesturi
-Keys of the 3D view	Tastele vederii 3D
+Keys of the panel layout	Tastele amplasării în tablou
 Keywords: {}	Cuvinte cheie: {}
 KiCad board imported as device {} on page {}: {} connection points	Placă KiCad importată ca dispozitivul {} pe pagina {}: {} puncte de conexiune
 KiCad import failed: {}	Importul KiCad nu a reușit: {}
@@ -1516,6 +1518,7 @@ Left / top edge	Marginea stângă / de sus
 Left button	Butonul stâng
 Left edges	Marginile din stânga
 Left leaf	Canatul stâng
+Left or top end	Capătul stâng sau de sus
 Left out when it is empty in every row	Omisă când este goală în fiecare rând
 Legend plates (door devices)	Plăcuțe de identificare (dispozitive de ușă)
 Length from the node to the device	Lungimea de la nod la dispozitiv
@@ -1654,6 +1657,10 @@ Middle band	Bandă centrală
 Middle button	Butonul din mijloc
 Middle of the PV array in the floor plan of the building	Mijlocul câmpului fotovoltaic în planul clădirii
 Middle of the PV array in the plant	Mijlocul câmpului PV în instalație
+Middle of the bottom edge	Mijlocul marginii de jos
+Middle of the left edge	Mijlocul marginii din stânga
+Middle of the right edge	Mijlocul marginii din dreapta
+Middle of the top edge	Mijlocul marginii de sus
 Millimetres of the drawing per millimetre of the page	Milimetri ai desenului pe milimetru al paginii
 Min. bend radius	Rază min. de curbură
 Minimize	Minimizare
@@ -1679,6 +1686,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	Dista
 Mounting height: {}	Înălțime de montaj: {}
 Mounting planes	Planuri de montaj
 Mounting plate: {} holes, {} cutouts	Placă de montaj: {} găuri, {} decupaje
+Mounting point	Punct de montaj
 Mounting system	Sistem de montaj
 Mouse	Mouse
 Move	Mutare
@@ -1804,6 +1812,7 @@ New zone	Zonă nouă
 New, empty placement scheme	Schemă de plasare nouă, goală
 Newer version: {}	Versiune mai nouă: {}
 Next free contact numbers on this device	Următoarele numere de contact libere ale acestui dispozitiv
+Next handle of the layout item being moved or placed	Următorul punct de prindere al elementului de amplasare mutat sau plasat
 Next item	Elementul următor
 Next open pane	Panoul deschis următor
 Next page tab	Fila de pagină următoare
@@ -1824,7 +1833,6 @@ No cables defined.	Nu sunt definite cabluri.
 No cables yet. Draw a cable definition across wires or add a cable.	Încă nu există cabluri. Desenați o definire de cablu peste conductoare sau adăugați un cablu.
 No change requests yet.	Încă nu există cereri de modificare.
 No changes since revision {}.	Nicio modificare de la revizia {}.
-No changes since the last revision.	Nicio modificare de la ultima revizie.
 No data of other systems imported yet.	Încă nu au fost importate date ale altor sisteme.
 No device has its main function in the box.	Niciun dispozitiv nu are funcția principală în casetă.
 No device has mounting data yet: assign parts with dimensions to the devices (Properties › Parts).	Niciun dispozitiv nu are încă date de montaj: atribuiți dispozitivelor articole cu dimensiuni (Proprietăți › Articole).
@@ -1864,7 +1872,6 @@ No plugin adds a pane.	Niciun plugin nu adaugă un panou.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Fără conectori: plasați mai întâi pini de conector (grupa de simboluri Conectori) într-o schemă.
 No problems found	Nu s-au găsit probleme
 No program: the outputs are what is set by hand.	Niciun program: ieșirile sunt cele setate manual.
-No project is open: open or create one	Niciun proiect nu este deschis: deschideți sau creați unul
 No projects. Add a folder with project files.	Niciun proiect. Adăugați un folder cu fișiere de proiect.
 No report pages to output	Nu există pagini de raport de transmis
 No revision yet. Changes are tracked from the first revision on.	Încă nu există revizii. Modificările se urmăresc începând cu prima revizie.
@@ -2112,7 +2119,6 @@ Page {} cannot be told apart by its name, rename it first	Pagina {} nu poate fi 
 Page {} is locked by {}: nothing can be copied onto it.	Pagina {} este blocată de {}: nu se poate copia nimic pe ea.
 Page {} is now page {}	Pagina {} este acum pagina {}
 Page {} locked	Pagina {} este blocată
-Page {} – {}	Pagina {} – {}
 Pages and templates using the frame follow	Paginile și șabloanele care folosesc chenarul urmează modificarea
 Pages of revision {}	Paginile reviziei {}
 Pages of the panel layout and of buildings stay in their project	Paginile amplasării în tablou și ale clădirilor rămân în proiectul lor
@@ -2339,6 +2345,9 @@ Quick guide	Ghid rapid
 Quit	Ieșire
 R/X of the supply	R/X al alimentării
 Radius	Rază
+Rail clip, left or top edge	Clemă de șină, marginea stângă sau de sus
+Rail clip, middle	Clemă de șină, mijloc
+Rail clip, right or bottom edge	Clemă de șină, marginea dreaptă sau de jos
 Rail raised on standoffs above the plate (devices on it move up)	Șină ridicată pe distanțiere deasupra plăcii (dispozitivele de pe ea se ridică odată cu ea)
 Rails, ducts and busbars shorter than this are hard to cut	Șinele, canalele și barele colectoare mai scurte decât aceasta sunt greu de tăiat
 Raised	Ridicată
@@ -2438,7 +2447,6 @@ Rename property	Redenumire proprietate
 Renames the code on all pages	Redenumește codul pe toate paginile
 Renames the devices (all their functions, also on other pages)	Redenumește dispozitivele (toate funcțiile lor, inclusiv pe alte pagini)
 Renames the identifier and the levels below it on all pages and in all device tags	Redenumește identificatorul și nivelurile de sub el pe toate paginile și în toți identificatorii de dispozitiv
-Renames the identifier on all pages and in all device tags	Redenumește identificatorul pe toate paginile și în toți identificatorii de dispozitiv
 Rename…	Redenumire…
 Renumber 1 … n	Renumerotare 1 … n
 Renumber contact	Renumerotare contact
@@ -2522,6 +2530,7 @@ Right button	Butonul drept
 Right click for more	Clic dreapta pentru mai multe
 Right edges	Marginile din dreapta
 Right neighbour	Vecin din dreapta
+Right or bottom end	Capătul drept sau de jos
 Right-click the route to add a control point, then drag it	Faceți clic dreapta pe traseu pentru a adăuga un punct de trecere, apoi trageți-l
 Rights	Drepturi
 Risers	Contratrepte
@@ -2626,7 +2635,6 @@ Saves a copy of the project under another name: the whole project, without repor
 Saves the layers with their settings as a settings scheme for other projects	Salvează straturile cu setările lor ca schemă de setări pentru alte proiecte
 Saves the pages in the simulated state, the timing diagram or the recorded values	Salvează paginile în starea simulată, diagrama de timp sau valorile înregistrate
 Saves the placed properties as a placement scheme of the project	Salvează proprietățile plasate ca schemă de plasare a proiectului
-Saves the project without revisions, baselines, review and wiring marks as a template for new projects	Salvează proiectul fără revizii, versiuni de referință, examinare și marcaje de cablare ca șablon pentru proiecte noi
 Saves the project without revisions, checkpoints, review and wiring marks as a template for new projects, in the templates folder beside the bundled ones	Salvează proiectul fără revizii, puncte de control, comentarii și marcaje de cablare ca șablon pentru proiecte noi, în folderul de șabloane, alături de cele integrate
 Saves the project's own properties, function definitions and schemes for other projects	Salvează proprietățile, definițiile de funcție și schemele proprii ale proiectului pentru alte proiecte
 Saves the workspace, the arrangement of the panels and the open windows	Salvează spațiul de lucru, aranjarea panourilor și ferestrele deschise
@@ -3101,6 +3109,7 @@ The input reads its connection again, the output follows the program	Intrarea î
 The installation file {} could not be read and switches nothing	Fișierul de instalare {} nu a putut fi citit și nu comută nimic
 The installation file {} has a value of update_check OpenECraft does not know: {}	Fișierul de instalare {} are o valoare a update_check pe care OpenECraft nu o cunoaște: {}
 The installation file {} has settings OpenECraft does not know: {}	Fișierul de instalare {} are setări pe care OpenECraft nu le cunoaște: {}
+The item or its support was changed: choose the point again to put the item back on it	Elementul sau suportul său a fost modificat: alegeți din nou punctul pentru a repune elementul pe el
 The items are selected and moved together	Elementele se selectează și se mută împreună
 The items selected on the page go along with the request	Elementele selectate pe pagină însoțesc cererea
 The key {} cannot be written in a format.	Cheia {} nu poate fi scrisă într-un format.
@@ -3180,6 +3189,8 @@ The plugin of wiring is switched off	Pluginul cablării este dezactivat
 The plugin {} is switched off	Pluginul {} este dezactivat
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Pluginurile păstrate din sesiunile anterioare nu au putut fi citite. Rămân așa cum sunt; pluginurile încărcate acum dintr-un fișier sunt doar pentru această sesiune.
 The plugins of the last session are still being read. Try again in a moment.	Pluginurile ultimei sesiuni sunt încă în curs de citire. Încercați din nou peste un moment.
+The point the handle is on; choosing one moves the item there	Punctul pe care se află punctul de prindere; alegerea unuia mută elementul acolo
+The point the item is held by when it is moved or mounted	Punctul de care este ținut elementul când este mutat sau montat
 The point's coordinates in the coordinate reference system	Coordonatele punctului în sistemul de coordonate de referință
 The post; its accessories are the table beams, rails and clamps	Stâlpul; accesoriile lui sunt grinzile mesei, șinele și clemele
 The pre-planning plugin is switched off	Pluginul de preplanificare este dezactivat
@@ -3331,7 +3342,9 @@ Too bright	Prea luminos
 Too dark	Prea întunecat
 Top edges	Marginile de sus
 Top left	Stânga sus
+Top left corner	Colțul din stânga sus
 Top right	Dreapta sus
+Top right corner	Colțul din dreapta sus
 Total row	Rând de total
 Total selectivity	Selectivitate totală
 Touch screen	Ecran tactil
@@ -3656,6 +3669,7 @@ not in the P&ID	nu este în P&ID
 not in the library	nu este în bibliotecă
 not in the schematic	nu este în schemă
 not numbered	nenumerotat
+not on it any more	nu mai este pe el
 not translated into {}	netradus în {}
 only here: taking over removes it	doar aici: preluarea îl elimină
 only there: taking over adds it	doar acolo: preluarea îl adaugă
@@ -3877,6 +3891,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on released or generated pages or on pages locked by other users stay as they are	{} pe pagini eliberate sau generate ori pe pagini blocate de alți utilizatori rămân neschimbate
 {} on released pages were left as they are	{} de pe pagini aprobate au fost lăsate neschimbate
 {} on {}	{} pe {}
+{} on {}: {}	{} pe {}: {}
 {} options switched	{} opțiuni comutate
 {} pages copied to {}	{} pagini copiate în {}
 {} pages copied to {}, with 1 definition it lacked	{} pagini copiate în {}, cu 1 definiție care lipsea
@@ -3936,7 +3951,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was taken there and is now {}.	{} era deja folosit acolo și acum este {}.
 {} windows	{} ferestre
 {} wire pieces joined	{} segmente de conductor unite
-{} wires are cores of the cable	{} conductoare sunt fire ale cablului
 {} wires changed	{} conductoare modificate
 {} wires numbered	S-au numerotat {} conductoare
 {} wires, {} cables and {} tubes routed	{} conductoare, {} cabluri și {} tuburi pozate
@@ -3954,7 +3968,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} – {} ({} pages)	{} – {} ({} pagini)
 {} – {} ({} pages, {} frozen)	{} – {} ({} pagini, {} înghețate)
 {} – {} here (Esc cancels)	{} – {} aici (Esc anulează)
-{} – {} of {} placed	{} – {} din {} plasate
 {}, freestanding	{}, la sol
 {}, {} (copy of {}, revision {})	{}, {} (copie a {}, revizia {})
 {}: a year made up of typical days	{}: un an alcătuit din zile tipice

@@ -39,11 +39,6 @@ pub fn main_of<'a>(prj: &'a Project, idx: &Index, tag: &str) -> Option<(SymbolRe
     Some((prj.symbol(&s.sym)?, s, loc))
 }
 
-/// Device whose main function is a fluid power or process symbol.
-pub fn is_fluid_device(prj: &Project, idx: &Index, tag: &str) -> bool {
-    main_of(prj, idx, tag).is_some_and(|(d, _, _)| d.is_fluid())
-}
-
 /// Identifying letters of a tag: `=A1-MB3` → `MB`.
 pub fn letters(tag: &str) -> &str {
     let tail = tag.rsplit('-').next().unwrap_or("");
@@ -66,12 +61,6 @@ pub fn linked<'a>(prj: &'a Project, tag: &str) -> &'a [device_ref::DeviceText] {
 /// Fluid devices an electrical device is linked to.
 pub fn fluid_devices_of<'a>(prj: &'a Project, tag: &str) -> Vec<&'a str> {
     prj.fluid.links.iter().filter(|(_, v)| v.iter().any(|t| t == tag)).map(|(k, _)| k.as_str()).collect()
-}
-
-/// Cross references shown at the main function of `tag` on page `page_i`: the linked
-/// devices of the other discipline with their location, e.g. `-MB1 /3.4`.
-pub fn cross_refs(prj: &Project, idx: &Index, page_i: usize, tag: &str) -> Vec<(String, Option<usize>)> {
-    crate::references::fluid(prj, idx, page_i, tag)
 }
 
 /// Group a fluid device belongs to.

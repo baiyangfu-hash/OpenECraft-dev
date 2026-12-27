@@ -36,6 +36,7 @@ A let line is a variable, not an element	let 行是变量，不是元素
 A letter code has the letters A to Z only: {}	字母代码只能包含字母 A 到 Z：{}
 A level, a sort and an input of a view need a format	视图的级别、排序和输入需要格式
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	眩光评级的限值介于 10 和 40 之间；0 采用用途的值
+A link of the project names the collected file {}	项目中的链接指向已收集的文件 {}
 A list of devices outside the pages shows a tag other than the name of its device	页面之外的设备列表显示的标识符与其设备名称不同
 A luminaire turns in steps of 90°	灯具以 90° 为步长旋转
 A name expected at the end of the program	程序末尾应有一个名称
@@ -300,7 +301,6 @@ Circuit breaker 4-pole, thermal-magnetic	断路器，4 极，热磁式
 Circuit breakers, fuses, disconnectors and overload relays	断路器、熔断器、隔离开关和过载继电器
 Circuit diagrams	电路图
 Circuits, protective devices, switches and terminals labelled	回路、保护装置、开关和端子已标识
-Circular milling	圆周铣削
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	2019 版按固有功能划分的类别：-KF1 继电器、-QA1 接触器、-SJ1 按钮
 Classroom	教室
 Clear sky	晴空
@@ -315,6 +315,7 @@ Coil voltage type	线圈电压类型
 Coils / Relays	线圈 / 继电器
 Coils and contacts	线圈和触点
 Coils, valves, lamps, heaters and motors	线圈、阀、指示灯、加热器和电机
+Collected files	已收集的文件
 Collision	碰撞
 Colour of highlighted objects	突出显示的对象的颜色
 Colour of new objects being placed	正在放置的新对象的颜色
@@ -365,7 +366,6 @@ Contacts	触点
 Contacts of relays, contactors and timers	继电器、接触器和时间继电器的触点
 Contents	内容
 Continued on the next page	下页续
-Contour milling	轮廓铣削
 Contractor	承包商
 Control cabinet	控制柜
 Control circuit {}	控制电路 {}
@@ -414,7 +414,6 @@ Counter switch NO	计数开关，常开
 Country of origin	原产国
 Cover	封面
 Cover and front matter	封面和前言
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	封面、单线概览、原理图页、物料清单、机柜温控、温升验证和短路报表
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	封面、目录、带功能和位置的原理图页、设备列表、物料清单、端子图和电缆图
 Create projects	创建项目
 Creation date	创建日期
@@ -1002,6 +1001,7 @@ Labeling scheme {} comes from standard {}, further down the list than {}	标记�
 Labeling schemes	标签方案
 Lamp voltage	灯电压
 Languages and dictionary	语言和词典
+Larger than 20 MB	大于 20 MB
 Last column of the page	页面的最后一列
 Last edited by	上次编辑者
 Last inspection	上次检验
@@ -1104,7 +1104,6 @@ Manual switch NC	手动开关，常闭
 Manual switch NC, latching	手动开关，常闭，自锁
 Manual switch NO	手动开关，常开
 Manual switch NO, latching	手动开关，常开，自锁
-Manual work	手工作业
 Manufacturer's table	制造商表
 Manufacturing line (stations as levels)	生产线（工位作为层级）
 Marker {}	标记 {}
@@ -1248,7 +1247,6 @@ Neutral (N)	中性线 (N)
 Neutral and protective conductors identified	中性线和保护导体已标识
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	中性导体必须为浅蓝色 (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	目视检查的新自定义项目
-Nibbling	步冲
 No blind is \"{}\": {}	没有名为 \"{}\" 的遮阳帘：{}
 No connection between {} and {}	{} 和 {} 之间没有连接
 No devices to add to the single-line diagram	没有要添加到单线图的设备
@@ -1259,6 +1257,7 @@ No identifying letter for the device tag.	设备标识符没有标识字母。
 No known column in the header row	标题行中没有已知列
 No level {}	没有楼层 {}
 No light	无光
+No link of the project names the file {}	项目中没有链接指向文件 {}
 No luminaire of the room shines	房间的灯具均不发光
 No luminaire {}	没有灯具 {}
 No luminaires	无灯具
@@ -1304,6 +1303,7 @@ Not a wire colour code: {} (one to six letters, e.g. LBU)	不是导线颜色代�
 Not actuated	未动作
 Not an Excel workbook (.xlsx)	不是 Excel 工作簿 (.xlsx)
 Not connected	未连接
+Not found	未找到
 Not in the single-line diagram	不在单线图中
 Not of the form the reader takes: {}	不是读取器接受的形式：{}
 Not reached	未达到
@@ -1340,6 +1340,7 @@ Office	办公室
 Ohm	欧姆
 Ohmmeter	欧姆表
 Oil resistant	耐油
+On another computer, not looked at	在另一台计算机上，未查看
 One number per connection (shared by its wires)	每个连接一个编号（其导线共用）
 One number per wire (between two connection points)	每根导线一个编号（两个连接点之间）
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	一页原理图，包含 +24V / 0V 电位、按钮、选择开关、指示灯和熔断器；部件和物料清单。
@@ -1385,6 +1386,8 @@ Output signal	输出信号
 Output voltage	输出电压
 Outputs to	输出至
 Outside	超出范围
+Outside the folder that may be used	在允许使用的文件夹之外
+Outside the project folder	在项目文件夹之外
 Over the project	整个项目
 Over the structure: {}	按结构：{}
 Overcast sky	阴天天空
@@ -1462,7 +1465,6 @@ Page {} is locked	页 {} 已锁定
 Page {} is no schematic, overview or graphics page: it takes no objects	页 {} 不是原理图页、概览页或图形页：不能放置对象
 Page {} is out in subproject {}: insert or discard the subproject first	页 {} 已提取到子项目 {}：请先插回或放弃该子项目
 Page {} is released: it cannot be changed	页 {} 已发布：无法更改
-Page {} is released: unlock it to rename its devices	页 {} 已发布：请先解锁再重命名其设备
 Page {} shows an enclosure that no longer exists	页 {} 显示的机柜已不存在
 Page {} takes no placements of functions: its symbols are graphics	页 {} 不能放置功能：其符号是图形
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	页 {}：页、结构框或区域的结构标识符指向文件中缺少的行 {}：请重新设置
@@ -1660,7 +1662,6 @@ Pulse counter, electrical reset	脉冲计数器，电气复位
 Pulse counter, manual reset	脉冲计数器，手动复位
 Pulse frequency	脉冲频率
 Pumps	泵
-Punching	冲孔
 Punching machine	冲床
 Push button (installation)	按钮（建筑安装）
 Push button NC	按钮 常闭触点
@@ -2104,7 +2105,6 @@ Tank	油箱
 Tanks	储罐
 Tap	丝锥
 Tapped hole	螺纹孔
-Tapping	攻丝
 Task area {}	任务区 {}
 Task areas	任务区
 Task areas that do not reach their values: {}	未达到其值的任务区：{}
@@ -2176,6 +2176,7 @@ The file is damaged or not a project of Elektroplanung	文件已损坏或不是 
 The file is empty	文件为空
 The file is named after client {}, which has no file {}	文件以客户端 {} 命名，但该客户端没有文件 {}
 The file is no weather file (EPW): its first line does not start with LOCATION	该文件不是气象文件 (EPW)：其第一行不以 LOCATION 开头
+The file {} is outside the folder that may be used	文件 {} 位于允许使用的文件夹之外
 The first column must be Key	第一列必须是 Key
 The first value of a variable has to be a constant	变量的初始值必须是常量
 The folder {} already holds the project {}: a split project needs a folder of its own	文件夹 {} 已包含项目 {}：拆分项目需要单独的文件夹
@@ -2188,6 +2189,7 @@ The function definition needs a key and a name	功能定义需要键和名称
 The function shown by {} is in an inactive option or outside this subproject	{} 显示的功能位于未激活的选项中或此子项目之外
 The function shown by {} is not in the project	{} 显示的功能不在项目中
 The glare from the windows at the seat with the most: DGP {}, {}	座位最多处的窗户眩光：DGP {}，{}
+The handle {} does not fit on the mounting point {}	固定点 {} 不适合安装点 {}
 The illuminance outside is above 0	室外照度大于 0
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	导入方案 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The inputs of a view need names of their own	视图的输入需要各自的名称
@@ -2211,6 +2213,7 @@ The matching key {} cannot be computed for {}: {}	匹配键 {} 无法为 {} 计�
 The median illuminance outside is 0 or above	室外照度中位数为 0 或更大
 The middle of the device would not be on the rail	设备的中心将不在导轨上
 The middle of the furniture has to lie in the floor plan of {}	家具的中心必须位于 {} 的平面图内
+The middle of the item would not be on its support	元件的中心将不在其支承上
 The middle of the task area has to lie in the floor plan of {}	任务区的中心必须位于 {} 的平面图内
 The next free id is already in use	下一个空闲 ID 已被占用
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	类型 {} 的编号方案来自标准 {}，在列表中位于 {} 之后
@@ -2709,7 +2712,6 @@ yellow	黄色
 {} is not in the library {} of {}	{0} 不在 {2} 的库 {1} 中
 {} is not on the same level as {}	{} 与 {} 不在同一层级
 {} is not placed in the plant layout	{} 未放置在工厂布局中
-{} is on page {}, which is released: renaming it would change the page	{} 位于已发布页 {} 上：重命名会更改该页
 {} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)	{} 已固定在项目的修订版本：请先取消固定（pin_library_revision 加 unpin）
 {} is placed at the missing node {}	{} 放置在不存在的节点 {} 上
 {} is planned twice ({} and {})	{} 被规划了两次（{} 和 {}）
@@ -2889,10 +2891,6 @@ yellow	黄色
 {}: terminal {} does not stand next to its block {}	{}：端子 {} 不在其端子块 {} 旁边
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}：端子 {} 已存在；该层上的第二个符号将是同一个端子
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}：端子 {} 在项目文件中的层不在 1 到 9 之间；按无层处理
-{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}：端子 {} 的层来自端子排；请在那里修改（不带 id 的 set_terminal），或先设为 1
-{}: terminal {} has its levels on its symbols; change them there	{}：端子 {} 的层设在其符号上；请在那里修改
-{}: terminal {} has levels both from the strip and on its symbols	{}：端子 {} 的层同时来自端子排和其符号
-{}: terminal {} is on level {}, but no terminal block is before it	{}：端子 {} 位于第 {} 层，但其前面没有端子块
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}：端子 {} 位于不在端子排上的端子的端子块上
 {}: terminal {} uses {} levels, its part {} has {}	{}：端子 {} 使用 {} 层，其部件 {} 有 {} 层
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}：端子 {} 离地 {} mm，至少需要 {} mm
@@ -2981,4 +2979,3 @@ yellow	黄色
 {}{} has to be reworked: {}	{}{} 需要返工：{}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} 偏离其位置 {} mm（公差 {} mm）
 ~ length assumed: no wire of the connector has a length	~ 假定长度：该连接器的导线均无长度
-… {} more rows – see Reports window / CSV export	… 还有 {} 行 – 请参阅报表窗口 / CSV 导出
