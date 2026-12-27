@@ -31,7 +31,7 @@ pub mod fluid;
 pub mod process;
 pub mod options;
 pub mod page_templates;
-pub mod page_list;
+pub mod shared_list;
 pub mod page_types;
 pub mod records;
 pub mod numbering_schemes;
@@ -43,6 +43,7 @@ pub mod mounting;
 pub mod preplanning;
 pub mod macro_box;
 pub mod plugs;
+mod station_cards;
 pub mod terminal_blocks;
 pub mod terminal_order;
 pub mod jumper_links;
@@ -109,7 +110,7 @@ pub mod file_format;
 pub use file_format::FileFormat;
 pub use jumper_links::{JumperEnd, JumperLink};
 pub use page_graphics::{PageGraphics, PageGraphicsMut, RecentPages};
-pub use page_list::PageList;
+pub use shared_list::{EnclosureList, PageList, SharedList};
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
 /// ([`crate::properties::rows`]), 5 a row with a hidden id for each level of a
@@ -176,9 +177,12 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// type of its macro ([`macro_box::MacroBox::representation`], roadmap 4.2), which the builds before would drop,
 /// as they would the connection point a line was left from ([`MovedLine::symbol`], roadmap 1.25).
 /// A text of a symbol can have a width factor ([`crate::symbols::Prim::Text`], roadmap 1.22), left out when it is 1.
+/// A safety subsystem can be without a category and state an identical second channel ([`safety::Subsystem`]), both
+/// left out where they say nothing: the builds before would read a missing category as category 3.
 /// The project can hold files collected from its links ([`Project::collected_files`], roadmap 3.23), which the builds
 /// before would drop on a save. A page can have break points ([`JunctionKind::Break`], roadmap F06.1), a kind the
 /// builds before cannot read.
+/// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -317,6 +321,10 @@ pub struct Project {
     /// shipped scheme (`openecraft_core::item_numbers::schemes`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub numbering_schemes: Vec<numbering_schemes::ItemScheme>,
+    /// The comparison schemes of the project (roadmap 2.25), beside the shipped one
+    /// (`openecraft_core::compare::matching::scheme`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub comparison_schemes: Vec<comparison::ComparisonScheme>,
     /// The files collected from the links of the project (roadmap 3.23), each name once: a link `document:<name>`
     /// means the one of that name (`openecraft_core::collected_files`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -443,7 +451,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -486,6 +494,7 @@ impl Project {
             page_types: page_types.clone(),
             scripts: scripts.clone(),
             numbering_schemes: numbering_schemes.clone(),
+            comparison_schemes: comparison_schemes.clone(),
             collected_files: collected_files.clone(),
             record_kinds: record_kinds.clone(),
             records: records.clone(),
@@ -570,6 +579,7 @@ impl Default for Project {
             page_types: Vec::new(),
             scripts: Vec::new(),
             numbering_schemes: Vec::new(),
+            comparison_schemes: Vec::new(),
             collected_files: Vec::new(),
             record_kinds: Default::default(),
             records: Default::default(),
@@ -2438,6 +2448,22 @@ impl Wire {
         self.drawn_points().windows(2).map(|s| crate::geom::dist_to_segment(q, s[0], s[1])).fold(f32::INFINITY, f32::min)
     }
 
+    /// Where the line `a`–`b` crosses the drawn wire first: the parameter on the line and the one on
+    /// the wire, both 0 to 1.
+    pub fn crossed_by(&self, a: P, b: P) -> Option<(f32, f32)> {
+        use crate::geom::segment_crossing;
+        if self.bend.is_none() {
+            return Some((segment_crossing(a, b, self.a, self.b)?, segment_crossing(self.a, self.b, a, b)?));
+        }
+        let points = self.drawn_points();
+        let segments = (points.len() - 1) as f32;
+        points.windows(2).enumerate().filter_map(|(i, s)| {
+            let on_line = segment_crossing(a, b, s[0], s[1])?;
+            let on_piece = segment_crossing(s[0], s[1], a, b)?;
+            Some((on_line, (i as f32 + on_piece) / segments))
+        }).min_by(|left, right| left.0.total_cmp(&right.0))
+    }
+
     /// The share of its drawn length from its end `a` at the place nearest to `q`, 0 to 1.
     pub fn share_at(&self, q: P) -> f32 {
         if self.bend.is_none() {
@@ -2694,6 +2720,9 @@ pub struct StripData {
     /// of the strip carry one number (`wirenum::units`).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub same_number: bool,
+    /// The lower side of the terminals is the external one in the reports instead of the upper side.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub external_below: bool,
 }
 
 /// Rank of designation `label` in the manual order `order` of a strip or a plug: a listed
@@ -2975,6 +3004,10 @@ pub struct CrossRefs {
     /// a point may have its own ([`crate::references::TEXT_PROPERTY`]).
     #[serde(skip_serializing_if = "is_default_interruption_text")]
     pub interruption_text: String,
+    /// Text of a line of the list of PLC modules (`function.station_modules`), with placeholders
+    /// (see [`crate::references::station_modules`]).
+    #[serde(skip_serializing_if = "is_default_module_text")]
+    pub module_text: String,
     /// Coils draw no contact image.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub hide_contact_image: bool,
@@ -3005,6 +3038,7 @@ impl Default for CrossRefs {
             page: XrefPage::Full,
             interruptions: InterruptionMode::All,
             interruption_text: DEFAULT_INTERRUPTION_TEXT.into(),
+            module_text: DEFAULT_MODULE_TEXT.into(),
             hide_contact_image: false,
             contact_image_devices: false,
             contact_image_place: ContactImagePlace::Symbol,
@@ -3084,6 +3118,13 @@ impl ContactImageForm {
 
 /// The cross reference text of interruption points unless the project sets another.
 pub const DEFAULT_INTERRUPTION_TEXT: &str = "{ref}";
+
+/// The text of a PLC module in the list of its station unless the project sets another.
+pub const DEFAULT_MODULE_TEXT: &str = "{tag}  {description}  {ref}";
+
+fn is_default_module_text(text: &String) -> bool {
+    text == DEFAULT_MODULE_TEXT
+}
 
 fn is_default_interruption_text(text: &String) -> bool {
     text == DEFAULT_INTERRUPTION_TEXT
@@ -4232,6 +4273,12 @@ impl Project {
         self.symbol_cache.table(&self.symbols, &self.standards)
     }
 
+    /// The pages to look at for the symbols of the device `only`, of every device without one
+    /// ([`crate::properties::device_pages`]).
+    pub(crate) fn device_pages(&self, only: Option<&str>) -> Vec<usize> {
+        crate::properties::device_pages(self, only)
+    }
+
     /// A new id of this working copy's client. The counter of client 0 starts at 1 (id 0
     /// stands for none), that of every other client at 0.
     pub fn new_id(&mut self) -> u64 {
@@ -4372,6 +4419,7 @@ impl Project {
                 }
                 self.sync_device_ids();
                 self.upgrade_plc_ids();
+                self.settle_report_blocks();
                 self.upgrade_route_points();
                 let floor = self.property_rows.next_prop_of(self.client);
                 self.property_db.assign_ids_above(self.client, floor);
@@ -4696,7 +4744,13 @@ impl Project {
     /// that holds only its counterpart (`PlugData::mate`) names no device: it is left when the
     /// plug is deleted, and the counterpart reports the plug as gone (`plugs::problems`).
     pub fn unplaced_tags(&self) -> impl Iterator<Item = &str> {
-        let off = self.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.as_str());
+        let off = self.pages.iter().flat_map(|pg| &pg.switched_off).flat_map(|s| s.item.symbols()).map(|s| s.tag.as_str());
+        self.tags_beside_pages().chain(off.filter(|t| !t.is_empty()))
+    }
+
+    /// The tags of [`Project::unplaced_tags`] that no page of the project holds: without its switched-off symbols.
+    pub(crate) fn tags_beside_pages(&self) -> impl Iterator<Item = &str> {
+        let off = self.model_options.held_items().flat_map(|item| item.symbols()).map(|s| s.tag.as_str());
         self.devices
             .keys()
             .chain(self.strips.keys())

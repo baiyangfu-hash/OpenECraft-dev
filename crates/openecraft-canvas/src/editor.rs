@@ -607,6 +607,9 @@ pub(crate) fn convex(pts: &[P]) -> bool {
                 return false;
             }
             sign = z.signum();
+        } else if (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y) < 0.0 {
+            // Back the way it came: a spike, which can hide a corner that turns inwards.
+            return false;
         }
     }
     true
@@ -639,40 +642,8 @@ pub(crate) fn fill_mesh(pts: &[P], v: &[Pos2], color: Color32) -> egui::Mesh {
         }
         return mesh;
     }
-    let area: f32 = (0..pts.len()).map(|i| {
-        let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
-        a.x * b.y - b.x * a.y
-    }).sum();
-    let mut idx: Vec<usize> = (0..pts.len()).collect();
-    let cross = |a: P, b: P, c: P| (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-    let mut guard = 0;
-    while idx.len() > 3 && guard < 10_000 {
-        guard += 1;
-        let n = idx.len();
-        let mut cut = None;
-        for i in 0..n {
-            let (ia, ib, ic) = (idx[(i + n - 1) % n], idx[i], idx[(i + 1) % n]);
-            let (a, b, c) = (pts[ia], pts[ib], pts[ic]);
-            if cross(a, b, c) * area <= 0.0 {
-                continue;
-            }
-            let inside = idx.iter().filter(|&&k| k != ia && k != ib && k != ic).any(|&k| {
-                let q = pts[k];
-                let (d1, d2, d3) = (cross(a, b, q), cross(b, c, q), cross(c, a, q));
-                (d1 * area >= 0.0) && (d2 * area >= 0.0) && (d3 * area >= 0.0)
-            });
-            if !inside {
-                cut = Some(i);
-                break;
-            }
-        }
-        let Some(i) = cut else { break };
-        let n = idx.len();
-        mesh.add_triangle(idx[(i + n - 1) % n] as u32, idx[i] as u32, idx[(i + 1) % n] as u32);
-        idx.remove(i);
-    }
-    if idx.len() == 3 {
-        mesh.add_triangle(idx[0] as u32, idx[1] as u32, idx[2] as u32);
+    for [a, b, c] in openecraft_core::model::region::triangles(pts) {
+        mesh.add_triangle(a as u32, b as u32, c as u32);
     }
     mesh
 }
@@ -1203,7 +1174,7 @@ pub fn layer_usable(prj: &Project, layer: &str) -> bool {
 /// references are drawn whatever their layer is.
 fn symbol_text_usable(prj: &Project, s: &SymbolInst, key: FieldKey) -> bool {
     let layer = match key {
-        FieldKey::Prop(i) => s.props.get(i).filter(|pp| pp.key != openecraft_core::properties::CROSS_REFERENCES).map(|pp| &pp.text.layer),
+        FieldKey::Prop(i) => s.props.get(i).filter(|pp| !openecraft_core::properties::lists_references(&pp.key)).map(|pp| &pp.text.layer),
         FieldKey::Tag => s.tag_text.as_ref().map(|t| &t.text.layer),
         FieldKey::Pin(_) | FieldKey::OnlyPin => s.pin_text.as_ref().map(|t| &t.text.layer),
         FieldKey::ContactImage => s.contact_text.as_ref().map(|t| &t.text.layer),
@@ -1309,7 +1280,7 @@ impl Editor {
             Tool::Polyline | Tool::Polygon => tr_fmt!("Click the corner points · double click, {} or right click ends the shape · Esc to finish", self.key(finish)),
             Tool::Spline => tr_fmt!("Click the points the curve runs through · double click, {} or right click ends the spline · Esc to finish", self.key(finish)),
             Tool::Dimension(_) => tr("Click the two points to measure, then the position of the dimension line · Esc or right click to finish").to_string(),
-            Tool::ConnDef => tr("Click on a wire: the point defines number, colour, cross-section and cable core of the connection · Esc or right click to finish").to_string(),
+            Tool::ConnDef => tr("Click on a wire or drag across several: each point defines number, colour, cross-section and cable core of its connection · Esc or right click to finish").to_string(),
             Tool::Junction(JunctionKind::Tee) => tr_fmt!(
                 "Click where three wires meet: the T-junction names the device the wires start from and the order of their targets · {} turns it where no wires meet yet · Esc or right click to finish",
                 self.cmd_key(Cmd::Rotate)
@@ -2602,7 +2573,14 @@ impl Editor {
                 }
             }
             Tool::ConnDef => {
-                if let Some(q) = self.wire_point(page, world, sn) {
+                let places: Vec<P> = match self.pts.first() {
+                    Some(&a) => {
+                        g.line(a, sn, render::SYMBOL_W, Ink::Ghost, false);
+                        conndef::crossings(page, &an.open, a, sn).into_iter().map(|c| c.1).collect()
+                    }
+                    None => self.wire_point(page, world, sn).into_iter().collect(),
+                };
+                for q in places {
                     let r = 0.9;
                     g.poly(&[q + p(0.0, -r), q + p(r, 0.0), q + p(0.0, r), q + p(-r, 0.0)], true, render::SYMBOL_W, Ink::Ghost, true);
                 }
@@ -3276,6 +3254,17 @@ impl Editor {
         }
     }
 
+    /// Places a connection definition point on every wire the line `a`–`b` crosses and selects them.
+    fn define_across(&mut self, prj: &mut CopyOnWrite<'_>, page_i: usize, a: P, b: P, an: &Analysis, out: &mut CanvasOutput) {
+        if conndef::crossings(&prj.pages[page_i], &an.open, a, b).is_empty() {
+            out.message = Some(tr("The line crosses no wire").to_string());
+            return;
+        }
+        let (ids, _) = conndef::place_across(prj.write(), &an.open, page_i, a, b, &conndef::Change::default());
+        self.selection = ids.into_iter().collect();
+        out.open_properties = true;
+    }
+
     /// Places a connection symbol at `sn` and, with Auto-connect on, the wires to the
     /// connection points facing its arms; the message says what is still missing.
     fn place_junction(&mut self, prj: &mut Project, page_i: usize, sn: P, kind: JunctionKind, out: &mut CanvasOutput) {
@@ -3447,6 +3436,16 @@ impl Editor {
                 }
             }
             Tool::ConnDef => {
+                if resp.drag_started_by(PointerButton::Primary) {
+                    let pressed = ui.input(|i| i.pointer.press_origin()).map(|s| self.s2w(rect, s).snap(self.grid));
+                    self.pts = pressed.into_iter().collect();
+                }
+                if resp.drag_stopped_by(PointerButton::Primary) {
+                    if let (Some(a), Some(b)) = (self.pts.pop(), snapped) {
+                        self.define_across(prj, page_i, a, b, an, out);
+                    }
+                    self.pts.clear();
+                }
                 let target = match resp.clicked_by(PointerButton::Primary) {
                     true => world.zip(snapped),
                     false => click.map(|q| (q, q)),

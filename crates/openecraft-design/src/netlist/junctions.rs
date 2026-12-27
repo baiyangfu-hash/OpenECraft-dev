@@ -254,13 +254,21 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
     let mut nodes: HashMap<Key, usize> = HashMap::new();
     let mut node = |uf: &mut Uf, k: Key| *nodes.entry(k).or_insert_with(|| uf.add());
     let tee_at = |pi: usize, q: P| tees.iter().position(|(p, j)| *p == pi && j.pos.same(q));
-    // Wires, cut at the symbols and at the ends of other wires lying on them.
+    // Connection points of the net: page, position, wire directions, side contact.
+    let points: Vec<(usize, P, u8, bool)> = net.pins.iter().chain(&net.view_pins).filter_map(|pin| {
+        let s = &prj.pages[pin.page].symbols[pin.sym];
+        let def = prj.symbol(&s.sym)?;
+        Some((pin.page, def.pin_world(pin.pin, s.pos, s.rot, s.mirror), def.pin_connection_directions(pin.pin, s.rot, s.mirror), def.pins[pin.pin].internal || !def.func.has_tag()))
+    }).collect();
+    // Wires, cut at the symbols, at the ends of other wires lying on them and at the
+    // connection points the netlist joins between their ends.
     for &(pi, wid) in &net.wires {
         let page = &prj.pages[pi];
         let Some(w) = page.wires.iter().find(|w| w.id == wid) else { continue };
         let mut cuts: Vec<P> = vec![w.a, w.b];
         cuts.extend(tees.iter().filter(|(p, j)| *p == pi && w.contact_inside(j.pos)).map(|(_, j)| j.pos));
         cuts.extend(page.wires.iter().flat_map(|o| [o.a, o.b]).filter(|&e| w.contact_inside(e)));
+        cuts.extend(points.iter().filter(|&&(p, q, mask, side)| p == pi && super::contacts::joins_inside(page, w, q, mask, side) && super::contacts::enabled(prj, page)).map(|&(_, q, _, _)| q));
         let along = |q: P| (q.x - w.a.x) * (w.b.x - w.a.x) + (q.y - w.a.y) * (w.b.y - w.a.y);
         cuts.sort_by(|x, y| along(*x).total_cmp(&along(*y)));
         cuts.dedup_by(|x, y| x.same(*y));
@@ -338,8 +346,8 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
             out.pairs.push([a, b]);
         }
     };
-    for (k, (_, j)) in tees.iter().enumerate() {
-        for (from, to) in j.links() {
+    for k in 0..tees.len() {
+        for (from, to) in ctx.links(k) {
             let sources = ctx.beyond(k, from, &mut vec![k]);
             for &b in &ctx.beyond(k, to, &mut vec![k]) {
                 for &a in &sources {
@@ -369,6 +377,41 @@ struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
+    /// The links of symbol `k` between the arms that lead to a device. An arm without
+    /// one hands its place over to the first arm linked with it, so that a T-junction
+    /// whose source is a wire end still joins its two targets.
+    fn links(&self, k: usize) -> Vec<(TeeDir, TeeDir)> {
+        let j = self.tees[k].1;
+        let mut links = j.links();
+        for arm in j.arms().into_iter().filter(|&arm| !self.reaches_device(k, arm)) {
+            let ends: Vec<TeeDir> = links.iter().filter_map(|&(a, b)| if a == arm { Some(b) } else if b == arm { Some(a) } else { None }).collect();
+            links.retain(|&(a, b)| a != arm && b != arm);
+            if let Some((&first, others)) = ends.split_first() {
+                links.extend(others.iter().map(|&end| (first, end)));
+            }
+        }
+        links
+    }
+
+    /// Whether a device lies on the wires beyond arm `arm` of symbol `k`, over any
+    /// arms of the other symbols.
+    fn reaches_device(&self, k: usize, arm: TeeDir) -> bool {
+        let mut stack: Vec<usize> = self.port_comp.get(&(k, arm)).copied().into_iter().collect();
+        let mut visited = HashSet::new();
+        while let Some(c) = stack.pop() {
+            if !visited.insert(c) {
+                continue;
+            }
+            if self.pins_of.get(&c).is_some_and(|pins| !pins.is_empty()) {
+                return true;
+            }
+            for &(k2, _) in self.ports_of.get(&c).into_iter().flatten().filter(|(k2, _)| *k2 != k) {
+                stack.extend(self.tees[k2].1.arms().into_iter().filter_map(|a| self.port_comp.get(&(k2, a)).copied()));
+            }
+        }
+        false
+    }
+
     /// The devices the wire of arm `arm` of symbol `k` leads to: the first connection
     /// point on it, or what the symbols it reaches hand on: the devices of the arms
     /// linked with the arm the wire comes in at.
@@ -383,7 +426,7 @@ impl Ctx<'_> {
                 continue;
             }
             path.push(k2);
-            for (a, b) in self.tees[k2].1.links() {
+            for (a, b) in self.links(k2) {
                 if a == arm2 {
                     out.extend(self.beyond(k2, b, path));
                 } else if b == arm2 {

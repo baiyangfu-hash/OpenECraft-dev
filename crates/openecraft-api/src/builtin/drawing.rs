@@ -281,7 +281,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_symbol_types",
-        help: tr_const!("Lists the symbols placed in the project with the number of their placements, those on released and generated pages apart: what replace_symbol_for_all can replace"),
+        help: tr_const!("Lists the symbols placed in the project with the number of their placements, those on released and generated pages and on pages that working sections keep apart: what replace_symbol_for_all can replace"),
         params: &[optional("query", Kind::Str, tr_const!("Text in the key or name"))],
         run: |c, a| list_symbol_types(c.project(), a),
     },
@@ -299,7 +299,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "replace_symbol_for_all",
-        help: tr_const!("Draws every placement of a symbol in the project with another symbol, each at its scale, in one step; placements on released and generated pages stay as they are"),
+        help: tr_const!("Draws every placement of a symbol in the project with another symbol, each at its scale, in one step; placements on released and generated pages and on pages that working sections keep stay as they are"),
         params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")), param("replacement", Kind::Str, tr_const!("Key of the symbol to draw them with, from list_symbols"))],
         run: |c, a| c.edit(|p| replace_symbol_for_all(p, a)),
     },
@@ -925,6 +925,33 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| place_definition_point(p, a)),
     },
     CtxSpec {
+        name: "place_definition_points",
+        help: tr_const!("Places a connection definition point on every wire a line crosses, in order from its start; their connections take the colour, cross-section and connection class given"),
+        params: &[
+            PAGE,
+            param("points", Kind::Points, tr_const!("Start and end point of the line")),
+            optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU")),
+            optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²")),
+            CLASS,
+            optional("description", Kind::Str, tr_const!("Description")),
+        ],
+        run: |c, a| on_its_page!(c, a, place_definition_points),
+    },
+    CtxSpec {
+        name: "update_definition_points",
+        help: tr_const!("Changes the values given of connection definition points; their connections take them"),
+        params: &[
+            PAGE,
+            param("ids", Kind::Ids, tr_const!("Ids of the connection definition points")),
+            optional("number", Kind::Str, tr_const!("Wire number")),
+            optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU")),
+            optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²")),
+            CLASS,
+            optional("description", Kind::Str, tr_const!("Description")),
+        ],
+        run: |c, a| c.edit(|p| update_definition_points(p, a)),
+    },
+    CtxSpec {
         name: "add_t_junction",
         help: tr_const!("Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order"),
         params: &[
@@ -1275,10 +1302,12 @@ fn selection(pg: &Page, a: &Args) -> Result<BTreeSet<u64>, String> {
 fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
     let query = a.str("query").unwrap_or_default().to_lowercase();
     let category = a.str("category").map(|c| c.trim().to_ascii_lowercase());
-    let function_texts: std::collections::HashMap<&str, &str> = prj.symbols.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
-    let defaults: std::collections::HashMap<_, _> = prj.symbols.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
-    let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(prj.symbols.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
-    let user: Vec<SymbolRef> = prj.symbols.iter().filter_map(|u| prj.symbol(&u.key)).collect();
+    let own = prj.own_symbols();
+    let function_texts: std::collections::HashMap<&str, &str> = own.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
+    let defaults: std::collections::HashMap<_, _> = own.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
+    let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(own.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
+    // One in place of a shipped symbol is listed at that one's key.
+    let user: Vec<SymbolRef> = own.iter().filter(|u| u.key.starts_with(openecraft_core::symlib::PREFIX)).filter_map(|u| prj.symbol(&u.key)).collect();
     // Each shipped key as the project's standards draw it.
     let list = symbols::library()
         .iter()
@@ -1504,7 +1533,8 @@ fn list_symbol_replacements(prj: &Project, a: &Args) -> Result<Value, String> {
 
 fn list_symbol_types(prj: &Project, a: &Args) -> Result<Value, String> {
     let query = a.str("query").unwrap_or_default().to_lowercase();
-    let list: Vec<Value> = ops::symbol_types(prj, &BTreeSet::new())
+    let kept = openecraft_core::collab::held::read_only(prj).shut_pages(prj);
+    let list: Vec<Value> = ops::symbol_types(prj, &kept)
         .into_iter()
         .filter_map(|(key, found)| prj.symbol(&key).map(|d| (key, d, found)))
         .filter(|(key, d, _)| query.is_empty() || key.to_lowercase().contains(&query) || d.name.to_lowercase().contains(&query))
@@ -1518,6 +1548,7 @@ fn list_symbol_types(prj: &Project, a: &Args) -> Result<Value, String> {
                 "editable": found.placed.len(),
                 "on_released_pages": found.released,
                 "on_generated_pages": found.generated,
+                "kept_by_working_sections": found.held,
             })
         })
         .collect();
@@ -1542,8 +1573,21 @@ fn replace_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> 
     let key = a.req("symbol");
     symbol_def(prj, key)?;
     let new = symbol_def(prj, a.req("replacement"))?.key;
-    let done = ops::replace_symbol_for_all(prj, key, new, &BTreeSet::new())?;
-    Ok(json!({ "replaced": done.replaced, "left_on_released_pages": done.released, "left_on_generated_pages": done.generated }))
+    let limits = openecraft_core::collab::held::read_only(prj);
+    let left = openecraft_core::collab::kept_symbols(prj, key, &[&limits]);
+    let kept = limits.shut_pages(prj);
+    if let Some((_, why)) = &left {
+        let found = ops::of_symbol_type(prj, key, &kept);
+        if found.placed.is_empty() && found.released == 0 {
+            return Err(why.clone());
+        }
+    }
+    let done = routing::replace_symbol_for_all(prj, key, new, &kept)?;
+    let mut told = json!({ "replaced": done.replaced, "left_on_released_pages": done.released, "left_on_generated_pages": done.generated, "kept_by_working_sections": done.held });
+    if let Some((_, why)) = left {
+        told["kept_because"] = why.into();
+    }
+    Ok(told)
 }
 
 /// The text a symbol keeps for a value given as JSON; `None` for null.
@@ -1885,7 +1929,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
         false => None,
     };
     let dropped = match a.str("symbol") {
-        Some(key) => ops::replace_symbol(prj, i, id, key)?,
+        Some(key) => routing::replace_symbol(prj, i, id, key)?,
         None => Vec::new(),
     };
     // A terminal whose key is refused is left as it was; one with a level of its own moves
@@ -2060,6 +2104,7 @@ fn set_pin_connection_directions(prj:&mut Project,a:&Args)->Result<Value,String>
     for direction in a.req("directions").split(',').map(str::trim) {
         mask|=match direction {"up"=>1,"right"=>2,"down"=>4,"left"=>8,"all"=>15,"none"=>0,_=>return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown connection direction: {}",direction)))};
     }
+    prj.refuse_shadowed("symbol", key)?;
     let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}",key)))?;
     if pin>=symbol.pins.len() {return Err(tr_fmt!("Connection point index {} is out of range",pin));}
     if mask==15 {symbol.pin_directions.remove(&pin);} else {symbol.pin_directions.insert(pin,mask);}
@@ -2073,6 +2118,7 @@ fn set_pin_designation_side(prj: &mut Project, a: &Args) -> Result<Value, String
         "auto" => None,
         name => Some(LabelSide::from_name(name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown side: {}", name)))?),
     };
+    prj.refuse_shadowed("symbol", key)?;
     let symbol = prj.symbols.iter_mut().find(|s| s.key == key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}", key)))?;
     if pin >= symbol.pins.len() {
         return Err(tr_fmt!("Connection point index {} is out of range", pin));
@@ -2093,6 +2139,7 @@ fn set_symbol_junction_paths(prj:&mut Project,a:&Args)->Result<Value,String> {
     let invalid=||tr("Junction paths need distinct valid connection point indexes").to_string();
     let links:Vec<(usize,usize)>=serde_json::from_value(value["links"].clone()).map_err(|_|invalid())?;
     let directed=match value.get("directed") {Some(v)=>v.as_bool().ok_or_else(invalid)?,None=>true};
+    prj.refuse_shadowed("symbol", key)?;
     let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}",key)))?;
     if symbol.func!=Func::Junction {return Err(tr_fmt!("Symbol {} is not a junction",key));}
     if links.iter().any(|&(a,b)| a==b || a>=symbol.pins.len() || b>=symbol.pins.len()) {return Err(invalid());}
@@ -2999,6 +3046,47 @@ fn place_definition_point(prj: &mut Project, a: &Args) -> Result<Value, String> 
     let w = prj.pages[i].wires.iter().find(|w| w.id == line).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire with id {}", line)))?;
     let pos = w.at_share(t as f32);
     define_point(prj, i, line, pos, a)
+}
+
+/// The values of `a` for several definition points, checked.
+fn point_change(prj: &Project, a: &Args) -> Result<conndef::Change, String> {
+    Ok(conndef::Change {
+        number: a.str("number").map(|v| v.trim().to_string()),
+        color: a.str("color").map(|v| wire_color(prj, v)).transpose()?,
+        cross_section: a.str("cross_section").map(cross_section).transpose()?,
+        class: class_arg(prj, a)?,
+        description: a.str("description").map(str::to_string),
+    })
+}
+
+fn place_definition_points(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let i = editable(prj, a.req("page"))?;
+    let pts = raw_points(a, "points");
+    let [[x0, y0], [x1, y1]] = pts.as_slice() else {
+        return Err(tr("The line needs a start and an end point").to_string());
+    };
+    // As given, not on the grid: a line between two wires has to stay there.
+    let (from, to) = (on_paper(prj, i, *x0, *y0)?, on_paper(prj, i, *x1, *y1)?);
+    let change = point_change(prj, a)?;
+    let open = openecraft_core::netlist::Netlist::build(prj, false);
+    let (ids, changed) = conndef::place_across(prj, &open, i, from, to, &change);
+    if ids.is_empty() {
+        return Err(tr("The line crosses no wire").to_string());
+    }
+    let points: Vec<Value> = prj.pages[i].conn_defs.iter().filter(|c| ids.contains(&c.id)).map(|c| json!({ "id": c.id, "line": c.line, "x": c.pos.x, "y": c.pos.y })).collect();
+    Ok(json!({ "ids": ids, "points": points, "wires_changed": changed }))
+}
+
+fn update_definition_points(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let i = editable(prj, a.req("page"))?;
+    let ids: Vec<u64> = a.ids("ids").into_iter().collect();
+    if let Some(id) = ids.iter().find(|id| !prj.pages[i].conn_defs.iter().any(|c| c.id == **id && !c.hidden)) {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection definition point {}", id)));
+    }
+    let change = point_change(prj, a)?;
+    let open = openecraft_core::netlist::Netlist::build(prj, false);
+    let changed = conndef::change_points(prj, &open, i, &ids, &change);
+    Ok(json!({ "ids": ids, "wires_changed": changed }))
 }
 
 /// A point on no line for the connection from `from` to `to` (pre-planned, F06.8): it

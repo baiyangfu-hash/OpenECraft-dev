@@ -108,9 +108,9 @@ new pages come after the page before them.
 **Report blocks by structure level**: the function (`=`) and location (`+`) a report
 block gives its pages place it in the structure. `list_report_tree` lists the blocks as
 a tree by these levels (function levels first, `=A1` above `=A1.P2`, then locations, in
-the order of the structure management) with their pages; fixed pages output from
-another project are marked `frozen`, those of a block this project does not have stand at
-the level of their own structure. `update_report_level` generates the pages of the
+the order of the structure management) with their pages; fixed pages are
+marked `frozen`, those output from another project and detached ones stand at the level of
+their own structure. `update_report_level` generates the pages of the
 blocks at a level and below it again (`--function A1`: `=A1` and `=A1.P2`, not `=A10`;
 `--location` narrows it, neither: the whole project); the other blocks keep their pages
 and fixed pages stay as they are. `delete_report_level` deletes the blocks of a level
@@ -118,6 +118,16 @@ with the pages they generated (`remove_report_block` removes one block and keeps
 pages); a locked or protected page refuses it. Each is one undo step. The *Report
 blocks* pane shows the same tree, a block with the number of its pages and of its frozen
 ones, and each level has buttons to generate its blocks again and to delete them.
+
+**Pages of a report block**: a block and its pages are linked by a hidden ID, so a block can
+be renamed, and another one take its old name, without a page changing hands. *A page also
+when the report has no rows* (`set_report_block empty_page=`) decides whether an empty result
+leaves one page or none: a block with a page per group has none unless it is chosen, another
+one has one unless it is turned off. That page keeps its identity, name and place when the
+first group comes and when the last one goes; only its description is written again. Frozen pages stay either way, and a project keeps its
+last page. *Least rows of a group* (`group_rows=`) is for several groups on one page: a group
+that would start at the bottom of a page with fewer rows starts on the next one; a group
+longer than a page goes on on the pages after it.
 
 **Out of date and frozen**: a report block keeps a hash of the report its pages were
 generated from. When the report has changed since, the block is shown as *Out of date* in
@@ -129,6 +139,17 @@ while the block is out of date; the page breaks are the old ones. *Frozen*
 (`set_report_block name= frozen=true`) keeps the pages of a block as they are now: they no
 longer change with the project and no command generates them again, until the block is
 unfrozen. A block that follows the project is only out of date when its pages cannot follow.
+The setting *Generate report blocks that are out of date again after a batch*
+(`project.regenerate_report_blocks`, off by default) does so at the end of each batch of
+commands: `batch`, `run_code`, a stored script and each project of `run_script`, in the undo
+step of the batch and in the language the pages have. A block with a locked or protected page
+stays out of date and is named. In the editor the pages come once the analysis is ready;
+after a change or an undo before that, the blocks stay out of date.
+`generate_report_blocks out_of_date=true` generates only the blocks that are out of date and
+names those it leaves because a page of theirs is locked or protected; as the last step of a
+batch it brings the reports up to date in the undo step of the batch. *Detach pages*
+(`detach_report_pages name=`) makes the pages of a frozen block pages of their own that keep
+their content: the block has none until it is unfrozen and generated.
 
 ## Forms
 
@@ -147,7 +168,20 @@ rectangle, lines running over it cut at its edges, attributes as the placeholder
 for their tags (`DRAWINGTITLE1={page.description}`), nested blocks exploded, layers that
 are not plotted left out. A rectangle lower than the title block area sits at its bottom
 right; a higher one needs its height as the title block height of the plot frame
-(`set_frame title_height=…`). An image element keeps
+(`set_frame title_height=…`).
+**Title blocks as drawings:** *Forms and frames › Title blocks › Export…* writes the title block
+shown as a DXF or DWG drawing to change in a CAD program, and *Import…* reads it back, also with a
+title block of your own placed in it (`title_block_to_file` and `title_block_from_file` on the
+command line). A placeholder is a text such as `<page.description>`, a QR code a square with the
+text `QR: <page.document>` and a PNG or JPEG picture a file beside the drawing or, in a drawing of
+one file, a box with `IMAGE: logo.png`. What no object of a drawing holds, such as conditions, is
+kept in hidden fields: elements left as they are or moved keep it, and so do lines, rectangles and
+areas that were resized. A solid hatch becomes a **filled area**, an element with an outline, holes
+and a colour; hatch patterns are left out and named. The export offers guides, which are never read
+back, on locked layers that are not plotted: the page frame with a list of the placeholders
+(`OEC_HELP`) and the grid points (`OEC_GRID`). While a title block of the project is shown, the
+import asks whether to replace it or to add a new one.
+An image element keeps
 its own picture
 (PNG, JPEG, e.g. the company logo, travelling with the title block file) or shows the
 project logo of *Project properties › Logo* (e.g. the customer's, different in every
@@ -288,7 +322,8 @@ position (error code `conflict`); messages already there block no other edit. A 
 (`electrical`, `fluid`, `process`, `installation`, `mechanical`): the checks of the others do not run under it, those of no
 trade always do. Commands:
 `list_checks`, `check_settings`, `set_check`, `set_message_level`, `set_message_type`, `accept_message`,
-`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme`;
+`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme`,
+`set_agent_check_policy`, `suggest_check_change`, `decide_check_suggestion`;
 tools `export_check_scheme`, `import_check_scheme`; `check` shows codes and
 fingerprints.
 
