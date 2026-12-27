@@ -76,7 +76,7 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   When `folders.json` cannot be read, all projects are at the top level and the server refuses
   changes of the folders until the file is restored or removed and the server started again;
   the access rights stay as they are.
-- **Several projects at once:** a project is written while the others are served; only who changes the same
+- **Several projects at once:** a project is written while the others are served; only who opens or changes the same
   project waits for its save. A save goes on when its editor loses the connection. At its end the server waits up to
   30 seconds for the saves under way and names in its log the projects it did not wait for: a save that was recorded is
   finished at the next start, any other did not happen.

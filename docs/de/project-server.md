@@ -86,7 +86,7 @@ Als Container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   lehnt Änderungen der Ordner ab, bis die Datei wiederhergestellt oder entfernt und der Server
   neu gestartet ist; die Zugriffsrechte bleiben, wie sie sind.
 - **Mehrere Projekte zugleich:** Ein Projekt wird geschrieben, während die anderen bedient werden; nur wer dasselbe
-  Projekt ändert, wartet auf dessen Speichern. Ein Speichern läuft weiter, wenn sein Editor die Verbindung verliert. Am Ende
+  Projekt öffnet oder ändert, wartet auf dessen Speichern. Ein Speichern läuft weiter, wenn sein Editor die Verbindung verliert. Am Ende
   wartet der Server bis zu 30 Sekunden auf laufende Speichervorgänge und nennt im Protokoll die Projekte, auf die er nicht
   gewartet hat: Ein aufgezeichnetes Speichern wird beim nächsten Start beendet, jedes andere hat nicht stattgefunden.
 - **Projekte eines älteren Dateiformats:** Der Server liest ein solches Projekt, wie es ist,
