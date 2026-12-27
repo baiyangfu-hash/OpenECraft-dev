@@ -213,6 +213,20 @@ pub fn dist_to_segment(q: P, a: P, b: P) -> f32 {
     q.dist(a + ab * t)
 }
 
+/// Parameter (0..1 along `a`–`b`) where the segment `c`–`d` crosses it.
+pub fn segment_crossing(a: P, b: P, c: P, d: P) -> Option<f32> {
+    let cross = |a: P, b: P| a.x * b.y - a.y * b.x;
+    let r = b - a;
+    let s = d - c;
+    let den = cross(r, s);
+    if den.abs() < 1e-9 {
+        return None;
+    }
+    let t = cross(c - a, s) / den;
+    let u = cross(c - a, r) / den;
+    ((0.0..=1.0).contains(&t) && (0.0..=1.0).contains(&u)).then_some(t)
+}
+
 /// True if `q` lies on the segment `a`-`b` strictly between its end points.
 pub fn on_segment_interior(q: P, a: P, b: P) -> bool {
     if q.same(a) || q.same(b) {
@@ -311,6 +325,19 @@ fn flatten(pieces: &[Cubic], steps: impl Fn(&Cubic, f32) -> usize) -> Vec<P> {
         v.extend((1..=steps).map(|i| cubic_at(c, i as f32 / steps as f32)));
     }
     v
+}
+
+/// Whether `q` lies inside the closed polygon `pts`.
+pub fn inside_polygon(pts: &[P], q: P) -> bool {
+    let mut odd = false;
+    let n = pts.len();
+    for i in 0..n {
+        let (a, b) = (pts[i], pts[(i + n - 1) % n]);
+        if (a.y > q.y) != (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x {
+            odd = !odd;
+        }
+    }
+    odd
 }
 
 #[cfg(test)]

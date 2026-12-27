@@ -9,7 +9,7 @@
 use crate::model::*;
 use crate::netlist::{Net, Netlist, PinRef};
 use std::borrow::Cow;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// What carries one number: the connections of `open`, or with `NumberPer::Wire`
 /// their wires ([`split`]).
@@ -179,6 +179,68 @@ pub fn split(prj: &Project, net: &Net) -> Vec<Net> {
     groups.into_iter().map(|g| g.1).collect()
 }
 
+/// The connection points on the two sides of each stretch of wire `wire` of `net` between the
+/// points where something meets it; `None` when some point of the connection is on neither side
+/// (joined by its name only) or nothing meets the wire at two points.
+pub fn cut(prj: &Project, net: &Net, wire: (usize, u64)) -> Option<Vec<(Vec<PinRef>, Vec<PinRef>)>> {
+    let find = |&(pi, id): &(usize, u64)| prj.pages[pi].wires.iter().find(|w| w.id == id).map(|w| (pi, w));
+    let (page, cut) = find(&wire)?;
+    let wires: Vec<(usize, &Wire)> = net.wires.iter().filter(|w| **w != wire).filter_map(find).collect();
+    let pins: Vec<(PinRef, _)> = net.pins.iter().filter_map(|p| Some((*p, p.world(prj)?))).collect();
+    let touches = |w: &Wire, q| w.a.same(q) || w.b.same(q) || w.contact_inside(q);
+    // Groups of the other wires that meet; the last one is that of the potentials and interruption points, which join by name.
+    let mut group: Vec<usize> = (0..=wires.len()).collect();
+    let join = |group: &mut Vec<usize>, a: usize, b: usize| {
+        let (a, b) = (group[a], group[b]);
+        group.iter_mut().filter(|g| **g == a).for_each(|g| *g = b);
+    };
+    let mut points: Vec<(usize, _)> = pins.iter().map(|(p, q)| (p.page, *q)).collect();
+    points.extend(wires.iter().copied().chain([(page, cut)]).flat_map(|(pi, w)| [(pi, w.a), (pi, w.b)]));
+    for pi in wires.iter().map(|w| w.0).chain([page]).collect::<BTreeSet<_>>() {
+        points.extend(prj.pages[pi].junctions.iter().filter(|j| j.connects()).map(|j| (pi, j.pos)));
+    }
+    let mut seen = HashSet::new();
+    points.retain(|(pi, q)| seen.insert((*pi, q.key())));
+    let at = |(pi, q): (usize, _)| -> Vec<usize> { (0..wires.len()).filter(|&i| wires[i].0 == pi && touches(wires[i].1, q)).collect() };
+    for &point in &points {
+        for two in at(point).windows(2) {
+            join(&mut group, two[0], two[1]);
+        }
+    }
+    let by_name = |p: &PinRef| {
+        let s = &prj.pages[p.page].symbols[p.sym];
+        prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_interruption() || !s.func(&d).has_tag())
+    };
+    for (p, q) in pins.iter().filter(|(p, _)| by_name(p)) {
+        for i in at((p.page, *q)) {
+            join(&mut group, i, wires.len());
+        }
+    }
+    // What meets the wire, in its order: the groups and the connection points on it.
+    let mut met: Vec<(f32, Vec<usize>, Vec<PinRef>)> = Vec::new();
+    for &(pi, q) in points.iter().filter(|(pi, q)| *pi == page && touches(cut, *q)) {
+        let groups: Vec<usize> = at((pi, q)).into_iter().map(|i| group[i]).chain(pins.iter().filter(|(p, x)| p.page == pi && x.same(q) && by_name(p)).map(|_| group[wires.len()])).collect();
+        met.push((cut.a.dist(q), groups, pins.iter().filter(|(p, x)| p.page == pi && x.same(q)).map(|(p, _)| *p).collect()));
+    }
+    met.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let of = |met: &[(f32, Vec<usize>, Vec<PinRef>)]| -> Vec<PinRef> {
+        let groups: BTreeSet<usize> = met.iter().flat_map(|m| m.1.iter().copied()).collect();
+        let mut side: Vec<PinRef> = met.iter().flat_map(|m| m.2.iter().copied()).collect();
+        for (p, q) in &pins {
+            let named = by_name(p) && groups.contains(&group[wires.len()]);
+            if (named || at((p.page, *q)).iter().any(|&i| groups.contains(&group[i]))) && !side.contains(p) {
+                side.push(*p);
+            }
+        }
+        side
+    };
+    let whole = of(&met);
+    if met.len() < 2 || net.pins.iter().any(|p| !whole.contains(p)) {
+        return None;
+    }
+    Some((1..met.len()).map(|i| (of(&met[..i]), of(&met[i..]))).collect())
+}
+
 /// The wire segments of a net, by ID.
 pub fn wires_of<'a>(prj: &'a Project, net: &Net) -> Vec<&'a Wire> {
     let mut v: Vec<&Wire> = found(prj, net).collect();
@@ -331,6 +393,39 @@ pub fn wire_numbers_by_page(prj: &Project, open: &Netlist) -> Vec<HashMap<u64, S
         if !number.is_empty() {
             for &(page, id) in &unit.wires {
                 out[page].insert(id, number.clone());
+            }
+        }
+    }
+    out
+}
+
+/// The numbers of the connections on a page, each with the wire it stands on.
+pub type NumbersDrawn = Vec<(u64, String)>;
+
+/// The number of each connection on the page `page` (empty: it has none) in the order they are drawn,
+/// with the wire it stands on ([`label_wire`]).
+pub fn numbers_drawn(prj: &Project, open: &Netlist, page: usize) -> NumbersDrawn {
+    let nets: Vec<&Net> = open.nets.iter().filter(|n| n.wires.iter().any(|w| w.0 == page)).collect();
+    let index = crate::model::connection::Index::new(prj, nets.iter().flat_map(|n| n.wires.iter().map(|w| w.0)));
+    let drawn = |unit: Cow<Net>| Some((label_wire(&prj.pages[page], page, &unit)?.id, number_in(prj, &index, &unit)));
+    nets.into_iter().flat_map(|n| units_of(prj, n)).filter_map(drawn).collect()
+}
+
+/// [`numbers_drawn`] of every page (by page index) with each connection numbered once, not once
+/// per page it runs over: for what draws all pages one after the other.
+pub fn numbers_drawn_by_page(prj: &Project, open: &Netlist) -> Vec<NumbersDrawn> {
+    let index = crate::model::connection::Index::all(prj);
+    let mut out = vec![Vec::new(); prj.pages.len()];
+    for unit in open.nets.iter().flat_map(|n| units_of(prj, n)) {
+        let number = number_in(prj, &index, &unit);
+        // The wires of the unit by page: `label_wire` looks at those of its page only.
+        let mut on: std::collections::BTreeMap<usize, Net> = std::collections::BTreeMap::new();
+        for &(page, id) in &unit.wires {
+            on.entry(page).or_default().wires.push((page, id));
+        }
+        for (page, part) in on {
+            if let Some(w) = label_wire(&prj.pages[page], page, &part) {
+                out[page].push((w.id, number.clone()));
             }
         }
     }

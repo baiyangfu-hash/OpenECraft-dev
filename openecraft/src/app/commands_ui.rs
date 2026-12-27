@@ -45,10 +45,12 @@ impl App {
         Some([openecraft_core::netlist::pin_designation(prj, c.a), openecraft_core::netlist::pin_designation(prj, c.b)])
     }
 
-    /// The right the user lacks for a command on the open project (roadmap 4.11), as text.
+    /// The right the user lacks for a command on the open project (roadmap 4.11), as text, or why working sections keep the
+    /// panel layout it changes.
     pub(super) fn cmd_refusal(&self, cmd: Cmd) -> Option<String> {
         let layout = matches!(self.active_doc, Pane::LayoutView | Pane::LightingView);
-        missing_right(cmd, layout, self.plugins.rights()).map(openecraft_core::collab::needs)
+        let missing = missing_right(cmd, layout, self.plugins.rights()).map(openecraft_core::collab::needs);
+        missing.or_else(|| changes_layout(cmd, layout).then(|| self.layout_outside()).flatten())
     }
 
     /// Whether a command can run now.
@@ -295,6 +297,7 @@ impl App {
             Cmd::CornerTool => *tool == Tool::Junction(JunctionKind::Corner),
             Cmd::CrossingTool => *tool == Tool::Junction(JunctionKind::Crossing),
             Cmd::BridgeTool => *tool == Tool::Junction(JunctionKind::Bridge),
+            Cmd::BreakPointTool => *tool == Tool::Junction(JunctionKind::Break),
             Cmd::LineTool => *tool == Tool::Line,
             Cmd::RectTool => *tool == Tool::Rect,
             Cmd::DeviceBoxTool => *tool == Tool::DeviceBox,
@@ -762,6 +765,7 @@ impl App {
             Cmd::CornerTool => self.set_tool(Tool::Junction(JunctionKind::Corner)),
             Cmd::CrossingTool => self.set_tool(Tool::Junction(JunctionKind::Crossing)),
             Cmd::BridgeTool => self.set_tool(Tool::Junction(JunctionKind::Bridge)),
+            Cmd::BreakPointTool => self.set_tool(Tool::Junction(JunctionKind::Break)),
             Cmd::InterruptionPoint => self.set_tool(Tool::Place("intr")),
             Cmd::PotentialPoint => self.set_tool(Tool::Place("pot")),
             Cmd::DeviceBoxTool => self.set_tool(Tool::DeviceBox),

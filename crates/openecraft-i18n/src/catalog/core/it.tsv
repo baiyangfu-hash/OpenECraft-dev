@@ -325,7 +325,6 @@ Circuit breaker 4-pole, thermal-magnetic	Interruttore automatico 4 poli, magneto
 Circuit breakers, fuses, disconnectors and overload relays	Interruttori automatici, fusibili, sezionatori e relè di sovraccarico
 Circuit diagrams	Schemi elettrici
 Circuits, protective devices, switches and terminals labelled	Circuiti, dispositivi di protezione, interruttori e morsetti identificati
-Circular milling	Fresatura circolare
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	Classi dell'edizione 2019 secondo la funzione intrinseca: -KF1 relè, -QA1 contattore, -SJ1 pulsante
 Classroom	Aula
 Clear sky	Cielo sereno
@@ -356,6 +355,7 @@ Communication	Comunicazione
 Communication and data	Comunicazione e dati
 Communication module	Modulo di comunicazione
 Compact enclosure (wall-mounted)	Custodia compatta (montaggio a parete)
+Comparison schemes	Schemi di confronto
 Completed	Concluso
 Components must be UL listed or recognized (UL 508A, 29)	I componenti devono essere UL listed o recognized (UL 508A, 29)
 Compressed air	Aria compressa
@@ -394,7 +394,6 @@ Contacts	Contatti
 Contacts of relays, contactors and timers	Contatti di relè, contattori e temporizzatori
 Contents	Contenuto
 Continued on the next page	Continua alla pagina successiva
-Contour milling	Fresatura di contorno
 Contractor	Appaltatore
 Control cabinet	Quadro di comando
 Control circuit {}	Circuito di comando {}
@@ -443,7 +442,6 @@ Counter switch NO	Interruttore contatore NA
 Country of origin	Paese di origine
 Cover	Copertina
 Cover and front matter	Copertina e pagine iniziali
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	Copertina, panoramica unifilare, pagine di schema, distinta base, report di climatizzazione dell'armadio, di verifica della sovratemperatura e di cortocircuito
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Copertina, indice, pagine di schema con funzione e luogo, elenco dispositivi, distinta base, schemi di morsettiere e cavi
 Create projects	Crea progetti
 Creation date	Data di creazione
@@ -478,7 +476,6 @@ Cylinder, single-acting	Cilindro a semplice effetto
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	I circuiti di comando in DC dovrebbero essere blu (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	I circuiti di comando in DC dovrebbero essere blu (NFPA 79, 13.2.4)
 DC/DC converter	Convertitore DC/DC
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (schemi più vecchi)
@@ -732,6 +729,7 @@ Field segment {} refers to the missing node {}	Il tratto {} fa riferimento al no
 Fieldbus	Bus di campo
 File name written into the file header	Nome del file scritto nell'intestazione del file
 Fill level (%)	Livello di riempimento (%)
+Filled area	Area riempita
 Filter fan with outlet filter	Ventilatore con filtro e filtro di uscita
 Filter rating	Grado di filtrazione
 Fire barriers and protection against thermal effects	Barriere tagliafuoco e protezione contro gli effetti termici
@@ -840,6 +838,7 @@ Gas flow switch NC	Flussostato per gas NC
 Gas flow switch NO	Flussostato per gas NA
 Gateway	Gateway
 Gear ratio	Rapporto di trasmissione
+Generate report blocks that are out of date again after a batch	Generare di nuovo i blocchi di report non aggiornati dopo un batch
 Generated page {} is released	La pagina generata {} è rilasciata
 Generic EtherCAT bus coupler	Accoppiatore bus EtherCAT generico
 Generic PLC CPU with EtherCAT master	CPU PLC generica con master EtherCAT
@@ -969,7 +968,6 @@ Inductive sensor, 2-wire	Sensore induttivo, 2 fili
 Inductive sensor, 3-wire	Sensore induttivo, 3 fili
 Inductor	Induttore
 Inductor, choke	Induttore, reattanza
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Quadri di comando industriali per il Nord America: componenti listati, sezioni AWG, colori dei conduttori
 Info	Informazione
 Initial value	Valore iniziale
 Inner wall	Parete interna
@@ -979,6 +977,7 @@ Input voltage	Tensione d'ingresso
 Inputs from	Ingressi da
 Inrush current	Corrente di spunto
 Inside (°C)	Interna (°C)
+Inside a square: a QR code with this content	In un quadrato: un codice QR con questo contenuto
 Inspected circuit {}	Circuito verificato {}
 Inspection and test report: SELV, PELV and separation	Rapporto di verifica: SELV, PELV e separazione
 Inspection and test report: data	Rapporto di verifica: dati
@@ -1173,7 +1172,6 @@ Manual switch NC	Interruttore manuale NC
 Manual switch NC, latching	Interruttore manuale NC, con ritenuta
 Manual switch NO	Interruttore manuale NA
 Manual switch NO, latching	Interruttore manuale NA, con ritenuta
-Manual work	Lavorazione manuale
 Manufacturer's table	Tabella del produttore
 Manufacturing line (stations as levels)	Linea di produzione (stazioni come livelli)
 Marker {}	Marcatore {}
@@ -1325,7 +1323,6 @@ Neutral (N)	Neutro (N)
 Neutral and protective conductors identified	Conduttori di neutro e di protezione identificati
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	I conduttori di neutro devono essere blu chiaro (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Nuova voce propria dell'esame a vista
-Nibbling	Roditura
 No blind is \"{}\": {}	Nessuna schermatura solare è \"{}\": {}
 No client number is left for this working copy	Non resta alcun numero client per questa copia di lavoro
 No connection between {} and {}	Nessuna connessione tra {} e {}
@@ -1556,7 +1553,6 @@ Page {} is locked	La pagina {} è bloccata
 Page {} is no schematic, overview or graphics page: it takes no objects	La pagina {} non è una pagina di schema, di panoramica o di grafica: non accetta oggetti
 Page {} is out in subproject {}: insert or discard the subproject first	La pagina {} è fuori nel sottoprogetto {}: reinserisci o scarta prima il sottoprogetto
 Page {} is released: it cannot be changed	La pagina {} è rilasciata: non può essere modificata
-Page {} is released: unlock it to rename its devices	La pagina {} è rilasciata: sbloccala per rinominarne i dispositivi
 Page {} shows an enclosure that no longer exists	La pagina {} mostra un armadio che non esiste più
 Page {} takes no placements of functions: its symbols are graphics	La pagina {} non accetta posizionamenti di funzioni: i suoi simboli sono grafica
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	Pagina {}: un identificatore di struttura della pagina, di un riquadro di struttura o di una regione indica la riga {}, che manca nel file: impostarlo di nuovo
@@ -1760,7 +1756,6 @@ Pulse counter, electrical reset	Contaimpulsi, azzeramento elettrico
 Pulse counter, manual reset	Contaimpulsi, azzeramento manuale
 Pulse frequency	Frequenza degli impulsi
 Pumps	Pompe
-Punching	Punzonatura
 Punching machine	Punzonatrice
 Push button (installation)	Pulsante (installazione)
 Push button NC	Pulsante NC
@@ -1847,6 +1842,7 @@ Replace needs the text to find	La sostituzione richiede il testo da cercare
 Replacement part number	Codice articolo sostitutivo
 Replacement table {} comes from standard {}, further down the list than {}	La tabella di sostituzione {} viene dalla norma {}, più in basso nell'elenco di {}
 Replacement tables	Tabelle di sostituzione
+Report block {} stays out of date: {}	Il blocco di report {} resta non aggiornato: {}
 Report definition {} comes from standard {}, further down the list than {}	La definizione di report {} viene dalla norma {}, più in basso nell'elenco di {}
 Report definitions	Definizioni di report
 Report form	Modulo di report
@@ -2199,6 +2195,9 @@ Switchgear assembly {}	Quadro {}
 Switching frequency	Frequenza di manovra
 Switching output	Uscita di commutazione
 Symbol {} belongs to no device: it is no placement of a function	Il simbolo {} non appartiene a nessun dispositivo: non è un posizionamento di una funzione
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Il simbolo {} della norma {} ha una funzione diversa da quello fornito che sostituisce: le reti delle sue pagine possono essere diverse
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Il simbolo {} della norma {} ha punti di connessione diversi da quello fornito che sostituisce: alcuni fili potrebbero non raggiungerlo più
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Il simbolo {} della norma {} unisce i suoi punti di connessione in modo diverso da quello fornito che sostituisce: le reti delle sue pagine possono essere diverse
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Simboli come linee e testi singoli invece di blocchi con le sigle dei dispositivi e i punti di connessione come attributi
 Symbols {} and {} have the same item number {}	I simboli {} e {} hanno lo stesso numero di elemento {}
 Syntax error in the formula at {}	Errore di sintassi nella formula in corrispondenza di {}
@@ -2209,7 +2208,6 @@ Tank	Serbatoio
 Tanks	Serbatoi
 Tap	Maschio
 Tapped hole	Foro filettato
-Tapping	Filettatura
 Task area {}	Area del compito visivo {}
 Task areas	Aree del compito visivo
 Task areas that do not reach their values: {}	Aree del compito visivo che non raggiungono i propri valori: {}
@@ -2266,7 +2264,10 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	Il costruttore del qu
 The board has no outline on the layer Edge.Cuts	La scheda non ha un contorno sul livello Edge.Cuts
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Gli armadi affiancati nel loro locale: pianta a L, parete interna, porta e finestra, gli armadi al loro posto, una guida con una presa su una parete, una lampada di emergenza a parete e una passerella portacavi sotto il soffitto.
 The cable of {} needs at least {} cores	Il cavo di {} richiede almeno {} anime
+The change gives object {} on page {} a value that is not a number	La modifica dà all'oggetto {} della pagina {} un valore che non è un numero
+The change gives page {} a value that is not a number	La modifica dà alla pagina {} un valore che non è un numero
 The change would change what {} stands for in another element	La modifica cambierebbe ciò che {} rappresenta in un altro elemento
+The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo schema di controllo scelto non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
 The codes set class by class for this project; a project template passes them on	I codici impostati classe per classe per questo progetto; un modello di progetto li trasmette
 The comment does not end	Il commento non termina
 The comparison scheme {} has more than one rule for the kind {}	Lo schema di confronto {} ha più di una regola per il tipo {}
@@ -2299,6 +2300,7 @@ The first column must be Key	La prima colonna deve essere Key
 The first value of a variable has to be a constant	Il valore iniziale di una variabile deve essere una costante
 The folder {} already holds the project {}: a split project needs a folder of its own	La cartella {} contiene già il progetto {}: un progetto suddiviso richiede una cartella propria
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	La cartella {} contiene file che non appartengono a nessun progetto ({}): un progetto suddiviso richiede una cartella propria
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	La cartella {} contiene i file di un Salva come non terminato: svuotarla o scegliere un'altra cartella
 The form of the report {} comes from standard {}, further down the list than {}	Il modulo del report {} viene dalla norma {}, più in basso nell'elenco di {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Il modulo del report {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
 The format ended with an error	Il formato è terminato con un errore
@@ -2308,6 +2310,7 @@ The function definition needs a key and a name	La definizione di funzione richie
 The function shown by {} is in an inactive option or outside this subproject	La funzione mostrata da {} è in un'opzione inattiva o fuori da questo sottoprogetto
 The function shown by {} is not in the project	La funzione mostrata da {} non è nel progetto
 The glare from the windows at the seat with the most: DGP {}, {}	L'abbagliamento dalle finestre nel posto con il valore più alto: DGP {}, {}
+The handle {} does not fit on the mounting point {}	Il punto di presa {} non va sul punto di montaggio {}
 The illuminance outside is above 0	L'illuminamento esterno è superiore a 0
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lo schema di importazione {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
 The index of the project names no file layout: it was not written by OpenECraft	L'indice del progetto non indica alcuna struttura dei file: non è stato scritto da OpenECraft
@@ -2335,10 +2338,12 @@ The matching key {} cannot be computed for {}: {}	La chiave di abbinamento {} no
 The median illuminance outside is 0 or above	La mediana dell'illuminamento esterno è 0 o superiore
 The middle of the device would not be on the rail	Il centro del dispositivo non sarebbe sulla guida
 The middle of the furniture has to lie in the floor plan of {}	Il centro dell'arredo deve trovarsi nella pianta di {}
+The middle of the item would not be on its support	Il centro dell'elemento non sarebbe sul suo supporto
 The middle of the task area has to lie in the floor plan of {}	Il centro dell'area del compito visivo deve trovarsi nella pianta di {}
 The netlist has no component {} with connected pins	La netlist non ha alcun componente {} con pin collegati
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	La netlist non ha connettori (riferimenti J, P, X, CN, TB): indicare i componenti i cui pin sono le connessioni della scheda
 The next free id is already in use	Il prossimo ID libero è già in uso
+The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo schema di numerazione scelto per l'indice di revisione non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Lo schema di numerazione del tipo {} viene dalla norma {}, più in basso nell'elenco di {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lo schema di numerazione del tipo {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
 The operation journal cannot be written ({}): {}	Impossibile scrivere il giornale delle operazioni ({}): {}
@@ -2395,8 +2400,9 @@ The result of a format needs at least one part	Il risultato di un formato richie
 The revision is already released	La revisione è già rilasciata
 The revision is not approved	La revisione non è approvata
 The revision is not in review	La revisione non è in riesame
+The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo stile di revisione scelto non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Il locale dell'affiancamento con le sue pompe: motori delle pompe alimentati tramite pressacavi nei tetti degli armadi, una pompa e un serbatoio a pavimento, valvole a sfera e un manometro a parete e le tubazioni DN25 del circuito dell'acqua instradate in 3D lungo un percorso tubazioni a parete.
-The row lies on a released page	La riga si trova su una pagina rilasciata
+The scale must be greater than 0	La scala deve essere maggiore di 0
 The scheme needs a name	Lo schema richiede un nome
 The separator of join stays its first argument	Il separatore di join resta il suo primo argomento
 The slanted walls of {} rooms: they got corners at right angles	Le pareti oblique di {} locali: hanno ricevuto angoli retti
@@ -2404,6 +2410,8 @@ The subproject needs a name	Il sottoprogetto richiede un nome
 The symbol has no connection points.	Il simbolo non ha punti di connessione.
 The symbol has no inputs	Il simbolo non ha ingressi
 The symbol has no name.	Il simbolo non ha un nome.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Il simbolo {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	Il simbolo {} avrebbe punti di connessione diversi da quello che sostituisce: mancanti {}; nuovi {}. Assegna a entrambi le stesse designazioni e posizioni
 The time of day is 0 to 24 hours	L'ora del giorno va da 0 a 24 ore
 The time zone is -12 to 14 hours from UTC	Il fuso orario va da -12 a 14 ore rispetto a UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Il cartiglio {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
@@ -2781,7 +2789,6 @@ yellow	giallo
 {} and {} are not selective	{} e {} non sono selettivi
 {} and {} both have results in the inspection and test report; clear those of one of them first	{} e {} hanno entrambi risultati nel rapporto di verifica; cancellare prima quelli di uno dei due
 {} and {} join more than one connection	{} e {} uniscono più di una connessione
-{} busbar systems have no short-circuit withstand data	{} sistemi di sbarre non hanno dati di tenuta al cortocircuito
 {} cannot be changed	{} non può essere modificato
 {} cannot be removed	{} non può essere rimosso
 {} cannot be renamed	{} non può essere rinominato
@@ -2812,6 +2819,7 @@ yellow	giallo
 {} has no input {}	{} non ha alcun ingresso {}
 {} has no part {}	{} non ha l'articolo {}
 {} has nothing to manufacture	{} non ha nulla da produrre
+{} has the project open with OpenECraft {} (connection version {}), this program is OpenECraft {} (connection version {}): everyone who shares the folder has to use the same version	{} ha il progetto aperto con OpenECraft {} (versione di connessione {}), questo programma è OpenECraft {} (versione di connessione {}): tutti coloro che condividono la cartella devono usare la stessa versione
 {} has three phases: it needs a three-phase protective device	{} ha tre fasi: richiede un dispositivo di protezione tripolare
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} contiene un conflitto di merge di git: due copie di lavoro hanno preso lo stesso numero client. Interrompere il merge (git merge --abort), eseguire resolve_client_clash in una copia di uno dei due rami, fare commit e ripetere il merge (un merge, non un rebase: git pull --no-rebase); configurare il driver di merge; tenere una sola versione lascerebbe ID usati due volte
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} contiene un conflitto di merge di git non risolto: il file è stato unito come testo. Prendere una versione del file (git checkout --ours o --theirs), quindi configurare il driver di merge per i progetti suddivisi (merge_project_file) prima di unire di nuovo
@@ -2858,7 +2866,6 @@ yellow	giallo
 {} is not in the library {} of {}	{} non è nella libreria {} di {}
 {} is not on the same level as {}	{} non è allo stesso livello di {}
 {} is not placed in the plant layout	{} non è posizionato nel layout dell'impianto
-{} is on page {}, which is released: renaming it would change the page	{} si trova sulla pagina {}, che è rilasciata: rinominarlo modificherebbe la pagina
 {} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)	{} è fissato alla revisione del progetto: sbloccalo prima (pin_library_revision con unpin)
 {} is placed at the missing node {}	{} è posizionato sul nodo mancante {}
 {} is planned twice ({} and {})	{} è pianificato due volte ({} e {})
@@ -2888,7 +2895,6 @@ yellow	giallo
 {} placed properties converted to property keys	{} proprietà posizionate convertite in chiavi di proprietà
 {} planned devices are not in the schematic yet	{} dispositivi pianificati non sono ancora nello schema
 {} poles	{} poli
-{} protective devices of the mains have no breaking capacity data	{} dispositivi di protezione della rete non hanno dati sul potere di interruzione
 {} regions were left out: a region cannot belong to a model option	{} regioni sono state tralasciate: una regione non può appartenere a un'opzione di modello
 {} report references converted to report names	{} riferimenti ai report convertiti in nomi di report
 {} revision lines of library items could not be written to the history of the project folder and were given up	{} righe di revisione di elementi della libreria non sono state scritte nella cronologia della cartella del progetto e sono state scartate
@@ -2897,6 +2903,8 @@ yellow	giallo
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} fogli sono piante con {} locali, {} porte e {} apparecchi
 {} single part assignments converted to part lists	{} assegnazioni di singoli articoli convertite in elenchi di articoli
 {} stands outside the plot boundary	{} si trova fuori dal confine del lotto
+{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} simboli o impostazioni predefinite di simboli indicano una disposizione delle proprietà che non è più in nessuna norma del progetto: assegnane un'altra o ripristina il suo file
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} simboli mostrano testi diversi da quelli collocati dalla loro disposizione delle proprietà {}: posizionala di nuovo su tutti i simboli che la utilizzano; i testi modificati su un simbolo restano
 {} symbols, {} wires, {} texts / graphics	{} simboli, {} conduttori, {} testi / grafiche
 {} takes a colour written #rrggbb, not {}	{} accetta un colore scritto #rrggbb, non {}
 {} takes a number	{} accetta un numero
@@ -3043,10 +3051,6 @@ yellow	giallo
 {}: terminal {} does not stand next to its block {}	{}: il morsetto {} non è accanto al suo blocco {}
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: il morsetto {} esiste già; un secondo simbolo su quel livello sarebbe lo stesso morsetto
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: il morsetto {} ha nel file del progetto un livello che non è da 1 a 9; conta come nessun livello
-{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: il morsetto {} prende il livello dalla morsettiera; cambialo lì (set_terminal senza id) o prima mettilo a 1
-{}: terminal {} has its levels on its symbols; change them there	{}: il morsetto {} ha i livelli sui suoi simboli; cambiali lì
-{}: terminal {} has levels both from the strip and on its symbols	{}: il morsetto {} ha livelli sia dalla morsettiera sia sui suoi simboli
-{}: terminal {} is on level {}, but no terminal block is before it	{}: il morsetto {} è sul livello {}, ma prima di esso non c'è alcun blocco morsetti
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: il morsetto {} è sul blocco di un morsetto che non è nella morsettiera
 {}: terminal {} uses {} levels, its part {} has {}	{}: il morsetto {} usa {} livelli, il suo articolo {} ne ha {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: i morsetti {} sono a {} mm dal pavimento, sono richiesti almeno {} mm
@@ -3142,4 +3146,3 @@ yellow	giallo
 {}{} has to be reworked: {}	{}{} deve essere rilavorato: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} si discosta di {} mm dalla sua posizione (tolleranza {} mm)
 ~ length assumed: no wire of the connector has a length	~ lunghezza ipotizzata: nessun conduttore del connettore ha una lunghezza
-… {} more rows – see Reports window / CSV export	… altre {} righe – vedi la finestra Report / esportazione CSV

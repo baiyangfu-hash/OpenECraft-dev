@@ -33,6 +33,8 @@ pub enum EngineError {
     Missing(u64),
     /// The op cannot be applied to this project whatever it holds (a clash of ids, a place that is not there, a value of the wrong type).
     Invalid(String),
+    /// The step would give a page or an object a value that is not a number: the message names it (translated).
+    NoNumber(String),
 }
 
 impl fmt::Display for EngineError {
@@ -40,7 +42,7 @@ impl fmt::Display for EngineError {
         match self {
             EngineError::Stale(n) => write!(f, "project field {n} changed meanwhile"),
             EngineError::Missing(id) => write!(f, "object {id} does not exist"),
-            EngineError::Invalid(m) => write!(f, "{m}"),
+            EngineError::Invalid(m) | EngineError::NoNumber(m) => write!(f, "{m}"),
         }
     }
 }
@@ -135,10 +137,8 @@ macro_rules! project_fields {
                 if let FieldValue::field(v) = self {
                     return p.field.same(v);
                 }
-                // Page by page, also those both share: a page with a value that is not a number is refused at the first step,
-                // as its undo could not find the page equal again.
                 if let FieldValue::pages(v) = self {
-                    return p.pages.iter().eq(v);
+                    return p.pages.len() == v.len() && p.pages.iter().zip(v).all(|(a, b)| std::ptr::eq(a, b) || crate::model::shared_list::same(a, b));
                 }
                 match self { $(FieldValue::$f(v) => p.$f == *v),* }
             }
@@ -243,6 +243,7 @@ project_fields!(
     page_types: Vec<crate::model::page_types::PageType>,
     scripts: Vec<crate::model::scripts::Script>,
     numbering_schemes: Vec<crate::model::numbering_schemes::ItemScheme>,
+    comparison_schemes: Vec<crate::model::comparison::ComparisonScheme>,
     collected_files: Vec<Document>,
     record_kinds: BTreeMap<String, crate::model::records::RecordKind>,
     records: BTreeMap<u64, crate::model::records::Record>,
@@ -410,6 +411,16 @@ pub fn on_page(op: &Op) -> bool {
     }
 }
 
+/// Whether no holder of a device or cable on a page `op` does not name can be bound to another one by it: an op on a page,
+/// the id of a device (one with a tag shown elsewhere has its id already), a field no holder and no name is in.
+fn keeps_other_pages(op: &Op) -> bool {
+    match op {
+        Op::Typed(TypedOp::DeviceId { .. }) => true,
+        Op::Typed(TypedOp::SetField { after, .. }) => !matches!(after.name(), "names" | "cables" | "devices" | "parts") && !Project::REF_FIELDS.contains(&after.name()),
+        op => on_page(op),
+    }
+}
+
 impl Project {
     /// Binds the symbols whose text the ops `ops` of a step set and that show a tag they gave another id
     /// to the device it names now ([`renamed`]): one walk over the symbols, however many devices the step renamed.
@@ -423,10 +434,30 @@ impl Project {
     /// where an op reached beyond the pages, settled: whole fields that came back one by one agree on
     /// the texts of the devices only now.
     pub fn apply_step(&mut self, ops: &[Op]) -> Result<(), EngineError> {
+        self.apply_step_as(ops, None)
+    }
+
+    /// [`Project::apply_step`] of the ops that make this project `working`: they differ on the pages `pages` only and in what
+    /// follows from them. The pages are shared with it, with what their holders are bound to, and only the holders beside
+    /// the pages are bound again.
+    pub(crate) fn apply_step_to(&mut self, ops: &[Op], working: &Project, pages: &[u64]) -> Result<(), EngineError> {
+        self.apply_step_as(ops, Some((working, pages)))
+    }
+
+    fn apply_step_as(&mut self, ops: &[Op], to: Option<(&Project, &[u64])>) -> Result<(), EngineError> {
         let failed = ops.iter().enumerate().find_map(|(i, op)| op.apply(self).err().map(|e| (i, e)));
         let back: Vec<Op> = failed.as_ref().map_or_else(Vec::new, |(i, _)| ops[..*i].iter().rev().map(Op::inverse).collect());
         back.iter().for_each(|o| _ = o.apply(self));
         let done = if failed.is_some() { &back[..] } else { ops };
+        if let Some((working, pages)) = to.filter(|_| failed.is_none() && ops.iter().all(keeps_other_pages)) {
+            self.pages.adopt(&working.pages, pages);
+            if ops.iter().any(|op| matches!(op, Op::Typed(TypedOp::DeviceId { .. }))) {
+                self.bind_devices_beside_pages();
+            }
+            // Ops of the pages alone bind nothing beyond them, so a project never synced stays as it is.
+            debug_assert!(ops.iter().all(on_page) || self.clone().bound_ids() == { let mut whole = self.clone(); whole.settle_device_refs(); whole.bound_ids() }, "a step left holders bound to other devices");
+            return Ok(());
+        }
         self.bind_step(done);
         if !done.iter().all(on_page) {
             self.settle_device_refs();

@@ -191,6 +191,12 @@ comprobación notifica las líneas de cables desconocidos; la
 comprobación *Puntos de definición sin línea* (`orphan_definition_point`) notifica los
 puntos situados junto a los hilos.
 
+Arrastrar la herramienta *Punto de definición de conexión* a través de varios hilos coloca un
+punto en cada uno. Los puntos quedan seleccionados: el color, la sección, la clase de conexión y la
+descripción escritos en las propiedades van a todos, y *Alinear* y *Distribuir* deslizan los puntos
+por sus hilos. Los comandos `place_definition_points` (una línea de dos `points`) y
+`update_definition_points` (`ids` y los valores) hacen lo mismo.
+
 ## Símbolos de conexión: piezas en T, esquinas, cruces y puentes
 
 Tres dispositivos en un mismo potencial se pueden cablear como A–B y A–C o como A–B y
@@ -270,11 +276,17 @@ punto, conservan entonces su encaminamiento, y giran con el dibujo. Cada símbol
 lista de vínculos entre sus brazos; donde un hilo llega a otro símbolo, ese símbolo
 transmite los dispositivos de los brazos vinculados con aquel por el que entra el hilo.
 
+Un **punto de corte** (*Insertar › Conexiones › Punto de corte*) mantiene separados dos puntos de conexión
+enfrentados: las conexiones automáticas no lo atraviesan. Colocado sobre un hilo, elimina la conexión hasta el siguiente
+punto de conexión o derivación a ambos lados. Se dibuja como una pequeña cruz solo en la pantalla, no en impresiones ni
+exportaciones, y no une hilos; la comprobación notifica el que atraviesa un hilo. Sin el punto de corte, *Autoconexión*
+vuelve a dibujar la conexión. Los puntos de corte de macros y exportaciones de proyecto de EPLAN también se colocan.
+
 Comandos: `add_t_junction` (la dirección se toma de los hilos que hay allí cuando no se
 indica), `add_corner` (los brazos, de los hilos que hay allí, p. ej. `down left`),
 `add_crossing` (`line` vertical u horizontal, `variant` 1 o 2), `add_bridge`
 (`direction` por la que llega la conexión), todos con `autoconnect` para dibujar los
-hilos hacia los puntos de conexión enfrentados, `update_connection_symbol`,
+hilos hacia los puntos de conexión enfrentados, `add_break_point`, `update_connection_symbol`,
 `list_connection_symbols` (tipo, encaminamiento, vínculos y los hilos de cada uno).
 `autoconnect` admite también los identificadores de símbolos de conexión.
 
