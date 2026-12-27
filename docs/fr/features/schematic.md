@@ -255,6 +255,15 @@ l'emplacement marqué, la page 3 de `=F1+MC` est `=F1/3` dans les renvois, les r
 Tant que deux pages auraient alors un même nom complet, le changement est refusé et les nomme, dix au plus.
 Commande : `set_structure_aspects --describing`.
 
+**Les aspects qui nomment un appareil.** *Repères des appareils* dans la gestion de la structure indique, pour les
+appareils généraux, les borniers, les câbles et les boîtes d'appareil, ce que fait chaque aspect : un aspect
+*Identifiant* fait partie du repère, un aspect *Descriptif* n'en fait pas partie et est celui de la place de
+l'appareil, un aspect *Non disponible* manque aux appareils. Si l'emplacement décrit les borniers, `=F1+MC-X1`
+devient `=F1-X1` et les nouveaux borniers sont nommés de même ; leur propriété Emplacement dit toujours `MC`. Les
+appareils sont renommés en une étape. Tant que deux d'entre eux auraient alors un même repère, ou qu'une page
+validée changerait, c'est refusé. Le contrôle *Aspects des repères des appareils* trouve les repères arrivés
+autrement. Commande : `set_device_scheme`.
+
 **Plusieurs identificateurs à la fois.** *Modifier plusieurs identificateurs* dans la gestion de la structure
 remplace un texte dans les identificateurs et leurs descriptions, met les identificateurs en majuscules ou
 définit les lignes copiées d'un tableur (identificateur, description). Il montre d'abord ce qui change ; un
