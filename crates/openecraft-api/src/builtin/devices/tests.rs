@@ -1178,3 +1178,14 @@ fn a_moved_function_adopts_its_tag_again_by_every_command_that_moves_it() {
     assert_eq!(of(&adopted), ("-X2".into(), true));
     refused(&p, &prj, "adopt_device_tag", json!({ "id": prj.pages[0].symbols[0].id }));
 }
+
+#[test]
+fn a_part_is_saved_in_the_project() {
+    let mut s = demo_session();
+    let made = run(&mut s, "save_project_part", json!({ "part": { "number": "OWN.1", "description": "First" } })).unwrap();
+    assert_eq!(made, json!({ "saved": "OWN.1", "replaced": false }));
+    assert_eq!(run(&mut s, "save_project_part", json!({ "part": { "number": " OWN.1 ", "description": "Second" } })).unwrap()["replaced"], true);
+    let own: Vec<_> = s.project().unwrap().parts.iter().filter(|p| p.number == "OWN.1").map(|p| p.description.clone()).collect();
+    assert_eq!(own, ["Second"]);
+    assert!(run(&mut s, "save_project_part", json!({ "part": { "number": " " } })).is_err());
+}

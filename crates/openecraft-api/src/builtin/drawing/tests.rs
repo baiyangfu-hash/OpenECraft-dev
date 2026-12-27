@@ -3797,3 +3797,26 @@ fn definition_points_take_wire_type_part_and_length() {
     assert_eq!(values(&mut s), (json!("H07V-K"), json!(""), json!(0.0)));
     assert!(run(&mut s, "update_connections", json!({ "wires": [wire], "length": -1 })).is_err());
 }
+
+#[test]
+fn new_wires_take_a_colour() {
+    let mut s = new_session();
+    run(&mut s, "add_wire", json!({ "page": "1", "points": [[40, 40], [80, 40]], "color": "BU" })).unwrap();
+    run(&mut s, "add_wire", json!({ "page": "1", "points": [[40, 60], [80, 60]] })).unwrap();
+    let colors: Vec<_> = s.project().unwrap().pages[0].wires.iter().map(|w| w.color.clone()).collect();
+    assert_eq!(colors, ["BU", ""]);
+}
+
+#[test]
+fn own_symbols_are_renamed_and_deleted_while_not_placed() {
+    let mut s = new_session();
+    run(&mut s, "merge_symbol_definitions", json!({ "definitions": { "items": [{ "key": "user:a", "name": "Pump", "pins": [{ "label": "1" }] }] } })).unwrap();
+    run(&mut s, "rename_symbol_definition", json!({ "symbol": "user:a", "name": "Pump 2" })).unwrap();
+    assert_eq!(s.project().unwrap().symbols[0].name, "Pump 2");
+    let placed = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "user:a", "x": 100, "y": 100 })).unwrap();
+    assert!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).is_err());
+    run(&mut s, "delete_items", json!({ "page": "1", "ids": [placed["id"]] })).unwrap();
+    run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).unwrap();
+    assert!(s.project().unwrap().symbols.is_empty());
+    assert!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "coil" })).is_err(), "a built-in symbol stays");
+}
