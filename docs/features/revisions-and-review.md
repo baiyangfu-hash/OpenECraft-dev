@@ -88,6 +88,10 @@ A project can keep comparison schemes of its own, as library items that a standa
 and the properties compared, or removes a scheme; `list_comparison_schemes` lists those that can
 be named in `scheme`.
 
+In the Compare window *Pair objects by* chooses between the id and a comparison scheme. By a scheme the window
+also says how many objects of each kind it paired and lists those whose key is not unique. Nothing can be taken over
+then, since taking over goes by the ids. The scheme is read from the open project.
+
 ## Review: comments and redlining
 
 Comments on a page position with status (open, in

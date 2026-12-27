@@ -94,6 +94,10 @@ puede contener una norma: `set_comparison_scheme` fija para cada tipo de objeto 
 emparejamiento (formatos, probados en orden) y las propiedades comparadas, o elimina un esquema;
 `list_comparison_schemes` lista los que puede nombrar `scheme`.
 
+En la ventana de comparación, *Emparejar objetos por* elige entre el ID y un esquema de comparación. Con un esquema,
+la ventana indica también cuántos objetos de cada tipo se emparejaron y lista aquellos cuya clave no es única. Entonces
+no se puede adoptar nada, porque eso va por los ID. El esquema se lee del proyecto abierto.
+
 ## Revisión: comentarios y marcado en rojo
 
 Comentarios en una posición de la página con estado (abierto, en

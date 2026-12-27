@@ -98,6 +98,10 @@ enthalten kann: `set_comparison_scheme` legt je Objektart die Zuordnungsschlüss
 Reihe nach versucht) und die verglichenen Eigenschaften fest oder entfernt ein Schema;
 `list_comparison_schemes` listet die, die `scheme` nennen kann.
 
+Im Vergleich wählt *Objekte zuordnen nach* zwischen der ID und einem Vergleichsschema. Mit einem Schema sagt das
+Fenster auch, wie viele Objekte jeder Art zugeordnet sind, und listet die, deren Schlüssel nicht eindeutig ist.
+Übernehmen lässt sich dann nichts, denn das geht nach den IDs. Das Schema kommt aus dem geöffneten Projekt.
+
 ## Kommentierung: Kommentare und Redlining
 
 Kommentare an einer Seitenposition mit Status (offen, in

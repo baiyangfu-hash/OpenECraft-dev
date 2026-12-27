@@ -99,6 +99,10 @@ norme peut contenir aussi : `set_comparison_scheme` fixe pour chaque type d'obje
 d'association (des formats, essayés dans l'ordre) et les propriétés comparées, ou supprime un
 schéma ; `list_comparison_schemes` liste ceux que `scheme` peut nommer.
 
+Dans la fenêtre de comparaison, *Associer les objets par* choisit entre l'ID et un schéma de comparaison. Avec un
+schéma, la fenêtre indique aussi combien d'objets de chaque type sont associés et liste ceux dont la clé n'est pas
+unique. Rien ne peut alors être repris, car la reprise se fait par les ID. Le schéma vient du projet ouvert.
+
 ## Revue : commentaires et annotations redline
 
 Des commentaires à une position de page avec état (ouvert, en
