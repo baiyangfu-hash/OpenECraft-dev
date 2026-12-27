@@ -449,6 +449,7 @@ Name of the copy	Назва копії
 Name of the plot, e.g. the cadastral parcel	Назва ділянки, напр. кадастрова ділянка
 Name of the point, e.g. a survey point	Назва точки, напр. геодезичний пункт
 Name of the template	Назва шаблону
+Name of the title block	Назва основного напису
 Net	Мережа
 Never	Ніколи
 New group	Нова група
@@ -533,6 +534,7 @@ Not passed	Не пройдено
 Not rated	Не оцінено
 Not signed	Не підписано
 Not tested	Не перевірено
+Not verified	Не підтверджено
 Note	Примітка
 Notes	Примітки
 Number	Номер
@@ -573,6 +575,7 @@ PLC address {} used on several cards: {}	Адресу ПЛК {} використ
 PLC address {} used {} times on card {}	Адресу ПЛК {} використано {} разів на платі {}
 PLC card	Плата ПЛК
 PLC channels	Канали ПЛК
+PLC modules of the station	Модулі ПЛК станції
 PV array	Фотоелектричне поле
 PVC (70 °C)	ПВХ (70 °C)
 Packaging quantity	Кількість в упаковці
@@ -765,6 +768,7 @@ Saved catalog {}	Каталог {} збережено
 Saved user {}	Користувача {} збережено
 Saved {}	Збережено {}
 Scale	Масштаб
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Масштаб креслення: 20 для креслення 1:20, основний напис якого накреслено у 20 разів більшим (типово: 1)
 Scenarios	Сценарії
 Schematic	Схема
 Screw	Гвинт
