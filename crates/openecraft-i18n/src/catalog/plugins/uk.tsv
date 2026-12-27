@@ -236,7 +236,6 @@ Creates or changes a formula of the template: a value worked out from the parame
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	Створює або змінює рух симуляції: те, що переміщує схема (циліндр, каретку, деталь на конвеєрі, рівень), пристрої, які його рухають, і кінцеві вимикачі, задіяні на частині шляху; рух із позначенням циліндра замінює створений для нього
 Creates or changes a parameter of the template: a value asked for when a project is started from it, filling {NAME} in the texts of the project	Створює або змінює параметр шаблону: значення, що запитується під час створення проєкту із шаблону та заповнює {NAME} у текстах проєкту
 Creates or changes a plot frame of the project (built-in frames are copied under a new name)	Створює або змінює рамку аркуша проєкту (вбудовані рамки копіюються під новою назвою)
-Creates or changes a potential definition; its wires take the colour and cross-section unless set on the wire	Створює або змінює визначення потенціалу; його проводи беруть колір і переріз, якщо їх не задано на проводі
 Creates or changes a report block (report pages generated together, e.g. one terminal diagram per strip)	Створює або змінює блок звітів (сторінки звітів, що генеруються разом, напр. одна схема клем на колодку)
 Creates or changes a simulation scenario: steps that operate devices, let time pass and say what is expected; the project check plays the scenarios and reports what they did not expect	Створює або змінює сценарій симуляції: кроки, які приводять пристрої в дію, вичікують час і задають, що очікується; перевірка проєкту відтворює сценарії та повідомляє про те, що не відповідає очікуванням
 Creates or changes a title block of the project (built-in ones are copied under a new name)	Створює або змінює основний напис проєкту (вбудовані копіюються під новою назвою)
@@ -747,7 +746,6 @@ Manufacturer to prefer	Бажаний виробник
 Manufacturing package (CNC programs, JSON)	Виробничий пакет (програми ЧПК, JSON)
 Markers, comma separated: device, terminal, wire, cable (empty: all)	Маркери через кому: device, terminal, wire, cable (порожньо: усі)
 Marks a panel item as mounted or as a problem, or as open again	Позначає елемент компонування як встановлений, як проблемний або знову як відкритий
-Marks a routed wire as wired or as a problem, or as open again; the wire is given by its two ends	Позначає прокладений провід як змонтований, як проблему або знову як відкритий; провід задається двома кінцями
 Material: galvanised_steel, stainless_steel, copper, copper_bonded_steel or aluminium	Матеріал: galvanised_steel, stainless_steel, copper, copper_bonded_steel або aluminium
 Maximum fill of a carrier in percent	Максимальне заповнення кабельної конструкції у відсотках
 Maximum operating pressure in bar	Максимальний робочий тиск у bar
@@ -961,7 +959,6 @@ Only this block	Лише цей блок
 Only this part number	Лише цей номер виробу
 Only those of this page	Лише з цієї сторінки
 Only wire, cable or tube	Лише wire, cable або tube
-Only wires with this state: open, wired, changed or problem	Лише проводи з цим станом: open, wired, changed або problem
 Opaque background in the paper colour	Непрозорий фон кольору паперу
 Openings: auto (punch of the size, else contour) or contour	Вирізи: auto (пуансон відповідного розміру, інакше контур) або contour
 Operating pressure in bar (0 = hose ratings are not checked)	Робочий тиск у bar (0 = номінальний тиск шлангів не перевіряється)
@@ -1279,7 +1276,6 @@ Sets the standard form of a report, which its pages and blocks without a scheme 
 Sets the standards of the project in their order; General always comes last and may only be named there	Задає стандарти проєкту в їх порядку; General завжди останній і може бути вказаний лише там
 Sets the title block of all pages that do not choose one, or of the pages of one type	Задає основний напис усіх сторінок, які не вибирають власний, або сторінок одного типу
 Sets the translation of a line of the project texts (empty removes it)	Задає переклад рядка текстів проєкту (порожнє значення вилучає його)
-Sets the wire colour and cross-section of nets without a defined potential (empty = none)	Задає колір проводу й переріз для мереж без визначеного потенціалу (порожньо = немає)
 Sets what stands between the section and the page number in page names (C.1, C1, C-1); the names of the pages follow	Визначає, що стоїть в іменах сторінок між розділом і номером сторінки (C.1, C1, C-1); імена сторінок змінюються разом із цим
 Sets what the lighting calculation knows of a room: its use or a required illuminance, the working plane, the reflectances of ceiling, walls and floor and the maintenance factor	Задає, що розрахунок освітлення знає про приміщення: його призначення або потрібну освітленість, робочу площину, коефіцієнти відбиття стелі, стін і підлоги та коефіцієнт обслуговування
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Задає, чи отримує кабель, що виходить із шафи й не знаходить вільного вводу, ввід свого розміру: у даху для пристрою в приміщенні, у днищі для поля або шафи, що висить на стіні (типово увімкнено)
@@ -1754,7 +1750,6 @@ too long	задовга
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (за замовчуванням), ladder, trunking, conduit, drag_chain, buried або free
 true: turn both texts along the conductor of a vertical point (needs side auto, drops texts placed by hand); false: horizontal again	true: повернути обидва тексти вздовж провідника вертикальної точки (потрібна сторона auto, прибирає вручну розміщені тексти); false: знову горизонтально
 valve_terminal, service_unit, manifold, power_unit or other	valve_terminal, service_unit, manifold, power_unit або other
-wired, problem or open	wired, problem або open
 x of the foot of the rod in the floor plan of the building, mm	x основи стрижня на плані будівлі, мм
 z of the foot of the rod in the floor plan of the building, mm	z основи стрижня на плані будівлі, мм
 {} and {} are both ends of one function: the wire would short-circuit it	{} і {} — обидва кінці однієї функції: провід замкнув би її накоротко

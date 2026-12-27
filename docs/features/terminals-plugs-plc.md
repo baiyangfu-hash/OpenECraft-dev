@@ -4,7 +4,7 @@ Terminal strips with multi-level terminals and accessories, plugs, PLC cards wit
 
 A new terminal joins the strip of the terminal placed or selected last with the next number; without one it starts a new strip with number 1 at the next free tag (`-X2` when `-X1` exists), named by the device tag format of the project.
 
-With a **search direction** (Left, Right, Up or Down) a new terminal instead joins the strip of the nearest terminal in that direction from where it is placed, and a contact or other function without a tag of its own takes the tag of the nearest device with its letter; where none lies that way it starts a new strip or device, and while it hangs on the cursor it shows the tag it will take or `-X?`. The project sets it with the setting *Search direction of strip and tag adoption* (`set_setting search_direction Left`, also at the company, workstation or user level), a page overrides it with the property of the same name (`set_properties` with `page.search_direction`; empty: as the project). Without one, terminals and contacts join the strip or device placed last as before.
+With a **search direction** (Left, Right, Up or Down) a new terminal instead joins the strip of the nearest terminal in that direction from where it is placed, and a contact or other function without a tag of its own takes the tag of the nearest device with its letter; where none lies that way it starts a new strip or device, and while it hangs on the cursor it shows the tag it will take or `-X?`. The project sets it with the setting *Search direction of strip and tag adoption* (`set_setting search_direction Left`, also at the company, workstation or user level), a page overrides it with the property of the same name (`set_properties` with `page.search_direction`; empty: as the project). Without one, terminals and contacts join the strip or device placed last as before. An adopted tag is derived again when the function is moved: dropped in the row of another strip a terminal joins that one, with the next free number where its own is taken. A typed tag is its own and stays; *Adopt tag* in the properties (`adopt_device_tag`) goes back to the adopted one. Terminals of multi-level blocks keep their strip. In a device box a function adopts only from the functions in the same box, else the tag of the box. The property *Search direction of tag adoption* (`function.tag_search_direction`) lets one function look across the direction of its page (*Alternative*: up instead of left, down instead of right) or take its tag *Only from boxes*. Shift held at the end of a move (*Keyboard shortcuts…*; `keep_tags` of `move_items`) leaves the tags as they are. The check *Adopted tags* (`tag_adoption`) names functions that find no neighbour, and those whose neighbour has another tag now.
 
 ## Terminal strip editor
 
@@ -72,8 +72,8 @@ level, no part); plug-in and saddle jumpers must stay on one level. **No wires w
 a busbar or on the mounting rail are connected already, so a line drawn between two of them is
 listed in the connection list as that jumper and not wired, cut or marked, and a chain of devices
 takes no second wire to them; a cable core stays a core. A wire between two terminals of one strip (a wire jumper, or a line without a jumper) is wired: it is in the wiring checklist with its length, as a link of the strip that is not laid through the ducts. Commands:
-`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
-`move_terminal`, `renumber_strip`, `renumber_jumpers`.
+`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Terminal diagram: wiring, busbars, colours.** Beside every device of its potential the
 terminal diagram names the devices wired directly to each side with cable and core
@@ -107,6 +107,14 @@ than one wire ends at one clamp of a terminal whose part tells nothing about its
 symbol *Terminal with four connection points* has two clamps on each side: one wire at
 each, the terminal diagram names both wires of a side.
 
+**Numbering by rule** (strip window and plug window, *Number by rule…*; `number_terminals`, `number_plug_pins`): start value, step, prefix and suffix, the sequence (in the order shown, page by page, level by level, by external cables and their cores) and what becomes of designations with letters: they stay, keep their letters with a new number, or give way to the number. One number per block turns the levels `3`, `4+`, `5-` into `1`, `1+`, `1-`. N and PE terminals can stay, with or without a number left out for them. Only marked rows, or only designations with a `?` in place of a number, can be numbered; the numbers of all others are left out. The window lists every change before it is made. Jumpers and blocks stay on their terminals, everything keeps its place unless sorting is chosen, and the pins of a coupled counterpart plug follow, so that they still mate.
+
+**Moving and sorting** (strip window and plug window): the arrows of a marked row move all marked rows one place, with the gaps between them; *Marked rows to the start* and *Marked rows to the end* put them together (`move_terminals`, `move_plug_pins`). *Sort* orders the strip or plug once by designation, by number, alphanumerically, page by page, by the external cables and their cores or by jumpers, so that the terminals of a jumper stand side by side (`sort_strip`, `sort_plug_pins`). The levels of a block stay together, a move is one undo step, and nothing is renumbered.
+
+**Joining and splitting levels** (strip window, *Levels* for the marked rows): marked terminals become the levels of one block, or of blocks of two, three or four levels; eight terminals in threes give two three-level terminals and two single ones. The first terminal is at the bottom, or on the top level with *First terminal on the top level*. A block joins with all its levels, *Split into single terminals* puts them side by side again; designations and jumpers stay. Levels that share a designation are numbered before they are split. Commands: `join_terminals`, `split_terminals`.
+
+**Jumpers from the drawing** (strip window, *Lines drawn between terminals*): a line drawn between two terminals of one strip that stand side by side on one level and have the same part becomes a saddle jumper, a plug-in jumper or a busbar with *Make jumpers of the lines* (`jumpers_from_drawing`). The window names every line that stays a wire and why: other terminals or an end plate between the two, different levels, different parts, or a terminal that does not take this kind of jumper. The lines stay in the drawing and are then listed as that jumper.
+
 **PLC address behind a terminal or pin**: the terminal diagram and the plug diagram have the column *PLC address* with the addresses of the PLC points a terminal or pin leads to, also through further terminals, jumpers and plugs. The table form shows it when the report form names it; report definitions over terminals and plug pins have it as `plc_address`. Supply potentials name no address.
 
 **Findings of a strip**: the terminal strip window lists what the project check found about the terminals of the strip, jumpers and levels that do not fit among them; a click leads to the terminal. While the findings are of an earlier state the window says so, and *Check this strip* brings those of this strip up to date. On the command line and MCP: `check` with `device` and the tag of the strip.
@@ -138,7 +146,7 @@ potential passes through, the two sides are separate connections (wire numbers,
 cables). A plug can be coupled to a counterpart plug with another tag (`couple_plugs`, `uncouple_plugs`; `get_plug` names the
 counterpart): their pins of the same designation mate in the same way, and the check reports a counterpart that is no
 plug, is gone or is not coupled back. Pins are numbered per plug when placed; the plug window and the *plug
-diagram* report list the pins in plug order (`move_plug_pin`, `sort_plug_pins`; a new pin takes its place by designation) with the socket side, the pin side and
+diagram* report list the pins in plug order (`move_plug_pin`, `move_plug_pins`, `number_plug_pins`, `sort_plug_pins`; a new pin takes its place by designation) with the socket side, the pin side and
 the potential; parts with `Plug pin` functions give the pin count (unused pins are
 listed as spare). The check reports pins placed twice and more pins than the plug
 parts have; the KBL export names the housing part of plug connectors with all
@@ -192,6 +200,8 @@ one, spares and unused pins are dragged into the page. The button beside *Termin
 strips* (or **New terminal strip…** in Devices › Terminals and in the strip list of the
 terminal strip window) makes a strip without terminals; **Add a spare terminal** in the
 menu of a strip adds one at its end, ready to be dragged into the page.
+
+**Terminals by a pattern** (**Generate terminals…** in the menu of a strip in the navigator and in the terminal strip window; `generate_terminals`): the designations of the first terminal, separated by commas and with the bottom level first, and how many terminals. The first number of every designation counts up: 1, 1+, 1-, 1PE for five terminals gives 20 designations on five terminals with four levels. A range at the end says the same in one line (`1,1+,1-,1PE,2-5PE`, or `1-10` for ten terminals). With *Every designation is a terminal of its own* they stand side by side. A designation with PE is a protective earth terminal. The dialog lists what is made, and a designation the strip already has is refused. The terminals are on their strip at once, on the rail, in the bill of materials and as spare ones in the terminal diagram, but on no page yet. The navigator lists each as *not placed*: dragged into a page or placed with `place_unplaced_function` it stays the same terminal on its block, and **Delete terminal** in its menu removes it. Jumpers and levels are set once a terminal is placed.
 
 ## PLC navigator
 

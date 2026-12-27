@@ -353,6 +353,7 @@ pub struct App {
     languages_ui: languages_ui::LanguagesUi,
     tables_ui: tables_ui::TablesUi,
     bill_ui: openecraft_panes::app::bill_ui::BillUi,
+    object_table: openecraft_panes::app::object_table_ui::ObjectTableUi,
     view_filter: Option<openecraft_panes::app::view_filter_ui::ViewFilter>,
     programs_ui: openecraft_panes::app::programs_ui::ProgramsUi,
     config_ui: config_ui::ConfigUi,
@@ -509,6 +510,7 @@ impl App {
             match d {
                 Deferred::Cmd(cmd) => self.run(ctx, cmd),
                 Deferred::Focus(tag, three_d) => self.focus_device(&tag, three_d),
+                Deferred::FocusItem(enclosure, id, three_d) => self.show_layout_item(enclosure, id, three_d),
                 Deferred::Goto(page, id) => self.goto(page, id),
                 Deferred::GotoPage(page, id, opened) => self.show_page(page, id, opened),
                 Deferred::SecondPage(place, page) => {
@@ -843,6 +845,7 @@ impl App {
             languages_ui: Default::default(),
             tables_ui: Default::default(),
             bill_ui: Default::default(),
+            object_table: Default::default(),
             view_filter: None,
             programs_ui: openecraft_panes::app::programs_ui::ProgramsUi::new(programs),
             config_ui: Default::default(),
@@ -1588,6 +1591,7 @@ impl App {
         self.review_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
+        self.object_table.clear();
         self.find_ui.clear_results();
         self.editor.cancel();
     }
@@ -2040,6 +2044,15 @@ impl App {
         }
     }
 
+    /// Shows the item `id` of an enclosure in the panel layout, `three_d`: in the 3D view.
+    pub(super) fn show_layout_item(&mut self, enclosure: usize, id: u64, three_d: bool) {
+        if self.in_dock {
+            self.deferred.push(Deferred::FocusItem(enclosure, id, three_d));
+        } else if self.panel_ui.show_item(&self.session.prj, enclosure, id, three_d) {
+            self.bring_layout_view();
+        }
+    }
+
     /// Switches the workspace: its own arrangement of the panes comes back.
     pub(super) fn set_workspace(&mut self, w: Workspace) {
         // While the panes are drawn the tree of the workspace is not in `dock`.
@@ -2278,13 +2291,13 @@ impl App {
 
 impl eframe::App for App {
     /// Tab picks the next routing of the connection symbol tool, or the next variant of the
-    /// macro being placed, while no widget has the keyboard focus, instead of moving the
-    /// focus to the first widget.
+    /// symbol or macro being placed, while no widget has the keyboard focus, instead of moving
+    /// the focus to the first widget.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let macro_placed = self.editor.tool == crate::editor::Tool::Insert && self.editor.insert_macro.is_some();
-        if (macro_placed || matches!(self.editor.tool, crate::editor::Tool::Junction(_))) && ctx.memory(|m| m.focused().is_none()) {
+        if ctx.memory(|m| m.focused().is_none()) && (macro_placed || self.editor.has_next_routing(&self.session.prj)) {
             for _ in 0..self.editor.shortcuts.take_tab(raw_input, crate::shortcuts::Action::NextRouting) {
-                self.editor.next_routing();
+                self.editor.next_routing(&self.session.prj);
                 self.editor.next_variant(&self.session.prj, self.session.page);
             }
         }

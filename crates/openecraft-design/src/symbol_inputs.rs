@@ -11,7 +11,9 @@ use crate::model::{Project, SymbolInst};
 use crate::netlist::{pin_designation, Netlist, PinRef};
 use crate::symbols::Prim;
 use crate::symlib::inputs::{self, Values};
-use crate::symlib::{library_symbol, scale_of, SymbolInput, UserSymbol, PREFIX};
+pub use crate::symlib::inputs::{condition, set_condition};
+use crate::symlib::variants;
+use crate::symlib::{library_symbol, scale_of, SymbolInput, UserPin, UserSymbol, PREFIX};
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::{BTreeMap, HashSet};
 
@@ -43,7 +45,7 @@ pub fn set_symbol_inputs(prj: &mut Project, page: usize, id: u64, set: &BTreeMap
     }
     keeps_points(s, u, &values)?;
     let u = u.clone();
-    redraw(prj, vec![(page, id, key)], &u, u.clone()).map(|_| ())
+    redraw(prj, vec![(page, id, key)], &u, u.clone(), None).map(|_| ())
 }
 
 /// Draws the placed symbol `id` of page `page` as `key`, a key of the same library symbol: with its
@@ -56,12 +58,15 @@ pub(crate) fn redraw_as(prj: &mut Project, page: usize, id: u64, key: &str) -> R
     let values = inputs::checked(&u.inputs, &inputs::values_of(key))?;
     keeps_points(s, u, &values)?;
     let u = u.clone();
-    redraw(prj, vec![(page, id, inputs::with_values(key, &values))], &u, u.clone())
+    redraw(prj, vec![(page, id, inputs::with_values(key, &values))], &u, u.clone(), None)
 }
 
 /// Refuses values that change the connection points of a further placement.
 fn keeps_points(s: &SymbolInst, u: &UserSymbol, values: &Values) -> Result<(), String> {
-    if s.is_placement() && inputs::resolve(u, &inputs::values_of(&s.sym)).1 != inputs::resolve(u, values).1 {
+    let (was, is) = (inputs::resolve(u, &inputs::values_of(&s.sym)).1, inputs::resolve(u, values).1);
+    // Another variant has them at other places, each the same one of the function.
+    let same = was.len() == is.len() && matched(u, &was, u, &is, None).iter().enumerate().all(|(i, from)| *from == Some(i));
+    if s.is_placement() && !same {
         return Err(tr_fmt!("{}: a further placement has the connection points of its function; these values would change them", s.tag));
     }
     Ok(())
@@ -128,7 +133,7 @@ pub fn define_symbol_inputs(prj: &mut Project, key: &str, change: &Definition) -
         inputs::with_values(sym, &values)
     };
     let placed = prj.pages.iter().enumerate().flat_map(|(page, pg)| pg.symbols.iter().filter(|s| s.library_key() == key).map(move |s| (page, s.id, &s.sym))).map(|(page, id, sym)| (page, id, kept(sym))).collect();
-    redraw(prj, placed, &old, new)?;
+    redraw(prj, placed, &old, new, None)?;
     // Those of inactive options too, which nothing is connected to: a value under the old name would be lost.
     prj.each_symbol_mut(&mut |s| {
         if s.library_key() == key {
@@ -138,26 +143,54 @@ pub fn define_symbol_inputs(prj: &mut Project, key: &str, change: &Definition) -
     Ok(())
 }
 
-/// Gives a graphic the condition `when`; none when it is empty.
-pub fn set_condition(prim: &mut Prim, when: &str) {
-    let draw = prim.plain().clone();
-    *prim = match when.trim() {
-        "" => draw,
-        when => Prim::When { when: when.to_string(), draw: Box::new(draw) },
-    };
+/// Makes a variant of the user symbol `key` from another of its variants ([`variants::make`]) and gives its
+/// letter. What is placed keeps its drawing and its wires.
+pub fn make_symbol_variant(prj: &mut Project, key: &str, letter: Option<&str>, from: Option<&str>, rot: u8, mirror: bool) -> Result<String, String> {
+    change_variants(prj, key, |u| variants::make(u, letter, from, rot, mirror))
 }
 
-/// The condition of a graphic; empty for one that is always there. Nested conditions hold together.
-pub fn condition(prim: &Prim) -> String {
-    let (mut all, mut prim) = (Vec::new(), prim);
-    while let Prim::When { when, draw } = prim {
-        all.push(when.as_str());
-        prim = draw;
+/// Removes the variant `letter` of the user symbol `key`. The symbols placed with it are drawn with the
+/// default one, their wires follow; refused when that one lacks a connection point with a wire.
+pub fn remove_symbol_variant(prj: &mut Project, key: &str, letter: &str) -> Result<(), String> {
+    change_variants(prj, key, |u| variants::remove(u, letter).map(|origin| ((), origin)))
+}
+
+fn change_variants<T>(prj: &mut Project, key: &str, change: impl FnOnce(&mut UserSymbol) -> Result<(T, Vec<usize>), String>) -> Result<T, String> {
+    prj.refuse_shadowed("symbol", key)?;
+    let old = prj.symbols.iter().find(|u| u.key == key).ok_or_else(|| tr_fmt!("Unknown user symbol: {}", key))?.clone();
+    let mut new = old.clone();
+    let (told, origin) = change(&mut new)?;
+    let had = inputs::problems(&old);
+    if let Some(problem) = inputs::problems(&new).into_iter().find(|p| !had.contains(p)) {
+        return Err(problem);
     }
-    match all[..] {
-        [one] => one.to_string(),
-        _ => all.iter().map(|when| format!("({when})")).collect::<Vec<_>>().join(" and "),
+    let has: Vec<String> = variants::letters(&new).to_vec();
+    let kept = |sym: &str| {
+        let mut values = inputs::values_of(sym);
+        // A letter that was no variant before is left for the check to name.
+        values.retain(|name, value| name != variants::INPUT || has.contains(value) || !variants::letters(&old).contains(value));
+        inputs::with_values(sym, &values)
+    };
+    let mut placed = Vec::new();
+    for (page, pg) in prj.pages.iter().enumerate() {
+        for s in pg.symbols.iter().filter(|s| s.library_key() == key) {
+            let to = kept(&s.sym);
+            if s.is_placement() {
+                let (was, is) = (inputs::resolve(&old, &inputs::values_of(&s.sym)).1, inputs::resolve(&new, &inputs::values_of(&to)).1);
+                if was.len() != is.len() || matched(&old, &was, &new, &is, Some(&origin)).iter().enumerate().any(|(i, from)| *from != Some(i)) {
+                    return Err(tr_fmt!("{}: a further placement has the connection points of its function; these values would change them", s.tag));
+                }
+            }
+            placed.push((page, s.id, to));
+        }
     }
+    redraw(prj, placed, &old, new, Some(&origin))?;
+    prj.each_symbol_mut(&mut |s| {
+        if s.library_key() == key {
+            s.sym = kept(&s.sym);
+        }
+    });
+    Ok(told)
 }
 
 /// How a placed symbol changes: its key, and for each new connection point the old one it was.
@@ -171,17 +204,17 @@ struct Change {
     labels: Vec<String>,
 }
 
-/// Draws the placed symbols (page, id, new key) of the library symbol `old` with `new`, which has
-/// its connection points at the same places of its list. Nothing changes when one is refused. Returns
+/// Draws the placed symbols (page, id, new key) of the library symbol `old` with `new`, whose
+/// connection points are those of `old` at the places `origin` (none: the same places). Nothing changes when one is refused. Returns
 /// the numbers and designations of the connection points that went.
-fn redraw(prj: &mut Project, placed: Vec<(usize, u64, String)>, old: &UserSymbol, new: UserSymbol) -> Result<Vec<(u32, String)>, String> {
+fn redraw(prj: &mut Project, placed: Vec<(usize, u64, String)>, old: &UserSymbol, new: UserSymbol, origin: Option<&[usize]>) -> Result<Vec<(u32, String)>, String> {
     let mut changes = Vec::new();
     let mut lost = Vec::new();
     for (page, id, key) in placed {
         let Some((sym, s)) = prj.pages[page].symbols.iter().enumerate().find(|(_, s)| s.id == id) else { continue };
         let (had, was) = inputs::resolve(old, &inputs::values_of(&s.sym));
         let (has, is) = inputs::resolve(&new, &inputs::values_of(&key));
-        let map = matched(old, &was, &new, &is);
+        let map = matched(old, &was, &new, &is, origin);
         lost.extend((0..was.len()).filter(|i| !map.contains(&Some(*i))).map(|pin| PinRef { page, sym, pin }));
         let at = |u: &UserSymbol, factor: f32| u.pins.iter().map(|x| s.pos + (x.pos * factor).transform(s.rot, s.mirror)).collect::<Vec<P>>();
         changes.push(Change { page, id, map, old: at(&had, scale_of(&s.sym).1), new: at(&has, scale_of(&key).1), labels: has.pins.iter().map(|x| x.label.clone()).collect(), key });
@@ -208,14 +241,19 @@ fn redraw(prj: &mut Project, placed: Vec<(usize, u64, String)>, old: &UserSymbol
 }
 
 /// For each of the shown connection points `is` of `new` the place in `was` of the one of `old` it
-/// is: the same one of the symbol, else one with its designation that would go (a point exchanged
-/// for another by the condition of both).
-fn matched(old: &UserSymbol, was: &[usize], new: &UserSymbol, is: &[usize]) -> Vec<Option<usize>> {
-    let mut map: Vec<Option<usize>> = is.iter().map(|i| was.iter().position(|w| w == i)).collect();
+/// is: the same one of the symbol (`origin` as in [`redraw`]), else one with its designation that would
+/// go (a point exchanged for another by the condition of both). Points without a designation are
+/// matched in their order between two variants of the symbol only.
+fn matched(old: &UserSymbol, was: &[usize], new: &UserSymbol, is: &[usize], origin: Option<&[usize]>) -> Vec<Option<usize>> {
+    let from = |i: usize| origin.map_or(Some(i), |o| o.get(i).copied());
+    let mut map: Vec<Option<usize>> = is.iter().map(|i| was.iter().position(|w| Some(*w) == from(*i))).collect();
     for (at, i) in is.iter().enumerate() {
-        let label = &new.pins[*i].label;
-        if map[at].is_none() && !label.is_empty() {
-            map[at] = (0..was.len()).find(|w| !map.contains(&Some(*w)) && old.pins[was[*w]].label == *label);
+        let pin = &new.pins[*i];
+        // After the last removal the points of the variant left have no letter any more.
+        let ((base, letter), named) = (variants::split(&pin.when), !pin.label.is_empty());
+        let same = |other: &UserPin| named || matches!(variants::split(&other.when), (b, l) if b == base && l != letter);
+        if map[at].is_none() {
+            map[at] = (0..was.len()).find(|w| !map.contains(&Some(*w)) && old.pins[was[*w]].label == pin.label && same(&old.pins[was[*w]]));
         }
     }
     map

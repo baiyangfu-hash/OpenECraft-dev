@@ -46,6 +46,8 @@ pub enum Step {
     NewConnDef(usize, u64),
     /// The cable definition at page row and id takes the cable (a tag), and its crossed wires get cores of it.
     PickCable(usize, u64, String),
+    /// The cable (a tag) gets the cores typed.
+    Cores(String, String),
     /// The cores of the cable of the definition at page row and id are numbered after its wires and assigned.
     NumberCores(usize, u64),
     /// The crossed wires of the cable definition at page row and id get cores.
@@ -59,6 +61,8 @@ pub enum Step {
     InterruptionDirection(usize, Vec<(usize, u64)>, String),
     /// The interruption points of a name in the order given, or with `true` in schematic order again.
     InterruptionOrder(Vec<u64>, bool),
+    /// The interruption point with the id made the source of the star of its name, or no longer.
+    InterruptionStar(u64, bool),
     /// The placement scheme (ID or name) placed again at the symbol with the id.
     ApplyScheme(u64, String),
     /// The properties placed at the symbol with the id saved as a scheme of the name.
@@ -298,6 +302,13 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             })?;
             Ok(assignment(&session.prj, page, id))
         }
+        Step::Cores(cable, text) => {
+            edit_copy(session, "set_cable", |prj| {
+                let index = prj.cables.iter().position(|c| c.tag == cable).ok_or_else(|| tr_fmt!("No cable {}", cable))?;
+                cabledef::set_cores(prj, index, &text).map(|_| ())
+            })?;
+            Ok(Done::Nothing)
+        }
         Step::NumberCores(page, id) => {
             edit_copy(session, "number_cable_cores", |prj| {
                 let def = check(prj, page, id, |pg| pg.cable_defs.as_slice(), |c| c.id)?.clone();
@@ -335,6 +346,16 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
         }
         Step::InterruptionOrder(ids, schematic) => {
             run_named(session, plugins, "sort_interruption_points", json!({ "ids": ids, "schematic": schematic }))?;
+            Ok(Done::Nothing)
+        }
+        Step::InterruptionStar(id, star) => {
+            edit_copy(session, "set_interruption_star", |prj| {
+                if !prj.pages.iter().flat_map(|p| &p.symbols).any(|s| s.id == id) {
+                    return Err(EngineError::Missing(id).to_string());
+                }
+                openecraft_core::properties::put(prj, &openecraft_core::properties::Object::Function(id), references::STAR_PROPERTY, if star { "true" } else { "" });
+                Ok(())
+            })?;
             Ok(Done::Nothing)
         }
         Step::ApplyScheme(id, name) => {

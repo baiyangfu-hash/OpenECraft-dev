@@ -170,6 +170,12 @@ ihrer Gruppe* legt den Klemmenplan von `=A1+CAB1-X1` nach `=A1+CAB1`; ein Kennze
 Struktur bleibt bei der des Blocks. Der Befehl ist `set_report_block` mit `description`,
 `own_structure` und `numbering`.
 
+*Auswertungsschema* in den Eigenschaften einer Leiste, eines Steckers, eines Kabels oder eines anderen Betriebsmittels
+(`device.report_scheme`, `cable.report_scheme`) nennt ein eigenes Auswertungsschema: In einem Block mit Seiten je Gruppe
+nehmen die Seiten dieses Betriebsmittels es statt des Schemas des Blocks, mit seinen Spalten, Zeilen je Seite und seinem
+Titel. Beim Schema des Blocks bleibt es, wenn der Bericht kein Schema dieses Namens hat oder jenes die Zeilen nach einer
+anderen Spalte gruppiert.
+
 **Berichtstabelle auf einer Zeichnungsseite**: *Einfügen › Auswertungstabelle* platziert die Tabelle eines beliebigen
 Berichts auf einer Stromlaufplan-, Übersichts- oder anderen Zeichnungsseite. Sie folgt dem Projekt, nimmt ein
 Auswertungsschema und einen Gruppenfilter und lässt sich auf die Zeilen beschränken, die zu einem Objekt ihrer Seite

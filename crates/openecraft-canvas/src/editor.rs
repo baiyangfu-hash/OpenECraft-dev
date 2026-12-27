@@ -21,7 +21,7 @@ use egui::Mesh;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::potentials;
 use openecraft_core::review::{Hit, MarkupKind, Pen};
-use openecraft_core::symlib::Symbols;
+use openecraft_core::symlib::{inputs, variants, Symbols};
 use openecraft_core::symbols::{Anchor, Func};
 use openecraft_core::device_boxes;
 use openecraft_core::netlist::junctions;
@@ -1258,11 +1258,26 @@ pub fn box_selects(window: R, crossing: bool, item: R) -> bool {
 }
 
 impl Editor {
-    /// The connection symbol tool places its next symbol with the following routing.
-    pub fn next_routing(&mut self) {
+    /// The connection symbol tool places its next symbol with the following routing, the tool of a
+    /// symbol with drawn variants with the following variant.
+    pub fn next_routing(&mut self, prj: &Project) {
         if matches!(self.tool, Tool::Junction(_)) {
             self.symbol_proto = junctions::next_choice(&self.symbol_proto);
+        } else if let Some(next) = self.next_symbol_variant(prj) {
+            self.tool = Tool::Place(next);
         }
+    }
+
+    /// Whether [`Editor::next_routing`] changes what is placed next.
+    pub fn has_next_routing(&self, prj: &Project) -> bool {
+        matches!(self.tool, Tool::Junction(_)) || self.next_symbol_variant(prj).is_some()
+    }
+
+    /// The key of the symbol to place in its next variant. A function kept unplaced has its symbol already.
+    fn next_symbol_variant(&self, prj: &Project) -> Option<&'static str> {
+        let Tool::Place(key) = &self.tool else { return None };
+        let next = variants::next_key(prj, key).filter(|_| self.place_stored.is_none())?;
+        prj.symbol(&next).map(|def| def.key)
     }
 
     pub fn set_tool(&mut self, tool: Tool) {
@@ -1305,6 +1320,15 @@ impl Editor {
 
     fn cmd_key(&self, cmd: Cmd) -> String {
         self.key(crate::commands::def(cmd).id)
+    }
+
+    /// The drawn variant the symbol tool places, and the key of the next one; none for a symbol without variants.
+    pub fn variant_hint(&self, prj: &Project) -> Option<String> {
+        self.next_symbol_variant(prj)?;
+        let Tool::Place(key) = &self.tool else { return None };
+        let u = openecraft_core::symlib::library_symbol(prj, key)?;
+        let letter = variants::letter_of(u, &inputs::values_of(key))?;
+        Some(tr_fmt!("Variant {} ({}) · {} next variant", letter, variants::letters(u).join(" "), self.key(Action::NextRouting.id())))
     }
 
     /// What the current tool expects, with the user's keys.
@@ -2965,7 +2989,7 @@ impl Editor {
             self.route_cache = None;
         }
         if next {
-            self.next_routing();
+            self.next_routing(prj);
             self.next_variant(prj, page_i);
         }
         if r {
@@ -2999,6 +3023,7 @@ impl Editor {
                     routing::move_selection_keeping(prj.write(), page_i, &items, d, self.keep_connections);
                 }
             }
+            openecraft_core::adoption::after_move(prj.write(), page_i, &items);
             // Like a drag: facing connection points of moved symbols are connected.
             let moved_symbols = prj.pages[page_i].symbols.iter().any(|s| self.selection.contains(&s.id))
                 || prj.pages[page_i].junctions.iter().any(|j| self.selection.contains(&j.id));
@@ -3815,6 +3840,12 @@ impl Editor {
                 }
                 Drag::Move { applied, moving, .. } => {
                     moving.finish(prj.write(), page_i);
+                    if applied.x != 0.0 || applied.y != 0.0 {
+                        match self.gestures.held(Role::KeepTags, mods) {
+                            true => openecraft_core::adoption::keep_tags(prj.write(), page_i, &self.selection),
+                            false => _ = openecraft_core::adoption::after_move(prj.write(), page_i, &self.selection),
+                        }
+                    }
                     let pg = &prj.pages[page_i];
                     let moved_symbols = pg.symbols.iter().any(|s| self.selection.contains(&s.id)) || pg.junctions.iter().any(|j| self.selection.contains(&j.id));
                     if self.autoconnect && moved_symbols && (applied.x != 0.0 || applied.y != 0.0) {

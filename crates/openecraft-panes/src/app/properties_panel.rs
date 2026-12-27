@@ -435,6 +435,9 @@ impl PropertiesState<'_> {
                 ui.add_space(6.0);
             }
             ui.weak(self.editor.hint());
+            if let Some(variant) = self.editor.variant_hint(&self.session.prj) {
+                ui.label(variant);
+            }
             return;
         }
         if sel.len() > 1 {
@@ -470,10 +473,11 @@ impl PropertiesState<'_> {
                     let mut wire_type = first.wire_type.clone();
                     let mut class = first.class.clone();
                     let auto = potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
+                    let data = potentials::data_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
                     egui::Grid::new("wprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                         potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut color, &mut cs, &auto);
                         ui.label(tr("Wire type"));
-                        ui.text_edit_singleline(&mut wire_type);
+                        ui.add(egui::TextEdit::singleline(&mut wire_type).hint_text(potentials::WireProps::hint(&data.wire_type, &data.wire_type_source)));
                         ui.end_row();
                         potentials_ui::class_field(ui, &mut class, &self.session.prj.connection_classes);
                     });
@@ -915,6 +919,17 @@ impl PropertiesState<'_> {
                         for fault in faults {
                             ui.label("");
                             ui.colored_label(crate::style::warning(), fault.reason);
+                            ui.end_row();
+                        }
+                        if (ops::search_direction(&self.session.prj, pi).is_some() || ops::SearchMode::of(&self.session.prj, &s) == ops::SearchMode::BoxesOnly) && !linked && openecraft_core::adoption::can_adopt(&self.session.prj, pi, &s) {
+                            ui.label("");
+                            if openecraft_core::adoption::finds_none(&self.session.prj, pi, &s) {
+                                ui.colored_label(crate::style::warning(), tr("No neighbour to adopt the tag from; it keeps the one it had"));
+                            } else if s.adopted {
+                                ui.weak(tr("Adopted from the neighbour")).on_hover_text(tr("The tag of the nearest function in the search direction; moved, it adopts again. A typed tag is its own and stays."));
+                            } else if ui.small_button(tr("Adopt tag")).on_hover_text(tr("Takes the tag of the nearest function in the search direction, now and whenever it is moved")).clicked() {
+                                out.steps.push(Step::AdoptTag { symbol: s.id });
+                            }
                             ui.end_row();
                         }
                         if !sources.is_empty() {
@@ -1477,7 +1492,8 @@ impl PropertiesState<'_> {
                 }
                 potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut w.color, &mut w.cross_section, &auto);
                 ui.label(tr("Wire type"));
-                ui.text_edit_singleline(&mut w.wire_type);
+                let data = potentials::data_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, id);
+                ui.add(egui::TextEdit::singleline(&mut w.wire_type).hint_text(potentials::WireProps::hint(&data.wire_type, &data.wire_type_source)));
                 ui.end_row();
                 potentials_ui::class_field(ui, &mut w.class, &self.session.prj.connection_classes);
                 for (name, value) in [(openecraft_i18n::tr_const!("Colour"), &given.color), (openecraft_i18n::tr_const!("Cross-section"), &given.cross_section), (openecraft_i18n::tr_const!("Connection class"), &given.class), (openecraft_i18n::tr_const!("Cable"), &given.cable), (openecraft_i18n::tr_const!("Core"), &given.core)] {
