@@ -2,6 +2,7 @@
    |  Potential {}	   |  Potenciál: {}
   (built-in)	  (beépített)
 (as the room)	(mint a helyiség)
+(automatic)	(automatikus)
 (choose a part)	(válasszon alkatrészt)
 (choose)	(válasszon)
 (custom size)	(egyéni méret)
@@ -313,6 +314,7 @@ Assign to harness	Hozzárendelés kábelköteghez
 Assign wires: select them in the schematic › Assign to cable.	Vezetékek hozzárendelése: jelölje ki őket a kapcsolási rajzon › Hozzárendelés kábelhez.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	A hálózatra kapcsolt aszinkronmotorok növelik a legnagyobb zárlati áramot (IEC 60909-0)
 At a moment	Egy időpontban
+At least	Legalább
 At least, mm (0: any)	Legalább, mm (0: bármennyi)
 At most, mm (0: any)	Legfeljebb, mm (0: bármennyi)
 At the bottom of the page	Az oldal alján
@@ -398,6 +400,7 @@ Bus system	Buszrendszer
 Bus systems	Buszrendszerek
 Bus topology	Busztopológia
 Busbar systems in the duct and rail totals	Gyűjtősínrendszerek a csatornák és sínek összesítőjében
+Busbars	Gyűjtősínek
 By placement: the end placed first	Elhelyezés szerint: az elsőként elhelyezett vég
 By tag order: the end whose device tag comes first	Jelölési sorrend szerint: az a vég, amelynek eszközjelölése előbb következik
 Byte order mark	Bájtsorrendjel (BOM)
@@ -411,6 +414,7 @@ Cable accessories	Kábeltartozékok
 Cable definition	Kábeldefiníció
 Cable definition on page {}	Kábeldefiníció a(z) {}. oldalon
 Cable definition: draw a line across the wires that are cores of a cable	Kábeldefiníció: húzzon egy vonalat egy kábel ereit alkotó vezetékeken keresztül
+Cable ducts	Kábelcsatornák
 Cable end reserve	Kábelvégtartalék
 Cable ends	Kábelvégek
 Cable from	Kábel innen
@@ -737,7 +741,6 @@ Cutting allowance per end	Vágási ráhagyás végenként
 Cycle time	Ciklusidő
 DC leads	DC vezetékek
 DGP {}, {}	DGP {}, {}
-DRAFT	TERVEZET
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	TERVEZET, JÓVÁHAGYÁSRA és JÓVÁHAGYVA az aktuális nyelven; kiadás után semmi
 DWG import failed: {}	A DWG-importálás sikertelen: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importálva {} oldalként: {} rajzelem, {} szöveg
@@ -819,6 +822,7 @@ Deselect	Kijelölés megszüntetése
 Designation side	Megnevezés oldala
 Designations separated by blanks; empty: those of the symbol	Szóközzel elválasztott megnevezések; üres: a szimbólum megnevezései
 Destination: each end shows the connection point at the other end	Cél: mindkét vég a másik végen lévő csatlakozási pontot mutatja
+Device box with corners	Eszközdoboz sarkokkal
 Device description (GSDML, ESI)	Eszközleírás (GSDML, ESI)
 Device descriptions	Eszközleírások
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	PROFINET- (GSDML) és EtherCAT- (ESI) eszközök eszközleírásai
@@ -868,6 +872,7 @@ Disconnection of distribution circuits	Elosztó áramkörök lekapcsolása
 Disconnection of final circuits	Végáramkörök lekapcsolása
 Distance	Távolság
 Distance from devices, rails and busbars	Távolság a készülékektől, sínektől és gyűjtősínektől
+Distance from the edge	Távolság a széltől
 Distance from the last page before the block; 1: the next number	Távolság a blokk előtti utolsó oldaltól; 1: a következő szám
 Distance of signals and fluids from power	A jelek és fluidok távolsága az erősáramtól
 Distance of the opening from the left end of the wall, seen from inside the room	A nyílás távolsága a fal bal végétől, a helyiség belsejéből nézve
@@ -1145,6 +1150,7 @@ Fit page	Oldal méretre igazítása
 Fits {}	Illeszkedik ehhez: {}
 Fitted	Felszerelve
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	A téglalapba illesztve, a méretarány megtartásával (PNG, JPEG)
+Fixed	Rögzített
 Float	Leválasztás
 Floor	Fenéklemez
 Floor above ground	Padló a terep felett
@@ -1513,6 +1519,7 @@ KiCad netlist	KiCad hálózati lista
 LM Studio (on this computer)	LM Studio (ezen a számítógépen)
 Label (grey)	Felirat (szürke)
 Label field	Feliratmező
+Label scheme	Címkeséma
 Labeling file	Feliratfájl
 Labeling scheme	Feliratozási séma
 Labels side by side	Címkék egymás mellett
@@ -1719,6 +1726,7 @@ Mounting layout – drag devices, rails and ducts to move them in the enclosure;
 Mounting planes	Szerelősíkok
 Mounting plate: {} holes, {} cutouts	Szerelőlap: {} furat, {} kivágás
 Mounting point	Szerelési pont
+Mounting rails	Szerelősínek
 Mounting system	Szerelőrendszer
 Mouse	Egér
 Move	Mozgatás
@@ -1776,6 +1784,7 @@ Names as its author	Szerzőjeként megadva
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nevek: letter (azonosító betűk), n (számláló), page, column és row (ahová az eszköz kerül), & jellel összefűzve; pad_digits(page, 2) a 9. oldalt 09-ként írja. n nélkül egy második eszköz ugyanazon a helyen .2-t kap.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nevek: letter (azonosító betűk), n (számláló), page, column és row (a fő funkció helye), & jellel összefűzve
 Navigators	Navigátorok
+Nested in {}	Beágyazva ebbe: {}
 Neutral exchange file…	Semleges cserefájl…
 New	Új
 New barrier	Új védőburkolat
@@ -1814,6 +1823,7 @@ New project ID	Új projektazonosító
 New project from template	Új projekt sablonból
 New project from {}	Új projekt ebből: {}
 New project in new window	Új projekt új ablakban
+New project scheme	Új projektséma
 New project scheme from the selected one	Új projektséma a kijelöltből
 New project, not saved yet	Új projekt, még nincs mentve
 New report definition	Új kimutatásdefiníció
@@ -1886,6 +1896,7 @@ No harnesses defined.	Nincsenek definiált kábelkötegek.
 No importer reads {}	Egyik importáló sem olvassa: {}
 No inverter	Nincs inverter
 No jump: plain crossing, connections have dots	Nincs átugrás: egyszerű kereszteződés, a csatlakozásoknak pontjuk van
+No labels	Nincsenek címkék
 No local recovery copy of these changes has been written yet	Ezekről a módosításokról még nem készült helyi helyreállítási másolat
 No longer reported	Már nem jelentett
 No luminaire for the ceiling with a light distribution or a luminous flux is known	Nem ismert mennyezeti lámpatest fényeloszlással vagy fényárammal
@@ -2025,7 +2036,6 @@ Open demo project	Bemutatóprojekt megnyitása
 Open door	Ajtó kinyitása
 Open in a new page tab	Megnyitás új oldallapon
 Open in new window	Megnyitás új ablakban
-Open link	Hivatkozás megnyitása
 Open local recovery copy	Helyi helyreállítási másolat megnyitása
 Open or create a project first	Először nyisson meg vagy hozzon létre egy projektet
 Open project	Projekt megnyitása
@@ -3088,11 +3098,13 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Kapcsolat tesztelése
 Test joints	Mérési csatlakozók
 Text contrast	Szövegkontraszt
+Text height	Szövegmagasság
 Text height of the rows	A sorok szövegmagassága
 Text of a line	Egy sor szövege
 Text of the heading or of the sums	A fejléc vagy az összegek szövege
 Text offset	Szöveg eltolása
 Text size	Szövegméret
+Texts in the page scale	Szövegek az oldal méretarányában
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	Az EPLAN Data Portal csak alkatrészek keresését és olvasását kínálja: alkatrészeinek hozzáadásához nyissa meg az adatportál ablakát.
 The EPLAN master data could not be read: {}	Az EPLAN-törzsadatok nem olvashatók: {}
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	A beszúrási központ szimbólumokat, makrókat, készülékeket és el nem helyezett funkciókat talál; a kedvencek és a legutóbb használtak kerülnek előre.
@@ -3341,7 +3353,6 @@ The sun does not rise or set on this day	A nap ezen a napon nem kel és nem nyug
 The sun is below the horizon	A nap a horizont alatt van
 The sun is seen from a seat	A nap látható egy ülésről
 The symbol is no longer in the library	A szimbólum már nincs a könyvtárban
-The symbol is placed in the project	A szimbólum használatban van a projektben
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	A rendszer nem adja meg, hol vannak az ablakok: másolja az oldalt a helyi menüjéből › Másolás projektbe.
 The tables the plugins show of the open project, up to date after every change	A bővítmények által a megnyitott projektről mutatott táblázatok, minden módosítás után naprakészen
 The target languages changed meanwhile	A célnyelvek időközben megváltoztak

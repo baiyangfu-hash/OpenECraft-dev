@@ -113,6 +113,7 @@ pub enum Cmd {
     InterruptionPoint,
     PotentialPoint,
     DeviceBoxTool,
+    DeviceBoxOutlineTool,
     DeviceConnectionTool,
     InsertMacro,
     SaveSelectionAsMacro,
@@ -370,6 +371,7 @@ pub enum Cmd {
     LayoutReservation,
     LayoutRouteByHand,
     LayoutFollowRoute,
+    LayoutConstraint,
     LayoutSlantRoute,
     LayoutRouteAutomatically,
     LayoutAccessory,
@@ -562,6 +564,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::InterruptionPoint
             | Cmd::PotentialPoint
             | Cmd::DeviceBoxTool
+            | Cmd::DeviceBoxOutlineTool
             | Cmd::DeviceConnectionTool
             | Cmd::LineTool
             | Cmd::RectTool
@@ -819,6 +822,8 @@ pub static ALL: &[Def] = &[
     d(C::PotentialPoint, "potential_point", tr_const!("Potential"), I::Potential),
     d(C::DeviceBoxTool, "device_box", tr_const!("Device box"), I::DeviceBox)
         .tip(tr_const!("Device box: draw a box of any size as a device (power supply, measuring instrument, control module)")),
+    d(C::DeviceBoxOutlineTool, "device_box_outline", tr_const!("Device box with corners"), I::DeviceBox)
+        .tip(tr_const!("Device box with corners: draw a device box with an outline of any shape, corner by corner")),
     d(C::DeviceConnectionTool, "device_connection_point", tr_const!("Device connection point"), I::DeviceConnection)
         .tip(tr_const!("Device connection point: placed on a device box it is a connection of its device, numbered on")),
     d(C::InsertMacro, "insert_macro", tr_const!("Macro…"), I::Macro),
@@ -1244,6 +1249,9 @@ pub static ALL: &[Def] = &[
     d(C::LayoutRouteByHand, "layout_route_by_hand", tr_const!("Route by hand"), I::RouteByHand)
         .toggle()
         .tip(tr_const!("Lay a wire, cable, hose or pipe by hand: select it (or click it first), then click the surfaces it passes, one after the other. From one control point to the next it runs with two bends at most, keeping its bend radius and clear of everything")),
+    d(C::LayoutConstraint, "layout_constraint", tr_const!("Constraint"), I::Dimension)
+        .toggle()
+        .tip(tr_const!("Relate two items: click a point of each, in the front view or the 3D view. The relation is measured, drawn and checked; no item moves by it. Its kind is chosen under Constraints in the properties")),
     d(C::LayoutFollowRoute, "layout_follow_route", tr_const!("Follow a route"), I::FollowRoute)
         .toggle()
         .tip(tr_const!("Lay a wire, cable, hose or pipe beside another one: select it (or click it first), then click the one it follows. It goes along when that one changes")),
@@ -1478,6 +1486,7 @@ pub fn acts_in_layout_view(cmd: Cmd) -> bool {
             | C::LayoutReservation
             | C::LayoutRouteByHand
             | C::LayoutFollowRoute
+            | C::LayoutConstraint
             | C::LayoutSlantRoute
             | C::LayoutRouteAutomatically
             | C::LayoutFloorPlan

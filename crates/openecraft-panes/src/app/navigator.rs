@@ -32,9 +32,13 @@ impl PageAction {
     }
 }
 
-/// An entry no symbol stands for yet, dragged into the page or (true) clicked.
-pub fn free_entry(ui: &mut egui::Ui, id: (&str, &str, &str), payload: crate::editor::PlacePayload, text: String) -> egui::Response {
-    drag_source(ui, ui.make_persistent_id(id), payload, |ui| ui.selectable_label(false, RichText::new(text).weak()).on_hover_text(tr("Click, or drag it into the page")))
+/// An entry no symbol stands for yet, dragged into the page or clicked; `why` it may be placed nowhere.
+pub fn free_entry(ui: &mut egui::Ui, id: (&str, &str, &str), payload: crate::editor::PlacePayload, text: String, why: Option<&str>) -> Option<egui::Response> {
+    if let Some(why) = why {
+        ui.weak(format!("🔒 {text}")).on_hover_text(why);
+        return None;
+    }
+    Some(drag_source(ui, ui.make_persistent_id(id), payload, |ui| ui.selectable_label(false, RichText::new(text).weak()).on_hover_text(tr("Click, or drag it into the page"))))
 }
 
 /// The pages marked in the page list (Ctrl+click, Shift+click), by their places: copied

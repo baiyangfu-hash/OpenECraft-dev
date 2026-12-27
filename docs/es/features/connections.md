@@ -48,6 +48,20 @@ también a través de los contactos e interruptores principales. El seguimiento 
 La tarjeta *Lugares en el esquema* del panel Potenciales (*Conexiones › Potenciales*) lista cada potencial con un símbolo,
 también sin definición: las referencias cruzadas de sus símbolos de potencial y puntos de interrupción (un clic muestra uno), sus páginas y
 *Seguir el potencial*, que lo sigue desde allí. El comando `list_potential_places` (`name` opcional) da lo mismo con los hilos.
+La tarjeta es un árbol: las señales de un potencial están debajo de él, y *Redes* abre las redes que alcanza cada nombre, también a través de
+fusibles y contactos principales, con sus números de hilo y puntos de conexión; un clic muestra una red, el botón delante de ella la sigue.
+El comando `list_potential_nets` (`name` opcional) da el árbol. Las redes sin potencial no figuran en él.
+
+Un nombre puede ser una **señal** de un potencial: `1L1` tras el interruptor automático de `L1`, elegido en *Señal de* del panel
+Potenciales o con `signal_of` de `set_potential`. La señal toma de su potencial el tipo, la tensión, el color, la sección, el tipo de
+conductor y el artículo que no define. *Seguir el potencial* recorre las señales de un potencial, *Seguir la señal* se queda en una.
+`list_connections` da la `signal`, los formatos de informe leen `connection.signal` y `connection.signal_potential`, y la comprobación de las
+definiciones de potencial notifica una señal cuyo potencial no está definido.
+
+Un potencial y un punto de definición de conexión pueden nombrar una **capa** (*Capa* en el panel Potenciales y en las propiedades del
+punto, `line_layer` de `set_potential` y de los comandos de los puntos de definición): las conexiones se dibujan con el tipo y el grosor de
+línea de la capa, y con su color donde no muestran un color de hilo, en pantalla, al imprimir y en las exportaciones. El punto va antes que el
+potencial, una señal toma la capa de su potencial. Ocultar la capa, o no imprimirla, no oculta las conexiones.
 
 ## Clases de conexión
 
@@ -128,6 +142,10 @@ falta de datos aparece como *No verificado*. La lista, los conductores de reserv
 entrada pertenecen al proyecto; sin lista, todo cable es candidato. *Elegir el artículo solo a mano*
 en el navegador de cables excluye un cable de la selección. *Generar cables…* puede numerar los
 cables y elegir sus artículos en el mismo paso.
+
+El campo de filtro del navegador de cables conserva los cables cuyo identificador, tipo, artículo o
+descripción contiene el texto. *Elegir vista* en el menú del panel (`⋯`) ofrece *Cables por estructura*,
+*Cables por tipo* y *Cables por artículo*; `run_view` muestra las mismas vistas, con el texto como entrada `text`.
 
 **Reasignar conductores** en el menú contextual de un cable del navegador de cables pone sus
 conexiones en conductores que sirven: un conductor de protección en un conductor de protección, una
@@ -457,7 +475,9 @@ con inicio y paso, reiniciando por estructura y conservando las subpáginas (`3.
 actual). La forma del nombre de las subpáginas es un ajuste del proyecto
 (*Gestión de identificadores de estructura › Subpáginas*, `set_subpages`): minúsculas (`3.a`), mayúsculas (`3.A`), números (`3.1`) o ninguna
 subpágina; sin elección son números, y letras en cuanto hay secciones. Un cambio renombra las subpáginas existentes, su orden
-y las referencias a ellas se mantienen; se rechaza mientras dos páginas tuvieran el mismo nombre. Las secciones de páginas contienen páginas y subsecciones como directorios
+y las referencias a ellas se mantienen; se rechaza mientras dos páginas tuvieran el mismo nombre. *Longitud mínima de los nombres de página*, al lado (`set_page_name_length`),
+escribe los nombres de página con ceros delante: con 3 caracteres la página `7` se lee `007` en informes, referencias cruzadas y cajetines, `3.a` queda igual y
+la página conserva su nombre `7`. Las secciones de páginas contienen páginas y subsecciones como directorios
 (*Inicio › Nueva sección*, arrastre páginas sobre ellas en el navegador *Páginas*); los
 nombres de las páginas llevan los números de sección (`2.3.1`), siguen cuando una
 sección se renumera o se mueve, y la renumeración cuenta por sección. *Propiedades de la sección* define lo que hay entre la sección y el número de página en los nombres de todas las secciones: `.` (`C.1`, el predeterminado), nada (`C1`) u otro carácter (`C-1`); una página movida a otra sección conserva su número (`C3` pasa a ser `D3`; `set_section_separator`). La numeración de

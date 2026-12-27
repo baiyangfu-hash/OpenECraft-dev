@@ -59,6 +59,36 @@ Punkten; Kopien werden ein neues Betriebsmittel mit eigenen Punkten. Befehle:
 `add_device_connections` (mehrere in einem Abstand, Bezeichnungen angegeben oder
 fortlaufend nummeriert), `update_device_connection`, `list_device_boxes`.
 
+Eine Box muss kein Rechteck sein: *Einfügen › Gerätebox mit Ecken* zeichnet ihren Umriss Ecke
+für Ecke (Doppelklick, Enter oder Rechtsklick schließt ihn ab), auf dem Raster. Punkte auf
+jeder ihrer Kanten gehören zu ihr und führen von der Kante weg, was in einer Einkerbung des
+Umrisses liegt, ist außerhalb der Box, und Verbindungen dürfen durch die Einkerbung geführt
+werden. Eine ausgewählte Box hat an jeder Ecke einen Griff: Die Punkte auf den beiden Kanten,
+die sich bewegen, gehen zur nächsten freien Rasterstelle auf ihnen, ihre Leitungen folgen. Ein
+Punkt, dessen Kante keine solche Stelle hat, und ein Umriss mit anderen Ecken lassen den Punkt,
+wo er war: Er behält sein Betriebsmittel und zeigt dessen Kennzeichen. Ein Umriss, der sich
+selbst kreuzt oder keine Fläche umschließt, wird abgelehnt. Das Drehen einer Box dreht ihren
+Umriss, das Spiegeln lässt ihn wie bei einer rechteckigen Box unverändert. Befehlszeile und MCP
+nehmen die Ecken als `outline` von `add_device_box` und `update_device_box`.
+
+Ein Anschlusspunkt lässt sich mit seinem Betriebsmittel eingeben: `-A1:L` in seinem Feld
+*Gehört zum Betriebsmittel* oder als Bezeichnung von `add_device_connections` und `update_device_connection`
+weist ihn dem Betriebsmittel `-A1` mit der Bezeichnung `L` zu. Der erste Doppelpunkt beendet das
+Kennzeichen, außer es gibt ein Betriebsmittel, dessen Kennzeichen einen Doppelpunkt enthält.
+Text ohne Betriebsmittelkennzeichen vor dem Doppelpunkt (`+24V:1`) bleibt eine Bezeichnung.
+
+*Texte im Seitenmaßstab* in den Eigenschaften einer Box (`scale_texts`) zeichnet ihr
+Kennzeichen, ihren Funktionstext und die übrigen Texte auf Schaltplanseiten im Maßstab der
+Seite: bei 1 : 2 halb so groß. Auf anderen Seiten und bei Boxen älterer Projekte behalten sie
+ihre Größe. Die Lesbarkeitsprüfung misst die Texte so, wie sie gezeichnet sind, und meldet die zu
+kleinen.
+
+Eine Box in einer anderen ist ein eigenes Betriebsmittel. *Geschachtelt in -A1* in ihren
+Eigenschaften (`nested`) stellt das Kennzeichen der kleinsten umgebenden Box vor das eigene, aus
+`-X1` wird `-A1-X1`, und nimmt es wieder weg; das Betriebsmittel wird überall umbenannt, mit den
+darin geschachtelten. Wird die äußere Box später umbenannt oder verschoben, bleibt das innere
+Kennzeichen, wie es ist.
+
 Eine Box kann auch ein anderswo platziertes Betriebsmittel fortsetzen: Man gibt ihr das
 Kennzeichen des Betriebsmittels und wählt ihre *Rolle* in den Eigenschaften (`role` von
 `add_device_box` und `update_device_box`). Eine *Erweiterung* fügt dem Betriebsmittel
@@ -231,6 +261,12 @@ nicht erlaubtes Zeichen wird abgelehnt, und Kennzeichen mit gleichem neuen Text 
 darunter folgen (`A1.1` mit `A1`). Eine Umbenennung, nach der zwei Seiten einen vollen Namen hätten, wird
 abgelehnt und nennt sie. Befehle: `replace_in_structure`, `upper_case_structure`, `paste_structure`,
 `rename_structure --levels_below`.
+Die Tabelle zeigt neben einem umbenannten Kennzeichen, wie es hieß, als die Tabelle es
+zuerst zeigte. Eine Beschreibung kann mehrere Zeilen haben (Enter).
+
+**Beschreibungen in mehreren Sprachen.** Die Beschreibungen der Kennzeichen und der Codes der Dokumentart sind
+Texte des Projekts: Das Wörterbuch (*Projektdaten › Projektsprachen…*) listet und übersetzt sie, und ein Export in
+einer anderen Sprache schreibt sie in dieser, in Schriftfeldern und Auswertungen.
 
 ## Mitlaufende Querverweise
 
@@ -542,7 +578,10 @@ Zeilenumbruch bei einer festgelegten Breite, einem Breitenfaktor der Buchstaben 
 Engschrift; so gezeichnet auf dem Bildschirm und in den SVG-, PDF- und DXF- /
 DWG-Exporten), fett / kursiv / unterstrichen, einer Umrandung und einem deckenden
 Hintergrund sowie einem Hyperlink
-(Strg + Klick öffnet ihn; anklickbar im PDF- und SVG-Export). Ein Doppelklick auf einen
+(Strg + Klick öffnet ihn; anklickbar im PDF- und SVG-Export). Eine mit einem Pfad
+genannte Datei ist kein Link, der sich öffnet; *Projektdaten › Projektpflege › Verlinkte
+Dateien suchen* übernimmt solche Dateien ins Projekt, und der Link öffnet dann eine Kopie
+der Datei (ein Typ, der etwas ausführen kann, wird nur gespeichert). Ein Doppelklick auf einen
 freien Text bearbeitet ihn auf der Seite: Eingabe oder ein Klick daneben übernimmt den Text
 (ein Rückgängig-Schritt), Umschalt + Eingabe bricht die Zeile um, Esc lässt ihn, wie er war.
 **Sondertexte** zeigen

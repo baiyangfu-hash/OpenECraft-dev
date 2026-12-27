@@ -2,6 +2,7 @@
    |  Potential {}	   |  Potențial {}
   (built-in)	  (integrat)
 (as the room)	(ca încăperea)
+(automatic)	(automat)
 (choose a part)	(alegeți un articol)
 (choose)	(alegeți)
 (custom size)	(dimensiune personalizată)
@@ -312,6 +313,7 @@ Assign to harness	Atribuire la cablaj
 Assign wires: select them in the schematic › Assign to cable.	Atribuire conductoare: selectați-le în schemă › Atribuire la cablu.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Motoarele asincrone conectate la rețea măresc cel mai mare curent de scurtcircuit (IEC 60909-0)
 At a moment	La un moment dat
+At least	Cel puțin
 At least, mm (0: any)	Cel puțin, mm (0: oricât)
 At most, mm (0: any)	Cel mult, mm (0: oricât)
 At the bottom of the page	În partea de jos a paginii
@@ -397,6 +399,7 @@ Bus system	Sistem de magistrală
 Bus systems	Sisteme de magistrală
 Bus topology	Topologie de magistrală
 Busbar systems in the duct and rail totals	Sisteme de bare colectoare în totalurile canalelor și șinelor
+Busbars	Bare colectoare
 By placement: the end placed first	După plasare: capătul plasat primul
 By tag order: the end whose device tag comes first	După ordinea marcajelor: capătul al cărui marcaj de echipament vine primul
 Byte order mark	Marcaj de ordine a octeților (BOM)
@@ -410,6 +413,7 @@ Cable accessories	Accesorii de cablu
 Cable definition	Definire cablu
 Cable definition on page {}	Definire cablu pe pagina {}
 Cable definition: draw a line across the wires that are cores of a cable	Definire cablu: trasați o linie peste conductoarele care sunt fire ale unui cablu
+Cable ducts	Canale de cablu
 Cable end reserve	Rezervă la capăt de cablu
 Cable ends	Capetele cablului
 Cable from	Cablu de la
@@ -736,7 +740,6 @@ Cutting allowance per end	Adaos de tăiere pe capăt
 Cycle time	Timp de ciclu
 DC leads	Cabluri CC
 DGP {}, {}	DGP {}, {}
-DRAFT	CIORNĂ
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	CIORNĂ, PENTRU APROBARE și APROBAT în limba curentă; nimic după eliberare
 DWG import failed: {}	Importul DWG nu a reușit: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importat ca pagina {}: {} elemente de desen, {} texte
@@ -818,6 +821,7 @@ Deselect	Deselectare
 Designation side	Latura denumirii
 Designations separated by blanks; empty: those of the symbol	Denumiri separate prin spații; gol: cele ale simbolului
 Destination: each end shows the connection point at the other end	Destinație: fiecare capăt afișează punctul de conexiune de la celălalt capăt
+Device box with corners	Casetă de dispozitiv cu colțuri
 Device description (GSDML, ESI)	Descriere de dispozitiv (GSDML, ESI)
 Device descriptions	Descrieri de dispozitiv
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Descrieri de dispozitiv pentru dispozitive PROFINET (GSDML) și EtherCAT (ESI)
@@ -867,6 +871,7 @@ Disconnection of distribution circuits	Deconectarea circuitelor de distribuție
 Disconnection of final circuits	Deconectarea circuitelor finale
 Distance	Distanță
 Distance from devices, rails and busbars	Distanța față de dispozitive, șine și bare colectoare
+Distance from the edge	Distanța de la margine
 Distance from the last page before the block; 1: the next number	Distanța față de ultima pagină dinaintea blocului; 1: numărul următor
 Distance of signals and fluids from power	Distanța semnalelor și fluidelor față de circuitele de putere
 Distance of the opening from the left end of the wall, seen from inside the room	Distanța deschiderii față de capătul stâng al peretelui, văzută din interiorul încăperii
@@ -1142,6 +1147,7 @@ Fit page	Încadrare pagină
 Fits {}	Compatibil cu {}
 Fitted	Montat
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	Încadrată în dreptunghi păstrând proporțiile (PNG, JPEG)
+Fixed	Fixă
 Float	Detașare
 Floor	Podea
 Floor above ground	Pardoseală peste teren
@@ -1510,6 +1516,7 @@ KiCad netlist	Listă de conexiuni KiCad
 LM Studio (on this computer)	LM Studio (pe acest computer)
 Label (grey)	Etichetă (gri)
 Label field	Câmp de etichetă
+Label scheme	Schemă de etichete
 Labeling file	Fișier de etichetare
 Labeling scheme	Schemă de marcare
 Labels side by side	Etichete alăturate
@@ -1716,6 +1723,7 @@ Mounting layout – drag devices, rails and ducts to move them in the enclosure;
 Mounting planes	Planuri de montaj
 Mounting plate: {} holes, {} cutouts	Placă de montaj: {} găuri, {} decupaje
 Mounting point	Punct de montaj
+Mounting rails	Șine de montaj
 Mounting system	Sistem de montaj
 Mouse	Mouse
 Move	Mutare
@@ -1773,6 +1781,7 @@ Names as its author	Indică drept autor
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nume: letter (litere de identificare), n (contor), page, column și row (unde este plasat dispozitivul), unite cu &; pad_digits(page, 2) scrie pagina 9 ca 09. Fără n, un al doilea dispozitiv în același loc primește .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nume: letter (litere de identificare), n (contor), page, column și row (unde se află funcția principală), unite cu &
 Navigators	Navigatoare
+Nested in {}	Imbricat în {}
 Neutral exchange file…	Fișier de schimb neutru…
 New	Nou
 New barrier	Barieră nouă
@@ -1811,6 +1820,7 @@ New project ID	ID de proiect nou
 New project from template	Proiect nou din șablon
 New project from {}	Proiect nou din {}
 New project in new window	Proiect nou într-o fereastră nouă
+New project scheme	Schemă nouă a proiectului
 New project scheme from the selected one	Schemă de proiect nouă din cea selectată
 New project, not saved yet	Proiect nou, încă nesalvat
 New report definition	Definiție nouă de raport
@@ -1882,6 +1892,7 @@ No harnesses defined.	Nu sunt definite cablaje.
 No importer reads {}	Niciun importator nu citește {}
 No inverter	Fără invertor
 No jump: plain crossing, connections have dots	Fără salt: încrucișare simplă, joncțiunile au puncte
+No labels	Fără etichete
 No local recovery copy of these changes has been written yet	Nu a fost scrisă încă nicio copie locală de recuperare a acestor modificări
 No longer reported	Nu mai este raportat
 No luminaire for the ceiling with a light distribution or a luminous flux is known	Nu se cunoaște niciun corp de iluminat de tavan cu distribuție luminoasă sau flux luminos
@@ -2020,7 +2031,6 @@ Open demo project	Deschidere proiect demonstrativ
 Open door	Deschidere ușă
 Open in a new page tab	Deschidere într-o filă de pagină nouă
 Open in new window	Deschide într-o fereastră nouă
-Open link	Deschide linkul
 Open local recovery copy	Deschide copia locală de recuperare
 Open or create a project first	Deschideți sau creați mai întâi un proiect
 Open project	Deschidere proiect
@@ -3083,11 +3093,13 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Testare conexiune
 Test joints	Piese de separație
 Text contrast	Contrastul textului
+Text height	Înălțimea textului
 Text height of the rows	Înălțimea textului rândurilor
 Text of a line	Textul unui rând
 Text of the heading or of the sums	Textul titlului sau al sumelor
 Text offset	Decalaj text
 Text size	Dimensiune text
+Texts in the page scale	Texte la scara paginii
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal oferă numai căutarea și citirea articolelor: deschideți fereastra portalului de date pentru a adăuga articolele sale.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Centrul de inserare găsește simboluri, macro-uri, dispozitive și funcții neplasate; favoritele și cele folosite recent apar primele.
 The PLC runs: {} cycles of {} ms	PLC-ul rulează: {} cicluri de {} ms
@@ -3335,7 +3347,6 @@ The sun does not rise or set on this day	Soarele nu răsare și nu apune în ace
 The sun is below the horizon	Soarele se află sub orizont
 The sun is seen from a seat	Soarele se vede de la un loc
 The symbol is no longer in the library	Simbolul nu mai este în bibliotecă
-The symbol is placed in the project	Simbolul este plasat în proiect
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Sistemul nu spune unde sunt ferestrele: copiați pagina din meniul ei contextual › Copiere în proiect.
 The tables the plugins show of the open project, up to date after every change	Tabelele pe care pluginurile le arată despre proiectul deschis, actualizate după fiecare modificare
 The target languages changed meanwhile	Limbile țintă s-au schimbat între timp

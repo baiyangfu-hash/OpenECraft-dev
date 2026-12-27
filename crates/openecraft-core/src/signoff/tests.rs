@@ -517,6 +517,51 @@ fn what_the_settings_hide_of_the_safety_checks_is_counted() {
     assert!(hidden(&trades, &an).iter().any(|(c, _)| *c == "safety"));
 }
 
+/// Roadmap F19.3: a page is completed, and the watermark of the others switched off, by a person.
+#[test]
+fn a_program_completes_no_page_and_keeps_the_watermark() {
+    use crate::revision::pages::{complete, drafts, Completion};
+    let mut before = released();
+    before.pages.iter_mut().for_each(|p| p.locked = false);
+    before.pages[1].description = "changed".into();
+    let id = before.pages[1].id;
+    let with = Completion { reason: "Request 7".into(), ..Default::default() };
+    let finish = |p: &mut Project| {
+        complete(p, &[id], &with).unwrap();
+    };
+    let refused = step(&before, &agent(), finish).unwrap_err();
+    assert!(refused.contains(tr("Pages are completed for a revision by a person: in the Revisions pane of the editor")), "{refused}");
+    let done = step(&before, &Maker::default(), finish).unwrap();
+    assert!(drafts(&done).is_empty());
+    assert!(step(&done, &agent(), |p| p.pages[1].revision_data[0].user = "Anna".into()).is_err(), "nor changes the data");
+    // It may edit the page: that makes it a draft again.
+    let edited = step(&done, &agent(), |p| p.pages[1].description = "again".into()).unwrap();
+    assert_eq!(drafts(&edited), [id]);
+    // Nor does it bring the page completed by deleting and adding it.
+    let gone = step(&before, &agent(), |p| drop(p.pages.remove(1))).unwrap();
+    assert!(step(&gone, &agent(), |p| p.pages.insert(1, done.pages[1].clone())).is_err());
+    // The watermark: on by anybody, off by a person.
+    let on = step(&before, &agent(), |p| p.revision_marking.drafts = true).unwrap();
+    assert!(step(&on, &agent(), |p| p.revision_marking.drafts = false).is_err());
+    assert!(step(&on, &Maker::default(), |p| p.revision_marking.drafts = false).is_ok());
+}
+
+/// Roadmap F19.3: the reason for a deleted page is given by a person, and revisions are merged by one.
+#[test]
+fn a_program_neither_explains_deleted_pages_nor_merges_revisions() {
+    use crate::revision::{deleted, merge::merge};
+    let mut before = released();
+    revision::create(&mut before, "B", "", "", "", false);
+    let id = before.pages.last().unwrap().id;
+    before.pages.pop();
+    let explain = |p: &mut Project| deleted::explain(p, &[id], "x", "", "").unwrap();
+    assert!(step(&before, &agent(), explain).is_err());
+    assert!(step(&before, &Maker::default(), explain).is_ok());
+    let join = |p: &mut Project| drop(merge(p, "A", "B", "", "", "", "").unwrap());
+    assert!(step(&before, &agent(), join).is_err());
+    assert_eq!(step(&before, &Maker::default(), join).unwrap().revisions.len(), 1);
+}
+
 /// The demo with two wired wires, the first found correct by Anna; `person`: only a person checks.
 fn wired(person: bool) -> (Project, Vec<crate::panel::RoutedWire>) {
     use crate::wiring::{set_check, set_state, State};
