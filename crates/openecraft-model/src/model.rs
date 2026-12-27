@@ -3286,7 +3286,7 @@ pub struct WireSettings {
     pub cables: cable_selection::CableSelection,
     /// Which end of a cable is its source: the first rule that tells its ends apart decides,
     /// without one the source of its first connection.
-    #[serde(skip_serializing_if = "cable_ends::EndRules::is_default")]
+    #[serde(skip_serializing_if = "cable_ends::EndRules::is_empty")]
     pub cable_ends: cable_ends::EndRules,
 }
 

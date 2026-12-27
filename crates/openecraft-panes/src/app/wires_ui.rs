@@ -113,8 +113,8 @@ pub fn cable_end_rules(ui: &mut egui::Ui, rules: &mut EndRules) {
                 }
             }
         });
-        if ui.add_enabled(!rules.is_default(), egui::Button::new(tr("Default rules"))).clicked() {
-            *rules = EndRules::default();
+        if ui.add_enabled(*rules != EndRules::standard(), egui::Button::new(tr("Default rules"))).clicked() {
+            *rules = EndRules::standard();
         }
     });
     ui.weak(tr("The first rule that tells the two ends apart decides; without one the source of the first connection of the cable is that of the cable. Cable reports list the source first."));
