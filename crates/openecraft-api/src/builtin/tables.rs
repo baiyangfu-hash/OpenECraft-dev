@@ -5,6 +5,7 @@ use crate::params::{optional, optional_values, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
+use openecraft_core::netlist::shorts::{self, Joint};
 use openecraft_core::netlist::Netlist;
 use openecraft_core::search::{self, Query};
 use openecraft_core::tables::{self, TableKind};
@@ -57,6 +58,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("extent", Kind::Str, tr_const!("net, signal or potential (default)")),
         ],
         run: |c, a| track_connection(c.project(), a),
+    },
+    CtxSpec {
+        name: "find_shorts",
+        help: tr_const!("Finds what joins potentials in the wiring (the check reports \"Short circuit between potentials\"): the wires, symbols and jumpers without which the potentials are apart. With together false each of them joins the potentials alone; with together true there are several ways and all of them have to go"),
+        params: &[],
+        run: |c, _| Ok(find_shorts(c.project())),
     },
     CtxSpec {
         name: "find",
@@ -174,6 +181,28 @@ fn list_nets(prj: &Project, a: &Args) -> Result<Value, String> {
         "pins": pins.into_iter().map(|(symbol,pin,net)| json!({"symbol":symbol,"pin":pin,"net":net})).collect::<Vec<_>>(),
         "connection_points": points.into_iter().map(|(symbol,pin,net)| json!({"symbol":symbol,"pin":pin,"net":net})).collect::<Vec<_>>()
     }))
+}
+
+fn find_shorts(prj: &Project) -> Value {
+    let joint = |j: &Joint| match j {
+        Joint::Wire(page, id) => {
+            let page = &prj.pages[*page];
+            let ends = page.wires.iter().find(|w| w.id == *id).map(|w| [[w.a.x, w.a.y], [w.b.x, w.b.y]]);
+            json!({ "kind": "wire", "page": page.name, "id": id, "ends": ends })
+        }
+        Joint::Symbol(page, id) => {
+            let page = &prj.pages[*page];
+            let s = page.symbols.iter().find(|s| s.id == *id);
+            json!({ "kind": "symbol", "page": page.name, "id": id, "tag": s.map(|s| &s.tag), "label": s.map(|s| &s.label), "symbol": s.map(|s| &s.sym) })
+        }
+        Joint::Jumper(strip, i) => {
+            let ends = prj.strips.get(strip).and_then(|s| s.links.get(*i)).map(|l| [l.a.symbol, l.b.symbol]);
+            let label = |id: u64| prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.id == id).map(|s| s.label.clone());
+            json!({ "kind": "jumper", "strip": strip, "terminals": ends.map(|e| e.map(label)) })
+        }
+    };
+    let found: Vec<Value> = shorts::shorts(prj).iter().map(|s| json!({ "potentials": s.potentials, "together": s.together, "joints": s.joints.iter().map(joint).collect::<Vec<_>>() })).collect();
+    json!({ "shorts": found })
 }
 
 pub fn kind(a: &Args) -> Result<TableKind, String> {

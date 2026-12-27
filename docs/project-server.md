@@ -72,6 +72,7 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   *Overview* of the web page. Restore the project from a backup: copy it to another folder of
   the same drive first, then move the complete folder and its `<name>.state.json` into place. The server tries a skipped
   project again after 10 seconds, then in growing steps of up to 10 minutes, once its files stay as they are, and at every start.
+  If it served a project before a slow restore was complete, restart the server when the restore is done.
   When `folders.json` cannot be read, all projects are at the top level and the server refuses
   changes of the folders until the file is restored or removed and the server started again;
   the access rights stay as they are.

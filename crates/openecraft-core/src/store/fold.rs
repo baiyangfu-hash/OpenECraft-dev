@@ -262,8 +262,8 @@ pub struct Repaired {
 
 /// Finishes a step a crash stopped after its journal was written: none when there was none,
 /// otherwise the files left as they are because another program changed them since the step
-/// was made. A journal that cannot be read was not finished: its step never began, the journal
-/// goes. Only paths inside the folder are touched, whatever it names ([`confined`]). A step
+/// was made. A journal that cannot be read is refused: it was whole before the step took its first file into place, so
+/// nothing tells what is missing. Only paths inside the folder are touched, whatever it names ([`confined`]). A step
 /// staged under the lease of a share is left to the host ([`recover_as`]): a program that only
 /// reads (a guest, a tool, a host that lost the lease) changes no file of it, also when its
 /// fence was moved aside.
@@ -317,7 +317,14 @@ fn repair_one(fs: &dyn FileSystem, dir: &Path, journal: &str, writer: Option<Opt
         return Err(fenced(String::new()));
     }
     let mut repaired = Repaired::default();
-    if let Ok(entry) = serde_json::from_slice::<Entry>(&bytes) {
+    let Ok(entry) = serde_json::from_slice::<Entry>(&bytes) else {
+        // A staged step is the host's, which refuses it.
+        if journal == STAGED && writer.is_none() {
+            return Ok(None);
+        }
+        return Err(tr_fmt!("The record of a stopped save of this project ({}) cannot be read: its files may be of two states. Restore the project from a backup, or delete the record when the project is complete", path.display()));
+    };
+    {
         if entry.write.iter().chain(&entry.remove).all(|rel| confined(rel)) {
             // The journal may come with a folder from somebody else, and so may a link that leads out of it.
             super::layout::refuse_links(fs, dir, entry.write.iter().chain(&entry.remove))?;
