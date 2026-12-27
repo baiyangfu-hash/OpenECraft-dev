@@ -7,6 +7,9 @@ use std::path::Path;
 use std::sync::Condvar;
 use std::thread::ThreadId;
 
+/// How long a test waits at the gate: one that failed with the gate shut ends, too.
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(20);
+
 /// A folder in memory whose changes by other threads than the window's (the folds) stop at the gate.
 #[derive(Debug)]
 pub(in crate::session) struct Gated {
@@ -27,6 +30,12 @@ pub(in crate::session) struct Gate {
     pub(in crate::session) killed: bool,
     /// The next change of the folds fails.
     pub(in crate::session) fail_once: bool,
+    /// Another program holds this file: it is not renamed.
+    pub(in crate::session) held: Option<PathBuf>,
+    /// The next rename by the window is done, but its answer is lost.
+    pub(in crate::session) unanswered: bool,
+    /// This folder cannot be listed.
+    pub(in crate::session) unlisted: Option<PathBuf>,
 }
 
 impl Gated {
@@ -49,7 +58,12 @@ impl Gated {
             while g.pass == Some(0) {
                 g.waiting = true;
                 self.moved.notify_all();
-                g = self.moved.wait(g).unwrap();
+                let (gate, waited) = self.moved.wait_timeout(g, PATIENCE).unwrap();
+                g = gate;
+                if waited.timed_out() && g.pass == Some(0) {
+                    eprintln!("the gate stayed shut for {PATIENCE:?}: the change fails");
+                    return Err(io::Error::new(io::ErrorKind::TimedOut, "the gate of the test stayed shut"));
+                }
             }
             g.waiting = false;
             if let Some(n) = &mut g.pass {
@@ -64,7 +78,9 @@ impl Gated {
 
     /// Waits until the fold of `s`, or the write of its branch, stops at the gate; whether it did, or was over before.
     pub(in crate::session) fn stopped(&self, s: &Session) -> bool {
+        let start = std::time::Instant::now();
         while !self.gate.lock().unwrap().waiting {
+            assert!(start.elapsed() < PATIENCE, "the job neither came to the gate nor ended in {PATIENCE:?}");
             let branch = s.on_branch.as_ref().and_then(|on| on.writing.as_ref());
             if s.folding.as_ref().is_none_or(|f| f.job.is_over()) && branch.is_none_or(|(_, job)| job.is_over()) {
                 return false;
@@ -89,7 +105,14 @@ impl FileSystem for Gated {
     }
     fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
         self.pass()?;
-        self.fs.rename(from, to)
+        if self.gate.lock().unwrap().held.as_deref() == Some(from) {
+            return Err(io::Error::new(io::ErrorKind::PermissionDenied, "another program has the file"));
+        }
+        self.fs.rename(from, to)?;
+        if std::thread::current().id() == self.window && std::mem::take(&mut self.gate.lock().unwrap().unanswered) {
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "the share does not answer"));
+        }
+        Ok(())
     }
     fn remove_file(&self, path: &Path) -> io::Result<()> {
         self.pass()?;
@@ -103,6 +126,9 @@ impl FileSystem for Gated {
         self.fs.create_dir_all(path)
     }
     fn list(&self, dir: &Path) -> io::Result<Vec<Entry>> {
+        if self.gate.lock().unwrap().unlisted.as_deref() == Some(dir) {
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "the share does not answer"));
+        }
         self.fs.list(dir)
     }
     fn stat(&self, path: &Path) -> io::Result<Stat> {

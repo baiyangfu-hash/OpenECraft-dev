@@ -70,6 +70,8 @@ A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Ein 
 A line type needs a name	Ein Linientyp braucht einen Namen	Un type de trait doit avoir un nom	Un tipo de línea necesita un nombre
 A link joins building entries of two different rooms	Eine Verbindung verbindet Gebäudeeinführungen zweier verschiedener Räume	Une liaison relie les entrées de bâtiment de deux pièces différentes	Un enlace une entradas de edificio de dos salas distintas
 A link joins two building entries	Eine Verbindung verbindet zwei Gebäudeeinführungen	Une liaison relie deux entrées de bâtiment	Un enlace une dos entradas de edificio
+A link of the project names the collected file {}	Ein Link des Projekts nennt die gesammelte Datei {}	Un lien du projet nomme le fichier collecté {}	Un enlace del proyecto nombra el archivo recopilado {}
+A list counts at most {} steps	Eine Liste zählt höchstens {} Schritte	Une liste compte au plus {} étapes	Una lista cuenta como máximo {} pasos
 A list of devices outside the pages shows a tag other than the name of its device	Eine Liste von Betriebsmitteln außerhalb der Seiten zeigt ein Kennzeichen, das nicht der Name ihres Betriebsmittels ist	Une liste d'appareils hors des pages affiche un repère autre que le nom de son appareil	Una lista de aparatos fuera de las páginas muestra una designación distinta del nombre de su aparato
 A luminaire turns in steps of 90°	Eine Leuchte dreht sich in Schritten von 90°	Un luminaire tourne par pas de 90°	Una luminaria gira en pasos de 90°
 A margin of {} mm leaves no room on {}	Ein Rand von {} mm lässt auf {} keinen Platz	Une marge de {} mm ne laisse pas de place sur {}	Un margen de {} mm no deja espacio en {}
@@ -506,6 +508,7 @@ Coil voltage type	Spulenspannungsart	Type de tension de bobine	Tipo de tensión 
 Coils / Relays	Spulen / Relais	Bobines / Relais	Bobinas / Relés
 Coils and contacts	Spulen und Kontakte	Bobines et contacts	Bobinas y contactos
 Coils, valves, lamps, heaters and motors	Spulen, Ventile, Leuchten, Heizungen und Motoren	Bobines, vannes, voyants, chauffages et moteurs	Bobinas, válvulas, lámparas, calefactores y motores
+Collected files	Gesammelte Dateien	Fichiers collectés	Archivos recopilados
 Collecting the connections	Verbindungen werden gesammelt	Collecte des connexions	Reuniendo las conexiones
 Collision	Kollision	Collision	Colisión
 Colour depth in bits: 24 (default; a GIF has up to 256 colours instead), 8 (grey) or 1 (black and white, not for JPG)	Farbtiefe in Bit: 24 (Standard; ein GIF hat stattdessen bis zu 256 Farben), 8 (grau) oder 1 (schwarz-weiß, nicht für JPG)	Profondeur de couleur en bits : 24 (par défaut ; un GIF a jusqu'à 256 couleurs à la place), 8 (gris) ou 1 (noir et blanc, pas pour JPG)	Profundidad de color en bits: 24 (por defecto; un GIF tiene en su lugar hasta 256 colores), 8 (gris) o 1 (blanco y negro, no para JPG)
@@ -1397,6 +1400,7 @@ Labeling scheme {} comes from standard {}, further down the list than {}	Beschri
 Labeling schemes	Beschriftungsschemata	Schémas de repérage	Esquemas de rotulación
 Lamp voltage	Lampenspannung	Tension de la lampe	Tensión de la lámpara
 Languages and dictionary	Sprachen und Wörterbuch	Langues et dictionnaire	Idiomas y diccionario
+Larger than 20 MB	Größer als 20 MB	Plus de 20 Mo	Más de 20 MB
 Last column of the page	Letzte Spalte der Seite	Dernière colonne de la page	Última columna de la página
 Last edited by	Zuletzt bearbeitet von	Dernière modification par	Última edición por
 Last inspection	Letzte Prüfung	Dernière inspection	Última inspección
@@ -1719,6 +1723,7 @@ No known column in the header row	Keine bekannte Spalte in der Kopfzeile	Aucune 
 No level {}	Keine Etage {}	Pas de niveau {}	No hay nivel {}
 No library item {} of the kind {}	Kein Bibliothekselement {} der Art {}	Aucun élément de bibliothèque {} du type {}	Ningún elemento de biblioteca {} del tipo {}
 No light	Kein Licht	Pas de lumière	Sin luz
+No link of the project names the file {}	Kein Link des Projekts nennt die Datei {}	Aucun lien du projet ne nomme le fichier {}	Ningún enlace del proyecto nombra el archivo {}
 No luminaire of the room shines	Keine Leuchte des Raums leuchtet	Aucun luminaire de la salle n'éclaire	Ninguna luminaria de la sala ilumina
 No luminaire {}	Keine Leuchte {}	Pas de luminaire {}	No hay luminaria {}
 No luminaires	Keine Leuchten	Aucun luminaire	Sin luminarias
@@ -1809,6 +1814,7 @@ Not an image	Kein Bild	Pas une image	No es una imagen
 Not bounds as min..max: {}	Keine Grenzen als min..max: {}	Pas des bornes de la forme min..max : {}	No son límites como min..max: {}
 Not connected	Nicht aufgelegt	Non raccordé	No conectado
 Not every conflict is decided	Nicht jeder Konflikt ist entschieden	Tous les conflits ne sont pas décidés	No están decididos todos los conflictos
+Not found	Nicht gefunden	Introuvable	No encontrado
 Not in the file; it is used on pages or in the layout, so it is not deleted	Nicht in der Datei; es wird auf Seiten oder im Aufbau verwendet und daher nicht gelöscht	Absent du fichier ; il est utilisé sur des pages ou dans l'implantation, il n'est donc pas supprimé	No está en el archivo; se usa en páginas o en la disposición, por lo que no se elimina
 Not in the single-line diagram	Nicht im Übersichtsschaltplan	Absent du schéma unifilaire	No está en el esquema unifilar
 Not of the form the reader takes: {}	Nicht in der Form, die der Leser annimmt: {}	Pas de la forme que le lecteur accepte : {}	No tiene la forma que acepta el lector: {}
@@ -1855,6 +1861,7 @@ Office	Büro	Bureau	Oficina
 Ohm	Ohm	Ohm	Ohmio
 Ohmmeter	Widerstandsmesser	Ohmmètre	Óhmetro
 Oil resistant	Ölbeständig	Résistant à l'huile	Resistente al aceite
+On another computer, not looked at	Auf einem anderen Computer, nicht angesehen	Sur un autre ordinateur, non consulté	En otro ordenador, no consultado
 On the household meter	Am Haushaltszähler	Sur le compteur du logement	En el contador de la vivienda
 One number per connection (shared by its wires)	Eine Nummer je Verbindung (für alle ihre Leitungen)	Un numéro par liaison (commun à ses fils)	Un número por conexión (común a sus hilos)
 One number per wire (between two connection points)	Eine Nummer je Leitung (zwischen zwei Anschlüssen)	Un numéro par fil (entre deux points de raccordement)	Un número por hilo (entre dos puntos de conexión)
@@ -1914,6 +1921,8 @@ Outputs to	Ausgänge an	Sorties vers	Salidas a
 Outside	Außerhalb	À l'extérieur	Fuera
 Outside lighting	Außenbeleuchtung	Éclairage extérieur	Iluminación exterior
 Outside of wall {}	Außenseite Wand {}	Face extérieure du mur {}	Exterior del muro {}
+Outside the folder that may be used	Außerhalb des Ordners, der verwendet werden darf	Hors du dossier autorisé	Fuera de la carpeta permitida
+Outside the project folder	Außerhalb des Projektordners	Hors du dossier de projet	Fuera de la carpeta del proyecto
 Outside wall	Außenwand	Mur extérieur	Muro exterior
 Over the project	Über das Projekt	Sur tout le projet	En todo el proyecto
 Over the structure: {}	Über die Struktur: {}	Sur la structure : {}	Por la estructura: {}
@@ -2991,6 +3000,7 @@ The file is named after client {}, which has no file {}	Die Datei ist nach dem C
 The file is no weather file (EPW): its first line does not start with LOCATION	Die Datei ist keine Wetterdatei (EPW): Ihre erste Zeile beginnt nicht mit LOCATION	Le fichier n'est pas un fichier météo (EPW) : sa première ligne ne commence pas par LOCATION	El archivo no es un archivo meteorológico (EPW): su primera línea no empieza por LOCATION
 The file names the ID {} more than once	Die Datei nennt die ID {} mehr als einmal	Le fichier nomme l'ID {} plus d'une fois	El archivo nombra el ID {} más de una vez
 The file names the device {} more than once	Die Datei nennt das Betriebsmittel {} mehr als einmal	Le fichier nomme l'appareil {} plus d'une fois	El archivo nombra el dispositivo {} más de una vez
+The file {} is outside the folder that may be used	Die Datei {} liegt außerhalb des Ordners, der verwendet werden darf	Le fichier {} se trouve hors du dossier autorisé	El archivo {} está fuera de la carpeta permitida
 The files of the project are being written: commit again in a moment	Die Dateien des Projekts werden gerade geschrieben: Committen Sie gleich noch einmal	Les fichiers du projet sont en cours d'écriture : refaites le commit dans un instant	Los archivos del proyecto se están escribiendo: haga el commit de nuevo en un momento
 The files that name the project are damaged or hold no project ID: whether the backup belongs to this project cannot be checked	Die Dateien, die das Projekt benennen, sind beschädigt oder enthalten keine Projekt-ID: Ob die Sicherung zu diesem Projekt gehört, lässt sich nicht prüfen	Les fichiers qui nomment le projet sont endommagés ou ne contiennent pas d'ID de projet : impossible de vérifier si la sauvegarde appartient à ce projet	Los archivos que nombran el proyecto están dañados o no contienen ID de proyecto: no se puede comprobar si la copia de seguridad pertenece a este proyecto
 The fill {} must be one character	Das Füllzeichen {} muss ein einzelnes Zeichen sein	Le remplissage {} doit être un seul caractère	El relleno {} debe ser un solo carácter
@@ -3003,6 +3013,7 @@ The folder holds no split project (.oecp file).	Der Ordner enthält kein geteilt
 The folder holds several split projects: choose the folder of one of them.	Der Ordner enthält mehrere geteilte Projekte: Wählen Sie den Ordner eines davon.	Le dossier contient plusieurs projets fractionnés : choisissez le dossier de l'un d'eux.	La carpeta contiene varios proyectos divididos: elija la carpeta de uno de ellos.
 The folder {} already holds the project {}: a split project needs a folder of its own	Der Ordner {} enthält bereits das Projekt {}: ein geteiltes Projekt braucht einen eigenen Ordner	Le dossier {} contient déjà le projet {} : un projet fractionné a besoin de son propre dossier	La carpeta {} ya contiene el proyecto {}: un proyecto dividido necesita una carpeta propia
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Der Ordner {} enthält Dateien, die zu keinem Projekt gehören ({}): ein geteiltes Projekt braucht einen eigenen Ordner	Le dossier {} contient des fichiers qui n'appartiennent à aucun projet ({}) : un projet fractionné a besoin de son propre dossier	La carpeta {} contiene archivos que no pertenecen a ningún proyecto ({}): un proyecto dividido necesita una carpeta propia
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Der Ordner {} enthält die Dateien eines nicht beendeten Speichern unter: leeren Sie ihn oder wählen Sie einen anderen Ordner	Le dossier {} contient les fichiers d'un Enregistrer sous inachevé : videz-le ou choisissez un autre dossier	La carpeta {} contiene los archivos de un Guardar como que no terminó: vacíela o elija otra carpeta
 The folder {} is not empty: a project folder needs a folder of its own	Der Ordner {} ist nicht leer: ein Projektordner braucht einen eigenen Ordner	Le dossier {} n'est pas vide : un dossier de projet a besoin de son propre dossier	La carpeta {} no está vacía: una carpeta de proyecto necesita una carpeta propia
 The form of the report {} comes from standard {}, further down the list than {}	Das Formular der Auswertung {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le formulaire du rapport {} vient de la norme {}, plus bas dans la liste que {}	El formulario del informe {} viene de la norma {}, más abajo en la lista que {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Das Formular der Auswertung {} kommt aus der Norm {}: Um das des Projekts zu ändern, entfernen Sie es aus der Norm oder nehmen Sie die Norm aus der Liste	Le formulaire du rapport {} vient de la norme {} : pour modifier celui du projet, retirez-le de la norme ou retirez la norme de la liste	El formulario del informe {} viene de la norma {}: para cambiar el del proyecto, quítelo de la norma o quite la norma de la lista
@@ -3040,6 +3051,7 @@ The inputs of a view need names of their own	Die Eingaben einer Ansicht brauchen
 The installation page of {} is full	Die Installationsseite von {} ist voll	La page d'installation de {} est pleine	La página de instalación de {} está llena
 The item is no frame in an opening of a side wall	Das Element ist kein Rahmen in einer Öffnung einer Seitenwand	L'élément n'est pas un cadre dans une ouverture d'une paroi latérale	El elemento no es un marco en una abertura de una pared lateral
 The key of a library item needs its kind	Der Schlüssel eines Bibliothekselements braucht seine Art	La clé d'un élément de bibliothèque a besoin de son type	La clave de un elemento de biblioteca necesita su tipo
+The key reads nothing that is counted, such as {}.name	Der Schlüssel liest nichts, was gezählt wird, etwa {}.name	La clé ne lit rien de ce qui est compté, par exemple {}.name	La clave no lee nada de lo que se cuenta, por ejemplo {}.name
 The key {} at {} does not match the pattern {}	Der Schlüssel {} bei {} passt nicht zum Muster {}	La clé {} à {} ne correspond pas au motif {}	La clave {} en {} no coincide con el patrón {}
 The key {} is no ID of the form client.counter	Der Schlüssel {} ist keine ID der Form client.counter	La clé {} n'est pas un ID de la forme client.counter	La clave {} no es un ID de la forma client.counter
 The key {} is written more than once	Der Schlüssel {} ist mehrmals geschrieben	La clé {} est écrite plusieurs fois	La clave {} está escrita más de una vez
@@ -3058,8 +3070,11 @@ The light transmittance of a glass is above 0 and at most 1	Der Lichttransmissio
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Die Beleuchtung einer Büroetage: ein Großraumbüro, ein Korridor und ein Besprechungsraum mit ihren Nutzungen, LED-Panels mit eigener Lichtverteilung und Downlights als die Felder, die der Bereich Beleuchtung für die Beleuchtungsstärke anordnet, die jede Nutzung fordert; die Lux-Karte der Etage, der Bericht der Räume mit dem, was sie fordern und erreichen, die Leuchten auf dem Installationsplan.	L'éclairage d'un étage de bureaux : un bureau paysager, un couloir et une salle de réunion avec leurs usages, des panneaux LED avec leur propre distribution lumineuse et des downlights comme les champs que l'espace Éclairage dispose pour l'éclairement que chaque usage demande ; la carte des lux du niveau, le rapport des salles avec ce qu'elles demandent et atteignent, les luminaires sur le plan d'installation.	La iluminación de una planta de oficinas: una oficina diáfana, un pasillo y una sala de reuniones con sus usos, paneles LED con su propia distribución luminosa y downlights como los campos que el área Iluminación distribuye para la iluminancia que pide cada uso; el mapa de lux del nivel, el informe de las salas con lo que piden y alcanzan, las luminarias en el plano de instalación.
 The line type {} is built in	Der Linientyp {} ist eingebaut	Le type de trait {} est intégré	El tipo de línea {} viene incluido
 The link does not hold a project	Der Link enthält kein Projekt	Le lien ne contient pas de projet	El enlace no contiene ningún proyecto
+The list has more than {} entries	Die Liste hat mehr als {} Einträge	La liste a plus de {} entrées	La lista tiene más de {} entradas
+The list has no part, such as text: {}	Die Liste hat keinen Teil, etwa text: {}	La liste n'a aucune partie, par exemple text: {}	La lista no tiene ninguna parte, por ejemplo text: {}
 The list of known computers cannot be read, so this host is not recognized.	Die Liste der bekannten Computer kann nicht gelesen werden, daher wird dieser Host nicht erkannt.	La liste des ordinateurs connus ne peut pas être lue, cet hôte n'est donc pas reconnu.	No se puede leer la lista de equipos conocidos, por lo que este anfitrión no se reconoce.
 The list of known computers cannot be read, so this one is not recognized. Double-check the code before approving.	Die Liste der bekannten Computer kann nicht gelesen werden, daher wird dieser nicht erkannt. Prüfen Sie den Code genau, bevor Sie zustimmen.	La liste des ordinateurs connus ne peut pas être lue, celui-ci n'est donc pas reconnu. Vérifiez bien le code avant d'approuver.	No se puede leer la lista de equipos conocidos, por lo que este no se reconoce. Compruebe bien el código antes de aprobar.
+The list {} has no part {}	Die Liste {} hat keinen Teil {}	La liste {} n'a pas de partie {}	La lista {} no tiene ninguna parte {}
 The lock {} was left by a program that stopped and was taken over	Die Sperre {} wurde von einem beendeten Programm hinterlassen und übernommen	Le verrou {} laissé par un programme arrêté a été repris	El bloqueo {} lo dejó un programa que se detuvo y se ha tomado
 The loop does not end within a cycle	Die Schleife endet nicht innerhalb eines Zyklus	La boucle ne se termine pas en un cycle	El bucle no termina dentro de un ciclo
 The lower limit {} is above the upper limit {}	Die untere Grenze {} liegt über der oberen Grenze {}	La limite inférieure {} dépasse la limite supérieure {}	El límite inferior {} es mayor que el límite superior {}
@@ -3574,7 +3589,6 @@ all cables	alle Kabel	tous les câbles	todos los cables
 all wires	alle Drähte	tous les fils	todos los hilos
 and {} more parts	und {} weitere Artikel	et {} autres articles	y {} artículos más
 and {} more task areas	und {} weitere Bereiche der Sehaufgabe	et {} autres zones de travail	y {} áreas de tarea más
-another program changed it	ein anderes Programm hat ihn geändert	un autre programme l'a modifiée	otro programa la ha modificado
 auto: {} (cable {})	auto: {} (Kabel {})	auto : {} (câble {})	auto: {} (cable {})
 auto: {} (connection class {})	auto: {} (Verbindungsklasse {})	auto : {} (classe de liaison {})	auto: {} (clase de conexión {})
 auto: {} (potential {})	auto: {} (Potenzial {})	auto : {} (potentiel {})	auto: {} (potencial {})
@@ -3603,6 +3617,7 @@ does not contain	enthält nicht	ne contient pas	no contiene
 does not equal	ist nicht gleich	n'est pas égal à	no es igual a
 draft	Entwurf	brouillon	borrador
 eHZ on BKE-I	eHZ auf BKE-I	eHZ sur BKE-I	eHZ sobre BKE-I
+each {} stands after a part: what is counted comes first	each {} steht nach einem Teil: Was gezählt wird, kommt zuerst	each {} se trouve après une partie : ce qui est compté vient en premier	each {} está después de una parte: lo que se cuenta va primero
 enclosures not bayed	Schränke nicht angereiht	armoires non juxtaposées	armarios no alineados
 equals	ist gleich	est égal à	es igual a
 exhaust	Entlüftung	échappement	escape
@@ -3804,6 +3819,7 @@ yellow	gelb	jaune	amarillo
 {} has neither a light distribution nor a luminous flux	{} hat weder Lichtverteilung noch Lichtstrom	{} n'a ni distribution lumineuse ni flux lumineux	{} no tiene distribución luminosa ni flujo luminoso
 {} has no MTTFd, B10d, PL or PFHd	{} hat weder MTTFd, B10d, PL noch PFHd	{} n'a ni MTTFd, ni B10d, ni PL, ni PFHd	{} no tiene MTTFd, B10d, PL ni PFHd
 {} has no door or window {}	{} hat keine Tür und kein Fenster {}	{} n'a pas de porte ni de fenêtre {}	{} no tiene puerta ni ventana {}
+{} has no expression	{} hat keinen Ausdruck	{} n'a pas d'expression	{} no tiene ninguna expresión
 {} has no ferrule	{} hat keine Aderendhülse	{} n'a pas d'embout	{} no tiene puntera
 {} has no format to freeze	{} hat kein Format zum Einfrieren	{} n'a pas de format à figer	{} no tiene formato que congelar
 {} has no input or output {}	{} hat keinen Ein- oder Ausgang {}	{} n'a pas d'entrée ou de sortie {}	{} no tiene ninguna entrada o salida {}
@@ -3837,10 +3853,12 @@ yellow	gelb	jaune	amarillo
 {} is a further placement: its data is changed at its function	{} ist eine weitere Platzierung: ihre Daten werden an ihrer Funktion geändert	{} est un placement supplémentaire : ses données se modifient à sa fonction	{} es una colocación adicional: sus datos se cambian en su función
 {} is a further placement: its device tag is changed at its function	{} ist eine weitere Platzierung: ihr Betriebsmittelkennzeichen wird an ihrer Funktion geändert	{} est un placement supplémentaire : son repère d'appareil se modifie à sa fonction	{} es una colocación adicional: su designación de dispositivo se cambia en su función
 {} is a link that leads out of the project folder, to {}. It is not followed: what lies there would get into the archives, copies and exports of the project. Put the file or folder itself in the place of the link; to keep the project on another drive, move the whole project folder there and make a link to it.	{} ist eine Verknüpfung, die aus dem Projektordner hinausführt, nach {}. Ihr wird nicht gefolgt: Was dort liegt, käme in die Archive, Kopien und Exporte des Projekts. Legen Sie die Datei oder den Ordner selbst an die Stelle der Verknüpfung; um das Projekt auf einem anderen Laufwerk zu halten, verschieben Sie den ganzen Projektordner dorthin und legen Sie eine Verknüpfung zu ihm an.	{} est un lien qui mène hors du dossier de projet, vers {}. Il n'est pas suivi : ce qui s'y trouve entrerait dans les archives, les copies et les exports du projet. Mettez le fichier ou le dossier lui-même à la place du lien ; pour garder le projet sur un autre lecteur, déplacez-y le dossier de projet entier et créez un lien vers lui.	{} es un enlace que lleva fuera de la carpeta del proyecto, a {}. No se sigue: lo que hay allí entraría en los archivos comprimidos, las copias y las exportaciones del proyecto. Ponga el archivo o la carpeta en el lugar del enlace; para tener el proyecto en otra unidad, mueva allí toda la carpeta del proyecto y cree un enlace a ella.
+{} is a list: its values are texts	{} ist eine Liste: Ihre Werte sind Texte	{} est une liste : ses valeurs sont des textes	{} es una lista: sus valores son textos
 {} is a name the file system keeps for a device	{} ist ein Name, den das Dateisystem für ein Gerät reserviert	{} est un nom que le système de fichiers réserve à un périphérique	{} es un nombre que el sistema de archivos reserva para un dispositivo
 {} is a room and cannot stand in another room	{} ist ein Raum und kann nicht in einem anderen Raum stehen	{} est une salle et ne peut pas se trouver dans une autre salle	{} es una sala y no puede estar en otra sala
 {} is a setting of the user: only the settings file of the user holds it	{} ist eine Einstellung des Benutzers: nur die Einstellungsdatei des Benutzers enthält sie	{} est un paramètre de l'utilisateur : seul le fichier de paramètres de l'utilisateur le contient	{} es un ajuste del usuario: solo el archivo de ajustes del usuario lo contiene
 {} is a setting of this computer: set it in the settings dialog or with set_setting_level	{} ist eine Einstellung dieses Computers: setzen Sie sie im Einstellungsdialog oder mit set_setting_level	{} est un paramètre de cet ordinateur : définissez-le dans la boîte de dialogue des paramètres ou avec set_setting_level	{} es un ajuste de este equipo: fíjelo en el cuadro de ajustes o con set_setting_level
+{} is a word of the language and cannot be a name here	{} ist ein Wort der Sprache und kann hier kein Name sein	{} est un mot du langage et ne peut pas être un nom ici	{} es una palabra del lenguaje y no puede ser un nombre aquí
 {} is above the last step	{} liegt über der letzten Stufe	{} dépasse le dernier palier	{} está por encima del último escalón
 {} is already defined	{} ist bereits definiert	{} est déjà défini	{} ya está definido
 {} is already planned in this segment	{} ist in diesem Abschnitt schon geplant	{} est déjà planifié dans ce tronçon	{} ya está planificado en este tramo
@@ -3892,6 +3910,7 @@ yellow	gelb	jaune	amarillo
 {} is not a picture or PDF file: {}	{} ist keine Bild- oder PDF-Datei: {}	{} n'est pas un fichier image ou PDF : {}	{} no es un archivo de imagen ni PDF: {}
 {} is not a position	{} ist keine Position	{} n'est pas une position	{} no es una posición
 {} is not a position in {}	{} ist keine Position in {}	{} n'est pas une position dans {}	{} no es una posición en {}
+{} is not a property of this symbol	{} ist keine Eigenschaft dieses Symbols	{} n'est pas une propriété de ce symbole	{} no es una propiedad de este símbolo
 {} is not a property of {}	{} ist keine Eigenschaft von {}	{} n'est pas une propriété de {}	{} no es una propiedad de {}
 {} is not a time	{} ist keine Zeit	{} n'est pas une durée	{} no es un tiempo
 {} is not a unit of {}	{} ist keine Einheit von {}	{} n'est pas une unité de {}	{} no es una unidad de {}
@@ -3923,6 +3942,7 @@ yellow	gelb	jaune	amarillo
 {} is short-circuited through {}	{} ist über {} kurzgeschlossen	{} est court-circuité par {}	{} está cortocircuitado a través de {}
 {} is the archive of a project folder and is only read: import it as a project folder to change the project	{} ist das Archiv eines Projektordners und wird nur gelesen: zum Ändern des Projekts als Projektordner importieren	{} est l'archive d'un dossier de projet et n'est que lue : importez-la comme dossier de projet pour modifier le projet	{} es el archivo comprimido de una carpeta de proyecto y solo se lee: impórtelo como carpeta de proyecto para cambiar el proyecto
 {} is there already: choose another name	{} gibt es bereits: Wählen Sie einen anderen Namen	{} existe déjà : choisissez un autre nom	{} ya existe: elija otro nombre
+{} is there twice	{} ist doppelt vorhanden	{} est présent deux fois	{} aparece dos veces
 {} is too large for an address	{} ist für eine Adresse zu groß	{} est trop grand pour une adresse	{} es demasiado grande para una dirección
 {} is used already	{} ist schon vergeben	{} est déjà utilisé	{} ya está en uso
 {} is used before it is defined	{} wird verwendet, bevor es definiert ist	{} est utilisé avant d'être défini	{} se usa antes de definirse
