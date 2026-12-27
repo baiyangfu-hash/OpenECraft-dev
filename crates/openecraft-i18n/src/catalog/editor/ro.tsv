@@ -416,6 +416,7 @@ Calculation	Calcul
 Calculations	Calcule
 Calling {}…	Se apelează {}…
 Cancel / select tool / clear selection	Anulare / selectare instrument / golire selecție
+Cannot be recovered	Nu poate fi recuperat
 Card	Card
 Cards without station: {}	Carduri fără stație: {}
 Cell temperatures of the strings	Temperaturile celulelor șirurilor
@@ -1031,6 +1032,7 @@ Evenness	Cel mai mare raportat la cel mai mic
 Every change of the assistant is an undo step of its own	Fiecare modificare a asistentului este un pas de anulare separat
 Every command of the editor and of the plugins by name	Orice comandă a editorului și a pluginurilor, după nume
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Fiecare conexiune primește un singur număr pentru toate conductoarele sale; cele două părți ale unei borne sunt conexiuni separate.
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Fiecare fișier modificat de reparație este mai întâi copiat lângă dosarul proiectului. Toate celelalte fișiere rămân așa cum sunt.
 Every item of the scope that meets the conditions must meet the requirement.	Fiecare element din domeniu care îndeplinește condițiile trebuie să îndeplinească cerința.
 Every library item that can be judged is used.	Toate elementele de bibliotecă ce pot fi evaluate sunt folosite.
 Every project without a value of its own takes this one	Fiecare proiect fără valoare proprie o preia pe aceasta
@@ -2442,7 +2444,9 @@ Renumber contact	Renumerotare contact
 Renumber pages	Renumerotare pagini
 Renumber pages…	Renumerotare pagini…
 Reopen last project	Redeschide ultimul proiect
+Repair project folder	Repară dosarul proiectului
 Repair {} findings	Reparare {} constatări
+Repairing the project folder	Se repară dosarul proiectului
 Repeat	Repetă
 Replace	Înlocuire
 Replace all	Înlocuire totală
@@ -2493,6 +2497,9 @@ Reset to standard	Resetare la standard
 Restart and update	Repornește și actualizează
 Restore	Restaurare
 Restore down	Restabilire
+Restored as it was last saved	Restaurat așa cum a fost salvat ultima dată
+Restored, but later changes are missing	Restaurat, dar lipsesc modificări ulterioare
+Restored; whether later changes are missing is not known	Restaurat; nu se știe dacă lipsesc modificări ulterioare
 Resulting: {} · {} · {} · {} m	Rezultat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Rezultatele unei stări anterioare: proiectul s-a schimbat de la ultima verificare
 Results of the project check	Rezultatele verificării proiectului
@@ -3050,6 +3057,7 @@ The comment or markup is no longer in the project	Comentariul sau marcajul nu ma
 The connection runs from {} to {} now	Conexiunea merge acum de la {} la {}
 The coordinates start from the page origin again	Coordonatele pornesc din nou de la originea paginii
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Copia este creată din starea salvată pe serverul de proiecte. Modificările pe care alți utilizatori nu le-au salvat încă nu fac parte din ea. Sesiunile, blocările și drepturile de acces nu se copiază; originalul rămâne așa cum este.
+The copy of the last session stays open until you agree to replace it.	Copia ultimei sesiuni rămâne deschisă până când acceptați înlocuirea ei.
 The crossed wires get free cores of the cable in order	Conductoarele intersectate primesc pe rând fire libere ale cablului
 The current page belongs to option {}.	Pagina curentă aparține opțiunii {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Cel mai întunecat punct de pe marginile benzii cu jumătate din lățimea căii: jumătate din ce cere axa
@@ -3215,6 +3223,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	Șina sau baza de montaj; accesoriile ei sunt cârligele, clemele și balastul
 The recalculation keeps frozen routes as long as they are still possible	Recalcularea păstrează traseele fixate atât timp cât sunt încă posibile
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Copia de recuperare a ultimei sesiuni nu a putut fi deschisă; este păstrată până când proiectul deschis se schimbă.
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	Reparația ia fișierele deteriorate din copia de rezervă din {} și reface modificările ulterioare păstrate în istoric:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Raportul Totaluri canale și șine (bare) listează și barele sistemelor de bare colectoare
 The report as tables and report pages	Raportul ca tabele și pagini de raport
 The report block has changed	Blocul de raport s-a schimbat
@@ -3459,6 +3468,7 @@ Web at cutouts	Punte de material la decupaje
 Web between holes	Punte de material între găuri
 Welcome page	Pagina de start
 Welcome to OpenECraft	Bun venit în OpenECraft
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	Ce nu poate fi recuperat va lipsi apoi din proiect; ce a mai rămas se păstrează în copii.
 What is new	Noutăți
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Ce este selectat în amplasarea în tablou sau în vederea 3D, pe pagina sa din schemă: funcția principală a unui dispozitiv, conductoarele unei conexiuni, firele unui cablu
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Ce este selectat în schemă este selectat și în amplasarea în tablou și în vederea 3D, și invers: dispozitive, borne, conductoare și cabluri
@@ -3749,6 +3759,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cable passages to {}	{} treceri de cabluri spre {}
 {} cables	{} cabluri
 {} cables, {} %	{} cabluri, {} %
+{} cannot be repaired from its backup.	{} nu poate fi reparat din copia de rezervă.
 {} catalog parts added	S-au adăugat {} articole de catalog
 {} cells changed	{} celule modificate
 {} cells changed, {} problems: {}	{} celule modificate, {} probleme: {}
@@ -3773,6 +3784,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} could not be imported as parts.	{} nu a putut fi importat ca articole.
 {} could not be imported.	{} nu a putut fi importat.
 {} could not be removed from the browser: {}	{} nu a putut fi eliminat din browser: {}
+{} could not be repaired.	{} nu a putut fi reparat.
 {} details	{} detalii
 {} device descriptions imported	{} descrieri de dispozitiv importate
 {} devices	{} aparate
@@ -3933,6 +3945,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	Între timp, {} a fost modificat pe serverul de proiecte. Ce ați introdus se păstrează; creați din nou copia pentru a copia starea salvată curentă.
 {} was imported into the parts database; its page no longer exists	{} a fost importat în baza de date de articole; pagina sa nu mai există
 {} was not opened: the original could not be kept.	{} nu a fost deschis: originalul nu a putut fi păstrat.
+{} was repaired. The files as they were: {}	{} a fost reparat. Fișierele așa cum erau: {}
 {} was taken there and is now {}.	{} era deja folosit acolo și acum este {}.
 {} windows	{} ferestre
 {} wire pieces joined	{} segmente de conductor unite

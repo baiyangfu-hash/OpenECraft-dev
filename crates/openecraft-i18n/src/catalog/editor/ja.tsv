@@ -406,6 +406,7 @@ Calculation	計算
 Calculations	計算
 Calling {}…	{} を呼び出し中…
 Cancel / select tool / clear selection	キャンセル / ツールの選択 / 選択の解除
+Cannot be recovered	復元できません
 Card	カード
 Cards without station: {}	ステーションのないカード: {}
 Cell temperatures of the strings	ストリングのセル温度
@@ -1004,6 +1005,7 @@ Evenness	均斉度
 Every change of the assistant is an undo step of its own	アシスタントの各変更はそれぞれ 1 つの元に戻すステップです
 Every command of the editor and of the plugins by name	エディターとプラグインのすべてのコマンドを名前で
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	各接続には、そのすべての電線に対して 1 つの番号が付きます。端子の両側は別々の接続です。
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	修復で変更されるファイルは、先にすべてプロジェクトフォルダーの隣にコピーされます。その他のファイルはそのまま残ります。
 Every item of the scope that meets the conditions must meet the requirement.	条件を満たす対象範囲内のすべての項目は、要件を満たす必要があります。
 Every library item that can be judged is used.	判定できるライブラリ項目はすべて使用されています。
 Every project without a value of its own takes this one	独自の値を持たないすべてのプロジェクトがこの値を使います
@@ -2369,7 +2371,9 @@ Renumber contact	接点番号を振り直す
 Renumber pages	ページの再番号付け
 Renumber pages…	ページの再番号付け…
 Reopen last project	前回のプロジェクトを再度開く
+Repair project folder	プロジェクトフォルダーを修復
 Repair {} findings	検出事項 {} 件を修復
+Repairing the project folder	プロジェクトフォルダーを修復しています
 Repeat	繰り返す
 Replace	置換
 Replace all	すべて置換
@@ -2418,6 +2422,9 @@ Reset to standard	標準にリセット
 Restart and update	再起動して更新
 Restore	復元
 Restore down	元のサイズに戻す
+Restored as it was last saved	最後に保存された状態に復元
+Restored, but later changes are missing	復元されますが、その後の変更は失われます
+Restored; whether later changes are missing is not known	復元されます。その後の変更が失われるかどうかは不明です
 Resulting: {} · {} · {} · {} m	結果: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	以前の状態の結果です。前回のチェック以降にプロジェクトが変更されました
 Results of the project check	プロジェクトのチェック結果
@@ -2960,6 +2967,7 @@ The comment or markup is no longer in the project	コメントまたはマーク
 The connection runs from {} to {} now	接続は {} から {} になりました
 The coordinates start from the page origin again	座標は再びページの原点から始まります
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	コピーはプロジェクトサーバーに保存されている状態から作成されます。他のユーザーがまだ保存していない変更は含まれません。セッション、ロック、アクセス権はコピーされません。元のプロジェクトはそのままです。
+The copy of the last session stays open until you agree to replace it.	前回のセッションのコピーは、置き換えに同意するまで開いたままです。
 The crossed wires get free cores of the cable in order	横切った電線にケーブルの空き心線が順番に割り当てられます
 The current page belongs to option {}.	現在のページはオプション {} に属しています。
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	経路の半分の幅の帯の縁で最も暗い点: 中心線が求める値の半分
@@ -3116,6 +3124,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	レールまたは架台。付属品はフック、クランプ、バラスト
 The recalculation keeps frozen routes as long as they are still possible	再計算では、可能な限り固定されたルートが維持されます
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	前回のセッションの復元コピーを開けませんでした。開いているプロジェクトが変更されるまで保持されます。
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	修復では、破損したファイルを {} のバックアップから取り出し、その後の履歴に残っている変更を再度適用します:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	レポート ダクトとレールの合計 (定尺本数) にブスバーシステムのバーも記載します
 The report as tables and report pages	表とレポートページとしてのレポート
 The report block has changed	レポートブロックが変更されました
@@ -3357,6 +3366,7 @@ Web at cutouts	切り欠きの残し幅
 Web between holes	穴間の残し幅
 Welcome page	スタートページ
 Welcome to OpenECraft	OpenECraft へようこそ
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	復元できないものは修復後のプロジェクトに含まれません。残っている部分はコピーに保存されます。
 What is new	新機能
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	盤レイアウトまたは3Dビューで選択したものを回路図のそのページで表示：デバイスの主機能、接続の電線、ケーブルの心線
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	回路図で選択したものは盤レイアウトと3Dビューでも選択され、その逆も同様です：デバイス、端子、電線、ケーブル
@@ -3637,6 +3647,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cable passages to {}	{} へのケーブル貫通口 {} 個
 {} cables	ケーブル {} 本
 {} cables, {} %	ケーブル {} 本、{} %
+{} cannot be repaired from its backup.	{} はバックアップから修復できません。
 {} catalog parts added	{} 個のカタログ部品を追加しました
 {} cells changed	{} 個のセルを変更しました
 {} cells changed, {} problems: {}	{} 個のセルを変更しました。{} 件の問題: {}
@@ -3660,6 +3671,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} corners, {} m², {} m round	頂点 {} 個、{} m²、周長 {} m
 {} could not be imported as parts.	{} を部品としてインポートできませんでした。
 {} could not be imported.	{} をインポートできませんでした。
+{} could not be repaired.	{} を修復できませんでした。
 {} details	{} の詳細
 {} device descriptions imported	{} 件のデバイス記述をインポートしました
 {} devices	デバイス {}
@@ -3813,6 +3825,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	その間に {} がプロジェクトサーバーで変更されました。入力した内容は保持されます。現在保存されている状態をコピーするには、もう一度コピーを作成してください。
 {} was imported into the parts database; its page no longer exists	{} を部品データベースにインポートしました。ページはもう存在しません
 {} was not opened: the original could not be kept.	{} は開かれませんでした: 元のファイルを保持できませんでした。
+{} was repaired. The files as they were: {}	{} を修復しました。元のファイル: {}
 {} was taken there and is now {}.	{} はコピー先で使われていたため {} になりました。
 {} windows	ウィンドウ {} 個
 {} wire pieces joined	{} 個の電線部分を結合しました

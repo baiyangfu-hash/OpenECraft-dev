@@ -416,6 +416,7 @@ Calculation	Beräkning
 Calculations	Beräkningar
 Calling {}…	Anropar {}…
 Cancel / select tool / clear selection	Avbryt / välj verktyg / rensa markering
+Cannot be recovered	Kan inte återställas
 Card	Kort
 Cards without station: {}	Kort utan station: {}
 Cell temperatures of the strings	Celltemperaturer för strängarna
@@ -1031,6 +1032,7 @@ Evenness	Störst genom minst
 Every change of the assistant is an undo step of its own	Varje ändring från assistenten är ett eget ångringssteg
 Every command of the editor and of the plugins by name	Alla kommandon i redigeraren och i plugins efter namn
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Varje förbindelse får ett nummer för alla sina ledningar; plintens två sidor är separata förbindelser.
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Varje fil som reparationen ändrar kopieras först bredvid projektmappen. Alla andra filer förblir som de är.
 Every item of the scope that meets the conditions must meet the requirement.	Varje objekt i omfattningen som uppfyller villkoren måste uppfylla kravet.
 Every library item that can be judged is used.	Alla biblioteksobjekt som kan bedömas används.
 Every project without a value of its own takes this one	Varje projekt utan eget värde tar detta
@@ -2442,7 +2444,9 @@ Renumber contact	Numrera om kontakt
 Renumber pages	Numrera om sidor
 Renumber pages…	Numrera om sidor…
 Reopen last project	Öppna senaste projektet igen
+Repair project folder	Reparera projektmappen
 Repair {} findings	Reparera {} avvikelser
+Repairing the project folder	Reparerar projektmappen
 Repeat	Upprepa
 Replace	Ersätt
 Replace all	Ersätt alla
@@ -2493,6 +2497,9 @@ Reset to standard	Återställ till standard
 Restart and update	Starta om och uppdatera
 Restore	Återställ
 Restore down	Återställ
+Restored as it was last saved	Återställd som den senast sparades
+Restored, but later changes are missing	Återställd, men senare ändringar saknas
+Restored; whether later changes are missing is not known	Återställd; det är inte känt om senare ändringar saknas
 Resulting: {} · {} · {} · {} m	Resultat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Resultat från ett tidigare tillstånd: projektet har ändrats sedan den senaste kontrollen
 Results of the project check	Resultat av projektkontrollen
@@ -3050,6 +3057,7 @@ The comment or markup is no longer in the project	Kommentaren eller markeringen 
 The connection runs from {} to {} now	Förbindelsen går nu från {} till {}
 The coordinates start from the page origin again	Koordinaterna utgår åter från sidans origo
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopian skapas från det läge som är sparat på projektservern. Ändringar som andra användare ännu inte har sparat ingår inte. Sessioner, lås och åtkomsträttigheter kopieras inte; originalet förblir som det är.
+The copy of the last session stays open until you agree to replace it.	Kopian från den senaste sessionen förblir öppen tills du godkänner att den ersätts.
 The crossed wires get free cores of the cable in order	De korsade ledningarna får kabelns lediga ledare i ordning
 The current page belongs to option {}.	Den aktuella sidan hör till alternativ {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Den mörkaste punkten på kanterna av bandet som är halvt så brett som vägen: hälften av vad mittlinjen kräver
@@ -3216,6 +3224,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	Skenan eller monteringsfoten; dess tillbehör är krokar, klämmor och ballast
 The recalculation keeps frozen routes as long as they are still possible	Omberäkningen behåller frysta dragningar så länge de fortfarande är möjliga
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Återställningskopian från den senaste sessionen kunde inte öppnas; den behålls tills det öppna projektet ändras.
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	Reparationen tar de skadade filerna från säkerhetskopian från {} och gör om de senare ändringarna i historiken:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Rapporten Summor för kabelkanaler och skenor (stänger) tar även med skenorna i samlingsskenesystemen
 The report as tables and report pages	Rapporten som tabeller och rapportsidor
 The report block has changed	Rapportblocket har ändrats
@@ -3460,6 +3469,7 @@ Web at cutouts	Material vid urtag
 Web between holes	Material mellan hål
 Welcome page	Startsida
 Welcome to OpenECraft	Välkommen till OpenECraft
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	Det som inte kan återställas saknas sedan i projektet; det som finns kvar av det ligger i kopiorna.
 What is new	Nyheter
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Det som är markerat i skåplayouten eller 3D-vyn, på dess sida i schemat: en apparats huvudfunktion, en förbindelses ledningar, en kabels ledare
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Det som är markerat i schemat markeras också i skåplayouten och 3D-vyn, och tvärtom: apparater, plintar, ledningar och kablar
@@ -3750,6 +3760,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cable passages to {}	{} kabelgenomföringar till {}
 {} cables	{} kablar
 {} cables, {} %	{} kablar, {} %
+{} cannot be repaired from its backup.	{} kan inte repareras från sin säkerhetskopia.
 {} catalog parts added	{} katalogartiklar tillagda
 {} cells changed	{} celler ändrade
 {} cells changed, {} problems: {}	{} celler ändrade, {} problem: {}
@@ -3774,6 +3785,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} could not be imported as parts.	{} kunde inte importeras som artiklar.
 {} could not be imported.	{} kunde inte importeras.
 {} could not be removed from the browser: {}	{} kunde inte tas bort från webbläsaren: {}
+{} could not be repaired.	{} kunde inte repareras.
 {} details	{} detaljer
 {} device descriptions imported	{} enhetsbeskrivningar importerade
 {} devices	{} enheter
@@ -3934,6 +3946,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	{} har under tiden ändrats på projektservern. Dina inmatningar behålls; skapa kopian igen för att kopiera det nu sparade läget.
 {} was imported into the parts database; its page no longer exists	{} importerades till artikeldatabasen; dess sida finns inte längre
 {} was not opened: the original could not be kept.	{} öppnades inte: originalet kunde inte sparas.
+{} was repaired. The files as they were: {}	{} har reparerats. Filerna som de var: {}
 {} was taken there and is now {}.	{} var redan upptaget där och är nu {}.
 {} windows	{} fönster
 {} wire pieces joined	{} ledningsdelar sammanslagna

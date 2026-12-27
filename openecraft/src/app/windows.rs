@@ -166,6 +166,7 @@ impl App {
         self.upgrade_window(ctx);
         self.text_heights_window(ctx);
         self.raised_window(ctx);
+        self.repair_window(ctx);
         self.join_request_window(ctx);
         self.confirm_host_window(ctx);
         self.known_computers_window(ctx);
