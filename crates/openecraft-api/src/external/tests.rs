@@ -1877,7 +1877,6 @@ fn a_definition_of_one_step_that_reads_connections_is_kept_until_they_change() {
     let log = Arc::new(Mutex::new(Vec::new()));
     let p = analyst(&["connections"], log.clone());
     let mut prj = demo_project();
-    let (page, sym) = loose_symbol(&mut prj);
     prj.forms.report_defs.push(openecraft_core::forms::ReportDef { name: "wired".into(), code: "wiring_seen".into(), ..Default::default() });
     assert!(prj.forms.report_defs.last().unwrap().is_step());
     let (page, sym) = loose_symbol(&mut prj);
