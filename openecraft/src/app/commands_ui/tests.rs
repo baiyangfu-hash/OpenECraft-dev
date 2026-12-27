@@ -962,7 +962,7 @@ fn undo_the_rest_can_be_chosen_once_another_user_changed_a_part_of_the_last_step
 
 #[test]
 fn devices_pasted_to_number_later_have_a_question_mark_until_the_run() {
-    let (ctx, mut app) = opened_demo();
+    let (ctx, mut app) = crate::app::tests::opened_demo();
     let (page, id) = app.session.prj.pages.iter().enumerate().find_map(|(i, p)| Some((i, p.symbols.iter().find(|s| s.tag == "-Q1")?.id))).unwrap();
     app.active_doc = Pane::Page;
     app.session.page = page;
