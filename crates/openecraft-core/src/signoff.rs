@@ -302,7 +302,7 @@ pub fn completed(before: &Project, after: &Project, touched: &Touched, own: bool
 /// All that [`completed`] looks for, one kind after another.
 fn signs<'a>(before: &'a Project, after: &'a Project, touched: &'a Touched, own: bool) -> impl Iterator<Item = Sign> + 'a {
     let written = ["revisions", "workflow", "review", "info"].iter().any(|f| touched.has(f));
-    let kinds: [Box<dyn FnOnce() -> Option<Sign> + 'a>; 7] = [
+    let kinds: [Box<dyn FnOnce() -> Option<Sign> + 'a>; 8] = [
         Box::new(|| policy(before, after)),
         Box::new(move || if written { revisions(before, after) } else { None }),
         Box::new(|| unlocked(before, after, touched)),
