@@ -95,16 +95,6 @@ impl Refusal {
     }
 }
 
-/// Refuses an edit of released pages among `pages`.
-pub fn released(prj: &Project, pages: impl IntoIterator<Item = usize>) -> Result<(), String> {
-    let refusal = Refusal::of(prj, pages.into_iter().map(|i| prj.pages[i].id));
-    if refusal.is_empty() {
-        Ok(())
-    } else {
-        Err(refusal.refuse())
-    }
-}
-
 /// The refusal that made the error `message` (the one [`Refusal::refuse`] returned last), if any.
 pub fn take(message: &str) -> Option<Refusal> {
     LAST.with(|l| l.borrow_mut().take()).filter(|(m, _)| m == message).map(|(_, r)| r)
