@@ -3978,8 +3978,8 @@ Report name (page heading)	Name der Auswertung (Seitenüberschrift)	Nom du rappo
 Report page	Berichtsseite	Page de rapport	Página de informe
 Report table	Auswertungstabelle	Tableau de rapport	Tabla de informe
 Report with all harness wires	Bericht mit allen Kabelbaum-Leitungen	Rapport avec tous les fils du faisceau	Informe con todos los hilos del mazo
-Reports: {} of {}	Berichte: {} von {}	Rapports : {} sur {}	Informes: {} de {}
 Reports, cross references and title blocks print page names with zeros in front up to this number of characters, the sub-page included; the pages keep their names	Auswertungen, Querverweise und Schriftfelder geben Seitennamen mit führenden Nullen bis zu dieser Zahl von Zeichen aus, die Unterseite eingeschlossen; die Seiten behalten ihre Namen	Les rapports, les renvois et les cartouches écrivent les noms de page avec des zéros devant jusqu'à ce nombre de caractères, sous-page comprise ; les pages gardent leurs noms	Los informes, las referencias cruzadas y los cajetines escriben los nombres de página con ceros delante hasta este número de caracteres, subpágina incluida; las páginas conservan sus nombres
+Reports: {} of {}	Berichte: {} von {}	Rapports : {} sur {}	Informes: {} de {}
 Representation	Darstellung	Représentation	Representación
 Representation {} added to macro {}	Darstellungsart {} zum Makro {} hinzugefügt	Type de représentation {} ajouté à la macro {}	Tipo de representación {} añadido a la macro {}
 Representation {} of macro {} replaced	Darstellungsart {} des Makros {} ersetzt	Type de représentation {} de la macro {} remplacé	Tipo de representación {} de la macro {} reemplazado
