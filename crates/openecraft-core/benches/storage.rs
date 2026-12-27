@@ -547,7 +547,13 @@ fn measure_journal(pages: usize, root: &Path) -> (f64, bool) {
         news.push(last.clone());
     }
     let burst = fold_edits(&mut store, &dir, &mut journal, &mut base, news, Some(10));
-    assert!(fold_macro.files <= mac.2, "the fold writes {} files, the whole save {}", fold_macro.files, mac.2);
+    // Both ways on the same edit, not timed: every round changes another page with other devices, so other files.
+    round += 1;
+    let new = Edit::Macro.apply(&base, round);
+    let whole = store.changes(Some(&base), &new, false).expect("changes");
+    let whole = whole.pages.len() + whole.records.len() + whole.files.len();
+    let fold = fold_edits(&mut store, &dir, &mut journal, &mut base, vec![new], Some(1));
+    assert!(fold.files <= whole, "the fold writes {} files, the whole save {whole}", fold.files);
     let hashes = std::fs::metadata(dir.join(integrity::HASHES)).map_or(0, |m| m.len());
     let whole = (0..runs).map(|_| {
         let start = Instant::now();
@@ -581,7 +587,7 @@ fn measure_journal(pages: usize, root: &Path) -> (f64, bool) {
         let limit = SIZES.iter().position(|&size| size == pages).map(|at| limits[at]);
         let over = limit.is_some_and(|limit| time > limit);
         ok &= !over;
-        println!("  {name:<46} {time:>10.1} ms{}{}", limit.map_or(String::new(), |limit| format!(", limit {limit:.0}")), if over { "  OVER THE LIMIT" } else { "" });
+        println!("  {name:<46} {time:>10.2} ms{}{}", limit.map_or(String::new(), |limit| format!(", limit {limit:.0}")), if over { "  OVER THE LIMIT" } else { "" });
     }
     (fold_macro.total(), ok)
 }
