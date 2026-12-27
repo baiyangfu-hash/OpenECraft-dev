@@ -38,7 +38,7 @@ defecto, dos colores como `WH/LBU`) y las listas de hilos, las etiquetas de hilo
 marcado los muestran tal como están escritos. Un código que usan hilos o potenciales no
 se puede eliminar.
 
-**Seguimiento** (*Ver › Mostrar*) resalta la conexión del hilo seleccionado en todas las páginas y sigue activo al pasar
+**Seguimiento** (*Conexiones › Potenciales*) resalta la conexión del hilo seleccionado en todas las páginas y sigue activo al pasar
 páginas; el mismo comando lo desactiva. *Seguir la red* sigue los hilos por los puntos de interrupción hasta los
 siguientes puntos de conexión de dispositivos y bornes, *Seguir la señal* continúa a través de bornes, conectores y
 dispositivos de protección (fusibles, interruptores automáticos) hasta los contactos principales que la conmutan y las cargas, *Seguir el potencial*
