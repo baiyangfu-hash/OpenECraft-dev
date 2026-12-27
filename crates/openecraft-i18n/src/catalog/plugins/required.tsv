@@ -3309,8 +3309,8 @@ z of the foot of the rod in the floor plan of the building, mm	z des Fußes der 
 {} is no distance in mm	{} ist kein Abstand in mm	{} n'est pas une distance en mm	{} no es una distancia en mm
 {} is no folder or file inside the plugin's source	{} ist kein Ordner und keine Datei in der Quelle des Plugins	{} n'est ni un dossier ni un fichier dans la source du plugin	{} no es una carpeta ni un archivo dentro del origen del plugin
 {} is no folder, archive or Git repository	{} ist kein Ordner, Archiv oder Git-Repository	{} n'est ni un dossier, ni une archive, ni un dépôt Git	{} no es una carpeta, un archivo comprimido ni un repositorio Git
-{} is no pair from>to of representation types	{} ist kein Paar von>nach von Darstellungsarten	{} n'est pas une paire de>vers de types de représentation	{} no es un par de>a de tipos de representación
 {} is no number of rows	{} ist keine Zeilenanzahl	{} n'est pas un nombre de lignes	{} no es un número de filas
+{} is no pair from>to of representation types	{} ist kein Paar von>nach von Darstellungsarten	{} n'est pas une paire de>vers de types de représentation	{} no es un par de>a de tipos de representación
 {} is no part of a single value	{} ist kein Teil eines einzelnen Werts	{} ne fait pas partie d'une valeur simple	{} no forma parte de un valor simple
 {} is no public key of plugins	{} ist kein öffentlicher Schlüssel für Plugins	{} n'est pas une clé publique de plugins	{} no es una clave pública de plugins
 {} is no single value	{} ist kein einzelner Wert	{} n'est pas une valeur simple	{} no es un valor simple
