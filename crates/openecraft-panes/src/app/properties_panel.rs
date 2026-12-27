@@ -1580,6 +1580,10 @@ impl PropertiesState<'_> {
                 out.opens.push(Open::WireNumber { wires, number: number.trim().to_string() });
             }
         }
+        for change in super::drawing_ui::wire_ends(ui, self.session, id) {
+            let (name, args) = change.command();
+            out.steps.push(Step::Command { name, args });
+        }
         if !conns.is_empty() {
             ui.add_space(6.0);
             ui_kit::card(ui, |ui| {
