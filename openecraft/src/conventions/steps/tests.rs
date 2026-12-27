@@ -8,7 +8,7 @@ const PARITY: &str = include_str!("../command_parity.txt");
 /// The most lines each state without a command may have. Lower a number when lines go; it is not to rise. It is no exact
 /// count, so that two pull requests that each remove a line do not fail together once both are merged. That can leave it
 /// above the lines there are: lower it to them with the next change, or the slack lets a new edit in.
-const MOST: [(State, usize); 3] = [(State::Gap, 136), (State::Person, 2), (State::Follows, 17)];
+const MOST: [(State, usize); 3] = [(State::Gap, 135), (State::Person, 2), (State::Follows, 17)];
 
 /// The crates that change the open project of an application, each after those it uses. The command line and
 /// `openecraft-api` are left out: what they change is a command or tool already.
@@ -58,18 +58,29 @@ fn commands() -> BTreeSet<String> {
     names.extend(output::TOOLS.iter().map(|t| t.name.to_string()));
     names.extend(output::HOSTED.iter().map(|t| t.name.to_string()));
     // The tools of the command line, a crate the editor does not depend on: `Tool { name: "…"`, or `Tool { name: SYNC.name`
-    // with the constant in `openecraft-api`.
+    // with the constant in `openecraft-api`, or a text constant of the model (`name: held::BRANCH_UPDATE`).
     let (mut cli, mut api) = (Vec::new(), Vec::new());
     rust_files(&root().join("cli/src"), &mut cli);
     rust_files(&root().join("crates/openecraft-api/src"), &mut api);
+    rust_files(&root().join("crates/openecraft-model/src"), &mut api);
     let quoted = |t: &str| t.split('"').nth(1).map(str::to_string);
-    let constant = |name: &str| api.iter().find_map(|(_, text)| quoted(text.split(&format!("pub const {name}: ")).nth(1)?.split("name: ").nth(1)?));
+    let constant = |name: &str| {
+        let value = api.iter().find_map(|(_, text)| {
+            let after = text.split(&format!("pub const {name}: ")).nth(1)?;
+            quoted(if after.starts_with('&') { after } else { after.split("name: ").nth(1)? })
+        });
+        value.unwrap_or_else(|| panic!("the constant {name} that names a tool is not found"))
+    };
     let name = |t: &str| {
         let value = t.trim_start().strip_prefix("name: ")?;
-        if value.starts_with('"') { quoted(value) } else { constant(value.split(".name").next()?) }
+        if value.starts_with('"') {
+            return quoted(value);
+        }
+        let path = value.split([',', '\n']).next()?.trim().trim_end_matches(".name");
+        path.rsplit("::").next().map(constant)
     };
     let tools: BTreeSet<String> = cli.iter().flat_map(|(_, text)| text.split("Tool {").skip(1)).filter_map(name).collect();
-    assert!(["branch_merge", "sync_library"].iter().all(|t| tools.contains(*t)) && tools.len() > 50, "the tools of the command line are not found: {tools:?}");
+    assert!(["branch_merge", "branch_update", "sync_library"].iter().all(|t| tools.contains(*t)) && tools.len() > 50, "the tools of the command line are not found: {tools:?}");
     names.extend(tools);
     names.retain(|n| effect(n) == Effect::Change);
     names

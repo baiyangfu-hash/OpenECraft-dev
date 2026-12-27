@@ -42,7 +42,6 @@ apply_settings_to_schemes	command	edit_property_schemes
 assign_connections_to_harness	gap	harnesses: set_harness_line takes a whole cable, not single connections	crates/openecraft-panes/src/app/properties_panel/steps.rs
 assign_model	gap	3D or 2D model of a part of the project; parts_attach is for the parts server	crates/openecraft-panes/src/app/vault_ui.rs openecraft/src/app/files.rs
 assign_wires_to_cable	command	update_wire assign_core
-branch_update	gap	branches: no tool takes later changes of the project into a branch	crates/openecraft-session/src/session/branches.rs
 change_project_properties	gap	batch_project_properties changes project files, not the open project	crates/openecraft-panes/src/app/projects_ui.rs
 choose_default_title_block	command	set_default_title_block
 client	follows	the step of another editor or agent, applied by the host under the name it was made with	crates/openecraft-session/src/session/local.rs
