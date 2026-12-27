@@ -161,6 +161,11 @@ estructura de su grupo* coloca el esquema de bornes de `=A1+CAB1-X1` en `=A1+CAB
 identificador sin estructura se queda en la del bloque. El comando es `set_report_block` con
 `description`, `own_structure` y `numbering`.
 
+*Esquema de informe* en las propiedades de una regleta, un conector, un cable u otro aparato (`device.report_scheme`,
+`cable.report_scheme`) nombra un esquema de informe propio: en un bloque con páginas por grupo, las páginas de ese aparato
+lo toman en lugar del esquema del bloque, con sus columnas, filas por página y título. Queda el esquema del bloque cuando
+el informe no tiene un esquema de ese nombre o cuando este agrupa las filas por otra columna.
+
 **Tabla de informe en una página de dibujo**: *Insertar › Tabla de informe* coloca la tabla de cualquier informe en una
 página de esquema, de vista general u otra página de dibujo. Sigue al proyecto, admite un esquema de informe y un filtro
 de grupos, y se puede limitar a las filas que llevan a un elemento de su página. Tiene un área fija con espacio para un

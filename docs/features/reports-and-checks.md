@@ -166,6 +166,11 @@ and the columns of the report by their header, as in the first row: `{report} {f
 at `=A1+CAB1`; a tag without a structure stays at that of the block. The command is
 `set_report_block` with `description`, `own_structure` and `numbering`.
 
+*Report scheme* in the properties of a strip, plug, cable or other device (`device.report_scheme`,
+`cable.report_scheme`) names a report scheme of its own: in a block with pages per group, the pages of that device take
+it instead of the scheme of the block, with its columns, rows per page and title. The scheme of the block stays where
+the report has no scheme of that name, or where that one groups the rows by another column.
+
 **Report table on a drawing page**: *Insert › Report table* places the table of any report on a schematic, overview or
 other drawing page. It follows the project, takes a report scheme and a group filter, and can be limited to the rows
 that lead to an item of its page. It has a fixed area with room for a number of rows; what has no room is counted below
