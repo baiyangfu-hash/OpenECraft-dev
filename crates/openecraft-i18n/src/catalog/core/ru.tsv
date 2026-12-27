@@ -221,7 +221,6 @@ Buried	В земле
 Bus address	Адрес на шине
 Bus connection to {}: the station does not exist	Шинное соединение с {}: станция не существует
 Bus connection {} - {}: cable {} does not exist	Шинное соединение {} - {}: кабель {} не существует
-Bus coupler	Шинный соединитель
 Busbar machine	Станок для обработки шин
 Busbar ratings	Номинальные параметры сборных шин
 Busbar system	Система сборных шин
@@ -233,7 +232,6 @@ By device	По устройству
 By position (top left first)	По положению (сначала левый верхний)
 By wire number	По номеру провода
 CH (Switzerland)	CH (Швейцария)
-CPU	CPU
 Cable bridge	Кабельная эстакада
 Cable connection diagram	Схема подключения кабелей
 Cable definition on page {} refers to the unknown cable {}	Определение кабеля на листе {} ссылается на неизвестный кабель {}
@@ -1695,7 +1693,6 @@ Power module	Модуль питания
 Power per area (W/m²)	Мощность на площадь (W/m²)
 Power supplies, transformers	Блоки питания, трансформаторы
 Power supplies, transformers and batteries	Блоки питания, трансформаторы и батареи
-Power supply	Электропитание
 Power supply AC/DC	Блок питания AC/DC
 Power supply and transformers	Электропитание и трансформаторы
 Power supply load budget	Баланс нагрузки блоков питания
@@ -2917,6 +2914,7 @@ yellow	жёлтый
 {} single part assignments converted to part lists	Отдельных назначений изделий преобразовано в списки изделий: {}
 {} stands outside the plot boundary	{} находится за границей участка
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Символы или значения символов по умолчанию ({}) указывают расположение свойств, которого больше нет ни в одном стандарте проекта: назначьте другое или восстановите его файл
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	Символы ({}) показывают не те тексты, которые размещает их расположение свойств {}: разместите его заново у всех символов, которые его используют; тексты, изменённые у символа, сохраняются
 {} symbols, {} wires, {} texts / graphics	Символов: {}, проводов: {}, текстов / графики: {}
 {} takes a colour written #rrggbb, not {}	{} принимает цвет в виде #rrggbb, а не {}
 {} takes a number	{} принимает число
