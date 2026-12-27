@@ -165,7 +165,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("cutout_color", Kind::Int, tr_const!("Its colour (AutoCAD colour index, 1 to 255)")),
             optional("limit_diameter", Kind::Num, tr_const!("Round holes and cutouts up to this diameter are holes, larger ones cutouts, mm (0: each as it is defined)")),
             optional("thread_circle", Kind::Str, tr_const!("Circle of a tapped hole: both (tap drill as a hole, nominal diameter as a thread), core (only the tap drill) or nominal")),
-            optional("file_name", Kind::Str, tr_const!("Name of the files without extension (placeholders {project}, {enclosure}, {face})")),
+            optional("file_name", Kind::Str, tr_const!("Name of the files without extension (placeholders {project}, {enclosure}, {face})")).no_file(),
             optional("reset", Kind::Bool, tr_const!("Back to the default settings first")),
         ],
         run: nc_dxf_settings,
