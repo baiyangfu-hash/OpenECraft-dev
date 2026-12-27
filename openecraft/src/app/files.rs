@@ -49,6 +49,13 @@ pub(super) struct Raised {
     pub(super) question: String,
 }
 
+/// A project saved as a file the user did not name in the file dialog, where a project is already: it is written over that
+/// one once the user says so.
+pub(super) struct Replaces {
+    pub(super) project: u32,
+    pub(super) path: String,
+}
+
 use super::edit_step as step;
 use openecraft_dxf::dxf_import;
 
@@ -196,20 +203,46 @@ impl App {
             }
             // On the desktop the file name decides: an index file saves a split project.
             _ if FileIo::can_save_in_place() => match self.io.pick_save_in(io::projects_folder().as_deref(), &self.save_name(ext), filter) {
-                Some(path) => match self.place_for(io::with_ext(&path, ext)) {
-                    // A new project folder is written beside the window ([`App::tell_saves`]).
-                    Ok(path) if self.session.save_as_beside(&path) => return,
-                    Ok(path) => {
-                        self.session.fold_now();
-                        self.write_to(path).map(Some)
-                    }
-                    Err(e) => Err(e),
-                },
+                Some(picked) => return self.save_picked(ctx, &picked, io::with_ext(&picked, ext)),
                 None => Ok(None),
             },
             _ => self.session.prj.checked_json().and_then(|json| self.io.save_as(&self.save_name(ext), filter, &json)).map(|path| path.map(|p| (p, 0))),
         };
         self.saved(ctx, result);
+    }
+
+    /// Saves the project as `path`, made from the file `picked` in the file dialog. The dialog asked about that one only:
+    /// where the project goes elsewhere ([`App::place_for`]) and a project is there already, the user is asked first
+    /// (`replaces_window`).
+    fn save_picked(&mut self, ctx: &egui::Context, picked: &str, path: String) {
+        match self.place_for(path) {
+            Ok(path) if path != picked && self.session.file_name.as_deref() != Some(path.as_str()) && std::path::Path::new(&path).exists() => {
+                let project = self.current;
+                self.replaces.retain(|r| r.project != project);
+                self.replaces.push(Replaces { project, path });
+            }
+            Ok(path) => self.save_placed(ctx, path),
+            Err(e) => self.saved(ctx, Err(e)),
+        }
+    }
+
+    /// Saves the project to the place `path` ([`App::place_for`]).
+    fn save_placed(&mut self, ctx: &egui::Context, path: String) {
+        // A new project folder is written beside the window ([`App::tell_saves`]).
+        if self.session.save_as_beside(&path) {
+            return;
+        }
+        self.session.fold_now();
+        let result = self.write_to(path).map(Some);
+        self.saved(ctx, result);
+    }
+
+    /// The user gives up the project in the place of a Save as, which is looked at again: another program may have opened it.
+    pub(super) fn agree_replaces(&mut self, ctx: &egui::Context, r: Replaces) {
+        self.with_project(r.project, |app| match app.place_for(r.path) {
+            Ok(path) => app.save_placed(ctx, path),
+            Err(e) => app.saved(ctx, Err(e)),
+        });
     }
 
     /// The file format of the file or folder Save writes to, when it raises that to the newest
@@ -383,8 +416,7 @@ impl App {
     /// control (desktop only).
     pub(super) fn save_split(&mut self, ctx: &egui::Context) {
         let Some(path) = self.io.pick_save_in(io::projects_folder().as_deref(), &self.save_name(io::INDEX_EXT), (tr("OpenECraft split project"), io::INDEX_EXT)) else { return };
-        let result = self.write_project_as(format!("{}.{}", openecraft_core::projects::without_ext(&path), io::INDEX_EXT));
-        self.saved(ctx, result.map(Some));
+        self.save_picked(ctx, &path, format!("{}.{}", openecraft_core::projects::without_ext(&path), io::INDEX_EXT));
     }
 
     /// File name suggested for saving with this extension: the one of the file, or
@@ -398,12 +430,13 @@ impl App {
 
     /// Writes the project to a path the user chose; returns where it went (a split
     /// project chosen among other files gets a folder of its own).
+    #[cfg(test)]
     pub(super) fn write_project_as(&mut self, path: String) -> Result<(String, usize), String> {
         let path = self.place_for(path)?;
         self.write_to(path)
     }
 
-    /// Where the project goes for the path `path` the user chose; an error where another window has that folder.
+    /// Where the project goes for the path `path` the user chose; an error where another window or program has that folder.
     fn place_for(&self, path: String) -> Result<String, String> {
         let path = if io::is_split(&path) {
             openecraft_core::store::split_place(std::path::Path::new(&path)).display().to_string()
@@ -416,6 +449,14 @@ impl App {
         // its files and then follow it.
         if self.project_with_folder(&path, Some(self.current)).is_some() || self.folder_being_read_for_another(&path, Some(self.current)) {
             return Err(tr_fmt!("{} is open in another window: close it there or choose another place.", io::short_name(&path)));
+        }
+        // Nor are files written beside a program that writes them alone, on a share without its lease.
+        let file = std::path::Path::new(&path);
+        if let Some(dir) = file.parent().filter(|_| openecraft_core::store::layout::is_manifest(file) && file.is_file() && !self.session.has_folder_of(file)) {
+            use openecraft_core::store::local;
+            if local::is_hosted(&openecraft_core::fsys::Native, dir) || local::is_leased(&openecraft_core::fsys::Native, dir) {
+                return Err(tr_fmt!("{} is open in another program: close it there or choose another place", path));
+            }
         }
         // The folder waits for its merge, and another program may host it meanwhile.
         if let Some(name) = self.session.branch_name().filter(|_| self.session.has_folder_of(std::path::Path::new(&path))) {

@@ -1490,3 +1490,124 @@ fn a_journal_that_cannot_be_written_shows_in_the_status_bar() {
     assert_eq!(told, 1, "{:?}", app.session.journal_error());
     assert!(shown(&mut app));
 }
+
+/// Every file below `dir` with its content.
+fn all_files(dir: &std::path::Path) -> std::collections::BTreeMap<std::path::PathBuf, Vec<u8>> {
+    let mut files = std::collections::BTreeMap::new();
+    for path in std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()) {
+        if path.is_dir() {
+            files.extend(all_files(&path));
+        } else {
+            files.insert(path.clone(), std::fs::read(&path).unwrap());
+        }
+    }
+    files
+}
+
+#[test]
+fn save_as_asks_before_it_replaces_a_project_the_file_dialog_did_not_ask_about() {
+    use openecraft_core::store::{FolderStore, ProjectFolderStore};
+    for ext in ["oecproj", "oecp"] {
+        let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-moved-{ext}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("plant")).unwrap();
+        std::fs::write(dir.join("notes.txt"), "other files").unwrap();
+        let there = dir.join("plant").join(format!("plant.{ext}"));
+        let mut old = openecraft_core::sample::demo_project();
+        old.info.name = "Old".into();
+        let name = |there: &std::path::Path| {
+            let loaded = if ext == "oecp" { FolderStore::open(there).unwrap().peek() } else { ProjectFolderStore::open(there).unwrap().peek() };
+            loaded.unwrap().project.info.name
+        };
+        if ext == "oecp" {
+            FolderStore::create(&there, &old).unwrap();
+        } else {
+            ProjectFolderStore::create(&there, &old).unwrap();
+        }
+        let before = all_files(&dir);
+        let (mut app, ctx) = app();
+        app.session.prj.info.name = "New".into();
+        // The dialog asked about nothing: there is no such file.
+        let picked = dir.join(format!("plant.{ext}")).display().to_string();
+        app.save_picked(&ctx, &picked, picked.clone());
+        assert_eq!(app.replaces.iter().map(|r| r.path.as_str()).collect::<Vec<_>>(), [there.to_str().unwrap()]);
+        assert!(app.saves_under_way() && app.session.file_name.is_none(), "closing waits for the answer");
+        // Asked again, it is one question.
+        app.save_picked(&ctx, &picked, picked.clone());
+        assert_eq!(app.replaces.len(), 1);
+        // Cancel.
+        app.replaces.clear();
+        assert!(all_files(&dir) == before, "nothing of the old project changes without the yes");
+        app.save_picked(&ctx, &picked, picked.clone());
+        let r = app.replaces.remove(0);
+        app.agree_replaces(&ctx, r);
+        app.finish_saves(&ctx);
+        assert!(errors(&app).is_empty(), "{:?}", errors(&app));
+        assert_eq!((name(&there).as_str(), app.session.file_name.as_deref()), ("New", there.to_str()));
+        // Its own place is saved to without a question, and so is the one the dialog asked about.
+        app.save_picked(&ctx, &picked, picked.clone());
+        app.save_picked(&ctx, there.to_str().unwrap(), there.display().to_string());
+        app.finish_saves(&ctx);
+        assert!(app.replaces.is_empty() && errors(&app).is_empty(), "{:?}", errors(&app));
+        drop(app);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+#[test]
+fn a_name_the_file_dialog_gave_without_its_extension_is_asked_about() {
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-ext-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let there = dir.join("plant.oec");
+    std::fs::write(&there, "theirs").unwrap();
+    let (mut app, ctx) = app();
+    let picked = dir.join("plant").display().to_string();
+    app.save_picked(&ctx, &picked, io::with_ext(&picked, "oec"));
+    assert_eq!((app.replaces.len(), std::fs::read(&there).unwrap().as_slice()), (1, b"theirs".as_slice()));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn save_as_onto_a_folder_another_program_has_open_is_refused() {
+    use openecraft_core::fsys::{self, FileSystem};
+    use openecraft_core::store::{lease, local, ProjectFolderStore};
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-hosted-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("plant")).unwrap();
+    std::fs::write(dir.join("notes.txt"), "other files").unwrap();
+    let folder = dir.join("plant");
+    let there = folder.join("plant.oecproj");
+    ProjectFolderStore::create(&there, &openecraft_core::sample::demo_project()).unwrap();
+    let (mut app, ctx) = app();
+    app.session.prj.info.name = "New".into();
+    let moved = dir.join("plant.oecproj").display().to_string();
+    let refused = |app: &mut App, picked: &str| {
+        app.messages.clear();
+        app.save_picked(&ctx, picked, picked.into());
+        assert!(app.replaces.is_empty() && app.session.file_name.is_none());
+        assert!(errors(app).iter().any(|e| e.contains("is open in another program")), "{:?}", errors(app));
+    };
+    // On this computer, also when it was opened while the question was asked.
+    app.save_picked(&ctx, &moved, moved.clone());
+    let r = app.replaces.remove(0);
+    let before = all_files(&dir);
+    let held = fsys::Native.hold(&folder.join(local::LOCK_FILE)).unwrap();
+    app.agree_replaces(&ctx, r);
+    assert!(errors(&app).iter().any(|e| e.contains("is open in another program")), "{:?}", errors(&app));
+    for picked in [&moved, &there.display().to_string()] {
+        refused(&mut app, picked);
+    }
+    drop(held);
+    // Under the lease of a share.
+    let now = lease::share_now(&fsys::Native, &folder);
+    let claimed = lease::claim(fsys::native(), &folder, lease::SessionFile::default(), now, lease::Times::default()).unwrap();
+    assert!(matches!(claimed, lease::Claim::Host(_)));
+    for picked in [&moved, &there.display().to_string()] {
+        refused(&mut app, picked);
+    }
+    let after = all_files(&dir);
+    assert!(before.iter().all(|(path, content)| after.get(path) == Some(content)), "nothing is written beside its host");
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
