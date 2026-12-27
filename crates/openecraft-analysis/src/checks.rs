@@ -141,7 +141,7 @@ pub fn builtin() -> Vec<Check> {
         .comparing(readability_limits),
         reading("moved_lines", tr_const!("Lines left by a move"), &[Area::Pages, Area::Rest], |prj, _| check_moved_lines(prj)),
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
-        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj), prj.lost_choices(), openecraft_core::symlib::other_than_shipped(prj)), |(standards, used, lost, symbols)| {
+        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj), lost_choices(prj), openecraft_core::symlib::other_than_shipped(prj)), |(standards, used, lost, symbols)| {
             let mut found = check_lost_choices(lost);
             found.extend(check_own_symbols(symbols, used));
             found.extend(check_standards(&Project { standards: standards.clone(), ..Project::default() }, used));
@@ -429,7 +429,23 @@ fn quoted(text: &str) -> String {
     }
 }
 
-/// What the project chose by library ID and no standard finds any more ([`Project::lost_choices`]).
+/// The kinds of what the project chose by library ID and no standard finds any more, each with the number of
+/// references: its file was deleted, or a merge took it away. Such a choice no longer applies.
+fn lost_choices(prj: &Project) -> Vec<(&'static str, usize)> {
+    let lost = |r: &str| !r.is_empty() && openecraft_core::props::scheme(prj, r).is_none();
+    let placed: usize = prj.scheme_usage().into_iter().filter(|(r, _)| lost(r)).map(|(_, n)| n).sum();
+    let defaults = prj.property_db.symbol_schemes.values().chain(prj.property_db.functions.iter().map(|d| &d.scheme)).filter(|r| lost(r)).count();
+    let marking = &prj.revision_marking;
+    let chosen = [
+        ("property_scheme", placed + defaults),
+        ("check_scheme", usize::from(!prj.check_settings.scheme_id.is_empty() && prj.checks().scheme.is_none())),
+        ("revision_style", usize::from(!marking.style.is_empty() && prj.revision_style_by_id(&marking.style).is_none())),
+        ("revision_index_scheme", usize::from(!marking.index_scheme.is_empty() && prj.revision_index_scheme_by_id(&marking.index_scheme).is_none())),
+    ];
+    chosen.into_iter().filter(|(_, n)| *n > 0).collect()
+}
+
+/// The warnings about them ([`lost_choices`]).
 fn check_lost_choices(lost: &[(&'static str, usize)]) -> Vec<Issue> {
     use openecraft_core::issue;
     lost.iter()
