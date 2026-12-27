@@ -96,6 +96,7 @@ fn rest(prj: &Project) -> Project {
     r.numbering_schemes.clear();
     r.comparison_schemes.clear();
     r.collected_files.clear();
+    r.component_classes.clear();
     r.info = Default::default();
     keep_currency(&mut r, prj);
     // The frames give the columns of a cross reference (`frame::reference`).

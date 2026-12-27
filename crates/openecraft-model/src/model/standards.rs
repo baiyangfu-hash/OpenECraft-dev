@@ -78,6 +78,7 @@ pub const KINDS: [&str; 30] = [
     "script",
     "numbering_scheme",
     "comparison_scheme",
+    "component_class",
     "panel_label_scheme",
 ];
 
