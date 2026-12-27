@@ -9,7 +9,6 @@ use serde::{Deserialize, Serialize};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::geom::{p, P, R};
 use openecraft_i18n::tr_const;
-use std::collections::HashSet;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -1119,8 +1118,9 @@ pub struct PanelItem {
     /// An explicit free placement must not acquire an inferred legacy rail parent.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub mounting_explicit: bool,
-    /// The points of the device and of its rail that lie on each other (roadmap 2.26,
-    /// `crate::panel::pairs`); empty for a device clipped on anywhere along its rail.
+    /// The points of the item and of its support that lie on each other (roadmap 2.26,
+    /// `crate::panel::pairs`); without `mounted_on` the support is the face. Empty for an item
+    /// that lies anywhere on its support, such as a device clipped on along its rail.
     #[serde(skip_serializing_if = "MountPair::is_empty")]
     pub pair: MountPair,
     /// Round cutout (diameter = width).
@@ -1153,6 +1153,12 @@ pub struct PanelItem {
     /// while it is wired).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub uncovered: bool,
+    /// Cable ducts: nothing is routed through it ([`PanelItem::is_open_duct`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub closed: bool,
+    /// Cable ducts: the routing takes a longer way through it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub preferred: bool,
     /// Place and look of the item's label (the tag of a device, the cross-section and cut
     /// length of a rail, duct or busbar, the part number of an accessory) where the user set
     /// them; by default the drawing places and sizes it.
@@ -1160,8 +1166,8 @@ pub struct PanelItem {
     pub label: ItemLabel,
 }
 
-/// A handle of an item and the mounting point of its support ([`PanelItem::mounted_on`])
-/// it was put on, by their keys (`docs/architecture/layout-3d.md`, "Pairing").
+/// A handle of an item and the mounting point of its support ([`PanelItem::mounted_on`], its
+/// face without one) it was put on, by their keys (`docs/architecture/layout-3d.md`, "Pairing").
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MountPair {
@@ -1330,7 +1336,9 @@ impl super::Project {
                 if item.kind != ItemKind::Device {
                     continue;
                 }
-                let seated = e.items.iter().any(|rail| (!item.mounting_explicit || item.mounted_on==rail.id) && item.seated_on(rail));
+                // On a point of its face (a pair without a support) no rail carries it.
+                let on_face_point = item.mounted_on == 0 && !item.pair.is_empty();
+                let seated = !on_face_point && e.items.iter().any(|rail| (!item.mounting_explicit || item.mounted_on==rail.id) && item.seated_on(rail));
                 let item = &mut e.items[i];
                 item.seated_on_rail = seated;
                 if item.rail_mount_override {continue;}
@@ -2044,7 +2052,8 @@ impl PanelItem {
         (start - 0.01..=start + self.length() + 0.01).contains(&at)
     }
 
-    /// Forgets the mounting pair of an item without a support.
+    /// Forgets the mounting pair of an item without another as its support: of a copy, which is
+    /// not on the point of the face its original was on.
     pub fn unpair_loose(&mut self) {
         if self.mounted_on == 0 {
             self.pair = MountPair::default();
@@ -2058,6 +2067,11 @@ impl PanelItem {
         self.z = rail.z + rail.d - self.rail_mount.clip_on;
         self.seated_on_rail = true;
         self.mounted_on = rail.id;
+    }
+
+    /// A cable duct that wires, cables and hoses are routed through.
+    pub fn is_open_duct(&self) -> bool {
+        self.kind == ItemKind::Duct && !self.closed
     }
 
     pub fn horizontal(&self) -> bool {
@@ -2223,11 +2237,6 @@ impl Fastening {
     /// riveted).
     pub fn choices(kind: ItemKind) -> Vec<Fastening> {
         Fastening::ALL.into_iter().filter(|f| kind != ItemKind::Rail || f.is_auto() || f.fixes()).collect()
-    }
-
-    /// Riveted: no screw, the head of a blind rivet.
-    pub fn is_rivet(self) -> bool {
-        self == Fastening::Rivet
     }
 
     /// Operation of a fixing point in the NC lists (machine data, not translated).
@@ -2762,15 +2771,6 @@ impl Layout {
                 (Some(a), Some(b)) => a.hours == b.hours && one(&(&a.place, a.latitude, a.longitude, a.zone), &(&b.place, b.latitude, b.longitude, b.zone)),
                 (a, b) => a.is_none() && b.is_none(),
             }
-    }
-
-    pub fn placed_tags(&self) -> HashSet<&str> {
-        self.enclosures
-            .iter()
-            .flat_map(|e| e.items.iter())
-            .filter(|i| i.kind == ItemKind::Device)
-            .map(|i| i.tag.as_str())
-            .collect()
     }
 
     /// Enclosure index and item of a placed device.
