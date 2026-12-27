@@ -49,6 +49,7 @@ without a definition: the cross references of its potential symbols and interrup
 The card is a tree: the signals of a potential stand below it, and *Nets* opens the nets each name reaches, also through fuses and main
 contacts, with their wire numbers and connection points; a click shows a net, the button before it tracks it. The command
 `list_potential_nets` (optional `name`) gives the tree. Nets without a potential are not in it.
+*Place symbol* puts a potential symbol of the name on the page with the next click.
 
 A name can be a **signal** of a potential: `1L1` behind the breaker of `L1`, chosen in *Signal of* of the Potentials pane or with
 `signal_of` of `set_potential`. The signal takes type, voltage, colour, cross-section, wire type and part from its potential where it sets
@@ -60,6 +61,14 @@ A potential and a connection definition point can name a **layer** (*Layer* in t
 `line_layer` of `set_potential` and of the commands of the definition points): the connections are drawn with the line type and line
 weight of the layer, and with its colour where they show no wire colour, on screen, in print and in exports. The point comes before the potential, a
 signal takes the layer of its potential. Hiding the layer, or not printing it, does not hide the connections.
+A layer for a whole **type of potential** (*Layer by type of potential* below the definitions, `set_potential_type_layer`) counts where neither
+the potential nor a point names one: all phases thick, the protective conductor dashed.
+
+A potential states its **frequency** and its **counter potentials**: those a consumer on it may also be connected to (`N`, `L2` and `L3` for
+`L1`). The check of the potential definitions reports a motor, heater, coil, valve, brake, lamp or socket between two potentials of which one
+states its counter potentials and neither names the other; a protective conductor goes with every potential. It knows only the potentials that
+reach the consumer by name, through fuses or through main contacts: a coil behind a control contact is not checked, and neither is a potential
+without counter potentials. `set_potential` takes `frequency` and `counter_potentials`.
 
 ## Connection classes
 
@@ -177,6 +186,11 @@ replaces their manual positions in one undo step. Cable tag positions, wire
 geometry, cable/core assignments and other pages stay unchanged. If no clear
 placement is found, change the options or place the texts individually. Stored
 positions survive save/reopen and use the same rendering path for SVG/PDF export.
+
+A cable drawn on several pages names below the label of each of its definition lines
+where its lines on the other pages are, as `/2.4`. The references have the format of the
+project's cross references (with *Show only the first cross reference to each representation type*: the first of them) and lead to the other line
+with Ctrl + click and as links of the PDF. A cable drawn on one page shows none.
 
 To rename a cable, right-click its definition line or label and choose **Rename
 cable…**. The same action is in the cable navigator and in the properties opened
