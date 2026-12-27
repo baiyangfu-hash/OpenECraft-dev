@@ -632,7 +632,15 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
             // A heater draws its power at its voltage; on three phases it is less.
             let heater = |p: &Part| Some(crate::loads::parse_power(&p.power)? / parse_voltage(&p.voltage).filter(|u| *u > 0.0)?);
             let rated = |p: &Part| parse_current(&p.current).or_else(|| heater(p).filter(|_| kind == Some(FnKind::Heater)));
-            if silent.is_none() && kind.is_some_and(|k| crate::loads::MAINS_LOADS.contains(&k)) && chosen.iter().all(|p| rated(p).is_none()) {
+            let mains = kind.is_some_and(|k| crate::loads::MAINS_LOADS.contains(&k));
+            // The current the project states for the load itself counts before that of its parts.
+            if let Some(i) = motors::stated_current(prj, &s.tag).filter(|_| mains) {
+                if load.as_ref().is_none_or(|l| i > l.1) {
+                    load = Some((s.tag.clone(), i, chosen.iter().find_map(|p| parse_voltage(&p.voltage)), by));
+                }
+                continue;
+            }
+            if silent.is_none() && mains && chosen.iter().all(|p| rated(p).is_none()) {
                 silent = Some(&s.tag);
             }
             for part in chosen {

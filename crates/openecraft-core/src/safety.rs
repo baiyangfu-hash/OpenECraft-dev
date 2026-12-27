@@ -39,7 +39,8 @@ fn quantity(text: &str, units: &[&str]) -> Option<f32> {
 
 const YEARS: &[&str] = &["a", "y", "yr", "yrs", "year", "years", "jahr", "jahre", "an", "ans", "año", "años"];
 const CYCLES: &[&str] = &["cycles", "operations", "schaltspiele", "cycles de manoeuvre", "manoeuvres", "ciclos", "maniobras"];
-const PER_HOUR: &[&str] = &["1/h", "/h", "h-1", "h^-1", "h⁻¹", "per hour"];
+// The superscript minus is only read, never shown: the bundled fonts lack it.
+const PER_HOUR: &[&str] = &["1/h", "/h", "h-1", "h^-1", "h\u{207b}\u{b9}", "per hour"];
 
 fn parse_number(text: &str) -> Option<f32> {
     // Blanks between groups of thousands go.

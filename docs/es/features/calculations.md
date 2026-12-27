@@ -59,7 +59,8 @@ en anillo) no están verificados. Detrás de un relé de sobrecarga cuenta su aj
 delante de él también pueden dimensionarse según el ajuste, pero deben soportar la energía
 que deja pasar el dispositivo que tienen delante. Un relé o guardamotor que solo se puede
 ajustar a más de 1,2 veces la corriente de sus motores es un error (un límite de OpenECraft,
-no de una norma), a partir de 1,05 veces una advertencia. El comando `size_wires` sustituye
+no de una norma), a partir de 1,05 veces una advertencia. La corriente
+de un motor es la de su artículo o la *Corriente nominal* indicada en el dispositivo. El comando `size_wires` sustituye
 una sección demasiado pequeña, también una escrita a mano, y no indica los hilos que no
 puede dimensionar.
 
