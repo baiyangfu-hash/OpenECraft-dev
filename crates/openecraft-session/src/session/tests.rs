@@ -6812,3 +6812,23 @@ fn report_blocks_are_generated_again_after_the_answer_of_an_event_handler_to_the
         assert_eq!(s.history.undo_steps(), steps + 2, "beside {beside}: the batch, and the answer with the pages");
     }
 }
+
+/// An edit whose op finds another value in the committed project (a write past the operations) cannot be a step: it is taken
+/// back and told, never kept without a step, which the next undo would lose and no save write.
+#[test]
+fn an_edit_that_is_stale_for_the_committed_project_is_taken_back_and_told() {
+    use openecraft_core::engine::{Op, PropRef, TypedOp, Value};
+    let mut s = Session::new(demo_project(), None);
+    s.commit(true);
+    let (before, steps) = (s.prj.project.clone(), s.history.undo_steps());
+    let page = s.prj.pages[1].id;
+    s.prj.project.pages[1].name = "past".into();
+    let op = TypedOp::set(&s.prj, page, PropRef::PageName, Value::Text("99".into())).unwrap();
+    s.apply_ops(vec![Op::Typed(op)]).unwrap();
+    assert!(s.commit(true), "the refusal is shown");
+    assert_eq!(s.take_notes(), ["The change could not be made an undo step and was not made"]);
+    assert!(s.prj.project == before && *s.history.committed() == before && s.history.undo_steps() == steps);
+    let op = TypedOp::set(&s.prj, page, PropRef::PageName, Value::Text("98".into())).unwrap();
+    s.apply_ops(vec![Op::Typed(op)]).unwrap();
+    assert!(s.commit(true) && s.take_notes().is_empty() && s.history.undo_steps() == steps + 1);
+}

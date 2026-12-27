@@ -139,7 +139,7 @@ macro_rules! project_fields {
                     return p.field.same(v);
                 }
                 if let FieldValue::pages(v) = self {
-                    return p.pages.len() == v.len() && p.pages.iter().zip(v).all(|(a, b)| std::ptr::eq(a, b) || crate::model::shared_list::same(a, b));
+                    return p.pages.len() == v.len() && p.pages.iter().zip(v).all(|(a, b)| std::ptr::eq(a, b) || shared_list::same(a, b));
                 }
                 match self { $(FieldValue::$f(v) => p.$f == *v),* }
             }
