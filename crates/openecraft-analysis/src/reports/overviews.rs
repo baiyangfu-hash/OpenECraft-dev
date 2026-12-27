@@ -201,7 +201,7 @@ pub(super) fn forms_overview(prj: &Project) -> Table {
     for (name, pages) in &blocks {
         push(tr("Title block"), name, String::new(), "", true, pages);
     }
-    let reports: BTreeSet<ReportId> = prj.forms.reports.keys().copied().chain(by_scheme.keys().filter(|k| k.1.is_empty()).map(|k| k.0)).collect();
+    let reports: BTreeSet<ReportId> = ReportKind::ALL.into_iter().map(ReportId::from).filter(|id| prj.library_report_form(*id).is_some()).chain(by_scheme.keys().filter(|k| k.1.is_empty()).map(|k| k.0)).collect();
     for id in reports {
         let form = prj.library_report_form(id);
         let title = form.map(|f| f.title.as_str()).unwrap_or_default();
