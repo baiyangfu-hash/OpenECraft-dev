@@ -63,6 +63,7 @@ est refusé quand une étape en achèverait une, quelle que soit la commande :
 - le vérificateur, le testeur, les réponses OK et Non conforme, les limites et la signature du rapport de vérification, et
   toute modification d'un rapport signé ;
 - retirer une protection, et déverrouiller des pages diffusées sans commencer la révision suivante ;
+- les valeurs mesurées dont répond un vérificateur ou un testeur, et qui a approuvé une page ou le projet dans le cartouche ;
 - reprendre une branche qui en apporte.
 
 Un programme peut commencer la révision suivante comme brouillon quand une révision est diffusée, saisir les valeurs mesurées et
@@ -75,6 +76,21 @@ sécurité supprimée et les jeux de règles, ou seulement des propositions. Qua
 programme et la valeur précédente ; le volet *Révisions* liste celles faites depuis la dernière diffusion à côté du bouton qui diffuse
 et montre toujours le réglage en vigueur. Il est enregistré dans le projet ; une version plus ancienne d'OpenECraft qui enregistre le
 projet le remet à sa valeur par défaut.
+
+Avant une diffusion, une personne voit quelles vérifications de sécurité sont désactivées ou abaissées à ce moment, avec le nombre
+de leurs messages, quels qu'en soient l'auteur et la date : dans le volet *Révisions*, dans la question qui commence la révision
+suivante et dans la question au terminal. Une vérification désactivée le reste après la diffusion, et est de nouveau nommée avant
+la suivante.
+
+Le réglage ne couvre pas les données avec lesquelles travaillent les vérifications de sécurité : l'alimentation, les canaux d'une
+fonction de sécurité, les valeurs assignées déclarées d'une armoire. Un programme peut toujours les saisir ; chaque modification est
+enregistrée et listée avec les autres. Quand le projet donne plus tard d'autres verdicts ou limites que lors de la signature d'un
+rapport de vérification, le rapport montre la signature comme *Périmé*.
+
+Avant la fusion d'une branche, le volet *Branches du projet* liste les diffusions et les validations qu'elle apporte, avec les noms et les
+dates. Il ne peut pas dire quel programme les a écrites. Un schéma de vérification dont un autre programme modifie le fichier est
+repris et enregistré tant que le projet est ouvert ; celui modifié pendant qu'il était fermé est nommé dans le volet *Révisions*.
+Une bibliothèque maître que le projet suit est enregistrée de la même façon.
 
 Une modification dans l'éditeur compte comme celle d'une personne, sauf si un plugin ou un script enregistré l'a faite. La
 question dans un terminal protège des erreurs et des agents ordinaires, pas de quelqu'un qui a son propre terminal. Le programme ne

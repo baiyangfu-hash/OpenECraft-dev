@@ -2353,6 +2353,7 @@ Merge again	Erneut zusammenführen	Fusionner de nouveau	Fusionar de nuevo
 Merge all the same	Trotzdem zusammenführen	Fusionner quand même	Fusionar de todos modos
 Merge devices	Betriebsmittel zusammenführen	Fusionner les appareils	Unir equipos
 Merge into	Zusammenführen in	Fusionner dans	Fusionar en
+Merge with these sign-offs	Mit diesen Abnahmen zusammenführen	Fusionner avec ces validations	Fusionar con estas aprobaciones
 Merged with the parts already known: {}	Mit bereits bekannten Artikeln zusammengeführt: {}	Fusionnés avec les articles déjà connus : {}	Combinados con los artículos ya conocidos: {}
 Merging	Merge läuft	Fusion en cours	Fusionando
 Messages ({})	Meldungen ({})	Messages ({})	Mensajes ({})
@@ -2906,7 +2907,6 @@ Other side	Andere Seite	Autre côté	Otro lado
 Other values ({})	Weitere Werte ({})	Autres valeurs ({})	Otros valores ({})
 Otherwise along its way from entry to entry	Sonst entlang ihres Wegs von Einführung zu Einführung	Sinon le long de son tracé d'entrée à entrée	Si no, a lo largo de su recorrido de entrada a entrada
 Otherwise from the plant layout, or next to the other line-ups	Sonst aus dem Anlagenlayout oder neben den anderen Anreihungen	Sinon d'après le plan d'installation, ou à côté des autres juxtapositions	Si no, según el plano de la instalación o junto a las demás alineaciones
-Out of date	Veraltet	Périmé	Desactualizado
 Out since {} (pages locked)	Ausgelagert seit {} (Seiten gesperrt)	Extrait depuis le {} (pages verrouillées)	Extraído desde {} (páginas bloqueadas)
 Outer diameter (e.g. 8 mm) or DN	Außendurchmesser (z. B. 8 mm) oder DN	Diamètre extérieur (p. ex. 8 mm) ou DN	Diámetro exterior (p. ej. 8 mm) o DN
 Outer walls	Außenwände	Murs extérieurs	Paredes exteriores
@@ -3393,6 +3393,7 @@ Released pages in it keep their names	Freigegebene Seiten darin behalten ihren N
 Released pages keep their name.	Freigegebene Seiten behalten ihren Namen.	Les pages validées gardent leur nom.	Las páginas liberadas conservan su nombre.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Freigegebene Revisionen, Zwischenstände, Kommentare, Markierungen, Freigaben und Änderungsanträge der Vorlage. Ohne sie beginnt die Kopie als neues Projekt.	Révisions validées, points de contrôle, commentaires, annotations, approbations et demandes de modification de l'original. Sans eux, la copie commence comme un nouveau projet.	Revisiones liberadas, puntos de control, comentarios, marcas, aprobaciones y solicitudes de cambio del original. Sin ellos, la copia empieza como proyecto nuevo.
 Releases all locks; the project stays open as a local copy	Gibt alle Sperren frei; das Projekt bleibt als lokale Kopie geöffnet	Libère tous les verrous ; le projet reste ouvert en copie locale	Libera todos los bloqueos; el proyecto sigue abierto como copia local
+Releases or sign-offs were taken over, check who made them: {}	Freigaben oder Abnahmen wurden übernommen, prüfen Sie, wer sie gemacht hat: {}	Des diffusions ou des validations ont été reprises, vérifiez qui les a faites : {}	Se incorporaron liberaciones o aprobaciones, compruebe quién las hizo: {}
 Releases, safety findings and the signature of the inspection report are left to a person with every choice.	Freigaben, Sicherheitsmeldungen und die Unterschrift des Prüfprotokolls bleiben bei jeder Wahl einer Person vorbehalten.	Les diffusions, les messages de sécurité et la signature du rapport de vérification reviennent à une personne quel que soit le choix.	Las liberaciones, los mensajes de seguridad y la firma del informe de inspección corresponden a una persona con cualquier opción.
 Releasing…	Freigeben…	Libération…	Liberando…
 Reload	Neu laden	Recharger	Recargar
@@ -4292,9 +4293,9 @@ The assistant wants to change the project: {}	Der Assistent möchte das Projekt 
 The band of 500 mm around the task area, as far as it lies in the room	Der Streifen von 500 mm um den Bereich der Sehaufgabe, soweit er im Raum liegt	La bande de 500 mm autour de la zone de travail, pour autant qu'elle se trouve dans la salle	La franja de 500 mm alrededor del área de tarea, en la medida en que queda en la sala
 The block is not generated again and its pages keep the content they show now	Der Block wird nicht neu erzeugt, und seine Seiten behalten den Inhalt, den sie jetzt zeigen	Le bloc n'est plus généré et ses pages gardent le contenu qu'elles montrent maintenant	El bloque no se vuelve a generar y sus páginas conservan el contenido que muestran ahora
 The branch at GitHub that gets the changes	Der Zweig bei GitHub, der die Änderungen bekommt	La branche chez GitHub qui reçoit les modifications	La rama en GitHub que recibe los cambios
-The branch brought releases or sign-offs, check who made them: {}	Der Zweig brachte Freigaben oder Abnahmen mit, prüfen Sie, wer sie gemacht hat: {}	La branche a apporté des diffusions ou des validations, vérifiez qui les a faites : {}	La rama trajo liberaciones o aprobaciones, compruebe quién las hizo: {}
 The branch has the pull request #{} already, and no other one was made	Der Zweig hat schon den Pull Request #{}, und es wurde kein weiterer erstellt	La branche a déjà la pull request n° {}, et aucune autre n'a été créée	La rama ya tiene el pull request n.º {}, y no se creó otro
 The branch {} and the project changed the same values	Der Zweig {} und das Projekt haben dieselben Werte geändert	La branche {} et le projet ont modifié les mêmes valeurs	La rama {} y el proyecto cambiaron los mismos valores
+The branch {} brings releases or sign-offs. Another program may have written its files: check who made them	Der Zweig {} bringt Freigaben oder Abnahmen mit. Ein anderes Programm kann seine Dateien geschrieben haben: Prüfen Sie, wer sie gemacht hat	La branche {} apporte des diffusions ou des validations. Un autre programme a pu écrire ses fichiers : vérifiez qui les a faites	La rama {} trae liberaciones o aprobaciones. Otro programa puede haber escrito sus archivos: compruebe quién las hizo
 The branch {} has no pull request yet. A new one goes to {}	Der Zweig {} hat noch keinen Pull Request. Ein neuer geht an {}	La branche {} n'a pas encore de pull request. Une nouvelle va à {}	La rama {} aún no tiene pull request. Uno nuevo va a {}
 The branch {} has the changes of the project	Der Zweig {} hat die Änderungen des Projekts	La branche {} a les modifications du projet	La rama {} tiene los cambios del proyecto
 The branch {} holds the working section {}	Der Zweig {} hält den Arbeitsabschnitt {}	La branche {} retient la section de travail {}	La rama {} retiene la sección de trabajo {}
@@ -4570,6 +4571,7 @@ The project folder could not be written: {}	Der Projektordner konnte nicht gesch
 The project folder has a new project ID	Der Projektordner hat eine neue Projekt-ID	Le dossier de projet a un nouvel ID de projet	La carpeta del proyecto tiene un nuevo ID de proyecto
 The project folder is being reorganised	Der Projektordner wird gerade reorganisiert	Le dossier de projet est en cours de réorganisation	La carpeta del proyecto se está reorganizando
 The project folder is being reorganised: your changes are kept and written when that is done	Der Projektordner wird gerade reorganisiert: Ihre Änderungen bleiben erhalten und werden danach geschrieben	Le dossier de projet est en cours de réorganisation : vos modifications sont conservées et seront écrites ensuite	La carpeta del proyecto se está reorganizando: sus cambios se conservan y se escribirán después
+The project gives other verdicts or limits than when the report was signed: check it and sign again	Das Projekt ergibt andere Ergebnisse oder Grenzwerte als bei der Unterschrift des Protokolls: Prüfen Sie es und unterschreiben Sie erneut	Le projet donne d'autres verdicts ou limites que lors de la signature du rapport : vérifiez-le et signez de nouveau	El proyecto da otros veredictos o límites que al firmar el informe: compruébelo y fírmelo de nuevo
 The project has changes that are not committed, and the other branch would replace them. Commit them first, or create a new branch, which takes them along	Das Projekt hat Änderungen, die nicht committet sind, und der andere Zweig würde sie ersetzen. Committen Sie sie zuerst, oder erzeugen Sie einen neuen Zweig, der sie mitnimmt	Le projet a des modifications sans commit, et l'autre branche les remplacerait. Faites-en d'abord le commit, ou créez une nouvelle branche, qui les emporte	El proyecto tiene cambios sin commit, y la otra rama los reemplazaría. Haga primero su commit, o cree una rama nueva, que se los lleva
 The project has no changes that the branch {} lacks	Das Projekt hat keine Änderungen, die dem Zweig {} fehlen	Le projet n'a aucune modification qui manque à la branche {}	El proyecto no tiene cambios que le falten a la rama {}
 The project has no reference drawings	Das Projekt hat keine Referenzzeichnungen	Le projet n'a pas de dessins de référence	El proyecto no tiene dibujos de referencia
@@ -4650,7 +4652,6 @@ The service cannot be reached: {}	Der Dienst ist nicht erreichbar: {}	Le service
 The service is busy or the limit of the account is reached ({}): {}	Der Dienst ist ausgelastet oder das Limit des Kontos ist erreicht ({}): {}	Le service est occupé ou la limite du compte est atteinte ({}) : {}	El servicio está ocupado o se alcanzó el límite de la cuenta ({}): {}
 The service refused the key ({}): {}	Der Dienst hat den Schlüssel abgelehnt ({}): {}	Le service a refusé la clé ({}) : {}	El servicio rechazó la clave ({}): {}
 The setting {} was {} before	Die Einstellung {} war vorher {}	Le réglage {} valait {} auparavant	El ajuste {} era {} antes
-The settings hide or lower {} findings of the safety check {}	Die Einstellungen verbergen oder senken {} Meldungen der Sicherheitsprüfung {}	Les réglages masquent ou abaissent {} messages de la vérification de sécurité {}	Los ajustes ocultan o rebajan {} mensajes de la comprobación de seguridad {}
 The settings of git pull this branch from another place than they push it to: get the commits with git in a terminal	Nach den Einstellungen von git kommt der Pull dieses Zweigs von einem anderen Ort, als der Push hingeht: Holen Sie die Commits mit git in einem Terminal	Selon les réglages de git, le pull de cette branche vient d'un autre endroit que celui où va son push : récupérez les commits avec git dans un terminal	Según los ajustes de git, el pull de esta rama viene de otro lugar que aquel al que va el push: obtenga los commits con git en un terminal
 The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	Der Anteil des Tageslichts, den Schmutz auf dem Glas der Fenster übrig lässt: 0,9 für Fenster, die geputzt werden, 1 für sauberes Glas	La part de la lumière du jour que la salissure laisse sur le vitrage des fenêtres : 0,9 pour des fenêtres nettoyées, 1 pour un vitrage propre	La parte de la luz diurna que la suciedad deja en el vidrio de las ventanas: 0,9 para ventanas que se limpian, 1 para vidrio limpio
 The share of the fabric that is openings: there the light goes straight on, and the sun with it	Der Anteil des Stoffs, der Öffnungen sind: dort geht das Licht geradeaus weiter, und die Sonne mit ihm	La part de la toile faite d'ouvertures : la lumière y continue tout droit, et le soleil avec elle	La parte del tejido que son aberturas: por ellas la luz sigue recta, y el sol con ella
@@ -5370,6 +5371,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} change requests added, {} updated	{} Änderungsanträge hinzugefügt, {} aktualisiert	{} demandes de modification ajoutées, {} mises à jour	{} solicitudes de cambio añadidas, {} actualizadas
 {} changed since mounted · {} problems	{} seit Montage geändert · {} Probleme	{} modifiés depuis le montage · {} problèmes	{} modificados desde el montaje · {} problemas
 {} changed since wired · {} problems	{} seit dem Verdrahten geändert · {} Probleme	{} modifiés depuis le câblage · {} problèmes	{} modificados desde el cableado · {} problemas
+{} changes	{} Änderungen	{} modifications	{} cambios
 {} checked	{} angehakt	{} cochés	{} marcados
 {} checks	{} Prüfungen	{} vérifications	{} comprobaciones
 {} circuits, {} of {} module spaces, {} % free	{} Stromkreise, {} von {} Teilungseinheiten, {} % frei	{} circuits, {} de {} modules, {} % libres	{} circuitos, {} de {} módulos, {} % libres
@@ -5496,6 +5498,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} mm, shortened to {} mm	{} mm, gekürzt auf {} mm	{} mm, raccourci à {} mm	{} mm, acortada a {} mm
 {} modules	{} Module	{} modules	{} módulos
 {} modules, {} kWp	{} Module, {} kWp	{} modules, {} kWc	{} módulos, {} kWp
+{} more in the check settings	{} weitere in den Prüfeinstellungen	{} de plus dans les réglages de vérification	{} más en los ajustes de comprobación
 {} mounted in the rack	{} im Rack montiert	{} monté dans la baie	{} montado en el rack
 {} moved	{} verschoben	{} déplacé	{} movido
 {} names were taken there and were given new ones.	{} Namen waren dort schon vergeben und haben neue erhalten.	{} noms y étaient déjà pris et en ont reçu de nouveaux.	{} nombres ya estaban en uso allí y recibieron otros nuevos.

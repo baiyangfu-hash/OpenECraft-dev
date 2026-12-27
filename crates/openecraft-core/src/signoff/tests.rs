@@ -12,10 +12,14 @@ fn agent() -> Maker<'static> {
 
 /// What `maker` gets for the change `f` of `before`.
 fn step(before: &Project, maker: &Maker, f: impl FnOnce(&mut Project)) -> Result<Project, String> {
+    change(before, maker, Way::Step, f)
+}
+
+fn change(before: &Project, maker: &Maker, way: Way, f: impl FnOnce(&mut Project)) -> Result<Project, String> {
     let mut after = before.clone();
     f(&mut after);
     let mut ops: Vec<Op> = crate::engine::diff(before, &after).into_iter().map(Op::Typed).collect();
-    settle(before, &mut after, &mut ops, maker)?;
+    settle(before, &mut after, &mut ops, maker, way)?;
     // What the gate wrote is in the ops of the step.
     let mut replayed = before.clone();
     replayed.apply_step(&ops).unwrap();
@@ -34,7 +38,7 @@ fn released() -> Project {
 #[test]
 fn a_person_does_everything_and_nothing_is_recorded() {
     let prj = released();
-    let done = step(&prj, &Maker::default(), |p| {
+    let done = step(&prj, &Maker { origin: Origin::Editor, ..Maker::default() }, |p| {
         revision::delete(p, p.revisions.len() - 1).unwrap();
         p.check_settings.agents = AgentPolicy::None;
         p.check_settings.set_enabled("safety", false);
@@ -219,7 +223,7 @@ fn only_the_command_line_asks() {
 fn code_in_the_editor_is_no_person() {
     let prj = released();
     let i = prj.revisions.len() - 1;
-    let maker = Maker { code: Some("acme"), ..Maker::default() };
+    let maker = Maker { origin: Origin::Editor, code: Some("acme"), ..Maker::default() };
     assert!(step(&prj, &maker, |p| _ = revision::delete(p, i).unwrap()).is_err());
     let done = step(&prj, &maker, |p| p.check_settings.set_enabled("wires", false)).unwrap();
     assert_eq!(done.check_settings.agent_changes[0].by, "acme");
@@ -245,7 +249,7 @@ fn the_record_starts_anew_with_a_release() {
     assert!(changes_since_release(&next).is_empty());
     let more = step(&next, &agent(), |p| p.check_settings.set_enabled("emc", false)).unwrap();
     assert_eq!(changes_since_release(&more).len(), 1);
-    assert!(change_text(changes_since_release(&more)[0]).contains("emc"));
+    assert!(change_text(&changes_since_release(&more)[0].net).contains("emc"));
 }
 
 #[test]
@@ -358,7 +362,8 @@ fn a_cleared_signature_is_told() {
 #[test]
 fn a_program_takes_over_no_branch_that_brings_a_sign_off() {
     let before = project();
-    let history = History::new(&before);
+    let mut history = History::new(&before);
+    history.program.person = "Kim".into();
     let mut drawn = before.clone();
     drawn.pages[0].description = "x".into();
     let mut signed = drawn.clone();
@@ -366,7 +371,7 @@ fn a_program_takes_over_no_branch_that_brings_a_sign_off() {
     signed.check_settings.accepted.push(Accepted { id: "safety.1:2:3".into(), user: "Anna".into(), ..Default::default() });
     let run = |after: &Project, origin, ask: Option<fn(&str) -> bool>| {
         let ops: Vec<Op> = crate::engine::diff(&before, after).into_iter().map(Op::Typed).collect();
-        (take_over(&history, after, &ops, origin, ask.and_then(asked)), super::brought(&before, after, &ops))
+        (settle_step(&history, &mut after.clone(), &mut ops.clone(), origin, None, ask.and_then(asked), Way::TakeOver), super::brought(&before, after, &ops))
     };
     let (taken, brought) = run(&signed, Origin::Mcp, Some(|_| true));
     assert!(taken.is_err());
@@ -420,7 +425,10 @@ fn a_lower_performance_level_goes_the_way_of_a_safety_check() {
 #[test]
 fn a_weakened_safety_check_stays_listed_until_the_release() {
     let set = |check: &'static str, on: bool| move |p: &mut Project| p.check_settings.set_enabled(check, on);
-    let names = |p: &Project| changes_since_release(p).iter().filter(|c| c.setting == "check").map(|c| (check_of(&c.name).to_string(), c.after.clone(), c.safety)).collect::<Vec<_>>();
+    let names = |p: &Project| {
+        let of = |c: &AgentChange| (check_of(&c.name).to_string(), c.after.clone(), c.safety);
+        changes_since_release(p).iter().filter(|c| c.net.setting == "check").flat_map(|c| c.steps.iter().map(|c| of(c)).collect::<Vec<_>>()).collect::<Vec<_>>()
+    };
     let mut prj = project();
     prj.workflow = Default::default();
     // Switched off and on again, then another check: the safety check stands first, both of its changes are there.
@@ -448,7 +456,7 @@ fn a_weakened_safety_check_stays_listed_until_the_release() {
         for side in [&ours, &theirs] {
             assert!(side.check_settings.agent_changes.iter().all(|c| merged.check_settings.agent_changes.contains(c)));
         }
-        assert!(changes_since_release(&merged)[0].safety);
+        assert!(changes_since_release(&merged)[0].net.safety);
     }
     // Gone with the release that a person made after seeing it, and only then.
     let mut out = p.clone();
@@ -459,24 +467,277 @@ fn a_weakened_safety_check_stays_listed_until_the_release() {
     assert_eq!(names(&later), [safety("off")]);
 }
 
+fn weak(prj: &Project) -> Vec<(&'static str, bool, usize)> {
+    weak_checks(prj, &crate::analysis::Analysis::build(prj)).into_iter().map(|w| (w.check, w.off, w.findings)).collect()
+}
+
+/// Whoever switched it off and whenever: it is seen before every release, not only the next one.
 #[test]
-fn what_the_settings_hide_of_the_safety_checks_is_counted() {
+fn a_safety_check_off_or_lowered_is_always_shown_with_its_findings() {
     use crate::model::safety::SafetyFunction;
     let mut prj = project();
+    prj.workflow = Default::default();
     prj.electrical.safety = vec![SafetyFunction { name: "Stop".into(), ..Default::default() }];
-    let an = crate::analysis::Analysis::build(&prj);
-    assert!(hidden(&prj, &an).is_empty(), "nothing is hidden");
+    assert!(weak(&prj).is_empty(), "nothing is off");
     // Every check of the list can be counted.
     let mut all = prj.clone();
     SAFETY_CHECKS.iter().for_each(|c| all.check_settings.set_enabled(c, false));
-    let counts = hidden(&all, &an);
-    assert!(counts.iter().any(|(c, n)| *c == "safety" && *n == crate::safety::problems(&prj).len()), "{counts:?}");
+    assert_eq!(weak(&all).iter().map(|w| w.0).collect::<Vec<_>>(), SAFETY_CHECKS);
+    assert!(weak(&all).contains(&("safety", true, crate::safety::problems(&prj).len())));
     let mut lowered = prj.clone();
     lowered.check_settings.active_mut().change("safety", |e| e.severity = Some(Level::Info));
-    assert_eq!(hidden(&lowered, &an), [("safety", 1)]);
+    assert_eq!(weak(&lowered), [("safety", false, 1)]);
     lowered.check_settings.active_mut().change("safety", |e| e.severity = Some(Level::Error));
-    assert!(hidden(&lowered, &an).is_empty(), "a higher level hides nothing");
+    assert!(weak(&lowered).is_empty(), "a higher level hides nothing");
     let mut trades = prj.clone();
     trades.check_settings.active_mut().trades = vec!["fluid".into()];
-    assert!(hidden(&trades, &an).iter().any(|(c, _)| *c == "safety"));
+    assert_eq!(weak(&trades).len(), SAFETY_CHECKS.len());
+
+    // Off since an earlier release, by a program: the list of changes starts anew, this stays.
+    let mut off = step(&prj, &agent(), |p| p.check_settings.set_enabled("safety", false)).unwrap();
+    revision::create(&mut off, "Z", "", "", "", false);
+    assert!(changes_since_release(&off).is_empty());
+    let notice = release_notice(&off, &crate::analysis::Analysis::build(&off));
+    assert!(notice[0].contains("safety") && notice[0].contains("switched off"), "{notice:?}");
+    // The question at the terminal before the next release says it too.
+    let outside = ["Plant".to_string()];
+    let told = Maker { origin: Origin::Cli, person: "Kim", outside: &outside, ask: asked(|q| q.contains("Release revision ZZ") && q.contains("The check scheme Plant was changed outside") && q.contains("The safety check safety is switched off: 1 findings")), ..Maker::default() };
+    let release = |p: &mut Project| revision::create(p, "ZZ", "", "", "", false);
+    step(&off, &told, release).unwrap();
+    // Switched off by the step that releases.
+    step(&prj, &told, |p| {
+        p.check_settings.set_enabled("safety", false);
+        release(p);
+    })
+    .unwrap();
+}
+
+const CLI: Maker = Maker { origin: Origin::Cli, code: None, name: "", date: "2026-12-26", person: "Kim", ask: None, outside: &[] };
+
+/// One answer covers the whole step: the question names each part of it, and it is recorded and held to the setting.
+#[test]
+fn one_yes_hides_nothing_of_a_step() {
+    let prj = released();
+    let i = prj.revisions.len() - 1;
+    let edit = |p: &mut Project| {
+        revision::delete(p, i).unwrap();
+        p.inspection.header.inspector = "Anna".into();
+        p.check_settings.set_enabled("safety", false);
+        p.check_settings.agent_changes = vec![AgentChange { setting: "check".into(), name: "wires".into(), by: "somebody".into(), ..Default::default() }];
+    };
+    let done = step(&prj, &Maker { ask: asked(|q| q.contains("Change or delete the released revision A") && q.contains("Enter names, answers or limits")), ..CLI }, edit).unwrap();
+    let changes = &done.check_settings.agent_changes;
+    assert!(changes.iter().any(|c| c.setting == "check" && c.name.starts_with("safety") && c.safety), "recorded in spite of the answer: {changes:?}");
+    assert!(changes.iter().all(|c| c.by != "somebody"), "the record is not the program's to write");
+    // The setting holds as well: what it forbids is in the question.
+    let mut strict = prj.clone();
+    strict.check_settings.agents = AgentPolicy::SuggestSafety;
+    let named = |q: &str| q.contains("released revision A") && q.contains("lets programs only suggest") && q.contains("safety");
+    step(&strict, &Maker { ask: asked(named), ..CLI }, edit).unwrap();
+    assert!(step(&strict, &Maker { ask: asked(|_| false), ..CLI }, edit).is_err());
+}
+
+/// An approval stands for the pages seen: they do not change under it by way of the draft.
+#[test]
+fn an_approved_revision_takes_no_other_pages() {
+    let mut prj = project();
+    prj.workflow.approvers = vec!["Anna".into(), "Bob".into()];
+    revision::create(&mut prj, "R1", "", "", "", false);
+    let i = prj.revisions.len() - 1;
+    // Nobody decided yet: a program may take it back, and submit it again.
+    let sent = step(&prj, &agent(), |p| revision::submit(p, i).unwrap()).unwrap();
+    step(&sent, &agent(), |p| p.revisions[i].state = State::Draft).unwrap();
+    let mut approved = sent.clone();
+    revision::decide(&mut approved, i, "Anna", "2026-12-26", true, "").unwrap();
+    assert!(step(&approved, &agent(), |p| p.revisions[i].state = State::Draft).is_err(), "back to draft");
+    let other = |p: &mut Project| Arc::make_mut(&mut p.revisions[i].pages.0).truncate(1);
+    // Taken back by a person: other pages come only in a round of their own.
+    let mut back = approved.clone();
+    back.revisions[i].state = State::Draft;
+    assert!(step(&back, &agent(), other).is_err());
+    assert!(step(&back, &agent(), |p| p.revisions[i].state = State::InReview).is_err());
+    let mut changed = back.clone();
+    other(&mut changed);
+    assert!(step(&changed, &agent(), |p| p.revisions[i].state = State::InReview).is_err());
+    let again = step(&back, &agent(), |p| revision::submit(p, i).unwrap());
+    if let Ok(again) = again {
+        assert!(revision::decisions(&again, i).is_empty(), "the approval of the round before is void");
+    }
+    // The same under the name of the revision, which is deleted and made again.
+    assert!(step(&approved, &agent(), |p| {
+        p.revisions.remove(i);
+        revision::create(p, "R1", "", "", "", false);
+        other(p);
+        p.revisions[i].state = State::InReview;
+        p.revisions[i].round = approved.revisions[i].round;
+    })
+    .is_err());
+}
+
+/// A branch is made under its own settings: what comes in is held to those of the project that receives it.
+#[test]
+fn a_branch_is_held_to_the_settings_of_the_project() {
+    use crate::model::safety::{Pl, SafetyFunction};
+    let mut prj = project();
+    prj.electrical.safety = vec![SafetyFunction { name: "Stop".into(), required: Pl::D, ..Default::default() }];
+    let mut i = crate::safety::problems(&prj).remove(0);
+    i.check = "safety".into();
+    prj.check_settings.accepted.push(Accepted { id: i.finding_key(), user: "Anna".into(), ..Default::default() });
+    let off = |p: &mut Project| p.check_settings.set_enabled("safety", false);
+    let lower = |p: &mut Project| p.electrical.safety[0].required = Pl::B;
+    for policy in [AgentPolicy::SuggestSafety, AgentPolicy::None] {
+        prj.check_settings.agents = policy;
+        assert!(change(&prj, &agent(), Way::TakeOver, off).is_err() && change(&prj, &agent(), Way::TakeOver, lower).is_err(), "{policy:?}");
+    }
+    prj.check_settings.agents = AgentPolicy::All;
+    let done = change(&prj, &agent(), Way::TakeOver, lower).unwrap();
+    assert!(done.check_settings.accepted.is_empty(), "the acceptance lapses as in a step");
+    let done = change(&prj, &agent(), Way::TakeOver, off).unwrap();
+    assert!(done.check_settings.agent_changes.iter().any(|c| c.name.starts_with("safety")));
+    // What a program did in the branch comes with its record, once.
+    let branch = step(&prj, &Maker { name: "MCP (branch)", ..agent() }, off).unwrap();
+    let done = change(&prj, &agent(), Way::TakeOver, |p| p.check_settings = branch.check_settings.clone()).unwrap();
+    assert_eq!(done.check_settings.agent_changes, branch.check_settings.agent_changes);
+    // Who accepted there stays named and is told.
+    let accept = |p: &mut Project| p.check_settings.accepted.push(Accepted { id: "safety.1a:2:3".into(), message: "PL".into(), user: "Bob".into(), date: "2026-12-24".into(), ..Default::default() });
+    let mut after = prj.clone();
+    accept(&mut after);
+    let ops: Vec<Op> = crate::engine::diff(&prj, &after).into_iter().map(Op::Typed).collect();
+    assert!(brought(&prj, &after, &ops)[0].contains("Bob 2026-12-24"));
+    let done = change(&prj, &Maker { ask: asked(|q| q.contains("Bob 2026-12-24")), ..CLI }, Way::TakeOver, accept).unwrap();
+    assert_eq!(done.check_settings.accepted.last().unwrap().user, "Bob");
+}
+
+/// Files another program wrote are read as they are; what they change of the checks is recorded.
+#[test]
+fn a_library_file_changed_outside_is_recorded_not_refused() {
+    let mut prj = project();
+    prj.check_settings.agents = AgentPolicy::None;
+    let maker = Maker { origin: Origin::Import, date: "2026-12-26", ..Maker::default() };
+    let done = change(&prj, &maker, Way::Files, |p| p.check_settings.set_enabled("safety", false)).unwrap();
+    let c = done.check_settings.agent_changes.iter().find(|c| c.setting == "check").unwrap();
+    assert_eq!((c.by.as_str(), c.safety), ("library files", true));
+}
+
+#[test]
+fn each_limit_of_a_rule_set_has_its_own_record() {
+    use crate::model::rules::RuleSet;
+    let mut prj = project();
+    let set: RuleSet = serde_json::from_value(serde_json::json!({ "name": "Plant", "active": true, "limits": { "voltage_drop": 5.0 } })).unwrap();
+    prj.electrical.rule_sets = vec![set];
+    let done = step(&prj, &agent(), |p| {
+        p.electrical.rule_sets[0] = serde_json::from_value(serde_json::json!({ "name": "Plant", "active": true, "limits": { "voltage_drop": 8.0, "disconnect_final": 0.5 } })).unwrap();
+    })
+    .unwrap();
+    let all: Vec<_> = done.check_settings.agent_changes.iter().map(|c| (c.name.as_str(), c.before.as_str(), c.after.as_str())).collect();
+    assert_eq!(all, [("Plant, limits.disconnect_final", "", "0.5"), ("Plant, limits.voltage_drop", "5.0", "8.0")]);
+}
+
+/// The value under a name or a verdict is what that person measured.
+#[test]
+fn a_measured_value_somebody_answers_for_stays() {
+    let mut prj = project();
+    let result = |circuit: &str, tester: &str| TestResult { circuit: circuit.into(), insulation: "0.4".into(), tester: tester.into(), ..Default::default() };
+    prj.inspection.results = vec![result("-F1", "Anna"), result("-F2", "")];
+    let set = |i: usize, v: &'static str| move |p: &mut Project| p.inspection.results[i].insulation = v.into();
+    assert!(step(&prj, &agent(), set(0, "500")).unwrap_err().contains("fills in empty ones"));
+    assert!(step(&prj, &agent(), set(0, "")).is_err());
+    step(&prj, &agent(), set(1, "500")).unwrap();
+    step(&prj, &agent(), |p| p.inspection.results[0].loop_impedance = "0.3".into()).unwrap();
+    // The same for the values of the whole installation once it has an inspector.
+    prj.inspection.header.ze = "0.2".into();
+    let ze = |p: &mut Project| p.inspection.header.ze = "0.1".into();
+    step(&prj, &agent(), ze).unwrap();
+    prj.inspection.header.inspector = "Anna".into();
+    assert!(step(&prj, &agent(), ze).is_err());
+}
+
+/// An acceptance lapses by the finding it is of; one of another check with the name in its text stays.
+#[test]
+fn only_the_acceptances_of_the_function_lapse_and_are_told() {
+    use crate::model::safety::{Pl, SafetyFunction};
+    let mut prj = project();
+    prj.electrical.safety = vec![SafetyFunction { name: "Stop".into(), required: Pl::D, ..Default::default() }];
+    // Accepted in another language than the one of the program.
+    let key = openecraft_i18n::with_lang(openecraft_i18n::Lang::De, || {
+        let mut i = crate::safety::problems(&prj).remove(0);
+        i.check = "safety".into();
+        i.finding_key()
+    });
+    let accept = |id: &str| Accepted { id: id.into(), message: "Stop: motor stops".into(), user: "Anna".into(), ..Default::default() };
+    prj.check_settings.accepted = vec![accept(&key), accept("wires.1a:2:3"), accept("safety.9f:2:3")];
+    let done = step(&prj, &agent(), |p| p.electrical.safety[0].required = Pl::A).unwrap();
+    assert_eq!(done.check_settings.accepted.iter().map(|a| a.id.as_str()).collect::<Vec<_>>(), ["wires.1a:2:3", "safety.9f:2:3"]);
+    let c = done.check_settings.agent_changes.iter().find(|c| c.setting == "accepted").unwrap();
+    assert_eq!((c.name.as_str(), c.safety, c.after.as_str()), (key.as_str(), true, ""));
+}
+
+/// Data can make a finding go as well as the settings: told, not refused, as entering it is the work of a program.
+#[test]
+fn data_of_the_safety_checks_is_recorded_whatever_the_setting() {
+    use crate::model::safety::{Pl, SafetyFunction};
+    let mut prj = project();
+    prj.electrical.safety = vec![SafetyFunction { name: "Stop".into(), required: Pl::D, ..Default::default() }];
+    prj.layout.enclosures.push(Enclosure { id: 77, name: "Main".into(), ..Default::default() });
+    for policy in AgentPolicy::ALL {
+        prj.check_settings.agents = policy;
+        let done = step(&prj, &agent(), |p| {
+            p.electrical.supply.ik_max = 1.5;
+            let e = p.layout.enclosures.iter_mut().find(|e| e.id == 77).unwrap();
+            e.ratings.icw = 50.0;
+        })
+        .unwrap();
+        let of: Vec<_> = done.check_settings.agent_changes.iter().filter(|c| c.setting == "safety_data" && c.safety).map(|c| (c.name.as_str(), c.after.as_str())).collect();
+        assert!(of.contains(&("supply.ik_max", "1.5")), "{policy:?} {of:?}");
+        assert!(of.contains(&("Main.icw", "50.0")), "{policy:?} {of:?}");
+    }
+}
+
+#[test]
+fn the_names_of_an_approval_are_no_text_for_a_program() {
+    let prj = project();
+    assert!(step(&prj, &agent(), |p| _ = p.info.properties.insert("project.approved_by".into(), "Anna".into())).is_err());
+    let set = |key: &'static str| move |p: &mut Project| _ = p.pages[0].values.insert(key.into(), "Anna".into());
+    for key in ["page.approved_by", "page.approval_date"] {
+        assert!(step(&prj, &agent(), set(key)).is_err(), "{key}");
+    }
+    step(&prj, &agent(), |p| p.pages[0].description = "x".into()).unwrap();
+}
+
+/// A page locked after the release goes into it when its change starts the next revision; other pages do not.
+#[test]
+fn the_next_revision_may_keep_a_page_locked_since() {
+    let mut prj = released();
+    let mut page = prj.pages[0].clone();
+    (page.id, page.name) = (987_654, "Later".into());
+    page.locked = true;
+    prj.pages.push(page);
+    step(&prj, &agent(), |p| _ = revision::start_next(p, &[987_654], "", "").unwrap()).unwrap();
+    let i = revision::last_released_index(&prj).unwrap();
+    let slip = |locked: bool| {
+        let mut prj = prj.clone();
+        prj.pages.last_mut().unwrap().locked = locked;
+        step(&prj, &agent(), |p| {
+            let mut page = p.pages.last().unwrap().clone();
+            page.description = if locked { "other".into() } else { page.description };
+            Arc::make_mut(&mut p.revisions[i].pages.0).push(page);
+        })
+    };
+    assert!(slip(true).is_err() && slip(false).is_err());
+}
+
+#[test]
+fn many_changes_of_a_setting_are_one_line_with_all_steps() {
+    let mut p = project();
+    for on in [false, true, false] {
+        p = step(&p, &agent(), |p| p.check_settings.set_enabled("wires", on)).unwrap();
+    }
+    let list = changes_since_release(&p);
+    let c = list.iter().find(|c| c.net.setting == "check").unwrap();
+    assert_eq!((c.net.before.as_str(), c.net.after.as_str(), c.steps.len()), ("on", "off", 3));
+    // A program that writes without end does not grow the project without end.
+    let record = |i: u64| AgentChange { id: i, setting: "check".into(), name: "wires".into(), before: i.to_string(), after: (i + 1).to_string(), ..Default::default() };
+    let mut records: Vec<_> = (1..=RECORDS as u64 + 1).map(record).collect();
+    fold(&mut records);
+    assert_eq!(records, [record(1), record(RECORDS as u64 + 1)]);
 }

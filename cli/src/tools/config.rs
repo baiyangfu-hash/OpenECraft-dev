@@ -150,6 +150,11 @@ fn export_settings(s: &mut Session, a: &Args) -> Result<Value, String> {
 
 fn set_setting_level(s: &mut Session, a: &Args) -> Result<Value, String> {
     let level = openecraft_core::settings::SettingLevel::parse(a.req("level"))?;
+    // The name a person signs with is theirs to set.
+    let person = s.origin == openecraft_core::engine::Origin::Cli && s.plugins.ask_sign_off.is_some();
+    if a.req("key").trim() == openecraft_core::settings::IDENTITY && !person {
+        return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr("The name of the person of this computer, who signs with it, is set by that person: in the settings of the editor or at a terminal").to_string()));
+    }
     let path = openecraft_client::places::set_setting_level(level, a.req("key"), a.req("value"))?;
     s.follow_undo_steps();
     s.follow_author();

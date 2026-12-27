@@ -10,7 +10,7 @@ impl App {
         if !refusal.can_start_revision() || self.remote.shared.is_some() {
             return false;
         }
-        self.released = Some(Prompt { command, refusal, retry: Box::new(retry), error: None });
+        self.released = Some(Prompt { command, refusal, retry: Box::new(retry), error: None, notice: None });
         true
     }
 
@@ -22,6 +22,13 @@ impl App {
         window.open(&mut open).resizable(false).show(ctx, |ui| {
             ui.label(tr_fmt!("This change would edit the released pages {}.", prompt.refusal.names.join(", ")));
             ui.label(tr_fmt!("Revision {} keeps what these pages look like now, unlocks them and takes the change. Release it again when you are done.", name));
+            // Without a release yet the answer makes one: the state of the safety checks is seen here as in the Revisions pane.
+            let notice = prompt.notice.get_or_insert_with(|| openecraft_core::signoff::release_notice(&self.session.prj, &self.session.analysis));
+            egui::ScrollArea::vertical().max_height(160.0).show(ui, |ui| {
+                for line in notice.iter() {
+                    ui.colored_label(crate::style::error(), line);
+                }
+            });
             if let Some(error) = &prompt.error {
                 ui.colored_label(crate::style::error(), error);
             }

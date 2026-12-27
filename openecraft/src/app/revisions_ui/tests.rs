@@ -257,3 +257,32 @@ fn the_marker_look_is_one_undo_step() {
     session.undo();
     assert_eq!(project(&session), before);
 }
+
+/// The texts drawn in `shape`.
+fn texts(shape: &egui::Shape, out: &mut Vec<String>) {
+    match shape {
+        egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
+        egui::Shape::Vec(v) => v.iter().for_each(|s| texts(s, out)),
+        _ => {}
+    }
+}
+
+/// Off since before the last release and by a person: it is in the pane all the same, without being recorded.
+#[test]
+fn the_pane_always_shows_a_safety_check_that_is_off() {
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.workflow = Default::default();
+    prj.check_settings.set_enabled("safety", false);
+    revision::create(&mut prj, "Z", "", "", "", false);
+    let mut session = Session::new(prj, None);
+    session.refresh_analysis(&openecraft_api::Plugins::new(Vec::<String>::new()));
+    let (mut st, mut marks, ctx, mut shown) = (RevisionsUi::default(), false, egui::Context::default(), Vec::new());
+    for _ in 0..2 {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 900.))), ..Default::default() };
+        let mut full = ctx.run_ui(input, |ui| _ = revisions_pane(&mut session, &mut st, "tester", &mut marks, ui));
+        full.shapes.iter().for_each(|c| texts(&c.shape, &mut shown));
+        full.textures_delta.clear();
+    }
+    assert!(shown.iter().any(|t| t.contains("safety check safety is switched off")), "{shown:?}");
+    assert!(session.prj.check_settings.agent_changes.is_empty());
+}

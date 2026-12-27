@@ -6,7 +6,9 @@ use openecraft_ui::icons::{self, Icon};
 use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::revision_style::MarkerLook;
+use openecraft_core::model::checks::CheckScheme;
 use openecraft_core::revision::{self, Status};
+use openecraft_core::signoff::{self, Weak};
 use egui::{Color32, RichText};
 use openecraft_i18n::{tr, tr_fmt};
 
@@ -28,14 +30,12 @@ pub struct RevisionsUi {
     pub warned: String,
     /// The revision (index) whose date, author and description are being corrected, as edited.
     pub editing: Option<RevisionEdit>,
-    /// The findings of the safety checks the settings hide, at a revision of the history.
-    pub hidden: Option<(u64, Hidden)>,
+    /// The safety checks off or lowered.
+    pub weak: Option<Counted>,
+    pub outside: Outside,
     /// The revision (index) to delete once confirmed.
     pub deleting: Option<usize>,
 }
-
-/// How many findings of each safety check are hidden (`signoff::hidden`).
-type Hidden = Vec<(&'static str, usize)>;
 
 /// The fields of a revision being corrected in the pane.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -191,7 +191,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                     });
                 });
 
-                agent_changes(session, &mut st.hidden, ui);
+                agent_changes(session, &mut st.weak, &mut st.outside, ui);
                 ui.add_space(6.0);
                 if let Some(i) = open_rev {
                     openecraft_ui::ui_kit::card(ui, |ui| {
@@ -372,43 +372,78 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
     out
 }
 
-/// What programs and AI agents changed of the check settings since the last release, above the buttons that release, and
-/// how many of their suggestions wait. The setting in force is always shown, so that one reset is seen.
-fn agent_changes(session: &Session, hidden: &mut Option<(u64, Hidden)>, ui: &mut egui::Ui) {
+/// What a person sees above the buttons that release: the setting for programs in force, the safety checks that are off or
+/// lowered now, whoever did it and whenever, what programs changed since the last release and how many of their
+/// suggestions wait.
+fn agent_changes(session: &Session, weak: &mut Option<Counted>, outside: &mut Outside, ui: &mut egui::Ui) {
     let prj = &session.prj;
-    let changes = openecraft_core::signoff::changes_since_release(prj);
+    let changes = signoff::changes_since_release(prj);
     let waiting = prj.check_settings.suggestions.len();
+    // Counted when the project changed, and again once its analysis is ready; no check runs where none is off or lowered.
+    let now = (session.history.rev, session.analysis_current());
+    if weak.as_ref().is_none_or(|(at, _)| *at != now) {
+        *weak = Some((now, signoff::weak_checks(prj, &session.analysis)));
+    }
     ui.add_space(6.0);
     openecraft_ui::ui_kit::card(ui, |ui| {
         ui.label(tr_fmt!("Programs and AI agents and the check settings: {}", super::check_ui::policy_title(prj.check_settings.agents))).on_hover_text(tr("An older version of OpenECraft that saved the project resets this to the default"));
-        if changes.is_empty() && waiting == 0 {
-            return;
+        for w in weak.iter().flat_map(|(_, list)| list) {
+            ui.label(RichText::new(w.text()).strong().color(crate::style::error()));
         }
-        ui.label(RichText::new(tr_fmt!("Check settings changed by programs and AI agents since the last release: {}", changes.len())).strong().color(crate::style::warning()));
-        egui::ScrollArea::vertical().id_salt("agent_changes").max_height(160.0).show(ui, |ui| {
-            for c in &changes {
-                ui.horizontal_wrapped(|ui| {
-                    if c.safety {
-                        ui.label(RichText::new(tr("Safety check")).strong().color(crate::style::error()));
+        for name in outside.of(session) {
+            ui.label(RichText::new(signoff::changed_outside(name)).color(crate::style::error()));
+        }
+        if !changes.is_empty() {
+            ui.label(RichText::new(tr_fmt!("Check settings changed by programs and AI agents since the last release: {}", changes.len())).strong().color(crate::style::warning()));
+            egui::ScrollArea::vertical().id_salt("agent_changes").max_height(160.0).show(ui, |ui| {
+                for c in changes.iter().take(SHOWN) {
+                    ui.horizontal_wrapped(|ui| {
+                        if c.net.safety {
+                            ui.label(RichText::new(tr("Safety check")).strong().color(crate::style::error()));
+                        }
+                        ui.label(signoff::change_text(&c.net));
+                    });
+                    if c.steps.len() > 1 {
+                        egui::CollapsingHeader::new(tr_fmt!("{} changes", c.steps.len())).id_salt((&c.net.setting, &c.net.name)).show(ui, |ui| {
+                            for step in c.steps.iter().take(SHOWN) {
+                                ui.label(signoff::change_text(step));
+                            }
+                        });
                     }
-                    ui.label(openecraft_core::signoff::change_text(c));
-                });
-            }
-        });
-        // Counted again only when the project changed, and only where a program touched a safety check.
-        if changes.iter().any(|c| c.safety) && session.analysis_current() {
-            let rev = session.history.rev;
-            if hidden.as_ref().is_none_or(|(at, _)| *at != rev) {
-                *hidden = Some((rev, openecraft_core::signoff::hidden(prj, &session.analysis)));
-            }
-            for (check, n) in hidden.iter().flat_map(|(_, list)| list) {
-                ui.label(RichText::new(tr_fmt!("The settings hide or lower {} findings of the safety check {}", n, check)).color(crate::style::error()));
-            }
+                }
+                if changes.len() > SHOWN {
+                    ui.weak(tr_fmt!("{} more in the check settings", changes.len() - SHOWN));
+                }
+            });
         }
         if waiting > 0 {
             ui.weak(tr_fmt!("{} suggestions wait in the check settings", waiting));
         }
     });
+}
+
+/// The safety checks off or lowered, at a revision of the history and whether its analysis was ready.
+type Counted = ((u64, bool), Vec<Weak>);
+
+/// The most changes the pane lists; those of the safety checks come first.
+const SHOWN: usize = 100;
+
+/// The check schemes changed outside the program, asked of the history of the project folder when the schemes changed.
+#[derive(Default)]
+pub struct Outside {
+    of: Option<Vec<CheckScheme>>,
+    names: Vec<String>,
+}
+
+impl Outside {
+    fn of(&mut self, session: &Session) -> &[String] {
+        let schemes = &session.prj.check_settings.schemes;
+        if self.of.as_ref() != Some(schemes) {
+            self.names = if schemes.is_empty() { Vec::new() } else { session.schemes_changed_outside() };
+            self.of = Some(schemes.clone());
+        }
+        &self.names
+    }
 }
 
 /// Does what the user asked for in the pane, as one undo step; gives the message of a revision step or the

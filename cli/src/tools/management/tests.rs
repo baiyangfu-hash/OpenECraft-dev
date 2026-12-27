@@ -166,6 +166,37 @@ fn files_of_a_split_project_are_merged_for_git() {
     assert_eq!(std::fs::read_to_string(&ours).unwrap(), "15\n");
 }
 
+/// git merges with the command line; an agent brings no release or sign-off in by the merge of a single file.
+#[test]
+fn an_agent_merges_no_sign_off_out_of_a_file() {
+    let dir = temp_dir("mgmt-merge-signed");
+    let mut s = session();
+    let file = |name: &str, content: &str| {
+        let path = dir.join(name);
+        std::fs::write(&path, content).unwrap();
+        path.display().to_string()
+    };
+    let plain = r#"{"info":{"name":"P"},"inspection":{"header":{"ze":"1"}}}"#;
+    let signed = r#"{"info":{"name":"P"},"inspection":{"header":{"ze":"1","signed_by":"Anna"}}}"#;
+    let named = r#"{"info":{"name":"Q"},"inspection":{"header":{"ze":"1"}}}"#;
+    let (base, theirs, other) = (file("base", plain), file("theirs", signed), file("other", named));
+    let (locked, unlocked) = (file("locked", r#"{"id":1,"locked":true}"#), file("unlocked", r#"{"id":1}"#));
+    let revisions = (file("none", "[]"), file("one", r#"[{"name":"A"}]"#));
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    for (base, theirs, name) in [(&base, &theirs, "p.oecproj"), (&locked, &unlocked, "pages/1.json"), (&revisions.0, &revisions.1, "data/revisions.json")] {
+        let ours = file("ours", &std::fs::read_to_string(base).unwrap());
+        let before = std::fs::read(&ours).unwrap();
+        let e = run(&mut s, "merge_project_file", json!({ "base": base, "ours": ours, "theirs": theirs, "name": name })).unwrap_err();
+        assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{name}: {e}");
+        assert_eq!(std::fs::read(&ours).unwrap(), before, "{name}");
+    }
+    let ours = file("ours", plain);
+    run(&mut s, "merge_project_file", json!({ "base": base, "ours": ours, "theirs": other, "name": "p.oecproj" })).unwrap();
+    s.origin = openecraft_core::engine::Origin::Cli;
+    run(&mut s, "merge_project_file", json!({ "base": base, "ours": ours, "theirs": theirs, "name": "p.oecproj" })).unwrap();
+    assert!(std::fs::read_to_string(&ours).unwrap().contains("Anna"));
+}
+
 #[test]
 fn the_merge_driver_refuses_a_client_file_of_two_computers() {
     let dir = temp_dir("mgmt-merge-client");

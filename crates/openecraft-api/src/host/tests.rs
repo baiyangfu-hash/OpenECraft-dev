@@ -2298,6 +2298,7 @@ mod sign_offs {
             ("inspection_report", json!({ "header": { "signed_by": "Anna", "signed_on": "2026-12-26" } })),
             ("inspection_report", json!({ "header": { "inspector": "Anna" } })),
             ("inspection_report", json!({ "header": { "check.fire": "ok" } })),
+            ("set_properties", json!({ "object": "project", "values": { "project.approved_by": "Anna" } })),
             ("edit_revision", json!({ "revision": "A", "author": "Bob" })),
             ("delete_revision", json!({ "revision": "A" })),
             ("set_agent_check_policy", json!({ "policy": "none" })),
@@ -2538,7 +2539,7 @@ fn the_gate_costs_the_same_on_every_project() {
         let mut ops = h.log().entries().last().unwrap().txn.ops.clone();
         let start = std::time::Instant::now();
         for _ in 0..1000 {
-            signoff::settle_step(&h, &mut prj, &mut ops, EngineOrigin::Mcp, None, None).unwrap();
+            signoff::settle_step(&h, &mut prj, &mut ops, EngineOrigin::Mcp, None, None, signoff::Way::Step).unwrap();
         }
         let gate = start.elapsed() / 1000;
         let start = std::time::Instant::now();
@@ -2550,7 +2551,7 @@ fn the_gate_costs_the_same_on_every_project() {
         let an = Analysis::build(&prj);
         openecraft_core::signoff::SAFETY_CHECKS.iter().for_each(|c| prj.check_settings.set_enabled(c, false));
         let start = std::time::Instant::now();
-        let hidden = openecraft_core::signoff::hidden(&prj, &an);
+        let hidden = openecraft_core::signoff::weak_checks(&prj, &an);
         println!("{pages} pages: counting what all four hide: {:?} {hidden:?}", start.elapsed());
         println!("{pages} pages: edit {without:?} without, {with:?} with the gate; the gate alone {:?}", gate);
     }

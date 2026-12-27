@@ -448,7 +448,7 @@ impl App {
             Some(message) => mcp::client_name(message).map_or_else(|| "MCP".to_string(), |client| format!("MCP ({client})")),
             None => self.assistant.settings.provider().map_or_else(|| "AI assistant".to_string(), |p| format!("AI assistant ({})", p.name)),
         };
-        self.session.history.program = openecraft_core::history::Program { name, person: String::new(), today: Some(openecraft_ui::io::today) };
+        self.session.history.program = openecraft_core::history::Program { name, person: String::new(), today: Some(openecraft_ui::io::today), ..Default::default() };
     }
 
     /// Applies what the program changed, answers its agent and tells the user.

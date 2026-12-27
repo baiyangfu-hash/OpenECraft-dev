@@ -63,6 +63,7 @@ bereitet sie vor und wird abgelehnt, wenn ein Schritt eine abschließen würde, 
 - Prüfer, die Antworten OK und Nicht OK, die Grenzwerte und die Unterschrift des Prüfprotokolls sowie jede Änderung
   eines unterschriebenen Protokolls;
 - einen Schutz aufheben und freigegebene Seiten entsperren, ohne die nächste Revision zu starten;
+- Messwerte, für die ein Prüfer einsteht, und wer eine Seite oder das Projekt im Schriftfeld genehmigt hat;
 - einen Zweig übernehmen, der etwas davon mitbringt.
 
 Ein Programm kann die nächste Revision als Entwurf starten, wenn eine freigegeben ist, Messwerte eintragen und eine Änderung der
@@ -75,6 +76,20 @@ Vorschläge, oder nur Vorschläge. Senkt ein Programm einen solchen Level, zähl
 ändern. Jede Änderung eines Programms wird mit Datum, Programm und vorherigem Wert aufgezeichnet; der Bereich *Revisionen* listet die
 seit der letzten Freigabe neben der Schaltfläche zum Freigeben auf und zeigt immer die geltende Einstellung. Sie wird im Projekt gespeichert; eine ältere
 Version von OpenECraft, die das Projekt speichert, setzt sie auf den Standard zurück.
+
+Vor einer Freigabe sieht eine Person, welche Sicherheitsprüfungen jetzt ausgeschaltet oder herabgestuft sind, mit der Zahl ihrer
+Meldungen, gleich wer sie wann geändert hat: im Bereich *Revisionen*, in der Frage, die die nächste Revision startet, und in der
+Frage am Terminal. Eine ausgeschaltete Prüfung bleibt nach der Freigabe ausgeschaltet und wird vor der nächsten wieder genannt.
+
+Die Einstellung gilt nicht für die Daten, mit denen die Sicherheitsprüfungen arbeiten: die Einspeisung, die Kanäle einer
+Sicherheitsfunktion, die angegebenen Bemessungswerte eines Schaltschranks. Ein Programm darf sie immer eintragen; jede Änderung
+wird aufgezeichnet und mit den anderen aufgelistet. Ergibt das Projekt später andere Ergebnisse oder Grenzwerte als bei der
+Unterschrift eines Prüfprotokolls, zeigt das Protokoll die Unterschrift als *Veraltet*.
+
+Bevor ein Zweig zusammengeführt wird, listet der Bereich *Projektzweige* die Freigaben und Abnahmen auf, die er mitbringt, mit Namen und
+Datum. Welches Programm sie geschrieben hat, ist nicht erkennbar. Ein Prüfschema, dessen Datei ein anderes Programm ändert, wird bei
+geöffnetem Projekt übernommen und aufgezeichnet; eines, das bei geschlossenem Projekt geändert wurde, nennt der Bereich *Revisionen*.
+Eine Masterbibliothek, der das Projekt folgt, wird ebenso aufgezeichnet.
 
 Eine Bearbeitung im Editor gilt als die einer Person, außer ein Plugin oder ein gespeichertes Skript hat sie gemacht. Die
 Frage am Terminal schützt vor Versehen und gewöhnlichen Agenten, nicht vor jemandem mit einem eigenen Terminal. Das Programm

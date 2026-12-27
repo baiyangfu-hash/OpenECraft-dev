@@ -487,7 +487,7 @@ fn longest_frame(s: &mut Session, plugins: &Plugins, edits: usize, checks_on_wor
         let at = Instant::now();
         let x = 50.0 + 2.0 * (k as f32 + 1.0);
         let op = Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolPos, Value::Pos(P { x, y: 7.0 })).expect("symbol"));
-        s.edit_ops(openecraft_core::engine::Origin::default(), "move", vec![op]).expect("op");
+        s.edit_ops(openecraft_core::engine::Origin::Editor, "move", vec![op]).expect("op");
         s.refresh(plugins, false);
         longest = longest.max(at.elapsed().as_secs_f64() * 1000.0);
         // The frames while the checks run: each one only asks whether they are done.
@@ -537,7 +537,7 @@ fn view_budgets(pages: usize, size: usize, runs: impl Fn(usize) -> usize) -> boo
     let mut times = Vec::new();
     for k in 0..runs(9) {
         let op = Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolPos, Value::Pos(P { x: 50.0 + 2.0 * k as f32, y: 7.0 })).expect("symbol"));
-        s.edit_ops(openecraft_core::engine::Origin::default(), "move", vec![op]).expect("op");
+        s.edit_ops(openecraft_core::engine::Origin::Editor, "move", vec![op]).expect("op");
         let evaluated = s.views_evaluated();
         let at = Instant::now();
         s.view(&plugins, name, &params).expect("view");
@@ -696,7 +696,7 @@ fn block_table_budgets() -> bool {
         let mut after: Project = (*s.prj).clone();
         set(&mut after, &first, "user.code", &format!("N{n}")).expect("code");
         let ops = openecraft_core::engine::diff(&s.prj, &after).into_iter().map(Op::Typed).collect();
-        s.edit_ops(openecraft_core::engine::Origin::default(), "set_property", ops).expect("edit");
+        s.edit_ops(openecraft_core::engine::Origin::Editor, "set_property", ops).expect("edit");
         let before = s.block_values_computed();
         drawn.push(median_ms(1, || assert!(!kept(&s).is_empty())));
         assert_eq!(s.block_values_computed(), before + 1);
@@ -743,7 +743,7 @@ fn own_edit_ms(pages: usize, cabled: bool) -> f64 {
     median_ms(9, || {
         x += 2.0;
         let op = Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolPos, Value::Pos(P { x, y: 7.0 })).expect("symbol"));
-        s.edit_ops(openecraft_core::engine::Origin::default(), "move", vec![op]).expect("op");
+        s.edit_ops(openecraft_core::engine::Origin::Editor, "move", vec![op]).expect("op");
     })
 }
 

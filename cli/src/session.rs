@@ -434,13 +434,13 @@ impl Session {
                 return Err(reason);
             }
             let mut ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
+            use openecraft_core::signoff::Way;
             let finding = |p: &Project, key: &str| self.plugins.finding(p, key);
             let ask = self.plugins.ask(&finding);
-            match command {
-                // The branch takes over what stands in the project already.
-                openecraft_core::collab::held::BRANCH_UPDATE => {}
-                "branch_merge" | "replay_conflicts" => openecraft_core::signoff::take_over(h, &next, &ops, origin, ask)?,
-                _ => openecraft_core::signoff::settle_step(h, &mut next, &mut ops, origin, None, ask)?,
+            let way = if matches!(command, "branch_merge" | "replay_conflicts") { Way::TakeOver } else { Way::Step };
+            // The branch takes over what stands in the project already.
+            if command != openecraft_core::collab::held::BRANCH_UPDATE {
+                openecraft_core::signoff::settle_step(h, &mut next, &mut ops, origin, None, ask, way)?;
             }
             // The ops are all that differs from the committed project.
             let done = ops.is_empty() || with_origin(h, origin, |h| {
@@ -1743,8 +1743,13 @@ impl Session {
             (None, openecraft_core::engine::Origin::Mcp) => "MCP".into(),
             _ => format!("command line ({})", self.author_name()),
         };
+        // Read for a person at a terminal alone, who may release.
+        let outside = match (self.plugins.ask_sign_off, self.folder(), &self.project) {
+            (Some(_), Some(dir), Some(prj)) => openecraft_core::store::history::schemes_changed_outside(&openecraft_core::fsys::Native, &dir, prj, false),
+            _ => Vec::new(),
+        };
         if let Some(h) = &mut self.history {
-            h.program = openecraft_core::history::Program { name, person: openecraft_session::session::default_author(), today: self.plugins.today };
+            h.program = openecraft_core::history::Program { name, person: openecraft_session::session::default_author(), today: self.plugins.today, outside };
         }
     }
 

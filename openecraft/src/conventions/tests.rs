@@ -2075,3 +2075,47 @@ fn the_guard_of_switched_off_content_finds_every_way_to_it() {
         assert!(!reads_switched_off(code), "{code}");
     }
 }
+
+/// Releases and safety sign-offs stay with a person because every way of changing a project asks one gate
+/// (`openecraft_core::signoff`). A new caller that puts steps or states into a project belongs here, with how many of its
+/// calls there are and how it asks the gate or why it need not.
+#[test]
+fn every_way_of_changing_a_project_asks_the_gate_of_the_sign_offs() {
+    const WAYS: [(&str, usize, &str); 10] = [
+        ("cli/src/session.rs", 5, "edit_typed asks `settle_step`; the others take what the files or the journal of the project say, its working copy or its ID"),
+        ("cli/src/session/hosting.rs", 2, "a step of another program of this computer, which asked the gate before it sent it; what the journal and the files hold"),
+        ("crates/openecraft-api/src/host.rs", 2, "a command and a batch ask `settle_step`"),
+        ("crates/openecraft-model/src/engine.rs", 1, "the engine itself"),
+        ("crates/openecraft-model/src/history.rs", 3, "the undo history itself"),
+        ("crates/openecraft-remote/src/remote.rs", 3, "states of the project server, whose steps asked the gate where they were made"),
+        ("crates/openecraft-session/src/session.rs", 9, "commit_checked asks `settle_step`; the pages of report blocks follow a step; the others take what the files or a server say, the working copy or the ID"),
+        ("crates/openecraft-session/src/session/local.rs", 3, "states of the program that has the project open, whose steps asked the gate where they were made"),
+        ("openecraft/src/app/files.rs", 1, "the files of the project another program changed"),
+        ("openecraft/src/app/remote_ui.rs", 1, "the next object ID of the project server"),
+    ];
+    let mut found: std::collections::BTreeMap<String, usize> = Default::default();
+    for p in all_rust_files().into_iter().filter(|p| !is_test_file(p)) {
+        let n = std::fs::read_to_string(&p).unwrap().lines().filter(|l| changes_a_project(&code_of(l))).count();
+        if n > 0 {
+            found.insert(display(&p), n);
+        }
+    }
+    let listed: std::collections::BTreeMap<String, usize> = WAYS.iter().map(|(file, n, _)| (file.to_string(), *n)).collect();
+    assert_eq!(found, listed, "a way of changing a project asks `openecraft_core::signoff::settle_step` before its step is made and is listed here, with the number of its calls and the reason");
+}
+
+/// Whether a line of code puts a step or a state into a project and its undo history.
+fn changes_a_project(code: &str) -> bool {
+    const CALLS: [&str; 9] = [".track_ops(", ".try_track_ops(", "history.rebase(", "h.rebase(", "self.rebase(", ".rebase_over(", "ession.sync(", ".sync_others(", "ession.take_over("];
+    CALLS.iter().any(|c| code.contains(c)) || code.contains("self.sync(all)") || code.contains("self.sync(|_|")
+}
+
+#[test]
+fn the_guard_of_the_sign_offs_finds_the_calls() {
+    for code in ["h.track_ops(&next, ops, command)", "self.history.try_track_ops(&self.prj, ops, command)", "session.sync(|p| p.clone());", "history.rebase_over(prj, &after, &after, None);"] {
+        assert!(changes_a_project(code), "{code}");
+    }
+    for code in ["label.rebase(&w, target.a, target.b);", "nets.sync(&prj);", "pub fn track_ops(&mut self)"] {
+        assert!(!changes_a_project(code), "{code}");
+    }
+}

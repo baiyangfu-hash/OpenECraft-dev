@@ -13,6 +13,8 @@ pub struct Prompt {
     pub refusal: Refusal,
     pub retry: Retry,
     pub error: Option<String>,
+    /// What stands before a release (`signoff::release_notice`), made when the prompt is first shown.
+    pub notice: Option<Vec<String>>,
 }
 
 /// Makes the edit of `prompt` in the next revision as one undo step named after its command: the next revision is
