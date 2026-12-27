@@ -93,6 +93,15 @@ Nummer. Objekte, die sich nicht unterscheiden lassen, stehen als mehrdeutig in d
 als hinzugefügt oder entfernt. Die Prüfbefunde werden weiter an den IDs erkannt: Zwischen solchen
 Projekten nennt `verify_incoming` fast alle als neu.
 
+Ein Projekt kann eigene Vergleichsschemata halten, als Bibliothekselemente, die auch eine Norm
+enthalten kann: `set_comparison_scheme` legt je Objektart die Zuordnungsschlüssel (Formate, der
+Reihe nach versucht) und die verglichenen Eigenschaften fest oder entfernt ein Schema;
+`list_comparison_schemes` listet die, die `scheme` nennen kann.
+
+Bei einem Projekt in einem Projektordner nennt `list_deletions` (Befehlszeile, MCP) aus dem
+Verlauf des Ordners, wer die Objekte gelöscht hat, die eine Revision oder ein Zwischenstand noch
+hat, und wann.
+
 ## Kommentierung: Kommentare und Redlining
 
 Kommentare an einer Seitenposition mit Status (offen, in

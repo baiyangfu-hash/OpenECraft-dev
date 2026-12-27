@@ -83,6 +83,14 @@ system gave both, then by name, tag, designation and number. Objects that cannot
 are listed as ambiguous, not as added or removed. The check findings are still recognized by the
 ids: between such projects `verify_incoming` lists almost all of them as new.
 
+A project can keep comparison schemes of its own, as library items that a standard can hold too:
+`set_comparison_scheme` sets for each kind of object the matching keys (formats, tried in order)
+and the properties compared, or removes a scheme; `list_comparison_schemes` lists those that can
+be named in `scheme`.
+
+For a project in a project folder, `list_deletions` (command line, MCP) names who deleted the
+objects a revision or checkpoint still has, and when, from the history of the folder.
+
 ## Review: comments and redlining
 
 Comments on a page position with status (open, in
