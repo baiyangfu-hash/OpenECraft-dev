@@ -271,11 +271,11 @@ fn the_marker_look_is_one_undo_step() {
 /// Roadmap F19.3: the watermark and completing a page are one undo step each, the form is empty afterwards.
 #[test]
 fn draft_pages_are_completed_in_one_step() {
-    let mut prj = project();
+    let mut prj = openecraft_core::sample::demo_project();
     revision::create(&mut prj, "A", "", "", "", false);
     prj.pages[1].description.push('!');
     let id = prj.pages[1].id;
-    let mut s = Session::new(prj);
+    let mut s = Session::new(prj, None);
     let mut st = RevisionsUi::default();
     assert!(one_step(&mut s, &mut st, "Ann", Step::Drafts(true)).is_none());
     assert!(s.prj.revision_marking.drafts);
