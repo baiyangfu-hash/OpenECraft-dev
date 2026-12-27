@@ -57,6 +57,7 @@ Breaking capacity	Відключальна здатність
 Breaking capacity of {} below the fault current at the origin	Комутаційна здатність {} нижча за струм КЗ на вводі
 Bridge	Міст
 Building	Будівля
+Building installation	Електроустановки будівель
 Buildings	Будівлі
 Built-in scheme: copy it to change it.	Вбудована схема: скопіюйте її, щоб змінити.
 Bundles	Пучки
@@ -186,6 +187,7 @@ Designation	Позначення
 Device	Пристрій
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Пристрій (фотоелектричний генератор), до якого належать модулі; його вироби тоді враховують їх у специфікації
 Device box	Блок пристрою
+Device boxes	Блоки пристроїв
 Device connection point	Точка підключення пристрою
 Device description	Опис пристрою
 Device tag	Позначення пристрою
@@ -266,6 +268,7 @@ Floor plan	План приміщення
 Fluid device	Гідропневматичний пристрій
 Fluid device groups	Групи гідропневматичних пристроїв
 Fluid netlist	Список гідропневматичних мереж
+Fluid power	Гідропневматика
 Format	Формат
 Frame	Рамка
 Frequency	Частота
@@ -368,7 +371,7 @@ Legal and privacy	Правова інформація та конфіденці�
 Legal notice	Вихідні дані
 Legal notice of the operator, disclaimer and privacy notice	Вихідні дані оператора, відмова від відповідальності та повідомлення про конфіденційність
 Length	Довжина
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Довжина в мм, що враховується для проводів і шлангів між кабельними каналами (0: як накреслено)
+Length counted for what runs along it, in mm (0: as drawn)	Довжина в мм, що враховується для всього, що нею прокладено (0: як накреслено)
 Letter-code class	Клас літерного коду
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Літери від A до Z, інші допустимі коди після | (QA|FC); порожньо: літери символів
 Level	Рівень
@@ -455,6 +458,7 @@ Name of the title block	Назва основного напису
 Net	Мережа
 Never	Ніколи
 New group	Нова група
+New identifier	Нове позначення
 New installation	Нова установка
 New name	Нова назва
 New part number	Новий номер виробу
@@ -585,6 +589,7 @@ PVC (70 °C)	ПВХ (70 °C)
 Packaging quantity	Кількість в упаковці
 Page	Сторінка
 Page description	Опис сторінки
+Page name	Назва сторінки
 Page name as shown by list_pages	Назва сторінки, як її показує list_pages
 Page name as shown by list_pages (default: all pages)	Назва сторінки, як її показує list_pages (за замовчуванням: усі сторінки)
 Page name {} is used more than once: cross references are ambiguous	Назва сторінки {} використовується кілька разів: перехресні посилання неоднозначні
@@ -651,6 +656,7 @@ Power (kW)	Потужність (kW)
 Power loss	Втрати потужності
 Power supply unit	Блок живлення
 Pre-planning	Попереднє планування
+Preferred: the routing takes a longer way along it	Пріоритетна: прокладання йде нею навіть довшим шляхом
 Press	Прес
 Previous page	Попередня сторінка
 Price	Ціна
