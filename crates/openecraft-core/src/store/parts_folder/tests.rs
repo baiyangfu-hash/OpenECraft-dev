@@ -541,4 +541,5 @@ fn the_texts_prices_and_rule_of_a_variant_survive_its_part_file() {
     assert_eq!(by_number(read(&fs, dir)), by_number(all));
     let file = raw(&fs, dir, "parts/ACME/K1.json");
     assert!(file["variants"][0].get("prices").is_none(), "the same as the base");
+    assert_eq!(file["variants"].as_array().unwrap().len(), 3, "none has to be a file of its own");
 }
