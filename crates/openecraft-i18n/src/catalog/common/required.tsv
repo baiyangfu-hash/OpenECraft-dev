@@ -143,6 +143,7 @@ Conductor	Leitung	Conducteur	Conductor
 Conductor material	Leitermaterial	Matériau de l'âme	Material del conductor
 Configurator	Konfigurator	Configurateur	Configurador
 Connect	Verbinden	Connecter	Conectar
+Connected devices	Angeschlossene Betriebsmittel	Appareils raccordés	Dispositivos conectados
 Connected to	Verbunden mit	Relié à	Conectado a
 Connecting…	Verbinde …	Connexion…	Conectando…
 Connection class	Verbindungsklasse	Classe de liaison	Clase de conexión
@@ -418,7 +419,7 @@ Legal and privacy	Rechtliches und Datenschutz	Mentions légales et confidentiali
 Legal notice	Impressum	Mentions légales	Aviso legal
 Legal notice of the operator, disclaimer and privacy notice	Impressum des Betreibers, Haftungsausschluss und Datenschutzerklärung	Mentions légales de l'exploitant, clause de non-responsabilité et déclaration de confidentialité	Aviso legal del operador, exención de responsabilidad y aviso de privacidad
 Length	Länge	Longueur	Longitud
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Länge in mm, die für Drähte und Schläuche zwischen Kabelkanälen zählt (0: wie gezeichnet)	Longueur en mm comptée pour les fils et les tuyaux entre goulottes (0 : comme dessinée)	Longitud en mm que cuenta para cables y mangueras entre canaletas (0: como está dibujada)
+Length counted for what runs along it, in mm (0: as drawn)	Länge in mm, die für alles zählt, was darin verläuft (0: wie gezeichnet)	Longueur en mm comptée pour tout ce qui l'emprunte (0 : comme dessinée)	Longitud en mm que cuenta para todo lo que discurre por ella (0: como está dibujada)
 Letter-code class	Kennbuchstabenklasse	Classe des codes lettres	Clase del código de letras
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Buchstaben A bis Z, weitere zulässige Kennbuchstaben nach | (QA|FC); leer: die Buchstaben der Symbole	Lettres A à Z, autres codes admis après | (QA|FC) ; vide : les lettres des symboles	Letras de la A a la Z, otros códigos admitidos tras | (QA|FC); vacío: las letras de los símbolos
 Level	Etage	Niveau	Nivel
@@ -735,6 +736,7 @@ Power loss	Verlustleistung	Puissance dissipée	Potencia disipada
 Power supply unit	Netzteil	Bloc d'alimentation	Fuente de alimentación
 Pre-planning	Vorplanung	Préplanification	Preplanificación
 Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1	Pfad des Vorplanungssegments, das statt einer Seite die geplanten Betriebsmittel des Makros erhält, z. B. Anlage/Bereich 1	Chemin du segment de préplanification qui reçoit les appareils planifiés de la macro au lieu d'une page, p. ex. Usine/Zone 1	Ruta del segmento de preplanificación que recibe los equipos planificados de la macro en lugar de una página, p. ej. Planta/Área 1
+Preferred: the routing takes a longer way along it	Bevorzugt: Die Verlegung nimmt einen längeren Weg darin in Kauf	Préféré : le routage accepte un trajet plus long pour l'emprunter	Preferida: el tendido acepta un recorrido más largo por ella
 Press	Presse	Presse	Prensa
 Previous page	Vorherige Seite	Page précédente	Página anterior
 Price	Preis	Prix	Precio
@@ -1003,6 +1005,7 @@ The plugin Sheets is switched off	Das Plugin Blätter ist ausgeschaltet	Le plugi
 The plugin of the lighting calculation is switched off	Das Plugin der Beleuchtungsberechnung ist ausgeschaltet	Le plugin du calcul d'éclairage est désactivé	El plugin del cálculo de iluminación está desactivado
 The project changed: the simulation starts at rest again	Das Projekt wurde geändert: Die Simulation beginnt wieder im Ruhezustand	Le projet a changé : la simulation reprend au repos	El proyecto ha cambiado: la simulación vuelve a empezar en reposo
 The project has no circuits fed from the mains	Das Projekt hat keine aus dem Netz gespeisten Stromkreise	Le projet n'a aucun circuit alimenté par le réseau	El proyecto no tiene circuitos alimentados desde la red
+The project has no collected file {}	Das Projekt hat keine gesammelte Datei {}	Le projet n'a pas de fichier collecté {}	El proyecto no tiene ningún archivo recopilado {}
 The project is in no commit yet	Das Projekt ist noch in keinem Commit	Le projet n'est encore dans aucun commit	El proyecto aún no está en ningún commit
 The project is not a project folder or split project	Das Projekt ist weder ein Projektordner noch ein geteiltes Projekt	Le projet n'est ni un dossier de projet ni un projet fractionné	El proyecto no es una carpeta de proyecto ni un proyecto dividido
 The project name is empty	Der Projektname ist leer	Le nom du projet est vide	El nombre del proyecto está vacío
@@ -1022,6 +1025,7 @@ The upstream branch {} is gone	Der Upstream-Branch {} ist nicht mehr da	La branc
 The values of the operation journal could not be taken: {}	Die Werte des Operationsjournals konnten nicht übernommen werden: {}	Les valeurs du journal des transactions n'ont pas pu être reprises : {}	No se pudieron tomar los valores del diario de operaciones: {}
 There is a connection symbol at this point already	An diesem Punkt gibt es schon ein Verbindungssymbol	Il y a déjà un symbole de liaison à ce point	Ya hay un símbolo de conexión en este punto
 There is no conflict {}	Es gibt keinen Konflikt {}	Il n'y a pas de conflit {}	No hay ningún conflicto {}
+There is no variant {}	Es gibt keine Variante {}	Il n'y a pas de variante {}	No hay ninguna variante {}
 Thermal	Thermik	Thermique	Térmica
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Diese Seite setzt keine Cookies, verwendet kein Tracking und lädt nichts von anderen Servern.	Cette page ne dépose aucun cookie, n'utilise aucun traçage et ne charge rien depuis d'autres serveurs.	Esta página no usa cookies ni seguimiento y no carga nada de otros servidores.
 This text cannot be typed into	In diesen Text kann nicht geschrieben werden	Ce texte ne peut pas être saisi	En este texto no se puede escribir
@@ -1064,6 +1068,7 @@ Unknown macro	Unbekanntes Makro	Macro inconnue	Macro desconocida
 Unknown macro box	Unbekannter Makrokasten	Boîte de macro inconnue	Caja de macro desconocida
 Unknown name {} in the formula	Unbekannter Name {} in der Formel	Nom inconnu {} dans la formule	Nombre desconocido {} en la fórmula
 Unknown node: {}	Unbekannter Knoten: {}	Nœud inconnu : {}	Nodo desconocido: {}
+Unknown object class: {}	Unbekannte Objektklasse: {}	Classe d'objet inconnue : {}	Clase de objeto desconocida: {}
 Unknown option {}	Unbekannte Option {}	Option inconnue {}	Opción desconocida {}
 Unknown page: {}	Unbekannte Seite: {}	Page inconnue : {}	Página desconocida: {}
 Unknown parameter: {}	Unbekannter Parameter: {}	Paramètre inconnu : {}	Parámetro desconocido: {}
@@ -1091,6 +1096,8 @@ User name	Benutzername	Nom d'utilisateur	Nombre de usuario
 Users	Benutzer	Utilisateurs	Usuarios
 VAT ID	Umsatzsteuer-ID	Numéro de TVA	NIF-IVA
 Value	Wert	Valeur	Valor
+Value set of the macro; values given too come first	Wertesatz des Makros; zusätzlich angegebene Werte gehen vor	Jeu de valeurs de la macro ; les valeurs données en plus priment	Conjunto de valores de la macro; los valores indicados además tienen prioridad
+Values of the macro's parameters and placeholders by name	Werte der Parameter und Platzhalter des Makros nach Name	Valeurs des paramètres et des espaces réservés de la macro par nom	Valores de los parámetros y marcadores de posición de la macro por nombre
 Variant	Variante	Variante	Variante
 Variant of the macro (default: its first)	Variante des Makros (Standard: seine erste)	Variante de la macro (par défaut : la première)	Variante de la macro (por defecto: la primera)
 Verified	Nachgewiesen	Vérifié	Verificado
@@ -1138,6 +1145,7 @@ Zoom in	Vergrößern	Zoom avant	Acercar
 Zoom out	Verkleinern	Zoom arrière	Alejar
 Zs max (Ω)	Zs max (Ω)	Zs max (Ω)	Zs máx (Ω)
 access denied	Zugriff verweigert	accès refusé	acceso denegado
+another program changed it	ein anderes Programm hat ihn geändert	un autre programme l'a modifiée	otro programa la ha modificado
 approved	genehmigt	approuvé	aprobado
 bonded	angeschlossen	relié	conectado
 file or folder not found	Datei oder Ordner nicht gefunden	fichier ou dossier introuvable	archivo o carpeta no encontrado
@@ -1178,6 +1186,8 @@ yes	ja	oui	sí
 {} is locked and cannot be changed	{} ist gesperrt und kann nicht geändert werden	{} est verrouillé et ne peut pas être modifié	{} está bloqueado y no se puede cambiar
 {} is missing at this revision	{} fehlt in dieser Revision	{} manque dans cette révision	{} falta en esta revisión
 {} is no 19-inch rack	{} ist kein 19-Zoll-Rack	{} n'est pas une baie 19 pouces	{} no es un rack de 19 pulgadas
+{} is no list	{} ist keine Liste	{} n'est pas une liste	{} no es una lista
+{} is no parameter of the macro	{} ist kein Parameter des Makros	{} n'est pas un paramètre de la macro	{} no es un parámetro de la macro
 {} is not a PNG or JPEG image	{} ist kein PNG- oder JPEG-Bild	{} n'est pas une image PNG ou JPEG	{} no es una imagen PNG o JPEG
 {} is not a number	{} ist keine Zahl	{} n'est pas un nombre	{} no es un número
 {} is not a room	{} ist kein Raum	{} n'est pas une salle	{} no es una sala

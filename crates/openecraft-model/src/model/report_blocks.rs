@@ -93,6 +93,10 @@ pub struct PageTable {
     /// Kept with a frozen table: page id and item (0: the page) each row leads to.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Option<[u64; 2]>>,
+    /// The cells of each row that have parts (`CellParts::column` is the shown column); a kept
+    /// table has the plain texts.
+    #[serde(skip)]
+    pub parts: Vec<Vec<crate::table::CellParts>>,
     /// Rows the row height is fitted to.
     pub per_page: usize,
     /// Text size of the rows (mm); 0: fitted.
@@ -176,6 +180,10 @@ pub struct ReportBlock {
     pub scheme: String,
     /// New pages for every value of the group column (strip, plug, cable, device …).
     pub per_group: bool,
+    /// With pages for every group: one page without rows while no group has any, so that the report keeps its page. A block
+    /// without groups always has a page.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub empty_page: bool,
     /// Groups to generate (`-X*`, several separated by `,`); empty: all.
     pub groups: String,
     /// Structure of the generated pages: full identifiers, so each has a row (`structure_refs`).
@@ -210,6 +218,7 @@ impl Default for ReportBlock {
             kind: ReportKind::TerminalDiagram.into(),
             scheme: String::new(),
             per_group: true,
+            empty_page: false,
             groups: String::new(),
             function: String::new(),
             location: String::new(),

@@ -39,6 +39,7 @@ A let line is a variable, not an element	En let-linje er en variabel, ikke et el
 A letter code has the letters A to Z only: {}	En bogstavkode har kun bogstaverne A til Z: {}
 A level, a sort and an input of a view need a format	Et niveau, en sortering og et input i en visning skal have et format
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	En grænse for blændingsvurderingen ligger mellem 10 og 40; 0 bruger den for anvendelsen
+A link of the project names the collected file {}	Et link i projektet nævner den indsamlede fil {}
 A list of devices outside the pages shows a tag other than the name of its device	En liste over enheder uden for siderne viser en anden betegnelse end navnet på sin enhed
 A luminaire turns in steps of 90°	En armatur drejes i trin på 90°
 A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	En fletning, rebase eller cherry-pick er i gang: afbryd den først (git merge --abort, git rebase --abort eller git cherry-pick --abort), og kør derefter resolve_client_clash
@@ -324,7 +325,6 @@ Circuit breaker 4-pole, thermal-magnetic	Maksimalafbryder 4-polet, termisk-magne
 Circuit breakers, fuses, disconnectors and overload relays	Automatsikringer, sikringer, adskillere og overbelastningsrelæer
 Circuit diagrams	Strømskemaer
 Circuits, protective devices, switches and terminals labelled	Kredse, beskyttelsesudstyr, afbrydere og klemmer mærket
-Circular milling	Cirkulær fræsning
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	Klasser i udgaven fra 2019 efter den iboende funktion: -KF1 relæ, -QA1 kontaktor, -SJ1 trykknap
 Classroom	Klasseværelse
 Clear sky	Klar himmel
@@ -341,6 +341,7 @@ Coil voltage type	Spolespændingstype
 Coils / Relays	Spoler / relæer
 Coils and contacts	Spoler og kontakter
 Coils, valves, lamps, heaters and motors	Spoler, ventiler, lamper, varmelegemer og motorer
+Collected files	Indsamlede filer
 Collision	Kollision
 Colour of highlighted objects	Farve på fremhævede objekter
 Colour of new objects being placed	Farve på nye objekter, der placeres
@@ -354,6 +355,7 @@ Communication	Kommunikation
 Communication and data	Kommunikation og data
 Communication module	Kommunikationsmodul
 Compact enclosure (wall-mounted)	Kompaktkapsling (vægmonteret)
+Comparison schemes	Sammenligningsskemaer
 Completed	Afsluttet
 Components must be UL listed or recognized (UL 508A, 29)	Komponenter skal være UL listed eller recognized (UL 508A, 29)
 Compressed air	Trykluft
@@ -392,7 +394,6 @@ Contacts	Kontakter
 Contacts of relays, contactors and timers	Kontakter på relæer, kontaktorer og tidsrelæer
 Contents	Indhold
 Continued on the next page	Fortsættes på næste side
-Contour milling	Konturfræsning
 Contractor	Entreprenør
 Control cabinet	Styretavle
 Control circuit {}	Styrekreds {}
@@ -441,7 +442,6 @@ Counter switch NO	Tællerafbryder, slutte
 Country of origin	Oprindelsesland
 Cover	Forside
 Cover and front matter	Forside og indledende sider
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	Forside, enstreget oversigt, diagramsider, stykliste, rapporter over kapslingsklima, temperaturstigning og kortslutning
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Forside, indholdsfortegnelse, diagramsider med funktion og placering, enhedsliste, stykliste, klemme- og kabeldiagrammer
 Create projects	Opret projekter
 Creation date	Oprettelsesdato
@@ -838,6 +838,7 @@ Gas flow switch NC	Gasstrømningsafbryder, bryde
 Gas flow switch NO	Gasstrømningsafbryder, slutte
 Gateway	Gateway
 Gear ratio	Udvekslingsforhold
+Generate report blocks that are out of date again after a batch	Generer forældede rapportblokke igen efter en batch
 Generated page {} is released	Den genererede side {} er frigivet
 Generic EtherCAT bus coupler	Generisk EtherCAT-buskobler
 Generic PLC CPU with EtherCAT master	Generisk PLC-CPU med EtherCAT-master
@@ -1066,6 +1067,7 @@ Labeling scheme {} comes from standard {}, further down the list than {}	Mærkni
 Labeling schemes	Mærkningsskemaer
 Lamp voltage	Lampespænding
 Languages and dictionary	Sprog og ordbog
+Larger than 20 MB	Større end 20 MB
 Last column of the page	Sidens sidste kolonne
 Last edited by	Senest redigeret af
 Last inspection	Seneste inspektion
@@ -1170,7 +1172,6 @@ Manual switch NC	Manuel afbryder, bryde
 Manual switch NC, latching	Manuel afbryder, bryde, låsende
 Manual switch NO	Manuel afbryder, slutte
 Manual switch NO, latching	Manuel afbryder, slutte, låsende
-Manual work	Manuelt arbejde
 Manufacturer's table	Producenttabel
 Manufacturing line (stations as levels)	Produktionslinje (stationer som niveauer)
 Marker {}	Mærkat {}
@@ -1322,7 +1323,6 @@ Neutral (N)	Nulleder (N)
 Neutral and protective conductors identified	Nul- og beskyttelsesledere mærket
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Nulledere skal være lyseblå (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Nyt eget punkt i den visuelle kontrol
-Nibbling	Nibling
 No blind is \"{}\": {}	Ingen solafskærmning er \"{}\": {}
 No client number is left for this working copy	Der er intet klientnummer tilbage til denne arbejdskopi
 No connection between {} and {}	Ingen forbindelse mellem {} og {}
@@ -1334,6 +1334,7 @@ No identifying letter for the device tag.	Intet kendebogstav til enhedsmærkning
 No known column in the header row	Ingen kendt kolonne i overskriftsrækken
 No level {}	Intet niveau {}
 No light	Intet lys
+No link of the project names the file {}	Intet link i projektet nævner filen {}
 No luminaire of the room shines	Ingen armatur i rummet lyser
 No luminaire {}	Ingen armatur {}
 No luminaires	Ingen armaturer
@@ -1386,6 +1387,7 @@ Not a wire colour code: {} (one to six letters, e.g. LBU)	Ikke en ledningsfarvek
 Not actuated	Ikke aktiveret
 Not an Excel workbook (.xlsx)	Ikke en Excel-projektmappe (.xlsx)
 Not connected	Ikke tilsluttet
+Not found	Ikke fundet
 Not in the single-line diagram	Ikke i enstregsdiagrammet
 Not of the form the reader takes: {}	Ikke i den form, som læseren tager imod: {}
 Not reached	Ikke nået
@@ -1422,6 +1424,7 @@ Office	Kontor
 Ohm	Ohm
 Ohmmeter	Ohmmeter
 Oil resistant	Oliebestandig
+On another computer, not looked at	På en anden computer, ikke undersøgt
 One number per connection (shared by its wires)	Ét nummer pr. forbindelse (fælles for dens ledninger)
 One number per wire (between two connection points)	Ét nummer pr. ledning (mellem to tilslutningspunkter)
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	Én diagramside med potentialerne +24V / 0V, trykknapper, en vælger, lamper og en sikring; artikler og styklisten.
@@ -1469,6 +1472,8 @@ Output voltage	Udgangsspænding
 Outputs to	Udgange til
 Outside	Udenfor
 Outside of wall {}	Ydersiden af væg {}
+Outside the folder that may be used	Uden for den mappe, der må bruges
+Outside the project folder	Uden for projektmappen
 Outside wall	Ydervæg
 Over the project	Over projektet
 Over the structure: {}	Over strukturen: {}
@@ -1547,7 +1552,6 @@ Page {} is locked	Side {} er låst
 Page {} is no schematic, overview or graphics page: it takes no objects	Side {} er ikke en diagram-, oversigts- eller grafikside: den kan ikke modtage objekter
 Page {} is out in subproject {}: insert or discard the subproject first	Side {} er udtaget i delprojektet {}: indsæt eller kassér delprojektet først
 Page {} is released: it cannot be changed	Side {} er frigivet: den kan ikke ændres
-Page {} is released: unlock it to rename its devices	Siden {} er frigivet: lås den op for at omdøbe dens enheder
 Page {} shows an enclosure that no longer exists	Side {} viser en kapsling, der ikke længere findes
 Page {} takes no placements of functions: its symbols are graphics	Side {} accepterer ingen placeringer af funktioner: dens symboler er grafik
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	Side {}: en strukturbetegnelse på siden, i en strukturboks eller i et område henviser til række {}, som filen mangler: angiv den igen
@@ -1751,7 +1755,6 @@ Pulse counter, electrical reset	Impulstæller, elektrisk nulstilling
 Pulse counter, manual reset	Impulstæller, manuel nulstilling
 Pulse frequency	Pulsfrekvens
 Pumps	Pumper
-Punching	Stansning
 Punching machine	Stansemaskine
 Push button (installation)	Trykknap (installation)
 Push button NC	Trykknap brydekontakt
@@ -1838,6 +1841,7 @@ Replace needs the text to find	Erstat kræver den tekst, der skal søges efter
 Replacement part number	Erstatningsartikelnummer
 Replacement table {} comes from standard {}, further down the list than {}	Erstatningstabellen {} kommer fra standarden {}, længere nede i listen end {}
 Replacement tables	Erstatningstabeller
+Report block {} stays out of date: {}	Rapportblok {} forbliver forældet: {}
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer fra standarden {}, længere nede i listen end {}
 Report definitions	Rapportdefinitioner
 Report form	Rapportformular
@@ -2200,7 +2204,6 @@ Tank	Tank
 Tanks	Tanke
 Tap	Gevindtap
 Tapped hole	Gevindhul
-Tapping	Gevindskæring
 Task area {}	Synsopgaveområde {}
 Task areas	Synsopgaveområder
 Task areas that do not reach their values: {}	Synsopgaveområder, der ikke når deres værdier: {}
@@ -2285,10 +2288,12 @@ The file is damaged or not a project of Elektroplanung	Filen er beskadiget eller
 The file is empty	Filen er tom
 The file is named after client {}, which has no file {}	Filen er opkaldt efter klient {}, som ikke har filen {}
 The file is no weather file (EPW): its first line does not start with LOCATION	Filen er ikke en vejrfil (EPW): dens første linje begynder ikke med LOCATION
+The file {} is outside the folder that may be used	Filen {} ligger uden for den mappe, der må bruges
 The first column must be Key	Den første kolonne skal være Key
 The first value of a variable has to be a constant	En variabels startværdi skal være en konstant
 The folder {} already holds the project {}: a split project needs a folder of its own	Mappen {} indeholder allerede projektet {}: et opdelt projekt skal have sin egen mappe
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Mappen {} indeholder filer, der ikke hører til noget projekt ({}): et opdelt projekt skal have sin egen mappe
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Mappen {} indeholder filerne fra et Gem som, der ikke blev færdigt: tøm den, eller vælg en anden mappe
 The form of the report {} comes from standard {}, further down the list than {}	Formularen til rapporten {} kommer fra standarden {}, længere nede i listen end {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formularen til rapporten {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The format ended with an error	Formatet endte med en fejl
@@ -2298,6 +2303,7 @@ The function definition needs a key and a name	Funktionsdefinitionen skal have e
 The function shown by {} is in an inactive option or outside this subproject	Funktionen vist af {} er i en inaktiv option eller uden for dette delprojekt
 The function shown by {} is not in the project	Funktionen vist af {} er ikke i projektet
 The glare from the windows at the seat with the most: DGP {}, {}	Blændingen fra vinduerne på pladsen med den kraftigste: DGP {}, {}
+The handle {} does not fit on the mounting point {}	Grebspunktet {} passer ikke på monteringspunktet {}
 The illuminance outside is above 0	Belysningsstyrken udenfor er over 0
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Importskemaet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The index of the project names no file layout: it was not written by OpenECraft	Projektets indeks angiver intet fillayout: det er ikke skrevet af OpenECraft
@@ -2325,6 +2331,7 @@ The matching key {} cannot be computed for {}: {}	Tilordningsnøglen {} kan ikke
 The median illuminance outside is 0 or above	Medianen af belysningsstyrken udenfor er 0 eller derover
 The middle of the device would not be on the rail	Midten af apparatet ville ikke ligge på skinnen
 The middle of the furniture has to lie in the floor plan of {}	Møblets midte skal ligge i plantegningen for {}
+The middle of the item would not be on its support	Midten af elementet ville ikke ligge på dets underlag
 The middle of the task area has to lie in the floor plan of {}	Synsopgaveområdets midte skal ligge i plantegningen for {}
 The netlist has no component {} with connected pins	Netlisten har ingen komponent {} med tilsluttede ben
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Netlisten har ingen stik (referencer J, P, X, CN, TB): angiv de komponenter, hvis ben er printkortets tilslutninger
@@ -2386,7 +2393,6 @@ The revision is already released	Revisionen er allerede frigivet
 The revision is not approved	Revisionen er ikke godkendt
 The revision is not in review	Revisionen er ikke under gennemsyn
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Rummet med sammenbygningen og dens pumper: pumpemotorer forsynet gennem kabelforskruninger i skabenes tage, en pumpe og en tank på gulvet, kugleventiler og et manometer på væggen og vandkredsløbets DN25-rør ført i 3D langs et rørtracé på væggen.
-The row lies on a released page	Rækken ligger på en frigivet side
 The scheme needs a name	Skemaet skal have et navn
 The separator of join stays its first argument	Separatoren for join forbliver dens første argument
 The slanted walls of {} rooms: they got corners at right angles	De skrå vægge i {} rum: de har fået retvinklede hjørner
@@ -2847,7 +2853,6 @@ yellow	gul
 {} is not in the library {} of {}	{} er ikke i biblioteket {} for {}
 {} is not on the same level as {}	{} er ikke på samme niveau som {}
 {} is not placed in the plant layout	{} er ikke placeret i anlægslayoutet
-{} is on page {}, which is released: renaming it would change the page	{} står på side {}, som er frigivet: omdøbning ville ændre siden
 {} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)	{} er fastgjort til projektets revision: frigør det først (pin_library_revision med unpin)
 {} is placed at the missing node {}	{} er placeret ved den manglende knude {}
 {} is planned twice ({} and {})	{} er planlagt to gange ({} og {})
@@ -3032,10 +3037,6 @@ yellow	gul
 {}: terminal {} does not stand next to its block {}	{}: klemme {} står ikke ved siden af sin blok {}
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: klemme {} findes allerede; et andet symbol på den etage ville være den samme klemme
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: klemme {} har i projektfilen en etage, der ikke er 1 til 9; den regnes som ingen etage
-{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: klemme {} har sin etage fra rækken; ændr den der (set_terminal uden id) eller sæt den først til 1
-{}: terminal {} has its levels on its symbols; change them there	{}: klemme {} har sine etager på sine symboler; ændr dem der
-{}: terminal {} has levels both from the strip and on its symbols	{}: klemme {} har etager både fra rækken og på sine symboler
-{}: terminal {} is on level {}, but no terminal block is before it	{}: klemme {} er på etage {}, men der er ingen klemmeblok foran den
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: klemme {} står på blokken af en klemme, der ikke er i klemrækken
 {}: terminal {} uses {} levels, its part {} has {}	{}: klemme {} bruger {} etager, dens artikel {} har {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: klemmer {} er {} mm over gulvet, mindst {} mm påkrævet
@@ -3131,4 +3132,3 @@ yellow	gul
 {}{} has to be reworked: {}	{}{} skal efterbearbejdes: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} afviger {} mm fra sin position (tolerance {} mm)
 ~ length assumed: no wire of the connector has a length	~ længde antaget: ingen ledning i stikket har en længde
-… {} more rows – see Reports window / CSV export	… {} rækker mere – se rapportvinduet / CSV-eksport
