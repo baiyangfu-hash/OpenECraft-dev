@@ -609,7 +609,6 @@ Connect an AI service…	连接 AI 服务…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	连接您选择的 AI 服务：Anthropic（Claude）、OpenAI、Google Gemini、Mistral、OpenRouter、此计算机上的模型（Ollama、LM Studio）或任何具有 OpenAI 接口的服务。
 Connected to:	连接到：
 Connection classes	连接类别列表
-Connection definition point	连接定义点
 Connection definition point: defines number, colour, cross-section and cable core of a connection	连接定义点：定义连接的编号、颜色、截面积和电缆芯线
 Connection point designations	连接点标识
 Connection points 1 and 2 are connected inside	连接点 1 和 2 在内部相连
@@ -1362,7 +1361,6 @@ In the middle of the first wire	在第一条导线的中间
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	在前坡或右坡中间，平屋顶上向前倾斜；将其移到位置
 In the project	项目中
 In the structure of the current page	在当前页的结构中
-Include manually set numbers	包括手动设置的编号
 Incoming point	进入点
 Increment	步长
 Index	索引
@@ -1895,7 +1893,6 @@ Number prefix	编号前缀
 Number the pages with every generation	每次生成时对页面编号
 Number wires	为导线编号
 Numbering	编号
-Numbers removed from {} wires	已移除 {} 条导线的编号
 Numeric	数值
 Observer	观察者
 Of the outer diameter, as laid fixed	外径的倍数，固定敷设
@@ -2907,7 +2904,6 @@ Symbols using it keep their placed properties	使用它的符号保留已放置�
 Symbols, macros, devices and unplaced functions: search, favorites, recently used	符号、宏、设备和未放置的功能：搜索、收藏、最近使用
 Synchronize	同步
 Synchronize function texts	同步功能文本
-Synchronize project parts from database	从数据库同步项目部件
 T-connections	T 形连接
 Tab	制表符
 Table import failed: {}	表格导入失败：{}
@@ -3319,7 +3315,6 @@ Update report blocks	更新报表块
 Update {} changed macros	更新 {} 个已更改的宏
 Updates	更新
 Updates are looked for at every start of this installation ({})	此安装每次启动时都会检查更新（{}）
-Updates the project parts with the current database data	用当前数据库数据更新项目部件
 Upgrade	转换
 Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.	将 {} 从文件格式 {} 转换为 {}？保存会覆盖原文件：不保留备份。
 Upgrade {} from file format {} to {}? The original is kept as {}.	将 {} 从文件格式 {} 转换为 {}？原文件保存为 {}。
