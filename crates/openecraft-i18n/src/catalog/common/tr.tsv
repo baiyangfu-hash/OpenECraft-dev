@@ -447,6 +447,7 @@ Metal carriers meeting at a node are connected	Bir düğümde birleşen metal ta
 Metre	Metre
 Millimetre	Milimetre
 Minimum digits of the counter (leading zeros)	Sayacın en az basamak sayısı (baştaki sıfırlar)
+Mirrored	Yansıtılmış
 Missing parameter: {}	Eksik parametre: {}
 Missing value for --{}	--{} için değer eksik
 Model import failed: {}	Model içe aktarma başarısız oldu: {}
@@ -474,6 +475,7 @@ Name of the template	Şablonun adı
 Name of the title block	Antedin adı
 Net	Ağ
 Never	Hiçbir zaman
+New accessory list	Yeni aksesuar listesi
 New group	Yeni grup
 New identifier	Yeni tanımlayıcı
 New installation	Yeni tesisat
@@ -921,6 +923,7 @@ Texts	Metinler
 The PLC plugin is switched off	PLC eklentisi kapalı
 The change could not be made an undo step and was not made	Değişiklik bir geri alma adımı yapılamadı ve uygulanmadı
 The changes are listed as files only: {}	Değişiklikler yalnızca dosya olarak listelenir: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Sırasıyla komutlar: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Kapılar kapalı gösterilir (aksi halde çıkarılır ve iç kısım görünür)
 The export profile {} is no scheme of a table	Dışa aktarma profili {} bir tablo şeması değil
 The first {} of {} rows	İlk {} satır (toplam {})

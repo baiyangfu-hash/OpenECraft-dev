@@ -47,7 +47,6 @@ Adds a task area to a room: a rectangle at a height where the light is calculate
 Adds a text to a page	Szöveget ad hozzá egy oldalhoz
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	A projektszövegek összes sorát hozzáadja a szótárhoz, igény szerint eltávolítva a már nem használt bejegyzéseket
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Tartozékot ad egy kábelvéghez: tömszelence, EMC-tömszelence, csatlakozó, húzásmentesítő, árnyékolásbilincs, védőtömlő, kábelvéghüvely, jelölő
-Adds an accessory to a device; it must fit one of the device's parts	Tartozékot ad egy készülékhez; illeszkednie kell a készülék valamelyik cikkéhez
 Adds an air-termination rod on the roofs of a building, joined to its air-termination conductors; the building gets a lightning protection system of class III if it has none	Felfogórudat ad egy épület tetőire, a felfogó vezetőihez kötve; az épület III. osztályú villámvédelmet kap, ha nincs neki
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Földelőt ad egy épülethez: alapföldelőt a legalsó szint alaplemezében a külső falak mentén hálósan, körföldelőt a talajban a falak körül vagy rúdföldelőt; anyaga az anyagjegyzékbe kerül
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Szekrényt ad hozzá: egy rendszerből annak egyik méretében (vagy egyéni méretben), vagy egy szekrényalkatrészből
@@ -237,7 +236,6 @@ Creates or changes a formula of the template: a value worked out from the parame
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	Létrehozza vagy módosítja a szimuláció egy mozgását: valami, amit az áramkör mozgat (henger, szán, munkadarab egy szállítószalagon, szint), az azt mozgató készülékek és az út egy szakaszán működtetett helyzetkapcsolók; egy henger azonosítóját viselő mozgás felváltja a hengerhez létrehozottat
 Creates or changes a parameter of the template: a value asked for when a project is started from it, filling {NAME} in the texts of the project	Létrehozza vagy módosítja a sablon egy paraméterét: olyan érték, amelyet a program a sablonból induló projektnél lekérdez, és amely kitölti a {NAME} helyőrzőt a projekt szövegeiben
 Creates or changes a plot frame of the project (built-in frames are copied under a new name)	Létrehozza vagy módosítja a projekt egy rajzkeretét (a beépített keretek új néven másolódnak)
-Creates or changes a potential definition; its wires take the colour and cross-section unless set on the wire	Potenciáldefiníciót hoz létre vagy módosít; a vezetékei átveszik a színt és a keresztmetszetet, hacsak nincs a vezetéken beállítva
 Creates or changes a report block (report pages generated together, e.g. one terminal diagram per strip)	Kimutatásblokkot (együtt generált kimutatásoldalak, pl. lécenként egy sorkapocsterv) hoz létre vagy módosít
 Creates or changes a simulation scenario: steps that operate devices, let time pass and say what is expected; the project check plays the scenarios and reports what they did not expect	Szimulációs forgatókönyvet hoz létre vagy módosít: lépések, amelyek készülékeket működtetnek, időt hagynak eltelni, és megadják, mi az elvárt; a projektellenőrzés lejátssza a forgatókönyveket, és jelzi, ami eltér az elvárttól
 Creates or changes a title block of the project (built-in ones are copied under a new name)	Létrehozza vagy módosítja a projekt egyik szövegmezőjét (a beépítetteket új néven másolja)
@@ -748,7 +746,6 @@ Manufacturer to prefer	Előnyben részesített gyártó
 Manufacturing package (CNC programs, JSON)	Gyártási csomag (CNC-programok, JSON)
 Markers, comma separated: device, terminal, wire, cable (empty: all)	Jelölők, vesszővel elválasztva: device, terminal, wire, cable (üres: mind)
 Marks a panel item as mounted or as a problem, or as open again	Egy elrendezési elemet felszereltként, problémásként vagy ismét nyitottként jelöl meg
-Marks a routed wire as wired or as a problem, or as open again; the wire is given by its two ends	Egy fektetett vezetéket bekötöttként, problémásként vagy ismét nyitottként jelöl meg; a vezetéket a két vége adja meg
 Material: galvanised_steel, stainless_steel, copper, copper_bonded_steel or aluminium	Anyag: galvanised_steel, stainless_steel, copper, copper_bonded_steel vagy aluminium
 Maximum fill of a carrier in percent	Kábeltartó maximális telítettsége százalékban
 Maximum operating pressure in bar	Maximális üzemi nyomás bar-ban
@@ -962,7 +959,6 @@ Only this block	Csak ez a blokk
 Only this part number	Csak ez a cikkszám
 Only those of this page	Csak az ehhez az oldalhoz tartozók
 Only wire, cable or tube	Csak wire, cable vagy tube
-Only wires with this state: open, wired, changed or problem	Csak az ilyen állapotú vezetékek: open, wired, changed vagy problem
 Opaque background in the paper colour	Fedő háttér papírszínben
 Openings: auto (punch of the size, else contour) or contour	Nyílások: auto (méretnek megfelelő lyukasztó, különben kontúr) vagy contour
 Operating pressure in bar (0 = hose ratings are not checked)	Üzemi nyomás bar-ban (0 = a tömlők névleges nyomása nincs ellenőrizve)
@@ -1010,7 +1006,6 @@ Parameter {} does not go with {}	A(z) {} paraméter nem használható ezzel: {}
 Parameters of the prompt	A prompt paraméterei
 Part lifecycle	Alkatrész életciklusa
 Part number of a luminaire for the ceiling	Mennyezeti lámpatest cikkszáma
-Part number of the accessory	A tartozék cikkszáma
 Part number of the base	Az alaplap cikkszáma
 Part number of the cable	A kábel cikkszáma
 Part number of the carrier (per metre)	A kábeltartó cikkszáma (méterenként)
@@ -1046,7 +1041,6 @@ Places a connection definition point on a wire; the connection takes its number,
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Sarkot helyez el: ott két vezeték derékszögben találkozik, és a karjaival szemközti csatlakozási pontok hozzá vezetékeződnek
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Irányított T-elemet helyez el, ahol három vezeték találkozik: megadja, melyik készülékből indul a kapcsolat két vezetéke (a forrás), és a céljaik sorrendjét a kapcsolási rajz sorrendje helyett
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Irányított kereszteződést helyez el, ahol két vezeték keresztezi egymást: összeköti őket, és vonalának mindkét vége először egyenesen, majd egy keresztágba vezetékeződik
-Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)	Elhelyez egy alkatrészt egy oldalon: fő funkciójának szimbólumát a csatlakozási pontok jelöléseivel, új készülékként, amelyhez az alkatrész hozzá van rendelve (projektalkatrészek és mintakatalógus)
 Places a symbol on a page as a function of its own; place_function draws an existing one once more. Without a tag the next free one is used; auxiliary contacts get the next free contact numbers of their device	Szimbólumot helyez el egy oldalon önálló funkcióként; a place_function egy meglévőt rajzol meg még egyszer. Azonosító nélkül a következő szabad kerül felhasználásra; a segédérintkezők a készülékük következő szabad érintkezőszámait kapják
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Szekrényt (+CAB1), készüléket (-M1) vagy géphelyet (+M1) helyez el a terepi nyomvonalhálózat egy csomópontján
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Szekrénytartozékot (ventilátor, szűrő, kábeltömszelence, lámpa, fogantyú, PE-sín) helyez el egy felületen
@@ -1234,7 +1228,7 @@ Rule libraries of standards and customer rule sets with the limits in effect; en
 Rule number, from 1	Szabály száma, 1-től
 Run the check	Az ellenőrzés futtatása
 Runs a report definition without storing it: the objects of one kind that a filter keeps, sorted, with a column per format	Lefuttat egy jelentésdefiníciót mentés nélkül: egy fajta objektumai, amelyeket egy szűrő megtart, rendezve, formátumonként egy oszloppal
-Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	A parancsokat egymás után, egyetlen változtatásként futtatja: egy visszavonási lépés, az ellenőrzések, a jelentések és a rajz egyszer, a végén frissülnek. Ha egy parancs sikertelen, a teljes köteg visszavonásra kerül, és a hiba megnevezi a lépést (0-tól számozva). Lépés csak a bővítmények parancsa lehet, a munkamenet eszközei, például az undo, a save_project vagy az add_page nem
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Steps are commands of the plugins, add_page and set_project_info (without a logo file), not tools of the session such as undo or save_project	A parancsokat egymás után, egyetlen változtatásként futtatja: egy visszavonási lépés, az ellenőrzések, a jelentések és a rajz egyszer, a végén frissülnek. Ha egy parancs sikertelen, a teljes köteg visszavonásra kerül, és a hiba megnevezi a lépést (0-tól számozva). Lépés a bővítmények parancsai, az add_page és a set_project_info (logófájl nélkül) lehet, a munkamenet eszközei, például az undo vagy a save_project nem
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	Az oldalak SVG, HTML, PDF, DXF és DWG formátumban, gyártási és PLC-listák, kábelköteg- és PLC-cserefájlok, a szekrényelrendezés 3D-ben és a fordítási szótár
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, identical, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	Hozzáadandó vagy lecserélendő biztonsági funkció (név szerint): {name, description, required: A…E, subsystems: [{name, devices, channel2, identical, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	Biztonsági funkciók (ISO 13849-1) az elért teljesítményszinttel; hozzáad, lecserél vagy eltávolít egyet
@@ -1282,7 +1276,6 @@ Sets the standard form of a report, which its pages and blocks without a scheme 
 Sets the standards of the project in their order; General always comes last and may only be named there	Beállítja a projekt szabványait sorrendjükben; a General mindig az utolsó, és csak ott nevezhető meg
 Sets the title block of all pages that do not choose one, or of the pages of one type	Beállítja a szövegmezőt minden olyan oldalon, amely nem választ, vagy egy típus oldalain
 Sets the translation of a line of the project texts (empty removes it)	Beállítja a projektszövegek egy sorának fordítását (üres érték eltávolítja)
-Sets the wire colour and cross-section of nets without a defined potential (empty = none)	Beállítja a definiált potenciál nélküli hálózatok érszínét és keresztmetszetét (üres = nincs)
 Sets what stands between the section and the page number in page names (C.1, C1, C-1); the names of the pages follow	Megadja, mi áll az oldalnevekben a szakasz és az oldalszám között (C.1, C1, C-1); az oldalak neve is változik
 Sets what the lighting calculation knows of a room: its use or a required illuminance, the working plane, the reflectances of ceiling, walls and floor and the maintenance factor	Beállítja, mit tud a világításszámítás egy helyiségről: a használatát vagy egy előírt megvilágítást, a munkasíkot, a mennyezet, a falak és a padló reflexiós tényezőit és a karbantartási tényezőt
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Beállítja, hogy a szekrényből kilépő kábel, amely nem talál szabad tömszelencét, kapjon-e a méretének megfelelőt: a tetőbe a helyiségben lévő készülékhez, a fenékbe a terephez vagy a falon függő szekrénynél (alapértelmezetten be)
@@ -1449,7 +1442,6 @@ The cable has an overall shield	A kábel teljes árnyékolással rendelkezik
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Az áramkörök szimulálva: nyomógombok, relék, jelzőlámpák és motorok feszültségeikkel és áramaikkal, forgatókönyvek elvárásokkal
 The classes may overlap (no collision)	Az osztályok átfedhetik egymást (nincs ütközés)
 The clocks run in the time zone of the longitude of the plot again	Az órák ismét a telek hosszúságának időzónájában járnak
-The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	A parancsok sorrendben: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	A konfiguráció (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	A(z) {} szimbólum csatlakozási pontjai ({}) nem egyeznek a(z) {} alkatrész egyik funkciójáéval sem ({})
 The copies would leave the page	A másolatok kikerülnének az oldalról
@@ -1758,7 +1750,6 @@ too long	túl hosszú
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (alapértelmezett), ladder, trunking, conduit, drag_chain, buried vagy free
 true: turn both texts along the conductor of a vertical point (needs side auto, drops texts placed by hand); false: horizontal again	true: mindkét szöveg elforgatása a függőleges pont vezetője mentén (auto oldalt igényel, eldobja a kézzel elhelyezett szövegeket); false: ismét vízszintes
 valve_terminal, service_unit, manifold, power_unit or other	valve_terminal, service_unit, manifold, power_unit vagy other
-wired, problem or open	wired, problem vagy open
 x of the foot of the rod in the floor plan of the building, mm	A rúd talppontjának x koordinátája az épület alaprajzán, mm
 z of the foot of the rod in the floor plan of the building, mm	A rúd talppontjának z koordinátája az épület alaprajzán, mm
 {} and {} are both ends of one function: the wire would short-circuit it	{} és {} ugyanannak a funkciónak a két vége: a vezeték rövidre zárná

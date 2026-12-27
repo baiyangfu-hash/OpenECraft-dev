@@ -45,6 +45,10 @@ Schutzgeräte (Sicherungen, Leitungsschutzschalter) bis zu den Hauptkontakten, d
 durch Hauptkontakte und Hauptschalter. Das Verfolgen endet, wo eine Leitung einen eigenen Potenzialnamen hat (`1L1` hinter einem Schutzschalter). Der Befehl
 `track_connection` (`wire`, `extent` net, signal oder potential) listet die erreichten Seiten, Leitungen und Anschlüsse.
 
+Die Karte *Stellen im Schaltplan* im Bereich Potenziale (*Verbindungen › Potenziale*) listet jedes Potenzial mit einem Symbol,
+auch eines ohne Definition: die Querverweise seiner Potenzialsymbole und Unterbrechungspunkte (ein Klick zeigt einen), seine Seiten
+und *Potenzial verfolgen*, das es von dort aus verfolgt. Der Befehl `list_potential_places` (wahlweise `name`) liefert dasselbe mit den Leitungen.
+
 ## Verbindungsklassen
 
 **Verbindungsklassen** (*Verbindungen › Verbindungsklassen*) geben Verbindungen, die
@@ -65,6 +69,18 @@ freigegebenen Seiten liegen, fragt nach der nächsten Revision. In ein anderes P
 kopierte Seiten bringen die Klassen mit, die dem Ziel fehlen. Die Prüfung nennt
 Verbindungen einer Klasse, die das Projekt nicht hat.
 
+**Leitertyp** und **Artikel** (Artikelnummer) einer Leitung haben Vorgaben in derselben Reihenfolge wie die Farbe: Eine
+Verbindungsklasse, die Definition des Potenzials und, für Verbindungen ohne definiertes Potenzial, das Projekt
+(*Verbindungen › Potenziale*, Befehle `set_connection_class`, `set_potential` und `set_wire_defaults`) können sie nennen. Ein
+leeres Feld einer Leitung oder eines Definitionspunkts zeigt den geltenden Wert und seine Herkunft. Kabeladern übernehmen keine
+Vorgabe, denn ihr Material ist das Kabel.
+
+In einem neuen Projekt gehen die Vorgaben des Projekts durch die Potenziale weiter: Eine Verbindung eines definierten Potenzials
+übernimmt vom Projekt jeden Wert (Farbe, Querschnitt, Leitertyp, Artikel), den weder ihre Leitung noch ihre Klasse noch das Potenzial
+setzt. Ein Schutzleiter übernimmt keine Farbvorgabe. Ein älteres Projekt zeigt weiter, was es zeigte, bis im Bereich Potenziale *Über die
+Potenziale weitergeben* eingeschaltet wird; vorher wird genannt, wie viele Verbindungen andere Werte erhalten. Der Befehl
+`set_wire_defaults` nimmt `through_potentials`, und `dry_run` zählt nur.
+
 ## Kabel
 
 Kabeldefinitionen (Kennzeichen, Typ, Adern, Querschnitt, Länge, Artikel aus der
@@ -81,6 +97,12 @@ in den Leitungseigenschaften (oder `update_wire` mit leerem `core_offset` /
 platziert sie wieder automatisch. Berichte Kabelübersicht und
 Kabelplan, Kabel in der Stückliste nach Länge, Prüfungen auf unbekannte Kabel, Adern, die
 doppelt verwendet werden oder nicht im Kabel sind.
+
+Die Adern eines Kabels werden als Bezeichnungen mit Leerzeichen dazwischen eingegeben (`BN BK GY GNYE`)
+oder in Kurzform: `4x1.5` ergibt die Adern 1 bis 4 mit 1,5 mm², `4G1.5` drei Adern und den Schutzleiter
+GNYE, `2x2x0.5` zwei Paare, `3x14 AWG` eine Größe in AWG und `4G` nur die Adern. Die Leitungen bleiben
+auf den Adern an ihrer Stelle. Die Eingabetaste oder das Verlassen des Feldes übernimmt die Adern; eine
+Kurzform, die kein Kabel ergibt (`3x120+70`, `0x1.5`), wird mit dem Grund abgelehnt. `add_cable` und `set_cable` nehmen dasselbe in `cores`.
 
 **Kabel erzeugen…** in *Verbindungen › Kabel* erzeugt Kabel für die Verbindungen ohne Kabel:
 die zwischen Geräten verschiedener Einbauorte (`+`) im ganzen Projekt oder auf der aktuellen Seite
@@ -386,6 +408,22 @@ Verbindungsliste, die Fertigungsleitungsliste mit den Abschlüssen beider Enden 
    BMK-Reihenfolge* (das Ende, dessen BMK mit seinen Strukturkennzeichen zuerst kommt, danach
    der Anschluss, sodass zwei Funktionen dieselbe Quelle ergeben, wo und wann immer sie
    gezeichnet werden). Enden ohne BMK behalten die Platzierung.
+
+Ein Kabel hat eine eigene Quelle und ein eigenes Ziel, die Kabelübersicht, Kabelplan und
+Kabelverbindungen an erster und zweiter Stelle nennen. *Quelle und Ziel von Kabeln* in *Verbindungen ›
+Leitungskreuzungen…* (`cable_end_rules`) enthält die Regeln in ihrer Reihenfolge; die erste, die die
+beiden Enden unterscheidet, entscheidet anhand der ersten Verbindung des Kabels. Ein neues Projekt hat diese:
+
+1. das Ende an einer Klemme oder einem Stecker ist die Quelle, wenn das andere an keiner liegt;
+2. das Ende, dessen Strukturkennzeichen in der Strukturkennzeichenverwaltung zuerst kommen, ist die Quelle;
+3. ein Ende mit dem Kennbuchstaben X ist das Ziel eines Endes mit anderen Kennbuchstaben;
+4. das Ende, dessen BMK zuerst kommt, ist die Quelle, Zahlen nach ihrem Wert (`-X4` vor `-X33`).
+
+Regeln lassen sich verschieben, umkehren, hinzufügen und entfernen; entscheidet keine, zählt die
+Quelle der ersten Verbindung. Ein Projekt aus der Zeit vor diesen Regeln hat keine, seine Auswertungen
+bleiben also, wie sie waren; *Standardregeln* (`cable_end_rules --default true`) nimmt die eines neuen Projekts. Die Tabelle gehört zum Projekt und geht mit einem Einstellungsschema mit.
+*Quelle und Ziel vertauschen* im Kontextmenü eines Kabels im Kabel-Navigator
+(`set_cable --exchange_ends true`) dreht ein einzelnes Kabel um. Die Verbindungen selbst behalten ihre Quelle.
 
 ## Verbindungsnummern
 

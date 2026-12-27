@@ -16,7 +16,7 @@ use openecraft_core::panel::{self, PanelItem};
 use openecraft_core::parts;
 use openecraft_core::settings;
 use openecraft_core::symbols::{self, Anchor, Func, SymbolRef};
-use openecraft_core::symlib::Symbols;
+use openecraft_core::symlib::{inputs, variants, Symbols};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
 use openecraft_core::{cabledef, conndef, graphics, macro_boxes, placement_ops, references, render, representation, routing, symbol_inputs};
@@ -141,7 +141,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
             optional("x", Kind::Num, tr_const!("X position in mm (window macros)")),
             optional("y", Kind::Num, tr_const!("Y position in mm, downwards (window macros)")),
-            optional_values("tags", tr_const!("Devices the project has already: new (default; the macro brings devices with tags of their own) or keep (its functions join the device of the same tag); on pages of the schematic"), &ops::PasteTags::KEYS),
+            optional_values("tags", tr_const!("Devices the project has already: new (default; the macro brings devices with tags of their own), keep (its functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open); on pages of the schematic"), &ops::PasteTags::KEYS),
         ],
         run: |c, a| c.edit(|p| insert_macro(p, a)),
     },
@@ -378,8 +378,26 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| define_symbol_inputs(p, a)),
     },
     CtxSpec {
+        name: "make_symbol_variant",
+        help: tr_const!("Makes a drawn variant (A to H) of a user symbol as a turned or mirrored copy of another one, with the same connection points; the drawing of a symbol without variants becomes variant A. A symbol is placed with it by its key, e.g. user:lamp?variant=B, and changed to it with set_symbol_inputs"),
+        params: &[
+            param("symbol", Kind::Str, tr_const!("Symbol key")),
+            optional("variant", Kind::Str, tr_const!("Letter of the new variant (default: the next free one)")),
+            optional("from", Kind::Str, tr_const!("Letter of the variant to copy (default: the default variant)")),
+            ROTATION,
+            MIRROR,
+        ],
+        run: |c, a| c.edit(|p| make_symbol_variant(p, a)),
+    },
+    CtxSpec {
+        name: "remove_symbol_variant",
+        help: tr_const!("Removes a drawn variant of a user symbol; the symbols placed with it are drawn with the default variant, their wires follow. The default variant stays"),
+        params: &[param("symbol", Kind::Str, tr_const!("Symbol key")), param("variant", Kind::Str, tr_const!("Letter of the variant"))],
+        run: |c, a| c.edit(|p| remove_symbol_variant(p, a)),
+    },
+    CtxSpec {
         name: "place_part",
-        help: tr_const!("Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)"),
+        help: tr_const!("Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to with its required accessories; lists the accessories still to choose (project parts and the example catalog)"),
         params: &[
             PAGE,
             param("part", Kind::Str, tr_const!("Part number, e.g. GEN.LMP-GN-24")),
@@ -1705,9 +1723,12 @@ fn create_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String
 
 fn delete_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let id = a.int("id").unwrap_or_default() as u64;
-    let gone = prj.take_unplaced(id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No unplaced function with id {}", id)))?;
-    prj.property_rows.remove_where(|o| o == id);
-    Ok(json!({ "deleted": id, "tag": gone.tag }))
+    let Some(tag) = prj.unplaced_functions().find(|s| s.id == id).map(|s| s.tag.clone()) else {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No unplaced function with id {}", id)));
+    };
+    // A strip placed whole in the panel layout takes the length without the terminal.
+    panel::refitting(prj, &tag, |prj| placement_ops::delete_unplaced(prj, id))?;
+    Ok(json!({ "deleted": id, "tag": tag }))
 }
 
 fn link_placement(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1860,6 +1881,27 @@ fn define_symbol_inputs(prj: &mut Project, a: &Args) -> Result<Value, String> {
         })
         .collect();
     Ok(json!({ "symbol": key, "inputs": u.inputs, "pins": pins, "graphics": graphics }))
+}
+
+/// The variants of the user symbol `key`, for the answer of a command.
+fn variants_json(prj: &Project, key: &str) -> Value {
+    let u = prj.symbols.iter().find(|u| u.key == key);
+    json!({ "symbol": key, "variants": u.map(variants::letters), "default": u.and_then(variants::default_letter) })
+}
+
+fn make_symbol_variant(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("symbol");
+    let letter = symbol_inputs::make_symbol_variant(prj, key, a.str("variant"), a.str("from"), rotation(a)?.unwrap_or_default(), a.flag("mirror"))?;
+    let mut out = variants_json(prj, key);
+    out["key"] = inputs::with_values(key, &[(variants::INPUT.to_string(), letter.clone())].into()).into();
+    out["variant"] = letter.into();
+    Ok(out)
+}
+
+fn remove_symbol_variant(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("symbol");
+    symbol_inputs::remove_symbol_variant(prj, key, a.req("variant"))?;
+    Ok(variants_json(prj, key))
 }
 
 fn merge_symbol_definitions(prj:&mut Project,a:&Args)->Result<Value,String> {
@@ -2215,7 +2257,11 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let mut out = symbol_json(prj, &prj.symbol_table(), &sym);
     out["part"] = json!(number);
     prj.pages[i].symbols.push(sym);
+    let device = prj.pages[i].symbols.last().map(|s| s.tag.clone()).unwrap_or_default();
+    let had = super::devices::row_ids(prj, &device);
     parts::assign_placed_function_part(prj, &db, i, id, &number);
+    out["accessories"] = json!(super::devices::accessories_added(prj, &device, &had));
+    out["offered_accessories"] = json!(super::devices::offered(prj, &db, &device));
     let cut = routing::insert_into_wires(prj, i, &BTreeSet::from([id]));
     if cut > 0 {
         out["wires_cut"] = json!(cut);
@@ -2276,6 +2322,9 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     if !to.same(old) {
         routing::move_selection(prj, i, &BTreeSet::from([id]), to - old);
+        if tag.is_none() {
+            openecraft_core::adoption::after_move(prj, i, &BTreeSet::from([id]));
+        }
     }
     // Turned and mirrored with its wires.
     let s = prj.pages[i].symbols.iter().find(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
@@ -2285,6 +2334,10 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     // The function moves to the device of the tag with what is set on it (issue #1132).
     if let Some(tag) = tag {
         placement_ops::retag(prj, id, &tag)?;
+        // Also one that is the adopted one: typed, it stays.
+        if let Some(s) = prj.pages[i].symbols.iter_mut().find(|s| s.id == id) {
+            s.adopted = false;
+        }
     }
     let sym = prj.pages[i].symbols.iter_mut().find(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
     apply_symbol_params(sym, a)?;
@@ -3161,7 +3214,12 @@ fn move_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
         prj.pages[i] = before;
         return Err(tr("The items would leave the page").to_string());
     }
-    Ok(json!({ "moved": sel.len(), "dx": d.x, "dy": d.y }))
+    let adopted = openecraft_core::adoption::after_move(prj, i, &sel);
+    let mut out = json!({ "moved": sel.len(), "dx": d.x, "dy": d.y });
+    if !adopted.is_empty() {
+        out["adopted"] = prj.pages[i].symbols.iter().filter(|s| adopted.contains(&s.id)).map(|s| json!({ "id": s.id, "tag": s.tag })).collect();
+    }
+    Ok(out)
 }
 
 fn move_wire_end(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -3251,9 +3309,10 @@ fn list_interruption_points(prj: &Project, a: &Args) -> Result<Value, String> {
         if a.str("name").is_some_and(|n| n.trim() != name) {
             continue;
         }
+        let sources = openecraft_core::references::star_sources(prj, &all);
         let points: Vec<Value> = all.iter().map(|l| {
             let targets: Vec<u64> = idx.interruption_targets(prj, key, l.sym_id).iter().map(|t| t.sym_id).collect();
-            json!({ "id": l.sym_id, "page": openecraft_core::structure::page_full_name(&prj.pages[l.page]), "reference": l.reference(prj), "targets": targets })
+            json!({ "id": l.sym_id, "page": openecraft_core::structure::page_full_name(&prj.pages[l.page]), "reference": l.reference(prj), "star_source": sources.iter().any(|s| s.sym_id == l.sym_id), "targets": targets })
         }).collect();
         list.push(json!({ "name": name, "sorted": all.iter().filter_map(symbol).any(|s| !s.sort_key.is_empty()), "points": points }));
     }

@@ -236,3 +236,50 @@ fn a_placed_shipped_socket_outlet_becomes_a_triple_with_usb_and_keeps_tag_and_wi
     prj.pages[0].symbols[0].sym = "inst_socket_outlet?outlets=5".into();
     assert_eq!(problems(&prj).len(), 1);
 }
+
+#[test]
+fn a_placed_symbol_changes_its_variant_and_keeps_points_and_wires() {
+    let mut prj = project();
+    prj.symbols[0].pins[4].label.clear();
+    prj.pages[0].symbols[0].pins = ["1", "2", "3"].map(String::from).into();
+    let before = prj.pages[0].symbols[0].clone();
+    assert_eq!(make_symbol_variant(&mut prj, "user:socket", None, None, 0, true).unwrap(), "B");
+    assert_eq!(prj.pages[0].symbols[0], before, "what is placed stays as it is");
+    set_symbol_inputs(&mut prj, 0, 1, &set(&[("variant", Some("B"))])).unwrap();
+    let s = &prj.pages[0].symbols[0];
+    assert_eq!((s.sym.as_str(), &s.pins, s.point_id(1), s.point_id(2)), ("user:socket?variant=B", &before.pins, before.point_id(1), before.point_id(2)));
+    for (wire, pin) in [(0, 0), (1, 1), (2, 2)] {
+        assert!(prj.pages[0].wires[wire].a.same(at(&prj, 0, pin)), "wire {wire} follows its point, one without a designation too");
+    }
+    assert_eq!(at(&prj, 0, 2).x, 48.0);
+    // Its variant goes: it is drawn as variant A again, with its wires.
+    remove_symbol_variant(&mut prj, "user:socket", "B").unwrap();
+    assert_eq!(prj.pages[0].symbols[0], before);
+    assert!(prj.pages[0].wires[2].a.same(at(&prj, 0, 2)) && prj.symbols[0].inputs.iter().all(|i| i.name != "variant"));
+}
+
+#[test]
+fn a_variant_without_a_wired_point_is_refused() {
+    let mut prj = project();
+    make_symbol_variant(&mut prj, "user:socket", None, None, 0, false).unwrap();
+    let last = prj.symbols[0].pins.iter().rposition(|x| x.label == "PE").unwrap();
+    prj.symbols[0].pins[last].when = "usb".into();
+    let before = prj.clone();
+    let why = set_symbol_inputs(&mut prj, 0, 1, &set(&[("variant", Some("B"))])).unwrap_err();
+    assert!(why.contains("PE"), "{why}");
+    assert_eq!(prj, before);
+}
+
+#[test]
+fn a_further_placement_changes_its_variant_but_not_its_points() {
+    let mut prj = project();
+    make_symbol_variant(&mut prj, "user:socket", None, None, 1, false).unwrap();
+    prj.pages[0].wires.clear();
+    let main = prj.pages[0].symbols[0].id;
+    prj.pages[0].symbols[1].function = main;
+    assert!(prj.pages[0].symbols[1].is_placement());
+    set_symbol_inputs(&mut prj, 0, 2, &set(&[("variant", Some("B"))])).unwrap();
+    assert!(set_symbol_inputs(&mut prj, 0, 2, &set(&[("usb", Some("true"))])).is_err());
+    remove_symbol_variant(&mut prj, "user:socket", "B").unwrap();
+    assert_eq!(prj.pages[0].symbols[1].sym, "user:socket");
+}

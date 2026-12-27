@@ -336,6 +336,10 @@ den Weg der Kette. Ohne Reihenfolge von Hand gilt die des Schaltplans (*Schaltpl
 gesetzter Punkt kommt nach den sortierten. *Namen* neben dem Namen bietet die verwendeten Namen an, die ohne Gegenstück zuerst. Befehle:
 `list_interruption_points`, `sort_interruption_points`.
 
+*Quelle des Sterns* an derselben Stelle (Eigenschaft `function.interruption_star`, Befehl `set_properties`) macht einen Namen in
+jeder Einstellung zum Stern: Seine Quelle verweist auf alle anderen Punkte des Namens und diese auf sie; die übrigen Namen folgen
+weiter der Einstellung des Projekts. Bei mehreren Quellen verweist jeder andere Punkt auf alle.
+
 Der Text des Querverweises ist ein Muster mit Platzhaltern, *Querverweistext* im
 selben Dialog: `{ref}` der Querverweis wie oben (Standard), `{page}` und `{column}` des
 Gegenstücks, `{label}` sein Name, `{device}` das Kennzeichen des Betriebsmittels, das
@@ -516,6 +520,13 @@ ihre Betriebsmittel und ihre Funktionen gemeinsam haben. Ein gemeinsamer Wert wi
 oder, wenn eines sie ablehnt, für keines. *Start › Suchen › Gleichen Typ auswählen* erweitert
 die Auswahl um die gleichen Symbole, Leitungen, Texte oder Formen der Seite. Befehl:
 `set_properties` mit `objects`.
+
+*Tabelle der Objekte* (*Projektdaten › Tabellen*) sammelt Objekte mehrerer Seiten in einer
+Tabelle: *Auswahl hinzufügen* nimmt die ausgewählten Funktionen mit ihren Betriebsmitteln und die
+Kabel der ausgewählten Leitungen auf, Seite für Seite. *Spalte hinzufügen* wählt die
+Eigenschaften; ein Strich steht, wo ein Objekt die Eigenschaft nicht hat. Der Pfeil einer Spalte
+schreibt ihren ersten Wert in alle Zeilen, die die Eigenschaft haben, als ein Rückgängig-Schritt.
+Befehle: `list_property_table`, `set_properties` mit `objects`.
 
 *Einfügen* macht aus den kopierten Betriebsmitteln neue mit den nächsten freien Kennzeichen.
 *Einfügen und Kennzeichen behalten* (`Umschalt+V`) lässt die Kennzeichen, wie sie sind: Die
@@ -803,6 +814,11 @@ In der Liste angehakte Treffer ersetzt *Ausgewählte ersetzen* allein; *Nächste
 *Gespeicherte Suchen* behält eine Suche mit allen Einstellungen unter einem Namen und führt sie
 mit einem Klick wieder aus, in jedem Projekt; die Suchen liegen in den Einstellungen des
 Benutzers.
+
+*Gehe zu* (*Start › Suchen*, auch mit einem Rechtsklick auf ein Betriebsmittel) listet alle
+Stellen des ausgewählten Betriebsmittels: seine Funktionen auf den Seiten und seine Elemente im
+Schaltschrankaufbau, dort in der 2D- und der 3D-Ansicht. Ein Klick geht dorthin. Befehl:
+`list_placements`.
 
 ## Navigatoren
 

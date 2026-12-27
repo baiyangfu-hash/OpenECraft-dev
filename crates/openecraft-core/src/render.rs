@@ -164,7 +164,7 @@ fn drawing_of<'a>(page: &'a Page, opts: &Opts) -> Option<PageGraphics<'a>> {
 /// disk is read for the call and not kept loaded (`Page::with_graphics`, plan 3.27 / 3.3), so
 /// exporting every page of a project keeps no drawing in memory that was not there before.
 pub fn draw_page(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts) {
-    let cores = netlist::wire_cores_on_page(&an.connections, page_i);
+    let cores = an.wire_cores(page_i);
     let labels = core_labels_with_index(prj, idx, &cores, page_i);
     if opts.drawing_ready {
         return draw_page_with_core_labels(d, prj, idx, an, page_i, opts, (&labels, &cores));
@@ -1166,35 +1166,8 @@ fn draw_symbol_text(d: &mut dyn Draw, s: &SymbolInst, pos: P, text: &str, plain:
     }
 }
 
-/// Text stays horizontal when a symbol is rotated, so left/right anchors follow the
-/// side the text ends up on. A centred text above or below the graphics (`graphics`, the
-/// symbol's own bounds) ends up beside them when the symbol is turned by 90°: it then
-/// runs away from them instead of across them, like the name of a potential.
 fn rotated_anchor(a: Anchor, s: &SymbolInst, pos: P, graphics: &dyn Fn() -> R) -> Anchor {
-    if s.rot.is_multiple_of(2) {
-        if a == Anchor::Center || (s.rot.is_multiple_of(4) && !s.mirror) {
-            return a;
-        }
-    } else if a == Anchor::Center {
-        let b = graphics();
-        let dir = if pos.y < b.min.y && pos.x >= b.min.x && pos.x <= b.max.x {
-            p(0.0, -1.0)
-        } else if pos.y > b.max.y && pos.x >= b.min.x && pos.x <= b.max.x {
-            p(0.0, 1.0)
-        } else {
-            return a;
-        };
-        return if dir.transform(s.rot, s.mirror).x > 0.0 { Anchor::Left } else { Anchor::Right };
-    }
-    let dir = if a == Anchor::Left { p(1.0, 0.0) } else { p(-1.0, 0.0) };
-    let w = dir.transform(s.rot, s.mirror);
-    if w.x > 0.5 {
-        Anchor::Left
-    } else if w.x < -0.5 {
-        Anchor::Right
-    } else {
-        Anchor::Center
-    }
+    crate::symbols::turned_anchor(a, s.rot, s.mirror, pos, graphics)
 }
 
 fn find_symbol(prj: &Project, loc: &Loc) -> Option<SymbolRef> {
@@ -2167,7 +2140,7 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
     // A main function without a contact image of its own lists only its contacts.
     let contacts_only = !matches!(def.func, Func::Main { mirror: true });
     let style = s.contact_image_style(prj);
-    let mut rows = contact_rows(prj, page_i, s, &references::main_auxs(prj, &s.tag, dev), contacts_only);
+    let mut rows = contact_rows(prj, idx, page_i, s, &references::main_auxs(prj, &s.tag, dev), contacts_only);
     if style.options.placed_only {
         rows.retain(|r| r.reference.is_some());
     }
@@ -2194,7 +2167,7 @@ fn pins_right(def: &SymbolDef, s: &SymbolInst) -> f32 {
 /// The rows of the contact image of the main function `main`: its placed contacts and other auxiliary
 /// functions (`auxs`), these with their own symbol, then the unused contacts of its parts
 /// as reserve.
-fn contact_rows(prj: &Project, page_i: usize, main: &SymbolInst, auxs: &[Loc], contacts_only: bool) -> Vec<ContactRow> {
+fn contact_rows(prj: &Project, idx: &Index, page_i: usize, main: &SymbolInst, auxs: &[Loc], contacts_only: bool) -> Vec<ContactRow> {
     let mut rows = Vec::new();
     for loc in auxs {
         let (Some(def), Some(inst)) = (find_symbol(prj, loc), find_inst(prj, loc)) else { continue };
@@ -2206,7 +2179,7 @@ fn contact_rows(prj: &Project, page_i: usize, main: &SymbolInst, auxs: &[Loc], c
         }
     }
     // Unused contacts of the assigned parts (function templates) are shown as reserve.
-    for f in parts::reserve_functions(prj, None, &main.tag) {
+    for f in parts::reserve_functions_on(prj, None, &main.tag, &idx.pages_of(prj, &main.tag)) {
         let kind = match f.kind {
             FnKind::No => ContactKind::No,
             FnKind::Nc => ContactKind::Nc,

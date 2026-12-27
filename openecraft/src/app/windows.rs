@@ -757,7 +757,7 @@ impl App {
                 }
                 let done = match &c.replace {
                     Some(old) => replace_part(&mut self.session, &self.parts_db, &c.tag, old, &c.number),
-                    None => assign_part(&mut self.session, &self.parts_db, &c.tag, &c.number),
+                    None => assign_part(&mut self.session, &self.parts_db, &c.tag, &c.number, &c.accessories),
                 };
                 if let Err(e) = done {
                     self.notify_error(ctx, e);
@@ -794,6 +794,7 @@ impl App {
         self.git_clone_window(ctx);
         self.save_macro_dialog(ctx);
         self.new_strip_dialog(ctx);
+        self.generate_terminals_dialog(ctx);
         self.macro_properties_dialog(ctx);
         self.save_template_window(ctx);
         self.plugins_windows(ctx);

@@ -10,11 +10,12 @@ pub use paths::LocalRoutes;
 mod contacts;
 pub mod queries;
 pub use queries::NetQueries;
+pub mod shorts;
 pub mod landing;
 pub use landing::landings;
 mod page_edit;
 mod supply;
-pub(crate) use supply::on_potential_symbol;
+pub(crate) use supply::{name_given, on_potential_symbol};
 pub use supply::supply_connections;
 pub(crate) use page_edit::{same_connections, same_cored};
 
@@ -22,10 +23,11 @@ use crate::geom::P;
 use crate::device_boxes;
 use crate::model::{ConnDef, MovedLine, Page, Project, SymbolInst};
 pub use crate::model::connection::ConnectionKey;
+use crate::model::connection::KeptPages;
 use crate::symbols::{Func, SymbolDef};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::Hash;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// The function property naming the connection points of a symbol left free on purpose
 /// (designations separated by spaces): they are not reported as open.
@@ -83,6 +85,36 @@ pub struct Netlist {
     pub connection_point_net: HashMap<(u64, usize), usize>,
     /// (symbol id, pin index) of pins that touch nothing else.
     pub unconnected: Vec<(usize, u64, usize)>,
+    kept: Kept,
+}
+
+/// What drawing a page looks up in a netlist in every frame, made at the first use and dropped with the netlist. A
+/// copy of the netlist starts without it, and it takes no part in `==`.
+#[derive(Default)]
+struct Kept {
+    nets: OnceLock<NetPages>,
+    pages: KeptPages,
+}
+
+/// Which nets are on which pages.
+#[derive(Default)]
+struct NetPages {
+    /// The indices of the nets with wires on each page ([`Netlist::nets_on`]).
+    on: HashMap<usize, Vec<usize>>,
+    /// The wires of each net that follow each other on one page: the page and where they are in `Net::wires`.
+    runs: Vec<Vec<(usize, std::ops::Range<usize>)>>,
+}
+
+impl Clone for Kept {
+    fn clone(&self) -> Kept {
+        Kept::default()
+    }
+}
+
+impl PartialEq for Kept {
+    fn eq(&self, _: &Kept) -> bool {
+        true
+    }
 }
 
 struct Uf {
@@ -191,7 +223,7 @@ pub fn block_bases(prj: &Project) -> BlockBases {
         return BlockBases::new();
     }
     let mut out = BlockBases::new();
-    for b in symbols().filter(|b| blocks.contains(&b.id)) {
+    for b in symbols().chain(prj.unplaced_functions()).filter(|b| blocks.contains(&b.id)) {
         out.entry(b.id).or_insert_with(|| (b.tag.clone(), b.label.clone()));
     }
     out
@@ -642,6 +674,43 @@ impl Netlist {
         nl
     }
 
+    /// The nets with a wire on the page of index `page`, in their order.
+    pub fn nets_on(&self, page: usize) -> impl Iterator<Item = &Net> {
+        self.runs_on(page).map(|(net, _)| net)
+    }
+
+    /// [`Netlist::nets_on`], each with its wires in runs of one page ([`NetPages::runs`]).
+    pub(crate) fn runs_on(&self, page: usize) -> impl Iterator<Item = (&Net, &[(usize, std::ops::Range<usize>)])> {
+        let nets = self.kept.nets.get_or_init(|| {
+            let mut out = NetPages::default();
+            for (i, net) in self.nets.iter().enumerate() {
+                let (mut runs, mut at) = (Vec::new(), 0);
+                for wires in net.wires.chunk_by(|a, b| a.0 == b.0) {
+                    runs.push((wires[0].0, at..at + wires.len()));
+                    at += wires.len();
+                    let nets = out.on.entry(wires[0].0).or_default();
+                    if nets.last() != Some(&i) {
+                        nets.push(i);
+                    }
+                }
+                out.runs.push(runs);
+            }
+            out
+        });
+        nets.on.get(&page).into_iter().flatten().map(|&i| (&self.nets[i], nets.runs[i].as_slice()))
+    }
+
+    /// The definition points on the wires of the nets on the page of index `page`, to read the numbers of
+    /// these nets with ([`crate::wirenum::number_in`]).
+    pub fn points_on<'a>(&self, prj: &'a Project, page: usize) -> crate::model::connection::Index<'a> {
+        crate::model::connection::Index::of_wires(prj, &self.kept.pages, self.runs_on(page).flat_map(|(net, runs)| runs.iter().map(|(page, at)| (*page, &net.wires[at.clone()]))))
+    }
+
+    /// Whether the page of index `page` holds a wire that sets a colour, a cross-section or a connection class.
+    pub(crate) fn may_set_values(&self, prj: &Project, page: usize) -> bool {
+        self.kept.pages.of(prj, page).is_none_or(|p| p.sets_values)
+    }
+
     pub fn net_of_wire(&self, id: u64) -> Option<&Net> {
         self.wire_net.get(&id).map(|&i| &self.nets[i])
     }
@@ -859,8 +928,8 @@ pub fn wire_cores(connections: &[Connection]) -> WireCores<'_> {
     wire_cores_where(connections, |_| true)
 }
 
-/// [`wire_cores`] of the wires of page `pi` alone, for what draws one page: the wires of the
-/// other pages are not looked up.
+/// [`wire_cores`] of the wires of page `pi` alone: the wires of the other pages are not looked up. What draws a
+/// page asks its analysis, which keeps them.
 pub fn wire_cores_on_page(connections: &[Connection], pi: usize) -> WireCores<'_> {
     wire_cores_where(connections, |page| page == pi)
 }
@@ -1045,7 +1114,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
     let net_core = net_wires.iter().copied().find(|w| !w.cable.is_empty());
     let net_list: Arc<[(usize, u64)]> = net.wires.as_slice().into();
     let net_props = std::cell::OnceCell::new();
-    let net_type = std::cell::OnceCell::new();
+    let net_data = std::cell::OnceCell::new();
     let net_number = std::cell::OnceCell::new();
     let net_points = std::cell::OnceCell::new();
     let own = match sourced {
@@ -1098,6 +1167,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             Some((cable, core)) => crate::potentials::core_props(prj, cable, core, from, props),
             None => props,
         };
+        let named = if props.potential.is_empty() { potential.clone() } else { props.potential.clone() };
         let shown = if props.passed { props.potential } else { potential.clone() };
         let (color,cross_section) = if joint.is_empty() { (props.color,props.cross_section) } else { Default::default() };
         let part = parts.as_ref().and_then(|v| v.iter().find(|u| u.pins.contains(&pair[0]) && u.pins.contains(&pair[1])));
@@ -1124,7 +1194,17 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             _ => pairs.len() == 1,
         };
         let length = given.iter().find(|c| c.length > 0.0 && alone(c.line)).map_or(0.0, |c| c.length);
-        let part = given.iter().find(|c| !c.part.is_empty()).map(|c| c.part.clone()).unwrap_or_default();
+        let data = || crate::potentials::WireData::of(prj, wires, given);
+        let mut data = if scoped.is_some() || !joint.is_empty() { data() } else { net_data.get_or_init(data).clone() };
+        if let Some(own) = core_wire.filter(|w| !w.wire_type.is_empty()) {
+            data.wire_type.clone_from(&own.wire_type);
+        }
+        // A single wire takes the defaults of its class, potential and project; a core and a jumper are material of their own.
+        if cored || !joint.is_empty() {
+            data.part = if data.part_source == crate::potentials::Source::Manual { data.part } else { String::new() };
+        } else {
+            data = data.or_defaults(prj, &named);
+        }
         let [a, b] = ends::orient(prj, *pair, stated);
         out.push(Connection {
             key: connection_key(prj, a, b),
@@ -1134,8 +1214,8 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             b,
             color: color.clone(),
             cross_section: [pair[0], pair[1]].into_iter().filter(|_| joint.is_empty()).filter_map(at_pin).min_by(|a, b| crate::harness::outer_diameter(a).total_cmp(&crate::harness::outer_diameter(b))).unwrap_or_else(|| cross_section.clone()),
-            wire_type: core_wire.filter(|w|!w.wire_type.is_empty()).map(|w|w.wire_type.as_str()).unwrap_or_else(||if scoped.is_some() {crate::potentials::wire_type_of(prj,wires)} else {net_type.get_or_init(||crate::potentials::wire_type_of(prj,wires))}).to_string(),
-            part,
+            wire_type: data.wire_type,
+            part: data.part,
             length,
             number,
             cable,

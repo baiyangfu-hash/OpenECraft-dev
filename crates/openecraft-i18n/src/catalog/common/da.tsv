@@ -447,6 +447,7 @@ Metal carriers meeting at a node are connected	Metalliske kabelbærere, der mød
 Metre	Meter
 Millimetre	Millimeter
 Minimum digits of the counter (leading zeros)	Mindste antal cifre i tælleren (foranstillede nuller)
+Mirrored	Spejlvendt
 Missing parameter: {}	Manglende parameter: {}
 Missing value for --{}	Manglende værdi for --{}
 Model import failed: {}	Modelimporten mislykkedes: {}
@@ -474,6 +475,7 @@ Name of the template	Skabelonens navn
 Name of the title block	Tegningshovedets navn
 Net	Net
 Never	Aldrig
+New accessory list	Ny tilbehørsliste
 New group	Ny gruppe
 New identifier	Ny betegnelse
 New installation	Ny installation
@@ -921,6 +923,7 @@ Texts	Tekster
 The PLC plugin is switched off	PLC-pluginet er slået fra
 The change could not be made an undo step and was not made	Ændringen kunne ikke blive et fortryd-trin og blev ikke foretaget
 The changes are listed as files only: {}	Ændringerne vises kun som filer: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Kommandoerne i deres rækkefølge: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Dørene vist lukket (ellers udelades de, og indersiden ses)
 The export profile {} is no scheme of a table	Eksportprofilen {} er ikke et skema for en tabel
 The first {} of {} rows	De første {} af {} rækker

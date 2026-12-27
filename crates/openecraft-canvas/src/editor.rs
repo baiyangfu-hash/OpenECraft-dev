@@ -21,7 +21,7 @@ use egui::Mesh;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::potentials;
 use openecraft_core::review::{Hit, MarkupKind, Pen};
-use openecraft_core::symlib::Symbols;
+use openecraft_core::symlib::{inputs, variants, Symbols};
 use openecraft_core::symbols::{Anchor, Func};
 use openecraft_core::device_boxes;
 use openecraft_core::netlist::junctions;
@@ -745,12 +745,19 @@ const SWITCHED_OFF_OPACITY: f32 = 0.3;
 /// Debug builds draw a kept page once more to compare it.
 const STALE: &str = "the page changed by something its state (scene2d::state) does not know";
 
-/// The scene of the page drawn last by the graphics card.
+/// The scene of a page drawn by the graphics card.
 struct KeptScene {
     page: u64,
     /// What it was recorded from; none: not known.
     from: Option<(State, Opts)>,
     scene: Scene,
+    card: crate::scene2d::gpu::CardPage,
+}
+
+impl KeptScene {
+    fn bytes(&self) -> usize {
+        self.scene.held_bytes(self.card.geometry_bytes()) + self.card.bytes()
+    }
 }
 
 pub struct Editor {
@@ -867,11 +874,14 @@ pub struct Editor {
     /// Plot frame of the page shown.
     frame: PlotFrame,
     textures: Textures,
-    /// Pages are drawn by the graphics card as retained scenes (roadmap 1.4; `OEC_GPU_PAGES=1`
-    /// and OpenGL), the painter otherwise and once the renderer failed.
+    /// Pages are drawn by the graphics card as retained scenes (roadmap 1.4, [`Editor::use_graphics_card`]),
+    /// by the painter otherwise and once the renderer failed.
     pub gpu_pages: bool,
     page_gpu: crate::scene2d::gpu::PageGpu,
-    scene: Option<KeptScene>,
+    /// The scenes of the pages shown last, the one shown at the end.
+    scenes: Vec<KeptScene>,
+    /// The bytes of the scenes kept beside the one shown.
+    kept_bytes: usize,
     /// What `core_labels` were laid out from; none: not known.
     core_labels_from: Option<State>,
     /// The state of the project and the device index of the next frame as the front end numbers it
@@ -1072,7 +1082,8 @@ impl Default for Editor {
             gpu_pages: false,
             scene_texts: Default::default(),
             page_gpu: Default::default(),
-            scene: None,
+            scenes: Vec::new(),
+            kept_bytes: openecraft_ui::io::KEPT_PAGES_BYTES,
             core_labels_from: None,
             shown_state: None,
             scene_stats: None,
@@ -1247,11 +1258,26 @@ pub fn box_selects(window: R, crossing: bool, item: R) -> bool {
 }
 
 impl Editor {
-    /// The connection symbol tool places its next symbol with the following routing.
-    pub fn next_routing(&mut self) {
+    /// The connection symbol tool places its next symbol with the following routing, the tool of a
+    /// symbol with drawn variants with the following variant.
+    pub fn next_routing(&mut self, prj: &Project) {
         if matches!(self.tool, Tool::Junction(_)) {
             self.symbol_proto = junctions::next_choice(&self.symbol_proto);
+        } else if let Some(next) = self.next_symbol_variant(prj) {
+            self.tool = Tool::Place(next);
         }
+    }
+
+    /// Whether [`Editor::next_routing`] changes what is placed next.
+    pub fn has_next_routing(&self, prj: &Project) -> bool {
+        matches!(self.tool, Tool::Junction(_)) || self.next_symbol_variant(prj).is_some()
+    }
+
+    /// The key of the symbol to place in its next variant. A function kept unplaced has its symbol already.
+    fn next_symbol_variant(&self, prj: &Project) -> Option<&'static str> {
+        let Tool::Place(key) = &self.tool else { return None };
+        let next = variants::next_key(prj, key).filter(|_| self.place_stored.is_none())?;
+        prj.symbol(&next).map(|def| def.key)
     }
 
     pub fn set_tool(&mut self, tool: Tool) {
@@ -1294,6 +1320,15 @@ impl Editor {
 
     fn cmd_key(&self, cmd: Cmd) -> String {
         self.key(crate::commands::def(cmd).id)
+    }
+
+    /// The drawn variant the symbol tool places, and the key of the next one; none for a symbol without variants.
+    pub fn variant_hint(&self, prj: &Project) -> Option<String> {
+        self.next_symbol_variant(prj)?;
+        let Tool::Place(key) = &self.tool else { return None };
+        let u = openecraft_core::symlib::library_symbol(prj, key)?;
+        let letter = variants::letter_of(u, &inputs::values_of(key))?;
+        Some(tr_fmt!("Variant {} ({}) · {} next variant", letter, variants::letters(u).join(" "), self.key(Action::NextRouting.id())))
     }
 
     /// What the current tool expects, with the user's keys.
@@ -1618,9 +1653,38 @@ impl Editor {
         e
     }
 
+    /// Draws the pages with the graphics card through `gl`, the context egui paints with; none: with the
+    /// painter. Called before every frame.
+    pub fn use_graphics_card(&mut self, gl: Option<&Arc<glow::Context>>) {
+        self.page_gpu.free_dropped();
+        let gpu = gl.filter(|gl| !self.page_gpu.draws_with(gl)).map(crate::scene2d::gpu::PageGpu::new);
+        self.set_graphics_card(gl.is_some(), gpu);
+    }
+
+    /// Draws the pages as `from` does, with the same renderer.
+    pub fn share_graphics_card(&mut self, from: &Editor) {
+        self.set_graphics_card(from.gpu_pages, (!self.page_gpu.same(&from.page_gpu)).then(|| from.page_gpu.clone()));
+    }
+
+    fn set_graphics_card(&mut self, on: bool, other: Option<crate::scene2d::gpu::PageGpu>) {
+        if !on || other.is_some() {
+            self.scenes.clear();
+        }
+        self.gpu_pages = on;
+        if let Some(gpu) = other {
+            self.page_gpu = gpu;
+        }
+    }
+
+    /// The graphics card could not draw the pages: the painter does.
+    pub fn gpu_failed(&self) -> bool {
+        self.page_gpu.failed()
+    }
+
     /// The settings of the user that all pages share (keys, gestures, grid, snaps,
     /// connecting, what is shown, the active layer) and the clip, taken from `from`.
     fn take_settings(&mut self, from: &Editor) {
+        self.share_graphics_card(from);
         self.shortcuts = from.shortcuts.clone();
         self.gestures = from.gestures.clone();
         self.show_grid = from.show_grid;
@@ -2073,7 +2137,7 @@ impl Editor {
         // Hit the actual galley drawn at this zoom/DPI, rather than an estimated
         // model text box. This also gives unselected texts their own drag target.
         let cores = OnceCell::new();
-        let cores = || cores.get_or_init(|| openecraft_core::netlist::wire_cores_on_page(&an.connections, page_i));
+        let cores = || cores.get_or_init(|| an.wire_cores(page_i));
         // What this frame wrote has no number yet.
         let state = shown.filter(|_| self.gpu_pages && !prj.written()).map(|shown| State::of(shown, prj, an, page_i));
         if state.is_some() && self.core_labels_from == state {
@@ -2264,7 +2328,7 @@ impl Editor {
             faint.multiply_opacity(SWITCHED_OFF_OPACITY);
             off.draw(&mut EguiDraw { painter: &faint, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() });
         }
-        let mut links = Vec::new();
+        let mut drawn = None;
         if self.gpu_pages && !self.page_gpu.failed() {
             let page = prj.pages[page_i].id;
             let from = state.filter(|_| !prj.written()).map(|state| (state, opts.clone()));
@@ -2273,25 +2337,29 @@ impl Editor {
                 render::draw_page_with_core_labels(&mut b, prj, idx, an, page_i, &opts, (&self.core_labels, cores()));
                 b.finish(prev)
             };
-            let kept = self.scene.take().filter(|k| k.page == page);
-            let (scene, recorded) = match kept {
-                Some(KeptScene { from: before, scene, .. }) if from.is_some() && before == from => {
-                    debug_assert!(scene.same(&record(Some(&scene))), "{STALE}");
-                    (scene, false)
+            let kept = self.scenes.iter().position(|k| k.page == page).map(|i| self.scenes.remove(i));
+            let (kept, recorded) = match kept {
+                Some(kept) if from.is_some() && kept.from == from => {
+                    debug_assert!(kept.scene.same(&record(Some(&kept.scene))), "{STALE}");
+                    (kept, false)
                 }
-                kept => (record(kept.as_ref().map(|k| &k.scene)), true),
+                Some(kept) => (KeptScene { page, from, scene: record(Some(&kept.scene)), card: kept.card }, true),
+                None => (KeptScene { page, from, scene: record(None), card: Default::default() }, true),
             };
-            links = self.paint_scene(&painter, rect, origin, &pal, KeptScene { page, from, scene }, recorded);
-        } else {
-            (self.scene, self.scene_stats) = (None, None);
+            drawn = self.paint_scene(&painter, rect, origin, &pal, kept, recorded);
+        }
+        let by_painter = drawn.is_none();
+        if by_painter {
+            (self.scenes, self.scene_stats) = (Vec::new(), None);
         }
         let mut d = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() };
-        if self.scene.is_none() {
+        if by_painter {
             render::draw_page_with_core_labels(&mut d, prj, idx, an, page_i, &opts, (&self.core_labels, cores()));
         }
         if let Some(live) = &self.live {
             openecraft_core::simulation::live::draw(&mut d, live, self.live_phase);
         }
+        let mut links = drawn.unwrap_or_default();
         links.append(&mut d.links);
         self.page_links = links;
         self.page_links_of = Some(prj.pages[page_i].id);
@@ -2803,27 +2871,33 @@ impl Editor {
     }
 
     /// Draws the scene of a page with the graphics card, its pictures between with the painter,
-    /// and keeps it; the areas of its cross references.
-    fn paint_scene(&mut self, painter: &Painter, rect: Rect, origin: Pos2, pal: &Palette, mut kept: KeptScene, recorded: bool) -> Vec<(R, usize)> {
+    /// and keeps it; the areas of its cross references. None: the card cannot, nothing is drawn.
+    fn paint_scene(&mut self, painter: &Painter, rect: Rect, origin: Pos2, pal: &Palette, mut kept: KeptScene, recorded: bool) -> Option<Vec<(R, usize)>> {
         use crate::scene2d::gpu::{palette_uniform, SceneStats, Step, Uniforms};
-        let scene = &mut kept.scene;
+        let KeptScene { scene, card, .. } = &mut kept;
         let view = crate::scene2d::View::of(painter, origin, self.zoom, pal);
         let texts = scene.lay_out(&mut self.scene_texts, painter, &view);
-        let (steps, stats) = self.page_gpu.prepare(scene);
-        let stats = SceneStats { texts, recorded, ..stats };
+        let stats = self.page_gpu.prepare(card, scene)?;
         let (palette, dark) = palette_uniform(pal);
         let u = Uniforms { origin, zoom: self.zoom, palette, dark };
-        for step in steps {
+        for step in &card.steps {
             match step {
                 Step::Draw(ranges) => {
-                    painter.add(self.page_gpu.shape(painter.ctx(), rect, ranges, u));
+                    painter.add(self.page_gpu.shape(painter.ctx(), card, rect, ranges.clone(), u));
                 }
-                Step::Painter(c, i) => scene.chunks[c].paint_call(painter, &view, Some(&self.textures), i),
+                Step::Painter(c, i) => scene.chunks[*c].paint_call(painter, &view, Some(&self.textures), *i),
             }
         }
         let links = scene.links.clone();
-        (self.scene, self.scene_stats) = (Some(kept), Some(stats));
-        links
+        // The pages shown before stay while they fit, those shown last first.
+        let (mut kept_bytes, mut from) = (0, self.scenes.len());
+        while let Some(bytes) = from.checked_sub(1).map(|i| kept_bytes + self.scenes[i].bytes()).filter(|b| *b <= self.kept_bytes) {
+            (kept_bytes, from) = (bytes, from - 1);
+        }
+        self.scenes.drain(..from);
+        self.scene_stats = Some(SceneStats { texts, recorded, page_bytes: kept.bytes(), kept_bytes, kept_pages: self.scenes.len(), ..stats });
+        self.scenes.push(kept);
+        Some(links)
     }
 
     /// Marks what is selected and what lies under the pointer on a plan page: a ring
@@ -2915,7 +2989,7 @@ impl Editor {
             self.route_cache = None;
         }
         if next {
-            self.next_routing();
+            self.next_routing(prj);
             self.next_variant(prj, page_i);
         }
         if r {
@@ -2949,6 +3023,7 @@ impl Editor {
                     routing::move_selection_keeping(prj.write(), page_i, &items, d, self.keep_connections);
                 }
             }
+            openecraft_core::adoption::after_move(prj.write(), page_i, &items);
             // Like a drag: facing connection points of moved symbols are connected.
             let moved_symbols = prj.pages[page_i].symbols.iter().any(|s| self.selection.contains(&s.id))
                 || prj.pages[page_i].junctions.iter().any(|j| self.selection.contains(&j.id));
@@ -3765,6 +3840,9 @@ impl Editor {
                 }
                 Drag::Move { applied, moving, .. } => {
                     moving.finish(prj.write(), page_i);
+                    if applied.x != 0.0 || applied.y != 0.0 {
+                        openecraft_core::adoption::after_move(prj.write(), page_i, &self.selection);
+                    }
                     let pg = &prj.pages[page_i];
                     let moved_symbols = pg.symbols.iter().any(|s| self.selection.contains(&s.id)) || pg.junctions.iter().any(|j| self.selection.contains(&j.id));
                     if self.autoconnect && moved_symbols && (applied.x != 0.0 || applied.y != 0.0) {

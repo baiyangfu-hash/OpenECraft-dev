@@ -278,6 +278,17 @@ pub enum Anchor {
     Right,
 }
 
+impl Anchor {
+    /// The other side of the text.
+    pub fn opposite(self) -> Anchor {
+        match self {
+            Anchor::Left => Anchor::Right,
+            Anchor::Right => Anchor::Left,
+            Anchor::Center => Anchor::Center,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum FieldKind {
     Label,
@@ -607,6 +618,45 @@ impl LabelSide {
     }
 }
 
+/// The sides of [`SymbolDef::pin_directions`] on a symbol turned by `rot` and mirrored.
+pub fn turned_directions(mask: u8, rot: u8, mirror: bool) -> u8 {
+    [(1, p(0., -1.)), (2, p(1., 0.)), (4, p(0., 1.)), (8, p(-1., 0.))].into_iter().filter(|(bit, _)| mask & bit != 0).fold(0, |out, (_, vector)| {
+        let q = vector.transform(rot, mirror);
+        out | if q.x.abs() > q.y.abs() { if q.x > 0. { 2 } else { 8 } } else if q.y > 0. { 4 } else { 1 }
+    })
+}
+
+/// Text stays horizontal when a symbol is rotated, so left/right anchors follow the
+/// side the text ends up on. A centred text above or below the graphics (`graphics`, the
+/// symbol's own bounds) ends up beside them when the symbol is turned by 90°: it then
+/// runs away from them instead of across them, like the name of a potential.
+pub fn turned_anchor(a: Anchor, rot: u8, mirror: bool, pos: P, graphics: impl Fn() -> R) -> Anchor {
+    if rot.is_multiple_of(2) {
+        if a == Anchor::Center || (rot.is_multiple_of(4) && !mirror) {
+            return a;
+        }
+    } else if a == Anchor::Center {
+        let b = graphics();
+        let dir = if pos.y < b.min.y && pos.x >= b.min.x && pos.x <= b.max.x {
+            p(0.0, -1.0)
+        } else if pos.y > b.max.y && pos.x >= b.min.x && pos.x <= b.max.x {
+            p(0.0, 1.0)
+        } else {
+            return a;
+        };
+        return if dir.transform(rot, mirror).x > 0.0 { Anchor::Left } else { Anchor::Right };
+    }
+    let dir = if a == Anchor::Left { p(1.0, 0.0) } else { p(-1.0, 0.0) };
+    let w = dir.transform(rot, mirror);
+    if w.x > 0.5 {
+        Anchor::Left
+    } else if w.x < -0.5 {
+        Anchor::Right
+    } else {
+        Anchor::Center
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct SymbolDef {
     pub key: &'static str,
@@ -690,11 +740,7 @@ impl SymbolDef {
 
     pub fn pin_connection_directions(&self, idx:usize, rot:u8, mirror:bool)->u8 {
         let Some(&mask)=self.pin_directions.get(&idx) else {return 15;};
-        [(1,p(0.,-1.)),(2,p(1.,0.)),(4,p(0.,1.)),(8,p(-1.,0.))].into_iter()
-            .filter(|(bit,_)|mask&bit!=0).fold(0,|out,(_,vector)| {
-                let q=vector.transform(rot,mirror);
-                out | if q.x.abs()>q.y.abs() {if q.x>0. {2}else{8}} else if q.y>0. {4}else{1}
-            })
+        turned_directions(mask, rot, mirror)
     }
 
     /// The connection point of an arrow symbol (interruption point) and the direction of

@@ -423,9 +423,23 @@ impl App {
                 }
             }
             T::Potentials => {
-                if super::potentials_ui::potentials_pane(&mut self.session, ui) {
+                let asked = super::potentials_ui::potentials_pane(&mut self.session, ui);
+                if asked.overview {
                     self.report_kind = ReportKind::PotentialList.into();
                     self.show_reports = true;
+                }
+                if let Some((page, id)) = asked.jump {
+                    self.goto(page, id);
+                }
+                if let Some(wire) = asked.track {
+                    self.follow_wire(&ui.ctx().clone(), Some(wire), openecraft_core::potentials::Extent::Potential);
+                }
+            }
+            T::ObjectTable => {
+                let selection = self.editor.selection.iter().copied().collect();
+                let refused = openecraft_panes::app::object_table_ui::object_table_pane(&mut self.session, &self.plugins, &mut self.object_table, &selection, ui);
+                if let Some(e) = refused {
+                    self.notify_error(&ui.ctx().clone(), e);
                 }
             }
             T::BillOfMaterials => {
@@ -669,6 +683,7 @@ impl App {
                     self.notify_ok(&ctx, n);
                 }
                 if let Some(target) = out.switch {
+                    self.session.keep_discarded();
                     if let Err(e) = self.switch_branch(&ctx, target.as_deref()) {
                         self.notify_error(&ctx, e);
                     }
@@ -1170,6 +1185,17 @@ impl App {
     pub(super) fn placed(&mut self, ctx: &egui::Context, page_i: usize, id: u64, number: &str) {
         let assigned = assign_placed_part(&mut self.session, &self.parts_db, page_i, id, number);
         self.follow_up_of_placing(ctx, assigned);
+        self.offer_accessories(ctx, page_i, id);
+    }
+
+    /// Tells that accessories fit the parts of the device just placed as symbol `id`, which has its required
+    /// ones; they are chosen in its properties (roadmap F13.4).
+    pub(super) fn offer_accessories(&mut self, ctx: &egui::Context, page_i: usize, id: u64) {
+        let Some(tag) = self.session.prj.pages.get(page_i).and_then(|p| p.symbols.iter().find(|s| s.id == id)).map(|s| s.tag.clone()) else { return };
+        let n = parts::accessory_choices(&self.session.prj, Some(&self.parts_db), &tag).iter().filter(|(p, _)| !p.is_accessory_list()).count();
+        if n > 0 {
+            self.notify(ctx, tr_fmt!("{} placed; {} more accessories fit its parts: choose them in the properties, tab Parts", tag, n));
+        }
     }
 
     /// The part or card link of a placed symbol that could not be written: the symbol stays placed.
@@ -1274,6 +1300,7 @@ impl App {
                 for c in placed {
                     self.cmd_button(ui, c);
                 }
+                ui.menu_button(tr("Go to"), |ui| self.cmd_menu(ui, Cmd::GoTo));
             }
             // The definition of the placed symbol, in the symbol editor; another symbol for it.
             let symbol: Vec<Cmd> = [Cmd::EditSymbol, Cmd::CopySymbolToProject, Cmd::ReplaceSymbol, Cmd::PlaceInAnotherRepresentation, Cmd::UnplaceFunction].into_iter().filter(|c| self.cmd_enabled(*c)).collect();
