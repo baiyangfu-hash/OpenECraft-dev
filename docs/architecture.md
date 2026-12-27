@@ -743,7 +743,8 @@ unused), contiguous ranges as one draw call, the view and the palette as uniform
 but texts seen for the first time (`SceneStats`). The editor (`Editor::gpu_pages`) draws the pictures between the ranges with the painter,
 and the whole page with the painter when the setting (`shell.gpu_3d`, which governs the 3D views too) is off or the
 renderer failed. The program is built and the buffers are filled while the UI runs (`PageGpu::prepare`), before
-anything of the page is drawn, so that a shader or a buffer the card refuses leaves the same frame to the painter; the
+anything of the page is drawn, so that a shader or a buffer the card refuses leaves the same frame to the painter (an error of
+the draw call itself comes too late for that: the page is the painter's from the next frame on); the
 renderer then stays off until the next start, for every editor of the window (they share one `PageGpu`), with one line
 in the log. `OEC_GPU_PAGES` (1 or 0) overrides the setting for the pages, for tests. The scenes of the pages shown
 before are kept with their buffers, those shown last first, up to 64 MB per editor beside the page shown (16 MB in the

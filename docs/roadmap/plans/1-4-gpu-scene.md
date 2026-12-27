@@ -46,8 +46,8 @@ the analysis). The last two are the next to take for the 16 ms.
 PR 6 built: on by default, in the editor and on the website; *Settings › Appearance › Graphics card* (`shell.gpu_3d`,
 the stored name unchanged) governs the pages and the 3D views, `OEC_GPU_PAGES` (1 or 0) overrides it for the pages in
 tests. The pages shown before are kept up to 64 MB per editor, 16 MB in the browser, also on phones and tablets.
-Buffers are made and filled while the UI runs, so a frame the graphics card refuses is the painter's, and the renderer
-stays off until the next start with one line in the log. Measured on a busy desktop (scene, painter in brackets; 95th
+Buffers are made and filled while the UI runs, so a frame whose shader or buffers the graphics card refuses is the painter's
+(after an error of the draw call itself, the next one), and the renderer stays off until the next start with one line in the log. Measured on a busy desktop (scene, painter in brackets; 95th
 percentile, on the big page the median): a pan frame of the 1,000 pages 0.3 ms (12.5), of the 5,000 pages 0.4 ms (75),
 of the 100,000 entities 1.2 ms; turning back to a page of the 5,000 pages 16 ms (88). Memory of the scene and its
 buffers: 420 KB for a page of the benchmark project (1.7 MB the largest), 183 MB for the 100,000 entities, six times the
