@@ -47,7 +47,6 @@ Adds a task area to a room: a rectangle at a height where the light is calculate
 Adds a text to a page	Tilføjer en tekst til en side
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Føjer alle linjer i projektteksterne til ordbogen og fjerner eventuelt poster, der ikke længere bruges
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Tilføjer tilbehør til en kabelende: forskruning, EMC-forskruning, stikforbinder, trækaflastning, skærmklemme, beskyttelsesslange, terminalrør, mærkat
-Adds an accessory to a device; it must fit one of the device's parts	Tilføjer et tilbehør til en enhed; det skal passe til en af enhedens artikler
 Adds an air-termination rod on the roofs of a building, joined to its air-termination conductors; the building gets a lightning protection system of class III if it has none	Tilføjer en fangstang på en bygnings tage, forbundet med dens fangledere; bygningen får en lynbeskyttelse af klasse III, hvis den ikke har en
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Tilføjer en jordelektrode til en bygning: en fundamentjord i bundpladen på det laveste niveau langs ydervæggene i masker, en ringjord i jorden rundt om væggene eller et jordspyd; materialet kommer i styklisten
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Tilføjer en kapsling: fra et system i en af dets størrelser (eller en brugerdefineret størrelse) eller fra en kapslingsartikel
@@ -278,12 +277,12 @@ Defines a user property or changes it	Definerer en brugeregenskab eller ændrer 
 Defines all identifiers in use and / or removes the definitions nobody uses	Definerer alle brugte betegnelser og / eller fjerner de definitioner, som ingen bruger
 Definition to start from	Definition, der tages udgangspunkt i
 Deletes a PCT loop of the pre-planning	Sletter en PCT-sløjfe i forplanlægningen
+Deletes a cable; its wires stay and lose cable and core	Sletter et kabel; dets ledninger bliver og mister kabel og leder
 Deletes a configurator option	Sletter en konfiguratorindstilling
 Deletes a configurator rule	Sletter en konfiguratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Sletter en enhed fra hele projektet: dens funktioner på alle sider, dens pladser i skabslayoutet og dens enhedsdata
 Deletes a fluid device group	Sletter en fluidenhedsgruppe
 Deletes a motion of the simulation	Sletter en bevægelse i simuleringen
-Deletes a page	Sletter en side
 Deletes a page template of the project	Sletter en sideskabelon i projektet
 Deletes a plot frame of the project that no page uses	Sletter en plotramme i projektet, som ingen side bruger
 Deletes a potential definition	Sletter en potentialedefinition
@@ -413,6 +412,7 @@ Fix the errors	Ret fejlene
 Fixes the errors of the project check one after the other	Retter projektkontrollens fejl én efter én
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	Flag adskilt med kommaer: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	Flade tage og jordmonteret: retning, modulerne vender mod, i grader, mod uret set ovenfra (0: mod +z)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	For et symbol: nøglen til det medfølgende symbol, det tegnes i stedet for, f.eks. coil; begge skal have de samme tilslutningspunkter
 Forgets the manual order of the pins of a plug: they follow their designations	Glemmer den manuelle rækkefølge af benene i et stik: de følger deres betegnelser
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Formular: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (klemme- og kabeldiagrammer som tegninger), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Format for enhedens navn, et udtryk i formatsproget: letter, n (tæller, alene eller som pad(n, width)), page, column og row forbundet med &; standard er projektets betegnelsesformat (device_tags), ellers letter & n
@@ -822,7 +822,6 @@ Name of the scenario	Scenariets navn
 Name of the scheme	Skemaets navn
 Name of the scheme (empty: the selected one)	Skemaets navn (tomt: det valgte)
 Name of the segment	Segmentets navn
-Name of the title block	Tegningshovedets navn
 Name of the title block (with page_type: empty removes the choice)	Tegningshovedets navn (med page_type: tom fjerner valget)
 Name of the view definition	Visningsdefinitionens navn
 Name of the work area	Arbejdsområdets navn
@@ -936,6 +935,7 @@ One end of the connection, e.g. -K1:13	Den ene ende af forbindelsen, f.eks. -K1:
 One end, e.g. -K1:A1	Den ene ende, f.eks. -K1:A1
 One row per printed label instead of a count	Én række pr. udskrevet mærkat i stedet for et antal
 Only a cable duct can be closed or preferred	Kun en kabelkanal kan spærres eller foretrækkes
+Only a symbol can be copied under another key, that of a shipped symbol: {}	Kun et symbol kan kopieres under en anden nøgle, nemlig et medfølgende symbols: {}
 Only devices on these pages (names separated by commas)	Kun enheder på disse sider (navne adskilt af kommaer)
 Only doors and windows open	Kun døre og vinduer åbner
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Kun for sider af denne type: schematic, cover, report, mounting, overview, graphic eller document
@@ -1048,7 +1048,6 @@ Places a connection definition point on a wire; the connection takes its number,
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Placerer et hjørne: der mødes to ledere i ret vinkel, og tilslutningspunkter over for dets arme forbindes med det
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Placerer et rettet T-stykke, hvor tre ledere mødes: det angiver den enhed, forbindelsens to ledere udgår fra (kilden), og rækkefølgen af deres mål i stedet for diagrammets rækkefølge
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Placerer en rettet krydsning, hvor to ledere krydser hinanden: den forbinder dem, og hver ende af dens linje forbindes først ligeud og derefter til en arm på tværs
-Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)	Placerer en artikel på en side: symbolet for dens hovedfunktion med tilslutningsbetegnelserne, som en ny enhed, artiklen tildeles (projektartikler og eksempelkataloget)
 Places a symbol on a page as a function of its own; place_function draws an existing one once more. Without a tag the next free one is used; auxiliary contacts get the next free contact numbers of their device	Placerer et symbol på en side som en selvstændig funktion; place_function tegner en eksisterende en gang til. Uden mærkning bruges den næste ledige; hjælpekontakter får de næste ledige kontaktnumre for deres enhed
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Placerer en kapsling (+CAB1), en enhed (-M1) eller en maskinplacering (+M1) ved en knude i føringsnettet
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Placerer kapslingstilbehør (ventilator, filter, kabelforskruning, lys, greb, PE-skinne) på en flade
@@ -1519,6 +1518,8 @@ The standard {} has no {} {}	Standarden {} har intet {} {}
 The standard {} is not in the list of {}: {}	Standarden {} er ikke i listen for {}: {}
 The standard; empty takes the pin back	Standarden; tom fjerner fastgørelsen
 The straight line of a crossing: vertical or horizontal (default vertical)	En krydsnings lige linje: vertical eller horizontal (standard vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	Symbolet {} bruges af siderne {}: efter denne ændring ville ingen standard i projektet have det
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Symbolet {} i standarden {} følger med programmet: kopiér det til projektet (copy_symbol_to_project), ændr kopien, og kopiér den til standarden med as = {}
 The text height must be at least 0.5 mm	Teksthøjden skal være mindst 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Teksten skrevet i hvert input i visningen, efter dets navn, f.eks. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Tiden for en bevægelse skal være mellem 0,01 og 3600 s

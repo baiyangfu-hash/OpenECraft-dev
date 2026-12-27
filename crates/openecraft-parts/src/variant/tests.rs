@@ -137,3 +137,18 @@ fn a_variant_with_its_own_text_or_price_leaves_the_lists_of_its_base() {
     let priced = Part { price: 1.0, prices: Default::default(), ..v };
     assert!(follow(&old, &new, &priced, &|_| false).prices.is_empty());
 }
+
+/// Roadmap F13.4: a part copied without its accessory list would look like it lacks an accessory of it.
+#[test]
+fn pushing_a_part_brings_its_accessory_lists() {
+    let list = |n: &str| crate::accessory::new_list(n.into(), "Contacts");
+    let source = [Part { number: "T.M".into(), accessories: vec!["T.A".into(), "LIST.1".into()], required_accessories: vec!["LIST.1".into()], ..Default::default() }, part_named("T.A"), list("LIST.1"), list("LIST.2")];
+    let find = |n: &str| source.iter().find(|p| p.number == n).cloned();
+    let mut parts = Vec::new();
+    assert_eq!(push_with_bases(&mut parts, "T.M", &find), ["T.M", "LIST.1"]);
+    assert!(push_with_bases(&mut parts, "T.M", &find).is_empty());
+}
+
+fn part_named(number: &str) -> Part {
+    Part { number: number.into(), ..Default::default() }
+}

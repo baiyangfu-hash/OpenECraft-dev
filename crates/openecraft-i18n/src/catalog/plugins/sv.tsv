@@ -47,7 +47,6 @@ Adds a task area to a room: a rectangle at a height where the light is calculate
 Adds a text to a page	Lägger till en text på en sida
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Lägger till alla rader i projekttexterna i ordlistan och tar valfritt bort poster som inte längre används
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Lägger till tillbehör på en kabelände: förskruvning, EMC-förskruvning, kontaktdon, dragavlastning, skärmklämma, skyddsslang, ändhylsa, märkning
-Adds an accessory to a device; it must fit one of the device's parts	Lägger till ett tillbehör till en enhet; det måste passa till en av enhetens artiklar
 Adds an air-termination rod on the roofs of a building, joined to its air-termination conductors; the building gets a lightning protection system of class III if it has none	Lägger till en spetsledare på en byggnads tak, förbunden med dess uppfångningsledare; byggnaden får ett åskskydd av klass III om den saknar ett
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Lägger till ett jordtag i en byggnad: ett grundjordtag i bottenplattan på den lägsta nivån längs ytterväggarna i maskor, ett ringjordtag i marken runt väggarna eller ett jordspett; materialet hamnar i materiallistan
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Lägger till en kapsling: från ett system i en av dess storlekar (eller en anpassad storlek), eller från en kapslingsartikel
@@ -278,12 +277,12 @@ Defines a user property or changes it	Definierar en användaregenskap eller änd
 Defines all identifiers in use and / or removes the definitions nobody uses	Definierar alla använda beteckningar och / eller tar bort de definitioner som ingen använder
 Definition to start from	Utgångsdefinition
 Deletes a PCT loop of the pre-planning	Tar bort en instrumentslinga i förprojekteringen
+Deletes a cable; its wires stay and lose cable and core	Tar bort en kabel; dess ledningar finns kvar utan kabel och ledare
 Deletes a configurator option	Tar bort ett konfiguratoralternativ
 Deletes a configurator rule	Tar bort en konfiguratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Tar bort en enhet från hela projektet: dess funktioner på alla sidor, dess platser i skåplayouten och dess enhetsdata
 Deletes a fluid device group	Tar bort en fluidapparatgrupp
 Deletes a motion of the simulation	Tar bort en rörelse i simuleringen
-Deletes a page	Tar bort en sida
 Deletes a page template of the project	Tar bort en sidmall i projektet
 Deletes a plot frame of the project that no page uses	Tar bort en ritningsram i projektet som ingen sida använder
 Deletes a potential definition	Tar bort en potentialdefinition
@@ -413,6 +412,7 @@ Fix the errors	Åtgärda felen
 Fixes the errors of the project check one after the other	Åtgärdar felen från projektkontrollen ett i taget
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	Flaggor åtskilda med kommatecken: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	Platta tak och markmonterat: riktning som modulerna vetter mot i grader, moturs sett ovanifrån (0: mot +z)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	För en symbol: nyckeln till den medföljande symbol som den ritas i stället för, t.ex. coil; båda behöver samma anslutningspunkter
 Forgets the manual order of the pins of a plug: they follow their designations	Glömmer den manuella ordningen för stiften i ett kontaktdon: de följer sina beteckningar
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Formulär: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (plint- och kabelscheman som ritningar), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Format för enhetens namn, ett uttryck i formatspråket: letter, n (räknare, ensam eller som pad(n, width)), page, column och row sammanfogade med &; standard är projektets beteckningsformat (device_tags), annars letter & n
@@ -822,7 +822,6 @@ Name of the scenario	Scenariots namn
 Name of the scheme	Schemats namn
 Name of the scheme (empty: the selected one)	Schemats namn (tomt: det valda)
 Name of the segment	Segmentets namn
-Name of the title block	Namnrutans namn
 Name of the title block (with page_type: empty removes the choice)	Namnrutans namn (med page_type: tomt tar bort valet)
 Name of the view definition	Vydefinitionens namn
 Name of the work area	Arbetsområdets namn
@@ -936,6 +935,7 @@ One end of the connection, e.g. -K1:13	Ena änden av förbindelsen, t.ex. -K1:13
 One end, e.g. -K1:A1	En ände, t.ex. -K1:A1
 One row per printed label instead of a count	En rad per utskriven etikett i stället för ett antal
 Only a cable duct can be closed or preferred	Endast en kabelkanal kan spärras eller föredras
+Only a symbol can be copied under another key, that of a shipped symbol: {}	Bara en symbol kan kopieras under en annan nyckel, en medföljande symbols: {}
 Only devices on these pages (names separated by commas)	Endast apparater på de här sidorna (namn åtskilda med kommatecken)
 Only doors and windows open	Endast dörrar och fönster öppnas
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Endast för sidor av denna typ: schematic, cover, report, mounting, overview, graphic eller document
@@ -1048,7 +1048,6 @@ Places a connection definition point on a wire; the connection takes its number,
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Placerar ett hörn: där möts två ledare i rät vinkel, och anslutningspunkter som är vända mot dess armar kopplas till det
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Placerar ett riktat T-stycke där tre ledare möts: det anger den apparat som förbindelsens två ledare utgår från (källan) och ordningen på deras mål i stället för schemats ordning
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Placerar en riktad korsning där två ledare korsar varandra: den förbinder dem, och varje ände av dess linje kopplas först rakt fram och sedan till en arm tvärs över
-Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)	Placerar en artikel på en sida: symbolen för dess huvudfunktion med anslutningsbeteckningarna, som en ny apparat som artikeln tilldelas (projektartiklar och exempelkatalogen)
 Places a symbol on a page as a function of its own; place_function draws an existing one once more. Without a tag the next free one is used; auxiliary contacts get the next free contact numbers of their device	Placerar en symbol på en sida som en egen funktion; place_function ritar en befintlig en gång till. Utan beteckning används nästa lediga; hjälpkontakter får nästa lediga kontaktnummer för sin apparat
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Placerar en kapsling (+CAB1), en apparat (-M1) eller en maskinplacering (+M1) vid en nod i kabelvägsnätet
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Placerar ett kapslingstillbehör (fläkt, filter, kabelförskruvning, belysning, handtag, PE-skena) på en yta
@@ -1519,6 +1518,8 @@ The standard {} has no {} {}	Standarden {} har inget {} {}
 The standard {} is not in the list of {}: {}	Standarden {} finns inte i listan för {}: {}
 The standard; empty takes the pin back	Standarden; tomt tar bort fästningen
 The straight line of a crossing: vertical or horizontal (default vertical)	En korsnings raka linje: vertical eller horizontal (standard vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	Symbolen {} används av sidorna {}: efter denna ändring skulle ingen standard i projektet ha den
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Symbolen {} i standarden {} följer med programmet: kopiera den till projektet (copy_symbol_to_project), ändra kopian och kopiera den till standarden med as = {}
 The text height must be at least 0.5 mm	Texthöjden måste vara minst 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Texten som skrivits i varje inmatning i vyn, efter dess namn, t.ex. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Tiden för en rörelse måste ligga mellan 0,01 och 3600 s

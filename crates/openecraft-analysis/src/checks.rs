@@ -141,7 +141,13 @@ pub fn builtin() -> Vec<Check> {
         .comparing(readability_limits),
         reading("moved_lines", tr_const!("Lines left by a move"), &[Area::Pages, Area::Rest], |prj, _| check_moved_lines(prj)),
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
-        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj)), |(standards, used)| check_standards(&Project { standards: standards.clone(), ..Project::default() }, used)),
+        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj), lost_choices(prj), openecraft_core::symlib::other_than_shipped(prj), openecraft_core::props::placed_otherwise(prj)), |(standards, used, lost, symbols, placed)| {
+            let mut found = check_lost_choices(lost);
+            found.extend(check_own_symbols(symbols, used));
+            found.extend(check_placed_otherwise(placed));
+            found.extend(check_standards(&Project { standards: standards.clone(), ..Project::default() }, used));
+            found
+        }),
         Check::declared("item_numbers", tr_const!("Item numbers of the project's symbols and function definitions"), |prj| (openecraft_core::item_numbers::schemes(prj), openecraft_core::item_numbers::stored(prj)), |(schemes, found)| openecraft_core::item_numbers::problems(schemes, found)).explained(tr_const!("A symbol or function definition of the project keeps an item number that does not fit the numbering scheme of its kind, that another item of its kind has, or whose connection points segment differs from its connection points. Fix: give it another number with set_item_number, or correct its connection points.")),
         reading("symbol_inputs", tr_const!("Inputs of symbols"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::symbol_inputs::problems(prj)).explained(tr_const!("A symbol draws by its inputs, such as the number of outlets of a socket. A placed symbol gives an input no value although it has no default, or a value the input does not take, or a condition of the symbol does not work. Everything that depends on it is drawn, so that no connection point goes missing. Fix: set the value in the properties of the placed symbol, or correct the input or condition in the symbol editor.")),
         Check::declared("values_at_disallowed_levels", tr_const!("Property values at levels no longer allowed"), openecraft_core::properties::disallowed_values, |found| check_disallowed_values(found)).explained(tr_const!("The definition of a property was narrowed to fewer levels, but values set before stay at a level it no longer allows. They no longer apply and cannot be changed; they apply again when the level is allowed again. Fix: remove them, or allow the level in the property definition again.")),
@@ -319,10 +325,13 @@ fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str,
 /// the item it runs into; an error for a text below the least height.
 fn check_readability(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist) -> Vec<Issue> {
     let limits = readability_limits(prj);
+    // The contact image of a coil reads the functions of its device.
+    let _kept = openecraft_core::properties::keep_device_symbols(prj);
     // A potential runs over every page: its number is found once, not on each of them.
     let numbers = openecraft_core::wirenum::wire_numbers_by_page(prj, open);
+    let drawn = openecraft_core::wirenum::numbers_drawn_by_page(prj, open);
     let cored = openecraft_core::netlist::CoredPages::new(prj, nets, open);
-    (0..prj.pages.len()).flat_map(|page_i| readability_on(prj, idx, nets, open, &cored, page_i, limits, Some(&numbers[page_i]))).collect()
+    drawn.into_iter().enumerate().flat_map(|(page_i, drawn)| readability_on(prj, idx, nets, open, &cored, page_i, limits, Some((&numbers[page_i], drawn.into())))).collect()
 }
 
 /// The height of the capitals below which a text is warned of and the least one, and the
@@ -333,16 +342,17 @@ fn readability_limits(prj: &Project) -> (f32, f32, f32) {
 }
 
 /// The readability warnings of one page ([`check_readability`]): the entry of a run on some pages.
-/// `numbers`: the wire numbers of the page, when known; `cored`: the connections of the cable cores
-/// of each page, read with what they need of the project found once for all pages.
+/// `numbers`: the numbers of the wires of the page and those drawn on it, when known; `cored`: the
+/// connections of the cable cores of each page, read with what they need of the project found once for all pages.
 #[allow(clippy::too_many_arguments)]
-fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, cored: &openecraft_core::netlist::CoredPages, page_i: usize, (min_height, floor, clearance): (f32, f32, f32), numbers: Option<&HashMap<u64, String>>) -> Vec<Issue> {
+fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, cored: &openecraft_core::netlist::CoredPages, page_i: usize, (min_height, floor, clearance): (f32, f32, f32), numbers: Option<(&HashMap<u64, String>, std::sync::Arc<openecraft_core::wirenum::NumbersDrawn>)>) -> Vec<Issue> {
     use openecraft_core::issue;
     use openecraft_core::geom::P;
     use openecraft_core::render::readability::{drawn_with, faults, findings, sheet, Clash, FaultKind};
     let mut v: Vec<Issue> = Vec::new();
+    let (numbers, numbers_drawn) = numbers.unzip();
     if let Some(page) = prj.pages.get(page_i).filter(|pg| matches!(pg.kind, PageKind::Schematic | PageKind::Overview | PageKind::Graphic)) {
-        let d = drawn_with(prj, idx, nets, open, page_i, &cored.on_page(page_i));
+        let d = drawn_with(prj, idx, nets, open, page_i, &cored.on_page(page_i), numbers_drawn);
         let found = findings(&d, clearance);
         let faults = faults(&d, &sheet(prj, page_i), min_height, floor);
         if found.is_empty() && faults.is_empty() {
@@ -422,6 +432,61 @@ fn quoted(text: &str) -> String {
     } else {
         format!("\"{line}\"")
     }
+}
+
+/// The kinds of what the project chose by library ID and no standard finds any more, each with the number of
+/// references: its file was deleted, or a merge took it away. Such a choice no longer applies.
+fn lost_choices(prj: &Project) -> Vec<(&'static str, usize)> {
+    let lost = |r: &str| !r.is_empty() && openecraft_core::props::scheme(prj, r).is_none();
+    let placed: usize = prj.scheme_usage().into_iter().filter(|(r, _)| lost(r)).map(|(_, n)| n).sum();
+    let defaults = prj.property_db.symbol_schemes.values().chain(prj.property_db.functions.iter().map(|d| &d.scheme)).filter(|r| lost(r)).count();
+    let marking = &prj.revision_marking;
+    let chosen = [
+        ("property_scheme", placed + defaults),
+        ("check_scheme", usize::from(!prj.check_settings.scheme_id.is_empty() && prj.checks().scheme.is_none())),
+        ("revision_style", usize::from(!marking.style.is_empty() && prj.revision_style_by_id(&marking.style).is_none())),
+        ("revision_index_scheme", usize::from(!marking.index_scheme.is_empty() && prj.revision_index_scheme_by_id(&marking.index_scheme).is_none())),
+    ];
+    chosen.into_iter().filter(|(_, n)| *n > 0).collect()
+}
+
+/// The warnings about them ([`lost_choices`]).
+fn check_lost_choices(lost: &[(&'static str, usize)]) -> Vec<Issue> {
+    use openecraft_core::issue;
+    lost.iter()
+        .map(|(kind, n)| match *kind {
+            "check_scheme" => issue!(Severity::Warning, None, "The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file"),
+            "revision_style" => issue!(Severity::Warning, None, "The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file"),
+            "revision_index_scheme" => issue!(Severity::Warning, None, "The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file"),
+            _ => issue!(Severity::Warning, None, "{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file", n),
+        })
+        .collect()
+}
+
+/// The symbols whose texts are not those of their arrangement ([`openecraft_core::props::placed_otherwise`]).
+fn check_placed_otherwise(placed: &std::collections::BTreeMap<String, usize>) -> Vec<Issue> {
+    use openecraft_core::issue;
+    let named = |(name, n): (&String, &usize)| issue!(Severity::Info, None, "{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol", n, name);
+    placed.iter().map(named).collect()
+}
+
+/// The placed symbols (`used`) that a standard draws in place of a shipped one and that differ from it in more than the
+/// drawing. The commands refuse other points; a file changed by hand or a merge brings them all the same.
+fn check_own_symbols(symbols: &[openecraft_core::symlib::OtherThanShipped], used: &std::collections::BTreeSet<(&'static str, String)>) -> Vec<Issue> {
+    use openecraft_core::issue;
+    let mut out = Vec::new();
+    for d in symbols.iter().filter(|d| used.contains(&("symbol", d.key.clone()))) {
+        if d.points {
+            out.push(issue!(Severity::Warning, None, "Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it", d.key, d.standard));
+        }
+        if d.function {
+            out.push(issue!(Severity::Info, None, "Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ", d.key, d.standard));
+        }
+        if d.connections {
+            out.push(issue!(Severity::Info, None, "Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ", d.key, d.standard));
+        }
+    }
+    out
 }
 
 /// Library items the project uses (`used`) taken from a standard further down the list than
@@ -673,9 +738,11 @@ pub fn check(prj: &Project, idx: &Index, nl: &Netlist) -> Vec<Issue> {
     }
     v.extend(open_points(prj, nl, false));
     for net in &nl.nets {
-        if net.name.contains(" / ") {
-            let target = net.pins.first().map(|p| (p.page, prj.pages[p.page].symbols[p.sym].id));
-            v.push(openecraft_core::issue!(Severity::Error, target, "Short circuit between potentials {}", net.name));
+        let target = || net.pins.first().map(|p| (p.page, prj.pages[p.page].symbols[p.sym].id));
+        if let Some(potentials) = openecraft_core::potentials::short_name(prj, net) {
+            v.push(openecraft_core::issue!(Severity::Error, target(), "Short circuit between potentials {}", potentials));
+        } else if let Some((a, b)) = openecraft_core::potentials::doubtful_between(prj, net) {
+            v.push(openecraft_core::issue!(Severity::Warning, target(), "The potentials {} and {} are joined: check that this is intended", a, b));
         }
     }
     v.sort_by_key(|i| i.severity);
@@ -717,10 +784,14 @@ fn check_required_accessories(prj: &Project, idx: &Index) -> Vec<Issue> {
     }
     let mut issues = Vec::new();
     for (tag, data) in &prj.devices {
-        for (of, number) in openecraft_core::parts::missing_required_accessories(prj, None, tag) {
+        for openecraft_core::parts::MissingAccessory { of, number, choose, .. } in openecraft_core::parts::missing_required_accessories(prj, None, tag) {
             let part = data.parts.iter().find(|r| r.id == of).map_or("", |r| r.number.as_str());
             let target = idx.devices.get(tag.as_str()).and_then(|d| d.mains.first().or(d.auxs.first()).or(d.others.first())).map(|l| (l.page, l.sym_id));
-            issues.push(openecraft_core::issue!(Severity::Warning, target, "{}: part {} lacks its required accessory {}", tag, part, number).discriminated(format!("{part} {number}")));
+            let issue = match openecraft_core::parts::project_part(prj, &number).filter(|_| choose) {
+                Some(list) => openecraft_core::issue!(Severity::Warning, target, "{}: part {} lacks an accessory of the list {}", tag, part, list.description),
+                None => openecraft_core::issue!(Severity::Warning, target, "{}: part {} lacks its required accessory {}", tag, part, number),
+            };
+            issues.push(issue.discriminated(format!("{part} {number}")));
         }
     }
     issues
@@ -1162,7 +1233,7 @@ fn check_core_count(prj: &Project) -> Vec<Issue> {
 
 /// Potential definitions and the colours / cross-sections of the connections.
 fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
-    use openecraft_core::potentials::{is_protective, normalize_color, props_of, runs, sets_values, Source};
+    use openecraft_core::potentials::{is_protective, joined_net, normalize_color, props_of, runs, sets_values, short_between, Source};
     let mut v = Vec::new();
     let mut names: HashMap<&str, usize> = HashMap::new();
     for d in &prj.potentials {
@@ -1208,11 +1279,24 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
         let Some(&(pi, wid)) = run.wires.first() else { continue };
         let at = Some((pi, wid));
         let p = props_of(prj, nl, run);
-        if p.potential.contains(" / ") {
-            continue;
-        }
+        let protective = match joined_net(nl, &p.potential) {
+            Some(n) if short_between(prj, n).is_some() => continue,
+            // The joined name has no definition: nobody chose this colour.
+            Some(_) if p.color_source == Source::Default => continue,
+            // Behind a pole it is no protective conductor (`passed_potential`).
+            Some(_) if p.passed => false,
+            Some(n) => {
+                let symbols = || n.labels.iter().filter(|l| l.1).map(|l| is_protective(prj, &l.0));
+                // 0V or N on PE: the net does not tell which of its wires are protective conductors.
+                if symbols().any(|p| p) && !symbols().all(|p| p) {
+                    continue;
+                }
+                symbols().all(|p| p)
+            }
+            None => is_protective(prj, &p.potential),
+        };
         let color = normalize_color(&p.color);
-        if is_protective(prj, &p.potential) {
+        if protective {
             if !color.is_empty() && color != "GNYE" {
                 v.push(openecraft_core::issue!(Severity::Error, at, "Protective conductor {} with wire colour {} (must be GNYE)", p.potential, p.color));
             }

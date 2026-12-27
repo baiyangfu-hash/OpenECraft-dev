@@ -174,6 +174,7 @@ Add user	Aggiungi utente
 Add view	Aggiungi vista
 Added to both ends of the length for the cut length (insertion depth)	Aggiunta a entrambe le estremità della lunghezza per ottenere la lunghezza di taglio (profondità di inserimento)
 Added to each cable end in the enclosure	Aggiunta a ogni estremità del cavo nell'armadio
+Added to the device with the part	Aggiunto al dispositivo con l'articolo
 Added {} to Vault	{} aggiunto a Vault
 Additional power loss	Potenza dissipata aggiuntiva
 Address scheme	Schema di indirizzamento
@@ -220,6 +221,7 @@ All levels	Tutti i piani
 All levels of {}	Tutti i livelli di {}
 All objects	Tutti gli oggetti
 All other points of the name	Tutti gli altri punti con lo stesso nome
+All own title blocks as library file	Tutti i cartigli propri come file di libreria
 All pages	Tutte le pagine
 All pages in the simulated state (PDF)	Tutte le pagine nello stato simulato (PDF)
 All report pages	Tutte le pagine di report
@@ -354,6 +356,7 @@ Blinds	Schermature solari
 Blinds as set	Schermature solari come impostate
 Blinds lowered	Schermature solari abbassate
 Blinds over the year	Schermature solari nell'arco dell'anno
+Block	Blocco
 Block {}	Blocco {}
 Blocked	Bloccato
 Bonding conductor	Conduttore equipotenziale
@@ -417,7 +420,6 @@ Calculation	Calcolo
 Calculations	Calcoli
 Calling {}…	Chiamata di {}…
 Cancel / select tool / clear selection	Annulla / seleziona strumento / cancella selezione
-Card	Scheda
 Cards without station: {}	Schede senza stazione: {}
 Cell temperatures of the strings	Temperature di cella delle stringhe
 Centre	Centro
@@ -1240,6 +1242,7 @@ Greatest distance of the conductor holders on the roof and on the walls	Distanza
 Greatest distance of the posts along a table	Distanza massima dei pali lungo un tavolo
 Greatest distance of the roof hooks along a rail	Distanza massima dei ganci da tetto lungo una guida
 Grid north	Nord della griglia
+Grid points	Punti della griglia
 Grid size	Dimensione della griglia
 Grid size ({} mm)	Dimensione griglia ({} mm)
 Grid {} mm	Griglia {} mm
@@ -1248,6 +1251,7 @@ Group column	Colonna di raggruppamento
 Group in the symbol list, e.g. your company	Gruppo nell'elenco dei simboli, ad es. la tua azienda
 Group the devices by their type (%, the type number of their part)	Raggruppa i dispositivi per tipo (%, il codice tipo del loro articolo)
 Groups shown	Gruppi mostrati
+Guides (not imported)	Guide (non importate)
 HEATER=yes	RISCALDAMENTO=sì
 Half down	A metà abbassata
 Handle	Punto di presa
@@ -1353,8 +1357,10 @@ Import project of another program…	Importa progetto di un altro programma…
 Import settings…	Importa impostazioni…
 Import symbol library…	Importa libreria di simboli…
 Import symbol table…	Importa tabella dei simboli…
+Import title block	Importa cartiglio
 Import workspaces…	Importa aree di lavoro…
 Imported	Importato
+Imported the title block {}	Cartiglio {} importato
 Imported {}	{} importato
 Imported {} entries of the property library	Importate {} voci della libreria delle proprietà
 Imported {} entries of the property library; kept the project's newer revisions of {}	Importate {} voci della libreria delle proprietà; mantenute le revisioni più recenti del progetto: {}
@@ -1801,6 +1807,7 @@ New symbol	Nuovo simbolo
 New tag for {}	Nuova sigla per {}
 New terminal strip	Nuova morsettiera
 New terminal strip…	Nuova morsettiera…
+New title block	Nuovo cartiglio
 New token	Nuovo token
 New zone	Nuova zona
 New, empty placement scheme	Nuovo schema di posizionamento vuoto
@@ -1904,6 +1911,7 @@ Not every setting of the settings files of this computer could be read	Non è st
 Not found: {}	Non trovato: {}
 Not imported, as a standard of the project has them: {}	Non importati, perché una norma del progetto li contiene: {}
 Not imported, as the project has newer revisions of them: {}	Non importati, perché il progetto ne ha revisioni più recenti: {}
+Not imported: {}	Non importato: {}
 Not imported: {} objects	Non importati: {} oggetti
 Not in the project parts – synchronize in parts management	Non presente negli articoli del progetto – sincronizza in Gestione articoli
 Not known until the project is checked again	Non noto finché il progetto non viene verificato di nuovo
@@ -1943,6 +1951,7 @@ Offer it again	Proponi di nuovo
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Spostamento da una riga alla successiva: verso il basso per gli elenchi, lateralmente per righe affiancate
 Older version: {}	Versione precedente: {}
 Ollama (on this computer)	Ollama (su questo computer)
+On a locked layer that is not plotted and not imported	Su un layer bloccato che non viene stampato né importato
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Su touch screen e trackpad. Solo spostare: il pizzico non esegue lo zoom; solo zoom: lo scorrimento con due dita sul trackpad esegue anche lo zoom, dove il sistema distingue i trackpad. Un dito funziona come il tasto sinistro del mouse.
 On a touch screen; trackpads leave three-finger gestures to the system.	Sul touch screen; i trackpad lasciano i gesti a tre dita al sistema.
 On a wall: it is moved in the layout space	Su una parete: si sposta nello spazio di layout
@@ -2089,6 +2098,7 @@ PV arrays	Campi fotovoltaici
 Page back to main window	Pagina nella finestra principale
 Page beside the 3D view	Pagina accanto alla vista 3D
 Page conditions	Condizioni di pagina
+Page frame and placeholders	Cornice della pagina e segnaposto
 Page graphics	Grafica della pagina
 Page heading	Intestazione pagina
 Page in new window	Pagina in una nuova finestra
@@ -2167,6 +2177,7 @@ Pick a room or a luminaire in the lighting view	Scegliere un locale o un apparec
 Picks it in the lighting view	Lo sceglie nella vista illuminazione
 Picture of	Immagine di
 Pictures of the symbol	Immagini del simbolo
+Pictures of the title block	Immagini del cartiglio
 Pie of a circle: centre, start point and end point	Settore circolare: centro, punto iniziale e punto finale
 Pin to the top of the list	Fissa in cima all'elenco
 Pin to {}	Fissa a {}
@@ -2428,7 +2439,6 @@ Removes the definitions no page or device uses	Rimuove le definizioni che nessun
 Removes the list of this kind: its items are looked up in the project's list again	Rimuove l'elenco di questo tipo: i suoi elementi si cercano di nuovo nell'elenco del progetto
 Removes the mounting plane with everything mounted on it	Rimuove il piano di montaggio con tutto ciò che vi è montato
 Removes the option; its content stays in the project	Rimuove l'opzione; il suo contenuto resta nel progetto
-Removes the point	Rimuove il punto
 Rename	Rinomina
 Rename device	Rinomina dispositivo
 Rename devices	Rinomina dispositivi
@@ -2481,6 +2491,7 @@ Representation {} added to macro {}	Rappresentazione {} aggiunta alla macro {}
 Representation {} of macro {} replaced	Rappresentazione {} della macro {} sostituita
 Requester	Richiedente
 Required in the surroundings	Richiesto nell'area circostante
+Required: it comes with the part	Obbligatorio: arriva con l'articolo
 Reservation	Spazio riservato
 Reservations	Spazi riservati
 Reserve per cable end	Riserva per estremità del cavo
@@ -2841,7 +2852,6 @@ Skip this version	Salta questa versione
 Sky	Cielo
 Slat distance	Distanza delle lamelle
 Slat width	Larghezza delle lamelle
-Slot	Asola
 Slot depth	Profondità della traccia
 Slots	Slot
 Smallest	Minimo
@@ -2893,7 +2903,6 @@ Start of a move: Keep connections the other way round	Inizio di uno spostamento:
 Start of the arc	Inizio dell'arco
 Start point	Punto iniziale
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Avvia la simulazione del progetto a riposo, una seconda volta la termina; mentre è in corso le pagine non possono essere modificate
-Station	Stazione
 Stations and racks	Stazioni e rack
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stazioni per CPU e accoppiatori bus, sistemi bus, slot, indirizzi iniziali, indirizzi dei punti, indirizzi IP e una topologia in linea
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stazioni, moduli, indirizzi, sottoreti e commenti delle variabili da uno strumento PLC
@@ -3232,6 +3241,8 @@ The second fault is checked at the line-to-earth voltage	Il secondo guasto viene
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Il dispositivo selezionato è evidenziato in tutte le pagine: una bobina con tutti i suoi contatti, le altre funzioni del dispositivo
 The selected devices side by side on the selected rail, from its left end	I dispositivi selezionati affiancati sulla guida selezionata, a partire dalla sua estremità sinistra
 The selected symbol as DXF drawing	Il simbolo selezionato come disegno DXF
+The selected title block as DWG drawing	Il cartiglio selezionato come disegno DWG
+The selected title block as DXF drawing	Il cartiglio selezionato come disegno DXF
 The selection, or the whole page when nothing is selected	La selezione, o l'intera pagina se non è selezionato nulla
 The service answered with an error ({}): {}	Il servizio ha risposto con un errore ({}): {}
 The service answered with an error: {}	Il servizio ha risposto con un errore: {}
@@ -3293,6 +3304,7 @@ They stay and shine with the field; otherwise the field takes their place	Restan
 They stay kept and are tried again at the next start.	Restano conservati e si riprova a caricarli al prossimo avvio.
 Thickness	Spessore
 Thinner air needs more air flow	L'aria più rarefatta richiede una maggiore portata d'aria
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Questo disegno non è un cartiglio esportato. Esportarne prima uno come DXF o DWG, inserirvi il proprio con un programma CAD e importare quel file.
 This format is saved when the property is saved in the property database.	Questo formato viene salvato quando la proprietà viene salvata nel database delle proprietà.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Questo driver grafico disegna una finestra senza la barra del titolo del sistema spostata rispetto al puntatore del mouse: OpenECraft la mantiene
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Questa installazione viene aggiornata dal suo gestore di pacchetti o a mano: OpenECraft segnala solo una nuova versione.
@@ -3319,6 +3331,7 @@ Timing diagram (SVG)	Diagramma temporale (SVG)
 Title	Titolo
 Title block by page type	Cartiglio per tipo di pagina
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Cartiglio delle pagine con questa cornice che non ne scelgono uno, ad es. uno più stretto per A4 verticale
+Title blocks and report schemes (JSON, DXF, DWG)	Cartigli e schemi di report (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Cartigli, cornici di stampa e modelli di pagina
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Cartigli, schemi di report e cornici condivisi da tutti i progetti sul server articoli (Articoli › Server articoli)
 Title or standard, e.g. VDE 0100-600	Titolo o norma, ad es. VDE 0100-600
@@ -3487,6 +3500,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Se le colonne ricominciano a ogni pagina o proseguono sulle pagine del progetto o della stessa struttura
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Mentre uno strumento attende un punto: digitarlo in mm come x y dal punto base, @dx dy o @lunghezza<angolo dall'ultimo punto, oppure !x y sulla pagina; agisce come un clic
 Who created the project on the project server and when; not the drawing author below	Chi ha creato il progetto sul server di progetto e quando; non è l'autore del disegno qui sotto
+Whole accessory list: {}	Elenco accessori intero: {}
 Whole building	Edificio intero
 Whole line-up	Intera fila
 Whole words	Parole intere

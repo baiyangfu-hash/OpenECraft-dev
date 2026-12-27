@@ -369,7 +369,8 @@ impl App {
                 self.reports_asked(ui.ctx(), out);
             }
             T::Tables => {
-                let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, ui);
+                let sections = self.sections();
+                let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, &sections, ui);
                 let ctx = ui.ctx().clone();
                 if let Some((name, csv)) = out.csv {
                     self.export(&ctx, name, ("CSV", "csv"), csv);
@@ -406,7 +407,8 @@ impl App {
                 self.page_properties_asked(ui.ctx(), out);
             }
             T::Cables => {
-                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, ui);
+                let sections = self.sections();
+                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, &sections, ui);
                 let ctx = ui.ctx().clone();
                 for e in out.errors {
                     self.notify_error(&ctx, e);
@@ -811,13 +813,14 @@ impl App {
                 }
             }
             T::SymbolEditor => {
-                let out = super::symbol_editor::symbol_editor_pane(&mut self.session, &mut self.symed, &mut self.shell.symbol_pictures_inside, ui);
+                let out = super::symbol_editor::symbol_editor_pane(&mut self.session, &mut self.symed, &mut self.shell.drawing_export, ui);
                 self.symbols_asked(ui.ctx(), out);
             }
             T::BulkReplace => {
                 let can_replace = !self.view_only() && self.plugins.command("update_symbol").is_some();
-                let held = self.pages_held_by_others();
-                let out = openecraft_panes::app::bulk_replace::bulk_replace_pane(ui, &mut self.session, &self.plugins, &mut self.bulk_replace, can_replace, &held);
+                let sections = self.sections();
+                let held = self.pages_left_out(&sections);
+                let out = openecraft_panes::app::bulk_replace::bulk_replace_pane(ui, &mut self.session, &self.plugins, &mut self.bulk_replace, can_replace, &held, &sections);
                 let ctx = ui.ctx().clone();
                 if let Some(n) = out.notice {
                     self.notify(&ctx, n);
@@ -833,7 +836,7 @@ impl App {
                 let reports = super::windows::report_list(&self.session, "");
                 let server_ok = !self.parts_ui.server.read_only() && !self.parts_ui.server.busy();
                 let env = super::forms_ui::FormsEnv { project: self.current, reports: &reports, server_ok };
-                let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, ui);
+                let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, &mut self.shell.drawing_export, ui);
                 self.forms_asked(ui.ctx(), out);
             }
             T::ReportDesigner => {
@@ -871,6 +874,7 @@ impl App {
                 }
             }
             T::Parts => {
+                self.parts_ui.kept = self.limits().find_map(|l| l.parts().map(String::from));
                 let (actions, refused) = super::windows::parts_pane(&mut self.session, &mut self.view_copy, &mut self.parts_ui, &mut self.parts_db, self.closed, ui);
                 if let Some(e) = refused {
                     self.notify_error(ui.ctx(), e);
@@ -1101,6 +1105,17 @@ impl App {
     pub(super) fn placed(&mut self, ctx: &egui::Context, page_i: usize, id: u64, number: &str) {
         let assigned = assign_placed_part(&mut self.session, &self.parts_db, page_i, id, number);
         self.follow_up_of_placing(ctx, assigned);
+        self.offer_accessories(ctx, page_i, id);
+    }
+
+    /// Tells that accessories fit the parts of the device just placed as symbol `id`, which has its required
+    /// ones; they are chosen in its properties (roadmap F13.4).
+    pub(super) fn offer_accessories(&mut self, ctx: &egui::Context, page_i: usize, id: u64) {
+        let Some(tag) = self.session.prj.pages.get(page_i).and_then(|p| p.symbols.iter().find(|s| s.id == id)).map(|s| s.tag.clone()) else { return };
+        let n = parts::accessory_choices(&self.session.prj, Some(&self.parts_db), &tag).iter().filter(|(p, _)| !p.is_accessory_list()).count();
+        if n > 0 {
+            self.notify(ctx, tr_fmt!("{} placed; {} more accessories fit its parts: choose them in the properties, tab Parts", tag, n));
+        }
     }
 
     /// The part or card link of a placed symbol that could not be written: the symbol stays placed.

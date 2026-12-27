@@ -636,3 +636,17 @@ fn the_texts_of_every_language_are_read_and_written() {
     assert!(written.contains("P_ARTICLE_DESCR1=\"??_??@K1;de_DE@Schütz;en_US@Contactor;ja_JP@J;\""), "{written}");
     assert_eq!(from_eplan_xml(&written).unwrap()[0].descriptions.len(), 3);
 }
+
+#[test]
+fn an_accessory_list_is_exported_as_the_accessories_of_its_parts() {
+    let list = |key: &str, member: &str, how| Part { accessory_list: how, components: vec![crate::Component { number: member.into(), quantity: 1.0 }], ..crate::accessory::new_list(key.into(), "Contacts") };
+    let acc = |n: &str| Part { number: n.into(), accessory: true, ..Default::default() };
+    let refs = vec!["LIST.1".to_string(), "LIST.2".to_string()];
+    let main = Part { number: "M".into(), accessories: refs.clone(), required_accessories: refs, ..Default::default() };
+    let parts = [main, list("LIST.1", "A", crate::AccessoryList::Complete), list("LIST.2", "B", crate::AccessoryList::Choice), acc("A"), acc("B")];
+    let xml = to_eplan_xml(&parts);
+    assert!(!xml.contains("LIST."), "{xml}");
+    let flat = without_lists(&parts);
+    // One of the list to choose from is not required by itself.
+    assert_eq!((flat.len(), flat[0].accessories.join(" "), flat[0].required_accessories.join(" ")), (3, "A B".into(), "A".into()));
+}

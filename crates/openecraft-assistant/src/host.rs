@@ -391,7 +391,7 @@ pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("import_eplan_symbols", MACHINE), ("import_device_descriptions", MACHINE), ("import_aml", MACHINE), ("plugins", MACHINE),
     ("export_property_library", MACHINE), ("import_property_library", MACHINE),
     ("output_reports", MACHINE), ("add_document_page", MACHINE), ("export_document", MACHINE),
-    ("title_block_from_file", MACHINE), ("simulation_step", MACHINE), ("get_simulation_state", MACHINE), ("stop_simulation", MACHINE),
+    ("title_block_from_file", MACHINE), ("title_block_to_file", MACHINE), ("simulation_step", MACHINE), ("get_simulation_state", MACHINE), ("stop_simulation", MACHINE),
     ("letter_schemes", MACHINE), ("list_structure_templates", MACHINE), ("apply_structure_template", MACHINE), ("export_structure_template", MACHINE),
     ("table_import", MACHINE), ("list_project_templates", MACHINE), ("template_values", MACHINE), ("save_project_template", MACHINE),
     ("delete_project_template", MACHINE), ("import_photometry", MACHINE), ("import_weather", MACHINE), ("list_workspaces", MACHINE),
@@ -563,7 +563,7 @@ impl<'a> ProjectHost<'a> {
                 let (prj, number) = (self.work.project(), a.req("number"));
                 devices::check_tag(prj, a.req("tag"))?;
                 let part = devices::find_part(prj, number).ok_or_else(|| devices::unknown_part(Some(prj), number, None))?;
-                self.work.change(tool.name, &mut |prj| devices::assign_part(prj, part.clone(), &a))
+                self.work.change(tool.name, &mut |prj| devices::assign_part(prj, vec![part.clone()], &a))
             }
             "add_title_block_image" => {
                 self.work.change(tool.name, &mut |prj| openecraft_api::builtin::sheets::add_title_block_image(prj, &a, None))

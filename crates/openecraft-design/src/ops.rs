@@ -313,7 +313,7 @@ pub fn symbol_preview(prj: &Project, def: &SymbolDef) -> SymbolInst {
         sym: def.key.into(), label: def.default_label.into(),
         pins: def.pins.iter().map(|x| x.label.to_string()).collect(), ..Default::default()
     };
-    if let Some(u) = prj.symbols.iter().find(|u| u.key == def.key) {
+    if let Some(u) = crate::symlib::project_symbol(prj, def.key) {
         s.function_text.clone_from(&u.default_function_text);
         s.values = u.default_values.clone().into();
     }
@@ -870,7 +870,8 @@ pub fn replace_symbol_for_all(prj: &mut Project, key: &str, new: &str, held: &BT
 fn copy_and_draw(prj: &mut Project, key: &str, placed: &[(usize, u64)], name: Option<&str>) -> Result<String, String> {
     // The functions keep what they are: the built-in definition the symbol stood for is assigned to them, the copy
     // stands for none.
-    let builtin = !prj.symbols.iter().any(|u| u.key == key);
+    // Also one a standard of the project holds in place of the built-in symbol, whose key it has.
+    let builtin = !key.starts_with(crate::symlib::PREFIX);
     let own: Vec<(u64, String)> = placed
         .iter()
         .filter_map(|(page, id)| prj.pages.get(*page)?.symbols.iter().find(|s| s.id == *id))
@@ -878,9 +879,12 @@ fn copy_and_draw(prj: &mut Project, key: &str, placed: &[(usize, u64)], name: Op
         .map(|s| (s.id, crate::functions::default_for_symbol(prj, key).key.clone()))
         .filter(|(_, d)| d != "fn.generic")
         .collect();
-    let mut copy = match prj.symbols.iter().find(|u| u.key == key) {
+    let mut copy = match crate::symlib::project_symbol(prj, key) {
         Some(u) => {
             let mut copy = u.clone();
+            if builtin {
+                copy.based_on = key.to_string();
+            }
             copy.name = format!("{} (copy)", u.name);
             copy.sort_key.clear();
             copy
@@ -1398,7 +1402,8 @@ pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::Us
         let mut incoming = definition.clone();
         let mut suffix = 0;
         loop {
-            match prj.symbols.iter().find(|s| s.key == incoming.key) {
+            // Also one the project draws from a standard: it is not added to General again.
+            match prj.symbols.iter().find(|s| s.key == incoming.key).or_else(|| crate::symlib::project_symbol(prj, &incoming.key)) {
                 Some(existing) => {
                     incoming.sort_key.clone_from(&existing.sort_key);
                     if *existing == incoming {
@@ -1984,6 +1989,51 @@ pub fn delete_page(prj: &mut Project, page: usize) -> Result<Page, &'static str>
         return Err(tr_const!("The last page cannot be deleted"));
     }
     Ok(prj.pages.remove(page))
+}
+
+/// Renames the enclosure or room `ei` with what refers to it by its name: its copper bars and
+/// manufacturing jobs, the rooms of installation plan pages and its place in the plant layout
+/// (unless a device has that tag). Refused when a released page names it.
+pub fn rename_enclosure(prj: &mut Project, ei: usize, name: &str) -> Result<(), String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(tr("An enclosure needs a name").to_string());
+    }
+    let layout = &prj.layout;
+    if layout.enclosures.iter().enumerate().any(|(i, e)| i != ei && e.name == name) || layout.buildings.iter().any(|b| b.name == name) {
+        return Err(tr_fmt!("{} exists already", name));
+    }
+    let old = layout.enclosures[ei].name.clone();
+    if old == name {
+        return Ok(());
+    }
+    if old.is_empty() || layout.enclosures.iter().enumerate().any(|(i, e)| i != ei && e.name == old) {
+        prj.layout.enclosures[ei].name = name.into();
+        return Ok(());
+    }
+    let shown: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].plan.rooms.contains(&old)).collect();
+    let refusal = crate::model::released::Refusal::of(prj, shown.into_iter().map(|i| prj.pages[i].id));
+    if !refusal.is_empty() {
+        return Err(refusal.refuse());
+    }
+    prj.layout.enclosures[ei].name = name.into();
+    let made = &mut prj.layout.manufacturing;
+    let named = made.bars.iter_mut().map(|b| &mut b.enclosure).chain(made.jobs.iter_mut().map(|j| &mut j.enclosure));
+    named.filter(|n| **n == old).for_each(|n| *n = name.into());
+    for room in prj.whole_pages_mut_if(|page| page.plan.rooms.contains(&old)).flat_map(|page| &mut page.plan.rooms) {
+        if *room == old {
+            *room = name.into();
+        }
+    }
+    if !crate::structure::device_tags(prj).contains(&old) {
+        use crate::structure::tag_fields::{visit, Kind};
+        visit(prj, &mut |kind, text| {
+            if matches!(kind, Kind::Place) && *text == old {
+                *text = name.into();
+            }
+        });
+    }
+    Ok(())
 }
 
 /// Adds a cable with the next free tag (`W`, or the code of cables in the project's
