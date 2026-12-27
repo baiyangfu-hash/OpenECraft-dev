@@ -3130,6 +3130,7 @@ The project keeps its revision of this item: unpin it to take the source's	프�
 The project server does not answer: changes are not saved on it until the connection is back	프로젝트 서버가 응답하지 않습니다: 연결이 돌아올 때까지 변경 사항이 서버에 저장되지 않습니다
 The project server has confirmed no save of this session yet	프로젝트 서버가 이 세션의 저장을 아직 확인하지 않았습니다
 The project server {} could not open {}.	프로젝트 서버 {}에서 {}을(를) 열 수 없습니다.
+The project would be saved as {}. There is a project already, which would be replaced.	프로젝트가 {}(으)로 저장됩니다. 그곳에 이미 프로젝트가 있으며, 해당 프로젝트는 바뀝니다.
 The project's list; a change here gives the kind a list of its own.	프로젝트 목록입니다. 여기서 변경하면 이 종류에 자체 목록이 생깁니다.
 The project's own page templates as a file	프로젝트 고유 페이지 템플릿(파일)
 The project's own title blocks	프로젝트 고유 표제란
@@ -3914,5 +3915,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 튜브 / 배관 목록
 🔎 Data portal	🔎 데이터 포털
 🗄 Parts database	🗄 부품 데이터베이스
-The project would be saved as {}. There is a project already, which would be replaced.	프로젝트가 {}(으)로 저장됩니다. 그곳에 이미 프로젝트가 있으며, 해당 프로젝트는 바뀝니다.
-{} exists already: give an output to write over it or to choose another file	{}이(가) 이미 있습니다: 덮어쓰거나 다른 파일을 선택하려면 output을 지정하십시오

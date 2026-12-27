@@ -1526,7 +1526,7 @@ fn save_as_asks_before_it_replaces_a_project_the_file_dialog_did_not_ask_about()
         }
         let before = all_files(&dir);
         let (mut app, ctx) = app();
-        app.session.prj.info.name = "New".into();
+        app.session.prj.test_edit().info.name = "New".into();
         // The dialog asked about nothing: there is no such file.
         let picked = dir.join(format!("plant.{ext}")).display().to_string();
         app.save_picked(&ctx, &picked, picked.clone());
@@ -1607,7 +1607,7 @@ fn save_as_onto_a_folder_another_program_has_open_is_refused() {
     let there = folder.join("plant.oecproj");
     ProjectFolderStore::create(&there, &openecraft_core::sample::demo_project()).unwrap();
     let (mut app, ctx) = app();
-    app.session.prj.info.name = "New".into();
+    app.session.prj.test_edit().info.name = "New".into();
     let moved = dir.join("plant.oecproj").display().to_string();
     let refused = |app: &mut App, picked: &str| {
         app.messages.clear();

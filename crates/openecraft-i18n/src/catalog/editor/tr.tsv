@@ -3253,6 +3253,7 @@ The project of the last session is now kept in the browser's file system.	Son ot
 The project server does not answer: changes are not saved on it until the connection is back	Proje sunucusu yanıt vermiyor: bağlantı geri gelene kadar değişiklikler orada kaydedilmez
 The project server has confirmed no save of this session yet	Proje sunucusu bu oturumun henüz hiçbir kaydını onaylamadı
 The project server {} could not open {}.	Proje sunucusu {} şunu açamadı: {}.
+The project would be saved as {}. There is a project already, which would be replaced.	Proje {} olarak kaydedilecek. Orada zaten bir proje var ve değiştirilecek.
 The project's list; a change here gives the kind a list of its own.	Projenin listesi; buradaki bir değişiklik türe kendi listesini verir.
 The project's own page templates as a file	Projenin kendi sayfa şablonları dosya olarak
 The project's own title blocks	Projenin kendi antetleri
@@ -4063,5 +4064,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Tüp / boru listesi
 🔎 Data portal	🔎 Veri portalı
 🗄 Parts database	🗄 Parça veritabanı
-The project would be saved as {}. There is a project already, which would be replaced.	Proje {} olarak kaydedilecek. Orada zaten bir proje var ve değiştirilecek.
-{} exists already: give an output to write over it or to choose another file	{} zaten var: üzerine yazmak veya başka bir dosya seçmek için output değerini verin

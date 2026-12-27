@@ -3133,6 +3133,7 @@ The project keeps its revision of this item: unpin it to take the source's	プ�
 The project server does not answer: changes are not saved on it until the connection is back	プロジェクトサーバーが応答しません：接続が戻るまで変更はサーバーに保存されません
 The project server has confirmed no save of this session yet	プロジェクトサーバーはこのセッションの保存をまだ確認していません
 The project server {} could not open {}.	プロジェクトサーバー {} は {} を開けませんでした。
+The project would be saved as {}. There is a project already, which would be replaced.	プロジェクトは {} として保存されます。そこには既にプロジェクトがあり、置き換えられます。
 The project's list; a change here gives the kind a list of its own.	プロジェクトのリストです。ここで変更すると、この種類に独自のリストができます。
 The project's own page templates as a file	プロジェクト独自のページテンプレート (ファイル)
 The project's own title blocks	プロジェクト独自の表題欄
@@ -3919,5 +3920,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
-The project would be saved as {}. There is a project already, which would be replaced.	プロジェクトは {} として保存されます。そこには既にプロジェクトがあり、置き換えられます。
-{} exists already: give an output to write over it or to choose another file	{} は既に存在します: 上書きするか別のファイルを選ぶには output を指定してください

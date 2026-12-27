@@ -3237,6 +3237,7 @@ The project of the last session is now kept in the browser's file system.	Projek
 The project server does not answer: changes are not saved on it until the connection is back	Projektservern svarar inte: ändringar sparas inte där förrän anslutningen är tillbaka
 The project server has confirmed no save of this session yet	Projektservern har ännu inte bekräftat någon sparning i den här sessionen
 The project server {} could not open {}.	Projektservern {} kunde inte öppna {}.
+The project would be saved as {}. There is a project already, which would be replaced.	Projektet skulle sparas som {}. Där finns redan ett projekt, som skulle ersättas.
 The project's list; a change here gives the kind a list of its own.	Projektets lista; en ändring här ger slaget en egen lista.
 The project's own page templates as a file	Projektets egna sidmallar som en fil
 The project's own title blocks	Projektets egna namnrutor
@@ -4045,5 +4046,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Rör- / slanglista
 🔎 Data portal	🔎 Dataportal
 🗄 Parts database	🗄 Artikeldatabas
-The project would be saved as {}. There is a project already, which would be replaced.	Projektet skulle sparas som {}. Där finns redan ett projekt, som skulle ersättas.
-{} exists already: give an output to write over it or to choose another file	{} finns redan: ange output för att skriva över den eller välja en annan fil

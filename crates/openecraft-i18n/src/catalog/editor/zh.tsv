@@ -3127,6 +3127,7 @@ The project keeps its revision of this item: unpin it to take the source's	项�
 The project server does not answer: changes are not saved on it until the connection is back	项目服务器无响应：在连接恢复之前，更改不会保存到服务器上
 The project server has confirmed no save of this session yet	项目服务器尚未确认本次会话的任何保存
 The project server {} could not open {}.	项目服务器 {} 无法打开 {}。
+The project would be saved as {}. There is a project already, which would be replaced.	项目将保存为 {}。那里已有一个项目，它将被替换。
 The project's list; a change here gives the kind a list of its own.	项目的列表；在此更改会为该类型建立自己的列表。
 The project's own page templates as a file	项目自己的页模板，作为文件
 The project's own title blocks	项目自己的标题栏
@@ -3912,5 +3913,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 管材 / 管道列表
 🔎 Data portal	🔎 数据门户
 🗄 Parts database	🗄 部件数据库
-The project would be saved as {}. There is a project already, which would be replaced.	项目将保存为 {}。那里已有一个项目，它将被替换。
-{} exists already: give an output to write over it or to choose another file	{} 已存在：请指定 output 以覆盖它或选择其他文件

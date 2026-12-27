@@ -4171,6 +4171,7 @@ The project server {} could not open {}.	Projektipalvelin {} ei voinut avata pro
 The project session has ended (it expired or the server restarted). The project is opened again with your sign-in; your changes are kept.	Projektin istunto on päättynyt (se vanheni tai palvelin käynnistyi uudelleen). Projekti avataan uudelleen kirjautumisellasi; muutoksesi säilyvät.
 The project session has ended: opening the project again…	Projektin istunto on päättynyt: projektia avataan uudelleen…
 The project was not saved.	Projektia ei tallennettu.
+The project would be saved as {}. There is a project already, which would be replaced.	Projekti tallennettaisiin nimellä {}. Siellä on jo projekti, joka korvattaisiin.
 The project's list; a change here gives the kind a list of its own.	Projektin luettelo; muutos tässä antaa lajille oman luettelon.
 The project's own page templates as a file	Projektin omat sivumallit tiedostona
 The project's own title blocks	Projektin omat nimiöt
@@ -5166,5 +5167,3 @@ x {} mm, z {} mm	x {} mm, z {} mm
 📊 Tubing / piping list	📊 Putki- / putkistoluettelo
 🔎 Data portal	🔎 Dataportaali
 🗄 Parts database	🗄 Osatietokanta
-The project would be saved as {}. There is a project already, which would be replaced.	Projekti tallennettaisiin nimellä {}. Siellä on jo projekti, joka korvattaisiin.
-{} exists already: give an output to write over it or to choose another file	{} on jo olemassa: anna output, jos haluat korvata sen tai valita toisen tiedoston

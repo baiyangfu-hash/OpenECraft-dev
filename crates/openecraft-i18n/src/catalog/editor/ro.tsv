@@ -3236,6 +3236,7 @@ The project of the last session is now kept in the browser's file system.	Proiec
 The project server does not answer: changes are not saved on it until the connection is back	Serverul de proiecte nu răspunde: modificările nu sunt salvate pe el până nu revine conexiunea
 The project server has confirmed no save of this session yet	Serverul de proiecte nu a confirmat încă nicio salvare a acestei sesiuni
 The project server {} could not open {}.	Serverul de proiecte {} nu a putut deschide {}.
+The project would be saved as {}. There is a project already, which would be replaced.	Proiectul ar fi salvat ca {}. Acolo există deja un proiect, care ar fi înlocuit.
 The project's list; a change here gives the kind a list of its own.	Lista proiectului; o modificare aici dă tipului o listă proprie.
 The project's own page templates as a file	Șabloanele de pagină proprii ale proiectului ca fișier
 The project's own title blocks	Cartușele proprii ale proiectului
@@ -4044,5 +4045,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Listă de tuburi / conducte
 🔎 Data portal	🔎 Portal de date
 🗄 Parts database	🗄 Bază de date de articole
-The project would be saved as {}. There is a project already, which would be replaced.	Proiectul ar fi salvat ca {}. Acolo există deja un proiect, care ar fi înlocuit.
-{} exists already: give an output to write over it or to choose another file	{} există deja: indicați output pentru a-l suprascrie sau a alege alt fișier
