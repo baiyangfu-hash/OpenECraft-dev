@@ -161,8 +161,8 @@ impl Engine {
             None => diff(&self.prj, working),
         };
         let beyond: Vec<Op> = beyond.into_iter().map(Op::Typed).collect();
-        // `diff` checked its ops against the engine's own project, so they fit; a value that is not equal to itself (a NaN)
-        // makes them stale: the step is refused and the ops that ran are taken back.
+        // `diff` checked its ops against the engine's own project, so they fit. Should they not, the step is refused and the
+        // ops that ran are taken back.
         let done = match held {
             Some(pages) => self.prj.apply_step_to(&beyond, working, pages),
             None => self.prj.apply_step(&beyond),
