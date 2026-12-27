@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 use super::super::App;
 use openecraft_core::sample::demo_project;
@@ -6,10 +7,6 @@ use serde_json::json;
 
 fn args(v: Value) -> Map<String, Value> {
     v.as_object().unwrap().clone()
-}
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
 }
 
 /// Calls the tool `name` of the editor's assistant on `session`; whether it changed the project as the host tells.
@@ -735,4 +732,41 @@ fn a_program_ends_without_a_result_when_another_project_takes_the_place_of_its_o
     let result = finish(&mut app, &ctx, &answer);
     assert_eq!((result["isError"].clone(), result["structuredContent"]["code"].clone()), (json!(true), json!("cancelled")), "{result}");
     assert!(!app.assistant.programs.is_running() && !app.session.prj.strips.contains_key("-X9"));
+}
+
+/// What stays with a person (`openecraft_core::signoff`) by the assistant and the agents at the endpoint of the editor.
+#[test]
+fn an_agent_in_the_editor_completes_no_sign_off() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut session = Session::new(demo_project(), None);
+    session.history.program = openecraft_core::history::Program { name: "AI assistant (test)".into(), person: String::new(), today: Some(|| "2026-12-26".into()) };
+    let before = project(&session);
+    let accept = json!({ "fingerprint": "safety.3f9a1c:3f9a1c2b:7", "user": "Anna" });
+    for (name, a) in [
+        ("accept_message", accept.clone()),
+        ("batch", json!({ "steps": [{ "command": "accept_message", "args": accept }] })),
+        ("run_code", json!({ "code": format!("oec.accept_message({accept})") })),
+        ("inspection_report", json!({ "header": { "signed_by": "Anna" } })),
+        ("set_agent_check_policy", json!({ "policy": "none" })),
+    ] {
+        let (result, _) = call(&mut session, &plugins, name, a);
+        assert!(result.is_err(), "{name}");
+        assert_eq!(project(&session), before, "{name}");
+    }
+    // An edit that is no command, as the end of a program that ran beside the window.
+    let mut work = Tools(&mut session, false, None);
+    let signed = work.change("run_code", &mut |prj| {
+        prj.inspection.header.signed_by = "Anna".into();
+        Ok(Value::Null)
+    });
+    assert!(signed.is_err());
+    work.change("run_code", &mut |prj| {
+        prj.check_settings.set_enabled("safety", false);
+        Ok(Value::Null)
+    })
+    .unwrap();
+    let c = session.prj.check_settings.agent_changes.iter().find(|c| c.setting == "check").cloned().unwrap();
+    assert_eq!((c.by.as_str(), c.date.as_str()), ("AI assistant (test)", "2026-12-26"));
+    session.undo();
+    assert_eq!(project(&session), before, "one step with its record");
 }

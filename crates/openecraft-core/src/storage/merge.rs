@@ -222,6 +222,9 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8], taken: &B
     if path.replace('\\', "/").ends_with("data/layout.json") {
         one_rule_per_route(base.iter_mut().chain([&mut ours, &mut theirs]).collect());
     }
+    if path.replace('\\', "/").ends_with("data/report_blocks.json") {
+        base.iter_mut().chain([&mut ours, &mut theirs]).for_each(name_block_ids);
+    }
     let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
     // The order of a list, also that of a kind of the library (`library/general/part.order.json`).
     let index = name.ends_with(&format!(".{}", super::INDEX_EXT));
@@ -395,6 +398,25 @@ fn one_rule_per_route(mut sides: Vec<&mut Node>) {
                     *value = Node::Value((*id).into());
                 }
             }
+        }
+    }
+}
+
+/// The report blocks `side` of an older file with the IDs opening it gives them
+/// ([`crate::model::Project::settle_report_blocks`]), so that the blocks of all sides merge one by one.
+fn name_block_ids(side: &mut Node) {
+    let Node::List(blocks) = side else { return };
+    let mut taken: BTreeSet<u64> = blocks.iter().map(|b| number(b, "id")).collect();
+    for block in blocks.iter_mut().filter(|b| number(b, "id") == 0) {
+        let name = match field_named(block, "name") {
+            Some(Node::Value(Value::String(name))) => name.clone(),
+            _ => String::new(),
+        };
+        let id = crate::model::report_blocks::id_by_name(&name, |id| taken.contains(&id));
+        taken.insert(id);
+        if let Node::Map(fields) = block {
+            fields.retain(|(key, _)| key != "id");
+            fields.insert(0, ("id".into(), Node::Value(id.into())));
         }
     }
 }

@@ -113,7 +113,7 @@ pub static TABS: &[Tab] = &[
             g(
                 "connections",
                 tr_const!("Connections"),
-                &[L(C::WireTool), S(C::JunctionTool), S(C::CornerTool), S(C::CrossingTool), S(C::BridgeTool), S(C::ConnDefTool), S(C::CableDefTool), S(C::InterruptionPoint), S(C::PotentialPoint)],
+                &[L(C::WireTool), S(C::JunctionTool), S(C::CornerTool), S(C::CrossingTool), S(C::BridgeTool), S(C::BreakPointTool), S(C::ConnDefTool), S(C::CableDefTool), S(C::InterruptionPoint), S(C::PotentialPoint)],
             ),
             g("structure", tr_const!("Structure"), &[L(C::StructureBoxTool), S(C::RegionTool)]),
             g("macros", tr_const!("Macros"), &[L(C::InsertMacro), S(C::SaveSelectionAsMacro), S(C::SavePageAsMacro)]),
@@ -157,7 +157,7 @@ pub static TABS: &[Tab] = &[
             g("zoom", tr_const!("Zoom"), &[L(C::FitPage), S(C::ZoomActual), S(C::ZoomIn), S(C::ZoomOut)]),
             g("pages", tr_const!("Pages"), &[S(C::PreviousPage), S(C::NextPage), S(C::NextPageTab), S(C::ClosePageTab)]),
             g("second_page", tr_const!("Second page"), &[S(C::SecondPageRight), S(C::SecondPageBelow), S(C::SecondPageInWindow), S(C::FreezePage)]),
-            g("show", tr_const!("Show"), &[S(C::Grid), S(C::GridSize), S(C::ConnectionPoints), S(C::RevisionMarks), S(C::MacroBoxes), S(C::WireColours), S(C::HighlightDevice)]),
+            g("show", tr_const!("Show"), &[S(C::Grid), S(C::GridSize), S(C::ConnectionPoints), S(C::RevisionMarks), S(C::MacroBoxes), S(C::WireColours), S(C::HighlightDevice), S(C::TrackNet), S(C::TrackSignal), S(C::TrackPotential)]),
             g("panes", tr_const!("Panes"), &[L(C::Panes), S(C::NextPane), S(C::PreviousPane), S(C::NextOpenPane), S(C::PreviousOpenPane), S(C::NextTab), S(C::PreviousTab), S(C::HidePane), S(C::DockPane), S(C::ResetLayout)]),
             g("windows", tr_const!("Windows"), &[S(C::PaneInWindow), S(C::View3dInWindow), S(C::PageInWindow), S(C::PageToMainWindow), S(C::MainWorkingWindow), S(C::OpenInNewWindow), S(C::NewInNewWindow), S(C::PageBeside3d), S(C::CrossSelect), S(C::GatherWindows), S(C::FullScreen)]),
             g(
