@@ -216,7 +216,7 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   de copie : la vue 3D et toutes les autres pages de l'armoire montrent aussitôt la
   modification. Un clic sélectionne aussi l'élément dans l'implantation d'armoire, où s'affichent ses
   propriétés ; un double-clic l'y ouvre. Une page validée reste telle quelle. Commandes :
-  `move_panel_items`, `remove_panel_items`.
+  `move_panel_items`, `delete_panel_items`.
 - Une page d'implantation peut montrer une seule face (`set_page --mounting_face door`,
   `all` pour toutes les faces) : seulement la partie de la face qu'occupent ses
   appareils, avec 40 mm autour, tracée en tirets à la plus grande échelle qui tient, et

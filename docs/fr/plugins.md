@@ -1438,8 +1438,7 @@ autour de leur centre et échange largeur et hauteur, comme l'action Pivoter de 
 
 `move_panel_items(ids, dx, dy)` déplace des éléments sur leur face avec tout ce qui est
 monté dessus et renvoie chaque élément déplacé ; un appareil déplacé sans son rail
-s'enclenche sur le rail où il arrive. `remove_panel_items(ids)` retire des éléments de
-l'armoire et renvoie les appareils à placer de nouveau (`devices_to_place`).
+s'enclenche sur le rail où il arrive.
 
 Les paramètres booléens facultatifs proposent dans l'éditeur Utiliser la valeur par défaut
 du plugin, Activé et Désactivé. Le premier omet l'argument, de sorte que les plugins

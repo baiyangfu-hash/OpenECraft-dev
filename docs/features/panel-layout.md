@@ -194,7 +194,7 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   delete it. The page keeps no copy: the 3D view and every other page of the enclosure
   show the change at once. A click selects the item in the panel layout too, so its
   properties show there; a double-click opens it in the panel layout. A released page
-  stays as it is. Commands: `move_panel_items`, `remove_panel_items`.
+  stays as it is. Commands: `move_panel_items`, `delete_panel_items`.
 - A mounting layout page can show one face alone (`set_page --mounting_face door`,
   `all` for every face again): only the part of the face its devices take, with 40 mm
   around them, drawn dashed and at the larger scale that fits, and under each device

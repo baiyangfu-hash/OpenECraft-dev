@@ -213,7 +213,7 @@ los muestran.
   vista 3D y las demás páginas del armario muestran el cambio al instante. Un clic
   selecciona el elemento también en el diseño del armario, donde se ven sus
   propiedades; un doble clic lo abre allí. Una página liberada queda como está. Comandos:
-  `move_panel_items`, `remove_panel_items`.
+  `move_panel_items`, `delete_panel_items`.
 - Una página de distribución de montaje puede mostrar una sola cara
   (`set_page --mounting_face door`, `all` para todas de nuevo): solo la parte de la cara
   que ocupan sus aparatos, con 40 mm alrededor, en trazos y a la mayor escala que cabe,

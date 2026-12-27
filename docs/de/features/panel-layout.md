@@ -217,7 +217,7 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Kopie: Die 3D-Ansicht und jede andere Seite des Gehäuses zeigen die Änderung sofort. Ein
   Klick wählt das Element auch im Schaltschrankaufbau, so dass dort seine Eigenschaften
   stehen; ein Doppelklick öffnet es dort. Eine freigegebene Seite bleibt, wie sie ist.
-  Befehle: `move_panel_items`, `remove_panel_items`.
+  Befehle: `move_panel_items`, `delete_panel_items`.
 - Eine Aufbauplanseite kann eine Fläche allein zeigen (`set_page --mounting_face door`,
   `all` wieder alle Flächen): nur den Teil der Fläche, den ihre Betriebsmittel
   einnehmen, mit 40 mm Rand, gestrichelt und im größeren Maßstab, der passt, und unter

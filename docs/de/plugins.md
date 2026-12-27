@@ -1438,8 +1438,6 @@ Mittelpunkte und tauscht Breite und Höhe, passend zur Aktion Drehen des Editors
 `move_panel_items(ids, dx, dy)` verschiebt Elemente auf ihrer Fläche mit allem, was auf
 ihnen montiert ist, und antwortet mit jedem verschobenen Element; ein ohne seine Schiene
 verschobenes Gerät rastet auf der Schiene ein, auf der es zu liegen kommt.
-`remove_panel_items(ids)` nimmt Elemente aus dem Gehäuse und antwortet mit den Geräten, die
-wieder zu platzieren sind (`devices_to_place`).
 
 Optionale boolesche Parameter im Editor bieten Plugin-Standard verwenden, Aktiviert und
 Deaktiviert an. Das erste lässt das Argument aus, sodass externe Plugins ihre

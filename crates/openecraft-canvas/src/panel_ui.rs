@@ -185,8 +185,8 @@ fn profile_end_hit(item: &PanelItem, q: P, tolerance: f32) -> Option<ProfileEnd>
 }
 
 /// The routes laid by hand go along with the items dragged ([`manual::go_along`]).
-fn go_along(prj: &mut CopyOnWrite<'_>, an: &Analysis, drag: &MoveDrag) {
-    if let Some(before) = drag.before.as_ref().filter(|b| b.moved(prj)) {
+pub(crate) fn go_along(prj: &mut CopyOnWrite<'_>, an: &Analysis, before: Option<&manual::Before>) {
+    if let Some(before) = before.filter(|b| b.moved(prj)) {
         manual::go_along(prj.write(), &an.routing, before);
     }
 }
@@ -5420,7 +5420,7 @@ impl PanelUi {
         if let Err(msg) = drag.finish(&mut project.layout.enclosures[ei], &project.parts) {
             self.status = msg;
         }
-        go_along(prj, an, drag);
+        go_along(prj, an, drag.before.as_ref());
     }
 
     fn rotate_while_moving(&mut self, ui: &egui::Ui, prj: &mut CopyOnWrite<'_>, ei: usize, pointer: Option<P>) {
