@@ -255,3 +255,21 @@ fn a_change_after_the_symbols_of_a_part_keeps_them() {
     app.end_symbol_trial();
     assert!(app.session.prj.symbol(&key).is_some());
 }
+
+/// Roadmap 4.5: the maker's macro of a part is placed as a window, with the part and its accessories.
+#[test]
+fn a_part_with_a_macro_is_placed_as_its_window() {
+    let (mut app, ctx, _) = card_app();
+    let number = "Card";
+    let m = window_macro(&app.session);
+    let symbols = m.clip.symbols.len();
+    let mut prj = app.session.prj.clone();
+    part_macros::set(prj.parts.iter_mut().find(|p| p.number == number).unwrap(), Some(m)).unwrap();
+    app.replace_project(prj, None);
+    app.arm_part(&ctx, number, None);
+    assert!(matches!(app.editor.tool, Tool::Insert));
+    let clip = app.editor.insert.as_ref().unwrap();
+    assert_eq!(clip.symbols.len(), symbols);
+    assert!(clip.parts.iter().any(|p| p.number == number) && clip.devices.values().any(|d| d.parts.iter().any(|r| r.number == number)));
+    assert!(app.editor.insert_macro.is_some());
+}

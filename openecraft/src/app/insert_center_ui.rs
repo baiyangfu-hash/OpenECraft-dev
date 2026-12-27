@@ -1,5 +1,7 @@
 use super::*;
 use crate::insert_center::Entry;
+use openecraft_core::macros::Macro;
+use openecraft_core::part_macros;
 use std::collections::BTreeMap;
 pub(crate) use openecraft_panes::app::insert_center_ui::*;
 
@@ -39,33 +41,8 @@ impl App {
             }
             Entry::Macro(n) => {
                 let Some(m) = self.macro_lib.get(n).cloned() else { return };
-                let values = Default::default();
-                let page = self.session.page;
-                match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), BTreeMap::clone(&values))) {
-                    Err(e) => {
-                        self.notify_warning(ctx, e);
-                        return;
-                    }
-                    // The dialog asks, then inserts the macro like the macro list does.
-                    Ok(Done::Missing(missing)) => self.ask_macro_properties(m, missing),
-                    Ok(Done::Page(at)) => self.goto_page(at, 0),
-                    Ok(_) if self.place_on_mounting(ctx, &m, &values) => {}
-                    Ok(_) => {
-                        let m = match self.session.prj.pages.get(page) {
-                            Some(page) => m.for_page(page),
-                            None => m,
-                        };
-                        let placed = match m.placed(&self.session.prj, &values) {
-                            Ok(placed) => placed,
-                            Err(e) => {
-                                self.notify_warning(ctx, e);
-                                return;
-                            }
-                        };
-                        self.set_tool(Tool::Insert);
-                        self.editor.insert = Some(placed.clip);
-                        self.editor.insert_macro = Some((m, values));
-                    }
+                if !self.arm_macro(ctx, m, None) {
+                    return;
                 }
             }
             Entry::Part(n) => {
@@ -92,7 +69,49 @@ impl App {
         self.insert_center.used(&e);
     }
 
+    /// Puts a macro into the project or gets its window ready to be placed, that of a part with what comes
+    /// with it; `false` when it cannot be.
+    fn arm_macro(&mut self, ctx: &egui::Context, m: Macro, part: Option<&str>) -> bool {
+        let values = Default::default();
+        let page = self.session.page;
+        match insert_center_step(&mut self.session, Step::Macro(page, m.clone(), BTreeMap::clone(&values))) {
+            Err(e) => {
+                self.notify_warning(ctx, e);
+                return false;
+            }
+            // The dialog asks, then inserts the macro like the macro list does.
+            Ok(Done::Missing(missing)) => self.ask_macro_properties(m, missing),
+            Ok(Done::Page(at)) => self.goto_page(at, 0),
+            Ok(_) if self.place_on_mounting(ctx, &m, &values) => {}
+            Ok(_) => {
+                let m = match self.session.prj.pages.get(page) {
+                    Some(page) => m.for_page(page),
+                    None => m,
+                };
+                let placed = match m.placed(&self.session.prj, &values) {
+                    Ok(placed) => placed,
+                    Err(e) => {
+                        self.notify_warning(ctx, e);
+                        return false;
+                    }
+                };
+                self.set_tool(Tool::Insert);
+                self.editor.insert = Some(match part {
+                    Some(number) => part_macros::with_required(&self.session.prj, &self.parts_db, number, placed.clip),
+                    None => placed.clip,
+                });
+                self.editor.insert_macro = Some((m, values));
+            }
+        }
+        true
+    }
+
     pub(super) fn arm_part(&mut self, ctx: &egui::Context, number: &str, key: Option<&str>) {
+        let own = parts::find_part(&self.session.prj, Some(&self.parts_db), number).filter(|_| key.is_none()).and_then(|p| part_macros::schematic(&p));
+        if let Some(m) = own {
+            self.arm_macro(ctx, m, Some(number));
+            return;
+        }
         let Some(p) = parts::lookup(&self.session.prj, Some(&self.parts_db), number).cloned() else { return };
         let window = p.eplan_variants.iter().find(|v| key.is_some() && v["symbol"]["key"].as_str() == key).and_then(|v| openecraft_core::macros::eplan_window_of(v.as_ref()));
         if let Some((variant, m)) = window {

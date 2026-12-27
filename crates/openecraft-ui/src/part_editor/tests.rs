@@ -326,3 +326,17 @@ fn a_typed_currency_adds_a_price() {
     assert_eq!(part.prices.get("USD"), Some(&openecraft_parts::ListPrice { price: 0.0, price_unit: 10 }));
     assert_eq!(part.price_in("USD"), None, "not priced until a price is typed");
 }
+
+#[test]
+fn a_macro_file_with_one_window_macro_becomes_the_macro_of_the_part() {
+    let mut part = Part { number: "P.1".into(), ..Default::default() };
+    let one = br#"{"macros":[{"name":"Drive","kind":"Window","clip":{"parts":[{"number":"P.1","native_macro":{"name":"old"}}]}}]}"#;
+    let msg = with_lang(Lang::En, || apply_model(&mut part, ModelKind::Macro, "drive.json", one)).unwrap();
+    assert_eq!(msg, "drive.json: macro Drive assigned to P.1");
+    let m = part.native_macro.clone().unwrap();
+    assert_eq!(m["clip"]["parts"], serde_json::json!([{ "number": "P.1" }]));
+    for bad in [&br#"{"macros":[]}"#[..], br#"{"name":"Page","kind":"Page","clip":{}}"#, br#"{"number":"P.1"}"#, b"[]", b"no json"] {
+        assert!(apply_model(&mut part, ModelKind::Macro, "bad.json", bad).is_err());
+    }
+    assert_eq!(part.native_macro, Some(m));
+}
