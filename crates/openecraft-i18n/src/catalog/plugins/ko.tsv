@@ -257,7 +257,6 @@ Cut lengths of cables rounded up to this step in mm	이 단위(mm)로 올림한 
 Cut lengths of tubes rounded up to this step in mm	이 단위(mm)로 올림한 튜브 절단 길이
 Cut lengths of wires rounded up to this step in mm	이 단위(mm)로 올림한 전선 절단 길이
 Cut lengths rounded up to this step in metres	이 단위(m)로 올림한 절단 길이
-Cut threads on the machine	기계에서 나사 가공
 Cutting allowance per tube end in mm	튜브 끝당 절단 여유(mm)
 Cycle time in ms (default: 10)	사이클 타임(ms, 기본값: 10)
 Date (YYYY-MM-DD)	날짜(YYYY-MM-DD)
@@ -319,6 +318,7 @@ Diameter of the rod, mm (default 16)	피뢰침 직경, mm (기본값 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	줄기의 방향: left, right, up 또는 down (기본: 해당 지점의 연결선에 따라)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	시선 방향(도), 평면도에서 시계 방향: 0은 x축 방향을 봅니다
 Distance between power and signal or fluid in mm	전력과 신호 또는 유체 간의 거리(mm)
+Distance downwards in mm	아래로의 거리(mm)
 Distance from devices, rails and busbars in mm	장치, 레일 및 부스바와의 거리(mm)
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	평지붕 또는 지상형의 열 간격 (mm) (0: 겨울에 그늘 없음)
 Distance from the face in mm (rails: standoff height)	면으로부터의 거리(mm, 레일: 스탠드오프 높이)
@@ -329,6 +329,7 @@ Distance of devices to cable ducts	장치와 케이블 덕트 간 거리
 Distance of devices to the plate edge	장치와 플레이트 가장자리 간 거리
 Distance of the border from the paper edge in mm	용지 가장자리에서 테두리까지의 거리(mm)
 Distance of the points of the calculation in mm; 0: by the size of the room	계산 점의 간격(mm); 0: 방의 크기에 따름
+Distance to the right in mm	오른쪽으로의 거리(mm)
 Distribute vertically (default horizontally)	세로로 분포(기본값 가로)
 Distributes symbols, texts and graphics evenly between the first and the last one	심볼, 텍스트 및 그래픽을 첫 번째와 마지막 항목 사이에 균등하게 분포합니다
 Diversity factor of the loads (0: IEC 61439-1, table 101)	부하의 부등률(0: IEC 61439-1, 표 101)
@@ -595,8 +596,6 @@ Label shown with the value	값과 함께 표시되는 레이블
 Landscape (true) or portrait (false)	가로(true) 또는 세로(false)
 Language of the project texts and reports (a project language, default the source language)	프로젝트 텍스트 및 보고서의 언어(프로젝트 언어, 기본값은 원본 언어)
 Language the project texts are written in, e.g. en	프로젝트 텍스트가 작성된 언어(예: en)
-Larger round holes are milled, mm	이보다 큰 원형 구멍은 밀링 가공(mm)
-Largest difference between hole and tool, mm	구멍과 공구 간 최대 차이(mm)
 Latitude in degrees, north positive; give it with the longitude	위도(도), 북쪽이 양수. 경도와 함께 지정하세요
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	파일 없는 한 해의 위도(도), 북쪽이 양수; 없으면: 부지의 값 (경도와 함께)
 Layer name	레이어 이름
@@ -844,11 +843,9 @@ No connection class {}	연결 클래스 {} 없음
 No connection point {} on this page	이 페이지에 연결 지점 {}이(가) 없습니다
 No connection symbol with id {}	id {}인 연결 기호가 없습니다
 No control point {}	경유점 {} 없음
-No copper bar {}	동바 {}이(가) 없습니다
 No device description {}	장치 설명 {} 없음
 No device group {}	장치 그룹 {} 없음
 No earth electrode {} in building {}	건물 {1}에 접지극 {0}이(가) 없습니다
-No enclosure named {}	이름이 {}인 외함 없음
 No entry for {} and {}	{}과(와) {}에 대한 항목이 없습니다
 No freestanding PV array {}	지상형 태양광 어레이 {}이(가) 없습니다
 No hose {}	호스 {} 없음
@@ -957,7 +954,6 @@ Only wires with this state: open, wired, changed or problem	이 상태의 전선
 Opaque background in the paper colour	용지 색상의 불투명 배경
 Openings: auto (punch of the size, else contour) or contour	개구부: auto(크기에 맞는 펀치, 없으면 윤곽) 또는 contour
 Operating pressure in bar (0 = hose ratings are not checked)	작동 압력(bar, 0 = 호스 정격을 검사하지 않음)
-Operations	작업
 Option name	옵션 이름
 Option name, e.g. STARTER	옵션 이름(예: STARTER)
 Option {} needs the form name=value	옵션 {}에는 name=value 형식이 필요합니다
@@ -1286,7 +1282,6 @@ Short circuit, load, EMC and safety calculations, rule sets and project verifica
 Short-circuit currents, breaking capacities, disconnection times, short-circuit withstand of the cables and selectivity of the protective devices	단락 전류, 차단 용량, 차단 시간, 케이블의 단락 내량 및 보호 장치의 선택 차단
 Short-circuit power of the network upstream of the transformer in MVA (0: infinite)	변압기 상위 계통의 단락 용량(MVA, 0: 무한대)
 Short-circuit voltage of the transformer in %	변압기의 단락 전압(%)
-Shortest path between the hits of a tool	공구 타격 간 최단 경로
 Shortest rail, duct or busbar	가장 짧은 레일, 덕트 또는 부스바
 Shortest straight length next to a bend	굽힘 옆의 최소 직선 길이
 Show as \"Name: value\"	\"이름: 값\"으로 표시
@@ -1527,7 +1522,6 @@ The wire has no length	연결의 길이가 없습니다
 The wire that jumps: vertical or horizontal	점프하는 전선: vertical 또는 horizontal
 The wrap width must not be negative	줄 바꿈 너비는 음수일 수 없습니다
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	장착 플레이트의 열 시뮬레이션: 공기 온도, 핫스팟, 열원 및 각 장치의 온도
-Thickest sheet or bar, mm	최대 판금 또는 바 두께(mm)
 Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	외벽의 두께(mm), 0~2000 (기본값 300): 창문의 개구부도 그만큼 깊습니다
 This format needs an output file (path)	이 형식에는 출력 파일(path)이 필요합니다
 Tilt of the modules on a flat roof or of freestanding tables in degrees	평지붕 모듈 또는 지상형 가대의 기울기 (도)

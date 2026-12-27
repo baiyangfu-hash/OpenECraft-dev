@@ -236,6 +236,7 @@ Buzzer	Summer
 Buzzer BZ (JIS)	Summer BZ (JIS)
 By cross-section (thickest first)	Efter tvärsnitt (grövsta först)
 By device	Efter apparat
+By device tag	Efter apparatbeteckning
 By position (top left first)	Efter position (överst till vänster först)
 By wire number	Efter ledningsnummer
 CH (Switzerland)	CH (Schweiz)
@@ -353,6 +354,7 @@ Colour of highlighted objects	Färg på framhävda objekt
 Colour of new objects being placed	Färg på nya objekt som placeras
 Colour of selected objects	Färg på markerade objekt
 Column Segment is missing	Kolumnen Segment saknas
+Column by column	Kolumn för kolumn
 Column of the main function	Kolumn för huvudfunktionen
 Column {} cannot be changed	Kolumnen {} kan inte ändras
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Kolumner i ordning, åtskilda med ;, efter namn eller egenskapsnyckel, var och en med egen rubrik efter = (standard: alla kolumner)
@@ -599,12 +601,14 @@ Door leaf {} (front view)	Dörrblad {} (frontvy)
 Double socket outlet with PE	Dubbelt vägguttag med skyddsjord
 Downstream	Efter
 Downward shift of the connection point designations	Förskjutning av anslutningspunktsbeteckningarna nedåt
+Downwards	Nedåt
 Drag chain	Släpkedja
 Drawing number	Ritningsnummer
 Drawn	Ritad
 Drill	Borr
 Drilling	Borrning
 Drilling and milling centre	Borr- och fräscenter
+Drilling data	Borrdata
 Drive type	Drivtyp
 Driven by	Drivs av
 Driven machine	Driven maskin
@@ -668,7 +672,6 @@ Enclosures and panel items bound to the device of their tag	Kapslingar och layou
 Encoder	Pulsgivare
 End bracket	Ändstopp
 End customer	Slutkund
-End mill	Pinnfräs
 End of a suite, free-standing	Ände av en skåprad, fristående
 End of a suite, wall mounted	Ände av en skåprad, väggmonterad
 End plate	Gavelplatta
@@ -1818,7 +1821,6 @@ Rated speed	Märkvarvtal
 Rated torque	Märkmoment
 Reached	Uppnådd
 Reception	Reception
-Rectangular punch	Rektangulär stans
 Rectifier	Likriktare
 Rectifier / inverter AC/DC, bidirectional	Likriktare / växelriktare AC/DC, dubbelriktad
 Redline	Redline
@@ -1930,10 +1932,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Rum och armaturer för DIALux och Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Rum och armaturer för DIALux och Relux (STF)
 Rooms without a level	Rum utan nivå
-Round punch	Rund stans
 Route {}	Dragning {}
 Route {} has no control point {}	Dragningen {} har ingen stödpunkt {}
 Routing list (3D)	Dragningslista (3D)
+Row by row	Rad för rad
 Row {} not found	Raden {} hittades inte
 Row {}: no job	Rad {}: ingen order
 Row {}: unknown status {}	Rad {}: okänd status {}
@@ -2227,7 +2229,6 @@ Tabloid landscape	Tabloid liggande
 Tachometer	Varvtalsmätare
 Tank	Tank
 Tanks	Tankar
-Tap	Gängtapp
 Tapped hole	Gängat hål
 Task area {}	Synuppgiftsområde {}
 Task areas	Synuppgiftsområden
@@ -2496,6 +2497,8 @@ Timer relay coil, on-delay	Tidreläspole, tillslagsfördröjd
 Title block {} comes from standard {}, further down the list than {}	Namnrutan {} kommer från standarden {}, längre ner i listan än {}
 Title blocks and report forms	Namnrutor och rapportformulär
 To order	Att beställa
+To the left	Åt vänster
+To the right	Åt höger
 Tonne	Ton
 Total length (m)	Total längd (m)
 Total length (mm)	Total längd (mm)
@@ -2589,6 +2592,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Okänd zoom {}: keep, page ell
 Unused connection points	Oanvända anslutningspunkter
 Upper limit of the setting range	Inställningsområdets övre gräns
 Upstream	Före
+Upwards	Uppåt
 User defined	Användardefinierad
 User symbols	Användarsymboler
 Utilisation (%)	Utnyttjande (%)
@@ -3037,6 +3041,7 @@ yellow	gul
 {}: mounting planes {} and {} run into each other	{}: monteringsplanen {} och {} går in i varandra
 {}: mounting problem {}: {}	{}: monteringsproblem {}: {}
 {}: no consumption data for {}	{}: inga förbrukningsdata för {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: inga borrdata, hål eller urtag på {} är antagna: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: ingen bygelartikel för bygel {} (tekniska data Jumper för plintartikeln)
 {}: no light	{}: inget ljus
 {}: no part assigned	{}: ingen artikel tilldelad

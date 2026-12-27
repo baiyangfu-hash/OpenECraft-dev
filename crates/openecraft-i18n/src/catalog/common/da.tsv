@@ -166,6 +166,7 @@ Currency	Valuta
 Current	Strøm
 Current (A)	Strøm (A)
 Custom	Brugerdefineret
+Cut threads on the machine	Skær gevind på maskinen
 Cutout	Udskæring
 Cutouts	Udskæringer
 DCavg (%)	DCavg (%)
@@ -222,6 +223,7 @@ Downloading {}…	Downloader {}…
 Drag to turn the model	Træk for at dreje modellen
 Drawing	Tegning
 Drawings	Tegninger
+Drill	Bor
 Drive	Drev
 Drives	Drev
 EMC clearance	EMC-afstand
@@ -238,6 +240,7 @@ Emergency stop	Nødstop
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Tom: standardværdien. Angiv andre værdier, hvor udgaven af standarden, som installationen kontrolleres efter, afviger.
 Enclosure	Kapsling
 Enclosures	Kapslinger
+End mill	Endefræser
 Engineering	Engineering
 Enterprise integration	Virksomhedsintegration
 Entire project	Hele projektet
@@ -365,6 +368,8 @@ Kind	Type
 Label	Etiket
 Language	Sprog
 Languages	Sprog
+Larger round holes are milled, mm	Større runde huller fræses, mm
+Largest difference between hole and tool, mm	Største forskel mellem hul og værktøj, mm
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Største tilladte blændingsvurdering (UGR), 10 til 40; 0: den for anvendelsen
 Largest illuminance	Største belysningsstyrke
 Last change	Seneste ændring
@@ -481,8 +486,10 @@ No circuit {}	Ingen kreds {}
 No circuits found	Ingen kredse fundet
 No connection point {}	Intet tilslutningspunkt {}
 No connection {}	Ingen forbindelse {}
+No copper bar {}	Ingen kobberskinne {}
 No core {} on cable {}	Ingen leder {} i kabel {}
 No device {}	Ingen enhed {}
+No enclosure named {}	Ingen kapsling med navnet {}
 No enclosure {}	Ingen kapsling {}
 No escape route {}	Ingen flugtvej {}
 No fixing {}	Ingen fastgørelse {}
@@ -574,6 +581,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Åbning
 Operating pressure	Driftstryk
 Option	Indstilling
+Operations	Operationer
 Option {}: {} is not one of its choices	Indstillingen {}: {} er ikke en af dens valgmuligheder
 Order number	Bestillingsnummer
 Orientation	Retning
@@ -720,6 +728,7 @@ Rear wall	Bagvæg
 Reason for the test	Årsag til afprøvningen
 Rectangle	Rektangel
 Rectangular	Rektangulær
+Rectangular punch	Rektangulært stempel
 Redo	Annuller fortryd
 Reference drawings	Referencetegninger
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Referencer (J1) eller referencepræfikser (J) for de komponenter, hvis ben bliver tilslutningspunkter, adskilt af kommaer (standard: stikkene)
@@ -776,6 +785,7 @@ Room for so many rows; more of them are counted below the table	Plads til så ma
 Rooms	Rum
 Rotation	Rotation
 Round	Rund
+Round punch	Rundt stempel
 Route	Før
 Routing	Føring
 Routing rules	Føringsregler
@@ -814,6 +824,7 @@ Shape	Form
 Sheets	Ark
 Short-circuit current	Kortslutningsstrøm
 Short-circuit voltage	Kortslutningsspænding
+Shortest path between the hits of a tool	Korteste vej mellem et værktøjs slag
 Show history	Vis historik
 Show the logos of the catalogs	Vis katalogernes logoer
 Show the page that was open last in the reopened project	Vis den side, der sidst var åben, i det genåbnede projekt
@@ -878,6 +889,7 @@ T-junction	T-stykke
 Table of contents	Indholdsfortegnelse
 Tables	Tabeller
 Tag	Betegnelse
+Tap	Gevindtap
 Target	Mål
 Task area	Synsopgaveområde
 Technical data	Tekniske data
@@ -930,6 +942,7 @@ The sign-in was cancelled	Login blev annulleret
 The template has no parameter {}	Skabelonen har ingen parameter {}
 There is a connection symbol at this point already	Der er allerede et forbindelsessymbol i dette punkt
 Thermal	Termik
+Thickest sheet or bar, mm	Tykkeste plade eller skinne, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Denne side sætter ingen cookies, bruger ingen sporing og indlæser intet fra andre servere.
 Time	Tid
 Title	Titel
@@ -1066,6 +1079,7 @@ yes	ja
 {} does not stand on the floor: choose a part marked for floor mounting	{} står ikke på gulvet: vælg en artikel, der er markeret til gulvmontage
 {} exists already	{} findes allerede
 {} exists already: pass overwrite to replace it	{} findes allerede: angiv overwrite for at erstatte den
+{} has nothing to manufacture	{} har intet at producere
 {} is missing at this revision	{} mangler i denne revision
 {} is not a PNG or JPEG image	{} er ikke et PNG- eller JPEG-billede
 {} is not a number	{} er ikke et tal

@@ -235,6 +235,7 @@ Buzzer	Зумер
 Buzzer BZ (JIS)	Зумер BZ (JIS)
 By cross-section (thickest first)	За перерізом (спочатку найтовщі)
 By device	За пристроєм
+By device tag	За позначенням пристрою
 By position (top left first)	За положенням (спочатку зліва вгорі)
 By wire number	За номером проводу
 CH (Switzerland)	CH (Швейцарія)
@@ -352,6 +353,7 @@ Colour of highlighted objects	Колір виділених об'єктів
 Colour of new objects being placed	Колір нових об'єктів під час розміщення
 Colour of selected objects	Колір вибраних об'єктів
 Column Segment is missing	Відсутній стовпець Segment
+Column by column	Стовпець за стовпцем
 Column of the main function	Стовпець головної функції
 Column {} cannot be changed	Стовпець {} не можна змінити
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Стовпці за порядком, через ;, за назвою або ключем властивості, кожен зі своїм заголовком після = (типово: усі стовпці)
@@ -598,12 +600,14 @@ Door leaf {} (front view)	Стулка дверей {} (фронтальний �
 Double socket outlet with PE	Подвійна розетка із заземлювальним контактом
 Downstream	Нижче за схемою
 Downward shift of the connection point designations	Зсув позначень точок підключення вниз
+Downwards	Вниз
 Drag chain	Кабельний ланцюг
 Drawing number	Номер креслення
 Drawn	Креслення
 Drill	Свердло
 Drilling	Свердління
 Drilling and milling centre	Свердлильно-фрезерний центр
+Drilling data	Дані свердління
 Drive type	Тип приводу
 Driven by	Приводиться від
 Driven machine	Робочий механізм
@@ -667,7 +671,6 @@ Enclosures and panel items bound to the device of their tag	Корпуси та 
 Encoder	Енкодер
 End bracket	Кінцевий фіксатор
 End customer	Кінцевий замовник
-End mill	Кінцева фреза
 End of a suite, free-standing	Крайня в ряду, окремостояча
 End of a suite, wall mounted	Крайня в ряду, настінна
 End plate	Кінцева кришка
@@ -1815,7 +1818,6 @@ Rated speed	Номінальна частота обертання
 Rated torque	Номінальний момент
 Reached	Досягнуто
 Reception	Рецепція
-Rectangular punch	Прямокутний пуансон
 Rectifier	Випрямляч
 Rectifier / inverter AC/DC, bidirectional	Випрямляч / інвертор AC/DC, двонаправлений
 Redline	Червона розмітка
@@ -1927,10 +1929,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Приміщення та світильники для DIALux і Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Приміщення та світильники для DIALux і Relux (STF)
 Rooms without a level	Приміщення без рівня
-Round punch	Круглий пуансон
 Route {}	Траса {}
 Route {} has no control point {}	Траса {} не має опорної точки {}
 Routing list (3D)	Перелік прокладання (3D)
+Row by row	Ряд за рядом
 Row {} not found	Рядок {} не знайдено
 Row {}: no job	Рядок {}: немає завдання
 Row {}: unknown status {}	Рядок {}: невідомий стан {}
@@ -2224,7 +2226,6 @@ Tabloid landscape	Tabloid альбомна
 Tachometer	Тахометр
 Tank	Бак
 Tanks	Ємності
-Tap	Мітчик
 Tapped hole	Різьбовий отвір
 Task area {}	Зона зорової задачі {}
 Task areas	Зони зорової задачі
@@ -2493,6 +2494,8 @@ Timer relay coil, on-delay	Котушка реле часу, із затримк
 Title block {} comes from standard {}, further down the list than {}	Основний напис {} походить зі стандарту {}, нижче у списку, ніж {}
 Title blocks and report forms	Основні написи та форми звітів
 To order	Замовити
+To the left	Ліворуч
+To the right	Праворуч
 Tonne	Тонна
 Total length (m)	Загальна довжина (м)
 Total length (mm)	Загальна довжина (мм)
@@ -2586,6 +2589,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Невідомий масшт�
 Unused connection points	Невикористані точки підключення
 Upper limit of the setting range	Верхня межа діапазону налаштування
 Upstream	Вище за схемою
+Upwards	Вгору
 User defined	Користувацьке
 User symbols	Символи користувача
 Utilisation (%)	Завантаження (%)
@@ -3032,6 +3036,7 @@ yellow	жовтий
 {}: mounting planes {} and {} run into each other	{}: монтажні площини {} і {} перетинаються
 {}: mounting problem {}: {}	{}: проблема монтажу {}: {}
 {}: no consumption data for {}	{}: немає даних про споживання для {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: немає даних свердління, отвори або вирізи на {} припущені: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: немає виробу перемички для перемички {} (технічні дані Jumper виробу клеми)
 {}: no light	{}: немає світла
 {}: no part assigned	{}: виріб не призначено

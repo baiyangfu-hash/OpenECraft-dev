@@ -1470,6 +1470,10 @@ Winkel; beides anzugeben ist ein Fehler. Elementabfragen liefern `rotation` und
 `arrange_panel_items(action: "rotate")` dreht gewählte Elemente um 90 Grad um ihre
 Mittelpunkte und tauscht Breite und Höhe, passend zur Aktion Drehen des Editors.
 
+`move_panel_items(ids, dx, dy)` verschiebt Elemente auf ihrer Fläche mit allem, was auf
+ihnen montiert ist, und antwortet mit jedem verschobenen Element; ein ohne seine Schiene
+verschobenes Gerät rastet auf der Schiene ein, auf der es zu liegen kommt.
+
 Optionale boolesche Parameter im Editor bieten Plugin-Standard verwenden, Aktiviert und
 Deaktiviert an. Das erste lässt das Argument aus, sodass externe Plugins ihre
 dokumentierten Standardwerte behalten; ein explizites false bleibt in jedem Frontend von

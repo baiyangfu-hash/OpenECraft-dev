@@ -39,8 +39,10 @@ use std::sync::{Arc, Mutex};
 
 mod views;
 mod dynamic_input;
+mod mounting;
 mod text_frame;
 mod text_mode;
+pub use mounting::LayoutItems;
 pub use text_frame::TextFrame;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -824,6 +826,8 @@ pub struct Editor {
     /// What is marked on the plan page this frame: its points on the page, the
     /// radius of a symbol on the page, and whether it is selected.
     plan_marks: Vec<(Vec<P>, f32, bool)>,
+    /// What is picked and dragged on a mounting layout page.
+    mounting: mounting::MountingEdit,
     canvas_size: Vec2,
     /// Where the page was drawn last ([`Editor::to_screen`]).
     screen: Rect,
@@ -1025,6 +1029,7 @@ impl Default for Editor {
             plan_drag: None,
             plan_selected: None,
             plan_marks: Vec::new(),
+            mounting: Default::default(),
             canvas_size: vec2(800.0, 600.0),
             screen: Rect::NOTHING,
             frame: PlotFrame::default(),
@@ -1116,6 +1121,8 @@ pub struct CanvasOutput {
     pub place_function: Option<PlaceFunction>,
     /// An unplaced function to place with its data: the application runs the command `place_unplaced_function`.
     pub place_stored: Option<PlaceFunction>,
+    /// What was picked on a mounting layout page, when it changed or was double-clicked.
+    pub layout_items: Option<LayoutItems>,
     /// The canvas with the select tool, for the context menu.
     pub response: Option<egui::Response>,
 }
@@ -1378,7 +1385,7 @@ impl Editor {
 
     /// True while a multi-click operation (wire, rectangle) is in progress.
     pub fn busy(&self) -> bool {
-        self.wire_start.is_some() || !self.pts.is_empty() || !matches!(self.drag, Drag::None) || self.text_frame.is_some()
+        self.wire_start.is_some() || !self.pts.is_empty() || !matches!(self.drag, Drag::None) || self.text_frame.is_some() || self.mounting.dragging()
     }
 
     /// What Esc cancels first, on the page and in the coordinate window: picking the base
@@ -2000,6 +2007,7 @@ impl Editor {
         let world = key_at.or(mouse_at);
         if pointer_tools {
             self.plan_page(ui, &resp, rect, prj, an, page_i, mouse_at, &mut out);
+            self.mounting_page(ui, &resp, rect, prj, an, page_i, mouse_at, kb, &mut out);
         }
         // Hit the actual galley drawn at this zoom/DPI, rather than an estimated
         // model text box. This also gives unselected texts their own drag target.
@@ -2223,6 +2231,7 @@ impl Editor {
         self.page_links = links;
         self.page_links_of = Some(prj.pages[page_i].id);
         self.paint_plan_marks(&painter, rect, &pal);
+        self.paint_mounting_marks(&painter, rect, &pal);
 
         // Previews
         if let (Tool::Markup(kind, _), Some(&a), Some(b)) = (&self.tool, self.pts.first(), world) {
@@ -2427,6 +2436,8 @@ impl Editor {
                 self.read_only_reason.as_str()
             } else if matches!(prj.pages[page_i].kind, PageKind::InstallationPlan(_)) && !self.read_only {
                 tr("Installation plan – drag devices, doors and walls to move them in the layout; what the page shows is set in the page properties")
+            } else if matches!(prj.pages[page_i].kind, PageKind::Mounting(_)) && !self.read_only {
+                tr("Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties")
             } else {
                 tr("Generated page – edit via page properties")
             };
@@ -2917,7 +2928,7 @@ impl Editor {
         let size = p(self.frame.width(), self.frame.height());
         let inc = self.coords.increment(self.grid);
         let shown = self.key_cursor.on(page).is_some();
-        let route = kc::arrows(shown, !self.selection.is_empty());
+        let route = kc::arrows(shown, !self.selection.is_empty() || !self.mounted_selection(prj, page_i).is_empty());
         let sc = &self.shortcuts;
         let (steps, jumps, enter) = if keys {
             ui.input_mut(|i| {
@@ -3643,7 +3654,7 @@ impl Editor {
                 let points = snap_lines::points_of(prj, page, &items);
                 let lines = snap_lines::SnapLines::without(prj, page, self.grid, &points);
                 self.drag = Drag::Move { start: ow, applied: p(0.0, 0.0), moving, items, points, lines };
-            } else if self.plan_drag.is_none() {
+            } else if self.plan_drag.is_none() && !self.mounting.dragging() {
                 self.drag = Drag::Box { start: origin };
             }
         }

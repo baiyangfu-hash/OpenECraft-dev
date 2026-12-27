@@ -236,6 +236,7 @@ Buzzer	Cigarra
 Buzzer BZ (JIS)	Cigarra BZ (JIS)
 By cross-section (thickest first)	Por seção transversal (mais grossa primeiro)
 By device	Por dispositivo
+By device tag	Por identificação do aparelho
 By position (top left first)	Por posição (superior esquerdo primeiro)
 By wire number	Por número do fio
 CH (Switzerland)	CH (Suíça)
@@ -353,6 +354,7 @@ Colour of highlighted objects	Cor dos objetos realçados
 Colour of new objects being placed	Cor dos novos objetos ao posicioná-los
 Colour of selected objects	Cor dos objetos selecionados
 Column Segment is missing	A coluna Segment está ausente
+Column by column	Coluna por coluna
 Column of the main function	Coluna da função principal
 Column {} cannot be changed	A coluna {} não pode ser alterada
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Colunas pela sua ordem, separadas por ;, por nome ou chave da propriedade, cada uma com cabeçalho próprio depois de = (predefinição: todas as colunas)
@@ -599,12 +601,14 @@ Door leaf {} (front view)	Folha da porta {} (vista frontal)
 Double socket outlet with PE	Tomada dupla com PE
 Downstream	A jusante
 Downward shift of the connection point designations	Deslocamento das designações dos pontos de conexão para baixo
+Downwards	Para baixo
 Drag chain	Esteira porta-cabos
 Drawing number	Número do desenho
 Drawn	Desenhado
 Drill	Broca
 Drilling	Furação
 Drilling and milling centre	Centro de furação e fresamento
+Drilling data	Dados de furação
 Drive type	Tipo de acionamento
 Driven by	Acionado por
 Driven machine	Máquina acionada
@@ -668,7 +672,6 @@ Enclosures and panel items bound to the device of their tag	Gabinetes e itens do
 Encoder	Encoder
 End bracket	Suporte final
 End customer	Cliente final
-End mill	Fresa de topo
 End of a suite, free-standing	Extremidade de uma fileira, autoportante
 End of a suite, wall mounted	Extremidade de uma fileira, montado na parede
 End plate	Tampa final
@@ -1819,7 +1822,6 @@ Rated speed	Velocidade nominal
 Rated torque	Torque nominal
 Reached	Atingido
 Reception	Recepção
-Rectangular punch	Punção retangular
 Rectifier	Retificador
 Rectifier / inverter AC/DC, bidirectional	Retificador / inversor CA/CC, bidirecional
 Redline	Redline
@@ -1931,10 +1933,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Salas e luminárias para DIALux e Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Salas e luminárias para DIALux e Relux (STF)
 Rooms without a level	Salas sem nível
-Round punch	Punção redondo
 Route {}	Rota {}
 Route {} has no control point {}	A rota {} não tem ponto de passagem {}
 Routing list (3D)	Lista de roteamento (3D)
+Row by row	Linha por linha
 Row {} not found	Linha {} não encontrada
 Row {}: no job	Linha {}: nenhuma ordem
 Row {}: unknown status {}	Linha {}: status desconhecido {}
@@ -2228,7 +2230,6 @@ Tabloid landscape	Tabloid paisagem
 Tachometer	Tacômetro
 Tank	Tanque
 Tanks	Tanques
-Tap	Macho de roscar
 Tapped hole	Furo roscado
 Task area {}	Área de tarefa {}
 Task areas	Áreas de tarefa
@@ -2499,6 +2500,8 @@ Timer relay coil, on-delay	Bobina de relé temporizador, retardo na energizaçã
 Title block {} comes from standard {}, further down the list than {}	O selo {} vem da norma {}, mais abaixo na lista que {}
 Title blocks and report forms	Selos e formulários de relatório
 To order	A pedir
+To the left	Para a esquerda
+To the right	Para a direita
 Tonne	Tonelada
 Total length (m)	Comprimento total (m)
 Total length (mm)	Comprimento total (mm)
@@ -2592,6 +2595,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Zoom desconhecido {}: keep, pa
 Unused connection points	Pontos de conexão não utilizados
 Upper limit of the setting range	Limite superior da faixa de ajuste
 Upstream	A montante
+Upwards	Para cima
 User defined	Definido pelo usuário
 User symbols	Símbolos do usuário
 Utilisation (%)	Utilização (%)
@@ -3040,6 +3044,7 @@ yellow	amarelo
 {}: mounting planes {} and {} run into each other	{}: os planos de montagem {} e {} atravessam-se
 {}: mounting problem {}: {}	{}: problema de montagem {}: {}
 {}: no consumption data for {}	{}: nenhum dado de consumo para {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: sem dados de furação, furos ou recortes em {} são supostos: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: nenhuma peça de ponte para a ponte {} (dados técnicos Jumper da peça de borne)
 {}: no light	{}: sem luz
 {}: no part assigned	{}: nenhuma peça atribuída

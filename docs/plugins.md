@@ -1377,6 +1377,10 @@ error. Item queries return `rotation` and `effective_rotation`.
 `arrange_panel_items(action: "rotate")` turns selected items 90 degrees around their
 centres and swaps width and height, matching the editor Rotate action.
 
+`move_panel_items(ids, dx, dy)` moves items on their face with everything mounted on them
+and answers every item that moved; a device moved without its rail snaps onto the rail it
+comes to lie on.
+
 Optional boolean parameters in the editor offer Use plugin default, Enabled and
 Disabled. The first omits the argument so external plugins retain their documented
 defaults; explicit false remains distinct from omission in every frontend.

@@ -236,6 +236,7 @@ Buzzer	Summer
 Buzzer BZ (JIS)	Summer BZ (JIS)
 By cross-section (thickest first)	Efter tværsnit (tykkeste først)
 By device	Efter enhed
+By device tag	Efter apparatbetegnelse
 By position (top left first)	Efter position (øverst til venstre først)
 By wire number	Efter ledningsnummer
 CH (Switzerland)	CH (Schweiz)
@@ -353,6 +354,7 @@ Colour of highlighted objects	Farve på fremhævede objekter
 Colour of new objects being placed	Farve på nye objekter, der placeres
 Colour of selected objects	Farve på markerede objekter
 Column Segment is missing	Kolonnen Segment mangler
+Column by column	Kolonne for kolonne
 Column of the main function	Kolonne for hovedfunktionen
 Column {} cannot be changed	Kolonnen {} kan ikke ændres
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Kolonner i rækkefølge, adskilt af ;, efter navn eller egenskabsnøgle, hver med egen overskrift efter = (standard: alle kolonner)
@@ -599,12 +601,14 @@ Door leaf {} (front view)	Dørfløj {} (frontvisning)
 Double socket outlet with PE	Dobbelt stikkontakt med jord
 Downstream	Efterfølgende
 Downward shift of the connection point designations	Forskydning af tilslutningsbetegnelserne nedad
+Downwards	Nedad
 Drag chain	Slæbekæde
 Drawing number	Tegningsnummer
 Drawn	Tegnet
 Drill	Bor
 Drilling	Boring
 Drilling and milling centre	Bore- og fræsecenter
+Drilling data	Boredata
 Drive type	Drivtype
 Driven by	Drevet af
 Driven machine	Drevet maskine
@@ -668,7 +672,6 @@ Enclosures and panel items bound to the device of their tag	Kapslinger og layout
 Encoder	Encoder
 End bracket	Endeholder
 End customer	Slutkunde
-End mill	Endefræser
 End of a suite, free-standing	Ende af en række, fritstående
 End of a suite, wall mounted	Ende af en række, vægmonteret
 End plate	Endeplade
@@ -1818,7 +1821,6 @@ Rated speed	Mærkeomdrejningstal
 Rated torque	Mærkemoment
 Reached	Nået
 Reception	Reception
-Rectangular punch	Rektangulært stempel
 Rectifier	Ensretter
 Rectifier / inverter AC/DC, bidirectional	Ensretter / vekselretter AC/DC, tovejs
 Redline	Redline
@@ -1930,10 +1932,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Rum og armaturer til DIALux og Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Rum og armaturer til DIALux og Relux (STF)
 Rooms without a level	Rum uden niveau
-Round punch	Rundt stempel
 Route {}	Føring {}
 Route {} has no control point {}	Føringen {} har intet støttepunkt {}
 Routing list (3D)	Føringsliste (3D)
+Row by row	Række for række
 Row {} not found	Rækken {} blev ikke fundet
 Row {}: no job	Række {}: ingen ordre
 Row {}: unknown status {}	Række {}: ukendt status {}
@@ -2227,7 +2229,6 @@ Tabloid landscape	Tabloid liggende
 Tachometer	Omdrejningstæller
 Tank	Tank
 Tanks	Tanke
-Tap	Gevindtap
 Tapped hole	Gevindhul
 Task area {}	Synsopgaveområde {}
 Task areas	Synsopgaveområder
@@ -2496,6 +2497,8 @@ Timer relay coil, on-delay	Spole til tidsrelæ, tiltrækningsforsinket
 Title block {} comes from standard {}, further down the list than {}	Tegningshovedet {} kommer fra standarden {}, længere nede i listen end {}
 Title blocks and report forms	Tegningshoveder og rapportformularer
 To order	Skal bestilles
+To the left	Til venstre
+To the right	Til højre
 Tonne	Ton
 Total length (m)	Samlet længde (m)
 Total length (mm)	Samlet længde (mm)
@@ -2588,6 +2591,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Ukendt zoom {}: keep, page ell
 Unused connection points	Ubenyttede tilslutningspunkter
 Upper limit of the setting range	Indstillingsområdets øvre grænse
 Upstream	Foranliggende
+Upwards	Opad
 User defined	Brugerdefineret
 User symbols	Brugersymboler
 Utilisation (%)	Udnyttelse (%)
@@ -3036,6 +3040,7 @@ yellow	gul
 {}: mounting planes {} and {} run into each other	{}: monteringsplanerne {} og {} går ind i hinanden
 {}: mounting problem {}: {}	{}: monteringsproblem {}: {}
 {}: no consumption data for {}	{}: ingen forbrugsdata for {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: ingen boredata, huller eller udskæringer på {} er antaget: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: ingen broartikel til broen {} (tekniske data Jumper for klemmeartiklen)
 {}: no light	{}: intet lys
 {}: no part assigned	{}: ingen artikel tildelt

@@ -236,6 +236,7 @@ Buzzer	Zoemer
 Buzzer BZ (JIS)	Zoemer BZ (JIS)
 By cross-section (thickest first)	Per doorsnede (dikste eerst)
 By device	Per apparaat
+By device tag	Op apparaatcodering
 By position (top left first)	Per positie (linksboven eerst)
 By wire number	Per draadnummer
 CH (Switzerland)	CH (Zwitserland)
@@ -353,6 +354,7 @@ Colour of highlighted objects	Kleur van gemarkeerde objecten
 Colour of new objects being placed	Kleur van nieuwe objecten tijdens het plaatsen
 Colour of selected objects	Kleur van geselecteerde objecten
 Column Segment is missing	Kolom Segment ontbreekt
+Column by column	Kolom voor kolom
 Column of the main function	Kolom van de hoofdfunctie
 Column {} cannot be changed	Kolom {} kan niet worden gewijzigd
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Kolommen in hun volgorde, gescheiden door ;, op naam of eigenschapssleutel, elk met een eigen kop na = (standaard: alle kolommen)
@@ -599,12 +601,14 @@ Door leaf {} (front view)	Deurvleugel {} (vooraanzicht)
 Double socket outlet with PE	Dubbele wandcontactdoos met randaarde
 Downstream	Nageschakeld
 Downward shift of the connection point designations	Verschuiving van de aansluitbenamingen naar beneden
+Downwards	Naar beneden
 Drag chain	Sleepketting
 Drawing number	Tekeningnummer
 Drawn	Getekend
 Drill	Boor
 Drilling	Boren
 Drilling and milling centre	Boor- en freescentrum
+Drilling data	Boorgegevens
 Drive type	Aandrijftype
 Driven by	Aangedreven door
 Driven machine	Aangedreven machine
@@ -668,7 +672,6 @@ Enclosures and panel items bound to the device of their tag	Behuizingen en eleme
 Encoder	Encoder
 End bracket	Eindsteun
 End customer	Eindklant
-End mill	Vingerfrees
 End of a suite, free-standing	Begin/einde van een rij, vrijstaand
 End of a suite, wall mounted	Begin/einde van een rij, wandmontage
 End plate	Afdekplaat
@@ -1820,7 +1823,6 @@ Rated speed	Nominaal toerental
 Rated torque	Nominaal koppel
 Reached	Gehaald
 Reception	Receptie
-Rectangular punch	Rechthoekige stempel
 Rectifier	Gelijkrichter
 Rectifier / inverter AC/DC, bidirectional	Gelijkrichter / omvormer AC/DC, bidirectioneel
 Redline	Redline
@@ -1932,10 +1934,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Ruimtes en armaturen voor DIALux en Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Ruimtes en armaturen voor DIALux en Relux (STF)
 Rooms without a level	Ruimtes zonder niveau
-Round punch	Ronde stempel
 Route {}	Route {}
 Route {} has no control point {}	Route {} heeft geen steunpunt {}
 Routing list (3D)	Routeringslijst (3D)
+Row by row	Rij voor rij
 Row {} not found	Rij {} niet gevonden
 Row {}: no job	Rij {}: geen opdracht
 Row {}: unknown status {}	Rij {}: onbekende status {}
@@ -2229,7 +2231,6 @@ Tabloid landscape	Tabloid liggend
 Tachometer	Toerenteller
 Tank	Tank
 Tanks	Tanks
-Tap	Draadtap
 Tapped hole	Tapgat
 Task area {}	Taakgebied {}
 Task areas	Taakgebieden
@@ -2500,6 +2501,8 @@ Timer relay coil, on-delay	Spoel tijdrelais, opkomvertraagd
 Title block {} comes from standard {}, further down the list than {}	Titelblok {} komt uit norm {}, verder omlaag in de lijst dan {}
 Title blocks and report forms	Titelblokken en rapportformulieren
 To order	Te bestellen
+To the left	Naar links
+To the right	Naar rechts
 Tonne	Ton
 Total length (m)	Totale lengte (m)
 Total length (mm)	Totale lengte (mm)
@@ -2593,6 +2596,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Onbekende zoom {}: keep, page 
 Unused connection points	Ongebruikte aansluitpunten
 Upper limit of the setting range	Bovengrens van het instelbereik
 Upstream	Voorgeschakeld
+Upwards	Naar boven
 User defined	Door de gebruiker gedefinieerd
 User symbols	Gebruikerssymbolen
 Utilisation (%)	Benutting (%)
@@ -3041,6 +3045,7 @@ yellow	geel
 {}: mounting planes {} and {} run into each other	{}: de montagevlakken {} en {} doorsnijden elkaar
 {}: mounting problem {}: {}	{}: montageprobleem {}: {}
 {}: no consumption data for {}	{}: geen verbruiksgegevens voor {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: geen boorgegevens, gaten of uitsparingen op {} zijn aangenomen: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: geen brugartikel voor brug {} (technische gegevens Jumper van het klemartikel)
 {}: no light	{}: geen licht
 {}: no part assigned	{}: geen artikel toegewezen

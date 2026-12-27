@@ -238,6 +238,7 @@ Buzzer	Brzęczyk
 Buzzer BZ (JIS)	Brzęczyk BZ (JIS)
 By cross-section (thickest first)	Według przekroju (od najgrubszego)
 By device	Według urządzenia
+By device tag	Według oznaczenia urządzenia
 By position (top left first)	Według położenia (od lewego górnego)
 By wire number	Według numeru przewodu
 CH (Switzerland)	CH (Szwajcaria)
@@ -356,6 +357,7 @@ Colour of highlighted objects	Kolor wyróżnionych obiektów
 Colour of new objects being placed	Kolor nowych obiektów podczas wstawiania
 Colour of selected objects	Kolor zaznaczonych obiektów
 Column Segment is missing	Brak kolumny Segment
+Column by column	Kolumna po kolumnie
 Column of the main function	Kolumna funkcji głównej
 Column {} cannot be changed	Nie można zmienić kolumny {}
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Kolumny w kolejności, rozdzielone ;, według nazwy lub klucza właściwości, każda z własnym nagłówkiem po = (domyślnie: wszystkie kolumny)
@@ -606,12 +608,14 @@ Door leaf {} (front view)	Skrzydło drzwi {} (widok z przodu)
 Double socket outlet with PE	Gniazdo podwójne z uziemieniem
 Downstream	Za
 Downward shift of the connection point designations	Przesunięcie oznaczeń punktów połączeń w dół
+Downwards	W dół
 Drag chain	Prowadnik kablowy
 Drawing number	Numer rysunku
 Drawn	Rysowany
 Drill	Wiertło
 Drilling	Wiercenie
 Drilling and milling centre	Centrum wiertarsko-frezarskie
+Drilling data	Dane wiercenia
 Drive type	Rodzaj napędu
 Driven by	Napędzany przez
 Driven machine	Maszyna napędzana
@@ -675,7 +679,6 @@ Enclosures and panel items bound to the device of their tag	Obudowy i elementy z
 Encoder	Enkoder
 End bracket	Uchwyt końcowy
 End customer	Klient końcowy
-End mill	Frez trzpieniowy
 End of a suite, free-standing	Koniec szeregu, wolnostojąca
 End of a suite, wall mounted	Koniec szeregu, montaż naścienny
 End plate	Pokrywa końcowa
@@ -1830,7 +1833,6 @@ Rated speed	Prędkość znamionowa
 Rated torque	Moment znamionowy
 Reached	Osiągnięte
 Reception	Recepcja
-Rectangular punch	Stempel prostokątny
 Rectifier	Prostownik
 Rectifier / inverter AC/DC, bidirectional	Prostownik / falownik AC/DC, dwukierunkowy
 Redline	Redline
@@ -1942,10 +1944,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Pomieszczenia i oprawy dla DIALux i Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Pomieszczenia i oprawy dla DIALux i Relux (STF)
 Rooms without a level	Pomieszczenia bez poziomu
-Round punch	Stempel okrągły
 Route {}	Trasa {}
 Route {} has no control point {}	Trasa {} nie ma punktu pośredniego {}
 Routing list (3D)	Lista prowadzenia (3D)
+Row by row	Wiersz po wierszu
 Row {} not found	Nie znaleziono wiersza {}
 Row {}: no job	Wiersz {}: brak zlecenia
 Row {}: unknown status {}	Wiersz {}: nieznany status {}
@@ -2242,7 +2244,6 @@ Tabloid landscape	Tabloid poziomo
 Tachometer	Obrotomierz
 Tank	Zbiornik
 Tanks	Zbiorniki
-Tap	Gwintownik
 Tapped hole	Otwór gwintowany
 Task area {}	Obszar zadania wzrokowego {}
 Task areas	Obszary zadania wzrokowego
@@ -2514,6 +2515,8 @@ Timer relay coil, on-delay	Cewka przekaźnika czasowego, opóźnione zadziałani
 Title block {} comes from standard {}, further down the list than {}	Tabliczka rysunkowa {} pochodzi z normy {}, niżej na liście niż {}
 Title blocks and report forms	Tabliczki rysunkowe i formularze raportów
 To order	Do zamówienia
+To the left	W lewo
+To the right	W prawo
 Tonne	Tona
 Total length (m)	Długość całkowita (m)
 Total length (mm)	Długość całkowita (mm)
@@ -2607,6 +2610,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Nieznane powiększenie {}: kee
 Unused connection points	Nieużywane punkty przyłączeniowe
 Upper limit of the setting range	Górna granica zakresu nastawy
 Upstream	Przed
+Upwards	W górę
 User defined	Zdefiniowane przez użytkownika
 User symbols	Symbole użytkownika
 Utilisation (%)	Wykorzystanie (%)
@@ -3060,6 +3064,7 @@ yellow	żółty
 {}: mounting planes {} and {} run into each other	{}: płaszczyzny montażowe {} i {} przenikają się
 {}: mounting problem {}: {}	{}: problem montażowy {}: {}
 {}: no consumption data for {}	{}: brak danych o poborze dla {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: brak danych wiercenia, otwory lub wycięcia na {} są założone: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: brak artykułu mostka dla mostka {} (dane techniczne Jumper artykułu zacisku)
 {}: no light	{}: brak światła
 {}: no part assigned	{}: nie przypisano artykułu

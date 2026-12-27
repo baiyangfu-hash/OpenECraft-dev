@@ -220,6 +220,7 @@ Buzzer	부저
 Buzzer BZ (JIS)	부저 BZ(JIS)
 By cross-section (thickest first)	단면적별(굵은 것부터)
 By device	장치별
+By device tag	장치 태그순
 By position (top left first)	위치별(왼쪽 위부터)
 By wire number	전선 번호별
 CH (Switzerland)	CH(스위스)
@@ -331,6 +332,7 @@ Colour of highlighted objects	강조 표시된 개체의 색
 Colour of new objects being placed	배치 중인 새 개체의 색
 Colour of selected objects	선택한 개체의 색
 Column Segment is missing	Segment 열이 없습니다
+Column by column	열별
 Column of the main function	주 기능의 열
 Column {} cannot be changed	열 {}은(는) 변경할 수 없습니다
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	순서대로 나열한 열, ;로 구분, 이름 또는 속성 키로 지정, 각 열은 = 뒤에 자체 제목 (기본값: 모든 열)
@@ -569,12 +571,14 @@ Door leaf {} (front view)	도어 날개 {}(정면도)
 Double socket outlet with PE	접지극 2구 콘센트
 Downstream	하위
 Downward shift of the connection point designations	연결 지점 명칭을 아래로 이동
+Downwards	아래로
 Drag chain	케이블 체인
 Drawing number	도면 번호
 Drawn	그림
 Drill	드릴
 Drilling	드릴링
 Drilling and milling centre	드릴링 및 밀링 센터
+Drilling data	드릴링 데이터
 Drive type	구동 방식
 Driven by	구동 장치
 Driven machine	피구동 기계
@@ -638,7 +642,6 @@ Enclosures and panel items bound to the device of their tag	외함과 패널 항
 Encoder	엔코더
 End bracket	엔드 브래킷
 End customer	최종 고객
-End mill	엔드밀
 End of a suite, free-standing	열의 끝, 독립형
 End of a suite, wall mounted	열의 끝, 벽면 장착
 End plate	엔드 플레이트
@@ -1734,7 +1737,6 @@ Rated speed	정격 속도
 Rated torque	정격 토크
 Reached	도달함
 Reception	리셉션
-Rectangular punch	사각 펀치
 Rectifier	정류기
 Rectifier / inverter AC/DC, bidirectional	정류기 / 인버터 AC/DC, 양방향
 Redline	레드라인
@@ -1845,10 +1847,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	DIALux 및 Relux용 방과 조명기구 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	DIALux 및 Relux용 방과 조명기구 (STF)
 Rooms without a level	레벨 없는 방
-Round punch	원형 펀치
 Route {}	배선 경로 {}
 Route {} has no control point {}	경로 {}에 경유점 {}이(가) 없음
 Routing list (3D)	배선 경로 목록(3D)
+Row by row	행별
 Row {} not found	행 {}을(를) 찾을 수 없음
 Row {}: no job	{}행: 작업 없음
 Row {}: unknown status {}	{}행: 알 수 없는 상태 {}
@@ -2136,7 +2138,6 @@ Tabloid landscape	Tabloid 가로
 Tachometer	회전계
 Tank	탱크
 Tanks	탱크
-Tap	탭
 Tapped hole	탭 구멍
 Task area {}	작업 영역 {}
 Task areas	작업 영역
@@ -2377,6 +2378,8 @@ Timer relay coil, on-delay	타이머 릴레이 코일, 온 딜레이
 Title block {} comes from standard {}, further down the list than {}	표제란 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Title blocks and report forms	표제란 및 보고서 양식
 To order	주문 필요
+To the left	왼쪽으로
+To the right	오른쪽으로
 Tonne	톤
 Total length (m)	총 길이(m)
 Total length (mm)	총 길이(mm)
@@ -2469,6 +2472,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	알 수 없는 확대/축소 {
 Unused connection points	사용하지 않는 연결 지점
 Upper limit of the setting range	설정 범위의 상한
 Upstream	상위
+Upwards	위로
 User defined	사용자 정의
 User symbols	사용자 심볼
 Utilisation (%)	사용률(%)
@@ -2902,6 +2906,7 @@ yellow	노랑
 {}: mounting planes {} and {} run into each other	{}: 장착면 {}와(과) {}이(가) 서로 교차함
 {}: mounting problem {}: {}	{}: 장착 문제 {}: {}
 {}: no consumption data for {}	{0}: {1}의 소비 데이터 없음
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: 드릴링 데이터 없음, {}의 구멍 또는 절개는 가정값: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{0}: 점퍼 {1}에 대한 점퍼 부품 없음(단자 부품의 기술 데이터 Jumper)
 {}: no light	{}: 빛 없음
 {}: no part assigned	{}: 지정된 부품 없음

@@ -236,6 +236,7 @@ Buzzer	Cicalino
 Buzzer BZ (JIS)	Cicalino BZ (JIS)
 By cross-section (thickest first)	Per sezione (prima la più grande)
 By device	Per dispositivo
+By device tag	Per sigla apparecchio
 By position (top left first)	Per posizione (prima in alto a sinistra)
 By wire number	Per numero conduttore
 CH (Switzerland)	CH (Svizzera)
@@ -353,6 +354,7 @@ Colour of highlighted objects	Colore degli oggetti evidenziati
 Colour of new objects being placed	Colore dei nuovi oggetti durante il posizionamento
 Colour of selected objects	Colore degli oggetti selezionati
 Column Segment is missing	Manca la colonna Segment
+Column by column	Colonna per colonna
 Column of the main function	Colonna della funzione principale
 Column {} cannot be changed	La colonna {} non può essere modificata
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Colonne nel loro ordine, separate da ;, per nome o chiave della proprietà, ognuna con una propria intestazione dopo = (predefinito: tutte le colonne)
@@ -599,12 +601,14 @@ Door leaf {} (front view)	Anta {} (vista frontale)
 Double socket outlet with PE	Presa doppia con contatto di terra
 Downstream	A valle
 Downward shift of the connection point designations	Spostamento delle designazioni dei punti di connessione verso il basso
+Downwards	Verso il basso
 Drag chain	Catena portacavi
 Drawing number	Numero disegno
 Drawn	Disegnato
 Drill	Punta
 Drilling	Foratura
 Drilling and milling centre	Centro di foratura e fresatura
+Drilling data	Dati di foratura
 Drive type	Tipo di trasmissione
 Driven by	Azionato da
 Driven machine	Macchina azionata
@@ -668,7 +672,6 @@ Enclosures and panel items bound to the device of their tag	Armadi ed elementi d
 Encoder	Encoder
 End bracket	Supporto terminale
 End customer	Cliente finale
-End mill	Fresa a candela
 End of a suite, free-standing	Inizio/fine di una fila, autoportante
 End of a suite, wall mounted	Inizio/fine di una fila, montaggio a parete
 End plate	Coperchio terminale
@@ -1819,7 +1822,6 @@ Rated speed	Velocità nominale
 Rated torque	Coppia nominale
 Reached	Raggiunto
 Reception	Reception
-Rectangular punch	Punzone rettangolare
 Rectifier	Raddrizzatore
 Rectifier / inverter AC/DC, bidirectional	Raddrizzatore / inverter AC/DC, bidirezionale
 Redline	Redline
@@ -1931,10 +1933,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Locali e apparecchi di illuminazione per DIALux e Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Locali e apparecchi di illuminazione per DIALux e Relux (STF)
 Rooms without a level	Locali senza livello
-Round punch	Punzone tondo
 Route {}	Percorso {}
 Route {} has no control point {}	Il percorso {} non ha il punto di passaggio {}
 Routing list (3D)	Lista di instradamento (3D)
+Row by row	Riga per riga
 Row {} not found	Riga {} non trovata
 Row {}: no job	Riga {}: nessuna commessa
 Row {}: unknown status {}	Riga {}: stato sconosciuto {}
@@ -2228,7 +2230,6 @@ Tabloid landscape	Tabloid orizzontale
 Tachometer	Tachimetro
 Tank	Serbatoio
 Tanks	Serbatoi
-Tap	Maschio
 Tapped hole	Foro filettato
 Task area {}	Area del compito visivo {}
 Task areas	Aree del compito visivo
@@ -2499,6 +2500,8 @@ Timer relay coil, on-delay	Bobina relè temporizzato, ritardata all'eccitazione
 Title block {} comes from standard {}, further down the list than {}	Il cartiglio {} viene dalla norma {}, più in basso nell'elenco di {}
 Title blocks and report forms	Cartigli e moduli di report
 To order	Da ordinare
+To the left	Verso sinistra
+To the right	Verso destra
 Tonne	Tonnellata
 Total length (m)	Lunghezza totale (m)
 Total length (mm)	Lunghezza totale (mm)
@@ -2592,6 +2595,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Zoom sconosciuto {}: keep, pag
 Unused connection points	Punti di connessione non utilizzati
 Upper limit of the setting range	Limite superiore del campo di regolazione
 Upstream	A monte
+Upwards	Verso l'alto
 User defined	Definito dall'utente
 User symbols	Simboli utente
 Utilisation (%)	Utilizzo (%)
@@ -3040,6 +3044,7 @@ yellow	giallo
 {}: mounting planes {} and {} run into each other	{}: i piani di montaggio {} e {} si attraversano
 {}: mounting problem {}: {}	{}: problema di montaggio {}: {}
 {}: no consumption data for {}	{}: nessun dato di consumo per {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: nessun dato di foratura, fori o ritagli su {} presunti: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: nessun articolo ponticello per il ponticello {} (dati tecnici Jumper dell'articolo morsetto)
 {}: no light	{}: nessuna luce
 {}: no part assigned	{}: nessun articolo assegnato

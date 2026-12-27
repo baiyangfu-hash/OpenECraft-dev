@@ -219,6 +219,7 @@ Buzzer	ブザー
 Buzzer BZ (JIS)	ブザー BZ (JIS)
 By cross-section (thickest first)	断面積順 (太いものから)
 By device	デバイス順
+By device tag	機器タグ順
 By position (top left first)	位置順 (左上から)
 By wire number	電線番号順
 CH (Switzerland)	CH (スイス)
@@ -330,6 +331,7 @@ Colour of highlighted objects	強調表示されたオブジェクトの色
 Colour of new objects being placed	配置中の新しいオブジェクトの色
 Colour of selected objects	選択したオブジェクトの色
 Column Segment is missing	列 Segment がありません
+Column by column	列ごと
 Column of the main function	主機能の列
 Column {} cannot be changed	列 {} は変更できません
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	順序どおりの列。; で区切り、名前またはプロパティキーで指定、= の後に独自の見出し（既定: すべての列）
@@ -572,12 +574,14 @@ Door leaf {} (front view)	扉 {} (正面図)
 Double socket outlet with PE	接地極付き 2 口コンセント
 Downstream	下位
 Downward shift of the connection point designations	接続ポイントの名称の下への移動
+Downwards	下へ
 Drag chain	ケーブルキャリア
 Drawing number	図面番号
 Drawn	作図
 Drill	ドリル
 Drilling	穴あけ
 Drilling and milling centre	ドリル・フライス加工センター
+Drilling data	穴あけデータ
 Drive type	駆動方式
 Driven by	駆動元
 Driven machine	被駆動機械
@@ -641,7 +645,6 @@ Enclosures and panel items bound to the device of their tag	エンクロージ�
 Encoder	エンコーダー
 End bracket	エンドクランプ
 End customer	エンドユーザー
-End mill	エンドミル
 End of a suite, free-standing	列盤の端、自立型
 End of a suite, wall mounted	列盤の端、壁掛け型
 End plate	エンドカバー
@@ -1750,7 +1753,6 @@ Rated speed	定格回転速度
 Rated torque	定格トルク
 Reached	達成
 Reception	受付
-Rectangular punch	角パンチ
 Rectifier	整流器
 Rectifier / inverter AC/DC, bidirectional	整流器 / インバーター AC/DC (双方向)
 Redline	レッドライン
@@ -1861,10 +1863,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	DIALux と Relux 用の部屋と照明器具 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	DIALux と Relux 用の部屋と照明器具 (STF)
 Rooms without a level	レベルのない部屋
-Round punch	丸パンチ
 Route {}	配線ルート {}
 Route {} has no control point {}	ルート {} に経由点 {} はありません
 Routing list (3D)	配線リスト (3D)
+Row by row	行ごと
 Row {} not found	行 {} が見つかりません
 Row {}: no job	行 {}: ジョブなし
 Row {}: unknown status {}	行 {}: 不明なステータス {}
@@ -2155,7 +2157,6 @@ Tabloid landscape	Tabloid 横
 Tachometer	回転計
 Tank	タンク
 Tanks	タンク
-Tap	タップ
 Tapped hole	タップ穴
 Task area {}	作業領域 {}
 Task areas	作業領域
@@ -2396,6 +2397,8 @@ Timer relay coil, on-delay	タイマーリレーコイル (オンディレー)
 Title block {} comes from standard {}, further down the list than {}	表題欄 {} は規格 {} からのもので、リストで {} より下にあります
 Title blocks and report forms	表題欄とレポートフォーム
 To order	発注数
+To the left	左へ
+To the right	右へ
 Tonne	トン
 Total length (m)	全長 (m)
 Total length (mm)	全長 (mm)
@@ -2488,6 +2491,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	不明なズーム {}: keep、
 Unused connection points	未使用の接続ポイント
 Upper limit of the setting range	設定範囲の上限
 Upstream	上位
+Upwards	上へ
 User defined	ユーザー定義
 User symbols	ユーザーシンボル
 Utilisation (%)	使用率 (%)
@@ -2921,6 +2925,7 @@ yellow	黄
 {}: mounting planes {} and {} run into each other	{}: 取付面 {} と {} が互いに交差しています
 {}: mounting problem {}: {}	{}: 取付の問題 {}: {}
 {}: no consumption data for {}	{}: {} の消費データがありません
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: 穴あけデータがなく、{} の穴または切り欠きは仮定です: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: ジャンパー {} のジャンパー部品がありません (端子部品の技術データ Jumper)
 {}: no light	{}: 光なし
 {}: no part assigned	{}: 部品が割り当てられていません

@@ -61,6 +61,7 @@ A device box needs a width and a height of at least one grid step (4 mm)	Eine Ge
 A device has an accessory that its parts do not list as fitting. It may belong to another part or a former one. Fix: choose an accessory that fits the part, or add it to the accessories of the part.	Ein Betriebsmittel hat ein Zubehör, das seine Artikel nicht als passend nennen. Es gehört vielleicht zu einem anderen oder früheren Artikel. Behebung: Ein zum Artikel passendes Zubehör wählen oder es beim Artikel als Zubehör eintragen.	Un appareil a un accessoire que ses articles ne citent pas comme compatible. Il appartient peut-être à un autre article ou à un ancien. Correction : choisir un accessoire compatible avec l'article, ou l'ajouter aux accessoires de l'article.	Un aparato tiene un accesorio que sus artículos no indican como compatible. Quizá pertenece a otro artículo o a uno anterior. Corrección: elegir un accesorio que sirva para el artículo, o añadirlo a los accesorios del artículo.
 A device is drawn with a symbol of a representation type that is not active in this project. Fix: activate the representation type in the project settings, or replace the symbol by one of an active type.	Ein Betriebsmittel ist mit einem Symbol einer Darstellungsart gezeichnet, die in diesem Projekt nicht aktiv ist. Behebung: Die Darstellungsart in den Projekteinstellungen aktivieren oder das Symbol durch eines einer aktiven Darstellungsart ersetzen.	Un appareil est dessiné avec un symbole d'un type de représentation qui n'est pas actif dans ce projet. Correction : activer le type de représentation dans les paramètres du projet, ou remplacer le symbole par un symbole d'un type actif.	Un dispositivo está dibujado con un símbolo de un tipo de representación que no está activo en este proyecto. Corrección: activar el tipo de representación en la configuración del proyecto o sustituir el símbolo por uno de un tipo activo.
 A device name names row {}, which the file lacks	Ein Betriebsmittelname nennt die Zeile {}, die in der Datei fehlt	Un nom d'appareil désigne la ligne {}, que le fichier n'a pas	Un nombre de aparato nombra la fila {}, que falta en el archivo
+A device or accessory is screwed onto a sheet or sits in the door, but its part has neither mounting holes nor a cutout. The drilling pattern and the programs of the machines assume two holes in opposite corners, or a cutout of its outline, which seldom fits the real device. Fix: enter the mounting holes or the cutout of the part from the maker's drawing, or switch Machining off for the item and make them by hand.	Ein Gerät oder Zubehör ist auf ein Blech geschraubt oder sitzt in der Tür, aber sein Artikel hat weder Befestigungsbohrungen noch einen Ausschnitt. Das Bohrbild und die Programme der Maschinen nehmen zwei Bohrungen in gegenüberliegenden Ecken an oder einen Ausschnitt nach seinem Umriss, was selten zum wirklichen Gerät passt. Behebung: Befestigungsbohrungen oder Ausschnitt des Artikels aus der Zeichnung des Herstellers eintragen, oder die Bearbeitung für das Element ausschalten und sie von Hand machen.	Un appareil ou accessoire est vissé sur une tôle ou placé dans la porte, mais son article n'a ni trous de fixation ni découpe. Le plan de perçage et les programmes des machines supposent deux trous dans des coins opposés, ou une découpe selon son contour, ce qui convient rarement à l'appareil réel. Correction : saisir les trous de fixation ou la découpe de l'article d'après le plan du fabricant, ou désactiver l'usinage de l'élément et les faire à la main.	Un aparato o accesorio está atornillado a una chapa o va en la puerta, pero su artículo no tiene ni taladros de fijación ni recorte. El patrón de taladrado y los programas de las máquinas suponen dos taladros en esquinas opuestas, o un recorte según su contorno, que rara vez encaja con el aparato real. Solución: introduzca los taladros de fijación o el recorte del artículo según el plano del fabricante, o desactive el mecanizado del elemento y hágalos a mano.
 A device sits on a busbar system it is not made for (another centre distance of the bars, or it does not reach all bars), or the bars join more conductors than they are and make a short circuit. Fix: choose a part or an adapter for the system, move the device, or correct the connections to the bars.	Ein Betriebsmittel sitzt auf einem Sammelschienensystem, für das es nicht gemacht ist (anderer Mittenabstand der Schienen, oder es erreicht nicht alle), oder die Schienen verbinden mehr Leiter, als es Schienen sind, und bilden einen Kurzschluss. Behebung: Einen Artikel oder Adapter für das System wählen, das Betriebsmittel verschieben oder die Anschlüsse an den Schienen berichtigen.	Un appareil est monté sur un jeu de barres pour lequel il n'est pas prévu (autre entraxe des barres, ou il n'atteint pas toutes les barres), ou les barres relient plus de conducteurs qu'il n'y a de barres et forment un court-circuit. Correction : choisir un article ou un adaptateur pour ce système, déplacer l'appareil ou corriger les raccordements aux barres.	Un aparato está montado en un sistema de barras para el que no está hecho (otra distancia entre centros, o no alcanza todas las barras), o las barras unen más conductores que barras hay y forman un cortocircuito. Corrección: elegir un artículo o adaptador para el sistema, mover el aparato o corregir las conexiones a las barras.
 A device tag must not be empty	Ein Betriebsmittelkennzeichen darf nicht leer sein	Un repère d'appareil ne doit pas être vide	Una designación de dispositivo no debe estar vacía
 A door crossing is where wires, cables and tubes cross the hinge of a door leaf. It has to lie on a leaf that exists, within its height and beside the other crossings of the leaf. Fix: move, narrow or remove the crossing, or give it another leaf.	Ein Türübergang ist die Stelle, an der Drähte, Kabel und Schläuche das Scharnier eines Türflügels überqueren. Er muss auf einem vorhandenen Flügel liegen, innerhalb von dessen Höhe und neben den anderen Übergängen des Flügels. Abhilfe: Den Übergang verschieben, schmaler machen oder entfernen oder ihm einen anderen Flügel geben.	Un passage de porte est l'endroit où les fils, les câbles et les tuyaux franchissent la charnière d'un vantail. Il doit se trouver sur un vantail existant, dans sa hauteur et à côté des autres passages du vantail. Solution : déplacer, rétrécir ou supprimer le passage, ou lui donner un autre vantail.	Un paso de puerta es el lugar donde los hilos, cables y tubos cruzan la bisagra de una hoja. Debe estar en una hoja que exista, dentro de su altura y al lado de los demás pasos de la hoja. Solución: mover, estrechar o quitar el paso, o darle otra hoja.
@@ -73,6 +74,7 @@ A folder per structure identifier of the page tree, e.g. =A1 with +CAB1 in it	Ei
 A function of {} is protected: remove its protection to change or delete it	Eine Funktion von {} ist geschützt: Heben Sie den Schutz auf, um sie zu ändern oder zu löschen	Une fonction de {} est protégée : retirez sa protection pour la modifier ou la supprimer	Una función de {} está protegida: quite su protección para cambiarla o borrarla
 A global replacement table has no next level to fall back to	Eine globale Ersetzungstabelle hat keine nächste Ebene, auf die sie zurückfallen könnte	Une table de remplacement globale n'a pas de niveau suivant vers lequel se replier	Una tabla de sustitución global no tiene un nivel siguiente al que recurrir
 A harness does not fit the schematic or its own topology: a wire no longer exists, a segment or connector is at no node, a wire finds no way through the segments, or a bend is tighter than the bundle allows. Fix: assign the wires of the harness again, complete the segments and nodes, or widen the bend.	Ein Kabelbaum passt nicht zum Schaltplan oder zu seiner eigenen Topologie: Eine Leitung existiert nicht mehr, ein Segment oder Stecker liegt an keinem Knoten, eine Leitung findet keinen Weg durch die Segmente, oder eine Biegung ist enger, als das Bündel erlaubt. Behebung: Die Leitungen des Kabelbaums neu zuordnen, Segmente und Knoten ergänzen oder die Biegung weiten.	Un faisceau ne correspond pas au schéma ou à sa propre topologie : un fil n'existe plus, un segment ou un connecteur n'est à aucun nœud, un fil ne trouve pas de chemin par les segments, ou une courbure est plus serrée que le toron ne le permet. Correction : réaffecter les fils du faisceau, compléter les segments et les nœuds ou élargir la courbure.	Un mazo no encaja con el esquema o con su propia topología: un hilo ya no existe, un segmento o conector no está en ningún nodo, un hilo no encuentra camino por los segmentos, o una curva es más cerrada de lo que permite el haz. Corrección: volver a asignar los hilos del mazo, completar segmentos y nodos o abrir la curva.
+A harness goes with the source harness, an enclosure with the source panel	Ein Kabelbaum gehört zur Quelle harness, ein Gehäuse zur Quelle panel	Un faisceau va avec la source harness, une armoire avec la source panel	Un mazo va con la fuente harness, un armario con la fuente panel
 A harness or a cable accessory shows a tag other than the name of its device	Ein Kabelbaum oder ein Kabelzubehör zeigt ein anderes Kennzeichen als der Name seines Betriebsmittels	Un faisceau ou un accessoire de câble affiche un repère autre que le nom de son appareil	Un mazo o un accesorio de cable muestra una designación distinta del nombre de su aparato
 A jumper of a terminal strip joins no terminals, ends at one that is not on the strip or does not fit the terminal, or a PLC address or symbolic address is used more than once. Fix: set the jumper again in the strip window, and give each PLC point an address of its own.	Eine Brücke einer Klemmenleiste verbindet keine Klemmen, endet an einer Klemme außerhalb der Leiste oder passt nicht zur Klemme, oder eine SPS-Adresse oder symbolische Adresse ist mehrfach vergeben. Behebung: Die Brücke im Leistenfenster neu setzen und jedem SPS-Punkt eine eigene Adresse geben.	Un pont d'un bornier ne relie aucune borne, se termine sur une borne hors du bornier ou ne convient pas à la borne, ou une adresse d'automate ou une adresse symbolique est utilisée plusieurs fois. Correction : redéfinir le pont dans la fenêtre du bornier et donner à chaque point d'automate sa propre adresse.	Un puente de una regleta no une bornes, acaba en uno que no está en la regleta o no sirve para el borne, o una dirección de PLC o una dirección simbólica se usa más de una vez. Corrección: volver a poner el puente en la ventana de la regleta y dar a cada punto del PLC una dirección propia.
 A layer needs a name	Eine Ebene braucht einen Namen	Un calque doit avoir un nom	Una capa necesita un nombre
@@ -415,6 +417,7 @@ Buzzer	Summer	Ronfleur	Zumbador
 Buzzer BZ (JIS)	Summer BZ (JIS)	Ronfleur BZ (JIS)	Zumbador BZ (JIS)
 By cross-section (thickest first)	Nach Querschnitt (dickste zuerst)	Par section (la plus forte d'abord)	Por sección (la mayor primero)
 By device	Nach Betriebsmittel	Par appareil	Por equipo
+By device tag	Nach Betriebsmittelkennzeichen	Par repère d'appareil	Por identificador de aparato
 By position (top left first)	Nach Position (oben links zuerst)	Par position (en haut à gauche d'abord)	Por posición (arriba a la izquierda primero)
 By wire number	Nach Drahtnummer	Par numéro de fil	Por número de cable
 B{}: {}° down, R {} mm, at {} mm	B{}: {}° nach unten, R {} mm, bei {} mm	B{} : {}° vers le bas, R {} mm, à {} mm	B{}: {}° hacia abajo, R {} mm, a {} mm
@@ -576,6 +579,7 @@ Colour of new objects being placed	Farbe neuer Objekte beim Platzieren	Couleur d
 Colour of selected objects	Farbe ausgewählter Objekte	Couleur des objets sélectionnés	Color de los objetos seleccionados
 Colour or number of the connection	Farbe oder Nummer der Verbindung	Couleur ou numéro de la liaison	Color o número de la conexión
 Column Segment is missing	Spalte Segment fehlt	La colonne Segment manque	Falta la columna Segment
+Column by column	Spalte für Spalte	Colonne par colonne	Columna por columna
 Column of the main function	Spalte der Hauptfunktion	Colonne de la fonction principale	Columna de la función principal
 Column {} cannot be changed	Spalte {} kann nicht geändert werden	La colonne {} ne peut pas être modifiée	La columna {} no se puede cambiar
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Spalten in ihrer Reihenfolge, durch ; getrennt, nach Name oder Eigenschaftsschlüssel, jede mit eigener Überschrift nach = (Standard: alle Spalten)	Colonnes dans leur ordre, séparées par ;, par nom ou clé de propriété, chacune avec son propre titre après = (par défaut : toutes les colonnes)	Columnas en su orden, separadas por ;, por nombre o clave de propiedad, cada una con su propio encabezado después de = (predeterminado: todas las columnas)
@@ -882,6 +886,7 @@ Doors and windows go into walls	Türen und Fenster kommen in Wände	Les portes e
 Double socket outlet with PE	Doppelsteckdose mit Schutzkontakt	Prise double avec terre	Toma doble con tierra
 Downstream	Nachgeschaltet	Aval	Aguas abajo
 Downward shift of the connection point designations	Abwärtsverschiebung der Anschlussbezeichnungen	Décalage vers le bas des désignations de connexion	Desplazamiento hacia abajo de las designaciones de conexión
+Downwards	Nach unten	Vers le bas	Hacia abajo
 Drag chain	Energiekette	Chaîne porte-câbles	Cadena portacables
 Drawing element	Zeichnungselement	Élément de dessin	Elemento de dibujo
 Drawing number	Zeichnungsnummer	Numéro de plan	Número de plano
@@ -890,6 +895,7 @@ Drill	Bohrer	Foret	Broca
 Drilling	Bohren	Perçage	Taladrado
 Drilling and milling centre	Bohr- und Fräszentrum	Centre de perçage et de fraisage	Centro de taladrado y fresado
 Drilling patterns of the parts	Bohrbilder der Artikel	Plans de perçage des articles	Patrones de taladrado de los artículos
+Drilling data	Bohrdaten	Données de perçage	Datos de taladrado
 Drive type	Antriebsart	Type d'entraînement	Tipo de transmisión
 Driven by	Angetrieben von	Entraîné par	Accionado por
 Driven machine	Angetriebene Maschine	Machine entraînée	Máquina accionada
@@ -961,12 +967,12 @@ Enclosure body	Gehäusekörper	Corps de l'armoire	Cuerpo del armario
 Enclosure climate	Gehäuseklimatisierung	Climatisation des armoires	Climatización de armarios
 Enclosure light	Schaltschrankleuchte	Éclairage d'armoire	Luz de armario
 Enclosure not found - choose another one in the page properties	Gehäuse nicht gefunden – wählen Sie in den Seiteneigenschaften ein anderes	Enveloppe introuvable - choisissez-en une autre dans les propriétés de la page	Envolvente no encontrada - elige otra en las propiedades de la página
+Enclosure whose single wires are listed, e.g. +CAB1 (default: all)	Gehäuse, dessen Einzeladern aufgeführt werden, z. B. +CAB1 (Vorgabe: alle)	Armoire dont les fils simples sont listés, p. ex. +CAB1 (par défaut : toutes)	Armario cuyos hilos sueltos se enumeran, p. ej. +CAB1 (por defecto: todos)
 Enclosures and panel items bound to the device of their tag	Gehäuse und Aufbauelemente an das Betriebsmittel ihres Kennzeichens gebunden	Enveloppes et éléments d'implantation liés à l'appareil de leur repère	Envolventes y elementos de montaje vinculados al aparato de su designación
 Encoder	Geber	Codeur	Encoder
 Encrypted PDF files cannot be read	Verschlüsselte PDF-Dateien können nicht gelesen werden	Les fichiers PDF chiffrés ne peuvent pas être lus	No se pueden leer archivos PDF cifrados
 End bracket	Endhalter	Butée d'arrêt	Soporte final
 End customer	Endkunde	Client final	Cliente final
-End mill	Schaftfräser	Fraise à queue	Fresa de mango
 End of a suite, free-standing	Anfang/Ende einer Reihe, freistehend	Début/fin d'une rangée, autoportante	Inicio/final de una fila, autoportante
 End of a suite, wall mounted	Anfang/Ende einer Reihe, Wandmontage	Début/fin d'une rangée, montage mural	Inicio/final de una fila, montaje mural
 End plate	Abschlussdeckel	Flasque d'extrémité	Tapa final
@@ -1864,6 +1870,7 @@ No rooms found in the floor plan	Keine Räume im Grundriss erkannt	Aucune pièce
 No rooms on this level	Keine Räume auf dieser Ebene	Aucune salle à ce niveau	No hay salas en este nivel
 No segment template named {}	Keine Segmentvorlage namens {}	Aucun modèle de segment nommé {}	No hay ninguna plantilla de segmento llamada {}
 No simulation scenario tests that {} starts and stops as intended	Kein Simulationsszenario prüft, ob {} wie vorgesehen startet und stoppt	Aucun scénario de simulation ne teste si {} démarre et s'arrête comme prévu	Ningún escenario de simulación comprueba que {} arranque y pare como está previsto
+No single wire is routed in the panel layout: place the devices and check the open wires	Im Schaltschrankaufbau ist keine Einzelader verlegt: Geräte platzieren und offene Leitungen prüfen	Aucun fil simple n'est routé dans l'implantation d'armoire : placez les appareils et vérifiez les fils ouverts	Ningún hilo suelto está enrutado en el diseño del armario: coloque los aparatos y revise los hilos abiertos
 No subproject {}	Kein Teilprojekt {}	Aucun sous-projet {}	No hay ningún subproyecto {}
 No such inner wall	Keine solche Innenwand	Aucun mur intérieur de ce type	No existe esa pared interior
 No such page or level	Keine solche Seite oder keine solche Etage	Page ou niveau introuvable	No existe esa página o nivel
@@ -2492,7 +2499,6 @@ Reception	Empfang	Accueil	Recepción
 Recessed light	Einbauleuchte	Encastré lumineux	Luminaria empotrada
 Record of the file	Datensatz der Datei	Enregistrement du fichier	Registro del archivo
 Record {} ({}): the object of the field {} does not exist	Datensatz {} ({}): Das Objekt des Feldes {} existiert nicht	Enregistrement {} ({}) : l'objet du champ {} n'existe pas	Registro {} ({}): el objeto del campo {} no existe
-Rectangular punch	Rechteckstempel	Poinçon rectangulaire	Punzón rectangular
 Rectifier	Gleichrichter	Redresseur	Rectificador
 Rectifier / inverter AC/DC, bidirectional	Gleich- / Wechselrichter AC/DC, bidirektional	Redresseur / onduleur AC/DC, bidirectionnel	Rectificador / inversor AC/DC, bidireccional
 Redline	Redline	Redline	Redline
@@ -2620,7 +2626,6 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Räume und Leuchten für DIALux und Relux (IFC)	Salles et luminaires pour DIALux et Relux (IFC)	Salas y luminarias para DIALux y Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Räume und Leuchten für DIALux und Relux (STF)	Salles et luminaires pour DIALux et Relux (STF)	Salas y luminarias para DIALux y Relux (STF)
 Rooms without a level	Räume ohne Etage	Salles sans niveau	Salas sin nivel
-Round punch	Rundstempel	Poinçon rond	Punzón redondo
 Route {}	Route {}	Tracé {}	Ruta {}
 Route {} has no control point {}	Verlegung {} hat keinen Stützpunkt {}	Le tracé {} n'a pas de point de passage {}	El recorrido {} no tiene punto de paso {}
 Routing cables and pipes in 3D	Kabel und Rohre werden in 3D verlegt	Routage des câbles et tuyaux en 3D	Trazando cables y tuberías en 3D
@@ -2644,6 +2649,7 @@ Routing rule {}: the {} does not admit them, step {} is skipped for {}	Verlegere
 Routing rule {}: the {} is closed, step {} is skipped	Verlegeregel {}: Gesperrt: {}. Schritt {} wird übersprungen	Règle de routage {} : bloqué : {}. L'étape {} est ignorée	Regla de tendido {}: bloqueada: {}. El paso {} se omite
 Routing rule {}: what has control points or follows another route is not led by it: {}	Verlegeregel {}: Was Stützpunkte hat oder einer anderen Verlegung folgt, führt sie nicht: {}	Règle de routage {} : elle ne guide pas ce qui a des points de passage ou suit un autre tracé : {}	Regla de tendido {}: no guía lo que tiene puntos de paso o sigue otro recorrido: {}
 Routing rule {}: {} is no longer in the panel layout, its control points are kept	Verlegeregel {}: {} ist nicht mehr im Schaltschrankaufbau, die Stützpunkte bleiben erhalten	Règle de routage {} : {} n'est plus dans l'implantation de l'armoire, ses points de passage sont conservés	Regla de tendido {}: {} ya no está en el diseño del armario, sus puntos de paso se conservan
+Row by row	Reihe für Reihe	Rangée par rangée	Fila por fila
 Row {} not found	Zeile {} nicht gefunden	Ligne {} introuvable	Fila {} no encontrada
 Row {}: no job	Zeile {}: kein Auftrag	Ligne {} : pas d'ordre	Fila {}: sin orden
 Row {}: unknown status {}	Zeile {}: unbekannter Status {}	Ligne {} : état inconnu {}	Fila {}: estado desconocido {}
@@ -2757,6 +2763,7 @@ Setting {} is given twice: its full key counts	Einstellung {} ist doppelt angege
 Setting {} takes a single value, not a list or an object: its value is left out	Einstellung {} nimmt einen einzelnen Wert, keine Liste und kein Objekt: ihr Wert wird ausgelassen	Le paramètre {} prend une seule valeur, ni liste ni objet : sa valeur est ignorée	El ajuste {} admite un solo valor, no una lista ni un objeto: su valor se omite
 Setting {} takes a whole number from {} to {}: {} is read as {}	Einstellung {} nimmt eine ganze Zahl von {} bis {}: {} wird als {} gelesen	Le paramètre {} prend un nombre entier de {} à {} : {} est lu comme {}	El ajuste {} admite un número entero de {} a {}: {} se lee como {}
 Several combinations fit: give a value for {}	Mehrere Kombinationen passen: einen Wert angeben für {}	Plusieurs combinaisons conviennent : donnez une valeur pour {}	Varias combinaciones encajan: indique un valor para {}
+Several copper bars are named {}: use the id	Mehrere Kupferschienen heißen {}: die ID verwenden	Plusieurs barres de cuivre s'appellent {} : utiliser l'id	Varias pletinas de cobre se llaman {}: usar el id
 Several pages are named {}, give the full name: {}	Mehrere Seiten heißen {}, geben Sie den vollständigen Namen an: {}	Plusieurs pages s'appellent {}, indiquez le nom complet : {}	Varias páginas se llaman {}, indique el nombre completo: {}
 Several pages are named {}, rename one of them	Mehrere Seiten heißen {}, benennen Sie eine davon um	Plusieurs pages s'appellent {}, renommez l'une d'elles	Varias páginas se llaman {}, cambie el nombre de una de ellas
 Several pages would have the same full name: {}. Rename or renumber them first	Mehrere Seiten hätten denselben vollständigen Namen: {}. Benennen oder nummerieren Sie sie zuerst um	Plusieurs pages auraient le même nom complet : {}. Renommez-les ou renumérotez-les d'abord	Varias páginas tendrían el mismo nombre completo: {}. Cámbieles antes el nombre o el número
@@ -3012,7 +3019,6 @@ Take the protection off {}	Den Schutz von {} aufheben	Retirer la protection de {
 Taking the keys of the standard {} would change the drawing of {}	Die Schlüssel der Norm {} zu übernehmen würde die Zeichnung von {} ändern	Reprendre les clés de la norme {} changerait le dessin de {}	Adoptar las claves de la norma {} cambiaría el dibujo de {}
 Tank	Tank	Réservoir	Depósito
 Tanks	Behälter	Réservoirs	Depósitos
-Tap	Gewindebohrer	Taraud	Macho de roscar
 Tape	Band	Ruban	Cinta
 Tapped hole	Gewindebohrung	Trou taraudé	Agujero roscado
 Task area {}	Sehaufgabe {}	Zone de travail {}	Área de tarea {}
@@ -3399,9 +3405,11 @@ The project folder is too large for the daily backup (more than {} MB)	Der Proje
 The project has another symbol of this name: this one is added beside it	Das Projekt hat ein anderes Symbol dieses Namens: Dieses kommt daneben hinzu	Le projet a un autre symbole de ce nom : celui-ci est ajouté à côté	El proyecto tiene otro símbolo con este nombre: este se añade a su lado
 The project has changes that are not committed: commit them first, then pull	Das Projekt hat Änderungen, die nicht committet sind: Committen Sie sie zuerst, dann machen Sie den Pull	Le projet a des modifications sans commit : faites d'abord leur commit, puis le pull	El proyecto tiene cambios sin commit: haga primero el commit y después el pull
 The project has no device of this tag	Das Projekt hat kein Betriebsmittel mit diesem Kennzeichen	Le projet n'a aucun appareil avec ce repère	El proyecto no tiene ningún dispositivo con este identificador
+The project has no copper bars	Das Projekt hat keine Kupferschienen	Le projet n'a pas de barres de cuivre	El proyecto no tiene pletinas de cobre
 The project has no harnesses	Das Projekt hat keine Kabelbäume	Le projet n'a aucun faisceau	El proyecto no tiene mazos
 The project has no panel layout	Das Projekt hat keinen Schaltschrankaufbau	Le projet n'a pas d'implantation d'armoire	El proyecto no tiene diseño de armario
 The project has no report blocks	Das Projekt hat keine Auswertungsblöcke	Le projet n'a aucun bloc de rapports	El proyecto no tiene bloques de informes
+The project has several copper bars: name one or export them all	Das Projekt hat mehrere Kupferschienen: eine nennen oder alle exportieren	Le projet a plusieurs barres de cuivre : en nommer une ou les exporter toutes	El proyecto tiene varias pletinas de cobre: indicar una o exportarlas todas
 The project has several harnesses: {}	Das Projekt hat mehrere Kabelbäume: {}	Le projet a plusieurs faisceaux : {}	El proyecto tiene varios mazos: {}
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Das Projekt liegt im Dateiformat {} vor, geschrieben von einer neueren Version von OpenECraft; diese Version ({}) öffnet Dateiformate bis {}. Aktualisieren Sie OpenECraft, um es zu öffnen.	Le projet est au format de fichier {}, écrit par une version plus récente d'OpenECraft ; cette version ({}) ouvre les formats de fichier jusqu'à {}. Mettez OpenECraft à jour pour l'ouvrir.	El proyecto está en el formato de archivo {}, escrito por una versión más reciente de OpenECraft; esta versión ({}) abre formatos de archivo hasta el {}. Actualice OpenECraft para abrirlo.
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to the release of {} or a later one to open it.	Das Projekt liegt im Dateiformat {} vor, geschrieben von einer neueren Version von OpenECraft; diese Version ({}) öffnet Dateiformate bis {}. Aktualisieren Sie OpenECraft auf die Version vom {} oder eine spätere, um es zu öffnen.	Le projet est au format de fichier {}, écrit par une version plus récente d'OpenECraft ; cette version ({}) ouvre les formats de fichier jusqu'à {}. Mettez OpenECraft à jour vers la version du {} ou une plus récente pour l'ouvrir.	El proyecto está en el formato de archivo {}, escrito por una versión más reciente de OpenECraft; esta versión ({}) abre formatos de archivo hasta el {}. Actualice OpenECraft a la versión del {} o a una posterior para abrirlo.
@@ -3600,6 +3608,8 @@ Timer relay coil, on-delay	Spule Zeitrelais, anzugsverzögert	Bobine de relais t
 Title block {} comes from standard {}, further down the list than {}	Schriftfeld {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le cartouche {} vient de la norme {}, plus bas dans la liste que {}	El cajetín {} viene de la norma {}, más abajo en la lista que {}
 Title blocks and report forms	Schriftfelder und Auswertungsformulare	Cartouches et formulaires de rapports	Cajetines y formularios de informes
 To order	Zu bestellen	À commander	A pedir
+To the left	Nach links	Vers la gauche	Hacia la izquierda
+To the right	Nach rechts	Vers la droite	Hacia la derecha
 Tonne	Tonne	Tonne	Tonelada
 Too warm: {}	Zu warm: {}	Trop chaud : {}	Demasiado caliente: {}
 Total length (m)	Gesamtlänge (m)	Longueur totale (m)	Longitud total (m)
@@ -3715,6 +3725,7 @@ Unknown property {} in the format	Unbekannte Eigenschaft {} im Format	Propriét�
 Unknown replacement table {} in the format	Unbekannte Ersetzungstabelle {} im Format	Table de remplacement {} inconnue dans le format	Tabla de sustitución {} desconocida en el formato
 Unknown revision	Unbekannte Revision	Révision inconnue	Revisión desconocida
 Unknown settings level: {}	Unbekannte Einstellungsebene: {}	Niveau de réglages inconnu : {}	Nivel de ajustes desconocido: {}
+Unknown source {}, use panel, harness or all	Unbekannte Quelle {}, panel, harness oder all verwenden	Source inconnue {}, utilisez panel, harness ou all	Fuente desconocida {}, use panel, harness o all
 Unknown symbol	Unbekanntes Symbol	Symbole inconnu	Símbolo desconocido
 Unknown symbol '{}'	Unbekanntes Symbol '{}'	Symbole inconnu '{}'	Símbolo desconocido '{}'
 Unknown tool {}	Unbekanntes Werkzeug {}	Outil inconnu {}	Herramienta desconocida {}
@@ -3729,6 +3740,7 @@ Unterminated symbol record	Unvollständiger Symboldatensatz	Enregistrement de sy
 Unused connection points	Nicht belegte Anschlusspunkte	Points de connexion non utilisés	Puntos de conexión no utilizados
 Upper limit of the setting range	Obergrenze des Einstellbereichs	Limite supérieure de la plage de réglage	Límite superior del rango de ajuste
 Upstream	Vorgeschaltet	Amont	Aguas arriba
+Upwards	Nach oben	Vers le haut	Hacia arriba
 Use drawn wire targets	Gezeichnete Drahtziele verwenden	Utiliser les destinations des fils dessinés	Usar los destinos de los hilos dibujados
 User defined	Benutzerdefiniert	Défini par l'utilisateur	Definido por el usuario
 User symbols	Benutzersymbole	Symboles utilisateur	Símbolos de usuario
@@ -3840,6 +3852,7 @@ Wire {} – {} changed after it was wired	Draht {} – {} wurde nach dem Verdrah
 Wires at connection points	Leiter an Anschlüssen	Fils aux points de connexion	Cables en los puntos de conexión
 Wires at terminal clamps	Leiter an Klemmstellen	Conducteurs aux points de serrage des bornes	Conductores en los bornes
 Wires from the door into another enclosure cannot follow a route or be followed	Leitungen von der Tür in ein anderes Gehäuse können keiner Verlegung folgen, und ihnen kann keine folgen	Les fils de la porte vers une autre enveloppe ne peuvent ni suivre un parcours ni être suivis	Los hilos de la puerta a otra envolvente no pueden seguir un recorrido ni ser seguidos
+Wires in the list: harness, panel (single wires of the panel layout) or all (default: harness, panel in a project without harnesses)	Leitungen in der Liste: harness, panel (Einzeladern des Schaltschrankaufbaus) oder all (Vorgabe: harness, in einem Projekt ohne Kabelbäume panel)	Fils de la liste : harness, panel (fils simples de l'implantation d'armoire) ou all (par défaut : harness, panel dans un projet sans faisceaux)	Hilos de la lista: harness, panel (hilos sueltos del diseño del armario) o all (por defecto: harness, panel en un proyecto sin mazos)
 Wires, cable symbols, connection definitions, cable definitions, bus connections and field cables bound to the cable of their tag	Drähte, Kabelsymbole, Verbindungsdefinitionen, Kabeldefinitionen, Busverbindungen und Feldkabel an das Kabel ihres Kennzeichens gebunden	Fils, symboles de câble, définitions de connexion, définitions de câble, liaisons de bus et câbles de terrain liés au câble de leur repère	Hilos, símbolos de cable, definiciones de conexión, definiciones de cable, conexiones de bus y cables de campo vinculados al cable de su designación
 Wires, cables and tubes	Drähte, Kabel und Schläuche	Fils, câbles et tuyaux	Cables, mangueras y tubos
 Wiring machine	Drahtkonfektionierautomat	Machine de câblage	Máquina de cableado
@@ -4131,6 +4144,7 @@ yellow	gelb	jaune	amarillo
 {} further values could not be taken	{} weitere Werte konnten nicht übernommen werden	{} autres valeurs n'ont pas pu être reprises	{} valores más no se pudieron tomar
 {} has neither a light distribution nor a luminous flux	{} hat weder Lichtverteilung noch Lichtstrom	{} n'a ni distribution lumineuse ni flux lumineux	{} no tiene distribución luminosa ni flujo luminoso
 {} has no MTTFd, B10d, PL or PFHd	{} hat weder MTTFd, B10d, PL noch PFHd	{} n'a ni MTTFd, ni B10d, ni PL, ni PFHd	{} no tiene MTTFd, B10d, PL ni PFHd
+{} has no copper bars	{} hat keine Kupferschienen	{} n'a pas de barres de cuivre	{} no tiene pletinas de cobre
 {} has no door or window {}	{} hat keine Tür und kein Fenster {}	{} n'a pas de porte ni de fenêtre {}	{} no tiene puerta ni ventana {}
 {} has no expression	{} hat keinen Ausdruck	{} n'a pas d'expression	{} no tiene ninguna expresión
 {} has no ferrule	{} hat keine Aderendhülse	{} n'a pas d'embout	{} no tiene puntera
@@ -4144,7 +4158,6 @@ yellow	gelb	jaune	amarillo
 {} has no unit	{} hat keine Einheit	{} n'a pas d'unité	{} no tiene unidad
 {} has no value to freeze	{} hat keinen Wert zum Einfrieren	{} n'a pas de valeur à figer	{} no tiene valor que congelar
 {} has no {} free rack units	{} hat keine {} freien Höheneinheiten	{} n'a pas {} unités libres	{} no tiene {} unidades libres
-{} has nothing to manufacture	{} hat nichts zu fertigen	{} n'a rien à fabriquer	{} no tiene nada que fabricar
 {} has several values: a format computes one	{} hat mehrere Werte: ein Format berechnet einen	{} a plusieurs valeurs : un format en calcule une	{} tiene varios valores: un formato calcula uno
 {} has the function kind {} in every standard, not {}	{} hat in jeder Norm die Funktionsart {}, nicht {}	{} a le type de fonction {} dans chaque norme, pas {}	{} tiene el tipo de función {} en todas las normas, no {}
 {} has the project open with OpenECraft {} (connection version {}), this program is OpenECraft {} (connection version {}): everyone who shares the folder has to use the same version	{} hat das Projekt mit OpenECraft {} geöffnet (Verbindungsversion {}), dieses Programm ist OpenECraft {} (Verbindungsversion {}): Alle, die den Ordner gemeinsam nutzen, müssen dieselbe Version verwenden	{} a ouvert le projet avec OpenECraft {} (version de connexion {}), ce programme est OpenECraft {} (version de connexion {}) : tous ceux qui partagent le dossier doivent utiliser la même version	{} tiene el proyecto abierto con OpenECraft {} (versión de conexión {}), este programa es OpenECraft {} (versión de conexión {}): todos los que comparten la carpeta deben usar la misma versión
@@ -4518,6 +4531,7 @@ yellow	gelb	jaune	amarillo
 {}: mounting problem {}: {}	{}: Montageproblem {}: {}	{} : problème de montage {} : {}	{}: problema de montaje {}: {}
 {}: neither a rated short-time withstand current (Icw) nor a rated conditional short-circuit current (Icc) is declared	{}: Weder ein Bemessungskurzzeitstrom (Icw) noch ein bedingter Bemessungskurzschlussstrom (Icc) ist angegeben	{} : ni courant assigné de courte durée admissible (Icw) ni courant de court-circuit conditionnel assigné (Icc) n'est déclaré	{}: no se declara ni una corriente asignada de corta duración admisible (Icw) ni una corriente de cortocircuito condicional asignada (Icc)
 {}: no consumption data for {}	{}: keine Verbrauchsangaben für {}	{} : pas de consommation pour {}	{}: sin datos de consumo para {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: keine Bohrdaten, Bohrungen oder Ausschnitte auf {} sind angenommen: {}	{} : pas de données de perçage, trous ou découpes sur {} supposés : {}	{}: sin datos de taladrado, taladros o recortes en {} supuestos: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: kein Brückenartikel für Brücke {} (technische Daten Jumper des Klemmenartikels)	{} : aucun article de pont pour le pont {} (données techniques Jumper de l'article de borne)	{}: ningún artículo de puente para el puente {} (datos técnicos Jumper del artículo de borna)
 {}: no light	{}: kein Licht	{} : pas de lumière	{}: sin luz
 {}: no part assigned	{}: kein Artikel zugewiesen	{} : aucun article affecté	{}: ningún artículo asignado

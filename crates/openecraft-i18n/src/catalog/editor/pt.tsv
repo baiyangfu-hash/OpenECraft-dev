@@ -838,6 +838,8 @@ Devices in the box: {}	Dispositivos na caixa: {}
 Devices of a channel	Dispositivos de um canal
 Devices of {}	Dispositivos de {}
 Devices placed on the page get its structure; their tags are shown without it.	Os dispositivos posicionados na página recebem sua estrutura; seus identificadores são exibidos sem ela.
+Devices placed: {}	Aparelhos posicionados: {}
+Devices placed: {}, no room here for {}	Aparelhos posicionados: {}, sem espaço aqui para {}
 Devices to place	Dispositivos a posicionar
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	Os dispositivos cuja função principal está na caixa recebem os identificadores definidos aqui; aspectos vazios são herdados da página ou de uma caixa envolvente.
 Devices, connections and terminals: filter, fill, find and replace, CSV	Dispositivos, conexões e bornes: filtrar, preencher, localizar e substituir, CSV
@@ -1306,6 +1308,7 @@ Holders on the roof	Suportes no telhado
 Holders on the walls	Suportes nas paredes
 Holds the time of the simulation; devices can still be operated	Pausa o tempo da simulação; os dispositivos ainda podem ser acionados
 Hole to sheet edge	Furo até a borda da chapa
+Holes and cutouts by machine	Furos e recortes por máquina
 Home	Início
 Hook distance	Distância dos ganchos
 Horizontal	Horizontal
@@ -1449,6 +1452,7 @@ Items copied: {}	Elementos copiados: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Elementos copiados: {} (dispositivos omitidos: {}, um dispositivo é posicionado uma única vez)
 Items cut: {}	Elementos recortados: {}
 Items cut: {} (devices back to the devices to place: {})	Elementos recortados: {} (dispositivos devolvidos aos dispositivos a posicionar: {})
+Items numbered: {}	Itens numerados: {}
 Items on the layer	Itens na camada
 Items pasted: {}	Elementos colados: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Os itens com ancoragem a mantêm; os demais são inseridos em relação ao clique.
@@ -1533,6 +1537,8 @@ Left edges	Bordas esquerdas
 Left leaf	Folha esquerda
 Left or top end	Extremidade esquerda ou superior
 Left out when it is empty in every row	Omitida quando está vazia em todas as linhas
+Legend number	Número da legenda
+Legend numbers	Números da legenda
 Legend plates (door devices)	Plaquetas de identificação (dispositivos da porta)
 Length from the node to the device	Comprimento do nó até o dispositivo
 Length inside an enclosure	Comprimento dentro de um gabinete
@@ -1613,6 +1619,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Lumin
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Luminárias: {} ({} × {}), {} lx em média, uniformidade {}
 Luminance of the background	Luminância do fundo
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Fluxo luminoso que esta luminária fornece em operação de emergência com uma unidade de emergência própria, seja qual for o que sua peça indica; 0: como sua peça indica
+Machining	Usinagem
 Macro boxes	Caixas de macro
 Macro boxes ({})	Caixas de macro ({})
 Macro saved to the library	Macro salva na biblioteca
@@ -1697,6 +1704,7 @@ Mounted on	Montado em
 Mounting assistant: the panel items in mounting order with their place and part	Assistente de montagem: os itens do painel na ordem de montagem com seu local e peça
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Distância de montagem lado a lado; as peças acrescentam a sua (Clearance left / right)
 Mounting height: {}	Altura de montagem: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Layout de montagem – arraste aparelhos, trilhos e canaletas para movê-los no armário; clique duplo para as propriedades
 Mounting planes	Planos de montagem
 Mounting plate: {} holes, {} cutouts	Placa de montagem: {} furos, {} recortes
 Mounting point	Ponto de montagem
@@ -1951,6 +1959,7 @@ Number devices	Numerar dispositivos
 Number of points	Número de pontos
 Number prefix	Prefixo de número
 Number the pages with every generation	Numerar as páginas a cada geração
+Number the legend	Numerar a legenda
 Number wires	Numerar fios
 Number within the section if the target is in the same section	Número na seção se o destino estiver na mesma seção
 Numbering	Numeração
@@ -2222,6 +2231,7 @@ Place in the site plan	Colocar na planta de situação
 Place text	Posicionar texto
 Place the georeferenced point everything is measured from	Colocar o ponto georreferenciado a partir do qual tudo é medido
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Colocar o ponto georreferenciado da instalação na planta de situação; suas coordenadas vão para o painel Edifícios e cada ponto é medido a partir dele
+Place {} devices in a row	Posicionar {} aparelhos em fila
 Placed	Posicionado
 Placed by hand	Posicionado manualmente
 Placed by hand; choosing a side places them anew.	Posicionados manualmente; escolher um lado os posiciona de novo.
@@ -2239,8 +2249,10 @@ Placement schemes	Esquemas de posicionamento
 Placements: {} of {} checked	Colocações: {} de {} marcadas
 Places	Posições
 Places the table of a report on the page; it follows the project	Coloca a tabela de um relatório na página; acompanha o projeto
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Posiciona de uma vez todos os aparelhos da lista, cada um ao lado do anterior. Ctrl+clique ou Shift+clique na lista escolhe alguns deles.
 Placing symbols	Posicionar símbolos
 Placing {}	Posicionando {}
+Placing {} devices in a row	Posicionando {} aparelhos em fila
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Planeje dispositivos no diagrama unifilar, gere o esquema elétrico e mantenha ambos sincronizados
 Plant layout	Layout da planta
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Layout da planta, rede de rotas, planejamento de cabos de campo, equipotencialização e acessórios de cabo
@@ -2444,6 +2456,7 @@ Remove the folder from the database	Remover a pasta do banco de dados
 Remove the language (its translations stay in the dictionary)	Remover o idioma (suas traduções permanecem no dicionário)
 Remove the macro box (its items stay)	Remover a caixa de macro (seus itens permanecem)
 Remove the mounting plane with everything mounted on it	Remover o plano de montagem com tudo o que está montado nele
+Remove the numbers	Remover os números
 Remove the value	Remover o valor
 Remove the {} messages no longer reported	Remover as {} mensagens que não são mais relatadas
 Remove unused	Remover não usados
@@ -2608,6 +2621,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	Passa por {} pontos
 SVG drawing	Desenho SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Funções de segurança da ISO 13849-1: cada subsistema (entrada, lógica, saída) com os dispositivos de um canal, sua categoria, cobertura de diagnóstico e manobras por ano. Os dispositivos contam com PL / PFHd, MTTFd ou B10d de suas peças.
+Same number for the same part	Mesmo número para o mesmo artigo
 Save a selection under this name with another variant to add one.	Salve uma seleção com este nome e outra variante para adicionar uma.
 Save access	Salvar acesso
 Save and release	Salvar e liberar
@@ -2922,6 +2936,7 @@ Start byte	Byte inicial
 Start of a move: Keep connections the other way round	Início de um movimento: Manter conexões ao contrário
 Start of the arc	Início do arco
 Start point	Ponto inicial
+Start value	Valor inicial
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Inicia a simulação do projeto em repouso; acionado de novo, encerra-a; enquanto ela está em andamento, as páginas não podem ser editadas
 Station	Estação
 Stations and racks	Estações e racks
@@ -3637,6 +3652,7 @@ changed in the library	alterada na biblioteca
 computed	calculado
 connection point	ponto de conexão
 connection point (generated)	ponto de conexão (gerado)
+counted	contado
 current	atual
 description	descrição
 device centre	centro do dispositivo

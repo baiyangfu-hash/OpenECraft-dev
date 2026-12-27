@@ -218,6 +218,7 @@ Buzzer	蜂鸣器
 Buzzer BZ (JIS)	蜂鸣器 BZ (JIS)
 By cross-section (thickest first)	按截面积（最粗优先）
 By device	按设备
+By device tag	按设备标识
 By position (top left first)	按位置（左上优先）
 By wire number	按线号
 CPU	CPU
@@ -327,6 +328,7 @@ Colour of highlighted objects	突出显示的对象的颜色
 Colour of new objects being placed	正在放置的新对象的颜色
 Colour of selected objects	所选对象的颜色
 Column Segment is missing	缺少 Segment 列
+Column by column	逐列
 Column of the main function	主功能的列
 Column {} cannot be changed	列 {} 无法更改
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	按顺序排列的列，以 ; 分隔，按名称或属性键，每列可在 = 后给出自己的标题（默认：所有列）
@@ -567,12 +569,14 @@ Door leaf {} (front view)	门扇 {}（正视图）
 Double socket outlet with PE	带 PE 的双联插座
 Downstream	下级
 Downward shift of the connection point designations	连接点标识向下偏移
+Downwards	向下
 Drag chain	拖链
 Drawing number	图号
 Drawn	绘制
 Drill	钻头
 Drilling	钻孔
 Drilling and milling centre	钻铣加工中心
+Drilling data	钻孔数据
 Drive type	传动方式
 Driven by	驱动设备
 Driven machine	被驱动机器
@@ -636,7 +640,6 @@ Enclosures and panel items bound to the device of their tag	机柜和布局元�
 Encoder	编码器
 End bracket	终端固定件
 End customer	最终客户
-End mill	立铣刀
 End of a suite, free-standing	柜列端部，落地式
 End of a suite, wall mounted	柜列端部，壁挂式
 End plate	终端盖板
@@ -1725,7 +1728,6 @@ Rated speed	额定转速
 Rated torque	额定转矩
 Reached	已达到
 Reception	接待处
-Rectangular punch	矩形冲头
 Rectifier	整流器
 Rectifier / inverter AC/DC, bidirectional	整流器 / 逆变器 AC/DC，双向
 Redline	红线
@@ -1836,10 +1838,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	用于 DIALux 和 Relux 的房间和灯具 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	用于 DIALux 和 Relux 的房间和灯具 (STF)
 Rooms without a level	没有楼层的房间
-Round punch	圆形冲头
 Route {}	布线 {}
 Route {} has no control point {}	布线 {} 没有控制点 {}
 Routing list (3D)	布线列表 (3D)
+Row by row	逐行
 Row {} not found	未找到行 {}
 Row {}: no job	第 {} 行：无作业
 Row {}: unknown status {}	第 {} 行：未知状态 {}
@@ -2129,7 +2131,6 @@ Tabloid landscape	Tabloid 横向
 Tachometer	转速表
 Tank	油箱
 Tanks	储罐
-Tap	丝锥
 Tapped hole	螺纹孔
 Task area {}	任务区 {}
 Task areas	任务区
@@ -2370,6 +2371,8 @@ Timer relay coil, on-delay	时间继电器线圈，通电延时
 Title block {} comes from standard {}, further down the list than {}	标题栏 {} 来自标准 {}，在列表中位于 {} 之后
 Title blocks and report forms	标题栏和报表表单
 To order	待订购
+To the left	向左
+To the right	向右
 Total length (m)	总长度 (m)
 Total length (mm)	总长度 (mm)
 Total price	总价
@@ -2461,6 +2464,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	未知缩放 {}：keep、page 
 Unused connection points	未使用的连接点
 Upper limit of the setting range	设定范围上限
 Upstream	上级
+Upwards	向上
 User defined	用户定义
 User symbols	用户符号
 Utilisation (%)	利用率 (%)
@@ -2892,6 +2896,7 @@ yellow	黄色
 {}: mounting planes {} and {} run into each other	{}：安装平面 {} 与 {} 相互穿过
 {}: mounting problem {}: {}	{}：安装问题 {}：{}
 {}: no consumption data for {}	{}：没有 {} 的消耗数据
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}：无钻孔数据，{} 上的孔或开孔为假定值：{}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}：跳线 {} 没有跳线部件（端子部件的技术数据 Jumper）
 {}: no light	{}：无光
 {}: no part assigned	{}：未分配部件

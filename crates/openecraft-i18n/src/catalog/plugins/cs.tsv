@@ -261,7 +261,6 @@ Cut lengths of cables rounded up to this step in mm	Délky řezu kabelů zaokrou
 Cut lengths of tubes rounded up to this step in mm	Délky řezu trubek zaokrouhlené nahoru na tento krok v mm
 Cut lengths of wires rounded up to this step in mm	Délky řezu vodičů zaokrouhlené nahoru na tento krok v mm
 Cut lengths rounded up to this step in metres	Délky řezu zaokrouhlené nahoru na tento krok v metrech
-Cut threads on the machine	Řezat závity na stroji
 Cutting allowance per tube end in mm	Přídavek na řez na každý konec trubky v mm
 Cycle time in ms (default: 10)	Doba cyklu v ms (výchozí: 10)
 Date (YYYY-MM-DD)	Datum (RRRR-MM-DD)
@@ -324,6 +323,7 @@ Diameter of the rod, mm (default 16)	Průměr tyče, mm (výchozí 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Směr stopky: left, right, up nebo down (výchozí: podle vodičů v místě)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Směr pohledu ve stupních, ve směru hodinových ručiček v plánu: 0 se dívá podél x
 Distance between power and signal or fluid in mm	Vzdálenost mezi silovými a signálními obvody nebo tekutinami v mm
+Distance downwards in mm	Vzdálenost dolů v mm
 Distance from devices, rails and busbars in mm	Vzdálenost od přístrojů, lišt a přípojnic v mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Vzdálenost mezi řadami na ploché střeše nebo u pozemního pole v mm (0: v zimě bez zastínění)
 Distance from the face in mm (rails: standoff height)	Vzdálenost od plochy v mm (lišty: výška distančních sloupků)
@@ -334,6 +334,7 @@ Distance of devices to cable ducts	Vzdálenost přístrojů od kabelových kaná
 Distance of devices to the plate edge	Vzdálenost přístrojů od okraje desky
 Distance of the border from the paper edge in mm	Vzdálenost rámečku od okraje papíru v mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Vzdálenost bodů výpočtu v mm; 0: podle velikosti místnosti
+Distance to the right in mm	Vzdálenost doprava v mm
 Distribute vertically (default horizontally)	Rozmístit svisle (výchozí vodorovně)
 Distributes symbols, texts and graphics evenly between the first and the last one	Rovnoměrně rozmístí symboly, texty a grafiku mezi prvním a posledním
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Součinitel soudobosti spotřebičů (0: IEC 61439-1, tabulka 101)
@@ -605,8 +606,6 @@ Label shown with the value	Popisek zobrazený s hodnotou
 Landscape (true) or portrait (false)	Na šířku (true) nebo na výšku (false)
 Language of the project texts and reports (a project language, default the source language)	Jazyk textů projektu a výkazů (jazyk projektu, výchozí je zdrojový jazyk)
 Language the project texts are written in, e.g. en	Jazyk, ve kterém jsou texty projektu napsány, např. en
-Larger round holes are milled, mm	Větší kruhové otvory se frézují, mm
-Largest difference between hole and tool, mm	Největší rozdíl mezi otvorem a nástrojem, mm
 Latitude in degrees, north positive; give it with the longitude	Zeměpisná šířka ve stupních, sever kladně; zadejte ji spolu se zeměpisnou délkou
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Zeměpisná šířka roku bez souboru ve stupních, sever kladně; bez zadání: hodnota pozemku (se zeměpisnou délkou)
 Layer name	Název vrstvy
@@ -857,11 +856,9 @@ No connection class {}	Žádná třída spojení {}
 No connection point {} on this page	Na této stránce není přípojný bod {}
 No connection symbol with id {}	Žádný symbol spojení s id {}
 No control point {}	Žádný průchozí bod {}
-No copper bar {}	Žádná měděná přípojnice {}
 No device description {}	Žádný popis zařízení {}
 No device group {}	Žádná skupina přístrojů {}
 No earth electrode {} in building {}	Žádný zemnič {} v budově {}
-No enclosure named {}	Žádná skříň s názvem {}
 No entry for {} and {}	Žádná položka pro {} a {}
 No freestanding PV array {}	Žádné pozemní FV pole {}
 No hose {}	Žádná hadice {}
@@ -970,7 +967,6 @@ Only wires with this state: open, wired, changed or problem	Jen vodiče s tímto
 Opaque background in the paper colour	Neprůhledné pozadí v barvě papíru
 Openings: auto (punch of the size, else contour) or contour	Otvory: auto (razník dané velikosti, jinak obrys) nebo contour
 Operating pressure in bar (0 = hose ratings are not checked)	Provozní tlak v bar (0 = tlakové třídy hadic se nekontrolují)
-Operations	Operace
 Option name	Název volby
 Option name, e.g. STARTER	Název volby, např. STARTER
 Option {} needs the form name=value	Volba {} vyžaduje tvar název=hodnota
@@ -1303,7 +1299,6 @@ Short circuit, load, EMC and safety calculations, rule sets and project verifica
 Short-circuit currents, breaking capacities, disconnection times, short-circuit withstand of the cables and selectivity of the protective devices	Zkratové proudy, vypínací schopnosti, doby odpojení, zkratová odolnost kabelů a selektivita ochranných přístrojů
 Short-circuit power of the network upstream of the transformer in MVA (0: infinite)	Zkratový výkon sítě před transformátorem v MVA (0: nekonečný)
 Short-circuit voltage of the transformer in %	Napětí nakrátko transformátoru v %
-Shortest path between the hits of a tool	Nejkratší dráha mezi zdvihy nástroje
 Shortest rail, duct or busbar	Nejkratší lišta, kanál nebo přípojnice
 Shortest straight length next to a bend	Nejkratší rovná délka vedle ohybu
 Show as \"Name: value\"	Zobrazit jako \"Název: hodnota\"
@@ -1549,7 +1544,6 @@ The wire has no length	Spoj nemá délku
 The wire that jumps: vertical or horizontal	Vodič, který přeskakuje: vertical nebo horizontal
 The wrap width must not be negative	Šířka zalomení nesmí být záporná
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	Tepelná simulace montážní desky: teploty vzduchu, horké místo, zdroje tepla a teplota u každého přístroje
-Thickest sheet or bar, mm	Nejsilnější plech nebo přípojnice, mm
 Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	Tloušťka vnějších stěn v mm, 0 až 2000 (výchozí 300): otvory oken jsou stejně hluboké
 This format needs an output file (path)	Tento formát vyžaduje výstupní soubor (path)
 Tilt of the modules on a flat roof or of freestanding tables in degrees	Sklon modulů na ploché střeše nebo stolů pozemního pole ve stupních

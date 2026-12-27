@@ -167,6 +167,7 @@ Currency	Waluta
 Current	Prąd
 Current (A)	Prąd (A)
 Custom	Niestandardowy
+Cut threads on the machine	Nacinaj gwinty na maszynie
 Cutout	Wycięcie
 Cutouts	Wycięcia
 DCavg (%)	DCavg (%)
@@ -223,6 +224,7 @@ Downloading {}…	Pobieranie {}…
 Drag to turn the model	Przeciągnij, aby obrócić model
 Drawing	Rysunek
 Drawings	Rysunki
+Drill	Wiertło
 Drilling pattern	Wzór wierceń
 Drilling pattern {}	Wzór wierceń {}
 Drive	Napęd
@@ -241,6 +243,7 @@ Emergency stop	Zatrzymanie awaryjne
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Puste: wartość domyślna. Ustaw inne wartości tam, gdzie wydanie normy, według której sprawdza się instalację, się różni.
 Enclosure	Obudowa
 Enclosures	Obudowy
+End mill	Frez trzpieniowy
 Engineering	Inżynieria
 Enterprise integration	Integracja przedsiębiorstwa
 Entire project	Cały projekt
@@ -369,6 +372,8 @@ Kind	Rodzaj
 Label	Etykieta
 Language	Język
 Languages	Języki
+Larger round holes are milled, mm	Większe otwory okrągłe są frezowane, mm
+Largest difference between hole and tool, mm	Największa różnica między otworem a narzędziem, mm
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Największy dopuszczalny wskaźnik olśnienia (UGR), od 10 do 40; 0: wartość dla przeznaczenia
 Largest illuminance	Największe natężenie oświetlenia
 Last change	Ostatnia zmiana
@@ -485,8 +490,10 @@ No circuit {}	Brak obwodu {}
 No circuits found	Nie znaleziono obwodów
 No connection point {}	Brak punktu przyłączeniowego {}
 No connection {}	Brak połączenia {}
+No copper bar {}	Brak szyny miedzianej {}
 No core {} on cable {}	Brak żyły {} w kablu {}
 No device {}	Brak urządzenia {}
+No enclosure named {}	Brak obudowy o nazwie {}
 No enclosure {}	Brak obudowy {}
 No escape route {}	Brak drogi ewakuacyjnej {}
 No fixing {}	Brak mocowania {}
@@ -578,6 +585,7 @@ OpenECraft comes without warranty. Its calculations and checks support the plann
 Opening	Otwór
 Operating pressure	Ciśnienie robocze
 Option	Opcja
+Operations	Operacje
 Option {}: {} is not one of its choices	Opcja {}: {} nie jest jedną z jej wartości do wyboru
 Order number	Numer zamówieniowy
 Orientation	Orientacja
@@ -724,6 +732,7 @@ Rear wall	Ściana tylna
 Reason for the test	Powód badania
 Rectangle	Prostokąt
 Rectangular	Prostokątny
+Rectangular punch	Stempel prostokątny
 Redo	Ponów
 Reference drawings	Rysunki referencyjne
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Oznaczenia (J1) lub prefiksy oznaczeń (J) komponentów, których piny stają się punktami przyłączeniowymi, oddzielone przecinkami (domyślnie: złącza)
@@ -780,6 +789,7 @@ Room for so many rows; more of them are counted below the table	Miejsce na tyle 
 Rooms	Pomieszczenia
 Rotation	Obrót
 Round	Okrągły
+Round punch	Stempel okrągły
 Route	Prowadź
 Routing	Prowadzenie
 Routing rules	Reguły prowadzenia
@@ -818,6 +828,7 @@ Shape	Kształt
 Sheets	Arkusze
 Short-circuit current	Prąd zwarciowy
 Short-circuit voltage	Napięcie zwarcia
+Shortest path between the hits of a tool	Najkrótsza droga między uderzeniami narzędzia
 Show history	Pokaż historię
 Show the logos of the catalogs	Pokaż loga katalogów
 Show the page that was open last in the reopened project	Pokaż ostatnio otwartą stronę w ponownie otwartym projekcie
@@ -882,6 +893,7 @@ T-junction	Trójnik
 Table of contents	Spis treści
 Tables	Tabele
 Tag	Oznaczenie
+Tap	Gwintownik
 Target	Cel
 Task area	Obszar zadania wzrokowego
 Technical data	Dane techniczne
@@ -934,6 +946,7 @@ The sign-in was cancelled	Logowanie zostało anulowane
 The template has no parameter {}	Szablon nie ma parametru {}
 There is a connection symbol at this point already	W tym punkcie jest już symbol połączenia
 Thermal	Termika
+Thickest sheet or bar, mm	Najgrubsza blacha lub szyna, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Ta strona nie zapisuje plików cookie, nie stosuje śledzenia i nie ładuje niczego z innych serwerów.
 Thyristor, triac, transistor	Tyrystor, triak, tranzystor
 Time	Czas
@@ -1071,6 +1084,7 @@ yes	tak
 {} does not stand on the floor: choose a part marked for floor mounting	{} nie stoi na podłodze: wybierz artykuł oznaczony do montażu na podłodze
 {} exists already	{} już istnieje
 {} exists already: pass overwrite to replace it	{} już istnieje: podaj overwrite, aby go zastąpić
+{} has nothing to manufacture	{} nie ma nic do wyprodukowania
 {} is missing at this revision	Brak {} w tej rewizji
 {} is not a PNG or JPEG image	{} nie jest obrazem PNG ani JPEG
 {} is not a number	{} nie jest liczbą

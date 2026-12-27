@@ -1471,6 +1471,10 @@ erreur. Les interrogations d'éléments renvoient `rotation` et `effective_rotat
 `arrange_panel_items(action: "rotate")` fait tourner les éléments sélectionnés de 90 degrés
 autour de leur centre et échange largeur et hauteur, comme l'action Pivoter de l'éditeur.
 
+`move_panel_items(ids, dx, dy)` déplace des éléments sur leur face avec tout ce qui est
+monté dessus et renvoie chaque élément déplacé ; un appareil déplacé sans son rail
+s'enclenche sur le rail où il arrive.
+
 Les paramètres booléens facultatifs proposent dans l'éditeur Utiliser la valeur par défaut
 du plugin, Activé et Désactivé. Le premier omet l'argument, de sorte que les plugins
 externes conservent leurs valeurs par défaut documentées ; un false explicite reste

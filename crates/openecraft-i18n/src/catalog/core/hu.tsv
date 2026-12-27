@@ -235,6 +235,7 @@ Buzzer	Zümmer
 Buzzer BZ (JIS)	Zümmer BZ (JIS)
 By cross-section (thickest first)	Keresztmetszet szerint (először a legvastagabb)
 By device	Készülék szerint
+By device tag	Készülékjelölés szerint
 By position (top left first)	Pozíció szerint (először bal felül)
 By wire number	Vezetékszám szerint
 CH (Switzerland)	CH (Svájc)
@@ -352,6 +353,7 @@ Colour of highlighted objects	A kiemelt objektumok színe
 Colour of new objects being placed	Az elhelyezés alatt álló új objektumok színe
 Colour of selected objects	A kijelölt objektumok színe
 Column Segment is missing	Hiányzik a Segment oszlop
+Column by column	Oszlopról oszlopra
 Column of the main function	A fő funkció oszlopa
 Column {} cannot be changed	A(z) {} oszlop nem módosítható
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Oszlopok sorrendben, ; jellel elválasztva, név vagy tulajdonságkulcs szerint, mindegyik saját fejléccel az = után (alapértelmezés: minden oszlop)
@@ -598,12 +600,14 @@ Door leaf {} (front view)	Ajtószárny {} (elölnézet)
 Double socket outlet with PE	Kettős dugaszolóaljzat védőérintkezővel
 Downstream	Utána kapcsolt
 Downward shift of the connection point designations	A csatlakozásmegnevezések eltolása lefelé
+Downwards	Lefelé
 Drag chain	Energialánc
 Drawing number	Rajzszám
 Drawn	Rajzolt
 Drill	Fúró
 Drilling	Fúrás
 Drilling and milling centre	Fúró-maró megmunkálóközpont
+Drilling data	Fúrási adatok
 Drive type	Hajtás típusa
 Driven by	Meghajtja
 Driven machine	Hajtott gép
@@ -667,7 +671,6 @@ Enclosures and panel items bound to the device of their tag	Szekrények és elre
 Encoder	Jeladó
 End bracket	Végbak
 End customer	Végügyfél
-End mill	Ujjmaró
 End of a suite, free-standing	Sor vége, szabadon álló
 End of a suite, wall mounted	Sor vége, falra szerelt
 End plate	Zárófedél
@@ -1815,7 +1818,6 @@ Rated speed	Névleges fordulatszám
 Rated torque	Névleges nyomaték
 Reached	Elérve
 Reception	Recepció
-Rectangular punch	Négyszögletes lyukasztó
 Rectifier	Egyenirányító
 Rectifier / inverter AC/DC, bidirectional	Egyenirányító / inverter AC/DC, kétirányú
 Redline	Redline
@@ -1927,10 +1929,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Helyiségek és lámpatestek DIALuxhoz és Reluxhoz (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Helyiségek és lámpatestek DIALuxhoz és Reluxhoz (STF)
 Rooms without a level	Szint nélküli helyiségek
-Round punch	Kerek lyukasztó
 Route {}	Nyomvonal {}
 Route {} has no control point {}	A(z) {} nyomvonalnak nincs {}. támpontja
 Routing list (3D)	Nyomvonallista (3D)
+Row by row	Sorról sorra
 Row {} not found	A(z) {} sor nem található
 Row {}: no job	{}. sor: nincs megbízás
 Row {}: unknown status {}	{}. sor: ismeretlen állapot: {}
@@ -2224,7 +2226,6 @@ Tabloid landscape	Tabloid fekvő
 Tachometer	Fordulatszámmérő
 Tank	Tartály
 Tanks	Tartályok
-Tap	Menetfúró
 Tapped hole	Menetes furat
 Task area {}	Látási feladat területe {}
 Task areas	Látási feladatok területei
@@ -2493,6 +2494,8 @@ Timer relay coil, on-delay	Időrelé tekercse, meghúzáskésleltetett
 Title block {} comes from standard {}, further down the list than {}	A(z) {} szövegmező a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Title blocks and report forms	Szövegmezők és kimutatás-űrlapok
 To order	Rendelendő
+To the left	Balra
+To the right	Jobbra
 Tonne	Tonna
 Total length (m)	Teljes hossz (m)
 Total length (mm)	Teljes hossz (mm)
@@ -2586,6 +2589,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Ismeretlen nagyítás {}: keep
 Unused connection points	Nem használt csatlakozási pontok
 Upper limit of the setting range	A beállítási tartomány felső határa
 Upstream	Előtte kapcsolt
+Upwards	Felfelé
 User defined	Felhasználó által definiált
 User symbols	Felhasználói szimbólumok
 Utilisation (%)	Kihasználtság (%)
@@ -3032,6 +3036,7 @@ yellow	sárga
 {}: mounting planes {} and {} run into each other	{}: a(z) {} és a(z) {} szerelősík átmetszi egymást
 {}: mounting problem {}: {}	{}: {} szerelési probléma: {}
 {}: no consumption data for {}	{}: nincs fogyasztási adat ehhez: {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: nincs fúrási adat, a furatok vagy kivágások itt: {} feltételezettek: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: nincs áthidaló-alkatrész a(z) {} áthidaláshoz (a sorkapocs-alkatrész Jumper műszaki adata)
 {}: no light	{}: nincs fény
 {}: no part assigned	{}: nincs hozzárendelt alkatrész
