@@ -2462,7 +2462,7 @@ mod sign_offs {
             [a, b] if a.by == "MCP (test)" && b.by == "MCP (test)" => (a.id, b.id),
             other => panic!("{other:?}"),
         };
-        assert!(prj.check_settings.accepted.iter().all(|a| a.id != SAFETY) && prj.check_settings.is_enabled("emc"));
+        assert!(prj.check_settings.accepted.iter().all(|a| a.id != SAFETY) && prj.checks().is_enabled("emc"));
         for (command, a) in [("delete_revision", json!({ "revision": "A" })), ("set_check", json!({})), ("set_agent_check_policy", json!({ "policy": "all" }))] {
             assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "suggest_check_change", suggest(command, a)).is_err(), "{command}");
         }
@@ -2473,7 +2473,7 @@ mod sign_offs {
         let a = prj.check_settings.accepted.iter().find(|a| a.id == SAFETY).unwrap();
         assert_eq!((a.user.as_str(), a.date.as_str(), a.note.as_str()), ("Kim", "2026-12-27", "a spare channel"));
         run(&p, &mut h, &mut prj, EngineOrigin::Editor, "decide_check_suggestion", decide(second, false)).unwrap();
-        assert!(prj.check_settings.suggestions.is_empty() && prj.check_settings.is_enabled("emc"));
+        assert!(prj.check_settings.suggestions.is_empty() && prj.checks().is_enabled("emc"));
     }
 
     #[test]

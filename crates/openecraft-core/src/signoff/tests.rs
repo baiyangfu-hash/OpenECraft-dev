@@ -181,13 +181,48 @@ fn the_setting_decides_about_check_settings() {
         p.check_settings.add(s);
     })
     .unwrap();
-    let id = made.check_settings.find("weak").unwrap().id.clone();
+    let id = made.check_settings.schemes.iter().find(|s| s.name == "weak").unwrap().id.clone();
     assert!(step(&made, &agent(), |p| p.check_settings.scheme_id = id).is_err());
 
     prj.check_settings.agents = AgentPolicy::None;
     assert!(step(&prj, &agent(), off("wires")).is_err());
     assert!(step(&prj, &agent(), |p| p.check_settings.accepted.push(Accepted { id: "wires.1:2:3".into(), ..Default::default() })).is_err());
     step(&prj, &agent(), |p| p.info.name = "other".into()).unwrap();
+}
+
+/// A check scheme of a standard counts like one of the project (3.6 PR 7).
+#[test]
+fn the_check_scheme_of_a_standard_is_held_to_the_setting_too() {
+    let mut prj = project();
+    let scheme = |weak: bool| {
+        let mut s = CheckScheme { name: "House".into(), ..Default::default() };
+        if weak {
+            s.change("safety", |e| e.enabled = false);
+        }
+        s
+    };
+    prj.standards.libraries.entry("acme".into()).or_default().check_scheme = vec![scheme(false)];
+    prj.standards.libraries.entry("weak".into()).or_default().check_scheme = vec![scheme(true)];
+    prj.standards.order = vec!["acme".into(), "weak".into()];
+    prj.sync_library_ids(&prj.clone());
+    prj.check_settings.scheme_id = prj.id_of_key("check_scheme", "House").unwrap();
+    assert_eq!(prj.checks().scheme.map(|s| s.enabled("safety")), Some(true));
+    let edits: [fn(&mut Project); 2] = [
+        |p| p.standards.order = vec!["weak".into(), "acme".into()],
+        |p| p.standards.libraries.get_mut("acme").unwrap().check_scheme[0].change("safety", |e| e.enabled = false),
+    ];
+    for (n, f) in edits.into_iter().enumerate() {
+        prj.check_settings.agents = AgentPolicy::All;
+        let done = step(&prj, &agent(), f).unwrap();
+        assert!(!done.checks().is_enabled("safety"), "{n}");
+        assert!(changes_since_release(&done).iter().any(|c| c.safety), "{n}: {:?}", done.check_settings.agent_changes);
+        for policy in [AgentPolicy::SuggestSafety, AgentPolicy::None] {
+            prj.check_settings.agents = policy;
+            assert!(step(&prj, &agent(), f).is_err(), "{n} {policy:?}");
+        }
+    }
+    // Another item of a standard is no check setting.
+    step(&prj, &agent(), |p| p.standards.libraries.get_mut("acme").unwrap().revision_style.push(Default::default())).unwrap();
 }
 
 #[test]

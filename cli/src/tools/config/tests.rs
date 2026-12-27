@@ -260,7 +260,7 @@ fn an_imported_check_scheme_is_held_to_the_setting_for_programs() {
             s.edit("", |p| p.check_settings.agents = policy).unwrap();
             s.origin = origin;
             assert!(run(&mut s, "import_check_scheme", import.clone()).is_err(), "{origin:?} {policy:?}");
-            assert!(s.project().unwrap().check_settings.is_enabled("safety"));
+            assert!(s.project().unwrap().checks().is_enabled("safety"));
         }
     }
     s.origin = openecraft_core::engine::Origin::Editor;
