@@ -765,6 +765,9 @@ Anschlüsse von Benutzersymbolen können `internal: true` für Anschlussknoten v
 setzen. Sie nehmen weiterhin an lokalen Brücken teil, erscheinen aber nicht als
 physische Endpunkte des Betriebsmittels. Ein Leiter, der durch einen internen Anschluss
 läuft, verbindet sich mit ihm; andere Anschlüsse brauchen dort ein Leiterende.
+`find_shorts` nennt die Leitungen, Symbole und Brücken, die Potenziale verbinden, deren
+Kurzschluss die Prüfung meldet; `together` sagt, dass alle davon entfallen müssen, um die
+Potenziale zu trennen.
 `list_nets` gibt die native Zugehörigkeit nach Symbol-ID und nullbasiertem
 Anschlussindex aus; sein Array `pins` enthält physische Endpunkte von Betriebsmitteln.
 Das zusätzliche Array `connection_points` enthält Verbindungsknoten und interne
@@ -811,6 +814,10 @@ eines platzierten Symbols, `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `
 und Bedingungen eines Benutzersymbols; beide lehnen es ab, einen Anschluss mit einer Leitung
 wegzunehmen. Die Prüfung `symbol_inputs` meldet fehlende und falsche Werte und Bedingungen, die nicht
 funktionieren.
+Gezeichnete Varianten sind die Texteingabe `variant` mit den Buchstaben `A` bis `H`; ihre Elemente
+haben die Bedingung `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
+`mirror`) kopiert eine, `remove_symbol_variant` (`symbol`, `variant`) entfernt eine;
+`user:lamp?variant=B` platziert sie.
 Die Seiteneigenschaft `page.explicit_wire_junctions` macht Kreuzungen von Endpunkt zu
 Leiterinnerem nichtleitend, sofern kein Verbindungsknoten sie verbindet, und Anschlüsse
 von Betriebsmitteln verbinden nur mit gezeichneten Leiterendpunkten. Interne
@@ -1027,6 +1034,9 @@ entfernt es, und `keep_generated_cables` macht es zu einem manuellen Kabel, das 
 `max_voltage`, `spares`, `spares_from`), die auch `select_line` nimmt; `select_cable_parts` wählt daraus die Artikel
 der erzeugten Kabel (`cables`, `manual`: auch von Hand angelegte, `dry_run`) und nennt in `not_verified`, was wegen
 fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`) bleibt unberührt.
+`cable_end_rules` zeigt und setzt die Regeln, die sagen, welches Ende eines Kabels seine Quelle ist (`rules`:
+Objekte mit `by`, einem von `terminal`, `structure`, `letters` und `tag`, `letters` und `end`; `default`);
+`set_cable` mit `exchange_ends` dreht ein Kabel um, und `list_cables` nennt die Betriebsmittel an `source` und `target`.
 `reassign_cores` legt die Verbindungen eines Kabels auf Adern ihrer Art, Farbe und ihres Querschnitts (`all`,
 `dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt. `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
@@ -1147,6 +1157,17 @@ seiner Hauptzeile fehlen, als ihre Zubehörzeilen hinzu, außer die Einstellung
 `add_accessories` fügt die hinzu, die einem Gerät noch fehlen; die Prüfung
 `required_accessories` meldet einen Artikel ohne eines davon. `replace_part` und
 `replace_device_part` fügen die des neuen Artikels ebenso hinzu.
+
+`place_part` und `assign_part` fügen das erforderliche Zubehör eines Artikels hinzu, den das Gerät
+noch nicht hatte, und geben das hinzugefügte als `accessories` und das noch wählbare als
+`offered_accessories` aus (ebenso `select_part`). Eine gemeinsame Zubehörliste ist ein
+Artikeldatensatz mit `accessory_list` (`choice`: eines ihrer Zubehörteile muss gewählt werden, wenn
+die Liste erforderlich ist, `complete`: alle kommen mit dem Artikel): Ihre `number` ist der Schlüssel,
+auf den `accessories` und `required_accessories` der Artikel verweisen, ihre `description` der Name,
+ihre `components` das Zubehör mit den Mengen. `list_accessory_lists` gibt die Listen aus,
+`set_accessory_list` legt eine an oder ändert sie, `set_part_accessory` und `remove_part_accessory`
+bearbeiten das Zubehör eines Projektartikels, und `add_accessory` mit dem Schlüssel einer Liste fügt
+ihr gesamtes Zubehör hinzu.
 
 Eine Funktion behält die Funktionsschablone, mit der sie gepaart wurde: `template` ihres
 Symbols, die Nummer der Schablone unter den Schablonen der Artikel des Geräts (ab 1; 0 oder

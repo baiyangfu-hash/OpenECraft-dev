@@ -105,12 +105,12 @@ pub fn class_field(ui: &mut egui::Ui, value: &mut String, classes: &[ConnectionC
 }
 
 /// The wire type, the part and the length a definition point gives its connection.
-pub fn wire_data_fields(ui: &mut egui::Ui, cd: &mut ConnDef) {
+pub fn wire_data_fields(ui: &mut egui::Ui, cd: &mut ConnDef, auto: &potentials::WireData) {
     ui.label(tr("Wire type"));
-    ui.add(egui::TextEdit::singleline(&mut cd.wire_type).hint_text("H07V-K"));
+    ui.add(egui::TextEdit::singleline(&mut cd.wire_type).hint_text(WireProps::hint(&auto.wire_type, &auto.wire_type_source)));
     ui.end_row();
     ui.label(tr("Part"));
-    ui.text_edit_singleline(&mut cd.part).on_hover_text(tr("Part number of the wire"));
+    ui.add(egui::TextEdit::singleline(&mut cd.part).hint_text(WireProps::hint(&auto.part, &auto.part_source))).on_hover_text(tr("Part number of the wire"));
     ui.end_row();
     ui.label(tr("Length"));
     ui.add(egui::DragValue::new(&mut cd.length).speed(0.1).range(0.0..=conndef::MAX_LENGTH).clamp_existing_to_range(false).max_decimals(3).suffix(" m")).on_hover_text(tr("Length of the connection in metres (0: not set)"));
@@ -119,7 +119,7 @@ pub fn wire_data_fields(ui: &mut egui::Ui, cd: &mut ConnDef) {
 
 /// The values of a class as one line: `BU  0.75 mm²  H07V-K`.
 fn class_values(c: &ConnectionClass) -> String {
-    [&c.color, &c.cross_section, &c.wire_type].into_iter().filter(|v| !v.is_empty()).map(String::as_str).collect::<Vec<_>>().join("  ")
+    [&c.color, &c.cross_section, &c.wire_type, &c.part].into_iter().filter(|v| !v.is_empty()).map(String::as_str).collect::<Vec<_>>().join("  ")
 }
 
 /// The fields the pane edits.
@@ -142,6 +142,8 @@ pub enum Step {
     Preset(Preset),
     /// A new wire colour code of the project.
     AddCode,
+    /// The project defaults pass on through the potentials, or no longer.
+    ThroughPotentials(bool),
     /// Removes the colour code of the row and the code; refused when the row holds another code
     /// now or wires or potentials use it.
     RemoveCode(usize, String),
@@ -150,17 +152,28 @@ pub enum Step {
 /// The colour of a new colour code: light blue.
 pub const NEW_CODE_RGB: [u8; 3] = [90, 170, 230];
 
-/// Draws the pane; true when the potential overview report is asked for. The fields edit a copy that
+/// What the window is to do for the pane.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Asked {
+    /// Show the potential overview report.
+    pub overview: bool,
+    /// Show the symbol with this id (page index, id).
+    pub jump: Option<(usize, u64)>,
+    /// Track the potential from this wire over the pages.
+    pub track: Option<u64>,
+}
+
+/// Draws the pane and gives what is asked of the window. The fields edit a copy that
 /// becomes an edit of the session while it is typed (one undo step when the typing ends); the clicks that
 /// change the list are steps of their own, a refused one shows its reason on top of the pane.
-pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
+pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> Asked {
     show_refusal(ui, ERROR_KEY);
     let mut wires: HashMap<&str, usize> = HashMap::new();
     for net in session.analysis.netlist.nets.iter().filter(|n| n.named) {
         *wires.entry(net.name.as_str()).or_default() += net.wires.len();
     }
     let mut steps = Vec::new();
-    let mut overview = false;
+    let mut asked = Asked::default();
     let mut prj = Draft { potentials: session.prj.potentials.clone(), wire_colors: session.prj.wire_colors, wire_defaults: session.prj.wire_defaults.clone() };
     let own = prj.wire_defaults.colors.clone();
     let palette = Palette::new(&own);
@@ -180,7 +193,7 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                     }
                 });
                 if icons::text_button(ui, Icon::Report, tr("Potential overview")).clicked() {
-                    overview = true;
+                    asked.overview = true;
                 }
                 ui.separator();
                 ui.checkbox(&mut prj.wire_colors, tr("Wire colours"))
@@ -191,8 +204,8 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
         egui::ScrollArea::vertical().id_salt("potentials_pane").auto_shrink([false, false]).show(ui, |ui| {
             openecraft_ui::ui_kit::card(ui, |ui| {
                 egui::ScrollArea::horizontal().id_salt("potentials_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("potentials").striped(true).num_columns(8).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in [tr("Potential"), tr("Type"), tr("Voltage"), tr("Colour"), tr("Cross-section"), tr("Description"), tr("Wires"), ""] {
+                    egui::Grid::new("potentials").striped(true).num_columns(10).spacing([10.0, 4.0]).show(ui, |ui| {
+                        for h in [tr("Potential"), tr("Type"), tr("Voltage"), tr("Colour"), tr("Cross-section"), tr("Wire type"), tr("Part"), tr("Description"), tr("Wires"), ""] {
                             ui.label(RichText::new(h).strong());
                         }
                         ui.end_row();
@@ -206,6 +219,8 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                             ui.add(egui::TextEdit::singleline(&mut d.voltage).hint_text(tr("e.g. 400 V AC")).desired_width(110.0));
                             ui.horizontal(|ui| color_field(ui, palette, &mut d.color, "", "", 60.0));
                             ui.add(egui::TextEdit::singleline(&mut d.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
+                            ui.add(egui::TextEdit::singleline(&mut d.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
+                            ui.add(egui::TextEdit::singleline(&mut d.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
                             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, 180.0));
                             ui.label(wires.get(d.name.as_str()).copied().unwrap_or(0).to_string());
                             if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
@@ -217,14 +232,23 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                 });
             });
             ui.add_space(6.0);
+            openecraft_ui::ui_kit::card(ui, |ui| places_card(ui, session, &mut asked));
+            ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
-                openecraft_ui::ui_kit::card_header(ui, tr("Connections without a defined potential"));
+                openecraft_ui::ui_kit::card_header(ui, tr(if prj.wire_defaults.through_potentials { "Defaults of the project" } else { "Connections without a defined potential" }));
                 ui.horizontal_wrapped(|ui| {
                     ui.label(tr("Colour"));
                     color_field(ui, palette, &mut prj.wire_defaults.color, "", "", 60.0);
                     ui.label(tr("Cross-section"));
                     ui.add(egui::TextEdit::singleline(&mut prj.wire_defaults.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
+                    ui.label(tr("Wire type"));
+                    ui.add(egui::TextEdit::singleline(&mut prj.wire_defaults.wire_type).hint_text(tr("e.g. H07V-K")).desired_width(80.0));
+                    ui.label(tr("Part"));
+                    ui.add(egui::TextEdit::singleline(&mut prj.wire_defaults.part).desired_width(100.0)).on_hover_text(tr("Part number of the wire"));
                 });
+                if let Some(on) = through_potentials(ui, session) {
+                    steps.push(Step::ThroughPotentials(on));
+                }
             });
             ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
@@ -269,7 +293,74 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
         }
     }
     keep_refusal(ui.ctx(), ERROR_KEY, error, acted);
-    overview
+    asked
+}
+
+/// The switch that passes the project defaults on through the potentials. Where that changes connections it says
+/// how many and asks first; gives what was chosen.
+fn through_potentials(ui: &mut egui::Ui, session: &Session) -> Option<bool> {
+    let now = session.prj.wire_defaults.through_potentials;
+    let key = egui::Id::unique("defaults_through_potentials");
+    let mut on = now;
+    let mut chosen = None;
+    if ui
+        .checkbox(&mut on, tr("Pass on through the potentials"))
+        .on_hover_text(tr("The defaults also reach the connections of a defined potential, for each value the potential does not set"))
+        .clicked()
+    {
+        match potentials::changed_by_defaults(&session.prj, on) {
+            0 => chosen = Some(on),
+            n => {
+                ui.data_mut(|d| d.insert_temp(key, (session.history.rev, on, n)));
+            }
+        }
+    }
+    // Asked for the project as it was then: another step makes the number wrong.
+    let asked = ui.data(|d| d.get_temp::<(u64, bool, usize)>(key)).filter(|a| a.0 == session.history.rev && a.1 != now);
+    if let Some((_, on, n)) = asked {
+        ui.horizontal_wrapped(|ui| {
+            ui.colored_label(crate::style::warning(), tr_fmt!("Connections that get other values: {}", n));
+            let change = ui.button(tr("Change them")).clicked();
+            if change {
+                chosen = Some(on);
+            }
+            if change | ui.button(tr("Cancel")).clicked() {
+                ui.data_mut(|d| d.remove::<(u64, bool, usize)>(key));
+            }
+        });
+    }
+    chosen
+}
+
+/// Where each potential is in the drawing: its symbols by page, each to show, and the potential to track.
+fn places_card(ui: &mut egui::Ui, session: &Session, asked: &mut Asked) {
+    let prj = &session.prj;
+    openecraft_ui::ui_kit::card_header(ui, tr("Places in the drawing"));
+    let all: Vec<potentials::Places> = potentials::places(prj, &session.analysis.netlist).into_iter().filter(|p| !p.symbols.is_empty()).collect();
+    if all.is_empty() {
+        ui.weak(tr("No potential symbol is placed yet"));
+    }
+    for p in &all {
+        let title = if prj.potential(&p.name).is_some() { p.name.clone() } else { tr_fmt!("{} (not defined)", p.name) };
+        egui::CollapsingHeader::new(title).id_salt(("potential_places", &p.name)).show(ui, |ui| {
+            let pages: Vec<&str> = p.pages().into_iter().map(|i| prj.pages[i].name.as_str()).collect();
+            ui.weak(tr_fmt!("Pages: {}", pages.join(", ")));
+            ui.horizontal_wrapped(|ui| {
+                for q in &p.symbols {
+                    let s = &prj.pages[q.page].symbols[q.sym];
+                    let at = openecraft_core::index::Loc { page: q.page, sym_id: s.id, pos: s.pos };
+                    if ui.link(at.reference(prj)).on_hover_text(tr("Show")).clicked() {
+                        asked.jump = Some((q.page, s.id));
+                    }
+                }
+            });
+            if let Some(w) = p.wires.first() {
+                if icons::text_button(ui, Icon::Potential, tr("Track potential")).clicked() {
+                    asked.track = Some(w.1);
+                }
+            }
+        });
+    }
 }
 
 /// The fields `after` instead of the project's, as an edit that stays open while the user types: one undo step at
@@ -307,6 +398,7 @@ pub fn potentials_step(session: &mut Session, step: Step) -> Result<(), String> 
                 prj.potentials.remove(i);
             }
             Step::Preset(preset) => prj.apply_preset(preset),
+            Step::ThroughPotentials(on) => prj.wire_defaults.through_potentials = on,
             Step::AddCode => prj.wire_defaults.colors.push(ColorCode { rgb: NEW_CODE_RGB, ..Default::default() }),
             Step::RemoveCode(i, code) => {
                 if prj.wire_defaults.colors.get(i).is_none_or(|c| c.code != code) {
@@ -322,3 +414,6 @@ pub fn potentials_step(session: &mut Session, step: Step) -> Result<(), String> 
         Ok(())
     })
 }
+
+#[cfg(test)]
+mod tests;

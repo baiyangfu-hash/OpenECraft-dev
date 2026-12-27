@@ -251,6 +251,7 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("reassign_cores", json!({ "cable": "-W1" }));
     c.step("number_cables", json!({ "start": 10 }));
     c.step("cable_selection", json!({ "list": [{ "part": "GEN.CBL-5G2.5", "max_voltage": 500 }, "GEN.CBL-NYY-12X2.5"], "spares": 1 }));
+    c.step("cable_end_rules", json!({ "rules": [{ "by": "letters", "letters": "M", "end": "source" }] }));
     c.step("select_cable_parts", json!({ "manual": true }));
     c.covers(CTX_COMMANDS);
 }
@@ -1480,4 +1481,37 @@ fn a_deleted_cable_leaves_its_wires() {
     assert_eq!((wires(&s), s.project().unwrap().pages.iter().map(|p| p.wires.len()).sum::<usize>()), (0, all));
     assert!(s.project().unwrap().cable("-W1").is_none());
     assert!(run(&mut s, "delete_cable", json!({ "cable": "-W1" })).unwrap_err().contains("-W1"));
+}
+
+/// F09.6: the rules and the exchange of a cable turn its ends round in `list_cables`.
+#[test]
+fn the_ends_of_a_cable_follow_the_rules() {
+    let mut s = demo();
+    let ends = |s: &mut _| {
+        let all = run(s, "list_cables", json!({})).unwrap();
+        let w1 = all.as_array().unwrap().iter().find(|c| c["cable"] == "-W1").unwrap().clone();
+        (w1["source"][0].as_str().unwrap().to_string(), w1["target"][0].as_str().unwrap().to_string())
+    };
+    let (terminal, motor) = ("-X1".to_string(), "-M1".to_string());
+    assert_eq!(ends(&mut s), (terminal.clone(), motor.clone()));
+    run(&mut s, "set_cable", json!({ "cable": "-W1", "exchange_ends": true })).unwrap();
+    assert_eq!(ends(&mut s), (motor.clone(), terminal.clone()));
+    run(&mut s, "cable_end_rules", json!({ "rules": [{ "by": "letters", "letters": "M", "end": "source" }] })).unwrap();
+    assert_eq!(ends(&mut s), (terminal, motor));
+    for rule in [json!({ "by": "colour", "end": "source" }), json!({ "by": "tag", "end": "middle" }), json!({ "by": "letters", "end": "source" })] {
+        run(&mut s, "cable_end_rules", json!({ "rules": [rule] })).unwrap_err();
+    }
+    assert_eq!(run(&mut s, "cable_end_rules", json!({ "default": true })).unwrap()["rules"].as_array().unwrap().len(), 4);
+}
+
+/// F09.10: the commands take the cores as a notation; a cross-section given with it wins.
+#[test]
+fn cable_commands_take_cores_as_a_notation() {
+    let mut s = demo();
+    let made = run(&mut s, "add_cable", json!({ "tag": "-W77", "cores": "4x1.5" })).unwrap();
+    assert_eq!((made["cores"].as_str(), made["cross_section"].as_str()), (Some("1 2 3 4"), Some("1.5 mm²")));
+    let set = run(&mut s, "set_cable", json!({ "cable": "-W77", "cores": "3G6", "cross_section": "10 mm²" })).unwrap();
+    assert_eq!((set["cores"].as_str(), set["cross_section"].as_str()), (Some("1 2 GNYE"), Some("10 mm²")));
+    assert!(run(&mut s, "set_cable", json!({ "cable": "-W77", "cores": "3x120+70" })).unwrap_err().contains("3x120+70"));
+    assert_eq!(s.project().unwrap().cable("-W77").unwrap().cores, "1 2 GNYE");
 }

@@ -47,7 +47,6 @@ Adds a task area to a room: a rectangle at a height where the light is calculate
 Adds a text to a page	Adiciona um texto a uma página
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Adiciona todas as linhas dos textos do projeto ao dicionário, removendo opcionalmente as entradas que não são mais usadas
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Adiciona um acessório a uma extremidade de cabo: prensa-cabo, prensa-cabo EMC, conector, alívio de tração, braçadeira de blindagem, mangueira de proteção, terminal tubular, marcador
-Adds an accessory to a device; it must fit one of the device's parts	Adiciona um acessório a um dispositivo; ele deve servir em uma das peças do dispositivo
 Adds an air-termination rod on the roofs of a building, joined to its air-termination conductors; the building gets a lightning protection system of class III if it has none	Adiciona um captor tipo haste nos telhados de um edifício, ligado aos seus condutores de captação; o edifício recebe um SPDA de classe III se não tiver nenhum
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Adiciona um eletrodo de aterramento a um edifício: um eletrodo de fundação na laje do seu nível mais baixo ao longo das paredes externas em malhas, um anel de aterramento no solo em volta das paredes ou uma haste de aterramento; o seu material vai para a lista de materiais
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Adiciona um gabinete: de um sistema em um de seus tamanhos (ou um tamanho personalizado), ou a partir de uma peça de gabinete
@@ -237,7 +236,6 @@ Creates or changes a formula of the template: a value worked out from the parame
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	Cria ou altera um movimento da simulação: algo que o circuito move (um cilindro, um carro, uma peça em um transportador, um nível), os dispositivos que o movem e as chaves de posição acionadas em uma parte do curso; um movimento com o identificador de um cilindro substitui o criado para ele
 Creates or changes a parameter of the template: a value asked for when a project is started from it, filling {NAME} in the texts of the project	Cria ou altera um parâmetro do modelo: um valor solicitado quando um projeto é iniciado a partir dele, que preenche {NAME} nos textos do projeto
 Creates or changes a plot frame of the project (built-in frames are copied under a new name)	Cria ou altera uma moldura de plotagem do projeto (as molduras integradas são copiadas com um novo nome)
-Creates or changes a potential definition; its wires take the colour and cross-section unless set on the wire	Cria ou altera uma definição de potencial; seus fios recebem a cor e a seção transversal, a menos que estejam definidas no fio
 Creates or changes a report block (report pages generated together, e.g. one terminal diagram per strip)	Cria ou altera um bloco de relatório (páginas de relatório geradas juntas, por exemplo, um diagrama de bornes por régua)
 Creates or changes a simulation scenario: steps that operate devices, let time pass and say what is expected; the project check plays the scenarios and reports what they did not expect	Cria ou altera um cenário de simulação: passos que acionam dispositivos, deixam o tempo passar e dizem o que é esperado; a verificação do projeto executa os cenários e relata o que eles não esperavam
 Creates or changes a title block of the project (built-in ones are copied under a new name)	Cria ou altera um selo do projeto (os integrados são copiados com um novo nome)
@@ -749,7 +747,6 @@ Manufacturer to prefer	Fabricante preferido
 Manufacturing package (CNC programs, JSON)	Pacote de fabricação (programas CNC, JSON)
 Markers, comma separated: device, terminal, wire, cable (empty: all)	Marcadores, separados por vírgula: device, terminal, wire, cable (vazio: todos)
 Marks a panel item as mounted or as a problem, or as open again	Marca um item do painel como montado, como problema ou novamente como aberto
-Marks a routed wire as wired or as a problem, or as open again; the wire is given by its two ends	Marca um fio roteado como fiado ou como problema, ou novamente como aberto; o fio é indicado por suas duas extremidades
 Material: galvanised_steel, stainless_steel, copper, copper_bonded_steel or aluminium	Material: galvanised_steel, stainless_steel, copper, copper_bonded_steel ou aluminium
 Maximum fill of a carrier in percent	Preenchimento máximo de um suporte em porcentagem
 Maximum operating pressure in bar	Pressão de operação máxima em bar
@@ -963,7 +960,6 @@ Only this block	Apenas este bloco
 Only this part number	Somente este número de peça
 Only those of this page	Somente os desta página
 Only wire, cable or tube	Somente wire, cable ou tube
-Only wires with this state: open, wired, changed or problem	Apenas fios com este estado: open, wired, changed ou problem
 Opaque background in the paper colour	Plano de fundo opaco na cor do papel
 Openings: auto (punch of the size, else contour) or contour	Aberturas: auto (punção do tamanho, senão contorno) ou contour
 Operating pressure in bar (0 = hose ratings are not checked)	Pressão de operação em bar (0 = as especificações das mangueiras não são verificadas)
@@ -1011,7 +1007,6 @@ Parameter {} does not go with {}	O parâmetro {} não combina com {}
 Parameters of the prompt	Parâmetros do prompt
 Part lifecycle	Ciclo de vida da peça
 Part number of a luminaire for the ceiling	Número de peça de uma luminária para o teto
-Part number of the accessory	Número da peça do acessório
 Part number of the base	Número da peça da base
 Part number of the cable	Número de peça do cabo
 Part number of the carrier (per metre)	Número de peça do suporte (por metro)
@@ -1047,7 +1042,6 @@ Places a connection definition point on a wire; the connection takes its number,
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Coloca um canto: ali dois fios se encontram em ângulo reto, e os pontos de conexão voltados para os seus braços são ligados a ele
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Coloca uma peça em T direcionada onde três fios se encontram: indica o dispositivo de onde partem os dois fios da conexão (a origem) e a ordem dos seus destinos, em vez da ordem do esquema
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Coloca um cruzamento direcionado onde dois fios se cruzam: liga-os, e cada extremidade da sua linha é cablada primeiro em linha reta e depois a um braço transversal
-Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)	Posiciona uma peça em uma página: o símbolo da função principal com as designações dos pontos de conexão, como um novo dispositivo ao qual a peça é atribuída (peças do projeto e catálogo de exemplo)
 Places a symbol on a page as a function of its own; place_function draws an existing one once more. Without a tag the next free one is used; auxiliary contacts get the next free contact numbers of their device	Posiciona um símbolo em uma página como função própria; place_function desenha mais uma vez uma função existente. Sem identificador, o próximo livre é usado; os contatos auxiliares recebem os próximos números de contato livres de seu dispositivo
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Posiciona um gabinete (+CAB1), um dispositivo (-M1) ou uma localização de máquina (+M1) em um nó da rede de rotas de campo
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Posiciona um acessório de gabinete (ventilador, filtro, prensa-cabo, luminária, manopla, barra PE) em uma face
@@ -1235,7 +1229,7 @@ Rule libraries of standards and customer rule sets with the limits in effect; en
 Rule number, from 1	Número da regra, a partir de 1
 Run the check	Executar a verificação
 Runs a report definition without storing it: the objects of one kind that a filter keeps, sorted, with a column per format	Executa uma definição de relatório sem a guardar: os objetos de um tipo que um filtro mantém, ordenados, com uma coluna por formato
-Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	Executa comandos um após o outro como uma única alteração: uma etapa de desfazer, com as verificações, os relatórios e o desenho atualizados uma vez no final. Se um comando falhar, o lote inteiro é desfeito e o erro indica a etapa (contada a partir de 0). Somente comandos dos plugins podem ser etapas, não ferramentas da sessão como undo, save_project ou add_page
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Steps are commands of the plugins, add_page and set_project_info (without a logo file), not tools of the session such as undo or save_project	Executa comandos um após o outro como uma única alteração: uma etapa de desfazer, com as verificações, os relatórios e o desenho atualizados uma vez no final. Se um comando falhar, o lote inteiro é desfeito e o erro indica a etapa (contada a partir de 0). As etapas são comandos dos plugins, add_page e set_project_info (sem arquivo de logotipo), não ferramentas da sessão como undo ou save_project
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	SVG, HTML, PDF, DXF e DWG das páginas, listas de produção e de CLP, arquivos de intercâmbio de chicotes e CLP, o layout do painel em 3D e o dicionário de tradução
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, identical, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	Função de segurança a adicionar ou substituir (por nome): {name, description, required: A…E, subsystems: [{name, devices, channel2, identical, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	Funções de segurança (ISO 13849-1) com o nível de desempenho atingido; adiciona, substitui ou remove uma
@@ -1283,7 +1277,6 @@ Sets the standard form of a report, which its pages and blocks without a scheme 
 Sets the standards of the project in their order; General always comes last and may only be named there	Define as normas do projeto na sua ordem; General vem sempre por último e só pode ser indicada aí
 Sets the title block of all pages that do not choose one, or of the pages of one type	Define o selo de todas as páginas que não escolhem um, ou das páginas de um tipo
 Sets the translation of a line of the project texts (empty removes it)	Define a tradução de uma linha dos textos do projeto (vazio a remove)
-Sets the wire colour and cross-section of nets without a defined potential (empty = none)	Define a cor do fio e a seção transversal das redes sem potencial definido (vazio = nenhuma)
 Sets what stands between the section and the page number in page names (C.1, C1, C-1); the names of the pages follow	Define o que fica entre a seção e o número da página nos nomes das páginas (C.1, C1, C-1); os nomes das páginas acompanham
 Sets what the lighting calculation knows of a room: its use or a required illuminance, the working plane, the reflectances of ceiling, walls and floor and the maintenance factor	Define o que o cálculo de iluminação conhece de uma sala: seu uso ou uma iluminância exigida, o plano de trabalho, as refletâncias de teto, paredes e piso e o fator de manutenção
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Define se um cabo que sai de um invólucro e não encontra prensa-cabo livre recebe um do seu tamanho: no teto para um dispositivo na sala, no fundo para o campo ou um invólucro pendurado na parede (ligado por padrão)
@@ -1450,7 +1443,6 @@ The cable has an overall shield	O cabo tem uma blindagem geral
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Os circuitos simulados: botões, relés, lâmpadas e motores com suas tensões e correntes, cenários com expectativas
 The classes may overlap (no collision)	As classes podem se sobrepor (sem colisão)
 The clocks run in the time zone of the longitude of the plot again	Os relógios voltam a seguir o fuso horário da longitude do terreno
-The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Os comandos na sua ordem: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	A configuração (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	Os pontos de conexão do símbolo {} ({}) não são os de uma função da peça {} ({})
 The copies would leave the page	As cópias sairiam da página
@@ -1759,7 +1751,6 @@ too long	longo demais
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (padrão), ladder, trunking, conduit, drag_chain, buried ou free
 true: turn both texts along the conductor of a vertical point (needs side auto, drops texts placed by hand); false: horizontal again	true: rodar ambos os textos ao longo do condutor de um ponto vertical (exige o lado auto, descarta os textos colocados à mão); false: novamente horizontais
 valve_terminal, service_unit, manifold, power_unit or other	valve_terminal, service_unit, manifold, power_unit ou other
-wired, problem or open	wired, problem ou open
 x of the foot of the rod in the floor plan of the building, mm	x do pé da haste na planta do edifício, mm
 z of the foot of the rod in the floor plan of the building, mm	z do pé da haste na planta do edifício, mm
 {} and {} are both ends of one function: the wire would short-circuit it	{} e {} são as duas extremidades de uma função: o fio a colocaria em curto-circuito

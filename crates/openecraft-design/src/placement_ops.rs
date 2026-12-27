@@ -168,6 +168,7 @@ pub fn move_to(prj: &mut Project, id: u64, page: usize, pos: P) -> Result<usize,
     let sel = with_points(prj, from, &BTreeSet::from([id]));
     if from == page {
         routing::move_selection(prj, page, &sel, d);
+        crate::adoption::after_move(prj, page, &sel);
         return Ok(0);
     }
     let mut symbols: Vec<SymbolInst> = prj.pages[from].symbols.iter().filter(|s| sel.contains(&s.id)).cloned().collect();
@@ -176,6 +177,7 @@ pub fn move_to(prj: &mut Project, id: u64, page: usize, pos: P) -> Result<usize,
         s.pos = s.pos + d;
     }
     prj.pages[page].symbols.extend(symbols);
+    crate::adoption::after_move(prj, page, &sel);
     Ok(routing::insert_into_wires(prj, page, &sel))
 }
 
@@ -438,6 +440,32 @@ pub fn place_unplaced(prj: &mut Project, id: u64, page: usize, pos: P, rot: u8, 
     let s = prj.take_unplaced(id).ok_or_else(|| no_unplaced(id))?;
     prj.pages[page].symbols.push(SymbolInst { pos, rot, mirror, ..s });
     Ok(routing::insert_into_wires(prj, page, &BTreeSet::from([id])))
+}
+
+/// Deletes the unplaced function `id` with its data and gives its tag. The other levels of a terminal block stay one
+/// block, on the lowest of them.
+pub fn delete_unplaced(prj: &mut Project, id: u64) -> Result<String, String> {
+    let gone = prj.unplaced_functions().find(|s| s.id == id).ok_or_else(|| no_unplaced(id))?;
+    let (tag, stands) = (gone.tag.clone(), |s: &SymbolInst| s.block == id && s.id != id);
+    let pages: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].symbols.iter().any(stands)).collect();
+    released(prj, pages.iter().copied())?;
+    let upper = pages.iter().flat_map(|&i| &prj.pages[i].symbols).chain(prj.unplaced_functions()).filter(|s| stands(s));
+    let lowest = upper.min_by_key(|s| (s.level, s.id)).map(|s| s.id);
+    let off: Vec<u64> = prj.unplaced_functions().filter(|s| stands(s)).map(|s| s.id).collect();
+    let moved = |s: &SymbolInst| lowest.filter(|l| *l != s.id).unwrap_or(0);
+    for &i in &pages {
+        for s in prj.pages[i].symbols.iter_mut().filter(|s| stands(s)) {
+            s.block = moved(s);
+        }
+    }
+    for other in off {
+        if let Some(s) = prj.unplaced_function_mut(other) {
+            s.block = moved(s);
+        }
+    }
+    prj.take_unplaced(id);
+    prj.property_rows.remove_where(|o| o == id);
+    Ok(tag)
 }
 
 /// Creates a function of the device `tag` drawn by the symbol `sym` without placing it; the device is made when it is

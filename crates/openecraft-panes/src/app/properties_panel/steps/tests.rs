@@ -615,3 +615,11 @@ fn the_value_of_a_symbol_input_is_one_step_of_the_command() {
     step(&mut session, Step::SymbolInput { symbol: sid, name: "usb".into(), value: None }).unwrap();
     assert_eq!(find_symbol(&session, page, sid).sym, "user:inputs");
 }
+
+#[test]
+fn a_function_adopts_a_tag_by_the_command_and_says_why_it_cannot() {
+    let mut session = session();
+    let (_, id) = symbol_of(&session, "-K1");
+    let e = refused(&mut session, |s| step(s, Step::AdoptTag { symbol: id }));
+    assert!(e.contains("search direction"), "{e}");
+}
