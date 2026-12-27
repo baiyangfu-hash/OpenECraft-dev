@@ -437,12 +437,11 @@ impl Session {
             }
             let ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
             // The ops are all that differs from the committed project.
-            let done = ops.is_empty() || with_origin(h, origin, |h| {
-                h.set_known(true);
-                h.track_ops(&next, ops, command)
-            });
-            if !done {
-                return Err(tr("The change could not be made an undo step and was not made").to_string());
+            if !ops.is_empty() {
+                with_origin(h, origin, |h| {
+                    h.set_known(true);
+                    h.track_told(&next, ops, command)
+                })?;
             }
         }
         *prj = next;

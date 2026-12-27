@@ -4723,7 +4723,7 @@ fn an_edit_whose_ops_do_not_fit_is_taken_back_and_told_and_undo_loses_nothing() 
     let op = TypedOp::set(&s.prj, other, PropRef::SymbolPos, Value::Pos(openecraft_core::geom::p(f32::NAN, 7.0))).unwrap();
     s.apply_ops(vec![Op::Typed(op)]).unwrap();
     assert!(s.commit(true), "the refusal is shown");
-    let named = format!("on page {} a value that is not a number", s.prj.pages[page].full_name());
+    let named = format!("on page {} a value that is not a finite number", s.prj.pages[page].full_name());
     let notes = s.take_notes();
     assert!(notes.iter().any(|n| n.contains(&named) && n.contains(&other.to_string())), "the user is told which object it is: {notes:?}");
     assert!(!s.has_open_ops());
@@ -4786,7 +4786,7 @@ fn an_edit_taken_back_tells_of_no_device_kept_out_of_a_structure_box() {
     assert!(s.commit(true), "the refusal is shown");
     let notes = s.take_notes();
     assert_eq!(notes.len(), 1, "only the edit taken back, no device kept out by it: {notes:?}");
-    assert!(notes[0].contains("a value that is not a number"), "{notes:?}");
+    assert!(notes[0].contains("a value that is not a finite number"), "{notes:?}");
     assert!(!s.history.can_undo());
     assert_eq!(json(&s.prj), opened);
 }

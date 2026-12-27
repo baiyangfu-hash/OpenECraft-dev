@@ -6,11 +6,35 @@ use std::fmt::{self, Display, Write};
 
 /// The path of the first number in `value` that is not finite (`pages[1].symbols[0].pos.x`), as the fields are written.
 pub fn first_not_finite<T: Serialize + ?Sized>(value: &T) -> Option<String> {
-    let mut look = Look { path: Vec::new() };
-    match value.serialize(&mut look) {
-        Err(Stop::Found) => Some(look.text()),
-        _ => None,
-    }
+    let mut look = Look { path: Vec::new(), found: Vec::new(), all: false };
+    _ = value.serialize(&mut look);
+    look.found.pop()
+}
+
+/// The path of a number that is not finite in `after` and was not in `before`: `None` when each of them stood in such a
+/// field before, at whatever place of its lists, so that what holds one already can still be changed.
+pub fn first_brought<T: Serialize + ?Sized>(before: Option<&T>, after: &T) -> Option<String> {
+    let first = first_not_finite(after)?;
+    let Some(before) = before else { return Some(first) };
+    let all = |value: &T| {
+        let mut look = Look { path: Vec::new(), found: Vec::new(), all: true };
+        _ = value.serialize(&mut look);
+        look.found
+    };
+    let mut had = all(before).iter().map(|path| field_of(path)).collect::<Vec<_>>();
+    all(after).into_iter().find(|path| {
+        let field = field_of(path);
+        had.iter().position(|had| *had == field).map(|i| had.swap_remove(i)).is_none()
+    })
+}
+
+/// `path` without the places in its lists.
+fn field_of(path: &str) -> String {
+    let mut inside = false;
+    path.chars().filter(|c| {
+        inside = *c == '[' || inside && *c != ']';
+        !inside
+    }).collect()
 }
 
 enum Step {
@@ -19,12 +43,22 @@ enum Step {
     Index(usize),
 }
 
-/// Goes over a value and stops at the first number that is not finite, `path` leading to it.
+/// Goes over a value and notes the first number that is not finite, or `all`; `path` leads to where it is.
 struct Look {
     path: Vec<Step>,
+    found: Vec<String>,
+    all: bool,
 }
 
 impl Look {
+    fn number(&mut self, finite: bool) -> Result<(), Stop> {
+        if finite {
+            return Ok(());
+        }
+        self.found.push(self.text());
+        if self.all { Ok(()) } else { Err(Stop::Found) }
+    }
+
     fn text(&self) -> String {
         let mut out = String::new();
         for step in &self.path {
@@ -90,11 +124,11 @@ impl<'a> ser::Serializer for &'a mut Look {
         serialize_unit_struct: &'static str);
 
     fn serialize_f32(self, v: f32) -> Result<(), Stop> {
-        if v.is_finite() { Ok(()) } else { Err(Stop::Found) }
+        self.number(v.is_finite())
     }
 
     fn serialize_f64(self, v: f64) -> Result<(), Stop> {
-        if v.is_finite() { Ok(()) } else { Err(Stop::Found) }
+        self.number(v.is_finite())
     }
 
     fn serialize_none(self) -> Result<(), Stop> {

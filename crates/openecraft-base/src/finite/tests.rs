@@ -36,3 +36,19 @@ fn the_first_number_that_is_not_finite_is_found_by_its_path() {
     assert_eq!(path(shapes(Shape::Line(0.0, f32::NAN))).as_deref(), Some("[1].shapes[2].Line[1]"));
     assert_eq!(path(shapes(Shape::Box { w: f32::NAN })).as_deref(), Some("[1].shapes[2].Box.w"));
 }
+
+#[test]
+fn what_holds_such_a_number_already_may_keep_it_but_get_no_other() {
+    let part = |limits: &[f32]| limits.iter().map(|l| Part { limit: Some(*l), ..Part::default() }).collect::<Vec<_>>();
+    let (nan, inf) = (f32::NAN, f32::INFINITY);
+    let brought = |before: &[f32], after: &[f32]| first_brought(Some(&part(before)), &part(after));
+    assert_eq!(brought(&[nan, 1.0], &[nan, 2.0]), None);
+    assert_eq!(brought(&[1.0, 2.0, nan], &[nan]), None, "another place in the list");
+    assert_eq!(brought(&[nan], &[1.0]), None, "repaired");
+    assert_eq!(brought(&[1.0], &[inf]).as_deref(), Some("[0].limit"));
+    assert_eq!(brought(&[nan, 1.0], &[nan, inf]).as_deref(), Some("[1].limit"));
+    assert_eq!(first_brought(None, &part(&[1.0, nan])).as_deref(), Some("[1].limit"));
+    let other = [Part { limit: Some(nan), ..Part::default() }];
+    let moved = [Part { at: [nan, 0.0], ..Part::default() }];
+    assert_eq!(first_brought(Some(&other), &moved).as_deref(), Some("[0].at[0]"), "another field");
+}

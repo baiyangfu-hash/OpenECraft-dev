@@ -1036,6 +1036,64 @@ fn a_command_whose_ops_do_not_fit_the_committed_project_is_taken_back() {
     assert!(prj == pending && h.undo_steps() == 0, "the command is taken back, no step");
 }
 
+/// A plugin whose command writes a number that is not finite into the project in place.
+struct Infinite;
+
+impl Plugin for Infinite {
+    fn info(&self) -> Info {
+        Info { id: "infinite".into(), name: Text::Borrowed("Infinite"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        reg.command("stretch_cable", "Stretches the first cable", vec![], |prj, _| {
+            prj.cables[0].length = f32::INFINITY;
+            Ok(json!(null))
+        })
+        .command("stretch_page", "Moves the first symbol away", vec![], |prj, _| {
+            let page = prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();
+            prj.pages[page].symbols[0].pos.x = f32::NEG_INFINITY;
+            Ok(json!(null))
+        });
+        Ok(())
+    }
+}
+
+/// No file holds such a number, so the project could not be opened again: by whatever command it would come, alone or in a
+/// batch, the step is refused with its place and nothing of it stays.
+#[test]
+fn a_step_that_brings_a_number_that_is_not_finite_is_refused_and_named() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&Infinite, Origin::External("infinite".into())).unwrap();
+    let mut prj = demo_project();
+    prj.normalize();
+    let mut h = History::new(&prj);
+    let mut run = |prj: &mut Project, h: &mut History, name: &str, args: Value| p.run_txn(p.command(name).unwrap(), h, prj, EngineOrigin::Cli, true, args.as_object().unwrap());
+    run(&mut prj, &mut h, "add_room", json!({ "name": "+ROOM1" })).unwrap();
+    let e = prj.layout.enclosures.iter().find(|e| !e.items.is_empty()).unwrap();
+    let (cabinet, item) = (e.name.clone(), e.items[0].id);
+    let (before, steps) = (prj.clone(), h.undo_steps());
+    let svg = r#"<svg viewBox="0 0 10 10"><path d="M 0 0 L 1e39 5 L 5 5" stroke="black"/></svg>"#;
+    let cases = [
+        ("set_panel_item", json!({ "enclosure": cabinet, "id": item, "anchor_x": "start:inf" }), "layout.enclosures"),
+        ("set_panel_item", json!({ "enclosure": cabinet, "id": item, "anchor_x": "start:1e39" }), "layout.enclosures"),
+        ("place_accessory", json!({ "enclosure": cabinet, "part": "GEN.GLAND-M25", "face": "bottom", "anchor_x": "center:inf", "y": 60 }), "layout.enclosures"),
+        ("set_room_outline", json!({ "room": "+ROOM1", "corners": "-3e38,0; 3e38,0; 3e38,6000; -3e38,6000" }), "layout."),
+        ("create_symbol_from_image", json!({ "name": "Far", "file": "far.svg", "data": svg, "width": 20 }), "symbols"),
+        ("stretch_cable", json!({}), "cables[0].length"),
+        ("stretch_page", json!({}), "on page"),
+    ];
+    for (name, args, place) in cases {
+        let e = run(&mut prj, &mut h, name, args.clone()).unwrap_err();
+        assert!(e.contains("not a finite number") && e.contains(place), "{name} {args}: {e}");
+        assert!(prj == before && h.undo_steps() == steps, "{name}: nothing of it stays");
+        let mut batch = DynamicBatch::begin(&mut h, &mut prj, EngineOrigin::Mcp, true, false);
+        batch.step_command(&p, p.command("add_strip").unwrap(), json!({ "strip": "-X77" }).as_object().unwrap()).unwrap();
+        assert!(batch.step_command(&p, p.command(name).unwrap(), args.as_object().unwrap()).is_err(), "{name} in a batch");
+        batch.rollback();
+        assert!(prj == before && h.undo_steps() == steps, "{name}: nothing of the batch stays");
+    }
+}
+
 /// A plugin with a ribbon button for its command, or for `command` when it has none of that name.
 struct Buttons(&'static str);
 

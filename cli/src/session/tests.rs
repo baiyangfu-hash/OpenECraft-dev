@@ -909,7 +909,9 @@ fn a_failed_tool_keeps_the_undo_steps_of_a_project_with_a_value_that_is_no_numbe
     use serde_json::json;
     let mut s = session();
     // No command takes a value that is no number, an old project may hold one.
-    s.replace(with_nan_part(), None);
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.cables[0].length = f32::NAN;
+    s.replace(prj, None);
     run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).unwrap();
     assert!(s.project().unwrap() != s.project().unwrap() && s.can_undo());
     let steps = s.steps();
