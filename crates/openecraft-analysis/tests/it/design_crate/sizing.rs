@@ -208,7 +208,7 @@ fn a_device_fed_at_its_even_connection_points_protects_its_odd_ones() {
     let id = f1.id;
     let nl = Netlist::build(&prj, true);
     let turned = fed_at_even(&prj, &nl);
-    assert_eq!(turned, BTreeSet::from([id]));
+    assert_eq!(turned.at_even(), &BTreeSet::from([id]));
     let (f1, f2) = (&prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap(), prj.pages[0].symbols.iter().find(|s| s.tag == "-F2").unwrap());
     assert_eq!((on_line_side(f1, 0, &turned), on_line_side(f1, 1, &turned)), (Some(true), Some(false)));
     assert_eq!((on_line_side(f2, 0, &turned), on_line_side(f2, 1, &turned)), (Some(true), Some(false)));
@@ -219,7 +219,7 @@ fn a_device_fed_at_its_even_connection_points_protects_its_odd_ones() {
     assert!(overloaded_by(&tap("1.5 mm²", "10 A")).is_empty());
     // Fed at 1 again, nothing is turned.
     let prj = tap("1.5 mm²", "16 A");
-    assert!(fed_at_even(&prj, &Netlist::build(&prj, true)).is_empty());
+    assert!(fed_at_even(&prj, &Netlist::build(&prj, true)).at_even().is_empty());
 }
 
 #[test]

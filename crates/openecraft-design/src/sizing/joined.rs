@@ -1,5 +1,5 @@
 //! The connection points joined with each other by connections, jumpers and terminals, neutral
-//! conductors left out.
+//! and minus conductors left out.
 
 use super::*;
 
@@ -14,13 +14,15 @@ pub(super) struct Joined<'a> {
     /// The cable each wire names, and the cables with a drawn or assigned connection.
     named: HashMap<(usize, u64), &'a str>,
     drawn: HashSet<&'a str>,
+    turned: &'a FeedSides,
 }
 
 impl<'a> Joined<'a> {
-    pub fn new(prj: &'a Project, conns: &[Connection]) -> Joined<'a> {
+    pub fn new(prj: &'a Project, conns: &[Connection], turned: &'a FeedSides) -> Joined<'a> {
         let mut ends: HashMap<PinRef, Vec<PinRef>> = HashMap::new();
-        // The neutral joins every circuit: it does not lead to the loads of a cable.
-        let neutral = |name: &str| crate::potentials::net_kind(prj, name) == crate::model::potentials::PotentialKind::N;
+        // The neutral and the minus join every circuit: they do not lead to the loads of a cable.
+        use crate::model::potentials::PotentialKind::{DcMinus, N};
+        let neutral = |name: &str| matches!(crate::potentials::net_kind(prj, name), N | DcMinus);
         for k in conns.iter().filter(|k| !neutral(&k.net) && !neutral(&k.potential)) {
             ends.entry(k.a).or_default().push(k.b);
             ends.entry(k.b).or_default().push(k.a);
@@ -29,7 +31,7 @@ impl<'a> Joined<'a> {
         let named: HashMap<(usize, u64), &str> = wires.filter(|(_, w)| !w.cable.is_empty()).map(|(pi, w)| ((pi, w.id), w.cable.as_str())).collect();
         let rows = prj.cables.iter().filter(|c| c.core_rows.iter().any(|r| r.connection.is_some())).map(|c| c.tag.as_str());
         let drawn = named.values().copied().chain(rows).collect();
-        Joined { prj, ends, named, drawn }
+        Joined { prj, ends, named, drawn, turned }
     }
 
     /// The drawing does not tell which connections the cable `tag` has (`on`: those it is taken to
@@ -37,6 +39,11 @@ impl<'a> Joined<'a> {
     pub fn untraced(&self, tag: &str, on: &[&Connection]) -> bool {
         let other = |w: &(usize, u64)| self.named.get(w).is_some_and(|c| *c != tag);
         if on.is_empty() { self.drawn.contains(tag) } else { on.iter().filter(|k| !crate::potentials::is_protective(self.prj, &k.net)).any(|k| k.wires.iter().any(other)) }
+    }
+
+    /// The connection points a connection leads to from `p`.
+    pub fn next(&self, p: PinRef) -> &[PinRef] {
+        self.ends.get(&p).map_or(&[], |v| v)
     }
 
     /// The connection points joined with `from`, itself left out and those of `seen`, which it extends.
@@ -67,7 +74,7 @@ impl<'a> Joined<'a> {
         while let Some(from) = todo.pop() {
             for p in self.reach(from, &mut seen) {
                 let s = &self.prj.pages[p.page].symbols[p.sym];
-                let line = on_line_side(s, p.pin, &BTreeSet::new()) != Some(false);
+                let line = on_line_side(s, p.pin, self.turned) != Some(false);
                 if passes_current(self.prj, s) || conductor_partner(self.prj, s, p.pin).is_some() {
                     todo.extend(through_partner(self.prj, s, p.pin).filter(|_| line && !neutral_pole(s, p.pin)).map(|pin| PinRef { pin, ..p }));
                 } else if (line && is_protective(self.prj, s)) || kind_of(self.prj, s).is_some_and(crate::ratings::draws_from_mains) {

@@ -561,7 +561,7 @@ fn locked_rotor(prj: &Project, tag: &str, rated: f32) -> f32 {
         .iter()
         .find_map(|p| {
             let v = p.tech_value("Locked rotor current")?;
-            let of_part = crate::sizing::parse_current(&p.current).filter(|i| *i > 0.0).unwrap_or(rated);
+            let of_part = crate::protection::stated_current(p).unwrap_or(rated);
             crate::electrical::value_with_unit(v, "A").filter(|a| *a > of_part).map(|a| a * rated / of_part).or_else(|| first_value(v).map(|m| m * rated))
         })
         .unwrap_or(MOTOR_ILR * rated)
@@ -881,7 +881,7 @@ impl BarRatings {
     pub fn of(part: &crate::parts::Part) -> BarRatings {
         let text = |keys: &[&str]| keys.iter().find_map(|k| part.tech_value(k));
         let ka = |v: &str| crate::electrical::value_with_unit(v, "kA").map(|k| k * 1000.0);
-        let current = text(&["Rated current"]).and_then(|v| crate::electrical::value_with_unit(v, "A")).or_else(|| crate::sizing::parse_current(&part.current));
+        let current = text(&["Rated current"]).and_then(|v| crate::electrical::value_with_unit(v, "A")).or_else(|| crate::protection::stated_current(part));
         let icw = text(&["Rated short-time withstand current", "Icw"]).and_then(|v| Some((ka(v)?, crate::electrical::value_with_unit(v, "s").filter(|t| *t > 0.0).unwrap_or(1.0))));
         let ipk = text(&["Rated peak withstand current", "Ipk"]).and_then(ka);
         BarRatings { current: current.filter(|c| *c > 0.0), icw: icw.filter(|i| i.0 > 0.0), ipk: ipk.filter(|i| *i > 0.0) }

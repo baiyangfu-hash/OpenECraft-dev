@@ -149,7 +149,7 @@ pub fn demand(p: &Part, kind: FnKind, u: f32, three_phase: bool) -> Option<(f32,
                 let s = va / eta;
                 return Some((s * cos, s));
             }
-            let out = parse_power(&p.power).or_else(|| Some(output_voltage(&p.voltage)? * parse_current(&p.current)?))?;
+            let out = parse_power(&p.power).or_else(|| Some(output_voltage(&p.voltage)? * crate::protection::stated_current(p)?))?;
             let w = out / eta;
             Some((w, w / cos))
         }
@@ -159,7 +159,7 @@ pub fn demand(p: &Part, kind: FnKind, u: f32, three_phase: bool) -> Option<(f32,
         }
         FnKind::SocketOutlet => parse_power(&p.power).map(|w| (w, w)),
         _ => {
-            if let Some(i) = parse_current(&p.current) {
+            if let Some(i) = crate::protection::stated_current(p) {
                 let va = root * u * i;
                 return Some((va * cos, va));
             }
@@ -170,7 +170,7 @@ pub fn demand(p: &Part, kind: FnKind, u: f32, three_phase: bool) -> Option<(f32,
 }
 
 /// Consumption of a device on a power supply in A, at the voltage `u`.
-fn consumption(prj: &Project, tag: &str, u: f32) -> Option<f32> {
+pub(crate) fn consumption(prj: &Project, tag: &str, u: f32) -> Option<f32> {
     let own = DC_LOADS.into_iter().map(|k| (k, OwnRatings::of(prj, tag, k))).find(|(k, own)| own.any() && drawn_as(prj, tag, *k));
     if let Some((_, va)) = own.and_then(|(k, own)| demand(&*own.on(part_of(prj, tag, k))?, k, u.max(1.0), false)) {
         return Some(va / u.max(1.0));
@@ -186,7 +186,7 @@ fn consumption(prj: &Project, tag: &str, u: f32) -> Option<f32> {
         }
         let kinds: Vec<FnKind> = p.functions.iter().map(|f| f.kind).collect();
         if kinds.contains(&FnKind::MotorDc) {
-            if let Some(i) = parse_current(&p.current) {
+            if let Some(i) = crate::protection::stated_current(&p) {
                 return Some(i);
             }
         }
@@ -206,7 +206,7 @@ fn is_consumer(prj: &Project, tag: &str) -> bool {
 }
 
 /// Symbols the control voltage passes through: contacts, switches, protective devices.
-fn switches(prj: &Project, s: &SymbolInst) -> bool {
+pub(crate) fn switches(prj: &Project, s: &SymbolInst) -> bool {
     passes_current(prj, s)
         || is_protective(prj, s)
         || prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Aux(_)))
@@ -240,7 +240,7 @@ fn budgets(prj: &Project, nl: &Netlist) -> Vec<Budget> {
                 continue;
             }
             let Some(p) = rated_part(prj, &s.tag, FnKind::PowerSupply) else { continue };
-            let Some(rated) = parse_current(&p.current) else { continue };
+            let Some(rated) = crate::protection::stated_current(&p) else { continue };
             let voltage = output_voltage(&p.voltage).unwrap_or(24.0);
             let mut todo: Vec<usize> = (0..s.pins.len())
                 .filter(|&i| {

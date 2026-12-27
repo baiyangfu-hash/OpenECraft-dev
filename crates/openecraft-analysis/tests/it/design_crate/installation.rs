@@ -779,7 +779,8 @@ fn a_junction_box_passes_on_the_loads_behind_it() {
     let conns = openecraft_core::netlist::connections(&prj, &nl, &open);
     let d = openecraft_core::sizing::cable_drops(&prj, &conns).into_iter().find(|d| d.cable == to_box).unwrap();
     assert_eq!(d.load, s);
-    assert_eq!(d.current, Some(16.0));
+    // The outlet carries 16 A, the breaker in front lets 10 A through.
+    assert_eq!((d.current, openecraft_core::sizing::protective_current(&prj, &f2)), (Some(10.0), Some(10.0)));
 }
 
 #[test]

@@ -14,7 +14,7 @@ pub const SET_TOO_HIGH: f32 = 1.2;
 /// would only be computed from a power set for the device is not known here: a relay is set to the nameplate.
 fn motor_current(prj: &Project, tag: &str, kind: FnKind) -> Option<f32> {
     let own = OwnRatings::of(prj, tag, kind);
-    let of_parts = || device_parts(prj, tag).iter().filter_map(|p| parse_current(&p.current)).reduce(f32::max);
+    let of_parts = || device_parts(prj, tag).iter().filter_map(|p| crate::protection::stated_current(p)).reduce(f32::max);
     own.current.or_else(|| of_parts().filter(|_| own.power.is_none()))
 }
 
@@ -27,7 +27,7 @@ pub fn overload_setting(prj: &Project, tag: &str) -> Option<(f32, f32)> {
         return set.map(|s| (s, s));
     }
     let mut out: Option<(f32, f32)> = None;
-    for p in parts.iter().filter(|p| parse_current(&p.current).is_some() || set.is_some()) {
+    for p in parts.iter().filter(|p| !p.current.trim().is_empty() || set.is_some()) {
         let (low, high) = settle(p, FnKind::Overload, set).0?;
         out = Some(out.map_or((low, high), |x| (x.0.min(low), x.1.max(high))));
     }
@@ -53,17 +53,24 @@ pub struct MotorOverload {
     pub set: bool,
     /// Its part states one current only, which may be the top of its setting range.
     pub top_only: bool,
-    /// A motor behind it has both ends of its windings connected (star-delta): the relay may carry the
-    /// current of a winding.
-    pub windings: bool,
+    /// The motors behind it whose windings it is in, between the contactors of a star-delta starter and one end of
+    /// the windings: it carries their current divided by √3 there.
+    pub in_windings: Vec<String>,
+    /// Those of which the drawing does not tell whether it is in the windings.
+    pub unplaced: Vec<String>,
     /// The motors behind it with their rated current: of the device where the project states it, else of its parts.
     pub motors: Vec<(String, Option<f32>)>,
 }
 
 impl MotorOverload {
-    /// The current of the motors behind it together (`None`: that of one is missing).
+    /// The current of the motors behind it together, as it carries it (`None`: that of one is missing, or whether
+    /// it is in its windings is not known).
     pub fn current(&self) -> Option<f32> {
-        self.motors.iter().map(|m| m.1).sum()
+        if !self.unplaced.is_empty() {
+            return None;
+        }
+        let of = |(motor, i): &(String, Option<f32>)| i.map(|i| if self.in_windings.contains(motor) { (i / 3f32.sqrt() * 100.0).round() / 100.0 } else { i });
+        self.motors.iter().map(of).sum()
     }
 
     /// It can be set as low as the current of its motors (`None`: no data).
@@ -83,8 +90,7 @@ impl MotorOverload {
 
     /// It can be set as high as the current of its motors, else it trips before their rated load (`None`: no data).
     pub fn reaches(&self) -> Option<bool> {
-        let needed = self.current()? / if self.windings { 3f32.sqrt() } else { 1.0 };
-        Some(self.setting?.1 * ROUNDING + 0.01 >= needed)
+        Some(self.setting?.1 * ROUNDING + 0.01 >= self.current()?)
     }
 }
 
@@ -120,7 +126,7 @@ fn walk(prj: &Project, nl: &Netlist) -> Vec<(MotorOverload, Behind)> {
                 let single = |p: &Cow<Part>| settle(p, FnKind::Overload, None).0.is_some_and(|(low, high)| low == high);
                 let top_only = !set && overload_parts(prj, &s.tag).iter().any(single);
                 let setting = overload_setting(prj, &s.tag);
-                out.push((MotorOverload { device: s.tag.clone(), target: (pi, s.id), relay, setting, set, top_only, windings: false, motors: Vec::new() }, nets));
+                out.push((MotorOverload { device: s.tag.clone(), target: (pi, s.id), relay, setting, set, top_only, in_windings: Vec::new(), unplaced: Vec::new(), motors: Vec::new() }, nets));
             }
         }
     }
@@ -141,8 +147,12 @@ fn walk(prj: &Project, nl: &Netlist) -> Vec<(MotorOverload, Behind)> {
                     Some(kind @ (FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc)) => {
                         if !o.motors.iter().any(|m| m.0 == s.tag) {
                             o.motors.push((s.tag.clone(), motor_current(prj, &s.tag, kind)));
+                            match place_at(prj, nl, &s.tag, &nets) {
+                                Place::Line => {}
+                                Place::Winding => o.in_windings.push(s.tag.clone()),
+                                Place::Unknown => o.unplaced.push(s.tag.clone()),
+                            }
                         }
-                        o.windings |= s.pins.iter().enumerate().any(|(i, x)| matches!(x.trim(), "U2" | "V2" | "W2") && nl.pin_net.contains_key(&(s.id, i)));
                     }
                     Some(FnKind::SoftStarter | FnKind::FrequencyConverter) => behind.drive = Some(s.tag.clone()),
                     Some(kind) if crate::ratings::draws_from_mains(kind) => behind.other = true,
@@ -153,6 +163,43 @@ fn walk(prj: &Project, nl: &Netlist) -> Vec<(MotorOverload, Behind)> {
         found.push((o, behind));
     }
     found
+}
+
+/// Where an overload device is in the circuit of a motor with both ends of its windings brought out.
+enum Place {
+    /// It carries the current of the line.
+    Line,
+    /// It carries that of a winding in delta, the current of the line divided by √3.
+    Winding,
+    Unknown,
+}
+
+/// The place of an overload device with the nets `nets` behind it at the motor `tag`.
+fn place_at(prj: &Project, nl: &Netlist, tag: &str, nets: &BTreeSet<usize>) -> Place {
+    let (mut drawn, mut ends) = (false, [BTreeSet::new(), BTreeSet::new()]);
+    for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).filter(|s| s.tag == tag) {
+        for (i, pin) in s.pins.iter().enumerate() {
+            let end = match pin.trim() {
+                "U1" | "V1" | "W1" => 0,
+                "U2" | "V2" | "W2" => 1,
+                _ => continue,
+            };
+            drawn |= end == 1;
+            // A connection point nothing is connected to is a net of its own.
+            ends[end].extend(nl.pin_net.get(&(s.id, i)).copied().filter(|&n| nl.nets[n].pins.len() > 1 || !nl.nets[n].wires.is_empty()));
+        }
+    }
+    let inside = ends.each_ref().map(|e| e.iter().any(|n| nets.contains(n)));
+    let other = &ends[usize::from(inside[0])];
+    match inside {
+        _ if !drawn => Place::Line,
+        // Ahead of the contactors, or the ends joined in delta behind it.
+        [true, true] => Place::Line,
+        // The other ends in a star point: the winding carries the current of the line.
+        [true, false] | [false, true] if other.len() == 1 => Place::Line,
+        [true, false] | [false, true] if other.len() > 1 => Place::Winding,
+        _ => Place::Unknown,
+    }
 }
 
 /// The devices of one of the kinds in the schematic: page, index and symbol.
@@ -193,7 +240,13 @@ pub(super) fn problems(prj: &Project, nl: &Netlist) -> Vec<(Severity, IssueText,
             }
             continue;
         };
+        for motor in &o.unplaced {
+            say(Severity::Warning, IssueText::new(tr_const!("{}: not verified, the drawing does not tell whether it is ahead of the windings of {} or in them: its overload protection"), &[&o.device, motor]));
+        }
         let Some(current) = o.current() else { continue };
+        if !o.in_windings.is_empty() {
+            say(Severity::Info, IssueText::new(tr_const!("{}: in the windings of {} (star-delta), it carries the rated current divided by 1.73: {} A"), &[&o.device, &o.in_windings.join(", "), &current]));
+        }
         if o.protects() == Some(false) {
             let text = if o.set {
                 tr_const!("{}: set to {} A, {} takes {} A: no protection against overload (above {} times the current, a limit of OpenECraft, not of a standard)")
@@ -222,7 +275,7 @@ pub(super) fn problems(prj: &Project, nl: &Netlist) -> Vec<(Severity, IssueText,
 
 /// The nets behind an overload relay with the highest current it can be set to (`None`: not known).
 /// A net behind several relays carries what the one set highest lets through.
-pub(super) fn behind_relays(prj: &Project, nl: &Netlist, turned: &BTreeSet<u64>) -> HashMap<usize, Option<f32>> {
+pub(super) fn behind_relays(prj: &Project, nl: &Netlist, turned: &FeedSides) -> HashMap<usize, Option<f32>> {
     let mut out: HashMap<usize, Option<f32>> = HashMap::new();
     for (pi, si, s) in devices(prj, &[FnKind::Overload]) {
         let set = overload_setting(prj, &s.tag).map(|x| x.1);
@@ -237,7 +290,7 @@ pub(super) fn behind_relays(prj: &Project, nl: &Netlist, turned: &BTreeSet<u64>)
 /// nothing but such relays behind it: the highest current they can be set to. The conductor to it is
 /// protected against overload at its end (IEC 60364-4-43, 433.2.1); against short circuits the device
 /// in front of it has to protect it ([`crate::shortcircuit`]).
-pub(super) fn relay_ahead(prj: &Project, nl: &Netlist, p: PinRef, turned: &BTreeSet<u64>, seen: &mut BTreeSet<usize>) -> Option<f32> {
+pub(super) fn relay_ahead(prj: &Project, nl: &Netlist, p: PinRef, turned: &FeedSides, seen: &mut BTreeSet<usize>) -> Option<f32> {
     let s = &prj.pages[p.page].symbols[p.sym];
     if on_line_side(s, p.pin, turned) != Some(true) || is_protective(prj, s) {
         return None;
