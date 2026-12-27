@@ -81,6 +81,8 @@ pub enum Section {
     PageTypes,
     Scripts,
     NumberingSchemes,
+    ComparisonSchemes,
+    CollectedFiles,
     Records,
     Layers,
     Workflow,
@@ -88,7 +90,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 22] = [
+    const ALL: [Section; 24] = [
         Section::Info,
         Section::WireNumbering,
         Section::Wires,
@@ -107,6 +109,8 @@ impl Section {
         Section::PageTypes,
         Section::Scripts,
         Section::NumberingSchemes,
+        Section::ComparisonSchemes,
+        Section::CollectedFiles,
         Section::Records,
         Section::Layers,
         Section::Workflow,
@@ -133,6 +137,8 @@ impl Section {
             Section::PageTypes => tr("Page types"),
             Section::Scripts => tr("Stored scripts"),
             Section::NumberingSchemes => tr("Numbering schemes of the library items"),
+            Section::ComparisonSchemes => tr("Comparison schemes"),
+            Section::CollectedFiles => tr("Collected files"),
             Section::Records => tr("Records of plugins"),
             Section::Layers => tr("Layers"),
             Section::Workflow => tr("Approvers"),
@@ -161,6 +167,8 @@ impl Section {
             Section::PageTypes => a.page_types == b.page_types,
             Section::Scripts => a.scripts == b.scripts,
             Section::NumberingSchemes => a.numbering_schemes == b.numbering_schemes,
+            Section::ComparisonSchemes => a.comparison_schemes == b.comparison_schemes,
+            Section::CollectedFiles => a.collected_files == b.collected_files,
             Section::Records => a.record_kinds == b.record_kinds && a.records == b.records,
             Section::Layers => a.layers == b.layers && a.line_types == b.line_types && a.default_layers == b.default_layers,
             Section::Workflow => a.workflow == b.workflow,
@@ -268,6 +276,8 @@ impl Section {
             Section::PageTypes => to.page_types = from.page_types.clone(),
             Section::Scripts => to.scripts = from.scripts.clone(),
             Section::NumberingSchemes => to.numbering_schemes = from.numbering_schemes.clone(),
+            Section::ComparisonSchemes => to.comparison_schemes = from.comparison_schemes.clone(),
+            Section::CollectedFiles => to.collected_files = from.collected_files.clone(),
             Section::Records => {
                 to.record_kinds = from.record_kinds.clone();
                 // `from` may be another project, whose ids name other objects here.
@@ -311,7 +321,7 @@ fn wires(prj: &Project) -> (&crate::model::potentials::WireDefaults, bool, crate
 }
 
 fn layout_settings(prj: &Project) -> crate::panel::Layout {
-    crate::panel::Layout { enclosures: Vec::new(), ..prj.layout.clone() }
+    crate::panel::Layout { enclosures: Default::default(), ..prj.layout.clone() }
 }
 
 /// An element that differs.
@@ -433,7 +443,7 @@ pub fn diff(current: &Project, other: &Project) -> Vec<Difference> {
     let mut ids = Vec::new();
     keyed(&crate::properties::cables_with_rows(current), &crate::properties::cables_with_rows(other), |c| c.id.to_string(), |k| Item::Cable(k.parse().unwrap_or(0)), &mut ids);
     keyed(&current.harnesses, &other.harnesses, |h| h.id.to_string(), |k| Item::Harness(k.parse().unwrap_or(0)), &mut ids);
-    keyed(&current.layout.enclosures, &other.layout.enclosures, |e| e.id.to_string(), |k| Item::Enclosure(k.parse().unwrap_or(0)), &mut ids);
+    keyed(current.layout.enclosures.as_arcs(), other.layout.enclosures.as_arcs(), |e| e.id.to_string(), |k| Item::Enclosure(k.parse().unwrap_or(0)), &mut ids);
     for mut d in ids {
         d.name = match d.item {
             Item::Cable(id) => Some(cable(current, id)).filter(|t| !t.is_empty()).unwrap_or_else(|| cable(other, id)),
@@ -691,7 +701,7 @@ fn take_item(to: &mut Project, from: &Project, item: &Item, links: &mut Links) {
             links.harnesses.push(*id);
         }
         Item::Enclosure(id) => {
-            take_keyed(&mut to.layout.enclosures, &from.layout.enclosures, |e| e.id == *id);
+            take_keyed(to.layout.enclosures.as_arcs_mut(), from.layout.enclosures.as_arcs(), |e| e.id == *id);
             to.bind_devices_of("layout");
         }
         Item::Strip(k) => {

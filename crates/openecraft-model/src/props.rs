@@ -11,15 +11,22 @@ use std::sync::OnceLock;
 pub use crate::model::{default_anchor, is_left, migrate};
 pub use crate::model::props::Scheme;
 pub mod layout;
+pub mod parts;
+
+/// The definition of a property placed at a symbol and the object it is read from.
+fn object_of<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst, key: &str) -> Option<(&'a properties::PropDef, properties::Object)> {
+    let d = properties::valid_key(prj, key)?;
+    // A property of several kinds is read from the first object the symbol has.
+    let kinds = if d.kinds.is_empty() { std::slice::from_ref(&d.class) } else { &d.kinds[..] };
+    Some((d, kinds.iter().find_map(|c| properties::object_at_symbol(prj, page_i, s, *c))?))
+}
 
 /// Text of a placed property ("" if it has no value): the value in the unit, decimal
 /// places and date format of the placement, with the property name in front and in
 /// the languages the placement shows.
 pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> String {
-    let Some(d) = properties::valid_key(prj, &pp.key) else { return String::new() };
-    // A property of several kinds is read from the first object the symbol has.
-    let kinds = if d.kinds.is_empty() { std::slice::from_ref(&d.class) } else { &d.kinds[..] };
-    let Some(obj) = kinds.iter().find_map(|c| properties::object_at_symbol(prj, page_i, s, *c)) else { return String::new() };
+    let Some((d, obj)) = object_of(prj, page_i, s, &pp.key) else { return String::new() };
+    let _page = properties::seen_from(prj, page_i);
     let raw = properties::get(prj, &obj, &pp.key);
     let v = format_value(d, &raw, &pp.value);
     if v.is_empty() {
@@ -95,19 +102,34 @@ fn date_text(t: &str, format: DateFormat) -> String {
     if time.is_empty() { day } else { format!("{day} {time}") }
 }
 
-/// A symbol block resolves part data on its function's selected assignment.
-pub fn function_property_text(prj: &Project, id: u64, key: &str) -> String {
-    properties::display(prj, &properties::Object::Function(id), key)
+/// [`text`] with its parts.
+pub fn shown(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> parts::Shown {
+    let _page = properties::seen_from(prj, page_i);
+    let text = text(prj, page_i, s, pp);
+    let parts = object_of(prj, page_i, s, &pp.key).and_then(|(_, obj)| parts::of(prj, &obj, &pp.key, &text));
+    parts::Shown { text, parts, ..Default::default() }
 }
 
 /// Drawing and cable fields use their context; part fields retain function selection.
-pub fn symbol_property_text(prj:&Project,page_i:usize,symbol:&SymbolInst,key:&str)->String {
-    if let Some(definition)=properties::valid_key(prj,key)
-        .filter(|d|matches!(d.class,properties::ObjectClass::Project|properties::ObjectClass::Page|properties::ObjectClass::Cable)) {
-        return properties::object_at_symbol(prj,page_i,symbol,definition.class)
-            .map(|object|properties::display(prj,&object,key)).unwrap_or_default();
-    }
-    function_property_text(prj,symbol.id,key)
+pub fn symbol_property_text(prj: &Project, page_i: usize, symbol: &SymbolInst, key: &str) -> String {
+    symbol_property_shown(prj, page_i, symbol, key).text
+}
+
+/// [`symbol_property_text`] with its parts and where their links lead.
+pub fn symbol_property_shown(prj: &Project, page_i: usize, symbol: &SymbolInst, key: &str) -> parts::Shown {
+    use properties::ObjectClass::{Cable, Page, Project};
+    let _page = properties::seen_from(prj, page_i);
+    let object = match properties::valid_key(prj, key).filter(|d| d.is_list() || matches!(d.class, Project | Page | Cable)) {
+        // A list counts from the object it is defined for: the connection points of a device are not those of a symbol.
+        Some(d) if d.is_list() => object_of(prj, page_i, symbol, key).map(|(_, o)| o),
+        Some(definition) => properties::object_at_symbol(prj, page_i, symbol, definition.class),
+        None => Some(properties::Object::Function(symbol.id)),
+    };
+    let Some(object) = object else { return parts::Shown::default() };
+    let text = properties::display(prj, &object, key);
+    let parts = parts::of(prj, &object, key, &text);
+    let targets = parts.as_ref().map(|r| parts::targets(prj, r)).unwrap_or_default();
+    parts::Shown { text, parts, targets }
 }
 
 /// Reference point of placed properties and schemes: right of and below the
@@ -121,6 +143,89 @@ pub fn add(symbols: &Symbols, s: &mut SymbolInst, key: &str) {
     let below = reference(symbols, s);
     let y = s.props.iter().map(|p| p.offset.y + 2.8).fold(below.y, f32::max);
     s.props.push(PlacedProp { key: key.into(), offset: p(below.x, y), ..Default::default() });
+}
+
+/// Between the columns of the parts of a list ([`place_list`]).
+const LIST_GAP: f32 = 4.0;
+
+/// The lists a symbol can show ([`properties::PropDef::is_list`]).
+pub fn lists_at<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst) -> Vec<&'a properties::PropDef> {
+    let at = |d: &properties::PropDef| if d.kinds.is_empty() { vec![d.class] } else { d.kinds.clone() }.into_iter().any(|c| properties::object_at_symbol(prj, page_i, s, c).is_some());
+    prj.property_db.properties.iter().filter(|d| d.is_list() && at(d)).collect()
+}
+
+/// Places the texts of every entry a list has at the symbol: an entry `distance` below the
+/// one before, its `parts` (all without any) side by side, each column as wide as its widest
+/// text. A text that is placed already stays where it is, and those added join its row and
+/// its column. Returns the number of texts added.
+pub fn place_list(prj: &Project, page_i: usize, s: &mut SymbolInst, key: &str, parts: &[String], distance: f32) -> Result<usize, String> {
+    use crate::block_format::lists;
+    let d = properties::def(prj, key).filter(|d| d.key == key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?;
+    let list = lists::list_of(d).ok_or_else(|| tr_fmt!("{} is no list", key))?;
+    if let Some(bad) = parts.iter().find(|p| list.part(p).is_none()) {
+        return Err(tr_fmt!("The list {} has no part {}", key, bad));
+    }
+    let kinds = if d.kinds.is_empty() { std::slice::from_ref(&d.class) } else { &d.kinds[..] };
+    let obj = kinds.iter().find_map(|c| properties::object_at_symbol(prj, page_i, s, *c)).ok_or_else(|| tr_fmt!("{} is not a property of this symbol", d.title()))?;
+    let _kept = lists::keep(prj);
+    let entries = lists::entries(prj, &obj, d)?;
+    let below = reference(&prj.symbol_table(), s);
+    let start = s.props.iter().map(|p| p.offset.y + 2.8).fold(below.y, f32::max);
+    let key_of = |at: &[crate::format_lang::At], part: &str| format!("{key}{}", crate::format_lang::entry_text(at, part));
+    let placed: std::collections::HashMap<String, PlacedProp> = s.props.iter().filter(|q| q.key.strip_prefix(key).is_some_and(|entry| entry.starts_with('['))).map(|q| (q.key.clone(), q.clone())).collect();
+    // The rows and columns that are there already, and the right end of the columns. The offset
+    // of a docked text, or of one with another base, is no place in them.
+    let in_grid = |at: &[crate::format_lang::At], part: &str| placed.get(&key_of(at, part)).filter(|q| q.position == Default::default()).map(|q| q.offset);
+    let known: Vec<Option<f32>> = entries.iter().map(|at| list.parts.iter().find_map(|(part, _)| in_grid(at, part).map(|o| o.y))).collect();
+    let mut x = below.x;
+    for q in placed.values().filter(|q| q.position == Default::default()) {
+        let width = text(prj, page_i, s, q).lines().map(|l| crate::text::drawn_width(l, q.size, false)).fold(0.0, f32::max);
+        x = x.max(q.offset.x + width + LIST_GAP);
+    }
+    let rows = list_rows(&known, start, distance);
+    let mut added = 0;
+    for (part, _) in list.parts.iter().filter(|(p, _)| parts.is_empty() || parts.contains(p)) {
+        let column = entries.iter().find_map(|at| in_grid(at, part)).map(|o| o.x);
+        let mut width = 0.0f32;
+        for (at, y) in entries.iter().zip(&rows) {
+            let pp = PlacedProp { key: key_of(at, part), offset: p(column.unwrap_or(x), *y), ..Default::default() };
+            if placed.contains_key(&pp.key) {
+                continue;
+            }
+            width = text(prj, page_i, s, &pp).lines().map(|l| crate::text::drawn_width(l, pp.size, false)).fold(width, f32::max);
+            s.props.push(pp);
+            added += 1;
+        }
+        if column.is_none() {
+            x += width + LIST_GAP;
+        }
+    }
+    Ok(added)
+}
+
+/// The heights of the rows of a list: those `known` as they are, any other `distance` below the
+/// one before it, or below all of them where another row is in that place.
+fn list_rows(known: &[Option<f32>], start: f32, distance: f32) -> Vec<f32> {
+    let Some((first, at)) = known.iter().enumerate().find_map(|(i, y)| Some((i, (*y)?))) else {
+        return (0..known.len()).map(|i| start + distance * i as f32).collect();
+    };
+    let mut taken: Vec<f32> = known.iter().flatten().copied().collect();
+    let mut lowest = taken.iter().copied().fold(at, f32::max);
+    let mut before = at - distance * (first + 1) as f32;
+    let mut rows = Vec::with_capacity(known.len());
+    for y in known {
+        let row = y.unwrap_or_else(|| {
+            let next = before + distance;
+            let free = !taken.iter().any(|t| (t - next).abs() < distance * 0.5);
+            let row = if free { next } else { lowest + distance };
+            taken.push(row);
+            row
+        });
+        lowest = lowest.max(row);
+        before = row;
+        rows.push(row);
+    }
+    rows
 }
 
 // ------------------------------------------------------------------- schemes
@@ -173,7 +278,7 @@ pub const KIND: &str = "property_scheme";
 /// The library ID of a scheme, which references hold: a built-in one has the ID
 /// derived from its name, which no project scheme may take.
 pub fn scheme_id(prj: &Project, s: &Scheme) -> String {
-    if s.builtin { Project::derived_library_id(KIND, &s.name) } else { prj.library_id(KIND, &s.name) }
+    if s.builtin { Project::derived_library_id(KIND, &s.name) } else { prj.id_of_key(KIND, &s.name).unwrap_or_else(|| prj.library_id(KIND, &s.name)) }
 }
 
 /// Whether the reference `r` names the scheme `s`, whose ID is `id`: by the ID, or by the
@@ -182,13 +287,15 @@ pub fn refers(r: &str, s: &Scheme, id: &str) -> bool {
     !r.is_empty() && (r == id || r == s.name)
 }
 
-/// A scheme by reference: its ID, or the name (of an older file, or typed); built-in or the
-/// project's. An ID wins over a name.
+/// A scheme by reference: its ID, or the name (of an older file, or typed); built-in or from the standard its name
+/// resolves from. An ID wins over a name, and a built-in scheme over one of a standard with its name.
 pub fn scheme<'a>(prj: &'a Project, r: &str) -> Option<&'a Scheme> {
     if r.is_empty() {
         return None;
     }
-    all_schemes(prj).find(|s| scheme_id(prj, s) == r).or_else(|| builtin_scheme(r)).or_else(|| prj.property_db.schemes.iter().find(|s| s.name == r))
+    let named = |name: &str| builtin_scheme(name).or_else(|| prj.resolve_with(KIND, name, |s| s.property_scheme.iter().find(|x| x.name == name)));
+    let builtin = builtin_schemes().iter().find(|s| scheme_id(prj, s) == r);
+    builtin.or_else(|| prj.key_of_id(KIND, r).and_then(|name| named(&name))).or_else(|| named(r))
 }
 
 impl Project {
@@ -205,13 +312,16 @@ impl Project {
     }
 }
 
-/// The name of every scheme by its ID, to resolve many references at once.
+/// The name of every scheme by its ID, to resolve many references at once; one two standards have has the ID of each.
 pub fn names_by_id(prj: &Project) -> std::collections::HashMap<String, &str> {
-    all_schemes(prj).map(|s| (scheme_id(prj, s), s.name.as_str())).collect()
+    let others = prj.standards.libraries.iter().flat_map(|(standard, l)| l.property_scheme.iter().map(move |s| (prj.standard_library_id(standard, KIND, &s.name), s.name.as_str())));
+    others.chain(all_schemes(prj).map(|s| (scheme_id(prj, s), s.name.as_str()))).collect()
 }
 
+/// The built-in schemes, then those of the project's standards, each once, as its name resolves.
 pub fn all_schemes(prj: &Project) -> impl Iterator<Item = &Scheme> {
-    builtin_schemes().iter().chain(prj.property_db.schemes.iter())
+    let own = prj.resolved_items(KIND, |s| s.property_scheme.as_slice());
+    builtin_schemes().iter().chain(own.into_iter().filter(|s| builtin_scheme(&s.name).is_none()))
 }
 
 /// How far a scheme moves a text with the symbol: only what is measured from the
@@ -359,13 +469,16 @@ pub fn edit_many(prj: &mut Project, names: &[String], mut edit: impl FnMut(&mut 
         if builtin_scheme(n).is_some() {
             return Err(tr_fmt!("{} is a built-in scheme", n));
         }
+        prj.refuse_shadowed(KIND, n)?;
         if !prj.property_db.schemes.iter().any(|s| &s.name == n) {
             return Err(tr_fmt!("Unknown scheme: {}", n));
         }
     }
     let mut changed = Vec::new();
     let mut edited = prj.property_db.schemes.clone();
-    for s in edited.iter_mut().filter(|s| names.is_empty() || names.contains(&s.name)) {
+    // All: those the project shows, not one a standard shadows.
+    let named = |s: &Scheme| if names.is_empty() { prj.shadowed(KIND, &s.name).is_none() } else { names.contains(&s.name) };
+    for s in edited.iter_mut().filter(|s| named(s)) {
         if edit(s)? {
             changed.push(s.name.clone());
         }
@@ -388,6 +501,7 @@ pub fn define_scheme(prj: &mut Project, scheme: Scheme) -> Result<(), String> {
     if builtin_scheme(&scheme.name).is_some() {
         return Err(tr_fmt!("{} is a built-in scheme", scheme.name));
     }
+    prj.refuse_shadowed(KIND, &scheme.name)?;
     if let Some(e) = scheme.entries.iter().find(|e| properties::valid_key(prj, &e.key).is_none()) {
         return Err(tr_fmt!("Unknown property: {}", e.key));
     }
@@ -418,6 +532,7 @@ pub fn claim_ids(prj: &mut Project) {
 /// (of older files) take its ID, so that none is left behind.
 pub fn rename_scheme(prj: &mut Project, name: &str, new_name: &str) -> Result<(), String> {
     let new_name = new_name.trim();
+    prj.refuse_shadowed(KIND, name)?;
     let at = prj.property_db.schemes.iter().position(|s| s.name == name).ok_or_else(|| tr_fmt!("Unknown scheme: {}", name))?;
     if new_name.is_empty() {
         return Err(tr("The scheme needs a name").into());
@@ -428,7 +543,7 @@ pub fn rename_scheme(prj: &mut Project, name: &str, new_name: &str) -> Result<()
     if new_name == name {
         return Ok(());
     }
-    if prj.property_db.schemes.iter().any(|s| s.name == new_name) {
+    if scheme(prj, new_name).is_some() {
         return Err(tr_fmt!("{} exists already", new_name));
     }
     let id = prj.library_id(KIND, name);
@@ -441,6 +556,7 @@ pub fn rename_scheme(prj: &mut Project, name: &str, new_name: &str) -> Result<()
     prj.property_db.functions.iter_mut().for_each(|d| by_name(&mut d.scheme));
     prj.each_symbol_mut(&mut |s| by_name(&mut s.scheme));
     prj.property_db.schemes[at].name = new_name.into();
+    prj.move_pin(KIND, name, new_name);
     let ids = prj.library_ids.entry(KIND.into()).or_default();
     ids.remove(name);
     ids.insert(new_name.into(), id);
@@ -464,6 +580,7 @@ pub fn remove_scheme(prj: &mut Project, name: &str) {
     if let Some(ids) = prj.library_ids.get_mut(KIND) {
         ids.remove(name);
     }
+    prj.drop_general_pin(KIND, name);
 }
 
 /// Places the scheme `r` (ID or name) again at all symbols of editable pages that use
@@ -472,10 +589,13 @@ pub fn reapply(prj: &mut Project, r: &str) -> usize {
     let symbols = prj.symbol_table();
     let Some(scheme) = scheme(prj, r).cloned() else { return 0 };
     let id = scheme_id(prj, &scheme);
+    // By any ID a standard gives the scheme of this name; the reference stays as it is, an old one by name gets the ID.
+    let ids: std::collections::HashSet<String> = names_by_id(prj).into_iter().filter(|(_, name)| *name == scheme.name).map(|(id, _)| id).collect();
     let mut n = 0;
     for pg in prj.pages.iter_mut().filter(|pg| pg.is_editable()) {
-        for s in pg.symbols.iter_mut().filter(|s| refers(&s.scheme, &scheme, &id)) {
-            place_again(&symbols, s, &scheme, &id);
+        for s in pg.symbols.iter_mut().filter(|s| ids.contains(&s.scheme) || refers(&s.scheme, &scheme, &id)) {
+            let held = if ids.contains(&s.scheme) { s.scheme.clone() } else { id.clone() };
+            place_again(&symbols, s, &scheme, &held);
             n += 1;
         }
     }

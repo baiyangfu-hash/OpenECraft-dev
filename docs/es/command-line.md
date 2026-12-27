@@ -305,7 +305,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   archivo 9, que las versiones anteriores rechazan.
 - Una **carpeta de proyecto** `Name.oecproj` guarda el proyecto como archivos legibles: el
   archivo `Name.oecproj` (nombre, formato de archivo, ID del proyecto, normas),
-  `project.json` y las carpetas `pages`, `data`, `documents`, `models` y `library` (un archivo por artículo, símbolo, cajetín, marco, esquema de informe, macro, disposición de propiedades, definición de función, definición de propiedad, tabla de sustitución global, plantilla de página, capa, formulario de informe, conjunto de reglas, esquema de marcado y definición de informe, y uno para la tabla de estilos de trazado y otro para el diccionario, en `library/general/<kind>/`; un artículo en la carpeta de su prefijo de fabricante, con el nombre de su número de artículo, `library/general/part/SIE/3RT2015-1BB41.json`). Indique un
+  `project.json` y las carpetas `pages`, `data`, `documents`, `models` y `library` (un archivo por artículo, símbolo, cajetín, marco, esquema de informe, macro, disposición de propiedades, definición de función, definición de propiedad, tabla de sustitución global, plantilla de página, capa, formulario de informe, conjunto de reglas, esquema de marcado y definición de informe, y uno para la tabla de estilos de trazado y otro para el diccionario, en `library/general/<kind>/`; un artículo en la carpeta de su prefijo de fabricante, con el nombre de su número de artículo, `library/general/part/SIE/3RT2015-1BB41.json`; los elementos de otra norma del proyecto, cada uno con su propio ID, en `library/<norma>/<kind>/` (el archivo `.oecproj` nombra las normas; la carpeta de una norma que no nombra se conserva, se notifica y no se lee, y `apply_library_files` la toma)). Indique un
   archivo `.oecproj` como `--project` o `path`: cada comando que cambia el proyecto escribe
   de inmediato los archivos modificados, así que no hay nada que guardar.
   `convert_project --format oecproj` escribe una, `--format oecz` la empaqueta con sus
@@ -369,6 +369,19 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   elimina: ya no se pueden consultar ni deshacer, `check` sigue aceptando el historial, y
   `project_history` indica el día en `cleaned_before`. Las revisiones de los elementos de
   biblioteca permanecen. Un historial del que `check` avisa no se limpia.
+- **Objetos eliminados de una carpeta de proyecto:** `list_deletions` lista los objetos que una
+  revisión o un punto de control (`--revision B1`, si no la última revisión liberada) o una
+  copia anterior del proyecto (`--other @file`) tiene y el proyecto ya no: cada uno con su ID,
+  nombre y página, y con la hora (UTC), el autor, el cliente, la sesión, la interfaz y el
+  comando de su eliminación según `history/`. Son `null` cuando el historial no los nombra: la
+  línea se limpió, el objeto desapareció sin una eliminación propia, por ejemplo al desactivar
+  una opción de modelo, o un paso posterior reemplazó el proyecto o todos los objetos del tipo.
+  También son `null` en una regleta, un conector o una tarjeta PLC que se quitó mientras su
+  dispositivo permanece. Una página eliminada representa todo lo que contenía: sus elementos no
+  se listan. `pages_only` es `true` en una revisión que solo guarda sus páginas (un borrador, una
+  en revisión o una liberada por una versión antigua): los dispositivos, cables, mazos y envolventes
+  eliminados no se listan entonces. Los artículos, los potenciales y las clases de conexión no tienen ID y
+  se omiten. El punto de acceso MCP del editor también lo ofrece.
 - **Mantenimiento del proyecto:** `compress_project` lista lo que el proyecto ya no usa:
   artículos que nada nombra, identificadores de estructura y códigos de página que
   nada usa, entradas del diccionario de textos que ya no existen, disposiciones de
@@ -387,6 +400,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   limita a estos tipos. Cualquier texto del proyecto que menciona un elemento lo conserva, y
   también una revisión (`kept_for_revisions`). Los elementos que se usan a mano, como las
   plantillas de página, las macros 3D y los scripts, se quedan y se nombran (`not_judged`).
+  `collect_referenced_files` lista los archivos que enlaces de textos, propiedades y
+  artículos nombran por una ruta, con su tamaño; `--dry_run false` incorpora los de la carpeta del proyecto al proyecto,
+  para que los archivos comprimidos, las copias de seguridad y las copias los contengan, y cambia los enlaces a
+  `document:<name>` en un solo paso de deshacer. Un archivo fuera de la carpeta del proyecto, en otro ordenador o de más
+  de 20 MB solo se incorpora si `--files "<path>;<path>"` lo nombra. Los originales se quedan. `list_referenced_files`
+  lista lo que contiene el proyecto, `export_collected_file --name manual.pdf --path out.pdf` vuelve a escribir un
+  archivo, y `remove_collected_file` elimina uno que ya ningún enlace nombra.
   `reorganize_project` guarda una copia de la carpeta
   de proyecto a su lado (`<folder>.reorganized-<date>.bak`), reescribe cada archivo con la
   organización y el formato actuales, elimina los archivos de páginas y registros que el
@@ -660,7 +680,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   única de la línea de comandos nunca es host: escribe los archivos antes de terminar.
   Un `open_project` o un `save_project` en otro lugar que falla lo deja como host de la carpeta. Un `save_project` sobre una carpeta de proyecto que otro programa tiene abierta se rechaza. Las herramientas que leen o escriben los archivos de la carpeta de la que es host
   (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`,
-  `reorganize_project`, `file_schemas`, `project_history`, `library_history`) los escriben primero. Los archivos que otro programa ha cambiado
+  `reorganize_project`, `file_schemas`, `project_history`, `list_deletions`, `library_history`) los escriben primero. Los archivos que otro programa ha cambiado
   entretanto (una edición a mano, un checkout de git) se conservan: el servidor vuelve a
   leer el proyecto con ellos, hace de nuevo sus propios cambios en él (si ambos cambiaron
   un valor, el archivo conserva el suyo) y lo indica en la respuesta de la herramienta o en stderr. Una
@@ -889,7 +909,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   fijas se quedan como están; `delete_report_level` elimina los bloques de un nivel con
   las páginas que generaron. Cada uno es un paso de deshacer.
   `list_report_blocks` y `list_report_tree` dicen qué bloques están desactualizados
-  (`out_of_date`); `set_report_block --frozen true` congela las páginas de un bloque.
+  (`out_of_date`); `set_report_block --frozen true` congela las páginas de un bloque,
+  `--empty_page true` conserva una página sin filas para un informe con páginas por grupo que no tiene ninguna.
+  `set_setting --key regenerate_report_blocks --value true` hace que se generen de nuevo al
+  final de cada lote (`batch`, `run_code`, un script guardado, un proyecto de `run_script`),
+  en su paso de deshacer; este ajuste está desactivado de forma predeterminada.
 
 El servidor MCP es el `openecraft-cli` de los paquetes: en Windows el componente del
 instalador *Línea de comandos y servidor MCP para agentes de IA* (tipo de instalación
