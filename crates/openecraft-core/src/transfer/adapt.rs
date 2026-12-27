@@ -137,7 +137,7 @@ impl Plan {
         }
         let section = crate::sections::prefix(to, crate::sections::section_at(to, at.min(to.pages.len())));
         for (n, &i) in chosen.iter().enumerate() {
-            let mut page = Page { name: from.pages[i].name.clone(), ..Default::default() };
+            let mut page = Page::new(0, &from.pages[i].name, "", from.pages[i].kind);
             Dt::of_page(&from.pages[i]).apply_to(&mut page);
             page.designation = from.pages[i].designation.clone();
             plan.change(n, &mut page);
@@ -160,8 +160,10 @@ impl Plan {
         let replaced: BTreeSet<u64> = self.replaces.iter().flatten().copied().collect();
         self.kept = tags_of(to.pages.iter().filter(|p| replaced.contains(&p.id)));
         for page in to.pages.iter_mut().filter(|p| replaced.contains(&p.id)) {
-            let old = std::mem::take(page);
-            *page = Page { id: old.id, name: old.name, section: old.section, designation: old.designation, assignment: old.assignment, function: old.function, installation: old.installation, location: old.location, other: old.other, product: old.product, ..Default::default() };
+            let mut empty = Page::new(page.id, &page.name, "", page.kind);
+            Dt::of_page(page).apply_to(&mut empty);
+            (empty.section, empty.designation) = (page.section, page.designation.clone());
+            *page = empty;
         }
         // Drawn nowhere else: the copies bring the data of these devices, as the source has it.
         let still: BTreeSet<String> = tags_of(&to.pages).into_iter().chain(to.switched_off().flat_map(|i| i.symbols()).map(|s| s.tag.clone())).chain(to.layout.enclosures.iter().flat_map(|e| &e.items).map(|i| i.tag.clone())).collect();
