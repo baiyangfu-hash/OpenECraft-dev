@@ -1267,6 +1267,7 @@ page après `page` (`page` de la réponse). `make_macro` renvoie la macro d'él�
 page (`ids`) ou de la page entière avec les définitions de symboles, appareils, câbles et
 articles qu'elle utilise, sans modifier le projet.
 
+
 Une macro peut contenir plusieurs types de représentation (`representations`) :
 multifilaire (ses propres éléments si `representation` ne nomme pas un autre type),
 unifilaire, implantation (`panel_2d`) et préplanification. `insert_macro` place celui
@@ -1279,6 +1280,16 @@ macro ; une implantation ou un segment la refuse. `representation` de la répons
 le type placé. `set_macro_representation` renvoie la macro avec un type ajouté à partir
 d'éléments d'une page (`ids`), d'éléments d'une implantation ou des appareils planifiés
 d'un `segment`, sans modifier le projet.
+
+Une macro avec des paramètres les prend aussi dans `values`, sous forme de chaînes, de
+nombres ou de booléens, et `preset` nomme l'un de ses jeux de valeurs. Des valeurs
+qu'aucune combinaison de la macro n'a échouent avant toute modification, de même que des
+noms qu'elle ne connaît pas. `define_macro` donne à une macro ses `parameters`,
+`combinations`, `bindings`, `presets` et les clés de ses `children`, les vérifie et renvoie
+la macro ; sans aucun d'eux, elle liste ce que la macro a.
+Un autre type de représentation d'une macro avec des paramètres prend leurs valeurs dans ses
+espaces réservés et dans les entrées de ses symboles ; ses liaisons n'atteignent que ses
+propres dessins.
 
 La fonctionnalité d'hôte `parallel_cable_cores` confirme que les consommateurs de
 connexions physiques conservent des chemins d'âmes parallèles distincts tels qu'ils ont été

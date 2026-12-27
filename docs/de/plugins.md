@@ -1266,6 +1266,7 @@ ein Seitenmakro wird als neue Seite nach `page` eingefügt (`page` der Antwort).
 den Symboldefinitionen, Betriebsmitteln, Kabeln und Artikeln zurück, die es verwendet,
 ohne das Projekt zu ändern.
 
+
 Ein Makro kann mehrere Darstellungsarten enthalten (`representations`): mehrpolig
 (seine eigenen Elemente, wenn `representation` keine andere Art nennt), einpolig,
 Montageplan (`panel_2d`) und Vorplanung. `insert_macro` platziert die der Seite: die
@@ -1278,6 +1279,16 @@ oder ein Segment lehnt es ab. `representation` der Antwort nennt die platzierte 
 `set_macro_representation` gibt das Makro mit einer hinzugefügten Art aus Elementen
 einer Seite (`ids`), Elementen eines Montageplans oder den geplanten Betriebsmitteln
 eines `segment` zurück, ohne das Projekt zu ändern.
+
+Ein Makro mit Parametern nimmt auch sie in `values` an, als Zeichenketten, Zahlen oder
+Wahrheitswerte, und `preset` nennt einen seiner Wertesätze. Werte, die keine Kombination des
+Makros hat, schlagen vor jeder Bearbeitung fehl, ebenso Namen, die es nicht kennt.
+`define_macro` gibt einem Makro seine `parameters`, `combinations`, `bindings`, `presets`
+und die Schlüssel seiner `children`, prüft sie und gibt das Makro zurück; ohne diese Angaben
+listet es auf, was das Makro hat.
+Eine weitere Darstellungsart eines Makros mit Parametern nimmt deren Werte in ihre
+Platzhalter und in die Eingänge ihrer Symbole; seine Bindungen erreichen nur seine eigenen
+Zeichnungen.
 
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den
