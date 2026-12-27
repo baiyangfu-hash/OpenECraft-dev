@@ -178,3 +178,23 @@ fn generated_cables_are_deleted_and_a_released_page_keeps_its_own() {
     assert_eq!(prj.cables, [manual]);
     assert!(prj.pages[0].cable_defs.is_empty() && prj.pages[0].wires.iter().all(|w| w.cable.is_empty()));
 }
+
+/// A phase put on the green-yellow core by hand has its colour, but is no protective conductor: a
+/// run that changes the cable gives the core to the protective one.
+#[test]
+fn a_phase_on_the_protective_core_is_not_taken_for_a_protective_conductor() {
+    let mut prj = field();
+    let first = run(&mut prj, &Options::default());
+    let motor = first.cables.iter().find(|c| c.cores.len() == 4).unwrap().clone();
+    let (phase, pe) = (motor.cores[0].1, motor.cores[3].1);
+    // The protective conductor is taken off, the phase put on its core.
+    for r in &mut prj.cables.iter_mut().find(|c| c.tag == motor.tag).unwrap().core_rows {
+        r.connection = match r.name.as_str() { "1" => None, "GNYE" => Some(phase), _ => r.connection };
+    }
+    let conns = drawn(&prj);
+    assert_eq!(conns.iter().find(|c| c.key == phase).unwrap().color, "GNYE");
+    let out = run(&mut prj, &Options::default());
+    let cores = &out.cables.iter().find(|c| c.tag == motor.tag).unwrap().cores;
+    assert_eq!(cores.iter().find(|c| c.1 == pe).unwrap().0, "GNYE", "{cores:?}");
+    assert_ne!(cores.iter().find(|c| c.1 == phase).unwrap().0, "GNYE");
+}
