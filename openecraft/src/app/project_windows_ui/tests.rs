@@ -489,7 +489,7 @@ fn each_project_is_compared_with_its_own_source() {
     let (mut app, _ctx) = app();
     let n = second(&mut app, "Second");
     app.compare_ui.open = true;
-    let revision = app.session.prj.project.clone();
+    let revision = (*app.session.prj).clone();
     app.compare_ui.set_state("Revision A".into(), revision);
     app.activate(n);
     assert!(app.compare_ui.source.is_none() && app.compare_ui.open, "the pane stays open and has nothing of the first project");
