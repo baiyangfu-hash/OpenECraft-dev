@@ -1299,6 +1299,7 @@ Delete {}?	{} löschen?	Supprimer {} ?	¿Eliminar {}?
 Deleted	Gelöscht	Supprimé	Eliminado
 Deleted completely: {} items of the layout, {} functions on the pages	Vollständig gelöscht: {} Elemente des Aufbaus, {} Funktionen auf den Seiten	Supprimé entièrement : {} éléments de l'implantation, {} fonctions sur les pages	Eliminado por completo: {} elementos del diseño, {} funciones en las páginas
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Vollständig gelöscht: {} Elemente des Aufbaus, {} Funktionen auf den Seiten; {} Funktionen bleiben auf Seiten, die nicht bearbeitet werden können	Supprimé entièrement : {} éléments de l'implantation, {} fonctions sur les pages ; {} fonctions restent sur des pages qui ne peuvent pas être modifiées	Eliminado por completo: {} elementos del diseño, {} funciones en las páginas; {} funciones quedan en páginas que no se pueden editar
+Deleted pages ({})	Gelöschte Seiten ({})	Pages supprimées ({})	Páginas eliminadas ({})
 Deleted the branch {}. Its last commit was {}	Zweig {} gelöscht. Sein letzter Commit war {}	Branche {} supprimée. Son dernier commit était {}	Rama {} eliminada. Su último commit era {}
 Deletes every checked part	Löscht alle angehakten Artikel	Supprime tous les articles cochés	Elimina todos los artículos marcados
 Deletes the branch on this computer. Only one whose commits are merged is deleted, and the branch at the remote stays	Löscht den Zweig auf diesem Computer. Nur einer, dessen Commits zusammengeführt sind, wird gelöscht, und der Zweig beim Remote bleibt	Supprime la branche sur cet ordinateur. Seule une branche dont les commits sont fusionnés est supprimée, et la branche du dépôt distant reste	Elimina la rama en este equipo. Solo se elimina una cuyos commits están fusionados, y la rama del remoto permanece
@@ -1790,6 +1791,7 @@ Finished changes of a project opened from the project server are saved to it by 
 Finishing the merge	Der Merge wird abgeschlossen	Fin de la fusion en cours	Terminando la fusión
 Finishing the sign-in changes on this device…	Änderungen an der Anmeldung auf diesem Gerät werden abgeschlossen…	Finalisation des modifications de connexion sur cet appareil…	Finalizando los cambios de inicio de sesión en este dispositivo…
 First of the list	Erste der Liste	Première de la liste	Primera de la lista
+First revision	Erste Revision	Première révision	Primera revisión
 First row	Erste Zeile	Première ligne	Primera fila
 First rung	Erste Sprosse	Premier barreau	Primer peldaño
 First slot	Erster Steckplatz	Premier emplacement	Primera ranura
@@ -2313,6 +2315,7 @@ Keep as manual cable	Als manuelles Kabel behalten	Conserver comme câble manuel	
 Keep as manual cables	Als manuelle Kabel behalten	Conserver comme câbles manuels	Conservar como cables manuales
 Keep connections	Verbindungen halten	Conserver les connexions	Mantener conexiones
 Keep existing cable tags	Vorhandene Kabelkennzeichen behalten	Conserver les repères de câble existants	Conservar los identificadores de cable existentes
+Keep for {} pages without a reason	Für {} Seiten ohne Grund behalten	Garder pour {} pages sans motif	Guardar para {} páginas sin motivo
 Keep me signed in	Angemeldet bleiben	Rester connecté	Mantener la sesión iniciada
 Keep on this page	Auf dieser Seite behalten	Conserver sur cette page	Mantener en esta página
 Keep out of	Fernhalten von	Tenir à l'écart de	Mantener fuera de
@@ -2612,6 +2615,7 @@ Merge again	Erneut zusammenführen	Fusionner de nouveau	Fusionar de nuevo
 Merge all the same	Trotzdem zusammenführen	Fusionner quand même	Fusionar de todos modos
 Merge devices	Betriebsmittel zusammenführen	Fusionner les appareils	Unir equipos
 Merge into	Zusammenführen in	Fusionner dans	Fusionar en
+Merge revisions	Revisionen zusammenführen	Fusionner des révisions	Fusionar revisiones
 Merged with the parts already known: {}	Mit bereits bekannten Artikeln zusammengeführt: {}	Fusionnés avec les articles déjà connus : {}	Combinados con los artículos ya conocidos: {}
 Merging	Merge läuft	Fusion en cours	Fusionando
 Messages ({})	Meldungen ({})	Messages ({})	Mensajes ({})
@@ -3765,7 +3769,9 @@ Real time	Echtzeit	Temps réel	Tiempo real
 Rear left corner and size of the rectangle it covers (the outer walls) in the building's floor plan	Hintere linke Ecke und Größe des überdeckten Rechtecks (der Außenwände) im Grundriss des Gebäudes	Coin arrière gauche et dimensions du rectangle couvert (les murs extérieurs) dans le plan du bâtiment	Esquina trasera izquierda y tamaño del rectángulo cubierto (los muros exteriores) en la planta del edificio
 Rear left corner of the line-up on the floor, as in the 3D view with all enclosures	Hintere linke Ecke der Anreihung auf dem Boden, wie in der 3D-Ansicht mit allen Gehäusen	Coin arrière gauche de la juxtaposition au sol, comme dans la vue 3D avec toutes les armoires	Esquina trasera izquierda de la alineación en el suelo, como en la vista 3D con todos los armarios
 Rear left corner of the room on the floor, as in the 3D view with all enclosures; the cabinets in it move with it	Hintere linke Ecke des Raums auf dem Boden, wie in der 3D-Ansicht mit allen Gehäusen; die Schaltschränke darin bewegen sich mit	Coin arrière gauche de la salle au sol, comme dans la vue 3D de toutes les enveloppes ; les armoires qu'elle contient suivent	Esquina trasera izquierda de la sala en el suelo, como en la vista 3D con todas las envolventes; los armarios que contiene se mueven con ella
+Reason for deleting	Grund für das Löschen	Motif de la suppression	Motivo de la eliminación
 Reason for the change	Grund der Änderung	Motif de la modification	Motivo del cambio
+Reason kept for {} deleted pages	Grund für {} gelöschte Seiten festgehalten	Motif gardé pour {} pages supprimées	Motivo guardado para {} páginas eliminadas
 Reason: {}	Grund: {}	Raison : {}	Motivo: {}
 Reassign all cores	Alle Adern neu zuordnen	Réaffecter tous les conducteurs	Reasignar todos los conductores
 Reassign cores	Adern neu zuordnen	Réaffecter les conducteurs	Reasignar conductores
@@ -3812,6 +3818,7 @@ Released pages	Freigegebene Seiten	Pages libérées	Páginas liberadas
 Released pages drawn otherwise now: {}	Freigegebene Seiten, die jetzt anders gezeichnet werden: {}	Pages validées dessinées autrement à présent : {}	Páginas liberadas que ahora se dibujan de otro modo: {}
 Released pages in it keep their names	Freigegebene Seiten darin behalten ihren Namen	Les pages validées qu'elle contient gardent leur nom	Las páginas liberadas que contiene conservan su nombre
 Released pages keep their name.	Freigegebene Seiten behalten ihren Namen.	Les pages validées gardent leur nom.	Las páginas liberadas conservan su nombre.
+Released revisions that follow each other become one with the state of the last; the states between are lost.	Freigegebene Revisionen, die aufeinander folgen, werden zu einer mit dem Stand der letzten; die Stände dazwischen gehen verloren.	Des révisions diffusées qui se suivent deviennent une seule avec l'état de la dernière ; les états intermédiaires sont perdus.	Las revisiones liberadas que se siguen se convierten en una con el estado de la última; los estados intermedios se pierden.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Freigegebene Revisionen, Zwischenstände, Kommentare, Markierungen, Freigaben und Änderungsanträge der Vorlage. Ohne sie beginnt die Kopie als neues Projekt.	Révisions validées, points de contrôle, commentaires, annotations, approbations et demandes de modification de l'original. Sans eux, la copie commence comme un nouveau projet.	Revisiones liberadas, puntos de control, comentarios, marcas, aprobaciones y solicitudes de cambio del original. Sin ellos, la copia empieza como proyecto nuevo.
 Releases all locks; the project stays open as a local copy	Gibt alle Sperren frei; das Projekt bleibt als lokale Kopie geöffnet	Libère tous les verrous ; le projet reste ouvert en copie locale	Libera todos los bloqueos; el proyecto sigue abierto como copia local
 Releases, safety findings and the signature of the inspection report are left to a person with every choice.	Freigaben, Sicherheitsmeldungen und die Unterschrift des Prüfprotokolls bleiben bei jeder Wahl einer Person vorbehalten.	Les diffusions, les messages de sécurité et la signature du rapport de vérification reviennent à une personne quel que soit le choix.	Las liberaciones, los mensajes de seguridad y la firma del informe de inspección corresponden a una persona con cualquier opción.
@@ -4005,6 +4012,7 @@ Revision {} released	Revision {} freigegeben	Révision {} diffusée	Revisión {}
 Revision {} submitted for review	Revision {} zur Prüfung eingereicht	Révision {} soumise à vérification	Revisión {} enviada a revisión
 Revision {} withdrawn	Revision {} zurückgezogen	Révision {} retirée	Revisión {} retirada
 Revisions	Revisionen	Révisions	Revisiones
+Revisions merged into {}	Revisionen zu {} zusammengeführt	Révisions fusionnées en {}	Revisiones fusionadas en {}
 Revisions, approval and release	Revisionen, Genehmigung und Freigabe	Révisions, approbation et diffusion	Revisiones, aprobación y liberación
 Ribbon	Menüband	Ruban	Cinta de opciones
 Ribbon (JSON)	Menüband (JSON)	Ruban (JSON)	Cinta de opciones (JSON)

@@ -546,6 +546,22 @@ fn a_program_completes_no_page_and_keeps_the_watermark() {
     assert!(step(&on, &Maker::default(), |p| p.revision_marking.drafts = false).is_ok());
 }
 
+/// Roadmap F19.3: the reason for a deleted page is given by a person, and revisions are merged by one.
+#[test]
+fn a_program_neither_explains_deleted_pages_nor_merges_revisions() {
+    use crate::revision::{deleted, merge::merge};
+    let mut before = released();
+    revision::create(&mut before, "B", "", "", "", false);
+    let id = before.pages.last().unwrap().id;
+    before.pages.pop();
+    let explain = |p: &mut Project| deleted::explain(p, &[id], "x", "", "").unwrap();
+    assert!(step(&before, &agent(), explain).is_err());
+    assert!(step(&before, &Maker::default(), explain).is_ok());
+    let join = |p: &mut Project| drop(merge(p, "A", "B", "", "", "", "").unwrap());
+    assert!(step(&before, &agent(), join).is_err());
+    assert_eq!(step(&before, &Maker::default(), join).unwrap().revisions.len(), 1);
+}
+
 /// The demo with two wired wires, the first found correct by Anna; `person`: only a person checks.
 fn wired(person: bool) -> (Project, Vec<crate::panel::RoutedWire>) {
     use crate::wiring::{set_check, set_state, State};

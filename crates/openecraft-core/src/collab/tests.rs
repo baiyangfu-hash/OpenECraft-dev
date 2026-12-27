@@ -688,7 +688,9 @@ fn the_marking_and_the_workflow_need_the_right_to_release() {
     watermark.revision_marking.drafts = true;
     let mut completed = before.clone();
     completed.pages[0].revision_data.push(crate::revision::PageRevision { index: "B".into(), ..Default::default() });
-    for after in [&marker, &workflow, &watermark, &completed] {
+    let mut deleted = before.clone();
+    deleted.revision_marking.deleted.push(Default::default());
+    for after in [&marker, &workflow, &watermark, &completed, &deleted] {
         let e = editor.refused(&before, after).expect("needs the right to release");
         assert_eq!(crate::error_kind::kind_of(&e), crate::error_kind::ErrorKind::Refused);
         assert!(manager.refused(&before, after).is_none());

@@ -132,6 +132,34 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: complete_pages,
     },
     CtxSpec {
+        name: "deleted_pages",
+        help: tr_const!("Lists the pages deleted from one released revision to the next and since the last one: page, description, the index of the revision without the page, reason, date and user"),
+        params: &[],
+        run: |c, _| Ok(json!({ "pages": openecraft_core::revision::deleted::all(c.project()).iter().map(deleted_json).collect::<Vec<_>>() })),
+    },
+    CtxSpec {
+        name: "explain_deleted_pages",
+        help: tr_const!("Gives the reason why pages were deleted since the last released revision; it stays in the list of deleted pages (deleted_pages). Left to a person"),
+        params: &[
+            param("reason", Kind::Str, tr_const!("Why the pages were deleted")),
+            optional("pages", Kind::List, tr_const!("Page names as shown by deleted_pages (default: all without a reason)")),
+            optional("date", Kind::Str, tr_const!("Date (YYYY-MM-DD)")),
+        ],
+        run: explain_deleted_pages,
+    },
+    CtxSpec {
+        name: "merge_revisions",
+        help: tr_const!("Merges released revisions that follow each other into one, which keeps the state of the last of them; the states between are lost and the changes since the revision before stay comparable. The entries of the pages and of the deleted pages go to the merged revision, checkpoints stay. Left to a person"),
+        params: &[
+            param("from", Kind::Str, tr_const!("Name of the first revision")),
+            param("to", Kind::Str, tr_const!("Name of the last revision")),
+            optional("name", Kind::Str, tr_const!("Name of the merged revision (default: that of the last one)")),
+            optional("description", Kind::Str, tr_const!("Description (default: those of the merged revisions, one below the other)")),
+            optional("date", Kind::Str, tr_const!("Date (YYYY-MM-DD)")),
+        ],
+        run: merge_revisions,
+    },
+    CtxSpec {
         name: "edit_revision",
         help: tr_const!("Corrects the date, the author or the description of a revision or checkpoint, released ones too; its index and the pages it keeps stay"),
         params: &[
@@ -510,6 +538,38 @@ fn page_revisions(prj: &Project) -> Value {
         })
         .collect();
     json!({ "watermark": prj.revision_marking.drafts, "highest": pages::highest(prj), "pages": pages })
+}
+
+fn deleted_json(d: &openecraft_core::model::revision::DeletedPage) -> Value {
+    json!({ "page": d.name, "id": d.page, "description": d.description, "revision": d.index, "reason": d.reason, "date": d.date, "user": d.user })
+}
+
+fn explain_deleted_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::revision::deleted;
+    let prj = ctx.project();
+    let pending = deleted::pending(prj);
+    let ids: Vec<u64> = match a.value("pages").and_then(Value::as_array) {
+        Some(names) => {
+            let find = |n: &str| pending.iter().find(|d| d.name == n.trim()).map(|d| d.page).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Page {} was not deleted since the last released revision", n)));
+            names.iter().map(|n| find(n.as_str().unwrap_or_default())).collect::<Result<_, String>>()?
+        }
+        None => pending.iter().filter(|d| d.reason.is_empty()).map(|d| d.page).collect(),
+    };
+    let user = openecraft_core::settings::signer(&[], &prj.info.creator);
+    ctx.beside_pages().edit(|prj| {
+        deleted::explain(prj, &ids, a.req("reason"), a.str("date").unwrap_or_default(), &user)?;
+        Ok(json!({ "pages": deleted::pending(prj).iter().filter(|d| ids.contains(&d.page)).map(deleted_json).collect::<Vec<_>>() }))
+    })
+}
+
+fn merge_revisions(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let author = openecraft_core::settings::signer(&[], &ctx.project().info.creator);
+    let text = |name: &str| a.str(name).unwrap_or_default();
+    ctx.edit(|prj| {
+        let name = openecraft_core::revision::merge::merge(prj, a.req("from"), a.req("to"), text("name"), text("description"), text("date"), &author)?;
+        let i = revision_named(prj, &name)?;
+        Ok(revision_json(&prj.revisions[i]))
+    })
 }
 
 fn complete_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

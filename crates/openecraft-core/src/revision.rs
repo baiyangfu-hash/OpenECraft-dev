@@ -21,6 +21,8 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, Weak};
 pub use crate::model::revision::{PageRevision, Revision, Snapshot, State, Workflow};
 
+pub mod deleted;
+pub mod merge;
 pub mod pages;
 
 /// Status of a revision.
@@ -584,11 +586,12 @@ fn snapshot(prj: &Project) -> Snapshot {
 /// released at once (the project revision becomes its name, the revision keeps the whole
 /// project; with `lock` all pages are locked), otherwise it starts as a draft.
 pub fn create(prj: &mut Project, name: &str, date: &str, author: &str, description: &str, lock: bool) {
+    let expected = next_name(prj);
     let pages = snapshot(prj);
     let state = if prj.workflow.active() { State::Draft } else { State::Released };
     prj.revisions.push(Revision { name: name.into(), date: date.into(), author: author.into(), description: description.into(), pages, state, ..Default::default() });
     if state == State::Released {
-        finish_release(prj, prj.revisions.len() - 1, lock);
+        finish_release(prj, prj.revisions.len() - 1, lock, &expected);
     }
 }
 
@@ -614,7 +617,8 @@ pub fn start_next(prj: &mut Project, ids: &[u64], date: &str, author: &str) -> R
         let name = next_name(prj);
         let (description, pages) = (tr("The released state before the changes").to_string(), snapshot(prj));
         prj.revisions.push(Revision { name, date: date.into(), author: author.into(), description, pages, state: State::Draft, ..Default::default() });
-        finish_release(prj, prj.revisions.len() - 1, false);
+        let expected = prj.revisions[prj.revisions.len() - 1].name.clone();
+        finish_release(prj, prj.revisions.len() - 1, false, &expected);
     } else if let Some(i) = prj.revisions.iter().rposition(|r| r.state == State::Released) {
         let missing: Vec<Page> = crate::properties::pages_with_rows(prj).iter().filter(|p| ids.contains(&p.id) && !holds(prj, p.id)).cloned().collect();
         // The pages it keeps change: the next save of a folder takes a new snapshot.
@@ -661,7 +665,9 @@ pub fn change_in_next_revision<R>(prj: &mut Project, start: bool, date: &str, mu
     Ok(done)
 }
 
-fn finish_release(prj: &mut Project, i: usize, lock: bool) {
+/// `expected`: the index the pages were completed for ([`pages::complete`]).
+fn finish_release(prj: &mut Project, i: usize, lock: bool, expected: &str) {
+    deleted::released(prj, i, expected);
     if lock {
         for pg in prj.pages.iter_mut().filter(|pg| !pg.locked) {
             pg.locked = true;
@@ -844,7 +850,8 @@ pub fn release(prj: &mut Project, i: usize, lock: bool) -> Result<(), String> {
     if prj.revisions[i].state == State::InReview && unlocked(&prj.revisions[i].pages.0) != unlocked(&crate::properties::pages_with_rows(prj)) {
         return Err(tr("The pages were changed after the submission; submit the revision again").into());
     }
-    finish_release(prj, i, lock);
+    let expected = prj.revisions[i].name.clone();
+    finish_release(prj, i, lock, &expected);
     Ok(())
 }
 

@@ -47,6 +47,16 @@ again. A title block shows the data of the latest entry with `{page.revision}`, 
 The content of report pages follows from the project and is not looked at. Commands: `page_revisions` lists the pages,
 `complete_pages` completes them, `set_revision_marking` with `drafts` switches the watermark.
 
+**Deleted pages** in the *Revisions* pane lists the pages deleted since the last released revision and those of the revisions
+before, each with the index of the revision without the page. Give a *Reason for deleting* and keep it for the pages without
+one; a release records the others too, without a reason. A page that is back is no longer listed. Commands: `deleted_pages`
+and `explain_deleted_pages`.
+
+**Merge revisions** makes one of released revisions that follow each other (*First revision*, *Last revision*, a *Name*, by default that of the last
+one). It keeps the state of the last; the states between are lost, and undo brings them back while the project is open. The
+changes since the revision before stay comparable. The descriptions are joined, the entries of the pages and of the deleted
+pages go to the merged revision, and checkpoints and recorded approvals stay. Command: `merge_revisions`.
+
 A change that would edit released pages (renaming a device or cable, an identifier of the
 structure, a cell of a table, a symbol on a page, the letter codes) is not just refused: the
 editor says which pages are released and offers to start the next revision. Yes keeps what the
@@ -64,6 +74,7 @@ step would complete one, by whatever command:
 
 - releasing a revision, changing or deleting a released one, approvals and approvers;
 - completing draft pages, changing their revision data and switching the watermark of draft pages off;
+- giving the reason for deleted pages and merging revisions;
 - accepting a finding of a safety check (safety functions, short circuit, busbar and assembly ratings);
 - the inspector, the tester, the answers OK and Not OK, the limits and the signature of the inspection report, and any
   change of a signed report;

@@ -52,6 +52,17 @@ que la révision soit soumise à la vérification, et la diffusion ne les attend
 projet et n'est pas examiné. Commandes : `page_revisions` énumère les pages, `complete_pages` les termine,
 `set_revision_marking` avec `drafts` règle le filigrane.
 
+**Pages supprimées** du volet *Révisions* énumère les pages supprimées depuis la dernière révision diffusée et celles des
+révisions précédentes, chacune avec l'indice de la révision sans la page. Indiquez un *Motif de la suppression* et gardez-le
+pour les pages sans motif ; une diffusion enregistre aussi les autres, sans motif. Une page revenue n'est plus énumérée.
+Commandes : `deleted_pages` et `explain_deleted_pages`.
+
+**Fusionner des révisions** fait une seule révision de révisions diffusées qui se suivent (*Première révision*, *Dernière révision*, un *Nom*, par défaut celui
+de la dernière). Elle garde l'état de la dernière ; les états intermédiaires sont perdus, et l'annulation les ramène tant que
+le projet est ouvert. Les modifications depuis la révision précédente restent comparables. Les descriptions sont réunies, les
+entrées des pages et des pages supprimées passent à la révision fusionnée, les points de contrôle et les approbations
+enregistrées restent. Commande : `merge_revisions`.
+
 Une modification qui changerait des pages libérées (renommer un appareil ou un câble, un
 identifiant de la structure, une cellule d'un tableau, un symbole sur une page, les codes
 lettres) n'est pas simplement refusée : l'éditeur indique quelles pages sont libérées et
@@ -70,6 +81,7 @@ est refusé quand une étape en achèverait une, quelle que soit la commande :
 
 - diffuser une révision, modifier ou supprimer une révision diffusée, les approbations et les approbateurs ;
 - terminer des pages brouillon, modifier leurs données de révision et désactiver le filigrane des pages brouillon ;
+- indiquer le motif des pages supprimées et fusionner des révisions ;
 - accepter un message d'une vérification de sécurité (fonctions de sécurité, court-circuit, valeurs assignées des jeux de
   barres et de l'ensemble) ;
 - le vérificateur, le testeur, les réponses OK et Non conforme, les limites et la signature du rapport de vérification, et

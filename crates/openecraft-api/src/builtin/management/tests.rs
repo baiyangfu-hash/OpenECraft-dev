@@ -652,3 +652,27 @@ fn draft_pages_are_listed_and_completed() {
     assert!(run(&all, json!({ "reason": "x" })).is_err(), "no draft is left");
     assert!(run(&on, json!({})).is_err(), "without a reason");
 }
+
+/// Roadmap F19.3: deleted pages get a reason and released revisions are merged by commands.
+#[test]
+fn deleted_pages_are_explained_and_revisions_merged_by_commands() {
+    use crate::builtin::step_testing::{setup, step};
+    use openecraft_core::revision;
+    let (p, mut prj) = setup();
+    revision::create(&mut prj, "A", "", "", "first", false);
+    let gone = prj.page_full_name(prj.pages.last().unwrap());
+    prj.pages.pop();
+    let list = |prj: &openecraft_core::model::Project| p.run(p.command("deleted_pages").unwrap(), &mut prj.clone(), &Default::default()).unwrap()["pages"].clone();
+    assert_eq!((list(&prj)[0]["page"].as_str(), list(&prj)[0]["reason"].as_str()), (Some(gone.as_str()), Some("")));
+    let told = step(&p, &prj, "explain_deleted_pages", json!({ "pages": [gone], "reason": "Not needed" }), true, &[]);
+    assert_eq!((list(&told)[0]["reason"].as_str(), list(&told)[0]["revision"].as_str()), (Some("Not needed"), Some("B")));
+    let run = |prj: &openecraft_core::model::Project, name: &str, args: serde_json::Value| p.run(p.command(name).unwrap(), &mut prj.clone(), args.as_object().unwrap());
+    assert!(run(&told, "explain_deleted_pages", json!({ "reason": "again" })).is_err(), "none without a reason is left");
+    assert!(run(&told, "explain_deleted_pages", json!({ "pages": ["nope"], "reason": "x" })).is_err());
+    let mut two = told.clone();
+    revision::create(&mut two, "B", "", "", "second", true);
+    let one = step(&p, &two, "merge_revisions", json!({ "from": "A", "to": "B", "name": "1", "date": "2026-12-27" }), true, &[]);
+    assert_eq!((one.revisions.len(), one.revisions[0].name.as_str(), one.revisions[0].description.as_str(), one.info.revision.as_str()), (1, "1", "first\nsecond", "1"));
+    assert_eq!(list(&one)[0]["revision"], "1");
+    assert!(run(&two, "merge_revisions", json!({ "from": "B", "to": "A" })).is_err());
+}

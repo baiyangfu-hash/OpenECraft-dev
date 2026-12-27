@@ -771,7 +771,7 @@ impl Rights {
         }
         let marking = |a: &Project, b: &Project| {
             let (a, b) = (&a.revision_marking, &b.revision_marking);
-            a.style != b.style || a.since != b.since || a.marker != b.marker || a.drafts != b.drafts
+            a.style != b.style || a.since != b.since || a.marker != b.marker || a.drafts != b.drafts || a.deleted != b.deleted
         };
         // The revision data of a page that was there: completing it is part of the release (roadmap F19.3).
         let completed = || {

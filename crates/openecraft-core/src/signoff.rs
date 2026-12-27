@@ -499,6 +499,11 @@ fn page_revisions(before: &Project, after: &Project, touched: &Touched, own: boo
     if before.revision_marking.drafts && !after.revision_marking.drafts {
         what.push(tr("Switch the watermark of draft pages off").to_string());
     }
+    let (was, is) = (&before.revision_marking.deleted, &after.revision_marking.deleted);
+    if was != is {
+        let new: Vec<_> = is.iter().filter(|d| !was.contains(d)).map(|d| tr_fmt!("Reason for the deleted page {}: {}", d.name, d.reason)).collect();
+        what.extend(if new.is_empty() { vec![tr("Change the list of deleted pages").to_string()] } else { new });
+    }
     if touched.pages_replaced || !touched.completed.is_empty() {
         let was: BTreeMap<u64, &[crate::revision::PageRevision]> = before.pages.iter().map(|p| (p.id, p.revision_data.as_slice())).collect();
         // A page a program adds may bring data, but none that makes it a completed one.

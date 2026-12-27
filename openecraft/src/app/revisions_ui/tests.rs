@@ -287,3 +287,22 @@ fn draft_pages_are_completed_in_one_step() {
     assert_eq!((data.user.as_str(), data.reason.as_str()), ("Ann", "Request 7"));
     assert!(!data.date.is_empty() && st.page_reason.is_empty());
 }
+
+/// Roadmap F19.3: the reason for deleted pages and the merge of revisions are one undo step each.
+#[test]
+fn deleted_pages_are_explained_and_revisions_merged_in_one_step_each() {
+    let mut prj = openecraft_core::sample::demo_project();
+    revision::create(&mut prj, "A", "", "", "", false);
+    let id = prj.pages.last().unwrap().id;
+    prj.pages.pop();
+    let mut s = Session::new(prj, None);
+    let mut st = RevisionsUi { deleted_reason: "Not needed".into(), ..Default::default() };
+    one_step(&mut s, &mut st, "Ann", Step::ExplainDeleted(vec![id])).unwrap().unwrap();
+    assert_eq!((s.prj.revision_marking.deleted[0].reason.as_str(), s.prj.revision_marking.deleted[0].user.as_str(), st.deleted_reason.as_str()), ("Not needed", "Ann", ""));
+    st.name = "B".into();
+    one_step(&mut s, &mut st, "Ann", Step::Create);
+    (st.merge_from, st.merge_to) = ("A".into(), "B".into());
+    let message = one_step(&mut s, &mut st, "Ann", Step::Merge).unwrap().unwrap();
+    assert_eq!(message, tr_fmt!("Revisions merged into {}", "B"));
+    assert!(s.prj.revisions.len() == 1 && st.merge_from.is_empty());
+}
