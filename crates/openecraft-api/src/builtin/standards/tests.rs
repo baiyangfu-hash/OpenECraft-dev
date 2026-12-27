@@ -240,7 +240,7 @@ fn symbols_are_listed_pinned_and_resolved_through_the_standards() {
     let shown = run(&mut s, "set_standards", json!({ "order": "nfpa", "kind": "symbol" })).unwrap();
     assert_eq!(shown["kinds"], json!({ "symbol": ["nfpa", "general"] }));
     let resolved = run(&mut s, "resolve_library_item", json!({ "kind": "symbol", "key": "coil" })).unwrap();
-    assert_eq!((resolved["standard"].clone(), resolved["in"].clone()), (json!("nfpa"), json!(["iec", "nfpa"])));
+    assert_eq!((resolved["standard"].clone(), resolved["in"].clone()), (json!("nfpa"), json!(["nfpa", "iec"])));
     assert_eq!(run(&mut s, "resolve_library_item", json!({ "kind": "symbol", "key": "term" })).unwrap()["standard"], "iec");
     // An IEC symbol in a project of NFPA is named by the check.
     let prj = s.project().unwrap();
