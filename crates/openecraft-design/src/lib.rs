@@ -49,4 +49,5 @@ pub mod sizing;
 pub mod strips;
 pub mod structure_boxes;
 pub mod symbol_inputs;
+pub mod terminal_join;
 pub mod wirenum;
