@@ -1053,6 +1053,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Každý soubor, který oprava mění, se nejprve zkopíruje vedle složky projektu. Všechny ostatní soubory zůstanou beze změny.
 Every item of the scope that meets the conditions must meet the requirement.	Každý prvek rozsahu, který splňuje podmínky, musí splňovat požadavek.
 Every library item that can be judged is used.	Každá položka knihovny, kterou lze posoudit, se používá.
+Every mounting surface	Všechny montážní plochy
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Každá nová hodnota sloupce stojí v nadpisu nad svými řádky, první sloupec jako vnější; řádky se podle nich řadí
 Every project without a value of its own takes this one	Každý projekt bez vlastní hodnoty převezme tuto
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Každé spuštění začíná bez projektu: poslední projekty, demonstrační a ukázkové projekty a výukový kurz
@@ -2871,6 +2872,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Zobrazí druhou stránku projektu ve vlastním okně, které lze přesunout na jiný monitor
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Zobrazí druhou stránku projektu vpravo od stránky, s vlastním zvětšením; pás karet pracuje s naposledy kliknutou stránkou
 Shows all rooms of the level in the lighting view	Zobrazí všechny místnosti podlaží v zobrazení osvětlení
+Shows everything	Zobrazuje vše
 Shows it in the other view: the panel layout or the schematic	Zobrazí jej v druhém pohledu: v rozvržení rozváděče nebo ve schématu
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Zobrazí 3D pohled rozvaděče ve vlastním okně, které lze přesunout na jiný monitor a maximalizovat
 Shows the differences of your version to the open project; selected ones can be taken over	Zobrazí rozdíly vaší verze oproti otevřenému projektu; vybrané lze převzít
@@ -2913,6 +2915,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Řízení simulace
 Simulation speed	Rychlost simulace
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simulace: kliknutím tlačítko nebo spínač ovládáte, s klávesou Shift zůstane tlačítko stisknuté
+Single items	Jednotlivé položky
 Single step	Jednotlivý krok
 Single-line	Jednopólové
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Jednopólové symboly pro silové přístroje schématu zapojení, které je ještě nemají, na nové přehledové stránce
@@ -3641,6 +3644,7 @@ With daylight	S denním světlem
 With everything below it	Se vším, co je pod ním
 With its middle where the roof was clicked in the 3D view	Se středem tam, kde se ve 3D pohledu kliklo na střechu
 With the current pages; the approvals so far become void	S aktuálními stránkami; dosavadní schválení pozbudou platnosti
+With the enclosure	Se skříní
 With values only	Pouze s hodnotami
 Withdraw	Stáhnout zpět
 Without a reference point the plant is measured from its origin, north towards the rear.	Bez referenčního bodu se zařízení měří od počátku, sever směrem dozadu.
@@ -3945,6 +3949,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} není určen pro montáž na stěnu: umístěte jej na lištu
 {} is set off by hand; the next click lets it go	{}: ručně nastaveno na vypnuto; dalším kliknutím se uvolní
 {} is set on by hand; the next click lets it go	{}: ručně nastaveno na zapnuto; dalším kliknutím se uvolní
+{} items	{} položek
 {} items copied	Zkopírováno {} prvků
 {} items deleted	Odstraněno položek: {}
 {} items selected	Vybráno prvků: {}

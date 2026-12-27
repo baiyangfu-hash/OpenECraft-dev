@@ -1053,6 +1053,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Fiecare fișier modificat de reparație este mai întâi copiat lângă dosarul proiectului. Toate celelalte fișiere rămân așa cum sunt.
 Every item of the scope that meets the conditions must meet the requirement.	Fiecare element din domeniu care îndeplinește condițiile trebuie să îndeplinească cerința.
 Every library item that can be judged is used.	Toate elementele de bibliotecă ce pot fi evaluate sunt folosite.
+Every mounting surface	Toate suprafețele de montaj
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Fiecare valoare nouă a coloanei stă într-un titlu deasupra rândurilor sale, prima coloană la exterior; rândurile sunt sortate după ele
 Every project without a value of its own takes this one	Fiecare proiect fără valoare proprie o preia pe aceasta
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Fiecare pornire începe fără proiect: proiecte recente, proiectele demonstrative și exemplele și tutorialul
@@ -2871,6 +2872,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Afișează o a doua pagină a proiectului într-o fereastră proprie, de mutat pe alt monitor
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Afișează o a doua pagină a proiectului la dreapta paginii, cu propriul zoom; panglica lucrează pe pagina pe care s-a făcut clic ultima dată
 Shows all rooms of the level in the lighting view	Afișează toate încăperile nivelului în vizualizarea iluminatului
+Shows everything	Arată tot
 Shows it in the other view: the panel layout or the schematic	Îl arată în cealaltă vedere: amplasarea în tablou sau schema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Afișează vederea 3D a amplasării în dulap într-o fereastră proprie, de mutat pe alt monitor și maximizat
 Shows the differences of your version to the open project; selected ones can be taken over	Arată diferențele versiunii dvs. față de proiectul deschis; cele selectate pot fi preluate
@@ -2913,6 +2915,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Controlul simulării
 Simulation speed	Viteza simulării
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simulare: faceți clic pe un buton sau pe un comutator pentru a-l acționa; cu Shift, un buton rămâne apăsat
+Single items	Elemente individuale
 Single step	Un singur pas
 Single-line	Monofilar
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Simboluri monofilare pentru dispozitivele de putere din schemă care nu au încă unul, pe o pagină de ansamblu nouă
@@ -3640,6 +3643,7 @@ With daylight	Cu lumină naturală
 With everything below it	Cu tot ce se află sub el
 With its middle where the roof was clicked in the 3D view	Cu mijlocul unde s-a dat clic pe acoperiș în vederea 3D
 With the current pages; the approvals so far become void	Cu paginile curente; avizele de până acum devin nule
+With the enclosure	Cu dulapul
 With values only	Numai cu valori
 Withdraw	Retragere
 Without a reference point the plant is measured from its origin, north towards the rear.	Fără punct de referință, instalația se măsoară din origine, nordul spre spate.
@@ -3944,6 +3948,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} nu este destinat montajului pe perete: așezați-l pe o șină
 {} is set off by hand; the next click lets it go	{} este dezactivat manual; următorul clic îl eliberează
 {} is set on by hand; the next click lets it go	{} este activat manual; următorul clic îl eliberează
+{} items	{} elemente
 {} items copied	{} elemente copiate
 {} items deleted	Elemente șterse: {}
 {} items selected	{} elemente selectate

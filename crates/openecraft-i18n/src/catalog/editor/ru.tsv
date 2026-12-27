@@ -1052,6 +1052,7 @@ Every connection gets one number for all its wires; the two sides of a terminal 
 Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Каждый файл, который изменяется при исправлении, сначала копируется рядом с папкой проекта. Все остальные файлы остаются без изменений.
 Every item of the scope that meets the conditions must meet the requirement.	Каждый элемент области применения, удовлетворяющий условиям, должен удовлетворять требованию.
 Every library item that can be judged is used.	Все элементы библиотеки, которые можно оценить, используются.
+Every mounting surface	Все монтажные поверхности
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Каждое новое значение столбца стоит в заголовке над своими строками, первый столбец внешний; строки сортируются по ним
 Every project without a value of its own takes this one	Каждый проект без собственного значения берёт это
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Каждый запуск начинается без проекта: последние проекты, демонстрационный проект и примеры и учебник
@@ -2870,6 +2871,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Показывает второй лист проекта в отдельном окне, которое можно перенести на другой монитор
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Показывает второй лист проекта справа от листа, со своим масштабом; лента работает с листом, на котором щёлкнули последним
 Shows all rooms of the level in the lighting view	Показывает все помещения уровня на виде освещения
+Shows everything	Показывает всё
 Shows it in the other view: the panel layout or the schematic	Показывает его в другом виде: в компоновке шкафа или на схеме
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Показывает 3D-вид компоновки шкафа в отдельном окне, которое можно перенести на другой монитор и развернуть
 Shows the differences of your version to the open project; selected ones can be taken over	Показывает отличия вашей версии от открытого проекта; выбранные можно перенять
@@ -2912,6 +2914,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Управление симуляцией
 Simulation speed	Скорость симуляции
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Симуляция: щёлкните кнопку или выключатель, чтобы привести в действие; с Shift кнопка остаётся нажатой
+Single items	Отдельные элементы
 Single step	Один шаг
 Single-line	Однолинейный
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Однолинейные символы для силовых устройств схемы, у которых их ещё нет, на новом обзорном листе
@@ -3640,6 +3643,7 @@ With daylight	С дневным светом
 With everything below it	Со всем, что находится под ним
 With its middle where the roof was clicked in the 3D view	Серединой там, где в 3D-виде щёлкнули по крыше
 With the current pages; the approvals so far become void	С текущими листами; полученные утверждения аннулируются
+With the enclosure	С корпусом
 With values only	Только со значениями
 Withdraw	Отозвать
 Without a reference point the plant is measured from its origin, north towards the rear.	Без опорной точки установка измеряется от начала координат, север — назад.
@@ -3944,6 +3948,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} не предназначен для настенного монтажа: установите его на рейку
 {} is set off by hand; the next click lets it go	{} выключено вручную; следующий щелчок освободит его
 {} is set on by hand; the next click lets it go	{} включено вручную; следующий щелчок освободит его
+{} items	Элементов: {}
 {} items copied	Скопировано элементов: {}
 {} items deleted	Удалено элементов: {}
 {} items selected	Выбрано элементов: {}

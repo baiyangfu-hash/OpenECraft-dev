@@ -743,7 +743,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("epr", &["frame", "geom", "installation", "model", "panel", "structure", "symbols", "symlib"]),
     ("visio", &["analysis", "frame", "geom", "model", "ops", "plotstyle", "render", "structure", "symbols", "xml", "zip"]),
     ("export3d", &["document", "model", "panel", "parts", "solidcraft"]),
-    ("modelview", &["export3d", "model"]),
+    ("modelview", &["export3d", "geom", "model", "panel", "zip"]),
     ("kbl", &["analysis", "harness", "model", "netlist", "parts", "plugs", "production", "routing3d", "xml", "zip"]),
     ("harness_export", &["analysis", "export3d", "harness", "model", "plugs", "production"]),
     ("wire_machines", &["analysis", "charset", "harness_export", "model", "wire_record", "xml"]),

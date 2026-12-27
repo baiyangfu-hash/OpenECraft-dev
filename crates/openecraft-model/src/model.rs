@@ -1390,9 +1390,38 @@ impl ViewDir {
     }
 }
 
+/// What of the enclosure a model view shows (roadmap F16.9): everything, or the items that meet every condition set.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ViewContent {
+    /// Only what is on this mounting surface.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub face: Option<panel::Face>,
+    /// Only items of these kinds; empty: every kind.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub kinds: Vec<panel::ItemKind>,
+    /// Only these items with what is mounted on them; empty: every item.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub items: Vec<u64>,
+    /// The enclosure itself (body, plates, doors) around the chosen items too.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub enclosure: bool,
+}
+
+impl ViewContent {
+    /// Nothing is chosen: the view shows everything.
+    pub fn is_all(&self) -> bool {
+        self.face.is_none() && self.kinds.is_empty() && self.items.is_empty()
+    }
+}
+
+fn whole(c: &ViewContent) -> bool {
+    *c == ViewContent::default()
+}
+
 /// One view of a model view page: the direction it looks from, the doors, the overall
-/// dimensions and where it stands on the page.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+/// dimensions, what it shows and where it stands on the page.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ViewPlace {
     pub dir: ViewDir,
@@ -1407,6 +1436,11 @@ pub struct ViewPlace {
     /// area; `None`: beside the other views.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub at: Option<[f32; 2]>,
+    #[serde(skip_serializing_if = "whole")]
+    pub content: ViewContent,
+    /// The picture of a frozen view, which no longer follows the layout (`openecraft_core::modelview::freeze`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub frozen: Option<document::Document>,
 }
 
 /// The plane a model view is cut at: what lies beyond `at` (mm, along `axis`) is left
@@ -1453,13 +1487,17 @@ pub struct ModelView {
     pub explode_axis: Axis3,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub dimensions: Vec<HandDim>,
-    /// The first view: doors, overall dimensions and place as in [`ViewPlace`].
+    /// The first view: doors, overall dimensions, place, content and frozen picture as in [`ViewPlace`].
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub doors: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub overall: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub at: Option<[f32; 2]>,
+    #[serde(skip_serializing_if = "whole")]
+    pub content: ViewContent,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub frozen: Option<document::Document>,
     /// The views after the first one.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub views: Vec<ViewPlace>,
@@ -1492,17 +1530,17 @@ impl ModelView {
 
     /// The views of the page, the first one first.
     pub fn places(&self) -> Vec<ViewPlace> {
-        std::iter::once(self.first()).chain(self.views.iter().copied()).collect()
+        std::iter::once(self.first()).chain(self.views.iter().cloned()).collect()
     }
 
     pub fn first(&self) -> ViewPlace {
-        ViewPlace { dir: self.dir, doors: self.doors, overall: self.overall, at: self.at }
+        ViewPlace { dir: self.dir, doors: self.doors, overall: self.overall, at: self.at, content: self.content.clone(), frozen: self.frozen.clone() }
     }
 
     /// Changes view `i` (0: the first one).
     pub fn set_place(&mut self, i: usize, v: ViewPlace) {
         if i == 0 {
-            (self.dir, self.doors, self.overall, self.at) = (v.dir, v.doors, v.overall, v.at);
+            (self.dir, self.doors, self.overall, self.at, self.content, self.frozen) = (v.dir, v.doors, v.overall, v.at, v.content, v.frozen);
         } else if let Some(x) = self.views.get_mut(i - 1) {
             *x = v;
         }

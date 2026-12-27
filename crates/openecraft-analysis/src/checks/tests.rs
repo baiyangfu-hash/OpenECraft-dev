@@ -2048,6 +2048,19 @@ fn the_colour_of_a_common_net_is_checked_where_its_potentials_tell_it() {
 }
 
 #[test]
+fn a_frozen_view_of_an_older_layout_is_told() {
+    let mut prj = demo_project();
+    let id = prj.layout.enclosures[0].id;
+    let mut page = Page::new(987_001, "MV", "", PageKind::Model(id));
+    page.model.frozen = Some(openecraft_core::modelview::freeze(&prj, &page, 0).unwrap());
+    prj.pages.push(page);
+    let told = |prj: &Project| check_layout(prj).iter().filter(|i| i.message().contains("frozen view 1")).count();
+    assert_eq!(told(&prj), 0);
+    prj.layout.enclosures[0].items.pop();
+    assert_eq!(told(&prj), 1);
+}
+
+#[test]
 fn a_terminal_part_no_terminal_uses_is_reported() {
     let mut prj = Project::default();
     for i in 0..3 {
