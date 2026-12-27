@@ -1634,7 +1634,6 @@ Unknown side: {}	Невідома сторона: {}
 Unknown source rule: {}	Невідоме правило джерела: {}
 Unknown state: {}	Невідомий стан: {}
 Unknown station kind: {}	Невідомий вид станції: {}
-Unknown table: {}	Невідома таблиця: {}
 Unknown termination: {}	Невідоме оконцювання: {}
 Unknown value for per: {} (connection or wire)	Невідоме значення per: {} (connection або wire)
 Unknown vertical anchor: {}	Невідома вертикальна прив’язка: {}
@@ -1716,7 +1715,6 @@ connection (one number for all wires of a connection) or wire (every wire betwee
 controller, io_device, drive, hmi or other	controller, io_device, drive, hmi або other
 copper or aluminium	copper або aluminium
 device (default), position, cross_section or number	device (за замовчуванням), position, cross_section або number
-devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices, connections, terminals, cables, plugs, plc, pages, parts, inspection або inspection_data
 error, warning, info, off, or default to take the change back	error, warning, info, off або default, щоб скасувати зміну
 false takes the acceptance back (default true)	false скасовує прийняття (за замовчуванням true)
 foundation, ring or rod	foundation, ring або rod

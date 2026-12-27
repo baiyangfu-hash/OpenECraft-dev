@@ -888,6 +888,7 @@ The PLC plugin is switched off	PLC-pluginet är avstängt
 The change could not be made an undo step and was not made	Ändringen kunde inte bli ett ångra-steg och gjordes inte
 The changes are listed as files only: {}	Ändringarna listas bara som filer: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Dörrarna visas stängda (annars utelämnas de och insidan syns)
+The export profile {} is no scheme of a table	Exportprofilen {} är inget schema för en tabell
 The first {} of {} rows	De första {} av {} rader
 The freestanding PV array {} stands outside the plot boundary	Det markmonterade solcellsfältet {} står utanför tomtgränsen
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Bländningen värderas vid antagna sittplatser: i ett rutnät, sittande, med blicken längs rummets båda axlar
@@ -970,6 +971,7 @@ Unknown segment: {}	Okänt avsnitt: {}
 Unknown setting: {}	Okänd inställning: {}
 Unknown symbol {}	Okänd symbol {}
 Unknown symbol: {}	Okänd symbol: {}
+Unknown table: {}	Okänd tabell: {}
 Unknown view: {}	Okänd vy: {}
 Unplaced	Oplacerade
 Update	Uppdatera
@@ -1019,6 +1021,7 @@ Zs max (Ω)	Zs max (Ω)
 access denied	åtkomst nekad
 approved	godkänd
 bonded	ansluten
+devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices, connections, terminals, cables, plugs, plc, pages, parts, inspection eller inspection_data
 file or folder not found	filen eller mappen hittades inte
 git {} failed: {}	git {} misslyckades: {}
 landscape	liggande

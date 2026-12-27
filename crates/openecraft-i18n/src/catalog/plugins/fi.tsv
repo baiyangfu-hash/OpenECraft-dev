@@ -1541,7 +1541,6 @@ Only list what would be removed (default: true)	Luettele vain, mitä poistettais
 Only meters, generic functions and functions that pass the potential on declare pairs of connection points	Vain mittarit, yleiset toiminnot ja potentiaalin eteenpäin välittävät toiminnot ilmoittavat liitäntäpistepareja
 Only pages, functions and devices can be protected: {}	Vain sivuja, toimintoja ja laitteita voidaan suojata: {}
 Only polylines, polygons and splines take more points	Vain murtoviivoihin, monikulmioihin ja splineihin voidaan lisätä pisteitä
-Only rows containing this text, or rows whose property satisfies a comparison such as power > 2 kW	Vain rivit, jotka sisältävät tämän tekstin tai joiden ominaisuus toteuttaa vertailun, kuten power > 2 kW
 Only schematic, overview and graphics pages keep a grid size	Vain piirikaavio-, yleiskatsaus- ja grafiikkasivut säilyttävät ruudukon koon
 Only shows the package, no job is recorded	Näyttää vain paketin, työtä ei kirjata
 Only shows what would change	Näyttää vain, mikä muuttuisi
@@ -2615,7 +2614,6 @@ Unknown source rule: {}	Tuntematon lähdesääntö: {}
 Unknown source {} (use manual or automatic)	Tuntematon lähde {} (käytä arvoa manual tai automatic)
 Unknown state: {}	Tuntematon tila: {}
 Unknown station kind: {}	Tuntematon asematyyppi: {}
-Unknown table: {}	Tuntematon taulukko: {}
 Unknown termination: {}	Tuntematon pääte: {}
 Unknown text field: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core or cable)	Tuntematon tekstikenttä: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core tai cable)
 Unknown translator: {}	Tuntematon kääntäjä: {}
@@ -2755,7 +2753,6 @@ connection (one number for all wires of a connection) or wire (every wire betwee
 controller, io_device, drive, hmi or other	controller, io_device, drive, hmi tai other
 copper or aluminium	copper tai aluminium
 device (default), position, cross_section or number	device (oletus), position, cross_section tai number
-devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices, connections, terminals, cables, plugs, plc, pages, parts, inspection tai inspection_data
 door, window, penetration or entry	door (ovi), window (ikkuna), penetration (seinäläpivienti) tai entry (rakennusläpivienti)
 error or warning: the command fails when a message of this severity or a higher one is open, with the result as JSON on the last line (for scripts and CI)	error tai warning: komento epäonnistuu, kun tämän tai korkeamman vakavuusasteen ilmoitus on avoinna, ja tulos tulostetaan JSON-muodossa viimeiselle riville (skripteille ja CI:lle)
 error, warning, info, off, or default to take the change back	error, warning, info, off tai default muutoksen perumiseksi

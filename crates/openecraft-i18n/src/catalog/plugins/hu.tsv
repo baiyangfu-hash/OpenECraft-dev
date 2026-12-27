@@ -1634,7 +1634,6 @@ Unknown side: {}	Ismeretlen oldal: {}
 Unknown source rule: {}	Ismeretlen forrásszabály: {}
 Unknown state: {}	Ismeretlen állapot: {}
 Unknown station kind: {}	Ismeretlen állomásfajta: {}
-Unknown table: {}	Ismeretlen táblázat: {}
 Unknown termination: {}	Ismeretlen lezárás: {}
 Unknown value for per: {} (connection or wire)	Ismeretlen per érték: {} (connection vagy wire)
 Unknown vertical anchor: {}	Ismeretlen függőleges horgony: {}
@@ -1716,7 +1715,6 @@ connection (one number for all wires of a connection) or wire (every wire betwee
 controller, io_device, drive, hmi or other	controller, io_device, drive, hmi vagy other
 copper or aluminium	copper vagy aluminium
 device (default), position, cross_section or number	device (alapértelmezés), position, cross_section vagy number
-devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices, connections, terminals, cables, plugs, plc, pages, parts, inspection vagy inspection_data
 error, warning, info, off, or default to take the change back	error, warning, info, off, vagy default a módosítás visszavonásához
 false takes the acceptance back (default true)	false visszavonja az elfogadást (alapértelmezés: true)
 foundation, ring or rod	foundation, ring vagy rod

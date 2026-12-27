@@ -1613,7 +1613,6 @@ Unknown side: {}	未知方位: {}
 Unknown source rule: {}	未知的来源规则：{}
 Unknown state: {}	未知状态：{}
 Unknown station kind: {}	未知站类型：{}
-Unknown table: {}	未知表格：{}
 Unknown termination: {}	未知的端接方式：{}
 Unknown value for per: {} (connection or wire)	per 的未知值：{}（connection 或 wire）
 Unknown vertical anchor: {}	未知垂直锚点：{}
@@ -1695,7 +1694,6 @@ connection (one number for all wires of a connection) or wire (every wire betwee
 controller, io_device, drive, hmi or other	controller、io_device、drive、hmi 或 other
 copper or aluminium	copper 或 aluminium
 device (default), position, cross_section or number	device（默认）、position、cross_section 或 number
-devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices, connections, terminals, cables, plugs, plc, pages, parts, inspection 或 inspection_data
 error, warning, info, off, or default to take the change back	error, warning, info, off，或 default 以撤销更改
 false takes the acceptance back (default true)	false 撤销接受（默认 true）
 foundation, ring or rod	foundation、ring 或 rod

@@ -1635,7 +1635,6 @@ Unknown side: {}	Onbekende zijde: {}
 Unknown source rule: {}	Onbekende bronregel: {}
 Unknown state: {}	Onbekende status: {}
 Unknown station kind: {}	Onbekend stationstype: {}
-Unknown table: {}	Onbekende tabel: {}
 Unknown termination: {}	Onbekende afwerking: {}
 Unknown value for per: {} (connection or wire)	Onbekende waarde voor per: {} (connection of wire)
 Unknown vertical anchor: {}	Onbekend verticaal ankerpunt: {}
@@ -1717,7 +1716,6 @@ connection (one number for all wires of a connection) or wire (every wire betwee
 controller, io_device, drive, hmi or other	controller, io_device, drive, hmi of other
 copper or aluminium	copper of aluminium
 device (default), position, cross_section or number	device (standaard), position, cross_section of number
-devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices, connections, terminals, cables, plugs, plc, pages, parts, inspection of inspection_data
 error, warning, info, off, or default to take the change back	error, warning, info, off, of default om de wijziging ongedaan te maken
 false takes the acceptance back (default true)	false trekt de acceptatie in (standaard true)
 foundation, ring or rod	foundation, ring of rod
