@@ -9,7 +9,7 @@ use crate::fsys;
 use openecraft_i18n::{io_error, tr_fmt};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::UNIX_EPOCH;
 
 /// A project file as this program last read or wrote it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,6 +22,11 @@ pub struct SeenFile {
 impl SeenFile {
     pub fn of(path: &Path, content: &[u8]) -> SeenFile {
         SeenFile { path: path.to_path_buf(), hash: hash(content) }
+    }
+
+    /// Whether the file `path` is this one and still has the content.
+    pub fn holds(&self, path: &Path) -> bool {
+        self.is_for(path) && std::fs::read(path).is_ok_and(|content| hash(&content) == self.hash)
     }
 
     /// Whether this is the file `path`, also under another name of it.
@@ -56,29 +61,18 @@ impl Written {
     }
 }
 
-/// A look at the file: its content (none: it is not there) and what tells whether it changed after that.
-struct Look {
-    content: Option<Vec<u8>>,
-    stat: Option<(u64, SystemTime)>,
-}
-
-fn stat(path: &Path) -> Option<(u64, SystemTime)> {
-    let meta = std::fs::metadata(path).ok()?;
-    Some((meta.len(), meta.modified().ok()?))
-}
-
-fn look(path: &Path) -> std::io::Result<Look> {
-    let stat = stat(path);
+/// The content of the file now; none: it is not there.
+fn look(path: &Path) -> std::io::Result<Option<Vec<u8>>> {
     match std::fs::read(path) {
-        Ok(content) => Ok(Look { content: Some(content), stat }),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Look { content: None, stat: None }),
+        Ok(content) => Ok(Some(content)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(e),
     }
 }
 
 /// The error for the file `path` that another program changed.
 fn changed(path: &Path) -> String {
-    let when = stat(path).and_then(|(_, time)| time.duration_since(UNIX_EPOCH).ok()).map(|t| utc_time(t.as_millis() as u64));
+    let when = std::fs::metadata(path).and_then(|meta| meta.modified()).ok().and_then(|time| time.duration_since(UNIX_EPOCH).ok()).map(|t| utc_time(t.as_millis() as u64));
     let when = when.and_then(|t| t.get(..16).map(|t| t.replace('T', " "))).unwrap_or_else(|| "?".into());
     coded(ErrorKind::ChangedElsewhere, tr_fmt!("{} was changed by another program ({} UTC) after it was opened here and was not written over", path.display(), when))
 }
@@ -94,32 +88,33 @@ pub fn write(path: &Path, content: &[u8], seen: Option<&SeenFile>, overwrite: bo
     let first = match look(path) {
         Ok(look) => look,
         Err(e) if seen.is_some() => return Err(tr_fmt!("Cannot read {}: {}", path.display(), io_error(&e))),
-        Err(_) => Look { content: None, stat: None },
+        Err(_) => None,
     };
-    if let Some(now) = &first.content {
+    if let Some(now) = &first {
         archive::refuse_newer_file(now)?;
     }
     let others = |now: &Option<Vec<u8>>| seen.is_some_and(|seen| now.as_ref().is_some_and(|now| now != content && hash(now) != seen.hash));
-    if others(&first.content) && !overwrite {
+    if others(&first) && !overwrite {
         return Err(changed(path));
     }
     before()?;
-    let gone = seen.is_some() && first.content.is_none();
-    let (mut kept, mut refused) = (None, None);
+    drop(first);
+    let (mut kept, mut refused, mut gone) = (None, None, false);
     let saved = fsys::save_file_if(path, content, |target| {
         if seen.is_none() {
             return Ok(());
         }
-        // Changed while the new content was written.
-        let now = if stat(target) == first.stat { first } else { look(target)? };
-        if !others(&now.content) {
+        // Changed while the new content was written: the content tells, not its size and time.
+        let now = look(target)?;
+        gone = now.is_none();
+        if !others(&now) {
             return Ok(());
         }
         if !overwrite {
             refused = Some(changed(target));
             return Err(std::io::ErrorKind::Other.into());
         }
-        kept = Some(fsys::keep_replaced(target, now.content.as_deref().unwrap_or_default())?);
+        kept = Some(fsys::keep_replaced(target, now.as_deref().unwrap_or_default())?);
         Ok(())
     });
     if let Err(e) = saved {

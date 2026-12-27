@@ -639,6 +639,7 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let in_place = layout::is_manifest(path) && matches!(format, None | Some(layout::EXT)) && a.str("output").is_none_or(|o| Path::new(o) == path);
     // The folder this MCP server hosts is read with the steps of its journal.
     s.files_current(path)?;
+    let known = s.knows_file(path);
     let (prj, conv, is_archive) = if in_place { crate::session::read_project_to_write(path)? } else { crate::session::read_project(path)? };
     if let Some(f) = format.filter(|f| !FORMATS.contains(f)) {
         return Err(tr_fmt!("Unknown format {}: give oec, oecproj, oecp or oecz", f));
@@ -707,7 +708,7 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         _ => write(&output, prj.checked_json()?.as_bytes())?,
     }
     // The open project read from that file no longer writes over an older format.
-    s.converted_on_disk(&output);
+    s.converted_on_disk(&output, known);
     Ok(with_left_out(json!({ "from": conv.from.shown(), "to": prj.format.shown(), "steps": conv.steps, "output": output.display().to_string() }), &left_out))
 }
 

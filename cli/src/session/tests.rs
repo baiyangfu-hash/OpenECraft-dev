@@ -686,6 +686,60 @@ fn a_run_that_changed_a_value_another_program_changed_too_writes_nothing_and_say
 }
 
 #[test]
+fn a_conflict_shows_the_beginning_of_a_long_value() {
+    let dir = temp_dir("session-long-value");
+    let file = demo_folder(&dir);
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    page_of_another(&file, |pg| pg.description = "Theirs ".repeat(50));
+    describe_in_run(&mut s, &"Ours ".repeat(100));
+    let e = s.write_back().unwrap_err();
+    assert!(e.contains("Ours Ours") && e.contains("Theirs Theirs") && e.contains('\u{2026}'), "{e}");
+    assert!(e.chars().count() < 600, "{e}");
+}
+
+#[test]
+fn a_run_does_not_make_a_folder_again_that_was_moved_away() {
+    let dir = temp_dir("session-moved-away");
+    let file = demo_folder(&dir);
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    std::fs::rename(dir.join("plant"), dir.join("moved")).unwrap();
+    s.edit("rename", |prj| prj.info.name = "Mine".into()).unwrap();
+    let e = s.write_back().unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e).code(), "changed_elsewhere", "{e}");
+    assert!(!dir.join("plant").exists());
+}
+
+#[test]
+fn a_project_file_converted_on_disk_is_still_the_other_programs() {
+    let (file, mut one, mut mcp) = two_on_one_file("session-convert");
+    rename_in_run(&mut mcp, "Ours").unwrap();
+    rename_in_run(&mut one, "Theirs").unwrap();
+    one.write_back().unwrap();
+    assert!(mcp.save(None).is_err());
+    let convert = |mcp: &mut Session| crate::testing::run(mcp, "convert_project", serde_json::json!({ "path": file.to_str().unwrap() })).unwrap();
+    convert(&mut mcp);
+    // The conversion wrote what it read, not what is open here.
+    let e = mcp.save(None).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e).code(), "changed_elsewhere", "{e}");
+    assert_eq!(crate::session::read_project(&file).unwrap().0.info.name, "Theirs");
+    // A file that is as this program knows it stays known.
+    let (file, _, mut mcp) = two_on_one_file("session-convert-own");
+    rename_in_run(&mut mcp, "Ours").unwrap();
+    crate::testing::run(&mut mcp, "convert_project", serde_json::json!({ "path": file.to_str().unwrap() })).unwrap();
+    mcp.save(None).unwrap();
+}
+
+#[test]
+fn a_run_over_several_projects_may_overwrite_when_the_command_line_says_so() {
+    let mut s = session();
+    assert!(!s.lend().overwrite_changed);
+    s.overwrite_changed = true;
+    assert!(s.lend().overwrite_changed);
+}
+
+#[test]
 fn steps_the_history_could_not_keep_are_kept_with_the_next_write() {
     let dir = temp_dir("session-history-retry");
     let file = demo_folder(&dir);

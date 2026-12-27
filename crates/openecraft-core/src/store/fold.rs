@@ -18,12 +18,13 @@
 //! folder, the steps stay beside their places (the plan's amendment with PR 5c).
 
 use super::lease;
+use crate::error_kind::{coded, ErrorKind};
 use crate::fsys::{self, FileSystem};
 use crate::parallel::par_map;
 use crate::storage::stamps;
 use openecraft_i18n::{io_error, tr_fmt};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -35,6 +36,10 @@ pub const JOURNAL: &str = ".save/fold.json";
 /// The journal of a step staged in the fence of its host ([`apply_staged`]): another name
 /// than [`JOURNAL`], which programs before staged saves finish as a step beside its places.
 pub const STAGED: &str = ".save/staged.json";
+/// The file whose lock a program holds while it writes the folder ([`turn`]). It is empty and stays; only the lock counts.
+pub const TURN: &str = ".save/turn";
+/// How often the lock of [`TURN`] is asked for and the pause between: 10 s in all.
+const TURN_TRIES: (u32, Duration) = (400, Duration::from_millis(25));
 /// The name of the journal of a staged step in the fence of its host.
 const JOURNAL_NAME: &str = "fold.json";
 /// The suffix of a file written beside its place.
@@ -77,6 +82,33 @@ impl Retry {
         }
         f()
     }
+}
+
+/// The right to write the folder ([`turn`]), given back when it is dropped.
+pub struct Turn(#[allow(dead_code)] Option<Box<dyn Send>>);
+
+/// Waits until no other program writes the project folder `dir`: whoever commits, saves, repairs or finishes a step holds
+/// the turn from its look at the files to its last rename, so that two programs never both find a file unchanged and write
+/// it. The lock is one of the operating system, which gives it back when a program dies. An error after 10 s. Where the
+/// file system has no locks, or the folder takes no file, the look right before the journal ([`apply_over`]) is all there
+/// is. A share hosted under a lease needs none: the lease is its lock ([`apply_staged`]).
+pub fn turn(fs: &dyn FileSystem, dir: &Path) -> Result<Turn, String> {
+    turn_within(fs, dir, TURN_TRIES)
+}
+
+fn turn_within(fs: &dyn FileSystem, dir: &Path, (tries, pause): (u32, Duration)) -> Result<Turn, String> {
+    if fs.create_dir_all(&dir.join(DIR)).is_err() {
+        return Ok(Turn(None));
+    }
+    for left in (0..tries).rev() {
+        match fs.try_hold(&dir.join(TURN)) {
+            Ok(Some(held)) => return Ok(Turn(Some(held))),
+            Ok(None) if left > 0 => std::thread::sleep(pause),
+            Ok(None) => {}
+            Err(_) => return Ok(Turn(None)),
+        }
+    }
+    Err(coded(ErrorKind::Locked, tr_fmt!("Another program is writing the project folder {} and does not finish: nothing was written. Try again", dir.display())))
 }
 
 /// What [`JOURNAL`] holds: the files written beside their places and the files to remove,
@@ -135,6 +167,16 @@ impl From<String> for Stopped {
 /// file is written to the target of a link that has its path. A step of one file needs no
 /// journal: its rename is one step.
 pub fn apply(fs: &dyn FileSystem, dir: &Path, writes: &[(String, Vec<u8>)], removes: &[String], retry: &Retry) -> Result<(), Stopped> {
+    apply_over(fs, dir, writes, removes, &Looked::new(), retry)
+}
+
+/// What a step was made for: the hash of each file it writes or removes as it was then, by path (empty: there was none).
+pub type Looked = BTreeMap<String, String>;
+
+/// [`apply`] only while the files are as in `looked`: they are looked at a last time when the new ones are on the disk, right
+/// before the journal is, from which on the step counts. An error of the kind [`ErrorKind::ChangedElsewhere`] otherwise, and
+/// nothing is changed.
+pub fn apply_over(fs: &dyn FileSystem, dir: &Path, writes: &[(String, Vec<u8>)], removes: &[String], looked: &Looked, retry: &Retry) -> Result<(), Stopped> {
     if writes.is_empty() && removes.is_empty() {
         return Ok(());
     }
@@ -158,6 +200,14 @@ pub fn apply(fs: &dyn FileSystem, dir: &Path, writes: &[(String, Vec<u8>)], remo
     if let Some(error) = written.into_iter().find_map(Result::err) {
         return Err(unstage(error));
     }
+    let changed = |rels: Vec<&String>, now: &[String]| rels.into_iter().zip(now).filter(|(rel, now)| looked.get(*rel).is_some_and(|then| then != *now)).count();
+    let hashes = |paths: &[PathBuf]| par_map(paths, |path| hash_of(fs, path)).into_iter().collect::<Result<Vec<_>, _>>();
+    let gone: Vec<PathBuf> = removes.iter().map(|rel| dir.join(rel)).collect();
+    let (before, removed) = hashes(&paths).and_then(|before| Ok((before, hashes(&gone)?))).map_err(unstage)?;
+    let others = changed(writes.iter().map(|(rel, _)| rel).collect(), &before) + changed(removes.iter().collect(), &removed);
+    if others > 0 {
+        return Err(unstage(super::kept_as_they_are(others)));
+    }
     if writes.len() + removes.len() == 1 {
         return place(fs, dir, writes.iter().map(|(rel, _)| rel.as_str()), removes, retry).map_err(unstage);
     }
@@ -165,14 +215,12 @@ pub fn apply(fs: &dyn FileSystem, dir: &Path, writes: &[(String, Vec<u8>)], remo
     fsys::flush_folders(fs, dir, paths.iter().filter_map(|p| p.parent().map(Path::to_path_buf)));
     let path = dir.join(JOURNAL);
     let journal = || -> Result<(), String> {
-        let hashes = |paths: &[PathBuf]| par_map(paths, |path| hash_of(fs, path)).into_iter().collect::<Result<Vec<_>, _>>();
-        let gone: Vec<PathBuf> = removes.iter().map(|rel| dir.join(rel)).collect();
         let entry = Entry {
             write: writes.iter().map(|(rel, _)| rel.clone()).collect(),
             remove: removes.to_vec(),
             blake3: writes.iter().map(|(_, content)| stamps::hash(content)).collect(),
-            before: hashes(&paths)?,
-            removed: hashes(&gone)?,
+            before,
+            removed,
             stage: None,
         };
         let json = serde_json::to_vec(&entry).map_err(|e| e.to_string())?;
@@ -268,11 +316,13 @@ pub struct Repaired {
 /// reads (a guest, a tool, a host that lost the lease) changes no file of it, also when its
 /// fence was moved aside.
 pub fn recover(fs: &dyn FileSystem, dir: &Path, retry: &Retry) -> Result<Option<Vec<String>>, String> {
+    // A step under way in another program is finished by it.
+    let _turn = if fs.is_file(&dir.join(JOURNAL)) { Some(turn(fs, dir)?) } else { None };
     repair(fs, dir, None, retry).map(|done| done.map(|r| r.damaged))
 }
 
 /// [`recover`] by a program that writes the folder: the host of session `own` under the lease
-/// of a share (none: a program under the lock of the operating system). A step staged by a
+/// of a share (none: a program under the lock of the operating system, whose turn it is: [`turn`]). A step staged by a
 /// host whose fence is still there is that host's to finish: left to it unless it is `own`.
 /// A step of a host whose fence a new host moved aside is finished from there
 /// (`.save/stale/<n>/`), each file only when it holds the hash the journal names and its place

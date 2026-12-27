@@ -765,10 +765,15 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   (l'annulation ne reprend pas ce que l'autre programme a modifié) et mémorise les fichiers
   d'une exécution à l'autre : un pull fait pendant qu'il était fermé est donc traité de la
   même façon.
-  Dans un dossier de projet, une commande qui a modifié une page qu'un autre programme a
-  modifiée aussi refait sa modification sur la page telle qu'elle est maintenant. Là où les
-  deux ont modifié la même valeur, rien n'est écrit : la commande se termine par
-  `changed_elsewhere` et nomme les valeurs.
+  Dans un dossier de projet, des commandes lancées en même temps écrivent l'une après
+  l'autre : celle qui trouve le dossier modifié depuis sa lecture le relit et s'exécute de
+  nouveau, comme si elle avait été lancée en dernier. `batch`, `run_script`, les outils qui ont
+  besoin de la session ou de fichiers, les commandes de plugins qui lancent un autre programme
+  et une session MCP ne s'exécutent pas de nouveau : ils refont leurs modifications sur les
+  pages telles qu'elles sont maintenant. Là où les deux ont modifié la même valeur, rien n'est
+  écrit : la commande se termine par `changed_elsewhere` et nomme les valeurs. De même si le
+  dossier a été renommé ou déplacé entre-temps ; un programme qui ne finit pas d'écrire en 10
+  secondes la termine par `locked`.
 - **Un fichier de projet (`.oec`) modifié par un autre programme** après son ouverture n'est
   pas écrasé. L'éditeur demande : enregistrer sous un autre nom, écraser ou annuler. Une
   commande se termine par `changed_elsewhere` (code de sortie 18) et dit ce qui n'est pas
@@ -1072,7 +1077,7 @@ plugin le nomme dans sa réponse (`"code"`, voir [plugins](plugins.md#protocole)
 | Code | Code de sortie | Signification |
 | --- | --- | --- |
 | `failed` | 1 | toute autre erreur |
-| `locked` | 10 | pages et objets libérés, protégés ou générés, une page verrouillée par un autre utilisateur |
+| `locked` | 10 | pages et objets libérés, protégés ou générés, une page verrouillée par un autre utilisateur, un dossier de projet qu'un autre programme est en train d'écrire |
 | `name_conflict` | 11 | le nom est déjà pris |
 | `not_found` | 12 | aucun objet, élément, commande ou outil de ce nom ou de cet identifiant, ou un paramètre ou une valeur de paramètre inconnus |
 | `refused` | 13 | non autorisé : les droits de l'utilisateur (un serveur a répondu 401 ou 403), un fichier hors du dossier du serveur MCP, une modification en mode *Demander* de l'éditeur, un appel que l'utilisateur de l'éditeur n'a pas autorisé |

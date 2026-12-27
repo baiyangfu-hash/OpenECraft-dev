@@ -1506,6 +1506,37 @@ fn rename_project(app: &mut App, name: &str) {
     app.session.commit(true);
 }
 
+/// What the editor knew of the project file is kept until its next start: a change made while it was closed is asked about.
+#[test]
+fn a_file_changed_between_two_runs_of_the_editor_is_asked_about() {
+    let dir = std::env::temp_dir().join(format!("openecraft-between-runs-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("plant.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().to_json()).unwrap();
+    let (mut app, ctx) = editor_on(&file);
+    app.autosave.use_store_for_test(openecraft_ui::io::Store::at(dir.join("copies").display().to_string()));
+    rename_project(&mut app, "First run");
+    app.save(&ctx, false);
+    let mut kept = crate::app::tests::Memory::default();
+    eframe::App::save(&mut app, &mut kept);
+    // The copy of the project, which the editor keeps in a store of its own.
+    eframe::Storage::set_string(&mut kept, "project_packed", openecraft_core::archive::pack(&app.session.prj));
+    let mut theirs = openecraft_core::sample::demo_project();
+    theirs.info.name = "Theirs".into();
+    std::fs::write(&file, theirs.to_json()).unwrap();
+    let ctx = egui::Context::default();
+    let mut cc = eframe::CreationContext::_new_kittest(ctx.clone());
+    cc.storage = Some(&kept);
+    let mut app = App::new(&cc);
+    assert_eq!((app.session.file_name.as_deref(), app.session.prj.info.name.as_str()), (Some(file.to_str().unwrap()), "First run"));
+    rename_project(&mut app, "Second run");
+    app.save(&ctx, false);
+    assert_eq!(app.changed_files.len(), 1);
+    assert_eq!(io::read_project("plant.oec", &std::fs::read(&file).unwrap()).unwrap().0.info.name, "Theirs");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The normal case of a file another program changed: a second window of this one, or a run of the command line.
 #[test]
 fn a_file_the_other_of_two_editors_saved_is_asked_about_before_it_is_written_over() {

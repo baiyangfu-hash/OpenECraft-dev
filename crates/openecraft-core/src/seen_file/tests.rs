@@ -85,3 +85,25 @@ fn a_file_is_not_written_over_when_the_other_version_cannot_be_kept() {
     assert_eq!(std::fs::read_to_string(&file).unwrap(), "{\"theirs\":1}");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_file_changed_or_removed_while_it_is_saved_is_noticed_by_its_content() {
+    let (dir, file) = file("same-size");
+    let seen = SeenFile::of(&file, b"{\"a\":1}");
+    // As long as before and with the same time.
+    let time = std::fs::metadata(&file).unwrap().modified().unwrap();
+    let meanwhile = || {
+        std::fs::write(&file, "{\"a\":9}").unwrap();
+        std::fs::File::options().write(true).open(&file).unwrap().set_modified(time).unwrap();
+        Ok(())
+    };
+    let e = write(&file, b"{\"a\":2}", Some(&seen), false, meanwhile).unwrap_err();
+    assert_eq!(kind_of(&e), ErrorKind::ChangedElsewhere);
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "{\"a\":9}");
+    // Removed meanwhile: written, and said.
+    let seen = SeenFile::of(&file, b"{\"a\":9}");
+    let written = write(&file, b"{\"a\":2}", Some(&seen), false, || std::fs::remove_file(&file).map_err(|e| e.to_string())).unwrap();
+    assert!(written.gone && written.note().is_some());
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "{\"a\":2}");
+    let _ = std::fs::remove_dir_all(dir);
+}

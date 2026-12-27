@@ -3,6 +3,7 @@
 //! project in memory instead.
 
 use crate::session::{Session, Upgrade};
+use crate::tools::Entry;
 use crate::{args, mcp, parts_server, tools, vault};
 use openecraft_i18n::{tr, tr_fmt, Lang};
 use serde_json::json;
@@ -94,6 +95,7 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
     if let Ok(names) = std::env::var("OPENECRAFT_SCRIPT_TRIGGERS") {
         session.plugins.allow_triggers(&names.split(',').map(str::trim).filter(|n| !n.is_empty()).collect::<Vec<_>>());
     }
+    session.overwrite_changed = inv.options.overwrite_changed;
     match command {
         "help" => match inv.words.first().map(String::as_str) {
             None | Some("help") => Ok(usage(&session)),
@@ -136,11 +138,28 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
             if tool.needs_project() && session.project().is_err() {
                 open(&mut session, &inv.options)?;
             }
-            // A folder changed since this app wrote it (a merge, a pull): the files and
-            // the data check as read, before the command writes the folder.
-            let mut changed = json!({});
-            tools::project::add_changed(&session, &mut changed)?;
-            let mut result = tools::call(&mut session, tool, &params)?;
+            // A command on the project alone runs again when another program wrote the folder meanwhile: as if it had been started
+            // after it. One that also runs another program, and the tools of the session, which may write other files, do not.
+            let alone = match &tool {
+                Entry::Plugin(command) => !session.plugins.runs_external(command),
+                Entry::Output(_) => true,
+                Entry::Tool(_) => false,
+            };
+            let again = alone && inv.options.project_server.is_none();
+            let mut runs = 0;
+            let (mut result, mut changed) = loop {
+                // A folder changed since this app wrote it (a merge, a pull): the files and
+                // the data check as read, before the command writes the folder.
+                let mut changed = json!({});
+                tools::project::add_changed(&session, &mut changed)?;
+                runs += 1;
+                session.runs_again = again && runs < RUNS;
+                let result = tools::call(&mut session, tool.clone(), &params);
+                if !session.take_outdated() {
+                    break (result?, changed);
+                }
+                open(&mut session, &inv.options)?;
+            };
             if name == "export" {
                 result = file_content(result);
             }
@@ -167,6 +186,9 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
         }
     }
 }
+
+/// How often a command runs at most for a project folder other programs keep writing; the last time its changes are merged.
+const RUNS: u32 = 30;
 
 /// `plugin install <source>` and the like: the words after `plugin` as the tool `plugin_install` and its first parameter.
 fn plugin_words(inv: &mut args::Invocation) {
@@ -220,7 +242,6 @@ fn open(session: &mut Session, options: &args::Options) -> Result<(), String> {
         session.open_shared(path)?;
     } else {
         session.open_as(path, if options.upgrade { Upgrade::Agreed } else { Upgrade::Convert })?;
-        session.overwrite_changed = options.overwrite_changed;
     }
     // What opening found (a lost save, copies of unsaved content): the tool starts with none of it, and its answer stays as
     // a script reads it.

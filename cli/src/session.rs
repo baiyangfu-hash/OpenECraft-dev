@@ -59,6 +59,10 @@ pub struct Session {
     seen_file: Option<SeenFile>,
     /// A project file another program changed since is written over (`--overwrite_changed`), its version kept beside it.
     pub overwrite_changed: bool,
+    /// The command that runs can be run again on the project folder read anew: when another program changed what it is to write,
+    /// nothing is merged and [`Session::take_outdated`] says so.
+    pub runs_again: bool,
+    outdated: bool,
     /// A working copy of a project folder or split project: what the computer's record
     /// keys it by, and whether its client number was registered when it was read and is
     /// not in the files yet ([`openecraft_core::working_copy`]).
@@ -246,6 +250,8 @@ impl Session {
             analyses: 0,
             seen_file: None,
             overwrite_changed: false,
+            runs_again: false,
+            outdated: false,
             older: None,
             raise: Some(Upgrade::Ask),
             changed: Vec::new(),
@@ -334,6 +340,7 @@ impl Session {
         run.mcp_kept = self.mcp_kept.clone();
         run.mcp_branch = self.mcp_branch.clone();
         run.origin = self.origin;
+        run.overwrite_changed = self.overwrite_changed;
         run
     }
 
@@ -738,14 +745,21 @@ impl Session {
 
     /// `path` was converted on disk (`convert_project`): the project read from it no longer
     /// writes over a file of an older format.
-    pub fn converted_on_disk(&mut self, path: &Path) {
+    /// `known`: the file was as this run knows it before that ([`Session::knows_file`]); otherwise what another program wrote is
+    /// not in the open project, and a save asks as before.
+    pub fn converted_on_disk(&mut self, path: &Path, known: bool) {
         if self.older.as_ref().is_some_and(|o| same_file(&o.path, path)) {
             self.older = None;
         }
         // Written by this program: no change of another one.
-        if self.seen_file.as_ref().is_some_and(|seen| seen.is_for(path)) {
+        if known {
             self.seen_file = std::fs::read(path).ok().map(|bytes| SeenFile::of(path, &bytes));
         }
+    }
+
+    /// Whether `path` is the file of the open project and still as it was read or last saved.
+    pub fn knows_file(&self, path: &Path) -> bool {
+        self.seen_file.as_ref().is_some_and(|seen| seen.holds(path))
     }
 
     /// The project of the folder: the open one, or the one a branch left.
@@ -986,13 +1000,24 @@ impl Session {
         self.keep_counter_of(prj)?;
         if layout::is_manifest(&path) {
             let own = self.saved.is_some() && self.path.as_deref() == Some(path.as_path());
+            // A new folder in its place would hold no project another program could find.
+            if own && !path.is_file() {
+                return Err(layout::gone_folder(&path));
+            }
             // A new manifest makes a folder of its own: `create` refuses one with other files in it.
             let (path, saved) = if path.is_file() {
                 self.writer.set_origin(self.origin);
                 self.writer.command = "save_project".into();
                 let store = ProjectFolderStore::open(&path)?;
                 let mut store = if own { store.whole() } else { store };
+                if own && self.runs_again {
+                    store = store.as_read();
+                }
                 match store.save_with(prj, Some(&mut self.writer)) {
+                    Err(e) if own && self.runs_again && is_changed_elsewhere(&e) => {
+                        self.outdated = true;
+                        return Err(e);
+                    }
                     // The files of others are read, and the changes made here are made on them.
                     Err(e) if own && is_changed_elsewhere(&e) => return self.save_over_others(path, e),
                     saved => (path, saved?),
@@ -1126,6 +1151,11 @@ impl Session {
             match self.commit_folder(&path) {
                 // Another program changed files the run changes too: nothing was written.
                 Err(e) if is_changed_elsewhere(&e) => {
+                    if self.runs_again {
+                        self.outdated = true;
+                        self.refused = Some(e);
+                        return;
+                    }
                     if let Err(e) = self.redo_over_files(&path) {
                         self.refused = Some(e);
                         return;
@@ -1157,7 +1187,8 @@ impl Session {
             self.writer.follow(history.log(), self.origin);
         }
         self.writer.client = prj.client;
-        let mut store = ProjectFolderStore::open(path)?.whole();
+        let store = ProjectFolderStore::open(path)?.whole();
+        let mut store = if self.runs_again { store.as_read() } else { store };
         let stale = !checked && store.pages_stale(&base)?;
         let changes = store.changes(Some(&base), prj, stale)?;
         store.commit_with(&changes, Some(&mut self.writer))?;
@@ -1210,6 +1241,11 @@ impl Session {
             }
         }
         Err(e)
+    }
+
+    /// Whether the last command was not written because another program changed the files it was made on, once.
+    pub fn take_outdated(&mut self) -> bool {
+        std::mem::take(&mut self.outdated)
     }
 
     /// Reads the folder `path` again, whose files another program changed, and makes what was changed here since the last
@@ -2009,6 +2045,9 @@ fn step_txn(e: &engine::log::Entry) -> engine::Txn {
     }
 }
 
+/// How many characters of a value the message about a conflict shows.
+const SHOWN: usize = 60;
+
 /// How often a write starts anew for files another program keeps changing.
 const FOREIGN_TRIES: usize = 3;
 
@@ -2019,7 +2058,9 @@ fn is_changed_elsewhere(e: &str) -> bool {
 
 /// The changes `conflicts` left out over the project `prj`, for the user: what, the value of the run and that of the files.
 fn conflict_texts(prj: &Project, conflicts: &[Conflict]) -> Vec<String> {
-    let value = |v: Option<String>| v.unwrap_or_else(|| tr("deleted").to_string());
+    // The value of a whole page or record is its JSON: its beginning tells enough.
+    let short = |v: String| if v.chars().count() > SHOWN { v.chars().take(SHOWN).chain(['\u{2026}']).collect() } else { v };
+    let value = |v: Option<String>| v.map_or_else(|| tr("deleted").to_string(), short);
     openecraft_session::conflicts::rows(prj, conflicts).into_iter().map(|c| tr_fmt!("{} {}: {} (now in the file: {})", c.subject, c.property, value(c.journal), value(c.files))).collect()
 }
 

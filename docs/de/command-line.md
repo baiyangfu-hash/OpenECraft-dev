@@ -775,10 +775,15 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   nimmt nicht zurück, was das andere Programm geändert hat) und merkt sich die Dateien
   zwischen den Läufen, sodass ein Pull, der gemacht wurde, während er geschlossen war,
   ebenso behandelt wird.
-  In einem Projektordner macht ein Befehl, der eine auch von einem anderen Programm geänderte
-  Seite geändert hat, seine Änderung auf der jetzigen Seite noch einmal. Wo beide denselben
-  Wert geändert haben, wird nichts geschrieben: Der Befehl endet mit `changed_elsewhere` und
-  nennt die Werte.
+  In einem Projektordner schreiben gleichzeitig gestartete Befehle nacheinander: Einer, der den
+  Ordner seit dem Lesen geändert vorfindet, liest ihn erneut und läuft noch einmal, als wäre er
+  zuletzt gestartet worden. `batch`, `run_script`, die Werkzeuge, die die Sitzung oder Dateien
+  brauchen, Befehle von Plugins, die ein anderes Programm starten, und eine MCP-Sitzung laufen
+  nicht noch einmal: Sie machen ihre Änderungen auf den jetzigen Seiten erneut. Wo beide
+  denselben Wert geändert haben, wird nichts geschrieben: Der Befehl endet mit
+  `changed_elsewhere` und nennt die Werte. Ebenso, wenn der Ordner inzwischen umbenannt oder
+  verschoben wurde; ein Programm, das nicht innerhalb von 10 Sekunden fertig schreibt, beendet
+  ihn mit `locked`.
 - **Eine Projektdatei (`.oec`), die ein anderes Programm geändert hat**, nachdem sie geöffnet
   wurde, wird nicht überschrieben. Der Editor fragt: unter anderem Namen speichern,
   überschreiben oder abbrechen. Ein Befehl endet mit `changed_elsewhere` (Exit-Status 18) und
@@ -1082,7 +1087,7 @@ Text), und ein Plugin nennt ihn in seiner Antwort (`"code"`, siehe
 | Code | Exit-Status | Bedeutung |
 | --- | --- | --- |
 | `failed` | 1 | jeder andere Fehler |
-| `locked` | 10 | freigegebene, geschützte oder erzeugte Seiten und Objekte, eine von einem anderen Benutzer gesperrte Seite |
+| `locked` | 10 | freigegebene, geschützte oder erzeugte Seiten und Objekte, eine von einem anderen Benutzer gesperrte Seite, ein Projektordner, den ein anderes Programm gerade schreibt |
 | `name_conflict` | 11 | der Name ist vergeben |
 | `not_found` | 12 | kein Objekt, Element, Befehl oder Werkzeug mit diesem Namen oder dieser ID, oder ein unbekannter Parameter oder Wert eines Parameters |
 | `refused` | 13 | nicht erlaubt: die Rechte des Benutzers (ein Server antwortete mit 401 oder 403), eine Datei außerhalb des Ordners des MCP-Servers, eine Änderung im Modus *Fragen* des Editors, ein Aufruf, den der Benutzer des Editors nicht erlaubte |

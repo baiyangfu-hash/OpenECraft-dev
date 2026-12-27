@@ -744,9 +744,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   El editor conserva los pasos de deshacer (deshacer no revierte lo que cambió el otro
   programa) y recuerda los archivos entre ejecuciones, de modo que un pull hecho mientras
   estaba cerrado se trata del mismo modo.
-  En una carpeta de proyecto, un comando que cambió una página que otro programa cambió también
-  repite su cambio en la página como está ahora. Donde ambos cambiaron el mismo valor no se
-  escribe nada: el comando termina con `changed_elsewhere` y nombra los valores.
+  En una carpeta de proyecto, los comandos iniciados a la vez escriben uno tras otro: el que
+  encuentra la carpeta cambiada desde que la leyó la lee de nuevo y se ejecuta otra vez, como si
+  se hubiera iniciado el último. `batch`, `run_script`, las herramientas que necesitan la sesión
+  o archivos, los comandos de plugins que inician otro programa y una sesión MCP no se ejecutan
+  otra vez: repiten sus cambios en las páginas como están ahora. Donde ambos cambiaron el mismo
+  valor no se escribe nada: el comando termina con `changed_elsewhere` y nombra los valores. Lo
+  mismo ocurre si la carpeta se renombró o se movió entretanto; un programa que no termina de
+  escribir en 10 segundos lo termina con `locked`.
 - **Un archivo de proyecto (`.oec`) que otro programa modificó** después de abrirse no se
   sobrescribe. El editor pregunta: guardar con otro nombre, sobrescribir o cancelar. Un
   comando termina con `changed_elsewhere` (código de salida 18) y dice qué no se guardó;
@@ -1047,7 +1052,7 @@ lo nombra en su respuesta (`"code"`, véase [plugins](plugins.md#protocolo)).
 | Código | Estado de salida | Significado |
 | --- | --- | --- |
 | `failed` | 1 | cualquier otro error |
-| `locked` | 10 | páginas y objetos liberados, protegidos o generados, una página bloqueada por otro usuario |
+| `locked` | 10 | páginas y objetos liberados, protegidos o generados, una página bloqueada por otro usuario, una carpeta de proyecto que otro programa está escribiendo |
 | `name_conflict` | 11 | el nombre ya está en uso |
 | `not_found` | 12 | ningún objeto, elemento, comando o herramienta con ese nombre o id, o un parámetro o valor de parámetro desconocido |
 | `refused` | 13 | no permitido: los derechos del usuario (un servidor respondió 401 o 403), un archivo fuera de la carpeta del servidor MCP, un cambio en el modo *Preguntar* del editor, una llamada que el usuario del editor no permitió |
