@@ -326,3 +326,22 @@ fn a_typed_currency_adds_a_price() {
     assert_eq!(part.prices.get("USD"), Some(&openecraft_parts::ListPrice { price: 0.0, price_unit: 10 }));
     assert_eq!(part.price_in("USD"), None, "not priced until a price is typed");
 }
+
+#[test]
+fn a_collected_datasheet_is_a_link_of_the_summary_in_the_editor_only() {
+    let part = Part { number: "P1".into(), datasheet: "document:manual.pdf".into(), ..Default::default() };
+    let ctx = egui::Context::default();
+    let height = |ctx: &egui::Context| {
+        let mut height = 0.0;
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            part_summary(ui, &part);
+            height = ui.min_rect().height();
+        })
+        .textures_delta
+        .clear();
+        height
+    };
+    let without = height(&ctx);
+    crate::links::offer(&ctx, 0);
+    assert!(height(&ctx) > without);
+}
