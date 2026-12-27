@@ -496,8 +496,8 @@ Automatic ({})	Automatisch ({})	Automatique ({})	Automática ({})
 Automatic accessories	Automatisches Zubehör	Accessoires automatiques	Accesorios automáticos
 Automatic configuration	Automatische Konfiguration	Configuration automatique	Configuración automática
 Automatic mode pans with identified trackpad input, zooms with mouse-wheel input, and uses the wheel-source policy below for unknown sources.	Der automatische Modus verschiebt bei als Trackpad erkanntem Scrollen, zoomt bei als Mausrad erkanntem Scrollen und verwendet für unbekannte Quellen die unten gewählte Regel.	En mode automatique, le défilement identifié comme provenant d'un pavé tactile déplace la vue, celui d'une molette de souris zoome, et les sources inconnues suivent la règle ci-dessous.	En modo automático, el desplazamiento identificado como panel táctil desplaza la vista, el de la rueda del ratón hace zoom y las fuentes desconocidas siguen la regla siguiente.
-Automatic page names	Automatische Seitennamen	Noms de page automatiques	Nombres de página automáticos
 Automatic numbers	Automatische Nummern	Numéros automatiques	Números automáticos
+Automatic page names	Automatische Seitennamen	Noms de page automatiques	Nombres de página automáticos
 Automatic placement	Automatische Platzierung	Placement automatique	Colocación automática
 Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automatisch: wie die Zeichnung entscheidet; Nie: keine Querverweise; Immer: auch die, die die Funktion daneben desselben Geräts zeigt	Automatique : selon le dessin ; Jamais : aucun renvoi ; Toujours : aussi ceux que montre la fonction voisine du même appareil	Automático: según el dibujo; Nunca: sin referencias cruzadas; Siempre: también las que muestra la función contigua del mismo dispositivo
 Automatic: as the part says – its tech data \"Distribution board overview: Show\" or \"Hide\", else its functions (protective, residual current, surge protective and arc fault detection devices, switches on the mains of a board)	Automatisch: wie das Bauteil sagt – seine technischen Daten „Distribution board overview: Show“ oder „Hide“, sonst seine Funktionen (Schutz-, Fehlerstrom-, Überspannungsschutz- und Brandschutzschalter, Schalter an der Einspeisung eines Verteilers)	Automatique : comme l'indique l'article – ses données techniques « Distribution board overview: Show » ou « Hide », sinon ses fonctions (appareils de protection, différentiels, parafoudres et détecteurs d'arc, interrupteurs sur l'arrivée d'un tableau)	Automático: según el artículo – sus datos técnicos «Distribution board overview: Show» o «Hide», si no sus funciones (aparatos de protección, diferenciales, protectores contra sobretensiones y detectores de arco, interruptores en la acometida de un cuadro)
@@ -3639,8 +3639,8 @@ Repeat	Wiederholen	Répéter	Repetir
 Replace	Ersetzen	Remplacer	Reemplazar
 Replace all	Alle ersetzen	Tout remplacer	Reemplazar todo
 Replace all {} symbols of this type	Alle {} Symbole dieses Typs ersetzen	Remplacer tous les {} symboles de ce type	Reemplazar los {} símbolos de este tipo
-Replace pages of the same name	Seiten gleichen Namens ersetzen	Remplacer les pages du même nom	Reemplazar páginas del mismo nombre
 Replace chosen ({})	Ausgewählte ersetzen ({})	Remplacer les choisis ({})	Reemplazar los elegidos ({})
+Replace pages of the same name	Seiten gleichen Namens ersetzen	Remplacer les pages du même nom	Reemplazar páginas del mismo nombre
 Replace part…	Artikel ersetzen…	Remplacer l'article…	Reemplazar artículo…
 Replace symbol	Symbol ersetzen	Remplacer le symbole	Reemplazar símbolo
 Replace symbol…	Symbol ersetzen…	Remplacer le symbole…	Reemplazar símbolo…
