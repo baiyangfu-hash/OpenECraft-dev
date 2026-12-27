@@ -76,8 +76,9 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // 168 and 169: `collect_referenced_files` reads the files links name from the disk, `export_collected_file` writes one (roadmap 3.23).
     // 170: `list_deletions` reads the history segments of a project folder on disk (roadmap 2.25).
     // 171: `title_block_to_file` writes a title block and its pictures as drawing files (#1754);
-    // 172: `generate_macro_files` writes the generated macros of a macro project into a folder (roadmap 4.3).
-    assert!(all().count() <= 172, "the project commands are plugin commands: {}", all().count());
+    // 172: `publish_library` publishes the library of a project (roadmap 3.8, another PR);
+    // 173: `generate_macro_files` writes the generated macros of a macro project into a folder (roadmap 4.3).
+    assert!(all().count() <= 173, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]
