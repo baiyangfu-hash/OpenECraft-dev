@@ -63,3 +63,30 @@ fn the_menu_numbers_the_parts_in_one_undo_step() {
     session.undo();
     assert_eq!(Project::clone(&session.prj), before);
 }
+
+#[test]
+fn the_menu_of_the_position_numbers_gives_and_removes_them() {
+    use crate::app::testkit::{click, frame};
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    session.wait_opened(&plugins);
+    let (mut st, rev) = (BillUi::default(), session.history.rev);
+    let ctx = egui::Context::default();
+    let mut draw = |ui: &mut egui::Ui| {
+        let out = bill_pane(&mut session, &plugins, &mut st, ui);
+        assert_eq!(out.error, None);
+        session.refresh(&plugins, false);
+        (session.history.rev, session.prj.bill_numbers.clone())
+    };
+    let none = egui::Modifiers::NONE;
+    click(&ctx, "Position numbers", none, &mut draw);
+    click(&ctx, "Per manufacturer", none, &mut draw);
+    click(&ctx, "Number the parts", none, &mut draw);
+    let ((now, given), texts) = frame(&ctx, Vec::new(), &mut draw);
+    assert_eq!((now, given.restart), (rev + 1, openecraft_core::model::bill_numbers::Restart::Manufacturer), "one undo step");
+    assert!(given.numbers.len() > 2 && texts.iter().any(|t| t.0.starts_with("1.   ")), "the lines show them");
+    click(&ctx, "Position numbers", none, &mut draw);
+    click(&ctx, "Remove the numbers", none, &mut draw);
+    let ((now, given), _) = frame(&ctx, Vec::new(), &mut draw);
+    assert_eq!((now, given.is_empty()), (rev + 2, true));
+}
