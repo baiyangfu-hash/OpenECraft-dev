@@ -505,6 +505,13 @@ de un punto definido como entrante en la primera página de su nombre o como sal
 entrantes, sea cual sea su flecha. Los puntos de interrupción sin contraparte y los símbolos no definidos los
 notifica la comprobación *Dispositivos y puntos de conexión*.
 
+**Sintaxis de los identificadores de dispositivo** (`tag_syntax`). Unos ajustes fijan
+qué caracteres pueden tener los identificadores de estructura, las letras y el contador de un identificador, si hay
+cifras antes de las letras y qué otros caracteres se permiten (`project.tag_identifier_characters`, `project.tag_letter_characters`, `project.tag_counter_characters`,
+`project.tag_prefix_digits`, `project.tag_special_characters`).
+Un identificador escrito que los incumple se señala parte por parte bajo su campo y se acepta igualmente; la
+comprobación enumera los existentes. Sin ajustes no se comprueba nada.
+
 **Cajas, símbolos superpuestos y formularios.** *Puntos de interrupción* (`interruption_points`) avisa de un
 punto sin nombre y nombra los de un mismo nombre que están todos en una página. *Cajas de dispositivo*
 (`device_boxes`) avisa de un componente en dos cajas de dispositivo de las que ninguna está dentro de la otra,

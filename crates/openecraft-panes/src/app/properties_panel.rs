@@ -832,6 +832,7 @@ impl PropertiesState<'_> {
                 (a.format(&v), from)
             })
             .collect();
+        let mut tag_typed: Option<String> = None;
         let mut tag_note: Option<(String, bool)> = None;
         // A device box takes its connection points to another device.
         let box_points = if device_boxes::is_box(&s) { device_boxes::points_of(&self.session.prj, &self.session.prj.pages[pi], s.id) } else { Vec::new() };
@@ -867,6 +868,9 @@ impl PropertiesState<'_> {
                                         edited.set_tag(tag);
                                     }
                                 }
+                                if let (true, TagEdit::Move(tag)) = (r.has_focus(), typed_tag_edit(&notation, &typed, &edited.tag, &here, false)) {
+                                    tag_typed = Some(tag);
+                                }
                                 tag_note = if r.has_focus() { tag_note_of(&notation, &typed, &edited.tag, &here, idx) } else { None };
                                 if r.has_focus() {
                                     ui.data_mut(|d| d.insert_temp(key, typed));
@@ -899,6 +903,13 @@ impl PropertiesState<'_> {
                             } else {
                                 ui.weak(text);
                             }
+                            ui.end_row();
+                        }
+                        // The syntax rules of the project, part by part: the typed tag is taken all the same.
+                        let faults = openecraft_core::tag_syntax::Rules::of(&self.session.prj).faults(tag_typed.as_deref().unwrap_or(&edited.tag));
+                        for fault in faults {
+                            ui.label("");
+                            ui.colored_label(crate::style::warning(), fault.reason);
                             ui.end_row();
                         }
                         if !sources.is_empty() {

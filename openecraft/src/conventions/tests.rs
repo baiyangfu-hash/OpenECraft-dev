@@ -584,6 +584,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("id_use", &["identity", "model", "options", "schema", "structure"]),
     ("identity", &["model", "objectid", "options", "properties", "schema", "uuid"]),
     ("names", &["issue", "model", "structure"]),
+    ("tag_syntax", &["issue", "model", "properties"]),
     ("potentials", &["functions", "model", "netlist", "units", "wirenum"]),
     ("tracking", &["functions", "model", "netlist", "parts", "potentials", "symbols"]),
     ("functions", &["model", "parts", "properties", "props", "symbols", "symlib"]),

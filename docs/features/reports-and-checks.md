@@ -460,6 +460,13 @@ point that comes in (goes out) there; the points of the first page count as goin
 those of the last as coming in, whatever their arrows. Interruption points without a counterpart and
 symbols that are not defined are reported by the check *Devices and connection points*.
 
+**Syntax of the device tags** (`tag_syntax`). Settings say which characters the structure
+identifiers, the letters and the counter of a tag may have, whether digits stand before the letters, and
+which further characters are allowed (`project.tag_identifier_characters`, `project.tag_letter_characters`, `project.tag_counter_characters`,
+`project.tag_prefix_digits`, `project.tag_special_characters`).
+A tag typed against them is flagged part by part below its field and taken all the same; the check lists
+the tags there are. Without a setting nothing is checked.
+
 **Boxes, stacked symbols and forms.** *Interruption points* (`interruption_points`) warns about a
 point without a name and names those of one name that are all on one page. *Device boxes*
 (`device_boxes`) warns about a component in two device boxes of which neither lies in the other,

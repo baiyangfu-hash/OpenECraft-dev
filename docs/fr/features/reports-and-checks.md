@@ -507,6 +507,13 @@ soient leurs flèches. Les points
 d'interruption sans correspondant et les symboles non définis sont signalés par la
 vérification *Appareils et points de connexion*.
 
+**Syntaxe des repères d'appareil** (`tag_syntax`). Des paramètres fixent les caractères
+des identifiants de structure, des lettres et du compteur d'un repère, si des chiffres précèdent les lettres, et
+les autres caractères autorisés (`project.tag_identifier_characters`, `project.tag_letter_characters`, `project.tag_counter_characters`,
+`project.tag_prefix_digits`, `project.tag_special_characters`).
+Un repère saisi qui ne les respecte pas est signalé partie par partie sous son champ et repris quand même ; la
+vérification liste ceux qui existent. Sans paramètre, rien n'est vérifié.
+
 **Boîtes, symboles superposés et formulaires.** *Points d'interruption* (`interruption_points`) avertit d'un
 point sans nom et nomme ceux d'un même nom qui sont tous sur une page. *Boîtes d'appareil* (`device_boxes`)
 avertit d'un composant dans deux boîtes d'appareil dont aucune n'est dans l'autre, et nomme une boîte vide
