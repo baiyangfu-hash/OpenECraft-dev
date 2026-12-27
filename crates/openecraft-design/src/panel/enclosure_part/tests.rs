@@ -1,5 +1,5 @@
 use super::*;
-use crate::panel::{Align, Anchor, DoorLeaf, Enclosure, Face, MountingPlane, PanelItem};
+use crate::panel::{Align, Anchor, DoorLeaf, Enclosure, EnclosureExt, Face, MountingPlane, PanelItem};
 use crate::parts::Part;
 
 fn body(number: &str, [w, h, d]: [f32; 3], tech: &str) -> Part {
