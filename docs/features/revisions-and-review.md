@@ -97,6 +97,9 @@ For a project in a project folder, `list_deletions` (command line, MCP) names wh
 objects a revision or checkpoint still has, and when, from the history of the folder.
 The Compare window shows the same beside each deleted object once the changes are saved.
 
+Compared with a project file, the window has *Check the project of the file*: it checks that project as `verify_incoming` does,
+with the open project as the reference and without changing either.
+
 ## Review: comments and redlining
 
 Comments on a page position with status (open, in

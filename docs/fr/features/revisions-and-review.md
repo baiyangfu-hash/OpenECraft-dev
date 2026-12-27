@@ -110,6 +110,9 @@ l'historique du dossier, qui a supprimé les objets qu'une révision ou un point
 encore, et quand.
 La fenêtre de comparaison affiche la même chose à côté de chaque objet supprimé, dès que les modifications sont enregistrées.
 
+Pour une comparaison avec un fichier de projet, la fenêtre propose *Vérifier le projet du fichier* : elle vérifie ce projet comme
+`verify_incoming`, avec le projet ouvert comme référence et sans modifier l'un ni l'autre.
+
 ## Revue : commentaires et annotations redline
 
 Des commentaires à une position de page avec état (ouvert, en
