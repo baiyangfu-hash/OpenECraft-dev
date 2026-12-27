@@ -3115,24 +3115,25 @@ impl Editor {
     /// Places the symbol `key` at every point of `at` (a row; its later symbols go on with the tags
     /// and numbers) and joins them. Nothing is placed when one of them meets a symbol there.
     fn place_at(&mut self, prj: &mut Project, page_i: usize, key: &str, at: &[P], out: &mut CanvasOutput) {
-        let (Some(def), Some(&first)) = (prj.symbol(key), at.first()) else { return };
-        if let Some(function) = self.place_function {
-            return self.place_placement(prj, page_i, function, def.key, first, out);
-        }
+        let def = prj.symbol(key).and_then(|d| prj.symbol(self.placed_key(prj, page_i, d.key)));
+        let (Some(def), Some(&first)) = (def, at.first()) else { return };
         let new: Vec<SymbolInst> = at.iter().map(|q| self.inst_at(prj, page_i, &def, *q)).collect();
         if let Some(why) = placing::overlap(prj, page_i, &new) {
             out.message = Some(why);
             return;
         }
+        if let Some(function) = self.place_function {
+            return self.place_placement(prj, page_i, function, def.key, first, out);
+        }
         let tag = self.place_tag.clone();
         let once = self.place_once.is_some();
-        let (mut key, mut ids) = (def.key, BTreeSet::new());
-        for (i, inst) in new.iter().enumerate() {
-            // A tag given names the strip or the device of contacts; the devices of a row number on.
-            if i > 0 && matches!(def.func, Func::Main { .. }) {
-                self.place_tag = None;
+        let (mut key, mut ids, mut first_tag) = (def.key, BTreeSet::new(), None::<String>);
+        for inst in &new {
+            if let Some(first) = &first_tag {
+                self.place_tag = placing::next_tag(prj, page_i, &def, inst.pos, first, tag.is_some());
             }
             ids.insert(self.place_one(prj, page_i, key, inst, out));
+            first_tag.get_or_insert_with(|| prj.pages[page_i].symbols.last().map(|s| s.tag.clone()).unwrap_or_default());
             if !once && out.placed_part.is_none() && def.plc_channel.is_some() {
                 if let Some(next) = prj.next_picker_symbol(key) {
                     self.tool = Tool::Place(next);
@@ -3164,6 +3165,7 @@ impl Editor {
         if let Some(tag) = &self.place_tag {
             ctx.last_main.insert(def.letter.to_string(), tag.clone());
             ctx.last_plc.insert(def.key.into(), tag.clone());
+            (ctx.last_strip, ctx.last_plug) = (Some(tag.clone()), Some(tag.clone()));
         }
         let mut s = ops::new_symbol(prj, page_i, &ctx, &def, inst.pos, inst.rot, inst.mirror);
         if let (Some(tag), true) = (&self.place_tag, def.func.has_tag()) {
@@ -3244,7 +3246,6 @@ impl Editor {
     /// application runs the command `place_function`, which says why when it refuses; the tool
     /// returns to Select.
     fn place_placement(&mut self, prj: &Project, page_i: usize, function: u64, key: &'static str, sn: P, out: &mut CanvasOutput) {
-        let key = self.placed_key(prj, page_i, key);
         let rot = prj.symbol(key).map_or(0, |d| self.place_rotation(prj, &prj.pages[page_i], &d, sn));
         out.place_function = Some(PlaceFunction { function, page: page_i, symbol: key.to_string(), at: sn, rot, mirror: self.place_mirror });
         self.set_tool(Tool::Select);

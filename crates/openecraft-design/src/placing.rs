@@ -3,7 +3,7 @@
 
 use crate::geom::{p, P, GRID, R};
 use crate::model::*;
-use crate::routing;
+use crate::{device_boxes, ops, routing};
 use crate::symbols::{Func, SymbolDef, DEVICE_BOX};
 use openecraft_i18n::{tr, tr_fmt};
 
@@ -37,6 +37,21 @@ pub fn row(def: &SymbolDef, inst: &SymbolInst, to: P, area: R) -> Vec<P> {
     let at = |i: usize| inst.pos + p(step.x * i as f32, step.y * i as f32);
     let on_page = |q: &P| area.contains_rect(&SymbolInst { pos: *q, ..inst.clone() }.bounds(def));
     std::iter::once(inst.pos).chain((1..=count).map(at).take_while(on_page)).collect()
+}
+
+/// The tag the next symbol of a row, placed at `pos`, has to take: that of the `first` one, whose
+/// strip or device it belongs to. `None` when it finds its own: a device, a PLC card or a channel
+/// (the card may be full), a connection point in a device box, and without a tag `given` what the
+/// search direction finds.
+pub fn next_tag(prj: &Project, page: usize, def: &SymbolDef, pos: P, first: &str, given: bool) -> Option<String> {
+    let own = match def.func {
+        Func::Main { .. } => true,
+        Func::Plc => def.plc_channel.is_some() || !def.plc_channels.is_empty(),
+        Func::Connection if !given => device_boxes::tag_at(prj, page, pos).is_some(),
+        _ => false,
+    };
+    let adopts = || !given && ops::adopted_tag(prj, page, def, pos).flatten().is_some();
+    (!first.is_empty() && !own && !adopts()).then(|| first.to_string())
 }
 
 /// Why the symbols `new` cannot be placed on page `page`: one of them would have its insertion point

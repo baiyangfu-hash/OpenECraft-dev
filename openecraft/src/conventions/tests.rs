@@ -611,7 +611,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("manufacturing", &["geom", "model", "panel", "parts", "production"]),
     // a pump put on a pipe is cut in at both ports (roadmap F05.2)
     ("flow", &["fluid", "geom", "model", "symbols", "symlib"]),
-    ("placing", &["geom", "model", "routing", "symbols"]),
+    ("placing", &["device_boxes", "geom", "model", "ops", "routing", "symbols"]),
     ("routing", &["cabledef", "conndef", "device_boxes", "flow", "frame", "geom", "model", "netlist", "ops", "settings", "symbols", "symlib"]),
     ("routing3d", &["engine", "fluid", "geom", "harness", "issue", "model", "netlist", "panel", "parallel", "parts", "plc_hw", "potentials", "production"]),
     ("field", &["geom", "issue", "model", "netlist", "panel", "parts", "production", "render", "routing3d", "shortest", "structure", "svg", "symbols"]),

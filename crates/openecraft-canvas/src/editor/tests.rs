@@ -4198,7 +4198,13 @@ fn a_click_asks_for_the_armed_function_in_another_representation() {
     let mut out = CanvasOutput::default();
     ed.place_at(&mut prj, 2, "sl_cb", &[p(60.0, 60.0)], &mut out);
     assert_eq!(out.place_function.map(|a| a.symbol).as_deref(), Some("cb3"), "an overview page draws the function's own symbol");
+    // On the point of another symbol it is refused like any other, and stays armed.
+    prj.pages[1].symbols.push(coil(200, p(60.0, 60.0), "-K1"));
     arm(&mut ed);
+    let mut out = CanvasOutput::default();
+    ed.place_at(&mut prj, 1, "sl_cb", &[p(60.0, 60.0)], &mut out);
+    assert!(out.place_function.is_none() && out.message.is_some_and(|m| m.contains("-K1")));
+    assert_eq!((ed.tool.clone(), ed.place_function), (Tool::Place("sl_cb"), Some(100)));
     let payload = PlacePayload { symbol: "coil", tag: String::new(), label: String::new(), pins: Vec::new() };
     let mut out = CanvasOutput::default();
     ed.drop_at(&mut prj, 1, &payload, None, p(120.0, 60.0), &mut out);
@@ -4581,6 +4587,74 @@ fn a_row_of_devices_numbers_on_and_contacts_stay_with_their_device() {
     ed.place_tag = Some("-K9".into());
     drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 160.0), p(116.0, 160.0));
     assert_eq!((tags(&prj, "coil")[3..].to_vec(), ed.place_tag.as_deref()), (vec!["-K9".to_string(), "-K5".to_string()], Some("-K9")));
+}
+
+/// A project opened anew: no device was placed that the contacts could go to.
+#[test]
+fn a_row_of_contacts_or_terminals_is_of_one_device_or_strip() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("no"));
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 60.0), p(132.0, 60.0));
+    let row: Vec<_> = prj.pages[0].symbols.iter().map(|s| (s.tag.as_str(), s.pins.join("/"))).collect();
+    assert_eq!(row, [("-K1", "13/14".to_string()), ("-K1", "23/24".to_string()), ("-K1", "33/34".to_string())]);
+    assert_eq!(ed.place_tag, None);
+    // The next row is of a device of its own, as two clicks are.
+    drag(&mut ed, &ctx, &mut prj, 0, p(200.0, 60.0), p(216.0, 60.0));
+    assert!(prj.pages[0].symbols[3..].iter().all(|s| s.tag == "-K2"));
+    // A strip given numbers on in itself, not in the one placed last.
+    ed.set_tool(Tool::Place("term"));
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 120.0), p(116.0, 120.0));
+    ed.place_tag = Some("-X9".into());
+    drag(&mut ed, &ctx, &mut prj, 0, p(200.0, 120.0), p(208.0, 120.0));
+    let strip: Vec<_> = placed(&prj, "term")[3..].iter().map(|s| (s.1.clone(), s.2.clone())).collect();
+    assert_eq!(strip, [("-X9".to_string(), "1".to_string()), ("-X9".to_string(), "2".to_string())]);
+    // With a search direction each contact takes the device above it, the last one that of the first.
+    prj.pages[0].values.insert(ops::PAGE_SEARCH_DIRECTION.into(), "Up".into());
+    prj.pages[0].symbols = vec![coil(900, p(100.0, 60.0), "-K7"), coil(901, p(116.0, 60.0), "-K8")];
+    prj.fix_next_id();
+    ed.place_tag = None;
+    ed.set_tool(Tool::Place("no"));
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 160.0), p(132.0, 160.0));
+    assert_eq!(placed(&prj, "no").into_iter().map(|s| s.1).collect::<Vec<_>>(), ["-K7", "-K8", "-K7"]);
+}
+
+#[test]
+fn a_row_of_plc_cards_or_channels_takes_new_cards() {
+    let mut prj = Project::default();
+    *prj.symbols = plc_symbols();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let (card, channel) = (prj.symbol("user:card").unwrap().key, prj.symbol("user:c0").unwrap().key);
+    ed.set_tool(Tool::Place(card));
+    ed.place_tag = Some("-K5".into());
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 60.0), p(116.0, 60.0));
+    let tags = |prj: &Project, from: usize| prj.pages[0].symbols[from..].iter().map(|s| s.tag.clone()).collect::<Vec<_>>();
+    let cards = tags(&prj, 0);
+    assert!(cards.len() == 2 && cards[0] == "-K5" && cards[1] != "-K5", "{cards:?}");
+    // Two channels on a card: the third goes to the next one.
+    ed.set_tool(Tool::Place(channel));
+    ed.place_tag = Some("-K20".into());
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 120.0), p(132.0, 120.0));
+    let row = tags(&prj, 2);
+    assert!(row.len() == 3 && row[..2] == ["-K20", "-K20"] && row[2] != "-K20", "{row:?}");
+    assert_eq!(prj.pages[0].symbols[2..].iter().map(|s| s.sym.as_str()).collect::<Vec<_>>(), ["user:c0", "user:c1", "user:c0"]);
+}
+
+/// A PLC card in one symbol, and one of two channels with a symbol each.
+fn plc_symbols() -> Vec<openecraft_core::symlib::UserSymbol> {
+    use openecraft_core::symbols::{PlcChannel, PlcChannelDef};
+    use openecraft_core::symlib::UserSymbol;
+    let symbol = |key: &str| UserSymbol { key: format!("user:{key}"), letter: "K".into(), func: Func::Plc, ..Default::default() };
+    let channel = |index: u16| UserSymbol {
+        plc_channel: Some(PlcChannel { family: "two".into(), input: true, index, designation: String::new(), address: String::new(), function_text: String::new(), analog: None, digital_terminal: None }),
+        ..symbol(&format!("c{index}"))
+    };
+    let card = UserSymbol { plc_channels: vec![PlcChannelDef { key: "c0".into(), input: Some(true), ..Default::default() }], ..symbol("card") };
+    vec![card, channel(0), channel(1)]
 }
 
 #[test]

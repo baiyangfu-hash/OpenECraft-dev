@@ -1375,9 +1375,10 @@ fn place_symbols(prj: &mut Project, a: &Args) -> Result<Value, String> {
     for inst in &row {
         let mut args = a.0.clone();
         args.extend([("symbol", json!(key)), ("x", json!(inst.pos.x)), ("y", json!(inst.pos.y))].map(|(k, v)| (k.to_string(), v)));
-        // Devices number on from the first; terminals and contacts stay on its strip or device.
         if let Some(first) = symbols.first().filter(|_| !a.flag("untagged")) {
-            args.insert("tag".into(), if matches!(def.func, Func::Main { .. }) { Value::Null } else { first["tag"].clone() });
+            let given = a.str("tag").is_some_and(|t| !t.trim().is_empty());
+            let tag = placing::next_tag(prj, page, &def, inst.pos, first["tag"].as_str().unwrap_or_default(), given);
+            args.insert("tag".into(), json!(tag));
         }
         symbols.push(place_symbol(prj, &Args(&args))?);
         if def.plc_channel.is_some() {

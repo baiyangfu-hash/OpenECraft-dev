@@ -3504,6 +3504,34 @@ fn place_symbol_places_a_row() {
     assert_eq!(s.project().unwrap().to_json(), before);
 }
 
+/// A card in one symbol is a device of its own, and a full card is followed by the next.
+#[test]
+fn place_symbol_gives_a_row_of_plc_symbols_new_cards() {
+    use openecraft_core::symbols::{PlcChannel, PlcChannelDef};
+    use openecraft_core::symlib::UserSymbol;
+    let symbol = |key: &str| UserSymbol { key: format!("user:{key}"), letter: "K".into(), func: Func::Plc, ..Default::default() };
+    let channel = |index: u16| UserSymbol {
+        plc_channel: Some(PlcChannel { family: "two".into(), input: true, index, designation: String::new(), address: String::new(), function_text: String::new(), analog: None, digital_terminal: None }),
+        ..symbol(&format!("c{index}"))
+    };
+    let card = UserSymbol { plc_channels: vec![PlcChannelDef { key: "c0".into(), input: Some(true), ..Default::default() }], ..symbol("card") };
+    let mut prj = Project::new_default();
+    *prj.symbols = vec![card, channel(0), channel(1)];
+    let mut s = crate::builtin::testing::with_project(prj);
+    let mut tags = |symbol: &str, y: i32, tag: Option<&str>| {
+        let row = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": 100, "y": y, "count": 3, "tag": tag })).unwrap();
+        row["symbols"].as_array().unwrap().iter().map(|s| s["tag"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    let cards = tags("user:card", 60, None);
+    assert_eq!(cards.iter().collect::<BTreeSet<_>>().len(), 3, "{cards:?}");
+    let row = tags("user:c0", 120, None);
+    assert!(row[0] == row[1] && row[1] != row[2], "{row:?}");
+    let given = tags("user:c0", 180, Some("-K20"));
+    assert!(given[..2] == ["-K20", "-K20"] && given[2] != "-K20", "{given:?}");
+    let row: Vec<_> = s.project().unwrap().pages[0].symbols[3..].iter().map(|s| s.sym.clone()).collect();
+    assert_eq!(row[..3], ["user:c0", "user:c1", "user:c0"]);
+}
+
 #[test]
 fn place_symbol_refuses_a_taken_point_and_follows_a_pipe() {
     let mut s = new_session();
