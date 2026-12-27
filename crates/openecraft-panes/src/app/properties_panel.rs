@@ -400,7 +400,6 @@ impl PropertiesState<'_> {
                 });
             });
             self.common_symbol_fields(ui, pi, out);
-            self.shared_properties(ui, pi, out);
             let page_id = PageRef::of(&self.session.prj, pi);
             let wires: Vec<u64> = self.session.prj.pages[pi].wires.iter().filter(|w| self.editor.selection.contains(&w.id)).map(|w| w.id).collect();
             if !wires.is_empty() {
@@ -480,6 +479,8 @@ impl PropertiesState<'_> {
                     }
                 });
             }
+            // Last: the table is long, and the buttons of the wires stay in sight.
+            self.shared_properties(ui, pi, out);
             return;
         }
         let id = sel[0];

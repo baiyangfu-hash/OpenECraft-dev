@@ -908,7 +908,7 @@ fn the_bill_of_materials_is_listed_in_groups_with_what_can_be_edited() {
     let all = run(&mut s, "list_bill_of_materials", json!({})).unwrap();
     let parts = all[0]["parts"].as_array().unwrap().clone();
     assert_eq!(all.as_array().unwrap().len(), 1);
-    let (line, used) = parts.iter().find_map(|l| Some((l, l["devices"].as_array()?.iter().find(|d| d["index"].is_u64() && d["quantity"] == d["count"])?))).unwrap();
+    let (line, used) = parts.iter().find_map(|l| Some((l, l["devices"].as_array()?.iter().find(|d| d["index"].is_u64() && d["quantity"].as_f64() == d["count"].as_f64())?))).unwrap();
     run(&mut s, "set_device_part_quantity", json!({ "tag": used["tag"], "index": used["index"], "count": used["count"].as_u64().unwrap() + 2 })).unwrap();
     let now = run(&mut s, "list_bill_of_materials", json!({ "part": line["part"], "group_by": "manufacturer" })).unwrap();
     let found = now.as_array().unwrap().iter().flat_map(|g| g["parts"].as_array().unwrap()).find(|l| l["part"] == line["part"]).unwrap();
