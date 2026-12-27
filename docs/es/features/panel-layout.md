@@ -267,8 +267,16 @@ los muestran.
   una con las puertas cerradas u omitidas (*Puertas cerradas*), el ancho y el alto
   totales acotados (*Dimensiones totales*) y, si se quiere, colocada en un punto de la
   página (*Colocado*). La primera vista puede seccionarse, explosionarse y llevar cotas
-  manuales. Comandos: `add_page --kind model_view`, `set_page --view --lineup --scale`,
-  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  manuales.
+  Una vista puede mostrar solo lo que está en una superficie de montaje, algunos tipos de
+  elemento o elementos sueltos con lo que está montado en ellos, con o sin la envolvente
+  alrededor. Una vista *congelada* conserva su imagen y ya no sigue el montaje, tampoco
+  cuando cambia un artículo; bajo el dibujo pone *congelado*, lo que muestra está bloqueado
+  hasta que se libera, y la comprobación avisa cuando el montaje ha cambiado desde
+  entonces. *Actualizar* toma la imagen actual.
+  Comandos: `add_page --kind model_view`, `set_page --view --lineup --scale`,
+  `set_model_view --view --dir --doors --overall_dimensions --at --remove --only_face
+  --only_kinds --only_items --with_enclosure --freeze`.
 - Salto entre un dispositivo en el esquema y su posición en el diseño del armario.
 
 ## Comprobaciones de colisión y de límites

@@ -242,12 +242,14 @@ pub fn page_aspects_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, structures: &ope
 
 /// The options of a model view page: scale, line-up, the views (direction, doors, overall
 /// dimensions, place), section, explosion and the hand dimensions of the first view.
-pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Page, layout: &openecraft_core::model::panel::Layout) {
+pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Page, prj: &Project) -> Option<PageStep> {
     use openecraft_core::model::{Axis3, HandDim, SectionPlane, ViewDir, ViewPlace};
     if !matches!(pg.kind, PageKind::Model(_)) {
-        return;
+        return None;
     }
-    let kind = pg.kind;
+    let (kind, layout) = (pg.kind, &prj.layout);
+    let enclosures = openecraft_core::modelview::enclosures(prj, pg);
+    let mut step = None;
     ui.horizontal(|ui| {
         ui.label(tr("Scale"));
         let shown = if pg.scale <= 1.0 { tr("Fit onto the page").to_string() } else { openecraft_core::graphics::scale_text(pg.scale) };
@@ -262,7 +264,10 @@ pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Pa
         }
     });
     let m = &mut pg.model;
-    ui.checkbox(&mut m.lineup, tr("Whole line-up")).on_hover_text(tr("The enclosures bayed with this one beside it, as they stand in the line-up"));
+    // What a frozen view shows cannot be changed until it is released.
+    let released = tr("A view is frozen: release it before you change what it shows");
+    let any_frozen = m.places().iter().any(|v| v.frozen.is_some());
+    ui.add_enabled(!any_frozen, egui::Checkbox::new(&mut m.lineup, tr("Whole line-up"))).on_disabled_hover_text(released).on_hover_text(tr("The enclosures bayed with this one beside it, as they stand in the line-up"));
     let axis = |ui: &mut egui::Ui, id: &str, a: &mut Axis3| {
         egui::ComboBox::from_id_salt(id).width(40.0).selected_text(a.key()).show_ui(ui, |ui| {
             for x in Axis3::ALL {
@@ -274,12 +279,23 @@ pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Pa
     for (i, v) in places.iter_mut().enumerate() {
         ui.horizontal_wrapped(|ui| {
             ui.label(tr_fmt!("View {}", i + 1));
-            egui::ComboBox::from_id_salt(("mvdir", i)).selected_text(tr(v.dir.title())).show_ui(ui, |ui| {
-                for d in ViewDir::ALL {
-                    ui.selectable_value(&mut v.dir, d, tr(d.title()));
-                }
+            let frozen = v.frozen.is_some();
+            ui.add_enabled_ui(!frozen, |ui| {
+                egui::ComboBox::from_id_salt(("mvdir", i)).selected_text(tr(v.dir.title())).show_ui(ui, |ui| {
+                    for d in ViewDir::ALL {
+                        ui.selectable_value(&mut v.dir, d, tr(d.title()));
+                    }
+                });
+                ui.checkbox(&mut v.doors, tr("Doors closed")).on_hover_text(tr("The doors shown closed (otherwise they are left out and the inside shows)"));
+                ui.menu_button(content_title(&v.content), |ui| view_content(ui, &mut v.content, &enclosures)).response.on_hover_text(tr("What the view shows: everything, one mounting surface, some kinds of item or single items"));
             });
-            ui.checkbox(&mut v.doors, tr("Doors closed")).on_hover_text(tr("The doors shown closed (otherwise they are left out and the inside shows)"));
+            let mut on = frozen;
+            if ui.checkbox(&mut on, tr("Frozen")).on_hover_text(tr("Keeps the picture of the view as it is now; it no longer follows the layout")).changed() {
+                step = Some(PageStep::Freeze { view: i, on });
+            }
+            if frozen && ui.small_button(tr("Refresh")).on_hover_text(tr("Takes the picture of the layout as it is now")).clicked() {
+                step = Some(PageStep::Freeze { view: i, on: true });
+            }
             ui.add_enabled(v.dir != ViewDir::Iso, egui::Checkbox::new(&mut v.overall, tr("Overall dimensions"))).on_hover_text(tr("The overall width and height dimensioned (the depth in a top view; not in an isometric view)"));
             let mut placed = v.at.is_some();
             if ui.checkbox(&mut placed, tr("Placed")).on_hover_text(tr("The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views")).changed() {
@@ -307,7 +323,8 @@ pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Pa
     if !m.views.is_empty() {
         ui.weak(tr("Section, exploded view and dimensions below belong to view 1."));
     }
-    ui.horizontal(|ui| {
+    let cut = m.frozen.is_none();
+    ui.add_enabled_ui(cut, |ui| ui.horizontal(|ui| {
         let mut on = m.section.is_some();
         if ui.checkbox(&mut on, tr("Section")).on_hover_text(tr("Cuts the model open at a plane: what lies beyond it is left out")).changed() {
             let enc = layout.enclosures.iter().find(|e| matches!(kind, PageKind::Model(id) if id == e.id));
@@ -318,12 +335,12 @@ pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Pa
             ui.add(egui::DragValue::new(&mut s.at).speed(1.0).suffix(" mm"));
             ui.checkbox(&mut s.flip, tr("Other side"));
         }
-    });
-    ui.horizontal(|ui| {
+    }));
+    ui.add_enabled_ui(cut, |ui| ui.horizontal(|ui| {
         ui.label(tr("Exploded view"));
         ui.add(egui::DragValue::new(&mut m.explode).range(0.0..=10.0).clamp_existing_to_range(false).speed(0.01)).on_hover_text(tr("How far the parts move apart (0: not exploded)"));
         axis(ui, "mvexp", &mut m.explode_axis);
-    });
+    }));
     let mut remove = None;
     for (i, dim) in m.dimensions.iter_mut().enumerate() {
         ui.horizontal_wrapped(|ui| {
@@ -341,6 +358,57 @@ pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Pa
     }
     if ui.button(tr("Add dimension")).on_hover_text(tr("A dimension between two points of the model (x, y, z in mm each)")).clicked() {
         m.dimensions.push(HandDim { a: [0.0; 3], b: [100.0, 0.0, 0.0] });
+    }
+    step
+}
+
+/// What a view shows, in short.
+fn content_title(c: &ViewContent) -> String {
+    let mut parts: Vec<String> = c.face.iter().map(|f| f.title().to_string()).chain(c.kinds.iter().map(|k| k.title().to_string())).collect();
+    if !c.items.is_empty() {
+        parts.push(tr_fmt!("{} items", c.items.len()));
+    }
+    if parts.is_empty() { tr("Shows everything").into() } else { parts.join(", ") }
+}
+
+/// The menu of what a view shows of `enclosures`.
+fn view_content(ui: &mut egui::Ui, c: &mut ViewContent, enclosures: &[&openecraft_core::panel::Enclosure]) {
+    use openecraft_core::panel::{EnclosureExt, ItemKind};
+    let tick = |ui: &mut egui::Ui, on: bool, title: String| ui.add(egui::Checkbox::new(&mut { on }, title)).clicked();
+    if ui.button(tr("Everything")).clicked() {
+        *c = ViewContent::default();
+    }
+    if let Some(e) = enclosures.first() {
+        egui::ComboBox::from_id_salt("mvface").selected_text(c.face.map_or_else(|| tr("Every mounting surface").to_string(), |f| e.face_title(f))).show_ui(ui, |ui| {
+            ui.selectable_value(&mut c.face, None, tr("Every mounting surface"));
+            for f in e.faces() {
+                ui.selectable_value(&mut c.face, Some(f), e.face_title(f));
+            }
+        });
+    }
+    for k in [ItemKind::Device, ItemKind::Rail, ItemKind::Duct, ItemKind::Busbar, ItemKind::Accessory, ItemKind::MountingPlate] {
+        if tick(ui, c.kinds.contains(&k), k.title().to_string()) {
+            toggle(&mut c.kinds, k);
+        }
+    }
+    ui.menu_button(tr("Single items"), |ui| {
+        ui.weak(tr("With what is mounted on them"));
+        egui::ScrollArea::vertical().max_height(400.0).show(ui, |ui| {
+            for it in enclosures.iter().flat_map(|e| &e.items).filter(|i| i.kind != ItemKind::Cutout) {
+                if tick(ui, c.items.contains(&it.id), openecraft_core::mounting::item_title(it)) {
+                    toggle(&mut c.items, it.id);
+                }
+            }
+        });
+    });
+    ui.add_enabled(!c.is_all(), egui::Checkbox::new(&mut c.enclosure, tr("With the enclosure")));
+}
+
+/// Takes `x` out of the list or puts it at the end.
+fn toggle<T: PartialEq>(list: &mut Vec<T>, x: T) {
+    match list.iter().position(|y| *y == x) {
+        Some(i) => _ = list.remove(i),
+        None => list.push(x),
     }
 }
 
@@ -693,6 +761,8 @@ pub enum PageStep {
     Generated(bool),
     /// The labels of a mounting layout page: the scheme it takes, or a change of the schemes of the project.
     Labels(super::label_schemes_ui::LabelStep),
+    /// View `view` of a model view page (0: the first one) keeps its picture as the layout is now, or follows it again.
+    Freeze { view: usize, on: bool },
     /// The structure of the page; with true the devices of the page move into it.
     Structure(Dt, bool),
     /// The code of a page aspect (checked first; empty: none).
@@ -722,6 +792,13 @@ pub fn page_step(session: &mut Session, page: PageAt, step: PageStep) -> Result<
         PageStep::Grid(grid) => set(session, "set_page_grid", &|pg| pg.grid = grid),
         PageStep::Generated(on) => set(session, "set_page_generated", &|pg| pg.generated = on),
         PageStep::Labels(step) => super::label_schemes_ui::run(session, page, step),
+        PageStep::Freeze { view, on } => edit_copy(session, "set_model_view", |prj| {
+            let pi = page.find(prj)?;
+            let mut v = prj.pages[pi].model.places().into_iter().nth(view).ok_or_else(|| tr("Name the view to change (view)").to_string())?;
+            v.frozen = if on { Some(openecraft_core::modelview::freeze(prj, &prj.pages[pi], view)?) } else { None };
+            prj.pages[pi].model.set_place(view, v);
+            Ok(())
+        }),
         PageStep::Structure(dt, move_devices) => edit_copy(session, "set_page_structure", |prj| {
             let pi = page.find(prj)?;
             ops::set_page_structure(prj, pi, &dt, move_devices);
@@ -1114,7 +1191,7 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
                     if let PageKind::InstallationPlan(level) = pg.kind {
                         plan_page_options(ui, pg, &prj.layout, level);
                     }
-                    model_page_options(ui, pg, &prj.layout);
+                    steps.extend(model_page_options(ui, pg, prj));
                     let report_before = pg.report.clone();
                     if let Some(action) = report_info.as_ref().and_then(|info| report_page_ui::report_page_options(ui, pg, info)) {
                         // The report part goes with the action into one step, not into the edit that stays open.

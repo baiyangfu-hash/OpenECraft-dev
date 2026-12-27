@@ -270,8 +270,16 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   chacune avec les portes fermées ou omises (*Portes fermées*), la largeur et la hauteur
   hors tout cotées (*Cotes hors tout*) et, si on le souhaite, placée en un point de la
   page (*Placé*). La première vue peut être coupée, éclatée et porter des cotes
-  manuelles. Commandes : `add_page --kind model_view`, `set_page --view --lineup --scale`,
-  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  manuelles.
+  Une vue peut ne montrer que ce qui est sur une surface de montage, certains types
+  d'élément ou des éléments seuls avec ce qui est monté dessus, avec ou sans l'armoire
+  autour. Une vue *figée* garde son image et ne suit plus l'implantation, même quand un
+  article change ; *figé* est écrit sous le dessin, ce qu'elle montre est verrouillé
+  jusqu'à ce qu'elle soit libérée, et le contrôle signale quand l'implantation a changé
+  depuis. *Actualiser* prend l'image actuelle.
+  Commandes : `add_page --kind model_view`, `set_page --view --lineup --scale`,
+  `set_model_view --view --dir --doors --overall_dimensions --at --remove --only_face
+  --only_kinds --only_items --with_enclosure --freeze`.
 - Saut entre un appareil du schéma et son emplacement dans l'implantation d'armoire.
 
 ## Contrôles de collision et de limites

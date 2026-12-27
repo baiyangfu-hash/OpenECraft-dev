@@ -1053,6 +1053,7 @@ Every command of the editor and of the plugins by name	Düzenleyicinin ve eklent
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Her bağlantı tüm telleri için tek bir numara alır; bir klemensin iki tarafı ayrı bağlantılardır.
 Every item of the scope that meets the conditions must meet the requirement.	Kapsamdaki koşulları karşılayan her öğe gereksinimi karşılamalıdır.
 Every library item that can be judged is used.	Değerlendirilebilen her kitaplık öğesi kullanılıyor.
+Every mounting surface	Tüm montaj yüzeyleri
 Every new value of the column stands in a heading above its rows, the first column outermost; the rows are sorted by them	Sütunun her yeni değeri satırlarının üstünde bir başlıkta durur, ilk sütun en dıştadır; satırlar bunlara göre sıralanır
 Every project without a value of its own takes this one	Kendi değeri olmayan her proje bunu alır
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Her başlangıç projesiz başlar: son projeler, tanıtım ve örnek projeler ve eğitim
@@ -2854,6 +2855,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Projenin ikinci bir sayfasını başka bir monitöre taşınabilen ayrı bir pencerede gösterir
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Projenin ikinci bir sayfasını sayfanın sağında kendi yakınlaştırmasıyla gösterir; şerit en son tıklanan sayfada çalışır
 Shows all rooms of the level in the lighting view	Seviyenin tüm odalarını aydınlatma görünümünde gösterir
+Shows everything	Her şeyi gösterir
 Shows it in the other view: the panel layout or the schematic	Onu diğer görünümde gösterir: pano yerleşimi veya şema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Pano yerleşiminin 3B görünümünü başka bir monitöre taşınıp büyütülebilen ayrı bir pencerede gösterir
 Shows the differences of your version to the open project; selected ones can be taken over	Sürümünüzün açık projeden farklarını gösterir; seçilenler alınabilir
@@ -2895,6 +2897,7 @@ Simulate the circuits of the project: operate the buttons and switches on the pa
 Simulation control	Simülasyon kumandası
 Simulation speed	Simülasyon hızı
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simülasyon: kumanda etmek için bir butona veya şaltere tıklayın; Shift ile buton basılı kalır
+Single items	Tek öğeler
 Single step	Tek adım
 Single-line	Tek hatlı
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Şemada henüz tek hatlı sembolü olmayan güç cihazları için yeni bir genel bakış sayfasında tek hatlı semboller
@@ -3614,6 +3617,7 @@ With daylight	Gün ışığıyla
 With everything below it	Altındaki her şeyle birlikte
 With its middle where the roof was clicked in the 3D view	Ortası 3B görünümde çatıya tıklanan yerde
 With the current pages; the approvals so far become void	Geçerli sayfalarla; şimdiye kadarki onaylar geçersiz olur
+With the enclosure	Pano ile
 With values only	Yalnızca değerli olanlar
 Withdraw	Geri çek
 Without a reference point the plant is measured from its origin, north towards the rear.	Referans noktası yoksa tesis orijininden ölçülür, kuzey arkaya doğrudur.
@@ -3916,6 +3920,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not made for wall mounting: place it on a mounting rail	{} duvara montaj için uygun değil: bir montaj rayına yerleştirin
 {} is set off by hand; the next click lets it go	{} elle kapatıldı; sonraki tıklama onu serbest bırakır
 {} is set on by hand; the next click lets it go	{} elle açıldı; sonraki tıklama onu serbest bırakır
+{} items	{} öğe
 {} items copied	{} öğe kopyalandı
 {} items deleted	{} öğe silindi
 {} items selected	{} öğe seçildi

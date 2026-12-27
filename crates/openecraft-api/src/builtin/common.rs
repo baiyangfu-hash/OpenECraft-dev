@@ -264,9 +264,27 @@ pub fn page_json(prj: &Project, pg: &Page) -> Value {
     v
 }
 
+/// The kinds of item a model view can be narrowed to, with their keys.
+pub const VIEW_KINDS: [(&str, openecraft_core::panel::ItemKind); 6] = {
+    use openecraft_core::panel::ItemKind::*;
+    [("device", Device), ("rail", Rail), ("duct", Duct), ("busbar", Busbar), ("accessory", Accessory), ("mounting_plate", MountingPlate)]
+};
+
 /// The views of a model view page, the first one first.
 pub fn model_views_json(m: &openecraft_core::model::ModelView) -> Value {
-    m.places().iter().map(|v| json!({ "dir": v.dir.key(), "doors": v.doors, "overall_dimensions": v.overall, "at": v.at })).collect()
+    let view = |v: &openecraft_core::model::ViewPlace| {
+        let mut out = json!({ "dir": v.dir.key(), "doors": v.doors, "overall_dimensions": v.overall, "at": v.at });
+        let c = &v.content;
+        if !c.is_all() {
+            let kinds: Vec<&str> = VIEW_KINDS.iter().filter(|(_, k)| c.kinds.contains(k)).map(|(key, _)| *key).collect();
+            out["content"] = json!({ "face": c.face.map(|f| f.key()), "kinds": kinds, "items": c.items, "enclosure": c.enclosure });
+        }
+        if v.frozen.is_some() {
+            out["frozen"] = true.into();
+        }
+        out
+    };
+    m.places().iter().map(view).collect()
 }
 
 /// No upper bound for [`num_in`].

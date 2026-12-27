@@ -182,7 +182,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "set_model_view",
-        help: tr_const!("Changes, adds or removes a view of a model view page: direction, doors, overall dimensions and place on the page (all views at the scale of the page, set_page --scale)"),
+        help: tr_const!("Changes, adds or removes a view of a model view page: direction, doors, overall dimensions, what it shows, whether it is frozen and place on the page (all views at the scale of the page, set_page --scale)"),
         params: &[
             PAGE,
             optional("view", Kind::Int, tr_const!("Number of the view: 1 is the first one, with the section, the explosion and the hand dimensions; none: a new view")),
@@ -190,6 +190,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("doors", Kind::Bool, tr_const!("The doors shown closed (otherwise they are left out and the inside shows)")),
             optional("overall_dimensions", Kind::Bool, tr_const!("The overall width and height dimensioned (the depth in a top view; not in an isometric view)")),
             optional("at", Kind::Str, tr_const!("The middle of the view on the page in mm from the top left corner of the drawing area: x,y; auto: beside the other views")),
+            optional("only_face", Kind::Str, tr_const!("Shows only what is on this mounting surface (list_enclosures); all: every surface")),
+            optional("only_kinds", Kind::Str, tr_const!("Shows only items of these kinds, comma separated: device, rail, duct, busbar, accessory, mounting_plate; all: every kind")),
+            optional("only_items", Kind::Ids, tr_const!("Shows only these items with what is mounted on them; an empty list: every item")),
+            optional("with_enclosure", Kind::Bool, tr_const!("Shows the enclosure itself too where the view shows only some items")),
+            optional("freeze", Kind::Bool, tr_const!("true: keeps the picture of the view as the layout is now, a view already frozen takes the present one; false: the view follows the layout again. What a frozen view shows cannot be changed")),
             optional("remove", Kind::Bool, tr_const!("Removes the view (not the first one)")),
         ],
         run: set_model_view,
@@ -566,6 +571,7 @@ fn model_of(prj: &Project, i: usize, a: &Args) -> Result<Option<ModelView>, Stri
             m.dimensions.push(HandDim { a: [v[0], v[1], v[2]], b: [v[3], v[4], v[5]] });
         }
     }
+    openecraft_core::modelview::check_frozen(&prj.pages[i].model, &m)?;
     Ok(Some(m))
 }
 
@@ -592,7 +598,7 @@ fn set_model_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
     } else {
         let mut v = match m.places().get(n - 1) {
-            Some(v) => *v,
+            Some(v) => v.clone(),
             None => ViewPlace { dir: view_dir(a.str("dir").ok_or_else(|| tr("A new view needs its direction (dir)").to_string())?)?, ..ViewPlace::default() },
         };
         if let Some(t) = a.str("dir") {
@@ -616,15 +622,56 @@ fn set_model_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 }
             };
         }
+        view_content(ctx.project(), i, a, &mut v.content)?;
+        let freeze = a.value("freeze").and_then(Value::as_bool);
+        if freeze.is_some() {
+            v.frozen = None;
+        }
         if n > count {
             m.views.push(v);
         } else {
             m.set_place(n - 1, v);
         }
+        if freeze == Some(true) {
+            let mut page = ctx.project().pages[i].clone();
+            page.model = m.clone();
+            let mut v = m.places().swap_remove(n - 1);
+            v.frozen = Some(openecraft_core::modelview::freeze(ctx.project(), &page, n - 1)?);
+            m.set_place(n - 1, v);
+        }
     }
+    openecraft_core::modelview::check_frozen(&ctx.project().pages[i].model, &m)?;
     let views = model_views_json(&m);
     ctx.set(id, PropRef::PageModel, Prop::Model(Box::new(m)))?;
     Ok(json!({ "page": ctx.project().pages[i].name, "views": views }))
+}
+
+/// What a view shows, as far as the arguments say it.
+fn view_content(prj: &Project, page: usize, a: &Args, c: &mut openecraft_core::model::ViewContent) -> Result<(), String> {
+    use openecraft_core::panel::Face;
+    let all = |t: &str| matches!(t.trim().to_ascii_lowercase().as_str(), "" | "all");
+    if let Some(t) = a.str("only_face") {
+        c.face = match all(t) {
+            true => None,
+            false => Some(Face::from_key(&t.trim().to_ascii_lowercase()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face: {}", t)))?),
+        };
+    }
+    if let Some(t) = a.str("only_kinds") {
+        let kind = |k: &str| super::common::VIEW_KINDS.iter().find(|(key, _)| key.eq_ignore_ascii_case(k.trim())).map(|(_, kind)| *kind).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind of item: {}", k.trim())));
+        c.kinds = if all(t) { Vec::new() } else { t.split(',').map(kind).collect::<Result<_, _>>()? };
+    }
+    if a.value("only_items").is_some_and(|v| !v.is_null()) {
+        let ids = a.ids("only_items");
+        let shown = openecraft_core::modelview::enclosures(prj, &prj.pages[page]);
+        if let Some(id) = ids.iter().find(|id| !shown.iter().any(|e| e.items.iter().any(|x| x.id == **id))) {
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item with id {} in the enclosure", id)));
+        }
+        c.items = ids;
+    }
+    if let Some(on) = a.value("with_enclosure").and_then(Value::as_bool) {
+        c.enclosure = on;
+    }
+    Ok(())
 }
 
 fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

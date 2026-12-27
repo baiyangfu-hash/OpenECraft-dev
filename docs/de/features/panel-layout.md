@@ -273,9 +273,16 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   jede mit geschlossenen oder weggelassenen Türen (*Türen geschlossen*), bemaßter
   Gesamtbreite und -höhe (*Gesamtmaße*) und, falls gewünscht, an einen Punkt der Seite
   gesetzt (*Platziert*). Die erste Ansicht kann geschnitten, explodiert und mit
-  Handbemaßungen versehen werden. Befehle: `add_page --kind model_view`,
-  `set_page --view --lineup --scale`,
-  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  Handbemaßungen versehen werden.
+  Eine Ansicht kann nur zeigen, was auf einer Montagefläche sitzt, einige Arten von
+  Elementen oder einzelne Elemente mit dem, was auf ihnen montiert ist, mit oder ohne das
+  Gehäuse darum. Eine *eingefrorene* Ansicht behält ihr Bild und folgt dem Aufbau nicht
+  mehr, auch wenn sich ein Artikel ändert; unter der Zeichnung steht *eingefroren*, was sie
+  zeigt, ist gesperrt, bis sie gelöst wird, und die Prüfung meldet, wenn sich der Aufbau
+  seitdem geändert hat. *Aktualisieren* nimmt das heutige Bild.
+  Befehle: `add_page --kind model_view`, `set_page --view --lineup --scale`,
+  `set_model_view --view --dir --doors --overall_dimensions --at --remove --only_face
+  --only_kinds --only_items --with_enclosure --freeze`.
 - Sprung zwischen einem Betriebsmittel im Schaltplan und seinem Platz im
   Schaltschrankaufbau.
 
