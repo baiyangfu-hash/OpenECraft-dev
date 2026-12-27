@@ -209,6 +209,7 @@ fn a_size_changed_in_the_panel_stays_when_the_arrangement_is_placed_again() {
     let mut kit = PropertiesKit::new(prj, pi);
     let ctx = egui::Context::default();
     let mut draw = |ui: &mut egui::Ui| kit.state().placement_properties(ui, pi, si);
+    // The unit is a text of its own.
     click(&ctx, "3.3", egui::Modifiers::NONE, &mut draw);
     frame(&ctx, Vec::new(), &mut draw);
     frame(&ctx, vec![egui::Event::Text("4.4".into())], &mut draw);
