@@ -157,11 +157,11 @@ fn kept_tags_go_to_a_device_of_their_own_where_the_project_has_none() {
 fn a_device_pasted_to_number_later_gets_its_tag_from_a_run_that_leaves_the_others() {
     use crate::numbering::{open_tags, plan_devices, renumber_devices, DeviceNumbering};
     let mut prj = crate::sample::demo_project();
-    // A gap in the numbers that the run is to leave: the tags there stay.
-    let page = prj.pages.iter().position(|pg| pg.symbols.iter().filter(|s| s.tag == "-K1").count() > 1 || pg.symbols.iter().any(|s| s.tag == "-K1")).unwrap();
+    let page = prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.tag == "-K1")).unwrap();
     let sel: BTreeSet<u64> = prj.pages[page].symbols.iter().filter(|s| s.tag == "-K1").map(|s| s.id).collect();
     let (tags, counters) = (prj.all_tags(), prj.numbering.clone());
-    let to = prj.pages.len() - 1;
+    // A run numbers what is drawn on schematic pages.
+    let to = prj.pages.iter().rposition(|pg| pg.kind == crate::model::PageKind::Schematic).unwrap();
     let first = copy_to(&mut prj, page, &sel, to, 2, p(5.0, 0.0), ops::PasteTags::Later);
     let of = |prj: &Project, ids: &BTreeSet<u64>| prj.pages[to].symbols.iter().filter(|s| ids.contains(&s.id)).map(|s| crate::structure::Dt::parse(&s.tag).name).collect::<BTreeSet<String>>();
     assert_eq!(of(&prj, &first), BTreeSet::from(["-K1?".to_string(), "-K2?".to_string()]), "the functions of a copy are one device");
