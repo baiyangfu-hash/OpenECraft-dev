@@ -525,6 +525,20 @@ fn a_pair_by_a_hole_ends_when_the_device_snaps_onto_a_rail_or_loses_its_support(
 }
 
 #[test]
+fn a_device_once_on_a_plate_is_on_the_face_when_it_leaves_a_rail() {
+    let mut e = surfaces();
+    mount(&mut e, &[], 3, Some(1), "middle", "middle", None).unwrap();
+    let mut item = e.item(3).unwrap().clone();
+    assert!(item.mounting_explicit);
+    (item.x, item.y) = (500.0, 670.0);
+    crate::panel::snap_to_rail(&e, &mut item);
+    assert_eq!((item.mounted_on, item.z), (2, 5.5));
+    (item.x, item.y) = (500.0, 300.0);
+    crate::panel::snap_to_rail(&e, &mut item);
+    assert_eq!((item.mounted_on, item.z, item.mounting_explicit), (0, 0.0, false));
+}
+
+#[test]
 fn an_item_moved_off_the_surface_it_was_mounted_on_is_on_the_face_or_a_rail_again() {
     let start = || {
         let mut e = plate();
