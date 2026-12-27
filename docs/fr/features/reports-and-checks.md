@@ -176,10 +176,7 @@ nouveau ses blocs et pour les supprimer.
 
 **Pages d'un bloc de rapports** : un bloc et ses pages sont liés par un identifiant caché ; un
 bloc peut donc être renommé, et un autre prendre son ancien nom, sans qu'une page change de bloc.
-*Une page aussi sans lignes* (`set_report_block empty_page=`) décide si un résultat vide laisse
-une page ou aucune : un bloc avec une page par groupe n'en a pas, sauf si c'est choisi, un autre
-en a une, sauf si c'est désactivé. Cette page garde son identité, son nom et sa place quand le
-premier groupe arrive et quand le dernier disparaît ; seule sa description est écrite à nouveau. Les pages figées restent dans tous les cas, et un projet garde
+Les pages figées restent même sans lignes, et un projet garde
 sa dernière page. *Lignes minimales d'un groupe* (`group_rows=`) sert à plusieurs groupes sur une
 page : un groupe qui commencerait au bas d'une page avec moins de lignes commence sur la
 suivante ; un groupe plus long qu'une page continue sur les pages qui suivent.
@@ -195,6 +192,11 @@ sauts de page sont les anciens. *Figé* (`set_report_block name= frozen=true`) g
 d'un bloc telles qu'elles sont maintenant : elles ne changent plus avec le projet et aucune
 commande ne les génère à nouveau, jusqu'à ce que le bloc soit libéré. Un bloc qui suit le
 projet n'est périmé que si ses pages ne peuvent pas suivre.
+`generate_report_blocks out_of_date=true` ne génère que les blocs périmés et nomme ceux qu'il
+laisse parce qu'une de leurs pages est verrouillée ou protégée ; en dernière étape d'un lot, il met
+les rapports à jour dans l'étape d'annulation du lot. *Détacher les pages*
+(`detach_report_pages name=`) fait des pages d'un bloc figé des pages indépendantes qui gardent
+leur contenu : le bloc n'en a plus jusqu'à ce qu'il soit libéré et généré.
 Le réglage *Générer à nouveau les blocs de rapports périmés après un lot*
 (`project.regenerate_report_blocks`, désactivé par défaut) le fait à la fin de chaque lot de
 commandes : `batch`, `run_code`, un script enregistré et chaque projet de `run_script`, dans
@@ -204,11 +206,11 @@ verrouillée ou protégée reste périmé et est nommé, une fois par raison.
 Quand un plugin répond au lot par une modification à lui, les blocs sont générés après elle,
 dans l'étape d'annulation de sa dernière réponse. Dans l'éditeur, les pages viennent dès que
 l'analyse est prête ; après une modification ou une annulation avant cela, les blocs restent périmés.
-`generate_report_blocks out_of_date=true` ne génère que les blocs périmés et nomme ceux qu'il
-laisse parce qu'une de leurs pages est verrouillée ou protégée ; en dernière étape d'un lot, il met
-les rapports à jour dans l'étape d'annulation du lot. *Détacher les pages*
-(`detach_report_pages name=`) fait des pages d'un bloc figé des pages indépendantes qui gardent
-leur contenu : le bloc n'en a plus jusqu'à ce qu'il soit libéré et généré.
+Avec des pages pour chaque groupe, un
+rapport sans lignes n'a pas de page, sauf si le bloc en garde une (*Une page sans lignes tant
+qu'aucun groupe n'en a*, `set_report_block name= empty_page=true`) : cette page garde son identité,
+son nom et sa place quand le premier groupe arrive et quand le dernier disparaît ; seule sa
+description est écrite à nouveau chaque fois.
 
 ## Formulaires
 

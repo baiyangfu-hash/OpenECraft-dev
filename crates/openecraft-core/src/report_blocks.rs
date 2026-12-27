@@ -839,16 +839,13 @@ pub fn block_pages_of(prj: &Project, table: Option<&Table>, block: &ReportBlock)
     };
     if !block.per_group {
         let rows: Vec<usize> = (0..table.rows.len()).filter(|&i| matches(&block.groups, of_row(i))).collect();
-        if rows.is_empty() && !block.keeps_empty_page() {
-            return Vec::new();
-        }
         return starts(rows, block.group_rows).into_iter().map(|f| (None, f)).collect();
     }
     let mut out = Vec::new();
     for g in groups(&table, gc).into_iter().filter(|g| matches(&block.groups, g)) {
         out.extend(starts((0..table.rows.len()).filter(|&i| of_row(i) == g).collect(), 0).into_iter().map(|f| (Some(g.clone()), f)));
     }
-    if out.is_empty() && block.keeps_empty_page() {
+    if out.is_empty() && block.empty_page {
         out.push((None, 0));
     }
     out

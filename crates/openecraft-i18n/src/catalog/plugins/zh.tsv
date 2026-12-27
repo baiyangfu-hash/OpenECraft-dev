@@ -1786,3 +1786,4 @@ z of the foot of the rod in the floor plan of the building, mm	接闪杆底部�
 {}: part {} is discontinued, successor {}	{}：部件 {} 已停产，后续产品 {}
 {}: the program to run is missing	{}：缺少要运行的程序
 {}: {} is too large	{}：{} 过大
+With pages for every group: one page without rows while no group has any (default false)	每个组使用新页时：所有组都没有行时保留一个空页（默认 false）

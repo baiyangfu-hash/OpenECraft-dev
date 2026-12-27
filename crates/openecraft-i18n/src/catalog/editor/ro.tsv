@@ -4049,3 +4049,5 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Listă de tuburi / conducte
 🔎 Data portal	🔎 Portal de date
 🗄 Parts database	🗄 Bază de date de articole
+A page without rows while no group has any	O pagină fără rânduri cât timp nicio grupă nu are
+Without it, a report with no rows has no page. A block without groups always has one.	Fără ea, un raport fără rânduri nu are pagină. Un bloc fără grupe are întotdeauna una.

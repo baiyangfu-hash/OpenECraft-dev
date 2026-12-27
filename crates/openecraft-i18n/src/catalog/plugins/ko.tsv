@@ -1786,3 +1786,4 @@ z of the foot of the rod in the floor plan of the building, mm	건물 평면도�
 {}: part {} is discontinued, successor {}	{}: 부품 {}이(가) 단종되었습니다. 후속 제품 {}
 {}: the program to run is missing	{}: 실행할 프로그램이 없습니다
 {}: {} is too large	{}: {}이(가) 너무 큽니다
+With pages for every group: one page without rows while no group has any (default false)	그룹마다 새 페이지일 때: 어느 그룹에도 행이 없는 동안 행 없는 페이지 하나(기본값 false)

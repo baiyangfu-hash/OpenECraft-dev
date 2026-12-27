@@ -1808,3 +1808,4 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {}: part {} is discontinued, successor {}	{}: výroba artiklu {} je ukončena, nástupce {}
 {}: the program to run is missing	{}: chybí program ke spuštění
 {}: {} is too large	{}: {} je příliš velké
+With pages for every group: one page without rows while no group has any (default false)	Se stránkami pro každou skupinu: jedna stránka bez řádků, dokud žádná skupina žádné nemá (výchozí false)
