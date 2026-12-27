@@ -1525,7 +1525,7 @@ fn macros_are_made_and_inserted_with_variants_pages_and_macro_boxes() {
 
 #[test]
 fn insert_macro_gives_new_tags_or_keeps_them_and_joins_the_devices() {
-    let mut s = Session::new(demo_project());
+    let mut s = demo_session();
     let page = s.project().unwrap().pages[1].clone();
     let motor = page.symbols.iter().find(|x| x.tag == "-M1").unwrap().clone();
     let window = run(&mut s, "make_macro", json!({"page": page.name, "ids": [motor.id], "name": "Motor"})).unwrap()["macro"].to_string();
