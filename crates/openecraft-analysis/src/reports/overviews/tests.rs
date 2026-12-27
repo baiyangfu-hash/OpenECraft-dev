@@ -15,7 +15,7 @@ fn the_parts_list_has_the_lines_the_bill_of_materials_sums() {
     let mut most = 0;
     for prj in EXAMPLES.iter().map(|e| (e.build)()).chain([demo_project()]) {
         let an = Analysis::build(&prj);
-        let t = table(&prj, &an, ReportKind::PartsList);
+        let t = table(&prj, &an, ReportKind::DevicePartsList);
         let mut sums: BTreeMap<String, f32> = BTreeMap::new();
         for u in used_parts(&prj, &an.index, &an.wiring, &an.connections).into_iter().filter(|u| u.within.is_empty()) {
             *sums.entry(u.part).or_default() += u.quantity;
@@ -36,7 +36,7 @@ fn the_parts_list_shows_the_components_of_an_assembly_below_it() {
     prj.parts.push(Part { number: "SET".into(), supplier: "Shop".into(), components: vec![Component { number: "SCREW".into(), quantity: 4.0, ..Default::default() }], ..Default::default() });
     let tag = prj.devices.keys().next().unwrap().clone();
     prj.devices.get_mut(&tag).unwrap().parts = vec![PartRef { number: "SET".into(), count: 2, ..Default::default() }];
-    let t = report(&prj, ReportKind::PartsList);
+    let t = report(&prj, ReportKind::DevicePartsList);
     assert_eq!(t.header_texts(), ["Device tag", "Qty", "Unit", "Part number", "Type number", "Manufacturer", "Order number", "Supplier", "Description", "Assembly"]);
     let i = t.rows.iter().position(|r| r[3] == "SET").unwrap();
     assert_eq!((cell(&t, i, "Device tag"), cell(&t, i, "Qty"), cell(&t, i, "Supplier"), cell(&t, i, "Assembly")), (tag.as_str(), "2", "Shop", ""));
@@ -52,7 +52,7 @@ fn companies_come_by_role_and_parts_without_one_last() {
     prj.parts = vec![part("A", "Acme", "Shop"), part("B", "Acme", ""), part("C", "", "Shop"), part("D", "Unused", "Unused")];
     let tag = Analysis::build(&prj).index.sorted_tags()[0].clone();
     prj.devices.entry(tag).or_default().parts = ["A", "B", "C"].map(|n| PartRef { number: n.into(), count: 1, ..Default::default() }).to_vec();
-    let t = report(&prj, ReportKind::Companies);
+    let t = report(&prj, ReportKind::PartCompanies);
     assert_eq!(t.header_texts(), ["Role", "Company", "Parts", "Part numbers"]);
     // Without the marker material, which every project has.
     let rows: Vec<_> = t.rows.iter().filter(|r| !r[1].starts_with("Generic")).cloned().collect();
@@ -138,7 +138,7 @@ fn the_options_overview_keeps_the_options_switched_off() {
 #[test]
 fn an_empty_project_gives_headers_only() {
     let prj = Project::default();
-    for kind in [ReportKind::PartsList, ReportKind::Companies, ReportKind::PlugOverview, ReportKind::SymbolOverview, ReportKind::OptionsOverview] {
+    for kind in [ReportKind::DevicePartsList, ReportKind::PartCompanies, ReportKind::PlugOverview, ReportKind::SymbolOverview, ReportKind::OptionsOverview] {
         let t = report(&prj, kind);
         assert!(!t.headers.is_empty() && t.rows.is_empty(), "{kind:?}: {:?}", t.rows);
     }
