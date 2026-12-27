@@ -132,6 +132,7 @@ Connected to	Підключено до
 Connecting…	Підключення…
 Connection class	Клас з’єднання
 Connection class {} already exists	Клас з’єднання {} уже існує
+Connection definition point	Точка визначення з’єднання
 Connection point	Точка підключення
 Connection point {}	Точка підключення {}
 Connection points	Точки підключення
@@ -298,6 +299,7 @@ Glare rating	Оцінка засліплення
 Graphics	Графіка
 Grid	Сітка
 Group	Група
+Group by	Групувати за
 Group the pages by structure	Групувати сторінки за структурою
 Groups	Групи
 Harness	Джгут
@@ -537,6 +539,7 @@ Not a symbol id: {}	Не є ідентифікатором символу: {}
 Not a title block file: {}	Не файл основних написів: {}
 Not a valid rule set file: {}	Недійсний файл набору правил: {}
 Not applicable	Не застосовується
+Not imported	Не імпортовано
 Not in the schematic	Немає на схемі
 Not passed	Не пройдено
 Not rated	Не оцінено
@@ -547,6 +550,7 @@ Note	Примітка
 Notes	Примітки
 Number	Номер
 Number of cables	Кількість кабелів
+Number of devices	Кількість пристроїв
 Number of down conductors (0: as many as the class needs for the walls)	Кількість струмовідводів (0: стільки, скільки потребує клас для стін)
 Number the sections 1, 2, 3 … on every level first	Спочатку пронумерувати розділи 1, 2, 3 … на кожному рівні
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Нумерує позначення пристроїв за структурою та літерним кодом у порядку схеми (сторінка, стовпець, згори донизу)
