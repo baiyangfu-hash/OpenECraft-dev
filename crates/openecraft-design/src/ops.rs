@@ -2058,7 +2058,7 @@ pub fn rename_enclosure(prj: &mut Project, ei: usize, name: &str) -> Result<(), 
         return Ok(());
     }
     let shown: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].plan.rooms.contains(&old)).collect();
-    let refusal = Refusal::of(prj, shown.into_iter().map(|i| prj.pages[i].id));
+    let refusal = crate::model::released::Refusal::of(prj, shown.into_iter().map(|i| prj.pages[i].id));
     if !refusal.is_empty() {
         return Err(refusal.refuse());
     }
