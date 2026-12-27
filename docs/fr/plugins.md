@@ -1694,8 +1694,35 @@ récente, et un `take` de cet élément est refusé. Les épinglages sont gardé
 renommage) ; `list_library_items` les donne comme `revision_pins`. `unpin` accepte aussi un tel ID
 comme `key` : l'épinglage d'un élément qui n'existe plus n'est trouvé par aucune clé.
 
+Une synchronisation ne reprend sans demander un élément plus récent dans la source que si les historiques montrent que l'état de la
+source est issu de celui du projet. Si le projet est revenu à son état depuis un état à partir duquel la source a continué (une
+synchronisation annulée, une modification en arrière), l'élément est `both_changed` et le côté du projet est proposé, même avec une date
+plus ancienne. Si l'état du projet n'est pas celui de sa dernière révision, ou si la source l'a dépassé puis y est revenue, il reste
+`source_newer` mais n'est pas repris. Les deux lignes ont `uncertain` (date et auteur de l'état du projet), une note le dit, et `take`
+avec le nom reprend l'élément. Une modification propre que le projet a annulée ne compte pas, ni un élément sans révisions.
+Tant que l'historique du projet n'est pas entièrement lisible, chaque élément n'est repris que par son nom ; les notes disent
+ce qui manque. Aucune commande ne répare les lignes endommagées : restaurez les fichiers de `history/` depuis git ou une sauvegarde.
+
+`publish_library` (ligne de commande, MCP et l'assistant de l'éditeur) envoie des éléments dans l'autre sens, à la
+bibliothèque maître ou au dossier `target`. Il liste ce qui serait envoyé sauf si `dry_run` est `false`, car l'annulation
+n'atteint pas ce dossier. Sont envoyés les éléments plus récents dans le projet (`newer`) ; un élément que la bibliothèque maître
+n'a pas (`new`) seulement avec `items` (`<kind>:<key>`, séparés par des virgules : seulement ceux-ci) ou `new`. Un élément marqué `uncertain` (date et auteur de l'état de la
+bibliothèque maître) ne part que s'il est nommé : les historiques ne montrent pas que l'état du projet est issu de l'état actuel de la
+bibliothèque maître, par exemple après une synchronisation annulée, même suivie d'une modification, ou si celle-ci n'a pas d'historique
+de l'élément. L'envoi écrase cet état pour tous, et la réponse en avertit. Les autres sont
+listés avec leur cas et jamais écrits, même s'ils sont nommés : `newer_in_master`, `both_changed`, `no_history`,
+`removed_in_master` et `removed_in_project`. Pour envoyer un élément modifié des deux côtés, reprenez celui de la bibliothèque
+maître avec `sync_library`, puis modifiez l'élément à nouveau, ou annulez cette étape et nommez l'élément : l'élément du projet suit alors celui de la
+bibliothèque maître. Les révisions vont dans `history/` de la bibliothèque maître, avec une entrée `publish_library` au
+nom de l'expéditeur. L'envoi tient le fichier de verrou `journal/library.lock` dans le dossier maître et compare encore une fois sous
+ce verrou : si deux personnes envoient en même temps, la seconde est jugée d'après ce que la première a envoyé. Rien n'est envoyé tant que l'historique ou la bibliothèque n'est pas entièrement lisible, ni si la bibliothèque maître est un projet
+d'un autre format de fichier : ouvrez-la et enregistrez-la d'abord avec cette version. Un élément sans place dans la bibliothèque maître est
+listé avec la raison et ne retient pas les autres. Un dossier
+verrouillé, un dossier impossible à écrire et un fichier modifié entre-temps sont des erreurs, et rien n'est écrit. Dans l'éditeur, un agent
+n'envoie qu'à la bibliothèque maître que le projet nomme.
+
 Une norme autre que General a sa propre bibliothèque maître : `set_library_master`, `set_library_follow`,
-`sync_library` et `pin_library_revision` acceptent `standard` (une norme que le projet nomme ; General s'il
+`sync_library`, `publish_library` et `pin_library_revision` acceptent `standard` (une norme que le projet nomme ; General s'il
 manque). Une synchronisation porte sur une norme : elle lit les fichiers de `library/<norme>/` de sa bibliothèque
 maître, connaît les mêmes cas que celle de General et ne change ni la liste, ni les épinglages, ni les éléments
 d'une autre norme. Ses lignes portent `standard` et s'appellent `<norme>:<type>:<clé>`
