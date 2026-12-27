@@ -172,7 +172,7 @@ pub fn device_functions(prj: &Project, db: Option<&PartsDb>) -> Vec<Unplaced> {
 pub fn stored(prj: &Project) -> Vec<Unplaced> {
     let one = |s: &crate::model::SymbolInst| {
         let def = prj.symbol(&s.sym)?;
-        let title = [openecraft_i18n::tr(def.name), &s.pins.join("-"), s.function_text.trim()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
+        let title = [openecraft_i18n::tr(def.name), &s.pins.join("-"), prj.function_of(s).function_text.trim()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
         Some(Unplaced { tag: s.tag.clone(), symbol: def.key, label: s.label.clone(), pins: s.pins.clone(), title, id: s.id })
     };
     prj.unplaced_functions().filter_map(one).collect()

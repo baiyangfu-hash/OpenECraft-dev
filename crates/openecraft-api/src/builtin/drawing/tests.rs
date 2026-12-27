@@ -3412,7 +3412,7 @@ fn a_function_keeps_its_id_and_data_off_the_page_and_is_placed_again() {
     let id = made["id"].as_u64().unwrap();
     assert_eq!((list(&mut s).len(), list(&mut s)[0]["tag"].clone(), on_page(&s, id).is_none()), (1, json!("-K77"), true));
     assert!(s.project().unwrap().devices.contains_key("-K77"), "the device is made");
-    // A property of it is set where it is, and it follows its device.
+    // It follows its device.
     run(&mut s, "rename_device", json!({ "tag": "-K77", "new_tag": "-K78" })).unwrap();
     assert_eq!(list(&mut s)[0]["tag"], "-K78");
     let page = s.project().unwrap().pages.iter().find(|p| p.is_editable() && p.symbols.iter().any(|s| s.tag == "-K1")).unwrap().name.clone();
@@ -3422,14 +3422,22 @@ fn a_function_keeps_its_id_and_data_off_the_page_and_is_placed_again() {
     assert_eq!((at, placed.tag.as_str(), placed.function_text.as_str(), placed.pins.join(","), placed.rot), (page.clone(), "-K78", "Pump on", "A1,A2".to_string(), 1));
     assert!(list(&mut s).is_empty());
     assert!(run(&mut s, "place_unplaced_function", place.clone()).is_err(), "it is placed");
-    // Off the page and back again: nothing of the function changes but its place.
+    // Off the page and back again: nothing of the function changes, its properties stay too.
+    let object = format!("function:{id}");
+    run(&mut s, "set_properties", json!({ "object": object, "values": { "function.supplementary[2]": "Hall 3" } })).unwrap();
+    let placed = on_page(&s, id).unwrap().1;
+    let rows = |prj: &openecraft_core::model::Project| prj.property_rows.of_object(id).map(|(p, i, v)| (p, i, v.clone())).collect::<Vec<_>>();
+    let values = rows(s.project().unwrap());
+    assert!(!values.is_empty() || !placed.values.is_empty(), "the property is stored");
     run(&mut s, "unplace_function", json!({ "id": id })).unwrap();
     assert!(on_page(&s, id).is_none());
     // It survives the file.
     let read = openecraft_core::model::Project::from_json(&s.project().unwrap().to_json()).unwrap();
     assert_eq!(read.unplaced_functions().map(|f| (f.id, f.tag.clone(), f.function_text.clone())).collect::<Vec<_>>(), [(id, "-K78".to_string(), "Pump on".to_string())]);
+    assert_eq!(rows(&read), values);
     run(&mut s, "place_unplaced_function", place).unwrap();
     assert_eq!(on_page(&s, id).unwrap().1, placed);
+    assert_eq!(rows(s.project().unwrap()), values);
     run(&mut s, "unplace_function", json!({ "id": id })).unwrap();
     run(&mut s, "delete_unplaced_function", json!({ "id": id })).unwrap();
     assert!(list(&mut s).is_empty() && s.project().unwrap().devices.contains_key("-K78"));
