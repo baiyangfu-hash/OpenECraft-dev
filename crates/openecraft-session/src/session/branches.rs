@@ -37,7 +37,7 @@ pub(super) struct Writing {
     /// The state of the history it writes.
     state: u64,
     /// Gives the branch as it is after the write.
-    job: Handle<(Stored, Result<(), String>)>,
+    pub(super) job: Handle<(Stored, Result<(), String>)>,
 }
 
 /// The conflicts of the replay of the journal ([`Session::replay_conflicts`]) of the project a branch left: they are not

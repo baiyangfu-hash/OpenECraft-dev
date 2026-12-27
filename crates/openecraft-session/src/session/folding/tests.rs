@@ -99,7 +99,7 @@ impl Gated {
         while !self.gate.lock().unwrap().waiting {
             assert!(start.elapsed() < PATIENCE, "the job neither came to the gate nor ended in {PATIENCE:?}");
             let branch = s.on_branch.as_ref().and_then(|on| on.writing.as_ref());
-            if s.folding.as_ref().is_none_or(|f| f.job.is_over()) && branch.is_none_or(|(_, job)| job.is_over()) {
+            if s.folding.as_ref().is_none_or(|f| f.job.is_over()) && branch.is_none_or(|w| w.job.is_over()) {
                 return false;
             }
             std::thread::yield_now();
