@@ -6836,9 +6836,11 @@ fn report_blocks_are_generated_again_after_the_answer_of_an_event_handler_to_the
     }
 }
 
-/// The text of a project, with the numbers that are not finite told apart.
+/// The text of a project, with the numbers that are not finite told apart and without the ids it keeps from new objects.
 fn whole(prj: &Project) -> String {
-    format!("{prj:?}")
+    let text = format!("{prj:?}");
+    let (before, rest) = text.split_once("id_floor: ").unwrap();
+    before.to_string() + rest.split_once("symbol_cache: ").unwrap().1
 }
 
 /// While the mouse is down nothing is refused and nothing told; at its end the edit is taken back whole and told once, with
@@ -6871,7 +6873,8 @@ fn a_drag_to_no_finite_place_is_taken_back_and_told_once() {
             assert!(notes.len() == 1 && [text, tag.as_str(), name.as_str()].iter().all(|t| notes[0].contains(t)), "{notes:?}");
             assert!(!s.commit(true) && s.take_notes().is_empty(), "told once");
         });
-        assert!(whole(&s.prj) == before && whole(s.history.committed()) == before && s.history.undo_steps() == steps);
+        assert!(whole(&s.prj) == before && whole(s.history.committed()) == before);
+        assert_eq!(s.history.undo_steps(), steps);
     }
     drag(&mut s, 9.0);
     assert!(s.commit(true) && s.take_notes().is_empty() && s.history.undo_steps() == steps + 1, "the work goes on");
@@ -6881,7 +6884,11 @@ fn a_drag_to_no_finite_place_is_taken_back_and_told_once() {
 /// a new step made here is refused. Undo and redo of the steps before go on.
 #[test]
 fn a_number_that_is_not_finite_from_others_is_taken_and_can_be_repaired() {
-    let mut s = Session::new(demo_project(), None);
+    let mut prj = demo_project();
+    let mut cable = prj.cables[0].clone();
+    cable.tag = "-W77".into();
+    prj.cables.push(cable);
+    let mut s = Session::new(prj, None);
     s.commit(true);
     s.prj.test_edit().cables[1].length = 12.0;
     assert!(s.commit(true));
@@ -6895,7 +6902,7 @@ fn a_number_that_is_not_finite_from_others_is_taken_and_can_be_repaired() {
     s.undo();
     assert!(s.prj.cables[1].length != 12.0 && s.prj.cables[0].length.is_infinite());
     s.redo();
-    assert_eq!(whole(&s.prj), shared);
+    assert!(whole(&s.prj) == shared);
     // Another edit of the same list, and one that would bring a second such number.
     s.prj.test_edit().cables[1].length = 13.0;
     assert!(s.commit(true) && s.take_notes().is_empty());
