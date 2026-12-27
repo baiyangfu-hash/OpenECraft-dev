@@ -178,7 +178,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                     label.on_hover_ui(|ui| {
                                         // A tooltip does not scroll.
                                         let fields = library_sync::macro_diff(kept, m);
-                                        super::library_sync_ui::diff_grid(ui, &fields[..fields.len().min(20)]);
+                                        super::library_sync_ui::diff_grid(ui, &fields[..fields.len().min(20)], [tr("Project"), tr("Source")]);
                                     });
                                 }
                                 let update = (*st == macro_boxes::State::Outdated).then(|| icons::button(ui, Icon::Download, tr("Update every placement of this macro")));
