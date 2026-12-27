@@ -1021,6 +1021,9 @@ identificativas (`start`, `step`, `keep_existing`: solo las que tienen un signo 
 `part` y `max_voltage`, `spares`, `spares_from`), que `select_line` también toma; `select_cable_parts` elige de ella los
 artículos de los cables generados (`cables`, `manual`: también los creados a mano, `dry_run`) e indica en
 `not_verified` lo que no se comparó por falta de datos. Un cable con `manual_part` (`set_cable`) no se toca.
+`cable_end_rules` muestra y establece las reglas que dicen qué extremo de un cable es su origen (`rules`: objetos con
+`by`, uno de `terminal`, `structure`, `letters` y `tag`, `letters` y `end`; `default`); `set_cable` con
+`exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
 indica en `not_fitting` aquellas para las que no sirve ninguno. `generate_lines` numera y elige en el mismo paso con `number` y `select`. La comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
 que nombra su artículo.

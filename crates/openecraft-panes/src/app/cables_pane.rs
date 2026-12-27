@@ -240,6 +240,11 @@ impl CablesPane {
                                 out.command = Some(("set_cable", json!({ "cable": c.tag, "manual_part": by_hand })));
                                 ui.close();
                             }
+                            let mut exchanged = c.exchange_ends;
+                            if ui.add_enabled(can.cores, egui::Checkbox::new(&mut exchanged, tr("Exchange source and target"))).on_hover_text(tr("The other way round than the rules for cables say; the reports of the cable follow")).clicked() {
+                                out.command = Some(("set_cable", json!({ "cable": c.tag, "exchange_ends": exchanged })));
+                                ui.close();
+                            }
                             if c.generated && ui.add_enabled(can.cores, egui::Button::new(tr("Keep as manual cable"))).on_hover_text(tr("Later runs of Generate cables leave it alone")).clicked() {
                                 out.command = Some(("keep_generated_cables", json!({ "cables": c.tag })));
                                 ui.close();

@@ -58,3 +58,22 @@ fn the_same_settings_again_are_no_edit_and_a_change_back_leaves_no_step() {
     session.commit(true);
     assert_eq!(session.history.rev, rev);
 }
+
+/// F09.6: changed rules for the ends of cables are one step that comes back with undo.
+#[test]
+fn the_rules_for_the_ends_of_cables_are_one_step() {
+    use openecraft_core::model::cable_ends::EndRules;
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let before = project(&session);
+    let rev = session.history.rev;
+    let mut s = session.prj.wire_settings.clone();
+    s.cable_ends.0.swap(0, 3);
+    open_wire_settings(&mut session, s.clone()).unwrap();
+    s.cable_ends.0.pop();
+    open_wire_settings(&mut session, s.clone()).unwrap();
+    session.commit(true);
+    assert_eq!((session.history.rev, &session.prj.wire_settings.cable_ends), (rev + 1, &s.cable_ends));
+    session.undo();
+    assert_eq!(session.prj.wire_settings.cable_ends, EndRules::default());
+    assert_eq!(project(&session), before);
+}
