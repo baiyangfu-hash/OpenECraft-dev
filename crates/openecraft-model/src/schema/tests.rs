@@ -188,10 +188,11 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
     use crate::model::rules::{Check, Condition, Level, Op, RuleSet, Scope};
     use crate::model::{Page, TextItem};
     use crate::options::Item;
+    // Not `site`: the short name of the built-in `project.site` means that one.
     let mut prj = project();
-    define(&mut prj, user("user.site", ObjectClass::Project)).unwrap();
-    let id = Schema::of(&prj).by_name("user.site").unwrap().id;
-    let text = |id: u64, key: &str| TextItem { id, text: format!("Site {{prop:{key}}}, {{{{prop:user.site}}}} {{page}}"), ..Default::default() };
+    define(&mut prj, user("user.hall", ObjectClass::Project)).unwrap();
+    let id = Schema::of(&prj).by_name("user.hall").unwrap().id;
+    let text = |id: u64, key: &str| TextItem { id, text: format!("Site {{prop:{key}}}, {{{{prop:user.hall}}}} {{page}}"), ..Default::default() };
     let form = |key: &str| {
         let item = |kind: &str| -> crate::model::forms::FormItem {
             let mut item = serde_json::json!({ "type": kind, "text": format!("{{prop:{key}}} {{Terminal}}"), "size": 2 });
@@ -212,16 +213,16 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
     let rules = |key: &str| {
         let field = format!("prop:{key}");
         let check = |field: &str| Check::new(Scope::Project, &[(field, Op::NotEmpty, "")], (field, Op::Equals, "x"), Level::Info, "Site");
-        RuleSet { id: "own".into(), checks: vec![check(&field), check("prop:user.site_code"), check("user.site")], ..Default::default() }
+        RuleSet { id: "own".into(), checks: vec![check(&field), check("prop:user.hall_code"), check("user.hall")], ..Default::default() }
     };
-    let mut page = Page { id: 900, texts: vec![text(901, "user.site"), text(902, "site")], ..prj.pages[0].clone() };
-    page.switched_off.push(crate::options::SwitchedOff { index: 0, item: Item::Text(text(903, "user.site")) });
+    let mut page = Page { id: 900, texts: vec![text(901, "user.hall"), text(902, "hall")], ..prj.pages[0].clone() };
+    page.switched_off.push(crate::options::SwitchedOff { index: 0, item: Item::Text(text(903, "user.hall")) });
     prj.pages.push(page);
-    prj.forms.reports = library("user.site").report_form;
-    prj.forms.schemes = library("user.site").report_scheme;
-    prj.electrical.rule_sets = vec![rules("user.site")];
+    prj.forms.reports = library("user.hall").report_form;
+    prj.forms.schemes = library("user.hall").report_scheme;
+    prj.electrical.rule_sets = vec![rules("user.hall")];
     for standard in ["acme", "other"] {
-        prj.standards.libraries.insert(standard.into(), library("user.site"));
+        prj.standards.libraries.insert(standard.into(), library("user.hall"));
     }
     rename(&mut prj, id, "user.plant").unwrap();
     let page = prj.pages.iter().find(|p| p.id == 900).unwrap();
@@ -233,7 +234,7 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
     assert!(prj.standards.libraries.values().all(|l| *l == new));
     assert_eq!(prj.electrical.rule_sets, [rules("user.plant")]);
     let conditions: Vec<&Condition> = prj.electrical.rule_sets[0].checks.iter().map(|c| &c.require).collect();
-    assert_eq!(conditions.iter().map(|c| c.field.as_str()).collect::<Vec<_>>(), ["prop:user.plant", "prop:user.site_code", "user.site"]);
+    assert_eq!(conditions.iter().map(|c| c.field.as_str()).collect::<Vec<_>>(), ["prop:user.plant", "prop:user.hall_code", "user.hall"]);
 }
 
 #[test]
