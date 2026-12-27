@@ -141,6 +141,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
             optional("x", Kind::Num, tr_const!("X position in mm (window macros)")),
             optional("y", Kind::Num, tr_const!("Y position in mm, downwards (window macros)")),
+            optional_values("tags", tr_const!("Devices the project has already: new (default; the macro brings devices with tags of their own) or keep (its functions join the device of the same tag); on pages of the schematic"), &ops::PasteTags::KEYS),
         ],
         run: |c, a| c.edit(|p| insert_macro(p, a)),
     },
@@ -874,7 +875,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("dx", Kind::Num, tr_const!("Distance in X (mm)")),
             param("dy", Kind::Num, tr_const!("Distance in Y (mm)")),
             optional("to_page", Kind::Str, tr_const!("Page the copies go to (default: the same page)")),
-            optional_values("tags", tr_const!("Devices the project has already: new (default; the copies are devices with tags of their own) or keep (the copied functions join the device of the same tag)"), &ops::PasteTags::KEYS),
+            optional_values("tags", tr_const!("Devices the project has already: new (default; the copies are devices with tags of their own), keep (the copied functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open)"), &ops::PasteTags::KEYS),
         ],
         run: |c, a| c.edit(|p| copy_items(p, a)),
     },
@@ -1951,13 +1952,19 @@ pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     let m = lib.pick(Some(&whole.name), &variant)?;
     let at = p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default());
+    let tags = a.str("tags").and_then(ops::PasteTags::from_key).unwrap_or_default();
+    let schematic_only = || if tags == ops::PasteTags::Keep { Err(tr("Device tags are kept on pages of the schematic only").to_string()) } else { Ok(()) };
     let page = match (a.str("page").filter(|s| !s.trim().is_empty()), a.str("segment").filter(|s| !s.trim().is_empty())) {
         (Some(_), Some(_)) | (None, None) => return Err(tr("Give either a page or a segment").into()),
-        (None, Some(segment)) => return plan_macro(prj, &m, &m.texts(&values)?, segment),
+        (None, Some(segment)) => {
+            schematic_only()?;
+            return plan_macro(prj, &m, &m.texts(&values)?, segment);
+        }
         (Some(page), None) => page,
     };
     if m.kind != MacroKind::Page {
         if let PageKind::Mounting(enclosure) = prj.pages[page_index(prj, page)?].kind {
+            schematic_only()?;
             return place_panel_macro(prj, &m, &m.texts(&values)?, enclosure, at);
         }
     }
@@ -1966,14 +1973,14 @@ pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
         let definitions = m.clip.symbol_defs.len();
         let after = page_index(prj, page)?;
         let variant = m.placed(prj, &values)?.variant;
-        let at = macros::insert_page(prj, after, &m, &values)?;
+        let at = macros::insert_page_as(prj, after, &m, &values, tags)?;
         return Ok(json!({ "page": prj.pages[at].name, "variant": variant, "symbol_definitions": definitions }));
     }
     let page = editable(prj, page)?;
     let m = m.for_page(&prj.pages[page]);
     let placed = m.placed(prj, &values)?;
     let definitions = placed.clip.symbol_defs.len();
-    let ids = ops::paste(prj, page, &placed.clip, at);
+    let ids = ops::paste_as(prj, page, &placed.clip, at, tags).items;
     let macro_box = macro_boxes::record(prj, page, &m, &values, &ids);
     let wires = macro_boxes::connect(prj, page, macro_box, &m, &ids, false);
     Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": placed.variant, "representation": m.representation_key(), "symbol_definitions": definitions, "wires": wires }))

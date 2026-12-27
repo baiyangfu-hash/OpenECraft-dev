@@ -321,7 +321,6 @@ Buried	Maahan asennettu
 Bus address	Väyläosoite
 Bus connection to {}: the station does not exist	Väyläyhteys kohteeseen {}: asemaa ei ole olemassa
 Bus connection {} - {}: cable {} does not exist	Väyläyhteys {} - {}: kaapelia {} ei ole olemassa
-Bus coupler	Väyläliitin
 Bus current (mA)	Väylävirta (mA)
 Busbar bridge	Virtakiskosilta
 Busbar machine	Kiskontyöstökone
@@ -347,7 +346,6 @@ B{}: {}° edgewise to the upper edge, R {} mm, at {} mm	B{}: {}° syrjällään 
 B{}: {}° up, R {} mm, at {} mm	B{}: {}° ylös, R {} mm, kohdassa {} mm
 CEE socket outlet, three-phase	Voimavirtapistorasia (CEE, 3-vaiheinen)
 CH (Switzerland)	CH (Sveitsi)
-CPU	CPU
 Cable bridge	Kaapelisilta
 Cable connection diagram	Kaapelin liitäntäkaavio
 Cable cores and shields	Kaapelin johtimet ja suojavaipat
@@ -2113,7 +2111,6 @@ Power module	Tehomoduuli
 Power per area (W/m²)	Teho pinta-alaa kohti (W/m²)
 Power supplies, transformers	Virtalähteet, muuntajat
 Power supplies, transformers and batteries	Virtalähteet, muuntajat ja akut
-Power supply	Sähkönsyöttö
 Power supply (mA)	Teholähde (mA)
 Power supply AC/DC	Virtalähde AC/DC
 Power supply and transformers	Virransyöttö ja muuntajat
@@ -3510,6 +3507,7 @@ yellow	keltainen
 {} (rear)	{} (takana)
 {} (routed)	{} (reititetty)
 {} (set on another wire of this connection)	{} (asetettu tämän yhteyden toiseen johtoon)
+{} (the files as they were: {})	{} (tiedostot sellaisina kuin ne olivat: {})
 {} (unused)	{} (käyttämätön)
 {} ({}) is not connected to the equipotential bonding	{} ({}) ei ole liitetty potentiaalintasaukseen
 {} ({}): Cu {} x {} mm, {} pieces, developed length {} mm	{} ({}): Cu {} x {} mm, {} kpl, oikaistu pituus {} mm

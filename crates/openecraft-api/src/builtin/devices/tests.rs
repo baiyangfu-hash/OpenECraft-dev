@@ -1091,3 +1091,19 @@ fn a_moved_function_adopts_its_tag_again_by_every_command_that_moves_it() {
     assert_eq!(of(&adopted), ("-X2".into(), true));
     refused(&p, &prj, "adopt_device_tag", json!({ "id": prj.pages[0].symbols[0].id }));
 }
+
+#[test]
+fn copies_to_number_later_are_numbered_alone() {
+    let mut s = demo_session();
+    let prj = s.project().unwrap();
+    let (page, id) = prj.pages.iter().find_map(|p| Some((p.name.clone(), p.symbols.iter().find(|s| s.tag == "-Q1")?.id))).unwrap();
+    let to = prj.pages.iter().rfind(|p| p.is_editable()).unwrap().name.clone();
+    let before = prj.all_tags();
+    run(&mut s, "copy_items", json!({ "page": page, "ids": [id], "dx": 0, "dy": 0, "to_page": to, "tags": "later" })).unwrap();
+    let all = run(&mut s, "renumber_devices", json!({ "only_open": true, "dry_run": true })).unwrap();
+    assert_eq!(all["renamed"].as_array().unwrap().len(), 1);
+    assert!(all["renamed"][0]["old"].as_str().unwrap().ends_with("-Q1?"));
+    run(&mut s, "renumber_devices", json!({ "only_open": true })).unwrap();
+    let now = s.project().unwrap().all_tags();
+    assert!(before.iter().all(|t| now.contains(t)) && now.len() == before.len() + 1 && !now.iter().any(|t| t.contains('?')));
+}

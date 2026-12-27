@@ -1370,10 +1370,13 @@ impl Editor {
             Tool::Region => tr_fmt!("Click the corners of the region · double click, {} or right click ends the outline, then set its identifiers in the properties · Esc to finish", self.key(finish)),
             Tool::Insert => match &self.insert_macro {
                 None => tr("Click to insert · Esc cancel").to_string(),
-                Some(m) => match m.variant() {
-                    None => tr_fmt!("Click to insert {} · Esc or right click to finish", m.name()),
-                    Some(variant) => tr_fmt!("Click to insert {} (variant {}) · {} next variant · Esc or right click to finish", m.name(), variant, self.key(Action::NextRouting.id())),
-                },
+                Some(m) => {
+                    let hint = match m.variant() {
+                        None => tr_fmt!("Click to insert {} · Esc or right click to finish", m.name()),
+                        Some(variant) => tr_fmt!("Click to insert {} (variant {}) · {} next variant · Esc or right click to finish", m.name(), variant, self.key(Action::NextRouting.id())),
+                    };
+                    if m.keeps_tags() { format!("{hint} · {}", tr("The devices keep their tags")) } else { hint }
+                }
             },
             Tool::Comment => tr("Click to place a comment").to_string(),
             Tool::Markup(..) => tr("Click to place the markup text").to_string(),
