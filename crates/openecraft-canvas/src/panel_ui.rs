@@ -2413,7 +2413,7 @@ impl PanelUi {
             } else if !it.anchor.is_free() && (it.x, it.y, it.w, it.h) != (before_item.x, before_item.y, before_item.w, before_item.h) {
                 it.anchor = it.anchor.capture(&it, e.face_size(it.face));
             }
-            let place = |i: &PanelItem| (i.face, i.x, i.y, i.z, i.w, i.h, i.rotation);
+            let place = |i: &PanelItem| (i.face, i.x, i.y, i.z, i.w, i.h, i.rotation, i.pattern.clone());
             if place(&it) != place(&before_item) {
                 panel::pairs::drop_broken(e, &mut it, &prj.parts);
             }
