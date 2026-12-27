@@ -1749,6 +1749,9 @@ impl PanelUi {
             self.cam = None;
         }
         self.enclosure = enclosure;
+        if self.face != it.face {
+            self.path_points.clear();
+        }
         self.face = it.face;
         self.select_item(id);
         let at = if it.face == Face::Door {
@@ -1772,6 +1775,9 @@ impl PanelUi {
         }
         self.enclosure = ei;
         self.in_room = e.is_room();
+        if self.face != it.face {
+            self.path_points.clear();
+        }
         self.face = it.face;
         self.select_item(it.id);
         self.fit_pending = true;
@@ -2087,6 +2093,9 @@ impl PanelUi {
                     f => format!("{}  ({})", it.tag, e.face_title(f)),
                 };
                 if ui.selectable_label(self.selection.contains(&it.id), text).clicked() {
+                    if self.face != it.face {
+                        self.path_points.clear();
+                    }
                     self.face = it.face;
                     self.select_item(it.id);
                 }
@@ -2236,6 +2245,7 @@ impl PanelUi {
                         it.y -= shift.y;
                         it.z = if it.kind == ItemKind::Accessory { before_item.z.min(0.0) } else { 0.0 };
                         it.anchor = Anchor::default();
+                        self.path_points.clear();
                         self.face = it.face;
                         self.door_inside = false;
                     }
@@ -4602,6 +4612,8 @@ impl PanelUi {
     /// Shows a face in the front view.
     fn show_face(&mut self, face: Face, inside: bool) {
         if self.face != face {
+            // The corners of a routing path under way lie on the face shown before.
+            self.path_points.clear();
             self.selection.clear();
             self.selected_wire = None;
             self.fit_pending = true;

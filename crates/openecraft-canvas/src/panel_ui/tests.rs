@@ -325,6 +325,12 @@ fn a_routing_path_is_drawn_on_the_inside_of_the_door() {
     let e = &prj.layout.enclosures[0];
     let z = e.depth - ui.path_height;
     assert_eq!(e.paths.iter().find(|x| x.id == id).unwrap().points, [[100.0, 200.0, z], [100.0, 400.0, z]]);
+    // Corners clicked on one face are none of another one.
+    ui.path_points = vec![p(100.0, 200.0)];
+    ui.show_face(Face::Door, true);
+    assert_eq!(ui.path_points.len(), 1);
+    ui.show_face(Face::Plate, false);
+    assert!(ui.path_points.is_empty());
 }
 
 #[test]

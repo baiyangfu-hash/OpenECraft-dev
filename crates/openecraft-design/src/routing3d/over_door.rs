@@ -230,6 +230,11 @@ fn lead(prj: &Project, pos: &[V3], networks: &Networks, j: &mut Job, on: OnDoor,
             // (From the end of a sheath in no duct a core finds its way through the space.)
             if j.core.is_none() || control.is_some_and(|c| c.points.iter().any(|q| q.on_door())) {
                 route = panel::route_along_door(e, [(a, axes[0]), (b, axes[1])], control, looped, radius, &|s, t| on_door(networks, class, k, s, t));
+                // The length of a fixed way is that of its points: what the lengths set for its
+                // paths add to it is counted here.
+                if !route.space.is_empty() && e.paths.iter().any(|x| !x.closed && x.length > 0.0) {
+                    j.extra += route.plate_length - crate::parts::vec3::path_length(&route.space);
+                }
                 let way = panel::door_jumper_path(e, a, b, (axes[0], axes[1]), &route);
                 j.fixed = Some(grid::simplify(way.into_iter().map(|q| add(q, pos[k])).collect()));
             }

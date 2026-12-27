@@ -1552,7 +1552,9 @@ impl PanelUi {
                     ui.label(tr("Height above the plate"));
                     let mut z = path.points.first().map(|q| q[2] - plate_z).unwrap_or(0.0);
                     if ui.add(egui::DragValue::new(&mut z).speed(1.0).range(0.0..=2000.0).clamp_existing_to_range(false).suffix(" mm")).changed() {
-                        path.points.iter_mut().for_each(|q| q[2] = plate_z + z);
+                        // One on a wall has points at several heights: it is moved, not flattened.
+                        let by = plate_z + z - path.points.first().map_or(plate_z + z, |q| q[2]);
+                        path.points.iter_mut().for_each(|q| q[2] += by);
                     }
                     ui.end_row();
                     ui.label(tr("Reserve"));
