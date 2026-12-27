@@ -3752,6 +3752,29 @@ fn a_kill_after_an_operation_loses_nothing_on_reopening() {
     assert_eq!(s.prj.info.name, "Killed");
 }
 
+/// A refused step leaves no line in the journal: the folder opens after a kill with the steps around it, and they are undone.
+#[test]
+fn a_refused_number_is_not_in_the_journal_of_a_folder_opened_again() {
+    let (_dir, manifest) = project_folder("not-finite");
+    let mut s = open_folder_timed(&manifest);
+    let _clock = test_clock(&mut s);
+    let first = s.prj.pages[0].name.clone();
+    rename_page(&mut s, 0, "Before");
+    s.edit(openecraft_core::engine::Origin::Editor, "stretch", |p| p.cables[0].length = f32::INFINITY);
+    assert!(s.take_notes().iter().any(|n| n.contains("cables[0].length")));
+    rename_page(&mut s, 1, "After");
+    let shown = s.prj.to_json();
+    s.journal.as_mut().unwrap().flush().unwrap();
+    assert_eq!(journaled(&manifest), ["rename_page", "rename_page"]);
+    kill(s);
+    let mut s = open_folder_timed(&manifest);
+    assert!(s.replay_conflicts().is_empty() && s.prj.to_json() == shown);
+    s.undo();
+    s.undo();
+    assert!(s.refused.is_empty(), "{:?}", s.refused);
+    assert_eq!(s.prj.pages[0].name, first);
+}
+
 #[test]
 fn an_own_step_of_an_earlier_session_is_undone_after_reopening() {
     let (_dir, manifest) = project_folder("resume");
@@ -6887,4 +6910,24 @@ fn a_number_that_is_not_finite_from_others_is_taken_and_can_be_repaired() {
     assert!(s.prj.cables[0].length.is_infinite(), "undo gives back what was there");
     s.redo();
     assert_eq!(s.prj.cables[0].length, 4.0);
+}
+
+/// An edit whose op finds another value in the committed project (a write past the operations) cannot be a step: it is taken
+/// back and told, never kept without a step, which the next undo would lose and no save write.
+#[test]
+fn an_edit_that_is_stale_for_the_committed_project_is_taken_back_and_told() {
+    use openecraft_core::engine::{Op, PropRef, TypedOp, Value};
+    let mut s = Session::new(demo_project(), None);
+    s.commit(true);
+    let (before, steps) = (s.prj.project.clone(), s.history.undo_steps());
+    let page = s.prj.pages[1].id;
+    s.prj.project.pages[1].name = "past".into();
+    let op = TypedOp::set(&s.prj, page, PropRef::PageName, Value::Text("99".into())).unwrap();
+    s.apply_ops(vec![Op::Typed(op)]).unwrap();
+    assert!(s.commit(true), "the refusal is shown");
+    assert_eq!(s.take_notes(), ["The change could not be made an undo step and was not made"]);
+    assert!(s.prj.project == before && *s.history.committed() == before && s.history.undo_steps() == steps);
+    let op = TypedOp::set(&s.prj, page, PropRef::PageName, Value::Text("98".into())).unwrap();
+    s.apply_ops(vec![Op::Typed(op)]).unwrap();
+    assert!(s.commit(true) && s.take_notes().is_empty() && s.history.undo_steps() == steps + 1);
 }

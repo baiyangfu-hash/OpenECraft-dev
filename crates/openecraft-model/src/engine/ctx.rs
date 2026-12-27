@@ -189,7 +189,7 @@ impl<'a> Ctx<'a> {
                     }
                 };
                 #[cfg(debug_assertions)]
-                debug_assert!(self.prj.pages == rest.pages, "a step beside the pages changed pages");
+                debug_assert!(same_pages(&self.prj.pages, &rest.pages), "a step beside the pages changed pages");
                 let typed: Vec<TypedOp> = super::tables::table_ops(&rest, self.prj).into_iter().chain(beside_ops(changed_beside_objects(&rest, self.prj))).collect();
                 if let Some(odd) = not_finite(&typed) {
                     self.put_fields(*rest);
@@ -337,11 +337,7 @@ pub(super) fn not_finite<'a>(ops: impl IntoIterator<Item = &'a TypedOp>) -> Opti
         TypedOp::PartRow { before, after: Some(after), .. } => row(&after.number, first_brought(before.as_ref(), after)),
         TypedOp::Record { before, after: Some(after), .. } => beside(first_brought(before.as_ref(), after)),
         TypedOp::SetField { before, after } => match (&**before, &**after) {
-            // Pages set whole: only those that are not the same shared ones.
-            (FieldValue::pages(before), FieldValue::pages(after)) => {
-                let was: HashMap<u64, &Page> = before.iter().map(|pg| (pg.id, pg)).collect();
-                after.iter().filter(|pg| !was.get(&pg.id).is_some_and(|was| std::ptr::eq(*was, *pg))).find_map(|pg| on(PROJECT, pg.id, first_brought(was.get(&pg.id).copied(), pg)))
-            }
+            (FieldValue::pages(before), FieldValue::pages(after)) => odd_on_pages(before.iter(), after.iter()),
             (before, after) => beside(first_brought(Some(before), after)),
         },
         _ => None,
@@ -363,14 +359,20 @@ pub(super) fn not_finite_message<'a>(pages: impl IntoIterator<Item = &'a Page>, 
     openecraft_i18n::tr_fmt!("The change gives object {} on page {} a value that is not a finite number", object, name)
 }
 
+/// The first number that is not finite on the pages `after` and not on the pages `before`, with its object where the ids
+/// tell it. Only pages that are not the same shared ones are read.
+fn odd_on_pages<'a>(before: impl Iterator<Item = &'a Page>, after: impl Iterator<Item = &'a Page>) -> Option<Odd> {
+    let was: HashMap<u64, &Page> = before.map(|pg| (pg.id, pg)).collect();
+    after.filter(|pg| !was.get(&pg.id).is_some_and(|was| std::ptr::eq(*was, *pg))).find_map(|now| {
+        let path = first_brought(was.get(&now.id).copied(), now)?;
+        let ops = was.get(&now.id).and_then(|pg| Some([page_ops(pg, now)?, page_props(pg, now)].concat()));
+        ops.and_then(|ops| not_finite(&ops)).or(Some(Odd { page: now.id, object: PROJECT, path }))
+    })
+}
+
 /// Why no typed ops turn the pages `before` into `after`: a number that is not finite, else ids that repeat.
 fn refusal(before: &PageList, after: &PageList) -> String {
-    let was: HashMap<u64, &Page> = before.iter().map(|pg| (pg.id, pg)).collect();
-    let odd = after.iter().filter(|pg| !was.get(&pg.id).is_some_and(|was| std::ptr::eq(*was, *pg))).find_map(|now| {
-        let whole = |now: &Page| first_brought(was.get(&now.id).copied(), now).map(|path| Odd { page: now.id, object: PROJECT, path });
-        let Some(ops) = was.get(&now.id).and_then(|pg| Some([page_ops(pg, now)?, page_props(pg, now)].concat())) else { return whole(now) };
-        not_finite(&ops).or_else(|| whole(now))
-    });
+    let odd = odd_on_pages(before.iter(), after.iter());
     odd.map_or_else(|| openecraft_i18n::tr("The change gives objects ids that repeat").to_string(), |odd| not_finite_message(after, &odd))
 }
 

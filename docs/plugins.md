@@ -581,7 +581,7 @@ parameter (`path`, `output`, `folder`, `target`, `base`, `template`, …), so de
 only called like one. A host before it ignores `file`.
 
 A number beyond the range of a 32-bit float (about ±3.4e38) is refused, at any depth of a
-parameter: no field of a project could hold it.
+parameter: most fields of a project could not hold it.
 
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,

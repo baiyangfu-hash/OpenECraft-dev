@@ -8,6 +8,7 @@ use openecraft_core::engine::Value;
 use openecraft_core::engine::{diff, stats, ClientId, Engine, Origin, Txn};
 use openecraft_core::model::PageKind;
 use openecraft_core::testkit::Kit;
+use std::collections::BTreeSet;
 
 /// A project of three pages, the first with two symbols.
 fn project() -> Project {

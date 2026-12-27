@@ -588,7 +588,7 @@ autre nom et `"file": false` pour un texte qui en porte seulement le nom. Un hô
 antérieur ignore `file`.
 
 Un nombre hors de la plage d'un flottant de 32 bits (environ ±3.4e38) est refusé, à toute profondeur
-d'un paramètre : aucun champ d'un projet ne pourrait le contenir.
+d'un paramètre : la plupart des champs d'un projet ne pourraient pas le contenir.
 
 Un modèle d'appareil de `device_models` est fait de données : les `symbols` (clés) qu'il
 représente, le `kind` de la fonction comme dans les articles (`Coil`, `Signal`, `No`, …),

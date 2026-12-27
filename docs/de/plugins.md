@@ -587,7 +587,7 @@ er sich nach dem Namen des Parameters (`path`, `output`, `folder`, `target`, `ba
 und `"file": false` für einen Text, der nur so heißt. Ein Host davor ignoriert `file`.
 
 Eine Zahl außerhalb des Bereichs einer 32-Bit-Gleitkommazahl (etwa ±3.4e38) wird in jeder Tiefe
-eines Parameters abgelehnt: Kein Feld eines Projekts könnte sie aufnehmen.
+eines Parameters abgelehnt: Die meisten Felder eines Projekts könnten sie nicht aufnehmen.
 
 Ein Gerätemodell aus `device_models` besteht aus Daten: den `symbols` (Schlüssel), für
 die es steht, der `kind` der Funktion wie in den Artikeln (`Coil`, `Signal`, `No`, …),

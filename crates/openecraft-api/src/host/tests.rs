@@ -1067,7 +1067,7 @@ fn a_step_that_brings_a_number_that_is_not_finite_is_refused_and_named() {
     let mut prj = demo_project();
     prj.normalize();
     let mut h = History::new(&prj);
-    let mut run = |prj: &mut Project, h: &mut History, name: &str, args: Value| p.run_txn(p.command(name).unwrap(), h, prj, EngineOrigin::Cli, true, args.as_object().unwrap());
+    let run = |prj: &mut Project, h: &mut History, name: &str, args: Value| p.run_txn(p.command(name).unwrap(), h, prj, EngineOrigin::Cli, true, args.as_object().unwrap());
     run(&mut prj, &mut h, "add_room", json!({ "name": "+ROOM1" })).unwrap();
     let e = prj.layout.enclosures.iter().find(|e| !e.items.is_empty()).unwrap();
     let (cabinet, item) = (e.name.clone(), e.items[0].id);
@@ -1109,6 +1109,101 @@ fn a_step_that_brings_a_number_that_is_not_finite_is_refused_and_named() {
     let plain = strips(None);
     for name in ["stretch_cable", "stretch_page"] {
         assert!(strips(Some(name)) == plain, "{name}");
+    }
+}
+
+/// Every built-in command that changes the project, with a value at the edge of what a field holds, or a text that reads as
+/// one beyond it, in one parameter after the other: whether it runs or refuses, the project can be saved and opened again.
+#[test]
+fn no_command_brings_a_number_that_is_not_finite() {
+    use openecraft_core::params::Kind;
+    let p = Plugins::new(Vec::<String>::new());
+    let mut demo = demo_project();
+    demo.normalize();
+    let (page, symbol) = demo.pages.iter().find_map(|pg| Some((pg, pg.symbols.iter().find(|s| s.tag == "-K1")?))).unwrap();
+    let cabinet = demo.layout.enclosures.iter().find(|e| !e.items.is_empty()).unwrap();
+    // What the other parameters get: something of the demo project, by the name of the parameter.
+    let fitting = |a: &openecraft_core::params::Param| match (a.name.as_ref(), a.kind) {
+        ("page", Kind::Str) => json!(openecraft_core::structure::page_full_name(page)),
+        ("enclosure" | "cabinet", _) => json!(cabinet.name),
+        ("tag" | "device" | "from" | "to", Kind::Str) => json!("-K1"),
+        ("cable", Kind::Str) => json!(demo.cables[0].tag),
+        ("symbol", Kind::Str) => json!("coil"),
+        ("part", Kind::Str) => json!(demo.parts[0].number),
+        ("id", Kind::Int) if a.help.contains("panel") => json!(cabinet.items[0].id),
+        ("id", Kind::Int) => json!(symbol.id),
+        (_, Kind::Str) => json!(a.values.as_ref().map_or("New", |v| v.list()[0])),
+        (_, Kind::Int | Kind::Num) => json!(a.minimum.unwrap_or(1).max(1)),
+        (_, Kind::Bool) => json!(true),
+        (_, Kind::Ids) => json!([symbol.id]),
+        (_, Kind::Points) => json!([[40, 40], [80, 80]]),
+        (_, Kind::Object) => json!({}),
+        (_, Kind::List) => json!([]),
+    };
+    let odd = |kind: Kind| match kind {
+        Kind::Num | Kind::Int => vec![json!(3.3e38), json!(-3.3e38)],
+        Kind::Str => vec![json!("inf"), json!("start:1e39"), json!("NaN,0; 1e39,0; 3e38,3e38")],
+        Kind::Points => vec![json!([[-3.3e38, 40], [3.3e38, 80], [3.3e38, 3.3e38]])],
+        _ => vec![],
+    };
+    let (mut ran, mut refused, mut panicked) = (0, 0, std::collections::BTreeSet::new());
+    for c in p.commands().filter(|c| c.effect == crate::Effect::Change) {
+        for a in &c.params {
+            for value in odd(a.kind) {
+                for all in [false, true] {
+                    let mut args: Map<String, Value> = c.params.iter().filter(|b| all || b.required).map(|b| (b.name.to_string(), fitting(b))).collect();
+                    args.insert(a.name.to_string(), value.clone());
+                    let (mut prj, mut h) = (demo.clone(), History::new(&demo));
+                    let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| p.run_txn(c, &mut h, &mut prj, EngineOrigin::Cli, true, &args)));
+                    match done {
+                        Ok(Ok(_)) => ran += 1,
+                        Ok(Err(_)) => refused += 1,
+                        // An overflow a debug build stops at: no step, and nothing this test is about.
+                        Err(_) => {
+                            panicked.insert(c.name.to_string());
+                            continue;
+                        }
+                    }
+                    assert_eq!(openecraft_core::finite::first_not_finite(&prj), None, "{} {args:?}", c.name);
+                }
+            }
+        }
+    }
+    assert!(ran > 500, "{ran} ran, {refused} refused, stopped: {panicked:?}");
+}
+
+/// A value that is not a number on a page stands in the way of no command, neither one that gives devices of that page
+/// another tag and id nor one that places a symbol, and undo gives back what was there.
+#[test]
+fn commands_work_in_a_project_with_a_value_that_is_not_a_number() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    prj.normalize();
+    prj.sync_device_ids();
+    let page = prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.tag == "-Q1")).unwrap();
+    prj.pages[page].symbols.iter_mut().find(|s| s.tag == "-Q1").unwrap().pos.x = f32::NAN;
+    let name = openecraft_core::structure::page_full_name(&prj.pages[page]);
+    let of = |tag: &str| prj.pages[page].symbols.iter().find(|s| s.tag == tag).map(|s| s.id).unwrap();
+    let (odd, other) = (of("-Q1"), prj.pages[page].symbols.iter().find(|s| !s.tag.is_empty() && s.tag != "-Q1").unwrap().id);
+    let text = |prj: &Project| (prj.to_json(), prj.pages[page].symbols.iter().filter(|s| s.pos.x.is_nan()).count());
+    for (command, args) in [
+        ("rename_device", json!({ "tag": "-K1", "new_tag": "-K77" })),
+        ("rename_device", json!({ "tag": "-Q1", "new_tag": "-K79" })),
+        ("rename_symbol_device", json!({ "id": odd, "new_tag": "-K80" })),
+        ("rename_symbol_device", json!({ "id": other, "new_tag": "-K81" })),
+        ("renumber_devices", json!({ "start": 50 })),
+        ("place_symbol", json!({ "page": name, "symbol": "coil", "x": 40, "y": 40, "tag": "-K82" })),
+    ] {
+        let mut prj = prj.clone();
+        let mut h = History::new(&prj);
+        let before = text(&prj);
+        p.run_txn(p.command(command).unwrap(), &mut h, &mut prj, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap_or_else(|e| panic!("{command} {args}: {e}"));
+        assert_eq!(h.undo_steps(), 1, "{command} {args}");
+        let after = text(&prj);
+        assert_eq!(h.undo(&mut prj), None);
+        assert!(text(&prj) == before, "{command} {args}: undo");
+        assert_eq!(h.redo(&mut prj), None);
+        assert!(text(&prj) == after, "{command} {args}: redo");
     }
 }
 
