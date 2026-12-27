@@ -225,7 +225,7 @@ fn wired_wires_are_checked_under_the_name_of_the_user() {
     }
     st.select(&session.prj, &mut panel, &w);
     let verdict = |a: &[Action]| a.iter().find_map(|a| if let Action::Check { verdict, .. } = a { Some(*verdict) } else { None });
-    let mut click = |session: &Session, st: &mut WiringUi, panel: &mut PanelUi, text: &str| crate::test_steps::click(&ctx, text, |ui| st.workbench(ui, &session.prj, &session.analysis, panel));
+    let click = |session: &Session, st: &mut WiringUi, panel: &mut PanelUi, text: &str| crate::test_steps::click(&ctx, text, |ui| st.workbench(ui, &session.prj, &session.analysis, panel));
     let actions = click(&session, &mut st, &mut panel, "Correct");
     assert_eq!(verdict(&actions), Some(Some(Verdict::Correct)));
     let give = |verdict| Action::Check { wire: 0, key: w.key(), verdict, note: String::new(), advance: true };
@@ -235,7 +235,7 @@ fn wired_wires_are_checked_under_the_name_of_the_user() {
     st.user = "Anna".into();
     let after = one_step(&mut session, "check_wire", |se| st.apply(se, &mut panel, give(Some(Verdict::Correct))));
     let c = wiring::verdict_of(&after, &w).unwrap();
-    assert_eq!((c.verdict, c.by.as_str(), c.date), (Verdict::Correct, "Anna", openecraft_ui::io::today()));
+    assert_eq!((c.verdict, c.by.as_str(), c.date.clone()), (Verdict::Correct, "Anna", openecraft_ui::io::today()));
     assert_eq!(st.current, Some(other.key()), "on with the next wire to be checked");
     st.select(&session.prj, &mut panel, &w);
     assert_eq!(verdict(&click(&session, &mut st, &mut panel, "Wrong")), Some(Some(Verdict::Wrong)));
