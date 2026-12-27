@@ -1349,7 +1349,6 @@ Differences	Unterschiede	Différences	Diferencias
 Different conditions	Verschiedene Bedingungen	Conditions différentes	Condiciones diferentes
 Digest	Digest	Condensat	Resumen
 Digits	Stellen	Chiffres	Dígitos
-Digits of page numbers	Stellen der Seitennummern	Chiffres des numéros de page	Cifras de los números de página
 Dimension	Bemaßung	Cotation	Cota
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Gerichtetes T-Stück: wo drei Verbindungslinien zusammentreffen, benennt es das Gerät, von dem die beiden Drähte der Verbindung ausgehen, und die Reihenfolge ihrer Ziele	Pièce en T dirigée : là où trois fils se rejoignent, elle nomme l'appareil d'où partent les deux fils de la liaison et l'ordre de leurs cibles	Pieza en T dirigida: donde se unen tres cables, indica el dispositivo del que parten los dos hilos de la conexión y el orden de sus destinos
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Gerichtete Kreuzung: verbindet die beiden sich dort kreuzenden Verbindungslinien; jedes Ende ihrer Linie wird zuerst geradeaus und dann quer verdrahtet	Croisement dirigé : relie les deux fils qui s'y croisent ; chaque extrémité de sa ligne est câblée tout droit d'abord, puis en travers	Cruce dirigido: conecta los dos cables que se cruzan allí; cada extremo de su línea se cablea primero en línea recta y después transversalmente
@@ -2559,6 +2558,7 @@ Millimetres of the drawing per millimetre of the page	Millimeter der Zeichnung j
 Min. bend radius	Min. Biegeradius	Rayon de courbure min.	Radio de curvatura mín.
 Minimize	Minimieren	Réduire	Minimizar
 Minimize the ribbon	Menüband minimieren	Réduire le ruban	Minimizar la cinta de opciones
+Minimum length of page names	Mindestlänge der Seitennamen	Longueur minimale des noms de page	Longitud mínima de los nombres de página
 Mirror	Spiegeln	Miroir	Reflejar
 Mirror (selection or symbol being placed)	Spiegeln (Auswahl oder zu platzierendes Symbol)	Miroir (sélection ou symbole en cours de placement)	Reflejar (selección o símbolo que se coloca)
 Mixed	Gemischt	Mixte	Mixto
@@ -3819,7 +3819,7 @@ Report name (page heading)	Name der Auswertung (Seitenüberschrift)	Nom du rappo
 Report page	Berichtsseite	Page de rapport	Página de informe
 Report table	Auswertungstabelle	Tableau de rapport	Tabla de informe
 Report with all harness wires	Bericht mit allen Kabelbaum-Leitungen	Rapport avec tous les fils du faisceau	Informe con todos los hilos del mazo
-Reports, cross references and title blocks print page numbers with zeros in front up to this length; the names of the pages stay	Auswertungen, Querverweise und Schriftfelder geben Seitennummern mit führenden Nullen bis zu dieser Länge aus; die Namen der Seiten bleiben	Les rapports, les renvois et les cartouches écrivent les numéros de page avec des zéros devant jusqu'à cette longueur ; les noms des pages restent	Los informes, las referencias cruzadas y los cajetines escriben los números de página con ceros delante hasta esta longitud; los nombres de las páginas se mantienen
+Reports, cross references and title blocks print page names with zeros in front up to this number of characters, the sub-page included; the pages keep their names	Auswertungen, Querverweise und Schriftfelder geben Seitennamen mit führenden Nullen bis zu dieser Zahl von Zeichen aus, die Unterseite eingeschlossen; die Seiten behalten ihre Namen	Les rapports, les renvois et les cartouches écrivent les noms de page avec des zéros devant jusqu'à ce nombre de caractères, sous-page comprise ; les pages gardent leurs noms	Los informes, las referencias cruzadas y los cajetines escriben los nombres de página con ceros delante hasta este número de caracteres, subpágina incluida; las páginas conservan sus nombres
 Representation	Darstellung	Représentation	Representación
 Representation {} added to macro {}	Darstellungsart {} zum Makro {} hinzugefügt	Type de représentation {} ajouté à la macro {}	Tipo de representación {} añadido a la macro {}
 Representation {} of macro {} replaced	Darstellungsart {} des Makros {} ersetzt	Type de représentation {} de la macro {} remplacé	Tipo de representación {} de la macro {} reemplazado

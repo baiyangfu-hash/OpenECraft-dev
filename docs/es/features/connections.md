@@ -419,8 +419,9 @@ con inicio y paso, reiniciando por estructura y conservando las subpáginas (`3.
 actual). La forma del nombre de las subpáginas es un ajuste del proyecto
 (*Gestión de identificadores de estructura › Subpáginas*, `set_subpages`): minúsculas (`3.a`), mayúsculas (`3.A`), números (`3.1`) o ninguna
 subpágina; sin elección son números, y letras en cuanto hay secciones. Un cambio renombra las subpáginas existentes, su orden
-y las referencias a ellas se mantienen; se rechaza mientras dos páginas tuvieran el mismo nombre. *Cifras de los números de página*, al lado (`set_page_digits`), escribe
-los números de página con ceros delante: con 3 cifras la página `7` se lee `007` en informes, referencias cruzadas y cajetines, y su nombre sigue siendo `7`. Las secciones de páginas contienen páginas y subsecciones como directorios
+y las referencias a ellas se mantienen; se rechaza mientras dos páginas tuvieran el mismo nombre. *Longitud mínima de los nombres de página*, al lado (`set_page_name_length`),
+escribe los nombres de página con ceros delante: con 3 caracteres la página `7` se lee `007` en informes, referencias cruzadas y cajetines, `3.a` queda igual y
+la página conserva su nombre `7`. Las secciones de páginas contienen páginas y subsecciones como directorios
 (*Inicio › Nueva sección*, arrastre páginas sobre ellas en el navegador *Páginas*); los
 nombres de las páginas llevan los números de sección (`2.3.1`), siguen cuando una
 sección se renumera o se mueve, y la renumeración cuenta por sección. *Propiedades de la sección* define lo que hay entre la sección y el número de página en los nombres de todas las secciones: `.` (`C.1`, el predeterminado), nada (`C1`) u otro carácter (`C-1`); una página movida a otra sección conserva su número (`C3` pasa a ser `D3`; `set_section_separator`). La numeración de

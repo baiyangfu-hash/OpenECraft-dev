@@ -541,14 +541,14 @@ fn the_setting_of_the_subpages_renames_them_in_one_step_and_new_ones_follow_it()
 }
 
 #[test]
-fn page_numbers_are_printed_with_the_digits_set_in_reports_and_title_blocks() {
+fn page_names_are_printed_with_the_length_set_in_reports_and_title_blocks() {
     let (p, prj) = setup();
-    let after = step(&p, &prj, "set_page_digits", json!({ "digits": 3 }), true, &[]);
+    let after = step(&p, &prj, "set_page_name_length", json!({ "length": 3 }), true, &[]);
     assert_eq!(after.pages[1].name, prj.pages[1].name);
     let shown = |name: &str| openecraft_core::forms::placeholder(&after, 1, name).unwrap();
     assert_eq!((shown("page.name"), shown("page.next")), ("002".into(), "003".into()));
-    let run = |args: Value| p.run(p.command("set_page_digits").unwrap(), &mut prj.clone(), args.as_object().unwrap());
-    assert_eq!(crate::kind_of(&run(json!({ "digits": 10 })).unwrap_err()), crate::ErrorKind::OutOfRange);
+    let run = |args: Value| p.run(p.command("set_page_name_length").unwrap(), &mut prj.clone(), args.as_object().unwrap());
+    assert_eq!(crate::kind_of(&run(json!({ "length": 10 })).unwrap_err()), crate::ErrorKind::OutOfRange);
 }
 
 #[test]

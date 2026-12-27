@@ -217,7 +217,7 @@ impl Structures {
             && self.page_numbers == other.page_numbers
             && self.page_separator == other.page_separator
             && self.subpages == other.subpages
-            && self.page_digits == other.page_digits
+            && self.page_name_length == other.page_name_length
             && self.notation == other.notation
             && defined(self, other) == defined(other, self)
     }
