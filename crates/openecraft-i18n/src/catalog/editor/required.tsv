@@ -336,6 +336,7 @@ All harness wires in processing order for cutting, stripping and crimping machin
 All installed plugins are up to date	Alle installierten Plugins sind aktuell	Tous les plugins installés sont à jour	Todos los plugins instalados están actualizados
 All levels	Alle Ebenen	Tous les niveaux	Todos los niveles
 All levels of {}	Alle Ebenen von {}	Tous les niveaux de {}	Todos los niveles de {}
+All numbers	Alle Nummern	Tous les numéros	Todos los números
 All objects	Alle Objekte	Tous les objets	Todos los objetos
 All of the picture	Das ganze Bild	Toute l'image	Toda la imagen
 All other points of the name	Alle anderen Punkte des Namens	Tous les autres points du nom	Todos los demás puntos del nombre
@@ -482,6 +483,7 @@ Automatic ({})	Automatisch ({})	Automatique ({})	Automática ({})
 Automatic accessories	Automatisches Zubehör	Accessoires automatiques	Accesorios automáticos
 Automatic configuration	Automatische Konfiguration	Configuration automatique	Configuración automática
 Automatic mode pans with identified trackpad input, zooms with mouse-wheel input, and uses the wheel-source policy below for unknown sources.	Der automatische Modus verschiebt bei als Trackpad erkanntem Scrollen, zoomt bei als Mausrad erkanntem Scrollen und verwendet für unbekannte Quellen die unten gewählte Regel.	En mode automatique, le défilement identifié comme provenant d'un pavé tactile déplace la vue, celui d'une molette de souris zoome, et les sources inconnues suivent la règle ci-dessous.	En modo automático, el desplazamiento identificado como panel táctil desplaza la vista, el de la rueda del ratón hace zoom y las fuentes desconocidas siguen la regla siguiente.
+Automatic numbers	Automatische Nummern	Numéros automatiques	Números automáticos
 Automatic placement	Automatische Platzierung	Placement automatique	Colocación automática
 Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automatisch: wie die Zeichnung entscheidet; Nie: keine Querverweise; Immer: auch die, die die Funktion daneben desselben Geräts zeigt	Automatique : selon le dessin ; Jamais : aucun renvoi ; Toujours : aussi ceux que montre la fonction voisine du même appareil	Automático: según el dibujo; Nunca: sin referencias cruzadas; Siempre: también las que muestra la función contigua del mismo dispositivo
 Automatic: as the part says – its tech data \"Distribution board overview: Show\" or \"Hide\", else its functions (protective, residual current, surge protective and arc fault detection devices, switches on the mains of a board)	Automatisch: wie das Bauteil sagt – seine technischen Daten „Distribution board overview: Show“ oder „Hide“, sonst seine Funktionen (Schutz-, Fehlerstrom-, Überspannungsschutz- und Brandschutzschalter, Schalter an der Einspeisung eines Verteilers)	Automatique : comme l'indique l'article – ses données techniques « Distribution board overview: Show » ou « Hide », sinon ses fonctions (appareils de protection, différentiels, parafoudres et détecteurs d'arc, interrupteurs sur l'arrivée d'un tableau)	Automático: según el artículo – sus datos técnicos «Distribution board overview: Show» o «Hide», si no sus funciones (aparatos de protección, diferenciales, protectores contra sobretensiones y detectores de arco, interruptores en la acometida de un cuadro)
@@ -975,6 +977,7 @@ Connections ({})	Verbindungen ({})	Liaisons ({})	Conexiones ({})
 Connections / harness	Verbindungen / Kabelbaum	Liaisons / faisceau	Conexiones / mazo
 Connections of four or more wires always have a dot.	Verbindungen von vier oder mehr Leitungen haben immer einen Punkt.	Les jonctions de quatre fils ou plus ont toujours un point.	Las uniones de cuatro o más cables siempre tienen un punto.
 Connections of the circuits	Verbindungen der Stromkreise	Liaisons des circuits	Conexiones de los circuitos
+Connections on released pages keep their numbers.	Verbindungen auf freigegebenen Seiten behalten ihre Nummern.	Les liaisons sur des pages validées gardent leurs numéros.	Las conexiones en páginas liberadas conservan sus números.
 Connections whose two ends are both on selected wires	Verbindungen, deren beide Enden an gewählten Leitungen liegen	Liaisons dont les deux extrémités sont sur les fils sélectionnés	Conexiones cuyos dos extremos están en los hilos seleccionados
 Connections without a defined potential	Verbindungen ohne definiertes Potenzial	Liaisons sans potentiel défini	Conexiones sin potencial definido
 Connectors	Stecker	Connecteurs	Conectores
@@ -2021,7 +2024,6 @@ In the middle of the first wire	In der Mitte des ersten Verbindungsstücks	Au mi
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	In der Mitte der vorderen oder rechten Dachfläche, auf einem Flachdach nach vorn aufgeständert; an seinen Platz verschieben	Au milieu du pan avant ou droit, sur un toit plat incliné vers l'avant ; déplacez-le à sa place	En el centro del faldón delantero o derecho, en una cubierta plana inclinado hacia delante; muévalo a su sitio
 In the project	Im Projekt	Dans le projet	En el proyecto
 In the structure of the current page	In der Struktur der aktuellen Seite	Dans la structure de la page actuelle	En la estructura de la página actual
-Include manually set numbers	Manuell gesetzte Nummern einbeziehen	Inclure les numéros définis manuellement	Incluir los números definidos manualmente
 Incoming point	Ankommender Punkt	Point entrant	Punto entrante
 Increment	Schrittweite	Incrément	Incremento
 Index	Index	Indice	Índice
@@ -2659,6 +2661,7 @@ No longer reported	Wird nicht mehr gemeldet	N'est plus signalé	Ya no se notific
 No luminaire for the ceiling with a light distribution or a luminous flux is known	Es ist keine Deckenleuchte mit Lichtverteilung oder Lichtstrom bekannt	Aucun luminaire de plafond avec une distribution lumineuse ou un flux lumineux n'est connu	No se conoce ninguna luminaria de techo con distribución luminosa o flujo luminoso
 No macros yet. Select items in a schematic and save them as a macro.	Noch keine Makros. Wählen Sie Elemente in einem Schaltplan und speichern Sie sie als Makro.	Aucune macro pour l'instant. Sélectionnez des éléments dans un schéma et enregistrez-les comme macro.	Aún no hay macros. Selecciona elementos en un esquema y guárdalos como macro.
 No modules: plug in PLC cards of the schematic.	Keine Baugruppen: Stecken Sie SPS-Karten des Schaltplans.	Aucun module : insérez des cartes automate du schéma.	No hay módulos: inserte tarjetas PLC del esquema.
+No number changes.	Keine Nummer ändert sich.	Aucun numéro ne change.	No cambia ningún número.
 No numbers for	Keine Nummern für	Pas de numéros pour	Sin números para
 No object of this project gives a text for it	Kein Objekt dieses Projekts ergibt dafür einen Text	Aucun objet de ce projet ne donne de texte pour elle	Ningún objeto de este proyecto da un texto para ella
 No other symbol fits the selected symbols	Kein anderes Symbol passt zu den ausgewählten Symbolen	Aucun autre symbole ne convient aux symboles sélectionnés	Ningún otro símbolo se ajusta a los símbolos seleccionados
@@ -2713,10 +2716,12 @@ No upstream branch	Kein Upstream-Branch	Aucune branche amont	Sin rama upstream
 No user symbols yet. Create one or copy a built-in symbol.	Noch keine Benutzersymbole. Erstellen Sie eines oder kopieren Sie ein eingebautes Symbol.	Aucun symbole utilisateur pour l'instant. Créez-en un ou copiez un symbole intégré.	Aún no hay símbolos de usuario. Crea uno o copia un símbolo incorporado.
 No value	Kein Wert	Aucune valeur	Sin valor
 No voltage: no source reaches this wire	Keine Spannung: Keine Quelle erreicht diesen Draht	Pas de tension : aucune source n'atteint ce fil	Sin tensión: ninguna fuente llega a este cable
+No wires are selected	Keine Leitungen ausgewählt	Aucun fil n'est sélectionné	No hay hilos seleccionados
 Node	Knoten	Nœud	Nodo
 Nodes	Knoten	Nœuds	Nodos
 None – draw it with the redline / greenline tools of the toolbar.	Keine – mit den Redline- / Greenline-Werkzeugen der Werkzeugleiste zeichnen.	Aucune – à dessiner avec les outils redline / greenline de la barre d'outils.	Ninguna – dibújelas con las herramientas redline / greenline de la barra de herramientas.
 None – editing a page or the project data locks it.	Keine – das Bearbeiten einer Seite oder der Projektdaten sperrt sie.	Aucun – modifier une page ou les données du projet les verrouille.	Ninguno – editar una página o los datos del proyecto los bloquea.
+None, only fill the gaps	Keine, nur Lücken füllen	Aucun, seulement combler les manques	Ninguno, solo rellenar los huecos
 None: it stays dark	Keine: Sie bleibt dunkel	Aucune : il reste éteint	Ninguna: permanece apagada
 None: national rules only	Keiner: nur nationale Regeln	Aucun : règles nationales seulement	Ninguna: solo reglas nacionales
 None: no daylight comes into the room	Keine: es kommt kein Tageslicht in den Raum	Aucune : aucune lumière du jour n'entre dans la salle	Ninguna: no entra luz diurna en la sala
@@ -2781,7 +2786,10 @@ Number the rows as rungs	Zeilen als Sprossen nummerieren	Numéroter les lignes c
 Number wires	Leitungen nummerieren	Numéroter les fils	Numerar hilos
 Number within the section if the target is in the same section	Nummer im Abschnitt, wenn das Ziel im selben Abschnitt liegt	Numéro dans la section si la cible est dans la même section	Número dentro de la sección si el destino está en la misma sección
 Numbering	Nummerierung	Numérotation	Numeración
-Numbers removed from {} wires	Nummern von {} Leitungen entfernt	Numéros retirés de {} fils	Números eliminados de {} hilos
+Numbers for	Nummern für	Numéros pour	Números para
+Numbers removed from {} connections	Nummern von {} Verbindungen entfernt	Numéros retirés de {} liaisons	Números eliminados de {} conexiones
+Numbers set by hand	Von Hand gesetzte Nummern	Numéros fixés à la main	Números definidos a mano
+Numbers that change: {}	Geänderte Nummern: {}	Numéros qui changent : {}	Números que cambian: {}
 Numeric	Zahl	Numérique	Numérico
 Object snap	Objektfang	Accrochage aux objets	Referencia a objetos
 Object {}	Objekt {}	Objet {}	Objeto {}
@@ -2824,6 +2832,7 @@ Only a join has separators	Nur ein join hat Trenntexte	Seul un join a des sépar
 Only a project folder (.oecproj) has a project ID	Nur ein Projektordner (.oecproj) hat eine Projekt-ID	Seul un dossier de projet (.oecproj) a un ID de projet	Solo una carpeta de proyecto (.oecproj) tiene un ID de proyecto
 Only a project folder keeps a history of its changes	Nur ein Projektordner führt einen Verlauf seiner Änderungen	Seul un dossier de projet garde un historique de ses modifications	Solo una carpeta de proyecto guarda un historial de sus cambios
 Only a project saved in a project folder on this computer can be reorganised	Nur ein Projekt, das in einem Projektordner auf diesem Computer gespeichert ist, kann reorganisiert werden	Seul un projet enregistré dans un dossier de projet sur cet ordinateur peut être réorganisé	Solo se puede reorganizar un proyecto guardado en una carpeta de proyecto de este equipo
+Only connections without a number get one; every number there is stays	Nur Verbindungen ohne Nummer erhalten eine; jede vorhandene Nummer bleibt	Seules les liaisons sans numéro en reçoivent un ; tout numéro existant reste	Solo las conexiones sin número reciben uno; todo número existente se conserva
 Only devices on the current page	Nur Betriebsmittel auf der aktuellen Seite	Seulement les appareils de la page courante	Solo los dispositivos de la página actual
 Only frames no page uses can be deleted	Nur Rahmen, die keine Seite verwendet, sind löschbar	Seuls les cadres qu'aucune page n'utilise peuvent être supprimés	Solo se pueden eliminar marcos que ninguna página usa
 Only messages of the current page	Nur Meldungen der aktuellen Seite	Seulement les messages de la page courante	Solo los mensajes de la página actual
@@ -3829,6 +3838,7 @@ Select on this page	Auf dieser Seite auswählen	Sélectionner sur cette page	Sel
 Select wire	Verbindung auswählen	Sélectionner le fil	Seleccionar el cable
 Select wires on this page	Verbindungsstücke auf dieser Seite auswählen	Sélectionner les fils sur cette page	Seleccionar los cables de esta página
 Selected objects: {}	Ausgewählte Objekte: {}	Objets sélectionnés : {}	Objetos seleccionados: {}
+Selected wires ({})	Ausgewählte Leitungen ({})	Fils sélectionnés ({})	Hilos seleccionados ({})
 Selection ({})	Auswahl ({})	Sélection ({})	Selección ({})
 Selective main circuit breakers	Selektive Hauptleitungsschutzschalter	Disjoncteurs de branchement sélectifs	Interruptores automáticos selectivos de acometida
 Selective up to (kA)	Selektiv bis (kA)	Sélectif jusqu'à (kA)	Selectivo hasta (kA)
@@ -4115,6 +4125,7 @@ Start of the branch {}	Beginn des Zweigs {}	Début de la branche {}	Inicio de la
 Start point	Startpunkt	Point de départ	Punto inicial
 Start revision {}	Revision {} starten	Démarrer la révision {}	Iniciar la revisión {}
 Start the program	Programm starten	Lancer le programme	Iniciar el programa
+Start this run at	Diesen Lauf beginnen bei	Commencer cette numérotation à	Empezar esta numeración en
 Starts a new empty parts database in a parts folder of its own, e.g. after importing a huge database; the current one stays in its folder	Beginnt eine neue leere Artikeldatenbank in einem eigenen Artikelordner, z. B. nach dem Import einer riesigen Datenbank; die bisherige bleibt in ihrem Ordner	Commence une nouvelle base d'articles vide dans un dossier d'articles à elle, p. ex. après l'import d'une base énorme ; la base actuelle reste dans son dossier	Empieza una base de datos de artículos nueva y vacía en una carpeta de artículos propia, p. ej. tras importar una base enorme; la actual se queda en su carpeta
 Starts a project in a window of its own beside the open ones; the panes follow the window in front	Beginnt ein Projekt in einem eigenen Fenster neben den offenen; die Bereiche folgen dem vorderen Fenster	Démarre un projet dans sa propre fenêtre à côté de ceux qui sont ouverts ; les volets suivent la fenêtre au premier plan	Inicia un proyecto en una ventana propia junto a los abiertos; los paneles siguen a la ventana en primer plano
 Starts the program to see that it is installed	Startet das Programm, um zu prüfen, ob es installiert ist	Lance le programme pour vérifier qu'il est installé	Inicia el programa para comprobar que está instalado
@@ -4385,6 +4396,7 @@ The copy is created from the state saved on the project server. Changes other us
 The cores part at the device again	Die Adern teilen sich wieder am Gerät auf	Les conducteurs se séparent de nouveau à l'appareil	Los conductores se separan de nuevo en el aparato
 The cover sheet has its own layout now	Das Deckblatt hat jetzt ein eigenes Layout	La page de garde a maintenant sa propre mise en page	La portada tiene ahora su propio diseño
 The crossed wires get free cores of the cable in order	Die gekreuzten Verbindungen erhalten der Reihe nach freie Adern des Kabels	Les fils croisés reçoivent dans l'ordre les conducteurs libres du câble	Los cables cruzados reciben en orden los conductores libres de la manguera
+The current page	Die aktuelle Seite	La page actuelle	La página actual
 The current page belongs to option {}.	Die aktuelle Seite gehört zur Option {}.	La page actuelle appartient à l'option {}.	La página actual pertenece a la opción {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Der dunkelste Punkt an den Rändern des Streifens, der halb so breit ist wie der Weg: die Hälfte dessen, was die Mittellinie fordert	Le point le plus sombre sur les bords de la bande moitié moins large que le chemin : la moitié de ce que demande l'axe	El punto más oscuro en los bordes de la banda con la mitad del ancho de la ruta: la mitad de lo que exige el eje
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Der Tag, die Uhrzeit und der Himmel, zu denen das Tageslicht zu einem Zeitpunkt gezeigt wird, und wo die Sonne dann steht	Le jour, l'heure et le ciel auxquels la lumière du jour à un moment est montrée, et où se trouve alors le soleil	El día, la hora y el cielo con los que se muestra la luz diurna en un momento, y dónde está entonces el sol
@@ -4538,6 +4550,7 @@ The other branch: {}	Der andere Zweig: {}	L'autre branche : {}	La otra rama: {}
 The other computer shows the same code. Comparing it is optional.	Der andere Computer zeigt denselben Code. Ihn zu vergleichen ist freiwillig.	L'autre ordinateur affiche le même code. Le comparer est facultatif.	El otro equipo muestra el mismo código. Compararlo es opcional.
 The page belongs to a switched-off option – read only	Die Seite gehört zu einer ausgeschalteten Option – nur lesen	La page appartient à une option désactivée – lecture seule	La página pertenece a una opción desactivada: solo lectura
 The page has changed	Die Seite hat sich geändert	La page a changé	La página ha cambiado
+The page has no wires	Die Seite hat keine Leitungen	La page n'a pas de fils	La página no tiene hilos
 The page is centred on the rooms ticked; what does not fit is cut off at the edge. None ticked: the whole level.	Die Seite wird auf die angehakten Räume ausgerichtet; was nicht passt, wird am Rand abgeschnitten. Keiner angehakt: die ganze Ebene.	La page est centrée sur les pièces cochées ; ce qui ne tient pas est coupé au bord. Aucune cochée : tout le niveau.	La página se centra en las salas marcadas; lo que no cabe se corta en el borde. Ninguna marcada: todo el nivel.
 The page is not there	Die Seite ist nicht vorhanden	La page n'existe pas	La página no existe
 The page is read only	Die Seite ist schreibgeschützt	La page est en lecture seule	La página es de solo lectura

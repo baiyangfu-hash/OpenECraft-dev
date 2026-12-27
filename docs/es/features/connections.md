@@ -304,6 +304,14 @@ conexiones y en la lista de hilos del armario; comprobaciones de números en con
 duplicados. Un proyecto con números de conexión se escribe en el formato de archivo 2026.12.20,
 que la versión 0.1.6 y las anteriores no abren.
 
+Una numeración abarca todo el proyecto, la página actual o los hilos seleccionados, y
+reemplaza los números automáticos, todos o ninguno: entonces solo las conexiones sin
+número reciben uno, el siguiente libre. Puede empezar en un número propio. *Vista previa*
+lista primero los números antiguos y nuevos; *Quitar números* elimina los automáticos,
+los definidos a mano o todos. Las conexiones en páginas liberadas conservan sus números.
+En la línea de comandos: `renumber_wires --pages 7 --overwrite none --dry_run` y
+`remove_wire_numbers`.
+
 Para hilos precortados, el proyecto puede numerar en su lugar cada hilo (*Un número
 por hilo* en la numeración de hilos, `set_wire_numbering --per wire`): una conexión se
 divide en sus hilos tal como están dibujados entre los puntos de conexión de los

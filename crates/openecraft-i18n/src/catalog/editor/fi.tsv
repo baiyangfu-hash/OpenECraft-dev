@@ -1823,7 +1823,6 @@ In the middle of the first wire	Ensimmäisen johdon keskelle
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Etu- tai oikean lappeen keskelle, tasakatolla eteenpäin kallistettuna; siirrä se paikalleen
 In the project	Projektissa
 In the structure of the current page	Nykyisen sivun rakenteessa
-Include manually set numbers	Sisällytä manuaalisesti asetetut numerot
 Incoming point	Tuleva piste
 Increment	Askel
 Index	Indeksi
@@ -2509,7 +2508,6 @@ Number the rows as rungs	Numeroi rivit askelmina
 Number wires	Numeroi johdot
 Number within the section if the target is in the same section	Numero osion sisällä, jos kohde on samassa osiossa
 Numbering	Numerointi
-Numbers removed from {} wires	Numerot poistettu {} johdosta
 Numeric	Luku
 Object snap	Objektitartunta
 Observer	Tarkkailija

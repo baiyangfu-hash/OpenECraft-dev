@@ -336,7 +336,7 @@ pub struct App {
     templates_ui: templates_ui::TemplatesUi,
     wizard_ui: wizard_ui::WizardUi,
     /// Wire numbering: also renumber / remove manually set numbers.
-    numbering_overwrite: bool,
+    wire_run: cables_ui::WireRun,
     page_props: Option<usize>,
     /// The pages marked in the page list with the current one.
     page_marks: navigator::PageMarks,
@@ -808,7 +808,7 @@ impl App {
             config_ui: Default::default(),
             templates_ui: templates_ui::TemplatesUi { recent: recent_templates, ..templates_ui::TemplatesUi::new(stored_templates) },
             wizard_ui: Default::default(),
-            numbering_overwrite: false,
+            wire_run: Default::default(),
             page_props: None,
             page_marks: Default::default(),
             page_clip: None,
