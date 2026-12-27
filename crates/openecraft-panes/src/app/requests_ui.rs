@@ -280,7 +280,7 @@ pub fn request_details(session: &Session, st: &mut RequestsUi, user: &str, out: 
                 for (i, pg) in session.prj.pages.iter().enumerate() {
                     let mut on = e.pages.contains(&pg.id);
                     ui.horizontal(|ui| {
-                        if ui.checkbox(&mut on, format!("{} {}", prj.page_full_name(pg), pg.description)).changed() {
+                        if ui.checkbox(&mut on, format!("{} {}", session.prj.page_full_name(pg), pg.description)).changed() {
                             if on {
                                 e.pages.push(pg.id);
                             } else {
