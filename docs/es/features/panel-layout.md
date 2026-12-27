@@ -72,9 +72,7 @@ los muestran.
   primero y cada uno de los demás junto al anterior: en la dirección y a la *Distancia*
   ajustadas sobre la vista (`R` gira la dirección), en el carril donde está el primero o en
   la cara, saltando los aparatos que ya hay. Los que no caben en el carril o la cara quedan
-  para el siguiente clic. Comandos: `place_devices_in_row`; `place_mounting_profile` coloca
-  un carril, una canaleta o un sistema de barras de una longitud, `rename_enclosure` da otro
-  nombre a un armario con sus páginas de distribución.
+  para el siguiente clic. Comando: `place_devices_in_row`.
 - Cortar, copiar y pegar en la vista frontal: haga clic con el botón derecho en un
   elemento para *Cortar*, *Copiar*, *Pegar*, *Propiedades* y *Quitar* (los dispositivos
   vuelven a los dispositivos por colocar), o `Ctrl+X` / `Ctrl+C` / `Ctrl+V`. Los
@@ -221,7 +219,7 @@ los muestran.
   vista 3D y las demás páginas del armario muestran el cambio al instante. Un clic
   selecciona el elemento también en el diseño del armario, donde se ven sus
   propiedades; un doble clic lo abre allí. Una página liberada queda como está. Comandos:
-  `move_panel_items`, `remove_panel_items`.
+  `move_panel_items`, `delete_panel_items`.
 - Una página de distribución de montaje puede mostrar una sola cara
   (`set_page --mounting_face door`, `all` para todas de nuevo): solo la parte de la cara
   que ocupan sus aparatos, con 40 mm alrededor, en trazos y a la mayor escala que cabe,

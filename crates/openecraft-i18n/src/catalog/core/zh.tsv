@@ -112,7 +112,6 @@ Ampere	安
 Ampere-hour meter	安时计
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	客户端 {} 的 ID，但该客户端没有文件 {}（文件中该客户端的 ID 数：{}）
 An address expected instead of {}	此处应为地址，而不是 {}
-An enclosure named {} already exists	名为 {} 的机柜已存在
 An enclosure or panel item shows a tag other than the name of its device	机柜或布局元件显示的标识符与其设备名称不同
 An escape route has at least two points	疏散路线至少有两个点
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	疏散路线宽 {} 至 {} mm；更宽的是开放区域或多条路线
@@ -2764,6 +2763,7 @@ yellow	黄色
 {} single part assignments converted to part lists	已将 {} 个单个部件分配转换为部件列表
 {} stands outside the plot boundary	{} 位于场地边界之外
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} 个符号或符号默认值引用了已不在项目任何标准中的属性布局：请指定其他布局或恢复其文件
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} 个符号显示的文本与其属性布局 {} 所放置的不同：请在所有使用它的符号处重新放置；在符号处更改的文本会保留
 {} symbols, {} wires, {} texts / graphics	{} 个符号、{} 条导线、{} 个文本 / 图形
 {} takes a colour written #rrggbb, not {}	{} 接受 #rrggbb 格式的颜色，而不是 {}
 {} takes a number from {} to {}	{} 需要从 {} 到 {} 的数值

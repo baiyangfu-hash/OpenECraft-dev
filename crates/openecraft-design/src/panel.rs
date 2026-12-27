@@ -249,34 +249,6 @@ pub fn free_name(layout: &Layout, prefix: &str) -> String {
     (1..).map(|n| format!("{prefix}{n}")).find(|name| layout.enclosures.iter().all(|e| &e.name != name)).unwrap_or_default()
 }
 
-/// Gives the enclosure `ei` another name. The pages that show it by its name follow: the rooms an
-/// installation plan is limited to, and the description of its layout pages. The device tags and
-/// the structure stay as they are. Refused for an empty name and for one another enclosure has.
-pub fn rename_enclosure(prj: &mut Project, ei: usize, name: &str) -> Result<(), String> {
-    let name = name.trim();
-    if name.is_empty() {
-        return Err(openecraft_i18n::tr("Enter a name").into());
-    }
-    if prj.layout.enclosures.iter().enumerate().any(|(i, e)| i != ei && e.name == name) {
-        return Err(openecraft_i18n::tr_fmt!("An enclosure named {} already exists", name));
-    }
-    let Some(e) = prj.layout.enclosures.get_mut(ei) else { return Err(openecraft_i18n::tr_fmt!("No enclosure {}", ei + 1)) };
-    let old = std::mem::replace(&mut e.name, name.to_string());
-    let id = e.id;
-    if old.is_empty() || old == name {
-        return Ok(());
-    }
-    for pg in &mut prj.pages {
-        for room in pg.plan.rooms.iter_mut().filter(|r| **r == old) {
-            *room = name.to_string();
-        }
-        if pg.kind.enclosure() == Some(id) && pg.description.split(' ').any(|w| w == old) {
-            pg.description = pg.description.split(' ').map(|w| if w == old { name } else { w }).collect::<Vec<_>>().join(" ");
-        }
-    }
-    Ok(())
-}
-
 /// Creates an enclosure, taking the dimensions from a part if it has them.
 pub fn new_enclosure(prj: &mut Project, part: &str, name: &str) -> Enclosure {
     let mut e = Enclosure { id: prj.new_id(), name: name.into(), part: part.into(), ..Default::default() };

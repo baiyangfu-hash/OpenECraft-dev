@@ -74,9 +74,7 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   dem *Abstand*, die über der Ansicht eingestellt sind (`R` dreht die Richtung), auf der
   Schiene, auf der das erste liegt, oder auf der Fläche, an schon platzierten Geräten
   vorbei. Was auf Schiene oder Fläche keinen Platz findet, bleibt für den nächsten Klick.
-  Befehle: `place_devices_in_row`; `place_mounting_profile` platziert eine Schiene, einen
-  Kanal oder ein Sammelschienensystem einer Länge, `rename_enclosure` gibt einem Gehäuse mit
-  seinen Aufbauseiten einen anderen Namen.
+  Befehl: `place_devices_in_row`.
 - Ausschneiden, Kopieren und Einfügen in der Frontansicht: Rechtsklick auf ein Element
   für *Ausschneiden*, *Kopieren*, *Einfügen*, *Eigenschaften* und *Entfernen*
   (Betriebsmittel kommen zurück zu den zu platzierenden Betriebsmitteln), oder
@@ -226,7 +224,7 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Kopie: Die 3D-Ansicht und jede andere Seite des Gehäuses zeigen die Änderung sofort. Ein
   Klick wählt das Element auch im Schaltschrankaufbau, so dass dort seine Eigenschaften
   stehen; ein Doppelklick öffnet es dort. Eine freigegebene Seite bleibt, wie sie ist.
-  Befehle: `move_panel_items`, `remove_panel_items`.
+  Befehle: `move_panel_items`, `delete_panel_items`.
 - Eine Aufbauplanseite kann eine Fläche allein zeigen (`set_page --mounting_face door`,
   `all` wieder alle Flächen): nur den Teil der Fläche, den ihre Betriebsmittel
   einnehmen, mit 40 mm Rand, gestrichelt und im größeren Maßstab, der passt, und unter

@@ -434,11 +434,13 @@ impl Session {
                 return Err(reason);
             }
             let mut ops: Vec<Op> = engine::diff(h.committed(), &next).into_iter().map(Op::Typed).collect();
+            let finding = |p: &Project, key: &str| self.plugins.finding(p, key);
+            let ask = self.plugins.ask(&finding);
             match command {
                 // The branch takes over what stands in the project already.
                 openecraft_core::collab::held::BRANCH_UPDATE => {}
-                "branch_merge" | "replay_conflicts" => openecraft_core::signoff::take_over(h, &next, &ops, origin, self.plugins.ask_sign_off)?,
-                _ => openecraft_core::signoff::settle_step(h, &mut next, &mut ops, origin, None, self.plugins.ask_sign_off)?,
+                "branch_merge" | "replay_conflicts" => openecraft_core::signoff::take_over(h, &next, &ops, origin, ask)?,
+                _ => openecraft_core::signoff::settle_step(h, &mut next, &mut ops, origin, None, ask)?,
             }
             // The ops are all that differs from the committed project.
             let done = ops.is_empty() || with_origin(h, origin, |h| {
@@ -608,7 +610,10 @@ impl Session {
         let (conv, is_archive) = if is_split_index(&file) {
             let store = FolderStore::open(&file)?;
             let Loaded { project, conversion: conv, .. } = store.load()?;
-            self.replace_tracked(project, Some(file.clone()), store.into_seen());
+            let seen = store.into_seen();
+            let notes = seen.as_ref().map(|seen| seen.notes().to_vec()).unwrap_or_default();
+            self.replace_tracked(project, Some(file.clone()), seen);
+            self.warnings.extend(notes);
             self.own_project();
             (conv, false)
         } else if layout::is_manifest(&file) {
@@ -637,6 +642,7 @@ impl Session {
             (conv, false)
         } else {
             let (prj, conv, is_archive) = read_project(&file)?;
+            self.warnings.extend(openecraft_core::archive::copies_note(&file));
             // Saving writes a project file, not the archive.
             self.replace(prj, (!is_archive).then(|| file.clone()));
             if is_archive {
@@ -1031,6 +1037,7 @@ impl Session {
             return Ok(path);
         }
         let saved = FolderStore::save_to(&path, prj, &mut self.tracked)?;
+        self.warnings.extend(self.tracked.iter().flat_map(|seen| seen.notes().to_vec()));
         // Another program changed files of the folder meanwhile (git): they were
         // kept and are taken over into the project and its undo steps, which
         // must not take back the changes of others. Read before the ids are a step: a failure records none.

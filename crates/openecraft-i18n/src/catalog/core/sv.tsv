@@ -122,7 +122,6 @@ Ampere	Ampere
 Ampere-hour meter	Amperetimmätare
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Ett ID för klient {}, som saknar filen {} ({} ID:n för denna klient i filerna)
 An address expected instead of {}	En adress förväntas i stället för {}
-An enclosure named {} already exists	Ett skåp med namnet {} finns redan
 An enclosure or panel item shows a tag other than the name of its device	En kapsling eller ett layoutobjekt visar en annan beteckning än namnet på sin apparat
 An escape route has at least two points	En utrymningsväg har minst två punkter
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	En utrymningsväg är {} till {} mm bred; en bredare är en öppen yta eller flera vägar
@@ -2906,6 +2905,7 @@ yellow	gul
 {} single part assignments converted to part lists	{} enskilda artikeltilldelningar konverterade till artikellistor
 {} stands outside the plot boundary	{} står utanför tomtgränsen
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symboler eller förval för symboler anger en egenskapsplacering som inte längre finns i någon standard i projektet: tilldela en annan eller återställ dess fil
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symboler visar andra texter än de som deras egenskapsplacering {} placerar: placera den igen på alla symboler som använder den; texter som ändrats vid en symbol behålls
 {} symbols, {} wires, {} texts / graphics	{} symboler, {} ledningar, {} texter / grafik
 {} takes a colour written #rrggbb, not {}	{} tar en färg skriven #rrggbb, inte {}
 {} takes a number	{} tar ett tal

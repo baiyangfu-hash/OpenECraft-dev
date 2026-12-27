@@ -400,6 +400,48 @@ pub fn save_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
     save_with(path, bytes, give_owner, rename_held)
 }
 
+/// What the name of the temporary file of [`save_file`] begins with, before 16 digits and `.tmp`.
+const SAVING: &str = ".oec-save-";
+/// The age from which a temporary file was left by a program that was stopped.
+const LEFT: Duration = Duration::from_secs(7 * 24 * 3600);
+
+/// Removes the temporary files of saves in the folder `dir` that programs of this user left when they were stopped, a
+/// week ago or more.
+fn remove_left(dir: &Path) {
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = entry.file_name();
+        let digits = name.to_str().and_then(|name| name.strip_prefix(SAVING)?.strip_suffix(".tmp"));
+        if digits.is_none_or(|digits| digits.len() != 16 || !digits.bytes().all(|b| b.is_ascii_hexdigit())) {
+            continue;
+        }
+        // The entry itself: a link is none of ours.
+        let old = |meta: &std::fs::Metadata| meta.modified().is_ok_and(|time| time.elapsed().is_ok_and(|age| age > LEFT));
+        if entry.metadata().is_ok_and(|meta| meta.is_file() && old(&meta) && is_own(&meta)) {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
+
+/// Whether the file `meta` belongs to the user of this program; elsewhere than on Unix the name tells.
+#[cfg(unix)]
+fn is_own(meta: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    // The user a file this program makes belongs to.
+    static USER: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
+    let user = USER.get_or_init(|| {
+        let probe = std::env::temp_dir().join(format!("{SAVING}{:016x}.tmp", Native.nonce()));
+        let uid = std::fs::OpenOptions::new().write(true).create_new(true).open(&probe).and_then(|file| file.metadata()).map(|meta| meta.uid()).ok();
+        let _ = std::fs::remove_file(&probe);
+        uid
+    });
+    *user == Some(meta.uid())
+}
+
+#[cfg(not(unix))]
+fn is_own(_: &std::fs::Metadata) -> bool {
+    true
+}
+
 fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::fs::Metadata) -> io::Result<()>, rename: impl FnOnce(&Path, &Path) -> io::Result<()>) -> io::Result<()> {
     let path = &written_path(&Native, path);
     let old = std::fs::metadata(path).ok();
@@ -410,7 +452,7 @@ fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::f
     if old.is_some() {
         std::fs::OpenOptions::new().write(true).open(path)?;
     }
-    let tmp = path.with_file_name(format!(".{:016x}.tmp", Native.nonce()));
+    let tmp = path.with_file_name(format!("{SAVING}{:016x}.tmp", Native.nonce()));
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     // Nobody else reads the content of a private file meanwhile.
@@ -443,6 +485,7 @@ fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::f
         let _ = std::fs::remove_file(&copy);
     }
     let _ = Native.flush(parent_of(path));
+    remove_left(parent_of(path));
     Ok(())
 }
 
@@ -493,8 +536,8 @@ fn share_with_group(tmp: &Path, old: &std::fs::Metadata) {
 #[cfg(not(unix))]
 fn share_with_group(_: &Path, _: &std::fs::Metadata) {}
 
-/// How often the lock of a file is asked for, 50 ms apart.
-const LOCK_TRIES: u32 = if cfg!(test) { 40 } else { 200 };
+/// How often the lock of a file is asked for, 50 ms apart: 2 s, as the window of the editor waits for a save.
+const LOCK_TRIES: u32 = 40;
 
 /// Writes over the existing file `path` and flushes it. It is cut to its new length last: a full disk refuses less.
 /// One writer at a time: the lock of the operating system is held meanwhile, and as a share may ignore it the file is

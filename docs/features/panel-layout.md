@@ -65,9 +65,7 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   down and each other one beside the one before it: in the direction and at the *Distance*
   set above the view (`R` turns the direction), on the rail the first one lies on or on the
   face, past devices already there. Those that find no room on the rail or face stay to be
-  placed with the next click. Commands: `place_devices_in_row`; `place_mounting_profile`
-  places a rail, duct or busbar system of a length, `rename_enclosure` gives an enclosure
-  another name with its layout pages.
+  placed with the next click. Command: `place_devices_in_row`.
 - **Handle and mounting point.** An item dragged alone or placed is held by one of its
   points, the *handle* (red): the edges and the middle of the rail clip of a device, the
   corners, edge middles and middle of its back, or the drill holes of its part. `A` takes the next
@@ -202,7 +200,7 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   delete it. The page keeps no copy: the 3D view and every other page of the enclosure
   show the change at once. A click selects the item in the panel layout too, so its
   properties show there; a double-click opens it in the panel layout. A released page
-  stays as it is. Commands: `move_panel_items`, `remove_panel_items`.
+  stays as it is. Commands: `move_panel_items`, `delete_panel_items`.
 - A mounting layout page can show one face alone (`set_page --mounting_face door`,
   `all` for every face again): only the part of the face its devices take, with 40 mm
   around them, drawn dashed and at the larger scale that fits, and under each device

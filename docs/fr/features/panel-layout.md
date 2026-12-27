@@ -73,10 +73,7 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   le premier et chaque autre à côté du précédent : dans la direction et à la *Distance*
   réglées au-dessus de la vue (`R` tourne la direction), sur le rail où se trouve le premier
   ou sur la face, au-delà des appareils déjà là. Ceux qui ne trouvent pas de place sur le
-  rail ou la face restent à placer au clic suivant. Commandes : `place_devices_in_row` ;
-  `place_mounting_profile` place un rail, une goulotte ou un système de jeux de barres d'une
-  longueur, `rename_enclosure` donne un autre nom à une armoire avec ses pages
-  d'implantation.
+  rail ou la face restent à placer au clic suivant. Commande : `place_devices_in_row`.
 - Couper, copier et coller dans la vue de face : cliquez du bouton droit sur un élément
   pour *Couper*, *Copier*, *Coller*, *Propriétés* et *Retirer* (les appareils
   retournent dans les appareils à placer), ou `Ctrl+X` / `Ctrl+C` / `Ctrl+V`. Les
@@ -225,7 +222,7 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   de copie : la vue 3D et toutes les autres pages de l'armoire montrent aussitôt la
   modification. Un clic sélectionne aussi l'élément dans l'implantation d'armoire, où s'affichent ses
   propriétés ; un double-clic l'y ouvre. Une page validée reste telle quelle. Commandes :
-  `move_panel_items`, `remove_panel_items`.
+  `move_panel_items`, `delete_panel_items`.
 - Une page d'implantation peut montrer une seule face (`set_page --mounting_face door`,
   `all` pour toutes les faces) : seulement la partie de la face qu'occupent ses
   appareils, avec 40 mm autour, tracée en tirets à la plus grande échelle qui tient, et
