@@ -854,3 +854,87 @@ fn undo_with_rest_takes_back_what_another_user_did_not_change_since() {
     let pages = &s.project().unwrap().pages;
     assert_eq!((pages[1].description.as_str(), &pages[2].description), ("Theirs", &before));
 }
+
+/// The demo project with a device list of two rows per page that does not follow the project, generated, and the empty
+/// page S1; with `on`, out-of-date blocks are generated again after a batch.
+fn with_device_list(on: bool) -> Session {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    run(&mut s, "add_page", json!({ "name": "S1" })).unwrap();
+    run(&mut s, "set_report_scheme", json!({ "name": "Short", "kind": "device_list", "form": { "rows": 2 } })).unwrap();
+    run(&mut s, "set_report_block", json!({ "name": "Devices", "kind": "device_list", "scheme": "Short", "per_group": false })).unwrap();
+    if on {
+        run(&mut s, "set_setting", json!({ "key": "regenerate_report_blocks", "value": "true" })).unwrap();
+    }
+    run(&mut s, "generate_report_blocks", json!({})).unwrap();
+    s
+}
+
+/// Steps that add `n` coils to the page S1, named from -K900 + `from` on.
+fn coils(from: usize, n: usize) -> Value {
+    (from..from + n).map(|i| json!({ "command": "place_symbol", "args": { "page": "S1", "symbol": "coil", "x": 20 + i * 20, "y": 100, "tag": format!("-K{}", 900 + i) } })).collect()
+}
+
+/// Whether the device list is out of date, and its number of pages.
+fn device_list(s: &mut Session) -> (bool, usize) {
+    let block = run(s, "list_report_blocks", json!({})).unwrap()[0].clone();
+    (block["out_of_date"].as_bool().unwrap(), block["pages"].as_array().unwrap().len())
+}
+
+#[test]
+fn report_blocks_out_of_date_are_generated_again_after_a_batch_only_where_the_setting_asks_for_it() {
+    let mut s = with_device_list(false);
+    let (stale, pages) = device_list(&mut s);
+    assert!(!stale);
+    run(&mut s, "batch", json!({ "steps": coils(0, 4) })).unwrap();
+    assert_eq!(device_list(&mut s), (true, pages), "off by default");
+
+    let mut s = with_device_list(true);
+    let before = s.project().unwrap().clone();
+    run(&mut s, "batch", json!({ "steps": coils(0, 4) })).unwrap();
+    assert_eq!(device_list(&mut s), (false, pages + 2));
+    let after = s.project().unwrap().clone();
+    run(&mut s, "undo", json!({})).unwrap();
+    assert!(*s.project().unwrap() == before, "one undo takes the batch back with the pages");
+    run(&mut s, "redo", json!({})).unwrap();
+    assert!(*s.project().unwrap() == after, "one redo brings both again");
+
+    // A command run alone is no batch; the next batch takes what it left, but not one that changes nothing.
+    run(&mut s, "place_symbol", coils(4, 1)[0]["args"].clone()).unwrap();
+    assert!(device_list(&mut s).0);
+    run(&mut s, "batch", json!({ "steps": [{ "command": "list_report_blocks" }] })).unwrap();
+    assert!(device_list(&mut s).0);
+    run(&mut s, "batch", json!({ "steps": coils(5, 1) })).unwrap();
+    assert_eq!(device_list(&mut s), (false, pages + 3));
+
+    // A frozen block keeps its pages.
+    run(&mut s, "set_report_block", json!({ "name": "Devices", "frozen": true })).unwrap();
+    let held = s.project().unwrap().pages.iter().filter(|p| p.report.is_some()).cloned().collect::<Vec<_>>();
+    run(&mut s, "batch", json!({ "steps": coils(6, 4) })).unwrap();
+    assert!(s.project().unwrap().pages.iter().filter(|p| p.report.is_some()).eq(held.iter()));
+}
+
+#[test]
+fn a_stored_script_and_a_program_are_batches_for_the_report_blocks() {
+    let mut s = with_device_list(true);
+    let pages = device_list(&mut s).1;
+    run(&mut s, "define_script", json!({ "definition": { "name": "coils", "help": "Adds two coils", "steps": coils(0, 2) } })).unwrap();
+    run(&mut s, "script_coils", json!({})).unwrap();
+    assert_eq!(device_list(&mut s), (false, pages + 1));
+    run(&mut s, "run_code", json!({ "code": "oec.place_symbol({ page: 'S1', symbol: 'coil', x: 200, y: 150, tag: '-K950' }); oec.place_symbol({ page: 'S1', symbol: 'coil', x: 220, y: 150, tag: '-K951' });" })).unwrap();
+    assert_eq!(device_list(&mut s), (false, pages + 2));
+}
+
+#[test]
+fn an_unattended_run_generates_the_report_blocks_of_each_project_once_more() {
+    let dir = temp_dir("project-run-reports");
+    let file = dir.join("p.oec").display().to_string();
+    let mut s = with_device_list(true);
+    let pages = device_list(&mut s).1;
+    run(&mut s, "save_project", json!({ "path": file })).unwrap();
+    // Commands of their own, no `batch` among them.
+    let done = run(&mut session(), "run_script", json!({ "files": file, "steps": coils(0, 2) })).unwrap();
+    assert_eq!(done["results"][0]["ok"], true, "{done}");
+    run(&mut s, "open_project", json!({ "path": file, "discard": true })).unwrap();
+    assert_eq!(device_list(&mut s), (false, pages + 1));
+}

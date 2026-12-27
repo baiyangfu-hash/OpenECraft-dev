@@ -6420,3 +6420,84 @@ fn a_journal_that_could_not_be_opened_is_an_error_of_its_folder_only() {
     s.replace(demo_project(), None, None);
     assert_eq!(s.journal_error(), None);
 }
+
+/// The demo project with a device list that does not follow the project, generated, shown, with out-of-date blocks
+/// generated again after a batch; and the queue its work beside the window waits in.
+fn with_device_list() -> (Session, Plugins, Queue) {
+    use openecraft_core::{model::ReportKind, report_blocks::{generate_all_with, ReportBlock}, settings};
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    settings::set(&mut prj, settings::REGENERATE_REPORT_BLOCKS, "true").unwrap();
+    prj.report_blocks = vec![ReportBlock { name: "Devices".into(), kind: ReportKind::DeviceList.into(), per_group: false, ..Default::default() }];
+    let mut s = Session::new(prj, None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let reports = plugins.reports_of(&s.prj);
+    s.edit(openecraft_core::engine::Origin::Editor, "generate_report_blocks", |p| _ = generate_all_with(p, reports).unwrap());
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    settle(&mut s, &plugins, &queue);
+    (s, plugins, queue)
+}
+
+/// Runs a batch that adds a device to the first schematic page.
+fn add_device(s: &mut Session, plugins: &Plugins, tag: &str) {
+    let page = s.prj.pages.iter().find(|p| p.kind == PageKind::Schematic).unwrap().name.clone();
+    let step = serde_json::json!({ "command": "place_symbol", "args": { "page": page, "symbol": "coil", "x": 200, "y": 200, "tag": tag } });
+    s.run_batch(plugins, &plugins.batch(&[step]).unwrap(), openecraft_core::engine::Origin::Mcp).unwrap();
+}
+
+fn regenerated(s: &Session, before: &str) -> bool {
+    s.prj.report_blocks[0].result != before
+}
+
+#[test]
+fn report_blocks_are_generated_again_beside_the_window_in_the_step_of_the_batch() {
+    let (mut s, plugins, queue) = with_device_list();
+    let (before, steps, hash) = (s.prj.project.clone(), s.history.undo_steps(), s.prj.report_blocks[0].result.clone());
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    assert!(!regenerated(&s, &hash), "the window does not wait for it");
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps + 1);
+    let after = s.prj.project.clone();
+    s.undo();
+    assert!(s.prj == before, "one undo takes the batch back with the pages");
+    settle(&mut s, &plugins, &queue);
+    assert!(s.prj == before, "an undo generates nothing");
+    s.redo();
+    settle(&mut s, &plugins, &queue);
+    assert!(s.prj == after);
+}
+
+#[test]
+fn an_edit_after_the_batch_leaves_its_report_blocks_out_of_date() {
+    let (mut s, plugins, queue) = with_device_list();
+    let hash = s.prj.report_blocks[0].result.clone();
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    let steps = s.history.undo_steps();
+    rename(&mut s, "Edited meanwhile");
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(!regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps + 1);
+    // A single edit is no batch either.
+    s.edit(openecraft_core::engine::Origin::Editor, "delete", |p| p.pages.iter_mut().for_each(|p| p.symbols.retain(|s| s.tag != "-K901")));
+    settle(&mut s, &plugins, &queue);
+    assert!(!regenerated(&s, &hash));
+}
+
+#[test]
+fn without_a_runner_the_report_blocks_are_generated_again_at_the_next_refresh() {
+    let (mut s, plugins, _) = with_device_list();
+    s.set_runner(None);
+    let (steps, hash) = (s.history.undo_steps(), s.prj.report_blocks[0].result.clone());
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    assert!(regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps + 1);
+}

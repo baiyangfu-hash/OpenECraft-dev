@@ -516,6 +516,8 @@ pub struct Session {
     issues_of: Option<(u64, openecraft_i18n::Lang)>,
     /// The issues ([`Session::issues_of`]) whose former keys were followed: each set is read once, not in every frame.
     keys_followed: Option<(u64, openecraft_i18n::Lang)>,
+    /// What a batch that ended leaves to do.
+    batch_end: BatchEnd,
     /// The search index of the parts of the folder ([`Session::parts_index`]) at a history
     /// state of the project of a file; none inside without a folder or index.
     parts_index: Option<(u64, Option<String>, Option<Arc<PartsIndex>>)>,
@@ -709,6 +711,15 @@ struct OutdatedBlocks {
     of: u64,
     states: Vec<(ReportBlock, Option<bool>)>,
     jobs: Slots<(), Vec<(ReportBlock, Option<bool>)>>,
+}
+
+/// The report blocks to generate again after a batch ([`Session::regenerate_after_batch`]).
+#[derive(Default)]
+struct BatchEnd {
+    /// The history state the last batch left; none: nothing waits.
+    state: Option<u64>,
+    /// The job generating them, by that state: the ops that make the pages and why blocks were left out.
+    jobs: Slots<u64, (Vec<Op>, Vec<String>)>,
 }
 
 /// Stops the build of the analysis at its next step (a panic that is not one: it carries no message).
@@ -915,6 +926,7 @@ impl Session {
             checks_replaced: false,
             issues_of: None,
             keys_followed: None,
+            batch_end: BatchEnd::default(),
             parts_index: None,
             parts_narrowing: None,
             structure_kept: Vec::new(),
@@ -1026,6 +1038,7 @@ impl Session {
         self.rebuilding_for = None;
         self.build_here = false;
         self.reports = Mutex::default();
+        self.batch_end = BatchEnd::default();
         self.waiting = None;
         self.awaiting = false;
         self.searched = false;
@@ -2284,9 +2297,14 @@ impl Session {
         // Nothing written beyond the last commit: the step compares the pages its ops name, not the project.
         self.history.set_known(self.prj.open.is_empty());
         self.prj.changed();
+        let before = self.history.state();
         let ran = plugins.run_txn(command, &mut self.history, &mut self.prj.project, origin, true, args);
         self.history.set_known(false);
         let (value, kept) = ran?;
+        // A stored script is a batch of its commands.
+        if command.script.is_some() {
+            self.batch_ended(before);
+        }
         self.structure_kept.extend(kept);
         self.structure_kept.extend(value["signature_cleared"].as_str().map(str::to_string));
         self.flush_store();
@@ -2300,7 +2318,9 @@ impl Session {
         self.commit(true);
         let known = self.prj.open.is_empty();
         self.prj.changed();
+        let before = self.history.state();
         let (values, kept) = plugins.run_batch(batch, &mut self.history, &mut self.prj.project, origin, true, known)?;
+        self.batch_ended(before);
         self.structure_kept.extend(kept);
         self.flush_store();
         Ok(values)
@@ -2317,6 +2337,7 @@ impl Session {
     ) -> Result<T, String> {
         self.commit(true);
         let known = self.prj.open.is_empty();
+        let before = self.history.state();
         let mut batch = openecraft_api::DynamicBatch::begin(&mut self.history, &mut self.prj.project, origin, true, known);
         match f(&mut batch) {
             Ok((value, true)) => {
@@ -2325,6 +2346,7 @@ impl Session {
                 if made {
                     self.prj.changed();
                     self.structure_kept.extend(kept);
+                    self.batch_ended(before);
                     self.flush_store();
                 }
                 Ok(value)
@@ -2338,6 +2360,12 @@ impl Session {
                 Err(e)
             }
         }
+    }
+
+    /// A batch that began at the history state `before` is over: the refreshes that follow generate the report blocks that
+    /// are out of date again ([`Session::regenerate_after_batch`]).
+    fn batch_ended(&mut self, before: u64) {
+        self.batch_end.state = Some(self.history.state()).filter(|s| *s != before);
     }
 
     /// How many times the project was written to its project folder since the session began: once per change, once
@@ -2768,6 +2796,64 @@ impl Session {
                 }
             }
         }
+        self.regenerate_after_batch(plugins);
+    }
+
+    /// The report blocks that are out of date after a batch are generated again where the setting asks for it
+    /// ([`Plugins::regenerates_after_batch`]), beside the window where there is a runner, once the analysis of the project
+    /// with its 3D routing is there. The pages join the undo step of the batch. A change or an undo that came first ends
+    /// it: pages made then would be a step the user did not ask for, so the blocks stay marked as out of date.
+    fn regenerate_after_batch(&mut self, plugins: &Plugins) {
+        let Some(state) = self.batch_end.state else { return };
+        if state != self.history.state() || !plugins.regenerates_after_batch(&self.prj) {
+            self.batch_end = BatchEnd::default();
+            return;
+        }
+        // An edit still open waits: given up, the batch is the last step again.
+        if self.analysis.id == 0 || !self.analysis_current() || !self.rebuilding.is_empty() || self.analysis.routes_pending || !self.all_committed() {
+            return;
+        }
+        let made = match self.batch_end.jobs.finished().into_iter().find(|(of, _)| *of == state) {
+            Some((_, Outcome::Done(made))) => made,
+            // The blocks stay out of date.
+            Some(_) => Default::default(),
+            None if self.batch_end.jobs.get(&state).is_some() => return,
+            None => {
+                openecraft_core::engine::stats::cloned_project();
+                let (prj, mut queries, list, lang) = (self.prj.clone(), self.cache.clone(), plugins.report_list(), openecraft_i18n::lang());
+                queries.set_changes(openecraft_core::changes::ChangeSet::default());
+                let mut make = move || {
+                    openecraft_i18n::with_lang(lang, || {
+                        let mut next = prj.clone();
+                        let done = openecraft_core::report_blocks::regenerate_outdated(&mut next, |p| analyse(p, &mut queries, None, list.of(p), |_, _, _| Vec::new(), &|_| {}));
+                        (openecraft_core::engine::diff(&prj, &next).into_iter().map(Op::Typed).collect::<Vec<Op>>(), done.refused)
+                    })
+                };
+                match self.runner.clone() {
+                    Some(runner) => {
+                        self.batch_end.jobs.start(&runner, state, openecraft_i18n::tr("Report blocks"), move |_: &Ctx| make());
+                        return;
+                    }
+                    None => make(),
+                }
+            }
+        };
+        self.batch_end.state = None;
+        let (ops, refused) = made;
+        self.refused.extend(refused);
+        if ops.is_empty() {
+            return;
+        }
+        self.prj.changed();
+        if self.prj.project.apply_step(&ops).is_err() {
+            return;
+        }
+        match self.track_following(ops, "generate_report_blocks") {
+            Ok(true) => self.history.join_last(),
+            Ok(false) => {}
+            // No step holds the pages: they are taken back, the project stays as committed.
+            Err(_) => self.history.drop_uncommitted(&mut self.prj.project),
+        }
     }
 
     /// The analysis of the project as it is now, built here at once (the structure; the checks beside the
@@ -3163,9 +3249,14 @@ impl Session {
 
     /// A step that follows from the one before and joins it: the event handlers answer that one only.
     fn track_following(&mut self, ops: Vec<Op>, command: &str) -> Result<bool, openecraft_core::engine::EngineError> {
+        let before = self.history.state();
         self.history.told_only = true;
         let done = self.history.try_track_ops(&self.prj, ops, command);
         self.history.told_only = false;
+        // What follows a batch is part of it.
+        if self.batch_end.state == Some(before) {
+            self.batch_end.state = Some(self.history.state());
+        }
         done
     }
 

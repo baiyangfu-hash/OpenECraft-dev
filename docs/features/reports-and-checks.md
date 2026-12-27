@@ -129,6 +129,12 @@ while the block is out of date; the page breaks are the old ones. *Frozen*
 (`set_report_block name= frozen=true`) keeps the pages of a block as they are now: they no
 longer change with the project and no command generates them again, until the block is
 unfrozen. A block that follows the project is only out of date when its pages cannot follow.
+The setting *Generate report blocks that are out of date again after a batch*
+(`project.regenerate_report_blocks`, off by default) does so at the end of each batch of
+commands: `batch`, `run_code`, a stored script and each project of `run_script`, in the undo
+step of the batch and in the language the pages have. A block with a locked or protected page
+stays out of date and is named. In the editor the pages come once the analysis is ready;
+after a change or an undo before that, the blocks stay out of date.
 
 ## Forms
 

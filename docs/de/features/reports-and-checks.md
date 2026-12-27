@@ -148,6 +148,13 @@ veraltet ist; nur die Seitenumbrüche sind die alten. *Eingefroren*
 Sie ändern sich nicht mehr mit dem Projekt, und kein Befehl erzeugt sie neu, bis der Block
 wieder freigegeben wird. Ein Block, der dem Projekt folgt, ist nur veraltet, wenn seine
 Seiten nicht folgen können.
+Die Einstellung *Veraltete Auswertungsblöcke nach einem Stapel neu erzeugen*
+(`project.regenerate_report_blocks`, anfangs aus) tut das am Ende jedes Stapels von Befehlen:
+`batch`, `run_code`, ein gespeichertes Skript und jedes Projekt von `run_script`, im
+Rückgängig-Schritt des Stapels und in der Sprache der Seiten. Ein Block mit einer gesperrten
+oder geschützten Seite bleibt veraltet und wird genannt. Im Editor kommen die Seiten, sobald
+die Auswertung des Projekts fertig ist; nach einer Änderung oder einem Rückgängig davor bleiben
+die Blöcke veraltet.
 
 ## Formulare
 

@@ -145,6 +145,12 @@ sauts de page sont les anciens. *Figé* (`set_report_block name= frozen=true`) g
 d'un bloc telles qu'elles sont maintenant : elles ne changent plus avec le projet et aucune
 commande ne les génère à nouveau, jusqu'à ce que le bloc soit libéré. Un bloc qui suit le
 projet n'est périmé que si ses pages ne peuvent pas suivre.
+Le réglage *Générer à nouveau les blocs de rapports périmés après un lot*
+(`project.regenerate_report_blocks`, désactivé par défaut) le fait à la fin de chaque lot de
+commandes : `batch`, `run_code`, un script enregistré et chaque projet de `run_script`, dans
+l'étape d'annulation du lot et dans la langue des pages. Un bloc avec une page verrouillée ou
+protégée reste périmé et est nommé. Dans l'éditeur, les pages viennent dès que l'analyse est
+prête ; après une modification ou une annulation avant cela, les blocs restent périmés.
 
 ## Formulaires
 
