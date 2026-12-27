@@ -252,7 +252,8 @@ fn check_interruption_directions(prj: &Project, idx: &Index) -> Vec<Issue> {
     for name in idx.interruptions.keys() {
         let all = idx.interruption_points(prj, name);
         let (first, last) = (all[0].page, all[all.len() - 1].page);
-        if first == last {
+        // A name with a star of its own does not run from page to page.
+        if first == last || !openecraft_core::references::star_sources(prj, &all).is_empty() {
             continue;
         }
         for (at, l) in all.iter().enumerate() {
@@ -1497,6 +1498,10 @@ fn check_wiring_marks(prj: &Project, wiring: &[RoutedWire]) -> Vec<Issue> {
     for w in wiring {
         match openecraft_core::wiring::status(prj, w) {
             openecraft_core::wiring::Status::Changed => v.push(openecraft_core::issue!(Severity::Warning, None, "Wire {} – {} changed after it was wired", w.from, w.to)),
+            openecraft_core::wiring::Status::Wrong => {
+                let note = openecraft_core::wiring::mark_of(prj, w).map(|m| m.note.clone()).unwrap_or_default();
+                v.push(openecraft_core::issue!(Severity::Warning, None, "The check of the wiring found wire {} – {} wrong: {}", w.from, w.to, note));
+            }
             openecraft_core::wiring::Status::Problem => {
                 let note = openecraft_core::wiring::mark_of(prj, w).map(|m| m.note.clone()).unwrap_or_default();
                 v.push(openecraft_core::issue!(Severity::Warning, None, "Wiring problem {} – {}: {}", w.from, w.to, note));
