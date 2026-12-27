@@ -173,6 +173,7 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     values(&mut prj.property_db.project_defaults);
     prj.whole_pages_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| values(&mut r.values));
     prj.each_symbol_mut(&mut |s| s.props.iter_mut().for_each(|pp| names.placed(pp)));
+    rename_in_texts_and_rules(prj, names);
     rename_in_items(prj, names);
     set_formats(prj, renamed, texts);
     Ok(n)
@@ -237,6 +238,31 @@ impl NewKey<'_> {
     /// A text with the placeholders of the property named anew; none when nothing changes.
     fn filled(self, text: &str) -> Option<String> {
         with_placeholders(text, &|key| self.moved(key).or_else(|| (self.short == Some(key)).then(|| self.new.to_string())))
+    }
+}
+
+/// [`rename`] in the free texts of the pages and the conditions of the project's rules.
+fn rename_in_texts_and_rules(prj: &mut Project, names: NewKey) {
+    let refilled = |x: &mut crate::model::TextItem| {
+        if let Some(t) = names.filled(&x.text) {
+            x.text = t;
+        }
+    };
+    // Also those an option switches off. Other pages are not copied where they are shared.
+    let reads = |pg: &crate::model::Page| pg.texts.iter().any(|x| names.filled(&x.text).is_some());
+    prj.whole_pages_mut_if(reads).flat_map(|pg| pg.texts.iter_mut()).for_each(refilled);
+    prj.each_switched_off_mut(&mut |item| {
+        if let crate::options::Item::Text(x) = item {
+            refilled(x);
+        }
+    });
+    // A condition names a property of the project as `prop:key`, by its full key alone.
+    for check in prj.electrical.rule_sets.iter_mut().flat_map(|set| set.checks.iter_mut()) {
+        for condition in check.when.iter_mut().chain(std::iter::once(&mut check.require)) {
+            if let Some(k) = condition.field.strip_prefix("prop:").and_then(|k| names.moved(k)) {
+                condition.field = format!("prop:{k}");
+            }
+        }
     }
 }
 
