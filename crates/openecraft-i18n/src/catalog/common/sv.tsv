@@ -194,6 +194,7 @@ Device tag	Apparatbeteckning
 Device tag of the board (default: the next free one)	Kretskortets apparatbeteckning (standard: nästa lediga)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparat som stativets jordledare går till (jordnings- eller potentialutjämningsskena); tom: ingen
 Device {}	Apparat {}
+Device {} already exists	Apparat {} finns redan
 Devices	Apparater
 Diameter (mm)	Diameter (mm)
 Dimensions	Mått
@@ -452,6 +453,7 @@ Name of the copy	Kopians namn
 Name of the plot, e.g. the cadastral parcel	Tomtens namn, t.ex. fastighetsbeteckningen
 Name of the point, e.g. a survey point	Punktens namn, t.ex. en mätpunkt
 Name of the template	Mallens namn
+Name of the title block	Namnrutans namn
 Net	Nät
 Never	Aldrig
 New group	Ny grupp
@@ -723,6 +725,7 @@ Remove the level	Ta bort nivån
 Remove the lightning protection system	Ta bort åskskyddet
 Remove the reference point	Ta bort referenspunkten
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Tog bort {} historikposter och {} filer; databasen är {} MB i stället för {} MB
+Removes the point	Tar bort punkten
 Rename the devices whose letters do not fit the scheme	Döp om apparaterna vars bokstäver inte passar schemat
 Repair	Reparation
 Report	Rapport
@@ -771,6 +774,7 @@ Saved catalog {}	Katalog {} sparad
 Saved user {}	Användare {} sparad
 Saved {}	{} sparad
 Scale	Skala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Ritningens skala: 20 för en i 1:20, vars ritningshuvud är ritat 20 gånger så stort (standard: 1)
 Scenarios	Scenarier
 Schematic	Kretsschema
 Screw	Skruv
@@ -803,6 +807,7 @@ Sign in with Cloudflare Access in the web browser…	Inloggning med Cloudflare A
 Sign out	Logga ut
 Sign the report	Signera protokollet
 Signal lamp	Signallampa
+Signal range	Signalområde
 Signal type	Signaltyp
 Signature	Signatur
 Signed	Signerad

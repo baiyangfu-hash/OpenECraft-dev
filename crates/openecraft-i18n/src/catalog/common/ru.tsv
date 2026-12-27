@@ -194,6 +194,7 @@ Device tag	Обозначение устройства
 Device tag of the board (default: the next free one)	Обозначение устройства платы (по умолчанию: следующее свободное)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Устройство, к которому идёт заземляющий проводник конструкции (шина заземления или уравнивания потенциалов); пусто: нет
 Device {}	Устройство {}
+Device {} already exists	Устройство {} уже существует
 Devices	Устройства
 Diameter (mm)	Диаметр (мм)
 Dimensions	Размеры
@@ -452,6 +453,7 @@ Name of the copy	Имя копии
 Name of the plot, e.g. the cadastral parcel	Название участка, напр. кадастровый участок
 Name of the point, e.g. a survey point	Название точки, напр. геодезический пункт
 Name of the template	Имя шаблона
+Name of the title block	Имя основной надписи
 Net	Цепь
 Never	Никогда
 New group	Новая группа
@@ -723,6 +725,7 @@ Remove the level	Удалить уровень
 Remove the lightning protection system	Удалить молниезащиту
 Remove the reference point	Удалить опорную точку
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Удалено записей истории: {}, файлов: {}; база данных занимает {} МБ вместо {} МБ
+Removes the point	Удаляет точку
 Rename the devices whose letters do not fit the scheme	Переименовать устройства, буквы которых не соответствуют системе
 Repair	Ремонт
 Report	Отчёт
@@ -771,6 +774,7 @@ Saved catalog {}	Каталог {} сохранён
 Saved user {}	Пользователь {} сохранён
 Saved {}	Сохранено: {}
 Scale	Масштаб
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Масштаб чертежа: 20 для чертежа 1:20, основная надпись которого начерчена в 20 раз больше (по умолчанию: 1)
 Scenarios	Сценарии
 Schematic	Схема
 Screw	Винт
@@ -803,6 +807,7 @@ Sign in with Cloudflare Access in the web browser…	Вход через Cloudfl
 Sign out	Выйти
 Sign the report	Подписать протокол
 Signal lamp	Сигнальная лампа
+Signal range	Диапазон сигнала
 Signal type	Тип сигнала
 Signature	Подпись
 Signed	Подписано

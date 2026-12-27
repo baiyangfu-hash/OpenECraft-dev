@@ -530,7 +530,6 @@ Device model {}: the symbols or the paths are missing	Модель пристр�
 Device tag {} must not contain blanks or the separators ; | , :	Позначення {} не повинно містити пробіли та роздільники ; | , :
 Device tag {} must not contain the reserved character {}	Позначення пристрою {} не повинно містити зарезервований знак {}
 Device tag {} must start with -, =, + or #	Позначення {} має починатися з -, =, + або #
-Device {} already exists	Пристрій {} вже існує
 Device {} does not exist	Пристрій {} не існує
 Devices and connection points	Пристрої та точки підключення
 Devices by structure	Пристрої за структурою
@@ -727,6 +726,7 @@ Field segment {} refers to the missing node {}	Ділянка траси {} по
 Fieldbus	Польова шина
 File name written into the file header	Назва файлу, що записується в заголовок файлу
 Fill level (%)	Ступінь заповнення (%)
+Filled area	Залита область
 Filter fan with outlet filter	Вентилятор із фільтром і вихідним фільтром
 Filter rating	Тонкість фільтрації
 Fire barriers and protection against thermal effects	Протипожежні перегородки та захист від теплових впливів
@@ -975,6 +975,7 @@ Input voltage	Вхідна напруга
 Inputs from	Входи від
 Inrush current	Пусковий струм
 Inside (°C)	Усередині (°C)
+Inside a square: a QR code with this content	Усередині квадрата: QR-код із цим вмістом
 Inspected circuit {}	Перевірене коло {}
 Inspection and test report: SELV, PELV and separation	Протокол огляду та випробувань: БННН, ЗННН і розділення
 Inspection and test report: data	Протокол огляду та випробувань: дані
@@ -2026,7 +2027,6 @@ Signal	Сигнал
 Signal and operating devices	Сигнальні пристрої та пристрої керування
 Signal devices	Сигнальні пристрої
 Signal name	Назва сигналу
-Signal range	Діапазон сигналу
 Signed by	Підписав
 Signed on	Дата підпису
 Silencer	Глушник
@@ -2387,6 +2387,7 @@ The revision is already released	Ревізію вже затверджено
 The revision is not approved	Ревізію не погоджено
 The revision is not in review	Ревізія не на рецензуванні
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Приміщення з рядом шаф і насосами: двигуни насосів, живлені через кабельні вводи в дахах шаф, насос і бак на підлозі, кульові крани та манометр на стіні, а також труби DN25 водяного контуру, прокладені в 3D уздовж траси трубопроводу на стіні.
+The scale must be greater than 0	Масштаб має бути більшим за 0
 The scheme needs a name	Схемі потрібна назва
 The separator of join stays its first argument	Роздільник join залишається його першим аргументом
 The slanted walls of {} rooms: they got corners at right angles	Похилі стіни приміщень (кількість: {}): вони отримали прямі кути
@@ -2955,6 +2956,7 @@ yellow	жовтий
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: вирізи {} і {} на {} розташовано надто близько (перемичка {} мм, щонайменше {} мм)
 {}: designation '{}' used more than once	{}: позначення '{}' використано кілька разів
 {}: device tag without device name	{}: позначення пристрою без назви пристрою
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: зображено як захисний пристрій, але жоден із його виробів не є таким із номінальним струмом, розрахунки захисту його пропускають
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: заземлювач {} не має стін, уздовж яких проходить: у будівлі немає приміщень і дахів
 {}: earth rod {} stands inside the walls of the building	{}: вертикальний заземлювач {} стоїть усередині стін будівлі
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: струм замикання {} A на {} не забезпечує вимкнення протягом {} s (потрібно {} A)
@@ -3061,6 +3063,8 @@ yellow	жовтий
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: блискавкозахист не має стін, уздовж яких проходить: у будівлі немає приміщень і дахів
 {}: the module {} of PV array {} has no electrical data	{}: модуль {} фотоелектричного поля {} не має електричних даних
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: пари, через які проходить струм, не відповідають точкам підключення його визначення функції, розрахунки зупиняються там
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номінальний струм \"{}\", заданий для пристрою, не є числом більшим за 0, розрахунки беруть струм його виробу
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номінальна потужність \"{}\", задана для пристрою, не є числом більшим за 0, розрахунки беруть потужність його виробу
 {}: the representation type {} is not active in this project	{}: тип подання {} не активний у цьому проєкті
 {}: the station has no port {}	{}: станція не має порту {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: ланцюжки фотоелектричного поля {} з'єднують {} модулів, у полі {}

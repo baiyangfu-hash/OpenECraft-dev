@@ -319,10 +319,13 @@ fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str,
 /// the item it runs into; an error for a text below the least height.
 fn check_readability(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist) -> Vec<Issue> {
     let limits = readability_limits(prj);
+    // The contact image of a coil reads the functions of its device.
+    let _kept = openecraft_core::properties::keep_device_symbols(prj);
     // A potential runs over every page: its number is found once, not on each of them.
     let numbers = openecraft_core::wirenum::wire_numbers_by_page(prj, open);
+    let drawn = openecraft_core::wirenum::numbers_drawn_by_page(prj, open);
     let cored = openecraft_core::netlist::CoredPages::new(prj, nets, open);
-    (0..prj.pages.len()).flat_map(|page_i| readability_on(prj, idx, nets, open, &cored, page_i, limits, Some(&numbers[page_i]))).collect()
+    drawn.into_iter().enumerate().flat_map(|(page_i, drawn)| readability_on(prj, idx, nets, open, &cored, page_i, limits, Some((&numbers[page_i], drawn.into())))).collect()
 }
 
 /// The height of the capitals below which a text is warned of and the least one, and the
@@ -333,16 +336,17 @@ fn readability_limits(prj: &Project) -> (f32, f32, f32) {
 }
 
 /// The readability warnings of one page ([`check_readability`]): the entry of a run on some pages.
-/// `numbers`: the wire numbers of the page, when known; `cored`: the connections of the cable cores
-/// of each page, read with what they need of the project found once for all pages.
+/// `numbers`: the numbers of the wires of the page and those drawn on it, when known; `cored`: the
+/// connections of the cable cores of each page, read with what they need of the project found once for all pages.
 #[allow(clippy::too_many_arguments)]
-fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, cored: &openecraft_core::netlist::CoredPages, page_i: usize, (min_height, floor, clearance): (f32, f32, f32), numbers: Option<&HashMap<u64, String>>) -> Vec<Issue> {
+fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, cored: &openecraft_core::netlist::CoredPages, page_i: usize, (min_height, floor, clearance): (f32, f32, f32), numbers: Option<(&HashMap<u64, String>, std::sync::Arc<openecraft_core::wirenum::NumbersDrawn>)>) -> Vec<Issue> {
     use openecraft_core::issue;
     use openecraft_core::geom::P;
     use openecraft_core::render::readability::{drawn_with, faults, findings, sheet, Clash, FaultKind};
     let mut v: Vec<Issue> = Vec::new();
+    let (numbers, numbers_drawn) = numbers.unzip();
     if let Some(page) = prj.pages.get(page_i).filter(|pg| matches!(pg.kind, PageKind::Schematic | PageKind::Overview | PageKind::Graphic)) {
-        let d = drawn_with(prj, idx, nets, open, page_i, &cored.on_page(page_i));
+        let d = drawn_with(prj, idx, nets, open, page_i, &cored.on_page(page_i), numbers_drawn);
         let found = findings(&d, clearance);
         let faults = faults(&d, &sheet(prj, page_i), min_height, floor);
         if found.is_empty() && faults.is_empty() {
@@ -673,9 +677,11 @@ pub fn check(prj: &Project, idx: &Index, nl: &Netlist) -> Vec<Issue> {
     }
     v.extend(open_points(prj, nl, false));
     for net in &nl.nets {
-        if net.name.contains(" / ") {
-            let target = net.pins.first().map(|p| (p.page, prj.pages[p.page].symbols[p.sym].id));
-            v.push(openecraft_core::issue!(Severity::Error, target, "Short circuit between potentials {}", net.name));
+        let target = || net.pins.first().map(|p| (p.page, prj.pages[p.page].symbols[p.sym].id));
+        if let Some(potentials) = openecraft_core::potentials::short_name(prj, net) {
+            v.push(openecraft_core::issue!(Severity::Error, target(), "Short circuit between potentials {}", potentials));
+        } else if let Some((a, b)) = openecraft_core::potentials::doubtful_between(prj, net) {
+            v.push(openecraft_core::issue!(Severity::Warning, target(), "The potentials {} and {} are joined: check that this is intended", a, b));
         }
     }
     v.sort_by_key(|i| i.severity);
@@ -1162,7 +1168,7 @@ fn check_core_count(prj: &Project) -> Vec<Issue> {
 
 /// Potential definitions and the colours / cross-sections of the connections.
 fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
-    use openecraft_core::potentials::{is_protective, normalize_color, props_of, runs, sets_values, Source};
+    use openecraft_core::potentials::{is_protective, joined_net, normalize_color, props_of, runs, sets_values, short_between, Source};
     let mut v = Vec::new();
     let mut names: HashMap<&str, usize> = HashMap::new();
     for d in &prj.potentials {
@@ -1208,11 +1214,24 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
         let Some(&(pi, wid)) = run.wires.first() else { continue };
         let at = Some((pi, wid));
         let p = props_of(prj, nl, run);
-        if p.potential.contains(" / ") {
-            continue;
-        }
+        let protective = match joined_net(nl, &p.potential) {
+            Some(n) if short_between(prj, n).is_some() => continue,
+            // The joined name has no definition: nobody chose this colour.
+            Some(_) if p.color_source == Source::Default => continue,
+            // Behind a pole it is no protective conductor (`passed_potential`).
+            Some(_) if p.passed => false,
+            Some(n) => {
+                let symbols = || n.labels.iter().filter(|l| l.1).map(|l| is_protective(prj, &l.0));
+                // 0V or N on PE: the net does not tell which of its wires are protective conductors.
+                if symbols().any(|p| p) && !symbols().all(|p| p) {
+                    continue;
+                }
+                symbols().all(|p| p)
+            }
+            None => is_protective(prj, &p.potential),
+        };
         let color = normalize_color(&p.color);
-        if is_protective(prj, &p.potential) {
+        if protective {
             if !color.is_empty() && color != "GNYE" {
                 v.push(openecraft_core::issue!(Severity::Error, at, "Protective conductor {} with wire colour {} (must be GNYE)", p.potential, p.color));
             }
