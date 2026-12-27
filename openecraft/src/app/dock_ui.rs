@@ -429,6 +429,9 @@ impl App {
                     self.report_kind = ReportKind::PotentialList.into();
                     self.show_reports = true;
                 }
+                if let Some(label) = asked.place {
+                    self.editor.place_in_sequence(vec![openecraft_canvas::editor::PlacePayload { symbol: "pot", label, ..Default::default() }]);
+                }
                 if let Some((page, id)) = asked.jump {
                     self.goto(page, id);
                 }
@@ -613,6 +616,7 @@ impl App {
             }
             T::Revisions => {
                 let user = self.user_name();
+                self.count_weak_checks(ui.ctx());
                 let out = super::revisions_ui::revisions_pane(&mut self.session, &mut self.revisions_ui, &user, &mut self.editor.show_revision_marks, ui);
                 let ctx = ui.ctx().clone();
                 match out.notice {
