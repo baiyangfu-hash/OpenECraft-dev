@@ -121,6 +121,7 @@ impl Session {
         self.may_edit()?;
         // A Save as moves the project to another folder.
         self.finish_fold();
+        self.not_moving()?;
         let branches = self.branches()?;
         self.folder_written()?;
         // Only the floor of the ids changes, which is never compared.
@@ -166,6 +167,7 @@ impl Session {
             return Ok(());
         }
         self.finish_fold();
+        self.not_moving()?;
         let branch = self.branches()?.open(name)?;
         // The branch shown before creates its objects as the same working copy.
         let head = branch.branch.head(&self.prj.project)?;
@@ -338,6 +340,7 @@ impl Session {
         // What is still open is a step of its own, not lost.
         self.commit(true);
         self.finish_fold();
+        self.not_moving().map_err(one)?;
         let branch = self.read_branch(name).map_err(one)?;
         if !again {
             branch.first_merge().map_err(one)?;

@@ -413,6 +413,9 @@ pub struct Session {
     save_as_due: Option<saving_as::Due>,
     /// What came of the last one ([`Session::take_saved_as`]).
     saved_as: Option<Result<String, String>>,
+    naming: Option<saving_as::Naming>,
+    /// How long a manifest another program holds is tried; none: as long as usual.
+    save_as_patience: Option<std::time::Duration>,
     /// Requests of other programs are being answered ([`Session::serve_clients`]).
     serving: bool,
     /// The lease of a share this session hosts its folder under ([`Session::host_under_lease`]).
@@ -881,6 +884,8 @@ impl Session {
             saved_beside: None,
             save_as_due: None,
             saved_as: None,
+            naming: None,
+            save_as_patience: None,
             serving: false,
             lease: None,
             lease_folded: 0,
@@ -1214,6 +1219,8 @@ impl Session {
     /// if that is not the one of now; `resend`: the steps it lacks then, for a program that hosts it.
     fn attach(&mut self, from: Option<Arc<layout::FolderGraphics>>, written: Option<Project>, resend: Vec<(u64, openecraft_core::engine::Txn)>) {
         self.finish_fold();
+        // Saved to another place meanwhile.
+        self.leave_naming();
         let fs = self.file_system();
         let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && fs.is_file(f)).map(std::path::Path::to_path_buf);
         self.drawings = self.folder_drawings(folder.as_deref());
@@ -1607,19 +1614,19 @@ impl Session {
     /// Hands the committed transactions (an edit, undo or redo) to the journal and folds them
     /// into the files when it is time ([`FoldTimes`]).
     fn flush_store(&mut self) {
-        if let Some(folding) = &mut self.folding {
-            folding.note_steps(&self.history);
-        }
+        self.note_steps();
         self.flush_branch();
         if self.stored.is_none() {
             // A project without a folder may be saved to its first one.
             self.take_folded();
-            return self.start_save_as();
+            self.start_save_as();
+            return self.take_named();
         }
         self.feed_journal();
         self.take_folded();
         self.start_save();
         self.start_save_as();
+        self.take_named();
         // Files another program changed are read first, where the project may change ([`Session::serve_clients`]).
         if self.folding.is_none() && self.foreign.is_none() && self.unfolded() && self.fold_due((self.clock)()) {
             self.fold_beside();
@@ -1735,8 +1742,7 @@ impl Session {
     /// ([`Session::serve_clients`]).
     pub fn fold_due_in(&self) -> Option<std::time::Duration> {
         let now = (self.clock)();
-        let named = self.folding.as_ref().and_then(|folding| folding.place()).map(saving_as::Place::named_again_at).filter(|at| *at > 0 && !self.stays_for_now());
-        let retry = self.unhosted.as_ref().map(local::Unhosted::retry_at).or(named);
+        let retry = self.unhosted.as_ref().map(local::Unhosted::retry_at);
         if self.folding.is_some() || !self.unfolded() {
             return retry.map(|at| std::time::Duration::from_millis(at.saturating_sub(now)));
         }
@@ -1791,6 +1797,9 @@ impl Session {
     /// or drops it once discarded.
     fn leave_folder(&mut self) {
         self.wait_for_files();
+        if !self.finish_save_as() {
+            self.leave_naming();
+        }
         self.fold_committed();
         self.keep_undecided();
         if self.discarded {
