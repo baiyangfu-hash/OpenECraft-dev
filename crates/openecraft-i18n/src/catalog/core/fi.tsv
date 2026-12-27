@@ -286,6 +286,7 @@ Bonding conductor {} refers to the unknown bonding point {}	Potentiaalintasausjo
 Bonding conductor {} – {} has no cross-section	Potentiaalintasausjohtimella {} – {} ei ole poikkipinta-alaa
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	Potentiaalintasausjohtimen {} – {} poikkipinta-ala on {} mm², vähintään {} mm² vaaditaan
 Bonding {}	Potentiaalintasaus {}
+Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Kirjanmerkit sivupuun mukaan (structure, oletus) tai ryhmänä sivutyyppiä kohti (page_type)
 Both ends	Molemmat päät
 Bounce time	Värähtelyaika
 Bracket	Kiinnike
@@ -3207,6 +3208,7 @@ Unknown kind of furniture: {}	Tuntematon kalusteen laji: {}
 Unknown letter-code class: {}	Tuntematon kirjaintunnuksen luokka: {}
 Unknown mounting point: {}	Tuntematon asennuspiste: {}
 Unknown object: {}	Tuntematon objekti: {}
+Unknown order of the bookmarks: {}	Tuntematon kirjanmerkkien järjestys: {}
 Unknown output mode {}, use colour, grey or bw	Tuntematon tulostustila {}, käytä arvoa colour, grey tai bw
 Unknown override level: {}	Tuntematon ohitustaso: {}
 Unknown picture type {}, use {}	Tuntematon kuvatyyppi {}, käytä: {}
@@ -3221,6 +3223,7 @@ Unknown type {}	Tuntematon tyyppi {}
 Unknown unit group: {}	Tuntematon yksikköryhmä: {}
 Unknown use of a room: {}	Tilan tuntematon käyttötarkoitus: {}
 Unknown variable {}	Tuntematon muuttuja {}
+Unknown zoom {}: keep, page or 10 to 1600 percent	Tuntematon zoomaus {}: keep, page tai 10–1600 prosenttia
 Unsupported PDF filter {}	PDF-suodatinta {} ei tueta
 Unterminated symbol record	Päättämätön symbolitietue
 Unused connection points	Käyttämättömät liitäntäpisteet
@@ -3296,6 +3299,7 @@ Wavemeter	Aallonpituusmittari
 Wearing part	Kulutusosa
 Weld stud	Hitsauspultti
 Wetted material	Väliaineen kanssa kosketuksissa oleva materiaali
+What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Mitä linkki sivun kohtaan näyttää: keep (katseluohjelman zoomaus, oletus), page (koko sivu) tai prosenttiosuus piirustuksen koosta, esim. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Se, minkä lika jättää päivänvalosta lasille, on yli 0 ja enintään 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	Se, mitä pohjapiirroslehdet piirtävät tilojensa viereen, esimerkiksi selitteet ja huomautukset
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Missä {} viittaukseen päättyvää johtoa jatkuu: mikään toisen lehden viittaus ei osoita takaisin
@@ -4066,16 +4070,4 @@ yellow	keltainen
 Δt0.5 (K)	Δt0,5 (K)
 Δt1.0 (K)	Δt1,0 (K)
 … {} more rows	… {} riviä lisää
-The table takes 1 to {} rows	Taulukkoon mahtuu 1–{} riviä
-The width of the table must be from 20 to 1000 mm	Taulukon leveyden on oltava 20–1000 mm
-The text height of the table must be from 1 to 10 mm	Taulukon tekstin korkeuden on oltava 1–10 mm
-No report table with id {}	Ei raporttitaulukkoa tunnisteella {}
-Unknown zoom {}: keep, page or 10 to 1600 percent	Tuntematon zoomaus {}: keep, page tai 10–1600 prosenttia
-Unknown order of the bookmarks: {}	Tuntematon kirjanmerkkien järjestys: {}
-What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Mitä linkki sivun kohtaan näyttää: keep (katseluohjelman zoomaus, oletus), page (koko sivu) tai prosenttiosuus piirustuksen koosta, esim. 200
-Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Kirjanmerkit sivupuun mukaan (structure, oletus) tai ryhmänä sivutyyppiä kohti (page_type)
-Sets the standard form of a report, which its pages and blocks without a scheme use	Asettaa raportin vakiolomakkeen, jota sen kaaviottomat sivut ja lohkot käyttävät
-Report the form belongs to	Raportti, johon lomake kuuluu
-The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Koko lomake muodossa, jonka set_report_scheme ottaa, piirretylle layout; ilman sitä raportti saa taas sisäisen lomakkeensa
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (oletus), connections, terminals, cables, plugs, plc, pages, parts, inspection tai inspection_data
 … {} more rows: Page properties › Continue on following pages	… {} riviä lisää: Sivun ominaisuudet › Jatka seuraaville sivuille

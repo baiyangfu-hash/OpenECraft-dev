@@ -198,6 +198,7 @@ Bonding conductor {} refers to the unknown bonding point {}	Il conduttore equipo
 Bonding conductor {} – {} has no cross-section	Il conduttore equipotenziale {} – {} non ha sezione
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	Il conduttore equipotenziale {} – {} ha {} mm², sono richiesti almeno {} mm²
 Bonding {}	Collegamento equipotenziale {}
+Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Segnalibri secondo l'albero delle pagine (structure, predefinito) o in un gruppo per tipo di pagina (page_type)
 Both ends	Entrambe le estremità
 Bounce time	Tempo di rimbalzo
 Brake (electromagnetic)	Freno (elettromagnetico)
@@ -2583,6 +2584,7 @@ Unknown kind of furniture: {}	Tipo di arredo sconosciuto: {}
 Unknown letter-code class: {}	Classe del codice letterale sconosciuta: {}
 Unknown mounting point: {}	Punto di montaggio sconosciuto: {}
 Unknown object: {}	Oggetto sconosciuto: {}
+Unknown order of the bookmarks: {}	Ordine dei segnalibri sconosciuto: {}
 Unknown revision	Revisione sconosciuta
 Unknown settings level: {}	Livello di impostazioni sconosciuto: {}
 Unknown symbol '{}'	Simbolo sconosciuto '{}'
@@ -2590,6 +2592,7 @@ Unknown tool {}	Utensile sconosciuto {}
 Unknown type {}	Tipo sconosciuto {}
 Unknown use of a room: {}	Uso di un locale sconosciuto: {}
 Unknown variable {}	Variabile sconosciuta {}
+Unknown zoom {}: keep, page or 10 to 1600 percent	Zoom sconosciuto {}: keep, page o da 10 a 1600 percento
 Unused connection points	Punti di connessione non utilizzati
 Upper limit of the setting range	Limite superiore del campo di regolazione
 Upstream	A monte
@@ -2654,6 +2657,7 @@ Wavemeter	Ondametro
 Wearing part	Parte soggetta a usura
 Weld stud	Perno a saldare
 Wetted material	Materiale a contatto con il fluido
+What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Cosa mostra un collegamento a un punto di una pagina: keep (lo zoom del visualizzatore, predefinito), page (l'intera pagina) o una percentuale della dimensione del disegno, ad es. 200
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Ciò che la sporcizia lascia passare della luce diurna sul vetro è superiore a 0 e al massimo 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	Ciò che i fogli delle piante disegnano accanto ai loro locali, come legende e note
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Dove continuano {} conduttori che terminano su un rimando: nessun rimando dell'altro foglio punta indietro
@@ -3180,15 +3184,3 @@ yellow	giallo
 {}{} is {} mm off its position (tolerance {} mm)	{}{} si discosta di {} mm dalla sua posizione (tolleranza {} mm)
 ~ length assumed: no wire of the connector has a length	~ lunghezza ipotizzata: nessun conduttore del connettore ha una lunghezza
 … {} more rows	… altre {} righe
-The table takes 1 to {} rows	La tabella accetta da 1 a {} righe
-The width of the table must be from 20 to 1000 mm	La larghezza della tabella deve essere da 20 a 1000 mm
-The text height of the table must be from 1 to 10 mm	L'altezza del testo della tabella deve essere da 1 a 10 mm
-No report table with id {}	Nessuna tabella di report con ID {}
-Unknown zoom {}: keep, page or 10 to 1600 percent	Zoom sconosciuto {}: keep, page o da 10 a 1600 percento
-Unknown order of the bookmarks: {}	Ordine dei segnalibri sconosciuto: {}
-What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Cosa mostra un collegamento a un punto di una pagina: keep (lo zoom del visualizzatore, predefinito), page (l'intera pagina) o una percentuale della dimensione del disegno, ad es. 200
-Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Segnalibri secondo l'albero delle pagine (structure, predefinito) o in un gruppo per tipo di pagina (page_type)
-Sets the standard form of a report, which its pages and blocks without a scheme use	Imposta il modulo standard di un report, usato dalle sue pagine e dai blocchi senza schema
-Report the form belongs to	Report a cui appartiene il modulo
-The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	L'intero modulo come lo accetta set_report_scheme, con layout per uno disegnato; senza, il report riprende il modulo integrato
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (predefinito), connections, terminals, cables, plugs, plc, pages, parts, inspection o inspection_data
