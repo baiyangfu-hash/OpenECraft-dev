@@ -377,10 +377,17 @@ pub fn place_again(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme, id: &
 }
 
 /// Marks the texts of a symbol of a scheme that differ from those it had `before` or are new, so that placing the scheme
-/// again keeps them.
+/// again keeps them ([`mark_property`]).
 pub fn mark_changes(before: &SymbolInst, s: &mut SymbolInst) {
+    let changed: std::collections::BTreeSet<String> = s.props.iter().filter(|pp| !before.props.contains(pp)).map(|pp| pp.key.clone()).collect();
+    changed.iter().for_each(|key| mark_property(s, key));
+}
+
+/// Marks all texts of the property `key` at a symbol of a scheme: they take the place of the scheme's texts of `key`
+/// together ([`place_again`]), so one left without the mark would be lost.
+pub fn mark_property(s: &mut SymbolInst, key: &str) {
     if !s.scheme.is_empty() {
-        s.props.iter_mut().filter(|pp| !before.props.contains(pp)).for_each(|pp| pp.local = true);
+        s.props.iter_mut().filter(|pp| pp.key == key).for_each(|pp| pp.local = true);
     }
 }
 

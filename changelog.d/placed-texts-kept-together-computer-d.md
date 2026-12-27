@@ -1,0 +1,1 @@
+- **No text of an arrangement is lost at a symbol:** when an arrangement shows the same property twice and one of the two texts is changed at a symbol, in the panel or with `place_property`, both now stay when the arrangement is placed again. Before, the unchanged one disappeared.
