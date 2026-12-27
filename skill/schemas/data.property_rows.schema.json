@@ -8590,6 +8590,27 @@
           "description": "Report scheme",
           "title": "cable.report_scheme"
         },
+        "0.547": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Leave out of addressing",
+          "title": "plc.not_addressed"
+        },
         "0.76": {
           "anyOf": [
             {
