@@ -131,6 +131,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
         let locked = session.prj.pages.iter().filter(|p| p.locked).count();
         let open_rev = revision::open_revision(&session.prj);
         let mut marking = None;
+        let mut drafts = None;
         let mut edited = None;
         let mut look = None;
         ui.scope(|ui| {
@@ -324,7 +325,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                         out.overview = icons::text_button(ui, Icon::Report, tr("Revision overview")).clicked();
                     });
                     marking = marking_choice(&session.prj, ui);
-                    marking = marking.or(draft_pages(session, &mut *st, ui, &mut out));
+                    drafts = draft_pages(session, &mut *st, ui, &mut out);
                     look = marker_look(&session.prj.revision_marking.marker, ui);
                     for pc in &session.analysis.changes {
                         let title = match pc.page {
@@ -372,6 +373,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
             steps.push(Step::LockAll(l));
         }
         steps.extend(marking);
+        steps.extend(drafts);
         for s in steps {
             if let Some(notice) = revisions_step(session, st, user, s) {
                 out.notice = Some(notice);
