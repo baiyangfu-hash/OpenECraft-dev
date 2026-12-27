@@ -512,6 +512,20 @@ fn a_safety_check_off_or_lowered_is_always_shown_with_its_findings() {
     .unwrap();
 }
 
+/// What programs changed is in the question too: before the step, which makes it part of the release, and by it.
+#[test]
+fn the_question_before_a_release_lists_what_programs_changed() {
+    let mut prj = project();
+    prj.workflow = Default::default();
+    let off = step(&prj, &agent(), |p| p.check_settings.set_enabled("wires", false)).unwrap();
+    let ask = asked(|q| q.contains("Check wires (") && q.contains("by MCP (test) 2026-12-26") && q.contains("Check emc ("));
+    step(&off, &Maker { ask, ..CLI }, |p| {
+        p.check_settings.set_enabled("emc", false);
+        revision::create(p, "Z", "", "", "", false);
+    })
+    .unwrap();
+}
+
 const CLI: Maker = Maker { origin: Origin::Cli, code: None, name: "", date: "2026-12-26", person: "Kim", ask: None, outside: &[] };
 
 /// One answer covers the whole step: the question names each part of it, and it is recorded and held to the setting.

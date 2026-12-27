@@ -1157,7 +1157,7 @@ impl Plugins {
                 }
                 return Err(reason);
             }
-            Ok(v)
+            Ok(crate::builtin::check_settings::settled(prj, v))
         });
         let mut value = match result {
             Ok(v) => v,

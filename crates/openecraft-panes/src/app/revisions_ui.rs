@@ -8,7 +8,7 @@ use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::revision_style::MarkerLook;
 use openecraft_core::model::checks::CheckScheme;
 use openecraft_core::revision::{self, Status};
-use openecraft_core::signoff::{self, Weak};
+use openecraft_core::signoff::{self, Weak, SHOWN};
 use egui::{Color32, RichText};
 use openecraft_i18n::{tr, tr_fmt};
 
@@ -424,9 +424,6 @@ fn agent_changes(session: &Session, weak: &mut Option<Counted>, outside: &mut Ou
 
 /// The safety checks off or lowered, at a revision of the history and whether its analysis was ready.
 type Counted = ((u64, bool), Vec<Weak>);
-
-/// The most changes the pane lists; those of the safety checks come first.
-const SHOWN: usize = 100;
 
 /// The check schemes changed outside the program, asked of the history of the project folder when the schemes changed.
 #[derive(Default)]

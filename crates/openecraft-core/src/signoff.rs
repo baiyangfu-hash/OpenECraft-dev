@@ -243,7 +243,7 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
         }
         // What the project says, not what the caller wrote.
         let found = if way == Way::Step { found(before, after, &ask)? } else { Vec::new() };
-        if !(ask.confirm)(&question(before, after, &stops, &found, maker, way)) {
+        if !(ask.confirm)(&question(before, after, &judged, &found, maker, way)) {
             return refuse();
         }
         if way == Way::Step {
@@ -280,9 +280,10 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
 
 /// The text a person at the terminal answers: every reason once, all that is signed, the state of the safety checks where
 /// a release is among it, and the name signed with.
-fn question(before: &Project, after: &Project, stops: &[&Sign], found: &[(String, Issue)], maker: &Maker, way: Way) -> String {
+fn question(before: &Project, after: &Project, judged: &Judged, found: &[(String, Issue)], maker: &Maker, way: Way) -> String {
+    let stops: Vec<&Sign> = judged.signs.iter().chain(&judged.refused).collect();
     let mut lines: Vec<String> = Vec::new();
-    for s in stops {
+    for s in &stops {
         if !lines.contains(&s.reason) {
             lines.push(s.reason.clone());
         }
@@ -293,7 +294,11 @@ fn question(before: &Project, after: &Project, stops: &[&Sign], found: &[(String
         what.push(report_text(after));
     }
     if stops.iter().any(|s| s.releases) {
-        what.extend(release_notice(after, &crate::analysis::Analysis::build(after)));
+        what.extend(weak_checks(after, &crate::analysis::Analysis::build(after)).iter().map(Weak::text));
+        // Of the project before: with the release in it, all of them would count as seen.
+        what.extend(changes_shown(before));
+        let made = judged.records.iter().map(|c| AgentChange { by: maker.label(), date: maker.date.to_string(), ..c.clone() });
+        what.extend(made.take(SHOWN).map(|c| change_text(&c)));
         what.extend(maker.outside.iter().map(|name| changed_outside(name)));
     }
     lines.extend(what.iter().map(|w| format!("  {w}")));
@@ -1028,7 +1033,19 @@ pub fn weak_checks(prj: &Project, an: &crate::analysis::Analysis) -> Vec<Weak> {
 /// changed since the last release.
 pub fn release_notice(prj: &Project, an: &crate::analysis::Analysis) -> Vec<String> {
     let mut out: Vec<String> = weak_checks(prj, an).iter().map(Weak::text).collect();
-    out.extend(changes_since_release(prj).iter().map(|n| change_text(&n.net)));
+    out.extend(changes_shown(prj));
+    out
+}
+
+/// The most changes shown one by one before a release; those of the safety checks come first.
+pub const SHOWN: usize = 100;
+
+fn changes_shown(prj: &Project) -> Vec<String> {
+    let changes = changes_since_release(prj);
+    let mut out: Vec<String> = changes.iter().take(SHOWN).map(|n| change_text(&n.net)).collect();
+    if changes.len() > SHOWN {
+        out.push(tr_fmt!("{} more in the check settings", changes.len() - SHOWN));
+    }
     out
 }
 

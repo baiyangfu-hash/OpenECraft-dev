@@ -2345,7 +2345,8 @@ mod sign_offs {
         p.ask_sign_off = Some(|q| q.contains("Safety function Stop has no subsystems") && !q.contains("typo"));
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "accept_message", accept.clone()).is_err());
         assert!(run(&p, &mut h, &mut prj, EngineOrigin::Plugin, "accept_message", accept.clone()).is_err());
-        run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", accept.clone()).unwrap();
+        let told = run(&p, &mut h, &mut prj, EngineOrigin::Cli, "accept_message", accept.clone()).unwrap();
+        assert!(told["accepted"].as_array().unwrap().iter().any(|a| a["user"] == "Kim") && !told.to_string().contains("typo"), "the answer tells what was signed: {told}");
         assert_eq!(prj.check_settings.accepted.last().unwrap().user, "Kim", "the name of the settings, not of the parameter");
         assert_eq!(prj.check_settings.accepted.last().unwrap().message, "Safety function Stop has no subsystems");
         // A finding the project does not have is not signed.
