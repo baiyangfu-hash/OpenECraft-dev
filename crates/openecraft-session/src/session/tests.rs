@@ -6756,7 +6756,7 @@ fn a_held_empty_page_keeps_its_groups_and_the_reason_is_told() {
     let plugins = Plugins::new(Vec::<String>::new());
     let (mut s, queue) = device_list_session(&plugins, true, |p| {
         let b = &mut p.report_blocks[0];
-        (b.per_group, b.empty_page, b.groups) = (true, true, "none".into());
+        (b.per_group, b.empty_page, b.groups) = (true, Some(true), "none".into());
         let reports = plugins.reports_of(p);
         generate_all_with(p, reports).unwrap();
         let objects = report_pages(p, Some("Devices")).into_iter().map(|i| p.pages[i].id).collect();
