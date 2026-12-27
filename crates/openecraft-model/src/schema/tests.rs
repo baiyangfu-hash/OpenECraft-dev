@@ -132,19 +132,20 @@ fn rename_follows_into_the_formats_of_report_definitions() {
 #[test]
 fn rename_follows_into_the_items_of_the_project_and_its_standards() {
     let mut prj = project();
-    define(&mut prj, user("user.site", ObjectClass::Page)).unwrap();
-    define(&mut prj, user("user.site_two", ObjectClass::Page)).unwrap();
-    let id = Schema::of(&prj).by_name("user.site").unwrap().id;
-    // The items of the old name, or of the new one.
+    define(&mut prj, user("user.yard", ObjectClass::Page)).unwrap();
+    define(&mut prj, user("user.yard_two", ObjectClass::Page)).unwrap();
+    let id = Schema::of(&prj).by_name("user.yard").unwrap().id;
+    // The items of the old name, or of the new one. No built-in property has the short name `yard`: such a one keeps
+    // its placeholders.
     let items = |key: &str, short: &str| {
-        let text = format!("{{prop:{key}}} {{prop:{short}}} {{{{prop:user.site}} {{prop:user.site_two}} {{page}}");
+        let text = format!("{{prop:{key}}} {{prop:{short}}} {{{{prop:user.yard}} {{prop:user.yard_two}} {{page}}");
         let placed = || PlacedProp { key: key.into(), ..Default::default() };
         let arrangement = crate::model::props::Scheme { name: "A".into(), entries: vec![placed()], ..Default::default() };
         let item = serde_json::json!({ "type": "Text", "pos": { "x": 1, "y": 2 }, "text": text.clone(), "size": 2, "anchor": "Left" });
         let block: crate::model::forms::Form = serde_json::from_value(serde_json::json!({ "name": "B", "items": [item] })).unwrap();
         let line = Prim::Text { pos: crate::geom::p(1.0, 2.0), text: text.clone(), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: None, color: None, width_factor: 1.0 };
         let block_of_page = Prim::PropertyBlock(crate::symbols::PropertyBlock {
-            rows: vec![BlockRow::Property(key.into()), BlockRow::Text("user.site".into())],
+            rows: vec![BlockRow::Property(key.into()), BlockRow::Text("user.yard".into())],
             pos: crate::geom::p(1.0, 2.0),
             step: crate::geom::p(0.0, 3.0),
             size: 2.0,
@@ -161,7 +162,7 @@ fn rename_follows_into_the_items_of_the_project_and_its_standards() {
         template.content.texts.push(crate::model::TextItem { id: 2, text, ..Default::default() });
         crate::model::standards::Library { property_scheme: vec![arrangement], title_block: vec![block], plot_frame: vec![frame], page_template: vec![template], ..Default::default() }
     };
-    let old = items("user.site", "site");
+    let old = items("user.yard", "yard");
     prj.property_db.schemes = old.property_scheme.clone();
     prj.forms.title_blocks = old.title_block.clone();
     prj.forms.frames = old.plot_frame.clone();
@@ -225,9 +226,9 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
     use crate::model::{Page, TextItem};
     use crate::options::Item;
     let mut prj = project();
-    define(&mut prj, user("user.site", ObjectClass::Project)).unwrap();
-    let id = Schema::of(&prj).by_name("user.site").unwrap().id;
-    let text = |id: u64, key: &str| TextItem { id, text: format!("Site {{prop:{key}}}, {{{{prop:user.site}}}} {{page}}"), ..Default::default() };
+    define(&mut prj, user("user.yard", ObjectClass::Project)).unwrap();
+    let id = Schema::of(&prj).by_name("user.yard").unwrap().id;
+    let text = |id: u64, key: &str| TextItem { id, text: format!("Site {{prop:{key}}}, {{{{prop:user.yard}}}} {{page}}"), ..Default::default() };
     let form = |key: &str| {
         let item = |kind: &str| -> crate::model::forms::FormItem {
             let mut item = serde_json::json!({ "type": kind, "text": format!("{{prop:{key}}} {{Terminal}}"), "size": 2 });
@@ -248,17 +249,17 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
     let rules = |key: &str| {
         let field = format!("prop:{key}");
         let check = |field: &str| Check::new(Scope::Project, &[(field, Op::NotEmpty, "")], (field, Op::Equals, "x"), Level::Info, "Site");
-        RuleSet { id: "own".into(), checks: vec![check(&field), check("prop:user.site_code"), check("user.site")], ..Default::default() }
+        RuleSet { id: "own".into(), checks: vec![check(&field), check("prop:user.yard_code"), check("user.yard")], ..Default::default() }
     };
     let mut page: Page = prj.pages[0].clone();
-    (page.id, page.texts) = (900, vec![text(901, "user.site"), text(902, "site")]);
-    page.switched_off.push(crate::options::SwitchedOff { index: 0, item: Item::Text(text(903, "user.site")) });
+    (page.id, page.texts) = (900, vec![text(901, "user.yard"), text(902, "yard")]);
+    page.switched_off.push(crate::options::SwitchedOff { index: 0, item: Item::Text(text(903, "user.yard")) });
     prj.pages.push(page);
-    prj.forms.reports = library("user.site").report_form;
-    prj.forms.schemes = library("user.site").report_scheme;
-    prj.electrical.rule_sets = vec![rules("user.site")];
+    prj.forms.reports = library("user.yard").report_form;
+    prj.forms.schemes = library("user.yard").report_scheme;
+    prj.electrical.rule_sets = vec![rules("user.yard")];
     for standard in ["acme", "other"] {
-        prj.standards.libraries.insert(standard.into(), library("user.site"));
+        prj.standards.libraries.insert(standard.into(), library("user.yard"));
     }
     rename(&mut prj, id, "user.plant").unwrap();
     let page = prj.pages.iter().find(|p| p.id == 900).unwrap();
@@ -270,7 +271,7 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
     assert!(prj.standards.libraries.values().all(|l| *l == new));
     assert_eq!(prj.electrical.rule_sets, [rules("user.plant")]);
     let conditions: Vec<&Condition> = prj.electrical.rule_sets[0].checks.iter().map(|c| &c.require).collect();
-    assert_eq!(conditions.iter().map(|c| c.field.as_str()).collect::<Vec<_>>(), ["prop:user.plant", "prop:user.site_code", "user.site"]);
+    assert_eq!(conditions.iter().map(|c| c.field.as_str()).collect::<Vec<_>>(), ["prop:user.plant", "prop:user.yard_code", "user.yard"]);
 }
 
 #[test]

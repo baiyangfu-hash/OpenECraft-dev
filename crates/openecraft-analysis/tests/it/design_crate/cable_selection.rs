@@ -129,3 +129,24 @@ fn the_need_takes_the_highest_voltage_and_the_spares_from_their_limit() {
     let known = need(&prj, &conns, &c, 0, 0);
     assert!(known.voltage.is_some_and(|v| v >= 230.0) && !known.voltage_open);
 }
+
+/// A phase on the green-yellow core has its colour, but needs a core for a phase.
+#[test]
+fn a_phase_on_the_protective_core_counts_as_a_phase() {
+    let mut prj = motor();
+    let (phase, pe) = {
+        let rows = &prj.cables[0].core_rows;
+        let on = |name: &str| rows.iter().find(|r| r.name == name).unwrap().connection;
+        (on("1"), on("GNYE"))
+    };
+    for r in &mut prj.cables[0].core_rows {
+        r.connection = match r.name.as_str() { "1" => pe, "GNYE" => phase, _ => r.connection };
+    }
+    let conns = drawn(&prj);
+    let wanted = need(&prj, &conns, &prj.cables[0], 0, 0);
+    assert_eq!((wanted.cores, wanted.protective), (3, 1));
+    let part = Part { number: "4G".into(), group: "Cables".into(), tech_data: "Cores: 1 2 3 GNYE".into(), ..Default::default() };
+    let tag = prj.cables[0].tag.clone();
+    apply(&mut prj, &conns, &tag, &part);
+    assert_eq!(prj.cables[0].core_row("GNYE").unwrap().connection, pe, "each is on its kind of core now");
+}
