@@ -1035,3 +1035,21 @@ fn all_open_functions_of_a_device_are_placed_in_one_step() {
     assert_eq!(xs.len(), open, "one beside the other");
     assert!(run(&mut s, "place_open_functions", args(20.0, 16.0)).is_err(), "nothing is open any more");
 }
+
+#[test]
+fn a_project_part_without_a_device_is_listed_until_it_is_placed() {
+    let mut s = demo_session();
+    let mut lamp = parts::default_catalog().into_iter().find(|p| p.number == "GEN.LMP-GN-24").unwrap();
+    lamp.number = "ZZ.LAMP".into();
+    s.project_mut().unwrap().parts.push(lamp);
+    let listed = |s: &mut Session, args: Value| run(s, "list_parts_without_device", args).unwrap().as_array().unwrap().iter().map(|l| l["part"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let all = listed(&mut s, json!({}));
+    assert!(all.contains(&"ZZ.LAMP".to_string()));
+    assert!(s.project().unwrap().devices.values().flat_map(|d| &d.parts).all(|r| !all.contains(&r.number)), "none of a device");
+    assert_eq!(listed(&mut s, json!({ "part": "zz.lamp" })), ["ZZ.LAMP"]);
+    let page = s.project().unwrap().pages.iter().find(|p| p.is_editable()).unwrap().name.clone();
+    run(&mut s, "place_part", json!({ "page": page, "part": "ZZ.LAMP", "x": 20, "y": 20 })).unwrap();
+    assert!(listed(&mut s, json!({ "part": "zz.lamp" })).is_empty());
+    let bill = run(&mut s, "list_bill_of_materials", json!({ "part": "zz.lamp" })).unwrap();
+    assert_eq!(bill[0]["parts"][0]["quantity"], 1.0);
+}
