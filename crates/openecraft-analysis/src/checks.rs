@@ -19,6 +19,7 @@ use openecraft_core::symbols::Func;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 mod classes;
+mod form_contents;
 
 /// A check that reads the `areas` of its reader and nothing else: `run` gets the project with only the project
 /// areas among them ([`Reader::view`]) and the reader for the rest.
@@ -32,7 +33,7 @@ pub fn trade_of(check: &str) -> &'static str {
     match check {
         "assembly_cycle" | "variant_cycle" | "part_number_case" | "accessories" | "required_accessories" | "main_functions" | "integration" | "foreign_keys" | "record_references" | "structure" | "irregular_tags"
         | "representation_types" | "page_numbers" | "letter_codes" | "translations" | "readability" | "moved_lines" | "expensive_formats" | "standards"
-        | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" | "open_tags" | "bill_numbers" | "symbol_inputs" | "stacked_symbols" | "beside_the_frame" | "missing_forms" => "",
+        | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" | "open_tags" | "bill_numbers" | "symbol_inputs" | "stacked_symbols" | "beside_the_frame" | "missing_forms" | "form_contents" => "",
         "mounting_pages" | "duct_fill" | "climate" | "temperature_rise" | "enclosure_models" | "separation" | "mounting_marks" | "routing_3d" | "route_rules" | "door_crossings" | "drilling_patterns" | "drilling_data" => "mechanical",
         "fluid_and_process" => "fluid",
         "buildings" | "installation" | "knx" => "installation",
@@ -138,6 +139,7 @@ pub fn builtin() -> Vec<Check> {
         reading("stacked_symbols", tr_const!("Symbols on each other"), &[Area::Pages, Area::Rest], |prj, _| classes::stacked_symbols(prj)).explained(tr_const!("Two symbols have the same insertion point, so one hides the other and wires reach both. This happens when objects are pasted twice at the same place. Fix: move one of them away or delete it.")),
         reading("beside_the_frame", tr_const!("Functions beside the plot frame"), &[Area::Pages, Area::Rest, Area::Forms, Area::Template], |prj, _| classes::beside_the_frame(prj)).explained(tr_const!("The columns and rows of the plot frame give a cross reference its place on the page. A function outside of them is referred to by its page alone. Fix: move the function into the drawing area.")),
         reading("missing_forms", tr_const!("Plot frames, title blocks and report schemes of the pages"), &[Area::Pages, Area::Rest, Area::Forms, Area::Template], |prj, _| classes::missing_forms(prj)).explained(tr_const!("The page names a plot frame, a title block or a report scheme that neither the project nor its standards have, for example after it was renamed or deleted. The page is drawn with the one of the project instead. Fix: choose another in the page properties, or import the missing one.")),
+        Check::declared("form_contents", tr_const!("Placeholders and columns of the forms"), form_contents::contents, form_contents::problems).explained(tr_const!("A title block, a plot frame, the stamp or a report form names a placeholder or a column that does not exist, mostly a misspelt one or one of another report. The placeholder is printed as it is written, the column is left out, and a filter or sort order by it does nothing. The same check finds devices and cables that name a report scheme no report has. Fix: correct the name in the form, or choose another scheme.")),
         Check::declared("drilling_patterns", tr_const!("Drilling patterns of the parts"), classes::pattern_names, |parts| classes::drilling_patterns(parts)).explained(tr_const!("A mounted device chooses a drilling pattern of its part by name. A pattern without a name cannot be chosen, and of two with one name only the first is used. Fix: give every pattern of the part a name of its own in the parts management.")),
         reading("letter_codes", tr_const!("Letter codes of the device tags"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::letter_codes::problems(prj)).explained(tr_const!("The letter code of a device tag does not fit the class of its symbol in the letter code standard of the project, or the class does not exist there. Fix: change the letters of the tag, correct the class of the symbol, or choose the standard the project uses.")),
         Check::declared("translations", tr_const!("Project languages"), openecraft_core::translation::missing_counts, |counts| check_translations(counts)).explained(tr_const!("Texts of the project have no translation in one of its languages; pages and reports show them in the source language. Fix: translate the texts, or remove the language from the project languages.")),

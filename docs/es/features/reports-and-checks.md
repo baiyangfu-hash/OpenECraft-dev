@@ -518,6 +518,10 @@ símbolos con un mismo punto de inserción, *Funciones junto al marco de plano* 
 funciones que una referencia cruzada solo puede nombrar por su página. *Marcos de plano, cajetines y esquemas
 de informe de las páginas* (`missing_forms`) avisa de una página que nombra uno que el proyecto no tiene, y
 *Patrones de taladrado de los artículos* (`drilling_patterns`) de patrones sin nombre o con un nombre repetido.
+*Marcadores y columnas de los formularios* (`form_contents`) mira dentro de los propios formularios: nombra los
+marcadores de cajetines, marcos, sello y formularios de informe dibujados que nada rellena, las columnas que un
+formulario o esquema nombra y su informe no tiene, y los dispositivos y cables cuyo esquema propio no tiene
+ningún informe. Los formularios de los informes de un plugin no se juzgan.
 
 **Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, cajetines,
 formularios, esquemas y definiciones de informe, macros 3D, plantillas de página, su tabla de estilos de trazado, tablas de

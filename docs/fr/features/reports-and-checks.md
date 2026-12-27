@@ -520,7 +520,11 @@ sans points de connexion. *Symboles superposés* (`stacked_symbols`) trouve deux
 d'insertion, *Fonctions à côté du cadre de plan* (`beside_the_frame`) les fonctions qu'un renvoi ne peut
 nommer que par leur page. *Cadres de plan, cartouches et schémas de rapport des pages* (`missing_forms`)
 avertit d'une page qui en nomme un que le projet n'a pas, et *Plans de perçage des articles*
-(`drilling_patterns`) des plans sans nom ou dont le nom apparaît deux fois.
+(`drilling_patterns`) des plans sans nom ou dont le nom apparaît deux fois. *Espaces réservés et colonnes des
+formulaires* (`form_contents`) regarde dans les formulaires eux-mêmes : la vérification nomme les espaces
+réservés des cartouches, des cadres, du tampon et des formulaires de rapport dessinés que rien ne remplit, les
+colonnes qu'un formulaire ou un schéma nomme et que son rapport n'a pas, et les appareils et câbles dont
+aucun rapport n'a le schéma propre. Les formulaires des rapports d'un plugin ne sont pas jugés.
 
 **Normes** (vérification `standards`) : un projet peut chercher ses cadres, cartouches,
 formulaires, schémas et définitions de rapport, macros 3D, modèles de page, sa table de styles de tracé, ses tables de
