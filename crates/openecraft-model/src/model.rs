@@ -31,7 +31,7 @@ pub mod fluid;
 pub mod process;
 pub mod options;
 pub mod page_templates;
-pub mod page_list;
+pub mod shared_list;
 pub mod page_types;
 pub mod records;
 pub mod numbering_schemes;
@@ -109,7 +109,7 @@ pub mod file_format;
 pub use file_format::FileFormat;
 pub use jumper_links::{JumperEnd, JumperLink};
 pub use page_graphics::{PageGraphics, PageGraphicsMut, RecentPages};
-pub use page_list::PageList;
+pub use shared_list::{EnclosureList, PageList, SharedList};
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
 /// ([`crate::properties::rows`]), 5 a row with a hidden id for each level of a
@@ -178,6 +178,7 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// A text of a symbol can have a width factor ([`crate::symbols::Prim::Text`], roadmap 1.22), left out when it is 1.
 /// The project can hold files collected from its links ([`Project::collected_files`], roadmap 3.23), which the builds
 /// before would drop on a save.
+/// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -4687,7 +4688,13 @@ impl Project {
     /// that holds only its counterpart (`PlugData::mate`) names no device: it is left when the
     /// plug is deleted, and the counterpart reports the plug as gone (`plugs::problems`).
     pub fn unplaced_tags(&self) -> impl Iterator<Item = &str> {
-        let off = self.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.as_str());
+        let off = self.pages.iter().flat_map(|pg| &pg.switched_off).flat_map(|s| s.item.symbols()).map(|s| s.tag.as_str());
+        self.tags_beside_pages().chain(off.filter(|t| !t.is_empty()))
+    }
+
+    /// The tags of [`Project::unplaced_tags`] that no page of the project holds: without its switched-off symbols.
+    pub(crate) fn tags_beside_pages(&self) -> impl Iterator<Item = &str> {
+        let off = self.model_options.held_items().flat_map(|item| item.symbols()).map(|s| s.tag.as_str());
         self.devices
             .keys()
             .chain(self.strips.keys())
