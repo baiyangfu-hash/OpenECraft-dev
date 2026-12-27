@@ -50,8 +50,9 @@ fn a_line_names_the_part_references_that_can_be_edited() {
 fn a_part_is_split_by_the_location_of_its_devices() {
     let mut prj = sample::demo_project();
     let part = prj.devices.iter().find_map(|(_, d)| d.parts.first()).unwrap().clone();
+    // They have no symbol: their part counts for the whole device.
     for tag in ["=A1+L1-Z1", "=A1+L1-Z2", "=A2+L2-Z1"] {
-        prj.devices.insert(tag.into(), openecraft_core::model::DeviceData { parts: vec![openecraft_core::parts::PartRef { count: 2, id: 0, ..part.clone() }], ..Default::default() });
+        prj.devices.insert(tag.into(), openecraft_core::model::DeviceData { parts: vec![openecraft_core::parts::PartRef { count: 2, total: true, id: 0, ..part.clone() }], ..Default::default() });
     }
     prj.sync_device_ids();
     let an = builtin_analysis(&prj);
