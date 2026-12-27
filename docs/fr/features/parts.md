@@ -139,7 +139,8 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   la variante dont la règle s'applique, ou l'article de base si aucune ne s'applique ; quand les
   règles de plusieurs s'appliquent, la sélection est refusée et les nomme. `select_variants` (ligne
   de commande / MCP) suit à nouveau les règles après une modification du projet ; une variante sans
-  règle a été choisie à la main et reste. Colonne CSV `Variant rule`.
+  règle a été choisie à la main et reste. L'article de base et ses variantes avec règle entrent
+  ensemble dans le projet. Colonne CSV `Variant rule`.
 - **Textes par langue** : la description et la remarque peuvent avoir un texte pour chaque langue
   (onglet *Général*, *Autres langues*). Les rapports, la nomenclature et les exports montrent celui
   de la langue source du projet, une sortie dans une autre langue celui de sa langue ; sinon la

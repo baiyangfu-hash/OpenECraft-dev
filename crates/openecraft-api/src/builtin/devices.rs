@@ -435,8 +435,10 @@ fn set_part_data(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let price = num_in(a, "price", 0.0, 1e7)?;
     let unit = int_in(a, "price_unit", 1, 100_000)?;
     ctx.edit(|prj| {
-        let at = prj.parts.iter().position(|p| p.number == number).ok_or_else(|| unknown_part(Some(prj), number, None))?;
-        let p = &mut prj.parts[at];
+        if !prj.parts.iter().any(|p| p.number == number) {
+            return Err(unknown_part(Some(prj), number, None));
+        }
+        let p = parts::part_to_edit(prj, number).expect("checked above");
         for (text, own, by_language) in [(a.str("description"), &mut p.description, &mut p.descriptions), (a.str("note"), &mut p.note, &mut p.notes)] {
             match (text.map(str::trim), &language) {
                 (Some(""), Some(l)) => _ = by_language.remove(l),

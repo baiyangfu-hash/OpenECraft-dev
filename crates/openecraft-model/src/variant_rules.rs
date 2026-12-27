@@ -51,8 +51,7 @@ pub fn select_variants(prj: &mut Project, db: &PartsDb, tags: &[String], require
             }
             let base = if part.variant_of.is_empty() { r.number.clone() } else { part.variant_of.clone() };
             let done = by_rule(prj, Some(db), tag, &base).and_then(|new| {
-                // A base that is not known anywhere cannot take the place of its variant.
-                if new == r.number || find_part(prj, Some(db), &new).is_none() {
+                if new == r.number {
                     return Ok(());
                 }
                 replace_row(prj, db, tag, r.id, &new, required)?;

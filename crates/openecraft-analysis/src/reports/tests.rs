@@ -867,4 +867,7 @@ fn the_bom_shows_the_chosen_currency_and_never_another_price() {
     assert_eq!((row("A")[9].as_str(), row("B")[8].as_str(), row("B")[9].as_str()), ("9.00", "? CHF", "?"));
     assert!(chf.last().unwrap()[9].starts_with("9.00") && chf.last().unwrap()[9].contains('?'), "{:?}", chf.last());
     assert!(chf.iter().flatten().all(|c| c != "5.00" && c != "8.00"));
+    // A part the project lacks has no price in it either, and none in another currency.
+    prj.parts.pop();
+    assert!(rows(&prj).iter().any(|r| r[3] == "B" && r[8] == "? CHF") && rows(&prj).iter().flatten().all(|c| !c.contains("EUR")));
 }

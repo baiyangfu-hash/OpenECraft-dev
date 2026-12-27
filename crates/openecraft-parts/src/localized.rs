@@ -85,6 +85,13 @@ impl Part {
         }
     }
 
+    /// Sets the price in `currency` from the price of a single unit: the price unit stays.
+    pub fn set_single_price_in(&mut self, currency: &str, price: f32) {
+        self.set_price_in(currency, price);
+        let unit = self.price_in(currency).map_or(1, |p| p.price_unit.max(1));
+        self.set_price_in(currency, price * unit as f32);
+    }
+
     /// Sets how many units the price in `currency` refers to; false without a price in it.
     pub fn set_price_unit_in(&mut self, currency: &str, unit: u32) -> bool {
         if self.currency.trim().eq_ignore_ascii_case(currency.trim()) {

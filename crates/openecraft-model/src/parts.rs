@@ -114,6 +114,21 @@ fn ensure_with(prj: &mut Project, db: &PartsDb, number: &str, seen: &mut Vec<Str
     if part.inherits() {
         ensure_with(prj, db, &part.variant_of, seen);
     }
+    // The base and the variants chosen by rule come together, so that the rules can be followed
+    // where the database is not at hand (roadmap 4.4).
+    if has_rule(&part) {
+        ensure_with(prj, db, &part.variant_of, seen);
+    }
+    for v in db.summaries().iter().filter(|v| v.variant_of == number) {
+        if has_rule(db.whole(v)) {
+            ensure_with(prj, db, &v.number, seen);
+        }
+    }
+}
+
+/// Whether `part` is a variant chosen by rule (roadmap 4.4).
+fn has_rule(part: &Part) -> bool {
+    !part.variant_of.is_empty() && !part.variant_rule.trim().is_empty()
 }
 
 /// Adds `count` units of a part to a device; the part is copied from the database
@@ -450,12 +465,12 @@ pub fn unused_and_shown(prj: &Project) -> (Vec<String>, Vec<String>) {
 }
 
 /// `used` with what its parts name (accessories, components of an assembly, the successor, the base
-/// of a variant), at any depth.
+/// of a variant, the variants of a base that are chosen by rule), at any depth.
 fn with_named(prj: &Project, mut used: std::collections::BTreeSet<String>) -> std::collections::BTreeSet<String> {
     let mut todo: Vec<&str> = prj.parts.iter().filter(|p| used.contains(&p.number)).map(|p| p.number.as_str()).collect();
     while let Some(n) = todo.pop() {
         for p in prj.parts.iter().filter(|p| p.number == n) {
-            let named = p.accessories.iter().map(String::as_str).chain(p.components.iter().map(|c| c.number.as_str())).chain((!p.successor.is_empty()).then_some(p.successor.as_str())).chain(p.inherits().then_some(p.variant_of.as_str()));
+            let named = p.accessories.iter().map(String::as_str).chain(p.components.iter().map(|c| c.number.as_str())).chain((!p.successor.is_empty()).then_some(p.successor.as_str())).chain((p.inherits() || has_rule(p)).then_some(p.variant_of.as_str())).chain(prj.parts.iter().filter(|v| v.variant_of == n && has_rule(v)).map(|v| v.number.as_str()));
             for m in named {
                 if used.insert(m.to_string()) {
                     todo.push(m);
@@ -516,6 +531,16 @@ pub fn shown_part<'a>(prj: &'a Project, number: &str) -> Option<Cow<'a, Part>> {
 /// Whether a part from [`shown`] has no price in the currency chosen for the project.
 pub fn price_missing(prj: &Project, shown: &Part) -> bool {
     shown.price <= 0.0 && !currency(prj).is_empty()
+}
+
+/// Part `number` of the project to write its texts or prices to: one that takes fields from a base gets
+/// them first, so that a value is not taken for its default (its currency would be the one of the base).
+pub fn part_to_edit<'a>(prj: &'a mut Project, number: &str) -> Option<&'a mut Part> {
+    let at = prj.parts.iter().position(|p| p.number == number)?;
+    if prj.parts[at].inherits() {
+        prj.parts[at] = project_part(prj, number)?.into_owned();
+    }
+    Some(&mut prj.parts[at])
 }
 
 /// Copies part `number` into the project as it is stored, a variant with its bases along the chain

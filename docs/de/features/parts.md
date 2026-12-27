@@ -132,7 +132,8 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   die Variante genommen, deren Regel zutrifft, oder der Basisartikel, wenn keine zutrifft; treffen
   die Regeln mehrerer zu, wird die Auswahl abgelehnt und nennt sie. `select_variants`
   (Kommandozeile / MCP) folgt den Regeln erneut, nachdem sich das Projekt geändert hat; eine
-  Variante ohne Regel wurde von Hand gewählt und bleibt. CSV-Spalte `Variant rule`.
+  Variante ohne Regel wurde von Hand gewählt und bleibt. Der Basisartikel und seine Varianten mit
+  Regel kommen gemeinsam in das Projekt. CSV-Spalte `Variant rule`.
 - **Texte je Sprache**: Beschreibung und Hinweis können für jede Sprache einen Text haben
   (Registerkarte *Allgemein*, *Weitere Sprachen*). Auswertungen, die Stückliste und Exporte zeigen
   den der Quellsprache des Projekts, eine Ausgabe in einer anderen Sprache den ihrer Sprache; ohne

@@ -770,7 +770,7 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
         }
         TableKind::Parts => {
             let (lang, currency) = (prj.languages.source.clone(), crate::parts::currency(prj));
-            let Some(part) = prj.parts.iter_mut().find(|p| p.number == key) else { return Err(tr_fmt!("No part {}", key)) };
+            let Some(part) = crate::parts::part_to_edit(prj, key) else { return Err(tr_fmt!("No part {}", key)) };
             return Ok(match column {
                 // In the language and the currency the table shows (roadmap 4.4).
                 1 => {

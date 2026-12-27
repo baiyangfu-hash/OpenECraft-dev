@@ -843,6 +843,7 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
     for (i, (part, BomGroup { qty, used: tags, components })) in groups.iter().enumerate() {
         let pd = openecraft_core::parts::shown_part(prj, part).map(std::borrow::Cow::into_owned).unwrap_or_else(|| Part {
             description: "(part not in project – synchronize parts)".into(),
+            currency: Some(openecraft_core::parts::currency(prj)).filter(|c| !c.is_empty()).unwrap_or(Part::default().currency),
             ..Default::default()
         });
         let total = pd.total_price(*qty);

@@ -117,8 +117,8 @@ used, so a large database opens quickly.
   (`device.location = "A1"`). Selecting or assigning the base part to a device takes the variant
   whose rule holds, or the base part when none does; when the rules of several hold, the selection
   is refused and names them. `select_variants` (command line / MCP) follows the rules again after
-  the project changed; a variant without a rule was chosen by hand and stays. CSV column
-  `Variant rule`.
+  the project changed; a variant without a rule was chosen by hand and stays. The base part and its variants
+  with a rule come into the project together. CSV column `Variant rule`.
 - **Texts per language**: description and note can have a text for every language (tab *General*,
   *Other languages*). Reports, the bill of materials and exports show that of the source language
   of the project, an output in another language that of its language; without one the description

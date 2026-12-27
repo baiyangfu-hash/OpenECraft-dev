@@ -435,6 +435,7 @@ fn texts_mut(clip: &mut Clip) -> Vec<&mut String> {
     for part in &mut clip.parts {
         v.push(&mut part.number);
         v.push(&mut part.description);
+        v.extend(part.descriptions.values_mut());
     }
     v
 }

@@ -130,3 +130,27 @@ fn prices_go_out_and_come_back_in_the_chosen_currency() {
     let after = part(&prj);
     assert_eq!((after.price, &after.currency, after.price_in("XTS").map(|l| l.price)), (own.price, &own.currency, Some(7.5)));
 }
+
+/// The files have the price of a single unit: a part priced per 10 comes back unchanged, and a new price is one of a
+/// single unit too, with and without a currency chosen for the project (roadmap 4.4).
+#[test]
+fn a_price_per_several_units_survives_the_erp_file() {
+    let (mut prj, an) = setup();
+    let number = first_part(&prj, &an);
+    let c = connector("erp").unwrap();
+    let list = openecraft_parts::ListPrice { price: 90.0, price_unit: 10 };
+    let at = prj.parts.iter().position(|p| p.number == number).unwrap();
+    (prj.parts[at].price, prj.parts[at].price_unit) = (50.0, 10);
+    prj.parts[at].prices.insert("XTS".into(), list);
+    let own = prj.parts[at].currency.clone();
+    for (chosen, single, currency) in [("", "5", own.as_str()), ("XTS", "9", "XTS")] {
+        prj.info.properties.insert(openecraft_core::settings::PART_CURRENCY.into(), chosen.into());
+        let same = import(&prj, &an, c, &(c.export)(&prj, &an), &BTreeMap::new()).unwrap();
+        assert!(same.changes.iter().all(|c| c.field != Field::Price), "{chosen}: {:?}", same.changes);
+        let same = import(&prj, &an, c, &format!("part_number;price\n{number};{single}\n"), &BTreeMap::new()).unwrap();
+        assert!(same.changes.is_empty(), "{chosen}: {:?}", same.changes);
+        let p = import(&prj, &an, c, &format!("part_number;price\n{number};7.5\n"), &BTreeMap::new()).unwrap();
+        apply(&mut prj, &an, c, &p.changes, true, "");
+        assert_eq!(prj.parts[at].price_in(currency), Some(openecraft_parts::ListPrice { price: 75.0, price_unit: 10 }), "{chosen}");
+    }
+}

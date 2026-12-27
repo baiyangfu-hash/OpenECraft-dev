@@ -138,7 +138,8 @@ rápido.
   variante cuya regla se cumple, o el artículo base si no se cumple ninguna; cuando se cumplen las
   reglas de varias, la selección se rechaza y las nombra. `select_variants` (línea de comandos /
   MCP) vuelve a seguir las reglas tras un cambio del proyecto; una variante sin regla se eligió a
-  mano y se queda. Columna CSV `Variant rule`.
+  mano y se queda. El artículo base y sus variantes con regla entran juntos en el proyecto. Columna
+  CSV `Variant rule`.
 - **Textos por idioma**: la descripción y la nota pueden tener un texto para cada idioma (pestaña
   *General*, *Otros idiomas*). Los informes, la lista de materiales y las exportaciones muestran el
   del idioma de origen del proyecto, una salida en otro idioma el de su idioma; si no lo hay, valen

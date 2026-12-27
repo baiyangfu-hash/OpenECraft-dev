@@ -387,7 +387,7 @@ pub fn part_mut<'a>(prj: &'a mut Project, number: &str) -> Option<&'a mut crate:
         let p = crate::parts::catalog().iter().find(|p| p.number == number)?.clone();
         prj.parts.push(p);
     }
-    prj.parts.iter_mut().find(|p| p.number == number)
+    crate::parts::part_to_edit(prj, number)
 }
 
 fn wire_key(w: &crate::panel::RoutedWire) -> String {
@@ -425,7 +425,8 @@ pub fn current(prj: &Project, an: &Analysis, target: Target, key: &str, field: F
                 Field::Delivery => link().delivery,
                 Field::Description => part.description.clone(),
                 Field::Price if crate::parts::price_missing(prj, &part) => String::new(),
-                Field::Price => fmt_number(part.price),
+                // Of a single unit, as the files have it.
+                Field::Price => fmt_number(part.total_price(1.0)),
                 Field::Currency => part.currency.clone(),
                 Field::OrderNumber => part.order_number.clone(),
                 Field::Supplier => part.supplier.clone(),
@@ -775,7 +776,7 @@ fn set(prj: &mut Project, an: &Analysis, ch: &Change, priced: (Option<&str>, boo
                 Field::Description => p.set_description_in(&lang, &ch.new),
                 Field::Price if !currency.is_empty() => {
                     let Some(price) = num() else { return false };
-                    p.set_price_in(priced.0.unwrap_or(&currency), price);
+                    p.set_single_price_in(priced.0.unwrap_or(&currency), price);
                 }
                 // The price goes to the list of the currency it came with; alone, the currency restates the price shown.
                 Field::Currency if !currency.is_empty() => {
@@ -784,7 +785,10 @@ fn set(prj: &mut Project, an: &Analysis, ch: &Change, priced: (Option<&str>, boo
                         p.set_price_unit_in(&ch.new, shown.price_unit);
                     }
                 }
-                Field::Price => p.price = num().unwrap_or(p.price),
+                Field::Price => {
+                    let Some(price) = num() else { return false };
+                    p.set_single_price_in(&p.currency.clone(), price);
+                }
                 Field::Currency => p.currency = ch.new.clone(),
                 Field::OrderNumber => p.order_number = ch.new.clone(),
                 Field::Supplier => p.supplier = ch.new.clone(),
