@@ -85,7 +85,8 @@ fn frozen_tables_keep_where_their_rows_lead() {
     prj.pages.push(page);
     // Saved with the project and led to by page id: moving the pages keeps the links.
     let mut back = Project::from_json(&prj.to_json()).unwrap();
-    back.pages.rotate_right(1);
+    let end = back.pages.pop().unwrap();
+    back.pages.insert(0, end);
     let at = back.pages.iter().position(|p| p.id == id).unwrap();
     let t = page_table(&back, &Analysis::default(), at).unwrap();
     let pos = |id: u64| back.pages.iter().position(|p| p.id == id).unwrap();
@@ -172,7 +173,7 @@ fn deleting_a_level_keeps_fixed_pages_and_refuses_to_leave_no_page() {
         p.report = Some(ReportPart { block: "B".into(), frozen: frozen.then(PageTable::default), ..Default::default() });
         p
     };
-    prj.pages = vec![page(1, false), page(2, false)];
+    prj.pages = vec![page(1, false), page(2, false)].into();
     let before = prj.clone();
     assert!(delete_at(&mut prj, &BlockLevel::new("A1", "")).is_err());
     assert_eq!(prj, before);
@@ -208,4 +209,55 @@ fn a_node_shows_only_the_blocks_of_its_own_level_and_below() {
 
 fn flatten_nodes(node: &BlockNode) -> Vec<&BlockNode> {
     std::iter::once(node).chain(node.children.iter().flat_map(flatten_nodes)).collect()
+}
+
+#[test]
+fn an_output_of_a_project_without_a_name_keeps_the_frozen_pages_of_the_target() {
+    let mut src = demo_project();
+    src.info.name.clear();
+    let page = |id, part| {
+        let mut page = Page::new(id, "R", "", PageKind::Report(ReportKind::DeviceList.into()));
+        page.report = Some(part);
+        page
+    };
+    let id = src.new_id();
+    src.pages.push(page(id, ReportPart { frozen: Some(PageTable::default()), ..Default::default() }));
+    let mut target = demo_project();
+    target.report_blocks.push(ReportBlock { name: "List".into(), frozen: true, ..Default::default() });
+    let id = target.new_id();
+    target.pages.push(page(id, ReportPart { block: "List".into(), held: true, frozen: Some(PageTable::default()), ..Default::default() }));
+    let before = target.pages.clone();
+    assert_eq!(output_to_project(&src, &Analysis::default(), &[src.pages.len() - 1], &mut target), Ok(1));
+    assert!(before.iter().all(|p| target.pages.iter().any(|q| q == p)));
+    assert_eq!(target.pages.len(), before.len() + 1);
+}
+
+#[test]
+fn the_frozen_pages_of_a_removed_block_are_live_again() {
+    let mut prj = demo_project();
+    let frozen = |block: &str, held| ReportPart { block: block.into(), held, frozen: Some(PageTable::default()), ..Default::default() };
+    for part in [frozen("List", true), frozen("List", false)] {
+        let mut page = Page::new(prj.new_id(), "R", "", PageKind::Report(ReportKind::DeviceList.into()));
+        page.report = Some(part);
+        prj.pages.push(page);
+    }
+    prj.report_blocks.push(ReportBlock { name: "List".into(), frozen: true, ..Default::default() });
+    let block = prj.report_blocks.len() - 1;
+    remove_block(&mut prj, block);
+    let parts: Vec<ReportPart> = prj.pages.iter().rev().take(2).filter_map(|p| p.report.clone()).collect();
+    assert!(parts.iter().all(|r| r.block.is_empty() && !r.held));
+    // One the user froze alone stays frozen.
+    assert_eq!(parts.iter().map(|r| r.frozen.is_some()).collect::<Vec<_>>(), [true, false]);
+}
+
+#[test]
+fn a_page_output_from_another_project_keeps_the_name_of_its_block() {
+    let mut prj = demo_project();
+    let mut page = Page::new(prj.new_id(), "R", "", PageKind::Report(ReportKind::DeviceList.into()));
+    page.report = Some(ReportPart { block: "List".into(), frozen: Some(PageTable { source: "Other".into(), ..Default::default() }), ..Default::default() });
+    prj.pages.push(page.clone());
+    prj.report_blocks.push(ReportBlock { name: "List".into(), ..Default::default() });
+    let block = prj.report_blocks.len() - 1;
+    remove_block(&mut prj, block);
+    assert_eq!(prj.pages.last().unwrap().report, page.report);
 }

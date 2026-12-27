@@ -29,10 +29,6 @@ Add link	Bağlantı ekle
 Add to favorites	Sık kullanılanlara ekle
 Address	Adres
 Administrator	Yönetici
-Align bottom	Alta hizala
-Align left	Sola hizala
-Align right	Sağa hizala
-Align top	Üste hizala
 Aluminium	Alüminyum
 Ambient temperature	Ortam sıcaklığı
 Angle	Açı
@@ -86,9 +82,7 @@ Catalog id	Katalog kimliği
 Category	Kategori
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategori; \" / \" düzeylerini ayırır, ör. Motorlar / Yıldız-üçgen
 Centimetre	Santimetre
-Centre horizontally	Yatay ortala
 Centre point	Merkez
-Centre vertically	Dikey ortala
 Centred	Ortalanmış
 Certificates	Sertifikalar
 Change	Değişiklik
@@ -124,6 +118,7 @@ Compacting the database…	Veritabanı sıkıştırılıyor…
 Company	Şirket
 Component	Tekil parça
 Components (assembly)	Bileşenler (montaj grubu)
+Condition	Koşul
 Conductor	İletken
 Conductor material	İletken malzemesi
 Configurator	Yapılandırıcı
@@ -175,6 +170,7 @@ Data type	Veri tipi
 Datasheet	Veri sayfası
 Date	Tarih
 Daylight factor	Gün ışığı faktörü
+Default	Varsayılan
 Default value	Varsayılan değer
 Degree of protection	Koruma derecesi
 Delete	Sil
@@ -216,6 +212,8 @@ Downloading {}…	{} indiriliyor…
 Drag to turn the model	Modeli döndürmek için sürükleyin
 Drawing	Çizim
 Drawings	Çizimler
+Drive	Sürücü
+Drives	Sürücüler
 EMC clearance	EMC mesafesi
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal ve diğer adlar sahiplerinin ticari markalarıdır. OpenECraft bağımsız bir projedir.
 Earth electrode resistance RA (Ω)	Topraklama elektrodu direnci RA (Ω)
@@ -231,6 +229,7 @@ Enclosure	Pano
 Enclosures	Panolar
 Engineering	Mühendislik
 Enterprise integration	Kurumsal entegrasyon
+Entire project	Projenin tamamı
 Equipotential bonding	Eş potansiyel kuşaklama
 Error	Hata
 Errors	Hatalar
@@ -239,6 +238,7 @@ Export	Dışa aktar
 Export as CSV…	CSV olarak dışa aktar…
 Export as JSON…	JSON olarak dışa aktar…
 Export failed: {}	Dışa aktarma başarısız oldu: {}
+External	Harici
 External (top)	Harici (üst)
 External loop impedance Ze (Ω)	Harici çevrim empedansı Ze (Ω)
 Face	Yüzey
@@ -273,6 +273,7 @@ Full page name	Tam sayfa adı
 Function	Fonksiyon
 Function (=)	Fonksiyon (=)
 Function definition	Fonksiyon tanımı
+Function definitions	Fonksiyon tanımları
 Function template	Fonksiyon şablonu
 Function test	Fonksiyon testi
 Function text	Fonksiyon metni
@@ -282,10 +283,12 @@ Fuse	Sigorta
 General	Genel
 Generate	Oluştur
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Dizilerin gittiği jeneratör bağlantı kutusu (cihaz), oradan her invertere bir DC ana kablo; boş: yok
+Geometry	Geometri
 Gives up a subproject: its pages are unlocked again	Bir alt projeden vazgeçer: sayfalarının kilidi yeniden açılır
 Gland plate	Rakor plakası
 Glare rating	Kamaşma değerlendirmesi
 Graphics	Grafik
+Grid	Izgara
 Group	Grup
 Group the pages by structure	Sayfaları yapıya göre grupla
 Groups	Gruplar
@@ -337,6 +340,7 @@ Invalid segment name: {}	Geçersiz segment adı: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Bu adların sahipleriyle bağlantılı değildir, onlar tarafından onaylanmamış ve desteklenmemiştir.
 Italic	İtalik
 Item ids (default: the whole page as a page macro)	Öğe kimlikleri (varsayılan: sayfa makrosu olarak sayfanın tamamı)
+Items	Öğeler
 Its MPP tracker (input), from 1	MPP izleyicisi (giriş), 1'den itibaren
 Job	İş emri
 Join the Discord server	Discord sunucusuna katıl
@@ -396,6 +400,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Işık akısı
 MTTFd (years)	MTTFd (yıl)
 Machine	Makine
+Macro	Makro
 Macro name	Makro adı
 Macro of the library (default: its only macro)	Kütüphanenin makrosu (varsayılan: tek makrosu)
 Main	Ana
@@ -618,6 +623,7 @@ Plate standoff	Plaka mesafe parçası
 Plinth	Kaide
 Plot	Arsa
 Plot frame	Çizim çerçevesi
+Plot frames	Çizim çerçeveleri
 Plug	Fiş
 Plug diagram	Fiş şeması
 Plugins	Eklentiler
@@ -645,6 +651,7 @@ Printing failed: {}	Yazdırma başarısız oldu: {}
 Privacy	Gizlilik
 Problem	Sorun
 Problems	Sorunlar
+Problems in the files of the project ({}):\n{}	Projenin dosyalarındaki sorunlar ({}):\n{}
 Process engineering	Proses mühendisliği
 Product	Ürün
 Product group	Ürün grubu
@@ -715,8 +722,10 @@ Repair	Onarım
 Report	Rapor
 Report blocks	Rapor blokları
 Report data and visual inspection	Rapor verileri ve gözle muayene
+Report forms	Rapor formları
 Report: {}	Rapor: {}
 Reports	Raporlar
+Representation types	Gösterim türleri
 Represented by	Temsilci
 Required	Gerekli
 Required illuminance	Gerekli aydınlık şiddeti
@@ -788,6 +797,7 @@ Sign out	Oturumu kapat
 Sign the report	Raporu imzala
 Signal lamp	Sinyal lambası
 Signal type	Sinyal türü
+Signature	İmza
 Signed	İmzalandı
 Signed by {} on {}	{} tarafından {} tarihinde imzalandı
 Signed in as {}	{} olarak oturum açıldı
@@ -806,6 +816,7 @@ Socket side	Soket tarafı
 Solenoid not linked	Solenoid ilişkilendirilmemiş
 Sort by	Sıralama ölçütü
 Source	Kaynak
+Spare	Yedek
 Stairs	Merdivenler
 Stand-offs	Mesafe parçaları
 Standard	Standart
@@ -859,6 +870,7 @@ Text to find	Aranacak metin
 Texts	Metinler
 The PLC plugin is switched off	PLC eklentisi kapalı
 The change could not be made an undo step and was not made	Değişiklik bir geri alma adımı yapılamadı ve uygulanmadı
+The changes are listed as files only: {}	Değişiklikler yalnızca dosya olarak listelenir: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Kapılar kapalı gösterilir (aksi halde çıkarılır ve iç kısım görünür)
 The first {} of {} rows	İlk {} satır (toplam {})
 The freestanding PV array {} stands outside the plot boundary	Arazi tipi PV dizisi {} arsa sınırının dışında duruyor
@@ -874,12 +886,15 @@ The plugin Sheets is switched off	Paftalar eklentisi kapalı
 The plugin of the lighting calculation is switched off	Aydınlatma hesaplamasının eklentisi kapalı
 The project changed: the simulation starts at rest again	Proje değişti: simülasyon yeniden durağan durumda başlıyor
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
+The project has no collected file {}	Projede toplanan {} dosyası yok
+The project is in no commit yet	Proje henüz hiçbir commit içinde değil
+The project is not a project folder or split project	Proje bir proje klasörü veya bölünmüş proje değil
 The project name is empty	Proje adı boş
+The project was renamed or moved since the last commit, which has it as {}	Proje son commit'ten sonra yeniden adlandırıldı veya taşındı, orada {} olarak yer alıyor
 The reference drawing {} has no linked file	{} referans çiziminin ilişkilendirilmiş dosyası yok
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Arsanın referans noktasının enlemi ve boylamı yok: güneş konumlandırılamaz
 The required values are not reached	Gerekli değerlere ulaşılmadı
 The required values are reached	Gerekli değerlere ulaşıldı
-The scheme needs a name	Şema için bir ad gerekli
 The sign-in was cancelled	Oturum açma iptal edildi
 The template has no parameter {}	Şablonda {} parametresi yok
 There is a connection symbol at this point already	Bu noktada zaten bir bağlantı sembolü var
@@ -888,6 +903,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tristör, triyak, transistör
 Time	Zaman
 Title block	Antet
+Title blocks	Antetler
 To	Hedef
 To check	Kontrol edilecek
 Tools	Takımlar
@@ -917,6 +933,7 @@ Unknown function definition: {}	Bilinmeyen fonksiyon tanımı: {}
 Unknown kind of library item: {}	Bilinmeyen kütüphane öğesi türü: {}
 Unknown kind of library item: {} (kinds: {})	Bilinmeyen kütüphane öğesi türü: {} (türler: {})
 Unknown language: {}	Bilinmeyen dil: {}
+Unknown macro	Bilinmeyen makro
 Unknown macro box	Bilinmeyen makro kutusu
 Unknown name {} in the formula	Formülde bilinmeyen ad {}
 Unknown node: {}	Bilinmeyen düğüm: {}
@@ -926,6 +943,7 @@ Unknown part: {}	Bilinmeyen parça: {}
 Unknown property: {}	Bilinmeyen özellik: {}
 Unknown report step: {}	Bilinmeyen rapor adımı: {}
 Unknown report: {}	Bilinmeyen rapor: {}
+Unknown representation type: {}	Bilinmeyen gösterim türü: {}
 Unknown scheme: {}	Bilinmeyen şema: {}
 Unknown segment	Bilinmeyen segment
 Unknown segment: {}	Bilinmeyen segment: {}
@@ -946,6 +964,7 @@ Value	Değer
 Variant	Varyant
 Variant of the macro (default: its first)	Makronun varyantı (varsayılan: ilki)
 Version	Sürüm
+View	Görünüm
 Viewer	Görüntüleyici
 Visual inspection	Gözle muayene
 Voltage	Gerilim
@@ -987,7 +1006,6 @@ left	sola
 missing	eksik
 mm	mm
 none	yok
-normal	normal
 not bonded	kuşaklanmadı
 not connected	bağlı değil
 open	açık

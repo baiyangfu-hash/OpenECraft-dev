@@ -56,6 +56,14 @@ jobs:
         env:
           OPENECRAFT_SKIP_TIMING_TESTS: ${{ startsWith(github.ref, 'refs/tags/') && '1' || '' }}
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # The suite of the format language gives the same results on the web target (roadmap 2.7,
+      # docs/architecture.md); Node of the runner starts it.
+      - name: Format suite on wasm32-wasip1
+        if: runner.os == 'Linux'
+        run: |
+          rustup target add wasm32-wasip1
+          CARGO_TARGET_WASM32_WASIP1_RUNNER="node $PWD/crates/openecraft-base/tests-wasi-runner.mjs" \
+            cargo test -p openecraft-base --target wasm32-wasip1 --locked format_lang
 
   # Speed limits (docs/architecture/speed.md, roadmap 1.1, decision D-R8): fails when a case of the
   # 500-page benchmark project (open, edit + analysis refresh, drawing or switching a page, the full
@@ -75,6 +83,10 @@ jobs:
       - run: cargo bench -p openecraft-analysis --bench speed --locked -- 500
       # A frame of the page editor on a page of the 1,000-page project (crates/openecraft-canvas/benches/frame.rs).
       - run: cargo bench -p openecraft-canvas --bench frame --locked
+      # The 3D view of the panel layout of 500 pages (crates/openecraft-canvas/benches/view3d.rs); it runs even
+      # when the frame benchmark went over a limit.
+      - if: ${{ !cancelled() }}
+        run: cargo bench -p openecraft-canvas --bench view3d --locked
 
   # The release programs with a static C runtime, for the setup and the MCP bundle.
   build-windows:
@@ -373,6 +385,10 @@ jobs:
       - run: node openecraft/opfs-test.js
       - run: trunk build --release
         working-directory: openecraft
+      # The check job of the built editor in the runner's headless Chrome (roadmap 1.6):
+      # the page draws its frames while the worker checks, and Cancel stops the job in
+      # less than 100 ms.
+      - run: node openecraft/jobs-test.js
       - run: trunk build --release --public-url ./ --dist "$GITHUB_WORKSPACE/target/website-editor"
         working-directory: openecraft
       - run: trunk build --release

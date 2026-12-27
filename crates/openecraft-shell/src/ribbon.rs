@@ -121,7 +121,7 @@ pub static TABS: &[Tab] = &[
             g(
                 "graphics",
                 tr_const!("Graphics"),
-                &[S(C::LineTool), S(C::RectTool), S(C::CircleTool), S(C::EllipseTool), S(C::ArcTool), S(C::SectorTool), S(C::SplineTool), S(C::PolylineTool), S(C::PolygonTool), S(C::InsertImage)],
+                &[S(C::LineTool), S(C::RectTool), S(C::CircleTool), S(C::EllipseTool), S(C::ArcTool), S(C::SectorTool), S(C::SplineTool), S(C::PolylineTool), S(C::PolygonTool), S(C::InsertImage), S(C::InsertDrawing)],
             ),
             g("dimensions", tr_const!("Dimension"), &[S(C::DimAligned), S(C::DimHorizontal), S(C::DimVertical)]),
             g("review", tr_const!("Review"), &[L(C::CommentTool), S(C::Markup)]),
@@ -141,7 +141,7 @@ pub static TABS: &[Tab] = &[
                 &[S(C::AutoConnect), S(C::KeepConnections), S(C::Route), S(C::AutoConnectSelection), S(C::JoinCollinear), S(C::ApplyConnDefs)],
             ),
             g("object_snap", tr_const!("Object snap"), &[S(C::SnapEndpoint), S(C::SnapMidpoint), S(C::SnapIntersection), S(C::SnapPerpendicular), S(C::SnapTangent), S(C::SnapCentre)]),
-            g("coordinates", tr_const!("Coordinates"), &[L(C::EnterCoordinates), S(C::SetBasePoint), S(C::ResetBasePoint), S(C::Increment), S(C::GridUnits), S(C::KeyboardCursor)]),
+            g("coordinates", tr_const!("Coordinates"), &[L(C::EnterCoordinates), S(C::SetBasePoint), S(C::ResetBasePoint), S(C::Increment), S(C::GridUnits), S(C::DynamicInput), S(C::KeyboardCursor)]),
             g("layer", tr_const!("Layer"), &[L(C::ActiveLayer), S(C::LayersPane)]),
             g("properties", tr_const!("Properties"), &[L(C::Properties), S(C::PropertiesPane)]),
             g("texts", tr_const!("Texts"), &[L(C::TextMode)]),
@@ -224,8 +224,8 @@ pub static TABS: &[Tab] = &[
         context: false,
         groups: &[
             g("check", tr_const!("Check"), &[L(C::MessagesPane), S(C::CheckSettings), S(C::CheckAgain)]),
-            g("reports", tr_const!("Reports"), &[L(C::ReportsPane), S(C::ReportBlocks), S(C::UpdateReportBlocks), S(C::ReportDesigner)]),
-            g("revisions", tr_const!("Revisions"), &[L(C::Revisions), S(C::Compare), S(C::ChangeRequests), S(C::Branches)]),
+            g("reports", tr_const!("Reports"), &[L(C::ReportsPane), S(C::ReportBlocks), S(C::UpdateReportBlocks), S(C::ReportDesigner), S(C::WorkingSections)]),
+            g("revisions", tr_const!("Revisions"), &[L(C::Revisions), S(C::Compare), S(C::ChangeRequests), S(C::Branches), S(C::Git), S(C::GitSetUp), S(C::GitCommit), S(C::GitSync), S(C::GitBranches), S(C::GitPullRequest)]),
             g("review", tr_const!("Review"), &[L(C::ReviewPane)]),
             g("languages", tr_const!("Languages"), &[L(C::ProjectLanguages), S(C::PdfInLanguage)]),
             g("options", tr_const!("Options"), &[L(C::Configurator)]),
@@ -249,7 +249,7 @@ pub static TABS: &[Tab] = &[
             g("lighting", tr_const!("Lighting"), &[L(C::WorkspaceLighting)]),
             g("fluid", tr_const!("Fluid and process"), &[L(C::Process)]),
             g("integration", tr_const!("Integration"), &[L(C::Integration)]),
-            g("collaboration", tr_const!("Collaboration"), &[L(C::ProjectServer), S(C::Vault), S(C::CheckInVault)]),
+            g("collaboration", tr_const!("Collaboration"), &[L(C::ProjectServer), S(C::Vault), S(C::CheckInVault), S(C::KnownComputers)]),
         ],
     },
     Tab {
@@ -261,7 +261,7 @@ pub static TABS: &[Tab] = &[
         groups: &[
             g("symbols", tr_const!("Symbols"), &[L(C::SymbolEditor), S(C::EditSymbol), S(C::ReplaceSymbol), S(C::BulkReplaceSymbols), S(C::PlaceInAnotherRepresentation), S(C::CopySymbolToProject), S(C::ImportSymbols)]),
             g("forms", tr_const!("Forms"), &[L(C::Forms), S(C::ImportPageTemplates)]),
-            g("library", tr_const!("Library"), &[L(C::LibraryItems), S(C::SyncLibrary), S(C::CheckLibraryFiles)]),
+            g("library", tr_const!("Library"), &[L(C::LibraryItems), S(C::Standards), S(C::SyncLibrary), S(C::CheckLibraryFiles)]),
             g("macros", tr_const!("Macros"), &[L(C::Macros), S(C::ImportMacros)]),
             g("parts", tr_const!("Parts"), &[L(C::PartsManagement), S(C::DataPortal), S(C::ImportParts), S(C::PartsFolders)]),
             g("properties", tr_const!("Properties"), &[L(C::PropertyDatabase), S(C::EditFormat)]),
@@ -304,7 +304,7 @@ pub static TABS: &[Tab] = &[
                 tr_const!("View"),
                 &[L(C::Layout3d), S(C::LayoutFloorPlan), S(C::LayoutFront), S(C::LayoutDoor), S(C::LayoutDoorInside), S(C::LayoutWalls), S(C::LayoutPlanes), S(C::LayoutFit), S(C::ShowInSchematic)],
             ),
-            g("show", tr_const!("Show"), &[S(C::LayoutWires), S(C::LayoutDuctFill), S(C::LayoutHeat), S(C::LayoutLineup), S(C::LayoutDoorOpen), S(C::LayoutFramesOpen), S(C::LayoutSite), S(C::LayoutBuilding), S(C::LayoutHideFrontWalls), S(C::LayoutHideCeiling), S(C::LayoutHidePvModules), S(C::LayoutSeeThroughPv), S(C::LayoutOpenDucts), S(C::LayoutCoversOff), S(C::LayoutZones), S(C::LayoutPaperPlan), S(C::LayoutOpenWalls)])
+            g("show", tr_const!("Show"), &[S(C::LayoutWires), S(C::LayoutDuctFill), S(C::LayoutNetwork), S(C::LayoutHeat), S(C::LayoutLineup), S(C::LayoutDoorOpen), S(C::LayoutFramesOpen), S(C::LayoutSite), S(C::LayoutBuilding), S(C::LayoutHideFrontWalls), S(C::LayoutHideCeiling), S(C::LayoutHidePvModules), S(C::LayoutSeeThroughPv), S(C::LayoutOpenDucts), S(C::LayoutCoversOff), S(C::LayoutZones), S(C::LayoutPaperPlan), S(C::LayoutOpenWalls)])
                 .icon(openecraft_ui::icons::Icon::Eye),
             g("site", tr_const!("Site"), &[S(C::LayoutPlotBoundary), S(C::LayoutReferencePoint), S(C::LayoutMeasure), S(C::LayoutMoveBuildings), S(C::LayoutEarthing)]),
             g("production", tr_const!("Production"), &[L(C::LayoutNcData), S(C::LayoutReports), S(C::LayoutMountingPage), S(C::LayoutDrillingPage), S(C::LayoutModelViewPage), S(C::ModelViewSection), S(C::ModelViewExplode)]),
@@ -470,7 +470,7 @@ impl Page {
     pub fn commands(self) -> &'static [Cmd] {
         match self {
             Page::New => &[C::NewProject, C::ProjectWizard, C::NewFromTemplateFile, C::OpenDemo, C::OpenExample],
-            Page::Open => &[C::Open, C::OpenInNewWindow, C::ProjectServer, C::Vault, C::ProjectManagement],
+            Page::Open => &[C::Open, C::OpenInNewWindow, C::GitClone, C::ProjectServer, C::Vault, C::ProjectManagement],
             Page::Import => &[C::ImportProject, C::ImportInto, C::ImportDrawing, C::ImportKicadBoard, C::NewDocumentPage, C::ImportSettings, C::ImportPlotStyles, C::ImportParts, C::ImportMacros, C::ImportSymbols, C::ImportPageTemplates, C::ImportWorkspaces],
             Page::Export => &[C::ExportSettings, C::PdfInLanguage, C::CheckInVault, C::ExportWorkspaces],
             Page::Print => &[C::PrintAll, C::PrintPage],

@@ -130,7 +130,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "insert_macro",
         help: tr_const!("Inserts a native macro with its symbol definitions: a window macro on a page as a macro box, a page macro as a new page after it"),
         params: &[
-            PAGE,
+            optional("page", Kind::Str, tr_const!("Page name as shown by list_pages (a mounting layout takes the panel layout of the macro)")),
+            optional("segment", Kind::Str, tr_const!("Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1")),
             param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
             optional("variant", Kind::Str, tr_const!("Variant of the macro (default: its first)")),
@@ -162,12 +163,25 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| make_macro(c.project(), a),
     },
     CtxSpec {
+        name: "set_macro_representation",
+        help: tr_const!("Returns a native macro with a further representation type: multi-line or single-line items of a page, panel items of a mounting layout or the planned devices of a pre-planning segment"),
+        params: &[
+            param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
+            optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
+            param("representation", Kind::Str, tr_const!("Representation type: multi_line, single_line, panel_2d or preplanning")),
+            optional("page", Kind::Str, tr_const!("Page with the items (multi_line, single_line: a page; panel_2d: a mounting layout)")),
+            optional("ids", Kind::Ids, tr_const!("Item ids (default for multi_line and single_line: the whole page)")),
+            optional("segment", Kind::Str, tr_const!("Pre-planning segment path whose planned devices are taken (preplanning)")),
+        ],
+        run: |c, a| set_macro_representation(c.project(), a),
+    },
+    CtxSpec {
         name: "create_symbol_from_image",
-        help: tr_const!("Adds a user symbol showing a picture (PNG, JPEG) or an SVG drawing, sized in mm, with named connection points over it; its insertion point is the top left corner"),
+        help: tr_const!("Adds a user symbol showing a picture (PNG, JPEG) or an SVG / DXF drawing, sized in mm, with named connection points over it; its insertion point is the top left corner"),
         params: &[
             param("name", Kind::Str, tr_const!("Name of the symbol")),
-            param("file", Kind::Str, tr_const!("File name of the picture (.png, .jpg, .svg)")),
-            param("data", Kind::Str, tr_const!("Content of the file in base64; an SVG drawing also as its text")),
+            param("file", Kind::Str, tr_const!("File name of the picture (.png, .jpg, .svg, .dxf)")).no_file(),
+            param("data", Kind::Str, tr_const!("Content of the file in base64; an SVG drawing also as its text")).no_file(),
             param("width", Kind::Num, tr_const!("Width in mm")),
             optional("height", Kind::Num, tr_const!("Height in mm (default: the aspect ratio of the picture)")),
             optional("pins", Kind::Str, tr_const!("Connection points as name:x,y separated by semicolons, in mm from the top left corner, y downwards")),
@@ -1309,27 +1323,11 @@ pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String>
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
     let def = symbol_def(prj, a.req("symbol"))?;
-    // A given tag decides the device the new function belongs to, like the last
-    // placed main function in the editor.
-    let mut ctx = PlaceCtx::default();
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     // An empty tag means the next free one, as without the parameter.
     let tag = entered_tag(prj, i, pos, a)?;
     let tag = tag.as_deref();
-    ctx.tag_given = tag.is_some();
-    if let Some(tag) = tag {
-        match def.func {
-            Func::Aux(_) | Func::Overview | Func::Connection => {
-                ctx.last_main.insert(def.letter.into(), tag.into());
-            }
-            Func::Terminal => ctx.last_strip = Some(tag.into()),
-            Func::Plug(_) => ctx.last_plug = Some(tag.into()),
-            Func::Plc => {
-                ctx.last_plc.insert(def.key.into(), tag.into());
-            }
-            _ => {}
-        }
-    }
+    let ctx = tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default();
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rotation(a)?.unwrap_or(0), a.flag("mirror"));
     if let Some(tag) = tag.filter(|_| def.func.has_tag()) {
         if def.func == Func::Connection && sym.tag != tag {
@@ -1618,7 +1616,12 @@ fn create_symbol_from_image(prj: &mut Project, a: &Args) -> Result<Value, String
         openecraft_core::document::Document { name: file.into(), data: data.trim().to_string().into() }.bytes()?
     };
     let pins = openecraft_core::symbol_image::parse_pins(a.str("pins").unwrap_or_default())?;
-    let mut u = openecraft_core::symbol_image::symbol(&prj.symbols, a.req("name"), file, &bytes, a.num("width").unwrap_or_default(), a.num("height"), pins)?;
+    let (width, height) = (a.num("width").unwrap_or_default(), a.num("height"));
+    let mut u = if file.to_ascii_lowercase().ends_with(".dxf") {
+        openecraft_core::dxf_geometry::drawing_symbol(&prj.symbols, a.req("name"), &String::from_utf8_lossy(&bytes), width, height, pins)?
+    } else {
+        openecraft_core::symbol_image::symbol(&prj.symbols, a.req("name"), file, &bytes, width, height, pins)?
+    };
     if let Some(library) = a.str("library").map(str::trim).filter(|l| !l.is_empty()) {
         u.library = library.into();
     }
@@ -1658,18 +1661,103 @@ pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
         Some(values)=>serde_json::from_value(values.clone()).map_err(|error|error.to_string())?,
         None=>std::collections::BTreeMap::new(),
     };
+    let at = p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default());
+    let page = match (a.str("page").filter(|s| !s.trim().is_empty()), a.str("segment").filter(|s| !s.trim().is_empty())) {
+        (Some(_), Some(_)) | (None, None) => return Err(tr("Give either a page or a segment").into()),
+        (None, Some(segment)) => return plan_macro(prj, &m, &values, segment),
+        (Some(page), None) => page,
+    };
+    if m.kind != MacroKind::Page {
+        if let PageKind::Mounting(enclosure) = prj.pages[page_index(prj, page)?].kind {
+            return place_panel_macro(prj, &m, &values, enclosure, at);
+        }
+    }
     openecraft_core::macros::import_properties(prj, &m, false);
-    let definitions = m.clip.symbol_defs.len();
     if m.kind == MacroKind::Page {
-        let after = page_index(prj, a.req("page"))?;
+        let definitions = m.clip.symbol_defs.len();
+        let after = page_index(prj, page)?;
         let at = macros::insert_page(prj, after, &m, &values);
         return Ok(json!({ "page": prj.pages[at].name, "variant": m.main_variant(), "symbol_definitions": definitions }));
     }
-    let page = editable(prj, a.req("page"))?;
-    let ids = ops::paste(prj, page, &m.resolve(&values), p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default()));
+    let page = editable(prj, page)?;
+    let m = m.for_page(&prj.pages[page]);
+    let definitions = m.clip.symbol_defs.len();
+    let ids = ops::paste(prj, page, &m.resolve(&values), at);
     let macro_box = macro_boxes::record(prj, page, &m, &values, &ids);
     let wires = macro_boxes::connect(prj, page, macro_box, &m, &ids, false);
-    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": m.main_variant(), "symbol_definitions": definitions, "wires": wires }))
+    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": m.main_variant(), "representation": m.representation_key(), "symbol_definitions": definitions, "wires": wires }))
+}
+
+/// The panel layout of a macro placed into the enclosure (id) a mounting layout shows.
+fn place_panel_macro(prj: &mut Project, m: &macros::Macro, values: &std::collections::BTreeMap<String, String>, enclosure: u64, at: P) -> Result<Value, String> {
+    let pm = m.panel(values).ok_or_else(|| tr_fmt!("Macro {} has no panel layout representation", m.name))?;
+    let ei = prj.layout.enclosures.iter().position(|e| e.id == enclosure).ok_or_else(|| tr("The mounting layout shows no enclosure").to_string())?;
+    let face = pm.face;
+    let ids = panel::insert_macro(prj, ei, &pm, face, at);
+    Ok(json!({ "enclosure": prj.layout.enclosures[ei].name, "items": ids, "representation": macros::PANEL_2D }))
+}
+
+/// The planned devices of a macro added to a pre-planning segment; a tag the segment has is left out.
+fn plan_macro(prj: &mut Project, m: &macros::Macro, values: &std::collections::BTreeMap<String, String>, segment: &str) -> Result<Value, String> {
+    let planned = m.planned(values).ok_or_else(|| tr_fmt!("Macro {} has no pre-planning representation", m.name))?;
+    let id = super::preplanning::find(prj, segment)?;
+    let s = openecraft_core::preplanning::segment_mut(prj, id).ok_or_else(|| tr("Unknown segment").to_string())?;
+    let mut added = Vec::new();
+    for d in planned {
+        if !s.devices.iter().any(|x| x.tag == d.tag) {
+            added.push(d.tag.clone());
+            s.devices.push(openecraft_core::preplanning::unlinked(d));
+        }
+    }
+    Ok(json!({ "segment": segment, "planned": added, "representation": macros::PREPLANNING }))
+}
+
+fn set_macro_representation(prj: &Project, a: &Args) -> Result<Value, String> {
+    let lib = MacroLibrary::from_json(a.req("macro"))?;
+    // With its variants, which `pick` leaves out.
+    let picked = lib.pick(a.str("name"), "")?;
+    let mut m = lib.get(&picked.name).cloned().unwrap_or(picked);
+    let kind = a.req("representation").trim().to_string();
+    let ids: BTreeSet<u64> = a.ids("ids").into_iter().collect();
+    let page = || a.str("page").filter(|s| !s.trim().is_empty()).ok_or_else(|| tr_fmt!("The representation {} needs a page", kind)).and_then(|page| page_index(prj, page));
+    let mut r = macros::MacroRepresentation { kind: kind.clone(), ..Default::default() };
+    match kind.as_str() {
+        macros::MULTI_LINE | macros::SINGLE_LINE => {
+            let i = page()?;
+            if !prj.pages[i].kind.is_drawing() {
+                return Err(tr_fmt!("Page {} is no drawing", prj.pages[i].name));
+            }
+            let captured = macros::capture(prj, i, (!ids.is_empty()).then_some(&ids), &m.name)?;
+            for d in captured.properties {
+                if !m.properties.iter().any(|e| e.key == d.key) {
+                    m.properties.push(d);
+                }
+            }
+            r.clip = captured.clip;
+        }
+        macros::PANEL_2D => {
+            let i = page()?;
+            let PageKind::Mounting(enclosure) = prj.pages[i].kind else {
+                return Err(tr_fmt!("Page {} is no mounting layout", prj.pages[i].name));
+            };
+            let e = prj.layout.enclosures.iter().find(|e| e.id == enclosure).ok_or_else(|| tr("The mounting layout shows no enclosure").to_string())?;
+            let ids: Vec<u64> = ids.into_iter().collect();
+            let mut pm = panel::macro_from_items(e, &ids, &m.name).ok_or_else(|| tr_fmt!("No items to save in {}", m.name))?;
+            // Their tags stay, so that a placeholder in them names the device of the other types.
+            for (item, src) in pm.items.iter_mut().zip(e.items.iter().filter(|x| ids.contains(&x.id))) {
+                item.set_tag(src.tag.clone());
+            }
+            r.panel = Some(pm);
+        }
+        macros::PREPLANNING => {
+            let segment = a.str("segment").filter(|s| !s.trim().is_empty()).ok_or_else(|| tr("The representation preplanning needs a segment").to_string())?;
+            let id = super::preplanning::find(prj, segment)?;
+            r.planned = openecraft_core::preplanning::segment(prj, id).map(|s| s.devices.iter().cloned().map(openecraft_core::preplanning::unlinked).collect()).unwrap_or_default();
+        }
+        _ => return Err(tr_fmt!("Unknown representation type: {}", kind)),
+    }
+    let replaced = m.set_representation(r)?;
+    Ok(json!({ "macro": m, "representations": m.representation_keys(), "replaced": replaced }))
 }
 
 fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1733,10 +1821,7 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("{} is already placed on PLC card {}", c.designation, tag));
         }
     }
-    let mut ctx = PlaceCtx { plc_article: Some(number.clone()), ..Default::default() };
-    if let Some(tag) = tag {
-        ctx.last_plc.insert(def.key.into(), tag.into());
-    }
+    let ctx = PlaceCtx { plc_article: Some(number.clone()), ..tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default() };
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rot, a.flag("mirror"));
     if let Some(tag) = tag {
         sym.set_tag(tag);
@@ -2095,10 +2180,8 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(v) = a.str("cable") {
         w.set_cable(v);
     }
-    for (name, field) in [("core", &mut w.core), ("wire_type", &mut w.wire_type)] {
-        if let Some(v) = a.str(name) {
-            *field = v.into();
-        }
+    if let Some(v) = a.str("wire_type") {
+        w.wire_type = v.into();
     }
     for (name, field) in [("core_offset", &mut w.core_offset), ("cable_offset", &mut w.cable_offset)] {
         if a.value(name).is_some_and(|v| !v.is_null()) {
@@ -2123,8 +2206,17 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
         }
         w.length = l;
     }
+    // The core goes onto the row of the wire's connection (plan 2.29 PR 3b-2).
+    if let Some(v) = a.str("core") {
+        openecraft_core::line::assign(prj, &[(i, id, v.into())]);
+    }
+    let w = prj.pages[i].wires.iter().find(|w| w.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire with id {}", id)))?;
+    let core = match w.core.is_empty() && !w.cable.is_empty() {
+        true => openecraft_core::netlist::Netlist::build(prj, false).net_of_wire(id).map(|n| openecraft_core::potentials::row_core(prj, n, w)).unwrap_or_default(),
+        false => w.core.clone(),
+    };
     let medium = w.medium.map(|m| m.code()).unwrap_or_default();
-    Ok(json!({ "id": w.id, "number": number, "hide_labels": w.hide_labels,"labels":w.labels,"junction_policy":w.junction_policy(), "color": w.color, "cross_section": w.cross_section, "wire_type": w.wire_type, "class": w.class, "cable": w.cable, "core": w.core, "bezier_offsets": w.bend.map(|b| b.map(xy)), "core_offset": w.core_offset.map(xy), "cable_offset": w.cable_offset.map(xy), "medium": medium, "length": w.length }))
+    Ok(json!({ "id": w.id, "number": number, "hide_labels": w.hide_labels,"labels":w.labels,"junction_policy":w.junction_policy(), "color": w.color, "cross_section": w.cross_section, "wire_type": w.wire_type, "class": w.class, "cable": w.cable, "core": core, "bezier_offsets": w.bend.map(|b| b.map(xy)), "core_offset": w.core_offset.map(xy), "cable_offset": w.cable_offset.map(xy), "medium": medium, "length": w.length }))
 }
 
 /// Takes the style parameters of `add_text` / `update_text` that are given.
@@ -2868,7 +2960,9 @@ fn add_cable_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let cable = a.str("cable").unwrap_or_default();
     let id = cabledef::add(prj, i, from, to, cable);
     let def = prj.pages[i].cable_defs.iter().find(|c| c.id == id).cloned().unwrap_or_default();
-    let cores: Vec<Value> = prj.pages[i].wires.iter().filter(|w| !def.cable.is_empty() && w.cable == def.cable).map(|w| json!({ "wire": w.id, "core": w.core })).collect();
+    // The core each wire shows: its row's (plan 2.29 PR 3b-2), else its own field.
+    let shown = if def.cable.is_empty() { Vec::new() } else { openecraft_core::line::cores_of(prj, &def.cable) };
+    let cores: Vec<Value> = shown.iter().filter(|w| w.0 == i).map(|w| json!({ "wire": w.1, "core": w.2 })).collect();
     let assignment = cabledef::plan(prj, i, def.a, def.b, &def.cable);
     Ok(json!({ "id": id, "cable": def.cable, "cores": cores, "assignment": assignment_json(&assignment) }))
 }

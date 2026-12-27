@@ -82,7 +82,11 @@ fn every_report_equals_its_direct_run_on_the_examples() {
 
 #[test]
 fn a_wrapped_report_is_computed_again_with_every_analysis() {
-    let reports = builtin();
+    let mut reports = builtin();
+    // As a plugin gives one that does not declare its reads.
+    for r in reports.iter_mut().filter(|r| r.name == ReportKind::HoseList.name()) {
+        (r.reads, r.areas, r.stamp, r.key) = (None, Vec::new(), None, None);
+    }
     let prj = example("conveyor");
     let mut cache = QueryDb::default();
     let (first, second) = (analysis(&prj, &mut cache, &reports), analysis(&prj, &mut cache, &reports));
@@ -443,7 +447,7 @@ fn report_blocks_generated_with_one_analysis_take_the_tables_of_the_project_it_w
     assert!(dc.len() > 1, "a page for every device, {}", dc.len());
     prj.pages.retain(|p| !of(p, "DC"));
     dc.remove(0);
-    prj.pages.splice(0..0, dc);
+    dc.into_iter().rev().for_each(|pg| prj.pages.insert(0, pg));
     let mut cache = QueryDb::default();
     let an = analysis(&prj, &mut cache, &reports);
     let before = prj.clone();
@@ -469,7 +473,7 @@ fn two_blocks_of_one_report_compute_its_table_once() {
     assert_eq!(an.reports_computed(), 1);
 }
 
-/// The reports of the third batch of E3 that declare their reads (`reads_everything.txt`).
+/// The reports of the third batch of E3 that declare their reads.
 const E3_REPORTS: [ReportKind; 13] = [
     ReportKind::ElectroFluid,
     ReportKind::PotentialList,
@@ -634,10 +638,12 @@ fn the_device_list_declares_its_reads_and_gives_the_table_of_its_function() {
     }
 }
 
-/// The built-in reports that were the last to read everything (but those waiting for a definition), each with an edit
+/// The built-in reports that were the last to read everything, each with an edit
 /// of what it reads that changes its table.
 type LastReport = (ReportKind, fn(&mut Project));
-const LAST_REPORTS: [LastReport; 8] = [
+const LAST_REPORTS: [LastReport; 10] = [
+    (ReportKind::HoseList, |prj| prj.pages.iter_mut().flat_map(|p| p.wires.iter_mut()).for_each(|w| w.cross_section = "99 mm".into())),
+    (ReportKind::HarnessData, |prj| prj.harnesses.iter_mut().for_each(|h| h.description.push('x'))),
     (ReportKind::FluidNetlist, |prj| prj.pages.iter_mut().flat_map(|p| p.wires.iter_mut()).for_each(|w| w.cross_section = "99 mm".into())),
     (ReportKind::Bonding, |prj| prj.field.bonds.push(openecraft_core::model::field::Bond { a: "MET".into(), b: "+ZZ".into(), ..Default::default() })),
     (ReportKind::RevisionOverview, |prj| prj.pages[0].description.push_str(" changed")),
@@ -655,6 +661,7 @@ fn the_last_reports_that_read_everything_are_kept_by_what_they_do_not_read_and_f
         assert!(reports.iter().find(|r| r.name == k.name()).unwrap().reads.is_some(), "{k:?} declares its reads");
         let mut prj = match k {
             ReportKind::Bonding | ReportKind::FieldRouting => with_a_plant(),
+            ReportKind::HarnessData => openecraft_core::sample::demo_project(),
             ReportKind::RevisionOverview => with_a_released_revision(),
             _ => example_with_rows(k),
         };
@@ -1118,13 +1125,16 @@ fn a_definition_is_kept_by_an_unrelated_edit_and_computed_again_by_its_own() {
     let before = first.report(&prj, id).unwrap();
     assert_eq!(first.reports_computed(), 1);
 
-    let unrelated: [Edit; 6] = [
+    let unrelated: [Edit; 9] = [
         ("a revision", |p| p.revisions.push(Default::default())),
         ("a report block", |p| p.report_blocks.push(Default::default())),
         ("a layer", |p| p.layers.push(Default::default())),
         ("the counter of ids", |p| p.next_id += 10),
         ("another definition", |p| p.forms.report_defs.push(openecraft_core::forms::ReportDef { name: "def_more".into(), ..Default::default() })),
         ("a title block", |p| p.forms.title_blocks.push(Default::default())),
+        ("a title block of a standard", |p| p.standards.libraries.entry("acme".into()).or_default().title_block.push(Default::default())),
+        ("a report scheme of a standard", |p| p.standards.libraries.entry("acme".into()).or_default().report_scheme.push(Default::default())),
+        ("a report definition of a standard", |p| p.standards.libraries.entry("acme".into()).or_default().report_definition.push(openecraft_core::forms::ReportDef { name: "def_other".into(), ..Default::default() })),
     ];
     for (what, edit) in unrelated {
         edit(&mut prj);

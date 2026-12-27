@@ -10,6 +10,7 @@ A copper bar needs at least one segment	铜排至少需要一个段
 A mounting plane cannot be parallel to {}	安装平面不能与 {} 平行
 A new formula {} needs its formula	新公式 {} 需要公式内容
 A new page type needs the built-in type it is based on: {}	新的页类型需要它所基于的内置类型：{}
+A numbering scheme needs segments, each with a key of its own and a step of 1 or more	编号方案需要分段，每个分段有自己的键，且步长为 1 或更大
 A page type key is lower case letters, digits and _: {}	页类型的键由小写字母、数字和 _ 组成：{}
 A page type that connects automatically must be analysed	自动连接的页类型必须被分析
 A pipe run keeps its corners: remove it and add it anew	管道走线的角点不可更改：请将其删除后重新添加
@@ -17,6 +18,7 @@ A report definition named {} exists already	已存在名为 {} 的报表定义
 A segment cannot be moved below itself	规划段不能移动到其自身下方
 A segment needs two different nodes	布线段需要两个不同的节点
 A standard cannot hold {} yet: only {}	标准目前还不能包含 {}：仅限 {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	标准不能包含 {}：无论采用哪个标准，此类项都属于设备或本项目。只有 {} 可以属于标准
 A view definition as JSON instead of view, as define_view takes it; it is not stored	代替 view 的 JSON 视图定义，格式与 define_view 相同；不会保存
 A wire needs at least two points	导线至少需要两个点
 A year without a file, made up of clear, partly cloudy and overcast days	没有文件的一年，由晴天、多云和阴天组成
@@ -189,6 +191,7 @@ Column {} is listed twice	列 {} 列出了两次
 Columns of the pattern	阵列的列数
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	每页的列（page）、在整个项目中连续（project）或在同一结构的页面上连续（某个方面的键：function、location …）
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	列，以逗号分隔：Material, Category, Text, Count, Enclosure, Group, No
+Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	用于没有共同历史的项目的比较方案：对象按其匹配键而不是按 ID 配对（standard：随附的方案）
 Conductive frame that needs equipotential bonding	需要等电位联结的导电框架
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	用于机柜制造商配置器的机柜配置：系统、尺寸、组件、附件和加工
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	配置器条件，例如 HEATER=yes（留空：手动切换）
@@ -446,7 +449,6 @@ Generates a report as table	以表格形式生成报表
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	为原理图中尚无单线表示的动力设备生成单线图，放在指定页之后的新概览页上
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	为面的机器生成其 CNC 程序（ISO G 代码、Heidenhain、冲压代码或 CSV）
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	为某页的单线符号生成多线原理图（动力符号、导线、接触器线圈），放在该页之后的新页上
-Generates the pages of the report blocks again (replacing the pages they generated before)	重新生成报表块的页（替换之前生成的页）
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	重新生成某一结构层级及其下层的报表块页面；其他报表块和固定页面保持不变
 Generates the program of the busbar machine: cuts, punched holes and bends	生成母线加工机的程序：切割、冲孔和折弯
 Give a device tag or a part number	请给出设备标识或部件号
@@ -466,6 +468,7 @@ Gives a building a lightning protection system or changes it: its class, the num
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	为页指定基于其类型的内置类型的页类型；含有功能的页不接受图形类型
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	为项目的部件指定其制造商的配光，来自 EULUMDAT (.ldt) 或 IES (.ies) 文件的文本，或将其移除；照明计算对使用该部件的每个灯具采用该配光
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	为墙上的窗或屋顶窗（或房间的每个窗）添加某一时刻日光用的遮阳帘，或更改其已有的遮阳帘：织物，含透光占比和开孔占比；或叶片，含其宽度、间距、倾角和反射率，以及降下的程度。新的遮阳帘一直降到底。窗上被遮阳帘覆盖的部分只按遮阳帘的方式让阳光和天空光通过，并将遮阳帘透过的其余光线散射入房间；计算采光系数时不含遮阳帘
+Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme	为项目的符号或功能定义的条目编号指定项目的编号方案（一种库条目），代替随附的方案；使用 remove 时重新采用随附的方案。不更改任何编号：返回编号不符合方案的条目
 Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	为场地指定一年的气象，用于房间全年日光（calculate_daylight_year）：气象文件 (EPW) 的文本，含一年 8760 小时中每小时的太阳和天空辐射；若没有当地文件，则用某一纬度和经度下由晴天、多云和阴天组成的一年，它不代表任何地点的气象。一年中日光小时的一半所达到的照度成为场地的照度 (set_daylight)。给出场地的日光，含该地一年的位置、日照小时数以及它照到地面平面上的光线
 Greatest distance of the conductor holders, mm (default 1000)	导体支架的最大间距，mm（默认 1000）
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	屋面挂钩沿导轨的最大间距（地面安装：立柱沿支架的最大间距），单位 mm
@@ -550,6 +553,10 @@ Invalid report definition: {}	无效的报表定义：{}
 Invalid title block elements: {}	无效的标题栏元素：{}
 Invalid view definition: {}	无效的视图定义：{}
 It goes back by itself while nothing moves it forward	没有设备使其前进时，它会自行返回
+It runs in a sandbox without files and network and does not see the project	它在没有文件和网络的隔离环境中运行，并且看不到项目
+It runs in a sandbox without files and network: it can read and change the open project	它在没有文件和网络的隔离环境中运行：可以读取和更改打开的项目
+It runs in a sandbox without files and network: it can read the open project	它在没有文件和网络的隔离环境中运行：可以读取打开的项目
+It runs with your rights: it can read, change and send all files you have access to	它以您的权限运行：可以读取、更改和发送您有权访问的所有文件
 Item id	元素 ID
 Item id of the frame	框架的项目 ID
 Item id of the function it shows; 0: a function of its own	其显示的功能的项目 ID；0：独立功能
@@ -560,6 +567,7 @@ Item ids	元素 ID
 Item numbers	条目编号
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	元素 {} 位于柜体布局中：请使用 set_panel_item 或 place_panel_device 更改
 Items drawn selected, which centre_view shows (in the editor: default the selection)	以选中状态绘制的对象，centre_view 显示它们（在编辑器中：默认为选择）
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	无论采用哪个标准，这些类型的项都属于设备或本项目：更改列表不得更改部件、连接或数据
 Its name	其名称
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	如果新标识的设备已存在，则与其合并：功能、部件和数据归入该设备（默认关闭）
 Jumper number	跳线编号
@@ -570,7 +578,7 @@ Key figures of the project and a list of its device tags	项目的关键指标�
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	项目的关键指标：页、符号、导线、设备、部件、电缆和检查结果
 Key of a project symbol (list_symbols)	项目符号的键 (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	其页可以使用该类型的内置类型的键 (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	项的键：其名称；打印样式表用 project；符号用其键
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme	项的键：其名称；打印样式表用 project；符号用其键；报表的表单用报表名称，报表方案用 <report>/<scheme>，编号方案用其编号的类型
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	已布线项目的键：电缆标识，管子为 hose:起点|终点，导线为 起点|终点
 Key of the type	类型的键
 Key of the type (list_page_types)	类型的键 (list_page_types)
@@ -578,7 +586,7 @@ Key, e.g. user.coupling_relay	键，例如 user.coupling_relay
 Key, e.g. user.customer_code	键，例如 user.customer_code
 Keys of the routes, comma separated (all if missing)	布线的键，以逗号分隔（未指定时为全部）
 Kind of furniture: desk, shelf, partition or machine	家具类型：desk、shelf、partition 或 machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	标准可包含的库项类型：plot_frame、macro、page_template、plot_style_table 或 symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	标准可包含的库项类型，名称见 list_standards 的 can_hold：例如 plot_frame、title_block 或 symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	list_numbering_schemes 所称的库条目类型，例如 symbol, function_definition, part, plot_frame（宏库文件中宏的编号：list_macros）
 Kind: machining, punching or busbar	类型：machining, punching 或 busbar
 Known length of the cable in m (taken instead of the 3D route)	电缆的已知长度，单位 m（代替 3D 路径）
@@ -656,7 +664,7 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	按目标语言列出项目文本中没有翻译的行及其所在位置
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	列出机柜的安装平面及其面、板和支座
 Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	列出机柜导轨的安装点及其设备的固定点在面上的位置，以及每个设备安装所用的点对
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	列出库条目的编号方案：类型、分段和树的层级
+Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	列出库条目的编号方案：类型、分段、树的层级以及方案所来自的已打开项目的标准（general：项目自己的，null：随附的）
 Lists the page templates (built-in and the project's own)	列出页模板（内置的和项目自己的）
 Lists the page types: the built-in ones and those of the project, with their flags	列出页类型：内置的和项目的，以及它们的标志
 Lists the pages of the project	列出项目的页
@@ -670,8 +678,6 @@ Lists the properties of an object with their values and where they come from	列
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	列出属性定义（内置和用户定义）及其对象类别、组、类型和单位
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	列出页和楼层的参考图纸（其他专业的 DXF / DWG）及其放置和图层
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	列出页（或所有页）的区域及其轮廓、给出的内容和获得它的设备
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	按结构层级（功能，然后位置）以树形列出报表块及其页面；从其他项目输出的固定页面标记为冻结
-Lists the report blocks with their report, scheme, groups and generated pages	列出报表块及其报表、方案、组和生成的页
 Lists the report definitions stored in the project	列出项目中保存的报表定义
 Lists the report schemes (named report forms) with their settings	列出报表方案（命名的报表表单）及其设置
 Lists the reports (built-in and of plugins): name for report and title	列出报表（内置和插件的）：用于 report 的名称和标题
@@ -835,6 +841,7 @@ No air-termination rod {} on building {}	建筑物 {1} 上没有接闪杆 {0}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	没有名为 {} 的内置检查：该设置适用于同名插件的检查 (list_checks)
 No built-in page type {}	没有内置页类型 {}
 No bus system {}	没有总线系统 {}
+No comparison scheme {}	没有比较方案 {}
 No connection class {}	没有连接类别 {}
 No connection point {} on this page	此页上没有连接点 {}
 No connection symbol with id {}	没有 id 为 {} 的连接符号
@@ -1053,6 +1060,7 @@ Plot frame (list_frames); empty = the project default	图框 (list_frames)；空
 Plot frames, title blocks and page templates of the project	项目的图框、标题栏和页模板
 Plug tag, e.g. -X10	插头标识符，例如 -X10
 Plugin id '{}' is not snake_case	插件 ID '{}' 不是 snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	插件 {} 是一个程序：只能从文件加载 WASM 插件
 Plugin {} is loaded twice	插件 {} 被加载了两次
 Plugin {} needs a newer OpenECraft (API {})	插件 {} 需要更新版本的 OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	插件 {}：命令 {} 不需要项目，但可能会更改项目；只有效果为 read 的命令才能在没有项目时运行
@@ -1224,6 +1232,7 @@ Seconds for the whole way (default: 1)	走完整个行程所需的秒数（默�
 Segment name or id	布线段名称或 ID
 Segment path, e.g. Plant/Area 1	规划段路径，例如 Plant/Area 1
 Segments not to use, comma separated	不得使用的布线段，以逗号分隔
+Segments of the scheme: {}	方案的分段：{}
 Selective up to this short-circuit current in kA (0: not given)	在此短路电流（kA）以下具有选择性（0：未给定）
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	按部件编号查询制造商表中设备对的选择性和后备保护；添加、替换或删除条目
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	将符号、文本、图片和形状置于同类其他对象之后
@@ -1415,6 +1424,7 @@ Text when the revision is approved but not released	修订已批准但未发布�
 Text while a revision is a draft or nothing is released yet (placeholders allowed; empty: none)	修订为草稿或尚未发布任何内容时的文字（可用占位符；空 = 无）
 Text while a revision is in review or was rejected	修订审阅中或被拒绝时的文字
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	文本；绘制时将填入占位符，例如 {page} 或 {prop:Name}
+The archive has no {}	存档中没有 {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	拐角的分支是一个垂直方向和一个水平方向，例如 down left，而不是 {}
 The cable definition line crosses no wire	电缆定义线未穿过任何导线
 The cable definition line has no length	电缆定义线没有长度
@@ -1447,6 +1457,7 @@ The items of General are the project's own: edit them where they are	General 的
 The items would leave the page	这些元素将移出页面
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	项的键；取消固定时也可以是固定的 ID，如 list_library_items 所给出
 The kind of the item, e.g. part, symbol or title_block	项的类型，例如 part、symbol 或 title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	标记方案 {} 已选用于导出标记：此更改后项目的任何标准都不再有它
 The length must not be negative	长度不能为负数
 The library items of the project with their IDs and content hashes	项目的库条目及其 ID 和内容散列
 The line of a crossing is vertical or horizontal, not {}	交叉的直线为 vertical 或 horizontal，而不是 {}
@@ -1473,11 +1484,16 @@ The program as Structured Text	结构化文本形式的程序
 The project has no check scheme {}, and it cannot be read as a file: {}	项目没有检查方案 {}，也无法作为文件读取：{}
 The project has no letter codes: choose a scheme or set the codes of the classes	项目没有字母代码：请选择方案或设定各类别的代码
 The project has no library item {} of the kind {}	项目没有库项 {}（类型 {}）
+The project has no numbering scheme of the kind {}	项目没有类型 {} 的编号方案
 The reference drawing {} has no layer {}	参考图纸 {} 没有图层 {}
 The reference point of the plot has no latitude and longitude: give both	场地的参考点没有纬度和经度：请同时给出两者
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	包含某点或某符号的区域（最内层在前）以及那里有效的结构
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	替换表 {} 被 {} 的格式使用：此更改后项目的任何标准都不再有它
+The report definition {} is used by {}: after this change no standard of the project would have it	报表定义 {} 被 {} 使用：此更改后项目的任何标准都不再有它
+The report scheme {} is used by {}: after this change no standard of the project would have it	报表方案 {} 被 {} 使用：此更改后项目的任何标准都不再有它
 The rotation must be 0, 90, 180 or 270	旋转角度必须为 0、90、180 或 270
 The scheme names columns the report does not have: {}	方案指定了报表中没有的列：{}
+The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	按顺序排列的分段：带有键 key（分段 points 会与条目的连接点比较）、显示名称 name（默认：该键的随附分段的名称）和新编号步长 step（默认 1）的对象
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	窗玻璃上污垢留下的日光占比，大于 0 至 1（默认 0.9）
 The share of the wire's length must be from 0 to 1	导线长度比例必须在 0 到 1 之间
 The standard to copy it from (default: the one it resolves from)	从哪个标准复制（默认：其解析来源的标准）
@@ -1490,6 +1506,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	交�
 The text height must be at least 0.5 mm	文字高度必须至少为 0.5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	在视图的每个输入中输入的文本，按输入名称，例如 {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	运动的时间必须在 0.01 到 3600 s 之间
+The title block {} is used by the pages {}: after this change no standard of the project would have it	标题栏 {} 被页 {} 使用：此更改后项目的标准中将不再有它
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	拐角的两个分支，垂直和水平，例如 down left（默认：按该处的连接线，否则 down right）
 The value must be a number	值必须是数字
 The value of the input {} must be a text	输入 {} 的值必须是文本

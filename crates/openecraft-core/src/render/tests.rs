@@ -80,7 +80,7 @@ fn a_frame_numbers_its_columns_over_a_structure_level_and_shows_its_special_text
     // Special texts of a frame drawing: project and page properties, frame properties and
     // the column and row at the text.
     prj.info.name = "Plant".into();
-    let text = |pos: P, text: &str| Prim::Text { pos, text: text.into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None };
+    let text = |pos: P, text: &str| Prim::Text { pos, text: text.into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     prj.forms.frames[0].artwork = vec![
         text(p(20., 290.), "{project} {page}"),
         text(p(120., 290.), "{frame} {frame.paper} {frame.columns}x{frame.rows}"),
@@ -99,7 +99,7 @@ fn frame_texts_escape_and_trim_like_title_blocks_and_stay_empty_on_pages_without
     let mut prj = Project::default();
     let at = prj.pages.len();
     crate::ops::add_page(&mut prj, PageKind::Report(ReportId::new("plugin_contents")), at);
-    let text = |pos: P, text: &str| Prim::Text { pos, text: text.into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None };
+    let text = |pos: P, text: &str| Prim::Text { pos, text: text.into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     let artwork = vec![text(p(16., 60.), "{{frame.column}} { frame.row }"), text(p(16., 290.), "[{frame.column}|{frame.column.first}]")];
     crate::frame::set(&mut prj, PlotFrame { name: "Paths".into(), column_numbering: ColumnNumbering::Project, artwork, ..Default::default() }).unwrap();
     prj.forms.default_frame = "Paths".into();
@@ -120,7 +120,7 @@ fn frame_texts_escape_and_trim_like_title_blocks_and_stay_empty_on_pages_without
 fn path_areas_fill_the_texts_of_a_free_frame_and_the_strips() {
     use crate::frame::PlotFrame;
     let mut prj = Project::default();
-    let text = |pos: P, text: &str| Prim::Text { pos, text: text.into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None };
+    let text = |pos: P, text: &str| Prim::Text { pos, text: text.into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     let (column_areas, row_areas) = (vec![[20.0, 200.0], [220.0, 40.0], [260.0, 140.0]], vec![[20.0, 30.0], [50.0, 200.0]]);
     let artwork = vec![text(p(100., 15.), "{frame.column}"), text(p(230., 15.), "{frame.column}"), text(p(15., 100.), "{frame.row}")];
     crate::frame::set(&mut prj, PlotFrame { name: "Free".into(), column_areas: column_areas.clone(), row_areas: row_areas.clone(), artwork, ..Default::default() }).unwrap();
@@ -181,7 +181,7 @@ impl Draw for Strokes {
 fn lines_and_polygons_of_a_symbol_keep_their_own_colour_and_width() {
     let red = [200, 30, 40];
     let line = |color, width| Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false, color, width };
-    let poly = |color, width| Prim::Poly { pts: vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)], closed: true, fill: false, color, width };
+    let poly = |color, width| Prim::Poly { pts: vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)], closed: true, fill: false, color, width, dashed: false, paint: Default::default() };
     let prims = [line(None, 0.0), line(Some(red), 0.7), poly(None, 0.0), poly(Some(red), 0.7)];
     let drawn = |ink| {
         let mut d = Strokes::default();
@@ -191,6 +191,59 @@ fn lines_and_polygons_of_a_symbol_keep_their_own_colour_and_width() {
     let (plain, own) = ((SYMBOL_W, Ink::Line), (0.7, Ink::Color(red)));
     assert_eq!(drawn(Ink::Line), [plain, own, plain, own]);
     assert!(drawn(Ink::Text).iter().all(|(_, ink)| *ink == Ink::Text));
+}
+
+/// The fills and outlines a drawing takes, in their order: what it is, its width and its ink.
+#[derive(Default)]
+struct Painted(Vec<(&'static str, f32, Ink)>);
+
+impl Draw for Painted {
+    fn line(&mut self, _: P, _: P, width: f32, ink: Ink, dashed: bool) {
+        self.0.push((if dashed { "dash" } else { "line" }, width, ink));
+    }
+    fn poly(&mut self, _: &[P], _: bool, width: f32, ink: Ink, fill: bool) {
+        self.0.push((if fill { "fill" } else { "outline" }, width, ink));
+    }
+    fn circle(&mut self, _: P, _: f32, width: f32, ink: Ink, fill: bool) {
+        self.0.push((if fill { "fill" } else { "outline" }, width, ink));
+    }
+    fn text(&mut self, _: P, _: &str, _: f32, _: Anchor, _: VAnchor, _: Ink) {}
+    fn rect(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+}
+
+#[test]
+fn a_shape_is_drawn_with_its_fill_under_its_outline_each_in_its_colour() {
+    use crate::symbols::Paint;
+    let (red, blue) = ([255, 0, 0], [0, 0, 255]);
+    let drawn = |prim: Prim, ink| {
+        let mut d = Painted::default();
+        draw_prims(&mut d, &[prim], &SymbolInst::default(), ink);
+        d.0
+    };
+    let shapes = |dashed, paint| {
+        let pts = vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)];
+        [
+            Prim::Poly { pts: pts.clone(), closed: true, fill: true, color: Some(red), width: 0.5, dashed, paint },
+            Prim::Path { pts, closed: true, fill: true, color: Some(red), width: 0.5, dashed, paint },
+            Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: true, color: Some(red), width: 0.5, dashed, paint },
+        ]
+    };
+    let two = Paint { fill_color: Some(blue), no_stroke: false };
+    for prim in shapes(false, two) {
+        assert_eq!(drawn(prim.clone(), Ink::Line), [("fill", 0.0, Ink::Color(blue)), ("outline", 0.5, Ink::Color(red))], "{prim:?}");
+        assert!(drawn(prim, Ink::Selected).iter().all(|x| x.2 == Ink::Selected), "a highlight takes both");
+    }
+    for prim in shapes(false, Paint { no_stroke: true, ..two }) {
+        assert_eq!(drawn(prim, Ink::Line), [("fill", 0.0, Ink::Color(blue))]);
+    }
+    for prim in shapes(true, two) {
+        let all = drawn(prim.clone(), Ink::Line);
+        assert_eq!(all[0], ("fill", 0.0, Ink::Color(blue)), "{prim:?}");
+        assert!(all.len() > 3 && all[1..].iter().all(|x| x.0 != "fill" && x.2 == Ink::Color(red)), "{all:?}");
+    }
+    for prim in shapes(false, Paint::default()) {
+        assert_eq!(drawn(prim, Ink::Line), [("fill", 0.5, Ink::Color(red))], "one colour is one shape, as before");
+    }
 }
 
 /// A coloured logo in the artwork of a plot frame keeps its colours; what has none is
@@ -203,8 +256,8 @@ fn frame_artwork_keeps_its_own_colours() {
     project.forms.frames.push(crate::frame::PlotFrame {
         name: "Logo frame".into(),
         artwork: vec![
-            Prim::Path { pts: vec![p(1., 1.), p(5., 1.), p(5., 5.)], closed: true, fill: true, width: 0.25, color: Some(red), dashed: false },
-            Prim::Path { pts: vec![p(10., 1.), p(20., 1.)], closed: false, fill: false, width: 0.25, color: None, dashed: false },
+            Prim::Path { pts: vec![p(1., 1.), p(5., 1.), p(5., 5.)], closed: true, fill: true, width: 0.25, color: Some(red), dashed: false, paint: Default::default() },
+            Prim::Path { pts: vec![p(10., 1.), p(20., 1.)], closed: false, fill: false, width: 0.25, color: None, dashed: false, paint: Default::default() },
         ],
         ..Default::default()
     });
@@ -223,7 +276,7 @@ fn live_reference_rows_flow_and_keep_page_links_under_every_symbol_transform() {
     for rot in 0..4 { for mirror in [false,true] {
         let mut s = SymbolInst {pos:p(40.,40.),rot,mirror,function_text:"Header".into(),..Default::default()};
         let mut draw = Rec::default();
-        draw_property_block(&mut draw,&block,&s,Ink::Line,&|_|String::new(),&refs,None);
+        draw_property_block(&mut draw,&block,&s,Ink::Line,&|_|String::new().into(),&|_|Some(refs.clone()),None);
         assert_eq!(draw.styled.iter().map(|(_,t,_)|t.as_str()).collect::<Vec<_>>(),["Header","/11.4","/12.2","Tail"]);
         assert_eq!(draw.page_links.iter().map(|(_,_,page)|*page).collect::<Vec<_>>(),[0,1]);
         assert_eq!(draw.link_symbols,[11,12]);
@@ -233,10 +286,37 @@ fn live_reference_rows_flow_and_keep_page_links_under_every_symbol_transform() {
         }
         s.function_text.clear();
         let mut short = Rec::default();
-        draw_property_block(&mut short,&block,&s,Ink::Line,&|_|String::new(),&refs,None);
+        draw_property_block(&mut short,&block,&s,Ink::Line,&|_|String::new().into(),&|_|Some(refs.clone()),None);
         assert_eq!(short.styled.len(),3);
         assert_eq!(short.styled[0].0,s.pos+block.row_pos(0,3).transform(rot,mirror));
     }}
+}
+
+#[test]
+fn the_rows_of_a_property_block_are_one_grid_with_links() {
+    use crate::format_lang::{Align, Rich, Tab};
+    use crate::symbols::{BlockAlign,PropertyBlock};
+    let block = PropertyBlock { rows: vec![BlockRow::Text("Head".into()), BlockRow::Property("a".into()), BlockRow::Property("b".into())],
+        pos: p(2., 3.), step: p(0., 3.), size: 2., anchor: Anchor::Left, angle: 0., align: BlockAlign::Start, color: None };
+    let row = |first: &str, element: &str| {
+        let link = Some(Link::Element(element.into()));
+        let column = Tab { gap: 5., at: None, align: Align::Left };
+        let parts = Rich { runs: vec![Run { text: first.into(), ..Run::default() }, Run { text: " ".into(), tab: Some(column), ..Run::default() }, Run { text: "x".into(), link, ..Run::default() }] };
+        Shown { text: parts.text(), parts: Some(parts), targets: vec![("function:7".into(), (3, 7))] }
+    };
+    let property = |key: &str| if key == "a" { row("I0.0", "function:7") } else { row("I0.10 long", "function:8") };
+    for rot in 0..4 {
+        let s = SymbolInst { pos: p(40., 40.), rot, ..Default::default() };
+        let mut draw = Rec::default();
+        draw_property_block(&mut draw, &block, &s, Ink::Line, &property, &|_| None, None);
+        let at = |t: &str| draw.styled.iter().filter(|(_, shown, _)| shown == t).map(|(q, _, _)| *q).collect::<Vec<_>>();
+        assert_eq!((at("Head").len(), at("I0.0").len(), at("I0.10 long").len()), (1, 1, 1));
+        // The second column of both rows is as far from their own starts.
+        let far = |first: &str| at("x").into_iter().map(|q| q.dist(at(first)[0])).fold(f32::MAX, f32::min);
+        assert!((far("I0.0") - far("I0.10 long")).abs() < 1e-3);
+        // An element without a place on a page has no link.
+        assert_eq!((draw.link_symbols.as_slice(), draw.page_links.len(), draw.page_links[0].2), ([7u64].as_slice(), 1, 3));
+    }
 }
 
 #[test]
@@ -251,7 +331,7 @@ fn neighbours_keep_the_references_to_their_own_placements() {
     prj.pages = vec![
         page("1", PageKind::Schematic, vec![symbol(7, "coil", 200., 200., 0), symbol(8, "no", 100., 100., 0), symbol(9, "no", 108., 100., 0)]),
         page("2", PageKind::Overview, vec![symbol(18, "no", 100., 60., 8), symbol(19, "no", 100., 100., 9)]),
-    ];
+    ].into();
     let idx = Index::build(&prj);
     let ids = |i: usize| {
         let s = &prj.pages[0].symbols[i];
@@ -600,7 +680,7 @@ fn live_function_fields_match_source_text_layout_and_follow_edits() {
     for (rot, mirror) in [(0, false), (1, false), (0, true), (2, true)] {
         let mut s = SymbolInst { pos: p(40., 40.), rot, mirror, function_text: "First\nSecond".into(), ..Default::default() };
         let field = Prim::Field { kind: FieldKind::FunctionText, pos: p(2., 3.), size: 2., anchor: Anchor::Left, angle: Some(0.) };
-        let text = Prim::Text { pos: p(2., 3.), text: s.function_text.clone(), size: 2., anchor: Anchor::Left, angle: Some(0.), color: None };
+        let text = Prim::Text { pos: p(2., 3.), text: s.function_text.clone(), size: 2., anchor: Anchor::Left, angle: Some(0.), color: None, width_factor: 1.0 };
         let mut live = Rec::default();
         let mut source = Rec::default();
         draw_prims(&mut live, std::slice::from_ref(&field), &s, Ink::Line);
@@ -637,7 +717,7 @@ fn explicit_function_field_avoids_a_second_automatic_annotation() {
 
 #[test]
 fn transformed_imported_labels_stay_upright_at_their_pin() {
-    let label = Prim::Text { pos: p(2., 0.), text: "U1".into(), size: 2., anchor: Anchor::Left, angle: Some(0.), color: None };
+    let label = Prim::Text { pos: p(2., 0.), text: "U1".into(), size: 2., anchor: Anchor::Left, angle: Some(0.), color: None, width_factor: 1.0 };
     for (rot, mirror, anchor) in [(0, true, Anchor::Right), (2, false, Anchor::Right), (2, true, Anchor::Left)] {
         let s = SymbolInst { rot, mirror, ..Default::default() };
         let mut draw = Rec::default();
@@ -1557,7 +1637,7 @@ fn an_auxiliary_function_that_is_no_contact_has_its_own_symbol_in_the_contact_im
         key: "user:coil_block".into(),
         func: Func::Auxiliary,
         show_tag: true,
-        prims: vec![Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None }, Prim::Text { pos: p(0.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Center, angle: None, color: None }],
+        prims: vec![Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }, Prim::Text { pos: p(0.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Center, angle: None, color: None, width_factor: 1.0 }],
         ..Default::default()
     });
     prj.pages[0].symbols.push(SymbolInst {
@@ -1922,12 +2002,24 @@ fn the_diagonal_takes_the_colour_of_its_wire() {
     prj.wire_colors = true;
     prj.pages[0].wires[1].color = "GNYE".into();
     let an = Analysis::build(&prj);
-    let colors = crate::potentials::wire_colors(&prj, &an.netlist, &an.open);
+    let colors = crate::potentials::wire_colors(&prj, &an.netlist, &an.open, None);
     let parts = crate::potentials::color_parts(&colors[&2]);
     assert_eq!(parts.len(), 2);
     // Both colours of the green-yellow wire, the second dashed over the first.
     let lines = drawn(&prj, &[]);
     assert_eq!(inks(&lines, p(100., 62.), p(102., 60.)), parts.iter().map(|c| Ink::Color(*c)).collect::<Vec<_>>());
+}
+
+#[test]
+fn a_page_after_the_first_shows_the_colours_of_its_wires() {
+    let mut prj = Project { wire_colors: true, ..Default::default() };
+    let mut page = Page::new(2, "2", "", PageKind::Schematic);
+    page.wires.push(Wire { id: 1, a: p(60., 60.), b: p(140., 60.), color: "RD".into(), ..Default::default() });
+    prj.pages.push(page);
+    let an = Analysis::build(&prj);
+    let mut draw = Rec::default();
+    draw_page(&mut draw, &prj, &an.index, &an, 1, &Opts::default());
+    assert!(draw.lines.contains(&Ink::Color(crate::potentials::color_parts("RD")[0])));
 }
 
 #[test]
@@ -2267,6 +2359,51 @@ fn only_the_device_cell_of_a_report_row_is_a_link() {
     assert_eq!(page, 3);
     assert!((b.x - a.x) < (whole.1.x - whole.0.x) / 2.0, "only the cell: {a:?} {b:?} {whole:?}");
     assert_eq!((ink(&d, "-F1"), ink(&d, "Light")), (Ink::CrossRef, Ink::Text));
+}
+
+#[test]
+fn the_parts_of_a_report_cell_have_their_own_links_and_looks() {
+    use crate::format_lang::{Link, Look, Rich, Run};
+    let run = |text: &str, look: Look, element: &str| Run { text: text.into(), look, link: (!element.is_empty()).then(|| Link::Element(element.into())), tab: None };
+    let rich = Rich {
+        runs: vec![
+            run("first", Look::default(), "function:7"),
+            run(" and ", Look::default(), ""),
+            run("second", Look { bold: Some(true), color: Some([192, 0, 0]), bigger: 0.4, ..Look::default() }, "function:9"),
+        ],
+    };
+    let targets = vec![("function:7".to_string(), (3, 7)), ("function:9".to_string(), (5, 9))];
+    let mut t = crate::report_blocks::PageTable {
+        headers: vec!["Device".into(), "Text".into()],
+        widths: vec![20.0, 80.0],
+        rows: vec![vec!["-F1".into(), rich.text()]],
+        targets: vec![Some((1, 0))],
+        parts: vec![vec![crate::table::CellParts { column: 1, rich, targets }]],
+        per_page: 10,
+        ..Default::default()
+    };
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let mut d = Rec::default();
+    draw_report(&mut d, &t, &frame);
+    // The cell leads to both places, the row to none of its own.
+    assert_eq!(d.page_links.iter().map(|l| l.2).collect::<Vec<_>>(), [3, 5]);
+    assert_eq!(d.link_symbols, [7, 9]);
+    assert!(d.page_links[0].1.x < d.page_links[1].0.x, "beside each other");
+    let style = |s: &str| d.styled.iter().find(|(_, t, _)| t == s).map(|x| x.2).unwrap();
+    assert!(style("second").bold && !style("first").bold);
+    assert!((style("second").size - style("first").size - 0.4).abs() < 1e-3);
+    // Wrapped, every piece keeps its link.
+    t.widths = vec![95.0, 5.0];
+    let mut d = Rec::default();
+    draw_report(&mut d, &t, &frame);
+    assert!(d.page_links.iter().any(|l| l.2 == 3) && d.page_links.iter().any(|l| l.2 == 5));
+    assert!(d.page_links.last().unwrap().0.y > d.page_links[0].0.y, "on another line");
+    // A cell that shows another text (a kept or changed one) is plain, and the row leads on.
+    t.rows[0][1] = "other".into();
+    let mut d = Rec::default();
+    draw_report(&mut d, &t, &frame);
+    assert_eq!(d.page_links.iter().map(|l| l.2).collect::<Vec<_>>(), [1]);
 }
 
 /// Review R13 (N15): the devices a terminal is wired to link to their page and stand in blue.
@@ -2961,4 +3098,75 @@ fn the_area_of_a_contact_image_follows_the_height_of_its_layer() {
     draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
     let (at, ..) = d.styled.iter().find(|(_, t, st)| t == "95" && st.size == 2.0 * SMALL_SIZE).unwrap();
     assert!(image.bounds().contains(*at) && at.y == image.row_at(0).y, "{at:?} {:?}", image.bounds());
+}
+
+#[test]
+fn the_fill_of_a_circle_is_a_circle() {
+    #[derive(Default)]
+    struct Circles(Vec<(f32, Ink, bool)>);
+    impl Draw for Circles {
+        fn line(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+        fn poly(&mut self, _: &[P], _: bool, _: f32, _: Ink, fill: bool) {
+            assert!(!fill, "the fill as a polygon");
+        }
+        fn circle(&mut self, _: P, r: f32, _: f32, ink: Ink, fill: bool) {
+            self.0.push((r, ink, fill));
+        }
+        fn text(&mut self, _: P, _: &str, _: f32, _: Anchor, _: VAnchor, _: Ink) {}
+        fn rect(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+    }
+    let paint = crate::symbols::Paint { fill_color: Some([0, 0, 255]), no_stroke: false };
+    let circle = Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: true, color: Some([255, 0, 0]), width: 0.5, dashed: false, paint };
+    let mut d = Circles::default();
+    draw_prims(&mut d, &[circle], &SymbolInst::default(), Ink::Line);
+    assert_eq!(d.0, [(4.0, Ink::Color([0, 0, 255]), true), (4.0, Ink::Color([255, 0, 0]), false)]);
+}
+
+#[test]
+fn a_symbol_text_is_drawn_with_its_width_factor_upright_and_turned() {
+    let draw = |factor: f32, angle: Option<f32>, rot: u8| {
+        let text = Prim::Text { pos: p(2., 3.), text: "Motor".into(), size: 2., anchor: Anchor::Left, angle, color: None, width_factor: factor };
+        let mut d = Rec::default();
+        draw_prims(&mut d, &[text], &SymbolInst { pos: p(40., 40.), rot, ..Default::default() }, Ink::Line);
+        d
+    };
+    for angle in [None, Some(0.), Some(90.)] {
+        for rot in 0..4 {
+            let (narrow, usual) = (draw(0.5, angle, rot), draw(1.0, angle, rot));
+            assert_eq!(narrow.styled.len(), 1, "{angle:?} {rot}");
+            assert_eq!(narrow.styled[0].2.width, 0.5);
+            assert_eq!(narrow.texts, usual.texts, "same place, size and anchor: {angle:?} {rot}");
+            // Not a factor a text can have: the usual width.
+            assert!(draw(0.0, angle, rot).styled.iter().all(|t| t.2.width == 1.0));
+        }
+    }
+}
+
+/// A card whose symbol shows the texts of its I/O points: they are drawn, the locations lead to the exact points and
+/// are not listed a second time beside the symbol.
+#[test]
+fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
+    use crate::symbols::{BlockAlign, BlockRow, PropertyBlock};
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages.push(crate::model::Page::new(id, "2", "", crate::model::PageKind::Schematic));
+    let row = |key: &str, n: usize, x: f32| Prim::PropertyBlock(PropertyBlock { rows: vec![BlockRow::Property(format!("{key}[{n}]"))], pos: p(x, 5.0 * n as f32),
+        step: p(0.0, 3.0), size: 2.5, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None });
+    let prims = (1..=3).flat_map(|n| [row("function.io_address", n, 0.0), row("function.io_description", n, 12.0), row("function.io_location", n, 47.0)]).collect();
+    prj.symbols.push(crate::symlib::UserSymbol { key: "user:card".into(), name: "Card".into(), func: Func::Main { mirror: false }, prims, ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 10, sym: "user:card".into(), tag: "-A1".into(), pos: p(60., 80.), ..Default::default() });
+    for (id, x, label, text) in [(11, 200., "I0.1", "Stop"), (12, 60., "I0.0", "Start")] {
+        prj.pages[1].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A1".into(), label: label.into(), function_text: text.into(), pos: p(x, 180.), ..Default::default() });
+    }
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    let at = |text: &str| d.texts.iter().filter(|t| t.1 == text).map(|t| t.0).collect::<Vec<_>>();
+    assert_eq!((at("I0.0"), at("Start")), (vec![p(60., 85.)], vec![p(72., 85.)]));
+    assert_eq!((at("I0.1"), at("Stop")), (vec![p(60., 90.)], vec![p(72., 90.)]));
+    let s = &prj.pages[0].symbols[0];
+    let def = prj.symbol(&s.sym).unwrap();
+    let targets = symbol_targets(&prj, &an.index, 0, &def, s);
+    assert_eq!(targets.iter().map(|t| (t.1, t.2)).collect::<Vec<_>>(), [(1, 12), (1, 11)]);
+    assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
 }

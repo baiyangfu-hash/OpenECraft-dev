@@ -29,10 +29,6 @@ Add link	リンクを追加
 Add to favorites	お気に入りに追加
 Address	アドレス
 Administrator	管理者
-Align bottom	下揃え
-Align left	左揃え
-Align right	右揃え
-Align top	上揃え
 Aluminium	アルミニウム
 Ambient temperature	周囲温度
 Angle	角度
@@ -83,9 +79,7 @@ Catalog id	カタログ ID
 Category	カテゴリ
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	カテゴリ。\" / \" でレベルを区切ります。例: モーター / スターデルタ
 Centimetre	センチメートル
-Centre horizontally	左右中央揃え
 Centre point	中心
-Centre vertically	上下中央揃え
 Centred	中央
 Certificates	証明書
 Change	変更
@@ -120,6 +114,7 @@ Compacting the database…	データベースを圧縮しています…
 Company	会社
 Component	単品部品
 Components (assembly)	構成部品 (アセンブリ)
+Condition	条件
 Conductor	導体
 Conductor material	導体材質
 Configurator	コンフィギュレーター
@@ -171,6 +166,7 @@ Data type	データ型
 Datasheet	データシート
 Date	日付
 Daylight factor	昼光率
+Default	既定
 Default value	既定値
 Degree of protection	保護等級
 Delete	削除
@@ -211,6 +207,8 @@ Downloading {}…	{} をダウンロードしています…
 Drag to turn the model	ドラッグしてモデルを回転
 Drawing	図面
 Drawings	図面
+Drive	ドライブ
+Drives	駆動
 EMC clearance	EMC クリアランス
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN、TIA Portal、その他の名称は各所有者の商標です。OpenECraft は独立したプロジェクトです。
 Earth electrode resistance RA (Ω)	接地極抵抗 RA (Ω)
@@ -226,6 +224,7 @@ Enclosure	エンクロージャー
 Enclosures	エンクロージャー
 Engineering	エンジニアリング
 Enterprise integration	エンタープライズ統合
+Entire project	プロジェクト全体
 Equipotential bonding	等電位ボンディング
 Error	エラー
 Errors	エラー
@@ -234,6 +233,7 @@ Export	エクスポート
 Export as CSV…	CSV としてエクスポート…
 Export as JSON…	JSON としてエクスポート…
 Export failed: {}	エクスポートに失敗しました: {}
+External	外部
 External (top)	外部 (上)
 External loop impedance Ze (Ω)	外部ループインピーダンス Ze (Ω)
 Face	面
@@ -268,6 +268,7 @@ Full page name	完全なページ名
 Function	機能
 Function (=)	機能 (=)
 Function definition	機能定義
+Function definitions	機能定義
 Function template	機能テンプレート
 Function test	動作試験
 Function text	機能テキスト
@@ -277,10 +278,12 @@ Fuse	ヒューズ
 General	全般
 Generate	生成
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	ストリングの接続先の接続箱 (デバイス)。そこから各インバーターへ直流幹線が通ります。空欄: なし
+Geometry	ジオメトリ
 Gives up a subproject: its pages are unlocked again	サブプロジェクトを破棄します。そのページのロックが再び解除されます
 Gland plate	グランドプレート
 Glare rating	グレア評価
 Graphics	図形
+Grid	グリッド
 Group	グループ
 Group the pages by structure	ページを構造でグループ化
 Groups	グループ
@@ -331,6 +334,7 @@ Invalid segment name: {}	無効なセグメント名: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	これらの名称の所有者と提携しておらず、承認や後援も受けていません。
 Italic	斜体
 Item ids (default: the whole page as a page macro)	アイテム ID (既定: ページ全体をページマクロとして)
+Items	アイテム
 Its MPP tracker (input), from 1	そのMPPトラッカー（入力）、1から
 Job	ジョブ
 Join the Discord server	Discord サーバーに参加
@@ -390,6 +394,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	光束
 MTTFd (years)	MTTFd (年)
 Machine	機械
+Macro	マクロ
 Macro name	マクロ名
 Macro of the library (default: its only macro)	ライブラリのマクロ (既定: ライブラリ内の 1 つだけのマクロ)
 Main	メイン
@@ -612,6 +617,7 @@ Plate standoff	板用スペーサー
 Plinth	台座
 Plot	敷地
 Plot frame	図枠
+Plot frames	図枠
 Plug	プラグ
 Plug diagram	プラグ図
 Plugins	プラグイン
@@ -639,6 +645,7 @@ Printing failed: {}	印刷に失敗しました: {}
 Privacy	プライバシー
 Problem	問題
 Problems	問題
+Problems in the files of the project ({}):\n{}	プロジェクトのファイルの問題 ({}):\n{}
 Process engineering	プロセス工学
 Product	製品
 Product group	製品グループ
@@ -708,8 +715,10 @@ Repair	修理
 Report	レポート
 Report blocks	レポートブロック
 Report data and visual inspection	報告書データと目視点検
+Report forms	レポートフォーム
 Report: {}	レポート: {}
 Reports	レポート
+Representation types	表現タイプ
 Represented by	代表者
 Required	必要
 Required illuminance	必要照度
@@ -781,6 +790,7 @@ Sign out	サインアウト
 Sign the report	報告書にサイン
 Signal lamp	表示灯
 Signal type	信号の種類
+Signature	サイン
 Signed	サイン済み
 Signed by {} on {}	{} が {} にサイン
 Signed in as {}	{} としてサインイン中
@@ -799,6 +809,7 @@ Socket side	ソケット側
 Solenoid not linked	ソレノイド未リンク
 Sort by	並べ替え
 Source	ソース
+Spare	予備
 Stairs	階段
 Stand-offs	スペーサー
 Standard	規格
@@ -867,12 +878,12 @@ The plugin Sheets is switched off	プラグイン シートはオフです
 The plugin of the lighting calculation is switched off	照明計算のプラグインがオフになっています
 The project changed: the simulation starts at rest again	プロジェクトが変更されました: シミュレーションは初期状態から再開します
 The project has no circuits fed from the mains	プロジェクトに電源から給電される回路がありません
+The project has no collected file {}	取り込んだファイル {} はプロジェクトにありません
 The project name is empty	プロジェクト名が空です
 The reference drawing {} has no linked file	参照図面 {} にリンクされたファイルがありません
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	敷地の基準点に緯度と経度がありません: 太陽の位置を決められません
 The required values are not reached	求められた値に達していません
 The required values are reached	求められた値に達しています
-The scheme needs a name	スキームには名前が必要です
 The sign-in was cancelled	サインインはキャンセルされました
 The template has no parameter {}	テンプレートにパラメーター {} はありません
 There is a connection symbol at this point already	この点にはすでに接続シンボルがあります
@@ -881,6 +892,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	サイリスター、トライアック、トランジスター
 Time	時間
 Title block	表題欄
+Title blocks	表題欄
 To	接続先
 To check	要確認
 Tools	工具
@@ -910,6 +922,7 @@ Unknown function definition: {}	不明な機能定義: {}
 Unknown kind of library item: {}	不明なライブラリ項目の種類: {}
 Unknown kind of library item: {} (kinds: {})	不明なライブラリ項目の種類: {}（種類: {}）
 Unknown language: {}	不明な言語: {}
+Unknown macro	不明なマクロ
 Unknown macro box	不明なマクロボックス
 Unknown name {} in the formula	数式に不明な名前 {} があります
 Unknown node: {}	不明なノード: {}
@@ -919,6 +932,7 @@ Unknown part: {}	不明な部品: {}
 Unknown property: {}	不明なプロパティ: {}
 Unknown report step: {}	不明なレポートステップ: {}
 Unknown report: {}	不明なレポート: {}
+Unknown representation type: {}	不明な表現タイプ: {}
 Unknown scheme: {}	不明なスキーム: {}
 Unknown segment	不明なセグメント
 Unknown segment: {}	不明な区間: {}
@@ -939,6 +953,7 @@ Value	値
 Variant	バリアント
 Variant of the macro (default: its first)	マクロのバリアント (既定: 最初のバリアント)
 Version	バージョン
+View	表示
 Viewer	ビューアー
 Visual inspection	目視点検
 Voltage	電圧
@@ -977,7 +992,6 @@ landscape	横
 left	左
 missing	なし
 mm	mm
-normal	標準
 not bonded	未ボンディング
 not connected	未接続
 open	開

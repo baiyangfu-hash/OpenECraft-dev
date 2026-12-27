@@ -29,10 +29,6 @@ Add link	Link toevoegen
 Add to favorites	Toevoegen aan favorieten
 Address	Adres
 Administrator	Beheerder
-Align bottom	Onder uitlijnen
-Align left	Links uitlijnen
-Align right	Rechts uitlijnen
-Align top	Boven uitlijnen
 Aluminium	Aluminium
 Ambient temperature	Omgevingstemperatuur
 Angle	Hoek
@@ -86,9 +82,7 @@ Catalog id	Catalogus-ID
 Category	Categorie
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Categorie; \" / \" scheidt de niveaus, bijv. Motoren / Ster-driehoek
 Centimetre	Centimeter
-Centre horizontally	Horizontaal centreren
 Centre point	Centrum
-Centre vertically	Verticaal centreren
 Centred	Gecentreerd
 Certificates	Certificaten
 Change	Wijziging
@@ -124,6 +118,7 @@ Compacting the database…	Database wordt gecomprimeerd…
 Company	Bedrijf
 Component	Onderdeel
 Components (assembly)	Componenten (samenstel)
+Condition	Voorwaarde
 Conductor	Geleider
 Conductor material	Geleidermateriaal
 Configurator	Configurator
@@ -175,6 +170,7 @@ Data type	Gegevenstype
 Datasheet	Gegevensblad
 Date	Datum
 Daylight factor	Daglichtfactor
+Default	Standaard
 Default value	Standaardwaarde
 Degree of protection	Beschermingsgraad
 Delete	Verwijderen
@@ -216,6 +212,8 @@ Downloading {}…	{} downloaden…
 Drag to turn the model	Sleep om het model te draaien
 Drawing	Tekening
 Drawings	Tekeningen
+Drive	Aandrijving
+Drives	Aandrijvingen
 EMC clearance	EMC-afstand
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal en andere namen zijn handelsmerken van hun eigenaren. OpenECraft is een onafhankelijk project.
 Earth electrode resistance RA (Ω)	Aardingsweerstand RA (Ω)
@@ -231,6 +229,7 @@ Enclosure	Behuizing
 Enclosures	Behuizingen
 Engineering	Engineering
 Enterprise integration	Bedrijfsintegratie
+Entire project	Volledig project
 Equipotential bonding	Potentiaalvereffening
 Error	Fout
 Errors	Fouten
@@ -239,6 +238,7 @@ Export	Exporteren
 Export as CSV…	Exporteren als CSV…
 Export as JSON…	Exporteren als JSON…
 Export failed: {}	Exporteren mislukt: {}
+External	Extern
 External (top)	Extern (boven)
 External loop impedance Ze (Ω)	Externe lusimpedantie Ze (Ω)
 Face	Vlak
@@ -273,6 +273,7 @@ Full page name	Volledige paginanaam
 Function	Functie
 Function (=)	Functie (=)
 Function definition	Functiedefinitie
+Function definitions	Functiedefinities
 Function template	Functiesjabloon
 Function test	Functietest
 Function text	Functietekst
@@ -282,10 +283,12 @@ Fuse	Zekering
 General	Algemeen
 Generate	Genereren
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatoraansluitkast (apparaat) waar de strings naartoe lopen, van daar een DC-hoofdkabel naar elke omvormer; leeg: geen
+Geometry	Geometrie
 Gives up a subproject: its pages are unlocked again	Verwerpt een deelproject: de pagina's ervan worden weer ontgrendeld
 Gland plate	Wartelplaat
 Glare rating	Verblindingswaarde
 Graphics	Grafiek
+Grid	Raster
 Group	Groep
 Group the pages by structure	De pagina's groeperen op structuur
 Groups	Groepen
@@ -337,6 +340,7 @@ Invalid segment name: {}	Ongeldige segmentnaam: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Het is niet verbonden met, goedgekeurd door of gesponsord door de eigenaren van deze namen.
 Italic	Cursief
 Item ids (default: the whole page as a page macro)	Element-id's (standaard: de hele pagina als paginamacro)
+Items	Elementen
 Its MPP tracker (input), from 1	Zijn MPP-tracker (ingang), vanaf 1
 Job	Opdracht
 Join the Discord server	Word lid van de Discord-server
@@ -396,6 +400,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Lichtstroom
 MTTFd (years)	MTTFd (jaar)
 Machine	Machine
+Macro	Macro
 Macro name	Macronaam
 Macro of the library (default: its only macro)	Macro van de bibliotheek (standaard: de enige macro)
 Main	Hoofd
@@ -618,6 +623,7 @@ Plate standoff	Afstandsbout voor plaat
 Plinth	Sokkel
 Plot	Perceel
 Plot frame	Plotkader
+Plot frames	Plotkaders
 Plug	Stekker
 Plug diagram	Stekkerschema
 Plugins	Plugins
@@ -645,6 +651,7 @@ Printing failed: {}	Afdrukken mislukt: {}
 Privacy	Privacy
 Problem	Probleem
 Problems	Problemen
+Problems in the files of the project ({}):\n{}	Problemen in de bestanden van het project ({}):\n{}
 Process engineering	Procestechniek
 Product	Product
 Product group	Productgroep
@@ -715,8 +722,10 @@ Repair	Reparatie
 Report	Rapport
 Report blocks	Rapportblokken
 Report data and visual inspection	Rapportgegevens en visuele inspectie
+Report forms	Rapportformulieren
 Report: {}	Rapport: {}
 Reports	Rapporten
+Representation types	Weergavetypen
 Represented by	Vertegenwoordigd door
 Required	Vereist
 Required illuminance	Vereiste verlichtingssterkte
@@ -788,6 +797,7 @@ Sign out	Afmelden
 Sign the report	Rapport ondertekenen
 Signal lamp	Signaallamp
 Signal type	Signaaltype
+Signature	Handtekening
 Signed	Ondertekend
 Signed by {} on {}	Ondertekend door {} op {}
 Signed in as {}	Aangemeld als {}
@@ -806,6 +816,7 @@ Socket side	Buszijde
 Solenoid not linked	Magneetspoel niet gekoppeld
 Sort by	Sorteren op
 Source	Bron
+Spare	Reserve
 Stairs	Trappen
 Stand-offs	Afstandsbouten
 Standard	Norm
@@ -859,6 +870,7 @@ Text to find	Te zoeken tekst
 Texts	Teksten
 The PLC plugin is switched off	De PLC-plugin is uitgeschakeld
 The change could not be made an undo step and was not made	De wijziging kon geen stap voor ongedaan maken worden en is niet uitgevoerd
+The changes are listed as files only: {}	De wijzigingen worden alleen als bestanden vermeld: {}
 The doors shown closed (otherwise they are left out and the inside shows)	De deuren gesloten getoond (anders worden ze weggelaten en is de binnenkant te zien)
 The first {} of {} rows	De eerste {} van {} rijen
 The freestanding PV array {} stands outside the plot boundary	Het vrijstaande PV-veld {} staat buiten de perceelgrens
@@ -874,12 +886,15 @@ The plugin Sheets is switched off	De plugin Bladen is uitgeschakeld
 The plugin of the lighting calculation is switched off	De plugin van de verlichtingsberekening is uitgeschakeld
 The project changed: the simulation starts at rest again	Het project is gewijzigd: de simulatie begint weer in rust
 The project has no circuits fed from the mains	Het project heeft geen stroomkringen die door het net worden gevoed
+The project has no collected file {}	Het project heeft geen verzameld bestand {}
+The project is in no commit yet	Het project zit nog in geen enkele commit
+The project is not a project folder or split project	Het project is geen projectmap en geen gesplitst project
 The project name is empty	De projectnaam is leeg
+The project was renamed or moved since the last commit, which has it as {}	Het project is sinds de laatste commit hernoemd of verplaatst, daar staat het als {}
 The reference drawing {} has no linked file	De referentietekening {} heeft geen gekoppeld bestand
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Het referentiepunt van het perceel heeft geen breedtegraad en lengtegraad: de zon kan niet worden geplaatst
 The required values are not reached	De vereiste waarden worden niet gehaald
 The required values are reached	De vereiste waarden worden gehaald
-The scheme needs a name	Het schema heeft een naam nodig
 The sign-in was cancelled	De aanmelding is geannuleerd
 The template has no parameter {}	De sjabloon heeft geen parameter {}
 There is a connection symbol at this point already	Op dit punt is al een verbindingssymbool
@@ -887,6 +902,7 @@ Thermal	Thermisch
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Deze pagina plaatst geen cookies, gebruikt geen tracking en laadt niets van andere servers.
 Time	Tijd
 Title block	Titelblok
+Title blocks	Titelblokken
 To	Naar
 To check	Te controleren
 Tools	Gereedschappen
@@ -916,6 +932,7 @@ Unknown function definition: {}	Onbekende functiedefinitie: {}
 Unknown kind of library item: {}	Onbekende soort bibliotheekitem: {}
 Unknown kind of library item: {} (kinds: {})	Onbekende soort bibliotheekitem: {} (soorten: {})
 Unknown language: {}	Onbekende taal: {}
+Unknown macro	Onbekende macro
 Unknown macro box	Onbekend macrokader
 Unknown name {} in the formula	Onbekende naam {} in de formule
 Unknown node: {}	Onbekend knooppunt: {}
@@ -925,6 +942,7 @@ Unknown part: {}	Onbekend artikel: {}
 Unknown property: {}	Onbekende eigenschap: {}
 Unknown report step: {}	Onbekende rapportstap: {}
 Unknown report: {}	Onbekend rapport: {}
+Unknown representation type: {}	Onbekend weergavetype: {}
 Unknown scheme: {}	Onbekend schema: {}
 Unknown segment	Onbekend segment
 Unknown segment: {}	Onbekend segment: {}
@@ -945,6 +963,7 @@ Value	Waarde
 Variant	Variant
 Variant of the macro (default: its first)	Variant van de macro (standaard: de eerste)
 Version	Versie
+View	Beeld
 Viewer	Kijker
 Visual inspection	Visuele inspectie
 Voltage	Spanning
@@ -986,7 +1005,6 @@ left	naar links
 missing	ontbreekt
 mm	mm
 none	geen
-normal	normaal
 not bonded	niet aangesloten
 not connected	niet aangesloten
 open	open

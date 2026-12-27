@@ -33,12 +33,14 @@ openecraft-analysis = { path = "../openecraft-analysis" }
 openecraft-formats = { path = "../openecraft-formats" }
 openecraft-client = { path = "../openecraft-client" }
 openecraft-api = { path = "../openecraft-api" }
+openecraft-plugin-trust = { path = "../openecraft-plugin-trust" }
 openecraft-assistant = { path = "../openecraft-assistant" }
 openecraft-view = { path = "../openecraft-view" }
 openecraft-shell = { path = "../openecraft-shell" }
 openecraft-session = { path = "../openecraft-session" }
 openecraft-canvas = { path = "../openecraft-canvas" }
 openecraft-jobs = { path = "../openecraft-jobs" }
+openecraft-git = { path = "../openecraft-git" }
 openecraft-kicad = { path = "../openecraft-kicad" }
 openecraft-aml = { path = "../openecraft-aml" }
 openecraft-integration = { path = "../openecraft-integration" }
@@ -53,6 +55,8 @@ openecraft-auth = { path = "../openecraft-auth", features = ["test-support"] }
 axum = "0.8"
 # The time limits of tests, skipped in release builds (timing).
 openecraft-base = { path = "../openecraft-base" }
+# The stand-in for gh.
+openecraft-git = { path = "../openecraft-git", features = ["test-support"] }
 # Their tests get a store of their own, never the user's (`stored::app_store`), and
 # `Remote::deliver_for_test`.
 openecraft-remote = { path = "../openecraft-remote", features = ["test-support"] }

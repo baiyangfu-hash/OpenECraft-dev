@@ -58,16 +58,27 @@ pub struct Txn {
     pub cause: Option<Cause>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub operation: Option<Operation>,
+    /// The name a program gave the transaction to send it to the host of its project folder: the host
+    /// knows one sent again by it. Empty for one that is not sent.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub sent: String,
     /// Not for the event handlers here to answer: taken over from another program, whose own handlers answer it, or
     /// following from the step before. Only of the running program.
     #[serde(skip)]
     pub told_only: bool,
+    /// Who made it: set by the host of a project folder that publishes it to its guests, empty elsewhere.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub author: String,
+    /// What others changed of the step since, which its ops no longer hold: a sync brought their changes
+    /// ([`super::Engine::rebase_over`]). Only of an undo or redo step.
+    #[serde(skip)]
+    pub overwritten: Vec<super::Conflict>,
     pub ops: Vec<Op>,
 }
 
 impl Txn {
     pub fn new(client: ClientId, origin: Origin, command: &str, time_ms: u64, ops: Vec<Op>) -> Txn {
-        Txn { client, origin, command: command.to_string(), time_ms, cause: None, operation: None, told_only: false, ops }
+        Txn { client, origin, command: command.to_string(), time_ms, cause: None, operation: None, sent: String::new(), told_only: false, author: String::new(), overwritten: Vec::new(), ops }
     }
 
     /// Takes this transaction back: the inverse ops in reverse order.
@@ -96,7 +107,7 @@ fn library_differs(before: &FieldValue, after: &FieldValue) -> bool {
         (FieldValue::electrical(a), FieldValue::electrical(b)) => a.rule_sets != b.rule_sets,
         (FieldValue::languages(a), FieldValue::languages(b)) => a.dictionary != b.dictionary,
         (FieldValue::marking(a), FieldValue::marking(b)) => a.schemes != b.schemes,
-        _ => matches!(after.name(), "parts" | "symbols" | "forms" | "property_db" | "page_templates" | "layers" | "plot_table" | "page_types" | "scripts"),
+        _ => matches!(after.name(), "parts" | "symbols" | "forms" | "property_db" | "page_templates" | "layers" | "plot_table" | "page_types" | "scripts" | "numbering_schemes"),
     }
 }
 

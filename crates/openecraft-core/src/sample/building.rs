@@ -28,7 +28,7 @@ mod power;
 mod water;
 
 pub(super) fn project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: "Building services".into(),
         description: "House connection, main distribution, water supply\nand PV system with battery storage".into(),
@@ -278,9 +278,9 @@ const DEVICES: &[(&str, &[&str])] = &[
     ("=ESS+TR-T3", &["VIC.PMP482505010"]),
     ("=ESS+TR-K1", &["VIC.BPP900450100"]),
     ("=ESS+TR-P1", &["VIC.SHU050150050"]),
-    ("=ESS+TR-F1", &["VIC.LYNX-DISTRIBUTOR-M10"]),
-    ("=ESS+TR-F2", &["VIC.LYNX-DISTRIBUTOR-M10"]),
-    ("=ESS+TR-F3", &["VIC.LYNX-DISTRIBUTOR-M10"]),
+    ("=ESS+TR-F1", &["VIC.LYN060102010"]),
+    ("=ESS+TR-F2", &["VIC.LYN060102010"]),
+    ("=ESS+TR-F3", &["VIC.LYN060102010"]),
     ("=ESS+TR-F4", &["GEN.FUSE-5X20-2A"]),
     ("=ESS+RACK-G1", &["PYL.US5000"]),
     ("=ESS+RACK-G2", &["PYL.US5000"]),

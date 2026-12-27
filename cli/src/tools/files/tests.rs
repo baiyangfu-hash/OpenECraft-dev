@@ -539,6 +539,18 @@ fn fold_journal_refuses_a_commit_while_changes_of_the_journal_wait() {
     std::fs::write(dir.join(journal::DIR).join("1-2026-12-03-dead.jsonl"), Line::at(5, 1, "dead", &txn, 0).to_json()).unwrap();
     let refused = run(&mut s, "fold_journal", json!({ "path": path })).unwrap_err();
     assert!(refused.contains("commit"), "{refused}");
+    // The commit of a merge goes on: the editor writes the changes after it.
+    if openecraft_git::installed() {
+        for args in [&["init", "-q"][..], &["add", "-A"], &["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=no-hooks", "commit", "-q", "-m", "first"]] {
+            openecraft_git::git(&dir, args, None).unwrap();
+        }
+        assert!(run(&mut s, "fold_journal", json!({ "path": path })).is_err());
+        let head = dir.join(".git/MERGE_HEAD");
+        std::fs::write(&head, openecraft_git::commit_of(&dir, "HEAD").unwrap() + "\n").unwrap();
+        let out = run(&mut s, "fold_journal", json!({ "path": path })).unwrap();
+        assert!(out["folded"] == 0 && out["waiting"].is_string(), "{out}");
+        std::fs::remove_file(head).unwrap();
+    }
     // A run that opens the folder replays it and writes it with its next change: the commit may go on.
     run(&mut s, "open_project", json!({ "path": dir.join("demo.oecproj").to_str().unwrap() })).unwrap();
     s.edit_typed("rename", |prj| {
@@ -585,6 +597,53 @@ fn file_schemas_of_a_project_has_its_own_properties_and_editor_settings() {
     let rows: Value = serde_json::from_slice(&std::fs::read(plain.join("data.property_rows.schema.json")).unwrap()).unwrap();
     assert!(rows["$defs"]["values"]["properties"].get(&id).is_none());
     assert!(run(&mut s, "file_schemas", json!({})).is_err());
+}
+
+/// Roadmap 3.17b: `repair_project` shows what it would do, and with `apply` takes a damaged page from the daily backup.
+#[test]
+fn repair_project_takes_a_damaged_page_from_the_backup() {
+    let dir = demo_folder("files-repair");
+    let (path, page) = (dir.to_str().unwrap(), dir.join("pages").join("3.json"));
+    let mut s = session();
+    assert!(run(&mut s, "repair_project", json!({ "path": path })).unwrap_err().contains("nothing to repair"));
+    // The next save takes the backup.
+    run(&mut s, "open_project", json!({ "path": dir.join("demo.oecproj").to_str().unwrap() })).unwrap();
+    run(&mut s, "set_page", json!({ "page": "2", "function": "OTHER" })).unwrap();
+    run(&mut s, "save_project", json!({})).unwrap();
+    let good = std::fs::read(&page).unwrap();
+    std::fs::write(&page, &good[..good.len() / 2]).unwrap();
+
+    let mut s = session();
+    let out = run(&mut s, "repair_project", json!({ "path": path })).unwrap();
+    assert_eq!((&out["files"][0]["file"], &out["applied"]), (&json!("pages/3.json"), &json!(false)), "{out}");
+    assert_ne!(std::fs::read(&page).unwrap(), good, "only shown");
+    let out = run(&mut s, "repair_project", json!({ "path": path, "apply": true })).unwrap();
+    assert_eq!(std::fs::read(&page).unwrap(), good, "{out}");
+    let kept = PathBuf::from(out["kept"].as_str().unwrap());
+    assert_eq!(std::fs::read(kept.join("pages").join("3.json")).unwrap(), good[..good.len() / 2]);
+}
+
+/// A repair of the project the session has open reads it again: the next change keeps what another program wrote.
+#[test]
+fn repair_project_of_the_open_project_reads_it_again() {
+    let dir = demo_folder("files-repair-open");
+    let (page, other) = (dir.join("pages").join("3.json"), dir.join("pages").join("2.json"));
+    let mut s = session();
+    run(&mut s, "open_project", json!({ "path": dir.join("demo.oecproj").to_str().unwrap() })).unwrap();
+    // The first save takes the backup.
+    run(&mut s, "set_page", json!({ "page": "2", "function": "OTHER" })).unwrap();
+    run(&mut s, "save_project", json!({})).unwrap();
+    let mut outside: Value = serde_json::from_slice(&std::fs::read(&other).unwrap()).unwrap();
+    outside["description"] = json!("Changed outside");
+    std::fs::write(&other, serde_json::to_vec(&outside).unwrap()).unwrap();
+    std::fs::write(&page, b"{").unwrap();
+
+    run(&mut s, "repair_project", json!({ "path": dir.to_str().unwrap(), "apply": true })).unwrap();
+    let name = outside["name"].as_str().unwrap();
+    run(&mut s, "set_page", json!({ "page": name, "name": "77" })).unwrap();
+    run(&mut s, "save_project", json!({})).unwrap();
+    let kept: Value = serde_json::from_slice(&std::fs::read(&other).unwrap()).unwrap();
+    assert_eq!((&kept["description"], &kept["name"]), (&json!("Changed outside"), &json!("77")), "{kept}");
 }
 
 #[test]
@@ -645,4 +704,33 @@ fn check_files_takes_every_form_the_reader_takes() {
     let err = run(&mut s, "check_files", json!({ "path": path })).unwrap_err();
     let named: BTreeSet<String> = findings(&err).iter().filter(|f| f["problem"] == "schema").map(|f| f["file"].as_str().unwrap().to_string()).collect();
     assert_eq!(named, BTreeSet::from([format!("pages/{}", other.file_name().unwrap().to_str().unwrap())]), "{err}");
+}
+
+#[test]
+fn an_agent_confirms_a_warned_host_only_when_the_setting_lets_it() {
+    use openecraft_core::store::share::peer::{host_key_confirmed, Device};
+    assert!(!is_on(None) && !is_on(Some("")) && !is_on(Some("false")));
+    assert!(is_on(Some("true")) && is_on(Some(" TRUE ")) && is_on(Some("1")));
+    let key = Device::generate("ann", "PC-1").unwrap().public();
+    let refused = confirm_host_by_agent(&key, false).unwrap_err();
+    assert!(refused.contains("--confirm-host") && refused.contains("OPENECRAFT_AGENTS_CONFIRM_HOST"), "{refused}");
+    assert!(!host_key_confirmed(&key), "a refusal confirms nothing");
+    assert!(confirm_host_by_agent("123 456", true).is_err(), "a code confirms nobody");
+    assert_eq!(confirm_host_by_agent(&key, true).unwrap()["confirmed"], true);
+    assert!(host_key_confirmed(&key));
+}
+
+#[test]
+fn an_agent_lets_a_computer_in_only_when_the_setting_lets_it() {
+    let mut s = session();
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    // The setting is off unless the user turned it on, as in the tests.
+    let refused = run(&mut s, "share_approve", json!({ "code": "123 456" })).unwrap_err();
+    assert!(refused.contains("OPENECRAFT_AGENTS_APPROVE_JOINS") && refused.contains("terminal"), "{refused}");
+    // Keeping one out and reading the requests are free, and so is the user at a terminal: no such request here.
+    assert_eq!(run(&mut s, "share_requests", json!({})).unwrap()["requests"], json!([]));
+    let denied = run(&mut s, "share_deny", json!({ "code": "123 456" })).unwrap_err();
+    s.origin = openecraft_core::engine::Origin::Cli;
+    assert_eq!(run(&mut s, "share_approve", json!({ "code": "123 456" })).unwrap_err(), denied);
+    assert!(!denied.contains("OPENECRAFT"), "{denied}");
 }

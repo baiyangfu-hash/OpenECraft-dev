@@ -495,7 +495,7 @@ pub fn set_page_aspect(prj: &mut Project, page: usize, kind: &PageAspectKind, co
         pg.designation.insert(kind.key.to_string(), code.to_string());
     }
     if prj.structures.page_numbers == PageNumbers::PerDesignation && name_taken(prj, Some(page), &prj.pages[page].name, &page_designation(&prj.pages[page])) {
-        prj.pages[page].name = crate::sections::next_name_like(prj, page);
+        prj.give_page_number(page, crate::sections::next_name_like(prj, page));
     }
 }
 
@@ -1280,7 +1280,7 @@ pub fn rename_code(prj: &mut Project, kind: &PageAspectKind, old: &str, new: &st
         return Ok(0);
     }
     let mut n = 0;
-    for pg in prj.whole_pages_mut().filter(|p| kind.of(p) == old) {
+    for pg in prj.whole_pages_mut_if(|p| kind.of(p) == old) {
         pg.designation.insert(kind.key.to_string(), new.to_string());
         n += 1;
     }

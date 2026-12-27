@@ -89,7 +89,7 @@ fn box_symbol(key: &str) -> UserSymbol {
         key: key.into(),
         name: "Test box".into(),
         letter: "A".into(),
-        prims: vec![Prim::Poly { pts: vec![p(-4.0, -4.0), p(4.0, -4.0), p(4.0, 4.0), p(-4.0, 4.0)], closed: true, fill: false, color: None, width: 0.0 }],
+        prims: vec![Prim::Poly { pts: vec![p(-4.0, -4.0), p(4.0, -4.0), p(4.0, 4.0), p(-4.0, 4.0)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }],
         pins: vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false, ..Default::default() }],
         ..Default::default()
     }
@@ -181,7 +181,7 @@ fn hit_test_prefers_pins_and_moves_elements() {
     assert_eq!(hit(&u, p(20.0, 20.0), 0.5), None);
     translate(&mut u.prims[1], p(2.0, 0.0));
     assert_eq!(u.prims[1], Prim::Line { a: p(2.0, -8.0), b: p(2.0, -4.0), dashed: false, color: None, width: 0.0 });
-    let text = Prim::Text { pos: p(0.0, 0.0), text: "ABC".into(), size: 2.0, anchor: Anchor::Left, angle: None, color:None };
+    let text = Prim::Text { pos: p(0.0, 0.0), text: "ABC".into(), size: 2.0, anchor: Anchor::Left, angle: None, color:None, width_factor: 1.0 };
     assert_eq!(prim_distance(&text, p(1.0, 0.0)), 0.0);
     assert!(prim_distance(&text, p(-3.0, 0.0)) > 2.9);
 }
@@ -236,7 +236,7 @@ fn merge_keeps_the_item_number_the_project_gave_a_symbol() {
 
 #[test]
 fn placed_user_symbols_work_like_built_in_ones() {
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)], next_id: 10, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)].into(), next_id: 10, ..Default::default() };
     prj.symbols.push(box_symbol("user:test_placed"));
     prj.pages[0].symbols.push(SymbolInst {
         id: 2,
@@ -290,8 +290,8 @@ fn scaled_project() -> Project {
         func: Func::Main { mirror: false },
         prims: vec![
             Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false, color: None, width: 0.0 },
-            Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None },
-            Prim::Text { pos: p(6.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None },
+            Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
+            Prim::Text { pos: p(6.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 },
         ],
         pins: vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false, ..Default::default() }],
         ..Default::default()

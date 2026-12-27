@@ -380,6 +380,10 @@ zu 10 × länger) um Stücke, die sie über den Grenzwert füllen würden; in 3D
 Kabel und Schläuche tun dasselbe um die Stücke, die die Drähte und die Kabel vor ihnen
 bereits füllen; das ausgewählte Betriebsmittel zeigt seine Anschlusspunkte.
 
+*Alle Deckel ausblenden* im Kontextmenü eines Kabelkanals in der 3D-Ansicht lässt die Deckel aller
+Kabelkanäle weg, so dass die Verbindungen darin sichtbar werden, und *Alle Deckel einblenden* zeigt
+sie wieder, wie *Kabelkanäle öffnen* in der Schaltflächenreihe und im Menüband.
+
 ## Klima
 
 IEC/TR 60890, in den Gehäuseeigenschaften: Verlustleistung der platzierten
@@ -1476,6 +1480,26 @@ nicht, und eine eingefrorene Verlegung bleibt, wie sie ist, bis sie freigegeben 
 Schläuche werden gar nicht geführt. Die Prüfung nennt jeden übersprungenen Schritt einmal je
 Grund, mit den ersten Drähten und Kabeln, bei denen er übersprungen wird.
 
+**Das Netz und die Regeln im Editor.** Layoutbereich › Anzeigen › *Verlegenetz* zeichnet die
+Kabelkanäle und Verlegewege der Montageplatte als Netz, in der Frontansicht und in der
+3D-Ansicht: jeden Abschnitt in der Farbe seiner Füllung, die Knoten und gesperrte Wege in Rot.
+Der Weg des ausgewählten Drahts ist in der Frontansicht hervorgehoben. Die Eigenschaften eines
+Drahts sagen, welche Regel seinen Weg bestimmt hat; *Führen durch* und *Fernhalten von* legen
+ihn auf einen anderen: einen Kanal oder Weg im Menü wählen oder auf der Montageplatte
+anklicken, und der Draht bekommt eine Verlegeregel am Anfang der Liste. Die Eigenschaften des
+Schranks listen die *Verlegeregeln* in ihrer Reihenfolge, zum Verschieben, Entfernen und
+Ergänzen weiterer Schritte, mit dem, was sich nicht befolgen ließ; *Neue Regel* fügt eine
+allgemeine hinzu.
+**Türübergänge.** Ein Türflügel kann Übergänge haben: die Stellen, an denen Drähte, Kabel und
+Schläuche sein Scharnier überqueren sollen, mehrere je Flügel, zum Beispiel die Kabel unten
+und die Drähte in der Mitte. Ein Übergang hat seine Höhe am Scharnier, seine Breite, die Länge
+seiner Schlaufe, wofür er ist (Drähte, Kabel, Schläuche oder alles) und die Klassen, die er
+zulässt. Die Befehle `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` und
+`list_door_crossings` schreiben und listen sie, und die Prüfung *Türübergänge* meldet einen,
+der über seinen Flügel hinausreicht, einen anderen überlappt oder dessen Flügel es nicht mehr
+gibt. Ändern sich die Flügel der Tür, behält ein Übergang sein Scharnier. Bisher werden sie nur gespeichert und geprüft: Drähte, Kabel und Schläuche überqueren
+das Scharnier weiter wie ohne sie (Roadmap 2.27).
+
 Die Drähte eines Schranks mit Kabelkanälen auf seiner Montageplatte laufen durch die
 Kanäle (die Layout-Einstellung *Drähte in 3D verlegen* verlegt sie stattdessen wie
 Kabel). In einem Schrank ohne Kabelkanäle und in einem Raum gibt es nichts, worin sie
@@ -1645,15 +1669,19 @@ Montageebene, ein Schlitz in der Wand eines Kabelkanals), nummeriert entlang ihr
 Rechtsklick behält die gewählte Leitung, das Kabel oder den Schlauch, wo sie dort
 verlaufen: In einem Kabelkanal, wo Leitungen übereinander liegen, zuerst die Leitung
 anklicken (nochmals für die nächste), dann rechts klicken. Eine Leitung mit Stützpunkten
-wird wie ein Kabel in 3D von Anschlusspunkt zu Anschlusspunkt verlegt (eine in den
-Kabelkanälen verlässt sie), ohne sie kehrt sie in die Kanäle zurück. Die Leitung
+wird wie ein Kabel in 3D von Anschlusspunkt zu Anschlusspunkt verlegt, ohne sie kehrt sie
+in die Kanäle zurück. Ein automatisch verlegter Weg bleibt, wie er ist, wenn er hier seinen
+ersten Punkt bekommt: Stützpunkte an seinen Ecken halten den Rest an seinem Platz. Die Leitung
 eines Betriebsmittels auf der Tür wird von Stützpunkten dort über die Tür geführt und von
 denen im Schrank durch ihn: Dazwischen läuft sie in einer Schlaufe um das Scharnier, in der
 Höhe des letzten Punkts auf der Tür und lang genug für die ganz herumgedrehte Tür. Mit
 *Schleife am Türscharnier berechnen* in den Verlegeregeln (`hinge_loop` von
 `routing_rules`, in einem neuen Projekt aus) läuft jede Leitung zur Tür dort gerade aus
 ihrem Anschluss und in einer solchen Schleife; ohne sie zählt die Schleife einer nicht von
-Hand verlegten Leitung 150 mm. Punkte
+Hand verlegten Leitung 150 mm. Ein Kabel zu einem Betriebsmittel auf der Tür läuft ebenso
+über die Tür und um das Scharnier, durch die Kabelkanäle dort, und sein Mantel lässt sich auf
+der Tür absetzen. In der 3D-Ansicht werden die Punkte auf der Tür bei geöffneter Tür auf ihr
+gesetzt, hinzugefügt und gezogen. Punkte
 im Schrank sind nicht möglich, wo sie in ein weiteres Gehäuse läuft (die Verlegung meldet
 dafür einen Fehler). Einen Stützpunkt ziehen, um
 ihn zu verschieben: in der Vorderansicht auf der gezeigten Fläche (er behält seinen
@@ -1686,7 +1714,9 @@ Platz. Das gilt für Leitungen, Kabel, Pneumatikschläuche und Hydraulikrohre, i
 Schränken und in Räumen. *Layoutbereich › Verlegung › Von Hand verlegen* setzt die
 Stützpunkte nacheinander, in der Vorderansicht und in der 3D-Ansicht: Leitung, Kabel
 oder Schlauch auswählen (oder zuerst anklicken), dann die Flächen anklicken, über die der
-Weg geht.
+Weg geht. Der automatische Weg vor dem ersten und nach dem letzten dieser Punkte bleibt,
+gehalten von Punkten an seinen Ecken; die, an denen die neuen Punkte vorbeiführen, fallen
+weg. *Automatisch verlegen* entfernt sie alle.
 
 - **Auf einer Fläche:** Ein Stützpunkt liegt auf einer Fläche des Gehäuses, auf einer
   Montageebene, auf dem Boden eines Kabelkanals oder in einem Schlitz seiner Wand und geht
@@ -1731,9 +1761,8 @@ eine Verlegung nur auf einem Teil ihres Wegs neben der anderen laufen. Die beide
 sind Stützpunkte, die sich verschieben lassen wie die übrigen; sie liegen dort, wo ihnen
 die andere Verlegung am nächsten kommt, auch wenn diese anders verlegt wird. Stützpunkte
 davor und danach sind ihre eigenen. Einer auf dem Stück neben der anderen Verlegung
-beendet das Folgen: Sie behält ihren Weg als Stützpunkte. Eine Leitung zur Tür kann einer
-anderen auf der Tür folgen, im Schrank oder beides; ab und bis wo, wird per Befehl
-festgelegt.
+beendet das Folgen: Sie behält ihren Weg als Stützpunkte. Eine Leitung oder ein Kabel
+zur Tür kann einer anderen Verlegung auf der Tür folgen, im Schrank oder beides.
 
 Befehle: `add_control_point` und `move_control_point` nehmen `face` (und `z`, wie weit
 der Punkt von ihr abgehoben ist) oder `duct` und `side`, `add_control_point` auch `before` und `slant`;
@@ -1751,7 +1780,8 @@ Eine Leitung wird mit ihren Enden in beliebiger Reihenfolge oder mit ihrer Numme
 Auch eine Leitung oder ein Kabel, für das die automatische Verlegung keinen Weg findet,
 lässt sich von Hand verlegen. Wo der Platz für den Biegeradius fehlt oder nur ein langer Umweg bliebe, wird mit einem
 kleineren verlegt, und eine Meldung nennt ihn (`laid_radius_mm` in den Antworten der
-Befehle).
+Befehle). Macht ein Teilstück trotzdem einen Umweg, weil die Bögen an seinen Stützpunkten auf dem
+kurzen Weg keinen Platz haben, nennt eine Meldung dieses Teilstück.
 
 **Ein Kabel abmanteln.** Ein Kabel, das für die Schlitze eines Kabelkanals zu dick ist, kann
 vor dem Gerät enden: *Ab hier abmanteln* im Kontextmenü eines Kabels lässt seinen Mantel dort

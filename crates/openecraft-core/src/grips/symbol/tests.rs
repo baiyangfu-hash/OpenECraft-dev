@@ -2,7 +2,7 @@ use super::*;
 use crate::symbols::Anchor;
 
 fn rect(a: P, b: P) -> Prim {
-    Prim::Poly { pts: vec![a, p(b.x, a.y), b, p(a.x, b.y)], closed: true, fill: false, color: None, width: 0.0 }
+    Prim::Poly { pts: vec![a, p(b.x, a.y), b, p(a.x, b.y)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }
 }
 
 fn pts(prim: &Prim) -> Vec<P> {
@@ -33,13 +33,13 @@ fn a_rectangle_has_corner_and_edge_grips() {
     assert!(g.contains(&(Grip::Frame(1, 1), p(4.0, 2.0))));
     assert!(g.contains(&(Grip::Frame(0, -1), p(0.0, -2.0))));
     // Its corners drawn the other way round give the same rectangle.
-    let back = Prim::Poly { pts: vec![p(4.0, 2.0), p(-4.0, 2.0), p(-4.0, -2.0), p(4.0, -2.0)], closed: true, fill: false, color: None, width: 0.0 };
+    let back = Prim::Poly { pts: vec![p(4.0, 2.0), p(-4.0, 2.0), p(-4.0, -2.0), p(4.0, -2.0)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
     assert_eq!(frame(&back).map(|f| (f.r, f.angle)), Some((R::from_points(p(-4.0, -2.0), p(4.0, 2.0)), 0.0)));
     // An open polyline or a triangle has its points as grips.
-    let open = Prim::Poly { pts: pts(&r), closed: false, fill: false, color: None, width: 0.0 };
+    let open = Prim::Poly { pts: pts(&r), closed: false, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
     assert_eq!(frame(&open), None);
     assert_eq!(grips(&open).len(), 4);
-    let tri = Prim::Poly { pts: vec![p(0.0, 0.0), p(4.0, 0.0), p(2.0, 3.0)], closed: true, fill: false, color: None, width: 0.0 };
+    let tri = Prim::Poly { pts: vec![p(0.0, 0.0), p(4.0, 0.0), p(2.0, 3.0)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
     assert_eq!(grips(&tri), vec![(Grip::Point(0), p(0.0, 0.0)), (Grip::Point(1), p(4.0, 0.0)), (Grip::Point(2), p(2.0, 3.0))]);
 }
 
@@ -107,14 +107,14 @@ fn lines_polylines_and_circles_take_their_points() {
     pull(&mut l, Grip::Point(1), p(5.0, 3.0));
     assert_eq!(l, Prim::Line { a: p(-2.0, 1.0), b: p(5.0, 3.0), dashed: true, color: None, width: 0.0 });
 
-    let mut poly = Prim::Path { pts: vec![p(0.0, 0.0), p(4.0, 0.0), p(2.0, 3.0)], closed: false, fill: false, color: None, width: 0.35, dashed: false };
+    let mut poly = Prim::Path { pts: vec![p(0.0, 0.0), p(4.0, 0.0), p(2.0, 3.0)], closed: false, fill: false, color: None, width: 0.35, dashed: false, paint: Default::default() };
     pull(&mut poly, Grip::Point(2), p(2.0, 6.0));
     assert_eq!(pts(&poly)[2], p(2.0, 6.0));
 
-    let mut c = Prim::Circle { c: p(1.0, 1.0), r: 2.0, fill: false, color: None };
+    let mut c = Prim::Circle { c: p(1.0, 1.0), r: 2.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
     assert_eq!(grips(&c)[0], (Grip::Radius(0), p(3.0, 1.0)));
     pull(&mut c, Grip::Radius(3), p(1.0, -4.0));
-    assert_eq!(c, Prim::Circle { c: p(1.0, 1.0), r: 5.0, fill: false, color: None });
+    assert_eq!(c, Prim::Circle { c: p(1.0, 1.0), r: 5.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() });
     assert_eq!(turn_handle(&c), None);
     assert_eq!(grab(&c, Grip::Point(0)), None);
 }
@@ -138,7 +138,7 @@ fn graphics_turn_their_points_and_texts_take_an_angle() {
     let q = pts(&l);
     assert!(close(q[0], p(0.0, 2.0)) && close(q[1], p(0.0, -2.0)), "{q:?}");
 
-    let mut text = Prim::Text { pos: p(1.0, 1.0), text: "A".into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None };
+    let mut text = Prim::Text { pos: p(1.0, 1.0), text: "A".into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     let (pivot, base) = turn_handle(&text).unwrap();
     assert_eq!((pivot, base), (p(1.0, 1.0), p(1.0, -2.0)));
     let t = start_turn(&text).unwrap();
@@ -147,4 +147,52 @@ fn graphics_turn_their_points_and_texts_take_an_angle() {
     turn(&mut text, &t, 0.0);
     assert!(matches!(text, Prim::Text { angle: None, .. }));
     assert!(grips(&text).is_empty());
+}
+
+fn open_line(pts: Vec<P>) -> Prim {
+    Prim::Poly { pts, closed: false, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }
+}
+
+#[test]
+fn an_arc_runs_through_its_three_points_on_either_side() {
+    for via in [p(0.0, 5.0), p(0.0, -5.0), p(3.0, 4.0), p(-3.0, -4.0)] {
+        let arc = arc_through(p(-5.0, 0.0), via, p(5.0, 0.0)).unwrap();
+        assert_eq!((arc[0], arc[arc.len() - 1]), (p(-5.0, 0.0), p(5.0, 0.0)));
+        assert!(arc.iter().all(|q| (q.len() - 5.0).abs() < 1e-3), "{arc:?}");
+        assert!(arc[1..arc.len() - 1].iter().all(|q| q.y * via.y > 0.0), "{via:?}: {arc:?}");
+    }
+    // More than a half circle.
+    let most = arc_through(p(3.0, 4.0), p(-5.0, 0.0), p(3.0, -4.0)).unwrap();
+    assert!(most.iter().any(|q| q.x < -4.9) && most.iter().all(|q| q.x < 3.01));
+    assert!(arc_through(p(0.0, 0.0), p(1.0, 0.0), p(2.0, 0.0)).is_none());
+    assert!(arc_through(p(0.0, 0.0), p(1.0, 1.0), p(0.0, 0.0)).is_none());
+}
+
+#[test]
+fn a_half_circle_lies_on_the_side_of_the_pointer() {
+    for x in [-0.1, -9.0, 0.1, 9.0] {
+        let arc = half_circle(p(0.0, -2.0), p(x, 1.0), p(0.0, 2.0)).unwrap();
+        assert!(close(arc[arc.len() / 2], p(2.0 * x.signum(), 0.0)), "{x}: {arc:?}");
+    }
+    assert!(half_circle(p(1.0, 1.0), p(3.0, 3.0), p(1.0, 1.0)).is_none());
+}
+
+#[test]
+fn an_arc_has_grips_at_its_ends_and_middle_and_stays_an_arc() {
+    let mut arc = open_line(half_circle(p(-2.0, 0.0), p(0.0, 1.0), p(2.0, 0.0)).unwrap());
+    let at: Vec<P> = grips(&arc).into_iter().map(|(_, q)| q).collect();
+    assert_eq!(at.len(), 3);
+    assert!(close(at[1], p(0.0, 2.0)));
+    pull(&mut arc, Grip::Point(1), p(0.0, 1.0));
+    let r = p(0.0, -1.5);
+    assert!(pts(&arc).iter().all(|q| (q.dist(r) - 2.5).abs() < 1e-3), "{arc:?}");
+    assert_eq!(grips(&arc).len(), 3);
+    // Onto the line between its ends: it stays as it was.
+    let before = arc.clone();
+    pull(&mut arc, Grip::Point(1), p(0.0, 0.0));
+    assert_eq!(arc, before);
+    // The arcs of the shipped symbols are such arcs, a polyline with corners is none.
+    let main = crate::symbols::builtin("main1").unwrap();
+    assert_eq!(main.prims.iter().filter(|prim| matches!(prim, Prim::Poly { .. })).map(|prim| grips(prim).len()).collect::<Vec<_>>(), [3]);
+    assert_eq!(grips(&open_line(vec![p(0.0, 0.0), p(4.0, 0.0), p(4.0, 4.0), p(0.0, 4.0), p(0.0, 1.0)])).len(), 5);
 }

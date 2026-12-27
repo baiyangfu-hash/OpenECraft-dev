@@ -118,6 +118,7 @@ pub enum Cmd {
     PolylineTool,
     PolygonTool,
     InsertImage,
+    InsertDrawing,
     DimAligned,
     DimHorizontal,
     DimVertical,
@@ -138,6 +139,7 @@ pub enum Cmd {
     ResetBasePoint,
     Increment,
     GridUnits,
+    DynamicInput,
     KeyboardCursor,
     TextMode,
     AutoConnectSelection,
@@ -260,6 +262,13 @@ pub enum Cmd {
     Compare,
     ChangeRequests,
     Branches,
+    Git,
+    GitSetUp,
+    GitCommit,
+    GitSync,
+    GitBranches,
+    GitPullRequest,
+    GitClone,
     Preplanning,
     SingleLine,
     Process,
@@ -281,14 +290,17 @@ pub enum Cmd {
     CopySymbolToProject,
     Forms,
     LibraryItems,
+    Standards,
     SyncLibrary,
     CheckLibraryFiles,
     ReportBlocks,
     ReportDesigner,
+    WorkingSections,
     PartsManagement,
     PartsFolders,
     DataPortal,
     ProjectServer,
+    KnownComputers,
     Vault,
     ManagePlugins,
     PluginCommands,
@@ -358,6 +370,7 @@ pub enum Cmd {
     Layout3d,
     LayoutWires,
     LayoutDuctFill,
+    LayoutNetwork,
     LayoutHeat,
     LayoutLineup,
     LayoutDoorOpen,
@@ -436,6 +449,7 @@ const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::OpenExample,
     Cmd::Open,
     Cmd::ImportProject,
+    Cmd::GitClone,
     Cmd::Settings,
     Cmd::Quit,
     Cmd::CommandSearch,
@@ -455,6 +469,7 @@ const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::PartsFolders,
     Cmd::DataPortal,
     Cmd::ProjectServer,
+    Cmd::KnownComputers,
     Cmd::Vault,
     Cmd::ManagePlugins,
     Cmd::Help,
@@ -528,6 +543,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::PolylineTool
             | Cmd::PolygonTool
             | Cmd::InsertImage
+            | Cmd::InsertDrawing
             | Cmd::DimAligned
             | Cmd::DimHorizontal
             | Cmd::DimVertical
@@ -771,6 +787,7 @@ pub static ALL: &[Def] = &[
     d(C::PolylineTool, "polyline_tool", tr_const!("Polyline"), I::Polyline),
     d(C::PolygonTool, "polygon_tool", tr_const!("Polygon"), I::Polygon),
     d(C::InsertImage, "image", tr_const!("Image…"), I::Image).tip(tr_const!("PNG or JPEG bitmap, e.g. a logo or a photo")),
+    d(C::InsertDrawing, "insert_drawing", tr_const!("DXF / DWG…"), I::Download).tip(tr_const!("A DXF or DWG drawing as graphics on the open page, at the scale you choose")),
     d(C::DimAligned, "dimension_aligned", tr_const!("Aligned"), I::Dimension),
     d(C::DimHorizontal, "dimension_horizontal", tr_const!("Horizontal"), I::Dimension),
     d(C::DimVertical, "dimension_vertical", tr_const!("Vertical"), I::Dimension),
@@ -799,6 +816,9 @@ pub static ALL: &[Def] = &[
     d(C::ResetBasePoint, "reset_base_point", tr_const!("Reset base point"), I::Home).tip(tr_const!("The coordinates start from the page origin again")),
     d(C::Increment, "increment", tr_const!("Increment"), I::Move).menu().tip(tr_const!("The step of the arrow keys that move the selection or the keyboard cursor: the grid size or a step of its own")),
     d(C::GridUnits, "grid_units", tr_const!("Coordinates in grid units"), I::Grid).toggle().tip(tr_const!("The status bar counts the coordinates in steps of the grid instead of mm")),
+    d(C::DynamicInput, "dynamic_input", tr_const!("Dynamic input"), I::Dimension)
+        .toggle()
+        .tip(tr_const!("Shows the length and the angle or the size beside the cursor while a wire or a shape is drawn; a number typed over the page opens a field there: 50 towards the cursor, 50<30 at an angle, 40 20 across and down, Enter places the point")),
     d(C::KeyboardCursor, "keyboard_cursor", tr_const!("Keyboard cursor"), I::Select)
         .toggle()
         .keys("F9")
@@ -987,6 +1007,21 @@ pub static ALL: &[Def] = &[
     d(C::Branches, "branches", tr_const!("Project branches"), I::Compare)
         .tool(ToolPane::Branches)
         .tip(tr_const!("Branches of the project folder: changes kept apart, reviewed and merged")),
+    d(C::Git, "git", tr_const!("Git"), I::Tree)
+        .tool(ToolPane::Git)
+        .tip(tr_const!("The git repository of the project folder: its branch and the changes not committed, by page and object (desktop only)")),
+    d(C::GitSetUp, "git_set_up", tr_const!("Set up git"), I::Tree)
+        .tip(tr_const!("Shows the set-up of the project folder's git repository in the Git pane: a repository where there is none, the merge driver, the hooks and a GitHub workflow (desktop only)")),
+    d(C::GitCommit, "git_commit", tr_const!("Commit to git"), I::Tree)
+        .tip(tr_const!("Shows the changes of the project in the Git pane, to commit them with a message (desktop only)")),
+    d(C::GitSync, "git_sync", tr_const!("Pull and push"), I::Tree)
+        .tip(tr_const!("Shows in the Git pane how far the branch is ahead of its upstream branch and behind it, to fetch, pull and push (desktop only)")),
+    d(C::GitBranches, "git_branches", tr_const!("Git branches"), I::Tree)
+        .tip(tr_const!("Shows the branches of the project folder's git repository in the Git pane, to create one, switch to it or delete it (desktop only)")),
+    d(C::GitPullRequest, "git_pull_request", tr_const!("Pull request"), I::Tree)
+        .tip(tr_const!("Shows the pull request of the branch at GitHub in the Git pane, with its checks and page pictures, or makes one (desktop only)")),
+    d(C::GitClone, "git_clone", tr_const!("Clone git repository…"), I::Tree)
+        .tip(tr_const!("Clones a git repository into a new folder and opens the project in it (desktop only)")),
     d(C::Preplanning, "preplanning", tr_const!("Pre-planning"), I::Preplanning)
         .tool(ToolPane::Preplanning)
         .tip(tr_const!("Plant segments with planned devices before the schematic")),
@@ -1033,12 +1068,18 @@ pub static ALL: &[Def] = &[
     d(C::LibraryItems, "library_items", tr_const!("Library items"), I::Clock)
         .tool(ToolPane::LibraryItems)
         .tip(tr_const!("The library items of the project with their hashes, changed dates and revisions")),
+    d(C::Standards, "standards", tr_const!("Standards"), I::List)
+        .tool(ToolPane::Standards)
+        .tip(tr_const!("The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin")),
     d(C::SyncLibrary, "sync_library", tr_const!("Synchronize library…"), I::Compare)
         .tip(tr_const!("Synchronizes the library items of the project from its master library or another project folder by their hashes and histories, with the fields each item changes: newer items are taken, older ones kept (desktop only)")),
     d(C::CheckLibraryFiles, "check_library_files", tr_const!("Check library files"), I::Check)
         .tip(tr_const!("Reads every library file of the project folder and applies those another program changed, added or removed as one undo step; the editor also looks every 2 seconds, this check finds every change (desktop only)")),
     d(C::ReportBlocks, "report_blocks", tr_const!("Report blocks"), I::Report).tool(ToolPane::ReportBlocks).tip(tr_const!("Generate report pages per strip, plug, cable or device")),
     d(C::ReportDesigner, "report_designer", tr_const!("Report designer"), I::Table).tool(ToolPane::ReportDesigner).tip(tr_const!("Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview")),
+    d(C::WorkingSections, "working_sections", tr_const!("Working sections"), I::Structure)
+        .tool(ToolPane::WorkingSections)
+        .tip(tr_const!("Parts of the project as saved filters, which exports and reports can be limited to")),
     d(C::PartsManagement, "parts_management", tr_const!("Parts management"), I::Parts).tool(ToolPane::Parts),
     d(C::PartsFolders, "parts_folders", tr_const!("Parts folders…"), I::Database)
         .tip(tr_const!("The parts folders the parts database is kept in: switch, add a folder, start a new database")),
@@ -1046,6 +1087,8 @@ pub static ALL: &[Def] = &[
         .tool(ToolPane::DataPortal)
         .tip(tr_const!("Search the parts server by catalog, product group and technical data, add parts and check the database for updates")),
     d(C::ProjectServer, "project_server", tr_const!("Project server"), I::Server).tool(ToolPane::ProjectServer).tip(tr_const!("Open and save shared projects, lock pages")),
+    d(C::KnownComputers, "known_computers", tr_const!("Known computers"), I::Lock)
+        .tip(tr_const!("The users and computers met over a project folder on a share, with their keys, and the readers this computer lets in without asking: remove a key, a user or a reader")),
     d(C::Vault, "vault", tr_const!("Autodesk Vault"), I::Vault)
         .tool(ToolPane::Vault)
         .tip(tr_const!("Open projects and files from Autodesk Vault, put the project, exports and 3D models into the vault")),
@@ -1209,6 +1252,7 @@ pub static ALL: &[Def] = &[
     d(C::Layout3d, "layout_3d", tr_const!("3D view"), I::Cube).toggle(),
     d(C::LayoutWires, "layout_wires", tr_const!("Wires"), I::Wire).toggle(),
     d(C::LayoutDuctFill, "layout_duct_fill", tr_const!("Duct fill"), I::Duct).toggle().tip(tr_const!("Colour the cable ducts by their fill level")),
+    d(C::LayoutNetwork, "layout_network", tr_const!("Routing network"), I::RoutingPath).toggle().tip(tr_const!("Show the cable ducts and routing paths as a network: junctions, load and closed paths")),
     d(C::LayoutHeat, "layout_heat_map", tr_const!("Heat map"), I::Heat)
         .toggle()
         .tip(tr_const!("Estimated air temperature in front of the mounting plate (power loss of the devices, climate)")),
@@ -1373,6 +1417,7 @@ pub fn acts_in_layout_view(cmd: Cmd) -> bool {
             | C::Layout3d
             | C::LayoutWires
             | C::LayoutDuctFill
+            | C::LayoutNetwork
             | C::LayoutHeat
             | C::LayoutLineup
             | C::LayoutDoorOpen

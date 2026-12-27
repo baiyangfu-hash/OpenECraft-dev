@@ -19,29 +19,41 @@ settings or from their project template. For example:
 looks the key up in the first standard, then in the next, down to General; the first standard that has it wins. So
 the client's standard only has to hold what differs, NFPA supplies the rest, and General catches everything else.
 
-- **The same for every kind:** symbols, macros, plot frames, forms, title blocks, report definitions, tables,
-  schemes, property arrangements and parts all resolve the same way. A kind can have a list of its own, for example
-  the client's plot frames with IEC symbols; otherwise it uses the project's list.
+- **The same for every kind that belongs to a standard:** symbols, macros, plot frames, forms, title blocks, report definitions, tables,
+  schemes and property arrangements all resolve the same way. A kind can have a list of its own, for example
+  the client's plot frames with IEC symbols; otherwise it uses the project's list. Parts and nine other kinds stay
+  General's alone ([plan 3.6](../roadmap/plans/3-6-standards.md#which-kinds-belong-to-a-standard) gives the reasons).
 - **Built (3.6):** `Project::standards` holds the list (`order`), the lists of single kinds (`kinds`), the pins
   and the items of the standards other than General; General's items are the project's own fields. A standard
-  other than General holds plot frames, 3D macros, page templates and the plot style table so far
-  (`standards::HELD`): every path reads them through `Project::resolve_with` and `Project::resolved_items`
+  other than General (its items are the files `library/<standard>/<kind>/` of a project folder, each with a hidden ID in
+  `Standards::ids`) holds plot frames, title blocks, report forms,
+  report schemes (key `<report>/<name>`), report definitions, 3D macros, page templates, the plot style table, global
+  replacement tables, labeling schemes, import schemes, export profiles and numbering schemes so far
+  (`standards::HELD`, made with `Library` and `Shelf` from the one table `held_kinds!`): every path reads them through `Project::resolve_with` and `Project::resolved_items`
   (`openecraft_model::model::standards`), the pinned standard while it is in the kind's list and has the key,
   else the first of the kind's list that has it, General last, and an edit of General's item a standard
-  shadows is refused (`Project::refuse_shadowed`). The other kinds stay General's alone until each is read
-  that way on every path; the commands refuse them. A project without a list resolves everything from General
+  shadows is refused (`Project::refuse_shadowed`). Ten kinds stay General's alone for good (`standards::GENERAL_ONLY`),
+  the others until each is read that way on every path; the commands refuse them. A project without a list resolves everything from General
   as before. The commands of the built-in plugin `standards` (`list_standards`, `set_standards`,
   `pin_library_item`, `copy_library_item`, `remove_library_item`, `resolve_library_item`) read and change
-  them. The check `standards` lists only items the project uses (the plot frames of its pages; the plot
+  them. The check `standards` lists only items the project uses (the plot frames and title blocks of its pages, the forms, schemes and definitions of its report pages and report blocks; the plot
   style table has one key and always comes from the first standard holding it) that come from further down: in the ACME-over-NFPA setup above the NFPA items nobody places, and the
   pinned ones, give no warning; macros and page templates are copied where they are used and are not listed.
   A pin holds for every use of its key, not yet per placed object. A change of the list or a removal from a
-  standard that would leave a page without the plot frame it uses is refused, naming the pages; an import of
+  standard that would leave a page without the plot frame, title block, report scheme or report definition it
+  uses is refused, naming the pages; the commands answer with the items that change, their pages, which of these are
+  released, and their report blocks; an import of
   company forms or page templates takes everything but the items a standard shadows and names those. Renaming a
   title block or a plot frame of General follows into the standards' frames and page templates and moves a pin.
   The file format follows the content (`Project::file_format`): the project server, the requests of its client
   and the manifest of a project folder carry 9 while a standard holds items, 8 otherwise, and unknown fields and
   kinds of the standards are kept for a newer version (`extra`).
+- **A master library per standard.** `Standards::masters` and `followed` hold a folder and the follow mode for each
+  standard. A sync (`store::library_sync`) is of one standard: both of its sides hold the items of that standard only,
+  so the list, the pins and the items of the others stay as they are, and the editor shows one dialog after the
+  other. A row of a standard other than General that would change where the project finds an item it uses is left to
+  the user, with the pages (`library_sync::ask_for_used`). The uses are found above the store, in
+  `builtin::standards::moved`, and handed in, because the store does not know the forms and tables.
 - **Macros work like symbols.** A macro belongs to a standard and is found by its name, a path such as
   `motors/direct_on_line/3_kw`. Where a standard needs a different circuit, its library has a macro of the same name;
   a macro in General is drawn with whatever symbols the project's standards give it.
@@ -132,7 +144,7 @@ is reproduced, and anything that cannot be confirmed without the document is mar
 copy checks it before a library, check or label format is said to follow the standard. OpenECraft claims no
 certification against any of them.
 
-**Defaults.** A new project lists `IEC` then `General` (see the list above). IEC is the default for symbols, device
+**Defaults.** A new project has an empty list, which resolves the shipped symbols as `IEC` then `General` does. IEC is the default for symbols, device
 letters, structure identifiers, conductor colours and rules. NFPA, GB, GOST and JIS are selectable alternatives: a
 project picks them by editing its ordered list, and a client's standard goes in front. Which of them ship with the
 first release is [open question 3](open-questions.md). EPLAN's own scope is

@@ -1,7 +1,7 @@
 //! Tests of core that need the built-in checks and reports.
 
-// No mimalloc here, which the unit tests use: each of these 2000 tests runs on a thread of its own, and mimalloc keeps
-// the memory of the ended ones committed, 35 GB for tests that hold 4 GB at once.
+// No mimalloc in the tests of the workspace: every test runs on a thread of its own, and mimalloc keeps the memory of
+// the ended ones committed, 35 GB for these tests, which hold 4 GB at once.
 
 mod archive;
 mod assembly;
@@ -30,6 +30,7 @@ mod loads;
 mod marking;
 mod model_crate;
 mod netlist_paths;
+mod page_numbers;
 mod panel;
 mod panel_fill;
 mod placements;
@@ -47,6 +48,7 @@ mod report_blocks;
 mod report_queries;
 mod routing3d;
 mod routing3d_controls;
+mod routing3d_door;
 mod routing3d_manual;
 mod routing3d_room;
 mod routing;
@@ -57,6 +59,7 @@ mod sizing;
 mod solar_strings;
 mod strips;
 mod svg;
+mod standards;
 mod text;
 mod translation;
 mod verify;

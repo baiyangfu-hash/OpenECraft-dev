@@ -51,7 +51,7 @@ the CIS (GOST) and Japan (JIS) carry the device letters of GB/T 7159 (`KM`, `KA`
 draws the terminal, the PE and N terminals and the terminal with four connection points
 with a square outline instead of the circle; they keep the letter `X` and work like the
 IEC terminals in strips, numbering and reports. Own symbols are drawn in the symbol editor
-(lines, rectangles, circles, texts, tag / label fields, connection points on the 4 mm
+(lines, polylines, polygons, arcs, semicircles, rectangles, circles, texts, tag / label fields, connection points on the 4 mm
 grid, function such as main function, contact, terminal, PLC point), or copied from a
 built-in symbol; they are stored in the project and exchanged as library files.
 
@@ -97,28 +97,38 @@ symbols of the project, draws the selected symbols with the copy and opens it in
 the simulation treat them as before. For all placements at once, the symbol editor lists the built-in symbols the
 pages use: **Copy into project and edit all N placements** draws every one of them with one copy, one undo step
 (`copy_symbol_for_all`); placements on released pages and on pages another user holds stay as they are.
-**From image…** makes a symbol of a picture (PNG, JPEG) or an SVG drawing, named after
-the file: a picture becomes an image 40 mm wide at its aspect ratio, an SVG drawing its
+**From drawing or image…** imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG): a dialog
+asks for its size (scale, width or height; the proportions stay) and whether it becomes a new symbol, named after
+the file, or is appended to the open one. A picture becomes an image, 40 mm wide unless changed, a drawing its
 lines, shapes and texts; the top left corner is the insertion point, and the connection
-points are then set on it. The command `create_symbol_from_image` does the same with a
+points are then set on it. The command `create_symbol_from_image` does the same (not for DWG) with a
 size of its own and named connection points (`pins` as `VIN:0,8;GND:40,8`, in mm from
 the top left corner, y downwards, on the 4 mm grid, each with a name and a point of its
 own); it answers with what the symbol still lacks. Filled shapes of a drawing stay
 filled only when they are black or nearly so; lighter ones become outlines. A picture
 file may hold up to 4 MiB.
-**DXF:** *Export… › The selected symbol as DXF drawing* writes the whole symbol: lines,
-outlines, circles and texts as such, everything else (fills, colours, conditions, fields,
-pictures) as blocks that carry it, the connection points as blocks `OEC_PIN` with fields
-and the bridges as lines of the layer `OEC_BRIDGE`. *Import…* reads such a drawing back,
+**DXF:** *Export… › The selected symbol as DXF drawing* writes the whole symbol for other CAD
+programs: lines, outlines, circles, fills and texts with their colours and line widths, a dynamic
+text and each row of an attribute block as a text such as `<LABEL>`, the connection points as
+blocks `OEC_PIN` with fields and the bridges as lines of the layer `OEC_BRIDGE`; what no object of
+a drawing holds, such as conditions, is kept in hidden fields. For a symbol with PNG or JPEG pictures a dialog
+asks whether they are written as files beside the drawing or the drawing is one file with
+placeholders. *Import…* reads such a drawing back,
 also after it was changed in a CAD program, and the drawing of any other program as the
 graphics of a new symbol; when the open symbol has objects, the editor asks whether to
 append the drawing to it. A drawing may have up to 5 MB and 50,000 objects.
 A selected element shows **grips** like the shapes of a page: the corners and edge
 middles of rectangles, the corners of images (the aspect ratio is kept), the ends and
-corner points of lines and polylines, four points on a circle for its radius. Its round
+corner points of lines and polylines, the ends and middle of an arc, four points on a circle for its radius. Its round
 **turning handle** turns it in steps of 15° (1° with Alt held): graphics and images
 about their middle, texts, fields and attribute blocks about their position. Width and
 height of rectangles and images and the length of lines can be typed in its properties.
+A rectangle, polygon or circle has an **outline** and a **fill** with a colour of their own; the outline
+has a line width, can be dashed and, on a filled shape, be left out. While a drawing tool is chosen,
+the properties are those of what it draws next; with several elements selected they show what all of
+them have, and a change goes to all of them.
+The right-click menu of the selection changes its place in the drawing order (**Order**) and lines it up
+(**Align**, **Distribute**); while nothing is selected, the panel shows the properties of the symbol itself.
 A **part picture** (tool *Part picture*, two corners of its area) holds the place of the
 product picture of a part of the device, as a field holds that of a text: the picture of
 its main part, of the part at a position of its parts list or of the part of the
@@ -173,6 +183,15 @@ buttons to move or delete it; **Add property** adds a property as a new part, an
 **Add** offers texts, functions, conditions, a **Separator text** (in a join) and
 variables. Errors and the estimated steps show as it changes; one save is one undo
 step.
+
+The symbol of a PLC card or an overview of it can show the I/O points of the device: **I/O point address [n]**, **I/O
+point description [n]** and **I/O point location [n]** are the address, the function text and the cross reference of
+the n-th point, sorted by address. They follow the points, where the values are changed; a number the card has no
+point for shows nothing. A symbol with all channels of a card on it shows the address and the comment of its n-th
+channel instead, without a location. The location is a link to the point: Ctrl + click in the editor, a click in the
+PDF. **Add I/O point texts** (right-click menu of the symbol editor) places the three texts of the next point. With
+them selected, **Repeat** under **I/O points** copies the selection, frames and lines too, for the number of points
+and at the distance given.
 
 ## Contributing a symbol
 

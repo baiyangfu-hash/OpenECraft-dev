@@ -28,8 +28,8 @@ what it may do; a signature that does not match is refused; covered by tests.
 - **No loading without a gate.** `load_dir` takes a gate as an argument, so a front end that forgets it does not compile.
   The gate gets the folder, id, author and what the plugin may do, and answers *load*, *ask* or *refuse*. Only *load* starts
   the program. A plugin held back is kept in a list for the front end to show.
-- **What it may do** is a type of its own (`Abilities`), today only *everything the user may* for a process plugin. The
-  capabilities of a WASM plugin (#1604) become its second case in the last pull request.
+- **What it may do** is a type of its own (`Abilities`), *everything the user may* for a program and
+  *a sandbox*, with the declared rights to read and to change the open project, for a WASM plugin (#1604).
 - **Order.** The first rule that fits decides:
   1. The signature does not match the files: refuse.
   2. The id is in the company set: load when it is what the entry names, otherwise refuse. An entry with `digest` needs
@@ -58,7 +58,7 @@ what it may do; a signature that does not match is refused; covered by tests.
   in a plugin developed in its repository it changes with every fetch. A symbolic link, a file that cannot be read and two
   paths that differ only in case are errors, never skipped. `plugin.json` is a file like the others, so id, version and
   author are covered.
-- **Signature:** Ed25519 with `ed25519-dalek` 3 (pure Rust, BSD-3-Clause, maintained by dalek-cryptography; its only
+- **Signature:** Ed25519 with `ed25519-dalek` 2, the version `openecraft-core` uses too (pure Rust, BSD-3-Clause, maintained by dalek-cryptography; its only
   RustSec advisory, RUSTSEC-2022-0093, is fixed since 2.0), checked with `verify_strict`. `plugin.sig.json` holds the public
   key and the signature of a fixed prefix naming the format, followed by the digest. There is no choice of algorithm
   in the file.
@@ -67,7 +67,7 @@ what it may do; a signature that does not match is refused; covered by tests.
   refuses without a question. In a Git working copy `plugin sign` therefore takes the files as they are committed, and
   refuses while there are changes not committed.
 - **Its own crate**, `openecraft-plugin-trust`, for the digest, the signature, the files and the gate: `openecraft-api` keeps
-  its short list of dependencies, and the web pages do not get the cryptography.
+  its short list of dependencies, and the servers and the website do not get the cryptography (the web editor does, with the panes it shares with the desktop).
 - **Checked again before every start** of its program or of a PLC gateway: names and sizes of the files, and the digest again
   up to 16 MB in all; for a larger plugin the times of the files stand for their content. A plugin whose files changed
   stops answering until it is loaded again. Python is started with `PYTHONDONTWRITEBYTECODE=1`, since its cache files
@@ -80,6 +80,9 @@ what it may do; a signature that does not match is refused; covered by tests.
 - **The author is a claim.** The question says "names as its author", and only a company key counts as proof.
 - **Asked once:** yes and no are both kept, in `trusted-plugins.json` in the data folder of this computer, beside the
   plugins folder and not in it. The Plugins pane lists plugins held back and lets the user change the answer.
+- **ZIP archives of WASM plugins** (2.13 PR 3, decided by the maintainer 2026-12-26): the same question before the first
+  load. The archive kept for the next sessions is the answer: only a trusted one is kept, another content asks again, and
+  removing the plugin forgets it. The company set is not asked for archives yet.
 - **Command line:** it never waits for an answer. A plugin held back gives a note on stderr and is not loaded;
   `plugin trust <id>` shows author, source, what it may do and the digest, and trusts it with `--digest <digest>`, so the answer names
   the content that was shown.
@@ -96,6 +99,9 @@ what it may do; a signature that does not match is refused; covered by tests.
 - **Installed like any other plugin** (2.51) into the plugins folder of the computer when missing or when it is not what the entry names,
   as a background job in the editor and before the first command on the command line. Without a network the plugins already
   there load; an entry that cannot be installed gives a note and stops nothing.
+- **A file that cannot be read trusts nothing.** The folder is away, or one entry is wrong: neither entries nor keys count, a note
+  says why, and the plugins ask. Reading only the good entries could turn a refusal into a question.
+- **What is fetched is checked before it replaces anything**, and a folder no installation made is never replaced.
 - **Who may write it** is decided by the rights on the company's folder. A workstation that can be made to read another
   `OPENECRAFT_COMPANY_SETTINGS` is already under someone else's control.
 
@@ -104,7 +110,8 @@ what it may do; a signature that does not match is refused; covered by tests.
 - **A project.** Company set and keys are read only from the company's file, the answers only from the user's file.
   Neither is a setting, so no project, settings scheme, library or project server can carry one.
 - **An AI agent (MCP).** Trusting, signing and making keys are refused for it, as installing is. Tools that write files must
-  also refuse the plugins folder, `trusted-plugins.json` and the company's folder, or an agent could write its own answer.
+  also refuse the plugins folder, `trusted-plugins.json` and the company's `plugins.json`, or an agent could write its own answer. The rest of the company's
+  folder stays open: templates and dictionaries lie there, and a changed plugin in it fails its digest or signature.
 - **A plugin**, by its texts: id, author and description are shown shortened and on one line, so that they cannot imitate the
   question.
 
@@ -112,11 +119,16 @@ what it may do; a signature that does not match is refused; covered by tests.
 
 - **Trust is no sandbox.** It decides who may start. A process plugin that was trusted has all rights of the user, also to
   these files.
+- **An agent with a shell is the user.** The refusals hold for the MCP server. A program that can run commands as the user can
+  run `plugin trust` too.
 - **A signature has no end date.** For an id outside the set an old version signed by the company still loads. The company
   withdraws it by naming the plugin in the set, or by taking the key out, which ends the trust in everything the key signed.
 - **The check before a start guards against accidental and simple changes.** A program that already runs with the user's
   rights can change a file between the check and the start, and for a plugin over 16 MB it can set the times back
   unnoticed.
+- **The digest covers names and contents, nothing else.** Empty folders and the executable bit of a file are not in it.
+- **A program outside the plugin is not covered.** A relative path in `run` must be a file of the plugin; a name searched in
+  `PATH` (`python3`) and an absolute path are allowed. The question therefore shows the whole command line.
 
 ## Pull requests
 

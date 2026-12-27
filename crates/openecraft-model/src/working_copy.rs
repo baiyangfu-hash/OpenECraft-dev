@@ -27,17 +27,20 @@
 //! copy does not have. Before the merge the local copy takes a new number and renumbers
 //! the objects the merge base does not have, with every reference to them
 //! ([`Project::resolve_clash`], [`resolve_here`]); what was pushed keeps its id.
-//! shortcut: copies on one computer share its number; two edited at the same time each go on from the counter read when they were opened and can give the same ids, a number per open session is left to a later pull request of 3.28
+//! A linked work tree of git has a number of its own ([`trees`]).
+//! shortcut: other copies on one computer share its number; two edited at the same time each go on from the counter read when they were opened and can give the same ids, a number per open session is left to a later pull request of 3.28
 
 use crate::fsys::{FileSystem, Native};
 use crate::model::options::Item;
-use crate::model::{ConnDef, Page, Project};
+use crate::model::{ConnDef, PageList, Project};
 use crate::model::properties::PropId;
 use crate::objectid::{Client, Clients};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::Mutex;
+
+mod trees;
 
 /// Name of the record file in the local data folder of the apps.
 pub const FILE: &str = "computer.json";
@@ -77,6 +80,12 @@ pub struct Computer {
     /// reclone at the same place finds them again, two folders never share one.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub copies: BTreeMap<String, BTreeMap<String, CopyRecord>>,
+    /// The linked work trees of git by project, then slot ([`trees`]): their git folders.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub trees: BTreeMap<String, BTreeMap<String, String>>,
+    /// The slots [`Installed::tree_key`] took since the record was last written.
+    #[serde(skip)]
+    pub claims: Vec<trees::Claim>,
     /// The places [`Computer::place`] and [`Computer::accept`] recorded since the record
     /// was last written.
     #[serde(skip)]
@@ -217,8 +226,11 @@ impl Computer {
         for (project, counters) in &other.counters {
             for (client, next) in counters {
                 self.keep(project, *client, *next);
+                // One a work tree only reserved ([`trees`]) has none yet.
+                self.counters.entry(project.clone()).or_default().entry(*client).or_insert(*next);
             }
         }
+        self.merge_trees(other);
         for (project, numbers) in &other.retired {
             self.retired.entry(project.clone()).or_default().extend(numbers);
         }
@@ -454,7 +466,13 @@ impl Project {
         }
         let own = computer.id_in(project);
         let retired = computer.retired.get(project).cloned().unwrap_or_default();
-        let Some(number) = choose_without(&self.clients, &own, &retired, random) else { return false };
+        let registered = self.clients.0.iter().any(|c| c.computer == own && !retired.contains(&c.number));
+        let known = if registered { None } else { computer.counted(project, &self.clients) };
+        let mut taken = retired;
+        if !registered {
+            taken.extend(computer.beside(project, &self.clients));
+        }
+        let Some(number) = known.or_else(|| choose_without(&self.clients, &own, &taken, random)) else { return false };
         let new = self.clients.get(number).is_none();
         if new {
             self.clients.add(Client { number, name: NAME.into(), computer: own });
@@ -669,7 +687,8 @@ fn renumber_props(json: &mut serde_json::Value, map: &BTreeMap<PropId, PropId>) 
 /// Replaces the ids of `map` where the project keeps one as text: the page ids of the export
 /// baseline ([`BASELINE_PAGE_ID`]), the objects a check message accepted was about (the
 /// last part of `Issue::finding_key`, `code:hash:items`), the symbols a pre-planned definition
-/// point connects ([`ConnDef::planned`]) and those of the connections cable cores carry.
+/// point connects ([`ConnDef::planned`]) and those of the connections cable cores carry and
+/// harnesses own as wires.
 fn renumber_texts(prj: &mut Project, map: &BTreeMap<u64, u64>) {
     // The protections are keyed by id (roadmap 2.36).
     for m in [&mut prj.protection.objects, &mut prj.protection.devices] {
@@ -687,25 +706,30 @@ fn renumber_texts(prj: &mut Project, map: &BTreeMap<u64, u64>) {
         accepted.id = crate::issue::renumber_key(&accepted.id, |id| map.get(&id).copied());
     }
     let plan = |c: &mut ConnDef| [&mut c.from, &mut c.to].into_iter().flatten().for_each(|end| end.0 = map.get(&end.0).copied().unwrap_or(end.0));
-    let plans = |pages: &[Page]| pages.iter().any(|pg| pg.conn_defs.iter().any(|c| c.from.is_some()));
-    let in_pages = |pages: &mut [Page]| pages.iter_mut().flat_map(|pg| &mut pg.conn_defs).for_each(plan);
+    let plans = |pages: &PageList| pages.iter().any(|pg| pg.conn_defs.iter().any(|c| c.from.is_some()));
+    let in_pages = |pages: &mut PageList| pages.iter_mut().filter(|pg| pg.conn_defs.iter().any(|c| c.from.is_some() || c.to.is_some())).flat_map(|pg| &mut pg.conn_defs).for_each(plan);
     in_pages(&mut prj.pages);
     let cores = |cables: &mut [crate::model::Cable]| cables.iter_mut().for_each(|c| c.remap_connections(|id| Some(map.get(&id).copied().unwrap_or(id))));
     let carry = |p: &Project| p.cables.iter().any(|c| c.core_rows.iter().any(|r| r.connection.is_some()));
+    let wires = |harnesses: &mut [crate::model::harness::Harness]| harnesses.iter_mut().for_each(|h| h.remap_wires(|id| Some(map.get(&id).copied().unwrap_or(id))));
     cores(&mut prj.cables);
+    wires(&mut prj.harnesses);
     prj.each_switched_off_mut(&mut |item| match item {
         Item::Page(pg) => pg.conn_defs.iter_mut().for_each(plan),
         Item::ConnDef(c) => plan(c),
         _ => {}
     });
     for r in prj.revisions.iter_mut().filter(|r| plans(&r.pages.0)) {
-        in_pages(std::sync::Arc::make_mut(&mut r.pages.0).as_mut_slice());
+        in_pages(std::sync::Arc::make_mut(&mut r.pages.0));
     }
     for r in prj.revisions.iter_mut().filter(|r| plans(&r.project.0.pages)) {
         in_pages(&mut std::sync::Arc::make_mut(&mut r.project.0).pages);
     }
     for r in prj.revisions.iter_mut().filter(|r| carry(&r.project.0)) {
         cores(&mut std::sync::Arc::make_mut(&mut r.project.0).cables);
+    }
+    for r in prj.revisions.iter_mut().filter(|r| r.project.0.harnesses.iter().any(|h| !h.wires.is_empty())) {
+        wires(&mut std::sync::Arc::make_mut(&mut r.project.0).harnesses);
     }
 }
 
@@ -826,7 +850,9 @@ pub fn resolve_here(prj: &mut Project, theirs: &serde_json::Value, base: Option<
             *c = (*c).max(next);
         }
     }
-    let retired = key.as_deref().and_then(|key| with_installed(|r| r.computer().retired.get(key).cloned().unwrap_or_default())).unwrap_or_default();
+    let mut retired = key.as_deref().and_then(|key| with_installed(|r| r.computer().retired.get(key).cloned().unwrap_or_default())).unwrap_or_default();
+    // Those of the other work trees are no more free than those given up.
+    retired.extend(key.as_deref().and_then(|key| with_installed(|r| r.computer().beside(key, &prj.clients))).unwrap_or_default());
     let mut next = prj.clone();
     let Some(done) = next.resolve_clash(theirs, base, own, &counters, &retired)? else { return Ok(None) };
     if let Some(key) = &key {
@@ -883,7 +909,7 @@ impl Installed {
     /// them. Not for split projects ([`SHARED`]): they share one key, so a number given up
     /// by one would stop all the others; their open sessions are not stopped.
     pub fn retire(&mut self, project: &str, numbers: &[u16]) -> Result<(), String> {
-        if project == SHARED || project.is_empty() {
+        if trees::project_in(project) == SHARED || project.is_empty() {
             return Ok(());
         }
         self.reread();
@@ -951,6 +977,7 @@ impl Installed {
         let written = (store.write)(&self.computer);
         self.unsaved = written.is_err();
         if written.is_ok() {
+            self.computer.claims.clear();
             self.computer.added.clear();
             self.computer.forgotten.clear();
         }
@@ -1031,7 +1058,9 @@ impl Project {
         if let Some(stored) = Computer::parse((store.read)().as_deref()).filter(|c| c.id == record.computer.id) {
             record.computer.merge(&stored);
         }
-        self.work_as(&record.computer, project, random)
+        let registered = self.work_as(&record.computer, project, random);
+        record.reserve(project, self.client);
+        registered
     }
 
     /// [`Project::work_with`] the record put in place by [`install`].

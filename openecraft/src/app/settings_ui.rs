@@ -222,7 +222,7 @@ impl App {
     fn server_links(&mut self, ui: &mut egui::Ui) {
         ui_kit::card(ui, |ui| {
             ui_kit::card_header(ui, tr("Project server"));
-            self.server_autosave_setting(ui);
+            super::remote_ui::server_autosave_setting(&mut self.shell.server_autosave, ui);
             ui.weak(tr("The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server."));
         });
         ui_kit::card(ui, |ui| {
@@ -453,6 +453,10 @@ impl App {
                 ui.end_row();
                 ui.label(tr("Schematic crosshair"));
                 ui.checkbox(&mut self.shell.full_crosshair, tr("Extend guides to canvas edges"));
+                ui.end_row();
+                ui.label(tr("Checklist"));
+                ui.checkbox(&mut self.shell.checklist_follows, tr("Scroll to the selected wire or component"))
+                    .on_hover_text(tr("A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace"));
                 ui.end_row();
                 ui.label(tr("Data portal"));
                 ui.checkbox(&mut self.shell.catalog_logos, tr("Show the logos of the catalogs"))

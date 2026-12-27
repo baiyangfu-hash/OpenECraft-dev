@@ -153,7 +153,7 @@ fn embedded_files_are_stored_apart_wherever_the_project_holds_them() {
     let mut prj = demo_project();
     let mut page = Page::new(999, "T", "Template", PageKind::Document);
     *page.graphics_mut().document_mut() = Some(Document::new("template.pdf", b"template bytes"));
-    prj.revisions.push(crate::model::revision::Revision { pages: crate::model::revision::Snapshot(vec![page].into()), ..Default::default() });
+    prj.revisions.push(crate::model::revision::Revision { pages: crate::model::revision::Snapshot(std::sync::Arc::new(vec![page].into())), ..Default::default() });
     let files = split(&prj).unwrap();
     let embedded: Vec<&String> = files.keys().filter(|p| p.starts_with("files/")).collect();
     assert_eq!(embedded.len(), 1);
@@ -574,6 +574,24 @@ fn default_objects() -> Project {
     // A checkpoint is written in the newest format.
     prj.format = prj.file_format();
     prj
+}
+
+/// A file without the connection points of lines left by a move (roadmap 1.25) stays as it is, as a file and as a folder.
+#[test]
+fn a_line_left_by_a_move_writes_its_connection_point_only_when_it_has_one() {
+    let mut prj = default_objects();
+    let page = prj.pages.len() - 1;
+    let file = |prj: &Project| text(&split(prj).unwrap(), &format!("pages/{}.json", prj.pages[page].id));
+    assert!(!prj.to_json().contains("\"point\"") && !file(&prj).contains("\"point\""));
+    let before = prj.to_json();
+    assert_eq!(Project::from_json(&before).unwrap().to_json(), before);
+    let symbol = prj.pages[page].symbols[0].id;
+    let line = &mut prj.pages[page].moved_lines[0];
+    (line.symbol, line.point) = (symbol, 2);
+    let line = *line;
+    assert!(file(&prj).contains("\"point\": 2"));
+    assert_eq!(Project::from_json(&prj.to_json()).unwrap().pages[page].moved_lines, [line]);
+    assert_eq!(join(&split(&prj).unwrap()).unwrap().0.pages[page].moved_lines, [line]);
 }
 
 #[test]
@@ -1382,6 +1400,37 @@ fn a_device_whose_id_changed_gets_its_row_written_again() {
     assert!(files.iter().any(|(name, content)| name.starts_with("data/devices/") && String::from_utf8_lossy(content).contains(&key)), "the row of {tag} is written under its new id");
 }
 
+/// A project may come from anybody (a file, the change of a guest): no name in it leads a file of its folder elsewhere.
+#[test]
+fn no_name_in_a_project_leads_a_file_out_of_its_folder() {
+    let bad = ["../../evil", "..\\..\\evil", "/etc/evil", "C:\\evil", "\\\\server\\share\\evil", "a/../../evil", "..", ".", "CON", "evil\0", "a:b"];
+    for name in bad {
+        let mut prj = project_with_files();
+        prj.info.name = name.into();
+        for page in &mut prj.pages {
+            (page.name, page.location) = (name.into(), name.into());
+        }
+        let evil = || Document { name: name.into(), ..Document::new(&format!("x.{name}"), name.as_bytes()) };
+        if let Some(doc) = prj.pages.iter_mut().rev().find(|p| p.kind == PageKind::Document) {
+            *doc.graphics_mut().document_mut() = Some(evil());
+        }
+        prj.pages[0].graphics_mut().images_mut()[0].file = evil();
+        prj.info.logo = Some(Picture { file: evil(), px: [1, 1] });
+        prj.cables.push(Cable { tag: name.into(), ..Default::default() });
+        for part in &mut prj.parts {
+            part.number = format!("{name}{}", part.number);
+        }
+        for form in &mut prj.forms.title_blocks {
+            form.name = name.into();
+        }
+        let Ok(files) = split(&prj) else { continue };
+        for rel in files.keys() {
+            let safe = std::path::Path::new(rel).components().all(|c| matches!(c, std::path::Component::Normal(_)));
+            assert!(safe && !rel.contains(['\\', ':', '\0']) && !rel.split('/').any(|part| part.is_empty() || part.trim_matches('.').is_empty()), "{name:?} gave {rel:?}");
+        }
+    }
+}
+
 /// The files of a row each of the tables by device (`data/devices/<x>/<stem>.json`).
 fn row_files(files: &Files) -> Vec<&String> {
     by_device_files(files).into_iter().filter(|name| name.matches('/').count() == 3).collect()
@@ -1505,6 +1554,25 @@ fn the_device_files_of_a_benchmark_project_are_one_per_16_devices() {
     let groups = files.keys().filter(|name| name.starts_with("data/devices/") && range_file(name)).count();
     assert!(devices > 1000 && row_files(&files).is_empty(), "{devices}");
     assert!(groups <= devices.div_ceil(GROUP as usize) * 5 / 4, "{devices} devices in {groups} group files");
+}
+
+/// The file count promised by roadmap 3.25: at most about 7,500 files besides graphics files, documents and models.
+#[test]
+fn a_project_of_2000_pages_and_80000_devices_has_at_most_7500_files() {
+    const DEVICES: usize = 80_000;
+    let mut prj = crate::sample::bench_project(2000, crate::sample::BENCH_SEED);
+    // The pages of the benchmark project place fewer: the others are in the project and not placed yet.
+    let row = prj.devices.values().next().unwrap().clone();
+    for n in prj.devices.len()..DEVICES {
+        prj.devices.insert(format!("-ZZ{n}"), row.clone());
+    }
+    let prj = prj.complete().into_owned();
+    assert_eq!((prj.pages.len(), prj.devices.len()), (2000, DEVICES));
+    let files = split(&prj).unwrap();
+    let counted = files.keys().filter(|name| graphics::page_file(name).is_none() && !name.starts_with("documents/") && !name.starts_with("models/")).count();
+    let devices = files.keys().filter(|name| name.starts_with("data/devices/")).count();
+    println!("{counted} files, {devices} of them of devices");
+    assert!(counted <= 7500, "{counted} files, {devices} of them of devices");
 }
 
 /// Two branches of a project with a record of a plugin, which neither has the plugin for.

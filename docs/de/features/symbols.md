@@ -56,7 +56,7 @@ JIS C 0617 übernehmen
 (CH) zeichnet die Klemme, die PE- und N-Klemme und die Klemme mit vier Anschlusspunkten
 quadratisch statt rund; sie behalten den Kennbuchstaben `X` und verhalten sich in
 Klemmenleisten, Nummerierung und Berichten wie die IEC-Klemmen. Eigene Symbole werden im Symboleditor gezeichnet
-(Linien, Rechtecke, Kreise, Texte, Kennzeichen- / Beschriftungsfelder, Anschlusspunkte im
+(Linien, Polylinien, Polygone, Bögen, Halbkreise, Rechtecke, Kreise, Texte, Kennzeichen- / Beschriftungsfelder, Anschlusspunkte im
 4-mm-Raster, Funktion wie Hauptfunktion, Kontakt, Klemme, SPS-Punkt) oder von einem
 mitgelieferten Symbol kopiert; sie werden im Projekt gespeichert und als
 Bibliotheksdateien ausgetauscht.
@@ -108,31 +108,41 @@ die Simulation sie wie zuvor behandeln. Für alle Platzierungen auf einmal liste
 die die Seiten verwenden: **In das Projekt kopieren und alle N Platzierungen bearbeiten** zeichnet jede von ihnen mit einer
 Kopie, ein Rückgängig-Schritt (`copy_symbol_for_all`); Platzierungen auf freigegebenen Seiten und auf Seiten, die ein anderer
 Benutzer hält, bleiben, wie sie sind.
-**Aus Bild…** macht aus einem Bild (PNG, JPEG) oder einer SVG-Zeichnung ein Symbol, das
-nach der Datei benannt ist: ein Bild wird zu einem Bild von 40 mm Breite in seinem
-Seitenverhältnis, eine SVG-Zeichnung zu ihren Linien, Formen und Texten; die linke obere
+**Aus Zeichnung oder Bild…** importiert eine Zeichnung (DXF, DWG, SVG) oder ein Bild (PNG, JPEG): ein Dialog
+fragt nach der Größe (Maßstab, Breite oder Höhe; die Proportionen bleiben) und ob daraus ein neues, nach der Datei
+benanntes Symbol wird oder ob sie an das geöffnete angehängt wird. Ein Bild wird zu einem Bild von 40 mm Breite,
+wenn nichts anderes gewählt ist, eine Zeichnung zu ihren Linien, Formen und Texten; die linke obere
 Ecke ist der Einfügepunkt, die Anschlusspunkte werden danach darauf gesetzt. Der Befehl
-`create_symbol_from_image` tut dasselbe mit einer eigenen Größe und benannten
+`create_symbol_from_image` tut dasselbe (nicht für DWG) mit einer eigenen Größe und benannten
 Anschlusspunkten (`pins` als `VIN:0,8;GND:40,8`, in mm von der linken oberen Ecke, y nach
 unten, im 4-mm-Raster, jeder mit eigenem Namen und eigenem Punkt); er antwortet mit dem,
 was dem Symbol noch fehlt. Gefüllte Formen einer Zeichnung bleiben nur gefüllt, wenn sie
 schwarz oder fast schwarz sind; hellere werden zu Umrissen. Eine Bilddatei darf bis zu
 4 MiB groß sein.
 **DXF:** *Exportieren… › Das ausgewählte Symbol als DXF-Zeichnung* schreibt das ganze
-Symbol: Linien, Umrisse, Kreise und Texte als solche, alles andere (Füllungen, Farben,
-Bedingungen, Felder, Bilder) als Blöcke, die es enthalten, die Anschlusspunkte als Blöcke
-`OEC_PIN` mit Feldern und die Brücken als Linien der Ebene `OEC_BRIDGE`. *Importieren…*
+Symbol für andere CAD-Programme: Linien, Umrisse, Kreise, Füllungen und Texte mit ihren Farben und
+Linienbreiten, einen dynamischen Text und jede Zeile eines Attributblocks als Text wie `<LABEL>`,
+die Anschlusspunkte als Blöcke `OEC_PIN` mit Feldern und die Brücken als Linien der Ebene
+`OEC_BRIDGE`; was kein Objekt einer Zeichnung aufnimmt, etwa Bedingungen, steht in verborgenen
+Feldern. Bei einem Symbol mit PNG- oder JPEG-Bildern fragt ein Dialog, ob sie als Dateien neben der
+Zeichnung geschrieben werden oder die Zeichnung eine Datei mit Platzhaltern ist. *Importieren…*
 liest eine solche Zeichnung zurück, auch nach Änderungen in einem CAD-Programm, und die
 Zeichnung jedes anderen Programms als Grafik eines neuen Symbols; enthält das geöffnete
 Symbol Objekte, fragt der Editor, ob die Zeichnung daran angehängt wird. Eine Zeichnung
 darf bis zu 5 MB und 50.000 Objekte haben.
 Ein ausgewähltes Element zeigt **Griffe** wie die Formen einer Seite: die Ecken und
 Kantenmitten von Rechtecken, die Ecken von Bildern (das Seitenverhältnis bleibt), die
-Enden und Eckpunkte von Linien und Polylinien, vier Punkte eines Kreises für seinen
+Enden und Eckpunkte von Linien und Polylinien, Enden und Mitte eines Bogens, vier Punkte eines Kreises für seinen
 Radius. Sein runder **Drehgriff** dreht es in Schritten von 15° (1° mit gehaltener
 Alt-Taste): Grafiken und Bilder um ihre Mitte, Texte, Felder und Attributblöcke um ihre
 Position. Breite und Höhe von Rechtecken und Bildern und die Länge von Linien lassen sich
 in seinen Eigenschaften eintippen.
+Ein Rechteck, Polygon oder Kreis hat eine **Kontur** und eine **Füllung** mit je eigener Farbe; die
+Kontur hat eine Linienbreite, kann gestrichelt sein und bei einer gefüllten Form entfallen. Solange ein
+Zeichenwerkzeug gewählt ist, gelten die Eigenschaften für das, was es als Nächstes zeichnet; bei
+mehreren ausgewählten Elementen zeigen sie, was alle haben, und eine Änderung gilt für alle.
+Das Kontextmenü der Auswahl ändert ihren Platz in der Zeichenreihenfolge (**Reihenfolge**) und richtet sie
+aus (**Ausrichten**, **Verteilen**); solange nichts ausgewählt ist, zeigt der Bereich die Eigenschaften des Symbols selbst.
 Ein **Artikelbild** (Werkzeug *Artikelbild*, zwei Ecken seines Bereichs) hält den Platz
 für das Produktbild eines Artikels des Betriebsmittels frei, wie ein Feld den eines
 Textes: das Bild seines Hauptartikels, des Artikels an einer Position seiner
@@ -193,6 +203,15 @@ eine Eigenschaftsauswahl für eine Eigenschaft und Knöpfe zum Verschieben und L
 **Eigenschaft hinzufügen** fügt eine Eigenschaft als neuen Teil an, und **Hinzufügen** bietet
 Texte, Funktionen, Bedingungen, einen **Trenntext** (in einem Join) und Variablen. Fehler und
 die geschätzten Schritte erscheinen bei jeder Änderung; ein Speichern ist ein Rückgängig-Schritt.
+
+Das Symbol einer SPS-Karte oder ihre Übersicht kann die E/A-Punkte des Betriebsmittels zeigen: **E/A-Punkt: Adresse
+[n]**, **E/A-Punkt: Beschreibung [n]** und **E/A-Punkt: Position [n]** sind die Adresse, der Funktionstext und der
+Querverweis des n-ten Punkts, nach Adresse sortiert. Sie folgen den Punkten, an denen die Werte geändert werden; eine
+Nummer, zu der die Karte keinen Punkt hat, zeigt nichts. Ein Symbol mit allen Kanälen einer Karte zeigt stattdessen
+die Adresse und den Kommentar seines n-ten Kanals, ohne Position. Die Position ist ein Link zum Punkt: Strg + Klick im
+Editor, ein Klick im PDF. **Texte eines E/A-Punkts hinzufügen** (Kontextmenü des Symboleditors) setzt die drei Texte
+des nächsten Punkts. Sind sie ausgewählt, kopiert **Wiederholen** unter **E/A-Punkte** die Auswahl, auch Rahmen und
+Linien, für die angegebene Anzahl der Punkte und im angegebenen Abstand.
 
 ## Ein Symbol beitragen
 

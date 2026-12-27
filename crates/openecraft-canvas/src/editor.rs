@@ -4,6 +4,7 @@
 use openecraft_core::ops::ClipExt;
 use crate::commands::Cmd;
 use crate::gestures::{MouseAction, Role};
+use crate::scene2d::{state::State, Scene, SceneBuilder};
 use crate::shortcuts::Action;
 use openecraft_ui::part_editor::PartDrag;
 use openecraft_i18n::{tr, tr_fmt};
@@ -32,10 +33,12 @@ use openecraft_core::text_fields::{self, FieldKey, TextField};
 use crate::text_frames;
 use egui::{pos2, vec2, Align2, Color32, FontId, Key, Painter, PointerButton, Pos2, Rect, Sense, Shape as EShape, Stroke, Vec2};
 use openecraft_core::spatial::{Kind, PageIndex, Snap, SnapKind, SnapKinds};
+use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 mod views;
+mod dynamic_input;
 mod text_frame;
 mod text_mode;
 pub use text_frame::TextFrame;
@@ -730,6 +733,17 @@ pub const ZOOM_ACTUAL: f32 = 3.78;
 /// How much of its colour what inactive options keep on a page is drawn with.
 const SWITCHED_OFF_OPACITY: f32 = 0.3;
 
+/// Debug builds draw a kept page once more to compare it.
+const STALE: &str = "the page changed by something its state (scene2d::state) does not know";
+
+/// The scene of the page drawn last by the graphics card.
+struct KeptScene {
+    page: u64,
+    /// What it was recorded from; none: not known.
+    from: Option<(State, Opts)>,
+    scene: Scene,
+}
+
 pub struct Editor {
     pub tool: Tool,
     /// Screen offset of page origin relative to the canvas rect.
@@ -843,8 +857,13 @@ pub struct Editor {
     /// and OpenGL), the painter otherwise and once the renderer failed.
     pub gpu_pages: bool,
     page_gpu: crate::scene2d::gpu::PageGpu,
-    /// The scene of the page drawn last by the graphics card, and its page.
-    scene: Option<(u64, crate::scene2d::Scene)>,
+    scene: Option<KeptScene>,
+    /// What `core_labels` were laid out from; none: not known.
+    core_labels_from: Option<State>,
+    /// The state of the project and the device index of the next frame as the front end numbers it
+    /// (`Session::shown_state`): the scene is recorded again when it is another one. Given before every
+    /// frame; without it, and in a frame that writes the project, the page is recorded.
+    pub shown_state: Option<(u64, u64)>,
     /// How far the texts of the scene are laid out.
     scene_texts: crate::scene2d::texts::Texts,
     /// What the last frame drawn by the graphics card cost.
@@ -887,6 +906,8 @@ pub struct Editor {
     pub coords: crate::coords::Coords,
     /// The keyboard cursor: the arrow keys move it, Enter clicks there.
     pub key_cursor: crate::key_cursor::KeyCursor,
+    /// Lengths, angles and coordinates shown and typed at the cursor.
+    pub dynamic: dynamic_input::DynamicInput,
     /// The free text edited in place on the page (#1149), opened by a double-click on it.
     pub text_frame: Option<TextFrame>,
     /// Text mode (Edit › Text mode): the text fields of the selection are shown with their
@@ -1035,6 +1056,8 @@ impl Default for Editor {
             scene_texts: Default::default(),
             page_gpu: Default::default(),
             scene: None,
+            core_labels_from: None,
+            shown_state: None,
             scene_stats: None,
             route_cache: None,
             snap_cache: None,
@@ -1055,6 +1078,7 @@ impl Default for Editor {
             linked: BTreeSet::new(),
             coords: crate::coords::Coords::default(),
             key_cursor: crate::key_cursor::KeyCursor::default(),
+            dynamic: Default::default(),
             text_frame: None,
             text_mode: false,
             text_active: Vec::new(),
@@ -1223,6 +1247,7 @@ impl Editor {
         self.place_part = None;
         self.pts.clear();
         self.coords.picking_base = false;
+        self.dynamic.typing = None;
         if self.tool != Tool::Select {
             self.selection.clear();
         }
@@ -1401,6 +1426,7 @@ impl Editor {
         self.drag = Drag::None;
         self.coords.picking_base = false;
         self.text_frame = None;
+        self.dynamic.typing = None;
     }
 
     /// Another page is shown: the operation in progress, the selection and the keyboard
@@ -1419,6 +1445,24 @@ impl Editor {
 
     fn w2s(&self, rect: Rect, q: P) -> Pos2 {
         pos2(rect.min.x + self.offset.x + q.x * self.zoom, rect.min.y + self.offset.y + q.y * self.zoom)
+    }
+
+    /// Where on the page the objects moved with the mouse were taken hold of; none while none are moved.
+    pub fn move_held_at(&self) -> Option<P> {
+        match self.drag {
+            Drag::Move { start, .. } => Some(start),
+            _ => None,
+        }
+    }
+
+    /// Lets go of the objects moved with the mouse, without the end of the move (new connections).
+    pub fn let_go(&mut self) {
+        self.drag = Drag::None;
+    }
+
+    /// The point of the page under the point `s` of the window, as the last frame drew the page; none beside the page view.
+    pub fn page_point(&self, s: Pos2) -> Option<P> {
+        self.screen.contains(s).then(|| self.s2w(self.screen, s))
     }
 
     /// Where the point `q` of the page was on the screen in the last frame.
@@ -1546,6 +1590,7 @@ impl Editor {
         self.clip_text = from.clip_text.clone();
         self.clip_page = from.clip_page;
         self.coords.take_settings(&from.coords);
+        self.dynamic.on = from.dynamic.on;
     }
 
     /// Another page becomes the one worked in (a second page was clicked): `to` takes
@@ -1881,6 +1926,7 @@ impl Editor {
     #[allow(clippy::too_many_lines)]
     pub fn ui(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, page_i: usize, idx: &Index, an: &Analysis) -> CanvasOutput {
         let mut out = CanvasOutput::default();
+        let shown = self.shown_state.take();
         let dark = ui.visuals().dark_mode;
         let pal = Palette::new(dark);
         self.coords.inches = openecraft_core::us::inches(prj);
@@ -1952,6 +1998,12 @@ impl Editor {
         // has given up the keys; a question over the window and a button held keep them too.
         let typed_elsewhere = std::mem::replace(&mut self.key_cursor.typing, ui.ctx().egui_wants_keyboard_input());
         let cursor_kb = kb && !typed_elsewhere && ui.ctx().memory(|m| m.top_modal_layer().is_none()) && !ui.input(|i| i.pointer.any_down());
+        // The tool of the page (or Set base point) waits for a point: it can be typed at the cursor.
+        let waits = editable && pointer_tools && !self.text_mode && self.text_frame.is_none() && (self.coords.picking_base || (self.tool != Tool::Select && !self.tool.is_review()));
+        // While the field is open its keys are not those of the page, also an Esc that took its focus.
+        let typing = self.dynamic.typing.is_some();
+        let started = self.start_typing(ui, prj.pages[page_i].id, waits && kb && !typed_elsewhere && ui.ctx().memory(|m| m.top_modal_layer().is_none()), &mut out);
+        let (kb, cursor_kb) = (kb && !started && !typing, cursor_kb && !started && !typing);
         self.cursor_keys(ui, prj, page_i, rect, ptr.map(|s| self.s2w(rect, s)), cursor_kb, &mut out);
         let key_at = self.key_cursor.on(prj.pages[page_i].id);
         // Where the mouse is, and where the tools work: at the keyboard cursor while it is shown.
@@ -1962,8 +2014,16 @@ impl Editor {
         }
         // Hit the actual galley drawn at this zoom/DPI, rather than an estimated
         // model text box. This also gives unselected texts their own drag target.
-        let cores = openecraft_core::netlist::wire_cores_on_page(&an.connections, page_i);
-        self.core_labels = render::core_labels_with_index(prj, idx, &cores, page_i);
+        let cores = OnceCell::new();
+        let cores = || cores.get_or_init(|| openecraft_core::netlist::wire_cores_on_page(&an.connections, page_i));
+        // What this frame wrote has no number yet.
+        let state = shown.filter(|_| self.gpu_pages && !prj.written()).map(|shown| State::of(shown, prj, an, page_i));
+        if state.is_some() && self.core_labels_from == state {
+            debug_assert_eq!(self.core_labels, render::core_labels_with_index(prj, idx, cores(), page_i), "{STALE}");
+        } else {
+            self.core_labels = render::core_labels_with_index(prj, idx, cores(), page_i);
+        }
+        self.core_labels_from = state.clone();
         self.core_label_page = Some(prj.pages[page_i].id);
         self.core_label_hits = self.core_labels.iter().map(|l| {
             let galley = ui.painter().layout_no_wrap(l.text.clone(), FontId::proportional(openecraft_core::text_height::em(render::SMALL_SIZE, openecraft_core::text_height::UBUNTU_LIGHT_CAP) * self.zoom), Color32::WHITE);
@@ -2144,15 +2204,28 @@ impl Editor {
         }
         let mut links = Vec::new();
         if self.gpu_pages && !self.page_gpu.failed() {
-            let mut b = crate::scene2d::SceneBuilder::default();
-            render::draw_page_with_core_labels(&mut b, prj, idx, an, page_i, &opts, (&self.core_labels, &cores));
-            links = self.paint_scene(&painter, rect, origin, &pal, prj.pages[page_i].id, b);
+            let page = prj.pages[page_i].id;
+            let from = state.filter(|_| !prj.written()).map(|state| (state, opts.clone()));
+            let record = |prev: Option<&Scene>| {
+                let mut b = SceneBuilder::default();
+                render::draw_page_with_core_labels(&mut b, prj, idx, an, page_i, &opts, (&self.core_labels, cores()));
+                b.finish(prev)
+            };
+            let kept = self.scene.take().filter(|k| k.page == page);
+            let (scene, recorded) = match kept {
+                Some(KeptScene { from: before, scene, .. }) if from.is_some() && before == from => {
+                    debug_assert!(scene.same(&record(Some(&scene))), "{STALE}");
+                    (scene, false)
+                }
+                kept => (record(kept.as_ref().map(|k| &k.scene)), true),
+            };
+            links = self.paint_scene(&painter, rect, origin, &pal, KeptScene { page, from, scene }, recorded);
         } else {
             (self.scene, self.scene_stats) = (None, None);
         }
         let mut d = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() };
         if self.scene.is_none() {
-            render::draw_page_with_core_labels(&mut d, prj, idx, an, page_i, &opts, (&self.core_labels, &cores));
+            render::draw_page_with_core_labels(&mut d, prj, idx, an, page_i, &opts, (&self.core_labels, cores()));
         }
         if let Some(live) = &self.live {
             openecraft_core::simulation::live::draw(&mut d, live, self.live_phase);
@@ -2203,6 +2276,8 @@ impl Editor {
             // While something is dragged in, only it is previewed, not the tool.
             if let (Some(sn), true, false) = (snapped, editable, placement_drag) {
                 let mut g = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: Some(Ink::Ghost), mirror: None, textures: None, links: Vec::new() };
+                // While a point is typed, what it would draw.
+                let sn = self.typing_point(prj.pages[page_i].id, snapped).unwrap_or(sn);
                 self.previews(&mut g, prj, an, page_i, w, sn);
             }
             if (self.tool != Tool::Select || self.full_crosshair || placement_drag)
@@ -2418,6 +2493,7 @@ impl Editor {
         } else {
             self.text_frame = None;
         }
+        self.dynamic_input_ui(ui, prj.pages[page_i].id, rect, snapped, waits, &mut out);
         out
     }
 
@@ -2654,16 +2730,15 @@ impl Editor {
         }
     }
 
-    /// Draws the page recorded in `b` with the graphics card, its pictures between with the
-    /// painter; the areas of its cross references.
-    fn paint_scene(&mut self, painter: &Painter, rect: Rect, origin: Pos2, pal: &Palette, page: u64, b: crate::scene2d::SceneBuilder) -> Vec<(R, usize)> {
+    /// Draws the scene of a page with the graphics card, its pictures between with the painter,
+    /// and keeps it; the areas of its cross references.
+    fn paint_scene(&mut self, painter: &Painter, rect: Rect, origin: Pos2, pal: &Palette, mut kept: KeptScene, recorded: bool) -> Vec<(R, usize)> {
         use crate::scene2d::gpu::{palette_uniform, SceneStats, Step, Uniforms};
-        let prev = self.scene.take().filter(|(id, _)| *id == page);
-        let mut scene = b.finish(prev.as_ref().map(|(_, s)| s));
+        let scene = &mut kept.scene;
         let view = crate::scene2d::View::of(painter, origin, self.zoom, pal);
         let texts = scene.lay_out(&mut self.scene_texts, painter, &view);
-        let (steps, stats) = self.page_gpu.prepare(&scene);
-        let stats = SceneStats { texts, ..stats };
+        let (steps, stats) = self.page_gpu.prepare(scene);
+        let stats = SceneStats { texts, recorded, ..stats };
         let (palette, dark) = palette_uniform(pal);
         let u = Uniforms { origin, zoom: self.zoom, palette, dark };
         for step in steps {
@@ -2675,7 +2750,7 @@ impl Editor {
             }
         }
         let links = scene.links.clone();
-        (self.scene, self.scene_stats) = (Some((page, scene)), Some(stats));
+        (self.scene, self.scene_stats) = (Some(kept), Some(stats));
         links
     }
 

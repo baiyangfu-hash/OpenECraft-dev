@@ -12,10 +12,12 @@ pub mod queries;
 pub use queries::NetQueries;
 pub mod landing;
 pub use landing::landings;
+mod page_edit;
+pub(crate) use page_edit::{same_connections, same_cored};
 
 use crate::geom::P;
 use crate::device_boxes;
-use crate::model::{Page, Project, SymbolInst};
+use crate::model::{MovedLine, Page, Project, SymbolInst};
 pub use crate::model::connection::ConnectionKey;
 use crate::symbols::{Func, SymbolDef};
 use std::collections::{HashMap, HashSet};
@@ -104,7 +106,7 @@ impl Uf {
 /// wires and by the bridges inside symbols. It depends only on the page and the symbol
 /// definitions, so the `page_scan` query keeps it while both stay the same.
 /// A connection point on a pin view.
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 struct ShownPin {
     /// (device, designation)
     key: (String, String),
@@ -188,7 +190,7 @@ pub fn block_bases(prj: &Project) -> BlockBases {
     out
 }
 
-#[derive(Clone, Default, PartialEq)]
+#[derive(Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 struct PageScan {
     /// Groups of connected points on the page (local nodes `0..nodes`).
     nodes: usize,
@@ -341,6 +343,30 @@ pub fn junctions(prj: &Project, page: &Page) -> Vec<P> {
     dots.into_iter().map(|(_, q)| q).collect()
 }
 
+/// Connection points of a page that touch nothing (symbol id, pin).
+pub fn open_points(prj: &Project, page: &Page) -> HashSet<(u64, usize)> {
+    PageScan::new(prj, page, false, &BlockBases::new()).pins.into_iter().filter(|p| p.5).map(|(_, id, pin, ..)| (id, pin)).collect()
+}
+
+/// The lines a move left ([`Page::moved_lines`]) that are not done with, each with the connection point it was at (the
+/// place of its symbol on the page, and the pin). Such a line is listed until something is connected to the point again
+/// or the line or the symbol is deleted, wherever its open end goes meanwhile; one without a point until it ends at something.
+pub fn lines_left<'a>(prj: &Project, page: &'a Page) -> Vec<(&'a MovedLine, Option<(usize, usize)>)> {
+    if page.moved_lines.is_empty() {
+        return Vec::new();
+    }
+    let (ends, points) = (open_wire_ends(prj, page), open_points(prj, page));
+    let left = |l: &'a MovedLine| {
+        if l.symbol == 0 {
+            return ends.iter().any(|(id, q)| *id == l.wire && q.same(l.at)).then_some((l, None));
+        }
+        let si = page.symbols.iter().position(|s| s.id == l.symbol)?;
+        let pin = page.symbols[si].pin_of_point(l.point)?;
+        (points.contains(&(l.symbol, pin)) && page.wires.iter().any(|w| w.id == l.wire)).then_some((l, Some((si, pin))))
+    };
+    page.moved_lines.iter().filter_map(left).collect()
+}
+
 /// Wire ends that touch nothing: no other wire, no connection point (wire id, end).
 pub fn open_wire_ends(prj: &Project, page: &Page) -> Vec<(u64, P)> {
     if contacts::enabled(prj,page) {return contacts::open_wire_ends(prj,page);}
@@ -429,11 +455,21 @@ fn end_counts(prj: &Project, page: &Page) -> HashMap<(i64, i64), (P, usize)> {
     count
 }
 
+thread_local! {
+    static BUILT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// How many netlists of the whole project were built on this thread ([`Netlist::build`]): what a test counts.
+pub fn built() -> usize {
+    BUILT.get()
+}
+
 impl Netlist {
     /// Builds the netlist. With `bridge_terminals == false` the two sides of a terminal
     /// are kept as separate nets (used for terminal diagrams and wire numbers); with
     /// `true` the jumpers of terminal strips connect their terminals as well.
     pub fn build(prj: &Project, bridge_terminals: bool) -> Netlist {
+        BUILT.set(BUILT.get() + 1);
         let bases = block_bases(prj);
         let pages: Vec<(usize, Arc<PageScan>)> =
             prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)).map(|(pi, p)| (pi, Arc::new(PageScan::new(prj, p, bridge_terminals, &bases)))).collect();
@@ -664,7 +700,7 @@ type Rows = HashMap<ConnectionKey, (String, String)>;
 
 /// [`connections_of`] read through the core rows: the pairs a row carries keep their core, and
 /// the cable and core of each connection are those of its row ([`by_core_rows`]).
-fn read_of(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(usize) -> bool) -> Vec<Connection> {
+pub(crate) fn read_of(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(usize) -> bool) -> Vec<Connection> {
     let mut out = connections_with(prj, nl, open, keep, true);
     by_core_rows(prj, &mut out);
     out
@@ -673,7 +709,7 @@ fn read_of(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(usize) -> 
 /// The cable and core of each connection whose key a core row carries, as that row gives them
 /// (plan 2.29, PR 3); the others keep those of their wires. A row of a core that wires name for
 /// other connections only is out of date (a wire reconnected: [`crate::line::follow`] looks at
-/// the cores of the wires, not at their ends) and is not read.
+/// the cores of the wires, not at their ends) and is not read, unless the wires of its own name its cable and no core.
 // shortcut: parallel cores share a key (plan 2.20, question 9), so connections of a key held twice keep the cores of their wires; read the rows once the key has an occurrence.
 pub fn by_core_rows(prj: &Project, connections: &mut [Connection]) {
     if prj.cables.iter().all(|c| c.core_rows.is_empty()) {
@@ -684,13 +720,16 @@ pub fn by_core_rows(prj: &Project, connections: &mut [Connection]) {
         for c in connections.iter().filter(|c| !c.core.is_empty()) {
             drawn.entry((c.cable.as_str(), c.core.as_str())).or_default().insert(c.key);
         }
-        crate::model::line::carried(&prj.cables, |cable, core, key| drawn.get(&(cable, core)).is_none_or(|keys| keys.contains(&key)))
+        // A connection whose wires name no core (their fields went onto the rows, PR 3b-2) reads its row.
+        let bare: HashSet<(ConnectionKey, &str)> = connections.iter().filter(|c| c.core.is_empty()).map(|c| (c.key, c.cable.as_str())).collect();
+        crate::model::line::carried(&prj.cables, |cable, core, key| bare.contains(&(key, cable)) || drawn.get(&(cable, core)).is_none_or(|keys| keys.contains(&key)))
     };
     let mut keys: HashMap<ConnectionKey, usize> = HashMap::new();
     for c in connections.iter() {
         *keys.entry(c.key).or_default() += 1;
     }
-    for c in connections.iter_mut().filter(|c| keys[&c.key] == 1) {
+    // A connection of a key held twice whose wires name no core reads the row all the same.
+    for c in connections.iter_mut().filter(|c| keys[&c.key] == 1 || c.core.is_empty()) {
         if let Some(&(cable, core)) = rows.get(&c.key) {
             *c = Connection { cable: cable.into(), core: core.into(), ..c.clone() };
         }
@@ -701,18 +740,70 @@ pub fn by_core_rows(prj: &Project, connections: &mut [Connection]) {
 /// the pre-planned points and those of the ends of the connections a core row carries. What
 /// [`wire_cores`] needs, without the cost of the connections of the whole project.
 pub fn cored(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connection> {
+    let nets = cored_nets(prj, open);
+    read_of(prj, nl, open, |i| nets.contains(&i))
+}
+
+/// [`connections`] of the nets of `open` that `keep` takes and of those a cable core can be on
+/// ([`cored`]): for those nets the same as the connections of the whole project.
+pub fn cored_and(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(usize) -> bool) -> Vec<Connection> {
+    let nets = cored_nets(prj, open);
+    read_of(prj, nl, open, |i| nets.contains(&i) || keep(i))
+}
+
+/// The nets of `open` a cable core can be on ([`cored`]); the others read no cable and core.
+fn cored_nets(prj: &Project, open: &Netlist) -> HashSet<usize> {
     let wires = prj.pages.iter().flat_map(|pg| &pg.wires).filter(|w| !w.cable.is_empty()).filter_map(|w| open.wire_net.get(&w.id));
     let rows = prj.cables.iter().flat_map(|c| &c.core_rows).filter_map(|r| r.connection).flat_map(|k| k.ends()).filter_map(|end| open.pin_net.get(&end));
     // A pre-planned point drawn by a net left out would be a connection of its own.
     let planned = prj.pages.iter().flat_map(|pg| &pg.conn_defs).filter_map(|cd| cd.planned()).filter_map(|(from, _)| open.pin_net.get(&(from.0, from.1)));
-    let nets: HashSet<usize> = wires.chain(rows).chain(planned).copied().collect();
+    wires.chain(rows).chain(planned).copied().collect()
+}
+
+/// [`cored`] for the wires of page `pi` alone: the connections of those nets with a wire there,
+/// what [`wire_cores`] needs for the wires of one page. A potential without a cable runs over
+/// every page and is not read on each of them.
+pub fn cored_on_page(prj: &Project, nl: &Netlist, open: &Netlist, pi: usize) -> Vec<Connection> {
+    let nets: HashSet<usize> = cored_nets(prj, open).into_iter().filter(|&i| open.nets[i].wires.iter().any(|w| w.0 == pi)).collect();
+    // Without one there is no wire of the page to read (the pre-planned connections have none).
+    if nets.is_empty() {
+        return Vec::new();
+    }
     read_of(prj, nl, open, |i| nets.contains(&i))
 }
 
-/// [`cored`] for the wires of page `pi` alone: the connections of the nets with a wire there,
-/// what [`wire_cores`] needs for the wires of one page.
-pub fn cored_on_page(prj: &Project, nl: &Netlist, open: &Netlist, pi: usize) -> Vec<Connection> {
-    read_of(prj, nl, open, |i| open.nets[i].wires.iter().any(|w| w.0 == pi))
+/// [`cored_on_page`] of one page after the other (a check of every page): the nets a cable core
+/// can be on, the pages of their wires and what reading connections needs of the whole project
+/// are found once, not for each page, which made a run over the pages grow with the square of
+/// the project.
+pub struct CoredPages<'a> {
+    prj: &'a Project,
+    nl: &'a Netlist,
+    open: &'a Netlist,
+    nets: HashMap<usize, HashSet<usize>>,
+    /// Built for the first page with such a net.
+    reader: std::cell::OnceCell<Reader<'a>>,
+}
+
+impl<'a> CoredPages<'a> {
+    pub fn new(prj: &'a Project, nl: &'a Netlist, open: &'a Netlist) -> CoredPages<'a> {
+        let mut nets: HashMap<usize, HashSet<usize>> = HashMap::new();
+        for i in cored_nets(prj, open) {
+            for w in &open.nets[i].wires {
+                nets.entry(w.0).or_default().insert(i);
+            }
+        }
+        CoredPages { prj, nl, open, nets, reader: std::cell::OnceCell::new() }
+    }
+
+    /// [`cored_on_page`] of page `pi`.
+    pub fn on_page(&self, pi: usize) -> Vec<Connection> {
+        let Some(nets) = self.nets.get(&pi).filter(|nets| !nets.is_empty()) else { return Vec::new() };
+        let reader = self.reader.get_or_init(|| Reader::new(self.prj, self.nl, self.open, true));
+        let mut out = reader.connections(|i| nets.contains(&i));
+        by_core_rows(self.prj, &mut out);
+        out
+    }
 }
 
 /// The cable and core of wires (page index, wire id), as [`wire_cores`] gives them.
@@ -775,22 +866,55 @@ pub fn connections_of(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn
 /// cable takes the colour and cross-section its core names ([`crate::potentials::core_props`]).
 /// A pair with a core wire reads that ([`by_core_rows`] decides whether its row is current).
 fn connections_with(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(usize) -> bool, read: bool) -> Vec<Connection> {
-    let assigned = crate::harness::assigned(prj);
-    let tees = junctions::Tees::new(prj);
-    let paths = paths::Paths::new(prj, open);
-    let unread = Rows::new();
-    let rows = if read { &paths.rows } else { &unread };
-    let pos = crate::panel::positions(&prj.layout);
-    let points = crate::model::connection::Index::all(prj);
-    let joints = crate::strips::Joints::new(prj);
-    let place = |p: PinRef| place_of(prj, &pos, &prj.pages[p.page].symbols[p.sym]);
-    let cx = Ctx { prj, nl, open, assigned: &assigned, tees: &tees, paths: &paths, points: &points, joints: &joints, place: &place, rows };
-    let (mut out, mut passed) = (Vec::new(), HashMap::new());
-    for (_, net) in open.nets.iter().enumerate().filter(|(i, n)| !n.fluid && keep(*i)) {
-        net_connections(&cx, net, &mut passed, &mut out);
+    Reader::new(prj, nl, open, read).connections(keep)
+}
+
+/// What reading the connections of some nets needs of the whole project ([`connections_with`]),
+/// built once for reads of the nets of one page after the other ([`CoredPages`]).
+struct Reader<'a> {
+    prj: &'a Project,
+    nl: &'a Netlist,
+    open: &'a Netlist,
+    read: bool,
+    assigned: HashMap<ConnectionKey, String>,
+    tees: junctions::Tees<'a>,
+    paths: paths::Paths,
+    unread: Rows,
+    pos: Vec<[f32; 3]>,
+    points: crate::model::connection::Index<'a>,
+    joints: crate::strips::Joints,
+}
+
+impl<'a> Reader<'a> {
+    fn new(prj: &'a Project, nl: &'a Netlist, open: &'a Netlist, read: bool) -> Reader<'a> {
+        Reader {
+            prj,
+            nl,
+            open,
+            read,
+            assigned: crate::harness::assigned(prj),
+            tees: junctions::Tees::new(prj),
+            paths: paths::Paths::new(prj, open),
+            unread: Rows::new(),
+            pos: crate::panel::positions(&prj.layout),
+            points: crate::model::connection::Index::all(prj),
+            joints: crate::strips::Joints::new(prj),
+        }
     }
-    out.extend(planned(prj, nl, &joints, &out));
-    out
+
+    /// The connections of the nets of `open` that `keep` takes and the pre-planned ones.
+    fn connections(&self, keep: impl Fn(usize) -> bool) -> Vec<Connection> {
+        let (prj, nl, open) = (self.prj, self.nl, self.open);
+        let rows = if self.read { &self.paths.rows } else { &self.unread };
+        let place = |p: PinRef| place_of(prj, &self.pos, &prj.pages[p.page].symbols[p.sym]);
+        let cx = Ctx { prj, nl, open, assigned: &self.assigned, tees: &self.tees, paths: &self.paths, points: &self.points, joints: &self.joints, place: &place, rows };
+        let (mut out, mut passed) = (Vec::new(), HashMap::new());
+        for (_, net) in open.nets.iter().enumerate().filter(|(i, n)| !n.fluid && keep(*i)) {
+            net_connections(&cx, net, &mut passed, &mut out);
+        }
+        out.extend(planned(prj, nl, &self.joints, &self.assigned, &out));
+        out
+    }
 }
 
 /// `wires` (in their order) by the pages `inside` has them on, found without a scan of
@@ -829,7 +953,7 @@ struct Ctx<'a> {
     prj: &'a Project,
     nl: &'a Netlist,
     open: &'a Netlist,
-    assigned: &'a HashSet<[String; 2]>,
+    assigned: &'a HashMap<ConnectionKey, String>,
     /// The fitting connection symbols of the pages the nets run over at least.
     tees: &'a junctions::Tees<'a>,
     paths: &'a paths::Paths,
@@ -920,7 +1044,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
         let at_end = |p: &PinRef| p.world(prj).and_then(|q| on_page.get(&p.page)?.iter().copied().find(|w| w.a.same(q) || w.b.same(q) || w.contact_inside(q)));
         let joint = if !cored { cx.joints.between(prj, pair[0], pair[1]).unwrap_or_default() } else { "" };
         let first_way = reached.as_mut().is_none_or(|r| r.add(pair));
-        let harness = crate::harness::of(prj, &pin_designation(prj, pair[0]), &pin_designation(prj, pair[1]));
+        let harness = cx.assigned.get(&connection_key(prj, pair[0], pair[1])).cloned().unwrap_or_default();
         if !first_way && joint.is_empty() && !cored && harness.is_empty() {
             continue;
         }
@@ -965,7 +1089,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
 /// The connections not drawn yet that pre-planned definition points name (F06.8): no
 /// wires, the values of the point. The first point of a connection names it.
 // shortcut: a drawn connection does not take the values of a point planned for it; read them through the point once 2.20 is followed up.
-fn planned(prj: &Project, nl: &Netlist, joints: &crate::strips::Joints, drawn: &[Connection]) -> Vec<Connection> {
+fn planned(prj: &Project, nl: &Netlist, joints: &crate::strips::Joints, assigned: &HashMap<ConnectionKey, String>, drawn: &[Connection]) -> Vec<Connection> {
     let mut seen: HashSet<ConnectionKey> = drawn.iter().map(|c| c.key).collect();
     let mut out = Vec::new();
     for cd in prj.pages.iter().flat_map(|pg| &pg.conn_defs) {
@@ -989,7 +1113,7 @@ fn planned(prj: &Project, nl: &Netlist, joints: &crate::strips::Joints, drawn: &
             number: cd.number.clone(),
             cable: cd.cable.clone(),
             core: cd.core.clone(),
-            harness: crate::harness::of(prj, &pin_designation(prj, a), &pin_designation(prj, b)),
+            harness: assigned.get(&key).cloned().unwrap_or_default(),
             joint: joints.between(prj, a, b).unwrap_or_default(),
             wires: Arc::new([]),
             route_traced: false,
@@ -1002,6 +1126,38 @@ fn planned(prj: &Project, nl: &Netlist, joints: &crate::strips::Joints, drawn: &
 pub fn connection_key(prj: &Project, from: PinRef, to: PinRef) -> ConnectionKey {
     let end = |p: PinRef| (prj.pages[p.page].symbols[p.sym].id, p.pin);
     ConnectionKey::new(end(from), end(to))
+}
+
+/// The keys of connections named by the designations of their two connection points (`-S1:13`,
+/// as older files and the editor name them): two points of one net of the open netlist where
+/// there are such, else the first points of those designations; `None` where a designation names
+/// no connection point.
+pub fn keys_of(prj: &Project, pairs: &[(String, String)]) -> Vec<Option<ConnectionKey>> {
+    if pairs.is_empty() {
+        return Vec::new();
+    }
+    let open = Netlist::build(prj, false);
+    // The net of a connection point (`None`: on none) and the point.
+    type Point = (Option<usize>, (u64, usize));
+    let mut points: HashMap<String, Vec<Point>> = HashMap::new();
+    for (page, pg) in prj.pages.iter().enumerate() {
+        for (sym, s) in pg.symbols.iter().enumerate() {
+            let Some(n) = prj.symbol(&s.sym).map(|d| d.pins.len()) else { continue };
+            for pin in 0..n {
+                let net = open.pin_net.get(&(s.id, pin)).copied();
+                points.entry(pin_designation(prj, PinRef { page, sym, pin })).or_default().push((net, (s.id, pin)));
+            }
+        }
+    }
+    pairs
+        .iter()
+        .map(|(a, b)| {
+            let (a, b) = (points.get(a.as_str())?, points.get(b.as_str())?);
+            let joined = a.iter().find_map(|x| b.iter().find(|y| x.0.is_some() && x.0 == y.0 && x.1 != y.1).map(|y| (x.1, y.1)));
+            let (x, y) = joined.or_else(|| a.first().zip(b.iter().find(|y| y.1 != a[0].1)).map(|(x, y)| (x.1, y.1)))?;
+            Some(ConnectionKey::new(x, y))
+        })
+        .collect()
 }
 
 /// The cable wire of each connection `pairs` of a net whose wires belong to several
@@ -1139,7 +1295,7 @@ fn cable_wires_at<'a>(prj: &Project, net: &Net, wires: &[&'a crate::model::Wire]
 /// order, devices of joined busbar systems across enclosures one after the other,
 /// harness connections kept. A net over a page with a cable of each connection keeps
 /// the schematic order (the cables run from device to device as drawn).
-fn chained_order(prj: &Project, assigned: &std::collections::HashSet<[String; 2]>, net: &Net, place: &dyn Fn(PinRef) -> Place) -> Vec<PinRef> {
+fn chained_order(prj: &Project, assigned: &HashMap<ConnectionKey, String>, net: &Net, place: &dyn Fn(PinRef) -> Place) -> Vec<PinRef> {
     let mut pins = chained_pins(prj, net);
     if per_connection(prj, net) {
         return crate::harness::keep_assigned(prj, assigned, pins);

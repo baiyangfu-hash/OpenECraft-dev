@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::model::checks::Level;
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::issue::{Issue, Severity};
@@ -58,7 +59,7 @@ fn drawing_the_pane_and_the_settings_writes_nothing() {
     let (before, rev) = (project(&app.session), app.session.history.rev);
     for _ in 0..2 {
         ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| {
-            app.check_tab(ui);
+            check_pane(&mut app.session, &app.plugins, &mut app.check_ui, &app.editor.selection, "nils", ui);
             app.check_settings_body(ui);
         })
         .drop_without_applying_deltas();
@@ -226,7 +227,7 @@ fn choosing_a_check_scheme_in_the_pane_is_one_step_that_undoes() {
 /// category and per message its text, page, object and check.
 fn listed(st: &mut CheckUi, session: &mut Session, page: usize) -> Vec<(String, Vec<[String; 4]>)> {
     st.shown(page);
-    st.update(session, &plugins());
+    st.update(session, &plugins(), &Default::default());
     assert!(st.is_current(session));
     st.shown(page).into_iter().map(|(c, rows)| (c.to_string(), rows.iter().map(|r| [r.issue.message(), r.page.clone(), r.object.clone(), r.check.clone()]).collect())).collect()
 }

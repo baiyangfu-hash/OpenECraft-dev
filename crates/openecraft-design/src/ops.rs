@@ -22,11 +22,29 @@ pub struct PlaceCtx {
     pub plc_article: Option<String>,
     pub last_plug: Option<String>,
     /// The tag was given (a tag typed for the insert, the command's `tag`): it wins over the
-    /// search direction.
+    /// search direction, and [`new_symbol`] marks no tag as given automatically.
     pub tag_given: bool,
 }
 
 impl PlaceCtx {
+    /// The context of a function of `def` placed with the tag `tag` given: it decides the device the function
+    /// belongs to, like the last placed main function in the editor.
+    pub fn of_tag(def: &SymbolDef, tag: &str) -> PlaceCtx {
+        let mut ctx = PlaceCtx { tag_given: true, ..Default::default() };
+        match def.func {
+            Func::Aux(_) | Func::Overview | Func::Connection => {
+                ctx.last_main.insert(def.letter.into(), tag.into());
+            }
+            Func::Terminal => ctx.last_strip = Some(tag.into()),
+            Func::Plug(_) => ctx.last_plug = Some(tag.into()),
+            Func::Plc => {
+                ctx.last_plc.insert(def.key.into(), tag.into());
+            }
+            _ => {}
+        }
+        ctx
+    }
+
     pub fn remember(&mut self, prj: &Project, s: &SymbolInst) {
         let Some(def) = prj.symbol(&s.sym) else { return };
         if s.tag.is_empty() {
@@ -118,7 +136,7 @@ pub fn next_page_name(prj: &Project, at: usize) -> String {
 /// which a command building a set of pages fills, keeping its name, instead of
 /// adding a page beside it.
 pub fn blank_page(prj: &Project) -> Option<usize> {
-    match prj.pages.as_slice() {
+    match prj.pages.as_arcs() {
         [pg] if pg.kind == PageKind::Schematic && pg.is_empty() => Some(0),
         _ => None,
     }
@@ -144,7 +162,8 @@ pub fn move_page(prj: &mut Project, from: usize, to: usize) -> usize {
     to
 }
 
-/// Inserts a new page of `kind` at position `at` (clamped). Returns its index.
+/// Inserts a new page of `kind` at position `at` (clamped), its number marked as given automatically. Returns its
+/// index.
 pub fn add_page(prj: &mut Project, kind: PageKind, at: usize) -> usize {
     let id = prj.new_id();
     let desc = match kind {
@@ -174,7 +193,9 @@ pub fn add_page(prj: &mut Project, kind: PageKind, at: usize) -> usize {
         }
     };
     let page = Page::new(id, &next_page_name(prj, at), &desc, kind);
-    insert_page(prj, at, page)
+    let at = insert_page(prj, at, page);
+    prj.page_number_given(at);
+    at
 }
 
 /// Adds a new page of `kind` after the pages of a section (0: top level). Returns its
@@ -205,9 +226,8 @@ pub fn add_subpage(prj: &mut Project, of: usize) -> usize {
     }
     let at = add_page(prj, PageKind::Schematic, at);
     let structure = crate::structure::Dt::of_page(&prj.pages[of]);
-    let pg = &mut prj.pages[at];
-    pg.name = format!("{main}.{next}");
-    structure.apply_to(pg);
+    prj.give_page_number(at, format!("{main}.{next}"));
+    structure.apply_to(&mut prj.pages[at]);
     at
 }
 
@@ -303,8 +323,10 @@ pub fn symbol_preview(prj: &Project, def: &SymbolDef) -> SymbolInst {
 /// Creates a symbol instance for a page with sensible defaults (tag in the structure
 /// in effect at `pos`, numbering, ...). A new device gets its tag from the counters
 /// (`Project::allocate_device_tag`): by the project's tag format, which may name the
-/// page, column and row of `pos`.
+/// page, column and row of `pos`. With [`PlaceCtx::tag_given`] the caller sets the tag, and
+/// the one from the counters keeps no mark of an automatic tag: it can be the one typed.
 pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDef, pos: P, rot: u8, mirror: bool) -> SymbolInst {
+    let marks = prj.numbering.given.len();
     let structure = crate::structure::scope(&prj.pages[page], pos).structure();
     let letter = crate::letter_codes::letter(prj, def);
     let letter = letter.as_str();
@@ -371,6 +393,9 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
             }
         }
         Func::Potential | Func::Interruption | Func::Junction | Func::Graphic => {}
+    }
+    if ctx.tag_given {
+        prj.numbering.given.truncate(marks);
     }
     crate::properties::apply_default_scheme(prj, &mut s);
     s
@@ -1198,6 +1223,7 @@ pub fn copy(page: &Page, sel: &BTreeSet<u64>) -> Clip {
         images: if drawn { page.graphics().images().iter().filter(|s| sel.contains(&s.id)).cloned().collect() } else { Vec::new() },
         conn_defs: page.conn_defs.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         cable_defs: page.cable_defs.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
+        layers: Vec::new(),
         symbol_cache: Default::default(),
         junctions: page.junctions.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         structure_boxes: page.structure_boxes.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
@@ -1211,6 +1237,8 @@ pub fn copy(page: &Page, sel: &BTreeSet<u64>) -> Clip {
 pub fn copy_with_data(prj: &Project, page_i: usize, sel: &BTreeSet<u64>) -> Clip {
     let mut clip = copy(&prj.pages[page_i], sel);
     clip.include_project_data(prj);
+    // The cores on the rows go with the wires; the step of the paste moves them onto the rows there.
+    crate::line::give_shown(prj, &mut clip.wires);
     clip
 }
 
@@ -1300,6 +1328,8 @@ fn paste_cables(prj:&mut Project,clip:&Clip,source:&crate::structure::Dt,target:
         let mut incoming=cable.copied(||prj.new_id());incoming.tag=new_tag;
         prj.cables.push(incoming);
     }
+    // A clip or macro of an older version has the shields in the fields before the rows.
+    prj.migrate_shields();
     cable_tags
 }
 
@@ -1515,7 +1545,7 @@ pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pas
         .chain(prj.cables.iter().map(|c|c.tag.clone())).chain(prj.harnesses.iter().map(|h|h.tag.clone())).collect();
     for tag in cut_devices(prj,clip,&source,&target) {
         // The main function comes back to its device: the one that took its role is auxiliary again.
-        for s in prj.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| s.tag == tag && clip.left_auxiliary.contains(&s.id)) {
+        for s in prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.tag == tag)).flat_map(|p| &mut p.symbols).filter(|s| s.tag == tag && clip.left_auxiliary.contains(&s.id)) {
             s.auxiliary = true;
         }
         existing.remove(&tag);
@@ -1618,6 +1648,11 @@ pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pas
     link_pasted(prj, page_i, &new_ids, &symbols_out);
     let copied = |old: u64| new_ids.iter().rev().find(|(from, _)| *from == old).map(|(_, to)| *to);
     crate::model::terminal_blocks::remap(prj.pages[page_i].symbols.iter_mut().filter(|s| symbols_out.contains(&s.id)), copied);
+    // A clip cut from this project: the harness wires of its symbols go with them (the symbols they name are gone).
+    if prj.harnesses.iter().any(|h| !h.wires.is_empty()) {
+        let present: BTreeSet<u64> = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.id).collect();
+        prj.harnesses.iter_mut().for_each(|h| h.remap_wires(|id| Some(if present.contains(&id) { id } else { copied(id).unwrap_or(id) })));
+    }
     paste_devices(prj,clip,&source,&target,&rename);
     let mapped=|tag:&str| {let full=target.complete(&source.relative(tag));rename.get(&full).cloned().unwrap_or(full)};
     paste_strip_plug_and_plc_data(prj, clip, &pasted, mapped, &existing, &new_ids);
@@ -1649,6 +1684,11 @@ fn link_pasted(prj: &mut Project, page_i: usize, new_ids: &[(u64, u64)], pasted:
 /// Pastes the wires, texts, graphics and connection and cable definitions of the clip,
 /// moved by `d`, with the cable tags they got.
 fn paste_drawing_items(prj: &mut Project, page_i: usize, clip: &Clip, d: P, cable_tags: &HashMap<String, String>, new_ids: &mut Vec<(u64, u64)>) {
+    for l in &clip.layers {
+        if !prj.layers.iter().any(|o| o.name == l.name) {
+            prj.layers.push(l.clone());
+        }
+    }
     for w in &clip.wires {
         let mut w = w.clone();
         let old = w.id;
@@ -2036,7 +2076,8 @@ fn ordinary_device_identity(prj:&Project,tag:&str)->bool {
     prj.switched_off().flat_map(|item|item.symbols()).any(ordinary)
 }
 
-fn sole_cable_id(prj:&Project,tag:&str)->Option<u64> {
+/// The cable whose tag `tag` is, when no device has it too: the row of the names with that tag is the cable's then.
+pub fn sole_cable_id(prj:&Project,tag:&str)->Option<u64> {
     prj.cable(tag).filter(|_|!ordinary_device_identity(prj,tag)).map(|cable|cable.id)
 }
 
@@ -2073,9 +2114,18 @@ pub fn rename_symbol_device(prj:&mut Project,id:u64,new:&str)->Result<bool,Strin
     rename_device(prj,&old,new);Ok(true)
 }
 
-/// Deletes a cable; its wires lose cable and core.
+/// Deletes a cable; its wires lose cable and core. The connections of a cable that was a line of a harness stay in
+/// the harness as single wires.
 pub fn remove_cable(prj: &mut Project, index: usize) -> Cable {
     let cable = prj.cables.remove(index);
+    for h in prj.harnesses.iter_mut().filter(|h| h.lines.contains(&cable.id)) {
+        h.lines.retain(|l| *l != cable.id);
+        for key in cable.core_rows.iter().filter_map(|r| r.connection) {
+            if !h.wires.contains(&key) {
+                h.wires.push(key);
+            }
+        }
+    }
     if !ordinary_device_identity(prj,&cable.tag) {edit_material_owner_references(prj,&cable.tag,"");}
     edit_cable_references(prj,&cable.tag,"");
     for c in prj.plc.connections.iter_mut().filter(|c| c.cable == cable.tag) {
@@ -2110,7 +2160,7 @@ fn edit_cable_page(page:&mut Page,old:&str,new:&str) {
 
 fn edit_cable_references(prj:&mut Project,old:&str,new:&str) {
     if old.is_empty() || old==new {return}
-    for page in &mut prj.pages {edit_cable_page(page,old,new);}
+    prj.pages.update(|page|edit_cable_page(page,old,new));
     use crate::model::options::Item;
     prj.each_switched_off_mut(&mut |item|match item {
         Item::Page(page)=>edit_cable_page(page,old,new),
@@ -2140,10 +2190,11 @@ pub fn retarget_cable_part_references(prj:&mut Project,tag:&str,old:&str,new:&st
     if old==new {return 0}
     let shared=prj.devices.get(tag).is_some_and(|d|d.parts.iter().any(|p|p.number==old));
     let mut changed=0;
-    for symbol in prj.pages.iter_mut().flat_map(|page|&mut page.symbols) {
+    let named=|symbol:&SymbolInst|symbol.values.get("function.part_number").is_some_and(|number|number==old);
+    for symbol in prj.pages.iter_mut().filter(|page|page.symbols.iter().any(named)).flat_map(|page|&mut page.symbols) {
         let bound=symbol.values.get("function.cable").is_some_and(|value|value==tag);
         if !bound && (symbol.tag!=tag || shared) {continue}
-        if symbol.values.get("function.part_number").is_some_and(|number|number==old) {
+        if named(symbol) {
             symbol.values.insert("function.part_number".into(),new.into());changed+=1;
         }
     }
@@ -2163,13 +2214,16 @@ pub fn apply_project_cable_part(prj:&mut Project,index:usize,part:&Part)->bool {
 /// After the cores of cable `tag` were renamed (a part with other core designations,
 /// `old` the designations before): its wires with a core the cable no longer has take
 /// the free core at the same place of the list, else the next free one, so that
-/// "1 2 3 4" becomes "BN BK GY GNYE". All wires of one core keep sharing it. Returns
-/// the number of wires changed.
+/// "1 2 3 4" becomes "BN BK GY GNYE". All wires of one core keep sharing it, and so does
+/// the row of a core that carries a connection (plan 2.29 PR 3b-2: the core its wires show)
+/// where [`Cable::rename_core_rows`] left it under its old name. Returns the number of wires
+/// and rows changed.
 pub fn remap_cable_cores(prj:&mut Project,tag:&str,old:&[String])->usize {
     let Some(cable)=prj.cables.iter_mut().find(|c|c.tag==tag) else {return 0};
     cable.rename_core_rows(old);
     let new=cable.core_list();
-    let cores:BTreeSet<String>=prj.pages.iter().flat_map(|page|&page.wires).filter(|w|w.cable==tag && !w.core.is_empty()).map(|w|w.core.clone()).collect();
+    let carried:Vec<String>=cable.core_rows.iter().filter(|r|r.connection.is_some()).map(|r|r.name.clone()).collect();
+    let cores:BTreeSet<String>=prj.pages.iter().flat_map(|page|&page.wires).filter(|w|w.cable==tag && !w.core.is_empty()).map(|w|w.core.clone()).chain(carried).collect();
     let mut free:Vec<&String>=new.iter().filter(|c|!cores.contains(*c)).collect();
     let mut gone:Vec<&String>=cores.iter().filter(|c|!new.contains(c)).collect();
     gone.sort_by_key(|c|old.iter().position(|o|o==*c).unwrap_or(usize::MAX));
@@ -2180,8 +2234,19 @@ pub fn remap_cable_cores(prj:&mut Project,tag:&str,old:&[String])->usize {
         map.insert(core.clone(),free.remove(i).clone());
     }
     let mut changed=0;
-    for w in prj.pages.iter_mut().flat_map(|page|&mut page.wires).filter(|w|w.cable==tag) {
+    for w in prj.pages.iter_mut().filter(|page|page.wires.iter().any(|w|w.cable==tag && map.contains_key(&w.core))).flat_map(|page|&mut page.wires).filter(|w|w.cable==tag) {
         if let Some(core)=map.get(&w.core) {w.core=core.clone();changed+=1;}
+    }
+    if let Some(cable)=prj.cables.iter_mut().find(|c|c.tag==tag) {
+        for (from,to) in &map {
+            let Some(at)=cable.core_rows.iter().position(|r|r.name==*from && r.connection.is_some()) else {continue};
+            // The free core may have a row of its own already, which then takes the connection.
+            match cable.core_rows.iter().position(|r|r.name==*to) {
+                Some(free)=>{cable.core_rows[free].connection=cable.core_rows[at].connection.take();}
+                None=>cable.core_rows[at].name=to.clone(),
+            }
+            changed+=1;
+        }
     }
     changed
 }
@@ -2219,27 +2284,32 @@ pub fn core_step(cores: &[String], i: usize, up: bool) -> Option<(String, Option
 /// also one they already have of the cable. Returns the number of wires that got a
 /// core.
 pub fn assign_cores(prj: &mut Project, page: usize, wires: &BTreeSet<u64>, cable: &str) -> usize {
-    let Some(c) = prj.cable(cable) else { return 0 };
+    let given = cores_for(prj, page, wires, cable);
+    crate::line::assign(prj, &given);
+    given.len()
+}
+
+/// [`assign_cores`] but for the cores: the wires get the cable, and their cores (page index,
+/// wire id, core) are returned for [`crate::line::assign`].
+pub fn cores_for(prj: &mut Project, page: usize, wires: &BTreeSet<u64>, cable: &str) -> Vec<(usize, u64, String)> {
+    let Some(c) = prj.cable(cable) else { return Vec::new() };
     let cores = c.core_list();
-    let used: Vec<String> = prj
-        .pages
-        .iter()
-        .enumerate()
-        .flat_map(|(pi, pg)| pg.wires.iter().map(move |w| (pi, w)))
-        .filter(|(pi, w)| w.cable == cable && !(*pi == page && wires.contains(&w.id)))
-        .map(|(_, w)| w.core.clone())
-        .collect();
+    // The cores the wires show (plan 2.29 PR 3b-2: on the rows); none of a cable no wire and no row has yet.
+    let fresh = !c.core_rows.iter().any(|r| r.connection.is_some()) && !prj.pages.iter().flat_map(|pg| &pg.wires).any(|w| w.cable == cable);
+    let shown = if fresh { Vec::new() } else { crate::line::cores_of(prj, cable) };
+    let used: Vec<String> = shown.iter().filter(|(pi, id, _)| !(*pi == page && wires.contains(id))).map(|s| s.2.clone()).collect();
     let mut free = cores.into_iter().filter(|c| !used.contains(c));
     let group = wire_groups(&prj.pages[page].wires);
     let mut core_of: HashMap<usize, String> = HashMap::new();
     for (i, w) in prj.pages[page].wires.iter().enumerate() {
-        if w.cable == cable && !w.core.is_empty() && !wires.contains(&w.id) {
-            core_of.entry(group[i]).or_insert_with(|| w.core.clone());
+        let core = shown.iter().find(|s| s.0 == page && s.1 == w.id).map_or("", |s| s.2.as_str());
+        if w.cable == cable && !core.is_empty() && !wires.contains(&w.id) {
+            core_of.entry(group[i]).or_insert_with(|| core.to_string());
         }
     }
     let mut sel: Vec<(usize, &mut Wire)> = prj.pages[page].wires.iter_mut().enumerate().filter(|(_, w)| wires.contains(&w.id)).collect();
     sel.sort_by(|(_, a), (_, b)| a.a.x.min(a.b.x).total_cmp(&b.a.x.min(b.b.x)).then(a.a.y.min(a.b.y).total_cmp(&b.a.y.min(b.b.y))));
-    let mut n = 0;
+    let mut given = Vec::new();
     for (i, w) in sel {
         let core = match core_of.get(&group[i]) {
             Some(core) => core.clone(),
@@ -2250,10 +2320,9 @@ pub fn assign_cores(prj: &mut Project, page: usize, wires: &BTreeSet<u64>, cable
             }
         };
         w.set_cable(cable);
-        w.core = core;
-        n += 1;
+        given.push((page, w.id, core));
     }
-    n
+    given
 }
 
 /// Connection of each wire: wires joined at an end or ending on another one share

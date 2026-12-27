@@ -807,7 +807,7 @@ fn replace_symbol_opens_the_picker_and_replaces_the_selected_symbols() {
         page.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: openecraft_core::geom::p(x, 100.0), tag: "-K1".into(), ..Default::default() });
     }
     let ids: Vec<u64> = page.symbols.iter().map(|s| s.id).collect();
-    prj.pages = vec![page];
+    prj.pages = vec![page].into();
     let (mut app, ctx) = app_with(prj);
     app.session.page = 0;
     assert!(!app.cmd_enabled(Cmd::ReplaceSymbol), "nothing selected");
@@ -847,7 +847,7 @@ fn place_in_another_representation_arms_the_place_tool_with_the_counterpart() {
 #[test]
 fn place_in_another_representation_runs_place_function_as_one_step() {
     use openecraft_core::model::{Page, PageKind, SymbolInst};
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into(), next_id: 1000, ..Default::default() };
     let mut q1 = SymbolInst { id: 100, sym: "cb3".into(), pos: openecraft_core::geom::p(100.0, 100.0), ..Default::default() };
     q1.set_tag("-Q1");
     prj.pages[0].symbols.push(q1);
@@ -869,7 +869,7 @@ fn place_in_another_representation_runs_place_function_as_one_step() {
 #[test]
 fn place_in_another_representation_places_where_the_pointer_snapped() {
     use openecraft_core::model::{Page, PageKind, SymbolInst};
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into(), next_id: 1000, ..Default::default() };
     let mut q1 = SymbolInst { id: 100, sym: "cb3".into(), pos: openecraft_core::geom::p(100.0, 100.0), ..Default::default() };
     q1.set_tag("-Q1");
     prj.pages[0].symbols.push(q1);
@@ -885,7 +885,7 @@ fn place_in_another_representation_places_where_the_pointer_snapped() {
 fn place_in_another_representation_leaves_a_function_on_a_page_another_user_holds() {
     use openecraft_core::collab::{Lock, Opened, Shared, Target};
     use openecraft_core::model::{Page, PageKind, SymbolInst};
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into(), next_id: 1000, ..Default::default() };
     let mut q1 = SymbolInst { id: 100, sym: "sl_cb".into(), pos: openecraft_core::geom::p(100.0, 100.0), ..Default::default() };
     q1.set_tag("-Q1");
     prj.pages[0].symbols.push(q1);
@@ -907,7 +907,7 @@ fn place_in_another_representation_leaves_a_function_on_a_page_another_user_hold
 #[test]
 fn place_in_another_representation_finds_its_page_among_pages_of_one_name() {
     use openecraft_core::model::{Page, PageKind, SymbolInst};
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "1", "", PageKind::Schematic), Page::new(3, "1", "", PageKind::Schematic)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "1", "", PageKind::Schematic), Page::new(3, "1", "", PageKind::Schematic)].into(), next_id: 1000, ..Default::default() };
     (prj.pages[1].location, prj.pages[2].location) = ("A1".into(), "A2".into());
     let mut q1 = SymbolInst { id: 100, sym: "cb3".into(), pos: openecraft_core::geom::p(100.0, 100.0), ..Default::default() };
     q1.set_tag("-Q1");
@@ -924,7 +924,7 @@ fn bulk_replace_symbols_opens_its_pane_without_a_selection() {
     let mut prj = Project::new_default();
     let mut page = Page::new(prj.new_id(), "1", "", PageKind::Schematic);
     page.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: openecraft_core::geom::p(60.0, 100.0), tag: "-K1".into(), ..Default::default() });
-    prj.pages = vec![page];
+    prj.pages = vec![page].into();
     let (mut app, ctx) = app_with(prj);
     assert!(app.editor.selection.is_empty());
     assert!(app.cmd_enabled(Cmd::BulkReplaceSymbols));
@@ -955,4 +955,30 @@ fn copy_symbol_to_project_copies_a_built_in_symbol_and_opens_the_copy() {
     // A project symbol is edited, not copied.
     assert!(!app.cmd_enabled(Cmd::CopySymbolToProject));
     assert!(app.cmd_enabled(Cmd::EditSymbol));
+}
+
+#[test]
+fn undo_the_rest_can_be_chosen_once_another_user_changed_a_part_of_the_last_step() {
+    use openecraft_core::engine::{ClientId, Who};
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(openecraft_core::sample::demo_project(), None);
+    let second = app.session.prj.pages[1].name.clone();
+    app.session.edit(openecraft_core::engine::Origin::Editor, "rename", |p| {
+        p.pages[0].name = "Mine 1".into();
+        p.pages[1].name = "Mine 2".into();
+    });
+    assert!(app.cmd_enabled(Cmd::Undo) && !app.cmd_enabled(Cmd::UndoRest));
+    let theirs = |p: &openecraft_core::model::Project| {
+        let mut p = p.clone();
+        p.pages.iter_mut().take(1).for_each(|p| p.name = "Theirs".into());
+        p
+    };
+    app.session.sync_others(theirs, theirs, &|_| Some((ClientId(0), Who { author: "Ann".into(), time: String::new() })));
+    app.run(&ctx, Cmd::Undo);
+    assert_eq!(app.session.prj.pages[1].name, "Mine 2", "refused");
+    assert!(app.cmd_enabled(Cmd::UndoRest));
+    app.run(&ctx, Cmd::UndoRest);
+    assert_eq!((app.session.prj.pages[0].name.as_str(), app.session.prj.pages[1].name.as_str()), ("Theirs", second.as_str()));
+    assert!(!app.cmd_enabled(Cmd::UndoRest));
 }

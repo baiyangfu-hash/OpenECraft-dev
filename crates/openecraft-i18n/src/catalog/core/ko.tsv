@@ -13,6 +13,7 @@
 2 · Relay with self-holding contact	2 · 자기 유지 접점 릴레이
 3 · Star-delta motor starter	3 · 스타-델타 기동기
 3/2 directional valve	3/2 방향 제어 밸브
+3D macros	3D 매크로
 4 · Conveyor with PLC and control cabinet	4 · PLC와 제어반이 있는 컨베이어
 4/2 directional valve	4/2 방향 밸브
 5 · Electro-pneumatic press	5 · 전기 공압 프레스
@@ -35,6 +36,7 @@ A let line is a variable, not an element	let 줄은 요소가 아니라 변수�
 A letter code has the letters A to Z only: {}	문자 코드에는 A부터 Z까지의 문자만 쓸 수 있습니다: {}
 A level, a sort and an input of a view need a format	보기의 수준, 정렬 및 입력에는 형식이 필요합니다
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	눈부심 등급 한계는 10~40 사이입니다. 0은 용도의 값을 따릅니다
+A link of the project names the collected file {}	프로젝트의 링크가 수집된 파일 {}을(를) 가리킵니다
 A list of devices outside the pages shows a tag other than the name of its device	페이지 밖의 장치 목록이 장치 이름과 다른 태그를 표시합니다
 A luminaire turns in steps of 90°	조명기구는 90° 단위로 회전합니다
 A name expected at the end of the program	프로그램 끝에 이름이 필요합니다
@@ -99,6 +101,10 @@ Alarm limit H	경보 한계 H
 Alarm limit HH	경보 한계 HH
 Alarm limit L	경보 한계 L
 Alarm limit LL	경보 한계 LL
+Align bottom	아래쪽 맞춤
+Align left	왼쪽 맞춤
+Align right	오른쪽 맞춤
+Align top	위쪽 맞춤
 All aspects (with product)	모든 측면(제품 포함)
 All devices of page {} are in the schematic already	{} 페이지의 모든 장치가 이미 회로도에 있습니다
 Ammeter	전류계
@@ -257,6 +263,8 @@ Capacitor	커패시터
 Capacitor, polarized	커패시터, 유극
 Ceiling	천장
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	셀 온도: {} °C (U 최대), {} °C (U 평균), {} °C (U 최소)
+Centre horizontally	가로 가운데 맞춤
+Centre vertically	세로 가운데 맞춤
 Centrifugal pump	원심 펌프
 Changed since mounted	장착 후 변경됨
 Changed since wired	배선 후 변경됨
@@ -270,6 +278,7 @@ Changeover switch, cam operated	전환 스위치, 캠 작동
 Changeover switch, cam profile operated	전환 스위치, 캠 프로파일 작동
 Changeover switch, manually operated	전환 스위치, 수동 작동
 Changeover switch, roller operated	전환 스위치, 롤러 작동
+Check schemes	검사 구성표
 Check valve	체크 밸브
 Checked	검사됨
 Checked by	검사자
@@ -311,6 +320,7 @@ Coil voltage type	코일 전압 유형
 Coils / Relays	코일 / 릴레이
 Coils and contacts	코일 및 접점
 Coils, valves, lamps, heaters and motors	코일, 밸브, 램프, 히터 및 모터
+Collected files	수집된 파일
 Collision	충돌
 Colour of highlighted objects	강조 표시된 개체의 색
 Colour of new objects being placed	배치 중인 새 개체의 색
@@ -509,6 +519,7 @@ Diagrams, warning notices and similar information present	도면, 경고 표지 
 Different wire numbers in one connection: {}	한 연결에 서로 다른 전선 번호: {}
 Digital input / output module	디지털 입력 / 출력 모듈
 Digital input module	디지털 입력 모듈
+Digital input/output module	디지털 입출력 모듈
 Digital output module	디지털 출력 모듈
 Dimmer (installation)	디머(옥내 배선)
 Diodes and LEDs	다이오드 및 LED
@@ -558,11 +569,9 @@ Drawing number	도면 번호
 Drill	드릴
 Drilling	드릴링
 Drilling and milling centre	드릴링 및 밀링 센터
-Drive	드라이브
 Drive type	구동 방식
 Driven by	구동 장치
 Driven machine	피구동 기계
-Drives	드라이브
 Drop-out time	복귀 시간
 Duct and rail totals (stock bars)	덕트 및 레일 합계 (바 수량)
 Duct fill levels	덕트 충전율
@@ -638,7 +647,6 @@ Energy meter 3-phase, transformer-operated	3상 전력량계, 변류기형
 Energy meter, transformer-operated	전력량계, 변류기형
 Engineered	설계 완료
 Engineering unit	공학 단위
-Entire project	전체 프로젝트
 Entire project without reports	보고서를 제외한 전체 프로젝트
 Entries in the list of recent projects	최근 프로젝트 목록의 항목 수
 Environment	환경
@@ -659,6 +667,7 @@ Every page but the report pages; the report blocks stay to generate them again	�
 Excel workbook	Excel 통합 문서
 Exhaust {} open to the atmosphere (no silencer)	배기 {}이(가) 대기에 개방됨(소음기 없음)
 Explosion protection marking	방폭 표시
+Export profiles	내보내기 프로필
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	품목 마스터 데이터와 함께 부품 목록을 내보내고, ERP 번호, 가격, 재고 및 리드 타임을 가져옵니다
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	PCB 설계를 위해 장치와 점대점 연결을 내보내고, 구성 요소의 부품 할당과 설명을 가져옵니다
 Exports the engineering BOM (locations, devices, parts); imports item IDs, revisions and lifecycle states	엔지니어링 BOM(위치, 장치, 부품)을 내보내고, 품목 ID, 개정 및 수명 주기 상태를 가져옵니다
@@ -666,7 +675,6 @@ Exports the order list per supplier (required quantity less stock, rounded to pa
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	패널 레이아웃에 있는 장치의 위치와 크기를 내보내고, MCAD 시스템에서 변경된 위치를 가져옵니다
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	개정과 함께 프로젝트 및 페이지 메타데이터를 내보내고, 문서 번호, 개정 및 상태를 가져옵니다
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	전선 가공기용으로 절단 길이, 피복 제거 및 페룰 정보와 함께 전선을 내보내고, 가공 피드백을 배선 표시로 가져옵니다
-External	외부
 External target	외부 대상
 Fabric	직물
 Fail-safe	페일 세이프
@@ -809,7 +817,6 @@ Generic digital module 8 inputs / 8 outputs	일반 디지털 모듈 입력 8점 
 Generic digital output module 16 channels	일반 디지털 출력 모듈 16채널
 Generic digital output module 8 channels	일반 디지털 출력 모듈 8채널
 Generic function	일반 기능
-Geometry	형상
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	눈부심을 평가하지 않음: 조명기구의 발광면이 1.5 m²를 넘어 평가 대상 크기보다 큽니다
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	눈부심을 평가하지 않음: 조명기구의 발광면이 0.005 m² 미만으로 평가 대상 크기보다 작습니다
 Glare is not rated: a luminaire lights the room by way of the ceiling	눈부심을 평가하지 않음: 조명기구가 천장을 거쳐 방을 비춥니다
@@ -889,6 +896,9 @@ Hydraulic pump	유압 펌프
 Hysteresis	히스테리시스
 I mpp (A)	I mpp (A)
 I sc max (A)	I sc 최대 (A)
+I/O point address	I/O 포인트 주소
+I/O point description	I/O 포인트 설명
+I/O point location	I/O 포인트 위치
 IEC 60204-1 (machinery: phases BK, DC control BU)	IEC 60204-1(기계: 선도체 BK, DC 제어 BU)
 IEC 60445 (phases BN, BK, GY)	IEC 60445(선도체 BN, BK, GY)
 IEC 61131-3 (%IX0.0 / %QX0.0)	IEC 61131-3 (%IX0.0 / %QX0.0)
@@ -900,6 +910,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	내충격성(IK)
+Import schemes	가져오기 구성표
 Imported A3 landscape, {} columns	가져온 A3 가로, {}열
 Imported A3 portrait, {} columns	가져온 A3 세로, {}열
 Imported A4 landscape, {} columns	가져온 A4 가로, {}열
@@ -974,7 +985,6 @@ Is UTF-16: save the file as UTF-8	UTF-16입니다: 파일을 UTF-8로 저장하�
 Isolating and switching devices in the right places	분리 및 개폐 장치가 올바른 위치에 있음
 Item	항목
 Item ID	품목 ID
-Items	항목
 Items from standards further down the list	목록 아래쪽 표준의 항목
 JIS (JIS C 0617)	JIS(JIS C 0617)
 Joule	줄
@@ -991,8 +1001,11 @@ Keywords	키워드
 Kitchen	주방
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	라벨링 스키마(기본값: 프로젝트에서 선택한 스키마)
+Labeling scheme {} comes from standard {}, further down the list than {}	라벨링 스키마 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
+Labeling schemes	라벨 구성표
 Lamp voltage	램프 전압
 Languages and dictionary	언어 및 사전
+Larger than 20 MB	20 MB보다 큼
 Last column of the page	페이지의 마지막 열
 Last edited by	마지막 편집자
 Last inspection	최종 점검
@@ -1059,7 +1072,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	기계(예제 식별자)
 Machine frame	기계 프레임
 Machine number	기계 번호
-Macro	매크로
 Macro {} has no variant {}	매크로 {}에 변형 {}이(가) 없습니다
 Magnetic sensor	자기 센서
 Magnetic trip current	순시 트립 전류
@@ -1256,6 +1268,7 @@ No identifying letter for the device tag.	장치 태그의 식별 문자가 없�
 No known column in the header row	머리글 행에 알려진 열이 없습니다
 No level {}	레벨 {} 없음
 No light	빛 없음
+No link of the project names the file {}	파일 {}을(를) 가리키는 프로젝트 링크가 없습니다
 No luminaire of the room shines	방의 조명기구가 빛을 내지 않습니다
 No luminaire {}	조명기구 {} 없음
 No luminaires	조명기구 없음
@@ -1301,10 +1314,13 @@ Not a wire colour code: {} (one to six letters, e.g. LBU)	전선 색상 코드�
 Not actuated	작동 안 됨
 Not an Excel workbook (.xlsx)	Excel 통합 문서(.xlsx)가 아닙니다
 Not connected	연결되지 않음
+Not found	찾을 수 없음
 Not in the single-line diagram	단선도에 없음
 Not of the form the reader takes: {}	읽기가 받아들이는 형식이 아닙니다: {}
 Not reached	도달하지 못함
+Not redone: another program or user changed {} since the undo	다시 실행되지 않음: 다른 프로그램 또는 사용자가 실행 취소 이후 {}을(를) 변경했습니다
 Not redone: {} changed {} since the undo	다시 실행되지 않음: {}이(가) 실행 취소 이후 {}을(를) 변경했습니다
+Not undone: another program or user changed {} since this step	실행 취소되지 않음: 다른 프로그램 또는 사용자가 이 단계 이후 {}을(를) 변경했습니다
 Not undone: {} changed {} since this step	실행 취소되지 않음: {}이(가) 이 단계 이후 {}을(를) 변경했습니다
 Nothing required	요구 없음
 Number of NC contacts	b접점 수
@@ -1325,6 +1341,8 @@ Number of sheets	시트 수
 Number of switch positions	스위치 위치 수
 Number of symbols	심볼 수
 Number of undo steps	실행 취소 단계 수
+Numbering schemes of the library items	라이브러리 항목의 번호 체계
+Numbering schemes of the revision index	개정 번호의 번호 매기기 구성표
 Numbers (1, 2, 3)	숫자(1, 2, 3)
 OK, Not OK or Not applicable	OK, 불합격 또는 해당 없음
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	개체는 회로도, 개요 또는 그래픽 페이지에만 복사됩니다. 페이지 {}은(는) 그중 어느 것도 아닙니다
@@ -1333,6 +1351,7 @@ Office	사무실
 Ohm	옴
 Ohmmeter	저항계
 Oil resistant	내유성
+On another computer, not looked at	다른 컴퓨터에 있음, 확인하지 않음
 One number per connection (shared by its wires)	연결당 번호 하나(전선 공통)
 One number per wire (between two connection points)	전선당 번호 하나(두 연결 지점 사이)
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	+24V / 0V 전위, 푸시 버튼, 선택 스위치, 표시등, 퓨즈가 있는 회로도 한 페이지; 부품과 자재 명세서.
@@ -1378,6 +1397,8 @@ Output signal	출력 신호
 Output voltage	출력 전압
 Outputs to	출력 대상
 Outside	외부
+Outside the folder that may be used	사용할 수 있는 폴더 밖
+Outside the project folder	프로젝트 폴더 밖
 Over the project	프로젝트 전체
 Over the structure: {}	구조별: {}
 Overcast sky	흐린 하늘
@@ -1739,11 +1760,16 @@ Remote I/O {} has no controller	원격 I/O {}에 컨트롤러가 없습니다
 Reopen the last project at start	시작할 때 마지막 프로젝트 다시 열기
 Replace needs the text to find	바꾸기에는 찾을 텍스트가 필요합니다
 Replacement part number	대체 부품 번호
+Replacement table {} comes from standard {}, further down the list than {}	대체 표 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
+Replacement tables	대체 표
+Report definition {} comes from standard {}, further down the list than {}	보고서 정의 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
+Report definitions	보고서 정의
 Report form	보고서 양식
 Report kind	보고서 종류
 Report pages	보고서 페이지
+Report scheme {} comes from standard {}, further down the list than {}	보고서 스키마 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
+Report schemes	보고서 구성표
 Report {} is not available: the plugin that provides it is not loaded	보고서 {}을(를) 사용할 수 없습니다: 이를 제공하는 플러그인이 로드되지 않았습니다
-Representation types	표현 유형
 Residual current circuit breaker 1-pole + N (RCBO)	과전류 보호 누전 차단기 1극 + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	과전류 보호 누전 차단기 2극 (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	과전류 보호 누전 차단기 3극 + N (RCBO)
@@ -1760,6 +1786,7 @@ Results	결과
 Return / exhaust line	리턴 / 배기 라인
 Revision overview (changes)	개정 개요(변경 내용)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	이 내보내기에서 변경 사항을 표시하는 리비전 스타일(이름). 비어 있음: 기본 제공 스타일(기본값: 프로젝트의 선택)
+Revision styles	개정 스타일
 Revision table: author of the last revision (2: the one before …)	개정 표: 마지막 개정의 작성자(2: 그 이전 …)
 Revision table: date of the last revision (2: the one before …)	개정 표: 마지막 개정의 날짜(2: 그 이전 …)
 Revision table: description of the last revision (2: the one before …)	개정 표: 마지막 개정의 설명(2: 그 이전 …)
@@ -1813,6 +1840,7 @@ Row {}: unknown status {}	{}행: 알 수 없는 상태 {}
 Rule check {}	규칙 검사 {}
 Rule checks	규칙 검사
 Rule set verification	규칙 세트 검증
+Rule sets	규칙 집합
 Rule {}: no macro {}	규칙 {}: 매크로 {} 없음
 Rule {}: {}	규칙 {}: {}
 Rule {}: {} has no variant {}	규칙 {0}: {1}에 변형 {2}이(가) 없습니다
@@ -1852,6 +1880,7 @@ Screen fabric, 5 % open	스크린 직물, 5 % 개방
 Second	초
 Second end only	두 번째 끝만
 Secondary voltage	2차 전압
+Segment definitions	세그먼트 정의
 Segregation: {} run together with power conductors over {} mm	분리: {0}이(가) {1} mm 구간에서 전력 도체와 함께 지나감
 Selective up to (A)	선택 차단 한계(A)
 Selectivity	선택성
@@ -1979,7 +2008,6 @@ Sound level	소음 레벨
 Source {}	전원 {}
 Source {}, first target {}, second target {}	원점 {}, 첫째 대상 {}, 둘째 대상 {}
 Source {}, targets {}, {} and {}	원점 {}, 대상 {}, {} 및 {}
-Spare	예비
 Spare part	예비 부품
 Spare terminal	예비 단자
 Speed	속도
@@ -2142,6 +2170,8 @@ The cable of {} needs at least {} cores	{}의 케이블에는 최소 {}개의 �
 The change would change what {} stands for in another element	이 변경은 다른 요소에서 {}의 의미를 바꿉니다
 The codes set class by class for this project; a project template passes them on	이 프로젝트에서 클래스별로 설정한 코드. 프로젝트 템플릿이 이를 전달합니다
 The comment does not end	주석이 끝나지 않았습니다
+The comparison scheme {} has more than one rule for the kind {}	비교 스키마 {}에 종류 {}의 규칙이 둘 이상 있습니다
+The comparison scheme {} has no usable matching key for the kind {}	비교 스키마 {}에 종류 {}에 사용할 수 있는 일치 키가 없습니다
 The configuration is not a JSON object	구성이 JSON 개체가 아닙니다
 The connection point at {} has no name.	{}의 연결 지점에 이름이 없습니다.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	첫 릴리스 이후의 컨베이어: 릴리스되어 잠긴 개정, 그 이후 표시된 변경 사항, 레드라인이 있는 검토 의견, 변경 요청, 승인 워크플로 중인 개정 B 및 비교할 기준선.
@@ -2153,14 +2183,18 @@ The demo project: PLC inputs and outputs, panel layout of the enclosure with rai
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	시트 {}개의 도면이 페이지의 도면 영역보다 큽니다: 맞춤 옵션이 도면을 축소합니다
 The embedded copy of the reference drawing is damaged	참조 도면의 포함된 사본이 손상되었습니다
 The embedded document {} is damaged	포함된 문서 {}이(가) 손상되었습니다
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	내보내기 프로필 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	관찰자의 눈은 바닥에서 300 mm 이상, 천장 아래 {} mm에 있어야 합니다
 The file is damaged or not a project of Elektroplanung	파일이 손상되었거나 Elektroplanung 프로젝트가 아닙니다
 The file is empty	파일이 비어 있습니다
 The file is named after client {}, which has no file {}	파일 이름은 클라이언트 {}을(를) 따르지만 파일 {}이(가) 없습니다
 The file is no weather file (EPW): its first line does not start with LOCATION	파일이 기상 파일(EPW)이 아닙니다: 첫 줄이 LOCATION으로 시작하지 않습니다
+The file {} is outside the folder that may be used	파일 {}은(는) 사용할 수 있는 폴더 밖에 있습니다
 The first column must be Key	첫 번째 열은 Key여야 합니다
 The first value of a variable has to be a constant	변수의 초기값은 상수여야 합니다
 The folder {} already holds the project {}: a split project needs a folder of its own	폴더 {}에 이미 프로젝트 {}이(가) 있습니다. 분할 프로젝트에는 전용 폴더가 필요합니다
+The form of the report {} comes from standard {}, further down the list than {}	보고서 {}의 양식은 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	보고서 {}의 양식은 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The format ended with an error	형식이 오류로 종료되었습니다
 The formula ends too early	수식이 너무 일찍 끝납니다
 The frame takes 0 to less than 1 of a window	프레임은 창문의 0 이상 1 미만을 차지합니다
@@ -2169,11 +2203,13 @@ The function shown by {} is in an inactive option or outside this subproject	{}�
 The function shown by {} is not in the project	{}이(가) 표시하는 기능이 프로젝트에 없습니다
 The glare from the windows at the seat with the most: DGP {}, {}	눈부심이 가장 심한 좌석의 창문 눈부심: DGP {}, {}
 The illuminance outside is above 0	바깥 조도는 0보다 큽니다
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	가져오기 스키마 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The inputs of a view need names of their own	보기의 입력에는 고유한 이름이 필요합니다
 The item is no frame in an opening of a side wall	이 항목은 측벽 개구부에 있는 프레임이 아닙니다
 The key {} is no ID of the form client.counter	키 {}은(는) client.counter 형식의 ID가 아닙니다
 The key {} is written more than once	키 {}이(가) 두 번 이상 있습니다
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	평면도에서 {}(으)로 그려진 장치의 종류: 방에서는 장치 연결 상자로 배치됩니다
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	라벨링 스키마 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The last page cannot be deleted	마지막 페이지는 삭제할 수 없습니다
 The letter code scheme needs a name	문자 코드 스키마에 이름이 필요합니다
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	다단 단자의 단: 번호가 같은 단자를 순서대로 단에 배치했습니다
@@ -2185,11 +2221,14 @@ The loop does not end within a cycle	루프가 한 사이클 안에 끝나지 �
 The luminaire can hang 0 to {} mm below the ceiling	조명기구는 천장 아래 0~{} mm에 매달 수 있습니다
 The macro box has no items left	매크로 박스에 남은 항목이 없습니다
 The maintenance factor is above 0 and at most 1	보수율은 0 초과 1 이하입니다
+The matching key {} cannot be computed for {}: {}	일치 키 {}을(를) {}에 대해 계산할 수 없습니다: {}
 The median illuminance outside is 0 or above	바깥 조도의 중앙값은 0 이상입니다
 The middle of the device would not be on the rail	기기의 중심이 레일 위에 있지 않게 됩니다
 The middle of the furniture has to lie in the floor plan of {}	가구의 중심은 {}의 평면도 안에 있어야 합니다
 The middle of the task area has to lie in the floor plan of {}	작업 영역의 중심은 {}의 평면도 안에 있어야 합니다
 The next free id is already in use	다음 사용 가능한 ID가 이미 사용 중입니다
+The numbering scheme of the kind {} comes from standard {}, further down the list than {}	종류 {}의 번호 체계는 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
+The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	종류 {}의 번호 체계는 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The operation journal cannot be written ({}): {}	작업 저널을 쓸 수 없습니다({}): {}
 The operation journal stopped: its lines are not written	작업 저널이 중지되었습니다: 해당 줄이 기록되지 않았습니다
 The option needs a name	옵션에는 이름이 필요합니다
@@ -2229,7 +2268,10 @@ The record of the key {} has the ID {}	키 {}의 레코드 ID는 {}입니다
 The record {} belongs in {}	레코드 {}은(는) {}에 있어야 합니다
 The reference drawing has no scale	참조 도면에 배율이 없습니다
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	레벨 2의 릴레이 회로를 장착 레벨이 두 개인 외함에 넣은 예: 장착 플레이트에 차단기와 단자대, 그 앞 스페이서 위의 판에 릴레이와 전용 장착 레일 및 케이블 덕트, 도어에 누름 버튼과 램프. 두 레벨 사이의 전선은 판을 돌아 3D로 배선되어 길이를 제공하고, 판에는 전용 드릴링 패턴이 있으며 스페이서는 장착 플레이트에 드릴링됩니다.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	대체 표 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	보고서 정의가 이 버전의 OpenECraft에서 알 수 없는 {}을(를) 사용합니다: 최신 버전이 필요할 수 있습니다
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	보고서 정의 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	보고서 스키마 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The report step {} gave a row with {} values for {} columns	보고서 단계 {}에서 값이 {}개인 행을 반환했지만 열은 {}개입니다
 The representation type {} is not active in this project	표현 유형 {}은(는) 이 프로젝트에서 활성화되어 있지 않습니다
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	필요 조도는 음수일 수 없으며 균제도는 0~1 사이입니다
@@ -2239,6 +2281,7 @@ The revision is not approved	개정이 승인되지 않았습니다
 The revision is not in review	개정이 검토 중이 아닙니다
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	열 배치와 펌프가 있는 방: 외함 지붕의 케이블 글랜드를 통해 전원을 받는 펌프 모터, 바닥에 놓인 펌프와 탱크, 벽의 볼 밸브와 압력계, 벽의 배관 경로를 따라 3D로 배선된 물 회로의 DN25 배관.
 The row lies on a released page	행이 릴리스된 페이지에 있습니다
+The scheme needs a name	스키마에는 이름이 필요합니다
 The separator of join stays its first argument	join의 구분 기호는 첫 번째 인수로 유지됩니다
 The slanted walls of {} rooms: they got corners at right angles	방 {}개의 경사진 벽: 직각 모서리가 되었습니다
 The subproject needs a name	하위 프로젝트에는 이름이 필요합니다
@@ -2246,6 +2289,7 @@ The symbol has no connection points.	심볼에 연결 지점이 없습니다.
 The symbol has no name.	심볼에 이름이 없습니다.
 The time of day is 0 to 24 hours	시각은 0~24시간입니다
 The time zone is -12 to 14 hours from UTC	시간대는 UTC 기준 -12~14시간입니다
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	표제란 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The view {} has no input named {}	보기 {}에 이름이 {}인 입력이 없습니다
 The wall zone and the distance of the points cannot be negative	벽 구역과 점 간격은 음수일 수 없습니다
 The weather file has {} of the 8760 hours of a year	기상 파일에는 한 해 8760시간 중 {}시간이 있습니다
@@ -2299,6 +2343,7 @@ Timer coil, on- and off-delay	타이머 코일, 온/오프 딜레이
 Timer coil, on-delay	타이머 코일, 온 딜레이
 Timer relay coil, off-delay	타이머 릴레이 코일, 오프 딜레이
 Timer relay coil, on-delay	타이머 릴레이 코일, 온 딜레이
+Title block {} comes from standard {}, further down the list than {}	표제란 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Title blocks and report forms	표제란 및 보고서 양식
 To order	주문 필요
 Tonne	톤
@@ -2377,10 +2422,8 @@ Unknown handle: {}	알 수 없는 기준점: {}
 Unknown job {}	알 수 없는 작업 {}
 Unknown kind of furniture: {}	알 수 없는 가구 종류: {}
 Unknown letter-code class: {}	알 수 없는 문자 코드 클래스: {}
-Unknown macro	알 수 없는 매크로
 Unknown mounting point: {}	알 수 없는 장착점: {}
 Unknown object: {}	알 수 없는 개체: {}
-Unknown representation type: {}	알 수 없는 표현 유형: {}
 Unknown revision	알 수 없는 개정
 Unknown settings level: {}	알 수 없는 설정 수준: {}
 Unknown symbol '{}'	알 수 없는 심볼 '{}'
@@ -2412,6 +2455,7 @@ Vertical, beside the windows	수직, 창문 옆
 Vessel	용기
 Vibration	진동
 Vibration resistance	내진동성
+View definitions	보기 정의
 View projects	프로젝트 보기
 Violations	위반
 Volt	볼트
@@ -2562,10 +2606,12 @@ no list	목록 없음
 no path through the route network	경로 네트워크를 통과하는 경로가 없음
 no way through the enclosure	외함을 통과하는 경로 없음
 no way through the installation zones	설치 구역을 지나는 경로가 없습니다
+normal	보통
 not in the panel layout	패널 레이아웃에 없음
 not in the same line-up or room	같은 열 배치 또는 방에 있지 않음
 not reached	도달하지 못함
 not routed: {}	배선 경로 지정 안 됨: {}
+on page {}	페이지 {}에서
 on the door	도어 위
 on the left	왼쪽
 on the right	오른쪽
@@ -2584,6 +2630,7 @@ rerouted (frozen route no longer possible)	경로 재지정됨(고정된 경로�
 resolved	해결됨
 return	리턴
 routed	배선 경로 지정됨
+section {}	구역 {}
 shield clamp ({} mm away)	차폐 클램프({} mm 떨어짐)
 silver	은색
 starts with	시작 문자
@@ -2597,6 +2644,7 @@ used: colour of the wire or core	사용: 전선 또는 심선 색상
 via cable ducts	케이블 덕트 경유
 violet	보라
 white	흰색
+wire {} on page {}	페이지 {1}의 전선 {0}
 working	작동
 yellow	노랑
 {} % on half of the working plane	작업면의 절반에서 {} %
@@ -2684,6 +2732,7 @@ yellow	노랑
 {} is selective to {} only up to {} A (short-circuit current {} A)	{0}은(는) {1}에 대해 {2} A까지만 선택 차단됩니다(단락 전류 {3} A)
 {} is short-circuited	{}이(가) 단락되었습니다
 {} is short-circuited through {}	{}이(가) {}을(를) 통해 단락되었습니다
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{}은(는) 프로젝트 폴더의 아카이브이며 읽기만 합니다. 프로젝트를 변경하려면 프로젝트 폴더로 가져오십시오
 {} is used already	{}은(는) 이미 사용 중입니다
 {} is used before it is defined	{}이(가) 정의되기 전에 사용됩니다
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{}의 구조가 유지됩니다: 주 기능이 서로 다른 구조 박스 또는 영역에 있습니다({})
@@ -2722,6 +2771,7 @@ yellow	노랑
 {} takes {} values	{}은(는) 값 {}개를 받습니다
 {} texts are not translated into {}	텍스트 {0}개가 {1}(으)로 번역되지 않았습니다
 {} unused device data records removed	사용하지 않는 장치 데이터 레코드 {}개를 제거했습니다
+{} was changed by another program since it was read: open it again and repeat the changes	{}은(는) 읽은 후 다른 프로그램에서 변경되었습니다. 다시 열고 변경을 반복하십시오
 {} wiring marks belong to wires that no longer exist	배선 작업 표시 {}개가 더 이상 없는 전선에 속합니다
 {} without device tag on page {}	페이지 {1}에 장치 태그 없는 {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {}을(를) 경유점 {}을(를) 지나 배선할 수 없음: 모든 것에서 두께의 절반 간격을 유지하며 반경 {} mm로 굽는 경로 없음. 경유점 없이 배선됩니다. 경유점을 이동하십시오.

@@ -2,7 +2,7 @@
 
 use crate::geom::P;
 use crate::model::page_types::DeviceScope;
-use crate::model::{natural_cmp, InterruptionMode, Project, XrefPage, XrefStructure};
+use crate::model::{natural_cmp, InterruptionMode, Project, SymbolInst, XrefPage, XrefStructure};
 use crate::properties::{by_place, device_role, DeviceRole};
 use crate::structure;
 use crate::symbols::Func;
@@ -48,7 +48,7 @@ impl Loc {
 
     /// Schematic order: page, column, top to bottom, left to right.
     pub fn order(&self, prj: &Project) -> (usize, usize, i64, i64) {
-        let col = crate::frame::of_page(prj, self.page).column_index(self.pos);
+        let col = crate::frame::page_frame(prj, self.page).column_index(self.pos);
         (self.page, col, (self.pos.y * 10.0) as i64, (self.pos.x * 10.0) as i64)
     }
 }
@@ -126,8 +126,16 @@ pub struct Index {
 
 impl Index {
     pub fn build(prj: &Project) -> Index {
-        // The model reads the cross references of a function through the index.
-        crate::properties::set_cross_reference_text(crate::references::property);
+        crate::references::install();
+        Self::collect(prj, |_| true)
+    }
+
+    /// The index with the functions of one device alone, for a single question about it.
+    pub fn of_device(prj: &Project, tag: &str) -> Index {
+        Self::collect(prj, |s| s.tag == tag)
+    }
+
+    fn collect(prj: &Project, wanted: impl Fn(&SymbolInst) -> bool) -> Index {
         let mut idx = Index::default();
         for (pi, page) in prj.pages.iter().enumerate() {
             // Of a schematic or overview page that is not analysed only the single-line
@@ -136,7 +144,7 @@ impl Index {
             if scope == DeviceScope::Nothing {
                 continue;
             }
-            for s in &page.symbols {
+            for s in page.symbols.iter().filter(|s| wanted(s)) {
                 let Some(def) = prj.symbol(&s.sym) else { continue };
                 let loc = Loc { page: pi, sym_id: s.id, pos: s.pos };
                 if s.func(&def) == Func::Interruption {
@@ -159,7 +167,8 @@ impl Index {
     pub fn interruption_targets(&self, prj: &Project, name: &str, me: u64) -> Vec<Loc> {
         let Some(locs) = self.interruptions.get(name) else { return Vec::new() };
         let mut all: Vec<Loc> = locs.clone();
-        all.sort_by_key(|l| l.order(prj));
+        // The order reads the frame of the page: once per point, not once per comparison.
+        all.sort_by_cached_key(|l| l.order(prj));
         let Some(at) = all.iter().position(|l| l.sym_id == me) else { return Vec::new() };
         match prj.xref.interruptions {
             InterruptionMode::All => all.into_iter().filter(|l| l.sym_id != me).collect(),

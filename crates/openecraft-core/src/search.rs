@@ -229,9 +229,11 @@ fn find_properties(prj: &Project, q: &Query, out: &mut Vec<Hit>) {
         if class_defs.is_empty() {
             continue;
         }
+        // What a list counts at an object is found once for all its entries.
+        let _kept = class_defs.iter().any(|d| d.is_list()).then(|| properties::keep_device_symbols(prj));
         for obj in path::objects(prj, class) {
             for d in &class_defs {
-                for key in d.value_keys() {
+                for key in properties::keys_at(prj, &obj, d) {
                     let text = properties::display(prj, &obj, &key);
                     let hit = match &compare {
                         Some(c) => Path::parse(&key).and_then(|p| path::resolve_with_unit(prj, &obj, &p)).and_then(|(v, u)| c.matches(&v, u)).unwrap_or(false),
@@ -356,7 +358,10 @@ pub fn replace(prj: &mut Project, q: &Query, with: &str) -> usize {
             n += 1;
         }
     };
-    for pg in prj.pages.iter_mut().filter(|pg| !pg.locked) {
+    prj.pages.update(|pg| {
+        if pg.locked {
+            return;
+        }
         if q.wants(Kind::Page) {
             swap(&mut pg.description);
         }
@@ -366,9 +371,9 @@ pub fn replace(prj: &mut Project, q: &Query, with: &str) -> usize {
         if q.wants(Kind::Text) {
             pg.texts.iter_mut().for_each(|t| swap(&mut t.text));
         }
-    }
+    });
     if q.wants(Kind::Description) {
-        prj.devices.values_mut().for_each(|d| swap(&mut d.description));
+        prj.devices.update(|_, d| swap(&mut d.description));
         prj.cables.iter_mut().for_each(|c| swap(&mut c.description));
     }
     n

@@ -64,7 +64,7 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
     // The identifiers and patterns of the pages, boxes, report blocks, pre-planning and work
     // areas: the list of `Project::visit_levels`.
     prj.visit_levels(&mut |held, aspect, s| f(if held == Held::Level { Kind::Level(aspect) } else { Kind::Pattern(aspect) }, s));
-    prj.pages.iter_mut().for_each(|pg| page(pg, f));
+    prj.pages.update(|pg| page(pg, f));
     prj.each_switched_off_mut(&mut |item| match item {
         Item::Page(pg) => page(pg, f),
         Item::Symbol(s) => symbol(s, f),
@@ -102,8 +102,9 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
     rekey_rows(&mut prj.plugs, Kind::Device, f);
     rekey_rows(&mut prj.plc_cards, Kind::Device, f);
     rekey_names(&mut prj.names, f);
-    for d in prj.devices.values_mut() {
-        for key in ["device.material_owner", "device.driven_by"] {
+    let named = ["device.material_owner", "device.driven_by"];
+    for d in prj.devices.values_mut().filter(|d| named.iter().chain(&[FURTHER_DESIGNATIONS]).any(|k| d.values.contains_key(*k))) {
+        for key in named {
             if let Some(v) = d.values.get_mut(key) {
                 f(Kind::Device, v);
             }
@@ -136,12 +137,9 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
         f(Kind::Route, r.key.parts_mut().0);
     }
     for r in &mut prj.layout.controls {
-        f(Kind::Route, r.key.parts_mut().0);
-        if let Some(t) = &mut r.follow {
-            f(Kind::Route, t.parts_mut().0);
-        }
+        r.keys_mut().for_each(|k| f(Kind::Route, k.parts_mut().0));
     }
-    for key in prj.layout.route_rules.iter_mut().filter_map(|r| r.wire_mut()) {
+    for key in prj.layout.route_rules.iter_mut().flat_map(|r| r.keys_mut()) {
         f(Kind::Route, key.parts_mut().0);
     }
     rekey(&mut prj.layout.laying, Kind::Route, f, |_, _| {});
@@ -311,7 +309,7 @@ fn rekey_names(table: &mut crate::model::name_table::NameTable, f: &mut dyn FnMu
 }
 
 /// [`rekey`] for the rows of a table by device: a moved row keeps its id.
-fn rekey_rows<V>(table: &mut crate::model::ByDevice<V>, kind: Kind, f: &mut dyn FnMut(Kind, &mut String)) {
+fn rekey_rows<V: Clone>(table: &mut crate::model::ByDevice<V>, kind: Kind, f: &mut dyn FnMut(Kind, &mut String)) {
     let mut renamed = Vec::new();
     let mut to = String::new();
     for key in table.keys() {

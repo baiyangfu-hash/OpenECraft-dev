@@ -135,6 +135,15 @@ pub fn full_tag(prj: &Project, seg: u64, d: &PlannedDevice) -> String {
     Dt { function, location, ..Default::default() }.complete(&d.tag)
 }
 
+/// The first free tag `-<letter>1`, `-<letter>2`, … for a new planned device of segment `seg`: its complete tag is that of
+/// no planned device and of nothing in the project, so that a mark of it ([`Project::numbering`]) names this one only.
+pub fn free_tag(prj: &Project, seg: u64, letter: &str) -> String {
+    let complete = |s: u64, tag: &str| full_tag(prj, s, &PlannedDevice { tag: tag.into(), ..Default::default() });
+    let planned = prj.preplanning.segments.iter().flat_map(|s| s.devices.iter().map(|d| full_tag(prj, s.id, d)));
+    let used: HashSet<String> = prj.tags_in_use().map(String::from).chain(planned).collect();
+    (1..).map(|n| format!("-{letter}{n}")).find(|t| !used.contains(&complete(seg, t))).unwrap_or_default()
+}
+
 /// Planned power of a segment with everything below it, kW.
 pub fn power(prj: &Project, id: u64) -> f32 {
     subtree(prj, id).into_iter().filter_map(|s| segment(prj, s)).flat_map(|s| s.devices.iter()).map(|d| d.power).sum()
@@ -227,7 +236,7 @@ pub fn apply_template(prj: &mut Project, seg: u64, template: &str) -> Result<usi
 }
 
 /// A copy of a planned device for a template: no id, no container, no `refines` link.
-fn unlinked(d: PlannedDevice) -> PlannedDevice {
+pub fn unlinked(d: PlannedDevice) -> PlannedDevice {
     PlannedDevice { id: 0, refined: 0, parent: 0, transfer: 0, macro_key: String::new(), hash: Default::default(), ..d }
 }
 
@@ -282,7 +291,7 @@ pub fn generate(prj: &mut Project, seg: u64, lib: &MacroLibrary) -> (Vec<String>
         .map(|(k, v)| (k.to_string(), v))
         .collect();
         crate::macros::import_properties(prj, &m, false);
-        let at = crate::macros::insert_page(prj, prj.pages.len().saturating_sub(1), &m, &values);
+        let at = crate::macros::append_page(prj, &m, &values);
         let (function, location) = structure(prj, s);
         let pg = &mut prj.pages[at];
         if !function.is_empty() {

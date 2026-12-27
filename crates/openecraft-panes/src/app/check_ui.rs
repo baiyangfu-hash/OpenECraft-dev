@@ -1,19 +1,26 @@
 //! The Messages pane (the messages of the project check as a sortable table with
 //! filters, accepting, levels) and the check settings (checks switched off, changed
 //! levels, accepted messages), the check scheme in use and the messages grouped by the category
-//! the scheme gives their check. The messages come from the shipped view `messages` (roadmap 2.41
-//! PR 8, [`MessagesView`]).
+//! the scheme gives their check. The messages come from the view chosen ([`PaneViews`], roadmap
+//! 2.41 PR 8, [`MessagesView`]).
 
-use openecraft_i18n::tr;
-use super::{edit_copy, plugins_ui};
+use openecraft_i18n::{tr, tr_fmt};
+use super::pane_views::{self, PaneViews};
+use super::{counted, edit_copy, plugins_ui};
 use crate::session::Session;
+use openecraft_api::params::text;
 use openecraft_api::Plugins;
+use openecraft_core::checks;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
+use openecraft_core::forms::{LevelKey, ReportRoot, ViewDef};
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::model::checks::{CheckSettings, Level};
 use openecraft_core::model::natural_cmp;
-use openecraft_view::{IssueRow, TreeNode, ViewParams};
+use openecraft_view::{IssueRow, ViewParams};
+use openecraft_ui::icons::{self, Icon};
+use egui::RichText;
 use serde_json::json;
+use std::collections::BTreeSet;
 
 pub struct CheckUi {
     pub show_settings: bool,
@@ -39,8 +46,8 @@ impl Default for CheckUi {
 impl CheckUi {
     /// Brings the messages up to date with the filter typed, if the pane was drawn since the last
     /// call; before the panes are drawn, while the index is in the session.
-    pub fn update(&mut self, session: &mut Session, plugins: &Plugins) {
-        self.view.update(session, plugins, &self.filter);
+    pub fn update(&mut self, session: &mut Session, plugins: &Plugins, views: &PaneViews) {
+        self.view.update(session, plugins, views, &self.filter);
     }
 
     /// Whether the messages were asked for with the project and the filter of the moment: if not,
@@ -69,10 +76,7 @@ impl CheckUi {
     }
 }
 
-/// The shipped view the Messages pane lists.
-pub const VIEW: &str = "messages";
-
-/// The messages of the shipped view `messages`, grouped by the category of their check and found
+/// The messages of the view chosen, grouped as it says (the shipped one: by the category of their check) and found
 /// by the text typed. The session makes its rows once per check run, change of the project or
 /// language ([`Session::view`]); the switches of the pane and the column sorted by are applied when
 /// it is drawn ([`CheckUi::shown`]).
@@ -82,13 +86,15 @@ pub struct MessagesView {
     shown: bool,
     /// The generation of the project and the filter of the last update; none while hidden.
     asked: Option<(u64, String)>,
-    /// The categories (empty: none) with their messages, in the order of the view.
+    /// The view last asked for.
+    pub def: ViewDef,
+    /// The categories (empty: none) or other groups with their messages, in the order of the view.
     groups: Vec<(String, Vec<IssueRow>)>,
     pub error: Option<String>,
 }
 
 impl MessagesView {
-    fn update(&mut self, session: &mut Session, plugins: &Plugins, filter: &str) {
+    fn update(&mut self, session: &mut Session, plugins: &Plugins, views: &PaneViews, filter: &str) {
         if !std::mem::take(&mut self.shown) {
             self.asked = None;
             return;
@@ -96,19 +102,17 @@ impl MessagesView {
         // Asked in every frame drawn: the session makes the rows again only when the messages, the
         // project or the language changed, a check run of a part changes no generation.
         self.asked = Some((session.prj.generation(), filter.to_string()));
-        let params = ViewParams { inputs: [("text".to_string(), filter.to_string())].into(), ..Default::default() };
-        match session.view(plugins, VIEW, &params) {
+        self.def = views.shown(plugins, &session.prj, ReportRoot::Issue);
+        let params = ViewParams { inputs: pane_views::inputs(&self.def, filter), ..Default::default() };
+        match session.view(plugins, &self.def.name, &params) {
             Ok((tree, rows)) => {
-                let messages = |node: &TreeNode| {
-                    let mut at = Vec::new();
-                    rows_of(node, &mut at);
-                    at.into_iter().filter_map(|i| rows.rows[i].issue().cloned()).collect::<Vec<_>>()
-                };
-                let mut groups = vec![(String::new(), tree.rows.iter().filter_map(|&i| rows.rows[i].issue().cloned()).collect::<Vec<_>>())];
-                groups.extend(tree.children.iter().map(|c| (c.id().to_string(), messages(c))));
-                groups.retain(|g| !g.1.is_empty());
-                self.groups = groups;
-                self.error = None;
+                let messages = |at: Vec<usize>| at.into_iter().filter_map(|i| rows.rows[i].issue().cloned()).collect();
+                self.groups = pane_views::groups(&self.def, &tree, &[]).into_iter().map(|(heading, at)| (heading, messages(at))).collect();
+                // The pane names the messages without a category itself.
+                if matches!(self.def.levels.as_slice(), [l] if l.by == LevelKey::Format("issue.category".into())) {
+                    self.groups.iter_mut().filter(|g| g.0 == tr("(none)")).for_each(|g| g.0.clear());
+                }
+                self.error = rows.error.clone();
             }
             Err(e) => {
                 self.groups.clear();
@@ -116,12 +120,6 @@ impl MessagesView {
             }
         }
     }
-}
-
-/// The rows of `node` and the groups below it, in their order.
-fn rows_of(node: &TreeNode, out: &mut Vec<usize>) {
-    out.extend(&node.rows);
-    node.children.iter().for_each(|c| rows_of(c, out));
 }
 
 /// Sorts the messages of a group by the column `sort.0` of the pane (0: severity, 1 or 5: check,
@@ -270,3 +268,270 @@ pub fn check_step(session: &mut Session, plugins: &Plugins, step: Step) -> Resul
         }),
     }
 }
+
+/// What the Messages pane asks of the window.
+#[derive(Default)]
+pub struct CheckOut {
+    pub errors: Vec<String>,
+    /// The page and the item of a message.
+    pub jump: Option<(usize, u64)>,
+    /// The layout view comes to the front.
+    pub show_layout: bool,
+    /// The messages to save as a file.
+    pub csv: Option<String>,
+    /// The message the AI assistant explains.
+    pub ask: Option<Issue>,
+}
+
+/// The Messages pane: the messages of the project check as a table with filters;
+/// a click on a column sorts, a click on a row shows the object, right click for more.
+///
+/// `selected`: the items selected on the page, `user`: who accepts a message.
+#[allow(clippy::too_many_lines)]
+pub fn check_pane(session: &mut Session, plugins: &Plugins, st: &mut CheckUi, selected: &BTreeSet<u64>, user: &str, ui: &mut egui::Ui) -> CheckOut {
+    let mut out = CheckOut::default();
+    let issues = session.analysis.issues.clone();
+    let open = |s| issues.iter().filter(|i| i.severity == s && !i.accepted).count();
+    let accepted = issues.iter().filter(|i| i.accepted).count();
+    let mut export = false;
+    let mut settings = false;
+    if session.issues_outdated() {
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new(tr("Results of an earlier state: the project changed since it was last checked")).weak());
+                if ui.button(tr("Check again")).on_hover_text(tr("Check the project as it is now")).clicked() {
+                    session.plugins_changed();
+                }
+            });
+        });
+        ui.add_space(4.0);
+    }
+    // A run of a part of the project (roadmap F15.3): after the checks were cancelled or while they run, the
+    // messages of the part are found in the project as it is now, the others stay as they were.
+    let mut scoped = None;
+    let (ne, nw, ni) = (open(Severity::Error), open(Severity::Warning), open(Severity::Info));
+    let page_idx = session.page;
+    let can_scoped = session.can_check_scoped();
+    let outdated = session.issues_outdated();
+    let (scheme_names, in_use) = schemes(&session.prj.check_settings);
+    let commands = commands_on(plugins);
+    let mut use_scheme = None;
+    openecraft_ui::ui_kit::toolbar(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            use crate::style::Level as StyleLevel;
+            let e_text = counted(ne, tr("1 error"), tr_fmt!("{} errors", ne));
+            if openecraft_ui::ui_kit::severity_chip(ui, StyleLevel::Error, &e_text, st.errors).on_hover_text(tr("Errors")).clicked() {
+                st.errors = !st.errors;
+            }
+            let w_text = counted(nw, tr("1 warning"), tr_fmt!("{} warnings", nw));
+            if openecraft_ui::ui_kit::severity_chip(ui, StyleLevel::Warning, &w_text, st.warnings).on_hover_text(tr("Warnings")).clicked() {
+                st.warnings = !st.warnings;
+            }
+            let n_text = counted(ni, tr("1 note"), tr_fmt!("{} notes", ni));
+            if openecraft_ui::ui_kit::severity_chip(ui, StyleLevel::Info, &n_text, st.notes).on_hover_text(tr("Notes")).clicked() {
+                st.notes = !st.notes;
+            }
+            ui.toggle_value(&mut st.accepted, tr_fmt!("Accepted ({})", accepted)).on_hover_text(tr("Show the messages accepted as checked"));
+            ui.toggle_value(&mut st.current_page, tr("This page")).on_hover_text(tr("Only messages of the current page"));
+            ui.add_enabled(pane_views::takes_filter(&st.view.def), egui::TextEdit::singleline(&mut st.filter).hint_text(tr("Filter")).desired_width(140.0));
+            let why = tr("Only while the messages are of an earlier state and the project as it is now is analysed");
+            ui.menu_button(tr("Check part of the project"), |ui| {
+                let run = |scope| openecraft_api::CheckRun { scope, ..Default::default() };
+                if ui.add_enabled(can_scoped, egui::Button::new(tr("Check this page"))).on_disabled_hover_text(why).clicked() {
+                    scoped = Some(run(openecraft_api::RunScope::Pages(vec![page_idx])));
+                }
+                let picked = ui.add_enabled(can_scoped && !selected.is_empty(), egui::Button::new(tr("Check the selection")));
+                let picked = if can_scoped { picked.on_disabled_hover_text(tr("Select objects on the page first")) } else { picked.on_disabled_hover_text(why) };
+                if picked.clicked() {
+                    scoped = Some(run(openecraft_api::RunScope::Items(selected.iter().map(|id| (page_idx, *id)).collect())));
+                }
+                let accepted_btn = ui.add_enabled(can_scoped, egui::Button::new(tr("Check only the accepted messages")));
+                if accepted_btn.on_hover_text(tr("Accepted messages that are no longer found disappear; the other messages stay as they are")).on_disabled_hover_text(why).clicked() {
+                    scoped = Some(openecraft_api::CheckRun { completed_only: true, ..Default::default() });
+                }
+                if ui.button(tr("Check the entire project")).clicked() {
+                    scoped = Some(run(openecraft_api::RunScope::Project));
+                }
+            });
+            ui.add_enabled_ui(commands, |ui| {
+                let shown = if in_use.is_empty() { tr("No check scheme").to_string() } else { in_use.clone() };
+                egui::ComboBox::from_id_salt("check_scheme").selected_text(shown).show_ui(ui, |ui| {
+                    if ui.selectable_label(in_use.is_empty(), tr("No check scheme")).clicked() && !in_use.is_empty() {
+                        use_scheme = Some(String::new());
+                    }
+                    for name in &scheme_names {
+                        if ui.selectable_label(*name == in_use, name.as_str()).clicked() && *name != in_use {
+                            use_scheme = Some(name.clone());
+                        }
+                    }
+                });
+            })
+            .response
+            .on_hover_text(tr("The check scheme the project uses: which checks run, the level and the category of their messages"))
+            .on_disabled_hover_text(plugin_off());
+            settings = icons::button(ui, Icon::Settings, tr("Check settings: checks, message levels, accepted messages")).clicked();
+            export = ui.add_enabled_ui(!outdated, |ui| icons::button(ui, Icon::Download, tr("Export the messages as CSV"))).inner.on_disabled_hover_text(tr("The messages are those of an earlier state: check the project again before exporting them")).clicked();
+        });
+    });
+    match scoped {
+        // The whole project is checked beside the window, like "Check again".
+        Some(run) if run.scope == openecraft_api::RunScope::Project && !run.completed_only => session.plugins_changed(),
+        Some(run) => {
+            session.check_scoped(plugins, &run);
+        }
+        None => {}
+    }
+    if settings {
+        st.show_settings = true;
+    }
+    if let Some(name) = use_scheme {
+        out.errors.extend(check_step(session, plugins, Step::UseScheme(name)).err());
+    }
+    if export {
+        out.csv = Some(checks::issues_csv(&session.prj, &issues));
+    }
+    let mut reason = std::mem::take(&mut st.reason);
+    let page = session.page;
+    let sort = st.sort;
+    if !st.is_current(session) {
+        // The messages follow in the next frame (`CheckUi::update`).
+        ui.ctx().request_repaint();
+    }
+    if let Some(e) = &st.view.error {
+        ui.label(e.as_str());
+    }
+    let groups = st.shown(page);
+    let prj = &session.prj;
+    let on = commands_on(plugins);
+    let explanations: std::collections::HashMap<&str, &str> = plugins.checks().filter_map(|c| Some((c.name.as_str(), text(c.explanation.as_ref()?)))).collect();
+    let fixes: std::collections::HashSet<&str> = issues.iter().filter_map(|i| i.fix.as_ref()).map(|f| f.command.as_str()).filter(|c| plugins.command(c).is_some()).collect();
+    let headings = groups.len() > 1 || groups.first().is_some_and(|g| !g.0.is_empty());
+    let mut action = None;
+    let mut sort_by = None;
+    egui::ScrollArea::both().id_salt("messages").auto_shrink([false, false]).show(ui, |ui| {
+        egui::Grid::new("messages_table").striped(true).num_columns(5).spacing([12.0, 3.0]).show(ui, |ui| {
+            for (c, title) in [(0, ""), (1, tr("Check")), (2, tr("Message")), (3, tr("Page")), (4, tr("Object"))] {
+                let arrow = if sort.0 == c { if sort.1 { " ⏶" } else { " ⏷" } } else { "" };
+                if ui.add(egui::Button::new(RichText::new(format!("{title}{arrow}")).strong()).frame(false)).clicked() {
+                    sort_by = Some(c);
+                }
+            }
+            ui.end_row();
+            for (category, rows) in &groups {
+                if headings {
+                    ui.label(String::new());
+                    let title = if category.is_empty() { tr("No category").to_string() } else { category.to_string() };
+                    ui.label(RichText::new(tr_fmt!("{} ({})", title, rows.len())).strong());
+                    ui.end_row();
+                }
+                for m in rows {
+                    let (issue, pg, obj, check) = (&m.issue, &m.page, &m.object, &m.check);
+                    let (icon, color) = match issue.severity {
+                        Severity::Error => (Icon::Error, crate::style::error()),
+                        Severity::Warning => (Icon::Warning, crate::style::warning()),
+                        Severity::Info => (Icon::Info, ui.visuals().weak_text_color()),
+                    };
+                    let (rect, _) = ui.allocate_exact_size(egui::vec2(16.0, 16.0), egui::Sense::hover());
+                    icons::paint(ui.painter(), rect, if issue.accepted { Icon::Check } else { icon }, color);
+                    ui.label(check.as_str()).on_hover_text(tr_fmt!("Code: {}", issue.code()));
+                    let msg = if issue.accepted { RichText::new(issue.message()).weak() } else { RichText::new(issue.message()) };
+                    let r = ui.add(egui::Label::new(msg).sense(egui::Sense::click()));
+                    ui.label(pg);
+                    ui.monospace(obj);
+                    ui.end_row();
+                    // The full text too: the column may be narrower than the message.
+                    let layout = issue.target.is_none() && issue.check == "panel_layout";
+                    let how = if issue.target.is_some() || layout { tr("Click to show, right click for more") } else { tr("Right click for more") };
+                    let accepted = acceptance_text(&prj.check_settings, issue).map(|t| format!("\n\n{t}")).unwrap_or_default();
+                    let explained = explanations.get(issue.check.as_str()).map(|t| format!("\n\n{t}")).unwrap_or_default();
+                    let r = r.on_hover_text(format!("{}{explained}{accepted}\n\n{}", issue.message(), how));
+                    if r.clicked() {
+                        if let Some((pg, id)) = issue.target {
+                            action = Some(Action::Jump(pg, id));
+                        } else if layout {
+                            action = Some(Action::ShowLayout);
+                        }
+                    }
+                    r.context_menu(|ui| {
+                        if issue.target.is_some() && ui.button(tr("Show")).clicked() {
+                            if let Some((pg, id)) = issue.target {
+                                action = Some(Action::Jump(pg, id));
+                            }
+                            ui.close();
+                        }
+                        if let Some(fix) = issue.fix.as_ref().filter(|_| !issue.accepted) {
+                            let known = fixes.contains(fix.command.as_str());
+                            let fix_btn = ui.add_enabled(known, egui::Button::new(fix.title())).on_hover_text(tr("Quick fix: one undo step")).on_disabled_hover_text(tr("The plugin of the quick fix is switched off"));
+                            if fix_btn.clicked() {
+                                action = Some(Action::Edit(Step::Fix(fix.command.clone(), fix.args.clone())));
+                                ui.close();
+                            }
+                        }
+                        let label = if issue.accepted { tr("Take the acceptance back") } else { tr("Accept as checked") };
+                        if ui.add_enabled(on, egui::Button::new(label)).on_disabled_hover_text(plugin_off()).clicked() {
+                            action = Some(Action::Accept((*issue).clone(), !issue.accepted, String::new()));
+                            ui.close();
+                        }
+                        if !issue.accepted {
+                            ui.add_enabled_ui(on, |ui| ui.menu_button(tr("Accept with a reason"), |ui| {
+                                ui.add(egui::TextEdit::singleline(&mut reason).hint_text(tr("Why the message is accepted")).desired_width(240.0));
+                                if ui.add_enabled(!reason.trim().is_empty(), egui::Button::new(tr("Accept as checked"))).clicked() {
+                                    action = Some(Action::Accept((*issue).clone(), true, reason.trim().to_string()));
+                                    ui.close();
+                                }
+                            }))
+                            .response
+                            .on_disabled_hover_text(plugin_off());
+                        }
+                        ui.add_enabled_ui(on, |ui| ui.menu_button(tr("Level of this kind of message"), |ui| {
+                            for l in [Level::Error, Level::Warning, Level::Info, Level::Off] {
+                                if ui.button(level_title(l)).clicked() {
+                                    action = Some(Action::Edit(Step::Level(issue.code(), Some(l))));
+                                    ui.close();
+                                }
+                            }
+                            if ui.button(tr("As defined by the check")).clicked() {
+                                action = Some(Action::Edit(Step::Level(issue.code(), None)));
+                                ui.close();
+                            }
+                        }))
+                        .response
+                        .on_disabled_hover_text(plugin_off());
+                        if !issue.check.is_empty() && ui.add_enabled(on, egui::Button::new(tr_fmt!("Switch off the check \"{}\"", check))).on_disabled_hover_text(plugin_off()).clicked() {
+                            action = Some(Action::Edit(Step::Check(issue.check.clone(), false)));
+                            ui.close();
+                        }
+                        ui.separator();
+                        if icons::text_button(ui, Icon::Assistant, tr("Ask the AI assistant")).clicked() {
+                            action = Some(Action::Ask((*issue).clone()));
+                            ui.close();
+                        }
+                    });
+                }
+            }
+        });
+        if groups.is_empty() {
+            ui.label(tr("✔ No problems found."));
+        }
+    });
+    st.reason = std::mem::take(&mut reason);
+    if let Some(c) = sort_by {
+        st.sort = if st.sort.0 == c { (c, !st.sort.1) } else { (c, false) };
+    }
+    match action {
+        Some(Action::Jump(pg, id)) => out.jump = Some((pg, id)),
+        Some(Action::ShowLayout) => out.show_layout = true,
+        Some(Action::Edit(step)) => out.errors.extend(check_step(session, plugins, step).err()),
+        Some(Action::Accept(issue, on, note)) => {
+            let step = Step::Accept { issue, on, note, user: user.to_string(), date: openecraft_ui::io::today() };
+            out.errors.extend(check_step(session, plugins, step).err());
+            st.reason.clear();
+        }
+        Some(Action::Ask(issue)) => out.ask = Some(issue),
+        None => {}
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests;

@@ -60,7 +60,7 @@ adoptent (les proportions ESKD des dessins GOST ne sont pas reproduites). Le jeu
 (CH) dessine la borne, les bornes PE et N et la borne à quatre points de raccordement
 avec un contour carré au lieu du cercle ; elles gardent la lettre `X` et se comportent
 comme les bornes IEC dans les borniers, la numérotation et les rapports. Les symboles
-personnels se dessinent dans l'éditeur de symboles (lignes, rectangles, cercles, textes,
+personnels se dessinent dans l'éditeur de symboles (lignes, polylignes, polygones, arcs, demi-cercles, rectangles, cercles, textes,
 champs de repère / d'étiquette, points de connexion sur la grille de 4 mm, fonction telle
 que fonction principale, contact, borne, point API), ou se copient à partir d'un symbole
 intégré ; ils sont enregistrés dans le projet et échangés sous forme de fichiers de
@@ -115,31 +115,42 @@ la simulation les traitent comme avant. Pour tous les placements à la fois, l'�
 que les pages utilisent : **Copier dans le projet et modifier les N placements** les dessine tous avec une seule copie, en une
 seule étape d'annulation (`copy_symbol_for_all`) ; les placements sur des pages libérées et sur des pages qu'un autre
 utilisateur détient restent inchangés.
-**Depuis une image…** fait un symbole d'une image (PNG, JPEG) ou d'un dessin SVG, nommé
-d'après le fichier : une image devient une image de 40 mm de large selon ses proportions,
-un dessin SVG ses lignes, formes et textes ; le coin supérieur gauche est le point
+**Depuis un dessin ou une image…** importe un dessin (DXF, DWG, SVG) ou une image (PNG, JPEG) : un dialogue
+demande sa taille (échelle, largeur ou hauteur ; les proportions restent) et s'il devient un nouveau symbole, nommé
+d'après le fichier, ou s'ajoute au symbole ouvert. Une image devient une image, de 40 mm de large sauf autre choix,
+un dessin ses lignes, formes et textes ; le coin supérieur gauche est le point
 d'insertion, et les points de connexion se placent ensuite dessus. La commande
-`create_symbol_from_image` fait de même avec une taille propre et des points de connexion
+`create_symbol_from_image` fait de même (sauf pour DWG) avec une taille propre et des points de connexion
 nommés (`pins` sous la forme `VIN:0,8;GND:40,8`, en mm depuis le coin supérieur gauche, y
 vers le bas, sur la grille de 4 mm, chacun avec un nom et un point qui lui sont propres) ;
 sa réponse indique ce qui manque encore au symbole. Les formes remplies d'un dessin ne
 restent remplies que si elles sont noires ou presque ; les plus claires deviennent des
 contours. Un fichier d'image peut peser jusqu'à 4 Mio.
-**DXF :** *Exporter… › Le symbole sélectionné en dessin DXF* écrit le symbole entier :
-lignes, contours, cercles et textes comme tels, tout le reste (remplissages, couleurs,
-conditions, champs, images) en blocs qui le contiennent, les points de connexion en blocs
-`OEC_PIN` avec des champs et les pontages en lignes du calque `OEC_BRIDGE`. *Importer…*
+**DXF :** *Exporter… › Le symbole sélectionné en dessin DXF* écrit le symbole entier
+pour d'autres programmes de CAO : lignes, contours, cercles, remplissages et textes avec leurs
+couleurs et épaisseurs de trait, un texte dynamique et chaque ligne d'un bloc d'attributs en texte
+tel que `<LABEL>`, les points de connexion en blocs `OEC_PIN` avec des champs et les pontages en
+lignes du calque `OEC_BRIDGE` ; ce qu'aucun objet d'un dessin ne contient, comme les conditions,
+est gardé dans des champs masqués. Pour un symbole avec des images PNG ou JPEG, une boîte de
+dialogue demande si elles sont écrites en fichiers à côté du dessin ou si le dessin est un seul
+fichier avec des emplacements réservés. *Importer…*
 relit un tel dessin, même modifié dans un programme de CAO, et le dessin de tout autre
 programme comme graphique d'un nouveau symbole ; si le symbole ouvert contient des objets,
 l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 5 Mo et
 50 000 objets.
 Un élément sélectionné montre des **poignées** comme les formes d'une page : les coins et
 milieux des bords des rectangles, les coins des images (le rapport d'aspect est
-conservé), les extrémités et sommets des lignes et polylignes, quatre points d'un cercle
+conservé), les extrémités et sommets des lignes et polylignes, les extrémités et le milieu d'un arc, quatre points d'un cercle
 pour son rayon. Sa **poignée de rotation** ronde le fait pivoter par pas de 15° (1° avec
 Alt enfoncé) : les graphiques et images autour de leur milieu, les textes, champs et
 blocs d'attributs autour de leur position. La largeur et la hauteur des rectangles et
 des images et la longueur des lignes se saisissent dans ses propriétés.
+Un rectangle, un polygone ou un cercle a un **contour** et un **fond**, chacun avec sa couleur ; le
+contour a une épaisseur de trait, peut être en tirets et, sur une forme remplie, être omis. Tant qu'un
+outil de dessin est choisi, les propriétés sont celles de ce qu'il dessine ensuite ; avec plusieurs
+éléments sélectionnés, elles montrent ce que tous possèdent, et une modification s'applique à tous.
+Le menu contextuel de la sélection change sa place dans l'ordre de dessin (**Ordre**) et l'aligne
+(**Aligner**, **Répartir**) ; tant que rien n'est sélectionné, le volet montre les propriétés du symbole lui-même.
 Une **image de l'article** (outil *Image de l'article*, deux coins de sa zone) réserve la
 place de la photo produit d'un article du matériel, comme un champ celle d'un texte :
 l'image de son article principal, de l'article à une position de sa liste d'articles ou
@@ -200,6 +211,15 @@ pour une propriété et des boutons pour la déplacer ou la supprimer ; **Ajoute
 ajoute une propriété comme nouvelle partie, et **Ajouter** propose textes, fonctions,
 conditions, un **Texte de séparation** (dans un join) et variables. Les erreurs et les étapes
 estimées s'affichent à chaque modification ; un enregistrement est une seule étape d'annulation.
+
+Le symbole d'une carte d'API ou sa vue d'ensemble peut montrer les points d'E/S de l'appareil : **Adresse du point
+d'E/S [n]**, **Description du point d'E/S [n]** et **Emplacement du point d'E/S [n]** sont l'adresse, le texte de
+fonction et le renvoi du n-ième point, triés par adresse. Ils suivent les points, où les valeurs se modifient ; un
+numéro pour lequel la carte n'a pas de point ne montre rien. Un symbole qui porte toutes les voies d'une carte montre
+à la place l'adresse et le commentaire de sa n-ième voie, sans emplacement. L'emplacement est un lien vers le point :
+Ctrl + clic dans l'éditeur, un clic dans le PDF. **Ajouter les textes d'un point d'E/S** (menu contextuel de l'éditeur
+de symboles) place les trois textes du point suivant. Quand ils sont sélectionnés, **Répéter** sous **Points d'E/S**
+copie la sélection, cadres et lignes compris, pour le nombre de points et à la distance indiqués.
 
 ## Contribuer un symbole
 

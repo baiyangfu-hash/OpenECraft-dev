@@ -459,7 +459,7 @@ impl PropRef {
             return self.set_page(pg, v);
         }
         let names = &p.names;
-        let s = p.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id).ok_or(EngineError::Missing(id))?;
+        let s = p.pages.iter_mut().filter(|pg| pg.symbols.iter().any(|s| s.id == id)).flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id).ok_or(EngineError::Missing(id))?;
         match (self, v) {
             (PropRef::SymbolTag, Value::Text(t)) => {
                 s.set_tag(t.clone());
@@ -576,6 +576,16 @@ impl TypedOp {
         }
     }
 
+    /// Whether the op puts a value as it is, to bind it to what has its tag now (`op::rebinds`).
+    pub(crate) fn only_binds(&self) -> bool {
+        match self {
+            TypedOp::SetProp { before, after, .. } => before == after,
+            TypedOp::Update { before, after, .. } => before == after,
+            TypedOp::SetField { before, after } => before.same(after),
+            _ => false,
+        }
+    }
+
     /// Whether the op sets the pages, the device rows or the parts whole (what [`super::diff`]
     /// falls back to where ids repeat): a typed command never needs it.
     pub fn is_whole_objects(&self) -> bool {
@@ -589,6 +599,11 @@ impl TypedOp {
             o => p.pages.iter().find(|pg| pg.id == parent).map_or(0, |pg| count(pg, o.kind())),
         };
         TypedOp::Create { at: Place { parent, index }, object }
+    }
+
+    /// Whether the op only marks a value as given automatically: its counter, if it has one, stays where it is.
+    pub fn is_mark(&self) -> bool {
+        matches!(self, TypedOp::Allocate { before, after, .. } if before == after)
     }
 
     /// The op that deletes object `id`; `None` when there is none.
@@ -648,11 +663,11 @@ impl TypedOp {
                 if let (Object::Page(b), Object::Page(a)) = (before, after) {
                     // The fields of a page (`engine::diff` keeps its objects as they are): swapped in place,
                     // without checking the ids of every object it holds against the project.
-                    let pg = p.pages.iter_mut().find(|pg| pg.id == *object).ok_or(EngineError::Missing(*object))?;
+                    let pg = p.pages.iter().find(|pg| pg.id == *object).ok_or(EngineError::Missing(*object))?;
                     if *pg != **b {
                         return Err(EngineError::Stale(format!("page {object}")));
                     }
-                    *pg = (**a).clone();
+                    p.pages.put(std::sync::Arc::new((**a).clone()));
                     return Ok(());
                 }
                 let (at, _) = find(p, *object).ok_or(EngineError::Missing(*object))?;

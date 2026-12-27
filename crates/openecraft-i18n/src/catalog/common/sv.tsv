@@ -29,10 +29,6 @@ Add link	Lägg till länk
 Add to favorites	Lägg till i favoriter
 Address	Adress
 Administrator	Administratör
-Align bottom	Justera nederkant
-Align left	Vänsterjustera
-Align right	Högerjustera
-Align top	Justera överkant
 Aluminium	Aluminium
 Ambient temperature	Omgivningstemperatur
 Angle	Vinkel
@@ -86,9 +82,7 @@ Catalog id	Katalog-ID
 Category	Kategori
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategori; \" / \" skiljer dess nivåer åt, t.ex. Motorer / Stjärna-triangel
 Centimetre	Centimeter
-Centre horizontally	Centrera horisontellt
 Centre point	Centrum
-Centre vertically	Centrera vertikalt
 Centred	Centrerad
 Certificates	Certifikat
 Change	Ändring
@@ -124,6 +118,7 @@ Compacting the database…	Komprimerar databasen…
 Company	Företag
 Component	Enskild del
 Components (assembly)	Komponenter (byggrupp)
+Condition	Villkor
 Conductor	Ledare
 Conductor material	Ledarmaterial
 Configurator	Konfigurator
@@ -175,6 +170,7 @@ Data type	Datatyp
 Datasheet	Datablad
 Date	Datum
 Daylight factor	Dagsljusfaktor
+Default	Standard
 Default value	Standardvärde
 Degree of protection	Kapslingsklass
 Delete	Ta bort
@@ -216,6 +212,8 @@ Downloading {}…	Laddar ned {}…
 Drag to turn the model	Dra för att vrida modellen
 Drawing	Ritning
 Drawings	Ritningar
+Drive	Drivenhet
+Drives	Drivsystem
 EMC clearance	EMC-avstånd
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal och andra namn är varumärken som tillhör sina ägare. OpenECraft är ett fristående projekt.
 Earth electrode resistance RA (Ω)	Jordtagsresistans RA (Ω)
@@ -231,6 +229,7 @@ Enclosure	Kapsling
 Enclosures	Kapslingar
 Engineering	Teknik
 Enterprise integration	Företagsintegration
+Entire project	Hela projektet
 Equipotential bonding	Potentialutjämning
 Error	Fel
 Errors	Fel
@@ -239,6 +238,7 @@ Export	Export
 Export as CSV…	Exportera som CSV…
 Export as JSON…	Exportera som JSON…
 Export failed: {}	Exporten misslyckades: {}
+External	Extern
 External (top)	Extern (ovan)
 External loop impedance Ze (Ω)	Extern slingimpedans Ze (Ω)
 Face	Yta
@@ -273,6 +273,7 @@ Full page name	Fullständigt sidnamn
 Function	Funktion
 Function (=)	Funktion (=)
 Function definition	Funktionsdefinition
+Function definitions	Funktionsdefinitioner
 Function template	Funktionsmall
 Function test	Funktionsprov
 Function text	Funktionstext
@@ -282,10 +283,12 @@ Fuse	Säkring
 General	Allmänt
 Generate	Generera
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatoranslutningslåda (apparat) som strängarna går till, därifrån en DC-huvudkabel till varje växelriktare; tom: ingen
+Geometry	Geometri
 Gives up a subproject: its pages are unlocked again	Överger ett delprojekt: dess sidor låses upp igen
 Gland plate	Genomföringsplåt
 Glare rating	Bländningsvärdering
 Graphics	Grafik
+Grid	Rutnät
 Group	Grupp
 Group the pages by structure	Gruppera sidorna efter struktur
 Groups	Grupper
@@ -337,6 +340,7 @@ Invalid segment name: {}	Ogiltigt segmentnamn: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Det är inte anslutet till, godkänt av eller sponsrat av ägarna till dessa namn.
 Italic	Kursiv
 Item ids (default: the whole page as a page macro)	Objekt-ID:n (standard: hela sidan som sidmakro)
+Items	Objekt
 Its MPP tracker (input), from 1	Dess MPP-spårare (ingång), från 1
 Job	Order
 Join the Discord server	Gå med i Discord-servern
@@ -396,6 +400,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Ljusflöde
 MTTFd (years)	MTTFd (år)
 Machine	Maskin
+Macro	Makro
 Macro name	Makronamn
 Macro of the library (default: its only macro)	Bibliotekets makro (standard: dess enda makro)
 Main	Huvud
@@ -618,6 +623,7 @@ Plate standoff	Plåtdistans
 Plinth	Sockel
 Plot	Tomt
 Plot frame	Ritningsram
+Plot frames	Ritningsramar
 Plug	Kontaktdon
 Plug diagram	Kontaktdonsschema
 Plugins	Plugins
@@ -645,6 +651,7 @@ Printing failed: {}	Utskriften misslyckades: {}
 Privacy	Integritet
 Problem	Problem
 Problems	Problem
+Problems in the files of the project ({}):\n{}	Problem i projektets filer ({}):\n{}
 Process engineering	Processteknik
 Product	Produkt
 Product group	Produktgrupp
@@ -715,8 +722,10 @@ Repair	Reparation
 Report	Rapport
 Report blocks	Rapportblock
 Report data and visual inspection	Protokolldata och okulär besiktning
+Report forms	Rapportformulären
 Report: {}	Rapport: {}
 Reports	Rapporter
+Representation types	Representationstyper
 Represented by	Företrädd av
 Required	Krävs
 Required illuminance	Krävd belysningsstyrka
@@ -788,6 +797,7 @@ Sign out	Logga ut
 Sign the report	Signera protokollet
 Signal lamp	Signallampa
 Signal type	Signaltyp
+Signature	Signatur
 Signed	Signerad
 Signed by {} on {}	Signerad av {} den {}
 Signed in as {}	Inloggad som {}
@@ -806,6 +816,7 @@ Socket side	Hylssida
 Solenoid not linked	Magnetspole inte länkad
 Sort by	Sortera efter
 Source	Källa
+Spare	Reserv
 Stairs	Trappor
 Stand-offs	Distanser
 Standard	Standard
@@ -859,6 +870,7 @@ Text to find	Text att söka efter
 Texts	Texter
 The PLC plugin is switched off	PLC-pluginet är avstängt
 The change could not be made an undo step and was not made	Ändringen kunde inte bli ett ångra-steg och gjordes inte
+The changes are listed as files only: {}	Ändringarna listas bara som filer: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Dörrarna visas stängda (annars utelämnas de och insidan syns)
 The first {} of {} rows	De första {} av {} rader
 The freestanding PV array {} stands outside the plot boundary	Det markmonterade solcellsfältet {} står utanför tomtgränsen
@@ -874,12 +886,15 @@ The plugin Sheets is switched off	Tillägget Blad är avstängt
 The plugin of the lighting calculation is switched off	Pluginet för belysningsberäkningen är avstängt
 The project changed: the simulation starts at rest again	Projektet har ändrats: simuleringen börjar om i vila
 The project has no circuits fed from the mains	Projektet har inga kretsar som matas från nätet
+The project has no collected file {}	Projektet har ingen insamlad fil {}
+The project is in no commit yet	Projektet finns inte i någon commit än
+The project is not a project folder or split project	Projektet är varken en projektmapp eller ett delat projekt
 The project name is empty	Projektnamnet är tomt
+The project was renamed or moved since the last commit, which has it as {}	Projektet har bytt namn eller flyttats sedan den senaste commiten, där det finns som {}
 The reference drawing {} has no linked file	Referensritningen {} har ingen länkad fil
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Tomtens referenspunkt saknar latitud och longitud: solen kan inte placeras
 The required values are not reached	De krävda värdena uppnås inte
 The required values are reached	De krävda värdena uppnås
-The scheme needs a name	Schemat behöver ett namn
 The sign-in was cancelled	Inloggningen avbröts
 The template has no parameter {}	Mallen har ingen parameter {}
 There is a connection symbol at this point already	Det finns redan en förbindelsesymbol i den här punkten
@@ -888,6 +903,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tyristor, triac, transistor
 Time	Tid
 Title block	Namnruta
+Title blocks	Namnrutor
 To	Till
 To check	Att kontrollera
 Tools	Verktyg
@@ -917,6 +933,7 @@ Unknown function definition: {}	Okänd funktionsdefinition: {}
 Unknown kind of library item: {}	Okänd typ av biblioteksobjekt: {}
 Unknown kind of library item: {} (kinds: {})	Okänd typ av biblioteksobjekt: {} (typer: {})
 Unknown language: {}	Okänt språk: {}
+Unknown macro	Okänt makro
 Unknown macro box	Okänd makroruta
 Unknown name {} in the formula	Okänt namn {} i formeln
 Unknown node: {}	Okänd nod: {}
@@ -926,6 +943,7 @@ Unknown part: {}	Okänd artikel: {}
 Unknown property: {}	Okänd egenskap: {}
 Unknown report step: {}	Okänt rapportsteg: {}
 Unknown report: {}	Okänd rapport: {}
+Unknown representation type: {}	Okänd representationstyp: {}
 Unknown scheme: {}	Okänt schema: {}
 Unknown segment	Okänt segment
 Unknown segment: {}	Okänt avsnitt: {}
@@ -946,6 +964,7 @@ Value	Värde
 Variant	Variant
 Variant of the macro (default: its first)	Makrots variant (standard: den första)
 Version	Version
+View	Visa
 Viewer	Visare
 Visual inspection	Okulär besiktning
 Voltage	Spänning
@@ -987,7 +1006,6 @@ left	vänster
 missing	saknas
 mm	mm
 none	inget
-normal	normal
 not bonded	inte ansluten
 not connected	inte ansluten
 open	öppen

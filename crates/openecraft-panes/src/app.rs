@@ -48,10 +48,12 @@ pub mod project_windows_ui;
 pub mod files;
 pub mod find_ui;
 pub mod help_pane;
+pub mod layout_panes;
 pub mod insert_center_ui;
 pub mod navigator;
 pub mod plc_pane;
 pub mod strips_pane;
+pub mod pane_views;
 pub mod unplaced_pane;
 pub mod devices_pane;
 pub mod numbering_ui;
@@ -67,6 +69,7 @@ pub mod wires_ui;
 pub mod compare_ui;
 pub mod import_preview_ui;
 pub mod library_items_ui;
+pub mod standards_ui;
 pub mod replay_ui;
 pub mod library_sync_ui;
 pub mod engineering;
@@ -94,6 +97,7 @@ pub mod tables_ui;
 pub mod pages_ui;
 pub mod page_dnd;
 pub mod sections_ui;
+pub mod working_sections_ui;
 pub mod potentials_ui;
 pub mod connection_classes_ui;
 pub mod projects_ui;
@@ -106,7 +110,10 @@ pub mod typed_text;
 pub mod simulation_ui;
 pub mod singleline_ui;
 pub mod remote_ui;
+#[cfg(test)]
+mod testkit;
 pub mod branches_ui;
+pub mod git_ui;
 pub mod requests_ui;
 pub mod review_ui;
 pub mod revisions_ui;
@@ -169,10 +176,14 @@ pub struct ShellState {
     pub sides: crate::dock::Sides,
     /// Windows of their own with panes (current workspace).
     pub windows: crate::pane_windows::PaneWindows,
+    /// The views chosen for the navigator panes.
+    pub pane_views: pane_views::PaneViews,
     /// Panes hidden to an edge of the dock (current workspace).
     pub hidden: crate::dock::Hidden,
     /// The wiring and mounting assistants hide the details of the current step.
     pub workbench_details_hidden: bool,
+    /// The checklists of both assistants scroll to what is picked in the 2D or 3D view.
+    pub checklist_follows: bool,
     /// Opacity of the walls in front in the 3D view of the panel layout, 0 … 1.
     pub wall_opacity: f32,
     /// Opening angle of the door and orbit direction of the 3D view.
@@ -183,10 +194,14 @@ pub struct ShellState {
     pub xref_page: openecraft_core::model::XrefPage,
     /// Extend the schematic placement crosshair to the edges of the canvas.
     pub full_crosshair: bool,
+    /// Lengths and angles are shown and typed at the cursor (Edit › Coordinates › Dynamic input).
+    pub dynamic_input: bool,
     /// What switched-off options keep on the pages is hidden, not drawn faint (View › Switched-off options).
     pub hide_switched_off: bool,
     /// The dark theme draws the sheets white, as on paper (`openecraft_canvas::env::dark_sheets`).
     pub white_sheets: bool,
+    /// The DXF drawing of a symbol keeps its pictures to itself, without files beside it.
+    pub symbol_pictures_inside: bool,
     /// Cross-select mode: the schematic and the panel layout select the same.
     pub cross_select: bool,
     /// The functions of the selected device are drawn highlighted on every page (View ›
@@ -255,15 +270,19 @@ impl Default for ShellState {
             open_dialogs: Vec::new(),
             sides: crate::dock::Sides::default(),
             windows: crate::pane_windows::PaneWindows::default(),
+            pane_views: Default::default(),
             hidden: crate::dock::Hidden::default(),
             workbench_details_hidden: false,
+            checklist_follows: true,
             wall_opacity: crate::panel_ui::WALL_OPACITY,
             view_3d: crate::panel_ui::Prefs3d::default(),
             frame_stats: false,
             xref_page: openecraft_core::model::XrefPage::Full,
             full_crosshair: false,
+            dynamic_input: true,
             hide_switched_off: false,
             white_sheets: true,
+            symbol_pictures_inside: false,
             cross_select: false,
             highlight_device: true,
             double_click_other: false,

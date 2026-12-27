@@ -14,6 +14,7 @@ use std::sync::Arc;
 pub use crate::model::compare::Stored;
 
 pub mod changes;
+pub mod matching;
 
 /// The project as a revision keeps it: without revisions and review.
 pub fn stored_copy(prj: &Project) -> Project {
@@ -79,6 +80,8 @@ pub enum Section {
     PageTemplates,
     PageTypes,
     Scripts,
+    NumberingSchemes,
+    CollectedFiles,
     Records,
     Layers,
     Workflow,
@@ -86,7 +89,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 21] = [
+    const ALL: [Section; 23] = [
         Section::Info,
         Section::WireNumbering,
         Section::Wires,
@@ -104,6 +107,8 @@ impl Section {
         Section::PageTemplates,
         Section::PageTypes,
         Section::Scripts,
+        Section::NumberingSchemes,
+        Section::CollectedFiles,
         Section::Records,
         Section::Layers,
         Section::Workflow,
@@ -129,6 +134,8 @@ impl Section {
             Section::PageTemplates => tr("Page templates"),
             Section::PageTypes => tr("Page types"),
             Section::Scripts => tr("Stored scripts"),
+            Section::NumberingSchemes => tr("Numbering schemes of the library items"),
+            Section::CollectedFiles => tr("Collected files"),
             Section::Records => tr("Records of plugins"),
             Section::Layers => tr("Layers"),
             Section::Workflow => tr("Approvers"),
@@ -156,6 +163,8 @@ impl Section {
             Section::PageTemplates => a.page_templates == b.page_templates,
             Section::PageTypes => a.page_types == b.page_types,
             Section::Scripts => a.scripts == b.scripts,
+            Section::NumberingSchemes => a.numbering_schemes == b.numbering_schemes,
+            Section::CollectedFiles => a.collected_files == b.collected_files,
             Section::Records => a.record_kinds == b.record_kinds && a.records == b.records,
             Section::Layers => a.layers == b.layers && a.line_types == b.line_types && a.default_layers == b.default_layers,
             Section::Workflow => a.workflow == b.workflow,
@@ -198,6 +207,12 @@ impl Section {
                     n.id = match to.plc.bus_id(&n.name) {
                         0 => to.new_id(),
                         id => id,
+                    };
+                }
+                for c in &mut hw.configurations {
+                    c.id = match to.plc.configuration(&c.name) {
+                        Some(old) => old.id,
+                        None => to.new_id(),
                     };
                 }
                 for s in &mut hw.stations {
@@ -256,6 +271,8 @@ impl Section {
             Section::PageTemplates => to.page_templates = from.page_templates.clone(),
             Section::PageTypes => to.page_types = from.page_types.clone(),
             Section::Scripts => to.scripts = from.scripts.clone(),
+            Section::NumberingSchemes => to.numbering_schemes = from.numbering_schemes.clone(),
+            Section::CollectedFiles => to.collected_files = from.collected_files.clone(),
             Section::Records => {
                 to.record_kinds = from.record_kinds.clone();
                 // `from` may be another project, whose ids name other objects here.
@@ -384,7 +401,7 @@ fn mapped<T: PartialEq>(current: &ByDevice<T>, other: &ByDevice<T>, item: impl F
     }
 }
 
-fn page_name(pg: &Page) -> String {
+pub fn page_name(pg: &Page) -> String {
     let name = crate::structure::page_full_name(pg);
     if pg.description.is_empty() {
         name
@@ -396,7 +413,8 @@ fn page_name(pg: &Page) -> String {
 /// Differences of `current` to `other`.
 pub fn diff(current: &Project, other: &Project) -> Vec<Difference> {
     let mut out = Vec::new();
-    for pc in crate::revision::compare(&crate::properties::pages_with_rows(other), &crate::properties::pages_with_rows(current)) {
+    let (o, c) = (crate::properties::pages_with_rows(other), crate::properties::pages_with_rows(current));
+    for pc in crate::revision::compare(&*crate::line::with_shown_cores(other, &o), &*crate::line::with_shown_cores(current, &c)) {
         let page = current.pages.iter().chain(other.pages.iter()).find(|p| p.id == pc.page_id);
         let whole = pc.changes.iter().find(|c| c.what == "Page" && c.kind != ChangeKind::Modified);
         let kind = whole.map(|c| c.kind).unwrap_or(ChangeKind::Modified);
@@ -486,6 +504,8 @@ struct Links {
     strips: Vec<String>,
     /// The cables taken (ids), whose cores name the symbols by their ids in the other project.
     cables: Vec<u64>,
+    /// The harnesses taken (ids), whose single wires name symbols by ids in the other project.
+    harnesses: Vec<u64>,
     /// Whether a page was taken: its symbols, wires, connection and cable definitions name devices and cables
     /// by the ids of the other project.
     pages: bool,
@@ -507,14 +527,24 @@ impl Links {
         for c in to.cables.iter_mut().filter(|c| self.cables.contains(&c.id)) {
             c.remap_connections(|id| Some(self.symbols.get(&id).copied().unwrap_or(id)));
         }
+        if !self.cables.is_empty() {
+            to.migrate_shields();
+        }
+        for h in to.harnesses.iter_mut().filter(|h| self.harnesses.contains(&h.id)) {
+            h.remap_wires(|id| Some(self.symbols.get(&id).copied().unwrap_or(id)));
+        }
+        // A harness of an older file names its connections by text: they become members here.
+        if !self.harnesses.is_empty() {
+            crate::line::migrate_harnesses(to);
+        }
         for &(id, function) in &self.away {
-            let Some(s) = to.pages.iter_mut().flat_map(|p| &mut p.symbols).find(|s| s.id == id) else { continue };
+            let Some(s) = to.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|p| &mut p.symbols).find(|s| s.id == id) else { continue };
             s.function = self.symbols.get(&function).copied().unwrap_or(function);
             let linked = s.clone();
             if to.function_place(&linked).is_some() {
                 continue;
             }
-            if let Some(s) = to.pages.iter_mut().flat_map(|p| &mut p.symbols).find(|s| s.id == id) {
+            if let Some(s) = to.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|p| &mut p.symbols).find(|s| s.id == id) {
                 s.function = function;
                 crate::placements::detach_lone(&mut [s], from, crate::properties::row_texts);
             }
@@ -663,6 +693,7 @@ fn take_item(to: &mut Project, from: &Project, item: &Item, links: &mut Links) {
         Item::Harness(id) => {
             take_keyed(&mut to.harnesses, &from.harnesses, |h| h.id == *id);
             to.bind_devices_of("harnesses");
+            links.harnesses.push(*id);
         }
         Item::Enclosure(id) => {
             take_keyed(&mut to.layout.enclosures, &from.layout.enclosures, |e| e.id == *id);

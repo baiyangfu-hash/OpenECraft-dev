@@ -179,12 +179,26 @@ pub fn split(prj: &Project, net: &Net) -> Vec<Net> {
     groups.into_iter().map(|g| g.1).collect()
 }
 
-/// The wire segments of a net.
+/// The wire segments of a net, by ID.
 pub fn wires_of<'a>(prj: &'a Project, net: &Net) -> Vec<&'a Wire> {
-    let mut v: Vec<&Wire> =
-        net.wires.iter().filter_map(|(pi, id)| prj.pages[*pi].wires.iter().find(|w| w.id == *id)).collect();
+    let mut v: Vec<&Wire> = found(prj, net).collect();
     v.sort_by_key(|w| w.id);
     v
+}
+
+/// The wire segments of a net in its order. That is mostly the order on the pages, so that each is
+/// looked for after the one before: a potential has wires on every page and is read in every frame.
+fn found<'a, 'n>(prj: &'a Project, net: &'n Net) -> impl Iterator<Item = &'a Wire> + use<'a, 'n> {
+    let (mut page, mut next) = (usize::MAX, 0);
+    net.wires.iter().filter_map(move |&(pi, id): &(usize, u64)| {
+        if pi != page {
+            (page, next) = (pi, 0);
+        }
+        let wires = &prj.pages[pi].wires;
+        let at = (next.min(wires.len())..wires.len()).chain(0..next.min(wires.len())).find(|&i| wires[i].id == id)?;
+        next = at + 1;
+        Some(&wires[at])
+    })
 }
 
 /// Number of a connection ([`crate::model::connection::effective`]).
@@ -199,7 +213,10 @@ pub fn number_in(prj: &Project, index: &crate::model::connection::Index, net: &N
 
 /// The number the definition points of a connection give, with where it comes from.
 pub fn number_value_in(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> crate::model::connection::Value {
-    crate::model::connection::effective(&point_number(prj, index, net), wire_number(prj, net))
+    let point = point_number(prj, index, net);
+    // The wires of a potential are on every page: read only when no point gives the number.
+    let wire = if point.text.is_empty() { wire_number(prj, net) } else { String::new() };
+    crate::model::connection::effective(&point, wire)
 }
 
 /// The number the definition points of a connection give.
@@ -269,7 +286,7 @@ pub fn fixed_in(prj: &Project, index: &crate::model::connection::Index, net: &Ne
 /// carry none, their numbers are on definition points ([`Project::normalize`]).
 #[allow(deprecated)]
 pub(crate) fn wire_number(prj: &Project, net: &Net) -> String {
-    wires_of(prj, net).iter().find(|w| !w.number.is_empty()).map(|w| w.number.clone()).unwrap_or_default()
+    found(prj, net).filter(|w| !w.number.is_empty()).min_by_key(|w| w.id).map(|w| w.number.clone()).unwrap_or_default()
 }
 
 /// Different numbers of one connection (e.g. after joining two): those of its points
@@ -299,6 +316,22 @@ pub fn wire_numbers(prj: &Project, open: &Netlist, page: Option<usize>) -> HashM
         let number = number_in(prj, &index, &unit);
         if !number.is_empty() {
             out.extend(unit.wires.iter().filter(|w| page.is_none_or(|p| w.0 == p)).map(|w| (w.1, number.clone())));
+        }
+    }
+    out
+}
+
+/// [`wire_numbers`] of every page (by page index) with each connection numbered once, not once
+/// per page it runs over: for what reads the wires of all pages one page at a time.
+pub fn wire_numbers_by_page(prj: &Project, open: &Netlist) -> Vec<HashMap<u64, String>> {
+    let index = crate::model::connection::Index::all(prj);
+    let mut out = vec![HashMap::new(); prj.pages.len()];
+    for unit in open.nets.iter().flat_map(|n| units_of(prj, n)) {
+        let number = number_in(prj, &index, &unit);
+        if !number.is_empty() {
+            for &(page, id) in &unit.wires {
+                out[page].insert(id, number.clone());
+            }
         }
     }
     out
@@ -370,8 +403,18 @@ pub fn kind_code(k: crate::model::potentials::PotentialKind) -> &'static str {
 /// (fluid nets) are counted apart with the fluid prefix (`H1`, `H2` …). Manually set
 /// numbers stay unless `overwrite_fixed`. Connections of skipped potential kinds lose
 /// their automatic number. Returns the number of numbered connections.
-#[allow(clippy::too_many_lines)]
 pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_fixed: bool) -> usize {
+    renumber_in(prj, open, bridged, overwrite_fixed, None)
+}
+
+/// [`renumber`] of the connections of the wires `wires` only (with those joined to them by feed-through terminals):
+/// the numbers of all others stay and are taken.
+pub fn renumber_only(prj: &mut Project, open: &Netlist, bridged: &Netlist, wires: &HashSet<u64>) -> usize {
+    renumber_in(prj, open, bridged, false, Some(wires))
+}
+
+#[allow(clippy::too_many_lines)]
+fn renumber_in(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_fixed: bool, only: Option<&HashSet<u64>>) -> usize {
     let settings = prj.wire_numbering.clone();
     let step = settings.step.max(1);
     let digits = settings.digits as usize;
@@ -388,11 +431,19 @@ pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_
     let def_of = |name: &str| prj.potentials.iter().find(|d| d.name == name);
     // The numbers of the connections planned and not drawn yet are taken.
     let mut used: HashSet<String> = prj.pages.iter().flat_map(|pg| &pg.conn_defs).filter(|c| c.planned().is_some() && !c.number.is_empty()).map(|c| c.number.clone()).collect();
+    // The connections that stay out of it, with the numbers they have.
+    let mut left: HashSet<usize> = HashSet::new();
+    if let Some(only) = only {
+        let named: HashSet<usize> = (0..units.len()).filter(|&u| units[u].wires.iter().any(|w| only.contains(&w.1))).collect();
+        let groups: HashSet<usize> = named.iter().filter_map(|u| group_of.get(u).copied()).collect();
+        left = (0..units.len()).filter(|u| !named.contains(u) && group_of.get(u).is_none_or(|g| !groups.contains(g))).collect();
+        used.extend(left.iter().map(|&u| number_in(prj, &points, &units[u])));
+    }
     let mut todo = Vec::new();
     let mut skipped = Vec::new();
     let mut kept = Vec::new();
     let mut overridden = Vec::new();
-    for st in order {
+    for st in order.into_iter().filter(|st| !left.contains(&st.net)) {
         let net = &units[st.net];
         let kind = potential_of(prj, net, bridged).filter(|p| p.named).and_then(|p| def_of(&p.name)).map(|d| d.kind);
         if !overwrite_fixed && fixed_in(prj, &points, net) {
@@ -518,7 +569,7 @@ pub fn set(prj: &mut Project, net: &Net, number: &str, fixed: bool) {
 #[allow(deprecated)]
 pub fn clear(prj: &mut Project, include_fixed: bool) -> usize {
     let mut n = 0;
-    for pg in &mut prj.pages {
+    prj.pages.update(|pg| {
         let before = pg.conn_defs.len();
         pg.conn_defs.retain(|c| !c.hidden || c.number.is_empty() || (c.fixes_number() && !include_fixed));
         n += before - pg.conn_defs.len();
@@ -531,7 +582,7 @@ pub fn clear(prj: &mut Project, include_fixed: bool) -> usize {
             w.clear_legacy_number();
             n += 1;
         }
-    }
+    });
     n
 }
 

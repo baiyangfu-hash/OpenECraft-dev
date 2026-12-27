@@ -200,7 +200,7 @@ fn visit(prj: &mut Project, f: &mut dyn FnMut(&mut String, Place)) {
     };
     f(&mut prj.info.description, place("project", None, "", "description"));
     values(&mut prj.info.properties, "project", None, "", f);
-    for pg in &mut prj.pages {
+    prj.pages.update(|pg| {
         let page = Some(pg.id);
         f(&mut pg.description, place("page", page, pg.id, "description"));
         pg.values.edit(|v| values(v, "page", page, &pg.id.to_string(), f));
@@ -209,16 +209,16 @@ fn visit(prj: &mut Project, f: &mut dyn FnMut(&mut String, Place)) {
             s.values.edit(|v| values(v, "symbol", page, &s.id.to_string(), f));
         }
         pg.texts.iter_mut().for_each(|t| f(&mut t.text, place("text", page, t.id, "text")));
-    }
-    for (tag, d) in prj.devices.iter_mut() {
+    });
+    prj.devices.update(|tag, d| {
         f(&mut d.description, place("device", None, tag, "description"));
         values(&mut d.values, "device", None, tag, f);
-    }
+    });
     for c in &mut prj.cables {
         f(&mut c.description, place("cable", None, c.id, "description"));
         values(&mut c.values, "cable", None, &c.id.to_string(), f);
     }
-    prj.plc_cards.iter_mut().for_each(|(tag, c)| f(&mut c.description, place("plc_card", None, tag, "description")));
+    prj.plc_cards.update(|tag, c| f(&mut c.description, place("plc_card", None, tag, "description")));
     prj.harnesses.iter_mut().for_each(|h| f(&mut h.description, place("harness", None, h.id, "description")));
     prj.potentials.iter_mut().for_each(|p| f(&mut p.description, place("potential", None, &p.name, "description")));
     prj.pct_loops.iter_mut().for_each(|l| f(&mut l.description, place("pct_loop", None, &l.name, "description")));
@@ -495,7 +495,7 @@ pub fn merge(dict: &mut Dictionary, other: Dictionary) -> Result<usize, String> 
 /// code heading the first column is kept as a column of every line, so that [`suggestion`] knows the language of
 /// the lines.
 pub fn dictionary_from_csv(text: &str) -> Result<Dictionary, String> {
-    let mut prj = Project { pages: Vec::new(), ..Project::default() };
+    let mut prj = Project { pages: Default::default(), ..Project::default() };
     prj.languages.source = String::new();
     read_csv(&mut prj, text)?;
     let mut dict = prj.languages.dictionary;
@@ -512,7 +512,7 @@ pub fn dictionary_from_csv(text: &str) -> Result<Dictionary, String> {
 /// by `source`.
 pub fn dictionary_to_csv(dict: &Dictionary, source: &str) -> String {
     let codes: BTreeSet<&String> = dict.values().flat_map(|t| t.keys()).filter(|c| *c != source).collect();
-    let mut prj = Project { pages: Vec::new(), ..Project::default() };
+    let mut prj = Project { pages: Default::default(), ..Project::default() };
     prj.languages.source = source.to_string();
     prj.languages.targets = codes.into_iter().cloned().collect();
     prj.languages.dictionary = dict.clone();

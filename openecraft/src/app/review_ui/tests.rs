@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::review::{Hit, Status};
 use crate::session::Session;
 use openecraft_core::geom::p;
 use openecraft_core::model::Project;
@@ -67,7 +68,7 @@ fn drawing_the_pane_writes_nothing() {
     for selected in [Hit::Comment(match comment { Target::Comment { id, .. } => id, _ => 0 }), Hit::Markup(match text { Target::Markup { id, .. } => id, _ => 0 })] {
         app.review_ui.selected = Some(selected);
         for _ in 0..2 {
-            ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| app.review_tab(ui)).drop_without_applying_deltas();
+            ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| _ = review_pane(&mut app.session, &mut app.editor, &mut app.review_ui, "nils", ui)).drop_without_applying_deltas();
             app.session.commit(true);
         }
     }
@@ -229,7 +230,7 @@ fn same_review(a: &review::Review, b: &review::Review) -> bool {
 }
 
 fn draw(ctx: &egui::Context, app: &mut App) {
-    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| app.review_tab(ui)).drop_without_applying_deltas();
+    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| _ = review_pane(&mut app.session, &mut app.editor, &mut app.review_ui, "nils", ui)).drop_without_applying_deltas();
     app.session.commit(true);
 }
 
@@ -407,9 +408,9 @@ fn the_switches_of_the_list_of_comments_equal_those_before_the_view() {
                 st.select_comment(id, row);
                 let selected = st.selected_comment(&session.prj.review);
                 st.shown_comments(page, selected);
-                st.update(&mut session, &plugins);
+                st.update(&mut session, &plugins, &Default::default());
                 assert!(st.is_current(&session));
-                let now: Vec<_> = st.shown_comments(page, selected).into_iter().map(|c| (c.number, c.status, c.page_name.clone(), c.author.clone(), c.first_line().to_string(), c.row)).collect();
+                let now: Vec<_> = st.shown_comments(page, selected).into_iter().map(|(_, c)| (c.number, c.status, c.page_name.clone(), c.author.clone(), c.first_line().to_string(), c.row)).collect();
                 assert_eq!(now, former_comments(&session.prj, &st, page), "page {page}, switches {switches:b}, selected {id}");
                 compared += 1;
             }

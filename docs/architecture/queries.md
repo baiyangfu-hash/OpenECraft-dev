@@ -10,7 +10,7 @@ and computed off the UI thread.
 | Incremental queries | Compute nets, cross references, checks, reports, routing and computed properties, in the style of `salsa`. Each query depends on individual properties. Libraries are marked durable, so page edits skip them |
 | Immutable snapshots | Let workers, plugins and servers read the project without copying or locking it: pages and record groups are shared (`Arc`, copied on write), so a snapshot costs one pointer per page and group, not a copy |
 | Jobs | Run heavy work locally or on a server through one API. They can be cancelled and report progress and partial results |
-| Results cache | `.cache/` in the project folder, one cache layer with the open cache ([storage.md](storage.md#storage)): the results of a page (its scan, index entries, local findings) are keyed by the hash of its engineering file, the engine version and the language, so a reopen recomputes only changed pages; global results are rebuilt from the cached page results. Filled in the background; can always be rebuilt. The visible page is always computed locally first |
+| Results cache | `.cache/` in the project folder, one cache layer with the open cache ([storage.md](storage.md#storage)): the results of a page (its scan, index entries, local findings) are keyed by the hash of its engineering file, the engine version and the language, so a reopen recomputes only changed pages; global results are rebuilt from the cached page results. Built so far: page scans and, for the project as a whole, the findings of the built-in checks ([storage.md](storage.md#the-results-cache-roadmap-211)). Filled in the background; can always be rebuilt. The visible page is always computed locally first |
 | Determinism | Shared results are identical on native, WASM and server |
 | Analyses and plugins | Incremental queries in Rust or sandboxed WASM. Units are part of the schema. New properties appear in tables, reports, filters and MCP without code |
 
@@ -98,6 +98,10 @@ Navigators, filters, tree views and property overviews are one stored item, the 
   before; it flattens the tree into lines of one height (groups, devices, the places of an open device) and draws
   only those on screen, so an idle frame evaluates no row and makes no title. The project server's page groups its
   devices with the same view.
+- **Choosing.** A navigator pane draws the view its user chose among those of its root (`PaneViews`, `Choose view` in
+  the pane menu): shipped, of plugins or of the project. The choice is in the user's shell state by the name of the
+  view; in a project without that view the pane draws the shipped one. The Pages pane drags rows only in a view that
+  lists all pages by section. The other panes put the levels they do not group by themselves above their lists as headings.
 - **Views of the analysis.** The root `wire_unit` lists the numbering units of the connections (`wirenum::units`),
   each the object of its first wire (`wire:<id>`) with its number, connection points and net name read without the
   interpreter (`wire.number`, `wire.points`, `wire.name`). The session builds such a view once per analysis
@@ -133,6 +137,10 @@ a, key in b, property ID, old value, new value). Kinds of change are added, dele
   ([E-19-044](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)). Objects with a foreign key
   ([storage.md](storage.md#interchange)) in both pair by that first. An unpaired object in a is deleted, in b added.
   Pairs of an ambiguous key are reported as such and not paired.
+  Built so far (`openecraft_core::compare::matching`, the scheme in `model/comparison.rs`): pages, devices, functions
+  (terminals and PLC points included), cables and parts, with the shipped scheme `standard`; a key can hold within the
+  paired parent only (a device on its page, a function in its device). An object whose key was ambiguous is reported,
+  not added or deleted. `compare_projects` and `verify_incoming` take the scheme as `scheme`. The library kind follows.
 - **What is compared.** The same scheme lists per kind the properties compared and whether added and deleted
   objects of that kind count as changes ([E-19-043](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)). It may list project
   settings too: project settings are properties of the project record ([storage.md](storage.md#settings-and-maintenance)),
@@ -238,7 +246,7 @@ what is built; the text above is the target.
 | Length override | `Segment::length`, `SiteLink::length` | `RoutingPath::length` too: for wires and hoses in ducts, for cables in 3D with 2.27 PR 2 |
 | Closed flag | `RoutingPath::closed`, `Segment::closed` | On a duct with 2.27 PR 2 |
 | `route_pin` of a cable of the plant | `RouteDef` (`via`, `avoid`) | `via` names nodes in order, `avoid` segments |
-| `route_pin` in a cabinet | `Layout::route_rules`, `Layout::controls`, `Layout::frozen` | The rules, in the order of their priority, name ducts and paths to take or avoid by ID; the others hold points in space |
+| `route_pin` in a cabinet | `Layout::route_rules`, `Layout::controls`, `Layout::frozen` | The rules, in the order of their priority, name ducts and paths to take or avoid by ID, or lay one route through points in space; `controls` keeps its layer and stripped ends, `frozen` the points of a route kept as it is |
 | `route`, `fill` | The queries `wiring_of`, `rerouted`, `duct_fill`, `field_plan` with `field_routes` for each part of the plant network that hangs together, and those of the 3D router | In the plant ties are broken by segment ID, in a cabinet by the order of the records |
 | `joint_path` | None | F09.13 |
 
@@ -305,6 +313,13 @@ the scope (an object set, such as a structure level), options and a state.
   on the revision records ([operations.md](operations.md#revisions)).
 - **Labels and files** are report definitions with a file output and an export profile
   ([E-14-066](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md)).
+
+**Built** (roadmap 2.33): the result hash (`ReportBlock::result`, with the language its rows are texts of), the derived
+out-of-date flag (`report_blocks::out_of_date_blocks`; `Session::outdated_blocks` derives it once per analysis),
+regeneration as one operation, and live or frozen (`ReportBlock::frozen`). The pages of a live block draw the current rows;
+only their number and page breaks wait for a regeneration. A frozen block keeps the tables in its pages
+(`ReportPart::held`). Not built: the options (a page for an empty result, several groups on one page), regeneration of
+stale blocks at the end of a batch, detaching the pages of a frozen block, and pages linked to their block by ID instead of by its name.
 
 ## Future capabilities
 

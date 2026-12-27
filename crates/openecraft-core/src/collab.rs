@@ -54,20 +54,24 @@
 //! token of a user signed in with a local account or a directory (Active Directory,
 //! LDAP). Their rights ([`ProjectRight`]) come from their built-in role
 //! ([`ProjectRole`]) and the grants of the server's policy to them and their groups
-//! (`openecraft_parts::access`); the scope of a grant is a project name. Errors are
+//! (`openecraft_parts::access`); the scope of a grant is a project name, or `project/section` for edit
+//! rights on the objects of a working section ([`SectionRights`]). Errors are
 //! returned as `openecraft_parts::api::ApiError` JSON.
 
-use crate::model::{Page, Project, ProjectInfo, SymbolInst};
+use crate::model::{Page, PageList, Project, ProjectInfo, SymbolInst};
 use openecraft_i18n::tr_const;
 pub use openecraft_parts::access::{Access, Grant, Identity, Policy, Right, Settings, Subject, SERVER};
 use openecraft_parts::api::encode_component;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 pub mod folders;
 mod kept;
+mod section_rights;
 pub use folders::{folder_path, folders_path, valid_folder, valid_folder_name, FolderList, FolderRename, FolderRequest, ProjectMove};
 pub use kept::{keep, kept_from_json, kept_to_json, restore, Kept, KeptReason, MAX_KEPT};
+pub use section_rights::{held, check_section_grants, section_scope, ReadOnly, SectionRights};
 
 pub const API_PREFIX: &str = "/api/v1";
 pub const DEFAULT_PORT: u16 = 8091;
@@ -335,6 +339,22 @@ pub struct Snapshot {
     /// may not change them.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub ignored: Vec<Target>,
+    /// The last saves up to `revision`, oldest first; nothing from older servers.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub saves: Vec<Saved>,
+}
+
+/// A save that changed a shared project, as the server saw it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Saved {
+    /// The revision it made.
+    pub revision: u64,
+    pub user: String,
+    /// Seconds since 1970 (UTC).
+    pub at: u64,
+    /// What it changed ([`changes`]).
+    pub targets: Vec<Target>,
 }
 
 /// Answer to opening a project: a new session with its id range.
@@ -347,6 +367,9 @@ pub struct Opened {
     pub snapshot: Snapshot,
     /// What the user may do with the project; empty from older servers.
     pub rights: Vec<ProjectRight>,
+    /// The edit rights limited to working sections: the server refuses what is outside, the editor shows it as read only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sections: Option<SectionRights>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -1071,6 +1094,10 @@ impl Owned {
     }
 }
 
+fn shared(prj: &Project, id: u64) -> Option<&Arc<Page>> {
+    prj.pages.as_arcs().iter().find(|p| p.id == id)
+}
+
 fn page(prj: &Project, id: u64) -> Option<&Page> {
     prj.pages.iter().find(|p| p.id == id)
 }
@@ -1107,18 +1134,19 @@ pub fn merge(theirs: &Project, mine: &Project, owned: &Owned) -> Project {
     let mut from_mine = BTreeSet::new();
     let pages = order
         .pages
+        .as_arcs()
         .iter()
         .map(|p| {
             let take_mine = owned.pages.contains(&p.id) || page(theirs, p.id).is_none();
-            match (take_mine, page(mine, p.id)) {
+            match (take_mine, shared(mine, p.id)) {
                 (true, Some(m)) => {
                     from_mine.insert(p.id);
                     m.clone()
                 }
-                _ => page(theirs, p.id).unwrap_or(p).clone(),
+                _ => shared(theirs, p.id).unwrap_or(p).clone(),
             }
         })
-        .collect::<Vec<Page>>();
+        .collect::<PageList>();
     let mut out = if owned.project { data_clone(mine) } else { data_clone(theirs) };
     // The values of custom properties of a page and its symbols belong to the page: the
     // rows are merged by key, each from the side its page comes from.
@@ -1199,6 +1227,8 @@ fn with_data(out: &mut Project, src: &Project) {
         page_templates,
         page_types,
         scripts,
+        numbering_schemes,
+        collected_files,
         record_kinds,
         records,
         layers,
@@ -1275,6 +1305,8 @@ fn with_data(out: &mut Project, src: &Project) {
     out.page_templates = page_templates.clone();
     out.page_types = page_types.clone();
     out.scripts = scripts.clone();
+    out.numbering_schemes = numbering_schemes.clone();
+    out.collected_files = collected_files.clone();
     out.record_kinds = record_kinds.clone();
     out.records = records.clone();
     out.layers = layers.clone();
@@ -1349,6 +1381,8 @@ fn same_data(a: &Project, b: &Project) -> bool {
         page_templates,
         page_types,
         scripts,
+        numbering_schemes,
+        collected_files,
         record_kinds,
         records,
         layers,
@@ -1424,6 +1458,8 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *page_templates == b.page_templates
         && *page_types == b.page_types
         && *scripts == b.scripts
+        && *numbering_schemes == b.numbering_schemes
+        && *collected_files == b.collected_files
         && *record_kinds == b.record_kinds
         && *records == b.records
         && *layers == b.layers

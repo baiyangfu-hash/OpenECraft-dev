@@ -40,6 +40,12 @@ const JOURNAL_NAME: &str = "fold.json";
 /// The suffix of a file written beside its place.
 const TMP: &str = ".tmp";
 
+/// Whether `name` is that of a file a step makes in the fence of its host: a file to write
+/// (`w<i>`), one to remove (`r<i>`) or its journal.
+pub(crate) fn is_staged_name(name: &str) -> bool {
+    name == JOURNAL_NAME || name.strip_prefix(['w', 'r']).is_some_and(|i| !i.is_empty() && i.bytes().all(|b| b.is_ascii_digit()))
+}
+
 /// How often a rename or a removal refused by another program is tried, and the first wait,
 /// doubled after every try.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -137,7 +143,7 @@ pub fn apply(fs: &dyn FileSystem, dir: &Path, writes: &[(String, Vec<u8>)], remo
     let staged: Vec<(&PathBuf, &Vec<u8>)> = paths.iter().zip(writes.iter().map(|(_, content)| content)).collect();
     let written = par_map(&staged, |(path, content)| {
         let tmp = tmp_path(path);
-        fs.write(&tmp, content).and_then(|()| fs.flush(&tmp)).map_err(|e| cannot_write(path, &e))
+        fsys::write_new(fs, &tmp, content).and_then(|()| fs.flush(&tmp)).map_err(|e| cannot_write(path, &e))
     });
     if let Some(error) = written.into_iter().find_map(Result::err) {
         return Err(unstage(error));
@@ -193,7 +199,7 @@ pub fn apply_staged(fs: &dyn FileSystem, dir: &Path, n: u64, writes: &[(String, 
             let _ = fs.remove_file(at);
         }
     };
-    let written = par_map(&staged, |(at, content)| fs.write(at, content).and_then(|()| fs.flush(at)).map_err(|e| cannot_write(at, &e)));
+    let written = par_map(&staged, |(at, content)| fsys::write_new(fs, at, content).and_then(|()| fs.flush(at)).map_err(|e| cannot_write(at, &e)));
     if let Some(error) = written.into_iter().find_map(Result::err) {
         unstage();
         return Err(fenced(error).into());
@@ -213,7 +219,7 @@ pub fn apply_staged(fs: &dyn FileSystem, dir: &Path, n: u64, writes: &[(String, 
             }
         }
         let json = serde_json::to_vec(&entry).map_err(|e| Stopped::from(e.to_string()))?;
-        let placed = fs.write(&kept, &json).and_then(|()| fs.flush(&kept)).and_then(|()| retry.run(|| fs.rename(&kept, &path)));
+        let placed = fsys::write_new(fs, &kept, &json).and_then(|()| fs.flush(&kept)).and_then(|()| retry.run(|| fs.rename(&kept, &path)));
         if let Err(e) = placed {
             unstage();
             let _ = fs.remove_file(&kept);
@@ -300,6 +306,13 @@ fn repair_one(fs: &dyn FileSystem, dir: &Path, journal: &str, writer: Option<Opt
     let mut repaired = Repaired::default();
     if let Ok(entry) = serde_json::from_slice::<Entry>(&bytes) {
         if entry.write.iter().chain(&entry.remove).all(|rel| confined(rel)) {
+            // The journal may come with a folder from somebody else, and so may a link that leads out of it.
+            super::layout::refuse_links(fs, dir, entry.write.iter().chain(&entry.remove))?;
+            let staged_in = entry.stage.map(|n| {
+                let fence = lease::fence(dir, n);
+                if fs.is_dir(&fence) { fence } else { dir.join(DIR).join(lease::STALE_DIR).join(n.to_string()) }
+            });
+            refuse_ways_out(fs, dir, &entry, staged_in.as_deref())?;
             match entry.stage {
                 None => repaired.damaged = finish(fs, dir, &entry, retry).map_err(fenced)?,
                 Some(n) => {
@@ -335,6 +348,50 @@ fn repair_one(fs: &dyn FileSystem, dir: &Path, journal: &str, writer: Option<Opt
         None => {}
     }
     Ok(Some(repaired))
+}
+
+/// Refuses to finish the step `entry` where a link takes one of its files out of the folder `dir`, whatever its name: a
+/// journal from somebody else could have any file of the user removed or written. Only a file named by the hash of its
+/// content may lie elsewhere (`documents/`, `revisions/`), while the content is that. `staged`: where the new files of a
+/// staged step lie. The link to remove itself leads nowhere: it is removed, not its target.
+fn refuse_ways_out(fs: &dyn FileSystem, dir: &Path, entry: &Entry, staged: Option<&Path>) -> Result<(), String> {
+    let out = |rel: &str| rel.match_indices('/').map(|(at, _)| at).chain([rel.len()]).map(|end| dir.join(&rel[..end])).find(|path| fs.link_target(path).is_some() && ends_outside(fs, dir, path));
+    // A file that is not there (any more) is neither written nor removed.
+    let named = |rel: &str, source: &Path| fs.read(source).map_or_else(|e| e.kind() == io::ErrorKind::NotFound, |content| named_by_hash(rel, &content));
+    for (i, rel) in entry.write.iter().enumerate() {
+        let source = staged.map_or_else(|| tmp_path(&fsys::written_path(fs, &dir.join(rel))), |from| from.join(format!("w{i}")));
+        if let Some(link) = out(rel).filter(|_| !named(rel, &source)) {
+            return Err(crate::storage::link_refused(fs, &link));
+        }
+    }
+    for rel in &entry.remove {
+        let folder = rel.rsplit_once('/').map_or("", |(folder, _)| folder);
+        if let Some(link) = out(folder).filter(|_| !folder.is_empty() && !named(rel, &dir.join(rel))) {
+            return Err(crate::storage::link_refused(fs, &link));
+        }
+    }
+    Ok(())
+}
+
+/// Whether `rel` is a file of `documents/` or `revisions/` and `content` what its name is the hash of.
+fn named_by_hash(rel: &str, content: &[u8]) -> bool {
+    let hash = rel.rsplit('/').next().and_then(|name| name.split('.').next()).unwrap_or_default();
+    match rel.split('/').next() {
+        Some("documents") => hash == crate::storage::sha256(content),
+        Some("revisions") => hash == stamps::hash(content),
+        _ => false,
+    }
+}
+
+/// [`fsys::leads_out`], also for the link `path` to a file or folder that is not there yet, which a write would make.
+fn ends_outside(fs: &dyn FileSystem, dir: &Path, path: &Path) -> bool {
+    if fs.exists(path) {
+        return fsys::leads_out(fs, dir, path);
+    }
+    let target = fsys::written_path(fs, path);
+    let there = target.ancestors().skip(1).find_map(|folder| fs.canonicalize(folder).ok());
+    let root = fs.canonicalize(dir).ok();
+    !matches!((there, root), (Some(there), Some(root)) if there.starts_with(&root))
 }
 
 /// Puts the files of `entry` that are not in place yet there, and returns those left as they

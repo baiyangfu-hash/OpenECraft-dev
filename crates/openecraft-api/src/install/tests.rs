@@ -58,7 +58,7 @@ fn in_repo(dir: &Path, args: &[&str]) {
     let settings = ["user.name=Test", "user.email=test@example.com", "commit.gpgsign=false", "tag.gpgsign=false", "core.hooksPath=no-hooks", "core.autocrlf=false"];
     let mut all: Vec<&str> = settings.iter().flat_map(|s| ["-c", s]).collect();
     all.extend(args);
-    git(Some(dir), &all).unwrap();
+    git(None, Some(dir), &all).unwrap();
 }
 
 fn commit(dir: &Path, tag: Option<&str>) {
@@ -91,7 +91,7 @@ fn a_plugin_installs_from_a_repository_updates_to_a_newer_tag_and_uninstalls() {
     assert!(!installer.plugin_dir("notes").join(".git").exists());
     // The plugin is found where it is loaded from, and was not started until now.
     let mut plugins = Plugins::default();
-    plugins.load_dir(&tmp.0.join("plugins"));
+    plugins.load_dir(&tmp.0.join("plugins"), &|_: &crate::trust::Candidate| crate::trust::Verdict::Load(crate::trust::may_change()));
     assert!(plugins.errors.len() == 1 && plugins.errors[0].contains("openecraft-no-such-program"), "{:?}", plugins.errors);
     assert_eq!(kind_of(&installer.install(&url, "", None).unwrap_err()), ErrorKind::NameConflict);
     assert_eq!((installer.newer("notes").unwrap(), installer.update("notes", None).unwrap()), (None, None));
@@ -166,6 +166,22 @@ fn a_plugin_whose_api_range_excludes_the_host_is_refused_and_the_installed_versi
     assert!(e.contains("API 1 to 1") && e.contains(&format!("has API {}", crate::API_VERSION)), "{e}");
     assert_eq!(installer.installed().unwrap()[0].version, "1");
     assert_eq!(std::fs::read_to_string(installer.plugin_dir("notes").join("main.txt")).unwrap(), "1");
+}
+
+#[test]
+fn a_wasm_plugin_is_installed_and_one_that_wants_an_unknown_capability_leaves_it() {
+    let tmp = Temp::new("wasm");
+    let (from, installer) = (tmp.0.join("source"), tmp.installer());
+    let write = |version: &str, capability: &str| {
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::write(from.join(external::MANIFEST), format!(r#"{{ "id": "notes", "name": "Test", "version": "{version}", "wasm": "notes.wasm", "capabilities": ["{capability}"] }}"#)).unwrap();
+    };
+    write("1", "read_project");
+    installer.install(&from.display().to_string(), "", None).unwrap();
+    write("2", "read_files");
+    let e = installer.update("notes", None).unwrap_err();
+    assert!(e.contains("read_files") && kind_of(&e) == ErrorKind::NeedsUpgrade, "{e}");
+    assert_eq!(installer.installed().unwrap()[0].version, "1");
 }
 
 #[test]
@@ -264,16 +280,16 @@ fn zip(files: &[(&str, &str)]) -> Vec<u8> {
 #[test]
 fn an_archive_is_loaded_and_unpacked_and_no_name_in_it_leaves_its_folder() {
     let tmp = Temp::new("zip");
-    let version = std::cell::Cell::new("1");
+    let version = std::sync::Mutex::new("1");
     let download = |url: &str| {
         assert_eq!(url, "https://example.com/notes.zip");
-        Ok(zip(&[("notes-main/plugin.json", &manifest("notes", version.get(), "")), ("notes-main/lib/a.txt", "a")]))
+        Ok(zip(&[("notes-main/plugin.json", &manifest("notes", &version.lock().unwrap(), "")), ("notes-main/lib/a.txt", "a")]))
     };
     let installer = Installer::new(tmp.0.join("plugins"), Vec::new(), &download);
     installer.install("https://example.com/notes.zip", "", None).unwrap();
     assert!(installer.plugin_dir("notes").join("lib").join("a.txt").is_file());
     assert_eq!(installer.update("notes", None).unwrap(), None);
-    version.set("2");
+    *version.lock().unwrap() = "2";
     assert_eq!(installer.update("notes", None).unwrap().unwrap().version, "2");
     installer.uninstall("notes").unwrap();
 
@@ -309,4 +325,88 @@ fn tags_are_ordered_as_versions() {
     assert!(version_of("stable").is_none() && version_of("").is_none());
     let remote = Remote::read("aa\tHEAD\nbb\trefs/tags/v1\ncc\trefs/tags/v1^{}\ndd\trefs/tags/v2-rc1\nee\trefs/tags/stable");
     assert_eq!((remote.head.as_deref(), remote.newest().as_deref(), remote.tags["v1"].as_str()), (Some("aa"), Some("v1"), "cc"));
+}
+
+#[test]
+fn a_plugin_is_taken_as_it_is_committed() {
+    if !has_git() {
+        return;
+    }
+    let tmp = Temp::new("committed");
+    let repo = tmp.0.join("repo");
+    let dir = repo.join("plugins").join("notes");
+    repository(&repo);
+    write(&dir, "notes", "1.0", "");
+    std::fs::write(dir.join("main.txt"), "a\nb\n").unwrap();
+    std::fs::write(repo.join(".gitignore"), "*.cache\nout/\n").unwrap();
+    assert!(committed(&dir, "sig").err().unwrap().contains("not committed"));
+    commit(&repo, None);
+    // What Git makes of it on Windows, and a file it ignores.
+    std::fs::remove_file(dir.join("main.txt")).unwrap();
+    in_repo(&dir, &["-c", "core.autocrlf=true", "checkout", "--", "main.txt"]);
+    assert_eq!(std::fs::read_to_string(dir.join("main.txt")).unwrap(), "a\r\nb\r\n");
+    std::fs::write(dir.join("x.cache"), "").unwrap();
+    std::fs::write(dir.join("sig"), "").unwrap();
+    std::fs::write(repo.join("elsewhere.txt"), "").unwrap();
+    let files = committed(&dir, "sig").unwrap().unwrap();
+    assert_eq!(std::fs::read_to_string(files.dir().join("main.txt")).unwrap(), "a\nb\n");
+    assert!(!files.dir().join("x.cache").exists() && !files.dir().join("sig").exists());
+    let gone = files.dir();
+    drop(files);
+    assert!(!gone.exists());
+    std::fs::write(dir.join("main.txt"), "other").unwrap();
+    assert!(committed(&dir, "sig").is_err());
+    // A folder the repository ignores is a folder like any other.
+    write(&repo.join("out"), "notes", "1.0", "");
+    assert!(committed(&repo.join("out"), "sig").unwrap().is_none());
+}
+
+/// Accepts connections and says nothing.
+fn silent() -> (std::net::TcpListener, String) {
+    let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("https://{}", server.local_addr().unwrap());
+    (server, address)
+}
+
+#[test]
+fn a_source_that_does_not_answer_is_given_up_and_git_is_stopped_with_its_helper() {
+    use std::io::Read;
+    if !has_git() {
+        return;
+    }
+    let tmp = Temp::new("silent");
+    let installer = Installer { patience: Duration::from_secs(3), ..tmp.installer() };
+    let (server, address) = silent();
+    // What git's helper sent first, and whether its connection ended.
+    let heard = std::thread::spawn(move || {
+        let (mut connection, _) = server.accept().unwrap();
+        connection.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
+        let mut buf = [0; 4096];
+        let first = connection.read(&mut buf).unwrap();
+        let end = std::iter::repeat_with(|| connection.read(&mut buf)).find(|r| !matches!(r, Ok(1..))).unwrap();
+        (first, end.map_err(|e| e.kind()))
+    });
+    let url = format!("{address}/notes.git");
+    let begun = Instant::now();
+    let e = installer.put("notes", &url, "", Some("1.0"), &|_| Ok(())).unwrap_err();
+    assert!(kind_of(&e) == ErrorKind::Cancelled && e.contains(&url) && e.contains("3 s"), "{e}");
+    assert!(begun.elapsed() < openecraft_base::timing::limit(Duration::from_secs(10)), "{:?}", begun.elapsed());
+    assert!(tmp.plugins().is_empty(), "{:?}", tmp.plugins());
+    let (first, end) = heard.join().unwrap();
+    assert!(first > 0 && matches!(end, Ok(0) | Err(std::io::ErrorKind::ConnectionReset)), "the helper still runs: {first} {end:?}");
+}
+
+#[test]
+fn a_download_that_does_not_end_is_given_up_and_what_is_installed_stays() {
+    let tmp = Temp::new("slow");
+    write(&tmp.0.join("source"), "notes", "1", "");
+    tmp.installer().install(&tmp.0.join("source").display().to_string(), "", None).unwrap();
+    let slow = Installer::new(tmp.0.join("plugins"), Vec::new(), &|_| {
+        std::thread::sleep(Duration::from_secs(8));
+        Err("too late".into())
+    });
+    let slow = Installer { patience: Duration::from_millis(200), ..slow };
+    let e = slow.put("notes", "https://example.com/notes.zip", "", None, &|_| Ok(())).unwrap_err();
+    assert!(kind_of(&e) == ErrorKind::Cancelled && e.contains("https://example.com/notes.zip"), "{e}");
+    assert_eq!(tmp.installer().installed().unwrap()[0].version, "1");
 }

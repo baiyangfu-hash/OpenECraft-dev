@@ -32,7 +32,8 @@ pub fn select_pages(prj: &Project, names: &[String], structure: &str) -> Result<
 
 /// The device and cable tags of pages (also those of the cables named on connection
 /// and cable definitions only).
-pub(crate) fn tags_of(pages: &[Page]) -> BTreeSet<String> {
+pub(crate) fn tags_of<'a>(pages: impl IntoIterator<Item = &'a Page>) -> BTreeSet<String> {
+    let pages: Vec<&Page> = pages.into_iter().collect();
     let mut tags: BTreeSet<String> = pages.iter().flat_map(|p| p.symbols.iter()).filter(|s| !s.tag.is_empty()).map(|s| s.tag.clone()).collect();
     tags.extend(pages.iter().flat_map(|p| p.wires.iter()).filter(|w| !w.cable.is_empty()).map(|w| w.cable.clone()));
     tags.extend(pages.iter().flat_map(|p| p.cable_defs.iter()).filter(|c| !c.cable.is_empty()).map(|c| c.cable.clone()));
@@ -104,7 +105,7 @@ pub fn extract(prj: &mut Project, name: &str, description: &str, pages: &[u64], 
     sub.with_all_options(|sub| keep_used(sub, prj));
     sub.subprojects = Subprojects {
         parent: Some(Parent { project: prj.info.name.clone(), name: name.into(), pages: pages.to_vec(), exported: date.into() }),
-        children: Vec::new(),
+        ..Default::default()
     };
     sub.info.name = name.into();
     if !description.is_empty() {
@@ -251,6 +252,7 @@ fn insert_whole(prj: &mut Project, sub: &Project, off: &[String], child: Child, 
             }
         }
     }
+    prj.migrate_shields();
     for p in &sub.parts {
         match prj.parts.iter_mut().find(|x| x.number == p.number) {
             Some(x) => *x = p.clone(),

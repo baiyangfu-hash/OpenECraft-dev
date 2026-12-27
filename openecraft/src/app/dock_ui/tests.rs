@@ -36,6 +36,29 @@ fn drawing_the_page_writes_nothing() {
     assert_eq!((app.session.prj.clone(), app.session.history.rev), (prj, rev));
 }
 
+#[test]
+fn the_scene_of_a_page_is_recorded_again_only_after_a_change() {
+    let (ctx, mut app) = app(openecraft_core::sample::demo_project());
+    app.editor.gpu_pages = true;
+    app.editor.keys_active = true;
+    let symbol = app.session.prj.pages[1].symbols[0].id;
+    app.editor.selection.insert(symbol);
+    let recorded = |app: &mut App, events| {
+        frame(app, &ctx, events);
+        app.editor.scene_stats.expect("drawn from the scene").recorded
+    };
+    recorded(&mut app, vec![]);
+    recorded(&mut app, vec![]);
+    assert!(!recorded(&mut app, vec![]), "nothing changed");
+    assert!(recorded(&mut app, vec![right()]), "moved in the frame");
+    assert!(recorded(&mut app, vec![]), "the change is in the project");
+    assert!(!recorded(&mut app, vec![]));
+    app.session.commit(true);
+    app.session.undo();
+    assert!(recorded(&mut app, vec![]), "undone");
+    assert!(!recorded(&mut app, vec![]));
+}
+
 /// Moves the first symbol of the page shown by the arrow key: one undo step, undone and redone exactly.
 fn nudge_is_one_step(prj: openecraft_core::model::Project) {
     let ids: Vec<u64> = prj.pages.iter().map(|p| p.id).collect();
@@ -562,4 +585,75 @@ fn a_finger_dragged_over_the_page_tabs_scrolls_them() {
     tab(vec![touch(egui::TouchPhase::End, to), button(to, false), egui::Event::PointerGone]);
     let after = tab(vec![]);
     assert!(after.x < before.x - 20.0, "{before:?} {after:?}");
+}
+
+/// Roadmap 2.41: a view of the project chosen in the Devices and the Pages pane shows there after a
+/// restart, with its groups and titles; without it the panes show the shipped views.
+#[test]
+fn the_views_chosen_show_again_after_a_restart() {
+    use openecraft_core::forms::{LevelKey, ReportRoot, ViewDef, ViewLevel};
+    let mut prj = openecraft_core::sample::demo_project();
+    let view = |name: &str, root, level: &str, leaf: &str| ViewDef { name: name.into(), root, levels: vec![ViewLevel { by: LevelKey::Format(level.into()) }], leaf: leaf.into(), ..Default::default() };
+    prj.forms.view_defs = vec![view("my_devices", ReportRoot::Device, "device.location", "\"D \" & device.tag"), view("my_pages", ReportRoot::Page, "page.description", "\"P \" & page.name")];
+    let mut shell = super::super::ShellState::default();
+    shell.pane_views.choose(&ReportRoot::Device, "my_devices");
+    shell.pane_views.choose(&ReportRoot::Page, "my_pages");
+    let stored = serde_json::to_string(&shell).unwrap();
+    let texts = |ctx: &egui::Context, app: &mut App, tab: LeftTab| {
+        let mut texts = Vec::new();
+        for _ in 0..3 {
+            app.devices_pane.update(ctx, &mut app.session, &app.plugins, &app.shell.pane_views, "");
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(700., 2000.))), ..Default::default() };
+            let out = ctx.run_ui(input, |ui| {
+                let idx = std::mem::take(&mut app.session.index);
+                app.view_menu(ui, tab);
+                app.navigator(ui, &idx, tab);
+                app.session.index = idx;
+            });
+            texts = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some(t.galley.text().to_string()) } else { None }).collect();
+            out.drop_without_applying_deltas();
+        }
+        texts
+    };
+    let (ctx, mut again) = app(prj);
+    again.shell = serde_json::from_str(&stored).unwrap();
+    let devices = texts(&ctx, &mut again, LeftTab::Devices);
+    assert!(devices.iter().any(|t| t.starts_with("D ")), "{devices:?}");
+    let pages = texts(&ctx, &mut again, LeftTab::Pages);
+    assert!(pages.iter().any(|t| t.starts_with("P ")), "{pages:?}");
+    again.session.edit(openecraft_core::engine::Origin::Editor, "gone", |p| p.forms.view_defs.clear());
+    for (tab, start) in [(LeftTab::Devices, "D "), (LeftTab::Pages, "P ")] {
+        let shipped = texts(&ctx, &mut again, tab);
+        assert!(shipped.len() > 3 && !shipped.iter().any(|t| t.starts_with(start)), "{shipped:?}");
+    }
+}
+
+/// A filter that fails keeps no row: the pane says why it is empty.
+#[test]
+fn the_pages_messages_and_review_panes_show_why_a_format_of_their_view_failed() {
+    use openecraft_core::forms::{ReportRoot, ViewDef};
+    let mut prj = openecraft_core::sample::demo_project();
+    let page = prj.pages[0].id;
+    openecraft_core::review::add_comment(&mut prj, page, openecraft_core::geom::p(1.0, 1.0), "user", "2026-12-24", "text");
+    let panes = [(LeftTab::Pages, ReportRoot::Page, "no_page"), (LeftTab::Check, ReportRoot::Issue, "no_issue"), (LeftTab::Review, ReportRoot::Comment, "no_comment")];
+    prj.forms.view_defs = panes.iter().map(|(_, root, name)| ViewDef { name: name.to_string(), root: root.clone(), filter: name.to_string(), ..Default::default() }).collect();
+    let (ctx, mut app) = app(prj);
+    app.session.analysis.issues = vec![openecraft_core::issue::Issue::plain(openecraft_core::issue::Severity::Error, "message", None)];
+    for (tab, root, name) in panes {
+        app.shell.pane_views.choose(&root, name);
+        let mut texts = Vec::new();
+        for _ in 0..2 {
+            app.check_ui.update(&mut app.session, &app.plugins, &app.shell.pane_views);
+            app.review_ui.update(&mut app.session, &app.plugins, &app.shell.pane_views);
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 900.))), ..Default::default() };
+            let out = ctx.run_ui(input, |ui| {
+                let idx = std::mem::take(&mut app.session.index);
+                app.navigator(ui, &idx, tab);
+                app.session.index = idx;
+            });
+            texts = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some(t.galley.text().to_string()) } else { None }).collect();
+            out.drop_without_applying_deltas();
+        }
+        assert!(texts.iter().any(|t| t.contains(name)), "{name}: {texts:?}");
+    }
 }

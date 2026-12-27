@@ -38,7 +38,7 @@ pub fn structured_bench_project(pages: usize, seed: u64) -> Project {
 }
 
 fn bench(pages: usize, seed: u64, structured: bool) -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo { name: format!("Benchmark {pages} pages"), company: "OpenECraft".into(), creator: "OpenECraft".into(), date: "2026-11-30".into(), revision: "A".into(), ..Default::default() };
     prj.apply_preset(crate::potentials::Preset::Iec60204);
     prj.wire_colors = true;
@@ -120,10 +120,42 @@ fn bench(pages: usize, seed: u64, structured: bool) -> Project {
             ..Default::default()
         });
         let wires = prj.pages[page].wires.iter().filter(|w| w.a == p(260.0, 104.0) && w.b == p(260.0, 176.0)).map(|w| w.id).collect();
-        crate::ops::assign_cores(&mut prj, page, &wires, &tag);
+        let cores = crate::ops::cores_for(&mut prj, page, &wires, &tag);
+        crate::line::put_cores(&mut prj, &cores);
     }
     number_wires(&mut prj);
-    crate::line::sync(&mut prj);
+    crate::line::migrate(&mut prj);
+    prj
+}
+
+/// The demo project with its schematic pages copied until it has at least `pages` pages (whole
+/// copies of all of them); every copy gets new ids and device tags of its own (`=C1-K1`, not
+/// placed in the panel). The benchmark projects of the speed budgets (roadmap 1.1) and of the
+/// `scale` example of `openecraft-api`, the reference by decision 0.12.
+pub fn scale_project(pages: usize) -> Project {
+    let mut prj = demo_project();
+    let templates: Vec<_> = prj.pages.iter().filter(|p| p.kind == PageKind::Schematic).cloned().collect();
+    let mut n = 0;
+    while prj.pages.len() < pages {
+        n += 1;
+        for t in &templates {
+            let mut p = t.clone();
+            p.id = prj.new_id();
+            p.name = format!("{}.{n}", t.name);
+            p.function = format!("C{n}");
+            for s in &mut p.symbols {
+                s.id = prj.new_id();
+                if s.tag.starts_with('-') {
+                    s.set_tag(format!("=C{n}{}", s.tag));
+                }
+            }
+            for w in &mut p.wires {
+                w.id = prj.new_id();
+            }
+            prj.pages.push(p);
+        }
+    }
+    prj.normalize();
     prj
 }
 
@@ -140,7 +172,7 @@ const BIG_CELLS: usize = 100;
 /// texts and a reference drawing of 20,000 lines and circles on a black layer, in a grid
 /// of [`BIG_CELLS`] × [`BIG_CELLS`] cells. `seed` varies the symbols.
 pub fn big_page_project(seed: u64) -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo { name: "Benchmark page of 100,000 entities".into(), company: "OpenECraft".into(), creator: "OpenECraft".into(), date: "2026-12-07".into(), revision: "A".into(), ..Default::default() };
     prj.apply_preset(crate::potentials::Preset::Iec60204);
     let page = add_page(&mut prj, "1", "Dense page", PageKind::Schematic);

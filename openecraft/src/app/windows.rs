@@ -3,7 +3,93 @@ use crate::shortcuts::Shortcut;
 use openecraft_core::analysis::{Progress, Step};
 pub(crate) use openecraft_panes::app::windows::*;
 
+/// How long a request to join is on screen before its buttons answer, in seconds.
+const ANSWER_AFTER: f64 = 0.5;
+
+/// Whether the request `id` is on screen for [`ANSWER_AFTER`]; called once a frame with the one shown.
+fn settled(ctx: &egui::Context, id: &str) -> bool {
+    let (key, now) = (egui::Id::unique("join_request_shown"), ctx.input(|i| i.time));
+    let since = ctx.data(|d| d.get_temp::<(String, f64)>(key)).filter(|(last, _)| last == id).map_or(now, |(_, since)| since);
+    ctx.data_mut(|d| d.insert_temp(key, (id.to_string(), since)));
+    now - since >= ANSWER_AFTER
+}
+
+/// Who asks to join `project` and what the keys met say of it. What the other computer says of
+/// itself stands in fields of its own, each cut to one line, never in a sentence of this program:
+/// a name like "Ann, known since 2024" is not taken for what the program found out.
+fn request_content(ui: &mut egui::Ui, request: &openecraft_core::store::share::peer::JoinRequest, project: &str) {
+    use openecraft_core::store::share::peer::{Recognition, Role};
+    ui.label(match request.role {
+        Role::Editor => tr_fmt!("A computer asks to join {} as editor.", project),
+        Role::Reader => tr_fmt!("A computer asks to join {} as reader.", project),
+    });
+    for (field, claimed) in [(tr("User, as it says:"), &request.peer.user), (tr("Computer, as it says:"), &request.peer.computer)] {
+        ui.horizontal(|ui| {
+            ui.weak(field);
+            ui.add(egui::Label::new(RichText::new(claimed).strong()).truncate());
+        });
+    }
+    let error = crate::style::error();
+    if let Some(warning) = request.recognition.request_warning() {
+        ui.colored_label(error, warning);
+    }
+    match &request.recognition {
+        Recognition::Known { since } => ui.label(tr_fmt!("Known since {}.", openecraft_parts::date_from_unix(since / 1000))),
+        Recognition::New => ui.label(tr("Not met before.")),
+        Recognition::NewComputer => ui.label(tr("The user is known, the computer was not met before. Compare the code if unsure.")),
+        Recognition::DoubleCheck { .. } | Recognition::Renamed { .. } | Recognition::Unread => return,
+    };
+}
+
 impl App {
+    /// Does what the Reports pane asked.
+    pub(super) fn reports_asked(&mut self, ctx: &egui::Context, out: ReportsOut) {
+        if let Some((page, id)) = out.jump {
+            self.goto(page, id);
+        }
+        if let Some(row) = out.probe_row {
+            self.probe_bom_line(row);
+        }
+        if let Some(kind) = out.form {
+            self.forms_ui.open_report(kind);
+        }
+        if out.blocks {
+            self.report_blocks_ui.open = true;
+        }
+        if let Some(e) = out.failure {
+            self.notify_error(ctx, tr_fmt!("Export failed: {}", e));
+        }
+        if let Some((name, bytes)) = out.xlsx {
+            self.export_bytes(ctx, name, ("Excel", "xlsx"), &bytes);
+        }
+        if let Some((name, csv)) = out.csv {
+            self.export(ctx, name, ("CSV", "csv"), csv);
+        }
+        if let Some(kind) = out.add_page {
+            self.add_page(PageKind::Report(kind));
+        }
+    }
+
+    /// Does what the Page properties pane asked.
+    pub(super) fn page_properties_asked(&mut self, ctx: &egui::Context, out: PagePropertiesOut) {
+        for e in out.errors {
+            self.notify_error(ctx, e);
+        }
+        if let Some(a) = out.ref_action {
+            self.ref_drawing_action(ctx, a);
+        }
+        if out.choose_document {
+            self.pages_ui.replace_document = Some(self.session.page);
+            self.io.open(ctx, Purpose::Document);
+        }
+        if out.save_document {
+            self.save_document(ctx, self.session.page);
+        }
+        if let Some(a) = out.section {
+            self.section_action(ctx, a);
+        }
+    }
+
     /// Asks what becomes of the text sizes of a project made before they were heights of the
     /// capitals (ISO 3098): the command `upgrade_text_heights`, one undoable step.
     fn text_heights_window(&mut self, ctx: &egui::Context) {
@@ -80,9 +166,13 @@ impl App {
         self.upgrade_window(ctx);
         self.text_heights_window(ctx);
         self.raised_window(ctx);
+        self.join_request_window(ctx);
+        self.confirm_host_window(ctx);
+        self.known_computers_window(ctx);
         self.reconnect_window(ctx);
         self.server_project_window(ctx);
         self.delete_page_window(ctx);
+        self.drawing_insert_ask(ctx);
         self.pick_folder_window(ctx);
         self.remove_layout_window(ctx);
         self.export_form_window(ctx);
@@ -300,6 +390,182 @@ impl App {
         }
     }
 
+    /// The requests of computers to join the project this window hosts, one at a time: approve
+    /// or deny. The code shows on both screens; comparing it is optional
+    /// ([`openecraft_core::store::share::peer::Approvals`]). A window beside the work, which goes on:
+    /// anybody who can read the share can ask.
+    fn join_request_window(&mut self, ctx: &egui::Context) {
+        let Some(request) = self.session.join_requests().into_iter().next() else { return };
+        // A request goes when its guest stops asking.
+        ctx.request_repaint_after(std::time::Duration::from_secs(1));
+        // A click meant for what was there before answers no request that just came.
+        let ready = settled(ctx, request.id());
+        let mut answer = None;
+        egui::Window::new(tr("Request to join")).id(egui::Id::unique(("join_request", request.id()))).collapsible(false).resizable(false).show(ctx, |ui| {
+            ui.set_width(420.0);
+            request_content(ui, &request, &self.session.prj.info.name);
+            ui.add_space(4.0);
+            ui.label(RichText::new(&request.code).monospace().size(22.0).strong());
+            ui.weak(tr("The other computer shows the same code. Comparing it is optional."));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Approve")).clicked() {
+                    answer = Some(true);
+                }
+                if ui.button(tr("Deny")).clicked() {
+                    answer = Some(false);
+                }
+            });
+        });
+        match answer.filter(|_| ready) {
+            Some(true) => _ = self.session.approve_join(&request),
+            Some(false) => _ = self.session.deny_join(&request),
+            None => {}
+        }
+    }
+
+    /// Asks this program's user before a joined project sends anything to a host whose key the
+    /// keys met warn of ([`openecraft_core::store::share::peer::Recognition::host_warning`]). Only then: a
+    /// host known or new is joined without a click. Cancel keeps it waiting.
+    fn confirm_host_window(&mut self, ctx: &egui::Context) {
+        let Some(((host, recognition, code), edits)) = self.session.host_to_confirm() else { return };
+        let id = egui::Id::unique(("confirm_host", &host.key));
+        if ctx.data(|d| d.get_temp::<bool>(id)).unwrap_or(false) {
+            return;
+        }
+        let mut answer = None;
+        let modal = egui::Modal::new(id.with("modal")).show(ctx, |ui| {
+            ui.set_width(420.0);
+            ui.label(match (edits, code.is_empty()) {
+                (true, false) => tr_fmt!("Join {} ({}) as editor? Compare the code {} first.", host.user, host.computer, code),
+                (false, false) => tr_fmt!("Join {} ({}) as reader? Compare the code {} first.", host.user, host.computer, code),
+                (true, true) => tr_fmt!("Join {} ({}) as editor? Compare the host's key first: {}", host.user, host.computer, host.key),
+                (false, true) => tr_fmt!("Join {} ({}) as reader? Compare the host's key first: {}", host.user, host.computer, host.key),
+            });
+            if let Some(warning) = recognition.host_warning() {
+                ui.colored_label(crate::style::error(), warning);
+            }
+            ui.add_space(4.0);
+            if code.is_empty() {
+                ui.weak(tr("The host shows its key in the window Known computers."));
+            } else {
+                ui.label(RichText::new(&code).monospace().size(22.0).strong());
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Join")).clicked() {
+                    answer = Some(true);
+                }
+                if ui.button(tr("Cancel")).clicked() {
+                    answer = Some(false);
+                }
+            });
+        });
+        if answer.is_none() && modal.should_close() {
+            answer = Some(false);
+        }
+        match answer {
+            Some(true) => self.session.confirm_host(&host.key),
+            Some(false) => ctx.data_mut(|d| {
+                d.insert_temp(id, true);
+            }),
+            None => {}
+        }
+    }
+
+    /// The users and computers met over a project folder on a share and the readers the hosted
+    /// project lets in without asking, each removable ([`Cmd::KnownComputers`]).
+    fn known_computers_window(&mut self, ctx: &egui::Context) {
+        use openecraft_core::store::share::peer::{self, KnownPeers};
+        let id = egui::Id::unique(super::commands_ui::KNOWN_COMPUTERS);
+        let mut open = ctx.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
+        if !open {
+            return;
+        }
+        let dir = peer::device_dir();
+        let known = dir.map_or(Ok(KnownPeers::default()), KnownPeers::load);
+        let (mut remove, mut forget, mut end) = (None, None, None);
+        egui::Window::new(tr("Known computers")).id(id).open(&mut open).collapsible(false).show(ctx, |ui| {
+            if let Ok(device) = peer::device() {
+                ui.label(tr("The key of this computer, for others to compare:"));
+                ui.add(egui::Label::new(RichText::new(device.public()).monospace()).selectable(true));
+                if let Some(why) = peer::device_problem() {
+                    ui.colored_label(crate::style::error(), tr_fmt!("The key of this computer cannot be kept, so it is another one in each run: {}", why));
+                }
+                ui.separator();
+            }
+            match &known {
+                Ok(known) if known.users.is_empty() => _ = ui.weak(tr("No computer was met yet.")),
+                Ok(_) => {}
+                Err(e) => _ = ui.colored_label(crate::style::error(), tr_fmt!("The list of known computers cannot be read: {}", openecraft_i18n::io_error(e))),
+            }
+            for user in known.iter().flat_map(|known| &known.users) {
+                ui.horizontal(|ui| {
+                    ui.strong(&user.user);
+                    if ui.small_button(tr("Remove user")).clicked() {
+                        remove = Some((user.user.clone(), None));
+                    }
+                });
+                for key in &user.keys {
+                    ui.horizontal(|ui| {
+                        ui.label(tr_fmt!("{}, met {} to {}", key.computer, openecraft_parts::date_from_unix(key.first / 1000), openecraft_parts::date_from_unix(key.last / 1000)));
+                        ui.weak(RichText::new(key.key.get(..16).unwrap_or_default()).monospace()).on_hover_text(&key.key);
+                        if ui.small_button(tr("Remove key")).clicked() {
+                            remove = Some((user.user.clone(), Some(key.key.clone())));
+                        }
+                    });
+                }
+            }
+            let editors = self.session.editors();
+            if !editors.is_empty() {
+                ui.separator();
+                ui.strong(tr("Editors let in now"));
+                for editor in editors {
+                    ui.push_id(editor.id(), |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(format!("{} ({})", editor.peer.user, editor.peer.computer));
+                            ui.weak(RichText::new(editor.peer.key.get(..16).unwrap_or_default()).monospace()).on_hover_text(&editor.peer.key);
+                            if ui.small_button(tr("End editing")).on_hover_text(tr("The program changes the project no more until you let it in again")).clicked() {
+                                end = Some(editor.clone());
+                            }
+                        });
+                    });
+                }
+            }
+            let readers = self.session.remembered_readers();
+            if !readers.is_empty() {
+                ui.separator();
+                ui.strong(tr("Readers let in without asking"));
+                for reader in readers {
+                    ui.horizontal(|ui| {
+                        ui.label(format!("{} ({})", reader.user, reader.computer));
+                        if ui.small_button(tr("Forget")).clicked() {
+                            forget = Some(reader.key.clone());
+                        }
+                    });
+                }
+            }
+        });
+        if let (Some((user, key)), Some(dir)) = (remove, dir) {
+            let changed = KnownPeers::change(dir, |known| match key {
+                Some(key) => known.remove_key(&key),
+                None => known.remove_user(&user),
+            });
+            if let Err(e) = changed {
+                self.notify_error(ctx, tr_fmt!("Saving failed: {}", e));
+            }
+        }
+        if let Some(key) = forget {
+            if let Err(e) = self.session.forget_reader(&key) {
+                self.notify_error(ctx, tr_fmt!("Saving failed: {}", e));
+            }
+        }
+        if let Some(editor) = end {
+            self.session.end_editor(&editor);
+        }
+        ctx.data_mut(|d| d.insert_temp(id, open));
+    }
+
     /// Asks for the folder of a split project whose index was picked in the browser
     /// (a picker opens only on a click).
     fn pick_folder_window(&mut self, ctx: &egui::Context) {
@@ -367,131 +633,9 @@ impl App {
         });
         if let Some(delete) = answer {
             self.confirm_delete_page = None;
-            if delete && self.session.may_delete_page(page, self.page_held_by_other(page)) {
+            if delete && self.session.may_delete_page(page, self.page_kept(page)) {
                 self.delete_page(ctx, page);
             }
-        }
-    }
-
-    /// The Reports pane: the reports of the registry on the left, the table on the right.
-    #[allow(clippy::too_many_lines)]
-    pub(super) fn reports_pane(&mut self, ui: &mut egui::Ui) {
-        let ctx = &ui.ctx().clone();
-        let mut jump = None;
-        let mut probe_row: Option<usize> = None;
-        let mut export = None;
-        let mut export_xlsx = None;
-        let mut add_page = None;
-        egui::Panel::left("report_list").resizable(true).default_size(220.0).min_size(140.0).frame(egui::Frame::NONE.inner_margin(egui::Margin { right: 6, ..Default::default() })).show(ui, |ui| {
-            openecraft_ui::ui_kit::card(ui, |ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.report_filter).hint_text(tr("Filter…")).desired_width(f32::INFINITY))
-                    .on_hover_text(tr("Title or standard, e.g. VDE 0100-600"));
-                let reports = self.report_list(&self.report_filter);
-                egui::ScrollArea::vertical().id_salt("report_list").auto_shrink([false, false]).show(ui, |ui| {
-                    for (k, title) in &reports {
-                        ui.selectable_value(&mut self.report_kind, *k, title);
-                    }
-                });
-            });
-        });
-        egui::CentralPanel::default().frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 6, ..Default::default() })).show(ui, |ui| {
-            let kind = self.report_kind;
-            openecraft_ui::ui_kit::toolbar(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    openecraft_ui::ui_kit::card_header(ui, &self.report_title(kind));
-                    ui.separator();
-                    if icons::text_button(ui, Icon::Download, tr("Export CSV")).clicked() {
-                        export = Some(kind);
-                    }
-                    if icons::text_button(ui, Icon::Download, tr("Export Excel")).clicked() {
-                        export_xlsx = Some(kind);
-                    }
-                    if icons::text_button(ui, Icon::FileNew, tr("Insert as report page")).clicked() {
-                        add_page = Some(kind);
-                    }
-                    if icons::text_button(ui, Icon::Forms, tr("Form…")).on_hover_text(tr("Columns, filter, sort order and rows of the report pages")).clicked() {
-                        self.forms_ui.open_report(kind);
-                    }
-                    if icons::text_button(ui, Icon::Report, tr("Report blocks…")).on_hover_text(tr("Generate report pages per strip, plug, cable or device")).clicked() {
-                        self.report_blocks_ui.open = true;
-                    }
-                });
-            });
-            let Some(table) = self.session.report(kind) else {
-                if self.session.report_pending(kind) {
-                    ui.spinner();
-                } else {
-                    ui.weak(tr("(no entries)"));
-                }
-                return;
-            };
-            openecraft_ui::ui_kit::card(ui, |ui| {
-                egui::ScrollArea::both().id_salt("report_table").auto_shrink([false, false]).show(ui, |ui| {
-                    egui::Grid::new("report").striped(true).spacing([14.0, 4.0]).show(ui, |ui| {
-                        for h in table.header_texts() {
-                            ui.label(RichText::new(h).strong());
-                        }
-                        ui.end_row();
-                        // A row is looked up in the bill of materials of the analysis shown: only a table made for it can be clicked.
-                        let is_bom = kind == ReportKind::BillOfMaterials.into() && self.session.report_current(kind);
-                        let bom = if is_bom { openecraft_integration::integration::bom(&self.session.prj, &self.session.analysis) } else { Vec::new() };
-                        let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, self.session.page, &bom, &[]);
-                        // `integration::bom` leaves out the rows without a part: count the lines it keeps.
-                        let mut line = 0;
-                        for (row, target) in table.rows.iter().zip(&table.targets) {
-                            let index = (is_bom && row.len() > 7 && !row[3].is_empty()).then(|| {
-                                line += 1;
-                                line - 1
-                            });
-                            let here = index.is_some_and(|i| shown.bom.contains(&i));
-                            for (i, cell) in row.iter().enumerate() {
-                                if is_bom && i == 3 {
-                                    let text = if here { RichText::new(cell).strong() } else { RichText::new(cell) };
-                                    if ui.selectable_label(here, text).clicked() {
-                                        probe_row = index;
-                                    }
-                                } else if i == 0 && target.is_some() {
-                                    if ui.link(cell).clicked() {
-                                        jump = *target;
-                                    }
-                                } else {
-                                    ui.label(cell);
-                                }
-                            }
-                            ui.end_row();
-                        }
-                    });
-                    if table.rows.is_empty() {
-                        ui.weak(tr("(no entries)"));
-                    }
-                });
-            });
-        });
-        if let Some((pg, id)) = jump {
-            self.goto(pg, id);
-        }
-        if let Some(index) = probe_row {
-            self.probe_bom_line(index);
-        }
-        if let Some(kind) = export_xlsx {
-            self.session.analysis_now(&self.plugins);
-            if let Some(t) = self.session.analysis.report(&self.session.prj, kind) {
-                let title = self.report_title(kind);
-                let bytes = openecraft_core::xlsx::write(&[(title.clone(), t.sheet_rows())]);
-                let name = format!("{}.xlsx", title.replace(' ', "_").to_lowercase());
-                self.export_bytes(ctx, name, ("Excel", "xlsx"), &bytes);
-            }
-        }
-        if let Some(kind) = export {
-            self.session.analysis_now(&self.plugins);
-            if let Some(t) = self.session.analysis.report(&self.session.prj, kind) {
-                let csv = t.to_csv_bom();
-                let name = format!("{}.csv", self.report_title(kind).replace(' ', "_").to_lowercase());
-                self.export(ctx, name, ("CSV", "csv"), csv);
-            }
-        }
-        if let Some(kind) = add_page {
-            self.add_page(PageKind::Report(kind));
         }
     }
 
@@ -558,7 +702,8 @@ impl App {
                 let current = if forms.default_title_block.is_empty() { openecraft_core::forms::STANDARD.to_string() } else { forms.default_title_block.clone() };
                 egui::ComboBox::from_id_salt("prjtb").selected_text(&current).show_ui(ui, |ui| {
                     for n in prj_tb_names.iter().cloned() {
-                        if ui.selectable_label(n == current, &n).clicked() && n != current {
+                        let title = openecraft_canvas::with_standard(&self.session.prj, "title_block", &n, n.clone());
+                        if ui.selectable_label(n == current, title).clicked() && n != current {
                             steps.push(ProjectStep::TitleBlock(n));
                         }
                     }
@@ -622,6 +767,7 @@ impl App {
         self.arrange_windows(ctx);
         self.copied_folder_window(ctx);
         self.copy_project_window(ctx);
+        self.git_clone_window(ctx);
         self.save_macro_dialog(ctx);
         self.new_strip_dialog(ctx);
         self.macro_properties_dialog(ctx);
@@ -634,31 +780,6 @@ impl App {
         self.floating_panes(ctx);
     }
 
-    /// The parts management (database and project parts) as a pane.
-    pub(super) fn parts_pane(&mut self, ui: &mut egui::Ui) {
-        let ctx = ui.ctx().clone();
-        self.parts_ui.no_project = self.closed;
-        // Built only for a search, so that an edit does not read the part files.
-        // Kept per state, built again when the pane edited the text of a part between commits.
-        let narrowing = if self.parts_ui.filters_project_text() { self.session.parts_narrowing() } else { None };
-        // Drawn on a copy of the project: what the pane changed in the project's parts is an edit that stays open.
-        let may_edit = view_may_edit(&ctx, ui.max_rect());
-        let prj = self.view_copy.get(&self.session);
-        let actions = self.parts_ui.manager(ui, &mut self.parts_db, prj, narrowing.as_deref());
-        if let Err(e) = self.view_copy.finish(&mut self.session, may_edit) {
-            self.notify_error(&ctx, e);
-        }
-        self.parts_actions(&ctx, actions);
-    }
-
-    /// The data portal (parts server) as a pane.
-    pub(super) fn portal_pane(&mut self, ui: &mut egui::Ui) {
-        let ctx = ui.ctx().clone();
-        self.parts_ui.portal.show_logos = self.shell.catalog_logos;
-        let actions = self.parts_ui.portal(ui, &mut self.parts_db);
-        self.parts_actions(&ctx, actions);
-    }
-
     /// Page properties asked for a page (navigator, page tabs, properties): that page
     /// is opened and the pane shows it.
     pub(super) fn page_properties_request(&mut self) {
@@ -668,234 +789,6 @@ impl App {
             }
             self.show_pane(Pane::Tool(ToolPane::PageProperties));
         }
-    }
-
-    /// Page properties of the current page, as a tab beside the properties at the right:
-    /// choosing another page shows its properties. Drawn on a copy of the page's fields: what
-    /// the user typed or dragged is an edit that stays open (`open_page`), a click or a choice
-    /// one undo step (`page_step`), both refused when the row holds another page by then.
-    #[allow(clippy::too_many_lines)]
-    pub(super) fn page_properties_pane(&mut self, ui: &mut egui::Ui) {
-    let ctx = &ui.ctx().clone();
-    {
-        let pi = self.session.page;
-        let mut steps = Vec::new();
-        let mut document_action = None;
-        let mut move_to = None;
-        let mut ref_action = None;
-        let mut edited = None;
-        let ref_folder = self.ref_folder();
-        let report_info = report_page_ui::report_info(&self.session.prj, &self.session.analysis, pi);
-        if pi < self.session.prj.pages.len() {
-            let tb_names = openecraft_core::forms::names(&self.session.prj);
-            let frame_names = openecraft_core::frame::names(&self.session.prj);
-            let page_aspects = self.session.prj.structures.page_aspects();
-            let structure_entries = self.session.prj.structures.entries().cloned().collect::<Vec<_>>();
-            let structures = self.session.prj.structures.clone();
-            let reports = self.report_list("");
-            let levels: Vec<(u64, String)> = self.session.prj.layout.buildings.iter().flat_map(|b| b.levels.iter().map(move |l| (l.id, format!("{} {}", b.name, l.name)))).collect();
-            let sections = (!self.session.prj.sections.is_empty()).then(|| (self.section_choices(), openecraft_core::sections::of_page(&self.session.prj, pi)));
-            // The same rule as the Grid size menu and `set_page --grid`.
-            let grid_editable = self.page_editable();
-            let prj = &self.session.prj;
-            let page = PageAt::of(prj, pi);
-            let real = &prj.pages[pi];
-            // The copy drawn on keeps no grid size: the row shows the page's own.
-            let own_grid = real.own_grid();
-            let (empty, document) = (real.is_empty(), real.graphics_ready().map(|g| g.document().map(|doc| (doc.name.clone(), doc.kind().title(), openecraft_core::document::size_text(doc.size())))));
-            let before = PageFields::of(real);
-            let mut pg = before.page(real);
-            let pg = &mut pg;
-            let page_title = structure::page_full_name(pg);
-            egui::ScrollArea::vertical().id_salt("page_properties").auto_shrink([false, false]).show(ui, |ui| {
-                openecraft_ui::ui_kit::identity_header(ui, Icon::PageProperties, &page_title, &pg.kind.label(), None, |_| {});
-                ui.add_space(6.0);
-                openecraft_ui::ui_kit::card(ui, |ui| {
-                    egui::Grid::new("pgprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-                        ui.label(tr("Page name / number"));
-                        ui.add(egui::TextEdit::singleline(&mut pg.name).desired_width(ui.available_width().max(140.0)));
-                        ui.end_row();
-                        move_to = sections.as_ref().and_then(|(choices, current)| sections_ui::section_row(ui, choices, *current, !pg.locked));
-                        ui.label(tr("Description"));
-                        ui.add(egui::TextEdit::singleline(&mut pg.description).desired_width(ui.available_width().max(140.0)));
-                        ui.end_row();
-                        ui.label(tr("Page type"));
-                        let mut kind = pg.kind;
-                        egui::ComboBox::from_id_salt("pgkind").selected_text(kind.label()).show_ui(ui, |ui| {
-                            ui.selectable_value(&mut kind, PageKind::Schematic, PageKind::Schematic.label());
-                            ui.selectable_value(&mut kind, PageKind::Overview, PageKind::Overview.label());
-                            ui.selectable_value(&mut kind, PageKind::Graphic, PageKind::Graphic.label());
-                            ui.selectable_value(&mut kind, PageKind::Document, PageKind::Document.label());
-                            ui.selectable_value(&mut kind, PageKind::Cover, PageKind::Cover.label());
-                            for (k, title) in &reports {
-                                ui.selectable_value(&mut kind, PageKind::Report(*k), tr_fmt!("Report: {}", title));
-                            }
-                            for e in &prj.layout.enclosures {
-                                ui.selectable_value(&mut kind, PageKind::Mounting(e.id), tr_fmt!("Mounting layout {}", e.name));
-                            }
-                            for e in &prj.layout.enclosures {
-                                ui.selectable_value(&mut kind, PageKind::Drilling(e.id), tr_fmt!("Drilling pattern {}", e.name));
-                            }
-                            for e in &prj.layout.enclosures {
-                                ui.selectable_value(&mut kind, PageKind::Model(e.id), tr_fmt!("Model view {}", e.name));
-                            }
-                            // One entry; the level is chosen below with the other options of the plan.
-                            if let Some(&(first, _)) = levels.first() {
-                                let plan = matches!(kind, PageKind::InstallationPlan(_));
-                                if ui.selectable_label(plan, PageKind::InstallationPlan(first).label()).clicked() && !plan {
-                                    kind = PageKind::InstallationPlan(first);
-                                }
-                            }
-                        });
-                        if kind != pg.kind {
-                            steps.push(PageStep::Kind(kind));
-                        }
-                        ui.end_row();
-                        ui.label(tr("Title block"));
-                        let mut title_block = pg.title_block.clone();
-                        let shown = if title_block.is_empty() { tr("(project default)").to_string() } else { title_block.clone() };
-                        egui::ComboBox::from_id_salt("pgtb").selected_text(shown).show_ui(ui, |ui| {
-                            ui.selectable_value(&mut title_block, String::new(), tr("(project default)"));
-                            for n in &tb_names {
-                                ui.selectable_value(&mut title_block, n.clone(), n);
-                            }
-                        });
-                        if title_block != pg.title_block {
-                            steps.push(PageStep::TitleBlock(title_block));
-                        }
-                        ui.end_row();
-                        ui.label(tr("Plot frame"));
-                        let mut frame = pg.frame.clone();
-                        let shown = if frame.is_empty() { tr("(project default)").to_string() } else { openecraft_core::frame::display_name(&frame) };
-                        egui::ComboBox::from_id_salt("pgframe").selected_text(shown).show_ui(ui, |ui| {
-                            ui.selectable_value(&mut frame, String::new(), tr("(project default)"));
-                            for n in &frame_names {
-                                ui.selectable_value(&mut frame, n.clone(), openecraft_core::frame::display_name(n));
-                            }
-                        });
-                        if frame != pg.frame {
-                            steps.push(PageStep::Frame(frame));
-                        }
-                        ui.end_row();
-                        if pg.kind.is_drawing() {
-                            ui.label(tr("Scale"));
-                            ui.horizontal_wrapped(|ui| {
-                                let mut scale = pg.scale;
-                                egui::ComboBox::from_id_salt("pgscale").selected_text(openecraft_core::graphics::scale_text(scale)).show_ui(ui, |ui| {
-                                    for s in openecraft_core::graphics::SCALES {
-                                        ui.selectable_value(&mut scale, s, openecraft_core::graphics::scale_text(s));
-                                    }
-                                });
-                                if scale.to_bits() != pg.scale.to_bits() {
-                                    steps.push(PageStep::Scale(scale));
-                                }
-                                ui.add(egui::DragValue::new(&mut pg.scale).range(0.001..=100_000.0).clamp_existing_to_range(false).speed(0.5).prefix("1 : "))
-                                    .on_hover_text(tr("Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it"));
-                            });
-                            ui.end_row();
-                            ui.label(tr("Grid"));
-                            if let (_, Some(grid)) = page_grid_field(ui, own_grid, grid_editable) {
-                                steps.push(PageStep::Grid(grid));
-                            }
-                            ui.end_row();
-                        }
-                    });
-                    if matches!(pg.kind, PageKind::Overview | PageKind::Graphic) {
-                        openecraft_ui::ui_kit::hairline(ui);
-                        ui.weak(tr("Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports)."));
-                    } else if !pg.kind.is_drawing() && !empty {
-                        openecraft_ui::ui_kit::hairline(ui);
-                        ui.colored_label(crate::style::lock(), tr("This page contains schematic content which is not evaluated on non-schematic pages."));
-                    }
-                    if pg.generated {
-                        openecraft_ui::ui_kit::hairline(ui);
-                        let mut generated = true;
-                        ui.checkbox(&mut generated, tr("Generated by the configurator"))
-                            .on_hover_text(tr("Replaced when the configurator generates again; switch off to keep the page"));
-                        if !generated {
-                            steps.push(PageStep::Generated(false));
-                        }
-                    }
-                });
-                let has_kind_card = matches!(pg.kind, PageKind::InstallationPlan(_) | PageKind::Model(_) | PageKind::Document) || report_info.is_some();
-                if has_kind_card {
-                    ui.add_space(6.0);
-                    openecraft_ui::ui_kit::card(ui, |ui| {
-                        if let PageKind::InstallationPlan(level) = pg.kind {
-                            plan_page_options(ui, pg, &prj.layout, level);
-                        }
-                        model_page_options(ui, pg, &prj.layout);
-                        let report_before = pg.report.clone();
-                        if let Some(action) = report_info.as_ref().and_then(|info| report_page_ui::report_page_options(ui, pg, info)) {
-                            // The report part goes with the action into one step, not into the edit that stays open.
-                            let after = std::mem::replace(&mut pg.report, report_before.clone());
-                            steps.push(PageStep::Report { action, before: Box::new(report_before), after: Box::new(after) });
-                        }
-                        if pg.kind == PageKind::Document {
-                            ui.horizontal_wrapped(|ui| {
-                                // Painted every frame: never waits for the drawn fields, shows the file once they are loaded.
-                                match &document {
-                                    Some(Some((name, kind, size))) => {
-                                        ui.label(RichText::new(name).strong());
-                                        ui.weak(format!("{kind}, {size}"));
-                                        if ui.button(tr("Save file…")).clicked() {
-                                            document_action = Some(false);
-                                        }
-                                    }
-                                    Some(None) => {
-                                        ui.weak(tr("No document embedded"));
-                                    }
-                                    None => {}
-                                }
-                                if ui.button(tr("Choose file…")).on_hover_text(tr("Embeds the file in the project (replaces the current one)")).clicked() {
-                                    document_action = Some(true);
-                                }
-                            });
-                        }
-                    });
-                }
-                ui.add_space(6.0);
-                openecraft_ui::ui_kit::card(ui, |ui| {
-                    if let Some((dt, move_devices)) = page_structure_ui(ui, pg, pi, &page_aspects, &structure_entries) {
-                        steps.push(PageStep::Structure(dt, move_devices));
-                    }
-                    if let Some((kind, code)) = page_aspects_ui(ui, pg, pi, &structures) {
-                        steps.push(PageStep::Aspect(kind, code));
-                    }
-                });
-                ui.add_space(6.0);
-                openecraft_ui::ui_kit::card(ui, |ui| {
-                    ref_action = ref_drawings_ui::section(ui, prj, openecraft_core::ref_drawing::Owner::Page(pi), ref_folder.as_deref());
-                });
-            });
-            edited = Some((page, before, PageFields::of(pg)));
-        }
-        if let Some((page, before, after)) = edited {
-            if let Err(e) = open_page(&mut self.session, page, &before, &after) {
-                self.notify_error(ctx, e);
-            }
-            for step in steps {
-                if let Err(e) = page_step(&mut self.session, page, step) {
-                    self.notify_error(ctx, e);
-                }
-            }
-        }
-        if let Some(a) = ref_action {
-            self.ref_drawing_action(ctx, a);
-        }
-        match document_action {
-            Some(true) => {
-                self.pages_ui.replace_document = Some(pi);
-                self.io.open(ctx, Purpose::Document);
-            }
-            Some(false) => self.save_document(ctx, pi),
-            None => {}
-        }
-        if let Some(id) = move_to {
-            self.section_action(ctx, sections_ui::SectionAction::MovePage(pi, id));
-        }
-    }
-
     }
 
     /// Takes the next key press (with modifiers) as the shortcut of the binding being
@@ -920,24 +813,6 @@ impl App {
             None => {}
         }
     }
-}
-
-/// The field *Grid* of the page properties: the grid size the page keeps (`own`, none: the user's applies), changed only
-/// where the page may be edited (`editable`). Gives the response of its combo box and the size chosen (0: none of its
-/// own), if one other than `own` was.
-fn page_grid_field(ui: &mut egui::Ui, own: Option<f32>, editable: bool) -> (egui::Response, Option<f32>) {
-    let shown = |g: f32| if g > 0.0 { format!("{g} mm") } else { tr("(your grid size)").to_string() };
-    let own = own.unwrap_or(0.0);
-    let mut chosen = own;
-    let r = ui.add_enabled_ui(editable, |ui| {
-        egui::ComboBox::from_id_salt("pggrid").selected_text(shown(own)).show_ui(ui, |ui| {
-            ui.selectable_value(&mut chosen, 0.0, shown(0.0));
-            for g in Page::GRIDS {
-                ui.selectable_value(&mut chosen, g, shown(g));
-            }
-        }).response.on_hover_text(tr("A grid size the page keeps as its own; (your grid size): the page uses yours"))
-    }).inner;
-    (r, (chosen != own).then_some(chosen))
 }
 
 #[cfg(test)]

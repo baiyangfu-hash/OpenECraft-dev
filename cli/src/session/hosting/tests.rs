@@ -369,6 +369,56 @@ fn the_pre_commit_fold_reaches_an_mcp_server_waiting_for_its_agent() {
     assert!(!local::is_hosted(&Native, &plant), "let go when the input ends");
 }
 
+/// An editor holds its changes back until the merge that waits in the files has its commit: the hook lets that one go.
+#[test]
+fn the_pre_commit_fold_lets_the_commit_of_a_merge_go_while_the_editor_holds_its_changes() {
+    if !openecraft_git::installed() {
+        return;
+    }
+    let dir = temp_dir("hosting-merge");
+    let file = demo_folder(&dir);
+    let plant = dir.join("plant");
+    let commit = ["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=no-hooks", "commit", "-q", "-m", "first"];
+    for args in [&["init", "-q"][..], &["add", "-A"], &commit] {
+        openecraft_git::git(&plant, args, None).unwrap();
+    }
+    let mut editor = editor_on(&file);
+    until_host(&mut editor);
+    let head = plant.join(".git/MERGE_HEAD");
+    std::fs::write(&head, openecraft_git::commit_of(&plant, "HEAD").unwrap() + "\n").unwrap();
+    editor.hold_for_merge().unwrap().wait_until_gone(head.clone());
+    let rename = |prj: &Project| {
+        let mut next = prj.clone();
+        next.info.name = "Meanwhile".into();
+        Ok(openecraft_core::engine::diff(prj, &next))
+    };
+    editor.edit_typed(Origin::Editor, "rename", rename).unwrap();
+    editor.commit(true);
+    // The journal writes beside the editor.
+    let start = Instant::now();
+    while all_lines(&plant).is_empty() {
+        assert!(start.elapsed() < Duration::from_secs(30), "no line in the journal");
+        editor.serve_clients(true);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let hook = std::thread::spawn({
+        let path = plant.to_str().unwrap().to_string();
+        move || crate::testing::run(&mut session(), "fold_journal", serde_json::json!({ "path": path }))
+    });
+    while !hook.is_finished() {
+        editor.serve_clients(true);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let out = hook.join().unwrap().unwrap();
+    assert!(out["waiting"].is_string(), "{out}");
+    assert_ne!(stored(&file).info.name, "Meanwhile", "held back");
+    // The commit ends the merge.
+    std::fs::remove_file(&head).unwrap();
+    editor.serve_clients(true);
+    editor.fold_now();
+    assert_eq!(stored(&file).info.name, "Meanwhile");
+}
+
 #[test]
 fn a_change_to_a_file_another_program_left_unreadable_waits_in_the_journal() {
     let dir = temp_dir("hosting-unreadable");
@@ -852,4 +902,172 @@ fn a_run_over_projects_refuses_the_folder_the_mcp_server_hosts_and_runs_on_other
     assert_eq!(stored(&other).info.company, "Run");
     assert!(s.hosts_path(&file), "the server still hosts its folder");
     assert_eq!(s.project().unwrap().info.name, "Hosted");
+}
+
+#[test]
+fn an_agent_is_told_once_of_a_computer_that_waits_and_again_when_it_asks_to_edit() {
+    let dir = temp_dir("hosting-asks");
+    let mut s = mcp_on(&demo_folder(&dir));
+    let Ok(local::Join::Joined(client)) = local::Client::join_to_read(&Native, &dir.join("plant")) else { panic!("joins the host") };
+    let mut bob = client.with_device(Arc::new(share::peer::Device::generate("bob", "PC-2").unwrap()));
+    let Err(local::Failed::Waiting(code, _)) = bob.fold() else { panic!("waits for the agent's user") };
+    assert_eq!(s.answer_join(&code, true), Ok(false), "only what the agent was told of");
+    let told = s.between_calls();
+    assert!(told.len() == 1 && told[0].contains("follow the project") && told[0].contains(&code), "{told:?}");
+    assert!(told[0].contains("calls itself \"bob\"") && told[0].contains("Ask your user"), "the name is a claim: {told:?}");
+    assert!(s.between_calls().is_empty(), "told once");
+    assert_eq!(s.answer_join("000 00", true), Ok(false));
+    assert_eq!(s.answer_join(&code.replace(' ', ""), true), Ok(true));
+    // The reader turns editor: a request of its own, asked for and told again.
+    bob.admit(&Native);
+    let Err(local::Failed::Waiting(code, _)) = bob.fold() else { panic!("asked again to edit") };
+    let told = s.between_calls();
+    assert!(told.len() == 1 && told[0].contains("change the project") && told[0].contains(&code), "{told:?}");
+    assert!(s.answer_join(&code, false).unwrap() && s.join_requests().unwrap().is_empty());
+    assert!(matches!(bob.fold(), Err(local::Failed::Denied(_))));
+}
+
+#[test]
+fn the_user_of_an_mcp_server_that_hosts_answers_a_request_on_the_command_line() {
+    let dir = temp_dir("hosting-terminal");
+    let manifest = demo_folder(&dir);
+    let server = mcp_on(&manifest);
+    let Ok(local::Join::Joined(client)) = local::Client::join_to_read(&Native, &dir.join("plant")) else { panic!("joins the host") };
+    let bob = client.with_device(Arc::new(share::peer::Device::generate("bob", "PC-2").unwrap()));
+    let Err(local::Failed::Waiting(code, _)) = bob.since(0, 0) else { panic!("waits") };
+    // The server answers the fold of the command line between its calls.
+    let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let ended = Arc::clone(&stop);
+    let serving = std::thread::scope(|scope| {
+        let opening = scope.spawn(move || {
+            let mut terminal = session();
+            terminal.open(&manifest.display().to_string()).unwrap();
+            let requests = crate::testing::run(&mut terminal, "share_requests", serde_json::json!({})).unwrap();
+            let out = crate::testing::run(&mut terminal, "share_approve", serde_json::json!({ "code": code })).unwrap();
+            ended.store(true, std::sync::atomic::Ordering::SeqCst);
+            (requests, out)
+        });
+        let mut server = server;
+        let start = Instant::now();
+        while !stop.load(std::sync::atomic::Ordering::SeqCst) && start.elapsed() < Duration::from_secs(30) {
+            server.between_calls();
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let (requests, _) = opening.join().unwrap();
+        assert_eq!(requests["requests"][0]["claimed_user"], "bob", "{requests}");
+        assert_eq!(requests["host_key"], share::peer::device().unwrap().public());
+        server
+    });
+    assert!(!matches!(bob.since(0, 0), Err(local::Failed::Waiting(..) | local::Failed::Denied(_))), "let in");
+    drop(serving);
+}
+
+#[test]
+fn a_transaction_sent_to_the_mcp_host_again_is_one_step() {
+    let dir = temp_dir("hosting-sent-again");
+    let file = demo_folder(&dir);
+    let mut s = mcp_on(&file);
+    let txn = Txn { sent: "0123456789abcdef".into(), ..rename_page(s.project().unwrap(), "Once") };
+    let local::Answer::Applied { seq } = s.apply_for_client(txn.clone(), "") else { panic!("applied") };
+    assert_eq!(s.apply_for_client(txn, ""), local::Answer::AppliedBefore { seq });
+    assert_eq!(all_lines(&dir.join("plant")).len(), 1);
+}
+
+#[test]
+fn a_run_sends_a_step_without_an_answer_again_under_its_name() {
+    let dir = temp_dir("hosting-same-name");
+    let file = demo_folder(&dir);
+    let plant = dir.join("plant");
+    let host = local::Host::start(fsys::native(), &plant, 7, "a1b2", 0, "editor", Arc::new(|| {})).unwrap().unwrap();
+    let stop = Arc::new(AtomicBool::new(false));
+    // Takes the first transaction without an answer.
+    let fake = std::thread::spawn({
+        let stop = Arc::clone(&stop);
+        move || {
+            let mut names = Vec::new();
+            while !stop.load(Ordering::SeqCst) {
+                for local::Incoming { request, reply, .. } in host.poll() {
+                    assert!(reply.take());
+                    match request {
+                        local::Request::Apply(txn) => {
+                            names.push(txn.sent);
+                            if names.len() > 1 {
+                                reply.answer(local::Answer::Applied { seq: names.len() as u64 });
+                            }
+                        }
+                        _ => reply.answer(local::Answer::Folded { seq: 0 }),
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            names
+        }
+    });
+    let mut s = mcp_on(&file);
+    assert!(rename_in_run(&mut s, "First").is_err(), "no answer");
+    rename_in_run(&mut s, "Second").unwrap();
+    stop.store(true, Ordering::SeqCst);
+    let names = fake.join().unwrap();
+    assert_eq!(names.len(), 3, "{names:?}");
+    assert!(!names[0].is_empty() && names[0] == names[1] && names[1] != names[2], "{names:?}");
+}
+
+#[test]
+fn the_notice_of_a_computer_that_waits_names_what_the_known_keys_warn_of() {
+    use share::peer::Recognition;
+    let dir = temp_dir("hosting-warns");
+    let mut s = mcp_on(&demo_folder(&dir));
+    let Ok(local::Join::Joined(client)) = local::Client::join_to_read(&Native, &dir.join("plant")) else { panic!("joins the host") };
+    let bob = client.with_device(Arc::new(share::peer::Device::generate("ann", "PC-1").unwrap()));
+    assert!(matches!(bob.fold(), Err(local::Failed::Waiting(..))));
+    let mut request = s.join_requests().unwrap().remove(0);
+    request.recognition = Recognition::New;
+    let plain = join_notice(&request);
+    assert!(plain.ends_with("share_deny keeps it out."), "{plain}");
+    let warned = [
+        (Recognition::Renamed { was: "eve (EVE-PC)".into() }, "met before as eve (EVE-PC) and shows another name"),
+        (Recognition::DoubleCheck { like: "ann (PC-1)".into() }, "not the computer you connected with before as ann (PC-1)"),
+        (Recognition::Unread, "list of known computers cannot be read"),
+    ];
+    for (recognition, says) in warned {
+        request.recognition = recognition;
+        let notice = join_notice(&request);
+        assert!(notice.starts_with(&plain) && notice.contains(says), "{notice}");
+    }
+}
+
+#[test]
+fn a_step_made_again_after_the_project_was_opened_again_has_a_name_of_its_own() {
+    let dir = temp_dir("hosting-reopened");
+    let file = demo_folder(&dir);
+    let host = local::Host::start(fsys::native(), &dir.join("plant"), 7, "a1b2", 0, "editor", Arc::new(|| {})).unwrap().unwrap();
+    let stop = Arc::new(AtomicBool::new(false));
+    // Takes every transaction without an answer.
+    let fake = std::thread::spawn({
+        let stop = Arc::clone(&stop);
+        move || {
+            let mut asked = Vec::new();
+            while !stop.load(Ordering::SeqCst) {
+                for local::Incoming { request, reply, .. } in host.poll() {
+                    assert!(reply.take());
+                    match request {
+                        local::Request::Apply(txn) => asked.push(txn),
+                        _ => reply.answer(local::Answer::Folded { seq: 0 }),
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            asked
+        }
+    });
+    let mut s = mcp_on(&file);
+    for _ in 0..2 {
+        // Opened again each time, so that the step has the same number in the log.
+        s.open(file.to_str().unwrap()).unwrap();
+        assert!(rename_in_run(&mut s, "Again").is_err(), "no answer");
+    }
+    stop.store(true, Ordering::SeqCst);
+    let asked = fake.join().unwrap();
+    assert!(asked.len() == 2 && asked[0].ops == asked[1].ops, "the same step: {asked:?}");
+    assert_ne!(asked[0].sent, asked[1].sent);
 }

@@ -19,18 +19,20 @@
 
 use super::canonical::{written, Node};
 use super::{stamps, Files};
+use crate::fsys::FileSystem;
 use crate::model::compare::Stored;
 use crate::properties::pages_with_rows;
 use crate::model::revision::Snapshot;
-use crate::model::{Page, Project};
+use crate::model::{PageList, Project};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeMap;
+use std::path::Path;
 use std::sync::{Arc, Mutex, Weak};
 
 /// The folder of the snapshots.
 pub const DIR: &str = "revisions";
 /// The folder of the files of the snapshots, by their hash.
-const STORE: &str = "revisions/files";
+pub(crate) const STORE: &str = "revisions/files";
 const REVISIONS: &str = "data/revisions.json";
 const SNAPSHOT: &str = "snapshot";
 const PROJECT_SNAPSHOT: &str = "project_snapshot";
@@ -78,6 +80,14 @@ pub fn take(files: &Files) -> Result<(String, Files), String> {
     Ok((id, out))
 }
 
+/// Whether `rel` is a file of `revisions/` in the project folder `dir` that holds the content its
+/// name is the hash of.
+pub(crate) fn holds_its_hash(fs: &dyn FileSystem, dir: &Path, rel: &str) -> bool {
+    let Some((DIR, name)) = rel.split_once('/') else { return false };
+    let hash = name.rsplit('/').next().and_then(|name| name.split('.').next());
+    fs.read(&dir.join(rel)).is_ok_and(|content| hash == Some(stamps::hash(&content).as_str()))
+}
+
 /// The files of the snapshot `id` by their paths, each read by `read` (a path in the folder).
 pub fn files(id: &str, read: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<Files, String> {
     let at = list_path(id);
@@ -97,7 +107,7 @@ pub fn files(id: &str, read: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<Files, 
 
 /// The snapshots this process took or read, by the pages or project they keep: a save takes a
 /// snapshot of a revision again only when its pages or project are others.
-static PAGES: Mutex<Vec<(Weak<Vec<Page>>, String)>> = Mutex::new(Vec::new());
+static PAGES: Mutex<Vec<(Weak<PageList>, String)>> = Mutex::new(Vec::new());
 static PROJECTS: Mutex<Vec<(Weak<Project>, String)>> = Mutex::new(Vec::new());
 
 fn known<T>(cache: &Mutex<Vec<(Weak<T>, String)>>, of: &Arc<T>) -> Option<String> {
@@ -114,7 +124,7 @@ fn remember<T>(cache: &Mutex<Vec<(Weak<T>, String)>>, of: &Arc<T>, id: &str) {
 }
 
 /// Pages of revisions and their projects found to agree ([`agree`]), while both live.
-type Pair = (Weak<Vec<Page>>, Weak<Project>);
+type Pair = (Weak<PageList>, Weak<Project>);
 static PAIRED: Mutex<Vec<Pair>> = Mutex::new(Vec::new());
 
 /// Whether the pages `r` are those of the project `b` ([`pages_with_rows`]).
@@ -123,7 +133,7 @@ fn agree(r: &Snapshot, b: &Stored) -> bool {
     if PAIRED.lock().is_ok_and(|pairs| held(&pairs)) {
         return true;
     }
-    let same = *pages_with_rows(&b.0) == **r.0;
+    let same = *pages_with_rows(&b.0) == *r.0;
     if same {
         pair(r, b);
     }
@@ -138,8 +148,8 @@ fn pair(r: &Snapshot, b: &Stored) {
 }
 
 /// The project a revision's snapshot keeps: its pages.
-fn pages_project(pages: &[Page]) -> Project {
-    Project { pages: pages.to_vec(), ..Default::default() }
+fn pages_project(pages: &PageList) -> Project {
+    Project { pages: pages.clone(), ..Default::default() }
 }
 
 /// The ID of the snapshot of `project` (made by `make` when it is no known one, or its list is not
@@ -211,12 +221,15 @@ pub fn fold(prj: &Project, files: &mut Files, beside: &dyn Fn() -> Files, presen
 /// name (the file check names a missing list).
 pub fn fill(prj: &mut Project, read: &dyn Fn(&str) -> Option<Vec<u8>>, open: &dyn Fn(&Files) -> Result<Project, String>) {
     let mut read_ids: BTreeMap<String, Arc<Project>> = BTreeMap::new();
+    let laid = prj.layout.route_ids();
     let mut project = |id: &str| -> Option<Arc<Project>> {
         if let Some(found) = read_ids.get(id) {
             return Some(found.clone());
         }
         let kept = Some(id).filter(|id| is_id(id)).and_then(|id| files(id, read).ok())?;
-        let opened = Arc::new(open(&kept).ok()?);
+        let mut opened = open(&kept).ok()?;
+        opened.layout.take_route_ids(&laid);
+        let opened = Arc::new(opened);
         read_ids.insert(id.to_string(), opened.clone());
         Some(opened)
     };
