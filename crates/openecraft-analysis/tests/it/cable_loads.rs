@@ -296,7 +296,7 @@ fn cables_without_a_length_are_told_in_one_message() {
         let t = k.sym("term", 60.0, 40.0 + 40.0 * i as f32, &format!("-X{i}"), "1");
         behind(&mut k, from, t, "");
         let w = k.prj.pages[0].wires.last_mut().unwrap();
-        w.set_cable(&format!("-W{i}"));
+        w.set_cable(format!("-W{i}"));
         w.core = "1".into();
         k.cable(&format!("-W{i}"), "1 2", "2.5 mm²", 0.0);
         from = t;
