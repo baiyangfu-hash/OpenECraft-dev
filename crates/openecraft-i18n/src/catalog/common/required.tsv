@@ -118,6 +118,7 @@ Centre point	Zentrum	Centre	Centro
 Centred	Zentriert	Centré	Centrado
 Certificates	Zertifikate	Certificats	Certificados
 Change	Änderung	Modification	Cambio
+Change nothing: run the commands on a copy and answer with the changes they would make to each object	Nichts ändern: die Befehle auf einer Kopie ausführen und mit den Änderungen antworten, die sie an jedem Objekt vornehmen würden	Ne rien modifier : exécuter les commandes sur une copie et répondre avec les modifications qu'elles apporteraient à chaque objet	No cambiar nada: ejecutar los comandos en una copia y responder con los cambios que harían en cada objeto
 Changing the data or the results afterwards takes the signature away.	Werden Daten oder Ergebnisse danach geändert, entfällt die Unterschrift.	Modifier ensuite les données ou les résultats retire la signature.	Cambiar después los datos o los resultados retira la firma.
 Channel	Kanal	Canal	Canal
 Channel designation	Kanalbezeichnung	Désignation du canal	Designación del canal
@@ -1061,6 +1062,7 @@ The changes are listed as files only: {}	Die Änderungen sind nur als Dateien au
 The changes could not be written to the files of the project	Die Änderungen konnten nicht in die Dateien des Projekts geschrieben werden	Les modifications n'ont pas pu être écrites dans les fichiers du projet	Los cambios no se pudieron escribir en los archivos del proyecto
 The contacts stand upright side by side; a table has its headings on the left	Die Kontakte stehen aufrecht nebeneinander; eine Tabelle hat ihre Überschriften links	Les contacts sont debout côte à côte ; un tableau a ses en-têtes à gauche	Los contactos están en vertical uno junto a otro; una tabla tiene sus encabezados a la izquierda
 The copies get the next number after the highest one of their structure or section	Die Kopien erhalten die nächste Nummer nach der höchsten ihrer Struktur oder ihres Abschnitts	Les copies reçoivent le numéro suivant le plus élevé de leur structure ou section	Las copias reciben el número siguiente al más alto de su estructura o sección
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Die Befehle in ihrer Reihenfolge: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Les commandes dans leur ordre : [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Los comandos en su orden: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Die Türen geschlossen gezeigt (sonst werden sie weggelassen und das Innere ist zu sehen)	Les portes montrées fermées (sinon elles sont omises et l'intérieur est visible)	Las puertas mostradas cerradas (si no, se omiten y se ve el interior)
 The export profile {} is no scheme of a table	Das Exportprofil {} ist kein Schema einer Tabelle	Le profil d'exportation {} n'est pas un schéma de tableau	El perfil de exportación {} no es un esquema de una tabla
 The first {} of {} rows	Die ersten {} von {} Zeilen	Les {} premières lignes sur {}	Las primeras {} de {} filas
