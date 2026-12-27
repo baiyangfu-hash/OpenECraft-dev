@@ -2,7 +2,7 @@ use super::*;
 use crate::symbols::{Anchor, FieldKind, LabelSide, PortKind};
 
 fn line(a: P, b: P) -> Prim {
-    Prim::Line { a, b, dashed: false, color: None, width: 0.0 }
+    Prim::Line { a, b, dashed: false.into(), color: None, width: 0.0 }
 }
 
 fn text(kind: FieldKind, pos: P, anchor: Anchor, angle: Option<f32>) -> Prim {

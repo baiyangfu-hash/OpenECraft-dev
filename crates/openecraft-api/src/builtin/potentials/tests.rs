@@ -354,6 +354,33 @@ fn the_places_of_a_potential_are_listed() {
     assert_eq!(run(&mut s, "list_potential_places", json!({ "name": "nope" })).unwrap_err(), "No potential nope");
 }
 
+/// F06.12: the nets of a potential with their numbers and connection points; an unknown name is refused.
+#[test]
+fn the_nets_of_a_potential_are_listed() {
+    let mut s = demo_session();
+    let all = run(&mut s, "list_potential_nets", json!({})).unwrap();
+    let l1 = all.as_array().unwrap().iter().find(|p| p["name"] == "L1").expect("L1 in the demo").clone();
+    let nets = l1["signals"][0]["nets"].as_array().unwrap();
+    assert!(nets.iter().all(|n| !n["wires"].as_array().unwrap().is_empty()) && nets.iter().any(|n| !n["points"].as_array().unwrap().is_empty()), "{l1}");
+    assert_eq!(run(&mut s, "list_potential_nets", json!({ "name": "L1" })).unwrap(), json!([l1]));
+    assert_eq!(run(&mut s, "list_potential_nets", json!({ "name": "nope" })).unwrap_err(), "No potential nope");
+}
+
+/// F06.12: a signal needs a potential that is none itself, and follows its renaming.
+#[test]
+fn a_potential_is_made_a_signal_of_another() {
+    let mut s = new_session();
+    assert_eq!(run(&mut s, "set_potential", json!({ "name": "1L1", "signal_of": "L1" })).unwrap()["signal_of"], "L1");
+    assert!(run(&mut s, "set_potential", json!({ "name": "2L1", "signal_of": "1L1" })).unwrap_err().contains("no signal itself"));
+    assert!(run(&mut s, "set_potential", json!({ "name": "L1", "signal_of": "L2" })).is_err(), "it has a signal");
+    assert!(run(&mut s, "set_potential", json!({ "name": "L2", "signal_of": "L2" })).is_err());
+    assert!(run(&mut s, "set_potential", json!({ "name": "3L1", "signal_of": "nope" })).is_err());
+    assert!(s.project().unwrap().potentials.iter().all(|d| d.name != "2L1" && d.name != "3L1"), "a refused one makes nothing");
+    run(&mut s, "set_potential", json!({ "name": "L1", "new_name": "L10" })).unwrap();
+    assert_eq!(run(&mut s, "set_potential", json!({ "name": "1L1" })).unwrap()["signal_of"], "L10");
+    assert_eq!(run(&mut s, "set_potential", json!({ "name": "1L1", "signal_of": "" })).unwrap()["signal_of"], "");
+}
+
 /// D-06-1: the command counts first when asked to, switches the setting and says how many connections changed.
 #[test]
 fn the_defaults_pass_on_through_the_potentials_by_command() {
@@ -368,4 +395,21 @@ fn the_defaults_pass_on_through_the_potentials_by_command() {
     assert!(run(&mut s, "set_wire_defaults", json!({ "dry_run": true })).is_err());
     assert!(run(&mut s, "set_wire_defaults", json!({ "color": "BU" })).unwrap().get("connections_changed").is_none());
     assert!(through(&mut s), "left as it is when not named");
+}
+
+/// F06.6: a potential and a definition point take a layer of the project, and no other name.
+#[test]
+fn a_layer_is_given_to_the_connections_by_command() {
+    let mut s = demo_session();
+    s.project_mut().unwrap().layers.push(openecraft_core::graphics::Layer::new("Power"));
+    assert_eq!(run(&mut s, "set_potential", json!({ "name": "L1", "line_layer": "Power" })).unwrap()["line_layer"], "Power");
+    assert_eq!(run(&mut s, "set_potential", json!({ "name": "L1", "line_layer": "nope" })).unwrap_err(), "No layer nope");
+    let wire = s.project().unwrap().pages.iter().flat_map(|p| &p.wires).next().unwrap().id;
+    run(&mut s, "update_connections", json!({ "wires": [wire], "line_layer": "Power" })).unwrap();
+    let given = |s: &Session| s.project().unwrap().pages.iter().flat_map(|p| &p.conn_defs).filter(|c| c.layer == "Power").count();
+    assert_eq!(given(&s), 1);
+    assert!(run(&mut s, "update_connections", json!({ "wires": [wire], "line_layer": "nope" })).is_err());
+    run(&mut s, "update_connections", json!({ "wires": [wire], "line_layer": "" })).unwrap();
+    assert_eq!(given(&s), 0);
+    assert_eq!(run(&mut s, "set_potential", json!({ "name": "L1", "line_layer": "" })).unwrap()["line_layer"], "");
 }
