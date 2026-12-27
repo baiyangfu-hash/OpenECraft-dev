@@ -235,6 +235,7 @@ Buzzer	Зуммер
 Buzzer BZ (JIS)	Зуммер BZ (JIS)
 By cross-section (thickest first)	По сечению (сначала самые толстые)
 By device	По устройству
+By device tag	По обозначению устройства
 By position (top left first)	По положению (сначала левый верхний)
 By wire number	По номеру провода
 CH (Switzerland)	CH (Швейцария)
@@ -352,6 +353,7 @@ Colour of highlighted objects	Цвет выделенных объектов
 Colour of new objects being placed	Цвет новых объектов при размещении
 Colour of selected objects	Цвет выбранных объектов
 Column Segment is missing	Отсутствует столбец Segment
+Column by column	Столбец за столбцом
 Column of the main function	Столбец главной функции
 Column {} cannot be changed	Столбец {} нельзя изменить
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Столбцы по порядку, через ;, по имени или ключу свойства, каждый со своим заголовком после = (по умолчанию: все столбцы)
@@ -542,7 +544,6 @@ Device model {}: the symbols or the paths are missing	Модель устрой�
 Device tag {} must not contain blanks or the separators ; | , :	Обозначение {} не должно содержать пробелы и разделители ; | , :
 Device tag {} must not contain the reserved character {}	Обозначение устройства {} не должно содержать зарезервированный знак {}
 Device tag {} must start with -, =, + or #	Обозначение {} должно начинаться с -, =, + или #
-Device {} already exists	Устройство {} уже существует
 Device {} does not exist	Устройство {} не существует
 Devices and connection points	Устройства и точки подключения
 Devices by structure	Устройства по структуре
@@ -601,12 +602,13 @@ Door leaf {} (front view)	Створка двери {} (вид спереди)
 Double socket outlet with PE	Двойная розетка с заземляющим контактом
 Downstream	Нижестоящий
 Downward shift of the connection point designations	Сдвиг обозначений точек подключения вниз
+Downwards	Вниз
 Drag chain	Кабельная цепь
 Drawing number	Номер чертежа
 Drawn	Чертёж
-Drill	Сверло
 Drilling	Сверление
 Drilling and milling centre	Сверлильно-фрезерный центр
+Drilling data	Данные сверления
 Drive type	Тип привода
 Driven by	Приводится от
 Driven machine	Приводимый механизм
@@ -670,7 +672,6 @@ Enclosures and panel items bound to the device of their tag	Корпуса и э
 Encoder	Энкодер
 End bracket	Концевой держатель
 End customer	Конечный заказчик
-End mill	Концевая фреза
 End of a suite, free-standing	Крайний в ряду, отдельностоящий
 End of a suite, wall mounted	Крайний в ряду, настенный
 End plate	Концевая крышка
@@ -771,7 +772,6 @@ Flow switch NO (NFPA)	Реле протока, замыкающий контак
 Fluid	Гидропневматика
 Fluid component	Компонент гидропневматики
 Fluid port connected to an electrical connection point: {}	Порт гидропневматики соединён с электрической точкой подключения: {}
-Fluid power	Гидропневматика
 Fluid power (ISO 1219)	Гидропневматика (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Гидропневматика и электрика в одном проекте: пневмосхема с блоком подготовки воздуха, пневмоостровом, распределителями 5/2, дросселями с обратным клапаном и цилиндрами; катушки и концевые выключатели связаны с распределителями и цилиндрами.
 Fluid power and process	Гидропневматика и технологические процессы
@@ -1555,7 +1555,6 @@ PV strings	Фотоэлектрические цепочки
 Page / column (3.4.1)	Лист / столбец (3.4.1)
 Page designation	Обозначение листа
 Page designation (=A1+CAB1&EFS)	Обозначение листа (=A1+CAB1&EFS)
-Page name	Имя листа
 Page number	Номер листа
 Page numbers used more than once	Номера страниц, использованные несколько раз
 Page order	Порядок листов
@@ -1821,7 +1820,6 @@ Rated speed	Номинальная частота вращения
 Rated torque	Номинальный момент
 Reached	Достигнуто
 Reception	Приёмная
-Rectangular punch	Прямоугольный пуансон
 Rectifier	Выпрямитель
 Rectifier / inverter AC/DC, bidirectional	Выпрямитель / инвертор AC/DC, двунаправленный
 Redline	Красная правка
@@ -1933,10 +1931,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Помещения и светильники для DIALux и Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Помещения и светильники для DIALux и Relux (STF)
 Rooms without a level	Помещения без уровня
-Round punch	Круглый пуансон
 Route {}	Трасса {}
 Route {} has no control point {}	У трассы {} нет опорной точки {}
 Routing list (3D)	Список прокладки (3D)
+Row by row	Ряд за рядом
 Row {} not found	Строка {} не найдена
 Row {}: no job	Строка {}: нет задания
 Row {}: unknown status {}	Строка {}: неизвестный статус {}
@@ -2054,7 +2052,6 @@ Signal	Сигнал
 Signal and operating devices	Сигнальные устройства и органы управления
 Signal devices	Сигнальные устройства
 Signal name	Имя сигнала
-Signal range	Диапазон сигнала
 Signed by	Подписал
 Signed on	Дата подписи
 Silencer	Глушитель
@@ -2231,7 +2228,6 @@ Tabloid landscape	Tabloid альбомная
 Tachometer	Тахометр
 Tank	Бак
 Tanks	Ёмкости
-Tap	Метчик
 Tapped hole	Резьбовое отверстие
 Task area {}	Рабочая зона {}
 Task areas	Рабочие зоны
@@ -2500,6 +2496,8 @@ Timer relay coil, on-delay	Катушка реле времени, с задер
 Title block {} comes from standard {}, further down the list than {}	Основная надпись {} взята из стандарта {}, ниже по списку, чем {}
 Title blocks and report forms	Основные надписи и формы отчётов
 To order	Заказать
+To the left	Влево
+To the right	Вправо
 Tonne	Тонна
 Total length (m)	Общая длина (м)
 Total length (mm)	Общая длина (мм)
@@ -2593,6 +2591,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Неизвестный мас�
 Unused connection points	Неиспользуемые точки подключения
 Upper limit of the setting range	Верхняя граница диапазона уставок
 Upstream	Вышестоящий
+Upwards	Вверх
 User defined	Пользовательский
 User symbols	Пользовательские символы
 Utilisation (%)	Загрузка (%)
@@ -2850,7 +2849,6 @@ yellow	жёлтый
 {} has no input {}	У {} нет входа {}
 {} has no part {}	У {} нет изделия {}
 {} has no symbol for a function text	У {} нет символа для текста функции
-{} has nothing to manufacture	{}: нечего изготавливать
 {} has three phases: it needs a three-phase protective device	{} имеет три фазы: ему нужно трёхполюсное защитное устройство
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} содержит конфликт слияния git: две рабочие копии взяли один и тот же номер клиента. Прервите слияние (git merge --abort), выполните resolve_client_clash в копии одной из двух веток, сделайте коммит и выполните слияние снова (слияние, а не rebase: git pull --no-rebase); настройте драйвер слияния; выбор одной версии оставит дважды использованные ID
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} содержит неразрешённый конфликт слияния git: файл был объединён как текст. Возьмите одну версию файла (git checkout --ours или --theirs), затем настройте драйвер слияния для разделённых проектов (merge_project_file) перед повторным слиянием
@@ -3007,6 +3005,7 @@ yellow	жёлтый
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: вырезы {} и {} на {} расположены слишком близко (перемычка {} мм, требуется не менее {} мм)
 {}: designation '{}' used more than once	{}: обозначение '{}' используется более одного раза
 {}: device tag without device name	{}: обозначение устройства без имени устройства
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: изображено как защитное устройство, но ни одно из его изделий не является таким с номинальным током, расчёты защиты его пропускают
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: у заземлителя {} нет стен, вдоль которых он проходит: у здания нет помещений и крыш
 {}: earth rod {} stands inside the walls of the building	{}: вертикальный заземлитель {} стоит внутри стен здания
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: ток замыкания {} A на {} не отключается в течение {} s (требуется {} A)
@@ -3038,6 +3037,7 @@ yellow	жёлтый
 {}: mounting planes {} and {} run into each other	{}: монтажные плоскости {} и {} пересекаются
 {}: mounting problem {}: {}	{}: проблема монтажа {}: {}
 {}: no consumption data for {}	{}: нет данных о потреблении для {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: нет данных сверления, отверстия или вырезы на {} предположены: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: нет изделия перемычки для перемычки {} (технические данные Jumper изделия клеммы)
 {}: no light	{}: нет света
 {}: no part assigned	{}: изделие не назначено
@@ -3113,6 +3113,8 @@ yellow	жёлтый
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: у молниезащиты нет стен, вдоль которых она проходит: у здания нет помещений и крыш
 {}: the module {} of PV array {} has no electrical data	{}: у модуля {} фотоэлектрического поля {} нет электрических данных
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: пары, через которые проходит ток, не соответствуют точкам подключения его определения функции, расчёты останавливаются там
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номинальный ток \"{}\", заданный для устройства, не является числом больше 0, расчёты берут ток его изделия
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номинальная мощность \"{}\", заданная для устройства, не является числом больше 0, расчёты берут мощность его изделия
 {}: the representation type {} is not active in this project	{}: тип представления {} не активен в этом проекте
 {}: the station has no port {}	{}: у станции нет порта {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: цепочки фотоэлектрического поля {} соединяют {} модулей, в поле {}

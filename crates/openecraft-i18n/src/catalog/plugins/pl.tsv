@@ -261,7 +261,6 @@ Cut lengths of cables rounded up to this step in mm	Długości cięcia kabli zao
 Cut lengths of tubes rounded up to this step in mm	Długości cięcia węży zaokrąglane w górę do tego kroku w mm
 Cut lengths of wires rounded up to this step in mm	Długości cięcia przewodów zaokrąglane w górę do tego kroku w mm
 Cut lengths rounded up to this step in metres	Długości cięcia zaokrąglane w górę do tego kroku w metrach
-Cut threads on the machine	Nacinaj gwinty na maszynie
 Cutting allowance per tube end in mm	Naddatek cięcia na koniec rury w mm
 Cycle time in ms (default: 10)	Czas cyklu w ms (domyślnie: 10)
 Date (YYYY-MM-DD)	Data (RRRR-MM-DD)
@@ -285,7 +284,6 @@ Deletes a configurator rule	Usuwa regułę konfiguratora
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Usuwa urządzenie z całego projektu: jego funkcje na wszystkich stronach, jego miejsca w układzie szafy i jego dane urządzenia
 Deletes a fluid device group	Usuwa grupę urządzeń płynowych
 Deletes a motion of the simulation	Usuwa ruch symulacji
-Deletes a page	Usuwa stronę
 Deletes a page template of the project	Usuwa szablon strony projektu
 Deletes a plot frame of the project that no page uses	Usuwa ramkę rysunku projektu, której nie używa żadna strona
 Deletes a potential definition	Usuwa definicję potencjału
@@ -299,7 +297,6 @@ Deletes a work area	Usuwa obszar roboczy
 Deletes symbols, wires, texts and shapes	Usuwa symbole, przewody, teksty i kształty
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Usuwa bloki raportów na poziomie struktury i poniżej wraz ze stronami, które wygenerowały; stałe strony z innego projektu pozostają
 Depth in mm	Głębokość w mm
-Device boxes	Skrzynki urządzeń
 Device description id (empty: from the parts)	Identyfikator opisu urządzenia (puste: z artykułów)
 Device description id of the head (list_device_descriptions)	Identyfikator opisu urządzenia głowicy (list_device_descriptions)
 Device group {} already exists	Grupa urządzeń {} już istnieje
@@ -326,6 +323,7 @@ Diameter of the rod, mm (default 16)	Średnica iglicy, mm (domyślnie 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Kierunek trzonu: left, right, up lub down (domyślnie: według przewodów w tym miejscu)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Kierunek patrzenia w stopniach, na planie zgodnie z ruchem wskazówek zegara: 0 patrzy wzdłuż x
 Distance between power and signal or fluid in mm	Odległość między obwodami mocy a sygnałem lub płynem w mm
+Distance downwards in mm	Odległość w dół w mm
 Distance from devices, rails and busbars in mm	Odległość od urządzeń, szyn i szyn zbiorczych w mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Odstęp między rzędami na dachu płaskim lub w polu naziemnym w mm (0: bez zacienienia zimą)
 Distance from the face in mm (rails: standoff height)	Odległość od ściany w mm (szyny: wysokość dystansu)
@@ -336,6 +334,7 @@ Distance of devices to cable ducts	Odstęp urządzeń od kanałów kablowych
 Distance of devices to the plate edge	Odstęp urządzeń od krawędzi płyty
 Distance of the border from the paper edge in mm	Odległość ramki od krawędzi papieru w mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Odstęp między punktami obliczeń w mm; 0: według rozmiaru pomieszczenia
+Distance to the right in mm	Odległość w prawo w mm
 Distribute vertically (default horizontally)	Rozmieść w pionie (domyślnie w poziomie)
 Distributes symbols, texts and graphics evenly between the first and the last one	Rozmieszcza symbole, teksty i grafikę równomiernie między pierwszym a ostatnim
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Współczynnik jednoczesności odbiorników (0: IEC 61439-1, tabela 101)
@@ -511,7 +510,6 @@ Hose number prefix, e.g. H	Prefiks numerów węży, np. H
 Hoses / pipes: length in m	Węże / rury: długość w m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Węże / rury: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; puste = domyślne projektu)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Węże, sieci i grupy płynowe, powiązania elektro-płynowe i pętle PCT
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Jak rysowane są obrazy styków: mirror (styki z ich punktami połączeń, domyślnie) lub cross (odsyłacze pod stykiem zwiernym i rozwiernym)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Jak nisko wisi pod sufitem w mm (0: przy suficie)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Jak nisko jest opuszczona od górnej krawędzi okna, od 0 (podniesiona) do 1 (całkowicie opuszczona)
 Hyperlink (URL)	Hiperłącze (URL)
@@ -609,8 +607,6 @@ Label shown with the value	Etykieta wyświetlana z wartością
 Landscape (true) or portrait (false)	Poziomo (true) lub pionowo (false)
 Language of the project texts and reports (a project language, default the source language)	Język tekstów projektu i raportów (język projektu, domyślnie język źródłowy)
 Language the project texts are written in, e.g. en	Język, w którym są pisane teksty projektu, np. en
-Larger round holes are milled, mm	Większe otwory okrągłe są frezowane, mm
-Largest difference between hole and tool, mm	Największa różnica między otworem a narzędziem, mm
 Latitude in degrees, north positive; give it with the longitude	Szerokość geograficzna w stopniach, północ dodatnia; podaj ją razem z długością geograficzną
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Szerokość geograficzna roku bez pliku w stopniach, północ dodatnia; bez: wartość działki (z długością geograficzną)
 Layer name	Nazwa warstwy
@@ -679,8 +675,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Wyświetla wiersze tekstów projektu bez tłumaczenia dla każdego języka docelowego wraz z miejscami ich użycia
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Wyświetla płaszczyzny montażowe szaf z ich powierzchniami, blachami i kołkami dystansowymi
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Wyświetla punkty montażowe obudowy (płaszczyzny, szyny, płyty montażowe), punkty chwytu zaczepów szynowych jej urządzeń oraz pary, którymi zamontowano elementy, z ich położeniem na płaszczyźnie; z id wszystkie punkty chwytu i montażowe tego elementu
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Wyświetla punkty montażowe szyn obudowy i punkty chwytu jej urządzeń z ich położeniem na płaszczyźnie oraz parę, którą zamontowano każde urządzenie
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Wyświetla schematy numeracji elementów biblioteki: rodzaj, segmenty i poziomy drzewa
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Wyświetla schematy numeracji elementów biblioteki: rodzaj, segmenty, poziomy drzewa i normę otwartego projektu, z której pochodzi schemat (general: własny projektu, null: dostarczony)
 Lists the page templates (built-in and the project's own)	Wyświetla listę szablonów stron (wbudowanych i własnych projektu)
 Lists the page types: the built-in ones and those of the project, with their flags	Wyświetla typy stron: wbudowane i projektu, z ich flagami
@@ -845,7 +839,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Natywn
 Navigators and lists of objects as definitions	Nawigatory i listy obiektów jako definicje
 New corners of the outline in mm	Nowe narożniki obrysu w mm
 New device tag	Nowe oznaczenie urządzenia
-New identifier	Nowy identyfikator
 New name (the wires of the class keep it)	Nowa nazwa (przewody klasy ją zachowują)
 New name of the title block	Nowa nazwa tabliczki rysunkowej
 New page name	Nowa nazwa strony
@@ -864,11 +857,9 @@ No connection class {}	Brak klasy połączenia {}
 No connection point {} on this page	Brak punktu połączenia {} na tej stronie
 No connection symbol with id {}	Brak symbolu połączenia o id {}
 No control point {}	Brak punktu pośredniego {}
-No copper bar {}	Brak szyny miedzianej {}
 No device description {}	Brak opisu urządzenia {}
 No device group {}	Brak grupy urządzeń {}
 No earth electrode {} in building {}	Brak uziomu {} w budynku {}
-No enclosure named {}	Brak obudowy o nazwie {}
 No entry for {} and {}	Brak wpisu dla {} i {}
 No freestanding PV array {}	Brak naziemnego pola PV {}
 No hose {}	Brak węża {}
@@ -932,7 +923,6 @@ Number of the point after which a new point at x, z is added	Numer punktu, po kt
 Number of the point that goes to x, z (1: the start)	Numer punktu, który przechodzi do x, z (1: początek)
 Number of the point that is taken out	Numer punktu, który jest usuwany
 Numbering schemes of the library items and the shipped items in number order	Schematy numeracji elementów biblioteki i dostarczane elementy w kolejności numerów
-Numbers the pages with a start value and step; released pages keep their name	Numeruje strony od wartości początkowej z krokiem; wydane strony zachowują swoją nazwę
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Numeruje zaciski listwy 1 … n w kolejności listwy; oznaczenia nienumeryczne, takie jak PE, pozostają
 Numbers the wires by the numbering scheme of the project	Numeruje przewody według schematu numeracji projektu
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=wartość, OPTION!=wartość, OPTION=a|b połączone przez & (puste: zawsze)
@@ -944,6 +934,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Jeden koniec połączenia, np. -K1:13
 One end, e.g. -K1:A1	Jeden koniec, np. -K1:A1
 One row per printed label instead of a count	Jeden wiersz na drukowaną etykietę zamiast liczby
+Only a cable duct can be closed or preferred	Tylko kanał kablowy można zamknąć lub oznaczyć jako preferowane
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Pod innym kluczem, kluczem dostarczonego symbolu, można skopiować tylko symbol: {}
 Only devices on these pages (names separated by commas)	Tylko urządzenia na tych stronach (nazwy rozdzielone przecinkami)
 Only doors and windows open	Otwierają się tylko drzwi i okna
@@ -977,7 +968,6 @@ Only wires with this state: open, wired, changed or problem	Tylko przewody w tym
 Opaque background in the paper colour	Nieprzezroczyste tło w kolorze papieru
 Openings: auto (punch of the size, else contour) or contour	Otwory: auto (stempel o danym rozmiarze, w przeciwnym razie kontur) lub contour
 Operating pressure in bar (0 = hose ratings are not checked)	Ciśnienie robocze w bar (0 = klasy ciśnienia węży nie są sprawdzane)
-Operations	Operacje
 Option name	Nazwa opcji
 Option name, e.g. STARTER	Nazwa opcji, np. STARTER
 Option {} needs the form name=value	Opcja {} wymaga postaci nazwa=wartość
@@ -1271,7 +1261,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Ustawia sposób zmostkowania zacisków mostka
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Określa zakończenie końców przewodów bez wybranego zakończenia: z tulejkami lub gołe, oraz z tulejkami podwójnymi tam, gdzie dwa przewody dzielą punkt połączenia
 Sets property values of an object; an empty value removes it	Ustawia wartości właściwości obiektu; pusta wartość ją usuwa
-Sets the aspects the pages use	Ustawia aspekty używane przez strony
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Ustawia kod, który otrzymują nowe urządzenia klasy kodu literowego (np. przekaźnik KF, stycznik QA); system staje się własnym systemem projektu, zaczynając od kodów wybranego wcześniej, a szablon projektu przekazuje go dalej
 Sets the collision class of a panel item (empty: automatic)	Ustawia klasę kolizji elementu zabudowy (puste: automatycznie)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Ustawia światło dzienne działki dla obliczeń oświetlenia: natężenie oświetlenia pod otwartym, pochmurnym niebem, przy którym pomieszczenia są obliczane z ich oprawami i światłem dziennym razem, oraz natężenie oświetlenia na zewnątrz, które w tym miejscu osiąga połowa godzin dziennych w roku. Przy drugim pomieszczenie, którego przeznaczenie wymaga światła dziennego, wymaga współczynnika światła dziennego, który daje przy nim 300 lx; podaje obie wartości i ten współczynnik światła dziennego
@@ -1311,7 +1300,6 @@ Short circuit, load, EMC and safety calculations, rule sets and project verifica
 Short-circuit currents, breaking capacities, disconnection times, short-circuit withstand of the cables and selectivity of the protective devices	Prądy zwarciowe, zdolności wyłączania, czasy wyłączenia, wytrzymałość zwarciowa kabli i selektywność urządzeń zabezpieczających
 Short-circuit power of the network upstream of the transformer in MVA (0: infinite)	Moc zwarciowa sieci przed transformatorem w MVA (0: nieskończona)
 Short-circuit voltage of the transformer in %	Napięcie zwarcia transformatora w %
-Shortest path between the hits of a tool	Najkrótsza droga między uderzeniami narzędzia
 Shortest rail, duct or busbar	Najkrótsza szyna, kanał lub szyna zbiorcza
 Shortest straight length next to a bend	Najkrótsza prosta długość obok gięcia
 Show as \"Name: value\"	Pokaż jako \"Nazwa: wartość\"
@@ -1447,7 +1435,6 @@ Text height of the rows in mm (default 2.2)	Wysokość tekstu wierszy w mm (domy
 Text in id, name or order number	Tekst w identyfikatorze, nazwie lub numerze zamówieniowym
 Text in the key or name	Tekst w kluczu lub nazwie
 Text in the line or a translation	Tekst w wierszu lub w tłumaczeniu
-Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Tekst wiersza modułów PLC stacji z symbolami zastępczymi: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (domyślnie: {tag}  {description}  {ref})
 Text of the file	Tekst pliku
 Text to find; empty: fill	Szukany tekst; puste: wypełnij
 Text when everything is released, e.g. AS BUILT	Tekst, gdy wszystko jest wydane, np. POWYKONAWCZY
@@ -1558,7 +1545,6 @@ The wire has no length	Połączenie nie ma długości
 The wire that jumps: vertical or horizontal	Przewód, który przeskakuje: vertical lub horizontal
 The wrap width must not be negative	Szerokość zawijania nie może być ujemna
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	Symulacja termiczna płyty montażowej: temperatury powietrza, gorący punkt, źródła ciepła i temperatura przy każdym urządzeniu
-Thickest sheet or bar, mm	Najgrubsza blacha lub szyna, mm
 Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	Grubość ścian zewnętrznych w mm, od 0 do 2000 (domyślnie 300): tak głębokie są otwory okien
 This format needs an output file (path)	Ten format wymaga pliku wyjściowego (path)
 Tilt of the modules on a flat roof or of freestanding tables in degrees	Nachylenie modułów na dachu płaskim lub stołów pola naziemnego w stopniach
@@ -1711,6 +1697,7 @@ Wires crossing without connection: none, arc, bridge or gap	Przewody krzyżując
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Przewody zbyt cienkie dla ich zabezpieczenia oraz spadek napięcia na kablach (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Przy line 0: punkt przyłączeniowy, do którego prowadzi połączenie, <id symbolu>:<indeks pinu>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Przy line 0: punkt przyłączeniowy, z którego wychodzi połączenie, <id symbolu>:<indeks pinu>
+With pages for every group: one page without rows while no group has any (default false)	Ze stronami dla każdej grupy: jedna strona bez wierszy, dopóki żadna grupa ich nie ma (domyślnie false)
 With the daylight factor of every point of the grid	Ze współczynnikiem światła dziennego każdego punktu siatki
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Słowa do wyszukania w tytułach, nazwach i hasłach (normach takich jak VDE 0100-600) raportów
 Working area in x, mm	Obszar roboczy w x, mm

@@ -235,6 +235,7 @@ Buzzer	Зумер
 Buzzer BZ (JIS)	Зумер BZ (JIS)
 By cross-section (thickest first)	За перерізом (спочатку найтовщі)
 By device	За пристроєм
+By device tag	За позначенням пристрою
 By position (top left first)	За положенням (спочатку зліва вгорі)
 By wire number	За номером проводу
 CH (Switzerland)	CH (Швейцарія)
@@ -352,6 +353,7 @@ Colour of highlighted objects	Колір виділених об'єктів
 Colour of new objects being placed	Колір нових об'єктів під час розміщення
 Colour of selected objects	Колір вибраних об'єктів
 Column Segment is missing	Відсутній стовпець Segment
+Column by column	Стовпець за стовпцем
 Column of the main function	Стовпець головної функції
 Column {} cannot be changed	Стовпець {} не можна змінити
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Стовпці за порядком, через ;, за назвою або ключем властивості, кожен зі своїм заголовком після = (типово: усі стовпці)
@@ -542,7 +544,6 @@ Device model {}: the symbols or the paths are missing	Модель пристр�
 Device tag {} must not contain blanks or the separators ; | , :	Позначення {} не повинно містити пробіли та роздільники ; | , :
 Device tag {} must not contain the reserved character {}	Позначення пристрою {} не повинно містити зарезервований знак {}
 Device tag {} must start with -, =, + or #	Позначення {} має починатися з -, =, + або #
-Device {} already exists	Пристрій {} вже існує
 Device {} does not exist	Пристрій {} не існує
 Devices and connection points	Пристрої та точки підключення
 Devices by structure	Пристрої за структурою
@@ -601,12 +602,13 @@ Door leaf {} (front view)	Стулка дверей {} (фронтальний �
 Double socket outlet with PE	Подвійна розетка із заземлювальним контактом
 Downstream	Нижче за схемою
 Downward shift of the connection point designations	Зсув позначень точок підключення вниз
+Downwards	Вниз
 Drag chain	Кабельний ланцюг
 Drawing number	Номер креслення
 Drawn	Креслення
-Drill	Свердло
 Drilling	Свердління
 Drilling and milling centre	Свердлильно-фрезерний центр
+Drilling data	Дані свердління
 Drive type	Тип приводу
 Driven by	Приводиться від
 Driven machine	Робочий механізм
@@ -670,7 +672,6 @@ Enclosures and panel items bound to the device of their tag	Корпуси та 
 Encoder	Енкодер
 End bracket	Кінцевий фіксатор
 End customer	Кінцевий замовник
-End mill	Кінцева фреза
 End of a suite, free-standing	Крайня в ряду, окремостояча
 End of a suite, wall mounted	Крайня в ряду, настінна
 End plate	Кінцева кришка
@@ -771,7 +772,6 @@ Flow switch NO (NFPA)	Реле потоку, замикальне (NFPA)
 Fluid	Гідропневматика
 Fluid component	Компонент гідро-/пневмотехніки
 Fluid port connected to an electrical connection point: {}	Порт гідро-/пневмотехніки підключено до електричної точки підключення: {}
-Fluid power	Гідропневматика
 Fluid power (ISO 1219)	Гідро- та пневмотехніка (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Гідропневматика та електрика в одному проєкті: пневмосхема з блоком підготовки повітря, пневмоострівцем, розподільниками 5/2, дроселями зі зворотним клапаном і циліндрами; котушки та кінцеві вимикачі пов'язані з розподільниками та циліндрами.
 Fluid power and process	Гідропневматика і технологія процесів
@@ -1554,7 +1554,6 @@ PV strings	Фотоелектричні ланцюжки
 Page / column (3.4.1)	Сторінка / стовпець (3.4.1)
 Page designation	Позначення сторінки
 Page designation (=A1+CAB1&EFS)	Позначення сторінки (=A1+CAB1&EFS)
-Page name	Назва сторінки
 Page number	Номер сторінки
 Page numbers used more than once	Номери сторінок, використані кілька разів
 Page order	Порядок сторінок
@@ -1820,7 +1819,6 @@ Rated speed	Номінальна частота обертання
 Rated torque	Номінальний момент
 Reached	Досягнуто
 Reception	Рецепція
-Rectangular punch	Прямокутний пуансон
 Rectifier	Випрямляч
 Rectifier / inverter AC/DC, bidirectional	Випрямляч / інвертор AC/DC, двонаправлений
 Redline	Червона розмітка
@@ -1932,10 +1930,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Приміщення та світильники для DIALux і Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Приміщення та світильники для DIALux і Relux (STF)
 Rooms without a level	Приміщення без рівня
-Round punch	Круглий пуансон
 Route {}	Траса {}
 Route {} has no control point {}	Траса {} не має опорної точки {}
 Routing list (3D)	Перелік прокладання (3D)
+Row by row	Ряд за рядом
 Row {} not found	Рядок {} не знайдено
 Row {}: no job	Рядок {}: немає завдання
 Row {}: unknown status {}	Рядок {}: невідомий стан {}
@@ -2053,7 +2051,6 @@ Signal	Сигнал
 Signal and operating devices	Сигнальні пристрої та пристрої керування
 Signal devices	Сигнальні пристрої
 Signal name	Назва сигналу
-Signal range	Діапазон сигналу
 Signed by	Підписав
 Signed on	Дата підпису
 Silencer	Глушник
@@ -2230,7 +2227,6 @@ Tabloid landscape	Tabloid альбомна
 Tachometer	Тахометр
 Tank	Бак
 Tanks	Ємності
-Tap	Мітчик
 Tapped hole	Різьбовий отвір
 Task area {}	Зона зорової задачі {}
 Task areas	Зони зорової задачі
@@ -2499,6 +2495,8 @@ Timer relay coil, on-delay	Котушка реле часу, із затримк
 Title block {} comes from standard {}, further down the list than {}	Основний напис {} походить зі стандарту {}, нижче у списку, ніж {}
 Title blocks and report forms	Основні написи та форми звітів
 To order	Замовити
+To the left	Ліворуч
+To the right	Праворуч
 Tonne	Тонна
 Total length (m)	Загальна довжина (м)
 Total length (mm)	Загальна довжина (мм)
@@ -2592,6 +2590,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Невідомий масшт�
 Unused connection points	Невикористані точки підключення
 Upper limit of the setting range	Верхня межа діапазону налаштування
 Upstream	Вище за схемою
+Upwards	Вгору
 User defined	Користувацьке
 User symbols	Символи користувача
 Utilisation (%)	Завантаження (%)
@@ -2849,7 +2848,6 @@ yellow	жовтий
 {} has no input {}	{} не має входу {}
 {} has no part {}	У {} немає виробу {}
 {} has no symbol for a function text	{} не має символу для тексту функції
-{} has nothing to manufacture	{} не має що виготовляти
 {} has three phases: it needs a three-phase protective device	{} має три фази: йому потрібен трифазний захисний пристрій
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} містить конфлікт злиття git: дві робочі копії взяли той самий номер клієнта. Перервіть злиття (git merge --abort), виконайте resolve_client_clash у копії однієї з двох гілок, зробіть коміт і виконайте злиття знову (злиття, а не rebase: git pull --no-rebase); налаштуйте драйвер злиття; вибір однієї версії залишить двічі використані ID
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} містить нерозв'язаний конфлікт злиття git: файл було об'єднано як текст. Візьміть одну версію файлу (git checkout --ours або --theirs), потім налаштуйте драйвер злиття для розділених проєктів (merge_project_file) перед повторним злиттям
@@ -3006,6 +3004,7 @@ yellow	жовтий
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: вирізи {} і {} на {} розташовано надто близько (перемичка {} мм, щонайменше {} мм)
 {}: designation '{}' used more than once	{}: позначення '{}' використано кілька разів
 {}: device tag without device name	{}: позначення пристрою без назви пристрою
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: зображено як захисний пристрій, але жоден із його виробів не є таким із номінальним струмом, розрахунки захисту його пропускають
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: заземлювач {} не має стін, уздовж яких проходить: у будівлі немає приміщень і дахів
 {}: earth rod {} stands inside the walls of the building	{}: вертикальний заземлювач {} стоїть усередині стін будівлі
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: струм замикання {} A на {} не забезпечує вимкнення протягом {} s (потрібно {} A)
@@ -3037,6 +3036,7 @@ yellow	жовтий
 {}: mounting planes {} and {} run into each other	{}: монтажні площини {} і {} перетинаються
 {}: mounting problem {}: {}	{}: проблема монтажу {}: {}
 {}: no consumption data for {}	{}: немає даних про споживання для {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: немає даних свердління, отвори або вирізи на {} припущені: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: немає виробу перемички для перемички {} (технічні дані Jumper виробу клеми)
 {}: no light	{}: немає світла
 {}: no part assigned	{}: виріб не призначено
@@ -3112,6 +3112,8 @@ yellow	жовтий
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: блискавкозахист не має стін, уздовж яких проходить: у будівлі немає приміщень і дахів
 {}: the module {} of PV array {} has no electrical data	{}: модуль {} фотоелектричного поля {} не має електричних даних
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: пари, через які проходить струм, не відповідають точкам підключення його визначення функції, розрахунки зупиняються там
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номінальний струм \"{}\", заданий для пристрою, не є числом більшим за 0, розрахунки беруть струм його виробу
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номінальна потужність \"{}\", задана для пристрою, не є числом більшим за 0, розрахунки беруть потужність його виробу
 {}: the representation type {} is not active in this project	{}: тип подання {} не активний у цьому проєкті
 {}: the station has no port {}	{}: станція не має порту {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: ланцюжки фотоелектричного поля {} з'єднують {} модулів, у полі {}

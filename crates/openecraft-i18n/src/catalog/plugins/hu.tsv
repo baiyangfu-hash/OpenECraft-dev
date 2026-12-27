@@ -261,7 +261,6 @@ Cut lengths of cables rounded up to this step in mm	A kábelek vágási hossza e
 Cut lengths of tubes rounded up to this step in mm	A csövek vágási hossza erre a lépésközre felfelé kerekítve, mm-ben
 Cut lengths of wires rounded up to this step in mm	A vezetékek vágási hossza erre a lépésközre felfelé kerekítve, mm-ben
 Cut lengths rounded up to this step in metres	A vágási hosszak felfelé kerekítése erre a lépésközre, méterben
-Cut threads on the machine	Menetvágás a gépen
 Cutting allowance per tube end in mm	Vágási ráhagyás csővégenként mm-ben
 Cycle time in ms (default: 10)	Ciklusidő ms-ban (alapértelmezés: 10)
 Date (YYYY-MM-DD)	Dátum (ÉÉÉÉ-HH-NN)
@@ -284,7 +283,6 @@ Deletes a configurator rule	Töröl egy konfigurátorszabályt
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Töröl egy eszközt az egész projektből: funkcióit minden oldalon, helyeit a szekrényelrendezésben és eszközadatait
 Deletes a fluid device group	Töröl egy fluid-készülékcsoportot
 Deletes a motion of the simulation	Törli a szimuláció egy mozgását
-Deletes a page	Töröl egy oldalt
 Deletes a page template of the project	Töröl egy oldalsablont a projektből
 Deletes a plot frame of the project that no page uses	Töröl a projektből egy olyan rajzkeretet, amelyet egyetlen oldal sem használ
 Deletes a potential definition	Töröl egy potenciáldefiníciót
@@ -298,7 +296,6 @@ Deletes a work area	Töröl egy munkaterületet
 Deletes symbols, wires, texts and shapes	Szimbólumokat, vezetékeket, szövegeket és alakzatokat töröl
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Törli a kimutatásblokkokat egy struktúraszinten és alatta az általuk létrehozott oldalakkal együtt; a másik projektből származó rögzített oldalak megmaradnak
 Depth in mm	Mélység mm-ben
-Device boxes	Eszközdobozok
 Device description id (empty: from the parts)	Eszközleírás-azonosító (üres: az alkatrészekből)
 Device description id of the head (list_device_descriptions)	A fejegység eszközleírás-azonosítója (list_device_descriptions)
 Device group {} already exists	A(z) {} készülékcsoport már létezik
@@ -325,6 +322,7 @@ Diameter of the rod, mm (default 16)	A rúd átmérője, mm (alapértelmezés 16
 Direction of the stem: left, right, up or down (default: from the wires there)	A szár iránya: left, right, up vagy down (alapértelmezés: az ottani vezetékek szerint)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Látásirány fokban, az alaprajzon az óramutató járásával megegyezően: a 0 az x mentén néz
 Distance between power and signal or fluid in mm	Távolság az erősáram és a jel vagy fluid között mm-ben
+Distance downwards in mm	Távolság lefelé mm-ben
 Distance from devices, rails and busbars in mm	Távolság a készülékektől, sínektől és gyűjtősínektől mm-ben
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Sortávolság lapostetőn vagy szabadföldi mezőnél mm-ben (0: télen árnyékmentes)
 Distance from the face in mm (rails: standoff height)	Távolság a felülettől mm-ben (síneknél: távtartó magassága)
@@ -335,6 +333,7 @@ Distance of devices to cable ducts	A készülékek távolsága a kábelcsatorná
 Distance of devices to the plate edge	A készülékek távolsága a lap szélétől
 Distance of the border from the paper edge in mm	A keret távolsága a papír szélétől mm-ben
 Distance of the points of the calculation in mm; 0: by the size of the room	A számítási pontok távolsága mm-ben; 0: a helyiség mérete szerint
+Distance to the right in mm	Távolság jobbra mm-ben
 Distribute vertically (default horizontally)	Függőleges elosztás (alapértelmezés: vízszintes)
 Distributes symbols, texts and graphics evenly between the first and the last one	Egyenletesen osztja el a szimbólumokat, szövegeket és grafikákat az első és az utolsó között
 Diversity factor of the loads (0: IEC 61439-1, table 101)	A fogyasztók egyidejűségi tényezője (0: IEC 61439-1, 101. táblázat)
@@ -509,7 +508,6 @@ Hose number prefix, e.g. H	Tömlőszám-előtag, pl. H
 Hoses / pipes: length in m	Tömlők / csövek: hossz m-ben
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Tömlők / csövek: közeg (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; üres = projekt alapértelmezése)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Tömlők, fluidhálózatok és -csoportok, elektro-fluid kapcsolatok és PCT-körök
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Hogyan rajzolódnak az érintkezőtükrök: mirror (az érintkezők a csatlakozási pontjaikkal, alapértelmezés) vagy cross (a kereszthivatkozások egy záró- és egy nyitóérintkező alatt)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Milyen messze lóg a mennyezet alatt mm-ben (0: a mennyezeten)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Milyen messze van leengedve az ablak felső szélétől, 0 (fent) – 1 (teljesen lent)
 Hyperlink (URL)	Hivatkozás (URL)
@@ -607,8 +605,6 @@ Label shown with the value	Az értékkel együtt megjelenő felirat
 Landscape (true) or portrait (false)	Fekvő (true) vagy álló (false)
 Language of the project texts and reports (a project language, default the source language)	A projektszövegek és kimutatások nyelve (egy projektnyelv, alapértelmezés: a forrásnyelv)
 Language the project texts are written in, e.g. en	A projektszövegek nyelve, pl. en
-Larger round holes are milled, mm	Az ennél nagyobb kerek furatok marással készülnek, mm
-Largest difference between hole and tool, mm	A furat és a szerszám közötti legnagyobb eltérés, mm
 Latitude in degrees, north positive; give it with the longitude	Szélesség fokban, észak pozitív; a hosszúsággal együtt adja meg
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	A fájl nélküli év szélessége fokban, észak pozitív; megadás nélkül: a teleké (a hosszúsággal)
 Layer name	Réteg neve
@@ -677,8 +673,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Felsorolja a projektszövegek fordítás nélküli sorait célnyelvenként, a használatuk helyeivel
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Felsorolja a szekrények szerelősíkjait felületeikkel, lemezeikkel és távtartóikkal
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Felsorolja a szekrény szerelési pontjait (felületek, sínek, szerelőlapok), készülékei sínrögzítőinek fogópontjait és a párokat, amelyekkel az elemek fel vannak szerelve, a felületen elfoglalt helyükkel; id megadásával az adott elem összes fogó- és szerelési pontját
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Felsorolja a szekrény sínjeinek szerelési pontjait és készülékeinek fogópontjait a felületen elfoglalt helyükkel, valamint a párt, amellyel az egyes készülékek fel vannak szerelve
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Felsorolja a könyvtárelemek számozási sémáit: fajta, szegmensek és a fa szintjei
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Felsorolja a könyvtárelemek számozási sémáit: fajta, szegmensek, a fa szintjei és a megnyitott projekt azon szabványa, amelyből a séma származik (general: a projekt sajátja, null: szállított)
 Lists the page templates (built-in and the project's own)	Felsorolja az oldalsablonokat (a beépítetteket és a projekt sajátjait)
 Lists the page types: the built-in ones and those of the project, with their flags	Felsorolja az oldaltípusokat: a beépítetteket és a projekt sajátjait, jelzőikkel
@@ -843,7 +837,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Natív
 Navigators and lists of objects as definitions	Navigátorok és objektumlisták definícióként
 New corners of the outline in mm	A körvonal új sarkai mm-ben
 New device tag	Új készülékazonosító
-New identifier	Új azonosító
 New name (the wires of the class keep it)	Új név (az osztály vezetékei megtartják)
 New name of the title block	A szövegmező új neve
 New page name	Új oldalnév
@@ -862,11 +855,9 @@ No connection class {}	Nincs {} összeköttetési osztály
 No connection point {} on this page	Nincs {} csatlakozási pont ezen az oldalon
 No connection symbol with id {}	Nincs {} azonosítójú kapcsolati szimbólum
 No control point {}	Nincs támpont: {}
-No copper bar {}	Nincs ilyen rézsín: {}
 No device description {}	Nincs {} eszközleírás
 No device group {}	Nincs {} készülékcsoport
 No earth electrode {} in building {}	Nincs {} földelő a(z) {} épületben
-No enclosure named {}	Nincs {} nevű szekrény
 No entry for {} and {}	Nincs bejegyzés ehhez: {} és {}
 No freestanding PV array {}	Nincs {} szabadföldi PV-mező
 No hose {}	Nincs {} tömlő
@@ -930,7 +921,6 @@ Number of the point after which a new point at x, z is added	Annak a pontnak a s
 Number of the point that goes to x, z (1: the start)	Annak a pontnak a száma, amely az x, z helyre kerül (1: a kezdet)
 Number of the point that is taken out	Az eltávolítandó pont száma
 Numbering schemes of the library items and the shipped items in number order	A könyvtárelemek számozási sémái és a szállított elemek számsorrendben
-Numbers the pages with a start value and step; released pages keep their name	Számozza az oldalakat kezdőértékkel és lépésközzel; a kiadott oldalak megtartják a nevüket
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Lécsorrendben 1 … n számozza egy léc sorkapcsait; a nem numerikus megnevezések, például PE, megmaradnak
 Numbers the wires by the numbering scheme of the project	A projekt számozási sémája szerint számozza a vezetékeket
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=érték, OPTION!=érték, OPTION=a|b, & jellel összekapcsolva (üres: mindig)
@@ -942,6 +932,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	A kapcsolat egyik vége, pl. -K1:13
 One end, e.g. -K1:A1	Az egyik vég, pl. -K1:A1
 One row per printed label instead of a count	Nyomtatott címkénként egy sor darabszám helyett
+Only a cable duct can be closed or preferred	Csak kábelcsatorna zárható le vagy részesíthető előnyben
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Más kulccsal, egy a programmal szállított szimbóluméval, csak szimbólum másolható: {}
 Only devices on these pages (names separated by commas)	Csak az ezeken az oldalakon lévő készülékek (nevek vesszővel elválasztva)
 Only doors and windows open	Csak ajtók és ablakok nyílnak
@@ -975,7 +966,6 @@ Only wires with this state: open, wired, changed or problem	Csak az ilyen állap
 Opaque background in the paper colour	Fedő háttér papírszínben
 Openings: auto (punch of the size, else contour) or contour	Nyílások: auto (méretnek megfelelő lyukasztó, különben kontúr) vagy contour
 Operating pressure in bar (0 = hose ratings are not checked)	Üzemi nyomás bar-ban (0 = a tömlők névleges nyomása nincs ellenőrizve)
-Operations	Műveletek
 Option name	Opció neve
 Option name, e.g. STARTER	Opció neve, pl. STARTER
 Option {} needs the form name=value	A(z) {} opcióhoz név=érték forma szükséges
@@ -1269,7 +1259,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Beállítja, hogyan legyenek áthidalva egy áthidalás sorkapcsai
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Beállítja a kiválasztott lezárás nélküli vezetékvégek kialakítását: érvéghüvellyel vagy csupaszon, és iker érvéghüvellyel, ahol két vezeték osztozik egy csatlakozási ponton
 Sets property values of an object; an empty value removes it	Beállítja egy objektum tulajdonságértékeit; az üres érték eltávolítja az értéket
-Sets the aspects the pages use	Beállítja az oldalak által használt aspektusokat
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Beállítja a kódot, amelyet egy betűkód-osztály új eszközei kapnak (pl. relé KF, kontaktor QA); a séma a projekt saját sémája lesz, a korábban választott kódjaiból kiindulva, és a projektsablon továbbadja
 Sets the collision class of a panel item (empty: automatic)	Beállítja egy elrendezési elem ütközési osztályát (üres: automatikus)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Beállítja a telek nappali fényét a világításszámításhoz: a megvilágítást nyílt, borult ég alatt, amelynél a helyiségeket a lámpatesteikkel és a nappali fénnyel együtt számítják, és a kinti megvilágítást, amelyet egy év nappali óráinak fele elér a helyen. A másodikkal a nappali fényt kérő használatú helyiség azt a nappali fénytényezőt kéri, amely mellette 300 lx-et ad; megadja mindkét értéket és ezt a nappali fénytényezőt
@@ -1309,7 +1298,6 @@ Short circuit, load, EMC and safety calculations, rule sets and project verifica
 Short-circuit currents, breaking capacities, disconnection times, short-circuit withstand of the cables and selectivity of the protective devices	Zárlati áramok, megszakítóképességek, lekapcsolási idők, a kábelek zárlati szilárdsága és a védőkészülékek szelektivitása
 Short-circuit power of the network upstream of the transformer in MVA (0: infinite)	A transzformátor előtti hálózat zárlati teljesítménye MVA-ban (0: végtelen)
 Short-circuit voltage of the transformer in %	A transzformátor rövidzárási feszültsége %-ban
-Shortest path between the hits of a tool	Egy szerszám ütései közötti legrövidebb út
 Shortest rail, duct or busbar	Legrövidebb sín, csatorna vagy gyűjtősín
 Shortest straight length next to a bend	Legrövidebb egyenes hossz egy hajlítás mellett
 Show as \"Name: value\"	Megjelenítés \"Név: érték\" formában
@@ -1445,7 +1433,6 @@ Text height of the rows in mm (default 2.2)	A sorok szövegmagassága mm-ben (al
 Text in id, name or order number	Szöveg az azonosítóban, a névben vagy a rendelési számban
 Text in the key or name	Szöveg a kulcsban vagy a névben
 Text in the line or a translation	Szöveg a sorban vagy egy fordításban
-Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Egy állomás PLC-moduljai egy sorának szövege helyőrzőkkel: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (alapértelmezett: {tag}  {description}  {ref})
 Text of the file	A fájl szövege
 Text to find; empty: fill	Keresendő szöveg; üres: kitöltés
 Text when everything is released, e.g. AS BUILT	Szöveg, ha minden ki van adva, pl. MEGVALÓSULT
@@ -1556,7 +1543,6 @@ The wire has no length	A kapcsolatnak nincs hossza
 The wire that jumps: vertical or horizontal	Az átugró vezeték: vertical vagy horizontal
 The wrap width must not be negative	A tördelési szélesség nem lehet negatív
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	A szerelőlap termikus szimulációja: léghőmérsékletek, forró pont, hőforrások és a hőmérséklet minden készüléknél
-Thickest sheet or bar, mm	Legvastagabb lemez vagy sín, mm
 Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	A külső falak vastagsága mm-ben, 0–2000 (alapérték 300): az ablakok nyílásai ilyen mélyek
 This format needs an output file (path)	Ehhez a formátumhoz kimeneti fájl szükséges (path)
 Tilt of the modules on a flat roof or of freestanding tables in degrees	A modulok dőlésszöge lapostetőn vagy a szabadföldi asztaloké fokban
@@ -1707,6 +1693,7 @@ Wires crossing without connection: none, arc, bridge or gap	Csatlakozás nélkü
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	A védőkészülékükhöz túl vékony vezetékek és a kábelek feszültségesése (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	line 0 esetén: a csatlakozási pont, ahová az összeköttetés vezet, <szimbólumazonosító>:<érintkezőindex>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	line 0 esetén: a csatlakozási pont, ahonnan az összeköttetés indul, <szimbólumazonosító>:<érintkezőindex>
+With pages for every group: one page without rows while no group has any (default false)	Csoportonkénti oldalakkal: egy oldal sorok nélkül, amíg egyik csoportnak sincs sora (alapértelmezés: false)
 With the daylight factor of every point of the grid	A rács minden pontjának nappali fénytényezőjével
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	A kimutatások címében, nevében és keresőszavaiban (például VDE 0100-600 szabvány) keresendő szavak
 Working area in x, mm	Munkaterület x irányban, mm

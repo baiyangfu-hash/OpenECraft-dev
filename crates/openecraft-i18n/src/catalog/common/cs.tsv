@@ -58,6 +58,7 @@ Breaking capacity	Vypínací schopnost
 Breaking capacity of {} below the fault current at the origin	Vypínací schopnost {} pod poruchovým proudem v předávacím místě
 Bridge	Most
 Building	Budova
+Building installation	Elektroinstalace budov
 Buildings	Budovy
 Built-in	Vestavěná
 Built-in scheme: copy it to change it.	Vestavěné schéma: chcete-li jej změnit, zkopírujte jej.
@@ -165,6 +166,7 @@ Currency	Měna
 Current	Proud
 Current (A)	Proud (A)
 Custom	Vlastní
+Cut threads on the machine	Řezat závity na stroji
 Cutout	Výřez
 Cutouts	Výřezy
 DCavg (%)	DCavg (%)
@@ -191,12 +193,14 @@ Designation	Označení
 Device	Přístroj
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Zařízení (FV generátor), ke kterému moduly patří; jeho díly je pak počítají v kusovníku
 Device box	Box zařízení
+Device boxes	Boxy zařízení
 Device connection point	Připojovací bod zařízení
 Device description	Popis zařízení
 Device tag	Označení přístroje
 Device tag of the board (default: the next free one)	Označení přístroje desky (výchozí: další volné)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Zařízení, ke kterému vede uzemňovací vodič konstrukce (uzemňovací nebo ekvipotenciální přípojnice); prázdné: žádné
 Device {}	Přístroj {}
+Device {} already exists	Přístroj {} již existuje
 Devices	Přístroje
 Diameter (mm)	Průměr (mm)
 Dimensions	Rozměry
@@ -219,6 +223,7 @@ Downloading {}…	Stahování {}…
 Drag to turn the model	Tažením model otočíte
 Drawing	Výkres
 Drawings	Výkresy
+Drill	Vrták
 Drive	Pohon
 Drives	Pohony
 EMC clearance	Odstup EMC
@@ -235,6 +240,7 @@ Emergency stop	Nouzové zastavení
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Prázdné: výchozí hodnota. Nastavte jiné hodnoty tam, kde se vydání normy, podle které se instalace ověřuje, liší.
 Enclosure	Skříň
 Enclosures	Skříně
+End mill	Stopková fréza
 Engineering	Inženýring
 Enterprise integration	Podniková integrace
 Entire project	Celý projekt
@@ -272,6 +278,7 @@ Floor plan	Půdorys
 Fluid device	Tekutinový přístroj
 Fluid device groups	Skupiny tekutinových přístrojů
 Fluid netlist	Seznam sítí tekutin
+Fluid power	Tekutinová technika
 Format	Formát
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Formát projektu, který říká, zda blok platí, např. project.name = \"Line 1\"; blok, který neplatí, nemá stránky; prázdné: platí
 Frame	Rámeček
@@ -361,6 +368,8 @@ Kind	Druh
 Label	Popisek
 Language	Jazyk
 Languages	Jazyky
+Larger round holes are milled, mm	Větší kruhové otvory se frézují, mm
+Largest difference between hole and tool, mm	Největší rozdíl mezi otvorem a nástrojem, mm
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Největší povolené hodnocení oslnění (UGR), 10 až 40; 0: hodnota využití
 Largest illuminance	Největší osvětlenost
 Last change	Poslední změna
@@ -375,7 +384,7 @@ Legal and privacy	Právní informace a ochrana osobních údajů
 Legal notice	Právní informace
 Legal notice of the operator, disclaimer and privacy notice	Právní informace provozovatele, vyloučení odpovědnosti a zásady ochrany osobních údajů
 Length	Délka
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Délka v mm počítaná pro vodiče a hadice mezi kabelovými kanály (0: jak je nakresleno)
+Length counted for what runs along it, in mm (0: as drawn)	Délka v mm počítaná pro vše, co po ní vede (0: jak je nakresleno)
 Letter-code class	Třída písmenného kódu
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Písmena A až Z, další přípustné kódy za | (QA|FC); prázdné: písmena symbolů
 Level	Hladina
@@ -463,6 +472,7 @@ Name of the title block	Název rohového razítka
 Net	Síť
 Never	Nikdy
 New group	Nová skupina
+New identifier	Nový identifikátor
 New installation	Nová instalace
 New name	Nový název
 New part number	Nové číslo artiklu
@@ -476,8 +486,10 @@ No circuit {}	Žádný obvod {}
 No circuits found	Nenalezeny žádné obvody
 No connection point {}	Žádný připojovací bod {}
 No connection {}	Žádné spojení {}
+No copper bar {}	Žádná měděná přípojnice {}
 No core {} on cable {}	Žádná žíla {} na kabelu {}
 No device {}	Přístroj {} neexistuje
+No enclosure named {}	Žádná skříň s názvem {}
 No enclosure {}	Žádná skříň {}
 No escape route {}	Žádná úniková cesta {}
 No fixing {}	Žádné upevnění {}
@@ -568,6 +580,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft je poskytován bez záruky. Jeho výpočty a kontroly podporují projektování; výsledky musí kvalifikovaná osoba ověřit podle platných norem a předpisů.
 Opening	Otvor
 Operating pressure	Provozní tlak
+Operations	Operace
 Option	Volba
 Option {}: {} is not one of its choices	Volba {}: {} není jednou z jejích možností
 Order number	Objednací číslo
@@ -590,12 +603,12 @@ PLC address {} used on several cards: {}	Adresa PLC {} použita na více kartác
 PLC address {} used {} times on card {}	Adresa PLC {} použita {}krát na kartě {}
 PLC card	Karta PLC
 PLC channels	Kanály PLC
-PLC modules of the station	Moduly PLC stanice
 PV array	FV pole
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Balicí jednotka
 Page	Stránka
 Page description	Popis stránky
+Page name	Název stránky
 Page name as shown by list_pages	Název stránky, jak jej zobrazuje list_pages
 Page name as shown by list_pages (default: all pages)	Název stránky, jak jej zobrazuje list_pages (výchozí: všechny stránky)
 Page name {} is used more than once: cross references are ambiguous	Název stránky {} je použit vícekrát: křížové odkazy jsou nejednoznačné
@@ -663,6 +676,7 @@ Power (kW)	Výkon (kW)
 Power loss	Ztrátový výkon
 Power supply unit	Napájecí zdroj
 Pre-planning	Předběžné plánování
+Preferred: the routing takes a longer way along it	Upřednostněno: vedení kvůli tomu volí i delší cestu
 Press	Lis
 Previous page	Předchozí stránka
 Price	Cena
@@ -714,6 +728,7 @@ Rear wall	Zadní stěna
 Reason for the test	Důvod revize
 Rectangle	Obdélník
 Rectangular	Obdélníkový
+Rectangular punch	Obdélníkový razník
 Redo	Znovu
 Reference drawings	Referenční výkresy
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Reference (J1) nebo předpony referencí (J) součástek, jejichž piny se stanou připojovacími body, oddělené čárkami (výchozí: konektory)
@@ -737,6 +752,7 @@ Remove the level	Odebrat úroveň
 Remove the lightning protection system	Odstranit ochranu před bleskem
 Remove the reference point	Odstranit referenční bod
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Odstraněno {} záznamů historie a {} souborů; databáze má {} MB místo {} MB
+Removes the point	Odebere bod
 Rename the devices whose letters do not fit the scheme	Přejmenovat přístroje, jejichž písmena neodpovídají systému
 Repair	Oprava
 Report	Výkaz
@@ -770,6 +786,7 @@ Room for so many rows; more of them are counted below the table	Místo pro tolik
 Rooms	Místnosti
 Rotation	Otočení
 Round	Kruhový
+Round punch	Kruhový razník
 Route	Vést
 Routing	Vedení
 Routing rules	Pravidla vedení
@@ -808,6 +825,7 @@ Shape	Tvar
 Sheets	Listy
 Short-circuit current	Zkratový proud
 Short-circuit voltage	Napětí nakrátko
+Shortest path between the hits of a tool	Nejkratší dráha mezi zdvihy nástroje
 Show history	Zobrazit historii
 Show the logos of the catalogs	Zobrazit loga katalogů
 Show the page that was open last in the reopened project	Ve znovu otevřeném projektu zobrazit naposledy otevřenou stránku
@@ -819,6 +837,7 @@ Sign in with Cloudflare Access in the web browser…	Přihlášení přes Cloudf
 Sign out	Odhlásit se
 Sign the report	Podepsat zprávu
 Signal lamp	Signálka
+Signal range	Rozsah signálu
 Signal type	Druh signálu
 Signature	Podpis
 Signed	Podepsáno
@@ -872,6 +891,7 @@ T-junction	T-kus
 Table of contents	Obsah
 Tables	Tabulky
 Tag	Označení
+Tap	Závitník
 Target	Cíl
 Task area	Oblast zrakového úkolu
 Technical data	Technické údaje
@@ -924,6 +944,7 @@ The sign-in was cancelled	Přihlášení bylo zrušeno
 The template has no parameter {}	Šablona nemá parametr {}
 There is a connection symbol at this point already	V tomto bodě už symbol spojení je
 Thermal	Tepelné poměry
+Thickest sheet or bar, mm	Nejsilnější plech nebo přípojnice, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Tato stránka neukládá žádné soubory cookie, nepoužívá sledování a nenačítá nic z jiných serverů.
 Thyristor, triac, transistor	Tyristor, triak, tranzistor
 Time	Čas
@@ -1061,6 +1082,7 @@ yes	ano
 {} does not stand on the floor: choose a part marked for floor mounting	{} nestojí na podlaze: zvolte artikl označený pro montáž na podlahu
 {} exists already	{} již existuje
 {} exists already: pass overwrite to replace it	{} již existuje: pro nahrazení zadejte overwrite
+{} has nothing to manufacture	{} nemá nic k výrobě
 {} is missing at this revision	{} v této revizi chybí
 {} is not a PNG or JPEG image	{} není obrázek PNG ani JPEG
 {} is not a number	{} není číslo

@@ -97,7 +97,7 @@ pub enum Open {
     Relabel { strip: String, page: usize, sym: usize, id: u64, label: String },
     /// The marking settings with what was typed (materials, the name of a scheme).
     Marking(Settings),
-    PlcPoint { point: plc::Point, address: String, symbolic: String, comment: String },
+    PlcPoint { point: Box<plc::Point>, address: String, symbolic: String, comment: String },
 }
 
 /// The commands of the terminal strip plugin the strip pane runs are there.
@@ -230,6 +230,9 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             }
             if done.held > 0 {
                 msg = format!("{msg}\n{}", tr_fmt!("{} on pages locked by other users were left as they are", done.held));
+            }
+            for reason in &done.refused {
+                msg = format!("{msg}\n{reason}");
             }
             Ok(Some(msg))
         }

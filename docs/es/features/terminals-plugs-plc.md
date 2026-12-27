@@ -116,6 +116,10 @@ una puntera doble). El símbolo *Borna con cuatro puntos de conexión* tiene dos
 cada lado: un conductor en cada uno, el plano de bornas nombra los dos conductores de un
 lado.
 
+**Dirección de PLC detrás de un borne o pin**: el plano de bornes y el plano de conectores tienen la columna *Dirección de PLC* con las direcciones de los puntos de PLC a los que lleva un borne o pin, también a través de otros bornes, puentes y conectores. La forma de tabla la muestra cuando el formulario de informe la nombra; las definiciones de informe sobre bornes y pines la tienen como `plc_address`. Los potenciales de alimentación no nombran ninguna dirección.
+
+**Hallazgos de una regleta**: la ventana de regletas lista lo que la comprobación del proyecto encontró sobre los bornes de la regleta, entre ello puentes y niveles que no encajan; un clic lleva al borne. Mientras los hallazgos son de un estado anterior, la ventana lo dice, y *Comprobar esta regleta* actualiza los de esta regleta. En la línea de comandos y MCP: `check` con `device` y la identificación de la regleta.
+
 **Mismo número de hilo a ambos lados** (ventana de la regleta, `set_strip same_number=true`):
 los bornes de la regleta son bornes de paso para los números de hilo. Al numerar las
 conexiones, los hilos a ambos lados de un borne reciben un solo número, el del primero de

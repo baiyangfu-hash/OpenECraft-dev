@@ -218,6 +218,7 @@ Buzzer	蜂鸣器
 Buzzer BZ (JIS)	蜂鸣器 BZ (JIS)
 By cross-section (thickest first)	按截面积（最粗优先）
 By device	按设备
+By device tag	按设备标识
 By position (top left first)	按位置（左上优先）
 By wire number	按线号
 CPU	CPU
@@ -327,6 +328,7 @@ Colour of highlighted objects	突出显示的对象的颜色
 Colour of new objects being placed	正在放置的新对象的颜色
 Colour of selected objects	所选对象的颜色
 Column Segment is missing	缺少 Segment 列
+Column by column	逐列
 Column of the main function	主功能的列
 Column {} cannot be changed	列 {} 无法更改
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	按顺序排列的列，以 ; 分隔，按名称或属性键，每列可在 = 后给出自己的标题（默认：所有列）
@@ -511,7 +513,6 @@ Device model {}: the symbols or the paths are missing	设备模型 {}：缺少�
 Device tag {} must not contain blanks or the separators ; | , :	设备标识 {} 不能包含空格或分隔符 ; | , :
 Device tag {} must not contain the reserved character {}	设备标识 {} 不得包含保留字符 {}
 Device tag {} must start with -, =, + or #	设备标识 {} 必须以 -、=、+ 或 # 开头
-Device {} already exists	设备 {} 已存在
 Device {} does not exist	设备 {} 不存在
 Devices and connection points	设备和连接点
 Devices by structure	按结构列出设备
@@ -570,12 +571,13 @@ Door leaf {} (front view)	门扇 {}（正视图）
 Double socket outlet with PE	带 PE 的双联插座
 Downstream	下级
 Downward shift of the connection point designations	连接点标识向下偏移
+Downwards	向下
 Drag chain	拖链
 Drawing number	图号
 Drawn	绘制
-Drill	钻头
 Drilling	钻孔
 Drilling and milling centre	钻铣加工中心
+Drilling data	钻孔数据
 Drive type	传动方式
 Driven by	驱动设备
 Driven machine	被驱动机器
@@ -639,7 +641,6 @@ Enclosures and panel items bound to the device of their tag	机柜和布局元�
 Encoder	编码器
 End bracket	终端固定件
 End customer	最终客户
-End mill	立铣刀
 End of a suite, free-standing	柜列端部，落地式
 End of a suite, wall mounted	柜列端部，壁挂式
 End plate	终端盖板
@@ -737,7 +738,6 @@ Flow switch NO (NFPA)	流量开关，常开 (NFPA)
 Fluid	流体
 Fluid component	流体元件
 Fluid port connected to an electrical connection point: {}	流体接口连接到了电气连接点：{}
-Fluid power	流体动力
 Fluid power (ISO 1219)	流体技术 (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	流体动力与电气同在一个项目中：带气源处理单元、阀岛、5/2 阀、流量控制阀和气缸的气动回路；电磁线圈和位置开关与阀和气缸相关联。
 Fluid power and process	流体动力和过程工程
@@ -1469,7 +1469,6 @@ PV strings	光伏组串
 Page / column (3.4.1)	页 / 列 (3.4.1)
 Page designation	页标识
 Page designation (=A1+CAB1&EFS)	页标识 (=A1+CAB1&EFS)
-Page name	页名
 Page number	页码
 Page numbers used more than once	重复使用的页码
 Page order	页顺序
@@ -1730,7 +1729,6 @@ Rated speed	额定转速
 Rated torque	额定转矩
 Reached	已达到
 Reception	接待处
-Rectangular punch	矩形冲头
 Rectifier	整流器
 Rectifier / inverter AC/DC, bidirectional	整流器 / 逆变器 AC/DC，双向
 Redline	红线
@@ -1841,10 +1839,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	用于 DIALux 和 Relux 的房间和灯具 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	用于 DIALux 和 Relux 的房间和灯具 (STF)
 Rooms without a level	没有楼层的房间
-Round punch	圆形冲头
 Route {}	布线 {}
 Route {} has no control point {}	布线 {} 没有控制点 {}
 Routing list (3D)	布线列表 (3D)
+Row by row	逐行
 Row {} not found	未找到行 {}
 Row {}: no job	第 {} 行：无作业
 Row {}: unknown status {}	第 {} 行：未知状态 {}
@@ -1962,7 +1960,6 @@ Signal	信号
 Signal and operating devices	信号和操作设备
 Signal devices	信号设备
 Signal name	信号名称
-Signal range	信号范围
 Signed by	签名人
 Signed on	签名日期
 Silencer	消声器
@@ -2135,7 +2132,6 @@ Tabloid landscape	Tabloid 横向
 Tachometer	转速表
 Tank	油箱
 Tanks	储罐
-Tap	丝锥
 Tapped hole	螺纹孔
 Task area {}	任务区 {}
 Task areas	任务区
@@ -2376,6 +2372,8 @@ Timer relay coil, on-delay	时间继电器线圈，通电延时
 Title block {} comes from standard {}, further down the list than {}	标题栏 {} 来自标准 {}，在列表中位于 {} 之后
 Title blocks and report forms	标题栏和报表表单
 To order	待订购
+To the left	向左
+To the right	向右
 Total length (m)	总长度 (m)
 Total length (mm)	总长度 (mm)
 Total price	总价
@@ -2467,6 +2465,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	未知缩放 {}：keep、page 
 Unused connection points	未使用的连接点
 Upper limit of the setting range	设定范围上限
 Upstream	上级
+Upwards	向上
 User defined	用户定义
 User symbols	用户符号
 Utilisation (%)	利用率 (%)
@@ -2717,7 +2716,6 @@ yellow	黄色
 {} has no input or output {}	{} 没有输入或输出 {}
 {} has no input {}	{} 没有输入 {}
 {} has no symbol for a function text	{} 没有用于功能文本的符号
-{} has nothing to manufacture	{} 没有要制造的内容
 {} has three phases: it needs a three-phase protective device	{} 为三相：需要三相保护设备
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} 包含合并冲突的两个版本：请在 git 中解决冲突，然后重新打开项目
 {} is a built-in function definition	{} 是内置功能定义
@@ -2866,6 +2864,7 @@ yellow	黄色
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{0}：{3} 上 {1} 和 {2} 的开孔距离太近（筋宽 {4} mm，至少 {5} mm）
 {}: designation '{}' used more than once	{}：标识“{}”被多次使用
 {}: device tag without device name	{}：设备标识符没有设备名称
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}：绘制为保护设备，但其部件均不是具有额定电流的保护设备，保护计算不包含它
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}：接地极 {} 没有可沿着敷设的墙：建筑物没有房间或屋顶
 {}: earth rod {} stands inside the walls of the building	{}：垂直接地极 {} 位于建筑物墙体以内
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{0}：{2} 处的故障电流 {1} A 无法在 {3} s 内切断（需要 {4} A）
@@ -2897,6 +2896,7 @@ yellow	黄色
 {}: mounting planes {} and {} run into each other	{}：安装平面 {} 与 {} 相互穿过
 {}: mounting problem {}: {}	{}：安装问题 {}：{}
 {}: no consumption data for {}	{}：没有 {} 的消耗数据
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}：无钻孔数据，{} 上的孔或开孔为假定值：{}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}：跳线 {} 没有跳线部件（端子部件的技术数据 Jumper）
 {}: no light	{}：无光
 {}: no part assigned	{}：未分配部件
@@ -2967,6 +2967,8 @@ yellow	黄色
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}：防雷没有可沿着敷设的墙：建筑物没有房间或屋顶
 {}: the module {} of PV array {} has no electrical data	{0}：光伏阵列 {2} 的组件 {1} 没有电气数据
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: 电流通过的连接点对与功能定义的连接点不符，计算在此停止
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}：为设备设置的额定电流 \"{}\" 不是大于 0 的数值，计算使用其部件的值
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}：为设备设置的额定功率 \"{}\" 不是大于 0 的数值，计算使用其部件的值
 {}: the representation type {} is not active in this project	{}：表示类型 {} 在此项目中未启用
 {}: the station has no port {}	{}：该站没有端口 {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}：光伏阵列 {} 的组串连接了 {} 块组件，阵列共有 {} 块

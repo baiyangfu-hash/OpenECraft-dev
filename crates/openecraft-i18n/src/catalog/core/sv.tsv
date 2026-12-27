@@ -236,6 +236,7 @@ Buzzer	Summer
 Buzzer BZ (JIS)	Summer BZ (JIS)
 By cross-section (thickest first)	Efter tvärsnitt (grövsta först)
 By device	Efter apparat
+By device tag	Efter apparatbeteckning
 By position (top left first)	Efter position (överst till vänster först)
 By wire number	Efter ledningsnummer
 CH (Switzerland)	CH (Schweiz)
@@ -353,6 +354,7 @@ Colour of highlighted objects	Färg på framhävda objekt
 Colour of new objects being placed	Färg på nya objekt som placeras
 Colour of selected objects	Färg på markerade objekt
 Column Segment is missing	Kolumnen Segment saknas
+Column by column	Kolumn för kolumn
 Column of the main function	Kolumn för huvudfunktionen
 Column {} cannot be changed	Kolumnen {} kan inte ändras
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Kolumner i ordning, åtskilda med ;, efter namn eller egenskapsnyckel, var och en med egen rubrik efter = (standard: alla kolumner)
@@ -543,7 +545,6 @@ Device model {}: the symbols or the paths are missing	Apparatmodell {}: symboler
 Device tag {} must not contain blanks or the separators ; | , :	Beteckningen {} får inte innehålla blanksteg eller avgränsarna ; | , :
 Device tag {} must not contain the reserved character {}	Apparatbeteckningen {} får inte innehålla det reserverade tecknet {}
 Device tag {} must start with -, =, + or #	Beteckningen {} måste börja med -, =, + eller #
-Device {} already exists	Apparat {} finns redan
 Device {} does not exist	Apparat {} finns inte
 Devices and connection points	Apparater och anslutningspunkter
 Devices by structure	Apparater efter struktur
@@ -602,12 +603,13 @@ Door leaf {} (front view)	Dörrblad {} (frontvy)
 Double socket outlet with PE	Dubbelt vägguttag med skyddsjord
 Downstream	Efter
 Downward shift of the connection point designations	Förskjutning av anslutningspunktsbeteckningarna nedåt
+Downwards	Nedåt
 Drag chain	Släpkedja
 Drawing number	Ritningsnummer
 Drawn	Ritad
-Drill	Borr
 Drilling	Borrning
 Drilling and milling centre	Borr- och fräscenter
+Drilling data	Borrdata
 Drive type	Drivtyp
 Driven by	Drivs av
 Driven machine	Driven maskin
@@ -671,7 +673,6 @@ Enclosures and panel items bound to the device of their tag	Kapslingar och layou
 Encoder	Pulsgivare
 End bracket	Ändstopp
 End customer	Slutkund
-End mill	Pinnfräs
 End of a suite, free-standing	Ände av en skåprad, fristående
 End of a suite, wall mounted	Ände av en skåprad, väggmonterad
 End plate	Gavelplatta
@@ -772,7 +773,6 @@ Flow switch NO (NFPA)	Flödesvakt, slutande (NFPA)
 Fluid	Fluid
 Fluid component	Fluidkomponent
 Fluid port connected to an electrical connection point: {}	Fluidport ansluten till en elektrisk anslutningspunkt: {}
-Fluid power	Fluidteknik
 Fluid power (ISO 1219)	Fluidteknik (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Fluidteknik och elteknik i ett projekt: pneumatikschema med luftberedningsenhet, ventilterminal, 5/2-ventiler, strypbackventiler och cylindrar; magnetspolar och lägesbrytare är kopplade till ventilerna och cylindrarna.
 Fluid power and process	Fluidteknik och process
@@ -1556,7 +1556,6 @@ PV strings	Solcellssträngar
 Page / column (3.4.1)	Sida / kolumn (3.4.1)
 Page designation	Sidbeteckning
 Page designation (=A1+CAB1&EFS)	Sidbeteckning (=A1+CAB1&EFS)
-Page name	Sidnamn
 Page number	Sidnummer
 Page numbers used more than once	Sidnummer som används mer än en gång
 Page order	Sidordning
@@ -1823,7 +1822,6 @@ Rated speed	Märkvarvtal
 Rated torque	Märkmoment
 Reached	Uppnådd
 Reception	Reception
-Rectangular punch	Rektangulär stans
 Rectifier	Likriktare
 Rectifier / inverter AC/DC, bidirectional	Likriktare / växelriktare AC/DC, dubbelriktad
 Redline	Redline
@@ -1935,10 +1933,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Rum och armaturer för DIALux och Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Rum och armaturer för DIALux och Relux (STF)
 Rooms without a level	Rum utan nivå
-Round punch	Rund stans
 Route {}	Dragning {}
 Route {} has no control point {}	Dragningen {} har ingen stödpunkt {}
 Routing list (3D)	Dragningslista (3D)
+Row by row	Rad för rad
 Row {} not found	Raden {} hittades inte
 Row {}: no job	Rad {}: ingen order
 Row {}: unknown status {}	Rad {}: okänd status {}
@@ -2056,7 +2054,6 @@ Signal	Signal
 Signal and operating devices	Signal- och manöverdon
 Signal devices	Signaldon
 Signal name	Signalnamn
-Signal range	Signalområde
 Signed by	Signerad av
 Signed on	Signerad den
 Silencer	Ljuddämpare
@@ -2233,7 +2230,6 @@ Tabloid landscape	Tabloid liggande
 Tachometer	Varvtalsmätare
 Tank	Tank
 Tanks	Tankar
-Tap	Gängtapp
 Tapped hole	Gängat hål
 Task area {}	Synuppgiftsområde {}
 Task areas	Synuppgiftsområden
@@ -2502,6 +2498,8 @@ Timer relay coil, on-delay	Tidreläspole, tillslagsfördröjd
 Title block {} comes from standard {}, further down the list than {}	Namnrutan {} kommer från standarden {}, längre ner i listan än {}
 Title blocks and report forms	Namnrutor och rapportformulär
 To order	Att beställa
+To the left	Åt vänster
+To the right	Åt höger
 Tonne	Ton
 Total length (m)	Total längd (m)
 Total length (mm)	Total längd (mm)
@@ -2595,6 +2593,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Okänd zoom {}: keep, page ell
 Unused connection points	Oanvända anslutningspunkter
 Upper limit of the setting range	Inställningsområdets övre gräns
 Upstream	Före
+Upwards	Uppåt
 User defined	Användardefinierad
 User symbols	Användarsymboler
 Utilisation (%)	Utnyttjande (%)
@@ -2852,7 +2851,6 @@ yellow	gul
 {} has no input {}	{} har ingen ingång {}
 {} has no part {}	{} har ingen artikel {}
 {} has no symbol for a function text	{} har ingen symbol för en funktionstext
-{} has nothing to manufacture	{} har inget att tillverka
 {} has the project open with OpenECraft {} (connection version {}), this program is OpenECraft {} (connection version {}): everyone who shares the folder has to use the same version	{} har projektet öppet med OpenECraft {} (anslutningsversion {}), det här programmet är OpenECraft {} (anslutningsversion {}): alla som delar mappen måste använda samma version
 {} has three phases: it needs a three-phase protective device	{} har tre faser: det behöver ett trefasigt skyddsdon
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} innehåller en sammanslagningskonflikt i git: två arbetskopior tog samma klientnummer. Avbryt sammanslagningen (git merge --abort), kör resolve_client_clash i en kopia av en av de två grenarna, checka in och slå samman igen (en sammanslagning, inte en rebase: git pull --no-rebase); ställ in sammanslagningsdrivrutinen; att ta en version skulle behålla ID:n som används två gånger
@@ -3011,6 +3009,7 @@ yellow	gul
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: urtagen för {} och {} på {} ligger för nära varandra ({} mm material, minst {} mm)
 {}: designation '{}' used more than once	{}: beteckningen '{}' används mer än en gång
 {}: device tag without device name	{}: apparatbeteckning utan apparatnamn
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: ritad som skyddsapparat, men ingen av dess artiklar är en sådan med en märkström, skyddsberäkningarna utelämnar den
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: jordtag {} har inga väggar att löpa längs: byggnaden har inga rum eller tak
 {}: earth rod {} stands inside the walls of the building	{}: jordspett {} står innanför byggnadens väggar
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: felströmmen {} A vid {} kopplar inte från inom {} s (kräver {} A)
@@ -3042,6 +3041,7 @@ yellow	gul
 {}: mounting planes {} and {} run into each other	{}: monteringsplanen {} och {} går in i varandra
 {}: mounting problem {}: {}	{}: monteringsproblem {}: {}
 {}: no consumption data for {}	{}: inga förbrukningsdata för {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: inga borrdata, hål eller urtag på {} är antagna: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: ingen bygelartikel för bygel {} (tekniska data Jumper för plintartikeln)
 {}: no light	{}: inget ljus
 {}: no part assigned	{}: ingen artikel tilldelad
@@ -3117,6 +3117,8 @@ yellow	gul
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: åskskyddet har inga väggar att löpa längs: byggnaden har inga rum eller tak
 {}: the module {} of PV array {} has no electrical data	{}: modulen {} i solcellsfält {} har inga elektriska data
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: paren som strömmen passerar passar inte anslutningspunkterna i dess funktionsdefinition, beräkningarna stannar där
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: märkströmmen \"{}\" som angetts för apparaten är inget tal över 0, beräkningarna tar artikelns
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: märkeffekten \"{}\" som angetts för apparaten är inget tal över 0, beräkningarna tar artikelns
 {}: the representation type {} is not active in this project	{}: representationstypen {} är inte aktiv i det här projektet
 {}: the station has no port {}	{}: stationen har ingen port {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: strängarna i solcellsfält {} kopplar {} moduler, fältet har {}

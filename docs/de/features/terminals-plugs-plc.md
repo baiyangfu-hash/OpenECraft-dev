@@ -118,6 +118,10 @@ oder eine Zwillingsaderendhülse). Das Symbol *Klemme mit vier Anschlusspunkten*
 Klemmstellen auf jeder Seite: an jeder ein Leiter, der Klemmenplan nennt beide Leiter
 einer Seite.
 
+**SPS-Adresse hinter einer Klemme oder einem Pin**: Der Klemmenplan und der Steckerplan haben die Spalte *SPS-Adresse* mit den Adressen der SPS-Punkte, zu denen eine Klemme oder ein Pin führt, auch über weitere Klemmen, Brücken und Stecker. Die Tabellenform zeigt sie, wenn das Berichtsformular sie nennt; Auswertungsdefinitionen über Klemmen und Steckerstifte haben sie als `plc_address`. Versorgungspotentiale nennen keine Adresse.
+
+**Befunde einer Leiste**: Das Leistenfenster führt auf, was die Projektprüfung über die Klemmen der Leiste gefunden hat, darunter Brücken und Etagen, die nicht passen; ein Klick führt zur Klemme. Solange die Befunde von einem früheren Stand sind, sagt das Fenster es, und *Diese Leiste prüfen* bringt die dieser Leiste auf den neuesten Stand. In der Befehlszeile und über MCP: `check` mit `device` und dem Kennzeichen der Leiste.
+
 **Dieselbe Leitungsnummer auf beiden Seiten** (Leistenfenster, `set_strip same_number=true`):
 die Klemmen der Leiste sind Durchgangsklemmen für die Leitungsnummern. Beim Nummerieren der
 Verbindungen erhalten die Leitungen auf beiden Seiten einer Klemme eine Nummer, die der

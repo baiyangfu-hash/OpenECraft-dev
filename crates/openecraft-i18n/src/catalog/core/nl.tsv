@@ -236,6 +236,7 @@ Buzzer	Zoemer
 Buzzer BZ (JIS)	Zoemer BZ (JIS)
 By cross-section (thickest first)	Per doorsnede (dikste eerst)
 By device	Per apparaat
+By device tag	Op apparaatcodering
 By position (top left first)	Per positie (linksboven eerst)
 By wire number	Per draadnummer
 CH (Switzerland)	CH (Zwitserland)
@@ -353,6 +354,7 @@ Colour of highlighted objects	Kleur van gemarkeerde objecten
 Colour of new objects being placed	Kleur van nieuwe objecten tijdens het plaatsen
 Colour of selected objects	Kleur van geselecteerde objecten
 Column Segment is missing	Kolom Segment ontbreekt
+Column by column	Kolom voor kolom
 Column of the main function	Kolom van de hoofdfunctie
 Column {} cannot be changed	Kolom {} kan niet worden gewijzigd
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Kolommen in hun volgorde, gescheiden door ;, op naam of eigenschapssleutel, elk met een eigen kop na = (standaard: alle kolommen)
@@ -543,7 +545,6 @@ Device model {}: the symbols or the paths are missing	Apparaatmodel {}: de symbo
 Device tag {} must not contain blanks or the separators ; | , :	Apparaatcode {} mag geen spaties of de scheidingstekens ; | , : bevatten
 Device tag {} must not contain the reserved character {}	Apparaataanduiding {} mag het gereserveerde teken {} niet bevatten
 Device tag {} must start with -, =, + or #	Apparaatcode {} moet beginnen met -, =, + of #
-Device {} already exists	Apparaat {} bestaat al
 Device {} does not exist	Apparaat {} bestaat niet
 Devices and connection points	Apparaten en aansluitpunten
 Devices by structure	Apparaten op structuur
@@ -602,12 +603,13 @@ Door leaf {} (front view)	Deurvleugel {} (vooraanzicht)
 Double socket outlet with PE	Dubbele wandcontactdoos met randaarde
 Downstream	Nageschakeld
 Downward shift of the connection point designations	Verschuiving van de aansluitbenamingen naar beneden
+Downwards	Naar beneden
 Drag chain	Sleepketting
 Drawing number	Tekeningnummer
 Drawn	Getekend
-Drill	Boor
 Drilling	Boren
 Drilling and milling centre	Boor- en freescentrum
+Drilling data	Boorgegevens
 Drive type	Aandrijftype
 Driven by	Aangedreven door
 Driven machine	Aangedreven machine
@@ -671,7 +673,6 @@ Enclosures and panel items bound to the device of their tag	Behuizingen en eleme
 Encoder	Encoder
 End bracket	Eindsteun
 End customer	Eindklant
-End mill	Vingerfrees
 End of a suite, free-standing	Begin/einde van een rij, vrijstaand
 End of a suite, wall mounted	Begin/einde van een rij, wandmontage
 End plate	Afdekplaat
@@ -772,7 +773,6 @@ Flow switch NO (NFPA)	Stromingsschakelaar maakcontact (NFPA)
 Fluid	Fluïdum
 Fluid component	Vloeistoftechnisch component
 Fluid port connected to an electrical connection point: {}	Fluïdumpoort verbonden met een elektrisch aansluitpunt: {}
-Fluid power	Fluïdtechniek
 Fluid power (ISO 1219)	Vloeistoftechniek (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Fluïdtechniek en elektrotechniek in één project: pneumatisch schema met verzorgingseenheid, ventieleiland, 5/2-ventielen, smoorterugslagventielen en cilinders; magneetspoelen en eindschakelaars zijn gekoppeld aan de ventielen en cilinders.
 Fluid power and process	Fluïdtechniek en procestechniek
@@ -1558,7 +1558,6 @@ PV strings	PV-strings
 Page / column (3.4.1)	Pagina / kolom (3.4.1)
 Page designation	Pagina-aanduiding
 Page designation (=A1+CAB1&EFS)	Pagina-aanduiding (=A1+CAB1&EFS)
-Page name	Paginanaam
 Page number	Paginanummer
 Page numbers used more than once	Meermaals gebruikte paginanummers
 Page order	Paginavolgorde
@@ -1825,7 +1824,6 @@ Rated speed	Nominaal toerental
 Rated torque	Nominaal koppel
 Reached	Gehaald
 Reception	Receptie
-Rectangular punch	Rechthoekige stempel
 Rectifier	Gelijkrichter
 Rectifier / inverter AC/DC, bidirectional	Gelijkrichter / omvormer AC/DC, bidirectioneel
 Redline	Redline
@@ -1937,10 +1935,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Ruimtes en armaturen voor DIALux en Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Ruimtes en armaturen voor DIALux en Relux (STF)
 Rooms without a level	Ruimtes zonder niveau
-Round punch	Ronde stempel
 Route {}	Route {}
 Route {} has no control point {}	Route {} heeft geen steunpunt {}
 Routing list (3D)	Routeringslijst (3D)
+Row by row	Rij voor rij
 Row {} not found	Rij {} niet gevonden
 Row {}: no job	Rij {}: geen opdracht
 Row {}: unknown status {}	Rij {}: onbekende status {}
@@ -2058,7 +2056,6 @@ Signal	Signaal
 Signal and operating devices	Meld- en bedieningsapparaten
 Signal devices	Meldapparaten
 Signal name	Signaalnaam
-Signal range	Signaalbereik
 Signed by	Ondertekend door
 Signed on	Ondertekend op
 Silencer	Geluiddemper
@@ -2235,7 +2232,6 @@ Tabloid landscape	Tabloid liggend
 Tachometer	Toerenteller
 Tank	Tank
 Tanks	Tanks
-Tap	Draadtap
 Tapped hole	Tapgat
 Task area {}	Taakgebied {}
 Task areas	Taakgebieden
@@ -2506,6 +2502,8 @@ Timer relay coil, on-delay	Spoel tijdrelais, opkomvertraagd
 Title block {} comes from standard {}, further down the list than {}	Titelblok {} komt uit norm {}, verder omlaag in de lijst dan {}
 Title blocks and report forms	Titelblokken en rapportformulieren
 To order	Te bestellen
+To the left	Naar links
+To the right	Naar rechts
 Tonne	Ton
 Total length (m)	Totale lengte (m)
 Total length (mm)	Totale lengte (mm)
@@ -2599,6 +2597,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Onbekende zoom {}: keep, page 
 Unused connection points	Ongebruikte aansluitpunten
 Upper limit of the setting range	Bovengrens van het instelbereik
 Upstream	Voorgeschakeld
+Upwards	Naar boven
 User defined	Door de gebruiker gedefinieerd
 User symbols	Gebruikerssymbolen
 Utilisation (%)	Benutting (%)
@@ -2856,7 +2855,6 @@ yellow	geel
 {} has no input {}	{} heeft geen ingang {}
 {} has no part {}	{} heeft geen artikel {}
 {} has no symbol for a function text	{} heeft geen symbool voor een functietekst
-{} has nothing to manufacture	{} heeft niets te produceren
 {} has the project open with OpenECraft {} (connection version {}), this program is OpenECraft {} (connection version {}): everyone who shares the folder has to use the same version	{} heeft het project geopend met OpenECraft {} (verbindingsversie {}), dit programma is OpenECraft {} (verbindingsversie {}): iedereen die de map deelt, moet dezelfde versie gebruiken
 {} has three phases: it needs a three-phase protective device	{} heeft drie fasen: er is een driepolig beveiligingsapparaat nodig
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} bevat een mergeconflict van git: twee werkkopieën namen hetzelfde clientnummer. Breek de merge af (git merge --abort), voer resolve_client_clash uit in een kopie van een van beide branches, commit en merge opnieuw (een merge, geen rebase: git pull --no-rebase); stel de mergedriver in; één versie kiezen houdt dubbel gebruikte ID's
@@ -3015,6 +3013,7 @@ yellow	geel
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: uitsparingen van {} en {} op {} liggen te dicht bij elkaar ({} mm brug, minimaal {} mm)
 {}: designation '{}' used more than once	{}: benaming '{}' meer dan eens gebruikt
 {}: device tag without device name	{}: apparaataanduiding zonder apparaatnaam
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: getekend als beveiligingsapparaat, maar geen van zijn artikelen is er een met een nominale stroom, de beveiligingsberekeningen laten het weg
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: aardelektrode {} heeft geen muren om langs te lopen: het gebouw heeft geen ruimten of daken
 {}: earth rod {} stands inside the walls of the building	{}: aardpen {} staat binnen de muren van het gebouw
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: foutstroom {} A bij {} schakelt niet binnen {} s uit (vereist {} A)
@@ -3046,6 +3045,7 @@ yellow	geel
 {}: mounting planes {} and {} run into each other	{}: de montagevlakken {} en {} doorsnijden elkaar
 {}: mounting problem {}: {}	{}: montageprobleem {}: {}
 {}: no consumption data for {}	{}: geen verbruiksgegevens voor {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: geen boorgegevens, gaten of uitsparingen op {} zijn aangenomen: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: geen brugartikel voor brug {} (technische gegevens Jumper van het klemartikel)
 {}: no light	{}: geen licht
 {}: no part assigned	{}: geen artikel toegewezen
@@ -3121,6 +3121,8 @@ yellow	geel
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: de bliksembeveiliging heeft geen muren om langs te lopen: het gebouw heeft geen ruimten of daken
 {}: the module {} of PV array {} has no electrical data	{}: de module {} van PV-veld {} heeft geen elektrische gegevens
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: de paren waar de stroom doorheen gaat passen niet bij de aansluitpunten van zijn functiedefinitie, de berekeningen stoppen daar
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: de voor het apparaat ingestelde nominale stroom \"{}\" is geen getal boven 0, de berekeningen nemen die van het artikel
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: het voor het apparaat ingestelde nominale vermogen \"{}\" is geen getal boven 0, de berekeningen nemen dat van het artikel
 {}: the representation type {} is not active in this project	{}: het weergavetype {} is niet actief in dit project
 {}: the station has no port {}	{}: het station heeft geen poort {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: de strings van PV-veld {} verbinden {} modules, het veld heeft er {}

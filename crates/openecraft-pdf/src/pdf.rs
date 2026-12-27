@@ -1059,7 +1059,7 @@ fn document_pages_in(prj: &Project, an: &Analysis, sel: &[usize], options: Optio
         name: &prj.info.name,
         sizes: frames.iter().map(|f| (f.width(), f.height())).collect(),
         paper,
-        titles: sel.iter().map(|&i| format!("{} {}", openecraft_core::structure::page_full_name(&prj.pages[i]), prj.pages[i].description).trim().to_string()).collect(),
+        titles: sel.iter().map(|&i| format!("{} {}", prj.page_full_name(&prj.pages[i]), prj.pages[i].description).trim().to_string()).collect(),
         nodes: match bookmarks {
             Bookmarks::Structure => outline_nodes(prj, sel),
             Bookmarks::PageType => outline_by_type(prj, sel),

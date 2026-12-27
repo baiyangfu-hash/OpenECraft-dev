@@ -235,6 +235,7 @@ Buzzer	Zümmer
 Buzzer BZ (JIS)	Zümmer BZ (JIS)
 By cross-section (thickest first)	Keresztmetszet szerint (először a legvastagabb)
 By device	Készülék szerint
+By device tag	Készülékjelölés szerint
 By position (top left first)	Pozíció szerint (először bal felül)
 By wire number	Vezetékszám szerint
 CH (Switzerland)	CH (Svájc)
@@ -352,6 +353,7 @@ Colour of highlighted objects	A kiemelt objektumok színe
 Colour of new objects being placed	Az elhelyezés alatt álló új objektumok színe
 Colour of selected objects	A kijelölt objektumok színe
 Column Segment is missing	Hiányzik a Segment oszlop
+Column by column	Oszlopról oszlopra
 Column of the main function	A fő funkció oszlopa
 Column {} cannot be changed	A(z) {} oszlop nem módosítható
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Oszlopok sorrendben, ; jellel elválasztva, név vagy tulajdonságkulcs szerint, mindegyik saját fejléccel az = után (alapértelmezés: minden oszlop)
@@ -542,7 +544,6 @@ Device model {}: the symbols or the paths are missing	{} készülékmodell: hiá
 Device tag {} must not contain blanks or the separators ; | , :	A(z) {} azonosító nem tartalmazhat szóközt és ; | , : elválasztót
 Device tag {} must not contain the reserved character {}	A(z) {} eszközjelölés nem tartalmazhatja a(z) {} foglalt karaktert
 Device tag {} must start with -, =, + or #	A(z) {} azonosítónak -, =, + vagy # jellel kell kezdődnie
-Device {} already exists	A(z) {} készülék már létezik
 Device {} does not exist	A(z) {} készülék nem létezik
 Devices and connection points	Készülékek és csatlakozási pontok
 Devices by structure	Készülékek struktúra szerint
@@ -601,12 +602,13 @@ Door leaf {} (front view)	Ajtószárny {} (elölnézet)
 Double socket outlet with PE	Kettős dugaszolóaljzat védőérintkezővel
 Downstream	Utána kapcsolt
 Downward shift of the connection point designations	A csatlakozásmegnevezések eltolása lefelé
+Downwards	Lefelé
 Drag chain	Energialánc
 Drawing number	Rajzszám
 Drawn	Rajzolt
-Drill	Fúró
 Drilling	Fúrás
 Drilling and milling centre	Fúró-maró megmunkálóközpont
+Drilling data	Fúrási adatok
 Drive type	Hajtás típusa
 Driven by	Meghajtja
 Driven machine	Hajtott gép
@@ -670,7 +672,6 @@ Enclosures and panel items bound to the device of their tag	Szekrények és elre
 Encoder	Jeladó
 End bracket	Végbak
 End customer	Végügyfél
-End mill	Ujjmaró
 End of a suite, free-standing	Sor vége, szabadon álló
 End of a suite, wall mounted	Sor vége, falra szerelt
 End plate	Zárófedél
@@ -771,7 +772,6 @@ Flow switch NO (NFPA)	Áramláskapcsoló, záróérintkező (NFPA)
 Fluid	Fluid
 Fluid component	Fluidkomponens
 Fluid port connected to an electrical connection point: {}	Fluidcsatlakozás elektromos csatlakozási ponttal összekötve: {}
-Fluid power	Fluidtechnika
 Fluid power (ISO 1219)	Fluidtechnika (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Folyadék- és gáztechnika és villamosság egy projektben: pneumatikus kapcsolás tápegységgel, szelepszigettel, 5/2-es szelepekkel, fojtó-visszacsapó szelepekkel és hengerekkel; a mágnestekercsek és a helyzetkapcsolók a szelepekhez és hengerekhez kapcsolódnak.
 Fluid power and process	Fluidtechnika és folyamattechnika
@@ -1554,7 +1554,6 @@ PV strings	PV-stringek
 Page / column (3.4.1)	Oldal / oszlop (3.4.1)
 Page designation	Oldaljelölés
 Page designation (=A1+CAB1&EFS)	Oldaljelölés (=A1+CAB1&EFS)
-Page name	Oldalnév
 Page number	Oldalszám
 Page numbers used more than once	Többször használt oldalszámok
 Page order	Oldalsorrend
@@ -1820,7 +1819,6 @@ Rated speed	Névleges fordulatszám
 Rated torque	Névleges nyomaték
 Reached	Elérve
 Reception	Recepció
-Rectangular punch	Négyszögletes lyukasztó
 Rectifier	Egyenirányító
 Rectifier / inverter AC/DC, bidirectional	Egyenirányító / inverter AC/DC, kétirányú
 Redline	Redline
@@ -1932,10 +1930,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Helyiségek és lámpatestek DIALuxhoz és Reluxhoz (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Helyiségek és lámpatestek DIALuxhoz és Reluxhoz (STF)
 Rooms without a level	Szint nélküli helyiségek
-Round punch	Kerek lyukasztó
 Route {}	Nyomvonal {}
 Route {} has no control point {}	A(z) {} nyomvonalnak nincs {}. támpontja
 Routing list (3D)	Nyomvonallista (3D)
+Row by row	Sorról sorra
 Row {} not found	A(z) {} sor nem található
 Row {}: no job	{}. sor: nincs megbízás
 Row {}: unknown status {}	{}. sor: ismeretlen állapot: {}
@@ -2053,7 +2051,6 @@ Signal	Jel
 Signal and operating devices	Jelző- és kezelőkészülékek
 Signal devices	Jelzőkészülékek
 Signal name	Jelnév
-Signal range	Jeltartomány
 Signed by	Aláírta
 Signed on	Aláírás dátuma
 Silencer	Hangtompító
@@ -2230,7 +2227,6 @@ Tabloid landscape	Tabloid fekvő
 Tachometer	Fordulatszámmérő
 Tank	Tartály
 Tanks	Tartályok
-Tap	Menetfúró
 Tapped hole	Menetes furat
 Task area {}	Látási feladat területe {}
 Task areas	Látási feladatok területei
@@ -2499,6 +2495,8 @@ Timer relay coil, on-delay	Időrelé tekercse, meghúzáskésleltetett
 Title block {} comes from standard {}, further down the list than {}	A(z) {} szövegmező a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Title blocks and report forms	Szövegmezők és kimutatás-űrlapok
 To order	Rendelendő
+To the left	Balra
+To the right	Jobbra
 Tonne	Tonna
 Total length (m)	Teljes hossz (m)
 Total length (mm)	Teljes hossz (mm)
@@ -2592,6 +2590,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Ismeretlen nagyítás {}: keep
 Unused connection points	Nem használt csatlakozási pontok
 Upper limit of the setting range	A beállítási tartomány felső határa
 Upstream	Előtte kapcsolt
+Upwards	Felfelé
 User defined	Felhasználó által definiált
 User symbols	Felhasználói szimbólumok
 Utilisation (%)	Kihasználtság (%)
@@ -2849,7 +2848,6 @@ yellow	sárga
 {} has no input {}	{}: nincs {} bemenet
 {} has no part {}	{} nem tartalmazza a(z) {} alkatrészt
 {} has no symbol for a function text	{} nem rendelkezik szimbólummal a funkciószöveghez
-{} has nothing to manufacture	{} esetén nincs mit gyártani
 {} has three phases: it needs a three-phase protective device	A(z) {} háromfázisú: háromfázisú védőkészülékre van szüksége
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} git-egyesítési ütközést tartalmaz: két munkapéldány ugyanazt a kliensszámot vette fel. Szakítsa meg az egyesítést (git merge --abort), futtassa a resolve_client_clash parancsot a két ág egyikének egy példányában, véglegesítsen, és egyesítsen újra (egyesítés, nem rebase: git pull --no-rebase); állítsa be az egyesítési illesztőt; az egyik változat megtartása kétszer használt azonosítókat hagyna
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	A(z) {} feloldatlan git egyesítési ütközést tartalmaz: a fájl szövegként lett egyesítve. Vegye át a fájl egyik verzióját (git checkout --ours vagy --theirs), majd az újabb egyesítés előtt állítsa be a felosztott projektek egyesítő illesztőjét (merge_project_file)
@@ -3006,6 +3004,7 @@ yellow	sárga
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: {} és {} kivágásai ezen: {} túl közel vannak ({} mm anyaghíd, legalább {} mm)
 {}: designation '{}' used more than once	{}: a(z) '{}' megnevezés többször szerepel
 {}: device tag without device name	{}: készülékazonosító készüléknév nélkül
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: védelmi készülékként van rajzolva, de egyik alkatrésze sem névleges árammal rendelkező védelmi készülék, a védelmi számítások kihagyják
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: a(z) {} földelőnek nincsenek falai, amelyek mentén futhatna: az épületnek nincsenek helyiségei vagy tetői
 {}: earth rod {} stands inside the walls of the building	{}: a(z) {} rúdföldelő az épület falain belül áll
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: a(z) {} A hibaáram a(z) {} helyen nem kapcsol le {} s-on belül ({} A szükséges)
@@ -3037,6 +3036,7 @@ yellow	sárga
 {}: mounting planes {} and {} run into each other	{}: a(z) {} és a(z) {} szerelősík átmetszi egymást
 {}: mounting problem {}: {}	{}: {} szerelési probléma: {}
 {}: no consumption data for {}	{}: nincs fogyasztási adat ehhez: {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: nincs fúrási adat, a furatok vagy kivágások itt: {} feltételezettek: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: nincs áthidaló-alkatrész a(z) {} áthidaláshoz (a sorkapocs-alkatrész Jumper műszaki adata)
 {}: no light	{}: nincs fény
 {}: no part assigned	{}: nincs hozzárendelt alkatrész
@@ -3112,6 +3112,8 @@ yellow	sárga
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: a villámvédelemnek nincsenek falai, amelyek mentén futhatna: az épületnek nincsenek helyiségei vagy tetői
 {}: the module {} of PV array {} has no electrical data	{0}: a(z) {2} PV-mező {1} moduljának nincsenek elektromos adatai
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: az áram által átjárt párok nem illenek a funkciódefiníció csatlakozási pontjaihoz, a számítások ott megállnak
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: a készüléknél megadott \"{}\" névleges áram nem 0-nál nagyobb szám, a számítások az alkatrészéét veszik
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: a készüléknél megadott \"{}\" névleges teljesítmény nem 0-nál nagyobb szám, a számítások az alkatrészéét veszik
 {}: the representation type {} is not active in this project	{}: a(z) {} ábrázolástípus nem aktív ebben a projektben
 {}: the station has no port {}	{}: az állomásnak nincs {} portja
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: a(z) {} PV-mező stringjei {} modult kötnek be, a mezőnek {} van

@@ -261,7 +261,6 @@ Cut lengths of cables rounded up to this step in mm	Lunghezze di taglio dei cavi
 Cut lengths of tubes rounded up to this step in mm	Lunghezze di taglio dei tubi arrotondate per eccesso a questo passo in mm
 Cut lengths of wires rounded up to this step in mm	Lunghezze di taglio dei conduttori arrotondate per eccesso a questo passo in mm
 Cut lengths rounded up to this step in metres	Lunghezze di taglio arrotondate per eccesso a questo passo in metri
-Cut threads on the machine	Esegui le filettature sulla macchina
 Cutting allowance per tube end in mm	Maggiorazione di taglio per estremità del tubo in mm
 Cycle time in ms (default: 10)	Tempo di ciclo in ms (predefinito: 10)
 Date (YYYY-MM-DD)	Data (AAAA-MM-GG)
@@ -285,7 +284,6 @@ Deletes a configurator rule	Elimina una regola del configuratore
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Elimina un dispositivo dall'intero progetto: le sue funzioni su tutte le pagine, le sue posizioni nel layout del quadro e i suoi dati dispositivo
 Deletes a fluid device group	Elimina un gruppo di dispositivi fluidici
 Deletes a motion of the simulation	Elimina un movimento della simulazione
-Deletes a page	Elimina una pagina
 Deletes a page template of the project	Elimina un modello di pagina del progetto
 Deletes a plot frame of the project that no page uses	Elimina una cornice di stampa del progetto non utilizzata da alcuna pagina
 Deletes a potential definition	Elimina una definizione di potenziale
@@ -299,7 +297,6 @@ Deletes a work area	Elimina un'area di lavoro
 Deletes symbols, wires, texts and shapes	Elimina simboli, conduttori, testi e forme
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Elimina i blocchi di report di un livello di struttura e dei livelli inferiori con le pagine che hanno generato; le pagine fisse di un altro progetto restano
 Depth in mm	Profondità in mm
-Device boxes	Box dispositivi
 Device description id (empty: from the parts)	ID della descrizione dispositivo (vuoto: dagli articoli)
 Device description id of the head (list_device_descriptions)	ID della descrizione dispositivo della testa (list_device_descriptions)
 Device group {} already exists	Il gruppo di dispositivi {} esiste già
@@ -326,6 +323,7 @@ Diameter of the rod, mm (default 16)	Diametro dell'asta, mm (predefinito 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Direzione del gambo: left, right, up o down (predefinito: dai conduttori presenti)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Direzione dello sguardo in gradi, in senso orario sulla pianta: 0 guarda lungo x
 Distance between power and signal or fluid in mm	Distanza tra potenza e segnale o fluido in mm
+Distance downwards in mm	Distanza verso il basso in mm
 Distance from devices, rails and busbars in mm	Distanza da dispositivi, guide e sbarre in mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Distanza tra le file su un tetto piano o a terra in mm (0: senza ombre in inverno)
 Distance from the face in mm (rails: standoff height)	Distanza dalla faccia in mm (guide: altezza distanziali)
@@ -336,6 +334,7 @@ Distance of devices to cable ducts	Distanza dei dispositivi dalle canaline
 Distance of devices to the plate edge	Distanza dei dispositivi dal bordo della piastra
 Distance of the border from the paper edge in mm	Distanza della cornice dal bordo del foglio in mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Distanza dei punti del calcolo in mm; 0: secondo le dimensioni del locale
+Distance to the right in mm	Distanza verso destra in mm
 Distribute vertically (default horizontally)	Distribuisci verticalmente (predefinito orizzontalmente)
 Distributes symbols, texts and graphics evenly between the first and the last one	Distribuisce simboli, testi e grafica in modo uniforme tra il primo e l'ultimo
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Fattore di contemporaneità delle utenze (0: IEC 61439-1, tabella 101)
@@ -510,7 +509,6 @@ Hose number prefix, e.g. H	Prefisso dei numeri tubo flessibile, ad es. H
 Hoses / pipes: length in m	Tubi flessibili / tubazioni: lunghezza in m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Tubi flessibili / tubazioni: fluido (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; vuoto = predefinito del progetto)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Tubi flessibili, reti e gruppi fluidici, collegamenti elettro-fluidici e circuiti PCT
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Come vengono disegnate le immagini dei contatti: mirror (i contatti con i loro punti di connessione, predefinito) o cross (i riferimenti incrociati sotto un contatto NA e un contatto NC)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Distanza di sospensione sotto il soffitto in mm (0: a soffitto)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Di quanto è abbassata dal bordo superiore della finestra, da 0 (alzata) a 1 (completamente abbassata)
 Hyperlink (URL)	Collegamento ipertestuale (URL)
@@ -608,8 +606,6 @@ Label shown with the value	Etichetta mostrata con il valore
 Landscape (true) or portrait (false)	Orizzontale (true) o verticale (false)
 Language of the project texts and reports (a project language, default the source language)	Lingua dei testi del progetto e dei report (una lingua del progetto, predefinita la lingua di origine)
 Language the project texts are written in, e.g. en	Lingua in cui sono scritti i testi del progetto, ad es. en
-Larger round holes are milled, mm	I fori tondi più grandi vengono fresati, mm
-Largest difference between hole and tool, mm	Differenza massima tra foro e utensile, mm
 Latitude in degrees, north positive; give it with the longitude	Latitudine in gradi, positiva a nord; da indicare con la longitudine
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Latitudine dell'anno senza file in gradi, positiva a nord; senza: quella del lotto (con la longitudine)
 Layer name	Nome del livello
@@ -678,8 +674,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Elenca le righe dei testi del progetto senza traduzione, per ogni lingua di destinazione, con i punti in cui compaiono
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Elenca i piani di montaggio degli armadi con le loro facce, lamiere e distanziali
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Elenca i punti di montaggio di un armadio (facce, guide, piastre di montaggio), i punti di presa degli agganci per guida dei suoi dispositivi e le coppie con cui sono montati gli elementi, con la posizione sulla faccia; con id tutti i punti di presa e di montaggio di quell'elemento
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Elenca i punti di montaggio delle guide di un armadio e i punti di presa dei suoi dispositivi, con la loro posizione sulla faccia, e la coppia con cui è montato ogni dispositivo
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Elenca gli schemi di numerazione degli elementi di libreria: tipo, segmenti e livelli dell'albero
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Elenca gli schemi di numerazione degli elementi di libreria: tipo, segmenti, livelli dell'albero e la norma del progetto aperto da cui viene lo schema (general: quello del progetto, null: fornito)
 Lists the page templates (built-in and the project's own)	Elenca i modelli di pagina (integrati e quelli del progetto)
 Lists the page types: the built-in ones and those of the project, with their flags	Elenca i tipi di pagina: quelli predefiniti e quelli del progetto, con i loro indicatori
@@ -844,7 +838,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Macro 
 Navigators and lists of objects as definitions	Navigatori ed elenchi di oggetti come definizioni
 New corners of the outline in mm	Nuovi vertici del contorno in mm
 New device tag	Nuova sigla dispositivo
-New identifier	Nuovo identificatore
 New name (the wires of the class keep it)	Nuovo nome (i conduttori della classe la mantengono)
 New name of the title block	Nuovo nome del cartiglio
 New page name	Nuovo nome pagina
@@ -863,11 +856,9 @@ No connection class {}	Nessuna classe di collegamento {}
 No connection point {} on this page	Nessun punto di connessione {} in questa pagina
 No connection symbol with id {}	Nessun simbolo di collegamento con id {}
 No control point {}	Nessun punto di passaggio {}
-No copper bar {}	Nessuna barra di rame {}
 No device description {}	Nessuna descrizione dispositivo {}
 No device group {}	Nessun gruppo di dispositivi {}
 No earth electrode {} in building {}	Nessun dispersore {} nell'edificio {}
-No enclosure named {}	Nessun armadio denominato {}
 No entry for {} and {}	Nessuna voce per {} e {}
 No freestanding PV array {}	Nessun campo FV a terra {}
 No hose {}	Nessun tubo flessibile {}
@@ -931,7 +922,6 @@ Number of the point after which a new point at x, z is added	Numero del punto do
 Number of the point that goes to x, z (1: the start)	Numero del punto che va in x, z (1: la partenza)
 Number of the point that is taken out	Numero del punto che viene rimosso
 Numbering schemes of the library items and the shipped items in number order	Schemi di numerazione degli elementi di libreria e gli elementi forniti in ordine di numero
-Numbers the pages with a start value and step; released pages keep their name	Numera le pagine con un valore iniziale e un passo; le pagine rilasciate mantengono il loro nome
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Numera i morsetti di una morsettiera da 1 a n nell'ordine della morsettiera; le designazioni non numeriche come PE restano invariate
 Numbers the wires by the numbering scheme of the project	Numera i conduttori secondo lo schema di numerazione del progetto
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=valore, OPTION!=valore, OPTION=a|b uniti con & (vuoto: sempre)
@@ -943,6 +933,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Un'estremità della connessione, ad es. -K1:13
 One end, e.g. -K1:A1	Un'estremità, ad es. -K1:A1
 One row per printed label instead of a count	Una riga per ogni etichetta stampata invece di un conteggio
+Only a cable duct can be closed or preferred	Solo una canalina può essere bloccata o preferita
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Solo un simbolo può essere copiato sotto un'altra chiave, quella di un simbolo fornito: {}
 Only devices on these pages (names separated by commas)	Solo i dispositivi su queste pagine (nomi separati da virgole)
 Only doors and windows open	Solo porte e finestre si aprono
@@ -976,7 +967,6 @@ Only wires with this state: open, wired, changed or problem	Solo conduttori con 
 Opaque background in the paper colour	Sfondo opaco nel colore della carta
 Openings: auto (punch of the size, else contour) or contour	Aperture: auto (punzone della dimensione, altrimenti contorno) o contour
 Operating pressure in bar (0 = hose ratings are not checked)	Pressione di esercizio in bar (0 = le pressioni nominali dei tubi flessibili non vengono verificate)
-Operations	Operazioni
 Option name	Nome opzione
 Option name, e.g. STARTER	Nome opzione, ad es. STARTER
 Option {} needs the form name=value	L'opzione {} richiede la forma nome=valore
@@ -1270,7 +1260,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Imposta come vengono ponticellati i morsetti di un ponticello
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Imposta come vengono terminate le estremità dei conduttori senza terminazione scelta: con puntalini o spellate, e con puntalini doppi dove due conduttori condividono un punto di connessione
 Sets property values of an object; an empty value removes it	Imposta i valori delle proprietà di un oggetto; un valore vuoto lo rimuove
-Sets the aspects the pages use	Imposta gli aspetti usati dalle pagine
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Imposta il codice che ricevono i nuovi dispositivi di una classe di codici letterali (ad es. relè KF, contattore QA); lo schema diventa quello proprio del progetto, partendo dai codici di quello scelto prima, e un modello di progetto lo trasmette
 Sets the collision class of a panel item (empty: automatic)	Imposta la classe di collisione di un elemento del layout (vuoto: automatico)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Imposta la luce diurna del lotto per il calcolo dell'illuminazione: l'illuminamento con cielo aperto e coperto a cui i locali vengono calcolati con i loro apparecchi di illuminazione e la luce diurna insieme, e l'illuminamento esterno raggiunto da metà delle ore diurne di un anno nel luogo. Con il secondo, un locale il cui uso richiede luce diurna richiede il fattore di luce diurna che fornisce 300 lx con esso; restituisce entrambi i valori e tale fattore di luce diurna
@@ -1310,7 +1299,6 @@ Short circuit, load, EMC and safety calculations, rule sets and project verifica
 Short-circuit currents, breaking capacities, disconnection times, short-circuit withstand of the cables and selectivity of the protective devices	Correnti di cortocircuito, poteri di interruzione, tempi di interruzione, tenuta al cortocircuito dei cavi e selettività dei dispositivi di protezione
 Short-circuit power of the network upstream of the transformer in MVA (0: infinite)	Potenza di cortocircuito della rete a monte del trasformatore in MVA (0: infinita)
 Short-circuit voltage of the transformer in %	Tensione di cortocircuito del trasformatore in %
-Shortest path between the hits of a tool	Percorso più breve tra i colpi di un utensile
 Shortest rail, duct or busbar	Guida, canalina o sbarra più corta
 Shortest straight length next to a bend	Lunghezza dritta minima accanto a una piegatura
 Show as \"Name: value\"	Visualizza come \"Nome: valore\"
@@ -1446,7 +1434,6 @@ Text height of the rows in mm (default 2.2)	Altezza del testo delle righe in mm 
 Text in id, name or order number	Testo in ID, nome o codice d'ordine
 Text in the key or name	Testo nella chiave o nel nome
 Text in the line or a translation	Testo nella riga o in una traduzione
-Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Testo di una riga dei moduli PLC di una stazione con segnaposto: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (predefinito: {tag}  {description}  {ref})
 Text of the file	Testo del file
 Text to find; empty: fill	Testo da trovare; vuoto: compila
 Text when everything is released, e.g. AS BUILT	Testo quando tutto è rilasciato, ad es. COME COSTRUITO
@@ -1557,7 +1544,6 @@ The wire has no length	Il collegamento non ha lunghezza
 The wire that jumps: vertical or horizontal	Il filo che salta: vertical o horizontal
 The wrap width must not be negative	La larghezza di a capo non deve essere negativa
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	Simulazione termica della piastra di montaggio: temperature dell'aria, punto caldo, sorgenti di calore e temperatura su ogni dispositivo
-Thickest sheet or bar, mm	Lamiera o barra più spessa, mm
 Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	Spessore delle pareti esterne in mm, da 0 a 2000 (predefinito 300): le aperture delle finestre hanno questa profondità
 This format needs an output file (path)	Questo formato richiede un file di output (path)
 Tilt of the modules on a flat roof or of freestanding tables in degrees	Inclinazione dei moduli su un tetto piano o dei tavoli a terra in gradi
@@ -1708,6 +1694,7 @@ Wires crossing without connection: none, arc, bridge or gap	Fili che si incrocia
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Conduttori troppo sottili per il loro dispositivo di protezione e caduta di tensione dei cavi (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Con line 0: il punto di connessione a cui porta il collegamento, <id del simbolo>:<indice del pin>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Con line 0: il punto di connessione da cui parte il collegamento, <id del simbolo>:<indice del pin>
+With pages for every group: one page without rows while no group has any (default false)	Con pagine per ogni gruppo: una pagina senza righe finché nessun gruppo ne ha (predefinito false)
 With the daylight factor of every point of the grid	Con il fattore di luce diurna di ogni punto della griglia
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Parole da cercare nei titoli, nomi e termini di ricerca (norme come VDE 0100-600) dei report
 Working area in x, mm	Area di lavoro in x, mm

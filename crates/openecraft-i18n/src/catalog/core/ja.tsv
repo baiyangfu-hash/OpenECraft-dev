@@ -219,6 +219,7 @@ Buzzer	ブザー
 Buzzer BZ (JIS)	ブザー BZ (JIS)
 By cross-section (thickest first)	断面積順 (太いものから)
 By device	デバイス順
+By device tag	機器タグ順
 By position (top left first)	位置順 (左上から)
 By wire number	電線番号順
 CH (Switzerland)	CH (スイス)
@@ -330,6 +331,7 @@ Colour of highlighted objects	強調表示されたオブジェクトの色
 Colour of new objects being placed	配置中の新しいオブジェクトの色
 Colour of selected objects	選択したオブジェクトの色
 Column Segment is missing	列 Segment がありません
+Column by column	列ごと
 Column of the main function	主機能の列
 Column {} cannot be changed	列 {} は変更できません
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	順序どおりの列。; で区切り、名前またはプロパティキーで指定、= の後に独自の見出し（既定: すべての列）
@@ -516,7 +518,6 @@ Device model {}: the symbols or the paths are missing	デバイスモデル {}: 
 Device tag {} must not contain blanks or the separators ; | , :	機器タグ {} に空白や区切り文字 ; | , : は使えません
 Device tag {} must not contain the reserved character {}	機器タグ {} に予約文字 {} を含めることはできません
 Device tag {} must start with -, =, + or #	機器タグ {} は -、=、+ または # で始まる必要があります
-Device {} already exists	デバイス {} は既に存在します
 Device {} does not exist	デバイス {} が存在しません
 Devices and connection points	デバイスと接続ポイント
 Devices by structure	構造別のデバイス
@@ -575,12 +576,13 @@ Door leaf {} (front view)	扉 {} (正面図)
 Double socket outlet with PE	接地極付き 2 口コンセント
 Downstream	下位
 Downward shift of the connection point designations	接続ポイントの名称の下への移動
+Downwards	下へ
 Drag chain	ケーブルキャリア
 Drawing number	図面番号
 Drawn	作図
-Drill	ドリル
 Drilling	穴あけ
 Drilling and milling centre	ドリル・フライス加工センター
+Drilling data	穴あけデータ
 Drive type	駆動方式
 Driven by	駆動元
 Driven machine	被駆動機械
@@ -644,7 +646,6 @@ Enclosures and panel items bound to the device of their tag	エンクロージ�
 Encoder	エンコーダー
 End bracket	エンドクランプ
 End customer	エンドユーザー
-End mill	エンドミル
 End of a suite, free-standing	列盤の端、自立型
 End of a suite, wall mounted	列盤の端、壁掛け型
 End plate	エンドカバー
@@ -742,7 +743,6 @@ Flow switch NO (NFPA)	フロースイッチ a接点 (NFPA)
 Fluid	流体
 Fluid component	流体コンポーネント
 Fluid port connected to an electrical connection point: {}	流体ポートが電気接続ポイントに接続されています: {}
-Fluid power	流体技術
 Fluid power (ISO 1219)	流体動力 (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	流体と電気を1つのプロジェクトで：エアサービスユニット、バルブターミナル、5/2 弁、流量制御弁、シリンダを含む空圧回路。ソレノイドコイルと位置スイッチは弁とシリンダに関連付けられています。
 Fluid power and process	流体技術とプロセス
@@ -1491,7 +1491,6 @@ PV strings	PVストリング
 Page / column (3.4.1)	ページ / 列 (3.4.1)
 Page designation	ページ識別子
 Page designation (=A1+CAB1&EFS)	ページ識別子 (=A1+CAB1&EFS)
-Page name	ページ名
 Page number	ページ番号
 Page numbers used more than once	複数回使用されているページ番号
 Page order	ページ順序
@@ -1755,7 +1754,6 @@ Rated speed	定格回転速度
 Rated torque	定格トルク
 Reached	達成
 Reception	受付
-Rectangular punch	角パンチ
 Rectifier	整流器
 Rectifier / inverter AC/DC, bidirectional	整流器 / インバーター AC/DC (双方向)
 Redline	レッドライン
@@ -1866,10 +1864,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	DIALux と Relux 用の部屋と照明器具 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	DIALux と Relux 用の部屋と照明器具 (STF)
 Rooms without a level	レベルのない部屋
-Round punch	丸パンチ
 Route {}	配線ルート {}
 Route {} has no control point {}	ルート {} に経由点 {} はありません
 Routing list (3D)	配線リスト (3D)
+Row by row	行ごと
 Row {} not found	行 {} が見つかりません
 Row {}: no job	行 {}: ジョブなし
 Row {}: unknown status {}	行 {}: 不明なステータス {}
@@ -1987,7 +1985,6 @@ Signal	信号
 Signal and operating devices	表示機器と操作機器
 Signal devices	表示機器
 Signal name	信号名
-Signal range	信号範囲
 Signed by	サイン者
 Signed on	サイン日
 Silencer	サイレンサー
@@ -2161,7 +2158,6 @@ Tabloid landscape	Tabloid 横
 Tachometer	回転計
 Tank	タンク
 Tanks	タンク
-Tap	タップ
 Tapped hole	タップ穴
 Task area {}	作業領域 {}
 Task areas	作業領域
@@ -2402,6 +2398,8 @@ Timer relay coil, on-delay	タイマーリレーコイル (オンディレー)
 Title block {} comes from standard {}, further down the list than {}	表題欄 {} は規格 {} からのもので、リストで {} より下にあります
 Title blocks and report forms	表題欄とレポートフォーム
 To order	発注数
+To the left	左へ
+To the right	右へ
 Tonne	トン
 Total length (m)	全長 (m)
 Total length (mm)	全長 (mm)
@@ -2494,6 +2492,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	不明なズーム {}: keep、
 Unused connection points	未使用の接続ポイント
 Upper limit of the setting range	設定範囲の上限
 Upstream	上位
+Upwards	上へ
 User defined	ユーザー定義
 User symbols	ユーザーシンボル
 Utilisation (%)	使用率 (%)
@@ -2746,7 +2745,6 @@ yellow	黄
 {} has no input or output {}	{} に入力または出力 {} がありません
 {} has no input {}	{} に入力 {} がありません
 {} has no symbol for a function text	{} には機能テキスト用のシンボルがありません
-{} has nothing to manufacture	{} には製造するものがありません
 {} has three phases: it needs a three-phase protective device	{} は三相です：三相の保護機器が必要です
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} にはマージの競合の両方の版が含まれています。git で競合を解決してから、プロジェクトを開き直してください
 {} is a built-in function definition	{} は組み込みの機能定義です
@@ -2895,6 +2893,7 @@ yellow	黄
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{0}: {3} 上の {1} と {2} の切り欠きが近すぎます (残し幅 {4} mm、最小 {5} mm)
 {}: designation '{}' used more than once	{}: 名称 '{}' が複数回使用されています
 {}: device tag without device name	{}: デバイス名のないデバイスタグ
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: 保護機器として描かれていますが、定格電流のある保護機器の部品がないため、保護の計算に含まれません
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}：接地極 {} には沿うべき壁がありません。建物に部屋も屋根もありません
 {}: earth rod {} stands inside the walls of the building	{}：接地棒 {} は建物の壁の内側にあります
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{0}: {1} での故障電流 {2} A では {3} s 以内に遮断されません ({4} A が必要)
@@ -2926,6 +2925,7 @@ yellow	黄
 {}: mounting planes {} and {} run into each other	{}: 取付面 {} と {} が互いに交差しています
 {}: mounting problem {}: {}	{}: 取付の問題 {}: {}
 {}: no consumption data for {}	{}: {} の消費データがありません
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: 穴あけデータがなく、{} の穴または切り欠きは仮定です: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: ジャンパー {} のジャンパー部品がありません (端子部品の技術データ Jumper)
 {}: no light	{}: 光なし
 {}: no part assigned	{}: 部品が割り当てられていません
@@ -2996,6 +2996,8 @@ yellow	黄
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}：雷保護には沿うべき壁がありません。建物に部屋も屋根もありません
 {}: the module {} of PV array {} has no electrical data	{0}：PVアレイ {2} のモジュール {1} には電気データがありません
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: 電流が通過するペアが機能定義の接続ポイントに合わないため、計算はそこで止まります
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: 機器に設定された定格電流 \"{}\" は 0 より大きい数値ではありません。計算では部品の値を使用します
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: 機器に設定された定格電力 \"{}\" は 0 より大きい数値ではありません。計算では部品の値を使用します
 {}: the representation type {} is not active in this project	{}: 表現タイプ {} はこのプロジェクトで有効になっていません
 {}: the station has no port {}	{}: ステーションにポート {} がありません
 {}: the strings of PV array {} connect {} modules, the array has {}	{}：PVアレイ {} のストリングは {} 枚のモジュールを接続していますが、アレイには {} 枚です

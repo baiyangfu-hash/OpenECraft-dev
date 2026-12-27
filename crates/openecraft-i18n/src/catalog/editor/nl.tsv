@@ -105,6 +105,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	Een nieuwe versie verschijnt in de statusbalk; Update installeren downloadt en installeert die.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Een genummerde sectie die pagina's bevat zoals een map; de paginanamen beginnen met het nummer ervan (2.3.1)
 A page for every level that has none yet	Een pagina voor elk niveau dat er nog geen heeft
+A page without rows while no group has any	Een pagina zonder rijen zolang geen groep er heeft
 A picture kept in the form, e.g. the company logo	Een afbeelding die in het formulier wordt bewaard, bijv. het bedrijfslogo
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Een profiel wijst de neutrale velden toe aan de kolomnamen van een bepaald systeem (bijv. MATNR voor het ERP-nummer in SAP). Zonder toewijzing worden gangbare Engelse en Duitse namen herkend.
 A profile needs a name that no other profile has	Een profiel heeft een naam nodig die geen ander profiel heeft
@@ -838,6 +839,8 @@ Devices in the box: {}	Apparaten in het kader: {}
 Devices of a channel	Apparaten van een kanaal
 Devices of {}	Apparaten van {}
 Devices placed on the page get its structure; their tags are shown without it.	Apparaten die op de pagina worden geplaatst, krijgen de structuur ervan; hun aanduidingen worden zonder die structuur getoond.
+Devices placed: {}	Apparaten geplaatst: {}
+Devices placed: {}, no room here for {}	Apparaten geplaatst: {}, hier geen plaats voor {}
 Devices to place	Te plaatsen apparaten
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	Apparaten waarvan de hoofdfunctie in het kader ligt, krijgen de hier ingestelde aanduidingen; lege aspecten worden geërfd van de pagina of een omsluitend kader.
 Devices, connections and terminals: filter, fill, find and replace, CSV	Apparaten, verbindingen en klemmen: filteren, vullen, zoeken en vervangen, CSV
@@ -1306,6 +1309,7 @@ Holders on the roof	Houders op het dak
 Holders on the walls	Houders aan de muren
 Holds the time of the simulation; devices can still be operated	Zet de tijd van de simulatie stil; apparaten kunnen nog steeds worden bediend
 Hole to sheet edge	Boring tot plaatrand
+Holes and cutouts by machine	Gaten en uitsparingen door de machine
 Home	Start
 Hook distance	Haakafstand
 Horizontal	Horizontaal
@@ -1449,6 +1453,7 @@ Items copied: {}	Gekopieerde elementen: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Gekopieerde elementen: {} (weggelaten apparaten: {}, een apparaat wordt maar één keer geplaatst)
 Items cut: {}	Geknipte elementen: {}
 Items cut: {} (devices back to the devices to place: {})	Geknipte elementen: {} (apparaten terug bij de te plaatsen apparaten: {})
+Items numbered: {}	Genummerde elementen: {}
 Items on the layer	Elementen op de laag
 Items pasted: {}	Geplakte elementen: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Elementen met een verankering behouden die; de andere worden ten opzichte van de klik ingevoegd.
@@ -1533,6 +1538,8 @@ Left edges	Linkerranden
 Left leaf	Linkervleugel
 Left or top end	Linker- of bovenuiteinde
 Left out when it is empty in every row	Weggelaten als ze in elke rij leeg is
+Legend number	Legendanummer
+Legend numbers	Legendanummers
 Legend plates (door devices)	Tekstplaatjes (deurapparaten)
 Length from the node to the device	Lengte van het knooppunt tot het apparaat
 Length inside an enclosure	Lengte in de behuizing
@@ -1613,6 +1620,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Armat
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Armaturen: {} ({} × {}), {} lx gemiddeld, gelijkmatigheid {}
 Luminance of the background	Luminantie van de achtergrond
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Lichtstroom die dit armatuur in noodbedrijf geeft met een eigen noodunit, wat zijn artikel ook zegt; 0: zoals zijn artikel zegt
+Machining	Bewerking
 Macro boxes	Macrokaders
 Macro boxes ({})	Macrokaders ({})
 Macro saved to the library	Macro opgeslagen in de bibliotheek
@@ -1658,6 +1666,7 @@ Measure	Meten
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Meten in de situatietekening: klik op twee punten voor de afstand, hoe ver naar het oosten en noorden en de richting vanaf het noorden
 Measured	Gemeten
 Measures against common cause failure (at least 65 points)	Maatregelen tegen uitval door een gemeenschappelijke oorzaak (minstens 65 punten)
+Mechanics	Mechanica
 Median illuminance outside	Mediaan van de verlichtingssterkte buiten
 Merge a symbol library file	Een symboolbibliotheekbestand samenvoegen
 Merge devices	Apparaten samenvoegen
@@ -1696,6 +1705,7 @@ Mounted on	Gemonteerd op
 Mounting assistant: the panel items in mounting order with their place and part	Montageassistent: de elementen van de kastlay-out in montagevolgorde met hun plaats en artikel
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Montageafstand naast elkaar; artikelen voegen hun eigen afstand toe (Clearance left / right)
 Mounting height: {}	Montagehoogte: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montageplan – sleep apparaten, rails en goten om ze in de kast te verplaatsen; dubbelklik voor de eigenschappen
 Mounting planes	Montagevlakken
 Mounting plate: {} holes, {} cutouts	Montageplaat: {} boringen, {} uitsparingen
 Mounting point	Montagepunt
@@ -1949,6 +1959,7 @@ Number cores	Aders nummeren
 Number devices	Apparaten nummeren
 Number of points	Aantal punten
 Number prefix	Nummervoorvoegsel
+Number the legend	Legenda nummeren
 Number the pages with every generation	Pagina's bij elke generatie nummeren
 Number wires	Draden nummeren
 Number within the section if the target is in the same section	Nummer binnen de sectie als het doel in dezelfde sectie ligt
@@ -2221,6 +2232,7 @@ Place in the site plan	In de situatietekening plaatsen
 Place text	Tekst plaatsen
 Place the georeferenced point everything is measured from	Het gegeorefereerde punt plaatsen van waaruit alles wordt gemeten
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Het gegeorefereerde punt van de installatie in de situatietekening plaatsen; de coördinaten komen in het venster Gebouwen, elk punt wordt ervandaan gemeten
+Place {} devices in a row	Plaats {} apparaten op een rij
 Placed	Geplaatst
 Placed by hand	Handmatig geplaatst
 Placed by hand; choosing a side places them anew.	Handmatig geplaatst; een kant kiezen plaatst ze opnieuw.
@@ -2234,13 +2246,14 @@ Placeholders are filled, e.g. a link with {project} and {page}	Plaatshouders wor
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Tijdelijke aanduidingen zoals {MOTOR} in aanduidingen, teksten en functieteksten worden bij het invoegen ingevuld.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Tijdelijke aanduidingen: {n} teller (geteld per waarde van de rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Zonder {n} delen verbindingen met dezelfde tekst het nummer.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Tijdelijke aanduidingen: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
-Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Tijdelijke aanduidingen: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Plaatsingsschema's
 Placements: {} of {} checked	Plaatsingen: {} van {} aangevinkt
 Places	Plaatsen
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Plaatst alle apparaten in de lijst in één keer, elk naast het vorige. Ctrl+klik of Shift+klik in de lijst kiest er enkele.
 Places the table of a report on the page; it follows the project	Plaatst de tabel van een rapport op de pagina; ze volgt het project
 Placing symbols	Symbolen plaatsen
 Placing {}	{} plaatsen
+Placing {} devices in a row	{} apparaten op een rij plaatsen
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Apparaten in het eenlijnschema plannen, het schema genereren en beide synchroon houden
 Plant layout	Installatielay-out
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Installatielay-out, tracénetwerk, veldkabelplanning, potentiaalvereffening en kabeltoebehoren
@@ -2444,6 +2457,7 @@ Remove the folder from the database	De map uit de database verwijderen
 Remove the language (its translations stay in the dictionary)	De taal verwijderen (de vertalingen blijven in het woordenboek)
 Remove the macro box (its items stay)	Het macrokader verwijderen (de elementen ervan blijven)
 Remove the mounting plane with everything mounted on it	Het montagevlak verwijderen met alles wat erop gemonteerd is
+Remove the numbers	Nummers verwijderen
 Remove the value	Waarde verwijderen
 Remove the {} messages no longer reported	De {} niet meer gemelde meldingen verwijderen
 Remove unused	Ongebruikte verwijderen
@@ -2457,7 +2471,6 @@ Removes the definitions no page or device uses	Verwijdert de definities die door
 Removes the list of this kind: its items are looked up in the project's list again	Verwijdert de lijst van deze soort: de items worden weer in de lijst van het project gezocht
 Removes the mounting plane with everything mounted on it	Verwijdert het montagevlak met alles wat erop gemonteerd is
 Removes the option; its content stays in the project	Verwijdert de optie; de inhoud ervan blijft in het project
-Removes the point	Verwijdert het punt
 Removes this drawing and those of the levels below it	Verwijdert deze tekening en die van de niveaus eronder
 Rename	Naam wijzigen
 Rename device	Apparaat hernoemen
@@ -2467,7 +2480,6 @@ Rename in the whole project	Hernoemen in het hele project
 Rename property	Eigenschap hernoemen
 Renames the code on all pages	Hernoemt de code op alle pagina's
 Renames the devices (all their functions, also on other pages)	Hernoemt de apparaten (al hun functies, ook op andere pagina's)
-Renames the identifier and the levels below it on all pages and in all device tags	Hernoemt de aanduiding en de onderliggende niveaus op alle pagina's en in alle apparaataanduidingen
 Rename…	Naam wijzigen…
 Renumber 1 … n	Opnieuw nummeren 1 … n
 Renumber contact	Contact opnieuw nummeren
@@ -2609,6 +2621,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	Loopt door {} punten
 SVG drawing	SVG-tekening
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Veiligheidsfuncties volgens ISO 13849-1: elk subsysteem (ingang, logica, uitgang) met de apparaten van een kanaal, de categorie, de diagnostische dekkingsgraad en het aantal schakelcycli per jaar. Apparaten tellen mee met PL / PFHd, MTTFd of B10d van hun artikelen.
+Same number for the same part	Hetzelfde nummer voor hetzelfde artikel
 Save a selection under this name with another variant to add one.	Sla een selectie op onder deze naam met een andere variant om er een toe te voegen.
 Save access	Toegang opslaan
 Save and release	Opslaan en vrijgeven
@@ -2923,6 +2936,7 @@ Start byte	Startbyte
 Start of a move: Keep connections the other way round	Begin van een verplaatsing: Verbindingen behouden omgekeerd
 Start of the arc	Begin van de boog
 Start point	Beginpunt
+Start value	Startwaarde
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Start de simulatie van het project in rust, nogmaals beëindigt deze; zolang de simulatie loopt, kunnen de pagina's niet worden bewerkt
 Station	Station
 Stations and racks	Stations en racks
@@ -3154,7 +3168,6 @@ The linked file is not found; the embedded copy is drawn	Het gekoppelde bestand 
 The list changed since it was shown	De lijst is gewijzigd sinds hij werd getoond
 The list changed since it was shown. Try again.	De lijst is gewijzigd sinds hij werd getoond. Probeer het opnieuw.
 The list changed since it was shown; nothing was changed.	De lijst is gewijzigd sinds hij werd getoond; er is niets gewijzigd.
-The list of its cards at a CPU, a line per card	De lijst van de kaarten bij een CPU, een regel per kaart
 The local recovery copy is of {}: your latest changes are not in it yet	De lokale herstelkopie is van {}: uw laatste wijzigingen staan er nog niet in
 The lock was refused	De vergrendeling is geweigerd
 The logo is fitted into this area keeping its aspect ratio	Het logo wordt met behoud van de beeldverhouding in dit gebied ingepast
@@ -3584,6 +3597,7 @@ Withdraw	Intrekken
 Without a reference point the plant is measured from its origin, north towards the rear.	Zonder referentiepunt wordt de installatie vanuit haar oorsprong gemeten, noorden naar achteren.
 Without approvers a new revision is released directly.	Zonder goedkeurders wordt een nieuwe revisie direct vrijgegeven.
 Without bus system	Zonder bussysteem
+Without it, a report with no rows has no page. A block without groups always has one.	Zonder heeft een rapport zonder rijen geen pagina. Een blok zonder groepen heeft er altijd een.
 Without it, pages keep the names they have	Zonder dit behouden pagina's hun naam
 Without picture	Zonder afbeelding
 Without power loss data: {}	Zonder gegevens over vermogensverlies: {}
@@ -3639,6 +3653,7 @@ changed in the library	gewijzigd in de bibliotheek
 computed	berekend
 connection point	aansluitpunt
 connection point (generated)	aansluitpunt (gegenereerd)
+counted	geteld
 current	actueel
 description	beschrijving
 device centre	midden van het apparaat
@@ -3985,6 +4000,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} is in de artikeldatabase geïmporteerd; de pagina bestaat niet meer
 {} was not opened: the original could not be kept.	{} is niet geopend: het origineel kon niet worden bewaard.
 {} was taken there and is now {}.	{} was daar al in gebruik en is nu {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} is geschreven zonder wat een ander programma heeft gewijzigd, en het project blijft waar het was: {}
 {} windows	{} vensters
 {} wire pieces joined	{} draadstukken samengevoegd
 {} wires changed	{} draden gewijzigd

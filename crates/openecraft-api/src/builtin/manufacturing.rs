@@ -10,8 +10,8 @@ use crate::builtin::common::{int_in, num_in, NO_MAX};
 use crate::params::{optional, param, Args, Kind};
 use super::{add_ctx_commands, CtxSpec};
 use crate::{Ctx, Registry, Table};
-use crate::{Info, Plugin, Text};
-use openecraft_core::manufacturing::{self as mf, bars, configurator, feedback, handoff, machines, post, strategy, BarPlace, BarRules, CopperBar, Machine, Method, Strategy};
+use crate::{Export, Info, Plugin, Text};
+use openecraft_core::manufacturing::{self as mf, bar_dxf, bars, configurator, feedback, handoff, machines, post, strategy, BarPlace, BarRules, CopperBar, Machine, Method, Strategy};
 use openecraft_core::model::Project;
 use openecraft_core::production;
 use openecraft_core::panel::{self, Face};
@@ -60,6 +60,12 @@ impl Plugin for PanelManufacturing {
             .exporter("copper_bar_program", tr_const!("Busbar machine program (CSV)"), "csv", |prj| {
                 let m = machines::get(prj, &prj.layout.manufacturing.bar_machine)?;
                 Ok(bars::program(prj, &m, None).0)
+            })
+            .exporter_with("copper_bar_dxf", tr_const!("Copper bar, flat pattern (DXF)"), "dxf", false, vec![optional("bar", Kind::Str, tr_const!("Name or id of the copper bar (default: the only one of the project)"))], |prj, _, a| {
+                Ok(Export::Text(bar_dxf::dxf(prj, bar_dxf::find(prj, a.str("bar"))?)))
+            })
+            .exporter_with("copper_bar_dxf_zip", tr_const!("All copper bars, flat patterns (DXF, ZIP)"), "zip", true, vec![optional("enclosure", Kind::Str, ENCLOSURE)], |prj, _, a| {
+                Ok(Export::Binary(bar_dxf::zip(prj, a.str("enclosure"))?))
             });
         Ok(())
     }
@@ -323,7 +329,9 @@ fn set_machine(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if a.flag("remove") {
             let m = &prj.layout.manufacturing;
-            if m.sheet_machine == id || m.bar_machine == id || m.face_machines.values().any(|x| *x == id) {
+            // A built-in machine of the same id is there again: a face it is used for keeps a machine.
+            let built_in = machines::builtin().iter().any(|b| b.id == id);
+            if !built_in && (m.sheet_machine == id || m.bar_machine == id || m.face_machines.values().any(|x| *x == id)) {
                 return Err(tr_fmt!("Machine {} is in use", id));
             }
             let own = &mut prj.layout.manufacturing.machines;
@@ -472,6 +480,8 @@ fn plan_json(prj: &Project, a: &Args, with_program: bool) -> Result<Value, Strin
         "time_s": plan.time.round(),
         "time": strategy::duration(plan.time),
         "problems": plan.problems,
+        "assumed": plan.assumed,
+        "left_out": plan.left_out,
     });
     if with_program {
         v["file"] = post::file_name(&plan, &m).into();

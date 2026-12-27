@@ -421,7 +421,6 @@ Cut lengths of cables rounded up to this step in mm	Kaapelien katkaisupituudet p
 Cut lengths of tubes rounded up to this step in mm	Putkien katkaisupituudet pyöristetään ylöspäin tähän askeleeseen millimetreinä
 Cut lengths of wires rounded up to this step in mm	Johtojen katkaisupituudet pyöristetään ylöspäin tähän askeleeseen millimetreinä
 Cut lengths rounded up to this step in metres	Katkaisupituudet pyöristetään ylöspäin tähän askeleeseen metreinä
-Cut threads on the machine	Tee kierteet koneella
 Cutting allowance per tube end in mm	Katkaisuvara putken päätä kohden millimetreinä
 Cycle time in ms (default: 10)	Kiertoaika millisekunteina (oletus: 10)
 Data of the report to set: client, site, installer, reason, inspector, instruments, ze (Ω), ik (kA), earth_electrode (Ω), bonding (Ω), floor_insulation (kΩ), imd (ok, failed or n/a), first_fault (A), next_inspection, signed_by, signed_on, the visual inspection as check.<item> and own items as own.<n> (ok, failed or n/a) with their text as own.<n>.title, other limits as limit.<name>; an empty text clears	Asetettavat pöytäkirjan tiedot: client, site, installer, reason, inspector, instruments, ze (Ω), ik (kA), earth_electrode (Ω), bonding (Ω), floor_insulation (kΩ), imd (ok, failed tai n/a), first_fault (A), next_inspection, signed_by, signed_on, silmämääräinen tarkastus muodossa check.<item> ja omat kohdat muodossa own.<n> (ok, failed tai n/a) teksteineen muodossa own.<n>.title, muut raja-arvot muodossa limit.<name>; tyhjä teksti tyhjentää arvon
@@ -450,7 +449,6 @@ Deletes a configurator rule	Poistaa konfiguraattorin säännön
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Poistaa laitteen koko projektista: sen toiminnot kaikilla sivuilla, sen paikat keskuksen asettelussa ja sen laitetiedot
 Deletes a fluid device group	Poistaa fluidilaiteryhmän
 Deletes a motion of the simulation	Poistaa simulaation liikkeen
-Deletes a page	Poistaa sivun
 Deletes a page section; its pages and subsections go to the section above	Poistaa sivuosion; sen sivut ja alaosiot siirtyvät yläosioon
 Deletes a page template of the project	Poistaa projektin sivumallin
 Deletes a plot frame of the project that no page uses	Poistaa projektin piirustuskehyksen, jota mikään sivu ei käytä
@@ -472,7 +470,6 @@ Depth of the lines in the floor below its surface in mm	Lattiassa kulkevien linj
 Depth of the slots in the walls for flush-mounted lines in mm	Uppoasennettavien linjojen seinäurien syvyys millimetreinä
 Description of the check scheme	Tarkistuskaavion kuvaus
 Design specification: name, description, company, date and loads [{tag (M1), description, kind (motor, outlet, lighting, valve), starter (direct_on_line, star_delta, reversing), power_kw (motors, up to 15)}]	Suunnittelumäärittely: name, description, company, date ja loads [{tag (M1), description, kind (motor, outlet, lighting, valve), starter (direct_on_line, star_delta, reversing), power_kw (moottorit, enintään 15)}]
-Device boxes	Laitelaatikot
 Device description id (empty: from the parts)	Laitekuvauksen tunniste (tyhjä: osista)
 Device description id of the head (list_device_descriptions)	Pääyksikön laitekuvauksen tunniste (list_device_descriptions)
 Device group {} already exists	Laiteryhmä {} on jo olemassa
@@ -518,6 +515,7 @@ Direction of the stem: left, right, up or down (default: from the wires there)	R
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Katselusuunta asteina, myötäpäivään pohjapiirroksessa: 0 katsoo x:n suuntaan
 Direction the connection leads away: up, right, down or left (default: away from the edge of the box it is on)	Suunta, johon liitäntä lähtee: up, right, down tai left (oletus: poispäin laatikon reunasta, jolla se on)
 Distance between power and signal or fluid in mm	Tehon ja signaalin tai fluidin välinen etäisyys millimetreinä
+Distance downwards in mm	Etäisyys alaspäin millimetreinä
 Distance from devices, rails and busbars in mm	Etäisyys laitteista, kiskoista ja kokoojakiskoista millimetreinä
 Distance from rail top to device rear in mm	Etäisyys asennuskiskon yläreunasta laitteen takaosaan millimetreinä
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Riviväli tasakatolla tai maa-asennuksessa mm (0: varjoton talvella)
@@ -537,6 +535,7 @@ Distance to move it towards side A in mm	Siirtomatka sivua A kohti millimetrein�
 Distance to move the wall outwards in mm	Matka, jonka seinää siirretään ulospäin millimetreinä
 Distance to the next point in x, mm (default: 8 along a horizontal edge)	Etäisyys seuraavaan pisteeseen x-suunnassa, mm (oletus: 8 vaakareunaa pitkin)
 Distance to the next point in y, mm (default: 8 along a vertical edge)	Etäisyys seuraavaan pisteeseen y-suunnassa, mm (oletus: 8 pystyreunaa pitkin)
+Distance to the right in mm	Etäisyys oikealle millimetreinä
 Distribute vertically (default horizontally)	Jaa pystysuunnassa (oletus vaakasuunnassa)
 Distributes symbols, texts and graphics evenly between the first and the last one	Jakaa symbolit, tekstit ja grafiikan tasaisesti ensimmäisen ja viimeisen välille
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Kuormien samanaikaisuuskerroin (0: IEC 61439-1, taulukko 101)
@@ -800,7 +799,6 @@ Hoses / pipes: length in m	Letkut / putket: pituus metreinä
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Letkut / putket: väliaine (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; tyhjä = projektin oletus)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Letkut, fluidiverkot ja -ryhmät, sähkö-fluidilinkit ja PCT-piirit
 How a PLC outside the simulation keeps time: lockstep (each cycle of the simulation is one of the PLC; the default) or free (it runs on its own clock, the simulation follows the clock of the computer)	Miten simulaation ulkopuolinen PLC pitää aikaa: lockstep (jokainen simulaation kierto on yksi PLC:n kierto; oletus) tai free (se käy omalla kellollaan, simulaatio seuraa tietokoneen kelloa)
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Miten kosketinkuviot piirretään: mirror (koskettimet liitäntäpisteineen, oletus) tai cross (ristiviittaukset sulkeutuvan ja avautuvan koskettimen alla)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Kuinka alas se riippuu katosta mm:nä (0: katossa)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Kuinka alas kaihdin on laskettu ikkunan yläreunasta, 0 (ylhäällä) – 1 (aivan alhaalla)
 How lines are laid in rooms: surface, wall (flush-mounted in the walls) or floor	Linjojen asennustapa huoneissa: surface (pinta-asennus), wall (uppoasennus seinissä) tai floor (lattiassa)
@@ -967,8 +965,6 @@ Landscape (true) or portrait (false)	Vaakasuunta (true) tai pystysuunta (false)
 Language of the project texts and reports (a project language, default the source language)	Projektin tekstien ja raporttien kieli (projektin kieli, oletus lähdekieli)
 Language the project texts are written in, e.g. en	Kieli, jolla projektin tekstit on kirjoitettu, esim. en
 Languages shown: source, stacked, side_by_side, neutral or a language code	Näytettävät kielet: source, stacked, side_by_side, neutral tai kielikoodi
-Larger round holes are milled, mm	Suuremmat pyöreät reiät jyrsitään, mm
-Largest difference between hole and tool, mm	Suurin ero reiän ja työkalun välillä, mm
 Largest rated current of the short-circuit protective device the Icc holds for, in A (0: any)	Suurin oikosulkusuojalaitteen nimellisvirta ampeereina, jolle Icc on voimassa (0: mikä tahansa)
 Latitude (WGS 84) in degrees	Leveysaste (WGS 84) asteina
 Latitude in degrees, north positive; give it with the longitude	Leveysaste asteina, pohjoinen positiivinen; anna se pituusasteen kanssa
@@ -1090,8 +1086,6 @@ Lists the lines of the project and system dictionaries that match a typed text, 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Luettelee projektin tekstien rivit, joilla ei ole käännöstä, kullekin kohdekielelle käyttöpaikkoineen
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Luettelee kaappien asennustasot pintoineen, levyineen ja välitappeineen
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Luettelee kotelon asennuspisteet (pinnat, kiskot, asennuslevyt), laitteiden kiskokiinnikkeiden tartuntapisteet ja parit, joilla osat on asennettu, paikkoineen pinnalla; id:llä kaikki kyseisen osan tartunta- ja asennuspisteet
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Luettelee kotelon kiskojen asennuspisteet ja laitteiden tartuntapisteet paikkoineen pinnalla sekä parin, jolla kukin laite on asennettu
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Luettelee kirjaston nimikkeiden numerointikaaviot: laji, segmentit ja puun tasot
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Luettelee kirjaston nimikkeiden numerointikaaviot: laji, segmentit, puun tasot ja avoimen projektin standardi, josta kaavio tulee (general: projektin oma, null: toimitettu)
 Lists the page sections in tree order; the page names start with the section number	Luettelee sivuosioita puujärjestyksessä; sivujen nimet alkavat osion numerolla
 Lists the page templates (built-in and the project's own)	Luettelee sivumallit (sisäiset ja projektin omat)
@@ -1360,7 +1354,6 @@ Navigators and lists of objects as definitions	Navigaattorit ja kohdeluettelot m
 New corners of the outline in mm	Ääriviivan uudet kulmat millimetreinä
 New device tag	Uusi laitetunnus
 New device tag of the box and its connection points	Laatikon ja sen liitäntäpisteiden uusi laitetunnus
-New identifier	Uusi tunnus
 New key, e.g. user.customer_number	Uusi avain, esim. user.customer_number
 New length in mm; its end moves	Uusi pituus millimetreinä; sen päätepiste siirtyy
 New length of the wall in mm; its end moves	Seinän uusi pituus millimetreinä; sen päätepiste siirtyy
@@ -1387,13 +1380,11 @@ No connection class {}	Ei yhteysluokkaa {}
 No connection point {} on this page	Tällä sivulla ei ole liitäntäpistettä {}
 No connection symbol with id {}	Ei liitossymbolia tunnuksella {}
 No control point {}	Ei ohjauspistettä {}
-No copper bar {}	Kuparikiskoa {} ei ole
 No device box with id {}	Laitelaatikkoa ID:llä {} ei ole
 No device connection point with id {}	Laitteen liitäntäpistettä ID:llä {} ei ole
 No device description {}	Ei laitekuvausta {}
 No device group {}	Ei laiteryhmää {}
 No earth electrode {} in building {}	Ei maadoituselektrodia {} rakennuksessa {}
-No enclosure named {}	Ei koteloa nimeltä {}
 No entry for {} and {}	Ei merkintää kohteille {} ja {}
 No freestanding PV array {}	Ei maa-asennettua aurinkopaneelikenttää {}
 No grid operator profile {}	Verkkoyhtiöprofiilia {} ei ole
@@ -1504,7 +1495,6 @@ Number of the view: 1 is the first one, with the section, the explosion and the 
 Number within the parent (default: the next free one)	Numero yläosion sisällä (oletus: seuraava vapaa)
 Numbering schemes of the library items and the shipped items in number order	Kirjaston nimikkeiden numerointikaaviot ja toimitetut nimikkeet numerojärjestyksessä
 Numbers the individual addresses of the KNX devices of a line in schematic order: the devices without an address, with all also those of the line; power supplies get the line	Numeroi linjan KNX-laitteiden yksilölliset osoitteet piirikaaviojärjestyksessä: osoitteettomat laitteet, ja parametrilla all myös kaikki linjan laitteet; teholähteet saavat linjan
-Numbers the pages with a start value and step; released pages keep their name	Numeroi sivut alkuarvolla ja askeleella; vapautetut sivut säilyttävät nimensä
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Numeroi riman riviliittimet 1 … n riman järjestyksessä; muut kuin numeeriset nimitykset, kuten PE, säilyvät
 Numbers the wires by the numbering scheme of the project	Numeroi johdot projektin numerointimallin mukaan
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=arvo, OPTION!=arvo, OPTION=a|b yhdistettynä merkillä & (tyhjä: aina)
@@ -1526,6 +1516,7 @@ One end of the connection, e.g. -K1:13	Liitännän toinen pää, esim. -K1:13
 One end, e.g. -K1:A1	Ensimmäinen pää, esim. -K1:A1
 One pattern in mm, separated by spaces: above 0 a stroke, below 0 a gap, 0 a dot, e.g. 6 -1.2 0.4 -1.2	Yksi kuvio millimetreinä välilyönnein erotettuina: yli 0 on viiva, alle 0 on väli, 0 on piste, esim. 6 -1.2 0.4 -1.2
 One row per printed label instead of a count	Yksi rivi tulostettua merkintäkilpeä kohden määrän sijaan
+Only a cable duct can be closed or preferred	Vain johtokouru voidaan sulkea tai asettaa suosituksi
 Only a point of a polyline, polygon or spline can be removed, and two points of an open one and three of a closed one stay	Vain murtoviivan, monikulmion tai splinin piste voidaan poistaa; avoimeen jää vähintään kaksi ja suljettuun kolme pistettä
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Vain symbolin voi kopioida toisella avaimella, ohjelman mukana tulevan symbolin avaimella: {}
 Only arcs and sectors have a start and an end angle	Vain kaarilla ja sektoreilla on alku- ja loppukulma
@@ -1590,7 +1581,6 @@ Open assemblies support only the mounting face	Avoimet kokoonpanot tukevat vain 
 Open mounting assembly without enclosure walls	Avoin asennuskokoonpano ilman kotelon seiniä
 Openings: auto (punch of the size, else contour) or contour	Aukot: auto (koon mukainen lävistin, muuten muoto) tai contour
 Operating pressure in bar (0 = hose ratings are not checked)	Käyttöpaine bareina (0 = letkujen painemitoitusta ei tarkisteta)
-Operations	Työvaiheet
 Operator and value: =, !=, <, <=, >, >= or ~ (contains), e.g. "> 5 kW"; without it every object with a value	Operaattori ja arvo: =, !=, <, <=, >, >= tai ~ (sisältää), esim. "> 5 kW"; ilman tätä jokainen kohde, jolla on arvo
 Option name	Vaihtoehdon nimi
 Option name, e.g. STARTER	Vaihtoehdon nimi, esim. STARTER
@@ -2056,7 +2046,6 @@ Sets physical target paths of a user junction symbol	Asettaa käyttäjän haaroi
 Sets property values for the whole project, below the function definition and the object's own value; an empty value removes it	Asettaa ominaisuusarvot koko projektille toimintomäärityksen ja kohteen oman arvon alle; tyhjä arvo poistaa sen
 Sets property values of an object; an empty value removes it	Asettaa objektin ominaisuusarvot; tyhjä arvo poistaa sen
 Sets the arrow heads at the start and the end of a line, arc, polyline or open spline (only the given ends)	Asettaa nuolenpäät viivan, kaaren, murtoviivan tai avoimen splinin alkuun ja loppuun (vain annetut päät)
-Sets the aspects the pages use	Asettaa sivujen käyttämät aspektit
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Asettaa tunnuksen, jonka kirjaintunnusluokan uudet laitteet saavat (esim. rele KF, kontaktori QA); skeemasta tulee projektin oma, alkaen aiemmin valitun tunnuksista, ja projektimalli välittää sen eteenpäin
 Sets the collision class of a panel item (empty: automatic)	Asettaa asennusosan törmäysluokan (tyhjä: automaattinen)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Asettaa tontin päivänvalon valaistuslaskentaa varten: avoimen, pilvisen taivaan alla olevan valaistusvoimakkuuden, jolla tilat lasketaan valaisimineen ja päivänvalo yhdessä, sekä ulkoisen valaistusvoimakkuuden, jonka vuoden päivänvalotuntien puolikas paikalla saavuttaa. Jälkimmäisellä tila, jonka käyttötarkoitus vaatii päivänvaloa, vaatii päivänvalokertoimen, joka antaa sillä 300 lx; antaa molemmat arvot ja tämän päivänvalokertoimen
@@ -2114,7 +2103,6 @@ Short circuit, load, EMC and safety calculations, rule sets and project verifica
 Short-circuit currents, breaking capacities, disconnection times, short-circuit withstand of the cables and selectivity of the protective devices	Oikosulkuvirrat, katkaisukyvyt, poiskytkentäajat, kaapelien oikosulkukestoisuus ja suojalaitteiden selektiivisyys
 Short-circuit power of the network upstream of the transformer in MVA (0: infinite)	Muuntajaa edeltävän verkon oikosulkuteho MVA (0: ääretön)
 Short-circuit voltage of the transformer in %	Muuntajan oikosulkujännite %
-Shortest path between the hits of a tool	Lyhyin reitti työkalun iskujen välillä
 Shortest rail, duct or busbar	Lyhyin kisko, kouru tai kokoojakisko
 Shortest straight length next to a bend	Lyhyin suora pituus taivutuksen vieressä
 Show as \"Name: value\"	Näytä muodossa \"Nimi: arvo\"
@@ -2305,7 +2293,6 @@ Text height of the rows in mm (default 2.2)	Rivien tekstin korkeus mm (oletus 2.
 Text in id, name or order number	Teksti tunnisteessa, nimessä tai tilausnumerossa
 Text in the key or name	Teksti avaimessa tai nimessä
 Text in the line or a translation	Teksti rivillä tai käännöksessä
-Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Aseman PLC-moduulien rivin teksti paikkamerkein: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (oletus: {tag}  {description}  {ref})
 Text of the file	Tiedoston teksti
 Text to find (not needed with compare)	Etsittävä teksti (ei tarvita parametrin compare kanssa)
 Text to find; empty: fill	Etsittävä teksti; tyhjä: täytä
@@ -2481,7 +2468,6 @@ The wrap width must not be negative	Rivityksen leveys ei saa olla negatiivinen
 The zone {} ends before it starts	Vyöhyke {} päättyy ennen alkamistaan
 Their distance in the building in mm	Niiden etäisyys rakennuksessa millimetreinä
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	Asennuslevyn lämpösimulaatio: ilman lämpötilat, kuuma kohta, lämmönlähteet ja lämpötila jokaisen laitteen kohdalla
-Thickest sheet or bar, mm	Paksuin levy tai kisko, mm
 Thickness in mm	Paksuus millimetreinä
 Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	Ulkoseinien paksuus mm:nä, 0–2000 (oletus 300): ikkunoiden aukot ovat yhtä syvät
 Thickness of the roof in mm	Katon paksuus millimetreinä
@@ -2720,6 +2706,7 @@ Wires crossing without connection: none, arc, bridge or gap	Ilman liitosta riste
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Suojalaitteelleen liian ohuet johdot ja kaapelien jännitteenalenema (IEC 60204-1)
 With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Kun line on 0: liitäntäpiste, johon yhteys johtaa, <symbolin tunnus>:<nastan indeksi>
 With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Kun line on 0: liitäntäpiste, josta yhteys lähtee, <symbolin tunnus>:<nastan indeksi>
+With pages for every group: one page without rows while no group has any (default false)	Kun joka ryhmällä on omat sivut: yksi sivu ilman rivejä, kun missään ryhmässä ei ole rivejä (oletus false)
 With property: operator and value in a unit of the property instead of the text, e.g. \"> 2 kW\"	Parametrin property kanssa: operaattori ja arvo ominaisuuden yksikössä tekstin sijaan, esim. \"> 2 kW\"
 With the daylight factor of every point of the grid	Ruudukon jokaisen pisteen päivänvalokertoimen kanssa
 Without symbols: also read the project's definitions again, replacing them	Ilman symbols-parametria: lue myös projektin omat määritykset uudelleen ja korvaa ne

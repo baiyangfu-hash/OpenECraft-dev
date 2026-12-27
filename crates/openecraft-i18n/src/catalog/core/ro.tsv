@@ -236,6 +236,7 @@ Buzzer	Buzer
 Buzzer BZ (JIS)	Buzer BZ (JIS)
 By cross-section (thickest first)	După secțiune (întâi cele mai groase)
 By device	După dispozitiv
+By device tag	După marcajul aparatului
 By position (top left first)	După poziție (întâi stânga sus)
 By wire number	După numărul conductorului
 CH (Switzerland)	CH (Elveția)
@@ -353,6 +354,7 @@ Colour of highlighted objects	Culoarea obiectelor evidențiate
 Colour of new objects being placed	Culoarea obiectelor noi în curs de plasare
 Colour of selected objects	Culoarea obiectelor selectate
 Column Segment is missing	Lipsește coloana Segment
+Column by column	Coloană cu coloană
 Column of the main function	Coloana funcției principale
 Column {} cannot be changed	Coloana {} nu poate fi modificată
 Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)	Coloane în ordinea lor, separate prin ;, după nume sau cheia proprietății, fiecare cu titlu propriu după = (implicit: toate coloanele)
@@ -543,7 +545,6 @@ Device model {}: the symbols or the paths are missing	Modelul de dispozitiv {}: 
 Device tag {} must not contain blanks or the separators ; | , :	Marcajul {} nu poate conține spații sau separatorii ; | , :
 Device tag {} must not contain the reserved character {}	Marcajul echipamentului {} nu trebuie să conțină caracterul rezervat {}
 Device tag {} must start with -, =, + or #	Marcajul {} trebuie să înceapă cu -, =, + sau #
-Device {} already exists	Dispozitivul {} există deja
 Device {} does not exist	Dispozitivul {} nu există
 Devices and connection points	Dispozitive și puncte de conexiune
 Devices by structure	Dispozitive după structură
@@ -602,12 +603,13 @@ Door leaf {} (front view)	Canatul {} (vedere frontală)
 Double socket outlet with PE	Priză dublă cu PE
 Downstream	Aval
 Downward shift of the connection point designations	Deplasarea denumirilor punctelor de conexiune în jos
+Downwards	În jos
 Drag chain	Lanț portcablu
 Drawing number	Număr desen
 Drawn	Desenat
-Drill	Burghiu
 Drilling	Găurire
 Drilling and milling centre	Centru de găurire și frezare
+Drilling data	Date de găurire
 Drive type	Tip de transmisie
 Driven by	Antrenat de
 Driven machine	Mașină antrenată
@@ -671,7 +673,6 @@ Enclosures and panel items bound to the device of their tag	Carcase și elemente
 Encoder	Traductor
 End bracket	Opritor de capăt
 End customer	Client final
-End mill	Freză cilindro-frontală
 End of a suite, free-standing	Capăt de rând, independent
 End of a suite, wall mounted	Capăt de rând, montat pe perete
 End plate	Placă de capăt
@@ -772,7 +773,6 @@ Flow switch NO (NFPA)	Comutator de debit ND (NFPA)
 Fluid	Fluid
 Fluid component	Componentă de fluid
 Fluid port connected to an electrical connection point: {}	Port de fluid conectat la un punct de conexiune electric: {}
-Fluid power	Tehnică fluidică
 Fluid power (ISO 1219)	Acționări hidraulice și pneumatice (ISO 1219)
 Fluid power and electrics in one project: pneumatic circuit with service unit, valve terminal, 5/2 valves, flow control valves and cylinders; solenoid coils and position switches are linked to the valves and cylinders.	Fluidică și electrică într-un singur proiect: schemă pneumatică cu unitate de preparare a aerului, terminal de supape, supape 5/2, regulatoare de debit și cilindri; bobinele și limitatoarele de cursă sunt legate de supape și cilindri.
 Fluid power and process	Tehnică fluidică și de proces
@@ -1555,7 +1555,6 @@ PV strings	Șiruri fotovoltaice
 Page / column (3.4.1)	Pagină / coloană (3.4.1)
 Page designation	Denumirea paginii
 Page designation (=A1+CAB1&EFS)	Denumirea paginii (=A1+CAB1&EFS)
-Page name	Nume pagină
 Page number	Număr pagină
 Page numbers used more than once	Numere de pagină folosite de mai multe ori
 Page order	Ordinea paginilor
@@ -1822,7 +1821,6 @@ Rated speed	Turație nominală
 Rated torque	Cuplu nominal
 Reached	Atins
 Reception	Recepție
-Rectangular punch	Poanson dreptunghiular
 Rectifier	Redresor
 Rectifier / inverter AC/DC, bidirectional	Redresor / invertor c.a./c.c., bidirecțional
 Redline	Redline
@@ -1934,10 +1932,10 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Încăperi și corpuri de iluminat pentru DIALux și Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Încăperi și corpuri de iluminat pentru DIALux și Relux (STF)
 Rooms without a level	Încăperi fără nivel
-Round punch	Poanson rotund
 Route {}	Traseu {}
 Route {} has no control point {}	Traseul {} nu are punctul de trecere {}
 Routing list (3D)	Listă de pozare (3D)
+Row by row	Rând cu rând
 Row {} not found	Rândul {} nu a fost găsit
 Row {}: no job	Rândul {}: nicio comandă de lucru
 Row {}: unknown status {}	Rândul {}: stare necunoscută {}
@@ -2055,7 +2053,6 @@ Signal	Semnal
 Signal and operating devices	Dispozitive de semnalizare și comandă
 Signal devices	Dispozitive de semnalizare
 Signal name	Nume semnal
-Signal range	Domeniu de semnal
 Signed by	Semnat de
 Signed on	Semnat la
 Silencer	Amortizor de zgomot
@@ -2232,7 +2229,6 @@ Tabloid landscape	Tabloid vedere
 Tachometer	Tahometru
 Tank	Rezervor
 Tanks	Rezervoare
-Tap	Tarod
 Tapped hole	Gaură filetată
 Task area {}	Zonă de lucru {}
 Task areas	Zone de lucru
@@ -2501,6 +2497,8 @@ Timer relay coil, on-delay	Bobină releu de timp, temporizare la anclanșare
 Title block {} comes from standard {}, further down the list than {}	Cartușul {} provine din standardul {}, mai jos în listă decât {}
 Title blocks and report forms	Cartușe și formulare de raport
 To order	De comandat
+To the left	Spre stânga
+To the right	Spre dreapta
 Tonne	Tonă
 Total length (m)	Lungime totală (m)
 Total length (mm)	Lungime totală (mm)
@@ -2594,6 +2592,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Zoom necunoscut {}: keep, page
 Unused connection points	Puncte de conexiune neutilizate
 Upper limit of the setting range	Limita superioară a domeniului de reglaj
 Upstream	Amonte
+Upwards	În sus
 User defined	Definit de utilizator
 User symbols	Simboluri ale utilizatorului
 Utilisation (%)	Grad de utilizare (%)
@@ -2851,7 +2850,6 @@ yellow	galben
 {} has no input {}	{} nu are nicio intrare {}
 {} has no part {}	{} nu are articolul {}
 {} has no symbol for a function text	{} nu are simbol pentru un text de funcție
-{} has nothing to manufacture	{} nu are nimic de fabricat
 {} has three phases: it needs a three-phase protective device	{} are trei faze: are nevoie de un dispozitiv de protecție trifazat
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} conține un conflict de îmbinare git: două copii de lucru au luat același număr de client. Anulați îmbinarea (git merge --abort), rulați resolve_client_clash într-o copie a uneia dintre cele două ramuri, faceți commit și îmbinați din nou (o îmbinare, nu un rebase: git pull --no-rebase); configurați driverul de îmbinare; păstrarea unei singure versiuni ar lăsa ID-uri folosite de două ori
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} conține un conflict de îmbinare git nerezolvat: fișierul a fost îmbinat ca text. Luați o versiune a fișierului (git checkout --ours sau --theirs), apoi configurați driverul de îmbinare pentru proiecte divizate (merge_project_file) înainte de a îmbina din nou
@@ -3008,6 +3006,7 @@ yellow	galben
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: decupajele {} și {} pe {} sunt prea apropiate (punte de material de {} mm, cel puțin {} mm)
 {}: designation '{}' used more than once	{}: denumirea '{}' este folosită de mai multe ori
 {}: device tag without device name	{}: identificator de dispozitiv fără nume de dispozitiv
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: desenat ca aparat de protecție, dar niciunul dintre articolele sale nu este unul cu un curent nominal, calculele de protecție îl omit
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: priza de pământ {} nu are pereți de-a lungul cărora să meargă: clădirea nu are încăperi sau acoperișuri
 {}: earth rod {} stands inside the walls of the building	{}: electrodul vertical {} stă în interiorul pereților clădirii
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: curentul de defect {} A la {} nu deconectează în {} s (necesită {} A)
@@ -3039,6 +3038,7 @@ yellow	galben
 {}: mounting planes {} and {} run into each other	{}: planurile de montaj {} și {} se intersectează
 {}: mounting problem {}: {}	{}: problemă de montaj {}: {}
 {}: no consumption data for {}	{}: nu există date de consum pentru {}
+{}: no drilling data, holes or cutouts on the {} are assumed: {}	{}: fără date de găurire, găurile sau decupajele pe {} sunt presupuse: {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: niciun articol de punte pentru puntea {} (date tehnice Jumper ale articolului de bornă)
 {}: no light	{}: fără lumină
 {}: no part assigned	{}: niciun articol atribuit
@@ -3114,6 +3114,8 @@ yellow	galben
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: protecția contra trăsnetului nu are pereți de-a lungul cărora să meargă: clădirea nu are încăperi sau acoperișuri
 {}: the module {} of PV array {} has no electrical data	{}: modulul {} al câmpului fotovoltaic {} nu are date electrice
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: perechile prin care trece curentul nu se potrivesc cu punctele de conexiune ale definiției sale de funcție, calculele se opresc acolo
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: curentul nominal \"{}\" setat pentru aparat nu este un număr mai mare decât 0, calculele îl iau pe cel al articolului
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: puterea nominală \"{}\" setată pentru aparat nu este un număr mai mare decât 0, calculele o iau pe cea a articolului
 {}: the representation type {} is not active in this project	{}: tipul de reprezentare {} nu este activ în acest proiect
 {}: the station has no port {}	{}: stația nu are portul {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: șirurile câmpului fotovoltaic {} conectează {} module, câmpul are {}

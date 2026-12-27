@@ -104,6 +104,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	新版本会显示在状态栏中；安装更新会下载并安装它。
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	像目录一样包含页的编号分节；页名称以其编号开头 (2.3.1)
 A page for every level that has none yet	为每个还没有页的楼层添加一页
+A page without rows while no group has any	所有组都没有行时保留一个空页
 A picture kept in the form, e.g. the company logo	保存在表单中的图像，例如公司标志
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	配置文件将中性字段映射到特定系统的列名（例如 SAP 中 ERP 编号对应的 MATNR）。没有映射时，可识别常见的英文和德文名称。
 A profile needs a name that no other profile has	配置文件需要一个其他配置文件没有使用的名称
@@ -813,6 +814,8 @@ Devices go back to the devices to place	设备回到待放置的设备中
 Devices in the box: {}	框内设备：{}
 Devices of a channel	通道的设备
 Devices placed on the page get its structure; their tags are shown without it.	放置在页上的设备将获得该页的结构；其标识符显示时不含该结构。
+Devices placed: {}	已放置设备：{}
+Devices placed: {}, no room here for {}	已放置设备：{}，此处放不下 {} 个
 Devices to place	待放置的设备
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	主功能位于框内的设备采用此处设置的标识符；空的结构部分继承自页或外围的框。
 Devices, connections and terminals: filter, fill, find and replace, CSV	设备、连接和端子：筛选、填充、查找和替换、CSV
@@ -1272,6 +1275,7 @@ Holders on the roof	屋顶上的支架
 Holders on the walls	墙上的支架
 Holds the time of the simulation; devices can still be operated	挂起仿真时间；仍可操作设备
 Hole to sheet edge	孔到板边距离
+Holes and cutouts by machine	由机器加工孔和开孔
 Home	开始
 Hook distance	挂钩间距
 Horizontal	水平
@@ -1410,6 +1414,7 @@ Items copied: {}	已复制的元素：{}
 Items copied: {} (devices left out: {}, a device is placed once)	已复制的元素：{}（省略的设备：{}，设备只放置一次）
 Items cut: {}	已剪切的元素：{}
 Items cut: {} (devices back to the devices to place: {})	已剪切的元素：{}（回到待放置设备中的设备：{}）
+Items numbered: {}	已编号的项目：{}
 Items on the layer	图层上的元素
 Items pasted: {}	已粘贴的元素：{}
 Items with an anchor keep it; the others are inserted relative to the click.	带锚定的元素保留其锚定；其他元素相对于单击位置插入。
@@ -1490,6 +1495,8 @@ Left edges	左边缘
 Left leaf	左门扇
 Left or top end	左端或上端
 Left out when it is empty in every row	若在每一行中均为空则省略
+Legend number	图例编号
+Legend numbers	图例编号
 Legend plates (door devices)	铭牌（柜门设备）
 Length from the node to the device	节点到设备的长度
 Length inside an enclosure	机柜内长度
@@ -1566,6 +1573,7 @@ Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	灯�
 Luminaires: {} ({} × {}), {} lx on average, uniformity {}	灯具：{} ({} × {})，平均 {} lx，均匀度 {}
 Luminance of the background	背景亮度
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	此灯具在应急运行时使用自带应急装置给出的光通量，不论其部件如何规定；0：按其部件的规定
+Machining	加工
 Macro boxes	宏边框
 Macro boxes ({})	宏边框 ({})
 Macro saved to the library	宏已保存到库
@@ -1611,6 +1619,7 @@ Measure	测量
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	在总平面图中测量：单击两点以获得距离、东向和北向偏移以及自北的方向
 Measured	测量值
 Measures against common cause failure (at least 65 points)	防止共因失效的措施（至少 65 分）
+Mechanics	机械
 Median illuminance outside	室外照度中位数
 Merge a symbol library file	合并符号库文件
 Merge devices	合并设备
@@ -1649,6 +1658,7 @@ Mounted on	安装在
 Mounting assistant: the panel items in mounting order with their place and part	安装助手：按安装顺序列出布局元件及其位置和部件
 Mounting clearance side by side; parts add theirs (Clearance left / right)	并排安装间距；部件可添加各自的间距 (Clearance left / right)
 Mounting height: {}	安装高度：{}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	安装布局 – 拖动设备、导轨和线槽可在机柜中移动它们；双击显示属性
 Mounting planes	安装平面
 Mounting plate: {} holes, {} cutouts	安装板：{} 个孔，{} 个开孔
 Mounting point	安装点
@@ -1891,6 +1901,7 @@ Number cores	为芯线编号
 Number devices	为设备编号
 Number of points	点数
 Number prefix	编号前缀
+Number the legend	为图例编号
 Number the pages with every generation	每次生成时对页面编号
 Number wires	为导线编号
 Numbering	编号
@@ -2156,6 +2167,7 @@ Place in the site plan	在总平面图中放置
 Place text	放置文本
 Place the georeferenced point everything is measured from	放置用于测量一切的地理参考点
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	在总平面图中放置设施的地理参考点；其坐标在建筑窗格中输入，所有点都从它测量
+Place {} devices in a row	成排放置 {} 个设备
 Placed	已放置
 Placed by hand	手动放置
 Placed by hand; choosing a side places them anew.	已手动放置；选择一侧会重新放置它们。
@@ -2169,12 +2181,13 @@ Placeholders are filled, e.g. a link with {project} and {page}	会填入占位�
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	标识符、文本和功能文本中的占位符（如 {MOTOR}）将在插入时填充。
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	占位符：{n} 计数器（按其余文本的每个值分别计数）、{page}、{column}、{row}、{potential}、{kind}、{color}、{cross_section}。不含 {n} 时，文本相同的连接共用同一编号。
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	占位符: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
-Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	占位符: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	放置方案
 Places	位置数
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	一次放置列表中的所有设备，每个位于前一个旁边。在列表中 Ctrl+单击或 Shift+单击可选择其中一些。
 Places the table of a report on the page; it follows the project	将报表的表格放置在页面上；随项目更新
 Placing symbols	放置符号
 Placing {}	正在放置 {}
+Placing {} devices in a row	正在成排放置 {} 个设备
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	在单线图中规划设备，生成原理图并保持两者同步
 Plant layout	工厂布局
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	工厂布局、布线网络、现场电缆规划、等电位联结和电缆附件
@@ -2368,6 +2381,7 @@ Remove the folder from the database	从数据库中删除该文件夹
 Remove the language (its translations stay in the dictionary)	移除该语言（其翻译保留在词典中）
 Remove the macro box (its items stay)	删除宏边框（其元素保留）
 Remove the mounting plane with everything mounted on it	删除该安装平面及其上安装的所有内容
+Remove the numbers	删除编号
 Remove the value	删除值
 Remove the {} messages no longer reported	删除 {} 条不再报告的消息
 Remove unused	移除未使用的
@@ -2389,7 +2403,6 @@ Rename in the whole project	在整个项目中重命名
 Rename property	重命名属性
 Renames the code on all pages	在所有页上重命名该代码
 Renames the devices (all their functions, also on other pages)	重命名设备（其所有功能，包括其他页上的功能）
-Renames the identifier and the levels below it on all pages and in all device tags	在所有页和所有设备标识符中重命名该标识符及其下级层级
 Rename…	重命名…
 Renumber 1 … n	重新编号 1 … n
 Renumber contact	重新为触点编号
@@ -2529,6 +2542,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Runs through {} points	经过 {} 个点
 SVG drawing	SVG 图纸
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	ISO 13849-1 的安全功能：每个子系统（输入、逻辑、输出）及一个通道的设备、其类别、诊断覆盖率和每年操作次数。设备按其部件的 PL / PFHd、MTTFd 或 B10d 计入。
+Same number for the same part	相同部件使用相同编号
 Save a selection under this name with another variant to add one.	以此名称和另一个变体保存所选内容即可添加变体。
 Save access	保存访问权限
 Save and release	保存并释放
@@ -2830,6 +2844,7 @@ Start again when the page structure changes	页结构更改时重新开始
 Start at	起始值
 Start byte	起始字节
 Start of a move: Keep connections the other way round	开始移动时：保持连接反向
+Start value	起始值
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	从初始状态启动项目的仿真，再次单击则结束仿真；仿真运行期间无法编辑页
 Station	站
 Stations and racks	站和机架
@@ -3055,7 +3070,6 @@ The linked file is not found; the embedded copy is drawn	找不到关联文件�
 The list changed since it was shown	列表在显示后已更改
 The list changed since it was shown. Try again.	列表在显示后已更改。请重试。
 The list changed since it was shown; nothing was changed.	列表自显示以来已更改；未做任何更改。
-The list of its cards at a CPU, a line per card	CPU 处的卡列表，每张卡一行
 The local recovery copy is of {}: your latest changes are not in it yet	本地恢复副本的时间为 {}：尚不包含您最新的更改
 The lock was refused	锁定被拒绝
 The logo is fitted into this area keeping its aspect ratio	标志按原比例缩放到此区域中
@@ -3474,6 +3488,7 @@ Withdraw	撤回
 Without a reference point the plant is measured from its origin, north towards the rear.	没有参考点时，设施从其原点测量，北向后方。
 Without approvers a new revision is released directly.	没有审批人时，新修订将直接发布。
 Without bus system	无总线系统
+Without it, a report with no rows has no page. A block without groups always has one.	不选时，没有行的报表没有页。不分组的块始终有一页。
 Without it, pages keep the names they have	否则页面保留其名称
 Without picture	无图片时
 Without power loss data: {}	无功率损耗数据：{}
@@ -3525,6 +3540,7 @@ changed in the library	已在库中更改
 computed	计算值
 connection point	连接点
 connection point (generated)	连接点（生成）
+counted	自动计数
 current	最新
 description	说明
 device centre	设备中心
@@ -3857,6 +3873,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} 已导入部件数据库；其页面已不存在
 {} was not opened: the original could not be kept.	未打开 {}：无法保留原文件。
 {} was taken there and is now {}.	{} 在目标中已被占用，现在为 {}。
+{} was written without what another program changed, and the project stays where it was: {}	{} 已写入，但不含其他程序所做的更改，项目仍保留在原位置：{}
 {} windows	{} 个窗口
 {} wire pieces joined	已合并 {} 段导线
 {} wires changed	已更改 {} 条导线

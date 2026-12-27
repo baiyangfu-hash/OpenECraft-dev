@@ -606,7 +606,7 @@ fn report_blocks_and_schemes_are_set_and_generated_in_typed_steps_that_undo() {
     assert!(!pages_of(&all, "Devices").is_empty());
     // No group matches: no page, or an empty one where the block asks for it.
     let none = step(&p, &block, "set_report_block", json!({ "name": "Cables", "groups": "-Z*", "empty_page": true }), true, &[]);
-    assert!(none.report_blocks[0].keeps_empty_page() && !block.report_blocks[0].keeps_empty_page());
+    assert!(none.report_blocks[0].empty_page && !block.report_blocks[0].empty_page);
     let empty = step(&p, &none, "generate_report_blocks", json!({ "name": "Cables" }), true, &[]);
     assert_eq!(pages_of(&empty, "Cables").len(), 1);
     // Descriptions, structure and page numbers of the generated pages.
@@ -868,9 +868,9 @@ fn the_page_options_of_a_block_are_set_and_listed() {
     use crate::builtin::step_testing::{read, refused};
     let (p, prj) = short_list();
     let listed = |prj: &Project| read(&p, prj, "list_report_blocks", json!({})).unwrap()[0].clone();
-    assert_eq!((&listed(&prj)["group_rows"], &listed(&prj)["empty_page"]), (&json!(0), &json!(true)));
-    let set = step(&p, &prj, "set_report_block", json!({ "name": "List", "group_rows": 2, "empty_page": false }), true, &[]);
-    assert_eq!((&listed(&set)["group_rows"], &listed(&set)["empty_page"]), (&json!(2), &json!(false)));
+    assert_eq!(listed(&prj)["group_rows"], 0);
+    let set = step(&p, &prj, "set_report_block", json!({ "name": "List", "group_rows": 2 }), true, &[]);
+    assert_eq!(listed(&set)["group_rows"], 2);
     assert!(refused(&p, &prj, "set_report_block", json!({ "name": "List", "group_rows": -1 })).contains("-1"));
     let new = step(&p, &prj, "set_report_block", json!({ "name": "New", "kind": "device_list" }), true, &[]);
     assert_ne!(new.report_blocks[1].id, 0);

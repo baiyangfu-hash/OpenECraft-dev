@@ -162,6 +162,7 @@ A number once given is not given again	Kerran annettua numeroa ei anneta uudelle
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Numeroitu osio, joka sisältää sivuja kuin kansio; sivujen nimet alkavat sen numerolla (2.3.1)
 A page for every level that has none yet	Sivu jokaiselle kerrokselle, jolla ei vielä ole sivua
 A page with the installation plan of this level for printing and the PDF export	Sivu, jolla on tämän kerroksen asennussuunnitelma tulostusta ja PDF-vientiä varten
+A page without rows while no group has any	Sivu ilman rivejä, kun missään ryhmässä ei ole rivejä
 A picture kept in the form, e.g. the company logo	Lomakkeeseen tallennettu kuva, esim. yrityksen logo
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Profiili yhdistää neutraalit kentät tietyn järjestelmän sarakkeiden nimiin (esim. MATNR ERP-numerolle SAP:ssa). Ilman määritystä tunnistetaan yleiset englannin- ja saksankieliset nimet.
 A profile needs a name that no other profile has	Profiililla on oltava nimi, jota millään toisella profiililla ei ole
@@ -702,8 +703,8 @@ Click on a wall or the ceiling of the room in the 3D view: the part goes there (
 Click on a wall or the ceiling: place the part · Esc: stop · drag: orbit · wheel: zoom	Napsauta seinää tai kattoa: sijoita osa · Esc: lopeta · veto: kierrä · rulla: zoomaa
 Click on a wall where the door goes; it swings into the room. Size and position in the properties.	Napsauta seinää kohdassa, johon ovi tulee; se aukeaa tilaan päin. Koko ja sijainti ominaisuuksissa.
 Click on a wall where the window goes. Size, position and sill height in the properties.	Napsauta seinää kohdassa, johon ikkuna tulee. Koko, sijainti ja ikkunapenkin korkeus ominaisuuksissa.
+Click on a wire or drag across several: each point defines number, colour, cross-section and cable core of its connection · Esc or right click to finish	Napsauta johdinta tai vedä usean yli: jokainen piste määrittää yhteytensä numeron, värin, poikkipinta-alan ja kaapelin johtimen · Esc tai oikea napsautus lopettaa
 Click on a wire to place the connection definition point	Napsauta johtoa sijoittaaksesi yhteyden määrityspisteen
-Click on a wire: the point defines number, colour, cross-section and cable core of the connection · Esc or right click to finish	Napsauta johdinta: piste määrittää yhteyden numeron, värin, poikkipinta-alan ja kaapelin johtimen · Esc tai oikea napsautus lopettaa
 Click on an outer wall where the building entry goes; cables and pipes from outside the building come in through it. Size and height in the properties.	Napsauta ulkoseinää kohdassa, johon rakennuksen sisäänvienti tulee; rakennuksen ulkopuolelta tulevat kaapelit ja putket kulkevat sen kautta. Koko ja korkeus ominaisuuksissa.
 Click on an outer wall where the wall penetration goes; cables, tubes and pipes pass through it into the room behind the wall. Size and height in the properties.	Napsauta ulkoseinää kohdassa, johon seinäläpivienti tulee; kaapelit, letkut ja putket kulkevat sen kautta seinän takana olevaan tilaan. Koko ja korkeus ominaisuuksissa.
 Click on the 4 mm grid	Napsauta 4 mm:n ruudukkoon
@@ -1129,6 +1130,8 @@ Devices of a channel	Kanavan laitteet
 Devices of {}	Laitteet: {}
 Devices on a wall sit on a mounting rail; parts marked for wall mounting go directly on the wall (Layout space › Insert › Wall-mounted part).	Seinällä olevat laitteet sijaitsevat asennuskiskolla; seinäasennukseen merkityt osat asennetaan suoraan seinälle (Asennustila › Lisää › Seinäasenteinen osa).
 Devices placed on the page get its structure; their tags are shown without it.	Sivulle sijoitetut laitteet saavat sen rakenteen; niiden tunnukset näytetään ilman sitä.
+Devices placed: {}	Sijoitettuja laitteita: {}
+Devices placed: {}, no room here for {}	Sijoitettuja laitteita: {}, tässä ei ole tilaa: {}
 Devices to place	Sijoitettavat laitteet
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	Laitteet, joiden päätoiminto on laatikossa, saavat tässä asetetut tunnukset; tyhjät aspektit peritään sivulta tai ympäröivästä laatikosta.
 Devices whose main function lies in the region take the identifiers set here; empty aspects are inherited from the page or an enclosing region or box.	Laitteet, joiden päätoiminto on alueella, saavat tässä asetetut tunnisteet; tyhjät osat peritään sivulta tai ympäröivältä alueelta tai laatikolta.
@@ -1723,6 +1726,7 @@ Holders on the roof	Pidikkeet katolla
 Holders on the walls	Pidikkeet seinillä
 Holds the time of the simulation; devices can still be operated	Pysäyttää simulaation ajan; laitteita voi edelleen käyttää
 Hole to sheet edge	Reiän etäisyys levyn reunasta
+Holes and cutouts by machine	Reiät ja aukot koneella
 Home	Aloitus
 Hook distance	Koukkujen väli
 Horizontal	Vaakasuora
@@ -1893,6 +1897,7 @@ Items copied: {}	Kopioidut kohteet: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Kopioidut kohteet: {} (pois jätetyt laitteet: {}, laite sijoitetaan vain kerran)
 Items cut: {}	Leikatut kohteet: {}
 Items cut: {} (devices back to the devices to place: {})	Leikatut kohteet: {} (sijoitettaviin laitteisiin palautetut laitteet: {})
+Items numbered: {}	Numeroituja kohteita: {}
 Items on the layer	Tason kohteet
 Items pasted: {}	Liitetyt kohteet: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Ankkuroidut kohteet säilyttävät ankkurinsa; muut lisätään suhteessa napsautukseen.
@@ -2000,6 +2005,8 @@ Left leaf	Vasen lehti
 Left or top end	Vasen tai yläpää
 Left out when it is empty in every row	Jätetään pois, kun se on tyhjä jokaisella rivillä
 Legend	Selite
+Legend number	Selitteen numero
+Legend numbers	Selitteen numerot
 Legend plates (door devices)	Nimikilvet (ovilaitteet)
 Length from the node to the device	Pituus solmusta laitteeseen
 Length inside an enclosure	Pituus kotelon sisällä
@@ -2096,6 +2103,7 @@ Luminance of the background	Taustan luminanssi
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Valovirta, jonka tämä valaisin antaa hätäkäytössä omalla turvayksikköllään riippumatta sen osan arvosta; 0: kuten sen osa
 Machine translation	Konekäännös
 Machine translation: editing it marks it reviewed	Konekäännös: muokkaaminen merkitsee sen tarkistetuksi
+Machining	Koneistus
 Macro box	Makrolaatikko
 Macro boxes	Makrolaatikot
 Macro boxes ({})	Makrolaatikot ({})
@@ -2146,6 +2154,7 @@ Measure	Mittaa
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Mittaa asemapiirroksessa: napsauta kahta pistettä saadaksesi etäisyyden, siirtymän itään ja pohjoiseen ja suunnan pohjoisesta
 Measured	Mitattu
 Measures against common cause failure (at least 65 points)	Toimenpiteet yhteisvikoja vastaan (vähintään 65 pistettä)
+Mechanics	Mekaniikka
 Media	Media
 Media field	Mediakenttä
 Median illuminance outside	Ulkoinen mediaanivalaistusvoimakkuus
@@ -2198,6 +2207,7 @@ Mounted on	Asennettu kohteeseen
 Mounting assistant: the panel items in mounting order with their place and part	Asennusavustaja: asennusosat asennusjärjestyksessä paikkoineen ja osineen
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Asennusetäisyys vierekkäin; osat lisäävät omansa (Clearance left / right)
 Mounting height: {}	Asennuskorkeus: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Asennuskuva – vedä laitteita, kiskoja ja kouruja siirtääksesi niitä kotelossa; kaksoisnapsauta nähdäksesi ominaisuudet
 Mounting panel	Asennuslevy
 Mounting planes	Asennustasot
 Mounting plate: {} holes, {} cutouts	Asennuslevy: {} reikää, {} aukkoa
@@ -2519,6 +2529,7 @@ Number cores	Numeroi johtimet
 Number devices	Numeroi laitteet
 Number of points	Pisteiden määrä
 Number prefix	Numeron etuliite
+Number the legend	Numeroi selite
 Number the pages with every generation	Numeroi sivut jokaisella luontikerralla
 Number the rows as rungs	Numeroi rivit askelmina
 Number wires	Numeroi johdot
@@ -2853,6 +2864,7 @@ Place text	Sijoita teksti
 Place the georeferenced point everything is measured from	Sijoita georeferoitu piste, josta kaikki mitataan
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Sijoita laitoksen georeferoitu piste asemapiirrokseen; sen koordinaatit annetaan Rakennukset-paneelissa, ja jokainen piste mitataan siitä
 Place the part	Sijoita osa
+Place {} devices in a row	Sijoita {} laitetta riviin
 Placed	Sijoitettu
 Placed by hand	Sijoitettu käsin
 Placed by hand; choosing a side places them anew.	Sijoitettu käsin; puolen valinta sijoittaa ne uudelleen.
@@ -2866,14 +2878,15 @@ Placeholders are filled, e.g. a link with {project} and {page}	Paikkamerkit täy
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Paikkamerkit, kuten {MOTOR}, tunnuksissa, teksteissä ja toimintoteksteissä täytetään lisättäessä.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Paikkamerkit: {n} laskuri (lasketaan muun tekstin kunkin arvon mukaan), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Ilman merkkiä {n} saman tekstin yhteydet jakavat saman numeron.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Paikkamerkit: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
-Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Paikkamerkit: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Sijoitteluskeemat
 Placements: {} of {} checked	Sijoitukset: {}/{} valittu
 Places	Paikat
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Sijoittaa kaikki luettelon laitteet kerralla, kunkin edellisen viereen. Ctrl+napsautus tai Vaihto+napsautus luettelossa valitsee osan niistä.
 Places the devices not placed yet one after the other: a click in the site plan below for each	Sijoittaa vielä sijoittamattomat laitteet yksi kerrallaan: yksi napsautus alla olevaan asemapiirrokseen kullekin
 Places the table of a report on the page; it follows the project	Sijoittaa raportin taulukon sivulle; se seuraa projektia
 Placing symbols	Symbolien sijoittaminen
 Placing {}	Sijoitetaan {}
+Placing {} devices in a row	Sijoitetaan {} laitetta riviin
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Suunnittele laitteet yksinapaisessa kaaviossa, luo piirikaavio ja pidä molemmat synkronoituina
 Planning object	Suunnitteluobjekti
 Plant layout	Laitoksen sijoituskuva
@@ -3147,6 +3160,7 @@ Remove the inner wall with everything on it	Poista sisäseinä kaikkine siinä o
 Remove the language (its translations stay in the dictionary)	Poista kieli (sen käännökset jäävät sanakirjaan)
 Remove the macro box (its items stay)	Poista makrolaatikko (sen kohteet säilyvät)
 Remove the mounting plane with everything mounted on it	Poista asennustaso ja kaikki siihen asennettu
+Remove the numbers	Poista numerot
 Remove the value	Poista arvo
 Remove the {} messages no longer reported	Poista {} ilmoitusta, joita ei enää ilmoiteta
 Remove unused	Poista käyttämättömät
@@ -3162,7 +3176,6 @@ Removes the definitions no page or device uses	Poistaa määritykset, joita mik�
 Removes the list of this kind: its items are looked up in the project's list again	Poistaa tämän lajin luettelon: sen kohteita haetaan taas projektin luettelosta
 Removes the mounting plane with everything mounted on it	Poistaa asennustason ja kaiken siihen asennetun
 Removes the option; its content stays in the project	Poistaa vaihtoehdon; sen sisältö jää projektiin
-Removes the point	Poistaa pisteen
 Removes this drawing and those of the levels below it	Poistaa tämän piirroksen ja alempien tasojen piirrokset
 Removes what the project no longer uses and the accepted check messages no finding matches any more	Poistaa projektin käyttämättömät kohteet sekä hyväksytyt tarkistusviestit, joita vastaavaa havaintoa ei enää ole
 Removing the saved sign-in…	Poistetaan tallennettua kirjautumista…
@@ -3178,7 +3191,6 @@ Rename property	Nimeä ominaisuus uudelleen
 Rename the folder {} to	Nimeä kansio {} uudelleen nimelle
 Renames the code on all pages	Nimeää koodin uudelleen kaikilla sivuilla
 Renames the devices (all their functions, also on other pages)	Nimeää laitteet uudelleen (kaikki niiden toiminnot, myös muilla sivuilla)
-Renames the identifier and the levels below it on all pages and in all device tags	Nimeää tunnuksen ja sen alemmat tasot uudelleen kaikilla sivuilla ja kaikissa laitetunnuksissa
 Rename…	Nimeä uudelleen…
 Renaming the folder {}…	Nimetään kansiota {} uudelleen…
 Renaming this cable requires permission to edit the project data and all affected pages.	Tämän kaapelin uudelleennimeäminen vaatii muokkausoikeuden projektitietoihin ja kaikkiin asianomaisiin sivuihin.
@@ -3352,6 +3364,7 @@ Rung {}	Askelma {}
 Runs through {} points	Kulkee {} pisteen kautta
 SVG drawing	SVG-piirustus
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	ISO 13849-1:n turvatoiminnot: jokainen osajärjestelmä (tulo, logiikka, lähtö) kanavan laitteineen, luokkineen, diagnostiikan kattavuuksineen ja vuotuisine kytkentäkertoineen. Laitteet lasketaan niiden osien PL / PFHd-, MTTFd- tai B10d-arvoilla.
+Same number for the same part	Sama numero samalle tuotteelle
 Same on both sides	Sama molemmilla puolilla
 Same wire number on both sides	Sama johdinnumero molemmilla puolilla
 Save a selection under this name with another variant to add one.	Lisää muunnelma tallentamalla valinta tällä nimellä toisena muunnelmana.
@@ -3748,6 +3761,7 @@ Start of the arc	Kaaren alku
 Start point	Alkupiste
 Start revision {}	Aloita revisio {}
 Start the program	Käynnistä ohjelma
+Start value	Alkuarvo
 Starts a new empty parts database in a parts folder of its own, e.g. after importing a huge database; the current one stays in its folder	Aloittaa uuden tyhjän osatietokannan omaan osakansioonsa, esim. suuren tietokannan tuonnin jälkeen; nykyinen jää omaan kansioonsa
 Starts a project in a window of its own beside the open ones; the panes follow the window in front	Aloittaa projektin omassa ikkunassaan avointen projektien rinnalla; ruudut seuraavat etualalla olevaa ikkunaa
 Starts the program to see that it is installed	Käynnistää ohjelman tarkistaakseen, että se on asennettu
@@ -4052,7 +4066,6 @@ The linked file is not found; the embedded copy is drawn	Linkitettyä tiedostoa 
 The list changed since it was shown	Luettelo on muuttunut sen näyttämisen jälkeen
 The list changed since it was shown. Try again.	Luettelo on muuttunut näyttämisen jälkeen. Yritä uudelleen.
 The list changed since it was shown; nothing was changed.	Luettelo on muuttunut näyttämisen jälkeen; mitään ei muutettu.
-The list of its cards at a CPU, a line per card	CPU:n korttien luettelo, rivi korttia kohti
 The local recovery copy is of {}: your latest changes are not in it yet	Paikallinen palautuskopio on ajalta {}: viimeisimmät muutoksesi eivät ole vielä siinä
 The lock was refused	Lukitus evättiin
 The logo is fitted into this area keeping its aspect ratio	Logo sovitetaan tälle alueelle kuvasuhde säilyttäen
@@ -4599,6 +4612,7 @@ Withdraw	Peru
 Without a reference point the plant is measured from its origin, north towards the rear.	Ilman vertailupistettä laitos mitataan origostaan, pohjoinen taaksepäin.
 Without approvers a new revision is released directly.	Ilman hyväksyjiä uusi revisio vapautetaan suoraan.
 Without bus system	Ilman väyläjärjestelmää
+Without it, a report with no rows has no page. A block without groups always has one.	Ilman sitä raportilla, jossa ei ole rivejä, ei ole sivua. Lohkolla ilman ryhmiä on aina sivu.
 Without it, pages keep the names they have	Ilman tätä sivut säilyttävät nimensä
 Without picture	Ilman kuvaa
 Without power loss data: {}	Ilman häviötehotietoja: {}
@@ -4669,6 +4683,7 @@ compared with the documents	verrattu asiakirjoihin
 computed	laskettu
 connection point	liitäntäpiste
 connection point (generated)	liitäntäpiste (luotu)
+counted	laskettu
 current	ajan tasalla
 description	kuvaus
 device centre	laitteen keskikohta
@@ -5090,6 +5105,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} was not opened: the read was stopped to close the window.	Kohdetta {} ei avattu: lukeminen pysäytettiin ikkunan sulkemiseksi.
 {} was not read again; Save asks where to keep the project.	Kohdetta {} ei luettu uudelleen; Tallenna kysyy, mihin projekti tallennetaan.
 {} was taken there and is now {}.	{} oli siellä jo käytössä ja on nyt {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} kirjoitettiin ilman toisen ohjelman muutoksia, ja projekti pysyy entisessä paikassaan: {}
 {} windows	{} ikkunaa
 {} wire pieces joined	{} johdonpalaa yhdistetty
 {} wires changed	{} johtoa muutettu

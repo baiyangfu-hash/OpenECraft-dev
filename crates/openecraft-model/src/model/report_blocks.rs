@@ -304,16 +304,16 @@ pub struct ReportBlock {
     pub scheme: String,
     /// New pages for every value of the group column (strip, plug, cable, device …).
     pub per_group: bool,
+    /// With pages for every group: one page without rows while no group has any, so that the report keeps its page. A block
+    /// without groups always has a page.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub empty_page: bool,
     /// Groups to generate (`-X*`, several separated by `,`); empty: all.
     pub groups: String,
     /// Several groups on one page (without [`Self::per_group`]): a group starts on a page only where this many of its
     /// rows, or all it has, fit below the rows before it; 0: the rows run on whatever their group.
     #[serde(skip_serializing_if = "is_zero")]
     pub group_rows: usize,
-    /// A page also when the report has no rows for the block; none: a block with pages per group has none then,
-    /// another one has one.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub empty_page: Option<bool>,
     /// Structure of the generated pages: full identifiers, so each has a row (`structure_refs`).
     #[serde(with = "super::structure_refs::function")]
     pub function: String,
@@ -364,7 +364,7 @@ impl Default for ReportBlock {
             per_group: true,
             groups: String::new(),
             group_rows: 0,
-            empty_page: None,
+            empty_page: false,
             function: String::new(),
             location: String::new(),
             section: 0,
@@ -381,11 +381,6 @@ impl Default for ReportBlock {
 }
 
 impl ReportBlock {
-    /// Whether a report without rows for the block has a page ([`Self::empty_page`]).
-    pub fn keeps_empty_page(&self) -> bool {
-        self.empty_page.unwrap_or(!self.per_group)
-    }
-
     /// The groups its page of `group` shows ([`ReportPart::groups`]): a page of one group needs none.
     pub fn page_groups(&self, group: Option<&str>) -> &str {
         if group.is_some() { "" } else { &self.groups }
@@ -446,11 +441,38 @@ fn link(pg: &mut Page, l: &Link, rename: bool) {
 }
 
 impl Project {
+    /// Gives a block that lost its ID, saved by a version that does not know it, the one its pages still have.
+    fn recover_block_ids(&mut self) {
+        for i in 0..self.report_blocks.len() {
+            let block = &self.report_blocks[i];
+            if block.id != 0 || block.name.is_empty() {
+                continue;
+            }
+            let free = |id: u64| id != 0 && !self.report_blocks.iter().any(|b| b.id == id);
+            let of_block = |r: &&ReportPart| r.block == block.name && !r.is_output() && free(r.block_id);
+            let id = self.pages.iter().filter_map(|pg| pg.report.as_ref()).find(of_block).map(|r| r.block_id);
+            if let Some(id) = id {
+                self.report_blocks[i].id = id;
+            }
+        }
+    }
+
+    /// Takes the IDs of the report blocks away, as a file of an older version has them.
+    pub fn unlink_report_blocks(&mut self) {
+        self.report_blocks.iter_mut().for_each(|b| b.id = 0);
+        for pg in self.whole_pages_mut_if(|pg| pg.report.as_ref().is_some_and(|r| r.block_id != 0)) {
+            if let Some(r) = pg.report.as_mut() {
+                r.block_id = 0;
+            }
+        }
+    }
+
     /// Links the pages of the report blocks by ID (roadmap 2.33): blocks of older files get an ID from their name, a
     /// name two blocks have (a merge of two branches) goes to the first of them, and the pages that only name their
     /// block get its ID; a page with an ID takes the name its block has now. An ID without a block stays: the pages
     /// of a subproject come back to it. The pages of the revisions are linked too, so that they still equal these.
     pub fn settle_report_blocks(&mut self) {
+        self.recover_block_ids();
         let links = settle(&mut self.report_blocks);
         let find = |pg: &Page| unlinked(pg, &links).or_else(|| pg.report.as_ref().and_then(|r| links.iter().find(|l| l.id == r.block_id && l.name != r.block)));
         for pg in self.whole_pages_mut_if(|pg| find(pg).is_some()) {

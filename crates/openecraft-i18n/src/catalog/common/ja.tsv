@@ -161,6 +161,7 @@ Currency	通貨
 Current	電流
 Current (A)	電流 (A)
 Custom	カスタム
+Cut threads on the machine	ねじ加工を機械で行う
 Cutout	切り欠き
 Cutouts	切り欠き
 DCavg (%)	DCavg (%)
@@ -187,11 +188,13 @@ Designation	名称
 Device	デバイス
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	モジュールが属する機器（PV発電機）。その部品が部品表でモジュールを数えます
 Device box	機器ボックス
+Device boxes	機器ボックス
 Device connection point	機器接続ポイント
 Device description	デバイス記述
 Device tag	デバイスタグ
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	架台の接地導体の接続先デバイス (接地ブスバーまたは等電位ボンディングブスバー)。空欄: なし
 Device {}	デバイス {}
+Device {} already exists	デバイス {} は既に存在します
 Devices	デバイス
 Diameter (mm)	直径 (mm)
 Dimensions	寸法
@@ -214,6 +217,7 @@ Downloading {}…	{} をダウンロードしています…
 Drag to turn the model	ドラッグしてモデルを回転
 Drawing	図面
 Drawings	図面
+Drill	ドリル
 Drive	ドライブ
 Drives	駆動
 EMC clearance	EMC クリアランス
@@ -230,6 +234,7 @@ Emergency stop	非常停止
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	空：既定値。設備の検証に用いる規格の版が異なる場合は、別の値を設定してください。
 Enclosure	エンクロージャー
 Enclosures	エンクロージャー
+End mill	エンドミル
 Engineering	エンジニアリング
 Enterprise integration	エンタープライズ統合
 Entire project	プロジェクト全体
@@ -267,6 +272,7 @@ Floor plan	平面図
 Fluid device	流体デバイス
 Fluid device groups	流体デバイスグループ
 Fluid netlist	流体ネットリスト
+Fluid power	流体技術
 Format	書式
 Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	ブロックが適用されるかを示すプロジェクトの書式 (例: project.name = \"Line 1\")。適用されないブロックにはページがありません。空: 適用
 Frame	枠
@@ -355,6 +361,8 @@ Kind	種類
 Label	ラベル
 Language	言語
 Languages	言語
+Larger round holes are milled, mm	これより大きい丸穴はフライス加工 (mm)
+Largest difference between hole and tool, mm	穴と工具の最大差 (mm)
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	許容される最大のグレア評価(UGR)、10～40。0: 用途の値
 Largest illuminance	最大照度
 Last change	最終変更
@@ -369,7 +377,7 @@ Legal and privacy	法的情報とプライバシー
 Legal notice	法的表示
 Legal notice of the operator, disclaimer and privacy notice	運営者の法的表示、免責事項、およびプライバシーに関する通知
 Length	長さ
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	配線ダクト間の電線とホースに数える長さ (mm、0: 作図どおり)
+Length counted for what runs along it, in mm (0: as drawn)	ここを通るすべてのものに数える長さ (mm、0: 作図どおり)
 Letter-code class	英字コードのクラス
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A から Z の文字。ほかに認めるコードは | の後に (QA|FC)。空: シンボルの文字
 Level	レベル
@@ -457,6 +465,7 @@ Name of the title block	表題欄の名前
 Net	ネット
 Never	表示しない
 New group	新しいグループ
+New identifier	新しい識別子
 New installation	新設
 New name	新しい名前
 New part number	新しい部品番号
@@ -470,8 +479,10 @@ No circuit {}	回路 {} がありません
 No circuits found	回路が見つかりません
 No connection point {}	接続点 {} がありません
 No connection {}	接続 {} はありません
+No copper bar {}	銅バー {} がありません
 No core {} on cable {}	ケーブル {1} に心線 {0} がありません
 No device {}	デバイス {} はありません
+No enclosure named {}	{} という名前のエンクロージャーはありません
 No enclosure {}	エンクロージャー {} はありません
 No escape route {}	避難経路 {} はありません
 No fixing {}	固定具 {} がありません
@@ -562,6 +573,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft は無保証で提供されます。計算とチェックは設計を支援するものであり、結果は有資格者が適用される規格と規制に照らして確認する必要があります。
 Opening	開口部
 Operating pressure	使用圧力
+Operations	工程
 Option	オプション
 Option {}: {} is not one of its choices	オプション {}: {} は選択肢にありません
 Order number	注文番号
@@ -584,12 +596,12 @@ PLC address {} used on several cards: {}	PLC アドレス {} が複数のカー�
 PLC address {} used {} times on card {}	PLC アドレス {0} がカード {2} で {1} 回使用されています
 PLC card	PLC カード
 PLC channels	PLC チャンネル
-PLC modules of the station	ステーションのPLCモジュール
 PV array	PVアレイ
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	梱包数量
 Page	ページ
 Page description	ページの説明
+Page name	ページ名
 Page name as shown by list_pages	list_pages で表示されるページ名
 Page name as shown by list_pages (default: all pages)	list_pages で表示されるページ名 (既定: すべてのページ)
 Page name {} is used more than once: cross references are ambiguous	ページ名 {} が複数回使用されています。相互参照があいまいです
@@ -657,6 +669,7 @@ Power (kW)	電力 (kW)
 Power loss	損失電力
 Power supply unit	電源装置
 Pre-planning	事前計画
+Preferred: the routing takes a longer way along it	優先: 遠回りになってもここを通って配線します
 Press	プレス
 Previous page	前のページ
 Price	価格
@@ -708,6 +721,7 @@ Rear wall	背板
 Reason for the test	試験の理由
 Rectangle	四角形
 Rectangular	四角形
+Rectangular punch	角パンチ
 Redo	やり直し
 Reference drawings	参照図面
 Reflectance of the ceiling	天井の反射率
@@ -763,6 +777,7 @@ Room for so many rows; more of them are counted below the table	この行数分�
 Rooms	部屋
 Rotation	回転
 Round	円形
+Round punch	丸パンチ
 Route	ルート
 Routing	配線ルート
 Routing rules	配線ルール
@@ -801,6 +816,7 @@ Shape	形状
 Sheets	シート
 Short-circuit current	短絡電流
 Short-circuit voltage	短絡インピーダンス電圧
+Shortest path between the hits of a tool	工具のヒット間の最短経路
 Show history	履歴を表示
 Show the logos of the catalogs	カタログのロゴを表示
 Show the page that was open last in the reopened project	再び開いたプロジェクトで前回開いていたページを表示する
@@ -812,6 +828,7 @@ Sign in with Cloudflare Access in the web browser…	Web ブラウザーで Clou
 Sign out	サインアウト
 Sign the report	報告書にサイン
 Signal lamp	表示灯
+Signal range	信号範囲
 Signal type	信号の種類
 Signature	サイン
 Signed	サイン済み
@@ -865,6 +882,7 @@ T-junction	T分岐
 Table of contents	目次
 Tables	テーブル
 Tag	タグ
+Tap	タップ
 Target	接続先
 Task area	作業領域
 Technical data	技術データ
@@ -913,6 +931,7 @@ The sign-in was cancelled	サインインはキャンセルされました
 The template has no parameter {}	テンプレートにパラメーター {} はありません
 There is a connection symbol at this point already	この点にはすでに接続シンボルがあります
 Thermal	熱
+Thickest sheet or bar, mm	最大の板厚またはバー厚 (mm)
 This page sets no cookies, uses no tracking and loads nothing from other servers.	このページは Cookie を設定せず、トラッキングを使わず、他のサーバーから何も読み込みません。
 Thyristor, triac, transistor	サイリスター、トライアック、トランジスター
 Time	時間
@@ -1046,6 +1065,7 @@ yes	はい
 {} does not stand on the floor: choose a part marked for floor mounting	{} は床置きではありません: 床置きとしてマークされた部品を選択してください
 {} exists already	{} は既に存在します
 {} exists already: pass overwrite to replace it	{} は既に存在します。置き換えるには overwrite を指定してください
+{} has nothing to manufacture	{} には製造するものがありません
 {} is not a PNG or JPEG image	{} は PNG または JPEG 画像ではありません
 {} is not a number	{} は数値ではありません
 {} is not defined	{} は定義されていません
