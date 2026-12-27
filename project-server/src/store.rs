@@ -142,10 +142,14 @@ impl Store {
         let mut tracked = BTreeMap::new();
         let mut skipped = BTreeMap::new();
         let mut notes = BTreeMap::new();
+        let mut state_due = BTreeSet::new();
         for (name, old) in found {
             match load(dir, &name, old) {
-                Ok((entry, files)) => {
+                Ok((entry, files, due)) => {
                     note(&mut notes, &name, files.as_ref());
+                    if due {
+                        state_due.insert(name.clone());
+                    }
                     tracked.insert(name.clone(), files);
                     projects.insert(name, entry);
                 }
@@ -171,7 +175,7 @@ impl Store {
         let folders = read.unwrap_or_default();
         // A skipped project keeps its place for the version that reads it.
         let folders = folders.tidy(|name| projects.contains_key(name) || skipped.contains_key(name));
-        Ok(Store { dir: Some(dir.to_path_buf()), projects, past: BTreeMap::new(), tracked, skipped, state_due: BTreeSet::new(), notes, folders, folders_unread })
+        Ok(Store { dir: Some(dir.to_path_buf()), projects, past: BTreeMap::new(), tracked, skipped, state_due, notes, folders, folders_unread })
     }
 
     /// The projects found at start that could not be read, with the reason: their files are left as they are.
@@ -194,7 +198,10 @@ impl Store {
                 continue;
             }
             match load(&dir, &name, skipped.old) {
-                Ok((entry, files)) => {
+                Ok((entry, files, due)) => {
+                    if due {
+                        self.state_due.insert(name.clone());
+                    }
                     log::info!("project {name} is served now");
                     note(&mut self.notes, &name, files.as_ref());
                     self.skipped.remove(&name);
@@ -354,7 +361,7 @@ impl Store {
         // One revision at most is not recorded: with a second one a restart would give the number of the first to the
         // files of the second, and a client that knows the first would count as up to date.
         if self.state_due.contains(name) {
-            self.write_state(name).map_err(|e| io::Error::other(format!("not saved: the server could not record the revision before ({e})")))?;
+            self.write_state(name).map_err(|e| io::Error::other(format!("not saved: the server could not record the revision before ({e}); an administrator has to make room on the disk of the server or correct the rights of its data directory")))?;
         }
         let Some(old) = self.projects.get(name) else {
             return Err(io::Error::new(io::ErrorKind::NotFound, name.to_string()));
@@ -433,7 +440,8 @@ fn lost_index(dir: &Path, name: &str) -> bool {
 
 /// Reads the project `name` of the data directory with its state file; `old`: it is a project file of an
 /// earlier version, converted first. An error leaves the files as they are.
-fn load(dir: &Path, name: &str, old: bool) -> Result<(Entry, Option<Tracked>), String> {
+/// The answer ends with whether its state file still has to be written.
+fn load(dir: &Path, name: &str, old: bool) -> Result<(Entry, Option<Tracked>, bool), String> {
     let path = index(dir, name);
     let named = |path: &Path, e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
     // Before a conversion: one of a project whose state cannot be read is not begun.
@@ -468,6 +476,7 @@ fn load(dir: &Path, name: &str, old: bool) -> Result<(Entry, Option<Tracked>), S
     // The project files no longer hold the counter: the state file does.
     project.next_id = next_id;
     let mut entry = Entry { project, revision: state.revision.max(1), next_id, meta: state.meta, copied_from: state.copied_from, format, saves: state.saves };
+    let mut due = false;
     // Files another program changed, or a save whose state file was not written: a revision of their own, so that no
     // client takes them for the ones it knows.
     if !state.files.is_empty() && files.as_ref().is_some_and(|files| files.fingerprint() != state.files) {
@@ -475,9 +484,10 @@ fn load(dir: &Path, name: &str, old: bool) -> Result<(Entry, Option<Tracked>), S
         log::warn!("the files of {name} are not those of its revision {}: they are revision {}", entry.revision - 1, entry.revision);
         if let Err(e) = write_state(dir, name, &entry, files.as_ref()) {
             log::warn!("{}: {e}", state_path.display());
+            due = true;
         }
     }
-    Ok((entry, files))
+    Ok((entry, files, due))
 }
 
 /// The most notes kept of a project.
@@ -493,7 +503,12 @@ fn note(notes: &mut BTreeMap<String, Vec<String>>, name: &str, files: Option<&Tr
         log::warn!("{name}: {text}");
     }
     let kept = notes.entry(name.to_string()).or_default();
-    kept.extend(new.iter().cloned());
+    // One told already would push out the others.
+    for text in new {
+        if !kept.contains(text) {
+            kept.push(text.clone());
+        }
+    }
     kept.drain(..kept.len().saturating_sub(KEPT_NOTES));
 }
 
