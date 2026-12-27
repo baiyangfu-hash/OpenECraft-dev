@@ -124,7 +124,12 @@ impl ViewFilter {
                         ui.selectable_value(&mut l.operator, op, op.title());
                     }
                 });
-                let hint = if l.operator == Operator::Is { "K*; Q?" } else { "" };
+                let hint = match l.operator {
+                    Operator::Is => "K*; Q?",
+                    // A quantity compares with one of its unit only.
+                    Operator::Less | Operator::Greater => "2 kW",
+                    _ => "",
+                };
                 ui.add_enabled(l.operator != Operator::Empty, egui::TextEdit::singleline(&mut l.value).hint_text(hint).desired_width(120.0));
                 if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
                     gone = Some(i);

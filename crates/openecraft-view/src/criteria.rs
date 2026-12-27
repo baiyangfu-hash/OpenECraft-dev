@@ -153,10 +153,11 @@ impl Criteria {
     }
 }
 
-/// The operands of a chain of `op`, but for the pair of a comparison and its guard.
+/// The operands of a chain of `op`, but for the pair of a comparison and its guard and the alternatives
+/// of one property, which are one line.
 fn split<'a>(e: &'a Expr, op: Bin, out: &mut Vec<&'a Expr>) {
     match &e.kind {
-        Kind::Binary(b, x, y) if *b == op && !guarded(x, y) => {
+        Kind::Binary(b, x, y) if *b == op && !guarded(x, y) && !(op == Bin::Or && Criterion::read(e).is_some()) => {
             split(x, op, out);
             split(y, op, out);
         }

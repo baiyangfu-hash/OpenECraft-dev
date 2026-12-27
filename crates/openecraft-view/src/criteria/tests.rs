@@ -62,7 +62,7 @@ fn the_lines_keep_the_devices_they_say() {
     let not = Criterion { not: true, ..line("device.tag", Operator::Is, "-K1") };
     assert_eq!(kept(vec![not], false).len(), everything - 1);
     assert_eq!(kept(vec![line("device.tag", Operator::Is, "-K1"), line("device.tag", Operator::Is, "-Q1")], true).len(), 2);
-    assert_eq!(kept(vec![line("device.tag", Operator::Contains, "K"), line("device.rated_voltage", Operator::Less, "50")], false), ["-K1"]);
+    assert_eq!(kept(vec![line("device.tag", Operator::Contains, "K"), line("device.rated_voltage", Operator::Less, "50 V")], false), ["-K1"]);
     // Devices without the value are not compared.
-    assert!(kept(vec![line("device.rated_voltage", Operator::Greater, "50")], false).contains(&"-Q1".to_string()));
+    assert!(kept(vec![line("device.rated_voltage", Operator::Greater, "50 V")], false).contains(&"-Q1".to_string()));
 }
