@@ -424,6 +424,22 @@ impl App {
                     self.show_reports = true;
                 }
             }
+            T::BillOfMaterials => {
+                let out = openecraft_panes::app::bill_ui::bill_pane(&mut self.session, &self.plugins, &mut self.bill_ui, ui);
+                if let Some(e) = out.error {
+                    self.notify_error(&ui.ctx().clone(), e);
+                }
+                if let Some((tag, part)) = out.replace {
+                    self.parts_ui.replace_for(&tag, &part);
+                }
+                if let Some(tag) = out.jump {
+                    let at = self.session.analysis.index.devices.get(&tag).and_then(|d| d.mains.first().or_else(|| d.others.first())).map(|l| (l.page, l.sym_id));
+                    match at {
+                        Some((page, id)) => self.goto(page, id),
+                        None => self.notify(&ui.ctx().clone(), tr_fmt!("{} is on no page", tag)),
+                    }
+                }
+            }
             T::ConnectionClasses => {
                 use openecraft_panes::app::connection_classes_ui as classes;
                 if let Some(asked) = classes::connection_classes_pane(&mut self.session, ui) {
@@ -902,6 +918,12 @@ impl App {
                     self.io.open(ui.ctx(), crate::io::Purpose::Plugin);
                 }
                 self.tell_trust_error(ui.ctx());
+            }
+            T::Scripts => {
+                let running = self.assistant.programs.of_user();
+                if let Some(ask) = openecraft_panes::app::programs_ui::programs_pane(&self.plugins, &mut self.programs_ui, running, ui) {
+                    self.script_asked(ui.ctx(), ask);
+                }
             }
             T::PluginCommands => {
                 if let Some(c) = super::plugins_ui::plugin_commands_pane(&self.session.prj, &self.plugins, &mut self.plugin_cmds, self.closed, ui) {

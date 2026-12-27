@@ -406,6 +406,17 @@ pressing the mouse over the page gives the page back to the pointer; F9 shows or
 the cursor. The keys stay with a text field that has the keyboard; they can be changed in
 *File › Settings › Keys and gestures*.
 
+With several symbols selected, the *Properties* pane lists the properties their devices and
+their functions have in common. A value they share is shown, *(several)* stands where they
+differ, and an entry goes to all of them as one undo step, or to none when one refuses it.
+*Home › Find › Select same type* extends the selection to the same symbols, wires, texts or
+shapes of the page. Command: `set_properties` with `objects`.
+
+*Paste* makes the copied devices new ones with the next free tags. *Paste and keep tags*
+(`Shift+V`) leaves their tags as they are: the functions join the device of the same tag, a
+further main function of it as an auxiliary one; cables get tags of their own either way.
+Command: `copy_items` with `tags` and `to_page`.
+
 ## Texts
 
 Free texts with rotation (0 … 359°, e.g. reading upwards along a terminal
@@ -640,6 +651,15 @@ descriptions, device tags, function texts, free texts, wire numbers, terminals a
 pins, cables, part numbers, descriptions) with case and whole-word options, jumps
 to the hits and replaces text in free texts, function texts and descriptions
 (released pages stay). Commands: `find`, `replace_text`.
+
+The text is read as it is written, with wildcards (`*` any characters but blanks, `?` one of
+them: `M1*` finds `-M1` and `-M12`, not `-KM1`) or as a regular expression, whose first group
+is `$1` in the replacement. *Only the current page* and *In the structure* (`=A1+L1`: devices,
+terminals and cables by their tag, the rest by its page) limit the search and the replacement.
+Potentials and placed macros are found by name.
+
+Hits ticked in the list are replaced alone with *Replace chosen*; *Next hit* and *Previous
+hit* (`Ctrl+G`, `Ctrl+Shift+G`) go through the results on their pages.
 
 ## Navigators
 

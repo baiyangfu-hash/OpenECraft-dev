@@ -459,6 +459,19 @@ quitte le volet de la page. Bouger ou appuyer la souris sur la page rend la page
 pointeur ; F9 affiche ou masque le curseur. Les touches restent à un champ de texte qui a
 le clavier ; elles se changent dans *Fichier › Paramètres › Touches et gestes*.
 
+Quand plusieurs symboles sont sélectionnés, le volet *Propriétés* liste les propriétés que
+leurs appareils et leurs fonctions ont en commun. Une valeur partagée est montrée,
+*(plusieurs)* figure là où elles diffèrent, et une saisie vaut pour tous en une seule étape,
+ou pour aucun si l'un la refuse. *Accueil › Rechercher › Sélectionner le même type* étend la
+sélection aux mêmes symboles, fils, textes ou formes de la page. Commande : `set_properties`
+avec `objects`.
+
+*Coller* fait des appareils copiés de nouveaux appareils avec les prochains repères libres.
+*Coller en gardant les repères* (`Shift+V`) laisse les repères tels quels : les fonctions
+rejoignent l'appareil du même repère, une fonction principale de plus comme fonction
+auxiliaire ; les câbles reçoivent dans les deux cas leurs propres repères. Commande :
+`copy_items` avec `tags` et `to_page`.
+
 ## Textes
 
 Textes libres avec rotation (0 … 359°, par exemple lisibles vers le haut le long d'un
@@ -715,6 +728,16 @@ fils, bornes et broches, câbles, numéros d'article, descriptions) avec les opt
 casse et de mots entiers, saute aux résultats et remplace du texte dans les textes
 libres, les textes de fonction et les descriptions (les pages validées restent telles
 quelles). Commandes : `find`, `replace_text`.
+
+Le texte est lu tel qu'il est écrit, avec des caractères génériques (`*` des caractères
+quelconques sauf l'espace, `?` un seul : `M1*` trouve `-M1` et `-M12`, pas `-KM1`) ou comme une
+expression régulière, dont le premier groupe est `$1` dans le remplacement. *Seulement la page
+actuelle* et *Dans la structure* (`=A1+L1` : appareils, bornes et câbles selon leur repère, le
+reste selon sa page) limitent la recherche et le remplacement. Les potentiels et les macros
+placées se trouvent par leur nom.
+
+*Remplacer les choisis* ne remplace que les résultats cochés dans la liste ; *Résultat suivant*
+et *Résultat précédent* (`Ctrl+G`, `Ctrl+Shift+G`) parcourent les résultats sur leurs pages.
 
 ## Navigateurs
 

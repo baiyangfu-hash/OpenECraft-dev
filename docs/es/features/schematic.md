@@ -455,6 +455,18 @@ panel de la página. Mover o pulsar el ratón sobre la página devuelve la pági
 puntero; F9 muestra u oculta el cursor. Las teclas se quedan con un campo de texto que
 tiene el teclado; se cambian en *Archivo › Ajustes › Teclas y gestos*.
 
+Con varios símbolos seleccionados, el panel *Propiedades* lista las propiedades que sus
+dispositivos y sus funciones tienen en común. Un valor compartido se muestra, *(varios)*
+aparece donde difieren, y una entrada vale para todos en un solo paso, o para ninguno si uno
+la rechaza. *Inicio › Buscar › Seleccionar el mismo tipo* amplía la selección a los mismos
+símbolos, hilos, textos o formas de la página. Comando: `set_properties` con `objects`.
+
+*Pegar* convierte los dispositivos copiados en nuevos con los siguientes identificadores
+libres. *Pegar conservando los identificadores* (`Shift+V`) los deja como están: las funciones
+se unen al dispositivo del mismo identificador, una función principal más como función
+auxiliar; los cables reciben en ambos casos identificadores propios. Comando: `copy_items` con
+`tags` y `to_page`.
+
 ## Textos
 
 Textos libres con giro (0 … 359°, p. ej. para leer hacia arriba a lo largo de una
@@ -710,6 +722,16 @@ libres, números de hilo, bornes y pines, cables, números de artículo, descrip
 con opciones de mayúsculas y de palabra completa, salta a los resultados y reemplaza
 texto en los textos libres, los textos de función y las descripciones (las páginas
 liberadas se quedan como están). Comandos: `find`, `replace_text`.
+
+El texto se lee tal como está escrito, con comodines (`*` cualquier carácter salvo espacios,
+`?` uno de ellos: `M1*` encuentra `-M1` y `-M12`, no `-KM1`) o como una expresión regular, cuyo
+primer grupo es `$1` en el reemplazo. *Solo la página actual* y *En la estructura* (`=A1+L1`:
+dispositivos, bornes y cables según su identificador, el resto según su página) limitan la
+búsqueda y el reemplazo. Los potenciales y las macros colocadas se encuentran por su nombre.
+
+*Reemplazar los elegidos* reemplaza solo los resultados marcados en la lista; *Resultado
+siguiente* y *Resultado anterior* (`Ctrl+G`, `Ctrl+Shift+G`) recorren los resultados en sus
+páginas.
 
 ## Navegadores
 

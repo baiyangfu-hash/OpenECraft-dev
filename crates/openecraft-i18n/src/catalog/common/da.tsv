@@ -128,6 +128,7 @@ Connected to	Forbundet med
 Connecting…	Opretter forbindelse…
 Connection class	Forbindelsesklasse
 Connection class {} already exists	Forbindelsesklassen {} findes allerede
+Connection definition point	Forbindelsesdefinitionspunkt
 Connection point	Tilslutningspunkt
 Connection point {}	Tilslutningspunkt {}
 Connection points	Tilslutningspunkter
@@ -291,6 +292,7 @@ Glare rating	Blændingsvurdering
 Graphics	Grafik
 Grid	Gitter
 Group	Gruppe
+Group by	Gruppér efter
 Group the pages by structure	Gruppér siderne efter struktur
 Groups	Grupper
 Harness	Ledningsnet
@@ -529,6 +531,7 @@ Not a symbol id: {}	Ikke et symbol-id: {}
 Not a title block file: {}	Ikke en tegningshovedfil: {}
 Not a valid rule set file: {}	Ikke en gyldig regelsætfil: {}
 Not applicable	Ikke relevant
+Not imported	Ikke importeret
 Not in the schematic	Ikke i diagrammet
 Not passed	Ikke godkendt
 Not rated	Ikke vurderet

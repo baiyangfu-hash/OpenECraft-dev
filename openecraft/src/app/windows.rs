@@ -770,6 +770,9 @@ impl App {
         self.new_device_window(ctx);
         self.rename_device_window(ctx);
         self.rename_cable_window(ctx);
+        self.cable_generation_window(ctx);
+        self.cable_numbering_window(ctx);
+        self.cable_selection_window(ctx);
         self.replace_symbol_window(ctx);
         self.format_window(ctx);
         self.released_window(ctx);
@@ -777,6 +780,7 @@ impl App {
         self.parts_import_window(ctx);
         self.bug_report_window(ctx);
         self.numbering_windows(ctx);
+        self.view_filter_window(ctx);
         self.maintenance_window(ctx);
         self.arrange_windows(ctx);
         self.copied_folder_window(ctx);

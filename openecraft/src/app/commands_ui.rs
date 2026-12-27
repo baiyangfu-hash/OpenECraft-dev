@@ -65,6 +65,9 @@ impl App {
         if self.active_doc == Pane::LayoutView && matches!(cmd, Cmd::Cut | Cmd::Copy | Cmd::Paste) {
             return if cmd == Cmd::Paste { self.panel_ui.can_paste() } else { !self.panel_ui.selection.is_empty() };
         }
+        if self.active_doc == Pane::LayoutView && cmd == Cmd::PasteKeepTags {
+            return false;
+        }
         if commands::changes_page(cmd) && !self.page_editable() {
             return false;
         }
@@ -81,7 +84,7 @@ impl App {
             // In the lighting view Delete takes the furniture or the task area picked.
             Cmd::Delete if self.active_doc == Pane::LightingView => self.lighting.can_delete(),
             Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
-            Cmd::Paste => self.editor.clip.is_some(),
+            Cmd::Paste | Cmd::PasteKeepTags => self.editor.clip.is_some(),
             Cmd::CopyToProject => self.active_doc != Pane::LayoutView && !self.copy_targets().is_empty() && self.copy_source_ok(),
             Cmd::AlignCoreLabels => self.core_label_definition().is_some(),
             Cmd::Align => self.editor.selection.len() >= 2,
@@ -97,6 +100,7 @@ impl App {
             Cmd::PastePages => self.page_clip.is_some(),
             Cmd::CheckInVault => self.vault.origin.is_some() && self.vault.signed_in && !self.vault.busy() && self.session_of(crate::projects::MAIN).is_some_and(|s| s.branch_name().is_none()),
             Cmd::PdfInLanguage => !self.session.prj.languages.targets.is_empty(),
+            Cmd::SelectSameType => !self.editor.selection.is_empty(),
             Cmd::UpdateReportBlocks => !self.session.prj.report_blocks.is_empty(),
             Cmd::RenameDevice => self.selected_tag().is_some_and(|tag| !self.name_outside(&tag)),
             Cmd::ExchangeDeviceTags => !self.view_only() && self.plugins.command("exchange_device_tags").is_some() && self.two_selected_devices().is_some_and(|(a, b)| !self.name_outside(&a) && !self.name_outside(&b)),
@@ -109,6 +113,9 @@ impl App {
             Cmd::ExchangeConnectionEnds => !self.view_only() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
             Cmd::RenameCable => self.selected_cable().is_some_and(|id| !self.cable_outside(id)) && self.page_unlocked() && !self.view_only() && self.can_rename_cable(),
             Cmd::NewDevice => !self.view_only() && self.plugins.command("create_devices").is_some(),
+            Cmd::GenerateCables => !self.view_only() && self.plugins.command("generate_lines").is_some(),
+            Cmd::SelectCableParts => !self.view_only() && !self.session.prj.cables.is_empty() && self.plugins.command("select_cable_parts").is_some(),
+            Cmd::NumberCables => !self.view_only() && !self.session.prj.cables.is_empty() && self.plugins.command("number_cables").is_some(),
             Cmd::NewTerminalStrip => !self.view_only(),
             Cmd::Git | Cmd::GitSetUp | Cmd::GitCommit | Cmd::GitSync | Cmd::GitBranches | Cmd::GitPullRequest | Cmd::GitClone => openecraft_ui::io::has_file_system(),
             Cmd::SyncLibrary => openecraft_ui::io::has_file_system() && !self.view_only(),
@@ -653,11 +660,11 @@ impl App {
                     self.delete_items(page, &items, "cut");
                 }
             }
-            Cmd::Paste => {
+            Cmd::Paste | Cmd::PasteKeepTags => {
                 if let Some(clip) = self.editor.clip.clone() {
                     let text = self.editor.clip_text.clone();
                     let at = self.editor.paste_at(&self.session.prj, page, &clip, &text);
-                    self.editor.selection = self.paste_items(page, &clip, at);
+                    self.editor.selection = self.paste_items(page, &clip, at, if cmd == Cmd::PasteKeepTags { ops::PasteTags::Keep } else { ops::PasteTags::New });
                     self.editor.set_tool(Tool::Select);
                     let n = self.editor.selection.len();
                     self.notify(ctx, super::counted(n, tr("1 object pasted"), tr_fmt!("{} objects pasted", n)));
@@ -772,9 +779,18 @@ impl App {
                 // Also a Find pane hidden to an edge or in a tab behind another.
                 self.show_pane(Pane::Tool(ToolPane::Find));
             }
+            Cmd::NextHit | Cmd::PreviousHit => match self.find_ui.step(cmd == Cmd::NextHit, self.session.prj.pages.len()) {
+                Some((page, id)) => self.goto(page, id),
+                None => self.notify(ctx, tr("No hits: search with Find first")),
+            },
             Cmd::CommandSearch => self.search.open(),
             Cmd::CommandLine => self.search.line_focus = true,
             Cmd::SelectAll if self.editor.text_mode => self.editor.select_all_texts(),
+            Cmd::SelectSameType => {
+                let pg = &self.session.prj.pages[page];
+                let chosen = &self.editor.selection;
+                self.editor.selection = ops::same_type(pg, chosen).into_iter().filter(|id| chosen.contains(id) || graphics::item_layer(pg, *id).is_none_or(|l| !graphics::locked(&self.session.prj, l))).collect();
+            }
             Cmd::SelectAll => {
                 let pg = &self.session.prj.pages[page];
                 self.editor.selection = ops::all_ids(pg).into_iter().filter(|id| graphics::item_layer(pg, *id).is_none_or(|l| !graphics::locked(&self.session.prj, l))).collect();
@@ -892,6 +908,9 @@ impl App {
                     self.exchange_device_tags(ctx, &a, &b);
                 }
             }
+            Cmd::GenerateCables => self.open_cable_generation(),
+            Cmd::SelectCableParts => self.cable_selection.show = true,
+            Cmd::NumberCables => self.cable_numbering.show = true,
             Cmd::RenameDevice => {
                 if let Some(tag) = self.selected_tag() {
                     self.rename_device = Some((tag.clone(), tag));
@@ -1237,8 +1256,8 @@ impl App {
     }
 
     /// Pastes `clip` into page `page` as one undo step of typed ops; the ids of the new items.
-    fn paste_items(&mut self, page: usize, clip: &ops::Clip, at: openecraft_core::geom::P) -> std::collections::BTreeSet<u64> {
-        let Some((ids, ops)) = ops::paste_ops(&self.session.prj, page, clip, at) else { return Default::default() };
+    fn paste_items(&mut self, page: usize, clip: &ops::Clip, at: openecraft_core::geom::P, tags: ops::PasteTags) -> std::collections::BTreeSet<u64> {
+        let Some((ids, ops)) = ops::paste_ops_as(&self.session.prj, page, clip, at, tags) else { return Default::default() };
         // A protected page refuses the paste (shown once): nothing new to select then.
         if let Err(e) = self.session.edit_ops(openecraft_core::engine::Origin::Editor, "paste", ops) {
             self.session.refused.push(e.to_string());

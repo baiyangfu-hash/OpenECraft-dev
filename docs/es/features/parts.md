@@ -211,7 +211,9 @@ una sala.
 ## Artículos en el proyecto
 
 - **Artículos del proyecto**: los artículos se copian al proyecto cuando se asignan;
-  sincronizar proyecto ← base de datos, transferir proyecto → base de datos, quitar los
+  *Extras › Comparar los artículos del proyecto con la base de datos…* lista las diferencias
+  campo por campo y adopta los campos marcados (comandos `list_project_part_differences`,
+  `sync_project_parts`); transferir proyecto → base de datos, quitar los
   artículos del proyecto no usados.
 - Diálogo de **Selección de artículo** con *selección de dispositivo* (solo artículos
   que proporcionan la función principal del dispositivo); varios artículos por
@@ -260,6 +262,13 @@ una sala.
   en el orden del esquema.
 - **Números de artículo que solo difieren en mayúsculas y minúsculas** (`SIE.3RT2015` y
   `Sie.3rt2015`): la comprobación `part_number_case` avisa de ellos.
+
+El panel *Lista de materiales* lista cada artículo con su cantidad tal como la cuenta el
+informe, sin agrupar o por fabricante, grupo de productos, estructura o ubicación de los
+dispositivos. Un artículo se abre a sus dispositivos: allí se cambia la cantidad, se reemplaza
+el artículo y un clic en el identificador lleva al dispositivo. Los cables, las envolventes y
+el material de cableado y de marcado se nombran sin cantidad propia que editar. Comando:
+`list_bill_of_materials`.
 
 ## Importación y exportación
 

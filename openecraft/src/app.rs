@@ -28,6 +28,9 @@ pub(crate) use openecraft_panes::app::*;
 mod arrange_ui;
 mod assistant_ui;
 mod backstage;
+mod cable_numbering_ui;
+mod cable_selection_ui;
+mod cablegen_ui;
 mod cables_ui;
 mod cable_rename;
 mod replace_symbol;
@@ -190,6 +193,12 @@ pub struct App {
     /// The dialog for new devices without a symbol.
     new_device: Option<openecraft_panes::app::drawing_ui::NewDevice>,
     rename_cable: Option<cable_rename::Draft>,
+    /// The Generate cables dialog.
+    cable_gen: cablegen_ui::CableGen,
+    /// The Select cable parts dialog.
+    cable_selection: cable_selection_ui::CablePartSelection,
+    /// The Number cables dialog.
+    cable_numbering: cable_numbering_ui::CableNumbering,
     /// The picker of Replace symbol, while it is open.
     replace_symbol: Option<replace_symbol::Picker>,
     /// The pane Bulk replace symbols.
@@ -334,11 +343,14 @@ pub struct App {
     singleline_ui: singleline_ui::SingleLineUi,
     languages_ui: languages_ui::LanguagesUi,
     tables_ui: tables_ui::TablesUi,
+    bill_ui: openecraft_panes::app::bill_ui::BillUi,
+    view_filter: Option<openecraft_panes::app::view_filter_ui::ViewFilter>,
+    programs_ui: openecraft_panes::app::programs_ui::ProgramsUi,
     config_ui: config_ui::ConfigUi,
     templates_ui: templates_ui::TemplatesUi,
     wizard_ui: wizard_ui::WizardUi,
     /// Wire numbering: also renumber / remove manually set numbers.
-    numbering_overwrite: bool,
+    wire_run: cables_ui::WireRun,
     page_props: Option<usize>,
     /// The pages marked in the page list with the current one.
     page_marks: navigator::PageMarks,
@@ -551,6 +563,7 @@ impl App {
         let mut ribbon = ribbon_ui::RibbonUi::default();
         let mut insert_center = crate::insert_center::InsertCenter::default();
         let mut plugin_cmds = crate::plugin_commands::PluginCommands::default();
+        let mut programs = Vec::new();
         let mut assistant = crate::assistant::Settings::default();
         let mut plc = simulation_ui::StoredPlc::default();
         let mut stored = false;
@@ -604,6 +617,7 @@ impl App {
             }
             insert_center = stored::get(storage, crate::insert_center::STORAGE_KEY).unwrap_or_default();
             plugin_cmds = stored::get(storage, crate::plugin_commands::STORAGE_KEY).unwrap_or_default();
+            programs = stored::get(storage, openecraft_panes::app::programs_ui::STORAGE_KEY).unwrap_or_default();
             assistant = stored::get(storage, crate::assistant::STORAGE_KEY).unwrap_or_default();
             plc = stored::get(storage, simulation_ui::PLC_KEY).unwrap_or_default();
             let default_projects = openecraft_client::ProjectEndpoint::default().url;
@@ -718,6 +732,9 @@ impl App {
             rename_device: None,
             new_device: None,
             rename_cable: None,
+            cable_gen: Default::default(),
+            cable_numbering: Default::default(),
+            cable_selection: Default::default(),
             replace_symbol: None,
             bulk_replace: Default::default(),
             format: None,
@@ -808,10 +825,13 @@ impl App {
             singleline_ui: Default::default(),
             languages_ui: Default::default(),
             tables_ui: Default::default(),
+            bill_ui: Default::default(),
+            view_filter: None,
+            programs_ui: openecraft_panes::app::programs_ui::ProgramsUi::new(programs),
             config_ui: Default::default(),
             templates_ui: templates_ui::TemplatesUi { recent: recent_templates, ..templates_ui::TemplatesUi::new(stored_templates) },
             wizard_ui: Default::default(),
-            numbering_overwrite: false,
+            wire_run: Default::default(),
             page_props: None,
             page_marks: Default::default(),
             page_clip: None,
@@ -2489,6 +2509,7 @@ impl eframe::App for App {
         storage.set_string(crate::ribbon::STORAGE_KEY, self.ribbon.custom.to_json());
         stored::set(storage, crate::insert_center::STORAGE_KEY, &self.insert_center);
         stored::set(storage, crate::plugin_commands::STORAGE_KEY, &self.plugin_cmds);
+        stored::set(storage, openecraft_panes::app::programs_ui::STORAGE_KEY, &self.programs_ui.list);
         stored::set(storage, crate::assistant::STORAGE_KEY, &self.assistant.settings);
         stored::set(storage, simulation_ui::PLC_KEY, &simulation_ui::StoredPlc { choice: self.simulation.sim.plc.clone(), allowed: self.simulation.allowed.clone() });
         stored::set(storage, crate::recent::KEY, &self.recent);
