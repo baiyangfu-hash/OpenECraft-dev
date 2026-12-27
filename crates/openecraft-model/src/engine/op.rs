@@ -244,6 +244,7 @@ project_fields!(
     page_types: Vec<crate::model::page_types::PageType>,
     scripts: Vec<crate::model::scripts::Script>,
     numbering_schemes: Vec<crate::model::numbering_schemes::ItemScheme>,
+    comparison_schemes: Vec<crate::model::comparison::ComparisonScheme>,
     collected_files: Vec<Document>,
     record_kinds: BTreeMap<String, crate::model::records::RecordKind>,
     records: BTreeMap<u64, crate::model::records::Record>,
@@ -426,6 +427,16 @@ fn first_error(ops: &[Op], mut apply: impl FnMut(&Op) -> Result<(), EngineError>
     ops.iter().enumerate().find_map(|(i, op)| apply(op).err().map(|e| (i, e)))
 }
 
+/// Whether no holder of a device or cable on a page `op` does not name can be bound to another one by it: an op on a page,
+/// the id of a device (one with a tag shown elsewhere has its id already), a field no holder and no name is in.
+fn keeps_other_pages(op: &Op) -> bool {
+    match op {
+        Op::Typed(TypedOp::DeviceId { .. }) => true,
+        Op::Typed(TypedOp::SetField { after, .. }) => !matches!(after.name(), "names" | "cables" | "devices" | "parts") && !Project::REF_FIELDS.contains(&after.name()),
+        op => on_page(op),
+    }
+}
+
 impl Project {
     /// Binds the symbols whose text the ops `ops` of a step set and that show a tag they gave another id
     /// to the device it names now ([`renamed`]): one walk over the symbols, however many devices the step renamed.
@@ -440,8 +451,19 @@ impl Project {
     /// the texts of the devices only now. The counter of ids asks for that only where a page the ops name is
     /// not settled.
     pub fn apply_step(&mut self, ops: &[Op]) -> Result<(), EngineError> {
+        self.apply_step_as(ops, None)
+    }
+
+    /// [`Project::apply_step`] of the ops that make this project `working`: they differ on the pages `pages` only and in what
+    /// follows from them. The pages are shared with it, with what their holders are bound to, and only the holders beside
+    /// the pages are bound again.
+    pub(crate) fn apply_step_to(&mut self, ops: &[Op], working: &Project, pages: &[u64]) -> Result<(), EngineError> {
+        self.apply_step_as(ops, Some((working, pages)))
+    }
+
+    fn apply_step_as(&mut self, ops: &[Op], to: Option<(&Project, &[u64])>) -> Result<(), EngineError> {
         let failed = first_error(ops, |op| op.apply(self));
-        self.end_step(ops, failed)
+        self.end_step(ops, to, failed)
     }
 
     /// [`Project::apply_step`] that searches the pages of the step alone where `ids`, kept by the caller from step to
@@ -450,21 +472,31 @@ impl Project {
         let Some(on) = ids.pages_of_step(self, ops) else { return self.apply_step(ops) };
         // The pages of the step in a project of their own, with what an op on them reads beside them.
         let blank = Arc::new(Page::default());
-        let pages = on.iter().map(|&i| self.pages.replace(i, blank.clone())).collect();
+        let pages = on.iter().map(|&i| std::mem::replace(&mut self.pages.as_arcs_mut()[i], blank.clone())).collect();
         let mut part = Project { pages, names: std::mem::take(&mut self.names), ..Default::default() };
         let failed = first_error(ops, |op| op.apply(if is_id_counter(op) { &mut *self } else { &mut part }));
         self.names = part.names;
         for (i, page) in on.into_iter().zip(part.pages.drain(..)) {
-            self.pages.replace(i, page);
+            self.pages.as_arcs_mut()[i] = page;
         }
-        self.end_step(ops, failed)
+        self.end_step(ops, None, failed)
     }
 
-    /// Ends a step whose ops are applied up to the one that failed, if any ([`Project::apply_step`]).
-    fn end_step(&mut self, ops: &[Op], failed: Option<(usize, EngineError)>) -> Result<(), EngineError> {
+    /// Ends a step whose ops are applied up to the one that failed, if any ([`Project::apply_step`]); `to` as in
+    /// [`Project::apply_step_to`].
+    fn end_step(&mut self, ops: &[Op], to: Option<(&Project, &[u64])>, failed: Option<(usize, EngineError)>) -> Result<(), EngineError> {
         let back: Vec<Op> = failed.as_ref().map_or_else(Vec::new, |(i, _)| ops[..*i].iter().rev().map(Op::inverse).collect());
         back.iter().for_each(|o| _ = o.apply(self));
         let done = if failed.is_some() { &back[..] } else { ops };
+        if let Some((working, pages)) = to.filter(|_| failed.is_none() && ops.iter().all(keeps_other_pages)) {
+            self.pages.share(&working.pages, pages);
+            if ops.iter().any(|op| matches!(op, Op::Typed(TypedOp::DeviceId { .. }))) {
+                self.bind_devices_beside_pages();
+            }
+            // Ops of the pages alone bind nothing beyond them, so a project never synced stays as it is.
+            debug_assert!(ops.iter().all(on_page) || self.clone().bound_ids() == { let mut whole = self.clone(); whole.settle_device_refs(); whole.bound_ids() }, "a step left holders bound to other devices");
+            return Ok(());
+        }
         self.bind_step(done);
         // The counter of ids names no device: with it (a drag that splits a wire) the pages of the ops alone are looked at.
         let settled = done.iter().all(on_page) || done.iter().all(|op| on_page(op) || is_id_counter(op)) && self.pages_settled(&touched(done));

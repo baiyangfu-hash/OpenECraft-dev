@@ -37,8 +37,9 @@ fn sequential_numbers_are_unique_per_connection() {
     let n = renumber(&mut prj, &open, &bridged, false);
     assert_eq!(n, numbered(&open).len());
     let mut seen = HashSet::new();
+    let points = openecraft_core::model::connection::Index::all(&prj);
     for net in numbered(&open) {
-        let numbers = numbers_of(&prj, net);
+        let numbers = numbers_in(&prj, &points, net);
         assert_eq!(numbers.len(), 1, "one number for all wires of a connection");
         assert!(seen.insert(numbers[0].clone()), "{} used twice", numbers[0]);
     }
@@ -153,7 +154,7 @@ fn format_digits_step_and_skipped_kinds() {
 
 /// -K1:A1 looped over -K2:A1 to -K3:A1, with -K4:A1 on a T-junction of the first
 /// wire.
-fn looped() -> Project {
+pub(crate) fn looped() -> Project {
     use openecraft_core::geom::p;
     let mut prj = Project::default();
     let page = &mut prj.pages[0];
