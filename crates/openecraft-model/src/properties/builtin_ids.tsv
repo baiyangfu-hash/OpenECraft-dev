@@ -542,9 +542,11 @@
 542	function.interruption_star
 543	device.report_scheme
 544	cable.report_scheme
-545	function.tag_search_direction
-546	project.tag_identifier_characters
-547	project.tag_letter_characters
-548	project.tag_counter_characters
-549	project.tag_prefix_digits
-550	project.tag_special_characters
+545	page.printed_name
+546	page.counter
+547	function.tag_search_direction
+548	project.tag_identifier_characters
+549	project.tag_letter_characters
+550	project.tag_counter_characters
+551	project.tag_prefix_digits
+552	project.tag_special_characters

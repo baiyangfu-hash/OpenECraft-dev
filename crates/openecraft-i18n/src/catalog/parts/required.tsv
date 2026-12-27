@@ -62,14 +62,12 @@ Built into the part	In den Artikel eingebaut	Intégré dans l'article	Integrado 
 Bundled catalogs	Mitgelieferte Kataloge	Catalogues fournis	Catálogos incluidos
 Bunker	Bunker	Réservoir	Tolva
 Busbar cover	Sammelschienen-Abdeckung	Couverture de barres de bus	Protector de barra de distribución
-Busbars	Sammelschienen	Barres de bus	Barras de distribución
 C horizontal rails	C-Profilschienen	Rails profilés en C	Guías horizontales C
 CSV (with the column names of the export), JSON, BMEcat or EPLAN XML. Parts with the same number are replaced; their files are kept.	CSV (mit den Spaltennamen des Exports), JSON, BMEcat oder EPLAN-XML. Artikel mit derselben Nummer werden ersetzt; ihre Dateien bleiben erhalten.	CSV (avec les noms de colonnes de l'export), JSON, BMEcat ou XML EPLAN. Les articles de même numéro sont remplacés ; leurs fichiers sont conservés.	CSV (con los nombres de columna de la exportación), JSON, BMEcat o XML de EPLAN. Los artículos con el mismo número se sustituyen; sus archivos se conservan.
 Cable / tubing clamp	Kabel- / Schlauchbefestigung	Fixation de câble / tuyau flexible	Sujeción de cables / tubos flexibles
 Cable / tubing protection	Kabel- / Schlauchschutz	Protection de câble / tuyau	Protección para cables / tubos
 Cable / tubing tie	Kabel- / Schlauchbinder	Collier de serrage de câble / tuyau	Brida de sujeción
 Cable clamp rails	Kabelabfangschienen	Rails serre-câbles	Carriles de fijación de cables
-Cable ducts	Kabelkanäle	Goulottes	Conductos de cable
 Capacitors	Kondensatoren	Condensateurs	Condensadores
 Catalog {} exists already. Change it?	Katalog {} gibt es schon. Ändern?	Le catalogue {} existe déjà. Le modifier ?	El catálogo {} ya existe. ¿Modificarlo?
 Catalogs	Kataloge	Catalogues	Catálogos
@@ -432,7 +430,6 @@ Reader	Leser	Lecteur	Lector
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Leser speichern Favoriten, Hersteller pflegen die Artikel und Kataloge ihres Herstellers, Bearbeiter alle Artikel, Administratoren auch die Benutzer.	Les lecteurs gèrent leurs favoris, les fabricants les articles et catalogues de leur fabricant, les éditeurs tous les articles, les administrateurs aussi les utilisateurs.	Los lectores guardan favoritos, los fabricantes mantienen los artículos y catálogos de su fabricante, los editores todos los artículos y los administradores también los usuarios.
 Reading Vault items ({} of {})…	Vault-Elemente werden gelesen ({} von {})…	Lecture des éléments Vault ({} sur {})…	Leyendo elementos de Vault ({} de {})…
 Rear / side panel	Rück- / Seitenwand	Plaque arrière / paroi latérale	Pared posterior / lateral
-Reason	Grund	Motif	Motivo
 Reducer	Reduzierung	Réduction	Reducción
 Reducing plates	Reduzierplatten	Plaques de réduction	Placas de reducción
 Register	Registrieren	S'inscrire	Registrarse
