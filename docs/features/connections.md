@@ -36,7 +36,7 @@ accepted wherever a wire colour is (wires, potentials, the default, two colours 
 as `WH/LBU`) and the wire lists, wire labels and marking show them as written. A code
 that wires or potentials use cannot be deleted.
 
-**Tracking** (*View › Show*) highlights the connection of the selected wire on every page and stays on while you
+**Tracking** (*Connections › Potentials*) highlights the connection of the selected wire on every page and stays on while you
 turn the pages; the same command again switches it off. *Track net* follows the wires over interruption points up to
 the next connection points of devices and terminals, *Track signal* goes on through terminals, plugs and protective
 devices (fuses, circuit breakers) up to the main contacts that switch it and the loads, *Track potential* through the

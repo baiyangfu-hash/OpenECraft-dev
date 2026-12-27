@@ -710,7 +710,8 @@ fn a_connection_is_followed_as_net_signal_and_potential() {
     let mut prj = Project::new_default();
     let (supply, fused) = branch(&mut prj, "fuse");
     // Over an interruption point to a second page, through a main contact there to a load.
-    sym(&mut prj, "intr", 100.0, 144.0, "", "L1.1");
+    let pin = prj.symbol("intr").unwrap().pin_world(0, p(0.0, 0.0), 0, false);
+    sym(&mut prj, "intr", 100.0 - pin.x, 140.0 - pin.y, "", "L1.1");
     let there = prj.new_id();
     prj.pages.push(Page::new(there, "2", "", PageKind::Schematic));
     let mut at = |key: &str, y: f32, tag: &str, label: &str| {

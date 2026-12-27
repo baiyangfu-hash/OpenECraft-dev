@@ -38,7 +38,7 @@ Farben wie `WH/LBU`), und Verbindungslisten, Verbindungsbeschriftungen und Marki
 zeigen sie so, wie sie geschrieben sind. Ein Code, den Verbindungen oder Potenziale
 verwenden, kann nicht gelöscht werden.
 
-**Verfolgen** (*Ansicht › Anzeigen*) hebt die Verbindung der ausgewählten Leitung auf jeder Seite hervor und bleibt beim
+**Verfolgen** (*Verbindungen › Potenziale*) hebt die Verbindung der ausgewählten Leitung auf jeder Seite hervor und bleibt beim
 Blättern an; derselbe Befehl erneut schaltet es aus. *Netz verfolgen* folgt den Leitungen über Unterbrechungspunkte bis zu den
 nächsten Anschlüssen von Betriebsmitteln und Klemmen, *Signal verfolgen* geht weiter durch Klemmen, Stecker und
 Schutzgeräte (Sicherungen, Leitungsschutzschalter) bis zu den Hauptkontakten, die es schalten, und den Verbrauchern, *Potenzial verfolgen* auch
