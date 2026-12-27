@@ -878,22 +878,37 @@ async fn open(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
 }
 
 /// What a save of `req` in the project `name` does with its changes, by the rights of `caller`, what changed in `stored`
-/// since `base` and the page locks `locks`; a strict one that would leave something out is refused.
-fn planned(req: &SaveRequest, name: &str, caller: &Caller, stored: &Project, base: Option<&Project>, locks: &[Lock]) -> Result<SavePlan> {
+/// since `base` and the page locks `locks`; a strict one that would leave something out is refused. With whether it has a
+/// change to store: a save of that must store something.
+fn planned(req: &SaveRequest, name: &str, caller: &Caller, stored: &Project, base: Option<&Project>, locks: &[Lock]) -> Result<(SavePlan, bool)> {
     let Some(base) = base else {
         if req.strict && req.base_revision > 0 {
             return Err(AppError::new(StatusCode::CONFLICT, format!("revision {} is no longer kept: load the project again", req.base_revision)));
         }
-        return Ok(SavePlan::default());
+        return Ok((SavePlan::default(), false));
     };
-    let (mut mine, theirs) = (changes(base, &req.project), changes(base, stored));
+    let (mut mine, mut theirs) = (changes(base, &req.project), changes(base, stored));
+    let ids = |prj: &Project| -> BTreeSet<u64> { prj.pages.iter().map(|p| p.id).collect() };
+    let (of_base, of_stored) = (ids(base), ids(stored));
+    // A change of a page somebody deleted has no place any more.
+    theirs.extend(of_base.difference(&of_stored).map(|id| Target::Page(*id)));
+    let mut new_page = false;
     if mine.iter().any(|t| theirs.contains(t)) {
         // What is stored already is no conflict: the client sends a save again whose answer it did not get.
         let open = changes(stored, &req.project);
-        mine.retain(|t| open.contains(t));
+        // A page stored since the base and changed after that: against the base it is a change of the project, and what
+        // another user did to it meanwhile cannot be told.
+        new_page = open.iter().any(|t| matches!(t, Target::Page(id) if !of_base.contains(id)));
+        mine.retain(|t| match t {
+            Target::Project => new_page || open.contains(t),
+            Target::Page(id) => open.contains(t) || !of_stored.contains(id),
+        });
     }
     let may = |t: Target| caller.reaches(name, right_of(t));
     let mut plan = save_plan(&mine, &theirs, locks, &req.session.session, may);
+    if new_page && !plan.ignored.contains(&Target::Project) {
+        plan.ignored.push(Target::Project);
+    }
     // What cannot be separated from a change left out is left out too.
     plan.ignored = with_tied(base, &req.project, &plan.ignored).into_iter().filter(|t| mine.contains(t)).collect();
     plan.lock.retain(|t| !plan.ignored.contains(t));
@@ -901,7 +916,7 @@ fn planned(req: &SaveRequest, name: &str, caller: &Caller, stored: &Project, bas
         let what: Vec<String> = plan.ignored.iter().map(|t| describe(*t, Some(stored))).collect();
         return Err(AppError::new(StatusCode::CONFLICT, format!("not saved: {} cannot be taken over (locked or changed by another user)", what.join(", "))).code(error_codes::LOCKED));
     }
-    Ok(plan)
+    Ok((plan, !mine.is_empty()))
 }
 
 /// `mine` merged into `stored` with what the session `own` has locked but for `ignored`. The inner error: the grants on
@@ -926,6 +941,13 @@ fn merged(mine: &Project, name: &str, caller: &Caller, stored: &Project, locks: 
     }
     let mut merged = merge(stored, mine, &owned);
     Ok(caller.admit(name, stored, &mut merged).map(|()| merged))
+}
+
+/// Between the comparison and the merge of a save, in the tests.
+#[cfg(test)]
+async fn compared(state: &AppState) {
+    let gate = lock_server(state).store.gate.clone();
+    let _ = blocking(move || gate.iter().for_each(|gate| gate(crate::store::writing::Point::Compared))).await;
 }
 
 /// Merges what the session has locked (and the review records) into the stored project.
@@ -963,12 +985,16 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
             if let Some(user) = &rights.user {
                 openecraft_core::review::sign(&entry.project.review, &mut req.project.review, user);
             }
-            let plan = planned(&req, &of, &rights, &entry.project, base.as_ref(), &locks)?;
-            Ok((req, entry, plan))
+            let (plan, changed) = planned(&req, &of, &rights, &entry.project, base.as_ref(), &locks)?;
+            Ok((req, entry, plan, changed))
         });
-        let (req, entry, SavePlan { ignored, lock: locked, .. }) = planned.await??;
+        let (req, entry, SavePlan { ignored, lock: locked, .. }, changed) = planned.await??;
+        #[cfg(test)]
+        compared(&state).await;
         let locks = {
             let mut server = lock_server(&state);
+            // The session may have ended while the projects were compared, and its locks with it.
+            server.sessions.touch(&name, &session, Instant::now())?;
             if !locked.is_empty() {
                 server.sessions.lock(&name, &session, &locked, Instant::now()).map_err(|e| lock_error(e, Some(&entry.project)))?;
             }
@@ -981,6 +1007,11 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
             Ok(merged.and_then(|project| Ok(Prepared::save(&of, &entry, project, &user, openecraft_auth::unix_now())?)))
         });
         let prepared = match merged.await?? {
+            // Never an answer that says the change is saved.
+            Ok(prepared) if changed && ignored.is_empty() && prepared.is_as_stored() => {
+                log::error!("a save of {name} by {} had changes and stored none of them", session.user);
+                return Err(AppError::new(StatusCode::CONFLICT, format!("not saved: the changes have no place in project '{name}' as it is now: load it again")));
+            }
             Ok(prepared) => prepared,
             Err(e) => {
                 lock_server(&state).sessions.release(&name, &session, &locked, Instant::now())?;

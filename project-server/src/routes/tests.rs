@@ -2023,3 +2023,67 @@ async fn a_save_sent_again_after_its_answer_was_lost_is_no_conflict() {
     assert_eq!(both_states(&state, &dir, "X")[1].1[0], "Theirs");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// The page a lost save added is changed before the save is sent again: the change is stored or left out with a word.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_change_of_a_new_page_after_a_lost_answer_is_not_lost() {
+    for (strict, released) in [(false, true), (false, false), (true, true), (true, false)] {
+        let (dir, state, app, x, _) = two_projects(&format!("new-page-{strict}-{released}")).await;
+        let mut save = page_save(&x, 0, "Mine");
+        save.project = x.snapshot.project.clone();
+        let id = save.project.new_id();
+        save.project.pages.push(Page::new(id, "9", "New", PageKind::Schematic));
+        save.strict = strict;
+        save.release = if released { vec![Target::Project] } else { Vec::new() };
+        assert_eq!(put_save(&app, "X", save.clone()).await.unwrap().0, StatusCode::OK);
+        // The same again is no conflict.
+        let (code, body) = put_save(&app, "X", save.clone()).await.unwrap();
+        assert_eq!(code, StatusCode::OK, "{body}");
+        assert!(serde_json::from_str::<Snapshot>(&body).unwrap().ignored.is_empty());
+        save.project.pages.last_mut().unwrap().description = "Edited".into();
+        let (code, body) = put_save(&app, "X", save.clone()).await.unwrap();
+        let stored = state.server.lock().unwrap().store.get("X").unwrap().project.pages.last().unwrap().description.clone();
+        let told = if strict { code == StatusCode::CONFLICT } else { serde_json::from_str::<Snapshot>(&body).unwrap().ignored == [Target::Project] };
+        assert!(told && stored == "New", "strict {strict}, released {released}: {code} {stored}");
+        // Based on what is stored now it goes.
+        save.base_revision = 2;
+        assert_eq!(put_save(&app, "X", save).await.unwrap().0, StatusCode::OK);
+        assert_eq!(both_states(&state, &dir, "X")[1].1.last().unwrap(), "Edited");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_change_of_a_page_another_user_deleted_is_left_out_with_a_word() {
+    let (dir, state, app, x, _) = two_projects("deleted-page").await;
+    let ben: Opened = ok(&app, "POST", "/api/v1/projects/X/open", &OpenRequest { user: "ben".into() }).await;
+    let last = ben.snapshot.project.pages.len() - 1;
+    let mut without = page_save(&x, 0, "Anna");
+    without.project.pages.pop();
+    without.release = vec![Target::Project];
+    assert_eq!(put_save(&app, "X", without).await.unwrap().0, StatusCode::OK);
+    let mut save = page_save(&ben, last, "Ben");
+    assert_eq!(put_save(&app, "X", save.clone()).await.unwrap().0, StatusCode::CONFLICT);
+    save.strict = false;
+    let saved: Snapshot = ok(&app, "PUT", "/api/v1/projects/X", &save).await;
+    assert_eq!(saved.ignored, [Target::Page(ben.snapshot.project.pages[last].id)]);
+    assert_eq!(both_states(&state, &dir, "X")[1].1.len(), last);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_save_whose_session_ends_while_it_is_compared_is_refused() {
+    let (dir, state, app, x, _) = two_projects("ended").await;
+    // Every target is locked before: the save itself asks for no lock.
+    let lock = LockRequest { session: x.session.clone(), targets: vec![Target::Page(x.snapshot.project.pages[0].id)] };
+    let _: Status = ok(&app, "POST", "/api/v1/projects/X/lock", &lock).await;
+    let mut held = hold(&state, crate::store::writing::Point::Compared);
+    let save = put_save(&app, "X", page_save(&x, 0, "Lost"));
+    held.there().await;
+    state.server.lock().unwrap().sessions.close("X", &x.session).unwrap();
+    held.go();
+    let (code, body) = save.await.unwrap();
+    assert_eq!(code, StatusCode::GONE, "{body}");
+    assert_eq!(both_states(&state, &dir, "X")[1].0, 1);
+    let _ = std::fs::remove_dir_all(dir);
+}

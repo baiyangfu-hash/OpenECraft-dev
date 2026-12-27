@@ -28,6 +28,11 @@ pub struct Prepared {
 }
 
 impl Prepared {
+    /// Whether the project stays as it is stored.
+    pub fn is_as_stored(&self) -> bool {
+        self.kind == Kind::Record
+    }
+
     /// `project` as the revision of `user` at `now` that follows `old`, the project `name` as it is stored: nobody may
     /// store another one before it is.
     pub fn save(name: &str, old: &Entry, mut project: Project, user: &str, now: u64) -> io::Result<Prepared> {
@@ -97,6 +102,8 @@ pub type Gate = std::sync::Arc<dyn Fn(Point) + Send + Sync>;
 #[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Point {
+    /// A save is compared with the stored project and not merged into it yet (`routes::save`).
+    Compared,
     /// Before anything is written.
     Before,
     /// The files are new, the state file is not.
