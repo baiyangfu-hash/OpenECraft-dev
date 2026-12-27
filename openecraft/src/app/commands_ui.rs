@@ -69,7 +69,7 @@ impl App {
         if matches!(cmd, Cmd::Delete | Cmd::Rotate | Cmd::DeleteCompletely | Cmd::ShowInLayout | Cmd::ShowIn3d | Cmd::ShowInSchematic) && self.mounted_picked() {
             return cmd != Cmd::ShowInSchematic || !self.panel_ui.pick().is_empty();
         }
-        if self.active_doc == Pane::LayoutView && cmd == Cmd::PasteKeepTags {
+        if self.active_doc == Pane::LayoutView && matches!(cmd, Cmd::PasteKeepTags | Cmd::PasteNumberLater) {
             return false;
         }
         if commands::changes_page(cmd) && !self.page_editable() {
@@ -88,7 +88,7 @@ impl App {
             // In the lighting view Delete takes the furniture or the task area picked.
             Cmd::Delete if self.active_doc == Pane::LightingView => self.lighting.can_delete(),
             Cmd::Cut | Cmd::CutSection | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
-            Cmd::Paste | Cmd::PasteKeepTags => self.editor.clip.is_some(),
+            Cmd::Paste | Cmd::PasteKeepTags | Cmd::PasteNumberLater => self.editor.clip.is_some(),
             Cmd::CopyToProject => self.active_doc != Pane::LayoutView && !self.copy_targets().is_empty() && self.copy_source_ok(),
             Cmd::AlignCoreLabels => self.core_label_definition().is_some(),
             Cmd::TrackNet | Cmd::TrackSignal | Cmd::TrackPotential => self.selected_wire().is_some() || self.editor.tracking.as_ref().map(|t| t.extent) == tracked_extent(cmd),
@@ -681,11 +681,16 @@ impl App {
                     Err(e) => self.notify_error(ctx, e),
                 }
             }
-            Cmd::Paste | Cmd::PasteKeepTags => {
+            Cmd::Paste | Cmd::PasteKeepTags | Cmd::PasteNumberLater => {
                 if let Some(clip) = self.editor.clip.clone() {
                     let text = self.editor.clip_text.clone();
                     let at = self.editor.paste_at(&self.session.prj, page, &clip, &text);
-                    self.editor.selection = self.paste_items(page, &clip, at, if cmd == Cmd::PasteKeepTags { ops::PasteTags::Keep } else { ops::PasteTags::New });
+                    let tags = match cmd {
+                        Cmd::PasteKeepTags => ops::PasteTags::Keep,
+                        Cmd::PasteNumberLater => ops::PasteTags::Later,
+                        _ => ops::PasteTags::New,
+                    };
+                    self.editor.selection = self.paste_items(page, &clip, at, tags);
                     self.editor.set_tool(Tool::Select);
                     let n = self.editor.selection.len();
                     self.notify(ctx, super::counted(n, tr("1 object pasted"), tr_fmt!("{} objects pasted", n)));
