@@ -290,7 +290,8 @@ fn a_project_is_saved_over_another_one_beside_the_window() {
     assert!(String::from_utf8(gated.fs.read(&file).unwrap()).unwrap().contains("\"Second\""), "in the file itself");
     let copy = load(&gated.fs, &target());
     assert_eq!((names(&copy), &copy.info.id), (["First", "Second"], &there));
-    assert_eq!(names(&load(&gated.fs, &manifest())), ["First", "Second"]);
+    // The folder before has the edit made meanwhile in its journal.
+    assert_eq!(names(&opened(&gated.fs, &manifest()).prj), ["First", "Second"]);
 }
 
 /// The program ends at every change the job makes: the folder has the one project or the other.
