@@ -327,7 +327,7 @@ fn profiles(session: &mut Session, plugins: &Plugins, st: &mut IntegrationUi, ui
         for (pi, p) in session.prj.integration.profiles.iter().enumerate() {
             let menu = row_menu::begin(ui, ("profile", pi));
             let title = integration::connector(&p.connector).map(|c| tr(c.title)).unwrap_or_default();
-            egui::CollapsingHeader::new(RichText::new(format!("{} – {}", p.name, title)).strong()).id_salt(("integration_profile", pi)).show(ui, |ui| {
+            let shown = egui::CollapsingHeader::new(RichText::new(format!("{} – {}", p.name, title)).strong()).id_salt(("integration_profile", pi)).show(ui, |ui| {
                 let accepts: Vec<Field> = integration::connector(&p.connector).map(|c| c.accepts.to_vec()).unwrap_or_default();
                 let mut edited = p.clone();
                 egui::Grid::new(("integration_mapping", pi)).num_columns(2).show(ui, |ui| {
@@ -352,6 +352,13 @@ fn profiles(session: &mut Session, plugins: &Plugins, st: &mut IntegrationUi, ui
                     actions.push(Action::RemoveProfile(pi, p.name.clone()));
                 }
             });
+            // The entry of the button in the body, which is not drawn while the profile is closed.
+            if shown.body_returned.is_none() {
+                let folded = shown.header_response.clicked();
+                if shown.header_response.offered(tr("Remove profile")).clicked() && !folded {
+                    actions.push(Action::RemoveProfile(pi, p.name.clone()));
+                }
+            }
             menu.end(ui);
         }
     });

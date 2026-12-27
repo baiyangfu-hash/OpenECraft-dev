@@ -681,7 +681,7 @@ fn has_menu(app: &mut App, ctx: &egui::Context, pane: Pane) -> bool {
     (0..4).for_each(|_| _ = pane_frame(app, ctx, pane, vec![]));
     let click = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Secondary, pressed, modifiers: egui::Modifiers::NONE };
     for y in (6..1600).step_by(14) {
-        for x in [40., 150., 290., 420., 700.] {
+        for x in [40., 95., 150., 220., 290., 420., 700.] {
             let pos = egui::pos2(x, y as f32);
             pane_frame(app, ctx, pane, vec![egui::Event::PointerMoved(pos)]);
             pane_frame(app, ctx, pane, vec![click(pos, true)]);
@@ -735,6 +735,11 @@ fn app_with_rows(pane: Pane) -> (egui::Context, App) {
             form.name = name();
             prj.forms.title_blocks.push(form);
         }
+        Pane::Tool(T::Lighting) => {
+            let id = prj.new_id();
+            let room = prj.layout.enclosures.iter_mut().find(|e| e.is_room()).unwrap();
+            room.task_areas.push(model::lighting::TaskArea { id, ..Default::default() });
+        }
         Pane::Tool(T::PropertyDatabase) => {
             let own = openecraft_core::properties::PropDef { key: "user.menu_test".into(), name: name(), ..Default::default() };
             openecraft_core::properties::merge_library(&mut prj, openecraft_core::properties::Library { properties: vec![own], ..Default::default() });
@@ -749,6 +754,8 @@ fn app_with_rows(pane: Pane) -> (egui::Context, App) {
     app.editor.selection = with_part.or(symbols.first()).map(|s| s.id).into_iter().collect();
     match pane {
         Pane::Properties => app.props_tab = properties_panel::PropTab::Parts,
+        Pane::Navigator(LeftTab::Review) => app.review_ui.all_pages = true,
+        Pane::Tool(T::PropertyDatabase) => app.properties_ui.filter = name(),
         Pane::Tool(T::Find) => {
             let query = openecraft_core::search::Query { text: "a".into(), ..Default::default() };
             (app.find_ui.hits, app.find_ui.searched) = (openecraft_core::search::find(prj, &query), true);
@@ -756,7 +763,7 @@ fn app_with_rows(pane: Pane) -> (egui::Context, App) {
         Pane::Tool(T::Macros) => app.macro_lib.macros = vec![openecraft_core::macros::Macro { name: name(), ..Default::default() }],
         Pane::Tool(T::Compare) => {
             app.compare_ui.runner = Some(openecraft_jobs::Runner::inline());
-            app.compare_ui.set_source(name(), openecraft_core::sample::demo_project());
+            app.compare_ui.set_source(name(), openecraft_core::sample::example("pump_station").unwrap());
         }
         Pane::Tool(T::Electrical) => app.electrical_ui.tab = electrical_ui::Tab::Loads,
         Pane::Tool(T::Integration) => app.integration_ui.tab = integration_ui::Tab::Profiles,
@@ -765,7 +772,7 @@ fn app_with_rows(pane: Pane) -> (egui::Context, App) {
         Pane::Tool(T::BulkReplace) => app.bulk_replace.source = symbols.iter().find(|s| !s.tag.is_empty()).map(|s| s.sym.to_string()),
         Pane::Tool(T::Parts) => app.parts_ui.filter.text = "contactor".into(),
         Pane::Tool(T::PluginCommands) => app.plugin_cmds.query = "statistics".into(),
-        Pane::Tool(T::Lighting) => app.lighting.view.picked = prj.layout.enclosures.iter().find(|e| !e.obstructions.is_empty() || !e.task_areas.is_empty()).map(|e| e.id).map(openecraft_canvas::lighting_ui::Picked::Room),
+        Pane::Tool(T::Lighting) => app.lighting.view.picked = prj.layout.enclosures.iter().find(|e| !e.task_areas.is_empty()).map(|e| e.id).map(openecraft_canvas::lighting_ui::Picked::Room),
         _ => {}
     }
     (ctx, app)

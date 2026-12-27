@@ -679,7 +679,7 @@ impl LightingUi {
         if !self.dragging() && under == Some(true) {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
         }
-        self.menu(&resp).or(action)
+        self.menu(resp).or(action)
     }
 
     /// The menu of a right click, which picks what lies under it.

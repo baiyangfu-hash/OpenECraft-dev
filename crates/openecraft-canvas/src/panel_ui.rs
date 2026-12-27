@@ -2893,19 +2893,7 @@ impl PanelUi {
         ui.separator();
         ui.label(RichText::new(tr("Cabinets in the room")).strong());
         let inside = panel::cabinets_in(&prj.layout, ei);
-        for &c in &inside {
-            let menu = row_menu::begin(ui, ("cabinet", c));
-            let place = panel::room_place(prj, c).unwrap_or_default();
-            let (x, z, angle) = (format!("{:.0}", place.x), format!("{:.0}", place.z), format!("{:.0}", place.angle));
-            let label = tr_fmt!("{}  x {} mm, z {} mm, turned {} °", prj.layout.enclosures[c].name, x, z, angle);
-            if ui.selectable_label(false, label).on_hover_text(tr("Show this cabinet; its place in the room is in its properties")).offered(tr("Show")).clicked() {
-                self.enclosure = c;
-                self.selection.clear();
-                self.fit_pending = true;
-                self.cam = None;
-            }
-            menu.end(ui);
-        }
+        self.room_cabinets(ui, prj, &inside);
         if inside.is_empty() {
             ui.weak(tr("No cabinet stands in this room yet."));
         }
@@ -2975,6 +2963,23 @@ impl PanelUi {
         ui.weak(tr("Devices on a wall sit on a mounting rail; parts marked for wall mounting go directly on the wall (Layout space › Insert › Wall-mounted part)."));
         let findings = self.findings(prj, an, ei);
         checks_section(ui, prj, ei, &findings);
+    }
+
+    /// The cabinets `inside` a room, each to show.
+    fn room_cabinets(&mut self, ui: &mut egui::Ui, prj: &Project, inside: &[usize]) {
+        for &c in inside {
+            let menu = row_menu::begin(ui, ("cabinet", c));
+            let place = panel::room_place(prj, c).unwrap_or_default();
+            let (x, z, angle) = (format!("{:.0}", place.x), format!("{:.0}", place.z), format!("{:.0}", place.angle));
+            let label = tr_fmt!("{}  x {} mm, z {} mm, turned {} °", prj.layout.enclosures[c].name, x, z, angle);
+            if ui.selectable_label(false, label).on_hover_text(tr("Show this cabinet; its place in the room is in its properties")).offered(tr("Show")).clicked() {
+                self.enclosure = c;
+                self.selection.clear();
+                self.fit_pending = true;
+                self.cam = None;
+            }
+            menu.end(ui);
+        }
     }
 
     /// The level of a building a room is on (rows of the room's properties): the new one
