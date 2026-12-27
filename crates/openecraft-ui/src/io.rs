@@ -451,7 +451,7 @@ impl<K> FileIo<K> {
         else {
             return Ok(None);
         };
-        std::fs::write(&path, content).map_err(|e| e.to_string())?;
+        openecraft_base::fsys::save_file(&path, content).map_err(|e| e.to_string())?;
         Ok(Some(path.display().to_string()))
     }
 
@@ -506,7 +506,7 @@ impl<K> FileIo<K> {
     pub fn save_to(&self, path: &str, content: &str) -> Result<(), String> {
         #[cfg(not(target_arch = "wasm32"))]
         {
-            std::fs::write(path, content).map_err(|e| e.to_string())
+            openecraft_base::fsys::save_file(path.as_ref(), content.as_bytes()).map_err(|e| e.to_string())
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -679,7 +679,7 @@ fn open_command(file: &str) -> (&'static str, Vec<String>) {
 /// document with macros. A project may come from somebody else.
 const SHOWN: [&str; 14] = ["pdf", "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "txt", "log", "docx", "xlsx", "pptx"];
 
-/// Whether [`open_copy`] opens a file of this name; any other is only saved.
+/// Whether [`open_as_copy`] opens a file of this name; any other is only saved.
 pub fn opens_copy(name: &str) -> bool {
     has_file_system() && name.rsplit_once('.').is_some_and(|(_, ext)| SHOWN.iter().any(|s| s.eq_ignore_ascii_case(ext)))
 }
@@ -714,7 +714,7 @@ fn write_copy(name: &str, content: &[u8]) -> std::io::Result<std::path::PathBuf>
 }
 
 /// Opens a copy of a file with the program the system has for its type; only one of [`opens_copy`].
-pub fn open_copy(name: &str, content: &[u8]) -> Result<(), String> {
+pub fn open_as_copy(name: &str, content: &[u8]) -> Result<(), String> {
     #[cfg(not(target_arch = "wasm32"))]
     if opens_copy(name) {
         let failed = |e: std::io::Error| openecraft_i18n::io_error(&e);
@@ -743,6 +743,10 @@ fn open_in_tab(html: &str) -> Result<(), wasm_bindgen::JsValue> {
 /// keeps its own, since it resizes a window without a frame only by its frame; the
 /// browser has none.
 pub const OWN_TITLE_BAR: bool = cfg!(any(target_os = "windows", target_os = "linux"));
+
+/// The bytes of drawn pages a page editor keeps beside the page it shows (`openecraft_canvas::editor`):
+/// 64 MB, in the browser, also of phones and tablets, 16 MB.
+pub const KEPT_PAGES_BYTES: usize = if cfg!(target_arch = "wasm32") { 16 << 20 } else { 64 << 20 };
 
 /// Sets the title of the window (the browser tab on the web, where eframe does not).
 pub fn set_title(ctx: &egui::Context, title: &str) {

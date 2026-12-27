@@ -175,6 +175,7 @@ Add user	Lägg till användare
 Add view	Lägg till vy
 Added to both ends of the length for the cut length (insertion depth)	Läggs till i båda ändar av längden för kaplängden (insticksdjup)
 Added to each cable end in the enclosure	Läggs till varje kabelände i kapslingen
+Added to the device with the part	Läggs till i apparaten med artikeln
 Added {} to Vault	{} tillagd i Vault
 Additional power loss	Ytterligare effektförlust
 Address scheme	Adresschema
@@ -948,6 +949,7 @@ Drawn as a connection dot; the routing stays	Ritas som en förbindelsepunkt; dra
 Drawn form	Ritat formulär
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Ritar valda placeringar av en symbol i hela projektet med en annan symbol i ett ångra-steg, utan att markera dem på sidorna
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Ritar den valda symbolens funktion en gång till, t.ex. på en enlinje- eller översiktssida: den nya symbolen visar funktionens data
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Ritar sidorna och 3D-vyerna med OpenGL 3 / WebGL 2, mycket snabbare för stora sidor och rum; av: ritas av processorn
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Ritar de markerade symbolerna, texterna, bilderna och formerna ovanpå de andra av samma slag
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Ritar de markerade symbolerna, texterna, bilderna och formerna under de andra av samma slag
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Ritar plintraden med dess plintar och byglar, kablarna med deras ledare, eller kopparskenorna för verkstaden, i stället för en tabell; formulärets kolumner används inte
@@ -1241,6 +1243,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafisk linje
 Graphic rectangle	Grafisk rektangel
 Graphical form	Grafiskt formulär
+Graphics card	Grafikkort
 Greatest distance of the conductor holders on the roof and on the walls	Största avstånd mellan ledarhållarna på taket och på väggarna
 Greatest distance of the posts along a table	Största avstånd mellan stolparna längs ett bord
 Greatest distance of the roof hooks along a rail	Största avstånd mellan takkrokarna längs en skena
@@ -2498,6 +2501,7 @@ Representation {} added to macro {}	Representation {} tillagd i makro {}
 Representation {} of macro {} replaced	Representation {} av makro {} ersatt
 Requester	Beställare
 Required in the surroundings	Krävs i omgivningen
+Required: it comes with the part	Krävs: följer med artikeln
 Reservation	Reservation
 Reservations	Reservationer
 Reserve per cable end	Tillägg per kabelände
@@ -3516,6 +3520,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Om kolumnerna börjar om på varje sida eller fortsätter över projektets sidor eller sidorna i samma struktur
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Medan ett verktyg väntar på en punkt: skriv den i mm som x y från baspunkten, @dx dy eller @längd<vinkel från senaste punkten, eller !x y på sidan; fungerar som ett klick
 Who created the project on the project server and when; not the drawing author below	Vem som skapade projektet på projektservern och när; inte ritningens författare nedan
+Whole accessory list: {}	Hela tillbehörslistan: {}
 Whole building	Hela byggnaden
 Whole line-up	Hela raden
 Whole words	Hela ord

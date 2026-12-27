@@ -256,7 +256,7 @@ impl App {
         self.jobs.push(Job::start(tr_fmt!("Opening {}…", name), ctx, move || {
             let bytes = file.bytes();
             if io::opens_copy(&name) {
-                let result = bytes.and_then(|bytes| io::open_copy(&name, &bytes));
+                let result = bytes.and_then(|bytes| io::open_as_copy(&name, &bytes));
                 return Done::Opened { name, result };
             }
             Done::Export { name, title: file.kind().title().into(), extension: file.extension(), out: bytes.map(|bytes| (bytes, Vec::new())), left_out: Vec::new() }
