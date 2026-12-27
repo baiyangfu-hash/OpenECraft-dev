@@ -69,6 +69,7 @@ personne ne les a comparées aux normes.
   parallèles, deuxième chemin ou autre alimentation. Le neutre et les autres conducteurs de
   retour ne sont pas contrôlés, ni les fils à la sortie d'une alimentation sans dispositif de
   protection.
+- Une bobine ne compte pas comme charge ; le courant de son article est celui des contacts.
 - Sans nombre de conducteurs indiqué, les conducteurs du câble comptent.
 - Des moteurs peuvent être verrouillés entre eux, ce que le schéma ne dit pas. La propriété
   *Les moteurs en aval fonctionnent ensemble* du dispositif de protection l'indique ; qu'ils

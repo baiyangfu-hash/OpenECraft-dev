@@ -68,6 +68,7 @@ verglichen.
   Leitungen, ein zweiter Weg oder eine weitere Einspeisung. Neutral- und andere Rückleiter
   werden nicht geprüft, ebenso die Leitungen am Ausgang eines Netzteils ohne
   Schutzeinrichtung.
+- Eine Spule zählt nicht als Last; der Strom ihres Artikels ist der der Kontakte.
 - Ohne Angabe der Leiterzahl zählen die Adern eines Kabels.
 - Motoren können gegeneinander verriegelt sein, was der Schaltplan nicht sagt. Die
   Eigenschaft *Die Motoren dahinter laufen zusammen* der Schutzeinrichtung gibt es an,

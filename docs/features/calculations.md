@@ -62,6 +62,7 @@ standards; no person has checked them against the standards.
 - What the schematic leaves open is *not verified*, never taken as no load: rings, parallel
   wires, a second way or another feed. Neutral and other return conductors are not checked,
   nor are the wires on the output of a power supply without a protective device.
+- A coil counts as no load; the current of its part is that of the contacts.
 - Without a stated number of conductors the cores of a cable count.
 - Motors may be interlocked, which the schematic does not tell. The property *The motors
   behind it run together* of the protective device states it, and that they do, also the one of
