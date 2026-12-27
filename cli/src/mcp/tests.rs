@@ -1333,6 +1333,16 @@ fn the_steps_of_a_batch_in_a_file_are_looked_at_like_those_of_the_call() {
     assert_eq!((&r["isError"], text(&r)["steps"].as_u64()), (&json!(false), Some(1)), "{r}");
     assert_eq!(call_tool(&mut s, "batch", json!({ "script": good, "steps": [{ "command": "list_pages" }] }))["isError"], true);
     assert_eq!(call_tool(&mut s, "batch", json!({}))["isError"], true);
+    // With a root folder, a script outside it and a file a step names outside it are refused.
+    let root = dir.join("root");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("steps.json"), json!([{ "command": "batch_project_properties", "args": { "files": "../plan.oec" } }]).to_string()).unwrap();
+    s.mcp_root = Some(root);
+    for script in ["../good.json", "steps.json"] {
+        let r = call_tool(&mut s, "batch", json!({ "script": script }));
+        assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{script}: {r}");
+    }
+    s.mcp_root = None;
     s.mcp_tools = vec!["batch".into(), "add_page".into()];
     s.mcp_tools_restricted = true;
     assert_eq!(call_tool(&mut s, "batch", json!({ "script": bad }))["structuredContent"]["code"], "refused");
