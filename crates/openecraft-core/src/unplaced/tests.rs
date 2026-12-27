@@ -120,7 +120,7 @@ fn the_time_for_the_channels_grows_with_the_number_of_cards_only() {
 }
 
 fn create(prj: &mut Project, tag: &str, count: u32, part: &str) -> Result<Vec<String>, String> {
-    let new = NewDevices { tag: tag.into(), count, description: "Pump".into(), part: part.into() };
+    let new = NewDevices { first: tag.into(), count, description: "Pump".into(), part: part.into() };
     create_devices(prj, &PartsDb::new(crate::parts::default_catalog()), &new, true)
 }
 

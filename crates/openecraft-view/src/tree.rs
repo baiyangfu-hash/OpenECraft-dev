@@ -408,15 +408,7 @@ pub fn rows_with(prj: &Project, idx: &Index, an: Option<&Analysis>, checks: &Has
         ReportRoot::Unplaced => unplaced_rows(prj, db).into_iter().map(|u| (u.object(&mut keys), item(Item::Unplaced(u)))).collect(),
         ReportRoot::Cable => prj.cables.iter().map(|c| (Object::Cable(c.tag.clone()), None)).collect(),
         ReportRoot::Page => prj.pages.iter().map(|p| (Object::Page(p.id), None)).collect(),
-        _ => {
-            let mut tags = idx.sorted_tags();
-            let unplaced = unplaced::devices(prj, idx);
-            if !unplaced.is_empty() {
-                tags.extend(unplaced);
-                tags.sort_by(|a, b| tag_order(a, b));
-            }
-            tags.into_iter().map(|t| (Object::Device(t.clone()), None)).collect()
-        }
+        _ => unplaced::all_devices(prj, idx).into_iter().map(|t| (Object::Device(t.clone()), None)).collect(),
     };
     let mut error = None;
     let mut own_reads = def.root == ReportRoot::Device;

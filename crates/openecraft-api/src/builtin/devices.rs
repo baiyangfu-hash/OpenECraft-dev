@@ -554,7 +554,7 @@ fn create_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         let tag = if tag.is_empty() { unplaced::next_tag(prj, Some(&db), &structure, &part) } else { tag };
         let required = !openecraft_core::settings::get_bool(prj, openecraft_core::settings::SKIP_REQUIRED_ACCESSORIES);
-        let new = unplaced::NewDevices { tag, count, description: text("description"), part };
+        let new = unplaced::NewDevices { first: tag, count, description: text("description"), part };
         Ok(json!({ "created": unplaced::create_devices(prj, &db, &new, required)? }))
     })
 }
