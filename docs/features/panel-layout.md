@@ -68,6 +68,15 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   placed with the next click. Commands: `place_devices_in_row`; `place_mounting_profile`
   places a rail, duct or busbar system of a length, `rename_enclosure` gives an enclosure
   another name with its layout pages.
+- **Handle and mounting point.** An item dragged alone or placed is held by one of its
+  points, the *handle* (red): the edges and the middle of the rail clip of a device, the
+  corners, edge middles and middle of its back, or the drill holes of its part. `A` takes the next
+  one (*Settings › Keys and gestures*). The mounting points in reach (blue) are marked: the ends and
+  the middle of a rail, the points of a face, a mounting plate or the front of an item, drill holes.
+  Dropped on one, the item is mounted there; what is mounted on it moves along. This works in the
+  front view and in the 3D view, where the selected item is dragged on its face and a device to place
+  goes on the face clicked. The properties show *Handle* and *Mounting point* and change them;
+  choosing a point moves the item there.
 - Cut, copy and paste in the front view: right click an item for *Cut*, *Copy*,
   *Paste*, *Properties* and *Remove* (devices go back to the devices to place), or
   `Ctrl+X` / `Ctrl+C` / `Ctrl+V`. Rails, ducts, busbars, cutouts and accessories are

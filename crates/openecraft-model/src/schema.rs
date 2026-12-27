@@ -3,9 +3,12 @@
 //! within an object kind). A facade over `properties`, which keeps the text API and
 //! the values; `docs/roadmap/plans/2-6-schema-registry.md`.
 
+use crate::model::forms::FormItem;
 use crate::model::properties::{ObjectClass, PropDef, PropId, Values};
+use crate::model::symlib::SymbolList;
 use crate::model::Project;
 use crate::properties::{self, check_user_key, split_key};
+use crate::symbols::{BlockRow, Prim};
 use openecraft_i18n::tr_fmt;
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -98,7 +101,9 @@ pub fn applies(d: &PropDef, kind: ObjectClass) -> bool {
 
 /// Gives a user defined property a new key. Its id stays and so do its values and
 /// the property texts placed on pages; the formats of block properties and report
-/// and view definitions that read it name it anew. Returns the number of values moved.
+/// and view definitions that read it name it anew, as do the free texts of the pages, the conditions of the
+/// project's rules and the property arrangements, title blocks, plot frames, report forms, page templates, symbols
+/// and comparison schemes of the project and of all its standards. Returns the number of values moved.
 pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, String> {
     let Some(old) = Schema::of(prj).by_id(id).filter(|d| !d.builtin).map(|d| d.key.clone()) else {
         return Err(tr_fmt!("No user defined property {}", id.0));
@@ -130,6 +135,11 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
         prj.property_db.properties[i].format = f;
     }
     let reports = report_formats(prj, id);
+    // A placeholder may say the short name (`forms::placeholder`): that stops with the rename.
+    let short = short_name(&old).to_string();
+    let by_short = |class| Schema::of(prj).by_short_name(class, &short).ok().flatten();
+    let own_short = !prj.info.properties.contains_key(&short) && properties::valid_key(prj, &short).is_none();
+    let own_short = own_short && by_short(ObjectClass::Project).or_else(|| by_short(ObjectClass::Page)).is_some_and(|d| d.id == id);
     if let Some(d) = prj.property_db.properties.iter_mut().find(|d| d.id == id) {
         d.key = new_key.into();
     }
@@ -152,15 +162,17 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
         }
     };
     let moved = |k: &str| -> Option<String> { (split_key(k).0 == old).then(|| format!("{new_key}{}", &k[old.len()..])) };
-    let mut n = 0;
-    let mut values = |v: &mut Values| {
-        for k in v.keys().filter(|k| moved(k).is_some()).cloned().collect::<Vec<_>>() {
-            if let (Some(val), Some(to)) = (v.remove(&k), moved(&k)) {
+    let rekeyed = |v: &mut Values| -> usize {
+        let keys: Vec<String> = v.keys().filter(|k| moved(k).is_some()).cloned().collect();
+        for k in &keys {
+            if let (Some(val), Some(to)) = (v.remove(k), moved(k)) {
                 v.insert(to, val);
-                n += 1;
             }
         }
+        keys.len()
     };
+    let mut n = 0;
+    let mut values = |v: &mut Values| n += rekeyed(v);
     values(&mut prj.info.properties);
     prj.whole_pages_mut().for_each(|pg| pg.values.edit(&mut values));
     prj.each_symbol_mut(&mut |s| s.values.edit(&mut values));
@@ -175,7 +187,94 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
         }
     };
     prj.each_symbol_mut(&mut |s| s.props.iter_mut().for_each(rekey));
-    prj.property_db.schemes.iter_mut().flat_map(|s| s.entries.iter_mut()).for_each(rekey);
+    let named = |key: &str| moved(key).or_else(|| (own_short && key == short).then(|| new_key.to_string()));
+    let refilled = |text: &mut String| {
+        if let Some(t) = with_placeholders(text, &named) {
+            *text = t;
+        }
+    };
+    // The free texts of the pages, also those an option switches off. Other pages are not copied where they are shared.
+    let reads = |pg: &crate::model::Page| pg.texts.iter().any(|x| with_placeholders(&x.text, &named).is_some());
+    prj.whole_pages_mut_if(&reads).flat_map(|pg| pg.texts.iter_mut()).for_each(|x| refilled(&mut x.text));
+    prj.each_switched_off_mut(&mut |item| {
+        if let crate::options::Item::Text(x) = item {
+            refilled(&mut x.text);
+        }
+    });
+    // The conditions of the project's rules name a property of the project as `prop:key`, by its full key alone.
+    rename_in_conditions(prj, &moved);
+    // The items of the project and of every standard, also of one no list names.
+    let libraries = &mut prj.standards.libraries;
+    let schemes = prj.property_db.schemes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.property_scheme.iter_mut()));
+    schemes.flat_map(|s| s.entries.iter_mut()).for_each(rekey);
+    let title_blocks = prj.forms.title_blocks.iter_mut().chain(libraries.values_mut().flat_map(|l| l.title_block.iter_mut()));
+    let drawn = |item: &mut FormItem| {
+        if let FormItem::Text { text, .. } | FormItem::Qr { text, .. } = item {
+            refilled(text);
+        }
+    };
+    title_blocks.flat_map(|b| b.items.iter_mut()).for_each(drawn);
+    let forms = prj.forms.reports.values_mut().chain(prj.forms.schemes.iter_mut().map(|s| &mut s.form));
+    let held = libraries.values_mut().flat_map(|l| l.report_form.values_mut().chain(l.report_scheme.iter_mut().map(|s| &mut s.form)));
+    for layout in forms.chain(held).filter_map(|f| f.layout.as_mut()) {
+        layout.header.iter_mut().chain(&mut layout.row).for_each(drawn);
+    }
+    let frames = prj.forms.frames.iter_mut().chain(libraries.values_mut().flat_map(|l| l.plot_frame.iter_mut()));
+    for prim in frames.flat_map(|f| f.artwork.iter_mut()) {
+        match prim {
+            Prim::Text { text, .. } => refilled(text),
+            _ => rename_in_block(prim, &moved),
+        }
+    }
+    // A list whose symbols do not name the property stays shared with the snapshots.
+    let symbols = |list: &mut SymbolList| {
+        let mut next = list.clone();
+        for u in next.iter_mut() {
+            rekeyed(&mut u.default_values);
+            u.prims.iter_mut().for_each(|p| rename_in_block(p, &moved));
+        }
+        if next != *list {
+            *list = next;
+        }
+    };
+    symbols(&mut prj.symbols);
+    libraries.values_mut().for_each(|l| symbols(&mut l.symbol));
+    for t in prj.page_templates.iter_mut().chain(libraries.values_mut().flat_map(|l| l.page_template.iter_mut())) {
+        rekeyed(&mut t.values);
+        let content = &mut t.content;
+        for s in &mut content.symbols {
+            s.values.edit(rekeyed);
+            s.props.iter_mut().for_each(rekey);
+        }
+        content.devices.values_mut().for_each(|d| _ = rekeyed(&mut d.values));
+        content.cables.iter_mut().for_each(|c| _ = rekeyed(&mut c.values));
+        content.regions.iter_mut().for_each(|r| _ = rekeyed(&mut r.values));
+        content.texts.iter_mut().for_each(|x| refilled(&mut x.text));
+        symbols(&mut content.symbol_defs);
+    }
+    let comparisons = prj.comparison_schemes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.comparison_scheme.iter_mut()));
+    for p in comparisons.flat_map(|s| s.kinds.iter_mut()).flat_map(|r| r.properties.iter_mut()) {
+        if let Some(k) = moved(p) {
+            *p = k;
+        }
+    }
+    set_formats(prj, renamed, texts);
+    Ok(n)
+}
+
+/// Gives the conditions of the project's rules that name a property as `prop:key` the name `moved` has for it.
+fn rename_in_conditions(prj: &mut Project, moved: &dyn Fn(&str) -> Option<String>) {
+    for check in prj.electrical.rule_sets.iter_mut().flat_map(|set| set.checks.iter_mut()) {
+        for condition in check.when.iter_mut().chain(std::iter::once(&mut check.require)) {
+            if let Some(k) = condition.field.strip_prefix("prop:").and_then(moved) {
+                condition.field = format!("prop:{k}");
+            }
+        }
+    }
+}
+
+/// Writes the formats a rename changed: those of the block properties by their index, and the `texts` of [`report_texts`].
+fn set_formats(prj: &mut Project, renamed: Vec<(usize, crate::model::properties::FormatDef)>, texts: Vec<(Defined, usize, String)>) {
     for (i, f) in renamed {
         prj.property_db.properties[i].format = f;
     }
@@ -184,32 +283,89 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
             Defined::Report(0, r) => prj.forms.report_defs[r].formats_mut().nth(i),
             Defined::Report(shelf, r) => prj.standards.libraries.values_mut().nth(shelf - 1).and_then(|l| l.report_definition[r].formats_mut().nth(i)),
             Defined::View(v) => prj.forms.view_defs[v].formats_mut().nth(i),
+            Defined::Scheme(shelf, s, rule) => {
+                let schemes = match shelf {
+                    0 => Some(&mut prj.comparison_schemes),
+                    _ => prj.standards.libraries.values_mut().nth(shelf - 1).map(|l| &mut l.comparison_scheme),
+                };
+                schemes.map(|all| &mut all[s].kinds[rule].keys[i].format)
+            }
         };
         if let Some(f) = format {
             *f = text;
         }
     }
-    Ok(n)
 }
 
-/// A report definition of the project or of one of its standards, or a view definition of the project, by its index.
+/// Gives the rows of a property block that name a property the name `moved` has for it, also in a graphic drawn on a
+/// condition.
+fn rename_in_block(prim: &mut Prim, moved: &dyn Fn(&str) -> Option<String>) {
+    match prim {
+        Prim::PropertyBlock(block) => {
+            for row in &mut block.rows {
+                if let BlockRow::Property(key) = row {
+                    if let Some(k) = moved(key) {
+                        *key = k;
+                    }
+                }
+            }
+        }
+        Prim::When { draw, .. } => rename_in_block(draw, moved),
+        _ => {}
+    }
+}
+
+/// `text` with the property of every placeholder `{prop:key}` that `named` gives another name; none when nothing
+/// changes. `{{` and `}}` stand for a brace, as where the placeholders are filled.
+fn with_placeholders(text: &str, named: &dyn Fn(&str) -> Option<String>) -> Option<String> {
+    let mut out = String::new();
+    let mut changed = false;
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        let end = (c == '{' && !rest.starts_with("{{")).then(|| rest.find('}')).flatten();
+        let to = end.and_then(|end| named(rest[1..end].trim().strip_prefix("prop:")?));
+        let taken = match (end, to) {
+            (Some(end), Some(to)) => {
+                out.push_str(&format!("{{prop:{to}}}"));
+                changed = true;
+                rest = &rest[end + 1..];
+                continue;
+            }
+            (Some(end), None) => end + 1,
+            _ if rest.starts_with("{{") || rest.starts_with("}}") => 2,
+            _ => c.len_utf8(),
+        };
+        out.push_str(&rest[..taken]);
+        rest = &rest[taken..];
+    }
+    changed.then_some(out)
+}
+
+/// A report definition of the project or of one of its standards, a view definition of the project, or a rule of a
+/// comparison scheme of the project or of one of its standards, by its index.
 #[derive(Clone, Copy)]
 enum Defined {
     /// Of which of [`Project::shelves`] (0: General), and which of its definitions.
     Report(usize, usize),
     View(usize),
+    /// Of which shelf, which of its comparison schemes and which rule of it.
+    Scheme(usize, usize, usize),
 }
 
 impl Defined {
-    fn root(self, prj: &Project) -> &crate::model::forms::ReportRoot {
+    /// The classes its formats read.
+    fn classes(self, prj: &Project) -> Vec<ObjectClass> {
+        use crate::block_format::{classes_of, root_classes};
+        let shelf = |n: usize| prj.shelves().nth(n).expect("a shelf of the project");
         match self {
-            Defined::Report(shelf, r) => &prj.shelves().nth(shelf).expect("a shelf of the project").report_definition[r].root,
-            Defined::View(v) => &prj.forms.view_defs[v].root,
+            Defined::Report(n, r) => root_classes(&shelf(n).report_definition[r].root),
+            Defined::View(v) => root_classes(&prj.forms.view_defs[v].root),
+            Defined::Scheme(n, s, rule) => classes_of(&PropDef { class: shelf(n).comparison_scheme[s].kinds[rule].kind.class(), ..Default::default() }),
         }
     }
 }
 
-/// The formats of the report definitions, those of the standards too, and the view definitions that read the property `id`: the definition, the index
+/// The formats of the report definitions and the comparison schemes, those of the standards too, and of the view definitions that read the property `id`: the definition, the index
 /// of the format in it, the place its text begins in the format bound ([`ReportDef::at_object`]), and a property
 /// of the name of the definition that has this format.
 ///
@@ -218,9 +374,14 @@ fn report_formats(prj: &Project, id: PropId) -> Vec<(Defined, usize, usize, Prop
     let defs = prj.shelves().enumerate().flat_map(|(shelf, s)| s.report_definition.iter().enumerate().map(move |(r, def)| (Defined::Report(shelf, r), def)));
     let reports = defs.map(|(at, def)| (at, &def.name, def.formats().enumerate().map(|(i, text)| def.at_object(i, text)).collect::<Vec<_>>()));
     let views = prj.forms.view_defs.iter().enumerate().map(|(v, def)| (Defined::View(v), &def.name, def.formats().map(|text| (text.clone(), 0)).collect()));
+    let schemes = prj.shelves().enumerate().flat_map(|(shelf, s)| s.comparison_scheme.iter().enumerate().map(move |(i, scheme)| (shelf, i, scheme)));
+    let keys = schemes.flat_map(|(shelf, i, scheme)| {
+        let rules = scheme.kinds.iter().enumerate();
+        rules.map(move |(r, rule)| (Defined::Scheme(shelf, i, r), &scheme.name, rule.keys.iter().map(|k| (k.format.clone(), 0)).collect::<Vec<_>>()))
+    });
     let mut out = Vec::new();
-    for (r, name, formats) in reports.chain(views) {
-        let classes = crate::block_format::root_classes(r.root(prj));
+    for (r, name, formats) in reports.chain(views).chain(keys) {
+        let classes = r.classes(prj);
         for (i, (text, start)) in formats.into_iter().enumerate() {
             let d = PropDef { key: name.clone(), ..Default::default() };
             // A text that does not parse reads nothing.
@@ -245,7 +406,7 @@ fn report_texts(prj: &Project, formats: &[(Defined, usize, usize, PropDef)], id:
         after.text[start..after.text.len() - crate::model::forms::ReportDef::AFTER.len()].to_string()
     };
     let renamed = |r: Defined, d: &PropDef| {
-        let classes = crate::block_format::root_classes(r.root(prj));
+        let classes = r.classes(prj);
         crate::block_format::renamed_in(prj, &classes, d, id, old, new_key)
     };
     formats.iter().map(|(r, i, start, d)| renamed(*r, d).map(|f| (*r, *i, own_text(*start, d, f)))).collect()
