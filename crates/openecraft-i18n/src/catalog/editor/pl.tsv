@@ -624,7 +624,6 @@ Connect an AI service…	Połącz usługę AI…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Połącz wybraną usługę AI: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, model na tym komputerze (Ollama, LM Studio) lub dowolną usługę z interfejsem OpenAI.
 Connected to:	Połączono z:
 Connection classes	Klasy połączeń
-Connection definition point	Punkt definicji połączenia
 Connection definition point: defines number, colour, cross-section and cable core of a connection	Punkt definicji połączenia: określa numer, kolor, przekrój i żyłę kabla połączenia
 Connection point designations	Oznaczenia punktów połączeń
 Connection points 1 and 2 are connected inside	Punkty połączeń 1 i 2 są połączone wewnętrznie
@@ -1389,7 +1388,6 @@ In the middle of the first wire	Na środku pierwszego przewodu
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Na środku przedniej lub prawej połaci, na dachu płaskim nachylony do przodu; przesuń go na miejsce
 In the project	W projekcie
 In the structure of the current page	W strukturze bieżącej strony
-Include manually set numbers	Uwzględnij numery ustawione ręcznie
 Incoming point	Punkt wchodzący
 Increment	Przyrost
 Index	Indeks
@@ -1942,7 +1940,6 @@ Number prefix	Prefiks numeru
 Number wires	Numeruj przewody
 Number within the section if the target is in the same section	Numer w sekcji, jeśli cel jest w tej samej sekcji
 Numbering	Numeracja
-Numbers removed from {} wires	Usunięto numery z przewodów: {}
 Numeric	Liczbowy
 Observer	Obserwator
 Of the outer diameter, as laid fixed	Średnicy zewnętrznej, ułożone na stałe
@@ -2986,7 +2983,6 @@ Symbols using it keep their placed properties	Symbole, które go używają, zach
 Symbols, macros, devices and unplaced functions: search, favorites, recently used	Symbole, makra, urządzenia i nieumieszczone funkcje: wyszukiwanie, ulubione, ostatnio używane
 Synchronize	Synchronizuj
 Synchronize function texts	Synchronizuj teksty funkcji
-Synchronize project parts from database	Synchronizuj artykuły projektu z bazą danych
 T-connections	Połączenia T
 Tab	Tabulator
 Table import failed: {}	Import tabeli nie powiódł się: {}
@@ -3405,7 +3401,6 @@ Update report blocks	Aktualizuj bloki raportów
 Update {} changed macros	Aktualizuj zmienione makra ({})
 Updates	Aktualizacje
 Updates are looked for at every start of this installation ({})	Aktualizacje są sprawdzane przy każdym starcie tej instalacji ({})
-Updates the project parts with the current database data	Aktualizuje artykuły projektu bieżącymi danymi z bazy danych
 Updating the 3D routing	Aktualizacja prowadzenia 3D
 Upgrade	Konwertuj
 Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.	Przekonwertować {} z formatu pliku {} do {}? Zapisanie nadpisze oryginał: kopia zapasowa nie zostanie zachowana.

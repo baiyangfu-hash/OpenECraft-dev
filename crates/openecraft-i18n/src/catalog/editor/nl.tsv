@@ -624,7 +624,6 @@ Connect an AI service…	AI-dienst verbinden…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Verbind de AI-dienst van uw keuze: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, een model op deze computer (Ollama, LM Studio) of elke dienst met de OpenAI-interface.
 Connected to:	Verbonden met:
 Connection classes	Verbindingsklassen
-Connection definition point	Verbindingsdefinitiepunt
 Connection definition point: defines number, colour, cross-section and cable core of a connection	Verbindingsdefinitiepunt: bepaalt nummer, kleur, doorsnede en kabelader van een verbinding
 Connection point designations	Aansluitbenamingen
 Connection points 1 and 2 are connected inside	Aansluitpunten 1 en 2 zijn intern verbonden
@@ -1388,7 +1387,6 @@ In the middle of the first wire	In het midden van de eerste draad
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	In het midden van het voorste of rechter dakvlak, op een plat dak naar voren gekanteld; verplaats het naar zijn plek
 In the project	In het project
 In the structure of the current page	In de structuur van de huidige pagina
-Include manually set numbers	Handmatig ingestelde nummers meenemen
 Incoming point	Inkomend punt
 Increment	Stapgrootte
 Index	Index
@@ -1941,7 +1939,6 @@ Number prefix	Nummervoorvoegsel
 Number wires	Draden nummeren
 Number within the section if the target is in the same section	Nummer binnen de sectie als het doel in dezelfde sectie ligt
 Numbering	Nummering
-Numbers removed from {} wires	Nummers van {} draden verwijderd
 Numeric	Numeriek
 Observer	Waarnemer
 Of the outer diameter, as laid fixed	Van de buitendiameter, vast gelegd
@@ -2985,7 +2982,6 @@ Symbols using it keep their placed properties	Symbolen die het gebruiken, behoud
 Symbols, macros, devices and unplaced functions: search, favorites, recently used	Symbolen, macro's, apparaten en niet geplaatste functies: zoeken, favorieten, recent gebruikt
 Synchronize	Synchroniseren
 Synchronize function texts	Functieteksten synchroniseren
-Synchronize project parts from database	Projectartikelen synchroniseren vanuit de database
 T-connections	T-verbindingen
 Tab	Tab
 Table import failed: {}	Tabel importeren mislukt: {}
@@ -3403,7 +3399,6 @@ Update report blocks	Rapportblokken bijwerken
 Update {} changed macros	{} gewijzigde macro's bijwerken
 Updates	Updates
 Updates are looked for at every start of this installation ({})	Updates worden bij elke start van deze installatie gezocht ({})
-Updates the project parts with the current database data	Werkt de projectartikelen bij met de actuele gegevens uit de database
 Updating the 3D routing	3D-routering wordt bijgewerkt
 Upgrade	Converteren
 Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.	{} converteren van bestandsformaat {} naar {}? Opslaan overschrijft het origineel: er wordt geen back-up bewaard.
