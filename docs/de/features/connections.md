@@ -157,6 +157,13 @@ die einen verlangt. Passende Verbindungen bleiben; *Alle Adern neu zuordnen* nim
 Reihenfolge der Zeichnung. Wozu keine Ader passt, bleibt, wo es ist, und wird genannt. Reserveadern
 bleiben frei.
 
+**Verbindungen einsammeln** im selben Menü findet die Drähte neben einem Kabel: Verbindungen, die auf keinem
+Kabel, in keinem Kabelbaum und keine Brücke sind und zwischen denselben zwei Geräten verlaufen wie eine
+gezeichnete Verbindung des Kabels. Jede erhält nach den Regeln oben eine passende freie Ader; die Verbindungen
+des Kabels bleiben auf ihren Adern. Eine Verbindung, zu der keine freie Ader passt, bleibt ein Einzeldraht und
+wird genannt. Es ist ein Schritt für Rückgängig, und *Keine Verbindung* an der Ader nimmt eine einzelne wieder
+heraus.
+
 **Freie Adern an Reserveklemmen anschließen** im selben Menü ist für ein Kabel zwischen zwei
 Klemmenleisten, von dem nicht jede Ader gezeichnet ist. Jede freie Ader erhält am Ende beider Leisten eine
 neue Reserveklemme, ab der höchsten Nummer weitergezählt, und wird dazwischen angeschlossen; eine
