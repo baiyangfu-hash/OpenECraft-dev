@@ -825,6 +825,28 @@ fn a_potential_is_found_at_its_places_on_every_page() {
     assert!(of("N").symbols.is_empty() && of("N").wires.is_empty(), "defined, but not drawn");
 }
 
+/// F06.12: the tree has every signal under its potential and the nets each name reaches, also through a fuse.
+#[test]
+fn the_nets_are_listed_under_their_signal_and_potential() {
+    use openecraft_core::potentials::tree;
+    let mut prj = Project::new_default();
+    let (supply, fused) = branch(&mut prj, "fuse");
+    let free = wire(&mut prj, 300.0, 100.0, 300.0, 140.0);
+    let found = |prj: &Project| {
+        let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+        let wires = |nets: &[usize]| nets.iter().flat_map(|i| &open.nets[*i].wires).map(|w| w.1).collect::<Vec<_>>();
+        let all = tree(prj, &nl, &open);
+        assert!(all.iter().flat_map(|p| &p.signals).all(|s| !wires(&s.nets).contains(&free)), "a wire without a potential is under none");
+        let l1 = all.iter().find(|p| p.name == "L1").unwrap();
+        assert!(all.iter().all(|p| p.name != "1L1") || prj.potential("1L1").is_none_or(|d| d.signal_of.is_empty()));
+        l1.signals.iter().map(|s| (s.at.name.clone(), wires(&s.nets))).collect::<Vec<_>>()
+    };
+    assert_eq!(found(&prj), [("L1".to_string(), vec![supply, fused])]);
+    sym(&mut prj, "pot_l1", 100.0, 136.0, "", "1L1");
+    prj.potentials.push(PotentialDef { name: "1L1".into(), signal_of: "L1".into(), ..Default::default() });
+    assert_eq!(found(&prj), [("L1".to_string(), vec![supply]), ("1L1".to_string(), vec![fused])]);
+}
+
 /// F06.12: a signal takes what it does not set from its potential, names it as the source, and tracking the
 /// potential runs through it, tracking a signal does not leave it.
 #[test]
