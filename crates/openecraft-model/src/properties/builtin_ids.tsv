@@ -540,5 +540,5 @@
 540	device.motors_together
 541	project.motors_together
 542	function.interruption_star
-542	device.report_scheme
-543	cable.report_scheme
+543	device.report_scheme
+544	cable.report_scheme
