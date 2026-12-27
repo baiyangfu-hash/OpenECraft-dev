@@ -122,8 +122,9 @@ fn only_a_saved_wire_list_counts_as_exported() {
     let ctx = egui::Context::default();
     // The click hands the list over; nothing is recorded before it is saved.
     let out = no_step(&mut session, |s| click(&ctx, "Save new wires…", |ui| machining_pane(s, &plugins, &mut st, 0, ui)));
+    assert_eq!((out.error, out.record_wires), (None, true), "{:?}, analysed: {}", st.wires, session.analysis_current());
     let (name, ext, content) = out.save.expect("a list");
-    assert_eq!((name.as_str(), ext, out.record_wires, out.error), ("harness_processing.csv", "csv", true, None));
+    assert_eq!((name.as_str(), ext), ("harness_processing.csv", "csv"));
     let wires = String::from_utf8(content).unwrap().lines().count() - 1;
     let note = one_step(&mut session, "mark_wires_exported", |s| record_wires(s, &plugins).unwrap());
     assert_eq!(note, format!("{wires} wires recorded as exported"));

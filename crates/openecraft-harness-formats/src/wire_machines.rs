@@ -21,7 +21,8 @@
 //! them.
 
 use crate::analysis::Analysis;
-use crate::harness_export::{rows_of, Source, Wires};
+use crate::harness_export::Source;
+use crate::wire_record::{self, Wires};
 use crate::model::Project;
 use crate::xml::esc;
 use openecraft_core::charset::{Changed, Charset};
@@ -177,19 +178,19 @@ pub fn rittal(prj: &Project, an: &Analysis, tag: Option<&str>) -> Result<String,
 
 /// [`komax`] with the names and markings in `charset` (an export profile), and those that changed.
 pub fn komax_in(prj: &Project, an: &Analysis, wires: Wires, charset: Option<&Charset>) -> Result<(String, Vec<Changed>), String> {
-    let (rows, changed) = named(rows_of(prj, an, wires)?, charset);
+    let (rows, changed) = named(wire_record::rows(prj, an, wires)?, charset);
     Ok((komax_rows(&rows), changed))
 }
 
 /// [`schleuniger`] with the names and markings in `charset`, and those that changed.
 pub fn schleuniger_in(prj: &Project, an: &Analysis, wires: Wires, charset: Option<&Charset>) -> Result<(String, Vec<Changed>), String> {
-    let (rows, changed) = named(rows_of(prj, an, wires)?, charset);
+    let (rows, changed) = named(wire_record::rows(prj, an, wires)?, charset);
     Ok((schleuniger_rows(&rows), changed))
 }
 
 /// [`rittal`] with the names and markings in `charset`, and those that changed.
 pub fn rittal_in(prj: &Project, an: &Analysis, wires: Wires, charset: Option<&Charset>) -> Result<(String, Vec<Changed>), String> {
-    let (rows, changed) = named(rows_of(prj, an, wires)?, charset);
+    let (rows, changed) = named(wire_record::rows(prj, an, wires)?, charset);
     Ok((rittal_rows(&rows), changed))
 }
 

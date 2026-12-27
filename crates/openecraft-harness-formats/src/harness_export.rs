@@ -175,9 +175,14 @@ pub fn processing_list(prj: &Project, an: &Analysis, tag: Option<&str>) -> Resul
 }
 
 /// [`processing_list`] of the wires of `source`.
-pub fn processing_list_of<'a>(prj: &Project, an: &Analysis, source: impl Into<Wires<'a>>) -> Result<String, String> {
+pub fn processing_list_of(prj: &Project, an: &Analysis, source: Source) -> Result<String, String> {
+    Ok(processing_text(&rows_of(prj, an, source)?))
+}
+
+/// The rows of [`rows_of`] as the processing list.
+pub fn processing_text(rows: &[Vec<String>]) -> String {
     let mut out = PROCESSING_COLUMNS.join(";") + "\n";
-    for (i, row) in rows_of(prj, an, source)?.iter().enumerate() {
+    for (i, row) in rows.iter().enumerate() {
         out.push_str(&(i + 1).to_string());
         // Without the ID, the last field.
         for f in &row[..row.len() - 1] {
@@ -186,7 +191,7 @@ pub fn processing_list_of<'a>(prj: &Project, an: &Analysis, source: impl Into<Wi
         }
         out.push('\n');
     }
-    Ok(out)
+    out
 }
 
 /// The fields of [`PROCESSING_COLUMNS`] after `sequence`, one row per wire in processing
@@ -234,23 +239,8 @@ pub fn processing_rows_with_ids(prj: &Project, an: &Analysis, tag: Option<&str>)
     rows_of(prj, an, Source::Harness(tag))
 }
 
-/// The wires of a list: whose, and whether all of them or only those no machine got as they are now.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Wires<'a> {
-    pub source: Source<'a>,
-    /// Only the wires not exported yet, or changed since ([`crate::wire_record`]).
-    pub open: bool,
-}
-
-impl<'a> From<Source<'a>> for Wires<'a> {
-    fn from(source: Source<'a>) -> Self {
-        Wires { source, open: false }
-    }
-}
-
 /// The rows of the wires of `source` with the stable ID of each as a last field.
-pub fn rows_of<'a>(prj: &Project, an: &Analysis, source: impl Into<Wires<'a>>) -> Result<Vec<Vec<String>>, String> {
-    let Wires { source, open } = source.into();
+pub fn rows_of(prj: &Project, an: &Analysis, source: Source) -> Result<Vec<Vec<String>>, String> {
     let mut rows = match source {
         Source::Harness(tag) => harness_rows(prj, an, tag)?,
         Source::Panel(enclosure) => panel_rows(prj, an, enclosure),
@@ -261,8 +251,7 @@ pub fn rows_of<'a>(prj: &Project, an: &Analysis, source: impl Into<Wires<'a>>) -
         }
     };
     rows.sort_by(|x, y| x.0.total_cmp(&y.0).then_with(|| natural_cmp(&x.1, &y.1)).then_with(|| x.2.cmp(&y.2)).then(y.3.total_cmp(&x.3)).then_with(|| natural_cmp(&x.4[1], &y.4[1])));
-    let rows = rows.into_iter().map(|r| r.4).collect();
-    if open { crate::wire_record::open_rows(prj, rows) } else { Ok(rows) }
+    Ok(rows.into_iter().map(|r| r.4).collect())
 }
 
 /// The single wires of the panel layout. Not in the list: cable cores, the wires of a harness

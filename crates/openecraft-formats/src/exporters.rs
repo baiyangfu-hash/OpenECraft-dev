@@ -10,8 +10,9 @@ use openecraft_core::frame::Paper;
 use openecraft_core::ext::{Export, Exported, Exporter, Registry};
 use openecraft_core::params::{optional, optional_values, Args, Kind, Param};
 use openecraft_core::render::{lighting_report, Draw};
-use openecraft_harness_formats::harness_export::{Source, Wires};
+use openecraft_harness_formats::harness_export::{processing_text, Source};
 use openecraft_harness_formats::wire_machines;
+use openecraft_harness_formats::wire_record::{self, Wires};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 
 const FILE: Param = optional("file", Kind::Str, tr_const!("File name written into the file header"));
@@ -198,7 +199,7 @@ fn entries() -> Vec<Exporter> {
         openecraft_harness_formats::harness_export::document(prj, an, a.str("harness")).map(|v| serde_json::to_string_pretty(&v).unwrap_or_default())
     }))
     .exporter_with("harness_processing", tr_const!("Wire processing list for cutting and crimping machines (CSV)"), "csv", false, vec![WIRES, HARNESSES, WIRES_IN, SCOPE], text(|prj, an, a| {
-        openecraft_harness_formats::harness_export::processing_list_of(prj, an, wires_of(prj, an, a)?)
+        Ok(processing_text(&wire_record::rows(prj, an, wires_of(prj, an, a)?)?))
     }))
     .exporter_with("wire_komax", tr_const!("Wire processing list for Komax machines (CSV)"), "csv", false, vec![WIRES, HARNESSES, WIRES_IN, SCOPE], wire_machine(wire_machines::komax_charset, wire_machines::komax_in))
     .accepts(wire_machines::komax_charset())
@@ -206,7 +207,7 @@ fn entries() -> Vec<Exporter> {
     .accepts(wire_machines::schleuniger_charset())
     .exporter_with("wire_rittal", tr_const!("Wire processing list for Rittal Wire Terminal (CSV)"), "csv", false, vec![WIRES, HARNESSES, WIRES_IN, SCOPE], wire_machine(wire_machines::rittal_charset, wire_machines::rittal_in))
     .accepts(wire_machines::rittal_charset())
-    .exporter_with("wire_removals", tr_const!("Exported wires that were deleted or changed (CSV)"), "csv", false, vec![], text(|prj, an, _| openecraft_harness_formats::wire_record::removal_list(prj, an)))
+    .exporter_with("wire_removals", tr_const!("Exported wires that were deleted or changed (CSV)"), "csv", false, vec![], text(|prj, an, _| wire_record::removal_list(prj, an)))
     .exporter_with("png", tr_const!("PNG picture (one page)"), "png", true, vec![PAGE, WIDTH, DEPTH, OUTPUT, REVISION_STYLE, REVISION_SINCE], picture(Format::Png))
     .exporter_with("jpg", tr_const!("JPG picture (one page)"), "jpg", true, vec![PAGE, WIDTH, DEPTH, QUALITY, OUTPUT, REVISION_STYLE, REVISION_SINCE], picture(Format::Jpg))
     .exporter_with("bmp", tr_const!("BMP picture (one page)"), "bmp", true, vec![PAGE, WIDTH, DEPTH, OUTPUT, REVISION_STYLE, REVISION_SINCE], picture(Format::Bmp))

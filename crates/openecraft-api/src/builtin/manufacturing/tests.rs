@@ -193,8 +193,8 @@ fn the_manufacturing_commands_make_typed_steps_that_undo() {
         ("copper_bars", json!({})),
         ("copper_bar_program", json!({})),
         ("export_enclosure_configuration", json!({ "enclosure": "+CAB1" })),
-        ("production_status", json!({})),
         ("wire_export_status", json!({})),
+        ("production_status", json!({})),
     ];
     c.reads(CTX_COMMANDS, &reads);
     c.step("remove_copper_bar", json!({ "id": id }));

@@ -1,5 +1,4 @@
 use super::*;
-use crate::harness_export::Wires;
 use crate::sample::demo_project;
 
 fn demo() -> Project {
@@ -9,7 +8,7 @@ fn demo() -> Project {
 }
 
 fn new_rows(prj: &Project, an: &Analysis) -> Result<Vec<Vec<String>>, String> {
-    rows_of(prj, an, Wires { source: Source::All, open: true })
+    rows(prj, an, Wires { source: Source::All, open: true })
 }
 
 fn reasons(prj: &Project, an: &Analysis) -> Vec<(String, Removal)> {

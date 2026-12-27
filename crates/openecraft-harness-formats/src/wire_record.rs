@@ -10,6 +10,31 @@ use crate::model::Project;
 use openecraft_i18n::tr;
 use std::collections::{HashMap, HashSet};
 
+/// The wires of a list: whose, and whether all of them or only those no machine got as they are now.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Wires<'a> {
+    pub source: Source<'a>,
+    /// Only the wires not exported yet, or changed since.
+    pub open: bool,
+}
+
+impl<'a> From<Source<'a>> for Wires<'a> {
+    fn from(source: Source<'a>) -> Self {
+        Wires { source, open: false }
+    }
+}
+
+/// The rows of [`rows_of`] of `wires`; an error when only open ones are asked for and there is none.
+pub fn rows(prj: &Project, an: &Analysis, wires: Wires) -> Result<Vec<Vec<String>>, String> {
+    let rows = rows_of(prj, an, wires.source)?;
+    if !wires.open {
+        return Ok(rows);
+    }
+    with_ids(prj)?;
+    let rows = open(prj, rows);
+    if rows.is_empty() { Err(tr("Every wire of the list was exported already and has not changed since").into()) } else { Ok(rows) }
+}
+
 /// Columns of the removal list (machine readable, not translated).
 pub const REMOVAL_COLUMNS: [&str; 10] = ["reason", "wire", "harness", "color", "cross_section_mm2", "cut_length_mm", "from", "to", "exported", "id"];
 
@@ -66,13 +91,6 @@ fn open(prj: &Project, rows: Vec<Vec<String>>) -> Vec<Vec<String>> {
 
 fn with_ids(prj: &Project) -> Result<(), String> {
     if prj.info.id.is_empty() { Err(tr("The project has no ID yet, by which its wires are recognised: save it first").into()) } else { Ok(()) }
-}
-
-/// [`open`], or why there is none.
-pub(crate) fn open_rows(prj: &Project, rows: Vec<Vec<String>>) -> Result<Vec<Vec<String>>, String> {
-    with_ids(prj)?;
-    let rows = open(prj, rows);
-    if rows.is_empty() { Err(tr("Every wire of the list was exported already and has not changed since").into()) } else { Ok(rows) }
 }
 
 /// Records the wires of `source` that are new or changed as exported on `date`; gives how many. The state a machine
