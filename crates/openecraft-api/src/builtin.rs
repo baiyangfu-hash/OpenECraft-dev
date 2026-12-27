@@ -222,6 +222,7 @@ impl Plugin for ProjectImports {
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
         reg.importers.extend(openecraft_formats::importers::builtin());
         reg.mergers.extend(openecraft_formats::importers::mergers());
+        reg.report("import_report", tr_const!("Import report"), |prj, _| Ok(openecraft_core::interchange::left_out::table(prj)));
         Ok(())
     }
 }

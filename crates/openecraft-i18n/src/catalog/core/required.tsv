@@ -4395,3 +4395,27 @@ yellow	gelb	jaune	amarillo
 Δt1.0 (K)	Δt1,0 (K)	Δt1,0 (K)	Δt1,0 (K)
 … {} more rows – see Reports window / CSV export	… {} weitere Zeilen – siehe Berichtsfenster / CSV-Export	… {} lignes de plus – voir la fenêtre Rapports / export CSV	… {} filas más – ver la ventana de informes / exportación CSV
 … {} more rows: Page properties › Continue on following pages	… {} weitere Zeilen: Seiteneigenschaften › Auf Folgeseiten fortsetzen	… {} lignes de plus : Propriétés de la page › Continuer sur les pages suivantes	… {} filas más: Propiedades de la página › Continuar en las páginas siguientes
+Generated page	Generierte Seite	Page générée	Página generada
+Panel layout or model view page	Seite mit Schaltschrankaufbau oder Modellansicht	Page d'implantation d'armoire ou de vue de modèle	Página de montaje de armario o de vista de modelo
+Page of another type	Seite eines anderen Typs	Page d'un autre type	Página de otro tipo
+Page that could not be read	Seite, die nicht gelesen werden konnte	Page qui n'a pas pu être lue	Página que no se pudo leer
+Symbol without a drawing	Symbol ohne Zeichnung	Symbole sans dessin	Símbolo sin dibujo
+Function without a drawing	Funktion ohne Zeichnung	Fonction sans dessin	Función sin dibujo
+Device left without its tag	Betriebsmittel ohne sein Kennzeichen	Appareil laissé sans son repère	Dispositivo dejado sin su identificador
+Cable not imported	Kabel nicht importiert	Câble non importé	Cable no importado
+Potential connection point	Potenzialanschlusspunkt	Point de connexion de potentiel	Punto de conexión de potencial
+Shield connection point	Schirmanschlusspunkt	Point de connexion de blindage	Punto de conexión de pantalla
+Placeholder object	Platzhalterobjekt	Objet de substitution	Objeto comodín
+Potential transfer in a device	Potenzialweitergabe in einem Betriebsmittel	Transmission de potentiel dans un appareil	Transferencia de potencial en un dispositivo
+Property not read	Eigenschaft nicht gelesen	Propriété non lue	Propiedad no leída
+Drawing element	Zeichnungselement	Élément de dessin	Elemento de dibujo
+Record of the file	Datensatz der Datei	Enregistrement du fichier	Registro del archivo
+ID in the file	ID in der Datei	ID dans le fichier	ID en el archivo
+Colour or number of the connection	Farbe oder Nummer der Verbindung	Couleur ou numéro de la liaison	Color o número de la conexión
+Interruption point without a connection point in line	Unterbrechungspunkt ohne Anschlusspunkt in einer Linie	Point d'interruption sans point de connexion aligné	Punto de interrupción sin punto de conexión alineado
+Colour number	Farbnummer	Numéro de couleur	Número de color
+Text of a property	Text einer Eigenschaft	Texte d'une propriété	Texto de una propiedad
+Embedded drawing	Eingebettete Zeichnung	Dessin incorporé	Dibujo incrustado
+Invalid position	Ungültige Position	Position non valide	Posición no válida
+Import report	Importbericht	Rapport d'importation	Informe de importación
+The report Import report lists what was left out, in {} entries	Der Bericht Importbericht führt in {} Einträgen auf, was ausgelassen wurde	Le rapport Rapport d'importation liste ce qui a été omis, en {} entrées	El informe Informe de importación enumera lo que se omitió, en {} entradas
