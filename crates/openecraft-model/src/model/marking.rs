@@ -66,7 +66,7 @@ pub struct Scheme {
     pub categories: Vec<Category>,
     /// The labeling file it writes instead of the table of its columns.
     #[serde(skip_serializing_if = "LabelFile::is_default")]
-    pub file: LabelFile,
+    pub file: Box<LabelFile>,
 }
 
 /// A labeling file: labels written by a text with placeholders between a header and a footer. The placeholders of the
@@ -184,7 +184,7 @@ impl Default for Scheme {
             bom: true,
             one_row_per_label: false,
             categories: Vec::new(),
-            file: LabelFile::default(),
+            file: Box::default(),
         }
     }
 }

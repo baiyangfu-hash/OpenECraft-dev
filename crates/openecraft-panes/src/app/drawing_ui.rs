@@ -973,13 +973,10 @@ impl PropertiesState<'_> {
         let pg = &self.session.prj.pages[pi];
         if let Some(before) = pg.texts.iter().find(|t| t.id == id).cloned() {
             let mut t = before.clone();
-            if t.table.is_some() {
-                let reports = super::windows::report_list(self.session, "");
-                placed_report_properties(ui, &self.session.prj, &mut t, &names, &reports);
-                self.text_object(pi, before, t, None);
-                return true;
-            }
-            let chosen = text_properties(ui, &self.session.prj, &mut t, &names);
+            let chosen = if t.table.is_some() {
+                placed_report_properties(ui, &self.session.prj, &mut t, &names, &super::windows::report_list(self.session, ""));
+                None
+            } else { text_properties(ui, &self.session.prj, &mut t, &names) };
             self.text_object(pi, before, t, chosen);
             return true;
         }
