@@ -290,7 +290,8 @@ sections qu'elles recoupent. Dans l'éditeur, *Données de projet › Rapports �
 leurs objets et leurs recoupements, et en crée, modifie ou supprime une, chaque fois en une seule étape d'annulation :
 *Aperçu* liste les objets que le filtre sélectionne, ou indique pourquoi il échoue. Le choix à côté des outils du volet *Pages* limite sa liste à une
 section, et *Page précédente* et *Page suivante* ne tournent que vers ses pages ; la page ouverte reste listée. Un filtre
-de pages peut demander les fonctions qui y sont placées : `any(page_functions, definition = "Motor")`.
+de pages peut demander les fonctions qui y sont placées : `any(page_functions, definition = "Moteur triphasé")` (les noms dans la
+langue de l'interface).
 `list_pages --working_section` liste les pages d'une section. Les exports de pages (PDF, HTML, SVG, images, DXF, DWG, Visio) en acceptent une comme
 `working_section`, en ligne de commande, par MCP, dans un profil d'export et dans la fenêtre de *Fichier › Export* :
 ils écrivent les pages de la section, ou celles où ses appareils ou câbles sont dessinés. Une section choisie
