@@ -19,7 +19,8 @@ the installers, the Docker images, CI and releases.
 - Measured for the two points above (2026-12-26, Linux, 4 cores, Rust 1.100.1, `--locked`, nothing else
   running, one run each). Cold `cargo build --workspace --all-targets`: 24 min before, 19 min with both.
   `cargo build -p openecraft` straight after that build: 12 min 44 s before, 4 min 42 s with the features
-  named except `parallel` of `cc` (its time was not measured). Packages it compiles again: 182 before, 77 without `parallel`, 47 with it (30 of the workspace: tests turn on
+  named except `parallel` of `cc`; 3 min 3 s with it, in a second run (cold build 20 min 35 s) with other work
+  on the machine. Packages it compiles again: 182 before, 77 without `parallel`, 47 with it (30 of the workspace: tests turn on
   features of `openecraft-core` and others; 17 external), 22 after a build without `--all-targets`
 - Speed budgets: `cargo bench -p openecraft-analysis --bench speed` measures open, edit + analysis
   refresh, drawing and switching a page and the full checks on the generated 500-page project and exits
