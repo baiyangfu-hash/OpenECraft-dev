@@ -1062,7 +1062,7 @@ fn new_rows_make_cables_pages_and_parts() {
 
     let (first, n) = (prj.pages[0].id, prj.pages.len());
     prj.pages[0].function = "A1".into();
-    let csv = format!("Key;Page;Description;Page type\n{first};{};{};\n;901;Copied sheet;\n;902;Cover;Cover\n;901;Twice;\n;903;Report;Report\n", prj.pages[0].name, prj.pages[0].description);
+    let csv = format!("Key;Page;Description;Page type\n{first};{};{};\n;901;Copied sheet;\n;902;Cover;Cover sheet\n;901;Twice;\n;903;Report;Report\n", prj.pages[0].name, prj.pages[0].description);
     let (nl, open) = nets(&prj);
     let done = apply_file(&mut prj, &nl, &open, TableKind::Pages, csv.as_bytes()).unwrap();
     assert_eq!((done.changed, done.created, done.problems.len()), (0, vec!["901".to_string(), "902".into()], 2));

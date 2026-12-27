@@ -3073,3 +3073,7 @@ The table takes 1 to {} rows	表は 1～{} 行です
 The width of the table must be from 20 to 1000 mm	表の幅は 20～1000 mm です
 The text height of the table must be from 1 to 10 mm	表の文字高さは 1～10 mm です
 No report table with id {}	ID {} のレポート表はありません
+Sets the standard form of a report, which its pages and blocks without a scheme use	レポートの標準フォームを設定します。スキームのないページとブロックが使います
+Report the form belongs to	フォームが属するレポート
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	set_report_scheme が受け取る形式のフォーム全体。描画フォームには layout を付けます。省略すると組み込みフォームに戻ります
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (既定), connections, terminals, cables, plugs, plc, pages, parts, inspection または inspection_data

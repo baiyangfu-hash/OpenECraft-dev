@@ -66,7 +66,8 @@ impl Scheme {
     /// The scheme the arguments of the exporters describe.
     pub fn of_args(prj: &Project, a: &Args) -> Result<Scheme, String> {
         let text = |n: &str| a.str(n).unwrap_or_default();
-        Scheme::new(prj, text("table"), text("columns"), text("information"), text("filter"))
+        let table = a.str("table").filter(|t| !t.trim().is_empty()).unwrap_or(TableKind::Devices.key());
+        Scheme::new(prj, table, text("columns"), text("information"), text("filter"))
     }
 
     /// The scheme an export profile describes.

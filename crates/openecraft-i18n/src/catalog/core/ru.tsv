@@ -3193,3 +3193,7 @@ The table takes 1 to {} rows	Таблица вмещает от 1 до {} стр
 The width of the table must be from 20 to 1000 mm	Ширина таблицы должна быть от 20 до 1000 мм
 The text height of the table must be from 1 to 10 mm	Высота текста таблицы должна быть от 1 до 10 мм
 No report table with id {}	Нет таблицы отчёта с идентификатором {}
+Sets the standard form of a report, which its pages and blocks without a scheme use	Задаёт стандартную форму отчёта для его страниц и блоков без схемы
+Report the form belongs to	Отчёт, к которому относится форма
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Вся форма, как её принимает set_report_scheme, с layout для чертёжной; без неё отчёт снова получает встроенную форму
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (по умолчанию), connections, terminals, cables, plugs, plc, pages, parts, inspection или inspection_data

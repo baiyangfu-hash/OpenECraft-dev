@@ -13,7 +13,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "table_import",
         help: tr_const!("Applies a CSV or Excel file (.xlsx) exported with table_get (and changed in a spreadsheet): the changed cells are set, and a row without a key, or a copied row with a new designation, makes a new device, cable, page or part"),
-        params: &[KIND, param("path", Kind::Str, tr_const!("CSV or Excel file")), optional("scheme", Kind::Str, tr_const!("The table scheme (export profile) the file was written with"))],
+        params: &[KIND, param("path", Kind::Str, tr_const!("CSV or Excel file")), optional("scheme", Kind::Str, tr_const!("The table scheme (export profile) the file was written with")).no_file()],
         needs_project: true,
         run: table_import,
     },

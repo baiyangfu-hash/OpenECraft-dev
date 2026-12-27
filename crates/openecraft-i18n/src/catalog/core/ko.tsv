@@ -1269,7 +1269,7 @@ Neutral and protective conductors identified	중성선과 보호 도체 표시�
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	중성선은 하늘색이어야 합니다(IEC 60204-1, 13.2.3)
 New own item of the visual inspection	외관 검사의 새 자체 항목
 No blind is \"{}\": {}	\"{}\"은(는) 블라인드가 아닙니다: {}
-No column of the file belongs to the table: read a file written with a scheme with that scheme	파일에 표의 열이 없습니다. 구성표로 쓴 파일은 같은 구성표로 읽으십시오
+No column of the file belongs to the table: read a file written with a scheme with that scheme	파일에 표의 열이 없습니다. 구성표로 저장한 파일은 같은 구성표로 읽으십시오
 No connection between {} and {}	{}와 {} 사이에 연결이 없습니다
 No devices to add to the single-line diagram	단선도에 추가할 장치가 없습니다
 No document embedded - choose a file in the page properties	포함된 문서 없음 - 페이지 속성에서 파일을 선택하세요
@@ -2129,7 +2129,7 @@ Symbol overview	심볼 개요
 Symbol {} belongs to no device: it is no placement of a function	심볼 {}은(는) 어떤 장치에도 속하지 않습니다: 기능의 배치가 아닙니다
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})의 기능이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	심벌 {}(표준 {})의 연결점이 대체하는 기본 제공 심벌과 다릅니다. 전선이 더 이상 닿지 않을 수 있습니다
-Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})이(가) 연결점을 잇는 방식이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})이(가) 연결점을 연결하는 방식이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	기호를 장치 태그와 연결점을 속성으로 가진 블록 대신 개별 선과 텍스트로 내보내기
 Syntax error in the formula at {}	수식의 {}에 구문 오류가 있습니다
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	페이지 {}의 T분기점이 연결선과 맞지 않습니다: 그 방향으로 하나, 가로로 둘의 연결선이 필요하며 그 지점에 접속점이 없어야 합니다
@@ -3053,3 +3053,7 @@ The table takes 1 to {} rows	표는 1~{}개 행을 받습니다
 The width of the table must be from 20 to 1000 mm	표 너비는 20~1000 mm여야 합니다
 The text height of the table must be from 1 to 10 mm	표의 글자 높이는 1~10 mm여야 합니다
 No report table with id {}	ID가 {}인 보고서 표가 없습니다
+Sets the standard form of a report, which its pages and blocks without a scheme use	보고서의 표준 양식을 설정합니다. 구성표가 없는 페이지와 블록이 사용합니다
+Report the form belongs to	양식이 속한 보고서
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	set_report_scheme가 받는 형식의 전체 양식, 그린 양식에는 layout 포함. 없으면 보고서가 기본 제공 양식으로 돌아갑니다
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (기본값), connections, terminals, cables, plugs, plc, pages, parts, inspection 또는 inspection_data

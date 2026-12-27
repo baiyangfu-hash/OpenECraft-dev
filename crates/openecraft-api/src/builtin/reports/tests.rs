@@ -616,7 +616,7 @@ fn report_blocks_and_schemes_are_set_and_generated_in_typed_steps_that_undo() {
     let of = pages_of(&numbered, "Cables");
     assert_eq!(numbered.pages.iter().filter(|pg| pg.report.as_ref().is_some_and(|r| r.block == "Cables")).map(|pg| (pg.name.as_str(), pg.description.as_str())).collect::<Vec<_>>(), [("100", "Cable -W1"), ("100.1", "Cable -W1")]);
     assert_eq!(of.len(), 2);
-    let off = step(&p, &numbered, "set_report_block", json!({ "name": "Cables", "numbering": false }), true, &[]);
+    let off = step(&p, &numbered, "set_report_block", json!({ "name": "Cables", "numbering": { "on": false } }), true, &[]);
     assert_eq!(off.report_blocks[0].numbering, None);
     // Only the blocks of one report, and of them those whose condition is met.
     let conditional = step(&p, &both, "set_report_block", json!({ "name": "Parts", "kind": "device_list", "per_group": false, "condition": "project.name = \"Nobody\"" }), true, &[]);
@@ -886,4 +886,19 @@ fn detaching_the_pages_of_a_frozen_block_is_one_step() {
     let free = step(&p, &frozen, "detach_report_pages", json!({ "name": "List" }), true, &[]);
     assert!(pages_of(&free, "List").is_empty());
     assert_eq!(free.pages.len(), frozen.pages.len());
+}
+
+#[test]
+fn the_standard_form_of_a_report_is_set_and_reset_in_typed_steps() {
+    let (p, prj) = setup();
+    let kind = openecraft_core::model::ReportId::from(openecraft_core::model::ReportKind::DeviceList);
+    let form = json!({ "title": "Devices", "headings": [device_list_headers(&prj)[1]] });
+    let set = step(&p, &prj, "set_report_form", json!({ "kind": "device_list", "form": form }), true, &[]);
+    assert_eq!((set.forms.reports[&kind].title.as_str(), set.forms.reports[&kind].headings.len()), ("Devices", 1));
+    let reset = step(&p, &set, "set_report_form", json!({ "kind": "device_list" }), true, &[]);
+    assert!(!reset.forms.reports.contains_key(&kind));
+    let command = p.command("set_report_form").unwrap();
+    let mut copy = prj.clone();
+    assert!(p.run(command, &mut copy, json!({ "kind": "rockets" }).as_object().unwrap()).is_err());
+    assert!(p.run(command, &mut copy, json!({ "kind": "device_list", "form": { "headings": 3 } }).as_object().unwrap()).is_err());
 }

@@ -3195,3 +3195,7 @@ The table takes 1 to {} rows	Tabulka pojme 1 až {} řádků
 The width of the table must be from 20 to 1000 mm	Šířka tabulky musí být 20 až 1000 mm
 The text height of the table must be from 1 to 10 mm	Výška textu tabulky musí být 1 až 10 mm
 No report table with id {}	Žádná tabulka výkazu s ID {}
+Sets the standard form of a report, which its pages and blocks without a scheme use	Nastaví standardní formulář výkazu, který používají jeho stránky a bloky bez schématu
+Report the form belongs to	Výkaz, ke kterému formulář patří
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Celý formulář, jak jej bere set_report_scheme, s layout pro kreslený; bez něj výkaz dostane zpět vestavěný formulář
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (výchozí), connections, terminals, cables, plugs, plc, pages, parts, inspection nebo inspection_data

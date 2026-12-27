@@ -27,7 +27,7 @@ const SYSTEM: Param = optional("system", Kind::Str, tr_const!("System whose IDs 
 pub const HARNESSES: Param = optional("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1 (default: all harnesses)"));
 const SCHEME: Param = optional("scheme", Kind::Str, tr_const!("Labeling scheme (default: the scheme selected in the project)"));
 const REPEAT: Param = optional("repeat", Kind::Int, tr_const!("Every label this often (default: as the scheme says)"));
-const TABLE: Param = param("table", Kind::Str, tr_const!("devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data"));
+const TABLE: Param = optional("table", Kind::Str, tr_const!("devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data"));
 const TABLE_COLUMNS: Param = optional("columns", Kind::Str, tr_const!("Columns in their order, separated by ;, by name or property key, each with a heading of its own after = (default: all columns)"));
 const TABLE_INFORMATION: Param = optional("information", Kind::Str, tr_const!("Columns that only inform, separated by ;: a change of them in the file is not applied"));
 const TABLE_FILTER: Param = optional("filter", Kind::Str, tr_const!("Only rows containing this text, or rows whose property satisfies a comparison such as power > 2 kW"));

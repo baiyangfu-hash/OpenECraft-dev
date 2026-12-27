@@ -3201,3 +3201,7 @@ The table takes 1 to {} rows	De tabel neemt 1 tot {} rijen op
 The width of the table must be from 20 to 1000 mm	De breedte van de tabel moet 20 tot 1000 mm zijn
 The text height of the table must be from 1 to 10 mm	De teksthoogte van de tabel moet 1 tot 10 mm zijn
 No report table with id {}	Geen rapporttabel met ID {}
+Sets the standard form of a report, which its pages and blocks without a scheme use	Stelt het standaardformulier van een rapport in, dat zijn pagina's en blokken zonder schema gebruiken
+Report the form belongs to	Rapport waar het formulier bij hoort
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Het hele formulier zoals set_report_scheme het neemt, met layout voor een getekend; zonder krijgt het rapport zijn ingebouwde formulier terug
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (standaard), connections, terminals, cables, plugs, plc, pages, parts, inspection of inspection_data
