@@ -84,12 +84,13 @@ impl Limits<'_> {
     }
 }
 
-/// The trades a message can be limited to: the names the checks give, with their titles.
+/// The title of a trade the checks name ([`openecraft_core::ext::Check::trade`]).
 pub fn trade_title(trade: &str) -> String {
     match trade {
         "electrical" => tr("Electrical engineering").into(),
         "fluid" => tr("Fluid power").into(),
         "mechanical" => tr("Mechanics").into(),
+        "process" => tr("Process engineering").into(),
         "installation" => tr("Building installation").into(),
         other => other.into(),
     }
