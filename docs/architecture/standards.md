@@ -48,7 +48,7 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   changed through `Project::check_settings_mut`, which refuses a scheme of another standard. The texts an arrangement
   places are kept at the symbols, so the commands of the standards place them again (`props::reapply`). The merge of a branch does both, too
   (`props::settle_choices`); released pages and a merge of the files by git keep what they have, and the check
-  names the symbols with other texts than their arrangement places (`props::placed_otherwise`). Deleting General's item
+  names the arrangements that place other texts than their symbols show on pages that can change (`props::placed_otherwise`). Deleting General's item
   with its own command also takes the choice of it and its pin to General away, even when another standard has an item of
   that name; `remove_library_item` moves the choice to that item instead.
   A pin holds for every use of its key, not yet per placed object. A change of the list or a removal from a

@@ -460,9 +460,9 @@ fn check_lost_choices(lost: &[(&'static str, usize)]) -> Vec<Issue> {
 }
 
 /// The symbols whose texts are not those of their arrangement ([`openecraft_core::props::placed_otherwise`]).
-fn check_placed_otherwise(placed: &std::collections::BTreeMap<String, (usize, usize)>) -> Vec<Issue> {
+fn check_placed_otherwise(placed: &std::collections::BTreeMap<String, usize>) -> Vec<Issue> {
     use openecraft_core::issue;
-    let named = |(name, (n, released)): (&String, &(usize, usize))| issue!(Severity::Info, None, "{} symbols show other texts than their property arrangement {} places, {} of them on released pages: assign the arrangement again", n, name, released);
+    let named = |(name, n): (&String, &usize)| issue!(Severity::Info, None, "{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol", n, name);
     placed.iter().map(named).collect()
 }
 

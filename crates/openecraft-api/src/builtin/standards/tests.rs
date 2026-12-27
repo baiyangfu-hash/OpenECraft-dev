@@ -896,16 +896,18 @@ fn symbols_placed_on_a_branch_take_the_arrangement_of_the_projects_new_list() {
     assert_eq!(symbol(&after, id), symbol(&main, id), "what the project placed stays");
     assert!(props::placed_otherwise(&after).is_empty());
 
-    // As a merge of the files by git leaves it: the old text, on a page that can change and then on a released one.
+    // As a merge of the files by git leaves it: the old text.
     let told = |prj: &Project| {
         let mut s = demo_session();
         *s.project_mut().unwrap() = prj.clone();
         standards_issues(&s).iter().filter(|i| i.message().contains("Client")).map(|i| i.message()).collect::<Vec<_>>()
     };
     after.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == other).for_each(|x| x.props.iter_mut().for_each(|p| p.size = 3.0));
-    assert!(matches!(&told(&after)[..], [m] if m.starts_with("1 symbols") && m.contains("0 of them")), "{:?}", told(&after));
-    after.pages.iter_mut().filter(|p| p.symbols.iter().any(|x| x.id == other)).for_each(|p| p.locked = true);
-    assert!(told(&after)[0].contains("1 of them"), "{:?}", told(&after));
+    assert!(matches!(&told(&after)[..], [m] if m.starts_with("1 symbols")), "{:?}", told(&after));
+    // A released page keeps its texts: nobody could answer that report.
+    let mut released = after.clone();
+    released.pages.iter_mut().filter(|p| p.symbols.iter().any(|x| x.id == other)).for_each(|p| p.locked = true);
+    assert!(told(&released).is_empty());
     // A text changed at the symbol is meant.
     after.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == other).for_each(|x| x.props.iter_mut().for_each(|p| p.local = true));
     assert!(told(&after).is_empty());
