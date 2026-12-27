@@ -3320,3 +3320,10 @@ z of the foot of the rod in the floor plan of the building, mm	z des Fußes der 
 {}: the program to run is missing	{}: das auszuführende Programm fehlt	{} : le programme à exécuter manque	{}: falta el programa que se ejecuta
 {}: {} is none of 60, 75 and 90 °C	{}: {} ist keiner der Werte 60, 75 und 90 °C	{} : {} n'est aucune des valeurs 60, 75 et 90 °C	{}: {} no es ninguno de los valores 60, 75 y 90 °C
 {}: {} is too large	{}: {} ist zu groß	{} : {} est trop grand	{}: {} es demasiado grande
+Representation types that do not refer to each other: from>to, separated by commas (single_line>multi_line, overview>multi_line; empty: all refer)	Darstellungsarten, die nicht aufeinander verweisen: von>nach, durch Kommas getrennt (single_line>multi_line, overview>multi_line; leer: alle verweisen)	Types de représentation qui ne se renvoient pas l'un à l'autre : de>vers, séparés par des virgules (single_line>multi_line, overview>multi_line ; vide : tous renvoient)	Tipos de representación que no se refieren entre sí: de>a, separados por comas (single_line>multi_line, overview>multi_line; vacío: todos se refieren)
+{} is no pair from>to of representation types	{} ist kein Paar von>nach von Darstellungsarten	{} n'est pas une paire de>vers de types de représentation	{} no es un par de>a de tipos de representación
+Which representation types refer to each other	Welche Darstellungsarten aufeinander verweisen	Quels types de représentation se renvoient l'un à l'autre	Qué tipos de representación se refieren entre sí
+A function drawn in {} shows its cross references to {}	Eine Funktion in {} zeigt ihre Querverweise auf {}	Une fonction dessinée en {} montre ses renvois vers {}	Una función dibujada en {} muestra sus referencias cruzadas a {}
+Pair cross-reference	Paarverweis	Renvoi par paire	Referencia cruzada por pares
+P&I diagram	R&I-Fließschema	Schéma TI	Diagrama P&I
+Functional	Funktional	Fonctionnel	Funcional
