@@ -3137,3 +3137,7 @@ yellow	gul
 {}{} has to be reworked: {}	{}{} måste omarbetas: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} avviker {} mm från sin position (tolerans {} mm)
 ~ length assumed: no wire of the connector has a length	~ längd antagen: ingen ledning i kontaktdonet har en längd
+Active channel of a safety pair	Aktiv kanal i ett säkerhetspar
+The point is the active one of its safety channel pair	Punkten är den aktiva i sitt säkerhetskanalpar
+Safety channel pair {} of card {} has no active point	Säkerhetskanalparet {} på kort {} har ingen aktiv punkt
+Safety channel pair {} of card {} has {} active points	Säkerhetskanalparet {} på kort {} har {} aktiva punkter

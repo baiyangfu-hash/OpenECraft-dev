@@ -4418,3 +4418,7 @@ yellow	gelb	jaune	amarillo
 Δt0.5 (K)	Δt0,5 (K)	Δt0,5 (K)	Δt0,5 (K)
 Δt1.0 (K)	Δt1,0 (K)	Δt1,0 (K)	Δt1,0 (K)
 … {} more rows: Page properties › Continue on following pages	… {} weitere Zeilen: Seiteneigenschaften › Auf Folgeseiten fortsetzen	… {} lignes de plus : Propriétés de la page › Continuer sur les pages suivantes	… {} filas más: Propiedades de la página › Continuar en las páginas siguientes
+Active channel of a safety pair	Aktiver Kanal eines Sicherheitskanalpaars	Canal actif d'une paire de canaux de sécurité	Canal activo de un par de canales de seguridad
+The point is the active one of its safety channel pair	Der Anschlusspunkt ist der aktive seines Sicherheitskanalpaars	Le point est le point actif de sa paire de canaux de sécurité	El punto es el activo de su par de canales de seguridad
+Safety channel pair {} of card {} has no active point	Sicherheitskanalpaar {} der Karte {} hat keinen aktiven Anschlusspunkt	La paire de canaux de sécurité {} de la carte {} n'a aucun point actif	El par de canales de seguridad {} de la tarjeta {} no tiene ningún punto activo
+Safety channel pair {} of card {} has {} active points	Sicherheitskanalpaar {} der Karte {} hat {} aktive Anschlusspunkte	La paire de canaux de sécurité {} de la carte {} a {} points actifs	El par de canales de seguridad {} de la tarjeta {} tiene {} puntos activos

@@ -642,4 +642,6 @@ pub(super) const ROWS: &[Row] = &[
     r("project.regenerate_report_blocks", tr_const!("Generate report blocks that are out of date again after a batch"), Project, General, Bool, "").setting(),
     // The channel designation of a PLC point (F10.2, E-10-011); without one the point shows that of its template.
     r("plc.channel_designation", tr_const!("Channel designation"), PlcPoint, Plc, Text, ""),
+    // The point of a safety channel pair that is active (F10.2, E-10-020): one of the pair has it.
+    r("plc.active_channel", tr_const!("Active channel of a safety pair"), PlcPoint, Safety, Bool, ""),
 ];

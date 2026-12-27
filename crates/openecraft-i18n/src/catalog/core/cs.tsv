@@ -3135,3 +3135,7 @@ yellow	žlutá
 {}{} has to be reworked: {}	{}{} je nutné přepracovat: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} se odchyluje o {} mm od své polohy (tolerance {} mm)
 ~ length assumed: no wire of the connector has a length	~ předpokládaná délka: žádný vodič konektoru nemá délku
+Active channel of a safety pair	Aktivní kanál bezpečnostního páru
+The point is the active one of its safety channel pair	Bod je aktivním bodem svého páru bezpečnostních kanálů
+Safety channel pair {} of card {} has no active point	Pár bezpečnostních kanálů {} karty {} nemá žádný aktivní bod
+Safety channel pair {} of card {} has {} active points	Pár bezpečnostních kanálů {} karty {} má {} aktivní body

@@ -3137,3 +3137,7 @@ yellow	sarı
 {}{} has to be reworked: {}	{}{} yeniden işlenmeli: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} konumundan {} mm sapıyor (tolerans {} mm)
 ~ length assumed: no wire of the connector has a length	~ uzunluk varsayıldı: konnektörün hiçbir telinin uzunluğu yok
+Active channel of a safety pair	Güvenlik çiftinin etkin kanalı
+The point is the active one of its safety channel pair	Nokta, güvenlik kanalı çiftinin etkin olanıdır
+Safety channel pair {} of card {} has no active point	{1} kartının {0} güvenlik kanalı çiftinde etkin nokta yok
+Safety channel pair {} of card {} has {} active points	{1} kartının {0} güvenlik kanalı çiftinde {2} etkin nokta var

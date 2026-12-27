@@ -3134,3 +3134,7 @@ yellow	жёлтый
 {}{} has to be reworked: {}	{}{} требует доработки: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} смещён на {} мм от своего положения (допуск {} мм)
 ~ length assumed: no wire of the connector has a length	~ длина принята условно: ни у одного провода разъёма нет длины
+Active channel of a safety pair	Активный канал пары безопасности
+The point is the active one of its safety channel pair	Точка является активной в своей паре каналов безопасности
+Safety channel pair {} of card {} has no active point	Пара каналов безопасности {} карты {} не имеет активной точки
+Safety channel pair {} of card {} has {} active points	Пара каналов безопасности {} карты {} имеет активных точек: {}

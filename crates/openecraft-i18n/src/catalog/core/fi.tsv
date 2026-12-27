@@ -4029,3 +4029,7 @@ yellow	keltainen
 Δt0.5 (K)	Δt0,5 (K)
 Δt1.0 (K)	Δt1,0 (K)
 … {} more rows: Page properties › Continue on following pages	… {} riviä lisää: Sivun ominaisuudet › Jatka seuraaville sivuille
+Active channel of a safety pair	Turvaparin aktiivinen kanava
+The point is the active one of its safety channel pair	Piste on turvakanavaparinsa aktiivinen piste
+Safety channel pair {} of card {} has no active point	Kortin {1} turvakanavaparilla {0} ei ole aktiivista pistettä
+Safety channel pair {} of card {} has {} active points	Kortin {1} turvakanavaparilla {0} on {2} aktiivista pistettä

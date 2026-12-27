@@ -3162,3 +3162,7 @@ yellow	żółty
 {}{} has to be reworked: {}	{}{} wymaga poprawki: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} odbiega o {} mm od swojej pozycji (tolerancja {} mm)
 ~ length assumed: no wire of the connector has a length	~ długość przyjęta: żaden przewód złącza nie ma długości
+Active channel of a safety pair	Aktywny kanał pary bezpieczeństwa
+The point is the active one of its safety channel pair	Punkt jest aktywnym punktem swojej pary kanałów bezpieczeństwa
+Safety channel pair {} of card {} has no active point	Para kanałów bezpieczeństwa {} karty {} nie ma aktywnego punktu
+Safety channel pair {} of card {} has {} active points	Para kanałów bezpieczeństwa {} karty {} ma {} aktywne punkty

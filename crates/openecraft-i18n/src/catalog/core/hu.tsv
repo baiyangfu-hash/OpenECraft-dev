@@ -3133,3 +3133,7 @@ yellow	sárga
 {}{} has to be reworked: {}	{}{} utómunkát igényel: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} {} mm-rel eltér a pozíciójától (tűrés {} mm)
 ~ length assumed: no wire of the connector has a length	~ feltételezett hossz: a csatlakozó egyik erének sincs hossza
+Active channel of a safety pair	Biztonsági pár aktív csatornája
+The point is the active one of its safety channel pair	A pont a biztonsági csatornapárja aktív pontja
+Safety channel pair {} of card {} has no active point	A(z) {1} kártya {0} biztonsági csatornapárjának nincs aktív pontja
+Safety channel pair {} of card {} has {} active points	A(z) {1} kártya {0} biztonsági csatornapárjának {2} aktív pontja van
