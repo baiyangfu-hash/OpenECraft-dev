@@ -109,8 +109,10 @@ impl App {
                 app.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
             });
         }
-        let mut placed: Vec<(u32, Result<String, String>)> = self.session.take_saved_as().map(|r| (self.current, r)).into_iter().collect();
-        placed.extend(self.parked.iter_mut().filter_map(|p| p.session.take_saved_as().map(|r| (p.project, r))));
+        // Files of others are only read in with no edit in progress.
+        let take = |s: &mut crate::session::Session| if again || s.saved_as_kept() == 0 { s.take_saved_as() } else { None };
+        let mut placed: Vec<(u32, Result<String, String>)> = take(&mut self.session).map(|r| (self.current, r)).into_iter().collect();
+        placed.extend(self.parked.iter_mut().filter_map(|p| take(&mut p.session).map(|r| (p.project, r))));
         for (project, result) in placed {
             self.with_project(project, |app| match result {
                 Ok(path) => {
@@ -120,7 +122,8 @@ impl App {
                         app.moved_to_file();
                         let kept = app.session.saved_as_kept();
                         if kept > 0 && io::is_split(&path) {
-                            return app.read_kept(ctx, &path, kept);
+                            let read = app.session.take_in_kept();
+                            return app.tell_kept(ctx, &path, kept, read);
                         }
                     }
                     app.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
@@ -157,9 +160,17 @@ impl App {
 
     /// A save made again beside the window ([`App::tell_saves`]) is waited for and told too.
     fn finish_again(&mut self, ctx: &egui::Context) {
-        if self.session.is_saving() || self.parked.iter().any(|p| p.session.is_saving()) {
+        let saving = |app: &App| app.session.is_saving() || app.parked.iter().any(|p| p.session.is_saving());
+        // Another round for each time another program was faster.
+        for _ in 0..3 {
+            if !saving(self) {
+                return;
+            }
             self.finish_folds();
             self.tell_saves(ctx, true);
+        }
+        if saving(self) {
+            self.notify_warning(ctx, tr("The project is being saved."));
         }
     }
 
@@ -539,9 +550,14 @@ impl App {
     /// The files of others in the split project at `path`, kept by a save, are read in; the undo steps keep them.
     fn read_kept(&mut self, ctx: &egui::Context, path: &str, foreign: usize) {
         let names = self.session.tracked.as_ref().map(|t| t.foreign().clone()).unwrap_or_default();
-        match openecraft_core::store::FolderStore::read(std::path::Path::new(path)) {
-            Ok((disk, tracked)) => {
-                self.session.take_over(&disk.project, &names, tracked);
+        let read = openecraft_core::store::FolderStore::read(std::path::Path::new(path)).map(|(disk, tracked)| self.session.take_over(&disk.project, &names, tracked));
+        self.tell_kept(ctx, path, foreign, read);
+    }
+
+    /// The files of others were read in, or could not be.
+    fn tell_kept(&mut self, ctx: &egui::Context, path: &str, foreign: usize, read: Result<(), String>) {
+        match read {
+            Ok(()) => {
                 self.editor.selection.clear();
                 self.editor.cancel();
                 self.find_ui.clear_results();

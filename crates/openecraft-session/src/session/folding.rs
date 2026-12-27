@@ -404,7 +404,7 @@ impl Session {
         };
         self.writer.take_back(writer);
         if let Some(place) = place {
-            return self.placed(place, committed, rev, result.map(|_| placed).map_err(|stopped| stopped.error));
+            return self.placed(place, committed, rev, placed, result.map(|_| ()).map_err(|stopped| stopped.error));
         }
         if save {
             self.saved_beside = Some(written);

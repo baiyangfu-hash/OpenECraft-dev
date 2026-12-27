@@ -244,16 +244,18 @@ impl Session {
         let (manifest, project) = (place.manifest.clone(), committed.clone());
         let (fs, own_fs) = (self.file_system(), self.fs.is_some());
         let mut writer = self.writer.lend();
-        let work: Box<dyn FnOnce(&mut Writer) -> Result<Written, String> + Send> = match &mut place.kind {
+        let work: Box<dyn FnOnce(&mut Writer) -> (Result<(), String>, Written) + Send> = match &mut place.kind {
             Kind::New(folder) => {
                 let folder = folder.clone();
-                Box::new(move |_| write_new(&folder, &manifest, &project).map(|_| Written::default()))
+                Box::new(move |_| (write_new(&folder, &manifest, &project).map(|_| ()), Written::default()))
             }
             Kind::Over => Box::new(move |writer| {
                 writer.set_origin(Origin::Editor);
                 writer.command = "save".into();
-                let saved = open_folder(&fs, &manifest, own_fs)?.save_with(&project, Some(writer))?;
-                Ok(Written { foreign: saved.foreign, tracked: None, seen: Some(Seen::of(&*fs, &manifest)) })
+                match open_folder(&fs, &manifest, own_fs).and_then(|folder| folder.save_with(&project, Some(writer))) {
+                    Ok(saved) => (Ok(()), Written { foreign: saved.foreign, tracked: None, seen: Some(Seen::of(&*fs, &manifest)) }),
+                    Err(why) => (Err(why), Written::default()),
+                }
             }),
             Kind::File { write, own } => {
                 // The files of a split project are known to the session that read them.
@@ -266,21 +268,18 @@ impl Session {
                 });
                 let write = write.take();
                 Box::new(move |_| {
-                    if let Some((counted, key)) = &counter {
-                        working_copy::keep_here(counted, key)?;
-                    }
-                    let foreign = write.map_or(Ok(0), |write| write(&manifest, &project, &mut tracked))?;
-                    Ok(Written { foreign, tracked, seen: None })
+                    let kept = counter.map_or(Ok(()), |(counted, key)| working_copy::keep_here(&counted, &key));
+                    let foreign = kept.and_then(|_| write.map_or(Ok(0), |write| write(&manifest, &project, &mut tracked)));
+                    // After an error too: a save that is recorded and not finished has its stamps already, and the next
+                    // access finishes it.
+                    (foreign.as_ref().map(|_| ()).map_err(String::clone), Written { foreign: foreign.unwrap_or(0), tracked, seen: None })
                 })
             }
         };
         let lang = openecraft_i18n::lang();
         let job = runner.start("", move |_| {
-            let (result, placed) = match openecraft_i18n::with_lang(lang, || work(&mut writer)) {
-                Ok(written) => (Ok(None), written),
-                Err(why) => (Err(why.into()), Written::default()),
-            };
-            Folded { result, seq: None, writer, saved: false, placed }
+            let (result, placed) = openecraft_i18n::with_lang(lang, || work(&mut writer));
+            Folded { result: result.map(|_| None).map_err(Into::into), seq: None, writer, saved: false, placed }
         });
         self.folding = Some(Folding::of_place(job, committed, self.history.rev, place));
         self.take_folded();
@@ -303,7 +302,7 @@ impl Session {
 
     /// Why the files another program changed could not be read.
     fn foreign_unread(&self) -> String {
-        let file = self.stored_at.as_deref().unwrap_or(Path::new("")).display().to_string();
+        let file = self.stored_at.as_ref().map(|at| at.display().to_string()).or_else(|| self.file_name.clone()).unwrap_or_default();
         self.save_error.clone().unwrap_or_else(|| openecraft_i18n::tr_fmt!("Cannot write {}: {}", file, openecraft_i18n::tr("another program changed it")))
     }
 
@@ -329,26 +328,26 @@ impl Session {
         self.saved_as.take()
     }
 
-    /// How many files of a split project another program changed while the last one wrote them: they were kept, and the
-    /// caller reads the project again.
+    /// How many files of a split project another program changed before the last one wrote them: they were kept, and
+    /// [`Session::take_in_kept`] reads them.
     pub fn saved_as_kept(&self) -> usize {
         self.saved_as_kept
     }
 
     /// The files of the Save as are written, or could not be: a job gives the manifest its name, or removes what a job
     /// that ended with a panic left.
-    pub(super) fn placed(&mut self, place: Place, written: Arc<Project>, rev: u64, result: Result<Written, String>) {
+    pub(super) fn placed(&mut self, place: Place, written: Arc<Project>, rev: u64, wrote: Written, result: Result<(), String>) {
         let runner = self.runner.clone().unwrap_or_else(Runner::inline);
         let folder = if let Kind::New(folder) = &place.kind { Some(folder.clone()) } else { None };
-        let wrote = match result {
-            Ok(wrote) => wrote,
-            Err(why) => {
-                if let Some(folder) = folder {
-                    runner.start::<_, ()>("", move |_| folder.clear());
-                }
-                return self.not_saved_as(why);
+        if let Err(why) = result {
+            if let Some(folder) = folder {
+                runner.start::<_, ()>("", move |_| folder.clear());
             }
-        };
+            if let (Kind::File { own: true, .. }, Some(tracked)) = (&place.kind, wrote.tracked) {
+                self.tracked = Some(tracked);
+            }
+            return self.not_saved_as(why);
+        }
         let Some(folder) = folder else {
             // Whole and under its name already.
             let job = Runner::inline().start("", |_| Ok(()));
@@ -401,7 +400,7 @@ impl Session {
                 let (path, mark) = (naming.place.manifest.display().to_string(), self.file_system().barrier());
                 self.saved_as_kept = naming.wrote.foreign;
                 if let Kind::File { own: true, .. } = naming.place.kind {
-                    self.stay_in_file(naming.place.state, naming.wrote);
+                    self.stay_in_file(naming.place.state, naming.written, naming.wrote);
                 } else {
                     self.move_to(naming.place, naming.written, naming.wrote, naming.rev, mark);
                 }
@@ -467,12 +466,30 @@ impl Session {
         }
     }
 
+    /// Files of a split project that another program changed, kept by the job that wrote `written`: the project is read
+    /// again and the changes made here since are made on it, as after a merge of git ([`Session::take_in_kept`]).
+    fn keep_foreign(&mut self, written: Arc<Project>, wrote: &Written) {
+        if wrote.foreign > 0 {
+            self.foreign = Some(Foreign { base: written, files: wrote.foreign, unread: true });
+        }
+    }
+
+    /// Reads the files the last save kept ([`Session::saved_as_kept`]), if that is not done yet. Call it only where the
+    /// project may change under the front end. An error when they cannot be read now: they are tried again.
+    pub fn take_in_kept(&mut self) -> Result<(), String> {
+        self.settle_foreign();
+        if self.foreign.is_some() { Err(self.foreign_unread()) } else { Ok(()) }
+    }
+
     /// The file of the project holds it as it was at `state`.
-    fn stay_in_file(&mut self, state: u64, wrote: Written) {
-        self.tracked = wrote.tracked;
+    fn stay_in_file(&mut self, state: u64, written: Arc<Project>, mut wrote: Written) {
+        self.tracked = wrote.tracked.take();
         let same = self.history.state() == state;
         self.work_on_copy();
         self.saved = Some(if same { self.history.state() } else { state });
+        let mut base = Arc::unwrap_or_clone(written);
+        base.go_on_as(&self.prj.working_copy());
+        self.keep_foreign(Arc::new(base), &wrote);
     }
 
     /// The project goes on in `place`, which holds `written`: the project of the revision
@@ -509,6 +526,7 @@ impl Session {
         if let Kind::File { .. } = place.kind {
             self.attach(from, None, Vec::new());
             self.agree_raise();
+            self.keep_foreign(Arc::new(base), &wrote);
             self.tracked = wrote.tracked;
             self.saved = Some(if same { self.history.state() } else { place.state });
             return;

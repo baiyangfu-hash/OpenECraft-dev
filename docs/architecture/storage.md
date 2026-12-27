@@ -1532,8 +1532,10 @@ it runs at once on the calling thread; the command line and the servers do not u
 - **Save as a file,** and Save of a project in one (`Session::save_file_beside`, `Kind::File`): the front end gives the
   function that writes it (backup, check for a newer format, a file beside it renamed over; a split project only its
   changed files), the job runs it. The record of the counter is kept before the file is written. The edits made meanwhile
-  are not in the file: the project counts as changed. Files of a split project that another program changed are kept and
-  read in on the window's thread, as before.
+  are not in the file: the project counts as changed. Files of a split project that another program changed are kept;
+  then the whole project is read on the window's thread and what was edited since the job started is made on it again, as
+  after a merge of git (`Session::take_in_kept`). Where both changed one value, theirs stays and the conflict is listed.
+  After an error the session keeps the stamps of the files the job wrote: the next access may finish such a save.
 - **Save as of a branch** takes any of these ways. The branch is written as ever while the job runs, has every step made
   meanwhile, and is left when the project moves.
 - **Telling the guests** (`session/telling.rs`): the lines of the host's steps and the answers to its guests wait in one
@@ -1580,6 +1582,7 @@ What still runs on the window's thread:
   (`Session::save_again_beside`). To move the rest, the read needs a job of its own that Save, Save as, the folds and what
   leaves the project wait for;
 - the second try of a Save whose job failed for another reason, or that met such files where the fold did not look;
+- for a guest's request, the check of the lease on a share before it is applied, and the fold a guest asks for;
 - Save and Save as of a session that follows a host as its guest: the whole project is compared with the files. To move it,
   the job must not write while the session takes the host's place, or its host changes.
 

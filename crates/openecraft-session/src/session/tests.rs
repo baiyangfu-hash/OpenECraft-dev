@@ -890,7 +890,6 @@ fn files_of_another_program_are_taken_over_and_undo_keeps_them() {
     assert_eq!((saved.changed, saved.foreign), (1, 1));
     let names = s.tracked.as_ref().unwrap().foreign().clone();
     let (Loaded { project: disk, .. }, read) = FolderStore::read(&index).unwrap();
-    s.mark_saved();
     s.take_over(&disk, &names, read);
     assert!(s.prj == disk && !s.dirty());
     assert_eq!((s.prj.pages[0].description.as_str(), s.prj.pages[1].description.as_str()), ("Ours", "Theirs"));

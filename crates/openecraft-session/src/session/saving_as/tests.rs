@@ -419,6 +419,36 @@ fn a_file_is_written_beside_the_window_and_the_edits_since_stay_unsaved() {
     assert!(!s.dirty(), "as the file has it");
 }
 
+/// The stamps of a save that is recorded and not finished: the next access finishes it, and what is edited since is no
+/// change by both.
+#[test]
+fn a_split_project_whose_save_ended_with_an_error_is_saved_the_next_time() {
+    use openecraft_core::store::FolderStore;
+    let dir = std::env::temp_dir().join(format!("openecraft-session-split-error-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let index = dir.join("plant.oecp");
+    FolderStore::create(&index, &demo_project()).unwrap();
+    let (loaded, tracked) = FolderStore::read(&index).unwrap();
+    let mut s = Session::new(Project::default(), None);
+    s.replace(loaded.project, Some(index.display().to_string()), Some(tracked));
+    s.set_runner(Some(threads()));
+    let save = |s: &mut Session, fails: bool| {
+        let write: WriteFile = Box::new(move |path, prj, tracked| {
+            let saved = FolderStore::save_to(path, prj, tracked)?;
+            if fails { Err("another program has a file".into()) } else { Ok(saved.foreign) }
+        });
+        assert!(s.save_file_beside(index.to_str().unwrap(), write));
+        s.finish_save_as();
+        s.take_saved_as().unwrap()
+    };
+    rename_page(&mut s, 0, "First");
+    assert!(save(&mut s, true).is_err() && s.dirty());
+    rename_page(&mut s, 0, "Second");
+    assert!(save(&mut s, false).is_ok() && s.saved_as_kept() == 0 && !s.dirty());
+    assert_eq!(FolderStore::read(&index).unwrap().0.project.pages[0].name, "Second");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn a_file_that_cannot_be_written_stays_as_it_was_at_every_change() {
     const FILE: &str = "/projects/plant.oec";
@@ -442,7 +472,7 @@ fn a_file_that_cannot_be_written_stays_as_it_was_at_every_change() {
     }
 }
 
-/// The share does not answer for a moment, so that nobody can tell/// The share does not answer for a moment, so that nobody can tell what is in the folder.
+/// The share does not answer for a moment, so that nobody can tell what is in the folder.
 #[test]
 fn a_project_that_is_there_already_outlives_a_save_as_to_its_folder() {
     let (gated, s) = gated();
