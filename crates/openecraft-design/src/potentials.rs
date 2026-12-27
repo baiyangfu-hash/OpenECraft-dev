@@ -466,11 +466,7 @@ impl Places {
 /// point counts where its name is that of a potential.
 pub fn places(prj: &Project, nl: &Netlist) -> Vec<Places> {
     let symbols = prj.symbol_table();
-    let label = |q: &PinRef| {
-        let s = prj.pages.get(q.page).and_then(|page| page.symbols.get(q.sym)).filter(|s| !s.label.is_empty())?;
-        let func = s.func(&*symbols.get(&s.sym)?);
-        matches!(func, crate::symbols::Func::Potential | crate::symbols::Func::Interruption).then_some((s.label.as_str(), func == crate::symbols::Func::Potential))
-    };
+    let label = |q: &PinRef| crate::netlist::name_given(prj, &symbols, *q);
     let mut found: std::collections::BTreeMap<&str, Places> = prj.potentials.iter().map(|d| (d.name.as_str(), Places::default())).collect();
     let nets = || nl.nets.iter().filter(|n| n.named);
     for (name, _) in nets().flat_map(|n| &n.pins).filter_map(label).filter(|l| l.1) {
