@@ -172,3 +172,49 @@ fn the_findings_of_plugins_give_way_when_all_is_over_the_limit() {
     assert_eq!(write(&place, with(5000)), Ok(true));
     assert_eq!(place.read(), results(), "those of the program are kept");
 }
+
+/// Another check reads a drawing from a file replaced since the open, or fails to, while this one is named (here in the
+/// function that names it): what this one finds then is not kept, whether the other keeps the drawing or not.
+#[test]
+fn a_file_found_changed_while_a_check_is_named_keeps_nothing() {
+    use crate::analysis::Analysis;
+    use crate::ext::{Check, CheckQueries, Findings, Reads};
+    use crate::model::Page;
+    use crate::report_queries::Area;
+    let found = |content: Option<&[u8]>, option: bool, other: fn(&Page)| {
+        let fs = folder();
+        let mut prj = ProjectFolderStore::open_in(&fs, Path::new(MANIFEST)).unwrap().load().unwrap().project;
+        let page = prj.pages.iter().position(|p| p.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())).unwrap();
+        let read = prj.pages[page].clone();
+        let file = Path::new(MANIFEST).parent().unwrap().join(storage::graphics::path(read.id));
+        if option {
+            prj.model_options.options.push(crate::options::ModelOption { name: "A".into(), active: true, members: [read.id].into(), ..Default::default() });
+            crate::options::set_active(&mut prj, "A", false).unwrap();
+            assert!(prj.pages.iter().all(|p| p.id != read.id) && prj.whole_pages().any(|p| p.id == read.id));
+        }
+        if let Some(content) = content {
+            fs.write(&file, content).unwrap();
+        }
+        let mut check = Check::reading("module", "Module", &[Area::Pages, Area::Rest], |_| Ok(Vec::new()));
+        let Reads::Declared(declared) = &mut check.reads else { unreachable!() };
+        declared.content = Some(Arc::new(move |rd| {
+            let name = content_key(&rd.view(&[Area::Pages, Area::Rest]), false, &"module");
+            other(&read);
+            name
+        }));
+        let mut cache = CheckQueries::default();
+        cache.adopt(Findings::default());
+        cache.issues(&check, &prj, &Analysis::default()).unwrap();
+        cache.take_found().content.len()
+    };
+    let empty = storage::graphics_file(Page::default().graphics()).unwrap();
+    let (peek, load): (fn(&Page), fn(&Page)) = (|p| p.with_graphics(|_| ()), |p| {
+        let _ = p.graphics();
+    });
+    for other in [peek, load] {
+        assert_eq!(found(None, false, other), 1, "the file of the open");
+        assert_eq!(found(Some(&empty), false, other), 0, "another file");
+        assert_eq!(found(Some(&empty), true, other), 0, "the page of an inactive option");
+        assert_eq!(found(Some(b"{"), false, other), 0, "a damaged file");
+    }
+}

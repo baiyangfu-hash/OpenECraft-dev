@@ -69,13 +69,15 @@ fn check_query(db: &Db, _: ()) -> Result<Checked, Error> {
     // SAFETY: `CheckQueries::ask` sets the context from references that outlive the call and clears it before returning.
     let (prj, an, known) = unsafe { (&*prj, &*an, known.map(|known| &*known)) };
     let rd = Reader::recording(prj, an, db, &d.areas, slice.as_deref());
+    // Before the name: checks that run at the same time read the same drawings, so a file may show as changed
+    // while this one is still being named.
+    let files = known.and(d.content.as_ref()).map(|_| drawing_files(prj));
     // Named only where the check would run: an edit it does not read costs nothing.
     let content = known.and(d.content.as_ref()).and_then(|name| name(&rd));
     let taken = known.zip(content.as_ref()).and_then(|(known, name)| known.get(name));
     if let Some(issues) = taken {
         return Ok(Checked { issues: Ok(issues.clone()), content });
     }
-    let files = content.is_some().then(|| drawing_files(prj));
     let issues = (d.run)(&rd);
     // Ended before it was done: nothing to keep.
     if super::cancel::seen() {
