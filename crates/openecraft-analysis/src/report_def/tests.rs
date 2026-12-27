@@ -2444,7 +2444,7 @@ fn connections_are_filtered_by_kind_and_administration() {
     use openecraft_core::model::{ConnDef, JumperKind};
     use openecraft_core::netlist::Connection;
     let mut prj = demo_project();
-    let ends: Vec<u64> = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.sym == "coil").map(|s| s.id).take(2).collect();
+    let ends: Vec<u64> = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.sym == "lamp").map(|s| s.id).take(2).collect();
     prj.pages[0].conn_defs.push(ConnDef { id: 999_999, from: Some(PinKey(ends[0], 0)), to: Some(PinKey(ends[1], 1)), number: "U1".into(), ..Default::default() });
     let an = Analysis::build(&prj);
     let list = |filter: &str| {
