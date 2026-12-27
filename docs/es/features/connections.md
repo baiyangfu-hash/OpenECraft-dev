@@ -76,6 +76,12 @@ El tipo de conductor, el artículo, la longitud y la capa se definen para varios
 las conexiones elegidas en el panel Conexiones; *(varios)* figura donde difieren. El panel muestra el tipo de conductor y el artículo con los que se
 realiza una conexión, también los de su clase, su potencial o el proyecto.
 
+Un **punto de definición de potencial** (*Insertar › Punto de definición de potencial*, símbolo `pot_def`) está sobre un hilo y nombra el
+potencial de su red, también donde no hay ningún símbolo de potencial en un extremo. Un clic coloca uno con el nombre que la red ya tiene, o uno libre
+(`P1`); arrastrar sobre varios hilos coloca uno en cada uno. La conexión entre los aparatos sigue siendo una. Las propiedades del punto, y de todo
+símbolo de potencial, definen el potencial: señal, tipo, tensión, frecuencia, contrapotenciales, color, sección, tipo de conductor, artículo y
+capa, para todo el potencial.
+
 ## Clases de conexión
 
 Las **clases de conexión** (*Conexiones › Clases de conexión*) dan a los cables que

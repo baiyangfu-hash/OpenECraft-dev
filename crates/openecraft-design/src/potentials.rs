@@ -604,6 +604,16 @@ pub fn places(prj: &Project, nl: &Netlist) -> Vec<Places> {
     out
 }
 
+/// The name a new potential definition point takes on the wire `wire` (by id): that of its net, which it then only
+/// defines; on a net without a name a free one (`P1`), so that it joins no other potential.
+pub fn point_name(prj: &Project, open: &Netlist, wire: u64) -> String {
+    if let Some(net) = open.net_of_wire(wire).filter(|n| n.named) {
+        return net.name.clone();
+    }
+    let drawn: HashSet<&str> = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.label.as_str()).collect();
+    (1..).map(|n| format!("P{n}")).find(|n| !drawn.contains(n.as_str()) && prj.potentials.iter().all(|d| d.name != *n)).unwrap_or_default()
+}
+
 /// A name of a potential in the drawing: the potential itself or one of its signals ([`tree`]).
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct SignalNode {

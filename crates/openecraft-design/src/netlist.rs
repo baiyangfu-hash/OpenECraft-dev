@@ -15,7 +15,7 @@ pub mod landing;
 pub use landing::landings;
 mod page_edit;
 mod supply;
-pub(crate) use supply::{name_given, on_potential_symbol};
+pub(crate) use supply::{name_given, on_definition_point, on_potential_symbol};
 pub use supply::supply_connections;
 pub(crate) use page_edit::{same_connections, same_cored};
 
@@ -481,7 +481,8 @@ fn end_counts(prj: &Project, page: &Page) -> HashMap<(i64, i64), (P, usize)> {
             }
         }
     }
-    for s in &page.symbols {
+    // A potential definition point lies on its wire: nothing branches off there.
+    for s in page.symbols.iter().filter(|s| s.sym != crate::symbols::POTENTIAL_POINT) {
         if let Some(def) = prj.symbol(&s.sym) {
             for i in 0..def.pins.len() {
                 let q = def.pin_world(i, s.pos, s.rot, s.mirror);
