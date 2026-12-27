@@ -110,15 +110,17 @@ fn tag(text: &str, at: usize) -> Option<(&str, usize)> {
 }
 
 /// The records of the export beside its pages the import does not read, counted by their
-/// name, and the properties of the project record (`O14`). Only the tags are looked at, so
-/// a large export stays text.
+/// name, and the properties of the project record (`O14`). A record is passed over up to its
+/// own end tag, as [`super::pages`] does it, so a damaged one hides no other and a large
+/// export stays text.
 pub(super) fn records(text: &str, properties: &mut Properties) -> Vec<Entry> {
     // Read, or tables the pages are drawn with.
     const READ: [&str; 6] = ["ESymLib", "O76", "O46", "O21", "O4", "O117"];
+    // The XML reader ends a tag at the first `>`, also at one in an attribute.
+    let element = |inner: &str| xml::parse(&format!("<{}/>", inner.trim_end_matches('/').replace('>', "&gt;"))).ok();
     let mut found: BTreeMap<String, Entry> = BTreeMap::new();
+    let mut project = Element { name: "O14".into(), ..Default::default() };
     let mut at = text.find("<EplanPxfRoot").and_then(|i| tag(text, i)).map_or(text.len(), |t| t.1);
-    // The depth in the record being passed over; the records of the project are its children.
-    let mut depth = 0usize;
     while let Some(start) = text[at..].find('<').map(|i| at + i) {
         if text[start..].starts_with("<!--") {
             at = text[start..].find("-->").map_or(text.len(), |i| start + i + 3);
@@ -126,39 +128,31 @@ pub(super) fn records(text: &str, properties: &mut Properties) -> Vec<Entry> {
         }
         let Some((inner, end)) = tag(text, start) else { break };
         at = end;
-        if inner.starts_with(['!', '?']) {
+        let name = inner.split(|c: char| c.is_whitespace() || c == '/').next().unwrap_or_default();
+        // An end tag, a declaration.
+        if name.is_empty() || name.starts_with(['!', '?']) {
             continue;
         }
-        if inner.starts_with('/') {
-            depth = depth.saturating_sub(1);
+        // The records of the project are inside it or follow it.
+        if name == "O14" {
+            project.attributes = element(inner).map(|e| e.attributes).unwrap_or_default();
             continue;
         }
-        let empty = inner.ends_with('/');
-        if depth == 0 {
-            let name = inner.split(|c: char| c.is_whitespace() || c == '/').next().unwrap_or_default();
-            if name == "O14" {
-                continue;
-            }
-            if is_block(name) {
-                if let Some(stop) = if empty { Some(end) } else { text[end..].find(&format!("</{name}>")).map(|i| end + i + name.len() + 3) } {
-                    if let Ok(record) = xml::parse(&format!("<O14>{}</O14>", &text[start..stop])) {
-                        properties.add(&record);
-                    }
-                    at = stop;
-                    continue;
-                }
-            } else if !name.is_empty() && !READ.contains(&name) {
-                let entry = found.entry(name.to_string()).or_insert_with(|| {
-                    let object = xml::parse(&format!("<{}/>", inner.trim_end_matches('/'))).ok().and_then(|e| e.attribute("A1").map(str::to_string));
-                    Entry { kind: Kind::Record, item: name.into(), object: object.unwrap_or_default(), ..Default::default() }
-                });
-                entry.count += 1;
-            }
+        if !inner.ends_with('/') {
+            let close = format!("</{name}>");
+            at = text[end..].find(&close).map_or(end, |i| end + i + close.len());
         }
-        if !empty {
-            depth += 1;
+        if is_block(name) {
+            project.children.extend(xml::parse(&text[start..at]).ok());
+        } else if !READ.contains(&name) {
+            let entry = found.entry(name.to_string()).or_insert_with(|| {
+                let object = element(inner).and_then(|e| e.attribute("A1").map(str::to_string));
+                Entry { kind: Kind::Record, item: name.into(), object: object.unwrap_or_default(), ..Default::default() }
+            });
+            entry.count += 1;
         }
     }
+    properties.add(&project);
     found.into_values().collect()
 }
 

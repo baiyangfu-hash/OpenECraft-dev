@@ -128,6 +128,7 @@ Connected to	Collegato a
 Connecting…	Connessione in corso…
 Connection class	Classe di collegamento
 Connection class {} already exists	La classe di collegamento {} esiste già
+Connection definition point	Punto di definizione collegamento
 Connection point	Punto di connessione
 Connection point {}	Punto di connessione {}
 Connection points	Punti di connessione
@@ -528,6 +529,7 @@ Not a symbol id: {}	Non è un ID di simbolo: {}
 Not a title block file: {}	Non è un file di cartigli: {}
 Not a valid rule set file: {}	Non è un file di set di regole valido: {}
 Not applicable	Non applicabile
+Not imported	Non importato
 Not in the schematic	Non nello schema
 Not passed	Non superato
 Not rated	Non valutato

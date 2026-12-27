@@ -128,6 +128,7 @@ Connected to	Соединено с
 Connecting…	Подключение…
 Connection class	Класс соединения
 Connection class {} already exists	Класс соединения {} уже существует
+Connection definition point	Точка определения соединения
 Connection point	Точка подключения
 Connection point {}	Точка подключения {}
 Connection points	Точки подключения
@@ -528,6 +529,7 @@ Not a symbol id: {}	Не идентификатор символа: {}
 Not a title block file: {}	Не файл основных надписей: {}
 Not a valid rule set file: {}	Недопустимый файл набора правил: {}
 Not applicable	Не применимо
+Not imported	Не импортировано
 Not in the schematic	Нет на схеме
 Not passed	Не пройдено
 Not rated	Не оценивается
