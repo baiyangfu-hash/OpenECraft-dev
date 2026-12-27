@@ -106,6 +106,9 @@ pub struct SubsystemResult {
     pub elements: Vec<Pl>,
     /// The sum of the PFHd its devices state, also when not all do.
     pub pfh_known: f32,
+    /// Category 3 with at least a medium DCavg and a high MTTFd: d by the simplified procedure, perhaps e by a
+    /// PFHd calculated in detail.
+    pub perhaps_e: bool,
     /// Requirements of the category that are not met.
     pub problems: Vec<IssueText>,
     /// The data the PL needs and nobody gave.
@@ -171,7 +174,10 @@ impl Evaluation {
     }
 }
 
-/// PL of the simplified procedure (figure 5) by category, DCavg and MTTFd band.
+/// PL of the simplified procedure (figure 5) by category, DCavg and MTTFd band. Category 3 with a medium DCavg and
+/// a high MTTFd is d: INRS NS 315 (January 2014), annex 1, has e for category 4 only; in IFA Report 2/2017e,
+/// figure 6.10, that bar reaches from d into e, so e needs a PFHd calculated in detail (annex K, SISTEMA). The text
+/// of the standard itself was not read and its 2023 edition not compared.
 fn figure5(cat: Category, dc: usize, mttfd: usize) -> Option<Pl> {
     use Pl::*;
     let row: [Option<Pl>; 3] = match (cat, dc) {
@@ -180,7 +186,7 @@ fn figure5(cat: Category, dc: usize, mttfd: usize) -> Option<Pl> {
         (Category::Two, 1) => [Some(A), Some(B), Some(C)],
         (Category::Two, _) => [Some(B), Some(C), Some(D)],
         (Category::Three, 1) => [Some(B), Some(C), Some(D)],
-        (Category::Three, _) => [Some(C), Some(D), Some(E)],
+        (Category::Three, _) => [Some(C), Some(D), Some(D)],
         (Category::Four, _) => [None, None, Some(E)],
     };
     row[mttfd.checked_sub(1)?]
@@ -204,7 +210,7 @@ pub fn symmetrise(c1: f32, c2: f32) -> f32 {
 }
 
 fn evaluate_subsystem(prj: &Project, s: &Subsystem) -> SubsystemResult {
-    let mut r = SubsystemResult { name: s.name.clone(), mttfd: None, dc: s.dc, pfh: None, pl: None, elements: Vec::new(), pfh_known: 0.0, problems: Vec::new(), missing: Vec::new(), notes: Vec::new() };
+    let mut r = SubsystemResult { name: s.name.clone(), mttfd: None, dc: s.dc, pfh: None, pl: None, elements: Vec::new(), pfh_known: 0.0, perhaps_e: false, problems: Vec::new(), missing: Vec::new(), notes: Vec::new() };
     if s.devices.is_empty() {
         r.missing.push(IssueText::new(tr_const!("Subsystem {} has no devices"), &[&s.name]));
         return r;
@@ -322,6 +328,7 @@ fn evaluate_subsystem(prj: &Project, s: &Subsystem) -> SubsystemResult {
             _ => {}
         }
         let figure = if r.problems.is_empty() && r.missing.is_empty() { figure5(category, dc, m) } else { None };
+        r.perhaps_e = figure.is_some() && category == Category::Three && dc >= 2 && m == 3;
         r.elements.extend(figure);
     }
     if r.problems.is_empty() && r.missing.is_empty() {
@@ -384,7 +391,9 @@ pub fn problems(prj: &Project) -> Vec<Issue> {
             }
         }
         let required = f.required.title();
+        let perhaps_e: Vec<&str> = e.subsystems.iter().filter(|s| s.perhaps_e).map(|s| s.name.as_str()).collect();
         match (e.achieved, e.at_most()) {
+            (Some(Pl::D), _) if f.required == Pl::E && !perhaps_e.is_empty() => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches PL d by the simplified procedure, PL e is required; a PFHd calculated in detail (annex K, SISTEMA) may show e for {}: enter it at the parts of the devices", f.name, perhaps_e.join(", "))),
             (Some(a), _) if a < f.required => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches PL {}, PL {} is required", f.name, a.title(), required)),
             (None, _) if e.below_every_pl() => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches no performance level, PL {} is required", f.name, required)),
             (None, Some(a)) if a < f.required => out.push(crate::issue!(Severity::Error, None, "Safety function {} reaches PL {} at most, PL {} is required", f.name, a.title(), required)),

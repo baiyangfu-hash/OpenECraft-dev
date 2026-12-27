@@ -62,7 +62,7 @@ fn breaking_capacity_below_the_short_circuit_current() {
     let mut k = feeder((FnKind::Breaker1, "16 A", "Breaking capacity: 6 kA"), "2.5 mm²", 10.0);
     assert!(messages(&k).iter().any(|m| m == "-F1: breaking capacity 6 kA below the short-circuit current 10.00 kA"));
     k.prj.electrical.supply.ik_max = 6.0;
-    assert!(!messages(&k).iter().any(|m| m.contains("breaking capacity")));
+    assert!(!messages(&k).iter().any(|m| m.contains("below the short-circuit current")));
     k.prj.parts[0].tech_data.clear();
     assert!(messages(&k).iter().any(|m| m == "-F1: not verified, breaking capacity missing"));
 }
@@ -86,7 +86,7 @@ fn coordination_tables_of_the_manufacturer() {
     k.prj.electrical.coordination.push(Coordination { upstream: up, downstream: down, selectivity: 3.0, backup: 10.0 });
     let fs = faults_of(&k);
     assert_eq!((fs[1].backup.as_deref(), fs[1].breaks()), (Some("-F0"), Some(true)));
-    assert!(!messages(&k).iter().any(|m| m.contains("breaking capacity")));
+    assert!(!messages(&k).iter().any(|m| m.contains("below the short-circuit current")));
     let an = openecraft_analysis::checked_analysis(&k.prj);
     let s = &selectivity(&k.prj, &an.netlist, &an.connections)[0];
     assert_eq!((s.limit, s.basis), (3000.0, Basis::Table));

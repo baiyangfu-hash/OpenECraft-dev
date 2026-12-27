@@ -10,6 +10,8 @@
   without a category, a DCavg and the measures against common cause failure. A function that reaches no
   performance level is reported, and a PFHd with a decimal comma (`2,5E-9`) is read. Missing data and
   requirements that are not met are errors now, not warnings.
+- **Category 3 designs that showed PL e may now show PL d:** with a medium DCavg and a high MTTFd the simplified
+  procedure gives d. Where a PFHd calculated in detail (annex K, SISTEMA) shows e, enter it at the parts.
 - **Short circuit:** missing breaking and making capacity, let-through energy, busbar withstand data and
   lengths or cross-sections of cables are reported per device, and so is a protective device without a
   rated current, which was left out. The report lists them with the defaults a result rests on

@@ -30,7 +30,7 @@ fn simplified_procedure() {
     assert_eq!(figure5(Category::B, 0, 2), Some(Pl::B));
     assert_eq!(figure5(Category::One, 0, 3), Some(Pl::C));
     assert_eq!(figure5(Category::Two, 1, 1), Some(Pl::A));
-    assert_eq!(figure5(Category::Three, 2, 3), Some(Pl::E));
+    assert_eq!(figure5(Category::Three, 2, 3), Some(Pl::D));
     assert_eq!(figure5(Category::Three, 1, 3), Some(Pl::D));
     assert_eq!(figure5(Category::Four, 3, 3), Some(Pl::E));
     assert_eq!(figure5(Category::Four, 3, 2), None);
@@ -80,11 +80,11 @@ fn performance_level_of_a_safety_function() {
     let e = evaluate(&k.prj, &k.prj.electrical.safety[0]);
     // Input: B10d 100000 at 1000 operations per year → MTTFd 1000 a, capped at 100.
     assert_eq!(e.subsystems[0].mttfd, Some(100.0));
-    assert_eq!(e.subsystems[0].pl, Some(Pl::E));
+    assert_eq!(e.subsystems[0].pl, Some(Pl::D));
     assert_eq!((e.subsystems[1].mttfd, e.subsystems[1].pl), (None, Some(Pl::E)));
     // Output: 2 × 1300000 / (0.1 × 50000) → 130 a.
     assert_eq!(e.subsystems[2].mttfd, Some(100.0));
-    assert_eq!(e.achieved, Some(Pl::E));
+    assert_eq!(e.achieved, Some(Pl::D));
     assert!(e.is_met() && problems(&k.prj).is_empty());
 
     // Many operations: the output channel drops to a medium MTTFd.
@@ -286,4 +286,18 @@ fn values_with_an_unknown_unit_are_refused_and_a_coverage_of_99_is_high() {
     assert_eq!((quantity("2,5E-9 1/h", PER_HOUR), quantity("2.5E-9", PER_HOUR), quantity("2.5E-9 FIT", PER_HOUR)), (Some(2.5e-9), Some(2.5e-9), None));
     assert_eq!((quantity("1 300 000 cycles", CYCLES), quantity("1.3 million", CYCLES), quantity("about 5", CYCLES)), (Some(1.3e6), None, None));
     assert_eq!((band(98.99999, [60.0, 90.0, 99.0]), band(98.9, [60.0, 90.0, 99.0])), (3, 2));
+}
+
+#[test]
+fn category_3_reaches_d_and_says_that_a_calculated_pfhd_may_show_e() {
+    let mut k = machine();
+    k.prj.electrical.safety[0].required = Pl::E;
+    assert_eq!(evaluate(&k.prj, &k.prj.electrical.safety[0]).verdict(), Verdict::Fail);
+    let said = "Safety function SF1 Emergency stop reaches PL d by the simplified procedure, PL e is required; a PFHd calculated in detail (annex K, SISTEMA) may show e for Input, Output: enter it at the parts of the devices";
+    assert_eq!(problems(&k.prj).iter().map(|i| i.message()).collect::<Vec<_>>(), [said]);
+    // Entered, it counts.
+    k.prj.parts[0].tech_data = "PFHd: 1E-8".into();
+    k.prj.parts[2].tech_data = "PFHd: 1E-8".into();
+    k.prj.parts[3].tech_data = "PFHd: 1E-8".into();
+    assert_eq!(evaluate(&k.prj, &k.prj.electrical.safety[0]).verdict(), Verdict::Pass);
 }
