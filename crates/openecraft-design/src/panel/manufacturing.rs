@@ -8,7 +8,7 @@ use super::checks::{data_number, item_name, CheckKind};
 use super::{part_by_number, Enclosure, Face, ItemKind};
 use crate::geom::R;
 use crate::model::Project;
-use crate::production::{holes_on, openings, Hole, Opening};
+use crate::production::{holes_on, openings, Hole, Opening, SheetExt};
 use crate::issue::{Issue, Severity};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeSet;
