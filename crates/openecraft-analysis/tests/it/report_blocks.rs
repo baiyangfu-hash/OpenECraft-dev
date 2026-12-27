@@ -24,6 +24,7 @@ fn group_filter_and_whole_report_blocks() {
     let mut prj = demo_project();
     prj.report_blocks.push(ReportBlock { groups: "-Y*".into(), ..block("None", ReportKind::TerminalDiagram) });
     prj.report_blocks.push(ReportBlock { per_group: false, ..block("All", ReportKind::DeviceList) });
+    prj.settle_report_blocks();
     let pages = generate_all(&mut prj).unwrap();
     assert_eq!(pages, 1, "no strip matches -Y*, the device list fits one page");
     let all = block_pages_of(&prj, "All");
@@ -534,7 +535,8 @@ fn the_pages_of_a_block_stay_together_in_one_section() {
     let devices = block_pages_of(&prj, "Devices");
     assert_eq!(sections::of_page(&prj, devices[0]), r);
     assert_eq!(prj.pages[devices[0]].name, "2.1");
-    // Saved with the project.
+    // Saved with the project, with the IDs its blocks have once it is opened.
+    prj.settle_report_blocks();
     let back = Project::from_json(&prj.to_json()).unwrap();
     assert_eq!(back.report_blocks, prj.report_blocks);
 }
@@ -584,6 +586,24 @@ fn a_report_is_not_kept_from_an_interim_routing() {
     output_to_project(&live, &interim, &block_pages_of(&live, "Routes"), &mut target).unwrap();
     let output: Vec<_> = target.pages.iter().filter_map(|p| p.report.as_ref()?.frozen.as_ref()).map(|f| f.rows.clone()).collect();
     assert_eq!(output, wanted);
+}
+
+#[test]
+fn continued_pages_look_like_the_first() {
+    let mut prj = demo_project();
+    let pi = report_page(&mut prj, ReportKind::ConnectionList);
+    let page = &mut prj.pages[pi];
+    (page.description, page.frame, page.title_block) = ("Bağlantı listesi".into(), "A3 own".into(), "Own block".into());
+    page.report.get_or_insert_with(Default::default).scheme = "Short".into();
+    prj.forms.schemes.push(ReportScheme { name: "Short".into(), kind: ReportKind::ConnectionList.into(), form: ReportForm { rows: 3, ..Default::default() } });
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let name = continue_page(&mut prj, &an, pi, false).unwrap();
+    let pages = report_pages(&prj, Some(&name));
+    assert!(pages.len() > 1);
+    for i in pages {
+        let page = &prj.pages[i];
+        assert_eq!((page.description.as_str(), page.frame.as_str(), page.title_block.as_str()), ("Bağlantı listesi", "A3 own", "Own block"), "{}", page.name);
+    }
 }
 
 /// A device list of two rows per page for each name, generated.

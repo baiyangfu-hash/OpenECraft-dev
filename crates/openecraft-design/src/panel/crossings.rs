@@ -8,7 +8,7 @@ use crate::issue::{Issue, Severity};
 use crate::model::routing3d::{Class, DoorCrossing, PathKind};
 use crate::model::Project;
 use crate::netlist::Connection;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Edges closer than this touch, mm.
 const TOUCH: f32 = 0.01;
@@ -49,10 +49,16 @@ impl CableClasses {
     /// By all connections of the project, `conns`: the cores of a cable may start in several line-ups. Empty where
     /// no enclosure of `prj` has a crossing: nothing asks for them.
     pub fn of(prj: &Project, conns: &[Connection]) -> CableClasses {
-        let mut cores: BTreeMap<&str, Vec<&Connection>> = BTreeMap::new();
-        if prj.layout.enclosures.iter().any(|e| !e.door_crossings.is_empty()) {
-            conns.iter().filter(|c| !c.cable.is_empty()).for_each(|c| cores.entry(c.cable.as_str()).or_default().push(c));
+        if prj.layout.enclosures.iter().all(|e| e.door_crossings.is_empty()) {
+            return CableClasses::default();
         }
+        CableClasses::of_cables(prj, conns, &conns.iter().map(|c| c.cable.as_str()).filter(|t| !t.is_empty()).collect())
+    }
+
+    /// Those of the cables `tags`, by all connections of the project. Reads its potentials and cables.
+    pub fn of_cables(prj: &Project, conns: &[Connection], tags: &BTreeSet<&str>) -> CableClasses {
+        let mut cores: BTreeMap<&str, Vec<&Connection>> = BTreeMap::new();
+        conns.iter().filter(|c| tags.contains(c.cable.as_str())).for_each(|c| cores.entry(c.cable.as_str()).or_default().push(c));
         let class = |(tag, cores): (&str, Vec<&Connection>)| Some((tag.to_string(), crate::routing3d::class_of_cable(prj, prj.cable(tag)?, &cores)));
         CableClasses(cores.into_iter().filter_map(class).collect())
     }
