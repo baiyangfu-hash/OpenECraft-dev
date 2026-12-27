@@ -4,7 +4,6 @@ use crate::geom::P;
 use crate::model::page_types::DeviceScope;
 use crate::model::{natural_cmp, InterruptionMode, Project, SymbolInst};
 use crate::properties::{by_place, device_role, DeviceRole};
-use crate::structure;
 use crate::symbols::Func;
 use std::collections::{BTreeMap, HashMap};
 
