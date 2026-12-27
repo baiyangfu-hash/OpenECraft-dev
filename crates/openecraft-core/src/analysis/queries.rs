@@ -49,7 +49,7 @@ use crate::panel::{self, DuctContent, DuctFill, DuctRuns, OpenWire, RoutedWire, 
 use crate::production::Ends;
 use crate::revision::{PageChanges, Revision};
 use crate::routing3d::RouteRule;
-use openecraft_query::{Db, Durability, Error, Query};
+use openecraft_query::{Db, Durability, Error, Query, KEEP_TURNS};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -125,19 +125,15 @@ fn project(db: &Db, pages: &BTreeSet<usize>, real: Option<&dyn Fn(usize) -> bool
 }
 
 fn add_rows(prj: &mut Project, rows: &Rows) {
-    prj.devices.extend(rows.0.iter().map(|(tag, row)| (tag.clone(), row.clone())));
-    prj.strips.extend(rows.1.iter().map(|(tag, row)| (tag.clone(), row.clone())));
+    prj.devices.put_all(&rows.0);
+    prj.strips.put_all(&rows.1);
 }
 
 /// The rows of the devices `tags`.
 fn rows_of<'a>(db: &Db, tags: impl Iterator<Item = &'a str>) -> Result<Rows, Error> {
     let (devices, strips) = (db.input::<(), ByDevice<DeviceData>>("devices", &())?, db.input::<(), ByDevice<StripData>>("strips", &())?);
-    let mut out = Rows::default();
-    for tag in tags {
-        out.0.extend(devices.get_key_value(tag).map(|(tag, row)| (tag.clone(), row.clone())));
-        out.1.extend(strips.get_key_value(tag).map(|(tag, row)| (tag.clone(), row.clone())));
-    }
-    Ok(out)
+    let tags: Vec<&str> = tags.collect();
+    Ok((devices.only(tags.iter().copied()), strips.only(tags)))
 }
 
 fn rows_at(db: &Db, ei: u64) -> Result<Rows, Error> {
@@ -209,7 +205,7 @@ fn rules_of(db: &Db, k: u64) -> Result<Vec<RouteRule>, Error> {
     let layout = crate::model::Layout { route_rules: (*rules).clone(), ..Default::default() };
     let by = WireRules::new(&layout);
     let applies = |n: usize| sub.iter().zip(&wires).any(|(c, (a, b))| by.applies(n, a, b, &c.potential, || panel::network::class_of_net(&prj, &c.net)));
-    Ok((0..rules.len()).filter(|&n| applies(n)).map(|n| rules[n].clone()).collect())
+    Ok((0..rules.len()).filter(|&n| applies(n) || rules[n].lays()).map(|n| rules[n].clone()).collect())
 }
 
 /// The project as the wiring of line-up `k` reads it and the connections of the line-up
@@ -392,6 +388,8 @@ impl PanelQueries {
     /// beyond them only when they name more than pages. `None`: compare everything.
     pub fn sync_changed(&mut self, prj: &Project, conns: &Conns, changes: Option<&ChangeSet>) {
         let low = Durability::Low;
+        // The parts of the field plan that are gone, and what only a closed pane asked for.
+        self.db.turn(KEEP_TURNS);
         self.compared = 0;
         let beyond = changes.is_none_or(ChangeSet::beyond_pages);
         // A removed page or enclosure (their inputs go by position) takes its inputs and the results read from them along.

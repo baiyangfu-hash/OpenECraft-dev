@@ -12,6 +12,7 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-edz` | EDZ import (EPLAN Data Portal archives): parts with connection points and mounting holes, pictures and macros (7-Zip with `sevenz-rust2`) |
 | `crates/openecraft-jt` | JT writer and reader for triangle meshes (JT 8.1 layout, own implementation) |
 | `crates/openecraft-xt` | Parasolid XT writer: triangle meshes as faceted solid and sheet bodies (transmit text, schema V13, own implementation) |
+| `crates/openecraft-git` | The git repository of a project folder, through the installed git: files and project at a revision, state of the repository, changes not committed (`status.rs`), pages that look different between two states (`pages.rs`), the commits that brought the lines of the history (`history.rs`), set-up (`setup.rs`), a commit of the project (`commit.rs`), its branches (`branches.rs`), fetch, pull and push (`sync.rs`), the check before a merge (`merge_check.rs`), programs a repository names itself (`foreign.rs`) |
 | `crates/openecraft-client` | Requests to the parts and project servers and to Autodesk Vault (Vault Data API, uploads and check-ins, item lookup) and decoding of their answers, shared by the applications and the command line; wrapper of the EPLAN Data Portal API (`eplan`) |
 | `crates/openecraft-ui` | Shared egui library: part editor and previews, parts server client, data portal browser, file dialogs |
 | `crates/openecraft-view` | Read-only views of a project shared by the editor's navigator and the project server's web page: pages by structure, devices and their places, page icons, `ProjectView`; view definitions evaluated to rows and trees, also for `openecraft-api` |
@@ -48,6 +49,7 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-core/src/render.rs` | Backend independent page renderer (used by canvas and SVG) |
 | `crates/openecraft-canvas/src/editor.rs` | Interactive canvas (tools, hit testing, pan/zoom) |
 | `crates/openecraft-panes/src/frame_stats.rs` | Frame time and frames per second for the title bar |
+| `crates/openecraft-panes/src/app/standards_ui.rs` | Pane *Standards*: the list of standards and the lists of single kinds, every library item with its standard and pin; the list in the title bar |
 | `crates/openecraft-canvas/src/jobs.rs` | Exports and imports on another thread, their results taken every frame |
 | `crates/openecraft-design/src/ops.rs` | Editing operations (placement defaults, move, rotate, paste, cable cores, page structure, …) |
 | `crates/openecraft-model/src/structure.rs` | Structure identifiers: parse / complete / shorten tags (`=A1+CAB1-K1`) |
@@ -84,13 +86,13 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-parts/src/ifc.rs` | IFC import of part models (small STEP physical file reader) |
 | `crates/openecraft-parts/src/bmecat.rs` | BMEcat catalog import with ETIM / eCl@ss features (small XML reader in `xml.rs`) |
 | `crates/openecraft-parts/src/bundled.rs` | Manufacturer catalogs shipped with OpenECraft (parts folders `catalogs/<id>/`, their files included by `build.rs`): installed by the parts server, used by the example projects |
-| `openecraft/src/app/engineering.rs` | Windows for macros, terminal strips and PLC overview |
+| `openecraft/src/app/engineering.rs`, `crates/openecraft-panes/src/app/engineering.rs` | Dialogs for macros and the marking window; panes of the macros, the terminal strips and the PLC overview |
 | `openecraft/src/app/revisions_ui.rs` | Revisions window with the approval workflow |
 | `openecraft/src/app/compare_ui.rs`, `openecraft/src/app/review_ui.rs`, `openecraft/src/app/requests_ui.rs` | Compare and checkpoints, review tab and tools, change requests |
-| `openecraft/src/app/symbol_editor.rs` / `openecraft/src/app/forms_ui.rs` | Symbol editor and forms (title block / report form) windows |
+| `crates/openecraft-panes/src/app/symbol_editor.rs` / `crates/openecraft-panes/src/app/forms_ui.rs` | Symbol editor and forms (title block / report form) windows |
 | `openecraft/src/app/harness_ui.rs` | Harness window |
 | `openecraft/src/app/languages_ui.rs` | Project languages window: dictionary, export per language |
-| `openecraft/src/app/process_ui.rs` | Hose properties and the fluid and process window (hoses, fluid netlist, device groups, electro-fluid links, PCT loops) |
+| `crates/openecraft-panes/src/app/process_ui.rs` | Hose properties and the fluid and process window (hoses, fluid netlist, device groups, electro-fluid links, PCT loops) |
 | `openecraft/src/app/singleline_ui.rs` | Single-line / multi-line window: device status and the transformations |
 | `openecraft/src/app/integration_ui.rs` | Enterprise integration window: export, import preview, profiles, linked data, log |
 | `crates/openecraft-panes/src/wiring_ui.rs` | Wiring assistant workspace: checklist, current wire, 3D view, progress |
@@ -101,12 +103,12 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-design/src/panel/rooms.rs` | Rooms: floor plan outline and its walls, cabinets standing in them, rails, ducts and wall-mounted devices on walls and ceiling, wall penetrations and where they lead, building entries, their checks |
 | `crates/openecraft-design/src/panel/rack.rs` | 19-inch racks: rack units, 19-inch parts snapped onto whole units, their mounting rails and checks |
 | `crates/openecraft-canvas/src/panel_ui/plan.rs` | Floor plan of a room: drawing and moving walls, placing cabinets |
-| `crates/openecraft-design/src/routing3d.rs` | 3D routing of wires, cables and tubes: rules, routing paths and reservations, grid search, bundles, shields, frozen routes; `routing3d/manual.rs` the routes laid by hand (control points on surfaces, slanted stretches, a route that follows another one) |
+| `crates/openecraft-design/src/routing3d.rs` | 3D routing of wires, cables and tubes: rules, routing paths and reservations, grid search, bundles, shields, frozen routes; `routing3d/manual.rs` the routes laid by hand (control points on surfaces, slanted stretches, a route that follows another one), `routing3d/over_door.rs` cables along a door and over its hinge, the way of a route on a door |
 | `crates/openecraft-core/src/collab.rs` | Shared projects: API types, lock targets and the merge rules of the project server |
 | `crates/openecraft-canvas/src/panel_ui.rs` | Panel layout workspace: navigator, 2D editor, properties; `panel_ui/hand_ui.rs` the tools that lay routes by hand; `panel_ui/view3d.rs` the 3D view (`panel_ui/scene3d.rs` what it shows, kept between frames; `panel_ui/gpu3d.rs` drawn by the graphics card), `panel_ui/routing_ui.rs` the 3D routing (paths, reservations, rules, frozen routes) |
 | `crates/openecraft-model/src/parts.rs` | Parts database, function templates, project parts, CSV import/export |
 | `crates/openecraft-panes/src/parts_ui.rs` | Parts management window, part selection dialog, parts server panel, data portal window |
-| `crates/openecraft-remote/src/remote.rs`, `openecraft/src/app/remote_ui.rs` | Project server client, window and shared editing (locks, merging); rules in `crates/openecraft-core/src/collab.rs` |
+| `crates/openecraft-remote/src/remote.rs`, `crates/openecraft-panes/src/app/remote_ui.rs`, `openecraft/src/app/remote_ui.rs` | Project server client, window and shared editing (locks, merging); rules in `crates/openecraft-core/src/collab.rs` |
 | `crates/openecraft-remote/src/startup.rs` | Settings › On startup and the source of the open project (local file, server project, local copy of one) shown in the status bar and the tooltip of Save |
 | `crates/openecraft-panes/src/vault.rs`, `openecraft/src/app/vault_ui.rs` | Autodesk Vault client and window: browsing, imports, uploads and check-ins, item links; requests in `crates/openecraft-client/src/vault.rs` |
 | `openecraft/src/app.rs` | Application UI (menus, panels, dialogs); the windows in `openecraft/src/app/*_ui.rs` (cables, tables, PLC, plugs, potentials, structure, pages, …) |

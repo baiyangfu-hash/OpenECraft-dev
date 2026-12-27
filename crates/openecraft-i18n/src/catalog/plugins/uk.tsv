@@ -10,6 +10,7 @@ A copper bar needs at least one segment	Мідній шині потрібна �
 A mounting plane cannot be parallel to {}	Монтажна площина не може бути паралельна до {}
 A new formula {} needs its formula	Новій формулі {} потрібен вираз
 A new page type needs the built-in type it is based on: {}	Новому типу сторінки потрібен вбудований тип, на якому він ґрунтується: {}
+A numbering scheme needs segments, each with a key of its own and a step of 1 or more	Схемі нумерації потрібні сегменти, кожен зі своїм ключем і кроком не менше 1
 A page type key is lower case letters, digits and _: {}	Ключ типу сторінки складається з малих літер, цифр і _: {}
 A page type that connects automatically must be analysed	Тип сторінки з автоматичним з'єднанням має аналізуватися
 A pipe run keeps its corners: remove it and add it anew	Траса трубопроводу зберігає свої кути: видаліть її та додайте знову
@@ -17,6 +18,7 @@ A report definition named {} exists already	Визначення звіту з �
 A segment cannot be moved below itself	Сегмент не можна перемістити під самого себе
 A segment needs two different nodes	Ділянці потрібні два різні вузли
 A standard cannot hold {} yet: only {}	Стандарт поки не може містити {}: лише {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Стандарт не може містити {}: елементи цього виду належать до установки або до цього проєкту незалежно від стандарту. До стандарту можуть належати лише {}
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Визначення подання у форматі JSON замість view, як його приймає define_view; воно не зберігається
 A wire needs at least two points	Провід потребує щонайменше двох точок
 A year without a file, made up of clear, partly cloudy and overcast days	Рік без файлу, складений із ясних, частково хмарних і похмурих днів
@@ -193,6 +195,7 @@ Column {} is listed twice	Стовпець {} указано двічі
 Columns of the pattern	Стовпці масиву
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Стовпці на сторінку (page), продовжені по проєкту (project) або сторінками тієї самої структури (ключ аспекту: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Стовпці через кому: Material, Category, Text, Count, Enclosure, Group, No
+Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Схема порівняння для проєкту без спільної історії: об'єкти зіставляються за її ключами зіставлення, а не за ID (standard: схема з постачання)
 Conductive frame that needs equipotential bonding	Струмопровідна рама, яку потрібно включити у вирівнювання потенціалів
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Конфігурація корпусу для конфігуратора виробника корпусів: система, розмір, компоненти, аксесуари й обробка
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Умова конфігуратора, напр. HEATER=yes (порожньо: перемикається вручну)
@@ -450,7 +453,6 @@ Generates a report as table	Створює звіт у вигляді табли
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Генерує однолінійну схему для силових пристроїв схеми, які її ще не мають, на новій оглядовій сторінці після вказаної сторінки
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Генерує програму ЧПК грані для її верстата (ISO G-код, Heidenhain, код пробивання або CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Генерує багатолінійну схему (силові символи, провідники, котушки контакторів) для однолінійних символів сторінки на новій сторінці після неї
-Generates the pages of the report blocks again (replacing the pages they generated before)	Повторно генерує сторінки блоків звітів (замінюючи раніше згенеровані ними сторінки)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Знову створює сторінки блоків звітів на рівні структури та нижче; інші блоки та фіксовані сторінки залишаються без змін
 Generates the program of the busbar machine: cuts, punched holes and bends	Генерує програму верстата для обробки шин: різи, пробиті отвори та згини
 Give a device tag or a part number	Вкажіть позначення пристрою або номер виробу
@@ -470,6 +472,7 @@ Gives a building a lightning protection system or changes it: its class, the num
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	Надає сторінці тип на основі вбудованого типу її виду; графічний тип для сторінки з функціями відхиляється
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Задає виробу проєкту світлорозподіл його виробника з тексту файлу EULUMDAT (.ldt) або IES (.ies) або забирає його; розрахунок освітлення використовує його для кожного світильника з цим виробом
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Задає вікну в стіні або вікну в даху – або кожному вікну приміщення – сонцезахист для денного світла в момент часу або змінює наявний: тканину з часткою світла, яку вона пропускає, і часткою, що є отворами, або ламелі з їхньою шириною, відстанню, нахилом і коефіцієнтом відбиття, і наскільки він опущений. Новий сонцезахист повністю опущений. Частина вікна, яку закриває його сонцезахист, пропускає сонце та небо лише так, як це робить сонцезахист, і розсіює в приміщення решту того, що пропускає сонцезахист; коефіцієнт денного світла розраховується без сонцезахисту
+Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme	Задає номерам символів або визначень функцій проєкту схему нумерації проєкту, елемент бібліотеки, замість постаченої; з remove знову діє постачена. Номерів не змінює: у відповіді наведено елементи, номер яких не відповідає схемі
 Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Задає ділянці рік погоди для денного світла приміщень протягом року (calculate_daylight_year): текст файлу погоди (EPW) з випромінюванням сонця та неба в кожну з 8760 годин року або, коли файлу місця немає під рукою, рік із ясних, частково хмарних і похмурих днів на заданій широті та довготі, який не є погодою жодного місця. Освітленість, яку досягає половина світлових годин року, стає освітленістю ділянки (set_daylight). Виводить денне світло ділянки з місцем року, її годинами сонячного сяйва та тим, що воно посилає на поверхню на землі
 Greatest distance of the conductor holders, mm (default 1000)	Найбільша відстань між тримачами провідника, мм (типово 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	Найбільша відстань між покрівельними гаками вздовж рейки (наземне поле: між стійками вздовж стола) в мм
@@ -555,6 +558,10 @@ Invalid title block elements: {}	Недійсні елементи основн�
 Invalid value for {}: {}	Неприпустиме значення для {}: {}
 Invalid view definition: {}	Неприпустиме визначення подання: {}
 It goes back by itself while nothing moves it forward	Він повертається сам, поки ніщо не рухає його вперед
+It runs in a sandbox without files and network and does not see the project	Він працює в ізольованому середовищі без файлів і мережі та не бачить проєкт
+It runs in a sandbox without files and network: it can read and change the open project	Він працює в ізольованому середовищі без файлів і мережі: може читати й змінювати відкритий проєкт
+It runs in a sandbox without files and network: it can read the open project	Він працює в ізольованому середовищі без файлів і мережі: може читати відкритий проєкт
+It runs with your rights: it can read, change and send all files you have access to	Він працює з вашими правами: може читати, змінювати й надсилати всі файли, до яких ви маєте доступ
 Item id	Ідентифікатор елемента
 Item id of the frame	Ідентифікатор елемента рамки
 Item id of the function it shows; 0: a function of its own	Id елемента функції, яку він показує; 0: власна функція
@@ -565,6 +572,7 @@ Item ids	Ідентифікатори елементів
 Item numbers	Номери елементів
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Елемент {} знаходиться в компонуванні шафи: змініть його за допомогою set_panel_item або place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Елементи, намальовані виділеними, які показує centre_view (у редакторі: типово виділення)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Елементи цих видів належать до установки або до цього проєкту незалежно від стандарту: зміна списку не повинна змінювати вироби, з'єднання чи дані
 Its name	Його назва
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Об'єднати з пристроєм нового позначення, якщо він існує: функції, вироби й дані переходять до нього (типово вимкнено)
 Jumper number	Номер перемички
@@ -576,7 +584,7 @@ Key figures of the project and a list of its device tags	Ключові пока
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Ключові показники проєкту: сторінки, символи, проводи, пристрої, вироби, кабелі та результати перевірок
 Key of a project symbol (list_symbols)	Ключ символу проєкту (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Ключ вбудованого типу, сторінки якого можуть його прийняти (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Ключ елемента: його назва; project для таблиці стилів друку; ключ символу
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme	Ключ елемента: його назва; project для таблиці стилів друку; ключ символу; назва звіту для його форми, <report>/<scheme> для схеми звіту, нумерований вид для схеми нумерації
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Ключ прокладеного елемента: позначення кабелю, hose:від|до для трубки, від|до для проводу
 Key of the type	Ключ типу
 Key of the type (list_page_types)	Ключ типу (list_page_types)
@@ -587,7 +595,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Список з’єднань KiCad плати (вміст файлу .net)
 KiCad symbol library: the content of a .kicad_sym	Бібліотека символів KiCad (вміст файлу .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Вид меблів: desk, shelf, partition або machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Вид елемента бібліотеки, який може містити стандарт: plot_frame, macro, page_template, plot_style_table або symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Вид елемента бібліотеки, який може містити стандарт, як його називає can_hold команди list_standards: наприклад, plot_frame, title_block або symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Вид елемента бібліотеки, як його називає list_numbering_schemes, напр. symbol, function_definition, part, plot_frame (номери макросів файлу бібліотеки макросів: list_macros)
 Kind: machining, punching or busbar	Тип: machining, punching або busbar
 Known length of the cable in m (taken instead of the 3D route)	Відома довжина кабелю в m (береться замість 3D-траси)
@@ -666,7 +674,7 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Виводить рядки текстів проєкту без перекладу для кожної цільової мови з місцями, де вони трапляються
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Перелічує монтажні площини шаф з їхніми поверхнями, листами та стійками
 Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Показує точки монтажу рейок шафи та точки захоплення її пристроїв з їхнім місцем на поверхні, а також пару, якою змонтовано кожен пристрій
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Перелічує схеми нумерації елементів бібліотеки: вид, сегменти й рівні дерева
+Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Перелічує схеми нумерації елементів бібліотеки: вид, сегменти, рівні дерева й стандарт відкритого проєкту, з якого походить схема (general: власна схема проєкту, null: постачена)
 Lists the page templates (built-in and the project's own)	Перелічує шаблони сторінок (вбудовані та власні шаблони проєкту)
 Lists the page types: the built-in ones and those of the project, with their flags	Виводить типи сторінок: вбудовані та типи проєкту, з їхніми ознаками
 Lists the pages of the project	Перелічує сторінки проєкту
@@ -680,8 +688,6 @@ Lists the properties of an object with their values and where they come from	П�
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Перелічує визначення властивостей (вбудовані й користувацькі) з класом об’єкта, групою, типом і одиницею
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Перелічує опорні креслення (DXF / DWG інших фахів) сторінок і поверхів з їхнім розміщенням і шарами
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Перелічує області сторінки (або всіх сторінок) з їхнім контуром, тим, що вони задають, і пристроями, які це отримують
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Виводить блоки звітів деревом за рівнями структури (функція, потім розташування) з їхніми сторінками; фіксовані сторінки з іншого проєкту позначені як заморожені
-Lists the report blocks with their report, scheme, groups and generated pages	Перелічує блоки звітів з їхнім звітом, схемою, групами та згенерованими сторінками
 Lists the report definitions stored in the project	Перелічує визначення звітів, збережені в проєкті
 Lists the report schemes (named report forms) with their settings	Перелічує схеми звітів (іменовані форми звітів) з їхніми параметрами
 Lists the reports (built-in and of plugins): name for report and title	Перелічує звіти (вбудовані та з плагінів): назва для report і заголовок
@@ -847,6 +853,7 @@ No built-in check is named {}: it applies to a check of a plugin of that name (l
 No built-in page type {}	Немає вбудованого типу сторінки {}
 No bus system {}	Немає шинної системи {}
 No checkpoint {}	Немає контрольної точки {}
+No comparison scheme {}	Немає схеми порівняння {}
 No connection class {}	Немає класу з’єднання {}
 No connection point {} on this page	На цій сторінці немає точки підключення {}
 No connection symbol with id {}	Немає символу з'єднання з id {}
@@ -1066,6 +1073,7 @@ Plot frame (list_frames); empty = the project default	Рамка аркуша (l
 Plot frames, title blocks and page templates of the project	Рамки креслень, основні написи і шаблони сторінок проєкту
 Plug tag, e.g. -X10	Позначення штекера, напр. -X10
 Plugin id '{}' is not snake_case	Ідентифікатор плагіна '{}' не у форматі snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Плагін {} – це програма: з файлу завантажуються лише плагіни WASM
 Plugin {} is loaded twice	Плагін {} завантажено двічі
 Plugin {} needs a newer OpenECraft (API {})	Плагіну {} потрібна новіша версія OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Плагін {}: команді {} не потрібен проєкт, але вона може його змінити; без проєкту може виконуватися лише команда з ефектом read
@@ -1240,6 +1248,7 @@ Seconds for the whole way (default: 1)	Секунд на весь шлях (за
 Segment name or id	Назва або ідентифікатор ділянки
 Segment path, e.g. Plant/Area 1	Шлях сегмента, напр. Plant/Area 1
 Segments not to use, comma separated	Ділянки, яких слід уникати, через кому
+Segments of the scheme: {}	Сегменти схеми: {}
 Selective up to this short-circuit current in kA (0: not given)	Селективний до цього струму короткого замикання в kA (0: не задано)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Селективність і резервний захист пар пристроїв із таблиць виробників за номером виробу; додає, замінює або вилучає запис
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Переміщує символи, тексти, зображення та фігури на задній план відносно інших того ж виду
@@ -1432,6 +1441,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Текст, поки зміна на перевірці або була відхилена
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Текст; заповнювачі, як-от {page} або {prop:Name}, підставляються під час відображення
 The ID this computer has in the project, as its entry in the client table holds it	ID цього комп'ютера в проєкті, як його зберігає запис у таблиці клієнтів
+The archive has no {}	В архіві немає {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Плечі кута – один вертикальний і один горизонтальний напрямок, наприклад down left, а не {}
 The cable definition line crosses no wire	Лінія визначення кабелю не перетинає жодного проводу
 The cable definition line has no length	Лінія визначення кабелю не має довжини
@@ -1466,6 +1476,7 @@ The items would leave the page	Елементи вийшли б за межі с
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Ключ елемента; для відкріплення також ID закріплення, як його видає list_library_items
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Ключ проєкту в записі цього комп'ютера, під яким позначаються віддані номери (типово: проєкт, якому належить ID комп'ютера)
 The kind of the item, e.g. part, symbol or title_block	Вид елемента, наприклад part, symbol або title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Схему маркування {} вибрано для експорту маркування: після цієї зміни її не матиме жоден стандарт проєкту
 The length must not be negative	Довжина не може бути від'ємною
 The library items of the project with their IDs and content hashes	Елементи бібліотеки проєкту з їхніми ID та хешами вмісту
 The line of a crossing is vertical or horizontal, not {}	Лінія перехрестя – vertical або horizontal, а не {}
@@ -1492,13 +1503,18 @@ The program as Structured Text	Програма у вигляді структу
 The project has no check scheme {}, and it cannot be read as a file: {}	У проєкті немає схеми перевірки {}, і її не можна прочитати як файл: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	Проєкт не має літерних кодів: виберіть систему або задайте коди класів
 The project has no library item {} of the kind {}	У проєкті немає елемента бібліотеки {} виду {}
+The project has no numbering scheme of the kind {}	У проєкті немає схеми нумерації виду {}
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Проєкт бази злиття у вигляді JSON файлу проєкту (немає: нічого спільного не було)
 The project of the other side, as the JSON of a project file	Проєкт іншої сторони у вигляді JSON файлу проєкту
 The reference drawing {} has no layer {}	В опорного креслення {} немає шару {}
 The reference point of the plot has no latitude and longitude: give both	Опорна точка ділянки не має широти та довготи: вкажіть обидві
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Області, що містять точку або символ, спочатку найвнутрішніша, і структура, що там діє
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Таблицю замін {} використовує формат {}: після цієї зміни її не матиме жоден стандарт проєкту
+The report definition {} is used by {}: after this change no standard of the project would have it	Визначення звіту {} використовують {}: після цієї зміни його не матиме жоден стандарт проєкту
+The report scheme {} is used by {}: after this change no standard of the project would have it	Схему звіту {} використовують {}: після цієї зміни її не матиме жоден стандарт проєкту
 The rotation must be 0, 90, 180 or 270	Поворот має бути 0, 90, 180 або 270
 The scheme names columns the report does not have: {}	Схема називає стовпці, яких немає у звіті: {}
+The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Сегменти за порядком: об'єкти з ключем key (сегмент points порівнюється з точками підключення елемента), показуваною назвою name (типово назва постаченого сегмента з цим ключем) і кроком step нових номерів (типово 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Частка денного світла, яку забруднення залишає на склі вікон, понад 0 до 1 (типово 0,9)
 The share of the wire's length must be from 0 to 1	Частка довжини проводу має бути від 0 до 1
 The standard to copy it from (default: the one it resolves from)	Стандарт, з якого копіювати (типово: той, з якого він знаходиться)
@@ -1511,6 +1527,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Пр�
 The text height must be at least 0.5 mm	Висота тексту має бути щонайменше 0,5 мм
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Текст, введений у кожне поле введення подання, за назвою поля, наприклад {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Час руху має бути від 0,01 до 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Основний напис {} використовують сторінки {}: після цієї зміни його не мав би жоден стандарт проєкту
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Два плечі кута, вертикальне й горизонтальне, наприклад down left (типово: за проводами в цій точці, інакше down right)
 The value must be a number	Значення має бути числом
 The value of the input {} must be a text	Значення поля введення {} має бути текстом

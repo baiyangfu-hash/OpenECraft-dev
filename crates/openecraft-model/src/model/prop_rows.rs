@@ -93,6 +93,12 @@ impl PropRows {
         })
     }
 
+    /// The objects whose rows differ in `other`.
+    pub fn differing(&self, other: &PropRows) -> std::collections::BTreeSet<ObjectId> {
+        let lacks = |a: &PropRows, b: &PropRows| a.rows.iter().filter(|(key, cell)| b.rows.get(key) != Some(cell)).map(|(key, _)| key.0).collect::<Vec<_>>();
+        lacks(self, other).into_iter().chain(lacks(other, self)).collect()
+    }
+
     pub fn has_object(&self, object: ObjectId) -> bool {
         self.rows.range(object_range(object)).next().is_some()
     }
@@ -173,6 +179,12 @@ impl PropRows {
     /// Whether `retain_objects` would remove a row.
     pub fn has_dead(&self, live: impl Fn(ObjectId) -> bool, known: impl Fn(PropId) -> bool) -> bool {
         self.rows.iter().any(|(k, c)| !live(k.0) && !matches!(c, Cell::Raw(_)) && known(k.1))
+    }
+
+    /// The objects whose rows differ between this and `other`.
+    pub fn changed_objects(&self, other: &PropRows) -> std::collections::BTreeSet<ObjectId> {
+        let lacks = |a: &PropRows, b: &PropRows| a.rows.iter().filter(|(k, c)| b.rows.get(k) != Some(c)).map(|(k, _)| k.0).collect::<Vec<_>>();
+        lacks(self, other).into_iter().chain(lacks(other, self)).collect()
     }
 
     /// The rows of the objects `pick` selects.

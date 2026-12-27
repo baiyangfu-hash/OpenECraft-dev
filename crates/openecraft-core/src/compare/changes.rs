@@ -44,6 +44,8 @@ pub struct ObjectChange {
     pub object: &'static str,
     /// The id of the object, the same in `a` and `b`; `None` for an object paired by its name.
     pub id: Option<u64>,
+    /// Its id in `a` where a comparison scheme paired it with another one (`super::matching`).
+    pub old_id: Option<u64>,
     /// The name of the object in `b` (in `a` when removed).
     pub name: String,
     /// The page the object is on in `b` (in `a` when removed), by id.
@@ -56,8 +58,8 @@ pub struct ObjectChange {
 }
 
 impl ObjectChange {
-    fn whole(kind: Kind, object: &'static str, id: Option<u64>, name: String, page: Option<u64>) -> ObjectChange {
-        ObjectChange { kind, object, id, name, page, property: String::new(), old: String::new(), new: String::new() }
+    pub(super) fn whole(kind: Kind, object: &'static str, id: Option<u64>, name: String, page: Option<u64>) -> ObjectChange {
+        ObjectChange { kind, object, id, old_id: None, name, page, property: String::new(), old: String::new(), new: String::new() }
     }
 }
 
@@ -109,6 +111,45 @@ pub fn step(a: &Project, b: &Project, i: usize) -> Vec<ObjectChange> {
             }
         }
         _ => {}
+    }
+    out
+}
+
+/// The fields of the project that differ and that [`changes`] has no record for, by their names in the
+/// files. Not the counters and hidden ids, which follow from other changes, nor the rows of property
+/// values, which the records of their objects hold. Lists every field, so a new one is a compile
+/// error here until it is compared or left out.
+pub fn unlisted(a: &Project, b: &Project) -> Vec<&'static str> {
+    macro_rules! differing {
+        ([$($field:ident),* $(,)?], left out: [$($other:ident),* $(,)?]) => {{
+            let Project { $($field,)* $($other: _,)* } = a;
+            let mut out = Vec::new();
+            $(if *$field != b.$field {
+                out.push(stringify!($field));
+            })*
+            out
+        }};
+    }
+    let mut out = differing!(
+        [
+            sections, import_sources, foreign_keys, device_tags, numbering, revisions, template, wiring_marks, mounting_marks, preplanning, plot_table, review, inspection, electrical, grid, property_db,
+            accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, simulation, extra,
+        ],
+        left out: [
+            // Compared by `changes`.
+            info, pages, parts, devices, layout, cables, wire_numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, harnesses, symbols, forms,
+            report_blocks, configuration, marking, fluid, pct_loops, languages, structures, page_templates, page_types, scripts, numbering_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, workflow, standards,
+            // Follow from other changes, or are not stored.
+            format, baselines, names, stored_names, library_ids, property_rows, next_id, client, id_floor, symbol_cache, function_places,
+        ]
+    );
+    // `changes` pairs the pages by id: another order of them is no record.
+    let order = |x: &Project, y: &Project| -> Vec<u64> {
+        let there: BTreeSet<u64> = y.pages.iter().map(|p| p.id).collect();
+        x.pages.iter().map(|p| p.id).filter(|id| there.contains(id)).collect()
+    };
+    if order(a, b) != order(b, a) {
+        out.push("pages");
     }
     out
 }
@@ -198,7 +239,7 @@ fn pages(a: &Project, b: &Project, out: &mut Vec<ObjectChange>) {
 
 /// The fields of a record that differ, by their names in the file; a record that is no JSON
 /// object compares whole.
-fn fields<T: Serialize>(old: &T, new: &T) -> Vec<(String, String, String)> {
+pub(crate) fn fields<T: Serialize>(old: &T, new: &T) -> Vec<(String, String, String)> {
     let (o, n) = (serde_json::to_value(old).unwrap_or(Value::Null), serde_json::to_value(new).unwrap_or(Value::Null));
     let text = |v: Option<&Value>| match v {
         None | Some(Value::Null) => String::new(),
@@ -217,7 +258,7 @@ fn fields<T: Serialize>(old: &T, new: &T) -> Vec<(String, String, String)> {
 
 fn changed<T: Serialize>(object: &'static str, id: Option<u64>, name: &str, old: &T, new: &T, out: &mut Vec<ObjectChange>) {
     for (property, o, n) in fields(old, new) {
-        out.push(ObjectChange { kind: Kind::Changed, object, id, name: name.into(), page: None, property, old: o, new: n });
+        out.push(ObjectChange { kind: Kind::Changed, object, id, old_id: None, name: name.into(), page: None, property, old: o, new: n });
     }
 }
 

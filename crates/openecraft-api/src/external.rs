@@ -13,7 +13,7 @@
 //! the drawings of its pages, and a command's answer keeps those on disk (`answered_project`).
 
 use crate::params::{Param, Text};
-use crate::trust::{may_change, Unchanged};
+use crate::trust::{may_change, Abilities, Archive, ArchiveFiles, Judge, Signature, Unchanged};
 use crate::{Charset, Effect, Export, Exported, Imported, LetterScheme, Registry, Table};
 use crate::{Info, Plugin, API_VERSION};
 use openecraft_core::model::{graphics_apart, Project};
@@ -28,6 +28,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 pub mod gateway;
+mod wasm;
 
 pub const MANIFEST: &str = "plugin.json";
 
@@ -64,7 +65,14 @@ pub(crate) struct Manifest {
     /// The highest one; without it every later version.
     #[serde(default)]
     api_max: Option<u32>,
+    #[serde(default)]
     pub(crate) run: Vec<String>,
+    /// A module of the folder instead of a program ([`wasm`]).
+    #[serde(default)]
+    wasm: Option<String>,
+    /// What the module may do ([`wasm::Capability`]).
+    #[serde(default)]
+    capabilities: Vec<String>,
     /// `false`: its entries need no drawings unless one says otherwise (`"graphics"` of an entry).
     #[serde(default = "yes")]
     graphics: bool,
@@ -74,24 +82,49 @@ fn first_api() -> u32 {
     1
 }
 
-/// The manifest of the plugin in folder `dir`, refused when it does not run with this API version.
+/// The manifest of the plugin in folder `dir`, refused when it does not run with this API version or
+/// names a module against the rules of WASM plugins ([`wasm::rules`]).
 pub(crate) fn manifest(dir: &Path) -> Result<Manifest, String> {
     let path = dir.join(MANIFEST);
     let text = std::fs::read_to_string(&path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
     let m: Manifest = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
-    match m.api_max {
-        Some(max) if max < API_VERSION || m.api > API_VERSION => {
-            let kind = if m.api > API_VERSION { crate::ErrorKind::NeedsUpgrade } else { crate::ErrorKind::Refused };
-            return Err(crate::coded(kind, tr_fmt!("Plugin {} supports API {} to {}, this OpenECraft has API {}", m.info.id, m.api, max, API_VERSION)));
-        }
-        None if m.api > API_VERSION => return Err(crate::coded(crate::ErrorKind::NeedsUpgrade, tr_fmt!("Plugin {} needs a newer OpenECraft (API {})", m.info.id, m.api))),
-        _ => {}
+    in_range(&m)?;
+    if let Some(file) = &m.wasm {
+        wasm::rules(file, &m.run, &m.capabilities).map_err(|e| in_manifest(dir, &e))?;
+        return Ok(m);
     }
     let Some(first) = m.run.first() else {
         return Err(tr_fmt!("{}: the program to run is missing", path.display()));
     };
     program(dir, first)?;
     Ok(m)
+}
+
+/// Whether the plugin runs with this API version.
+fn in_range(m: &Manifest) -> Result<(), String> {
+    match m.api_max {
+        Some(max) if max < API_VERSION || m.api > API_VERSION => {
+            let kind = if m.api > API_VERSION { crate::ErrorKind::NeedsUpgrade } else { crate::ErrorKind::Refused };
+            Err(crate::coded(kind, tr_fmt!("Plugin {} supports API {} to {}, this OpenECraft has API {}", m.info.id, m.api, max, API_VERSION)))
+        }
+        None if m.api > API_VERSION => Err(crate::coded(crate::ErrorKind::NeedsUpgrade, tr_fmt!("Plugin {} needs a newer OpenECraft (API {})", m.info.id, m.api))),
+        _ => Ok(()),
+    }
+}
+
+impl Manifest {
+    pub(crate) fn abilities(&self) -> Abilities {
+        let may = |c: wasm::Capability| self.capabilities.iter().any(|name| name == c.name());
+        match self.wasm {
+            Some(_) => Abilities::Sandbox { read: may(wasm::Capability::ReadProject), edit: may(wasm::Capability::EditProject) },
+            None => Abilities::Everything,
+        }
+    }
+}
+
+/// The error `e` of the manifest in `dir`, with its kind.
+fn in_manifest(dir: &Path, e: &str) -> String {
+    crate::coded(crate::kind_of(e), format!("{}: {e}", dir.join(MANIFEST).display()))
 }
 
 /// The program `first` of a command line of the plugin in `dir`. One given by a relative path is a file of the plugin:
@@ -589,19 +622,74 @@ pub struct External {
     unchanged: Unchanged,
     /// Its command line, of `plugin.json`.
     pub(crate) run: Vec<String>,
+    /// In a sandbox its entries never get more of the project than they declared.
+    pub(crate) abilities: Abilities,
 }
 
 impl External {
     pub fn new(info: Info, transport: Transport) -> External {
-        External { info, transport, graphics: true, dir: PathBuf::from("."), unchanged: may_change(), run: Vec::new() }
+        External { info, transport, graphics: true, dir: PathBuf::from("."), unchanged: may_change(), run: Vec::new(), abilities: Abilities::Everything }
     }
 
     /// The plugin in folder `dir`, whose programs start only while `unchanged` says so.
     pub fn open(dir: &Path, unchanged: Unchanged) -> Result<External, String> {
         let m = manifest(dir)?;
+        let abilities = m.abilities();
+        if let Some(file) = &m.wasm {
+            let read = |file: &str| std::fs::read(dir.join(file)).map_err(|e| tr_fmt!("Cannot read {}: {}", file, openecraft_i18n::io_error(&e)));
+            let transport = wasm::transport(&read, file, &m.run, &m.capabilities).map_err(|e| in_manifest(dir, &e))?;
+            // The module is in memory from here on: what was read is what the gate judged.
+            unchanged()?;
+            return Ok(External { graphics: m.graphics, dir: dir.to_path_buf(), unchanged, abilities, ..External::new(m.info, transport) });
+        }
         let transport = process(dir.to_path_buf(), m.run.clone(), TIMEOUT, unchanged.clone());
         Ok(External { graphics: m.graphics, dir: dir.to_path_buf(), unchanged, run: m.run, ..External::new(m.info, transport) })
     }
+
+    pub fn id(&self) -> &str {
+        &self.info.id
+    }
+
+    /// What the ZIP archive `name` of a WASM plugin says about it: `plugin.json`, in the archive or in a folder of it, the
+    /// files of that folder and what `judge` says of them. Nothing of the module is read.
+    fn read_archive(name: &str, bytes: &[u8], judge: Judge) -> Result<(Manifest, ArchiveFiles, Signature), String> {
+        let all = openecraft_core::zip::read_zip(bytes)?;
+        let folder = all.iter().filter_map(|(name, _)| name.strip_suffix(MANIFEST).filter(|f| f.is_empty() || f.ends_with('/'))).min_by_key(|f| f.len());
+        let folder = folder.ok_or_else(|| tr_fmt!("The archive has no {}", MANIFEST))?.to_string();
+        let below = |(name, data): (String, Vec<u8>)| Some((name.strip_prefix(&folder).filter(|n| !n.is_empty() && !n.ends_with('/'))?.to_string(), data));
+        let archive = ArchiveFiles { name: name.into(), files: all.into_iter().filter_map(below).collect() };
+        let m: Manifest = serde_json::from_slice(&archived_file(&archive, MANIFEST)?).map_err(|e| format!("{MANIFEST}: {e}"))?;
+        in_range(&m)?;
+        if m.wasm.is_none() {
+            return Err(tr_fmt!("Plugin {} is a program: only WASM plugins are loaded from a file", m.info.id));
+        }
+        let signature = judge(&archive)?;
+        Ok((m, archive, signature))
+    }
+
+    /// The plugin of the ZIP archive `name` as it describes itself, without its module: for the question whether to load it.
+    pub(crate) fn describe_archive(name: &str, bytes: Vec<u8>, judge: Judge) -> Result<(Info, Archive), String> {
+        let (m, _, signature) = Self::read_archive(name, &bytes, judge)?;
+        let abilities = m.abilities();
+        Ok((m.info, Archive { bytes, author: m.author, signature, abilities }))
+    }
+
+    /// The WASM plugin of the ZIP archive `name`: `plugin.json` with its module beside it, in the archive or in a folder
+    /// of it. `judge` looks at the files of that folder before the module is read.
+    pub(crate) fn from_archive(name: &str, bytes: Vec<u8>, judge: Judge) -> Result<(External, Archive), String> {
+        let (m, archive, signature) = Self::read_archive(name, &bytes, judge)?;
+        let file = m.wasm.clone().unwrap_or_default();
+        let transport = wasm::transport(&|file| archived_file(&archive, file), &file, &m.run, &m.capabilities)?;
+        let abilities = m.abilities();
+        let plugin = External { graphics: m.graphics, abilities, ..External::new(m.info, transport) };
+        Ok((plugin, Archive { bytes, author: m.author, signature, abilities }))
+    }
+}
+
+/// The file `file` of the plugin in an archive.
+fn archived_file(archive: &ArchiveFiles, file: &str) -> Result<Vec<u8>, String> {
+    let found = archive.files.iter().find(|(name, _)| name == file);
+    found.map(|(_, data)| data.clone()).ok_or_else(|| tr_fmt!("The archive has no {}", file))
 }
 
 impl External {
@@ -752,6 +840,7 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "wire_cross_section_labels",
     "explicit_panel_rotations",
     "function_cross_references",
+    "function_io_points",
     "plot_frame_artwork",
     "title_block_images",
     "form_customization",
@@ -961,8 +1050,11 @@ impl Plugin for External {
         let graphics = |entry: Option<bool>| entry.unwrap_or(self.graphics);
         for c in desc.commands {
             let (t, name, g) = (self.transport.clone(), c.name.clone(), graphics(c.graphics));
+            // A module that may not read the project gets none with a command that needs none.
+            let sent = c.needs_project || !matches!(self.abilities, Abilities::Sandbox { read: false, .. });
             reg.command_ctx(c.name.clone(), text(c.help, &c.name), c.params, move |ctx, args| {
-                let mut answer = ask(&t, json!({ "method": "command", "name": name, "params": args.0, "project": project_value(ctx.project(), g)? }))?;
+                let project = if sent { project_value(ctx.project(), g)? } else { Value::Null };
+                let mut answer = ask(&t, json!({ "method": "command", "name": name, "params": args.0, "project": project }))?;
                 if let Some(changed) = answer.get_mut("project").map(Value::take) {
                     // The project the plugin answers is the typed ops of what differs (set whole where old files repeat ids).
                     crate::host::edit_copy(ctx, |p| {
@@ -1174,6 +1266,9 @@ impl Plugin for External {
         }
         for g in desc.plc_gateways {
             reg.plc_backend(gateway::backend(&self.dir, g, self.unchanged.clone())?);
+        }
+        if self.abilities != Abilities::Everything {
+            wasm::narrow(reg);
         }
         Ok(())
     }

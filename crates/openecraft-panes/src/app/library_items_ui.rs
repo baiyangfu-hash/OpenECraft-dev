@@ -19,6 +19,8 @@ use std::path::{Path, PathBuf};
 /// One item of the list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
+    /// The standard that holds the item.
+    pub standard: String,
     pub kind: String,
     pub key: String,
     pub id: String,
@@ -31,6 +33,11 @@ pub struct Row {
 }
 
 impl Row {
+    /// The kind as shown: that of a standard other than General after its name (`acme/title_block`).
+    pub fn kind_text(&self) -> String {
+        library::kind_in(&self.standard, &self.kind)
+    }
+
     /// The first 12 digits of the hash.
     pub fn short_hash(&self) -> &str {
         short(&self.hash)
@@ -71,17 +78,17 @@ impl Listing {
             .iter()
             .map(|item| {
                 let i = h.of(item);
-                Row { kind: i.kind, key: i.key, id: i.id, hash: i.hash, changed: i.changed, revisions: i.revisions.len(), outside: i.outside }
+                Row { standard: i.standard, kind: i.kind, key: i.key, id: i.id, hash: i.hash, changed: i.changed, revisions: i.revisions.len(), outside: i.outside }
             })
             .collect();
         let notes = h.check(&items);
         Listing { rows, history, notes, error: None }
     }
 
-    /// The rows whose kind, key or hash contains `filter` (no case).
+    /// The rows whose kind (with its standard), key or hash contains `filter` (no case).
     pub fn filtered<'a>(&'a self, filter: &str) -> impl Iterator<Item = &'a Row> {
         let filter = filter.trim().to_lowercase();
-        self.rows.iter().filter(move |r| filter.is_empty() || [&r.kind, &r.key, &r.hash].iter().any(|t| t.to_lowercase().contains(&filter)))
+        self.rows.iter().filter(move |r| filter.is_empty() || [&r.kind_text(), &r.key, &r.hash].iter().any(|t| t.to_lowercase().contains(&filter)))
     }
 
     /// The revisions of the item of `kind` with `id`, in their order.
@@ -161,7 +168,8 @@ impl LibraryItemsUi {
             self.job = None;
             self.listing = Some(done.unwrap_or_else(|e| Listing { error: Some(e), ..Listing::default() }));
         }
-        if self.job.is_some() || self.made.as_ref() == Some(&state) {
+        // The history of a fold being written is read once it is over.
+        if self.job.is_some() || self.made.as_ref() == Some(&state) || session.is_folding() {
             return;
         }
         let wait = self.begun + EVERY - now;
@@ -185,7 +193,7 @@ impl LibraryItemsUi {
 }
 
 /// A cell of a list, `width` wide.
-fn cell<R>(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+pub(super) fn cell<R>(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let size = egui::vec2(width, ui.spacing().interact_size.y);
     ui.allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
         ui.set_min_width(width);
@@ -195,13 +203,13 @@ fn cell<R>(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui) -> R) 
     .inner
 }
 
-fn text(ui: &mut egui::Ui, width: f32, text: impl Into<egui::WidgetText>) -> egui::Response {
+pub(super) fn text(ui: &mut egui::Ui, width: f32, text: impl Into<egui::WidgetText>) -> egui::Response {
     cell(ui, width, |ui| ui.add(egui::Label::new(text).truncate()))
 }
 
 /// The widths of the columns with the one at `wide` taking what the pane leaves; all narrower
 /// in a pane without room for them.
-fn columns<const N: usize>(ui: &egui::Ui, mut widths: [f32; N], wide: usize) -> [f32; N] {
+pub(super) fn columns<const N: usize>(ui: &egui::Ui, mut widths: [f32; N], wide: usize) -> [f32; N] {
     let room = ui.available_width() - ui.spacing().item_spacing.x * N as f32 - ui.spacing().scroll.allocated_width();
     let sum: f32 = widths.iter().sum();
     if room >= sum {
@@ -256,7 +264,7 @@ pub fn library_items_pane(session: &Session, st: &mut LibraryItemsUi, ui: &mut e
                 let this = (r.kind.clone(), r.id.clone());
                 let on = selected.as_ref() == Some(&this);
                 ui.horizontal(|ui| {
-                    text(ui, widths[0], &r.kind);
+                    text(ui, widths[0], r.kind_text());
                     if cell(ui, widths[1], |ui| ui.add(egui::Button::selectable(on, r.key.as_str()).truncate())).on_hover_text(tr_fmt!("ID {}", r.id)).clicked() {
                         selected = if on { None } else { Some(this) };
                     }

@@ -236,7 +236,7 @@ pub fn apply_template(prj: &mut Project, seg: u64, template: &str) -> Result<usi
 }
 
 /// A copy of a planned device for a template: no id, no container, no `refines` link.
-fn unlinked(d: PlannedDevice) -> PlannedDevice {
+pub fn unlinked(d: PlannedDevice) -> PlannedDevice {
     PlannedDevice { id: 0, refined: 0, parent: 0, transfer: 0, macro_key: String::new(), hash: Default::default(), ..d }
 }
 
@@ -291,7 +291,7 @@ pub fn generate(prj: &mut Project, seg: u64, lib: &MacroLibrary) -> (Vec<String>
         .map(|(k, v)| (k.to_string(), v))
         .collect();
         crate::macros::import_properties(prj, &m, false);
-        let at = crate::macros::insert_page(prj, prj.pages.len().saturating_sub(1), &m, &values);
+        let at = crate::macros::append_page(prj, &m, &values);
         let (function, location) = structure(prj, s);
         let pg = &mut prj.pages[at];
         if !function.is_empty() {

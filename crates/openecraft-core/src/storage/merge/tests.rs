@@ -850,7 +850,7 @@ fn folder_files(prj: &Project) -> crate::storage::Files {
 
 /// `files` of a project folder read back.
 fn join_folder(files: &crate::storage::Files) -> Project {
-    let library: crate::storage::Files = files.iter().filter(|(p, _)| crate::storage::library::is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    let library: crate::storage::Files = files.iter().filter(|(p, _)| crate::storage::library::standard_of(p).is_some()).map(|(p, c)| (p.clone(), c.clone())).collect();
     let mut rest: crate::storage::Files = files.iter().filter(|(p, _)| !library.contains_key(*p)).map(|(p, c)| (p.clone(), c.clone())).collect();
     crate::storage::library::restore(&mut rest, &library).unwrap();
     join(&rest).unwrap().0
@@ -1098,7 +1098,7 @@ fn a_labeling_scheme_added_under_one_name_on_branches_of_layout_10_and_11_does_n
     // The files merge (the library file is new on one side), and reading names both places.
     let (out, conflicts) = merge_files(&old(&base), &folder_files(&ours), &old(&theirs));
     assert!(conflicts.is_empty(), "{conflicts:?}");
-    let library: crate::storage::Files = out.iter().filter(|(p, _)| crate::storage::library::is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    let library: crate::storage::Files = out.iter().filter(|(p, _)| crate::storage::library::standard_of(p).is_some()).map(|(p, c)| (p.clone(), c.clone())).collect();
     let mut rest: crate::storage::Files = out.iter().filter(|(p, _)| !library.contains_key(*p)).map(|(p, c)| (p.clone(), c.clone())).collect();
     let err = crate::storage::library::restore(&mut rest, &library).unwrap_err();
     assert!(err.contains("project.json: project.marking.schemes[Printer] differs from library/general/labeling_scheme/"), "{err}");
@@ -1564,4 +1564,135 @@ fn crossings_two_branches_change_on_one_door_merge_by_their_id() {
     let expected = vec![crossing(ids[0], 150.0), DoorCrossing { length: 200.0, ..crossing(ids[1], 300.0) }, crossing(ids[2], 500.0)];
     assert_eq!(merged.layout.enclosures[0].door_crossings, expected);
     assert!(ids.iter().all(|id| merged.object_ids().contains(id)));
+}
+
+/// The split files of `prj` as a version before format 2026.12.24 wrote them: the routes laid by hand beside the rules.
+fn with_points_beside_the_rules(prj: &Project) -> crate::storage::Files {
+    use serde_json::{json, Value};
+    let mut files = split(prj).unwrap();
+    let mut layout: Value = serde_json::from_slice(&files["data/layout.json"]).unwrap();
+    let (laid, rules): (Vec<Value>, Vec<Value>) = layout["route_rules"].as_array().unwrap().iter().cloned().partition(|r| r["steps"][0].get("point").is_some());
+    layout["controls"] = laid.iter().map(|r| json!({ "key": r["applies_to"]["Route"], "points": r["steps"].as_array().unwrap().iter().map(|s| s["point"].clone()).collect::<Vec<_>>() })).collect();
+    layout["route_rules"] = rules.into();
+    files.insert("data/layout.json".into(), canon(&layout.to_string()).into_bytes());
+    files
+}
+
+const LAID: [&str; 2] = ["-Q1:2|-K1:1", "-Q1:4|-K1:3"];
+
+fn with_routes_laid_by_hand() -> Project {
+    use crate::model::routing3d::{ControlPoint, RouteRule, RouteStep, RuleTarget, Take};
+    let mut prj = demo_project();
+    let (id, enclosure) = (prj.new_id(), prj.layout.enclosures[0].id);
+    prj.layout.route_rules.push(RouteRule { id, applies_to: RuleTarget::Wires, steps: vec![RouteStep::Object { take: Take::Avoid, object: 1 }], ..Default::default() });
+    for (key, x) in LAID.into_iter().zip([100.0, 200.0]) {
+        prj.edit_control(key, |c| c.points = vec![ControlPoint { enclosure, at: [x, 300.0, 0.0], ..Default::default() }]);
+    }
+    prj.sync_device_ids();
+    prj
+}
+
+/// The rules that lay a route by hand: their routes and where their first point is.
+fn laid(prj: &Project) -> Vec<(String, f32)> {
+    let mut all: Vec<_> = prj.layout.route_rules.iter().filter(|r| r.lays()).map(|r| (r.route().unwrap().to_string(), r.laid().0[0].at[0])).collect();
+    all.sort_by(|a, b| a.0.cmp(&b.0));
+    all
+}
+
+#[test]
+fn copies_that_converted_their_points_apart_merge_into_one_rule_for_each_route() {
+    let base = with_points_beside_the_rules(&with_routes_laid_by_hand());
+    // Ours, opened by this version: a device renamed. Theirs, opened apart, so its rules have other IDs: a point moved.
+    let mut ours = join(&base).unwrap().0;
+    crate::ops::rename_device(&mut ours, "-K1", "-K77");
+    let mut theirs = join(&base).unwrap().0;
+    for _ in 0..5 {
+        theirs.new_id();
+    }
+    for n in 0..theirs.layout.route_rules.len() {
+        if theirs.layout.route_rules[n].lays() {
+            theirs.layout.route_rules[n].id = theirs.new_id();
+        }
+    }
+    theirs.edit_control(LAID[1], |c| c.points[0].at[0] = 250.0);
+    assert!(ours.layout.route_ids().values().all(|id| !theirs.layout.route_ids().values().any(|x| x == id)));
+    let expected = [("-Q1:2|-K77:1".to_string(), 100.0), ("-Q1:4|-K77:3".to_string(), 250.0)];
+    // The other way round, and with a side no version has converted yet, too.
+    let (ours, theirs, unopened) = (split(&ours).unwrap(), split(&theirs).unwrap(), with_points_beside_the_rules(&theirs));
+    for (a, b) in [(&ours, &theirs), (&theirs, &ours), (&ours, &unopened), (&unopened, &ours)] {
+        let (out, conflicts) = merge_files(&base, a, b);
+        assert!(conflicts.is_empty(), "{conflicts:?}");
+        let merged = join(&out).unwrap().0;
+        assert_eq!(laid(&merged), expected);
+        assert_eq!(merged.layout.route_rules.len(), 3);
+        assert!(merged.layout.route_rules.iter().all(|r| r.id != 0) && merged.layout.laid().len() == 2);
+    }
+}
+
+#[test]
+fn a_route_laid_by_hand_on_two_branches_is_a_conflict_in_its_rule() {
+    let base = demo_project();
+    let side = |x: f32, skip: usize| {
+        let mut prj = base.clone();
+        for _ in 0..skip {
+            prj.new_id();
+        }
+        let enclosure = prj.layout.enclosures[0].id;
+        prj.edit_control(LAID[0], |c| c.points = vec![crate::model::routing3d::ControlPoint { enclosure, at: [x, 300.0, 0.0], ..Default::default() }]);
+        prj.sync_device_ids();
+        prj
+    };
+    let (ours, theirs) = (side(100.0, 0), side(200.0, 3));
+    let (merged, conflicts) = merge_projects(&base, &ours, &theirs);
+    assert!(conflicts.len() == 1 && conflicts[0].starts_with("data/layout.json: route_rules["), "{conflicts:?}");
+    assert_eq!(laid(&merged), [(LAID[0].to_string(), 100.0)]);
+    // Laid the same way on both, there is nothing to decide.
+    let (merged, conflicts) = merge_projects(&base, &ours, &side(100.0, 3));
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    assert_eq!(merged.layout.route_rules.len(), 1);
+}
+
+/// The files of a folder before layout 29: the items of the standards in the index.
+fn files_with_standards_in_the_index(prj: &Project) -> crate::storage::Files {
+    let mut files = split(prj).unwrap();
+    crate::storage::library::extract_with(&mut files, |_| true, &prj.standards.libraries.keys().cloned().collect()).unwrap();
+    files
+}
+
+fn blocks<'a>(prj: &'a mut Project, standard: &str) -> &'a mut Vec<crate::model::forms::Form> {
+    &mut prj.standards.libraries.get_mut(standard).unwrap().title_block
+}
+
+#[test]
+fn two_branches_that_change_different_items_of_a_standard_merge_cleanly() {
+    let base = crate::storage::library::with_standards(demo_project());
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    let line: crate::model::forms::Form = serde_json::from_str(r#"{"items": [{"type": "Text", "pos": {"x": 1, "y": 2}, "text": "T", "size": 2, "anchor": "Left"}]}"#).unwrap();
+    blocks(&mut ours, "acme")[0].items = line.items.clone();
+    blocks(&mut theirs, "acme")[1].items = line.items.clone();
+    // Each adds one, too.
+    blocks(&mut ours, "acme").push(crate::model::forms::Form { name: "Ours".into(), ..Default::default() });
+    blocks(&mut theirs, "acme").push(crate::model::forms::Form { name: "Theirs".into(), ..Default::default() });
+    let (out, conflicts) = merge_files(&folder_files(&base), &folder_files(&ours), &folder_files(&theirs));
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    let mut merged = join_folder(&out);
+    let names: BTreeSet<String> = blocks(&mut merged, "acme").iter().map(|b| b.name.clone()).collect();
+    assert_eq!(names, ["Client", "Cover", "Ours", "Theirs"].map(String::from).into());
+    assert!(blocks(&mut merged, "acme").iter().filter(|b| b.items.len() == 1).count() == 2);
+    assert_eq!(merged.standards.ids, base.standards.ids);
+}
+
+#[test]
+fn an_item_of_a_standard_one_branch_removed_while_the_other_moved_it_into_a_file_is_a_conflict() {
+    let base = crate::storage::library::with_standards(demo_project());
+    let mut older = base.clone();
+    blocks(&mut older, "acme").remove(1);
+    let index = |files: &crate::storage::Files| files[crate::storage::INDEX].clone();
+    let (before, removed, moved) = (index(&files_with_standards_in_the_index(&base)), index(&files_with_standards_in_the_index(&older)), index(&folder_files(&base)));
+    for (ours, theirs) in [(&removed, &moved), (&moved, &removed)] {
+        let merged = merge_file("project.json", &before, ours, theirs).unwrap();
+        assert!(merged.conflicts.iter().any(|c| c == "project.standards.libraries/acme/title_block[Cover]"), "{:?}", merged.conflicts);
+    }
+    // The index whose items are in files still counts as one with standards.
+    assert!(holds_standards(&serde_json::from_slice(&moved).unwrap()));
 }
