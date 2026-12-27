@@ -709,6 +709,7 @@ mod released_pages {
         assert_eq!((prj == before, h.undo_steps()), (true, 0));
         let mut p = p;
         p.ask_sign_off = Some(|_| true);
+        h.program.person = "Kim".into();
         let a = json!({ "tag": tag, "new_tag": format!("{tag}9"), "start_revision": true });
         p.run_txn(p.command("rename_device").unwrap(), &mut h, &mut prj, EngineOrigin::Cli, true, &args(a)).unwrap();
         assert_eq!(prj.revisions.iter().map(|r| (r.name.as_str(), r.state)).collect::<Vec<_>>(), [("A", revision::State::Released), ("B", revision::State::Draft)]);
@@ -794,6 +795,7 @@ mod released_pages {
         let mut h = History::new(&prj);
         let dated = |p: &Plugins, prj: &mut Project, h: &mut History| {
             let a = json!({ "tag": tag, "new_tag": format!("{tag}9"), "start_revision": true });
+            h.program.person = "Kim".into();
             p.run_txn(p.command("rename_device").unwrap(), h, prj, EngineOrigin::Cli, true, &args(a)).unwrap();
         };
         p.ask_sign_off = Some(|_| true);

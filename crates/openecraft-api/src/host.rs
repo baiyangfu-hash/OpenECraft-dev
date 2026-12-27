@@ -1021,7 +1021,7 @@ impl Plugins {
                 let date = self.today.map(|today| today()).unwrap_or_default();
                 // Without a history there are no ops yet: those of what it did.
                 let mut ops = openecraft_core::engine::diff(&before, prj).into_iter().map(openecraft_core::engine::Op::Typed).collect();
-                signoff::settle(&before, prj, &mut ops, &signoff::Maker { origin: EngineOrigin::Cli, code: self.external_of(command), name: "program", date: &date, person: "", ask: self.ask_sign_off }).map(|()| v)
+                signoff::settle(&before, prj, &mut ops, &signoff::Maker { origin: EngineOrigin::Cli, code: self.external_of(command), name: "program", date: &date, person: "terminal", ask: self.ask_sign_off }).map(|()| v)
             }
         });
         if result.is_err() {

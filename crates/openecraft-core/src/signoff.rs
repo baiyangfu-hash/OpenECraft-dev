@@ -83,7 +83,7 @@ pub struct Touched {
     /// Pages the step unlocks.
     unlocked: Vec<u64>,
     /// The page list is set whole (files that repeat ids): only the locks of the pages are compared.
-    whole_pages: bool,
+    pages_replaced: bool,
 }
 
 impl Touched {
@@ -93,7 +93,7 @@ impl Touched {
             match op {
                 Op::Typed(TypedOp::SetField { after, .. }) => {
                     let name = after.name();
-                    t.whole_pages |= name == "pages";
+                    t.pages_replaced |= name == "pages";
                     t.fields.extend(GUARDED.iter().find(|g| **g == name));
                 }
                 Op::Typed(TypedOp::SetProp { object, prop: PropRef::PageLocked, after: Value::Flag(false), .. }) => t.unlocked.push(*object),
@@ -102,7 +102,7 @@ impl Touched {
                 // No step of a program: the project as a whole.
                 Op::Rebase(_) | Op::ReplaceProject => {
                     t.fields.extend(GUARDED);
-                    t.whole_pages = true;
+                    t.pages_replaced = true;
                 }
             }
         }
@@ -159,6 +159,7 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
         };
         // The answer of the person at the terminal makes it their step, under their own name.
         return match maker.ask.filter(|_| maker.origin == Origin::Cli) {
+            Some(_) if maker.person.trim().is_empty() => Err(coded(ErrorKind::Refused, tr("A sign-off needs your name: set project.identity in the settings of this computer, then run the command again").to_string())),
             Some(ask) if ask(&question()) => {
                 sign_as(before, after, ops, maker);
                 Ok(())
@@ -344,7 +345,7 @@ pub fn set_by_release() -> &'static str {
 /// Released pages without a revision that takes their changes.
 fn unlocked(before: &Project, after: &Project, touched: &Touched) -> Option<Sign> {
     let mut pages = touched.unlocked.clone();
-    if touched.whole_pages {
+    if touched.pages_replaced {
         let locked: BTreeSet<u64> = before.pages.iter().filter(|p| p.locked).map(|p| p.id).collect();
         pages.extend(after.pages.iter().filter(|p| !p.locked && locked.contains(&p.id)).map(|p| p.id));
     }

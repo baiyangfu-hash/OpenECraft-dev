@@ -1351,19 +1351,23 @@ fn an_agent_completes_no_sign_off_and_its_check_changes_name_it() {
 /// An agent undoes no release a person made in the same history, nor does it again.
 #[test]
 fn an_agent_does_not_undo_the_sign_off_of_a_person() {
-    use openecraft_core::engine::Origin;
-    let mut s = session();
-    crate::testing::run(&mut s, "new_project", json!({ "demo": true })).unwrap();
-    s.plugins.ask_sign_off = Some(|_| true);
-    crate::testing::run(&mut s, "accept_message", json!({ "fingerprint": "safety.3f9a1c:3f9a1c2b:7", "user": "Anna" })).unwrap();
-    crate::testing::run(&mut s, "set_agent_check_policy", json!({ "policy": "none" })).unwrap();
-    s.origin = Origin::Mcp;
-    let r = call_tool(&mut s, "undo", json!({}));
-    assert_eq!(r["isError"], json!(true), "{r}");
-    s.origin = Origin::Cli;
-    crate::testing::run(&mut s, "undo", json!({})).unwrap();
-    s.origin = Origin::Mcp;
-    let r = call_tool(&mut s, "redo", json!({}));
-    assert_eq!(r["isError"], json!(true), "{r}");
-    assert_eq!(s.project().unwrap().check_settings.agents, openecraft_core::model::checks::AgentPolicy::All);
+    use openecraft_core::settings::{with_levels, Levels, IDENTITY};
+    let levels = Levels { user: [(IDENTITY.to_string(), "Kim".to_string())].into_iter().collect(), ..Levels::default() };
+    with_levels(levels, || {
+        use openecraft_core::engine::Origin;
+        let mut s = session();
+        crate::testing::run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+        s.plugins.ask_sign_off = Some(|_| true);
+        crate::testing::run(&mut s, "accept_message", json!({ "fingerprint": "safety.3f9a1c:3f9a1c2b:7", "user": "Anna" })).unwrap();
+        crate::testing::run(&mut s, "set_agent_check_policy", json!({ "policy": "none" })).unwrap();
+        s.origin = Origin::Mcp;
+        let r = call_tool(&mut s, "undo", json!({}));
+        assert_eq!(r["isError"], json!(true), "{r}");
+        s.origin = Origin::Cli;
+        crate::testing::run(&mut s, "undo", json!({})).unwrap();
+        s.origin = Origin::Mcp;
+        let r = call_tool(&mut s, "redo", json!({}));
+        assert_eq!(r["isError"], json!(true), "{r}");
+        assert_eq!(s.project().unwrap().check_settings.agents, openecraft_core::model::checks::AgentPolicy::All);
+    });
 }

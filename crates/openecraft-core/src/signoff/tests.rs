@@ -207,7 +207,7 @@ fn a_program_changes_neither_the_setting_nor_the_record() {
 fn only_the_command_line_asks() {
     let prj = released();
     let i = prj.revisions.len() - 1;
-    let run = |origin, ask: fn(&str) -> bool| step(&prj, &Maker { origin, ask: Some(ask), ..agent() }, |p| _ = revision::delete(p, i).unwrap());
+    let run = |origin, ask: fn(&str) -> bool| step(&prj, &Maker { origin, ask: Some(ask), person: "Kim", ..agent() }, |p| _ = revision::delete(p, i).unwrap());
     assert!(run(Origin::Cli, |_| true).is_ok());
     assert!(run(Origin::Cli, |_| false).is_err());
     assert!(run(Origin::Mcp, |_| true).is_err());
@@ -255,7 +255,7 @@ fn a_step_without_a_guarded_part_is_told_by_its_ops() {
         f(&mut after);
         Touched::of(&crate::engine::diff(&prj, &after).into_iter().map(Op::Typed).collect::<Vec<_>>())
     };
-    assert!(touched(|p| p.pages[0].symbols[0].pos.x += 5.0).is_empty());
+    assert!(touched(|p| p.pages.iter_mut().flat_map(|pg| &mut pg.symbols).next().unwrap().pos.x += 5.0).is_empty());
     assert!(touched(|p| p.pages[0].description = "x".into()).is_empty());
     assert!(touched(|p| p.cables.clear()).is_empty());
     assert!(!touched(|p| p.pages[0].locked = false).is_empty());
@@ -301,6 +301,9 @@ fn the_question_names_what_is_signed_and_the_name_is_that_of_the_settings() {
     let cli = Maker { origin: Origin::Cli, person: "Kim", date: "2026-12-26", ask: Some(told), ..Maker::default() };
     let done = step(&prj, &cli, |p| p.check_settings.accepted.push(Accepted { id: "safety.1a:2:3".into(), message: "No category".into(), user: "Anna".into(), ..Default::default() })).unwrap();
     assert_eq!(done.check_settings.accepted.last().unwrap().user, "Kim");
+    // Without a name nobody signs, whatever the answer.
+    let e = step(&prj, &Maker { person: " ", ask: Some(|_| true), ..cli }, |p| p.inspection.header.signed_by = "Anna".into()).unwrap_err();
+    assert!(e.contains("project.identity"), "{e}");
     let done = step(&prj, &Maker { ask: Some(|q| q.contains("Kim")), ..cli }, |p| p.inspection.header.signed_by = "Anna".into()).unwrap();
     assert_eq!(done.inspection.header.signed_by, "Kim");
 }
