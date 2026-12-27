@@ -93,6 +93,15 @@ Nummer. Objekte, die sich nicht unterscheiden lassen, stehen als mehrdeutig in d
 als hinzugefügt oder entfernt. Die Prüfbefunde werden weiter an den IDs erkannt: Zwischen solchen
 Projekten nennt `verify_incoming` fast alle als neu.
 
+Ein Projekt kann eigene Vergleichsschemata halten, als Bibliothekselemente, die auch eine Norm
+enthalten kann: `set_comparison_scheme` legt je Objektart die Zuordnungsschlüssel (Formate, der
+Reihe nach versucht) und die verglichenen Eigenschaften fest oder entfernt ein Schema;
+`list_comparison_schemes` listet die, die `scheme` nennen kann.
+
+Bei einem Projekt in einem Projektordner nennt `list_deletions` (Befehlszeile, MCP) aus dem
+Verlauf des Ordners, wer die Objekte gelöscht hat, die eine Revision oder ein Zwischenstand noch
+hat, und wann.
+
 ## Kommentierung: Kommentare und Redlining
 
 Kommentare an einer Seitenposition mit Status (offen, in
@@ -244,6 +253,9 @@ wiederholt. *Push* ersetzt nie Commits anderer: Hat das Remote welche, die Ihnen
 erste Push eines Zweigs legt seinen Upstream-Branch fest, und bei mehreren Remotes wählen Sie eines. git meldet sich an wie
 sonst auf diesem Computer (Credential Helper, SSH-Agent); nichts fragt in einem Terminal, und *Abbrechen* beendet einen
 Server, der nicht antwortet.
+Hat ein Repository noch kein Remote, legen Sie bei GitHub oder auf einem anderen Server ein leeres an, geben Sie dessen Adresse
+im Fenster ein und klicken Sie auf *Remote hinzufügen*. *Adresse ändern* berichtigt sie, bis etwas gepusht oder geholt wurde;
+danach hilft `git remote set-url`.
 
 Ein Merge mit Konflikten bleibt im Gang: Das Fenster listet die Dateien, die vorerst die Seite Ihres Zweigs behalten, und Ihre
 Änderungen werden aufbewahrt, aber nicht in die Dateien geschrieben. Für jeden Wert, den beide

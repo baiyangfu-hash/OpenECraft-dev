@@ -9,7 +9,7 @@ use openecraft_api::Plugins;
 use openecraft_core::collab::{kept_symbols, ReadOnly};
 use openecraft_core::model::*;
 use openecraft_core::symbols::Category;
-use openecraft_core::{ops, symlib};
+use openecraft_core::{ops, routing, symlib};
 use openecraft_i18n::{tr, tr_fmt};
 use serde_json::json;
 use std::collections::BTreeSet;
@@ -217,7 +217,7 @@ pub fn replace_all_step(session: &mut Session, plugins: &Plugins, picker: &Picke
         }
         return Err(tr_fmt!("{} on pages locked by other users were left as they are", found.held));
     }
-    super::edit_step(session, "replace_symbol_for_all", |prj| ops::replace_symbol_for_all(prj, current, key, held)).map(|done| (done, outside))
+    super::edit_step(session, "replace_symbol_for_all", |prj| routing::replace_symbol_for_all(prj, current, key, held)).map(|done| (done, outside))
 }
 
 /// The body of the dialog: the current symbol, the search, the tiles of the choices by category and the preview of the

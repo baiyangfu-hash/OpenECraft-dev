@@ -83,6 +83,14 @@ system gave both, then by name, tag, designation and number. Objects that cannot
 are listed as ambiguous, not as added or removed. The check findings are still recognized by the
 ids: between such projects `verify_incoming` lists almost all of them as new.
 
+A project can keep comparison schemes of its own, as library items that a standard can hold too:
+`set_comparison_scheme` sets for each kind of object the matching keys (formats, tried in order)
+and the properties compared, or removes a scheme; `list_comparison_schemes` lists those that can
+be named in `scheme`.
+
+For a project in a project folder, `list_deletions` (command line, MCP) names who deleted the
+objects a revision or checkpoint still has, and when, from the history of the folder.
+
 ## Review: comments and redlining
 
 Comments on a page position with status (open, in
@@ -213,6 +221,8 @@ number* puts that right; commit it, then pull again. Go on working during a pull
 came in. *Push* never replaces commits of others: when the remote has some that you lack, the pane offers the pull. The first
 push of a branch sets its upstream branch, and with several remotes you choose one. git signs in as it does elsewhere on
 this computer (a credential helper, an SSH agent); nothing asks in a terminal, and *Cancel* ends a server that does not answer.
+Where a repository has no remote yet, make an empty one at GitHub or another server, enter its address in the pane and click
+*Add the remote*. *Change the address* corrects it until something was pushed or fetched; after that use `git remote set-url`.
 
 A merge with conflicts stays under way: the pane lists the files, which keep the side of your branch for now, and your edits
 are kept but not written to the files. For each value both sides changed it shows the object, the property, the value before

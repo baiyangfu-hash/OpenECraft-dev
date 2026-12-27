@@ -355,6 +355,7 @@ Communication	Kommunikation
 Communication and data	Kommunikation og data
 Communication module	Kommunikationsmodul
 Compact enclosure (wall-mounted)	Kompaktkapsling (vægmonteret)
+Comparison schemes	Sammenligningsskemaer
 Completed	Afsluttet
 Components must be UL listed or recognized (UL 508A, 29)	Komponenter skal være UL listed eller recognized (UL 508A, 29)
 Compressed air	Trykluft
@@ -532,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Enhedsmodel {}: symbolerne
 Device tag {} must not contain blanks or the separators ; | , :	Betegnelsen {} må ikke indeholde mellemrum eller skilletegnene ; | , :
 Device tag {} must not contain the reserved character {}	Udstyrsbetegnelsen {} må ikke indeholde det reserverede tegn {}
 Device tag {} must start with -, =, + or #	Betegnelsen {} skal begynde med -, =, + eller #
-Device {} already exists	Enheden {} findes allerede
 Device {} does not exist	Enheden {} findes ikke
 Devices and connection points	Enheder og tilslutningspunkter
 Devices by structure	Enheder efter struktur
@@ -729,6 +729,7 @@ Field segment {} refers to the missing node {}	Føringsafsnit {} henviser til de
 Fieldbus	Feltbus
 File name written into the file header	Filnavn, der skrives i filhovedet
 Fill level (%)	Fyldningsgrad (%)
+Filled area	Udfyldt flade
 Filter fan with outlet filter	Filterventilator med udgangsfilter
 Filter rating	Filterfinhed
 Fire barriers and protection against thermal effects	Brandadskillelser og beskyttelse mod termiske påvirkninger
@@ -977,6 +978,7 @@ Input voltage	Indgangsspænding
 Inputs from	Indgange fra
 Inrush current	Indkoblingsstrøm
 Inside (°C)	Indvendig (°C)
+Inside a square: a QR code with this content	I et kvadrat: en QR-kode med dette indhold
 Inspected circuit {}	Afprøvet kreds {}
 Inspection and test report: SELV, PELV and separation	Eftersyns- og afprøvningsrapport: SELV, PELV og adskillelse
 Inspection and test report: data	Eftersyns- og afprøvningsrapport: data
@@ -2292,6 +2294,7 @@ The first column must be Key	Den første kolonne skal være Key
 The first value of a variable has to be a constant	En variabels startværdi skal være en konstant
 The folder {} already holds the project {}: a split project needs a folder of its own	Mappen {} indeholder allerede projektet {}: et opdelt projekt skal have sin egen mappe
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Mappen {} indeholder filer, der ikke hører til noget projekt ({}): et opdelt projekt skal have sin egen mappe
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Mappen {} indeholder filerne fra et Gem som, der ikke blev færdigt: tøm den, eller vælg en anden mappe
 The form of the report {} comes from standard {}, further down the list than {}	Formularen til rapporten {} kommer fra standarden {}, længere nede i listen end {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formularen til rapporten {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The format ended with an error	Formatet endte med en fejl
@@ -2391,6 +2394,7 @@ The revision is already released	Revisionen er allerede frigivet
 The revision is not approved	Revisionen er ikke godkendt
 The revision is not in review	Revisionen er ikke under gennemsyn
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Rummet med sammenbygningen og dens pumper: pumpemotorer forsynet gennem kabelforskruninger i skabenes tage, en pumpe og en tank på gulvet, kugleventiler og et manometer på væggen og vandkredsløbets DN25-rør ført i 3D langs et rørtracé på væggen.
+The scale must be greater than 0	Målestokken skal være større end 0
 The scheme needs a name	Skemaet skal have et navn
 The separator of join stays its first argument	Separatoren for join forbliver dens første argument
 The slanted walls of {} rooms: they got corners at right angles	De skrå vægge i {} rum: de har fået retvinklede hjørner
