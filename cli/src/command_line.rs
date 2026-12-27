@@ -154,6 +154,10 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
             // A folder copied by hand, unless the command gave it an ID or kept it.
             tools::project::add_copy(&session, &mut changed);
             session.write_back()?;
+            // What the write found is no part of the answer of the tool, which ran before it.
+            for note in session.take_warnings() {
+                eprintln!("{note}");
+            }
             add_found_changes(&mut result, changed);
             tools::tidy(&mut result);
             Ok(match result {
@@ -216,6 +220,7 @@ fn open(session: &mut Session, options: &args::Options) -> Result<(), String> {
         session.open_shared(path)?;
     } else {
         session.open_as(path, if options.upgrade { Upgrade::Agreed } else { Upgrade::Convert })?;
+        session.overwrite_changed = options.overwrite_changed;
     }
     Ok(())
 }
@@ -248,6 +253,7 @@ fn usage(session: &Session) -> String {
         out.push_str(&format!("  {:<width$}{}{mark}\n", tool.name(), tool.help_text()));
     }
     out.push_str(&format!("\n{}. {}\n", tr("With --project, --upgrade agrees to write a project of an older file format in the newer one it needs; the original is kept beside it"), crate::session::older_versions()));
+    out.push_str(&format!("{}.\n", tr("With --project, --overwrite_changed writes a project file (.oec) over although another program changed it after this command read it; what that program had written is kept beside it")));
     out
 }
 

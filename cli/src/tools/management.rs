@@ -492,6 +492,7 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool)
         if !run.dry_run && run.unsaved() {
             run.write_back()?;
             log.push("written".into());
+            log.extend(run.take_warnings());
         }
         Ok(())
     };

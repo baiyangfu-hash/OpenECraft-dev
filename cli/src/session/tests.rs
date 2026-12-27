@@ -568,6 +568,69 @@ fn a_save_that_keeps_files_another_program_changed_keeps_the_runs_steps_in_the_h
     assert_eq!(kept_history(&plant), [("cli".to_string(), "rename".to_string())]);
 }
 
+/// Two programs that have the project file `a.oec` in a folder of the test `name` open, the second an MCP server.
+fn two_on_one_file(name: &str) -> (PathBuf, Session, Session) {
+    let file = temp_dir(name).join("a.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().to_json()).unwrap();
+    let open = |hosts: bool| {
+        let mut s = session();
+        s.hosts = hosts;
+        s.open(file.to_str().unwrap()).unwrap();
+        s
+    };
+    (file.clone(), open(false), open(true))
+}
+
+#[test]
+fn a_project_file_the_other_of_two_programs_saved_is_not_written_over() {
+    let (file, mut one, mut mcp) = two_on_one_file("session-two-files");
+    let name = || crate::session::read_project(&file).unwrap().0.info.name;
+    rename_in_run(&mut one, "One").unwrap();
+    one.write_back().unwrap();
+    rename_in_run(&mut mcp, "Two").unwrap();
+    let e = mcp.save(None).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e).exit_code(), 18, "{e}");
+    assert!(e.contains("Not saved: rename") && e.contains("a.oec"), "{e}");
+    assert_eq!(name(), "One");
+    assert!(mcp.unsaved() && mcp.project().unwrap().info.name == "Two", "it stays open with the change");
+    // Saved as another file, the next save goes to that one and is no question.
+    let other = file.with_file_name("b.oec");
+    mcp.save(Some(other.to_str().unwrap())).unwrap();
+    rename_in_run(&mut mcp, "Three").unwrap();
+    assert_eq!(mcp.save(None).unwrap(), other);
+    assert_eq!((name(), crate::session::read_project(&other).unwrap().0.info.name), ("One".into(), "Three".into()));
+    // The first program knows its own save.
+    rename_in_run(&mut one, "One again").unwrap();
+    one.write_back().unwrap();
+    assert_eq!(name(), "One again");
+}
+
+#[test]
+fn a_run_that_may_overwrite_keeps_what_the_other_program_wrote() {
+    let (file, mut run, mut mcp) = two_on_one_file("session-overwrite");
+    rename_in_run(&mut mcp, "Theirs").unwrap();
+    mcp.save(None).unwrap();
+    let theirs = std::fs::read(&file).unwrap();
+    rename_in_run(&mut run, "Ours").unwrap();
+    let e = run.write_back().unwrap_err();
+    assert!(e.contains("Not saved: rename") && e.contains("--overwrite_changed"), "{e}");
+    run.overwrite_changed = true;
+    run.write_back().unwrap();
+    let kept = file.with_file_name("a.oec.replaced-1");
+    assert!(run.take_warnings().iter().any(|w| w.contains("a.oec.replaced-1")));
+    assert_eq!(std::fs::read(&kept).unwrap(), theirs);
+    // The next open names it.
+    let mut later = session();
+    later.open(file.to_str().unwrap()).unwrap();
+    assert_eq!(later.project().unwrap().info.name, "Ours");
+    assert!(later.take_warnings().iter().any(|w| w.contains("a.oec.replaced-1")));
+    // The parameter of the tool of the MCP server.
+    rename_in_run(&mut mcp, "Theirs again").unwrap();
+    assert!(crate::testing::run(&mut mcp, "save_project", serde_json::json!({})).is_err());
+    let answer = crate::testing::run(&mut mcp, "save_project", serde_json::json!({ "overwrite_changed": true })).unwrap();
+    assert!(answer["warning"].as_str().unwrap().contains("a.oec.replaced-2") && !mcp.overwrite_changed, "{answer}");
+}
+
 /// Changes the description of the first page and the name of the project in a run, as a tool does.
 fn describe_in_run(s: &mut Session, text: &str) {
     s.edit_typed("describe", |prj| {

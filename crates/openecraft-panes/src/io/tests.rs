@@ -26,7 +26,7 @@ fn projects_are_read_and_written_by_the_kind_of_their_file() {
     let prj = demo_project();
 
     let file = dir.join("demo.oec").display().to_string();
-    assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
+    assert_eq!(write_project(&file, &prj, &mut None, &mut None, false, None).map(|saved| saved.foreign), Ok(0));
     let bytes = std::fs::read(&file).unwrap();
     let (back, _, archive) = read_project(&file, &bytes).unwrap();
     assert!(back == prj && !archive);
@@ -34,7 +34,7 @@ fn projects_are_read_and_written_by_the_kind_of_their_file() {
     // A split project is read from the folder of its index, whatever was loaded.
     let index = dir.join("split").join("demo.oecp").display().to_string();
     let mut tracked = None;
-    assert_eq!(write_project(&io, &index, &prj, &mut tracked, None), Ok(0));
+    assert_eq!(write_project(&index, &prj, &mut tracked, &mut None, false, None).map(|saved| saved.foreign), Ok(0));
     assert!(dir.join("split").join("pages").is_dir() && tracked.is_some());
     // A file another program changed meanwhile is kept and counted.
     let page = dir.join("split").join("pages").join(format!("{}.json", prj.pages[0].id));
@@ -43,7 +43,7 @@ fn projects_are_read_and_written_by_the_kind_of_their_file() {
     std::fs::write(&page, &openecraft_core::storage::split(&theirs).unwrap()[&format!("pages/{}.json", prj.pages[0].id)]).unwrap();
     let mut ours = prj.clone();
     ours.info.name = "Ours".into();
-    assert_eq!(write_project(&io, &index, &ours, &mut tracked, None), Ok(1));
+    assert_eq!(write_project(&index, &ours, &mut tracked, &mut None, false, None).map(|saved| saved.foreign), Ok(1));
     let merged = FolderStore::open(Path::new(&index)).unwrap().load().unwrap().project;
     assert_eq!((merged.info.name.as_str(), merged.pages[0].description.as_str()), ("Ours", "Theirs"));
     let prj = merged;
@@ -134,7 +134,7 @@ fn project_folders_are_opened_and_saved_through_their_manifest() {
     // Saving writes the folder, never the project over the manifest.
     let mut ours = prj.clone();
     ours.info.name = "Ours".into();
-    assert_eq!(write_project(&io, &name, &ours, &mut None, None), Ok(0));
+    assert_eq!(write_project(&name, &ours, &mut None, &mut None, false, None).map(|saved| saved.foreign), Ok(0));
     assert!(ProjectFolder::open(&manifest).is_ok() && folder.load().unwrap().project.info.name == "Ours");
 }
 
@@ -252,7 +252,7 @@ fn a_save_over_a_project_file_of_a_newer_format_is_refused() {
     let file = dir.join("plant.oec");
     let newer = demo_project().to_json().replacen(&format!("\"format\": {},", demo_project().file_format().number()), &format!("\"format\": {},", (NEWEST_FORMAT + 1).number()), 1);
     std::fs::write(&file, &newer).unwrap();
-    let err = write_project(&FileIo::default(), &file.display().to_string(), &demo_project(), &mut None, None).unwrap_err();
+    let err = write_project(&file.display().to_string(), &demo_project(), &mut None, &mut None, false, None).unwrap_err();
     assert!(err.contains("newer version"), "{err}");
     assert_eq!(std::fs::read_to_string(&file).unwrap(), newer);
 }
@@ -397,7 +397,7 @@ fn damaged_folder(name: &str) -> (std::path::PathBuf, Project) {
 fn save_as_oec_of_a_drawing_that_cannot_be_read_fails_and_writes_nothing() {
     let (dir, loaded) = damaged_folder("io-save-damaged");
     let file = dir.join("Plant.oec");
-    let err = write_project(&FileIo::default(), &file.display().to_string(), &loaded, &mut None, None).unwrap_err();
+    let err = write_project(&file.display().to_string(), &loaded, &mut None, &mut None, false, None).unwrap_err();
     assert!(err.contains(&openecraft_core::storage::graphics::path(loaded.pages[0].id)), "{err}");
     assert!(!file.exists(), "no file written");
 }
@@ -420,18 +420,18 @@ fn the_auto_backup_keeps_the_older_project_file_when_it_is_saved_over() {
     let file = dir.join("plant.oec").display().to_string();
     let backup = format!("{file}.bak");
     let mut prj = demo_project();
-    assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
+    assert_eq!(write_project(&file, &prj, &mut None, &mut None, false, None).map(|saved| saved.foreign), Ok(0));
     let first = std::fs::read(&file).unwrap();
     // Without the setting no backup is kept.
     prj.info.name = "Second".into();
-    assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
+    assert_eq!(write_project(&file, &prj, &mut None, &mut None, false, None).map(|saved| saved.foreign), Ok(0));
     assert!(!Path::new(&backup).exists());
     let second = std::fs::read(&file).unwrap();
     assert_ne!(first, second);
     let user = Levels { user: [(AUTO_BACKUP.to_string(), "true".to_string())].into_iter().collect(), ..Levels::default() };
     with_levels(user, || {
         prj.info.name = "Third".into();
-        assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
+        assert_eq!(write_project(&file, &prj, &mut None, &mut None, false, None).map(|saved| saved.foreign), Ok(0));
         assert_eq!(std::fs::read(&backup).unwrap(), second, "the file before the save");
         assert_ne!(std::fs::read(&file).unwrap(), second);
         // A new file has nothing to keep.
@@ -473,7 +473,7 @@ fn a_save_in_the_editor_names_the_editor_whatever_the_last_step_was() {
     writer.command = "rename_symbol".into();
     let mut ours = prj.clone();
     ours.symbols[prj.symbols.len() - 1].name = "X saved".into();
-    assert_eq!(write_project(&FileIo::default(), &manifest.display().to_string(), &ours, &mut None, Some(&mut writer)), Ok(0));
+    assert_eq!(write_project(&manifest.display().to_string(), &ours, &mut None, &mut None, false, Some(&mut writer)).map(|saved| saved.foreign), Ok(0));
     let mut found = Vec::new();
     for client in std::fs::read_dir(dir.join("plant/history")).unwrap().flatten() {
         for segment in std::fs::read_dir(client.path()).unwrap().flatten() {

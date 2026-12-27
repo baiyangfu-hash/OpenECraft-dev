@@ -5,7 +5,7 @@
 use crate::parts_server::{Http, Server};
 use crate::project_server::ProjectServer;
 use crate::vault::Vault;
-use openecraft_core::archive::{self, Conversion};
+use openecraft_core::archive::Conversion;
 use openecraft_core::branch::{Conflict as BranchConflict, Side};
 use openecraft_api::output::Files;
 use openecraft_api::params::Args;
@@ -15,6 +15,7 @@ use openecraft_core::collab::{ProjectRole, Rights};
 use openecraft_core::engine::{self, replay::Conflict, Op};
 use openecraft_core::history::History;
 use openecraft_core::model::{Project, FORMAT};
+use openecraft_core::seen_file::{self, SeenFile};
 use openecraft_core::working_copy;
 use openecraft_core::store::history::Writer;
 use openecraft_core::store::{journal_history as folder_history, journal, layout, local, replay, is_split_index, FolderStore, Loaded, ProjectFolderStore, ProjectStore, Saved, Tracked};
@@ -54,6 +55,10 @@ pub struct Session {
     pub archive: Option<PathBuf>,
     /// The files of a split project as they were when it was opened or last saved.
     tracked: Option<Tracked>,
+    /// The project file as it was read or last saved.
+    seen_file: Option<SeenFile>,
+    /// A project file another program changed since is written over (`--overwrite_changed`), its version kept beside it.
+    pub overwrite_changed: bool,
     /// A working copy of a project folder or split project: what the computer's record
     /// keys it by, and whether its client number was registered when it was read and is
     /// not in the files yet ([`openecraft_core::working_copy`]).
@@ -233,6 +238,8 @@ impl Session {
             queries: QueryDb::default(),
             #[cfg(test)]
             analyses: 0,
+            seen_file: None,
+            overwrite_changed: false,
             older: None,
             raise: Some(Upgrade::Ask),
             changed: Vec::new(),
@@ -534,6 +541,7 @@ impl Session {
         });
         self.copies.check(path.as_deref());
         self.tracked = tracked;
+        self.seen_file = None;
         match &mut self.history {
             Some(h) => {
                 h.origin = self.origin;
@@ -628,10 +636,12 @@ impl Session {
             }
             (conv, false)
         } else {
-            let (prj, conv, is_archive) = read_project(&file)?;
+            let bytes = std::fs::read(&file).map_err(|e| tr_fmt!("Cannot read {}: {}", file.display(), openecraft_i18n::io_error(&e)))?;
+            let (prj, conv, is_archive) = openecraft_core::projects::read_file(&file, &bytes)?;
             self.warnings.extend(openecraft_core::archive::copies_note(&file));
             // Saving writes a project file, not the archive.
             self.replace(prj, (!is_archive).then(|| file.clone()));
+            self.seen_file = (!is_archive).then(|| SeenFile::of(&file, &bytes));
             if is_archive {
                 // Counts as saved: only changes made after opening are refused.
                 self.saved = self.project.clone();
@@ -723,6 +733,10 @@ impl Session {
     pub fn converted_on_disk(&mut self, path: &Path) {
         if self.older.as_ref().is_some_and(|o| same_file(&o.path, path)) {
             self.older = None;
+        }
+        // Written by this program: no change of another one.
+        if self.seen_file.as_ref().is_some_and(|seen| seen.is_for(path)) {
+            self.seen_file = std::fs::read(path).ok().map(|bytes| SeenFile::of(path, &bytes));
         }
     }
 
@@ -1017,12 +1031,11 @@ impl Session {
             return Ok(path);
         }
         if !is_split_index(&path) {
-            // A file another program rewrote in a newer format is kept (D-R5).
-            if let Ok(bytes) = std::fs::read(&path) {
-                archive::refuse_newer_file(&bytes)?;
-            }
-            openecraft_core::fsys::save_file(&path, prj.checked_json()?.as_bytes()).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+            let written = seen_file::write(&path, prj.checked_json()?.as_bytes(), self.seen_file.as_ref(), self.overwrite_changed, || Ok(())).map_err(|e| self.not_saved(e))?;
+            self.warnings.extend(written.note());
+            self.seen_file = Some(written.seen);
             self.written(synced);
+            self.historied = self.last_step();
             self.take_drawings(None);
             self.path = Some(path.clone());
             // A project file: no folder that could be a copy.
@@ -1157,6 +1170,26 @@ impl Session {
         Ok(())
     }
 
+    /// The error `e` of a save of the project file; when another program changed the file, with the steps that are not saved
+    /// and what can be done.
+    fn not_saved(&self, e: String) -> String {
+        if !is_changed_elsewhere(&e) {
+            return e;
+        }
+        let entries = self.history.as_ref().map(|h| h.log().entries()).unwrap_or_default();
+        let mut steps: Vec<String> = Vec::new();
+        for step in entries.iter().filter(|e| e.seq > self.historied).map(|e| step_txn(e).command) {
+            if !steps.contains(&step) {
+                steps.push(step);
+            }
+        }
+        let steps = steps.join(", ");
+        if self.hosts {
+            return tr_fmt!("{}. Not saved: {}. The project stays open with these changes: save it as another file (save_project with path), or write over the file with overwrite_changed, which keeps the other version beside it", e, steps);
+        }
+        tr_fmt!("{}. Not saved: {}. Run the command again, which reads the file as it is now, or with --overwrite_changed, which writes over it and keeps the other version beside it", e, steps)
+    }
+
     /// Saves the project to its folder `path`, where another program changed files ([`Session::redo_over_files`]); `e` when
     /// it does not stop changing them.
     fn save_over_others(&mut self, path: PathBuf, mut e: String) -> Result<PathBuf, String> {
@@ -1188,6 +1221,7 @@ impl Session {
         let (next, report) = replay::redo(prj, &before, &now, 0);
         let (changed, left_out) = (report.changed(), conflict_texts(&next, &report.conflicts));
         self.replay_conflicts = openecraft_session::conflicts::join(waiting, report.conflicts, &now, &next);
+        self.warnings.push(replay::redone_note(self.changed.len().max(1)));
         let made = changed && (left_out.is_empty() || self.hosts);
         if made && with_origin(h, self.origin, |h| h.track_ops(&next, engine::diff(prj, &next).into_iter().map(Op::Typed).collect(), &command)) {
             *prj = next;

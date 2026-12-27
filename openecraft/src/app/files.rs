@@ -49,7 +49,23 @@ pub(super) struct Raised {
     pub(super) question: String,
 }
 
+/// A project whose file another program changed: it is written over once the user says so.
+pub(super) struct ChangedFile {
+    pub(super) project: u32,
+    pub(super) path: String,
+    pub(super) question: String,
+}
+
+/// What a save does with a file another program changed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum ChangedAnswer {
+    SaveAs,
+    Overwrite,
+    Cancel,
+}
+
 use super::edit_step as step;
+use openecraft_core::error_kind::{kind_of, ErrorKind};
 use openecraft_dxf::dxf_import;
 
 impl App {
@@ -153,14 +169,14 @@ impl App {
         let result = match (&self.session.file_name, save_as) {
             (Some(path), false) if FileIo::can_save_in_place() => {
                 let path = path.clone();
-                self.write_with_id(&path).map(|foreign| Some((path, foreign)))
+                self.write_with_id(&path, false).map(|foreign| Some((path, foreign)))
             }
             // On the desktop the file name decides: an index file saves a split project.
             _ if FileIo::can_save_in_place() => match self.io.pick_save_in(io::projects_folder().as_deref(), &self.save_name(ext), filter) {
                 Some(path) => self.write_project_as(io::with_ext(&path, ext)).map(Some),
                 None => Ok(None),
             },
-            _ => self.session.prj.checked_json().and_then(|json| self.io.save_as(&self.save_name(ext), filter, &json)).map(|path| path.map(|p| (p, 0))),
+            _ => self.session.prj.checked_json().and_then(|json| self.io.save_as(&self.save_name(ext), filter, &json)).map(|path| path.map(|p| (p, io::Saved::default()))),
         };
         self.saved(ctx, result);
     }
@@ -351,7 +367,7 @@ impl App {
 
     /// Writes the project to a path the user chose; returns where it went (a split
     /// project chosen among other files gets a folder of its own).
-    pub(super) fn write_project_as(&mut self, path: String) -> Result<(String, usize), String> {
+    pub(super) fn write_project_as(&mut self, path: String) -> Result<(String, io::Saved), String> {
         let path = if io::is_split(&path) {
             openecraft_core::store::split_place(std::path::Path::new(&path)).display().to_string()
         } else if openecraft_core::store::layout::is_manifest(std::path::Path::new(&path)) {
@@ -374,17 +390,18 @@ impl App {
                 openecraft_core::store::keep_original(std::path::Path::new(&path), from)?;
             }
         }
-        self.write_with_id(&path).map(|foreign| (path, foreign))
+        self.write_with_id(&path, false).map(|foreign| (path, foreign))
     }
 
     /// Writes the project to `path` ([`io::write_project`]) with the project ID it has there:
     /// saved as another file, a project of its own with a new ID; a project without one gets
     /// one with its first file. A failed write keeps the ID of before.
-    fn write_with_id(&mut self, path: &str) -> Result<usize, String> {
+    /// `overwrite`: also when another program changed the project file, whose version is kept beside it.
+    fn write_with_id(&mut self, path: &str, overwrite: bool) -> Result<io::Saved, String> {
         // Changes made while the place was picked may be written to the folder of before.
         self.session.finish_fold();
         let before = self.session.id_for_save(path);
-        let written = io::write_project(&self.io, path, &self.session.prj, &mut self.session.tracked, Some(&mut self.session.writer));
+        let written = io::write_project(path, &self.session.prj, &mut self.session.tracked, &mut self.session.seen_file, overwrite, Some(&mut self.session.writer));
         if written.is_err() {
             self.session.take_project_id(before);
         }
@@ -394,9 +411,9 @@ impl App {
     /// The project was saved to a file (none: the user cancelled). With files of a
     /// split project that another program changed meanwhile (git), the project is
     /// read again: it then holds their changes next to those just saved.
-    pub(super) fn saved(&mut self, ctx: &egui::Context, result: Result<Option<(String, usize)>, String>) {
+    pub(super) fn saved(&mut self, ctx: &egui::Context, result: Result<Option<(String, io::Saved)>, String>) {
         match result {
-            Ok(Some((path, foreign))) => {
+            Ok(Some((path, io::Saved { foreign, note }))) => {
                 self.remember_recent(&path);
                 let folder = openecraft_core::store::layout::is_manifest(std::path::Path::new(&path));
                 let new = self.session.file_name.as_deref() != Some(path.as_str());
@@ -428,6 +445,9 @@ impl App {
                 if self.current == crate::projects::MAIN {
                     self.recovery = None;
                 }
+                if let Some(note) = note {
+                    return self.notify_warning(ctx, note);
+                }
                 if foreign == 0 {
                     self.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
                     return;
@@ -450,8 +470,33 @@ impl App {
                 }
             }
             Ok(None) => {}
+            Err(e) if self.session.seen_file.is_some() && kind_of(&e) == ErrorKind::ChangedElsewhere => self.ask_changed(e),
             Err(e) => self.notify_error(ctx, tr_fmt!("Saving failed: {}", e)),
         }
+    }
+
+    /// Asks what to do with the file of the project, which another program changed (`question`): nothing was written.
+    fn ask_changed(&mut self, question: String) {
+        let (project, path) = (self.current, self.session.file_name.clone().unwrap_or_default());
+        if !self.changed_files.iter().any(|c| c.project == project) {
+            self.changed_files.push(ChangedFile { project, path, question });
+        }
+    }
+
+    /// The answer to the first question of [`App::ask_changed`].
+    pub(super) fn answer_changed(&mut self, ctx: &egui::Context, answer: ChangedAnswer) {
+        if self.changed_files.is_empty() {
+            return;
+        }
+        let ChangedFile { project, path, .. } = self.changed_files.remove(0);
+        self.with_project(project, |app| match answer {
+            ChangedAnswer::SaveAs => app.save(ctx, true),
+            ChangedAnswer::Overwrite => {
+                let written = app.write_with_id(&path, true).map(|saved| Some((path, saved)));
+                app.saved(ctx, written);
+            }
+            ChangedAnswer::Cancel => app.notify_warning(ctx, tr("The project was not saved.")),
+        });
     }
 
     /// Gives the project folder a new project ID (File › Project information, the
@@ -1515,7 +1560,7 @@ impl App {
                     // A folder picked in the browser has no place beside it for a copy.
                     let keep = if target.is_some() { Keep::Overwrites } else { Keep::Stays };
                     let open = Box::new(move |app: &mut App, _: &egui::Context| {
-                        app.opened = None;
+                        (app.opened, app.opened_file) = (None, None);
                         app.replace_project(prj, None);
                         if target.is_some() {
                             app.session.file_name = Some(io::short_name(&name).to_string());
@@ -1684,7 +1729,7 @@ impl App {
         let AfterReading::Loaded { handle, bytes, new_window, target } = then else { return };
         let loaded_name = name;
         match result {
-            Ok(io::Opened { project: prj, conversion: conv, archive: is_archive, tracked, changed, notes }) => {
+            Ok(io::Opened { project: prj, conversion: conv, archive: is_archive, tracked, seen, changed, notes }) => {
                 let merged = io::changed_note(&prj, &changed);
                 let format = conv.from;
                 let keep = match handle {
@@ -1700,7 +1745,7 @@ impl App {
                     if let Some(p) = target {
                         app.bring_to_front(p);
                     }
-                    app.opened = tracked;
+                    (app.opened, app.opened_file) = (tracked, seen);
                     if let Some(file) = &file {
                         app.check_last_merge(ctx, file);
                     }
