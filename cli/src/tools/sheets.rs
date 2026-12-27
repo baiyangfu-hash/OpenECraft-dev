@@ -118,7 +118,7 @@ fn title_block_to_file(s: &mut Session, a: &Args) -> Result<Value, String> {
     } else {
         dwg::title_block_dxf_2004(&form.items, &pictures, guides)?.into_bytes()
     };
-    let write = |file: &std::path::Path, bytes: &[u8]| super::write_output(file, &bytes);
+    let write = |file: &std::path::Path, bytes: &[u8]| super::write_output(file, bytes);
     for picture in &pictures {
         write(&path.with_file_name(&picture.name), &picture.bytes)?;
     }
