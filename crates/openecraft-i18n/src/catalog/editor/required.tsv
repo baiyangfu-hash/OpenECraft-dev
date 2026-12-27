@@ -2747,9 +2747,8 @@ Not met before.	Bisher nicht bekannt.	Jamais rencontré auparavant.	No conocido 
 Not on a page	Nicht auf einer Seite	Pas sur une page	No está en una página
 Not on a page: shows it in its pane	Nicht auf einer Seite: zeigt es in seinem Bereich	Pas sur une page : l'affiche dans son volet	No está en una página: lo muestra en su panel
 Not on a wire	Nicht auf einer Verbindung	Pas sur un fil	No está sobre un cable
-Not placed: {}	Nicht platziert: {}	Non placé : {}	No colocado: {}
 Not paired, the matching key is not unique ({})	Nicht zugeordnet, der Zuordnungsschlüssel ist nicht eindeutig ({})	Non associés, la clé d'association n'est pas unique ({})	No emparejados, la clave de emparejamiento no es única ({})
-Not placed	Nicht platziert	Non placé	No colocado
+Not placed: {}	Nicht platziert: {}	Non placé : {}	No colocado: {}
 Not saved yet	Noch nicht gespeichert	Pas encore enregistré	Aún no guardado
 Not saved, locked or changed by another user	Nicht gespeichert, von einem anderen Benutzer gesperrt oder geändert	Non enregistré, verrouillé ou modifié par un autre utilisateur	No guardado, bloqueado o modificado por otro usuario
 Not saved: sign in to the project server again. Your changes are kept.	Nicht gespeichert: Melden Sie sich erneut am Projektserver an. Ihre Änderungen bleiben erhalten.	Non enregistré : reconnectez-vous au serveur de projets. Vos modifications sont conservées.	No guardado: inicie sesión de nuevo en el servidor de proyectos. Sus cambios se conservan.
