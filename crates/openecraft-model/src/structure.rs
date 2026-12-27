@@ -629,6 +629,24 @@ impl Project {
         if s.is_empty() { page.name.clone() } else { format!("{s}/{}", page.name) }
     }
 
+    /// `text`, the name of the page `page`, its full name or its number in the section, as reports, references and
+    /// title blocks print it: zeros in front of the number until the name, with its sub-page and without its section,
+    /// has [`Structures::page_name_length`] characters (3: `7` becomes `007`, `3.a` stays; `C.7` becomes `C.007`).
+    /// Zeros typed into the name do not count.
+    pub fn printed_page_name(&self, page: usize, text: &str) -> String {
+        let length = usize::from(self.structures.page_name_length);
+        let local = if length == 0 { "" } else { crate::sections::local_name(self, page) };
+        match text.strip_suffix(local) {
+            Some(before) if local.starts_with(|c: char| c.is_ascii_digit()) => {
+                let typed = local.trim_start_matches('0');
+                // The number 0 keeps its digit.
+                let own = if typed.starts_with(|c: char| c.is_ascii_digit()) { typed } else { &local[local.len() - typed.len() - 1..] };
+                format!("{before}{own:0>length$}")
+            }
+            _ => text.to_string(),
+        }
+    }
+
     /// Pages whose full name an earlier page has, with that page: pairs of page numbers.
     pub fn pages_named_alike(&self) -> Vec<(usize, usize)> {
         let mut seen: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
@@ -659,7 +677,15 @@ pub fn find_page(prj: &Project, name: &str) -> Result<Option<usize>, PageNameErr
     let full: Vec<usize> = prj.pages.iter().enumerate().filter(|(_, pg)| prj.page_full_name(pg) == name).map(|(i, _)| i).collect();
     let several = match full[..] {
         [i] => return Ok(Some(i)),
-        [] if named.is_empty() => return Ok(None),
+        // As it is printed, with zeros in front.
+        [] if named.is_empty() => {
+            let printed = |i: &usize| {
+                let pg = &prj.pages[*i];
+                prj.printed_page_name(*i, &pg.name) == name || prj.printed_page_name(*i, &prj.page_full_name(pg)) == name
+            };
+            let mut found = (0..prj.pages.len()).filter(|_| prj.structures.page_name_length > 0).filter(printed);
+            return Ok(found.next().filter(|_| found.next().is_none()));
+        }
         [] => named,
         _ => full,
     };
@@ -1091,6 +1117,9 @@ impl Structures {
         }
         if !other.page_numbers.is_default() {
             self.page_numbers = other.page_numbers;
+        }
+        if other.page_name_length > 0 {
+            self.page_name_length = other.page_name_length;
         }
         if !other.notation.is_empty() && notation::check(&other.notation).is_ok() {
             self.notation = other.notation.clone();

@@ -32,6 +32,11 @@ pub struct StructureUi {
     pub rename_alone: bool,
     /// Find and replace, upper case and pasted rows.
     pub bulk: BulkUi,
+    /// The project window the pane shows.
+    pub project: u32,
+    /// The identifiers as the pane first showed them, by the project window and the ids of their rows
+    /// ([`StructureUi::original`]).
+    pub originals: HashMap<(u32, u64), String>,
     /// Identifiers whose levels below are hidden.
     pub collapsed: BTreeSet<(Aspect, String)>,
     /// Code of a page aspect being renamed and the new name.
@@ -55,6 +60,8 @@ impl Default for StructureUi {
             renaming: None,
             rename_alone: false,
             bulk: BulkUi::default(),
+            project: 0,
+            originals: HashMap::new(),
             collapsed: BTreeSet::new(),
             renaming_code: None,
             new_code: String::new(),
@@ -62,6 +69,26 @@ impl Default for StructureUi {
             letter_code: None,
             letter_filter: String::new(),
         }
+    }
+}
+
+impl StructureUi {
+    /// Remembers the identifiers the pane has not shown yet: a rename keeps the id of the row.
+    pub fn remember(&mut self, structures: &Structures) {
+        for s in structures.segments.iter().filter(|s| s.id > 0) {
+            self.originals.entry((self.project, s.id)).or_insert_with(|| s.identifier.clone());
+        }
+    }
+
+    /// Forgets the identifiers of a window that shows another project now.
+    pub fn forget_project(&mut self, project: u32) {
+        self.originals.retain(|(p, _), _| *p != project);
+    }
+
+    /// The identifier a renamed row had when the pane first showed it; none: it has it still.
+    pub fn original(&self, structures: &Structures, aspect: Aspect, id: &str) -> Option<String> {
+        let row = structures.segment(aspect, id)?;
+        self.originals.get(&(self.project, row.id)).filter(|o| *o != id).map(|o| aspect.format(o))
     }
 }
 
@@ -119,6 +146,8 @@ pub enum Step {
     PageNumbers(PageNumbers),
     /// How sub-pages are named; those there are are renamed.
     Subpages(SubpageStyle),
+    /// The characters page names are printed with at least.
+    PageNameLength(u8),
     /// A new work area with a free name.
     AddWorkArea,
     /// Deletes the work area of the row and the name.
@@ -254,6 +283,7 @@ pub fn structure_step(session: &mut Session, plugins: &Plugins, step: Step) -> R
             let answer = plugins_ui::run_named(session, plugins, "set_subpages", json!({ "style": style.key() }))?;
             Ok(answer["renamed"].as_u64().filter(|n| *n > 0).map(|n| tr_fmt!("{} pages renamed", n)))
         }
+        Step::PageNameLength(length) => plugins_ui::run_named(session, plugins, "set_page_name_length", json!({ "length": length })).map(|_| None),
         Step::AddWorkArea => {
             let s = &session.prj.structures;
             let name = (1..).map(|n| tr_fmt!("Work area {}", n)).find(|n| s.work_area(n).is_none()).unwrap_or_default();
@@ -485,6 +515,24 @@ pub fn page_tree_settings(ui: &mut egui::Ui, structures: &Structures, subpages: 
         if style != subpages {
             *action = Some(Action::Edit(Step::Subpages(style)));
         }
+        ui.label(tr("Minimum length of page names"));
+        let text = |n: u8| if n == 0 { tr("as they are").to_string() } else { format!("{n} ({:0>1$})", 7, usize::from(n)) };
+        let mut length = structures.page_name_length;
+        egui::ComboBox::from_id_salt("page_name_length")
+            .selected_text(text(length))
+            .show_ui(ui, |ui| {
+                for n in 0..=9 {
+                    // One character is what every name has.
+                    if n != 1 {
+                        ui.selectable_value(&mut length, n, text(n));
+                    }
+                }
+            })
+            .response
+            .on_hover_text(tr("Reports, cross references and title blocks print page names with zeros in front up to this number of characters, the sub-page included; the pages keep their names"));
+        if length != structures.page_name_length {
+            *action = Some(Action::Edit(Step::PageNameLength(length)));
+        }
     });
 }
 
@@ -500,6 +548,7 @@ pub struct StructureOut {
 #[allow(clippy::too_many_lines)]
 pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut StructureUi, ui: &mut egui::Ui) -> StructureOut {
     let mut action = None;
+    st.remember(&session.prj.structures);
     let rows = structure::overview(&session.prj);
     let schemes: Vec<LetterScheme> = plugins.letter_schemes().cloned().collect();
     // From the analysis, which the check keeps up to date (not recomputed every frame).
@@ -620,11 +669,12 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                 });
                 let f = st.filter.to_lowercase();
                 egui::ScrollArea::both().id_salt("structure_ids").max_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("structure_grid").num_columns(5).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
+                    egui::Grid::new("structure_grid").num_columns(6).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
                         ui.strong(tr("Identifier"));
                         ui.strong(tr("Description"));
                         ui.strong(tr("Pages"));
                         ui.strong(tr("Devices"));
+                        ui.strong(tr("Original")).on_hover_text(tr("The identifier before it was renamed, as this table first showed it"));
                         ui.label("");
                         ui.end_row();
                         // The identifiers as a tree of their levels (A1 › .P2); a filter lists the matches flat.
@@ -698,7 +748,11 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                             }
                             match structures.segments.iter_mut().find(|e| e.defined && e.aspect == aspect && e.identifier == *id) {
                                 Some(e) => {
-                                    ui.add(egui::TextEdit::singleline(&mut e.description).min_size(egui::vec2(220.0, 0.0)));
+                                    // Enter starts a new line.
+                                    let lines = e.description.split('\n').count();
+                                    // Sized: in a grid the field would take the width of the heading.
+                                    let height = lines as f32 * ui.text_style_height(&egui::TextStyle::Body) + 2.0 * ui.spacing().button_padding.y;
+                                    ui.add_sized([220.0, height], egui::TextEdit::multiline(&mut e.description).desired_rows(lines));
                                 }
                                 None => {
                                     ui.colored_label(crate::style::lock(), tr("not defined"));
@@ -706,6 +760,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                             }
                             ui.label(r.map(|r| r.pages.to_string()).unwrap_or_default());
                             ui.label(r.map(|r| r.devices.to_string()).unwrap_or_default());
+                            ui.label(RichText::new(st.original(structures, aspect, id).unwrap_or_default()).monospace().weak());
                             ui.horizontal(|ui| {
                                 let renaming = st.renaming.as_ref().is_some_and(|(a, old, _)| *a == aspect && old == id);
                                 if renaming {
