@@ -944,3 +944,38 @@ fn programs_that_find_a_stopped_step_together_finish_it_once() {
     }
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_staged_step_leaves_a_file_that_changed_since_it_was_looked_at() {
+    let one = (vec![("pages/2.json".to_string(), b"new 2".to_vec())], Vec::new());
+    for (rel, at, (writes, removes)) in [("pages/1.json", "old 1", step()), ("pages/3.json", "old 3", step()), ("pages/2.json", "old 2", one)] {
+        let (fs, dir) = leased();
+        let looked: Looked = [(rel.to_string(), stamps::hash(at.as_bytes()))].into();
+        fs.write(&dir.join(rel), b"theirs").unwrap();
+        let stopped = apply_staged_over(&*fs, &dir, 1, &writes, &removes, &looked, &quick()).unwrap_err();
+        assert_eq!(crate::error_kind::kind_of(&stopped.error), ErrorKind::ChangedElsewhere, "{rel}");
+        assert!(!stopped.journaled && !fs.exists(&dir.join(STAGED)) && entries(&fs, &lease::fence(&dir, 1)).is_empty());
+        assert_eq!(read(&*fs, &dir, rel).as_deref(), Some("theirs"));
+    }
+}
+
+/// The journal of a program that is making its step is no stopped step: a host that does not get the turn leaves it.
+#[test]
+fn a_host_does_not_finish_the_step_of_a_program_that_is_making_it() {
+    let dir = on_disk("live-step");
+    let fs = &crate::fsys::Native;
+    let held = turn(fs, &dir).unwrap();
+    let without = turn_of_host(fs, &dir).unwrap();
+    std::fs::write(tmp_path(&dir.join("project.json")), "new").unwrap();
+    let entry = super::Entry { write: vec!["project.json".into()], blake3: vec![stamps::hash(b"new")], before: vec![String::new()], ..super::Entry::default() };
+    std::fs::write(dir.join(JOURNAL), serde_json::to_vec(&entry).unwrap()).unwrap();
+    assert_eq!(without.recover_as(fs, &dir, None, &quick()).unwrap(), None);
+    assert!(dir.join(JOURNAL).is_file() && !dir.join("project.json").exists());
+    let e = turn_of_host(fs, &dir).map(|_| ()).unwrap_err();
+    assert_eq!(crate::error_kind::kind_of(&e), ErrorKind::Locked);
+    // The program died: the step is finished.
+    drop(held);
+    assert!(turn_of_host(fs, &dir).unwrap().recover_as(fs, &dir, None, &quick()).unwrap().is_some());
+    assert!(!dir.join(JOURNAL).exists() && dir.join("project.json").is_file());
+    let _ = std::fs::remove_dir_all(dir);
+}

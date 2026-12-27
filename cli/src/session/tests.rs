@@ -731,6 +731,60 @@ fn a_project_file_converted_on_disk_is_still_the_other_programs() {
     mcp.save(None).unwrap();
 }
 
+/// Converted to another file the open one is as it was, and what is known of it too.
+#[test]
+fn a_project_file_converted_to_another_one_is_looked_at_as_before() {
+    for to in ["output", "format"] {
+        let (file, mut one, mut mcp) = two_on_one_file(&format!("session-convert-{to}"));
+        rename_in_run(&mut mcp, "Ours").unwrap();
+        let (path, other) = (file.to_str().unwrap(), file.with_file_name("x.oec"));
+        let args = if to == "output" { serde_json::json!({ "path": path, "output": other.to_str().unwrap() }) } else { serde_json::json!({ "path": path, "format": "oecz" }) };
+        crate::testing::run(&mut mcp, "convert_project", args).unwrap();
+        rename_in_run(&mut one, "Theirs").unwrap();
+        one.write_back().unwrap();
+        let e = mcp.save(None).unwrap_err();
+        assert_eq!(openecraft_api::kind_of(&e).code(), "changed_elsewhere", "{to}: {e}");
+        assert_eq!(crate::session::read_project(&file).unwrap().0.info.name, "Theirs");
+        // Another project converted over the open file is not what is open.
+        std::fs::write(&other, Project::new_default().to_json()).unwrap();
+        crate::testing::run(&mut mcp, "convert_project", serde_json::json!({ "path": other.to_str().unwrap(), "output": path })).unwrap();
+        assert!(mcp.save(None).is_err(), "{to}");
+    }
+}
+
+/// A script that answers the change of a command writes too: another program between the two writes.
+#[test]
+fn a_command_runs_again_only_while_nothing_of_it_is_written() {
+    let dir = temp_dir("session-runs-again");
+    let file = demo_folder(&dir);
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    s.runs_again = true;
+    describe_in_run(&mut s, "First");
+    page_of_another(&file, |pg| pg.name = "Theirs".into());
+    s.edit("rename", |prj| prj.pages[0].function = "Second".into()).unwrap();
+    s.commit();
+    s.write_back().unwrap();
+    assert!(!s.take_outdated(), "the first change would be made twice");
+    let page = ProjectFolder::open(&file).unwrap().load().unwrap().project.pages[0].clone();
+    assert_eq!((page.name.as_str(), page.description.as_str(), page.function.as_str()), ("Theirs", "First", "Second"));
+
+    // Nothing is written of a command that finds the folder changed, and no script answers it.
+    let script = serde_json::json!({
+        "name": "mark", "on": { "kinds": ["created"], "objects": ["symbol"] },
+        "params": [{ "name": "created", "kind": "ids", "required": true, "help": "" }],
+        "steps": [{ "command": "set_page", "for_each": "created", "args": { "page": "1", "description": "Marked" } }]
+    });
+    crate::testing::run(&mut s, "define_script", serde_json::json!({ "definition": script })).unwrap();
+    s.plugins.allow_triggers(&["mark"]);
+    s.runs_again = true;
+    page_of_another(&file, |pg| pg.name = "Theirs again".into());
+    let steps = s.steps().len();
+    _ = crate::testing::run(&mut s, "place_symbol", serde_json::json!({ "page": "2", "symbol": "coil", "x": 40, "y": 40 }));
+    assert!(s.take_outdated());
+    assert_eq!(s.steps().len(), steps + 1, "the step of the command alone");
+}
+
 #[test]
 fn a_run_over_several_projects_may_overwrite_when_the_command_line_says_so() {
     let mut s = session();

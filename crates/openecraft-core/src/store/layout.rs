@@ -1615,10 +1615,10 @@ impl ProjectFolder {
     fn save_touching(&self, prj: &Project, touched: &mut Touched) -> Result<Saved, fold::Stopped> {
         let under = self.lease.as_ref().map(lease::Held::may_save).transpose().map_err(|e| e.to_string())?;
         // A new folder is nobody else's yet.
-        let _turn = self.fs.is_file(&self.manifest_path).then(|| self.turn()).transpose()?;
+        let turn = self.fs.is_file(&self.manifest_path).then(|| self.turn()).transpose()?.unwrap_or_default();
         // A step a crash or a refused rename stopped is finished first, also a staged one of this
         // host: later it would take its files over those of this save.
-        let repaired = fold::recover_as(&*self.fs, self.dir(), under, &fold::Retry::default())?;
+        let repaired = turn.recover_as(&*self.fs, self.dir(), under, &fold::Retry::default())?;
         self.step_finished();
         let theirs = repaired.as_ref().map_or(0, |done| done.damaged.len()) + self.lease.as_ref().map_or(0, lease::Held::take_damaged);
         let marked = self.index_marked()?;
@@ -1849,11 +1849,11 @@ impl ProjectFolder {
         if !fs.is_file(&self.manifest_path) {
             return Err(gone_folder(&self.manifest_path).into());
         }
-        let _turn = self.turn()?;
+        let turn = self.turn()?;
         // A step a crash stopped is finished first; files another program changed since, and
         // files whose staged bytes lost their hash, stay as they were, counted as another
         // program's, as those the takeover left.
-        let repaired = fold::recover_as(fs, dir, under, retry)?;
+        let repaired = turn.recover_as(fs, dir, under, retry)?;
         self.step_finished();
         let theirs = repaired.as_ref().map_or(0, |done| done.damaged.len()) + self.lease.as_ref().map_or(0, lease::Held::take_damaged);
         // A link made since the open that leads out of the folder: neither written through nor its file removed.
@@ -1984,7 +1984,7 @@ impl ProjectFolder {
 
     /// The turn to write the folder, held until it is written ([`fold::turn`], under a lease [`fold::turn_of_host`]).
     fn turn(&self) -> Result<fold::Turn, String> {
-        if self.lease.is_some() { Ok(fold::turn_of_host(&*self.fs, self.dir())) } else { fold::turn(&*self.fs, self.dir()) }
+        if self.lease.is_some() { fold::turn_of_host(&*self.fs, self.dir()) } else { fold::turn(&*self.fs, self.dir()) }
     }
 
     /// Ends a save or commit of what was made on the project as read ([`ProjectFolderStore::as_read`]) when another program
@@ -2034,7 +2034,7 @@ impl ProjectFolder {
         }
         let done = match under {
             Some(n) => {
-                let done = fold::apply_staged(fs, dir, n, &writes, &gone, retry);
+                let done = fold::apply_staged_over(fs, dir, n, &writes, &gone, &looked, retry);
                 // The backup of the day was not written: tried again at the next commit.
                 if done.is_err() && backed {
                     if let Ok(mut b) = BACKED.lock() {

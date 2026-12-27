@@ -87,7 +87,12 @@ impl Retry {
 }
 
 /// The right to write the folder ([`turn`]), given back when it is dropped.
-pub struct Turn(#[allow(dead_code)] Option<Box<dyn Send>>);
+#[derive(Default)]
+pub struct Turn {
+    _held: Option<Box<dyn Send>>,
+    /// Another program has it: [`turn_of_host`] went on without.
+    busy: bool,
+}
 
 /// Waits until no other program writes the project folder `dir`: whoever commits, saves, repairs or finishes a step holds
 /// the turn from its look at the files to its last rename, so that two programs never both find a file unchanged and write
@@ -99,21 +104,33 @@ pub fn turn(fs: &dyn FileSystem, dir: &Path) -> Result<Turn, String> {
 }
 
 /// [`turn`] for the host of a share, whose lease keeps other hosts out: programs without a lease write under the turn alone.
-/// One that keeps it for more than a second, as a computer that sleeps, holds up no host.
-pub fn turn_of_host(fs: &dyn FileSystem, dir: &Path) -> Turn {
-    turn_within(fs, dir, HOST_TRIES).unwrap_or(Turn(None))
+/// One that keeps it for more than a second, as a computer that sleeps, holds up no host, unless it stands in the middle of
+/// its step: that is an error, the files are its own until it ends.
+pub fn turn_of_host(fs: &dyn FileSystem, dir: &Path) -> Result<Turn, String> {
+    match turn_within(fs, dir, HOST_TRIES) {
+        Err(e) if fs.is_file(&dir.join(JOURNAL)) => Err(e),
+        turn => Ok(turn.unwrap_or(Turn { _held: None, busy: true })),
+    }
+}
+
+impl Turn {
+    /// [`recover_as`] by who has this turn; without it only a staged step is finished, as the other journal is that of a step
+    /// another program is making.
+    pub fn recover_as(&self, fs: &dyn FileSystem, dir: &Path, own: Option<u64>, retry: &Retry) -> Result<Option<Repaired>, String> {
+        if self.busy { repair_one(fs, dir, STAGED, Some(own), retry) } else { recover_as(fs, dir, own, retry) }
+    }
 }
 
 fn turn_within(fs: &dyn FileSystem, dir: &Path, (tries, pause): (u32, Duration)) -> Result<Turn, String> {
     if fs.create_dir_all(&dir.join(DIR)).is_err() {
-        return Ok(Turn(None));
+        return Ok(Turn::default());
     }
     for left in (0..tries).rev() {
         match fs.try_hold(&dir.join(TURN)) {
-            Ok(Some(held)) => return Ok(Turn(Some(held))),
+            Ok(Some(held)) => return Ok(Turn { _held: Some(held), busy: false }),
             Ok(None) if left > 0 => std::thread::sleep(pause),
             Ok(None) => {}
-            Err(_) => return Ok(Turn(None)),
+            Err(_) => return Ok(Turn::default()),
         }
     }
     Err(coded(ErrorKind::Locked, tr_fmt!("Another program is writing the project folder {} and does not finish: nothing was written. Try again", dir.display())))
@@ -208,11 +225,10 @@ pub fn apply_over(fs: &dyn FileSystem, dir: &Path, writes: &[(String, Vec<u8>)],
     if let Some(error) = written.into_iter().find_map(Result::err) {
         return Err(unstage(error));
     }
-    let changed = |rels: Vec<&String>, now: &[String]| rels.into_iter().zip(now).filter(|(rel, now)| looked.get(*rel).is_some_and(|then| then != *now)).count();
     let hashes = |paths: &[PathBuf]| par_map(paths, |path| hash_of(fs, path)).into_iter().collect::<Result<Vec<_>, _>>();
     let gone: Vec<PathBuf> = removes.iter().map(|rel| dir.join(rel)).collect();
     let (before, removed) = hashes(&paths).and_then(|before| Ok((before, hashes(&gone)?))).map_err(unstage)?;
-    let others = changed(writes.iter().map(|(rel, _)| rel).collect(), &before) + changed(removes.iter().collect(), &removed);
+    let others = changed_since(looked, writes.iter().map(|(rel, _)| rel), &before) + changed_since(looked, removes, &removed);
     if others > 0 {
         return Err(unstage(super::kept_as_they_are(others)));
     }
@@ -239,6 +255,11 @@ pub fn apply_over(fs: &dyn FileSystem, dir: &Path, writes: &[(String, Vec<u8>)],
     done.map_err(|error| Stopped { error, journaled: true })
 }
 
+/// How many of `rels`, whose hashes are `now`, are not as they were `looked` at.
+fn changed_since<'a>(looked: &Looked, rels: impl IntoIterator<Item = &'a String>, now: &[String]) -> usize {
+    rels.into_iter().zip(now).filter(|(rel, now)| looked.get(*rel).is_some_and(|then| then != *now)).count()
+}
+
 /// [`apply`] by the host of session `n` under the lease of a share (ADR 0008, "Fencing
 /// without locks"): the files are written into its fence `.save/<n>/` (named `w<i>` by their
 /// place in the step) and renamed into place from there, the files to remove are moved into
@@ -248,6 +269,11 @@ pub fn apply_over(fs: &dyn FileSystem, dir: &Path, writes: &[(String, Vec<u8>)],
 /// says it lost the lease ([`lease::lost`]). Once its journal is beside the fence, the next
 /// repair finishes the step ([`Stopped::journaled`]).
 pub fn apply_staged(fs: &dyn FileSystem, dir: &Path, n: u64, writes: &[(String, Vec<u8>)], removes: &[String], retry: &Retry) -> Result<(), Stopped> {
+    apply_staged_over(fs, dir, n, writes, removes, &Looked::new(), retry)
+}
+
+/// [`apply_staged`] that compares the files with `looked` before the step begins, as [`apply_over`] does.
+pub fn apply_staged_over(fs: &dyn FileSystem, dir: &Path, n: u64, writes: &[(String, Vec<u8>)], removes: &[String], looked: &Looked, retry: &Retry) -> Result<(), Stopped> {
     if writes.is_empty() && removes.is_empty() {
         return Ok(());
     }
@@ -275,11 +301,9 @@ pub fn apply_staged(fs: &dyn FileSystem, dir: &Path, n: u64, writes: &[(String, 
     let mut entry = Entry { write: writes.iter().map(|(rel, _)| rel.clone()).collect(), remove: removes.to_vec(), stage: Some(n), ..Entry::default() };
     let journal = writes.len() + removes.len() > 1;
     let (path, kept) = (dir.join(STAGED), fence.join(JOURNAL_NAME));
-    if journal {
-        flush_folder(fs, &fence);
+    if journal || !looked.is_empty() {
         let hashes = |paths: &[PathBuf]| par_map(paths, |path| hash_of(fs, path)).into_iter().collect::<Result<Vec<_>, _>>();
         let gone: Vec<PathBuf> = removes.iter().map(|rel| dir.join(rel)).collect();
-        entry.blake3 = writes.iter().map(|(_, content)| stamps::hash(content)).collect();
         match hashes(&paths).and_then(|before| hashes(&gone).map(|removed| (before, removed))) {
             Ok((before, removed)) => (entry.before, entry.removed) = (before, removed),
             Err(error) => {
@@ -287,6 +311,15 @@ pub fn apply_staged(fs: &dyn FileSystem, dir: &Path, n: u64, writes: &[(String, 
                 return Err(fenced(error).into());
             }
         }
+        let others = changed_since(looked, writes.iter().map(|(rel, _)| rel), &entry.before) + changed_since(looked, removes, &entry.removed);
+        if others > 0 {
+            unstage();
+            return Err(fenced(super::kept_as_they_are(others)).into());
+        }
+    }
+    if journal {
+        flush_folder(fs, &fence);
+        entry.blake3 = writes.iter().map(|(_, content)| stamps::hash(content)).collect();
         let json = serde_json::to_vec(&entry).map_err(|e| Stopped::from(e.to_string()))?;
         let placed = fsys::write_new(fs, &kept, &json).and_then(|()| fs.flush(&kept)).and_then(|()| retry.run(|| fs.rename(&kept, &path)));
         if let Err(e) = placed {

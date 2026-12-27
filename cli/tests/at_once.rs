@@ -125,3 +125,26 @@ fn a_run_that_starts_while_another_one_saves_loses_nothing() {
         }
     }
 }
+
+/// Another program keeps the folder for longer than a command waits, and changes a page meanwhile.
+#[test]
+fn a_command_that_waited_too_long_runs_again_too() {
+    let (dir, manifest) = folder("long-turn");
+    let plant = manifest.parent().unwrap();
+    let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, plant).unwrap();
+    let run = start(&manifest, &["add_text", "--page", "2", "--x", "20", "--y", "20", "--text", "Waited"]);
+    std::thread::sleep(std::time::Duration::from_secs(5));
+    let id = read(&manifest).pages[1].id;
+    let page = plant.join(format!("pages/{id}.json"));
+    let mut theirs: serde_json::Value = serde_json::from_slice(&std::fs::read(&page).unwrap()).unwrap();
+    theirs["description"] = "Theirs".into();
+    std::fs::write(&page, serde_json::to_vec(&theirs).unwrap()).unwrap();
+    std::thread::sleep(std::time::Duration::from_secs(7));
+    drop(held);
+    let done = run.wait_with_output().unwrap();
+    assert!(done.status.success(), "{}", String::from_utf8_lossy(&done.stderr));
+    let prj = read(&manifest);
+    assert_eq!(prj.pages[1].description, "Theirs");
+    assert_eq!(prj.pages[1].texts.iter().filter(|t| t.text == "Waited").count(), 1);
+    let _ = std::fs::remove_dir_all(dir);
+}

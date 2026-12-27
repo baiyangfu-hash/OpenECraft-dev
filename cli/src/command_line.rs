@@ -154,7 +154,12 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
                 tools::project::add_changed(&session, &mut changed)?;
                 runs += 1;
                 session.runs_again = again;
-                let result = tools::call(&mut session, tool.clone(), &params);
+                let mut result = tools::call(&mut session, tool.clone(), &params);
+                if again && result.is_ok() {
+                    // A folder copied by hand, unless the command gave it an ID or kept it.
+                    tools::project::add_copy(&session, &mut changed);
+                    result = result.and_then(|value| session.write_back().map(|()| value));
+                }
                 if !session.take_outdated() || runs == RUNS {
                     break (result?, changed);
                 }
@@ -170,9 +175,10 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
                 let summary = tr_fmt!("{} of {} projects failed", result["failed"], result["projects"]);
                 return Err(format!("{summary}\n{}", serde_json::to_string_pretty(&result).unwrap_or_default()));
             }
-            // A folder copied by hand, unless the command gave it an ID or kept it.
-            tools::project::add_copy(&session, &mut changed);
-            session.write_back()?;
+            if !again {
+                tools::project::add_copy(&session, &mut changed);
+                session.write_back()?;
+            }
             // What the write found is no part of the answer of the tool, which ran before it.
             for note in session.take_warnings() {
                 eprintln!("{note}");

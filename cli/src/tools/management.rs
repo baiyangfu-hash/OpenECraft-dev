@@ -645,7 +645,6 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let in_place = layout::is_manifest(path) && matches!(format, None | Some(layout::EXT)) && a.str("output").is_none_or(|o| Path::new(o) == path);
     // The folder this MCP server hosts is read with the steps of its journal.
     s.files_current(path)?;
-    let known = s.knows_file(path);
     let (prj, conv, is_archive) = if in_place { crate::session::read_project_to_write(path)? } else { crate::session::read_project(path)? };
     if let Some(f) = format.filter(|f| !FORMATS.contains(f)) {
         return Err(tr_fmt!("Unknown format {}: give oec, oecproj, oecp or oecz", f));
@@ -670,6 +669,8 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         (None, None) if is_archive => path.with_extension("oec"),
         (None, None) => path.to_path_buf(),
     };
+    // What is open here is what the output will hold, but for its format: only when the open file, unchanged, is written again.
+    let known = crate::session::same_file(&output, path) && s.knows_file(path);
     // The converted file may replace the original: keep that as a backup (an archive
     // only when it is written over in place).
     if !is_archive || crate::session::same_file(&output, path) {

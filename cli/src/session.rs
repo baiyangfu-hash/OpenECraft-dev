@@ -60,7 +60,7 @@ pub struct Session {
     /// A project file another program changed since is written over (`--overwrite_changed`), its version kept beside it.
     pub overwrite_changed: bool,
     /// The command that runs can be run again on the project folder read anew: when another program changed what it is to write,
-    /// nothing is merged and [`Session::take_outdated`] says so.
+    /// nothing is merged and [`Session::take_outdated`] says so. Ends with its first write.
     pub runs_again: bool,
     outdated: bool,
     /// A working copy of a project folder or split project: what the computer's record
@@ -745,8 +745,8 @@ impl Session {
 
     /// `path` was converted on disk (`convert_project`): the project read from it no longer
     /// writes over a file of an older format.
-    /// `known`: the file was as this run knows it before that ([`Session::knows_file`]); otherwise what another program wrote is
-    /// not in the open project, and a save asks as before.
+    /// `known`: it is the file of the open project and was as this run knows it before that ([`Session::knows_file`]); otherwise
+    /// what is in it now is not what is open, and a save asks as before.
     pub fn converted_on_disk(&mut self, path: &Path, known: bool) {
         if self.older.as_ref().is_some_and(|o| same_file(&o.path, path)) {
             self.older = None;
@@ -1192,6 +1192,8 @@ impl Session {
         let stale = !checked && store.pages_stale(&base)?;
         let changes = store.changes(Some(&base), prj, stale)?;
         store.commit_with(&changes, Some(&mut self.writer))?;
+        // Its first change is in the files: run again it would be made twice, so what follows is merged.
+        self.runs_again = false;
         self.saved = self.project.clone();
         self.rows_checked = true;
         if let (Some((segments, seq)), Some(dir)) = (self.replayed.take(), path.parent()) {
@@ -1862,6 +1864,10 @@ impl Session {
     /// ([`Session::edit_typed`], [`Session::run_command`]), so there is nothing left to record.
     pub fn commit(&mut self) {
         self.write_folder();
+        // The command is run again: nothing it did here counts, so no handler hears of it.
+        if self.outdated {
+            return;
+        }
         // An edit of a handler is a change the handlers are told of too: at most `MAX_CHAIN` rounds.
         while let (Some(h), Some(prj)) = (&self.history, &self.project) {
             let heard = self.plugins.project_changed(prj, h, self.told);
