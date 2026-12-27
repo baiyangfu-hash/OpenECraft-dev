@@ -255,7 +255,7 @@ fn set_revision_marking_chooses_the_style_and_the_revision_the_changes_are_marke
     let run = |prj: &openecraft_core::model::Project, args: serde_json::Value| p.run(p.command("set_revision_marking").unwrap(), &mut prj.clone(), args.as_object().unwrap());
     // Without parameters: the setting, nothing changed.
     let report = run(&prj, json!({})).unwrap();
-    assert_eq!(report, json!({ "style": "", "since": "B", "styles": ["Red"], "marker": { "shown": true, "color": null, "size": 3.8 } }));
+    assert_eq!(report, json!({ "style": "", "since": "B", "styles": ["Red"], "marker": { "shown": true, "color": null, "size": 3.8 }, "drafts": false }));
     let styled = step(&p, &prj, "set_revision_marking", json!({ "style": "Red" }), true, &[]);
     assert_eq!(styled.revision_style().name, "Red");
     assert_eq!(step(&p, &styled, "set_revision_marking", json!({ "style": "" }), true, &[]).revision_style().name, "");

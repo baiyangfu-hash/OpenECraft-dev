@@ -528,7 +528,8 @@ fn a_program_completes_no_page_and_keeps_the_watermark() {
     let finish = |p: &mut Project| {
         complete(p, &[id], &with).unwrap();
     };
-    assert!(step(&before, &agent(), finish).unwrap_err().contains(&tr_fmt!("Complete page {} for revision {}", before.pages[1].name, "B")));
+    let refused = step(&before, &agent(), finish).unwrap_err();
+    assert!(refused.contains(tr("Pages are completed for a revision by a person: in the Revisions pane of the editor")), "{refused}");
     let done = step(&before, &Maker::default(), finish).unwrap();
     assert!(drafts(&done).is_empty());
     assert!(step(&done, &agent(), |p| p.pages[1].revision_data[0].user = "Anna".into()).is_err(), "nor changes the data");
