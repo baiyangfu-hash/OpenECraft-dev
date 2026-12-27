@@ -389,6 +389,27 @@ fn hatch_paths(e: &Entity) -> Option<Vec<HatchPath>> {
     Some(out)
 }
 
+/// The boundaries of a solid HATCH as outlines, its curves as points; none for a pattern or a boundary with splines.
+pub fn hatch_rings(e: &Entity) -> Option<Vec<Vec<P>>> {
+    if get(e, 2) != Some("SOLID") {
+        return None;
+    }
+    let ring = |path: HatchPath| {
+        let mut pts = match path {
+            HatchPath::Circle(c, r) => arc_points(c, r, 0.0, 360.0),
+            HatchPath::Ellipse(c, m, ratio) => ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU),
+            HatchPath::Points(pts) => pts,
+            HatchPath::Outline(v) => bulge_points(&v),
+        };
+        pts.dedup_by(|a, b| a.dist(*b) < 1e-4);
+        while pts.len() > 1 && pts[0].dist(pts[pts.len() - 1]) < 1e-4 {
+            pts.pop();
+        }
+        pts
+    };
+    Some(hatch_paths(e)?.into_iter().map(ring).filter(|pts| pts.len() > 2).collect())
+}
+
 /// The elements of a HATCH's boundaries; false when it has a boundary of another kind.
 fn hatch_geo(e: &Entity, dash: bool, geo: &mut Vec<Geo>) -> bool {
     let Some(paths) = hatch_paths(e) else { return false };
@@ -498,14 +519,9 @@ pub fn bulged(e: &Entity) -> Vec<(P, f32)> {
     v
 }
 
-/// A polyline through vertices with the bulges of their segments (the tangent of a
-/// quarter of the arc's angle, counter-clockwise when positive): the straight runs
-/// as polylines, the bulged segments as arcs.
-pub fn bulge_polyline(out: &mut Vec<Geo>, v: &[(P, f32)], closed: bool, dash: bool) {
-    bulge_polyline_wide(out, v, closed, 0.0, dash);
-}
-
-/// [`bulge_polyline`] of a polyline `width` wide: a donut (two half circles, closed, with a
+/// A polyline `width` wide through vertices with the bulges of their segments (the tangent of a
+/// quarter of the arc's angle, counter-clockwise when positive): the straight runs as
+/// polylines, the bulged segments as arcs. A donut (two half circles, closed, with a
 /// width; a filled dot such as a junction) is its outer circle.
 fn bulge_polyline_wide(out: &mut Vec<Geo>, v: &[(P, f32)], closed: bool, width: f32, dash: bool) {
     if let ([(a, ba), (b, bb)], true, true) = (v, closed, width > 0.0) {
@@ -1016,9 +1032,14 @@ pub struct SymbolParts {
 
 /// The ATTRIB fields that follow the INSERT at `k`; `k` moves past them.
 fn attribs_after(d: &Drawing, k: &mut usize) -> HashMap<String, String> {
+    attribs_of(&d.entities, k)
+}
+
+/// The ATTRIB fields of `entities` from `k` on; `k` moves past them.
+pub fn attribs_of(entities: &[Entity], k: &mut usize) -> HashMap<String, String> {
     let mut out = HashMap::new();
-    while *k < d.entities.len() && get(&d.entities[*k], 0) == Some("ATTRIB") {
-        let a = &d.entities[*k];
+    while *k < entities.len() && get(&entities[*k], 0) == Some("ATTRIB") {
+        let a = &entities[*k];
         if let (Some(tag), Some(value)) = (get(a, 2), get(a, 1)) {
             out.insert(tag.to_string(), value.to_string());
         }
@@ -1028,7 +1049,7 @@ fn attribs_after(d: &Drawing, k: &mut usize) -> HashMap<String, String> {
 }
 
 /// The value of the field `tag`, with the fields `TAG_1`, `TAG_2`, … it goes on in (`dxf::symbol_dxf` writes them).
-fn field(attribs: &HashMap<String, String>, tag: &str) -> String {
+pub fn field(attribs: &HashMap<String, String>, tag: &str) -> String {
     let mut text = attribs.get(tag).cloned().unwrap_or_default();
     for i in 1.. {
         let Some(more) = attribs.get(&format!("{tag}_{i}")) else { break };
@@ -1038,7 +1059,7 @@ fn field(attribs: &HashMap<String, String>, tag: &str) -> String {
 }
 
 /// A text with its codes `\U+XXXX` (UTF-16) read; nothing else has a meaning in a field.
-fn decoded(text: &str) -> String {
+pub fn decoded(text: &str) -> String {
     let mut units: Vec<u16> = Vec::with_capacity(text.len());
     let mut rest = text;
     while let Some(i) = rest.find("\\U+") {
@@ -1610,7 +1631,7 @@ pub(crate) fn is_token(text: &str) -> bool {
 }
 
 /// The file of a path, which a CAD program may have made absolute.
-fn file_name(path: &str) -> String {
+pub fn file_name(path: &str) -> String {
     path.rsplit(['/', '\\']).next().unwrap_or(path).to_string()
 }
 

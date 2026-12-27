@@ -70,7 +70,7 @@ impl<'a> Joined<'a> {
                 let line = on_line_side(s, p.pin, &BTreeSet::new()) != Some(false);
                 if passes_current(self.prj, s) || conductor_partner(self.prj, s, p.pin).is_some() {
                     todo.extend(through_partner(self.prj, s, p.pin).filter(|_| line && !neutral_pole(s, p.pin)).map(|pin| PinRef { pin, ..p }));
-                } else if (line && is_protective(self.prj, s)) || kind_of(self.prj, s).is_some_and(|k| crate::loads::MAINS_LOADS.contains(&k)) {
+                } else if (line && is_protective(self.prj, s)) || kind_of(self.prj, s).is_some_and(crate::ratings::draws_from_mains) {
                     return Some(s.tag.clone()).filter(|t| !t.is_empty());
                 }
             }

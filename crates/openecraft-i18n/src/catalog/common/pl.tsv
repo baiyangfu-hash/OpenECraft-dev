@@ -192,6 +192,7 @@ Device tag	Oznaczenie urządzenia
 Device tag of the board (default: the next free one)	Oznaczenie urządzenia płytki (domyślnie: następne wolne)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Urządzenie, do którego biegnie przewód uziemiający konstrukcji (szyna uziemiająca lub wyrównawcza); puste: brak
 Device {}	Urządzenie {}
+Device {} already exists	Urządzenie {} już istnieje
 Devices	Urządzenia
 Diameter (mm)	Średnica (mm)
 Dimensions	Wymiary
@@ -370,7 +371,7 @@ Legal and privacy	Informacje prawne i prywatność
 Legal notice	Nota prawna
 Legal notice of the operator, disclaimer and privacy notice	Nota prawna operatora, wyłączenie odpowiedzialności i informacja o ochronie prywatności
 Length	Długość
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Długość w mm liczona dla przewodów i węży między korytkami kablowymi (0: jak narysowano)
+Length counted for what runs along it, in mm (0: as drawn)	Długość w mm liczona dla wszystkiego, co nią biegnie (0: jak narysowano)
 Letter-code class	Klasa kodu literowego
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litery od A do Z, dalsze dopuszczalne kody po | (QA|FC); puste: litery symboli
 Level	Poziom
@@ -453,6 +454,7 @@ Name of the copy	Nazwa kopii
 Name of the plot, e.g. the cadastral parcel	Nazwa działki, np. działka ewidencyjna
 Name of the point, e.g. a survey point	Nazwa punktu, np. punkt osnowy
 Name of the template	Nazwa szablonu
+Name of the title block	Nazwa tabliczki rysunkowej
 Net	Sieć
 Never	Nigdy
 New group	Nowa grupa
@@ -649,6 +651,7 @@ Power (kW)	Moc (kW)
 Power loss	Straty mocy
 Power supply unit	Zasilacz
 Pre-planning	Planowanie wstępne
+Preferred: the routing takes a longer way along it	Preferowana: prowadzenie wybiera nią nawet dłuższą drogę
 Press	Prasa
 Previous page	Poprzednia strona
 Price	Cena
@@ -723,6 +726,7 @@ Remove the level	Usuń poziom
 Remove the lightning protection system	Usuń ochronę odgromową
 Remove the reference point	Usuń punkt odniesienia
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Usunięto {} wpisów historii i {} plików; baza danych ma {} MB zamiast {} MB
+Removes the point	Usuwa punkt
 Rename the devices whose letters do not fit the scheme	Zmień nazwy urządzeń, których litery nie pasują do systemu
 Repair	Naprawa
 Report	Raport
@@ -770,6 +774,7 @@ Saved catalog {}	Zapisano katalog {}
 Saved user {}	Zapisano użytkownika {}
 Saved {}	Zapisano {}
 Scale	Skala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Skala rysunku: 20 dla rysunku 1:20, którego tabliczka jest narysowana 20 razy większa (domyślnie: 1)
 Scenarios	Scenariusze
 Schematic	Schemat
 Screw	Śruba
@@ -802,6 +807,7 @@ Sign in with Cloudflare Access in the web browser…	Logowanie przez Cloudflare 
 Sign out	Wyloguj się
 Sign the report	Podpisz protokół
 Signal lamp	Lampka sygnalizacyjna
+Signal range	Zakres sygnału
 Signal type	Rodzaj sygnału
 Signature	Podpis
 Signed	Podpisany

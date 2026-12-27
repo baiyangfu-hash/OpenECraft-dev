@@ -26,7 +26,7 @@ use openecraft_core::geom::p;
 use openecraft_core::parts::{FunctionTemplate, PartRef};
 use openecraft_core::analysis::Analysis;
 
-fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
+pub(crate) fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     let def = prj.symbol(key).unwrap();
     let id = prj.new_id();
     prj.pages[0].symbols.push(SymbolInst {
@@ -40,13 +40,13 @@ fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     });
 }
 
-fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32, cs: &str) -> u64 {
+pub(crate) fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32, cs: &str) -> u64 {
     let id = prj.new_id();
     prj.pages[0].wires.push(Wire { id, a: p(x1, y1), b: p(x2, y2), cross_section: cs.into(), ..Default::default() });
     id
 }
 
-fn assign(prj: &mut Project, tag: &str, number: &str, kind: FnKind, pins: &str, current: &str, voltage: &str) {
+pub(crate) fn assign(prj: &mut Project, tag: &str, number: &str, kind: FnKind, pins: &str, current: &str, voltage: &str) {
     let part = Part {
         number: number.into(),
         current: current.into(),
@@ -59,7 +59,7 @@ fn assign(prj: &mut Project, tag: &str, number: &str, kind: FnKind, pins: &str, 
 }
 
 /// L1 → -F1 (1/2) → -K1 main contact (1/2) → lamp -P1.
-fn circuit(cs_feed: &str, cs_load: &str, breaker: &str) -> (Project, u64, u64) {
+pub(crate) fn circuit(cs_feed: &str, cs_load: &str, breaker: &str) -> (Project, u64, u64) {
     let mut prj = Project::default();
     sym(&mut prj, "pot_l1", 100.0, 76.0, "", "L1");
     wire(&mut prj, 100.0, 80.0, 100.0, 96.0, "2.5 mm²");
@@ -305,6 +305,16 @@ fn an_auxiliary_switch_without_templates_does_not_protect() {
     let prj = device("mps3", "-Q1", &[("PORTAL.AUX", "6 A", None, true), ("PORTAL.MPS", "1.6 - 2.5 A", None, false)]);
     assert_eq!(protective_current(&prj, "-Q1"), Some(2.5));
     assert_eq!(openecraft_core::protection::of_device(&prj, "-Q1").unwrap().part, "PORTAL.MPS");
+}
+
+#[test]
+fn the_part_with_the_main_role_protects_whatever_its_place() {
+    // The breaker was removed and added again: it stands behind its auxiliary contact,
+    // which has no rated current, and is still the main part (#1842).
+    let mut prj = device("cb1", "-F1", &[("PORTAL.AUX", "", None, false), ("PORTAL.MCB", "16 A", None, false)]);
+    prj.devices.get_mut("-F1").unwrap().parts[0].role = openecraft_parts::PartRole::Further;
+    assert_eq!(protective_current(&prj, "-F1"), Some(16.0));
+    assert_eq!(openecraft_core::protection::of_device(&prj, "-F1").unwrap().part, "PORTAL.MCB");
 }
 
 #[test]

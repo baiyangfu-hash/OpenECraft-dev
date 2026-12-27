@@ -31,7 +31,7 @@ fn powers_and_diversity() {
 }
 
 /// L1 L2 L3 → -Q1 → motor -M1 (1.9 A); L1 → -F1 → heater -E1 (1 kW) → N.
-fn machine(heater: &str) -> Kit {
+pub(crate) fn machine(heater: &str) -> Kit {
     let mut k = Kit::new();
     let pots: Vec<u64> = ["L1", "L2", "L3"].iter().enumerate().map(|(i, l)| k.sym(&format!("pot_{}", l.to_lowercase()), 100.0 + 8.0 * i as f32, 20.0, "", l)).collect();
     let q1 = k.sym("mps3", 100.0, 40.0, "-Q1", "");

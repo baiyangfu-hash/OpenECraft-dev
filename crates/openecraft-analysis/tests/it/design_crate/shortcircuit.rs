@@ -76,7 +76,7 @@ fn disconnection_times_by_voltage() {
 }
 
 /// L1 → -F0 → cable -W0 → -F1 → cable -W1 → heater -E1.
-fn chain(w0: f32, w1: f32) -> Kit {
+pub(crate) fn chain(w0: f32, w1: f32) -> Kit {
     let mut k = Kit::new();
     let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
     let f0 = k.sym("cb1", 100.0, 40.0, "-F0", "");

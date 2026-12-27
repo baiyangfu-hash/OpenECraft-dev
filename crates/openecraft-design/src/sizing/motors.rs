@@ -10,10 +10,12 @@ const ROUNDING: f32 = 1.05;
 /// our own, not a value of a standard.
 pub const SET_TOO_HIGH: f32 = 1.2;
 
-/// The rated current, A, the project states for the device itself.
-pub(super) fn stated_current(prj: &Project, tag: &str) -> Option<f32> {
-    let object = crate::properties::Object::Device(tag.into());
-    crate::properties::number_in_unit(prj, &object, "device.rated_current").map(|v| v as f32).filter(|v| *v > 0.0)
+/// The rated current, A, of the motor `tag`: the one set for the device, else that of its parts. One that
+/// would only be computed from a power set for the device is not known here: a relay is set to the nameplate.
+fn motor_current(prj: &Project, tag: &str, kind: FnKind) -> Option<f32> {
+    let own = OwnRatings::of(prj, tag, kind);
+    let of_parts = || device_parts(prj, tag).iter().filter_map(|p| parse_current(&p.current)).reduce(f32::max);
+    own.current.or_else(|| of_parts().filter(|_| own.power.is_none()))
 }
 
 /// The lowest and the highest current, A, the overload protection of the device `tag` can be set to:
@@ -67,6 +69,7 @@ impl MotorOverload {
 /// The overload protection of every motor circuit: the device nearest to the motors, over the
 /// contactors between them.
 pub fn motor_overloads(prj: &Project, nl: &Netlist) -> Vec<MotorOverload> {
+    let _kept = keep_symbols(prj);
     let turned = fed_at_even(prj, nl);
     let mut out: Vec<(MotorOverload, BTreeSet<usize>)> = Vec::new();
     for (pi, si, s) in devices(prj, &[FnKind::Overload, FnKind::MotorProtection]) {
@@ -84,8 +87,9 @@ pub fn motor_overloads(prj: &Project, nl: &Netlist) -> Vec<MotorOverload> {
         // Behind a switch with a relay after it the relay protects the motor.
         for p in nets.iter().filter(|n| o.relay || !relays.contains(n)).flat_map(|&n| &nl.nets[n].pins) {
             let s = &prj.pages[p.page].symbols[p.sym];
-            if matches!(kind_of(prj, s), Some(FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc)) && !s.tag.is_empty() && !o.motors.iter().any(|m| m.0 == s.tag) {
-                o.motors.push((s.tag.clone(), stated_current(prj, &s.tag).or_else(|| device_parts(prj, &s.tag).iter().filter_map(|p| parse_current(&p.current)).reduce(f32::max))));
+            let motor = kind_of(prj, s).filter(|k| matches!(k, FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc));
+            if let Some(kind) = motor.filter(|_| !s.tag.is_empty() && !o.motors.iter().any(|m| m.0 == s.tag)) {
+                o.motors.push((s.tag.clone(), motor_current(prj, &s.tag, kind)));
             }
         }
     }

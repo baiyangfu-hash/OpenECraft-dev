@@ -6,8 +6,8 @@ description = "Extension API of OpenECraft: plugins add commands, checks, report
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
 openecraft-core = { path = "../openecraft-core" }
 openecraft-analysis = { path = "../openecraft-analysis" }
 openecraft-formats = { path = "../openecraft-formats" }
@@ -28,4 +28,4 @@ openecraft-pdf = { path = "../openecraft-pdf", features = ["test-support"] }
 # The findings the parts of the demo leave open (`testkit::known_gap`).
 openecraft-core = { path = "../openecraft-core", features = ["testkit"] }
 # WASM modules of the tests, written as text.
-wat = "1"
+wat = { workspace = true }
