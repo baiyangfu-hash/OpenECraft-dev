@@ -32,6 +32,53 @@ protegido contra sobrecargas por ese dispositivo (IEC 60364-4-43, 433.2.2), salv
 alimente también un contacto o un interruptor al que no
 siga ningún relé de sobrecarga.
 
+**Los proyectos según una norma de EE. UU.** se dimensionan con las tablas de NFPA 79:2024
+(conjunto de reglas *NFPA 79* o *UL 508A*, o un proyecto nuevo con las convenciones de
+EE. UU.) o de NFPA 70:2026 (conjunto de reglas *NFPA 70 (NEC)*); *Tablas de dimensionado*
+en las condiciones de instalación elige otras. Cada resultado nombra su tabla, columna y
+factores. Un software leyó estos valores de las normas; ninguna persona los ha comparado
+con las normas.
+- Los tamaños son AWG y kcmil; un hilo en mm² cuenta como el tamaño inferior más próximo.
+  El dimensionado de los hilos escribe AWG y kcmil.
+- La intensidad admisible depende de la temperatura nominal del aislamiento (60, 75 o
+  90 °C) y de los bornes (NFPA 70, 110.14(C)), de la temperatura ambiente y del número de
+  conductores activos. Sin aislamiento indicado cuenta la columna de 60 °C; lo que solo una
+  superior permitiría queda *no verificado*.
+- Un hilo debe soportar la corriente de su dispositivo de protección; se permite
+  el siguiente calibre normalizado por encima de su intensidad admisible (240.4(B)), dentro de los límites de los conductores pequeños
+  (240.4(D)). En un circuito de motor el dispositivo puede ser mayor (NFPA 79, tabla
+  7.2.10.1.1; NFPA 70, tabla 430.52(C)(1)) si un relé de sobrecarga protege el motor; los
+  hilos soportan entonces el 125 % del motor mayor y las demás cargas.
+- La corriente del motor viene de las tablas 430.248 y 430.250 si el artículo da la
+  potencia en hp (`10 hp`) y la tensión; si no, de su `Current`. Los fusibles indican su
+  clase en los datos técnicos `Fuse class` (`J time-delay`).
+- Una caída de tensión superior al 3 % es un aviso: el NEC lo recomienda, no lo exige.
+- Aún sin cubrir, y *no verificados*: conductores de variadores (430.122), protección de
+  transformadores (450.5) y, donde deciden, derivaciones, motores de CC y conductores
+  estrella-triángulo.
+- Cada hilo se juzga por lo que hay más allá de él: un tronco por todas las cargas, una rama
+  por las suyas. Las ramas más finas hacia dispositivos de protección o motores quedan *no
+  verificadas*, porque las reglas de las derivaciones no se comprueban. Por debajo de 14 AWG un
+  dispositivo de mayor calibre queda *no verificado* salvo que sea un
+  interruptor electrónico cuyo artículo lo indique (`Trip type: electronic`) con un
+  `Current limit`.
+- Un relé de sobrecarga o un guardamotor puede ajustarse al 115 % de la corriente de placa del
+  motor (430.32), en algunos motores al 125 %: se compara su `Current` (rango de ajuste) o su
+  ajuste de corriente. Su `Trip class` cuenta para motores con 16 y 18 AWG; allí el dispositivo
+  de protección indica los tamaños para los que está marcado (`Marked for`).
+- Lo que el esquema deja abierto queda *no verificado*, nunca como sin carga: anillos, hilos en
+  paralelo, un segundo camino u otra alimentación. El neutro y otros conductores de retorno no
+  se comprueban, ni los hilos a la salida de una fuente sin dispositivo de protección.
+- Sin número de conductores indicado cuentan los hilos del cable.
+- Los motores pueden estar enclavados entre sí, lo que el esquema no dice. La propiedad *Los
+  motores que alimenta funcionan a la vez* del dispositivo de protección lo indica; que lo
+  hacen, también la del proyecto, para todos. Sin ella, un dispositivo admitido solo si todos
+  funcionan a la vez queda *no verificado*. Los motores que ningún contactor separa cuentan
+  juntos, un motor tras dos contactores cuenta una vez.
+- Se supone el servicio de arranque AC-3. Un interruptor automático indica su disparo en los
+  datos técnicos `Trip type` (`inverse time` o `instantaneous`); uno de disparo instantáneo
+  solo se admite en un arrancador combinado listado y queda *no verificado*.
+
 ## Cálculos eléctricos y verificación
 
 Las comprobaciones del cortocircuito, del dimensionado de hilos y cables, de la protección
@@ -181,8 +228,8 @@ prueba de la categoría 2 no se comprueba.
   subsistema no indica ninguno (anexo E), los dispositivos cuyo T10d queda dentro del
   tiempo de misión de 20 años se nombran para su sustitución; informe *Funciones de
   seguridad*;
-- *Conjuntos de reglas*: bibliotecas integradas (IEC 60204-1, IEC 61439-1, UL 508A /
-  NFPA 79, ISO 13849-1, CEM) y conjuntos de reglas de cliente (importación / exportación
+- *Conjuntos de reglas*: bibliotecas integradas (IEC 60204-1, IEC 61439-1, NFPA 79, UL 508A, NFPA 70,
+  ISO 13849-1, CEM) y conjuntos de reglas de cliente (importación / exportación
   JSON) que endurecen los límites (caída de tensión, tiempos de desconexión, secciones
   mínimas, reserva de carga, desequilibrio de fases, selectividad total, apantallamiento,
   protección contra sobretensiones) y añaden comprobaciones "todo elemento de un ámbito

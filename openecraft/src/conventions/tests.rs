@@ -628,7 +628,11 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("electrical", &["functions", "model", "netlist", "parts", "potentials", "properties", "protection", "sizing"]),
     ("protection", &["electrical", "model", "parts", "sizing"]),
     // sizing: the pairs of connection points the function definitions declare the current passes (#644)
-    ("sizing", &["electrical", "functions", "issue", "loads", "model", "netlist", "parts", "potentials", "production", "properties", "rules", "symbols", "units", "wirenum"]),
+    // what lies beyond each wire of a net
+    ("beyond", &["geom", "model", "netlist", "strips", "symbols"]),
+    // the sizes and sizing tables of the standards; the factor and the cross-sections of IEC are read for their basis
+    ("conductors", &["electrical", "model", "parts", "production", "sizing"]),
+    ("sizing", &["beyond", "conductors", "electrical", "functions", "issue", "loads", "model", "netlist", "parts", "potentials", "production", "properties", "rules", "symbols", "units", "wirenum"]),
     ("inspection", &["electrical", "functions", "model", "netlist", "parts", "production", "properties", "protection", "rules", "shortcircuit", "sizing", "table", "xlsx"]),
     ("assembly", &["electrical", "issue", "loads", "model", "netlist", "panel", "protection", "shortcircuit", "sizing", "table"]),
     // beyond: the cables in series behind a protective device
@@ -637,7 +641,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("loads", &["electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "rules", "sizing", "symbols"]),
     ("emc", &["electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "routing3d", "rules"]),
     ("safety", &["issue", "model", "sizing"]),
-    ("rules", &["climate", "electrical", "issue", "model", "netlist", "parts", "potentials", "production", "routing3d", "sizing", "symbols"]),
+    ("rules", &["climate", "conductors", "electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "production", "routing3d", "sizing", "symbols"]),
     ("singleline", &["fluid", "geom", "index", "issue", "model", "netlist", "ops", "structure", "symbols"]),
     ("simulation", &["analysis", "electrical", "functions", "geom", "issue", "loads", "model", "netlist", "params", "parts", "plc", "production", "properties", "protection", "render", "sizing", "svg", "symbols", "table", "electrofluid", "fluid", "wirenum"]),
     ("snap_lines", &["geom", "model", "symbols"]),

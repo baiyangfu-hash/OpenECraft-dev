@@ -535,3 +535,5 @@
 535	function.automatic_text
 536	function.automatic_text_format
 537	function.short_position
+538	device.motors_together
+539	project.motors_together
