@@ -564,14 +564,16 @@ pub(super) fn device(
     if !blind.is_empty() {
         out.not_verified(IssueText::new(tr_const!("{}: not verified, current of {} missing"), &[&s.tag, &blind]), first);
     }
+    let relay_of = |way: &Way| way.relay.map(|(p, s)| &prj.pages[p].symbols[s]).or(circuit.motor_switch.then_some(s)).filter(|_| tables.rules().overload.is_some());
+    let motor_ways = || circuit.all.loads.iter().filter(|(i, _)| circuit.loads[**i].motor());
+    out.overloads.extend(motor_ways().filter_map(|(_, way)| relay_of(way)).map(|relay| relay.tag.clone()));
     let mut tell = |found: Result<Option<IssueText>, IssueText>, wire| match found {
         Err(text) if out.devices.iter().all(|d| d.0 != text) => out.devices.push((text, wire)),
         Ok(Some(text)) => out.not_verified(text, wire),
         _ => {}
     };
-    for (i, way) in circuit.all.loads.iter().filter(|(i, _)| circuit.loads[**i].motor()) {
-        let relay = way.relay.map(|(p, s)| &prj.pages[p].symbols[s]).or(circuit.motor_switch.then_some(s));
-        if let Some(relay) = relay {
+    for (i, way) in motor_ways() {
+        if let Some(relay) = relay_of(way) {
             tell(overload(prj, tables, relay, &circuit.loads[*i]), first);
         }
     }

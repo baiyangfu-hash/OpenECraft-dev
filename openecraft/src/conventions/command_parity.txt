@@ -124,7 +124,7 @@ new_user_symbol	gap	symbol editor	crates/openecraft-panes/src/app/symbol_editor.
 number_cable_cores	gap	numbers the cores of the cable of a definition line	crates/openecraft-panes/src/app/drawing_ui/steps.rs
 number_section	command	set_section
 page_type_title_block	command	set_default_title_block
-paste	gap	copy_items copies within a page, not the clipboard onto another page	openecraft/src/app/commands_ui.rs
+paste	command	copy_items
 paste_pages	command	duplicate_pages
 pick_cable_of_definition	gap	apply_cable_definition assigns the cable a definition has, it does not choose one	crates/openecraft-panes/src/app/drawing_ui/steps.rs
 place_cover_logo	command	set_cover_logo
@@ -172,7 +172,6 @@ remove_stale_wire_marks	command	remove_old_wiring_marks
 remove_title_block	command	delete_title_block
 remove_unused_translations	command	collect_texts
 remove_user_symbol	gap	symbol editor: remove_unused_library_items is no choice of one symbol	crates/openecraft-panes/src/app/symbol_editor.rs
-remove_wire_numbers	gap	wire numbers	crates/openecraft-panes/src/app/cables_ui.rs
 remove_wires_from_cable	command	update_wire assign_core
 rename_frame	gap	set_frame has no new name	crates/openecraft-panes/src/app/pages_ui.rs
 rename_project_property	command	set_project_info

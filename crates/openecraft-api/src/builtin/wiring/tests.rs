@@ -72,6 +72,37 @@ fn numbering_of_wires_devices_and_pages() {
 }
 
 #[test]
+fn a_numbering_run_is_previewed_limited_and_removed() {
+    let mut s = demo();
+    run(&mut s, "set_wire_numbering", json!({ "prefix": "W" })).unwrap();
+    let pages: Vec<String> = s.project().unwrap().pages.iter().filter(|p| !p.wires.is_empty()).map(openecraft_core::structure::page_full_name).collect();
+    let before = s.project().unwrap().clone();
+    let args = json!({ "pages": pages[0], "start": 500, "dry_run": true });
+    let changes = run(&mut s, "renumber_wires", args).unwrap()["changes"].as_array().unwrap().clone();
+    assert!(!changes.is_empty() && changes.iter().any(|c| c["new"] == "W500"), "{changes:?}");
+    assert_eq!(*s.project().unwrap(), before, "a dry run changes nothing");
+    run(&mut s, "renumber_wires", json!({ "pages": pages[0], "start": 500 })).unwrap();
+    let numbers = |s: &Session| {
+        let prj = s.project().unwrap();
+        wirenum::wire_numbers(prj, &openecraft_core::netlist::Netlist::build(prj, false), None)
+    };
+    let now = numbers(&s);
+    for c in &changes {
+        assert_eq!(now.get(&c["wire"].as_u64().unwrap()).map(String::as_str), c["new"].as_str());
+    }
+    // One connection alone loses its number and is filled again; the others stay.
+    let wire = changes[0]["wire"].as_u64().unwrap();
+    assert_eq!(run(&mut s, "remove_wire_numbers", json!({ "wires": wire.to_string(), "which": "all" })).unwrap()["removed"], 1);
+    assert!(!numbers(&s).contains_key(&wire));
+    run(&mut s, "renumber_wires", json!({ "overwrite": "none" })).unwrap();
+    let filled = numbers(&s);
+    assert!(filled.contains_key(&wire));
+    assert!(now.iter().filter(|(id, n)| **n != now[&wire] && filled[id] != **n).count() == 0);
+    assert!(run(&mut s, "renumber_wires", json!({ "wires": "1,x" })).unwrap_err().contains("No wire"));
+    assert!(run(&mut s, "renumber_wires", json!({ "overwrite": "some" })).is_err());
+}
+
+#[test]
 fn cross_reference_settings() {
     let mut s = demo();
     let x = run(&mut s, "set_cross_references", json!({ "row": true, "interruptions": "pairs", "contact_image": false })).unwrap();
@@ -237,7 +268,7 @@ fn ferrule_colour_code_is_set() {
 }
 
 /// The wiring commands that change the project through typed ops.
-const TYPED_HERE: [&str; 11] = ["set_ferrule_length", "renumber_wires", "set_wire_numbering", "mark_wire", "set_marking_scheme", "move_marking_column", "mark_mounted", "remove_old_mounting_marks", "remove_old_wiring_marks", "set_termination", "set_ferrules"];
+const TYPED_HERE: [&str; 12] = ["set_ferrule_length", "renumber_wires", "remove_wire_numbers", "set_wire_numbering", "mark_wire", "set_marking_scheme", "move_marking_column", "mark_mounted", "remove_old_mounting_marks", "remove_old_wiring_marks", "set_termination", "set_ferrules"];
 
 #[test]
 fn the_typed_wiring_commands_are_listed_and_have_a_context_body() {
@@ -260,6 +291,7 @@ fn the_typed_wiring_commands_make_typed_steps_that_undo() {
     let cases = [
         ("set_wire_numbering", json!({ "scheme": "format", "format": "{page}.{n}", "digits": 2 }), "wire_numbering"),
         ("renumber_wires", json!({ "overwrite_fixed": true }), "pages"),
+        ("remove_wire_numbers", json!({ "which": "all" }), "pages"),
         ("mark_wire", json!({ "from": from, "to": to, "state": "problem", "note": "short" }), "wiring_marks"),
         ("set_marking_scheme", json!({ "name": "Mine", "columns": "Text,Count", "select": true }), "marking"),
         ("mark_mounted", json!({ "item": item, "state": "mounted" }), "mounting_marks"),
