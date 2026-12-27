@@ -6,6 +6,7 @@ impl App {
     /// One navigator tab (a docked pane).
     #[allow(clippy::too_many_lines)]
     pub(super) fn navigator(&mut self, ui: &mut egui::Ui, idx: &Index, tab: LeftTab) {
+        let sections = self.sections();
         match tab {
             LeftTab::Pages => {
                 let stamp = self.page_stamp();
@@ -17,7 +18,7 @@ impl App {
                     scroll: self.scroll_nav,
                     limits: openecraft_panes::app::remote_ui::PageLimits {
                         shared: self.remote.shared.as_ref().filter(|_| self.current == crate::projects::MAIN),
-                        sections: self.limits().collect(),
+                        sections,
                     },
                     copy_targets: self.copy_targets(),
                     can_paste: self.page_clip.is_some(),
@@ -30,7 +31,7 @@ impl App {
             LeftTab::Devices => {
                 let (placing, selected) = (self.editor.place_tag.clone(), self.tree_tag());
                 let can_create = self.cmd_enabled(Cmd::NewDevice);
-                let out = self.devices_pane.ui(ui, &self.session, idx, &self.work_area, placing.as_deref(), selected.as_deref(), self.scroll_nav, can_create);
+                let out = self.devices_pane.ui(ui, &self.session, idx, &self.work_area, placing.as_deref(), selected.as_deref(), self.scroll_nav, &sections, can_create);
                 if let Some((tag, a)) = out.menu {
                     self.device_action(&ui.ctx().clone(), &tag, a);
                 }
@@ -57,7 +58,7 @@ impl App {
             }
             LeftTab::Cables => {
                 let target = self.editor.cable_target.clone();
-                let can = openecraft_panes::app::cables_pane::CablesCan { add: self.plugins.command("add_cable").is_some(), rename: self.can_rename_cable(), cores: self.plugins.command("assign_core").is_some(), target: &target };
+                let can = openecraft_panes::app::cables_pane::CablesCan { add: self.plugins.command("add_cable").is_some(), rename: self.can_rename_cable(), cores: self.plugins.command("assign_core").is_some(), target: &target, sections: &sections };
                 let out = self.cables_pane.ui(ui, &self.session, &can);
                 self.cables_asked(ui.ctx(), out);
             }
