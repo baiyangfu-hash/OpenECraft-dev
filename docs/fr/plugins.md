@@ -764,6 +764,9 @@ Les broches de symboles utilisateur peuvent régler `internal: true` pour des no
 rattachement de cavaliers. Elles participent toujours aux ponts locaux mais n'apparaissent
 pas comme extrémités physiques d'appareil. Un fil qui traverse une broche interne s'y
 connecte ; les autres broches ont besoin d'une extrémité de fil à cet endroit.
+`find_shorts` nomme les fils, symboles et ponts qui relient les potentiels dont la
+vérification signale le court-circuit ; `together` indique qu'il faut tous les supprimer
+pour séparer les potentiels.
 `list_nets` expose l'appartenance native par identifiant de symbole et indice de broche à
 partir de zéro ; son tableau `pins` contient les extrémités physiques d'appareil. Le tableau
 supplémentaire `connection_points` comprend les points de rattachement de jonctions et de
@@ -818,6 +821,9 @@ et les contrôles d'extrémités ouvertes utilisent les mêmes règles.
 `device_box_roles` ajoute `SymbolInst.box_role` aux boîtes d'appareil : `extension` ajoute des points de raccordement à
 l'appareil du repère de la boîte, `view` montre des points de raccordement qu'il a déjà et les relie d'une
 page à l'autre par appareil et désignation ; la valeur par défaut `device` est omise du fichier.
+`device_box_outline` ajoute aux boîtes d'appareil `SymbolInst.outline` (coins `{"x", "y"}` relatifs à `pos`,
+avant la rotation ; vide pour un rectangle, sinon `size` est l'étendue) et `SymbolInst.scale_texts` (ses textes à
+l'échelle de la page, sur les pages de schéma seulement) ; tous deux sont omis du fichier à leur valeur par défaut.
 Une instance d'interruption peut stocker `function.connection_scope` dans ses `values`.
 Les points ne se relient et ne se renvoient qu'à d'autres de même portée et de même
 libellé ; une portée vide conserve le comportement existant à l'échelle du projet. Le

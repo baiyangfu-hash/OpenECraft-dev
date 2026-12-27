@@ -1870,6 +1870,14 @@ pub struct SymbolInst {
     /// +x / +y before the rotation (see [`crate::device_boxes`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<P>,
+    /// Corners of a device box that is no rectangle, from `pos` before the rotation; `size` is
+    /// then the extent of them, for versions that know rectangles only. Empty: a rectangle.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub outline: Vec<P>,
+    /// Device box: on a schematic page its texts are drawn in the scale of the page
+    /// ([`Page::scale`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub scale_texts: bool,
     /// Connection point designation placed by hand (symbols with one connection point,
     /// such as device connection points); None: beside the connection point.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1953,9 +1961,26 @@ impl SymbolInst {
     /// else the symbol's.
     pub fn local_bounds(&self, def: &crate::symbols::SymbolDef) -> crate::geom::R {
         match self.size {
+            Some(_) if self.outline.len() >= 3 => {
+                let mut r = crate::geom::R::nothing();
+                self.outline.iter().for_each(|q| r.extend(*q));
+                r
+            }
             Some(sz) => crate::geom::R::from_points(p(0.0, 0.0), sz),
             None => def.bounds,
         }
+    }
+
+    /// The corners on the page of a device box that is no rectangle (a device box is not
+    /// mirrored).
+    pub fn page_outline(&self) -> Option<Vec<P>> {
+        (self.size.is_some() && self.outline.len() >= 3).then(|| self.outline.iter().map(|q| self.pos + q.transform(self.rot, false)).collect())
+    }
+
+    /// How much larger the texts of the symbol are drawn on `page`: those of a device box set
+    /// to it follow the scale of a schematic page (1 : 2 draws them half as large).
+    pub fn text_factor(&self, page: &Page) -> f32 {
+        if self.scale_texts && page.kind == PageKind::Schematic { 1.0 / crate::graphics::page_scale(page) } else { 1.0 }
     }
 
     /// Area of the symbol graphics on the page (a device box is not mirrored).
@@ -2093,6 +2118,8 @@ impl Default for SymbolInst {
             values: Default::default(),
             plc_bindings: BTreeMap::new(),
             size: None,
+            outline: Vec::new(),
+            scale_texts: false,
             pin_label: None,
             pin_ends: BTreeMap::new(),
             box_role: DeviceBoxRole::Device,
@@ -2702,6 +2729,9 @@ pub struct StripData {
     /// of the strip carry one number (`wirenum::units`).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub same_number: bool,
+    /// The lower side of the terminals is the external one in the reports instead of the upper side.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub external_below: bool,
 }
 
 /// Rank of designation `label` in the manual order `order` of a strip or a plug: a listed
@@ -4230,9 +4260,9 @@ impl Project {
     }
 
     /// The pages to look at for the symbols of the device `only`, of every device without one
-    /// ([`crate::properties::device_pages`]).
-    pub(crate) fn device_pages(&self, only: Option<&str>) -> Vec<usize> {
-        crate::properties::device_pages(self, only)
+    /// ([`crate::properties::device_pages`]); the pages `on`, when given.
+    pub(crate) fn device_pages(&self, only: Option<&str>, on: Option<&[usize]>) -> Vec<usize> {
+        on.map_or_else(|| crate::properties::device_pages(self, only), <[usize]>::to_vec)
     }
 
     /// A new id of this working copy's client. The counter of client 0 starts at 1 (id 0
