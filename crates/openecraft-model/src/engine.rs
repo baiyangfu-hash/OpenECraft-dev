@@ -139,6 +139,10 @@ impl Engine {
     /// compares the whole project.
     pub fn apply_over_in(&mut self, mut txn: Txn, working: &Project, pages: Option<&[u64]>) -> Result<Option<u64>, EngineError> {
         self.check_typed(&txn);
+        // No file holds a value that is not a number: a step may keep or remove one, not bring one.
+        if let Some(odd) = ctx::no_number(txn.ops.iter().filter_map(|op| if let Op::Typed(t) = op { Some(t) } else { None })) {
+            return Err(EngineError::NoNumber(ctx::no_number_message(&working.pages, odd)));
+        }
         // Ops on what pages hold change the devices of those pages only: their tags before the ops (a tag an op took away
         // may lose its id in `working`) and after them are the rows compared. Other ops compare the device tables whole.
         let tags = pages.filter(|_| txn.ops.iter().all(op::on_page)).map(|pages| ctx::page_tags(&self.prj, pages));

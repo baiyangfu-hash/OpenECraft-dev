@@ -115,10 +115,16 @@ fn sharing_leaves_apart_what_equality_does_not_tell() {
         now.share(&list, |_| true);
         assert_eq!(copied(&list, &now), [0], "holder {i}");
     }
-    // A value that is not equal to itself, in a page of its own.
-    let mut list = pages(1);
+}
+
+#[test]
+fn a_page_with_a_value_that_is_not_a_number_is_shared_when_the_rest_is_the_same() {
+    let mut list = pages(2);
     list[0].scale = f32::NAN;
     let mut now = apart(&list);
+    now.share(&list, |_| true);
+    assert_eq!(copied(&list, &now), Vec::<usize>::new());
+    now[0].name = "Other".into();
     now.share(&list, |_| true);
     assert_eq!(copied(&list, &now), [0]);
 }

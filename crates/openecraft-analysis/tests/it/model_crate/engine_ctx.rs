@@ -477,6 +477,7 @@ fn copied(a: &Project, b: &Project) -> usize {
 }
 
 type Edit = (&'static str, fn(&mut Project));
+type Change<'a> = &'a dyn Fn(&mut Project);
 
 /// Edits of one page, of all, of the list of pages and of what lies beside it, some of which copy pages they leave as they were.
 const EDITS: [Edit; 9] = [
@@ -600,44 +601,153 @@ fn an_edit_that_walks_every_page_leaves_those_it_did_not_change_shared() {
     assert_eq!(copied(&before, &prj), 1);
 }
 
-/// A page read from a file may hold a value that is not a number, which is not `==` to itself. A step that leaves the page
-/// alone is no change of it; one that changes the page is refused, as its undo would not find the page as it was.
-#[test]
-fn a_page_with_a_value_that_is_no_number_refuses_its_own_edits_only() {
-    use openecraft_core::history::History;
+/// A project whose page `odd` has a symbol and a scale that are no numbers, with its history.
+fn with_no_number() -> (Project, openecraft_core::history::History, usize, usize) {
     let (mut prj, at) = large();
     prj.sync_device_ids();
-    let odd = prj.pages.iter().rposition(|pg| !pg.symbols.is_empty()).unwrap();
+    let odd = prj.pages.iter().rposition(|pg| pg.symbols.len() > 1).unwrap();
     assert_ne!(odd, at);
     prj.pages[odd].symbols[0].pos.x = f32::NAN;
-    let mut h = History::new(&prj);
-    let tags = |prj: &Project| (prj.pages[at].symbols[0].tag.clone(), prj.names.contains_key("-Q77"));
-    let before = tags(&prj);
-    let mut ctx = Ctx::new(&mut prj);
-    ctx.edit(|p| {
-        p.pages[at].symbols[0].set_tag("-Q77");
-        p.sync_device_ids();
-        Ok(())
-    })
-    .unwrap();
-    let ops = ctx.into_ops();
-    assert!(h.track_ops(&prj, ops, "tag"));
-    let after = tags(&prj);
-    assert_eq!(after, ("-Q77".to_string(), true));
-    for _ in 0..2 {
-        h.undo(&mut prj);
-        assert_eq!(tags(&prj), before);
-        h.redo(&mut prj);
-        assert_eq!(tags(&prj), after);
+    prj.pages[odd].scale = f32::NAN;
+    let h = openecraft_core::history::History::new(&prj);
+    (prj, h, at, odd)
+}
+
+/// A page may hold a value that is not a number, which is not `==` to itself: it stands in the way of no edit, neither of
+/// other pages nor of its own, and can be repaired; undo gives it back as it was.
+#[test]
+fn a_page_with_a_value_that_is_no_number_can_be_edited_and_repaired() {
+    let (prj, _, at, odd) = with_no_number();
+    let id = prj.pages[odd].id;
+    let edits: [(&str, bool, Change); 6] = [
+        ("another page and a device", false, &|p| {
+            p.pages[at].symbols[0].set_tag("-Q77");
+            p.sync_device_ids();
+        }),
+        ("the text of the page", true, &|p| p.pages[odd].description = "changed".into()),
+        ("another field of the symbol", true, &|p| p.pages[odd].symbols[0].label = "changed".into()),
+        ("the position set again", true, &|p| p.pages[odd].symbols[0].pos.x = 40.0),
+        ("the scale set again", true, &|p| p.pages[odd].scale = 1.0),
+        ("the symbol deleted", true, &|p| _ = p.pages[odd].symbols.remove(0)),
+    ];
+    // Compared by the text: a value that is not a number is written like itself.
+    let text = |p: &Project| format!("{:?}", p.pages.iter().map(|pg| (&pg.name, &pg.description, pg.scale, pg.symbols.iter().map(|s| (s.id, s.pos, &s.tag, &s.label)).collect::<Vec<_>>())).collect::<Vec<_>>());
+    for (name, own_page, f) in edits {
+        for (scoped, known) in [(false, false), (false, true), (true, false), (true, true)] {
+            if scoped && !own_page {
+                continue;
+            }
+            let mut prj = prj.clone();
+            let mut h = openecraft_core::history::History::new(&prj);
+            let before = text(&prj);
+            let mut ctx = Ctx::new(&mut prj);
+            if scoped {
+                ctx.on_pages(&[id]);
+            }
+            ctx.edit(|p| {
+                f(p);
+                Ok(())
+            })
+            .unwrap_or_else(|e| panic!("{name}: {e}"));
+            let ops = ctx.into_ops();
+            assert!(!ops.is_empty() && ops.iter().all(|op| matches!(op, Op::Typed(t) if !t.is_whole_objects())), "{name}: {ops:?}");
+            h.set_known(known);
+            assert!(h.track_ops(&prj, ops, name), "{name}");
+            let after = text(&prj);
+            assert_ne!(before, after, "{name}");
+            for _ in 0..2 {
+                h.undo(&mut prj);
+                assert_eq!(text(&prj), before, "{name}");
+                h.redo(&mut prj);
+                assert_eq!(text(&prj), after, "{name}");
+            }
+        }
     }
-    assert!(prj.pages[odd].symbols[0].pos.x.is_nan());
+}
+
+/// A step that would bring a value that is not a number is refused with the page and the object it is about.
+#[test]
+fn an_edit_that_brings_a_value_that_is_no_number_is_refused_by_name() {
+    use openecraft_core::structure::page_full_name;
+    let (mut prj, mut h, at, odd) = with_no_number();
+    let (page, symbol) = (page_full_name(&prj.pages[at]), prj.pages[at].symbols[0].clone());
+    let id = prj.pages[at].id;
+    let object = format!("The change gives object {} ({}) on page {page} a value that is not a number", symbol.tag, symbol.id);
+    let twin = prj.pages[odd].symbols[0].clone();
+    let fresh = prj.next_id + 1000;
+    let cases: [(String, Change); 3] = [
+        (object.clone(), &|p| p.pages[at].symbols[0].pos.y = f32::NAN),
+        (format!("The change gives page {page} a value that is not a number"), &|p| p.pages[at].scale = f32::NAN),
+        (format!("The change gives object {fresh} on page {page} a value that is not a number"), &|p| p.pages[at].symbols.push(openecraft_core::model::SymbolInst { id: fresh, tag: String::new(), ..twin.clone() })),
+    ];
+    for (message, f) in cases {
+        for scoped in [false, true] {
+            let mut ctx = Ctx::new(&mut prj);
+            if scoped {
+                ctx.on_pages(&[id]);
+            }
+            let refused = ctx.edit(|p| {
+                f(p);
+                Ok(())
+            });
+            assert_eq!(refused, Err(message.clone()), "scoped: {scoped}");
+            assert!(ctx.ops().is_empty() && copied(h.committed(), &prj) == 0);
+        }
+    }
+    // An op set by itself is refused when it is made a step.
     let mut ctx = Ctx::new(&mut prj);
-    let refused = ctx.edit(|p| {
-        p.pages[odd].description = "changed".into();
-        Ok(())
+    ctx.set(symbol.id, PropRef::SymbolPos, Value::Pos(openecraft_core::geom::p(f32::NAN, 1.0))).unwrap();
+    let ops = ctx.into_ops();
+    assert_eq!(h.try_track_ops(&prj, ops, "move").map_err(|e| e.to_string()), Err(object));
+    assert!(!h.can_undo() && h.committed().pages[at] == *{
+        h.revert(&mut prj);
+        &prj.pages[at]
     });
-    assert!(refused.is_err() && ctx.ops().is_empty());
-    assert_ne!(prj.pages[odd].description, "changed");
+}
+
+/// The references of a page are no part of `==`: a rename that binds the symbols of a page to another device, its content
+/// the same, leaves the page apart from the one before and keeps the references through undo and redo.
+#[test]
+fn a_page_whose_references_alone_changed_is_not_taken_for_the_one_before() {
+    use openecraft_core::history::History;
+    // Two devices swap their ids, the tags on the pages stay: only what the symbols are bound to changes.
+    let (mut prj, at) = large();
+    prj.sync_device_ids();
+    let one = prj.pages[at].symbols.iter().map(|s| s.tag.clone()).find(|t| prj.names.contains_key(t.as_str())).unwrap();
+    let two = prj.names.iter().map(|(t, _)| t.clone()).find(|t| *t != one && prj.pages.iter().any(|pg| pg.id != prj.pages[at].id && pg.symbols.iter().any(|s| s.tag == *t))).unwrap();
+    let (a, b) = (prj.names[&one], prj.names[&two]);
+    let bound = |p: &Project, tag: &str| p.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| s.tag == tag).map(|s| s.device.id()).collect::<BTreeSet<_>>();
+    for known in [false, true] {
+        let mut prj = prj.clone();
+        let mut h = History::new(&prj);
+        let before = prj.clone();
+        let mut ctx = Ctx::new(&mut prj);
+        ctx.edit(|p| {
+            p.names.insert(one.clone(), b);
+            p.names.insert(two.clone(), a);
+            p.sync_device_ids();
+            Ok(())
+        })
+        .unwrap();
+        let ops = ctx.into_ops();
+        assert_eq!(before.pages, prj.pages, "the content of the pages is the same");
+        assert!(copied(&before, &prj) > 0, "and they are not the same pages");
+        assert!(prj.device_ids_current(), "nothing is left to sync");
+        h.set_known(known);
+        assert!(h.track_ops(&prj, ops, "swap"));
+        for p in [&prj, h.committed()] {
+            assert_eq!((bound(p, &one), bound(p, &two)), (BTreeSet::from([Some(b)]), BTreeSet::from([Some(a)])));
+            assert!(p.device_ids_current());
+        }
+        for _ in 0..2 {
+            h.undo(&mut prj);
+            assert_eq!((bound(&prj, &one), bound(&prj, &two)), (BTreeSet::from([Some(a)]), BTreeSet::from([Some(b)])));
+            assert!(prj.device_ids_current() && prj == before);
+            h.redo(&mut prj);
+            assert_eq!((bound(&prj, &one), bound(&prj, &two)), (BTreeSet::from([Some(b)]), BTreeSet::from([Some(a)])));
+            assert!(prj.device_ids_current());
+        }
+    }
 }
 
 /// Old projects may hold an id twice: what cannot be told apart is refused, and a step that gives it takes back whole.

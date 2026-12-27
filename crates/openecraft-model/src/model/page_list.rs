@@ -12,6 +12,13 @@ use std::sync::Arc;
 #[serde(transparent)]
 pub struct PageList(Vec<Arc<Page>>);
 
+/// Whether `a` and `b` hold the same, a value that is not a number too (`==` never finds such a value equal to itself):
+/// those that are not equal to themselves are compared by their text, which costs nothing for the others.
+#[allow(clippy::eq_op)]
+pub(crate) fn same<T: PartialEq + std::fmt::Debug + ?Sized>(a: &T, b: &T) -> bool {
+    a == b || (a != a && b != b && format!("{a:?}") == format!("{b:?}"))
+}
+
 pub type Iter<'a> = std::iter::Map<std::slice::Iter<'a, Arc<Page>>, fn(&'a Arc<Page>) -> &'a Page>;
 pub type IntoIter = std::iter::Map<std::vec::IntoIter<Arc<Page>>, fn(Arc<Page>) -> Page>;
 
