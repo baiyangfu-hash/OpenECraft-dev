@@ -108,6 +108,38 @@ fn the_session_and_its_history_share_the_devices_no_step_changed() {
     assert!(s.prj.devices.keys().all(|t| std::sync::Arc::ptr_eq(snapshot.prj.devices.shared(t).unwrap(), s.prj.devices.shared(t).unwrap())));
 }
 
+/// Roadmap 2.4, PR E5: an edit of one enclosure leaves the others shared between the open project, its history and a snapshot.
+#[test]
+fn the_session_and_its_history_share_the_enclosures_no_step_changed() {
+    let mut prj = demo_project();
+    for name in ["+T1", "+T2"] {
+        let id = prj.new_id();
+        prj.layout.enclosures.push(openecraft_core::panel::Enclosure { id, name: name.into(), ..Default::default() });
+    }
+    let mut s = Session::new(prj, None);
+    let copied = |a: &openecraft_core::model::Project, b: &openecraft_core::model::Project| {
+        let (a, b) = (a.layout.enclosures.as_arcs(), b.layout.enclosures.as_arcs());
+        assert_eq!(a.len(), b.len());
+        a.iter().zip(b).filter(|(a, b)| !std::sync::Arc::ptr_eq(a, b)).map(|(a, _)| a.name.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(copied(&s.prj, s.history.committed()), Vec::<String>::new());
+    let first = (*s.prj).clone();
+    let file = first.to_json();
+    s.prj.test_edit().layout.enclosures.last_mut().unwrap().depth += 50.0;
+    s.commit(true);
+    assert!(copied(&s.prj, s.history.committed()).iter().all(|n| n == "+T2"));
+    assert_eq!(copied(&s.prj, &first), ["+T2"]);
+    let edited = s.prj.to_json();
+    assert_ne!(edited, file);
+    s.undo();
+    assert_eq!(s.prj.to_json(), file);
+    s.redo();
+    assert_eq!(s.prj.to_json(), edited);
+    assert_eq!(copied(&s.prj, &first), ["+T2"]);
+    let snapshot = s.snapshot(&openecraft_api::Plugins::default());
+    assert_eq!(copied(&s.prj, &snapshot.prj), Vec::<String>::new());
+}
+
 /// Roadmap 2.34: an object deleted in the editor takes the accepted message about it along in the same undo step; undo
 /// brings both back.
 #[test]
@@ -1537,7 +1569,7 @@ mod tracked_changes {
     use openecraft_core::changes::Input;
     use openecraft_core::engine::{stats, Op, Origin, PropRef, TypedOp, Value};
     use openecraft_core::geom::p;
-    use openecraft_core::model::Project;
+    use openecraft_core::model::{Project, SymbolInst};
 
     /// A session on a large project, its analysis built, and the symbol of a page in the middle.
     fn large() -> (Session, Plugins, u64, u64) {
@@ -1651,24 +1683,121 @@ mod tracked_changes {
     }
 
     #[test]
-    fn a_move_syncs_no_ids_but_a_new_tag_and_an_undo_do() {
-        let (mut s, _, _, sym) = large();
+    fn an_edit_of_a_symbol_and_its_undo_sync_the_ids_of_what_they_changed() {
+        let (mut s, _, page, sym) = large();
         s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, 31.0)]).unwrap();
+        let tag = |s: &Session, tag: &str| Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolTag, Value::Text(tag.into())).unwrap());
+        let was = s.prj.pages.iter().flat_map(|pg| &pg.symbols).find(|x| x.id == sym).unwrap().clone();
+        let names = s.prj.names.clone();
         stats::reset();
         s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, 32.0)]).unwrap();
-        assert_eq!(stats::counts().ids_synced, 0);
-        // A new tag gives a device: its id is synced in the same step.
+        s.edit_ops(Origin::Editor, "tag", vec![tag(&s, "=N1+N2-K9999")]).unwrap();
+        assert!(s.prj.names.contains_key("=N1+N2-K9999"), "the new device has its id");
+        assert!(s.prj.structures.segments.iter().any(|r| r.identifier == "N1"), "and its structure a row");
+        s.undo();
+        s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, 34.0)]).unwrap();
+        assert!(s.prj.names == names, "was {:?}: new {:?}, gone {:?}", was.tag, s.prj.names.keys().filter(|t| !names.contains_key(*t)).collect::<Vec<_>>(), names.keys().filter(|t| !s.prj.names.contains_key(*t)).collect::<Vec<_>>());
+        let new = SymbolInst { id: 5_000_000, tag: "-K9998".into(), ..was };
+        let id = new.id;
+        s.edit_ops(Origin::Editor, "place", vec![Op::Typed(TypedOp::create(&s.prj, page, Object::Symbol(Box::new(new))))]).unwrap();
+        assert!(s.prj.names.contains_key("-K9998"));
+        s.edit_ops(Origin::Editor, "delete", vec![Op::Typed(TypedOp::delete(&s.prj, id).unwrap())]).unwrap();
+        assert!(!s.prj.names.contains_key("-K9998"));
+        assert_eq!((stats::counts().ids_synced, stats::counts().ids_counted), (0, 1), "one walk, that of the first new tag");
+        // An undo of the first commit brings back a project nobody has synced yet: that one is walked.
+        while s.can_undo() {
+            s.undo();
+        }
+        s.edit_ops(Origin::Editor, "tag", vec![tag(&s, "-K9997")]).unwrap();
+        assert!(stats::counts().ids_synced > 0);
+        assert!(s.prj.device_ids_current());
+    }
+
+    /// Random edits of symbols, further placements among them, with undo and redo: a session that syncs what each changed
+    /// has the project of one that syncs the whole project every time.
+    #[test]
+    fn random_edits_with_undo_and_redo_give_the_ids_of_the_whole_sync() {
+        let prj = openecraft_core::sample::bench_project(24, 1);
+        let (mut part, mut whole) = (Session::new(prj.clone(), None), Session::new(prj, None));
+        let mut seed = 0x2545_f491_4f6c_dd1d_u64;
+        let mut below = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n as u64) as usize
+        };
+        const TAGS: [&str; 6] = ["-K1", "-K7001", "-K7002", "=N1+N2-K7001", "=N1.N3-K7003", "+N2-X7001"];
+        const FUNCTIONS: [&str; 3] = ["", "N1", "N4.N5"];
+        stats::reset();
+        let (mut synced, mut refused) = (0, 0);
+        for step in 0..400 {
+            let on: Vec<usize> = (0..part.prj.pages.len()).filter(|&i| !part.prj.pages[i].symbols.is_empty()).collect();
+            let pg = &part.prj.pages[on[below(on.len())]];
+            let (page, s) = (pg.id, pg.symbols[below(pg.symbols.len())].clone());
+            let tag = TAGS[below(TAGS.len())].to_string();
+            let op = match below(12) {
+                0..=2 => Some(TypedOp::set(&part.prj, s.id, PropRef::SymbolTag, Value::Text(tag)).unwrap()),
+                3 | 4 => {
+                    let id = 5_000_000 + step as u64;
+                    Some(TypedOp::create(&part.prj, page, Object::Symbol(Box::new(SymbolInst { id, tag, function: 0, device: Default::default(), ..s }))))
+                }
+                // A further placement of the symbol on another page.
+                5 if s.function == 0 => {
+                    let id = 5_000_000 + step as u64;
+                    let to = part.prj.pages[on[below(on.len())]].id;
+                    let placed = SymbolInst { id, tag: s.tag.clone(), sym: s.sym.clone(), pos: s.pos, function: s.id, ..SymbolInst::default() };
+                    Some(TypedOp::create(&part.prj, to, Object::Symbol(Box::new(placed))))
+                }
+                5..=7 => Some(TypedOp::delete(&part.prj, s.id).unwrap()),
+                8 => Some(TypedOp::set(&part.prj, s.id, PropRef::SymbolPos, Value::Pos(p(step as f32, 9.0))).unwrap()),
+                9 => Some(TypedOp::set(&part.prj, page, PropRef::PageFunction, Value::Text(FUNCTIONS[below(FUNCTIONS.len())].into())).unwrap()),
+                _ => None,
+            };
+            let undo = below(3) > 0;
+            for (s, all) in [(&mut part, false), (&mut whole, true)] {
+                let before = stats::counts().ids_synced;
+                if all {
+                    (s.id_use, s.ids_synced_rev) = (None, None);
+                }
+                match &op {
+                    Some(op) => refused += usize::from(s.edit_ops(Origin::Editor, "edit", vec![Op::Typed(op.clone())]).is_err()),
+                    None if undo => s.undo(),
+                    None => s.redo(),
+                }
+                synced += if all { 0 } else { stats::counts().ids_synced - before };
+            }
+            assert!(*part.prj == *whole.prj, "step {step}: {op:?}");
+            assert_eq!(part.prj.peek_id(), whole.prj.peek_id(), "the counter of ids at step {step}");
+            assert_eq!(part.prj.project.clone().bound_ids(), whole.prj.project.clone().bound_ids(), "the holders at step {step}");
+        }
+        assert!(refused < 200, "most edits stand: {refused}");
+        assert!(synced < 40, "most edits sync what they changed only: {synced}");
+    }
+
+    /// Roadmap 2.4, PR E5: the count of the ids in use reads the enclosures of the panel layout only.
+    #[test]
+    fn counting_the_ids_copies_no_shared_enclosure() {
+        let mut prj = openecraft_core::sample::bench_project(120, 1);
+        // A cable gland would be a change of an enclosure of its own.
+        prj.layout.auto_glands = false;
+        for name in ["+T1", "+T2"] {
+            let id = prj.new_id();
+            prj.layout.enclosures.push(openecraft_core::panel::Enclosure { id, name: name.into(), ..Default::default() });
+        }
+        let mut s = Session::new(prj, None);
+        let sym = s.prj.pages.as_arcs()[s.prj.pages.len() / 2..].iter().find(|pg| !pg.symbols.is_empty()).unwrap().symbols[0].id;
+        // The first commit syncs the ids of the whole project, the first new tag after it counts them.
+        s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, 31.0)]).unwrap();
+        let before = s.prj.project.clone();
         let op = Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolTag, Value::Text("-K9999".into())).unwrap());
         stats::reset();
         s.edit_ops(Origin::Editor, "tag", vec![op]).unwrap();
-        assert!(stats::counts().ids_synced > 0);
-        assert!(s.prj.names.contains_key("-K9999"), "the new device has its id");
-        // After an undo the next move syncs once again.
-        s.undo();
-        stats::reset();
-        s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, 34.0)]).unwrap();
-        assert!(stats::counts().ids_synced > 0);
-        assert!(!s.prj.names.contains_key("-K9999"));
+        assert_eq!(stats::counts().ids_counted, 1);
+        for now in [&s.prj.project, s.history.committed()] {
+            let (was, now) = (before.layout.enclosures.as_arcs(), now.layout.enclosures.as_arcs());
+            assert_eq!(was.len(), now.len());
+            assert!(was.iter().zip(now).all(|(was, now)| std::sync::Arc::ptr_eq(was, now)));
+        }
     }
 
     #[test]
@@ -1907,6 +2036,42 @@ fn the_table_of_a_plugin_on_the_page_shown_is_made_beside_the_window() {
     let here = std::thread::current().id();
     let calls = calls.lock().unwrap();
     assert!(!calls.is_empty() && calls.iter().all(|(t, _)| *t != here), "{calls:?}");
+}
+
+/// The groups of an empty page are typed while the analysis of the edit before is built.
+#[test]
+fn an_analysis_that_ends_while_groups_are_typed_leaves_them() {
+    use openecraft_core::report_blocks::{generate_all_with, ReportBlock};
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Slow(Calls::default()), openecraft_api::Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    let kind = ReportId::new("slow_names");
+    prj.report_blocks.push(ReportBlock { name: "Names".into(), kind, auto: true, empty_page: true, groups: "-Y*".into(), ..Default::default() });
+    let reports = plugins.reports_of(&prj);
+    assert_eq!(generate_all_with(&mut prj, reports), Ok(1));
+    let mut s = Session::new(prj, None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let page = s.prj.pages.iter().position(|p| p.kind == PageKind::Report(kind)).unwrap();
+    let groups = |s: &Session| s.prj.pages[page].report.as_ref().unwrap().groups.clone();
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    rename(&mut s, "Edited");
+    s.refresh(&plugins, false);
+    assert!(!s.analysis_current(), "it is being built");
+    let mut next = Project::clone(&s.prj);
+    next.pages[page].report.as_mut().unwrap().groups = "-Y*, -Z".into();
+    let ops = openecraft_core::engine::diff(&s.prj, &next);
+    s.apply_typed(ops).unwrap();
+    settle(&mut s, &plugins, &queue);
+    assert!(s.analysis_current() && s.has_open_ops());
+    assert_eq!(groups(&s), "-Y*, -Z", "what is typed stays");
+    // Committed without going to the block, the page follows its block again.
+    assert!(s.commit(true));
+    s.refresh(&plugins, false);
+    settle(&mut s, &plugins, &queue);
+    assert_eq!(groups(&s), "-Y*");
 }
 
 #[test]
@@ -6419,4 +6584,228 @@ fn a_journal_that_could_not_be_opened_is_an_error_of_its_folder_only() {
     assert!(s.journal_error().is_some() && s.take_journal_error().is_none());
     s.replace(demo_project(), None, None);
     assert_eq!(s.journal_error(), None);
+}
+
+/// The demo project with a device list of two rows per page, generated, shown, with out-of-date blocks generated again
+/// after a batch; and the queue its work beside the window waits in.
+fn with_device_list() -> (Session, Plugins, Queue) {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let (s, queue) = device_list_session(&plugins, false, |_| {});
+    (s, plugins, queue)
+}
+
+/// [`with_device_list`] for `plugins`; the list follows the project when `auto`, and `change` changes the project generated.
+fn device_list_session(plugins: &Plugins, auto: bool, change: impl FnOnce(&mut Project)) -> (Session, Queue) {
+    use openecraft_core::{forms::{ReportForm, ReportScheme}, model::ReportKind, report_blocks::{generate_all_with, ReportBlock}, settings};
+    let mut prj = demo_project();
+    settings::set(&mut prj, settings::REGENERATE_REPORT_BLOCKS, "true").unwrap();
+    prj.forms.schemes.push(ReportScheme { name: "Short".into(), kind: ReportKind::DeviceList.into(), form: ReportForm { rows: 2, ..Default::default() } });
+    prj.report_blocks = vec![ReportBlock { name: "Devices".into(), kind: ReportKind::DeviceList.into(), scheme: "Short".into(), per_group: false, auto, ..Default::default() }];
+    let reports = plugins.reports_of(&prj);
+    generate_all_with(&mut prj, reports).unwrap();
+    change(&mut prj);
+    let mut s = Session::new(prj, None);
+    s.refresh(plugins, false);
+    opened(&mut s, plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    settle(&mut s, plugins, &queue);
+    (s, queue)
+}
+
+fn batch(s: &mut Session, plugins: &Plugins, steps: &[serde_json::Value]) {
+    s.run_batch(plugins, &plugins.batch(steps).unwrap(), openecraft_core::engine::Origin::Mcp).unwrap();
+}
+
+/// Runs a batch that adds a device to the first schematic page.
+fn add_device(s: &mut Session, plugins: &Plugins, tag: &str) {
+    let page = s.prj.pages.iter().find(|p| p.kind == PageKind::Schematic).unwrap().name.clone();
+    batch(s, plugins, &[serde_json::json!({ "command": "place_symbol", "args": { "page": page, "symbol": "coil", "x": 200, "y": 200, "tag": tag } })]);
+}
+
+fn list_pages(s: &Session) -> Vec<u64> {
+    openecraft_core::report_blocks::report_pages(&s.prj, Some("Devices")).into_iter().map(|i| s.prj.pages[i].id).collect()
+}
+
+/// The notes that name the device list.
+fn list_notes(s: &mut Session) -> Vec<String> {
+    s.take_notes().into_iter().filter(|n| n.contains("Devices")).collect()
+}
+
+fn regenerated(s: &Session, before: &str) -> bool {
+    s.prj.report_blocks[0].result != before
+}
+
+#[test]
+fn report_blocks_are_generated_again_beside_the_window_in_the_step_of_the_batch() {
+    let (mut s, plugins, queue) = with_device_list();
+    let (before, steps, hash) = (s.prj.project.clone(), s.history.undo_steps(), s.prj.report_blocks[0].result.clone());
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    assert!(!regenerated(&s, &hash), "the window does not wait for it");
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps + 1);
+    let after = s.prj.project.clone();
+    s.undo();
+    assert!(s.prj == before, "one undo takes the batch back with the pages");
+    settle(&mut s, &plugins, &queue);
+    assert!(s.prj == before, "an undo generates nothing");
+    s.redo();
+    settle(&mut s, &plugins, &queue);
+    assert!(s.prj == after);
+}
+
+#[test]
+fn an_edit_after_the_batch_leaves_its_report_blocks_out_of_date() {
+    let (mut s, plugins, queue) = with_device_list();
+    let hash = s.prj.report_blocks[0].result.clone();
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    let steps = s.history.undo_steps();
+    rename(&mut s, "Edited meanwhile");
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(!regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps + 1);
+    // A single edit is no batch either.
+    s.edit(openecraft_core::engine::Origin::Editor, "delete", |p| p.pages.iter_mut().for_each(|p| p.symbols.retain(|s| s.tag != "-K901")));
+    settle(&mut s, &plugins, &queue);
+    assert!(!regenerated(&s, &hash));
+}
+
+#[test]
+fn without_a_runner_the_report_blocks_are_generated_again_at_the_next_refresh() {
+    let (mut s, plugins, _) = with_device_list();
+    s.set_runner(None);
+    let (steps, hash) = (s.history.undo_steps(), s.prj.report_blocks[0].result.clone());
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    assert!(regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps + 1);
+}
+
+#[test]
+fn a_batch_that_changes_nothing_leaves_the_report_blocks_of_the_batch_before_it_to_do() {
+    let (mut s, plugins, queue) = with_device_list();
+    let hash = s.prj.report_blocks[0].result.clone();
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    let steps = s.history.undo_steps();
+    batch(&mut s, &plugins, &[serde_json::json!({ "command": "list_pages" })]);
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps);
+}
+
+/// Roadmap 4.11: a new page needs the right to edit the project, whoever makes it.
+#[test]
+fn report_pages_without_the_right_to_them_are_not_generated_after_a_batch() {
+    use openecraft_core::collab::{ProjectRight, Rights};
+    let (mut s, plugins, queue) = with_device_list();
+    let (pages, hash) = (list_pages(&s), s.prj.report_blocks[0].result.clone());
+    s.rights = Rights { project: Some([ProjectRight::View, ProjectRight::EditPages].into()), functions: None };
+    for (tag, notes) in [("-K901", 1), ("-K902", 0)] {
+        add_device(&mut s, &plugins, tag);
+        let after = s.prj.project.clone();
+        settle(&mut s, &plugins, &queue);
+        settle(&mut s, &plugins, &queue);
+        assert!(s.prj == after, "{tag}");
+        assert_eq!(list_notes(&mut s).len(), notes, "{tag}: a reason is told once");
+    }
+    s.rights = Rights::default();
+    add_device(&mut s, &plugins, "-K903");
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(regenerated(&s, &hash) && list_pages(&s).len() > pages.len());
+}
+
+/// Roadmap 2.39: the pages a branch holds stay as they are in the project, those of a report block too.
+#[test]
+fn report_pages_a_branch_holds_are_neither_generated_again_nor_removed() {
+    use openecraft_core::{model::subproject::HeldSection, report_blocks::report_pages};
+    for auto in [false, true] {
+        let plugins = Plugins::new(Vec::<String>::new());
+        let (mut s, queue) = device_list_session(&plugins, auto, |p| {
+            let objects = report_pages(p, Some("Devices")).into_iter().map(|i| p.pages[i].id).collect();
+            p.subprojects.held.push(HeldSection { branch: "work".into(), section: "Lists".into(), project: p.info.id.clone(), objects, ..Default::default() });
+        });
+        let pages = list_pages(&s);
+        // Enough to leave a page of two rows empty.
+        let steps = ["-S1", "-S2", "-S3", "-S4"].map(|tag| serde_json::json!({ "command": "delete_device", "args": { "tag": tag } }));
+        batch(&mut s, &plugins, &steps);
+        let after = s.prj.project.clone();
+        settle(&mut s, &plugins, &queue);
+        settle(&mut s, &plugins, &queue);
+        assert_eq!(list_pages(&s), pages, "auto {auto}");
+        assert!(s.prj == after, "auto {auto}");
+        assert_eq!(list_notes(&mut s).len(), 1, "auto {auto}");
+    }
+}
+
+/// The page of an empty result ([`openecraft_core::report_blocks::ReportBlock::empty_page`]) is the same one with other groups.
+#[test]
+fn a_held_empty_page_keeps_its_groups_and_the_reason_is_told() {
+    use openecraft_core::{engine::Origin, model::subproject::HeldSection, report_blocks::{generate_all_with, report_pages}};
+    let plugins = Plugins::new(Vec::<String>::new());
+    let (mut s, queue) = device_list_session(&plugins, true, |p| {
+        let b = &mut p.report_blocks[0];
+        (b.per_group, b.empty_page, b.groups) = (true, true, "none".into());
+        let reports = plugins.reports_of(p);
+        generate_all_with(p, reports).unwrap();
+        let objects = report_pages(p, Some("Devices")).into_iter().map(|i| p.pages[i].id).collect();
+        p.subprojects.held.push(HeldSection { branch: "work".into(), section: "Lists".into(), project: p.info.id.clone(), objects, ..Default::default() });
+    });
+    let groups = |s: &Session| report_pages(&s.prj, Some("Devices")).into_iter().map(|i| s.prj.pages[i].report.as_ref().unwrap().groups.clone()).collect::<Vec<_>>();
+    assert_eq!(groups(&s), ["none"]);
+    for (other, notes) in [("neither", 1), ("nothing", 0)] {
+        s.edit(Origin::Editor, "groups", |p| p.report_blocks[0].groups = other.into());
+        settle(&mut s, &plugins, &queue);
+        settle(&mut s, &plugins, &queue);
+        assert_eq!(groups(&s), ["none"], "{other}");
+        assert_eq!(list_notes(&mut s).len(), notes, "{other}: a reason is told once");
+    }
+}
+
+#[test]
+fn report_blocks_that_follow_the_project_get_no_pages_without_the_right_to_them() {
+    use openecraft_core::collab::{ProjectRight, Rights};
+    let plugins = Plugins::new(Vec::<String>::new());
+    let (mut s, queue) = device_list_session(&plugins, true, |_| {});
+    let pages = list_pages(&s);
+    s.rights = Rights { project: Some([ProjectRight::View, ProjectRight::EditPages].into()), functions: None };
+    for (tags, notes) in [(["-K901", "-K902"], 1), (["-K903", "-K904"], 0)] {
+        tags.iter().for_each(|tag| add_device(&mut s, &plugins, tag));
+        let after = s.prj.project.clone();
+        settle(&mut s, &plugins, &queue);
+        settle(&mut s, &plugins, &queue);
+        assert!(s.prj == after, "{tags:?}");
+        assert_eq!(list_notes(&mut s).len(), notes, "{tags:?}: a reason is told once");
+    }
+    s.rights = Rights::default();
+    add_device(&mut s, &plugins, "-K905");
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(list_pages(&s).len() >= pages.len() + 2);
+}
+
+#[test]
+fn report_blocks_are_generated_again_after_the_answer_of_an_event_handler_to_the_batch() {
+    for beside in [true, false] {
+        let (plugins, _) = describer(false);
+        let (mut s, queue) = device_list_session(&plugins, false, |_| {});
+        if !beside {
+            s.set_runner(None);
+        }
+        let (steps, hash) = (s.history.undo_steps(), s.prj.report_blocks[0].result.clone());
+        add_device(&mut s, &plugins, "-K901");
+        s.refresh(&plugins, false);
+        (0..3).for_each(|_| settle(&mut s, &plugins, &queue));
+        assert!(s.prj.pages[0].description.starts_with("After "), "beside {beside}: answered");
+        assert!(regenerated(&s, &hash), "beside {beside}");
+        assert_eq!(s.history.undo_steps(), steps + 2, "beside {beside}: the batch, and the answer with the pages");
+    }
 }
