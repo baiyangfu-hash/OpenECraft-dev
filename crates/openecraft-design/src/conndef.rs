@@ -215,7 +215,15 @@ pub fn orphans(prj: &Project) -> Vec<Issue> {
             None => wire_of(pg, c).is_none(),
         };
         for cd in pg.conn_defs.iter().filter(|c| !c.hidden && lost(c)) {
-            v.push(crate::issue!(Severity::Warning, Some((pi, cd.id)), "Connection definition point on page {} is not on a wire", pg.name));
+            let found = crate::issue!(Severity::Warning, Some((pi, cd.id)), "Connection definition point on page {} is not on a wire", pg.name);
+            let page = if pg.locked || !pg.is_editable() { None } else { crate::structure::name_of_page(prj, pi) };
+            v.push(match page {
+                Some(page) => {
+                    let text = crate::issue::IssueText::Template { key: openecraft_i18n::tr_const!("Delete the connection definition point"), args: Vec::new() };
+                    found.fixed_by(crate::issue::Fix { text, command: "delete_items".into(), args: serde_json::json!({ "page": page, "ids": [cd.id] }) })
+                }
+                None => found,
+            });
         }
     }
     v
