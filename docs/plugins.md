@@ -240,7 +240,7 @@ levels the view is a list. `leaf` is the title of an object as a format, `sorts`
 order, and each of the `inputs` is a text that keeps the objects where one of its formats
 (`of`) contains it. The built-in plugin `project_views` brings `devices_by_structure` and
 `devices_by_type`, for the pages `pages` and `pages_by_structure` (levels `section`,
-`page_tree` and `panel_layout`), and `connections` and `cables`. The root `wire_unit` lists the numbering units of the
+`page_tree` and `panel_layout`), and `connections` and `cables` (the cables also by `structure`: `cables_by_structure`). The root `wire_unit` lists the numbering units of the
 connections, made from the analysis; a unit is the object `wire:<id>` of its first wire and its
 formats read `wire.number`, `wire.points`, `wire.name`, `wire.source`, `wire.target` (the devices of its first connection), `wire.potential`, `wire.color`, `wire.cross_section`, `wire.class`, `wire.cable` and `wire.page`. The views `messages` (root `issue`: the messages of the check by the category of their
 check, each the object `issue:<key>` of its finding; names `issue.severity`, `issue.check`, `issue.message`,
@@ -612,6 +612,8 @@ A revision keeps the whole project of its release in `revisions[].project` (with
 
 The numbering schemes of the revision index are `revision_marking.index_schemes` (roadmap F19.4), library items of the kind `revision_index_scheme`: each has a `name` and `elements`, a separator (`{"kind": "separator", "text": "Rev. "}`) or the one counter (`{"kind": "counter", "characters": "AKS", "width": 2, "filler": "0"}`, numeric without `characters`). `revision_marking.index_scheme` is the library ID of the scheme the project uses; empty, the index counts as before (A, B, ... Z, AA). `API_VERSION` stays 2.
 
+The revision data of a page are `pages[].revision_data` (roadmap F19.3), one entry per revision the page was completed for: `index`, `description`, `reason`, `date`, `user` and `content`, the fingerprint of the page when it was completed; with another content the page is a draft again. `revision_marking.drafts` (bool) shows a watermark on the pages changed since the last released revision and not completed. A plugin that completes a page or switches the watermark off is refused: both are left to a person. Both are absent when empty; `API_VERSION` is unchanged. `revision_marking.deleted` lists the pages deleted from revision to revision (`page`, the ID the page had, `name`, `description`, `index`, `reason`, `date`, `user`); it is left to a person as well.
+
 The look of the revision markers is `revision_marking.marker` (#1362): `hidden` (true: no triangle with the revision index, also where the revision style puts one), `color` (`[r, g, b]`, absent: the colour of the style's mark) and `size` (the height in mm; 0 or absent: 3.8). `set_revision_marking` sets them with `marker` (bool), `marker_color` (`#rrggbb`, empty clears) and `marker_size` (1.5 to 20, 0 the default) and reports them as `marker` (`shown`, `color`, `size`). `edit_revision` (`revision`, `date`, `author`, `description`) corrects a revision or checkpoint in any state; `delete_revision` (`revision`) deletes one in any state: a released one takes back `info.revision` to the last released one left and `revision_marking.since` when it named it. A cover page with the page property `page.cover_layout` = `own` draws no built-in title, description and box: `edit_cover_layout` (`page`) puts them on the page as texts and a rectangle and sets the property, `copy_page_template` (`name`, `new_name`) copies any page template, a built-in one too, into the project (a cover sheet with the built-in layout gets the same items). The additions are backwards compatible; `API_VERSION` is unchanged.
 
 Property values are SI (#1211): the built-in numbers with a unit (`device.rated_power` in kW, lengths in mm, times in ms, temperatures in °C …) are quantities, kept in `property_rows` in the SI unit of their group and no longer in the `values` of their object. `get_properties` gives `value` in SI (`"5500"` for 5.5 kW) and `unit`, that SI unit (`"W"`; `null` for a property that is no quantity); `display` stays in the unit of the property (`"5.5 kW"`). `set_properties`, `set_project_defaults` and the `values` of a region take a number in SI or a number with a unit (`"5.5 kW"`). Every other stored built-in value is a row of `property_rows` too (#1211, step a2) and no longer an entry of `values`: numbers and yes / no values typed, other values and a text that does not read as its type (`"007"`) as text. Only the values the model reads without the project stay in `values` (`page.explicit_wire_junctions`, `page.use_drawn_wire_targets`, `page.cable_per_connection`, `function.cable`, `function.connection_scope`, `function.unused_pins`, `function.plc_*`). `API_VERSION` stays 2.
@@ -748,6 +750,8 @@ already has gets a new id. `set_accept_properties_from_macros` (`value`: `ask`,
 User symbol pins may set `internal: true` for jumper attachment nodes. They still
 participate in local bridges but do not appear as physical device endpoints. A wire
 passing through an internal pin connects to it; other pins need a wire end there.
+`find_shorts` names the wires, symbols and jumpers that join potentials the check reports
+as a short circuit; `together` says that all of them have to go to part the potentials.
 `list_nets` exposes native membership by symbol ID and zero-based pin index;
 its `pins` array contains physical device endpoints. The additional
 `connection_points` array includes junction and internal bridge attachment points
@@ -786,6 +790,9 @@ key: `user:socket?outlets=3&usb=true`. A condition that cannot be decided shows 
 `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `graphics`) the inputs and conditions of a user
 symbol; both refuse to take a connection point away that has a wire. The check `symbol_inputs`
 reports missing and wrong values and conditions that do not work.
+Drawn variants are the text input `variant` with the letters `A` to `H`; their elements have the
+condition `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`, `mirror`)
+copies one, `remove_symbol_variant` (`symbol`, `variant`) removes one; `user:lamp?variant=B` places it.
 The page property `page.explicit_wire_junctions` makes endpoint-to-interior crossings
 nonconductive unless a junction connects them, and device ports connect only to
 authored wire endpoints. Internal rail attachments and junction ports retain side
@@ -793,6 +800,9 @@ contacts. Junction dots and open-end checks use the same rules.
 `device_box_roles` adds `SymbolInst.box_role` to device boxes: `extension` adds connection points to
 the device of the box's tag, `view` shows connection points it already has and connects them across
 pages by device and designation; the default `device` is left out of the file.
+`device_box_outline` adds `SymbolInst.outline` (corners `{"x", "y"}` relative to `pos`, before the
+rotation; empty for a rectangle, else `size` is the extent) and `SymbolInst.scale_texts` (its texts in the
+scale of the page, on schematic pages only) to device boxes; both are left out of the file at their default.
 An interruption instance can store `function.connection_scope` in its `values`.
 Points connect and cross-reference only others with the same scope and label;
 an empty scope retains the existing project-wide behavior. The label stays the
@@ -926,7 +936,7 @@ lose the class and take their values from the potential or the default again
 none; an unknown name is refused).
 
 The `physical_wire_routes` feature advertises contact-aware conductor tracing.
-`list_connections` includes `route_traced`, `kind`, `administration`, `part`, `length` and `wires` (native page ID and wire ID).
+`list_connections` includes `route_traced`, `kind`, `administration`, `part`, `length`, `signal` and `wires` (native page ID and wire ID).
 Each connection also has a `key`, its two connection points sorted, written
 `<symbol id>:<pin>-<symbol id>:<pin>` (pin index from 0): exchanging the ends, a
 rename and a move keep it, reconnecting an end changes it. The points of a net of three or
@@ -985,6 +995,9 @@ made (`generated` in `list_cables`) and keeps its tag, part and length; `delete_
 `part` and `max_voltage`, `spares`, `spares_from`), which `select_line` takes too; `select_cable_parts` chooses the
 parts of the generated cables from it (`cables`, `manual`: those made by hand too, `dry_run`) and names in
 `not_verified` what missing data left uncompared. A cable with `manual_part` (`set_cable`) is left alone.
+`cable_end_rules` shows and sets the rules that say which end of a cable is its source (`rules`: objects with
+`by`, one of `terminal`, `structure`, `letters` and `tag`, `letters` and `end`; `default`); `set_cable` with
+`exchange_ends` turns one cable round, and `list_cables` gives the devices at its `source` and `target`.
 `reassign_cores` puts the connections of a cable on cores of their kind, colour and cross-section (`all`,
 `dry_run`) and names in `not_fitting` those no core fits. `generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
 the cores its part names.
@@ -1098,6 +1111,16 @@ accessory rows of it, unless the setting `project.skip_required_accessories` is 
 lists them as `accessories`; `add_accessories` adds those a device still lacks; the check
 `required_accessories` reports a part without one. `replace_part` and `replace_device_part`
 add those of the new part in the same way.
+
+`place_part` and `assign_part` add the required accessories of a part the device did not have, and
+list the ones added in `accessories` and those still to choose in `offered_accessories` (so does
+`select_part`). A shared accessory list is a part record with `accessory_list` (`choice`: one of its
+accessories has to be chosen when the list is required, `complete`: all of them come with the part):
+its `number` is the key the `accessories` and `required_accessories` of parts refer to, its
+`description` the name, its `components` the accessories with their quantities. `list_accessory_lists`
+gives the lists, `set_accessory_list` makes or changes one, `set_part_accessory` and
+`remove_part_accessory` edit the accessories of a project part, and `add_accessory` with the key of a
+list adds all its accessories.
 
 A function keeps the function template it was paired with: `template` of its symbol, the
 template's number among the templates of the device's parts (from 1; 0 or missing is none).
@@ -1564,7 +1587,7 @@ Plug counterparts (roadmap 2.21): a row of `project.plugs` may have `mate`, the 
 
 ### Ordered standards
 
-Hosts advertising `library_standards` keep `standards` in the project: `order` (the standards in front of General, the first that has a key wins), `kinds` (lists of single kinds), `pins` (by kind and key, the standard an item stays with) and `libraries` (by standard, its `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (an object by the name of the report), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme` and `symbol`). A plot frame, 3D macro, page template, title block, report form (key: the name of the report), report scheme (key: `<report>/<name>`), report definition, global replacement table (`table`), labeling scheme, import scheme, export profile, numbering scheme (key: the kind it numbers), comparison scheme or the plot style table is looked up by its key in the standards of the list down to General, the project's own items. A project whose standards held items was written in file format 9, one without in format 8; since format 2026.12.22 every project is written in the newest format. A plugin that answers with a project keeps `standards` as it got it; fields and kinds the host does not know are kept too.
+Hosts advertising `library_standards` keep `standards` in the project: `order` (the standards in front of General, the first that has a key wins), `kinds` (lists of single kinds), `pins` (by kind and key, the standard an item stays with) and `libraries` (by standard, its `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (an object by the name of the report), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme`, `symbol` and `panel_label_scheme`). A plot frame, 3D macro, page template, title block, report form (key: the name of the report), report scheme (key: `<report>/<name>`), report definition, global replacement table (`table`), labeling scheme, import scheme, export profile, numbering scheme (key: the kind it numbers), comparison scheme or the plot style table is looked up by its key in the standards of the list down to General, the project's own items. A project whose standards held items was written in file format 9, one without in format 8; since format 2026.12.22 every project is written in the newest format. A plugin that answers with a project keeps `standards` as it got it; fields and kinds the host does not know are kept too.
 
 Property arrangements, check schemes, revision styles and the numbering schemes of the revision index are referred to by the library ID of an item: `scheme` of a symbol, `scheme_id` of `check_settings`, `style` and `index_scheme` of `revision_marking`. Such a reference stands for the key of the item that has the ID, in General or in any other standard, and the key is looked up in the list, so a change of the list changes the item and leaves the reference as it is. An item renamed by a sync keeps its ID, so the reference follows it. When a change takes the item away and another standard has one of its name, the reference gets the ID of that one; when symbols of a released page would have to change for it, the change is refused, naming the page. When an item file is deleted by hand, nothing can refuse it: the check `standards` then warns of the choice whose item no standard has any more. When an arrangement comes from another standard after `set_standards`, `pin_library_item`, `copy_library_item`, `remove_library_item` or `sync_library`, its symbols are placed by it again on the pages that can change. A change after which no standard would have an arrangement symbols use, or the check scheme, the revision style or the numbering scheme of the revision index chosen, is refused. While a standard shadows them, the commands that change these items refuse it, also `set_check`, `set_message_level`, `set_message_type` and `import_check_scheme`, which change the check scheme in use. `list_property_schemes` and `list_check_schemes` give `standard`.
 
@@ -1594,7 +1617,7 @@ The command `field_edit_segment` (plugin `field`; `segment`, and optionally `a`,
 (parts, symbols, title blocks, plot frames, macros, report schemes and the other kinds a
 project folder writes as files of `library/`), each with `standard` (`general`, or the
 standard of the project that holds it), `kind`, `key`, `id` and `hash`.
-`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; another name is an error that
+`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `panel_label_scheme`; another name is an error that
 lists these.
 
 `pin_library_revision` (`kind`, `key`; `unpin` takes it back) pins a library item at the

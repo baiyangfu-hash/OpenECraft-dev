@@ -226,7 +226,7 @@ Un nivel agrupa por la estructura (`LevelKey::Structure`, como JSON
 objeto como formato, `sorts` dan el orden, y cada una de las `inputs` es un texto que
 conserva los objetos en los que uno de sus formatos (`of`) lo contiene. El plugin integrado
 `project_views` aporta `devices_by_structure` y `devices_by_type`, para las páginas
-`pages` y `pages_by_structure` (niveles `section`, `page_tree` y `panel_layout`), y `connections` y `cables`. La raíz
+`pages` y `pages_by_structure` (niveles `section`, `page_tree` y `panel_layout`), y `connections` y `cables` (los cables también por `structure`: `cables_by_structure`). La raíz
 `wire_unit` lista las unidades de numeración de las conexiones, a partir del análisis; una unidad es
 el objeto `wire:<id>` de su primer hilo y sus formatos leen `wire.number`, `wire.points`,
 `wire.name`, `wire.source`, `wire.target` (los dispositivos de su primera conexión), `wire.potential`, `wire.color`, `wire.cross_section`, `wire.class`, `wire.cable` y `wire.page`. Las vistas `messages` (raíz `issue`: los mensajes de la comprobación por la categoría de su
@@ -614,6 +614,8 @@ Una revisión guarda el proyecto completo de su liberación en `revisions[].proj
 
 Los esquemas de numeración del índice de revisión son `revision_marking.index_schemes` (hoja de ruta F19.4), elementos de biblioteca del tipo `revision_index_scheme`: cada uno tiene un `name` y `elements`, un separador (`{"kind": "separator", "text": "Rev. "}`) o el único contador (`{"kind": "counter", "characters": "AKS", "width": 2, "filler": "0"}`, numérico sin `characters`). `revision_marking.index_scheme` es el ID de biblioteca del esquema que usa el proyecto; vacío, el índice cuenta como antes (A, B, ... Z, AA). `API_VERSION` sigue siendo 2.
 
+Los datos de revisión de una página son `pages[].revision_data` (hoja de ruta F19.3), una entrada por cada revisión para la que se completó la página: `index`, `description`, `reason`, `date`, `user` y `content`, la huella de la página al completarla; con otro contenido la página vuelve a ser un borrador. `revision_marking.drafts` (bool) muestra una marca de agua en las páginas cambiadas desde la última revisión liberada y no completadas. Un plugin que completa una página o desactiva la marca de agua es rechazado: ambas cosas quedan para una persona. Ambos faltan cuando están vacíos; `API_VERSION` no cambia. `revision_marking.deleted` enumera las páginas eliminadas de una revisión a otra (`page`, el ID que tenía la página, `name`, `description`, `index`, `reason`, `date`, `user`); también queda para una persona.
+
 Los valores de las propiedades están en SI (#1211): los números integrados con unidad (`device.rated_power` en kW, longitudes en mm, tiempos en ms, temperaturas en °C …) son magnitudes, guardadas en `property_rows` en la unidad SI de su grupo y ya no en los `values` de su objeto. `get_properties` da `value` en SI (`"5500"` para 5,5 kW) y `unit`, esa unidad SI (`"W"`; `null` para una propiedad que no es una magnitud); `display` queda en la unidad de la propiedad (`"5.5 kW"`). `set_properties`, `set_project_defaults` y los `values` de una región toman un número en SI o un número con unidad (`"5.5 kW"`). Todo otro valor integrado guardado es también una fila de `property_rows` (#1211, paso a2) y ya no una entrada de `values`: los números y los valores sí / no con su tipo, los demás valores y un texto que no se lee como su tipo (`"007"`) como texto. Solo los valores que el modelo lee sin el proyecto quedan en `values` (`page.explicit_wire_junctions`, `page.use_drawn_wire_targets`, `page.cable_per_connection`, `function.cable`, `function.connection_scope`, `function.unused_pins`, `function.plc_*`). `API_VERSION` sigue siendo 2.
 
 Cada página de `project` tiene un tipo `kind`: `"Schematic"`, `"Cover"`, `"Overview"`,
@@ -762,6 +764,9 @@ Los pines de los símbolos de usuario pueden fijar `internal: true` para los nod
 fijación de puentes. Siguen participando en los puentes locales pero no aparecen como
 extremos físicos de dispositivo. Un hilo que pasa por un pin interno se conecta a él; los
 demás pines necesitan allí un extremo de hilo.
+`find_shorts` nombra los hilos, símbolos y puentes que unen los potenciales cuyo
+cortocircuito comunica la verificación; `together` indica que hay que quitarlos todos para
+separar los potenciales.
 `list_nets` expone la pertenencia nativa por identificador de símbolo e índice de pin
 basado en cero; su matriz `pins` contiene los extremos físicos de dispositivo. La matriz
 adicional `connection_points` incluye los puntos de fijación de nodos de conexión y de
@@ -808,6 +813,10 @@ valores de un símbolo colocado, `define_symbol_inputs` (`symbol`, `inputs`, `pi
 entradas y condiciones de un símbolo de usuario; ambos rechazan quitar un punto de conexión que tiene un
 hilo. La comprobación `symbol_inputs` notifica valores ausentes o erróneos y condiciones que no
 funcionan.
+Las variantes dibujadas son la entrada de texto `variant` con las letras `A` a `H`; sus elementos
+tienen la condición `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
+`mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una;
+`user:lamp?variant=B` la coloca.
 La propiedad de página `page.explicit_wire_junctions` hace que los cruces de un extremo con
 el interior de un hilo no conduzcan salvo que un nodo de conexión los una, y los puertos de
 dispositivo conectan solo con extremos de hilo dibujados. Las fijaciones internas de
@@ -816,6 +825,9 @@ conexión dibujados y las comprobaciones de extremos abiertos usan las mismas re
 `device_box_roles` añade `SymbolInst.box_role` a las cajas de dispositivo: `extension` añade puntos de conexión al
 dispositivo del identificador de la caja, `view` muestra puntos de conexión que ya tiene y los conecta entre
 páginas por dispositivo y designación; el valor por defecto `device` se omite en el archivo.
+`device_box_outline` añade a las cajas de dispositivo `SymbolInst.outline` (esquinas `{"x", "y"}` relativas a
+`pos`, antes del giro; vacío para un rectángulo, si no `size` es la extensión) y `SymbolInst.scale_texts` (sus
+textos a la escala de la página, solo en páginas de esquema); ambos se omiten en el archivo con su valor por defecto.
 Una instancia de interrupción puede almacenar `function.connection_scope` en sus `values`.
 Los puntos se conectan y se referencian de forma cruzada solo con otros del mismo ámbito y
 la misma etiqueta; un ámbito vacío mantiene el comportamiento existente en todo el
@@ -959,7 +971,7 @@ rechaza).
 
 La característica `physical_wire_routes` anuncia el seguimiento de conductores con
 conocimiento de los contactos.
-`list_connections` incluye `route_traced`, `kind`, `administration`, `part`, `length` y `wires` (identificador nativo de página e
+`list_connections` incluye `route_traced`, `kind`, `administration`, `part`, `length`, `signal` y `wires` (identificador nativo de página e
 identificador de hilo).
 Cada conexión tiene además una `key`, sus dos puntos de conexión ordenados, escrita
 `<id de símbolo>:<pin>-<id de símbolo>:<pin>` (índice del pin desde 0): intercambiar los
@@ -1024,6 +1036,9 @@ identificativas (`start`, `step`, `keep_existing`: solo las que tienen un signo 
 `part` y `max_voltage`, `spares`, `spares_from`), que `select_line` también toma; `select_cable_parts` elige de ella los
 artículos de los cables generados (`cables`, `manual`: también los creados a mano, `dry_run`) e indica en
 `not_verified` lo que no se comparó por falta de datos. Un cable con `manual_part` (`set_cable`) no se toca.
+`cable_end_rules` muestra y establece las reglas que dicen qué extremo de un cable es su origen (`rules`: objetos con
+`by`, uno de `terminal`, `structure`, `letters` y `tag`, `letters` y `end`; `default`); `set_cable` con
+`exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
 indica en `not_fitting` aquellas para las que no sirve ninguno. `generate_lines` numera y elige en el mismo paso con `number` y `select`. La comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
 que nombra su artículo.
@@ -1146,6 +1161,16 @@ accesorio de ella, salvo que el ajuste `project.skip_required_accessories` esté
 los lista en `accessories`; `add_accessories` añade los que aún le faltan a un dispositivo;
 la comprobación `required_accessories` informa de un artículo sin alguno de ellos.
 `replace_part` y `replace_device_part` añaden del mismo modo los del nuevo artículo.
+
+`place_part` y `assign_part` añaden los accesorios obligatorios de un artículo que el dispositivo no
+tenía, y listan los añadidos en `accessories` y los que aún se pueden elegir en `offered_accessories`
+(también `select_part`). Una lista de accesorios compartida es un registro de artículo con
+`accessory_list` (`choice`: hay que elegir uno de sus accesorios cuando la lista es obligatoria,
+`complete`: todos vienen con el artículo): su `number` es la clave a la que remiten los `accessories` y
+`required_accessories` de los artículos, su `description` el nombre, sus `components` los accesorios con
+sus cantidades. `list_accessory_lists` da las listas, `set_accessory_list` crea o cambia una,
+`set_part_accessory` y `remove_part_accessory` editan los accesorios de un artículo del proyecto, y
+`add_accessory` con la clave de una lista añade todos sus accesorios.
 
 Una función conserva la plantilla de funciones con la que se emparejó: `template` de su
 símbolo, el número de la plantilla entre las plantillas de los artículos del dispositivo (desde
@@ -1675,7 +1700,7 @@ Conectores complementarios (hoja de ruta 2.21): una fila de `project.plugs` pued
 
 ### Normas ordenadas
 
-Los anfitriones que anuncian `library_standards` guardan `standards` en el proyecto: `order` (las normas delante de General, gana la primera que tiene una clave), `kinds` (listas de tipos sueltos), `pins` (por tipo y clave, la norma con la que se queda un elemento) y `libraries` (por norma, sus `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (un objeto por nombre de informe), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme` y `symbol`). Un marco, una macro 3D, una plantilla de página, un cajetín, un formulario de informe (clave: el nombre del informe), un esquema de informe (clave: `<report>/<name>`), una definición de informe, una tabla de sustitución global (`table`), un esquema de marcado, un esquema de importación, un perfil de exportación, un esquema de numeración (clave: el tipo que numera), un esquema de comparación o la tabla de estilos de trazado se busca por su clave en las normas de la lista hasta General, los elementos propios del proyecto. Un proyecto cuyas normas contenían elementos se escribía en el formato de archivo 9, uno sin ellos en el formato 8; desde el formato 2026.12.22, cada proyecto se escribe en el formato más reciente. Un plugin que responde con un proyecto conserva `standards` tal como lo recibió; los campos y tipos que el anfitrión no conoce también se conservan.
+Los anfitriones que anuncian `library_standards` guardan `standards` en el proyecto: `order` (las normas delante de General, gana la primera que tiene una clave), `kinds` (listas de tipos sueltos), `pins` (por tipo y clave, la norma con la que se queda un elemento) y `libraries` (por norma, sus `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (un objeto por nombre de informe), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme`, `symbol` y `panel_label_scheme`). Un marco, una macro 3D, una plantilla de página, un cajetín, un formulario de informe (clave: el nombre del informe), un esquema de informe (clave: `<report>/<name>`), una definición de informe, una tabla de sustitución global (`table`), un esquema de marcado, un esquema de importación, un perfil de exportación, un esquema de numeración (clave: el tipo que numera), un esquema de comparación o la tabla de estilos de trazado se busca por su clave en las normas de la lista hasta General, los elementos propios del proyecto. Un proyecto cuyas normas contenían elementos se escribía en el formato de archivo 9, uno sin ellos en el formato 8; desde el formato 2026.12.22, cada proyecto se escribe en el formato más reciente. Un plugin que responde con un proyecto conserva `standards` tal como lo recibió; los campos y tipos que el anfitrión no conoce también se conservan.
 
 Las disposiciones de propiedades, los esquemas de comprobación, los estilos de revisión y los esquemas de numeración del índice de revisión se nombran por el ID de biblioteca de un elemento: `scheme` de un símbolo, `scheme_id` de `check_settings`, `style` e `index_scheme` de `revision_marking`. Tal referencia vale por la clave del elemento que tiene ese ID, en General o en otra norma, y la clave se busca en la lista: un cambio de la lista cambia, pues, el elemento y deja la referencia como está. Un elemento renombrado por una sincronización conserva su ID, de modo que la referencia lo sigue. Cuando un cambio quita el elemento y otra norma tiene uno con su nombre, la referencia recibe el ID de este; si para ello tuvieran que cambiar símbolos de una página liberada, el cambio se rechaza nombrando la página. Cuando se borra a mano el archivo de un elemento, nada puede rechazarlo: la comprobación `standards` avisa entonces de la elección cuyo elemento ya no tiene ninguna norma. Cuando una disposición viene de otra norma tras `set_standards`, `pin_library_item`, `copy_library_item`, `remove_library_item` o `sync_library`, sus símbolos se colocan de nuevo según ella en las páginas modificables. Se rechaza un cambio tras el cual ninguna norma tendría una disposición que usan símbolos, o el esquema de comprobación, el estilo de revisión o el esquema de numeración del índice de revisión elegidos. Mientras una norma los oculta, los comandos que cambian estos elementos lo rechazan, también `set_check`, `set_message_level`, `set_message_type` e `import_check_scheme`, que cambian el esquema de comprobación en uso. `list_property_schemes` y `list_check_schemes` dan `standard`.
 
@@ -1703,7 +1728,7 @@ El comando `field_edit_segment` (plugin `field`; `segment` y, opcionalmente, `a`
 proyecto (artículos, símbolos, cajetines, marcos, macros, esquemas de informes y los demás
 tipos que una carpeta de proyecto escribe como archivos de `library/`), cada uno con
 `standard` (`general`, o la norma del proyecto que lo contiene), `kind`,
-`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; otro
+`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `panel_label_scheme`; otro
 nombre es un error que los enumera.
 
 `pin_library_revision` (`kind`, `key`; `unpin` lo quita) fija un elemento de biblioteca en la

@@ -362,7 +362,9 @@ fn a_device_box_is_edited_by_id_in_open_edits() {
     let (page, id) = (PageRef::of(&session.prj, page), answer["id"].as_u64().unwrap());
     let r = device_boxes::rect(&session.prj, session.prj.pages[page.index].symbols.iter().find(|s| s.id == id).unwrap()).unwrap();
     one_open(&mut session, Open::DeviceBox { page, id, edit: BoxEdit::Resize(R::from_points(r.min, r.min + openecraft_core::geom::p(60.0, 30.0))) });
+    one_open(&mut session, Open::DeviceBox { page, id, edit: BoxEdit::ScaleTexts(true) });
     refused(&mut session, |s| open_edit(s, Open::DeviceBox { page, id: 999_999, edit: BoxEdit::Resize(r) }));
+    refused(&mut session, |s| open_edit(s, Open::DeviceBox { page, id, edit: BoxEdit::Nested(true) }));
 }
 
 #[test]
@@ -614,4 +616,12 @@ fn the_value_of_a_symbol_input_is_one_step_of_the_command() {
     assert!(step(&mut session, Step::SymbolInput { symbol: sid, name: "gone".into(), value: None }).is_err());
     step(&mut session, Step::SymbolInput { symbol: sid, name: "usb".into(), value: None }).unwrap();
     assert_eq!(find_symbol(&session, page, sid).sym, "user:inputs");
+}
+
+#[test]
+fn a_function_adopts_a_tag_by_the_command_and_says_why_it_cannot() {
+    let mut session = session();
+    let (_, id) = symbol_of(&session, "-K1");
+    let e = refused(&mut session, |s| step(s, Step::AdoptTag { symbol: id }));
+    assert!(e.contains("search direction"), "{e}");
 }

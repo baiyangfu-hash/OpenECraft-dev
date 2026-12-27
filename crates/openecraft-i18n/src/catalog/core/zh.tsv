@@ -1008,6 +1008,7 @@ Key switch NO, latching	钥匙开关，常开，自锁
 Keywords	关键字
 Kitchen	厨房
 LED	LED
+Label schemes of the mounting layouts	安装布局的标签方案
 Labeling file of a scheme (text or XML)	方案的标签文件（文本或 XML）
 Labeling scheme (default: the scheme selected in the project)	标记方案（默认：项目中所选的方案）
 Labeling scheme {} comes from standard {}, further down the list than {}	标记方案 {} 来自标准 {}，在列表中位于 {} 之后
@@ -1018,7 +1019,6 @@ Larger than 20 MB	大于 20 MB
 Last column of the page	页面的最后一列
 Last edited by	上次编辑者
 Last inspection	上次检验
-Last revision	最新修订
 Latching	自锁
 Latitude is within ±90° and longitude within ±180°	纬度在 ±90° 以内，经度在 ±180° 以内
 Lead time (days)	交货期（天）
@@ -1165,7 +1165,6 @@ Minimum height of the texts on the pages	页面上文本的最小高度
 Minimum operating temperature	最低工作温度
 Minute	分
 Mirror contacts	镜像触点
-Mirrored	已镜像
 Mission time	任务时间
 Moisture	湿度
 Moment of inertia	转动惯量

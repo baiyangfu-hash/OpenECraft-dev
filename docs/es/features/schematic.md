@@ -59,6 +59,36 @@ dispositivo nuevo con sus propios puntos. Comandos: `add_device_box`,
 `update_device_box`, `add_device_connections` (varios a una distancia, con designaciones
 dadas o numeradas en serie), `update_device_connection`, `list_device_boxes`.
 
+Una caja no tiene que ser un rectángulo: *Insertar › Caja de dispositivo con esquinas* dibuja su
+contorno esquina a esquina (doble clic, Intro o clic derecho lo completa), en la cuadrícula. Los
+puntos en cualquiera de sus bordes le pertenecen y salen del borde, lo que está en un entrante del
+contorno queda fuera de la caja, y las conexiones pueden pasar por el entrante. Una caja
+seleccionada tiene un tirador en cada esquina: los puntos de los dos bordes que se mueven van al
+lugar libre de la cuadrícula más cercano en ellos, sus hilos los siguen. Un punto cuyo borde no
+tiene tal lugar, o un contorno con otras esquinas, deja el punto donde estaba: conserva su
+dispositivo y muestra su identificador. Se rechaza un contorno que se cruza a sí mismo o no
+encierra superficie. Girar una caja gira su contorno, reflejarla lo deja como está, igual que con
+una caja rectangular. La línea de comandos y MCP toman las esquinas como `outline` de
+`add_device_box` y `update_device_box`.
+
+Un punto de conexión se puede introducir con su dispositivo: `-A1:L` en su campo *Pertenece al dispositivo*,
+o como designación de `add_device_connections` y `update_device_connection`, lo asigna al
+dispositivo `-A1` con la designación `L`. Los primeros dos puntos terminan el identificador, salvo
+que exista un dispositivo cuyo identificador contenga dos puntos. Un texto sin identificador de
+dispositivo antes de los dos puntos (`+24V:1`) sigue siendo una designación.
+
+*Textos a la escala de la página* en las propiedades de una caja (`scale_texts`) dibuja su
+identificador, su texto de función y sus demás textos a la escala de la página en las páginas de
+esquema: a 1 : 2 la mitad de grandes. En las demás páginas, y en las cajas de proyectos
+anteriores, conservan su tamaño. La comprobación de legibilidad mide los textos tal como se
+dibujan y notifica los que quedan demasiado pequeños.
+
+Una caja dentro de otra es un dispositivo propio. *Anidado en -A1* en sus propiedades (`nested`)
+antepone el identificador de la caja más pequeña que la rodea al propio, `-X1` pasa a ser
+`-A1-X1`, y lo quita de nuevo; el dispositivo se renombra en todas partes, con los dispositivos
+anidados en él. Renombrar o mover después la caja exterior deja el identificador interior como
+está.
+
 Una caja también puede continuar un dispositivo colocado en otro lugar: dele el
 identificador del dispositivo y elija su *Rol* en las propiedades (`role` de
 `add_device_box` y `update_device_box`). Una *Extensión* añade puntos de conexión al
@@ -229,6 +259,12 @@ identificadores que reciben el mismo texto* está activado. Al cambiar un nombre
 inferiores lo siguen (`A1.1` con `A1`). Un cambio que daría a dos páginas un mismo nombre completo se rechaza y
 las nombra. Comandos: `replace_in_structure`, `upper_case_structure`, `paste_structure`,
 `rename_structure --levels_below`.
+La tabla muestra junto a un identificador renombrado cómo se llamaba cuando la tabla lo
+mostró por primera vez. Una descripción puede tener varias líneas (Intro).
+
+**Descripciones en varios idiomas.** Las descripciones de los identificadores y de los códigos del tipo de
+documento son textos del proyecto: el diccionario (*Datos de proyecto › Idiomas del proyecto…*) las lista y las
+traduce, y una exportación en otro idioma las escribe en él, en cajetines e informes.
 
 ## Referencias cruzadas en vivo
 
@@ -330,6 +366,10 @@ un clic y los mueve hacia arriba y hacia abajo: el orden decide los pares, el or
 orden manual es el del esquema (*Orden del esquema* vuelve a él); un punto colocado más tarde va después de los
 ordenados. *Nombres* junto al nombre ofrece los nombres en uso, primero los que no tienen contraparte. Comandos:
 `list_interruption_points`, `sort_interruption_points`.
+
+*Origen de la estrella* en el mismo lugar (propiedad `function.interruption_star`, comando `set_properties`) convierte un nombre en
+estrella en cualquier modo: su origen remite a todos los demás puntos del nombre y estos a él; los demás nombres siguen el
+ajuste del proyecto. Con varios orígenes, cada uno de los demás puntos remite a todos ellos.
 
 El texto de la referencia cruzada es un patrón con marcadores, *Texto de la referencia
 cruzada* en el mismo diálogo: `{ref}` la referencia como arriba (por defecto), `{page}`
@@ -505,6 +545,13 @@ aparece donde difieren, y una entrada vale para todos en un solo paso, o para ni
 la rechaza. *Inicio › Buscar › Seleccionar el mismo tipo* amplía la selección a los mismos
 símbolos, hilos, textos o formas de la página. Comando: `set_properties` con `objects`.
 
+*Tabla de objetos* (*Datos del proyecto › Tablas*) reúne objetos de varias páginas en una tabla:
+*Añadir la selección* toma las funciones seleccionadas con sus dispositivos y los cables de los
+hilos seleccionados, página tras página. *Añadir columna* elige las propiedades; un guion indica
+que un objeto no tiene la propiedad. La flecha de una columna escribe su primer valor en todas
+las filas que tienen la propiedad, como un paso de deshacer. Comandos: `list_property_table`,
+`set_properties` con `objects`.
+
 *Pegar* convierte los dispositivos copiados en nuevos con los siguientes identificadores
 libres. *Pegar conservando los identificadores* (`Shift+V`) los deja como están: las funciones
 se unen al dispositivo del mismo identificador, una función principal más como función
@@ -524,7 +571,10 @@ regleta de bornes), alineación a la izquierda / centrada / a la derecha, un anc
 vertical, ajuste de línea a una anchura fijada, un factor de anchura de las letras
 (0,8: rotulación estrecha; se dibuja así en pantalla y en las exportaciones SVG, PDF y
 DXF / DWG), negrita / cursiva / subrayado, un borde y un fondo opaco, y un hipervínculo
-(Ctrl + clic lo abre; se puede pulsar en la exportación PDF y SVG). Un doble clic en un
+(Ctrl + clic lo abre; se puede pulsar en la exportación PDF y SVG). Un archivo
+nombrado por una ruta no es un enlace que se abra; *Datos de proyecto › Mantenimiento del
+proyecto › Buscar archivos enlazados* incorpora esos archivos al proyecto, y el enlace abre
+entonces una copia del archivo (un tipo que puede ejecutar algo solo se guarda). Un doble clic en un
 texto libre lo edita en la página: Intro o un clic al lado conserva el texto (un paso de
 deshacer), Mayús + Intro parte la línea, Esc lo deja como estaba. Los **textos
 especiales** muestran propiedades del proyecto y de la página en cualquier lugar de una
@@ -785,6 +835,10 @@ páginas.
 
 *Búsquedas guardadas* guarda una búsqueda con todos sus ajustes bajo un nombre y la repite con
 un clic, en cada proyecto; las búsquedas se guardan en los ajustes del usuario.
+
+*Ir a* (*Inicio › Buscar*, también con un clic derecho en un dispositivo) lista todos los lugares
+del dispositivo seleccionado: sus funciones en las páginas y sus elementos en el diseño del
+armario, en la vista 2D y en la 3D. Un clic lleva allí. Comando: `list_placements`.
 
 ## Navegadores
 

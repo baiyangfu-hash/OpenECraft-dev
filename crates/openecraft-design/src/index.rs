@@ -2,10 +2,11 @@
 
 use crate::geom::P;
 use crate::model::page_types::DeviceScope;
-use crate::model::{natural_cmp, InterruptionMode, Project, SymbolInst};
+use crate::model::{natural_cmp, InterruptionMode, Page, Project, SymbolInst};
 use crate::properties::{by_place, device_role, DeviceRole};
 use crate::symbols::Func;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Weak;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Loc {
@@ -94,6 +95,69 @@ impl PartialEq for LandingCache {
     }
 }
 
+/// The pages that hold symbols of a device, by its tag; a page is read again when it changed, which its address tells
+/// (as [`crate::model::connection::KeptPages`]). The indices an [`IndexDb`] builds from page changes share it, so
+/// that a drag, which builds one in every frame, reads one page. It takes no part in comparison.
+#[derive(Clone, Default)]
+pub(crate) struct TagPages(std::sync::Arc<std::sync::Mutex<TagsRead>>);
+
+#[derive(Default)]
+struct TagsRead {
+    /// Each page as read and its tags.
+    pages: Vec<(Weak<Page>, BTreeSet<String>)>,
+    on: HashMap<String, BTreeSet<usize>>,
+}
+
+impl TagsRead {
+    fn forget(&mut self, page: usize, tags: BTreeSet<String>) {
+        for tag in tags {
+            if let Some(on) = self.on.get_mut(&tag) {
+                on.remove(&page);
+            }
+        }
+    }
+}
+
+impl TagPages {
+    /// The indices of the pages of `prj` with a symbol of the tag `tag`, in their order.
+    fn of(&self, prj: &Project, tag: &str) -> Vec<usize> {
+        let mut read = self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let pages = prj.pages.as_arcs();
+        while read.pages.len() > pages.len() {
+            let (_, tags) = read.pages.pop().unwrap_or_default();
+            let page = read.pages.len();
+            read.forget(page, tags);
+        }
+        for (i, page) in pages.iter().enumerate() {
+            if read.pages.get(i).is_some_and(|(of, _)| std::ptr::eq(of.as_ptr(), std::sync::Arc::as_ptr(page))) {
+                continue;
+            }
+            let tags: BTreeSet<String> = page.symbols.iter().map(|s| s.tag.clone()).collect();
+            let now = (std::sync::Arc::downgrade(page), tags.clone());
+            if i < read.pages.len() {
+                let (_, was) = std::mem::replace(&mut read.pages[i], now);
+                read.forget(i, was);
+            } else {
+                read.pages.push(now);
+            }
+            tags.into_iter().for_each(|tag| _ = read.on.entry(tag).or_default().insert(i));
+        }
+        read.on.get(tag).map(|on| on.iter().copied().collect()).unwrap_or_default()
+    }
+}
+
+impl std::fmt::Debug for TagPages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("TagPages")
+    }
+}
+
+impl PartialEq for TagPages {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Index {
     pub devices: BTreeMap<String, DeviceEntry>,
@@ -105,6 +169,8 @@ pub struct Index {
     /// cross reference text asks for it: page -> symbol id -> (symbol index, pin)
     /// (see [`crate::references::landing`]).
     pub(crate) landings: LandingCache,
+    /// The pages of each tag, read when a contact image asks for them ([`Index::pages_of`]).
+    tag_pages: TagPages,
 }
 
 impl Index {
@@ -148,6 +214,12 @@ impl Index {
         idx
     }
 
+    /// The indices of the pages of `prj` with a symbol of the tag `tag`, in their order, whatever changed since the
+    /// index was built.
+    pub fn pages_of(&self, prj: &Project, tag: &str) -> Vec<usize> {
+        self.tag_pages.of(prj, tag)
+    }
+
     /// The interruption points of a name (its [`SymbolInst::interruption_key`]) in their order: those given a
     /// place by hand ([`crate::references::set_order`]) first, then the others in schematic order.
     pub fn interruption_points(&self, prj: &Project, name: &str) -> Vec<Loc> {
@@ -186,8 +258,16 @@ impl Index {
     }
 
     /// The counterparts an interruption point refers to (see [`InterruptionMode`]), in
-    /// their order ([`Self::interruption_points`]).
+    /// their order ([`Self::interruption_points`]). A name with a source of a star of its own
+    /// ([`crate::references::STAR_PROPERTY`]) is a star in every mode; a second source is one more
+    /// the others refer to.
     pub fn interruption_targets(&self, prj: &Project, name: &str, me: u64) -> Vec<Loc> {
+        let sources = self.interruptions.get(name).map(|locs| crate::references::star_sources(prj, locs)).unwrap_or_default();
+        if !sources.is_empty() {
+            let source = |l: &Loc| sources.iter().any(|s| s.sym_id == l.sym_id);
+            let mine = sources.iter().any(|s| s.sym_id == me);
+            return self.interruption_points(prj, name).into_iter().filter(|l| source(l) != mine).collect();
+        }
         let all = if self.by_hand.contains_key(name) { self.interruption_points(prj, name) } else { self.near_points(prj, name, me) };
         let Some(at) = all.iter().position(|l| l.sym_id == me) else { return Vec::new() };
         match prj.xref.interruptions {

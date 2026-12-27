@@ -4,7 +4,7 @@ Les borniers avec bornes à étages et accessoires, les connecteurs, les cartes 
 
 Une nouvelle borne rejoint avec le numéro suivant le bornier de la dernière borne placée ou sélectionnée ; sans celle-ci, elle commence au numéro 1 un nouveau bornier avec le prochain repère libre (`-X2` quand `-X1` existe), nommé selon le format des repères d'appareil du projet.
 
-Avec un **sens de recherche** (Gauche, Droite, Haut ou Bas), une nouvelle borne rejoint plutôt le bornier de la borne la plus proche dans ce sens depuis l'endroit où elle est placée, et un contact ou une autre fonction sans repère propre prend le repère de l'appareil le plus proche portant sa lettre ; s'il n'y en a aucun dans ce sens, elle commence un nouveau bornier ou un nouvel appareil, et tant qu'elle est attachée au curseur elle affiche le repère qu'elle prendra ou `-X?`. Le projet le définit avec le paramètre *Sens de recherche de la reprise du bornier et du repère* (`set_setting search_direction Left`, aussi au niveau de l'entreprise, du poste de travail ou de l'utilisateur), une page le remplace par la propriété du même nom (`set_properties` avec `page.search_direction` ; vide : comme le projet). Sans sens de recherche, les bornes et les contacts rejoignent comme avant le dernier bornier ou appareil placé.
+Avec un **sens de recherche** (Gauche, Droite, Haut ou Bas), une nouvelle borne rejoint plutôt le bornier de la borne la plus proche dans ce sens depuis l'endroit où elle est placée, et un contact ou une autre fonction sans repère propre prend le repère de l'appareil le plus proche portant sa lettre ; s'il n'y en a aucun dans ce sens, elle commence un nouveau bornier ou un nouvel appareil, et tant qu'elle est attachée au curseur elle affiche le repère qu'elle prendra ou `-X?`. Le projet le définit avec le paramètre *Sens de recherche de la reprise du bornier et du repère* (`set_setting search_direction Left`, aussi au niveau de l'entreprise, du poste de travail ou de l'utilisateur), une page le remplace par la propriété du même nom (`set_properties` avec `page.search_direction` ; vide : comme le projet). Sans sens de recherche, les bornes et les contacts rejoignent comme avant le dernier bornier ou appareil placé. Un repère repris est déterminé de nouveau quand la fonction est déplacée : déposée dans la rangée d'un autre bornier, une borne le rejoint, avec le prochain numéro libre si le sien y est pris. Un repère saisi lui est propre et reste ; *Reprendre le repère* dans les propriétés (`adopt_device_tag`) revient au repère repris. Les bornes des blocs à étages gardent leur bornier.
 
 ## Éditeur de borniers
 
@@ -78,8 +78,8 @@ filaire), sur une barre ou sur le rail de montage sont déjà reliées ; une lig
 d'entre elles figure donc dans la liste des connexions comme ce pont et n'est ni câblée,
 ni coupée, ni repérée, et une chaîne d'appareils ne reçoit pas de second fil vers elles ;
 un conducteur de câble reste un conducteur. Un fil entre deux bornes d'un même bornier (un pont filaire, ou une ligne sans pont) est câblé : il figure avec sa longueur dans la liste de contrôle du câblage, comme liaison interne au bornier qui ne passe pas par les goulottes. Commandes :
-`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
-`move_terminal`, `renumber_strip`, `renumber_jumpers`.
+`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plan de bornes : câblage, barres, couleurs.** À côté de tous les appareils de son
 potentiel, le plan de bornes nomme les appareils câblés directement à chaque côté avec
@@ -117,6 +117,14 @@ plus de points de raccordement, un pont ou un embout double). Le symbole *Borne 
 points de raccordement* a deux points de serrage de chaque côté : un conducteur à chacun,
 le plan de bornes nomme les deux conducteurs d'un côté.
 
+**Numérotation selon une règle** (fenêtre des borniers et fenêtre des connecteurs, *Numéroter selon une règle…* ; `number_terminals`, `number_plug_pins`) : valeur de départ, pas, préfixe et suffixe, l'ordre (dans l'ordre affiché, page par page, étage par étage, par câbles externes et leurs conducteurs) et ce que deviennent les désignations avec lettres : elles restent, gardent leurs lettres avec un nouveau numéro ou cèdent la place au numéro. Un numéro par bloc change les étages `3`, `4+`, `5-` en `1`, `1+`, `1-`. Les bornes N et PE peuvent rester, avec ou sans numéro omis pour elles. On peut ne numéroter que les lignes marquées, ou que les désignations avec un `?` à la place d'un numéro ; les numéros de toutes les autres sont omis. La fenêtre montre chaque changement avant qu'il soit fait. Les ponts et les blocs restent sur leurs bornes, tout garde sa place sauf si le tri est choisi, et les broches d'un contre-connecteur couplé suivent, de sorte qu'elles s'enfichent toujours.
+
+**Déplacer et trier** (fenêtre des borniers et fenêtre des connecteurs) : les flèches d'une ligne marquée déplacent toutes les lignes marquées d'une place, avec les intervalles entre elles ; *Lignes marquées au début* et *Lignes marquées à la fin* les réunissent (`move_terminals`, `move_plug_pins`). *Trier* ordonne une fois le bornier ou le connecteur par désignation, par numéro, alphanumériquement, page par page, par les câbles externes et leurs conducteurs ou par ponts, de sorte que les bornes d'un pont se trouvent côte à côte (`sort_strip`, `sort_plug_pins`). Les étages d'un bloc restent ensemble, un déplacement est une seule étape d'annulation et rien n'est renuméroté.
+
+**Réunir et séparer des étages** (fenêtre des borniers, *Niveaux* pour les lignes marquées) : les bornes marquées deviennent les étages d'un bloc, ou de blocs de deux, trois ou quatre étages ; huit bornes par trois donnent deux bornes à trois étages et deux bornes simples. La première borne est en bas, ou en haut avec *Première borne à l’étage supérieur*. Un bloc est réuni avec tous ses étages, *Séparer en bornes simples* les remet côte à côte ; les désignations et les ponts restent. Les étages qui partagent une désignation sont numérotés avant d'être séparés. Commandes : `join_terminals`, `split_terminals`.
+
+**Ponts à partir du dessin** (fenêtre des borniers, *Lignes dessinées entre bornes*) : une ligne dessinée entre deux bornes d'un bornier qui se trouvent côte à côte au même étage et ont le même article devient un pont à cavalier, un pont enfichable ou une barre de cuivre avec *Faire des ponts de ces lignes* (`jumpers_from_drawing`). La fenêtre nomme chaque ligne qui reste un fil et pourquoi : d'autres bornes ou un flasque d'extrémité entre les deux, des étages différents, des articles différents ou une borne qui n'accepte pas ce type de pont. Les lignes restent dans le dessin et sont alors listées comme ce pont.
+
 **Adresse API derrière une borne ou une broche** : le plan de bornes et le plan de connecteurs ont la colonne *Adresse API* avec les adresses des points API auxquels mène une borne ou une broche, aussi à travers d'autres bornes, ponts et connecteurs. La forme tableau la montre quand le formulaire de rapport la nomme ; les définitions de rapport sur les bornes et les broches l'ont comme `plc_address`. Les potentiels d'alimentation ne nomment aucune adresse.
 
 **Constats d'un bornier** : la fenêtre des borniers liste ce que le contrôle du projet a trouvé sur les bornes du bornier, dont les ponts et les étages qui ne conviennent pas ; un clic mène à la borne. Tant que les constats sont d'un état antérieur, la fenêtre le dit, et *Contrôler ce bornier* met à jour ceux de ce bornier. En ligne de commande et via MCP : `check` avec `device` et le repère du bornier.
@@ -151,7 +159,7 @@ des liaisons distinctes (numéros de fils, câbles). Un connecteur peut être co
 nomme le contre-connecteur) : leurs broches de même désignation sont accouplées de la même façon, et la vérification
 signale un contre-connecteur qui n'est pas un connecteur, qui n'existe plus ou qui n'est pas couplé en retour. Les broches sont numérotées par
 connecteur lors du placement ; la fenêtre des connecteurs et le rapport *plan des
-connecteurs* listent les broches dans l'ordre du connecteur (`move_plug_pin`, `sort_plug_pins` ; une nouvelle broche prend sa place selon sa désignation) avec le côté douilles, le
+connecteurs* listent les broches dans l'ordre du connecteur (`move_plug_pin`, `move_plug_pins`, `number_plug_pins`, `sort_plug_pins` ; une nouvelle broche prend sa place selon sa désignation) avec le côté douilles, le
 côté broches et le potentiel ; les articles avec des fonctions `Plug pin` donnent le
 nombre de broches (les broches inutilisées sont listées comme réserve). La vérification
 signale les broches placées deux fois et plus de broches que les articles du connecteur
@@ -214,6 +222,8 @@ réserves et les broches inutilisées se glissent dans la page. Le bouton à cô
 borniers de la fenêtre des borniers) crée un bornier sans bornes ; **Ajouter une borne
 de réserve** dans le menu d'un bornier en ajoute une à sa fin, prête à être glissée
 dans la page.
+
+**Bornes selon un modèle** (**Générer des bornes…** dans le menu d'un bornier du navigateur et dans la fenêtre des borniers ; `generate_terminals`) : les désignations de la première borne, séparées par des virgules et avec l'étage du bas en premier, et le nombre de bornes. Le premier nombre de chaque désignation est incrémenté : 1, 1+, 1-, 1PE pour cinq bornes donne 20 désignations sur cinq bornes à quatre étages. Une plage à la fin dit la même chose en une ligne (`1,1+,1-,1PE,2-5PE`, ou `1-10` pour dix bornes). Avec *Chaque désignation est une borne à part* elles se trouvent côte à côte. Une désignation avec PE est une borne de terre. Le dialogue liste ce qui est créé, et une désignation que le bornier a déjà est refusée. Les bornes sont aussitôt sur leur bornier, sur le rail, dans la nomenclature et comme bornes de réserve dans le plan de bornes, mais encore sur aucune page. Le navigateur liste chacune comme *non placée* : glissée dans une page ou placée avec `place_unplaced_function`, elle reste la même borne sur son bloc, et **Supprimer la borne** dans son menu l'enlève. Les ponts et les étages se règlent une fois la borne placée.
 
 ## Navigateur API
 

@@ -23,6 +23,7 @@ pub use inputs::library_key;
 pub mod ema;
 mod front_view;
 pub mod inputs;
+pub mod variants;
 
 /// The kind of library item of symbols.
 const SYMBOL: &str = "symbol";
@@ -210,8 +211,8 @@ fn hash_stroke(color: Option<[u8; 3]>, width: f32, h: &mut impl Hasher) {
 }
 
 /// What a shape has beyond its first properties, hashed only where it is set, as in [`hash_stroke`].
-fn hash_paint(width: f32, dashed: bool, paint: symbols::Paint, h: &mut impl Hasher) {
-    if width != 0.0 || dashed || !paint.is_plain() {
+fn hash_paint(width: f32, dashed: symbols::Dash, paint: symbols::Paint, h: &mut impl Hasher) {
+    if width != 0.0 || !dashed.is_solid() || !paint.is_plain() {
         ("paint", width.to_bits(), dashed, paint.fill_color, paint.no_stroke).hash(h);
     }
 }
@@ -254,7 +255,7 @@ fn hash_prim(prim: &Prim, h: &mut impl Hasher) {
         Prim::Path {pts,closed,fill,color,width,dashed,paint} => {
             for point in pts {hash_point(*point,h);}
             (closed,fill,color,width.to_bits(),dashed).hash(h);
-            hash_paint(0.0, false, *paint, h);
+            hash_paint(0.0, symbols::Dash::Solid, *paint, h);
         }
         Prim::Text { pos, text, size, anchor, angle, color, width_factor } => {
             color.hash(h);
@@ -942,7 +943,7 @@ pub fn problems(u: &UserSymbol) -> Vec<String> {
         if a.pos.x % GRID != 0.0 || a.pos.y % GRID != 0.0 {
             v.push(tr_fmt!("Connection point {} is not on the {} mm grid.", i + 1, GRID));
         }
-        if u.pins[..i].iter().any(|b| b.pos.same(a.pos)) {
+        if u.pins[..i].iter().any(|b| b.pos.same(a.pos) && !variants::apart(a, b)) {
             v.push(tr_fmt!("Connection point {} lies on another one.", i + 1));
         }
     }

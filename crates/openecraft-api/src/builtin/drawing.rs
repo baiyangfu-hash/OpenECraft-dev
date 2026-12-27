@@ -16,7 +16,7 @@ use openecraft_core::panel::{self, PanelItem};
 use openecraft_core::parts;
 use openecraft_core::settings;
 use openecraft_core::symbols::{self, Anchor, Func, SymbolRef};
-use openecraft_core::symlib::Symbols;
+use openecraft_core::symlib::{inputs, variants, Symbols};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
 use openecraft_core::{cabledef, conndef, graphics, macro_boxes, placement_ops, references, render, representation, routing, symbol_inputs};
@@ -46,6 +46,7 @@ const SHAPE_ANGLE: Param = optional("angle", Kind::Num, tr_const!("Rectangles an
 const SHAPE_SPLINE: Param = optional("spline", Kind::Bool, tr_const!("Polylines and polygons: the smooth curve through the points (a spline) instead of straight lines"));
 const SHAPE_LINE_TYPE: Param = optional("line_type", Kind::Str, tr_const!("Line type: solid or dashed; a shape draws dash-dot on a layer of that line type"));
 const SHAPE_WIDTH: Param = optional("width", Kind::Num, tr_const!("Line width in mm, 0 … 5 (0: the normal line)"));
+const NEW_WIRE_COLOR: Param = optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU (empty = from the potential definition)"));
 const SHAPE_COLOR: Param = optional("color", Kind::Str, tr_const!("Colour #RRGGBB (empty: the normal line colour)"));
 const SHAPE_FILL: Param = optional("fill", Kind::Bool, tr_const!("Closed shapes: filled"));
 const SHAPE_LAYER: Param = optional("layer", Kind::Str, tr_const!("Layer name, as listed (empty: the default layer); without it a new shape lands on the layer for new shapes and a changed one keeps its layer"));
@@ -141,7 +142,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
             optional("x", Kind::Num, tr_const!("X position in mm (window macros)")),
             optional("y", Kind::Num, tr_const!("Y position in mm, downwards (window macros)")),
-            optional_values("tags", tr_const!("Devices the project has already: new (default; the macro brings devices with tags of their own) or keep (its functions join the device of the same tag); on pages of the schematic"), &ops::PasteTags::KEYS),
+            optional_values("tags", tr_const!("Devices the project has already: new (default; the macro brings devices with tags of their own), keep (its functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open); on pages of the schematic"), &ops::PasteTags::KEYS),
         ],
         run: |c, a| c.edit(|p| insert_macro(p, a)),
     },
@@ -349,6 +350,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| copy_symbol_to_project(p, a)),
     },
     CtxSpec {
+        name: "delete_symbol_definition",
+        help: tr_const!("Deletes a symbol from the symbols of the project; refused while it is placed"),
+        params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols"))],
+        run: |c, a| c.edit(|p| delete_symbol_definition(p, a)),
+    },
+    CtxSpec {
+        name: "rename_symbol_definition",
+        help: tr_const!("Changes the name of a symbol of the project; its key and its placements stay"),
+        params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")), param("name", Kind::Str, tr_const!("New name of the symbol"))],
+        run: |c, a| c.edit(|p| rename_symbol_definition(p, a)),
+    },
+    CtxSpec {
         name: "copy_symbol_for_all",
         help: tr_const!("Copies a symbol into the symbols of the project and draws all its placements with the copy, so that a change of the copy shows on them; placements on released pages stay as they are"),
         params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")), optional("name", Kind::Str, tr_const!("Name of the copy"))],
@@ -378,8 +391,26 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| define_symbol_inputs(p, a)),
     },
     CtxSpec {
+        name: "make_symbol_variant",
+        help: tr_const!("Makes a drawn variant (A to H) of a user symbol as a turned or mirrored copy of another one, with the same connection points; the drawing of a symbol without variants becomes variant A. A symbol is placed with it by its key, e.g. user:lamp?variant=B, and changed to it with set_symbol_inputs"),
+        params: &[
+            param("symbol", Kind::Str, tr_const!("Symbol key")),
+            optional("variant", Kind::Str, tr_const!("Letter of the new variant (default: the next free one)")),
+            optional("from", Kind::Str, tr_const!("Letter of the variant to copy (default: the default variant)")),
+            ROTATION,
+            MIRROR,
+        ],
+        run: |c, a| c.edit(|p| make_symbol_variant(p, a)),
+    },
+    CtxSpec {
+        name: "remove_symbol_variant",
+        help: tr_const!("Removes a drawn variant of a user symbol; the symbols placed with it are drawn with the default variant, their wires follow. The default variant stays"),
+        params: &[param("symbol", Kind::Str, tr_const!("Symbol key")), param("variant", Kind::Str, tr_const!("Letter of the variant"))],
+        run: |c, a| c.edit(|p| remove_symbol_variant(p, a)),
+    },
+    CtxSpec {
         name: "place_part",
-        help: tr_const!("Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)"),
+        help: tr_const!("Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to with its required accessories; lists the accessories still to choose (project parts and the example catalog)"),
         params: &[
             PAGE,
             param("part", Kind::Str, tr_const!("Part number, e.g. GEN.LMP-GN-24")),
@@ -478,7 +509,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "add_wire",
         help: tr_const!("Draws a wire through two or more points"),
-        params: &[PAGE, param("points", Kind::Points, tr_const!("Points in mm: [[x, y], …]")),JUNCTION_POLICY],
+        params: &[PAGE, param("points", Kind::Points, tr_const!("Points in mm: [[x, y], …]")), NEW_WIRE_COLOR, JUNCTION_POLICY],
         run: |c, a| c.edit(|p| add_wire(p, a)),
     },
     CtxSpec {
@@ -489,6 +520,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("from", Kind::Str, tr_const!("Start: device tag and connection point, e.g. -K1:A1")),
             param("to", Kind::Str, tr_const!("End: device tag and connection point, e.g. -S1:14")),
             optional("via", Kind::Points, tr_const!("Points in between: [[x, y], …]")),
+            NEW_WIRE_COLOR,
             JUNCTION_POLICY,
         ],
         run: |c, a| c.edit(|p| connect(p, a)),
@@ -1016,6 +1048,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
+            LINE_LAYER,
         ],
         run: |c, a| c.edit(|p| add_connection_definition(p, a)),
     },
@@ -1035,6 +1068,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
+            LINE_LAYER,
         ],
         run: |c, a| c.edit(|p| place_definition_point(p, a)),
     },
@@ -1050,6 +1084,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
+            LINE_LAYER,
             optional("description", Kind::Str, tr_const!("Description")),
         ],
         run: |c, a| on_its_page!(c, a, place_definition_points),
@@ -1066,6 +1101,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
+            LINE_LAYER,
             optional("description", Kind::Str, tr_const!("Description")),
         ],
         run: |c, a| c.edit(|p| update_connections(p, a)),
@@ -1083,6 +1119,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
+            LINE_LAYER,
             optional("description", Kind::Str, tr_const!("Description")),
         ],
         run: |c, a| c.edit(|p| add_unplaced_connection(p, a)),
@@ -1112,6 +1149,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             WIRE_TYPE,
             WIRE_PART,
             WIRE_LENGTH,
+            LINE_LAYER,
             optional("description", Kind::Str, tr_const!("Description")),
         ],
         run: |c, a| c.edit(|p| update_definition_points(p, a)),
@@ -1705,9 +1743,12 @@ fn create_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String
 
 fn delete_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let id = a.int("id").unwrap_or_default() as u64;
-    let gone = prj.take_unplaced(id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No unplaced function with id {}", id)))?;
-    prj.property_rows.remove_where(|o| o == id);
-    Ok(json!({ "deleted": id, "tag": gone.tag }))
+    let Some(tag) = prj.unplaced_functions().find(|s| s.id == id).map(|s| s.tag.clone()) else {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No unplaced function with id {}", id)));
+    };
+    // A strip placed whole in the panel layout takes the length without the terminal.
+    panel::refitting(prj, &tag, |prj| placement_ops::delete_unplaced(prj, id))?;
+    Ok(json!({ "deleted": id, "tag": tag }))
 }
 
 fn link_placement(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1772,11 +1813,41 @@ fn copy_symbol_to_project(prj: &mut Project, a: &Args) -> Result<Value, String> 
     Ok(json!({ "symbol": key, "ids": ids }))
 }
 
+/// The place of the symbol `key` among the symbols of the project.
+fn own_symbol(prj: &Project, key: &str) -> Result<usize, String> {
+    prj.symbols.iter().position(|u| u.key == key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("{} is no symbol of the project", key)))
+}
+
+fn delete_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let i = own_symbol(prj, a.req("symbol"))?;
+    if openecraft_core::symlib::usage(prj, &prj.symbols[i].key) > 0 {
+        return Err(tr("The symbol is placed in the project").to_string());
+    }
+    let gone = prj.symbols.remove(i);
+    Ok(json!({ "deleted": gone.key, "name": gone.name }))
+}
+
+fn rename_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let i = own_symbol(prj, a.req("symbol"))?;
+    let name = a.req("name").trim();
+    if name.is_empty() {
+        return Err(tr("A symbol needs a name").to_string());
+    }
+    prj.symbols[i].name = name.into();
+    Ok(json!({ "symbol": prj.symbols[i].key, "name": name }))
+}
+
 fn copy_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let key = a.req("symbol");
     symbol_def(prj, key)?;
-    let done = ops::copy_symbol_for_all(prj, key, a.str("name").unwrap_or_default(), &BTreeSet::new())?;
-    Ok(json!({ "symbol": done.key, "drawn": done.drawn, "left_on_released_pages": done.locked }))
+    let limits = openecraft_core::collab::held::read_only(prj);
+    let left = openecraft_core::collab::kept_symbols(prj, key, &[&limits]);
+    let done = ops::copy_symbol_for_all(prj, key, a.str("name").unwrap_or_default(), &limits.shut_pages(prj))?;
+    let mut told = json!({ "symbol": done.key, "drawn": done.drawn, "left_on_released_pages": done.locked, "kept_by_working_sections": done.held });
+    if let Some((_, why)) = left {
+        told["kept_because"] = why.into();
+    }
+    Ok(told)
 }
 
 fn replace_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1860,6 +1931,27 @@ fn define_symbol_inputs(prj: &mut Project, a: &Args) -> Result<Value, String> {
         })
         .collect();
     Ok(json!({ "symbol": key, "inputs": u.inputs, "pins": pins, "graphics": graphics }))
+}
+
+/// The variants of the user symbol `key`, for the answer of a command.
+fn variants_json(prj: &Project, key: &str) -> Value {
+    let u = prj.symbols.iter().find(|u| u.key == key);
+    json!({ "symbol": key, "variants": u.map(variants::letters), "default": u.and_then(variants::default_letter) })
+}
+
+fn make_symbol_variant(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("symbol");
+    let letter = symbol_inputs::make_symbol_variant(prj, key, a.str("variant"), a.str("from"), rotation(a)?.unwrap_or_default(), a.flag("mirror"))?;
+    let mut out = variants_json(prj, key);
+    out["key"] = inputs::with_values(key, &[(variants::INPUT.to_string(), letter.clone())].into()).into();
+    out["variant"] = letter.into();
+    Ok(out)
+}
+
+fn remove_symbol_variant(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("symbol");
+    symbol_inputs::remove_symbol_variant(prj, key, a.req("variant"))?;
+    Ok(variants_json(prj, key))
 }
 
 fn merge_symbol_definitions(prj:&mut Project,a:&Args)->Result<Value,String> {
@@ -2061,8 +2153,14 @@ fn set_macro_representation(prj: &Project, a: &Args) -> Result<Value, String> {
 fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let lib = MacroLibrary::from_json(a.req("macro"))?;
     let name = lib.pick(a.str("name"), "")?.name;
-    let done = macro_boxes::update_macro(prj, &lib, Some(&name));
-    Ok(json!({ "macro": name, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages }))
+    let limits = openecraft_core::collab::held::read_only(prj);
+    let (kept, left) = openecraft_core::collab::kept_boxes(prj, &lib, Some(&name), &[&limits]);
+    let done = macro_boxes::update_except(prj, &lib, Some(&name), &kept);
+    let mut told = json!({ "macro": name, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages, "kept_by_working_sections": done.held });
+    if let Some((_, why)) = left {
+        told["kept_because"] = why.into();
+    }
+    Ok(told)
 }
 
 /// The list in the `items` array of the parameter `name`; its defaults and values may be numbers and booleans.
@@ -2215,7 +2313,11 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let mut out = symbol_json(prj, &prj.symbol_table(), &sym);
     out["part"] = json!(number);
     prj.pages[i].symbols.push(sym);
+    let device = prj.pages[i].symbols.last().map(|s| s.tag.clone()).unwrap_or_default();
+    let had = super::devices::row_ids(prj, &device);
     parts::assign_placed_function_part(prj, &db, i, id, &number);
+    out["accessories"] = json!(super::devices::accessories_added(prj, &device, &had));
+    out["offered_accessories"] = json!(super::devices::offered(prj, &db, &device));
     let cut = routing::insert_into_wires(prj, i, &BTreeSet::from([id]));
     if cut > 0 {
         out["wires_cut"] = json!(cut);
@@ -2276,6 +2378,9 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     if !to.same(old) {
         routing::move_selection(prj, i, &BTreeSet::from([id]), to - old);
+        if tag.is_none() {
+            openecraft_core::adoption::after_move(prj, i, &BTreeSet::from([id]));
+        }
     }
     // Turned and mirrored with its wires.
     let s = prj.pages[i].symbols.iter().find(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
@@ -2285,6 +2390,10 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     // The function moves to the device of the tag with what is set on it (issue #1132).
     if let Some(tag) = tag {
         placement_ops::retag(prj, id, &tag)?;
+        // Also one that is the adopted one: typed, it stays.
+        if let Some(s) = prj.pages[i].symbols.iter_mut().find(|s| s.id == id) {
+            s.adopted = false;
+        }
     }
     let sym = prj.pages[i].symbols.iter_mut().find(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
     apply_symbol_params(sym, a)?;
@@ -2549,6 +2658,7 @@ fn add_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if ids.is_empty() {
         return Err(tr("The wire has no length").to_string());
     }
+    color_new_wires(prj, i, &ids, a)?;
     Ok(json!({ "ids": ids }))
 }
 
@@ -2563,7 +2673,17 @@ fn connect(prj: &mut Project, a: &Args) -> Result<Value, String> {
     pts.push(to);
     let path = orthogonal(&pts);
     let ids = push_path(prj, i, &path,wire_policy(a.str("junction_policy").unwrap_or("inherit"))?);
+    color_new_wires(prj, i, &ids, a)?;
     Ok(json!({ "ids": ids, "points": path.into_iter().map(xy).collect::<Vec<_>>() }))
+}
+
+/// Gives the wires `ids` just drawn on page `page` the colour of the parameters.
+fn color_new_wires(prj: &mut Project, page: usize, ids: &[u64], a: &Args) -> Result<(), String> {
+    let Some(color) = a.str("color").map(|v| wire_color(prj, v)).transpose()? else { return Ok(()) };
+    for w in prj.pages[page].wires.iter_mut().filter(|w| ids.contains(&w.id)) {
+        w.color = color.clone();
+    }
+    Ok(())
 }
 
 /// The number of the connection of the wire `id` on the page `page`: that of the points on the
@@ -3161,7 +3281,12 @@ fn move_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
         prj.pages[i] = before;
         return Err(tr("The items would leave the page").to_string());
     }
-    Ok(json!({ "moved": sel.len(), "dx": d.x, "dy": d.y }))
+    let adopted = openecraft_core::adoption::after_move(prj, i, &sel);
+    let mut out = json!({ "moved": sel.len(), "dx": d.x, "dy": d.y });
+    if !adopted.is_empty() {
+        out["adopted"] = prj.pages[i].symbols.iter().filter(|s| adopted.contains(&s.id)).map(|s| json!({ "id": s.id, "tag": s.tag })).collect();
+    }
+    Ok(out)
 }
 
 fn move_wire_end(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -3251,9 +3376,10 @@ fn list_interruption_points(prj: &Project, a: &Args) -> Result<Value, String> {
         if a.str("name").is_some_and(|n| n.trim() != name) {
             continue;
         }
+        let sources = openecraft_core::references::star_sources(prj, &all);
         let points: Vec<Value> = all.iter().map(|l| {
             let targets: Vec<u64> = idx.interruption_targets(prj, key, l.sym_id).iter().map(|t| t.sym_id).collect();
-            json!({ "id": l.sym_id, "page": openecraft_core::structure::page_full_name(&prj.pages[l.page]), "reference": l.reference(prj), "targets": targets })
+            json!({ "id": l.sym_id, "page": openecraft_core::structure::page_full_name(&prj.pages[l.page]), "reference": l.reference(prj), "star_source": sources.iter().any(|s| s.sym_id == l.sym_id), "targets": targets })
         }).collect();
         list.push(json!({ "name": name, "sorted": all.iter().filter_map(symbol).any(|s| !s.sort_key.is_empty()), "points": points }));
     }
@@ -3506,18 +3632,18 @@ fn point_change(prj: &Project, a: &Args) -> Result<conndef::Change, String> {
         cross_section: a.str("cross_section").map(cross_section).transpose()?,
         class: class_arg(prj, a)?,
         description: a.str("description").map(str::to_string),
-        ..wire_change(a)?
+        ..wire_change(prj, a)?
     })
 }
 
-/// The wire type, the part and the length `a` gives, checked.
-fn wire_change(a: &Args) -> Result<conndef::Change, String> {
+/// The wire type, the part, the length and the layer `a` gives, checked.
+fn wire_change(prj: &Project, a: &Args) -> Result<conndef::Change, String> {
     let length = num(a, "length").map(|l| l as f32);
     if length.is_some_and(|l| !(0.0..=conndef::MAX_LENGTH).contains(&l)) {
         return Err(crate::coded(crate::ErrorKind::OutOfRange, tr_fmt!("The length of a connection is from 0 to {} m", conndef::MAX_LENGTH)));
     }
     let text = |name: &str| a.str(name).map(|v| v.trim().to_string());
-    Ok(conndef::Change { wire_type: text("wire_type"), part: text("part"), length, ..Default::default() })
+    Ok(conndef::Change { wire_type: text("wire_type"), part: text("part"), length, layer: line_layer_arg(prj, a)?, ..Default::default() })
 }
 
 fn place_definition_points(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -3659,7 +3785,7 @@ fn plan_connection(prj: &mut Project, i: usize, a: &Args) -> Result<Value, Strin
     a.str("color").map(|v| wire_color(prj, v)).transpose()?;
     a.str("cross_section").map(cross_section).transpose()?;
     let class = class_arg(prj, a)?.unwrap_or_default();
-    let wire = wire_change(a)?;
+    let wire = wire_change(prj, a)?;
     let text = |name: &str| a.str(name).unwrap_or_default().to_string();
     let fixed = a.str("number").is_some_and(|n| !n.is_empty());
     let key = connection::ConnectionKey::new(from.into(), to.into());
@@ -3697,7 +3823,7 @@ fn define_point(prj: &mut Project, i: usize, line: u64, pos: P, a: &Args) -> Res
     a.str("color").map(|v| wire_color(prj, v)).transpose()?;
     a.str("cross_section").map(cross_section).transpose()?;
     let class = class_arg(prj, a)?;
-    let wire = wire_change(a)?;
+    let wire = wire_change(prj, a)?;
     let open = openecraft_core::netlist::Netlist::build(prj, false);
     let mut cd = conndef::adopt_on(prj, &open, i, line, pos);
     wire.put(&mut cd);

@@ -64,6 +64,13 @@ the wires; one that would take away a connection point with a wire is refused an
 wire. The installation symbol *Socket outlet, 1 to 4 outlets* draws single to quadruple with
 and without USB and IP44 this way. The check *Inputs of symbols* lists inputs without a value.
 
+A symbol of the project can have up to eight drawn **variants**, A to H, with the same connection
+points. In the symbol editor *New variant* copies the one shown as drawn, turned or mirrored; it is
+then changed on its own, and new graphics belong to the variant shown. While a symbol is placed the
+Tab key (changed in *Keyboard shortcuts…*) runs through its variants, and the variant of a placed symbol is a
+field of its properties: tag, designations and wires stay. Commands: `make_symbol_variant` and
+`remove_symbol_variant`.
+
 The project's list of standards decides how the shipped symbols are drawn (command
 `set_standards`, also for symbols alone with `--kind symbol`): with `ch` in front every
 terminal is drawn square, with `nfpa` the coils, contacts, push buttons, switches,
@@ -96,7 +103,7 @@ symbols of the project, draws the selected symbols with the copy and opens it in
 (`copy_symbol_to_project`); they keep the function definition of the built-in symbol, so that checks, reports and
 the simulation treat them as before. For all placements at once, the symbol editor lists the built-in symbols the
 pages use: **Copy into project and edit all N placements** draws every one of them with one copy, one undo step
-(`copy_symbol_for_all`); placements on released pages and on pages another user holds stay as they are.
+(`copy_symbol_for_all`); placements on released pages, on pages another user holds and on pages that a working section keeps stay as they are; the editor says before how many a section keeps.
 **From drawing or image…** imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG): a dialog
 asks for its size (scale, width or height; the proportions stay) and whether it becomes a new symbol, named after
 the file, or is appended to the open one. A picture becomes an image, 40 mm wide unless changed, a drawing its

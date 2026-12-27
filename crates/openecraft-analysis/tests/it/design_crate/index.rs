@@ -1,16 +1,6 @@
-#![allow(unused_imports)]
 use openecraft_core::index::*;
 // uses of the module
-use openecraft_core::geom::P;
-
-use openecraft_core::model::{natural_cmp, DeviceBoxRole, InterruptionMode, PageKind, Project, XrefPage, XrefStructure};
-
-use openecraft_core::structure;
-
-use openecraft_core::symbols::Func;
-
-use std::collections::{BTreeMap, HashMap};
-
+use openecraft_core::model::{InterruptionMode, PageKind, Project, XrefPage, XrefStructure};
 use openecraft_core::index::query::IndexDb;
 use openecraft_core::geom::p;
 use openecraft_core::model::{Page, SymbolInst};
@@ -251,6 +241,21 @@ fn cross_references_lead_to_the_functions_on_pages_of_an_analysed_type() {
 }
 
 #[test]
+fn a_contact_on_another_page_is_not_in_reserve_in_the_contact_image() {
+    use openecraft_core::model::PartRef;
+    use openecraft_core::parts::{FnKind, FunctionTemplate, Part};
+    let mut prj = typed_pages();
+    let functions = ["13 14", "23 24"].map(|pins| FunctionTemplate::new(FnKind::No, pins)).into();
+    prj.parts.push(Part { number: "T.K1".into(), functions, ..Default::default() });
+    prj.devices.entry("-K1".into()).or_default().parts.push(PartRef { number: "T.K1".into(), count: 1, ..Default::default() });
+    // One of the two contacts is drawn, on the third page.
+    prj.pages[1].symbols.retain(|s| s.tag != "-K1");
+    let coil = &prj.pages[0].symbols[0];
+    let image = openecraft_core::render::contact_image(&prj, &Index::build(&prj), 0, &prj.symbol(&coil.sym).unwrap(), coil).expect("two contacts");
+    assert_eq!(image.rows.iter().map(|r| r.reference.as_ref().map(|r| r.1)).collect::<Vec<_>>(), [Some(2), None], "the drawn contact and the one left");
+}
+
+#[test]
 fn the_place_of_a_device_goes_by_the_types_of_its_pages() {
     use openecraft_core::properties::device_place;
     let mut prj = typed_pages();
@@ -333,4 +338,36 @@ fn interruption_points_pair_in_the_order_set_by_hand() {
     set_order(&mut prj, &[v[3]]).unwrap();
     assert_eq!(partner(&prj, v[0]), [v[3]]);
     assert_eq!(partner(&prj, v[3]), [new, v[0], v[1], v[2]]);
+}
+
+/// F06.11: a source of a star makes its name a star in every mode, the other names keep the mode of the project.
+#[test]
+fn a_star_source_of_its_own_wins_over_the_mode_of_the_project() {
+    use openecraft_core::references::STAR_PROPERTY;
+    let mut prj = Project::default();
+    let mut add = |x: f32, label: &str| {
+        let id = prj.new_id();
+        prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id, sym: "intr".into(), pos: openecraft_core::geom::p(x, 40.0), label: label.into(), ..Default::default() });
+        id
+    };
+    let (a, b): (Vec<u64>, Vec<u64>) = ([20.0, 60.0, 100.0, 140.0].map(|x| add(x, "A")).into(), [20.0, 60.0, 100.0, 140.0].map(|x| add(x, "B")).into());
+    let targets = |prj: &Project, name: &str, id: u64| Index::build(prj).interruption_targets(prj, name, id).iter().map(|l| l.sym_id).collect::<Vec<_>>();
+    let star = |prj: &mut Project, id: u64, on: &str| openecraft_core::tables::set_property(prj, &openecraft_core::properties::Object::Function(id), STAR_PROPERTY, on).unwrap();
+    prj.xref.interruptions = InterruptionMode::Pairs;
+    star(&mut prj, a[2], "true");
+    for mode in [InterruptionMode::All, InterruptionMode::Star, InterruptionMode::Pairs, InterruptionMode::Chain] {
+        prj.xref.interruptions = mode;
+        assert_eq!(targets(&prj, "A", a[2]), [a[0], a[1], a[3]], "{mode:?}");
+        assert_eq!(targets(&prj, "A", a[0]), [a[2]], "{mode:?}");
+    }
+    prj.xref.interruptions = InterruptionMode::Pairs;
+    assert_eq!(targets(&prj, "B", b[2]), [b[3]], "the other name goes on in pairs");
+    let reloaded = Project::read_json(&prj.to_json()).unwrap();
+    assert_eq!(targets(&reloaded, "A", a[3]), [a[2]]);
+    star(&mut prj, a[0], "true");
+    assert_eq!(targets(&prj, "A", a[1]), [a[0], a[2]], "two sources");
+    assert_eq!(targets(&prj, "A", a[0]), [a[1], a[3]]);
+    star(&mut prj, a[0], "");
+    star(&mut prj, a[2], "false");
+    assert_eq!(targets(&prj, "A", a[2]), [a[3]], "pairs again");
 }

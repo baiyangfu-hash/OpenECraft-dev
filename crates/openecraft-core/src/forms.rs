@@ -10,6 +10,7 @@ use crate::model::report_blocks::{RowKind, RowMark};
 use crate::model::standards::scheme_key;
 use crate::model::{PageKind, Project, ReportId};
 use crate::params::Text;
+use crate::properties::{self, Object};
 use crate::render::{Draw, Ink, VAnchor};
 use crate::table::{header_matches, Table};
 use crate::symbols::Anchor;
@@ -156,6 +157,29 @@ fn scheme_refs(prj: &mut Project, kind: ReportId) -> impl Iterator<Item = &mut S
     prj.report_blocks.iter_mut().filter(move |b| b.kind == kind).map(|b| &mut b.scheme).chain(pages)
 }
 
+/// The report scheme a device or cable has of its own (`device.report_scheme`, `cable.report_scheme`); empty: none.
+pub fn own_scheme(prj: &Project, tag: &str) -> String {
+    match prj.cables.iter().any(|c| c.tag == tag) {
+        true => properties::get(prj, &Object::Cable(tag.into()), "cable.report_scheme"),
+        false => properties::get(prj, &Object::Device(tag.into()), "device.report_scheme"),
+    }
+}
+
+/// The devices and cables that name the scheme `old` take `new`, unless another report still has a scheme of that
+/// name: one name can stand for the schemes of several reports.
+fn follow_own_schemes(prj: &mut Project, old: &str, new: &str) {
+    if schemes(prj).iter().any(|s| s.name == old) {
+        return;
+    }
+    let device = |tag: &&str| properties::own_device_keys(prj, tag).iter().any(|k| k == "device.report_scheme") && own_scheme(prj, tag) == old;
+    let devices = prj.names.keys().map(|t| -> &str { t }).filter(device).map(|tag| (Object::Device(tag.to_string()), "device.report_scheme"));
+    let cables = prj.cables.iter().filter(|c| c.own(prj, "cable.report_scheme").is_some_and(|v| v == old)).map(|c| (Object::Cable(c.tag.clone()), "cable.report_scheme"));
+    let named: Vec<_> = devices.chain(cables).collect();
+    for (object, key) in named {
+        properties::put(prj, &object, key, new);
+    }
+}
+
 /// Renames a scheme of the project together with the report blocks and pages that use it and its pin to General.
 /// Refuses, saying why, empty names, names the report already has and a scheme a standard shadows
 /// ([`Project::refuse_shadowed`]).
@@ -173,6 +197,7 @@ pub fn rename_scheme(prj: &mut Project, kind: impl Into<ReportId>, old: &str, ne
     s.name = new.to_string();
     prj.move_pin("report_scheme", &scheme_key(kind, old), &scheme_key(kind, new));
     scheme_refs(prj, kind).filter(|r| *r == old).for_each(|r| *r = new.to_string());
+    follow_own_schemes(prj, old, new);
     Ok(())
 }
 
@@ -191,6 +216,7 @@ pub fn delete_scheme(prj: &mut Project, kind: impl Into<ReportId>, name: &str) -
     prj.drop_general_pin("report_scheme", &key);
     if prj.shadowed("report_scheme", &key).is_none() {
         scheme_refs(prj, kind).filter(|r| *r == name).for_each(String::clear);
+        follow_own_schemes(prj, name, "");
     }
     Ok(())
 }
@@ -401,6 +427,7 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
     let info = &prj.info;
     let page = &prj.pages[page_i];
     let rev = crate::revision::last_released(prj);
+    let page_revision = |of: fn(&crate::revision::PageRevision) -> &String| page.revision_data.last().map(of).cloned().unwrap_or_default();
     let v = match name {
         "project" => info.name.clone(),
         "project.description" => info.description.clone(),
@@ -409,9 +436,15 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
         "creator" => info.creator.clone(),
         "date" => info.date.clone(),
         "revision" => info.revision.clone(),
+        "revision.highest" => crate::revision::pages::highest(prj),
+        "page.revision" => page_revision(|r| &r.index),
+        "page.revision.description" => page_revision(|r| &r.description),
+        "page.revision.reason" => page_revision(|r| &r.reason),
+        "page.revision.date" => page_revision(|r| &r.date),
+        "page.revision.user" => page_revision(|r| &r.user),
         "software" => "OpenECraft".into(),
-        "page" => prj.page_full_name(page),
-        "page.name" => page.name.clone(),
+        "page" => prj.printed_page_name(page_i, &prj.page_full_name(page)),
+        "page.name" => prj.printed_page_name(page_i, &page.name),
         "page.description" => page.description.clone(),
         "page.structure" => crate::structure::page_structure(page),
         "page.function" => page.function.clone(),
@@ -443,8 +476,8 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
         "frame.column.last" => crate::frame::column_range(prj, page_i).1,
         "sheet" => (page_i + 1).to_string(),
         "sheets" => prj.pages.len().to_string(),
-        "page.previous" => page_i.checked_sub(1).map(|i| prj.page_full_name(&prj.pages[i])).unwrap_or_default(),
-        "page.next" => prj.pages.get(page_i + 1).map(crate::structure::page_full_name).unwrap_or_default(),
+        "page.previous" => page_i.checked_sub(1).map(|i| prj.printed_page_name(i, &prj.page_full_name(&prj.pages[i]))).unwrap_or_default(),
+        "page.next" => prj.pages.get(page_i + 1).map(|p| prj.printed_page_name(page_i + 1, &prj.page_full_name(p))).unwrap_or_default(),
         "rev.name" => rev.map(|r| r.name.clone()).unwrap_or_default(),
         "rev.date" => rev.map(|r| r.date.clone()).unwrap_or_default(),
         "rev.author" => rev.map(|r| r.author.clone()).unwrap_or_default(),
@@ -523,8 +556,21 @@ pub fn stamp_text(prj: &Project) -> Option<&str> {
 /// Draws the stamp across the drawing area of a page (below its content).
 pub fn draw_stamp(d: &mut dyn Draw, prj: &Project, page_i: usize) {
     let Some(text) = stamp_text(prj) else { return };
-    let text = fill(text, prj, page_i);
-    let s = &prj.forms.stamp;
+    draw_diagonal(d, prj, page_i, &fill(text, prj, page_i), &prj.forms.stamp);
+}
+
+/// The watermark of a page that is a draft ([`crate::revision::pages`]), across the diagonal the stamp of the
+/// project leaves free.
+pub fn draw_draft_mark(d: &mut dyn Draw, prj: &Project, page_i: usize) {
+    // Small and pale enough to read the drawing through it, on the smallest frame too.
+    let area = crate::frame::of_page(prj, page_i).area();
+    let stamp = Stamp { size: (area.width().min(area.height()) * 0.2).min(45.0), color: [244, 208, 208], ..Stamp::default() };
+    let angle = if stamp_text(prj).is_some() && prj.forms.stamp.angle > 0.0 { -stamp.angle } else { stamp.angle };
+    draw_diagonal(d, prj, page_i, tr("DRAFT"), &Stamp { angle, ..stamp });
+}
+
+/// `text` across the page, in the angle, the size and the colour of `s`.
+fn draw_diagonal(d: &mut dyn Draw, prj: &Project, page_i: usize, text: &str, s: &Stamp) {
     let area = crate::frame::of_page(prj, page_i).area();
     let longest = text.lines().map(|l| l.chars().count()).max().unwrap_or(1).max(1) as f32;
     let lines = text.lines().count().max(1) as f32;
@@ -584,6 +630,23 @@ fn fill_with(text: &str, prj: &Project, page_i: usize, extra: &dyn Fn(&str) -> O
         let c = rest.chars().next().unwrap_or(' ');
         out.push(c);
         i += c.len_utf8();
+    }
+    out
+}
+
+/// The names of the placeholders of a text that [`fill`] looks up, in their order.
+pub fn placeholder_names(text: &str) -> Vec<&str> {
+    let (mut out, mut rest) = (Vec::new(), text);
+    while let Some(at) = rest.find(['{', '}']) {
+        rest = &rest[at..];
+        rest = match (rest.starts_with("{{") || rest.starts_with("}}"), rest.starts_with('{').then(|| rest.find('}')).flatten()) {
+            (true, _) => &rest[2..],
+            (false, Some(end)) => {
+                out.push(rest[1..end].trim());
+                &rest[end + 1..]
+            }
+            (false, None) => &rest[1..],
+        };
     }
     out
 }

@@ -1092,7 +1092,7 @@ pub fn shared_grid(ui: &mut egui::Ui, prj: &Project, generation: u64, objects: &
 }
 
 /// The field of one shared property; the text once it is chosen or the field is left.
-fn shared_field(ui: &mut egui::Ui, r: &SharedRow, editing: &mut Option<(String, String)>) -> Option<String> {
+pub(super) fn shared_field(ui: &mut egui::Ui, r: &SharedRow, editing: &mut Option<(String, String)>) -> Option<String> {
     let d = &r.def;
     let own = r.value.clone().unwrap_or_default();
     if matches!(d.ty, DataType::Bool | DataType::Choice) {
@@ -1171,6 +1171,13 @@ fn list_rows<'k>(ui: &mut egui::Ui, values: Reader<'_>, obj: &Object, d: &PropDe
 
 /// Width of the value column of the property grid (egui shrinks grid columns otherwise).
 pub const VALUE_WIDTH: f32 = 200.0;
+
+/// The button that opens the value of a property of the type Link.
+fn link_button(ui: &mut egui::Ui, d: &PropDef, link: &str) {
+    if d.ty == DataType::Link && openecraft_ui::links::opens(ui.ctx(), link) && icons::button(ui, Icon::FolderOpen, tr("Open link")).clicked() {
+        openecraft_ui::links::open(ui.ctx(), link);
+    }
+}
 
 pub fn property_row(ui: &mut egui::Ui, values: Reader<'_>, obj: &Object, st: &mut GridState, k: &str, d: &PropDef, edits: &mut Vec<GridEdit>) {
     let prj = values.prj;
@@ -1300,6 +1307,7 @@ pub fn property_row(ui: &mut egui::Ui, values: Reader<'_>, obj: &Object, st: &mu
                 }
             }
         }
+        link_button(ui, d, if own.is_empty() { &inherited } else { &own });
         if !d.unit.is_empty() && !matches!(d.ty, DataType::Bool | DataType::Choice) && d.unit_group().is_none() {
             ui.weak(&d.unit);
         }

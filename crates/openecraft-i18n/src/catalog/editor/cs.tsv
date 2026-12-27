@@ -2,6 +2,7 @@
    |  Potential {}	   |  Potenciál {}
   (built-in)	  (vestavěné)
 (as the room)	(jako místnost)
+(automatic)	(automaticky)
 (choose a part)	(vyberte artikl)
 (choose)	(vyberte)
 (custom size)	(vlastní velikost)
@@ -178,6 +179,7 @@ Add user	Přidat uživatele
 Add view	Přidat pohled
 Added to both ends of the length for the cut length (insertion depth)	Přičte se k délce na obou koncích pro délku řezu (hloubka zasunutí)
 Added to each cable end in the enclosure	Přičte se ke každému konci kabelu ve skříni
+Added to the device with the part	Přidá se k přístroji s artiklem
 Added {} to Vault	{} přidáno do Vault
 Additional power loss	Dodatečný ztrátový výkon
 Address scheme	Schéma adresování
@@ -311,6 +313,7 @@ Assign to harness	Přiřadit ke svazku
 Assign wires: select them in the schematic › Assign to cable.	Přiřazení vodičů: vyberte je ve schématu › Přiřadit ke kabelu.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Asynchronní motory na síti zvyšují nejvyšší zkratový proud (IEC 60909-0)
 At a moment	V určitém okamžiku
+At least	Nejméně
 At least, mm (0: any)	Nejméně, mm (0: libovolně)
 At most, mm (0: any)	Nejvýše, mm (0: libovolně)
 At the bottom of the page	Dole na stránce
@@ -396,6 +399,7 @@ Bus system	Sběrnicový systém
 Bus systems	Sběrnicové systémy
 Bus topology	Topologie sběrnice
 Busbar systems in the duct and rail totals	Přípojnicové systémy v součtech kanálů a lišt
+Busbars	Přípojnice
 By placement: the end placed first	Podle umístění: konec umístěný jako první
 By tag order: the end whose device tag comes first	Podle pořadí označení: konec, jehož označení zařízení je první
 Byte order mark	Značka pořadí bajtů (BOM)
@@ -409,6 +413,7 @@ Cable accessories	Kabelové příslušenství
 Cable definition	Definice kabelu
 Cable definition on page {}	Definice kabelu na stránce {}
 Cable definition: draw a line across the wires that are cores of a cable	Definice kabelu: nakreslete čáru přes vodiče, které jsou žílami kabelu
+Cable ducts	Kabelové kanály
 Cable end reserve	Rezerva na konec kabelu
 Cable ends	Konce kabelu
 Cable from	Kabel od
@@ -735,7 +740,6 @@ Cutting allowance per end	Přídavek na řez na každý konec
 Cycle time	Doba cyklu
 DC leads	Vodiče DC
 DGP {}, {}	DGP {}, {}
-DRAFT	NÁVRH
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	NÁVRH, KE SCHVÁLENÍ a SCHVÁLENO v aktuálním jazyce; po uvolnění nic
 DWG import failed: {}	Import DWG selhal: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importován jako stránka {}: prvky výkresu {}, texty {}
@@ -817,6 +821,7 @@ Deselect	Zrušit výběr
 Designation side	Strana označení
 Designations separated by blanks; empty: those of the symbol	Označení oddělená mezerami; prázdné: označení symbolu
 Destination: each end shows the connection point at the other end	Cíl: každý konec ukazuje přípojný bod na druhém konci
+Device box with corners	Box zařízení s rohy
 Device description (GSDML, ESI)	Popis zařízení (GSDML, ESI)
 Device descriptions	Popisy zařízení
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Popisy zařízení PROFINET (GSDML) a EtherCAT (ESI)
@@ -866,6 +871,7 @@ Disconnection of distribution circuits	Odpojení distribučních obvodů
 Disconnection of final circuits	Odpojení koncových obvodů
 Distance	Vzdálenost
 Distance from devices, rails and busbars	Vzdálenost od přístrojů, lišt a přípojnic
+Distance from the edge	Vzdálenost od okraje
 Distance from the last page before the block; 1: the next number	Odstup od poslední stránky před blokem; 1: další číslo
 Distance of signals and fluids from power	Vzdálenost signálů a tekutin od silových obvodů
 Distance of the opening from the left end of the wall, seen from inside the room	Vzdálenost otvoru od levého konce stěny při pohledu z místnosti
@@ -953,6 +959,7 @@ Drawn as a connection dot; the routing stays	Kreslen jako spojovací bod; veden�
 Drawn form	Kreslený formulář
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Vykreslí vybraná umístění symbolu v celém projektu jiným symbolem v jednom kroku zpět, aniž by se musela vybírat na stránkách
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Nakreslí funkci vybraného symbolu ještě jednou, např. na jednopólové nebo přehledové stránce: nový symbol zobrazuje její data
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Kreslí stránky a 3D pohledy pomocí OpenGL 3 / WebGL 2, u velkých stránek a místností mnohem rychleji; vypnuto: kreslí procesor
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Nakreslí vybrané symboly, texty, obrázky a tvary nad ostatní stejného druhu
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Nakreslí vybrané symboly, texty, obrázky a tvary pod ostatní stejného druhu
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Místo tabulky nakreslí svorkovnici se svorkami a propojkami, kabely s jejich žílami nebo měděné přípojnice pro dílnu; sloupce formuláře se nepoužijí
@@ -1140,6 +1147,7 @@ Fit page	Přizpůsobit stránku
 Fits {}	Hodí se k {}
 Fitted	Nasazen
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	Vepsáno do obdélníku se zachováním poměru stran (PNG, JPEG)
+Fixed	Pevná
 Float	Uvolnit
 Floor	Dno
 Floor above ground	Podlaha nad terénem
@@ -1250,6 +1258,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafická čára
 Graphic rectangle	Grafický obdélník
 Graphical form	Grafický formulář
+Graphics card	Grafická karta
 Greatest distance of the conductor holders on the roof and on the walls	Největší vzdálenost podpěr vedení na střeše a na stěnách
 Greatest distance of the posts along a table	Největší vzdálenost sloupků podél stolu
 Greatest distance of the roof hooks along a rail	Největší vzdálenost střešních háků podél lišty
@@ -1507,6 +1516,7 @@ KiCad netlist	Seznam sítí KiCad
 LM Studio (on this computer)	LM Studio (na tomto počítači)
 Label (grey)	Popisek (šedý)
 Label field	Pole popisku
+Label scheme	Schéma popisků
 Labeling file	Soubor popisků
 Labeling scheme	Schéma popisování
 Labels side by side	Štítky vedle sebe
@@ -1713,6 +1723,7 @@ Mounting layout – drag devices, rails and ducts to move them in the enclosure;
 Mounting planes	Montážní roviny
 Mounting plate: {} holes, {} cutouts	Montážní deska: {} otvorů, {} výřezů
 Mounting point	Montážní bod
+Mounting rails	Montážní lišty
 Mounting system	Montážní systém
 Mouse	Myš
 Move	Posunout
@@ -1770,6 +1781,7 @@ Names as its author	Jako autora uvádí
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Názvy: letter (identifikační písmena), n (čítač), page, column a row (kde je zařízení umístěno), spojené znakem &; pad_digits(page, 2) zapíše stranu 9 jako 09. Bez n dostane druhé zařízení na stejném místě .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Názvy: letter (identifikační písmena), n (čítač), page, column a row (kde je hlavní funkce), spojené znakem &
 Navigators	Navigátory
+Nested in {}	Vnořeno do {}
 Neutral exchange file…	Neutrální výměnný soubor…
 New	Nový
 New barrier	Nový kryt
@@ -1808,6 +1820,7 @@ New project ID	Nové ID projektu
 New project from template	Nový projekt ze šablony
 New project from {}	Nový projekt z {}
 New project in new window	Nový projekt v novém okně
+New project scheme	Nové schéma projektu
 New project scheme from the selected one	Nové projektové schéma z vybraného
 New project, not saved yet	Nový projekt, zatím neuložený
 New report definition	Nová definice výkazu
@@ -1879,6 +1892,7 @@ No harnesses defined.	Nejsou definovány žádné kabelové svazky.
 No importer reads {}	Žádný importér nečte {}
 No inverter	Žádný střídač
 No jump: plain crossing, connections have dots	Bez přeskoku: prosté křížení, spojení mají tečky
+No labels	Bez popisků
 No local recovery copy of these changes has been written yet	Místní obnovovací kopie těchto změn ještě nebyla zapsána
 No longer reported	Již se nehlásí
 No luminaire for the ceiling with a light distribution or a luminous flux is known	Není znám žádné stropní svítidlo s rozložením svítivosti nebo světelným tokem
@@ -2017,7 +2031,6 @@ Open demo project	Otevřít ukázkový projekt
 Open door	Otevřít dveře
 Open in a new page tab	Otevřít v nové kartě stránky
 Open in new window	Otevřít v novém okně
-Open link	Otevřít odkaz
 Open local recovery copy	Otevřít místní obnovovací kopii
 Open or create a project first	Nejprve otevřete nebo vytvořte projekt
 Open project	Otevřít projekt
@@ -2534,6 +2547,7 @@ Representation {} added to macro {}	Reprezentace {} přidána do makra {}
 Representation {} of macro {} replaced	Reprezentace {} makra {} nahrazena
 Requester	Žadatel
 Required in the surroundings	Požadováno v okolí
+Required: it comes with the part	Povinné: přidá se s artiklem
 Reservation	Rezervace
 Reservations	Rezervace
 Reserve per cable end	Rezerva na konec kabelu
@@ -3079,11 +3093,13 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Otestovat připojení
 Test joints	Zkušební svorky
 Text contrast	Kontrast textu
+Text height	Výška textu
 Text height of the rows	Výška textu řádků
 Text of a line	Text řádku
 Text of the heading or of the sums	Text nadpisu nebo součtů
 Text offset	Posun textu
 Text size	Velikost textu
+Texts in the page scale	Texty v měřítku stránky
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal nabízí pouze vyhledávání a čtení artiklů: chcete-li jeho artikly přidat, otevřete okno datového portálu.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Centrum vkládání najde symboly, makra, přístroje a neumístěné funkce; oblíbené a naposledy použité jsou první.
 The PLC runs: {} cycles of {} ms	PLC běží: počet cyklů {}, doba cyklu {} ms
@@ -3332,7 +3348,6 @@ The sun does not rise or set on this day	Slunce tento den nevychází ani nezapa
 The sun is below the horizon	Slunce je pod obzorem
 The sun is seen from a seat	Slunce je vidět z místa k sezení
 The symbol is no longer in the library	Symbol už není v knihovně
-The symbol is placed in the project	Symbol je v projektu použit
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Systém nesděluje, kde jsou okna: zkopírujte stránku přes její místní nabídku › Kopírovat do projektu.
 The tables the plugins show of the open project, up to date after every change	Tabulky, které pluginy zobrazují z otevřeného projektu, aktuální po každé změně
 The target languages changed meanwhile	Cílové jazyky se mezitím změnily
@@ -3561,6 +3576,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Zda sloupce začínají znovu na každé stránce, nebo pokračují přes stránky projektu nebo stejné struktury
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Když nástroj čeká na bod: zadejte jej v mm jako x y od základního bodu, @dx dy nebo @délka<úhel od posledního bodu, nebo !x y na stránce; působí jako kliknutí
 Who created the project on the project server and when; not the drawing author below	Kdo a kdy vytvořil projekt na projektovém serveru; nejde o autora výkresu níže
+Whole accessory list: {}	Celý seznam příslušenství: {}
 Whole building	Celá budova
 Whole line-up	Celá řada
 Whole words	Celá slova

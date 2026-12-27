@@ -19,6 +19,21 @@ version web ouvre l'assistant directement avec `…/#wiring` (bureau : `--wiring
 qui fait d'une tablette dans l'atelier un poste de câblage bon marché ; liste de
 contrôle avec état en CSV.
 
+Un fil peut aussi être raccordé **une extrémité après l'autre** : les boutons portant les
+deux points de connexion marquent une extrémité, la seconde rend le fil câblé ; d'ici là il
+compte pour moitié dans l'avancement. *Verrouiller* retient un fil pour l'instant, avec la raison
+dans la note ; un fil verrouillé est sauté et seul *Réinitialiser* le rouvre. Le filtre *Modifié*
+montre les fils modifiés depuis leur câblage et ceux qui ne sont plus dans le projet. La
+commande est `mark_wire` avec l'état `from`, `to` ou `locked`.
+
+**Contrôle :** l'onglet *Contrôle* parcourt les fils câblés : *Correct* ou *Incorrect* (avec ce
+qui est à corriger dans la note), filtrés par *À vérifier*, *Vérifiés* et *Correction
+nécessaire*. Qui a vérifié un fil et quand reste noté avec lui. Un fil incorrect est à refaire
+dans *Câblage* et devient un message de la vérification du projet ; câblé de nouveau, ou modifié
+dans le schéma, il est de nouveau à vérifier. Les programmes et agents IA peuvent aussi
+vérifier, toujours sous leur propre nom (`check_wire`), sauf si *Réglages de vérification ›
+Programmes et agents IA* le réserve à une personne.
+
 ## Assistant de montage
 
 **Assistant de montage** (dans l'esprit d'EPLAN Smart Mounting) : le commutateur

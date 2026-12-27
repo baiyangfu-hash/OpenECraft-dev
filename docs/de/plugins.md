@@ -229,7 +229,7 @@ Eine Ebene gruppiert nach der Struktur (`LevelKey::Structure`, als JSON
 eines Objekts als Format, `sorts` geben die Reihenfolge, und jede der `inputs` ist ein Text,
 der die Objekte behält, bei denen eines ihrer Formate (`of`) ihn enthält. Das eingebaute
 Plugin `project_views` bringt `devices_by_structure` und `devices_by_type` mit, für die Seiten
-`pages` und `pages_by_structure` (Ebenen `section`, `page_tree` und `panel_layout`) sowie `connections` und `cables`.
+`pages` und `pages_by_structure` (Ebenen `section`, `page_tree` und `panel_layout`) sowie `connections` und `cables` (die Kabel auch nach `structure`: `cables_by_structure`).
 Die Wurzel `wire_unit` listet die Nummerierungseinheiten der Verbindungen, aus der Analyse; eine
 Einheit ist das Objekt `wire:<id>` ihrer ersten Leitung, und ihre Formate lesen `wire.number`,
 `wire.points`, `wire.name`, `wire.source`, `wire.target` (die Betriebsmittel ihrer ersten Verbindung), `wire.potential`, `wire.color`, `wire.cross_section`, `wire.class`, `wire.cable` und `wire.page`. Die Ansichten `messages` (Wurzel `issue`: die Meldungen der Prüfung nach der
@@ -619,6 +619,8 @@ Eine Revision hält das ganze Projekt ihrer Freigabe in `revisions[].project` (o
 
 Die Nummernschemata des Revisionsindex sind `revision_marking.index_schemes` (Roadmap F19.4), Bibliothekselemente der Art `revision_index_scheme`: Jedes hat einen `name` und `elements`, ein Trennzeichen (`{"kind": "separator", "text": "Rev. "}`) oder den einen Zähler (`{"kind": "counter", "characters": "AKS", "width": 2, "filler": "0"}`, numerisch ohne `characters`). `revision_marking.index_scheme` ist die Bibliotheks-ID des Schemas, das das Projekt verwendet; leer zählt der Index wie bisher (A, B, ... Z, AA). `API_VERSION` bleibt 2.
 
+Die Revisionsdaten einer Seite sind `pages[].revision_data` (Roadmap F19.3), ein Eintrag je Revision, für die die Seite abgeschlossen wurde: `index`, `description`, `reason`, `date`, `user` und `content`, der Fingerabdruck der Seite beim Abschließen; mit anderem Inhalt ist die Seite wieder ein Entwurf. `revision_marking.drafts` (bool) zeigt ein Wasserzeichen auf den Seiten, die seit der letzten freigegebenen Revision geändert und nicht abgeschlossen wurden. Ein Plugin, das eine Seite abschließt oder das Wasserzeichen ausschaltet, wird abgelehnt: Beides bleibt einer Person überlassen. Beide fehlen, wenn sie leer sind; `API_VERSION` bleibt gleich. `revision_marking.deleted` listet die von Revision zu Revision gelöschten Seiten auf (`page`, die frühere ID der Seite, `name`, `description`, `index`, `reason`, `date`, `user`); auch das bleibt einer Person überlassen.
+
 Eigenschaftswerte sind SI (#1211): Die eingebauten Zahlen mit Einheit (`device.rated_power` in kW, Längen in mm, Zeiten in ms, Temperaturen in °C …) sind Größen, gehalten in `property_rows` in der SI-Einheit ihrer Gruppe und nicht mehr in den `values` ihres Objekts. `get_properties` gibt `value` in SI (`"5500"` für 5,5 kW) und `unit`, diese SI-Einheit (`"W"`; `null` für eine Eigenschaft, die keine Größe ist); `display` bleibt in der Einheit der Eigenschaft (`"5.5 kW"`). `set_properties`, `set_project_defaults` und die `values` einer Region nehmen eine Zahl in SI oder eine Zahl mit Einheit (`"5.5 kW"`). Auch jeder andere gespeicherte eingebaute Wert ist eine Zeile von `property_rows` (#1211, Schritt a2) und kein Eintrag von `values` mehr: Zahlen und Ja/Nein-Werte typisiert, andere Werte und ein Text, der sich nicht als sein Typ lesen lässt (`"007"`), als Text. Nur die Werte, die das Modell ohne das Projekt liest, bleiben in `values` (`page.explicit_wire_junctions`, `page.use_drawn_wire_targets`, `page.cable_per_connection`, `function.cable`, `function.connection_scope`, `function.unused_pins`, `function.plc_*`). `API_VERSION` bleibt 2.
 
 Jede Seite von `project` hat eine Art `kind`: `"Schematic"`, `"Cover"`, `"Overview"`,
@@ -765,6 +767,9 @@ Anschlüsse von Benutzersymbolen können `internal: true` für Anschlussknoten v
 setzen. Sie nehmen weiterhin an lokalen Brücken teil, erscheinen aber nicht als
 physische Endpunkte des Betriebsmittels. Ein Leiter, der durch einen internen Anschluss
 läuft, verbindet sich mit ihm; andere Anschlüsse brauchen dort ein Leiterende.
+`find_shorts` nennt die Leitungen, Symbole und Brücken, die Potenziale verbinden, deren
+Kurzschluss die Prüfung meldet; `together` sagt, dass alle davon entfallen müssen, um die
+Potenziale zu trennen.
 `list_nets` gibt die native Zugehörigkeit nach Symbol-ID und nullbasiertem
 Anschlussindex aus; sein Array `pins` enthält physische Endpunkte von Betriebsmitteln.
 Das zusätzliche Array `connection_points` enthält Verbindungsknoten und interne
@@ -811,6 +816,10 @@ eines platzierten Symbols, `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `
 und Bedingungen eines Benutzersymbols; beide lehnen es ab, einen Anschluss mit einer Leitung
 wegzunehmen. Die Prüfung `symbol_inputs` meldet fehlende und falsche Werte und Bedingungen, die nicht
 funktionieren.
+Gezeichnete Varianten sind die Texteingabe `variant` mit den Buchstaben `A` bis `H`; ihre Elemente
+haben die Bedingung `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
+`mirror`) kopiert eine, `remove_symbol_variant` (`symbol`, `variant`) entfernt eine;
+`user:lamp?variant=B` platziert sie.
 Die Seiteneigenschaft `page.explicit_wire_junctions` macht Kreuzungen von Endpunkt zu
 Leiterinnerem nichtleitend, sofern kein Verbindungsknoten sie verbindet, und Anschlüsse
 von Betriebsmitteln verbinden nur mit gezeichneten Leiterendpunkten. Interne
@@ -819,6 +828,9 @@ Verbindungspunkte und Prüfungen offener Enden verwenden dieselben Regeln.
 `device_box_roles` fügt Geräteboxen `SymbolInst.box_role` hinzu: `extension` fügt dem
 Betriebsmittel des Kennzeichens der Box Anschlusspunkte hinzu, `view` zeigt Anschlusspunkte, die es schon hat, und verbindet sie über
 Seiten hinweg nach Betriebsmittel und Bezeichnung; der Standard `device` wird in der Datei ausgelassen.
+`device_box_outline` fügt Geräteboxen `SymbolInst.outline` (Ecken `{"x", "y"}` relativ zu `pos`, vor der
+Drehung; leer bei einem Rechteck, sonst ist `size` die Ausdehnung) und `SymbolInst.scale_texts` (ihre Texte im
+Maßstab der Seite, nur auf Schaltplanseiten) hinzu; beide werden bei ihrem Standard in der Datei ausgelassen.
 Eine Instanz eines Unterbrechungspunkts kann `function.connection_scope` in ihren
 `values` speichern. Punkte verbinden und querverweisen nur andere mit demselben
 Geltungsbereich und derselben Beschriftung; ein leerer Geltungsbereich behält das
@@ -960,7 +972,7 @@ entfernt eine: Ihre Verbindungen und Definitionspunkte verlieren die Klasse und
 unbekannter Name wird abgelehnt).
 
 Das Merkmal `physical_wire_routes` gibt die kontaktbewusste Leiterverfolgung bekannt.
-`list_connections` enthält `route_traced`, `kind`, `administration`, `part`, `length` und `wires` (native Seiten-ID und Leiter-ID).
+`list_connections` enthält `route_traced`, `kind`, `administration`, `part`, `length`, `signal` und `wires` (native Seiten-ID und Leiter-ID).
 Jede Verbindung hat außerdem einen `key`, ihre beiden Anschlüsse sortiert, geschrieben
 `<Symbol-ID>:<Anschluss>-<Symbol-ID>:<Anschluss>` (Anschlussindex ab 0): Das Tauschen der
 Enden, ein Umbenennen und ein Verschieben behalten ihn, das Umklemmen eines Endes ändert ihn.
@@ -1027,6 +1039,9 @@ entfernt es, und `keep_generated_cables` macht es zu einem manuellen Kabel, das 
 `max_voltage`, `spares`, `spares_from`), die auch `select_line` nimmt; `select_cable_parts` wählt daraus die Artikel
 der erzeugten Kabel (`cables`, `manual`: auch von Hand angelegte, `dry_run`) und nennt in `not_verified`, was wegen
 fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`) bleibt unberührt.
+`cable_end_rules` zeigt und setzt die Regeln, die sagen, welches Ende eines Kabels seine Quelle ist (`rules`:
+Objekte mit `by`, einem von `terminal`, `structure`, `letters` und `tag`, `letters` und `end`; `default`);
+`set_cable` mit `exchange_ends` dreht ein Kabel um, und `list_cables` nennt die Betriebsmittel an `source` und `target`.
 `reassign_cores` legt die Verbindungen eines Kabels auf Adern ihrer Art, Farbe und ihres Querschnitts (`all`,
 `dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt. `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
@@ -1149,6 +1164,17 @@ seiner Hauptzeile fehlen, als ihre Zubehörzeilen hinzu, außer die Einstellung
 `add_accessories` fügt die hinzu, die einem Gerät noch fehlen; die Prüfung
 `required_accessories` meldet einen Artikel ohne eines davon. `replace_part` und
 `replace_device_part` fügen die des neuen Artikels ebenso hinzu.
+
+`place_part` und `assign_part` fügen das erforderliche Zubehör eines Artikels hinzu, den das Gerät
+noch nicht hatte, und geben das hinzugefügte als `accessories` und das noch wählbare als
+`offered_accessories` aus (ebenso `select_part`). Eine gemeinsame Zubehörliste ist ein
+Artikeldatensatz mit `accessory_list` (`choice`: eines ihrer Zubehörteile muss gewählt werden, wenn
+die Liste erforderlich ist, `complete`: alle kommen mit dem Artikel): Ihre `number` ist der Schlüssel,
+auf den `accessories` und `required_accessories` der Artikel verweisen, ihre `description` der Name,
+ihre `components` das Zubehör mit den Mengen. `list_accessory_lists` gibt die Listen aus,
+`set_accessory_list` legt eine an oder ändert sie, `set_part_accessory` und `remove_part_accessory`
+bearbeiten das Zubehör eines Projektartikels, und `add_accessory` mit dem Schlüssel einer Liste fügt
+ihr gesamtes Zubehör hinzu.
 
 Eine Funktion behält die Funktionsschablone, mit der sie gepaart wurde: `template` ihres
 Symbols, die Nummer der Schablone unter den Schablonen der Artikel des Geräts (ab 1; 0 oder
@@ -1669,7 +1695,7 @@ Gegenstecker (Roadmap 2.21): eine Zeile von `project.plugs` kann `mate` haben, d
 
 ### Geordnete Normen
 
-Hosts, die `library_standards` bekannt geben, halten `standards` im Projekt: `order` (die Normen vor General, die erste mit einem Schlüssel gewinnt), `kinds` (Listen einzelner Arten), `pins` (nach Art und Schlüssel die Norm, bei der ein Element bleibt) und `libraries` (nach Norm ihre `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (ein Objekt nach dem Namen der Auswertung), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme` und `symbol`). Ein Plotrahmen, ein 3D-Makro, eine Seitenvorlage, ein Schriftfeld, ein Berichtsformular (Schlüssel: der Name der Auswertung), ein Auswertungsschema (Schlüssel: `<report>/<name>`), eine Auswertungsdefinition, eine globale Ersetzungstabelle (`table`), ein Beschriftungsschema, ein Importschema, ein Exportprofil, ein Nummerierungsschema (Schlüssel: die Art, die es nummeriert), ein Vergleichsschema oder die Plotstiltabelle wird über seinen Schlüssel in den Normen der Liste bis hinunter zu General, den eigenen Elementen des Projekts, gesucht. Ein Projekt, dessen Normen Elemente enthielten, wurde im Dateiformat 9 geschrieben, eines ohne im Format 8; seit dem Format 2026.12.22 wird jedes Projekt im neuesten Format geschrieben. Ein Plugin, das mit einem Projekt antwortet, behält `standards`, wie es sie bekommen hat; Felder und Arten, die der Host nicht kennt, bleiben ebenfalls erhalten.
+Hosts, die `library_standards` bekannt geben, halten `standards` im Projekt: `order` (die Normen vor General, die erste mit einem Schlüssel gewinnt), `kinds` (Listen einzelner Arten), `pins` (nach Art und Schlüssel die Norm, bei der ein Element bleibt) und `libraries` (nach Norm ihre `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (ein Objekt nach dem Namen der Auswertung), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme`, `export_profile`, `numbering_scheme`, `property_scheme`, `check_scheme`, `revision_style`, `revision_index_scheme`, `comparison_scheme`, `symbol` und `panel_label_scheme`). Ein Plotrahmen, ein 3D-Makro, eine Seitenvorlage, ein Schriftfeld, ein Berichtsformular (Schlüssel: der Name der Auswertung), ein Auswertungsschema (Schlüssel: `<report>/<name>`), eine Auswertungsdefinition, eine globale Ersetzungstabelle (`table`), ein Beschriftungsschema, ein Importschema, ein Exportprofil, ein Nummerierungsschema (Schlüssel: die Art, die es nummeriert), ein Vergleichsschema oder die Plotstiltabelle wird über seinen Schlüssel in den Normen der Liste bis hinunter zu General, den eigenen Elementen des Projekts, gesucht. Ein Projekt, dessen Normen Elemente enthielten, wurde im Dateiformat 9 geschrieben, eines ohne im Format 8; seit dem Format 2026.12.22 wird jedes Projekt im neuesten Format geschrieben. Ein Plugin, das mit einem Projekt antwortet, behält `standards`, wie es sie bekommen hat; Felder und Arten, die der Host nicht kennt, bleiben ebenfalls erhalten.
 
 Eigenschaftsanordnungen, Prüfschemas, Revisionsstile und die Nummernschemas des Revisionsindex werden über die Bibliotheks-ID eines Elements genannt: `scheme` eines Symbols, `scheme_id` von `check_settings`, `style` und `index_scheme` von `revision_marking`. Ein solcher Verweis steht für den Schlüssel des Elements mit dieser ID, in General oder in einer anderen Norm, und der Schlüssel wird in der Liste gesucht: Eine Änderung der Liste ändert also das Element und lässt den Verweis, wie er ist. Ein bei einem Abgleich umbenanntes Element behält seine ID, der Verweis folgt ihm also. Nimmt eine Änderung das Element weg und eine andere Norm hat eines mit seinem Namen, bekommt der Verweis dessen ID; müssten sich dafür Symbole einer freigegebenen Seite ändern, wird die Änderung abgelehnt und die Seite genannt. Wird eine Elementdatei von Hand gelöscht, kann nichts es ablehnen: Die Prüfung `standards` warnt dann vor der Wahl, deren Element keine Norm mehr hat. Kommt eine Anordnung nach `set_standards`, `pin_library_item`, `copy_library_item`, `remove_library_item` oder `sync_library` aus einer anderen Norm, werden ihre Symbole auf den änderbaren Seiten wieder nach ihr platziert. Eine Änderung, nach der keine Norm mehr eine von Symbolen verwendete Anordnung oder das gewählte Prüfschema, den gewählten Revisionsstil oder das gewählte Nummernschema des Revisionsindex hätte, wird abgelehnt. Solange eine Norm sie verdeckt, lehnen die Befehle, die diese Elemente ändern, dies ab, auch `set_check`, `set_message_level`, `set_message_type` und `import_check_scheme`, die das verwendete Prüfschema ändern. `list_property_schemes` und `list_check_schemes` geben `standard` aus.
 
@@ -1697,7 +1723,7 @@ Der Befehl `field_edit_segment` (Plugin `field`; `segment` und wahlweise `a`, `b
 Projekts (Artikel, Symbole, Schriftfelder, Plotrahmen, Makros, Auswertungsschemata und die
 übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit
 `standard` (`general` oder die Norm des Projekts, die es enthält), `kind`,
-`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; ein
+`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `panel_label_scheme`; ein
 anderer Name ist ein Fehler, der diese aufzählt.
 
 `pin_library_revision` (`kind`, `key`; `unpin` nimmt es zurück) heftet ein Bibliothekselement

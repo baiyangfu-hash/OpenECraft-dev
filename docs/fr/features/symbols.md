@@ -77,6 +77,13 @@ nomme le fil. Le symbole d'installation *Prise, 1 à 4 postes* dessine ainsi de 
 prises, avec et sans USB et IP44. Le contrôle *Entrées des symboles* liste les entrées sans
 valeur.
 
+Un symbole du projet peut avoir jusqu'à huit **variantes** dessinées, de A à H, avec les mêmes points
+de connexion. Dans l'éditeur de symboles, *Nouvelle variante* copie celle affichée telle quelle,
+tournée ou en miroir ; elle se modifie ensuite seule, et les nouveaux graphismes appartiennent à la
+variante affichée. Pendant le placement, la touche Tab (modifiable dans *Raccourcis clavier…*) parcourt les
+variantes, et la variante d'un symbole placé est un champ de ses propriétés : repère, désignations et
+fils restent. Commandes : `make_symbol_variant` et `remove_symbol_variant`.
+
 La liste des normes du projet décide de la façon dont les symboles livrés sont dessinés
 (commande `set_standards`, aussi pour les seuls symboles avec `--kind symbol`) : avec `ch`
 en tête, chaque borne est dessinée carrée ; avec `nfpa`, les bobines, contacts,
@@ -113,8 +120,8 @@ symboles du projet, dessine les symboles sélectionnés avec la copie et l'ouvre
 (`copy_symbol_to_project`) ; ils gardent la définition de fonction du symbole intégré, de sorte que les vérifications, les rapports et
 la simulation les traitent comme avant. Pour tous les placements à la fois, l'éditeur de symboles liste les symboles intégrés
 que les pages utilisent : **Copier dans le projet et modifier les N placements** les dessine tous avec une seule copie, en une
-seule étape d'annulation (`copy_symbol_for_all`) ; les placements sur des pages libérées et sur des pages qu'un autre
-utilisateur détient restent inchangés.
+seule étape d'annulation (`copy_symbol_for_all`) ; les placements sur des pages libérées, sur des pages qu'un autre
+utilisateur détient et sur des pages qu'une section de travail retient restent inchangés ; l'éditeur dit avant combien une section en retient.
 **Depuis un dessin ou une image…** importe un dessin (DXF, DWG, SVG) ou une image (PNG, JPEG) : un dialogue
 demande sa taille (échelle, largeur ou hauteur ; les proportions restent) et s'il devient un nouveau symbole, nommé
 d'après le fichier, ou s'ajoute au symbole ouvert. Une image devient une image, de 40 mm de large sauf autre choix,

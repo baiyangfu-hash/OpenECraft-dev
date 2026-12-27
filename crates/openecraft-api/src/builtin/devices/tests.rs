@@ -3,6 +3,24 @@ use crate::builtin::testing::*;
 use openecraft_core::model::{Cable,SymbolInst};
 
 #[test]
+fn a_second_terminal_part_no_terminal_uses_is_named() {
+    let mut s = demo_session();
+    let prj = s.project_mut().unwrap();
+    for i in 0..3 {
+        let id = prj.new_id();
+        prj.pages[1].symbols.push(openecraft_core::model::SymbolInst { id, sym: "term".into(), tag: "-X77".into(), label: (i + 1).to_string(), pos: openecraft_core::geom::p(300.0 + 10.0 * i as f32, 250.0), ..Default::default() });
+    }
+    let first = run(&mut s, "add_device_part", json!({ "tag": "-X77", "part": "GEN.TB-2.5" })).unwrap();
+    assert!(first["unused_parts"].is_null(), "{first}");
+    let second = run(&mut s, "add_device_part", json!({ "tag": "-X77", "part": "GEN.TB-35" })).unwrap();
+    assert_eq!(second["unused_parts"], json!(["GEN.TB-35"]));
+    // Counted for the whole strip, it is in the bill of materials.
+    let index = second["index"].clone();
+    run(&mut s, "set_device_part_quantity", json!({ "tag": "-X77", "index": index, "count": 1, "total": true })).unwrap();
+    assert!(openecraft_core::strips::unused_terminal_parts(s.project().unwrap(), "-X77").is_empty());
+}
+
+#[test]
 fn renaming_a_selected_cable_marker_does_not_rename_a_device_sharing_its_tag() {
     let mut s=new_session();let prj=s.project_mut().unwrap();
     prj.cables.push(Cable {id:10,tag:"-W1".into(),..Default::default()});
@@ -886,6 +904,58 @@ fn a_24_channel_knx_actuator_spans_pages_as_one_device_and_is_counted_once() {
     assert_eq!(run(&mut s, "unpaired_functions", json!({ "tag": "-K5" })).unwrap(), json!([{ "id": extra }]));
 }
 
+/// Roadmap F13.4: a placed part brings its required accessories in the same undo step and names the optional ones;
+/// a shared list is made and edited by commands.
+#[test]
+fn a_placed_part_brings_its_required_accessories_and_offers_the_others() {
+    use parts::{FnKind, FunctionTemplate, Part};
+    let mut s = new_session();
+    let prj = s.project_mut().unwrap();
+    prj.parts.push(Part { number: "T.K1".into(), functions: vec![FunctionTemplate::new(FnKind::Coil, "A1 A2")], ..Default::default() });
+    prj.parts.extend(["T.A", "T.B", "T.C"].map(|n| Part { number: n.into(), accessory: true, ..Default::default() }));
+    let page = prj.pages[0].name.clone();
+    let list = run(&mut s, "set_accessory_list", json!({ "name": "Contacts", "parts": ["T.A", { "part": "T.B", "count": 2 }], "complete": true })).unwrap()["list"].clone();
+    run(&mut s, "set_part_accessory", json!({ "part": "T.K1", "accessory": list, "required": true })).unwrap();
+    run(&mut s, "set_part_accessory", json!({ "part": "T.K1", "accessory": "T.C" })).unwrap();
+    assert!(run(&mut s, "set_part_accessory", json!({ "part": "T.A", "accessory": "T.C" })).is_err());
+    assert!(run(&mut s, "set_accessory_list", json!({ "list": list, "parts": [{ "count": 2 }] })).is_err());
+    let lists = run(&mut s, "list_accessory_lists", json!({})).unwrap();
+    assert_eq!(lists, json!([{ "list": list, "name": "Contacts", "complete": true, "parts": [{ "part": "T.A", "count": 1 }, { "part": "T.B", "count": 2 }], "used_by": ["T.K1"] }]));
+
+    let r = run(&mut s, "place_part", json!({ "page": page, "part": "T.K1", "x": 60, "y": 60 })).unwrap();
+    assert_eq!(r["accessories"], json!(["T.A", "T.B"]));
+    let offered = r["offered_accessories"].as_array().unwrap();
+    assert_eq!((offered.len(), &offered[0]["accessory"]["number"], &offered[0]["required"]), (1, &json!("T.C"), &json!(false)));
+    let tag = r["tag"].as_str().unwrap().to_string();
+    assert_eq!(s.project().unwrap().devices[&tag].parts.iter().map(|r| r.count).collect::<Vec<_>>(), [1, 1, 2]);
+
+    run(&mut s, "remove_part_accessory", json!({ "part": "T.K1", "accessory": list })).unwrap();
+    assert_eq!(s.project().unwrap().devices[&tag].parts.len(), 3, "the device keeps its accessories");
+}
+
+/// Roadmap F13.4: each command is one step of typed ops, and undo takes the placed device with its accessories back.
+#[test]
+fn the_accessory_commands_make_typed_steps_that_undo() {
+    use crate::builtin::step_testing::Chain;
+    use parts::{FnKind, FunctionTemplate, Part};
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.parts.push(Part { number: "T.K1".into(), functions: vec![FunctionTemplate::new(FnKind::Coil, "A1 A2")], ..Default::default() });
+    prj.parts.extend(["T.A", "T.B"].map(|n| Part { number: n.into(), accessory: true, ..Default::default() }));
+    let mut c = Chain::new(prj);
+    c.step("set_accessory_list", json!({ "name": "Contacts", "parts": ["T.A"] }));
+    let list = c.prj.parts.iter().find(|p| p.is_accessory_list()).unwrap().number.clone();
+    c.step("set_accessory_list", json!({ "list": list, "complete": true }));
+    c.step("set_part_accessory", json!({ "part": "T.K1", "accessory": list, "required": true }));
+    let had: Vec<String> = c.prj.devices.keys().cloned().collect();
+    c.step("place_part", json!({ "page": "2", "part": "T.K1", "x": 60, "y": 60 }));
+    let tag = c.prj.devices.keys().find(|t| !had.contains(t)).unwrap().clone();
+    assert_eq!(c.prj.devices[&tag].parts.iter().map(|r| r.number.as_str()).collect::<Vec<_>>(), ["T.K1", "T.A"]);
+    c.step("set_accessory_list", json!({ "list": list, "parts": ["T.A", "T.B"] }));
+    c.step("add_accessory", json!({ "tag": tag, "part": list }));
+    assert_eq!(c.prj.devices[&tag].parts.last().unwrap().number, "T.B");
+    c.step("remove_part_accessory", json!({ "part": "T.K1", "accessory": list }));
+}
+
 #[test]
 fn two_devices_exchange_their_tags_with_all_that_is_theirs() {
     let mut s = demo_session();
@@ -1046,10 +1116,11 @@ fn a_project_part_without_a_device_is_listed_until_it_is_placed() {
     let mut s = demo_session();
     let mut lamp = parts::default_catalog().into_iter().find(|p| p.number == "GEN.LMP-GN-24").unwrap();
     lamp.number = "ZZ.LAMP".into();
-    s.project_mut().unwrap().parts.push(lamp);
+    s.project_mut().unwrap().parts.extend([lamp, parts::accessory::new_list("ZZ.LIST".into(), "Contacts")]);
     let listed = |s: &mut Session, args: Value| run(s, "list_parts_without_device", args).unwrap().as_array().unwrap().iter().map(|l| l["part"].as_str().unwrap().to_string()).collect::<Vec<_>>();
     let all = listed(&mut s, json!({}));
     assert!(all.contains(&"ZZ.LAMP".to_string()));
+    assert!(!all.contains(&"ZZ.LIST".to_string()), "an accessory list is no part");
     assert!(s.project().unwrap().devices.values().flat_map(|d| &d.parts).all(|r| !all.contains(&r.number)), "none of a device");
     assert_eq!(listed(&mut s, json!({ "part": "zz.lamp" })), ["ZZ.LAMP"]);
     let page = s.project().unwrap().pages.iter().find(|p| p.is_editable()).unwrap().name.clone();
@@ -1073,4 +1144,48 @@ fn copies_to_number_later_are_numbered_alone() {
     run(&mut s, "renumber_devices", json!({ "only_open": true })).unwrap();
     let now = s.project().unwrap().all_tags();
     assert!(before.iter().all(|t| now.contains(t)) && now.len() == before.len() + 1 && !now.iter().any(|t| t.contains('?')));
+}
+
+/// F04.4: a moved function adopts the tag of its new neighbour in the step of the move.
+#[test]
+fn a_moved_function_adopts_its_tag_again_by_every_command_that_moves_it() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, _) = setup();
+    let mut prj = Project::new_default();
+    let page = prj.pages[0].id;
+    for (tag, y) in [("-X1", 40.0), ("-X2", 120.0)] {
+        let id = prj.new_id();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "term".into(), tag: tag.into(), label: "1".into(), pos: openecraft_core::geom::p(40.0, y), ..Default::default() });
+    }
+    prj.sync_device_ids();
+    let prj = step(&p, &prj, "set_setting", json!({ "key": "search_direction", "value": "Left" }), true, &[]);
+    let prj = step(&p, &prj, "place_symbol", json!({ "page": "1", "symbol": "term", "x": 80, "y": 40 }), true, &[page]);
+    let id = prj.pages[0].symbols.last().unwrap().id;
+    let of = |prj: &Project| prj.pages[0].symbols.iter().find(|s| s.id == id).map(|s| (s.tag.clone(), s.adopted)).unwrap();
+    assert_eq!(of(&prj), ("-X1".into(), true));
+    for (command, args) in [
+        ("move_items", json!({ "page": "1", "ids": [id], "dx": 0, "dy": 80 })),
+        ("update_symbol", json!({ "page": "1", "id": id, "y": 120 })),
+        ("move_placement", json!({ "id": id, "page": "1", "x": 80, "y": 120 })),
+    ] {
+        assert_eq!(of(&step(&p, &prj, command, args, true, &[page])), ("-X2".into(), true), "{command}");
+    }
+    let typed = step(&p, &prj, "update_symbol", json!({ "page": "1", "id": id, "tag": "-X1" }), true, &[page]);
+    assert_eq!(of(&typed), ("-X1".into(), false), "typed, the same tag is its own");
+    let moved = step(&p, &typed, "move_items", json!({ "page": "1", "ids": [id], "dx": 0, "dy": 80 }), true, &[page]);
+    assert_eq!(of(&moved), ("-X1".into(), false));
+    let adopted = step(&p, &moved, "adopt_device_tag", json!({ "id": id }), true, &[page]);
+    assert_eq!(of(&adopted), ("-X2".into(), true));
+    refused(&p, &prj, "adopt_device_tag", json!({ "id": prj.pages[0].symbols[0].id }));
+}
+
+#[test]
+fn a_part_is_saved_in_the_project() {
+    let mut s = demo_session();
+    let made = run(&mut s, "save_project_part", json!({ "part": { "number": "OWN.1", "description": "First" } })).unwrap();
+    assert_eq!(made, json!({ "saved": "OWN.1", "replaced": false }));
+    assert_eq!(run(&mut s, "save_project_part", json!({ "part": { "number": " OWN.1 ", "description": "Second" } })).unwrap()["replaced"], true);
+    let own: Vec<_> = s.project().unwrap().parts.iter().filter(|p| p.number == "OWN.1").map(|p| p.description.clone()).collect();
+    assert_eq!(own, ["Second"]);
+    assert!(run(&mut s, "save_project_part", json!({ "part": { "number": " " } })).is_err());
 }

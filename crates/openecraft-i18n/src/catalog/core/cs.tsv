@@ -124,6 +124,7 @@ Ammeter, reactive current	Ampérmetr, jalový proud
 Ampere	Ampér
 Ampere-hour meter	Elektroměr ampérhodin
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID klienta {}, který nemá soubor {} (počet ID tohoto klienta v souborech: {})
+An accessory list needs a name	Seznam příslušenství musí mít název
 An address expected instead of {}	Místo {} se očekává adresa
 An enclosure or panel item shows a tag other than the name of its device	Skříň nebo prvek rozváděče zobrazuje jiné označení než název svého přístroje
 An escape route has at least two points	Úniková cesta má alespoň dva body
@@ -782,6 +783,8 @@ Foot switch NO	Nožní spínač, spínací
 Foot switch NO (NFPA)	Nožní spínač, spínací (NFPA)
 Force	Síla
 Fork terminal	Vidlicové oko
+Form of the report {}: nothing fills in the placeholder {}	Formulář sestavy {}: zástupný symbol {} nic nevyplňuje
+Form of the report {}: the report has no column {}	Formulář sestavy {}: sestava nemá sloupec {}
 Form {}	Forma {}
 Format (placeholders)	Formát (zástupné symboly)
 Forms documentation	Dokumentace formulářů
@@ -1074,6 +1077,7 @@ Kilowatt	Kilowatt
 Kilowatt-hour	Kilowatthodina
 Kitchen	Kuchyně
 LED	LED
+Label schemes of the mounting layouts	Schémata popisků montážních plánů
 Labeling file of a scheme (text or XML)	Soubor popisků schématu (text nebo XML)
 Labeling scheme (default: the scheme selected in the project)	Schéma popisování (výchozí: schéma vybrané v projektu)
 Labeling scheme {} comes from standard {}, further down the list than {}	Schéma popisování {} pochází z normy {}, níže v seznamu než {}
@@ -1084,7 +1088,6 @@ Larger than 20 MB	Větší než 20 MB
 Last column of the page	Poslední sloupec stránky
 Last edited by	Naposledy upravil
 Last inspection	Poslední revize
-Last revision	Poslední revize
 Latching	Aretovaný
 Latitude is within ±90° and longitude within ±180°	Zeměpisná šířka je v rozsahu ±90° a délka v rozsahu ±180°
 Lead time (days)	Dodací lhůta (dny)
@@ -1238,7 +1241,6 @@ Minimum height of the texts on the pages	Minimální výška textů na stránká
 Minimum operating temperature	Minimální provozní teplota
 Minute	Minuta
 Mirror contacts	Zrcadlové kontakty
-Mirrored	Zrcadleno
 Mission time	Doba mise
 Moisture	Vlhkost
 Moment of inertia	Moment setrvačnosti
@@ -1632,6 +1634,7 @@ Pins	Piny
 Pipe	Potrubí
 Piston diameter	Průměr pístu
 Piston rod diameter	Průměr pístnice
+Placeholders and columns of the forms	Zástupné symboly a sloupce formulářů
 Planned	Plánováno
 Plant	Zařízení
 Plant number	Číslo zařízení
@@ -1643,6 +1646,7 @@ Plate {}	Deska {}
 Plot frame documentation	Dokumentace rámečků výkresu
 Plot frame of the page	Rámeček výkresu stránky
 Plot frame {} comes from standard {}, further down the list than {}	Rámeček výkresu {} pochází z normy {}, níže v seznamu než {}
+Plot frame {}: nothing fills in the placeholder {}	Rámeček {}: zástupný symbol {} nic nevyplňuje
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Konektory s jejich díly: senzor na M12 a ventil na M8, ventilátor a jeho termostat na leteckých konektorech GX16 a GX12, bzučák na D-sub 9 a ovládací panel na plochém kabelu mezi dvěma konektory IDC; okno konektorů ukazuje zapojení každého konektoru na jeho čelních stranách s barvami vodičů a žil.
 Plug data of {} without pins	Data konektoru {} bez kolíků
 Plug female socket	Zdířka konektoru
@@ -1975,6 +1979,8 @@ Scenario	Scénář
 Scenario step	Krok scénáře
 Schematic (multi-line)	Schéma (vícepólové)
 Schematic A4 portrait	Schéma A4 na výšku
+Scheme {} of the report {}: nothing fills in the placeholder {}	Schéma {} sestavy {}: zástupný symbol {} nic nevyplňuje
+Scheme {} of the report {}: the report has no column {}	Schéma {} sestavy {}: sestava nemá sloupec {}
 Screen fabric, 5 % open	Screenová tkanina, 5 % otevřená
 Second	Sekunda
 Second end only	Jen druhý konec
@@ -2116,6 +2122,7 @@ Square metre	Čtvereční metr
 Square millimetre	Čtvereční milimetr
 Stainless steel	Nerezová ocel
 Stainless steel V4A	Nerezová ocel V4A
+Stamp: nothing fills in the placeholder {}	Razítko: zástupný symbol {} nic nevyplňuje
 Star	Hvězda
 Star contactor	Stykač hvězdy
 Star time	Doba chodu do hvězdy
@@ -2273,6 +2280,7 @@ The PLC has no input or output {}	PLC nemá vstup ani výstup {}
 The SolidCraft design has no bodies	Návrh SolidCraft neobsahuje žádná tělesa
 The SolidCraft design is damaged	Návrh SolidCraft je poškozený
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Návrh SolidCraft byl uložen bez svého modelu: uložte ho v SolidCraft s mezipamětí modelu
+The accessory list {} is empty	Seznam příslušenství {} je prázdný
 The answer is OK, Not OK or Not applicable, not {}	Odpověď je OK, Nevyhovuje nebo Nehodí se, ne {}
 The archive contains no project	Archiv neobsahuje žádný projekt
 The archive has no manifest	Archiv nemá manifest
@@ -2492,6 +2500,7 @@ Timer coil, on-delay	Cívka časového relé, zpožděný přítah
 Timer relay coil, off-delay	Cívka časového relé, zpožděný odpad
 Timer relay coil, on-delay	Cívka časového relé, zpožděný přítah
 Title block {} comes from standard {}, further down the list than {}	Rohové razítko {} pochází z normy {}, níže v seznamu než {}
+Title block {}: nothing fills in the placeholder {}	Popisové pole {}: zástupný symbol {} nic nevyplňuje
 Title blocks and report forms	Rohová razítka a formuláře výkazů
 To order	K objednání
 To the left	Doleva
@@ -3041,6 +3050,7 @@ yellow	žlutá
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: žádný artikl propojky pro propojku {} (technické údaje Jumper artiklu svorky)
 {}: no light	{}: žádné světlo
 {}: no part assigned	{}: není přiřazen žádný artikl
+{}: no report has a scheme {}, so its pages take that of the report block	{}: žádná sestava nemá schéma {}, stránky proto použijí schéma bloku sestavy
 {}: no service space of {} mm in front of {} (the door is too close)	{}: před {1} není servisní prostor {0} mm (dveře jsou příliš blízko)
 {}: none for this cross-section	{}: žádný pro tento průřez
 {}: not in the single-line diagram	{}: není v jednopólovém schématu

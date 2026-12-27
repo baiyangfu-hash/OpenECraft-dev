@@ -173,6 +173,7 @@ Cut threads on the machine	Fazer roscas na máquina
 Cutout	Recorte
 Cutouts	Recortes
 DCavg (%)	DCavg (%)
+DRAFT	RASCUNHO
 DWG drawing	Desenho DWG
 DXF drawing	Desenho DXF
 Dark	Escuro
@@ -378,6 +379,7 @@ Largest illuminance	Maior iluminância
 Last change	Última alteração
 Last changed	Última alteração
 Last changed by	Última alteração por
+Last revision	Última revisão
 Layer	Camada
 Layers	Camadas
 Leave out checkpoints, release projects and wiring marks	Omitir pontos de verificação, projetos de liberações e marcas de fiação
@@ -447,6 +449,7 @@ Metal carriers meeting at a node are connected	Os suportes metálicos que se enc
 Metre	Metro
 Millimetre	Milímetro
 Minimum digits of the counter (leading zeros)	Mínimo de dígitos do contador (zeros à esquerda)
+Mirrored	Espelhado
 Missing parameter: {}	Parâmetro ausente: {}
 Missing value for --{}	Valor ausente para --{}
 Model import failed: {}	Falha na importação do modelo: {}
@@ -474,6 +477,7 @@ Name of the template	Nome do modelo
 Name of the title block	Nome do selo
 Net	Rede
 Never	Nunca
+New accessory list	Nova lista de acessórios
 New group	Novo grupo
 New identifier	Novo identificador
 New installation	Instalação nova
@@ -552,6 +556,7 @@ Not a macro file: {}	Não é um arquivo de macro: {}
 Not a settings file: {}	Não é um arquivo de configurações: {}
 Not a symbol id: {}	Não é um ID de símbolo: {}
 Not a title block file: {}	Não é um arquivo de selo: {}
+Not a valid part: {}	Não é uma peça válida: {}
 Not a valid rule set file: {}	Não é um arquivo de conjunto de regras válido: {}
 Not applicable	Não aplicável
 Not imported	Não importado
@@ -578,6 +583,7 @@ Only rows containing this text	Apenas linhas que contêm este texto
 Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all	Apenas os grupos que correspondem a estes padrões, p. ex. -X* (separados por vírgulas); vazio: todos
 Only the rows that lead to an item of this page	Apenas as linhas que levam a um elemento desta página
 Only web and e-mail addresses (http, https, mailto) are links	Somente endereços web e de e-mail (http, https, mailto) são links
+Open link	Abrir link
 Open the dialogs again that were open at exit in the reopened project	Reabrir no projeto reaberto as caixas de diálogo abertas ao sair
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	O OpenECraft é fornecido sem garantia. Seus cálculos e verificações apoiam o projeto; uma pessoa qualificada precisa conferir os resultados com as normas e os regulamentos aplicáveis.
@@ -921,6 +927,7 @@ Texts	Textos
 The PLC plugin is switched off	O plug-in CLP está desativado
 The change could not be made an undo step and was not made	A alteração não pôde virar uma etapa de desfazer e não foi feita
 The changes are listed as files only: {}	As alterações são listadas apenas como arquivos: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Os comandos na sua ordem: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	As portas mostradas fechadas (caso contrário, são omitidas e o interior aparece)
 The export profile {} is no scheme of a table	O perfil de exportação {} não é um esquema de tabela
 The first {} of {} rows	As primeiras {} de {} linhas
@@ -933,6 +940,7 @@ The macro needs a name	A macro precisa de um nome
 The month is 1 to 12 and the day one of that month	O mês é de 1 a 12 e o dia, um desse mês
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	A largura e a altura totais cotadas (a profundidade numa vista superior; não numa vista isométrica)
 The pages of a group take the function and location of its device tag instead of those of the block	As páginas de um grupo recebem a função e a localização do seu identificador em vez das do bloco
+The part number must not be empty	O número da peça não pode ficar vazio
 The plugin Project management is switched off	O plug-in Gerenciamento de projetos está desativado
 The plugin Sheets is switched off	O plugin Folhas está desativado
 The plugin of the lighting calculation is switched off	O plug-in do cálculo de iluminação está desativado
@@ -948,6 +956,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	Os valores exigidos não são atingidos
 The required values are reached	Os valores exigidos são atingidos
 The sign-in was cancelled	O login foi cancelado
+The symbol is placed in the project	O símbolo está posicionado no projeto
 The template has no parameter {}	O modelo não tem o parâmetro {}
 There is a connection symbol at this point already	Já existe um símbolo de conexão neste ponto
 Thermal	Térmica

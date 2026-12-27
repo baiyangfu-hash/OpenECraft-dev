@@ -44,6 +44,24 @@ appareils de protection (fusibles, disjoncteurs) jusqu'aux contacts principaux q
 les contacts principaux et interrupteurs principaux aussi. Le suivi s'arrête où un fil a son propre nom de potentiel (`1L1` derrière un disjoncteur). La commande
 `track_connection` (`wire`, `extent` net, signal ou potential) liste les pages, fils et points de raccordement atteints.
 
+La carte *Emplacements dans le schéma* du volet Potentiels (*Liaisons › Potentiels*) liste chaque potentiel qui a un symbole,
+même sans définition : les renvois de ses symboles de potentiel et points d'interruption (un clic en montre un), ses pages et
+*Suivre le potentiel*, qui le suit à partir de là. La commande `list_potential_places` (`name` facultatif) donne la même chose avec les fils.
+La carte est un arbre : les signaux d'un potentiel se trouvent sous lui, et *Réseaux* ouvre les réseaux que chaque nom atteint, aussi à travers
+les fusibles et les contacts principaux, avec leurs numéros de fil et points de raccordement ; un clic montre un réseau, le bouton devant lui
+le suit. La commande `list_potential_nets` (`name` facultatif) donne l'arbre. Les réseaux sans potentiel n'y figurent pas.
+
+Un nom peut être un **signal** d'un potentiel : `1L1` derrière le disjoncteur de `L1`, choisi dans *Signal de* du volet Potentiels ou
+avec `signal_of` de `set_potential`. Le signal prend de son potentiel le type, la tension, la couleur, la section, le type de conducteur et
+l'article qu'il ne définit pas. *Suivre le potentiel* traverse les signaux d'un potentiel, *Suivre le signal* reste sur un seul.
+`list_connections` donne le `signal`, les formats de rapport lisent `connection.signal` et `connection.signal_potential`, et la vérification des
+définitions de potentiel signale un signal dont le potentiel n'est pas défini.
+
+Un potentiel et un point de définition de liaison peuvent nommer un **calque** (*Calque* dans le volet Potentiels et dans les propriétés du
+point, `line_layer` de `set_potential` et des commandes des points de définition) : les liaisons sont dessinées avec le type et l'épaisseur
+de ligne du calque, et avec sa couleur là où elles ne montrent pas de couleur de fil, à l'écran, à l'impression et dans les exports. Le point passe avant
+le potentiel, un signal prend le calque de son potentiel. Masquer le calque, ou ne pas l'imprimer, ne masque pas les liaisons.
+
 ## Classes de liaison
 
 Les **classes de liaison** (*Liaisons › Classes de liaison*) donnent aux fils
@@ -62,6 +80,18 @@ des fils se trouvent sur des pages publiées demande la révision suivante. Les 
 copiées dans un autre projet apportent les classes qui manquent à la cible. La
 vérification signale les fils d'une classe que le projet n'a pas.
 
+Le **type de conducteur** et l'**article** (référence) d'un fil ont des valeurs par défaut dans le même ordre que la
+couleur : une classe de liaison, la définition du potentiel et, pour les liaisons sans potentiel défini, le projet
+(*Liaisons › Potentiels*, commandes `set_connection_class`, `set_potential` et `set_wire_defaults`) peuvent les nommer. Un
+champ vide d'un fil ou d'un point de définition montre la valeur en vigueur et son origine. Les conducteurs d'un câble ne prennent
+aucune valeur par défaut, car leur matériel est le câble.
+
+Dans un nouveau projet, les valeurs par défaut du projet passent par les potentiels : une liaison d'un potentiel défini prend du projet
+chaque valeur (couleur, section, type de conducteur, article) que ni son fil, ni sa classe, ni le potentiel ne définissent. Un conducteur
+de protection ne prend pas de couleur par défaut. Un projet plus ancien montre toujours la même chose jusqu'à ce que *Transmettre par les
+potentiels* soit activé dans le volet Potentiels, qui indique d'abord combien de liaisons reçoivent d'autres valeurs ; la commande
+`set_wire_defaults` prend `through_potentials`, et `dry_run` ne fait que compter.
+
 ## Câbles
 
 Définitions de câble (repère, type, conducteurs, section, longueur, article du
@@ -78,6 +108,12 @@ fil sélectionné peuvent être glissés en place et gardent leur décalage à p
 câbles et schéma de câbles, câbles dans la nomenclature selon leur longueur,
 vérifications des câbles inconnus, des conducteurs utilisés deux fois ou absents du
 câble.
+
+Les conducteurs d'un câble se saisissent comme désignations séparées par des espaces (`BN BK GY GNYE`)
+ou en notation abrégée : `4x1.5` donne les conducteurs 1 à 4 de 1,5 mm², `4G1.5` trois conducteurs et le
+conducteur de protection GNYE, `2x2x0.5` deux paires, `3x14 AWG` une taille en AWG, et `4G` les conducteurs
+seuls. Les fils restent sur les conducteurs à leur place. Entrée ou la sortie du champ prend les
+conducteurs ; une notation qui ne donne pas de câble (`3x120+70`, `0x1.5`) est refusée avec la raison. `add_cable` et `set_cable` prennent la même chose dans `cores`.
 
 **Générer des câbles…** dans *Liaisons › Câbles* crée des câbles pour les liaisons qui n'en ont
 pas : celles entre appareils d'emplacements différents (`+`) dans tout le projet ou sur la page
@@ -105,6 +141,10 @@ pas être comparé faute de données est indiqué sous *Non vérifié*. La liste
 et la tension de chaque entrée appartiennent au projet ; sans liste, chaque câble est candidat.
 *Choisir l'article à la main seulement* dans le navigateur des câbles exclut un câble de la sélection.
 *Générer des câbles…* peut numéroter les câbles et choisir leurs articles dans la même étape.
+
+Le champ de filtre du navigateur des câbles garde les câbles dont le repère, le type, l'article ou la
+description contient le texte. *Choisir la vue* dans le menu du volet (`⋯`) propose *Câbles par structure*,
+*Câbles par type* et *Câbles par article* ; `run_view` affiche les mêmes vues, avec le texte comme entrée `text`.
 
 **Réaffecter les conducteurs** dans le menu contextuel d'un câble du navigateur des câbles place ses
 liaisons sur des conducteurs qui conviennent : un conducteur de protection sur un conducteur de
@@ -364,6 +404,22 @@ la liste de fils de fabrication avec les terminaisons des deux extrémités et
    point de connexion, de sorte que deux fonctions donnent la même source quels que
    soient l'endroit et le moment où elles sont dessinées). Les extrémités sans repère gardent le placement.
 
+Un câble a sa propre source et sa propre cible, que la vue d'ensemble des câbles, le schéma de câbles et
+les liaisons de câble indiquent en premier et en second. *Source et cible des câbles* dans *Liaisons ›
+Croisements de fils…* (`cable_end_rules`) contient les règles dans leur ordre ; la première qui distingue
+les deux extrémités décide, d'après la première liaison du câble. Un nouveau projet a celles-ci :
+
+1. l'extrémité à une borne ou un connecteur est la source, quand l'autre n'est à aucun ;
+2. l'extrémité dont les identifiants de structure viennent en premier dans la gestion des identificateurs de structure est la source ;
+3. une extrémité avec la lettre X est la cible d'une extrémité avec d'autres lettres ;
+4. l'extrémité dont le repère vient en premier est la source, les nombres selon leur valeur (`-X4` avant `-X33`).
+
+Les règles se déplacent, s'inversent, s'ajoutent et se suppriment ; si aucune ne décide, la source de la
+première liaison compte. Un projet antérieur à ces règles n'en a pas, ses rapports restent donc tels
+quels ; *Règles par défaut* (`cable_end_rules --default true`) prend celles d'un nouveau projet. Le tableau appartient au projet et suit un schéma de paramètres.
+*Permuter source et cible* dans le menu contextuel d'un câble du navigateur des câbles
+(`set_cable --exchange_ends true`) retourne un seul câble. Les liaisons elles-mêmes gardent leur source.
+
 ## Numéros de fils
 
 Un numéro par liaison (tous ses segments de fil ; les deux côtés d'une
@@ -419,7 +475,9 @@ recommençant par structure et en gardant les sous-pages (`3.a` ; *Accueil › N
 › Nouvelle sous-page* insère `3.1`, `3.2`, … après la page courante). La forme du nom des sous-pages est un réglage du projet
 (*Gestion des identificateurs de structure › Sous-pages*, `set_subpages`) : minuscules (`3.a`), majuscules (`3.A`), nombres (`3.1`) ou aucune
 sous-page ; sans choix ce sont des nombres, et des lettres dès qu'il y a des sections. Un changement renomme les sous-pages existantes, leur
-ordre et les renvois vers elles restent ; il est refusé tant que deux pages auraient le même nom. Les sections de
+ordre et les renvois vers elles restent ; il est refusé tant que deux pages auraient le même nom. *Longueur minimale des noms de page*, à côté (`set_page_name_length`),
+écrit les noms de page avec des zéros devant : avec 3 caractères, la page `7` se lit `007` dans les rapports, les renvois et les cartouches, `3.a` reste, et la
+page garde son nom `7`. Les sections de
 pages contiennent des pages et des sous-sections comme des répertoires (*Accueil ›
 Nouvelle section*, faites glisser des pages dessus dans le navigateur *Pages*) ; les noms
 des pages portent les numéros de section (`2.3.1`), suivent quand une section est

@@ -29,14 +29,14 @@ pub(super) fn strips(prj: &Project, nl: &Netlist, open: &Netlist) -> DerivedRows
     for strip in strips::strip_tags(prj) {
         let terms = strips::terminals(prj, &strip);
         let layout = strips::strip_layout(prj, &strip);
-        let spares = prj.strips.get(&strip).map(|d| d.spares).unwrap_or(0);
+        let spares = prj.strips.get(&strip).map_or(0, |d| d.spares as usize) + strips::unplaced_terminals(prj, &strip).len();
         let connected = strips::rows(prj, &strip, nl, open).iter().filter(|r| r.terminal.is_some() && !(r.external.is_empty() && r.internal.is_empty())).count();
         let mut parts: BTreeMap<&str, usize> = BTreeMap::new();
         for e in layout.iter().filter(|e| !e.part.is_empty()) {
             *parts.entry(e.part.as_str()).or_default() += 1;
         }
         let parts: Vec<String> = parts.iter().map(|(p, n)| if *n > 1 { format!("{n}× {p}") } else { p.to_string() }).collect();
-        let mut pages: Vec<String> = terms.iter().map(|t| prj.pages[t.page].name.clone()).collect();
+        let mut pages: Vec<String> = terms.iter().map(|t| prj.printed_page_name(t.page, &prj.pages[t.page].name)).collect();
         pages.dedup();
         let enclosure = prj.layout.find_device(&strip).map(|(e, _)| prj.layout.enclosures[e].name.clone()).unwrap_or_default();
         let length: f32 = layout.iter().map(|e| e.width).sum();

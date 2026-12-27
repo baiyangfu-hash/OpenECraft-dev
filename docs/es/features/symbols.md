@@ -75,6 +75,13 @@ de conexión con un hilo se rechaza y nombra el hilo. El símbolo de instalació
 corriente, de 1 a 4 tomas* dibuja así de una a cuatro tomas, con y sin USB e IP44. La
 comprobación *Entradas de símbolos* enumera las entradas sin valor.
 
+Un símbolo del proyecto puede tener hasta ocho **variantes** dibujadas, de la A a la H, con los mismos
+puntos de conexión. En el editor de símbolos, *Nueva variante* copia la mostrada tal como está, girada
+o reflejada; después se modifica por separado, y los gráficos nuevos pertenecen a la variante mostrada.
+Al colocar un símbolo, la tecla Tab (se cambia en *Atajos de teclado…*) recorre sus variantes, y la variante
+de un símbolo colocado es un campo de sus propiedades: identificador, designaciones e hilos se
+conservan. Comandos: `make_symbol_variant` y `remove_symbol_variant`.
+
 La lista de normas del proyecto decide cómo se dibujan los símbolos que se entregan
 (comando `set_standards`, también solo para los símbolos con `--kind symbol`): con `ch`
 delante, cada borne se dibuja cuadrado; con `nfpa`, las bobinas, contactos, pulsadores,
@@ -110,8 +117,8 @@ símbolos del proyecto, dibuja los símbolos seleccionados con la copia y la abr
 (`copy_symbol_to_project`); conservan la definición de función del símbolo integrado, de modo que las comprobaciones, los informes y
 la simulación los tratan como antes. Para todas las colocaciones a la vez, el editor de símbolos lista los símbolos integrados
 que usan las páginas: **Copiar en el proyecto y editar las N colocaciones** las dibuja todas con una sola copia, en un solo paso
-de deshacer (`copy_symbol_for_all`); las colocaciones en páginas liberadas y en páginas que tiene otro usuario se quedan como
-están.
+de deshacer (`copy_symbol_for_all`); las colocaciones en páginas liberadas, en páginas que tiene otro usuario y en páginas que retiene una sección de trabajo se quedan como
+están; el editor dice antes cuántas retiene una sección.
 **Desde dibujo o imagen…** importa un dibujo (DXF, DWG, SVG) o una imagen (PNG, JPEG): un diálogo pregunta por su
 tamaño (escala, ancho o alto; las proporciones se conservan) y si se convierte en un símbolo nuevo, con el nombre del
 archivo, o se añade al abierto. Una imagen se convierte en una imagen, de 40 mm de ancho si no se cambia, un dibujo
