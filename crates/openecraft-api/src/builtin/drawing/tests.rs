@@ -1376,7 +1376,10 @@ fn a_point_placed_on_a_crossing_defines_the_wire_asked_for() {
 #[test]
 fn a_section_is_moved_to_another_page_with_its_connections() {
     let mut s = new_session();
-    run(&mut s, "add_page", json!({ "name": "2" })).unwrap();
+    let prj = s.project_mut().unwrap();
+    let mut second = prj.pages[0].clone();
+    (second.id, second.name) = (prj.new_id(), "2".into());
+    prj.pages.push(second);
     let mut place = |symbol: &str, tag: &str, y: i32| run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": 100, "y": y, "tag": tag })).unwrap()["id"].clone();
     let (_, coil) = (place("no", "-S1", 40), place("coil", "-K1", 80));
     run(&mut s, "add_wire", json!({ "page": "1", "points": [[100, 44], [100, 76]] })).unwrap();
