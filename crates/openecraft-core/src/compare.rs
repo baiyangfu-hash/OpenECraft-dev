@@ -84,6 +84,7 @@ pub enum Section {
     NumberingSchemes,
     ComparisonSchemes,
     PanelLabelSchemes,
+    AddressSchemes,
     CollectedFiles,
     Records,
     Layers,
@@ -92,7 +93,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 25] = [
+    const ALL: [Section; 26] = [
         Section::Info,
         Section::WireNumbering,
         Section::Wires,
@@ -113,6 +114,7 @@ impl Section {
         Section::NumberingSchemes,
         Section::ComparisonSchemes,
         Section::PanelLabelSchemes,
+        Section::AddressSchemes,
         Section::CollectedFiles,
         Section::Records,
         Section::Layers,
@@ -142,6 +144,7 @@ impl Section {
             Section::NumberingSchemes => tr("Numbering schemes of the library items"),
             Section::ComparisonSchemes => tr("Comparison schemes"),
             Section::PanelLabelSchemes => tr("Label schemes of the mounting layouts"),
+            Section::AddressSchemes => tr("PLC address schemes"),
             Section::CollectedFiles => tr("Collected files"),
             Section::Records => tr("Records of plugins"),
             Section::Layers => tr("Layers"),
@@ -173,6 +176,7 @@ impl Section {
             Section::NumberingSchemes => a.numbering_schemes == b.numbering_schemes,
             Section::ComparisonSchemes => a.comparison_schemes == b.comparison_schemes,
             Section::PanelLabelSchemes => a.panel_label_schemes == b.panel_label_schemes,
+            Section::AddressSchemes => a.address_schemes == b.address_schemes,
             Section::CollectedFiles => a.collected_files == b.collected_files,
             Section::Records => a.record_kinds == b.record_kinds && a.records == b.records,
             Section::Layers => a.layers == b.layers && a.line_types == b.line_types && a.default_layers == b.default_layers,
@@ -296,6 +300,7 @@ impl Section {
             Section::NumberingSchemes => to.numbering_schemes = from.numbering_schemes.clone(),
             Section::ComparisonSchemes => to.comparison_schemes = from.comparison_schemes.clone(),
             Section::PanelLabelSchemes => to.panel_label_schemes = from.panel_label_schemes.clone(),
+            Section::AddressSchemes => to.address_schemes = from.address_schemes.clone(),
             Section::CollectedFiles => to.collected_files = from.collected_files.clone(),
             Section::Records => {
                 to.record_kinds = from.record_kinds.clone();

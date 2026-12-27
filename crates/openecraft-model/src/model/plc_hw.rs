@@ -200,6 +200,9 @@ pub struct Station {
     /// Device description of the head (CPU, coupler).
     pub device: String,
     pub scheme: Scheme,
+    /// The address scheme of the library its addresses follow in place of `scheme`, by name; empty: none (F10.4).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub address_scheme: String,
     /// Hidden ID of the bus system the station is connected to (0: none).
     #[serde(skip_serializing_if = "is_zero")]
     pub bus: u64,
@@ -462,6 +465,9 @@ pub fn card_address(prj: &super::Project, card: &str, input: bool, n: u32) -> St
 pub fn sub_address(prj: &super::Project, card: &str, sub: u8, input: bool, n: u32) -> String {
     let data = prj.plc_cards.get(card).cloned().unwrap_or_default();
     let start = data.sub_start(sub, input);
+    if let Some(address) = super::address_schemes::of_card(prj, card).and_then(|s| s.bit(input, start + n / 8, n % 8)) {
+        return address;
+    }
     prj.plc.station_by_id(data.station).map(|s| s.scheme).unwrap_or_default().format(
         input,
         start,
@@ -482,9 +488,23 @@ pub fn sub_word_address(prj: &super::Project, card: &str, sub: u8, input: bool, 
     let start = data.sub_start(sub, input);
     let scheme = prj.plc.station_by_id(data.station).map(|s| s.scheme).unwrap_or_default();
     match prefix.filter(|_| scheme != Scheme::Rockwell) {
-        Some(prefix) => format!("{prefix}{}", start + n * word_width(prefix)),
-        None => scheme.format_word(input, start + 2 * n, n, data.slot.trim().parse().unwrap_or(0)),
+        // A prefix the scheme of the station has a format for follows it.
+        Some(prefix) if own_prefix(prefix) || super::address_schemes::of_card(prj, card).is_none() => format!("{prefix}{}", start + n * word_width(prefix)),
+        _ if scheme != Scheme::Rockwell => word_at(prj, card, input, start + 2 * n),
+        _ => scheme.format_word(input, start + 2 * n, n, data.slot.trim().parse().unwrap_or(0)),
     }
+}
+
+/// The address of the word at `byte` in the scheme of the station of `card` (not Rockwell, which counts channels).
+pub fn word_at(prj: &super::Project, card: &str, input: bool, byte: u32) -> String {
+    let scheme = || prj.plc_cards.get(card).and_then(|c| prj.plc.station_by_id(c.station)).map(|s| s.scheme).unwrap_or_default();
+    super::address_schemes::of_card(prj, card).and_then(|s| s.word(input, byte)).unwrap_or_else(|| scheme().format_word(input, byte, 0, 0))
+}
+
+/// A prefix of word addresses no scheme writes (`AIW`, `AID`, `PIW`): kept when the card is readdressed; `IW` / `%QW`
+/// follow the scheme of the station.
+pub fn own_prefix(prefix: &str) -> bool {
+    !matches!(prefix.trim_start_matches('%').to_ascii_uppercase().as_str(), "IW" | "QW" | "EW" | "AW")
 }
 
 impl crate::symbols::PlcChannel {
@@ -913,6 +933,13 @@ impl StationKind {
 
     pub fn parse(s: &str) -> Option<StationKind> {
         StationKind::ALL.into_iter().find(|k| k.key().eq_ignore_ascii_case(s.trim()))
+    }
+}
+
+impl Station {
+    /// The scheme as the commands name it: the one of the library, else the key of the built-in one.
+    pub fn scheme_key(&self) -> &str {
+        if self.address_scheme.is_empty() { self.scheme.key() } else { &self.address_scheme }
     }
 }
 

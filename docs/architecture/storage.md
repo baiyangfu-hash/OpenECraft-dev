@@ -315,6 +315,10 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   roadmap F16.9) are the kind `panel_label_scheme`, keyed by their names, taken out of the index (`panel_label_schemes`).
   No earlier version knew them: the first save or commit of an older folder only raises its layout. Older builds refuse a
   folder of layout 31 by its layout and an archive of it by the archive version 22.
+- Fourteenth slice (folder layout 32): the PLC address schemes (`Project::address_schemes`, roadmap F10.4) are the kind
+  `address_scheme`, keyed by their names, taken out of the index (`address_schemes`). No earlier version knew them: the
+  first save or commit of an older folder only raises its layout. Older builds refuse a folder of layout 32 by its
+  layout and an archive of it by the archive version 23. A station names its scheme (`address_scheme`).
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own

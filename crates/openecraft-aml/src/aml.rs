@@ -176,7 +176,8 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
         if !own.is_empty() {
             w.open("InternalElement", &[("ID", &guid(&format!("{}/tags", st.name))), ("Name", "PLC tags")]);
             for (name, p) in own {
-                export_tag(&mut w, &st.name, name, p);
+                let p = crate::plc::Point { address: crate::plc::standard(prj, p).into_owned(), ..p.clone() };
+                export_tag(&mut w, &st.name, name, &p);
             }
             role(&mut w, "TagTable");
             w.close("InternalElement");

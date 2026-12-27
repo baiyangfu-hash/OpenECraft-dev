@@ -3,7 +3,7 @@
 //! property arrangement, a function definition, a property definition, a replacement
 //! table, a page template, a layer, the form of a report kind, a rule set, the plot style
 //! table, the dictionary, a labeling scheme, a page type, a report definition, a check scheme, a view definition, a revision style, an
-//! import scheme, an export profile, a numbering scheme of the revision index, a segment definition, a stored script, a numbering scheme of the library items, a comparison scheme) in a minimal envelope (format version, ID, kind, standard, key,
+//! import scheme, an export profile, a numbering scheme of the revision index, a segment definition, a stored script, a numbering scheme of the library items, a comparison scheme, a PLC address scheme) in a minimal envelope (format version, ID, kind, standard, key,
 //! name, the item). The form of a report kind is keyed by its report (`parts_list`); the
 //! plot style table and the dictionary are one item each, keyed `project`; a labeling scheme,
 //! keyed by its name, is taken out of the marking settings of the index (`marking/schemes`); a
@@ -135,7 +135,7 @@ const PROPERTY_DB: &str = "data/property_db.json";
 const ONE: &str = "project";
 
 /// The kinds, with the names of `Project::library_keys`.
-const KINDS: [Kind; 30] = [
+const KINDS: [Kind; 31] = [
     Kind { name: "part", source: Source::List { folder: "parts", key: "number", nested: true }, read: None, traced: false },
     Kind { name: "symbol", source: Source::List { folder: "symbols", key: "key", nested: false }, read: None, traced: false },
     Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks", key: "name" }, read: Some(read::<crate::model::forms::Form> as Read), traced: false },
@@ -166,6 +166,7 @@ const KINDS: [Kind; 30] = [
     Kind { name: "numbering_scheme", source: Source::Whole { file: INDEX, field: "numbering_schemes", key: "kind" }, read: Some(read::<crate::model::numbering_schemes::ItemScheme> as Read), traced: false },
     Kind { name: "comparison_scheme", source: Source::Whole { file: INDEX, field: "comparison_schemes", key: "name" }, read: Some(read::<crate::model::comparison::ComparisonScheme> as Read), traced: false },
     Kind { name: "panel_label_scheme", source: Source::Whole { file: INDEX, field: "panel_label_schemes", key: "name" }, read: Some(read::<crate::model::panel_labels::PanelLabelScheme> as Read), traced: false },
+    Kind { name: "address_scheme", source: Source::Whole { file: INDEX, field: "address_schemes", key: "name" }, read: Some(read::<crate::model::address_schemes::AddressScheme> as Read), traced: false },
 ];
 
 /// The kinds of a folder of layout 9 and before (the first slice of 3.4).
@@ -1196,6 +1197,7 @@ fn take_kind(out: &mut Project, from: &Project, kind: &str) {
         "numbering_scheme" => out.numbering_schemes = from.numbering_schemes.clone(),
         "comparison_scheme" => out.comparison_schemes = from.comparison_schemes.clone(),
         "panel_label_scheme" => out.panel_label_schemes = from.panel_label_schemes.clone(),
+        "address_scheme" => out.address_schemes = from.address_schemes.clone(),
         _ => {
             debug_assert!(false, "a library sync does not take the kind {kind}");
             return;

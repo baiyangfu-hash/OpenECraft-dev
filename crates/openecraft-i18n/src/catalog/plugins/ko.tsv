@@ -28,7 +28,6 @@ Accepts a message as checked, so that it is no longer counted until it changes	�
 Accessory part number, e.g. GEN.GLAND-M25	부속품 부품 번호(예: GEN.GLAND-M25)
 Activates (shows) or deactivates (hides) the content of a project option	프로젝트 옵션의 내용을 활성화(표시)하거나 비활성화(숨기기)합니다
 Additional power loss in W	추가 전력 손실(W)
-Address scheme: siemens, iec or rockwell	주소 체계: siemens, iec 또는 rockwell
 Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a slope, or on a flat roof tilted or east-west on ballasted mounting bases; without x and z in the middle of the front or right slope. Without building and roof a freestanding array on the plot: rows of tilted tables on rammed posts, without x and z in front of what stands in the plant. The modules and the mounting material go into the bill of materials	지붕에 태양광 어레이를 추가합니다: 경사 지붕면과 평행하게 레일과 지붕 후크 위에 모듈 열을 놓거나, 평지붕에는 기울여 또는 동서 방향으로 밸러스트 가대 위에 놓습니다. x와 z가 없으면 앞쪽 또는 오른쪽 지붕면의 가운데에 놓습니다. 건물과 지붕이 없으면 부지에 지상형 어레이를 만듭니다: 항타 말뚝 위에 기울어진 가대를 열로 놓으며, x와 z가 없으면 설비에 있는 것의 앞에 놓습니다. 모듈과 설치 자재는 자재 명세서에 들어갑니다
 Adds a bent and drilled copper bar (or replaces the one of the same name in the enclosure)	굽힘 및 드릴 가공된 동바를 추가합니다(또는 외함에서 같은 이름의 동바를 대체합니다)
 Adds a cable gland of its size for every cable that leaves an enclosure and finds no free gland: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	외함을 나가면서 빈 글랜드를 찾지 못한 각 케이블에 크기에 맞는 케이블 글랜드를 추가합니다: 실내 기기는 천장면, 필드 또는 벽걸이 외함은 바닥면

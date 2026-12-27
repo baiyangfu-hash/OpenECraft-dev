@@ -576,7 +576,7 @@ impl DerivedRows {
             .map(|p| {
                 let mut values = crate::reports::plc_cells(&p).map(|v| text_value(&v)).to_vec();
                 let card = prj.plc_cards.get(&p.card).cloned().unwrap_or_default();
-                let (byte, bit) = address_numbers(&p.address);
+                let (byte, bit) = address_numbers(&openecraft_core::plc::standard(prj, &p));
                 values.extend([
                     text_value(&p.symbolic),
                     text_value(&p.data_type),

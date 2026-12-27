@@ -246,6 +246,7 @@ project_fields!(
     numbering_schemes: Vec<crate::model::numbering_schemes::ItemScheme>,
     comparison_schemes: Vec<crate::model::comparison::ComparisonScheme>,
     panel_label_schemes: Vec<crate::model::panel_labels::PanelLabelScheme>,
+    address_schemes: Vec<crate::model::address_schemes::AddressScheme>,
     collected_files: Vec<Document>,
     bill_numbers: crate::model::bill_numbers::BillNumbers,
     record_kinds: BTreeMap<String, crate::model::records::RecordKind>,

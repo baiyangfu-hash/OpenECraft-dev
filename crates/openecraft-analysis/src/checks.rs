@@ -327,12 +327,13 @@ fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str,
     let tables = openecraft_core::block_format::tables::used_global(prj).into_iter().map(|table| ("table", table));
     let labeling = openecraft_core::marking::scheme(prj, None).map(|s| ("labeling_scheme", s.name));
     let labels = prj.pages.iter().filter(|p| !p.label_scheme.is_empty() && prj.library_panel_label_scheme(&p.label_scheme).is_some()).map(|p| ("panel_label_scheme", p.label_scheme.clone()));
+    let addresses = prj.plc.stations.iter().filter(|s| prj.library_address_scheme(&s.address_scheme).is_some()).map(|s| ("address_scheme", s.address_scheme.clone()));
     let numbering = openecraft_core::item_numbers::stored(prj).into_iter().map(|i| ("numbering_scheme", i.kind.to_string()));
     let arrangements = prj.scheme_usage().into_keys().map(|name| ("property_scheme", name));
     let marking = &prj.revision_marking;
     let chosen = [("check_scheme", &prj.check_settings.scheme_id), ("revision_style", &marking.style), ("revision_index_scheme", &marking.index_scheme)];
     let chosen = chosen.into_iter().filter_map(|(kind, id)| prj.key_of_id(kind, id).map(|key| (kind, key)));
-    frames.chain(title_blocks).chain(symbols).chain(reports).chain(tables).chain(labeling).chain(labels).chain(numbering).chain(arrangements).chain(chosen).collect()
+    frames.chain(title_blocks).chain(symbols).chain(reports).chain(tables).chain(labeling).chain(labels).chain(addresses).chain(numbering).chain(arrangements).chain(chosen).collect()
 }
 
 /// Texts that cannot be read on the pages of the items (schematics, overviews, graphics), one
@@ -520,6 +521,7 @@ fn check_standards(prj: &Project, used: &std::collections::BTreeSet<(&'static st
             "report_definition" => issue!(Severity::Warning, None, "Report definition {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "table" => issue!(Severity::Warning, None, "Replacement table {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "labeling_scheme" => issue!(Severity::Warning, None, "Labeling scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "address_scheme" => issue!(Severity::Warning, None, "The PLC address scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "panel_label_scheme" => issue!(Severity::Warning, None, "Label scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "numbering_scheme" => issue!(Severity::Warning, None, "The numbering scheme of the kind {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "property_scheme" => issue!(Severity::Warning, None, "Property arrangement {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
