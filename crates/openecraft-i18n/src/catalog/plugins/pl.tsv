@@ -1806,3 +1806,5 @@ z of the foot of the rod in the floor plan of the building, mm	z podstawy iglicy
 {}: part {} is discontinued, successor {}	{}: artykuł {} jest wycofany, następca {}
 {}: the program to run is missing	{}: brak programu do uruchomienia
 {}: {} is too large	{}: {} jest za duże
+Distance to the right in mm	Odległość w prawo w mm
+Distance downwards in mm	Odległość w dół w mm

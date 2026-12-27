@@ -67,6 +67,14 @@ los muestran.
   colocar" con sus dimensiones reales tomadas de los datos de artículos (contactor +
   bloque auxiliar se suman en profundidad, los regleteros son tan largos como sus bornes
   y reservas) y se ajustan a los carriles; girar, eliminar.
+- Varios aparatos de una vez: Ctrl+clic o Mayús+clic los elige en la lista, *Colocar …
+  aparatos en fila* toma todos los que muestra (el filtro la reduce). Un clic coloca el
+  primero y cada uno de los demás junto al anterior: en la dirección y a la *Distancia*
+  ajustadas sobre la vista (`R` gira la dirección), en el carril donde está el primero o en
+  la cara, saltando los aparatos que ya hay. Los que no caben en el carril o la cara quedan
+  para el siguiente clic. Comandos: `place_devices_in_row`; `place_mounting_profile` coloca
+  un carril, una canaleta o un sistema de barras de una longitud, `rename_enclosure` da otro
+  nombre a un armario con sus páginas de distribución.
 - Cortar, copiar y pegar en la vista frontal: haga clic con el botón derecho en un
   elemento para *Cortar*, *Copiar*, *Pegar*, *Propiedades* y *Quitar* (los dispositivos
   vuelven a los dispositivos por colocar), o `Ctrl+X` / `Ctrl+C` / `Ctrl+V`. Los
@@ -215,6 +223,14 @@ los muestran.
   las páginas de distribución de montaje nombran los aparatos cuyo identificador no cabe con
   el mismo número que la leyenda del armario. Comandos: `number_panel_legend`,
   `set_panel_item` con `legend_number`.
+- Los elementos también se editan en la página de distribución de montaje: con la
+  herramienta de selección arrastre un aparato, un carril o una canaleta para moverlo en
+  pasos de 5 mm (lo montado en él lo acompaña, un aparato encaja en el carril sobre el que
+  queda), muévalo con las teclas de flecha, gírelo o bórrelo. La página no guarda copia: la
+  vista 3D y las demás páginas del armario muestran el cambio al instante. Un clic
+  selecciona el elemento también en el diseño del armario, donde se ven sus
+  propiedades; un doble clic lo abre allí. Una página liberada queda como está. Comandos:
+  `move_panel_items`, `remove_panel_items`.
 - Una página de distribución de montaje puede mostrar una sola cara
   (`set_page --mounting_face door`, `all` para todas de nuevo): solo la parte de la cara
   que ocupan sus aparatos, con 40 mm alrededor, en trazos y a la mayor escala que cabe,

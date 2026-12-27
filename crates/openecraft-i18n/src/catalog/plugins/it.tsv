@@ -1803,3 +1803,5 @@ z of the foot of the rod in the floor plan of the building, mm	z del piede dell'
 {}: part {} is discontinued, successor {}	{}: l'articolo {} è fuori produzione, successore {}
 {}: the program to run is missing	{}: manca il programma da eseguire
 {}: {} is too large	{}: {} è troppo grande
+Distance to the right in mm	Distanza verso destra in mm
+Distance downwards in mm	Distanza verso il basso in mm

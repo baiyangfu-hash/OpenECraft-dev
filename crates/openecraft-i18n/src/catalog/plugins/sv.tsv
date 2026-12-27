@@ -1803,3 +1803,5 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {}: part {} is discontinued, successor {}	{}: artikel {} har utgått, efterföljare {}
 {}: the program to run is missing	{}: programmet som ska köras saknas
 {}: {} is too large	{}: {} är för stort
+Distance to the right in mm	Avstånd åt höger i mm
+Distance downwards in mm	Avstånd nedåt i mm

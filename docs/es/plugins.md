@@ -1431,6 +1431,11 @@ error. Las consultas de elementos devuelven `rotation` y `effective_rotation`.
 alrededor de sus centros e intercambia la anchura y la altura, como la acción Girar del
 editor.
 
+`move_panel_items(ids, dx, dy)` mueve elementos sobre su cara con todo lo montado en ellos
+y devuelve cada elemento movido; un aparato movido sin su carril encaja en el carril sobre
+el que queda. `remove_panel_items(ids)` quita elementos del armario y devuelve los aparatos
+que hay que colocar de nuevo (`devices_to_place`).
+
 Los parámetros booleanos opcionales ofrecen en el editor Usar el valor predeterminado del
 plugin, Activado y Desactivado. El primero omite el argumento, de modo que los plugins
 externos conservan sus valores por defecto documentados; un falso explícito sigue siendo

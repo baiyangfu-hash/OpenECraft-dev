@@ -3870,3 +3870,14 @@ Same number for the same part	相同部件使用相同编号
 Number the legend	为图例编号
 Items numbered: {}	已编号的项目：{}
 Remove the numbers	删除编号
+Placing {} devices in a row	正在成排放置 {} 个设备
+Place {} devices in a row	成排放置 {} 个设备
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	一次放置列表中的所有设备，每个紧挨前一个。在列表中 Ctrl+单击或 Shift+单击可选择其中一些。
+Devices placed: {}	已放置设备：{}
+Devices placed: {}, no room here for {}	已放置设备：{}，此处放不下 {} 个
+To the right	向右
+To the left	向左
+Downwards	向下
+Upwards	向上
+An enclosure named {} already exists	名为 {} 的机柜已存在
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	安装布局 – 拖动设备、导轨和线槽可在机柜中移动它们；双击显示属性

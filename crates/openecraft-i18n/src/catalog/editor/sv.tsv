@@ -3998,3 +3998,14 @@ Same number for the same part	Samma nummer för samma artikel
 Number the legend	Numrera förklaringen
 Items numbered: {}	Numrerade element: {}
 Remove the numbers	Ta bort numren
+Placing {} devices in a row	Placerar {} apparater i rad
+Place {} devices in a row	Placera {} apparater i rad
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Placerar alla apparater i listan på en gång, var och en bredvid den föregående. Ctrl+klick eller Skift+klick i listan väljer några av dem.
+Devices placed: {}	Placerade apparater: {}
+Devices placed: {}, no room here for {}	Placerade apparater: {}, ingen plats här för {}
+To the right	Åt höger
+To the left	Åt vänster
+Downwards	Nedåt
+Upwards	Uppåt
+An enclosure named {} already exists	Ett skåp med namnet {} finns redan
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Monteringslayout – dra apparater, skenor och kanaler för att flytta dem i skåpet; dubbelklicka för egenskaperna

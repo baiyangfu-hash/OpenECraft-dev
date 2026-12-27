@@ -3877,3 +3877,14 @@ Same number for the same part	同じ部品には同じ番号
 Number the legend	凡例に番号を付ける
 Items numbered: {}	番号を付けた項目: {}
 Remove the numbers	番号を削除
+Placing {} devices in a row	{} 台の機器を一列に配置中
+Place {} devices in a row	{} 台の機器を一列に配置
+Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	一覧のすべての機器を一度に、それぞれ前の機器の隣に配置します。一覧で Ctrl+クリックまたは Shift+クリックすると一部を選択します。
+Devices placed: {}	配置した機器: {}
+Devices placed: {}, no room here for {}	配置した機器: {}、ここに {} 台分の場所がありません
+To the right	右へ
+To the left	左へ
+Downwards	下へ
+Upwards	上へ
+An enclosure named {} already exists	{} という名前の盤はすでにあります
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	取付図 – 機器、レール、ダクトをドラッグすると盤内で移動します。ダブルクリックでプロパティを表示します
