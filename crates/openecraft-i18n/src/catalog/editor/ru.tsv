@@ -175,6 +175,7 @@ Add user	Добавить пользователя
 Add view	Добавить вид
 Added to both ends of the length for the cut length (insertion depth)	Прибавляется к длине на обоих концах для длины отрезка (глубина вставки)
 Added to each cable end in the enclosure	Прибавляется к каждому концу кабеля в шкафу
+Added to the device with the part	Добавляется к устройству вместе с изделием
 Added {} to Vault	{} добавлен в Vault
 Additional power loss	Дополнительные потери мощности
 Address scheme	Схема адресации
@@ -815,6 +816,7 @@ Deselect	Снять выбор
 Designation side	Сторона обозначения
 Designations separated by blanks; empty: those of the symbol	Обозначения через пробел; пусто: обозначения символа
 Destination: each end shows the connection point at the other end	Адресная: каждый конец показывает точку подключения на другом конце
+Device box with corners	Блок устройства с углами
 Device description (GSDML, ESI)	Описание устройства (GSDML, ESI)
 Device descriptions	Описания устройств
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Описания устройств PROFINET (GSDML) и EtherCAT (ESI)
@@ -948,6 +950,7 @@ Drawn as a connection dot; the routing stays	Рисуется как точка 
 Drawn form	Нарисованная форма
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Рисует выбранные размещения символа во всём проекте другим символом за один шаг отмены, без выделения их на страницах
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Чертит функцию выбранного символа ещё раз, например на однолинейном или обзорном листе: новый символ показывает её данные
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Рисует страницы и 3D-виды с помощью OpenGL 3 / WebGL 2, намного быстрее для больших страниц и помещений; выкл.: рисует процессор
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Рисует выделенные символы, тексты, изображения и фигуры поверх других того же вида
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Рисует выделенные символы, тексты, изображения и фигуры под другими того же вида
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Рисует клеммную колодку с клеммами и перемычками, кабели с их жилами или медные шины для цеха вместо таблицы; столбцы формы не используются
@@ -1242,6 +1245,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Графическая линия
 Graphic rectangle	Графический прямоугольник
 Graphical form	Графическая форма
+Graphics card	Видеокарта
 Greatest distance of the conductor holders on the roof and on the walls	Наибольшее расстояние между держателями проводника на крыше и на стенах
 Greatest distance of the posts along a table	Наибольшее расстояние между стойками вдоль стола
 Greatest distance of the roof hooks along a rail	Наибольшее расстояние кровельных крюков вдоль рейки
@@ -1750,6 +1754,7 @@ Names as its author	Указывает автором
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Имена: letter (буквенный код), n (счётчик), page, column и row (место размещения устройства), соединённые знаком &; pad_digits(page, 2) записывает страницу 9 как 09. Без n второе устройство в том же месте получает .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Имена: letter (буквенный код), n (счётчик), page, column и row (место главной функции), соединённые знаком &
 Navigators	Навигаторы
+Nested in {}	Вложено в {}
 Neutral exchange file…	Нейтральный файл обмена…
 New	Создать
 New barrier	Новое ограждение
@@ -1997,7 +2002,6 @@ Open demo project	Открыть демонстрационный проект
 Open door	Открыть дверь
 Open in a new page tab	Открыть в новой вкладке листа
 Open in new window	Открыть в новом окне
-Open link	Открыть ссылку
 Open local recovery copy	Открыть локальную копию восстановления
 Open or create a project first	Сначала откройте или создайте проект
 Open project	Открыть проект
@@ -2507,6 +2511,7 @@ Representation {} added to macro {}	Представление {} добавле
 Representation {} of macro {} replaced	Представление {} макроса {} заменено
 Requester	Инициатор
 Required in the surroundings	Требуется в окружении
+Required: it comes with the part	Обязательно: добавляется вместе с изделием
 Reservation	Резервирование
 Reservations	Резервирования
 Reserve per cable end	Запас на конец кабеля
@@ -3056,6 +3061,7 @@ Test joints	Контрольные соединения
 Text contrast	Контраст текста
 Text offset	Смещение текста
 Text size	Размер текста
+Texts in the page scale	Тексты в масштабе страницы
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal позволяет только искать и читать изделия: откройте окно портала данных, чтобы добавить его изделия.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Центр вставки находит символы, макросы, устройства и неразмещённые функции; избранные и недавно использованные идут первыми.
 The PLC runs: {} cycles of {} ms	ПЛК работает: {} циклов по {} ms
@@ -3299,7 +3305,6 @@ The sun does not rise or set on this day	Солнце в этот день не 
 The sun is below the horizon	Солнце ниже горизонта
 The sun is seen from a seat	Солнце видно с места
 The symbol is no longer in the library	Символа больше нет в библиотеке
-The symbol is placed in the project	Символ используется в проекте
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Система не сообщает, где находятся окна: скопируйте лист через его контекстное меню › Копировать в проект.
 The tables the plugins show of the open project, up to date after every change	Таблицы, которые плагины показывают по открытому проекту, актуальные после каждого изменения
 The target languages changed meanwhile	Целевые языки тем временем изменились
@@ -3531,6 +3536,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Начинаются ли столбцы заново на каждой странице или продолжаются по страницам проекта или одной структуры
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Пока инструмент ждёт точку: введите её в мм как x y от базовой точки, @dx dy или @длина<угол от последней точки либо !x y на странице; действует как щелчок
 Who created the project on the project server and when; not the drawing author below	Кто и когда создал проект на сервере проектов; это не автор чертежа ниже
+Whole accessory list: {}	Весь список принадлежностей: {}
 Whole building	Всё здание
 Whole line-up	Весь ряд
 Whole words	Слова целиком

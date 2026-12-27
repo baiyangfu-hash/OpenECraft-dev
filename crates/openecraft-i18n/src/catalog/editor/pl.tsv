@@ -175,6 +175,7 @@ Add user	Dodaj użytkownika
 Add view	Dodaj widok
 Added to both ends of the length for the cut length (insertion depth)	Dodawany do długości na obu końcach w celu uzyskania długości cięcia (głębokość wsunięcia)
 Added to each cable end in the enclosure	Dodawany do każdego końca kabla w obudowie
+Added to the device with the part	Dodawane do urządzenia razem z artykułem
 Added {} to Vault	Dodano {} do Vault
 Additional power loss	Dodatkowe straty mocy
 Address scheme	Schemat adresowania
@@ -816,6 +817,7 @@ Deselect	Usuń zaznaczenie
 Designation side	Strona oznaczenia
 Designations separated by blanks; empty: those of the symbol	Oznaczenia rozdzielone spacjami; puste: oznaczenia symbolu
 Destination: each end shows the connection point at the other end	Cel: każdy koniec pokazuje punkt połączenia na drugim końcu
+Device box with corners	Skrzynka urządzenia z narożnikami
 Device description (GSDML, ESI)	Opis urządzenia (GSDML, ESI)
 Device descriptions	Opisy urządzeń
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Opisy urządzeń PROFINET (GSDML) i EtherCAT (ESI)
@@ -949,6 +951,7 @@ Drawn as a connection dot; the routing stays	Rysowany jako punkt połączenia; p
 Drawn form	Formularz rysowany
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Rysuje wybrane umieszczenia symbolu w całym projekcie innym symbolem w jednym kroku cofania, bez zaznaczania ich na stronach
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Rysuje funkcję zaznaczonego symbolu jeszcze raz, np. na stronie jednokreskowej lub przeglądowej: nowy symbol pokazuje jej dane
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Rysuje strony i widoki 3D za pomocą OpenGL 3 / WebGL 2, znacznie szybciej przy dużych stronach i pomieszczeniach; wył.: rysuje procesor
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Rysuje zaznaczone symbole, teksty, obrazy i kształty nad innymi tego samego rodzaju
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Rysuje zaznaczone symbole, teksty, obrazy i kształty pod innymi tego samego rodzaju
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Rysuje listwę z zaciskami i mostkami, kable z ich żyłami lub szyny miedziane dla warsztatu zamiast tabeli; kolumny formularza nie są używane
@@ -1243,6 +1246,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Linia graficzna
 Graphic rectangle	Prostokąt graficzny
 Graphical form	Formularz graficzny
+Graphics card	Karta graficzna
 Greatest distance of the conductor holders on the roof and on the walls	Największy odstęp uchwytów przewodu na dachu i na ścianach
 Greatest distance of the posts along a table	Największy odstęp słupów wzdłuż stołu
 Greatest distance of the roof hooks along a rail	Największy odstęp haków dachowych wzdłuż szyny
@@ -1752,6 +1756,7 @@ Names as its author	Podaje jako autora
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nazwy: letter (litery identyfikacyjne), n (licznik), page, column i row (miejsce umieszczenia urządzenia), połączone znakiem &; pad_digits(page, 2) zapisuje stronę 9 jako 09. Bez n drugie urządzenie w tym samym miejscu otrzymuje .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nazwy: letter (litery identyfikacyjne), n (licznik), page, column i row (miejsce funkcji głównej), połączone znakiem &
 Navigators	Nawigatory
+Nested in {}	Zagnieżdżone w {}
 Neutral exchange file…	Neutralny plik wymiany…
 New	Nowy
 New barrier	Nowa osłona
@@ -1999,7 +2004,6 @@ Open demo project	Otwórz projekt demonstracyjny
 Open door	Otwórz drzwi
 Open in a new page tab	Otwórz w nowej karcie strony
 Open in new window	Otwórz w nowym oknie
-Open link	Otwórz łącze
 Open local recovery copy	Otwórz lokalną kopię odzyskiwania
 Open or create a project first	Najpierw otwórz lub utwórz projekt
 Open project	Otwórz projekt
@@ -2509,6 +2513,7 @@ Representation {} added to macro {}	Dodano reprezentację {} do makra {}
 Representation {} of macro {} replaced	Zastąpiono reprezentację {} makra {}
 Requester	Wnioskodawca
 Required in the surroundings	Wymagane w otoczeniu
+Required: it comes with the part	Wymagane: dodawane razem z artykułem
 Reservation	Rezerwacja
 Reservations	Rezerwacje
 Reserve per cable end	Naddatek na koniec kabla
@@ -3058,6 +3063,7 @@ Test joints	Złącza kontrolne
 Text contrast	Kontrast tekstu
 Text offset	Przesunięcie tekstu
 Text size	Rozmiar tekstu
+Texts in the page scale	Teksty w skali strony
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal umożliwia tylko wyszukiwanie i odczyt artykułów: otwórz okno portalu danych, aby dodać jego artykuły.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Centrum wstawiania znajduje symbole, makra, urządzenia i nieumieszczone funkcje; ulubione i ostatnio używane są na początku.
 The PLC runs: {} cycles of {} ms	PLC pracuje: liczba cykli {}, czas cyklu {} ms
@@ -3301,7 +3307,6 @@ The sun does not rise or set on this day	Słońce tego dnia nie wschodzi ani nie
 The sun is below the horizon	Słońce jest pod horyzontem
 The sun is seen from a seat	Słońce jest widoczne z miejsca siedzącego
 The symbol is no longer in the library	Symbolu nie ma już w bibliotece
-The symbol is placed in the project	Symbol jest używany w projekcie
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	System nie podaje, gdzie są okna: skopiuj stronę przez jej menu kontekstowe › Kopiuj do projektu.
 The tables the plugins show of the open project, up to date after every change	Tabele, które wtyczki pokazują dla otwartego projektu, aktualne po każdej zmianie
 The target languages changed meanwhile	Języki docelowe zmieniły się w międzyczasie
@@ -3534,6 +3539,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Czy kolumny zaczynają się od nowa na każdej stronie, czy są kontynuowane na stronach projektu lub tej samej struktury
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Gdy narzędzie czeka na punkt: wpisz go w mm jako x y od punktu bazowego, @dx dy lub @długość<kąt od ostatniego punktu albo !x y na stronie; działa jak kliknięcie
 Who created the project on the project server and when; not the drawing author below	Kto i kiedy utworzył projekt na serwerze projektów; nie jest to autor rysunku poniżej
+Whole accessory list: {}	Cała lista akcesoriów: {}
 Whole building	Cały budynek
 Whole line-up	Cały szereg
 Whole words	Całe wyrazy
