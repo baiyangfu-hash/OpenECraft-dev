@@ -3051,6 +3051,7 @@ Only parts whose function template provides the device's main function	Nur Artik
 Only placed contacts	Nur platzierte Kontakte	Seulement les contacts placés	Solo contactos colocados
 Only rows that pass all filters are shown	Nur Zeilen, die alle Filter erfüllen, werden angezeigt	Seules les lignes qui passent tous les filtres sont affichées	Solo se muestran las filas que cumplen todos los filtros
 Only suggest changes of safety checks and rule sets	Änderungen von Sicherheitsprüfungen und Regelsätzen nur vorschlagen	Seulement proposer les modifications des vérifications de sécurité et des jeux de règles	Solo proponer cambios de comprobaciones de seguridad y conjuntos de reglas
+Only tags with a question mark (pasted to number later)	Nur Kennzeichen mit Fragezeichen (eingefügt, um später nummeriert zu werden)	Seulement les repères avec un point d'interrogation (collés pour être numérotés plus tard)	Solo identificadores con signo de interrogación (pegados para numerar después)
 Only the current page	Nur die aktuelle Seite	Seulement la page actuelle	Solo la página actual
 Only the devices wired directly (with cable and core)	Nur direkt verdrahtete Betriebsmittel (mit Kabel und Ader)	Seulement les appareils câblés directement (avec câble et conducteur)	Solo los dispositivos cableados directamente (con cable y conductor)
 Only the differing aspects of another page	Nur die abweichenden Aspekte einer anderen Seite	Seulement les aspects différents d'une autre page	Solo los aspectos distintos de otra página
@@ -3304,6 +3305,7 @@ Paste pages	Seiten einfügen	Coller les pages	Pegar páginas
 Paste pages adapted	Seiten angepasst einfügen	Coller les pages adaptées	Pegar páginas adaptadas
 Paste pages adapted…	Seiten angepasst einfügen…	Coller les pages adaptées…	Pegar páginas adaptadas…
 Paste rows	Zeilen einfügen	Coller des lignes	Pegar filas
+Paste to number later	Einfügen, später nummerieren	Coller, numéroter plus tard	Pegar y numerar después
 Patches of sunlight	Sonnenflecken	Taches de soleil	Manchas de sol
 Path	Pfad	Chemin	Ruta
 Path areas	Pfadbereiche	Zones de chemin	Áreas de ruta
@@ -4899,6 +4901,7 @@ The parts folder could not be switched.	Zum Artikelordner konnte nicht gewechsel
 The parts folder is being read.	Der Artikelordner wird gelesen.	Le dossier d'articles est en cours de lecture.	Se está leyendo la carpeta de artículos.
 The parts folders the parts database is kept in: switch, add a folder, start a new database	Die Artikelordner, in denen die Artikeldatenbank liegt: wechseln, einen Ordner hinzufügen, eine neue Datenbank beginnen	Les dossiers d'articles où la base d'articles est conservée : changer, ajouter un dossier, commencer une nouvelle base	Las carpetas de artículos donde se guarda la base de datos de artículos: cambiar, añadir una carpeta, empezar una base nueva
 The parts of {} have no open function to place	Die Artikel von {} haben keine offene Funktion zum Platzieren	Les articles de {} n'ont aucune fonction ouverte à placer	Los artículos de {} no tienen ninguna función abierta que colocar
+The pasted devices get tags with a question mark (-K1?); the device numbering gives them their numbers	Die eingefügten Betriebsmittel erhalten Kennzeichen mit Fragezeichen (-K1?); die Betriebsmittelnummerierung gibt ihnen ihre Nummern	Les appareils collés reçoivent des repères avec un point d'interrogation (-K1?) ; la numérotation des appareils leur donne leurs numéros	Los dispositivos pegados reciben identificadores con un signo de interrogación (-K1?); la numeración de dispositivos les da sus números
 The pasted functions keep their device tags: they join the device of the same tag instead of becoming a new one	Die eingefügten Funktionen behalten ihre Betriebsmittelkennzeichen: Sie gehören zum Betriebsmittel mit demselben Kennzeichen, statt ein neues zu werden	Les fonctions collées gardent leurs repères d'appareil : elles rejoignent l'appareil du même repère au lieu d'en devenir un nouveau	Las funciones pegadas conservan sus identificadores de dispositivo: se unen al dispositivo del mismo identificador en lugar de convertirse en uno nuevo
 The picture cannot be read	Das Bild kann nicht gelesen werden	L'image ne peut pas être lue	No se puede leer la imagen
 The plane C0 of its light distribution turns with it	Die Ebene C0 ihrer Lichtverteilung dreht sich mit	Le plan C0 de sa distribution lumineuse tourne avec lui	El plano C0 de su distribución luminosa gira con ella
