@@ -119,6 +119,55 @@ fn a_project_put_back_after_a_refused_edit_is_counted_right() {
 }
 
 #[test]
+fn a_counter_kept_under_the_text_of_a_level_keeps_the_row_it_moves_to() {
+    use crate::allocation::DEVICE;
+    // As a file of 0.1.6 is read whose structure GONE nothing uses.
+    let mut part = project();
+    part.numbering.set_counter(DEVICE, "=GONE-K{n}", Some(3));
+    part.sync_device_ids();
+    let pages = part.pages.clone();
+    let mut used = IdUse::of(&mut part, &pages);
+    let mut whole = part.clone();
+    for function in ["GONE", "", "A1", "GONE", ""] {
+        part.pages[0].function = function.into();
+        whole.pages[0].function = function.into();
+        whole.sync_device_ids();
+        if !part.sync_ids_of(&mut used) {
+            // As the session does it.
+            part.sync_device_ids();
+            let pages = part.pages.clone();
+            used = IdUse::of(&mut part, &pages);
+        }
+        assert!(part == whole && part.device_ids_current(), "the page in {function:?}");
+        assert_eq!(part.next_tag("=GONE", "K"), "=GONE-K3", "the page in {function:?}");
+    }
+}
+
+#[test]
+fn the_values_of_an_id_two_objects_have_stay_with_the_one_left() {
+    let prop = crate::schema::builtin_by_name(crate::structure::FURTHER_DESIGNATIONS).expect("built in").id;
+    let mut prj = project();
+    for page in 0..2 {
+        let mut s = SymbolInst { id: 100, sym: "coil".into(), ..SymbolInst::default() };
+        s.set_tag("-Q1");
+        prj.pages[page].symbols.push(s);
+    }
+    prj.sync_device_ids();
+    prj.property_rows.set(100, prop, 0, Some(PropValue::Text("a value".into())));
+    // The first edit that counts deletes one of the two.
+    let committed = prj.pages.clone();
+    prj.pages[0].symbols.clear();
+    let mut used = IdUse::of(&mut prj, &committed);
+    for left in [1, 0] {
+        let mut whole = prj.clone();
+        whole.sync_device_ids();
+        assert!(prj.sync_ids_of(&mut used) && prj == whole);
+        assert_eq!(prj.property_rows.of_object(100).count(), left);
+        prj.pages[1].symbols.clear();
+    }
+}
+
+#[test]
 fn another_list_of_pages_is_left_to_the_sync_of_the_project() {
     let mut prj = project();
     let pages = prj.pages.clone();

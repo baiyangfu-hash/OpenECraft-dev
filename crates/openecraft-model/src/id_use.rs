@@ -26,7 +26,7 @@ pub struct IdUse {
     /// The functions the further placements name, and the devices with an auxiliary function.
     functions: HashMap<u64, usize>,
     auxiliary: HashMap<String, usize>,
-    /// Two objects of the file have one id: that one is gone from its page does not tell that it is gone.
+    /// Two objects of the file counted have one id: that one is gone from its page does not tell that it is gone.
     repeats: bool,
 }
 
@@ -105,7 +105,10 @@ impl IdUse {
         }
         if !prj.property_rows.is_empty() {
             let mut ids = HashSet::new();
+            // On the pages counted: the edit may have deleted one of the two.
+            let now = std::mem::replace(&mut prj.pages, pages.clone());
             used.repeats = !prj.object_ids().into_iter().all(|id| ids.insert(id));
+            prj.pages = now;
         }
         used
     }
@@ -185,7 +188,7 @@ impl Project {
     /// [`Project::sync_device_ids`] after an edit of what is on the pages, for what it changed: `used` was counted
     /// on the project before it, whose ids were current (or on another one an undo of such edits led away from, when no
     /// values of objects changed). It counts the pages as they are now afterwards. `false`: the list
-    /// of pages changed, nothing was done.
+    /// of pages changed or the counts are no longer of the project, nothing was done.
     pub fn sync_ids_of(&mut self, used: &mut IdUse) -> bool {
         let Some(changed) = used.changed(self) else { return false };
         if changed.is_empty() {
@@ -200,7 +203,7 @@ impl Project {
         for pg in &old {
             used.count_page(pg, false, &mut moved);
         }
-        let mut gone = self.sync_levels_of(used, moved.levels);
+        let (mut gone, rekeyed) = self.sync_levels_of(used, moved.levels);
         gone.extend(self.sync_names_of(used, &moved.tags));
         if moved.tags.iter().any(|t| used.held.contains(t)) {
             self.bind_devices();
@@ -220,12 +223,17 @@ impl Project {
         for i in changed {
             used.pages[i] = self.pages.as_arcs()[i].clone();
         }
+        if rekeyed {
+            // A counter now keeps the row it moved to, which the counts do not know: they are of no page list any more, so
+            // the next sync is the whole one.
+            used.pages.clear();
+        }
         true
     }
 
     /// The rows of the structure levels `moved`: one that is needed now gets a row, that of one nothing needs goes. Gives
-    /// the ids of the rows that went.
-    fn sync_levels_of(&mut self, used: &IdUse, moved: HashSet<(Aspect, String)>) -> Vec<u64> {
+    /// the ids of the rows that went, and whether a counter moved from the text of a level to its row.
+    fn sync_levels_of(&mut self, used: &IdUse, moved: HashSet<(Aspect, String)>) -> (Vec<u64>, bool) {
         let (mut gone, mut missing) = (Vec::new(), Vec::new());
         for (aspect, id) in moved {
             let segments = &mut self.structures.segments;
@@ -237,7 +245,7 @@ impl Project {
             }
         }
         if gone.is_empty() && missing.is_empty() {
-            return gone;
+            return (gone, false);
         }
         missing.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| natural_cmp(&a.1, &b.1)));
         for (aspect, identifier) in missing {
@@ -245,8 +253,8 @@ impl Project {
             self.structures.segments.push(StructureSegment { id, aspect, identifier, description: String::new(), defined: false, sort_key: String::new() });
         }
         self.structures.sort();
-        self.numbering.key_by_ids(&self.structures);
-        gone
+        let rekeyed = self.numbering.key_by_ids(&self.structures);
+        (gone, rekeyed)
     }
 
     /// The ids of the devices `moved`, as [`Project::sync_levels_of`] for the levels.
