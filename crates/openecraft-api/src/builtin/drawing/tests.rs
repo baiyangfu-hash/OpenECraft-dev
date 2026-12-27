@@ -1271,7 +1271,7 @@ fn imported_symbols_are_scaled_with_their_wires_and_keep_their_texts() {
     let mut s = new_session();
     s.project_mut().unwrap().symbols.push(UserSymbol {
         key: "user:big".into(),
-        prims: vec![Prim::Line { a: p(0., -16.), b: p(0., 16.), dashed: false, color: None, width: 0.0 }, Prim::Text { pos: p(4., 0.), text: "BIG".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 }],
+        prims: vec![Prim::Line { a: p(0., -16.), b: p(0., 16.), dashed: Default::default(), color: None, width: 0.0 }, Prim::Text { pos: p(4., 0.), text: "BIG".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 }],
         pins: vec![UserPin { pos: p(0., -16.), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0., 16.), label: "2".into(), internal: false, ..Default::default() }],
         ..Default::default()
     });
@@ -3304,7 +3304,7 @@ fn inputs_of_symbols_are_defined_and_set_by_commands() {
     let mut prj = Project::new_default();
     let page = prj.pages[0].id;
     let pin = |x: f32, label: &str| UserPin { pos: openecraft_core::geom::p(x, -8.0), label: label.into(), ..Default::default() };
-    let line = symbols::Prim::Line { a: openecraft_core::geom::p(0.0, -8.0), b: openecraft_core::geom::p(0.0, 0.0), dashed: false, color: None, width: 0.0 };
+    let line = symbols::Prim::Line { a: openecraft_core::geom::p(0.0, -8.0), b: openecraft_core::geom::p(0.0, 0.0), dashed: Default::default(), color: None, width: 0.0 };
     prj.symbols.push(UserSymbol { key: "user:socket".into(), name: "Socket".into(), letter: "X".into(), func: Func::Main { mirror: false }, prims: vec![line], pins: vec![pin(0.0, "L"), pin(4.0, "D")], ..Default::default() });
     prj.pages[0].symbols.push(SymbolInst { id: 20, sym: "user:socket".into(), tag: "-X1".into(), pos: openecraft_core::geom::p(60.0, 100.0), pins: vec!["L".into(), "D".into()], ..Default::default() });
     prj.fix_next_id();
@@ -3404,6 +3404,36 @@ fn one_macro_holds_four_representation_types_and_each_page_kind_draws_its_own() 
 }
 
 #[test]
+fn copy_symbol_for_all_and_update_macro_leave_out_what_a_working_section_keeps() {
+    use openecraft_core::macros::{self, MacroLibrary};
+    use openecraft_core::{collab::held, forms::{ReportRoot, ViewDef}, model::macro_box::MacroBox};
+    let mut s = crate::builtin::testing::new_session();
+    let prj = s.project_mut().unwrap();
+    *prj = two_coils();
+    let mut second = Page::new(prj.new_id(), "2", "", PageKind::Schematic);
+    second.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: p(60.0, 100.0), tag: "-K2".into(), pins: vec!["A1".into(), "A2".into()], ..Default::default() });
+    prj.pages.push(second);
+    // An outdated box around the first coil of each page.
+    let mut lib = MacroLibrary::default();
+    lib.upsert(macros::from_selection(&prj.pages[0], &[prj.pages[0].symbols[0].id].into(), "Box"));
+    for page in 0..2 {
+        let (id, items) = (prj.new_id(), vec![prj.pages[page].symbols[0].id]);
+        prj.pages[page].macro_boxes.push(MacroBox { id, name: "Box".into(), items, source: 1, ..Default::default() });
+    }
+    prj.forms.view_defs.push(ViewDef { name: "Kept".into(), root: ReportRoot::Page, filter: "page.name = \"2\"".into(), working_section: true, ..Default::default() });
+    prj.sync_device_ids();
+    let limit = held::take(prj, "sub", "Kept").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+    let done = run(&mut s, "update_macro", json!({"macro": lib.to_json(), "name": "Box"})).unwrap();
+    assert_eq!((&done["updated"], &done["kept_by_working_sections"]), (&json!(1), &json!(1)), "{done}");
+    assert!(done["kept_because"].as_str().unwrap().contains("Kept (sub)"), "{done}");
+    let done = run(&mut s, "copy_symbol_for_all", json!({"symbol": "coil", "name": "Mine"})).unwrap();
+    assert_eq!((&done["drawn"], &done["kept_by_working_sections"]), (&json!(2), &json!(1)), "{done}");
+    assert!(done["kept_because"].as_str().unwrap().contains("Kept (sub)"), "{done}");
+    assert_eq!(s.project_mut().unwrap().pages[1].symbols[0].sym, "coil");
+}
+
+#[test]
 fn a_macro_with_parameters_is_defined_and_inserted() {
     let mut s = demo_session();
     let page = s.project().unwrap().pages[1].name.clone();
@@ -3468,4 +3498,27 @@ fn added_symbols_of_a_name_in_use_are_named() {
     assert!(first.get("same_name").is_none(), "{first}");
     let second = run(&mut s, "merge_symbol_definitions", items("user:b")).unwrap();
     assert_eq!((second["added"].as_u64(), &second["same_name"][0]["name"], &second["same_name"][0]["others"][0]), (Some(1), &json!("Pump"), &json!("user:a")), "{second}");
+}
+
+#[test]
+fn new_wires_take_a_colour() {
+    let mut s = new_session();
+    run(&mut s, "add_wire", json!({ "page": "1", "points": [[40, 40], [80, 40]], "color": "BU" })).unwrap();
+    run(&mut s, "add_wire", json!({ "page": "1", "points": [[40, 60], [80, 60]] })).unwrap();
+    let colors: Vec<_> = s.project().unwrap().pages[0].wires.iter().map(|w| w.color.clone()).collect();
+    assert_eq!(colors, ["BU", ""]);
+}
+
+#[test]
+fn own_symbols_are_renamed_and_deleted_while_not_placed() {
+    let mut s = new_session();
+    run(&mut s, "merge_symbol_definitions", json!({ "definitions": { "items": [{ "key": "user:a", "name": "Pump", "pins": [{ "label": "1" }] }] } })).unwrap();
+    run(&mut s, "rename_symbol_definition", json!({ "symbol": "user:a", "name": "Pump 2" })).unwrap();
+    assert_eq!(s.project().unwrap().symbols[0].name, "Pump 2");
+    let placed = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "user:a", "x": 100, "y": 100 })).unwrap();
+    assert!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).is_err());
+    run(&mut s, "delete_items", json!({ "page": "1", "ids": [placed["id"]] })).unwrap();
+    run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).unwrap();
+    assert!(s.project().unwrap().symbols.is_empty());
+    assert!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "coil" })).is_err(), "a built-in symbol stays");
 }
