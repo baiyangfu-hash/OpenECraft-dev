@@ -327,6 +327,7 @@ Function definitions	Toimintomäärittelyt
 Function template	Toimintomalli
 Function test	Toimintakoe
 Function text	Toimintoteksti
+Functional assignment (==)	Toiminnallinen kohdistus (==)
 Functional safety	Toiminnallinen turvallisuus
 Functions	Toiminnot
 Fuse	Sulake
@@ -380,6 +381,7 @@ Inspector	Tarkastaja
 Install	Asenna
 Installation	Sijoitus
 Installation site	Asennuspaikka
+Installation site (++)	Asennuspaikka (++)
 Installer	Asentaja
 Insulating floors and walls (kΩ)	Eristävät lattiat ja seinät (kΩ)
 Insulation	Eristys
@@ -667,6 +669,7 @@ Order number	Tilausnumero
 Orientation	Suunta
 Other	Muu
 Other aspect	Muu aspekti
+Other aspect (#)	Muu aspekti (#)
 Outer diameter	Ulkohalkaisija
 Outline	Ääriviiva
 Output	Lähtö

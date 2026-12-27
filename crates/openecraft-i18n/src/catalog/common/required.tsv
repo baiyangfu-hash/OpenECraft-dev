@@ -243,6 +243,7 @@ Device {} already exists	Betriebsmittel {} existiert bereits	L'appareil {} exist
 Devices	Betriebsmittel	Appareils	Dispositivos
 Devices the project has already: new (default; the macro brings devices with tags of their own), keep (its functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open); on pages of the schematic	Betriebsmittel, die das Projekt schon hat: new (Vorgabe; das Makro bringt Betriebsmittel mit eigenen Kennzeichen), keep (seine Funktionen kommen zum Betriebsmittel mit demselben Kennzeichen) oder later (eigene Betriebsmittel mit einem Kennzeichen wie -K1? für renumber_devices mit only_open); auf Schaltplanseiten	Appareils que le projet a déjà : new (par défaut ; la macro apporte des appareils avec leurs propres repères), keep (ses fonctions rejoignent l'appareil du même repère) ou later (des appareils à part avec un repère comme -K1? pour renumber_devices avec only_open) ; sur les folios de schéma	Equipos que el proyecto ya tiene: new (predeterminado; la macro trae equipos con identificadores propios), keep (sus funciones se unen al equipo del mismo identificador) o later (equipos propios con un identificador como -K1? para renumber_devices con only_open); en páginas de esquema
 Diameter (mm)	Durchmesser (mm)	Diamètre (mm)	Diámetro (mm)
+Digits before the letters	Ziffern vor den Kennbuchstaben	Chiffres avant les lettres	Cifras antes de las letras
 Dimensions	Abmessungen	Dimensions	Dimensiones
 Diode	Diode	Diode	Diodo
 Direction	Richtung	Direction	Dirección
@@ -347,6 +348,7 @@ Function definitions	Funktionsdefinitionen	Définitions de fonction	Definiciones
 Function template	Funktionsvorlage	Modèle de fonction	Plantilla de función
 Function test	Funktionsprüfung	Essai de fonctionnement	Prueba de funcionamiento
 Function text	Funktionstext	Texte de fonction	Texto de función
+Functional assignment (==)	Funktionale Zuordnung (==)	Affectation fonctionnelle (==)	Asignación funcional (==)
 Functional safety	Funktionale Sicherheit	Sécurité fonctionnelle	Seguridad funcional
 Functions	Funktionen	Fonctions	Funciones
 Fuse	Sicherung	Fusible	Fusible
@@ -401,6 +403,7 @@ Inspector	Prüfer	Vérificateur	Inspector
 Install	Installieren	Installer	Instalar
 Installation	Aufstellung	Installation	Instalación
 Installation site	Aufstellungsort	Lieu d'installation	Lugar de instalación
+Installation site (++)	Anlage (++)	Site d'installation (++)	Emplazamiento (++)
 Installer	Errichter	Installateur	Instalador
 Insulating floors and walls (kΩ)	Isolierende Fußböden und Wände (kΩ)	Sols et parois isolants (kΩ)	Suelos y paredes aislantes (kΩ)
 Insulation	Isolierung	Isolant	Aislamiento
@@ -709,6 +712,7 @@ Order number	Bestellnummer	Référence de commande	Número de pedido
 Orientation	Ausrichtung	Orientation	Orientación
 Other	Sonstiges	Autre	Otro
 Other aspect	Sonstiger Aspekt	Autre aspect	Otro aspecto
+Other aspect (#)	Sonstiger Aspekt (#)	Autre aspect (#)	Otro aspecto (#)
 Outer diameter	Außendurchmesser	Diamètre extérieur	Diámetro exterior
 Outline	Kontur	Contour	Contorno
 Output	Ausgang	Sortie	Salida
@@ -1026,6 +1030,7 @@ Stored scripts	Gespeicherte Skripte	Scripts enregistrés	Scripts guardados
 String	String	Chaîne	String
 Strip	Klemmenleiste	Bornier	Regleta
 Structure	Struktur	Structure	Estructura
+Subcounter, the part after the point	Unterzähler, der Teil nach dem Punkt	Sous-compteur, la partie après le point	Subcontador, la parte después del punto
 Subproject name	Name des Teilprojekts	Nom du sous-projet	Nombre del subproyecto
 Subsystem	Teilsystem	Sous-système	Subsistema
 Successor	Nachfolger	Successeur	Sucesor

@@ -297,6 +297,7 @@ Function definitions	Определения функций
 Function template	Шаблон функции
 Function test	Проверка функционирования
 Function text	Текст функции
+Functional assignment (==)	Функциональная принадлежность (==)
 Functional safety	Функциональная безопасность
 Functions	Функции
 Fuse	Предохранитель
@@ -343,6 +344,7 @@ Inspector	Проверяющий
 Install	Установить
 Installation	Установка
 Installation site	Объект установки
+Installation site (++)	Установка (++)
 Installer	Монтажная организация
 Insulating floors and walls (kΩ)	Изолирующие полы и стены (кОм)
 Insulation	Изоляция
@@ -596,6 +598,7 @@ Order number	Номер для заказа
 Orientation	Ориентация
 Other	Прочее
 Other aspect	Прочий аспект
+Other aspect (#)	Прочий аспект (#)
 Outer diameter	Наружный диаметр
 Outline	Контур
 Output	Выход
