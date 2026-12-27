@@ -185,6 +185,7 @@ Designation	Betegnelse
 Device	Enhed
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Enhed (solcellegenerator), som modulerne hører til; dens dele tæller dem så i styklisten
 Device box	Enhedsboks
+Device boxes	Enhedsbokse
 Device connection point	Enhedstilslutningspunkt
 Device description	Enhedsbeskrivelse
 Device tag	Enhedsmærkning
@@ -581,6 +582,7 @@ PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Pakningsstørrelse
 Page	Side
 Page description	Sidebeskrivelse
+Page name	Sidenavn
 Page name as shown by list_pages	Sidenavn som vist af list_pages
 Page name as shown by list_pages (default: all pages)	Sidenavn som vist af list_pages (standard: alle sider)
 Page name {} is used more than once: cross references are ambiguous	Sidenavnet {} bruges mere end én gang: krydsreferencer er tvetydige

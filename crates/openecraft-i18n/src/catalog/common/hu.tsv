@@ -186,6 +186,7 @@ Designation	Megnevezés
 Device	Készülék
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Eszköz (PV-generátor), amelyhez a modulok tartoznak; alkatrészei ekkor számolják őket az anyagjegyzékben
 Device box	Eszközdoboz
+Device boxes	Eszközdobozok
 Device connection point	Eszköz csatlakozási pontja
 Device description	Eszközleírás
 Device tag	Készülékazonosító
@@ -583,6 +584,7 @@ PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Csomagolási egység
 Page	Oldal
 Page description	Oldalleírás
+Page name	Oldalnév
 Page name as shown by list_pages	Oldalnév a list_pages kimenete szerint
 Page name as shown by list_pages (default: all pages)	Oldalnév, ahogy a list_pages megjeleníti (alapértelmezés: minden oldal)
 Page name {} is used more than once: cross references are ambiguous	A(z) {} oldalnév többször szerepel: a kereszthivatkozások nem egyértelműek
