@@ -2626,6 +2626,7 @@ fn cell_runs(rich: &crate::format_lang::Rich, lines: &[String]) -> Option<Vec<Ve
     Some(out)
 }
 
+#[allow(clippy::too_many_lines)]
 fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &crate::frame::PlotFrame) {
     let area = frame.area();
     let (x0, x1) = (area.min.x + 7.0, area.max.x - 10.0);
@@ -2684,7 +2685,7 @@ fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &cr
         .iter()
         .enumerate()
         // The text of a heading goes across the table.
-        .map(|(ri, row)| if is_heading(ri) { vec![row.first().map(String::clone).into_iter().collect()] } else { (0..t.headers.len()).map(|i| wrap_cell(row.get(i).map(String::as_str).unwrap_or(""), ((chars(i, depth_of(ri)) as f32 / grown(ri, i)) as usize).max(2), 3)).collect() })
+        .map(|(ri, row)| if is_heading(ri) { vec![row.first().cloned().into_iter().collect()] } else { (0..t.headers.len()).map(|i| wrap_cell(row.get(i).map(String::as_str).unwrap_or(""), ((chars(i, depth_of(ri)) as f32 / grown(ri, i)) as usize).max(2), 3)).collect() })
         .collect();
     let line_h = size * text::LINE;
     let heights: Vec<f32> =
