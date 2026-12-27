@@ -197,6 +197,8 @@ A3 landscape	A3 quer	A3 paysage	A3 horizontal
 A3 portrait	A3 hoch	A3 portrait	A3 vertical
 A4 landscape	A4 quer	A4 paysage	A4 horizontal
 A4 portrait	A4 hoch	A4 portrait	A4 vertical
+Accept the finding ({}): {}	Die Meldung akzeptieren ({}): {}	Accepter le message ({}) : {}	Aceptar el mensaje ({}): {}
+Accept the finding ({}, page {}): {}	Die Meldung akzeptieren ({}, Seite {}): {}	Accepter le message ({}, page {}) : {}	Aceptar el mensaje ({}, página {}): {}
 Accept the finding {}: {}	Die Meldung {} akzeptieren: {}	Accepter le message {} : {}	Aceptar el mensaje {}: {}
 Accepted message	Akzeptierte Meldung	Message accepté	Mensaje aceptado
 Accessory {} refers to the unknown cable {}	Zubehör {} verweist auf das unbekannte Kabel {}	L'accessoire {} fait référence au câble inconnu {}	El accesorio {} hace referencia al cable desconocido {}
@@ -2491,6 +2493,7 @@ Residual current type	Fehlerstromtyp	Type de courant différentiel	Tipo de corri
 Resistance	Widerstand	Résistance	Resistencia
 Resistor (NFPA)	Widerstand (NFPA)	Résistance (NFPA)	Resistencia (NFPA)
 Response time	Ansprechzeit	Temps de réponse	Tiempo de respuesta
+Result of the inspection report: {}, {} of {} circuits passed	Ergebnis des Prüfprotokolls: {}, {} von {} Stromkreisen bestanden	Résultat du rapport de vérification : {}, {} circuits réussis sur {}	Resultado del informe de inspección: {}, {} de {} circuitos superados
 Results	Ergebnisse	Résultats	Resultados
 Return / exhaust line	Rücklauf- / Abluftleitung	Conduite de retour / d'échappement	Línea de retorno / escape
 Revision overview (changes)	Revisionsübersicht (Änderungen)	Vue d'ensemble des révisions (modifications)	Resumen de revisiones (cambios)

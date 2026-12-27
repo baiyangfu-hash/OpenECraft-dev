@@ -235,7 +235,7 @@ pub fn policy_title(policy: AgentPolicy) -> &'static str {
 }
 
 /// The section of programs and AI agents: what they may change, what they suggest and what they changed.
-pub fn agents_section(ui: &mut egui::Ui, settings: &CheckSettings, commands: bool, user: &str, date: &str) -> Option<Step> {
+pub fn agents_section(ui: &mut egui::Ui, prj: &Project, found: &[Issue], settings: &CheckSettings, commands: bool, user: &str, date: &str) -> Option<Step> {
     let mut step = None;
     egui::CollapsingHeader::new(RichText::new(tr("Programs and AI agents")).strong()).default_open(!settings.suggestions.is_empty()).show(ui, |ui| {
         for policy in AgentPolicy::ALL {
@@ -248,15 +248,25 @@ pub fn agents_section(ui: &mut egui::Ui, settings: &CheckSettings, commands: boo
             ui.label(RichText::new(tr_fmt!("Suggestions ({})", settings.suggestions.len())).strong());
         }
         for s in &settings.suggestions {
+            // A suggested acceptance shows the finding as the checks have it, never the text of the program.
+            let key = (s.command == "accept_message").then(|| s.args.get("fingerprint").and_then(|k| k.as_str()).unwrap_or_default());
+            let finding = key.map(|key| found.iter().find(|i| i.finding_key() == key || i.former_key().as_deref() == Some(key)));
             ui.horizontal_wrapped(|ui| {
                 for (confirm, icon, hint) in [(true, Icon::Check, tr("Confirm the suggestion")), (false, Icon::Close, tr("Dismiss the suggestion"))] {
-                    if ui.add_enabled_ui(commands, |ui| icons::button(ui, icon, hint)).inner.clicked() {
+                    let known = !confirm || finding != Some(None);
+                    if ui.add_enabled_ui(commands && known, |ui| icons::button(ui, icon, hint)).inner.clicked() {
                         step = Some(Step::Decide { id: s.id, confirm, user: user.to_string(), date: date.to_string() });
                     }
                 }
                 let args = s.args.iter().map(|(k, v)| format!("{k}: {}", v.as_str().map_or_else(|| v.to_string(), str::to_string))).collect::<Vec<_>>().join(", ");
-                ui.monospace(&s.command);
-                ui.label(args);
+                match finding {
+                    Some(Some(i)) => _ = ui.label(openecraft_core::signoff::finding_text(prj, i)),
+                    Some(None) => _ = ui.label(tr("The finding is not among the messages shown: check the project again")),
+                    None => {
+                        ui.monospace(&s.command);
+                        ui.label(args);
+                    }
+                }
                 ui.label(&s.reason);
                 ui.weak(format!("{} {}", s.by, s.date));
             });
