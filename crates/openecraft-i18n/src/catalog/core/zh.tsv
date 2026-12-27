@@ -3025,3 +3025,4 @@ yellow	黄色
 Sets the standard form of a report, which its pages and blocks without a scheme use	设置报表的标准表单，供没有方案的页面和块使用
 Report the form belongs to	表单所属的报表
 The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	set_report_scheme 所接受的完整表单，绘制的表单带 layout；不给出时报表恢复内置表单
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (默认), connections, terminals, cables, plugs, plc, pages, parts, inspection 或 inspection_data

@@ -1269,7 +1269,7 @@ Neutral and protective conductors identified	중성선과 보호 도체 표시�
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	중성선은 하늘색이어야 합니다(IEC 60204-1, 13.2.3)
 New own item of the visual inspection	외관 검사의 새 자체 항목
 No blind is \"{}\": {}	\"{}\"은(는) 블라인드가 아닙니다: {}
-No column of the file belongs to the table: read a file written with a scheme with that scheme	파일에 표의 열이 없습니다. 구성표로 쓴 파일은 같은 구성표로 읽으십시오
+No column of the file belongs to the table: read a file written with a scheme with that scheme	파일에 표의 열이 없습니다. 구성표로 저장한 파일은 같은 구성표로 읽으십시오
 No connection between {} and {}	{}와 {} 사이에 연결이 없습니다
 No devices to add to the single-line diagram	단선도에 추가할 장치가 없습니다
 No document embedded - choose a file in the page properties	포함된 문서 없음 - 페이지 속성에서 파일을 선택하세요
@@ -3035,3 +3035,4 @@ yellow	노랑
 Sets the standard form of a report, which its pages and blocks without a scheme use	보고서의 표준 양식을 설정합니다. 구성표가 없는 페이지와 블록이 사용합니다
 Report the form belongs to	양식이 속한 보고서
 The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	set_report_scheme가 받는 형식의 전체 양식, 그린 양식에는 layout 포함. 없으면 보고서가 기본 제공 양식으로 돌아갑니다
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (기본값), connections, terminals, cables, plugs, plc, pages, parts, inspection 또는 inspection_data

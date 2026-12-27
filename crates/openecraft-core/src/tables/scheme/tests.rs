@@ -75,12 +75,14 @@ fn the_filter_of_a_scheme_limits_the_rows() {
 fn new_rows_need_a_designation_that_is_no_information() {
     let mut prj = demo_project();
     let p = profile("Device tag; Description", "", "");
-    let done = apply(&mut prj, &p, &(file(&prj, &p) + ";-K77;Spare\n"));
+    let text = file(&prj, &p) + ";-K77;Spare\n";
+    let done = apply(&mut prj, &p, &text);
     assert_eq!(done.created, ["-K77"]);
     assert_eq!(prj.devices["-K77"].description, "Spare");
     let p = profile("Device tag; Description", "Device tag", "");
     assert!(!Scheme::of_profile(&prj, &p).unwrap().creates());
-    let done = apply(&mut prj, &p, &(file(&prj, &p) + ";-K78;Spare\n"));
+    let text = file(&prj, &p) + ";-K78;Spare\n";
+    let done = apply(&mut prj, &p, &text);
     assert_eq!((done.created.len(), done.problems.len()), (0, 1), "the row is reported, not dropped");
 }
 

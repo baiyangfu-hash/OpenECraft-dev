@@ -3055,3 +3055,4 @@ yellow	黄
 Sets the standard form of a report, which its pages and blocks without a scheme use	レポートの標準フォームを設定します。スキームのないページとブロックが使います
 Report the form belongs to	フォームが属するレポート
 The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	set_report_scheme が受け取る形式のフォーム全体。描画フォームには layout を付けます。省略すると組み込みフォームに戻ります
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (既定), connections, terminals, cables, plugs, plc, pages, parts, inspection または inspection_data

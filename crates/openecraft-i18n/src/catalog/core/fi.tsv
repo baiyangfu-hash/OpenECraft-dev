@@ -4069,3 +4069,4 @@ yellow	keltainen
 Sets the standard form of a report, which its pages and blocks without a scheme use	Asettaa raportin vakiolomakkeen, jota sen kaaviottomat sivut ja lohkot käyttävät
 Report the form belongs to	Raportti, johon lomake kuuluu
 The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Koko lomake muodossa, jonka set_report_scheme ottaa, piirretylle layout; ilman sitä raportti saa taas sisäisen lomakkeensa
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (oletus), connections, terminals, cables, plugs, plc, pages, parts, inspection tai inspection_data
