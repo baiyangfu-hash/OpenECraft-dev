@@ -816,6 +816,7 @@ Deselect	Usuń zaznaczenie
 Designation side	Strona oznaczenia
 Designations separated by blanks; empty: those of the symbol	Oznaczenia rozdzielone spacjami; puste: oznaczenia symbolu
 Destination: each end shows the connection point at the other end	Cel: każdy koniec pokazuje punkt połączenia na drugim końcu
+Device box with corners	Skrzynka urządzenia z narożnikami
 Device description (GSDML, ESI)	Opis urządzenia (GSDML, ESI)
 Device descriptions	Opisy urządzeń
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Opisy urządzeń PROFINET (GSDML) i EtherCAT (ESI)
@@ -1752,6 +1753,7 @@ Names as its author	Podaje jako autora
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nazwy: letter (litery identyfikacyjne), n (licznik), page, column i row (miejsce umieszczenia urządzenia), połączone znakiem &; pad_digits(page, 2) zapisuje stronę 9 jako 09. Bez n drugie urządzenie w tym samym miejscu otrzymuje .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nazwy: letter (litery identyfikacyjne), n (licznik), page, column i row (miejsce funkcji głównej), połączone znakiem &
 Navigators	Nawigatory
+Nested in {}	Zagnieżdżone w {}
 Neutral exchange file…	Neutralny plik wymiany…
 New	Nowy
 New barrier	Nowa osłona
@@ -1994,7 +1996,6 @@ Open demo project	Otwórz projekt demonstracyjny
 Open door	Otwórz drzwi
 Open in a new page tab	Otwórz w nowej karcie strony
 Open in new window	Otwórz w nowym oknie
-Open link	Otwórz łącze
 Open local recovery copy	Otwórz lokalną kopię odzyskiwania
 Open or create a project first	Najpierw otwórz lub utwórz projekt
 Open project	Otwórz projekt
@@ -3048,6 +3049,7 @@ Test joints	Złącza kontrolne
 Text contrast	Kontrast tekstu
 Text offset	Przesunięcie tekstu
 Text size	Rozmiar tekstu
+Texts in the page scale	Teksty w skali strony
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal umożliwia tylko wyszukiwanie i odczyt artykułów: otwórz okno portalu danych, aby dodać jego artykuły.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Centrum wstawiania znajduje symbole, makra, urządzenia i nieumieszczone funkcje; ulubione i ostatnio używane są na początku.
 The PLC runs: {} cycles of {} ms	PLC pracuje: liczba cykli {}, czas cyklu {} ms
@@ -3290,7 +3292,6 @@ The sun does not rise or set on this day	Słońce tego dnia nie wschodzi ani nie
 The sun is below the horizon	Słońce jest pod horyzontem
 The sun is seen from a seat	Słońce jest widoczne z miejsca siedzącego
 The symbol is no longer in the library	Symbolu nie ma już w bibliotece
-The symbol is placed in the project	Symbol jest używany w projekcie
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	System nie podaje, gdzie są okna: skopiuj stronę przez jej menu kontekstowe › Kopiuj do projektu.
 The tables the plugins show of the open project, up to date after every change	Tabele, które wtyczki pokazują dla otwartego projektu, aktualne po każdej zmianie
 The target languages changed meanwhile	Języki docelowe zmieniły się w międzyczasie

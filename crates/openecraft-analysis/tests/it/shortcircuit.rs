@@ -681,3 +681,39 @@ fn devices_behind_a_short_circuit_of_two_phases_are_not_verified() {
     let sizing: Vec<_> = openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.check == "cable_sizing" && i.severity <= Severity::Warning).map(|i| (i.severity, i.message())).collect();
     assert_eq!(sizing, [(Severity::Warning, "-F1: not verified, cross-section of wires behind it missing".to_string())]);
 }
+
+#[test]
+fn a_device_that_does_not_disconnect_names_what_would() {
+    let hint = |tech: &str, length: f32| {
+        let k = feeder((FnKind::Breaker1, "16 A", tech), "1.5 mm²", length);
+        let f = &faults_of(&k)[0];
+        let hints: Vec<String> = messages(&k).into_iter().filter(|m| m.starts_with("-F1: characteristic")).collect();
+        (f.ik_min_end, f.disconnects(), hints)
+    };
+    // 16 A trips at 160 A as C and at 80 A as B.
+    let (ik, ok, hints) = hint("Characteristic: C\nBreaking capacity: 10 kA", 70.0);
+    assert!(!ok && (80.0..160.0).contains(&ik), "{ik}");
+    assert_eq!(hints, ["-F1: characteristic B disconnects within 0.4 s at the same rated current"]);
+    // B is not enough either: the highest rated current of the characteristic it has.
+    let (ik, ok, hints) = hint("Characteristic: C\nBreaking capacity: 10 kA", 300.0);
+    assert!(!ok && ik < 80.0, "{ik}");
+    let [m] = &hints[..] else { panic!("{hints:?}") };
+    let rated: f32 = m.strip_prefix("-F1: characteristic C disconnects within 0.4 s up to a rated current of ").unwrap().strip_suffix(" A").unwrap().parse().unwrap();
+    assert!(rated * 10.0 <= ik && (rated + 0.1) * 10.0 > ik * 0.999, "{rated} {ik}");
+    // Curves of the manufacturer hold for the characteristic of the device.
+    let (_, ok, hints) = hint("Characteristic: C\nBreaking capacity: 10 kA\nTrip curve max: 1.45:60 10:0.1", 70.0);
+    assert!(ok || hints.iter().all(|m| m.contains("up to a rated current")), "{hints:?}");
+    assert!(hint("Characteristic: B\nBreaking capacity: 10 kA", 10.0).2.is_empty());
+}
+
+#[test]
+fn no_characteristic_is_promised_on_missing_data() {
+    let hints = |length: f32| {
+        let k = branches("16 A", &[&[("-W1", "1.5 mm²", 70.0), ("-W2", "1.5 mm²", length)]]);
+        assert_eq!(faults_of(&k)[0].disconnection(), Some(false));
+        messages(&k).into_iter().filter(|m| m.starts_with("-F1: characteristic")).collect::<Vec<_>>()
+    };
+    assert_eq!(hints(1.0), ["-F1: characteristic B disconnects within 0.4 s at the same rated current"]);
+    // Without its length the fault current is lower than calculated by nobody knows how much.
+    assert_eq!(hints(0.0), Vec::<String>::new());
+}

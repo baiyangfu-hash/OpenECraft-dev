@@ -295,8 +295,13 @@ impl Fault {
     /// Disconnects in time (`None`: a cable lacks data; the impedance it adds only lowers the current).
     pub fn disconnection(&self) -> Option<bool> {
         let earth = self.earth.is_none_or(|e| e.0.is_some());
-        let known = earth && (self.residual.is_some() || (self.cables_without_data.is_empty() && self.unknown_upstream.is_empty() && self.unordered.is_empty()));
+        let known = earth && (self.residual.is_some() || self.current_known());
         if self.disconnects() { known.then_some(true) } else { Some(false) }
+    }
+
+    /// No cable or device on the way of the fault current lacks data: the lowest one is not lower than calculated.
+    fn current_known(&self) -> bool {
+        self.cables_without_data.is_empty() && self.unknown_upstream.is_empty() && self.unordered.is_empty()
     }
 
     /// Every cable withstands the energy let through (`None`: no data, or no cable).
@@ -1052,6 +1057,21 @@ fn behind_shorts(prj: &Project, nl: &Netlist, calculated: &BTreeSet<&str>) -> BT
     out
 }
 
+/// What would let the device disconnect the fault in time: a more sensitive characteristic at its rated current, else
+/// a lower rated current. The load and its inrush current are not looked at. Nothing where the fault current is not
+/// known for want of data.
+fn disconnects_with(f: &Fault) -> Option<Issue> {
+    let limit = f.limit.filter(|_| f.current_known())?;
+    let p = &f.protection;
+    let seconds = format!("{limit}");
+    if let Some(c) = p.more_sensitive(f.ik_min_end, limit) {
+        return Some(crate::issue!(Severity::Info, Some(f.target), "{}: characteristic {} disconnects within {} s at the same rated current", f.device, c.title(), seconds));
+    }
+    // The curves are multiples of the rated current.
+    let rated = (p.rated * f.ik_min_end / f.trip_current * 10.0).floor() / 10.0;
+    (rated > 0.0).then(|| crate::issue!(Severity::Info, Some(f.target), "{}: characteristic {} disconnects within {} s up to a rated current of {} A", f.device, p.characteristic.title(), seconds, format!("{rated}")))
+}
+
 /// Check messages: breaking capacity, disconnection, withstand, selectivity, devices
 /// that take no part in the calculation.
 pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<Issue> {
@@ -1091,6 +1111,7 @@ pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<Issue>
             } else {
                 crate::issue!(Severity::Error, Some(f.target), "{}: fault current {} A at {} does not disconnect within {} s (needs {} A)", f.device, amps(f.ik_min_end), at, limit, amps(f.trip_current))
             });
+            out.extend(disconnects_with(f));
         }
         for t in f.thermal.iter().filter(|t| t.verdict() == Some(false)) {
             let (energy, withstands) = (format!("{:.0}", t.energy.unwrap_or(0.0)), format!("{:.0}", t.withstands));
