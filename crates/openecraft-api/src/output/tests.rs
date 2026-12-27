@@ -504,7 +504,7 @@ fn a_check_of_one_strip_names_its_jumpers_and_levels() {
     for (strip, other) in [("-X1", "-X77"), ("-X77", "-X1")] {
         let found = run(strip);
         assert!(found.iter().any(|(m, placed)| m.contains("different levels") && *placed), "{found:?}");
-        assert!(found.iter().any(|(m, placed)| m.contains("has no terminal on level 2") && *placed), "{found:?}");
+        assert!(found.iter().any(|(m, placed)| m.contains("uses 3 levels") && *placed), "{found:?}");
         assert!(found.iter().all(|(m, _)| !m.starts_with(&format!("{other}:"))), "{found:?}");
     }
 }
