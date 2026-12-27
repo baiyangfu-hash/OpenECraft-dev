@@ -41,6 +41,10 @@ pub const SKIP_REQUIRED_ACCESSORIES: &str = "project.skip_required_accessories";
 /// none: each part in its own.
 pub const PART_CURRENCY: &str = "project.part_currency";
 
+/// The report blocks that are out of date are generated again at the end of a batch of commands, in its undo step
+/// (roadmap 2.33, AG-15).
+pub const REGENERATE_REPORT_BLOCKS: &str = "project.regenerate_report_blocks";
+
 /// Environment variable naming the settings file of the company level.
 pub const COMPANY_VAR: &str = "OPENECRAFT_COMPANY_SETTINGS";
 

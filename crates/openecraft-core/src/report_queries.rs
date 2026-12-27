@@ -15,14 +15,14 @@ use crate::model::standards::Standards;
 use crate::model::graphics::{DefaultLayers, Layer};
 use crate::model::revision::Revision;
 use crate::model::revision_style::RevisionMarking;
-use crate::model::{Layout, Project, ProjectInfo, Section};
+use crate::model::{Layout, Project, ProjectInfo, ReportId, Section};
 use crate::netlist::{Connection, Netlist};
 use crate::parts::Part;
 use crate::production::Ends;
 use crate::table::Table;
 use openecraft_query::{Db, Durability, Error, Query};
 use std::cell::{Cell, RefCell};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex};
 
 /// A part of the project or of its analysis a report or a check can declare to read ([`Report::areas`],
@@ -86,12 +86,13 @@ fn rest(prj: &Project) -> Project {
     r.page_types.clear();
     r.scripts.clear();
     r.numbering_schemes.clear();
+    r.comparison_schemes.clear();
     r.collected_files.clear();
     r.info = Default::default();
     // The frames give the columns of a cross reference (`frame::reference`).
     r.forms = crate::model::forms::Forms { frames: std::mem::take(&mut r.forms.frames), default_frame: std::mem::take(&mut r.forms.default_frame), ..Default::default() };
-    // The standards hold items of the forms left out here too.
-    r.standards.forget(&["title_block", "report_form", "report_scheme", "report_definition", "numbering_scheme"]);
+    // The standards hold items of the kinds left out here too.
+    r.standards.forget(&["title_block", "report_form", "report_scheme", "report_definition", "numbering_scheme", "comparison_scheme", "check_scheme", "revision_style", "revision_index_scheme"]);
     r.report_blocks.clear();
     r.revisions.clear();
     r.review = Default::default();
@@ -211,6 +212,8 @@ impl<'a> Reader<'a> {
                 Area::Printing => {
                     (view.layers, view.default_layers, view.revisions) = (self.prj.layers.clone(), self.prj.default_layers.clone(), self.prj.revisions.clone());
                     view.revision_marking = self.prj.revision_marking.clone();
+                    // The revision style and the numbering of the index may come from a standard.
+                    view.standards = self.prj.standards.clone();
                 }
                 Area::Rest | Area::Netlist | Area::Open | Area::Connections | Area::Index | Area::Ends | Area::Routing | Area::Field | Area::Wiring | Area::OpenWires | Area::DuctFill | Area::Issues => {}
             }
@@ -392,7 +395,7 @@ struct Copies {
 }
 
 /// What [`Area::Printing`] holds: the layers, the default layers, the revisions and their marking.
-type Printing = (Vec<Layer>, DefaultLayers, Vec<Revision>, RevisionMarking);
+type Printing = (Vec<Layer>, DefaultLayers, Vec<Revision>, RevisionMarking, Standards);
 
 /// Takes a new copy when `same` says the held one is not what the project has now; true when it did.
 fn keep<V>(held: &mut Option<Arc<V>>, same: impl FnOnce(&V) -> bool, now: impl FnOnce() -> V) -> bool {
@@ -459,8 +462,8 @@ impl Areas {
                 Area::Info => keep(&mut c.info, |i| *i == prj.info, || prj.info.clone()),
                 Area::Printing => keep(
                     &mut c.printing,
-                    |(l, d, r, m)| *l == prj.layers && *d == prj.default_layers && *r == prj.revisions && *m == prj.revision_marking,
-                    || (prj.layers.clone(), prj.default_layers.clone(), prj.revisions.clone(), prj.revision_marking.clone()),
+                    |(l, d, r, m, s)| *l == prj.layers && *d == prj.default_layers && *r == prj.revisions && *m == prj.revision_marking && *s == prj.standards,
+                    || (prj.layers.clone(), prj.default_layers.clone(), prj.revisions.clone(), prj.revision_marking.clone(), prj.standards.clone()),
                 ),
                 Area::Routing => keep(&mut c.routing, |v| *v == an.routing, || an.routing.clone()),
                 Area::Field => keep(&mut c.field, |v| *v == an.field, || an.field.clone()),
@@ -521,7 +524,7 @@ struct Inner {
 /// with the same [`crate::analysis::QueryDb`]. A clone is a handle to the same queries: a table one
 /// analysis computed is kept for the analyses built on a copy of its `QueryDb` (beside the window).
 #[derive(Default)]
-pub struct ReportDb(Arc<Mutex<Inner>>);
+pub struct ReportDb(Arc<Mutex<Inner>>, Arc<Mutex<HashMap<ReportId, Arc<Table>>>>);
 
 impl Clone for ReportDb {
     fn clone(&self) -> Self {
@@ -545,7 +548,24 @@ fn function(r: &Report) -> (usize, usize, u64) {
 impl ReportDb {
     /// A handle to the same queries.
     pub fn share(&self) -> ReportDb {
-        ReportDb(self.0.clone())
+        ReportDb(self.0.clone(), self.1.clone())
+    }
+
+    /// The table report `id` had last, of whichever analysis ([`Analysis::behind`]).
+    pub(crate) fn last(&self, id: ReportId) -> Option<Arc<Table>> {
+        self.1.lock().ok()?.get(&id).cloned()
+    }
+
+    pub(crate) fn forget_last(&self) {
+        if let Ok(mut last) = self.1.lock() {
+            last.clear();
+        }
+    }
+
+    pub(crate) fn keep_last(&self, id: ReportId, table: &Arc<Table>) {
+        if let Ok(mut last) = self.1.lock() {
+            last.insert(id, table.clone());
+        }
     }
 
     /// Tells the queries which functions the reports of the registry run now (the plugin

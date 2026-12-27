@@ -102,6 +102,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	En ny version vises på statuslinjen; Installer opdatering henter og installerer den.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Et nummereret afsnit, der indeholder sider som en mappe; sidenavnene begynder med dets nummer (2.3.1)
 A page for every level that has none yet	En side for hver etage, der endnu ikke har en
+A page without rows while no group has any	En side uden rækker, så længe ingen gruppe har nogen
 A picture kept in the form, e.g. the company logo	Et billede, der gemmes i formularen, f.eks. firmalogoet
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	En profil knytter de neutrale felter til kolonnenavnene i et bestemt system (f.eks. MATNR for ERP-nummeret i SAP). Uden en tilknytning genkendes almindelige engelske og tyske navne.
 A profile needs a name that no other profile has	En profil skal have et navn, som ingen anden profil har
@@ -252,6 +253,7 @@ Another tab of the browser holds the folder	En anden fane i browseren holder map
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	En anden variant af en eksisterende makro med dette navn (f.eks. B), vælges ved indsættelse
 Answer the open question first, then drop the project again	Besvar først det åbne spørgsmål, og slip derefter projektet igen
 Any project file: its settings, forms, structure, potentials and pages start the new project	Enhver projektfil: dens indstillinger, formularer, struktur, potentialer og sider danner udgangspunkt for det nye projekt
+Anywhere along the rail	Hvor som helst på skinnen
 Appearance	Udseende
 Append to the open symbol	Føj til det åbne symbol
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Gælder for alle ledninger i denne forbindelse; automatisk nummerering bevarer manuelle numre
@@ -326,7 +328,6 @@ Avoid:	Undgå:
 Back	Tilbage
 Back to its automatic place	Tilbage til den automatiske placering
 Back to main window	Tilbage til hovedvinduet
-Back to the project (Esc)	Tilbage til projektet (Esc)
 Back to what the part of the window says, or to the usual values	Tilbage til det, vinduets artikel angiver, eller til de sædvanlige værdier
 Back-up up to (kA)	Backup op til (kA)
 Background	Baggrund
@@ -362,8 +363,10 @@ Border distance (mm)	Kantafstand (mm)
 Both sides are open: the wires need no cutout	Begge sider er åbne: Ledningerne kræver ingen udskæring
 Bottom edges	Nederste kanter
 Bottom left	Nederst til venstre
+Bottom left corner	Nederste venstre hjørne
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Kapslingens underkant (uden sokkel) over gulvet; højderne kontrolleres, når den er kendt, eller kapslingen står på en sokkel
 Bottom right	Nederst til højre
+Bottom right corner	Nederste højre hjørne
 Boundary	Grænse
 Boxes	Dåser
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Brydeevne mod kortslutningsstrømmen ved hver beskyttelsesenhed i forsyningsnettet, udkobling ved den laveste fejlstrøm i slutningen af dens kreds, kablernes kortslutningsstyrke og selektivitet med den foranliggende enhed.
@@ -404,7 +407,6 @@ Cable ends	Kabelender
 Cable from	Kabel fra
 Cable markers	Kabelmærkater
 Cable passage to {}	Kabelgennemføring til {}
-Cable {}: {} cores assigned	Kabel {}: {} ledere tildelt
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Kabler og rør føres igen i baggrunden; indtil da viser 3D-visningen deres tidligere føringer.
 Cables and tubes	Kabler og slanger
 Cables…	Kabler…
@@ -505,6 +507,7 @@ Click in a room to place {}	Klik i et rum for at placere {}
 Click in the panel layout: a single item of an assembly	Klik i tavlelayoutet: et enkelt element i en samling
 Click into the page to place the image	Klik på siden for at placere billedet
 Click into the page to place {}	Klik på siden for at placere {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Klik på en flade i skabet: placer apparatet · A: næste grebspunkt · Esc: afslut · træk: kredsløb · hjul: zoom
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Klik på en side for at tegne funktionen en gang til, f.eks. på en enstreget side eller en oversigtsside · {} rotér · {} spejl · Esc eller højreklik annullerer
 Click on a roof of building {}	Klik på et tag på bygning {}
 Click on a wall	Klik på en væg
@@ -913,10 +916,10 @@ Drag an end of a selected wire to move only that end. Alt-drag reverses Keep con
 Drag an entry into the page, or click it and then click into the page.	Træk en post ind på siden, eller klik på den, og klik derefter på siden.
 Drag the contact image of a selected symbol to place it by hand.	Træk kontaktspejlet for et markeret symbol for at placere det manuelt.
 Drag the contact image of the selected symbol to place it.	Træk kontaktspejlet for det markerede symbol for at placere det.
-Drag the core designation or the cable tag of the selected wire to place it.	Træk lederbetegnelsen eller kabelmærkningen for den markerede leder for at placere den.
 Drag the name or the cross reference of the selected point to place it.	Træk navnet eller krydshenvisningen for det markerede punkt for at placere det.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Træk i kvadratet: flyt monteringsplanet · håndtaget foran: afstanden · håndtagene på kanterne: størrelsen · Del: fjern · klik ved siden af: fravælg
 Drag the tag of the selected symbol to place it.	Træk mærkningen for det markerede symbol for at placere den.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Træk markeringen: flyt den på sin flade · A: næste grebspunkt · træk et andet sted: kredsløb · træk med højre/midterste knap eller Skift: panorer · hjul: zoom ved markøren
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Træk: kredsløb · træk med højre/midterste knap eller Skift: panorer · hjul: zoom ved markøren · dobbeltklik: se derhen · W A S D / pile, Q E: bevæg · klik: vælg
 Draw	Tegn
 Draw a line across the wires that are cores of this cable	Tegn en linje hen over de ledninger, der er ledere i dette kabel
@@ -946,6 +949,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tegner klemrækken med dens klemmer og broer, kablerne med deres ledere eller kobberskinnerne til værkstedet i stedet for en tabel; formularens kolonner bruges ikke
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Tegner symbolet større eller mindre; dets tekster beholder deres størrelse, og tilsluttede ledninger følger med
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Tegner svagt det, som slukkede optioner beholder på siderne, ellers er det skjult; det udskrives aldrig
+Drill hole {}	Borehul {}
 Drilling list (CSV)	Boreliste (CSV)
 Drilling list of this face (CSV)	Boreliste for denne flade (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Boremønster for den viste flade som DXF, DWG eller CSV
@@ -955,7 +959,6 @@ Drop between the rows or onto a section	Slip mellem rækkerne eller på et afsni
 Drop between two buildings to move it there	Slip mellem to bygninger for at flytte den dertil
 Drop between two rows to move the enclosure there; a bayed one moves within its line-up, or with it	Slip mellem to rækker for at flytte kapslingen dertil; en sammenbygget flyttes inden for sin sammenbygning eller med den
 Drop between two rows to move the room there, onto a level to put it on that level	Slip mellem to rækker for at flytte rummet dertil, på en etage for at placere det på den etage
-Drop onto a level to put the room on it	Slip på en etage for at placere rummet der
 Drop {} here	Slip {} her
 Drop {} onto one of the highlighted places	Slip {} på et af de fremhævede steder
 Drop {} onto {} to add it to the device	Slip {} på {} for at tilføje den til enheden
@@ -1247,6 +1250,8 @@ Group the devices by their type (%, the type number of their part)	Gruppér enhe
 Groups shown	Viste grupper
 HEATER=yes	VARMER=ja
 Half down	Halvt nede
+Handle	Grebspunkt
+Handle: {} · {}: next handle	Grebspunkt: {} · {}: næste grebspunkt
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardwarekonfiguration og PLC-variabler til TIA Portal og andre PLC-værktøjer
 Harness {} cannot be told from another one by its tag: rename it	Ledningsnettet {} kan ikke kendes fra et andet på sin mærkning: omdøb det
 Harness {} has blanks around its tag: remove them	Ledningsnettet {} har mellemrum omkring sin mærkning: fjern dem
@@ -1358,7 +1363,6 @@ Imported {} macros	{} makroer importeret
 Imported {} page templates	{} sideskabeloner importeret
 Imported {} parts into the database	{} artikler importeret til databasen
 Imported {} rule sets	{} regelsæt importeret
-Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses and {} texts changed	{} stationer, {} moduler, {} bussystemer, {} forbindelser importeret; {} adresser og {} tekster ændret
 Imported {} title blocks, {} report schemes and {} report definitions	{} tegningshoveder, {} rapportskemaer og {} rapportdefinitioner importeret
 Imported {}. Not imported: {}	{} importeret. Ikke importeret: {}
 Importing {} from the parts server…	Importerer {} fra artikelserveren…
@@ -1470,7 +1474,7 @@ Keyboard cursor to the next point on the right	Tastaturmarkøren til næste punk
 Keyboard shortcuts	Tastaturgenveje
 Keyboard shortcuts…	Tastaturgenveje…
 Keys and gestures	Taster og bevægelser
-Keys of the 3D view	Taster i 3D-visningen
+Keys of the panel layout	Taster i tavlelayoutet
 Keywords: {}	Nøgleord: {}
 KiCad board imported as device {} on page {}: {} connection points	KiCad-printkort importeret som enhed {} på side {}: {} tilslutningspunkter
 KiCad import failed: {}	KiCad-importen mislykkedes: {}
@@ -1509,6 +1513,7 @@ Left / top edge	Venstre / øverste kant
 Left button	Venstre knap
 Left edges	Venstre kanter
 Left leaf	Venstre fløj
+Left or top end	Venstre eller øverste ende
 Left out when it is empty in every row	Udelades, når den er tom i hver række
 Legend plates (door devices)	Betegnelsesskilte (dørenheder)
 Length from the node to the device	Længde fra knuden til enheden
@@ -1647,6 +1652,10 @@ Middle band	Midterbånd
 Middle button	Midterste knap
 Middle of the PV array in the floor plan of the building	Midten af solcelleanlægget i bygningens plantegning
 Middle of the PV array in the plant	Midten af solcellefeltet i anlægget
+Middle of the bottom edge	Midten af underkanten
+Middle of the left edge	Midten af venstre kant
+Middle of the right edge	Midten af højre kant
+Middle of the top edge	Midten af overkanten
 Millimetres of the drawing per millimetre of the page	Millimeter af tegningen pr. millimeter af siden
 Min. bend radius	Min. bøjningsradius
 Minimize	Minimer
@@ -1672,6 +1681,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	Monte
 Mounting height: {}	Monteringshøjde: {}
 Mounting planes	Monteringsplaner
 Mounting plate: {} holes, {} cutouts	Monteringsplade: {} huller, {} udskæringer
+Mounting point	Monteringspunkt
 Mounting system	Monteringssystem
 Mouse	Mus
 Move	Flyt
@@ -1796,6 +1806,7 @@ New zone	Ny zone
 New, empty placement scheme	Nyt, tomt placeringsskema
 Newer version: {}	Nyere version: {}
 Next free contact numbers on this device	Næste ledige kontaktnumre på denne enhed
+Next handle of the layout item being moved or placed	Næste grebspunkt for layoutelementet, der flyttes eller placeres
 Next item	Næste element
 Next open pane	Næste åbne panel
 Next page tab	Næste sidefane
@@ -1816,7 +1827,6 @@ No cables defined.	Ingen kabler defineret.
 No cables yet. Draw a cable definition across wires or add a cable.	Endnu ingen kabler. Tegn en kabeldefinition hen over ledninger, eller tilføj et kabel.
 No change requests yet.	Endnu ingen ændringsanmodninger.
 No changes since revision {}.	Ingen ændringer siden revision {}.
-No changes since the last revision.	Ingen ændringer siden den seneste revision.
 No data of other systems imported yet.	Der er endnu ikke importeret data fra andre systemer.
 No device has its main function in the box.	Ingen enhed har sin hovedfunktion i boksen.
 No device has mounting data yet: assign parts with dimensions to the devices (Properties › Parts).	Ingen enhed har monteringsdata endnu: tildel enhederne artikler med mål (Egenskaber › Artikler).
@@ -1856,7 +1866,6 @@ No plugin adds a pane.	Intet plugin tilføjer et panel.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Ingen stik: Placer først stikben (symbolgruppen Stik) i et diagram.
 No problems found	Ingen problemer fundet
 No program: the outputs are what is set by hand.	Intet program: udgangene er det, der sættes manuelt.
-No project is open: open or create one	Intet projekt er åbent: åbn eller opret et
 No projects. Add a folder with project files.	Ingen projekter. Tilføj en mappe med projektfiler.
 No report pages to output	Ingen rapportsider at udskrive
 No revision yet. Changes are tracked from the first revision on.	Endnu ingen revision. Ændringer spores fra den første revision.
@@ -2101,7 +2110,6 @@ Page {} cannot be told apart by its name, rename it first	Side {} kan ikke kende
 Page {} is locked by {}: nothing can be copied onto it.	Side {} er låst af {}: intet kan kopieres over på den.
 Page {} is now page {}	Side {} er nu side {}
 Page {} locked	Side {} er låst
-Page {} – {}	Side {} – {}
 Pages and templates using the frame follow	Sider og skabeloner, der bruger rammen, følger med
 Pages of revision {}	Sider i revision {}
 Pages of the panel layout and of buildings stay in their project	Sider med tavlelayout og bygninger forbliver i deres projekt
@@ -2328,6 +2336,9 @@ Quick guide	Hurtigvejledning
 Quit	Afslut
 R/X of the supply	Forsyningens R/X
 Radius	Radius
+Rail clip, left or top edge	Skinneclips, venstre eller øverste kant
+Rail clip, middle	Skinneclips, midten
+Rail clip, right or bottom edge	Skinneclips, højre eller nederste kant
 Rail raised on standoffs above the plate (devices on it move up)	Skinne hævet på afstandsstykker over pladen (enheder på den flytter med op)
 Rails, ducts and busbars shorter than this are hard to cut	Skinner, kanaler og samleskinner, der er kortere end dette, er svære at afkorte
 Raised	Hævet
@@ -2427,7 +2438,6 @@ Rename property	Omdøb egenskab
 Renames the code on all pages	Omdøber koden på alle sider
 Renames the devices (all their functions, also on other pages)	Omdøber enhederne (alle deres funktioner, også på andre sider)
 Renames the identifier and the levels below it on all pages and in all device tags	Omdøber betegnelsen og niveauerne under den på alle sider og i alle enhedsmærkninger
-Renames the identifier on all pages and in all device tags	Omdøber betegnelsen på alle sider og i alle enhedsmærkninger
 Rename…	Omdøb…
 Renumber 1 … n	Omnummerér 1 … n
 Renumber contact	Omnummerér kontakt
@@ -2511,6 +2521,7 @@ Right button	Højre knap
 Right click for more	Højreklik for flere
 Right edges	Højre kanter
 Right neighbour	Højre nabo
+Right or bottom end	Højre eller nederste ende
 Right-click the route to add a control point, then drag it	Højreklik på føringen for at tilføje et støttepunkt, og træk det derefter
 Rights	Rettigheder
 Risers	Stigninger
@@ -2615,7 +2626,6 @@ Saves a copy of the project under another name: the whole project, without repor
 Saves the layers with their settings as a settings scheme for other projects	Gemmer lagene med deres indstillinger som et indstillingsskema til andre projekter
 Saves the pages in the simulated state, the timing diagram or the recorded values	Gemmer siderne i simuleret tilstand, tidsdiagrammet eller de registrerede værdier
 Saves the placed properties as a placement scheme of the project	Gemmer de placerede egenskaber som et placeringsskema i projektet
-Saves the project without revisions, baselines, review and wiring marks as a template for new projects	Gemmer projektet uden revisioner, baselines, gennemsyn og ledningsmarkeringer som en skabelon til nye projekter
 Saves the project without revisions, checkpoints, review and wiring marks as a template for new projects, in the templates folder beside the bundled ones	Gemmer projektet uden revisioner, kontrolpunkter, gennemsyn og ledningsmarkeringer som en skabelon til nye projekter, i skabelonmappen ved siden af de medfølgende
 Saves the project's own properties, function definitions and schemes for other projects	Gemmer projektets egne egenskaber, funktionsdefinitioner og skemaer til andre projekter
 Saves the workspace, the arrangement of the panels and the open windows	Gemmer arbejdsområdet, panelernes arrangement og de åbne vinduer
@@ -3090,6 +3100,7 @@ The input reads its connection again, the output follows the program	Indgangen l
 The installation file {} could not be read and switches nothing	Installationsfilen {} kunne ikke læses og ændrer intet
 The installation file {} has a value of update_check OpenECraft does not know: {}	Installationsfilen {} har en værdi af update_check, som OpenECraft ikke kender: {}
 The installation file {} has settings OpenECraft does not know: {}	Installationsfilen {} har indstillinger, som OpenECraft ikke kender: {}
+The item or its support was changed: choose the point again to put the item back on it	Elementet eller dets bærer er ændret: vælg punktet igen for at sætte elementet tilbage på det
 The items are selected and moved together	Elementerne markeres og flyttes samlet
 The items selected on the page go along with the request	De elementer, der er markeret på siden, følger med anmodningen
 The key {} cannot be written in a format.	Nøglen {} kan ikke skrives i et format.
@@ -3170,6 +3181,8 @@ The plugin of wiring is switched off	Ledningsføringens plugin er slået fra
 The plugin {} is switched off	Pluginet {} er slået fra
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	De plugins, der er gemt fra tidligere sessioner, kunne ikke læses. De forbliver, som de er; plugins, der indlæses fra en fil nu, gælder kun for denne session.
 The plugins of the last session are still being read. Try again in a moment.	Plugins fra sidste session læses stadig. Prøv igen om et øjeblik.
+The point the handle is on; choosing one moves the item there	Punktet, som grebspunktet ligger på; et valg flytter elementet dertil
+The point the item is held by when it is moved or mounted	Punktet, elementet holdes i, når det flyttes eller monteres
 The point's coordinates in the coordinate reference system	Punktets koordinater i referencesystemet
 The post; its accessories are the table beams, rails and clamps	Stolpen; dens tilbehør er bordbjælker, skinner og klemmer
 The pre-planning plugin is switched off	Forprojekterings-pluginet er slået fra
@@ -3317,7 +3330,9 @@ Too bright	For lyst
 Too dark	For mørkt
 Top edges	Øverste kanter
 Top left	Øverst til venstre
+Top left corner	Øverste venstre hjørne
 Top right	Øverst til højre
+Top right corner	Øverste højre hjørne
 Total row	Sumrække
 Total selectivity	Total selektivitet
 Touch screen	Berøringsskærm
@@ -3525,6 +3540,7 @@ Withdraw	Træk tilbage
 Without a reference point the plant is measured from its origin, north towards the rear.	Uden referencepunkt måles anlægget fra sit origo, nord bagud.
 Without approvers a new revision is released directly.	Uden godkendere frigives en ny revision direkte.
 Without bus system	Uden bussystem
+Without it, a report with no rows has no page. A block without groups always has one.	Uden den har en rapport uden rækker ingen side. En blok uden grupper har altid en.
 Without picture	Uden billede
 Without power loss data: {}	Uden data for effekttab: {}
 Work area	Arbejdsområde
@@ -3642,6 +3658,7 @@ not in the P&ID	ikke i P&ID'et
 not in the library	ikke i biblioteket
 not in the schematic	ikke i diagrammet
 not numbered	ikke nummereret
+not on it any more	ligger ikke længere på det
 not translated into {}	ikke oversat til {}
 only here: taking over removes it	kun her: Overtagelse fjerner det
 only there: taking over adds it	kun der: Overtagelse tilføjer det
@@ -3863,6 +3880,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on released or generated pages or on pages locked by other users stay as they are	{} på frigivne eller genererede sider eller på sider, som andre brugere har låst, forbliver uændret
 {} on released pages were left as they are	{} på frigivne sider blev ikke ændret
 {} on {}	{} på {}
+{} on {}: {}	{} på {}: {}
 {} options switched	{} optioner skiftet
 {} pages copied to {}	{} sider kopieret til {}
 {} pages copied to {}, with 1 definition it lacked	{} sider kopieret til {}, med 1 definition, som manglede
@@ -3920,9 +3938,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} blev importeret til artikeldatabasen; dens side findes ikke længere
 {} was not opened: the original could not be kept.	{} blev ikke åbnet: originalen kunne ikke gemmes.
 {} was taken there and is now {}.	{} var allerede brugt der og er nu {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} blev skrevet uden det, et andet program ændrede, og projektet bliver, hvor det var: {}
 {} windows	{} vinduer
 {} wire pieces joined	{} ledningsstykker sammenføjet
-{} wires are cores of the cable	{} ledninger er ledere i kablet
 {} wires changed	{} ledninger ændret
 {} wires numbered	{} ledninger nummereret
 {} wires, {} cables and {} tubes routed	{} ledninger, {} kabler og {} slanger ført
@@ -3940,7 +3958,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} – {} ({} pages)	{} – {} ({} sider)
 {} – {} ({} pages, {} frozen)	{} – {} ({} sider, {} frosne)
 {} – {} here (Esc cancels)	{} – {} her (Esc annullerer)
-{} – {} of {} placed	{} – {} af {} placeret
 {}, freestanding	{}, jordmonteret
 {}, {} (copy of {}, revision {})	{}, {} (kopi af {}, revision {})
 {}: a year made up of typical days	{}: et år sammensat af typiske dage

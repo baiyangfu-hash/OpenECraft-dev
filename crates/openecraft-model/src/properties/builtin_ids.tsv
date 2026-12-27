@@ -534,4 +534,6 @@
 534	function.io_location
 535	function.automatic_text
 536	function.automatic_text_format
-537	project.part_currency
+537	function.short_position
+538	project.regenerate_report_blocks
+539	project.part_currency

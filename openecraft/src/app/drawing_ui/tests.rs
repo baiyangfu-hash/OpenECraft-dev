@@ -1,18 +1,12 @@
 use super::super::LeftTab;
 use super::*;
+use super::super::tests::opened_demo;
 use openecraft_core::engine::Object;
 use openecraft_core::index::Index;
 use openecraft_panes::app::drawing_ui::steps::drawing_step;
 use openecraft_panes::app::properties_panel::PropertiesState;
 
 // App level: what drawing the panes does to the project.
-
-fn app() -> (egui::Context, App) {
-    let ctx = egui::Context::default();
-    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.replace_project(openecraft_core::sample::demo_project(), None);
-    (ctx, app)
-}
 
 fn frame(ctx: &egui::Context, app: &mut App, mut f: impl FnMut(&mut App, &mut egui::Ui)) {
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 900.))), ..Default::default() }, |ui| f(app, ui)).drop_without_applying_deltas();
@@ -62,7 +56,7 @@ fn with_objects(app: &mut App) -> (u64, u64, u64) {
 
 #[test]
 fn drawing_the_properties_twice_writes_nothing() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let (point, line, text) = with_objects(&mut app);
     let (pi, si) = app.session.prj.pages.iter().enumerate().find_map(|(p, pg)| (!pg.symbols.is_empty()).then_some((p, 0))).unwrap();
     app.session.page = pi;
@@ -91,7 +85,7 @@ fn drawing_the_properties_twice_writes_nothing() {
 
 #[test]
 fn a_run_of_steps_stops_at_the_first_that_fails_and_shows_why() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let tags = app.session.prj.all_tags();
     let (rev, shown) = (app.session.history.rev, app.messages.len());
     let steps = vec![Step::RenameDevice("-NOT-THERE".into(), "-Q98".into()), Step::AddLayer];
@@ -108,7 +102,7 @@ fn a_run_of_steps_stops_at_the_first_that_fails_and_shows_why() {
 
 #[test]
 fn what_a_cable_definition_assigned_is_shown_as_a_message() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let (_, line, _) = with_objects(&mut app);
     let page = app.session.prj.pages.iter().position(|pg| pg.cable_defs.iter().any(|c| c.id == line)).unwrap();
     let shown = app.messages.len();
@@ -161,7 +155,7 @@ fn page_of(app: &App, id: u64) -> usize {
 
 #[test]
 fn drawing_every_kind_of_graphic_and_every_placement_writes_nothing() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let ids = with_graphics(&mut app);
     // Properties, pin labels and a contact image placed at the symbols of the page.
     let page = app.session.page;
@@ -195,7 +189,7 @@ fn drawing_every_kind_of_graphic_and_every_placement_writes_nothing() {
 
 #[test]
 fn drawing_the_interruption_points_of_an_example_writes_nothing() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let project = openecraft_core::sample::EXAMPLES.iter().map(|e| (e.build)()).find(|p| p.pages.iter().any(|pg| pg.symbols.iter().any(|s| s.sym == "intr"))).expect("an example with interruption points");
     app.replace_project(project, None);
     let before = Project::clone(&app.session.prj);
@@ -216,7 +210,7 @@ fn drawing_the_interruption_points_of_an_example_writes_nothing() {
 
 #[test]
 fn a_structure_box_and_a_junction_are_edited_as_one_step_when_the_gesture_ends() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let ids = with_graphics(&mut app);
     let page = app.session.page;
     let start = Project::clone(&app.session.prj);
@@ -249,7 +243,7 @@ fn a_structure_box_and_a_junction_are_edited_as_one_step_when_the_gesture_ends()
 fn a_typed_region_value_left_without_the_panel_is_dropped_not_stored_later() {
     use openecraft_core::model::properties::{ObjectClass, PropDef};
     use openecraft_core::model::region::Region;
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let page = app.session.page;
     let id = 987_654_000;
     super::super::edit_copy(&mut app.session, "add_region", |prj| {
@@ -276,7 +270,7 @@ fn a_drawing_is_asked_for_its_size_and_placed_at_the_next_click_as_one_step() {
     let dwg = openecraft_dwg::dwg::from_dxf(dxf).unwrap();
     let loaded = |name: &str, bytes: &[u8]| Loaded { purpose: crate::io::Purpose::InsertDrawing, name: name.into(), bytes: bytes.to_vec(), folder: None, handle: None };
     for (name, bytes) in [("plan.dxf", dxf.as_bytes()), ("plan.dwg", &dwg)] {
-        let (ctx, mut app) = app();
+        let (ctx, mut app) = opened_demo();
         app.session.page = 1;
         let (before, rev) = (Project::clone(&app.session.prj), app.session.history.rev);
         app.file_loaded(&ctx, loaded(name, bytes));
@@ -302,7 +296,156 @@ fn a_drawing_is_asked_for_its_size_and_placed_at_the_next_click_as_one_step() {
         assert_eq!(app.session.prj.layers, before.layers, "{name}: undo takes the layer back too");
         assert_eq!(app.session.prj.pages[1].graphics().shapes(), before.pages[1].graphics().shapes());
     }
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     app.file_loaded(&ctx, loaded("plan.dxf", b"no drawing"));
     assert!(app.drawing_insert.is_none());
+}
+
+// The dialog that renames a device, and merges it with the device that has the tag already.
+
+/// A frame of the rename dialog with `events`; gives the texts it drew.
+fn rename_dialog(ctx: &egui::Context, app: &mut App, events: Vec<egui::Event>) -> Vec<String> {
+    fn texts(shape: &egui::Shape, all: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => all.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => v.iter().for_each(|s| texts(s, all)),
+            _ => {}
+        }
+    }
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600., 3000.))), events, ..Default::default() };
+    let egui::FullOutput { shapes, mut textures_delta, .. } = ctx.run_ui(input, |ui| app.rename_device_window(&ui.ctx().clone()));
+    textures_delta.clear();
+    let mut all = Vec::new();
+    shapes.iter().for_each(|c| texts(&c.shape, &mut all));
+    all
+}
+
+/// Opens the dialog with `new` typed for the device `old`; gives the texts it shows.
+fn open_rename(ctx: &egui::Context, app: &mut App, old: &str, new: &str) -> Vec<String> {
+    app.rename_device = Some((old.to_string(), new.to_string()));
+    // The first frame only measures the window.
+    for _ in 0..2 {
+        rename_dialog(ctx, app, Vec::new());
+    }
+    rename_dialog(ctx, app, Vec::new())
+}
+
+fn click_in_rename(ctx: &egui::Context, app: &mut App, text: &str) {
+    super::super::test_steps::click(ctx, text, |ui| app.rename_device_window(&ui.ctx().clone()));
+}
+
+/// Enter in the field of the dialog, which shows `text`.
+fn enter_in_rename(ctx: &egui::Context, app: &mut App, text: &str) {
+    click_in_rename(ctx, app, text);
+    let key = |pressed| egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed, repeat: false, modifiers: Default::default() };
+    rename_dialog(ctx, app, vec![key(true)]);
+    rename_dialog(ctx, app, vec![key(false)]);
+}
+
+fn placed(prj: &Project, tag: &str) -> usize {
+    prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == tag).count()
+}
+
+/// Two placed devices the dialog offers to merge.
+fn two_devices(prj: &Project) -> (String, String) {
+    let tags: Vec<String> = prj.all_tags().iter().filter(|t| placed(prj, t) > 0).cloned().collect();
+    let pair = |a: &String, b: &String| {
+        placement_ops::meets_device(prj, a, b) && ops::rename_problem_split(prj, a, b).0.is_some() && placement_ops::merge_problem(prj, a, b).is_none()
+    };
+    tags.iter().find_map(|a| tags.iter().find(|b| pair(a, b)).map(|b| (a.clone(), b.clone()))).expect("two devices")
+}
+
+#[test]
+fn a_rename_onto_a_tag_that_exists_asks_and_merges_by_a_click_in_one_undo_step() {
+    use super::super::test_steps::one_step;
+    let (ctx, mut app) = opened_demo();
+    let (old, new) = two_devices(&app.session.prj);
+    let functions = placed(&app.session.prj, &old) + placed(&app.session.prj, &new);
+    let before = Project::clone(&app.session.prj);
+    let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
+
+    let shown = open_rename(&ctx, &mut app, &old, &new);
+    let has = |text: &str| shown.iter().any(|t| t == text);
+    assert!(has(&tr_fmt!("Device {} exists: {} joins it with its functions, parts and places.", new, old)), "{shown:?}");
+    assert!(has(tr("Merge devices")) && !has(tr("Rename")), "{shown:?}");
+    unchanged(&app, &before, rev, writes);
+
+    // Enter does not merge: it could be meant for a rename.
+    enter_in_rename(&ctx, &mut app, &new);
+    unchanged(&app, &before, rev, writes);
+    assert_eq!(app.rename_device, Some((old.clone(), new.clone())), "the dialog stays open");
+
+    // The click merges as one undo step.
+    let mut session = std::mem::replace(&mut app.session, crate::session::Session::new(Project::default(), None));
+    one_step(&mut session, "rename_device", |s| {
+        std::mem::swap(&mut app.session, s);
+        click_in_rename(&ctx, &mut app, tr("Merge devices"));
+        std::mem::swap(&mut app.session, s);
+    });
+    app.session = session;
+    assert_eq!((placed(&app.session.prj, &old), placed(&app.session.prj, &new)), (0, functions));
+    assert!(app.rename_device.is_none(), "the dialog is closed");
+}
+
+#[test]
+fn enter_renames_a_device_to_a_free_tag_and_cancel_leaves_a_merge() {
+    let (ctx, mut app) = opened_demo();
+    let (old, new) = two_devices(&app.session.prj);
+    let before = Project::clone(&app.session.prj);
+    let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
+    open_rename(&ctx, &mut app, &old, &new);
+    click_in_rename(&ctx, &mut app, tr("Cancel"));
+    assert!(app.rename_device.is_none());
+    unchanged(&app, &before, rev, writes);
+
+    let functions = placed(&app.session.prj, &old);
+    let shown = open_rename(&ctx, &mut app, &old, "-Q99");
+    assert!(shown.iter().any(|t| t == tr("Rename")) && !shown.iter().any(|t| t == tr("Merge devices")), "{shown:?}");
+    enter_in_rename(&ctx, &mut app, "-Q99");
+    assert_eq!((placed(&app.session.prj, &old), placed(&app.session.prj, "-Q99")), (0, functions));
+    assert_eq!(app.session.history.rev, rev + 1);
+    assert!(app.rename_device.is_none());
+}
+
+#[test]
+fn two_devices_that_cannot_be_merged_show_why_and_the_button_does_nothing() {
+    let (ctx, mut app) = opened_demo();
+    // Both were tested: their results are never mixed.
+    let mut prj = openecraft_core::sample::demo_project();
+    let (old, new) = two_devices(&prj);
+    for tag in [&old, &new] {
+        prj.inspection.results.push(openecraft_core::model::inspection::TestResult { circuit: tag.as_str().into(), polarity: "ok".into(), ..Default::default() });
+    }
+    app.replace_project(prj, None);
+    let problem = placement_ops::merge_problem(&app.session.prj, &old, &new).unwrap();
+    let before = Project::clone(&app.session.prj);
+    let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
+    let shown = open_rename(&ctx, &mut app, &old, &new);
+    assert!(shown.contains(&problem), "{shown:?}");
+    click_in_rename(&ctx, &mut app, tr("Merge devices"));
+    unchanged(&app, &before, rev, writes);
+    assert_eq!(app.rename_device, Some((old, new)), "the dialog stays open");
+}
+
+#[test]
+fn a_merge_on_released_pages_asks_for_the_next_revision_first() {
+    let (ctx, mut app) = opened_demo();
+    let mut prj = openecraft_core::sample::demo_project();
+    openecraft_core::revision::create(&mut prj, "A", "2026-10-01", "T. Tester", "First release", true);
+    app.replace_project(prj, None);
+    let (old, new) = two_devices(&app.session.prj);
+    let functions = placed(&app.session.prj, &old) + placed(&app.session.prj, &new);
+    let before = Project::clone(&app.session.prj);
+    let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
+    open_rename(&ctx, &mut app, &old, &new);
+    click_in_rename(&ctx, &mut app, tr("Merge devices"));
+    unchanged(&app, &before, rev, writes);
+    assert!(app.rename_device.is_none());
+    // Yes: the revision and the merge are one undo step.
+    let prompt = app.released.take().expect("the question about the released pages");
+    app.start_revision(&prompt).unwrap();
+    assert_eq!((app.session.history.rev, app.session.prj.revisions.len()), (rev + 1, 2));
+    assert_eq!((placed(&app.session.prj, &old), placed(&app.session.prj, &new)), (0, functions));
+    app.session.undo();
+    assert_eq!(&*app.session.prj, &before);
 }
