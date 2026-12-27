@@ -582,7 +582,7 @@ const EXCHANGE_ENDS: Param = optional("exchange_ends", Kind::Bool, tr_const!("So
 const GENERATED: Param = optional("cables", Kind::Str, tr_const!("Only these cables (tags, separated by blanks)"));
 const MEDIA: Param = optional("media", Kind::Str, tr_const!("What the line bundles: cable, conduit, pipe, hose or busbar; the cores of a pipe or hose line carry hoses"));
 const CABLE_TYPE: Param = optional("cable_type", Kind::Str, tr_const!("Cable type, e.g. H07RN-F"));
-const CORES: Param = optional("cores", Kind::Str, tr_const!("Core designations separated by blanks, e.g. BN BK GY GNYE"));
+const CORES: Param = optional("cores", Kind::Str, tr_const!("Core designations separated by blanks, e.g. BN BK GY GNYE, or the number of cores with their cross-section: 4x1.5, 4G1.5 (one of them the protective conductor GNYE), 2x2x0.5 (pairs)"));
 const CROSS_SECTION: Param = optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²"));
 const LENGTH: Param = optional("length", Kind::Num, tr_const!("Length in m"));
 const DESCRIPTION: Param = optional("description", Kind::Str, tr_const!("Description"));
@@ -1795,7 +1795,7 @@ fn edit_cable(prj: &mut Project, index: usize, a: &Args) -> Result<(), String> {
         c.cable_type = v.trim().into();
     }
     if let Some(v) = a.str("cores") {
-        c.cores = v.split_whitespace().collect::<Vec<_>>().join(" ");
+        openecraft_core::cabledef::enter_cores(c, v)?;
     }
     if let Some(v) = a.str("cross_section") {
         c.cross_section = v.trim().into();

@@ -1503,3 +1503,15 @@ fn the_ends_of_a_cable_follow_the_rules() {
     }
     assert_eq!(run(&mut s, "cable_end_rules", json!({ "default": true })).unwrap()["rules"].as_array().unwrap().len(), 4);
 }
+
+/// F09.10: the commands take the cores as a notation; a cross-section given with it wins.
+#[test]
+fn cable_commands_take_cores_as_a_notation() {
+    let mut s = demo();
+    let made = run(&mut s, "add_cable", json!({ "tag": "-W77", "cores": "4x1.5" })).unwrap();
+    assert_eq!((made["cores"].as_str(), made["cross_section"].as_str()), (Some("1 2 3 4"), Some("1.5 mm²")));
+    let set = run(&mut s, "set_cable", json!({ "cable": "-W77", "cores": "3G6", "cross_section": "10 mm²" })).unwrap();
+    assert_eq!((set["cores"].as_str(), set["cross_section"].as_str()), (Some("1 2 GNYE"), Some("10 mm²")));
+    assert!(run(&mut s, "set_cable", json!({ "cable": "-W77", "cores": "3x120+70" })).unwrap_err().contains("3x120+70"));
+    assert_eq!(s.project().unwrap().cable("-W77").unwrap().cores, "1 2 GNYE");
+}
