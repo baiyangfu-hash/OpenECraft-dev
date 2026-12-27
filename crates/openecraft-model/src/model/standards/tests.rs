@@ -32,6 +32,11 @@ fn library(text: &str) -> Library {
         "import_scheme": [{ "name": "user:k", "system": text }],
         "export_profile": [{ "name": "user:k", "exporter": text }],
         "numbering_scheme": [{ "kind": "user:k", "segments": [{ "key": "a", "name": text }] }],
+        "comparison_scheme": [{ "name": "user:k", "kinds": [{ "kind": "cable", "keys": [{ "format": text }] }] }],
+        "property_scheme": [{ "name": "user:k", "description": text }],
+        "check_scheme": [{ "name": "user:k", "description": text }],
+        "revision_style": [{ "name": "user:k" }],
+        "revision_index_scheme": [{ "name": "user:k" }],
     });
     serde_json::from_value(value).unwrap()
 }
@@ -49,7 +54,12 @@ fn with_general(lib: Library) -> Project {
     prj.integration.import_schemes = lib.import_scheme;
     prj.integration.export_profiles = lib.export_profile;
     prj.numbering_schemes = lib.numbering_scheme;
+    prj.comparison_schemes = lib.comparison_scheme;
     prj.layout.macros = lib.macros;
+    prj.property_db.schemes = lib.property_scheme;
+    prj.check_settings.schemes = lib.check_scheme;
+    prj.revision_marking.styles = lib.revision_style;
+    prj.revision_marking.index_schemes = lib.revision_index_scheme;
     prj
 }
 
@@ -67,6 +77,7 @@ fn lookups_from(prj: &Project, standard: &str) {
     assert!(std::ptr::eq(prj.library_import_scheme("user:k").unwrap(), &s.import_scheme[0]));
     assert!(std::ptr::eq(prj.library_export_profile("user:k").unwrap(), &s.export_profile[0]));
     assert!(std::ptr::eq(prj.library_numbering_scheme("user:k").unwrap(), &s.numbering_scheme[0]));
+    assert!(std::ptr::eq(prj.library_comparison_scheme("user:k").unwrap(), &s.comparison_scheme[0]));
     assert!(std::ptr::eq(prj.resolved_items("labeling_scheme", |s| s.labeling_scheme)[0], &s.labeling_scheme[0]));
     assert!(std::ptr::eq(prj.resolved_items("macro", |s| s.macros)[0], &s.macros[0]));
     assert!(std::ptr::eq(prj.resolved_items("page_template", |s| s.page_template)[0], &s.page_template[0]));
@@ -497,4 +508,100 @@ fn every_held_kind_goes_through_the_one_table() {
     }
     assert!(Library::default().put("part", "x", None).is_err());
     assert!(GENERAL_ONLY.iter().all(|k| KINDS.contains(k) && !Standards::lists_kind(k)));
+}
+
+#[test]
+fn the_items_of_a_standard_keep_their_ids_through_a_rename() {
+    let mut prj = Project::default();
+    prj.standards.libraries.insert("acme".into(), library("a"));
+    // A project read without IDs: the derived ones, which are not stored.
+    let read = prj.clone();
+    let derived = prj.standard_library_id("acme", "title_block", "user:k");
+    assert_eq!(derived, Project::derived_standard_library_id("acme", "title_block", "user:k"));
+    prj.follow_library_ids(&read);
+    assert!(prj.standards.ids.is_empty());
+    // Renamed, the item keeps it.
+    let before = prj.clone();
+    prj.standards.libraries.get_mut("acme").unwrap().title_block[0].name = "Client".into();
+    prj.follow_library_ids(&before);
+    assert_eq!(prj.standard_library_id("acme", "title_block", "Client"), derived);
+    // The same items in another standard are other items, each with an ID of its own.
+    let before = prj.clone();
+    prj.standards.libraries.insert("iec".into(), library("i"));
+    prj.follow_library_ids(&before);
+    let new = prj.standard_library_id("iec", "title_block", "user:k");
+    assert!(new != derived && new != Project::derived_standard_library_id("iec", "title_block", "user:k"));
+    // The one item of a kind has the derived ID always.
+    assert_eq!(prj.standard_library_id("iec", "plot_style_table", ONE), Project::derived_standard_library_id("iec", "plot_style_table", ONE));
+    // Gone with the standard.
+    let before = prj.clone();
+    prj.standards.libraries.remove("iec");
+    prj.follow_library_ids(&before);
+    assert_eq!(prj.standards.ids.keys().collect::<Vec<_>>(), ["acme"]);
+}
+
+#[test]
+fn the_ids_go_with_the_names_and_the_kinds_of_the_standards() {
+    let mut prj = Project::default();
+    prj.standards.libraries.insert("ACME".into(), library("a"));
+    prj.standards.ids.insert("ACME".into(), BTreeMap::from([("title_block".to_string(), BTreeMap::from([("user:k".to_string(), "id-1".to_string())]))]));
+    prj.standards.normalize_names();
+    assert_eq!(prj.standard_library_id("acme", "title_block", "user:k"), "id-1");
+    let mut other = Standards::default();
+    other.take("acme", "title_block", &prj.standards);
+    assert_eq!((other.libraries["acme"].title_block.len(), other.libraries["acme"].plot_frame.len(), &other.ids), (1, 0, &prj.standards.ids));
+    prj.standards.forget(&["title_block"]);
+    assert!(prj.standards.ids.is_empty());
+    assert_eq!(Standards { order: vec!["b".into(), GENERAL.into()], kinds: BTreeMap::from([("macro".into(), vec!["c".into(), "b".into()])]), libraries: other.libraries, ..Default::default() }.named(), ["b", "c", "acme"]);
+}
+
+#[test]
+fn a_reference_by_id_follows_the_list_and_back() {
+    let mut prj = with_general(library("general"));
+    prj.check_settings.schemes[0].id = "own".into();
+    prj.standards.libraries.insert("acme".into(), library("acme"));
+    for kind in ["property_scheme", "check_scheme", "revision_style", "revision_index_scheme"] {
+        let id = prj.id_of_key(kind, "user:k").unwrap();
+        assert_eq!(prj.key_of_id(kind, &id).as_deref(), Some("user:k"), "{kind}: General's ID");
+        let theirs = prj.standard_library_id("acme", kind, "user:k");
+        assert!(theirs != id && prj.key_of_id(kind, &theirs).as_deref() == Some("user:k"), "{kind}: the ID of the standard's item");
+        assert_eq!((prj.key_of_id(kind, ""), prj.key_of_id(kind, "gone")), (None, None), "{kind}");
+    }
+    assert_eq!(prj.id_of_key("check_scheme", "user:k").as_deref(), Some("own"), "a check scheme of General holds its ID");
+    let (style, index) = (prj.id_of_key("revision_style", "user:k").unwrap(), prj.id_of_key("revision_index_scheme", "user:k").unwrap());
+    prj.choose_revision_style(&style).unwrap();
+    prj.choose_revision_index_scheme(&index).unwrap();
+    let from = |prj: &Project, standard: &str| {
+        let shelf = prj.shelf(standard).unwrap();
+        assert!(std::ptr::eq(prj.revision_style_by_id(&style).unwrap(), &shelf.revision_style[0]), "{standard}");
+        assert!(std::ptr::eq(prj.revision_index_scheme_by_id(&index).unwrap(), &shelf.revision_index_scheme[0]), "{standard}");
+        let arrangement = crate::props::scheme(prj, &prj.id_of_key("property_scheme", "user:k").unwrap()).unwrap();
+        assert!(std::ptr::eq(arrangement, &shelf.property_scheme[0]), "{standard}");
+    };
+    from(&prj, GENERAL);
+    prj.standards.order = vec!["acme".into()];
+    from(&prj, "acme");
+    // General's copy gone: the reference by its ID finds nothing, one by the ID of the standard's item does.
+    let theirs = prj.standard_library_id("acme", "revision_style", "user:k");
+    prj.revision_marking.styles.clear();
+    assert!(prj.revision_style_by_id(&style).is_none());
+    assert!(prj.revision_style_by_id(&theirs).is_some());
+    prj.standards.order.clear();
+    assert!(prj.revision_style_by_id(&theirs).is_none(), "no standard of the list has it");
+}
+
+#[test]
+fn the_active_check_scheme_is_changed_only_in_general() {
+    let mut prj = with_general(library("general"));
+    prj.check_settings.schemes[0].id = "own".into();
+    prj.standards.libraries.insert("acme".into(), library("acme"));
+    prj.standards.order = vec!["acme".into()];
+    // Chosen by the ID of the standard's item: read there, and refused to change.
+    prj.check_settings.scheme_id = prj.standard_library_id("acme", "check_scheme", "user:k");
+    assert_eq!(prj.checks().scheme.unwrap().description, "acme");
+    assert!(prj.check_settings_mut().unwrap_err().contains("acme"));
+    prj.standards.order.clear();
+    prj.check_settings_mut().unwrap().set_enabled("wires", false);
+    assert_eq!(prj.check_settings.schemes.len(), 1, "General's scheme of that name is changed, none is made");
+    assert!(!prj.checks().is_enabled("wires"));
 }

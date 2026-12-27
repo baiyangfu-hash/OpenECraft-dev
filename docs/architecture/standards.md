@@ -25,9 +25,11 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   General's alone ([plan 3.6](../roadmap/plans/3-6-standards.md#which-kinds-belong-to-a-standard) gives the reasons).
 - **Built (3.6):** `Project::standards` holds the list (`order`), the lists of single kinds (`kinds`), the pins
   and the items of the standards other than General; General's items are the project's own fields. A standard
-  other than General holds plot frames, title blocks, report forms,
+  other than General (its items are the files `library/<standard>/<kind>/` of a project folder, each with a hidden ID in
+  `Standards::ids`) holds plot frames, title blocks, report forms,
   report schemes (key `<report>/<name>`), report definitions, 3D macros, page templates, the plot style table, global
-  replacement tables, labeling schemes, import schemes, export profiles and numbering schemes so far
+  replacement tables, labeling schemes, import schemes, export profiles, numbering schemes, property arrangements, check
+  schemes, revision styles and the numbering schemes of the revision index
   (`standards::HELD`, made with `Library` and `Shelf` from the one table `held_kinds!`): every path reads them through `Project::resolve_with` and `Project::resolved_items`
   (`openecraft_model::model::standards`), the pinned standard while it is in the kind's list and has the key,
   else the first of the kind's list that has it, General last, and an edit of General's item a standard
@@ -38,6 +40,12 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   them. The check `standards` lists only items the project uses (the plot frames and title blocks of its pages, the forms, schemes and definitions of its report pages and report blocks; the plot
   style table has one key and always comes from the first standard holding it) that come from further down: in the ACME-over-NFPA setup above the NFPA items nobody places, and the
   pinned ones, give no warning; macros and page templates are copied where they are used and are not listed.
+  The last four kinds are referred to by library ID: `Project::key_of_id` turns the ID of an item of any standard into its
+  key, which is resolved, and `Project::id_of_key` gives a reference General's ID while General has the item, so that it
+  outlives a standard taken off the list. When a command of the standards or a sync takes the item away, a reference to it
+  gets the ID of the item its key is found as then (`follow` in the plugin `standards`), and a rename keeps the ID. The check settings are read with the scheme that applies (`Project::checks`) and
+  changed through `Project::check_settings_mut`, which refuses a scheme of another standard. The texts an arrangement
+  places are kept at the symbols, so the commands of the standards place them again (`props::reapply`).
   A pin holds for every use of its key, not yet per placed object. A change of the list or a removal from a
   standard that would leave a page without the plot frame, title block, report scheme or report definition it
   uses is refused, naming the pages; the commands answer with the items that change, their pages, which of these are
@@ -47,6 +55,12 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   The file format follows the content (`Project::file_format`): the project server, the requests of its client
   and the manifest of a project folder carry 9 while a standard holds items, 8 otherwise, and unknown fields and
   kinds of the standards are kept for a newer version (`extra`).
+- **A master library per standard.** `Standards::masters` and `followed` hold a folder and the follow mode for each
+  standard. A sync (`store::library_sync`) is of one standard: both of its sides hold the items of that standard only,
+  so the list, the pins and the items of the others stay as they are, and the editor shows one dialog after the
+  other. A row of a standard other than General that would change where the project finds an item it uses is left to
+  the user, with the pages (`library_sync::ask_for_used`). The uses are found above the store, in
+  `builtin::standards::moved`, and handed in, because the store does not know the forms and tables.
 - **Macros work like symbols.** A macro belongs to a standard and is found by its name, a path such as
   `motors/direct_on_line/3_kw`. Where a standard needs a different circuit, its library has a macro of the same name;
   a macro in General is drawn with whatever symbols the project's standards give it.

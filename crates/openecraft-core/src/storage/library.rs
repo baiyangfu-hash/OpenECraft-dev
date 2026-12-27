@@ -3,7 +3,7 @@
 //! property arrangement, a function definition, a property definition, a replacement
 //! table, a page template, a layer, the form of a report kind, a rule set, the plot style
 //! table, the dictionary, a labeling scheme, a page type, a report definition, a check scheme, a view definition, a revision style, an
-//! import scheme, an export profile, a numbering scheme of the revision index, a segment definition, a stored script, a numbering scheme of the library items) in a minimal envelope (format version, ID, kind, standard, key,
+//! import scheme, an export profile, a numbering scheme of the revision index, a segment definition, a stored script, a numbering scheme of the library items, a comparison scheme) in a minimal envelope (format version, ID, kind, standard, key,
 //! name, the item). The form of a report kind is keyed by its report (`parts_list`); the
 //! plot style table and the dictionary are one item each, keyed `project`; a labeling scheme,
 //! keyed by its name, is taken out of the marking settings of the index (`marking/schemes`); a
@@ -17,7 +17,8 @@
 //! (`revision_marking/index_schemes`); a segment definition, keyed by its key, out of the
 //! pre-planning (`data/preplanning.json`, `definitions`, roadmap 2.28); a stored script, keyed by its name,
 //! out of the index (`scripts`, roadmap 2.44); a numbering scheme, keyed by the kind it numbers, out of the
-//! index (`numbering_schemes`, roadmap 3.7). The
+//! index (`numbering_schemes`, roadmap 3.7); a comparison scheme, keyed by its name, out of the index
+//! (`comparison_schemes`, roadmap 2.25). The
 //! file is written by `storage::canonical`, as the split files are: one property per
 //! line, the keys of the item in its own order, so that it is the same bytes under
 //! every save and merges as text. The order of the items
@@ -36,7 +37,7 @@
 //! (`Project::derived_library_id`), which is all files of version 1 named; it keeps that
 //! ID, also through a rename (`Project::follow_library_ids`), and an item added gets a
 //! UUIDv7.
-//! The standard is `general` until the standards of a project are used (3.4).
+//! The standard here is `general`; the items of the other standards of a project are files alike ([`standards`]).
 //!
 //! A part has the file its record has in `data/parts/` (`storage::part_file`), in the folder of
 //! its prefix: `library/general/part/SIE/3RT2015-1BB41.json` holds the part whose record file
@@ -54,18 +55,25 @@ use serde_json::Value;
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+mod standards;
+
+pub(crate) use standards::{keys_held, kind_of, named_in};
+pub use standards::{kind_in, standard_of, Named, STANDARDS_LAYOUT};
+#[cfg(test)]
+pub(crate) use standards::with_standards;
+
 /// The folder of the library files in a project folder.
 pub const DIR: &str = "library";
-/// The standard folder of all items.
+/// The standard whose items are the project's own fields.
 pub const STANDARD: &str = "general";
 /// Version of the envelope.
 pub const VERSION: u32 = 1;
 
 /// The version of the library files the index of a project folder names (its field `library`): 1
 /// from folder layout 11, whose labeling schemes are files; 2 from layout 13, whose report
-/// definitions are files; none before. Layouts 15 to 28 kept 2: no version wrote its view definitions,
+/// definitions are files; none before. Layouts 15 to 30 kept 2: no version wrote its view definitions,
 /// its revision styles, its import schemes, its export profiles, its numbering schemes of the revision index, its
-/// segment definitions, its stored scripts or its numbering schemes into a record of a folder. Reading takes a record item
+/// segment definitions, its stored scripts, its numbering schemes or its comparison schemes into a record of a folder. Reading takes a record item
 /// that differs from the file of its key for a conflict only beside an index of the version the kind is
 /// in files from ([`filed_from`]): beside an older one the record is that of an upgrade save that
 /// stopped after the library files, and the files win.
@@ -127,7 +135,7 @@ const PROPERTY_DB: &str = "data/property_db.json";
 const ONE: &str = "project";
 
 /// The kinds, with the names of `Project::library_keys`.
-const KINDS: [Kind; 28] = [
+const KINDS: [Kind; 29] = [
     Kind { name: "part", source: Source::List { folder: "parts", key: "number", nested: true }, read: None, traced: false },
     Kind { name: "symbol", source: Source::List { folder: "symbols", key: "key", nested: false }, read: None, traced: false },
     Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks", key: "name" }, read: Some(read::<crate::model::forms::Form> as Read), traced: false },
@@ -156,6 +164,7 @@ const KINDS: [Kind; 28] = [
     Kind { name: "segment_definition", source: Source::Whole { file: "data/preplanning.json", field: "definitions", key: "key" }, read: Some(read::<crate::model::preplanning::SegmentDefinition> as Read), traced: false },
     Kind { name: "script", source: Source::Whole { file: INDEX, field: "scripts", key: "name" }, read: Some(read::<crate::model::scripts::Script> as Read), traced: false },
     Kind { name: "numbering_scheme", source: Source::Whole { file: INDEX, field: "numbering_schemes", key: "kind" }, read: Some(read::<crate::model::numbering_schemes::ItemScheme> as Read), traced: false },
+    Kind { name: "comparison_scheme", source: Source::Whole { file: INDEX, field: "comparison_schemes", key: "name" }, read: Some(read::<crate::model::comparison::ComparisonScheme> as Read), traced: false },
 ];
 
 /// The kinds of a folder of layout 9 and before (the first slice of 3.4).
@@ -188,15 +197,23 @@ pub(crate) struct Envelope<T = Box<RawValue>> {
 }
 
 fn item_dir(kind: &Kind) -> String {
-    format!("{DIR}/{STANDARD}/{}/", kind.name)
+    item_dir_of(STANDARD, kind)
+}
+
+fn item_dir_of(standard: &str, kind: &Kind) -> String {
+    format!("{DIR}/{standard}/{}/", kind.name)
 }
 
 fn order_path(kind: &Kind) -> String {
-    format!("{DIR}/{STANDARD}/{}.order.json", kind.name)
+    order_path_of(STANDARD, kind)
 }
 
-/// The path is a library file this version reads and writes (other standards and
-/// other files stay as they are).
+fn order_path_of(standard: &str, kind: &Kind) -> String {
+    format!("{DIR}/{standard}/{}.order.json", kind.name)
+}
+
+/// The path is a library file of General this version reads and writes (other files stay as they are). Those of the
+/// other standards: [`standard_of`], [`Named::is_file`].
 pub fn is_file(rel: &str) -> bool {
     let Some(rest) = rel.strip_prefix(DIR).and_then(|r| r.strip_prefix('/')).and_then(|r| r.strip_prefix(STANDARD)).and_then(|r| r.strip_prefix('/')) else { return false };
     let item = |file: &str| file.ends_with(".json") && file != ".json";
@@ -277,10 +294,15 @@ fn derived_id(kind: &Kind, key: &str) -> String {
 
 /// The file of an item with its name (none: the key). A check scheme holds its ID (#1126): its file has that one.
 fn wrap(kind: &Kind, key: &str, name: Option<String>, item: Box<RawValue>, ids: &Ids) -> Result<Vec<u8>, String> {
+    wrap_of(STANDARD, kind, key, name, item, ids)
+}
+
+/// [`wrap`] of an item of `standard`.
+fn wrap_of(standard: &str, kind: &Kind, key: &str, name: Option<String>, item: Box<RawValue>, ids: &Ids) -> Result<Vec<u8>, String> {
     let name = name.unwrap_or_else(|| key.to_string());
-    let held = (kind.name == "check_scheme").then(|| Head::of(&item).text("id")).flatten().filter(|id| !id.is_empty());
-    let id = held.or_else(|| ids.get(kind.name).and_then(|ids| ids.get(key)).cloned()).unwrap_or_else(|| derived_id(kind, key));
-    let envelope = Envelope { format: VERSION, id, kind: kind.name.into(), standard: STANDARD.into(), key: key.into(), name, item };
+    let held = (kind.name == "check_scheme" && standard == STANDARD).then(|| Head::of(&item).text("id")).flatten().filter(|id| !id.is_empty());
+    let id = held.or_else(|| ids.get(kind.name).and_then(|ids| ids.get(key)).cloned()).unwrap_or_else(|| Project::derived_standard_library_id(standard, kind.name, key));
+    let envelope = Envelope { format: VERSION, id, kind: kind.name.into(), standard: standard.into(), key: key.into(), name, item };
     canonical(&envelope)
 }
 
@@ -476,19 +498,21 @@ fn set_field(fields: &mut Fields, field: &str, value: Box<RawValue>) -> Result<(
 /// paths in `data/` the items came from. An item without a usable key stays where it
 /// was.
 pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
-    extract_with(files, |_| true)
+    extract_with(files, |_| true, &BTreeSet::new())
 }
 
 /// [`extract`] of some of the files of a project: `on_disk` tells whether the folder
 /// holds library files of a kind (by its folder) whose record `files` lack, so that the
-/// IDs of a kind whose items stay in their record stay in the index.
-pub(crate) fn extract_with(files: &mut Files, on_disk: impl Fn(&str) -> bool) -> Result<Vec<String>, String> {
-    extract_kinds(files, &KINDS, on_disk, Some(INDEX_LIBRARY))
+/// IDs of a kind whose items stay in their record stay in the index. The items of the standards `held` stay in
+/// the index: the folder has files of somebody else in their place.
+pub(crate) fn extract_with(files: &mut Files, on_disk: impl Fn(&str) -> bool, held: &BTreeSet<String>) -> Result<Vec<String>, String> {
+    extract_kinds(files, &KINDS, on_disk, Some(INDEX_LIBRARY), Some(held))
 }
 
 /// [`extract_with`] of the kinds `kinds`: the IDs of the others are dropped. The index names the
-/// version `library` of the library files, if any, and the keys of the items of a traced kind moved.
-fn extract_kinds(files: &mut Files, kinds: &[Kind], on_disk: impl Fn(&str) -> bool, library: Option<u32>) -> Result<Vec<String>, String> {
+/// version `library` of the library files, if any, and the keys of the items of a traced kind moved. The items of the
+/// standards go too but for those `held` (none: all stay, as before folder layout 29).
+fn extract_kinds(files: &mut Files, kinds: &[Kind], on_disk: impl Fn(&str) -> bool, library: Option<u32>, held: Option<&BTreeSet<String>>) -> Result<Vec<String>, String> {
     let (mut moved, mut filed) = (Vec::new(), Filed::new());
     let mut records = Records::default();
     let mut ids = {
@@ -604,6 +628,9 @@ fn extract_kinds(files: &mut Files, kinds: &[Kind], on_disk: impl Fn(&str) -> bo
         index.insert(IDS.into(), to_raw(&left)?);
         *changed = true;
     }
+    if let Some(held) = held {
+        standards::extract(files, &mut records, held, &mut filed)?;
+    }
     if let Some(library) = library {
         records.mark(files, library, filed)?;
     }
@@ -666,13 +693,18 @@ pub fn stale(files: &Files, changed: &Files, removed: &BTreeSet<String>, known: 
         Source::Whole { file, .. } | Source::Map { file, .. } | Source::One { file, .. } => changed.contains_key(file) || removed.contains(file),
         Source::List { folder, .. } => written(folder),
     });
-    forms
+    let mut out: BTreeSet<String> = forms
         .flat_map(|k| {
             let order = order_path(k);
             known(&item_dir(k)).into_iter().chain(known(&order).into_iter().filter(move |rel| *rel == order))
         })
         .filter(|rel| !files.contains_key(rel))
-        .collect()
+        .collect();
+    // The index holds all items of the other standards.
+    if changed.contains_key(INDEX) {
+        out.extend(standards::stale(files, known(&format!("{DIR}/"))));
+    }
+    out
 }
 
 /// The record file `file` and the field `field` of an item as the folder names them: the index is
@@ -840,6 +872,7 @@ pub fn restore(files: &mut Files, library: &Files) -> Result<(), String> {
             }
         }
     }
+    standards::restore(files, library, &mut records)?;
     // An ID two files name (a copy, a merge) stays with the file of its key, else with the first.
     claims.sort_by_key(|claim| !claim.3);
     let mut taken: BTreeSet<String> = ids.values().flat_map(|ids| ids.values().cloned()).collect();
@@ -859,6 +892,8 @@ pub fn restore(files: &mut Files, library: &Files) -> Result<(), String> {
 /// A library item of the project with the hash it has in its file.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Item {
+    /// `general`, or the standard of the project that holds it.
+    pub standard: String,
     pub kind: String,
     pub key: String,
     pub id: String,
@@ -871,9 +906,19 @@ pub struct Item {
 /// file name (`same_file`).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Skipped {
+    pub standard: String,
     pub kind: String,
     pub key: String,
     pub reason: &'static str,
+}
+
+impl Item {
+    /// The item as the messages and tools name it: `title_block:Client`, one of a standard other than General
+    /// `acme:title_block:Client`.
+    pub fn title(&self) -> String {
+        let name = format!("{}:{}", self.kind, self.key);
+        if self.standard == STANDARD { name } else { format!("{}:{name}", self.standard) }
+    }
 }
 
 /// The library items of a project and the entries left out.
@@ -933,20 +978,19 @@ fn normal_form(value: &Value, out: &mut String) {
     }
 }
 
-/// The item the library file `rel` holds (`content`), with its hash: none for an order file,
-/// a file of another standard, one that is no envelope or whose key is empty (such an entry is
-/// not listed by [`items_of`] either).
+/// The item the library file `rel` of any standard holds (`content`), with its hash: none for an order file,
+/// one that is no envelope or whose key is empty (such an entry is not listed by [`items_of`] either).
 pub fn item_of_file(rel: &str, content: &[u8]) -> Option<Item> {
+    let standard = standard_of(rel)?;
     // An order file is the only library file directly in the folder of the standard.
-    let in_kind = rel.strip_prefix(&format!("{DIR}/{STANDARD}/")).is_some_and(|rest| rest.contains('/'));
-    if !is_file(rel) || !in_kind {
+    if rel.matches('/').count() < 3 {
         return None;
     }
     let envelope: Envelope<Value> = serde_json::from_slice(content).ok()?;
     if envelope.key.is_empty() || !KINDS.iter().any(|k| k.name == envelope.kind) {
         return None;
     }
-    Some(Item { hash: item_hash(&envelope.item), kind: envelope.kind, key: envelope.key, id: envelope.id })
+    Some(Item { standard: standard.into(), hash: item_hash(&envelope.item), kind: envelope.kind, key: envelope.key, id: envelope.id })
 }
 
 /// The library items of the project with their hashes, from the files a project folder
@@ -1001,10 +1045,10 @@ pub fn items_of(files: &Files) -> Result<Items, String> {
             let envelope: Envelope<Value> = serde_json::from_slice(content).map_err(|e| invalid(path, e))?;
             // A list kind writes an entry whose key is empty to a file of its own.
             if envelope.key.is_empty() {
-                out.skipped.push(Skipped { kind: kind.name.into(), key: envelope.key, reason: "empty_key" });
+                out.skipped.push(Skipped { standard: STANDARD.into(), kind: kind.name.into(), key: envelope.key, reason: "empty_key" });
                 continue;
             }
-            out.items.push(Item { kind: kind.name.into(), hash: item_hash(&envelope.item), key: envelope.key, id: envelope.id });
+            out.items.push(Item { standard: STANDARD.into(), kind: kind.name.into(), hash: item_hash(&envelope.item), key: envelope.key, id: envelope.id });
         }
         let keyed = |list: Vec<Value>, key: &str| -> Vec<(String, Value)> { list.into_iter().map(|item| (item.get(key).and_then(Value::as_str).unwrap_or_default().to_string(), item)).collect() };
         // The entries the record holds, with their keys (none: empty).
@@ -1042,44 +1086,51 @@ pub fn items_of(files: &Files) -> Result<Items, String> {
             },
             Source::One { .. } => Vec::new(),
         };
-        let stem = |key: &str| match kind.source {
-            Source::List { nested: true, .. } => part_file::stem(key),
-            _ => stem_of(key),
+        list_held(STANDARD, kind, &held, &|key| ids.get(kind.name).and_then(|ids| ids.get(key)).cloned(), &mut out);
+    }
+    standards::items(files, &mut records, &mut out)?;
+    Ok(out)
+}
+
+/// Lists the entries `held` (key and content) a record holds of `kind` of `standard`, their own IDs by `id_of`; one
+/// whose key is empty, repeated or gives the file name of another is left out and named.
+fn list_held(standard: &str, kind: &Kind, held: &[(String, Value)], id_of: &dyn Fn(&str) -> Option<String>, out: &mut Items) {
+    let stem = |key: &str| match kind.source {
+        Source::List { nested: true, .. } => part_file::stem(key),
+        _ => stem_of(key),
+    };
+    // Each key and file name counted once, so that a long list stays linear.
+    let stems: Vec<String> = held.iter().map(|(key, _)| stem(key)).collect();
+    let mut keys: HashMap<&str, usize> = HashMap::new();
+    let mut files_of: HashMap<&str, usize> = HashMap::new();
+    for ((key, _), stem) in held.iter().zip(&stems) {
+        *keys.entry(key.as_str()).or_default() += 1;
+        *files_of.entry(stem.as_str()).or_default() += 1;
+    }
+    for ((key, item), stem) in held.iter().zip(&stems) {
+        let reason = if key.is_empty() {
+            Some("empty_key")
+        } else if keys[key.as_str()] > 1 {
+            Some("repeated_key")
+        } else if files_of[stem.as_str()] > 1 {
+            Some("same_file")
+        } else {
+            None
         };
-        // Each key and file name counted once, so that a long list stays linear.
-        let stems: Vec<String> = held.iter().map(|(key, _)| stem(key)).collect();
-        let mut keys: HashMap<&str, usize> = HashMap::new();
-        let mut files_of: HashMap<&str, usize> = HashMap::new();
-        for ((key, _), stem) in held.iter().zip(&stems) {
-            *keys.entry(key.as_str()).or_default() += 1;
-            *files_of.entry(stem.as_str()).or_default() += 1;
-        }
-        for ((key, item), stem) in held.iter().zip(&stems) {
-            let reason = if key.is_empty() {
-                Some("empty_key")
-            } else if keys[key.as_str()] > 1 {
-                Some("repeated_key")
-            } else if files_of[stem.as_str()] > 1 {
-                Some("same_file")
-            } else {
-                None
-            };
-            match reason {
-                Some(reason) => out.skipped.push(Skipped { kind: kind.name.into(), key: key.clone(), reason }),
-                None => {
-                    let held = (kind.name == "check_scheme").then(|| item.get("id").and_then(Value::as_str)).flatten().filter(|id| !id.is_empty()).map(String::from);
-                    let id = held.or_else(|| ids.get(kind.name).and_then(|ids| ids.get(key)).cloned()).unwrap_or_else(|| derived_id(kind, key));
-                    out.items.push(Item { kind: kind.name.into(), key: key.clone(), id, hash: item_hash(item) });
-                }
+        match reason {
+            Some(reason) => out.skipped.push(Skipped { standard: standard.into(), kind: kind.name.into(), key: key.clone(), reason }),
+            None => {
+                let own = (kind.name == "check_scheme" && standard == STANDARD).then(|| item.get("id").and_then(Value::as_str)).flatten().filter(|id| !id.is_empty()).map(String::from);
+                let id = own.or_else(|| id_of(key)).unwrap_or_else(|| Project::derived_standard_library_id(standard, kind.name, key));
+                out.items.push(Item { standard: standard.into(), kind: kind.name.into(), key: key.clone(), id, hash: item_hash(item) });
             }
         }
     }
-    Ok(out)
 }
 
 /// The project with its library files changed by `change` (the files by their path in the
 /// folder, as a project folder writes them: [`extract`]), read back as an open reads them
-/// ([`restore`]) into the kinds `kinds` (names of [`kinds`]) with their IDs; everything else of
+/// ([`restore`]) into the kinds `kinds` (names of [`kinds`], those of another standard by [`kind_in`]) with their IDs; everything else of
 /// `prj` stays as it is. A library sync takes items this way (`store::library_sync`).
 pub fn with_files(prj: &Project, kinds: &BTreeSet<String>, change: impl FnOnce(&mut Files) -> Result<(), String>) -> Result<Project, String> {
     // The pages hold no library items: they are left out of the round trip.
@@ -1087,7 +1138,7 @@ pub fn with_files(prj: &Project, kinds: &BTreeSet<String>, change: impl FnOnce(&
     let mut files = crate::storage::split(&bare)?;
     extract(&mut files)?;
     let mut library: Files = Files::new();
-    for path in files.keys().filter(|p| is_file(p)).cloned().collect::<Vec<_>>() {
+    for path in files.keys().filter(|p| standard_of(p).is_some()).cloned().collect::<Vec<_>>() {
         library.extend(files.remove_entry(&path));
     }
     change(&mut library)?;
@@ -1102,6 +1153,9 @@ pub fn with_files(prj: &Project, kinds: &BTreeSet<String>, change: impl FnOnce(&
 
 /// Puts the items of `kind` and their IDs of `from` into `out`.
 fn take_kind(out: &mut Project, from: &Project, kind: &str) {
+    if let Some((standard, kind)) = kind.split_once('/') {
+        return out.standards.take(standard, kind, &from.standards);
+    }
     match kind {
         "part" => out.parts = from.parts.clone(),
         "symbol" => out.symbols = from.symbols.clone(),
@@ -1139,6 +1193,7 @@ fn take_kind(out: &mut Project, from: &Project, kind: &str) {
         "segment_definition" => out.preplanning.definitions = from.preplanning.definitions.clone(),
         "script" => out.scripts = from.scripts.clone(),
         "numbering_scheme" => out.numbering_schemes = from.numbering_schemes.clone(),
+        "comparison_scheme" => out.comparison_schemes = from.comparison_schemes.clone(),
         _ => {
             debug_assert!(false, "a library sync does not take the kind {kind}");
             return;
@@ -1155,7 +1210,7 @@ fn take_kind(out: &mut Project, from: &Project, kind: &str) {
 #[cfg(test)]
 pub(crate) fn layout_8_files(prj: &Project) -> Files {
     let mut files = crate::storage::layout_5_files(prj);
-    extract_kinds(&mut files, &KINDS[..FIRST_KINDS], |_| true, None).unwrap();
+    extract_kinds(&mut files, &KINDS[..FIRST_KINDS], |_| true, None, None).unwrap();
     let dir = item_dir(&KINDS[0]);
     let nested: Vec<String> = files.keys().filter(|p| p.strip_prefix(dir.as_str()).is_some_and(|rest| rest.contains('/'))).cloned().collect();
     for path in nested {
@@ -1193,7 +1248,7 @@ pub fn shipped_symbol_file(symbol: &crate::model::symlib::UserSymbol, standard: 
 #[cfg(test)]
 pub(crate) fn layout_9_files(prj: &Project) -> Files {
     let mut files = crate::storage::split(prj).unwrap();
-    extract_kinds(&mut files, &KINDS[..FIRST_KINDS], |_| true, None).unwrap();
+    extract_kinds(&mut files, &KINDS[..FIRST_KINDS], |_| true, None, None).unwrap();
     crate::storage::to_layout_8(&mut files, prj);
     files
 }
@@ -1203,7 +1258,7 @@ pub(crate) fn layout_9_files(prj: &Project) -> Files {
 #[cfg(test)]
 pub(crate) fn layout_10_files(prj: &Project) -> Files {
     let mut files = crate::storage::split(prj).unwrap();
-    extract_kinds(&mut files, &KINDS[..LAYOUT_10_KINDS], |_| true, None).unwrap();
+    extract_kinds(&mut files, &KINDS[..LAYOUT_10_KINDS], |_| true, None, None).unwrap();
     crate::storage::to_layout_8(&mut files, prj);
     files
 }
@@ -1213,7 +1268,7 @@ pub(crate) fn layout_10_files(prj: &Project) -> Files {
 #[cfg(test)]
 pub(crate) fn layout_12_files(prj: &Project) -> Files {
     let mut files = crate::storage::split(prj).unwrap();
-    extract_kinds(&mut files, &KINDS[..LAYOUT_12_KINDS], |_| true, Some(1)).unwrap();
+    extract_kinds(&mut files, &KINDS[..LAYOUT_12_KINDS], |_| true, Some(1), None).unwrap();
     crate::storage::to_layout_8(&mut files, prj);
     files
 }
@@ -1223,7 +1278,7 @@ pub(crate) fn layout_12_files(prj: &Project) -> Files {
 #[cfg(test)]
 pub(crate) fn layout_19_files(prj: &Project) -> Files {
     let mut files = crate::storage::split(prj).unwrap();
-    extract_kinds(&mut files, &KINDS[..LAYOUT_19_KINDS], |_| true, Some(INDEX_LIBRARY)).unwrap();
+    extract_kinds(&mut files, &KINDS[..LAYOUT_19_KINDS], |_| true, Some(INDEX_LIBRARY), None).unwrap();
     crate::storage::to_layout_8(&mut files, prj);
     files
 }
