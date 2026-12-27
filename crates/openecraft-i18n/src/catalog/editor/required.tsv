@@ -708,6 +708,7 @@ Choose a revision, a checkpoint or a project file to compare the project with.	W
 Choose a room first: floor-standing parts go on its floor.	Zuerst einen Raum wählen: bodenstehende Artikel kommen auf seinen Boden.	Choisissez d'abord une salle : les articles posés au sol vont sur son sol.	Elija primero una sala: los artículos de pie sobre el suelo van en su suelo.
 Choose a room first: outlets, switches and heating circuit manifolds go on its walls.	Zuerst einen Raum wählen: Dosen, Schalter und Heizkreisverteiler kommen an seine Wände.	Choisissez d'abord une salle : prises, interrupteurs et collecteurs de chauffage se posent sur ses murs.	Elija primero una sala: tomas, interruptores y colectores de calefacción van en sus paredes.
 Choose a room first: wall-mounted parts go on its walls and ceiling.	Zuerst einen Raum wählen: Wandmontage-Artikel kommen an seine Wände und Decke.	Choisissez d'abord une salle : les articles à montage mural vont sur ses murs et son plafond.	Elija primero una sala: los artículos de montaje mural van en sus paredes y techo.
+Choose a symbol in the Insert center: it gets the tag {}	Ein Symbol im Einfügezentrum wählen: es erhält das Kennzeichen {}	Choisir un symbole dans le Centre d'insertion : il reçoit le repère {}	Elija un símbolo en el centro de inserción: recibe la designación {}
 Choose another project	Anderes Projekt wählen	Choisir un autre projet	Elegir otro proyecto
 Choose file…	Datei wählen…	Choisir un fichier…	Elegir archivo…
 Choose folder…	Ordner wählen…	Choisir le dossier…	Elegir carpeta…
@@ -753,6 +754,7 @@ Click in a room to put the part in for {}	In einen Raum klicken, um den Artikel 
 Click in the panel layout: a single item of an assembly	Klick im Schaltschrankaufbau: ein einzelnes Teil einer Baugruppe	Clic dans l'implantation d'armoire : un seul élément d'un ensemble	Clic en el diseño del armario: un solo elemento de un conjunto
 Click in the rooms of the site plan below: the part goes into the room (a ceiling light where clicked, anything else on the nearest wall) and into the schematic, on the installation page of the protective device with a cable from the device before it	In die Räume des Lageplans unten klicken: der Artikel kommt in den Raum (eine Deckenleuchte an die geklickte Stelle, alles andere an die nächste Wand) und in den Schaltplan, auf die Installationsseite des Schutzorgans mit einem Kabel vom Betriebsmittel davor	Cliquez dans les pièces du plan de masse ci-dessous : l'article va dans la pièce (un plafonnier à l'endroit cliqué, tout le reste sur le mur le plus proche) et dans le schéma, sur la page d'installation de l'appareil de protection avec un câble depuis l'appareil précédent	Haga clic en las salas del plano de situación de abajo: el artículo va a la sala (una luminaria de techo donde se hace clic, todo lo demás a la pared más cercana) y al esquema, en la página de instalación del dispositivo de protección con un cable desde el dispositivo anterior
 Click into the page to place the image	In die Seite klicken, um das Bild zu platzieren	Cliquer dans la page pour placer l'image	Haga clic en la página para colocar la imagen
+Click into the page to place the main function of its part; without a part choose a symbol in the Insert center, which gets this device tag	In die Seite klicken, um die Hauptfunktion seines Artikels zu platzieren; ohne Artikel ein Symbol im Einfügezentrum wählen, das dieses Kennzeichen erhält	Cliquer dans la page pour placer la fonction principale de son article ; sans article, choisir un symbole dans le Centre d'insertion, qui reçoit ce repère	Haga clic en la página para colocar la función principal de su artículo; sin artículo, elija un símbolo en el centro de inserción, que recibe esta designación
 Click into the page to place {}	Klicken Sie in die Seite, um {} zu platzieren	Cliquez dans la page pour placer {}	Haz clic en la página para colocar {}
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Auf einer Seite klicken, um die Funktion ein weiteres Mal zu zeichnen, z. B. auf einer Einlinien- oder Übersichtsseite · {} drehen · {} spiegeln · Esc oder Rechtsklick bricht ab	Cliquez sur une page pour dessiner la fonction une fois de plus, p. ex. sur une page unifilaire ou de vue d'ensemble · {} pivoter · {} miroir · Échap ou clic droit pour annuler	Haga clic en una página para dibujar la función una vez más, p. ej. en una página unifilar o de vista general · {} girar · {} reflejar · Esc o clic derecho para cancelar
 Click on a roof of building {}	Auf ein Dach von Gebäude {} klicken	Cliquer sur un toit du bâtiment {}	Haga clic en un tejado del edificio {}
@@ -1056,6 +1058,7 @@ Created	Erstellt	Créé	Creado
 Created on the server	Auf dem Server angelegt	Créé sur le serveur	Creado en el servidor
 Created the branch {} and switched to it	Zweig {} erzeugt und dorthin gewechselt	Branche {} créée et activée	Rama {} creada y activada
 Created the work tree with the project in {}	Arbeitsverzeichnis mit dem Projekt in {} erstellt	Répertoire de travail créé avec le projet dans {}	Árbol de trabajo creado con el proyecto en {}
+Created without a symbol: {}	Ohne Symbol angelegt: {}	Créés sans symbole : {}	Creados sin símbolo: {}
 Created {}	Erstellt {}	Créé {}	Creado {}
 Created {} as a copy of {} and opened it	{} als Kopie von {} angelegt und geöffnet	{} créé comme copie de {} et ouvert	{} creado como copia de {} y abierto
 Creates a branch from the commit checked out and switches to it. Changes that are not committed go along	Erzeugt einen Zweig vom ausgecheckten Commit und wechselt dorthin. Nicht committete Änderungen gehen mit	Crée une branche à partir du commit extrait et y passe. Les modifications sans commit suivent	Crea una rama a partir del commit actual y cambia a ella. Los cambios sin commit la acompañan
@@ -1137,6 +1140,7 @@ Delete building; its rooms stay where they stand	Gebäude löschen; seine Räume
 Delete cable (its wires are removed from it)	Kabel löschen (seine Leitungen werden entfernt)	Supprimer le câble (ses fils en sont retirés)	Eliminar cable (sus hilos se quitan de él)
 Delete comment	Kommentar löschen	Supprimer le commentaire	Eliminar comentario
 Delete completely	Vollständig löschen	Supprimer entièrement	Eliminar por completo
+Delete device	Betriebsmittel löschen	Supprimer l'appareil	Eliminar dispositivo
 Delete earth electrode	Erder löschen	Supprimer la prise de terre	Eliminar el electrodo de tierra
 Delete enclosure	Gehäuse löschen	Supprimer l'enveloppe	Eliminar envolvente
 Delete enclosure {} with everything placed in it?	Gehäuse {} mit allem, was darin platziert ist, löschen?	Supprimer l'enveloppe {} avec tout ce qui y est placé ?	¿Eliminar la envolvente {} con todo lo colocado en ella?
@@ -1244,6 +1248,7 @@ Devices placed on the page get its structure; their tags are shown without it.	A
 Devices to place	Zu platzierende Betriebsmittel	Appareils à placer	Dispositivos por colocar
 Devices whose main function lies in the box take the identifiers set here; empty aspects are inherited from the page or an enclosing box.	Betriebsmittel, deren Hauptfunktion im Kasten liegt, erhalten die hier gesetzten Kennzeichen; leere Aspekte werden von der Seite oder einem umgebenden Kasten geerbt.	Les appareils dont la fonction principale se trouve dans le cadre prennent les identifiants définis ici ; les aspects vides sont hérités de la page ou d'un cadre englobant.	Los dispositivos cuya función principal está en el recuadro toman los identificadores definidos aquí; los aspectos vacíos se heredan de la página o de un recuadro que lo contiene.
 Devices whose main function lies in the region take the identifiers set here; empty aspects are inherited from the page or an enclosing region or box.	Betriebsmittel, deren Hauptfunktion in der Region liegt, erhalten die hier gesetzten Kennzeichen; leere Aspekte werden von der Seite oder einer umgebenden Region oder einem umgebenden Kasten geerbt.	Les appareils dont la fonction principale se trouve dans la région prennent les identifiants définis ici ; les aspects vides sont hérités de la page ou d'une région ou d'un cadre englobant.	Los dispositivos cuya función principal está en la región toman los identificadores definidos aquí; los aspectos vacíos se heredan de la página o de una región o un recuadro que la contiene.
+Devices without a symbol: with tag, part and description, one or a numbered row, to be placed from the Devices pane later	Betriebsmittel ohne Symbol: mit Kennzeichen, Artikel und Beschreibung, eines oder eine nummerierte Reihe, um sie später aus dem Bereich Betriebsmittel zu platzieren	Appareils sans symbole : avec repère, article et description, un seul ou une série numérotée, à placer plus tard depuis le volet Appareils	Dispositivos sin símbolo: con designación, artículo y descripción, uno o una serie numerada, para colocarlos más tarde desde el panel Dispositivos
 Devices, connections and terminals: filter, fill, find and replace, CSV	Betriebsmittel, Verbindungen und Klemmen: filtern, füllen, suchen und ersetzen, CSV	Appareils, liaisons et bornes : filtrer, remplir, rechercher et remplacer, CSV	Equipos, conexiones y bornes: filtrar, rellenar, buscar y reemplazar, CSV
 Dew point	Taupunkt	Point de rosée	Punto de rocío
 Diameter	Durchmesser	Diamètre	Diámetro
@@ -2479,7 +2484,9 @@ New computer for {}: {}. Compare its key if unsure: {}	Neuer Computer für {}: {
 New computer for {}: {}. Compare the code {} if unsure.	Neuer Computer für {}: {}. Vergleichen Sie im Zweifel den Code {}.	Nouvel ordinateur pour {} : {}. En cas de doute, comparez le code {}.	Equipo nuevo para {}: {}. Si tiene dudas, compare el código {}.
 New connection class	Neue Verbindungsklasse	Nouvelle classe de liaison	Nueva clase de conexión
 New cover sheet	Neues Deckblatt	Nouvelle page de garde	Nueva portada
+New device	Neues Betriebsmittel	Nouvel appareil	Nuevo dispositivo
 New devices get the letters of the scheme; the check compares the tags with it	Neue Betriebsmittel erhalten die Buchstaben des Schemas; die Prüfung vergleicht die Kennzeichen damit	Les nouveaux appareils reçoivent les lettres du schéma ; la vérification compare les repères avec lui	Los dispositivos nuevos reciben las letras del esquema; la comprobación compara los identificadores con él
+New device…	Neues Betriebsmittel…	Nouvel appareil…	Nuevo dispositivo…
 New document page…	Neue Dokumentseite…	Nouvelle page document…	Nueva página de documento…
 New drilling pattern page	Neue Bohrbild-Seite	Nouvelle page de plan de perçage	Nueva página de patrón de taladrado
 New empty	Neu, leer	Nouveau, vide	Nuevo, vacío
@@ -3088,6 +3095,7 @@ Place text	Text platzieren	Placer un texte	Colocar texto
 Place the georeferenced point everything is measured from	Den georeferenzierten Punkt setzen, von dem aus alles gemessen wird	Placer le point géoréférencé à partir duquel tout est mesuré	Colocar el punto georreferenciado desde el que se mide todo
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Den georeferenzierten Punkt der Anlage im Lageplan setzen; seine Koordinaten kommen in den Bereich Gebäude, jeder Punkt wird dann von ihm aus gemessen	Placer le point géoréférencé de l'installation sur le plan de masse ; ses coordonnées se saisissent dans le volet Bâtiments, chaque point est alors mesuré depuis lui	Colocar el punto georreferenciado de la instalación en el plano de situación; sus coordenadas se introducen en el panel Edificios y cada punto se mide desde él
 Place the part	Artikel platzieren	Placer l'article	Colocar el artículo
+Place this device	Dieses Betriebsmittel platzieren	Placer cet appareil	Colocar este dispositivo
 Placed	Platziert	Placé	Colocado
 Placed by hand	Von Hand platziert	Placé à la main	Colocado a mano
 Placed by hand; choosing a side places them anew.	Von Hand platziert; die Wahl einer Lage platziert sie neu.	Placés manuellement ; choisir un côté les replace.	Colocados a mano; elegir un lado los vuelve a colocar.
@@ -3432,6 +3440,7 @@ Removed in the project	Im Projekt entfernt	Supprimé dans le projet	Eliminado en
 Removed in the source	In der Quelle entfernt	Supprimé dans la source	Eliminado en el origen
 Removed the work tree. Its branch stays	Arbeitsverzeichnis entfernt. Der Zweig bleibt	Répertoire de travail supprimé. Sa branche reste	Árbol de trabajo eliminado. Su rama se conserva
 Removes the definitions no page or device uses	Entfernt die Definitionen, die keine Seite und kein Betriebsmittel verwendet	Supprime les définitions qu'aucune page ni aucun appareil n'utilise	Elimina las definiciones que ninguna página ni dispositivo usa
+Removes the device with its data, its parts and its place in the panel layout	Entfernt das Betriebsmittel mit seinen Daten, seinen Artikeln und seinem Platz im Schaltschrankaufbau	Supprime l'appareil avec ses données, ses articles et sa place dans l'implantation d'armoire	Elimina el dispositivo con sus datos, sus artículos y su lugar en el diseño del armario
 Removes the folder and keeps the branch. A work tree with changes that are not committed, or with edits not written to the files, is not removed	Entfernt den Ordner und behält den Zweig. Ein Arbeitsverzeichnis mit nicht committeten Änderungen oder mit Bearbeitungen, die nicht in den Dateien sind, wird nicht entfernt	Supprime le dossier et garde la branche. Un répertoire de travail avec des modifications non validées, ou non écrites dans les fichiers, n'est pas supprimé	Elimina la carpeta y conserva la rama. Un árbol de trabajo con cambios sin commit, o con ediciones no escritas en los archivos, no se elimina
 Removes the list of this kind: its items are looked up in the project's list again	Entfernt die Liste dieser Art: Ihre Elemente werden wieder in der Liste des Projekts gesucht	Supprime la liste de ce type : ses éléments sont de nouveau cherchés dans la liste du projet	Quita la lista de este tipo: sus elementos se buscan de nuevo en la lista del proyecto
 Removes the mounting plane with everything mounted on it	Entfernt die Montageebene mit allem, was darauf montiert ist	Retire le plan de montage avec tout ce qui y est monté	Quita el plano de montaje con todo lo montado sobre él
@@ -3779,6 +3788,7 @@ Select it in the floor plan	Im Grundriss auswählen	La sélectionner dans le pla
 Select none	Nichts auswählen	Ne rien sélectionner	No seleccionar nada
 Select objects on the page first	Wählen Sie zuerst Objekte auf der Seite aus	Sélectionnez d'abord des objets sur la page	Seleccione primero objetos en la página
 Select on this page	Auf dieser Seite auswählen	Sélectionner sur cette page	Seleccionar en esta página
+Select part…	Artikel wählen…	Sélectionner l'article…	Seleccionar artículo…
 Select wire	Verbindung auswählen	Sélectionner le fil	Seleccionar el cable
 Select wires on this page	Verbindungsstücke auf dieser Seite auswählen	Sélectionner les fils sur cette page	Seleccionar los cables de esta página
 Selected objects: {}	Ausgewählte Objekte: {}	Objets sélectionnés : {}	Objetos seleccionados: {}
@@ -4463,6 +4473,7 @@ The new features of every version of OpenECraft, one page per version	Die neuen 
 The new symbol cuts {} wires	Das neue Symbol trennt {} Verbindungen	Le nouveau symbole coupe {} fils	El nuevo símbolo corta {} cables
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Der nächste Klick oder eingegebene Punkt wird Basispunkt dieser Seite: Die Statusleiste zeigt die Koordinaten relativ zu ihm, eingegebene x y beginnen bei ihm; !x y gibt einen Punkt der Seite ein	Le prochain clic ou point saisi devient le point de base de cette page : la barre d'état affiche les coordonnées par rapport à lui et les x y saisis partent de lui ; !x y saisit un point de la page	El siguiente clic o punto escrito pasa a ser el punto base de esta página: la barra de estado muestra las coordenadas respecto a él y los x y escritos parten de él; !x y escribe un punto de la página
 The next symbol is placed with this routing; placed symbols keep theirs · {} next routing · {} turns it	Das nächste Symbol wird mit dieser Verlegung platziert; platzierte Symbole behalten ihre · {} nächste Verlegung · {} dreht es	Le prochain symbole est placé avec ce cheminement ; les symboles placés gardent le leur · {} cheminement suivant · {} le tourne	El siguiente símbolo se coloca con este tendido; los símbolos colocados conservan el suyo · {} siguiente tendido · {} lo gira
+The number at the end of the tag is counted on	Die Nummer am Ende des Kennzeichens wird weitergezählt	Le numéro à la fin du repère est incrémenté	El número al final de la designación se sigue contando
 The object belongs to option {}, which is switched off.	Das Objekt gehört zur Option {}, die ausgeschaltet ist.	L'objet appartient à l'option {}, qui est désactivée.	El objeto pertenece a la opción {}, que está desactivada.
 The object has changed in the meantime	Das Objekt hat sich inzwischen geändert	L'objet a changé entre-temps	El objeto ha cambiado entretanto
 The open project already has your version	Das geöffnete Projekt hat bereits Ihre Fassung	Le projet ouvert contient déjà votre version	El proyecto abierto ya tiene su versión
@@ -5054,6 +5065,7 @@ With the current pages; the approvals so far become void	Mit den aktuellen Seite
 With the wires and cables nothing is set for	Zu den Leitungen und Kabeln, für die nichts eingestellt ist	Avec les fils et câbles pour lesquels rien n'est défini	Con los hilos y cables para los que no se ha fijado nada
 With values only	Nur mit Werten	Uniquement avec valeurs	Solo con valores
 Withdraw	Zurückziehen	Retirer	Retirar
+Without a part	Ohne Artikel	Sans article	Sin artículo
 Without a reference point the plant is measured from its origin, north towards the rear.	Ohne Bezugspunkt wird die Anlage von ihrem Ursprung aus gemessen, Norden nach hinten.	Sans point de référence, l'installation est mesurée depuis son origine, le nord vers l'arrière.	Sin punto de referencia, la instalación se mide desde su origen, con el norte hacia atrás.
 Without approvers a new revision is released directly.	Ohne Genehmiger wird eine neue Revision direkt freigegeben.	Sans approbateurs, une nouvelle révision est diffusée directement.	Sin aprobadores, una nueva revisión se libera directamente.
 Without bus system	Ohne Bussystem	Sans système de bus	Sin sistema de bus
@@ -5269,6 +5281,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {}   {} m east, {} m north of the reference point	{}   {} m östlich, {} m nördlich des Bezugspunkts	{}   {} m à l'est, {} m au nord du point de référence	{}   {} m al este, {} m al norte del punto de referencia
 {}  (door)	{}  (Tür)	{}  (porte)	{}  (puerta)
 {}  (free)	{}  (frei)	{}  (libre)	{}  (libre)
+{}  (not placed)	{}  (nicht platziert)	{}  (non placé)	{}  (no colocado)
 {}  (used)	{}  (verwendet)	{}  (utilisé)	{}  (usado)
 {}  ({} placed, {} free)	{}  ({} platziert, {} frei)	{}  ({} placées, {} libres)	{}  ({} colocados, {} libres)
 {}  building	{}  Gebäude	{}  bâtiment	{}  edificio

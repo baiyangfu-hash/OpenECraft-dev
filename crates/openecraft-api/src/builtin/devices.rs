@@ -59,6 +59,24 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| list_unplaced(c.project(), a),
     },
     CtxSpec {
+        name: "list_unplaced_devices",
+        help: tr_const!("Lists the devices that have data but no symbol on a page: tag, description, parts and whether they have a place in the panel layout (in_panel); place_open_template places their functions, delete_device removes them"),
+        params: &[],
+        run: |c, _| Ok(list_unplaced_devices(c.project())),
+    },
+    CtxSpec {
+        name: "create_devices",
+        help: tr_const!("Creates devices without a symbol, to be placed later: one or several counted on from a tag, each with a description and a main part (its required accessories come with it); nothing is created when a tag exists already"),
+        params: &[
+            optional("tag", Kind::Str, tr_const!("Tag of the first device; its last number is counted on (default: the next free tag by the letters of the part)")),
+            optional("count", Kind::Int, tr_const!("Number of devices (default 1)")),
+            optional("structure", Kind::Str, tr_const!("Structure of a tag given automatically, e.g. =A1+CAB1")),
+            optional("part", Kind::Str, tr_const!("Part number")),
+            optional("description", Kind::Str, tr_const!("Description of each device")),
+        ],
+        run: create_devices,
+    },
+    CtxSpec {
         name:"add_device_part",
         help:tr_const!("Assigns a part with a per-terminal or total quantity to a device"),
         params:&[param("tag",Kind::Str,tr_const!("Device tag")),param("part",Kind::Str,tr_const!("Part number")),
@@ -514,6 +532,36 @@ fn list_unplaced(prj: &Project, _: &Args) -> Result<Value, String> {
     Ok(Value::Array(v))
 }
 
+fn list_unplaced_devices(prj: &Project) -> Value {
+    let in_panel = openecraft_core::panel::material_tags(prj);
+    let device = |tag: &String| {
+        let data = &prj.devices[tag];
+        let parts: Vec<Value> = data.parts.iter().map(|r| json!({ "id": r.id, "number": r.number, "count": r.count })).collect();
+        json!({ "tag": tag, "description": data.description, "parts": parts, "in_panel": in_panel.contains(tag) })
+    };
+    Value::Array(openecraft_core::unplaced::devices(prj, &Index::build(prj)).into_iter().map(device).collect())
+}
+
+fn create_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    use openecraft_core::unplaced;
+    let text = |key: &str| a.str(key).unwrap_or_default().trim().to_string();
+    let (tag, part, structure) = (text("tag"), text("part"), text("structure"));
+    if !tag.is_empty() && !structure.is_empty() {
+        return Err(tr("Give tag or structure, not both: a tag names its structure itself").into());
+    }
+    let count = int_in(a, "count", 1, unplaced::MAX_NEW.into())?.unwrap_or(1) as u32;
+    let db = accessory_db();
+    ctx.edit(|prj| {
+        if !part.is_empty() && parts::find_part(prj, Some(&db), &part).is_none() {
+            return Err(unknown_part(Some(prj), &part, None));
+        }
+        let tag = if tag.is_empty() { unplaced::next_tag(prj, Some(&db), &structure, &part) } else { tag };
+        let required = !openecraft_core::settings::get_bool(prj, openecraft_core::settings::SKIP_REQUIRED_ACCESSORIES);
+        let new = unplaced::NewDevices { tag, count, description: text("description"), part };
+        Ok(json!({ "created": unplaced::create_devices(prj, &db, &new, required)? }))
+    })
+}
+
 /// Page indices of a comma separated list of page names.
 pub(crate) fn page_list(prj: &Project, list: Option<&str>) -> Result<Vec<usize>, String> {
     list.unwrap_or_default().split(',').map(str::trim).filter(|s| !s.is_empty()).map(|name| page_index(prj, name)).collect()
@@ -716,9 +764,9 @@ pub fn unknown_part(prj: Option<&Project>, number: &str, server: Option<String>)
     }
 }
 
-/// That `tag` is a device of the project: `assign_part` asks before it looks for the part.
+/// That `tag` is a device of the project, placed or not: `assign_part` asks before it looks for the part.
 pub fn check_tag(prj: &Project, tag: &str) -> Result<(), String> {
-    match prj.all_tags().iter().any(|t| t == tag) {
+    match !tag.is_empty() && (prj.all_tags().iter().any(|t| t == tag) || prj.unplaced_tags().any(|t| t == tag)) {
         true => Ok(()),
         false => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", tag))),
     }

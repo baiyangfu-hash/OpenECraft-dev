@@ -378,6 +378,27 @@ fn updated_rows_equal_fresh_ones_and_only_the_named_tags_are_evaluated() {
     }
 }
 
+#[test]
+fn devices_without_a_symbol_are_listed_and_follow_an_update() {
+    let (mut prj, mut idx) = project(&["-K1", "-K10"]);
+    prj.devices.entry("-K2".into()).or_default();
+    let tags = |rows: &ViewRows| rows.rows.iter().map(|r| if let Object::Device(t) = &r.object { t.clone() } else { String::new() }).collect::<Vec<_>>();
+    for def in shipped().into_iter().filter(is_local) {
+        let mut rows = rows(&prj, &idx, &def).unwrap();
+        assert_eq!(tags(&rows), ["-K1", "-K2", "-K10"], "{}", def.name);
+        // The last symbol of -K10 went, its data stay; -K2 was deleted and -K3 made.
+        let (kept, placed) = (prj.clone(), idx.clone());
+        prj.devices.entry("-K10".into()).or_default();
+        prj.devices.remove("-K2");
+        prj.devices.entry("-K3".into()).or_default();
+        idx.devices.remove("-K10");
+        update_rows(&prj, &idx, &def, &mut rows, &BTreeSet::new());
+        assert_eq!(tags(&rows), ["-K1", "-K3", "-K10"], "{}", def.name);
+        assert_eq!(rows, super::rows(&prj, &idx, &def).unwrap(), "{}", def.name);
+        (prj, idx) = (kept, placed);
+    }
+}
+
 /// The page list the pane drew before the views, as [`page_lines`]: the pages shown by
 /// [`crate::project::page_rows`] and within the sections or the groups of the page tree.
 fn pane_lines(prj: &Project, shown: &[usize], by_structure: bool) -> Vec<String> {

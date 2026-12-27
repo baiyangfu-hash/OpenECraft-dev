@@ -1840,7 +1840,6 @@ Number of auxiliary functions	Anzahl der Hilfsfunktionen	Nombre de fonctions aux
 Number of changeover contacts	Anzahl Wechsler	Nombre de contacts inverseurs	Número de contactos conmutados
 Number of columns of the plot frame	Anzahl der Spalten des Plotrahmens	Nombre de colonnes du cadre	Número de columnas del marco
 Number of cores	Anzahl Adern	Nombre de conducteurs	Número de conductores
-Number of devices	Anzahl Geräte	Nombre d'appareils	Número de equipos
 Number of functions	Anzahl Funktionen	Nombre de fonctions	Número de funciones
 Number of motor poles	Polzahl des Motors	Nombre de pôles du moteur	Número de polos del motor
 Number of pages	Seitenanzahl	Nombre de pages	Número de páginas
@@ -3111,6 +3110,7 @@ The netlist has no component {} with connected pins	Die Netzliste hat kein Baute
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Die Netzliste hat keine Steckverbinder (Referenzen J, P, X, CN, TB): die Bauteile angeben, deren Pins die Anschlüsse der Platine sind	La liste d'équipotentielles n'a pas de connecteurs (références J, P, X, CN, TB) : indiquez les composants dont les broches sont les connexions de la carte	La lista de redes no tiene conectores (referencias J, P, X, CN, TB): indique los componentes cuyos pines son las conexiones de la placa
 The new folder needs a name without / and \\	Der neue Ordner braucht einen Namen ohne / und \\	Le nouveau dossier a besoin d'un nom sans / ni \\	La carpeta nueva necesita un nombre sin / ni \\
 The next free id is already in use	Die nächste freie ID ist bereits vergeben	Le prochain ID libre est déjà utilisé	El siguiente ID libre ya está en uso
+The number of devices must be between 1 and {}	Die Anzahl der Betriebsmittel muss zwischen 1 und {} liegen	Le nombre d'appareils doit être compris entre 1 et {}	El número de dispositivos debe estar entre 1 y {}
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Das Nummerierungsschema der Art {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le schéma de numérotation du type {} vient de la norme {}, plus bas dans la liste que {}	El esquema de numeración del tipo {} viene de la norma {}, más abajo en la lista que {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Das Nummerierungsschema der Art {} kommt aus der Norm {}: Um das des Projekts zu ändern, entfernen Sie es aus der Norm oder nehmen Sie die Norm aus der Liste	Le schéma de numérotation du type {} vient de la norme {} : pour modifier celui du projet, retirez-le de la norme ou retirez la norme de la liste	El esquema de numeración del tipo {} viene de la norma {}: para cambiar el del proyecto, quítelo de la norma o quite la norma de la lista
 The object at {} has fewer than {} keys	Das Objekt bei {} hat weniger als {} Schlüssel	L'objet à {} a moins de {} clés	El objeto en {} tiene menos de {} claves
@@ -3843,6 +3843,7 @@ yellow	gelb	jaune	amarillo
 {} has no input or output {}	{} hat keinen Ein- oder Ausgang {}	{} n'a pas d'entrée ou de sortie {}	{} no tiene ninguna entrada o salida {}
 {} has no input {}	{} hat keinen Eingang {}	{} n'a pas d'entrée {}	{} no tiene ninguna entrada {}
 {} has no meter cabinet with panels for this plan: the generic cabinet system is used	{} hat keinen Zählerschrank mit Feldern für diese Planung: das generische Schranksystem wird verwendet	{} n'a pas d'armoire de comptage avec panneaux pour ce projet : le système d'armoire générique est utilisé	{} no tiene armario de contadores con paneles para esta planificación: se usa el sistema de armario genérico
+{} has no number at its end to count on	{} hat am Ende keine Nummer zum Weiterzählen	{} ne se termine pas par un numéro à incrémenter	{} no termina en un número que se pueda seguir contando
 {} has no part {}	{} hat keinen Artikel {}	{} n'a pas d'article {}	{} no tiene el artículo {}
 {} has no unit	{} hat keine Einheit	{} n'a pas d'unité	{} no tiene unidad
 {} has no value to freeze	{} hat keinen Wert zum Einfrieren	{} n'a pas de valeur à figer	{} no tiene valor que congelar

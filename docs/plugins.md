@@ -1316,6 +1316,12 @@ main functions are left to the checks. Two terminal strips, plugs, PLC cards or 
 stations are not merged, nor two devices that both have results in the inspection and test
 report. Without `merge` a tag that exists is refused.
 
+`create_devices` makes devices without a symbol, to be placed later: `count` devices (default 1) from `tag` on,
+whose last number is counted on and keeps its leading zeros, each with `description` and the main part
+`part`. Without `tag` the next free one is taken, by the letters of the part and in `structure`. When one of
+the tags exists already nothing is created. `list_unplaced_devices` lists the devices with data and no symbol
+on a page (`tag`, `description`, `parts`, `in_panel`).
+
 `delete_device` takes a device `tag` and deletes the device from the whole project:
 its functions on all pages, its places in the panel layout and its device data. Pages
 that cannot be edited keep their functions (`kept`). Delete completely in the editor

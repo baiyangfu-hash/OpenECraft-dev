@@ -68,6 +68,8 @@ pub struct DevicesOut {
     pub menu: Option<(String, drawing_ui::DeviceAction)>,
     /// The view to show from now on, by its name.
     pub view: Option<&'static str>,
+    /// The button for new devices without a symbol.
+    pub new_device: bool,
 }
 
 /// The shipped views the toggle of the pane switches between.
@@ -141,15 +143,16 @@ impl DevicesPane {
     }
 
     /// The toolbar and the lines on screen. `placing`: the device being placed, `selected` the one
-    /// selected, scrolled to when `scroll`.
+    /// selected, scrolled to when `scroll`; `can_create`: devices can be made.
     #[allow(clippy::too_many_arguments)]
-    pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, idx: &Index, area: &str, placing: Option<&str>, selected: Option<&str>, scroll: bool) -> DevicesOut {
+    pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, idx: &Index, area: &str, placing: Option<&str>, selected: Option<&str>, scroll: bool, can_create: bool) -> DevicesOut {
         let mut out = DevicesOut::default();
         openecraft_ui::ui_kit::toolbar(ui, |ui| {
             openecraft_ui::ui_kit::row_from_right(ui, |ui| {
                 if icons::toggle_button(ui, Icon::Parts, tr("Group the devices by their type (%, the type number of their part)"), self.def.name == BY_TYPE).clicked() {
                     out.view = Some(if self.def.name == BY_TYPE { BY_STRUCTURE } else { BY_TYPE });
                 }
+                out.new_device = ui.add_enabled_ui(can_create, |ui| icons::button(ui, Icon::Plus, tr("New device…"))).inner.clicked();
                 let w = ui.available_width().max(80.0);
                 ui.add_enabled(pane_views::takes_filter(&self.def), egui::TextEdit::singleline(&mut self.filter).hint_text(tr("Filter devices…")).desired_width(w));
             });
@@ -162,7 +165,7 @@ impl DevicesPane {
         if let Some(e) = &self.error {
             ui.label(e.as_str());
         }
-        if idx.devices.is_empty() {
+        if idx.devices.is_empty() && self.kept.as_ref().is_none_or(|k| k.tags.is_empty()) {
             ui.weak(tr("No devices yet. Pick a symbol in the Insert center and click into the page."));
         }
         let Some(kept) = &self.kept else { return out };
@@ -246,9 +249,15 @@ impl Shown<'_> {
                 let title = openecraft_view::object_title(self.prj, self.def, &Object::Device(tag.clone()), *structured);
                 let is_placing = self.placing == Some(tag.as_str());
                 let title = if is_placing { format!("{title}  ✏") } else { title };
+                // Listed without an entry in the index: a device no symbol stands for.
+                let placed = self.idx.devices.contains_key(tag);
+                let title = if placed { title } else { tr_fmt!("{}  (not placed)", title) };
                 let mut text = RichText::new(title).monospace().strong();
                 if is_placing {
                     text = text.color(openecraft_shell::style::tones(ui.visuals()).accent_fg);
+                }
+                if !placed && !is_placing {
+                    text = text.weak();
                 }
                 if self.selected == Some(tag.as_str()) {
                     text = text.background_color(ui.visuals().selection.bg_fill);
@@ -258,7 +267,7 @@ impl Shown<'_> {
                 let further = structure::further_designations(self.prj, tag);
                 let response = if further.is_empty() { response } else { response.on_hover_text(format!("{tag}\n{}", further.join("\n"))) };
                 response.context_menu(|ui| {
-                    if let Some(a) = drawing_ui::device_menu(ui, is_placing) {
+                    if let Some(a) = drawing_ui::device_menu(ui, is_placing, placed) {
                         out.menu = Some((tag.clone(), a));
                     }
                 });
