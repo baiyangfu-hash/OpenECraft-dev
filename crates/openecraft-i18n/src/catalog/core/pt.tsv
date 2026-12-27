@@ -46,6 +46,7 @@ A luminaire turns in steps of 90°	Uma luminária gira em passos de 90°
 A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Uma mesclagem, rebase ou cherry-pick está em andamento: cancele primeiro (git merge --abort, git rebase --abort ou git cherry-pick --abort) e depois execute resolve_client_clash
 A name expected at the end of the program	Um nome é esperado no fim do programa
 A name expected instead of {}	Um nome é esperado em vez de {}
+A new row needs a value in the column {}	Uma nova linha precisa de um valor na coluna {}
 A page named {} already exists	Já existe uma página chamada {}
 A page needs a name	Uma página precisa de um nome
 A pair the current passes through joins connection point {} to itself	Um par pelo qual a corrente passa liga o ponto de conexão {} a ele mesmo
@@ -1553,6 +1554,7 @@ Page order	Ordem das páginas
 Page property of the property database (by key)	Propriedade de página do banco de dados de propriedades (pela chave)
 Page structure (=A1+CAB1)	Estrutura da página (=A1+CAB1)
 Page types	Tipos de página
+Page {} already exists	A página {} já existe
 Page {} has no single-line symbols	A página {} não tem símbolos unifilares
 Page {} is locked	A página {} está bloqueada
 Page {} is no schematic, overview or graphics page: it takes no objects	A página {} não é uma página de esquema elétrico, de visão geral ou de gráficos: não aceita objetos
@@ -1852,8 +1854,8 @@ Replace needs the text to find	Substituir precisa do texto a localizar
 Replacement part number	Número da peça substituta
 Replacement table {} comes from standard {}, further down the list than {}	A tabela de substituição {} vem da norma {}, mais abaixo na lista que {}
 Replacement tables	Tabelas de substituição
-Report definition	Definição de relatório
 Report block {} stays out of date: {}	O bloco de relatório {} continua desatualizado: {}
+Report definition	Definição de relatório
 Report definition {} comes from standard {}, further down the list than {}	A definição de relatório {} vem da norma {}, mais abaixo na lista que {}
 Report definitions	Definições de relatório
 Report form	Formulário de relatório
@@ -2831,6 +2833,7 @@ yellow	amarelo
 {} has no input or output {}	{} não tem nenhuma entrada ou saída {}
 {} has no input {}	{} não tem nenhuma entrada {}
 {} has no part {}	{} não tem a peça {}
+{} has no symbol for a function text	{} não tem símbolo para um texto de função
 {} has nothing to manufacture	{} não tem nada a fabricar
 {} has the project open with OpenECraft {} (connection version {}), this program is OpenECraft {} (connection version {}): everyone who shares the folder has to use the same version	{} está com o projeto aberto no OpenECraft {} (versão de conexão {}), este programa é o OpenECraft {} (versão de conexão {}): todos os que compartilham a pasta precisam usar a mesma versão
 {} has three phases: it needs a three-phase protective device	{} tem três fases: precisa de um dispositivo de proteção trifásico
@@ -2956,6 +2959,7 @@ yellow	amarelo
 {}: PV arrays {} and {} lie over each other	{}: os sistemas fotovoltaicos {} e {} sobrepõem-se
 {}: \"{}\" is not one of {}	{}: \"{}\" não é um de {}
 {}: a TT system needs a residual current device	{}: um sistema TT requer um dispositivo DR
+{}: a new row cannot make a page of the type {}	{}: uma nova linha não pode criar uma página do tipo {}
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: um número de borne com nível é definido por set_terminal, pela tabela de bornes ou pelas propriedades do editor
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: um fio de {} mm² é mais grosso do que o ponto de conexão aceita (no máximo {} mm²)
 {}: a wire of {} mm² is thinner than the connection point takes (at least {} mm²)	{}: um fio de {} mm² é mais fino do que o ponto de conexão aceita (no mínimo {} mm²)
