@@ -54,6 +54,7 @@ mod insert_center_ui;
 mod layout_panes;
 mod navigator;
 mod maintenance_ui;
+mod collected_files_ui;
 mod repair_ui;
 mod numbering_ui;
 mod properties_panel;
@@ -257,6 +258,9 @@ pub struct App {
     shutdown: Option<crate::shutdown::Shutdown>,
     /// Page (id) whose deletion waits for the confirmation, with its items counted when the command ran.
     confirm_delete_page: Option<(u64, usize)>,
+    /// A file read into a table, waiting for the answer whether the cells working sections keep are left out: the table, the
+    /// file and what is told.
+    import_kept: Option<(openecraft_core::tables::TableKind, Vec<u8>, String)>,
     /// The window Project maintenance, when open.
     maintenance: Option<maintenance_ui::Maintenance>,
     /// Project folders that did not open and their repair, planned, asked about or made, one after the other.
@@ -759,6 +763,7 @@ impl App {
             closed,
             shutdown: None,
             confirm_delete_page: None,
+            import_kept: None,
             maintenance: None,
             repairs: Vec::new(),
             pick_folder: None,
@@ -2274,9 +2279,7 @@ impl eframe::App for App {
         self.apply_scale(&ctx);
         self.panel_ui.wall_opacity = self.shell.wall_opacity;
         self.panel_ui.double_click_other = self.shell.double_click_other;
-        self.panel_ui.gpu_3d = self.shell.gpu_3d && frame.gl().is_some();
-        self.lighting.view.gpu_3d = self.panel_ui.gpu_3d;
-        self.editor.gpu_pages = openecraft_canvas::scene2d::gpu::from_env() && frame.gl().is_some();
+        self.follow_graphics_card(frame.gl());
         openecraft_ui::nav::set(&ctx, self.editor.gestures.nav(self.shell.nav));
         crate::shortcuts::set(&ctx, &self.editor.shortcuts);
         crate::gestures::set(&ctx, &self.editor.gestures);
@@ -2295,6 +2298,7 @@ impl eframe::App for App {
         }
         self.follow_focused_window(&ctx);
         self.follow_front_window(&ctx);
+        openecraft_ui::links::offer(&ctx, self.current);
         let dropped = ctx.input(|i| i.raw.dropped_files.clone());
         self.take_opens(&ctx, dropped);
         self.poll_browser_projects(&ctx);
@@ -2399,6 +2403,7 @@ impl eframe::App for App {
         self.cross_select_frame();
         self.session.index = idx;
         self.windows(&ctx);
+        self.open_collected_links(&ctx);
         self.probe_repaint(&ctx);
 
         let can_commit = self.commit_frame(&ctx);

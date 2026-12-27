@@ -759,6 +759,9 @@ Anschlüsse von Benutzersymbolen können `internal: true` für Anschlussknoten v
 setzen. Sie nehmen weiterhin an lokalen Brücken teil, erscheinen aber nicht als
 physische Endpunkte des Betriebsmittels. Ein Leiter, der durch einen internen Anschluss
 läuft, verbindet sich mit ihm; andere Anschlüsse brauchen dort ein Leiterende.
+`find_shorts` nennt die Leitungen, Symbole und Brücken, die Potenziale verbinden, deren
+Kurzschluss die Prüfung meldet; `together` sagt, dass alle davon entfallen müssen, um die
+Potenziale zu trennen.
 `list_nets` gibt die native Zugehörigkeit nach Symbol-ID und nullbasiertem
 Anschlussindex aus; sein Array `pins` enthält physische Endpunkte von Betriebsmitteln.
 Das zusätzliche Array `connection_points` enthält Verbindungsknoten und interne
@@ -813,6 +816,9 @@ Verbindungspunkte und Prüfungen offener Enden verwenden dieselben Regeln.
 `device_box_roles` fügt Geräteboxen `SymbolInst.box_role` hinzu: `extension` fügt dem
 Betriebsmittel des Kennzeichens der Box Anschlusspunkte hinzu, `view` zeigt Anschlusspunkte, die es schon hat, und verbindet sie über
 Seiten hinweg nach Betriebsmittel und Bezeichnung; der Standard `device` wird in der Datei ausgelassen.
+`device_box_outline` fügt Geräteboxen `SymbolInst.outline` (Ecken `{"x", "y"}` relativ zu `pos`, vor der
+Drehung; leer bei einem Rechteck, sonst ist `size` die Ausdehnung) und `SymbolInst.scale_texts` (ihre Texte im
+Maßstab der Seite, nur auf Schaltplanseiten) hinzu; beide werden bei ihrem Standard in der Datei ausgelassen.
 Eine Instanz eines Unterbrechungspunkts kann `function.connection_scope` in ihren
 `values` speichern. Punkte verbinden und querverweisen nur andere mit demselben
 Geltungsbereich und derselben Beschriftung; ein leerer Geltungsbereich behält das

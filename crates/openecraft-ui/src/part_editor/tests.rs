@@ -340,3 +340,22 @@ fn a_macro_file_with_one_window_macro_becomes_the_macro_of_the_part() {
     }
     assert_eq!(part.native_macro, Some(m));
 }
+
+#[test]
+fn a_collected_datasheet_is_a_link_of_the_summary_in_the_editor_only() {
+    let part = Part { number: "P1".into(), datasheet: "document:manual.pdf".into(), ..Default::default() };
+    let ctx = egui::Context::default();
+    let height = |ctx: &egui::Context| {
+        let mut height = 0.0;
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            part_summary(ui, &part);
+            height = ui.min_rect().height();
+        })
+        .textures_delta
+        .clear();
+        height
+    };
+    let without = height(&ctx);
+    crate::links::offer(&ctx, 0);
+    assert!(height(&ctx) > without);
+}
