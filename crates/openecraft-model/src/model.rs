@@ -38,6 +38,7 @@ pub mod numbering_schemes;
 pub mod scripts;
 pub mod graphics;
 pub mod potentials;
+pub mod cable_selection;
 pub mod checks;
 pub mod mounting;
 pub mod preplanning;
@@ -2570,6 +2571,13 @@ pub struct Cable {
     /// `shielded` and `shield_ends` of older files were (`Cable::migrate_shield`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub shields: Vec<line::Shield>,
+    /// Made by the automatic cable generation, whose next run may replace it; off for a cable
+    /// made or taken over by hand.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub generated: bool,
+    /// Its part is chosen by hand only: the automatic selection leaves it alone.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub manual_part: bool,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -3207,6 +3215,9 @@ pub struct WireSettings {
     /// sources) decides: the drawing overrides it (`netlist::ends`).
     #[serde(skip_serializing_if = "is_zero")]
     pub source_by: SourceBy,
+    /// The preselection list of the automatic cable selection.
+    #[serde(skip_serializing_if = "cable_selection::CableSelection::is_default")]
+    pub cables: cable_selection::CableSelection,
 }
 
 /// How the source of a connection is chosen.
@@ -4111,6 +4122,9 @@ pub struct CableDef {
     /// Draw a shield (ellipse around the crossing).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shield: bool,
+    /// Drawn by the automatic cable generation, whose next run may replace it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub generated: bool,
 }
 
 device_ref::ref_pairs!(CableDef, |w| [device_ref::pair::cable(w.cable_ref, &w.cable), 0], |w, [id, _]| if id != 0 {
