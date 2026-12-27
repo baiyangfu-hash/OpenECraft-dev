@@ -773,16 +773,20 @@ fn a_command_runs_again_only_while_nothing_of_it_is_written() {
     let script = serde_json::json!({
         "name": "mark", "on": { "kinds": ["created"], "objects": ["symbol"] },
         "params": [{ "name": "created", "kind": "ids", "required": true, "help": "" }],
-        "steps": [{ "command": "set_page", "for_each": "created", "args": { "page": "1", "description": "Marked" } }]
+        "steps": [{ "command": "set_page", "for_each": "created", "args": { "page": "2", "description": { "=": "\"Symbol \" & item" } } }]
     });
     crate::testing::run(&mut s, "define_script", serde_json::json!({ "definition": script })).unwrap();
     s.plugins.allow_triggers(&["mark"]);
+    let place = |s: &mut Session, x: u32| crate::testing::run(s, "place_symbol", serde_json::json!({ "page": "2", "symbol": "coil", "x": x, "y": 40 }));
+    let marked = |s: &Session| s.project().unwrap().pages[1].description.clone();
+    place(&mut s, 40).unwrap();
+    let first = marked(&s);
+    assert!(first.starts_with("Symbol "), "the script answers: {first}");
     s.runs_again = true;
     page_of_another(&file, |pg| pg.name = "Theirs again".into());
-    let steps = s.steps().len();
-    _ = crate::testing::run(&mut s, "place_symbol", serde_json::json!({ "page": "2", "symbol": "coil", "x": 40, "y": 40 }));
+    _ = place(&mut s, 80);
     assert!(s.take_outdated());
-    assert_eq!(s.steps().len(), steps + 1, "the step of the command alone");
+    assert_eq!(marked(&s), first, "the script did not hear of it");
 }
 
 #[test]
