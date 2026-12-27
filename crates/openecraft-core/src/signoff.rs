@@ -355,8 +355,10 @@ fn wiring_checked(before: &Project, after: &Project) -> Option<Sign> {
 fn name_checks(before: &Project, after: &mut Project, ops: &mut Vec<Op>, by: &str, date: &str) {
     let given: Vec<usize> = verdicts_only_in(&after.wiring_marks, &before.wiring_marks).into_iter().map(|(i, ..)| i).collect();
     let old = after.wiring_marks.clone();
-    for c in given.into_iter().filter_map(|i| after.wiring_marks[i].check.as_mut()) {
-        (c.by, c.date) = (by.to_string(), date.to_string());
+    for i in given {
+        if let Some(c) = &mut after.wiring_marks[i].check {
+            (c.by, c.date) = (by.to_string(), date.to_string());
+        }
     }
     if old != after.wiring_marks {
         ops.push(Op::Typed(TypedOp::set_field(FieldValue::wiring_marks(old), FieldValue::wiring_marks(after.wiring_marks.clone()))));
