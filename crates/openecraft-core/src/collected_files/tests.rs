@@ -77,7 +77,6 @@ fn links_of_texts_properties_and_parts_are_changed_together() {
     // One wrong file changes nothing.
     let mut again = before.clone();
     assert!(embed(&mut again, vec![("a.pdf".into(), Document::new("a.pdf", b"A")), ("z.pdf".into(), Document::new("z.pdf", b"Z"))]).is_err());
-    assert!(embed(&mut again, vec![("a.pdf".into(), Document { name: "a.pdf".into(), data: "?".to_string().into() })]).is_err());
     assert!(again == before);
 }
 

@@ -26,6 +26,8 @@ pub enum Done {
     Referenced { of: ProjectKey, found: Vec<openecraft_core::collected_files::Found> },
     /// Files read to be taken into the project `of`, by the link that names each, and why others could not be read.
     Collected { of: ProjectKey, files: Vec<(String, openecraft_core::document::Document)>, failed: Vec<String> },
+    /// The copy of a collected file of this name was opened, or why not.
+    Opened { name: String, result: Result<(), String> },
 }
 
 /// The project a job works for: its window and its ID, as another one may be opened there meanwhile.

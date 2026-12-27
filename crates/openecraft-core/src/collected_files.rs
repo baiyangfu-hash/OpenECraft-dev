@@ -171,6 +171,11 @@ impl Found {
         self.state == State::Inside && self.size.is_some_and(|s| s <= LARGE)
     }
 
+    /// The file itself: the same for every link that leads to it.
+    pub fn file(&self) -> &Path {
+        &self.real
+    }
+
     /// `name` is the link or the path of the file.
     fn is(&self, name: &str) -> bool {
         let plain = |p: &str| {
@@ -311,14 +316,12 @@ fn plain_name(name: &str) -> String {
 
 /// Takes the files `files` (the link that names each, and its content) into the project and changes these links to
 /// name them there. A file the project holds already is not taken twice; another file of a name in use gets a number
-/// (`plan (2).pdf`). A link on a released page is refused. An error changes nothing.
+/// (`plan (2).pdf`). A link on a released page is refused. An error changes nothing. Whether the content of a file that was
+/// not read here is base64 is for the caller to check: for large files that takes seconds.
 pub fn embed(prj: &mut Project, files: Vec<(String, Document)>) -> Result<Vec<Embedded>, String> {
     let known: HashSet<String> = links(prj).into_iter().map(|(link, _)| link).collect();
-    for (link, file) in &files {
-        if !known.contains(link.trim()) {
-            return Err(tr_fmt!("No link of the project names the file {}", link));
-        }
-        file.bytes()?;
+    if let Some((link, _)) = files.iter().find(|(link, _)| !known.contains(link.trim())) {
+        return Err(tr_fmt!("No link of the project names the file {}", link));
     }
     let released = released(prj, &files.iter().map(|(link, _)| link.trim()).collect());
     if !released.is_empty() {

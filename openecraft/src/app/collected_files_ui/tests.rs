@@ -191,3 +191,62 @@ fn a_link_to_a_collected_file_asks_its_own_project_for_it() {
     app.open_collected_links(&ctx);
     assert_eq!(app.messages.len(), n, "asked for once");
 }
+
+#[test]
+fn a_file_two_links_lead_to_is_counted_and_read_once() {
+    let dir = temp_dir("collect-twice");
+    let file = dir.join("plant/docs/scan.pdf");
+    std::fs::write(&file, "12345678").unwrap();
+    let (mut app, ctx) = opened(&dir, &project(&["docs/scan.pdf", "docs/../docs/scan.pdf", &file.display().to_string()]));
+    run(&mut app, &ctx, Ask::Find);
+    assert_eq!(files(&mut app).total(), (1, 8));
+    // The file fills what may be taken at once.
+    let (read, failed) = read_all(&files(&mut app).ticked(), 8, |_| true);
+    assert!(read.len() == 3 && failed.is_empty(), "{failed:?}");
+    assert!(read.iter().all(|(_, d)| d.data.ptr_eq(&read[0].1.data)));
+    let (read, failed) = read_all(&files(&mut app).ticked(), 7, |_| true);
+    assert_eq!((read.len(), failed.len()), (0, 1), "named once");
+    run(&mut app, &ctx, Ask::Take);
+    assert_eq!((links(&app), app.session.prj.collected_files.len()), (vec!["document:scan.pdf".to_string(); 3], 1));
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Decoding a large file and writing its copy takes long: the frame of the click only starts it.
+#[test]
+fn a_collected_file_is_opened_beside_the_window() {
+    let (mut app, ctx) = demo_app();
+    // Damaged, so that no program and no dialog comes up.
+    for name in ["scan.pdf", "tool.exe"] {
+        let mut prj = project(&[&format!("document:{name}")]);
+        prj.collected_files.push(Document { name: name.into(), data: "?".to_string().into() });
+        app.session = crate::session::Session::new(prj, None);
+        openecraft_ui::links::offer(&ctx, app.current);
+        openecraft_ui::links::open(&ctx, &format!("document:{name}"));
+        let n = app.messages.len();
+        app.open_collected_links(&ctx);
+        assert_eq!((app.jobs.len(), app.messages.len()), (1, n));
+        finish(&mut app, &ctx);
+        assert!(last(&app).text.contains(name) && last(&app).level == crate::style::Level::Error, "{}", last(&app).text);
+    }
+}
+
+/// The frame that takes the files makes none of their content into text or checks it: that takes seconds for large ones.
+#[test]
+fn taking_files_does_not_handle_their_content_in_the_window() {
+    let dir = temp_dir("collect-window");
+    let (mut app, ctx) = opened(&dir, &project(&["docs/a.pdf"]));
+    let of = app.project_key();
+    // Content whose check would refuse it.
+    let read = vec![("docs/a.pdf".to_string(), Document { name: "a.pdf".into(), data: "?".to_string().into() })];
+    let handled = std::rc::Rc::new(std::cell::Cell::new(0));
+    let count = handled.clone();
+    let writer = Box::new(move |_: &Document| {
+        count.set(count.get() + 1);
+        None
+    });
+    openecraft_core::model::document::with_writer(writer, || app.files_collected(&ctx, &of, read, &[]));
+    assert_eq!((links(&app), handled.get()), (vec!["document:a.pdf".to_string()], 0));
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}

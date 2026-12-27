@@ -9,6 +9,7 @@ use openecraft_core::store::parts_index::Narrowing;
 use egui::{vec2, RichText};
 use openecraft_ui::client::{FileUse, Reply, ServerClient};
 use openecraft_ui::part_editor::{self as pe, EditorState, ModelKind, PartTab};
+use openecraft_ui::links;
 use openecraft_ui::portal::{self, Browser, BrowserEvent};
 use openecraft_ui::ui_kit::{card, toolbar};
 
@@ -273,7 +274,7 @@ impl PartsUi {
             ui.add_space(4.0);
             // Results are dragged from here onto a schematic page (imported on the drop).
             self.portal.drag_parts = true;
-            if let Some(BrowserEvent::ApplyUpdates) = portal::browser(ui, &mut self.portal, &mut self.server, db.summaries()) {
+            if let Some(BrowserEvent::ApplyUpdates) = links::without_project(ctx, || portal::browser(ui, &mut self.portal, &mut self.server, db.summaries())) {
                 if let Some(updates) = &self.portal.updates {
                     let given = self.portal.remote.iter().map(|p| p.number.clone()).collect();
                     let bases: Vec<Part> = self.portal.remote.iter().filter(|p| db.has_variants(&p.number)).filter_map(|p| db.get(&p.number).cloned()).collect();
@@ -502,7 +503,9 @@ impl PartsUi {
                     };
                     match part.filter(|_| self.selected.is_some()) {
                         Some(part) => {
-                            if let Some(kind) = pe::part_editor(ui, part, &mut self.editor, &numbers, duplicate) {
+                            let ctx = ui.ctx().clone();
+                            let mut editor = || pe::part_editor(ui, part, &mut self.editor, &numbers, duplicate);
+                            if let Some(kind) = if source == Source::Database { links::without_project(&ctx, editor) } else { editor() } {
                                 self.model_target = Some((source, part.number.clone()));
                                 actions.push(PartsAction::ImportModel(kind));
                             }
@@ -789,7 +792,9 @@ impl PartsUi {
                     ui.separator();
                     egui::ScrollArea::vertical().id_salt("selpart").show(ui, |ui| {
                         match self.sel_part.as_ref().and_then(|n| all.iter().copied().find(|p| &p.number == n)) {
-                            Some(p) => pe::part_summary(ui, p),
+                            // Of the project where the database has none of the number.
+                            Some(p) if db.get(&p.number).is_none() => pe::part_summary(ui, p),
+                            Some(p) => links::without_project(ctx, || pe::part_summary(ui, p)),
                             None => {
                                 ui.weak(match &replace {
                                     Some(old) => tr_fmt!("Select a part. Double click puts it in place of {}.", old),

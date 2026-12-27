@@ -1,9 +1,9 @@
 //! The files the links of the project name by a path, in Project maintenance: looked up on the disk and listed with
-//! their size, then the ticked ones read, both beside the window, and taken into the project by the command
-//! `embed_referenced_files`, one undo step. A collected file (`document:<name>`) is opened as a copy, or saved when
-//! its type may run something.
+//! their size, then the ticked ones read, both beside the window, and taken into the project by the step of the
+//! command `embed_referenced_files`. A collected file (`document:<name>`) is opened as a copy, or saved when its type
+//! may run something.
 
-use super::{App, Message};
+use super::{edit_step, App, Message};
 use crate::jobs::Job;
 use egui::RichText;
 use openecraft_core::collab::{self, ProjectRight, Right as _};
@@ -13,14 +13,16 @@ use openecraft_core::store::{is_split_index, layout};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_panes::app::files::{Done, ProjectKey};
 use openecraft_ui::io;
-use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Weak};
 
 /// The most bytes taken at once: the project keeps its files in memory, and a project server or another program with the
 /// folder open gets them in one message.
 const MOST: u64 = 150 << 20;
+
+/// The command whose step takes the files into the project.
+const TAKE: &str = "embed_referenced_files";
 
 /// The part of the window for the files links name.
 #[derive(Default)]
@@ -77,7 +79,8 @@ impl Files {
 
     /// How many files are ticked and their size; two links to one file count once.
     fn total(&self) -> (usize, u64) {
-        let sizes: BTreeMap<String, u64> = self.ticked().into_iter().map(|f| (f.path, f.size.unwrap_or(0))).collect();
+        let ticked = self.ticked();
+        let sizes: BTreeMap<&Path, u64> = ticked.iter().map(|f| (f.file(), f.size.unwrap_or(0))).collect();
         (sizes.len(), sizes.values().sum())
     }
 
@@ -133,20 +136,21 @@ impl Files {
     }
 }
 
-/// Reads `chosen` one after the other, together at most `most` bytes: the files by their link, and why others were not read.
+/// Reads `chosen` one after the other, together at most `most` bytes, a file several links lead to once: the files by
+/// their link, and why others were not read.
 fn read_all(chosen: &[Found], most: u64, mut before: impl FnMut(usize) -> bool) -> (Vec<(String, Document)>, Vec<String>) {
     let (mut read, mut failed, mut left) = (Vec::new(), Vec::new(), most);
+    let mut files: BTreeMap<&Path, Option<Document>> = BTreeMap::new();
     for (i, f) in chosen.iter().enumerate() {
         if !before(i) {
             break;
         }
-        match files::read(f, left) {
-            Ok(file) => {
-                left = left.saturating_sub(file.size() as u64);
-                read.push((f.link.clone(), file));
-            }
-            Err(e) => failed.push(e),
-        }
+        let file = files.entry(f.file()).or_insert_with(|| {
+            let file = files::read(f, left).map_err(|e| failed.push(e)).ok()?;
+            left = left.saturating_sub(file.size() as u64);
+            Some(file)
+        });
+        read.extend(file.clone().map(|file| (f.link.clone(), file)));
     }
     (read, failed)
 }
@@ -159,7 +163,7 @@ impl App {
 
     /// Why this user may not take files into the project.
     pub(super) fn may_not_collect(&self) -> Option<String> {
-        let missing = self.plugins.command("embed_referenced_files").and_then(|c| self.plugins.missing_right(c));
+        let missing = self.plugins.command(TAKE).and_then(|c| self.plugins.missing_right(c));
         missing.or(self.view_only().then(|| ProjectRight::EditProject.title())).map(collab::refusal)
     }
 
@@ -205,12 +209,16 @@ impl App {
         let taken = self.with_project(of.0, |app| {
             // A link changed meanwhile names its file no more.
             let links: HashSet<String> = files::links(&app.session.prj).into_iter().map(|(link, _)| link).collect();
-            let contents: Vec<Value> = read.iter().filter(|(link, _)| links.contains(link)).map(|(link, d)| json!({ "link": link, "name": d.name, "data": d.data.as_str() })).collect();
-            if contents.is_empty() {
+            let read: Vec<(String, Document)> = read.into_iter().filter(|(link, _)| links.contains(link)).collect();
+            if read.is_empty() {
                 return Ok(0);
             }
-            let done = super::plugins_ui::run_named(&mut app.session, &app.plugins, "embed_referenced_files", json!({ "contents": contents }))?;
-            Ok::<_, String>(done["collected"].as_array().into_iter().flatten().filter_map(|c| c["name"].as_str()).collect::<HashSet<_>>().len())
+            if app.plugins.command(TAKE).is_none() {
+                return Err(tr_fmt!("Unknown command: {}", TAKE));
+            }
+            // What the command does, without its arguments: as JSON the content would be copied and checked in the window's thread.
+            let done = edit_step(&mut app.session, TAKE, |prj| files::embed(prj, read))?;
+            Ok::<_, String>(done.into_iter().map(|e| e.name).collect::<HashSet<_>>().len())
         });
         let n = match taken {
             Ok(n) => n,
@@ -243,15 +251,21 @@ impl App {
         if !self.may_export(ctx) {
             return;
         }
-        let bytes = match file.bytes() {
-            Ok(bytes) => bytes,
-            Err(e) => return self.notify_error(ctx, e),
-        };
         let name = io::plain_file_name(&file.name);
-        if !io::opens_copy(&name) {
-            return self.export_bytes(ctx, name, (file.kind().title(), &file.extension()), &bytes);
-        }
-        match io::open_copy(&name, &bytes) {
+        // A large file takes a while to be decoded and written.
+        self.jobs.push(Job::start(tr_fmt!("Opening {}…", name), ctx, move || {
+            let bytes = file.bytes();
+            if io::opens_copy(&name) {
+                let result = bytes.and_then(|bytes| io::open_copy(&name, &bytes));
+                return Done::Opened { name, result };
+            }
+            Done::Export { name, title: file.kind().title().into(), extension: file.extension(), out: bytes.map(|bytes| (bytes, Vec::new())), left_out: Vec::new() }
+        }));
+    }
+
+    /// The job that opened the copy of a collected file ended.
+    pub(super) fn collected_opened(&mut self, ctx: &egui::Context, name: &str, result: Result<(), String>) {
+        match result {
             Ok(()) => self.notify(ctx, tr_fmt!("{} is opened as a copy: changes to it do not reach the project", name)),
             Err(e) => self.notify_error(ctx, tr_fmt!("Cannot open {}: {}", name, e)),
         }

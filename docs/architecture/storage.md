@@ -903,13 +903,16 @@ Collected files (#1799): a plain file put into `documents/` would be in no archi
 the project holds them, `Project::collected_files` (`openecraft_core::collected_files`), written to `documents/` by
 their hash like every embedded document, and a link names one: `document:<name>`, read through that list, also where
 there is no folder. The tool `collect_referenced_files` reads the disk, the command `embed_referenced_files` changes the
-project. In the editor it is *Find linked files* of Project maintenance (#2029): the files are looked for and read in jobs
-beside the window, the list has their size and what is missing, and the ticked ones are taken by the same command, one
-undo step. Files outside the project folder, on another computer or over 20 MB are not ticked, and at most 150 MB are
-taken at once, as the project keeps its files in memory and a guest or a project server gets them in one message. A
-link `document:<name>` opens wherever a web link does (`openecraft_ui::links`, which asks the application for the
-file): as a read-only copy in a new temporary folder for documents and pictures, and saved through the file dialog for
-every other type, since a project may come from somebody else. It needs the right to export. A path is never opened.
+project. In the editor it is *Find linked files* of Project maintenance (#2029): the files are looked for and read in
+jobs beside the window, the list has their size and what is missing, and the ticked ones are taken by the step of the
+same command, one undo step. That step runs in the window without handling the content: the thread of the journal makes
+the line with it into text. Files outside the project folder, on another computer or over 20 MB are not ticked, and at
+most 150 MB are taken at once, as the project keeps its files in memory and a guest or a project server gets them in one
+message. A link `document:<name>` opens wherever a web link does (`openecraft_ui::links`, which asks the application for
+the file): as a read-only copy in a new temporary folder for documents and pictures, and saved through the file dialog
+for every other type, since a project may come from somebody else. It needs the right to export. A path is never opened,
+nor is the link of a part of the parts database or a parts server, which was written in another project
+(`links::without_project`).
 
 ## Backups and integrity
 

@@ -8,7 +8,8 @@ use openecraft_parts::{api::is_web_link, COLLECTED};
 /// The project whose views are drawn, and the files asked for, each with its project.
 #[derive(Clone, Default)]
 struct Asked {
-    project: u32,
+    /// None where no project is offered, or what is drawn belongs to none ([`without_project`]).
+    project: Option<u32>,
     links: Vec<(u32, String)>,
 }
 
@@ -18,7 +19,17 @@ fn id() -> egui::Id {
 
 /// The links of what is drawn next are of the project `project`, whose collected files the application opens.
 pub fn offer(ctx: &Context, project: u32) {
-    ctx.data_mut(|d| d.get_temp_mut_or_default::<Asked>(id()).project = project);
+    ctx.data_mut(|d| d.get_temp_mut_or_default::<Asked>(id()).project = Some(project));
+}
+
+/// Draws by `add` what belongs to no project, such as a part of the parts database: a link `document:` there was written
+/// in another project, and the open one may have another file of that name, so it stays closed.
+pub fn without_project<R>(ctx: &Context, add: impl FnOnce() -> R) -> R {
+    let project = |to: Option<u32>| ctx.data_mut(|d| std::mem::replace(&mut d.get_temp_mut_or_default::<Asked>(id()).project, to));
+    let before = project(None);
+    let out = add();
+    project(before);
+    out
 }
 
 /// The collected files asked for since the last call, with the project of each.
@@ -33,7 +44,7 @@ fn collected(link: &str) -> bool {
 
 /// Whether [`open`] opens `link`: never a path, which may name a program of this computer.
 pub fn opens(ctx: &Context, link: &str) -> bool {
-    is_web_link(link) || collected(link) && ctx.data(|d| d.get_temp::<Asked>(id())).is_some()
+    is_web_link(link) || collected(link) && ctx.data(|d| d.get_temp::<Asked>(id())).is_some_and(|asked| asked.project.is_some())
 }
 
 pub fn open(ctx: &Context, link: &str) {
@@ -42,7 +53,7 @@ pub fn open(ctx: &Context, link: &str) {
     } else if opens(ctx, link) {
         ctx.data_mut(|d| {
             let asked = d.get_temp_mut_or_default::<Asked>(id());
-            asked.links.push((asked.project, link.trim().into()));
+            asked.links.extend(asked.project.map(|project| (project, link.trim().into())));
         });
     }
 }
