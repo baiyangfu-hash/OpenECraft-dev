@@ -360,7 +360,8 @@ Abschnitten, mit denen sie sich überschneiden. Im Editor zeigt *Projektdaten �
 Anzahl ihrer Objekte und ihren Überschneidungen und legt einen an, ändert oder löscht ihn, jeweils als ein
 Rückgängig-Schritt: *Vorschau* listet die Objekte, die der Filter auswählt, oder nennt, warum er fehlschlägt. Die Auswahl neben den Werkzeugen des Bereichs *Seiten* begrenzt dessen Liste auf einen
 Abschnitt, und *Vorherige Seite* und *Nächste Seite* blättern nur zu dessen Seiten; die geöffnete Seite bleibt gelistet. Ein
-Filter von Seiten kann nach den darauf platzierten Funktionen fragen: `any(page_functions, definition = "Motor")`.
+Filter von Seiten kann nach den darauf platzierten Funktionen fragen: `any(page_functions, definition = "Motor 3-phasig")` (die Namen in der
+Sprache der Oberfläche).
 `list_pages --working_section` listet die Seiten eines Abschnitts. Die Exporte von Seiten (PDF, HTML, SVG, Bilder, DXF, DWG, Visio) nehmen einen als
 `working_section`, auf der Kommandozeile, über MCP, in einem Exportprofil und im Fenster von *Datei › Export*: sie
 schreiben die Seiten des Abschnitts oder die, auf denen seine Betriebsmittel oder Kabel gezeichnet sind. Ein in
@@ -471,7 +472,9 @@ Fingerabdrücke.
 
 **Die Meldungen durcharbeiten.** Der Bereich Meldungen kann nur die Meldungen der aktuellen Seite, der
 *Auswahl* (was auf der Seite ausgewählt ist, und die Betriebsmittel seiner Symbole) oder eines Gewerks
-zeigen; Prüfungen ohne Gewerk erscheinen bei jedem. *Nächste Meldung* (`Umschalt+F4`) und *Vorherige Meldung*
+zeigen; Prüfungen ohne Gewerk erscheinen bei jedem. Die Bereiche *Seiten* und
+*Betriebsmittel* kennzeichnen Seiten und Betriebsmittel mit offenen Fehlern oder Warnungen durch ein farbiges `!`;
+der Mauszeiger darüber zeigt, wie viele es sind. Hinweise und akzeptierte Meldungen geben keine Kennzeichnung. *Nächste Meldung* (`Umschalt+F4`) und *Vorherige Meldung*
 gehen die gezeigten Meldungen nacheinander durch und zeigen das Objekt jeder. Betrifft eine Meldung mehrere
 Objekte, etwa zwei Seiten eines Namens, führt *Zu den anderen Objekten gehen* in ihrem Kontextmenü zu ihnen.
 Die gewählten Stufen, die Seite und das Gewerk bleiben nach einem Neustart erhalten.

@@ -114,6 +114,8 @@ fn change(ui: &mut egui::Ui, prj: &Project, st: &mut BulkUi) -> Option<Step> {
                 ui.end_row();
             }
         });
+        // Else the area cuts the last row.
+        ui.add_space(4.0);
     });
     if let Some(e) = changes.iter().find_map(|c| c.error.as_ref()) {
         ui.colored_label(crate::style::error(), e);
@@ -122,7 +124,7 @@ fn change(ui: &mut egui::Ui, prj: &Project, st: &mut BulkUi) -> Option<Step> {
         ui.checkbox(&mut st.merge, tr("Join identifiers that get the same text"));
     }
     let ready = st.ready(&changes);
-    ui.add_enabled(ready, egui::Button::new(tr_fmt!("Change {} identifiers", changes.len()))).clicked().then_some(Step::Bulk(st.aspect, edit, st.merge))
+    ui.add_enabled(ready, egui::Button::new(tr("Change the identifiers"))).clicked().then_some(Step::Bulk(st.aspect, edit, st.merge))
 }
 
 fn paste(ui: &mut egui::Ui, prj: &Project, st: &mut BulkUi) -> Option<Step> {

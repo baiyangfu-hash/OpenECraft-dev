@@ -344,7 +344,8 @@ sections qu'elles recoupent. Dans l'éditeur, *Données de projet › Rapports �
 leurs objets et leurs recoupements, et en crée, modifie ou supprime une, chaque fois en une seule étape d'annulation :
 *Aperçu* liste les objets que le filtre sélectionne, ou indique pourquoi il échoue. Le choix à côté des outils du volet *Pages* limite sa liste à une
 section, et *Page précédente* et *Page suivante* ne tournent que vers ses pages ; la page ouverte reste listée. Un filtre
-de pages peut demander les fonctions qui y sont placées : `any(page_functions, definition = "Motor")`.
+de pages peut demander les fonctions qui y sont placées : `any(page_functions, definition = "Moteur triphasé")` (les noms dans la
+langue de l'interface).
 `list_pages --working_section` liste les pages d'une section. Les exports de pages (PDF, HTML, SVG, images, DXF, DWG, Visio) en acceptent une comme
 `working_section`, en ligne de commande, par MCP, dans un profil d'export et dans la fenêtre de *Fichier › Export* :
 ils écrivent les pages de la section, ou celles où ses appareils ou câbles sont dessinés. Une section choisie
@@ -448,7 +449,9 @@ empreintes.
 
 **Parcourir les messages.** Le volet Messages peut ne montrer que les messages de la page actuelle, de la
 *Sélection* (ce qui est sélectionné sur la page, et les appareils de ses symboles) ou d'un corps de métier ;
-les vérifications sans corps de métier apparaissent avec chacun. *Message suivant* (`Maj+F4`) et *Message
+les vérifications sans corps de métier apparaissent avec chacun. Les volets
+*Pages* et *Appareils* marquent d'un `!` en couleur les pages et les appareils qui ont des erreurs ou des avertissements
+ouverts ; le pointeur dessus en montre le nombre. Les remarques et les messages acceptés ne donnent pas de marque. *Message suivant* (`Maj+F4`) et *Message
 précédent* parcourent les messages affichés l'un après l'autre et montrent l'objet de chacun. Si un message
 porte sur plusieurs objets, par exemple deux pages du même nom, *Aller aux autres objets* dans son menu
 contextuel y mène. Les niveaux, la page et le corps de métier choisis sont conservés après un redémarrage.

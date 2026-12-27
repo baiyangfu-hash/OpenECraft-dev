@@ -311,7 +311,8 @@ In the editor *Project data › Reports › Working sections* shows them with th
 deletes one, each as one undo step: *Preview* lists the objects the filter selects, or says why it fails.
 The choice beside the tools of the *Pages* pane limits its list to a section, and *Previous page* and *Next page* turn only
 to the pages of it; the page open stays listed. A filter of pages can ask for the functions placed on them:
-`any(page_functions, definition = "Motor")`. `list_pages --working_section` lists the pages of a section.
+`any(page_functions, definition = "Motor 3-phase")` (the names in the language of
+the user interface). `list_pages --working_section` lists the pages of a section.
 The page exports (PDF, HTML, SVG, pictures, DXF, DWG, Visio) take one as `working_section`, on the command line, over MCP, in an export
 profile and in the window of *File › Export*: they write the pages of the section, or those its devices or cables are
 drawn on. A section chosen in that window empties the page of a DXF or DWG drawing; a page entered after it is written only if
@@ -403,7 +404,9 @@ fingerprints.
 
 **Working through the messages.** The Messages pane can show only the messages of the current page, of the
 *Selection* (what is selected on the page, and the devices of its symbols) or of one trade; checks that
-belong to no trade are shown with each. *Next message* (`Shift+F4`) and *Previous message* go through the
+belong to no trade are shown with each. The *Pages* and *Devices* panes mark a page or
+device with open errors or warnings by a coloured `!`; the mark tells how many when the pointer is over it. Notes and
+accepted messages give no mark. *Next message* (`Shift+F4`) and *Previous message* go through the
 messages shown, one after another, and show the object of each. Where a message is about several objects,
 such as two pages of one name, *Go to the other objects* in its context menu leads to them. The levels, the
 page and the trade chosen are kept after a restart.
