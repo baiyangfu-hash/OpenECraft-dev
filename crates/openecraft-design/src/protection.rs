@@ -192,21 +192,35 @@ fn stated(part: &Part, kind: FnKind, electronic: bool) -> Option<Characteristic>
 }
 
 /// The current of the part cannot be set: a fuse, or a circuit breaker whose part states the characteristic of a
-/// thermal-magnetic release that is not adjustable.
+/// thermal-magnetic release that is not adjustable. A setting range goes before a characteristic only guessed from a
+/// letter in its type or description.
 pub(crate) fn is_fixed(part: &Part, kind: FnKind) -> bool {
     let electronic = part.tech_value("Short-time pickup").and_then(first_number).is_some();
     let relay = matches!(kind, FnKind::MotorProtection | FnKind::Overload);
-    !relay && stated(part, kind, electronic).is_some_and(|c| !matches!(c, Characteristic::Motor | Characteristic::Electronic))
+    let guessed = !matches!(kind, FnKind::Fuse | FnKind::Fuse3) && part.tech_value("Characteristic").or_else(|| part.tech_value("Utilisation category")).is_none();
+    !relay && !(guessed && setting_range(&part.current).is_some()) && stated(part, kind, electronic).is_some_and(|c| !matches!(c, Characteristic::Motor | Characteristic::Electronic))
 }
 
-/// The setting range a current text states: a number, a dash, a higher number and A (`2.5 - 4 A`). Nothing else is one,
-/// not `3 x 63 A` and not `63 A (IEC 60947-2)`.
+/// The setting range a current text states: two numbers, the second one higher, and A (`2.5 - 4 A`, `10...16 A`,
+/// `10 to 16 A`, `10 A - 16 A`). Nothing else is one, not `3 x 63 A` and not `63 A (IEC 60947-2)`.
 pub(crate) fn setting_range(text: &str) -> Option<(f32, f32)> {
     let number = |t: &str| t.trim().replace(',', ".").parse::<f32>().ok().filter(|v| v.is_finite() && *v > 0.0);
-    let (low, rest) = text.split_once(['-', '–'])?;
+    let (low, rest) = ["...", "..", "…", "-", "–", " to "].iter().find_map(|s| text.split_once(s))?;
     let (high, unit) = rest.split_once('A')?;
-    let (low, high) = (number(low)?, number(high)?);
+    let low = low.trim();
+    let (low, high) = (number(low.strip_suffix('A').unwrap_or(low))?, number(high)?);
     (low < high && !unit.starts_with(char::is_alphabetic)).then_some((low, high))
+}
+
+/// The current a part states, A: the top of its [`setting_range`], else the highest in its text; none for a text
+/// that cannot be read and for one not above 0.
+pub(crate) fn stated_current(part: &Part) -> Option<f32> {
+    setting_range(&part.current).map(|r| r.1).or_else(|| crate::sizing::parse_current(&part.current)).filter(|i| *i > 0.0)
+}
+
+/// The part states a current that cannot be read (`63`, `630 mA`).
+pub(crate) fn is_unreadable(part: &Part) -> bool {
+    !part.current.trim().is_empty() && setting_range(&part.current).is_none() && crate::sizing::parse_current(&part.current).is_none()
 }
 
 /// The part tells that its current can be set: a motor protection switch or relay, an electronic release, a setting

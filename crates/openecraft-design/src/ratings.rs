@@ -183,23 +183,24 @@ pub(crate) fn problems(prj: &Project) -> Vec<Issue> {
             });
         }
         let Some(set) = own_current(prj, tag) else { continue };
+        let mut told = std::collections::BTreeSet::new();
         for (p, kind) in crate::sizing::protecting_parts(prj, tag) {
-            if parse_current(&p.current).is_none() && !p.current.trim().is_empty() {
-                let target = prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == *tag).map(|s| (pi, s.id)));
-                out.push(crate::issue!(Severity::Warning, target, "{}: {} A set for the device, but the current \"{}\" of its part {} cannot be read (expected as 63 A): the calculations leave the device out", tag, set, p.current, p.number));
-                continue;
-            }
-            let Some(rated) = parse_current(&p.current).filter(|r| (set - r).abs() > 0.005 * r) else { continue };
-            if crate::protection::is_adjustable(&p, kind) && !crate::protection::is_fixed(&p, kind) {
+            // The same part in two rows is told once.
+            if !told.insert(p.number.clone()) {
                 continue;
             }
             let target = prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == *tag).map(|s| (pi, s.id)));
-            if !crate::protection::is_fixed(&p, kind) {
-                let larger = set.max(rated);
-                out.push(crate::issue!(Severity::Warning, target, "{}: {} A set for the device, but its part {} states {} A and not whether it can be set: the calculations take the larger, {} A", tag, set, p.number, rated, larger));
+            if crate::protection::is_unreadable(&p) {
+                out.push(crate::issue!(Severity::Warning, target, "{}: the current \"{}\" of its part {} cannot be read (expected as 63 A), the calculations take the {} A set for the device", tag, p.current, p.number, set));
                 continue;
             }
-            out.push(crate::issue!(Severity::Warning, target, "{}: {} A set for the device, but its part {} is rated {} A and cannot be set to that: the calculations take {} A", tag, set, p.number, rated, rated));
+            let Some(rated) = crate::protection::stated_current(&p).filter(|r| (set - r).abs() > 0.005 * r) else { continue };
+            if crate::protection::is_fixed(&p, kind) {
+                out.push(crate::issue!(Severity::Warning, target, "{}: {} A set for the device, but its part {} is rated {} A and cannot be set to that: the calculations take {} A", tag, set, p.number, rated, rated));
+            } else if !crate::protection::is_adjustable(&p, kind) {
+                let larger = set.max(rated);
+                out.push(crate::issue!(Severity::Warning, target, "{}: {} A set for the device, but its part {} states {} A and not whether it can be set: the calculations take the larger, {} A", tag, set, p.number, rated, larger));
+            }
         }
     }
     out
