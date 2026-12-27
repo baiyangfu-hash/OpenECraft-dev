@@ -57,6 +57,7 @@ Breaking capacity	Potere di interruzione
 Breaking capacity of {} below the fault current at the origin	Potere di interruzione di {} inferiore alla corrente di guasto all'origine
 Bridge	Ponte
 Building	Edificio
+Building installation	Impianti negli edifici
 Buildings	Edifici
 Built-in scheme: copy it to change it.	Schema predefinito: copialo per modificarlo.
 Bundles	Fasci
@@ -186,6 +187,7 @@ Designation	Designazione
 Device	Dispositivo
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Dispositivo (generatore fotovoltaico) a cui appartengono i moduli; i suoi articoli li contano allora nella distinta base
 Device box	Box dispositivo
+Device boxes	Box dispositivi
 Device connection point	Punto di connessione del dispositivo
 Device description	Descrizione dispositivo
 Device tag	Sigla dispositivo
@@ -266,6 +268,7 @@ Floor plan	Pianta
 Fluid device	Dispositivo fluidico
 Fluid device groups	Gruppi di dispositivi fluidici
 Fluid netlist	Netlist fluidica
+Fluid power	Fluidica
 Format	Formato
 Frame	Cornice
 Frequency	Frequenza
@@ -368,7 +371,7 @@ Legal and privacy	Note legali e privacy
 Legal notice	Note legali
 Legal notice of the operator, disclaimer and privacy notice	Note legali del gestore, esclusione di responsabilità e informativa sulla privacy
 Length	Lunghezza
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Lunghezza in mm contata per fili e tubi flessibili tra le canaline (0: come disegnata)
+Length counted for what runs along it, in mm (0: as drawn)	Lunghezza in mm contata per tutto ciò che vi passa (0: come disegnata)
 Letter-code class	Classe del codice letterale
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Lettere dalla A alla Z, altri codici ammessi dopo | (QA|FC); vuoto: le lettere dei simboli
 Level	Livello
@@ -455,6 +458,7 @@ Name of the title block	Nome del cartiglio
 Net	Rete
 Never	Mai
 New group	Nuovo gruppo
+New identifier	Nuovo identificatore
 New installation	Nuovo impianto
 New name	Nuovo nome
 New part number	Nuovo codice articolo
@@ -585,6 +589,7 @@ PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Unità di imballaggio
 Page	Pagina
 Page description	Descrizione pagina
+Page name	Nome della pagina
 Page name as shown by list_pages	Nome pagina come mostrato da list_pages
 Page name as shown by list_pages (default: all pages)	Nome della pagina come mostrato da list_pages (predefinito: tutte le pagine)
 Page name {} is used more than once: cross references are ambiguous	Il nome di pagina {} è usato più volte: i riferimenti incrociati sono ambigui
@@ -651,6 +656,7 @@ Power (kW)	Potenza (kW)
 Power loss	Potenza dissipata
 Power supply unit	Alimentatore
 Pre-planning	Preprogettazione
+Preferred: the routing takes a longer way along it	Preferito: il percorso accetta un tragitto più lungo per passarvi
 Press	Pressa
 Previous page	Pagina precedente
 Price	Prezzo

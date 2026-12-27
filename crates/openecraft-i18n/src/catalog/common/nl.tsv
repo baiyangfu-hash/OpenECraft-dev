@@ -57,6 +57,7 @@ Breaking capacity	Uitschakelvermogen
 Breaking capacity of {} below the fault current at the origin	Uitschakelvermogen van {} lager dan de foutstroom bij de oorsprong
 Bridge	Brug
 Building	Gebouw
+Building installation	Gebouwinstallatie
 Buildings	Gebouwen
 Built-in scheme: copy it to change it.	Ingebouwd schema: kopieer het om het te wijzigen.
 Bundles	Bundels
@@ -186,6 +187,7 @@ Designation	Benaming
 Device	Apparaat
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Apparaat (PV-generator) waartoe de modules behoren; zijn artikelen tellen ze dan in de stuklijst
 Device box	Apparaatbox
+Device boxes	Apparaatboxen
 Device connection point	Apparaataansluitpunt
 Device description	Apparaatbeschrijving
 Device tag	Apparaataanduiding
@@ -266,6 +268,7 @@ Floor plan	Plattegrond
 Fluid device	Vloeistoftechnisch apparaat
 Fluid device groups	Vloeistoftechnische apparaatgroepen
 Fluid netlist	Fluïdumnetlijst
+Fluid power	Fluïdtechniek
 Format	Indeling
 Frame	Kader
 Frequency	Frequentie
@@ -368,7 +371,7 @@ Legal and privacy	Juridisch en privacy
 Legal notice	Colofon
 Legal notice of the operator, disclaimer and privacy notice	Colofon van de exploitant, disclaimer en privacyverklaring
 Length	Lengte
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Lengte in mm die telt voor draden en slangen tussen kabelgoten (0: zoals getekend)
+Length counted for what runs along it, in mm (0: as drawn)	Lengte in mm die telt voor alles wat erlangs loopt (0: zoals getekend)
 Letter-code class	Lettercodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letters A tot en met Z, verdere toegestane codes na | (QA|FC); leeg: de letters van de symbolen
 Level	Niveau
@@ -455,6 +458,7 @@ Name of the title block	Naam van het titelblok
 Net	Net
 Never	Nooit
 New group	Nieuwe groep
+New identifier	Nieuwe aanduiding
 New installation	Nieuwe installatie
 New name	Nieuwe naam
 New part number	Nieuw artikelnummer
@@ -585,6 +589,7 @@ PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Verpakkingseenheid
 Page	Pagina
 Page description	Paginabeschrijving
+Page name	Paginanaam
 Page name as shown by list_pages	Paginanaam zoals weergegeven door list_pages
 Page name as shown by list_pages (default: all pages)	Paginanaam zoals weergegeven door list_pages (standaard: alle pagina's)
 Page name {} is used more than once: cross references are ambiguous	Paginanaam {} wordt meer dan eens gebruikt: kruisverwijzingen zijn niet eenduidig
@@ -651,6 +656,7 @@ Power (kW)	Vermogen (kW)
 Power loss	Vermogensverlies
 Power supply unit	Voeding
 Pre-planning	Voorplanning
+Preferred: the routing takes a longer way along it	Voorkeur: de routering neemt er een langere weg voor
 Press	Pers
 Previous page	Vorige pagina
 Price	Prijs

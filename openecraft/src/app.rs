@@ -113,7 +113,7 @@ mod requests_ui;
 mod review_ui;
 mod revisions_ui;
 mod report_blocks_ui;
-use openecraft_panes::app::{report_designer_ui, working_sections_ui};
+use openecraft_panes::app::{page_filter_ui, report_designer_ui, working_sections_ui};
 mod symbol_editor;
 mod update_ui;
 mod vault_ui;
@@ -222,6 +222,8 @@ pub struct App {
     master_data: Option<(std::path::PathBuf, std::sync::Arc<std::sync::Mutex<openecraft_edz::master_data::MasterData>>)>,
     /// Active work area (name); empty = the whole project.
     work_area: String,
+    /// The working section the page list is limited to, evaluated.
+    page_filter: page_filter_ui::PageFilter,
     structure_ui: structure_ui::StructureUi,
     properties_ui: properties_ui::PropertiesUi,
     projects_ui: projects_ui::ProjectsUi,
@@ -356,6 +358,8 @@ pub struct App {
     page_marks: navigator::PageMarks,
     /// The pages copied in the page list (Ctrl+C there).
     page_clip: Option<transfer_ui::PageClip>,
+    /// The dialog that adapts the copied pages while they are pasted.
+    adapt_pages: Option<openecraft_panes::app::adapt_ui::AdaptPages>,
     /// Section whose properties are shown.
     section_props: Option<u64>,
     message: Option<(Message, f64)>,
@@ -748,6 +752,7 @@ impl App {
             parts_import: None,
             master_data: master_data.filter(|_| openecraft_ui::io::has_file_system()).map(|d| (std::path::PathBuf::from(&d), std::sync::Arc::new(std::sync::Mutex::new(openecraft_edz::master_data::MasterData::new(d))))),
             work_area: String::new(),
+            page_filter: Default::default(),
             structure_ui: Default::default(),
             properties_ui: Default::default(),
             projects_ui,
@@ -802,7 +807,7 @@ impl App {
             show_cables: false,
             show_numbering: false,
             numbering_ui: Default::default(),
-            check_ui: Default::default(),
+            check_ui: check_ui::CheckUi::with_filter(&shell.message_filter),
             arrange_ui: Default::default(),
             show_xref: false,
             find_ui: find_ui::FindUi::new(saved_searches),
@@ -837,6 +842,7 @@ impl App {
             page_props: None,
             page_marks: Default::default(),
             page_clip: None,
+            adapt_pages: None,
             section_props: None,
             message: None,
             messages: Vec::new(),
@@ -1395,8 +1401,10 @@ impl App {
             self.activate(crate::projects::MAIN);
         }
         self.fold_projects();
-        self.tell_saves(ctx, true);
         let close = matches!(r, Replace::Close { .. });
+        if !self.copies_done(ctx, close) {
+            return;
+        }
         let dirty = self.session.leaves_unsaved() || (close && self.parked.iter().any(|p| p.session.leaves_unsaved()));
         if let Some(r) = self.discard.request(dirty, r) {
             self.perform(ctx, r);
@@ -1437,6 +1445,10 @@ impl App {
             Replace::Copy => self.remote.copy(),
             Replace::Vault(file) => self.vault.download(*file, crate::vault::Use::Project),
             Replace::Close { restart } => {
+                // One the question about unsaved changes was asked over.
+                if !self.copies_done(ctx, true) {
+                    return;
+                }
                 self.activate(crate::projects::MAIN);
                 // The project, not a branch of it, is reopened at the next start.
                 if self.session.branch_name().is_some() {

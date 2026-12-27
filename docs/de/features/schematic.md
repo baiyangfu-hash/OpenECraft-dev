@@ -217,6 +217,21 @@ je Kennzeichnung zählen, sodass `&EFS/1` und `&EMA/1` beide existieren, und *Se
 Kennzeichnung sortieren* ordnet die Seiten danach. Befehle: `define_structure` (Aspekt `document`),
 `set_page --document`, `set_page_tree`, `sort_pages`.
 
+**Aspekte, die eine Seite nur beschreiben.** *Beschreiben die Seite nur* in der Strukturverwaltung kennzeichnet
+Aspekte, die an der Seite bleiben und die ihre Betriebsmittel erben, die ihr voller Name aber weglässt: Mit
+gekennzeichnetem Ort ist Seite 3 von `=F1+MC` in Querverweisen, Auswertungen und Seitennummern `=F1/3`. Solange
+zwei Seiten danach einen vollen Namen hätten, wird die Änderung abgelehnt und nennt sie, höchstens zehn. Befehl:
+`set_structure_aspects --describing`.
+
+**Mehrere Kennzeichen auf einmal.** *Mehrere Kennzeichen bearbeiten* in der Strukturverwaltung ersetzt einen
+Text in den Kennzeichen und ihren Beschreibungen, wandelt Kennzeichen in Großbuchstaben um oder definiert die
+kopierten Zeilen einer Tabellenkalkulation (Kennzeichen, Beschreibung). Es zeigt vorher, was sich ändert; ein
+nicht erlaubtes Zeichen wird abgelehnt, und Kennzeichen mit gleichem neuen Text werden nur eins, wenn
+*Kennzeichen mit gleichem neuen Text zusammenführen* eingeschaltet ist. Eine Umbenennung fragt, ob die Ebenen
+darunter folgen (`A1.1` mit `A1`). Eine Umbenennung, nach der zwei Seiten einen vollen Namen hätten, wird
+abgelehnt und nennt sie. Befehle: `replace_in_structure`, `upper_case_structure`, `paste_structure`,
+`rename_structure --levels_below`.
+
 ## Mitlaufende Querverweise
 
 Kontakte zeigen, wo ihre Spule ist (`/3.4`), Spulen zeigen einen
@@ -259,6 +274,17 @@ Geräts (die Eigenschaften `function.xref_display` und
 Querverweis eines Unterbrechungspunkts weg. Befehle: `set_cross_references --first_only`,
 `set_properties`.
 
+*Welche Darstellungsarten aufeinander verweisen* ist eine Tabelle der Arten, wie eine Funktion gezeichnet ist: Ein
+leeres Kästchen schaltet die Querverweise von Funktionen in der Art seiner Zeile (etwa einpolig) auf solche in der
+Art seiner Spalte (mehrpolig) ab, nur in dieser Richtung. Befehl:
+`set_cross_references --no_references single_line>multi_line`.
+
+Weitere Schalter schreiben Querverweise *In Klammern* (`(/3.4)`), mit der *Zeile vor der Spalte* (`/3.B.4`),
+*Ohne die Seite auf derselben Seite* (`.4`) oder mit *Nur die abweichenden Aspekte einer anderen Seite*: Auf einer
+Seite von `=A1+CAB1` ist ein Ziel in `=A1+CAB2` dann `+CAB2/3.4`. *Präfix nach der Art der Zielseite* gibt
+Querverweisen auf Übersichten, Auswertungen oder den Schaltschrankaufbau ein eigenes Zeichen. Alle ändern jeden
+Querverweis des Projekts auf einmal.
+
 Spulen und Motorschutzrelais zeichnen ihren Kontaktspiegel unter dem Symbol, rechts
 seiner Anschlusspunkte, so dass er die Leiter aller Pole frei lässt. *Kontaktspiegel von
 Spulen und Motorschutzrelais* schaltet ihn ab; *Auch für andere Geräte mit
@@ -275,6 +301,18 @@ Schließer und ein Öffner über einer Linie (die Hauptkontakte links davon, wen
 gibt) und darunter die Querverweise der Kontakte in ihren Spalten, einen Wechsler in
 beiden. Befehle:
 `set_cross_references --contact_image_place --contact_image_form`, `place_contact_image`.
+
+*Tabelle mit Querverweisen* ist eine linierte Tabelle mit einer Spalte je Kontaktart; ihre
+Überschriften sind die Kontakte selbst oder eigene Texte, und ein noch nicht platzierter
+Kontakt des Artikels steht dort mit seinen Anschlusspunkten. Weitere Optionen setzen die
+Querverweise nach links, ordnen die Kontakte senkrecht nebeneinander an, unterstreichen die
+Querverweise der öffnenden Kontakte, verkleinern die Texte, blenden die erste oder zweite
+Bezeichnung aus und lassen nicht platzierte Kontakte weg. *Kontaktspiegel mit eigenen
+Einstellungen* in der *Eigenschaftsplatzierung* gibt einem Gerät eine eigene Form und eigene
+Optionen, die vor denen des Projekts gelten; *Kein Kontaktspiegel* als Platz führt seine
+Kontakte stattdessen als Querverweise beim Kennzeichen auf, und jeder andere Platz zeichnet
+einen, auch wenn das Projekt keine zeichnet. Ein vom Symbol gespeichertes Platzierungsschema
+trägt diese Einstellungen. Befehl: `set_contact_image` (mit `id` für ein Gerät).
 
 Neben dem Unterbrechungspunkt mit offenem Pfeil hat die Bibliothek einen kompakten (*Unterbrechungspunkt, kompakt*, `intr_compact`): ein kurzer Stiel mit einem kleinen gefüllten Pfeil und dem Namen neben der Spitze, für dichte Verteilerzeichnungen. Er verhält sich in allem wie der andere: Richtung, Ketten und Querverweise kommen aus seiner Funktion, nicht aus seiner Zeichnung, und das Ersetzen des einen durch den anderen behält sie.
 
@@ -771,6 +809,13 @@ mit Kennzeichen, Artikel und Beschreibung an, eines oder eine Reihe, deren letzt
 `-K10`). Ihr Kontextmenü platziert das Betriebsmittel mit dem Symbol seines Artikels, wählt einen
 Artikel oder löscht das Betriebsmittel mit seinen Daten.
 Befehle: `create_devices`, `list_unplaced_devices`, `delete_device`.
+
+*Von der Seite nehmen* (Kontextmenü eines Symbols) bewahrt eine Funktion eines Betriebsmittels in der
+Registerkarte *Nicht platziert* unter *Mit ihren Daten aufbewahrt* auf: Kennzeichen, Funktionstext,
+Anschlusspunkte, Eigenschaften und Id bleiben, und ein Klick oder Ziehen platziert dieselbe Funktion
+wieder. Klemmen, Steckerstifte und SPS-Punkte bleiben bei ihrer Leiste, ihrem Stecker oder ihrer
+Karte. Die Eigenschaften einer aufbewahrten Funktion werden bearbeitet, sobald sie platziert ist. Das Löschen eines Symbols löscht weiterhin seine Funktion. Befehle: `unplace_function`,
+`place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
 
 *Alle offenen Funktionen nacheinander platzieren* (Kontextmenü eines Betriebsmittels) und *Alle
 nacheinander platzieren* (an einem Betriebsmittel der Registerkarte *Nicht platziert*, auch für die freien

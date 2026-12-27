@@ -232,7 +232,7 @@ impl PanelUi {
                 self.control_drag = Some(ControlDrag { key, index: h.index, at: h.at, from: h.at, view: Some((v, z)), point: None });
             }
         }
-        if gesture.touch {
+        if gesture.touch && !self.look_only {
             // Fingers navigating end a move of the first one: nothing is moved.
             self.drag_3d = None;
         }
@@ -432,7 +432,8 @@ impl PanelUi {
         let mut aim = None;
         if let Some(pose) = pose {
             let seen = Seen3d { pose, eye, f, forward: fwd, through: &|q| camera.unproject(q - rect.center(), 1000.0), screen: &project_view };
-            if self.drag_3d.is_some() {
+            // Not in the view of an assistant beside the one the item is dragged in.
+            if self.drag_3d.is_some() && !self.look_only {
                 aim = self.drag_in_3d(ui, &resp, &painter, prj, an, ei, &seen);
             } else if hanging {
                 aim = self.place_in_3d(ui, &resp, &painter, prj, ei, &seen, picking);
