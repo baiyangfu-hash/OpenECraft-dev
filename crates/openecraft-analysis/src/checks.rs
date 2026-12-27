@@ -30,7 +30,7 @@ pub fn trade_of(check: &str) -> &'static str {
     match check {
         "assembly_cycle" | "variant_cycle" | "part_number_case" | "accessories" | "required_accessories" | "main_functions" | "integration" | "foreign_keys" | "record_references" | "structure" | "irregular_tags"
         | "representation_types" | "page_numbers" | "letter_codes" | "translations" | "readability" | "moved_lines" | "expensive_formats" | "standards"
-        | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" | "bill_numbers" | "symbol_inputs" => "",
+        | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" | "open_tags" | "bill_numbers" | "symbol_inputs" => "",
         "mounting_pages" | "duct_fill" | "climate" | "temperature_rise" | "enclosure_models" | "separation" | "mounting_marks" | "routing_3d" | "route_rules" | "door_crossings" => "mechanical",
         "fluid_and_process" => "fluid",
         "buildings" | "installation" | "knx" => "installation",
@@ -113,6 +113,7 @@ pub fn builtin() -> Vec<Check> {
             v.extend(openecraft_core::structure_boxes::problems(prj));
             v
         }).explained(tr_const!("A structure identifier is not defined or contains a sign with a meaning of its own, a structure box or region is not valid, or a device inside one has another structure than it. Fix: define the identifier in the structure management or correct it, correct the box or region, or move the device or give it the structure of the box.")),
+        reading("open_tags", tr_const!("Tags still to be numbered"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::numbering::open_tags(prj)).explained(tr_const!("A device or a cable has a tag with a question mark: it was pasted to be numbered later. Fix: run the device numbering or the cable numbering for the tags with a question mark, or give it a tag by hand.")),
         Check::declared(
             "irregular_tags",
             tr_const!("Irregular tags of devices, cables and harnesses"),
