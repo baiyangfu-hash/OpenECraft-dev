@@ -578,7 +578,6 @@ Downwards	下へ
 Drag chain	ケーブルキャリア
 Drawing number	図面番号
 Drawn	作図
-Drill	ドリル
 Drilling	穴あけ
 Drilling and milling centre	ドリル・フライス加工センター
 Drilling data	穴あけデータ
@@ -2743,7 +2742,6 @@ yellow	黄
 {} has no input or output {}	{} に入力または出力 {} がありません
 {} has no input {}	{} に入力 {} がありません
 {} has no symbol for a function text	{} には機能テキスト用のシンボルがありません
-{} has nothing to manufacture	{} には製造するものがありません
 {} has three phases: it needs a three-phase protective device	{} は三相です：三相の保護機器が必要です
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} にはマージの競合の両方の版が含まれています。git で競合を解決してから、プロジェクトを開き直してください
 {} is a built-in function definition	{} は組み込みの機能定義です

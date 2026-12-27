@@ -105,6 +105,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	Нова версія показується в рядку стану; Встановити оновлення завантажує та встановлює її.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Нумерований розділ, що містить сторінки як тека; імена сторінок починаються з його номера (2.3.1)
 A page for every level that has none yet	Сторінка для кожного рівня, який її ще не має
+A page without rows while no group has any	Сторінка без рядків, поки в жодній групі їх немає
 A picture kept in the form, e.g. the company logo	Зображення, збережене у формі, наприклад логотип компанії
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Профіль зіставляє нейтральні поля з назвами стовпців певної системи (напр. MATNR для номера ERP у SAP). Без зіставлення розпізнаються поширені англійські та німецькі назви.
 A profile needs a name that no other profile has	Профілю потрібна назва, якої немає в жодного іншого профілю
@@ -1957,8 +1958,8 @@ Number cores	Нумерувати жили
 Number devices	Нумерувати пристрої
 Number of points	Кількість точок
 Number prefix	Префікс номера
-Number the pages with every generation	Нумерувати сторінки при кожному створенні
 Number the legend	Пронумерувати легенду
+Number the pages with every generation	Нумерувати сторінки при кожному створенні
 Number wires	Нумерувати проводи
 Number within the section if the target is in the same section	Номер у розділі, якщо ціль у тому самому розділі
 Numbering	Нумерація
@@ -2247,8 +2248,8 @@ Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	
 Placement schemes	Схеми розміщення
 Placements: {} of {} checked	Розміщення: позначено {} з {}
 Places	Місця
-Places the table of a report on the page; it follows the project	Розміщує таблицю звіту на сторінці; вона йде за проєктом
 Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Розміщує одразу всі пристрої списку, кожен поруч із попереднім. Ctrl+клацання або Shift+клацання у списку вибирає деякі з них.
+Places the table of a report on the page; it follows the project	Розміщує таблицю звіту на сторінці; вона йде за проєктом
 Placing symbols	Розміщення символів
 Placing {}	Розміщення {}
 Placing {} devices in a row	Розміщення {} пристроїв у ряд
@@ -2469,7 +2470,6 @@ Removes the definitions no page or device uses	Вилучає визначенн
 Removes the list of this kind: its items are looked up in the project's list again	Видаляє список цього виду: його елементи знову шукаються у списку проєкту
 Removes the mounting plane with everything mounted on it	Вилучає монтажну площину з усім, що на ній змонтовано
 Removes the option; its content stays in the project	Вилучає опцію; її вміст залишається в проєкті
-Removes the point	Видаляє точку
 Removes this drawing and those of the levels below it	Видаляє це креслення та креслення нижчих рівнів
 Rename	Перейменувати
 Rename device	Перейменувати пристрій
@@ -3596,6 +3596,7 @@ Withdraw	Відкликати
 Without a reference point the plant is measured from its origin, north towards the rear.	Без опорної точки установка вимірюється від початку координат, північ — назад.
 Without approvers a new revision is released directly.	Без погоджувачів нова ревізія затверджується одразу.
 Without bus system	Без шинної системи
+Without it, a report with no rows has no page. A block without groups always has one.	Без неї звіт без рядків не має сторінки. Блок без груп завжди має одну.
 Without it, pages keep the names they have	Без цього сторінки зберігають свої назви
 Without picture	Без зображення
 Without power loss data: {}	Без даних про втрати потужності: {}
@@ -4065,5 +4066,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Перелік труб / шлангів
 🔎 Data portal	🔎 Портал даних
 🗄 Parts database	🗄 База даних виробів
-A page without rows while no group has any	Сторінка без рядків, поки в жодній групі їх немає
-Without it, a report with no rows has no page. A block without groups always has one.	Без неї звіт без рядків не має сторінки. Блок без груп завжди має одну.

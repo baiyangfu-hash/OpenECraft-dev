@@ -105,6 +105,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	O versiune nouă apare în bara de stare; Instalează actualizarea o descarcă și o instalează.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	O secțiune numerotată care conține pagini ca un director; numele paginilor încep cu numărul ei (2.3.1)
 A page for every level that has none yet	O pagină pentru fiecare nivel care nu are încă una
+A page without rows while no group has any	O pagină fără rânduri cât timp nicio grupă nu are
 A picture kept in the form, e.g. the company logo	O imagine păstrată în formular, de ex. sigla firmei
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Un profil mapează câmpurile neutre la numele de coloane ale unui anumit sistem (de ex. MATNR pentru numărul ERP în SAP). Fără mapare, sunt recunoscute numele uzuale în engleză și germană.
 A profile needs a name that no other profile has	Un profil are nevoie de un nume pe care nu îl are niciun alt profil
@@ -1958,8 +1959,8 @@ Number cores	Numerotare fire
 Number devices	Numerotare dispozitive
 Number of points	Numărul de puncte
 Number prefix	Prefix număr
-Number the pages with every generation	Numerotează paginile la fiecare generare
 Number the legend	Numerotează legenda
+Number the pages with every generation	Numerotează paginile la fiecare generare
 Number wires	Numerotare conductoare
 Number within the section if the target is in the same section	Număr în secțiune dacă ținta este în aceeași secțiune
 Numbering	Numerotare
@@ -2248,8 +2249,8 @@ Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	
 Placement schemes	Scheme de plasare
 Placements: {} of {} checked	Amplasări: {} din {} bifate
 Places	Locuri
-Places the table of a report on the page; it follows the project	Plasează tabelul unui raport pe pagină; urmărește proiectul
 Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Plasează dintr-o dată toate aparatele din listă, fiecare lângă cel anterior. Ctrl+clic sau Shift+clic în listă alege câteva dintre ele.
+Places the table of a report on the page; it follows the project	Plasează tabelul unui raport pe pagină; urmărește proiectul
 Placing symbols	Plasarea simbolurilor
 Placing {}	Se plasează {}
 Placing {} devices in a row	Se plasează {} aparate în rând
@@ -2470,7 +2471,6 @@ Removes the definitions no page or device uses	Elimină definițiile pe care nu 
 Removes the list of this kind: its items are looked up in the project's list again	Elimină lista acestui tip: elementele lui sunt căutate din nou în lista proiectului
 Removes the mounting plane with everything mounted on it	Elimină planul de montaj cu tot ce este montat pe el
 Removes the option; its content stays in the project	Elimină opțiunea; conținutul său rămâne în proiect
-Removes the point	Elimină punctul
 Removes this drawing and those of the levels below it	Elimină acest desen și pe cele ale nivelurilor inferioare
 Rename	Redenumire
 Rename device	Redenumire dispozitiv
@@ -3596,6 +3596,7 @@ Withdraw	Retragere
 Without a reference point the plant is measured from its origin, north towards the rear.	Fără punct de referință, instalația se măsoară din origine, nordul spre spate.
 Without approvers a new revision is released directly.	Fără avizatori, o revizie nouă este aprobată direct.
 Without bus system	Fără sistem de magistrală
+Without it, a report with no rows has no page. A block without groups always has one.	Fără ea, un raport fără rânduri nu are pagină. Un bloc fără grupe are întotdeauna una.
 Without it, pages keep the names they have	Fără aceasta, paginile își păstrează numele
 Without picture	Fără imagine
 Without power loss data: {}	Fără date de putere disipată: {}
@@ -4065,5 +4066,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Listă de tuburi / conducte
 🔎 Data portal	🔎 Portal de date
 🗄 Parts database	🗄 Bază de date de articole
-A page without rows while no group has any	O pagină fără rânduri cât timp nicio grupă nu are
-Without it, a report with no rows has no page. A block without groups always has one.	Fără ea, un raport fără rânduri nu are pagină. Un bloc fără grupe are întotdeauna una.

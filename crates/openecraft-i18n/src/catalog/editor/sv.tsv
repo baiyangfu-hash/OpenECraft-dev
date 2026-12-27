@@ -105,6 +105,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	En ny version visas i statusfältet; Installera uppdatering laddar ned och installerar den.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Ett numrerat avsnitt som innehåller sidor som en mapp; sidnamnen börjar med dess nummer (2.3.1)
 A page for every level that has none yet	En sida för varje våning som ännu inte har någon
+A page without rows while no group has any	En sida utan rader så länge ingen grupp har några
 A picture kept in the form, e.g. the company logo	En bild som sparas i formuläret, t.ex. företagets logotyp
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	En profil mappar de neutrala fälten till kolumnnamnen i ett visst system (t.ex. MATNR för ERP-numret i SAP). Utan mappning identifieras vanliga engelska och tyska namn.
 A profile needs a name that no other profile has	En profil behöver ett namn som ingen annan profil har
@@ -1958,8 +1959,8 @@ Number cores	Numrera ledare
 Number devices	Numrera apparater
 Number of points	Antal punkter
 Number prefix	Nummerprefix
-Number the pages with every generation	Numrera sidorna vid varje generering
 Number the legend	Numrera förklaringen
+Number the pages with every generation	Numrera sidorna vid varje generering
 Number wires	Numrera ledningar
 Number within the section if the target is in the same section	Nummer inom avsnittet om målet ligger i samma avsnitt
 Numbering	Numrering
@@ -2248,8 +2249,8 @@ Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	
 Placement schemes	Placeringsscheman
 Placements: {} of {} checked	Placeringar: {} av {} markerade
 Places	Platser
-Places the table of a report on the page; it follows the project	Placerar tabellen för en rapport på sidan; den följer projektet
 Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Placerar alla apparater i listan på en gång, var och en bredvid den föregående. Ctrl+klick eller Skift+klick i listan väljer några av dem.
+Places the table of a report on the page; it follows the project	Placerar tabellen för en rapport på sidan; den följer projektet
 Placing symbols	Placera symboler
 Placing {}	Placerar {}
 Placing {} devices in a row	Placerar {} apparater i rad
@@ -2470,7 +2471,6 @@ Removes the definitions no page or device uses	Tar bort de definitioner som inge
 Removes the list of this kind: its items are looked up in the project's list again	Tar bort listan för detta slag: dess objekt söks i projektets lista igen
 Removes the mounting plane with everything mounted on it	Tar bort monteringsplanet med allt som är monterat på det
 Removes the option; its content stays in the project	Tar bort alternativet; dess innehåll stannar i projektet
-Removes the point	Tar bort punkten
 Removes this drawing and those of the levels below it	Tar bort denna ritning och ritningarna för nivåerna under
 Rename	Byt namn
 Rename device	Byt namn på apparat
@@ -3597,6 +3597,7 @@ Withdraw	Dra tillbaka
 Without a reference point the plant is measured from its origin, north towards the rear.	Utan referenspunkt mäts anläggningen från sitt origo, norr bakåt.
 Without approvers a new revision is released directly.	Utan godkännare frisläpps en ny revision direkt.
 Without bus system	Utan bussystem
+Without it, a report with no rows has no page. A block without groups always has one.	Utan den har en rapport utan rader ingen sida. Ett block utan grupper har alltid en.
 Without it, pages keep the names they have	Utan detta behåller sidorna sina namn
 Without picture	Utan bild
 Without power loss data: {}	Utan data om effektförlust: {}
@@ -4066,5 +4067,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Rör- / slanglista
 🔎 Data portal	🔎 Dataportal
 🗄 Parts database	🗄 Artikeldatabas
-A page without rows while no group has any	En sida utan rader så länge ingen grupp har några
-Without it, a report with no rows has no page. A block without groups always has one.	Utan den har en rapport utan rader ingen sida. Ett block utan grupper har alltid en.

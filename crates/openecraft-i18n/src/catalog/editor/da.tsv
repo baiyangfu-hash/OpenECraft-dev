@@ -105,6 +105,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	En ny version vises på statuslinjen; Installer opdatering henter og installerer den.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Et nummereret afsnit, der indeholder sider som en mappe; sidenavnene begynder med dets nummer (2.3.1)
 A page for every level that has none yet	En side for hver etage, der endnu ikke har en
+A page without rows while no group has any	En side uden rækker, så længe ingen gruppe har nogen
 A picture kept in the form, e.g. the company logo	Et billede, der gemmes i formularen, f.eks. firmalogoet
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	En profil knytter de neutrale felter til kolonnenavnene i et bestemt system (f.eks. MATNR for ERP-nummeret i SAP). Uden en tilknytning genkendes almindelige engelske og tyske navne.
 A profile needs a name that no other profile has	En profil skal have et navn, som ingen anden profil har
@@ -1958,8 +1959,8 @@ Number cores	Nummerér ledere
 Number devices	Nummerér enheder
 Number of points	Antal punkter
 Number prefix	Nummerpræfiks
-Number the pages with every generation	Nummerér siderne ved hver generering
 Number the legend	Nummerér forklaringen
+Number the pages with every generation	Nummerér siderne ved hver generering
 Number wires	Nummerér ledninger
 Number within the section if the target is in the same section	Nummer i afsnittet, hvis målet er i samme afsnit
 Numbering	Nummerering
@@ -2248,8 +2249,8 @@ Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	
 Placement schemes	Placeringsskemaer
 Placements: {} of {} checked	Placeringer: {} af {} markeret
 Places	Pladser
-Places the table of a report on the page; it follows the project	Placerer tabellen for en rapport på siden; den følger projektet
 Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Placerer alle apparater på listen på én gang, hvert ved siden af det forrige. Ctrl+klik eller Shift+klik på listen vælger nogle af dem.
+Places the table of a report on the page; it follows the project	Placerer tabellen for en rapport på siden; den følger projektet
 Placing symbols	Placering af symboler
 Placing {}	Placerer {}
 Placing {} devices in a row	Placerer {} apparater på række
@@ -2470,7 +2471,6 @@ Removes the definitions no page or device uses	Fjerner de definitioner, som inge
 Removes the list of this kind: its items are looked up in the project's list again	Fjerner listen for denne type: dens elementer søges igen i projektets liste
 Removes the mounting plane with everything mounted on it	Fjerner monteringsplanet med alt, hvad der er monteret på det
 Removes the option; its content stays in the project	Fjerner optionen; dens indhold forbliver i projektet
-Removes the point	Fjerner punktet
 Removes this drawing and those of the levels below it	Fjerner denne tegning og tegningerne for niveauerne under
 Rename	Omdøb
 Rename device	Omdøb enhed
@@ -3597,6 +3597,7 @@ Withdraw	Træk tilbage
 Without a reference point the plant is measured from its origin, north towards the rear.	Uden referencepunkt måles anlægget fra sit origo, nord bagud.
 Without approvers a new revision is released directly.	Uden godkendere frigives en ny revision direkte.
 Without bus system	Uden bussystem
+Without it, a report with no rows has no page. A block without groups always has one.	Uden den har en rapport uden rækker ingen side. En blok uden grupper har altid en.
 Without it, pages keep the names they have	Uden dette beholder siderne deres navne
 Without picture	Uden billede
 Without power loss data: {}	Uden data for effekttab: {}
@@ -4066,5 +4067,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Rør- / slangeliste
 🔎 Data portal	🔎 Dataportal
 🗄 Parts database	🗄 Artikeldatabase
-A page without rows while no group has any	En side uden rækker, så længe ingen gruppe har nogen
-Without it, a report with no rows has no page. A block without groups always has one.	Uden den har en rapport uden rækker ingen side. En blok uden grupper har altid en.

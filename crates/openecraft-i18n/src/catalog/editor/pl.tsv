@@ -105,6 +105,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	Nowa wersja pojawia się na pasku stanu; Zainstaluj aktualizację pobiera ją i instaluje.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Numerowana sekcja zawierająca strony jak katalog; nazwy stron zaczynają się od jej numeru (2.3.1)
 A page for every level that has none yet	Strona dla każdego poziomu, który jeszcze jej nie ma
+A page without rows while no group has any	Strona bez wierszy, dopóki żadna grupa ich nie ma
 A picture kept in the form, e.g. the company logo	Obraz zapisany w formularzu, np. logo firmy
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Profil mapuje neutralne pola na nazwy kolumn konkretnego systemu (np. MATNR dla numeru ERP w SAP). Bez mapowania rozpoznawane są typowe nazwy angielskie i niemieckie.
 A profile needs a name that no other profile has	Profil potrzebuje nazwy, której nie ma żaden inny profil
@@ -1959,8 +1960,8 @@ Number cores	Numeruj żyły
 Number devices	Numeruj urządzenia
 Number of points	Liczba punktów
 Number prefix	Prefiks numeru
-Number the pages with every generation	Numeruj strony przy każdym generowaniu
 Number the legend	Numeruj legendę
+Number the pages with every generation	Numeruj strony przy każdym generowaniu
 Number wires	Numeruj przewody
 Number within the section if the target is in the same section	Numer w sekcji, jeśli cel jest w tej samej sekcji
 Numbering	Numeracja
@@ -2249,8 +2250,8 @@ Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	
 Placement schemes	Schematy rozmieszczenia
 Placements: {} of {} checked	Umieszczenia: zaznaczono {} z {}
 Places	Miejsca
-Places the table of a report on the page; it follows the project	Umieszcza tabelę raportu na stronie; podąża za projektem
 Places all devices listed in one go, each beside the one before. Ctrl+click or Shift+click in the list chooses some of them.	Umieszcza naraz wszystkie urządzenia z listy, każde obok poprzedniego. Ctrl+kliknięcie lub Shift+kliknięcie na liście wybiera niektóre z nich.
+Places the table of a report on the page; it follows the project	Umieszcza tabelę raportu na stronie; podąża za projektem
 Placing symbols	Umieszczanie symboli
 Placing {}	Umieszczanie {}
 Placing {} devices in a row	Umieszczanie {} urządzeń w rzędzie
@@ -2471,7 +2472,6 @@ Removes the definitions no page or device uses	Usuwa definicje, których nie uż
 Removes the list of this kind: its items are looked up in the project's list again	Usuwa listę tego rodzaju: jego elementy są znów szukane na liście projektu
 Removes the mounting plane with everything mounted on it	Usuwa płaszczyznę montażową ze wszystkim, co jest na niej zamontowane
 Removes the option; its content stays in the project	Usuwa opcję; jej zawartość pozostaje w projekcie
-Removes the point	Usuwa punkt
 Removes this drawing and those of the levels below it	Usuwa ten rysunek i rysunki niższych poziomów
 Rename	Zmień nazwę
 Rename device	Zmień nazwę urządzenia
@@ -3599,6 +3599,7 @@ Withdraw	Wycofaj
 Without a reference point the plant is measured from its origin, north towards the rear.	Bez punktu odniesienia instalacja jest mierzona od początku układu, północ do tyłu.
 Without approvers a new revision is released directly.	Bez zatwierdzających nowa rewizja jest wydawana od razu.
 Without bus system	Bez systemu magistrali
+Without it, a report with no rows has no page. A block without groups always has one.	Bez niej raport bez wierszy nie ma strony. Blok bez grup zawsze ma jedną.
 Without it, pages keep the names they have	Bez tego strony zachowują swoje nazwy
 Without picture	Bez obrazu
 Without power loss data: {}	Bez danych o stratach mocy: {}
@@ -4071,5 +4072,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista rur / przewodów rurowych
 🔎 Data portal	🔎 Portal danych
 🗄 Parts database	🗄 Baza danych artykułów
-A page without rows while no group has any	Strona bez wierszy, dopóki żadna grupa ich nie ma
-Without it, a report with no rows has no page. A block without groups always has one.	Bez niej raport bez wierszy nie ma strony. Blok bez grup zawsze ma jedną.
