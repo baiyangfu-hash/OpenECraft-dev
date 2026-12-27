@@ -90,8 +90,8 @@ fn preview(answer: &Value, ui: &mut egui::Ui) {
             ui.end_row();
             for c in rows("cards") {
                 ui.label(c["card"].as_str().unwrap_or_default());
-                ui.label(format!("{} → {}", byte(&c["input_before"]), byte(&c["input_after"])));
-                ui.label(format!("{} → {}", byte(&c["output_before"]), byte(&c["output_after"])));
+                ui.label(format!("{} -> {}", byte(&c["input_before"]), byte(&c["input_after"])));
+                ui.label(format!("{} -> {}", byte(&c["output_before"]), byte(&c["output_after"])));
                 ui.end_row();
             }
         });
@@ -100,7 +100,7 @@ fn preview(answer: &Value, ui: &mut egui::Ui) {
                 let text = |key: &str| p[key].as_str().unwrap_or_default();
                 ui.label(text("card"));
                 ui.label(text("terminal"));
-                ui.label(format!("{} → {}", text("before"), text("after")));
+                ui.label(format!("{} -> {}", text("before"), text("after")));
                 ui.end_row();
             }
         });

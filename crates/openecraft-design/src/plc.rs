@@ -988,4 +988,5 @@ pub fn edit_point(prj:&mut Project,point:&Point,address:&str,symbolic:&str,comme
     Ok(changed)
 }
 
+pub mod addressing;
 pub mod channels;

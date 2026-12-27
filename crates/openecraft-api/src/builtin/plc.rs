@@ -880,7 +880,7 @@ fn number_rack(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn address_station(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    use openecraft_core::plc_hw::addressing;
+    use openecraft_core::plc::addressing;
     let name = a.req("station");
     let station = ctx.project().plc.station(name).map(|s| s.id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No station {}", name)))?;
     let byte = |key: &str| Ok::<_, String>(int_in(a, key, 0, MAX_BYTE)?.map(|n| n as u32));

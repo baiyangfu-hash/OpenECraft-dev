@@ -8,9 +8,6 @@ use crate::model::*;
 use crate::issue::{Issue, Severity};
 use openecraft_i18n::{tr_const, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-
-pub mod addressing;
-
 pub use crate::model::plc_hw::{Address, AddressArea, AreaSpace, BusConnection, CardPoint, BusPort, BusSystem, Configuration, Hardware, PointGroup, PortRef, Rack, Scheme, Station, StationKind, Subdevice, signal_functions, MAX_DRIVES, MAX_SUBDEVICES};
 
 /// Parses `I1.7`, `E1.7`, `%IX1.7`, `Q0.0`, `A0.0`, `%QX0.0`, `Local:3:I.Data.5`.
@@ -137,7 +134,7 @@ pub fn used(prj: &Project, card: &str) -> (u32, u32) {
 /// (Placed points, digitally addressed points, bytes of single analog points) for each
 /// direction. Analog channel names of modules do not allocate bits in the estimated
 /// process image.
-fn point_counts(prj: &Project, card: &str) -> [(u32, u32, u32); 2] {
+pub(crate) fn point_counts(prj: &Project, card: &str) -> [(u32, u32, u32); 2] {
     let mut counts = [(0, 0, 0); 2];
     let mut seen=std::collections::HashSet::new();
     for s in prj.pages.iter().filter(|p|prj.analysed(p)).flat_map(|p| &p.symbols).filter(|s| s.tag == card && !s.is_placement()) {

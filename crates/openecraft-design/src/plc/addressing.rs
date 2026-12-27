@@ -1,10 +1,10 @@
 //! Addresses of a whole station in one run (roadmap F10.4): the cards follow each other in the order of their racks,
 //! inputs and outputs apart, without a gap. What a run changes and what stands against it is returned before it is kept.
 
-use super::{modules, point_counts, rack_cards, AddressArea, ModuleKind, Module, Scheme};
+use crate::plc_hw::{modules, point_counts, rack_cards, AddressArea, ModuleKind, Module, Scheme};
 use crate::model::{natural_cmp, PlcCard, Project};
 use crate::netlist::Netlist;
-use crate::plc::Point;
+use super::Point;
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeSet;
 
@@ -109,10 +109,10 @@ pub fn address_station(prj: &mut Project, station: u64, remote: bool, starts: &S
             *at = at.checked_add(sizes(m)[d]).ok_or_else(|| tr_fmt!("Card {} does not fit behind byte {}", m.card, at))?;
         }
     }
-    let points = |prj: &Project| crate::plc::points(prj, &Netlist::build(prj, true));
+    let points = |prj: &Project| super::points(prj, &Netlist::build(prj, true));
     let cards: BTreeSet<String> = run.cards.iter().map(|c| c.card.clone()).collect();
     let before: Vec<Point> = points(prj).into_iter().filter(|p| cards.contains(&p.card)).collect();
-    let excluded = |prj: &Project, p: &Point| crate::plc::not_addressed(prj, &prj.pages[p.page].symbols[p.sym]);
+    let excluded = |prj: &Project, p: &Point| super::not_addressed(prj, &prj.pages[p.page].symbols[p.sym]);
     run.kept = before.iter().filter(|p| excluded(prj, p)).count();
     for c in &run.cards {
         let old = prj.plc_cards.get(c.card.as_str()).cloned().unwrap_or_default();
@@ -124,8 +124,8 @@ pub fn address_station(prj: &mut Project, station: u64, remote: bool, starts: &S
         }
         let size = in_run.iter().find(|m| m.card == c.card).map(sizes).unwrap_or_default();
         move_words(prj, &c.card, &old, &data, size);
-        crate::plc::set_card(prj, &c.card, data);
-        crate::plc::readdress(prj, &c.card);
+        super::set_card(prj, &c.card, data);
+        super::readdress(prj, &c.card);
     }
     let after = points(prj);
     for p in &before {
@@ -136,18 +136,18 @@ pub fn address_station(prj: &mut Project, station: u64, remote: bool, starts: &S
     Ok(run)
 }
 
-/// Moves the words beside digital points with their card, which [`crate::plc::readdress`] leaves as they are.
+/// Moves the words beside digital points with their card, which [`super::readdress`] leaves as they are.
 fn move_words(prj: &mut Project, card: &str, old: &PlcCard, new: &PlcCard, size: [u32; 2]) {
     let symbols = prj.symbol_table();
     for (d, input) in [true, false].into_iter().enumerate() {
         let (from, to) = (old.start(input), new.start(input));
-        if from == to || crate::plc::single_points(prj, &symbols, card, input, false).is_empty() {
+        if from == to || super::single_points(prj, &symbols, card, input, false).is_empty() {
             continue;
         }
-        for (pi, si) in crate::plc::single_points(prj, &symbols, card, input, true) {
+        for (pi, si) in super::single_points(prj, &symbols, card, input, true) {
             let s = &prj.pages[pi].symbols[si];
-            let Some((prefix, byte)) = super::parse_word_address(&s.label).filter(|(_, b)| (from..from.saturating_add(size[d])).contains(b)) else { continue };
-            if !crate::plc::not_addressed(prj, s) {
+            let Some((prefix, byte)) = crate::plc_hw::parse_word_address(&s.label).filter(|(_, b)| (from..from.saturating_add(size[d])).contains(b)) else { continue };
+            if !super::not_addressed(prj, s) {
                 prj.pages[pi].symbols[si].label = format!("{prefix}{}", byte - from + to);
             }
         }
@@ -157,7 +157,7 @@ fn move_words(prj: &mut Project, card: &str, old: &PlcCard, new: &PlcCard, size:
 /// The areas of the cards `cards` that meet one of another card of their address space, and the addresses used twice.
 fn conflicts(prj: &Project, cards: &BTreeSet<String>, out: &mut Vec<String>) {
     let all: Vec<(String, Module)> = prj.plc.stations.iter().flat_map(|s| {
-        let domain = super::domain(prj, s);
+        let domain = crate::plc_hw::domain(prj, s);
         modules(prj, s.id).into_iter().map(move |m| (domain.clone(), m))
     }).collect();
     let meet = |a: &[AddressArea], b: &[AddressArea]| a.iter().find(|a| b.iter().any(|b| a.overlaps(b))).copied();
@@ -168,7 +168,7 @@ fn conflicts(prj: &Project, cards: &BTreeSet<String>, out: &mut Vec<String>) {
             }
         }
     }
-    for (address, points) in crate::plc::duplicate_addresses(prj, &Netlist::build(prj, true)) {
+    for (address, points) in super::duplicate_addresses(prj, &Netlist::build(prj, true)) {
         if points.iter().any(|p| cards.contains(&p.card)) {
             let mut names: Vec<&str> = points.iter().map(|p| p.card.as_str()).collect();
             names.sort_unstable();
