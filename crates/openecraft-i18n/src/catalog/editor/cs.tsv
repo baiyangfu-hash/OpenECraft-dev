@@ -1670,6 +1670,7 @@ Mounted on	Namontováno na
 Mounting assistant: the panel items in mounting order with their place and part	Asistent montáže: prvky rozváděče v pořadí montáže s místem a artiklem
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Montážní odstup vedle sebe; artikly přidávají svůj vlastní (Clearance left / right)
 Mounting height: {}	Montážní výška: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montážní plán – tažením přístrojů, lišt a kanálů je přesunete ve skříni; dvojklik zobrazí vlastnosti
 Mounting planes	Montážní roviny
 Mounting plate: {} holes, {} cutouts	Montážní deska: {} otvorů, {} výřezů
 Mounting system	Montážní systém
@@ -3987,4 +3988,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Seznam trubek / potrubí
 🔎 Data portal	🔎 Datový portál
 🗄 Parts database	🗄 Databáze artiklů
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montážní plán – tažením přístrojů, lišt a kanálů je přesunete ve skříni; dvojklik zobrazí vlastnosti

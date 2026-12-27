@@ -1670,6 +1670,7 @@ Mounted on	Montado em
 Mounting assistant: the panel items in mounting order with their place and part	Assistente de montagem: os itens do painel na ordem de montagem com seu local e peça
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Distância de montagem lado a lado; as peças acrescentam a sua (Clearance left / right)
 Mounting height: {}	Altura de montagem: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Layout de montagem – arraste aparelhos, trilhos e canaletas para movê-los no armário; clique duplo para as propriedades
 Mounting planes	Planos de montagem
 Mounting plate: {} holes, {} cutouts	Placa de montagem: {} furos, {} recortes
 Mounting system	Sistema de montagem
@@ -3987,4 +3988,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista de tubos / tubulações
 🔎 Data portal	🔎 Portal de dados
 🗄 Parts database	🗄 Banco de dados de peças
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Layout de montagem – arraste aparelhos, trilhos e canaletas para movê-los no armário; clique duplo para as propriedades

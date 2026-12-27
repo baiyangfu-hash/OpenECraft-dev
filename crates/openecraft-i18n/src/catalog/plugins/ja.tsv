@@ -320,6 +320,7 @@ Diameter of the rod, mm (default 16)	突針の直径、mm (既定 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	軸の方向：left、right、up または down（既定：その位置の接続線から）
 Direction of view in degrees, clockwise on the plan: 0 looks along x	視線の向き(度)、平面図で時計回り: 0はx方向を向く
 Distance between power and signal or fluid in mm	動力と信号または流体の間の距離 (mm)
+Distance downwards in mm	下への距離 (mm)
 Distance from devices, rails and busbars in mm	デバイス、レール、ブスバーからの距離 (mm)
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	陸屋根または野立てでの列間隔 (mm) (0：冬に影がかからない間隔)
 Distance from the face in mm (rails: standoff height)	面からの距離 (mm、レール: スタンドオフの高さ)
@@ -330,6 +331,7 @@ Distance of devices to cable ducts	デバイスから配線ダクトまでの距
 Distance of devices to the plate edge	デバイスから取付板の端までの距離
 Distance of the border from the paper edge in mm	用紙の端から枠までの距離 (mm)
 Distance of the points of the calculation in mm; 0: by the size of the room	計算する点の間隔(mm)。0: 部屋の大きさによる
+Distance to the right in mm	右への距離 (mm)
 Distribute vertically (default horizontally)	垂直方向に均等配置 (既定は水平方向)
 Distributes symbols, texts and graphics evenly between the first and the last one	シンボル、テキスト、グラフィックを最初と最後の間に均等に配置します
 Diversity factor of the loads (0: IEC 61439-1, table 101)	負荷の分散率 (0: IEC 61439-1、表 101)
@@ -1782,5 +1784,3 @@ z of the foot of the rod in the floor plan of the building, mm	建物の平面�
 {}: part {} is discontinued, successor {}	{}: 部品 {} は生産終了です。後継品 {}
 {}: the program to run is missing	{}: 実行するプログラムがありません
 {}: {} is too large	{}: {} は大きすぎます
-Distance to the right in mm	右への距離 (mm)
-Distance downwards in mm	下への距離 (mm)

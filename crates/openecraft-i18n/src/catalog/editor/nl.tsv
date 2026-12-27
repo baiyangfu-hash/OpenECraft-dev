@@ -1670,6 +1670,7 @@ Mounted on	Gemonteerd op
 Mounting assistant: the panel items in mounting order with their place and part	Montageassistent: de elementen van de kastlay-out in montagevolgorde met hun plaats en artikel
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Montageafstand naast elkaar; artikelen voegen hun eigen afstand toe (Clearance left / right)
 Mounting height: {}	Montagehoogte: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montageplan – sleep apparaten, rails en goten om ze in de kast te verplaatsen; dubbelklik voor de eigenschappen
 Mounting planes	Montagevlakken
 Mounting plate: {} holes, {} cutouts	Montageplaat: {} boringen, {} uitsparingen
 Mounting system	Montagesysteem
@@ -3987,4 +3988,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Buis- / leidinglijst
 🔎 Data portal	🔎 Dataportaal
 🗄 Parts database	🗄 Artikeldatabase
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Montageplan – sleep apparaten, rails en goten om ze in de kast te verplaatsen; dubbelklik voor de eigenschappen

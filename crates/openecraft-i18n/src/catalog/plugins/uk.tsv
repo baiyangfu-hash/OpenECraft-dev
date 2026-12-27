@@ -324,6 +324,7 @@ Diameter of the rod, mm (default 16)	Діаметр стрижня, мм (тип
 Direction of the stem: left, right, up or down (default: from the wires there)	Напрямок ніжки: left, right, up або down (типово: за проводами в цій точці)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Напрямок погляду в градусах, за годинниковою стрілкою на плані: 0 дивиться уздовж x
 Distance between power and signal or fluid in mm	Відстань між силовими та сигнальними або гідропневматичними лініями в мм
+Distance downwards in mm	Відстань униз у мм
 Distance from devices, rails and busbars in mm	Відстань від пристроїв, рейок і збірних шин у мм
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Відстань між рядами на плоскому даху або для наземного поля в мм (0: без затінення взимку)
 Distance from the face in mm (rails: standoff height)	Відстань від грані в мм (рейки: висота дистанційних стійок)
@@ -334,6 +335,7 @@ Distance of devices to cable ducts	Відстань від пристроїв д
 Distance of devices to the plate edge	Відстань від пристроїв до краю панелі
 Distance of the border from the paper edge in mm	Відстань рамки від краю паперу в мм
 Distance of the points of the calculation in mm; 0: by the size of the room	Відстань між точками розрахунку в mm; 0: за розміром приміщення
+Distance to the right in mm	Відстань праворуч у мм
 Distribute vertically (default horizontally)	Розподілити по вертикалі (за замовчуванням по горизонталі)
 Distributes symbols, texts and graphics evenly between the first and the last one	Рівномірно розподіляє символи, тексти й графіку між першим і останнім
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Коефіцієнт одночасності навантажень (0: IEC 61439-1, таблиця 101)
@@ -1803,5 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z основи с
 {}: part {} is discontinued, successor {}	{}: виріб {} знято з виробництва, наступник {}
 {}: the program to run is missing	{}: відсутня програма для запуску
 {}: {} is too large	{}: {} завелике
-Distance to the right in mm	Відстань праворуч у мм
-Distance downwards in mm	Відстань униз у мм

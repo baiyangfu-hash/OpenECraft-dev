@@ -320,6 +320,7 @@ Diameter of the rod, mm (default 16)	接闪杆直径，mm（默认 16）
 Direction of the stem: left, right, up or down (default: from the wires there)	主干方向：left、right、up 或 down（默认：按该处的连接线）
 Direction of view in degrees, clockwise on the plan: 0 looks along x	视线方向，单位为度，在平面图上顺时针：0 沿 x 方向看
 Distance between power and signal or fluid in mm	动力与信号或流体之间的距离 (mm)
+Distance downwards in mm	向下的距离 (mm)
 Distance from devices, rails and busbars in mm	与设备、导轨和母线的距离 (mm)
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	平屋顶或地面安装时的行间距，单位 mm（0：冬季无遮挡）
 Distance from the face in mm (rails: standoff height)	距面的距离 (mm)（导轨：支撑高度）
@@ -330,6 +331,7 @@ Distance of devices to cable ducts	设备与线槽的距离
 Distance of devices to the plate edge	设备与安装板边缘的距离
 Distance of the border from the paper edge in mm	边框到纸张边缘的距离 (mm)
 Distance of the points of the calculation in mm; 0: by the size of the room	计算点的间距，单位 mm；0：按房间大小
+Distance to the right in mm	向右的距离 (mm)
 Distribute vertically (default horizontally)	垂直分布（默认水平）
 Distributes symbols, texts and graphics evenly between the first and the last one	在第一个和最后一个之间均匀分布符号、文本和图形
 Diversity factor of the loads (0: IEC 61439-1, table 101)	负载的同时系数（0：IEC 61439-1，表 101）
@@ -1782,5 +1784,3 @@ z of the foot of the rod in the floor plan of the building, mm	接闪杆底部�
 {}: part {} is discontinued, successor {}	{}：部件 {} 已停产，后续产品 {}
 {}: the program to run is missing	{}：缺少要运行的程序
 {}: {} is too large	{}：{} 过大
-Distance to the right in mm	向右的距离 (mm)
-Distance downwards in mm	向下的距离 (mm)

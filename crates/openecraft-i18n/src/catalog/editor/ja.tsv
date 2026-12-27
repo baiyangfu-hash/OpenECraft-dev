@@ -1626,6 +1626,7 @@ Mounted on	取付先
 Mounting assistant: the panel items in mounting order with their place and part	取付アシスタント: 盤アイテムを取付順に位置と部品とともに表示
 Mounting clearance side by side; parts add theirs (Clearance left / right)	横方向の取付クリアランス。部品は独自の値を加算します (Clearance left / right)
 Mounting height: {}	取付高さ: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	取付図 – 機器、レール、ダクトをドラッグすると盤内で移動します。ダブルクリックでプロパティを表示します
 Mounting planes	取付面
 Mounting plate: {} holes, {} cutouts	取付板: 穴 {} 個、切り欠き {} 個
 Mounting system	架台システム
@@ -3866,4 +3867,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 チューブ / 配管リスト
 🔎 Data portal	🔎 データポータル
 🗄 Parts database	🗄 部品データベース
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	取付図 – 機器、レール、ダクトをドラッグすると盤内で移動します。ダブルクリックでプロパティを表示します

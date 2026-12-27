@@ -1669,6 +1669,7 @@ Mounted on	Змонтовано на
 Mounting assistant: the panel items in mounting order with their place and part	Помічник монтажу: елементи компонування в порядку монтажу з місцем і виробом
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Монтажна відстань поруч; вироби додають власну (Clearance left / right)
 Mounting height: {}	Висота монтажу: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	План монтажу – перетягуйте пристрої, рейки та канали, щоб перемістити їх у шафі; подвійне клацання показує властивості
 Mounting planes	Монтажні площини
 Mounting plate: {} holes, {} cutouts	Монтажна панель: отворів – {}, вирізів – {}
 Mounting system	Монтажна система
@@ -3986,4 +3987,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Перелік труб / шлангів
 🔎 Data portal	🔎 Портал даних
 🗄 Parts database	🗄 База даних виробів
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	План монтажу – перетягуйте пристрої, рейки та канали, щоб перемістити їх у шафі; подвійне клацання показує властивості

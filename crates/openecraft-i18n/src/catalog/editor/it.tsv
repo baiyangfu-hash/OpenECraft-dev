@@ -1670,6 +1670,7 @@ Mounted on	Montato su
 Mounting assistant: the panel items in mounting order with their place and part	Assistente di montaggio: gli elementi del layout nell'ordine di montaggio con posizione e articolo
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Distanza di montaggio affiancata; gli articoli aggiungono la propria (Clearance left / right)
 Mounting height: {}	Altezza di montaggio: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Layout di montaggio – trascinare apparecchi, guide e canaline per spostarli nell'armadio; doppio clic per le proprietà
 Mounting planes	Piani di montaggio
 Mounting plate: {} holes, {} cutouts	Piastra di montaggio: {} fori, {} aperture
 Mounting system	Sistema di montaggio
@@ -3987,4 +3988,3 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Lista tubi / tubazioni
 🔎 Data portal	🔎 Data Portal
 🗄 Parts database	🗄 Database articoli
-Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Layout di montaggio – trascinare apparecchi, guide e canaline per spostarli nell'armadio; doppio clic per le proprietà
