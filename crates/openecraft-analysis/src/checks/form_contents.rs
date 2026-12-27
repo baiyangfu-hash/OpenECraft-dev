@@ -108,11 +108,9 @@ pub(super) fn problems(c: &Contents) -> Vec<Issue> {
 
 /// The columns and placeholders of the report forms and schemes that no column of their report has.
 fn report_forms(prj: &Project, v: &mut Vec<Issue>) {
-    let named: Vec<(ReportId, &str, &ReportForm)> = report_ids(prj).into_iter().filter_map(|id| Some((id, "", prj.library_report_form(id)?))).chain(forms::schemes(prj).into_iter().map(|s| (s.kind, s.name.as_str(), &s.form))).collect();
-    if named.is_empty() {
-        return;
-    }
     let an = crate::builtin_analysis(prj);
+    let own = an.reports().iter().map(|r| ReportId::new(&r.name)).filter_map(|id| Some((id, "", prj.library_report_form(id)?)));
+    let named: Vec<(ReportId, &str, &ReportForm)> = own.chain(forms::schemes(prj).into_iter().map(|s| (s.kind, s.name.as_str(), &s.form))).collect();
     let mut columns: BTreeMap<ReportId, Option<Vec<Text>>> = BTreeMap::new();
     for (id, scheme, form) in named {
         let title = an.reports().iter().find(|r| r.name == id.as_str()).map_or(id.as_str(), |r| match &r.title {
@@ -144,11 +142,6 @@ fn report_forms(prj: &Project, v: &mut Vec<Issue>) {
             });
         }
     }
-}
-
-/// The reports with a form in the project or one of its standards.
-fn report_ids(prj: &Project) -> BTreeSet<ReportId> {
-    prj.forms.reports.keys().copied().chain(prj.standards.libraries.values().flat_map(|l| l.report_form.keys().copied())).collect()
 }
 
 #[cfg(test)]
