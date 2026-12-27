@@ -921,9 +921,11 @@ for the commits of a project folder; the replay of lines not folded comes with P
 The other ways to write a project:
 
 - **A whole save over a project folder** (a command of the command line on a folder no program hosts, Save as over a
-  folder, reorganize) takes the same step as a commit, under the lease of a share in its fence.
+  folder, reorganize) takes the same step as a commit, under the lease of a share in its fence. A step whose journal
+  cannot be read is refused, not dropped: the folder may hold files of two states.
 - **A new project folder** (also one unpacked from an archive) gets its files one by one; they and their folders are
-  flushed before the manifest is written, which makes it a project: a crash leaves a folder that is no project yet.
+  flushed before the manifest is written, which makes it a project: a crash leaves a folder that is no project yet. A Save as
+  beside the window writes the same way; its manifest gets its name at the end.
 - **A split project** (`.oecp`, also each project of the project server) has a save journal of its own, `.oecp-save`,
   with the same order of flushes and the hashes of the files (`storage/folder`). Once the journal is on the disk the save
   counts: when another program holds a file, the next save or open finishes it, and the project server confirms it. When

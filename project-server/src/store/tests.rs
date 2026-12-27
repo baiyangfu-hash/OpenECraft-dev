@@ -418,6 +418,59 @@ fn a_second_save_waits_until_the_first_is_recorded() {
 }
 
 #[test]
+fn a_raised_revision_that_is_not_recorded_at_the_start_holds_the_next_save_up() {
+    for retried in [false, true] {
+        let dir = temp_dir(if retried { "state-start-retry" } else { "state-start" });
+        let named = |name: &str| Project { info: openecraft_core::model::ProjectInfo { name: name.into(), ..Default::default() }, ..Default::default() };
+        let mut store = Store::open(&dir).unwrap();
+        store.create("Plant", named("First"), "anna", 100, None).unwrap();
+        // The state file can be read but not written: a folder in the place of its temporary file.
+        let mut tmp = state_file(&dir, "Plant").into_os_string();
+        tmp.push(".tmp");
+        std::fs::create_dir_all(Path::new(&tmp).join("x")).unwrap();
+        assert!(store.save("Plant", named("Second"), "anna", 200).unwrap_err().to_string().contains("is saved"));
+        let whole = std::fs::read(index(&dir, "Plant")).unwrap();
+        if retried {
+            std::fs::write(index(&dir, "Plant"), "{").unwrap();
+        }
+        let mut store = Store::open(&dir).unwrap();
+        if retried {
+            std::fs::write(index(&dir, "Plant"), whole).unwrap();
+            for i in 1..3 {
+                store.retry_skipped(Instant::now() + RETRY.0 * i * 2);
+            }
+        }
+        let is = |store: &Store| (store.get("Plant").unwrap().revision, store.get("Plant").unwrap().project.info.name.clone());
+        assert_eq!(is(&store), (2, "Second".to_string()));
+        let e = store.save("Plant", named("Third"), "ben", 210).unwrap_err().to_string();
+        assert!(e.starts_with("not saved") && e.contains("administrator"), "{e}");
+        assert_eq!(is(&Store::open(&dir).unwrap()), (2, "Second".to_string()), "no revision has two contents");
+        std::fs::remove_dir_all(&tmp).unwrap();
+        assert_eq!(store.save("Plant", named("Third"), "ben", 220).unwrap(), 3);
+        assert_eq!(is(&Store::open(&dir).unwrap()), (3, "Third".to_string()));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[test]
+fn a_note_told_again_and_again_pushes_no_other_out() {
+    let dir = temp_dir("notes");
+    let mut store = Store::open(&dir).unwrap();
+    store.create("Plant", Project::default(), "anna", 100, None).unwrap();
+    store.notes.insert("Plant".into(), vec!["a save was lost".into()]);
+    for name in [".gitattributes", ".gitignore"] {
+        std::fs::remove_file(dir.join("Plant").join(name)).unwrap();
+        std::fs::create_dir_all(dir.join("Plant").join(format!("{name}.tmp/x"))).unwrap();
+    }
+    for i in 0..30 {
+        let changed = Project { info: openecraft_core::model::ProjectInfo { name: i.to_string(), ..Default::default() }, ..Default::default() };
+        store.save("Plant", changed, "anna", 200 + i).unwrap();
+    }
+    assert_eq!((store.notes()["Plant"].len(), store.notes()["Plant"][0].as_str()), (3, "a save was lost"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn a_save_is_made_although_a_file_beside_the_project_cannot_be_written() {
     let dir = temp_dir("beside");
     let mut store = Store::open(&dir).unwrap();
