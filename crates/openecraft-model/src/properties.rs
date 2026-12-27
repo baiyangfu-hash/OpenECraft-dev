@@ -2357,8 +2357,14 @@ pub fn undefined_values(prj: &Project, obj: &Object) -> Vec<(String, String)> {
 }
 
 /// Enters the automatic function text of the functions `ids` (all of the project without any) that have none of their
-/// own as their function text, where it can be computed and their page can be changed. Returns those changed.
+/// own as their function text, where it can be computed and their page can be changed. Returns those changed. One of
+/// `ids` without a text on a released page is refused.
 pub fn enter_automatic_texts(prj: &mut Project, ids: &[u64]) -> Result<Vec<u64>, String> {
+    let asked = |s: &SymbolInst| ids.contains(&s.id) && prj.function_of(s).function_text.trim().is_empty();
+    let released: Vec<u64> = prj.pages.iter().filter(|pg| pg.locked && pg.symbols.iter().any(asked)).map(|pg| pg.id).collect();
+    if !released.is_empty() {
+        return Err(crate::model::released::Refusal::of(prj, released).refuse());
+    }
     let texts: Vec<(u64, String)> = {
         let _kept = keep_device_symbols(prj);
         let functions = prj.pages.iter().filter(|pg| pg.is_editable()).flat_map(|pg| pg.symbols.iter()).filter(|s| !s.is_placement() && prj.function_of(s).function_text.trim().is_empty() && (ids.is_empty() || ids.contains(&s.id)));

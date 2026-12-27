@@ -459,7 +459,7 @@ impl Joints {
 fn signal_targets(prj: &Project, symbol: u64, pin: usize) -> Vec<Node> {
     use crate::symbols::Func;
     use std::collections::{HashMap, HashSet};
-    let start = prj.pages.iter().enumerate().find_map(|(pi, pg)| Some((pi, pg.symbols.iter().position(|s| s.id == symbol)?)));
+    let start = properties::find_symbol(prj, symbol).and_then(|(pi, _)| Some((pi, prj.pages[pi].symbols.iter().position(|s| s.id == symbol)?)));
     let Some((pi, si)) = start else { return Vec::new() };
     let mut joints: HashMap<usize, Joints> = HashMap::new();
     let mut seen: HashSet<(usize, usize, usize)> = HashSet::from([(pi, si, pin)]);
