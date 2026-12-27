@@ -608,7 +608,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // function definition (`functions::kind_of`, `functions::residual_release`, #1065)
     ("panel", &["climate", "electrofluid", "functions", "geom", "harness", "issue", "model", "netlist", "parts", "production", "raster", "shortest", "sizing", "strips", "symbols", "wallscan"]),
     // climate: the power loss of a device is its property `device.power_loss` (#1473)
-    ("climate", &["issue", "model", "panel", "parts", "properties", "sizing", "strips", "table"]),
+    ("climate", &["issue", "model", "panel", "parts", "properties", "ratings", "sizing", "strips", "table"]),
     ("manufacturing", &["geom", "model", "panel", "parts", "production"]),
     ("routing", &["cabledef", "conndef", "device_boxes", "frame", "geom", "model", "netlist", "ops", "settings", "symbols", "symlib"]),
     ("routing3d", &["engine", "fluid", "geom", "harness", "issue", "model", "netlist", "panel", "parallel", "parts", "plc_hw", "potentials", "production"]),
@@ -630,27 +630,27 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("plc_hw", &["devdesc", "issue", "model", "ops", "parts", "plc", "properties"]),
     ("devdesc", &["model", "parts", "xml"]),
     ("lighting", &["installation", "issue", "loads", "model", "panel", "parallel", "parts", "table"]),
-    ("installation", &["electrical", "frame", "functions", "geom", "issue", "letter_codes", "loads", "model", "netlist", "ops", "panel", "parts", "protection", "rules", "shortcircuit", "sizing", "symbols"]),
+    ("installation", &["electrical", "frame", "functions", "geom", "issue", "letter_codes", "loads", "model", "netlist", "ops", "panel", "parts", "protection", "ratings", "rules", "shortcircuit", "sizing", "symbols"]),
     ("grid", &["issue", "model", "panel", "parts", "rules"]),
-    ("electrical", &["functions", "model", "netlist", "parts", "potentials", "properties", "protection", "sizing"]),
+    ("electrical", &["functions", "model", "netlist", "parts", "potentials", "properties", "protection", "ratings", "sizing"]),
     ("protection", &["electrical", "model", "parts", "sizing"]),
+    // ratings: the rated current and power set for a device before those of its part (#1822)
+    ("ratings", &["functions", "issue", "loads", "model", "parts", "properties", "sizing"]),
     // sizing: the pairs of connection points the function definitions declare the current passes (#644)
-    // what lies beyond each wire of a net
-    ("beyond", &["geom", "model", "netlist", "strips", "symbols"]),
     // the sizes and sizing tables of the standards; the factor and the cross-sections of IEC are read for their basis
     ("conductors", &["electrical", "model", "parts", "production", "sizing"]),
-    ("sizing", &["beyond", "conductors", "electrical", "functions", "issue", "loads", "model", "netlist", "parts", "potentials", "production", "properties", "rules", "symbols", "units", "wirenum"]),
+    ("sizing", &["beyond", "conductors", "electrical", "functions", "issue", "loads", "model", "netlist", "parts", "potentials", "production", "properties", "ratings", "rules", "symbols", "units", "wirenum"]),
     ("inspection", &["electrical", "functions", "model", "netlist", "parts", "production", "properties", "protection", "rules", "shortcircuit", "sizing", "table", "xlsx"]),
     ("assembly", &["electrical", "issue", "loads", "model", "netlist", "panel", "protection", "shortcircuit", "sizing", "table"]),
     // beyond: the cables in series behind a protective device
     ("beyond", &["geom", "model", "netlist", "strips", "symbols"]),
-    ("shortcircuit", &["beyond", "electrical", "issue", "loads", "model", "netlist", "panel", "parts", "production", "protection", "rules", "sizing"]),
-    ("loads", &["electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "rules", "sizing", "symbols"]),
+    ("shortcircuit", &["beyond", "electrical", "issue", "loads", "model", "netlist", "panel", "parts", "production", "protection", "ratings", "rules", "sizing"]),
+    ("loads", &["electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "ratings", "rules", "sizing", "symbols"]),
     ("emc", &["electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "routing3d", "rules"]),
     ("safety", &["issue", "model", "sizing"]),
     ("rules", &["climate", "conductors", "electrical", "functions", "issue", "model", "netlist", "parts", "potentials", "production", "routing3d", "sizing", "symbols"]),
     ("singleline", &["fluid", "geom", "index", "issue", "model", "netlist", "ops", "structure", "symbols"]),
-    ("simulation", &["analysis", "electrical", "functions", "geom", "issue", "loads", "model", "netlist", "params", "parts", "plc", "production", "properties", "protection", "render", "sizing", "svg", "symbols", "table", "electrofluid", "fluid", "wirenum"]),
+    ("simulation", &["analysis", "electrical", "electrofluid", "fluid", "functions", "geom", "issue", "loads", "model", "netlist", "params", "parts", "plc", "production", "properties", "protection", "ratings", "render", "sizing", "svg", "symbols", "table", "wirenum"]),
     ("snap_lines", &["geom", "model", "symbols"]),
     ("spatial", &["geom", "graphics", "model", "render"]),
     // cable_numbering: the devices the connections of a cable join (F09.8)

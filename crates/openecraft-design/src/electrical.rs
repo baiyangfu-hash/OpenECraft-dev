@@ -230,11 +230,13 @@ pub fn feeds(prj: &Project, nl: &Netlist) -> Vec<Feed> {
 
 /// The protective devices fed from the mains with their circuits, in schematic order.
 pub fn circuits(prj: &Project, nl: &Netlist) -> Vec<Circuit> {
+    let _symbols = crate::ratings::keep_symbols(prj);
     circuits_of(prj, nl, gather(prj, nl))
 }
 
 /// [`feeds`] and [`circuits`] together: the devices without protection data are in the first only.
 pub fn network(prj: &Project, nl: &Netlist) -> (Vec<Feed>, Vec<Circuit>) {
+    let _symbols = crate::ratings::keep_symbols(prj);
     let mut feeds = gather(prj, nl);
     let circuits = circuits_of(prj, nl, feeds.clone());
     if circuits.len() < feeds.len() {
