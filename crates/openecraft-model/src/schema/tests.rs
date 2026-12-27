@@ -240,15 +240,15 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
 #[test]
 fn a_short_name_that_means_another_property_stays_in_the_placeholders() {
     let mut prj = project();
-    define(&mut prj, user("user.site", ObjectClass::Page)).unwrap();
-    let id = Schema::of(&prj).by_name("user.site").unwrap().id;
+    define(&mut prj, user("user.hall", ObjectClass::Page)).unwrap();
+    let id = Schema::of(&prj).by_name("user.hall").unwrap().id;
     // A free project property of that name wins where the placeholder is filled.
-    prj.info.properties.insert("site".into(), "Plant 1".into());
-    let item = serde_json::json!({ "type": "Text", "pos": { "x": 1, "y": 2 }, "text": "{prop:site} {prop: user.site}", "size": 2, "anchor": "Left" });
+    prj.info.properties.insert("hall".into(), "Plant 1".into());
+    let item = serde_json::json!({ "type": "Text", "pos": { "x": 1, "y": 2 }, "text": "{prop:hall} {prop: user.hall}", "size": 2, "anchor": "Left" });
     prj.forms.title_blocks = vec![serde_json::from_value(serde_json::json!({ "name": "B", "items": [item] })).unwrap()];
     rename(&mut prj, id, "user.plant").unwrap();
     let crate::model::forms::FormItem::Text { text, .. } = &prj.forms.title_blocks[0].items[0] else { panic!("a text") };
-    assert_eq!(text, "{prop:site} {prop: user.site}", "a key after a blank is no key where it is filled either");
+    assert_eq!(text, "{prop:hall} {prop: user.hall}", "a key after a blank is no key where it is filled either");
 }
 
 #[test]
