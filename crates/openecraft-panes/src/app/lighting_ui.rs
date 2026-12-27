@@ -2134,6 +2134,33 @@ fn task_state(shown: Option<&Shown>, t: &lighting::result::TaskResult) -> (&'sta
     (tr(verdict.text()), colour)
 }
 
+/// The daylight of the rooms a daylight factor is asked of: the room clicked.
+fn daylight_rows(prj: &Project, st: &LightingPanes, ui: &mut egui::Ui) -> Option<usize> {
+    let mut chosen = None;
+    for ri in daylight::rooms(prj) {
+        let e = &prj.layout.enclosures[ri];
+        let Some(shown) = st.daylight.get(e.id) else { continue };
+        let menu = row_menu::begin(ui, ("daylight", ri));
+        let r = report::daylight_row(&prj.layout.daylight, e, &shown.result, daylight::panes(prj, ri).iter().filter(|p| p.open).count());
+        if ui.selectable_label(false, &r.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
+            chosen = Some(ri);
+        }
+        ui.label(&r.kind);
+        ui.label(&r.required);
+        ui.label(tr_fmt!("{} %", r.average));
+        ui.label(tr_fmt!("{} %", r.smallest));
+        ui.label(tr_fmt!("Median {} %", r.median));
+        (0..3).for_each(|_| {
+            ui.label("");
+        });
+        let (text, colour) = if shown.current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
+        ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
+        ui.end_row();
+        menu.end(ui);
+    }
+    chosen
+}
+
 /// The rooms and below each its task areas and its observers with the values asked for
 /// and reached. A click on a room, a task area or an observer shows it in the lighting
 /// view: `true` when one was chosen.
@@ -2265,28 +2292,7 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
                         menu.end(ui);
                     }
                 }
-                // The daylight of the rooms a daylight factor is asked of.
-                for ri in daylight::rooms(prj) {
-                    let menu = row_menu::begin(ui, ("daylight", ri));
-                    let e = &prj.layout.enclosures[ri];
-                    let Some(shown) = st.daylight.get(e.id) else { continue };
-                    let r = report::daylight_row(&prj.layout.daylight, e, &shown.result, daylight::panes(prj, ri).iter().filter(|p| p.open).count());
-                    if ui.selectable_label(false, &r.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
-                        chosen = Some(ri);
-                    }
-                    ui.label(&r.kind);
-                    ui.label(&r.required);
-                    ui.label(tr_fmt!("{} %", r.average));
-                    ui.label(tr_fmt!("{} %", r.smallest));
-                    ui.label(tr_fmt!("Median {} %", r.median));
-                    (0..3).for_each(|_| {
-                        ui.label("");
-                    });
-                    let (text, colour) = if shown.current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
-                    ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
-                    ui.end_row();
-                    menu.end(ui);
-                }
+                chosen = daylight_rows(prj, st, ui).or(chosen);
             });
         });
     });

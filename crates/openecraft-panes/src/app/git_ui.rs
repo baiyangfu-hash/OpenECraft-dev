@@ -145,9 +145,12 @@ enum Line {
     File(String, FileChange),
 }
 
+/// What a [`Line`] is about: its text, and of an object the IDs and the name.
+type LineId<'a> = (&'a str, Option<(Option<u64>, Option<u64>, Option<u64>, &'a str)>);
+
 impl Line {
     /// What the line is about, for the menu of its row.
-    fn id(&self) -> (&str, Option<(Option<u64>, Option<u64>, Option<u64>, &str)>) {
+    fn id(&self) -> LineId<'_> {
         match self {
             Line::Heading(text) => (text, None),
             Line::Object(records) => (records[0].object, Some((records[0].id, records[0].old_id, records[0].page, &records[0].name))),

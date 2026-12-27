@@ -772,7 +772,10 @@ fn app_with_rows(pane: Pane) -> (egui::Context, App) {
         Pane::Tool(T::BulkReplace) => app.bulk_replace.source = symbols.iter().find(|s| !s.tag.is_empty()).map(|s| s.sym.to_string()),
         Pane::Tool(T::Parts) => app.parts_ui.filter.text = "contactor".into(),
         Pane::Tool(T::PluginCommands) => app.plugin_cmds.query = "statistics".into(),
-        Pane::Tool(T::Lighting) => app.lighting.view.picked = prj.layout.enclosures.iter().find(|e| !e.task_areas.is_empty()).map(|e| e.id).map(openecraft_canvas::lighting_ui::Picked::Room),
+        Pane::Tool(T::Lighting) => {
+            let room = prj.layout.enclosures.iter().position(|e| !e.task_areas.is_empty()).unwrap();
+            app.lighting.view.show_room(prj, room);
+        }
         _ => {}
     }
     (ctx, app)

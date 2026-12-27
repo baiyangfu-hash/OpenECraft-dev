@@ -603,3 +603,6 @@ pub fn drag_source<P: std::any::Any + Send + Sync>(ui: &mut egui::Ui, id: egui::
     let r = ui.dnd_drag_source(id, payload, add);
     r.inner.union(r.response.interact(egui::Sense::click()))
 }
+
+#[cfg(test)]
+mod tests;

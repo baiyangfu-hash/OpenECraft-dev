@@ -766,7 +766,10 @@ fn simulation_scenarios(session: &mut Session, plugins: &Plugins, st: &mut Simul
                 chosen = Some(Chosen::Delete(s.name.clone()));
             }
         });
-        let Some((_, played)) = st.sim.played.as_ref().filter(|(name, _)| *name == s.name) else { continue };
+        let Some((_, played)) = st.sim.played.as_ref().filter(|(name, _)| *name == s.name) else {
+            menu.end(ui);
+            continue;
+        };
         ui.indent(("played", i), |ui| {
             for (n, (step, p)) in s.steps.iter().zip(played).enumerate() {
                 ui.horizontal_wrapped(|ui| {
