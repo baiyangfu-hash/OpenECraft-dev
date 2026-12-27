@@ -80,7 +80,8 @@ Als Container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   das Projekt aus einer Sicherung wieder her: Kopieren Sie es zuerst in einen anderen Ordner desselben
   Laufwerks und verschieben Sie dann den vollständigen Ordner und seine `<name>.state.json` an ihren Platz. Der Server
   versucht ein übersprungenes Projekt nach 10 Sekunden erneut, dann in wachsenden Abständen bis zu 10 Minuten, sobald
-  seine Dateien unverändert bleiben, und bei jedem Start. Kann
+  seine Dateien unverändert bleiben, und bei jedem Start.
+  Wurde ein Projekt schon angeboten, bevor eine langsame Wiederherstellung fertig war, starten Sie den Server danach neu. Kann
   `folders.json` nicht gelesen werden, liegen alle Projekte auf der obersten Ebene, und der Server
   lehnt Änderungen der Ordner ab, bis die Datei wiederhergestellt oder entfernt und der Server
   neu gestartet ist; die Zugriffsrechte bleiben, wie sie sind.

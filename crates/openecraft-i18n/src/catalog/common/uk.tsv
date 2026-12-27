@@ -474,6 +474,7 @@ Name of the template	Назва шаблону
 Name of the title block	Назва основного напису
 Net	Мережа
 Never	Ніколи
+New accessory list	Новий список приладдя
 New group	Нова група
 New identifier	Нове позначення
 New installation	Нова установка
@@ -921,6 +922,7 @@ Texts	Тексти
 The PLC plugin is switched off	Плагін ПЛК вимкнено
 The change could not be made an undo step and was not made	Зміну не вдалося зробити кроком скасування, і її не виконано
 The changes are listed as files only: {}	Зміни показано лише як файли: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Команди в їхньому порядку: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Двері показано зачиненими (інакше їх пропущено і видно внутрішність)
 The export profile {} is no scheme of a table	Профіль експорту {} не є схемою таблиці
 The first {} of {} rows	Перші {} з {} рядків
