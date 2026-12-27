@@ -65,6 +65,10 @@ impl App {
         if self.active_doc == Pane::LayoutView && matches!(cmd, Cmd::Cut | Cmd::Copy | Cmd::Paste) {
             return if cmd == Cmd::Paste { self.panel_ui.can_paste() } else { !self.panel_ui.selection.is_empty() };
         }
+        // On a mounting layout page they act on the items of the panel layout picked there.
+        if matches!(cmd, Cmd::Delete | Cmd::Rotate | Cmd::DeleteCompletely | Cmd::ShowInLayout | Cmd::ShowIn3d | Cmd::ShowInSchematic) && self.mounted_picked() {
+            return cmd != Cmd::ShowInSchematic || !self.panel_ui.pick().is_empty();
+        }
         if self.active_doc == Pane::LayoutView && cmd == Cmd::PasteKeepTags {
             return false;
         }
@@ -92,13 +96,13 @@ impl App {
             Cmd::Distribute => self.editor.selection.len() >= 3,
             // The views of the page editor, while it is the document worked in.
             Cmd::ViewBack | Cmd::ViewForward => matches!(self.active_doc, Pane::Page | Pane::PageView(_) | Pane::Project(_)) && self.can_step_view(cmd == Cmd::ViewForward),
-            Cmd::PreviousPage => page > 0,
-            Cmd::NextPage => page + 1 < pages,
+            Cmd::PreviousPage => self.page_filter.next(&self.session.prj, page, false).is_some(),
+            Cmd::NextPage => self.page_filter.next(&self.session.prj, page, true).is_some(),
             Cmd::MovePageUp => page > 0 && openecraft_core::sections::of_page(&self.session.prj, page - 1) == openecraft_core::sections::of_page(&self.session.prj, page),
             Cmd::MovePageDown => page + 1 < pages && openecraft_core::sections::of_page(&self.session.prj, page + 1) == openecraft_core::sections::of_page(&self.session.prj, page),
             Cmd::DeletePage => self.session.may_delete_page(page, self.page_kept(page)),
             Cmd::DuplicatePage | Cmd::CopyPages => !self.chosen_pages().is_empty(),
-            Cmd::PastePages => self.page_clip.is_some(),
+            Cmd::PastePages | Cmd::PastePagesAdapted => self.page_clip.is_some(),
             Cmd::CheckInVault => self.vault.origin.is_some() && self.vault.signed_in && !self.vault.busy() && self.session_of(crate::projects::MAIN).is_some_and(|s| s.branch_name().is_none()),
             Cmd::PdfInLanguage => !self.session.prj.languages.targets.is_empty(),
             Cmd::SelectSameType => !self.editor.selection.is_empty(),
@@ -109,6 +113,7 @@ impl App {
             Cmd::EditSymbol => self.selected_symbol().is_some(),
             Cmd::ReplaceSymbol => !self.view_only() && self.plugins.command("update_symbol").is_some() && !self.replace_targets().is_empty(),
             Cmd::PlaceInAnotherRepresentation => !self.view_only() && !self.simulation.sim.running() && self.plugins.command("place_function").is_some() && self.another_representation().is_some(),
+            Cmd::UnplaceFunction => !self.view_only() && self.page_unlocked() && self.plugins.command("unplace_function").is_some() && self.one_function().is_some(),
             Cmd::CopySymbolToProject => !self.view_only() && self.plugins.command("copy_symbol_to_project").is_some() && self.selected_builtin_symbol().is_some(),
             Cmd::ExchangeConnectionEnds => !self.view_only() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
             Cmd::RenameCable => self.selected_cable().is_some_and(|id| !self.cable_outside(id)) && self.page_unlocked() && !self.view_only() && self.can_rename_cable(),
@@ -402,6 +407,18 @@ impl App {
         }
     }
 
+    /// Places an unplaced function with its data as the canvas asks, through the command `place_unplaced_function`.
+    pub(super) fn place_stored(&mut self, ctx: &egui::Context, req: crate::editor::PlaceFunction) {
+        let Some(page) = self.session.prj.pages.get(req.page).map(openecraft_core::structure::page_full_name) else { return };
+        let args = json!({ "id": req.function, "page": page, "x": req.at.x, "y": req.at.y, "rotation": u32::from(req.rot) * 90, "mirror": req.mirror, "exact": true });
+        if let Some(id) = self.named_step(ctx, "place_unplaced_function", args).and_then(|v| v["id"].as_u64()) {
+            // The next one of a sequence is at the pointer already.
+            if self.editor.tool == Tool::Select {
+                self.editor.selection = [id].into();
+            }
+        }
+    }
+
     /// The other user of a shared project who holds a page `req` would change beside the one clicked: a function drawn
     /// only in single-line passes to its multi-line symbol, which changes its other symbols too.
     fn function_held_by(&self, req: &crate::editor::PlaceFunction) -> Option<String> {
@@ -429,6 +446,14 @@ impl App {
         let own = prj.symbol(&s.sym)?;
         let other = openecraft_core::singleline::single_of(&s.sym).or_else(|| openecraft_core::singleline::multi_of(&s.sym));
         Some((s.id, other.and_then(|k| prj.symbol(k)).map_or(own.key, |d| d.key)))
+    }
+
+    /// The one selected symbol, if it is the function of a device.
+    fn one_function(&self) -> Option<u64> {
+        let mut ids = self.editor.selection.iter();
+        let (Some(id), None) = (ids.next(), ids.next()) else { return None };
+        let page = self.session.prj.pages.get(self.session.page)?;
+        page.symbols.iter().find(|s| s.id == *id && !s.tag.is_empty() && !s.is_placement()).map(|s| s.id)
     }
 
     /// The user symbol of the project the selection is placed with, if any: its
@@ -688,6 +713,7 @@ impl App {
             Cmd::DuplicatePage => self.duplicate_pages(ctx),
             Cmd::CopyPages => self.copy_pages(ctx),
             Cmd::PastePages => self.paste_pages(ctx),
+            Cmd::PastePagesAdapted => self.open_adapt_pages(ctx),
             Cmd::SortPages => {
                 let id = self.session.prj.pages[page].id;
                 // A step on the pages by their place, as the command `sort_pages` does it: also for pages whose names or
@@ -726,6 +752,7 @@ impl App {
                     self.notify_error(ctx, e);
                 }
             }
+            Cmd::Delete | Cmd::Rotate if self.mounted_picked() => self.change_mounted(ctx, cmd == Cmd::Delete),
             Cmd::Delete => {
                 let items = self.editor.items(&self.session.prj, page);
                 self.delete_items(page, &items, "delete");
@@ -933,9 +960,16 @@ impl App {
                     self.editor.place_function = Some(id);
                 }
             }
+            Cmd::UnplaceFunction => {
+                if let Some(id) = self.one_function() {
+                    if self.named_step(ctx, "unplace_function", json!({ "id": id })).is_some() {
+                        self.editor.selection.clear();
+                    }
+                }
+            }
             Cmd::CopySymbolToProject => self.copy_symbol_to_project(ctx),
             Cmd::ShowInLayout | Cmd::ShowIn3d => {
-                if self.page_pick().is_empty() {
+                if !self.mounted_picked() && self.page_pick().is_empty() {
                     if let Some(tag) = self.selected_tag() {
                         self.focus_device(&tag, cmd == Cmd::ShowIn3d);
                     }
@@ -954,8 +988,15 @@ impl App {
             Cmd::ZoomIn => self.editor.zoom_center(1.25),
             Cmd::ZoomOut => self.editor.zoom_center(0.8),
             Cmd::ViewBack | Cmd::ViewForward => self.step_view(cmd == Cmd::ViewForward),
-            Cmd::PreviousPage => self.turn_page(page - 1, 0),
-            Cmd::NextPage => self.turn_page(page + 1, 0),
+            Cmd::PreviousPage | Cmd::NextPage => {
+                if let Some(to) = self.page_filter.next(&self.session.prj, page, cmd == Cmd::NextPage) {
+                    self.turn_page(to, 0);
+                }
+            }
+            Cmd::NextMessage | Cmd::PreviousMessage => {
+                self.check_ui.step = Some(cmd == Cmd::NextMessage);
+                self.show_pane(Pane::Navigator(LeftTab::Check));
+            }
             Cmd::NextPane | Cmd::PreviousPane => self.cycle_pane(cmd == Cmd::NextPane),
             Cmd::NextOpenPane | Cmd::PreviousOpenPane => self.cycle_open_panes(cmd == Cmd::NextOpenPane),
             Cmd::NextTab | Cmd::PreviousTab => self.switch_tab(cmd == Cmd::NextTab),
@@ -1419,6 +1460,19 @@ impl App {
                         ui.close();
                     }
                 }
+            }
+            Cmd::ReportTable => {
+                ui.label(RichText::new(tr("Places the table of a report on the page; it follows the project")).weak());
+                egui::ScrollArea::vertical().max_height(400.0).show(ui, |ui| {
+                    for (report, title) in super::windows::report_list(&self.session, "") {
+                        if ui.button(title).clicked() {
+                            self.set_tool(Tool::Text);
+                            let table = openecraft_core::report_blocks::PlacedReport { report, ..Default::default() };
+                            self.editor.text_proto = Some(TextItem { size: 2.2, table: Some(Box::new(table)), ..Default::default() });
+                            ui.close();
+                        }
+                    }
+                });
             }
             Cmd::Markup => {
                 let tool = self.editor.tool.clone();

@@ -40,8 +40,10 @@ use std::sync::{Arc, Mutex};
 
 mod views;
 mod dynamic_input;
+mod mounting;
 mod text_frame;
 mod text_mode;
+pub use mounting::LayoutItems;
 pub use text_frame::TextFrame;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -682,12 +684,14 @@ pub(crate) fn fill_mesh(pts: &[P], v: &[Pos2], color: Color32) -> egui::Mesh {
 
 /// A function dragged from a navigator onto the page: symbol, device tag, label and
 /// connection point designations.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct PlacePayload {
     pub symbol: &'static str,
     pub tag: String,
     pub label: String,
     pub pins: Vec<String>,
+    /// The function the project keeps unplaced; 0: a new one.
+    pub stored: u64,
 }
 
 /// The marker of an object snap at `at`, in the shape CAD programs use for its kind.
@@ -795,6 +799,8 @@ pub struct Editor {
     /// An unplaced function to place once: label (PLC address) and connection point
     /// designations of the next symbol; the tool returns to Select afterwards.
     pub place_once: Option<(String, Vec<String>)>,
+    /// The unplaced function the next click places with its data (roadmap F04.12): the application runs the command.
+    place_stored: Option<u64>,
     /// What the next clicks place after it, one after the other ([`Editor::place_in_sequence`]).
     place_queue: Vec<PlacePayload>,
     /// Connect facing connection points after placing or moving symbols.
@@ -852,6 +858,8 @@ pub struct Editor {
     /// What is marked on the plan page this frame: its points on the page, the
     /// radius of a symbol on the page, and whether it is selected.
     plan_marks: Vec<(Vec<P>, f32, bool)>,
+    /// What is picked and dragged on a mounting layout page.
+    mounting: mounting::MountingEdit,
     canvas_size: Vec2,
     /// Where the page was drawn last ([`Editor::to_screen`]).
     screen: Rect,
@@ -1055,6 +1063,7 @@ impl Default for Editor {
             plan_drag: None,
             plan_selected: None,
             plan_marks: Vec::new(),
+            mounting: Default::default(),
             canvas_size: vec2(800.0, 600.0),
             screen: Rect::NOTHING,
             frame: PlotFrame::default(),
@@ -1078,6 +1087,7 @@ impl Default for Editor {
             text_proto: None,
             place_once: None,
             place_queue: Vec::new(),
+            place_stored: None,
             place_function: None,
             keys_active: true,
             clip: None,
@@ -1144,6 +1154,10 @@ pub struct CanvasOutput {
     /// A function to draw once more (Place in another representation): the application runs
     /// the command `place_function`.
     pub place_function: Option<PlaceFunction>,
+    /// An unplaced function to place with its data: the application runs the command `place_unplaced_function`.
+    pub place_stored: Option<PlaceFunction>,
+    /// What was picked on a mounting layout page, when it changed or was double-clicked.
+    pub layout_items: Option<LayoutItems>,
     /// The canvas with the select tool, for the context menu.
     pub response: Option<egui::Response>,
 }
@@ -1212,7 +1226,7 @@ pub fn layer_usable(prj: &Project, layer: &str) -> bool {
 /// references are drawn whatever their layer is.
 fn symbol_text_usable(prj: &Project, s: &SymbolInst, key: FieldKey) -> bool {
     let layer = match key {
-        FieldKey::Prop(i) => s.props.get(i).filter(|pp| !openecraft_core::properties::lists_references(&pp.key)).map(|pp| &pp.text.layer),
+        FieldKey::Prop(i) => s.props.get(i).filter(|pp| pp.key != openecraft_core::properties::CROSS_REFERENCES).map(|pp| &pp.text.layer),
         FieldKey::Tag => s.tag_text.as_ref().map(|t| &t.text.layer),
         FieldKey::Pin(_) | FieldKey::OnlyPin => s.pin_text.as_ref().map(|t| &t.text.layer),
         FieldKey::ContactImage => s.contact_text.as_ref().map(|t| &t.text.layer),
@@ -1253,6 +1267,7 @@ impl Editor {
         self.text_proto = None;
         self.place_once = None;
         self.place_queue.clear();
+        self.place_stored = None;
         self.place_function = None;
         self.place_part = None;
         self.pts.clear();
@@ -1406,7 +1421,7 @@ impl Editor {
 
     /// True while a multi-click operation (wire, rectangle) is in progress.
     pub fn busy(&self) -> bool {
-        self.wire_start.is_some() || !self.pts.is_empty() || !matches!(self.drag, Drag::None) || self.text_frame.is_some()
+        self.wire_start.is_some() || !self.pts.is_empty() || !matches!(self.drag, Drag::None) || self.text_frame.is_some() || self.mounting.dragging()
     }
 
     /// What Esc cancels first, on the page and in the coordinate window: picking the base
@@ -1631,6 +1646,7 @@ impl Editor {
         to.text_proto = self.text_proto.take();
         to.place_once = self.place_once.take();
         to.place_queue = std::mem::take(&mut self.place_queue);
+        to.place_stored = self.place_stored.take();
         to.place_tag = self.place_tag.take();
         to.place_function = self.place_function.take();
         to.place_part = self.place_part.take();
@@ -2028,6 +2044,7 @@ impl Editor {
         let world = key_at.or(mouse_at);
         if pointer_tools {
             self.plan_page(ui, &resp, rect, prj, an, page_i, mouse_at, &mut out);
+            self.mounting_page(ui, &resp, rect, prj, an, page_i, mouse_at, kb, &mut out);
         }
         // Hit the actual galley drawn at this zoom/DPI, rather than an estimated
         // model text box. This also gives unselected texts their own drag target.
@@ -2255,6 +2272,7 @@ impl Editor {
         self.page_links = links;
         self.page_links_of = Some(prj.pages[page_i].id);
         self.paint_plan_marks(&painter, rect, &pal);
+        self.paint_mounting_marks(&painter, rect, &pal);
 
         // Previews
         if let (Tool::Markup(kind, _), Some(&a), Some(b)) = (&self.tool, self.pts.first(), world) {
@@ -2459,6 +2477,8 @@ impl Editor {
                 self.read_only_reason.as_str()
             } else if matches!(prj.pages[page_i].kind, PageKind::InstallationPlan(_)) && !self.read_only {
                 tr("Installation plan – drag devices, doors and walls to move them in the layout; what the page shows is set in the page properties")
+            } else if matches!(prj.pages[page_i].kind, PageKind::Mounting(_)) && !self.read_only {
+                tr("Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties")
             } else {
                 tr("Generated page – edit via page properties")
             };
@@ -2540,8 +2560,8 @@ impl Editor {
                     let r = Rect::from_two_pos(g.w2s(b.min), g.w2s(b.max)).expand(3.0);
                     g.painter.rect_filled(r, 2.0, g.pal.ghost.gamma_multiply(0.18));
                     render::draw_symbol(g, &def, &inst, Ink::Ghost);
-                    // The command `place_function` draws no wires.
-                    if self.place_function.is_none() {
+                    // The commands `place_function` and `place_unplaced_function` draw no wires.
+                    if self.place_function.is_none() && self.place_stored.is_none() {
                         self.autoconnect_hints(g, prj, page, inst);
                     }
                 }
@@ -2956,7 +2976,7 @@ impl Editor {
         let size = p(self.frame.width(), self.frame.height());
         let inc = self.coords.increment(self.grid);
         let shown = self.key_cursor.on(page).is_some();
-        let route = kc::arrows(shown, !self.selection.is_empty());
+        let route = kc::arrows(shown, !self.selection.is_empty() || !self.mounted_selection(prj, page_i).is_empty());
         let sc = &self.shortcuts;
         let (steps, jumps, enter) = if keys {
             ui.input_mut(|i| {
@@ -3127,7 +3147,7 @@ impl Editor {
     /// names the part to assign to it.
     pub fn place_part_at(&mut self, prj: &mut Project, page_i: usize, symbol: &'static str, pins: Vec<String>, number: &str, at: P) -> CanvasOutput {
         let mut out = CanvasOutput::default();
-        let payload = PlacePayload { symbol, tag: String::new(), label: String::new(), pins };
+        let payload = PlacePayload { symbol, tag: String::new(), label: String::new(), pins, stored: 0 };
         self.drop_at(prj, page_i, &payload, Some(number), at, &mut out);
         out
     }
@@ -3141,6 +3161,7 @@ impl Editor {
         let queue = std::mem::take(&mut self.place_queue);
         // A drop places what is dropped, never the function armed by Place in another representation.
         let armed = self.place_function.take();
+        let stored = std::mem::replace(&mut self.place_stored, (pl.stored != 0).then_some(pl.stored));
         // A symbol without a device (Insert center) gets its tag as when placed by click.
         self.place_tag = (!pl.tag.is_empty()).then(|| pl.tag.clone());
         self.place_once = Some((pl.label.clone(), pl.pins.clone()));
@@ -3150,6 +3171,7 @@ impl Editor {
         self.place_at(prj, page_i, pl.symbol, at, out);
         (self.place_tag, self.place_once, self.place_part, self.place_rot, self.place_mirror) = kept;
         self.place_function = armed;
+        self.place_stored = stored;
         self.place_queue = queue;
         self.tool = tool;
         self.selection.clear();
@@ -3167,6 +3189,7 @@ impl Editor {
         self.set_tool(Tool::Place(first.symbol));
         self.place_tag = (!first.tag.is_empty()).then_some(first.tag);
         self.place_once = Some((first.label, first.pins));
+        self.place_stored = (first.stored != 0).then_some(first.stored);
         self.place_queue = items;
     }
 
@@ -3179,6 +3202,14 @@ impl Editor {
         let Some(def) = prj.symbol(key) else { return };
         if let Some(function) = self.place_function {
             return self.place_placement(prj, page_i, function, def.key, sn, out);
+        }
+        if let Some(function) = self.place_stored {
+            let rot = self.place_rotation(prj, &prj.pages[page_i], &def, sn);
+            out.place_stored = Some(PlaceFunction { function, page: page_i, symbol: key.to_string(), at: sn, rot, mirror: self.place_mirror });
+            let queue = std::mem::take(&mut self.place_queue);
+            self.place_tag = None;
+            self.set_tool(Tool::Select);
+            return self.place_in_sequence(queue);
         }
         let mut ctx = self.place_ctx.clone();
         ctx.plc_article.clone_from(&self.place_part);
@@ -3700,7 +3731,7 @@ impl Editor {
                 let points = snap_lines::points_of(prj, page, &items);
                 let lines = snap_lines::SnapLines::without(prj, page, self.grid, &points);
                 self.drag = Drag::Move { start: ow, applied: p(0.0, 0.0), moving, items, points, lines };
-            } else if self.plan_drag.is_none() {
+            } else if self.plan_drag.is_none() && !self.mounting.dragging() {
                 self.drag = Drag::Box { start: origin };
             }
         }

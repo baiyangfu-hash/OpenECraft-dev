@@ -590,6 +590,18 @@ fn a_cable_leads_to_its_first_core() {
     assert_eq!(openecraft_core::render::cable_wires(&prj, &an.connections)[&tag][0], first);
 }
 
+#[test]
+fn a_page_filter_limits_the_pages_but_not_the_one_open() {
+    let prj = sample::demo_project();
+    let def = view("pages");
+    let all = rows(&prj, &Index::build(&prj), &def).unwrap();
+    let kept = BTreeSet::from([prj.pages[1].id]);
+    let shown = |current: Option<Object>| tree(&prj, &def, &all, &ViewParams { pages: Some(&kept), current, ..Default::default() }).unwrap().count;
+    assert_eq!(shown(None), 1);
+    assert_eq!(shown(Some(Object::Page(prj.pages[0].id))), 2);
+    assert_eq!(shown(Some(Object::Page(prj.pages[1].id))), 1);
+}
+
 /// F06.7: every connection stands under its source and target, its potential, class, cable and page.
 #[test]
 fn connections_are_grouped_by_what_they_are() {

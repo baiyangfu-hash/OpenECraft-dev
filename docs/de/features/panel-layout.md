@@ -68,6 +68,24 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   platziert (Schütz + Hilfsschalterblock addieren sich in der Tiefe, Klemmenleisten
   sind so lang wie ihre Klemmen und Reserven) und rasten auf Schienen ein; drehen,
   löschen.
+- **Anfasspunkt und Montagepunkt.** Ein einzeln gezogenes oder platziertes Element wird an
+  einem seiner Punkte gehalten, dem *Anfasspunkt* (rot): den Kanten und der Mitte der
+  Schienenrastung eines Betriebsmittels, den Ecken, Kantenmitten und der Mitte seiner
+  Rückseite oder den Bohrungen seines Artikels. `A` nimmt den nächsten (*Einstellungen ›
+  Tasten und Gesten*). Die Montagepunkte in Reichweite (blau) werden markiert: die Enden und
+  die Mitte einer Schiene, die Punkte einer Fläche, einer Montageplatte oder der Vorderseite
+  eines Elements, Bohrungen. Auf einem abgelegt, wird das Element dort montiert; was darauf
+  montiert ist, wandert mit. Das geht in der Frontansicht und in der 3D-Ansicht, in der das
+  ausgewählte Element auf seiner Fläche gezogen wird und ein zu platzierendes Betriebsmittel
+  auf die angeklickte Fläche kommt. Die Eigenschaften zeigen und ändern *Anfasspunkt* und
+  *Montagepunkt*; die Wahl eines Punktes verschiebt das Element dorthin.
+- Mehrere Geräte auf einmal: Strg+Klick oder Umschalt+Klick wählt sie in der Liste, *…
+  Geräte in einer Reihe platzieren* nimmt alle, die sie zeigt (der Filter grenzt sie ein).
+  Ein Klick setzt das erste ab und jedes weitere neben das vorige: in der Richtung und mit
+  dem *Abstand*, die über der Ansicht eingestellt sind (`R` dreht die Richtung), auf der
+  Schiene, auf der das erste liegt, oder auf der Fläche, an schon platzierten Geräten
+  vorbei. Was auf Schiene oder Fläche keinen Platz findet, bleibt für den nächsten Klick.
+  Befehl: `place_devices_in_row`.
 - Ausschneiden, Kopieren und Einfügen in der Frontansicht: Rechtsklick auf ein Element
   für *Ausschneiden*, *Kopieren*, *Einfügen*, *Eigenschaften* und *Entfernen*
   (Betriebsmittel kommen zurück zu den zu platzierenden Betriebsmitteln), oder
@@ -210,6 +228,23 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Die Schaltschranklegende listet nach den Betriebsmitteln jede Schiene, jeden Kanal
   und jedes Sammelschienensystem mit Artikelnummer, Querschnitt (Breite × Höhe) und
   Zuschnittlänge auf.
+- Positionsnummern der Legende: Die Elemente zählen ab 1, bis Nummern vergeben sind.
+  *Legendennummern* in den Eigenschaften eines Gehäuses nummeriert seine Geräte, Schienen,
+  Kanäle und Sammelschienensysteme ab einem Startwert in Schritten, Reihe für Reihe, Spalte
+  für Spalte oder nach Betriebsmittelkennzeichen, und gibt auf Wunsch gleichen Artikeln eine
+  Nummer; *Legendennummer* in den Eigenschaften eines Elements ändert eine einzelne. Die
+  Nummern bleiben, wenn Elemente verschoben werden oder dazukommen (ein neues bekommt die
+  nächste), und die Aufbauplanseiten nennen die Geräte, deren Kennzeichen nicht passt, mit
+  derselben Nummer wie die Schaltschranklegende. Befehle: `number_panel_legend`,
+  `set_panel_item` mit `legend_number`.
+- Die Elemente werden auch auf der Aufbauplanseite bearbeitet: mit dem Auswahlwerkzeug ein
+  Gerät, eine Schiene oder einen Kanal ziehen, um es in Schritten von 5 mm zu verschieben
+  (was darauf montiert ist, geht mit, ein Gerät rastet auf der Schiene ein, auf der es zu
+  liegen kommt), mit den Pfeiltasten verschieben, drehen oder löschen. Die Seite hält keine
+  Kopie: Die 3D-Ansicht und jede andere Seite des Gehäuses zeigen die Änderung sofort. Ein
+  Klick wählt das Element auch im Schaltschrankaufbau, so dass dort seine Eigenschaften
+  stehen; ein Doppelklick öffnet es dort. Eine freigegebene Seite bleibt, wie sie ist.
+  Befehle: `move_panel_items`, `delete_panel_items`.
 - Eine Aufbauplanseite kann eine Fläche allein zeigen (`set_page --mounting_face door`,
   `all` wieder alle Flächen): nur den Teil der Fläche, den ihre Betriebsmittel
   einnehmen, mit 40 mm Rand, gestrichelt und im größeren Maßstab, der passt, und unter
@@ -335,6 +370,14 @@ Artikeldaten (`Mounting holes: M5: 9,12; 69,72`) oder zwei Standardbohrungen;
 Bohrungsdurchmesser, Ausschnitte, gedrehte oder gerundete als ihre Kontur) oder CSV
 (mit der Drehung und dem Eckenradius jedes Ausschnitts).
 
+Ein Artikel ohne Befestigungsbohrungen, oder ohne Ausschnitt für die Tür, wird nach Annahme
+gebohrt: zwei Bohrungen in gegenüberliegenden Ecken, ein Ausschnitt nach seinem Umriss. Die
+Prüfung *Bohrdaten* nennt diese Elemente, `machining_plan` und `cnc_program` listen sie auf
+(`assumed`). *Bearbeitung* in den Eigenschaften eines Elements, ausgeschaltet
+(`set_panel_item machining=false`), lässt seine Bohrungen und Ausschnitte im Bohrbild und in
+den Programmen weg, für das, was von Hand gemacht wird oder schon da ist; seine Schrauben
+bleiben in der Stückliste (`left_out` nennt das Element).
+
 Eine Tragschiene wird immer geschraubt oder genietet (*Befestigung* in ihren
 Eigenschaften: Gewindebohrung, Durchgangsbohrung mit Mutter, Einnietmutter, Blindniet
 oder Schweißbolzen; `set_panel_item fastening=rivet`): ihre Befestigungspunkte liegen in
@@ -359,6 +402,16 @@ gedrehter bleibt auf dem Flügel unter seiner Mitte und wird von Hand gemacht. D
 Konfiguration für den Gehäusehersteller (`export_enclosure_configuration`) listet die
 Flügel (`door_leaves`) und für alles auf der Tür seinen Flügel und seinen Platz darauf
 (`leaf`, `leaf_x`); der Import liest sie zurück.
+
+*Layoutbereich › Bearbeitung* öffnet die Bearbeitung eines Gehäuses: jede bearbeitete
+Fläche mit ihrer Maschine, ihren Arbeitsgängen, ihrer Zeit und ihrem Programm, darunter
+was ausgelassen oder angenommen ist, mit dem Grund. Dort werden die Maschine einer Fläche
+und die Strategie gewählt, und *Maschinen und Werkzeuge* ändert die Werkzeuge, den
+Arbeitsbereich und das Programmformat einer Maschine oder kopiert sie als eine des
+Projekts. *Programme speichern…* schreibt alle Programme des Gehäuses in eine ZIP-Datei,
+ein Klick auf ein Programm nur dieses; *Als Auftrag übergeben* hält sie fest, und die
+Prüfung nennt Programme, die sich danach ändern. Die Befehle sind `machining_strategy`,
+`set_cnc_machine` und `manufacturing_handoff`.
 
 ## Virtuelle Verdrahtung und Füllgrade der Kabelkanäle
 
@@ -1426,15 +1479,23 @@ Ein in seiner Liste ausgewählter Verlegeweg oder eine Reservierung zeigt in der
 der Montageplatte Griffe: die Ecken eines Weges, die Ecken und Kantenmitten einer
 Reservierung.
 
-Ein Verlegeweg verbindet die Kabelkanäle der Montageplatte, in denen er liegt oder denen er
-auf 5 mm nahe kommt (auch in der Höhe), und andere Wege, auf die er trifft. Kanäle und Wege
-bilden dann ein Netz: Die Drähte und Schläuche, die in Kanälen laufen, nehmen einen Weg von
-einem Kanal zum nächsten, wo seine Art und seine Klassen sie zulassen, und Drahtlängen und
-Kanalfüllung folgen jeder Änderung. Ihre Betriebsmittel verlassen sie weiterhin in einen
-Kanal, nicht in einen Weg. Ein Weg kann *gesperrt* werden: Nichts wird darin verlegt, auch
-keine Kabel in 3D. Eine *vorgegebene Länge* zählt für die Drähte und Schläuche anstelle der
-gezeichneten; in 3D verlegte Kabel behalten die gezeichnete Länge. Der Befehl
-`edit_routing_path` ändert einen Weg.
+Ein Verlegeweg verbindet die Kabelkanäle, in denen er liegt oder denen er auf 5 mm nahe
+kommt (auch in der Höhe), und andere Wege, auf die er trifft. Kanäle und Wege bilden dann
+ein Netz: Die Drähte und Schläuche, die in Kanälen laufen, nehmen einen Weg von einem Kanal
+zum nächsten, wo seine Art und seine Klassen sie zulassen, und Drahtlängen und Kanalfüllung
+folgen jeder Änderung. Ihre Betriebsmittel verlassen sie weiterhin in einen Kanal, nicht in
+einen Weg. Wege werden über der Montageplatte, auf der Innenseite der Tür, auf den
+Seitenwänden und auf den Montageebenen gezeichnet. Auf der Tür verbindet ein Weg die Kanäle
+der Tür. Ein Weg, der von einem Kanal der Montageplatte zu einem auf einer Seitenwand oder
+einer Montageebene führt, leitet die Drähte auch durch diesen Kanal.
+
+Ein Kanal oder ein Weg kann *gesperrt* werden: Nichts wird darin verlegt, auch keine Kabel
+in 3D, und sie meiden einen gesperrten Kanal. Ein eingefrorener Verlauf bleibt, wo er ist,
+bis er freigegeben wird. Ein Kanal oder ein Weg kann *bevorzugt* werden: Bei der Wahl des
+Wegs zählt er die Hälfte seiner Länge, die Verlegung nimmt also einen längeren Weg darin in
+Kauf; der Draht erhält seine wirkliche Länge. Eine *vorgegebene Länge* eines Wegs zählt
+anstelle der gezeichneten, für Drähte und Schläuche und für in 3D verlegte Kabel. Die
+Befehle `edit_routing_path` und `set_panel_item` ändern Wege und Kanäle.
 
 **Verlegeregeln für einen Draht.** Eine Regel führt einen Draht durch gewählte Kabelkanäle
 und Verlegewege der Montageplatte oder um sie herum. Die Regeln sind eine geordnete Liste im
