@@ -1,11 +1,11 @@
 //! The crossings of the door leaves ([`DoorCrossing`], roadmap 2.27): where wires, cables and
-//! tubes cross from a leaf to the cabinet, over its hinge. They are stored and checked only:
-//! what goes to the door still crosses where its own way on the door ends
+//! tubes cross from a leaf to the cabinet, over its hinge. What goes to the door takes the one meant
+//! for it ([`taken`]); without one it crosses where its own way on the door ends
 //! ([`super::hinge_loop`]).
 
-use super::{doors, rack, DoorLeaf, Enclosure};
+use super::{doors, rack, Carried, DoorLeaf, Enclosure};
 use crate::issue::{Issue, Severity};
-use crate::model::routing3d::DoorCrossing;
+use crate::model::routing3d::{DoorCrossing, PathKind};
 use crate::model::Project;
 
 /// Edges closer than this touch, mm.
@@ -36,6 +36,27 @@ pub(super) fn carry(e: &mut Enclosure, old: &[DoorLeaf]) {
 /// Where the crossing lies along the hinge, from and to (from the top edge of the door).
 pub fn span(c: &DoorCrossing) -> (f32, f32) {
     (c.y - c.width / 2.0, c.y + c.width / 2.0)
+}
+
+/// The crossing that takes what is `carried` over the hinge from the door device at `x`, and the height
+/// it crosses at: as near to `y`, where it would cross without one, as the width of the crossing lets it.
+/// One for its kind or its class goes before one open to all, then the nearest one counts. `led`: it is
+/// laid by hand up to `y` and crosses there, in the crossing it comes to, if any.
+pub(super) fn taken(e: &Enclosure, x: f32, y: f32, carried: Carried, led: bool) -> Option<(&DoorCrossing, f32)> {
+    if e.door_crossings.is_empty() || leaf_count(e) == 0 {
+        return None;
+    }
+    let leaf = doors::leaf_index(e, x);
+    let admits = |c: &DoorCrossing| c.kind.accepts(carried.kind) && (c.classes.is_empty() || c.classes.contains(&carried.class));
+    let meant = |c: &DoorCrossing| usize::from(c.kind != PathKind::Any) + usize::from(!c.classes.is_empty());
+    let place = |c: &DoorCrossing| {
+        let (from, to) = span(c);
+        let (from, to) = (from.max(0.0), to.min(e.height));
+        (from <= to).then(|| y.clamp(from, to))
+    };
+    let mut found: Vec<(&DoorCrossing, f32)> = e.door_crossings.iter().filter(|c| c.leaf == leaf && admits(c)).filter_map(|c| Some((c, place(c)?))).collect();
+    found.retain(|(_, at)| !led || (at - y).abs() < TOUCH);
+    found.into_iter().min_by(|(a, at), (b, bt)| meant(b).cmp(&meant(a)).then((at - y).abs().total_cmp(&(bt - y).abs())))
 }
 
 /// A warning for each crossing whose door leaf is gone or that reaches beyond it, and for
