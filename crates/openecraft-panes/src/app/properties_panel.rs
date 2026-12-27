@@ -138,6 +138,14 @@ pub fn wire_labels_ui(ui: &mut egui::Ui, labels: &mut Vec<openecraft_core::model
     });
 }
 
+/// The button behind the field of a wire number: the next one no connection has.
+pub fn next_number_button(ui: &mut egui::Ui, prj: &Project, open: &openecraft_core::netlist::Netlist, number: &mut String) {
+    let tip = tr("Next free number: the last digits counted on; for an empty field the first free one of the wire numbering");
+    if icons::button(ui, Icon::Next, tip).clicked() {
+        *number = wirenum::next_free(prj, open, number);
+    }
+}
+
 /// The tabs of a symbol's properties.
 /// What the Belongs to device field does with the text typed when it loses the focus.
 #[derive(Debug, PartialEq, Eq)]
@@ -285,6 +293,53 @@ impl PropertiesState<'_> {
             let intr: Vec<usize> = syms.into_iter().filter(|&i| self.session.prj.symbol(&self.session.prj.pages[pi].symbols[i].sym).is_some_and(|d| d.func == Func::Interruption)).collect();
             if !intr.is_empty() {
                 self.interruption_texts(ui, pi, &intr);
+            }
+        });
+    }
+
+    /// The fields the selected connection definition points share: a value that differs shows
+    /// "(several)"; what is typed goes onto all of them.
+    fn common_point_fields(&mut self, ui: &mut egui::Ui, pi: usize, out: &mut Edits) {
+        let prj = &self.session.prj;
+        let points: Vec<&ConnDef> = prj.pages[pi].conn_defs.iter().filter(|c| !c.hidden && self.editor.selection.contains(&c.id)).collect();
+        if points.is_empty() {
+            return;
+        }
+        ui.add_space(6.0);
+        ui_kit::card(ui, |ui| {
+            ui_kit::card_header(ui, &super::counted(points.len(), tr("1 connection definition point"), tr_fmt!("{} connection definition points", points.len())));
+            // The value all have, and whether they differ.
+            let common = |f: fn(&ConnDef) -> &String| {
+                let first = f(points[0]);
+                if points.iter().all(|c| f(c) == first) { (first.clone(), false) } else { (String::new(), true) }
+            };
+            let changed = |now: String, was: &str| (now != was).then_some(now);
+            let mut change = openecraft_core::conndef::Change::default();
+            egui::Grid::new("cdcommon").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                let ((color_was, color_differs), (cs_was, cs_differs)) = (common(|c| &c.color), common(|c| &c.cross_section));
+                let (mut color, mut cs) = (color_was.clone(), cs_was.clone());
+                let several = |differs: bool| if differs { tr("(several)").to_string() } else { String::new() };
+                let auto = potentials::WireProps { color: several(color_differs), cross_section: several(cs_differs), ..Default::default() };
+                potentials_ui::wire_fields(ui, potentials::Palette::of(prj), &mut color, &mut cs, &auto);
+                let (class_was, class_differs) = common(|c| &c.class);
+                let shown = if class_differs { tr("(several)").to_string() } else { class_was };
+                let mut class = shown.clone();
+                potentials_ui::class_field(ui, &mut class, &prj.connection_classes);
+                let (description_was, differs) = common(|c| &c.description);
+                let mut description = description_was.clone();
+                ui.label(tr("Description"));
+                ui.add(egui::TextEdit::singleline(&mut description).hint_text(several(differs)));
+                ui.end_row();
+                change = openecraft_core::conndef::Change {
+                    number: None,
+                    color: changed(color, &color_was),
+                    cross_section: changed(cs, &cs_was),
+                    class: changed(class, &shown),
+                    description: changed(description, &description_was),
+                };
+            });
+            if !change.is_empty() {
+                out.opens.push(Open::Points { page: PageRef::of(prj, pi), points: points.iter().map(|c| c.id).collect(), change });
             }
         });
     }
@@ -482,6 +537,7 @@ impl PropertiesState<'_> {
                     }
                 });
             }
+            self.common_point_fields(ui, pi, out);
             // Last: the table is long, and the buttons of the wires stay in sight.
             self.shared_properties(ui, pi, out);
             return;
@@ -875,7 +931,18 @@ impl PropertiesState<'_> {
                                 // The key of the terminal (`3`, `3@2`); one with `@` waits for Enter.
                                 typed = super::engineering::number_field(ui, egui::Id::unique("terminal_number"), s.id, &self.session.prj.terminal_key(self.session.prj.function_of(&s)), 120.0);
                             } else {
-                                ui.add(openecraft_ui::ui_kit::text_field(ui, &mut edited.label, 120.0)).on_disabled_hover_text(&why);
+                                ui.horizontal(|ui| {
+                                    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut edited.label, 120.0)).on_disabled_hover_text(&why);
+                                    if intr {
+                                        ui.menu_button(tr("Names"), |ui| {
+                                            if let Some(name) = super::drawing_ui::interruption_names(ui, &self.session.prj, idx) {
+                                                edited.label = name;
+                                            }
+                                        })
+                                        .response
+                                        .on_hover_text(tr("The names of the interruption points of the project, those without a counterpart first"));
+                                    }
+                                });
                             }
                         });
                         ui.end_row();
@@ -1264,6 +1331,7 @@ impl PropertiesState<'_> {
                 }
                 if intr {
                     self.interruption_texts(ui, pi, &[si]);
+                    self.interruption_order(ui, idx, pi, s.id);
                 }
             });
         }
@@ -1342,6 +1410,7 @@ impl PropertiesState<'_> {
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut number).hint_text(tr("not numbered")).desired_width(90.0))
                         .on_hover_text(tr("Applies to all wires of this connection; automatic numbering keeps manual numbers"));
+                    next_number_button(ui, &self.session.prj, &self.session.analysis.open, &mut number);
                     if manual {
                         ui.weak(tr("manual"));
                     }

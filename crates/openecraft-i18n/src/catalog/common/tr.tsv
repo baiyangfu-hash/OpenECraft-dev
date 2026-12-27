@@ -20,6 +20,7 @@ Above {} V: no SELV or PELV	{} V üzerinde: SELV veya PELV değil
 Access token	Erişim belirteci
 Accessories	Aksesuarlar
 Accessory	Aksesuar
+Active	Etkin
 Actuated	Tahrik edilmiş
 Add	Ekle
 Add a PDF of all pages	Tüm sayfaların PDF'ini ekle
@@ -59,6 +60,7 @@ Bridge	Köprü
 Building	Bina
 Building installation	Bina tesisatı
 Buildings	Binalar
+Built-in	Yerleşik
 Built-in scheme: copy it to change it.	Yerleşik şema: değiştirmek için kopyalayın.
 Bundles	Demetler
 Busbar	Bara
@@ -113,6 +115,8 @@ Coding: {}	Kodlama: {}
 Coil voltage	Bobin gerilimi
 Collision class	Çakışma sınıfı
 Colour	Renk
+Column numbering	Sütun numaralandırması
+Columns	Sütunlar
 Comment	Açıklama
 Commercial data	Ticari veriler
 Compacting the database…	Veritabanı sıkıştırılıyor…
@@ -162,6 +166,7 @@ Currency	Para birimi
 Current	Akım
 Current (A)	Akım (A)
 Custom	Özel
+Cut threads on the machine	Dişleri makinede aç
 Cutout	Kesim
 Cutouts	Kesimler
 DCavg (%)	DCavg (%)
@@ -183,6 +188,7 @@ Depth	Derinlik
 Descending	Azalan
 Description	Açıklama
 Description (page macros: default the page description)	Açıklama (sayfa makroları: varsayılan sayfa açıklaması)
+Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group	Oluşturulan sayfaların açıklaması; {report}, {group}, {from}, {to}, {page}, {pages} ve süslü parantez içindeki sütun adları değiştirilir; boş: grupla birlikte raporun başlığı
 Designation	Tanım
 Device	Cihaz
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Modüllerin ait olduğu cihaz (PV jeneratörü); parçaları onları malzeme listesinde sayar
@@ -194,6 +200,7 @@ Device tag	Cihaz etiketi
 Device tag of the board (default: the next free one)	Kartın cihaz etiketi (varsayılan: bir sonraki boş etiket)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Montaj sisteminin topraklama iletkeninin gittiği cihaz (topraklama veya eşpotansiyel barası); boş: yok
 Device {}	Cihaz {}
+Device {} already exists	{} cihazı zaten var
 Devices	Cihazlar
 Diameter (mm)	Çap (mm)
 Dimensions	Boyutlar
@@ -216,6 +223,7 @@ Downloading {}…	{} indiriliyor…
 Drag to turn the model	Modeli döndürmek için sürükleyin
 Drawing	Çizim
 Drawings	Çizimler
+Drill	Matkap
 Drive	Sürücü
 Drives	Sürücüler
 EMC clearance	EMC mesafesi
@@ -226,11 +234,13 @@ Editor	Düzenleyici
 Electrical engineering	Elektrik mühendisliği
 Electrical separation	Elektriksel ayırma
 Electro-fluid cross reference	Elektro-akışkan çapraz referansı
+Elements	Öğeler
 Email	E-posta
 Emergency stop	Acil durdurma
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Boş: varsayılan değer. Tesisatın doğrulandığı standart baskısı farklıysa başka değerler girin.
 Enclosure	Pano
 Enclosures	Panolar
+End mill	Parmak freze
 Engineering	Mühendislik
 Enterprise integration	Kurumsal entegrasyon
 Entire project	Projenin tamamı
@@ -270,6 +280,7 @@ Fluid device groups	Akışkan cihaz grupları
 Fluid netlist	Akışkan ağ listesi
 Fluid power	Akışkan gücü
 Format	Format
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Bloğun geçerli olup olmadığını söyleyen proje formatı, örn. project.name = \"Line 1\"; geçerli olmayan bloğun sayfası yoktur; boş: geçerlidir
 Frame	Çerçeve
 Frequency	Frekans
 Frequency converter	Frekans konvertörü
@@ -357,6 +368,8 @@ Kind	Tür
 Label	Yazı
 Language	Dil
 Languages	Diller
+Larger round holes are milled, mm	Daha büyük yuvarlak delikler frezelenir, mm
+Largest difference between hole and tool, mm	Delik ile takım arasındaki en büyük fark, mm
 Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	İzin verilen en büyük kamaşma değerlendirmesi (UGR), 10 ila 40; 0: kullanımınki
 Largest illuminance	En büyük aydınlık şiddeti
 Last change	Son değişiklik
@@ -375,6 +388,7 @@ Length counted for what runs along it, in mm (0: as drawn)	Üzerinden geçen her
 Letter-code class	Harf kodu sınıfı
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A ile Z arasındaki harfler, kabul edilen diğer kodlar | işaretinden sonra (QA|FC); boş: sembollerin harfleri
 Level	Seviye
+Library	Kütüphane
 Library items	Kütüphane öğeleri
 Lifecycle	Yaşam döngüsü
 Light	Açık
@@ -473,8 +487,10 @@ No circuit {}	{} devresi yok
 No circuits found	Devre bulunamadı
 No connection point {}	{} bağlantı noktası yok
 No connection {}	{} bağlantısı yok
+No copper bar {}	{} bakır barası yok
 No core {} on cable {}	{1} kablosunda {0} damarı yok
 No device {}	{} cihazı yok
+No enclosure named {}	{} adlı pano yok
 No enclosure {}	{} panosu yok
 No escape route {}	Kaçış yolu {} yok
 No fixing {}	Sabitleme {} yok
@@ -557,12 +573,16 @@ Off	Kapalı
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	OpenECraft'ın eski sürümleri, iş arkadaşlarınızınkiler de dahil, dönüştürülen projeyi açamaz.
 On	Açık
 Only rows containing this text	Yalnızca bu metni içeren satırlar
+Only the groups matching these patterns, e.g. -X* (separated by commas); empty: all	Yalnızca bu desenlere uyan gruplar, ör. -X* (virgülle ayrılmış); boş: tümü
+Only the rows that lead to an item of this page	Yalnızca bu sayfadaki bir öğeye götüren satırlar
 Only web and e-mail addresses (http, https, mailto) are links	Yalnızca web ve e-posta adresleri (http, https, mailto) bağlantı olabilir
 Open the dialogs again that were open at exit in the reopened project	Yeniden açılan projede çıkışta açık olan iletişim kutularını yeniden aç
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft garantisiz sunulur. Hesapları ve kontrolleri planlamayı destekler; sonuçları geçerli standartlara ve yönetmeliklere göre yetkin bir kişinin doğrulaması gerekir.
 Opening	Açıklık
 Operating pressure	Çalışma basıncı
+Operations	İşlemler
+Option	Seçenek
 Option {}: {} is not one of its choices	Seçenek {}: {} geçerli bir seçim değil
 Order number	Sipariş numarası
 Orientation	Yön
@@ -584,7 +604,6 @@ PLC address {} used on several cards: {}	PLC adresi {} birden fazla kartta kulla
 PLC address {} used {} times on card {}	PLC adresi {0}, {2} kartında {1} kez kullanılıyor
 PLC card	PLC kartı
 PLC channels	PLC kanalları
-PLC modules of the station	İstasyonun PLC modülleri
 PV array	PV dizisi
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Ambalaj miktarı
@@ -615,6 +634,7 @@ Part number already exists	Parça numarası zaten var
 Part number of the luminaire	Armatürün parça numarası
 Part picture	Parça resmi
 Part {}	Parça {}
+Part {} exists already	{} parçası zaten var
 Partition	Ayırma plakası
 Parts	Parçalar
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)	Parçalar (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)
@@ -709,6 +729,7 @@ Rear wall	Arka duvar
 Reason for the test	Test nedeni
 Rectangle	Dikdörtgen
 Rectangular	Dikdörtgen
+Rectangular punch	Dikdörtgen zımba
 Redo	Yinele
 Reference drawings	Referans çizimleri
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Pinleri bağlantı noktasına dönüşen bileşenlerin referansları (J1) veya referans önekleri (J), virgülle ayrılmış (varsayılan: konnektörler)
@@ -732,6 +753,7 @@ Remove the level	Seviyeyi kaldır
 Remove the lightning protection system	Yıldırımdan korunma sistemini kaldır
 Remove the reference point	Referans noktasını kaldır
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} geçmiş kaydı ve {} dosya kaldırıldı; veritabanı {} MB yerine {} MB
+Removes the point	Noktayı kaldırır
 Rename the devices whose letters do not fit the scheme	Harfleri düzene uymayan cihazları yeniden adlandır
 Repair	Onarım
 Report	Rapor
@@ -761,12 +783,15 @@ Role	Rol
 Roof	Üst
 Room	Oda
 Room (location, e.g. +ROOM1); without: every room	Oda (konum, örn. +ROOM1); verilmezse: her oda
+Room for so many rows; more of them are counted below the table	Bu kadar satır için yer; fazlası tablonun altında sayılır
 Rooms	Odalar
 Rotation	Dönüş
 Round	Yuvarlak
+Round punch	Yuvarlak zımba
 Route	Yönlendir
 Routing	Yönlendirme
 Routing rules	Yönlendirme kuralları
+Rows	Sıralar
 Rows of modules (east-west: rows of pairs)	Modül sıraları (doğu-batı: çift sıraları)
 Rule	Kural
 Rule set	Kural seti
@@ -801,6 +826,7 @@ Shape	Şekil
 Sheets	Paftalar
 Short-circuit current	Kısa devre akımı
 Short-circuit voltage	Kısa devre gerilimi
+Shortest path between the hits of a tool	Bir takımın vuruşları arasındaki en kısa yol
 Show history	Geçmişi göster
 Show the logos of the catalogs	Katalogların logolarını göster
 Show the page that was open last in the reopened project	Yeniden açılan projede en son açık olan sayfayı göster
@@ -812,6 +838,7 @@ Sign in with Cloudflare Access in the web browser…	Web tarayıcısında Cloudf
 Sign out	Oturumu kapat
 Sign the report	Raporu imzala
 Signal lamp	Sinyal lambası
+Signal range	Sinyal aralığı
 Signal type	Sinyal türü
 Signature	İmza
 Signed	İmzalandı
@@ -865,6 +892,7 @@ T-junction	T parçası
 Table of contents	İçindekiler
 Tables	Tablolar
 Tag	Etiket
+Tap	Kılavuz
 Target	Hedef
 Task area	Görev alanı
 Technical data	Teknik veriler
@@ -888,6 +916,7 @@ The PLC plugin is switched off	PLC eklentisi kapalı
 The change could not be made an undo step and was not made	Değişiklik bir geri alma adımı yapılamadı ve uygulanmadı
 The changes are listed as files only: {}	Değişiklikler yalnızca dosya olarak listelenir: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Kapılar kapalı gösterilir (aksi halde çıkarılır ve iç kısım görünür)
+The export profile {} is no scheme of a table	Dışa aktarma profili {} bir tablo şeması değil
 The first {} of {} rows	İlk {} satır (toplam {})
 The freestanding PV array {} stands outside the plot boundary	Arazi tipi PV dizisi {} arsa sınırının dışında duruyor
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Kamaşma varsayılan oturma yerlerinde değerlendirilir: ızgara üzerinde, oturarak, odanın her iki ekseni boyunca bakarak
@@ -897,6 +926,7 @@ The long side of the modules along the rows	Modüllerin uzun kenarı sıralar bo
 The macro needs a name	Makronun bir ada ihtiyacı var
 The month is 1 to 12 and the day one of that month	Ay 1 ila 12'dir ve gün o ayın bir günüdür
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Toplam genişlik ve yükseklik ölçülendirilir (üstten görünüşte derinlik; izometrik görünüşte değil)
+The pages of a group take the function and location of its device tag instead of those of the block	Bir grubun sayfaları bloğunkiler yerine kendi cihaz etiketinin fonksiyonunu ve konumunu alır
 The plugin Project management is switched off	Proje yönetimi eklentisi kapalı
 The plugin Sheets is switched off	Paftalar eklentisi kapalı
 The plugin of the lighting calculation is switched off	Aydınlatma hesaplamasının eklentisi kapalı
@@ -915,9 +945,11 @@ The sign-in was cancelled	Oturum açma iptal edildi
 The template has no parameter {}	Şablonda {} parametresi yok
 There is a connection symbol at this point already	Bu noktada zaten bir bağlantı sembolü var
 Thermal	Termik
+Thickest sheet or bar, mm	En kalın sac veya bara, mm
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Bu sayfa çerez kullanmaz, izleme yapmaz ve başka sunuculardan hiçbir şey yüklemez.
 Thyristor, triac, transistor	Tristör, triyak, transistör
 Time	Zaman
+Title	Başlık
 Title block	Antet
 Title blocks	Antetler
 To	Hedef
@@ -958,6 +990,7 @@ Unknown option {}	Bilinmeyen seçenek {}
 Unknown parameter: {}	Bilinmeyen parametre: {}
 Unknown part: {}	Bilinmeyen parça: {}
 Unknown property: {}	Bilinmeyen özellik: {}
+Unknown report scheme: {}	Bilinmeyen rapor düzeni: {}
 Unknown report step: {}	Bilinmeyen rapor adımı: {}
 Unknown report: {}	Bilinmeyen rapor: {}
 Unknown representation type: {}	Bilinmeyen gösterim türü: {}
@@ -967,8 +1000,10 @@ Unknown segment: {}	Bilinmeyen segment: {}
 Unknown setting: {}	Bilinmeyen ayar: {}
 Unknown symbol {}	Bilinmeyen sembol {}
 Unknown symbol: {}	Bilinmeyen sembol: {}
+Unknown table: {}	Bilinmeyen tablo: {}
 Unknown view: {}	Bilinmeyen görünüm: {}
 Unplaced	Yerleştirilmemiş
+Unused	Kullanılmayan
 Update	Güncelle
 Upload	Karşıya yükle
 Uploading {}…	{} karşıya yükleniyor…
@@ -996,6 +1031,7 @@ Weather file (EPW)	Hava durumu dosyası (EPW)
 Weight	Ağırlık
 Why the message is accepted	Mesajın neden kabul edildiği
 Width	Genişlik
+Width (mm)	Genişlik (mm)
 Width and height must be greater than 0	Genişlik ve yükseklik 0'dan büyük olmalıdır
 Window	Pencere
 Wire	Tel
@@ -1048,6 +1084,7 @@ yes	evet
 {} does not stand on the floor: choose a part marked for floor mounting	{} zemine konmaz: zemine montaj için işaretlenmiş bir parça seçin
 {} exists already	{} zaten var
 {} exists already: pass overwrite to replace it	{} zaten var: değiştirmek için overwrite verin
+{} has nothing to manufacture	{} için üretilecek bir şey yok
 {} is missing at this revision	{} bu revizyonda yok
 {} is not a PNG or JPEG image	{} bir PNG veya JPEG görüntüsü değil
 {} is not a number	{} bir sayı değil

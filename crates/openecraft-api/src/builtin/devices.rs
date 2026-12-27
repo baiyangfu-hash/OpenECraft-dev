@@ -113,6 +113,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| Ok(list_bill_of_materials(c.project(), a)),
     },
     CtxSpec {
+        name: "list_parts_without_device",
+        help: tr_const!("Lists the parts kept in the project that no device, no cable and nothing in the panel layout uses; place_part places one on a page as a new device"),
+        params: &[optional("part", Kind::Str, tr_const!("Only the parts with this text in number, type, description or manufacturer"))],
+        run: |c, a| Ok(list_parts_without_device(c.project(), a)),
+    },
+    CtxSpec {
         name: "number_bill_of_materials",
         help: tr_const!("Gives the parts of the bill of materials position numbers that stay when parts are added or removed; the report shows them as position. Without only_missing every number is given anew"),
         params: &[
@@ -449,6 +455,17 @@ fn list_bill_of_materials(prj: &Project, a: &Args) -> Value {
         .collect()
 }
 
+fn list_parts_without_device(prj: &Project, a: &Args) -> Value {
+    use openecraft_analysis::bill;
+    let text = a.str("part").unwrap_or_default();
+    let all = bill::groups(prj, &openecraft_core::analysis::Analysis::build(prj), bill::GroupBy::None);
+    bill::without_device(prj, &all)
+        .iter()
+        .filter(|l| l.matches(text))
+        .map(|l| json!({ "part": l.part, "type_number": l.type_number, "manufacturer": l.manufacturer, "product_group": l.product_group, "description": l.description }))
+        .collect()
+}
+
 fn number_bill_of_materials(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     use openecraft_analysis::bill::{self, Numbering, SortBy, MAX_NUMBER, MAX_STEP};
     let only_missing = a.flag("only_missing");
@@ -754,13 +771,15 @@ fn create_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 /// The devices only their record is left of, planned or forgotten: no symbol (also of an inactive
-/// option), item, enclosure, strip, plug, PLC card, cable or harness has the tag, and it is no
-/// material of the project.
+/// option), item, enclosure, strip, plug, PLC card or station, cable, harness, place of the plant layout
+/// or fluid group has the tag, and it is no material of the project.
 fn list_unplaced_devices(prj: &Project, _: &Args) -> Result<Value, String> {
     let mut used: BTreeSet<&str> = prj.pages.iter().flat_map(|page| &page.symbols).map(|s| s.tag.as_str()).collect();
     used.extend(prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.as_str()));
     used.extend(prj.layout.enclosures.iter().flat_map(|e| e.items.iter().map(|i| i.tag.as_str()).chain([e.device_tag.as_str()])));
     used.extend(prj.strips.keys().chain(prj.plugs.keys()).chain(prj.plc_cards.keys()).map(String::as_str));
+    used.extend(prj.plc.stations.iter().map(|s| &*s.tag).chain(prj.fluid.groups.iter().map(|g| &*g.tag)));
+    used.extend(prj.field.places.iter().map(|p| p.tag.as_str()));
     used.extend(prj.cables.iter().map(|c| c.tag.as_str()).chain(prj.harnesses.iter().map(|h| h.tag.as_str())));
     let mut left: Vec<_> = prj.devices.iter().filter(|(tag, d)| !used.contains(tag.as_str()) && !parts::is_material_device(prj, tag, d)).collect();
     left.sort_by(|a, b| openecraft_core::model::natural_cmp(a.0, b.0));

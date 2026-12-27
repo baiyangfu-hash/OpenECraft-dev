@@ -88,6 +88,7 @@ mod drawing_ui;
 mod electrical_ui;
 mod plc_ui;
 mod plugins_ui;
+mod machining_ui;
 mod plugs_ui;
 mod tables_ui;
 mod pages_ui;
@@ -224,6 +225,8 @@ pub struct App {
     work_area: String,
     /// The working section the page list is limited to, evaluated.
     page_filter: page_filter_ui::PageFilter,
+    /// The marks of the pages and devices with errors or warnings.
+    fault_marks: openecraft_panes::app::fault_marks::FaultMarks,
     structure_ui: structure_ui::StructureUi,
     properties_ui: properties_ui::PropertiesUi,
     projects_ui: projects_ui::ProjectsUi,
@@ -335,6 +338,7 @@ pub struct App {
     harness_ui: harness_ui::HarnessUi,
     buildings_ui: buildings_ui::BuildingsUi,
     field_ui: field_ui::FieldUi,
+    machining_ui: machining_ui::MachiningUi,
     plugs_ui: plugs_ui::PlugsUi,
     plc_ui: plc_ui::PlcUi,
     integration_ui: integration_ui::IntegrationUi,
@@ -568,6 +572,7 @@ impl App {
         let mut insert_center = crate::insert_center::InsertCenter::default();
         let mut plugin_cmds = crate::plugin_commands::PluginCommands::default();
         let mut programs = Vec::new();
+        let mut saved_searches = Vec::new();
         let mut assistant = crate::assistant::Settings::default();
         let mut plc = simulation_ui::StoredPlc::default();
         let mut stored = false;
@@ -622,6 +627,7 @@ impl App {
             insert_center = stored::get(storage, crate::insert_center::STORAGE_KEY).unwrap_or_default();
             plugin_cmds = stored::get(storage, crate::plugin_commands::STORAGE_KEY).unwrap_or_default();
             programs = stored::get(storage, openecraft_panes::app::programs_ui::STORAGE_KEY).unwrap_or_default();
+            saved_searches = stored::get(storage, find_ui::STORAGE_KEY).unwrap_or_default();
             assistant = stored::get(storage, crate::assistant::STORAGE_KEY).unwrap_or_default();
             plc = stored::get(storage, simulation_ui::PLC_KEY).unwrap_or_default();
             let default_projects = openecraft_client::ProjectEndpoint::default().url;
@@ -751,6 +757,7 @@ impl App {
             master_data: master_data.filter(|_| openecraft_ui::io::has_file_system()).map(|d| (std::path::PathBuf::from(&d), std::sync::Arc::new(std::sync::Mutex::new(openecraft_edz::master_data::MasterData::new(d))))),
             work_area: String::new(),
             page_filter: Default::default(),
+            fault_marks: Default::default(),
             structure_ui: Default::default(),
             properties_ui: Default::default(),
             projects_ui,
@@ -808,7 +815,7 @@ impl App {
             check_ui: check_ui::CheckUi::with_filter(&shell.message_filter),
             arrange_ui: Default::default(),
             show_xref: false,
-            find_ui: Default::default(),
+            find_ui: find_ui::FindUi::new(saved_searches),
             page_drag: Default::default(),
             eng: Default::default(),
             macro_lib: macro_lib.unwrap_or_default(),
@@ -820,6 +827,7 @@ impl App {
             harness_ui: Default::default(),
             buildings_ui: Default::default(),
             field_ui: Default::default(),
+            machining_ui: Default::default(),
             plugs_ui: Default::default(),
             plc_ui: Default::default(),
             integration_ui: Default::default(),
@@ -2178,6 +2186,7 @@ impl App {
             (&mut self.harness_ui.open, Pane::Tool(T::Harnesses)),
             (&mut self.field_ui.open, Pane::Tool(T::FieldWiring)),
             (&mut self.buildings_ui.open, Pane::Tool(T::Buildings)),
+            (&mut self.machining_ui.open, Pane::Tool(T::Machining)),
             (&mut self.plugs_ui.open, Pane::Tool(T::Plugs)),
             (&mut self.plc_ui.open, Pane::Tool(T::PlcHardware)),
             (&mut self.integration_ui.open, Pane::Tool(T::Integration)),
@@ -2522,6 +2531,7 @@ impl eframe::App for App {
         stored::set(storage, crate::insert_center::STORAGE_KEY, &self.insert_center);
         stored::set(storage, crate::plugin_commands::STORAGE_KEY, &self.plugin_cmds);
         stored::set(storage, openecraft_panes::app::programs_ui::STORAGE_KEY, &self.programs_ui.list);
+        stored::set(storage, find_ui::STORAGE_KEY, &self.find_ui.saved);
         stored::set(storage, crate::assistant::STORAGE_KEY, &self.assistant.settings);
         stored::set(storage, simulation_ui::PLC_KEY, &simulation_ui::StoredPlc { choice: self.simulation.sim.plc.clone(), allowed: self.simulation.allowed.clone() });
         stored::set(storage, crate::recent::KEY, &self.recent);
