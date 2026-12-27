@@ -928,6 +928,65 @@ fn random_edits_of_pages_cables_and_strips_give_what_the_legacy_build_gives() {
     }
 }
 
+/// The bottom terminal of a block names the terminals on it, on whatever page it is drawn: its label decides here
+/// whether an exchanged source and target is that of the connection.
+#[test]
+fn a_connection_follows_the_bottom_terminal_of_a_block_on_another_page() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut q = NetQueries::default();
+    let terminal = |p: PinRef| prj.symbol(&prj.pages[p.page].symbols[p.sym].sym).is_some_and(|d| d.func == Func::Terminal);
+    let c = legacy(&prj).2.into_iter().find(|c| terminal(c.b) && !terminal(c.a)).expect("a connection to a terminal");
+    let mut bottom = prj.pages[c.b.page].symbols[c.b.sym].clone();
+    bottom.id = prj.new_id();
+    let mut page = Page::default();
+    (page.id, page.name, page.kind) = (prj.new_id(), "99".into(), PageKind::Schematic);
+    let top = &mut prj.pages[c.b.page].symbols[c.b.sym];
+    (top.block, top.level) = (bottom.id, Some(2));
+    page.symbols.push(bottom);
+    prj.pages.push(page);
+    let source = openecraft_core::model::panel::ConnectionSource { source: pin_designation(&prj, c.b).into(), target: pin_designation(&prj, c.a).into() };
+    prj.layout.connection_sources.push(source);
+    let ends = |prj: &Project| legacy(prj).2.iter().find(|x| x.key == c.key).map(|x| (x.a, x.b));
+    assert_same(&prj, &mut q, "on a block");
+    assert_eq!(ends(&prj), Some((c.b, c.a)));
+    prj.pages.last_mut().unwrap().symbols[0].label = "other".into();
+    assert_same(&prj, &mut q, "bottom terminal renamed");
+    assert_eq!(ends(&prj), Some((c.a, c.b)));
+}
+
+/// On a page with a cable of each connection, a core on a connection counts for its net where no wire of any page
+/// shows the core.
+#[test]
+fn a_connection_on_a_page_with_a_cable_of_each_follows_the_cores_drawn_on_other_pages() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut q = NetQueries::default();
+    let tag = |prj: &Project, p: PinRef| prj.pages[p.page].symbols[p.sym].tag.clone();
+    let (nl, open, conns) = legacy(&prj);
+    drop(nl);
+    let alone = |c: &Connection| open.nets.iter().any(|n| n.pins.len() == 2 && !n.wires.is_empty() && n.pins.contains(&c.a) && n.pins.contains(&c.b));
+    let c = conns.iter().find(|c| c.cable.is_empty() && alone(c) && tag(&prj, c.a) != tag(&prj, c.b)).expect("a net of two points").clone();
+    prj.pages[c.a.page].values.insert("page.cable_per_connection".into(), "true".into());
+    let (id, core) = (prj.new_id(), prj.new_id());
+    let row = openecraft_core::model::line::Core { id: core, name: "1".into(), connection: Some(c.key), ..Default::default() };
+    prj.cables.push(openecraft_core::model::Cable { id, tag: "-W77".into(), cores: "2".into(), core_rows: vec![row], ..Default::default() });
+    // The cable runs the other way than the connection is drawn.
+    let (from, to) = (tag(&prj, c.b), tag(&prj, c.a));
+    prj.put_cable_value("-W77", "cable.source", &from);
+    prj.put_cable_value("-W77", "cable.target", &to);
+    let ends = |prj: &Project| legacy(prj).2.iter().find(|x| x.key == c.key).map(|x| (x.a, x.b));
+    assert_same(&prj, &mut q, "a core no wire shows");
+    assert_eq!(ends(&prj), Some((c.b, c.a)));
+    let mut page = Page::default();
+    (page.id, page.name, page.kind) = (prj.new_id(), "99".into(), PageKind::Schematic);
+    page.wires.push(openecraft_core::model::Wire { id: prj.new_id(), a: p(10.0, 10.0), b: p(50.0, 10.0), cable: "-W77".into(), core: "1".into(), ..Default::default() });
+    prj.pages.push(page);
+    assert_same(&prj, &mut q, "the core on a wire of another page");
+    assert_eq!(ends(&prj), Some((c.a, c.b)));
+    prj.pages.last_mut().unwrap().wires[0].core = "2".into();
+    assert_same(&prj, &mut q, "another core on that wire");
+    assert_eq!(ends(&prj), Some((c.b, c.a)));
+}
+
 /// Parts added and removed, symbols moved and wires deleted at random, on several pages: the connections stay
 /// those of the whole build.
 #[test]
