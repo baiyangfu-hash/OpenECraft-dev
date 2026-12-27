@@ -735,6 +735,31 @@ impl CableDrop {
     }
 }
 
+/// Of a cable: Ω per metre of a conductor (NFPA), its capacity, the current it has to carry, the basis of the capacity and
+/// why it is not known.
+fn judged(prj: &Project, tables: Result<Option<&Tables>, Gap>, cable: &Cable, current: Option<f32>, motor: bool, source: String) -> (Option<f32>, Option<f32>, Option<f32>, String, Option<Gap>) {
+    let mm2 = crate::production::cross_section_mm2(&cable.cross_section);
+    match tables {
+        Ok(None) => (None, mm2.and_then(|a| capacity(prj, a)), current, conductors::iec_basis(prj, mm2), None),
+        Ok(Some(t)) => {
+            let size = Size::parse(&cable.cross_section);
+            let need = current.map(|i| if motor { i * t.motor_conductor.as_ref().map_or(1.0, |m| m.percent / 100.0) } else { i });
+            let z = size.and_then(|s| t.impedance(prj.electrical.conditions.material, s));
+            let per_m = z.map(|z| z.0 / 1000.0);
+            let cores = count_cores(cable);
+            match size.ok_or(Gap::Value).and_then(|s| t.capacity(prj, s, cores)) {
+                Ok(c) => {
+                    let gap = size.zip(need).filter(|x| c.current + 0.01 < x.1).and_then(|(s, i)| t.undecided(prj, s, cores, |c| c.current + 0.01 >= i));
+                    let drop = z.map(|z| tr_fmt!("impedance: {}, {}", t.rules().title(), conductors::table_name(z.1)));
+                    (per_m, Some(c.current), need, [Some(c.basis.text()), drop, Some(source).filter(|s| !s.is_empty())].into_iter().flatten().collect::<Vec<_>>().join("; "), gap)
+                }
+                Err(gap) => (per_m, None, need, t.title(), Some(gap)),
+            }
+        }
+        Err(gap) => (None, None, current, String::new(), Some(gap)),
+    }
+}
+
 /// Voltage drop and current-carrying capacity of every cable.
 pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
     let mut out = Vec::new();
@@ -858,26 +883,8 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
         let untraced = joined.untraced(&cable.tag, &on);
         let uneven = uneven || untraced;
         let ways = if three_phase { 3f32.sqrt() } else { 2.0 };
-        // Ω per metre of a conductor (NFPA), its capacity, what it has to carry.
-        let (per_m, ampacity, need, basis, gap) = match tables {
-            Ok(None) => (None, mm2.and_then(|a| capacity(prj, a)).map(|iz| iz * alike), current, conductors::iec_basis(prj, mm2), None),
-            Ok(Some(t)) => {
-                let size = Size::parse(&cable.cross_section);
-                let need = current.map(|i| if motor { i * t.motor_conductor.as_ref().map_or(1.0, |m| m.percent / 100.0) } else { i });
-                let z = size.and_then(|s| t.impedance(prj.electrical.conditions.material, s));
-                let per_m = z.map(|z| z.0 / 1000.0);
-                let cores = count_cores(cable);
-                match size.ok_or(Gap::Value).and_then(|s| t.capacity(prj, s, cores)) {
-                    Ok(c) => {
-                        let gap = size.zip(need).filter(|x| c.current + 0.01 < x.1).and_then(|(s, i)| t.undecided(prj, s, cores, |c| c.current + 0.01 >= i));
-                        let drop = z.map(|z| tr_fmt!("impedance: {}, {}", t.rules().title(), conductors::table_name(z.1)));
-                        (per_m, Some(c.current), need, [Some(c.basis.text()), drop, Some(source).filter(|s| !s.is_empty())].into_iter().flatten().collect::<Vec<_>>().join("; "), gap)
-                    }
-                    Err(gap) => (per_m, None, need, t.title(), Some(gap)),
-                }
-            }
-            Err(gap) => (None, None, current, String::new(), Some(gap)),
-        };
+        let (per_m, ampacity, need, basis, gap) = judged(prj, tables, cable, current, motor, source);
+        let ampacity = ampacity.map(|iz| iz * alike);
         let drop = match (current, voltage) {
             (Some(i), Some(u)) if cable.length > 0.0 && u > 0.0 && !uneven => match tables {
                 Ok(None) => mm2.map(|a| ways * i / alike * cable.length * prj.electrical.conditions.rho_hot() / a),

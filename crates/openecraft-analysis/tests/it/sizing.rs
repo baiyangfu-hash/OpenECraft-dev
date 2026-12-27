@@ -1,5 +1,6 @@
 use openecraft_core::sizing::*;
 
+use openecraft_core::geom::p;
 use openecraft_core::model::*;
 use openecraft_core::netlist::Netlist;
 use openecraft_core::parts::FnKind;

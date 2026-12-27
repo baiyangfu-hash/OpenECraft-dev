@@ -250,7 +250,8 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
         let check = |field: &str| Check::new(Scope::Project, &[(field, Op::NotEmpty, "")], (field, Op::Equals, "x"), Level::Info, "Site");
         RuleSet { id: "own".into(), checks: vec![check(&field), check("prop:user.site_code"), check("user.site")], ..Default::default() }
     };
-    let mut page = Page { id: 900, texts: vec![text(901, "user.site"), text(902, "site")], ..prj.pages[0].clone() };
+    let mut page: Page = prj.pages[0].clone();
+    (page.id, page.texts) = (900, vec![text(901, "user.site"), text(902, "site")]);
     page.switched_off.push(crate::options::SwitchedOff { index: 0, item: Item::Text(text(903, "user.site")) });
     prj.pages.push(page);
     prj.forms.reports = library("user.site").report_form;

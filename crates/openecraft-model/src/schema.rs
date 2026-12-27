@@ -202,13 +202,7 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
         }
     });
     // The conditions of the project's rules name a property of the project as `prop:key`, by its full key alone.
-    for check in prj.electrical.rule_sets.iter_mut().flat_map(|set| set.checks.iter_mut()) {
-        for condition in check.when.iter_mut().chain(std::iter::once(&mut check.require)) {
-            if let Some(k) = condition.field.strip_prefix("prop:").and_then(moved) {
-                condition.field = format!("prop:{k}");
-            }
-        }
-    }
+    rename_in_conditions(prj, &moved);
     // The items of the project and of every standard, also of one no list names.
     let libraries = &mut prj.standards.libraries;
     let schemes = prj.property_db.schemes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.property_scheme.iter_mut()));
@@ -264,6 +258,23 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
             *p = k;
         }
     }
+    set_formats(prj, renamed, texts);
+    Ok(n)
+}
+
+/// Gives the conditions of the project's rules that name a property as `prop:key` the name `moved` has for it.
+fn rename_in_conditions(prj: &mut Project, moved: &dyn Fn(&str) -> Option<String>) {
+    for check in prj.electrical.rule_sets.iter_mut().flat_map(|set| set.checks.iter_mut()) {
+        for condition in check.when.iter_mut().chain(std::iter::once(&mut check.require)) {
+            if let Some(k) = condition.field.strip_prefix("prop:").and_then(moved) {
+                condition.field = format!("prop:{k}");
+            }
+        }
+    }
+}
+
+/// Writes the formats a rename changed: those of the block properties by their index, and the `texts` of [`report_texts`].
+fn set_formats(prj: &mut Project, renamed: Vec<(usize, crate::model::properties::FormatDef)>, texts: Vec<(Defined, usize, String)>) {
     for (i, f) in renamed {
         prj.property_db.properties[i].format = f;
     }
@@ -284,7 +295,6 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
             *f = text;
         }
     }
-    Ok(n)
 }
 
 /// Gives the rows of a property block that name a property the name `moved` has for it, also in a graphic drawn on a
