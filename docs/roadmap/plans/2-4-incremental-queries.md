@@ -212,28 +212,37 @@ groups as the `data/` files ([plan 3.25](3-25-readable-files.md)), devices by Ob
 properties) of their own; `of_typed` emits the record key. Connections become a query per page merged with early
 cut-off; "conns" is no longer reset on every build; `Durability::High` only for libraries and symbols. Test: a device
 edit recomputes the connections of the pages that show that device only.
-Status (2026-12-24): built but for two parts. The rows of the device table are inputs by record, and the connections read
+Status (2026-12-24): built. The rows of the device table are inputs by record, and the connections read
 the parts of the devices placed part by part only (they place their symbols). The panel queries take the parts of the
 devices and the strips as inputs of their own, and an enclosure is wired and weighed from the rows of its own devices.
 What neither reads (project data, names, presentation, lengths of cables) is no part of "rest" (`netlist::queries::rest`).
 Edits at 2,000 pages with 127 enclosures of 200 devices, before and after: description of a device 51.8 s and 1.4 s, its
 parts 53.7 s and 1.4 s, length of a cable 62.0 s and 1.3 s, project data 56.3 s and 1.5 s; about 1 s of what is left is
 the 3D routing.
-Left: cables and strips are still one input each in "rest", so an edit of what the connections read of one (a cross
-section, a link) computes every page again; and the connections of a page read the whole netlist, so an edit that
-changes it computes those of every page and, where they differ, the wiring of every line-up (a symbol moved off its
-wires: 27 s there, 20 s of it the wiring).
+An edit that changes the nets of a page computes again the connections of the pages owning these nets and the wiring of
+the line-ups they reach only (`page_nets`, `wire_conns`: the nets by their place on the page and without the names the
+netlist makes up, both of which shift for every later net). The connections of a page read the cables and jumpers on its
+nets only. The place of a symbol in the panel layout is looked up by its device instead of in every item. One run each
+at 2,000 pages with 170 enclosures in line-ups of five, before and after: a symbol moved off its wires 26.9 s and 2.3 s,
+the cross section of a cable 35.6 s and 1.8 s, an option of a strip 6.9 s and 1.6 s, the first analysis 35.1 s and 8.4 s; about 1.1 s
+of each edit is the 3D routing.
+Left: the nets are cut to pages in one pass over all of them (0.2 to 0.5 s); a net with a terminal on
+another block, a page with a cable per connection or an ID used twice still reads the whole project; an inserted, moved or
+removed page shifts the page index in the connection points of all later pages, so these are computed again; the
+harness assignments, and the first or last jumper of a project, reach every page.
 
 **PR E5 (M to L). Shared pages and groups.** Pages and record groups are held as `Arc` and copied on write
 (`Arc::make_mut`), so query inputs, `History`, `Snapshot` and the writer share them; `set_input` compares pointers
 first. Today each query database keeps its own copy of every page (net, index, panels), `History`'s engine another and
 the session one more, and `Session::snapshot` deep-clones all of them. Test: a snapshot of 2,000 pages allocates no
 page; an edit copies one page.
-Status (2026-12-24): the pages are built, the record groups (devices, strips) are left. `Project::pages` is a `PageList`
-(`model/page_list.rs`), and the query inputs, `History`, `Session::snapshot`, the release snapshots and `Reader::view` hold
+Status (2026-12-26): the pages, the tables by device (devices, strips, plugs, PLC cards), the names and the enclosures of the panel layout are built. `Project::pages` is a `PageList`
+(`model/shared_list.rs`; `Layout::enclosures` is the same list), and the query inputs, `History`, `Session::snapshot`, the release snapshots and `Reader::view` hold
 its pages. On 2,000 pages (`--bench reads`) the pages for a declared check take 0.1 ms instead of a copy of 36 ms, and
-comparing them after an unrelated edit under 0.01 ms instead of 21 ms. A copy of the whole project still takes about 10 ms there:
-that is the tables beside the pages.
+comparing them after an unrelated edit under 0.01 ms instead of 21 ms. `ByDevice` and `NameTable` share
+their rows the same way: on 2,000 pages with 25,365 devices (`--bench copies`) a copy of a project without a panel layout takes
+0.1 ms instead of 12.7 ms. The first edit of a device after a copy takes 0.6 to 1 ms, since it copies the list of the rows. With a
+panel layout a copy still takes about 7 ms, 6 ms of it the layout. The cables take under 0.1 ms and stay a list.
 
 **PR E6 (M). Results cache keyed by file hashes** (with 2.11 and 3.27, one cache layer). The results of each page (its
 scan, index entries, local findings) are stored in `.cache/results/` keyed by the hashes of every input the query read (its engineering file from the
@@ -246,8 +255,12 @@ from the cached page results. Tests: reopening an unchanged 2,000-page project c
 of a session and written by it and, after edits, by the close ([storage.md](../../architecture/storage.md#the-results-cache-roadmap-211)). Different from the plan:
 the findings are not kept per page, since even the local checks read across pages (the readability check places the
 wire numbers of nets that span pages), and a changed part therefore runs every check again; the index entries
-are not kept, since hashing a page costs what building its entries does. Open: findings by the areas a check declares (a
-stable hash of each area), the connections, wiring and routing, and the command line, which does not use the cache.
+are not kept, since hashing a page costs what building its entries does. Since 2026-12-26 the readability and cable
+sizing checks, which were most of the time of an open after a change, read each potential and device once instead of
+once per page, and the findings of the simulation are kept with the built-in device models. Open, with the numbers in
+storage.md: the findings after a change (naming them by the areas a check declares would spare 1 to 2 s of 14 to 49 s, so
+it is not worth a stable hash of each area until more checks read less than all pages), the connections, wiring and
+routing, and the command line, which does not use the cache.
 
 **PR E7 (S to M). Memory and eviction.** Size accounting per query name; results of pages not shown are dropped after
 a number of revisions (they are recomputable) and inputs of removed pages are evicted (done in #763:
@@ -299,7 +312,7 @@ whoever builds them before A1 merges. 2.11 (results cache) needs the stable inpu
   agree owners; 1.3 should build on A1's token rather than invent its own.
 - **WASM.** No threads in the browser until 1.6; queries must run single threaded and without `std::thread`; keep
   `cfg(target_arch)` out of the crate (AGENTS.md rule).
-- **Memory.** Memo tables for 5,000 pages and (until E5) several copies of each page; Arc sharing (E5, pages done) and the eviction rule (E7).
+- **Memory.** Memo tables for 5,000 pages and (until E5) several copies of each page; Arc sharing (E5, pages and device tables done) and the eviction rule (E7).
 
 ## Tests per step (summary)
 

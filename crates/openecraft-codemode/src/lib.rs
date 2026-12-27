@@ -36,6 +36,16 @@ pub const FORBIDDEN_COMMANDS: &[&str] = &[
     "share_deny",
     "share_confirm_host",
     "branch_merge",
+    // Its conflicts are such a decision too.
+    "branch_update",
+    // Which programs of others run on this computer.
+    "plugin_install",
+    "plugin_list",
+    "plugin_update",
+    "plugin_uninstall",
+    "plugin_trust",
+    "plugin_key",
+    "plugin_sign",
 ];
 
 /// Returns `true` when `name` is barred from being called inside a `run_code` program.
@@ -65,15 +75,6 @@ impl Default for Limits {
             max_result_bytes: 256 * 1024,
         }
     }
-}
-
-/// Whether `run_code` previews changes or commits them as one undo step.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum RunMode {
-    DryRun,
-    #[default]
-    Apply,
 }
 
 /// Which resource limit stopped a program.

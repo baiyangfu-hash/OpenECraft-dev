@@ -325,7 +325,8 @@ impl App {
                             self.insert_center_asked(ui.ctx(), out);
                         }
                         Pane::Properties => {
-                            egui::ScrollArea::vertical().id_salt("props").auto_shrink([false, false]).show(ui, |ui| self.properties(ui, idx));
+                            let out = egui::ScrollArea::vertical().id_salt("props").auto_shrink([false, false]).show(ui, |ui| properties_panel::properties_pane(self.properties_state(), idx, ui)).inner;
+                            self.properties_asked(ui.ctx(), out);
                         }
                         Pane::LayoutSpaces => super::layout_panes::layout_spaces_pane(&mut self.session, &self.plugins, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, ui),
                         Pane::LayoutProperties => super::layout_panes::layout_properties_pane(&mut self.session, &self.plugins, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, ui),
@@ -368,7 +369,8 @@ impl App {
                 self.reports_asked(ui.ctx(), out);
             }
             T::Tables => {
-                let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, ui);
+                let sections = self.sections();
+                let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, &sections, ui);
                 let ctx = ui.ctx().clone();
                 if let Some((name, csv)) = out.csv {
                     self.export(&ctx, name, ("CSV", "csv"), csv);
@@ -405,7 +407,8 @@ impl App {
                 self.page_properties_asked(ui.ctx(), out);
             }
             T::Cables => {
-                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, ui);
+                let sections = self.sections();
+                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, &sections, ui);
                 let ctx = ui.ctx().clone();
                 for e in out.errors {
                     self.notify_error(&ctx, e);
@@ -579,7 +582,10 @@ impl App {
                 }
             }
             T::LibraryItems => super::library_items_ui::library_items_pane(&self.session, &mut self.library_items, ui),
-            T::Standards => super::standards_ui::standards_pane(&mut self.session, &self.plugins, &mut self.standards_ui, ui),
+            T::Standards => {
+                super::standards_ui::standards_pane(&mut self.session, &self.plugins, &mut self.standards_ui, ui);
+                self.standards_asked(ui.ctx());
+            }
             T::ImportPreview => {
                 let out = super::import_preview_ui::import_preview_pane(&mut self.session, &mut self.import_preview, ui);
                 let ctx = ui.ctx().clone();
@@ -636,8 +642,11 @@ impl App {
                 if self.git_ui.runner.is_none() {
                     self.git_ui.runner = Some(crate::jobs::runner(ui.ctx()));
                     self.git_ui.program = crate::io::command_line().map(|exe| super::git_ui::Program::installed(&exe));
+                    self.git_ui.gh = Some(super::git_ui::Gh::on_path());
                 }
                 self.git_ui.beside = self.parked.iter().filter_map(|p| p.session.file_name.as_ref()).map(std::path::PathBuf::from).collect();
+                let selection = &self.editor.selection;
+                self.git_ui.shown = (self.session.page, selection.first().copied().filter(|_| selection.len() == 1));
                 let out = super::git_ui::git_pane(&mut self.session, &self.plugins, &mut self.git_ui, ui);
                 let ctx = ui.ctx().clone();
                 if let Some(e) = out.error {
@@ -789,6 +798,10 @@ impl App {
                 }
             }
             T::PropertyDatabase => {
+                if self.properties_ui.project != self.current {
+                    // The preview of the gallery is of an object of the other project.
+                    self.properties_ui.gallery = None;
+                }
                 self.properties_ui.project = self.current;
                 let out = super::properties_ui::property_db_pane(&mut self.session, &self.plugins, &mut self.properties_ui, ui);
                 let ctx = ui.ctx().clone();
@@ -800,13 +813,14 @@ impl App {
                 }
             }
             T::SymbolEditor => {
-                let out = super::symbol_editor::symbol_editor_pane(&mut self.session, &mut self.symed, &mut self.shell.symbol_pictures_inside, ui);
+                let out = super::symbol_editor::symbol_editor_pane(&mut self.session, &mut self.symed, &mut self.shell.drawing_export, ui);
                 self.symbols_asked(ui.ctx(), out);
             }
             T::BulkReplace => {
                 let can_replace = !self.view_only() && self.plugins.command("update_symbol").is_some();
-                let held = self.pages_held_by_others();
-                let out = openecraft_panes::app::bulk_replace::bulk_replace_pane(ui, &mut self.session, &self.plugins, &mut self.bulk_replace, can_replace, &held);
+                let sections = self.sections();
+                let held = self.pages_left_out(&sections);
+                let out = openecraft_panes::app::bulk_replace::bulk_replace_pane(ui, &mut self.session, &self.plugins, &mut self.bulk_replace, can_replace, &held, &sections);
                 let ctx = ui.ctx().clone();
                 if let Some(n) = out.notice {
                     self.notify(&ctx, n);
@@ -822,7 +836,7 @@ impl App {
                 let reports = super::windows::report_list(&self.session, "");
                 let server_ok = !self.parts_ui.server.read_only() && !self.parts_ui.server.busy();
                 let env = super::forms_ui::FormsEnv { project: self.current, reports: &reports, server_ok };
-                let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, ui);
+                let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, &mut self.shell.drawing_export, ui);
                 self.forms_asked(ui.ctx(), out);
             }
             T::ReportDesigner => {
@@ -860,6 +874,7 @@ impl App {
                 }
             }
             T::Parts => {
+                self.parts_ui.kept = self.limits().find_map(|l| l.parts().map(String::from));
                 let (actions, refused) = super::windows::parts_pane(&mut self.session, &mut self.view_copy, &mut self.parts_ui, &mut self.parts_db, self.closed, ui);
                 if let Some(e) = refused {
                     self.notify_error(ui.ctx(), e);

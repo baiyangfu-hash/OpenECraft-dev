@@ -125,7 +125,9 @@ Linienbreiten, einen dynamischen Text und jede Zeile eines Attributblocks als Te
 die Anschlusspunkte als Blöcke `OEC_PIN` mit Feldern und die Brücken als Linien der Ebene
 `OEC_BRIDGE`; was kein Objekt einer Zeichnung aufnimmt, etwa Bedingungen, steht in verborgenen
 Feldern. Bei einem Symbol mit PNG- oder JPEG-Bildern fragt ein Dialog, ob sie als Dateien neben der
-Zeichnung geschrieben werden oder die Zeichnung eine Datei mit Platzhaltern ist. *Importieren…*
+Zeichnung geschrieben werden oder die Zeichnung eine Datei mit Platzhaltern ist. Der Dialog bietet
+auch die **Rasterpunkte** um das Symbol an, um Anschlusspunkte im CAD-Programm auszurichten: Sie
+liegen auf dem gesperrten Layer `OEC_GRID` und werden nie zurückgelesen. *Importieren…*
 liest eine solche Zeichnung zurück, auch nach Änderungen in einem CAD-Programm, und die
 Zeichnung jedes anderen Programms als Grafik eines neuen Symbols; enthält das geöffnete
 Symbol Objekte, fragt der Editor, ob die Zeichnung daran angehängt wird. Eine Zeichnung
@@ -178,7 +180,8 @@ Bibliothekssymbol fehlt, werden nicht getauscht.
 **Alle N Symbole dieses Typs ersetzen** in dieser Auswahl ersetzt stattdessen alle
 Platzierungen dieses Symboltyps im Projekt (ein Maßstab wird übergangen), jede
 behält ihren Maßstab, in einem Rückgängig-Schritt (`replace_symbol_for_all`); Platzierungen auf freigegebenen
-Seiten und auf Seiten, die von anderen Benutzern gesperrt sind, bleiben unverändert.
+Seiten, auf Seiten, die von anderen Benutzern gesperrt sind, und auf Seiten, die ein Arbeitsabschnitt hält, bleiben
+unverändert; die Auswahl nennt vorher, wie viele ein Abschnitt hält.
 Ohne etwas auf den Seiten zu markieren, listet der Bereich **Symbole massenweise ersetzen**
 (Menüband **Stammdaten**, Gruppe **Symbole**, oder **Ansicht › Fenster**) jedes im Projekt
 platzierte Symbol mit der Anzahl seiner Platzierungen (`list_symbol_types`). Wird eines
@@ -203,6 +206,27 @@ eine Eigenschaftsauswahl für eine Eigenschaft und Knöpfe zum Verschieben und L
 **Eigenschaft hinzufügen** fügt eine Eigenschaft als neuen Teil an, und **Hinzufügen** bietet
 Texte, Funktionen, Bedingungen, einen **Trenntext** (in einem Join) und Variablen. Fehler und
 die geschätzten Schritte erscheinen bei jeder Änderung; ein Speichern ist ein Rückgängig-Schritt.
+
+Ein Format kann auch eine **Liste** definieren, etwa die E/A-Punkte einer Karte oder die Anschlusspunkte eines
+Betriebsmittels: Es beginnt mit `each point in connection_points`, und jede weitere Zeile ist ein Teil eines Eintrags
+(`name: point.name`). Jeder Eintrag hat dann eigene Texte (`user.points[2].name`). Das Eigenschaftsraster zeigt die Liste
+in einer Zeile, die sich zu ihren Einträgen öffnet, und **Alle platzieren** unter **Eigenschaftsplatzierung** setzt alle Texte in Zeilen
+neben das Symbol. Die Registerkarte **Galerie** der **Eigenschaftsdatenbank** hat vorgefertigte Formate, etwa eine
+SPS-E/A-Tabelle, eine SPS-E/A-Liste oder die Verdrahtung eines Betriebsmittels, mit einer Vorschau; eines gehört erst
+nach **Zum Projekt hinzufügen** zum Projekt.
+
+Der Funktionstext enthält nur, was eingegeben wurde. **Automatischer Funktionstext** zeigt diesen Text und, wo keiner
+eingegeben wurde, was ein Format ergibt; ohne Format ist es der Pfadfunktionstext der Spalte. **Format des automatischen
+Funktionstexts** wird für das Projekt, in einer Funktionsdefinition oder für eine einzelne Funktion gesetzt. Mit
+`connection_points.signal_target` folgt es dem Signal durch Klemmen, Stecker und Abbruchstellen, auch auf andere Seiten,
+bis zum ersten Betriebsmittel, das es unterbricht: Ein SPS-Eingang zeigt dann den Text seines Sensors.
+`enter_automatic_function_texts` trägt die Texte ein, wo keiner eingegeben ist, damit sie bei Änderungen der Schaltung
+bleiben.
+
+Auch der Symboleditor zeigt die Einträge einer Liste: Wählen Sie einen für eine Zeile eines Attributblocks, und
+**Wiederholen** kopiert die ausgewählten Texte, Rahmen und Linien für die folgenden Einträge, wie unten für die
+E/A-Punkte. **Position als Querverweis** ist der Ort einer Funktion so kurz wie ein Querverweis auf der Seite, die ihn
+zeigt (`/4.2`).
 
 Das Symbol einer SPS-Karte oder ihre Übersicht kann die E/A-Punkte des Betriebsmittels zeigen: **E/A-Punkt: Adresse
 [n]**, **E/A-Punkt: Beschreibung [n]** und **E/A-Punkt: Position [n]** sind die Adresse, der Funktionstext und der

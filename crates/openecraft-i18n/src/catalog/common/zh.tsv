@@ -113,10 +113,12 @@ Compacting the database…	正在压缩数据库…
 Company	公司
 Component	单个零件
 Components (assembly)	构件（组件）
+Condition	条件
 Conductor	导体
 Conductor material	导体材料
 Configurator	配置器
 Connect	连接
+Connected devices	已连接的设备
 Connected to	连接到
 Connecting…	正在连接…
 Connection class	连接类别
@@ -183,6 +185,7 @@ Device description	设备描述
 Device tag	设备标识符
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	支架接地导体所连接的设备（接地母线或等电位连接母线）；空：无
 Device {}	设备 {}
+Device {} already exists	设备 {} 已存在
 Devices	设备
 Diameter (mm)	直径 (mm)
 Dimensions	尺寸
@@ -281,6 +284,7 @@ Gives up a subproject: its pages are unlocked again	放弃子项目：其页重�
 Gland plate	法兰板
 Glare rating	眩光评级
 Graphics	图形
+Grid	栅格
 Group	组
 Group the pages by structure	按结构对页分组
 Groups	组
@@ -356,7 +360,7 @@ Legal and privacy	法定信息与隐私
 Legal notice	法定信息
 Legal notice of the operator, disclaimer and privacy notice	运营者的法定信息、免责声明和隐私声明
 Length	长度
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	线槽之间的导线和软管所计的长度，单位 mm（0：按绘制）
+Length counted for what runs along it, in mm (0: as drawn)	沿此路径布设的所有线缆所计的长度，单位 mm（0：按绘制）
 Letter-code class	字母代码类别
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	字母 A 到 Z，其他可接受的代码写在 | 之后（QA|FC）；留空：符号的字母
 Level	液位
@@ -439,6 +443,7 @@ Name of the copy	副本名称
 Name of the plot, e.g. the cadastral parcel	场地名称，例如地籍宗地
 Name of the point, e.g. a survey point	点的名称，例如测量点
 Name of the template	模板名称
+Name of the title block	标题栏名称
 Net	网络
 Never	从不
 New group	新建组
@@ -634,6 +639,7 @@ Power (kW)	功率 (kW)
 Power loss	功率损耗
 Power supply unit	电源
 Pre-planning	预规划
+Preferred: the routing takes a longer way along it	优先：即使路线更长也沿此路径布线
 Press	压力机
 Previous page	上一页
 Price	价格
@@ -754,6 +760,7 @@ Saved catalog {}	已保存目录 {}
 Saved user {}	已保存用户 {}
 Saved {}	已保存 {}
 Scale	比例
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	图纸比例：1:20 的图纸填 20，其标题栏按 20 倍大小绘制（默认：1）
 Scenarios	场景
 Schematic	原理图
 Screw	螺钉
@@ -875,6 +882,7 @@ The plugin Sheets is switched off	插件图纸已关闭
 The plugin of the lighting calculation is switched off	照明计算的插件已关闭
 The project changed: the simulation starts at rest again	项目已更改：仿真重新从初始状态开始
 The project has no circuits fed from the mains	项目中没有由电网供电的回路
+The project has no collected file {}	项目中没有已收集的文件 {}
 The project name is empty	项目名称为空
 The reference drawing {} has no linked file	参考图纸 {} 没有关联文件
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	场地的参考点没有纬度和经度：无法确定太阳的位置
@@ -922,6 +930,7 @@ Unknown macro	未知宏
 Unknown macro box	未知宏边框
 Unknown name {} in the formula	公式中有未知名称 {}
 Unknown node: {}	未知节点：{}
+Unknown object class: {}	未知对象类别：{}
 Unknown option {}	未知选项 {}
 Unknown parameter: {}	未知参数：{}
 Unknown part: {}	未知部件：{}
@@ -949,6 +958,7 @@ Value	值
 Variant	变体
 Variant of the macro (default: its first)	宏的变体（默认：第一个）
 Version	版本
+View	视图
 Viewer	查看者
 Visual inspection	目视检查
 Voltage	电压

@@ -12,6 +12,7 @@ use crate::geom::{p, P};
 use crate::model::region::Region;
 use crate::model::{natural_cmp, Cable, CableDef, ConnDef, Dimension, ImageItem, Junction, Page, PageList, Project, Shape, SymbolInst, TextItem, Wire};
 use crate::model::page_graphics::DiskCell;
+use crate::model::report_blocks::ReportPart;
 use crate::model::PageGraphics;
 use crate::model::compare::Stored;
 use crate::model::symlib::SymbolList;
@@ -113,7 +114,7 @@ fn placement_of(s: &SymbolInst) -> String {
     if s.is_placement() { format!("#{}", s.function) } else { String::new() }
 }
 
-fn symbol_details(o: &SymbolInst, n: &SymbolInst) -> Vec<Detail> {
+pub(crate) fn symbol_details(o: &SymbolInst, n: &SymbolInst) -> Vec<Detail> {
     let mut d = changed(&[
         (tr_const!("Symbol"), o.sym.clone(), n.sym.clone()),
         (tr_const!("Device tag"), o.tag.clone(), n.tag.clone()),
@@ -143,7 +144,7 @@ fn symbol_details(o: &SymbolInst, n: &SymbolInst) -> Vec<Detail> {
     d
 }
 
-fn wire_details(o: &Wire, n: &Wire) -> Vec<Detail> {
+pub(crate) fn wire_details(o: &Wire, n: &Wire) -> Vec<Detail> {
     let d = changed(&[
         (tr_const!("Colour"), o.color.clone(), n.color.clone()),
         (tr_const!("Cross-section"), o.cross_section.clone(), n.cross_section.clone()),
@@ -154,7 +155,7 @@ fn wire_details(o: &Wire, n: &Wire) -> Vec<Detail> {
     if d.is_empty() { vec![Detail { field: tr_const!("Other properties"), old: String::new(), new: String::new() }] } else { d }
 }
 
-fn text_details(o: &TextItem, n: &TextItem) -> Vec<Detail> {
+pub(crate) fn text_details(o: &TextItem, n: &TextItem) -> Vec<Detail> {
     let d = changed(&[
         (tr_const!("Text"), o.text.clone(), n.text.clone()),
         (tr_const!("Position"), xy(o.pos), xy(n.pos)),
@@ -225,6 +226,13 @@ fn numbers_by_wire(page: &Page) -> Vec<ConnDef> {
 
 fn mid(a: P, b: P) -> P {
     p((a.x + b.x) / 2.0, (a.y + b.y) / 2.0)
+}
+
+/// The page shows another report or belongs to another block. The hidden ID of the block alone is no change: the same
+/// block may have another one in another project.
+fn report_changed(old: &Page, new: &Page) -> bool {
+    let unlinked = |pg: &Page| pg.report.clone().map(|r| ReportPart { block_id: 0, ..r });
+    old.report != new.report && unlinked(old) != unlinked(new)
 }
 
 /// Item level differences between two page lists (matched by page and item ids).
@@ -327,7 +335,7 @@ pub fn compare_drawn<'a>(old: impl IntoIterator<Item = &'a Page>, new: impl Into
                     (tr_const!("Reference drawings"), dd.refs_changed),
                     (tr_const!("Page properties"), o.values != n.values),
                     (tr_const!("Macro"), o.macro_boxes != n.macro_boxes),
-                    (tr_const!("Report"), o.report != n.report),
+                    (tr_const!("Report"), report_changed(o, n)),
                 ] {
                     if differs {
                         details.push(Detail { field, old: String::new(), new: String::new() });
@@ -390,10 +398,7 @@ pub fn marked_index(prj: &Project) -> Option<usize> {
 /// project does not have.
 pub fn set_marking(prj: &mut Project, style: Option<&str>, since: Option<&str>) -> Result<(), String> {
     if let Some(name) = style.map(str::trim) {
-        if !name.is_empty() && !prj.revision_marking.styles.iter().any(|s| s.name == name) {
-            return Err(tr_fmt!("No revision style {}", name));
-        }
-        let id = if name.is_empty() { String::new() } else { prj.library_id(crate::model::revision_style::KIND, name) };
+        let id = if name.is_empty() { String::new() } else { prj.id_of_key(crate::model::revision_style::KIND, name).ok_or_else(|| tr_fmt!("No revision style {}", name))? };
         prj.choose_revision_style(&id)?;
     }
     if let Some(name) = since.map(str::trim) {
@@ -530,11 +535,11 @@ pub fn set_index_scheme(prj: &mut Project, name: &str) -> Result<(), String> {
     if name.is_empty() {
         return prj.choose_revision_index_scheme("");
     }
-    let Some(scheme) = prj.revision_marking.index_schemes.iter().find(|s| s.name == name) else {
+    let Some(scheme) = prj.library_revision_index_scheme(name) else {
         return Err(tr_fmt!("No numbering scheme of the revision index {}", name));
     };
     scheme.check()?;
-    let id = prj.library_id(crate::model::revision_index::KIND, name);
+    let id = prj.id_of_key(crate::model::revision_index::KIND, name).unwrap_or_default();
     prj.choose_revision_index_scheme(&id)
 }
 

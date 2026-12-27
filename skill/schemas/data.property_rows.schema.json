@@ -8417,28 +8417,7 @@
           "description": "Drive: device type",
           "title": "function.drive_device_type"
         },
-        "0.532": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "properties": {
-                "bool": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "bool"
-              ],
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/value"
-            }
-          ],
-          "description": "Macro project",
-          "title": "project.macro_project"
-        },
-        "0.533": {
+        "0.536": {
           "anyOf": [
             {
               "additionalProperties": false,
@@ -8456,8 +8435,8 @@
               "$ref": "#/$defs/value"
             }
           ],
-          "description": "Macro: name",
-          "title": "page.macro_name"
+          "description": "Format of the automatic function text",
+          "title": "function.automatic_text_format"
         },
         "0.54": {
           "anyOf": [

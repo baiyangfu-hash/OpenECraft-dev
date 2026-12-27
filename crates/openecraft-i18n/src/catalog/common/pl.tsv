@@ -118,10 +118,12 @@ Compacting the database…	Kompaktowanie bazy danych…
 Company	Firma
 Component	Element pojedynczy
 Components (assembly)	Komponenty (zespół)
+Condition	Warunek
 Conductor	Przewód
 Conductor material	Materiał żyły
 Configurator	Konfigurator
 Connect	Połącz
+Connected devices	Podłączone urządzenia
 Connected to	Połączono z
 Connecting…	Łączenie…
 Connection class	Klasa połączenia
@@ -190,6 +192,7 @@ Device tag	Oznaczenie urządzenia
 Device tag of the board (default: the next free one)	Oznaczenie urządzenia płytki (domyślnie: następne wolne)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Urządzenie, do którego biegnie przewód uziemiający konstrukcji (szyna uziemiająca lub wyrównawcza); puste: brak
 Device {}	Urządzenie {}
+Device {} already exists	Urządzenie {} już istnieje
 Devices	Urządzenia
 Diameter (mm)	Średnica (mm)
 Dimensions	Wymiary
@@ -291,6 +294,7 @@ Gives up a subproject: its pages are unlocked again	Porzuca podprojekt: jego str
 Gland plate	Płyta dławicowa
 Glare rating	Wskaźnik olśnienia
 Graphics	Grafika
+Grid	Siatka
 Group	Grupa
 Group the pages by structure	Grupuj strony według struktury
 Groups	Grupy
@@ -367,7 +371,7 @@ Legal and privacy	Informacje prawne i prywatność
 Legal notice	Nota prawna
 Legal notice of the operator, disclaimer and privacy notice	Nota prawna operatora, wyłączenie odpowiedzialności i informacja o ochronie prywatności
 Length	Długość
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Długość w mm liczona dla przewodów i węży między korytkami kablowymi (0: jak narysowano)
+Length counted for what runs along it, in mm (0: as drawn)	Długość w mm liczona dla wszystkiego, co nią biegnie (0: jak narysowano)
 Letter-code class	Klasa kodu literowego
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litery od A do Z, dalsze dopuszczalne kody po | (QA|FC); puste: litery symboli
 Level	Poziom
@@ -450,6 +454,7 @@ Name of the copy	Nazwa kopii
 Name of the plot, e.g. the cadastral parcel	Nazwa działki, np. działka ewidencyjna
 Name of the point, e.g. a survey point	Nazwa punktu, np. punkt osnowy
 Name of the template	Nazwa szablonu
+Name of the title block	Nazwa tabliczki rysunkowej
 Net	Sieć
 Never	Nigdy
 New group	Nowa grupa
@@ -645,6 +650,7 @@ Power (kW)	Moc (kW)
 Power loss	Straty mocy
 Power supply unit	Zasilacz
 Pre-planning	Planowanie wstępne
+Preferred: the routing takes a longer way along it	Preferowana: prowadzenie wybiera nią nawet dłuższą drogę
 Press	Prasa
 Previous page	Poprzednia strona
 Price	Cena
@@ -766,6 +772,7 @@ Saved catalog {}	Zapisano katalog {}
 Saved user {}	Zapisano użytkownika {}
 Saved {}	Zapisano {}
 Scale	Skala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Skala rysunku: 20 dla rysunku 1:20, którego tabliczka jest narysowana 20 razy większa (domyślnie: 1)
 Scenarios	Scenariusze
 Schematic	Schemat
 Screw	Śruba
@@ -888,6 +895,7 @@ The plugin Sheets is switched off	Wtyczka Arkusze jest wyłączona
 The plugin of the lighting calculation is switched off	Wtyczka obliczeń oświetlenia jest wyłączona
 The project changed: the simulation starts at rest again	Projekt się zmienił: symulacja ponownie zaczyna od stanu spoczynku
 The project has no circuits fed from the mains	Projekt nie ma obwodów zasilanych z sieci
+The project has no collected file {}	Projekt nie ma zebranego pliku {}
 The project is in no commit yet	Projekt nie jest jeszcze w żadnym commicie
 The project is not a project folder or split project	Projekt nie jest ani folderem projektu, ani projektem dzielonym
 The project name is empty	Nazwa projektu jest pusta
@@ -938,6 +946,7 @@ Unknown macro	Nieznane makro
 Unknown macro box	Nieznana ramka makra
 Unknown name {} in the formula	Nieznana nazwa {} w formule
 Unknown node: {}	Nieznany węzeł: {}
+Unknown object class: {}	Nieznana klasa obiektu: {}
 Unknown option {}	Nieznana opcja {}
 Unknown parameter: {}	Nieznany parametr: {}
 Unknown part: {}	Nieznany artykuł: {}
@@ -965,6 +974,7 @@ Value	Wartość
 Variant	Wariant
 Variant of the macro (default: its first)	Wariant makra (domyślnie: pierwszy)
 Version	Wersja
+View	Widok
 Viewer	Przeglądający
 Visual inspection	Oględziny
 Voltage	Napięcie

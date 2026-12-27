@@ -222,6 +222,10 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8], taken: &B
     if path.replace('\\', "/").ends_with("data/layout.json") {
         one_rule_per_route(base.iter_mut().chain([&mut ours, &mut theirs]).collect());
     }
+    if path.replace('\\', "/").ends_with("data/report_blocks.json") {
+        let known: Vec<(String, u64)> = base.iter().chain([&ours, &theirs]).flat_map(block_ids).collect();
+        base.iter_mut().chain([&mut ours, &mut theirs]).for_each(|side| name_block_ids(side, &known));
+    }
     let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
     // The order of a list, also that of a kind of the library (`library/general/part.order.json`).
     let index = name.ends_with(&format!(".{}", super::INDEX_EXT));
@@ -299,6 +303,7 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8], taken: &B
     // merged standards hold items (one side added them, the other wrote the older format).
     if m.index || name == "project.json" {
         lost_schemes(base.as_ref(), &ours, &theirs, &mut m.found);
+        lost_standard_items(base.as_ref(), &ours, &theirs, &mut m.found);
         keep_names(&mut merged, [&ours, &theirs]);
         let newest = [&ours, &theirs].into_iter().filter_map(format_of).max();
         let content = holds_standards(&merged).then_some(crate::model::STANDARDS_FORMAT);
@@ -394,6 +399,38 @@ fn one_rule_per_route(mut sides: Vec<&mut Node>) {
                     *value = Node::Value((*id).into());
                 }
             }
+        }
+    }
+}
+
+/// The names and IDs of the report blocks `side` that have one.
+fn block_ids(side: &Node) -> Vec<(String, u64)> {
+    let Node::List(blocks) = side else { return Vec::new() };
+    blocks.iter().map(|b| (block_name(b), number(b, "id"))).filter(|(_, id)| *id != 0).collect()
+}
+
+fn block_name(block: &Node) -> String {
+    match field_named(block, "name") {
+        Some(Node::Value(Value::String(name))) => name.clone(),
+        _ => String::new(),
+    }
+}
+
+/// The report blocks `side` of an older file with the IDs opening it gives them
+/// ([`crate::model::Project::settle_report_blocks`]), so that the blocks of all sides merge one by one. A block whose ID
+/// an older version dropped takes the one the block of its name has on another side (`known`).
+fn name_block_ids(side: &mut Node, known: &[(String, u64)]) {
+    let Node::List(blocks) = side else { return };
+    let mut taken: BTreeSet<u64> = blocks.iter().map(|b| number(b, "id")).collect();
+    for block in blocks.iter_mut().filter(|b| number(b, "id") == 0) {
+        let name = block_name(block);
+        let named = crate::model::report_blocks::id_by_name(&name, |id| taken.contains(&id));
+        let other = known.iter().find(|(n, id)| *n == name && !taken.contains(id)).map(|(_, id)| *id);
+        let id = if known.iter().any(|(_, id)| *id == named) { named } else { other.unwrap_or(named) };
+        taken.insert(id);
+        if let Node::Map(fields) = block {
+            fields.retain(|(key, _)| key != "id");
+            fields.insert(0, ("id".into(), Node::Value(id.into())));
         }
     }
 }
@@ -654,6 +691,51 @@ fn lost_schemes(base: Option<&Node>, ours: &Node, theirs: &Node, found: &mut Vec
     }
 }
 
+/// Items of standards: `<standard>/<kind>` and key.
+type Keys = BTreeSet<(String, String)>;
+
+/// The items of the standards the index holds (`project.standards.libraries`), as `<standard>/<kind>` and key.
+fn held_standards(index: &Node) -> Keys {
+    let libraries = field_named(index, "project").and_then(|project| field_named(project, "standards")).and_then(|standards| field_named(standards, "libraries"));
+    let mut out = BTreeSet::new();
+    let Some(Node::Map(libraries)) = libraries else { return out };
+    for (standard, library) in libraries {
+        let Node::Map(kinds) = library else { continue };
+        for (kind, items) in kinds {
+            out.extend(super::library::keys_held(kind, items).into_iter().map(|key| (super::library::kind_in(standard, kind), key)));
+        }
+    }
+    out
+}
+
+/// The items of the standards the index of a project folder names as library files (`filed`), as [`held_standards`].
+fn filed_standards(index: &Node) -> Keys {
+    let Some(Node::Map(filed)) = field_named(index, "filed") else { return BTreeSet::new() };
+    let keys = |keys: &Node| match keys {
+        Node::List(keys) => keys.iter().filter_map(|key| match key {
+            Node::Value(Value::String(key)) => Some(key.clone()),
+            _ => None,
+        }).collect(),
+        _ => Vec::new(),
+    };
+    filed.iter().filter(|(kind, _)| kind.contains('/')).flat_map(|(kind, held)| keys(held).into_iter().map(|key| (kind.clone(), key))).collect()
+}
+
+/// [`lost_schemes`] of the items of the standards other than General, which the base held in `project.json` (a folder
+/// before layout 29).
+fn lost_standard_items(base: Option<&Node>, ours: &Node, theirs: &Node, found: &mut Vec<Found>) {
+    let Some(base) = base else { return };
+    let base_filed = filed_standards(base);
+    let sides = [ours, theirs].map(|side| (held_standards(side), filed_standards(side)));
+    for item in held_standards(base).difference(&base_filed) {
+        let gone = |(held, filed): &(Keys, Keys)| !held.contains(item) && !filed.contains(item);
+        let moved = |(_, filed): &(Keys, Keys)| filed.contains(item);
+        if let Some(by) = side_of(gone(&sides[0]) && moved(&sides[1]), gone(&sides[1]) && moved(&sides[0])) {
+            found.push(Found::new(format!("project.standards.libraries/{}[{}]", item.0, item.1), Change::Deleted(by)));
+        }
+    }
+}
+
 /// An order of the parts that names part files (`SIE/3RT2015-1BB41`, layout 6 and later), not
 /// only the files of the older names (`<name>~<hash>`).
 fn part_stems(node: &Node) -> bool {
@@ -719,8 +801,12 @@ fn format_of(index: &Node) -> Option<crate::model::FileFormat> {
     }
 }
 
-/// Whether a standard of the index holds an item (`project.standards.libraries`).
+/// Whether a standard of the index holds an item: in the index (`project.standards.libraries`), or in a library file,
+/// whose keys the index of a folder names.
 fn holds_standards(index: &Node) -> bool {
+    if !filed_standards(index).is_empty() {
+        return true;
+    }
     let Node::Map(fields) = index else { return false };
     let Some(Node::Map(project)) = get(fields, "project") else { return false };
     let Some(Node::Map(standards)) = get(project, "standards") else { return false };

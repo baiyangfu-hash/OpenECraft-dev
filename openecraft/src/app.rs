@@ -12,12 +12,10 @@ use crate::mounting_ui::MountingUi;
 use crate::wiring_ui::WiringUi;
 use crate::parts_ui::{PartsAction, PartsUi};
 use openecraft_core::model::*;
-use openecraft_core::netlist::{pin_designation, PinRef};
 use openecraft_core::ops;
 use openecraft_core::issue::Severity;
-use openecraft_core::structure::{self, Dt};
-use openecraft_core::symbols::Func;
-use openecraft_core::{potentials, properties, sample, translation, wirenum};
+use openecraft_core::structure;
+use openecraft_core::{sample, translation};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::logos;
 use egui::{Key, RichText};
@@ -101,7 +99,6 @@ mod preplanning_ui;
 mod workspaces_ui;
 mod window_frame_ui;
 mod process_ui;
-mod typed_text;
 mod simulation_ui;
 mod lighting_ui;
 mod singleline_ui;
@@ -114,7 +111,6 @@ mod review_ui;
 mod revisions_ui;
 mod report_blocks_ui;
 use openecraft_panes::app::{report_designer_ui, working_sections_ui};
-mod report_page_ui;
 mod symbol_editor;
 mod update_ui;
 mod vault_ui;
@@ -389,6 +385,7 @@ pub struct App {
     branches_ui: branches_ui::BranchesUi,
     /// The state of the git repository of the project (roadmap 3.29).
     git_ui: git_ui::GitUi,
+    git_clone: git_ui::CloneUi,
     /// Built-in and external plugins (`openecraft_api`).
     plugins: openecraft_api::Plugins,
     assistant: crate::assistant::Assistant,
@@ -837,10 +834,11 @@ impl App {
             library_sync: Default::default(),
             library_polled: 0.0,
             library_master_due: false,
-            library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: None },
+            library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: Vec::new() },
             requests_ui: Default::default(),
             branches_ui: Default::default(),
             git_ui: git_ui::GitUi::with_answers(git_answers),
+            git_clone: Default::default(),
             plugins,
             assistant: crate::assistant::Assistant::new(assistant),
             plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders).with_trusted(script_triggers).with_store(stored::app_store(), &cc.egui_ctx, disabled_plugins).with_asks(asks),
@@ -1372,8 +1370,10 @@ impl App {
             self.activate(crate::projects::MAIN);
         }
         self.fold_projects();
-        self.tell_saves(ctx, true);
         let close = matches!(r, Replace::Close { .. });
+        if !self.copies_done(ctx, close) {
+            return;
+        }
         let dirty = self.session.leaves_unsaved() || (close && self.parked.iter().any(|p| p.session.leaves_unsaved()));
         if let Some(r) = self.discard.request(dirty, r) {
             self.perform(ctx, r);
@@ -1414,6 +1414,10 @@ impl App {
             Replace::Copy => self.remote.copy(),
             Replace::Vault(file) => self.vault.download(*file, crate::vault::Use::Project),
             Replace::Close { restart } => {
+                // One the question about unsaved changes was asked over.
+                if !self.copies_done(ctx, true) {
+                    return;
+                }
                 self.activate(crate::projects::MAIN);
                 // The project, not a branch of it, is reopened at the next start.
                 if self.session.branch_name().is_some() {
@@ -1775,6 +1779,8 @@ impl App {
     fn refresh_session(&mut self, ctx: &egui::Context, editing: bool) {
         if self.plugins_ui.load_kept(&mut self.plugins) {
             self.session.plugins_changed();
+            // One of them may ask.
+            ctx.request_repaint();
         }
         self.route_elsewhere();
         self.check_elsewhere(ctx);
@@ -2585,6 +2591,6 @@ fn ordered_page_tabs(prj: &Project, opened: &[u64]) -> Vec<u64> {
 }
 
 #[cfg(test)]
-mod test_steps;
+use openecraft_panes::test_steps;
 #[cfg(test)]
 mod tests;

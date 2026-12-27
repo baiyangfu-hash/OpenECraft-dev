@@ -284,7 +284,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   hold items is written in file format 9, which older versions refuse.
 - A **project folder** `Name.oecproj` keeps the project as readable files: the file
   `Name.oecproj` (name, file format, project ID, standards), `project.json`, and the
-  folders `pages`, `data`, `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme, macro, property arrangement, function definition, property definition, global replacement table, page template, layer, report form, rule set, labeling scheme and report definition, and one each for the plot style table and the dictionary, in `library/general/<kind>/`; a part in the folder of its manufacturer prefix, named by its part number, `library/general/part/SIE/3RT2015-1BB41.json`). Give a `.oecproj` file as
+  folders `pages`, `data`, `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme, macro, property arrangement, function definition, property definition, global replacement table, page template, layer, report form, rule set, labeling scheme and report definition, and one each for the plot style table and the dictionary, in `library/general/<kind>/`; a part in the folder of its manufacturer prefix, named by its part number, `library/general/part/SIE/3RT2015-1BB41.json`; the items of another standard of the project, each with an ID of its own, in `library/<standard>/<kind>/` (the `.oecproj` file names the standards; a folder of a standard it does not name is kept, told and not read, and `apply_library_files` takes it)). Give a `.oecproj` file as
   `--project` or `path`: every command that changes the project writes the changed files
   at once, so there is nothing to save. `convert_project --format oecproj` writes one,
   `--format oecz` packs it with its `library` files, `--format oec` exports it. A
@@ -343,6 +343,18 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   undone, `check` still accepts the history, and `project_history` names the day in
   `cleaned_before`. The revisions of the library items stay. A history that `check` warns of
   is not cleaned.
+- **Deleted objects of a project folder:** `list_deletions` lists the objects that a revision
+  or checkpoint (`--revision B1`, else the last released revision) or an earlier copy of the
+  project (`--other @file`) has and the project no longer has: each with its ID, name and page,
+  and with the time (UTC), author, client, session, front end and command of its deletion from
+  `history/`. These are `null` when the history does not tell: the line was cleaned up,
+  the object went without a deletion of its own, as when a model option is switched off, or
+  a later step replaced the project or all objects of the kind. They are also `null` for a
+  terminal strip, plug or PLC card that was removed while its device stays. A deleted page
+  stands for what was on it: its items are not listed. `pages_only` is `true` for a revision
+  that keeps only its pages (a draft, one in review or one released by an old version): deleted
+  devices, cables, harnesses and enclosures are then not listed. Parts, potentials and connection classes have no ID and are left out. The editor's MCP
+  endpoint offers it too.
 - **Project maintenance:** `compress_project` lists what the project no longer uses:
   parts nothing names, structure identifiers and page codes nothing uses, dictionary
   entries of texts that are gone, property arrangements nothing takes and property values
@@ -358,6 +370,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `--kinds layer,symbol` limits it to these kinds. Any text of the project that mentions an item
   keeps it, and so does a revision (`kept_for_revisions`). Items used by hand, such as page
   templates, 3D macros and scripts, stay and are named (`not_judged`).
+  `collect_referenced_files` lists the files that links of texts, properties and parts name by a path, with their
+  size; `--dry_run false` takes those of the project folder into the project, so that archives, backups and copies
+  hold them, and changes the links to `document:<name>` in one undo step. A file outside the project folder, on
+  another computer or larger than 20 MB is only taken when `--files "<path>;<path>"` names it. The originals stay.
+  `list_referenced_files` lists what the project holds, `export_collected_file --name manual.pdf --path out.pdf`
+  writes a file out again, and `remove_collected_file` drops one no link names any more.
   `reorganize_project` keeps a copy of a project folder beside it
   (`<folder>.reorganized-<date>.bak`), writes every file again in the current layout and
   format, removes the files of pages and records the project no longer has and runs the
@@ -604,7 +622,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   replays its journal, so nothing is lost. A one-shot run of the command line never hosts:
   it writes the files before it ends. An `open_project` or a `save_project` elsewhere that fails keeps the folder hosted. A `save_project` onto a project folder another program has open is refused. The tools that read or write the files of the folder it
   hosts (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`,
-  `reorganize_project`, `file_schemas`, `project_history`, `library_history`) write them first. Files another program changed meanwhile (a hand
+  `reorganize_project`, `file_schemas`, `project_history`, `list_deletions`, `library_history`) write them first. Files another program changed meanwhile (a hand
   edit, a checkout of git) are kept: the server reads the project again with them, makes its
   own changes on it again (where both changed one value, the file keeps its value) and says
   so in the answer of the tool or on stderr. A request that waits longer than 60 s for the
@@ -812,7 +830,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   narrows the level, and the other blocks and fixed pages stay as they are;
   `delete_report_level` deletes the blocks of a level with the pages they generated.
   Each is one undo step. `list_report_blocks` and `list_report_tree` say which blocks are
-  `out_of_date`; `set_report_block --frozen true` keeps the pages of a block as they are.
+  `out_of_date`; `set_report_block --frozen true` keeps the pages of a block as they are,
+  `detach_report_pages --name List` makes these pages of their own, and
+  `generate_report_blocks --out_of_date true` generates only the blocks out of date, also
+  as the last step of a batch.
+  `--empty_page true` keeps one page without rows for a report with pages per group that has none.
+  `set_setting --key regenerate_report_blocks --value true` has them generated again at the
+  end of each batch (`batch`, `run_code`, a stored script, a project of `run_script`), in
+  its undo step; it is off by default.
 
 The MCP server is `openecraft-cli` of the packages: on Windows the setup component
 *Command line and MCP server* (installation type *Full*, not part of *Editor*), in
@@ -897,6 +922,13 @@ Tools that write project files on disk or set up git (`run_script`, `convert_pro
 `save_project`, `extract_subproject` and `archive_project` replace no file that exists. The files of exports and reports are limited by
 `OPENECRAFT_MCP_ROOT` and `OPENECRAFT_MCP_TOOLS` only, not by the branch. Making and
 discarding a branch needs the right to edit the project, and a branch another program changed is not written over.
+
+`branch_update` takes what the project changed since the branch was made, or last updated, into the branch the tools work on, as one
+undo step of the branch (`--name <name>` from the project, where it cannot be undone). It reads the project as its folder holds it and
+merges by the same rules, with `--dry_run` and `--take` as above; `updated` is false when there is nothing new. The project as it is
+becomes the start of the branch, so `branch_changes` lists the branch's own changes alone and neither the next update nor the merge
+brings the same conflicts again. After a merge of the branch it is refused, since an undo of the merge would then lose the branch's
+work, until the merge is undone. An agent kept on a branch may update it, a program of `run_code` may not.
 
 `branch_create --name <name> --section <section>` limits the branch to a [working section](features/reports-and-checks.md):
 it may change the objects the section holds at that moment and new ones its filter selects, and everything else is there to

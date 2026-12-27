@@ -93,6 +93,12 @@ impl PropRows {
         })
     }
 
+    /// The objects whose rows differ in `other`.
+    pub fn differing(&self, other: &PropRows) -> std::collections::BTreeSet<ObjectId> {
+        let lacks = |a: &PropRows, b: &PropRows| a.rows.iter().filter(|(key, cell)| b.rows.get(key) != Some(cell)).map(|(key, _)| key.0).collect::<Vec<_>>();
+        lacks(self, other).into_iter().chain(lacks(other, self)).collect()
+    }
+
     pub fn has_object(&self, object: ObjectId) -> bool {
         self.rows.range(object_range(object)).next().is_some()
     }
@@ -130,11 +136,6 @@ impl PropRows {
         out
     }
 
-    /// Whether a row has a property `pick` takes.
-    pub fn any_prop(&self, pick: impl Fn(PropId) -> bool) -> bool {
-        self.rows.keys().any(|k| pick(k.1))
-    }
-
     /// The first counter of a custom property of `client` after those of rows.
     pub fn next_prop_of(&self, client: u16) -> u64 {
         self.rows.keys().map(|k| k.1).filter(|p| !p.is_builtin() && !p.is_none() && p.client() == client).map(|p| p.counter() + 1).max().unwrap_or(0)
@@ -168,6 +169,16 @@ impl PropRows {
         let before = self.rows.len();
         self.rows.retain(|k, c| live(k.0) || matches!(c, Cell::Raw(_)) || !known(k.1));
         before - self.rows.len()
+    }
+
+    /// [`PropRows::retain_objects`] for the objects `gone`, none of which is live: only their rows are looked at.
+    pub fn remove_objects(&mut self, gone: impl IntoIterator<Item = ObjectId>, known: impl Fn(PropId) -> bool) {
+        for id in gone {
+            let dead: Vec<RowKey> = self.rows.range(object_range(id)).filter(|(k, c)| !matches!(c, Cell::Raw(_)) && known(k.1)).map(|(k, _)| *k).collect();
+            for key in dead {
+                self.rows.remove(&key);
+            }
+        }
     }
 
     /// Whether `retain_objects` would remove a row.

@@ -1,7 +1,7 @@
 //! The standards of a project (roadmap 3.6, ADR 0006): an ordered list, first match wins
 //! down to General. The project's own fields (`forms.frames`, `forms.title_blocks`, `forms.reports`,
 //! `forms.schemes`, `forms.report_defs`, `layout.macros`, `page_templates`, `plot_table`, `property_db.replacements`,
-//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`, `numbering_schemes`) are the items of General;
+//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`, `numbering_schemes`, `comparison_schemes`) are the items of General;
 //! [`Standards::libraries`] holds
 //! those of the other standards. Every lookup of an item of a kind a standard can hold
 //! ([`HELD`]) walks the list ([`Project::resolve_with`]): the kind's own list if it has one,
@@ -21,11 +21,16 @@ use super::forms::{Form, ReportDef, ReportForm, ReportScheme};
 use super::frame::PlotFrame;
 use super::graphics::PlotTable;
 use super::integration::{ExportProfile, ImportScheme};
+use super::comparison::ComparisonScheme;
 use super::numbering_schemes::ItemScheme;
 use super::marking;
 use super::properties::ReplacementTable;
 use super::page_templates::PageTemplate;
+use super::checks::CheckScheme;
 use super::panel::PanelMacro;
+use super::props::Scheme as PropertyScheme;
+use super::revision_index::IndexScheme;
+use super::revision_style::RevisionStyle;
 use super::extra::Extra;
 use super::{Page, Project, ReportId, SymbolInst};
 use crate::symlib::SymbolStandards;
@@ -42,7 +47,7 @@ pub const GENERAL: &str = "general";
 pub const ONE: &str = "project";
 
 /// The kinds of library items, as `Project::library_keys` and the library files name them.
-pub const KINDS: [&str; 28] = [
+pub const KINDS: [&str; 29] = [
     "part",
     "symbol",
     "title_block",
@@ -71,6 +76,7 @@ pub const KINDS: [&str; 28] = [
     "segment_definition",
     "script",
     "numbering_scheme",
+    "comparison_scheme",
 ];
 
 /// The kinds that stay General's alone (plan 3.6, "Which kinds belong to a standard"): the plant and
@@ -103,6 +109,11 @@ pub struct Standards {
     /// The items of the standards other than General, by standard.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub libraries: BTreeMap<String, Library>,
+    /// The hidden IDs of the items of [`Standards::libraries`] by standard, kind and key, as
+    /// `Project::library_ids` holds General's: an item without one has the ID derived from its standard, kind and
+    /// key (`Project::derived_standard_library_id`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub ids: BTreeMap<String, BTreeMap<String, BTreeMap<String, String>>>,
     /// The master library of a standard, by standard: a folder of the company of the same
     /// layout whose newer items the editor offers to take (roadmap 3.5); General's only for now.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -192,6 +203,18 @@ impl Standards {
                 }
             }
         }
+        // The IDs go along; where two standards met, the ID of the first item stays.
+        if self.ids.keys().any(|name| Standards::name(name).is_some_and(|n| n != *name)) {
+            for (name, kinds) in std::mem::take(&mut self.ids) {
+                let ids = self.ids.entry(Standards::name(&name).unwrap_or(name)).or_default();
+                for (kind, keys) in kinds {
+                    let of_kind = ids.entry(kind).or_default();
+                    for (key, id) in keys {
+                        of_kind.entry(key).or_insert(id);
+                    }
+                }
+            }
+        }
     }
 
     /// Takes everything about `kinds` out: the items, the lists and the pins, and the standards that
@@ -201,8 +224,39 @@ impl Standards {
             self.kinds.remove(*kind);
             self.pins.remove(*kind);
             self.libraries.values_mut().for_each(|l| l.clear(kind));
+            self.ids.values_mut().for_each(|ids| _ = ids.remove(*kind));
         }
         self.libraries.retain(|_, l| !l.is_empty());
+        self.ids.retain(|_, ids| !ids.is_empty());
+    }
+
+    /// Takes the items of `kind` of `standard` with their IDs as `from` holds them, and nothing else of it.
+    pub fn take(&mut self, standard: &str, kind: &str, from: &Standards) {
+        let library = self.libraries.entry(standard.to_string()).or_default();
+        library.take(kind, from.libraries.get(standard));
+        if library.is_empty() {
+            self.libraries.remove(standard);
+        }
+        let ids = self.ids.entry(standard.to_string()).or_default();
+        match from.ids.get(standard).and_then(|ids| ids.get(kind)) {
+            Some(taken) => _ = ids.insert(kind.to_string(), taken.clone()),
+            None => _ = ids.remove(kind),
+        }
+        if ids.is_empty() {
+            self.ids.remove(standard);
+        }
+    }
+
+    /// The standards other than General the project names, in the order of their precedence, each once: those of its
+    /// list, of the lists of single kinds, then those that hold items.
+    pub fn named(&self) -> Vec<&str> {
+        let mut out: Vec<&str> = Vec::new();
+        for s in self.order.iter().chain(self.kinds.values().flatten()).chain(self.libraries.keys()).map(String::as_str) {
+            if s != GENERAL && !out.contains(&s) {
+                out.push(s);
+            }
+        }
+        out
     }
 
     /// The list a lookup of `kind` walks: the kind's own, else the project's, each standard
@@ -281,6 +335,30 @@ impl Item for marking::Scheme {
     }
 }
 
+impl Item for PropertyScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for CheckScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for RevisionStyle {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for IndexScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
 impl Item for ImportScheme {
     fn key(&self) -> Cow<'_, str> {
         Cow::Borrowed(&self.name)
@@ -297,6 +375,12 @@ impl Item for ExportProfile {
 impl Item for ItemScheme {
     fn key(&self) -> Cow<'_, str> {
         Cow::Borrowed(&self.kind)
+    }
+}
+
+impl Item for ComparisonScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
     }
 }
 
@@ -469,8 +553,20 @@ macro_rules! held_kinds {
                 }
             }
 
+            /// Takes the items of `kind` as `from` holds them (none: no item).
+            fn take(&mut self, kind: &str, from: Option<&Library>) {
+                match kind {
+                    $($kind => self.$field = from.map(|l| l.$field.clone()).unwrap_or_default(),)*
+                    _ => {}
+                }
+            }
+
             /// Puts `item` as the item `key` of `kind` into the standard; `None` takes the item out.
-            pub fn put(&mut self, kind: &str, key: &str, item: Option<Value>) -> Result<(), String> {
+            /// A check scheme leaves the ID it holds in General behind: that of a standard's item is in [`Standards::ids`].
+            pub fn put(&mut self, kind: &str, key: &str, mut item: Option<Value>) -> Result<(), String> {
+                if let ("check_scheme", Some(Value::Object(fields))) = (kind, &mut item) {
+                    fields.remove("id");
+                }
                 match kind {
                     $($kind => Items::put(&mut self.$field, key, item),)*
                     _ => Err(format!("no kind of a standard: {kind}")),
@@ -493,6 +589,14 @@ macro_rules! held_kinds {
             /// The keys of the items by kind ([`HELD`], in that order); an empty key is no item's.
             pub fn keys(&self) -> Vec<(&'static str, Vec<Cow<'a, str>>)> {
                 vec![$(($kind, Items::keys(self.$field)),)*]
+            }
+
+            /// The keys of the items of `kind`; an empty key is no item's.
+            pub fn keys_of(&self, kind: &str) -> Vec<Cow<'a, str>> {
+                match kind {
+                    $($kind => Items::keys(self.$field),)*
+                    _ => Vec::new(),
+                }
             }
 
             /// Whether the standard has the item `key` of `kind`.
@@ -545,6 +649,11 @@ held_kinds! {
     "import_scheme" import_scheme: Vec<ImportScheme> = |p| &p.integration.import_schemes;
     "export_profile" export_profile: Vec<ExportProfile> = |p| &p.integration.export_profiles;
     "numbering_scheme" numbering_scheme: Vec<ItemScheme> = |p| &p.numbering_schemes;
+    "comparison_scheme" comparison_scheme: Vec<ComparisonScheme> = |p| &p.comparison_schemes;
+    "property_scheme" property_scheme: Vec<PropertyScheme> = |p| &p.property_db.schemes;
+    "check_scheme" check_scheme: Vec<CheckScheme> = |p| &p.check_settings.schemes;
+    "revision_style" revision_style: Vec<RevisionStyle> = |p| &p.revision_marking.styles;
+    "revision_index_scheme" revision_index_scheme: Vec<IndexScheme> = |p| &p.revision_marking.index_schemes;
 }
 
 /// Where a key resolved from.
@@ -656,8 +765,42 @@ impl Project {
             "import_scheme" => tr_fmt!("The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "export_profile" => tr_fmt!("The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "numbering_scheme" => tr_fmt!("The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "comparison_scheme" => tr_fmt!("The comparison scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "property_scheme" => tr_fmt!("The property arrangement {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "check_scheme" => tr_fmt!("The check scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "revision_style" => tr_fmt!("The revision style {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "revision_index_scheme" => tr_fmt!("The numbering scheme of the revision index {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             _ => tr_fmt!("The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
         })
+    }
+
+    /// The key of the item of `kind` that has the library ID `id`, in General or in any other standard of the project,
+    /// also one no list names: a reference by ID stays as it is when the list changes, and the key it stands for is
+    /// resolved ([`Project::resolve_with`]).
+    pub fn key_of_id(&self, kind: &str, id: &str) -> Option<String> {
+        if id.is_empty() {
+            return None;
+        }
+        // A check scheme of General holds its ID itself.
+        if let ("check_scheme", Some(s)) = (kind, self.check_settings.schemes.iter().find(|s| s.id == id && !s.name.is_empty())) {
+            return Some(s.name.clone());
+        }
+        let others = self.standards.libraries.iter().filter(|(name, _)| *name != GENERAL).map(|(name, l)| (name.as_str(), l.shelf()));
+        std::iter::once((GENERAL, self.general_shelf()))
+            .chain(others)
+            .filter(|(standard, _)| *standard != GENERAL || kind != "check_scheme")
+            .find_map(|(standard, shelf)| shelf.keys_of(kind).into_iter().find(|key| self.standard_library_id(standard, kind, key) == id))
+            .map(Cow::into_owned)
+    }
+
+    /// The library ID a reference to the item `key` of `kind` holds: that of General's item, else of the first standard of
+    /// the list that has it, so that the reference outlives a standard taken off the list or a copy taken out of it.
+    pub fn id_of_key(&self, kind: &str, key: &str) -> Option<String> {
+        if self.general_shelf().has(kind, key) {
+            let own = (kind == "check_scheme").then(|| self.check_settings.schemes.iter().find(|s| s.name == key)).flatten();
+            return Some(own.map_or_else(|| self.library_id(kind, key), |s| s.id.clone()));
+        }
+        self.resolve(kind, key).map(|r| self.standard_library_id(r.standard, kind, key))
     }
 
     /// The item `pick` finds for `key` in the standard the key of `kind` resolves from
@@ -880,6 +1023,11 @@ impl Project {
     /// none.
     pub fn library_numbering_scheme(&self, kind: &str) -> Option<&ItemScheme> {
         self.resolve_with("numbering_scheme", kind, |s| s.numbering_scheme.iter().find(|x| x.kind == kind)).filter(|s| s.is_valid())
+    }
+
+    /// The comparison scheme `name` of the project's standards.
+    pub fn library_comparison_scheme(&self, name: &str) -> Option<&ComparisonScheme> {
+        self.resolve_with("comparison_scheme", name, |s| s.comparison_scheme.iter().find(|x| x.name == name))
     }
 
     /// The import scheme `name` of the project's standards.

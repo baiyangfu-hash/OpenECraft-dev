@@ -120,8 +120,8 @@ fn check_schemes_are_exchanged_without_the_accepted_messages() {
     let mut b = openecraft_core::sample::demo_project();
     b.check_settings.accepted.push(openecraft_core::model::checks::Accepted { id: "y".into(), ..Default::default() });
     apply_scheme(&mut b, &json).unwrap();
-    assert_eq!(b.check_settings.disabled_checks(), vec!["cables".to_string()]);
-    assert_eq!(b.check_settings.message_levels().len(), 1);
+    assert_eq!(b.checks().disabled_checks(), vec!["cables".to_string()]);
+    assert_eq!(b.checks().message_levels().len(), 1);
     assert_eq!(b.check_settings.accepted.len(), 1, "own acceptances stay");
     assert!(apply_scheme(&mut b, "[1, 2]").is_err());
 }
@@ -137,9 +137,9 @@ fn other_json_objects_are_no_check_scheme() {
         let err = apply_scheme(&mut prj, json).unwrap_err();
         assert!(err.contains("Not a check scheme"), "{err}");
     }
-    assert_eq!(prj.check_settings.disabled_checks(), vec!["cables".to_string()], "unchanged");
+    assert_eq!(prj.checks().disabled_checks(), vec!["cables".to_string()], "unchanged");
     apply_scheme(&mut prj, "{}").unwrap();
-    assert!(prj.check_settings.disabled_checks().is_empty(), "an empty scheme switches every check on");
+    assert!(prj.checks().disabled_checks().is_empty(), "an empty scheme switches every check on");
 }
 
 #[test]
@@ -401,6 +401,33 @@ fn with_a_supply_that_is_too_small(prj: &mut Project) {
     prj.electrical.supply.rated_current = 0.1;
 }
 
+/// A motor whose device is set to more than its circuit carries.
+fn with_a_motor_set_to_900_a(prj: &mut Project) {
+    let motor = |s: &&SymbolInst| !s.tag.is_empty() && openecraft_core::functions::kind_of(prj, s) == Some(openecraft_core::parts::FnKind::Motor3);
+    let tag = prj.pages.iter().flat_map(|pg| &pg.symbols).find(motor).unwrap().tag.clone();
+    openecraft_core::properties::set(prj, &openecraft_core::properties::Object::Device(tag), "device.rated_current", "900 A").unwrap();
+}
+
+/// A circuit breaker without function templates behind an auxiliary contact that is the main part of the device.
+fn with_an_auxiliary_contact_as_the_main_part_of_a_breaker(prj: &mut Project) {
+    let breaker = |s: &&SymbolInst| !s.tag.is_empty() && openecraft_core::functions::kind_of(prj, s) == Some(openecraft_core::parts::FnKind::Breaker1);
+    let tag = prj.pages.iter().flat_map(|pg| &pg.symbols).find(breaker).unwrap().tag.clone();
+    let part = openecraft_core::sizing::device_parts(prj, &tag)[0].clone().into_owned();
+    prj.parts.retain(|p| p.number != part.number);
+    prj.parts.push(openecraft_parts::Part { functions: Vec::new(), ..part });
+    prj.parts.push(openecraft_parts::Part { number: "AUX".into(), ..Default::default() });
+    let id = prj.new_id();
+    let rows = &mut prj.devices.get_mut(&tag).unwrap().parts;
+    rows.insert(0, openecraft_parts::PartRef { number: "AUX".into(), id, count: 1, ..Default::default() });
+    rows[1].role = openecraft_parts::PartRole::Further;
+}
+
+/// The same device with the roles the other way round, the order of its parts kept.
+fn with_the_breaker_as_the_main_part(prj: &mut Project) {
+    let device = prj.devices.values_mut().find(|d| d.parts.first().is_some_and(|r| r.number == "AUX")).unwrap();
+    (device.parts[0].role, device.parts[1].role) = (openecraft_parts::PartRole::Further, openecraft_parts::PartRole::Main);
+}
+
 /// Every assembly rated 1 A: more flows in than it is rated for.
 fn with_assemblies_rated_1_a(prj: &mut Project) {
     prj.layout.enclosures.iter_mut().for_each(|e| e.ratings.current = 1.0);
@@ -485,7 +512,8 @@ fn the_checks_of_the_layout_the_plugs_and_the_loads_are_kept_by_an_unrelated_edi
         ("connectors", || example("connector_handling").unwrap(), vec![with_a_pin_the_part_lacks]),
         ("temperature_rise", || example("building_services").unwrap(), vec![with_partitioned_cabinets]),
         ("separation", || example("building_services").unwrap(), vec![with_separated_cabinets]),
-        ("loads", || example("star_delta_starter").unwrap(), vec![with_a_supply_that_is_too_small]),
+        ("loads", || example("star_delta_starter").unwrap(), vec![with_a_supply_that_is_too_small, with_a_motor_set_to_900_a]),
+        ("short_circuit", demo_project, vec![with_an_auxiliary_contact_as_the_main_part_of_a_breaker, with_the_breaker_as_the_main_part]),
     ];
     openecraft_core::parallel::par_map(&cases, |&(name, project, ref edits)| {
         let mut prj = project();
@@ -754,7 +782,9 @@ fn the_connections_of_some_nets_are_those_of_the_whole_project() {
         assert!(some.iter().all(|c| rest.any(|a| a == c)), "{key}: a connection of the nets taken differs or is out of order");
         let numbers = openecraft_core::wirenum::wire_numbers_by_page(&prj, &open);
         let cored = openecraft_core::netlist::CoredPages::new(&prj, &nl, &open);
+        let drawn = openecraft_core::wirenum::numbers_drawn_by_page(&prj, &open);
         for (pi, numbers) in numbers.iter().enumerate() {
+            assert_eq!(drawn[pi], openecraft_core::wirenum::numbers_drawn(&prj, &open, pi), "{key} page {pi}: numbered once for all pages");
             assert_eq!(cored.on_page(pi), openecraft_core::netlist::cored_on_page(&prj, &nl, &open, pi), "{key} page {pi}: read with the reads of the project found once");
             assert_eq!(*numbers, openecraft_core::wirenum::wire_numbers(&prj, &open, Some(pi)), "{key} page {pi}");
             let before = all.iter().filter(|c| c.wires.iter().any(|w| w.0 == pi)).cloned().collect::<Vec<_>>();

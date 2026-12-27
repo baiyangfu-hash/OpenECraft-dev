@@ -118,10 +118,12 @@ Compacting the database…	Se compactează baza de date…
 Company	Companie
 Component	Componentă individuală
 Components (assembly)	Componente (ansamblu)
+Condition	Condiție
 Conductor	Conductor
 Conductor material	Materialul conductorului
 Configurator	Configurator
 Connect	Conectare
+Connected devices	Dispozitive conectate
 Connected to	Conectat la
 Connecting…	Se conectează…
 Connection class	Clasă de conexiune
@@ -189,6 +191,7 @@ Device tag	Identificator de dispozitiv
 Device tag of the board (default: the next free one)	Identificatorul de dispozitiv al plăcii (implicit: următorul liber)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Aparatul la care merge conductorul de împământare al structurii (bară de împământare sau de echipotențializare); gol: niciunul
 Device {}	Dispozitiv {}
+Device {} already exists	Dispozitivul {} există deja
 Devices	Dispozitive
 Diameter (mm)	Diametru (mm)
 Dimensions	Dimensiuni
@@ -287,6 +290,7 @@ Gives up a subproject: its pages are unlocked again	Renunță la un subproiect: 
 Gland plate	Placă pentru presetupe
 Glare rating	Indice de orbire
 Graphics	Grafică
+Grid	Grilă
 Group	Grup
 Group the pages by structure	Gruparea paginilor după structură
 Groups	Grupe
@@ -363,7 +367,7 @@ Legal and privacy	Informații legale și confidențialitate
 Legal notice	Informații legale
 Legal notice of the operator, disclaimer and privacy notice	Informații legale ale operatorului, declinarea răspunderii și notificarea de confidențialitate
 Length	Lungime
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Lungime în mm socotită pentru fire și furtunuri între canalele de cablu (0: ca în desen)
+Length counted for what runs along it, in mm (0: as drawn)	Lungime în mm socotită pentru tot ce trece pe ea (0: ca în desen)
 Letter-code class	Clasa codului de litere
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litere de la A la Z, alte coduri acceptate după | (QA|FC); gol: literele simbolurilor
 Level	Nivel
@@ -446,6 +450,7 @@ Name of the copy	Numele copiei
 Name of the plot, e.g. the cadastral parcel	Numele terenului, de ex. parcela cadastrală
 Name of the point, e.g. a survey point	Numele punctului, de ex. un punct geodezic
 Name of the template	Numele șablonului
+Name of the title block	Numele cartușului
 Net	Rețea
 Never	Niciodată
 New group	Grup nou
@@ -641,6 +646,7 @@ Power (kW)	Putere (kW)
 Power loss	Putere disipată
 Power supply unit	Sursă de alimentare
 Pre-planning	Preplanificare
+Preferred: the routing takes a longer way along it	Preferată: pozarea acceptă un traseu mai lung pe ea
 Press	Presă
 Previous page	Pagina anterioară
 Price	Preț
@@ -762,6 +768,7 @@ Saved catalog {}	Catalogul {} a fost salvat
 Saved user {}	Utilizatorul {} a fost salvat
 Saved {}	S-a salvat {}
 Scale	Scară
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Scara desenului: 20 pentru unul la 1:20, al cărui indicator este desenat de 20 de ori mai mare (implicit: 1)
 Scenarios	Scenarii
 Schematic	Schemă
 Screw	Șurub
@@ -884,6 +891,7 @@ The plugin Sheets is switched off	Pluginul Foi este dezactivat
 The plugin of the lighting calculation is switched off	Pluginul calculului iluminatului este dezactivat
 The project changed: the simulation starts at rest again	Proiectul s-a modificat: simularea pornește din nou din repaus
 The project has no circuits fed from the mains	Proiectul nu are circuite alimentate din rețea
+The project has no collected file {}	Proiectul nu are niciun fișier colectat {}
 The project is in no commit yet	Proiectul nu este încă în niciun commit
 The project is not a project folder or split project	Proiectul nu este nici un dosar de proiect, nici un proiect divizat
 The project name is empty	Numele proiectului este gol
@@ -934,6 +942,7 @@ Unknown macro	Macro necunoscut
 Unknown macro box	Casetă macro necunoscută
 Unknown name {} in the formula	Nume necunoscut {} în formulă
 Unknown node: {}	Nod necunoscut: {}
+Unknown object class: {}	Clasă de obiect necunoscută: {}
 Unknown option {}	Opțiune necunoscută {}
 Unknown parameter: {}	Parametru necunoscut: {}
 Unknown part: {}	Articol necunoscut: {}
@@ -961,6 +970,7 @@ Value	Valoare
 Variant	Variantă
 Variant of the macro (default: its first)	Varianta macro-ului (implicit: prima)
 Version	Versiune
+View	Vizualizare
 Viewer	Vizualizator
 Visual inspection	Examinare vizuală
 Voltage	Tensiune

@@ -10,7 +10,7 @@
 
 use super::{Args, Tool};
 use crate::session::Session;
-use openecraft_api::builtin::history::{self, QUERY};
+use openecraft_api::builtin::history::{self, DELETIONS, QUERY};
 use openecraft_api::builtin::library::{FILES, HISTORY, SYNC};
 use openecraft_api::params::{optional, param, Kind};
 use openecraft_core::engine::journal::utc_time;
@@ -25,6 +25,7 @@ pub static TOOLS: &[Tool] = &[
     Tool { name: SYNC.name, help: SYNC.help, params: SYNC.params, needs_project: true, run: sync_library },
     Tool { name: FILES.name, help: FILES.help, params: FILES.params, needs_project: true, run: apply_library_files },
     Tool { name: QUERY.name, help: QUERY.help, params: QUERY.params, needs_project: true, run: project_history },
+    Tool { name: DELETIONS.name, help: DELETIONS.help, params: DELETIONS.params, needs_project: true, run: list_deletions },
     Tool {
         name: "clean_history",
         help: tr_const!("Removes the operations of the days before a day from the history of the project folder, which keeps the hashes of what went, so that check accepts it; they can then no longer be queried or undone. Lists what would go unless dry_run is false. The revisions of the library items stay"),
@@ -65,6 +66,16 @@ fn project_history(s: &mut Session, a: &Args) -> Result<Value, String> {
     // The lines of a journal reach the history with a fold.
     s.files_current(&dir)?;
     let mut answer = history::query(&openecraft_core::fsys::Native, &dir, a)?;
+    answer["unsaved"] = json!(s.unsaved());
+    Ok(answer)
+}
+
+/// [`DELETIONS`] on the folder of the open project; `unsaved` as in [`project_history`].
+fn list_deletions(s: &mut Session, a: &Args) -> Result<Value, String> {
+    s.project()?;
+    let dir = s.folder().ok_or_else(|| tr("The project is not in a project folder and keeps no history of its operations."))?;
+    s.files_current(&dir)?;
+    let mut answer = history::deletions(&openecraft_core::fsys::Native, &dir, s.project()?, a)?;
     answer["unsaved"] = json!(s.unsaved());
     Ok(answer)
 }
@@ -158,7 +169,7 @@ fn sync_library(s: &mut Session, a: &Args) -> Result<Value, String> {
     let folder = s.folder();
     match a.str("source").map(str::trim).filter(|f| !f.is_empty()) {
         Some(source) => s.may_use_library(std::path::Path::new(source))?,
-        None => s.may_use_master()?,
+        None => s.may_use_master_of(&openecraft_api::builtin::standards::standard_with_master(s.project()?, a)?)?,
     }
     let outcome = openecraft_api::builtin::library::sync(&openecraft_core::fsys::Native, s.project()?, folder.as_deref(), a)?;
     if let Some((next, notes)) = outcome.taken {

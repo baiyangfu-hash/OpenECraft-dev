@@ -532,5 +532,9 @@
 532	function.io_address
 533	function.io_description
 534	function.io_location
-535	project.macro_project
-536	page.macro_name
+535	function.automatic_text
+536	function.automatic_text_format
+537	function.short_position
+538	project.regenerate_report_blocks
+540	project.macro_project
+541	page.macro_name

@@ -455,11 +455,21 @@ fn end_counts(prj: &Project, page: &Page) -> HashMap<(i64, i64), (P, usize)> {
     count
 }
 
+thread_local! {
+    static BUILT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// How many netlists of the whole project were built on this thread ([`Netlist::build`]): what a test counts.
+pub fn built() -> usize {
+    BUILT.get()
+}
+
 impl Netlist {
     /// Builds the netlist. With `bridge_terminals == false` the two sides of a terminal
     /// are kept as separate nets (used for terminal diagrams and wire numbers); with
     /// `true` the jumpers of terminal strips connect their terminals as well.
     pub fn build(prj: &Project, bridge_terminals: bool) -> Netlist {
+        BUILT.set(BUILT.get() + 1);
         let bases = block_bases(prj);
         let pages: Vec<(usize, Arc<PageScan>)> =
             prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)).map(|(pi, p)| (pi, Arc::new(PageScan::new(prj, p, bridge_terminals, &bases)))).collect();
@@ -871,6 +881,7 @@ struct Reader<'a> {
     paths: paths::Paths,
     unread: Rows,
     pos: Vec<[f32; 3]>,
+    items: crate::panel::DeviceItems<'a>,
     points: crate::model::connection::Index<'a>,
     joints: crate::strips::Joints,
 }
@@ -887,6 +898,7 @@ impl<'a> Reader<'a> {
             paths: paths::Paths::new(prj, open),
             unread: Rows::new(),
             pos: crate::panel::positions(&prj.layout),
+            items: crate::panel::DeviceItems::new(&prj.layout),
             points: crate::model::connection::Index::all(prj),
             joints: crate::strips::Joints::new(prj),
         }
@@ -896,7 +908,7 @@ impl<'a> Reader<'a> {
     fn connections(&self, keep: impl Fn(usize) -> bool) -> Vec<Connection> {
         let (prj, nl, open) = (self.prj, self.nl, self.open);
         let rows = if self.read { &self.paths.rows } else { &self.unread };
-        let place = |p: PinRef| place_of(prj, &self.pos, &prj.pages[p.page].symbols[p.sym]);
+        let place = |p: PinRef| place_of(prj, &self.pos, &self.items, &prj.pages[p.page].symbols[p.sym]);
         let cx = Ctx { prj, nl, open, assigned: &self.assigned, tees: &self.tees, paths: &self.paths, points: &self.points, joints: &self.joints, place: &place, rows };
         let (mut out, mut passed) = (Vec::new(), HashMap::new());
         for (_, net) in open.nets.iter().enumerate().filter(|(i, n)| !n.fluid && keep(*i)) {
@@ -928,8 +940,8 @@ fn wires_by_page<'a>(wires: &[&'a crate::model::Wire], inside: &HashSet<(usize, 
 type Place = (usize, Option<u64>);
 
 /// The [`Place`] of symbol `s`: the only reader of the device table in [`connections`] (the part its symbols select).
-fn place_of(prj: &Project, pos: &[[f32; 3]], s: &crate::model::SymbolInst) -> Place {
-    match crate::panel::locate_symbol(prj, s) {
+fn place_of<'a>(prj: &'a Project, pos: &[[f32; 3]], items: &crate::panel::DeviceItems<'a>, s: &crate::model::SymbolInst) -> Place {
+    match items.locate(prj, s) {
         Some((e, it)) => match crate::panel::busbar_system(&prj.layout, pos, e, it) {
             Some((first, bar)) => (first, Some(bar)),
             None => (e, None),
@@ -1039,7 +1051,7 @@ fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<Strin
             continue;
         }
         let from = own.as_ref().and_then(|v| v[i]).or(route.and(core_wire)).or_else(|| pair.iter().find_map(at_end)).or(core_wire);
-        let props = from.and_then(|w| values.get(&w.id).cloned()).unwrap_or_else(|| if scoped.is_some() { crate::potentials::props_of(prj, nl, physical) } else { net_props.get_or_init(|| crate::potentials::props_of(prj, nl, net)).clone() });
+        let props = from.and_then(|w| values.get(&w.id).cloned()).unwrap_or_else(|| if scoped.is_some() { crate::potentials::props_with(prj, nl, physical, passed) } else { net_props.get_or_init(|| crate::potentials::props_with(prj, nl, net, passed)).clone() });
         let props = match row {
             Some((cable, core)) => crate::potentials::core_props(prj, cable, core, from, props),
             None => props,

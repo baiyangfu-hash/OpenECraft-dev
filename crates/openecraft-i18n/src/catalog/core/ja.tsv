@@ -36,6 +36,7 @@ A let line is a variable, not an element	let 行は変数であり、要素で�
 A letter code has the letters A to Z only: {}	英字コードに使えるのは A から Z の文字だけです: {}
 A level, a sort and an input of a view need a format	ビューのレベル、並べ替え、入力には書式が必要です
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	グレア評価の上限は10～40です。0は用途の値になります
+A link of the project names the collected file {}	プロジェクトのリンクが取り込んだファイル {} を指しています
 A list of devices outside the pages shows a tag other than the name of its device	ページ外のデバイス一覧に、そのデバイスの名前と異なるタグが表示されています
 A luminaire turns in steps of 90°	照明器具は90°単位で回転します
 A name expected at the end of the program	プログラムの末尾に名前が必要です
@@ -303,7 +304,6 @@ Circuit breaker 4-pole, thermal-magnetic	遮断器 4 極 (熱動電磁式)
 Circuit breakers, fuses, disconnectors and overload relays	遮断器、ヒューズ、断路器、過負荷リレー
 Circuit diagrams	回路図
 Circuits, protective devices, switches and terminals labelled	回路、保護装置、スイッチ、端子に表示あり
-Circular milling	円弧フライス加工
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	固有機能による 2019 年版のクラス: -KF1 リレー、-QA1 電磁接触器、-SJ1 押しボタン
 Classroom	教室
 Clear sky	晴天
@@ -318,6 +318,7 @@ Coil voltage type	コイル電圧の種類
 Coils / Relays	コイル / リレー
 Coils and contacts	コイルと接点
 Coils, valves, lamps, heaters and motors	コイル、バルブ、ランプ、ヒーター、モーター
+Collected files	プロジェクトに取り込んだファイル
 Collision	干渉
 Colour of highlighted objects	強調表示されたオブジェクトの色
 Colour of new objects being placed	配置中の新しいオブジェクトの色
@@ -331,6 +332,7 @@ Communication	通信
 Communication and data	通信とデータ
 Communication module	通信モジュール
 Compact enclosure (wall-mounted)	コンパクトエンクロージャー (壁掛け型)
+Comparison schemes	比較スキーム
 Completed	完了済み
 Components must be UL listed or recognized (UL 508A, 29)	部品は UL リステッドまたはレコグナイズドである必要があります (UL 508A、29)
 Compressed air	圧縮空気
@@ -368,7 +370,6 @@ Contacts	接点
 Contacts of relays, contactors and timers	リレー、電磁接触器、タイマーの接点
 Contents	内容
 Continued on the next page	次のページに続く
-Contour milling	輪郭フライス加工
 Contractor	請負業者
 Control cabinet	制御盤
 Control circuit {}	制御回路 {}
@@ -417,7 +418,6 @@ Counter switch NO	カウンタースイッチ a接点
 Country of origin	原産国
 Cover	表紙
 Cover and front matter	表紙と前付け
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	表紙、単線概要、回路図ページ、部品表、盤内温度、温度上昇の検証と短絡のレポート
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	表紙、目次、機能と取付場所付きの回路図ページ、デバイスリスト、部品表、端子図、ケーブル図
 Create projects	プロジェクトの作成
 Creation date	作成日
@@ -506,7 +506,6 @@ Device model {}: the symbols or the paths are missing	デバイスモデル {}: 
 Device tag {} must not contain blanks or the separators ; | , :	機器タグ {} に空白や区切り文字 ; | , : は使えません
 Device tag {} must not contain the reserved character {}	機器タグ {} に予約文字 {} を含めることはできません
 Device tag {} must start with -, =, + or #	機器タグ {} は -、=、+ または # で始まる必要があります
-Device {} already exists	デバイス {} は既に存在します
 Device {} does not exist	デバイス {} が存在しません
 Devices and connection points	デバイスと接続ポイント
 Devices by structure	構造別のデバイス
@@ -701,6 +700,7 @@ Field segment {} refers to the missing node {}	フィールド区間 {} が存�
 Fieldbus	フィールドバス
 File name written into the file header	ファイルヘッダーに書き込むファイル名
 Fill level (%)	充填率 (%)
+Filled area	塗りつぶし領域
 Filter fan with outlet filter	排気フィルター付きフィルターファン
 Filter rating	ろ過精度
 Firmware version	ファームウェアバージョン
@@ -804,6 +804,7 @@ Gas flow switch NC	ガスフロースイッチ b接点
 Gas flow switch NO	ガスフロースイッチ a接点
 Gateway	ゲートウェイ
 Gear ratio	減速比
+Generate report blocks that are out of date again after a batch	一括処理の後に古いレポートブロックを再生成する
 Generated page {} is released	生成されたページ {} はリリース済みです
 Generic EtherCAT bus coupler	汎用 EtherCAT バスカプラー
 Generic PLC CPU with EtherCAT master	EtherCAT マスター付き汎用 PLC CPU
@@ -940,6 +941,7 @@ Input voltage	入力電圧
 Inputs from	入力元
 Inrush current	突入電流
 Inside (°C)	内部 (°C)
+Inside a square: a QR code with this content	正方形の中: この内容の QR コード
 Inspected circuit {}	点検回路 {}
 Inspection and test report: SELV, PELV and separation	点検・試験報告書：SELV、PELV、分離
 Inspection and test report: data	点検・試験報告書：データ
@@ -1017,6 +1019,7 @@ Labeling scheme {} comes from standard {}, further down the list than {}	ラベ�
 Labeling schemes	ラベルスキーム
 Lamp voltage	ランプ電圧
 Languages and dictionary	言語と辞書
+Larger than 20 MB	20 MB を超えています
 Last column of the page	ページの最後の列
 Last edited by	最終編集者
 Last inspection	前回の点検
@@ -1119,7 +1122,6 @@ Manual switch NC	手動スイッチ b接点
 Manual switch NC, latching	手動スイッチ b接点 (保持形)
 Manual switch NO	手動スイッチ a接点
 Manual switch NO, latching	手動スイッチ a接点 (保持形)
-Manual work	手作業
 Manufacturer's table	メーカーの表
 Manufacturing line (stations as levels)	製造ライン (ステーションを階層として)
 Marker {}	マーカー {}
@@ -1268,7 +1270,6 @@ Neutral (N)	中性線 (N)
 Neutral and protective conductors identified	中性線と保護導体に表示あり
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	中性線は水色である必要があります (IEC 60204-1、13.2.3)
 New own item of the visual inspection	目視点検の新しい独自項目
-Nibbling	ニブリング
 No blind is \"{}\": {}	ブラインド \"{}\" はありません: {}
 No connection between {} and {}	{} と {} の間に接続がありません
 No devices to add to the single-line diagram	単線結線図に追加するデバイスはありません
@@ -1279,6 +1280,7 @@ No identifying letter for the device tag.	デバイスタグの識別文字が�
 No known column in the header row	ヘッダー行に既知の列がありません
 No level {}	レベル {} はありません
 No light	光なし
+No link of the project names the file {}	ファイル {} を指すリンクはプロジェクトにありません
 No luminaire of the room shines	部屋の照明器具は点灯していません
 No luminaire {}	照明器具 {} はありません
 No luminaires	照明器具なし
@@ -1324,6 +1326,7 @@ Not a wire colour code: {} (one to six letters, e.g. LBU)	電線色コードで�
 Not actuated	非操作
 Not an Excel workbook (.xlsx)	Excel ブック (.xlsx) ではありません
 Not connected	未接続
+Not found	見つかりません
 Not in the single-line diagram	単線結線図にありません
 Not of the form the reader takes: {}	読み取りが受け付ける形式ではありません: {}
 Not reached	未達
@@ -1360,6 +1363,7 @@ Office	オフィス
 Ohm	オーム
 Ohmmeter	抵抗計
 Oil resistant	耐油性
+On another computer, not looked at	別のコンピューター上、未確認
 One number per connection (shared by its wires)	接続ごとに 1 つの番号（その電線で共通）
 One number per wire (between two connection points)	電線ごとに 1 つの番号（2 つの接続ポイントの間）
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	+24V / 0V の電位、押しボタン、セレクタスイッチ、表示灯、ヒューズを含む1枚の回路図ページ。部品と部品表。
@@ -1405,6 +1409,8 @@ Output signal	出力信号
 Output voltage	出力電圧
 Outputs to	出力先
 Outside	外側
+Outside the folder that may be used	使用できるフォルダーの外
+Outside the project folder	プロジェクトフォルダーの外
 Over the project	プロジェクト全体
 Over the structure: {}	構造ごと: {}
 Overcast sky	曇天
@@ -1482,7 +1488,6 @@ Page {} is locked	ページ {} はロックされています
 Page {} is no schematic, overview or graphics page: it takes no objects	ページ {} は回路図、概要、グラフィックのいずれのページでもないため、オブジェクトを配置できません
 Page {} is out in subproject {}: insert or discard the subproject first	ページ {} はサブプロジェクト {} に取り出されています: 先にサブプロジェクトを戻すか破棄してください
 Page {} is released: it cannot be changed	ページ {} はリリース済みです。変更できません
-Page {} is released: unlock it to rename its devices	ページ {} はリリース済みです。デバイスの名前を変更するにはロックを解除してください
 Page {} shows an enclosure that no longer exists	ページ {} に存在しないエンクロージャーが表示されています
 Page {} takes no placements of functions: its symbols are graphics	ページ {} には機能を配置できません: このページのシンボルは図形です
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	ページ {}: ページ、構造ボックスまたは領域の構造識別子が行 {} を指していますが、ファイルにありません: もう一度設定してください
@@ -1683,7 +1688,6 @@ Pulse counter, electrical reset	パルスカウンター (電気リセット)
 Pulse counter, manual reset	パルスカウンター (手動リセット)
 Pulse frequency	パルス周波数
 Pumps	ポンプ
-Punching	パンチング
 Punching machine	パンチングマシン
 Push button (installation)	押しボタン (屋内配線)
 Push button NC	押しボタン b接点
@@ -1770,6 +1774,7 @@ Replace needs the text to find	置換には検索するテキストが必要で�
 Replacement part number	代替部品番号
 Replacement table {} comes from standard {}, further down the list than {}	置換テーブル {} は規格 {} からのもので、リストで {} より下にあります
 Replacement tables	置換表
+Report block {} stays out of date: {}	レポートブロック {} は古いままです: {}
 Report definition {} comes from standard {}, further down the list than {}	レポート定義 {} は規格 {} からのもので、リストで {} より下にあります
 Report definitions	レポート定義
 Report form	レポートフォーム
@@ -2128,7 +2133,6 @@ Tank	タンク
 Tanks	タンク
 Tap	タップ
 Tapped hole	タップ穴
-Tapping	タップ加工
 Task area {}	作業領域 {}
 Task areas	作業領域
 Task areas that do not reach their values: {}	値に達していない作業領域: {}
@@ -2181,6 +2185,8 @@ The cable of {} needs at least {} cores	{} のケーブルには少なくとも 
 The change would change what {} stands for in another element	この変更により、別の要素で {} が指すものが変わります
 The codes set class by class for this project; a project template passes them on	このプロジェクトでクラスごとに設定したコード。プロジェクトテンプレートが引き継ぎます
 The comment does not end	コメントが閉じられていません
+The comparison scheme {} has more than one rule for the kind {}	比較スキーム {} には種類 {} の規則が複数あります
+The comparison scheme {} has no usable matching key for the kind {}	比較スキーム {} には種類 {} に使える照合キーがありません
 The configuration is not a JSON object	構成が JSON オブジェクトではありません
 The connection point at {} has no name.	{} の接続ポイントに名前がありません。
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	最初のリリース後のコンベヤ：リリース済みでロックされたリビジョン、その後にマークされた変更、赤線入りのレビューコメント、変更要求、承認ワークフロー中のリビジョン B、比較用のベースライン。
@@ -2198,9 +2204,11 @@ The file is damaged or not a project of Elektroplanung	ファイルが破損し�
 The file is empty	ファイルが空です
 The file is named after client {}, which has no file {}	ファイルはクライアント {} にちなんで命名されていますが、ファイル {} がありません
 The file is no weather file (EPW): its first line does not start with LOCATION	このファイルは気象ファイル(EPW)ではありません: 最初の行が LOCATION で始まっていません
+The file {} is outside the folder that may be used	ファイル {} は使用できるフォルダーの外にあります
 The first column must be Key	最初の列は Key である必要があります
 The first value of a variable has to be a constant	変数の初期値は定数である必要があります
 The folder {} already holds the project {}: a split project needs a folder of its own	フォルダー {} には既にプロジェクト {} があります。分割プロジェクトには専用のフォルダーが必要です
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	フォルダー {} には完了しなかった別名保存のファイルがあります。空にするか、別のフォルダーを選択してください
 The form of the report {} comes from standard {}, further down the list than {}	レポート {} のフォームは規格 {} からのもので、リストで {} より下にあります
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	レポート {} のフォームは規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The format ended with an error	書式がエラーで終了しました
@@ -2210,6 +2218,7 @@ The function definition needs a key and a name	機能定義にはキーと名前
 The function shown by {} is in an inactive option or outside this subproject	{} が示す機能は無効なオプション内、またはこのサブプロジェクトの外にあります
 The function shown by {} is not in the project	{} が示す機能はプロジェクトにありません
 The glare from the windows at the seat with the most: DGP {}, {}	最も条件の悪い席での窓からのグレア: DGP {}、{}
+The handle {} does not fit on the mounting point {}	基準点 {} は取付点 {} に取り付けできません
 The illuminance outside is above 0	屋外照度は0より大きい値です
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	インポートスキーム {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The inputs of a view need names of their own	ビューの入力にはそれぞれ固有の名前が必要です
@@ -2229,9 +2238,11 @@ The loop does not end within a cycle	ループが 1 サイクル内に終了し�
 The luminaire can hang 0 to {} mm below the ceiling	照明器具は天井から 0 ～ {} mm 下に吊り下げられます
 The macro box has no items left	マクロボックスにアイテムが残っていません
 The maintenance factor is above 0 and at most 1	保守率は0より大きく1以下です
+The matching key {} cannot be computed for {}: {}	照合キー {} を {} について計算できません: {}
 The median illuminance outside is 0 or above	屋外の中央値照度は0以上です
 The middle of the device would not be on the rail	機器の中心がレール上になりません
 The middle of the furniture has to lie in the floor plan of {}	家具の中心は {} の平面図内にある必要があります
+The middle of the item would not be on its support	部品の中心が取り付け先の上になりません
 The middle of the task area has to lie in the floor plan of {}	作業領域の中心は {} の平面図内にある必要があります
 The next free id is already in use	次の空き ID はすでに使用されています
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	種類 {} の番号体系は規格 {} からのもので、リストで {} より下にあります
@@ -2287,7 +2298,7 @@ The revision is already released	このリビジョンは既にリリースさ�
 The revision is not approved	このリビジョンは承認されていません
 The revision is not in review	このリビジョンはレビュー中ではありません
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	列盤とポンプのある部屋: 盤の天板のケーブルグランドから給電されるポンプモーター、床置きのポンプとタンク、壁のボールバルブと圧力計、壁の配管ルートに沿って 3D で配線された水回路の DN25 配管。
-The row lies on a released page	この行はリリース済みのページ上にあります
+The scale must be greater than 0	尺度は 0 より大きくしてください
 The scheme needs a name	スキームには名前が必要です
 The separator of join stays its first argument	join の区切り文字は最初の引数のままです
 The slanted walls of {} rooms: they got corners at right angles	{} 部屋の斜めの壁: 直角の角になりました
@@ -2732,7 +2743,6 @@ yellow	黄
 {} is not in the library {} of {}	{0} は {2} のライブラリ {1} にありません
 {} is not on the same level as {}	{} は {} と同じレベルにありません
 {} is not placed in the plant layout	{} はプラントレイアウトに配置されていません
-{} is on page {}, which is released: renaming it would change the page	{} はリリース済みのページ {} にあります: 名前を変更するとページが変わります
 {} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)	{} はプロジェクトのリビジョンに固定されています：先に固定を解除してください（pin_library_revision に unpin）
 {} is placed at the missing node {}	{} は存在しないノード {} に配置されています
 {} is planned twice ({} and {})	{} が二重に計画されています ({} と {})
@@ -2838,6 +2848,7 @@ yellow	黄
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{0}: {3} 上の {1} と {2} の切り欠きが近すぎます (残し幅 {4} mm、最小 {5} mm)
 {}: designation '{}' used more than once	{}: 名称 '{}' が複数回使用されています
 {}: device tag without device name	{}: デバイス名のないデバイスタグ
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: 保護機器として描かれていますが、定格電流のある保護機器の部品がないため、保護の計算に含まれません
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}：接地極 {} には沿うべき壁がありません。建物に部屋も屋根もありません
 {}: earth rod {} stands inside the walls of the building	{}：接地棒 {} は建物の壁の内側にあります
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{0}: {1} での故障電流 {2} A では {3} s 以内に遮断されません ({4} A が必要)
@@ -2912,10 +2923,6 @@ yellow	黄
 {}: terminal {} does not stand next to its block {}	{}: 端子 {} はブロック {} の隣にありません
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: 端子 {} はすでにあります。その段の2つ目の記号は同じ端子になります
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: 端子 {} のプロジェクトファイルの段は 1 から 9 ではありません。段なしになります
-{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: 端子 {} の段は端子台から来ます。そこで変更する（id なしの set_terminal）か、先に 1 にしてください
-{}: terminal {} has its levels on its symbols; change them there	{}: 端子 {} の段は記号にあります。そこで変更してください
-{}: terminal {} has levels both from the strip and on its symbols	{}: 端子 {} には端子台からの段と記号の段の両方があります
-{}: terminal {} is on level {}, but no terminal block is before it	{}: 端子 {} は {} 段目にありますが、その前に端子ブロックがありません
 {}: terminal {} stands on the block of a terminal that is not in the strip	{}: 端子 {} は端子台にない端子のブロックにあります
 {}: terminal {} uses {} levels, its part {} has {}	{}: 端子 {} は {} 段を使用していますが、その部品 {} は {} 段です
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: 端子 {} は床面から {} mm です。{} mm 以上必要です
@@ -2943,6 +2950,8 @@ yellow	黄
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}：雷保護には沿うべき壁がありません。建物に部屋も屋根もありません
 {}: the module {} of PV array {} has no electrical data	{0}：PVアレイ {2} のモジュール {1} には電気データがありません
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: 電流が通過するペアが機能定義の接続ポイントに合わないため、計算はそこで止まります
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: 機器に設定された定格電流 \"{}\" は 0 より大きい数値ではありません。計算では部品の値を使用します
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: 機器に設定された定格電力 \"{}\" は 0 より大きい数値ではありません。計算では部品の値を使用します
 {}: the representation type {} is not active in this project	{}: 表現タイプ {} はこのプロジェクトで有効になっていません
 {}: the station has no port {}	{}: ステーションにポート {} がありません
 {}: the strings of PV array {} connect {} modules, the array has {}	{}：PVアレイ {} のストリングは {} 枚のモジュールを接続していますが、アレイには {} 枚です
@@ -3005,4 +3014,3 @@ yellow	黄
 {}{} has to be reworked: {}	{}{} は手直しが必要です: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} は位置から {} mm ずれています (許容差 {} mm)
 ~ length assumed: no wire of the connector has a length	~ 長さは推定値: コネクターのどの電線にも長さがありません
-… {} more rows – see Reports window / CSV export	… ほか {} 行 – レポートウィンドウ / CSV エクスポートを参照

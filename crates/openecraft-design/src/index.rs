@@ -2,7 +2,7 @@
 
 use crate::geom::P;
 use crate::model::page_types::DeviceScope;
-use crate::model::{natural_cmp, InterruptionMode, Project, SymbolInst, XrefPage, XrefStructure};
+use crate::model::{natural_cmp, InterruptionMode, Project, SymbolInst};
 use crate::properties::{by_place, device_role, DeviceRole};
 use crate::structure;
 use crate::symbols::Func;
@@ -22,28 +22,9 @@ impl Loc {
         format!("{}{}", structure::page_designation(page), crate::frame::reference(prj, self.page, self.pos))
     }
 
-    /// Cross reference as shown on page `from` (without column outside the plot frame,
-    /// [`crate::frame::cross_reference_named`]): the designation is left out if both
-    /// pages have the same; with [`XrefPage::LocalInSection`] the page is named by its
-    /// number within the section if both pages are in the same section and no page
-    /// has that number as its full name (a top-level page `19` beside `1.4.19`).
+    /// Cross reference as shown on page `from` ([`crate::properties::position_from`]).
     pub fn reference_from(&self, prj: &Project, from: usize) -> String {
-        let (page, here) = (&prj.pages[self.page], &prj.pages[from]);
-        let full = match prj.xref.structure {
-            XrefStructure::Always => true,
-            XrefStructure::Never => false,
-            XrefStructure::Different => structure::page_designation(page) != structure::page_designation(here),
-        };
-        let local = (prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, self.page) == crate::sections::of_page(prj, from))
-            .then(|| crate::sections::local_name(prj, self.page))
-            .filter(|n| !prj.pages.iter().any(|p| p.name == *n));
-        let name = local.unwrap_or(page.name.as_str());
-        let reference = crate::frame::cross_reference_named(prj, self.page, name, self.pos);
-        if full {
-            format!("{}{reference}", structure::page_designation(page))
-        } else {
-            reference
-        }
+        crate::properties::position_from(prj, self.page, self.pos, from)
     }
 
     /// Schematic order: page, column, top to bottom, left to right.
@@ -167,8 +148,20 @@ impl Index {
     pub fn interruption_targets(&self, prj: &Project, name: &str, me: u64) -> Vec<Loc> {
         let Some(locs) = self.interruptions.get(name) else { return Vec::new() };
         let mut all: Vec<Loc> = locs.clone();
-        // The order reads the frame of the page: once per point, not once per comparison.
-        all.sort_by_cached_key(|l| l.order(prj));
+        all.sort_by_key(|l| l.page);
+        let Some(mine) = all.iter().find(|l| l.sym_id == me).map(|l| l.page) else { return Vec::new() };
+        let first = all[0].page;
+        let (before, after) = (all.iter().rev().find(|l| l.page < mine).map(|l| l.page), all.iter().find(|l| l.page > mine).map(|l| l.page));
+        // The order within a page reads its frame: a potential runs over every page, so only the pages the
+        // counterparts are taken from are put in order.
+        let taken = |page: usize| match prj.xref.interruptions {
+            InterruptionMode::All => true,
+            InterruptionMode::Star => page == first || mine == first,
+            InterruptionMode::Pairs | InterruptionMode::Chain => page == mine || Some(page) == before || Some(page) == after,
+        };
+        for on_page in all.chunk_by_mut(|a, b| a.page == b.page).filter(|c| c.len() > 1 && taken(c[0].page)) {
+            on_page.sort_by_cached_key(|l| l.order(prj));
+        }
         let Some(at) = all.iter().position(|l| l.sym_id == me) else { return Vec::new() };
         match prj.xref.interruptions {
             InterruptionMode::All => all.into_iter().filter(|l| l.sym_id != me).collect(),
@@ -226,3 +219,6 @@ pub fn outgoing(prj: &Project, l: &Loc) -> bool {
 
 pub mod query;
 pub use query::IndexDb;
+
+#[cfg(test)]
+mod tests;

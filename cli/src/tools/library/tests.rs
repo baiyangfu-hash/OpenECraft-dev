@@ -246,11 +246,27 @@ fn project_history_answers_the_operations_of_the_folder_by_object() {
     assert_eq!(run(&mut s, "project_history", json!({ "author": "Bob" })).unwrap()["matched"], 0);
 }
 
+/// Roadmap 2.25 PR 3: the deletion of a page is told with its author.
+#[test]
+fn list_deletions_names_the_author_of_a_deleted_page() {
+    let (mut s, _) = folder_session("list-deletions");
+    s.set_author(Some("Ann".into()));
+    run(&mut s, "checkpoint", json!({ "name": "B1" })).unwrap();
+    let page = s.project().unwrap().pages.last().unwrap().id;
+    s.edit("delete_page", |p| _ = p.pages.pop()).unwrap();
+    s.write_back().unwrap();
+    let answer = run(&mut s, "list_deletions", json!({ "revision": "B1" })).unwrap();
+    let deleted = answer["deleted"].as_array().unwrap().iter().find(|d| d["id"] == page).unwrap_or_else(|| panic!("{answer}"));
+    assert_eq!((&deleted["object"], &deleted["author"], &deleted["command"]), (&json!("Page"), &json!("Ann"), &json!("delete_page")));
+    assert_eq!(answer["unsaved"], json!(false));
+}
+
 #[test]
 fn project_history_needs_a_project_folder() {
     let mut s = session();
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
     assert!(run(&mut s, "project_history", json!({})).is_err());
+    assert!(run(&mut s, "list_deletions", json!({})).is_err());
 }
 
 /// The file of the symbol `user:x` in the project folder `dir`.
@@ -272,7 +288,7 @@ fn symbol_file(dir: &std::path::Path) -> std::path::PathBuf {
 #[test]
 fn apply_library_files_reads_back_a_file_edited_between_two_calls() {
     let (mut s, dir) = folder_session("library-files");
-    assert_eq!(run(&mut s, "apply_library_files", json!({})).unwrap(), json!({ "applied": [], "invalid": [] }));
+    assert_eq!(run(&mut s, "apply_library_files", json!({})).unwrap(), json!({ "applied": [], "notes": [], "invalid": [] }));
     let path = symbol_file(&dir);
     let mut envelope: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     envelope["item"]["name"] = json!("Edited");
@@ -319,4 +335,19 @@ fn clean_history_lists_first_and_drops_the_days_before() {
     for wrong in ["2999-01-01", "yesterday", "2020-13-01"] {
         assert!(refused(&mut s, "clean_history", json!({ "before": wrong })).contains(wrong), "{wrong}");
     }
+}
+
+#[test]
+fn sync_library_reads_a_project_in_one_file() {
+    let (mut s, dir) = folder_session("library-sync-file");
+    let mut source = openecraft_core::model::Project::default();
+    source.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:from-file".into(), name: "From file".into(), ..Default::default() });
+    let file = dir.parent().unwrap().join("single").join("source.oec");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, source.to_json()).unwrap();
+    let has = |s: &Session| s.project().unwrap().symbols.iter().any(|u| u.key == "user:from-file");
+    run(&mut s, "sync_library", json!({ "source": file.to_str().unwrap(), "dry_run": true })).unwrap();
+    assert!(!has(&s));
+    let out = run(&mut s, "sync_library", json!({ "source": file.to_str().unwrap(), "take": "symbol:user:from-file" })).unwrap();
+    assert!(has(&s), "{out}");
 }

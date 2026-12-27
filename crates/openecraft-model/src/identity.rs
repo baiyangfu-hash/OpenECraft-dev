@@ -1,12 +1,14 @@
 //! The hidden ids ([`crate::objectid`]) of the objects of a project: all of them
 //! listed, the ids of the devices (named by their tags), the client of a working copy.
 
+use crate::model::standards::GENERAL;
 use crate::model::Project;
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The fields of the project whose holders [`Project::each_ref_mut`] walks: the names its `only`
 /// and [`Project::bind_devices_of`] take.
-const REF_FIELDS: [&str; 13] = ["pages", "layout", "harnesses", "field", "model_options", "pct_loops", "electrical", "review", "inspection", "fluid", "plc", "simulation", "wiring_marks"];
+pub(crate) const REF_FIELDS: [&str; 13] = ["pages", "layout", "harnesses", "field", "model_options", "pct_loops", "electrical", "review", "inspection", "fluid", "plc", "simulation", "wiring_marks"];
 
 impl Project {
     /// Every hidden id stored in the project: pages and the objects on them, the
@@ -57,6 +59,8 @@ impl Project {
         ids.extend(self.plc.ports.iter().map(|p| p.id).filter(|id| *id != 0));
         ids.extend(self.plc.stations.iter().flat_map(|s| &s.racks).map(|r| r.id).filter(|id| *id != 0));
         ids.extend(self.plc.configurations.iter().map(|c| c.id).filter(|id| *id != 0));
+        // Report blocks (roadmap 2.33).
+        ids.extend(self.report_blocks.iter().map(|b| b.id).filter(|id| *id != 0));
         ids
     }
 
@@ -128,7 +132,7 @@ impl Project {
     }
 
     /// The ids of all objects, and 0 for the project itself.
-    fn live_ids(&self) -> BTreeSet<u64> {
+    pub(crate) fn live_ids(&self) -> BTreeSet<u64> {
         self.object_ids().into_iter().chain([0]).collect()
     }
 
@@ -171,7 +175,7 @@ impl Project {
         // A variant of an accessory is an accessory: its role comes from the resolved part (roadmap 2.22).
         let resolved: Vec<openecraft_parts::Part> = parts.iter().filter(|p| p.inherits()).map(|p| openecraft_parts::variant::resolve(p, &own).into_owned()).collect();
         let find = |n: &str| resolved.iter().find(|p| p.number == n).or_else(|| own(n));
-        crate::model::part_refs::settle(devices.values_mut(), &find, &mut || self.new_id());
+        crate::model::part_refs::settle(&mut devices, &find, &mut || self.new_id());
         self.parts = parts;
         self.devices = devices;
     }
@@ -185,8 +189,8 @@ impl Project {
     /// its report; the plot style table and the dictionary are one item each, keyed `project`; a
     /// labeling scheme, a report definition, a check scheme, a view definition, a revision style, an
     /// import scheme, an export profile and a numbering scheme of the revision index by its name; a
-    /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers.
-    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 28] {
+    /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers, a comparison scheme by its name.
+    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 29] {
         fn names<T>(list: &[T], key: impl Fn(&T) -> &str) -> Vec<&str> {
             list.iter().map(key).filter(|k| !k.is_empty()).collect()
         }
@@ -220,6 +224,7 @@ impl Project {
             ("segment_definition", names(&self.preplanning.definitions, |d| &d.key)),
             ("script", names(&self.scripts, |s| &s.name)),
             ("numbering_scheme", names(&self.numbering_schemes, |s| &s.kind)),
+            ("comparison_scheme", names(&self.comparison_schemes, |s| &s.name)),
         ]
     }
 
@@ -241,6 +246,15 @@ impl Project {
         self.library_ids.get(kind).and_then(|ids| ids.get(key)).cloned().unwrap_or_else(|| Project::derived_library_id(kind, key))
     }
 
+    /// [`Project::library_id`] of the item `key` of `kind` of the standard `standard`.
+    pub fn standard_library_id(&self, standard: &str, kind: &str, key: &str) -> String {
+        if standard == GENERAL {
+            return self.library_id(kind, key);
+        }
+        let own = self.standards.ids.get(standard).and_then(|ids| ids.get(kind)).and_then(|ids| ids.get(key)).cloned();
+        own.unwrap_or_else(|| Project::derived_standard_library_id(standard, kind, key))
+    }
+
     /// Gives the library items added since `before` a hidden ID (a UUIDv7) and drops the
     /// IDs of items that are gone. An item of `before` keeps its ID, also the derived one
     /// of an item without its own, which [`Project::library_ids`] does not hold: the files
@@ -251,48 +265,37 @@ impl Project {
     /// that follows takes its ID along. An ID two items share stays with the item it is derived from, else with the first;
     /// the other gets a new one. The item of a kind of [`Project::ONE_ITEM_KINDS`] keeps the
     /// derived ID; a check scheme's item has the scheme's own ID.
+    /// The items of the standards other than General get and keep theirs alike (`Standards::ids`).
     pub fn sync_library_ids(&mut self, before: &Project) {
-        let prior: BTreeMap<&str, BTreeSet<&str>> = before.library_keys().into_iter().map(|(kind, keys)| (kind, keys.into_iter().collect())).collect();
-        let mut old = std::mem::take(&mut self.library_ids);
-        // The ID of every item by kind and key, and whether it is the one derived from that key.
-        let mut found: Vec<(&'static str, String, String, bool)> = Vec::new();
-        for (kind, keys) in self.library_keys() {
-            let stored = old.remove(kind).unwrap_or_default();
-            let count = keys.len();
-            let keys: BTreeSet<&str> = keys.into_iter().collect();
-            let known: BTreeSet<&str> = prior.get(kind).into_iter().flatten().copied().chain(stored.keys().map(String::as_str)).collect();
-            let had = |key: &str| stored.get(key).cloned().unwrap_or_else(|| Project::derived_library_id(kind, key));
-            let gone: Vec<&str> = known.difference(&keys).copied().collect();
-            let new: Vec<&str> = keys.difference(&known).copied().collect();
-            // The keys gone in this edit; the others were kept by the edit before.
-            let now: Vec<&str> = gone.iter().copied().filter(|key| prior.get(kind).is_some_and(|prior| prior.contains(key))).collect();
-            let renamed = match (&now[..], &gone[..], &new[..]) {
-                ([gone], _, [new]) | ([], [gone], [new]) => Some((*new, had(gone))),
-                _ => None,
-            };
-            if count != keys.len() && renamed.is_none() {
-                found.extend(now.iter().map(|gone| (kind, gone.to_string(), had(gone), false)));
-            }
-            for key in keys {
-                // A check scheme holds its ID (#1126): its library item has that one.
-                let held = (kind == "check_scheme").then(|| self.check_settings.schemes.iter().find(|s| s.name == key)).flatten().map(|s| s.id.clone()).filter(|id| !id.is_empty());
-                let id = held.unwrap_or_else(|| match &renamed {
-                    Some((new, id)) if *new == key => id.clone(),
-                    _ if known.contains(key) => had(key),
-                    _ => String::new(),
-                });
-                let own = id == Project::derived_library_id(kind, key);
-                found.push((kind, key.to_string(), id, own));
+        let borrowed = |keys: [(&'static str, Vec<&str>); crate::model::standards::KINDS.len()]| keys.map(|(kind, keys)| (kind, keys.iter().map(|key| Cow::Owned(key.to_string())).collect())).to_vec();
+        // The ID of every item by standard, kind and key, and whether it is the one derived from that key.
+        let mut found: Vec<Found> = Vec::new();
+        // A check scheme holds its ID (#1126): its library item has that one.
+        let held = |kind: &str, key: &str| (kind == "check_scheme").then(|| self.check_settings.schemes.iter().find(|s| s.name == key)).flatten().map(|s| s.id.clone()).filter(|id| !id.is_empty());
+        follow_keys(GENERAL, &borrowed(self.library_keys()), &borrowed(before.library_keys()), &self.library_ids, held, &mut found);
+        let mut kept: BTreeMap<String, LibraryIds> = BTreeMap::new();
+        for (standard, library) in self.standards.libraries.iter().filter(|(name, _)| *name != GENERAL) {
+            let none = LibraryIds::new();
+            let ids = self.standards.ids.get(standard).unwrap_or(&none);
+            let prior = before.standards.libraries.get(standard).map(|l| l.shelf().keys()).unwrap_or_default();
+            follow_keys(standard, &library.shelf().keys(), &prior, ids, |_, _| None, &mut found);
+            // Those of a kind this version does not know stay with its items.
+            let unknown: LibraryIds = ids.iter().filter(|(kind, _)| library.extra.get(kind).is_some()).map(|(kind, ids)| (kind.clone(), ids.clone())).collect();
+            if !unknown.is_empty() {
+                kept.insert(standard.clone(), unknown);
             }
         }
-        let mut used: BTreeSet<String> = found.iter().filter(|f| f.3).map(|f| f.2.clone()).collect();
-        for (kind, key, id, own) in found {
+        self.library_ids.clear();
+        self.standards.ids = kept;
+        let mut used: BTreeSet<String> = found.iter().filter(|f| f.own).map(|f| f.id.clone()).collect();
+        for Found { standard, kind, key, id, own } in found {
             if own || Project::ONE_ITEM_KINDS.contains(&kind) {
                 continue;
             }
             let id = if id.is_empty() || !used.insert(id.clone()) { crate::uuid::v7() } else { id };
             used.insert(id.clone());
-            self.library_ids.entry(kind.to_string()).or_default().insert(key, id);
+            let ids = if standard == GENERAL { &mut self.library_ids } else { self.standards.ids.entry(standard).or_default() };
+            ids.entry(kind.to_string()).or_default().insert(key, id);
         }
     }
 
@@ -300,7 +303,7 @@ impl Project {
     /// renamed library items: an edit of their content or their order alone leaves the IDs
     /// as they are.
     pub fn follow_library_ids(&mut self, before: &Project) {
-        if self.library_ids == before.library_ids && same_library_keys(self, before) {
+        if self.library_ids == before.library_ids && self.standards.ids == before.standards.ids && same_library_keys(self, before) {
             return;
         }
         self.sync_library_ids(before);
@@ -319,9 +322,9 @@ impl Project {
     /// points and layings (the devices of the ends, or the cable): the references that name a device or a cable by id,
     /// [`crate::model::device_ref`]. The cables are looked up once, and only when a holder asks.
     /// `only` names the one field of the project to walk ([`REF_FIELDS`]); `None` walks them all.
-    /// `unsettled`: a page whose holders are bound as their texts say is left out ([`page_settled`]), as the
+    /// `unsettled`: a page or an enclosure whose holders are bound as their texts say is left out ([`page_settled`], [`enclosure_settled`]), as the
     /// walk would change nothing on it and copy it if it is shared.
-    fn each_ref_mut(
+    pub(crate) fn each_ref_mut(
         &mut self,
         only: Option<&str>,
         unsettled: bool,
@@ -342,7 +345,7 @@ impl Project {
             }
         };
         if walks("layout") {
-            for e in &mut self.layout.enclosures {
+            for e in self.layout.enclosures.iter_mut().filter(|e| !unsettled || !enclosure_settled(e, names)) {
                 held(&mut e.device_tag, &mut e.device);
                 held(&mut e.owner_device, &mut e.owner);
                 for crate::model::panel::PanelItem { tag, device, owner_device, owner, .. } in &mut e.items {
@@ -475,38 +478,13 @@ impl Project {
         self.bind_devices_in(Some(field));
     }
 
+    /// [`Project::bind_devices`] for the holders of every field but the pages.
+    pub(crate) fn bind_devices_beside_pages(&mut self) {
+        REF_FIELDS.into_iter().filter(|f| *f != "pages").for_each(|f| self.bind_devices_in(Some(f)));
+    }
+
     fn bind_devices_in(&mut self, only: Option<&str>) {
-        self.each_ref_mut(
-            only,
-            true,
-            |names, cables, s| {
-                let cable_symbol = !s.tag.is_empty() && s.is_cable_symbol();
-                if s.tag.is_empty() || cable_symbol {
-                    s.device = Default::default();
-                } else if names.tag_of(s.device.0) != Some(s.tag.as_str()) {
-                    s.device = crate::model::device_ref::DeviceRef(names.get(s.tag.as_str()).copied().unwrap_or(0));
-                }
-                if !cable_symbol {
-                    s.cable_ref = Default::default();
-                } else if cables.id_of(&s.tag) != s.cable_ref.0 {
-                    s.cable_ref = crate::model::device_ref::CableRef(cables.id_of(&s.tag));
-                }
-            },
-            |cables, text, r| {
-                if text.is_empty() {
-                    *r = Default::default();
-                } else if cables.id_of(text) != r.0 {
-                    *r = crate::model::device_ref::CableRef(cables.id_of(text));
-                }
-            },
-            |names, text, r| {
-                if text.is_empty() {
-                    *r = Default::default();
-                } else if names.tag_of(r.0) != Some(text.as_str()) {
-                    *r = crate::model::device_ref::DeviceRef(names.get(text.as_str()).copied().unwrap_or(0));
-                }
-            },
-        );
+        self.each_ref_mut(only, true, bind_symbol, bind_cable, bind_device);
     }
 
     /// Binds the symbols, cable holders and layout, harness and accessory devices that are not bound to the device or cable of their
@@ -962,7 +940,7 @@ pub(crate) struct Cables<'a> {
 }
 
 impl<'a> Cables<'a> {
-    fn of(cables: &'a [crate::model::Cable]) -> Self {
+    pub(crate) fn of(cables: &'a [crate::model::Cable]) -> Self {
         Cables { cables, maps: std::cell::OnceCell::new() }
     }
 
@@ -1065,7 +1043,7 @@ fn rebuild<R: crate::model::device_ref::Reference + Eq, V>(map: &mut BTreeMap<cr
     }
 }
 
-fn page_refs(
+pub(crate) fn page_refs(
     pg: &mut crate::model::Page,
     names: &crate::model::name_table::NameTable,
     cables: &Cables,
@@ -1087,6 +1065,39 @@ fn page_refs(
     }
 }
 
+/// Binds a symbol to the device, a cable symbol to the cable, of its tag ([`Project::bind_devices`]).
+pub(crate) fn bind_symbol(names: &crate::model::name_table::NameTable, cables: &Cables, s: &mut crate::model::SymbolInst) {
+    let cable_symbol = !s.tag.is_empty() && s.is_cable_symbol();
+    if s.tag.is_empty() || cable_symbol {
+        s.device = Default::default();
+    } else if names.tag_of(s.device.0) != Some(s.tag.as_str()) {
+        s.device = crate::model::device_ref::DeviceRef(names.get(s.tag.as_str()).copied().unwrap_or(0));
+    }
+    if !cable_symbol {
+        s.cable_ref = Default::default();
+    } else if cables.id_of(&s.tag) != s.cable_ref.0 {
+        s.cable_ref = crate::model::device_ref::CableRef(cables.id_of(&s.tag));
+    }
+}
+
+#[allow(clippy::ptr_arg)] // passed to `each_ref_mut`, whose other callers set the text
+pub(crate) fn bind_cable(cables: &Cables, text: &mut String, r: &mut crate::model::device_ref::CableRef) {
+    if text.is_empty() {
+        *r = Default::default();
+    } else if cables.id_of(text) != r.0 {
+        *r = crate::model::device_ref::CableRef(cables.id_of(text));
+    }
+}
+
+#[allow(clippy::ptr_arg)] // passed to `each_ref_mut`, whose other callers set the text
+fn bind_device(names: &crate::model::name_table::NameTable, text: &mut String, r: &mut crate::model::device_ref::DeviceRef) {
+    if text.is_empty() {
+        *r = Default::default();
+    } else if names.tag_of(r.0) != Some(text.as_str()) {
+        *r = crate::model::device_ref::DeviceRef(names.get(text.as_str()).copied().unwrap_or(0));
+    }
+}
+
 impl crate::model::Page {
     /// The ids what is switched off on the page is bound to, in the order of the walk of [`Project::bind_devices`].
     fn switched_off_ids(&self) -> Vec<u64> {
@@ -1102,7 +1113,7 @@ impl crate::model::Page {
 
 /// Whether every holder of a device or a cable on the page has the text of what it is bound to and is bound to
 /// what has its text: [`Project::refresh_device_tags`] and the walks that bind change nothing on it.
-fn page_settled(pg: &crate::model::Page, names: &crate::model::name_table::NameTable, cables: &Cables) -> bool {
+pub(crate) fn page_settled(pg: &crate::model::Page, names: &crate::model::name_table::NameTable, cables: &Cables) -> bool {
     use crate::model::options::Item;
     let cable = |text: &str, r: crate::model::device_ref::CableRef| {
         let id = if text.is_empty() { 0 } else { cables.id_of(text) };
@@ -1127,6 +1138,15 @@ fn page_settled(pg: &crate::model::Page, names: &crate::model::name_table::NameT
         })
 }
 
+/// [`page_settled`] for the devices of an enclosure and its items.
+fn enclosure_settled(e: &crate::model::panel::Enclosure, names: &crate::model::name_table::NameTable) -> bool {
+    let device = |text: &str, r: crate::model::device_ref::DeviceRef| {
+        let id = names.get(text).copied().unwrap_or(0);
+        r.0 == id && (id == 0 || names.tag_of(id) == Some(text))
+    };
+    device(&e.device_tag, e.device) && device(&e.owner_device, e.owner) && e.items.iter().all(|i| device(&i.tag, i.device) && device(&i.owner_device, i.owner))
+}
+
 /// [`page_refs`] of one switched-off item.
 fn item_refs(
     item: &mut crate::model::options::Item,
@@ -1146,8 +1166,62 @@ fn item_refs(
     }
 }
 
-/// Whether `a` and `b` hold the same library items by kind and key, in any order.
+/// Whether `a` and `b` hold the same library items by standard, kind and key, in any order.
 fn same_library_keys(a: &Project, b: &Project) -> bool {
-    a.library_keys().into_iter().zip(b.library_keys()).all(|((_, x), (_, y))| x == y || x.iter().collect::<BTreeSet<_>>() == y.iter().collect::<BTreeSet<_>>())
+    let general = a.library_keys().into_iter().zip(b.library_keys()).all(|((_, x), (_, y))| x == y || x.iter().collect::<BTreeSet<_>>() == y.iter().collect::<BTreeSet<_>>());
+    let (x, y) = (&a.standards.libraries, &b.standards.libraries);
+    let keys = |library: &crate::model::standards::Library| library.shelf().keys().into_iter().map(|(_, keys)| keys.into_iter().map(Cow::into_owned).collect::<BTreeSet<String>>()).collect::<Vec<_>>();
+    general && x.len() == y.len() && x.iter().zip(y).all(|((name, x), (other, y))| name == other && keys(x) == keys(y))
+}
+
+/// The IDs of library items by kind and key.
+type LibraryIds = BTreeMap<String, BTreeMap<String, String>>;
+
+/// A library item with the ID it keeps ([`Project::sync_library_ids`]).
+struct Found {
+    standard: String,
+    kind: &'static str,
+    key: String,
+    /// Empty: an item added.
+    id: String,
+    /// The ID is the one derived from the key.
+    own: bool,
+}
+
+/// The IDs of the items `keys` of a standard, whose items were `prior` before the edit and whose IDs are `ids`, into
+/// `found`: `held` gives the ID an item holds itself.
+fn follow_keys(standard: &str, keys: &[(&'static str, Vec<Cow<'_, str>>)], prior: &[(&'static str, Vec<Cow<'_, str>>)], ids: &LibraryIds, held: impl Fn(&str, &str) -> Option<String>, found: &mut Vec<Found>) {
+    let none = BTreeMap::new();
+    for (kind, keys) in keys {
+        let kind = *kind;
+        let stored = ids.get(kind).unwrap_or(&none);
+        let prior: BTreeSet<&str> = prior.iter().filter(|(k, _)| *k == kind).flat_map(|(_, keys)| keys.iter().map(|key| &**key)).collect();
+        let count = keys.len();
+        let keys: BTreeSet<&str> = keys.iter().map(|key| &**key).collect();
+        let known: BTreeSet<&str> = prior.iter().copied().chain(stored.keys().map(String::as_str)).collect();
+        let derived = |key: &str| Project::derived_standard_library_id(standard, kind, key);
+        let had = |key: &str| stored.get(key).cloned().unwrap_or_else(|| derived(key));
+        let gone: Vec<&str> = known.difference(&keys).copied().collect();
+        let new: Vec<&str> = keys.difference(&known).copied().collect();
+        // The keys gone in this edit; the others were kept by the edit before.
+        let now: Vec<&str> = gone.iter().copied().filter(|key| prior.contains(key)).collect();
+        let renamed = match (&now[..], &gone[..], &new[..]) {
+            ([gone], _, [new]) | ([], [gone], [new]) => Some((*new, had(gone))),
+            _ => None,
+        };
+        let mut add = |key: &str, id: String, own: bool| found.push(Found { standard: standard.to_string(), kind, key: key.to_string(), id, own });
+        if count != keys.len() && renamed.is_none() {
+            now.iter().for_each(|gone| add(gone, had(gone), false));
+        }
+        for key in keys {
+            let id = held(kind, key).unwrap_or_else(|| match &renamed {
+                Some((new, id)) if *new == key => id.clone(),
+                _ if known.contains(key) => had(key),
+                _ => String::new(),
+            });
+            let own = id == derived(key);
+            add(key, id, own);
+        }
+    }
 }
 

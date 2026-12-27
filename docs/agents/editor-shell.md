@@ -12,4 +12,7 @@
   `openecraft-panes` (`app::<pane>`); the editor's `app/<pane>.rs` holds only the
   `impl App` items that join them to the window. A pane is a function that takes the
   session and its own state and returns what the window is to do; the conventions test
-  `no_pane_takes_the_app` fails one that takes `App` (the Properties pane is the last, roadmap 2.46).
+  `no_pane_takes_the_app` fails one that takes `App` (roadmap 2.46).
+- Tests of a step of a pane take their checks (one undo step and back, nothing changed, refused) from
+  `openecraft_panes::test_steps`; the tests of the editor open it with `demo_app` or `opened_demo` of
+  `openecraft/src/app/tests.rs`.
