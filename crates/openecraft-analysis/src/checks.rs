@@ -79,6 +79,7 @@ pub fn builtin() -> Vec<Check> {
             openecraft_core::shortcircuit::busbar_problems(prj, rd.netlist(), rd.connections(), &openecraft_core::shortcircuit::busbar_systems(prj, rd.netlist()))
         }).explained(tr_const!("A busbar system carries more current than it is rated for, does not withstand the short-circuit current at its place, or has no short-circuit data. Fix: choose larger bars or closer supports, limit the current with a protective device, or enter the withstand data of the system.")),
         reading("loads", tr_const!("Loads and power supplies"), &[Area::Pages, Area::Rest, Area::Netlist], |prj, rd| openecraft_core::loads::problems(prj, rd.netlist())).explained(tr_const!("The loads take more current than the protective device, the supply or the power supply gives, the phases are loaded unevenly, or a consumer has no consumption data. Fix: choose a stronger supply or split the loads, move single-phase loads to another phase, or enter the current or power of the part.")),
+        reading("motor_rotation", tr_const!("Phase sequence at motors"), &[Area::Pages, Area::Rest, Area::Netlist], |prj, rd| check_motor_rotation(prj, rd.netlist())).explained(tr_const!("The phases reach U, V and W of the motor in the order of anticlockwise rotation, and no contactor exchanges them. Fix: exchange two of the wires if they are swapped; if the motor is to turn that way, leave them as they are.")),
         reading("emc", tr_const!("EMC"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Connections], |prj, rd| openecraft_core::emc::problems(prj, rd.netlist(), rd.connections())).explained(tr_const!("A rule of electromagnetic compatibility is not kept: a motor cable of a converter or a cable with analogue signals is not shielded, a shield is not connected at both ends, power and signals share a cable, or the supply has no surge protection. Fix: choose a shielded cable, connect its shield, lead the signals in a cable of their own, or add a surge protective device.")),
         reading("safety", tr_const!("Safety functions"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::safety::problems(prj)).explained(tr_const!("A safety function does not reach the performance level it needs, has no subsystems, or its data is incomplete. Fix: complete the data of its subsystems, choose components or an architecture that reach the level, or correct the level required by the risk assessment.")),
         // The project information: rules of the scope Project check it.
@@ -1499,6 +1500,17 @@ fn check_twin_ferrules(prj: &Project, ends: &openecraft_core::production::Ends) 
         }
     }
     v
+}
+
+/// Motors that turn backwards though no contactor reverses them: intended, or two wires swapped.
+fn check_motor_rotation(prj: &Project, nl: &Netlist) -> Vec<Issue> {
+    openecraft_core::electrical::reversed_motors(prj, nl)
+        .into_iter()
+        .map(|m| {
+            let [u, v, w] = m.phases;
+            openecraft_core::issue!(Severity::Info, Some(m.target), "{} turns anticlockwise: {}, {} and {} at U, V and W, and no contactor exchanges them", m.tag, u, v, w)
+        })
+        .collect()
 }
 
 /// Wire ends of the panel that should get a ferrule, but no ferrule of the colour code
