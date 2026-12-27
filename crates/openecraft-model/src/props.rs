@@ -12,6 +12,8 @@ pub use crate::model::{default_anchor, is_left, migrate};
 pub use crate::model::props::Scheme;
 pub mod layout;
 pub mod parts;
+mod settle;
+pub use settle::settle_choices;
 
 /// The definition of a property placed at a symbol and the object it is read from.
 fn object_of<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst, key: &str) -> Option<(&'a properties::PropDef, properties::Object)> {
@@ -600,6 +602,28 @@ pub fn reapply(prj: &mut Project, r: &str) -> usize {
         }
     }
     n
+}
+
+/// The symbols with a text their scheme does not place, by the name of the scheme: how many, and how many of them are on
+/// released pages. The standards changed without the symbols being placed again: by a merge of the files, or on a released
+/// page. Texts changed at a symbol count for none, nor does one missing there or its place, which a turned symbol changes.
+/// Nothing for a project without standards, nor for the built-in schemes, which no standard changes.
+pub fn placed_otherwise(prj: &Project) -> std::collections::BTreeMap<String, (usize, usize)> {
+    let mut out = std::collections::BTreeMap::<String, (usize, usize)>::new();
+    if prj.standards == Default::default() {
+        return out;
+    }
+    let mut schemes = std::collections::HashMap::<&str, Option<&Scheme>>::new();
+    let like = |e: &PlacedProp, pp: &PlacedProp| e.key == pp.key && PlacedProp { offset: pp.offset, local: false, ..e.clone() } == *pp;
+    for (pg, s) in prj.pages.iter().flat_map(|pg| pg.symbols.iter().map(move |s| (pg, s))).filter(|(_, s)| !s.scheme.is_empty()) {
+        let Some(scheme) = *schemes.entry(&s.scheme).or_insert_with(|| scheme(prj, &s.scheme).filter(|x| !x.builtin)) else { continue };
+        if s.props.iter().any(|pp| !pp.local && !scheme.entries.iter().any(|e| like(e, pp))) {
+            let n = out.entry(scheme.name.clone()).or_default();
+            n.0 += 1;
+            n.1 += usize::from(!pg.is_editable());
+        }
+    }
+    out
 }
 
 /// Applies a scheme (ID or name) to symbols by id (on editable pages). Returns the number changed.

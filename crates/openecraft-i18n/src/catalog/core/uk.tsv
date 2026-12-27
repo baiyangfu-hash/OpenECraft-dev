@@ -2901,6 +2901,7 @@ yellow	жовтий
 {} single part assignments converted to part lists	Окремих призначень виробів, перетворених на списки виробів: {}
 {} stands outside the plot boundary	{} розташовано за межею ділянки
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Символи або типові значення символів ({}) вказують розташування властивостей, якого більше немає в жодному стандарті проєкту: призначте інше або відновіть його файл
+{} symbols show other texts than their property arrangement {} places, {} of them on released pages: assign the arrangement again	Символи ({}) показують не ті тексти, які розміщує їхнє розташування властивостей {}, з них на затверджених сторінках: {}. Призначте розташування знову
 {} symbols, {} wires, {} texts / graphics	Символів: {}, проводів: {}, текстів / графіки: {}
 {} takes a colour written #rrggbb, not {}	{} приймає колір у вигляді #rrggbb, а не {}
 {} takes a number	{} приймає число

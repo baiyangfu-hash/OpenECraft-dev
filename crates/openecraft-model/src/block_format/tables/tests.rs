@@ -292,3 +292,14 @@ fn a_loaded_property_library_leaves_out_the_tables_a_standard_shadows() {
     properties::merge_library(&mut prj, lib);
     assert_eq!(prj.property_db.replacements.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), ["other"]);
 }
+
+#[test]
+fn a_loaded_property_library_leaves_out_the_arrangements_a_standard_shadows() {
+    let mut prj = project();
+    let scheme = |name: &str| crate::model::props::Scheme { name: name.into(), ..Default::default() };
+    prj.standards.libraries.entry("acme".into()).or_default().property_scheme.push(scheme("Client"));
+    prj.standards.order = vec!["acme".into()];
+    let lib = Library { schemes: vec![scheme("Client"), scheme("Other")], ..Default::default() };
+    assert_eq!(properties::merge_library(&mut prj, lib), 1, "only what is taken counts");
+    assert_eq!(prj.property_db.schemes.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["Other"]);
+}
