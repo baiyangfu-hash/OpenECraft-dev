@@ -33,7 +33,8 @@ fn a_page_that_is_back_is_not_deleted_and_a_reason_needs_a_deleted_page() {
     let before = prj.clone();
     assert!(explain(&mut prj, &ids, " ", "", "").is_err());
     assert!(explain(&mut prj, &[], "x", "", "").is_err());
-    assert!(explain(&mut prj, &[ids[0], prj.pages[0].id], "x", "", "").is_err());
+    let kept = prj.pages[0].id;
+    assert!(explain(&mut prj, &[ids[0], kept], "x", "", "").is_err());
     assert_eq!(prj.revision_marking.deleted, before.revision_marking.deleted, "all or none");
     explain(&mut prj, &ids, "x", "", "").unwrap();
     let back = last_released(&prj).unwrap().pages.0.iter().find(|p| p.id == ids[0]).unwrap().clone();
