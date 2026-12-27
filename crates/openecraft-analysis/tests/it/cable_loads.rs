@@ -264,7 +264,7 @@ fn the_loads_of_both_sides_count_where_the_drawing_does_not_tell_the_feed() {
 
 #[test]
 fn a_drawing_without_a_potential_is_told_once_and_never_passes_between_two_protective_devices() {
-    let about = |k: &Kit| -> Vec<(Severity, String)> { sizing_of(k).into_iter().filter(|x| x.1.contains("feed side is assumed")).collect() };
+    let about = |k: &Kit| -> Vec<(Severity, String)> { openecraft_analysis::checked_analysis(&k.prj).issues.iter().map(|i| (i.severity, i.message())).filter(|x| x.1.contains("feed side is assumed")).collect() };
     // Two cables behind -F1, one after the other, and no potential.
     let (mut k, ends) = feeder(&["L1"]);
     let e1 = heater(&mut k, 60.0, 140.0, "-E1", "1 A");
