@@ -33,3 +33,20 @@ fn table_replace_leaves_out_what_a_working_section_keeps() {
     assert!(done["kept_because"].as_str().unwrap().contains("Kept (sub)"), "{done}");
     assert!(!s.project_mut().unwrap().devices.get("-K2").is_some_and(|d| d.description == "Motor"));
 }
+
+#[test]
+fn find_shorts_names_the_wire_between_two_potentials() {
+    use openecraft_core::geom::P;
+    use openecraft_core::model::{Project, SymbolInst, Wire};
+    let (p, _) = crate::builtin::step_testing::setup();
+    let mut prj = Project::default();
+    let at = |x: f32, y: f32| P { x, y };
+    prj.pages[0].symbols = [(1, "pot_l1", "L1", 20.0), (2, "pot_l2", "L2", 60.0)].map(|(id, sym, label, x)| SymbolInst { id, sym: sym.into(), label: label.into(), pins: vec![String::new()], pos: at(x, 20.0), ..Default::default() }).into();
+    prj.pages[0].wires = vec![Wire { id: 3, a: at(20.0, 24.0), b: at(60.0, 24.0), ..Default::default() }];
+    let run = |prj: &Project| crate::builtin::step_testing::attempt(&p, prj, "find_shorts", serde_json::json!({})).0.unwrap();
+    let found = run(&prj);
+    assert_eq!(found["shorts"][0]["potentials"], serde_json::json!(["L1", "L2"]));
+    assert_eq!(found["shorts"][0]["joints"], serde_json::json!([{ "kind": "wire", "page": prj.pages[0].name, "id": 3, "ends": [[20.0, 24.0], [60.0, 24.0]] }]));
+    prj.pages[0].wires.clear();
+    assert_eq!(run(&prj)["shorts"], serde_json::json!([]));
+}
