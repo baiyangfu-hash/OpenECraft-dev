@@ -762,9 +762,9 @@ fn the_flat_pattern_of_a_copper_bar_is_read_back() {
     let text = openecraft_core::manufacturing::bar_dxf::dxf(&prj, &prj.layout.manufacturing.bars[0]);
     let (back, _) = import(&text, false);
     let page = &back.pages[1];
-    let lines: Vec<_> = page.shapes.iter().filter(|s| s.kind == ShapeKind::Line).collect();
-    let circles: Vec<_> = page.shapes.iter().filter(|s| s.kind == ShapeKind::Circle).collect();
-    let rings: Vec<_> = page.shapes.iter().filter(|s| s.kind == ShapeKind::Polygon).collect();
+    let lines: Vec<_> = page.graphics().shapes().iter().filter(|s| s.kind == ShapeKind::Line).collect();
+    let circles: Vec<_> = page.graphics().shapes().iter().filter(|s| s.kind == ShapeKind::Circle).collect();
+    let rings: Vec<_> = page.graphics().shapes().iter().filter(|s| s.kind == ShapeKind::Polygon).collect();
     assert_eq!((lines.len(), circles.len(), rings.len()), (2, 1, 2), "bend lines, hole, outline and slot");
     let width = |pts: &[P]| pts.iter().map(|q| q.x).fold(f32::MIN, f32::max) - pts.iter().map(|q| q.x).fold(f32::MAX, f32::min);
     let mut lengths: Vec<f32> = rings.iter().map(|s| width(&s.pts)).collect();
