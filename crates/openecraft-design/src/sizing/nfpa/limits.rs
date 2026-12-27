@@ -4,17 +4,16 @@
 use super::*;
 use crate::conductors::MotorProtection;
 
-/// Whether the motors behind the protective device `tag` run together, as the project states it: at
-/// the device, else for the whole project (`true`: at the device).
+/// Whether the motors behind the protective device `tag` run together, as it is stated: at the device,
+/// else that they do for the whole project (`true`: at the device). That they do not is a matter of
+/// each device.
 pub(super) fn together(prj: &Project, tag: &str) -> Option<(bool, bool)> {
     use crate::properties::{get, Object};
-    let stated = |object: Object, key: &str| match get(prj, &object, key).as_str() {
-        "true" => Some(true),
-        "false" => Some(false),
-        _ => None,
-    };
-    let device = stated(Object::Device(tag.into()), "device.motors_together").map(|v| (v, true));
-    device.or_else(|| stated(Object::Project, "project.motors_together").map(|v| (v, false)))
+    match get(prj, &Object::Device(tag.into()), "device.motors_together").as_str() {
+        "true" => Some((true, true)),
+        "false" => Some((false, true)),
+        _ => (get(prj, &Object::Project, "project.motors_together") == "true").then_some((true, false)),
+    }
 }
 
 /// How a circuit breaker trips, as its part states it (`Trip type`).
@@ -200,10 +199,15 @@ pub(super) fn need(tables: &Tables, loads: &[Load], fed: &BTreeMap<usize, Way>) 
     Some(Need { all, alone: (largest * more).max(plain.unwrap_or(0.0)), motors: true })
 }
 
-/// The lowest value of a setting range in A ("2.5 - 4 A" → 2.5).
-fn lowest(text: &str) -> Option<f32> {
-    let range = &text[..text.find('A')?];
-    range.replace(',', ".").split(|c: char| !c.is_ascii_digit() && c != '.').filter_map(|x| x.parse::<f32>().ok()).reduce(f32::min)
+/// The setting range of a text in A ("2.5 - 4 A" → 2.5 and 4); `None` for a single value, which is no
+/// range but a size.
+fn range(text: &str) -> Option<(f32, f32)> {
+    let text = text[..text.find('A')?].replace(',', ".");
+    let values: Vec<f32> = text.split(|c: char| !c.is_ascii_digit() && c != '.').filter_map(|x| x.parse().ok()).collect();
+    match values[..] {
+        [a, b] if a < b => Some((a, b)),
+        _ => None,
+    }
 }
 
 /// The overload protection `relay` of motor `motor` against its nameplate current (NFPA 70, 430.32):
@@ -212,16 +216,26 @@ pub(super) fn overload(prj: &Project, tables: &Tables, relay: &SymbolInst, motor
     let Some(rule) = tables.rules().overload.as_ref() else { return Ok(None) };
     let object = crate::properties::Object::Device(relay.tag.clone());
     let set = crate::properties::number_in_unit(prj, &object, "device.current_setting").map(|v| v as f32);
-    let range = || device_parts(prj, &relay.tag).iter().filter_map(|p| lowest(&p.current)).reduce(f32::min);
+    let range = device_parts(prj, &relay.tag).iter().find_map(|p| range(&p.current));
+    if let (Some(set), Some((low, high))) = (set, range) {
+        if set + 0.01 < low || set > high + 0.01 {
+            let text = tr_const!("{}: current setting {} A is outside the setting range {} to {} A of its part");
+            return Err(IssueText::new(text, &[&relay.tag, &amps(set), &amps(low), &amps(high)]));
+        }
+    }
+    // A motor without a current is told by its circuit.
     let Some(current) = motor.nameplate.or(motor.amps()) else { return Ok(None) };
-    let Some(setting) = set.or_else(range) else {
+    let Some(setting) = set.or(range.map(|r| r.0)) else {
         return Ok(Some(IssueText::new(tr_const!("{}: not verified, setting range or current setting missing: the overload protection of {}"), &[&relay.tag, &motor.tag])));
     };
-    let (sure, most) = (current * rule.other / 100.0, current * rule.service_factor / 100.0);
+    let [sure, factor, most] = [rule.other, rule.service_factor, rule.starting].map(|percent| current * percent / 100.0);
     let source = format!("{}, {}", tables.rules().title(), rule.table);
     if setting > most + 0.01 {
         let text = tr_const!("{}: set to {} A or more, above the {} A for the overload protection of {} with {} A ({})");
         Err(IssueText::new(text, &[&relay.tag, &amps(setting), &amps(most), &motor.tag, &amps(current), &source]))
+    } else if setting > factor + 0.01 {
+        let text = tr_const!("{}: not verified, set to {} A or more: above {} A only if {} does not start otherwise ({})");
+        Ok(Some(IssueText::new(text, &[&relay.tag, &amps(setting), &amps(factor), &motor.tag, &source])))
     } else if setting > sure + 0.01 {
         let text = tr_const!("{}: not verified, set to {} A or more: above {} A only for {} with a service factor of 1.15 or a temperature rise of 40 °C at most ({})");
         Ok(Some(IssueText::new(text, &[&relay.tag, &amps(setting), &amps(sure), &motor.tag, &source])))

@@ -43,12 +43,14 @@ pub struct Paths {
     /// The wire (page, id) of each edge; `None`: a joint.
     edges: Vec<Option<(usize, u64)>>,
     pins: Vec<(PinRef, usize)>,
+    /// Connection points of the net without a place on their page.
+    lost: Vec<PinRef>,
 }
 
 impl Paths {
     /// `net`: of the netlist with bridged terminals, or of the open one.
     pub fn new(prj: &Project, joints: &Joints, net: &Net) -> Paths {
-        let mut paths = Paths { next: Vec::new(), edges: Vec::new(), pins: Vec::new() };
+        let mut paths = Paths { next: Vec::new(), edges: Vec::new(), pins: Vec::new(), lost: Vec::new() };
         let mut points: HashMap<(usize, (i64, i64)), usize> = HashMap::new();
         let mut pages: BTreeMap<usize, (HashSet<u64>, Vec<PinRef>)> = BTreeMap::new();
         for &(page, id) in &net.wires {
@@ -61,7 +63,9 @@ impl Paths {
             let wires: Vec<_> = prj.pages[page].wires.iter().filter(|w| ids.contains(&w.id)).collect();
             let mut meets: Vec<crate::geom::P> = wires.iter().flat_map(|w| [w.a, w.b]).collect();
             meets.extend(prj.pages[page].junctions.iter().filter(|j| j.connects()).map(|j| j.pos));
-            let pins: Vec<(PinRef, crate::geom::P)> = pins.into_iter().filter_map(|p| Some((p, p.world(prj)?))).collect();
+            let (pins, lost): (Vec<_>, Vec<_>) = pins.into_iter().map(|p| (p, p.world(prj))).partition(|p| p.1.is_some());
+            paths.lost.extend(lost.into_iter().map(|p| p.0));
+            let pins: Vec<(PinRef, crate::geom::P)> = pins.into_iter().filter_map(|(p, q)| Some((p, q?))).collect();
             meets.extend(pins.iter().map(|p| p.1));
             let mut seen = HashSet::new();
             meets.retain(|q| seen.insert(q.key()));
@@ -113,6 +117,9 @@ impl Paths {
     /// is joined to it in a way the drawing does not show.
     pub fn beyond<T: Clone + Default + PartialEq>(&self, source: PinRef, at: impl Fn(PinRef) -> T, add: impl Fn(&mut T, &T)) -> HashMap<(usize, u64), Option<T>> {
         let mut out: HashMap<(usize, u64), Option<T>> = self.edges.iter().flatten().map(|w| (*w, None)).collect();
+        if self.lost.iter().any(|p| at(*p) != T::default()) {
+            return out;
+        }
         let Some(root) = self.pins.iter().find(|p| p.0 == source).map(|p| p.1) else { return out };
         let mut values: Vec<T> = vec![T::default(); self.next.len()];
         for (p, node) in self.pins.iter().filter(|p| p.0 != source) {

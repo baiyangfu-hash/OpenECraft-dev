@@ -379,6 +379,7 @@
  "overload": {
   "table": "430.32",
   "service_factor": 125,
-  "other": 115
+  "other": 115,
+  "starting": 140
  }
 }

@@ -58,18 +58,23 @@ personne ne les a comparées aux normes.
 - Chaque fil est jugé d'après ce qui se trouve au-delà : un tronc d'après toutes les charges,
   une branche d'après les siennes. Des branches plus fines vers des dispositifs de protection
   ou des moteurs sont *non vérifiées*, car les règles des dérivations ne sont pas contrôlées.
-  En dessous de 14 AWG, un dispositif de calibre supérieur est *non vérifié* sauf si son
-  article indique `Current limit`.
+  En dessous de 14 AWG, un dispositif de calibre supérieur est *non vérifié* sauf s'il est
+  un disjoncteur électronique dont l'article l'indique (`Trip type: electronic`) avec un
+  `Current limit`.
 - Un relais de surcharge ou un disjoncteur-moteur peut être réglé à 115 % du courant de la
   plaque du moteur (430.32), 125 % pour certains moteurs : son `Current` (plage de réglage) ou
   son réglage de courant est comparé. Sa `Trip class` compte pour les moteurs en 16 et 18 AWG ;
   le dispositif de protection y indique les sections pour lesquelles il est marqué (`Marked for`).
+- Ce que le schéma laisse ouvert est *non vérifié*, jamais « aucune charge » : anneaux, fils
+  parallèles, deuxième chemin ou autre alimentation. Le neutre et les autres conducteurs de
+  retour ne sont pas contrôlés, ni les fils à la sortie d'une alimentation sans dispositif de
+  protection.
 - Sans nombre de conducteurs indiqué, les conducteurs du câble comptent.
 - Des moteurs peuvent être verrouillés entre eux, ce que le schéma ne dit pas. La propriété
-  *Les moteurs en aval fonctionnent ensemble* du dispositif de protection, ou celle du
-  projet pour tous, l'indique ; sans elle, un dispositif admis seulement si tous
-  fonctionnent ensemble est *non vérifié*. Un moteur derrière deux contacteurs compte une
-  fois.
+  *Les moteurs en aval fonctionnent ensemble* du dispositif de protection l'indique ; qu'ils
+  le font, celle du projet aussi, pour tous. Sans elle, un dispositif admis seulement si tous
+  fonctionnent ensemble est *non vérifié*. Des moteurs qu'aucun contacteur ne sépare comptent
+  ensemble, un moteur derrière deux contacteurs compte une fois.
 - Le service de démarrage AC-3 est supposé. Un disjoncteur indique son déclenchement dans les
   données techniques `Trip type` (`inverse time` ou `instantaneous`) ; un disjoncteur à
   déclenchement instantané n'est admis que dans un démarreur combiné listé et est *non

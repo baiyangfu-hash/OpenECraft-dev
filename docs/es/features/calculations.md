@@ -58,16 +58,22 @@ con las normas.
 - Cada hilo se juzga por lo que hay más allá de él: un tronco por todas las cargas, una rama
   por las suyas. Las ramas más finas hacia dispositivos de protección o motores quedan *no
   verificadas*, porque las reglas de las derivaciones no se comprueban. Por debajo de 14 AWG un
-  dispositivo de mayor calibre queda *no verificado* salvo que su artículo indique `Current limit`.
+  dispositivo de mayor calibre queda *no verificado* salvo que sea un
+  interruptor electrónico cuyo artículo lo indique (`Trip type: electronic`) con un
+  `Current limit`.
 - Un relé de sobrecarga o un guardamotor puede ajustarse al 115 % de la corriente de placa del
   motor (430.32), en algunos motores al 125 %: se compara su `Current` (rango de ajuste) o su
   ajuste de corriente. Su `Trip class` cuenta para motores con 16 y 18 AWG; allí el dispositivo
   de protección indica los tamaños para los que está marcado (`Marked for`).
+- Lo que el esquema deja abierto queda *no verificado*, nunca como sin carga: anillos, hilos en
+  paralelo, un segundo camino u otra alimentación. El neutro y otros conductores de retorno no
+  se comprueban, ni los hilos a la salida de una fuente sin dispositivo de protección.
 - Sin número de conductores indicado cuentan los hilos del cable.
 - Los motores pueden estar enclavados entre sí, lo que el esquema no dice. La propiedad *Los
-  motores que alimenta funcionan a la vez* del dispositivo de protección, o la del proyecto
-  para todos, lo indica; sin ella, un dispositivo admitido solo si todos funcionan a la vez
-  queda *no verificado*. Un motor tras dos contactores cuenta una vez.
+  motores que alimenta funcionan a la vez* del dispositivo de protección lo indica; que lo
+  hacen, también la del proyecto, para todos. Sin ella, un dispositivo admitido solo si todos
+  funcionan a la vez queda *no verificado*. Los motores que ningún contactor separa cuentan
+  juntos, un motor tras dos contactores cuenta una vez.
 - Se supone el servicio de arranque AC-3. Un interruptor automático indica su disparo en los
   datos técnicos `Trip type` (`inverse time` o `instantaneous`); uno de disparo instantáneo
   solo se admite en un arrancador combinado listado y queda *no verificado*.

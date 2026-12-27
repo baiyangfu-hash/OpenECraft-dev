@@ -52,17 +52,22 @@ standards; no person has checked them against the standards.
   transformers (450.5), and where they decide taps, DC motors and wye-delta conductors.
 - Every wire is judged by what lies beyond it: a trunk by all loads, a branch by its own.
   Thinner branches to protective devices or motors are *not verified*, as the rules for taps
-  are not checked. Below 14 AWG a device with a higher rating is *not verified* unless its
-  part states a `Current limit`.
+  are not checked. Below 14 AWG a device with a higher rating is *not verified* unless it is
+  an electronic circuit breaker whose part states so (`Trip type: electronic`) and a
+  `Current limit`.
 - An overload relay or motor protection switch may be set to 115 % of the motor's nameplate
   current (430.32), for some motors 125 %: its `Current` (setting range) or *Current setting*
   is compared. Its `Trip class` counts for motors on 16 and 18 AWG, and there the protective
   device states the sizes it is `Marked for`.
+- What the schematic leaves open is *not verified*, never taken as no load: rings, parallel
+  wires, a second way or another feed. Neutral and other return conductors are not checked,
+  nor are the wires on the output of a power supply without a protective device.
 - Without a stated number of conductors the cores of a cable count.
 - Motors may be interlocked, which the schematic does not tell. The property *The motors
-  behind it run together* of the protective device, or the one of the project for all
-  devices, states it; without it, a feeder device within the limit only if all run together
-  is *not verified*. A motor behind two contactors counts once.
+  behind it run together* of the protective device states it, and that they do, also the one of
+  the project for all devices. Without it, a feeder device within the limit only if all run
+  together is *not verified*. Motors that no contactor separates count together, a motor
+  behind two contactors counts once.
 - The starting duty AC-3 is assumed. A circuit breaker states how it trips in the tech data
   `Trip type` (`inverse time` or `instantaneous`); one that trips instantaneously is only
   allowed in a listed combination controller and is *not verified*.

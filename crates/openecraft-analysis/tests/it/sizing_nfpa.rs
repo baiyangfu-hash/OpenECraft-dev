@@ -18,9 +18,22 @@ fn us() -> Kit {
     k
 }
 
-fn found(k: &Kit) -> Vec<(Severity, String)> {
+/// The findings but the one that stands in every US project.
+fn all_found(k: &Kit) -> Vec<(Severity, String)> {
     let (nl, open) = (Netlist::build(&k.prj, true), Netlist::build(&k.prj, false));
-    problems(&k.prj, &nl, &open, &connections(&k.prj, &nl, &open)).into_iter().map(|i| (i.severity, i.message())).collect()
+    let mut all: Vec<_> = problems(&k.prj, &nl, &open, &connections(&k.prj, &nl, &open)).into_iter().map(|i| (i.severity, i.message())).collect();
+    all.retain(|i| !i.1.starts_with("Neutral and other return conductors"));
+    all
+}
+
+/// The findings without what a result rests on.
+fn found(k: &Kit) -> Vec<(Severity, String)> {
+    all_found(k).into_iter().filter(|i| !i.1.contains("the result")).collect()
+}
+
+/// What the results rest on.
+fn rests(k: &Kit) -> Vec<String> {
+    all_found(k).into_iter().filter(|i| i.0 == Severity::Info && i.1.contains("the result")).map(|i| i.1).collect()
 }
 
 fn size_all(k: &mut Kit, size: &str) {
@@ -39,13 +52,15 @@ fn set_tech(k: &mut Kit, tag: &str, data: &str) {
 
 const POLES: [(&str, &str); 3] = [("1", "2"), ("3", "4"), ("5", "6")];
 
-/// Breaker -Q`n`, overload relay -F`n` and motor -M`n` of `hp` at `x`; returns the breaker.
+/// Breaker -Q`n`, contactor -K`n`, overload relay -F`n` and motor -M`n` of `hp` at `x`; returns the breaker.
 fn branch(k: &mut Kit, n: usize, x: f32, y: f32, hp: &str, breaker: &str) -> u64 {
     let q = k.sym("cb3", x, y, &format!("-Q{n}"), "");
+    let c = k.sym("main3", x, y + 20.0, &format!("-K{n}"), "");
     let f = k.sym("ol3", x, y + 40.0, &format!("-F{n}"), "");
     let m = k.sym("motor3", x, y + 80.0, &format!("-M{n}"), "");
     for ((line, load), u) in POLES.into_iter().zip(["U1", "V1", "W1"]) {
-        k.wire((q, load), (f, line));
+        k.wire((q, load), (c, line));
+        k.wire((c, load), (f, line));
         k.wire((f, load), (m, u));
     }
     k.part(&format!("-Q{n}"), FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = breaker.into());
@@ -106,7 +121,7 @@ fn a_motor_branch_at_480_v() {
     assert!(!thin.is_empty() && thin.iter().all(|i| i.0 == Severity::Error && i.1.starts_with("Cross-section 14 AWG carries 15 A, -M1 behind -Q1 needs 17.5 A (NFPA 79 12.5.3; ")), "{thin:?}");
     assert!(thin[0].1.contains("table 12.5.1: 14 AWG at 75 °C") && thin[0].1.contains("NFPA 70:2026, table 430.250"), "{thin:?}");
     // Sized to the next conductor that fits, in AWG.
-    assert_eq!(size_wires(&mut k.prj), 6);
+    assert_eq!(size_wires(&mut k.prj), 9);
     assert!(k.prj.pages[0].wires.iter().all(|w| w.cross_section == "12 AWG"));
     assert_eq!((found(&k), size_wires(&mut k.prj)), (vec![], 0));
     // 2.5 mm² counts as 14 AWG, 4 mm² as 12 AWG.
@@ -137,7 +152,7 @@ fn a_missing_temperature_that_decides_is_told_once() {
     size_all(&mut k, "18 AWG");
     assert!(found(&k).iter().any(|i| i.0 == Severity::Error));
     size_all(&mut k, "14 AWG");
-    assert_eq!(size_wires(&mut k.prj), 6);
+    assert_eq!(size_wires(&mut k.prj), 9);
     assert!(k.prj.pages[0].wires.iter().all(|w| w.cross_section == "12 AWG"));
     assert_eq!(found(&k), []);
     // Both kinds of rule sets: NFPA decides and the user is told.
@@ -179,9 +194,11 @@ fn whether_motors_run_together_is_stated_at_the_device_or_the_project() {
     let q0 = Object::Device("-Q0".into());
     size_all(&mut k, "10 AWG");
     assert!(but_taps(&k)[0].1.contains("35 A are allowed if they are interlocked"));
-    // One answer for the project settles it.
+    assert!(rests(&k).is_empty());
+    // One answer for the project settles it, and stands beside every result that rests on it.
     set(&mut k.prj, &Object::Project, "project.motors_together", "yes").unwrap();
     assert_eq!(but_taps(&k), []);
+    assert_eq!(rests(&k), ["-Q0: the result rests on the statement for the project that the motors behind a protective device run together"]);
     // 12 AWG is too thin for the sum, and that is known now.
     size_all(&mut k, "12 AWG");
     let thin = but_taps(&k);
@@ -287,11 +304,15 @@ fn a_control_circuit_at_120_v() {
     size_all(&mut k, "14 AWG");
     assert_eq!(found(&k), []);
     size_all(&mut k, "18 AWG");
-    let small = |rated: &str, size: &str, amps: &str| [(Severity::Warning, format!("-F1: not verified, {rated} A in front of conductors below 14 AWG, {size} carries {amps} A: only right if its output is limited to that (part data: Current limit) or as a tapped control circuit"))];
+    let small = |rated: &str, size: &str, amps: &str| [(Severity::Warning, format!("-F1: not verified, {rated} A in front of conductors below 14 AWG, {size} carries {amps} A: only right if its output is limited to that (electronic circuit breaker, part data: Trip type and Current limit) or as a tapped control circuit"))];
     assert_eq!(found(&k), small("15", "18 AWG", "7"));
     // The output of an electronic circuit breaker is limited, and its part says so.
-    set_tech(&mut k, "-F1", "Current limit: 4 A");
+    set_tech(&mut k, "-F1", "Trip type: electronic\nCurrent limit: 4 A");
     assert_eq!(found(&k), []);
+    assert_eq!(rests(&k), ["-F1: the result for its wires rests on the output limit of 4 A its part states"]);
+    // Not of an ordinary one.
+    set_tech(&mut k, "-F1", "Current limit: 4 A");
+    assert_eq!(found(&k), small("15", "18 AWG", "7"));
     set_tech(&mut k, "-F1", "");
     // With 90 °C insulation and terminals 18 AWG carries 14 A: the limit of small conductors stays.
     k.prj.electrical.conditions.nfpa.insulation = Some(90);
@@ -411,7 +432,7 @@ fn an_iec_circuit_does_not_change() {
     branch(&mut k, 1, 100.0, 40.0, "10 hp", "16 A");
     size_all(&mut k, "1.5 mm²");
     assert!(found(&k).iter().all(|i| *i == (Severity::Error, "Cross-section 1.5 mm² carries 13.5 A, less than the 16 A of -Q1".into())));
-    assert_eq!(size_wires(&mut k.prj), 6);
+    assert_eq!(size_wires(&mut k.prj), 9);
     assert!(k.prj.pages[0].wires.iter().all(|w| w.cross_section == "2.5 mm²"));
     assert_eq!(found(&k), []);
 }
@@ -475,7 +496,7 @@ fn an_overload_relay_set_too_high_protects_nothing() {
     assert_eq!(about("4 - 6 A"), []);
     // 1.15 × 4.8 = 5.52 A, 1.25 × 4.8 = 6 A.
     assert!(about("5.8 - 8 A")[0].1.contains("with a service factor of 1.15"));
-    assert_eq!(about("25 - 40 A"), [(Severity::Error, "-F1: set to 25 A or more, above the 6 A for the overload protection of -M1 with 4.8 A (NFPA 70:2026, 430.32)".into())]);
+    assert_eq!(about("25 - 40 A"), [(Severity::Error, "-F1: set to 25 A or more, above the 6.7 A for the overload protection of -M1 with 4.8 A (NFPA 70:2026, 430.32)".into())]);
     assert_eq!(about(""), [(Severity::Warning, "-F1: not verified, setting range or current setting missing: the overload protection of -M1".into())]);
 }
 
@@ -492,7 +513,7 @@ fn a_motor_protection_switch_as_the_only_device() {
     k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage) = ("3 hp".into(), "460 V".into()));
     size_all(&mut k, "14 AWG");
     let listed = (Severity::Warning, "-Q1: not verified, a motor protection switch as the only device has to be listed as a combination motor controller (type E or F)".to_string());
-    assert_eq!(found(&k), [listed.clone()]);
+    assert_eq!(found(&k), std::slice::from_ref(&listed));
     set_current(&mut k, "-Q1", "25 - 40 A");
     let all = found(&k);
     assert!(all.contains(&listed) && all.iter().any(|i| i.0 == Severity::Error && i.1.starts_with("-Q1: set to 25 A or more")), "{all:?}");
@@ -556,7 +577,7 @@ fn a_branch_of_a_feeder_is_not_charged_with_all_motors() {
     // A coil beside a motor is not charged with it: 18 AWG is a matter of the control circuit.
     let mut k = us();
     let q = branch(&mut k, 1, 100.0, 40.0, "10 hp", "35 A");
-    let c = k.sym("coil", 200.0, 60.0, "-K1", "");
+    let c = k.sym("coil", 200.0, 60.0, "-K9", "");
     size_all(&mut k, "12 AWG");
     let w = k.wire((q, "2"), (c, "A1"));
     k.prj.pages[0].wires.iter_mut().filter(|x| x.id == w).for_each(|x| x.cross_section = "18 AWG".into());
@@ -663,4 +684,129 @@ fn many_branches_are_sized_fast() {
     let time = start.elapsed();
     assert_eq!(found.thin.iter().map(|o| o.wires.len()).sum::<usize>(), 401);
     assert!(time < openecraft_base::timing::limit(std::time::Duration::from_secs(2)), "{time:?}");
+}
+
+/// The motor -M`n` of `hp` with its relay -F`n` at `x`, returns the relay.
+fn motor(k: &mut Kit, n: usize, x: f32, y: f32, hp: &str) -> u64 {
+    let f = k.sym("ol3", x, y, &format!("-F{n}"), "");
+    let m = k.sym("motor3", x, y + 40.0, &format!("-M{n}"), "");
+    for ((_, load), u) in POLES.into_iter().zip(["U1", "V1", "W1"]) {
+        k.wire((f, load), (m, u));
+    }
+    k.part(&format!("-F{n}"), FnKind::Overload, "1 2 3 4 5 6", |p| p.current = "1 - 25 A".into());
+    k.part(&format!("-M{n}"), FnKind::Motor3, "U1 V1 W1", |p| (p.power, p.voltage) = (hp.into(), "460 V".into()));
+    f
+}
+
+fn poles(k: &mut Kit, a: u64, a_side: bool, b: u64) {
+    for (line, load) in POLES {
+        k.wire((a, if a_side { load } else { line }), (b, line));
+    }
+}
+
+/// -Q1 -> -K1 -> -K2 -> -F1 -> -M1, and -M2 before -K2. A bypass -K3 past both contactors must not
+/// make the load of the long way disappear.
+#[test]
+fn a_bypass_never_hides_a_load() {
+    let build = |bypass: bool, breaker: &str, size: &str| {
+        let mut k = us();
+        let q = k.sym("cb3", 100.0, 20.0, "-Q1", "");
+        let (k1, k2) = (k.sym("main3", 100.0, 60.0, "-K1", ""), k.sym("main3", 100.0, 100.0, "-K2", ""));
+        k.part("-Q1", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = breaker.into());
+        let (f1, f2) = (motor(&mut k, 1, 100.0, 150.0, "10 hp"), motor(&mut k, 2, 300.0, 101.0, "1 hp"));
+        poles(&mut k, q, true, k1);
+        poles(&mut k, k1, true, k2);
+        poles(&mut k, k1, true, f2);
+        poles(&mut k, k2, true, f1);
+        if bypass {
+            let k3 = k.sym("main3", 200.0, 63.0, "-K3", "");
+            poles(&mut k, q, true, k3);
+            poles(&mut k, k3, true, f1);
+        }
+        size_all(&mut k, size);
+        found(&k)
+    };
+    // 1.25 × 14 + 2.1 = 19.6 A on 14 AWG, 15 A.
+    assert!(build(false, "30 A", "14 AWG").iter().any(|i| i.0 == Severity::Error));
+    let with = build(true, "30 A", "14 AWG");
+    assert!(with.iter().any(|i| i.1.contains("feed is not known") || i.0 == Severity::Error), "{with:?}");
+    assert!(build(true, "35 A", "10 AWG").iter().all(|i| i.0 == Severity::Warning));
+}
+
+/// Two motors behind one contactor always run together, whatever is stated.
+#[test]
+fn motors_nothing_separates_run_together() {
+    use openecraft_core::properties::{set, Object};
+    let mut k = us();
+    let q = k.sym("cb3", 100.0, 20.0, "-Q1", "");
+    let k1 = k.sym("main3", 100.0, 60.0, "-K1", "");
+    k.part("-Q1", FnKind::Breaker3, "1 2 3 4 5 6", |p| p.current = "20 A".into());
+    let (f1, f2) = (motor(&mut k, 1, 100.0, 110.0, "5 hp"), motor(&mut k, 2, 300.0, 111.0, "5 hp"));
+    poles(&mut k, q, true, k1);
+    poles(&mut k, k1, true, f1);
+    poles(&mut k, k1, true, f2);
+    size_all(&mut k, "14 AWG");
+    let before = found(&k);
+    assert!(!before.is_empty());
+    // For the project "no" says nothing.
+    set(&mut k.prj, &Object::Project, "project.motors_together", "no").unwrap();
+    assert_eq!((found(&k), rests(&k).len()), (before, 0));
+    set(&mut k.prj, &Object::Device("-Q1".into()), "device.motors_together", "no").unwrap();
+    let after = found(&k);
+    assert!(after.iter().any(|i| i.1.contains("no contactor or switch separates them")) && after.iter().any(|i| i.0 == Severity::Error && i.1.contains("needs 17.1 A")), "{after:?}");
+}
+
+/// A limit in the part data never settles a motor circuit.
+#[test]
+fn an_output_limit_does_not_change_the_rules_for_motors() {
+    let mut k = us();
+    branch(&mut k, 1, 100.0, 40.0, "3 hp", "250 A");
+    size_all(&mut k, "14 AWG");
+    assert!(found(&k).iter().any(|i| i.0 == Severity::Error));
+    for data in ["Current limit: 10 A", "Trip type: electronic\nCurrent limit: 10 A"] {
+        set_tech(&mut k, "-Q1", data);
+        assert!(found(&k).iter().any(|i| i.0 == Severity::Error && i.1.starts_with("-Q1: 250 A is above")), "{data}: {:?}", found(&k));
+    }
+}
+
+/// A setting outside the range of the relay is no setting.
+#[test]
+fn the_setting_lies_in_the_range_of_the_relay() {
+    use openecraft_core::properties::{set, Object};
+    let mut k = group("15 A", &[("3 hp", "25 - 40 A")]);
+    size_all(&mut k, "14 AWG");
+    set(&mut k.prj, &Object::Device("-F1".into()), "device.current_setting", "5").unwrap();
+    assert_eq!(found(&k), [(Severity::Error, "-F1: current setting 5 A is outside the setting range 25 to 40 A of its part".into())]);
+    // 130 to 140 % is only for a motor that does not start: 6.5 A of 4.8 A.
+    let mut k = group("15 A", &[("3 hp", "6.5 - 9 A")]);
+    size_all(&mut k, "14 AWG");
+    assert!(matches!(&found(&k)[..], [(Severity::Warning, t)] if t.contains("only if -M1 does not start otherwise")), "{:?}", found(&k));
+}
+
+/// Two breakers on one net, and one fed from its load side: what the wires feed is not known.
+#[test]
+fn another_feed_is_never_no_load() {
+    let mut k = us();
+    let (f1, f2) = (k.sym("cb1", 100.0, 40.0, "-F1", ""), k.sym("cb1", 160.0, 40.0, "-F2", ""));
+    let e = k.sym("heater", 100.0, 90.0, "-E1", "");
+    k.wire((f1, "2"), (e, "1"));
+    k.wire((f2, "2"), (e, "1"));
+    for f in ["-F1", "-F2"] {
+        k.part(f, FnKind::Breaker1, "1 2", |p| p.current = "15 A".into());
+    }
+    k.part("-E1", FnKind::Heater, "1 2", |p| p.current = "8 A".into());
+    size_all(&mut k, "14 AWG");
+    let all = found(&k);
+    assert!(["-F1", "-F2"].iter().all(|f| all.iter().any(|i| i.1.starts_with(&format!("{f}: not verified, what wires 14 AWG behind it feed is not known")))), "{all:?}");
+}
+
+/// A supply with its load straight on the output.
+#[test]
+fn the_output_of_a_supply_needs_a_protective_device() {
+    let mut k = us();
+    let t = k.sym("psu", 100.0, 40.0, "-T1", "");
+    let p = k.sym("lamp", 100.0, 100.0, "-P1", "");
+    k.wire((t, "L+"), (p, "X1"));
+    size_all(&mut k, "22 AWG");
+    assert_eq!(found(&k), [(Severity::Warning, "-T1: not verified, wires on its output without a protective device are not checked".into())]);
 }

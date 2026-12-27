@@ -26,7 +26,12 @@ impl Load {
             tag: s.tag.clone(),
             kind,
             // A coil draws next to nothing; the current of its part is that of the contacts.
-            current: if kind == Some(FnKind::Coil) { Some((0.0, String::new())) } else { load_current(prj, tables, &s.tag, kind) },
+            current: match kind {
+                Some(FnKind::Coil) => Some((0.0, String::new())),
+                // What a contact leads to is not followed: it counts as a load of an unknown current.
+                Some(k) if contact(k) => None,
+                _ => load_current(prj, tables, &s.tag, kind),
+            },
             nameplate: parts.iter().filter_map(|p| parse_current(&p.current)).reduce(f32::max),
             hp: parts.iter().find_map(|p| power(p)),
             volts: parts.iter().find_map(|p| parse_voltage(&p.voltage)).unwrap_or(prj.electrical.supply.voltage),
@@ -51,6 +56,12 @@ impl Load {
     pub fn amps(&self) -> Option<f32> {
         self.current.as_ref().map(|c| c.0)
     }
+}
+
+/// A contact of a control circuit.
+fn contact(kind: FnKind) -> bool {
+    use FnKind as K;
+    matches!(kind, K::No | K::Nc | K::Changeover | K::NoOnDelay | K::NcOnDelay | K::NoOffDelay | K::NcOffDelay | K::PushbuttonNo | K::PushbuttonNc | K::SwitchNo | K::SwitchNc)
 }
 
 /// The horsepower of a part that gives its power so.
@@ -93,30 +104,47 @@ pub(super) struct Way {
     pub relay: Option<At>,
     /// The last protective device before it.
     pub device: Option<At>,
+    /// The tags of the contactors and switches in front of it.
+    pub switches: BTreeSet<String>,
 }
 
-/// What is fed over a wire.
+/// What is fed over a wire. Whatever the walk leaves out makes it [`Fed::unknown`], never "no load".
 #[derive(Clone, Default, PartialEq)]
 pub(super) struct Fed {
     /// Index into the loads, with the way to each.
     pub loads: BTreeMap<usize, Way>,
     /// The protective devices the wire leads to, not those behind them.
     pub devices: BTreeSet<At>,
+    /// There may be more: a second way, another feed, something that cannot be followed.
+    pub unknown: bool,
 }
 
 impl Fed {
+    fn open() -> Fed {
+        Fed { unknown: true, ..Fed::default() }
+    }
+
     pub fn add(&mut self, other: &Fed) {
         for (i, w) in &other.loads {
             // Reached on two ways: protected only where both are.
-            self.loads.entry(*i).and_modify(|x| x.relay = x.relay.filter(|_| w.relay.is_some())).or_insert_with(|| w.clone());
+            self.loads.entry(*i).and_modify(|x| {
+                x.relay = x.relay.filter(|_| w.relay.is_some());
+                x.switches.extend(w.switches.iter().cloned());
+            }).or_insert_with(|| w.clone());
         }
         self.devices.extend(&other.devices);
+        self.unknown |= other.unknown;
     }
 
     /// Some load is not behind a protective device of its own.
     pub fn direct(&self) -> bool {
         self.loads.values().any(|w| w.device.is_none())
     }
+}
+
+/// Switches the motors behind it on and off.
+fn switching(kind: Option<FnKind>) -> bool {
+    matches!(kind, Some(FnKind::MainContacts3 | FnKind::MainContacts4 | FnKind::MainContact | FnKind::Disconnector3 | FnKind::Disconnector4 | FnKind::No | FnKind::Nc))
 }
 
 /// The nets behind a protective device, through the protective devices after it too.
@@ -151,7 +179,21 @@ impl Feed {
             k += 1;
             for p in &nl.nets[n].pins {
                 let other = &prj.pages[p.page].symbols[p.sym];
-                if other.id == s.id || other.tag.is_empty() {
+                // Where the current comes in, by the device itself or a passage already followed; another pole of
+                // the device in parallel.
+                if other.id == s.id || other.tag == s.tag && !s.tag.is_empty() || entries.get(&n).is_some_and(|e| e.contains(p)) {
+                    continue;
+                }
+                let func = prj.symbol(&other.sym).map(|d| other.func(&d));
+                let Some(func) = func else {
+                    at.entry(*p).or_default().unknown = true;
+                    continue;
+                };
+                if other.tag.is_empty() {
+                    // Potentials and junctions feed nothing; a device nobody named may.
+                    if func.has_tag() && !func.is_feedthrough() {
+                        at.entry(*p).or_default().unknown = true;
+                    }
                     continue;
                 }
                 let kind = kind_of(prj, other);
@@ -164,7 +206,7 @@ impl Feed {
                     conductor_partner(prj, other, p.pin).or_else(|| passes_current(prj, other).then(|| partner_pin(other, p.pin)).flatten())
                 };
                 let here = (p.page, p.sym);
-                let way = Way { relay: matches!(kind, Some(FnKind::Overload | FnKind::MotorProtection)).then_some(here), device: protective.then_some(here) };
+                let way = Way { relay: matches!(kind, Some(FnKind::Overload | FnKind::MotorProtection)).then_some(here), device: protective.then_some(here), switches: if switching(kind) { BTreeSet::from([other.tag.clone()]) } else { BTreeSet::new() } };
                 if let Some((j, m)) = through.and_then(|j| Some((j, *nl.pin_net.get(&(other.id, j))?))) {
                     let next = level[&n] + 1;
                     if let std::collections::hash_map::Entry::Vacant(e) = level.entry(m) {
@@ -175,15 +217,28 @@ impl Feed {
                     if level[&m] == next {
                         entries.entry(m).or_default().push(PinRef { pin: j, ..*p });
                         passages.push((level[&n], *p, Some(m), way));
+                    } else if m != n {
+                        // A second way to a net already reached: what it feeds from here is not known.
+                        at.entry(*p).or_default().add(&Fed::open());
                     }
                     continue;
                 }
-                if protective && line {
-                    passages.push((level[&n], *p, None, way));
+                if protective {
+                    if line {
+                        passages.push((level[&n], *p, None, way));
+                    }
+                    // No way on from its line side, or met at its load side: it feeds the net too, or is fed from there.
+                    at.entry(*p).or_default().unknown = true;
+                    continue;
                 }
-                let feedthrough = prj.symbol(&other.sym).is_none_or(|d| other.func(&d).is_feedthrough() || !other.func(&d).has_tag());
+                let feedthrough = func.is_feedthrough() || !func.has_tag();
                 let idle = matches!(kind, Some(FnKind::Terminal | FnKind::PlugPin | FnKind::SurgeProtection | FnKind::Meter | FnKind::CurrentTransformer));
-                if protective || feedthrough || idle || passes_current(prj, other) || conductor_partner(prj, other, p.pin).is_some() {
+                if feedthrough || idle {
+                    continue;
+                }
+                if passes_current(prj, other) || conductor_partner(prj, other, p.pin).is_some() {
+                    // The current passes, but where to is not known.
+                    at.entry(*p).or_default().unknown = true;
                     continue;
                 }
                 let i = *index.entry(&other.tag).or_insert_with(|| {
@@ -204,6 +259,7 @@ impl Feed {
             };
             for w in fed.loads.values_mut() {
                 (w.relay, w.device) = (w.relay.or(way.relay), w.device.or(way.device));
+                w.switches.extend(way.switches.iter().cloned());
             }
             if let Some(d) = way.device {
                 fed.devices = BTreeSet::from([d]);

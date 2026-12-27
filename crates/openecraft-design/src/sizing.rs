@@ -457,6 +457,8 @@ pub struct Loading {
     pub unknown: Vec<Unverified>,
     /// Protective devices too large for the motors behind them (NFPA), with a wire of the circuit.
     pub devices: Vec<Unverified>,
+    /// Statements of a person a result rests on.
+    pub notes: Vec<Unverified>,
     /// The settings the project lacks and that decide, with the devices and a wire: told once each.
     undecided: BTreeMap<&'static str, (BTreeSet<String>, (usize, u64))>,
     /// Wires not verified, and the size that fits with what the project states.
@@ -515,11 +517,19 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
     let mut out = Loading::default();
     let tables = nfpa_tables(prj);
     if let Ok(Some(_)) = tables {
+        if let Some((pi, w)) = prj.pages.iter().enumerate().find_map(|(pi, p)| Some((pi, p.wires.first()?))) {
+            out.notes.push((IssueText::new(tr_const!("Neutral and other return conductors are not checked against the protective devices"), &[]), (pi, w.id)));
+        }
         // Once for each drive and transformer, whatever protects it.
         for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
             for s in pg.symbols.iter().filter(|s| !s.tag.is_empty()) {
                 if let Some(text) = nfpa::unchecked(&s.tag, kind_of(prj, s)) {
                     out.not_verified(text, (pi, s.id));
+                }
+            }
+            for si in 0..pg.symbols.len() {
+                if let Some(text) = nfpa::bare_supply(prj, nl, (pi, si)) {
+                    out.not_verified(text, (pi, pg.symbols[si].id));
                 }
             }
         }
@@ -807,7 +817,8 @@ pub fn problems(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection
         let Some(gap) = d.gap else { continue };
         found.undecided(gap, &d.cable, (0, 0));
     }
-    let Loading { thin, unknown, devices, .. } = found.finish();
+    let Loading { thin, unknown, devices, notes, .. } = found.finish();
+    v.extend(notes.into_iter().map(|(text, wire)| text.issue(Severity::Info, Some(wire))));
     let set = |id: &[&str]| prj.electrical.standards.iter().any(|s| id.contains(&s.as_str()));
     if set(&["iec60204-1"]) && set(&["nfpa79", "ul508a", "nfpa70"]) {
         let used = conductors::of(prj).map(Tables::title).unwrap_or_default();

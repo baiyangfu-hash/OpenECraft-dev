@@ -193,6 +193,8 @@ pub struct OverloadLimit {
     /// Motors with a service factor of 1.15 or a temperature rise of 40 °C at most.
     pub service_factor: f32,
     pub other: f32,
+    /// At most, for a motor that does not start with less.
+    pub starting: f32,
 }
 
 /// Standard ratings of protective devices, A.

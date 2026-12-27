@@ -102,3 +102,29 @@ fn verification_against_a_standard() {
     };
     assert!(verify_kit(&k).iter().find(|r| r.check.message.contains("green-yellow")).unwrap().failed.is_empty());
 }
+
+/// -F1 → a chain of position switches → an input of the PLC each: 22 AWG is right for inputs, also on the
+/// wire that feeds the switches; below 26 AWG the chain is told once, not at each piece.
+#[test]
+fn the_feed_of_sensors_is_part_of_the_inputs() {
+    let mut k = Kit::new();
+    k.prj.electrical.standards.push("nfpa79".into());
+    k.prj.pages[0].location = "A1".into();
+    let f = k.sym("cb1", 60.0, 40.0, "-F1", "");
+    let mut before = (f, "2".to_string());
+    for n in 0..4 {
+        let x = 100.0 + 40.0 * n as f32;
+        let (b, a) = (k.sym("limit", x, 60.0, &format!("-B{n}"), ""), k.sym("plc_in", x, 100.0, &format!("-A{n}"), "I0.0"));
+        let pins = |k: &Kit, id: u64| k.prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap().pins.clone();
+        let (contact, input) = (pins(&k, b), pins(&k, a));
+        k.wire((before.0, &before.1), (b, &contact[0]));
+        k.wire((b, &contact[1]), (a, &input[0]));
+        before = (b, contact[0].clone());
+    }
+    let below = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().map(|i| i.message()).filter(|m| m.contains("(NFPA 79:2024, 12.6")).collect::<Vec<_>>();
+    k.prj.pages[0].wires.iter_mut().for_each(|w| w.cross_section = "22 AWG".into());
+    assert_eq!(below(&k), [""; 0]);
+    k.prj.pages[0].wires.iter_mut().for_each(|w| w.cross_section = "28 AWG".into());
+    let all = below(&k);
+    assert!(all.len() == 5 && all.iter().all(|m| m.contains("electronic inputs and outputs")), "the chain and four inputs: {all:?}");
+}

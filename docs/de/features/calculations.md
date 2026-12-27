@@ -56,18 +56,24 @@ verglichen.
 - Jede Leitung wird nach dem beurteilt, was hinter ihr liegt: ein Stamm nach allen Lasten,
   ein Abzweig nach den eigenen. Dünnere Abzweige zu Schutzeinrichtungen oder Motoren sind
   *nicht nachgewiesen*, weil die Regeln für Abzweige nicht geprüft werden. Unter 14 AWG ist
-  eine Schutzeinrichtung mit höherem Bemessungsstrom *nicht nachgewiesen*, außer ihr Artikel
-  nennt ein `Current limit`.
+  eine Schutzeinrichtung mit höherem Bemessungsstrom *nicht nachgewiesen*, außer sie ist
+  ein elektronischer Schutzschalter, dessen Artikel das (`Trip type: electronic`) und ein
+  `Current limit` nennt.
 - Ein Überlastrelais oder Motorschutzschalter darf auf 115 % des Typenschildstroms des Motors
   eingestellt sein (430.32), bei manchen Motoren auf 125 %: Verglichen wird sein `Current`
   (Einstellbereich) oder die Stromeinstellung. Seine `Trip class` zählt für Motoren an 16 und
   18 AWG; dort nennt die Schutzeinrichtung die Größen, für die sie gekennzeichnet ist
   (`Marked for`).
+- Was der Schaltplan offen lässt, ist *nicht nachgewiesen*, nie keine Last: Ringe, parallele
+  Leitungen, ein zweiter Weg oder eine weitere Einspeisung. Neutral- und andere Rückleiter
+  werden nicht geprüft, ebenso die Leitungen am Ausgang eines Netzteils ohne
+  Schutzeinrichtung.
 - Ohne Angabe der Leiterzahl zählen die Adern eines Kabels.
 - Motoren können gegeneinander verriegelt sein, was der Schaltplan nicht sagt. Die
-  Eigenschaft *Die Motoren dahinter laufen zusammen* der Schutzeinrichtung, oder die des
-  Projekts für alle, gibt es an; ohne sie ist eine Schutzeinrichtung, die nur zulässig ist,
-  wenn alle zusammen laufen, *nicht nachgewiesen*. Ein Motor hinter zwei Schützen zählt
+  Eigenschaft *Die Motoren dahinter laufen zusammen* der Schutzeinrichtung gibt es an,
+  und dass sie es tun, auch die des Projekts für alle. Ohne sie ist eine
+  Schutzeinrichtung, die nur zulässig ist, wenn alle zusammen laufen, *nicht nachgewiesen*.
+  Motoren, die kein Schütz trennt, zählen zusammen, ein Motor hinter zwei Schützen zählt
   einmal.
 - Die Anlaufart AC-3 ist angenommen. Ein Leistungsschalter nennt seine Auslösung in den
   technischen Daten `Trip type` (`inverse time` oder `instantaneous`); ein unverzögert

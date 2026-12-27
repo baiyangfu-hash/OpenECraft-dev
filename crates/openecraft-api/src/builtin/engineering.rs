@@ -298,7 +298,7 @@ fn electrical_sizing(prj: &Project, _: &Args) -> Result<Value, String> {
         .collect();
     let (limit, recommended) = sizing::drop_limits(prj);
     let list = |found: &[sizing::Unverified]| found.iter().map(|(text, (page, wire))| json!({ "message": text.text(), "page": prj.pages[*page].name, "wire": wire })).collect::<Vec<Value>>();
-    let (not_verified, devices) = (list(&wires.unknown), list(&wires.devices));
+    let (not_verified, devices, notes) = (list(&wires.unknown), list(&wires.devices), list(&wires.notes));
     let cables: Vec<Value> = sizing::cable_drops(prj, &an.connections)
         .into_iter()
         .map(|d| {
@@ -320,7 +320,7 @@ fn electrical_sizing(prj: &Project, _: &Args) -> Result<Value, String> {
             })
         })
         .collect();
-    Ok(json!({ "too_thin": overloads, "devices_too_large": devices, "not_verified": not_verified, "cables": cables, "voltage_drop_limit_percent": limit.is_finite().then_some(limit), "voltage_drop_recommended_percent": recommended.map(|r| r.branch) }))
+    Ok(json!({ "too_thin": overloads, "devices_too_large": devices, "not_verified": not_verified, "rests_on_statements": notes, "cables": cables, "voltage_drop_limit_percent": limit.is_finite().then_some(limit), "voltage_drop_recommended_percent": recommended.map(|r| r.branch) }))
 }
 
 #[cfg(test)]

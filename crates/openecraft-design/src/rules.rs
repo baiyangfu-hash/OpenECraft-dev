@@ -389,12 +389,32 @@ fn place(prj: &Project, c: &Connection) -> Option<&'static str> {
     }
 }
 
-/// A conductor of an electronic input or output: it ends at one of a PLC, or leads there over
-/// terminals and plugs (not over a potential, which feeds others too).
-fn electronic(prj: &Project, nl: &Netlist, c: &Connection) -> bool {
+/// The nets of electronic inputs and outputs: those with a connection point of a PLC (not a potential,
+/// which feeds others too), and those that feed only sensors and contacts whose other side leads
+/// to such a net.
+fn electronic(prj: &Project, nl: &Netlist) -> BTreeSet<usize> {
     use crate::parts::FnKind as K;
-    let net = nl.pin_net.get(&(prj.pages[c.a.page].symbols[c.a.sym].id, c.a.pin)).map(|&n| &nl.nets[n]).filter(|n| !n.named);
-    [c.a, c.b].iter().chain(net.into_iter().flat_map(|n| &n.pins)).any(|p| matches!(crate::functions::kind_of(prj, &prj.pages[p.page].symbols[p.sym]), Some(K::PlcInput | K::PlcOutput | K::PlcAnalogInput | K::PlcAnalogOutput)))
+    let symbol = |p: &crate::netlist::PinRef| &prj.pages[p.page].symbols[p.sym];
+    let kind = |p: &crate::netlist::PinRef| crate::functions::kind_of(prj, symbol(p));
+    let io = |p: &crate::netlist::PinRef| matches!(kind(p), Some(K::PlcInput | K::PlcOutput | K::PlcAnalogInput | K::PlcAnalogOutput));
+    let own: BTreeSet<usize> = nl.nets.iter().enumerate().filter(|(_, n)| !n.named && n.pins.iter().any(io)).map(|(i, _)| i).collect();
+    let feeds = |net: &crate::netlist::Net| {
+        let mut sensors = 0;
+        let only = net.pins.iter().all(|p| {
+            let s = symbol(p);
+            let Some(def) = prj.symbol(&s.sym) else { return false };
+            if s.func(&def).is_feedthrough() || !s.func(&def).has_tag() || crate::sizing::is_protective(prj, s) {
+                return true;
+            }
+            let signal = matches!(kind(p), Some(K::Sensor | K::SensorNc | K::Transmitter | K::No | K::Nc | K::PushbuttonNo | K::PushbuttonNc | K::SwitchNo | K::SwitchNc));
+            let leads = signal && (0..s.pins.len()).any(|j| j != p.pin && nl.pin_net.get(&(s.id, j)).is_some_and(|n| own.contains(n)));
+            sensors += usize::from(leads);
+            leads
+        });
+        only && sensors > 0
+    };
+    let fed: Vec<usize> = nl.nets.iter().enumerate().filter(|(_, n)| !n.named && feeds(n)).map(|(i, _)| i).collect();
+    own.into_iter().chain(fed).collect()
 }
 
 /// Connections below the smallest cross-section of their circuit (power: mains).
@@ -408,6 +428,16 @@ fn cross_section_problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> 
     }
     let mains = crate::electrical::mains(prj, nl);
     let mut out = Vec::new();
+    let io = if tables.is_some() { electronic(prj, nl) } else { BTreeSet::new() };
+    let net_of = |c: &Connection| nl.pin_net.get(&(prj.pages[c.a.page].symbols[c.a.sym].id, c.a.pin)).copied();
+    // A connection of a potential that ends at an input or output is one too.
+    let at_io = |c: &Connection| {
+        use crate::parts::FnKind as K;
+        let ends = |p: &crate::netlist::PinRef| matches!(crate::functions::kind_of(prj, &prj.pages[p.page].symbols[p.sym]), Some(K::PlcInput | K::PlcOutput | K::PlcAnalogInput | K::PlcAnalogOutput));
+        net_of(c).is_some_and(|n| io.contains(&n)) || [c.a, c.b].iter().any(ends)
+    };
+    // Once for each net and size, not for each piece of a chain.
+    let mut told: BTreeSet<(Option<usize>, String, String)> = BTreeSet::new();
     let mut unplaced: Option<(usize, u64, String, usize)> = None;
     for c in conns {
         let Some(mm2) = crate::production::cross_section_mm2(&c.cross_section) else { continue };
@@ -424,7 +454,7 @@ fn cross_section_problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> 
             out.push(Issue::plain(Severity::Warning, message, Some((c.a.page, s.id))));
         }
         let Some(t) = tables.filter(|_| net_kind(prj, &c.net) != PotentialKind::Pe) else { continue };
-        let usage = if power { "power" } else if electronic(prj, nl, c) { "io" } else { "control" };
+        let usage = if power { "power" } else if at_io(c) { "io" } else { "control" };
         let Some(size) = Size::parse(&c.cross_section) else { continue };
         let below = |least: Size| t.row_size(size).is_none_or(|s| s.mm2() + 1e-3 < least.mm2());
         let all = || ["inside", "raceway", "cable"].into_iter().filter_map(|p| t.minimum(usage, p));
@@ -440,7 +470,7 @@ fn cross_section_problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> 
             }
         };
         let Some((least, section)) = at else { continue };
-        if below(least) {
+        if below(least) && told.insert((net_of(c), c.cross_section.clone(), least.label())) {
             let label = format!("{} – {}", pin_designation(prj, c.a), pin_designation(prj, c.b));
             let args = (label, &c.cross_section, least.label(), t.title(), section);
             let message = match usage {
