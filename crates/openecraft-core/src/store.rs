@@ -260,7 +260,9 @@ impl Changeset {
     /// The changeset of the files `changed` of `new` (the others `kept`) over those `before` of
     /// `old` that the split of `old` gave for them.
     fn assemble(old: Option<&Project>, new: &Project, mut changed: Files, kept: &storage::Kept, before: Files, present: storage::Present) -> Changeset {
-        let mut gone: BTreeSet<String> = before.keys().filter(|name| !changed.contains_key(*name) && !kept.covers(name)).cloned().collect();
+        // The counter of ids is a file of client 0 only, and files read again give client 0: a working copy of another
+        // number has none, which is no removal.
+        let mut gone: BTreeSet<String> = before.keys().filter(|name| !changed.contains_key(*name) && !kept.covers(name) && *name != storage::NEXT_ID_FILE).cloned().collect();
         // Files of the grouped kinds the store has that the split of `old` does not name: a copy of a
         // record a merge left in another file, a record file of an older layout.
         let projects: Vec<&Project> = old.into_iter().chain([new]).collect();
@@ -519,6 +521,8 @@ pub struct FolderStore {
     index: PathBuf,
     /// The files as [`ProjectStore::load`] read them or the last save left them.
     seen: Mutex<Option<Tracked>>,
+    /// What opening the folder noted ([`Tracked::notes`]).
+    notes: Vec<String>,
     revision: Revision,
     last: Saved,
 }
@@ -531,12 +535,12 @@ impl FolderStore {
 
     /// [`FolderStore::open`] on the file system `fs`.
     pub fn open_in(fs: &Fs, index: &Path) -> Result<FolderStore, String> {
-        folder::ready(&**fs, index)?;
-        Ok(FolderStore::with(fs, index, None))
+        let notes = folder::ready(&**fs, index)?;
+        Ok(FolderStore { notes, ..FolderStore::with(fs, index, None) })
     }
 
     fn with(fs: &Fs, index: &Path, seen: Option<Tracked>) -> FolderStore {
-        FolderStore { fs: fs.clone(), index: index.to_path_buf(), seen: Mutex::new(seen), revision: 0, last: Saved::default() }
+        FolderStore { fs: fs.clone(), index: index.to_path_buf(), seen: Mutex::new(seen), notes: Vec::new(), revision: 0, last: Saved::default() }
     }
 
     /// Writes the project into the folder of the index file and opens it.
@@ -626,7 +630,8 @@ impl ProjectStore for MemoryStore {
 
 impl ProjectStore for FolderStore {
     fn load(&self) -> Result<Loaded, String> {
-        let (project, conversion, seen) = folder::open_tracked_in(&*self.fs, &self.index)?;
+        let (project, conversion, mut seen) = folder::open_tracked_in(&*self.fs, &self.index)?;
+        seen.note_first(self.notes.clone());
         *self.seen.lock().unwrap_or_else(|e| e.into_inner()) = Some(seen);
         Ok(Loaded { project, conversion, changed: Vec::new() })
     }

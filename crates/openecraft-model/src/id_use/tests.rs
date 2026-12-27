@@ -119,6 +119,34 @@ fn a_project_put_back_after_a_refused_edit_is_counted_right() {
 }
 
 #[test]
+fn the_devices_of_an_enclosure_and_its_items_are_bound_after_an_edit() {
+    use crate::model::panel::{Enclosure, PanelItem};
+    const HOLDERS: [&str; 4] = ["-K11", "-K12", "-K13", "-K14"];
+    let mut part = project();
+    let [device_tag, owner_device, tag, owner] = HOLDERS.map(String::from);
+    part.layout.enclosures.push(Enclosure { id: 500, device_tag, owner_device, items: vec![PanelItem { id: 501, tag, owner_device: owner, ..Default::default() }], ..Default::default() });
+    part.sync_device_ids();
+    let (before, pages) = (part.clone(), part.pages.clone());
+    let mut used = IdUse::of(&mut part, &pages);
+    assert!(part == before && part.bound_ids() == before.clone().bound_ids(), "the project stays as it is");
+    assert!(HOLDERS.iter().all(|t| used.held.contains(*t)));
+    for tag in HOLDERS {
+        let mut s = SymbolInst { id: part.new_id(), sym: "coil".into(), ..SymbolInst::default() };
+        s.set_tag(tag);
+        part.pages[0].symbols.push(s);
+        for there in [true, false] {
+            if !there {
+                part.pages[0].symbols.pop();
+            }
+            let mut whole = part.clone();
+            whole.sync_device_ids();
+            assert!(part.sync_ids_of(&mut used) && part == whole, "{tag} {there}");
+            assert_eq!(part.bound_ids(), whole.bound_ids(), "{tag} {there}");
+        }
+    }
+}
+
+#[test]
 fn a_counter_kept_under_the_text_of_a_level_keeps_the_row_it_moves_to() {
     use crate::allocation::DEVICE;
     // As a file of 0.1.6 is read whose structure GONE nothing uses.
