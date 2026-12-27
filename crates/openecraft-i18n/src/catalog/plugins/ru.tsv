@@ -671,8 +671,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Выводит строки текстов проекта без перевода для каждого целевого языка с местами, где они встречаются
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Перечисляет монтажные плоскости шкафов с их поверхностями, листами и стойками
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Показывает точки монтажа шкафа (поверхности, рейки, монтажные платы), точки захвата реечных креплений его устройств и пары, которыми смонтированы элементы, с их местом на поверхности; с id все точки захвата и монтажа этого элемента
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Показывает точки монтажа реек шкафа и точки захвата его устройств с их местом на поверхности, а также пару, которой смонтировано каждое устройство
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Выводит схемы нумерации элементов библиотеки: вид, сегменты и уровни дерева
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Выводит схемы нумерации элементов библиотеки: вид, сегменты, уровни дерева и стандарт открытого проекта, из которого взята схема (general: собственная схема проекта, null: поставляемая)
 Lists the page templates (built-in and the project's own)	Выводит список шаблонов листов (встроенных и собственных шаблонов проекта)
 Lists the page types: the built-in ones and those of the project, with their flags	Выводит типы листов: встроенные и типы проекта, с их признаками
@@ -933,6 +931,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Один конец соединения, например -K1:13
 One end, e.g. -K1:A1	Один конец, например -K1:A1
 One row per printed label instead of a count	Одна строка на каждый печатаемый маркер вместо количества
+Only a cable duct can be closed or preferred	Закрыть или сделать предпочтительным можно только кабельный канал
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Под другим ключом, ключом поставляемого символа, можно скопировать только символ: {}
 Only devices on these pages (names separated by commas)	Только устройства на этих листах (имена через запятую)
 Only doors and windows open	Открываются только двери и окна

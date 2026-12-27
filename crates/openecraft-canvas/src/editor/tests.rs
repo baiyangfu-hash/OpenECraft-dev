@@ -1379,7 +1379,7 @@ fn the_designation_of_a_device_connection_point_is_dragged_into_place() {
     ed.selection.insert(id);
     let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap().clone();
     let def = prj.symbol(&s.sym).unwrap();
-    let label = render::pin_label_bounds(&def, &s).unwrap();
+    let label = render::pin_label_places(&prj, &openecraft_core::index::Index::build(&prj), 0, &def, &s)[0].bounds;
     drag(&mut ed, &ctx, &mut prj, 0, label.center(), label.center() + p(6.0, 10.0));
     let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
     assert_eq!(s.pos, p(88.0, 80.0), "the point stays");
@@ -1689,7 +1689,7 @@ fn a_dropped_symbol_is_placed_once_and_the_tool_stays() {
     let ctx = egui::Context::default();
     let mut prj = demo_project();
     let page = 1;
-    let payload = || PlacePayload { symbol: "term", tag: String::new(), label: String::new(), pins: Vec::new() };
+    let payload = || PlacePayload { symbol: "term", tag: String::new(), label: String::new(), pins: Vec::new(), stored: 0 };
     let terminals = |prj: &Project| prj.pages[page].symbols.iter().filter(|s| s.sym == "term").count();
     // Regression: the snapping took the released payload, so the drop placed nothing.
     let mut ed = Editor::default();
@@ -4199,7 +4199,7 @@ fn a_click_asks_for_the_armed_function_in_another_representation() {
     ed.place_at(&mut prj, 2, "sl_cb", p(60.0, 60.0), &mut out);
     assert_eq!(out.place_function.map(|a| a.symbol).as_deref(), Some("cb3"), "an overview page draws the function's own symbol");
     arm(&mut ed);
-    let payload = PlacePayload { symbol: "coil", tag: String::new(), label: String::new(), pins: Vec::new() };
+    let payload = PlacePayload { symbol: "coil", tag: String::new(), label: String::new(), pins: Vec::new(), stored: 0 };
     let mut out = CanvasOutput::default();
     ed.drop_at(&mut prj, 1, &payload, None, p(120.0, 60.0), &mut out);
     assert!(out.place_function.is_none() && prj.pages[1].symbols.iter().any(|s| s.sym == "coil"), "a drop places what is dropped");
@@ -4495,7 +4495,7 @@ fn functions_placed_in_sequence_follow_each_other_and_a_drop_between_leaves_them
     let mut prj = openecraft_core::sample::demo_project();
     let page = prj.pages.iter().position(|p| p.is_editable() && !p.symbols.is_empty()).unwrap();
     let mut ed = Editor { autoconnect: false, ..Default::default() };
-    let of = |symbol: &'static str, pins: &str| PlacePayload { symbol, tag: "-K77".into(), label: String::new(), pins: pins.split('-').map(String::from).collect() };
+    let of = |symbol: &'static str, pins: &str| PlacePayload { symbol, tag: "-K77".into(), label: String::new(), pins: pins.split('-').map(String::from).collect(), stored: 0 };
     ed.place_in_sequence(vec![of("coil", "A1-A2"), of("no", "13-14"), of("nc", "21-22")]);
     let mut placed = Vec::new();
     for n in 0..3 {
@@ -4505,7 +4505,7 @@ fn functions_placed_in_sequence_follow_each_other_and_a_drop_between_leaves_them
         placed.push(out.placed.unwrap());
         if n == 0 {
             // A symbol dropped in between is no part of the sequence.
-            ed.drop_at(&mut prj, page, &PlacePayload { symbol: "lamp", tag: String::new(), label: String::new(), pins: Vec::new() }, None, p(40.0, 240.0), &mut CanvasOutput::default());
+            ed.drop_at(&mut prj, page, &PlacePayload { symbol: "lamp", tag: String::new(), label: String::new(), pins: Vec::new(), stored: 0 }, None, p(40.0, 240.0), &mut CanvasOutput::default());
             assert_eq!(ed.queued(), 1);
         }
     }

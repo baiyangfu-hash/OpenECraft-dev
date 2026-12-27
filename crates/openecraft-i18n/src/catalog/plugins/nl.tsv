@@ -672,8 +672,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Toont de regels van de projectteksten zonder vertaling, per doeltaal, met de plaatsen waar ze staan
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Toont de montagevlakken van de kasten met hun vlakken, platen en afstandsbouten
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Toont de montagepunten van een kast (vlakken, rails, montageplaten), de grijppunten van de railclips van de apparaten en de paren waarmee elementen zijn gemonteerd, met hun plaats op het vlak; met id alle grijp- en montagepunten van dat element
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Toont de montagepunten van de rails van een kast en de grijppunten van de apparaten met hun plaats op het vlak, en het paar waarmee elk apparaat is gemonteerd
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Toont de nummeringsschema's van de bibliotheekitems: soort, segmenten en de niveaus van de boom
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Toont de nummeringsschema's van de bibliotheekitems: soort, segmenten, de niveaus van de boom en de norm van het open project waaruit het schema komt (general: dat van het project, null: meegeleverd)
 Lists the page templates (built-in and the project's own)	Geeft een lijst van de paginasjablonen (ingebouwd en die van het project)
 Lists the page types: the built-in ones and those of the project, with their flags	Toont de paginatypes: de ingebouwde en die van het project, met hun kenmerken
@@ -934,6 +932,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Eén uiteinde van de verbinding, bijv. -K1:13
 One end, e.g. -K1:A1	Eén uiteinde, bijv. -K1:A1
 One row per printed label instead of a count	Eén rij per afgedrukt label in plaats van een aantal
+Only a cable duct can be closed or preferred	Alleen een kabelgoot kan worden afgesloten of de voorkeur krijgen
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Alleen een symbool kan onder een andere sleutel worden gekopieerd, die van een meegeleverd symbool: {}
 Only devices on these pages (names separated by commas)	Alleen apparaten op deze pagina's (namen gescheiden door komma's)
 Only doors and windows open	Alleen deuren en ramen gaan open
