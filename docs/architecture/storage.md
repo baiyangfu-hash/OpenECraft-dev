@@ -1519,8 +1519,8 @@ it runs at once on the calling thread; the command line and the servers do not u
 
 What still runs on the window's thread:
 
-- the copy of the project at the start of a fold, a Save or a Save as. Its pages are shared with the project since the
-  numbers below were taken, so it copies what is beside the pages (the devices and the libraries);
+- the copy of the project at the start of a fold, a Save or a Save as, under 1 ms at 5,000 pages: it shares the pages, the
+  device tables and the enclosures with the project. An edit after it copies the shared parts it changes (not measured);
 - a Save the job cannot do: with an edit still open (a value being typed, a drag), while the session follows a host as
   its guest, and after a job that failed or found files another program changed;
 - a Save as the job does not do: as a single file or a split project, over a project that is there already (its files are
@@ -1540,8 +1540,19 @@ so the order of magnitude only). The parts of a fold are those of `cargo bench -
 | 2,000 | 0.25 ms | 7.4 ms | 1,024 ms (624 + 374 + 27) | 1.6 s | 3.8 s | 40 to 45 ms |
 | 5,000 | | | | | | 207 to 219 ms |
 
-At 5,000 pages the copy alone is longer than a frame by far: pages shared between copies would make it small. A Save
-takes the same one copy; its fold and its comparison of every file are written by the job (not measured apart).
+The copy was longer than a frame by far at 5,000 pages then; pages, device tables and enclosures shared between copies
+made it small. A Save takes the same one copy; its fold and its comparison of every file are written by the job.
+
+Measured again on 2026-12-27 with `journal 500 2000 5000`, three times, on a desktop with nothing else building (Core Ultra
+9 285HX, 24 threads, 64 GB, NVMe SSD, Windows 11, release build). The median of the three, with the lowest and the highest,
+and the limit (`LIMITS` of the benchmark: the median plus half, rounded; for the copy 1 ms). The benchmark ends with exit
+code 1 over a limit; CI does not run it, and another machine may need more:
+
+| Pages | Copy of the project | Fold, one symbol | Save of the whole project | Save as a new folder |
+| --- | --- | --- | --- | --- |
+| 500 | 0.04 ms, limit 1 ms | 65 ms (49 to 78), limit 100 ms | 538 ms (531 to 547), limit 810 ms | 1.29 s (1.12 to 1.30), limit 1.9 s |
+| 2,000 | 0.10 ms (0.09 to 0.11), limit 1 ms | 194 ms (192 to 218), limit 290 ms | 1.99 s (1.99 to 2.03), limit 3 s | 5.96 s (5.78 to 6.02), limit 8.9 s |
+| 5,000 | 0.23 ms (0.22 to 0.25), limit 1 ms | 564 ms (470 to 633), limit 850 ms | 4.71 s (4.58 to 5.15), limit 7.1 s | 15.8 s (15.4 to 15.9), limit 24 s |
 
 ### The results cache (roadmap 2.11)
 

@@ -49,12 +49,13 @@ const GROUPS: [usize; 4] = [1, 16, 64, 256];
 const SIZES: [usize; 3] = [500, 2000, 5000];
 
 /// The limits of what the window waits for or shows as "Saving…", in milliseconds by [`SIZES`] (roadmap
-/// 3.14): the times of a desktop plus half. A ratchet: lowered as work lands, never raised for a change.
+/// 3.14): the times of a desktop plus half (2026-12-27, `docs/architecture/storage.md`), but 1 ms
+/// for the copy, which takes a fraction of it. A ratchet: lowered as work lands, never raised for a change.
 const LIMITS: [(&str, [f64; 3]); 4] = [
-    ("copy of the project (on the window's thread)", [0.0, 0.0, 0.0]),
-    ("fold of one symbol", [0.0, 0.0, 0.0]),
-    ("save of the whole project", [0.0, 0.0, 0.0]),
-    ("save as a new folder", [0.0, 0.0, 0.0]),
+    ("copy of the project (on the window's thread)", [1.0, 1.0, 1.0]),
+    ("fold of one symbol", [100.0, 290.0, 850.0]),
+    ("save of the whole project", [810.0, 3000.0, 7100.0]),
+    ("save as a new folder", [1900.0, 8900.0, 24000.0]),
 ];
 
 #[derive(Clone, Copy)]
