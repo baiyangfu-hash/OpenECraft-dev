@@ -1,6 +1,6 @@
 //! Forms: title blocks and report forms. A title block is a list of lines,
 //! rectangles and texts with placeholders (`{project}`, `{page}`, `{sheet}` …) that
-//! is drawn into the title block area at the bottom of a page. Companies define their
+//! is drawn into the title block area at the bottom of a page. PartCompanies define their
 //! own title blocks and share them as files; report forms choose the columns, their
 //! order and the rows per report page.
 
