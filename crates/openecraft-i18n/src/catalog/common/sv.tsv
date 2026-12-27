@@ -1021,7 +1021,6 @@ Zs max (Ω)	Zs max (Ω)
 access denied	åtkomst nekad
 approved	godkänd
 bonded	ansluten
-devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices, connections, terminals, cables, plugs, plc, pages, parts, inspection eller inspection_data
 file or folder not found	filen eller mappen hittades inte
 git {} failed: {}	git {} misslyckades: {}
 landscape	liggande

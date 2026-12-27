@@ -2711,6 +2711,7 @@ coding key	kódoló kulcs
 contains	tartalmazza
 cooling unit {} W	hűtőegység {} W
 cut from {} to {} poles	rövidítve {} pólusról {} pólusra
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (alapértelmezés), connections, terminals, cables, plugs, plc, pages, parts, inspection vagy inspection_data
 direct (no ducts)	közvetlen (csatornák nélkül)
 disturbing	zavaró
 does not contain	nem tartalmazza
@@ -3171,7 +3172,3 @@ yellow	sárga
 {}{} has to be reworked: {}	{}{} utómunkát igényel: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} {} mm-rel eltér a pozíciójától (tűrés {} mm)
 ~ length assumed: no wire of the connector has a length	~ feltételezett hossz: a csatlakozó egyik erének sincs hossza
-Sets the standard form of a report, which its pages and blocks without a scheme use	Beállítja a kimutatás szabványos űrlapját, amelyet séma nélküli oldalai és blokkjai használnak
-Report the form belongs to	A kimutatás, amelyhez az űrlap tartozik
-The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	A teljes űrlap, ahogy a set_report_scheme veszi, rajzolthoz layout megadásával; nélküle a kimutatás visszakapja a beépített űrlapját
-devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (alapértelmezés), connections, terminals, cables, plugs, plc, pages, parts, inspection vagy inspection_data

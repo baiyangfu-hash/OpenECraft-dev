@@ -1021,7 +1021,6 @@ Zs max (Ω)	Zs max (Ω)
 access denied	přístup odepřen
 approved	schváleno
 bonded	pospojeno
-devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices, connections, terminals, cables, plugs, plc, pages, parts, inspection nebo inspection_data
 file or folder not found	soubor nebo složka nenalezeny
 git {} failed: {}	git {} selhal: {}
 landscape	na šířku

@@ -1021,7 +1021,6 @@ Zs max (Ω)	Zs макс. (Ом)
 access denied	доступ запрещён
 approved	утверждено
 bonded	подключён
-devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices, connections, terminals, cables, plugs, plc, pages, parts, inspection или inspection_data
 file or folder not found	файл или папка не найдены
 git {} failed: {}	git {} завершился с ошибкой: {}
 landscape	альбомная
