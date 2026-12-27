@@ -665,6 +665,12 @@ Leer no necesita ningún derecho por función, salvo `export`. Los registros de 
 necesitan `review` o un derecho de edición, y empezar, liberar o
 eliminar una revisión (también con `start_revision`) necesita `release`.
 
+Sean cuales sean los derechos, un paso de un plugin no completa ninguna liberación ni aprobación de seguridad, tampoco cuando una persona inicia el comando en
+el editor ([programas y agentes de IA](features/revisions-and-review.md#programas-y-agentes-de-ia)): se rechaza con el tipo de error
+`refused`, y lo que cambia en los ajustes de comprobación queda registrado con el id del plugin. El host lee las operaciones
+del paso (`openecraft_core::signoff`), un plugin no declara nada para ello. `agents`, `agent_changes` y `suggestions` de
+`check_settings` en el proyecto los escribe el host.
+
 `graphics` de un comando, una comprobación, un informe, una exportación o un prompt de `describe` es `false` para uno
 que no lee ningún dibujo (`document`, `shapes`, `dimensions`, `images` y `ref_drawings` de una página): sus
 peticiones reciben entonces `project` en la forma de ingeniería, cada página sin estos cinco campos, también las
@@ -900,7 +906,7 @@ Un plugin también puede ser un módulo WebAssembly, que se ejecuta en un entorn
 
 Un plugin que describe una entrada sin la capacidad necesaria no se carga, y tampoco uno con una capacidad que el host no conoce. Un archivo para importar lo ha elegido el usuario y no necesita ninguna capacidad.
 
-- **`reads` es obligatorio** para cada comprobación, informe y paso de informe (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): el plugin recibe solo esas partes del proyecto y de su análisis, y su resultado se conserva hasta que cambia una de ellas, el idioma o el plugin.
+- **`reads` es obligatorio** para cada comprobación, informe y paso de informe (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): el plugin recibe solo esas partes del proyecto y de su análisis, y su resultado se conserva hasta que cambia una de ellas, el idioma o el plugin. En una carpeta de proyecto, los hallazgos de sus comprobaciones se conservan también de una sesión a la siguiente, según el contenido del módulo y de lo que recibió: un proyecto abierto de nuevo solo pregunta al plugin por lo que ha cambiado.
 - **Límites:** un módulo de 16 MB, 3 GB de memoria y 250 mil millones de pasos por solicitud (contados, no cronometrados: el resultado es el mismo en cada ordenador), 30 mil millones para un evento y 20 mil millones para `before_removal`. El ejemplo lee un proyecto de 5.000 páginas con todos los dibujos en 110 mil millones de pasos y 2 GB, sin ellos en 24 mil millones y 0,4 GB. Una solicitud que alcanza un límite falla con un mensaje que lo nombra y no se repite mientras siga siendo la misma. Las comprobaciones terminan cuando se cancela su ejecución, `before_removal` a los 2 segundos.
 - **No disponibles:** `plc_gateways` y el `interval` de los eventos.
 - El editor web solo carga plugins WASM, desde un archivo (Gestionar plugins › Cargar plugin WASM…): un archivo ZIP con `plugin.json` y el módulo. Los conserva en el navegador, y sus comprobaciones se ejecutan en un worker de la página. El editor de escritorio también carga un archivo así. Antes de cargar un plugin sin firma, o firmado con una clave que nadie ha confirmado, el editor nombra al autor, la firma y lo que puede hacer, y pregunta si confía en él; su tarjeta también los nombra. Un plugin en el que usted confió se conserva y no se vuelve a preguntar por él; por otra versión, sí. Un archivo ZIP cuya firma no coincide con sus archivos se rechaza. Un plugin conservado que ya no se carga sigue conservado hasta que usted lo quite.
