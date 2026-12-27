@@ -17,7 +17,7 @@ use crate::potentials::props_of;
 pub use crate::functions::{declared_partner, primary_partner};
 use crate::issue::{Issue, Severity};
 use crate::symbols::{ContactKind, Func};
-use std::collections::{BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 
 /// Current-carrying capacity (A) per cross-section (mm²), IEC 60204-1 table 6, B2.
 const AMPACITY: [(f32, f32); 14] = [
@@ -128,10 +128,18 @@ fn rated_current(prj: &Project, tag: &str, symbol: Option<&SymbolInst>) -> Optio
     protective_parts(prj, tag, symbol).into_iter().filter_map(|(p, _)| parse_current(&p.current)).reduce(f32::max)
 }
 
+/// The main part of the device `tag`: the one with the role, whatever its place in the
+/// list, else the first that is not an accessory.
+fn main_part<'a>(prj: &'a Project, tag: &str) -> Option<Cow<'a, Part>> {
+    let rows = &prj.devices.get(tag)?.parts;
+    let find = |main: bool| rows.iter().filter(|r| !main || r.role.is_main()).filter_map(|r| part(prj, &r.number)).find(|p| !p.accessory);
+    find(true).or_else(|| find(false))
+}
+
 /// The parts of the device `tag` that protect, with their protective function, chosen
 /// for the device as a whole: the parts whose function templates name a protective
-/// function. Only when none does, the main part of the device (its first part that is
-/// not an accessory) if it has no function templates at all, as parts of the EPLAN Data
+/// function. Only when none does, the main part of the device ([`main_part`]) if it has
+/// no function templates at all, as parts of the EPLAN Data
 /// Portal come, with the function of the protective symbol the device is drawn with
 /// (`symbol`, else looked up by the tag). Accessories never protect this way, and fuse
 /// bases are left out of it: without templates their links cannot be told from the base.
@@ -142,7 +150,7 @@ pub(crate) fn protective_parts<'a>(prj: &'a Project, tag: &str, symbol: Option<&
     if !templated.is_empty() || tag.is_empty() {
         return templated;
     }
-    let Some(main) = parts.into_iter().find(|p| !p.accessory).filter(|p| p.functions.is_empty()) else { return Vec::new() };
+    let Some(main) = main_part(prj, tag).filter(|p| p.functions.is_empty()) else { return Vec::new() };
     let protective = |s: &SymbolInst| kind_of(prj, s).filter(|k| PROTECTIVE.contains(k) && !matches!(k, FnKind::Fuse | FnKind::Fuse3));
     let kind = match symbol {
         Some(s) => protective(s),
@@ -342,6 +350,8 @@ fn protected_at_end(prj: &Project, net: &crate::netlist::Net, tag: &str, turned:
 pub fn overloads(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Overload> {
     let mut out = Vec::new();
     let turned = fed_at_even(prj, nl);
+    // The cross-section of each net and what it carries: many devices protect the same nets.
+    let mut sized: HashMap<usize, (String, Option<f32>)> = HashMap::new();
     for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for (si, s) in pg.symbols.iter().enumerate() {
             if !is_protective(prj, s) || s.tag.is_empty() {
@@ -355,11 +365,15 @@ pub fn overloads(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Overload> {
                     if !checked.insert(on) {
                         continue;
                     }
-                    let cs = cross_section_of(prj, nl, &open.nets[on]);
-                    let Some(iz) = crate::production::cross_section_mm2(&cs).and_then(|a| capacity(prj, a)) else { continue };
-                    let at_end = protected_at_end(prj, &open.nets[on], &s.tag, &turned).is_some_and(|r| r <= iz + 0.01);
-                    if iz + 0.01 < rated && !at_end {
-                        out.push(Overload { device: s.tag.clone(), rated, cross_section: cs, ampacity: iz, target: (*wp, *wid) });
+                    let (cs, iz) = sized.entry(on).or_insert_with(|| {
+                        let cs = cross_section_of(prj, nl, &open.nets[on]);
+                        let iz = crate::production::cross_section_mm2(&cs).and_then(|a| capacity(prj, a));
+                        (cs, iz)
+                    });
+                    let Some(iz) = *iz else { continue };
+                    let at_end = || protected_at_end(prj, &open.nets[on], &s.tag, &turned).is_some_and(|r| r <= iz + 0.01);
+                    if iz + 0.01 < rated && !at_end() {
+                        out.push(Overload { device: s.tag.clone(), rated, cross_section: cs.clone(), ampacity: iz, target: (*wp, *wid) });
                     }
                 }
             }

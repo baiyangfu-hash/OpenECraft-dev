@@ -321,11 +321,38 @@ fn link(pg: &mut Page, l: &Link, rename: bool) {
 }
 
 impl Project {
+    /// Gives a block that lost its ID, saved by a version that does not know it, the one its pages still have.
+    fn recover_block_ids(&mut self) {
+        for i in 0..self.report_blocks.len() {
+            let block = &self.report_blocks[i];
+            if block.id != 0 || block.name.is_empty() {
+                continue;
+            }
+            let free = |id: u64| id != 0 && !self.report_blocks.iter().any(|b| b.id == id);
+            let of_block = |r: &&ReportPart| r.block == block.name && !r.is_output() && free(r.block_id);
+            let id = self.pages.iter().filter_map(|pg| pg.report.as_ref()).find(of_block).map(|r| r.block_id);
+            if let Some(id) = id {
+                self.report_blocks[i].id = id;
+            }
+        }
+    }
+
+    /// Takes the IDs of the report blocks away, as a file of an older version has them.
+    pub fn unlink_report_blocks(&mut self) {
+        self.report_blocks.iter_mut().for_each(|b| b.id = 0);
+        for pg in self.whole_pages_mut_if(|pg| pg.report.as_ref().is_some_and(|r| r.block_id != 0)) {
+            if let Some(r) = pg.report.as_mut() {
+                r.block_id = 0;
+            }
+        }
+    }
+
     /// Links the pages of the report blocks by ID (roadmap 2.33): blocks of older files get an ID from their name, a
     /// name two blocks have (a merge of two branches) goes to the first of them, and the pages that only name their
     /// block get its ID; a page with an ID takes the name its block has now. An ID without a block stays: the pages
     /// of a subproject come back to it. The pages of the revisions are linked too, so that they still equal these.
     pub fn settle_report_blocks(&mut self) {
+        self.recover_block_ids();
         let links = settle(&mut self.report_blocks);
         let find = |pg: &Page| unlinked(pg, &links).or_else(|| pg.report.as_ref().and_then(|r| links.iter().find(|l| l.id == r.block_id && l.name != r.block)));
         for pg in self.whole_pages_mut_if(|pg| find(pg).is_some()) {

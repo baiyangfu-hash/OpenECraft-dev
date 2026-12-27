@@ -140,14 +140,20 @@ a, key in b, property ID, old value, new value). Kinds of change are added, dele
   Built so far (`openecraft_core::compare::matching`, the scheme in `model/comparison.rs`): pages, devices, functions
   (terminals and PLC points included), cables and parts, with the shipped scheme `standard`; a key can hold within the
   paired parent only (a device on its page, a function in its device). An object whose key was ambiguous is reported,
-  not added or deleted. `compare_projects` and `verify_incoming` take the scheme as `scheme`. The library kind follows.
+  not added or deleted. `compare_projects` and `verify_incoming` take the scheme as `scheme`.
+  A project or a standard of it keeps schemes of its own (`Project::comparison_schemes`, library kind
+  `comparison_scheme`, keyed by the name), set with `set_comparison_scheme`; one named `standard` goes before the
+  shipped one.
 - **What is compared.** The same scheme lists per kind the properties compared and whether added and deleted
   objects of that kind count as changes ([E-19-043](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)). It may list project
   settings too: project settings are properties of the project record ([storage.md](storage.md#settings-and-maintenance)),
   so settings and data use one mechanism ([E-15-004](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md),
   [E-15-005](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md)).
 - **Deleted objects.** A deletion is in the operation log and the snapshots, so the comparison and the revision
-  overview list deleted pages without a table of their own.
+  overview list deleted pages without a table of their own. The revision overview takes them from the snapshot of the
+  revision; who deleted an object and when is in the history of the project folder, which a report cannot read:
+  `list_deletions` looks it up there by the ID of each object the comparison misses
+  (`openecraft_core::object_history::deletions`).
 - **Cost.** Matching is a hash join on the keys, linear in objects; property comparison is per matched pair on the
   scheme's properties only. It runs as a job with partial results (one kind after the other), cancellable.
 
