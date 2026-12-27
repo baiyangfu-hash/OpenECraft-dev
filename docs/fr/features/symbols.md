@@ -133,7 +133,9 @@ tel que `<LABEL>`, les points de connexion en blocs `OEC_PIN` avec des champs et
 lignes du calque `OEC_BRIDGE` ; ce qu'aucun objet d'un dessin ne contient, comme les conditions,
 est gardé dans des champs masqués. Pour un symbole avec des images PNG ou JPEG, une boîte de
 dialogue demande si elles sont écrites en fichiers à côté du dessin ou si le dessin est un seul
-fichier avec des emplacements réservés. *Importer…*
+fichier avec des emplacements réservés. La boîte de dialogue propose aussi les **points de la
+grille** autour du symbole, pour aligner des points de connexion dans le programme de CAO : ils sont
+sur le calque verrouillé `OEC_GRID` et ne sont jamais relus. *Importer…*
 relit un tel dessin, même modifié dans un programme de CAO, et le dessin de tout autre
 programme comme graphique d'un nouveau symbole ; si le symbole ouvert contient des objets,
 l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 5 Mo et
@@ -185,8 +187,8 @@ symbole de bibliothèque manque ne sont pas échangés.
 **Remplacer tous les N symboles de ce type** dans ce sélecteur remplace tous les
 placements de ce type de symbole dans le projet (un facteur d'échelle est ignoré),
 chacun gardant son échelle, en une seule étape d'annulation (`replace_symbol_for_all`) ; les placements sur les
-pages libérées et sur les pages verrouillées par d'autres utilisateurs restent
-inchangés.
+pages libérées, sur les pages verrouillées par d'autres utilisateurs et sur les pages qu'une section de travail retient restent
+inchangés ; le sélecteur dit avant combien une section en retient.
 Sans rien sélectionner sur les pages, le panneau **Remplacer des symboles en masse**
 (ruban **Données de base**, groupe **Symboles**, ou **Affichage › Panneaux**) liste chaque
 symbole placé dans le projet avec le nombre de ses placements (`list_symbol_types`). En
@@ -211,6 +213,27 @@ pour une propriété et des boutons pour la déplacer ou la supprimer ; **Ajoute
 ajoute une propriété comme nouvelle partie, et **Ajouter** propose textes, fonctions,
 conditions, un **Texte de séparation** (dans un join) et variables. Les erreurs et les étapes
 estimées s'affichent à chaque modification ; un enregistrement est une seule étape d'annulation.
+
+Un format peut aussi définir une **liste**, par exemple les points d'E/S d'une carte ou les points de connexion d'un
+appareil : il commence par `each point in connection_points`, et chaque ligne suivante est une partie d'une entrée
+(`name: point.name`). Chaque entrée a alors ses propres textes (`user.points[2].name`). La grille des propriétés montre la
+liste en une ligne qui s'ouvre sur ses entrées, et **Tout placer** sous **Placement des propriétés** place tous les textes en lignes à côté
+du symbole. L'onglet **Galerie** de la **Base de propriétés** contient des formats prêts à l'emploi, comme un tableau des
+E/S d'automate, une liste des E/S d'automate ou le câblage d'un appareil, avec un aperçu ; un format ne fait partie du
+projet qu'après **Ajouter au projet**.
+
+Le texte de fonction ne contient que ce qui a été saisi. **Texte de fonction automatique** montre ce texte et, là où rien
+n'a été saisi, ce que donne un format ; sans format, c'est le texte de fonction de chemin de la colonne. **Format du texte
+de fonction automatique** se fixe pour le projet, dans une définition de fonction ou pour une seule fonction. Avec
+`connection_points.signal_target`, il suit le signal à travers les bornes, les connecteurs et les points d'interruption,
+aussi vers d'autres pages, jusqu'au premier appareil qui l'interrompt : une entrée d'automate montre alors le texte de son
+capteur. `enter_automatic_function_texts` saisit les textes là où il n'y en a pas, pour qu'ils restent quand le circuit
+change.
+
+L'éditeur de symboles montre aussi les entrées d'une liste : choisissez-en une pour une ligne d'un bloc d'attributs, et
+**Répéter** copie les textes, cadres et lignes sélectionnés pour les entrées suivantes, comme ci-dessous pour les points
+d'E/S. **Position comme renvoi** est l'emplacement d'une fonction aussi court qu'un renvoi sur la page qui le montre
+(`/4.2`).
 
 Le symbole d'une carte d'API ou sa vue d'ensemble peut montrer les points d'E/S de l'appareil : **Adresse du point
 d'E/S [n]**, **Description du point d'E/S [n]** et **Emplacement du point d'E/S [n]** sont l'adresse, le texte de

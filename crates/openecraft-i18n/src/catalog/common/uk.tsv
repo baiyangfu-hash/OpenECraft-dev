@@ -123,6 +123,7 @@ Conductor	Провідник
 Conductor material	Матеріал провідника
 Configurator	Конфігуратор
 Connect	Підключитися
+Connected devices	Підключені пристрої
 Connected to	Підключено до
 Connecting…	Підключення…
 Connection class	Клас з’єднання
@@ -190,6 +191,7 @@ Device tag	Позначення пристрою
 Device tag of the board (default: the next free one)	Позначення пристрою плати (за замовчуванням: наступне вільне)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Пристрій, до якого йде заземлювальний провідник конструкції (шина заземлення або вирівнювання потенціалів); порожньо: немає
 Device {}	Пристрій {}
+Device {} already exists	Пристрій {} вже існує
 Devices	Пристрої
 Diameter (mm)	Діаметр (мм)
 Dimensions	Розміри
@@ -365,7 +367,7 @@ Legal and privacy	Правова інформація та конфіденці�
 Legal notice	Вихідні дані
 Legal notice of the operator, disclaimer and privacy notice	Вихідні дані оператора, відмова від відповідальності та повідомлення про конфіденційність
 Length	Довжина
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Довжина в мм, що враховується для проводів і шлангів між кабельними каналами (0: як накреслено)
+Length counted for what runs along it, in mm (0: as drawn)	Довжина в мм, що враховується для всього, що нею прокладено (0: як накреслено)
 Letter-code class	Клас літерного коду
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Літери від A до Z, інші допустимі коди після | (QA|FC); порожньо: літери символів
 Level	Рівень
@@ -448,6 +450,7 @@ Name of the copy	Назва копії
 Name of the plot, e.g. the cadastral parcel	Назва ділянки, напр. кадастрова ділянка
 Name of the point, e.g. a survey point	Назва точки, напр. геодезичний пункт
 Name of the template	Назва шаблону
+Name of the title block	Назва основного напису
 Net	Мережа
 Never	Ніколи
 New group	Нова група
@@ -643,6 +646,7 @@ Power (kW)	Потужність (kW)
 Power loss	Втрати потужності
 Power supply unit	Блок живлення
 Pre-planning	Попереднє планування
+Preferred: the routing takes a longer way along it	Пріоритетна: прокладання йде нею навіть довшим шляхом
 Press	Прес
 Previous page	Попередня сторінка
 Price	Ціна
@@ -717,6 +721,7 @@ Remove the level	Видалити рівень
 Remove the lightning protection system	Видалити блискавкозахист
 Remove the reference point	Видалити опорну точку
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Видалено записів журналу: {}, файлів: {}; база даних займає {} МБ замість {} МБ
+Removes the point	Видаляє точку
 Rename the devices whose letters do not fit the scheme	Перейменувати пристрої, літери яких не відповідають системі
 Repair	Ремонт
 Report	Звіт
@@ -764,6 +769,7 @@ Saved catalog {}	Каталог {} збережено
 Saved user {}	Користувача {} збережено
 Saved {}	Збережено {}
 Scale	Масштаб
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Масштаб креслення: 20 для креслення 1:20, основний напис якого накреслено у 20 разів більшим (типово: 1)
 Scenarios	Сценарії
 Schematic	Схема
 Screw	Гвинт
@@ -796,6 +802,7 @@ Sign in with Cloudflare Access in the web browser…	Вхід через Cloudfl
 Sign out	Вийти
 Sign the report	Підписати протокол
 Signal lamp	Сигнальна лампа
+Signal range	Діапазон сигналу
 Signal type	Тип сигналу
 Signature	Підпис
 Signed	Підписано
@@ -886,6 +893,7 @@ The plugin Sheets is switched off	Плагін «Аркуші» вимкнено
 The plugin of the lighting calculation is switched off	Плагін розрахунку освітлення вимкнено
 The project changed: the simulation starts at rest again	Проєкт змінено: симуляція знову починається зі стану спокою
 The project has no circuits fed from the mains	У проєкті немає кіл, що живляться від мережі
+The project has no collected file {}	У проєкті немає зібраного файлу {}
 The project is in no commit yet	Проєкту ще немає в жодному коміті
 The project is not a project folder or split project	Проєкт не є ні текою проєкту, ні розділеним проєктом
 The project name is empty	Назва проєкту порожня
@@ -936,6 +944,7 @@ Unknown macro	Невідомий макрос
 Unknown macro box	Невідома рамка макросу
 Unknown name {} in the formula	Невідома назва {} у формулі
 Unknown node: {}	Невідомий вузол: {}
+Unknown object class: {}	Невідомий клас об’єкта: {}
 Unknown option {}	Невідомий параметр {}
 Unknown parameter: {}	Невідомий параметр: {}
 Unknown part: {}	Невідомий виріб: {}

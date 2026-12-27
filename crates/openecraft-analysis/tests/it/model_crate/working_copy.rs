@@ -61,6 +61,11 @@ fn clash(ours: &Project, theirs: &Project, own: &str) -> Vec<u16> {
     ours.clone().resolve_clash(&json(theirs), None, own, &BTreeMap::new(), &BTreeSet::new()).unwrap().map(|r| r.from).unwrap_or_default()
 }
 
+/// The number the computer is registered under.
+fn number_of(prj: &Project, computer: &str) -> Option<u16> {
+    prj.clients.0.iter().find(|c| c.computer == computer).map(|c| c.number)
+}
+
 fn unique(prj: &Project) -> bool {
     let ids = prj.object_ids();
     ids.iter().collect::<BTreeSet<_>>().len() == ids.len()
@@ -72,7 +77,7 @@ fn a_working_copy_takes_a_number_of_its_own_and_counts_from_zero() {
     let c = computer(1);
     assert!(prj.work_as(&c, KEY, 41), "registered");
     assert_eq!(prj.client, 42);
-    assert_eq!(prj.clients.of_computer(&c.id_in(KEY)).map(|c| c.number), Some(42));
+    assert_eq!(number_of(&prj, &c.id_in(KEY)), Some(42));
     assert_eq!((prj.new_id(), prj.new_id()), (make(42, 0), make(42, 1)));
     // Opened again on the same computer: the same number, registered once.
     assert!(!prj.work_as(&c, KEY, 999));
@@ -182,6 +187,45 @@ fn a_second_session_goes_on_where_the_first_stopped() {
     assert_eq!(second.new_id(), lost[2] + 1, "the counter comes from the record");
     // The files alone would give the ids of the lost objects again.
     assert_eq!(checkout(&written, &computer(1), 7).new_id(), lost[0]);
+}
+
+#[test]
+fn a_second_session_continues_the_open_group_files() {
+    // The group files of the cables of the working copy, with the ids in each.
+    let groups = |files: &Files, client: u16| -> BTreeMap<String, Vec<String>> {
+        let own = format!("data/cables/{client}.");
+        let ids = |bytes: &[u8]| serde_json::from_slice::<serde_json::Map<String, serde_json::Value>>(bytes).unwrap().keys().cloned().collect();
+        files.iter().filter(|(path, _)| path.starts_with(&own)).map(|(path, bytes)| (path.clone(), ids(bytes))).collect()
+    };
+    let cables = |prj: &mut Project, n: usize| (0..n).for_each(|_| _ = openecraft_core::ops::add_cable(prj, ""));
+    let mut record = computer(1);
+    let mut first = checkout(&split(&demo_project()).unwrap(), &record, 100);
+    let client = first.client;
+    cables(&mut first, 3);
+    first.keep_counter(&mut record, KEY);
+    let written = split(&first).unwrap();
+    let open = format!("data/cables/{client}.0-15.json");
+    let key = |n: u64| format!("{client}.{n}");
+    assert_eq!(groups(&written, client), BTreeMap::from([(open.clone(), (0..3).map(key).collect())]));
+
+    // The next run, with the record from the settings folder: its cables go into the same file.
+    let record = Computer::parse(Some(&record.to_json())).unwrap();
+    let mut second = checkout(&written, &record, 7);
+    assert_eq!(second.client, client);
+    cables(&mut second, 2);
+    let continued = split(&second).unwrap();
+    let ids = |bytes: &[u8]| serde_json::from_slice::<BTreeMap<String, serde_json::Value>>(bytes).unwrap();
+    assert_eq!(groups(&continued, client).keys().collect::<Vec<_>>(), [&open], "no new group file");
+    let (before, after) = (ids(&written[&open]), ids(&continued[&open]));
+    assert_eq!(after.len(), 5);
+    assert!(before.iter().all(|(id, cable)| after.get(id) == Some(cable)), "the cables of the first session stay as they were");
+    assert!((3..5).all(|n| after.contains_key(&key(n))));
+
+    // Only a full file is followed by the next one.
+    cables(&mut second, 12);
+    let full = groups(&split(&second).unwrap(), client);
+    let next = format!("data/cables/{client}.16-31.json");
+    assert_eq!(full.iter().map(|(path, ids)| (path.as_str(), ids.len())).collect::<BTreeMap<_, _>>(), BTreeMap::from([(open.as_str(), 16), (next.as_str(), 1)]));
 }
 
 #[test]
@@ -325,7 +369,7 @@ fn a_clash_on_pull_renumbers_the_local_copy_and_the_merge_succeeds() {
     assert_eq!(mounting.kind.enclosure(), Some(enclosure));
     assert!(a.layout.enclosures.iter().any(|e| e.id == enclosure && e.name == "+A"));
     // The computer is registered under the new number; the old one is left to the other side.
-    assert_eq!(a.clients.of_computer(&one.id_in(KEY)).map(|c| c.number), Some(done.to));
+    assert_eq!(number_of(&a, &one.id_in(KEY)), Some(done.to));
     assert!(a.clients.get(number).is_none());
     assert_eq!(openecraft_core::objectid::client_of(a.new_id()), done.to);
     assert_eq!(counter_of(a.new_id()), 7, "goes on after the renumbered ids");

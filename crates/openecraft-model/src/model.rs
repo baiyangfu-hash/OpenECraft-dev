@@ -31,7 +31,7 @@ pub mod fluid;
 pub mod process;
 pub mod options;
 pub mod page_templates;
-pub mod page_list;
+pub mod shared_list;
 pub mod page_types;
 pub mod records;
 pub mod numbering_schemes;
@@ -42,6 +42,7 @@ pub mod checks;
 pub mod mounting;
 pub mod preplanning;
 pub mod macro_box;
+pub mod macro_class;
 pub mod plugs;
 pub mod terminal_blocks;
 pub mod terminal_order;
@@ -80,6 +81,7 @@ pub mod grid;
 pub mod integration;
 pub mod field;
 pub mod plc_hw;
+mod station_cards;
 pub mod devdesc;
 pub mod symlib;
 pub mod forms;
@@ -109,7 +111,7 @@ pub mod file_format;
 pub use file_format::FileFormat;
 pub use jumper_links::{JumperEnd, JumperLink};
 pub use page_graphics::{PageGraphics, PageGraphicsMut, RecentPages};
-pub use page_list::PageList;
+pub use shared_list::{EnclosureList, PageList, SharedList};
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
 /// ([`crate::properties::rows`]), 5 a row with a hidden id for each level of a
@@ -154,7 +156,7 @@ pub const DATED_FORMAT: FileFormat = FileFormat::dated(2026, 12, 20);
 /// row, a property of its own), a part variant (`Part::variant_of`, which those builds would
 /// show without the data of its base), a grid operator profile with checks ([`grid::Profile::checks`],
 /// which those builds would drop on a save), a dictionary entry with placeholders
-/// ([`translation::Languages::holds_newest`], which those builds would take as a literal text), a check scheme with trades ([`checks::CheckScheme::trades`],
+/// ([`translation::placeholders::has`], which those builds would take as a literal text), a check scheme with trades ([`checks::CheckScheme::trades`],
 /// dropped on a save too), an item number of a symbol or function definition of its own
 /// (dropped on a save as well, roadmap 3.7), a symbol with inputs or conditions
 /// ([`symlib::SymbolInput`], roadmap 2.48), segment definitions or the hashes of a `refines` link
@@ -176,6 +178,9 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// type of its macro ([`macro_box::MacroBox::representation`], roadmap 4.2), which the builds before would drop,
 /// as they would the connection point a line was left from ([`MovedLine::symbol`], roadmap 1.25).
 /// A text of a symbol can have a width factor ([`crate::symbols::Prim::Text`], roadmap 1.22), left out when it is 1.
+/// The project can hold files collected from its links ([`Project::collected_files`], roadmap 3.23), which the builds
+/// before would drop on a save.
+/// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -314,6 +319,14 @@ pub struct Project {
     /// shipped scheme (`openecraft_core::item_numbers::schemes`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub numbering_schemes: Vec<numbering_schemes::ItemScheme>,
+    /// The comparison schemes of the project (roadmap 2.25), beside the shipped one
+    /// (`openecraft_core::compare::matching::scheme`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub comparison_schemes: Vec<comparison::ComparisonScheme>,
+    /// The files collected from the links of the project (roadmap 3.23), each name once: a link `document:<name>`
+    /// means the one of that name (`openecraft_core::collected_files`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub collected_files: Vec<document::Document>,
     /// The kinds of the records of plugins (roadmap 2.47), by their key `<plugin>.<name>`.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub record_kinds: BTreeMap<String, records::RecordKind>,
@@ -436,7 +449,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -479,6 +492,8 @@ impl Project {
             page_types: page_types.clone(),
             scripts: scripts.clone(),
             numbering_schemes: numbering_schemes.clone(),
+            comparison_schemes: comparison_schemes.clone(),
+            collected_files: collected_files.clone(),
             record_kinds: record_kinds.clone(),
             records: records.clone(),
             layers: layers.clone(),
@@ -562,6 +577,8 @@ impl Default for Project {
             page_types: Vec::new(),
             scripts: Vec::new(),
             numbering_schemes: Vec::new(),
+            comparison_schemes: Vec::new(),
+            collected_files: Vec::new(),
             record_kinds: Default::default(),
             records: Default::default(),
             layers: Vec::new(),
@@ -2860,6 +2877,9 @@ pub struct PlcCard {
     /// Integrated modules with address ranges of their own (E-10-034), at most [`plc_hw::MAX_SUBDEVICES`].
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub subdevices: Vec<plc_hw::Subdevice>,
+    /// Points of the card kept without a placed symbol (F10.2), by designation.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub points: Vec<plc_hw::CardPoint>,
 }
 
 impl PlcCard {
@@ -4209,6 +4229,12 @@ impl Project {
         self.symbol_cache.table(&self.symbols, &self.standards)
     }
 
+    /// The pages to look at for the symbols of the device `only`, of every device without one
+    /// ([`crate::properties::device_pages`]).
+    pub(crate) fn device_pages(&self, only: Option<&str>) -> Vec<usize> {
+        crate::properties::device_pages(self, only)
+    }
+
     /// A new id of this working copy's client. The counter of client 0 starts at 1 (id 0
     /// stands for none), that of every other client at 0.
     pub fn new_id(&mut self) -> u64 {
@@ -4349,6 +4375,7 @@ impl Project {
                 }
                 self.sync_device_ids();
                 self.upgrade_plc_ids();
+                self.settle_report_blocks();
                 self.upgrade_route_points();
                 let floor = self.property_rows.next_prop_of(self.client);
                 self.property_db.assign_ids_above(self.client, floor);
@@ -4673,7 +4700,13 @@ impl Project {
     /// that holds only its counterpart (`PlugData::mate`) names no device: it is left when the
     /// plug is deleted, and the counterpart reports the plug as gone (`plugs::problems`).
     pub fn unplaced_tags(&self) -> impl Iterator<Item = &str> {
-        let off = self.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.as_str());
+        let off = self.pages.iter().flat_map(|pg| &pg.switched_off).flat_map(|s| s.item.symbols()).map(|s| s.tag.as_str());
+        self.tags_beside_pages().chain(off.filter(|t| !t.is_empty()))
+    }
+
+    /// The tags of [`Project::unplaced_tags`] that no page of the project holds: without its switched-off symbols.
+    pub(crate) fn tags_beside_pages(&self) -> impl Iterator<Item = &str> {
+        let off = self.model_options.held_items().flat_map(|item| item.symbols()).map(|s| s.tag.as_str());
         self.devices
             .keys()
             .chain(self.strips.keys())

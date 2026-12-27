@@ -113,7 +113,8 @@ text and each row of an attribute block as a text such as `<LABEL>`, the connect
 blocks `OEC_PIN` with fields and the bridges as lines of the layer `OEC_BRIDGE`; what no object of
 a drawing holds, such as conditions, is kept in hidden fields. For a symbol with PNG or JPEG pictures a dialog
 asks whether they are written as files beside the drawing or the drawing is one file with
-placeholders. *Import…* reads such a drawing back,
+placeholders. The dialog also offers the **grid points** around the symbol, to align connection points in the CAD
+program: they are on the locked layer `OEC_GRID` and never read back. *Import…* reads such a drawing back,
 also after it was changed in a CAD program, and the drawing of any other program as the
 graphics of a new symbol; when the open symbol has objects, the editor asks whether to
 append the drawing to it. A drawing may have up to 5 MB and 50,000 objects.
@@ -158,8 +159,8 @@ only exchanged with symbols of their own kind, since their designation names the
 device boxes and symbols whose own library symbol is missing are not exchanged.
 **Replace all N symbols of this type** in that picker replaces every placement of
 that symbol type in the project instead (a scale factor is passed over), each
-keeping its scale, in one undo step (`replace_symbol_for_all`); placements on released pages and on pages
-locked by other users stay as they are.
+keeping its scale, in one undo step (`replace_symbol_for_all`); placements on released pages, on pages
+locked by other users and on pages that a working section keeps stay as they are; the picker says before how many a section keeps.
 Without selecting anything on the pages, the pane **Bulk replace symbols** (ribbon
 **Master data**, group **Symbols**, or **View › Panes**) lists every symbol placed in the
 project with the number of its placements (`list_symbol_types`). Choosing one lists its
@@ -183,6 +184,24 @@ buttons to move or delete it; **Add property** adds a property as a new part, an
 **Add** offers texts, functions, conditions, a **Separator text** (in a join) and
 variables. Errors and the estimated steps show as it changes; one save is one undo
 step.
+
+A format can also define a **list**, such as the I/O points of a card or the connection points of a device: it begins
+with `each point in connection_points`, and every further line is a part of an entry (`name: point.name`). Every entry
+then has texts of its own (`user.points[2].name`). The property grid shows the list in one line that opens to its
+entries, and **Place all** under **Property placement** puts all texts beside the symbol in rows. The tab **Gallery** of
+the **Property database** has premade formats, such as a PLC I/O table, a PLC I/O list or the wiring of a device, with a
+preview; one is part of the project only after **Add to project**.
+
+The function text holds only what was typed. **Automatic function text** shows that text and, where none was typed, what a
+format gives; without a format it is the path function text of the column. **Format of the automatic function text** is
+set for the project, in a function definition or for one function. With `connection_points.signal_target` it follows the
+signal through terminals, plugs and interruption points, also to other pages, to the first device that breaks it: a PLC
+input then shows the text of its sensor. `enter_automatic_function_texts` enters the texts where none is typed, so that
+they stay when the circuit changes.
+
+The symbol editor shows the entries of a list too: pick one for a row of an attribute block, and **Repeat** copies the
+selected texts, frames and lines for the following entries, as for the I/O points below. **Position as a cross
+reference** is the location of a function as short as a cross reference on the page that shows it (`/4.2`).
 
 The symbol of a PLC card or an overview of it can show the I/O points of the device: **I/O point address [n]**, **I/O
 point description [n]** and **I/O point location [n]** are the address, the function text and the cross reference of

@@ -124,6 +124,7 @@ Conductor	Vezető
 Conductor material	Vezetőanyag
 Configurator	Konfigurátor
 Connect	Csatlakozás
+Connected devices	Csatlakoztatott készülékek
 Connected to	Csatlakoztatva ehhez
 Connecting…	Csatlakozás…
 Connection class	Összeköttetési osztály
@@ -191,6 +192,7 @@ Device tag	Készülékazonosító
 Device tag of the board (default: the next free one)	A NYÁK készülékazonosítója (alapértelmezett: a következő szabad)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Eszköz, amelyhez a tartószerkezet földelővezetője fut (földelő- vagy potenciálkiegyenlítő sín); üres: nincs
 Device {}	{} készülék
+Device {} already exists	A(z) {} készülék már létezik
 Devices	Készülékek
 Diameter (mm)	Átmérő (mm)
 Dimensions	Méretek
@@ -367,7 +369,7 @@ Legal and privacy	Jogi információk és adatvédelem
 Legal notice	Impresszum
 Legal notice of the operator, disclaimer and privacy notice	Az üzemeltető impresszuma, felelősségkizárás és adatvédelmi tájékoztató
 Length	Hossz
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	A kábelcsatornák közötti vezetékeknél és tömlőknél számított hossz mm-ben (0: a rajz szerint)
+Length counted for what runs along it, in mm (0: as drawn)	A rajta haladó összes vezetéknél számított hossz mm-ben (0: a rajz szerint)
 Letter-code class	Betűkód-osztály
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Betűk A-tól Z-ig, további elfogadott kódok a | után (QA|FC); üres: a szimbólumok betűi
 Level	Szint
@@ -450,6 +452,7 @@ Name of the copy	A másolat neve
 Name of the plot, e.g. the cadastral parcel	A telek neve, pl. a helyrajzi szám
 Name of the point, e.g. a survey point	A pont neve, pl. egy geodéziai pont
 Name of the template	A sablon neve
+Name of the title block	A szövegmező neve
 Net	Hálózat
 Never	Soha
 New group	Új csoport
@@ -645,6 +648,7 @@ Power (kW)	Teljesítmény (kW)
 Power loss	Veszteségi teljesítmény
 Power supply unit	Tápegység
 Pre-planning	Előtervezés
+Preferred: the routing takes a longer way along it	Előnyben részesített: a nyomvonal hosszabb úton is ezen halad
 Press	Prés
 Previous page	Előző oldal
 Price	Ár
@@ -719,6 +723,7 @@ Remove the level	Szint eltávolítása
 Remove the lightning protection system	Villámvédelem eltávolítása
 Remove the reference point	Referenciapont eltávolítása
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} előzménybejegyzés és {} fájl eltávolítva; az adatbázis {} MB {} MB helyett
+Removes the point	Eltávolítja a pontot
 Rename the devices whose letters do not fit the scheme	A sémához nem illeszkedő betűjelű készülékek átnevezése
 Repair	Javítás
 Report	Kimutatás
@@ -766,6 +771,7 @@ Saved catalog {}	A(z) {} katalógus mentve
 Saved user {}	A(z) {} felhasználó mentve
 Saved {}	{} mentve
 Scale	Lépték
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	A rajz méretaránya: 20 egy 1:20 rajznál, amelynek szövegmezője 20-szoros méretben van rajzolva (alapértelmezés: 1)
 Scenarios	Forgatókönyvek
 Schematic	Kapcsolási rajz
 Screw	Csavar
@@ -799,6 +805,7 @@ Sign in with Cloudflare Access in the web browser…	Cloudflare Access-bejelentk
 Sign out	Kijelentkezés
 Sign the report	Jegyzőkönyv aláírása
 Signal lamp	Jelzőlámpa
+Signal range	Jeltartomány
 Signal type	Jeltípus
 Signature	Aláírás
 Signed	Aláírva
@@ -889,6 +896,7 @@ The plugin Sheets is switched off	A Rajzlapok bővítmény ki van kapcsolva
 The plugin of the lighting calculation is switched off	A világításszámítás bővítménye ki van kapcsolva
 The project changed: the simulation starts at rest again	A projekt megváltozott: a szimuláció újra nyugalmi állapotból indul
 The project has no circuits fed from the mains	A projektben nincs hálózatról táplált áramkör
+The project has no collected file {}	A projektben nincs ilyen összegyűjtött fájl: {}
 The project is in no commit yet	A projekt még egyetlen commitban sincs
 The project is not a project folder or split project	A projekt nem projektmappa és nem osztott projekt
 The project name is empty	A projekt neve üres
@@ -939,6 +947,7 @@ Unknown macro	Ismeretlen makró
 Unknown macro box	Ismeretlen makródoboz
 Unknown name {} in the formula	Ismeretlen név a képletben: {}
 Unknown node: {}	Ismeretlen csomópont: {}
+Unknown object class: {}	Ismeretlen objektumosztály: {}
 Unknown option {}	Ismeretlen opció: {}
 Unknown parameter: {}	Ismeretlen paraméter: {}
 Unknown part: {}	Ismeretlen alkatrész: {}

@@ -94,6 +94,15 @@ Les objets impossibles à distinguer sont listés comme ambigus, et non comme aj
 Les constats des contrôles restent reconnus par les identifiants : entre de tels projets,
 `verify_incoming` les donne presque tous comme nouveaux.
 
+Un projet peut garder ses propres schémas de comparaison, des éléments de bibliothèque qu'une
+norme peut contenir aussi : `set_comparison_scheme` fixe pour chaque type d'objet les clés
+d'association (des formats, essayés dans l'ordre) et les propriétés comparées, ou supprime un
+schéma ; `list_comparison_schemes` liste ceux que `scheme` peut nommer.
+
+Pour un projet dans un dossier de projet, `list_deletions` (ligne de commande, MCP) nomme, d'après
+l'historique du dossier, qui a supprimé les objets qu'une révision ou un point de contrôle possède
+encore, et quand.
+
 ## Revue : commentaires et annotations redline
 
 Des commentaires à une position de page avec état (ouvert, en
@@ -167,6 +176,11 @@ telle quelle jusqu'à la fusion de la branche ; les deux refusent toute autre mo
   seule ; la page et ses *Propriétés* nomment la section, dans le projet aussi la branche qui la retient. Sur une telle page, les
   textes d'un appareil qui peut encore changer restent modifiables dans *Propriétés* ; sur une page sans marque, *Propriétés*
   nomme l'appareil retenu.
+- **Les listes à côté des pages** marquent de même par 🔒 avec la raison : un appareil, un câble ou une ligne de *Modifier dans un
+  tableau* dont quelque chose est retenu, avec les commandes et les cellules qui seraient refusées désactivées, et sur une branche
+  ou avec des droits sur une section, les articles du projet et l'implantation de l'armoire en entier. *Remplir* et *Remplacer* dans
+  le tableau et un remplacement de symboles dans tout le projet laissent de côté ce qui est retenu et disent avant combien et
+  pourquoi.
 - **Les modifications du projet depuis** atteignent la branche avec *Reprendre les modifications du projet* : ce qui est hors de la
   section est repris tel quel, ce qui est dedans est fusionné. La branche garde ses objets et ceux qu'elle a créés. Ce que le projet
   a ajouté entre-temps à la section reste en lecture seule sur la branche, car le projet ne le retient pas, et les nouveaux objets
@@ -236,6 +250,9 @@ ne remplace jamais les commits des autres : quand le dépôt distant en a qui vo
 push d'une branche définit sa branche amont, et avec plusieurs dépôts distants vous en choisissez un. git se connecte comme
 ailleurs sur cet ordinateur (assistant d'identification, agent SSH) ; rien ne demande dans un terminal, et *Annuler* arrête un
 serveur qui ne répond pas.
+Quand un dépôt n'a pas encore de dépôt distant, créez-en un vide sur GitHub ou un autre serveur, saisissez son adresse dans le
+volet et cliquez sur *Ajouter le dépôt distant*. *Modifier l’adresse* la corrige tant que rien n'a été envoyé ni récupéré ;
+ensuite, utilisez `git remote set-url`.
 
 Une fusion avec des conflits reste en cours : le volet liste les fichiers, qui gardent pour l'instant le côté de votre branche,
 et vos modifications sont gardées sans être écrites dans les fichiers. Pour chaque valeur que les deux

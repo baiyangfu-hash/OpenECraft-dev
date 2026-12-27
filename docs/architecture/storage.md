@@ -303,6 +303,10 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   commit of an older folder writes the files. Older builds refuse a folder of layout 29 by its layout; an archive of it
   names its standards in the manifest of the folder too, and the archive version rises to 20, because a build before would read it
   without these items.
+- Twelfth slice (folder layout 30): the comparison schemes (`Project::comparison_schemes`, roadmap 2.25) are the kind
+  `comparison_scheme`, keyed by their names, taken out of the index (`comparison_schemes`). No earlier version knew
+  them: the first save or commit of an older folder only raises its layout, and the mark of the index stays
+  `"library": 2`. Older builds refuse a folder of layout 30 by its layout and an archive of it by the archive version 21.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own
@@ -445,8 +449,8 @@ writer's images, `self`). The uses of a page's fields when the accessors came:
 
 | Crate | Uses | Kind: files |
 | --- | --- | --- |
-| `openecraft-core` | 0 | Moved to the accessors in #666, 49 uses: `graphics()` for reading, `graphics_mut()` for edits and fresh IDs, `with_graphics` for the whole-project readers `revision::compare`, `compare::used_ids` and `verify::ids` (through `options::item_ids_with`). Left for later: drawing (`render`, `spatial`) reads through `graphics()` until the canvas takes `graphics_ready()` (PR 8), and `ref_drawing::all` (references to the drawings of every page) through `graphics()` (the last part of PR 7 left it there: it returns references into the pages). Drawing and export: `render` (the `Draw` of a page: canvas, SVG, PDF, print, page pictures), `spatial` (the R-tree of hit tests and snaps), `dxf` (a reference drawing exported). Editing: `grips`, `ref_drawing`, `arrange` (IDs of the items). Comparison: `revision::compare` (`document` and the reference drawings named, the lists compared item by item; read by `revision::pending`, a query of the analysis), `compare` (project comparison, fresh IDs from `options::item_ids`). IDs: `verify` (the repair renumbers duplicate IDs), `subproject` (inserted pages renumbered) and `compare` (a page taken from another project), all three through `options::item_ids_mut`, which walks the lists of `item_ids` with `graphics_mut()`. Test helper: `store/conformance`. Never keeps loaded: `storage::graphics` (`file_of` and `same_drawing`, the save of the split files: graphics on disk of the folder saved keep their file, others are read for the call through `try_with_graphics`, PR 9); `combined` (a merge) through the accessors |
-| `openecraft-model` | 5 | Accessors: `model/page_graphics` (5, the accessors themselves). Moved in the last part of PR 7 (31 uses): editing: `graphics` (layers of drawn objects: find, rename, count) through `graphics()` / `graphics_mut()`, `options` (`put` and `take_list!` of parked content, `take_list!` given the list itself) through `graphics_mut()`. IDs: `options::item_ids` (read by `verify`, `compare`, `subproject` and the options; through the accessors in #666: `item_ids_with` reads the drawn lists from the graphics passed in, `item_ids_mut` renumbers). Engine: `engine/object` (object counts; the lists of `page_objects!`, given as a read and a write path, the drawn ones `graphics().shapes()` and `graphics_mut().shapes_mut()`). `Page::is_empty` through the accessors |
+| `openecraft-core` | 0 | Moved to the accessors in #666, 49 uses: `graphics()` for reading, `graphics_mut()` for edits and fresh IDs, `with_graphics` for the whole-project readers `revision::compare`, `compare::used_ids` and `verify::ids`. Left for later: drawing (`render`, `spatial`) reads through `graphics()` until the canvas takes `graphics_ready()` (PR 8), and `ref_drawing::all` (references to the drawings of every page) through `graphics()` (the last part of PR 7 left it there: it returns references into the pages). Drawing and export: `render` (the `Draw` of a page: canvas, SVG, PDF, print, page pictures), `spatial` (the R-tree of hit tests and snaps), `dxf` (a reference drawing exported). Editing: `grips`, `ref_drawing`, `arrange` (IDs of the items). Comparison: `revision::compare` (`document` and the reference drawings named, the lists compared item by item; read by `revision::pending`, a query of the analysis), `compare` (project comparison, fresh IDs from `options::item_ids`). IDs: `verify` (the repair renumbers duplicate IDs), `subproject` (inserted pages renumbered) and `compare` (a page taken from another project), all three through `options::item_ids_mut`, which walks the lists of `item_ids` with `graphics_mut()`. Test helper: `store/conformance`. Never keeps loaded: `storage::graphics` (`file_of` and `same_drawing`, the save of the split files: graphics on disk of the folder saved keep their file, others are read for the call through `try_with_graphics`, PR 9); `combined` (a merge) through the accessors |
+| `openecraft-model` | 5 | Accessors: `model/page_graphics` (5, the accessors themselves). Moved in the last part of PR 7 (31 uses): editing: `graphics` (layers of drawn objects: find, rename, count) through `graphics()` / `graphics_mut()`, `options` (`put` and `take_list!` of parked content, `take_list!` given the list itself) through `graphics_mut()`. IDs: `options::item_ids` (read by `verify`, `compare`, `subproject` and the options; through the accessors in #666; `item_ids_mut` renumbers). Engine: `engine/object` (object counts; the lists of `page_objects!`, given as a read and a write path, the drawn ones `graphics().shapes()` and `graphics_mut().shapes_mut()`). `Page::is_empty` through the accessors |
 | `openecraft-design` | 0 | Editing: `ops` (find, move, rotate, delete, copy to the clipboard, paste, insert a document), moved to `graphics()` / `graphics_mut()` (21 uses); a move, turn, delete or copy takes the drawn fields only when the selection holds a drawn item (`selects_drawn`) |
 | `openecraft-canvas` | 0 | Drawing and editing: `editor` (hit tests, paste placement, draw tools, images under the cursor), moved (14 uses): the hit test of a frame (`hit`: hover, cursor, status line, simulation hover), the key of the spatial index, image textures, the status line (dimension text) and the hover frame (`ready_bounds`: `ops::item_bounds` while the drawn fields are loaded; while not, no frame for shapes, dimensions and images and the other items framed without them) through `graphics_ready()`; the hit test of a user action (`hit_for_action`: click, right click, drag start, simulation click) through `graphics()`; the draw tools through `graphics_mut()`; paste placement (`paste_at`: `holds_copy`) through `graphics()`, one user action, only when the clip holds drawn items; `show_item`, `select_items`, select all and the window selection through `ops::item_bounds` / `all_ids`, which read them through `graphics()` since #730 (one user action each); `ready_bounds` keeps its own list of the kinds not drawn by their own data until `item_bounds` takes the drawn fields as a parameter |
 | `openecraft` (editor) | 0 | Editing: `app/pages_ui` (save the document of a page, moved to `graphics()` in the last part of PR 7; inserting the document moved to `openecraft-panes` `app/pages_ui`). `app/drawing_ui` (property panels of a shape, dimension, image) moved to `graphics_ready()`: the item is found in loaded fields only and edited as a copy, opened as an operation (`open_object`) only when it changed; `app/windows` (the document shown in the page properties) moved to `graphics_ready()` (4 uses) |
@@ -893,8 +897,13 @@ ID of an item counts as a reference, followed from item to item; an item mention
 whose use the project records (`JUDGED`); items used by hand (`BY_HAND`: page templates, 3D macros, scripts, report and
 view definitions, report forms, import schemes, export profiles) and those in place of a built-in one stay and are named.
 What a revision shows stays and is listed, and the items of the other standards are not touched. Not built yet: the
-filter by structure and the planning data of compress, synchronising (3.4), collecting referenced files (#1777), the
+filter by structure and the planning data of compress, synchronising (3.4), the
 journal fold and the history entry (3.26); the editor's window offers all four.
+Collected files (#1799): a plain file put into `documents/` would be in no archive or copy, and a save may remove it. So
+the project holds them, `Project::collected_files` (`openecraft_core::collected_files`), written to `documents/` by
+their hash like every embedded document, and a link names one: `document:<name>`, read through that list, also where
+there is no folder. The tool `collect_referenced_files` reads the disk, the command `embed_referenced_files` changes the
+project. The editor does not offer it yet.
 
 ## Backups and integrity
 
@@ -1457,12 +1466,31 @@ it runs at once on the calling thread; the command line and the servers do not u
   saves again on its own thread as before, which takes such files in or tells the error. With an edit in progress that
   waits for its end (`Session::save_unmade`), still shown as "Saving…". A Save that meets such files with an edit still
   open (`Session::fold_now`) ends the edit first: they are only read in with nothing open.
+- **Save as a project folder** (`Session::save_as_beside`, `session/saving_as.rs`) is a job in the same place, so no fold is
+  written while it runs. What the folder of before lacks is folded into it first, and files that fold kept because another
+  program changed them are read in (`Session::settle_foreign`); if they cannot be read, the Save as fails and says why.
+  The job then writes the project as it is into the new folder, under the new project ID, through a file system of its own
+  (`NewFolder`): it changes nothing the job did not make, and keeps the manifest under another name (`.saving`), so that
+  no program can open the folder yet. After an error the files the job wrote go, if they still have its content, and the
+  folders it made, if they are empty; a crash leaves them, without a project, and the next Save as to the folder says so. The session stays in the folder of before
+  until the job is over: the edits made meanwhile have lines in its journal. A second job gives the manifest its name
+  (`NewFolder::finish_within`): it tries for a minute while a sync client or a virus scanner holds the file or the share
+  does not answer, then it tells the error, and a job nobody waits for removes the files (until the share is out of reach). Meanwhile the folder of before is written as ever; what needs its files waits half a
+  second, once, and leaves the Save as alone (`Session::finish_fold`). What leaves the project waits five seconds for the name (`Session::finish_save_as`), but without a limit for
+  the job that writes the files, as for every fold: a large copy, or a share that stops to answer meanwhile, holds the window that long:
+  the window stays open while the copy is not there or its error was not seen. Then the session moves
+  (`Session::move_to`): file name, project ID, client number, journal, host and drawings are those of the
+  new folder, whose journal gets the lines of these edits too (or the program that hosts the folder on a share, if this
+  one could not at once), and a fold beside the window writes them into its files. They stay in the folder of before as well: its next open replays
+  them. The project does not move while an edit is open, requests of other programs are answered or git changes the
+  folder of before. A failure is told and changes nothing. No other window opens the new folder meanwhile
+  (`Session::saving_to`), and Save waits for the move. A project without a folder gets its first one the same way.
 - **The state of the app** (eframe, every 30 seconds) waits for no fold where the journal has every change the files lack
   (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes,
   so that the next start reads the folder and replays the journal. Changes without a line (a restored project, a line the
   journal refused), folds that fail or wait for the user's answer about the file format, and a session without a runner
   are folded first, as before.
-- **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, Save as, the
+- **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, the start of a Save as, the
   switch to a branch, an archive, a copy, a new project ID, the project database, a project read to compare or insert,
   the library sync, the assistant's reads of the folder, a fold another program asks for
   and the merge with files another program changed. The watch of the library files looks again once the fold is over.
@@ -1474,11 +1502,13 @@ it runs at once on the calling thread; the command line and the servers do not u
 
 What still runs on the window's thread:
 
-- the copy of the project at the start of a fold (numbers below). It stays for now: the pages are a plain `Vec<Page>` that
-  code all over the workspace reads and writes, so sharing them between copies is a refactoring of its own, and one shared
-  copy of the committed project would only move the copy to the next edit;
-- Save as, and a Save the job cannot do: with an edit still open (a value being typed, a drag), while the session
-  follows a host as its guest, and after a job that failed or found files another program changed;
+- the copy of the project at the start of a fold, a Save or a Save as. Its pages are shared with the project since the
+  numbers below were taken, so it copies what is beside the pages (the devices and the libraries);
+- a Save the job cannot do: with an edit still open (a value being typed, a drag), while the session follows a host as
+  its guest, and after a job that failed or found files another program changed;
+- a Save as the job does not do: as a single file or a split project, over a project that is there already (its files are
+  compared and may need an answer), of a branch, as a guest, with an edit open, and while the files of the folder of
+  before wait for a merge or for another program's changes;
 - the copy of the project the autosave takes when the state of the app is stored;
 - the operations file of a branch, written whole after every step on the branch;
 - the flush of the journal for every transaction while other programs follow this window as its guests, who are told of
@@ -1516,8 +1546,13 @@ open does not compute them again:
 - **Findings of the built-in checks** (`Check::stored`), before the settings of the checks apply, by the whole project
   with its drawings and revisions. Checks follow nets, parts and texts across pages, so no part of the project is
   known to be all a check read; any change runs the checks again. Stored are the list of `openecraft_analysis::checks`,
-  the panel layout check and the lighting checks. The checks of the simulation are not (they read the models plugins
-  register), and that of an external plugin never is: its code may read anything.
+  the panel layout check and the lighting checks. Those of the simulation read the device models too, which plugins may
+  add: their findings are stored while all models are those of the build, and neither taken nor kept while a plugin
+  gives one (`Check::stored_while`). Those of an external plugin never are: its code may read anything.
+- A cache of more than 256 MB is neither read nor written (`results::LIMIT`): the file may come with the folder, and its
+  hash can only be checked once it is in memory.
+- Two programs with the folder open write one file per user; the last write stays. Each takes from it only what is
+  named by its own project, so it can miss results but never show those of the other.
 - The session takes results when it opens a project (`openecraft_session`, module `results`). They become results of
   the query databases as if they had been computed, so an edit afterwards recomputes what it would have.
 - The session writes results after the open, and after edits when the project is closed or another replaces it
@@ -1527,11 +1562,31 @@ open does not compute them again:
   the checks again. A session keeps nothing more until its next open once the settings, the system dictionary or the
   language changed, or another program changed a drawing: its queries may hold findings from before.
 
-Measured with the generated 2,000-page project (release build, a shared machine), from the project read to its
-analysis and findings: 84 s without the results, 4.8 s with them, and 87 s with one page changed, whose scan is then the
-only one made but every check runs. The cache file has 9 MB. Most of the checks is the readability check; the page
-scans are 0.6 to 0.8 s of the analysis, hashing the project takes 0.1 to 0.2 s. Building the page index takes 0.15 s, about what hashing the pages costs, so it is not stored. Not stored
-yet: the connections, the wiring and the 3D routing.
+What a reopen costs, measured with the two generated 2,000-page projects (release build, a busy shared machine, so
+rough). `scale` repeats the demo project, so that a potential runs over every page; `bench` has 25,000 devices:
+
+| From the project read to its analysis and findings | `scale` | `bench` |
+| --- | --- | --- |
+| Without results | 37 s | 10 s |
+| Unchanged | 2.1 s | 4.1 s |
+| One symbol on one page moved by another program: its page is scanned, every check runs | 36 s | 8.6 s |
+
+The checks one after the other on one thread take 49 s in `scale` (77 s before the change of 2026-12-26) and 14 s in `bench`
+(50 s). They were slow because the readability check numbered every potential, and searched the functions of every
+coil, again for each page; both are read once now (63 s to 34 s and 34 s to 2.2 s). The cable sizing check of `bench` worked out
+the cross-section of a net again for each device protecting it (7.5 s to 4 s). What is left of it in `scale` are the
+cross references: with every other point of the same name shown, each interruption point names 2,000 others or more. The
+cache file has 9 to 10 MB.
+
+Not stored, with the reason:
+
+- **Findings after a change.** A name for the findings of a page needs all the drawing of a page reads, and it may read
+  any part of the project. A name for the findings of a check by the areas it declares would need a stable hash of
+  each area and spare little: the checks that do not read the pages take 1 to 2 s of the times above.
+- **The connections, the wiring and the 3D routing** (0.3 s, 0.1 s and 0.1 s in `scale`): they are built again. They matter
+  for a project of many enclosures, and the routing depends on the project without its pages, the language, the
+  connections to lay and the wiring, which its name would have to hold.
+- **The page index**: building it takes 0.15 s, about what hashing the pages costs.
 
 ### The open cache (plan 3.27 PR 2 to 4)
 

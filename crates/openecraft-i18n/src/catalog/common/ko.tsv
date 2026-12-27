@@ -118,6 +118,7 @@ Conductor	도체
 Conductor material	도체 재질
 Configurator	컨피규레이터
 Connect	연결
+Connected devices	연결된 장치
 Connected to	연결 대상
 Connecting…	연결 중…
 Connection class	연결 클래스
@@ -184,6 +185,7 @@ Device description	장치 설명
 Device tag	장치 태그
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	가대의 접지 도체가 연결되는 장치 (접지 또는 등전위 본딩 부스바); 비어 있음: 없음
 Device {}	장치 {}
+Device {} already exists	장치 {}이(가) 이미 있습니다
 Devices	장치
 Diameter (mm)	직경(mm)
 Dimensions	치수
@@ -358,7 +360,7 @@ Legal and privacy	법적 고지 및 개인정보 보호
 Legal notice	법적 고지
 Legal notice of the operator, disclaimer and privacy notice	운영자의 법적 고지, 면책 조항 및 개인정보 처리방침
 Length	길이
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	배선 덕트 사이의 전선과 호스에 적용되는 길이(mm, 0: 그린 대로)
+Length counted for what runs along it, in mm (0: as drawn)	이 경로를 지나는 모든 것에 적용되는 길이(mm, 0: 그린 대로)
 Letter-code class	문자 코드 클래스
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A부터 Z까지의 문자, 추가로 허용되는 코드는 | 뒤에(QA|FC). 비우면: 기호의 문자
 Level	레벨
@@ -441,6 +443,7 @@ Name of the copy	사본 이름
 Name of the plot, e.g. the cadastral parcel	부지 이름 (예: 지번)
 Name of the point, e.g. a survey point	점 이름 (예: 측량점)
 Name of the template	템플릿 이름
+Name of the title block	표제란 이름
 Net	네트
 Never	안 함
 New group	새 그룹
@@ -636,6 +639,7 @@ Power (kW)	전력(kW)
 Power loss	전력 손실
 Power supply unit	전원 장치
 Pre-planning	사전 계획
+Preferred: the routing takes a longer way along it	우선: 더 길어지더라도 이 경로를 따라 배선함
 Press	프레스
 Previous page	이전 페이지
 Price	가격
@@ -756,6 +760,7 @@ Saved catalog {}	카탈로그 {}을(를) 저장했습니다
 Saved user {}	사용자 {}을(를) 저장했습니다
 Saved {}	{} 저장됨
 Scale	배율
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	도면의 축척: 표제란이 20배 크기로 그려진 1:20 도면은 20(기본값: 1)
 Scenarios	시나리오
 Schematic	회로도
 Screw	나사
@@ -788,6 +793,7 @@ Sign in with Cloudflare Access in the web browser…	웹 브라우저에서 Clou
 Sign out	로그아웃
 Sign the report	보고서 서명
 Signal lamp	표시등
+Signal range	신호 범위
 Signal type	신호 유형
 Signature	서명
 Signed	서명됨
@@ -877,6 +883,7 @@ The plugin Sheets is switched off	플러그인 시트가 꺼져 있습니다
 The plugin of the lighting calculation is switched off	조명 계산 플러그인이 꺼져 있습니다
 The project changed: the simulation starts at rest again	프로젝트가 변경되었습니다: 시뮬레이션이 초기 상태에서 다시 시작됩니다
 The project has no circuits fed from the mains	프로젝트에 전원에서 공급되는 회로가 없습니다
+The project has no collected file {}	프로젝트에 수집된 파일 {}이(가) 없습니다
 The project name is empty	프로젝트 이름이 비어 있습니다
 The reference drawing {} has no linked file	참조 도면 {}에 연결된 파일이 없습니다
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	부지의 기준점에 위도와 경도가 없어 태양의 위치를 정할 수 없습니다
@@ -924,6 +931,7 @@ Unknown macro	알 수 없는 매크로
 Unknown macro box	알 수 없는 매크로 박스
 Unknown name {} in the formula	수식에 알 수 없는 이름 {}이(가) 있습니다
 Unknown node: {}	알 수 없는 노드: {}
+Unknown object class: {}	알 수 없는 개체 클래스: {}
 Unknown option {}	알 수 없는 옵션 {}
 Unknown parameter: {}	알 수 없는 매개 변수: {}
 Unknown part: {}	알 수 없는 부품: {}
