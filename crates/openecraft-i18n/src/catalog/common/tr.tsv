@@ -430,6 +430,7 @@ Metal carriers meeting at a node are connected	Bir düğümde birleşen metal ta
 Metre	Metre
 Millimetre	Milimetre
 Minimum digits of the counter (leading zeros)	Sayacın en az basamak sayısı (baştaki sıfırlar)
+Mirrored	Yansıtılmış
 Missing parameter: {}	Eksik parametre: {}
 Missing value for --{}	--{} için değer eksik
 Model import failed: {}	Model içe aktarma başarısız oldu: {}

@@ -14,7 +14,7 @@ use openecraft_core::properties::{self, ObjectClass};
 use openecraft_core::render::{self, Draw, Ink, VAnchor};
 use openecraft_core::symbols::{self, Anchor, BlockAlign, BlockRow, FieldKind, Func, PictureSource, PlcPoint, Prim, PropertyBlock};
 use openecraft_core::symbol_inputs::Definition;
-use openecraft_core::symlib::{self, Hit, SymbolLibrary, UserPin, UserSymbol, DRAW_SNAP};
+use openecraft_core::symlib::{self, variants, Hit, SymbolLibrary, UserPin, UserSymbol, DRAW_SNAP};
 use crate::handles::{Handle, Handles, Turn};
 use crate::io::{FileSet, Purpose};
 use crate::session::Session;
@@ -589,6 +589,10 @@ pub enum Step {
     Add { command: &'static str, symbol: Box<UserSymbol> },
     /// Changes the inputs of the symbol and the conditions of its elements, for all its placements.
     Inputs { key: String, change: Definition },
+    /// Makes a drawn variant of the symbol from its variant `from`, mirrored and turned by `rot` quarter turns.
+    MakeVariant { key: String, from: Option<String>, rot: u8, mirror: bool },
+    /// Removes a drawn variant of the symbol.
+    RemoveVariant { key: String, letter: String },
     /// Copies the built-in symbol `key` into the project, named `name`, and draws every placement of it with the copy,
     /// so that a change of the copy shows on all of them (`edit_builtin_symbol`, `ops::copy_symbol_for_all`).
     /// Placements on the pages `held` (ids: locked by other users of a shared project) are left as they are, as those
@@ -656,6 +660,8 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
             Ok(())
         })?,
         Step::Inputs { key, change } => super::edit_copy(session, "define_symbol_inputs", |prj| openecraft_core::symbol_inputs::define_symbol_inputs(prj, &key, &change))?,
+        Step::MakeVariant { key, from, rot, mirror } => super::edit_copy(session, "make_symbol_variant", |prj| openecraft_core::symbol_inputs::make_symbol_variant(prj, &key, None, from.as_deref(), rot, mirror).map(|_| ()))?,
+        Step::RemoveVariant { key, letter } => super::edit_copy(session, "remove_symbol_variant", |prj| openecraft_core::symbol_inputs::remove_symbol_variant(prj, &key, &letter))?,
         Step::EditBuiltin { key, name, held } => super::edit_copy(session, "edit_builtin_symbol", |prj| {
             let done = openecraft_core::ops::copy_symbol_for_all(prj, &key, &name, &held)?;
             told = left_message(&done);
@@ -756,6 +762,10 @@ pub enum Action {
     EditFormat(String),
     /// Change the inputs of the selected symbol or the conditions of its elements.
     Inputs(Definition),
+    /// Make a variant of the selected symbol from the one shown, mirrored and turned by quarter turns.
+    MakeVariant(u8, bool),
+    /// Delete the variant of the selected symbol.
+    RemoveVariant(String),
 }
 
 /// Whether another symbol of the library of `u` has the name `name` (its key tells them apart, the lists show the
@@ -902,13 +912,47 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
     ui.weak(tr_fmt!("Key: {}", u.key));
 }
 
+/// The drawn variants of the symbol: the one the canvas shows, a new one from it and its removal.
+pub fn variant_properties(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &UserSymbol) -> Option<Action> {
+    let mut action = None;
+    let shown = variants::letter_of(u, &se.preview).map(str::to_string);
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tr("Variants")).on_hover_text(tr("Up to eight drawings of the symbol with the same connection points; a key changes them while the symbol is placed. New graphics belong to the variant shown"));
+        for letter in variants::letters(u) {
+            if ui.selectable_label(shown.as_ref() == Some(letter), letter).clicked() {
+                se.preview.insert(variants::INPUT.into(), letter.clone());
+            }
+        }
+        if variants::letters(u).len() < variants::LETTERS.len() {
+            ui.menu_button(tr("New variant"), |ui| {
+                for (title, rot, mirror) in NEW_VARIANT {
+                    if ui.button(tr(title)).clicked() {
+                        action = Some(Action::MakeVariant(rot, mirror));
+                        ui.close();
+                    }
+                }
+            });
+        }
+        if let Some(letter) = shown.filter(|l| variants::default_letter(u) != Some(l.as_str())) {
+            if icons::button(ui, Icon::Delete, &tr_fmt!("Delete variant {}", letter)).clicked() {
+                action = Some(Action::RemoveVariant(letter));
+            }
+        }
+    });
+    action
+}
+
+/// How a new variant is made from the one shown: title, quarter turns, mirrored.
+const NEW_VARIANT: [(&str, u8, bool); 5] =
+    [(tr_const!("As drawn"), 0, false), (tr_const!("Turned by 90°"), 1, false), (tr_const!("Turned by 180°"), 2, false), (tr_const!("Turned by 270°"), 3, false), (tr_const!("Mirrored"), 0, true)];
+
 /// The inputs of the symbol and the values the canvas shows it with.
 pub fn input_properties(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &UserSymbol) -> Option<Action> {
     let change = super::symbol_inputs_ui::inputs_list(ui, u);
-    if !u.inputs.is_empty() {
+    if u.inputs.len() > usize::from(!variants::letters(u).is_empty()) {
         ui.label(tr("Preview")).on_hover_text(tr("The canvas shows the symbol with these values; what is not there is faint and can still be selected"));
         egui::Grid::new("symbol_inputs_preview").num_columns(2).show(ui, |ui| {
-            for input in &u.inputs {
+            for input in u.inputs.iter().filter(|i| i.name != variants::INPUT || variants::letters(u).is_empty()) {
                 ui.label(&input.name);
                 let id = egui::Id::unique(("symbol_preview", &u.key, &input.name));
                 match super::symbol_inputs_ui::value_field(ui, id, input, se.preview.get(&input.name).map(String::as_str)) {
@@ -2040,6 +2084,9 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                     ui_kit::identity_header(ui, Icon::Symbol, &u.name, &tr_fmt!("Placed {}× in the project", usage), None, |_| ());
                     ui.weak(tr("Click an element in the drawing to edit it."));
                     ui_kit::card(ui, |ui| symbol_properties(ui, prj, u));
+                    if let Some(a) = ui_kit::card(ui, |ui| variant_properties(ui, se, u)) {
+                        action = Some(a);
+                    }
                     if let Some(a) = ui_kit::card(ui, |ui| input_properties(ui, se, u)) {
                         action = Some(a);
                     }
@@ -2211,7 +2258,12 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                 });
             }
         });
-        if let (Some(si), Some(edited)) = (selected, edited) {
+        if let (Some(si), Some(mut edited)) = (selected, edited) {
+            // What was just drawn belongs to the variant the canvas shows.
+            let had = &prj.symbols[si];
+            if let Some(letter) = variants::letter_of(had, &se.preview).filter(|_| edited.prims.len() > had.prims.len() || edited.pins.len() > had.pins.len()) {
+                variants::bind_new(&mut edited, had.prims.len(), had.pins.len(), letter);
+            }
             if !same_symbol(&edited, &prj.symbols[si]) {
                 written = Some((si, edited));
             }
@@ -2256,6 +2308,12 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
         Some(Action::FromImage) => out.open = Some(Purpose::SymbolImage),
         Some(Action::EditFormat(key)) => out.format = Some(key),
         Some(Action::Inputs(change)) => step = se.sel.clone().map(|key| Step::Inputs { key, change }),
+        Some(Action::MakeVariant(rot, mirror)) => {
+            let u = se.sel.as_ref().and_then(|key| session.prj.symbols.iter().find(|u| u.key == *key));
+            let from = u.and_then(|u| variants::letter_of(u, &se.preview)).map(str::to_string);
+            step = se.sel.clone().map(|key| Step::MakeVariant { key, from, rot, mirror });
+        }
+        Some(Action::RemoveVariant(letter)) => step = se.sel.clone().map(|key| Step::RemoveVariant { key, letter }),
         None => {}
     }
     if let Some(step) = step {
@@ -2278,8 +2336,20 @@ fn symbol_export_ask(prj: &Project, se: &mut SymbolEditor, choice: &mut DrawingE
 /// the message to show, or why it was refused.
 pub fn symbol_step(session: &mut Session, se: &mut SymbolEditor, step: Step) -> Option<Result<String, String>> {
     let removing = matches!(step, Step::Remove { .. });
+    let variant = match &step {
+        Step::MakeVariant { key, .. } | Step::RemoveVariant { key, .. } => Some(key.clone()),
+        _ => None,
+    };
+    let letters = |session: &Session| variant.as_ref().and_then(|key| session.prj.symbols.iter().find(|u| u.key == *key)).map(|u| variants::letters(u).to_vec()).unwrap_or_default();
+    let had = letters(session);
     match run_step(session, step) {
         Ok((shown, told)) => {
+            // The canvas shows the variant just made, the default one after a removal.
+            if variant.is_some() {
+                se.preview.remove(variants::INPUT);
+                let made = letters(session).into_iter().rfind(|l| !had.contains(l) && (!had.is_empty() || l != variants::LETTERS[0]));
+                se.preview.extend(made.map(|l| (variants::INPUT.to_string(), l)));
+            }
             match shown {
                 Some(key) => se.show_symbol(Some(key)),
                 None if removing => se.show_symbol(None),

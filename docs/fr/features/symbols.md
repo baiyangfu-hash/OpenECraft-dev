@@ -77,6 +77,13 @@ nomme le fil. Le symbole d'installation *Prise, 1 à 4 postes* dessine ainsi de 
 prises, avec et sans USB et IP44. Le contrôle *Entrées des symboles* liste les entrées sans
 valeur.
 
+Un symbole du projet peut avoir jusqu'à huit **variantes** dessinées, de A à H, avec les mêmes points
+de connexion. Dans l'éditeur de symboles, *Nouvelle variante* copie celle affichée telle quelle,
+tournée ou en miroir ; elle se modifie ensuite seule, et les nouveaux graphismes appartiennent à la
+variante affichée. Pendant le placement, la touche Tab (modifiable dans *Raccourcis clavier…*) parcourt les
+variantes, et la variante d'un symbole placé est un champ de ses propriétés : repère, désignations et
+fils restent. Commandes : `make_symbol_variant` et `remove_symbol_variant`.
+
 La liste des normes du projet décide de la façon dont les symboles livrés sont dessinés
 (commande `set_standards`, aussi pour les seuls symboles avec `--kind symbol`) : avec `ch`
 en tête, chaque borne est dessinée carrée ; avec `nfpa`, les bobines, contacts,

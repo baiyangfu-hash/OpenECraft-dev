@@ -376,6 +376,9 @@ impl PropertiesState<'_> {
                 ui.add_space(6.0);
             }
             ui.weak(self.editor.hint());
+            if let Some(variant) = self.editor.variant_hint(&self.session.prj) {
+                ui.label(variant);
+            }
             return;
         }
         if sel.len() > 1 {

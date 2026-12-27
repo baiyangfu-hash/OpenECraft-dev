@@ -75,6 +75,13 @@ de conexión con un hilo se rechaza y nombra el hilo. El símbolo de instalació
 corriente, de 1 a 4 tomas* dibuja así de una a cuatro tomas, con y sin USB e IP44. La
 comprobación *Entradas de símbolos* enumera las entradas sin valor.
 
+Un símbolo del proyecto puede tener hasta ocho **variantes** dibujadas, de la A a la H, con los mismos
+puntos de conexión. En el editor de símbolos, *Nueva variante* copia la mostrada tal como está, girada
+o reflejada; después se modifica por separado, y los gráficos nuevos pertenecen a la variante mostrada.
+Al colocar un símbolo, la tecla Tab (se cambia en *Atajos de teclado…*) recorre sus variantes, y la variante
+de un símbolo colocado es un campo de sus propiedades: identificador, designaciones e hilos se
+conservan. Comandos: `make_symbol_variant` y `remove_symbol_variant`.
+
 La lista de normas del proyecto decide cómo se dibujan los símbolos que se entregan
 (comando `set_standards`, también solo para los símbolos con `--kind symbol`): con `ch`
 delante, cada borne se dibuja cuadrado; con `nfpa`, las bobinas, contactos, pulsadores,

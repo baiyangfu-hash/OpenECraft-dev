@@ -1321,7 +1321,7 @@ fn a_placed_connection_symbol_keeps_its_routing_when_the_next_one_changes() {
     assert!(out.open_properties, "the properties with the next symbol are shown again");
     let first = prj.pages[0].junctions.last().cloned().unwrap();
     assert!(ed.selection.is_empty(), "the placed symbol is not selected while the tool stays");
-    ed.next_routing();
+    ed.next_routing(&prj);
     ed.symbol_proto.turn();
     click(&mut ed, &mut prj, pos2(700.0, 400.0));
     let page = &prj.pages[0];
@@ -1330,7 +1330,7 @@ fn a_placed_connection_symbol_keeps_its_routing_when_the_next_one_changes() {
     assert_ne!(page.junctions[1].links(), first.links(), "the second one has the new arms");
     // The next routing only changes the tool's symbol.
     let before = ed.symbol_proto.clone();
-    ed.next_routing();
+    ed.next_routing(&prj);
     assert_ne!(ed.symbol_proto.links(), before.links());
     assert_eq!(prj.pages[0].junctions[0], first);
 }
@@ -4527,4 +4527,32 @@ fn spikes_on_an_outline_do_not_fill_its_notch() {
         ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)).abs() / 2.0
     }).sum();
     assert!((filled - 4344.0).abs() < 1.0, "{filled}");
+}
+
+#[test]
+fn the_key_of_the_next_routing_places_the_next_variant_of_a_symbol() {
+    let mut prj = Project::new_default();
+    let line = openecraft_core::symbols::Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false, color: None, width: 0.0 };
+    let pin = |y: f32| openecraft_core::symlib::UserPin { pos: p(0.0, y), label: y.to_string(), ..Default::default() };
+    prj.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:lamp".into(), name: "Lamp".into(), prims: vec![line], pins: vec![pin(-8.0), pin(8.0)], ..Default::default() });
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    let lamp = prj.symbol("user:lamp").unwrap().key;
+    ed.set_tool(Tool::Place(lamp));
+    assert!(!ed.has_next_routing(&prj) && ed.variant_hint(&prj).is_none());
+    openecraft_core::symbol_inputs::make_symbol_variant(&mut prj, "user:lamp", None, None, 1, false).unwrap();
+    ed.place_mirror = true;
+    assert!(ed.variant_hint(&prj).unwrap().contains("A B"));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(pos2(500.0, 400.0))]);
+    ed.next_routing(&prj);
+    assert_eq!(ed.tool, Tool::Place("user:lamp?variant=B"));
+    assert!(ed.place_mirror, "the turn of the placement stays");
+    frame(&mut ed, &ctx, &mut prj, 0, vec![button(pos2(500.0, 400.0), true)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![button(pos2(500.0, 400.0), false)]);
+    assert_eq!(prj.pages[0].symbols.last().unwrap().sym, "user:lamp?variant=B");
+    ed.next_routing(&prj);
+    assert_eq!(ed.tool, Tool::Place("user:lamp"), "the first one follows the last");
+    ed.set_tool(Tool::Place("coil"));
+    ed.next_routing(&prj);
+    assert_eq!(ed.tool, Tool::Place("coil"));
 }

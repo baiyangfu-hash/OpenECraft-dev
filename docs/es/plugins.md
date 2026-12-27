@@ -808,6 +808,10 @@ valores de un símbolo colocado, `define_symbol_inputs` (`symbol`, `inputs`, `pi
 entradas y condiciones de un símbolo de usuario; ambos rechazan quitar un punto de conexión que tiene un
 hilo. La comprobación `symbol_inputs` notifica valores ausentes o erróneos y condiciones que no
 funcionan.
+Las variantes dibujadas son la entrada de texto `variant` con las letras `A` a `H`; sus elementos
+tienen la condición `variant = "B"`. `make_symbol_variant` (`symbol`, `variant`, `from`, `rotation`,
+`mirror`) copia una, `remove_symbol_variant` (`symbol`, `variant`) elimina una;
+`user:lamp?variant=B` la coloca.
 La propiedad de página `page.explicit_wire_junctions` hace que los cruces de un extremo con
 el interior de un hilo no conduzcan salvo que un nodo de conexión los una, y los puertos de
 dispositivo conectan solo con extremos de hilo dibujados. Las fijaciones internas de

@@ -71,6 +71,13 @@ entfernen würde, wird abgelehnt und nennt die Leitung. Das Installationssymbol 
 bis 4-fach* zeichnet so einfach bis vierfach mit und ohne USB und IP44. Die Prüfung *Eingaben
 von Symbolen* listet Eingaben ohne Wert.
 
+Ein Symbol des Projekts kann bis zu acht gezeichnete **Varianten** haben, A bis H, mit denselben
+Anschlusspunkten. Im Symboleditor kopiert *Neue Variante* die angezeigte wie gezeichnet, gedreht oder
+gespiegelt; danach wird sie für sich geändert, und neue Grafik gehört zur angezeigten Variante. Beim
+Platzieren läuft die Tabulatortaste (änderbar unter *Tastenkürzel…*) durch die Varianten, und die Variante
+eines platzierten Symbols ist ein Feld seiner Eigenschaften: Kennzeichen, Bezeichnungen und Leitungen
+bleiben. Befehle: `make_symbol_variant` und `remove_symbol_variant`.
+
 Die Liste der Normen des Projekts entscheidet, wie die mitgelieferten Symbole gezeichnet
 werden (Befehl `set_standards`, mit `--kind symbol` auch nur für Symbole): mit `ch` vorn
 wird jede Klemme quadratisch gezeichnet, mit `nfpa` erhalten Spulen, Kontakte, Taster,
