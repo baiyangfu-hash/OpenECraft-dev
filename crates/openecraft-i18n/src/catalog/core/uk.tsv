@@ -124,6 +124,7 @@ Ammeter, reactive current	Амперметр, реактивний струм
 Ampere	Ампер
 Ampere-hour meter	Лічильник ампер-годин
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID клієнта {}, у якого немає файлу {} (кількість ID цього клієнта у файлах: {})
+An accessory list needs a name	Списку приладдя потрібна назва
 An address expected instead of {}	Замість {} очікується адреса
 An enclosure or panel item shows a tag other than the name of its device	Корпус або елемент компонування показує позначення, відмінне від імені свого пристрою
 An escape route has at least two points	Евакуаційний шлях має щонайменше дві точки
@@ -226,7 +227,6 @@ Buried	У землі
 Bus address	Адреса на шині
 Bus connection to {}: the station does not exist	Шинне з’єднання з {}: станція не існує
 Bus connection {} - {}: cable {} does not exist	Шинне з’єднання {} - {}: кабель {} не існує
-Bus coupler	Шинний з’єднувач
 Busbar machine	Верстат для обробки шин
 Busbar ratings	Номінальні параметри збірних шин
 Busbar system	Система збірних шин
@@ -239,7 +239,6 @@ By device tag	За позначенням пристрою
 By position (top left first)	За положенням (спочатку зліва вгорі)
 By wire number	За номером проводу
 CH (Switzerland)	CH (Швейцарія)
-CPU	CPU
 Cable bridge	Кабельна естакада
 Cable connection diagram	Схема підключення кабелів
 Cable definition on page {} refers to the unknown cable {}	Визначення кабелю на сторінці {} посилається на невідомий кабель {}
@@ -1703,7 +1702,6 @@ Power module	Модуль живлення
 Power per area (W/m²)	Потужність на площу (W/m²)
 Power supplies, transformers	Блоки живлення, трансформатори
 Power supplies, transformers and batteries	Блоки живлення, трансформатори та батареї
-Power supply	Живлення
 Power supply AC/DC	Блок живлення AC/DC
 Power supply and transformers	Електроживлення і трансформатори
 Power supply load budget	Баланс навантаження блоків живлення
@@ -2274,6 +2272,7 @@ The PLC has no input or output {}	ПЛК не має входу або вихо�
 The SolidCraft design has no bodies	У проєкті SolidCraft немає тіл
 The SolidCraft design is damaged	Проєкт SolidCraft пошкоджено
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Проєкт SolidCraft збережено без моделі: збережіть його в SolidCraft з кешем моделі
+The accessory list {} is empty	Список приладдя {} порожній
 The answer is OK, Not OK or Not applicable, not {}	Відповідь: OK, Не OK або Не застосовується, а не {}
 The archive contains no project	Архів не містить проєкту
 The archive has no manifest	Архів не має маніфесту
@@ -2812,6 +2811,7 @@ yellow	жовтий
 {} (rear)	{} (ззаду)
 {} (routed)	{} (прокладено)
 {} (set on another wire of this connection)	{} (задано на іншому проводі цього з’єднання)
+{} (the files as they were: {})	{} (файли в попередньому вигляді: {})
 {} (unused)	{} (не використовується)
 {} ({}) is not connected to the equipotential bonding	{} ({}) не підключено до системи вирівнювання потенціалів
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} і {} — клемники, роз'єми або карти ПЛК, їх не можна об'єднати

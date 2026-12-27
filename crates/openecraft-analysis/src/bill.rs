@@ -160,7 +160,7 @@ pub fn without_device(prj: &Project, of: &[Group]) -> Vec<Line> {
     let mut out: Vec<Line> = prj
         .parts
         .iter()
-        .filter(|p| !used.contains(p.number.as_str()))
+        .filter(|p| !p.is_accessory_list() && !used.contains(p.number.as_str()))
         .map(|p| {
             let mut line = Line { part: p.number.clone(), known: true, ..Default::default() };
             line.describe(&find_part(prj, None, &p.number).unwrap_or(std::borrow::Cow::Borrowed(p)));

@@ -124,6 +124,7 @@ Ammeter, reactive current	Amperímetro, corrente reativa
 Ampere	Ampère
 Ampere-hour meter	Medidor de ampère-hora
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Um ID do cliente {}, que não tem o arquivo {} ({} IDs deste cliente nos arquivos)
+An accessory list needs a name	Uma lista de acessórios precisa de um nome
 An address expected instead of {}	Um endereço é esperado em vez de {}
 An enclosure or panel item shows a tag other than the name of its device	Um gabinete ou item do painel mostra um identificador diferente do nome do seu dispositivo
 An escape route has at least two points	Uma rota de fuga tem pelo menos dois pontos
@@ -227,7 +228,6 @@ Buried	Enterrado
 Bus address	Endereço de barramento
 Bus connection to {}: the station does not exist	Conexão de barramento para {}: a estação não existe
 Bus connection {} - {}: cable {} does not exist	Conexão de barramento {} - {}: o cabo {} não existe
-Bus coupler	Acoplador de barramento
 Busbar machine	Máquina de processamento de barramentos
 Busbar ratings	Valores nominais dos barramentos
 Busbar system	Sistema de barramentos
@@ -240,7 +240,6 @@ By device tag	Por identificação do aparelho
 By position (top left first)	Por posição (superior esquerdo primeiro)
 By wire number	Por número do fio
 CH (Switzerland)	CH (Suíça)
-CPU	CPU
 Cable bridge	Ponte de cabos
 Cable connection diagram	Diagrama de conexões de cabos
 Cable definition on page {} refers to the unknown cable {}	A definição de cabo na página {} se refere ao cabo desconhecido {}
@@ -1707,7 +1706,6 @@ Power module	Módulo de alimentação
 Power per area (W/m²)	Potência por área (W/m²)
 Power supplies, transformers	Fontes de alimentação, transformadores
 Power supplies, transformers and batteries	Fontes de alimentação, transformadores e baterias
-Power supply	Alimentação
 Power supply AC/DC	Fonte de alimentação CA/CC
 Power supply and transformers	Alimentação e transformadores
 Power supply load budget	Balanço de carga das fontes de alimentação
@@ -2278,6 +2276,7 @@ The PLC has no input or output {}	O CLP não tem nenhuma entrada ou saída {}
 The SolidCraft design has no bodies	O projeto do SolidCraft não tem corpos
 The SolidCraft design is damaged	O projeto do SolidCraft está danificado
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	O projeto do SolidCraft foi salvo sem o seu modelo: salve-o no SolidCraft com o cache do modelo
+The accessory list {} is empty	A lista de acessórios {} está vazia
 The answer is OK, Not OK or Not applicable, not {}	A resposta é OK, Não OK ou Não aplicável, não {}
 The archive contains no project	O arquivo compactado não contém nenhum projeto
 The archive has no manifest	O arquivo compactado não tem manifesto
@@ -2818,6 +2817,7 @@ yellow	amarelo
 {} (rear)	{} (atrás)
 {} (routed)	{} (roteado)
 {} (set on another wire of this connection)	{} (definido em outro fio desta conexão)
+{} (the files as they were: {})	{} (os arquivos como estavam: {})
 {} (unused)	{} (não usado)
 {} ({}) is not connected to the equipotential bonding	{} ({}) não está conectado à equipotencialização
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} e {} são ambos uma régua de bornes, um conector ou um cartão de CLP e não podem ser unidos

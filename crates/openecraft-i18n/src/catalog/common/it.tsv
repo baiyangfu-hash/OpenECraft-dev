@@ -63,8 +63,10 @@ Buildings	Edifici
 Built-in	Predefinito
 Built-in scheme: copy it to change it.	Schema predefinito: copialo per modificarlo.
 Bundles	Fasci
+Bus coupler	Accoppiatore bus
 Busbar	Sbarra
 Busbar holder	Supporto per sbarre
+CPU	CPU
 Cable	Cavo
 Cable clamp rail	Barra fermacavi
 Cable core	Anima del cavo
@@ -80,6 +82,7 @@ Cannot read {}: {}	Impossibile leggere {}: {}
 Cannot run git: {}	Impossibile eseguire git: {}
 Cannot start {}: {}	Impossibile avviare {}: {}
 Cannot write {}: {}	Impossibile scrivere {}: {}
+Card	Scheda
 Catalog	Catalogo
 Catalog id	ID catalogo
 Category	Categoria
@@ -472,6 +475,7 @@ Name of the template	Nome del modello
 Name of the title block	Nome del cartiglio
 Net	Rete
 Never	Mai
+New accessory list	Nuovo elenco accessori
 New group	Nuovo gruppo
 New identifier	Nuovo identificatore
 New installation	Nuovo impianto
@@ -675,6 +679,7 @@ Potentials	Potenziali
 Power	Potenza
 Power (kW)	Potenza (kW)
 Power loss	Potenza dissipata
+Power supply	Alimentazione
 Power supply unit	Alimentatore
 Pre-planning	Preprogettazione
 Preferred: the routing takes a longer way along it	Preferito: il percorso accetta un tragitto più lungo per passarvi
@@ -780,6 +785,7 @@ Rework	Rilavorazione
 Right	Destra
 Right side	Lato destro
 Role	Ruolo
+Roles	Ruoli
 Roof	Tetto
 Room	Locale
 Room (location, e.g. +ROOM1); without: every room	Locale (ubicazione, ad es. +ROOM1); senza: ogni locale
@@ -854,6 +860,7 @@ Single-line diagram	Schema unifilare
 Site	Lotto
 Site plan	Planimetria
 Size	Dimensione
+Slot	Asola
 Smallest illuminance	Illuminamento minimo
 Socket side	Lato femmina
 Solenoid not linked	Bobina non collegata
@@ -867,6 +874,7 @@ Standards	Norme
 Start	Inizio
 Started	Avviato
 State	Stato
+Station	Stazione
 Status	Stato
 Step {} of the batch ({}) failed, the batch was taken back: {}	Il passo {} del lotto ({}) non è riuscito, il lotto è stato annullato: {}
 Stop	Arresto
@@ -915,6 +923,7 @@ Texts	Testi
 The PLC plugin is switched off	Il plugin PLC è disattivato
 The change could not be made an undo step and was not made	La modifica non ha potuto diventare un passo di annullamento e non è stata fatta
 The changes are listed as files only: {}	Le modifiche sono elencate solo come file: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	I comandi nel loro ordine: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Le porte mostrate chiuse (altrimenti sono omesse e si vede l'interno)
 The export profile {} is no scheme of a table	Il profilo di esportazione {} non è uno schema di una tabella
 The first {} of {} rows	Le prime {} di {} righe

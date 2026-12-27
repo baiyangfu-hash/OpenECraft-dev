@@ -32,7 +32,7 @@ pub fn trade_of(check: &str) -> &'static str {
     match check {
         "assembly_cycle" | "variant_cycle" | "part_number_case" | "accessories" | "required_accessories" | "main_functions" | "integration" | "foreign_keys" | "record_references" | "structure" | "irregular_tags"
         | "representation_types" | "page_numbers" | "letter_codes" | "translations" | "readability" | "moved_lines" | "expensive_formats" | "standards"
-        | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" | "bill_numbers" | "symbol_inputs" | "stacked_symbols" | "beside_the_frame" | "missing_forms" => "",
+        | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" | "open_tags" | "bill_numbers" | "symbol_inputs" | "stacked_symbols" | "beside_the_frame" | "missing_forms" => "",
         "mounting_pages" | "duct_fill" | "climate" | "temperature_rise" | "enclosure_models" | "separation" | "mounting_marks" | "routing_3d" | "route_rules" | "door_crossings" | "drilling_patterns" | "drilling_data" => "mechanical",
         "fluid_and_process" => "fluid",
         "buildings" | "installation" | "knx" => "installation",
@@ -116,6 +116,7 @@ pub fn builtin() -> Vec<Check> {
             v.extend(openecraft_core::structure_boxes::problems(prj));
             v
         }).explained(tr_const!("A structure identifier is not defined or contains a sign with a meaning of its own, a structure box or region is not valid, or a device inside one has another structure than it. Fix: define the identifier in the structure management or correct it, correct the box or region, or move the device or give it the structure of the box.")),
+        reading("open_tags", tr_const!("Tags still to be numbered"), &[Area::Pages, Area::Rest], |prj, _| check_open_tags(prj)).explained(tr_const!("A device or a cable has a tag with a question mark: it was pasted to be numbered later. Fix: run the device numbering or the cable numbering for the tags with a question mark, or give it a tag by hand.")),
         Check::declared(
             "irregular_tags",
             tr_const!("Irregular tags of devices, cables and harnesses"),
@@ -159,7 +160,7 @@ pub fn builtin() -> Vec<Check> {
             found.extend(check_placed_otherwise(placed));
             found.extend(check_standards(&Project { standards: standards.clone(), ..Project::default() }, used));
             found
-        }).explained(tr_const!("The project uses an item (a symbol, title block, form, plot frame or scheme) from a standard that is not the first one in its list to have such an item, so the project mixes standards. Fix: replace the item by that of the standard further up, or change the order of the standards.")),
+        }).explained(tr_const!("The project uses an item (a symbol, title block, form, plot frame or scheme) from a standard that is not the first one in its list to have such an item, a scheme chosen in the project is in none of its standards any more, a symbol of a standard differs from the shipped one it replaces in more than the drawing, or symbols show other texts than their property arrangement. Fix: replace the item by that of the standard further up or change the order of the standards; choose another scheme or restore its file; compare the symbol with the shipped one and check its wires; place the arrangement again.")),
         Check::declared("item_numbers", tr_const!("Item numbers of the project's symbols and function definitions"), |prj| (openecraft_core::item_numbers::schemes(prj), openecraft_core::item_numbers::stored(prj)), |(schemes, found)| openecraft_core::item_numbers::problems(schemes, found)).explained(tr_const!("A symbol or function definition of the project keeps an item number that does not fit the numbering scheme of its kind, that another item of its kind has, or whose connection points segment differs from its connection points. Fix: give it another number with set_item_number, or correct its connection points.")),
         reading("symbol_inputs", tr_const!("Inputs of symbols"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::symbol_inputs::problems(prj)).explained(tr_const!("A symbol draws by its inputs, such as the number of outlets of a socket. A placed symbol gives an input no value although it has no default, or a value the input does not take, or a condition of the symbol does not work. Everything that depends on it is drawn, so that no connection point goes missing. Fix: set the value in the properties of the placed symbol, or correct the input or condition in the symbol editor.")),
         Check::declared("values_at_disallowed_levels", tr_const!("Property values at levels no longer allowed"), openecraft_core::properties::disallowed_values, |found| check_disallowed_values(found)).explained(tr_const!("The definition of a property was narrowed to fewer levels, but values set before stay at a level it no longer allows. They no longer apply and cannot be changed; they apply again when the level is allowed again. Fix: remove them, or allow the level in the property definition again.")),
@@ -776,6 +777,10 @@ fn check_function_parts(prj: &Project) -> Vec<Issue> {
 
 /// Accessories (auxiliary and signal contacts, …) only work attached to a part they
 /// fit: one on a device without such a part is a mistake.
+fn check_open_tags(prj: &Project) -> Vec<Issue> {
+    openecraft_core::numbering::open_tags(prj).into_iter().map(|(tag, at)| openecraft_core::issue!(Severity::Warning, at, "{} is still to be numbered", tag)).collect()
+}
+
 fn check_bill_numbers(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[openecraft_core::netlist::Connection]) -> Vec<Issue> {
     if prj.bill_numbers.is_empty() {
         return Vec::new();
@@ -802,10 +807,14 @@ fn check_required_accessories(prj: &Project, idx: &Index) -> Vec<Issue> {
     }
     let mut issues = Vec::new();
     for (tag, data) in &prj.devices {
-        for (of, number) in openecraft_core::parts::missing_required_accessories(prj, None, tag) {
+        for openecraft_core::parts::MissingAccessory { of, number, choose, .. } in openecraft_core::parts::missing_required_accessories(prj, None, tag) {
             let part = data.parts.iter().find(|r| r.id == of).map_or("", |r| r.number.as_str());
             let target = idx.devices.get(tag.as_str()).and_then(|d| d.mains.first().or(d.auxs.first()).or(d.others.first())).map(|l| (l.page, l.sym_id));
-            issues.push(openecraft_core::issue!(Severity::Warning, target, "{}: part {} lacks its required accessory {}", tag, part, number).discriminated(format!("{part} {number}")));
+            let issue = match openecraft_core::parts::project_part(prj, &number).filter(|_| choose) {
+                Some(list) => openecraft_core::issue!(Severity::Warning, target, "{}: part {} lacks an accessory of the list {}", tag, part, list.description),
+                None => openecraft_core::issue!(Severity::Warning, target, "{}: part {} lacks its required accessory {}", tag, part, number),
+            };
+            issues.push(issue.discriminated(format!("{part} {number}")));
         }
     }
     issues
