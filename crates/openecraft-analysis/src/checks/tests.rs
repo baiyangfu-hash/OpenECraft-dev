@@ -647,6 +647,9 @@ fn odd_demo() -> Project {
     let mut unknown_class = openecraft_core::model::DeviceData::default();
     unknown_class.values.insert(openecraft_core::letter_codes::DEVICE_CLASS.into(), "no_such_class".into());
     odd.devices.insert("=UNDEFINED-K99".into(), unknown_class);
+    // Its function does not identify a general device.
+    let scheme = openecraft_core::structure::schemes::DeviceScheme { describing: vec![openecraft_core::model::structure::Aspect::Function], ..Default::default() };
+    odd.structures.device_schemes.insert(openecraft_core::structure::schemes::DeviceKind::General, scheme);
     // A KNX actuator without a KNX power supply.
     odd.parts.extend(openecraft_parts::default_catalog().into_iter().filter(|p| p.number == "GEN.KNX-SA-4-16A"));
     let knx = openecraft_core::model::PartRef { number: "GEN.KNX-SA-4-16A".into(), count: 1, ..Default::default() };
