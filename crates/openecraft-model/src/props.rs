@@ -384,8 +384,18 @@ pub fn mark_changes(before: &SymbolInst, s: &mut SymbolInst) {
     }
 }
 
+/// Whether the text `pp` is just what the entry `e` of its scheme places at a symbol with the reference point `r`, apart
+/// from the mark: the way to the scheme and back rounds its place.
+fn is_as_placed(e: &PlacedProp, r: P, pp: &PlacedProp) -> bool {
+    let e = placed(e, r);
+    let off = e.offset - pp.offset;
+    off.x.abs() < 0.001 && off.y.abs() < 0.001 && PlacedProp { offset: pp.offset, ..e } == PlacedProp { local: false, ..pp.clone() }
+}
+
 /// Takes the mark (`local`) away from the texts of the property `key` that are just what the scheme of their symbol places,
-/// after the scheme took their settings: they follow the scheme again. Released pages stay as they are.
+/// after the scheme took their settings: they follow the scheme again. A symbol with another marked text of `key` that
+/// differs keeps the marks of all, as its marked texts take the place of the scheme's together ([`place_again`]).
+/// Released pages stay as they are.
 pub fn unmark_as_placed(prj: &mut Project, key: &str) {
     let mut entries = std::collections::HashMap::<String, Vec<PlacedProp>>::new();
     for s in prj.whole_pages().flat_map(|pg| &pg.symbols) {
@@ -395,18 +405,20 @@ pub fn unmark_as_placed(prj: &mut Project, key: &str) {
         let of_key = scheme(prj, &s.scheme).map(|x| x.entries.iter().filter(|e| e.key == key).cloned().collect());
         entries.insert(s.scheme.clone(), of_key.unwrap_or_default());
     }
-    let entries = &entries;
-    let placed = |of: &str, pp: &PlacedProp| {
-        let same = |e: &PlacedProp| PlacedProp { local: false, ..e.clone() } == PlacedProp { local: false, ..pp.clone() };
-        pp.local && pp.key == key && entries.get(of).is_some_and(|list| list.iter().any(same))
+    if entries.is_empty() {
+        return;
+    }
+    let symbols = prj.symbol_table();
+    let marked = |pp: &PlacedProp| pp.local && pp.key == key;
+    let as_placed = |s: &SymbolInst| {
+        let Some(list) = entries.get(&s.scheme).filter(|_| s.props.iter().any(marked)) else { return false };
+        let r = reference(&symbols, s);
+        s.props.iter().filter(|pp| marked(pp)).all(|pp| list.iter().any(|e| is_as_placed(e, r, pp)))
     };
-    let uses = |pg: &Page| pg.is_editable() && pg.symbols.iter().any(|s| s.props.iter().any(|pp| placed(&s.scheme, pp)));
+    let uses = |pg: &Page| pg.is_editable() && pg.symbols.iter().any(as_placed);
     for s in prj.whole_pages_mut_if(uses).flat_map(|pg| pg.symbols.iter_mut()) {
-        let found: Vec<bool> = s.props.iter().map(|pp| placed(&s.scheme, pp)).collect();
-        for (pp, found) in s.props.iter_mut().zip(found) {
-            if found {
-                pp.local = false;
-            }
+        if as_placed(s) {
+            s.props.iter_mut().filter(|pp| marked(pp)).for_each(|pp| pp.local = false);
         }
     }
 }
@@ -673,3 +685,6 @@ pub fn apply_to(prj: &mut Project, r: &str, ids: &[u64]) -> Result<usize, String
     }
     Ok(n)
 }
+
+#[cfg(test)]
+mod tests;
