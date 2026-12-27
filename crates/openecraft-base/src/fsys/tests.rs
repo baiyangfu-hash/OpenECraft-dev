@@ -616,6 +616,26 @@ fn content_that_does_not_reach_its_file_is_kept_under_a_name_people_find() {
     _ = std::fs::remove_dir_all(dir);
 }
 
+#[test]
+fn only_old_temporary_files_of_a_save_are_cleaned_up() {
+    let (dir, file) = user_file("native-save-left");
+    let week = Duration::from_secs(8 * 24 * 3600);
+    let ours = format!("{SAVING}0123456789abcdef.tmp");
+    // A save under way, and names that only look like one.
+    let kept = [format!("{SAVING}fedcba9876543210.tmp"), format!("{SAVING}notes.tmp"), ".0123456789abcdef.tmp".into(), "Plant.oec.unsaved-copy-1".into()];
+    for name in kept.iter().chain([&ours]) {
+        std::fs::write(dir.join(name), "x").unwrap();
+        if *name != kept[0] {
+            std::fs::File::options().write(true).open(dir.join(name)).unwrap().set_modified(SystemTime::now() - week).unwrap();
+        }
+    }
+    save_file(&file, b"new").unwrap();
+    let mut expected: Vec<String> = kept.into_iter().chain(["Plant.oec".into()]).collect();
+    expected.sort();
+    assert_eq!(names(&dir), expected);
+    _ = std::fs::remove_dir_all(dir);
+}
+
 #[cfg(unix)]
 #[test]
 fn a_saved_file_keeps_its_owner_and_group() {

@@ -467,8 +467,17 @@ pub enum DeviceAction {
     Delete,
 }
 
+/// Why working sections keep a device as it is: what none of its functions may be placed for, its name and its data.
+#[derive(Default)]
+pub struct MenuKeeps<'a> {
+    pub place: Option<&'a str>,
+    pub name: Option<&'a str>,
+    pub data: Option<&'a str>,
+}
+
 /// Context menu of a device in the device navigator; `placed`: a symbol of it is on a page.
-pub fn device_menu(ui: &mut egui::Ui, placing: bool, placed: bool) -> Option<DeviceAction> {
+pub fn device_menu(ui: &mut egui::Ui, placing: bool, placed: bool, keeps: &MenuKeeps<'_>) -> Option<DeviceAction> {
+    let item = |ui: &mut egui::Ui, text: &str, why: Option<&str>| ui.add_enabled(why.is_none(), egui::Button::new(text)).on_disabled_hover_text(why.unwrap_or_default());
     let mut a = None;
     if placed && ui.button(tr("Select on this page")).clicked() {
         a = Some(DeviceAction::Select);
@@ -478,19 +487,19 @@ pub fn device_menu(ui: &mut egui::Ui, placing: bool, placed: bool) -> Option<Dev
     } else {
         (tr("Place this device"), tr("Click into the page to place the main function of its part; without a part choose a symbol in the Insert center, which gets this device tag"))
     };
-    if ui.button(place).on_hover_text(hint).clicked() {
+    if item(ui, place, keeps.place).on_hover_text(hint).clicked() {
         a = Some(DeviceAction::Place);
     }
     if placing && ui.button(tr("Stop placing for this device")).clicked() {
         a = Some(DeviceAction::StopPlacing);
     }
-    if ui.button(tr("Rename…")).clicked() {
+    if item(ui, tr("Rename…"), keeps.name).clicked() {
         a = Some(DeviceAction::Rename);
     }
-    if ui.button(tr("Select part…")).clicked() {
+    if item(ui, tr("Select part…"), keeps.data).clicked() {
         a = Some(DeviceAction::SelectPart);
     }
-    if !placed && ui.button(tr("Delete device")).on_hover_text(tr("Removes the device with its data, its parts and its place in the panel layout")).clicked() {
+    if !placed && item(ui, tr("Delete device"), keeps.data).on_hover_text(tr("Removes the device with its data, its parts and its place in the panel layout")).clicked() {
         a = Some(DeviceAction::Delete);
     }
     if a.is_some() {
@@ -1848,6 +1857,7 @@ impl PropertiesState<'_> {
             }
         });
         if !same(&before, &drawn) {
+            props::mark_changes(&before, &mut drawn);
             let (before, after) = (Object::Symbol(Box::new(before)), Object::Symbol(Box::new(drawn)));
             steps.insert(0, match click {
                 Some(name) => Step::Replace { page: pi, name, before, after },
