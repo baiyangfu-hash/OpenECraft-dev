@@ -382,7 +382,7 @@ fn placed_wire_labels_render_live_values_despite_hidden_automatic_labels_after_r
         prj=Project::from_json(&prj.to_json()).unwrap();
         let an=Analysis::build(&prj);let mut draw=Rec::default();
         let cores = netlist::wire_cores(&an.connections);
-        draw_wire_labels(&mut draw,&prj,(&an.netlist,&an.open),0,(&core_labels_with_index(&prj,&an.index,&cores,0), &cores), false);
+        draw_wire_labels(&mut draw,&prj,(&an.netlist,&an.open),0,(&core_labels_with_index(&prj,&an.index,&cores,0), &cores), None, false);
         if value.is_empty() {assert!(draw.styled.is_empty());}
         else {
             assert_eq!(draw.styled.len(),1);
@@ -457,13 +457,13 @@ fn separately_annotated_wires_keep_properties_without_duplicate_labels() {
     let analysis = Analysis::build(&prj);
     let mut hidden = Rec::default();
     let cores = netlist::wire_cores(&analysis.connections);
-    draw_wire_labels(&mut hidden, &prj, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&prj, &analysis.index, &cores, 0), &cores), false);
+    draw_wire_labels(&mut hidden, &prj, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&prj, &analysis.index, &cores, 0), &cores), None, false);
     assert!(hidden.texts.is_empty() && hidden.lines.is_empty(), "nor the point the number moved onto");
     assert_eq!((prj.pages[0].conn_defs[0].number.as_str(), prj.pages[0].conn_defs[0].hidden), ("101", true));
     let mut visible = prj.clone();
     visible.pages[0].wires[0].hide_labels = false;
     let mut draw = Rec::default();
-    draw_wire_labels(&mut draw, &visible, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&visible, &analysis.index, &cores, 0), &cores), false);
+    draw_wire_labels(&mut draw, &visible, (&analysis.netlist, &analysis.open), 0, (&core_labels_with_index(&visible, &analysis.index, &cores, 0), &cores), None, false);
     assert_eq!(draw.texts.iter().filter(|(_,text,_,_)| text == "101").count(), 1, "the number once");
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "-W1"));
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "BN"));
@@ -2761,6 +2761,7 @@ fn resulting_labels_fall_back_to_the_values_of_the_wire() {
         (&an.netlist, &an.open),
         0,
         (&core_labels_with_index(&prj, &an.index, &cores, 0), &cores),
+        None,
         false,
     );
     assert_eq!(
@@ -2811,7 +2812,7 @@ fn resulting_labels_show_the_values_of_the_connection_class() {
     assert!(an.open.net_of_wire(10).is_some());
     let mut draw = Rec::default();
     let cores = netlist::wire_cores(&an.connections);
-    draw_wire_labels(&mut draw, &prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(&prj, &an.index, &cores, 0), &cores), false);
+    draw_wire_labels(&mut draw, &prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(&prj, &an.index, &cores, 0), &cores), None, false);
     assert_eq!(draw.styled.iter().map(|s| s.1.as_str()).collect::<Vec<_>>(), ["RD", "1 mm²"]);
 }
 
@@ -2827,7 +2828,7 @@ fn a_placed_number_label_shows_the_number_of_a_definition_point() {
         let an = Analysis::build(prj);
         let mut draw = Rec::default();
         let cores = netlist::wire_cores(&an.connections);
-        draw_wire_labels(&mut draw, prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(prj, &an.index, &cores, 0), &cores), false);
+        draw_wire_labels(&mut draw, prj, (&an.netlist, &an.open), 0, (&core_labels_with_index(prj, &an.index, &cores, 0), &cores), None, false);
         draw.styled.iter().map(|s| s.1.clone()).collect::<Vec<_>>()
     };
     assert_eq!(drawn(&prj), ["5"]);
@@ -3169,4 +3170,34 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
     let targets = symbol_targets(&prj, &an.index, 0, &def, s);
     assert_eq!(targets.iter().map(|t| (t.1, t.2)).collect::<Vec<_>>(), [(1, 12), (1, 11)]);
     assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
+}
+
+/// The list of the cards of a CPU as a placed property and as a row of its symbol: a line per card with its own link.
+#[test]
+fn the_cards_of_a_cpu_are_drawn_as_lines_with_links() {
+    use crate::{model::{plc_hw::Station, PlcCard, PlacedProp}, properties::STATION_MODULES, symbols::{BlockAlign, BlockRow, PropertyBlock}};
+    for placed in [true, false] {
+        let mut prj = Project::default();
+        let block = Prim::PropertyBlock(PropertyBlock { rows: vec![BlockRow::Property(STATION_MODULES.into())], pos: p(0.0, 20.0), step: p(0.0, 4.0), size: 2.5,
+            anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None });
+        let user = |key: &str, prims| crate::symlib::UserSymbol { key: key.into(), func: Func::Main { mirror: false }, prims, ..Default::default() };
+        prj.symbols.push(user("user:cpu", if placed { Vec::new() } else { vec![block] }));
+        prj.symbols.push(user("user:card", Vec::new()));
+        let props = if placed { vec![PlacedProp { key: STATION_MODULES.into(), offset: p(0.0, 20.0), ..Default::default() }] } else { Vec::new() };
+        prj.pages[0].symbols.push(SymbolInst { id: 10, sym: "user:cpu".into(), tag: "-A1".into(), pos: p(60., 80.), props, ..Default::default() });
+        prj.plc.stations.push(Station { id: 50, name: "PLC1".into(), tag: "-A1".into(), ..Default::default() });
+        for (id, tag, slot) in [(12, "-A2", "2"), (13, "-A3", "3")] {
+            prj.pages[0].symbols.push(SymbolInst { id, sym: "user:card".into(), tag: tag.into(), function_text: "I/O".into(), pos: p(id as f32 * 15., 200.), ..Default::default() });
+            prj.plc_cards.insert(tag.into(), PlcCard { station: 50, slot: slot.into(), ..Default::default() });
+        }
+        let an = Analysis::build(&prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+        let lines: Vec<_> = d.texts.iter().filter(|t| t.1.contains("  I/O  ")).collect();
+        assert_eq!(lines.len(), 2, "{placed}");
+        assert!(lines[0].1.starts_with("-A2  I/O  /") && lines[1].1.starts_with("-A3  I/O  /") && lines[0].0.y < lines[1].0.y);
+        let s = &prj.pages[0].symbols[0];
+        let targets = symbol_targets(&prj, &an.index, 0, &prj.symbol(&s.sym).unwrap(), s);
+        assert_eq!(targets.iter().map(|t| (t.1, t.2)).collect::<Vec<_>>(), [(0, 12), (0, 13)], "{placed}");
+    }
 }

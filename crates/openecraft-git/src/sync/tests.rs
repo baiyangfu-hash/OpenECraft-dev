@@ -295,7 +295,7 @@ fn no_network_and_no_command_of_an_address() {
 
 #[test]
 fn a_push_goes_to_the_branch_of_the_same_name() {
-    let of = |names: &[&str], upstream: Option<(&str, &str)>, push: Option<&str>| Remotes { names: names.iter().map(|n| n.to_string()).collect(), upstream: upstream.map(|(r, b)| (r.into(), b.into())), push: push.map(Into::into) };
+    let of = |names: &[&str], upstream: Option<(&str, &str)>, push: Option<&str>| Remotes { names: names.iter().map(|n| n.to_string()).collect(), upstream: upstream.map(|(r, b)| (r.into(), b.into())), push: push.map(Into::into), unused: false };
     let go = |remote: &str, new| Ok((remote.to_string(), new));
     assert_eq!(of(&["origin"], Some(("origin", "refs/heads/a/b")), None).target("a/b", None), go("origin", false));
     assert_eq!(of(&["origin"], None, None).target("a", None), go("origin", true));

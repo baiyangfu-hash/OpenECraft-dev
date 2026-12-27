@@ -319,6 +319,9 @@ pub const PREVIEW_LIMIT: usize = 1000;
 pub fn preview_batch(plugins: &Plugins, prj: &Project, batch: &crate::Batch, origin: openecraft_core::engine::Origin, sync_ids: bool) -> Result<Value, String> {
     let mut copy = prj.clone();
     let mut history = openecraft_core::history::History::new(&copy);
+    // A preview completes nothing: nobody is asked for a sign-off, the step says that it needs one.
+    let mut plugins = plugins.clone();
+    plugins.ask_sign_off = None;
     let (results, _) = plugins.run_batch(batch, &mut history, &mut copy, origin, sync_ids, false)?;
     let mut out = batch_json(results);
     out["dry_run"] = json!(true);
@@ -519,7 +522,7 @@ pub fn resolved<'a>(plugins: &Plugins, prj: &'a Project, run: &CheckRun, issues:
     let ran = |id: &str| {
         let check = crate::accepted_check(id);
         let code = id.split(':').next().unwrap_or_default();
-        plugins.checks().any(|c| c.name == check && c.runs(prj)) && !failed.contains(check) && prj.check_settings.level(code) != Some(Level::Off)
+        plugins.checks().any(|c| c.name == check && c.runs(prj)) && !failed.contains(check) && prj.checks().level(code) != Some(Level::Off)
     };
     let objects = |id: &str| openecraft_core::issue::parse_key(id).map(|(_, _, ids)| ids).unwrap_or_default();
     let scope = run.object_ids(prj);
@@ -620,11 +623,11 @@ fn check_scheme(plugins: &Plugins, prj: &mut Project, a: &Args, files: &mut dyn 
     };
     // The scheme applies to this run only: the project keeps its own.
     let mut with_scheme = prj.clone();
-    let named = (!scheme.starts_with('{')).then(|| prj.check_settings.find(scheme)).flatten();
+    let named = (!scheme.starts_with('{')).then(|| prj.find_check_scheme(scheme)).flatten();
     if let Some(named) = named {
         // Checks switched off by a file of an earlier version stay with the scheme the project uses.
         with_scheme.check_settings.upgrade();
-        with_scheme.check_settings.scheme_id = named.id.clone();
+        with_scheme.check_settings.scheme_id = prj.id_of_key(openecraft_core::model::checks::KIND, &named).unwrap_or_default();
         return Ok(check_run_json(plugins, &with_scheme, &run));
     }
     let text = if scheme.starts_with('{') {
@@ -634,6 +637,11 @@ fn check_scheme(plugins: &Plugins, prj: &mut Project, a: &Args, files: &mut dyn 
         let bytes = files.read(scheme).map_err(|e| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no check scheme {}, and it cannot be read as a file: {}", scheme, e)))?;
         String::from_utf8(bytes).map_err(|e| tr_fmt!("Not a check scheme: {}", e))?
     };
+    // A scheme of a standard is read only: this run changes a copy of it.
+    if let (Err(_), Some(used)) = (with_scheme.check_settings_mut(), prj.checks().scheme) {
+        let name = (1..).map(|n| format!("{} {n}", used.name)).find(|n| prj.check_scheme(n).is_none()).unwrap_or_default();
+        with_scheme.check_settings.scheme_id = with_scheme.check_settings.add(openecraft_core::model::checks::CheckScheme { name, ..used.clone() });
+    }
     openecraft_core::checks::apply_scheme(&mut with_scheme, &text)?;
     Ok(check_run_json(plugins, &with_scheme, &run))
 }

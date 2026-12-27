@@ -123,8 +123,8 @@ sección de su planta); las páginas nuevas siguen a la página anterior.
 que un bloque de informes da a sus páginas lo sitúan en la estructura.
 `list_report_tree` lista los bloques como árbol por estos niveles (primero los niveles
 de función, `=A1` encima de `=A1.P2`, luego las ubicaciones, en el orden de la gestión
-de estructura) con sus páginas; las páginas fijas de otro proyecto se marcan `frozen`,
-las de un bloque que este proyecto no tiene se sitúan en el nivel de su propia
+de estructura) con sus páginas; las páginas fijas se marcan `frozen`,
+las de otro proyecto y las separadas se sitúan en el nivel de su propia
 estructura. `update_report_level` genera de nuevo las páginas de los bloques de un
 nivel y de los niveles inferiores (`--function A1`: `=A1` y `=A1.P2`, no `=A10`;
 `--location` lo acota, ninguno de los dos: todo el proyecto); los demás bloques
@@ -134,6 +134,17 @@ quita un bloque y conserva sus páginas); una página bloqueada o protegida lo i
 Cada uno es un paso de deshacer. El panel *Bloques de informes* muestra el mismo árbol,
 un bloque con el número de sus páginas y de las congeladas, y cada nivel tiene botones
 para generar de nuevo sus bloques y para eliminarlos.
+
+**Páginas de un bloque de informes**: un bloque y sus páginas están unidos por un identificador
+oculto, así que se puede cambiar el nombre de un bloque, y otro tomar el antiguo, sin que una
+página cambie de bloque. *Una página también sin filas* (`set_report_block empty_page=`) decide
+si un resultado vacío deja una página o ninguna: un bloque con una página por grupo no tiene
+ninguna si no se elige, otro tiene una si no se desactiva. Esa página conserva su identidad,
+nombre y lugar cuando llega el primer grupo y cuando desaparece el último; solo su descripción se
+escribe de nuevo. Las páginas congeladas se quedan en
+todo caso, y un proyecto conserva su última página. *Filas mínimas de un grupo* (`group_rows=`)
+es para varios grupos en una página: un grupo que empezaría al pie de una página con menos filas
+empieza en la siguiente; un grupo más largo que una página continúa en las páginas que siguen.
 
 **Desactualizado y congelado**: un bloque de informes guarda un hash del informe del que se
 generaron sus páginas. Si el informe ha cambiado desde entonces, el panel muestra el bloque
@@ -146,6 +157,18 @@ antiguos. *Congelado* (`set_report_block name= frozen=true`) mantiene las págin
 como están ahora: ya no cambian con el proyecto y ningún comando las genera de nuevo hasta que
 el bloque se descongele. Un bloque que sigue el proyecto solo está desactualizado cuando sus
 páginas no pueden seguirlo.
+El ajuste *Generar de nuevo los bloques de informes desactualizados tras un lote*
+(`project.regenerate_report_blocks`, desactivado de forma predeterminada) lo hace al final de
+cada lote de comandos: `batch`, `run_code`, un script guardado y cada proyecto de `run_script`,
+en el paso de deshacer del lote y en el idioma de las páginas. Un bloque con una página
+bloqueada o protegida sigue desactualizado y se nombra. En el editor las páginas llegan cuando
+el análisis está listo; tras un cambio o un deshacer anterior, los bloques siguen
+desactualizados.
+`generate_report_blocks out_of_date=true` genera solo los bloques desactualizados y nombra los que
+deja porque una de sus páginas está bloqueada o protegida; como último paso de un lote actualiza
+los informes en el paso de deshacer del lote. *Separar las páginas* (`detach_report_pages name=`)
+convierte las páginas de un bloque congelado en páginas propias que conservan su contenido: el
+bloque no tiene ninguna hasta que se descongela y se genera.
 
 ## Formularios
 
@@ -166,8 +189,21 @@ atributos como los marcadores de posición dados para sus etiquetas
 (`DRAWINGTITLE1={page.description}`), los bloques anidados descompuestos y las capas que
 no se trazan omitidas. Un rectángulo más bajo que el área del cajetín se coloca abajo a
 la derecha de ella; uno más alto necesita su altura como altura del cajetín del marco
-(`set_frame title_height=…`). Un elemento de
-imagen conserva su propia imagen
+(`set_frame title_height=…`).
+**Cajetines como dibujos:** *Formularios y marcos › Cajetines › Exportar…* escribe el cajetín
+mostrado como dibujo DXF o DWG para cambiarlo en un programa CAD, e *Importar…* lo vuelve a leer,
+también con un cajetín propio colocado en él (`title_block_to_file` y `title_block_from_file` en la
+línea de comandos). Un marcador de posición es un texto del tipo `<page.description>`, un código QR
+un cuadrado con el texto `QR: <page.document>` y una imagen PNG o JPEG un archivo junto al dibujo o,
+en un dibujo de un solo archivo, un recuadro con `IMAGE: logo.png`. Lo que ningún objeto de un
+dibujo contiene, como las condiciones, se guarda en campos ocultos: los elementos sin cambios o
+movidos lo conservan, igual que las líneas, los rectángulos y las áreas cuyo tamaño cambió. Un
+sombreado sólido se convierte en un **área rellena**, un elemento con contorno, huecos y color; los
+sombreados con patrón se omiten y se indican. La exportación ofrece guías, que nunca se vuelven a
+leer, en capas bloqueadas que no se trazan: el marco de la página con una lista de los marcadores de
+posición (`OEC_HELP`) y los puntos de la cuadrícula (`OEC_GRID`). Mientras se muestra un cajetín del
+proyecto, la importación pregunta si se reemplaza o se añade uno nuevo.
+Un elemento de imagen conserva su propia imagen
 (PNG, JPEG, p. ej. el logotipo de la empresa, que viaja con el archivo de cajetines) o
 muestra el logotipo del proyecto de *Propiedades del proyecto › Logotipo* (p. ej. el del
 cliente, distinto en cada proyecto), ajustado a su rectángulo con su relación de
@@ -322,7 +358,8 @@ presentes no bloquean ninguna otra edición. Un esquema puede conservar solo las
 (`electrical`, `fluid`, `process`, `installation`, `mechanical`): las de los demás no se ejecutan con él, las sin
 oficio siempre. Comandos:
 `list_checks`, `check_settings`, `set_check`, `set_message_level`, `set_message_type`, `accept_message`,
-`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme`;
+`reopen_changed_messages`, `list_check_schemes`, `define_check_scheme`, `use_check_scheme`, `set_check_scheme_trades`, `delete_check_scheme`,
+`set_agent_check_policy`, `suggest_check_change`, `decide_check_suggestion`;
 herramientas `export_check_scheme`, `import_check_scheme`; `check` muestra los códigos y
 las huellas.
 

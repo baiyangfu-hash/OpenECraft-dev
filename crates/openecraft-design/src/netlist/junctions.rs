@@ -52,6 +52,7 @@ pub fn choices(j: &Junction) -> Vec<Junction> {
         }
         JunctionKind::Crossing => [(TeeDir::Up, 1), (TeeDir::Up, 2), (TeeDir::Left, 1), (TeeDir::Left, 2)].into_iter().map(|(dir, variant)| Junction { dir, variant, ..j.clone() }).collect(),
         JunctionKind::Bridge => TeeDir::ALL.into_iter().map(|dir| Junction { dir, ..j.clone() }).collect(),
+        JunctionKind::Break => vec![j.clone()],
     }
 }
 
@@ -69,6 +70,7 @@ pub fn kind_name(kind: JunctionKind) -> &'static str {
         JunctionKind::Corner => tr("Corner"),
         JunctionKind::Crossing => tr("Crossing"),
         JunctionKind::Bridge => tr("Bridge"),
+        JunctionKind::Break => tr("Break point"),
     }
 }
 
@@ -100,6 +102,7 @@ pub fn describe(j: &Junction) -> String {
             side(links[2].1)
         ),
         JunctionKind::Bridge => tr_fmt!("Source {}, targets {}, {} and {}", side(links[0].0), side(links[0].1), side(links[1].1), side(links[2].1)),
+        JunctionKind::Break => tr("Automatic connections do not run across it").to_string(),
     }
 }
 
@@ -176,8 +179,11 @@ fn pin_at(prj: &Project, page: &Page, q: P) -> bool {
 
 /// The wires at the junction form it: a T-junction's stem and two arms across it, a
 /// corner's two arms, the four arms of a crossing or a bridge, nothing else and no
-/// connection point there.
+/// connection point there. A break point fits where no wire runs.
 pub fn fits(prj: &Project, page: &Page, j: &Junction) -> bool {
+    if j.is_break() {
+        return !page.wires.iter().any(|w| w.contact_inside(j.pos));
+    }
     let Some(arms) = arms(page, j.pos) else { return false };
     let mut want = j.arms();
     want.sort();
@@ -197,7 +203,7 @@ impl<'a> Tees<'a> {
 
     /// [`Tees::new`] with the junctions of the pages `pages` only: enough for the nets whose wires run over none else.
     pub fn of_pages(prj: &'a Project, pages: &std::collections::BTreeSet<usize>) -> Tees<'a> {
-        Tees { pages: prj.pages.iter().enumerate().map(|(pi, pg)| if pages.contains(&pi) { pg.junctions.iter().filter(|j| !j.is_corner() && fits(prj, pg, j)).collect() } else { Vec::new() }).collect() }
+        Tees { pages: prj.pages.iter().enumerate().map(|(pi, pg)| if pages.contains(&pi) { pg.junctions.iter().filter(|j| !j.is_corner() && !j.is_break() && fits(prj, pg, j)).collect() } else { Vec::new() }).collect() }
     }
 
     pub fn is_empty(&self) -> bool {
@@ -248,13 +254,21 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
     let mut nodes: HashMap<Key, usize> = HashMap::new();
     let mut node = |uf: &mut Uf, k: Key| *nodes.entry(k).or_insert_with(|| uf.add());
     let tee_at = |pi: usize, q: P| tees.iter().position(|(p, j)| *p == pi && j.pos.same(q));
-    // Wires, cut at the symbols and at the ends of other wires lying on them.
+    // Connection points of the net: page, position, wire directions, side contact.
+    let points: Vec<(usize, P, u8, bool)> = net.pins.iter().chain(&net.view_pins).filter_map(|pin| {
+        let s = &prj.pages[pin.page].symbols[pin.sym];
+        let def = prj.symbol(&s.sym)?;
+        Some((pin.page, def.pin_world(pin.pin, s.pos, s.rot, s.mirror), def.pin_connection_directions(pin.pin, s.rot, s.mirror), def.pins[pin.pin].internal || !def.func.has_tag()))
+    }).collect();
+    // Wires, cut at the symbols, at the ends of other wires lying on them and at the
+    // connection points the netlist joins between their ends.
     for &(pi, wid) in &net.wires {
         let page = &prj.pages[pi];
         let Some(w) = page.wires.iter().find(|w| w.id == wid) else { continue };
         let mut cuts: Vec<P> = vec![w.a, w.b];
         cuts.extend(tees.iter().filter(|(p, j)| *p == pi && w.contact_inside(j.pos)).map(|(_, j)| j.pos));
         cuts.extend(page.wires.iter().flat_map(|o| [o.a, o.b]).filter(|&e| w.contact_inside(e)));
+        cuts.extend(points.iter().filter(|&&(p, q, mask, side)| p == pi && super::contacts::joins_inside(page, w, q, mask, side) && super::contacts::enabled(prj, page)).map(|&(_, q, _, _)| q));
         let along = |q: P| (q.x - w.a.x) * (w.b.x - w.a.x) + (q.y - w.a.y) * (w.b.y - w.a.y);
         cuts.sort_by(|x, y| along(*x).total_cmp(&along(*y)));
         cuts.dedup_by(|x, y| x.same(*y));
@@ -332,8 +346,8 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
             out.pairs.push([a, b]);
         }
     };
-    for (k, (_, j)) in tees.iter().enumerate() {
-        for (from, to) in j.links() {
+    for k in 0..tees.len() {
+        for (from, to) in ctx.links(k) {
             let sources = ctx.beyond(k, from, &mut vec![k]);
             for &b in &ctx.beyond(k, to, &mut vec![k]) {
                 for &a in &sources {
@@ -363,6 +377,41 @@ struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
+    /// The links of symbol `k` between the arms that lead to a device. An arm without
+    /// one hands its place over to the first arm linked with it, so that a T-junction
+    /// whose source is a wire end still joins its two targets.
+    fn links(&self, k: usize) -> Vec<(TeeDir, TeeDir)> {
+        let j = self.tees[k].1;
+        let mut links = j.links();
+        for arm in j.arms().into_iter().filter(|&arm| !self.reaches_device(k, arm)) {
+            let ends: Vec<TeeDir> = links.iter().filter_map(|&(a, b)| if a == arm { Some(b) } else if b == arm { Some(a) } else { None }).collect();
+            links.retain(|&(a, b)| a != arm && b != arm);
+            if let Some((&first, others)) = ends.split_first() {
+                links.extend(others.iter().map(|&end| (first, end)));
+            }
+        }
+        links
+    }
+
+    /// Whether a device lies on the wires beyond arm `arm` of symbol `k`, over any
+    /// arms of the other symbols.
+    fn reaches_device(&self, k: usize, arm: TeeDir) -> bool {
+        let mut stack: Vec<usize> = self.port_comp.get(&(k, arm)).copied().into_iter().collect();
+        let mut visited = HashSet::new();
+        while let Some(c) = stack.pop() {
+            if !visited.insert(c) {
+                continue;
+            }
+            if self.pins_of.get(&c).is_some_and(|pins| !pins.is_empty()) {
+                return true;
+            }
+            for &(k2, _) in self.ports_of.get(&c).into_iter().flatten().filter(|(k2, _)| *k2 != k) {
+                stack.extend(self.tees[k2].1.arms().into_iter().filter_map(|a| self.port_comp.get(&(k2, a)).copied()));
+            }
+        }
+        false
+    }
+
     /// The devices the wire of arm `arm` of symbol `k` leads to: the first connection
     /// point on it, or what the symbols it reaches hand on: the devices of the arms
     /// linked with the arm the wire comes in at.
@@ -377,7 +426,7 @@ impl Ctx<'_> {
                 continue;
             }
             path.push(k2);
-            for (a, b) in self.tees[k2].1.links() {
+            for (a, b) in self.links(k2) {
                 if a == arm2 {
                     out.extend(self.beyond(k2, b, path));
                 } else if b == arm2 {
@@ -411,6 +460,7 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
                     JunctionKind::Corner => crate::issue!(Severity::Warning, target, "Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there", pg.name),
                     JunctionKind::Crossing => crate::issue!(Severity::Warning, target, "Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there", pg.name),
                     JunctionKind::Bridge => crate::issue!(Severity::Warning, target, "Bridge on page {} does not fit its wires: it needs a wire in all four directions and no connection point there", pg.name),
+                    JunctionKind::Break => crate::issue!(Severity::Warning, target, "Break point on page {} lies on a wire: the connection is not interrupted", pg.name),
                 });
             }
             if pg.junctions[..i].iter().any(|o| o.pos.same(j.pos)) {

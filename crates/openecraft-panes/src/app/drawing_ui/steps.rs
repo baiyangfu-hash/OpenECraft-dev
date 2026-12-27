@@ -53,6 +53,8 @@ pub enum Step {
     /// Interruption points made incoming or outgoing in a chain (`Incoming`, `Outgoing`), or with an empty value taken
     /// from their arrows again (page row, symbol rows and ids).
     InterruptionDirection(usize, Vec<(usize, u64)>, String),
+    /// The interruption points of a name in the order given, or with `true` in schematic order again.
+    InterruptionOrder(Vec<u64>, bool),
     /// The placement scheme (ID or name) placed again at the symbol with the id.
     ApplyScheme(u64, String),
     /// The properties placed at the symbol with the id saved as a scheme of the name.
@@ -306,6 +308,10 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             set_interruption_direction(session, page, &rows, &direction)?;
             Ok(Done::Nothing)
         }
+        Step::InterruptionOrder(ids, schematic) => {
+            run_named(session, plugins, "sort_interruption_points", json!({ "ids": ids, "schematic": schematic }))?;
+            Ok(Done::Nothing)
+        }
         Step::ApplyScheme(id, name) => {
             run_named(session, plugins, "apply_property_scheme", json!({ "name": name, "ids": [id] }))?;
             Ok(Done::Nothing)
@@ -320,6 +326,7 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
         }
         Step::DropScheme(name) => {
             edit_copy(session, "remove_property_scheme", |prj| {
+                prj.refuse_shadowed(props::KIND, &name)?;
                 props::remove_scheme(prj, &name);
                 Ok(())
             })?;
@@ -330,7 +337,7 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             Ok(Done::Nothing)
         }
         Step::NewCable(structure) => {
-            let answer = run_named(session, plugins, "add_cable", json!({ "structure": structure }))?;
+            let answer = run_named(session, plugins, "add_cable", json!({ "structure": structure, "cores": "BN BK GY GNYE", "cross_section": "1.5 mm²" }))?;
             Ok(Done::Tag(answer["cable"].as_str().unwrap_or_default().to_string()))
         }
         Step::RenameDevice(old, new) if old.trim() != old => {
