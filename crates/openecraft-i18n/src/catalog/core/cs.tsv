@@ -2713,6 +2713,7 @@ coding key	kódovací klíč
 contains	obsahuje
 cooling unit {} W	chladicí jednotka {} W
 cut from {} to {} poles	zkráceno z {} na {} pólů
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (výchozí), connections, terminals, cables, plugs, plc, pages, parts, inspection nebo inspection_data
 direct (no ducts)	přímo (bez kanálů)
 disturbing	rušivé
 does not contain	neobsahuje

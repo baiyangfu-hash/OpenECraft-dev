@@ -3820,6 +3820,7 @@ cooling unit {} W	Kühlgerät {} W	climatiseur {} W	refrigerador {} W
 current of the part	Strom des Artikels	courant de l'article	corriente del artículo
 current of {}: {}	Strom von {}: {}	courant de {} : {}	corriente de {}: {}
 cut from {} to {} poles	von {} auf {} Pole gekürzt	coupé de {} à {} pôles	cortado de {} a {} polos
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (Standard), connections, terminals, cables, plugs, plc, pages, parts, inspection oder inspection_data	devices (par défaut), connections, terminals, cables, plugs, plc, pages, parts, inspection ou inspection_data	devices (predeterminado), connections, terminals, cables, plugs, plc, pages, parts, inspection o inspection_data
 direct (no ducts)	direkt (keine Kanäle)	direct (sans goulottes)	directo (sin canaletas)
 disturbing	störend	gênant	molesto
 does not contain	enthält nicht	ne contient pas	no contiene

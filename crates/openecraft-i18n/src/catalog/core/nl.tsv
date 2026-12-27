@@ -2718,6 +2718,7 @@ coding key	codeernok
 contains	bevat
 cooling unit {} W	koelaggregaat {} W
 cut from {} to {} poles	ingekort van {} naar {} polen
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (standaard), connections, terminals, cables, plugs, plc, pages, parts, inspection of inspection_data
 direct (no ducts)	direct (geen goten)
 disturbing	storend
 does not contain	bevat niet
