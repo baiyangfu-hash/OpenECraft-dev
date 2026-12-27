@@ -665,6 +665,12 @@ Leer no necesita ningún derecho por función, salvo `export`. Los registros de 
 necesitan `review` o un derecho de edición, y empezar, liberar o
 eliminar una revisión (también con `start_revision`) necesita `release`.
 
+Sean cuales sean los derechos, un paso de un plugin no completa ninguna liberación ni aprobación de seguridad, tampoco cuando una persona inicia el comando en
+el editor ([programas y agentes de IA](features/revisions-and-review.md#programas-y-agentes-de-ia)): se rechaza con el tipo de error
+`refused`, y lo que cambia en los ajustes de comprobación queda registrado con el id del plugin. El host lee las operaciones
+del paso (`openecraft_core::signoff`), un plugin no declara nada para ello. `agents`, `agent_changes` y `suggestions` de
+`check_settings` en el proyecto los escribe el host.
+
 `graphics` de un comando, una comprobación, un informe, una exportación o un prompt de `describe` es `false` para uno
 que no lee ningún dibujo (`document`, `shapes`, `dimensions`, `images` y `ref_drawings` de una página): sus
 peticiones reciben entonces `project` en la forma de ingeniería, cada página sin estos cinco campos, también las
@@ -900,7 +906,7 @@ Un plugin también puede ser un módulo WebAssembly, que se ejecuta en un entorn
 
 Un plugin que describe una entrada sin la capacidad necesaria no se carga, y tampoco uno con una capacidad que el host no conoce. Un archivo para importar lo ha elegido el usuario y no necesita ninguna capacidad.
 
-- **`reads` es obligatorio** para cada comprobación, informe y paso de informe (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): el plugin recibe solo esas partes del proyecto y de su análisis, y su resultado se conserva hasta que cambia una de ellas, el idioma o el plugin.
+- **`reads` es obligatorio** para cada comprobación, informe y paso de informe (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): el plugin recibe solo esas partes del proyecto y de su análisis, y su resultado se conserva hasta que cambia una de ellas, el idioma o el plugin. En una carpeta de proyecto, los hallazgos de sus comprobaciones se conservan también de una sesión a la siguiente, según el contenido del módulo y de lo que recibió: un proyecto abierto de nuevo solo pregunta al plugin por lo que ha cambiado.
 - **Límites:** un módulo de 16 MB, 3 GB de memoria y 250 mil millones de pasos por solicitud (contados, no cronometrados: el resultado es el mismo en cada ordenador), 30 mil millones para un evento y 20 mil millones para `before_removal`. El ejemplo lee un proyecto de 5.000 páginas con todos los dibujos en 110 mil millones de pasos y 2 GB, sin ellos en 24 mil millones y 0,4 GB. Una solicitud que alcanza un límite falla con un mensaje que lo nombra y no se repite mientras siga siendo la misma. Las comprobaciones terminan cuando se cancela su ejecución, `before_removal` a los 2 segundos.
 - **No disponibles:** `plc_gateways` y el `interval` de los eventos.
 - El editor web solo carga plugins WASM, desde un archivo (Gestionar plugins › Cargar plugin WASM…): un archivo ZIP con `plugin.json` y el módulo. Los conserva en el navegador, y sus comprobaciones se ejecutan en un worker de la página. El editor de escritorio también carga un archivo así. Antes de cargar un plugin sin firma, o firmado con una clave que nadie ha confirmado, el editor nombra al autor, la firma y lo que puede hacer, y pregunta si confía en él; su tarjeta también los nombra. Un plugin en el que usted confió se conserva y no se vuelve a preguntar por él; por otra versión, sí. Un archivo ZIP cuya firma no coincide con sus archivos se rechaza. Un plugin conservado que ya no se carga sigue conservado hasta que usted lo quite.
@@ -1688,7 +1694,7 @@ El comando `edit_routing_path` (plugin `routing`; `enclosure`, `id` y, opcionalm
 
 Los comandos `add_route_rule` (plugin `routing`; `wire` como `from|to`, `through` y `avoid` con ID de canaletas y rutas de tendido, opcionalmente `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) y `remove_route_rule` (`id`) cambian la lista ordenada de reglas de tendido, un paso de deshacer cada uno; `list_route_rules` da las reglas con sus pasos y problemas (hoja de ruta 2.27). La primera regla tiene la prioridad más alta. La comprobación `route_rules` notifica cada paso omitido. `route_rules` es un campo nuevo de la disposición en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.22, en el que se escribe todo proyecto): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. En lugar de `wire`, una regla general tiene `potential` (un nombre), `class` (`power`, `control` o `signal`) o `all` (`cables` o `wires`), exactamente uno de ellos; `list_route_rules` devuelve la misma clave, y el archivo del proyecto tiene `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` o `"Wires"` en `applies_to`. Desde el formato 2026.12.24 la lista contiene también cómo se tiende un recorrido a mano: una regla con el destino `{"Route": "<route>"}` (`{"Wire": …}` se sigue leyendo como tal), cuyos pasos son `{"point": {…}}` y `{"beside": {"route": …, "from": {…}, "to": {…}}}`. El campo `controls` de la disposición conserva solo la capa y los extremos pelados de un recorrido; sus antiguos `points`, `slant_end` y `follow` se leen y se convierten en tales reglas. Los comandos de recorridos conservan sus nombres, parámetros y respuestas; `list_route_rules` da estas reglas con la clave `route`, y `edit_route_rule` las rechaza. Una regla así puede tener varios pasos `beside`, en su orden: el recorrido va junto a cada uno entre su `from` y su `to`, y el tendido automático tiende el camino entre dos de ellos; `follow_route` toma `stretch` (desde 1) para uno más y devuelve en `further` los recorridos que sigue más adelante. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
-Los comandos `add_door_crossing` (plugin `routing`; `enclosure`, `y` y, opcionalmente, `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` y lo que cambia) y `remove_door_crossing` (`enclosure`, `id`) cambian los pasos de las hojas de puerta, un paso de deshacer cada uno; `list_door_crossings` los da con sus problemas, que también notifica la comprobación `door_crossings` (hoja de ruta 2.27). Solo se guardan: todavía no se tiende nada por ellos. `leaf` cuenta desde 1 en los comandos. `door_crossings` es un campo nuevo de un armario en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.22, en el que se escribe todo proyecto), donde `leaf` cuenta desde 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
+Los comandos `add_door_crossing` (plugin `routing`; `enclosure`, `y` y, opcionalmente, `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` y lo que cambia) y `remove_door_crossing` (`enclosure`, `id`) cambian los pasos de las hojas de puerta, un paso de deshacer cada uno; `list_door_crossings` los da con sus problemas, que también notifica la comprobación `door_crossings` (hoja de ruta 2.27). Los hilos, los cables y la longitud calculada de los tubos pasan por ellos: primero por uno para su tipo o clase, luego por el más cercano. `leaf` cuenta desde 1 en los comandos. `door_crossings` es un campo nuevo de un armario en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.22, en el que se escribe todo proyecto), donde `leaf` cuenta desde 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
 El comando `field_edit_segment` (plugin `field`; `segment` y, opcionalmente, `a`, `b`, `kind`, `width`, `height`, `classes`, `divider`, `reserve`, `part`, `length`, `bend_radius`, `closed`, `name`) cambia un tramo de la red de recorridos de la planta en un paso de deshacer (hoja de ruta 2.27); lo que no se indica se conserva, `classes` vacío las permite todas. En un tramo con `closed` no se tiende ningún cable; `field_add_segment` también acepta `closed`, y `field_plan` lo muestra. `closed` es un campo nuevo de un tramo en el archivo del proyecto, omitido cuando no está puesto (necesita el formato 2026.12.22, en el que se escribe todo proyecto). Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
@@ -1698,7 +1704,7 @@ El comando `field_edit_segment` (plugin `field`; `segment` y, opcionalmente, `a`
 proyecto (artículos, símbolos, cajetines, marcos, macros, esquemas de informes y los demás
 tipos que una carpeta de proyecto escribe como archivos de `library/`), cada uno con
 `standard` (`general`, o la norma del proyecto que lo contiene), `kind`,
-`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`; otro
+`key`, `id` y `hash`. `kind` lista solo los elementos de un tipo: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`; otro
 nombre es un error que los enumera.
 
 `pin_library_revision` (`kind`, `key`; `unpin` lo quita) fija un elemento de biblioteca en la
@@ -1709,8 +1715,34 @@ elementos, de modo que una fijación sigue a un cambio de nombre); `list_library
 `revision_pins`. `unpin` también acepta un ID así como `key`: la fijación de un elemento que ya no
 existe no la encuentra ninguna clave.
 
+Una sincronización toma sin preguntar un elemento más reciente en el origen solo si los historiales muestran que el estado del origen
+procede del estado del proyecto. Si el proyecto volvió a su estado desde uno a partir del cual el origen siguió (una sincronización deshecha, un
+cambio hacia atrás), el elemento es `both_changed` y se propone el lado del proyecto, también con una fecha más antigua. Si el estado del
+proyecto no es el de su última revisión, o el origen pasó de él y volvió, sigue siendo `source_newer` pero no se toma. Ambas filas tienen
+`uncertain` (fecha y autor del estado del proyecto), una nota lo dice, y `take` con el nombre toma el elemento. Un cambio propio que el
+proyecto deshizo no cuenta, ni un elemento sin revisiones. Mientras el historial del proyecto no se pueda leer por completo, cada
+elemento se toma solo por su nombre; las notas dicen qué falla. Ningún comando repara las líneas dañadas: restaure los archivos de
+`history/` desde git o una copia de seguridad.
+
+`publish_library` (línea de comandos, MCP y el asistente del editor) envía elementos en el otro sentido, a la biblioteca
+maestra o a la carpeta `target`. Lista lo que se enviaría salvo que `dry_run` sea `false`, pues deshacer no llega a esa carpeta.
+Se envían los elementos más recientes en el proyecto (`newer`); uno que la biblioteca maestra no tiene (`new`) solo con `items`
+(`<kind>:<key>`, separados por comas: solo estos) o `new`. Uno marcado `uncertain` (fecha y autor del estado de la
+biblioteca maestra) solo va si se nombra: los historiales no muestran que el estado del proyecto proceda del actual de la biblioteca
+maestra, por ejemplo tras deshacer una sincronización, también con un cambio posterior, o si esta no tiene historial del elemento.
+El envío sobrescribe ese estado para todos, y la respuesta avisa de ello. Los demás se listan con su caso y nunca se escriben, tampoco si se
+nombran: `newer_in_master`, `both_changed`, `no_history`, `removed_in_master` y `removed_in_project`. Para enviar un elemento
+cambiado en ambos lados, tome el de la biblioteca maestra con `sync_library` y luego cambie el elemento de nuevo, o deshaga ese paso y nombre el elemento: el
+elemento del proyecto sigue entonces al de la biblioteca maestra. Las revisiones van a `history/` de la biblioteca maestra, con una
+entrada `publish_library` a nombre del remitente. El envío mantiene el archivo de bloqueo `journal/library.lock` en la carpeta
+maestra y compara otra vez bajo él: si dos personas envían a la vez, la segunda se juzga por lo que envió la primera. No se envía nada mientras el historial o la biblioteca no se puedan leer por completo, ni si la biblioteca maestra es un
+proyecto de otro formato de archivo: ábrala y guárdela primero con esta versión. Un elemento sin sitio en ella se lista con el motivo
+y no retiene a los demás. Una carpeta
+bloqueada, una que no se puede escribir y un archivo cambiado mientras tanto son errores, y no se escribe nada. En el editor, un agente
+solo envía a la biblioteca maestra que nombra el proyecto.
+
 Una norma distinta de General tiene su propia biblioteca maestra: `set_library_master`, `set_library_follow`,
-`sync_library` y `pin_library_revision` aceptan `standard` (una norma que el proyecto nombra; General si falta).
+`sync_library`, `publish_library` y `pin_library_revision` aceptan `standard` (una norma que el proyecto nombra; General si falta).
 Una sincronización es de una sola norma: lee los archivos de `library/<norma>/` de su biblioteca maestra, conoce
 los mismos casos que la de General y no cambia ni la lista, ni las fijaciones, ni los elementos de otra norma. Sus
 filas llevan `standard` y se llaman `<norma>:<tipo>:<clave>` (`acme:title_block:Client`), también en `take`; los

@@ -453,6 +453,7 @@ Machine	Kone
 Macro	Makro
 Macro name	Makron nimi
 Macro of the library (default: its only macro)	Kirjaston makro (oletus: sen ainoa makro)
+Macros	Makrot
 Main	Pää
 Main earthing busbar (device) it is connected to; empty: none	Päämaadoituskisko (laite), johon se on liitetty; tyhjä: ei mitään
 Main earthing terminal	Päämaadoituskisko
@@ -878,6 +879,7 @@ Shape	Muoto
 Sheets	Arkit
 Short-circuit current	Oikosulkuvirta
 Short-circuit voltage	Oikosulkujännite
+Show accepted messages again when their text changes	Näytä hyväksytyt viestit uudelleen, kun niiden teksti muuttuu
 Show history	Näytä historia
 Show the logos of the catalogs	Näytä luetteloiden logot
 Show the page that was open last in the reopened project	Näytä uudelleen avatussa projektissa viimeksi auki ollut sivu
