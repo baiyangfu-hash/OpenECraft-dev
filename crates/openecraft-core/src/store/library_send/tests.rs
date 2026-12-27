@@ -740,9 +740,45 @@ fn an_item_that_cannot_be_put_back_does_not_keep_the_others_from_it() {
     assert_ne!(f.memory.read(&path(1)).unwrap(), before[&path(1)]);
     let holds: BTreeMap<String, Option<&[u8]>> = changes.iter().filter_map(|c| c.old.as_ref()).map(|(rel, content)| (rel.to_lowercase(), Some(content.as_slice()))).collect();
     let places = Places { fs: &*f.fs, dir: &dir, changes: &changes, holds: holds.clone(), nonce: f.fs.nonce() };
-    assert!(!places.put_back(&group, &holds));
+    assert_eq!(places.put_back(&group, &holds), Back::Foreign);
     assert_eq!(f.memory.read(&path(0)).unwrap(), b"another program");
     assert_eq!(f.memory.read(&path(1)).unwrap(), before[&path(1)]);
+}
+
+#[test]
+fn a_swap_another_program_comes_between_leaves_nothing_of_the_send() {
+    let f = Folders::new("between");
+    let (_, master) = f.sides("ann");
+    let project = swap(&master);
+    let (dir, before) = (f.dir("master"), f.master_files());
+    let chosen = choice(&project, &master, &[]);
+    let places: Vec<String> = {
+        let p = plan(&project, &master);
+        let changes = select(&project, &master, &p, &chosen, &mut Vec::new());
+        order(&changes).remove(0).into_iter().map(|i| changes[i].rel.clone()).collect()
+    };
+    // Another program writes the place `at` right after the kept contents, or after the first move, were written.
+    for (at, after) in [(1, "rename"), (0, "create")] {
+        let (memory, path, first) = (f.memory.clone(), dir.join(&places[at]), places[0].clone());
+        let mut armed = false;
+        let mut done = false;
+        let fs = Faulty::shared(&f.memory, move |call, on| {
+            if armed && !done && call == "read" {
+                done = true;
+                memory.write(&path, b"another program").unwrap();
+            }
+            armed |= call == after && (after == "rename" && on.ends_with(&first) || after == "create" && on.ends_with(KEPT));
+            Fault::None
+        });
+        let error = send(&fs, &dir, &project, &chosen, f.writer("ann")).unwrap_err();
+        assert!(error.starts_with("Nothing was sent") && error.contains("Another program changed") && error.contains(KEPT) && !error.contains("put back"), "{error}");
+        assert_eq!(f.memory.read(&dir.join(&places[at])).unwrap(), b"another program");
+        let other = dir.join(&places[1 - at]);
+        assert_eq!(f.memory.read(&other).unwrap(), before[&other], "nothing of the send is left");
+        let now = f.master_files();
+        assert!(before.values().all(|content| now.values().any(|c| c == content)), "the content before is kept");
+        f.restore(&before);
+    }
 }
 
 #[test]

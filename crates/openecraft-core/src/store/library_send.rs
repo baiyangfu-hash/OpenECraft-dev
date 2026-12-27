@@ -559,13 +559,24 @@ struct Places<'a> {
     nonce: u64,
 }
 
+/// What the places of a group hold after [`Places::put_back`]; of several the last.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Back {
+    /// Their own contents again.
+    Own,
+    /// That of another program in one of them, nothing of this send.
+    Foreign,
+    /// What was sent, or it cannot be read.
+    Left,
+}
+
 /// Why a file did not take its place.
 struct Stop {
     path: PathBuf,
     why: String,
     /// Its place did not answer after the move: it may be there.
     unknown: bool,
-    /// Items of its group had their places before it and could not all be put back.
+    /// Items of its group had their places before it, and not all are seen to be out of them again.
     changed: bool,
 }
 
@@ -668,13 +679,18 @@ impl Places<'_> {
         for i in group {
             if let Err(mut stop) = self.place(*i, &staged[*i], held) {
                 // The kept contents go only when every place was seen to hold its own again.
-                if !kept.is_empty() && self.put_back(group, &before) {
-                    clear(self.fs, kept.iter());
-                    stop.unknown = false;
-                } else if !kept.is_empty() {
-                    stop.changed = group.first() != Some(i);
-                    let paths: Vec<String> = kept.iter().map(|p| fsys::display_path(p).to_string()).collect();
-                    notes.push(tr_fmt!("Library items of the master library could not be put back: their former contents are in {}", paths.join(", ")));
+                if !kept.is_empty() {
+                    let paths = kept.iter().map(|p| fsys::display_path(p).to_string()).collect::<Vec<_>>().join(", ");
+                    let back = self.put_back(group, &before);
+                    match back {
+                        Back::Own => clear(self.fs, kept.iter()),
+                        Back::Foreign => notes.push(tr_fmt!("Another program changed library items of the master library during the send: the contents before that are in {}", paths)),
+                        Back::Left => {
+                            stop.changed = group.first() != Some(i);
+                            notes.push(tr_fmt!("Library items of the master library could not be put back: their former contents are in {}", paths));
+                        }
+                    }
+                    stop.unknown &= back == Back::Left;
                 }
                 self.holds = before;
                 return Err(stop);
@@ -732,35 +748,35 @@ impl Places<'_> {
     }
 
     /// Gives the places of the changes `group` their contents `before` back, those that hold what was sent: also one whose
-    /// move failed, since only its place tells whether it was made. True when every place was read again and has its own.
-    fn put_back(&self, group: &[usize], before: &BTreeMap<String, Option<&[u8]>>) -> bool {
+    /// move failed, since only its place tells whether it was made. A file of another program stays.
+    fn put_back(&self, group: &[usize], before: &BTreeMap<String, Option<&[u8]>>) -> Back {
         let back = |i: &usize| {
             let c = &self.changes[*i];
             let path = self.dir.join(&c.rel);
-            let Some(content) = before.get(&c.place()).copied().flatten() else { return false };
+            let Some(content) = before.get(&c.place()).copied().flatten() else { return Back::Left };
             let mut wait = Duration::from_millis(20);
             for _ in 0..TRIES {
                 match self.fs.read(&path) {
-                    Ok(now) if now == content => return true,
+                    Ok(now) if now == content => return Back::Own,
                     Ok(now) if now == c.content => {
                         let tmp = beside(&path, self.nonce, KEPT_BACK);
                         let _ = create(self.fs, &tmp, content).and_then(|()| self.fs.rename(&tmp, &path));
                         let _ = self.fs.remove_file(&tmp);
                         if self.fs.read(&path).is_ok_and(|now| now == content) {
-                            return true;
+                            return Back::Own;
                         }
                     }
-                    // Of another program.
-                    Ok(_) => return false,
+                    Ok(_) => return Back::Foreign,
+                    Err(e) if e.kind() == ErrorKind::NotFound => return Back::Foreign,
                     Err(_) => {}
                 }
                 std::thread::sleep(wait);
                 wait *= 2;
             }
-            false
+            Back::Left
         };
-        // Counted, not `all`: that stops at the first item that cannot be put back and leaves the others.
-        group.iter().filter(|i| !back(i)).count() == 0
+        // Every item is put back, also after one that cannot be.
+        group.iter().map(back).max().unwrap_or(Back::Own)
     }
 
     /// Removes the files the items `written` had under their former keys, unless another item has the place now or, before

@@ -4052,3 +4052,4 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 📊 Tubing / piping list	📊 Список труб / трубок
 🔎 Data portal	🔎 Портал данных
 🗄 Parts database	🗄 База данных изделий
+Another program changed library items of the master library during the send: the contents before that are in {}	Другая программа изменила элементы главной библиотеки во время отправки: прежнее содержимое находится в {}
