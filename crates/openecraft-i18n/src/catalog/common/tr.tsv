@@ -123,6 +123,7 @@ Conductor	İletken
 Conductor material	İletken malzemesi
 Configurator	Yapılandırıcı
 Connect	Bağlan
+Connected devices	Bağlı cihazlar
 Connected to	Şuna bağlı
 Connecting…	Bağlanıyor…
 Connection class	Bağlantı sınıfı
@@ -190,6 +191,7 @@ Device tag	Cihaz etiketi
 Device tag of the board (default: the next free one)	Kartın cihaz etiketi (varsayılan: bir sonraki boş etiket)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Montaj sisteminin topraklama iletkeninin gittiği cihaz (topraklama veya eşpotansiyel barası); boş: yok
 Device {}	Cihaz {}
+Device {} already exists	{} cihazı zaten var
 Devices	Cihazlar
 Diameter (mm)	Çap (mm)
 Dimensions	Boyutlar
@@ -365,7 +367,7 @@ Legal and privacy	Yasal bilgiler ve gizlilik
 Legal notice	Künye
 Legal notice of the operator, disclaimer and privacy notice	İşletmecinin künyesi, sorumluluk reddi ve gizlilik bildirimi
 Length	Uzunluk
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Kablo kanalları arasındaki teller ve hortumlar için sayılan uzunluk, mm (0: çizildiği gibi)
+Length counted for what runs along it, in mm (0: as drawn)	Üzerinden geçen her şey için sayılan uzunluk, mm (0: çizildiği gibi)
 Letter-code class	Harf kodu sınıfı
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A ile Z arasındaki harfler, kabul edilen diğer kodlar | işaretinden sonra (QA|FC); boş: sembollerin harfleri
 Level	Seviye
@@ -448,6 +450,7 @@ Name of the copy	Kopyanın adı
 Name of the plot, e.g. the cadastral parcel	Arsanın adı, ör. kadastro parseli
 Name of the point, e.g. a survey point	Noktanın adı, ör. bir ölçüm noktası
 Name of the template	Şablonun adı
+Name of the title block	Antedin adı
 Net	Ağ
 Never	Hiçbir zaman
 New group	Yeni grup
@@ -643,6 +646,7 @@ Power (kW)	Güç (kW)
 Power loss	Güç kaybı
 Power supply unit	Güç kaynağı
 Pre-planning	Ön planlama
+Preferred: the routing takes a longer way along it	Tercihli: döşeme buradan geçmek için daha uzun yolu seçer
 Press	Pres
 Previous page	Önceki sayfa
 Price	Fiyat
@@ -717,6 +721,7 @@ Remove the level	Seviyeyi kaldır
 Remove the lightning protection system	Yıldırımdan korunma sistemini kaldır
 Remove the reference point	Referans noktasını kaldır
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} geçmiş kaydı ve {} dosya kaldırıldı; veritabanı {} MB yerine {} MB
+Removes the point	Noktayı kaldırır
 Rename the devices whose letters do not fit the scheme	Harfleri düzene uymayan cihazları yeniden adlandır
 Repair	Onarım
 Report	Rapor
@@ -764,6 +769,7 @@ Saved catalog {}	{} kataloğu kaydedildi
 Saved user {}	{} kullanıcısı kaydedildi
 Saved {}	{} kaydedildi
 Scale	Ölçek
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Çizimin ölçeği: anteti 20 kat büyük çizilmiş 1:20 bir çizim için 20 (varsayılan: 1)
 Scenarios	Senaryolar
 Schematic	Şema
 Screw	Vida
@@ -796,6 +802,7 @@ Sign in with Cloudflare Access in the web browser…	Web tarayıcısında Cloudf
 Sign out	Oturumu kapat
 Sign the report	Raporu imzala
 Signal lamp	Sinyal lambası
+Signal range	Sinyal aralığı
 Signal type	Sinyal türü
 Signature	İmza
 Signed	İmzalandı
@@ -937,6 +944,7 @@ Unknown macro	Bilinmeyen makro
 Unknown macro box	Bilinmeyen makro kutusu
 Unknown name {} in the formula	Formülde bilinmeyen ad {}
 Unknown node: {}	Bilinmeyen düğüm: {}
+Unknown object class: {}	Bilinmeyen nesne sınıfı: {}
 Unknown option {}	Bilinmeyen seçenek {}
 Unknown parameter: {}	Bilinmeyen parametre: {}
 Unknown part: {}	Bilinmeyen parça: {}

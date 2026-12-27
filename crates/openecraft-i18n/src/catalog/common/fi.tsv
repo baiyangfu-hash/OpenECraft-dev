@@ -137,6 +137,7 @@ Conductor	Johdin
 Conductor material	Johdinmateriaali
 Configurator	Konfiguraattori
 Connect	Yhdistä
+Connected devices	Liitetyt laitteet
 Connected to	Yhdistetty kohteeseen
 Connecting…	Yhdistetään…
 Connection class	Yhteysluokka
@@ -207,6 +208,7 @@ Device tag	Laitetunnus
 Device tag of the board (default: the next free one)	Piirilevyn laitetunnus (oletus: seuraava vapaa)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Laite, johon telineen maadoitusjohdin kulkee (maadoitus- tai potentiaalintasauskisko); tyhjä: ei mitään
 Device {}	Laite {}
+Device {} already exists	Laite {} on jo olemassa
 Devices	Laitteet
 Diameter (mm)	Halkaisija (mm)
 Dimensions	Mitat
@@ -310,6 +312,7 @@ Functions	Toiminnot
 Fuse	Sulake
 General	Yleiset
 Generate	Luo
+Generating the report	Luodaan raporttia
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generaattorin liitäntäkotelo (laite), johon ketjut tulevat, sieltä DC-pääkaapeli kullekin vaihtosuuntaajalle; tyhjä: ei mitään
 Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen sivujen lukitus poistetaan
@@ -403,7 +406,7 @@ Legal and privacy	Oikeudelliset tiedot ja tietosuoja
 Legal notice	Oikeudelliset tiedot
 Legal notice of the operator, disclaimer and privacy notice	Ylläpitäjän oikeudelliset tiedot, vastuuvapauslauseke ja tietosuojaseloste
 Length	Pituus
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Johdoille ja letkuille johtokourujen välillä laskettava pituus, mm (0: kuten piirretty)
+Length counted for what runs along it, in mm (0: as drawn)	Kaikelle sitä pitkin kulkevalle laskettava pituus, mm (0: kuten piirretty)
 Letter-code class	Kirjaintunnuksen luokka
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Kirjaimet A:sta Z:aan, muut hyväksytyt tunnukset |-merkin jälkeen (QA|FC); tyhjä: symbolien kirjaimet
 Level	Pinnankorkeus
@@ -446,7 +449,6 @@ Machine	Kone
 Macro	Makro
 Macro name	Makron nimi
 Macro of the library (default: its only macro)	Kirjaston makro (oletus: sen ainoa makro)
-Macro placeholder values by name	Makron paikkamerkkien arvot nimen mukaan
 Main	Pää
 Main earthing busbar (device) it is connected to; empty: none	Päämaadoituskisko (laite), johon se on liitetty; tyhjä: ei mitään
 Main earthing terminal	Päämaadoituskisko
@@ -497,6 +499,7 @@ Name of the copy	Kopion nimi
 Name of the plot, e.g. the cadastral parcel	Tontin nimi, esim. kiinteistötunnus
 Name of the point, e.g. a survey point	Pisteen nimi, esim. mittapiste
 Name of the template	Mallin nimi
+Name of the title block	Nimiön nimi
 Name of the title block (one of the project's own is replaced)	Nimiön nimi (projektin oma vastaava korvataan)
 Names changed because the target does not accept them: {}	Nimet muutettu, koska kohde ei hyväksy niitä: {}
 Net	Verkko
@@ -713,6 +716,7 @@ Power (kW)	Teho (kW)
 Power loss	Häviöteho
 Power supply unit	Virtalähde
 Pre-planning	Esisuunnittelu
+Preferred: the routing takes a longer way along it	Suosittu: reititys kulkee sitä pitkin, vaikka matka olisi pidempi
 Press	Puristin
 Previous page	Edellinen sivu
 Price	Hinta
@@ -790,6 +794,7 @@ Remove the level	Poista taso
 Remove the lightning protection system	Poista ukkossuojaus
 Remove the reference point	Poista vertailupiste
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Poistettiin {} historiamerkintää ja {} tiedostoa; tietokanta on {} Mt eikä {} Mt
+Removes the point	Poistaa pisteen
 Rename the devices whose letters do not fit the scheme	Nimeä uudelleen laitteet, joiden kirjaimet eivät sovi skeemaan
 Repair	Korjaus
 Report	Raportti
@@ -840,6 +845,7 @@ Saved user {}	Käyttäjä {} tallennettiin
 Saved {}	Tallennettu {}
 Scale	Mittakaava
 Scale of the drawing: 100 for 1:100	Piirustuksen mittakaava: 100 arvolle 1:100
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Piirustuksen mittakaava: 20, kun se on 1:20 ja otsikkotaulu on piirretty 20 kertaa suurempana (oletus: 1)
 Scenarios	Skenaariot
 Schematic	Piirikaavio
 Screw	Ruuvi
@@ -874,6 +880,7 @@ Sign in with Cloudflare Access in the web browser…	Cloudflare Access-kirjautum
 Sign out	Kirjaudu ulos
 Sign the report	Allekirjoita pöytäkirja
 Signal lamp	Merkkivalo
+Signal range	Signaalialue
 Signal type	Signaalityyppi
 Signature	Allekirjoitus
 Signed	Allekirjoitettu
@@ -1026,6 +1033,7 @@ Unknown macro	Tuntematon makro
 Unknown macro box	Tuntematon makrolaatikko
 Unknown name {} in the formula	Tuntematon nimi {} kaavassa
 Unknown node: {}	Tuntematon solmu: {}
+Unknown object class: {}	Tuntematon objektiluokka: {}
 Unknown option {}	Tuntematon vaihtoehto {}
 Unknown page: {}	Tuntematon sivu: {}
 Unknown parameter: {}	Tuntematon parametri: {}

@@ -570,7 +570,7 @@ refer to each other (the registry kinds take an `&Analysis`).
 ## Format language on the web target
 
 `openecraft_base::format_lang` (roadmap 2.7, ADR 0007) is the expression language of block
-properties: lexer, parser, printer, values with units, a tree evaluator with a step budget (the oracle of the tests), a compiler to a flat instruction list (`compile.rs`: constants folded, `let` values computed once; every format runs compiled, programs of block properties are cached by the hash of their bound text in `block_format`), the definitions of lists of values (`entries.rs`: `each point in …` and the parts of an entry; `block_format::lists` counts and computes them), a cost estimate (`cost.rs`: the steps of the longest way through a program, set reads weighted by the largest size of the set in the project; the instruction of a filtered path or a set function counts each element it visits and weights its filter and element arguments by the elements they run over), sets (`sets.rs`: paths with a filter `[kind = "PE"]` and the functions `filter`, `map`, `sort`, `distinct`, `first`, `last`, `nth`, `any`, `all`, `none`, built as one `Node` that the tree evaluator and the compiled program run alike; the aggregates `count`, `sum`, `avg`, `min`, `max`, `median`, `mode`, `stddev`, `distinct_count` are rows of the function table; the model answers `Resolve::members` and `Resolve::value_at`; the set hops `device_functions`, `connection_points`, `target`, `device_parts`, `channels`, `page` and `project` are `schema::path::hop`, and `block_format` binds, checks and renames the names read at the elements of a set),
+properties: lexer, parser, printer, values with units, a tree evaluator with a step budget (the oracle of the tests), a compiler to a flat instruction list (`compile.rs`: constants folded, `let` values computed once; every format runs compiled, programs of block properties are cached by the hash of their bound text in `block_format`), the definitions of lists of values (`entries.rs`: `each point in …` and the parts of an entry; `block_format::lists` counts and computes them), a cost estimate (`cost.rs`: the steps of the longest way through a program, set reads weighted by the largest size of the set in the project; the instruction of a filtered path or a set function counts each element it visits and weights its filter and element arguments by the elements they run over), sets (`sets.rs`: paths with a filter `[kind = "PE"]` and the functions `filter`, `map`, `sort`, `distinct`, `first`, `last`, `nth`, `any`, `all`, `none`, built as one `Node` that the tree evaluator and the compiled program run alike; the aggregates `count`, `sum`, `avg`, `min`, `max`, `median`, `mode`, `stddev`, `distinct_count` are rows of the function table; the model answers `Resolve::members` and `Resolve::value_at`; the set hops `device_functions`, `connection_points`, `target`, `signal_target`, `device_parts`, `channels`, `page` and `project` are `schema::path::hop`, and `block_format` binds, checks and renames the names read at the elements of a set),
 mathematics on `libm`. The functions that take evaluated values are tables by area in
 `format_lang/functions/{text,math,dates,units}.rs` (the core ones in `eval.rs`): name, number of
 values, a cost in steps (a fixed share and a share by the size of the texts it looks at, charged the
@@ -805,12 +805,12 @@ runs only that part (about a minute at 500 pages on an idle machine), `forms` on
   (`history.rs`, a thin wrapper over `engine`) applies them as steps. Nothing finds a change by
   comparing the open project afterwards (2.3's last pull request removed `History::track`,
   `track_as`, `amend` and `Prj::legacy_mut`). Heavy payloads (part models, embedded documents) are shared
-  with `Arc` so that copies stay cheap, and so are the pages: `Project::pages` is a `PageList`
-  (`model/page_list.rs`), whose clone copies no page and which copies a shared page when it is
+  with `Arc` so that copies stay cheap, and so are the pages and the enclosures of the panel layout: `Project::pages` and `Layout::enclosures` are a `SharedList`
+  (`model/shared_list.rs`), whose clone copies no row and which copies a shared row when it is
   changed. The committed project, `Session::snapshot`, the inputs of the queries and the project a
-  declared check or report gets (`Reader::view`) hold the same pages. A walk with `iter_mut` copies every
-  shared page it is handed: pick the pages first (`iter_mut().filter(…)`, `.find(…)`,
-  `Project::whole_pages_mut_if`), or use `PageList::update` when only the change itself tells. Derived state is written in one of four places, each
+  declared check or report gets (`Reader::view`) hold the same rows. A walk with `iter_mut` copies every
+  shared row it is handed: pick the rows first (`iter_mut().filter(…)`, `.find(…)`,
+  `Project::whole_pages_mut_if`), or use `SharedList::update` when only the change itself tells. Derived state is written in one of four places, each
   before the history starts or inside a step: `Project::normalize` and the working copy of a
   project folder run on the project before `History::new` / `History::replace`; the client
   number a project takes when it becomes a working copy later (`Session::work_on_copy`) is

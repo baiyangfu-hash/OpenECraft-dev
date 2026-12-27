@@ -107,6 +107,7 @@ Certificates	Zertifikate	Certificats	Certificados
 Change	Änderung	Modification	Cambio
 Changing the data or the results afterwards takes the signature away.	Werden Daten oder Ergebnisse danach geändert, entfällt die Unterschrift.	Modifier ensuite les données ou les résultats retire la signature.	Cambiar después los datos o los resultados retira la firma.
 Channel	Kanal	Canal	Canal
+Channel designation	Kanalbezeichnung	Désignation du canal	Designación del canal
 Characteristic	Charakteristik	Caractéristique	Característica
 Charging points	Ladepunkte	Points de charge	Puntos de carga
 Check	Prüfung	Contrôle	Revisión
@@ -143,6 +144,7 @@ Conductor	Leitung	Conducteur	Conductor
 Conductor material	Leitermaterial	Matériau de l'âme	Material del conductor
 Configurator	Konfigurator	Configurateur	Configurador
 Connect	Verbinden	Connecter	Conectar
+Connected devices	Angeschlossene Betriebsmittel	Appareils raccordés	Dispositivos conectados
 Connected to	Verbunden mit	Relié à	Conectado a
 Connecting…	Verbinde …	Connexion…	Conectando…
 Connection class	Verbindungsklasse	Classe de liaison	Clase de conexión
@@ -214,6 +216,7 @@ Device tag	Betriebsmittelkennzeichen	Repère d'appareil	Designación de disposit
 Device tag of the board (default: the next free one)	Betriebsmittelkennzeichen der Platine (Standard: das nächste freie)	Repère d'appareil de la carte (par défaut : le prochain libre)	Identificador del equipo de la placa (por defecto: el siguiente libre)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Gerät, zu dem der Erdungsleiter der Unterkonstruktion führt (Erdungs- oder Potentialausgleichsschiene); leer: keines	Appareil auquel mène le conducteur de terre du support (barre de terre ou de liaison équipotentielle) ; vide : aucun	Equipo al que va el conductor de tierra de la estructura (barra de tierra o de equipotencialidad); vacío: ninguno
 Device {}	Betriebsmittel {}	Appareil {}	Dispositivo {}
+Device {} already exists	Betriebsmittel {} existiert bereits	L'appareil {} existe déjà	El equipo {} ya existe
 Devices	Betriebsmittel	Appareils	Dispositivos
 Diameter (mm)	Durchmesser (mm)	Diamètre (mm)	Diámetro (mm)
 Dimensions	Abmessungen	Dimensions	Dimensiones
@@ -319,6 +322,7 @@ Functions	Funktionen	Fonctions	Funciones
 Fuse	Sicherung	Fusible	Fusible
 General	Allgemein	Général	General
 Generate	Erzeugen	Générer	Generar
+Generating the report	Der Bericht wird erzeugt	Génération du rapport	Generando el informe
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatoranschlusskasten (Gerät), zu dem die Strings führen, von dort eine DC-Hauptleitung zu jedem Wechselrichter; leer: keiner	Boîte de jonction générateur (appareil) vers laquelle vont les chaînes, de là un câble principal DC vers chaque onduleur ; vide : aucune	Caja de conexión del generador (equipo) a la que van los strings, desde allí un cable principal de CC a cada inversor; vacío: ninguna
 Geometry	Geometrie	Géométrie	Geometría
 Gives back a working section that a branch holds, without merging it: the project may change it again, the branch stays	Gibt einen Arbeitsabschnitt zurück, den ein Zweig hält, ohne ihn zusammenzuführen: Das Projekt darf ihn wieder ändern, der Zweig bleibt	Rend une section de travail qu'une branche retient, sans la fusionner : le projet peut de nouveau la modifier, la branche reste	Devuelve una sección de trabajo que retiene una rama, sin fusionarla: el proyecto puede volver a cambiarla, la rama se queda
@@ -418,7 +422,7 @@ Legal and privacy	Rechtliches und Datenschutz	Mentions légales et confidentiali
 Legal notice	Impressum	Mentions légales	Aviso legal
 Legal notice of the operator, disclaimer and privacy notice	Impressum des Betreibers, Haftungsausschluss und Datenschutzerklärung	Mentions légales de l'exploitant, clause de non-responsabilité et déclaration de confidentialité	Aviso legal del operador, exención de responsabilidad y aviso de privacidad
 Length	Länge	Longueur	Longitud
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Länge in mm, die für Drähte und Schläuche zwischen Kabelkanälen zählt (0: wie gezeichnet)	Longueur en mm comptée pour les fils et les tuyaux entre goulottes (0 : comme dessinée)	Longitud en mm que cuenta para cables y mangueras entre canaletas (0: como está dibujada)
+Length counted for what runs along it, in mm (0: as drawn)	Länge in mm, die für alles zählt, was darin verläuft (0: wie gezeichnet)	Longueur en mm comptée pour tout ce qui l'emprunte (0 : comme dessinée)	Longitud en mm que cuenta para todo lo que discurre por ella (0: como está dibujada)
 Letter-code class	Kennbuchstabenklasse	Classe des codes lettres	Clase del código de letras
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Buchstaben A bis Z, weitere zulässige Kennbuchstaben nach | (QA|FC); leer: die Buchstaben der Symbole	Lettres A à Z, autres codes admis après | (QA|FC) ; vide : les lettres des symboles	Letras de la A a la Z, otros códigos admitidos tras | (QA|FC); vacío: las letras de los símbolos
 Level	Etage	Niveau	Nivel
@@ -513,6 +517,7 @@ Name of the copy	Name der Kopie	Nom de la copie	Nombre de la copia
 Name of the plot, e.g. the cadastral parcel	Name des Grundstücks, z. B. das Flurstück	Nom du terrain, p. ex. la parcelle cadastrale	Nombre de la parcela, p. ej. la parcela catastral
 Name of the point, e.g. a survey point	Name des Punkts, z. B. ein Vermessungspunkt	Nom du point, p. ex. un point géodésique	Nombre del punto, p. ej. un punto topográfico
 Name of the template	Name der Vorlage	Nom du modèle	Nombre de la plantilla
+Name of the title block	Name des Schriftfelds	Nom du cartouche	Nombre del cajetín
 Name of the title block (one of the project's own is replaced)	Name des Schriftfelds (ein eigenes des Projekts wird ersetzt)	Nom du cartouche (un cartouche propre au projet est remplacé)	Nombre del cajetín (uno propio del proyecto se sustituye)
 Name of the working section (snake_case)	Name des Arbeitsabschnitts (snake_case)	Nom de la section de travail (snake_case)	Nombre de la sección de trabajo (snake_case)
 Names changed because the target does not accept them: {}	Namen geändert, weil das Ziel sie nicht annimmt: {}	Noms modifiés parce que la cible ne les accepte pas : {}	Nombres cambiados porque el destino no los acepta: {}
@@ -735,6 +740,7 @@ Power loss	Verlustleistung	Puissance dissipée	Potencia disipada
 Power supply unit	Netzteil	Bloc d'alimentation	Fuente de alimentación
 Pre-planning	Vorplanung	Préplanification	Preplanificación
 Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1	Pfad des Vorplanungssegments, das statt einer Seite die geplanten Betriebsmittel des Makros erhält, z. B. Anlage/Bereich 1	Chemin du segment de préplanification qui reçoit les appareils planifiés de la macro au lieu d'une page, p. ex. Usine/Zone 1	Ruta del segmento de preplanificación que recibe los equipos planificados de la macro en lugar de una página, p. ej. Planta/Área 1
+Preferred: the routing takes a longer way along it	Bevorzugt: Die Verlegung nimmt einen längeren Weg darin in Kauf	Préféré : le routage accepte un trajet plus long pour l'emprunter	Preferida: el tendido acepta un recorrido más largo por ella
 Press	Presse	Presse	Prensa
 Previous page	Vorherige Seite	Page précédente	Página anterior
 Price	Preis	Prix	Precio
@@ -813,6 +819,7 @@ Remove the level	Ebene entfernen	Supprimer le niveau	Eliminar el nivel
 Remove the lightning protection system	Blitzschutzsystem entfernen	Supprimer le système de protection contre la foudre	Eliminar el sistema de protección contra el rayo
 Remove the reference point	Bezugspunkt entfernen	Supprimer le point de référence	Eliminar el punto de referencia
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} Historieneinträge und {} Dateien entfernt; die Datenbank hat {} MB statt {} MB	{} entrées d'historique et {} fichiers supprimés ; la base de données fait {} Mo au lieu de {} Mo	Se eliminaron {} entradas de historial y {} archivos; la base de datos ocupa {} MB en lugar de {} MB
+Removes the point	Entfernt den Punkt	Supprime le point	Elimina el punto
 Rename the devices whose letters do not fit the scheme	Die Betriebsmittel umbenennen, deren Buchstaben nicht zum Schema passen	Renommer les appareils dont les lettres ne conviennent pas au schéma	Renombrar los dispositivos cuyas letras no encajan con el esquema
 Repair	Instandsetzung	Réparation	Reparación
 Report	Bericht	Rapport	Informe
@@ -866,6 +873,7 @@ Saved user {}	Benutzer {} gespeichert	Utilisateur {} enregistré	Usuario {} guar
 Saved {}	{} gespeichert	{} enregistré	{} guardado
 Scale	Maßstab	Échelle	Escala
 Scale of the drawing: 100 for 1:100	Maßstab der Zeichnung: 100 für 1:100	Échelle du dessin : 100 pour 1:100	Escala del dibujo: 100 para 1:100
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Maßstab der Zeichnung: 20 bei 1:20, wenn das Schriftfeld 20-mal so groß gezeichnet ist (Vorgabe: 1)	Échelle du dessin : 20 pour un dessin au 1:20, dont le cartouche est dessiné 20 fois plus grand (par défaut : 1)	Escala del dibujo: 20 para uno a 1:20, cuyo cajetín está dibujado 20 veces más grande (por defecto: 1)
 Scenarios	Szenarien	Scénarios	Escenarios
 Schematic	Schaltplan	Schéma	Esquema
 Screw	Schraube	Vis	Tornillo
@@ -900,6 +908,7 @@ Sign in with Cloudflare Access in the web browser…	Anmeldung mit Cloudflare Ac
 Sign out	Abmelden	Se déconnecter	Cerrar sesión
 Sign the report	Protokoll unterschreiben	Signer le rapport	Firmar el informe
 Signal lamp	Meldeleuchte	Témoin d'avertissement	Luz de aviso
+Signal range	Signalbereich	Plage du signal	Rango de la señal
 Signal type	Signalart	Type de signal	Tipo de señal
 Signature	Unterschrift	Signature	Firma
 Signed	Unterschrieben	Signé	Firmado
@@ -1010,7 +1019,7 @@ The project name is empty	Der Projektname ist leer	Le nom du projet est vide	El 
 The project was renamed or moved since the last commit, which has it as {}	Das Projekt wurde seit dem letzten Commit umbenannt oder verschoben, dort heißt es {}	Le projet a été renommé ou déplacé depuis le dernier commit, où il se nomme {}	El proyecto se renombró o se movió desde el último commit, donde figura como {}
 The reference drawing {} has no linked file	Die Referenzzeichnung {} hat keine verknüpfte Datei	Le dessin de référence {} n'a pas de fichier lié	El dibujo de referencia {} no tiene archivo vinculado
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Der Bezugspunkt des Grundstücks hat keine Breite und Länge: Die Sonne lässt sich nicht einordnen	Le point de référence du terrain n'a ni latitude ni longitude : le soleil ne peut pas être situé	El punto de referencia de la parcela no tiene latitud ni longitud: no se puede situar el sol
-The repository has no remote, which is the place its commits are shared at. Add one with: git remote add origin <address>	Das Repository hat kein Remote, also keinen Ort, an dem seine Commits geteilt werden. Fügen Sie eines hinzu mit: git remote add origin <Adresse>	Le dépôt n'a pas de dépôt distant, l'endroit où ses commits sont partagés. Ajoutez-en un avec : git remote add origin <adresse>	El repositorio no tiene remoto, el lugar donde se comparten sus commits. Añada uno con: git remote add origin <dirección>
+The repository has no remote, which is the place its commits are shared at: add one first	Das Repository hat kein Remote, also keinen Ort, an dem seine Commits geteilt werden: Fügen Sie zuerst eines hinzu	Le dépôt n'a pas de dépôt distant, l'endroit où ses commits sont partagés : ajoutez-en d'abord un	El repositorio no tiene remoto, el lugar donde se comparten sus commits: añada uno primero
 The repository has several remotes: choose one	Das Repository hat mehrere Remotes: Wählen Sie eines	Le dépôt a plusieurs dépôts distants : choisissez-en un	El repositorio tiene varios remotos: elija uno
 The required values are not reached	Die geforderten Werte werden nicht erreicht	Les valeurs requises ne sont pas atteintes	No se alcanzan los valores requeridos
 The required values are reached	Die geforderten Werte werden erreicht	Les valeurs requises sont atteintes	Se alcanzan los valores requeridos
@@ -1023,6 +1032,7 @@ The upstream branch {} is gone	Der Upstream-Branch {} ist nicht mehr da	La branc
 The values of the operation journal could not be taken: {}	Die Werte des Operationsjournals konnten nicht übernommen werden: {}	Les valeurs du journal des transactions n'ont pas pu être reprises : {}	No se pudieron tomar los valores del diario de operaciones: {}
 There is a connection symbol at this point already	An diesem Punkt gibt es schon ein Verbindungssymbol	Il y a déjà un symbole de liaison à ce point	Ya hay un símbolo de conexión en este punto
 There is no conflict {}	Es gibt keinen Konflikt {}	Il n'y a pas de conflit {}	No hay ningún conflicto {}
+There is no variant {}	Es gibt keine Variante {}	Il n'y a pas de variante {}	No hay ninguna variante {}
 Thermal	Thermik	Thermique	Térmica
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Diese Seite setzt keine Cookies, verwendet kein Tracking und lädt nichts von anderen Servern.	Cette page ne dépose aucun cookie, n'utilise aucun traçage et ne charge rien depuis d'autres serveurs.	Esta página no usa cookies ni seguimiento y no carga nada de otros servidores.
 This text cannot be typed into	In diesen Text kann nicht geschrieben werden	Ce texte ne peut pas être saisi	En este texto no se puede escribir
@@ -1065,6 +1075,7 @@ Unknown macro	Unbekanntes Makro	Macro inconnue	Macro desconocida
 Unknown macro box	Unbekannter Makrokasten	Boîte de macro inconnue	Caja de macro desconocida
 Unknown name {} in the formula	Unbekannter Name {} in der Formel	Nom inconnu {} dans la formule	Nombre desconocido {} en la fórmula
 Unknown node: {}	Unbekannter Knoten: {}	Nœud inconnu : {}	Nodo desconocido: {}
+Unknown object class: {}	Unbekannte Objektklasse: {}	Classe d'objet inconnue : {}	Clase de objeto desconocida: {}
 Unknown option {}	Unbekannte Option {}	Option inconnue {}	Opción desconocida {}
 Unknown page: {}	Unbekannte Seite: {}	Page inconnue : {}	Página desconocida: {}
 Unknown parameter: {}	Unbekannter Parameter: {}	Paramètre inconnu : {}	Parámetro desconocido: {}
@@ -1092,6 +1103,8 @@ User name	Benutzername	Nom d'utilisateur	Nombre de usuario
 Users	Benutzer	Utilisateurs	Usuarios
 VAT ID	Umsatzsteuer-ID	Numéro de TVA	NIF-IVA
 Value	Wert	Valeur	Valor
+Value set of the macro; values given too come first	Wertesatz des Makros; zusätzlich angegebene Werte gehen vor	Jeu de valeurs de la macro ; les valeurs données en plus priment	Conjunto de valores de la macro; los valores indicados además tienen prioridad
+Values of the macro's parameters and placeholders by name	Werte der Parameter und Platzhalter des Makros nach Name	Valeurs des paramètres et des espaces réservés de la macro par nom	Valores de los parámetros y marcadores de posición de la macro por nombre
 Variant	Variante	Variante	Variante
 Variant of the macro (default: its first)	Variante des Makros (Standard: seine erste)	Variante de la macro (par défaut : la première)	Variante de la macro (por defecto: la primera)
 Verified	Nachgewiesen	Vérifié	Verificado
@@ -1139,6 +1152,7 @@ Zoom in	Vergrößern	Zoom avant	Acercar
 Zoom out	Verkleinern	Zoom arrière	Alejar
 Zs max (Ω)	Zs max (Ω)	Zs max (Ω)	Zs máx (Ω)
 access denied	Zugriff verweigert	accès refusé	acceso denegado
+another program changed it	ein anderes Programm hat ihn geändert	un autre programme l'a modifiée	otro programa la ha modificado
 approved	genehmigt	approuvé	aprobado
 bonded	angeschlossen	relié	conectado
 file or folder not found	Datei oder Ordner nicht gefunden	fichier ou dossier introuvable	archivo o carpeta no encontrado
@@ -1180,6 +1194,7 @@ yes	ja	oui	sí
 {} is missing at this revision	{} fehlt in dieser Revision	{} manque dans cette révision	{} falta en esta revisión
 {} is no 19-inch rack	{} ist kein 19-Zoll-Rack	{} n'est pas une baie 19 pouces	{} no es un rack de 19 pulgadas
 {} is no list	{} ist keine Liste	{} n'est pas une liste	{} no es una lista
+{} is no parameter of the macro	{} ist kein Parameter des Makros	{} n'est pas un paramètre de la macro	{} no es un parámetro de la macro
 {} is not a PNG or JPEG image	{} ist kein PNG- oder JPEG-Bild	{} n'est pas une image PNG ou JPEG	{} no es una imagen PNG o JPEG
 {} is not a number	{} ist keine Zahl	{} n'est pas un nombre	{} no es un número
 {} is not a room	{} ist kein Raum	{} n'est pas une salle	{} no es una sala

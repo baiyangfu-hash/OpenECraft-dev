@@ -290,12 +290,8 @@ pub(crate) fn wire_number(prj: &Project, net: &Net) -> String {
 }
 
 /// Different numbers of one connection (e.g. after joining two): those of its points
-/// placed by hand, else those of its points placed for a number, and of its wires.
-pub fn numbers_of(prj: &Project, net: &Net) -> Vec<String> {
-    numbers_in(prj, &crate::model::connection::Index::new(prj, net.wires.iter().map(|w| w.0)), net)
-}
-
-/// [`numbers_of`] with the definition points of `index` (built once for many).
+/// placed by hand, else those of its points placed for a number, and of its wires. `index`
+/// has the definition points (built once for many).
 #[allow(deprecated)]
 pub fn numbers_in(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> Vec<String> {
     let points = crate::model::connection::definition_points_of(index, &net.wires);
@@ -331,6 +327,39 @@ pub fn wire_numbers_by_page(prj: &Project, open: &Netlist) -> Vec<HashMap<u64, S
         if !number.is_empty() {
             for &(page, id) in &unit.wires {
                 out[page].insert(id, number.clone());
+            }
+        }
+    }
+    out
+}
+
+/// The numbers of the connections on a page, each with the wire it stands on.
+pub type NumbersDrawn = Vec<(u64, String)>;
+
+/// The number of each connection on the page `page` (empty: it has none) in the order they are drawn,
+/// with the wire it stands on ([`label_wire`]).
+pub fn numbers_drawn(prj: &Project, open: &Netlist, page: usize) -> NumbersDrawn {
+    let nets: Vec<&Net> = open.nets.iter().filter(|n| n.wires.iter().any(|w| w.0 == page)).collect();
+    let index = crate::model::connection::Index::new(prj, nets.iter().flat_map(|n| n.wires.iter().map(|w| w.0)));
+    let drawn = |unit: Cow<Net>| Some((label_wire(&prj.pages[page], page, &unit)?.id, number_in(prj, &index, &unit)));
+    nets.into_iter().flat_map(|n| units_of(prj, n)).filter_map(drawn).collect()
+}
+
+/// [`numbers_drawn`] of every page (by page index) with each connection numbered once, not once
+/// per page it runs over: for what draws all pages one after the other.
+pub fn numbers_drawn_by_page(prj: &Project, open: &Netlist) -> Vec<NumbersDrawn> {
+    let index = crate::model::connection::Index::all(prj);
+    let mut out = vec![Vec::new(); prj.pages.len()];
+    for unit in open.nets.iter().flat_map(|n| units_of(prj, n)) {
+        let number = number_in(prj, &index, &unit);
+        // The wires of the unit by page: `label_wire` looks at those of its page only.
+        let mut on: std::collections::BTreeMap<usize, Net> = std::collections::BTreeMap::new();
+        for &(page, id) in &unit.wires {
+            on.entry(page).or_default().wires.push((page, id));
+        }
+        for (page, part) in on {
+            if let Some(w) = label_wire(&prj.pages[page], page, &part) {
+                out[page].push((w.id, number.clone()));
             }
         }
     }

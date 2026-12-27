@@ -122,8 +122,8 @@ pages restent là où on les a déplacées (p. ex. la page d'un tableau dans la 
 qu'un bloc de rapports donne à ses pages le placent dans la structure. `list_report_tree`
 liste les blocs en arbre par ces niveaux (d'abord les niveaux de fonction, `=A1` au-dessus
 de `=A1.P2`, puis les emplacements, dans l'ordre de la gestion de structure) avec leurs
-pages ; les pages fixes issues d'un autre projet sont marquées `frozen`, celles d'un bloc
-que ce projet n'a pas se placent au niveau de leur propre structure.
+pages ; les pages fixes sont marquées `frozen`, celles issues d'un autre projet et celles
+détachées se placent au niveau de leur propre structure.
 `update_report_level` génère à nouveau les pages des blocs d'un niveau et des niveaux
 inférieurs (`--function A1` : `=A1` et `=A1.P2`, pas `=A10` ; `--location` le
 restreint, aucun des deux : tout le projet) ; les autres blocs gardent leurs pages et
@@ -133,6 +133,13 @@ ses pages) ; une page verrouillée ou protégée l'empêche. Chacune est une ét
 d'annulation. Le volet *Blocs de rapports* montre le même arbre, un bloc avec le nombre
 de ses pages et de ses pages figées, et chaque niveau a des boutons pour générer à
 nouveau ses blocs et pour les supprimer.
+
+**Pages d'un bloc de rapports** : un bloc et ses pages sont liés par un identifiant caché ; un
+bloc peut donc être renommé, et un autre prendre son ancien nom, sans qu'une page change de bloc.
+Les pages figées restent même sans lignes, et un projet garde
+sa dernière page. *Lignes minimales d'un groupe* (`group_rows=`) sert à plusieurs groupes sur une
+page : un groupe qui commencerait au bas d'une page avec moins de lignes commence sur la
+suivante ; un groupe plus long qu'une page continue sur les pages qui suivent.
 
 **Périmé et figé** : un bloc de rapports garde une empreinte du rapport dont ses pages ont
 été générées. Quand le rapport a changé depuis, le volet montre le bloc comme *Périmé*, et
@@ -145,6 +152,25 @@ sauts de page sont les anciens. *Figé* (`set_report_block name= frozen=true`) g
 d'un bloc telles qu'elles sont maintenant : elles ne changent plus avec le projet et aucune
 commande ne les génère à nouveau, jusqu'à ce que le bloc soit libéré. Un bloc qui suit le
 projet n'est périmé que si ses pages ne peuvent pas suivre.
+`generate_report_blocks out_of_date=true` ne génère que les blocs périmés et nomme ceux qu'il
+laisse parce qu'une de leurs pages est verrouillée ou protégée ; en dernière étape d'un lot, il met
+les rapports à jour dans l'étape d'annulation du lot. *Détacher les pages*
+(`detach_report_pages name=`) fait des pages d'un bloc figé des pages indépendantes qui gardent
+leur contenu : le bloc n'en a plus jusqu'à ce qu'il soit libéré et généré.
+Le réglage *Générer à nouveau les blocs de rapports périmés après un lot*
+(`project.regenerate_report_blocks`, désactivé par défaut) le fait à la fin de chaque lot de
+commandes : `batch`, `run_code`, un script enregistré et chaque projet de `run_script`, dans
+l'étape d'annulation du lot et dans la langue des pages. Les pages de rapport supprimées dans
+le lot reviennent, et un bloc jamais généré reçoit ses pages. Un bloc avec une page
+verrouillée ou protégée reste périmé et est nommé, une fois par raison.
+Quand un plugin répond au lot par une modification à lui, les blocs sont générés après elle,
+dans l'étape d'annulation de sa dernière réponse. Dans l'éditeur, les pages viennent dès que
+l'analyse est prête ; après une modification ou une annulation avant cela, les blocs restent périmés.
+Avec des pages pour chaque groupe, un
+rapport sans lignes n'a pas de page, sauf si le bloc en garde une (*Une page sans lignes tant
+qu'aucun groupe n'en a*, `set_report_block name= empty_page=true`) : cette page garde son identité,
+son nom et sa place quand le premier groupe arrive et quand le dernier disparaît ; seule sa
+description est écrite à nouveau chaque fois.
 
 ## Formulaires
 
@@ -165,7 +191,21 @@ lignes qui le dépassent coupées à ses bords, les attributs comme les espaces 
 donnés pour leurs étiquettes (`DRAWINGTITLE1={page.description}`), les blocs imbriqués
 décomposés, les calques non tracés omis. Un rectangle moins haut que la zone du
 cartouche se place en bas à droite de celle-ci ; un plus haut demande sa hauteur comme
-hauteur du cartouche du cadre (`set_frame title_height=…`). Un élément image garde
+hauteur du cartouche du cadre (`set_frame title_height=…`).
+**Cartouches en dessins :** *Formulaires et cadres › Cartouches › Exporter…* écrit le cartouche
+affiché en dessin DXF ou DWG à modifier dans un logiciel de CAO, et *Importer…* le relit, même avec
+votre propre cartouche placé dedans (`title_block_to_file` et `title_block_from_file` en ligne de
+commande). Un espace réservé est un texte tel que `<page.description>`, un code QR un carré avec le
+texte `QR: <page.document>` et une image PNG ou JPEG un fichier à côté du dessin ou, dans un dessin
+d'un seul fichier, un cadre avec `IMAGE: logo.png`. Ce qu'aucun objet d'un dessin ne contient, comme
+les conditions, est gardé dans des champs masqués : les éléments inchangés ou déplacés le
+conservent, de même que les lignes, rectangles et zones redimensionnés. Une hachure pleine devient
+une **zone remplie**, un élément avec un contour, des trous et une couleur ; les hachures à motif
+sont omises et signalées. L'export propose des repères, qui ne sont jamais relus, sur des calques
+verrouillés et non tracés : le cadre de la page avec une liste des espaces réservés (`OEC_HELP`) et
+les points de la grille (`OEC_GRID`). Si un cartouche du projet est affiché, l'import demande s'il
+faut le remplacer ou en ajouter un nouveau.
+Un élément image garde
 sa propre image (PNG, JPEG, par exemple le logo de l'entreprise, qui voyage avec le
 fichier de cartouche) ou montre le logo du projet de *Propriétés du projet › Logo* (par
 exemple celui du client, différent dans chaque projet), ajusté dans son rectangle avec
@@ -291,6 +331,16 @@ potentiels, numéros de borne / adresses API en double, appareils sans article, 
 fils à un point de connexion que sa borne n'en accepte ou fils trop fins ou trop gros
 pour lui (vérification *Fils aux points de connexion*, d'après les données de points de
 connexion des articles, par exemple issues de fichiers EDZ).
+Un **court-circuit** est un réseau dont les symboles de potentiel et les points
+d'interruption sont, d'après leurs définitions, des potentiels de tension différente :
+deux phases, une phase ou DC + et N, PE ou DC -, deux tensions continues. N, PE et DC -
+peuvent partager un réseau (un conducteur PEN, 0V relié à PE), de même que deux noms de
+la même phase ou tension continue. Deux symboles de potentiel d'autres noms sont aussi un
+court-circuit si les définitions ne disent pas s'ils sont le même, des points
+d'interruption n'en sont pas un. Des symboles de potentiel d'un réseau souvent reliés par
+erreur donnent un **avertissement** : N avec PE ou avec DC -, deux conducteurs neutres,
+deux alimentations continues. Il n'y en a pas pour N et PE si un conducteur PEN est sur le
+réseau, ni pour les DC - de plusieurs alimentations reliés à PE.
 **Gestion des messages** (dans l'esprit des schémas de vérification d'EPLAN) : chaque
 message a un code par type (`wires.3f9a1c`, le même dans chaque langue) et une empreinte
 par occurrence. Cliquez avec le bouton droit sur un message dans le panneau Messages pour
