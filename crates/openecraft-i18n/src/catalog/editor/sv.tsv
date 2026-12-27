@@ -419,7 +419,6 @@ Calculation	Beräkning
 Calculations	Beräkningar
 Calling {}…	Anropar {}…
 Cancel / select tool / clear selection	Avbryt / välj verktyg / rensa markering
-Card	Kort
 Cards without station: {}	Kort utan station: {}
 Cell temperatures of the strings	Celltemperaturer för strängarna
 Centre	Mitten
@@ -2438,7 +2437,6 @@ Removes the definitions no page or device uses	Tar bort de definitioner som inge
 Removes the list of this kind: its items are looked up in the project's list again	Tar bort listan för detta slag: dess objekt söks i projektets lista igen
 Removes the mounting plane with everything mounted on it	Tar bort monteringsplanet med allt som är monterat på det
 Removes the option; its content stays in the project	Tar bort alternativet; dess innehåll stannar i projektet
-Removes the point	Tar bort punkten
 Rename	Byt namn
 Rename device	Byt namn på apparat
 Rename devices	Döp om apparater
@@ -2851,7 +2849,6 @@ Skip this version	Hoppa över den här versionen
 Sky	Himmel
 Slat distance	Lamellavstånd
 Slat width	Lamellbredd
-Slot	Kortplats
 Slot depth	Spårdjup
 Slots	Kortplatser
 Smallest	Minst
@@ -2903,7 +2900,6 @@ Start of a move: Keep connections the other way round	Början av en flytt: Behå
 Start of the arc	Bågens början
 Start point	Startpunkt
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Startar simuleringen av projektet i vila, en gång till avslutar den; medan simuleringen pågår kan sidorna inte redigeras
-Station	Station
 Stations and racks	Stationer och rack
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stationer för CPU:er och busskopplare, bussystem, kortplatser, startadresser, punktadresser, IP-adresser och en linjetopologi
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stationer, moduler, adresser, subnät och variabelkommentarer från ett PLC-verktyg
