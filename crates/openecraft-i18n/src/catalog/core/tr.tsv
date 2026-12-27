@@ -1849,8 +1849,8 @@ Replace needs the text to find	Değiştirme için aranacak metin gerekli
 Replacement part number	Yedek parça numarası
 Replacement table {} comes from standard {}, further down the list than {}	Değiştirme tablosu {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Replacement tables	Değiştirme tabloları
-Report definition	Rapor tanımı
 Report block {} stays out of date: {}	Rapor bloğu {} güncel değil olarak kalıyor: {}
+Report definition	Rapor tanımı
 Report definition {} comes from standard {}, further down the list than {}	Rapor tanımı {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Report definitions	Rapor tanımları
 Report form	Rapor formu

@@ -1851,8 +1851,8 @@ Replace needs the text to find	Ersätt behöver texten som ska sökas
 Replacement part number	Artikelnummer för ersättningsartikel
 Replacement table {} comes from standard {}, further down the list than {}	Ersättningstabellen {} kommer från standarden {}, längre ner i listan än {}
 Replacement tables	Ersättningstabeller
-Report definition	Rapportdefinition
 Report block {} stays out of date: {}	Rapportblock {} förblir inaktuellt: {}
+Report definition	Rapportdefinition
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer från standarden {}, längre ner i listan än {}
 Report definitions	Rapportdefinitioner
 Report form	Rapportformulär

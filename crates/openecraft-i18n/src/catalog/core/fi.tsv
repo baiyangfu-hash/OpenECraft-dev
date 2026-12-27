@@ -2280,8 +2280,8 @@ Replace needs the text to find	Korvaaminen tarvitsee etsittävän tekstin
 Replacement part number	Korvaavan osan numero
 Replacement table {} comes from standard {}, further down the list than {}	Korvaustaulukko {} tulee standardista {}, listassa alempana kuin {}
 Replacement tables	Korvaustaulukot
-Report definition	Raportin määritys
 Report block {} stays out of date: {}	Raporttilohko {} jää vanhentuneeksi: {}
+Report definition	Raportin määritys
 Report definition {} comes from standard {}, further down the list than {}	Raporttimääritys {} tulee standardista {}, listassa alempana kuin {}
 Report definitions	Raporttimääritykset
 Report form	Raporttilomake

@@ -1758,8 +1758,8 @@ Replace needs the text to find	替换需要提供要查找的文本
 Replacement part number	替换部件编号
 Replacement table {} comes from standard {}, further down the list than {}	替换表 {} 来自标准 {}，在列表中位于 {} 之后
 Replacement tables	替换表
-Report definition	报表定义
 Report block {} stays out of date: {}	报表块 {} 仍为过期状态：{}
+Report definition	报表定义
 Report definition {} comes from standard {}, further down the list than {}	报表定义 {} 来自标准 {}，在列表中位于 {} 之后
 Report definitions	报表定义
 Report form	报表表单

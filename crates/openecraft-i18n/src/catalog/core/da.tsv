@@ -1851,8 +1851,8 @@ Replace needs the text to find	Erstat kræver den tekst, der skal søges efter
 Replacement part number	Erstatningsartikelnummer
 Replacement table {} comes from standard {}, further down the list than {}	Erstatningstabellen {} kommer fra standarden {}, længere nede i listen end {}
 Replacement tables	Erstatningstabeller
-Report definition	Rapportdefinition
 Report block {} stays out of date: {}	Rapportblok {} forbliver forældet: {}
+Report definition	Rapportdefinition
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer fra standarden {}, længere nede i listen end {}
 Report definitions	Rapportdefinitioner
 Report form	Rapportformular

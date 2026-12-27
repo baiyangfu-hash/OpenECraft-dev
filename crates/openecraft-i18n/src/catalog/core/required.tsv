@@ -2478,9 +2478,9 @@ Replacement part number	Ersatzartikelnummer	Référence de remplacement	Número 
 Replacement table {} comes from standard {}, further down the list than {}	Ersetzungstabelle {} kommt aus der Norm {}, weiter unten in der Liste als {}	La table de remplacement {} vient de la norme {}, plus bas dans la liste que {}	La tabla de sustitución {} viene de la norma {}, más abajo en la lista que {}
 Replacement tables	Ersetzungstabellen	Tables de remplacement	Tablas de sustitución
 Report block {} is frozen	Der Auswertungsblock {} ist eingefroren	Le bloc de rapports {} est figé	El bloque de informes {} está congelado
-Report definition	Auswertungsdefinition	Définition de rapport	Definición de informe
 Report block {} is not frozen	Der Auswertungsblock {} ist nicht eingefroren	Le bloc de rapports {} n'est pas figé	El bloque de informes {} no está congelado
 Report block {} stays out of date: {}	Der Auswertungsblock {} bleibt veraltet: {}	Le bloc de rapports {} reste périmé : {}	El bloque de informes {} sigue desactualizado: {}
+Report definition	Auswertungsdefinition	Définition de rapport	Definición de informe
 Report definition {} comes from standard {}, further down the list than {}	Auswertungsdefinition {} kommt aus der Norm {}, weiter unten in der Liste als {}	La définition de rapport {} vient de la norme {}, plus bas dans la liste que {}	La definición de informe {} viene de la norma {}, más abajo en la lista que {}
 Report definitions	Auswertungsdefinitionen	Définitions de rapport	Definiciones de informe
 Report form	Berichtsformular	Formulaire de rapport	Formulario de informe
