@@ -120,6 +120,8 @@ einer Seite.
 
 **SPS-Adresse hinter einer Klemme oder einem Pin**: Der Klemmenplan und der Steckerplan haben die Spalte *SPS-Adresse* mit den Adressen der SPS-Punkte, zu denen eine Klemme oder ein Pin führt, auch über weitere Klemmen, Brücken und Stecker. Die Tabellenform zeigt sie, wenn das Berichtsformular sie nennt; Auswertungsdefinitionen über Klemmen und Steckerstifte haben sie als `plc_address`. Versorgungspotentiale nennen keine Adresse.
 
+**Berichte einer Leiste** (Leistenfenster, *Berichte*; `set_strip left_out_of=…`): Eine Leiste kann aus dem Klemmenplan, dem Klemmenanschlussplan, der Klemmenleistenübersicht oder der Klemmenaufreihung herausgelassen werden, aus jedem für sich. Überall sonst bleibt sie eine Leiste: auf der Schiene, in der Stückliste, in der Netzliste und in den Prüfungen. Berichtsblöcke verlieren die Seiten einer herausgelassenen Leiste mit ihrer nächsten Erzeugung. Eigene Auswertungsdefinitionen über Klemmen, Klemmleisten und Leistenelemente zeigen jede Leiste; der Name `listed` (`terminal.listed`, `terminal_strip.listed`, `strip_element.listed`) sagt, ob der eingebaute Bericht sie zeigt, auch als Filter.
+
 **Befunde einer Leiste**: Das Leistenfenster führt auf, was die Projektprüfung über die Klemmen der Leiste gefunden hat, darunter Brücken und Etagen, die nicht passen; ein Klick führt zur Klemme. Solange die Befunde von einem früheren Stand sind, sagt das Fenster es, und *Diese Leiste prüfen* bringt die dieser Leiste auf den neuesten Stand. In der Befehlszeile und über MCP: `check` mit `device` und dem Kennzeichen der Leiste.
 
 **Dieselbe Leitungsnummer auf beiden Seiten** (Leistenfenster, `set_strip same_number=true`):

@@ -1106,7 +1106,8 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
     let addresses = addresses_by_net(prj, nl);
     use openecraft_core::strips::ElementKind;
     let mut phases = None;
-    for strip in openecraft_core::strips::strip_tags(prj) {
+    let listed = |strip: &String| prj.strip_listed(strip, openecraft_core::model::StripReport::TerminalDiagram);
+    for strip in openecraft_core::strips::strip_tags(prj).into_iter().filter(listed) {
         let mut rows = openecraft_core::strips::rows(prj, &strip, nl, open);
         let strip_jumpers = openecraft_core::strips::strip_jumpers(prj, &strip);
         let phases = phases.get_or_insert_with(|| diagrams::phases_by_net(prj, nl));
