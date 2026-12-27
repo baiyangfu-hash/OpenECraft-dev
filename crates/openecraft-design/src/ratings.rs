@@ -44,7 +44,7 @@ pub fn own_current(prj: &Project, tag: &str) -> Option<f32> {
 /// Keeps the symbols of the devices for a calculation that asks for the ratings of many, when any device has some.
 pub(crate) fn keep_symbols(prj: &Project) -> Option<properties::KeptDeviceSymbols<'_>> {
     let ids = [CURRENT, POWER].map(|k| properties::def(prj, k).map(|d| d.id));
-    let used = prj.property_rows.any_prop(|p| ids.contains(&Some(p)))
+    let used = ids.into_iter().flatten().any(|p| prj.property_rows.has_prop(p))
         || prj.property_db.functions.iter().any(|f| [CURRENT, POWER].iter().any(|k| f.defaults.contains_key(*k)))
         || prj.devices.values().any(|d| [CURRENT, POWER].iter().any(|k| d.values.contains_key(*k)));
     used.then(|| properties::keep_device_symbols(prj))
