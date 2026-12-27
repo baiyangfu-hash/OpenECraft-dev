@@ -1002,7 +1002,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 if !data.manual_accessories && !accessories && !layout.is_empty() {
                     ui.weak(tr("The terminal parts name no end brackets or end plates (tech data End bracket, End plate)."));
                 }
-                entered_accessories(ui, session, &strip, (commands, &off), &mut out.steps);
+                entered_accessories(ui, session, &strip, (settings, &why(&shut.data)), &mut out.steps);
                 for j in &jumpers {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(tr_fmt!("Jumper {}", j.number));
