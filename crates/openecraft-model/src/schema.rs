@@ -252,7 +252,7 @@ fn rename_in_texts_and_rules(prj: &mut Project, names: NewKey) {
     let reads = |pg: &crate::model::Page| pg.texts.iter().any(|x| names.filled(&x.text).is_some());
     prj.whole_pages_mut_if(reads).flat_map(|pg| pg.texts.iter_mut()).for_each(refilled);
     prj.each_switched_off_mut(&mut |item| {
-        if let crate::options::Item::Text(x) = item {
+        if let crate::model::options::Item::Text(x) = item {
             refilled(x);
         }
     });
