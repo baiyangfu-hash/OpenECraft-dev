@@ -319,7 +319,8 @@ fn a_pdf_is_scaled_to_a_paper_format_on_request() {
 #[test]
 fn a_pdf_takes_the_zoom_of_links_and_the_order_of_bookmarks() {
     let prj = demo_project();
-    let an = Analysis::build(&prj);
+    // With the reports: their rows link to places on the pages.
+    let an = openecraft_analysis::builtin_analysis(&prj);
     let e = builtin().into_iter().find(|e| e.name == "pdf").unwrap();
     let run = |a: Value| {
         let a = args(a);
