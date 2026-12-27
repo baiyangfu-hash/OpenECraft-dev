@@ -1045,7 +1045,9 @@ artículos de los cables generados (`cables`, `manual`: también los creados a m
 `by`, uno de `terminal`, `structure`, `letters` y `tag`, `letters` y `end`; `default`); `set_cable` con
 `exchange_ends` da la vuelta a un cable, y `list_cables` indica los aparatos en su `source` y `target`.
 `reassign_cores` pone las conexiones de un cable en conductores de su tipo, color y sección (`all`, `dry_run`) e
-indica en `not_fitting` aquellas para las que no sirve ninguno. `generate_lines` numera y elige en el mismo paso con `number` y `select`. La comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
+indica en `not_fitting` aquellas para las que no sirve ninguno. `connect_spare_cores` (`cable`, `dry_run`) da a cada conductor
+libre de un cable entre dos regletas de bornes un nuevo borne de reserva en ambas, aún en ninguna página; los lista en `connected` y los
+conductores de pantalla libres en `shields_left`, y `list_cable_cores` nombra los bornes en `spare_terminals`. `generate_lines` numera y elige en el mismo paso con `number` y `select`. La comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
 que nombra su artículo.
 Una línea agrupa un medio (`media` de `add_cable` y `set_cable`: `cable`, `conduit`, `pipe`, `hose` o
 `busbar`). Los conductores de una tubería o línea de mangueras llevan mangueras, por la `key` de `list_hoses`,

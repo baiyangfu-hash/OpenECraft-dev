@@ -1544,19 +1544,23 @@ fn authored_targets(prj: &Project, page: &Page) -> bool {
 /// Human readable designation of a pin: `-K1:A1`, `=L1`, `-X1:3`; a terminal's connection
 /// point with a designation of its own adds it (`-X1:3:a`).
 pub fn pin_designation(prj: &Project, pin: PinRef) -> String {
-    let s = &prj.pages[pin.page].symbols[pin.sym];
+    point_designation(prj, &prj.pages[pin.page].symbols[pin.sym], pin.pin)
+}
+
+/// [`pin_designation`] of the connection point `pin` of `s`, which need not be on a page.
+pub fn point_designation(prj: &Project, s: &SymbolInst, pin: usize) -> String {
     let Some(def) = prj.symbol(&s.sym) else { return "?".into() };
     match def.func {
         Func::Potential => format!("={}", s.label),
         Func::Interruption => format!("»{}", s.label),
-        Func::Terminal => match s.pins.get(pin.pin).filter(|d| !d.is_empty()) {
+        Func::Terminal => match s.pins.get(pin).filter(|d| !d.is_empty()) {
             Some(d) => format!("{}:{}:{}", s.tag, prj.terminal_key(s), d),
             None => format!("{}:{}", s.tag, prj.terminal_key(s)),
         },
         Func::Plug(_) => format!("{}:{}", s.tag, s.label),
         Func::Plc if def.plc_channel.is_none() && def.plc_channels.is_empty() => format!("{}:{}", s.tag, s.label),
         _ => {
-            let pl = s.pins.get(pin.pin).map(String::as_str).unwrap_or("");
+            let pl = s.pins.get(pin).map(String::as_str).unwrap_or("");
             if pl.is_empty() {
                 s.tag.clone()
             } else {
