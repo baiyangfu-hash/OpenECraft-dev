@@ -688,7 +688,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("ext", &["analysis", "charset", "engine", "interchange", "issue", "model", "options", "params", "property_gallery", "report_queries", "simulation", "table"]),
     // the issues of an analysis are an area a report can declare (`Area::Issues`, roadmap 2.4 E3)
     ("report_queries", &["analysis", "ext", "field", "index", "issue", "model", "netlist", "panel", "parts", "production", "routing3d", "table"]),
-    ("exporters", &["analysis", "charset", "dxf", "ext", "harness", "interchange", "lighting", "marking", "model", "nailboard", "netlist", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "production", "render", "revision", "svg", "table", "translation", "working_sections", "xlsx"]),
+    ("exporters", &["analysis", "charset", "dxf", "ext", "harness", "interchange", "lighting", "marking", "model", "nailboard", "netlist", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "production", "render", "revision", "svg", "table", "tables", "translation", "working_sections", "xlsx"]),
     // 7 output and exchange formats
     ("render", &["analysis", "block_format", "cabledef", "conndef", "cover", "device_boxes", "document", "draw", "electrofluid", "export3d", "format_lang", "forms", "frame", "geom", "graphics", "index", "installation", "lighting", "macro_boxes", "manufacturing", "model", "modelview", "netlist", "panel", "parts", "potentials", "production", "properties", "props", "ref_drawing", "references", "report_blocks", "review", "revision", "settings", "structure", "structure_boxes", "symbols", "symlib", "table", "text", "text_height", "wirenum"]),
     ("plotstyle", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
