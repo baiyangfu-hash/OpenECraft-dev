@@ -123,6 +123,7 @@ Conductor	Vodič
 Conductor material	Materiál vodiče
 Configurator	Konfigurátor
 Connect	Připojit
+Connected devices	Připojené přístroje
 Connected to	Připojeno k
 Connecting…	Připojování…
 Connection class	Třída spojení
@@ -887,6 +888,7 @@ The plugin Sheets is switched off	Zásuvný modul Listy je vypnutý
 The plugin of the lighting calculation is switched off	Plugin výpočtu osvětlení je vypnutý
 The project changed: the simulation starts at rest again	Projekt se změnil: simulace začíná znovu v klidu
 The project has no circuits fed from the mains	Projekt nemá žádné obvody napájené ze sítě
+The project has no collected file {}	Projekt nemá shromážděný soubor {}
 The project is in no commit yet	Projekt zatím není v žádném commitu
 The project is not a project folder or split project	Projekt není ani složka projektu, ani dělený projekt
 The project name is empty	Název projektu je prázdný
@@ -937,6 +939,7 @@ Unknown macro	Neznámé makro
 Unknown macro box	Neznámý rámeček makra
 Unknown name {} in the formula	Neznámý název {} ve vzorci
 Unknown node: {}	Neznámý uzel: {}
+Unknown object class: {}	Neznámá třída objektu: {}
 Unknown option {}	Neznámá volba {}
 Unknown parameter: {}	Neznámý parametr: {}
 Unknown part: {}	Neznámý artikl: {}
