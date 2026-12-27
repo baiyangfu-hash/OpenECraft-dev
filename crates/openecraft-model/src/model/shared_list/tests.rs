@@ -73,18 +73,18 @@ fn sharing_takes_the_equal_pages_and_reads_the_others_only_once() {
     let mut now = list.clone();
     now[1] = list[1].clone();
     now[4].scale = 2.0;
-    assert_eq!(now.share(&list, |_| true), 2, "the pages both share are not looked at");
+    assert_eq!(now.share_same(&list, |_| true), 2, "the pages both share are not looked at");
     assert_eq!(copied(&list, &now), [4]);
     // Pages beside those asked for stay as they are.
     let mut now = apart(&list);
-    assert_eq!(now.share(&list, |id| id == 3), 1);
+    assert_eq!(now.share_same(&list, |id| id == 3), 1);
     assert_eq!(copied(&list, &now), [0, 1, 3, 4, 5]);
     // The place of a page in the list does not matter, nor pages one side lacks.
     let mut now = apart(&list);
     now.remove(0);
     now.swap(0, 3);
     now.push(Page::new(99, "99", "", PageKind::Schematic));
-    now.share(&list, |_| true);
+    now.share_same(&list, |_| true);
     assert_eq!(now.iter().map(|pg| pg.id).collect::<Vec<_>>(), [5, 3, 4, 2, 6, 99]);
     assert!(now.as_arcs()[..5].iter().all(|pg| list.as_arcs().iter().any(|own| Arc::ptr_eq(own, pg))));
 }
@@ -112,7 +112,7 @@ fn sharing_leaves_apart_what_equality_does_not_tell() {
         let mut now = list.clone();
         bind(&mut now[0]);
         assert_eq!(now, list);
-        now.share(&list, |_| true);
+        now.share_same(&list, |_| true);
         assert_eq!(copied(&list, &now), [0], "holder {i}");
     }
 }
@@ -122,10 +122,10 @@ fn a_page_with_a_value_that_is_not_a_number_is_shared_when_the_rest_is_the_same(
     let mut list = pages(2);
     list[0].scale = f32::NAN;
     let mut now = apart(&list);
-    now.share(&list, |_| true);
+    now.share_same(&list, |_| true);
     assert_eq!(copied(&list, &now), Vec::<usize>::new());
     now[0].name = "Other".into();
-    now.share(&list, |_| true);
+    now.share_same(&list, |_| true);
     assert_eq!(copied(&list, &now), [0]);
 }
 
@@ -136,7 +136,7 @@ fn sharing_pages_with_one_id_keeps_what_each_holds() {
     let mut now = apart(&list);
     now.remove(0);
     let held = apart(&now);
-    now.share(&list, |_| true);
+    now.share_same(&list, |_| true);
     assert_eq!(now, held);
 }
 
@@ -162,6 +162,60 @@ fn binding_the_devices_copies_only_the_pages_it_changes() {
     prj.settle_device_refs();
     assert_eq!(copied(&before.pages, &prj.pages), [6]);
     assert_eq!((prj.pages[6].symbols[0].tag.as_str(), prj.pages[6].symbols[0].device.0), ("-K70", id));
+}
+
+fn cabinets(n: u64) -> EnclosureList {
+    use crate::model::panel::{ItemKind, PanelItem};
+    (1..=n)
+        .map(|i| Enclosure { id: i, name: format!("+CAB{i}"), items: vec![PanelItem { id: 100 + i, kind: ItemKind::Device, tag: format!("-K{i}"), ..Default::default() }], ..Default::default() })
+        .collect()
+}
+
+/// The places of the enclosures `a` and `b` do not share.
+fn copied_cabinets(a: &Project, b: &Project) -> Vec<usize> {
+    let (a, b) = (a.layout.enclosures.as_arcs(), b.layout.enclosures.as_arcs());
+    assert_eq!(a.len(), b.len());
+    (0..a.len()).filter(|&i| !Arc::ptr_eq(&a[i], &b[i])).collect()
+}
+
+#[test]
+fn a_clone_of_a_layout_copies_no_enclosure_and_an_edit_copies_one() {
+    let mut prj = Project::default();
+    prj.layout.enclosures = cabinets(40);
+    let mut edited = prj.clone();
+    assert_eq!(copied_cabinets(&prj, &edited), Vec::<usize>::new());
+    edited.layout.enclosures[7].items[0].x = 50.0;
+    assert_eq!(copied_cabinets(&prj, &edited), [7]);
+    assert_eq!(prj.layout.enclosures[7].items[0].x, 0.0);
+    assert!(prj != edited);
+    // The file holds them as a list of enclosures.
+    let list: Vec<Enclosure> = prj.layout.enclosures.iter().cloned().collect();
+    assert_eq!(serde_json::to_string(&prj.layout.enclosures).unwrap(), serde_json::to_string(&list).unwrap());
+}
+
+#[test]
+fn walks_over_the_layout_copy_only_the_enclosures_they_change() {
+    let mut prj = Project::default();
+    prj.layout.enclosures = cabinets(9);
+    prj.sync_device_ids();
+    prj.refresh_rail_mounts();
+    let before = prj.clone();
+    prj.sync_device_ids();
+    prj.settle_device_refs();
+    prj.bind_unbound_devices();
+    prj.refresh_rail_mounts();
+    assert_eq!(copied_cabinets(&before, &prj), Vec::<usize>::new());
+    // A device renamed by its row, and one bound to the device of another tag.
+    let id = prj.names.remove("-K3").unwrap();
+    prj.names.insert("-K30".into(), id);
+    prj.settle_device_refs();
+    assert_eq!(copied_cabinets(&before, &prj), [2]);
+    let item = &prj.layout.enclosures[2].items[0];
+    assert_eq!((item.tag.as_str(), item.device.0), ("-K30", id));
+    prj.layout.enclosures[4].owner_device = "-K1".into();
+    prj.bind_devices();
+    assert_eq!(copied_cabinets(&before, &prj), [2, 4]);
+    assert_eq!(Some(&prj.layout.enclosures[4].owner.0), prj.names.get("-K1"));
 }
 
 /// `page_settled` leaves out no page that still has a holder to bind or to name, whichever kind of holder it is.

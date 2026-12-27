@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use crate::model::page_list::same;
+use crate::model::shared_list::same;
 use crate::model::{Page, PageList, Project};
 
 use super::stats;
@@ -140,7 +140,7 @@ impl<'a> Ctx<'a> {
         let mut after = self.prj.clone();
         let result = f(&mut after)?;
         // A walk of `f` may have copied pages it left as they were: they are the shared ones again.
-        stats::read(after.pages.share(&self.prj.pages, |_| true));
+        stats::read(after.pages.share_same(&self.prj.pages, |_| true));
         let typed = diff(self.prj, &after);
         if typed.iter().any(TypedOp::is_whole_objects) {
             return Err(refusal(&self.prj.pages, &after.pages));

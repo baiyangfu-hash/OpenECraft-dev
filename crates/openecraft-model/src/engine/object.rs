@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::geom::P;
 use crate::model::records::Record;
-use crate::model::page_list::same;
+use crate::model::shared_list::same;
 use crate::model::structure_levels::RenameError;
 use crate::model::*;
 
