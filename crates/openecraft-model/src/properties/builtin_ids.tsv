@@ -538,3 +538,4 @@
 538	project.regenerate_report_blocks
 539	device.motors_together
 540	project.motors_together
+539	plc.channel_designation
