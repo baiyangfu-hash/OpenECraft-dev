@@ -724,6 +724,28 @@ fn an_item_goes_only_over_the_state_of_the_master_it_was_chosen_for() {
 }
 
 #[test]
+fn an_item_that_cannot_be_put_back_does_not_keep_the_others_from_it() {
+    let f = Folders::new("put-back");
+    let (_, master) = f.sides("ann");
+    let project = swap(&master);
+    let (ours, theirs) = (filed(&master.files), filed(&project.files));
+    let rows: Vec<Row> = library_sync::plan(&master, &project).rows.into_iter().filter(|r| r.case != library_sync::Case::Same).collect();
+    let changes: Vec<Change> = rows.iter().map(|r| change(&ours, &theirs, r).unwrap()).collect();
+    let group = order(&changes).remove(0);
+    let (dir, before) = (f.dir("master"), f.master_files());
+    let path = |i: usize| dir.join(&changes[group[i]].rel);
+    // The first place has the file of another program, the second what was sent.
+    f.memory.write(&path(0), b"another program").unwrap();
+    f.memory.write(&path(1), &changes[group[1]].content).unwrap();
+    assert_ne!(f.memory.read(&path(1)).unwrap(), before[&path(1)]);
+    let holds: BTreeMap<String, Option<&[u8]>> = changes.iter().filter_map(|c| c.old.as_ref()).map(|(rel, content)| (rel.to_lowercase(), Some(content.as_slice()))).collect();
+    let places = Places { fs: &*f.fs, dir: &dir, changes: &changes, holds: holds.clone(), nonce: f.fs.nonce() };
+    assert!(!places.put_back(&group, &holds));
+    assert_eq!(f.memory.read(&path(0)).unwrap(), b"another program");
+    assert_eq!(f.memory.read(&path(1)).unwrap(), before[&path(1)]);
+}
+
+#[test]
 fn a_project_in_one_file_is_no_target() {
     let f = Folders::new("one-file");
     let file = f.root.join("single.oec");

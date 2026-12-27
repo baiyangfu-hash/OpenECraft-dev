@@ -759,7 +759,8 @@ impl Places<'_> {
             }
             false
         };
-        group.iter().map(back).fold(true, |all, one| all && one)
+        // Counted, not `all`: that stops at the first item that cannot be put back and leaves the others.
+        group.iter().filter(|i| !back(i)).count() == 0
     }
 
     /// Removes the files the items `written` had under their former keys, unless another item has the place now or, before
