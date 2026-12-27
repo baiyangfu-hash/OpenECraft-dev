@@ -612,7 +612,8 @@ pub fn reference(prj: &Project, page_i: usize, pos: P) -> String {
 /// [`reference`] with `page` in place of the page name.
 pub fn reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> String {
     let (names_page, place) = place_behind(prj, page_i, page, pos);
-    format!("{}{}{place}", prj.xref.prefix, if names_page { "" } else { page })
+    let page = if names_page { String::new() } else { prj.printed_page_name(page_i, page) };
+    format!("{}{page}{place}", prj.xref.prefix)
 }
 
 /// What a reference has behind the page: column and row with their separators, or a rung; whether that names the page
@@ -641,12 +642,12 @@ fn place_behind(prj: &Project, page_i: usize, page: &str, pos: P) -> (bool, Stri
 pub fn cross_reference_named(prj: &Project, page_i: usize, page: &str, pos: P, same_page: bool) -> String {
     let prefix = prj.xref.prefix_to(prj.pages[page_i].kind);
     if !page_frame(prj, page_i).inside(pos) {
-        return format!("{prefix}{page}");
+        return format!("{prefix}{}", prj.printed_page_name(page_i, page));
     }
     match place_behind(prj, page_i, page, pos) {
         (true, rung) => format!("{prefix}{rung}"),
         (false, place) if same_page && prj.xref.format.omit_same_page => place,
-        (false, place) => format!("{prefix}{page}{place}"),
+        (false, place) => format!("{prefix}{}{place}", prj.printed_page_name(page_i, page)),
     }
 }
 

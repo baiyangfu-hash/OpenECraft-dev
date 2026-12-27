@@ -46,6 +46,10 @@ pub struct Structures {
     /// ([`crate::subpages::style`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subpages: Option<SubpageStyle>,
+    /// Digits page numbers have at least where they are printed (`007`), the name stays `7`; 0: as they are
+    /// ([`crate::model::Project::printed_page_name`]).
+    #[serde(skip_serializing_if = "no_digits")]
+    pub page_digits: u8,
     /// Prefixes and level separators that differ from the default
     /// (`crate::structure::notation`); tags are stored in the default.
     pub notation: crate::structure::notation::Notation,
@@ -102,6 +106,8 @@ pub struct Stored {
     page_separator: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     subpages: Option<SubpageStyle>,
+    #[serde(skip_serializing_if = "no_digits")]
+    page_digits: u8,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     notation: Vec<NotationRow>,
 }
@@ -138,6 +144,10 @@ struct Row {
     defined: bool,
     #[serde(skip_serializing_if = "String::is_empty")]
     sort_key: String,
+}
+
+fn no_digits(n: &u8) -> bool {
+    *n == 0
 }
 
 fn is_zero(n: &u64) -> bool {
@@ -415,7 +425,7 @@ impl From<Stored> for Structures {
             // Back in the order of the aspects, as the structure management keeps them.
             segments.sort_by_key(|e| e.aspect);
         }
-        let mut read = Structures { aspects, describing: s.describing, segments, work_areas: s.work_areas, letters: s.letters, page_aspects: s.page_aspects, page_tree: s.page_tree, page_numbers: s.page_numbers, page_separator: s.page_separator, subpages: s.subpages, notation: Default::default() };
+        let mut read = Structures { aspects, describing: s.describing, segments, work_areas: s.work_areas, letters: s.letters, page_aspects: s.page_aspects, page_tree: s.page_tree, page_numbers: s.page_numbers, page_separator: s.page_separator, subpages: s.subpages, page_digits: s.page_digits, notation: Default::default() };
         for r in s.notation {
             if let Some(a) = r.aspect.aspect() {
                 read.notation.set(a, Some(&r.prefix), Some(&r.separator));
@@ -451,6 +461,7 @@ impl From<Structures> for Stored {
             page_numbers: s.page_numbers,
             page_separator: s.page_separator,
             subpages: s.subpages,
+            page_digits: s.page_digits,
             notation: notation_rows(&s.notation),
             ..Stored::default()
         }
@@ -484,6 +495,7 @@ impl Structures {
             // template sets them.
             page_separator: None,
             subpages: None,
+            page_digits: self.page_digits,
             notation: notation_rows(&self.notation),
             segments: Vec::new(),
         }

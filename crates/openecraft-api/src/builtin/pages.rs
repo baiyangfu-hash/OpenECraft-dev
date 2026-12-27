@@ -128,6 +128,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_subpages,
     },
     CtxSpec {
+        name: "set_page_digits",
+        help: tr_const!("Sets how many digits page numbers have at least in reports, cross references and title blocks (3: page 7 is printed 007); the names of the pages stay"),
+        params: &[param("digits", Kind::Int, tr_const!("0 (as they are, the default) to 9"))],
+        run: set_page_digits,
+    },
+    CtxSpec {
         name: "add_subpage",
         help: tr_const!("Adds a schematic sub-page after a page and its sub-pages (3.a after 3), in the structure of the page"),
         params: &[PAGE],
@@ -364,6 +370,14 @@ fn set_subpages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let renamed = subpages::set_style(prj, style)?;
         Ok(json!({ "style": style.key(), "renamed": renamed }))
+    })
+}
+
+fn set_page_digits(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let digits = a.value("digits").and_then(Value::as_u64).filter(|d| *d <= 9).ok_or_else(|| crate::coded(crate::ErrorKind::OutOfRange, tr("The number of digits is 0 to 9").into()))?;
+    ctx.edit(|prj| {
+        prj.structures.page_digits = digits as u8;
+        Ok(json!({ "digits": digits }))
     })
 }
 

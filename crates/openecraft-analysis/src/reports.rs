@@ -619,7 +619,7 @@ fn toc(prj: &Project) -> Table {
     cols.extend([(tr_const!("Description"), 4.0), (tr_const!("Type"), 2.0), (tr_const!("Devices"), 1.0)]);
     let mut t = Table::with_widths(&cols);
     for (i, pg) in prj.pages.iter().enumerate() {
-        let mut row = vec![pg.name.clone()];
+        let mut row = vec![prj.printed_page_name(i, &pg.name)];
         row.extend(levels.iter().map(|l| l.of(pg)));
         row.extend([pg.description.clone(), pg.kind.label(), pg.symbols.len().to_string()]);
         t.push(row, Some((i, 0)));
@@ -1435,7 +1435,7 @@ pub(crate) fn potential_cells(prj: &Project, net: &Net) -> (String, String) {
     pins.sort_by(|a, b| natural_cmp(a, b));
     pins.dedup();
     let pages: BTreeSet<usize> = net.pins.iter().map(|p| p.page).chain(net.wires.iter().map(|w| w.0)).collect();
-    let pages: Vec<String> = pages.iter().map(|&p| prj.pages[p].name.clone()).collect();
+    let pages: Vec<String> = pages.iter().map(|&p| prj.printed_page_name(p, &prj.pages[p].name)).collect();
     (pins.join(", "), pages.join(", "))
 }
 
