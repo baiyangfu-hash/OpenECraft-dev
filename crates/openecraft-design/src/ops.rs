@@ -1459,8 +1459,9 @@ struct Relabeled {
     tags: HashMap<String, String>,
 }
 
-/// The plugs of the target whose definitions lack symbols for all pins the clip has of them (cut
-/// from there, say): the pins join them instead of making a plug of their own.
+/// The defined plugs of the target the clip was cut from, or that wait for its pins: the pins join
+/// them instead of making a plug of their own. Each pin of the clip has to be missing there: an open
+/// pin of the definition or, where the clip holds the same definition, one no symbol shows.
 fn joined_plugs(prj: &Project, clip: &Clip, source: &crate::structure::Dt, target: &crate::structure::Dt) -> BTreeSet<String> {
     if clip.plugs.is_empty() && !prj.plugs.values().any(|d| d.definition.is_some()) {
         return BTreeSet::new();
@@ -1472,8 +1473,11 @@ fn joined_plugs(prj: &Project, clip: &Clip, source: &crate::structure::Dt, targe
         }
     }
     let fits = |tag: &str, pins: &[(&str, PinKind)]| {
-        let open = crate::plugs::open_pins(prj, tag);
-        pins.iter().all(|(label, kind)| open.iter().any(|(l, k)| l == label && (k == kind || *k == PinKind::Pair)))
+        let Some(definition) = crate::plugs::definition(prj, tag) else { return false };
+        let same = clip.plugs.iter().any(|(t, d)| d.definition.as_ref() == Some(definition) && target.complete(&source.relative(t)) == tag);
+        let (open, placed) = (crate::plugs::open_pins(prj, tag), crate::plugs::pins(prj, tag));
+        let shown = |label: &str, kind: PinKind| placed.iter().any(|p| p.label == label && (p.kind == kind || p.kind == PinKind::Pair || kind == PinKind::Pair));
+        pins.iter().all(|(label, kind)| open.iter().any(|(l, k)| l == label && (k == kind || *k == PinKind::Pair)) || (same && !shown(label, *kind)))
     };
     pins.into_iter().filter(|(tag, pins)| fits(tag, pins)).map(|(tag, _)| tag).collect()
 }

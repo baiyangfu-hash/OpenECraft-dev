@@ -172,6 +172,7 @@ Kontakte sind Artikel an einzelnen Pins (`set_plug_contacts` oder die Spalte *Ko
 Stückliste zählt das Gehäuse einmal und jeden Kontakt einmal je Pin, ob die Pins platziert sind oder nicht. Stecker, die
 mit Pins derselben Seite definiert sind, beide mit Stiften oder beide mit Buchsen, lassen sich nicht koppeln, und die
 Prüfung meldet mehr definierte Pins, als das Gehäuse hat. Stecker ohne Definition arbeiten wie bisher.
+*Löschen* im Steckerfenster (`delete_device`) löscht den Stecker mit seinen Symbolen und Artikeln.
 
 ## Steckerbelegungen und Flachbandkabel
 

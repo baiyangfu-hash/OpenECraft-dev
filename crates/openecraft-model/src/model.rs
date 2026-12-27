@@ -4183,6 +4183,35 @@ pub struct DeviceData {
     pub extra: extra::Extra,
 }
 
+impl DeviceData {
+    /// The place of the first part of the device as a whole: contacts on pins of a plug are none.
+    pub fn first_part_at(&self) -> Option<usize> {
+        self.parts.iter().position(PartRef::of_device)
+    }
+
+    /// The first part of the device as a whole, of a plug its housing ([`Self::first_part_at`]).
+    pub fn first_part(&self) -> Option<&PartRef> {
+        self.parts.iter().find(|r| r.of_device())
+    }
+
+    /// Gives the first part of the device the number `number`; a device without one gets it.
+    pub fn set_first_part(&mut self, number: &str) {
+        match self.first_part_at() {
+            Some(i) => self.parts[i].number = number.to_string(),
+            None => {
+                self.add_part(PartRef { number: number.to_string(), ..Default::default() });
+            }
+        }
+    }
+
+    /// Adds a part of the device as a whole behind the others, before the contacts on pins; gives its place.
+    pub fn add_part(&mut self, row: PartRef) -> usize {
+        let at = self.parts.iter().position(|r| !r.of_device()).unwrap_or(self.parts.len());
+        self.parts.insert(at, row);
+        at
+    }
+}
+
 impl PropKind {
     pub const ALL: [PropKind; 7] =
         [PropKind::Description, PropKind::PartNumber, PropKind::TypeNumber, PropKind::Manufacturer, PropKind::Label, PropKind::Pins, PropKind::Structure];

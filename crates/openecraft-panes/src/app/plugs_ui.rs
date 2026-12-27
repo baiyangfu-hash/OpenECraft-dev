@@ -173,6 +173,10 @@ fn definition_card(ui: &mut egui::Ui, st: &mut PlugsUi, def: Option<&plugs::Plug
         if let Some(text) = text_field(ui, ("plug_text", plug), &def.text, 160.0) {
             command = Some(("define_plug", json!({ "plug": plug, "function_text": text })));
         }
+        ui.separator();
+        if ui.button(tr("Delete")).on_hover_text(tr("Delete the plug from the whole project: its symbols on all pages, its places in the panel layout and its parts")).clicked() {
+            command = Some(("delete_device", json!({ "tag": plug })));
+        }
     });
     if def.is_none() {
         return command;
@@ -410,3 +414,6 @@ fn contact_cells(ui: &mut egui::Ui, prj: &openecraft_core::model::Project, plug:
     }
     command
 }
+
+#[cfg(test)]
+mod tests;

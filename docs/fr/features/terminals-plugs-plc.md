@@ -169,7 +169,8 @@ Les contacts sont des articles sur des broches (`set_plug_contacts`, ou la colon
 connecteurs). La nomenclature compte le boîtier une fois et chaque contact une fois par broche, que les broches soient
 placées ou non. Des connecteurs définis avec des broches du même côté, tous deux mâles ou tous deux femelles, ne peuvent
 pas être couplés, et la vérification signale plus de broches définies que le boîtier n'en a. Les connecteurs sans
-définition fonctionnent comme avant.
+définition fonctionnent comme avant. *Supprimer* dans la fenêtre des connecteurs (`delete_device`) supprime le connecteur
+avec ses symboles et ses articles.
 
 ## Brochages des connecteurs et câbles plats
 

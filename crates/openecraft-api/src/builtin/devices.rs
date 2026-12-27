@@ -338,7 +338,7 @@ fn add_device_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let data=prj.devices.entry(tag.into()).or_default();
     let index=if let Some(index)=data.parts.iter().position(|p|p.number==number && p.total==total && p.of_device()) {
         data.parts[index].count=data.parts[index].count.checked_add(count).ok_or_else(||tr("Part quantity exceeds the supported range").to_string())?;index
-    } else {data.parts.push(parts::PartRef {number:number.into(),count,total, ..Default::default()});data.parts.len()-1};
+    } else {data.add_part(parts::PartRef {number:number.into(),count,total, ..Default::default()})};
     // The new row gets its id and role now, so that the answer names them.
     prj.settle_part_refs();
     Ok(json!({"tag":tag,"index":index+1,"part":prj.devices[tag].parts[index]}))

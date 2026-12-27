@@ -166,7 +166,7 @@ fn housing_and_contacts_count_once_placed_or_not() {
     let main = |prj: &Project| prj.devices["-X10"].parts.iter().filter(|r| r.role == parts::PartRole::Main).map(|r| r.number.clone()).collect::<Vec<_>>();
     assert_eq!(main(&prj), ["T.HOUSING"]);
     parts::add_to_device(&mut prj, &db(), "-X10", "T.PIN", 3);
-    assert_eq!(bill(&prj).iter().map(|r| r.2).collect::<Vec<_>>(), [1.0, 2.0, 1.0, 3.0]);
+    assert_eq!(bill(&prj).iter().map(|r| r.2).collect::<Vec<_>>(), [1.0, 3.0, 2.0, 1.0], "before the contacts");
     prj.devices.get_mut("-X10").unwrap().parts.retain(|r| !r.of_device());
     prj.settle_part_refs();
     assert!(main(&prj).is_empty());
@@ -282,4 +282,78 @@ fn more_pins_than_the_housing_has_are_reported_once() {
     // A contact with a pin function is no housing.
     prj.parts.iter_mut().find(|x| x.number == "T.PIN").unwrap().functions = (1..=9).map(|i| FunctionTemplate::new(FnKind::PlugPin, &i.to_string())).collect();
     assert_eq!(capacity(&prj, "-X10"), Some(4));
+}
+
+/// A pin beyond the definition, and one placed with the other side, were cut with the rest: all come
+/// back to their plug instead of making a second one with its housing and contacts.
+#[test]
+fn cut_pins_beyond_the_definition_come_back_too() {
+    let mut prj = defined_plug();
+    let ids: Vec<u64> = (0..5).map(|i| place(&mut prj, "plug_f", 100.0 + 20.0 * i as f32, "-X10")).collect();
+    assert_eq!(label(&prj, ids[4]), "4");
+    prj.pages[0].symbols.iter_mut().find(|s| s.id == ids[2]).unwrap().sym = "plug_m".into();
+    let (labels, before) = (designations(&prj, "-X10"), (prj.plugs.clone(), prj.devices.clone()));
+    // All of them, then some while the others stay.
+    for gone in [&["1", "2", "3", "PE", "4"][..], &["PE", "4"]] {
+        let sel: BTreeSet<u64> = prj.pages[0].symbols.iter().filter(|s| gone.contains(&s.label.as_str())).map(|s| s.id).collect();
+        assert_eq!(sel.len(), gone.len());
+        let cut = ops::cut_with_data(&prj, 0, &sel);
+        ops::delete(&mut prj.pages[0], &sel);
+        ops::paste(&mut prj, 0, &cut, p(100.0, 200.0));
+        assert_eq!((plug_tags(&prj), designations(&prj, "-X10")), (vec!["-X10".to_string()], labels.clone()));
+        assert_eq!((&prj.plugs, &prj.devices), (&before.0, &before.1));
+    }
+    // A copy of the pin beyond the definition is still a plug of its own.
+    let extra = prj.pages[0].symbols.iter().find(|s| s.label == "4").unwrap().id;
+    let copy = ops::copy_with_data(&prj, 0, &BTreeSet::from([extra]));
+    ops::paste(&mut prj, 0, &copy, p(100.0, 250.0));
+    assert_eq!(plug_tags(&prj), ["-X10", "-X11"]);
+}
+
+/// The inserts of a modular plug carry pins of their own: all of them are pins of the plug.
+#[test]
+fn pins_of_several_inserts_are_no_problem() {
+    let mut prj = Project::default();
+    prj.parts.extend([housing("T.A", &["1", "2", "3"], "male"), housing("T.B", &["A1", "A2"], "male"), housing("T.C", &["1", "2", "3"], "female")]);
+    for n in ["T.A", "T.B", "T.C"] {
+        parts::add_to_device(&mut prj, &db(), "-X10", n, 1);
+    }
+    prj.sync_device_ids();
+    assert_eq!(capacity(&prj, "-X10"), Some(3), "as it was without a definition");
+    prj.plugs.entry("-X10".into()).or_default().definition = Some(PlugDef::default());
+    assert_eq!(add_part_pins(&mut prj, "-X10"), Ok(5));
+    assert_eq!((capacity(&prj, "-X10"), problems(&prj)), (Some(5), vec![]));
+    add_pins(&mut prj, "-X10", &names(&["9"]), None).unwrap();
+    assert_eq!(problems(&prj).len(), 1);
+}
+
+/// The side of the defined pins counts, not only the one the definition says.
+#[test]
+fn plugs_with_pins_of_one_side_do_not_mate() {
+    let mut prj = Project::default();
+    for tag in ["-X1", "-X2", "-X3"] {
+        define(&mut prj, tag, Definition::default()).unwrap();
+    }
+    couple(&mut prj, "-X1", "-X2").unwrap();
+    for (tag, kind) in [("-X1", PinKind::Male), ("-X2", PinKind::Male), ("-X3", PinKind::Female)] {
+        add_pins(&mut prj, tag, &names(&["1", "2"]), Some(kind)).unwrap();
+    }
+    assert_eq!(problems(&prj).len(), 1);
+    assert!(couple(&mut prj, "-X1", "-X2").is_err());
+    couple(&mut prj, "-X1", "-X3").unwrap();
+    assert!(problems(&prj).is_empty());
+}
+
+#[test]
+fn contacts_have_no_place_in_the_panel() {
+    let mut prj = defined_plug();
+    let size = |prj: &mut Project, number: &str, w: f32| {
+        let part = prj.parts.iter_mut().find(|p| p.number == number).unwrap();
+        (part.width, part.height, part.depth) = (w, 10.0, 10.0);
+    };
+    size(&mut prj, "T.PIN", 3.0);
+    assert!(crate::panel::device_size(&prj, "-X10").is_none());
+    size(&mut prj, "T.HOUSING", 40.0);
+    let found = crate::panel::device_size(&prj, "-X10").unwrap();
+    assert_eq!((found.part.as_str(), found.w), ("T.HOUSING", 40.0));
 }

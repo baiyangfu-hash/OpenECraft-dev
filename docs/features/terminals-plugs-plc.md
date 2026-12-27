@@ -153,7 +153,7 @@ whole definition; a pin that was cut fills its place again.
 Contacts are parts on single pins (`set_plug_contacts`, or the column *Contacts* of the plug window). The parts list counts
 the housing once and each contact once per pin, whether the pins are placed or not. Plugs defined with pins of the same
 side, both male or both female, cannot be coupled, and the check reports more defined pins than the housing has. Plugs
-without a definition work as before.
+without a definition work as before. *Delete* in the plug window (`delete_device`) deletes the plug with its symbols and parts.
 
 ## Connector pin-outs and flat cables
 

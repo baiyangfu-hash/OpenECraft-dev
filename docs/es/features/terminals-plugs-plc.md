@@ -163,7 +163,8 @@ La copia de un pin es un conector nuevo con toda la definición; un pin cortado 
 Los contactos son artículos en pines sueltos (`set_plug_contacts`, o la columna *Contactos* de la ventana de conectores).
 La lista de artículos cuenta la carcasa una vez y cada contacto una vez por pin, estén o no colocados los pines. Los
 conectores definidos con pines del mismo lado, los dos macho o los dos hembra, no se pueden acoplar, y la comprobación
-notifica más pines definidos de los que tiene la carcasa. Los conectores sin definición funcionan como antes.
+notifica más pines definidos de los que tiene la carcasa. Los conectores sin definición funcionan como antes. *Eliminar* en la
+ventana de conectores (`delete_device`) elimina el conector con sus símbolos y artículos.
 
 ## Asignación de pines de conectores y cables planos
 

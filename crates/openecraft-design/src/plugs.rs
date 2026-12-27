@@ -147,10 +147,10 @@ pub fn couple(prj: &mut Project, plug: &str, other: &str) -> Result<(), String> 
 }
 
 /// Whether the definitions of both plugs say pins alone, or both sockets alone: they do not mate.
-/// A plug without a definition says nothing.
+/// The defined pins count, without any the side given; a plug without a definition says nothing.
 fn same_side(prj: &Project, plug: &str, other: &str) -> bool {
     match (definition(prj, plug), definition(prj, other)) {
-        (Some(a), Some(b)) => a.side == b.side && a.side != PinKind::Pair,
+        (Some(a), Some(b)) => side_of(a) == side_of(b) && side_of(a) != PinKind::Pair,
         _ => false,
     }
 }
@@ -174,16 +174,20 @@ pub fn uncouple(prj: &mut Project, plug: &str) -> Option<String> {
 }
 
 /// Number of pins of the plug's parts (the part with the most `Plug pin` functions,
-/// as male and female housings each carry all pins); `None` without such parts.
+/// as male and female housings each carry all pins); `None` without such parts. A plug with defined
+/// pins has all those its housings name: inserts of a modular plug carry pins of their own.
 pub fn capacity(prj: &Project, plug: &str) -> Option<usize> {
     let data = prj.devices.get(plug)?;
-    data.parts
+    let most = data
+        .parts
         .iter()
         .filter(|r| r.of_device())
         .filter_map(|r| crate::parts::find_part(prj, None, &r.number))
         .map(|p| p.functions.iter().filter(|f| f.kind == FnKind::PlugPin).count())
         .filter(|n| *n > 0)
-        .max()
+        .max()?;
+    let named = definition(prj, plug).filter(|d| !d.pins.is_empty()).map_or(0, |d| part_pins(prj, plug, d.side).len());
+    Some(most.max(named))
 }
 
 /// One pin designation of a plug with what is connected on both sides.
@@ -446,9 +450,9 @@ pub fn define(prj: &mut Project, plug: &str, set: Definition) -> Result<(), Stri
     Ok(())
 }
 
-/// The side all pins of a definition are of; both when they differ or there are none.
+/// The side all pins of a definition are of, both when they differ; without pins the one it says.
 fn side_of(def: &PlugDef) -> PinKind {
-    def.pins.values().copied().reduce(joined).unwrap_or_default()
+    def.pins.values().copied().reduce(joined).unwrap_or(def.side)
 }
 
 fn defined<'a>(prj: &'a mut Project, plug: &str) -> Result<&'a mut PlugDef, String> {
@@ -466,12 +470,10 @@ pub fn add_pins(prj: &mut Project, plug: &str, labels: &[String], kind: Option<P
     Ok(())
 }
 
-/// Adds the pins the function definitions of the housings name that the definition of `plug` lacks,
-/// each of the side its housing is of (`Gender` of the technical data), else of that of the
-/// definition; one the function definition does not name gets its place in the part as its number.
-/// Gives how many were added; the side of a definition that had no pins follows them.
-pub fn add_part_pins(prj: &mut Project, plug: &str) -> Result<usize, String> {
-    let side = defined(prj, plug)?.side;
+/// The pins the function definitions of the housings of `plug` name, each of the side its housing is
+/// of (`Gender` of the technical data), else `side`; one the function definition does not name has
+/// its place in the part as its number.
+fn part_pins(prj: &Project, plug: &str, side: PinKind) -> Vec<(String, PinKind)> {
     let mut found: Vec<(String, PinKind)> = Vec::new();
     for r in prj.devices.get(plug).into_iter().flat_map(|d| &d.parts).filter(|r| r.of_device()) {
         let Some(part) = parts::find_part(prj, None, &r.number) else { continue };
@@ -488,6 +490,14 @@ pub fn add_part_pins(prj: &mut Project, plug: &str) -> Result<usize, String> {
             }
         }
     }
+    found
+}
+
+/// Adds the pins the housings name ([`part_pins`]) that the definition of `plug` lacks. Gives how
+/// many were added; the side of a definition that had no pins follows them.
+pub fn add_part_pins(prj: &mut Project, plug: &str) -> Result<usize, String> {
+    let side = defined(prj, plug)?.side;
+    let found = part_pins(prj, plug, side);
     let def = defined(prj, plug)?;
     let (first, before) = (def.pins.is_empty(), def.pins.len());
     for (label, kind) in found {
