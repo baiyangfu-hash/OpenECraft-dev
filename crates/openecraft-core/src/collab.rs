@@ -128,6 +128,10 @@ pub struct ServerInfo {
     /// format). It left their files as they are. Name → reason.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub skipped: BTreeMap<String, String>,
+    /// For administrators: what the server found out of order in the files of a project since its start and dealt
+    /// with (a stopped save given up, files of another program kept). Name → notes.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub notes: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

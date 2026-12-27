@@ -399,6 +399,40 @@ fn a_save_whose_state_is_not_written_keeps_revision_and_content_together() {
 }
 
 #[test]
+fn a_second_save_waits_until_the_first_is_recorded() {
+    let dir = temp_dir("state-second");
+    let named = |name: &str| Project { info: openecraft_core::model::ProjectInfo { name: name.into(), ..Default::default() }, ..Default::default() };
+    let mut store = Store::open(&dir).unwrap();
+    store.create("Plant", Project::default(), "anna", 100, None).unwrap();
+    let free = block_state(&dir);
+    assert!(store.save("Plant", named("First"), "anna", 200).unwrap_err().to_string().contains("is saved"));
+    assert!(store.save("Plant", named("Second"), "ben", 210).unwrap_err().to_string().starts_with("not saved"));
+    free();
+    // Revision 2 is the first one, before and after a restart.
+    for store in [&store, &Store::open(&dir).unwrap()] {
+        assert_eq!((store.get("Plant").unwrap().revision, store.get("Plant").unwrap().project.info.name.as_str()), (2, "First"));
+    }
+    assert_eq!(store.save("Plant", named("Second"), "ben", 220).unwrap(), 3);
+    assert_eq!(Store::open(&dir).unwrap().get("Plant").unwrap().revision, 3);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_save_is_made_although_a_file_beside_the_project_cannot_be_written() {
+    let dir = temp_dir("beside");
+    let mut store = Store::open(&dir).unwrap();
+    store.create("Plant", Project::default(), "anna", 100, None).unwrap();
+    std::fs::remove_file(dir.join("Plant/.gitattributes")).unwrap();
+    std::fs::create_dir_all(dir.join("Plant/.gitattributes.tmp/x")).unwrap();
+    let changed = Project { info: openecraft_core::model::ProjectInfo { name: "Changed".into(), ..Default::default() }, ..Default::default() };
+    assert_eq!(store.save("Plant", changed, "anna", 200).unwrap(), 2);
+    assert!(store.notes()["Plant"][0].contains(".gitattributes"), "told to the administrators");
+    let again = Store::open(&dir).unwrap();
+    assert_eq!((again.get("Plant").unwrap().revision, again.get("Plant").unwrap().project.info.name.as_str()), (2, "Changed"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn a_restart_keeps_the_revision_of_a_project_nobody_else_changed() {
     let dir = temp_dir("fingerprint");
     let mut store = Store::open(&dir).unwrap();
@@ -440,7 +474,13 @@ fn a_skipped_project_is_tried_again_and_served_once_it_can_be_read() {
     std::fs::write(index(&dir, "Plant"), whole).unwrap();
     store.retry_skipped(start + RETRY.0 * 3);
     assert!(store.get("Plant").is_none(), "not due yet: the wait doubles");
-    store.retry_skipped(start + RETRY.0 * 5);
+    // A backup is being copied over it: read only once the files stay as they are.
+    for i in 5..8 {
+        std::fs::write(dir.join("Plant/README"), "x".repeat(i as usize)).unwrap();
+        store.retry_skipped(start + RETRY.0 * i);
+        assert!(store.get("Plant").is_none(), "its files change");
+    }
+    store.retry_skipped(start + RETRY.0 * 8);
     assert!(store.get("Plant").is_some() && store.skipped().is_empty());
     assert_eq!(store.folders().of("Plant"), "A");
     let _ = std::fs::remove_dir_all(&dir);

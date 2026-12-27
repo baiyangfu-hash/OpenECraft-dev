@@ -153,6 +153,12 @@ pub fn with_copies(path: &std::path::Path, error: String) -> String {
     tr_fmt!("{}. A save was stopped; its content is kept in {}: rename the copy to open it", error, copies.join(", "))
 }
 
+/// Tells the copies of unsaved content beside the project file `path`, which holds an older state than they do.
+pub fn copies_note(path: &std::path::Path) -> Option<String> {
+    let copies: Vec<String> = crate::fsys::unsaved_copies(path).iter().map(|copy| copy.display().to_string()).collect();
+    (!copies.is_empty()).then(|| tr_fmt!("A save of {} was stopped. Beside it lies content that may not be in it: {}. Compare it, then delete the copy", path.display(), copies.join(", ")))
+}
+
 /// Where the original `bytes` of the file `path` of the format `from` are kept:
 /// `<file>.format<N>.bak`, or `<file>.format<N>.<k>.bak` when that holds another file
 /// (`<file>.format2026.12.18.bak` for a dated format).
