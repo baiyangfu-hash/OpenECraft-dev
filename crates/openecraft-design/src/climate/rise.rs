@@ -164,7 +164,7 @@ impl Verification {
 
 /// Rated current of a part (`Rated current: 250 A`, otherwise its current), A.
 fn rated_current(part: &crate::parts::Part) -> Option<f32> {
-    part.tech_value("Rated current").and_then(crate::sizing::parse_current).or_else(|| crate::protection::stated_current(part)).filter(|c| *c > 0.0)
+    part.tech_value("Rated current").and_then(crate::sizing::parse_current).or_else(|| crate::ratings::stated_current(part)).filter(|c| *c > 0.0)
 }
 
 /// Permissible power loss of an enclosure part (W) and the temperature rise it holds

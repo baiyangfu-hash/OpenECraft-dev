@@ -149,7 +149,7 @@ pub fn demand(p: &Part, kind: FnKind, u: f32, three_phase: bool) -> Option<(f32,
                 let s = va / eta;
                 return Some((s * cos, s));
             }
-            let out = parse_power(&p.power).or_else(|| Some(output_voltage(&p.voltage)? * crate::protection::stated_current(p)?))?;
+            let out = parse_power(&p.power).or_else(|| Some(output_voltage(&p.voltage)? * crate::ratings::stated_current(p)?))?;
             let w = out / eta;
             Some((w, w / cos))
         }
@@ -159,7 +159,7 @@ pub fn demand(p: &Part, kind: FnKind, u: f32, three_phase: bool) -> Option<(f32,
         }
         FnKind::SocketOutlet => parse_power(&p.power).map(|w| (w, w)),
         _ => {
-            if let Some(i) = crate::protection::stated_current(p) {
+            if let Some(i) = crate::ratings::stated_current(p) {
                 let va = root * u * i;
                 return Some((va * cos, va));
             }
@@ -186,7 +186,7 @@ pub(crate) fn consumption(prj: &Project, tag: &str, u: f32) -> Option<f32> {
         }
         let kinds: Vec<FnKind> = p.functions.iter().map(|f| f.kind).collect();
         if kinds.contains(&FnKind::MotorDc) {
-            if let Some(i) = crate::protection::stated_current(&p) {
+            if let Some(i) = crate::ratings::stated_current(&p) {
                 return Some(i);
             }
         }
@@ -240,7 +240,7 @@ fn budgets(prj: &Project, nl: &Netlist) -> Vec<Budget> {
                 continue;
             }
             let Some(p) = rated_part(prj, &s.tag, FnKind::PowerSupply) else { continue };
-            let Some(rated) = crate::protection::stated_current(&p) else { continue };
+            let Some(rated) = crate::ratings::stated_current(&p) else { continue };
             let voltage = output_voltage(&p.voltage).unwrap_or(24.0);
             let mut todo: Vec<usize> = (0..s.pins.len())
                 .filter(|&i| {

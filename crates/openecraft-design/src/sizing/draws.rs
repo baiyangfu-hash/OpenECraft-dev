@@ -324,7 +324,7 @@ impl<'a> Search<'a> {
         let potential = self.potential(tag);
         // By the power set for the device; a heater draws its power at its voltage, on three phases it is less.
         let by_power = |p: &Part| own.power.is_some() || (kind == Some(FnKind::Heater) && parse_voltage(&p.voltage).is_some());
-        let rated = |p: &Part| crate::protection::stated_current(p).or_else(|| kind.filter(|_| by_power(p)).and_then(|k| crate::ratings::current_of(prj, p, k, potential)));
+        let rated = |p: &Part| crate::ratings::stated_current(p).or_else(|| kind.filter(|_| by_power(p)).and_then(|k| crate::ratings::current_of(prj, p, k, potential)));
         let mains = kind.is_some_and(crate::ratings::draws_from_mains);
         let highest = chosen.iter().filter_map(|p| Some((rated(p)?, parse_voltage(&p.voltage)))).reduce(|a, b| if b.0 > a.0 { b } else { a });
         // What a device of the control voltage draws, not what its contacts carry.
@@ -335,7 +335,7 @@ impl<'a> Search<'a> {
         // The rated current of a power supply is that of its output: at its input the one of its power.
         let supply = matches!(kind, Some(FnKind::PowerSupply | FnKind::Transformer));
         let u = potential.unwrap_or_else(|| prj.electrical.supply.u0());
-        let input = kind.filter(|_| supply && !source && u > 60.0).and_then(|k| chosen.iter().filter_map(|p| crate::loads::demand(p, k, u, false)).map(|x| x.1 / u).reduce(f32::max));
+        let input = kind.filter(|_| supply && !source && u > 60.0).and_then(|k| chosen.iter().filter_map(|p| crate::ratings::input_current(p, k, u)).reduce(f32::max));
         let outlet = kind == Some(FnKind::SocketOutlet);
         let (current, voltage, added, bound) = match (highest, drawn.or(input)) {
             (_, Some(i)) => (i, if mains { Some(u) } else { own_voltage }, true, false),

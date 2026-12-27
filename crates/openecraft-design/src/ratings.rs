@@ -14,6 +14,9 @@ use crate::sizing::{device_parts, parse_current, parse_voltage, part, PROTECTIVE
 use openecraft_i18n::tr_const;
 use std::borrow::Cow;
 
+// The sizing, the loads and the climate read the current of a part from here: they do not refer to the protection.
+pub use crate::protection::stated_current;
+
 const CURRENT: &str = "device.rated_current";
 const POWER: &str = "device.rated_power";
 const SETTING: &str = "device.current_setting";
@@ -255,6 +258,11 @@ pub(crate) fn draws_from_mains(kind: FnKind) -> bool {
 /// A contact or a switch of the control voltage: the current passes it, to what is behind it.
 pub(crate) fn is_contact(prj: &Project, s: &SymbolInst) -> bool {
     crate::loads::switches(prj, s) && !crate::sizing::passes_current(prj, s) && !crate::sizing::is_protective(prj, s)
+}
+
+/// What a power supply or a transformer takes at its input of the voltage `u`, A, by its power.
+pub(crate) fn input_current(p: &Part, kind: FnKind, u: f32) -> Option<f32> {
+    demand(p, kind, u, false).map(|(_, va)| va / u)
 }
 
 /// A function that draws from the control voltage.

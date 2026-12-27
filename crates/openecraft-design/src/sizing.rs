@@ -133,7 +133,7 @@ pub fn fuse_link<'a>(prj: &'a Project, tag: &str) -> Option<Cow<'a, Part>> {
 
 /// [`fuse_link`] as its part states it.
 fn link_of<'a>(prj: &'a Project, tag: &str) -> Option<Cow<'a, Part>> {
-    let current = |p: &Part| crate::protection::stated_current(p).unwrap_or(0.0);
+    let current = |p: &Part| crate::ratings::stated_current(p).unwrap_or(0.0);
     device_parts(prj, tag).into_iter().filter(|p| p.subgroup == FUSE_LINK).max_by(|a, b| current(a).total_cmp(&current(b)))
 }
 
