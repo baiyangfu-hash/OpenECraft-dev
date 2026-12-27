@@ -167,17 +167,17 @@ impl App {
             None | Some(adapt_ui::Action::Cancel) => {}
             Some(adapt_ui::Action::Insert) => {
                 if let Err(state) = self.insert_adapted(ctx, state, at) {
-                    self.adapt_pages = Some(state);
+                    self.adapt_pages = Some(*state);
                 }
             }
         }
     }
 
     /// Inserts the pages of the dialog as one step; gives the dialog back when that fails.
-    pub(super) fn insert_adapted(&mut self, ctx: &egui::Context, state: AdaptPages, at: usize) -> Result<(), AdaptPages> {
+    pub(super) fn insert_adapted(&mut self, ctx: &egui::Context, state: AdaptPages, at: usize) -> Result<(), Box<AdaptPages>> {
         if let Some(e) = self.copy_refused(self.current, None) {
             self.notify_error(ctx, e);
-            return Err(state);
+            return Err(Box::new(state));
         }
         let adapt = state.adapt();
         let mut copied = Copied::default();
@@ -187,7 +187,7 @@ impl App {
         });
         let failed = result.is_err();
         self.pages_added(ctx, result.map(|()| copied), false, state.folders.is_some());
-        if failed { Err(state) } else { Ok(()) }
+        if failed { Err(Box::new(state)) } else { Ok(()) }
     }
 
     /// Duplicates the chosen pages after the last of them as one step.

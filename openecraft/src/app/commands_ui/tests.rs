@@ -963,7 +963,7 @@ fn undo_the_rest_can_be_chosen_once_another_user_changed_a_part_of_the_last_step
 /// F02.4: the copied pages are pasted with another structure through the dialog, as one step.
 #[test]
 fn pages_are_pasted_with_the_structure_given_in_the_dialog() {
-    let (prj, page) = demo_with(|_| {});
+    let (prj, page) = demo_with(|prj| prj.pages.iter_mut().for_each(|pg| pg.function = "PLANT".into()));
     let (mut app, ctx) = app_with(prj);
     app.session.page = page;
     app.exec(&ctx, Cmd::CopyPages);
