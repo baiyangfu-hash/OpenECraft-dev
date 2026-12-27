@@ -369,6 +369,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   elimina: ya no se pueden consultar ni deshacer, `check` sigue aceptando el historial, y
   `project_history` indica el día en `cleaned_before`. Las revisiones de los elementos de
   biblioteca permanecen. Un historial del que `check` avisa no se limpia.
+- **Objetos eliminados de una carpeta de proyecto:** `list_deletions` lista los objetos que una
+  revisión o un punto de control (`--revision B1`, si no la última revisión liberada) o una
+  copia anterior del proyecto (`--other @file`) tiene y el proyecto ya no: cada uno con su ID,
+  nombre y página, y con la hora (UTC), el autor, el cliente, la sesión, la interfaz y el
+  comando de su eliminación según `history/`. Son `null` cuando el historial no los nombra: la
+  línea se limpió, o el objeto desapareció sin una eliminación propia, por ejemplo al desactivar
+  una opción de modelo. Los artículos, los potenciales y las clases de conexión no tienen ID y
+  se omiten. El punto de acceso MCP del editor también lo ofrece.
 - **Mantenimiento del proyecto:** `compress_project` lista lo que el proyecto ya no usa:
   artículos que nada nombra, identificadores de estructura y códigos de página que
   nada usa, entradas del diccionario de textos que ya no existen, disposiciones de
@@ -667,7 +675,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   única de la línea de comandos nunca es host: escribe los archivos antes de terminar.
   Un `open_project` o un `save_project` en otro lugar que falla lo deja como host de la carpeta. Un `save_project` sobre una carpeta de proyecto que otro programa tiene abierta se rechaza. Las herramientas que leen o escriben los archivos de la carpeta de la que es host
   (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`,
-  `reorganize_project`, `file_schemas`, `project_history`, `library_history`) los escriben primero. Los archivos que otro programa ha cambiado
+  `reorganize_project`, `file_schemas`, `project_history`, `list_deletions`, `library_history`) los escriben primero. Los archivos que otro programa ha cambiado
   entretanto (una edición a mano, un checkout de git) se conservan: el servidor vuelve a
   leer el proyecto con ellos, hace de nuevo sus propios cambios en él (si ambos cambiaron
   un valor, el archivo conserva el suyo) y lo indica en la respuesta de la herramienta o en stderr. Una
