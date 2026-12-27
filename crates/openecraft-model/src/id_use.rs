@@ -89,6 +89,17 @@ impl IdUse {
         for pg in pages {
             used.count_page(pg, true, &mut moved);
         }
+        // Read beside the walk, which takes every holder to change it: an enclosure another project shares would be copied.
+        let enclosures = std::mem::take(&mut prj.layout.enclosures);
+        for e in enclosures.iter() {
+            let own = [(&e.device_tag, e.device), (&e.owner_device, e.owner)];
+            let items = e.items.iter().flat_map(|i| [(&i.tag, i.device), (&i.owner_device, i.owner)]);
+            for (text, r) in own.into_iter().chain(items) {
+                if (!text.is_empty() || r.id().is_some()) && !used.held.contains(text.as_str()) {
+                    used.held.insert(text.clone());
+                }
+            }
+        }
         let held = std::cell::RefCell::new(&mut used.held);
         for field in REF_FIELDS.into_iter().filter(|f| *f != "pages") {
             prj.each_ref_mut(
@@ -103,6 +114,7 @@ impl IdUse {
                 },
             );
         }
+        prj.layout.enclosures = enclosures;
         if !prj.property_rows.is_empty() {
             let mut ids = HashSet::new();
             // On the pages counted: the edit may have deleted one of the two.

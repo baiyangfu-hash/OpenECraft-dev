@@ -249,7 +249,7 @@ impl<'a> DynamicBatch<'a> {
             .into_iter()
             .map(openecraft_core::engine::Op::Typed)
             .collect();
-        if let Err(reason) = signoff::settle_step(self.history, self.prj, &mut ops, self.origin, None, plugins.ask_sign_off) {
+        if let Err(reason) = signoff::settle_step(self.history, self.prj, &mut ops, self.origin, None, plugins.ask(&|p, key| plugins.finding(p, key))) {
             *self.prj = before;
             return Err(reason);
         }
@@ -450,6 +450,7 @@ impl Plugins {
     fn share(&self) {
         if let Ok(mut models) = self.models.write() {
             models.set(self.device_models().cloned().collect());
+            models.foreign = self.loaded.iter().any(|l| l.enabled && l.origin != Origin::BuiltIn && !l.registry.device_models.is_empty());
             models.plc_backends = self.plc_backends().cloned().collect();
         }
         if let Ok(mut reports) = self.reports.write() {
@@ -622,6 +623,16 @@ impl Plugins {
             }
         }
         Some(out)
+    }
+
+    /// The question of the sign-offs, where the front end has a terminal.
+    pub fn ask<'a>(&self, finding: &'a dyn Fn(&Project, &str) -> Option<Issue>) -> Option<signoff::Ask<'a>> {
+        self.ask_sign_off.map(|confirm| signoff::Ask { confirm, finding })
+    }
+
+    /// The finding with the key `key` in `prj` as it is: its check runs now, whatever the check settings say.
+    pub fn finding(&self, prj: &Project, key: &str) -> Option<Issue> {
+        finding_of(self.checks(), prj, key)
     }
 
     /// The external plugin `command` is of.
@@ -1041,7 +1052,7 @@ impl Plugins {
                 let date = self.today.map(|today| today()).unwrap_or_default();
                 // Without a history there are no ops yet: those of what it did.
                 let mut ops = openecraft_core::engine::diff(&before, prj).into_iter().map(openecraft_core::engine::Op::Typed).collect();
-                signoff::settle(&before, prj, &mut ops, &signoff::Maker { origin: EngineOrigin::Cli, code: self.external_of(command), name: "program", date: &date, person: "terminal", ask: self.ask_sign_off }).map(|()| v)
+                signoff::settle(&before, prj, &mut ops, &signoff::Maker { origin: EngineOrigin::Cli, code: self.external_of(command), name: "program", date: &date, person: "terminal", ask: self.ask(&|p, key| self.finding(p, key)) }).map(|()| v)
             }
         });
         if result.is_err() {
@@ -1150,7 +1161,7 @@ impl Plugins {
         // settings is recorded in its step. A plain command has its ops at the end.
         let result = result.and_then(|v| {
             let Some(made) = &mut ops else { return Ok(v) };
-            if let Err(reason) = signoff::settle_step(history, prj, made, origin, self.external_of(command), self.ask_sign_off) {
+            if let Err(reason) = signoff::settle_step(history, prj, made, origin, self.external_of(command), self.ask(&|p, key| self.finding(p, key))) {
                 if before.is_none() {
                     let undo: Vec<_> = made.iter().rev().map(openecraft_core::engine::Op::inverse).collect();
                     prj.apply_step(&undo).map_err(|e| e.to_string())?;
@@ -1216,7 +1227,7 @@ impl Plugins {
             Some(ops) => ops,
             None => {
                 let mut ops = openecraft_core::engine::diff(history.committed(), prj).into_iter().map(openecraft_core::engine::Op::Typed).collect();
-                if let Err(reason) = signoff::settle_step(history, prj, &mut ops, origin, self.external_of(command), self.ask_sign_off) {
+                if let Err(reason) = signoff::settle_step(history, prj, &mut ops, origin, self.external_of(command), self.ask(&|p, key| self.finding(p, key))) {
                     if let Some(before) = before {
                         *prj = before;
                     }
@@ -1453,6 +1464,13 @@ impl Plugins {
     pub fn check_in(&self, queries: &mut CheckQueries, prj: &Project, an: &Analysis) -> Vec<Issue> {
         run_checks_in(queries, self.checks(), prj, an)
     }
+}
+
+/// [`Plugins::finding`] of these checks.
+pub fn finding_of<'a>(checks: impl IntoIterator<Item = &'a Check>, prj: &Project, key: &str) -> Option<Issue> {
+    let check = checks.into_iter().find(|c| c.name == accepted_check(key))?;
+    let found = openecraft_core::frame::with_column_offsets(prj, || (check.run)(prj, &Analysis::build(prj))).ok()?;
+    found.into_iter().map(|i| Issue { check: check.name.clone(), ..i }).find(|i| i.finding_key() == key || i.former_key().as_deref() == Some(key))
 }
 
 /// Adds symbols of plugins to the library of the project, which keeps its manual order. Without any the library stays

@@ -12,6 +12,8 @@ pub use crate::model::{default_anchor, is_left, migrate};
 pub use crate::model::props::Scheme;
 pub mod layout;
 pub mod parts;
+mod settle;
+pub use settle::settle_choices;
 
 /// The definition of a property placed at a symbol and the object it is read from.
 fn object_of<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst, key: &str) -> Option<(&'a properties::PropDef, properties::Object)> {
@@ -379,6 +381,14 @@ pub fn place_again(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme, id: &
     s.props = props;
 }
 
+/// Marks the texts of a symbol of a scheme that differ from those it had `before` or are new, so that placing the scheme
+/// again keeps them.
+pub fn mark_changes(before: &SymbolInst, s: &mut SymbolInst) {
+    if !s.scheme.is_empty() {
+        s.props.iter_mut().filter(|pp| !before.props.contains(pp)).for_each(|pp| pp.local = true);
+    }
+}
+
 /// Takes the marks of the texts changed at a symbol (`local`) away: what is placed there is now what
 /// its scheme places, or it has no scheme any more.
 pub fn forget_changes(s: &mut SymbolInst) {
@@ -605,6 +615,26 @@ pub fn reapply(prj: &mut Project, r: &str) -> usize {
         }
     }
     n
+}
+
+/// How many symbols have a text their scheme does not place, by the name of the scheme: the standards changed without the
+/// symbols being placed again, by a merge of the files. Only on pages that can change: a released one keeps its texts.
+/// Texts changed at a symbol (`local`) count for none, nor does one missing there or its place, which a turned symbol
+/// changes. Nothing for a project without standards, nor for the built-in schemes, which no standard changes.
+pub fn placed_otherwise(prj: &Project) -> std::collections::BTreeMap<String, usize> {
+    let mut out = std::collections::BTreeMap::<String, usize>::new();
+    if prj.standards == Default::default() {
+        return out;
+    }
+    let mut schemes = std::collections::HashMap::<&str, Option<&Scheme>>::new();
+    let like = |e: &PlacedProp, pp: &PlacedProp| e.key == pp.key && PlacedProp { offset: pp.offset, local: false, ..e.clone() } == *pp;
+    for s in prj.pages.iter().filter(|pg| pg.is_editable()).flat_map(|pg| &pg.symbols).filter(|s| !s.scheme.is_empty()) {
+        let Some(scheme) = *schemes.entry(&s.scheme).or_insert_with(|| scheme(prj, &s.scheme).filter(|x| !x.builtin)) else { continue };
+        if s.props.iter().any(|pp| !pp.local && !scheme.entries.iter().any(|e| like(e, pp))) {
+            *out.entry(scheme.name.clone()).or_default() += 1;
+        }
+    }
+    out
 }
 
 /// Applies a scheme (ID or name) to symbols by id (on editable pages). Returns the number changed.
