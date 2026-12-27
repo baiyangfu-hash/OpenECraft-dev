@@ -76,6 +76,8 @@ pub enum ToolPane {
     Start,
     Help,
     Reports,
+    /// The bill of materials to look at and to edit.
+    BillOfMaterials,
     Tables,
     Find,
     Cables,
@@ -131,6 +133,8 @@ pub enum ToolPane {
     ProjectServer,
     Vault,
     Plugins,
+    /// The JavaScript programs of the user.
+    Scripts,
     PluginCommands,
     /// The tables of the panes of the plugins (`openecraft_api::PluginPane`).
     PluginPanes,
@@ -155,6 +159,7 @@ impl ToolPane {
         ToolPane::Start,
         ToolPane::Help,
         ToolPane::Reports,
+        ToolPane::BillOfMaterials,
         ToolPane::Tables,
         ToolPane::Find,
         ToolPane::Cables,
@@ -201,6 +206,7 @@ impl ToolPane {
         ToolPane::ProjectServer,
         ToolPane::Vault,
         ToolPane::Plugins,
+        ToolPane::Scripts,
         ToolPane::PluginCommands,
         ToolPane::PluginPanes,
         ToolPane::Assistant,
@@ -230,7 +236,7 @@ impl ToolPane {
         use ToolPane as T;
         match self {
             T::Reports | T::Tables | T::PlcHardware | T::Harnesses | T::FieldWiring | T::Buildings | T::Compare | T::ImportPreview | T::ReplayConflicts | T::Preplanning | T::SingleLine | T::Process | T::Electrical | T::Inspection | T::Integration | T::Projects | T::SymbolEditor | T::BulkReplace | T::Forms | T::LibraryItems | T::Standards | T::Parts | T::DataPortal => [960.0, 640.0],
-            T::Help | T::Potentials | T::ConnectionClasses | T::Plugs | T::ProjectServer | T::Vault | T::Plugins | T::Assistant | T::Simulation | T::PlcProgram | T::Lighting => [480.0, 560.0],
+            T::Help | T::BillOfMaterials | T::Potentials | T::ConnectionClasses | T::Plugs | T::ProjectServer | T::Vault | T::Plugins | T::Assistant | T::Simulation | T::PlcProgram | T::Lighting => [480.0, 560.0],
             T::PageProperties => [480.0, 640.0],
             _ => [720.0, 500.0],
         }
@@ -641,12 +647,12 @@ pub fn menu_groups() -> Vec<(&'static str, Vec<Pane>)> {
         (tr_const!("Connections"), tools(&[T::Cables, T::Potentials, T::ConnectionClasses, T::Harnesses, T::FieldWiring])),
         (
             tr_const!("Project data"),
-            tools(&[T::Reports, T::ReportBlocks, T::ReportDesigner, T::Tables, T::ImportPreview, T::Languages, T::Configurator, T::ProjectTemplate, T::Projects]),
+            tools(&[T::Reports, T::BillOfMaterials, T::ReportBlocks, T::ReportDesigner, T::Tables, T::ImportPreview, T::Languages, T::Configurator, T::ProjectTemplate, T::Projects]),
         ),
         (tr_const!("Revisions"), tools(&[T::Revisions, T::Compare, T::ChangeRequests, T::Branches, T::Git])),
         (tr_const!("Tools"), tools(&[T::ReplayConflicts, T::Assistant, T::Electrical, T::Simulation, T::Timing, T::PlcProgram, T::Inspection, T::Process, T::Integration, T::ProjectServer, T::Vault])),
         (tr_const!("Master data"), tools(&[T::SymbolEditor, T::BulkReplace, T::Forms, T::LibraryItems, T::Standards, T::Macros, T::Parts, T::DataPortal, T::PropertyDatabase])),
-        (tr_const!("Plugins"), tools(&[T::PluginCommands, T::PluginPanes, T::Plugins])),
+        (tr_const!("Plugins"), tools(&[T::Scripts, T::PluginCommands, T::PluginPanes, T::Plugins])),
         (tr_const!("Help"), tools(&[T::Start, T::Help])),
     ]
 }
