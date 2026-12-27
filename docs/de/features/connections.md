@@ -51,6 +51,7 @@ und *Potenzial verfolgen*, das es von dort aus verfolgt. Der Befehl `list_potent
 Die Karte ist ein Baum: Die Signale eines Potenzials stehen unter ihm, und *Netze* öffnet die Netze, die jeder Name erreicht, auch durch
 Sicherungen und Hauptkontakte, mit Leitungsnummern und Anschlüssen; ein Klick zeigt ein Netz, der Knopf davor verfolgt es. Der Befehl
 `list_potential_nets` (wahlweise `name`) liefert den Baum. Netze ohne Potenzial stehen nicht darin.
+*Symbol platzieren* setzt mit dem nächsten Klick ein Potenzialsymbol mit dem Namen auf die Seite.
 
 Ein Name kann ein **Signal** eines Potenzials sein: `1L1` hinter dem Schutzschalter von `L1`, gewählt in *Signal von* im Bereich
 Potenziale oder mit `signal_of` von `set_potential`. Das Signal übernimmt Typ, Spannung, Farbe, Querschnitt, Leitertyp und Artikel von
@@ -62,6 +63,8 @@ Ein Potenzial und ein Verbindungsdefinitionspunkt können eine **Ebene** nennen 
 des Punkts, `line_layer` von `set_potential` und der Befehle der Definitionspunkte): Die Verbindungen werden mit Linienart und Linienstärke
 der Ebene gezeichnet und mit ihrer Farbe, wo sie keine Leitungsfarbe zeigen, am Bildschirm, im Druck und in Exporten. Der Punkt geht dem Potenzial
 vor, ein Signal übernimmt die Ebene seines Potenzials. Eine ausgeblendete oder nicht gedruckte Ebene blendet die Verbindungen nicht aus.
+Eine Ebene für einen ganzen **Potenzialtyp** (*Ebene je Potenzialtyp* unter den Definitionen, `set_potential_type_layer`) gilt, wo weder das
+Potenzial noch ein Punkt eine nennt: alle Außenleiter dick, der Schutzleiter gestrichelt.
 
 ## Verbindungsklassen
 

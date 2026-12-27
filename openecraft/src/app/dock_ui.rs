@@ -428,6 +428,9 @@ impl App {
                     self.report_kind = ReportKind::PotentialList.into();
                     self.show_reports = true;
                 }
+                if let Some(label) = asked.place {
+                    self.editor.place_in_sequence(vec![openecraft_canvas::editor::PlacePayload { symbol: "pot", label, ..Default::default() }]);
+                }
                 if let Some((page, id)) = asked.jump {
                     self.goto(page, id);
                 }
