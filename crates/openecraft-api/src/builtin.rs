@@ -325,7 +325,7 @@ pub const TYPED: &[&str] = &[
     // devices
     "add_device_part", "set_device_part_quantity", "add_accessory", "select_part", "replace_part", "remove_device_part", "replace_device_part", "add_accessories",
     // sections of pages
-    "move_section",
+    "move_circuit_section",
     // structure
     "define_structure", "remove_structure", "move_structure", "tidy_structure", "set_structure_aspects", "structure_notation", "set_structure_notation", "set_page_tree", "set_work_area", "delete_work_area",
     // wiring

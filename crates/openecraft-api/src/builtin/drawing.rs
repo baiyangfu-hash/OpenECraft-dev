@@ -800,7 +800,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| copy_items(p, a)),
     },
     CtxSpec {
-        name: "move_section",
+        name: "move_circuit_section",
         help: tr_const!("Moves a section of a page to another page with its connections kept: each wire cut gets an interruption point of the same new number on both pages"),
         params: &[
             PAGE,
@@ -810,7 +810,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("y", Kind::Num, tr_const!("Y position in mm (downwards)")),
             optional("prefix", Kind::Str, tr_const!("Put in front of the numbers of the interruption points")),
         ],
-        run: |c, a| c.edit(|p| move_section(p, a)),
+        run: |c, a| c.edit(|p| move_circuit_section(p, a)),
     },
     CtxSpec {
         name: "delete_items",
@@ -2857,7 +2857,7 @@ fn wire_settings(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "jump": s.jump.key(), "jump_wire": s.jump_wire.key(), "tee": s.tee.key(), "reroute": s.reroute, "warn_moved": warn_moved, "source_by": s.source_by.key() }))
 }
 
-fn move_section(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn move_circuit_section(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let to = editable(prj, a.req("to_page"))?;
     if i == to {
