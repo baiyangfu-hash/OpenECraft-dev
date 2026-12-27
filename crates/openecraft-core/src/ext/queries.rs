@@ -12,6 +12,7 @@ use crate::analysis::Analysis;
 use crate::issue::{Issue, Severity};
 use crate::model::Project;
 use crate::report_queries::{take_undeclared, Area, Areas, Reader, Undeclared};
+use crate::store::results::drawing_files;
 use openecraft_query::{Db, Durability, Error, Key, Query};
 use std::cell::Cell;
 use std::collections::BTreeMap;
@@ -74,13 +75,14 @@ fn check_query(db: &Db, _: ()) -> Result<Checked, Error> {
     if let Some(issues) = taken {
         return Ok(Checked { issues: Ok(issues.clone()), content });
     }
+    let files = content.is_some().then(|| drawing_files(prj));
     let issues = (d.run)(&rd);
     // Ended before it was done: nothing to keep.
     if super::cancel::seen() {
         return Err(Error::Cancelled);
     }
-    // A drawing read from its file only now may be another than the one named.
-    let content = content.filter(|before| d.content.as_ref().and_then(|name| name(&rd)).as_ref() == Some(before));
+    // A drawing read from its file only now may be another than the one named: compared, without naming all again.
+    let content = content.filter(|_| files.is_some_and(|files| files == drawing_files(prj)));
     Ok(Checked { issues, content })
 }
 

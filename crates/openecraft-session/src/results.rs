@@ -23,7 +23,7 @@ use openecraft_core::model::Project;
 use openecraft_core::storage::stamps;
 use openecraft_core::store::cache::Write;
 use openecraft_core::store::layout::FolderGraphics;
-use openecraft_core::store::results::{Keys, Place, Results};
+use openecraft_core::store::results::{Keys, Place, Results, CONTENT};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -49,7 +49,7 @@ fn checks(project: &str) -> String {
 }
 
 fn content(around: &str) -> String {
-    format!("content/{}/", stamps::hash(around.as_bytes()))
+    format!("{CONTENT}{}/", stamps::hash(around.as_bytes()))
 }
 
 /// Gives the queries of `cache` the results kept at `place` that are those of `prj`, for the

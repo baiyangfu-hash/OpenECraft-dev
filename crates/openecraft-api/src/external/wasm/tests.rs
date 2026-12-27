@@ -559,3 +559,55 @@ fn nothing_is_kept_of_a_program_or_of_a_check_that_failed() {
     let fails: Transport = Arc::new(move |request: &Value| if request["method"] == "check" { Err("stopped".into()) } else { fails(request) });
     assert_eq!(kept(Some("module"), fails), 0);
 }
+
+/// A graphics file replaced between the open and the request, which reads it and keeps nothing: the answer is of
+/// neither file as far as anybody knows.
+#[test]
+fn findings_of_a_drawing_replaced_after_the_open_are_not_kept() {
+    use openecraft_core::fsys::{Fs, MemoryFs};
+    use openecraft_core::storage::{graphics, graphics_file};
+    use openecraft_core::store::{ProjectFolderStore, ProjectStore};
+    let answer = json!({ "checks": [{ "name": "drawn", "reads": ["pages"] }], "issues": [{ "message": "seen" }] });
+    let module = guest(&fixed("", "", &answer), Budget::default(), ANY.to_vec()).unwrap();
+    let log: Arc<Mutex<Vec<Value>>> = Default::default();
+    let sent = log.clone();
+    let transport: Transport = Arc::new(move |request: &Value| {
+        sent.lock().unwrap().push(request.clone());
+        module(request)
+    });
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&plugin("drawn", transport), Origin::External("drawn".into())).unwrap();
+    let check = p.checks().find(|c| c.name == "drawn").unwrap();
+
+    let (fs, manifest): (Fs, _) = (Arc::new(MemoryFs::default()), Path::new("/mem/kept/plant/Plant.oecproj"));
+    ProjectFolderStore::create_in(&fs, manifest, &demo_project()).unwrap();
+    let load = || ProjectFolderStore::open_in(&fs, manifest).unwrap().load().unwrap().project;
+    let prj = load();
+    let page = prj.pages.iter().position(|p| p.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())).unwrap();
+    let file = manifest.parent().unwrap().join(graphics::path(prj.pages[page].id));
+    let old = fs.read(&file).unwrap();
+    let mut changed = demo_project();
+    let id = changed.new_id();
+    changed.pages[page].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+    let new = graphics_file(changed.pages[page].graphics()).unwrap();
+    assert_ne!(old, new);
+    let shapes = |log: &Arc<Mutex<Vec<Value>>>| log.lock().unwrap().last().unwrap()["project"]["pages"][page]["shapes"].as_array().map_or(0, Vec::len);
+
+    fs.write(&file, &new).unwrap();
+    let mut cache = CheckQueries::default();
+    cache.adopt(Findings::default());
+    assert_eq!(cache.issues(check, &prj, &Analysis::default()).unwrap().len(), 1);
+    assert_eq!(cache.take_found(), Findings::default(), "nothing is kept");
+    assert!(!prj.pages[page].graphics_on_disk().unwrap().is_loaded(), "the request kept nothing");
+    let sent_new = shapes(&log);
+    drop((prj, cache));
+
+    // The next session opens the new file, the one after it the old one again.
+    let kept = opened(check, &load(), Findings::default()).1;
+    assert_eq!((kept.content.len(), asked(&log, "check")), (1, 2));
+    fs.write(&file, &old).unwrap();
+    let after = opened(check, &load(), kept).1;
+    assert_eq!((asked(&log, "check"), shapes(&log) + 1), (3, sent_new), "asked about the old drawing");
+    assert_eq!(opened(check, &load(), after.clone()).1, after);
+    assert_eq!(asked(&log, "check"), 3);
+}

@@ -160,3 +160,15 @@ fn a_content_has_one_name_in_memory_and_in_its_files() {
     turned.pages.swap(0, 1);
     assert_ne!(key(&turned, false), key(&again, false));
 }
+
+#[test]
+fn the_findings_of_plugins_give_way_when_all_is_over_the_limit() {
+    let mut place = place(&folder(), "me", "build");
+    place.limit = size(&results()) + 100;
+    let with = |bytes: usize| results().into_iter().chain([(format!("{CONTENT}x"), vec![0; bytes])]).collect::<Results>();
+    let write = |place: &Place, results: Results| place.write(move || Some(results)).run(&|| false);
+    assert_eq!(write(&place, with(10)), Ok(true));
+    assert_eq!(place.read(), with(10));
+    assert_eq!(write(&place, with(1000)), Ok(true));
+    assert_eq!(place.read(), results(), "those of the program are kept");
+}
