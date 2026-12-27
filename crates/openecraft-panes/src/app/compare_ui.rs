@@ -50,6 +50,7 @@ struct Deleted {
     error: Option<String>,
 }
 
+/// The state of the pane, of one open project ([`CompareUi::project_replaced`]).
 #[derive(Default)]
 pub struct CompareUi {
     pub open: bool,
@@ -114,6 +115,15 @@ impl CompareUi {
         self.forget();
     }
 
+    /// Another project was opened in place of the one shown: what it was compared with goes, unless it is the `same` one
+    /// read again.
+    pub fn project_replaced(&mut self, same: bool) {
+        self.forget();
+        if !same {
+            (self.source, self.own, self.scheme, self.show) = (None, false, None, None);
+        }
+    }
+
     /// The comparison scheme the objects are paired by; none: by their ids.
     pub fn scheme(&self) -> Option<&str> {
         self.scheme.as_deref()
@@ -164,7 +174,8 @@ impl CompareUi {
             self.deleted.asked = true;
             let removed: Vec<(u64, &'static str)> = self.changes.iter().filter_map(|c| Some((deleted_id(c)?, c.object))).collect();
             let runner = self.runner.clone().unwrap_or_else(Runner::inline);
-            self.deleted.job = Some(runner.start(tr("Reading the history"), move |_: &Ctx<()>| deletions(&*openecraft_core::fsys::native(), &dir, removed)));
+            let fs = session.file_system();
+            self.deleted.job = Some(runner.start(tr("Reading the history"), move |ctx: &Ctx<()>| deletions(&*fs, &dir, removed, &|| ctx.cancelled())));
         }
         let Some(outcome) = self.deleted.job.as_ref().and_then(Handle::take) else { return };
         self.deleted.job = None;
@@ -393,13 +404,14 @@ fn deleted_id(c: &ObjectChange) -> Option<u64> {
     c.id.filter(|_| c.kind == Kind::Removed)
 }
 
-/// A deletion as shown beside its object.
-pub fn deletion_text(d: &Deletion) -> String {
+/// A deletion as shown beside its object; `uncertain`: a part of the history is missing ([`Deletions::incomplete`]).
+pub fn deletion_text(d: &Deletion, uncertain: bool) -> String {
     let time = time_text(&d.time);
-    if d.author.is_empty() {
-        tr_fmt!("Deleted on {}", time)
+    let text = if d.author.is_empty() { tr_fmt!("Deleted on {}", time) } else { tr_fmt!("Deleted by {} on {}", d.author, time) };
+    if uncertain {
+        tr_fmt!("{} (uncertain)", text)
     } else {
-        tr_fmt!("Deleted by {} on {}", d.author, time)
+        text
     }
 }
 
@@ -668,6 +680,9 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
             } else if unsaved {
                 ui.weak(tr("Who deleted an object is shown once the changes are saved"));
             }
+            if st.deleted.told.incomplete {
+                ui.colored_label(crate::style::warning(), tr("A part of the history is damaged or cannot be read, so who deleted an object is uncertain"));
+            }
             if let Some(day) = &cleaned {
                 ui.weak(tr_fmt!("The changes before {} were dropped by a clean-up of the history", day));
             }
@@ -706,7 +721,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                             }
                         }
                         if let Some(d) = deletion {
-                            ui.weak(deletion_text(d)).on_hover_text(&d.command);
+                            ui.weak(deletion_text(d, st.deleted.told.incomplete)).on_hover_text(&d.command);
                         }
                     });
                     let lines: Vec<String> = match row {

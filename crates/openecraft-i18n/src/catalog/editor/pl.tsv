@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Numerowana sekcja zawierająca strony jak katalog; nazwy stron zaczynają się od jej numeru (2.3.1)
 A page for every level that has none yet	Strona dla każdego poziomu, który jeszcze jej nie ma
 A page without rows while no group has any	Strona bez wierszy, dopóki żadna grupa ich nie ma
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Część historii jest uszkodzona lub nie można jej odczytać, dlatego nie ma pewności, kto usunął obiekt
 A picture kept in the form, e.g. the company logo	Obraz zapisany w formularzu, np. logo firmy
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Profil mapuje neutralne pola na nazwy kolumn konkretnego systemu (np. MATNR dla numeru ERP w SAP). Bez mapowania rozpoznawane są typowe nazwy angielskie i niemieckie.
 A profile needs a name that no other profile has	Profil potrzebuje nazwy, której nie ma żaden inny profil
@@ -3762,6 +3763,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (norma {})
 {} (subproject of {})	{} (podprojekt projektu {})
 {} (template of the user)	{} (szablon użytkownika)
+{} (uncertain)	{} (niepewne)
 {} ({} open)	{} (otwarte: {})
 {} / {} mm  (column {})	{} / {} mm  (kolumna {})
 {} PLC function texts updated	Zaktualizowano teksty funkcji PLC: {}

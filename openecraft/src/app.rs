@@ -1614,7 +1614,10 @@ impl App {
         if self.current == crate::projects::MAIN {
             self.browser_read_only = read_only;
         }
+        // The files of the project shown, read again.
+        let same = file_name.is_some() && self.session.file_name == file_name && self.session.prj.info.id == prj.info.id;
         self.session.replace_in(fs, prj, file_name, tracked);
+        self.compare_ui.project_replaced(same);
         self.library_master_due = !own && !read_only;
         if read_only {
             // Before any edit: its step would be written to the folder the other tab holds.

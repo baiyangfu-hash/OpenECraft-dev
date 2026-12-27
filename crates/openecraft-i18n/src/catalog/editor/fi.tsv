@@ -161,6 +161,7 @@ A numbered section that holds pages like a directory; the page names start with 
 A page for every level that has none yet	Sivu jokaiselle kerrokselle, jolla ei vielä ole sivua
 A page with the installation plan of this level for printing and the PDF export	Sivu, jolla on tämän kerroksen asennussuunnitelma tulostusta ja PDF-vientiä varten
 A page without rows while no group has any	Sivu ilman rivejä, kun missään ryhmässä ei ole rivejä
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Osa historiasta on vaurioitunut tai sitä ei voi lukea, joten kohteen poistaja on epävarma
 A picture kept in the form, e.g. the company logo	Lomakkeeseen tallennettu kuva, esim. yrityksen logo
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Profiili yhdistää neutraalit kentät tietyn järjestelmän sarakkeiden nimiin (esim. MATNR ERP-numerolle SAP:ssa). Ilman määritystä tunnistetaan yleiset englannin- ja saksankieliset nimet.
 A profile needs a name that no other profile has	Profiililla on oltava nimi, jota millään toisella profiililla ei ole
@@ -4813,6 +4814,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} (standard {})	{} (standardi {})
 {} (subproject of {})	{} (projektin {} aliprojekti)
 {} (template of the user)	{} (käyttäjän malli)
+{} (uncertain)	{} (epävarma)
 {} ({} of {})	{} ({} / {})
 {} ({} open)	{} ({} avoinna)
 {} / {} mm  (column {})	{} / {} mm  (sarake {})

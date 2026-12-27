@@ -439,8 +439,9 @@ fn a_deleted_object_is_shown_with_who_deleted_it_once_it_is_saved() {
     frame(&mut session, &mut st);
     let told = st.deletion(&page(&st)).cloned().unwrap();
     assert_eq!((told.author.as_str(), told.command.as_str(), st.diff_rev), ("Ann", "delete_page", rev));
-    assert!(deletion_text(&told).contains("Ann"));
-    assert!(!deletion_text(&openecraft_core::object_history::Deletion { author: String::new(), ..told }).contains("Ann"));
+    assert!(deletion_text(&told, false).contains("Ann") && deletion_text(&told, true).contains(&deletion_text(&told, false)));
+    assert_ne!(deletion_text(&told, true), deletion_text(&told, false));
+    assert!(!deletion_text(&openecraft_core::object_history::Deletion { author: String::new(), ..told }, false).contains("Ann"));
     // By a scheme the ids say nothing, and another comparison forgets what was told.
     st.set_scheme(Some("standard".into()));
     frame(&mut session, &mut st);

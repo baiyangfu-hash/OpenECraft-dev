@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Et nummereret afsnit, der indeholder sider som en mappe; sidenavnene begynder med dets nummer (2.3.1)
 A page for every level that has none yet	En side for hver etage, der endnu ikke har en
 A page without rows while no group has any	En side uden rækker, så længe ingen gruppe har nogen
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	En del af historikken er beskadiget eller kan ikke læses, så det er usikkert, hvem der slettede et objekt
 A picture kept in the form, e.g. the company logo	Et billede, der gemmes i formularen, f.eks. firmalogoet
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	En profil knytter de neutrale felter til kolonnenavnene i et bestemt system (f.eks. MATNR for ERP-nummeret i SAP). Uden en tilknytning genkendes almindelige engelske og tyske navne.
 A profile needs a name that no other profile has	En profil skal have et navn, som ingen anden profil har
@@ -3757,6 +3758,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (delprojekt af {})
 {} (template of the user)	{} (brugerens skabelon)
+{} (uncertain)	{} (usikkert)
 {} ({} open)	{} ({} åbne)
 {} / {} mm  (column {})	{} / {} mm  (kolonne {})
 {} PLC function texts updated	{} PLC-funktionstekster opdateret
