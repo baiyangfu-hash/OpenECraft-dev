@@ -31,10 +31,24 @@ pub const OFF_PAGE: usize = usize::MAX;
 
 /// The symbol of a terminal of [`all_terminals`].
 fn symbol_of<'a>(prj: &'a Project, t: &Terminal) -> &'a SymbolInst {
-    if t.page == OFF_PAGE {
-        return prj.unplaced_functions().nth(t.sym).expect("a terminal of this project");
+    symbol_at(prj, t.page, t.sym)
+}
+
+/// The symbol at [`Terminal::page`] and [`Terminal::sym`], on a page or on none ([`OFF_PAGE`]).
+pub(crate) fn symbol_at(prj: &Project, page: usize, sym: usize) -> &SymbolInst {
+    if page == OFF_PAGE {
+        return prj.unplaced_functions().nth(sym).expect("a terminal of this project");
     }
-    &prj.pages[t.page].symbols[t.sym]
+    &prj.pages[page].symbols[sym]
+}
+
+/// [`symbol_at`] to change it.
+pub(crate) fn symbol_at_mut(prj: &mut Project, page: usize, sym: usize) -> &mut SymbolInst {
+    if page == OFF_PAGE {
+        let id = symbol_at(prj, page, sym).id;
+        return prj.unplaced_function_mut(id).expect("a terminal of this project");
+    }
+    &mut prj.pages[page].symbols[sym]
 }
 
 fn symbol_of_mut<'a>(prj: &'a mut Project, t: &Terminal) -> &'a mut SymbolInst {
@@ -209,9 +223,9 @@ fn sort_terminals(prj: &Project, v: &mut Vec<Terminal>) {
 /// Gives the symbols `order` (in their new order) the keys after a move of the `moved` ones
 /// ([`terminal_order::keys_after_move`]): a keyed symbol that did not move keeps its key.
 pub(crate) fn store_order(prj: &mut Project, order: &[(usize, usize)], moved: &[bool]) {
-    let keys: Vec<String> = order.iter().map(|&(p, s)| prj.pages[p].symbols[s].sort_key.clone()).collect();
+    let keys: Vec<String> = order.iter().map(|&(p, s)| symbol_at(prj, p, s).sort_key.clone()).collect();
     for (&(p, s), key) in order.iter().zip(terminal_order::keys_after_move(&keys, moved)) {
-        prj.pages[p].symbols[s].sort_key = key;
+        symbol_at_mut(prj, p, s).sort_key = key;
     }
 }
 
@@ -227,21 +241,21 @@ pub(crate) fn store_order_of_all(prj: &mut Project, order: &[Terminal], moved: &
 /// does: they get keys, the others none, so that those take their places by designation among
 /// them; an empty order sorts the strip by designation.
 pub fn set_order(prj: &mut Project, strip: &str, order: &[String]) {
-    let list = terminals(prj, strip);
+    let list = all_terminals(prj, strip);
     let mut listed: Vec<&Terminal> = list.iter().filter(|t| order.contains(&t.label)).collect();
     listed.sort_by_key(|t| order.iter().position(|o| *o == t.label));
     let keys = openecraft_model::sort_key::spread(listed.len());
     for t in &list {
         let key = listed.iter().position(|l| (l.page, l.sym) == (t.page, t.sym)).map(|i| keys[i].clone()).unwrap_or_default();
-        prj.pages[t.page].symbols[t.sym].sort_key = key;
+        symbol_of_mut(prj, t).sort_key = key;
     }
 }
 
 /// The designations of a strip in the units that move together, in strip order: the
-/// blocks on the rail with all their levels. `list`: its [`terminals`].
+/// blocks on the rail with all their levels. `list`: its [`all_terminals`].
 fn order_blocks(prj: &Project, strip: &str, list: &[Terminal]) -> Vec<Vec<String>> {
     let mut blocks: Vec<Vec<String>> = Vec::new();
-    for e in terminal_elements(prj, strip).iter().filter(|e| matches!(e.kind, ElementKind::Terminal(_))) {
+    for e in terminal_elements(prj, strip).iter().filter(|e| matches!(e.kind, ElementKind::Terminal(_) | ElementKind::Spare(_))) {
         let keys = e.designations();
         let mut labels: Vec<String> = list.iter().filter(|t| keys.contains(&t.key.as_str())).map(|t| t.label.clone()).collect();
         if e.bottom_free {
@@ -264,7 +278,7 @@ fn order_blocks(prj: &Project, strip: &str, list: &[Terminal]) -> Vec<Vec<String
 /// renumbered, and only the keys of the moved symbols change (and those of terminals without a
 /// key, which keep their places).
 pub fn move_before(prj: &mut Project, strip: &str, terminal: &str, before: Option<&str>) -> Result<(), String> {
-    let list = terminals(prj, strip);
+    let list = all_terminals(prj, strip);
     let designation = |key: &str| {
         let exact = list.iter().find(|t| t.key == key).or_else(|| list.iter().find(|t| t.label == key));
         let trimmed = || list.iter().find(|t| t.key.trim() == key.trim()).or_else(|| list.iter().find(|t| t.label.trim() == key.trim()));
@@ -290,7 +304,7 @@ pub fn move_before(prj: &mut Project, strip: &str, terminal: &str, before: Optio
 /// and the terminal to put it before (`None`: the end), one block up or down; `None` when
 /// it cannot move that way.
 pub fn step(prj: &Project, strip: &str, index: usize, up: bool) -> Option<(String, Option<String>)> {
-    let list = terminals(prj, strip);
+    let list = all_terminals(prj, strip);
     let label = list.get(index)?.label.clone();
     let blocks = order_blocks(prj, strip, &list);
     let i = blocks.iter().position(|b| b.contains(&label))?;
@@ -397,7 +411,7 @@ fn base_of(prj: &Project, list: &[Terminal], i: usize) -> Option<u64> {
     (base != t.id).then_some(base)
 }
 
-/// The index in `list` (the [`terminals`] of a strip) of the terminal at the bottom of the block
+/// The index in `list` (the [`terminals`] or [`all_terminals`] of a strip) of the terminal at the bottom of the block
 /// each stands on; its own for one that stands on none.
 pub fn block_bases(prj: &Project, list: &[Terminal]) -> Vec<usize> {
     (0..list.len()).map(|i| base_of(prj, list, i).and_then(|id| list.iter().position(|t| t.id == id)).unwrap_or(i)).collect()
@@ -781,8 +795,8 @@ fn targets(prj: &Project, nl: &Netlist, net: Option<usize>, exclude: (usize, usi
     v.join(", ")
 }
 
-/// Terminal diagram rows of a strip: its terminals, those on no page yet, then the spare
-/// terminals (both without [`Row::terminal`]). `nl`: potentials,
+/// Terminal diagram rows of a strip: its terminals in strip order, those on no page yet among
+/// them, then the spare terminals (both without [`Row::terminal`]). `nl`: potentials,
 /// `open`: terminal sides apart.
 pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row> {
     let data = prj.strips.get(strip).cloned().unwrap_or_default();
@@ -790,9 +804,24 @@ pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row
     let numbers = jumper_numbers(prj, strip);
     let mut out = Vec::new();
     let mut max = 0u32;
-    for t in terminals(prj, strip) {
-        let s = &prj.pages[t.page].symbols[t.sym];
+    let spare = |label, level| Row {
+        terminal: None,
+        label,
+        level,
+        jumper: 0,
+        external: String::new(),
+        internal: String::new(),
+        potential: String::new(),
+        location: String::new(),
+        function_text: "spare".into(),
+    };
+    for t in all_terminals(prj, strip) {
         max = max.max(t.label.parse().unwrap_or(0));
+        if t.page == OFF_PAGE {
+            out.push(spare(t.key, t.level));
+            continue;
+        }
+        let s = &prj.pages[t.page].symbols[t.sym];
         // Every connection point of a side: a terminal can have two clamps on a side.
         let side = |bottom: bool| {
             let pins = prj.symbol(&s.sym).map_or(vec![usize::from(bottom)], |d| d.side_pins(bottom));
@@ -813,21 +842,6 @@ pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row
             function_text: crate::text::function_text(prj, t.page, s).replace('\n', " "),
             terminal: Some(t),
         });
-    }
-    let spare = |label, level| Row {
-        terminal: None,
-        label,
-        level,
-        jumper: 0,
-        external: String::new(),
-        internal: String::new(),
-        potential: String::new(),
-        location: String::new(),
-        function_text: "spare".into(),
-    };
-    for t in unplaced_terminals(prj, strip) {
-        max = max.max(t.label.parse().unwrap_or(0));
-        out.push(spare(t.key, t.level));
     }
     out.extend((1..=data.spares).map(|i| spare((max + i).to_string(), 1)));
     out

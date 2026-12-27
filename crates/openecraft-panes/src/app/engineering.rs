@@ -952,7 +952,8 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     ui.label(RichText::new(h).strong());
                 }
                 ui.end_row();
-                let placed = rows.iter().filter(|r| r.terminal.is_some()).count();
+                // Those on no page yet stand among the others; the spare ones come last.
+                let movable = rows.len() - session.prj.strips.get(&strip).map_or(0, |d| d.spares as usize);
                 for (i, r) in rows.iter().enumerate() {
                     let Some(t) = &r.terminal else {
                         ui.label("");
@@ -969,7 +970,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                         if ui.add_enabled_ui(commands && i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.on_disabled_hover_text(&off).clicked() {
                             moved = Some(true);
                         }
-                        if ui.add_enabled_ui(commands && i + 1 < placed, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.on_disabled_hover_text(&off).clicked() {
+                        if ui.add_enabled_ui(commands && i + 1 < movable, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.on_disabled_hover_text(&off).clicked() {
                             moved = Some(false);
                         }
                     });
