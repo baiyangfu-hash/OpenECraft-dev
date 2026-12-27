@@ -53,7 +53,7 @@ fn the_number_button_of_the_strip_pane_numbers_the_marked_terminals_in_one_step(
     st.numbering.open = true;
     st.numbering.rule.start = 20;
     st.numbering.marked = [ids[1], ids[2]].into();
-    let out = crate::app::testkit::click(&ctx, tr("Assign numbers"), Default::default(), &mut |ui| strips_pane(&mut session, &plugins, &mut st, true, ui));
+    let out = crate::app::testkit::click(&ctx, tr("Assign numbers"), Default::default(), &mut |ui| strips_pane(&mut session, &plugins, &mut st, true, &[], ui));
     let [step @ Step::Number { .. }] = out.steps.as_slice() else { panic!("{:?}", out.steps) };
     let rev = session.history.rev;
     let message = engineering_step(&mut session, &plugins, &Default::default(), &mut Default::default(), step.clone()).unwrap();
@@ -74,7 +74,7 @@ fn the_number_button_of_the_plug_pane_numbers_both_sides_of_a_coupled_plug() {
     let mut st = PlugsUi { plug: "-X2".into(), ..Default::default() };
     st.numbering.open = true;
     st.numbering.rule = Numbering { start: 11, letters: Letters::Replace, ..Default::default() };
-    let out = crate::app::testkit::click(&ctx, tr("Assign numbers"), Default::default(), &mut |ui| plugs_pane(&mut session, &plugins, &mut st, ui));
+    let out = crate::app::testkit::click(&ctx, tr("Assign numbers"), Default::default(), &mut |ui| plugs_pane(&mut session, &plugins, &mut st, &[], ui));
     assert_eq!(out.error, None);
     let pins = plugs::designations(&session.prj, "-X2");
     assert!(!pins.is_empty() && pins.iter().enumerate().all(|(n, l)| *l == (n + 11).to_string()), "{pins:?}");
@@ -92,7 +92,7 @@ fn the_marked_rows_move_together() {
     let ids: Vec<u64> = strips::terminals(&session.prj, "-X1").iter().map(|t| t.id).collect();
     let mut st = EngineeringUi { strip: "-X1".into(), ..Default::default() };
     st.numbering.marked = [ids[0], ids[2]].into();
-    let out = crate::app::testkit::click(&ctx, tr("Marked rows to the end"), Default::default(), &mut |ui| strips_pane(&mut session, &plugins, &mut st, true, ui));
+    let out = crate::app::testkit::click(&ctx, tr("Marked rows to the end"), Default::default(), &mut |ui| strips_pane(&mut session, &plugins, &mut st, true, &[], ui));
     let [step @ Step::MoveMarked { .. }] = out.steps.as_slice() else { panic!("{:?}", out.steps) };
     let rev = session.history.rev;
     engineering_step(&mut session, &plugins, &Default::default(), &mut Default::default(), step.clone()).unwrap();

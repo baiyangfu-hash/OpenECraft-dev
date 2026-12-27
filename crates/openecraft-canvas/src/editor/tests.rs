@@ -4744,7 +4744,7 @@ fn spikes_on_an_outline_do_not_fill_its_notch() {
 #[test]
 fn the_key_of_the_next_routing_places_the_next_variant_of_a_symbol() {
     let mut prj = Project::new_default();
-    let line = openecraft_core::symbols::Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false, color: None, width: 0.0 };
+    let line = openecraft_core::symbols::Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false.into(), color: None, width: 0.0 };
     let pin = |y: f32| openecraft_core::symlib::UserPin { pos: p(0.0, y), label: y.to_string(), ..Default::default() };
     prj.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:lamp".into(), name: "Lamp".into(), prims: vec![line], pins: vec![pin(-8.0), pin(8.0)], ..Default::default() });
     let ctx = egui::Context::default();
