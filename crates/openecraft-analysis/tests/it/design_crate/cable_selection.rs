@@ -79,7 +79,7 @@ fn motor() -> Project {
         let x = def.pin_world(i, openecraft_core::geom::p(60.0, 150.0), 0, false).x;
         let t = k.sym("term", x, 60.0, "+CAB-X1", &(i + 1).to_string());
         let point = k.prj.pages[0].symbols.iter().find(|s| s.id == t).unwrap().pins[1].clone();
-        k.wire((t, &point), (m, &pin.label.to_string()));
+        k.wire((t, &point), (m, pin.label));
     }
     let conns = drawn(&k.prj);
     cablegen::generate(&mut k.prj, &conns, &Options::default());
