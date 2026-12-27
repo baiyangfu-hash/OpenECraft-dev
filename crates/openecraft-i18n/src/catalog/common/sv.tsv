@@ -60,8 +60,10 @@ Building	Byggnad
 Buildings	Byggnader
 Built-in scheme: copy it to change it.	Inbyggt schema: kopiera det för att ändra det.
 Bundles	Knippen
+Bus coupler	Busskopplare
 Busbar	Samlingsskena
 Busbar holder	Samlingsskenhållare
+CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelfästskena
 Cable core	Kabelledare
@@ -77,6 +79,7 @@ Cannot read {}: {}	Det går inte att läsa {}: {}
 Cannot run git: {}	Kan inte köra git: {}
 Cannot start {}: {}	Det går inte att starta {}: {}
 Cannot write {}: {}	Det går inte att skriva {}: {}
+Card	Kort
 Catalog	Katalog
 Catalog id	Katalog-ID
 Category	Kategori
@@ -191,6 +194,7 @@ Device tag	Apparatbeteckning
 Device tag of the board (default: the next free one)	Kretskortets apparatbeteckning (standard: nästa lediga)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparat som stativets jordledare går till (jordnings- eller potentialutjämningsskena); tom: ingen
 Device {}	Apparat {}
+Device {} already exists	Apparat {} finns redan
 Devices	Apparater
 Diameter (mm)	Diameter (mm)
 Dimensions	Mått
@@ -449,6 +453,7 @@ Name of the copy	Kopians namn
 Name of the plot, e.g. the cadastral parcel	Tomtens namn, t.ex. fastighetsbeteckningen
 Name of the point, e.g. a survey point	Punktens namn, t.ex. en mätpunkt
 Name of the template	Mallens namn
+Name of the title block	Namnrutans namn
 Net	Nät
 Never	Aldrig
 New group	Ny grupp
@@ -643,6 +648,7 @@ Potentials	Potentialer
 Power	Effekt
 Power (kW)	Effekt (kW)
 Power loss	Effektförlust
+Power supply	Matning
 Power supply unit	Nätaggregat
 Pre-planning	Förplanering
 Preferred: the routing takes a longer way along it	Föredragen: dragningen tar en längre väg längs den
@@ -720,6 +726,7 @@ Remove the level	Ta bort nivån
 Remove the lightning protection system	Ta bort åskskyddet
 Remove the reference point	Ta bort referenspunkten
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Tog bort {} historikposter och {} filer; databasen är {} MB i stället för {} MB
+Removes the point	Tar bort punkten
 Rename the devices whose letters do not fit the scheme	Döp om apparaterna vars bokstäver inte passar schemat
 Repair	Reparation
 Report	Rapport
@@ -746,6 +753,7 @@ Rework	Omarbetning
 Right	Höger
 Right side	Höger sida
 Role	Roll
+Roles	Roller
 Roof	Tak
 Room	Rum
 Room (location, e.g. +ROOM1); without: every room	Rum (plats, t.ex. +ROOM1); utan: alla rum
@@ -767,6 +775,7 @@ Saved catalog {}	Katalog {} sparad
 Saved user {}	Användare {} sparad
 Saved {}	{} sparad
 Scale	Skala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Ritningens skala: 20 för en i 1:20, vars ritningshuvud är ritat 20 gånger så stort (standard: 1)
 Scenarios	Scenarier
 Schematic	Kretsschema
 Screw	Skruv
@@ -799,6 +808,7 @@ Sign in with Cloudflare Access in the web browser…	Inloggning med Cloudflare A
 Sign out	Logga ut
 Sign the report	Signera protokollet
 Signal lamp	Signallampa
+Signal range	Signalområde
 Signal type	Signaltyp
 Signature	Signatur
 Signed	Signerad
@@ -814,6 +824,7 @@ Single-line diagram	Enlinjeschema
 Site	Tomt
 Site plan	Situationsplan
 Size	Storlek
+Slot	Kortplats
 Smallest illuminance	Minsta belysningsstyrka
 Socket side	Hylssida
 Solenoid not linked	Magnetspole inte länkad
@@ -827,6 +838,7 @@ Standards	Standarder
 Start	Start
 Started	Påbörjad
 State	Tillstånd
+Station	Station
 Status	Status
 Step {} of the batch ({}) failed, the batch was taken back: {}	Steg {} i batchen ({}) misslyckades, batchen togs tillbaka: {}
 Stop	Stopp

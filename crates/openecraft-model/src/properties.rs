@@ -882,6 +882,23 @@ pub fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Vec<Bound
     }
     // The table of a standard is the one the formats read: one of its name would change nothing.
     lib.replacements.retain(|t| prj.shadowed("table", &t.name).is_none());
+    // So is the arrangement of a standard the one the symbols are placed by.
+    lib.schemes.retain(|s| prj.shadowed(crate::props::KIND, &s.name).is_none());
+    // What the library places by an arrangement only a standard of the project has refers to that one: by its ID, for the
+    // library holds the name or the ID derived from it.
+    let of_standard: BTreeMap<String, String> = crate::props::all_schemes(prj)
+        .filter(|s| !s.builtin && !prj.property_db.schemes.iter().chain(&lib.schemes).any(|x| x.name == s.name))
+        .flat_map(|s| {
+            let id = crate::props::scheme_id(prj, s);
+            [(s.name.clone(), id.clone()), (Project::derived_library_id(crate::props::KIND, &s.name), id)]
+        })
+        .collect();
+    for f in &mut lib.functions {
+        if let Some(id) = of_standard.get(&f.scheme) {
+            f.scheme = id.clone();
+        }
+    }
+    let defaults: Vec<(String, String)> = lib.symbol_schemes.iter().filter_map(|(symbol, r)| Some((symbol.clone(), of_standard.get(r)?.clone()))).collect();
     // An id with rows but no definition is a removed property's: its rows stay hidden.
     for d in &mut lib.properties {
         if !d.id.is_none() && prj.property_rows.has_prop(d.id) && !prj.property_db.properties.iter().any(|x| x.id == d.id) {
@@ -890,7 +907,13 @@ pub fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Vec<Bound
     }
     let floor = prj.property_rows.next_prop_of(prj.client);
     let client = prj.client;
-    let n = prj.property_db.merge_above(lib, client, floor);
+    let mut n = prj.property_db.merge_above(lib, client, floor);
+    for (symbol, id) in defaults {
+        if let std::collections::btree_map::Entry::Vacant(e) = prj.property_db.symbol_schemes.entry(symbol) {
+            e.insert(id);
+            n += 1;
+        }
+    }
     crate::props::claim_ids(prj);
     prj.property_db.rebind_formats(bound, false);
     for (i, f) in crate::block_format::refreshed(prj) {
@@ -1535,12 +1558,14 @@ fn walked() {
 
 /// The symbols of one project (page, position on it): of every device by tag (an empty list for a
 /// tag with only further placements), main functions first and without further placements, and by id;
-/// the position of its parts by number. `bound`: the symbols with linked PLC channels by tag.
+/// the position of its parts by number. `bound`: the symbols with linked PLC channels by tag; `pages`: the
+/// pages with a symbol of the tag, further placements included.
 struct DeviceSymbols {
     project: *const Project,
     places: HashMap<String, Vec<(usize, usize)>>,
     by_id: HashMap<u64, (usize, usize)>,
     bound: HashMap<String, Vec<(usize, usize)>>,
+    pages: HashMap<String, Vec<usize>>,
     parts: HashMap<String, usize>,
     /// The interruption points by what they are joined by ([`SymbolInst::interruption_key`]).
     interruptions: HashMap<String, Vec<(usize, usize)>>,
@@ -1591,11 +1616,16 @@ pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
     let mut places: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
     let mut by_id: HashMap<u64, (usize, usize)> = HashMap::new();
     let mut bound: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
+    let mut pages: HashMap<String, Vec<usize>> = HashMap::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
         for (i, s) in pg.symbols.iter().enumerate() {
             let place = places.entry(s.tag.clone()).or_default();
             if !s.is_placement() {
                 place.push((pi, i));
+            }
+            let on = pages.entry(s.tag.clone()).or_default();
+            if on.last() != Some(&pi) {
+                on.push(pi);
             }
             by_id.entry(s.id).or_insert((pi, i));
             if !s.plc_bindings.is_empty() {
@@ -1617,12 +1647,22 @@ pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
             !matches!(table.get(&s.sym).map(|d| s.func(&d)), Some(Func::Main { .. }))
         });
     }
-    let kept = DeviceSymbols { project: prj, places, by_id, bound, parts, interruptions };
+    let kept = DeviceSymbols { project: prj, places, by_id, bound, pages, parts, interruptions };
     KeptDeviceSymbols { before: DEVICE_SYMBOLS.with(|k| k.borrow_mut().replace(kept)), again: false, _lists: crate::block_format::lists::keep(prj) }
 }
 
+/// The pages to look at for the symbols of the device `only` (`None`: of every device), in the order of the project:
+/// those with one when they are kept ([`keep_device_symbols`]), else all.
+pub(crate) fn device_pages(prj: &Project, only: Option<&str>) -> Vec<usize> {
+    if let Some(pages) = only.and_then(|tag| kept_symbols(prj, |k| k.pages.get(tag).cloned().unwrap_or_default())) {
+        return pages;
+    }
+    walked();
+    (0..prj.pages.len()).collect()
+}
+
 /// The symbols of a device in the order of the project, without further placements of its functions.
-pub(crate) fn placed_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<&'a SymbolInst> {
+pub fn placed_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<&'a SymbolInst> {
     if let Some(mut places) = kept_symbols(prj, |k| k.places.get(tag).cloned().unwrap_or_default()) {
         places.sort_unstable();
         return places.into_iter().map(|(pi, i)| &prj.pages[pi].symbols[i]).collect();

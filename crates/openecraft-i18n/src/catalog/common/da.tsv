@@ -60,8 +60,10 @@ Building	Bygning
 Buildings	Bygninger
 Built-in scheme: copy it to change it.	Indbygget skema: kopiér det for at ændre det.
 Bundles	Bundter
+Bus coupler	Buskobler
 Busbar	Samleskinne
 Busbar holder	Samleskinneholder
+CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelaflastningsskinne
 Cable core	Kabelleder
@@ -77,6 +79,7 @@ Cannot read {}: {}	{} kan ikke læses: {}
 Cannot run git: {}	Kan ikke køre git: {}
 Cannot start {}: {}	Kan ikke starte {}: {}
 Cannot write {}: {}	{} kan ikke skrives: {}
+Card	Kort
 Catalog	Katalog
 Catalog id	Katalog-id
 Category	Kategori
@@ -191,6 +194,7 @@ Device tag	Enhedsmærkning
 Device tag of the board (default: the next free one)	Printkortets enhedsmærkning (standard: den næste ledige)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparat, som stativets jordleder går til (jord- eller potentialudligningsskinne); tom: ingen
 Device {}	Enhed {}
+Device {} already exists	Enheden {} findes allerede
 Devices	Enheder
 Diameter (mm)	Diameter (mm)
 Dimensions	Dimensioner
@@ -449,6 +453,7 @@ Name of the copy	Navn på kopien
 Name of the plot, e.g. the cadastral parcel	Grundens navn, f.eks. matriklen
 Name of the point, e.g. a survey point	Punktets navn, f.eks. et målepunkt
 Name of the template	Skabelonens navn
+Name of the title block	Tegningshovedets navn
 Net	Net
 Never	Aldrig
 New group	Ny gruppe
@@ -643,6 +648,7 @@ Potentials	Potentialer
 Power	Effekt
 Power (kW)	Effekt (kW)
 Power loss	Effekttab
+Power supply	Strømforsyning
 Power supply unit	Strømforsyning
 Pre-planning	Forprojektering
 Preferred: the routing takes a longer way along it	Foretrukket: føringen tager en længere vej ad den
@@ -720,6 +726,7 @@ Remove the level	Fjern niveauet
 Remove the lightning protection system	Fjern lynbeskyttelsen
 Remove the reference point	Fjern referencepunktet
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Fjernede {} historikposter og {} filer; databasen fylder {} MB i stedet for {} MB
+Removes the point	Fjerner punktet
 Rename the devices whose letters do not fit the scheme	Omdøb de enheder, hvis bogstaver ikke passer til skemaet
 Repair	Reparation
 Report	Rapport
@@ -746,6 +753,7 @@ Rework	Efterbearbejdning
 Right	Højre
 Right side	Højre side
 Role	Rolle
+Roles	Roller
 Roof	Tag
 Room	Rum
 Room (location, e.g. +ROOM1); without: every room	Rum (placering, f.eks. +ROOM1); uden: alle rum
@@ -767,6 +775,7 @@ Saved catalog {}	Kataloget {} er gemt
 Saved user {}	Brugeren {} er gemt
 Saved {}	{} er gemt
 Scale	Skala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Tegningens målestok: 20 for en i 1:20, hvis tegningshoved er tegnet 20 gange så stort (standard: 1)
 Scenarios	Scenarier
 Schematic	Diagram
 Screw	Skrue
@@ -799,6 +808,7 @@ Sign in with Cloudflare Access in the web browser…	Login med Cloudflare Access
 Sign out	Log af
 Sign the report	Underskriv rapporten
 Signal lamp	Signallampe
+Signal range	Signalområde
 Signal type	Signaltype
 Signature	Underskrift
 Signed	Underskrevet
@@ -814,6 +824,7 @@ Single-line diagram	Enstregsdiagram
 Site	Grund
 Site plan	Situationsplan
 Size	Størrelse
+Slot	Slot
 Smallest illuminance	Mindste belysningsstyrke
 Socket side	Bøsningsside
 Solenoid not linked	Magnetspole ikke tilknyttet
@@ -827,6 +838,7 @@ Standards	Standarder
 Start	Start
 Started	Startet
 State	Tilstand
+Station	Station
 Status	Status
 Step {} of the batch ({}) failed, the batch was taken back: {}	Trin {} i batchen ({}) mislykkedes, batchen blev taget tilbage: {}
 Stop	Stop
