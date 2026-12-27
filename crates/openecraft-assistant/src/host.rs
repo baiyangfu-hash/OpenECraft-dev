@@ -508,13 +508,8 @@ impl Workspace for Project {
 
     fn run_code(&mut self, plugins: &Plugins, code: &str, dry_run: bool, offer: &Offer, read_only: bool) -> Result<Value, String> {
         let tools = project_tools(plugins);
-        let mut no_files = |_: &Project, name: &str, args: &mut Map<String, Value>| -> Result<(), String> {
-            if names_file(name, args) {
-                return Err(coded(ErrorKind::Refused, format!("{name} reads and writes no files here")));
-            }
-            Ok(())
-        };
-        crate::codemode::run_on_project(code, dry_run, plugins, &tools, offer, self, read_only, &mut no_files, &|| false)
+        let mut check = |_: &Project, name: &str, args: &mut Map<String, Value>| check_program_call(name, args);
+        crate::codemode::run_on_project(code, dry_run, plugins, &tools, offer, self, read_only, &mut check, &|| false)
     }
 
     fn change(&mut self, _: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
@@ -968,6 +963,18 @@ fn runs_a_translator(name: &str, args: &Map<String, Value>) -> bool {
     let none = Map::new();
     let step = |s: &Value| asks_translator(s.get("command").and_then(Value::as_str).unwrap_or_default(), s.get("args").and_then(Value::as_object).unwrap_or(&none));
     asks_translator(name, args) || (name == output::BATCH.name && args.get("steps").and_then(Value::as_array).into_iter().flatten().any(step))
+}
+
+/// Refuses a call inside a program (`run_code`) of the editor's agents that a call of its own is refused too: one that
+/// names a file or a translator.
+pub fn check_program_call(name: &str, args: &Map<String, Value>) -> Result<(), String> {
+    if names_file(name, args) {
+        return Err(coded(ErrorKind::Refused, format!("{name} reads and writes no files here")));
+    }
+    if runs_a_translator(name, args) {
+        return Err(coded(ErrorKind::Refused, TRANSLATOR_IN_THE_EDITOR.into()));
+    }
+    Ok(())
 }
 
 /// The page `page` and the items `ids` on it, as the model reads them.

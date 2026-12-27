@@ -38,6 +38,13 @@ pub struct LanguagesUi {
     pub asked_run: Option<Map<String, Value>>,
 }
 
+impl LanguagesUi {
+    /// Forgets what was typed, asked of a translator and shown: another project came into the window.
+    pub fn forget_project(&mut self) {
+        *self = LanguagesUi { open: self.open, ..Default::default() };
+    }
+}
+
 /// The answers of a translator for each language, by text.
 type Answers = Vec<(String, BTreeMap<String, String>)>;
 
