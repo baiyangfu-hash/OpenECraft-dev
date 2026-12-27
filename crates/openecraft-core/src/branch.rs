@@ -464,6 +464,8 @@ pub struct Stored {
     folder: PathBuf,
     fs: Fs,
     seen: Vec<u8>,
+    /// Those of a write that failed: a share may have done it and lost the answer.
+    tried: Option<Vec<u8>>,
 }
 
 /// A name of a branch: letters, digits, `-` and `_`, as a folder name every system allows (at most 64 characters, no
@@ -538,7 +540,7 @@ impl Branches {
             files.insert(file.to_string(), read(&file_of(file, start))?);
         }
         let branch = Branch::from_files(name, &files)?;
-        Ok(Stored { branch, starts: Vec::new(), folder, fs: self.fs.clone(), seen: files.remove(OPS_FILE).unwrap_or_default() })
+        Ok(Stored { branch, starts: Vec::new(), folder, fs: self.fs.clone(), seen: files.remove(OPS_FILE).unwrap_or_default(), tried: None })
     }
 
     /// Records whether `branch`, as it was read, was merged into the project ([`Branch::first_merge`]).
@@ -599,16 +601,22 @@ impl Stored {
         let mut next = self.at(head)?;
         let ops = next.ops_file()?;
         let (was, start) = (self.branch.start(), next.start());
-        if ops == self.seen && was == start {
+        if ops == self.seen && was == start && self.tried.is_none() {
             self.branch = next;
             return Ok(());
         }
         next.merged |= self.branch.merged_in(&self.fs, &self.folder)?;
-        if self.fs.read(&self.folder.join(file_of(OPS_FILE, was))).map_err(|e| self.branch.unwritable(io_error(&e)))? != self.seen {
-            return Err(self.branch.unwritable(tr("another program changed it")));
+        let there = self.fs.read(&self.folder.join(file_of(OPS_FILE, was))).map_err(|e| self.branch.unwritable(io_error(&e)))?;
+        if there != self.seen {
+            // Written after all, on a share that did not say so.
+            if self.tried.as_ref() != Some(&there) {
+                return Err(self.branch.unwritable(tr("another program changed it")));
+            }
+            self.seen = there;
         }
         let write = |file: &str, bytes: &[u8]| fsys::write_durable(&*self.fs, &self.folder.join(file), bytes).map_err(|e| self.branch.unwritable(io_error(&e)));
         if was == start {
+            self.tried = Some(ops.clone());
             write(&file_of(OPS_FILE, start), &ops)?;
         } else {
             // The ids name the start: until they are written the branch is as it was, from then on the new one.
@@ -622,7 +630,7 @@ impl Stored {
                 _ = self.fs.remove_file(&self.folder.join(file_of(file, was)));
             }
         }
-        (self.branch, self.seen) = (next, ops);
+        (self.branch, self.seen, self.tried) = (next, ops, None);
         Ok(())
     }
 }

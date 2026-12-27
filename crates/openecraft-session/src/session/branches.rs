@@ -23,7 +23,7 @@ pub struct OnBranch {
     /// The state that could not be written: tried again with the next step or when the branch is left.
     failed: Option<u64>,
     /// The write of the state beside the window ([`Session::flush_branch`]), with the branch as it is after it.
-    pub(super) writing: Option<(u64, Handle<Result<Stored, String>>)>,
+    pub(super) writing: Option<(u64, Handle<(Stored, Result<(), String>)>)>,
     /// The conflicts of the project that waits, if the user has some to decide.
     undecided: Option<Undecided>,
 }
@@ -230,7 +230,11 @@ impl Session {
         let state = self.history.state();
         let Some(on) = self.on_branch.as_mut().filter(|on| on.written != state) else { return Ok(()) };
         on.failed = Some(state);
-        Arc::make_mut(&mut on.branch).write(self.history.committed())?;
+        if let Err(e) = Arc::make_mut(&mut on.branch).write(self.history.committed()) {
+            // Told by the caller.
+            self.refused.retain(|told| *told != e);
+            return Err(e);
+        }
         (on.written, on.failed) = (state, None);
         Ok(())
     }
@@ -246,17 +250,18 @@ impl Session {
         let state = *state;
         on.writing = None;
         let result = match outcome {
-            Outcome::Done(result) => result,
+            Outcome::Done((branch, result)) => {
+                on.branch = Arc::new(branch);
+                result
+            }
             Outcome::Cancelled => Err(tr("Cancelled").into()),
             Outcome::Failed(why) => Err(why),
         };
-        match result {
-            Ok(branch) => (on.branch, on.written, on.failed) = (Arc::new(branch), state, None),
-            Err(e) => {
-                on.failed = Some(state);
-                return Err(e);
-            }
+        if let Err(e) = result {
+            on.failed = Some(state);
+            return Err(e);
         }
+        (on.written, on.failed) = (state, None);
         Ok(())
     }
 
@@ -278,7 +283,8 @@ impl Session {
         let job = runner.start("", move |_| {
             openecraft_i18n::with_lang(lang, || {
                 let mut branch = Arc::unwrap_or_clone(branch);
-                branch.write(&head).map(|()| branch)
+                let result = branch.write(&head);
+                (branch, result)
             })
         });
         on.writing = Some((state, job));
@@ -289,7 +295,8 @@ impl Session {
     }
 
     /// Waits until the branch shown has every committed step: before it is left, replaced or closed. An error is shown
-    /// once, and the steps stay unsaved.
+    /// once, and the steps stay unsaved. Without a limit, as for every fold: a share that stops answering during the
+    /// write holds the window that long.
     pub(super) fn finish_branch(&mut self) {
         while self.on_branch.is_some() {
             if let Err(e) = self.take_written(true) {
@@ -298,6 +305,17 @@ impl Session {
             self.flush_branch();
             if !self.is_writing_branch() {
                 return;
+            }
+        }
+    }
+
+    /// The branch is left for good: waits for it, and tries once more what could not be written.
+    pub(super) fn close_branch(&mut self) {
+        self.finish_branch();
+        let state = self.history.state();
+        if self.on_branch.as_ref().is_some_and(|on| on.failed == Some(state)) {
+            if let Err(e) = self.write_branch() {
+                self.refused.push(e);
             }
         }
     }

@@ -533,6 +533,80 @@ fn a_branch_that_fails_beside_the_window_is_told_once_and_written_with_the_next_
     assert_eq!(stored(&gated), ["First", "Second"]);
 }
 
+/// The file is about to get the step undone: a crash would leave it in the branch.
+#[test]
+fn an_undo_during_the_write_of_a_branch_is_unsaved_until_it_is_written_again() {
+    let (gated, mut s) = beside();
+    let before = stored(&gated);
+    gated.set(|g| g.pass = Some(0));
+    rename_page(&mut s, 0, "First");
+    s.commit(true);
+    assert!(gated.stopped(&s));
+    s.undo();
+    assert_eq!(s.on_branch.as_ref().unwrap().written, s.history.state());
+    assert!(s.dirty());
+    gated.open();
+    s.finish_fold();
+    assert!(!s.dirty());
+    assert_eq!(stored(&gated), before);
+}
+
+#[test]
+fn a_branch_that_could_not_be_written_is_tried_once_more_when_it_is_left() {
+    let ways: [fn(Session); 2] = [|mut s| s.replace(Project::default(), None, None), drop];
+    for way in ways {
+        let (gated, mut s) = beside();
+        gated.set(|g| g.full = true);
+        rename_page(&mut s, 0, "First");
+        s.commit(true);
+        s.finish_fold();
+        assert!(s.dirty() && stored(&gated)[0] != "First");
+        gated.set(|g| g.full = false);
+        way(s);
+        assert_eq!(stored(&gated)[0], "First");
+    }
+}
+
+#[test]
+fn a_branch_that_cannot_be_written_is_told_once_when_another_one_is_entered() {
+    let (gated, mut s) = gated();
+    s.create_branch("b").unwrap();
+    s.create_branch("c").unwrap();
+    s.enter_branch("b").unwrap();
+    rename_page(&mut s, 0, "First");
+    gated.set(|g| g.killed = true);
+    s.commit(true);
+    assert!(s.enter_branch("c").is_err() && s.branch_name() == Some("b"));
+    assert!(s.take_notes().is_empty(), "the caller tells it");
+}
+
+/// The share renames the file and loses the answer: no other program changed the branch.
+#[test]
+fn a_branch_written_without_an_answer_of_the_share_goes_on() {
+    let (gated, mut s) = beside();
+    gated.set(|g| g.unanswered = true);
+    rename_page(&mut s, 0, "First");
+    s.commit(true);
+    s.finish_fold();
+    assert!(s.dirty() && s.take_notes().len() == 1);
+    assert_eq!(stored(&gated)[0], "First");
+    rename_page(&mut s, 1, "Second");
+    s.commit(true);
+    s.finish_fold();
+    assert!(!s.dirty() && s.take_notes().is_empty());
+    assert_eq!(stored(&gated), ["First", "Second"]);
+    // Undone after such a write: the file has the step.
+    gated.set(|g| g.unanswered = true);
+    rename_page(&mut s, 0, "Third");
+    s.commit(true);
+    s.finish_fold();
+    assert_eq!(stored(&gated)[0], "Third");
+    s.undo();
+    s.finish_fold();
+    assert!(!s.dirty());
+    assert_eq!(stored(&gated), ["First", "Second"]);
+}
+
 #[test]
 fn leaving_replacing_merging_and_closing_wait_for_the_branch() {
     let ways: [fn(Session); 4] = [

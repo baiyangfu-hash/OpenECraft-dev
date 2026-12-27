@@ -989,7 +989,7 @@ impl Session {
     /// lack ([`replay`]): the next fold writes them.
     pub fn replace_in(&mut self, fs: Option<Fs>, mut prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
         // Another project opened over a branch: the branch keeps its last steps, the project waited in its folder.
-        self.finish_branch();
+        self.close_branch();
         self.on_branch = None;
         // What the folder of the project before lacks goes there first, with the last steps of its
         // guests. The same folder opened again is read once more: it was read beside the window,
@@ -1241,7 +1241,7 @@ impl Session {
     /// is not written to it (fold first, as Save and [`Session::replace`] do).
     pub fn attach_store(&mut self) {
         // A branch saved as a project of its own is that project from now on.
-        self.finish_branch();
+        self.close_branch();
         self.on_branch = None;
         let from = self.drawings.take();
         self.attach(from, None, Vec::new());
@@ -1830,6 +1830,7 @@ impl Session {
     /// or drops it once discarded.
     fn leave_folder(&mut self) {
         self.wait_for_files();
+        self.close_branch();
         if !self.finish_save_as() {
             self.leave_naming();
         }
@@ -2212,9 +2213,10 @@ impl Session {
     /// Changes since the last save (undo back to the saved state leaves none), or a write that is
     /// not over ([`Session::is_folding`]) or its file system has not confirmed yet ([`Session::awaiting_disk`]).
     pub fn dirty(&self) -> bool {
-        // A branch shown writes its operations after every step: only what could not be written is unsaved.
+        // A branch shown writes its operations after every step: only what is not written yet, or could not be, is
+        // unsaved. After an undo to the state written before, the file is about to get the step undone.
         if let Some(on) = &self.on_branch {
-            return on.written != self.history.state();
+            return on.written != self.history.state() || on.writing.is_some();
         }
         self.saved != Some(self.history.state()) || self.unconfirmed.is_some() || self.is_folding()
     }
