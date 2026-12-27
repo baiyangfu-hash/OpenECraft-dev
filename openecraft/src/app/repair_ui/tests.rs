@@ -209,8 +209,9 @@ fn the_copy_of_the_last_session_stays_beside_a_project_repaired_with_losses() {
 
 #[test]
 fn unsaved_changes_of_the_last_session_go_on_in_the_repaired_folder() {
-    for (unsaved, company) in [(true, "Recovered"), (false, "")] {
-        let plant = Plant::new("recovered");
+    for (tag, unsaved, company) in [("unsaved", true, "Recovered"), ("untouched", false, "")] {
+        // A folder of its own each: the backup of a day is taken once per path.
+        let plant = Plant::new(tag);
         let (mut app, ctx) = last_session(&plant, company);
         std::fs::write(plant.page(1), DAMAGED).unwrap();
         ask(&mut app, &ctx, &plant, AfterReading::Reopened { unsaved });
