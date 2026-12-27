@@ -1638,6 +1638,7 @@ Measure	Medir
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Medir na planta de situação: clique em dois pontos para a distância, quanto a leste e ao norte e a direção a partir do norte
 Measured	Medido
 Measures against common cause failure (at least 65 points)	Medidas contra falhas de causa comum (pelo menos 65 pontos)
+Mechanics	Mecânica
 Median illuminance outside	Iluminância externa mediana
 Merge a symbol library file	Mesclar um arquivo de biblioteca de símbolos
 Merge devices	Unir dispositivos
@@ -2437,7 +2438,6 @@ Rename in the whole project	Renomear em todo o projeto
 Rename property	Renomear propriedade
 Renames the code on all pages	Renomeia o código em todas as páginas
 Renames the devices (all their functions, also on other pages)	Renomeia os dispositivos (todas as suas funções, também em outras páginas)
-Renames the identifier and the levels below it on all pages and in all device tags	Renomeia o identificador e os níveis abaixo dele em todas as páginas e em todos os identificadores de dispositivo
 Rename…	Renomear…
 Renumber 1 … n	Renumerar 1 … n
 Renumber contact	Renumerar contato
@@ -3939,6 +3939,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} foi importada para o banco de dados de peças; a página dela não existe mais
 {} was not opened: the original could not be kept.	{} não foi aberto: não foi possível manter o original.
 {} was taken there and is now {}.	{} já estava em uso lá e agora é {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} foi gravado sem o que outro programa alterou, e o projeto permanece onde estava: {}
 {} windows	{} janelas
 {} wire pieces joined	{} trechos de fio unidos
 {} wires changed	{} fios alterados

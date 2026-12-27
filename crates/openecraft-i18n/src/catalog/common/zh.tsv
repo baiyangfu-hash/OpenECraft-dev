@@ -185,6 +185,7 @@ Designation	标识
 Device	设备
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	组件所属的设备（光伏发电机）；其部件在物料清单中计算组件数量
 Device box	设备框
+Device boxes	设备框
 Device connection point	设备连接点
 Device description	设备描述
 Device tag	设备标识符
@@ -265,6 +266,7 @@ Floor plan	平面图
 Fluid device	流体设备
 Fluid device groups	流体设备组
 Fluid netlist	流体网络表
+Fluid power	流体动力
 Format	格式
 Frame	外框
 Frequency	频率
@@ -366,7 +368,7 @@ Legal and privacy	法定信息与隐私
 Legal notice	法定信息
 Legal notice of the operator, disclaimer and privacy notice	运营者的法定信息、免责声明和隐私声明
 Length	长度
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	线槽之间的导线和软管所计的长度，单位 mm（0：按绘制）
+Length counted for what runs along it, in mm (0: as drawn)	沿此路径布设的所有线缆所计的长度，单位 mm（0：按绘制）
 Letter-code class	字母代码类别
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	字母 A 到 Z，其他可接受的代码写在 | 之后（QA|FC）；留空：符号的字母
 Level	液位
@@ -454,6 +456,7 @@ Name of the title block	标题栏名称
 Net	网络
 Never	从不
 New group	新建组
+New identifier	新标识符
 New installation	新安装
 New name	新名称
 New part number	新部件编号
@@ -585,6 +588,7 @@ PVC (70 °C)	PVC (70 °C)
 Packaging quantity	包装数量
 Page	页
 Page description	页描述
+Page name	页名
 Page name as shown by list_pages	list_pages 显示的页名
 Page name as shown by list_pages (default: all pages)	list_pages 显示的页名（默认：所有页）
 Page name {} is used more than once: cross references are ambiguous	页名 {} 被多次使用：交叉引用不明确
@@ -651,6 +655,7 @@ Power (kW)	功率 (kW)
 Power loss	功率损耗
 Power supply unit	电源
 Pre-planning	预规划
+Preferred: the routing takes a longer way along it	优先：即使路线更长也沿此路径布线
 Press	压力机
 Previous page	上一页
 Price	价格

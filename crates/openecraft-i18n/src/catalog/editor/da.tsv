@@ -1638,6 +1638,7 @@ Measure	Mål
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Mål i situationsplanen: klik på to punkter for afstanden, hvor langt mod øst og nord og retningen fra nord
 Measured	Målt
 Measures against common cause failure (at least 65 points)	Foranstaltninger mod fejl af fælles årsag (mindst 65 point)
+Mechanics	Mekanik
 Median illuminance outside	Median af belysningsstyrken udenfor
 Merge a symbol library file	Flet en symbolbiblioteksfil
 Merge devices	Sammenlæg enheder
@@ -2437,7 +2438,6 @@ Rename in the whole project	Omdøb i hele projektet
 Rename property	Omdøb egenskab
 Renames the code on all pages	Omdøber koden på alle sider
 Renames the devices (all their functions, also on other pages)	Omdøber enhederne (alle deres funktioner, også på andre sider)
-Renames the identifier and the levels below it on all pages and in all device tags	Omdøber betegnelsen og niveauerne under den på alle sider og i alle enhedsmærkninger
 Rename…	Omdøb…
 Renumber 1 … n	Omnummerér 1 … n
 Renumber contact	Omnummerér kontakt
@@ -3939,6 +3939,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} blev importeret til artikeldatabasen; dens side findes ikke længere
 {} was not opened: the original could not be kept.	{} blev ikke åbnet: originalen kunne ikke gemmes.
 {} was taken there and is now {}.	{} var allerede brugt der og er nu {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} blev skrevet uden det, et andet program ændrede, og projektet bliver, hvor det var: {}
 {} windows	{} vinduer
 {} wire pieces joined	{} ledningsstykker sammenføjet
 {} wires changed	{} ledninger ændret

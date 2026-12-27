@@ -1638,6 +1638,7 @@ Measure	Meten
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Meten in de situatietekening: klik op twee punten voor de afstand, hoe ver naar het oosten en noorden en de richting vanaf het noorden
 Measured	Gemeten
 Measures against common cause failure (at least 65 points)	Maatregelen tegen uitval door een gemeenschappelijke oorzaak (minstens 65 punten)
+Mechanics	Mechanica
 Median illuminance outside	Mediaan van de verlichtingssterkte buiten
 Merge a symbol library file	Een symboolbibliotheekbestand samenvoegen
 Merge devices	Apparaten samenvoegen
@@ -2437,7 +2438,6 @@ Rename in the whole project	Hernoemen in het hele project
 Rename property	Eigenschap hernoemen
 Renames the code on all pages	Hernoemt de code op alle pagina's
 Renames the devices (all their functions, also on other pages)	Hernoemt de apparaten (al hun functies, ook op andere pagina's)
-Renames the identifier and the levels below it on all pages and in all device tags	Hernoemt de aanduiding en de onderliggende niveaus op alle pagina's en in alle apparaataanduidingen
 Rename…	Naam wijzigen…
 Renumber 1 … n	Opnieuw nummeren 1 … n
 Renumber contact	Contact opnieuw nummeren
@@ -3939,6 +3939,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} is in de artikeldatabase geïmporteerd; de pagina bestaat niet meer
 {} was not opened: the original could not be kept.	{} is niet geopend: het origineel kon niet worden bewaard.
 {} was taken there and is now {}.	{} was daar al in gebruik en is nu {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} is geschreven zonder wat een ander programma heeft gewijzigd, en het project blijft waar het was: {}
 {} windows	{} vensters
 {} wire pieces joined	{} draadstukken samengevoegd
 {} wires changed	{} draden gewijzigd

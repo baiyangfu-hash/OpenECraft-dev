@@ -36,6 +36,7 @@ pub mod page_types;
 pub mod records;
 pub mod numbering_schemes;
 pub mod scripts;
+pub mod bill_numbers;
 pub mod graphics;
 pub mod potentials;
 pub mod cable_selection;
@@ -43,6 +44,7 @@ pub mod checks;
 pub mod mounting;
 pub mod preplanning;
 pub mod macro_box;
+pub mod macro_class;
 pub mod plugs;
 mod station_cards;
 pub mod terminal_blocks;
@@ -101,10 +103,14 @@ pub mod climate;
 pub mod lighting;
 pub mod props;
 pub mod arrangement;
+pub mod contact_image;
+pub mod reference_format;
 pub mod standards;
 pub mod ref_drawing;
 pub use ref_drawing::{RefDrawing, RefLayer};
 pub use arrangement::*;
+pub use contact_image::*;
+pub use reference_format::*;
 pub mod extra;
 pub mod page_graphics;
 pub mod file_format;
@@ -156,7 +162,7 @@ pub const DATED_FORMAT: FileFormat = FileFormat::dated(2026, 12, 20);
 /// row, a property of its own), a part variant (`Part::variant_of`, which those builds would
 /// show without the data of its base), a grid operator profile with checks ([`grid::Profile::checks`],
 /// which those builds would drop on a save), a dictionary entry with placeholders
-/// ([`translation::Languages::holds_newest`], which those builds would take as a literal text), a check scheme with trades ([`checks::CheckScheme::trades`],
+/// ([`translation::placeholders::has`], which those builds would take as a literal text), a check scheme with trades ([`checks::CheckScheme::trades`],
 /// dropped on a save too), an item number of a symbol or function definition of its own
 /// (dropped on a save as well, roadmap 3.7), a symbol with inputs or conditions
 /// ([`symlib::SymbolInput`], roadmap 2.48), segment definitions or the hashes of a `refines` link
@@ -183,6 +189,10 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// The project can hold files collected from its links ([`Project::collected_files`], roadmap 3.23), which the builds
 /// before would drop on a save.
 /// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
+/// The parts can have position numbers of the bill of materials ([`Project::bill_numbers`], roadmap F13.13), which the
+/// builds before would drop on a save.
+/// Functions can be kept unplaced ([`Project::unplaced_functions`], roadmap F04.12), which the builds before would drop on
+/// a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -329,6 +339,9 @@ pub struct Project {
     /// means the one of that name (`openecraft_core::collected_files`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub collected_files: Vec<document::Document>,
+    /// The position numbers of the bill of materials (roadmap F13.13).
+    #[serde(skip_serializing_if = "bill_numbers::BillNumbers::is_empty")]
+    pub bill_numbers: bill_numbers::BillNumbers,
     /// The kinds of the records of plugins (roadmap 2.47), by their key `<plugin>.<name>`.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub record_kinds: BTreeMap<String, records::RecordKind>,
@@ -451,7 +464,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, collected_files, bill_numbers, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -496,6 +509,7 @@ impl Project {
             numbering_schemes: numbering_schemes.clone(),
             comparison_schemes: comparison_schemes.clone(),
             collected_files: collected_files.clone(),
+            bill_numbers: bill_numbers.clone(),
             record_kinds: record_kinds.clone(),
             records: records.clone(),
             layers: layers.clone(),
@@ -581,6 +595,7 @@ impl Default for Project {
             numbering_schemes: Vec::new(),
             comparison_schemes: Vec::new(),
             collected_files: Vec::new(),
+            bill_numbers: Default::default(),
             record_kinds: Default::default(),
             records: Default::default(),
             layers: Vec::new(),
@@ -1826,6 +1841,9 @@ pub struct SymbolInst {
     /// or the point where its lines cross (a cross) relative to `pos`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contact_image_offset: Option<P>,
+    /// Form and options of the contact image of this device; None: those of the project.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub contact_image_style: Option<ContactImageStyle>,
     /// Connection point designations placed by hand, one per symbol pin (missing or
     /// default ones are placed automatically).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -2104,6 +2122,7 @@ impl Default for SymbolInst {
             tag_offset: None,
             contact_image_place: None,
             contact_image_offset: None,
+            contact_image_style: None,
             pin_placements: Vec::new(),
             text_side: TextSide::Auto,
             label_place: None,
@@ -3042,10 +3061,20 @@ pub struct CrossRefs {
     /// How contact images are drawn: rows of contacts or a cross of references.
     #[serde(skip_serializing_if = "is_zero")]
     pub contact_image_form: ContactImageForm,
+    /// Further options of the contact images unless a device has its own.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub contact_image_options: ContactImageOptions,
     /// A function lists only the first cross reference to the functions of each
     /// representation type (the first main function, device box), not all.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub first_only: bool,
+    /// The pairs of representation types (their keys, from and to) between which functions show no
+    /// cross references (roadmap F07.1); empty: all that count for cross references do.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unreferred: Vec<(String, String)>,
+    /// Further settings of how a reference is written (roadmap F07.4).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub format: ReferenceFormat,
 }
 
 impl Default for CrossRefs {
@@ -3064,7 +3093,10 @@ impl Default for CrossRefs {
             contact_image_devices: false,
             contact_image_place: ContactImagePlace::Symbol,
             contact_image_form: ContactImageForm::Mirror,
+            contact_image_options: ContactImageOptions::default(),
             first_only: false,
+            unreferred: Vec::new(),
+            format: ReferenceFormat::default(),
         }
     }
 }
@@ -3078,16 +3110,23 @@ pub enum ContactImagePlace {
     Symbol,
     /// At the bottom of the page, above the title block, in the column of the symbol.
     PageBottom,
+    /// Nowhere: the device lists its contacts among its cross references instead. Only a
+    /// device has it; the project switches its contact images off ([`CrossRefs::hide_contact_image`]).
+    None,
 }
 
 impl ContactImagePlace {
-    pub const ALL: [ContactImagePlace; 2] = [ContactImagePlace::Symbol, ContactImagePlace::PageBottom];
+    pub const ALL: [ContactImagePlace; 3] = [ContactImagePlace::Symbol, ContactImagePlace::PageBottom, ContactImagePlace::None];
+    /// The places the project can set for all devices.
+    pub const PROJECT: [ContactImagePlace; 2] = [ContactImagePlace::Symbol, ContactImagePlace::PageBottom];
+    pub const PROJECT_KEYS: [&'static str; 2] = [ContactImagePlace::Symbol.code(), ContactImagePlace::PageBottom.code()];
 
     /// Name in the command line and MCP.
     pub const fn code(self) -> &'static str {
         match self {
             ContactImagePlace::Symbol => "symbol",
             ContactImagePlace::PageBottom => "bottom",
+            ContactImagePlace::None => "none",
         }
     }
 
@@ -3113,16 +3152,20 @@ pub enum ContactImageForm {
     /// A cross: the cross references below a normally open and a normally closed contact
     /// (and the main contacts, if there are any), without connection points.
     Cross,
+    /// A ruled table: a column per kind of contact with its heading and the cross
+    /// references below it, contacts not placed by their connection points.
+    Table,
 }
 
 impl ContactImageForm {
-    pub const ALL: [ContactImageForm; 2] = [ContactImageForm::Mirror, ContactImageForm::Cross];
+    pub const ALL: [ContactImageForm; 3] = [ContactImageForm::Mirror, ContactImageForm::Cross, ContactImageForm::Table];
 
     /// Name in the command line and MCP.
     pub const fn code(self) -> &'static str {
         match self {
             ContactImageForm::Mirror => "mirror",
             ContactImageForm::Cross => "cross",
+            ContactImageForm::Table => "table",
         }
     }
 

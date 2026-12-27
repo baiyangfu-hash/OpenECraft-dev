@@ -58,6 +58,7 @@ Breaking capacity	Kesme kapasitesi
 Breaking capacity of {} below the fault current at the origin	{} kesme kapasitesi besleme noktasındaki arıza akımının altında
 Bridge	Köprü
 Building	Bina
+Building installation	Bina tesisatı
 Buildings	Binalar
 Built-in	Yerleşik
 Built-in scheme: copy it to change it.	Yerleşik şema: değiştirmek için kopyalayın.
@@ -190,6 +191,7 @@ Designation	Tanım
 Device	Cihaz
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Modüllerin ait olduğu cihaz (PV jeneratörü); parçaları onları malzeme listesinde sayar
 Device box	Cihaz kutusu
+Device boxes	Cihaz kutuları
 Device connection point	Cihaz bağlantı noktası
 Device description	Cihaz tanımı
 Device tag	Cihaz etiketi
@@ -271,6 +273,7 @@ Floor plan	Kat planı
 Fluid device	Akışkan cihazı
 Fluid device groups	Akışkan cihaz grupları
 Fluid netlist	Akışkan ağ listesi
+Fluid power	Akışkan gücü
 Format	Format
 Frame	Çerçeve
 Frequency	Frekans
@@ -373,7 +376,7 @@ Legal and privacy	Yasal bilgiler ve gizlilik
 Legal notice	Künye
 Legal notice of the operator, disclaimer and privacy notice	İşletmecinin künyesi, sorumluluk reddi ve gizlilik bildirimi
 Length	Uzunluk
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Kablo kanalları arasındaki teller ve hortumlar için sayılan uzunluk, mm (0: çizildiği gibi)
+Length counted for what runs along it, in mm (0: as drawn)	Üzerinden geçen her şey için sayılan uzunluk, mm (0: çizildiği gibi)
 Letter-code class	Harf kodu sınıfı
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A ile Z arasındaki harfler, kabul edilen diğer kodlar | işaretinden sonra (QA|FC); boş: sembollerin harfleri
 Level	Seviye
@@ -461,6 +464,7 @@ Name of the title block	Antedin adı
 Net	Ağ
 Never	Hiçbir zaman
 New group	Yeni grup
+New identifier	Yeni tanımlayıcı
 New installation	Yeni tesisat
 New name	Yeni ad
 New part number	Yeni parça numarası
@@ -592,6 +596,7 @@ PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Ambalaj miktarı
 Page	Sayfa
 Page description	Sayfa açıklaması
+Page name	Sayfa adı
 Page name as shown by list_pages	list_pages tarafından gösterilen sayfa adı
 Page name as shown by list_pages (default: all pages)	list_pages tarafından gösterilen sayfa adı (varsayılan: tüm sayfalar)
 Page name {} is used more than once: cross references are ambiguous	{} sayfa adı birden fazla kez kullanılıyor: çapraz referanslar belirsiz
@@ -658,6 +663,7 @@ Power (kW)	Güç (kW)
 Power loss	Güç kaybı
 Power supply unit	Güç kaynağı
 Pre-planning	Ön planlama
+Preferred: the routing takes a longer way along it	Tercihli: döşeme buradan geçmek için daha uzun yolu seçer
 Press	Pres
 Previous page	Önceki sayfa
 Price	Fiyat

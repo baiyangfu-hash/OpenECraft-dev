@@ -1638,6 +1638,7 @@ Measure	Mät
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Mät i situationsplanen: klicka på två punkter för avståndet, hur långt österut och norrut och riktningen från norr
 Measured	Uppmätt
 Measures against common cause failure (at least 65 points)	Åtgärder mot fel med gemensam orsak (minst 65 poäng)
+Mechanics	Mekanik
 Median illuminance outside	Median av belysningsstyrkan utomhus
 Merge a symbol library file	Sammanfoga en symbolbiblioteksfil
 Merge devices	Slå ihop apparater
@@ -2437,7 +2438,6 @@ Rename in the whole project	Byt namn i hela projektet
 Rename property	Byt namn på egenskap
 Renames the code on all pages	Byter namn på koden på alla sidor
 Renames the devices (all their functions, also on other pages)	Byter namn på apparaterna (alla deras funktioner, även på andra sidor)
-Renames the identifier and the levels below it on all pages and in all device tags	Byter namn på beteckningen och nivåerna under den på alla sidor och i alla apparatbeteckningar
 Rename…	Byt namn…
 Renumber 1 … n	Numrera om 1 … n
 Renumber contact	Numrera om kontakt
@@ -3939,6 +3939,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} importerades till artikeldatabasen; dess sida finns inte längre
 {} was not opened: the original could not be kept.	{} öppnades inte: originalet kunde inte sparas.
 {} was taken there and is now {}.	{} var redan upptaget där och är nu {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} skrevs utan det som ett annat program ändrade, och projektet stannar där det var: {}
 {} windows	{} fönster
 {} wire pieces joined	{} ledningsdelar sammanslagna
 {} wires changed	{} ledningar ändrade
