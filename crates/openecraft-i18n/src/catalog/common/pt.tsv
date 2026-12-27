@@ -20,6 +20,7 @@ Above {} V: no SELV or PELV	Acima de {} V: nem SELV nem PELV
 Access token	Token de acesso
 Accessories	Acessórios
 Accessory	Acessório
+Active	Ativa
 Actuated	Acionado
 Add	Adicionar
 Add a PDF of all pages	Adicionar um PDF de todas as páginas
@@ -58,6 +59,7 @@ Breaking capacity of {} below the fault current at the origin	Capacidade de inte
 Bridge	Ponte
 Building	Edifício
 Buildings	Edifícios
+Built-in	Integrada
 Built-in scheme: copy it to change it.	Esquema integrado: copie-o para alterá-lo.
 Bundles	Feixes
 Busbar	Barramento
@@ -112,6 +114,8 @@ Coding: {}	Codificação: {}
 Coil voltage	Tensão da bobina
 Collision class	Classe de colisão
 Colour	Cor
+Column numbering	Numeração das colunas
+Columns	Colunas
 Comment	Comentário
 Commercial data	Dados comerciais
 Compacting the database…	Compactando o banco de dados…
@@ -223,6 +227,7 @@ Editor	Editor
 Electrical engineering	Engenharia elétrica
 Electrical separation	Separação elétrica
 Electro-fluid cross reference	Referência cruzada eletrofluídica
+Elements	Elementos
 Email	E-mail
 Emergency stop	Parada de emergência
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Vazio: o padrão. Defina outros valores onde a edição da norma pela qual a instalação é verificada for diferente.
@@ -370,6 +375,7 @@ Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Comp
 Letter-code class	Classe do código de letras
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letras de A a Z, outros códigos aceitos após | (QA|FC); vazio: as letras dos símbolos
 Level	Nível
+Library	Biblioteca
 Library items	Itens de biblioteca
 Lifecycle	Ciclo de vida
 Light	Claro
@@ -552,6 +558,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	O OpenECraft é fornecido sem garantia. Seus cálculos e verificações apoiam o projeto; uma pessoa qualificada precisa conferir os resultados com as normas e os regulamentos aplicáveis.
 Opening	Abertura
 Operating pressure	Pressão de operação
+Option	Opção
 Option {}: {} is not one of its choices	Opção {}: {} não é uma de suas opções
 Order number	Número de pedido
 Orientation	Orientação
@@ -753,6 +760,7 @@ Round	Redondo
 Route	Rotear
 Routing	Roteamento
 Routing rules	Regras de roteamento
+Rows	Fileiras
 Rows of modules (east-west: rows of pairs)	Fileiras de módulos (leste-oeste: fileiras de pares)
 Rule	Regra
 Rule set	Conjunto de regras
@@ -903,6 +911,7 @@ Thermal	Térmica
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Esta página não define cookies, não usa rastreamento e não carrega nada de outros servidores.
 Thyristor, triac, transistor	Tiristor, triac, transistor
 Time	Tempo
+Title	Título
 Title block	Selo
 Title blocks	Selos
 To	Para

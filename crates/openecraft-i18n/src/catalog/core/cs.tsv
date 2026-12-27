@@ -2,6 +2,7 @@
 (any)	(libovolné)
 (missing main function)	(chybí hlavní funkce)
 (no part)	(bez artiklu)
+(part not in project – synchronize parts)	(artikl není v projektu – synchronizujte artikly)
 // branch not to scale	// větev není v měřítku
 1 · First circuit: push buttons and lamps	1 · První obvod: tlačítka a kontrolky
 10 · Pump room	10 · Čerpací místnost
@@ -440,6 +441,7 @@ Counter contact NO	Kontakt čítače, spínací
 Counter contact NO, cam operated	Kontakt čítače, spínací, ovládaný vačkou
 Counter switch NC	Čítací spínač, rozpínací
 Counter switch NO	Čítací spínač, spínací
+Counterpart	Protikus
 Country of origin	Země původu
 Cover	Titulní list
 Cover and front matter	Titulní list a úvodní část
@@ -596,6 +598,7 @@ Downstream	Následný
 Downward shift of the connection point designations	Posun označení přípojných bodů dolů
 Drag chain	Energetický řetěz
 Drawing number	Číslo výkresu
+Drawn	Kresleno
 Drill	Vrták
 Drilling	Vrtání
 Drilling and milling centre	Vrtací a frézovací centrum
@@ -775,6 +778,7 @@ Force	Síla
 Fork terminal	Vidlicové oko
 Form {}	Forma {}
 Format (placeholders)	Formát (zástupné symboly)
+Forms documentation	Dokumentace formulářů
 Foundation earth electrode	Základový zemnič
 Frame size	Konstrukční velikost
 Free	Volné
@@ -1174,6 +1178,7 @@ Manual switch NO	Ruční spínač, spínací
 Manual switch NO, latching	Ruční spínač, spínací, s aretací
 Manual work	Ruční práce
 Manufacturer's table	Tabulka výrobce
+Manufacturers and suppliers	Výrobci a dodavatelé
 Manufacturing line (stations as levels)	Výrobní linka (stanice jako úrovně)
 Marker {}	Popis {}
 Marking (CSV)	Popisování (CSV)
@@ -1591,6 +1596,7 @@ Part {} is {} in the PLM system (used by {})	Artikl {} je v systému PLM ve stav
 Partial	Částečně
 Partition {}	Přepážka {}
 Partly cloudy sky	Polojasná obloha
+Parts list (per device)	Seznam artiklů (podle přístrojů)
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	Artikly potřebují údaje o ztrátovém výkonu pro ověření oteplení (IEC 61439-1, 10.10)
 Pascal	Pascal
 Passing NO contact, both directions	Průchozí spínací kontakt, v obou směrech
@@ -1617,6 +1623,7 @@ Pilot line	Řídicí vedení
 Pin connection diagram	Schéma připojení kolíků
 Pin side (male)	Strana kolíků (samec)
 Pin terminal	Kolíkové oko
+Pins	Piny
 Pipe	Potrubí
 Piston diameter	Průměr pístu
 Piston rod diameter	Průměr pístnice
@@ -1628,12 +1635,14 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plast
 Plastic enclosure	Plastová skříň
 Plate {}	Deska {}
+Plot frame documentation	Dokumentace rámečků výkresu
 Plot frame of the page	Rámeček výkresu stránky
 Plot frame {} comes from standard {}, further down the list than {}	Rámeček výkresu {} pochází z normy {}, níže v seznamu než {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Konektory s jejich díly: senzor na M12 a ventil na M8, ventilátor a jeho termostat na leteckých konektorech GX16 a GX12, bzučák na D-sub 9 a ovládací panel na plochém kabelu mezi dvěma konektory IDC; okno konektorů ukazuje zapojení každého konektoru na jeho čelních stranách s barvami vodičů a žil.
 Plug data of {} without pins	Data konektoru {} bez kolíků
 Plug female socket	Zdířka konektoru
 Plug male pin	Kolík konektoru
+Plug overview	Přehled konektorů
 Plug pin and socket	Kolík a zdířka konektoru
 Plug pin {}	Kolík konektoru {}
 Plug pins	Kolíky konektorů
@@ -1728,6 +1737,7 @@ Program default	Výchozí hodnota programu
 Project description	Popis projektu
 Project description on one line	Popis projektu na jednom řádku
 Project number	Číslo projektu
+Project options overview	Přehled voleb projektu
 Project properties, settings, forms, symbols and parts; one empty page, no devices or cables	Vlastnosti projektu, nastavení, formuláře, symboly a artikly; jedna prázdná stránka, žádné přístroje ani kabely
 Project property of the property database (by key)	Vlastnost projektu z databáze vlastností (podle klíče)
 Project revision	Revize projektu
@@ -1845,11 +1855,13 @@ Replace needs the text to find	Nahrazení potřebuje hledaný text
 Replacement part number	Číslo náhradního artiklu
 Replacement table {} comes from standard {}, further down the list than {}	Tabulka náhrad {} pochází z normy {}, níže v seznamu než {}
 Replacement tables	Tabulky náhrad
+Report definition	Definice výkazu
 Report definition {} comes from standard {}, further down the list than {}	Definice výkazu {} pochází z normy {}, níže v seznamu než {}
 Report definitions	Definice sestav
 Report form	Formulář výkazu
 Report kind	Druh výkazu
 Report pages	Stránky výkazů
+Report scheme	Schéma výkazu
 Report scheme {} comes from standard {}, further down the list than {}	Schéma výkazu {} pochází z normy {}, níže v seznamu než {}
 Report schemes	Schémata sestav
 Report {} is not available: the plugin that provides it is not loaded	Výkaz {} není k dispozici: zásuvný modul, který ho poskytuje, není načten
@@ -2196,6 +2208,7 @@ Switches, pushbuttons	Spínače, tlačítka
 Switchgear assembly {}	Rozváděč {}
 Switching frequency	Četnost spínání
 Switching output	Spínací výstup
+Symbol overview	Přehled symbolů
 Symbol {} belongs to no device: it is no placement of a function	Symbol {} nepatří k žádnému přístroji: není umístěním funkce
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Symboly jako jednotlivé čáry a texty místo bloků s označeními zařízení a připojovacími body jako atributy
 Symbols {} and {} have the same item number {}	Symboly {} a {} mají stejné číslo položky {}

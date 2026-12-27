@@ -23,6 +23,7 @@ Above {} V: no SELV or PELV	Yli {} V: ei SELV eikä PELV
 Access token	Käyttöoikeustokeni
 Accessories	Tarvikkeet
 Accessory	Tarvike
+Active	Aktiivinen
 Actuated	Aktivoitu
 Actuator	Toimilaite
 Add	Lisää
@@ -69,6 +70,7 @@ Building	Rakennus
 Building (location, e.g. +B1)	Rakennus (sijainti, esim. +B1)
 Building entry	Taloliittymän sisäänvienti
 Buildings	Rakennukset
+Built-in	Sisäänrakennettu
 Built-in scheme: copy it to change it.	Sisäinen skeema: kopioi se muuttaaksesi sitä.
 Bundles	Niput
 Busbar	Kokoojakisko
@@ -126,6 +128,8 @@ Coding: {}	Koodaus: {}
 Coil voltage	Kelan jännite
 Collision class	Törmäysluokka
 Colour	Väri
+Column numbering	Sarakkeiden numerointi
+Columns	Sarakkeet
 Comment	Kommentti
 Commercial data	Kaupalliset tiedot
 Compacting the database…	Tiivistetään tietokantaa…
@@ -245,6 +249,7 @@ Editor	Muokkaaja
 Electrical engineering	Sähkötekniikka
 Electrical separation	Sähköinen erotus
 Electro-fluid cross reference	Sähkö-fluidi-ristiviittaukset
+Elements	Elementit
 Email	Sähköposti
 Emergency stop	Hätäpysäytys
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Tyhjä: oletus. Anna muut arvot, jos standardin painos, jonka mukaan asennus tarkastetaan, poikkeaa.
@@ -410,6 +415,7 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	Pinnankorkeus
 Level {} has no floor plan	Kerroksella {} ei ole pohjapiirustusta
 Level: its name or number (1 = the lowest)	Kerros: nimi tai numero (1 = alin)
+Library	Kirjasto
 Library items	Kirjaston kohteet
 Lifecycle	Elinkaari
 Light	Vaalea
@@ -619,6 +625,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft toimitetaan ilman takuuta. Sen laskelmat ja tarkistukset tukevat suunnittelua; pätevän henkilön on varmistettava tulokset sovellettavien standardien ja määräysten mukaan.
 Opening	Aukko
 Operating pressure	Käyttöpaine
+Option	Vaihtoehto
 Option {}: {} is not one of its choices	Vaihtoehto {}: {} ei ole sen valinnoissa
 Order number	Tilausnumero
 Orientation	Suunta
@@ -827,6 +834,7 @@ Round	Pyöreä
 Route	Reititä
 Routing	Reititys
 Routing rules	Reitityssäännöt
+Rows	Rivit
 Rows of modules (east-west: rows of pairs)	Moduulirivit (itä-länsi: paririvit)
 Rule	Sääntö
 Rule set	Sääntökokoelma
@@ -990,6 +998,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 This text cannot be typed into	Tähän tekstiin ei voi kirjoittaa
 Thyristor, triac, transistor	Tyristori, triac, transistori
 Time	Aika
+Title	Otsikko
 Title block	Nimiö
 Title blocks	Nimiöt
 To	Mihin
@@ -1046,6 +1055,7 @@ Unknown symbol: {}	Tuntematon symboli: {}
 Unknown user symbol: {}	Tuntematon käyttäjäsymboli: {}
 Unknown view: {}	Tuntematon näkymä: {}
 Unplaced	Sijoittamattomat
+Unused	Käyttämätön
 Update	Päivitä
 Upload	Lataa palvelimelle
 Uploading {}…	Ladataan {} palvelimelle…

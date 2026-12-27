@@ -139,7 +139,6 @@ Above the project name	Acima do nome do projeto
 Accept as checked	Aceitar como verificada
 Accepted messages ({})	Mensagens aceitas ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	As mensagens aceitas que não são mais encontradas desaparecem; as outras mensagens ficam como estão
-Active	Ativa
 Actuators on the door	Atuadores na porta
 Add I/O point texts	Adicionar textos de um ponto de E/S
 Add a command	Adicionar um comando
@@ -588,9 +587,7 @@ Colours	Cores
 Column	Coluna
 Column / row strips	Faixas de colunas / linhas
 Column labels	Rótulos de colunas
-Column numbering	Numeração das colunas
 Column {}  Row {}	Coluna {}  Linha {}
-Columns	Colunas
 Columns / rows	Colunas / linhas
 Columns × rows	Colunas × linhas
 Columns, filter, sort order and rows of the report pages	Colunas, filtro, ordem de classificação e linhas das páginas de relatório
@@ -994,7 +991,6 @@ Electrical calculations	Cálculos elétricos
 Electrical devices	Dispositivos elétricos
 Electrical devices that actuate or monitor a fluid device (solenoid coils, position and pressure switches); both schematics show cross references to each other.	Dispositivos elétricos que acionam ou monitoram um dispositivo de fluido (bobinas solenoides, chaves de posição e pressostatos); os dois esquemas mostram referências cruzadas entre si.
 Electro-fluid	Eletrofluídica
-Elements	Elementos
 Ellipse	Elipse
 Embed as document page	Incorporar como página de documento
 Embeds a file (PDF, Word, Excel, image …) as a page	Incorpora um arquivo (PDF, Word, Excel, imagem …) como página
@@ -1530,7 +1526,6 @@ Level on top	Pavimento acima
 Level {} added to building {}; new rooms go onto it	Piso {} adicionado ao edifício {}; os novos ambientes vão para ele
 Level {} of building {}	Pavimento {} do edifício {}
 Levels	Pavimentos
-Library	Biblioteca
 Library files changed by another program were applied ({}): {}	Arquivos de biblioteca alterados por outro programa foram aplicados ({}): {}
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Cálculo de iluminação: as salas de um nível com suas luminárias e a iluminância calculada como um mapa
 Lighting data	Dados de iluminação
@@ -2025,7 +2020,6 @@ Opens the project file of another program, such as Elektroplanung (.epr), as a n
 Open…	Abrir…
 Operate	Acionar
 Operations / year	Manobras / ano
-Option	Opção
 Option {}	Opção {}
 Optional	Opcional
 Options	Opções
@@ -2547,7 +2541,6 @@ Row	Linha
 Row distance	Distância entre fileiras
 Row drawing	Desenho de linha
 Row labels	Rótulos de linhas
-Rows	Fileiras
 Rows of tables behind each other	Fileiras de mesas uma atrás da outra
 Rows of tilted tables on posts in front of what stands in the plant, facing the front; move it to its place	Fileiras de mesas inclinadas sobre estacas à frente do que existe na instalação, voltadas para a frente; mova-o para o seu lugar
 Rows on released pages cannot be changed. A line break in a text is written as \\n.	As linhas em páginas liberadas não podem ser alteradas. Uma quebra de linha em um texto é escrita como \\n.
@@ -3302,7 +3295,6 @@ Time zone	Fuso horário
 Time: {} s	Tempo: {} s
 Timing diagram	Diagrama de tempo
 Timing diagram (SVG)	Diagrama de tempo (SVG)
-Title	Título
 Title block by page type	Selo por tipo de página
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Selo das páginas com esta moldura que não escolhem nenhum, p. ex. um mais estreito para A4 retrato
 Title blocks, plot frames and page templates	Selos, molduras de plotagem e modelos de página

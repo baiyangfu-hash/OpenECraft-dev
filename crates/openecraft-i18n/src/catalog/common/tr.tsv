@@ -20,6 +20,7 @@ Above {} V: no SELV or PELV	{} V üzerinde: SELV veya PELV değil
 Access token	Erişim belirteci
 Accessories	Aksesuarlar
 Accessory	Aksesuar
+Active	Etkin
 Actuated	Tahrik edilmiş
 Add	Ekle
 Add a PDF of all pages	Tüm sayfaların PDF'ini ekle
@@ -58,6 +59,7 @@ Breaking capacity of {} below the fault current at the origin	{} kesme kapasites
 Bridge	Köprü
 Building	Bina
 Buildings	Binalar
+Built-in	Yerleşik
 Built-in scheme: copy it to change it.	Yerleşik şema: değiştirmek için kopyalayın.
 Bundles	Demetler
 Busbar	Bara
@@ -112,6 +114,8 @@ Coding: {}	Kodlama: {}
 Coil voltage	Bobin gerilimi
 Collision class	Çakışma sınıfı
 Colour	Renk
+Column numbering	Sütun numaralandırması
+Columns	Sütunlar
 Comment	Açıklama
 Commercial data	Ticari veriler
 Compacting the database…	Veritabanı sıkıştırılıyor…
@@ -223,6 +227,7 @@ Editor	Düzenleyici
 Electrical engineering	Elektrik mühendisliği
 Electrical separation	Elektriksel ayırma
 Electro-fluid cross reference	Elektro-akışkan çapraz referansı
+Elements	Öğeler
 Email	E-posta
 Emergency stop	Acil durdurma
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Boş: varsayılan değer. Tesisatın doğrulandığı standart baskısı farklıysa başka değerler girin.
@@ -370,6 +375,7 @@ Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Kabl
 Letter-code class	Harf kodu sınıfı
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A ile Z arasındaki harfler, kabul edilen diğer kodlar | işaretinden sonra (QA|FC); boş: sembollerin harfleri
 Level	Seviye
+Library	Kütüphane
 Library items	Kütüphane öğeleri
 Lifecycle	Yaşam döngüsü
 Light	Açık
@@ -552,6 +558,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft garantisiz sunulur. Hesapları ve kontrolleri planlamayı destekler; sonuçları geçerli standartlara ve yönetmeliklere göre yetkin bir kişinin doğrulaması gerekir.
 Opening	Açıklık
 Operating pressure	Çalışma basıncı
+Option	Seçenek
 Option {}: {} is not one of its choices	Seçenek {}: {} geçerli bir seçim değil
 Order number	Sipariş numarası
 Orientation	Yön
@@ -753,6 +760,7 @@ Round	Yuvarlak
 Route	Yönlendir
 Routing	Yönlendirme
 Routing rules	Yönlendirme kuralları
+Rows	Sıralar
 Rows of modules (east-west: rows of pairs)	Modül sıraları (doğu-batı: çift sıraları)
 Rule	Kural
 Rule set	Kural seti
@@ -903,6 +911,7 @@ Thermal	Termik
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Bu sayfa çerez kullanmaz, izleme yapmaz ve başka sunuculardan hiçbir şey yüklemez.
 Thyristor, triac, transistor	Tristör, triyak, transistör
 Time	Zaman
+Title	Başlık
 Title block	Antet
 Title blocks	Antetler
 To	Hedef
@@ -954,6 +963,7 @@ Unknown symbol {}	Bilinmeyen sembol {}
 Unknown symbol: {}	Bilinmeyen sembol: {}
 Unknown view: {}	Bilinmeyen görünüm: {}
 Unplaced	Yerleştirilmemiş
+Unused	Kullanılmayan
 Update	Güncelle
 Upload	Karşıya yükle
 Uploading {}…	{} karşıya yükleniyor…

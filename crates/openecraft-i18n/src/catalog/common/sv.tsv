@@ -20,6 +20,7 @@ Above {} V: no SELV or PELV	Över {} V: varken SELV eller PELV
 Access token	Åtkomsttoken
 Accessories	Tillbehör
 Accessory	Tillbehör
+Active	Aktiv
 Actuated	Påverkad
 Add	Lägg till
 Add a PDF of all pages	Lägg till en PDF med alla sidor
@@ -58,6 +59,7 @@ Breaking capacity of {} below the fault current at the origin	Brytförmåga för
 Bridge	Brygga
 Building	Byggnad
 Buildings	Byggnader
+Built-in	Inbyggd
 Built-in scheme: copy it to change it.	Inbyggt schema: kopiera det för att ändra det.
 Bundles	Knippen
 Busbar	Samlingsskena
@@ -112,6 +114,8 @@ Coding: {}	Kodning: {}
 Coil voltage	Spolspänning
 Collision class	Kollisionsklass
 Colour	Färg
+Column numbering	Kolumnnumrering
+Columns	Kolumner
 Comment	Kommentar
 Commercial data	Kommersiella data
 Compacting the database…	Komprimerar databasen…
@@ -223,6 +227,7 @@ Editor	Redigerare
 Electrical engineering	Elektroteknik
 Electrical separation	Elektrisk separation
 Electro-fluid cross reference	Elektro-fluid-korsreferens
+Elements	Element
 Email	E-post
 Emergency stop	Nödstopp
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Tom: standardvärdet. Ange andra värden där utgåvan av standarden som installationen kontrolleras mot avviker.
@@ -370,6 +375,7 @@ Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Län
 Letter-code class	Bokstavskodsklass
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Bokstäverna A till Z, fler godtagna koder efter | (QA|FC); tomt: symbolernas bokstäver
 Level	Nivå
+Library	Bibliotek
 Library items	Biblioteksobjekt
 Lifecycle	Livscykel
 Light	Ljust
@@ -552,6 +558,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft levereras utan garanti. Dess beräkningar och kontroller stöder projekteringen; en kvalificerad person måste kontrollera resultaten mot gällande standarder och föreskrifter.
 Opening	Öppning
 Operating pressure	Drifttryck
+Option	Alternativ
 Option {}: {} is not one of its choices	Alternativ {}: {} är inte ett av dess val
 Order number	Beställningsnummer
 Orientation	Orientering
@@ -753,6 +760,7 @@ Round	Rund
 Route	Dra runt
 Routing	Dragning
 Routing rules	Dragningsregler
+Rows	Rader
 Rows of modules (east-west: rows of pairs)	Modulrader (öst-väst: rader av par)
 Rule	Regel
 Rule set	Regelverk
@@ -903,6 +911,7 @@ Thermal	Termik
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Den här sidan sätter inga kakor, använder ingen spårning och läser inte in något från andra servrar.
 Thyristor, triac, transistor	Tyristor, triac, transistor
 Time	Tid
+Title	Rubrik
 Title block	Namnruta
 Title blocks	Namnrutor
 To	Till

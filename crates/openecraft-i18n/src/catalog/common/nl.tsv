@@ -20,6 +20,7 @@ Above {} V: no SELV or PELV	Boven {} V: geen SELV of PELV
 Access token	Toegangstoken
 Accessories	Toebehoren
 Accessory	Toebehoren
+Active	Actief
 Actuated	Bediend
 Add	Toevoegen
 Add a PDF of all pages	Een PDF van alle pagina's toevoegen
@@ -58,6 +59,7 @@ Breaking capacity of {} below the fault current at the origin	Uitschakelvermogen
 Bridge	Brug
 Building	Gebouw
 Buildings	Gebouwen
+Built-in	Ingebouwd
 Built-in scheme: copy it to change it.	Ingebouwd schema: kopieer het om het te wijzigen.
 Bundles	Bundels
 Busbar	Stroomrail
@@ -112,6 +114,8 @@ Coding: {}	Codering: {}
 Coil voltage	Spoelspanning
 Collision class	Botsingsklasse
 Colour	Kleur
+Column numbering	Kolomnummering
+Columns	Kolommen
 Comment	Commentaar
 Commercial data	Commerciële gegevens
 Compacting the database…	Database wordt gecomprimeerd…
@@ -223,6 +227,7 @@ Editor	Bewerker
 Electrical engineering	Elektrotechniek
 Electrical separation	Elektrische scheiding
 Electro-fluid cross reference	Elektro-fluïdum-kruisverwijzingen
+Elements	Elementen
 Email	E-mail
 Emergency stop	Noodstop
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Leeg: de standaard. Stel andere waarden in waar de editie van de norm waartegen de installatie wordt geverifieerd afwijkt.
@@ -370,6 +375,7 @@ Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Leng
 Letter-code class	Lettercodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letters A tot en met Z, verdere toegestane codes na | (QA|FC); leeg: de letters van de symbolen
 Level	Niveau
+Library	Bibliotheek
 Library items	Bibliotheekitems
 Lifecycle	Levenscyclus
 Light	Licht
@@ -552,6 +558,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft wordt zonder garantie geleverd. De berekeningen en controles ondersteunen het ontwerp; een gekwalificeerd persoon moet de resultaten toetsen aan de geldende normen en voorschriften.
 Opening	Opening
 Operating pressure	Werkdruk
+Option	Optie
 Option {}: {} is not one of its choices	Optie {}: {} is geen van de keuzes
 Order number	Bestelnummer
 Orientation	Oriëntatie
@@ -753,6 +760,7 @@ Round	Rond
 Route	Routeren
 Routing	Routering
 Routing rules	Routeringsregels
+Rows	Rijen
 Rows of modules (east-west: rows of pairs)	Rijen modules (oost-west: rijen van paren)
 Rule	Regel
 Rule set	Regelset
@@ -902,6 +910,7 @@ There is a connection symbol at this point already	Op dit punt is al een verbind
 Thermal	Thermisch
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Deze pagina plaatst geen cookies, gebruikt geen tracking en laadt niets van andere servers.
 Time	Tijd
+Title	Titel
 Title block	Titelblok
 Title blocks	Titelblokken
 To	Naar

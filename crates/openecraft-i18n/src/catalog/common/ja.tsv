@@ -20,6 +20,7 @@ Above {} V: no SELV or PELV	{} V を超える：SELV でも PELV でもない
 Access token	アクセストークン
 Accessories	付属品
 Accessory	付属品
+Active	有効
 Actuated	操作中
 Add	追加
 Add a PDF of all pages	全ページの PDF を追加
@@ -56,6 +57,7 @@ Breaking capacity	遮断容量
 Breaking capacity of {} below the fault current at the origin	{} の遮断容量が引込口の故障電流を下回る
 Bridge	ブリッジ
 Buildings	建物
+Built-in	組み込み
 Built-in scheme: copy it to change it.	組み込みのスキーム: 変更するにはコピーしてください。
 Bundles	束
 Busbar	ブスバー
@@ -108,6 +110,8 @@ Coding: {}	コーディング: {}
 Coil voltage	コイル電圧
 Collision class	干渉クラス
 Colour	色
+Column numbering	列の番号付け
+Columns	列
 Comment	コメント
 Commercial data	商用データ
 Compacting the database…	データベースを圧縮しています…
@@ -218,6 +222,7 @@ Editor	編集者
 Electrical engineering	電気工学
 Electrical separation	電気的分離
 Electro-fluid cross reference	電気-流体相互参照
+Elements	要素
 Email	メール
 Emergency stop	非常停止
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	空：既定値。設備の検証に用いる規格の版が異なる場合は、別の値を設定してください。
@@ -364,6 +369,7 @@ Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	配�
 Letter-code class	英字コードのクラス
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A から Z の文字。ほかに認めるコードは | の後に (QA|FC)。空: シンボルの文字
 Level	レベル
+Library	ライブラリ
 Library items	ライブラリ項目
 Lifecycle	ライフサイクル
 Light	ライト
@@ -546,6 +552,7 @@ OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft は無保証で提供されます。計算とチェックは設計を支援するものであり、結果は有資格者が適用される規格と規制に照らして確認する必要があります。
 Opening	開口部
 Operating pressure	使用圧力
+Option	オプション
 Option {}: {} is not one of its choices	オプション {}: {} は選択肢にありません
 Order number	注文番号
 Orientation	向き
@@ -746,6 +753,7 @@ Round	円形
 Route	ルート
 Routing	配線ルート
 Routing rules	配線ルール
+Rows	段
 Rows of modules (east-west: rows of pairs)	モジュールの列（東西向き：ペアの列）
 Rule	ルール
 Rule set	ルールセット
@@ -892,6 +900,7 @@ Thermal	熱
 This page sets no cookies, uses no tracking and loads nothing from other servers.	このページは Cookie を設定せず、トラッキングを使わず、他のサーバーから何も読み込みません。
 Thyristor, triac, transistor	サイリスター、トライアック、トランジスター
 Time	時間
+Title	タイトル
 Title block	表題欄
 Title blocks	表題欄
 To	接続先
