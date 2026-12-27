@@ -946,6 +946,9 @@ impl App {
                     }
                 }
                 Ok(Done::Reorganized(done)) => self.reorganized(ctx, done),
+                Ok(Done::Referenced { of, found }) => self.referenced_found(of, found),
+                Ok(Done::Collected { of, files, failed }) => self.files_collected(ctx, &of, files, &failed),
+                Ok(Done::Opened { name, result }) => self.collected_opened(ctx, &name, result),
                 Err(err) => self.notify_error(ctx, tr_fmt!("{} stopped with an error: {}", job.label, err)),
             }
         }
@@ -1316,7 +1319,7 @@ impl App {
                 Ok(n) => self.notify(ctx, tr_fmt!("{} translations imported", n)),
                 Err(e) => self.notify_error(ctx, tr_fmt!("Import failed: {}", e)),
             },
-            Purpose::OutputTarget => self.output_reports(ctx, &loaded),
+            Purpose::OutputTarget => self.output_reports(ctx, loaded),
             Purpose::Aml | Purpose::DeviceDescription => self.plc_file_loaded(ctx, loaded.purpose, &loaded.name, &loaded.text()),
             Purpose::Weather => self.weather_file_loaded(ctx, &loaded.name, &loaded.text()),
             Purpose::StructureTemplate => match structure::Structures::from_json(&loaded.text()) {
