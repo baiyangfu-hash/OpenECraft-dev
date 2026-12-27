@@ -303,6 +303,10 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   commit of an older folder writes the files. Older builds refuse a folder of layout 29 by its layout; an archive of it
   names its standards in the manifest of the folder too, and the archive version rises to 20, because a build before would read it
   without these items.
+- Symbols of the other standards (folder layout 30, plan 3.6 PR 8): files `library/<standard>/symbol/<stem>.json`. A build
+  before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
+  the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
+  save or commit of an older folder only raises its layout.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own

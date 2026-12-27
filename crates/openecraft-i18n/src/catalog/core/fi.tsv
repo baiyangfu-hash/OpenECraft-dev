@@ -2676,6 +2676,9 @@ Switching frequency	Kytkentätaajuus
 Switching output	Kytkentälähtö
 Symbol {} belongs to no device: it is no placement of a function	Symboli {} ei kuulu mihinkään laitteeseen: se ei ole toiminnon sijoitus
 Symbol {} is drawn as in standard {}, which comes after {} in the list of symbols or is not in it	Symboli {} piirretään standardin {} mukaisesti, joka on symboliluettelossa standardin {} jälkeen tai ei ole siinä lainkaan
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Symbolilla {} standardissa {} on eri toiminto kuin mukana toimitetulla symbolilla, jonka se korvaa: sen sivujen verkot voivat poiketa
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Symbolilla {} standardissa {} on eri liitäntäpisteet kuin mukana toimitetulla symbolilla, jonka se korvaa: johtimet eivät ehkä enää ulotu siihen
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Symboli {} standardissa {} yhdistää liitäntäpisteensä eri tavalla kuin mukana toimitettu symboli, jonka se korvaa: sen sivujen verkot voivat poiketa
 Symbolic address {} used by {} points: {}	Symbolista osoitetta {} käyttää {} pistettä: {}
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Symbolit erillisinä viivoina ja teksteinä lohkojen sijaan, joissa laitetunnukset ja liitäntäpisteet ovat attribuutteja
 Symbols bound to the device of their tag	Symbolit sidottu tunnuksensa mukaiseen laitteeseen

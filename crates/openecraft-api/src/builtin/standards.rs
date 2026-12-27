@@ -447,11 +447,22 @@ fn follow(prj: &mut Project, before: &Before) -> Result<(), String> {
 }
 
 /// `answer` with what the change of the standards does to the project ([`changes`]), its references by library ID moved
-/// where their item is gone ([`follow`]) and its symbols placed again ([`place_again`]).
+/// where their item is gone ([`follow`]) and its symbols placed again ([`place_again`]). `symbol_differences` names the
+/// symbols drawn in place of a shipped one that differ from it in more than the drawing, if there are any.
 fn with_changes(prj: &mut Project, before: &Before, mut answer: Value) -> Result<Value, String> {
     answer["changed"] = changes(prj, before)?;
     follow(prj, before)?;
     place_again(prj, before);
+    let differing: Vec<Value> = symlib::other_than_shipped(prj)
+        .into_iter()
+        .map(|d| {
+            let differs = [("points", d.points), ("function", d.function), ("connections", d.connections)];
+            json!({ "key": d.key, "standard": d.standard, "differs": differs.iter().filter(|(_, is)| *is).map(|(name, _)| *name).collect::<Vec<_>>() })
+        })
+        .collect();
+    if !differing.is_empty() {
+        answer["symbol_differences"] = json!(differing);
+    }
     Ok(answer)
 }
 

@@ -42,12 +42,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use openecraft_query::{Db, Durability, Error, Key, Query};
 use std::collections::HashMap;
 
-/// The project of a page scan: the symbol library is all it reads besides the page.
+/// The project of a page scan: the symbols, General's and those of the standards, are all it reads besides the page.
 struct Host(Project);
 
 impl PartialEq for Host {
     fn eq(&self, other: &Self) -> bool {
-        self.0.symbols == other.0.symbols
+        self.0.symbols == other.0.symbols && self.0.standards == other.0.standards
     }
 }
 

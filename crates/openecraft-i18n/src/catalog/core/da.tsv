@@ -2198,6 +2198,9 @@ Switchgear assembly {}	Tavle {}
 Switching frequency	Koblingshyppighed
 Switching output	Koblingsudgang
 Symbol {} belongs to no device: it is no placement of a function	Symbol {} hører ikke til nogen enhed: det er ikke en placering af en funktion
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Symbolet {} i standarden {} har en anden funktion end det medfølgende, som det erstatter: nettene på dets sider kan være anderledes
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Symbolet {} i standarden {} har andre tilslutningspunkter end det medfølgende, som det erstatter: ledninger når det måske ikke længere
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Symbolet {} i standarden {} forbinder sine tilslutningspunkter anderledes end det medfølgende, som det erstatter: nettene på dets sider kan være anderledes
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Symboler som enkelte linjer og tekster i stedet for blokke med enhedsbetegnelser og tilslutningspunkter som attributter
 Symbols {} and {} have the same item number {}	Symbolerne {} og {} har samme elementnummer {}
 Syntax error in the formula at {}	Syntaksfejl i formlen ved {}

@@ -611,7 +611,7 @@ fn the_active_check_scheme_is_changed_only_in_general() {
 /// The shipped symbol `key` as a symbol a project holds under that key, with a circle of its own.
 fn own_drawing(key: &str) -> crate::symlib::UserSymbol {
     let def = crate::symbols::builtin(key).unwrap();
-    let circle = crate::symbols::Prim::Circle { c: crate::geom::p(0.0, 0.0), r: 1.25, fill: false, color: None, width: 0.0, dashed: false, paint: None };
+    let circle = crate::symbols::Prim::Circle { c: crate::geom::p(0.0, 0.0), r: 1.25, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
     crate::symlib::UserSymbol { key: key.into(), prims: vec![circle], ..crate::symlib::from_def(def, &[]) }
 }
 
@@ -650,6 +650,35 @@ fn the_library_of_the_project_is_asked_before_the_shipped_standard_of_its_name()
     prj.standards.libraries.entry("nfpa".into()).or_default().symbol.push(own_drawing("coil"));
     assert_eq!(prj.symbol("coil").unwrap().prims.len(), 1);
     assert_eq!(prj.symbol("no").unwrap().prims, shipped, "the others stay those shipped");
+}
+
+#[test]
+fn what_an_own_symbol_changes_beside_the_drawing_is_told() {
+    let with = |own: crate::symlib::UserSymbol| {
+        let mut prj = placing(&["coil"]);
+        prj.standards.order = vec!["acme".into()];
+        prj.standards.libraries.entry("acme".into()).or_default().symbol.push(own);
+        crate::symlib::other_than_shipped(&prj).into_iter().map(|d| (d.key, d.standard, d.points, d.function, d.connections)).collect::<Vec<_>>()
+    };
+    let told = |points, function, connections| vec![("coil".to_string(), "acme".to_string(), points, function, connections)];
+    assert!(crate::symlib::other_than_shipped(&placing(&["coil"])).is_empty());
+    assert!(with(own_drawing("coil")).is_empty(), "another drawing alone");
+    let mut own = own_drawing("coil");
+    own.pins[0].pos.x += 2.5;
+    assert_eq!(with(own), told(true, false, false));
+    let own = crate::symlib::UserSymbol { func: crate::symbols::Func::Auxiliary, ..own_drawing("coil") };
+    assert_eq!(with(own), told(false, true, false));
+    let own = crate::symlib::UserSymbol { bridges: vec![(1, 0)], ..own_drawing("coil") };
+    assert_eq!(with(own), told(false, false, true));
+    let mut own = own_drawing("coil");
+    own.pins[1].internal = true;
+    assert_eq!(with(own), told(false, false, true));
+    // The points in another order are the same points.
+    let mut own = own_drawing("coil");
+    own.pins.reverse();
+    assert!(with(own).is_empty());
+    // A symbol of the project under a key of its own replaces none.
+    assert!(with(crate::symlib::UserSymbol { key: "user:coil".into(), func: crate::symbols::Func::Auxiliary, ..own_drawing("coil") }).is_empty());
 }
 
 #[test]

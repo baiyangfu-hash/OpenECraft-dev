@@ -2197,6 +2197,9 @@ Switchgear assembly {}	Tablou electric {}
 Switching frequency	Frecvență de comutare
 Switching output	Ieșire de comutare
 Symbol {} belongs to no device: it is no placement of a function	Simbolul {} nu aparține niciunui dispozitiv: nu este o plasare a unei funcții
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Simbolul {} al standardului {} are altă funcție decât cel livrat pe care îl înlocuiește: rețelele paginilor sale pot fi diferite
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Simbolul {} al standardului {} are alte puncte de conexiune decât cel livrat pe care îl înlocuiește: este posibil ca unele fire să nu mai ajungă la el
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Simbolul {} al standardului {} își unește punctele de conexiune altfel decât cel livrat pe care îl înlocuiește: rețelele paginilor sale pot fi diferite
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Simboluri ca linii și texte separate în loc de blocuri cu identificatorii echipamentelor și punctele de conexiune ca atribute
 Symbols {} and {} have the same item number {}	Simbolurile {} și {} au același număr de element {}
 Syntax error in the formula at {}	Eroare de sintaxă în formulă la {}

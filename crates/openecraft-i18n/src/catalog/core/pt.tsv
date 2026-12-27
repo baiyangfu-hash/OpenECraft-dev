@@ -2199,6 +2199,9 @@ Switchgear assembly {}	Conjunto de manobra {}
 Switching frequency	Frequência de manobras
 Switching output	Saída de comutação
 Symbol {} belongs to no device: it is no placement of a function	O símbolo {} não pertence a nenhum dispositivo: não é um posicionamento de uma função
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	O símbolo {} da norma {} tem outra função que o fornecido que substitui: as redes das suas páginas podem ser diferentes
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	O símbolo {} da norma {} tem outros pontos de conexão que o fornecido que substitui: pode haver fios que já não chegam a ele
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	O símbolo {} da norma {} une os seus pontos de conexão de outro modo que o fornecido que substitui: as redes das suas páginas podem ser diferentes
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Símbolos como linhas e textos soltos em vez de blocos com as identificações dos dispositivos e os pontos de conexão como atributos
 Symbols {} and {} have the same item number {}	Os símbolos {} e {} têm o mesmo número de item {}
 Syntax error in the formula at {}	Erro de sintaxe na fórmula em {}

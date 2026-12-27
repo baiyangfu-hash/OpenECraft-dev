@@ -141,8 +141,9 @@ pub fn builtin() -> Vec<Check> {
         .comparing(readability_limits),
         reading("moved_lines", tr_const!("Lines left by a move"), &[Area::Pages, Area::Rest], |prj, _| check_moved_lines(prj)),
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
-        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj), prj.lost_choices()), |(standards, used, lost)| {
+        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj), prj.lost_choices(), openecraft_core::symlib::other_than_shipped(prj)), |(standards, used, lost, symbols)| {
             let mut found = check_lost_choices(lost);
+            found.extend(check_own_symbols(symbols, used));
             found.extend(check_standards(&Project { standards: standards.clone(), ..Project::default() }, used));
             found
         }),
@@ -439,6 +440,25 @@ fn check_lost_choices(lost: &[(&'static str, usize)]) -> Vec<Issue> {
             _ => issue!(Severity::Warning, None, "{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file", n),
         })
         .collect()
+}
+
+/// The placed symbols (`used`) that a standard draws in place of a shipped one and that differ from it in more than the
+/// drawing. The commands refuse other points; a file changed by hand or a merge brings them all the same.
+fn check_own_symbols(symbols: &[openecraft_core::symlib::OtherThanShipped], used: &std::collections::BTreeSet<(&'static str, String)>) -> Vec<Issue> {
+    use openecraft_core::issue;
+    let mut out = Vec::new();
+    for d in symbols.iter().filter(|d| used.contains(&("symbol", d.key.clone()))) {
+        if d.points {
+            out.push(issue!(Severity::Warning, None, "Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it", d.key, d.standard));
+        }
+        if d.function {
+            out.push(issue!(Severity::Info, None, "Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ", d.key, d.standard));
+        }
+        if d.connections {
+            out.push(issue!(Severity::Info, None, "Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ", d.key, d.standard));
+        }
+    }
+    out
 }
 
 /// Library items the project uses (`used`) taken from a standard further down the list than

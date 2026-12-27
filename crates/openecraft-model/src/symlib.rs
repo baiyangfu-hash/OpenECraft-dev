@@ -701,6 +701,50 @@ fn made_of(defs: &Defs, made: &Made, key: &str) -> Option<SymbolRef> {
     Some(SymbolRef::User(d.clone()))
 }
 
+/// What of a symbol the project holds for a standard in place of a shipped one differs beside its drawing: the nets of the
+/// pages that place it depend on it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OtherThanShipped {
+    pub key: String,
+    pub standard: String,
+    /// Other connection points, by designation or position.
+    pub points: bool,
+    /// Another function ([`Func`]).
+    pub function: bool,
+    /// Other bridges, internal points or fluid ports at the same points.
+    pub connections: bool,
+}
+
+/// The symbols of the standards that are drawn in place of a shipped one and differ from it in more than the drawing.
+pub fn other_than_shipped(prj: &Project) -> Vec<OtherThanShipped> {
+    let keys: BTreeSet<&str> = prj.standards.libraries.values().flat_map(|l| l.symbol.iter()).map(|u| u.key.as_str()).filter(|k| !k.is_empty() && !k.starts_with(PREFIX)).collect();
+    if keys.is_empty() {
+        return Vec::new();
+    }
+    let mut standards = prj.standards.of_symbols();
+    standards.libraries.clear();
+    let plain = Project { standards, ..Default::default() };
+    let (table, shipped) = (prj.symbol_table(), plain.symbol_table());
+    let point = |d: &SymbolDef, i: usize| d.pins.get(i).map(|p| (p.label.to_string(), (p.pos.x * 100.0).round() as i64, (p.pos.y * 100.0).round() as i64));
+    let points = |d: &SymbolDef| -> BTreeSet<_> { (0..d.pins.len()).filter_map(|i| point(d, i)).collect() };
+    let joined = |d: &SymbolDef| {
+        let bridges: BTreeSet<_> = d.bridges.iter().map(|&(a, b)| (point(d, a), point(d, b))).map(|(a, b)| if a <= b { (a, b) } else { (b, a) }).collect();
+        let internal: BTreeSet<_> = (0..d.pins.len()).filter(|&i| d.pins[i].internal).map(|i| point(d, i)).collect();
+        let ports: BTreeSet<_> = d.fluid_ports.iter().map(|(&i, kind)| (point(d, i), *kind)).collect();
+        (bridges, internal, ports)
+    };
+    keys.into_iter()
+        .filter_map(|key| {
+            let (standard, _) = table.standards.as_deref()?.own_standard(key, false)?;
+            let (own, of) = (table.get(key)?, shipped.get(key)?);
+            let other_points = own.pins.len() != of.pins.len() || points(&own) != points(&of);
+            let connections = !other_points && joined(&own) != joined(&of);
+            Some(OtherThanShipped { key: key.to_string(), standard: standard.to_string(), points: other_points, function: own.func != of.func, connections })
+        })
+        .filter(|d| d.points || d.function || d.connections)
+        .collect()
+}
+
 /// Refuses a change of the standards from `before` to `after` in which a symbol the project holds for a standard takes
 /// the place of one with other connection points, or gives it back: wires end at the points of a placed symbol, which
 /// have to stay. The points are compared by designation and position; the first symbol is named with those that differ.

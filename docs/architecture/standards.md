@@ -217,7 +217,11 @@ Public descriptions only; the exact content of each is **not confirmed**.
   project's standard holds symbols of its own under `user:` keys or in place of shipped ones, and is asked before the
   shipped standard of its name (`SymbolStandards::own_standard`); their definitions are kept with the list until it
   or a symbol changes. One with other connection points than the symbol it replaces is refused
-  (`symlib::refuse_other_points`). GB, GOST and JIS draw like IEC; their device letters are the letter-code schemes
+  (`symlib::refuse_other_points`). Only the drawing and what the nets read of it (points, function, bridges) are the
+  company's: what the symbol is in calculations and the simulation, its function kind and whether it latches, stays that
+  of the shipped key (`parts::kind_of_symbol`). What differs beside the drawing is named by the commands
+  (`symbol_differences`) and the check `standards` (`symlib::other_than_shipped`), so also after a comparison, a merge
+  or a file changed by hand. GB, GOST and JIS draw like IEC; their device letters are the letter-code schemes
   `gb_7159`, `gost_2_710` and `jis_c_0401`. The old keys (`gb_coil_km`, `ch_term`, `nfpa_no`) stay readable as
   aliases that draw as if pinned to their standard; the command `adopt_standard_keys` rewrites them for a project of
   one set.

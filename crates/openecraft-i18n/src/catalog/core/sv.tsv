@@ -2198,6 +2198,9 @@ Switchgear assembly {}	Kopplingsutrustning {}
 Switching frequency	Kopplingsfrekvens
 Switching output	Kopplingsutgång
 Symbol {} belongs to no device: it is no placement of a function	Symbol {} hör inte till någon apparat: den är ingen placering av en funktion
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Symbolen {} i standarden {} har en annan funktion än den medföljande som den ersätter: näten på dess sidor kan vara andra
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Symbolen {} i standarden {} har andra anslutningspunkter än den medföljande som den ersätter: ledningar når den kanske inte längre
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Symbolen {} i standarden {} förbinder sina anslutningspunkter på ett annat sätt än den medföljande som den ersätter: näten på dess sidor kan vara andra
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Symboler som enskilda linjer och texter i stället för block med apparatbeteckningar och anslutningspunkter som attribut
 Symbols {} and {} have the same item number {}	Symbolerna {} och {} har samma objektnummer {}
 Syntax error in the formula at {}	Syntaxfel i formeln vid {}

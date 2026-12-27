@@ -2200,6 +2200,9 @@ Switchgear assembly {}	Schakel- en verdeelinrichting {}
 Switching frequency	Schakelfrequentie
 Switching output	Schakeluitgang
 Symbol {} belongs to no device: it is no placement of a function	Symbool {} hoort bij geen apparaat: het is geen plaatsing van een functie
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Symbool {} van de norm {} heeft een andere functie dan het meegeleverde symbool dat het vervangt: de netten van zijn pagina's kunnen anders zijn
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Symbool {} van de norm {} heeft andere aansluitpunten dan het meegeleverde symbool dat het vervangt: draden bereiken het misschien niet meer
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Symbool {} van de norm {} verbindt zijn aansluitpunten anders dan het meegeleverde symbool dat het vervangt: de netten van zijn pagina's kunnen anders zijn
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Symbolen als losse lijnen en teksten in plaats van blokken met hun apparaataanduidingen en aansluitpunten als attributen
 Symbols {} and {} have the same item number {}	Symbolen {} en {} hebben hetzelfde itemnummer {}
 Syntax error in the formula at {}	Syntaxisfout in de formule bij {}

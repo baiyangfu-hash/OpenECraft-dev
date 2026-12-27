@@ -2194,6 +2194,9 @@ Switchgear assembly {}	Pano {}
 Switching frequency	Anahtarlama frekansı
 Switching output	Anahtarlama çıkışı
 Symbol {} belongs to no device: it is no placement of a function	{} sembolü hiçbir cihaza ait değil: bir fonksiyonun yerleştirmesi değildir
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	{} sembolünün ({} standardı) fonksiyonu, yerine geçtiği hazır sembolünkinden farklı: sayfalarının ağları farklı olabilir
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	{} sembolünün ({} standardı) bağlantı noktaları, yerine geçtiği hazır sembolünkinden farklı: teller artık ona ulaşmayabilir
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	{} sembolü ({} standardı) bağlantı noktalarını, yerine geçtiği hazır sembolden farklı birleştiriyor: sayfalarının ağları farklı olabilir
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Semboller, cihaz etiketleri ve bağlantı noktaları öznitelik olan bloklar yerine tek tek çizgiler ve metinler olarak
 Symbols {} and {} have the same item number {}	{} ve {} sembolleri aynı {} öğe numarasına sahip
 Syntax error in the formula at {}	Formülde {} konumunda sözdizimi hatası

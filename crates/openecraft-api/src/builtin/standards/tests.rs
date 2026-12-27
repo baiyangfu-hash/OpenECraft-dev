@@ -675,6 +675,14 @@ fn a_symbol_of_a_standard_is_drawn_on_every_page_and_its_wires_stay() {
     assert_eq!((&changed[0]["key"], &changed[0]["pages"]), (&json!(key), &json!(pages)));
     assert_eq!(s.project().unwrap().symbol(key).unwrap().prims.len(), 1);
     assert_eq!(nets(&s), before, "the wires stay connected");
+    assert!(done.get("symbol_differences").is_none(), "another drawing alone: {done}");
+    // One that joins its points inside is taken, and the answer says that the nets can differ.
+    s.project_mut().unwrap().symbols.iter_mut().filter(|u| u.key == own).for_each(|u| u.bridges = vec![(0, 1)]);
+    let told = json!([{ "key": key, "standard": "acme", "differs": ["connections"] }]);
+    let done = run(&mut s, "copy_library_item", json!({ "kind": "symbol", "key": own, "standard": "acme", "as": key })).unwrap();
+    assert_eq!(done["symbol_differences"], told);
+    assert_eq!(run(&mut s, "set_standards", json!({ "order": "acme, iec" })).unwrap()["symbol_differences"], told);
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
     // Moved connection points are refused and nothing changes.
     s.project_mut().unwrap().symbols.iter_mut().filter(|u| u.key == own).for_each(|u| u.pins[0].pos.x += 5.0);
     let kept = s.project().unwrap().clone();

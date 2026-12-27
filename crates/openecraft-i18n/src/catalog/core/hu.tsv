@@ -2195,6 +2195,9 @@ Switchgear assembly {}	{}. kapcsolóberendezés
 Switching frequency	Kapcsolási gyakoriság
 Switching output	Kapcsolókimenet
 Symbol {} belongs to no device: it is no placement of a function	A(z) {} szimbólum nem tartozik készülékhez: nem egy funkció elhelyezése
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	A(z) {} szimbólumnak a(z) {} szabványban más a funkciója, mint a programmal szállítottnak, amelyet helyettesít: oldalainak hálózatai eltérhetnek
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	A(z) {} szimbólumnak a(z) {} szabványban más csatlakozási pontjai vannak, mint a programmal szállítottnak, amelyet helyettesít: a vezetékek talán már nem érik el
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	A(z) {} szimbólum a(z) {} szabványban másképp köti össze a csatlakozási pontjait, mint a programmal szállított, amelyet helyettesít: oldalainak hálózatai eltérhetnek
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Szimbólumok különálló vonalakként és szövegekként blokkok helyett, amelyekben az eszközjelölések és a csatlakozási pontok attribútumok
 Symbols {} and {} have the same item number {}	A(z) {} és {} szimbólumnak azonos a tételszáma: {}
 Syntax error in the formula at {}	Szintaktikai hiba a képletben itt: {}
