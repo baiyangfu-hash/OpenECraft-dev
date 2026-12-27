@@ -129,6 +129,7 @@ Connected to	Conectat la
 Connecting…	Se conectează…
 Connection class	Clasă de conexiune
 Connection class {} already exists	Clasa de conexiune {} există deja
+Connection definition point	Punct de definire a conexiunii
 Connection point	Punct de conexiune
 Connection point {}	Punct de conexiune {}
 Connection points	Puncte de conexiune
@@ -294,6 +295,7 @@ Glare rating	Indice de orbire
 Graphics	Grafică
 Grid	Grilă
 Group	Grup
+Group by	Grupare după
 Group the pages by structure	Gruparea paginilor după structură
 Groups	Grupe
 Harness	Cablaj
@@ -532,6 +534,7 @@ Not a symbol id: {}	Nu este un ID de simbol: {}
 Not a title block file: {}	Nu este un fișier de cartușe: {}
 Not a valid rule set file: {}	Nu este un fișier valid de set de reguli: {}
 Not applicable	Nu se aplică
+Not imported	Neimportat
 Not in the schematic	Nu este în schemă
 Not passed	Respins
 Not rated	Neevaluat
@@ -542,6 +545,7 @@ Note	Notă
 Notes	Note
 Number	Număr
 Number of cables	Număr de cabluri
+Number of devices	Număr de dispozitive
 Number of down conductors (0: as many as the class needs for the walls)	Numărul conductoarelor de coborâre (0: câte cere clasa pentru pereți)
 Number the sections 1, 2, 3 … on every level first	Numerotează mai întâi secțiunile 1, 2, 3 … pe fiecare nivel
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numerotează identificatorii de dispozitiv pe structură și literă de identificare, în ordinea schemei (pagină, coloană, de sus în jos)
