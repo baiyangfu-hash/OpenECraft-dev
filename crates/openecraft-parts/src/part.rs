@@ -2,7 +2,7 @@
 //! data and the parts database container.
 
 use crate::portal::{Attachment, Lifecycle};
-use crate::{AccessoryMount, ConnectionPoint, Mesh3d, Model2d, MountingData, Shared};
+use crate::{AccessoryList, AccessoryMount, ConnectionPoint, Mesh3d, Model2d, MountingData, Shared};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -443,6 +443,12 @@ pub struct Part {
     pub supplier: String,
     pub description: String,
     pub note: String,
+    /// The description and the note in further languages, by language code (`de`, `pt-br`), roadmap
+    /// 4.4: `description` and `note` are the texts of every language without one ([`crate::localized`]).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub descriptions: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub notes: BTreeMap<String, String>,
     pub top_group: TopGroup,
     pub group: String,
     pub subgroup: String,
@@ -453,6 +459,10 @@ pub struct Part {
     pub currency: String,
     /// The price refers to this many units.
     pub price_unit: u32,
+    /// The prices of the lists in further currencies, by currency (`CHF`); never converted from
+    /// one another (roadmap 4.4).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub prices: BTreeMap<String, crate::ListPrice>,
     pub pack_quantity: u32,
     pub quantity_unit: String,
     // Technical
@@ -504,6 +514,10 @@ pub struct Part {
     /// device adds them, and a check reports a device that lacks one.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub required_accessories: Vec<String>,
+    /// The record is a shared accessory list, not a part: its components are the accessories in it
+    /// ([`crate::accessory::AccessoryList`]).
+    #[serde(skip_serializing_if = "AccessoryList::is_no")]
+    pub accessory_list: AccessoryList,
     /// The part is an accessory: it only works attached to one of the parts it fits
     /// (see [`crate::accessory`]).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -553,6 +567,10 @@ pub struct Part {
     /// `SIE.3RT2015-V2`).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub variant: String,
+    /// When this variant is the one to take (roadmap 4.4): an expression of the format language read
+    /// at the device the base is selected for; empty: only when it is chosen itself.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub variant_rule: String,
     /// Files stored on the parts server (datasheets, images, models, macros).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub attachments: Vec<Attachment>,
@@ -628,6 +646,8 @@ impl Default for Part {
             supplier: String::new(),
             description: String::new(),
             note: String::new(),
+            descriptions: BTreeMap::new(),
+            notes: BTreeMap::new(),
             top_group: TopGroup::Electrical,
             group: String::new(),
             subgroup: String::new(),
@@ -635,6 +655,7 @@ impl Default for Part {
             price: 0.0,
             currency: "EUR".into(),
             price_unit: 1,
+            prices: BTreeMap::new(),
             pack_quantity: 1,
             quantity_unit: "pcs".into(),
             voltage: String::new(),
@@ -659,6 +680,7 @@ impl Default for Part {
             picture: String::new(),
             accessories: Vec::new(),
             required_accessories: Vec::new(),
+            accessory_list: AccessoryList::No,
             accessory: false,
             accessory_mount: AccessoryMount::Auto,
             fits: Vec::new(),
@@ -672,6 +694,7 @@ impl Default for Part {
             successor: String::new(),
             variant_of: String::new(),
             variant: String::new(),
+            variant_rule: String::new(),
             attachments: Vec::new(),
             revision: 0,
             modified: 0,
@@ -683,6 +706,11 @@ impl Default for Part {
 }
 
 impl Part {
+    /// Whether the record is a shared accessory list (`accessory_list`), not a part.
+    pub fn is_accessory_list(&self) -> bool {
+        !self.accessory_list.is_no()
+    }
+
     /// Whether the part takes the fields it leaves at their default from a base
     /// ([`crate::variant::resolve`]); a variant with an ID is whole.
     pub fn inherits(&self) -> bool {

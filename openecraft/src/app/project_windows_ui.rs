@@ -160,6 +160,7 @@ impl App {
         let mut editor = Editor::default();
         editor.shortcuts = self.editor.shortcuts.clone();
         editor.gestures = self.editor.gestures.clone();
+        editor.share_graphics_card(&self.editor);
         editor.fit_pending = true;
         let n = self.projects.add();
         self.parked.push(Parked { project: n, session, editor, review_ui: Default::default(), languages_ui: Default::default() });
@@ -241,6 +242,7 @@ impl App {
         let ctx = ui.ctx().clone();
         let before = self.current;
         self.activate(want);
+        openecraft_ui::links::offer(&ctx, want);
         let busy = self.input_busy(&ctx);
         self.checks_beside(&ctx);
         // The worker of the page checks the project in front only.
@@ -261,6 +263,7 @@ impl App {
             }
         }
         self.activate(before);
+        openecraft_ui::links::offer(&ctx, before);
     }
 }
 

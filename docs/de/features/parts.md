@@ -72,9 +72,19 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   Artikel nicht arbeitet, ist als *Gefordert* markiert: Die Auswahl des Artikels für ein
   Betriebsmittel fügt es hinzu, außer die Einstellung `project.skip_required_accessories`
   ist an, und die Prüfung `required_accessories` meldet ein Betriebsmittel, dem es fehlt.
-  Befehlszeile / MCP:
-  `list_accessories`, `add_accessory`, `add_accessories`; Artikelserver: `GET /parts/{number}/accessories`;
-  CSV-Spalten `Accessory`, `Accessory mounting`, `Fits`, `Required accessories`
+  Das Platzieren des Artikels
+  als neues Betriebsmittel fügt es im selben Rückgängig-Schritt ebenfalls hinzu und meldet, wie viel
+  optionales Zubehör wählbar ist; die Artikelauswahl listet beides neben dem Artikel. Eine
+  **Zubehörliste** (*Neue Zubehörliste*) ist ein benannter Datensatz im Artikelbaum, der Zubehör mit
+  Mengen enthält und auf den viele Artikel verweisen, sodass sie einmal bearbeitet wird. Eine
+  erforderliche Liste mit *Liste komplett einfügen* bringt ihr gesamtes Zubehör mit, jede andere
+  erforderliche Liste verlangt eines davon, und die Wahl der Liste fügt alles hinzu. Erforderliches
+  Zubehör wird für die Menge hinzugefügt, die der Artikel beim Platzieren oder Wählen hat; eine spätere
+  Änderung der Menge lässt es unverändert. Ein Zubehör und
+  eine Zubehörliste können kein eigenes Zubehör haben. Befehlszeile / MCP:
+  `list_accessories`, `add_accessory`, `add_accessories`, `list_accessory_lists`,
+  `set_accessory_list`, `set_part_accessory`, `remove_part_accessory`; Artikelserver: `GET /parts/{number}/accessories`;
+  CSV-Spalten `Accessory`, `Accessory mounting`, `Fits`, `Required accessories`, `Accessory list`
   (Artikelnummern durch `,` getrennt, durch ` | `, wenn eine ein Komma enthält);
   BMEcat-Referenzen der Arten `accessories` und `base_product`; EPLAN-XML und EDZ
   `P_ARTICLE_ISACCESSORY` und `<accessoryposition>` (`necessary`: erforderlich; eine
@@ -126,6 +136,28 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   seinen `<variant>`, mit ihren Zubehörpositionen, sodass importierte Artikel so
   zurückgelesen werden, wie sie waren; eine Variante, deren Basisartikel nicht im Export ist,
   ist ein eigener `<part>`.
+- **Varianten nach Regel**: Die *Variantenregel* einer Variante (Registerkarte *Data Portal*) sagt,
+  wann sie zu nehmen ist, als Ausdruck der Formatsprache, der am Gerät gelesen wird
+  (`device.location = "A1"`). Wird der Basisartikel für ein Gerät gewählt oder ihm zugewiesen, wird
+  die Variante genommen, deren Regel zutrifft, oder der Basisartikel, wenn keine zutrifft; treffen
+  die Regeln mehrerer zu, wird die Auswahl abgelehnt und nennt sie. `select_variants`
+  (Kommandozeile / MCP) folgt den Regeln erneut, nachdem sich das Projekt geändert hat; eine
+  Variante ohne Regel wurde von Hand gewählt und bleibt. Der Basisartikel und seine Varianten mit
+  Regel kommen gemeinsam in das Projekt. CSV-Spalte `Variant rule`.
+- **Texte je Sprache**: Beschreibung und Hinweis können für jede Sprache einen Text haben
+  (Registerkarte *Allgemein*, *Weitere Sprachen*). Auswertungen, die Stückliste und Exporte zeigen
+  den der Quellsprache des Projekts, eine Ausgabe in einer anderen Sprache den ihrer Sprache; ohne
+  einen stehen Beschreibung und Hinweis des Artikels dafür. EPLAN-XML- und EDZ-Dateien bringen und
+  behalten alle ihre Sprachen. CSV-Spalten `Descriptions` und `Notes` (ein JSON-Objekt nach
+  Sprachcode).
+- **Preise in mehreren Währungen**: Neben seinem Preis kann ein Artikel für jede weitere Währung
+  einen haben, jeweils mit eigener Preiseinheit (Registerkarte *Preise / Sonstiges*, *Weitere Preise*).
+  Die Projekteinstellung `project.part_currency` (*Währung der Artikelpreise* in den Einstellungen)
+  wählt den, den Auswertungen, die Stückliste und Exporte zeigen; ohne sie zeigt jeder Artikel
+  seinen eigenen. Preise werden nie umgerechnet: Ein Artikel ohne Preis in der gewählten Währung
+  zeigt `?`, ebenso die Summen, zu denen er gehört. CSV-Spalte `Prices` (ein JSON-Objekt nach
+  Währung). Auf der Kommandozeile / MCP setzt `set_part_data` die Texte, die Preise und die
+  Variantenregel eines Projektartikels.
 - **Typisierte Montagedaten** je Artikel (Registerkarte *Montage*): Abstände (oben, unten,
   links, rechts, vorne, EMV, Serviceraum), Befestigungsbohrungen mit Gewinde, Tür-, Front- und
   Flächenausschnitte (mehrere je Artikel, jeder rund oder rechteckig mit seiner Mitte ab

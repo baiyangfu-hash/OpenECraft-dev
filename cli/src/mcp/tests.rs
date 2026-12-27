@@ -1188,6 +1188,8 @@ fn an_agent_writes_no_plugin_and_no_answer_for_one_whatever_its_root_is() {
             assert!(r["content"][0]["text"].as_str().unwrap().contains("not open to AI agents"), "{path}: {r}");
         }
         for free in [dir.join("plan.oec"), data.join("trusted-plugins.json.oec"), dir.join("work").join("plan.oec")] {
+            // Of the round before: an agent writes over no other project.
+            let _ = std::fs::remove_file(&free);
             let r = call_tool(&mut s, "save_project", json!({ "path": free.display().to_string() }));
             assert_eq!(r["isError"], false, "{}: {r}", free.display());
         }
@@ -1314,4 +1316,119 @@ fn a_project_folder_with_pages_behind_a_link_is_not_opened() {
         assert!(s.project().is_err() && !std::path::Path::new(&output).exists() && copied == 0);
     }
     let _ = std::fs::remove_dir_all(&root);
+}
+
+/// What stays with a person (`openecraft_core::signoff`) by the tools of the server, `batch` and `run_code` too.
+#[test]
+fn an_agent_completes_no_sign_off_and_its_check_changes_name_it() {
+    let mut s = session();
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    handle(&mut s, &request(1, "initialize", json!({ "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": { "name": "Test\nagent", "version": "1" } }))).unwrap();
+    // Asked at a terminal is only the command line, whatever is set.
+    s.plugins.ask_sign_off = Some(|_| true);
+    assert_eq!(call_tool(&mut s, "new_project", json!({ "demo": true }))["isError"], json!(false));
+    let before = s.project().unwrap().clone();
+    let accept = json!({ "fingerprint": "safety.3f9a1c:3f9a1c2b:7", "user": "Anna" });
+    let code = |command: &str, a: &Value| json!({ "code": format!("oec.{command}({a})") });
+    for (name, a) in [
+        ("accept_message", accept.clone()),
+        ("batch", json!({ "steps": [{ "command": "accept_message", "args": accept }] })),
+        ("run_code", code("accept_message", &accept)),
+        ("run_code", code("inspection_report", &json!({ "header": { "signed_by": "Anna" } }))),
+        ("run_code", code("set_agent_check_policy", &json!({ "policy": "none" }))),
+        ("inspection_report", json!({ "header": { "signed_by": "Anna" } })),
+        ("set_agent_check_policy", json!({ "policy": "none" })),
+    ] {
+        let r = call_tool(&mut s, name, a.clone());
+        assert_eq!(r["isError"], json!(true), "{name} {a}: {r}");
+        assert!(*s.project().unwrap() == before, "{name} {a} left something");
+    }
+    let r = call_tool(&mut s, "set_check", json!({ "name": "safety", "enabled": false }));
+    assert_eq!(r["isError"], json!(false), "{r}");
+    let c = s.project().unwrap().check_settings.agent_changes.iter().find(|c| c.setting == "check").unwrap().clone();
+    assert_eq!((c.by.as_str(), c.before.as_str(), c.after.as_str()), ("MCP (Testagent)", "on", "off"));
+    assert!(!c.date.is_empty());
+}
+
+/// The tools a batch takes as steps are held to it too, given in the call or in a file.
+#[test]
+fn a_step_of_a_batch_sets_no_index_of_a_released_project() {
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.workflow = Default::default();
+    openecraft_core::revision::create(&mut prj, "A", "", "", "", true);
+    let dir = std::env::temp_dir().join(format!("openecraft-batch-index-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = |name: &str| dir.join(name).display().to_string();
+    std::fs::write(path("p.oec"), prj.checked_json().unwrap()).unwrap();
+    let steps = json!([{ "command": "add_page", "args": { "name": "99" } }, { "command": "set_project_info", "args": { "revision": "Z" } }]);
+    std::fs::write(path("steps.json"), steps.to_string()).unwrap();
+    let mut s = session();
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    assert_eq!(call_tool(&mut s, "open_project", json!({ "path": path("p.oec") }))["isError"], json!(false));
+    let before = s.project().unwrap().clone();
+    for (name, a) in [("set_project_info", json!({ "revision": "Z" })), ("batch", json!({ "steps": steps })), ("batch", json!({ "script": path("steps.json") }))] {
+        let r = call_tool(&mut s, name, a.clone());
+        assert_eq!(r["structuredContent"]["code"], json!("refused"), "{name} {a}: {r}");
+        assert!(*s.project().unwrap() == before, "{name} {a}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// An agent undoes no release a person made in the same history, nor does it again.
+#[test]
+fn an_agent_does_not_undo_the_sign_off_of_a_person() {
+    use openecraft_core::settings::{with_levels, Levels, IDENTITY};
+    let levels = Levels { user: [(IDENTITY.to_string(), "Kim".to_string())].into_iter().collect(), ..Levels::default() };
+    with_levels(levels, || {
+        use openecraft_core::engine::Origin;
+        let mut s = session();
+        crate::testing::run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+        s.plugins.ask_sign_off = Some(|_| true);
+        crate::testing::run(&mut s, "inspection_report", json!({ "header": { "signed_by": "Anna" } })).unwrap();
+        crate::testing::run(&mut s, "set_agent_check_policy", json!({ "policy": "none" })).unwrap();
+        s.origin = Origin::Mcp;
+        let r = call_tool(&mut s, "undo", json!({}));
+        assert_eq!(r["isError"], json!(true), "{r}");
+        s.origin = Origin::Cli;
+        crate::testing::run(&mut s, "undo", json!({})).unwrap();
+        s.origin = Origin::Mcp;
+        let r = call_tool(&mut s, "redo", json!({}));
+        assert_eq!(r["isError"], json!(true), "{r}");
+        assert_eq!(s.project().unwrap().check_settings.agents, openecraft_core::model::checks::AgentPolicy::All);
+    });
+}
+
+#[test]
+fn the_steps_of_a_batch_in_a_file_are_looked_at_like_those_of_the_call() {
+    let dir = std::env::temp_dir().join(format!("openecraft-batch-script-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = |name: &str, steps: Value| {
+        let path = dir.join(name);
+        std::fs::write(&path, steps.to_string()).unwrap();
+        path.display().to_string()
+    };
+    let good = file("good.json", json!({ "steps": [{ "command": "add_page", "args": { "name": "900" } }] }));
+    let bad = file("bad.json", json!([{ "command": "routing_rules" }]));
+    let mut s = session();
+    call_tool(&mut s, "new_project", json!({ "demo": true }));
+    let r = call_tool(&mut s, "batch", json!({ "script": good }));
+    assert_eq!((&r["isError"], text(&r)["steps"].as_u64()), (&json!(false), Some(1)), "{r}");
+    assert_eq!(call_tool(&mut s, "batch", json!({ "script": good, "steps": [{ "command": "list_pages" }] }))["isError"], true);
+    assert_eq!(call_tool(&mut s, "batch", json!({}))["isError"], true);
+    let none = file("none.json", json!({ "commands": [{ "command": "add_page" }] }));
+    assert_eq!(call_tool(&mut s, "batch", json!({ "script": none }))["isError"], true, "a file without a list of steps");
+    // With a root folder, a script outside it and a file a step names outside it are refused.
+    let root = dir.join("root");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("steps.json"), json!([{ "command": "batch_project_properties", "args": { "files": "../plan.oec" } }]).to_string()).unwrap();
+    s.mcp_root = Some(root);
+    for script in ["../good.json", "steps.json"] {
+        let r = call_tool(&mut s, "batch", json!({ "script": script }));
+        assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{script}: {r}");
+    }
+    s.mcp_root = None;
+    s.mcp_tools = vec!["batch".into(), "add_page".into()];
+    s.mcp_tools_restricted = true;
+    assert_eq!(call_tool(&mut s, "batch", json!({ "script": bad }))["structuredContent"]["code"], "refused");
+    std::fs::remove_dir_all(&dir).unwrap();
 }

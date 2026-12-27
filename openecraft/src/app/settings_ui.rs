@@ -144,6 +144,7 @@ impl App {
             }
         });
         self.pin_label_settings(ui);
+        self.part_price_settings(ui);
         ui_kit::card(ui, |ui| {
             ui.weak(tr("These settings are edited in their panes:"));
             let mut run_cmd = None;
@@ -214,6 +215,39 @@ impl App {
         });
         for (key, value) in write {
             if let Err(e) = super::plugins_ui::run_named(&mut self.session, &self.plugins, "set_setting", serde_json::json!({ "key": key, "value": value })) {
+                self.notify_error(&ui.ctx().clone(), e);
+            }
+        }
+    }
+
+    /// The currency the prices of the parts are put out in (roadmap 4.4); a change is a command of the
+    /// registry, one undo step.
+    fn part_price_settings(&mut self, ui: &mut egui::Ui) {
+        use openecraft_core::settings::{self, SettingLevel, PART_CURRENCY};
+        let mut write = None;
+        ui_kit::card(ui, |ui| {
+            ui_kit::card_header(ui, tr("Part prices"));
+            let (value, level) = settings::resolve(&self.session.prj, PART_CURRENCY);
+            ui.horizontal(|ui| {
+                ui.label(settings::def(PART_CURRENCY).map(|d| d.title()).unwrap_or_default());
+                // Applied when the field is left: one undo step for a name.
+                let id = egui::Id::unique("part_currency_edit");
+                let mut text = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| value.clone());
+                let r = ui.add(egui::TextEdit::singleline(&mut text).id(id).desired_width(60.0));
+                if r.has_focus() {
+                    ui.data_mut(|d| d.insert_temp(id, text));
+                } else if ui.data_mut(|d| d.remove_temp::<String>(id)).is_some() && text.trim() != value {
+                    write = Some(text.trim().to_uppercase());
+                }
+                ui.weak(origin_text(level));
+                if ui.add_enabled(level == SettingLevel::Project, egui::Button::new(tr("Reset to level above"))).clicked() {
+                    write = Some(String::new());
+                }
+            });
+            ui.weak(tr("Reports, the bill of materials and exports take the prices from the list of this currency; empty: each part in its own. Prices are never converted: a part without a price in this currency is shown with ?."));
+        });
+        if let Some(value) = write {
+            if let Err(e) = super::plugins_ui::run_named(&mut self.session, &self.plugins, "set_setting", serde_json::json!({ "key": PART_CURRENCY, "value": value })) {
                 self.notify_error(&ui.ctx().clone(), e);
             }
         }
@@ -466,11 +500,11 @@ impl App {
         });
         ui_kit::card(ui, |ui| {
             egui::Grid::new("appearance_3d").num_columns(2).min_col_width(150.0).spacing([16.0, 8.0]).show(ui, |ui| {
-                ui.label(tr("3D view"));
+                ui.label(tr("Graphics card"));
                 ui.horizontal_wrapped(|ui| {
                     let r = ui.checkbox(&mut self.shell.gpu_3d, tr("Draw with the graphics card"));
-                    r.on_hover_text(tr("Draws the 3D view of the panel layout with OpenGL 3 / WebGL 2, much faster for large rooms; off: drawn by the processor"));
-                    if self.shell.gpu_3d && self.panel_ui.gpu_failed() {
+                    r.on_hover_text(tr("Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor"));
+                    if self.shell.gpu_3d && (self.editor.gpu_failed() || self.panel_ui.gpu_failed()) {
                         ui.colored_label(crate::style::warning(), tr("not available, drawn by the processor"));
                     }
                 });

@@ -92,6 +92,7 @@ pub fn rest(prj: &Project) -> Project {
     r.scripts.clear();
     r.numbering_schemes.clear();
     r.comparison_schemes.clear();
+    r.component_classes.clear();
     r.collected_files.clear();
     r.forms = Default::default();
     r.report_blocks.clear();
@@ -191,6 +192,7 @@ fn page_connections(db: &Db, (key, schematic): (u64, u64)) -> Result<Page, Error
         let (bridged, apart) = (inert(&scan, &nl, pi), inert(&scan_open, &open, pi));
         for s in page.symbols.iter_mut().filter(|s| bridged.contains(&s.id) && apart.contains(&s.id)) {
             (s.pos, s.rot, s.mirror, s.size) = (crate::geom::p(0.0, 0.0), 0, false, None);
+            s.outline.clear();
         }
     }
     Ok(page)
@@ -501,8 +503,9 @@ impl NetQueries {
         // The device table is an input of its own (`sync_devices`): an edit of it alone leaves the rest alone.
         if changes.is_none_or(ChangeSet::beyond_devices) {
             let mut rest = rest(prj);
-            // The spare terminals and end brackets of a strip and the thickness of a cable take room in the panel only.
-            rest.strips.values_mut().for_each(|d| (d.spares, d.manual_accessories) = (0, false));
+            // The spare terminals and end brackets of a strip and the thickness of a cable take room in the panel only,
+            // and which side of a terminal is external is a matter of the reports.
+            rest.strips.values_mut().for_each(|d| (d.spares, d.manual_accessories, d.external_below) = (0, false, false));
             rest.cables.iter_mut().for_each(|c| c.diameter = 0.0);
             self.db.set_input("rest", &(), rest, Durability::High);
         }

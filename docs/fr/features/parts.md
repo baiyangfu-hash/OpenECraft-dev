@@ -75,10 +75,20 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   profond. Un accessoire sans lequel l'article ne fonctionne pas est marqué *Requis* :
   choisir l'article pour un appareil l'ajoute, sauf si le réglage
   `project.skip_required_accessories` est activé, et la vérification
-  `required_accessories` signale un appareil qui en manque. Ligne de commande / MCP :
-  `list_accessories`, `add_accessory`, `add_accessories` ; serveur d'articles :
+  `required_accessories` signale un appareil qui en manque. Placer l'article comme
+  nouvel appareil l'ajoute aussi, dans la même étape d'annulation, et indique combien d'accessoires
+  facultatifs peuvent être choisis ; la sélection d'article montre les deux à côté de l'article. Une
+  **liste d'accessoires** (*Nouvelle liste d'accessoires*) est un enregistrement nommé de
+  l'arborescence des articles qui contient des accessoires avec leurs quantités et auquel plusieurs
+  articles renvoient : elle est modifiée une seule fois. Une liste requise avec *Insérer la liste
+  complète* apporte tous ses accessoires, toute autre liste requise en demande un, et choisir la liste
+  les ajoute tous. Les accessoires obligatoires sont ajoutés pour la quantité de l'article au moment où
+  il est placé ou choisi ; une modification ultérieure de la quantité les laisse inchangés. Un accessoire et une liste d'accessoires ne peuvent pas avoir leurs propres
+  accessoires. Ligne de commande / MCP :
+  `list_accessories`, `add_accessory`, `add_accessories`, `list_accessory_lists`,
+  `set_accessory_list`, `set_part_accessory`, `remove_part_accessory` ; serveur d'articles :
   `GET /parts/{number}/accessories` ;
-  colonnes CSV `Accessory`, `Accessory mounting`, `Fits`, `Required accessories`
+  colonnes CSV `Accessory`, `Accessory mounting`, `Fits`, `Required accessories`, `Accessory list`
   (numéros d'article séparés par `,`, par ` | ` quand l'un contient une virgule) ;
   références BMEcat des types `accessories` et `base_product` ; XML EPLAN et EDZ
   `P_ARTICLE_ISACCESSORY` et `<accessoryposition>` (`necessary` : obligatoire ; une liste
@@ -133,6 +143,28 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   `<variant>`, avec leurs positions d'accessoires, de sorte que les articles importés se
   relisent tels qu'ils étaient ; une variante dont l'article de base n'est pas dans l'export
   est un `<part>` à part.
+- **Variantes choisies par règle** : la *Règle de variante* d'une variante (onglet *Portail de
+  données*) dit quand elle est celle à prendre, comme expression du langage de format lue sur
+  l'appareil (`device.location = "A1"`). Choisir ou affecter l'article de base à un appareil prend
+  la variante dont la règle s'applique, ou l'article de base si aucune ne s'applique ; quand les
+  règles de plusieurs s'appliquent, la sélection est refusée et les nomme. `select_variants` (ligne
+  de commande / MCP) suit à nouveau les règles après une modification du projet ; une variante sans
+  règle a été choisie à la main et reste. L'article de base et ses variantes avec règle entrent
+  ensemble dans le projet. Colonne CSV `Variant rule`.
+- **Textes par langue** : la description et la remarque peuvent avoir un texte pour chaque langue
+  (onglet *Général*, *Autres langues*). Les rapports, la nomenclature et les exports montrent celui
+  de la langue source du projet, une sortie dans une autre langue celui de sa langue ; sinon la
+  description et la remarque de l'article en tiennent lieu. Les fichiers XML EPLAN et EDZ apportent
+  et gardent toutes leurs langues. Colonnes CSV `Descriptions` et `Notes` (un objet JSON par code
+  de langue).
+- **Prix en plusieurs devises** : outre son prix, un article peut en avoir un pour chaque autre
+  devise, chacun avec sa propre unité de prix (onglet *Prix / divers*, *Autres prix*). Le réglage du
+  projet `project.part_currency` (*Devise des prix des articles* dans les paramètres) choisit celui
+  que montrent les rapports, la nomenclature et les exports ; sans lui, chaque article montre le
+  sien. Les prix ne sont jamais convertis : un article sans prix dans la devise choisie montre `?`,
+  de même que les sommes dont il fait partie. Colonne CSV `Prices` (un objet JSON par devise). En
+  ligne de commande / MCP, `set_part_data` définit les textes, les prix et la règle de variante d'un
+  article du projet.
 - **Données de montage typées** par article (onglet *Montage*) : distances (haut, bas,
   gauche, droite, avant, CEM, espace de service), trous de fixation avec filetage,
   découpes de porte, frontales et de face (plusieurs par article, chacune ronde ou rectangulaire

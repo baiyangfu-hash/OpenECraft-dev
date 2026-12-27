@@ -15,7 +15,10 @@ use crate::table::Table;
 pub use queries::PanelQueries;
 use openecraft_i18n::tr;
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
+
+/// A wire, its cable and its core.
+type OwnCore = (u64, String, String);
 
 /// Everything derived from the project that is expensive enough to cache. The report
 /// tables are generated when they are first asked for ([`Analysis::report`]).
@@ -40,6 +43,9 @@ pub struct Analysis {
     /// Point-to-point connections: the same `Arc` from analysis to analysis of one [`QueryDb`] while they stay
     /// equal.
     pub connections: Arc<Vec<Connection>>,
+    /// The cable and core of the wires of each page as the connections read them, read out of them at the first
+    /// page drawn ([`Analysis::wire_cores`]); it goes with the analysis.
+    cores: OnceLock<HashMap<usize, Vec<OwnCore>>>,
     /// The wires at each connection point, for the termination of their ends (twin
     /// ferrules).
     pub ends: crate::production::Ends,
@@ -64,10 +70,20 @@ pub struct Analysis {
     /// The project has changed since the analysis was built: its page and symbol numbers do not fit it any more, so
     /// [`Analysis::report`] computes no table and gives the last one. Set by a window while it draws.
     pub behind: bool,
+    /// The tables of [`Analysis::hold_report`].
+    held: Vec<Held>,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
     /// The connections and nets as external plugins get them, made when first asked for.
     pub(crate) sent: crate::report_queries::sent::Made,
+}
+
+/// A table of [`Analysis::hold_report`]: given while the language and the number `stamp` gives are those it was taken with.
+struct Held {
+    name: String,
+    table: Arc<Table>,
+    stamp: fn() -> u64,
+    with: (openecraft_i18n::Lang, u64),
 }
 
 /// Id of the next analysis built.
@@ -286,6 +302,7 @@ impl Analysis {
             wiring,
             open_wires,
             changes,
+            cores: OnceLock::new(),
             ends: panels.ends(prj, &conns),
             connections: conns,
             duct_fill: fill,
@@ -297,6 +314,7 @@ impl Analysis {
             report_db: kept_reports.share(),
             made: Vec::new(),
             behind: false,
+            held: Vec::new(),
             layout: Mutex::default(),
             sent: Default::default(),
         }
@@ -316,6 +334,7 @@ impl Analysis {
             open_wires: self.open_wires.clone(),
             changes,
             connections: self.connections.clone(),
+            cores: OnceLock::new(),
             ends: self.ends.clone(),
             duct_fill: self.duct_fill.clone(),
             weights: self.weights.clone(),
@@ -326,9 +345,23 @@ impl Analysis {
             report_db: ReportDb::default(),
             made: Vec::new(),
             behind: false,
+            held: Vec::new(),
             layout: Mutex::default(),
             sent: Default::default(),
         }
+    }
+
+    /// The cable and core of the wires of the page of index `page` ([`crate::netlist::wire_cores_on_page`]); the
+    /// connections are walked once for all pages.
+    pub fn wire_cores(&self, page: usize) -> crate::netlist::WireCores<'_> {
+        let cores = self.cores.get_or_init(|| {
+            let mut on: HashMap<usize, Vec<OwnCore>> = HashMap::new();
+            for ((page, wire), (cable, core)) in crate::netlist::wire_cores(&self.connections) {
+                on.entry(page).or_default().push((wire, cable.into(), core.into()));
+            }
+            on
+        });
+        cores.get(&page).into_iter().flatten().map(|(wire, cable, core)| ((page, *wire), (cable.as_str(), core.as_str()))).collect()
     }
 
     /// The reports the tables come from.
@@ -340,6 +373,7 @@ impl Analysis {
     pub fn set_reports(&mut self, reports: impl IntoIterator<Item = Report>) {
         self.reports = reports.into_iter().collect();
         self.made.clear();
+        self.held.clear();
         self.report_db.register(&self.reports);
     }
 
@@ -353,12 +387,25 @@ impl Analysis {
         if let Some((_, table)) = self.made.iter().find(|(name, _)| *name == r.name) {
             return Some(table.clone());
         }
+        if let Some(h) = self.held.iter().find(|h| h.name == r.name && h.with == (openecraft_i18n::lang(), (h.stamp)())) {
+            self.report_db.keep_last(id, &h.table);
+            return Some(h.table.clone());
+        }
         if self.behind {
             return self.report_db.last(id);
         }
         let table = crate::frame::with_column_offsets(prj, || self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default())));
         self.report_db.keep_last(id, &table);
         Some(table)
+    }
+
+    /// Takes `table` as the one of report `id` for as long as this analysis is shown: made beside the window from
+    /// the project the analysis was built from. It is no longer given once the language or `stamp`, a number for the
+    /// settings of this computer, changed.
+    pub fn hold_report(&mut self, id: impl Into<ReportId>, table: Arc<Table>, stamp: fn() -> u64) {
+        let id = id.into();
+        self.held.retain(|h| h.name != id.as_str());
+        self.held.push(Held { name: id.as_str().to_string(), table, stamp, with: (openecraft_i18n::lang(), stamp()) });
     }
 
     /// Makes the table of report `id`, which declares its reads, for a window that is to find it: outside the
