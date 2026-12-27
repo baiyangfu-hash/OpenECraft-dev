@@ -37,6 +37,8 @@ not its motor operator; the push button, not the lamp in it). The check reports 
 that is no number above 0; the calculations then take that of the part. Of a device
 whose parts have no function templates its main part protects; the check reports a
 device drawn as a protective device none of whose parts is one with a rated current.
+A fuse and a circuit breaker of characteristic B, C, D, K or Z cannot be set: they keep the
+rated current of their part, and the check reports another one set for the device.
 
 ## Electrical calculations and verification
 

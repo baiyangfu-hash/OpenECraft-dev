@@ -106,12 +106,27 @@ pub fn isolates_only(prj: &Project, tag: &str) -> bool {
     !tag.is_empty() && device_parts(prj, tag).iter().any(|p| p.subgroup == SOLID_LINK)
 }
 
-/// The fuse link of a device (the one with the highest rated current), if it has one, with the ratings set for the
-/// device.
+/// The fuse link of a device (the one with the highest rated current), if it has one. It cannot be set: a current set
+/// for the device counts only where the link states none.
 pub fn fuse_link<'a>(prj: &'a Project, tag: &str) -> Option<Cow<'a, Part>> {
     let current = |p: &Part| parse_current(&p.current).unwrap_or(0.0);
     let link = device_parts(prj, tag).into_iter().filter(|p| p.subgroup == FUSE_LINK).max_by(|a, b| current(a).total_cmp(&current(b)))?;
-    OwnRatings::of(prj, tag, FnKind::Fuse).on(Some(link)).filter(|p| parse_current(&p.current).is_some())
+    settable(OwnRatings::of(prj, tag, FnKind::Fuse), link, FnKind::Fuse).filter(|p| parse_current(&p.current).is_some())
+}
+
+/// The protective part `p` with the ratings set for its device, except one that cannot be set (a fuse, a circuit
+/// breaker of characteristic B, C, D, K or Z): its own current counts, the check tells it (`ratings::problems`).
+fn settable(own: OwnRatings, p: Cow<Part>, kind: FnKind) -> Option<Cow<Part>> {
+    if parse_current(&p.current).is_some() && crate::protection::is_fixed(&p, kind) { Some(p) } else { own.on(Some(p)) }
+}
+
+/// The parts of the device `tag` that protect and cannot be set, as they state themselves.
+pub(crate) fn fixed_parts<'a>(prj: &'a Project, tag: &str) -> Vec<Cow<'a, Part>> {
+    let parts = match fuse_link(prj, tag) {
+        Some(link) => vec![(link, FnKind::Fuse)],
+        None => protective_parts(prj, tag, None),
+    };
+    parts.into_iter().filter(|(p, k)| crate::protection::is_fixed(p, *k)).map(|x| x.0).collect()
 }
 
 /// Rated current of a protective device: that of its fuse links, otherwise the largest
@@ -148,7 +163,7 @@ pub(crate) fn protective_parts<'a>(prj: &'a Project, tag: &str, symbol: Option<&
     let templated: Vec<(Cow<Part>, FnKind)> =
         device_parts(prj, tag).into_iter().filter_map(|p| p.functions.iter().find(|f| PROTECTIVE.contains(&f.kind)).map(|f| f.kind).map(|k| (p, k))).collect();
     if !templated.is_empty() {
-        return templated.into_iter().filter_map(|(p, k)| Some((own.on(Some(p))?, k))).collect();
+        return templated.into_iter().filter_map(|(p, k)| Some((settable(own, p, k)?, k))).collect();
     }
     let main = main_part(prj, tag).filter(|p| p.functions.is_empty());
     if main.is_none() && own.current.is_none() {
@@ -161,7 +176,10 @@ pub(crate) fn protective_parts<'a>(prj: &'a Project, tag: &str, symbol: Option<&
     };
     let protective = || kinds.iter().copied().filter(|k| PROTECTIVE.contains(k));
     let kind = protective().find(|k| !fuse(k) && main.is_some()).or_else(|| protective().next().filter(|_| own.current.is_some()));
-    kind.and_then(|k| Some((own.on(main)?, k))).into_iter().collect()
+    kind.and_then(|k| Some((match main {
+        Some(main) => settable(own, main, k)?,
+        None => own.on(None)?,
+    }, k))).into_iter().collect()
 }
 
 /// Smallest cross-section of the table that carries `current` under the installation

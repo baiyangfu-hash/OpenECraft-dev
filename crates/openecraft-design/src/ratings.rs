@@ -167,7 +167,8 @@ pub fn rated_part<'a>(prj: &'a Project, tag: &str, kind: FnKind) -> Option<Cow<'
     OwnRatings::of(prj, tag, kind).on(part_of(prj, tag, kind))
 }
 
-/// Check messages: ratings set for a device that are no number above 0, which the calculations cannot use.
+/// Check messages: ratings set for a device that are no number above 0, which the calculations cannot use, and
+/// currents its protective parts cannot be set to.
 pub(crate) fn problems(prj: &Project) -> Vec<Issue> {
     let mut out = Vec::new();
     for tag in prj.devices.keys() {
@@ -180,6 +181,12 @@ pub(crate) fn problems(prj: &Project) -> Vec<Issue> {
             } else {
                 crate::issue!(Severity::Warning, target, "{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part", tag, text)
             });
+        }
+        let Some(set) = own_current(prj, tag) else { continue };
+        for p in crate::sizing::fixed_parts(prj, tag) {
+            let Some(rated) = parse_current(&p.current).filter(|r| (set - r).abs() > 0.005 * r) else { continue };
+            let target = prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == *tag).map(|s| (pi, s.id)));
+            out.push(crate::issue!(Severity::Warning, target, "{}: {} A set for the device, but its part {} is rated {} A and cannot be set to that: the calculations take {} A", tag, set, p.number, rated, rated));
         }
     }
     out

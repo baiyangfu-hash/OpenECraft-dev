@@ -191,6 +191,14 @@ fn stated(part: &Part, kind: FnKind, electronic: bool) -> Option<Characteristic>
     })
 }
 
+/// The current of the part cannot be set: a fuse, or a circuit breaker whose part states the characteristic of a
+/// thermal-magnetic release that is not adjustable.
+pub(crate) fn is_fixed(part: &Part, kind: FnKind) -> bool {
+    let electronic = part.tech_value("Short-time pickup").and_then(first_number).is_some();
+    let relay = matches!(kind, FnKind::MotorProtection | FnKind::Overload);
+    !relay && stated(part, kind, electronic).is_some_and(|c| !matches!(c, Characteristic::Motor | Characteristic::Electronic))
+}
+
 /// The tripping characteristic of the device `tag` as its parts state it; `None` where
 /// the calculations assume C ([`of_device`]).
 pub fn stated_characteristic(prj: &Project, tag: &str) -> Option<Characteristic> {

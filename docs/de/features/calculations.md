@@ -40,6 +40,9 @@ nicht der Leuchte darin). Die Prüfung meldet einen Wert, der keine Zahl über 0
 Berechnungen nehmen dann den des Artikels. Haben die Artikel eines Geräts keine
 Funktionsvorlagen, schützt sein Hauptartikel; die Prüfung meldet ein als Schutzorgan
 gezeichnetes Gerät, von dem kein Artikel eines mit einem Bemessungsstrom ist.
+Eine Sicherung und ein Leitungsschutzschalter der Charakteristik B, C, D, K oder Z lassen
+sich nicht einstellen: Sie behalten den Bemessungsstrom ihres Artikels, und die Prüfung
+meldet einen anderen, der am Gerät gesetzt ist.
 
 ## Elektrische Berechnungen und Nachweise
 

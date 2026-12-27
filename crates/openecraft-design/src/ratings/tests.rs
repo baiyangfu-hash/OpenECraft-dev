@@ -126,9 +126,16 @@ fn a_protective_device_protects_at_the_rated_current_set_for_it() {
     assert_eq!(protective_current(&prj, "-F1"), Some(10.0));
     let found = of_device(&prj, "-F1").unwrap();
     assert_eq!((found.part.as_str(), found.rated), ("P1", 10.0));
-    // The rated current of a fuse is that of its links.
+    // A characteristic that is not adjustable: the part counts, and the check says so.
+    prj.parts[0].tech_data = "Characteristic: C".into();
+    assert_eq!((protective_current(&prj, "-F1"), of_device(&prj, "-F1").unwrap().rated), (Some(16.0), 16.0));
+    let told = |prj: &Project| problems(prj).iter().map(|i| i.message()).collect::<Vec<_>>();
+    assert_eq!(told(&prj), ["-F1: 10 A set for the device, but its part P1 is rated 16 A and cannot be set to that: the calculations take 16 A"]);
+    // So does the rated current of a fuse link.
+    prj.parts[0].tech_data.clear();
     prj.parts[0].subgroup = crate::sizing::FUSE_LINK.into();
-    assert_eq!((protective_current(&prj, "-F1"), of_device(&prj, "-F1").unwrap().rated), (Some(10.0), 10.0));
+    assert_eq!((protective_current(&prj, "-F1"), of_device(&prj, "-F1").unwrap().rated), (Some(16.0), 16.0));
+    assert_eq!(told(&prj).len(), 1);
     // Enough without any part, nothing for one with solid links.
     prj.devices.get_mut("-F1").unwrap().parts.clear();
     assert_eq!((protective_current(&prj, "-F1"), of_device(&prj, "-F1").unwrap().rated), (Some(10.0), 10.0));
