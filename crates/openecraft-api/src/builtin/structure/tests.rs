@@ -2,6 +2,7 @@ use super::*;
 use crate::builtin::step_testing::{changes, setup, step};
 use crate::builtin::TYPED;
 use openecraft_core::changes::Input;
+use openecraft_core::model::{PageKind, SymbolInst};
 use openecraft_core::sample::demo_project;
 
 /// A project with a defined function identifier, a code and a work area.
