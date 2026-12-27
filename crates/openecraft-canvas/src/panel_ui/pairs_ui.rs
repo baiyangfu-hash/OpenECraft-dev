@@ -582,7 +582,7 @@ impl PanelUi {
         }
         draw_ghost(painter, prj, ei, &hung.item, &seen.pose, seen.screen);
         draw(painter, &hung.aim, handle_at(&hung.item, &prj.parts, &hung.aim.handle)?, &|q| seen.view(e, face, q).map(|s| s.0));
-        Some(format!("{tag} · {} · {}", e.face_title(face), self.aim_text(ui.ctx(), e, face, &hung.aim)))
+        Some(format!("{tag} · {} · {}", e.face_title(face), self.aim_text(ui.ctx(), e, face, &hung.aim, false)))
     }
 
     /// The rows of the item's handle and mounting point in its properties; what the user asked
