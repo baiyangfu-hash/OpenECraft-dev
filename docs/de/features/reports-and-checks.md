@@ -138,10 +138,7 @@ erzeugen und um sie zu löschen.
 
 **Seiten eines Auswertungsblocks**: Ein Block und seine Seiten sind über eine verborgene ID
 verbunden, daher kann ein Block umbenannt werden und ein anderer seinen alten Namen bekommen,
-ohne dass eine Seite den Block wechselt. *Eine Seite auch ohne Zeilen*
-(`set_report_block empty_page=`) bestimmt, ob ein leeres Ergebnis eine Seite lässt oder keine:
-Ein Block mit einer Seite je Gruppe hat keine, wenn es nicht gewählt ist, ein anderer hat eine,
-wenn es nicht abgeschaltet ist. Eingefrorene Seiten bleiben in jedem Fall, und ein Projekt behält
+ohne dass eine Seite den Block wechselt. Eingefrorene Seiten bleiben auch ohne Zeilen, und ein Projekt behält
 seine letzte Seite. *Mindestzeilen einer Gruppe* (`group_rows=`) ist für mehrere Gruppen auf
 einer Seite: Eine Gruppe, die unten auf einer Seite mit weniger Zeilen begänne, beginnt auf der
 nächsten; eine Gruppe, die länger als eine Seite ist, läuft auf den folgenden Seiten weiter.
@@ -163,6 +160,20 @@ es auslässt, weil eine ihrer Seiten gesperrt oder geschützt ist; als letzter S
 bringt es die Auswertungen im Rückgängig-Schritt des Stapels auf den neuesten Stand. *Seiten lösen*
 (`detach_report_pages name=`) macht die Seiten eines eingefrorenen Blocks zu eigenständigen
 Seiten, die ihren Inhalt behalten: Der Block hat keine, bis er aufgetaut und erzeugt wird.
+Die Einstellung *Veraltete Auswertungsblöcke nach einem Stapel neu erzeugen*
+(`project.regenerate_report_blocks`, anfangs aus) tut das am Ende jedes Stapels von Befehlen:
+`batch`, `run_code`, ein gespeichertes Skript und jedes Projekt von `run_script`, im
+Rückgängig-Schritt des Stapels und in der Sprache der Seiten. Im Stapel gelöschte
+Auswertungsseiten kommen zurück, und ein nie erzeugter Block bekommt seine Seiten. Ein Block
+mit einer gesperrten oder geschützten Seite bleibt veraltet und wird genannt, einmal je Grund.
+Antwortet ein Plugin auf den Stapel mit einer eigenen Änderung, werden die Blöcke danach
+erzeugt, im Rückgängig-Schritt seiner letzten Antwort. Im Editor kommen die Seiten, sobald
+die Auswertung des Projekts fertig ist; nach einer Änderung oder einem Rückgängig davor bleiben
+die Blöcke veraltet.
+Mit Seiten für jede Gruppe hat ein Bericht ohne Zeilen keine Seite,
+außer der Block behält eine (*Eine Seite ohne Zeilen, solange keine Gruppe welche hat*,
+`set_report_block name= empty_page=true`): Diese Seite behält Identität, Namen und Platz, wenn die
+erste Gruppe kommt und wenn die letzte entfällt; nur ihre Beschreibung wird jedes Mal neu geschrieben.
 
 ## Formulare
 

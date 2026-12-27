@@ -137,10 +137,8 @@ para generar de nuevo sus bloques y para eliminarlos.
 
 **Páginas de un bloque de informes**: un bloque y sus páginas están unidos por un identificador
 oculto, así que se puede cambiar el nombre de un bloque, y otro tomar el antiguo, sin que una
-página cambie de bloque. *Una página también sin filas* (`set_report_block empty_page=`) decide
-si un resultado vacío deja una página o ninguna: un bloque con una página por grupo no tiene
-ninguna si no se elige, otro tiene una si no se desactiva. Las páginas congeladas se quedan en
-todo caso, y un proyecto conserva su última página. *Filas mínimas de un grupo* (`group_rows=`)
+página cambie de bloque. Las páginas congeladas se quedan también
+sin filas, y un proyecto conserva su última página. *Filas mínimas de un grupo* (`group_rows=`)
 es para varios grupos en una página: un grupo que empezaría al pie de una página con menos filas
 empieza en la siguiente; un grupo más largo que una página continúa en las páginas que siguen.
 
@@ -160,6 +158,20 @@ deja porque una de sus páginas está bloqueada o protegida; como último paso d
 los informes en el paso de deshacer del lote. *Separar las páginas* (`detach_report_pages name=`)
 convierte las páginas de un bloque congelado en páginas propias que conservan su contenido: el
 bloque no tiene ninguna hasta que se descongela y se genera.
+El ajuste *Generar de nuevo los bloques de informes desactualizados tras un lote*
+(`project.regenerate_report_blocks`, desactivado de forma predeterminada) lo hace al final de
+cada lote de comandos: `batch`, `run_code`, un script guardado y cada proyecto de `run_script`,
+en el paso de deshacer del lote y en el idioma de las páginas. Las páginas de informe
+eliminadas en el lote vuelven, y un bloque nunca generado recibe sus páginas. Un bloque con
+una página bloqueada o protegida sigue desactualizado y se nombra, una vez por motivo.
+Si un plugin responde al lote con un cambio propio, los bloques se generan después de él, en
+el paso de deshacer de su última respuesta. En el editor las páginas llegan cuando
+el análisis está listo; tras un cambio o un deshacer anterior, los bloques siguen
+desactualizados.
+Con páginas para cada grupo, un informe sin filas no tiene página, salvo
+que el bloque conserve una (*Una página sin filas mientras ningún grupo tenga*,
+`set_report_block name= empty_page=true`): esa página conserva su identidad, nombre y lugar cuando
+llega el primer grupo y cuando desaparece el último; solo su descripción se escribe de nuevo cada vez.
 
 ## Formularios
 

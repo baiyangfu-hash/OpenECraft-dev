@@ -182,10 +182,7 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
                             ui.checkbox(&mut b.per_group, tr("New pages for every group (strip, plug, cable, device …)"));
                             ui.end_row();
                             ui.label("");
-                            let mut empty = b.keeps_empty_page();
-                            if ui.checkbox(&mut empty, tr("A page also when the report has no rows")).changed() {
-                                b.empty_page = Some(empty);
-                            }
+                            ui.add_enabled(b.per_group, egui::Checkbox::new(&mut b.empty_page, tr("A page without rows while no group has any"))).on_hover_text(tr("Without it, a report with no rows has no page. A block without groups always has one."));
                             ui.end_row();
                             ui.label(tr("Least rows of a group"));
                             ui.add_enabled(!b.per_group, egui::DragValue::new(&mut b.group_rows).range(0..=100).clamp_existing_to_range(false))

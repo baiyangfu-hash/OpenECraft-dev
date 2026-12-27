@@ -203,16 +203,16 @@ pub struct ReportBlock {
     pub scheme: String,
     /// New pages for every value of the group column (strip, plug, cable, device …).
     pub per_group: bool,
+    /// With pages for every group: one page without rows while no group has any, so that the report keeps its page. A block
+    /// without groups always has a page.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub empty_page: bool,
     /// Groups to generate (`-X*`, several separated by `,`); empty: all.
     pub groups: String,
     /// Several groups on one page (without [`Self::per_group`]): a group starts on a page only where this many of its
     /// rows, or all it has, fit below the rows before it; 0: the rows run on whatever their group.
     #[serde(skip_serializing_if = "is_zero")]
     pub group_rows: usize,
-    /// A page also when the report has no rows for the block; none: a block with pages per group has none then,
-    /// another one has one.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub empty_page: Option<bool>,
     /// Structure of the generated pages: full identifiers, so each has a row (`structure_refs`).
     #[serde(with = "super::structure_refs::function")]
     pub function: String,
@@ -246,9 +246,9 @@ impl Default for ReportBlock {
             kind: ReportKind::TerminalDiagram.into(),
             scheme: String::new(),
             per_group: true,
+            empty_page: false,
             groups: String::new(),
             group_rows: 0,
-            empty_page: None,
             function: String::new(),
             location: String::new(),
             section: 0,
@@ -261,11 +261,6 @@ impl Default for ReportBlock {
 }
 
 impl ReportBlock {
-    /// Whether a report without rows for the block has a page ([`Self::empty_page`]).
-    pub fn keeps_empty_page(&self) -> bool {
-        self.empty_page.unwrap_or(!self.per_group)
-    }
-
     /// The groups its page of `group` shows ([`ReportPart::groups`]): a page of one group needs none.
     pub fn page_groups(&self, group: Option<&str>) -> &str {
         if group.is_some() { "" } else { &self.groups }

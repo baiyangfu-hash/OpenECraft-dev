@@ -65,9 +65,9 @@ impl Plugin for ReportBlocks {
                 optional("kind", Kind::Str, tr_const!("Report, e.g. terminal_diagram, terminal_lineup, cable_connections (required for a new block)")),
                 optional("scheme", Kind::Str, tr_const!("Report scheme; empty: the form of the report")),
                 optional("per_group", Kind::Bool, tr_const!("New pages for every value of the group column (default true)")),
+                optional("empty_page", Kind::Bool, tr_const!("With pages for every group: one page without rows while no group has any (default false)")),
                 optional("groups", Kind::Str, tr_const!("Groups to generate, wildcards allowed (-X*, -W1); empty: all")),
                 optional("group_rows", Kind::Int, tr_const!("Several groups on one page (per_group false): a group starts on a page only where at least this many of its rows, or all of them, fit; 0: the rows run on whatever their group")),
-                optional("empty_page", Kind::Bool, tr_const!("A page also when the report has no rows for the block (default: only without per_group)")),
                 optional("function", Kind::Str, tr_const!("Function (=) of the generated pages")),
                 optional("location", Kind::Str, tr_const!("Location (+) of the generated pages")),
                 optional("section", Kind::Str, tr_const!("Section of the generated pages (list_sections); empty: the section of the block's first page")),
@@ -337,9 +337,9 @@ pub fn block_json(prj: &openecraft_core::model::Project, b: &ReportBlock) -> Val
         "kind": b.kind.as_str(),
         "scheme": b.scheme,
         "per_group": b.per_group,
+        "empty_page": b.empty_page,
         "groups": b.groups,
         "group_rows": b.group_rows,
-        "empty_page": b.keeps_empty_page(),
         "function": b.function,
         "location": b.location,
         "section": openecraft_core::sections::get(prj, b.section).map(|s| openecraft_core::sections::full_number(prj, s.id)).unwrap_or_default(),
@@ -396,6 +396,9 @@ fn set_report_block(ctx: &mut Ctx, a: &Args, list: &ReportList) -> Result<Value,
         if a.value("per_group").is_some() {
             b.per_group = a.flag("per_group");
         }
+        if a.value("empty_page").is_some() {
+            b.empty_page = a.flag("empty_page");
+        }
         for (field, value) in [("groups", &mut b.groups), ("function", &mut b.function), ("location", &mut b.location)] {
             if let Some(v) = a.str(field) {
                 *value = v.trim_start_matches(['=', '+']).to_string();
@@ -403,9 +406,6 @@ fn set_report_block(ctx: &mut Ctx, a: &Args, list: &ReportList) -> Result<Value,
         }
         if let Some(rows) = a.value("group_rows").and_then(Value::as_i64) {
             b.group_rows = usize::try_from(rows).map_err(|_| tr_fmt!("{} is no number of rows", rows))?;
-        }
-        if a.value("empty_page").is_some() {
-            b.empty_page = Some(a.flag("empty_page"));
         }
         if let Some(id) = section {
             b.section = id;

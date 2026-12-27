@@ -120,10 +120,7 @@ blocks* pane shows the same tree, a block with the number of its pages and of it
 ones, and each level has buttons to generate its blocks again and to delete them.
 
 **Pages of a report block**: a block and its pages are linked by a hidden ID, so a block can
-be renamed, and another one take its old name, without a page changing hands. *A page also
-when the report has no rows* (`set_report_block empty_page=`) decides whether an empty result
-leaves one page or none: a block with a page per group has none unless it is chosen, another
-one has one unless it is turned off. Frozen pages stay either way, and a project keeps its
+be renamed, and another one take its old name, without a page changing hands. Frozen pages stay when a report has no rows, and a project keeps its
 last page. *Least rows of a group* (`group_rows=`) is for several groups on one page: a group
 that would start at the bottom of a page with fewer rows starts on the next one; a group
 longer than a page goes on on the pages after it.
@@ -143,6 +140,19 @@ names those it leaves because a page of theirs is locked or protected; as the la
 batch it brings the reports up to date in the undo step of the batch. *Detach pages*
 (`detach_report_pages name=`) makes the pages of a frozen block pages of their own that keep
 their content: the block has none until it is unfrozen and generated.
+The setting *Generate report blocks that are out of date again after a batch*
+(`project.regenerate_report_blocks`, off by default) does so at the end of each batch of
+commands: `batch`, `run_code`, a stored script and each project of `run_script`, in the undo
+step of the batch and in the language the pages have. Report pages deleted in the batch come
+back, and a block that was never generated gets its pages. A block with a locked or protected
+page stays out of date and is named, once per reason. When a plugin answers the batch with
+an edit of its own, the blocks are generated after it, in the undo step of its last answer.
+In the editor the pages come once the analysis is ready; after a change or an undo before
+that, the blocks stay out of date.
+With pages for every group, a report without rows has no page, unless the block keeps one
+(*A page without rows while no group has any*, `set_report_block name= empty_page=true`):
+that page keeps its identity, name and place when the first group comes and when the last one
+goes; only its description is written again each time.
 
 ## Forms
 
