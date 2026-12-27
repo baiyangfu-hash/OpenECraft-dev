@@ -745,6 +745,13 @@ mit Kennzeichen, Artikel und Beschreibung an, eines oder eine Reihe, deren letzt
 Artikel oder löscht das Betriebsmittel mit seinen Daten.
 Befehle: `create_devices`, `list_unplaced_devices`, `delete_device`.
 
+*Von der Seite nehmen* (Kontextmenü eines Symbols) bewahrt eine Funktion eines Betriebsmittels in der
+Registerkarte *Nicht platziert* unter *Mit ihren Daten aufbewahrt* auf: Kennzeichen, Funktionstext,
+Anschlusspunkte, Eigenschaften und Id bleiben, und ein Klick oder Ziehen platziert dieselbe Funktion
+wieder. Klemmen, Steckerstifte und SPS-Punkte bleiben bei ihrer Leiste, ihrem Stecker oder ihrer
+Karte. Das Löschen eines Symbols löscht weiterhin seine Funktion. Befehle: `unplace_function`,
+`place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
+
 *Alle offenen Funktionen nacheinander platzieren* (Kontextmenü eines Betriebsmittels) und *Alle
 nacheinander platzieren* (an einem Betriebsmittel der Registerkarte *Nicht platziert*, auch für die freien
 Kanäle einer SPS-Karte) platzieren mit jedem Klick eine Funktion mit Kennzeichen und Bezeichnungen;

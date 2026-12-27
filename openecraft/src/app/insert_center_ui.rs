@@ -18,11 +18,7 @@ impl App {
                 self.named_step(ctx, "move_symbol", super::plugins_ui::move_args(serde_json::json!({ "symbol": key }), before));
             }
             Some(Pick::Variant(number, key)) => self.arm_part(ctx, &number, Some(&key)),
-            Some(Pick::Unplaced(u)) => {
-                self.set_tool(Tool::Place(u.symbol));
-                self.editor.place_tag = Some(u.tag.clone());
-                self.editor.place_once = Some((u.label, u.pins));
-            }
+            Some(Pick::Unplaced(u)) => self.editor.place_in_sequence(vec![openecraft_panes::app::unplaced_pane::payload(&u)]),
             Some(Pick::Favorite(_) | Pick::MoveFavorite(..)) | None => {}
         }
     }

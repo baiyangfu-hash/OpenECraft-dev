@@ -36,6 +36,7 @@ macro_rules! on_its_page {
     }};
 }
 const JUNCTION_POLICY:Param=optional("junction_policy",Kind::Str,tr_const!("Wire junction policy: inherit, explicit or implicit"));
+const UNPLACED_ID: Param = param("id", Kind::Int, tr_const!("Id of the unplaced function (list_unplaced)"));
 const PLACEMENT_ID: Param = param("id", Kind::Int, tr_const!("Item id of the symbol (list_placements)"));
 const SHAPE_POINTS: &str = tr_const!("Points in mm, [[x, y], …], snapped to the grid: line, rectangle and ellipse their two ends or corners; circle, arc and sector the centre, then a point on the circle (the start of an arc); polyline two or more, polygon three or more");
 const SHAPE_RADIUS: Param = optional("radius", Kind::Num, tr_const!("Circles, arcs and sectors: radius in mm, towards their point (to the right of the centre without one)"));
@@ -254,6 +255,43 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Removes a symbol of a device. Where it holds the data of its function, a further placement takes it over; the only placement of a main function is not removed (delete_device deletes the device). It also takes a device out of the panel layout"),
         params: &[param("id", Kind::Int, tr_const!("Item id of the symbol or the panel item (list_placements)"))],
         run: |c, a| c.edit(|p| remove_placement(p, a)),
+    },
+    CtxSpec {
+        name: "unplace_function",
+        help: tr_const!("Takes a function of a device off its page and keeps it unplaced with its id, tag, text, connection points and properties, to be placed again with place_unplaced_function; its wires stay with open ends"),
+        params: &[PLACEMENT_ID],
+        run: |c, a| c.edit(|p| unplace_function(p, a)),
+    },
+    CtxSpec {
+        name: "place_unplaced_function",
+        help: tr_const!("Places a function the project keeps unplaced (kind stored in list_unplaced) on a page: it keeps its id and data"),
+        params: &[
+            UNPLACED_ID,
+            crate::builtin::common::PAGE,
+            param("x", Kind::Num, tr_const!("X position in mm")),
+            param("y", Kind::Num, tr_const!("Y position in mm (downwards)")),
+            optional("rotation", Kind::Int, tr_const!("Rotation clockwise in degrees (0, 90, 180, 270)")),
+            optional("mirror", Kind::Bool, tr_const!("Mirror horizontally")),
+            optional("exact", Kind::Bool, tr_const!("Keep the position as given instead of rounding it to 4 mm")),
+        ],
+        run: |c, a| c.edit(|p| place_unplaced_function(p, a)),
+    },
+    CtxSpec {
+        name: "create_unplaced_function",
+        help: tr_const!("Creates a function of a device without placing it, drawn by a symbol when place_unplaced_function places it; the device is made when it is missing"),
+        params: &[
+            param("tag", Kind::Str, tr_const!("Device tag")),
+            param("symbol", Kind::Str, tr_const!("Symbol key (list_symbols)")),
+            optional("pins", Kind::Str, tr_const!("Connection point designations separated by commas, e.g. 13,14 (default: those of the symbol)")),
+            optional("function_text", Kind::Str, tr_const!("Function text")),
+        ],
+        run: |c, a| c.edit(|p| create_unplaced_function(p, a)),
+    },
+    CtxSpec {
+        name: "delete_unplaced_function",
+        help: tr_const!("Deletes a function the project keeps unplaced, with its data; the device stays"),
+        params: &[UNPLACED_ID],
+        run: |c, a| c.edit(|p| delete_unplaced_function(p, a)),
     },
     CtxSpec {
         name: "link_placement",
@@ -1461,6 +1499,41 @@ fn remove_placement(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let tag = prj.pages[page].symbols.iter().find(|s| s.id == id).map(|s| s.tag.clone());
     let function = placement_ops::remove(prj, id)?;
     Ok(json!({ "removed": id, "tag": tag, "function": function }))
+}
+
+fn unplace_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let (_, id) = placed(prj, a)?;
+    placement_ops::unplace(prj, id)?;
+    let tag = prj.unplaced_functions().find(|s| s.id == id).map(|s| s.tag.clone());
+    Ok(json!({ "id": id, "tag": tag }))
+}
+
+fn place_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = a.int("id").unwrap_or_default() as u64;
+    let i = editable(prj, a.req("page"))?;
+    let (x, y) = (num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default());
+    let pos = if a.flag("exact") { on_paper(prj, i, x, y)? } else { on_page(prj, i, x, y)? };
+    let cut = placement_ops::place_unplaced(prj, id, i, pos, rotation(a)?.unwrap_or(0), a.flag("mirror"))?;
+    let symbols = prj.symbol_table();
+    let mut out = symbol_json(prj, &symbols, prj.pages[i].symbols.last().expect("placed"));
+    if cut > 0 {
+        out["wires_cut"] = json!(cut);
+    }
+    Ok(out)
+}
+
+fn create_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let pins: Vec<String> = a.str("pins").unwrap_or_default().split(',').map(str::trim).filter(|p| !p.is_empty()).map(String::from).collect();
+    let tag = a.req("tag").trim();
+    let id = placement_ops::create_unplaced(prj, tag, a.req("symbol").trim(), &pins, a.str("function_text").unwrap_or_default().trim())?;
+    Ok(json!({ "id": id, "tag": tag }))
+}
+
+fn delete_unplaced_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = a.int("id").unwrap_or_default() as u64;
+    let gone = prj.take_unplaced(id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No unplaced function with id {}", id)))?;
+    prj.property_rows.remove_where(|o| o == id);
+    Ok(json!({ "deleted": id, "tag": gone.tag }))
 }
 
 fn link_placement(prj: &mut Project, a: &Args) -> Result<Value, String> {

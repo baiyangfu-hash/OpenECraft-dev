@@ -662,6 +662,12 @@ row whose last number is counted on (`-K08`, `-K09`, `-K10`). Their context menu
 the device with the symbol of its part, selects a part or deletes the device with its data.
 Commands: `create_devices`, `list_unplaced_devices`, `delete_device`.
 
+*Take off the page* (context menu of a symbol) keeps a function of a device in the *Unplaced* tab,
+under *Kept with their data*: tag, function text, connection points, properties and ID stay, and a
+click or a drag places the same function again. Terminals, plug pins and PLC points stay with their
+strip, plug or card. Deleting a symbol still deletes its function. Commands: `unplace_function`,
+`place_unplaced_function`, `create_unplaced_function`, `delete_unplaced_function`.
+
 *Place all open functions in sequence* (context menu of a device) and *Place all in sequence*
 (at a device of the *Unplaced* tab, also for the free channels of a PLC card) place one
 function with every click, each with its tag and designations; Esc ends it and the rest stays

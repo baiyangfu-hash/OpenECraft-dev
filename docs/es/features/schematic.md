@@ -734,6 +734,13 @@ artículo y descripción, uno o una serie cuyo último número se sigue contando
 coloca el dispositivo con el símbolo de su artículo, selecciona un artículo o elimina el dispositivo con
 sus datos. Comandos: `create_devices`, `list_unplaced_devices`, `delete_device`.
 
+*Quitar de la página* (menú contextual de un símbolo) conserva una función de un dispositivo en la
+pestaña *No colocados*, en *Conservadas con sus datos*: identificador, texto de función, puntos de
+conexión, propiedades e id quedan, y un clic o un arrastre vuelve a colocar la misma función. Los
+bornes, los pines de conector y los puntos de PLC quedan con su regletero, conector o tarjeta. Eliminar
+un símbolo sigue eliminando su función. Comandos: `unplace_function`, `place_unplaced_function`,
+`create_unplaced_function`, `delete_unplaced_function`.
+
 *Colocar todas las funciones abiertas en secuencia* (menú contextual de un dispositivo) y *Colocar todos en
 secuencia* (en un dispositivo de la pestaña *No colocados*, también para los canales libres de una tarjeta
 de PLC) colocan una función con cada clic, con su identificador y sus designaciones; Esc lo termina y el
