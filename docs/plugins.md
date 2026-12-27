@@ -994,7 +994,9 @@ parts of the generated cables from it (`cables`, `manual`: those made by hand to
 `by`, one of `terminal`, `structure`, `letters` and `tag`, `letters` and `end`; `default`); `set_cable` with
 `exchange_ends` turns one cable round, and `list_cables` gives the devices at its `source` and `target`.
 `reassign_cores` puts the connections of a cable on cores of their kind, colour and cross-section (`all`,
-`dry_run`) and names in `not_fitting` those no core fits. `generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
+`dry_run`) and names in `not_fitting` those no core fits. `connect_spare_cores` (`cable`, `dry_run`) gives every free
+core of a cable between two terminal strips a new spare terminal on both, on no page yet; it lists them in `connected`
+and the free shield cores in `shields_left`, and `list_cable_cores` names the terminals in `spare_terminals`. `generate_lines` numbers and selects in the same step with `number` and `select`. The check `core_count_mismatch` reports a cable whose number of cores differs from
 the cores its part names.
 A line bundles one medium (`media` of `add_cable` and `set_cable`: `cable`, `conduit`, `pipe`, `hose` or
 `busbar`). The cores of a pipe or hose line carry hoses, by the `key` of `list_hoses`, and refuse an electrical

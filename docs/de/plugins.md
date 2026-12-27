@@ -1038,7 +1038,9 @@ fehlender Daten nicht verglichen wurde. Ein Kabel mit `manual_part` (`set_cable`
 Objekte mit `by`, einem von `terminal`, `structure`, `letters` und `tag`, `letters` und `end`; `default`);
 `set_cable` mit `exchange_ends` dreht ein Kabel um, und `list_cables` nennt die Betriebsmittel an `source` und `target`.
 `reassign_cores` legt die Verbindungen eines Kabels auf Adern ihrer Art, Farbe und ihres Querschnitts (`all`,
-`dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt. `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
+`dry_run`) und nennt in `not_fitting` die, zu denen keine Ader passt. `connect_spare_cores` (`cable`, `dry_run`) gibt jeder
+freien Ader eines Kabels zwischen zwei Klemmenleisten auf beiden eine neue Reserveklemme, noch auf keiner Seite; der Befehl listet
+sie in `connected` und die freien Schirmadern in `shields_left`, und `list_cable_cores` nennt die Klemmen in `spare_terminals`. `generate_lines` nummeriert und wählt im selben Schritt mit `number` und `select`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
 Eine Leitung bündelt ein Medium (`media` von `add_cable` und `set_cable`: `cable`, `conduit`, `pipe`, `hose`
 oder `busbar`). Die Adern einer Rohr- oder Schlauchleitung führen Schläuche, über den `key` von `list_hoses`,

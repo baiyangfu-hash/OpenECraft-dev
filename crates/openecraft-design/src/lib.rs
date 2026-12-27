@@ -56,6 +56,7 @@ pub mod section_cut;
 pub mod shortcircuit;
 pub mod shortest;
 pub mod sizing;
+pub mod spare_ends;
 pub mod strips;
 pub mod structure_boxes;
 pub mod structure_edit;
