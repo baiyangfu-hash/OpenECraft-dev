@@ -668,7 +668,13 @@ fn list_report_steps(plugins: &Plugins, _: Option<&mut Project>, _: &Args, _: &m
 
 /// The areas a code step declares, by the names of the external protocol (lower case); None: it reads everything.
 pub fn step_reads(s: &crate::ReportStep) -> Option<Value> {
-    s.reads.as_ref().map(|r| r.areas.iter().map(|a| format!("{a:?}").to_lowercase()).collect())
+    use openecraft_core::report_queries::Area;
+    let name = |a: &Area| match a {
+        Area::SentConnections => "connections".to_string(),
+        Area::SentNets => "nets".to_string(),
+        a => format!("{a:?}").to_lowercase(),
+    };
+    s.reads.as_ref().map(|r| r.areas.iter().map(name).collect())
 }
 
 fn list_views(plugins: &Plugins, prj: Option<&mut Project>, _: &Args, _: &mut dyn Files) -> Result<Value, String> {
@@ -940,8 +946,11 @@ pub fn export_content(plugins: &Plugins, fs: Option<&dyn FileSystem>, prj: &Proj
         None => Map::new(),
     };
     let charset = args.remove(interchange::CHARSET);
-    if let Some(page) = a.str("page").filter(|_| takes("page")) {
-        args.insert("page".into(), page.into());
+    if let Some(page) = a.str("page") {
+        // An export of several pages takes names and ranges.
+        if let Some(name) = ["page", "pages"].into_iter().find(|n| takes(n)) {
+            args.insert(name.into(), page.into());
+        }
     }
     if let Some(section) = a.str("working_section").filter(|s| !s.trim().is_empty()) {
         if !takes("working_section") {

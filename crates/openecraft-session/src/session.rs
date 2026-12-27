@@ -77,8 +77,9 @@ fn plugin_reports_drawn(prj: &Project, page: usize, wanted: &[ReportId]) -> Vec<
         PageKind::Report(kind) => Some(kind),
         _ => None,
     });
+    let placed = prj.pages.get(page).into_iter().flat_map(|p| &p.texts).filter_map(|t| Some(t.table.as_ref()?.report));
     let following = prj.report_blocks.iter().filter(|b| b.auto).map(|b| b.kind);
-    following.chain(shown).chain(wanted.iter().copied()).filter(|kind| kind.builtin().is_none()).collect()
+    following.chain(shown).chain(placed).chain(wanted.iter().copied()).filter(|kind| kind.builtin().is_none()).collect()
 }
 
 /// Makes the tables of `kinds` on the thread of the build, since a plugin may take its time: the reports of `analysis`
@@ -3396,7 +3397,7 @@ impl Session {
         // Asked before they are written: taken back afterwards they would come again with the next analysis, and with an edit
         // still open its commit would take the edit back with them.
         if let Some(why) = self.following_refused(&next, COMMAND) {
-            let pages = |p: &Project, block: &str| report_pages(p, Some(block)).into_iter().map(|i| (p.pages[i].id, p.pages[i].report.as_ref().map(|r| r.groups.clone()))).collect::<Vec<_>>();
+            let pages = |p: &Project, block: &str| report_pages(p, Some(block)).into_iter().map(|i| (p.pages[i].id, p.pages[i].report.as_ref().map(|r| (r.group.clone(), r.first, r.rows, r.groups.clone())))).collect::<Vec<_>>();
             let reasons = next.report_blocks.iter().filter(|b| b.auto && pages(&self.prj, &b.name) != pages(&next, &b.name)).map(|b| stays_out_of_date(&b.name, &why)).collect();
             self.tell_pages_refused(COMMAND, reasons);
             return;

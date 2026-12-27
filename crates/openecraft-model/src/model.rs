@@ -24,6 +24,7 @@ pub const ISO_TEXT_HEIGHTS: &str = "project.iso_text_heights";
 /// Version of the project file format written by this program (see
 /// [`crate::archive::convert`]).
 pub mod allocation;
+mod station_cards;
 pub mod translation;
 pub mod wiring;
 pub mod marking;
@@ -46,7 +47,6 @@ pub mod preplanning;
 pub mod macro_box;
 pub mod macro_class;
 pub mod plugs;
-mod station_cards;
 pub mod terminal_blocks;
 pub mod terminal_order;
 pub mod jumper_links;
@@ -187,7 +187,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// A safety subsystem can be without a category and state an identical second channel ([`safety::Subsystem`]), both
 /// left out where they say nothing: the builds before would read a missing category as category 3.
 /// The project can hold files collected from its links ([`Project::collected_files`], roadmap 3.23), which the builds
-/// before would drop on a save.
+/// before would drop on a save. A page can have break points ([`JunctionKind::Break`], roadmap F06.1), a kind the
+/// builds before cannot read.
 /// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
 /// The parts can have position numbers of the bill of materials ([`Project::bill_numbers`], roadmap F13.13), which the
 /// builds before would drop on a save.
@@ -825,20 +826,32 @@ pub enum ReportKind {
     AssemblyRatings,
     /// The KNX devices with their individual addresses, lines and bus current.
     KnxDevices,
+    /// Every part where it is used, not summed (the bill of materials sums them).
+    DevicePartsList,
+    PlugOverview,
+    PartCompanies,
+    SymbolOverview,
+    /// Title blocks, report forms and report definitions with the pages that use them.
+    FormsOverview,
+    FrameOverview,
+    OptionsOverview,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 57] = [
+    pub const ALL: [ReportKind; 64] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
         ReportKind::BillOfMaterials,
+        ReportKind::DevicePartsList,
+        ReportKind::PartCompanies,
         ReportKind::TerminalDiagram,
         ReportKind::TerminalLineup,
         ReportKind::TerminalStripOverview,
         ReportKind::TerminalConnections,
         ReportKind::PlugDiagram,
         ReportKind::PinConnections,
+        ReportKind::PlugOverview,
         ReportKind::ConnectionList,
         ReportKind::DeviceConnections,
         ReportKind::PlcAssignment,
@@ -886,6 +899,10 @@ impl ReportKind {
         ReportKind::BoardOverview,
         ReportKind::AssemblyRatings,
         ReportKind::KnxDevices,
+        ReportKind::SymbolOverview,
+        ReportKind::FormsOverview,
+        ReportKind::FrameOverview,
+        ReportKind::OptionsOverview,
     ];
 
     /// English catalog key of the title.
@@ -948,6 +965,13 @@ impl ReportKind {
             ReportKind::CopperBars => tr_const!("Copper bars"),
             ReportKind::AssemblyRatings => tr_const!("Assembly ratings (IEC 61439)"),
             ReportKind::KnxDevices => tr_const!("KNX devices (individual addresses, bus current)"),
+            ReportKind::DevicePartsList => tr_const!("Parts list (per device)"),
+            ReportKind::PlugOverview => tr_const!("Plug overview"),
+            ReportKind::PartCompanies => tr_const!("Manufacturers and suppliers"),
+            ReportKind::SymbolOverview => tr_const!("Symbol overview"),
+            ReportKind::FormsOverview => tr_const!("Forms documentation"),
+            ReportKind::FrameOverview => tr_const!("Plot frame documentation"),
+            ReportKind::OptionsOverview => tr_const!("Project options overview"),
         }
     }
 
@@ -1016,6 +1040,13 @@ impl ReportKind {
             ReportKind::CopperBars => "copper_bars",
             ReportKind::AssemblyRatings => "assembly_ratings",
             ReportKind::KnxDevices => "knx_devices",
+            ReportKind::DevicePartsList => "device_parts_list",
+            ReportKind::PlugOverview => "plug_overview",
+            ReportKind::PartCompanies => "part_companies",
+            ReportKind::SymbolOverview => "symbol_overview",
+            ReportKind::FormsOverview => "forms_overview",
+            ReportKind::FrameOverview => "frame_overview",
+            ReportKind::OptionsOverview => "options_overview",
         }
     }
 
@@ -1838,7 +1869,8 @@ pub struct SymbolInst {
     pub level: Option<u8>,
     /// Terminals and plug pins: place among the terminals of the strip or the pins of the plug,
     /// a key of [`crate::sort_key`]; empty: by designation among the keyed ones
-    /// ([`terminal_order`], roadmap 2.21).
+    /// ([`terminal_order`], roadmap 2.21). Interruption points: place among those of the name, as
+    /// set by hand; empty: after the keyed ones, in schematic order (roadmap F06.11).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub sort_key: String,
     /// Terminals on an upper level: the hidden ID of the terminal whose block they stand on (0:
@@ -2467,6 +2499,22 @@ impl Wire {
         self.drawn_points().windows(2).map(|s| crate::geom::dist_to_segment(q, s[0], s[1])).fold(f32::INFINITY, f32::min)
     }
 
+    /// Where the line `a`–`b` crosses the drawn wire first: the parameter on the line and the one on
+    /// the wire, both 0 to 1.
+    pub fn crossed_by(&self, a: P, b: P) -> Option<(f32, f32)> {
+        use crate::geom::segment_crossing;
+        if self.bend.is_none() {
+            return Some((segment_crossing(a, b, self.a, self.b)?, segment_crossing(self.a, self.b, a, b)?));
+        }
+        let points = self.drawn_points();
+        let segments = (points.len() - 1) as f32;
+        points.windows(2).enumerate().filter_map(|(i, s)| {
+            let on_line = segment_crossing(a, b, s[0], s[1])?;
+            let on_piece = segment_crossing(s[0], s[1], a, b)?;
+            Some((on_line, (i as f32 + on_piece) / segments))
+        }).min_by(|left, right| left.0.total_cmp(&right.0))
+    }
+
     /// The share of its drawn length from its end `a` at the place nearest to `q`, 0 to 1.
     pub fn share_at(&self, q: P) -> f32 {
         if self.bend.is_none() {
@@ -2908,6 +2956,9 @@ pub struct PlcCard {
     /// Integrated modules with address ranges of their own (E-10-034), at most [`plc_hw::MAX_SUBDEVICES`].
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub subdevices: Vec<plc_hw::Subdevice>,
+    /// Points of the card kept without a placed symbol (F10.2), by designation.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub points: Vec<plc_hw::CardPoint>,
 }
 
 impl PlcCard {
@@ -3014,10 +3065,6 @@ pub struct CrossRefs {
     /// a point may have its own ([`crate::references::TEXT_PROPERTY`]).
     #[serde(skip_serializing_if = "is_default_interruption_text")]
     pub interruption_text: String,
-    /// Text of a line of the list of PLC modules (`function.station_modules`), with placeholders
-    /// (see [`crate::references::station_modules`]).
-    #[serde(skip_serializing_if = "is_default_module_text")]
-    pub module_text: String,
     /// Coils draw no contact image.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub hide_contact_image: bool,
@@ -3058,7 +3105,6 @@ impl Default for CrossRefs {
             page: XrefPage::Full,
             interruptions: InterruptionMode::All,
             interruption_text: DEFAULT_INTERRUPTION_TEXT.into(),
-            module_text: DEFAULT_MODULE_TEXT.into(),
             hide_contact_image: false,
             contact_image_devices: false,
             contact_image_place: ContactImagePlace::Symbol,
@@ -3152,13 +3198,6 @@ impl ContactImageForm {
 
 /// The cross reference text of interruption points unless the project sets another.
 pub const DEFAULT_INTERRUPTION_TEXT: &str = "{ref}";
-
-/// The text of a PLC module in the list of its station unless the project sets another.
-pub const DEFAULT_MODULE_TEXT: &str = "{tag}  {description}  {ref}";
-
-fn is_default_module_text(text: &String) -> bool {
-    text == DEFAULT_MODULE_TEXT
-}
 
 fn is_default_interruption_text(text: &String) -> bool {
     text == DEFAULT_INTERRUPTION_TEXT
@@ -3386,6 +3425,10 @@ pub struct TextItem {
     /// have none of their own.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub path_function: bool,
+    /// A report table drawn live in place of the text, which is its title; `width` is that of the table (0:
+    /// [`report_blocks::PlacedReport::WIDTH`]) and `size` the text height of its rows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub table: Option<Box<report_blocks::PlacedReport>>,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -3412,6 +3455,7 @@ impl Default for TextItem {
             background: false,
             link: String::new(),
             path_function: false,
+            table: None,
             extra: Default::default(),
         }
     }
@@ -3935,6 +3979,8 @@ pub enum JunctionKind {
     /// Four wires: a star from the side the connection comes from to the three others,
     /// the opposite side first, then the left / upper, then the right / lower.
     Bridge,
+    /// No wires: a break point, which automatic connections do not run across.
+    Break,
 }
 
 /// Connection symbol: a directed T-junction (target tracing) or a corner.
@@ -3953,6 +3999,9 @@ pub enum JunctionKind {
 /// line (`dir`) to the right / lower arm and the other end to the left / upper one,
 /// `variant` 2 the other way round. A bridge has four arms as well: `dir` is the side
 /// the connection comes from, wired to the three others.
+///
+/// A break point has no arms and connects nothing: it keeps two connection points that
+/// face each other apart.
 ///
 /// Automatic connections draw wires to connection points facing the free arms of
 /// every kind.
@@ -3988,6 +4037,7 @@ impl Junction {
             JunctionKind::Corner => (TeeDir::Down, 2),
             JunctionKind::Crossing => (TeeDir::Up, 2),
             JunctionKind::Bridge => (TeeDir::Up, 1),
+            JunctionKind::Break => (TeeDir::default(), 0),
         };
         Junction { id: 0, pos, kind, dir, variant, dot: false }
     }
@@ -4001,6 +4051,11 @@ impl Junction {
 
     pub fn is_corner(&self) -> bool {
         self.kind == JunctionKind::Corner
+    }
+
+    /// A break point: it joins no wires at its point.
+    pub fn is_break(&self) -> bool {
+        self.kind == JunctionKind::Break
     }
 
     /// Connects the wires that pass through its point (crossings and bridges).
@@ -4026,6 +4081,7 @@ impl Junction {
                 vec![vertical, if self.variant == 1 { TeeDir::Left } else { TeeDir::Right }]
             }
             JunctionKind::Crossing | JunctionKind::Bridge => TeeDir::ALL.to_vec(),
+            JunctionKind::Break => Vec::new(),
         }
     }
 
@@ -4058,6 +4114,7 @@ impl Junction {
                 let [a, b] = self.dir.arms();
                 vec![(self.dir, self.dir.opposite()), (self.dir, a), (self.dir, b)]
             }
+            JunctionKind::Break => Vec::new(),
         }
     }
 
@@ -4092,6 +4149,7 @@ impl Junction {
                 self.variant = if to_first == Some(self.dir) { 2 } else { 1 };
                 return;
             }
+            JunctionKind::Break => return,
             JunctionKind::Tee => {}
         }
         let first = map(self.dir.arms()[0]);
