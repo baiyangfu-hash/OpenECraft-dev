@@ -33,8 +33,9 @@ enum Then {
     /// In place of the project `target` (none: the one in front); in a new window once that is closed.
     Replace { target: Option<u32> },
     NewWindow,
-    /// As the folder of the last session read again at the start: its copy in the main window, at the
-    /// `state` of its history, has changes the folder lacks when `unsaved`.
+    /// As the folder of the last session read again at the start: its copy in the main window has
+    /// changes the folder lacks when `unsaved`, and may be older than the folder when not. `state`:
+    /// of its history when the folder did not open.
     Reopened { unsaved: bool, state: u64 },
 }
 
@@ -142,11 +143,28 @@ impl App {
 
     /// Tells that a project window of this editor has the folder of `name` open, if one has.
     fn open_here(&self, name: &str) -> Option<String> {
-        self.project_with_folder(name, None).map(|_| tr("This editor has the project open in another window: close it there, then try again").to_string())
+        self.project_with_folder(name, None).map(|_| tr("This editor has the project open: close it, then try again").to_string())
     }
 
-    /// Goes on with the repair planned or made beside the window.
+    /// Whether a question about unsaved changes or the file format of a project is open.
+    pub(super) fn project_asked(&self) -> bool {
+        self.discard.pending().is_some() || self.upgrade.pending().is_some() || !self.raised.is_empty()
+    }
+
+    /// Whether the copy of the last session can go on in its folder once everything in that is
+    /// restored: as at every start, with its unsaved changes, or untouched, when the folder takes
+    /// its place. A copy edited since that had none may be older than the folder: written into it, it
+    /// would take back what others changed there.
+    fn copy_goes_on(&self, unsaved: bool, state: u64) -> bool {
+        self.session_of(MAIN).is_some_and(|s| s.file_name.is_none() && (unsaved || s.history.state() == state))
+    }
+
+    /// Goes on with the repair planned or made beside the window. A question about the project it
+    /// would open over is answered first.
     pub(super) fn poll_repair(&mut self, ctx: &egui::Context) {
+        if self.project_asked() {
+            return;
+        }
         let Some(r) = self.repairs.first_mut() else { return };
         match &r.step {
             Step::Planning(job) => {
@@ -183,13 +201,12 @@ impl App {
 
     /// Opens the repaired project where it was asked for; unsaved changes of the project it
     /// replaces are asked about. The copy of the last session goes on in the folder, with its
-    /// unsaved changes, when the repair brought everything back (`complete`); otherwise it may be
-    /// the only one of what is missing and stays open beside the repaired project.
+    /// unsaved changes, when the repair brought everything back (`complete`) and it can
+    /// ([`App::copy_goes_on`]); otherwise it stays open beside the repaired project.
     fn open_repaired(&mut self, ctx: &egui::Context, name: String, then: Then, complete: bool) {
         match then {
-            Then::Reopened { unsaved, state } if complete && self.session_of(MAIN).is_some_and(|s| s.file_name.is_none()) => {
+            Then::Reopened { unsaved, state } if complete && self.copy_goes_on(unsaved, state) => {
                 self.bring_to_front(MAIN);
-                let unsaved = unsaved || self.session.history.state() != state;
                 self.session.file_name = Some(name.clone());
                 self.reopen_folder(ctx, name, unsaved);
             }
@@ -211,6 +228,7 @@ impl App {
     /// folder as it is.
     pub(super) fn repair_window(&mut self, ctx: &egui::Context) {
         let Some(r) = self.repairs.first().filter(|r| r.asks()) else { return };
+        let beside = matches!(r.then, Then::Reopened { unsaved, state } if !self.copy_goes_on(unsaved, state));
         let (mut go, mut cancel) = (false, false);
         egui::Modal::new(egui::Id::unique("repair_project_folder")).show(ctx, |ui| {
             ui.set_width(560.0);
@@ -221,7 +239,7 @@ impl App {
             let button = match &r.step {
                 Step::Ask(plan) => {
                     plan_text(ui, plan);
-                    if matches!(r.then, Then::Reopened { .. }) && !complete(plan) {
+                    if beside || matches!(r.then, Then::Reopened { .. }) && !complete(plan) {
                         ui.label(tr("The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own."));
                     }
                     tr("Repair project folder")

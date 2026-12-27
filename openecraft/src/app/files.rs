@@ -1104,7 +1104,7 @@ impl App {
             return;
         }
         // A question waits for its answer: the action it is about stays.
-        if self.discard.pending().is_some() || self.upgrade.pending().is_some() || !self.raised.is_empty() || self.repairs.first().is_some_and(super::repair_ui::Repair::asks) {
+        if self.project_asked() || self.repairs.first().is_some_and(super::repair_ui::Repair::asks) {
             return self.notify_error(ctx, tr("Answer the open question first, then drop the project again"));
         }
         let plugins = &self.plugins;

@@ -229,6 +229,55 @@ fn unsaved_changes_of_the_last_session_go_on_in_the_repaired_folder() {
 }
 
 #[test]
+fn a_copy_older_than_the_folder_and_edited_since_is_not_written_into_it() {
+    let plant = Plant::new("older");
+    let (mut app, ctx) = last_session(&plant, "");
+    // A pull while the editor was closed changed the first page.
+    let mut pulled = plant.prj.clone();
+    pulled.pages[0].name = "Pulled".into();
+    ProjectFolderStore::open(&plant.manifest).unwrap().save(&pulled).unwrap();
+    std::fs::write(plant.page(1), DAMAGED).unwrap();
+    ask(&mut app, &ctx, &plant, AfterReading::Reopened { unsaved: false });
+    assert!(complete(plan_of(&app)));
+    app.session.prj.test_edit().info.company = "Edited".into();
+    app.session.commit(true);
+    assert!(shown(&mut app, &ctx).contains("The copy of the last session may hold changes"));
+    app.agree_repair(&ctx);
+    wait(&mut app, &ctx);
+    app.poll_loaded(&ctx);
+    app.finish_reading(&ctx);
+    let copy = app.session_of(MAIN).unwrap();
+    assert_eq!((copy.prj.info.company.as_str(), copy.file_name.as_deref()), ("Edited", None));
+    assert!(copy.dirty());
+    let stored = ProjectFolderStore::open(&plant.manifest).unwrap().load().unwrap().project;
+    assert_eq!((&stored.pages[0].name, &stored.info.company), (&"Pulled".to_string(), &plant.prj.info.company));
+}
+
+#[test]
+fn a_repair_that_ends_while_a_close_is_asked_about_waits_for_the_answer() {
+    let plant = Plant::new("closing");
+    let (mut app, ctx) = last_session(&plant, "Recovered");
+    std::fs::write(plant.page(1), DAMAGED).unwrap();
+    ask(&mut app, &ctx, &plant, AfterReading::Reopened { unsaved: true });
+    app.agree_repair(&ctx);
+    app.request_replace(&ctx, Replace::Close { restart: false });
+    assert!(app.discard.pending().is_some());
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    while plant.copies().is_none() || std::fs::read(plant.page(1)).unwrap() == DAMAGED.as_bytes() {
+        assert!(std::time::Instant::now() < end, "the repair does not end");
+        std::thread::sleep(std::time::Duration::from_millis(2));
+        app.poll_repair(&ctx);
+    }
+    app.poll_repair(&ctx);
+    assert!(app.session.file_name.is_none() && app.reading.is_none(), "a Save in the question asks for a place");
+    app.discard_cancelled(&ctx);
+    wait(&mut app, &ctx);
+    app.finish_reading(&ctx);
+    assert_eq!(app.session.file_name, Some(plant.name()));
+    assert_eq!(app.session.prj.info.company, "Recovered");
+}
+
+#[test]
 fn another_project_replaces_the_copy_of_the_last_session_only_after_a_question() {
     let plant = Plant::new("other");
     std::fs::write(plant.page(0), DAMAGED).unwrap();

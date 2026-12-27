@@ -162,7 +162,7 @@ impl App {
     }
 
     pub(super) fn windows(&mut self, ctx: &egui::Context) {
-        let asked = self.discard.pending().is_some() || self.upgrade.pending().is_some() || !self.raised.is_empty();
+        let asked = self.project_asked();
         self.discard_window(ctx);
         self.upgrade_window(ctx);
         self.text_heights_window(ctx);
