@@ -330,6 +330,9 @@ impl PropDef {
         if v.is_empty() {
             return Ok(());
         }
+        if self.key == AUTOMATIC_TEXT_FORMAT {
+            crate::block_format::parse(v).map_err(|e| crate::block_format::describe(v, &e))?;
+        }
         if let Some(b) = self.bounds {
             // A quantity is compared in SI, as it is stored and as its bounds are given.
             let number = match self.ty {
@@ -1532,13 +1535,17 @@ fn walked() {
 
 /// The symbols of one project (page, position on it): of every device by tag (an empty list for a
 /// tag with only further placements), main functions first and without further placements, and by id;
-/// the position of its parts by number. `bound`: the symbols with linked PLC channels by tag.
+/// the position of its parts by number. `bound`: the symbols with linked PLC channels by tag; `pages`: the
+/// pages with a symbol of the tag, further placements included.
 struct DeviceSymbols {
     project: *const Project,
     places: HashMap<String, Vec<(usize, usize)>>,
     by_id: HashMap<u64, (usize, usize)>,
     bound: HashMap<String, Vec<(usize, usize)>>,
+    pages: HashMap<String, Vec<usize>>,
     parts: HashMap<String, usize>,
+    /// The interruption points by what they are joined by ([`SymbolInst::interruption_key`]).
+    interruptions: HashMap<String, Vec<(usize, usize)>>,
 }
 
 thread_local! {
@@ -1586,17 +1593,26 @@ pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
     let mut places: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
     let mut by_id: HashMap<u64, (usize, usize)> = HashMap::new();
     let mut bound: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
+    let mut pages: HashMap<String, Vec<usize>> = HashMap::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
         for (i, s) in pg.symbols.iter().enumerate() {
             let place = places.entry(s.tag.clone()).or_default();
             if !s.is_placement() {
                 place.push((pi, i));
             }
+            let on = pages.entry(s.tag.clone()).or_default();
+            if on.last() != Some(&pi) {
+                on.push(pi);
+            }
             by_id.entry(s.id).or_insert((pi, i));
             if !s.plc_bindings.is_empty() {
                 bound.entry(s.tag.clone()).or_default().push((pi, i));
             }
         }
+    }
+    let mut interruptions: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
+    for (pi, i, key) in all_interruptions(prj) {
+        interruptions.entry(key).or_default().push((pi, i));
     }
     let mut parts: HashMap<String, usize> = HashMap::new();
     for (i, p) in prj.parts.iter().enumerate() {
@@ -1608,18 +1624,42 @@ pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
             !matches!(table.get(&s.sym).map(|d| s.func(&d)), Some(Func::Main { .. }))
         });
     }
-    let kept = DeviceSymbols { project: prj, places, by_id, bound, parts };
+    let kept = DeviceSymbols { project: prj, places, by_id, bound, pages, parts, interruptions };
     KeptDeviceSymbols { before: DEVICE_SYMBOLS.with(|k| k.borrow_mut().replace(kept)), again: false, _lists: crate::block_format::lists::keep(prj) }
 }
 
+/// The pages to look at for the symbols of the device `only` (`None`: of every device), in the order of the project:
+/// those with one when they are kept ([`keep_device_symbols`]), else all.
+pub(crate) fn device_pages(prj: &Project, only: Option<&str>) -> Vec<usize> {
+    if let Some(pages) = only.and_then(|tag| kept_symbols(prj, |k| k.pages.get(tag).cloned().unwrap_or_default())) {
+        return pages;
+    }
+    walked();
+    (0..prj.pages.len()).collect()
+}
+
 /// The symbols of a device in the order of the project, without further placements of its functions.
-pub(crate) fn placed_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<&'a SymbolInst> {
+pub fn placed_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<&'a SymbolInst> {
     if let Some(mut places) = kept_symbols(prj, |k| k.places.get(tag).cloned().unwrap_or_default()) {
         places.sort_unstable();
         return places.into_iter().map(|(pi, i)| &prj.pages[pi].symbols[i]).collect();
     }
     walked();
     prj.pages.iter().flat_map(|pg| pg.symbols.iter()).filter(|s| s.tag == tag && !s.is_placement()).collect()
+}
+
+fn all_interruptions(prj: &Project) -> impl Iterator<Item = (usize, usize, String)> + '_ {
+    let points = |pg: &crate::model::Page| pg.symbols.iter().enumerate().filter(|(_, s)| !s.label.is_empty() && prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Interruption)).map(|(i, s)| (i, s.interruption_key())).collect::<Vec<_>>();
+    prj.pages.iter().enumerate().filter(|(_, pg)| prj.analysed(pg)).flat_map(move |(pi, pg)| points(pg).into_iter().map(move |(i, key)| (pi, i, key)))
+}
+
+/// The interruption points with a key, the page and the position on it.
+pub(crate) fn interruptions(prj: &Project, key: &str) -> Vec<(usize, usize)> {
+    if let Some(places) = kept_symbols(prj, |k| k.interruptions.get(key).cloned().unwrap_or_default()) {
+        return places;
+    }
+    walked();
+    all_interruptions(prj).filter(|(_, _, k)| k == key).map(|(pi, i, _)| (pi, i)).collect()
 }
 
 /// The symbols of a device with linked PLC channels (page, position on it), further placements included.
@@ -1822,11 +1862,6 @@ pub fn map_text<'a, V: ValueMap + ?Sized>(prj: &Project, values: &'a V, key: &st
 pub fn no_values() -> &'static Values {
     static NONE: OnceLock<Values> = OnceLock::new();
     NONE.get_or_init(Values::new)
-}
-
-/// Whether the own value of a yes / no property ([`own`]) is yes.
-pub fn own_flag<V: ValueMap + ?Sized>(prj: &Project, object: rows::ObjectId, values: &V, key: &str) -> bool {
-    own(prj, object, values, key).is_some_and(|v| v == "true")
 }
 
 /// Writes the own value of a property without the checks of [`set`], for the bookkeeping of
@@ -2333,6 +2368,31 @@ pub fn undefined_values(prj: &Project, obj: &Object) -> Vec<(String, String)> {
     values(prj, obj).map(|v| v.entries().into_iter().filter(|(k, _)| valid_key(prj, k).is_none()).collect()).unwrap_or_default()
 }
 
+/// Enters the automatic function text of the functions `ids` (all of the project without any) that have none of their
+/// own as their function text, where it can be computed and their page can be changed. Returns those changed. One of
+/// `ids` without a text on a released page is refused.
+pub fn enter_automatic_texts(prj: &mut Project, ids: &[u64]) -> Result<Vec<u64>, String> {
+    let asked = |s: &SymbolInst| ids.contains(&s.id) && prj.function_of(s).function_text.trim().is_empty();
+    let released: Vec<u64> = prj.pages.iter().filter(|pg| pg.locked && pg.symbols.iter().any(asked)).map(|pg| pg.id).collect();
+    if !released.is_empty() {
+        return Err(crate::model::released::Refusal::of(prj, released).refuse());
+    }
+    let texts: Vec<(u64, String)> = {
+        let _kept = keep_device_symbols(prj);
+        let functions = prj.pages.iter().filter(|pg| pg.is_editable()).flat_map(|pg| pg.symbols.iter()).filter(|s| !s.is_placement() && prj.function_of(s).function_text.trim().is_empty() && (ids.is_empty() || ids.contains(&s.id)));
+        functions
+            .filter(|s| prj.symbol(&s.sym).is_some_and(|d| s.func(&d).has_tag()))
+            .filter(|s| automatic_text_error(prj, &Object::Function(s.id)).is_none())
+            .map(|s| (s.id, get(prj, &Object::Function(s.id), AUTOMATIC_TEXT)))
+            .filter(|(_, t)| !t.trim().is_empty())
+            .collect()
+    };
+    for (id, text) in &texts {
+        set(prj, &Object::Function(*id), "function.function_text", text)?;
+    }
+    Ok(texts.into_iter().map(|(id, _)| id).collect())
+}
+
 /// Copies all stored values of one object to others (of the same kind).
 pub fn copy_values(prj: &mut Project, from: &Object, to: &[Object]) -> usize {
     let from = &data_object(prj, from, "").into_owned();
@@ -2405,6 +2465,38 @@ type ReferenceText = fn(&Project, usize, &SymbolInst, &str) -> String;
 /// `device.shown_function_text` read.
 pub fn shown_function_text<'a>(prj: &'a Project, page: usize, s: &'a SymbolInst) -> &'a str {
     crate::text::function_text(prj, page, s)
+}
+
+/// The function text of a function that need not be entered: the one entered, else what its format gives.
+pub const AUTOMATIC_TEXT: &str = "function.automatic_text";
+/// The format of [`AUTOMATIC_TEXT`], set for the project, a function definition or one function; without one it is the
+/// path function text of the column.
+pub const AUTOMATIC_TEXT_FORMAT: &str = "function.automatic_text_format";
+
+fn automatic_text(prj: &Project, page: usize, s: &SymbolInst, id: u64) -> String {
+    let own = &prj.function_of(s).function_text;
+    if !own.trim().is_empty() {
+        return own.clone();
+    }
+    let obj = Object::Function(id);
+    let format = get(prj, &obj, AUTOMATIC_TEXT_FORMAT);
+    if format.trim().is_empty() {
+        return shown_function_text(prj, page, s).to_owned();
+    }
+    let d = PropDef { key: AUTOMATIC_TEXT.into(), format: FormatDef { text: format, ..Default::default() }, ..Default::default() };
+    crate::block_format::stored_text(&d, &crate::block_format::compute(prj, &obj, &d, AUTOMATIC_TEXT).value)
+}
+
+/// Why the automatic function text of a function cannot be computed.
+pub fn automatic_text_error(prj: &Project, obj: &Object) -> Option<String> {
+    let Object::Function(id) = obj else { return None };
+    let (_, s) = find_symbol(prj, *id)?;
+    let format = get(prj, obj, AUTOMATIC_TEXT_FORMAT);
+    if !prj.function_of(s).function_text.trim().is_empty() || format.trim().is_empty() {
+        return None;
+    }
+    let d = PropDef { key: AUTOMATIC_TEXT.into(), format: FormatDef { text: format, ..Default::default() }, ..Default::default() };
+    crate::block_format::text_of(&d, &crate::block_format::compute(prj, obj, &d, AUTOMATIC_TEXT).value).err()
 }
 
 /// The value of a property that needs the device index of the netlist layer above the model, which installs it
@@ -2600,6 +2692,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "terminal.number" => prj.terminal_key(f),
                 "function.label" | "plc.address" => f.label.clone(),
                 "function.function_text" => f.function_text.clone(),
+                AUTOMATIC_TEXT => automatic_text(prj, pi, s, *id),
                 "function.part_index" => match selected_part_number(prj, s) {
                     Some(number) => prj.devices.get(&s.tag).and_then(|d| d.parts.iter().position(|p| p.number == number)).map(|i| (i+1).to_string()).unwrap_or_else(|| "1".into()),
                     None if f.values.contains_key("function.part_number") => "0".into(),
@@ -2610,6 +2703,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "function.symbol" => sd.map(|d| tr(d.name).to_string()).unwrap_or_default(),
                 "function.symbol_key" => s.sym.clone(),
                 "function.position" => position(prj, pi, s),
+                "function.short_position" => short_position(prj, pi, s),
                 "function.page" => prj.pages[pi].name.clone(),
                 _ if key == CROSS_REFERENCES || io_point(key).is_some() => REFERENCE_TEXT.get().map(|f| f(prj, pi, s, key)).unwrap_or_default(),
                 "function.definition" => functions::of_symbol(prj, s).map(|f| f.title()).unwrap_or_default(),
@@ -2719,6 +2813,54 @@ fn listed_functions<'a>(prj: &Project, symbols: &[(usize, &'a SymbolInst)]) -> V
         a.0.cmp(&b.0).then_with(|| if a.0 == 2 { by_place(place(a), place(b)) } else { std::cmp::Ordering::Equal })
     });
     v
+}
+
+thread_local! {
+    /// The page a text is drawn on ([`seen_from`]).
+    static SEEN_FROM: std::cell::Cell<Option<(*const Project, usize)>> = const { std::cell::Cell::new(None) };
+}
+
+/// A page texts are drawn on while it lives ([`seen_from`]).
+#[must_use]
+pub struct SeenFrom(Option<(*const Project, usize)>);
+
+impl Drop for SeenFrom {
+    fn drop(&mut self) {
+        SEEN_FROM.with(|p| p.set(self.0));
+    }
+}
+
+/// Until the result is dropped, the values read of `prj` are shown on this page: `function.short_position` leaves out
+/// what the page has in common with the function.
+pub(crate) fn seen_from(prj: &Project, page: usize) -> SeenFrom {
+    SeenFrom(SEEN_FROM.with(|p| p.replace(Some((prj, page)))))
+}
+
+/// The place `pos` of the page `page` as a cross reference shows it on page `from` (without column outside the plot
+/// frame): the designation is left out if both pages have the same; with [`XrefPage::LocalInSection`] the page is named
+/// by its number within the section if both pages are in the same section and no page has that number as its full name
+/// (a top-level page `19` beside `1.4.19`).
+pub fn position_from(prj: &Project, page: usize, pos: crate::geom::P, from: usize) -> String {
+    use crate::model::{XrefPage, XrefStructure};
+    let (there, here) = (&prj.pages[page], &prj.pages[from]);
+    let full = match prj.xref.structure {
+        XrefStructure::Always => true,
+        XrefStructure::Never => false,
+        XrefStructure::Different => crate::structure::page_designation(there) != crate::structure::page_designation(here),
+    };
+    let local = (prj.xref.page == XrefPage::LocalInSection && crate::sections::of_page(prj, page) == crate::sections::of_page(prj, from))
+        .then(|| crate::sections::local_name(prj, page))
+        .filter(|n| !prj.pages.iter().any(|p| p.name == *n));
+    let reference = crate::frame::cross_reference_named(prj, page, local.unwrap_or(there.name.as_str()), pos);
+    if full { format!("{}{reference}", crate::structure::page_designation(there)) } else { reference }
+}
+
+/// The position of a function as a cross reference on the page it is shown on; in full where there is none, as in a report.
+fn short_position(prj: &Project, page: usize, s: &SymbolInst) -> String {
+    match SEEN_FROM.with(std::cell::Cell::get).filter(|(p, from)| std::ptr::eq(*p, prj) && *from < prj.pages.len()) {
+        Some((_, from)) => position_from(prj, page, s.pos, from),
+        None => position(prj, page, s),
+    }
 }
 
 fn position(prj: &Project, page_i: usize, s: &SymbolInst) -> String {

@@ -410,14 +410,23 @@ fn card_point_json(card: &str, p: &plc_hw::CardPoint) -> Value {
            "signal_range": p.signal_range, "data_type": p.data_type, "address": p.address, "symbolic": p.symbolic, "comment": p.comment})
 }
 
-/// A signal type of one or two functions (E-10-013), or none.
-fn signal_type<'a>(a: &'a Args) -> Result<Option<&'a str>, String> {
+/// A signal type of one or two functions (E-10-013) as the property lists it (`di / do`: `DI/DO`), or none.
+fn signal_type(a: &Args) -> Result<Option<String>, String> {
     let Some(t) = a.str("signal_type").map(str::trim) else { return Ok(None) };
-    let n = plc_hw::signal_functions(t).len();
-    if !t.is_empty() && (n == 0 || n > 2 || n != t.split('/').count()) {
+    let functions = plc_hw::signal_functions(t);
+    let known = match functions[..] {
+        [] => t.is_empty(),
+        [_] => true,
+        [a, b] => a != b,
+        _ => false,
+    };
+    if !known || !t.is_empty() && functions.len() != t.split('/').count() {
         return Err(crate::coded(crate::ErrorKind::OutOfRange, tr_fmt!("Unknown signal type: {}", t)));
     }
-    Ok(Some(t))
+    let mut names: Vec<String> = t.split('/').map(|n| n.trim().to_ascii_uppercase()).collect();
+    // The input first.
+    names.sort_by_key(|n| n.ends_with('O'));
+    Ok(Some(names.join("/")))
 }
 
 fn set_plc_card_point(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -427,7 +436,7 @@ fn set_plc_card_point(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if designation.is_empty() {
             return Err(tr_fmt!("Missing parameter: {}", "designation"));
         }
-        let kind = signal_type(a)?.map(str::to_string);
+        let kind = signal_type(a)?;
         let points = &mut prj.plc_cards.entry(card.clone()).or_default().points;
         let at = points.iter().position(|p| p.designation.trim() == designation);
         if a.flag("remove") {
@@ -730,7 +739,7 @@ fn set_plc_point(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             prj.put_function_value(id, "plc.subdevice", &if n == 0 { String::new() } else { n.to_string() });
         }
         if let Some(t) = signal_type(a)? {
-            prj.put_function_value(id, "plc.signal_type", t);
+            prj.put_function_value(id, "plc.signal_type", &t);
         }
         for (param, key) in [("channel", "plc.channel_designation"), ("signal_range", "plc.signal_range"), ("data_type", "plc.data_type")] {
             if let Some(v) = a.str(param) {

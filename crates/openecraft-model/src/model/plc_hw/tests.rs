@@ -82,6 +82,7 @@ fn a_signal_type_names_one_or_two_functions() {
     assert_eq!(signal_functions("DI"), [(true, false)]);
     assert_eq!(signal_functions("di/do"), [(true, false), (false, false)]);
     assert_eq!(signal_functions("F-DO"), [(false, false)]);
+    assert_eq!(signal_functions("f-di"), [(true, false)]);
     assert_eq!(signal_functions("AI / AO"), [(true, true), (false, true)]);
     assert!(signal_functions("24 V DC").is_empty() && signal_functions("").is_empty());
 }

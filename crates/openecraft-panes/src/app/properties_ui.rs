@@ -26,6 +26,7 @@ pub enum Tab {
     Functions,
     Schemes,
     Values,
+    Gallery,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -74,6 +75,9 @@ pub struct PropertiesUi {
     pub device_grid: GridState,
     pub function_grid: GridState,
     pub values_grid: GridState,
+    pub gallery_filter: String,
+    /// The entry of the gallery selected, with the object it is shown at and what it gives there.
+    pub gallery: Option<(String, Option<(String, String)>)>,
 }
 
 impl PropertiesUi {
@@ -172,6 +176,8 @@ pub enum Step {
     Project(String, String),
     /// Adds what a property library holds.
     Import(Box<Library>),
+    /// Adds the entry of the property gallery to the project.
+    FromGallery(String),
 }
 
 /// An edit of the function definition or placement scheme being typed into: it stays open while the user types or
@@ -499,6 +505,56 @@ pub fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) -> bool
     format
 }
 
+/// The premade properties: a list to search, and the selected one with a preview and the button that adds it.
+pub fn gallery_tab(ui: &mut egui::Ui, prj: &Project, entries: &[&openecraft_core::property_gallery::Entry], st: &mut PropertiesUi, out: &mut Out, commands: bool) {
+    use openecraft_core::property_gallery::preview;
+    egui::Panel::left("gallery_list_panel").resizable(true).default_size(260.0).size_range(160.0..=440.0).show(ui, |ui| {
+        card(ui, |ui| {
+            ui.add(egui::TextEdit::singleline(&mut st.gallery_filter).hint_text(tr("Filter")).desired_width(f32::INFINITY));
+            ui.add_space(4.0);
+            egui::ScrollArea::vertical().id_salt("gallery_list").auto_shrink([false, false]).show(ui, |ui| {
+                for e in entries.iter().filter(|e| e.matches(&st.gallery_filter)) {
+                    let selected = st.gallery.as_ref().is_some_and(|(k, _)| *k == e.key);
+                    if ui.selectable_label(selected, e.title()).on_hover_text(e.description()).clicked() {
+                        // Looked for once, when it is selected: it may read the whole project.
+                        st.gallery = Some((e.key.to_string(), preview(prj, e).map(|(o, text)| (o.title(prj), text))));
+                    }
+                }
+            });
+        });
+    });
+    egui::CentralPanel::default().show(ui, |ui| {
+        card(ui, |ui| {
+            let Some((e, shown)) = st.gallery.as_ref().and_then(|(k, shown)| Some((entries.iter().find(|e| e.key == *k)?, shown))) else {
+                ui.weak(tr("Select a premade property. It is not part of the project until you add it; then its format can be changed like that of any other."));
+                return;
+            };
+            egui::ScrollArea::vertical().id_salt("gallery_details").auto_shrink([false, false]).show(ui, |ui| {
+                card_header(ui, &e.title());
+                ui.label(e.description());
+                ui.weak(format!("{}: {}", tr("Object"), e.class.title()));
+                ui.add_space(4.0);
+                if ui.add_enabled(commands, egui::Button::new(tr("Add to project"))).on_disabled_hover_text(tr("The plugin of properties is switched off")).clicked() {
+                    out.steps.push(Step::FromGallery(e.key.to_string()));
+                }
+                ui.add_space(6.0);
+                match shown {
+                    Some((object, text)) => {
+                        ui.label(RichText::new(tr_fmt!("Preview at {}", object)).strong());
+                        ui.label(RichText::new(text).monospace());
+                    }
+                    None => {
+                        ui.weak(tr("No object of this project gives a text for it"));
+                    }
+                }
+                ui.add_space(6.0);
+                ui.label(RichText::new(tr("Format")).strong());
+                ui.label(RichText::new(e.format.as_ref()).monospace());
+            });
+        });
+    });
+}
+
 /// The estimated steps of a format, in the warning colour above the limit of a slow one.
 pub fn steps_label(ui: &mut egui::Ui, steps: u64) {
     let mut text = RichText::new(steps.to_string());
@@ -756,9 +812,14 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
                 return;
             };
             let classes = ObjectClass::ALL;
-            if scheme.builtin {
+            // One of a standard is changed there: shown, and copied to be changed.
+            let standard = prj.shadowed(props::KIND, &scheme.name);
+            if scheme.builtin || standard.is_some() {
                 card(ui, |ui| {
                     card_header(ui, &scheme.title());
+                    if let Some(standard) = standard {
+                        ui.label(tr_fmt!("Standard: {}", standard));
+                    }
                     for e in &scheme.entries {
                         ui.label(properties::def(prj, &e.key).map(|d| d.title_of(&e.key)).unwrap_or_else(|| e.key.clone()));
                     }
@@ -1200,11 +1261,22 @@ fn origin_hint(origin: Origin) -> Option<String> {
 /// Menu that offers the property keys of some object classes; returns the chosen key.
 /// `editable`: only properties that can have values (function definition defaults).
 pub fn key_picker(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], editable: bool, label: &str) -> Option<String> {
-    key_picker_at(ui, prj, classes, editable, None, label)
+    key_menu(ui, prj, classes, (editable, false), None, label)
+}
+
+/// [`key_picker`] for the attribute blocks of a symbol, with the lists of its device: a block shows them, a formula at a
+/// function cannot read them.
+pub fn block_key_picker(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], label: &str) -> Option<String> {
+    key_menu(ui, prj, classes, (false, true), None, label)
 }
 
 /// [`key_picker`] that offers only the properties whose value may be set at `level`.
 pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], editable: bool, level: Option<OverrideLevel>, label: &str) -> Option<String> {
+    key_menu(ui, prj, classes, (editable, false), level, label)
+}
+
+/// The menu of the pickers: only `editable` properties, with the `device_lists` at the functions.
+fn key_menu(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], (editable, device_lists): (bool, bool), level: Option<OverrideLevel>, label: &str) -> Option<String> {
     let mut picked = None;
     // Stays open while the filter and index fields are used.
     let config = egui::containers::menu::MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
@@ -1215,7 +1287,7 @@ pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], 
         let fl = f.to_lowercase();
         egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
             for c in classes {
-                let defs: Vec<&PropDef> = properties::all_defs(prj).filter(|d| d.class == *c && (!editable || (!d.read_only && !d.field)) && !openecraft_core::settings::machine_only(&d.key) && level.is_none_or(|l| d.allows(l)) && (fl.is_empty() || d.title().to_lowercase().contains(&fl) || d.key.contains(&fl))).collect();
+                let defs: Vec<&PropDef> = properties::all_defs(prj).filter(|d| offered(d, *c, device_lists) && (!editable || (!d.read_only && !d.field && !d.is_list())) && !openecraft_core::settings::machine_only(&d.key) && level.is_none_or(|l| d.allows(l)) && (fl.is_empty() || d.title().to_lowercase().contains(&fl) || d.key.contains(&fl))).collect();
                 if defs.is_empty() {
                     continue;
                 }
@@ -1251,6 +1323,11 @@ pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], 
         }
     });
     picked
+}
+
+/// Whether a picker offers `d` under the class `c`: its own, and with `device_lists` those of the device at its functions.
+fn offered(d: &PropDef, c: ObjectClass, device_lists: bool) -> bool {
+    d.class == c || (device_lists && c == ObjectClass::Function && d.class == ObjectClass::Device && d.is_list())
 }
 
 /// The lists a symbol can show with a button that places all entries of one; gives its key and the distance of the entries in mm.
@@ -1359,6 +1436,10 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, st: &mut Proper
             edit_copy(session, "save_user_property", |prj| draft_definition(*draft).and_then(|d| properties::define(prj, d)))?;
             st.set_draft(None);
         }
+        Step::FromGallery(entry) => {
+            let answer = super::plugins_ui::run_named(session, plugins, "add_gallery_property", serde_json::json!({ "entry": entry }))?;
+            return Ok(Some(tr_fmt!("Property {} added", answer["key"].as_str().unwrap_or_default())));
+        }
         Step::Undefine(key, id) => {
             if !session.prj.property_db.properties.iter().any(|d| d.key == key && d.id == id) {
                 return Err(stale());
@@ -1416,6 +1497,7 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, st: &mut Proper
         }
         Step::DeleteScheme(name) => {
             edit_copy(session, "delete_property_scheme", |prj| {
+                prj.refuse_shadowed(props::KIND, &name)?;
                 if !prj.property_db.schemes.iter().any(|s| s.name == name) {
                     return Err(stale());
                 }
@@ -1427,12 +1509,14 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, st: &mut Proper
             }
         }
         Step::AddEntry(name, key) => edit_copy(session, "add_scheme_property", |prj| {
+            prj.refuse_shadowed(props::KIND, &name)?;
             let s = prj.property_db.schemes.iter_mut().find(|s| s.name == name).ok_or_else(stale)?;
             let y = s.entries.iter().map(|e| e.offset.y + 2.8).fold(0.0, f32::max);
             s.entries.push(PlacedProp { key, offset: openecraft_core::geom::p(0.0, y), ..Default::default() });
             Ok(())
         })?,
         Step::RemoveEntry(name, row, key) => edit_copy(session, "remove_scheme_property", |prj| {
+            prj.refuse_shadowed(props::KIND, &name)?;
             let s = prj.property_db.schemes.iter_mut().find(|s| s.name == name).ok_or_else(stale)?;
             if s.entries.get(row).is_none_or(|e| e.key != key) {
                 return Err(stale());
@@ -1566,6 +1650,7 @@ pub fn property_db_pane(session: &mut Session, plugins: &Plugins, st: &mut Prope
                 (Tab::Functions, tr("Function definitions")),
                 (Tab::Schemes, tr("Placement schemes")),
                 (Tab::Values, tr("Values")),
+                (Tab::Gallery, tr("Gallery")),
             ],
             &mut st.tab,
         );
@@ -1587,6 +1672,7 @@ pub fn property_db_pane(session: &mut Session, plugins: &Plugins, st: &mut Prope
             Tab::Functions => functions_tab(ui, prj, st, &mut out, commands),
             Tab::Schemes => schemes_tab(ui, prj, st, &mut out, commands),
             Tab::Values => values_tab(ui, session.values(), st, &mut out),
+            Tab::Gallery => gallery_tab(ui, prj, &plugins.gallery().collect::<Vec<_>>(), st, &mut out, commands),
         }
     });
     action = action.or(out.action.take());

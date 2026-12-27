@@ -71,7 +71,7 @@ mod kept;
 mod section_rights;
 pub use folders::{folder_path, folders_path, valid_folder, valid_folder_name, FolderList, FolderRename, FolderRequest, ProjectMove};
 pub use kept::{keep, kept_from_json, kept_to_json, restore, Kept, KeptReason, MAX_KEPT};
-pub use section_rights::{held, check_section_grants, section_scope, ReadOnly, SectionRights};
+pub use section_rights::{held, check_section_grants, kept_symbols, section_scope, ReadOnly, SectionRights};
 
 pub const API_PREFIX: &str = "/api/v1";
 pub const DEFAULT_PORT: u16 = 8091;
@@ -702,14 +702,6 @@ impl Rights {
         Rights { project: Some(role.rights().iter().copied().collect()), functions: Some(role.function_rights().iter().copied().collect()) }
     }
 
-    /// The rights `access` gives on the project `scope`.
-    pub fn of_access(project: &Access<ProjectRight>, functions: &Access<FunctionRight>, scope: &str) -> Rights {
-        Rights {
-            project: Some(ProjectRight::ALL.iter().copied().filter(|r| project.allows(scope, *r)).collect()),
-            functions: Some(FunctionRight::ALL.iter().copied().filter(|r| functions.allows(scope, *r)).collect()),
-        }
-    }
-
     pub fn may(&self, right: ProjectRight) -> bool {
         self.project.as_ref().is_none_or(|set| set.contains(&right))
     }
@@ -1228,6 +1220,7 @@ fn with_data(out: &mut Project, src: &Project) {
         page_types,
         scripts,
         numbering_schemes,
+        comparison_schemes,
         collected_files,
         record_kinds,
         records,
@@ -1306,6 +1299,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.page_types = page_types.clone();
     out.scripts = scripts.clone();
     out.numbering_schemes = numbering_schemes.clone();
+    out.comparison_schemes = comparison_schemes.clone();
     out.collected_files = collected_files.clone();
     out.record_kinds = record_kinds.clone();
     out.records = records.clone();
@@ -1382,6 +1376,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         page_types,
         scripts,
         numbering_schemes,
+        comparison_schemes,
         collected_files,
         record_kinds,
         records,
@@ -1459,6 +1454,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *page_types == b.page_types
         && *scripts == b.scripts
         && *numbering_schemes == b.numbering_schemes
+        && *comparison_schemes == b.comparison_schemes
         && *collected_files == b.collected_files
         && *record_kinds == b.record_kinds
         && *records == b.records
@@ -1577,12 +1573,6 @@ impl Shared {
             .into_iter()
             .filter(|t| !owned.contains(*t) && !self.requested.contains(t) && !self.fresh.contains(t))
             .collect()
-    }
-
-    /// `prj` has changes the server takes on saving.
-    pub fn has_changes(&self, prj: &Project) -> bool {
-        let owned = self.owned();
-        self.base.review != prj.review || self.base.inspection != prj.inspection || changes(&self.base, prj).into_iter().any(|t| owned.contains(t))
     }
 
     /// `prj` with `targets`, and what they cannot be separated from ([`with_tied`]), set back to the server's version.

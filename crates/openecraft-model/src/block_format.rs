@@ -150,6 +150,14 @@ impl Parsed {
     }
 }
 
+/// Whether a text is a format or a list, without a project: why not, with the place.
+pub fn check_syntax(text: &str) -> Result<(), String> {
+    if text.trim().is_empty() {
+        return Err(openecraft_i18n::tr("The format is empty").into());
+    }
+    Parsed::new(text).map(|_| ()).map_err(|e| describe(text, &e))
+}
+
 // -------------------------------------------------------------------------- programs
 
 /// How many compiled programs are kept; the cache starts over when it is full.
@@ -226,13 +234,14 @@ pub struct SetSizes {
     pub target: u64,
     pub device_parts: u64,
     pub channels: u64,
+    pub station_cards: u64,
 }
 
 impl Default for SetSizes {
     /// What a definition alone is estimated with: a device of some functions with a few
     /// connection points each, each wired to a few others.
     fn default() -> SetSizes {
-        SetSizes { functions: 8, connection_points: 16, target: 4, device_parts: 4, channels: 16 }
+        SetSizes { functions: 8, connection_points: 16, target: 4, device_parts: 4, channels: 16, station_cards: 16 }
     }
 }
 
@@ -292,7 +301,8 @@ impl SetSizes {
         let device_pins = by_device.values().map(|e| e.1).max().unwrap_or(1).max(most_pins);
         let channels = channels_of.into_values().max().unwrap_or(1).max(1);
         let device_parts = prj.devices.values().map(|d| d.parts.len() as u64).max().unwrap_or(1).max(1);
-        SetSizes { functions, connection_points: device_pins, target: most_wires, device_parts, channels }
+        let station_cards = (prj.plc_cards.len() as u64).max(1);
+        SetSizes { functions, connection_points: device_pins, target: most_wires, device_parts, channels, station_cards }
     }
 
     /// The most elements the set of a name may have, 1 for a name that is no set.
@@ -300,9 +310,10 @@ impl SetSizes {
         match name {
             "device_functions" => self.functions,
             "connection_points" => self.connection_points,
-            "target" => self.target,
+            "target" | "signal_target" => self.target,
             "device_parts" => self.device_parts,
             "channels" => self.channels,
+            "station_cards" => self.station_cards,
             _ => 1,
         }
     }
@@ -806,7 +817,7 @@ fn link_element(node: &Node) -> Option<String> {
     match node {
         Node::Object(Object::Page(id)) => Some(format!("page:{id}")),
         Node::Object(Object::Function(id)) | Node::Pin { symbol: id, .. } | Node::Channel { symbol: id, .. } => Some(format!("function:{id}")),
-        Node::Object(Object::Device(tag)) | Node::PartReference { device: tag, .. } => Some(format!("device:{tag}")),
+        Node::Object(Object::Device(tag)) | Node::PartReference { device: tag, .. } | Node::Card { device: tag } => Some(format!("device:{tag}")),
         Node::Object(_) => None,
     }
 }
@@ -912,6 +923,9 @@ pub fn stored_text(d: &PropDef, v: &Value) -> String {
 
 /// Why a block property of an object has no value, if its format fails there.
 pub fn error(prj: &Project, obj: &Object, key: &str) -> Option<String> {
+    if key == properties::AUTOMATIC_TEXT {
+        return properties::automatic_text_error(prj, obj);
+    }
     let d = properties::def(prj, key).filter(|d| !d.format.is_empty())?;
     if properties::block_own(prj, obj, d, key).is_some() {
         return None;
@@ -1278,6 +1292,7 @@ fn label(prj: &Project, node: &Node) -> Value {
             let name = if name.is_empty() { (pin + 1).to_string() } else { name };
             Value::Text(if tag.is_empty() { name } else { format!("{tag}:{name}") })
         }
+        Node::Card { device } => Value::Text(device.clone()),
         Node::Channel { symbol, channel } => {
             let tag = properties::find_symbol(prj, *symbol).map(|(_, s)| s.tag.clone()).unwrap_or_default();
             let name = path::element_value(prj, node, "name").map(|v| v.to_text()).filter(|n| !n.is_empty()).unwrap_or_else(|| (channel + 1).to_string());

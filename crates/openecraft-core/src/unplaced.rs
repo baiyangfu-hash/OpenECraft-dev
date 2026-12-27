@@ -112,12 +112,13 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
     let templates: HashMap<&str, Vec<parts::FunctionTemplate>> = cards.iter()
         .map(|c| (c.as_str(), parts::available_functions(prj, None, c).into_iter().filter(|t| plc(t.kind)).collect::<Vec<_>>()))
         .filter(|(_, t)| !t.is_empty()).collect();
-    let mut open: HashMap<&str, Vec<Vec<String>>> = HashMap::new();
+    let mut open: HashMap<&str, Vec<parts::FunctionTemplate>> = HashMap::new();
     if !templates.is_empty() {
         for (tag, list) in parts::all_reserve_functions(prj, None) {
-            open.insert(tag, list.into_iter().filter(|t| plc(t.kind)).map(|t| t.pin_list()).collect());
+            open.insert(tag, list.into_iter().filter(|t| plc(t.kind)).collect());
         }
     }
+    let is_input = |t: &parts::FunctionTemplate| matches!(t.kind, FnKind::PlcInput | FnKind::PlcAnalogInput);
     for card in &cards {
         let own = symbols.get(card.as_str()).map(Vec::as_slice).unwrap_or_default();
         let first = out.len();
@@ -162,12 +163,13 @@ pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {
         let analog=matches!(desc.kind,crate::model::devdesc::ModuleKind::AnalogInput|crate::model::devdesc::ModuleKind::AnalogOutput);
         for (input, n, symbol) in [(true, desc.inputs, if analog {"plc_ai"} else {"plc_in"}), (false, desc.outputs, if analog {"plc_ao"} else {"plc_out"})] {
             // A card whose part has PLC templates offers its open ones in this direction, each on the next free
-            // address, with their connection points and channel data (F10.2); another card its free addresses.
-            let templated = templates.contains_key(card.as_str());
-            let mut offered = templates.get(card.as_str()).into_iter().flatten()
-                .filter(|t| matches!(t.kind, FnKind::PlcInput | FnKind::PlcAnalogInput) == input)
-                .filter(|t| open.get(card.as_str()).is_some_and(|o| o.contains(&t.pin_list())))
-                .filter(|t| !kept.get(card.as_str()).into_iter().flatten().any(|p| vec![p.designation.trim().to_string()] == t.pin_list()));
+            // address, with their connection points and channel data (F10.2); another card, and a direction none of
+            // the templates has, its free addresses.
+            let serves = |t: &parts::FunctionTemplate| is_input(t) == input || crate::model::plc_hw::signal_functions(&t.signal_type).iter().any(|f| f.0 == input);
+            let templated = templates.get(card.as_str()).is_some_and(|list| list.iter().any(serves));
+            let mut offered = open.get(card.as_str()).into_iter().flatten()
+                .filter(|t| is_input(t) == input)
+                .filter(|t| !kept.get(card.as_str()).into_iter().flatten().any(|p| t.pin_list().iter().any(|pin| pin == p.designation.trim())));
             for ch in 0..n {
                 let addr = if analog { crate::plc_hw::card_word_address(prj, card, input, ch, None) } else { crate::plc_hw::card_address(prj, card, input, ch) };
                 if hardware.contains(&(input,ch)) || placed.contains(&crate::plc::address_key(&addr)) || out[first..].iter().any(|p| p.label == addr) {

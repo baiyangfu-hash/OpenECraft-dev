@@ -634,6 +634,12 @@ pub(super) const ROWS: &[Row] = &[
     r("function.io_address", tr_const!("I/O point address"), Function, General, Text, "").idx(128).ro(),
     r("function.io_description", tr_const!("I/O point description"), Function, General, MultiLine, "").idx(128).ro(),
     r("function.io_location", tr_const!("I/O point location"), Function, General, Text, "").idx(128).ro(),
+    // The function text entered, else what the format of the function, its definition or the project gives (#1813).
+    r("function.automatic_text", tr_const!("Automatic function text"), Function, General, MultiLine, "").ro(),
+    r("function.automatic_text_format", tr_const!("Format of the automatic function text"), Function, General, MultiLine, ""),
+    // The location as a cross reference shows it on the page it is drawn on (#1813).
+    r("function.short_position", tr_const!("Position as a cross reference"), Function, General, Text, "").ro(),
+    r("project.regenerate_report_blocks", tr_const!("Generate report blocks that are out of date again after a batch"), Project, General, Bool, "").setting(),
     // The channel designation of a PLC point (F10.2, E-10-011); without one the point shows that of its template.
     r("plc.channel_designation", tr_const!("Channel designation"), PlcPoint, Plc, Text, ""),
 ];

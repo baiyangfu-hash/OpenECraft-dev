@@ -49,7 +49,8 @@ impl Point {
         }
         let functions = crate::model::plc_hw::signal_functions(&self.signal_type);
         if functions.len() > 1 {
-            return MULTI_KINDS.iter().find(|(f, _)| f[..] == functions[..2]).map_or("IO", |(_, k)| k);
+            // In either order (`DO/DI`).
+            return MULTI_KINDS.iter().find(|(f, _)| f.iter().all(|f| functions.contains(f))).map_or("IO", |(_, k)| k);
         }
         if self.direction.is_none() { return "IO"; }
         match (self.analog_type.is_some(), self.input) {
@@ -276,6 +277,9 @@ pub fn representations(prj: &Project, nl: &Netlist) -> Vec<Point> {
             let group = point_group(prj, s);
             let terminal = s.pins.get(signal_pin).cloned().unwrap_or_default();
             let data = channel_data(prj, s, &terminal, templates.of(prj, &s.tag, s.id, None));
+            // The exports write the type of an analog point: the one chosen for it, as for a channel of a module.
+            let chosen = Some(&data.data_type).filter(|t| !t.is_empty() && !t.eq_ignore_ascii_case("BOOL"));
+            let analog_type = analog_type.map(|t| chosen.cloned().unwrap_or(t));
             v.push(Point {
                 page: pi,
                 sym: si,

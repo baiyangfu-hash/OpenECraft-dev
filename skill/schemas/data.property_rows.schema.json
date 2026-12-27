@@ -6948,8 +6948,6 @@
                     "DO",
                     "AI",
                     "AO",
-                    "DI/DO",
-                    "AI/AO",
                     "F-DI",
                     "F-DO"
                   ]
@@ -8419,7 +8417,28 @@
           "description": "Drive: device type",
           "title": "function.drive_device_type"
         },
-        "0.535": {
+        "0.536": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Format of the automatic function text",
+          "title": "function.automatic_text_format"
+        },
+        "0.539": {
           "anyOf": [
             {
               "additionalProperties": false,

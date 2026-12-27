@@ -176,7 +176,7 @@ pub struct CardPoint {
 /// The functions of a signal type (E-10-013): input and analog of each, in the order written (`DI/DO`: a digital
 /// input and a digital output). F-DI and F-DO are the digital ones of a safety card; anything else has none.
 pub fn signal_functions(signal_type: &str) -> Vec<(bool, bool)> {
-    signal_type.split('/').filter_map(|t| match t.trim().trim_start_matches("F-").to_ascii_uppercase().as_str() {
+    signal_type.split('/').filter_map(|t| match t.trim().to_ascii_uppercase().trim_start_matches("F-") {
         "DI" => Some((true, false)),
         "DO" => Some((false, false)),
         "AI" => Some((true, true)),

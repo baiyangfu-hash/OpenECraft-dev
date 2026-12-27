@@ -46,7 +46,7 @@ navigator.
 ## Design
 
 1. **Channel data are four texts**: channel designation, signal type, signal range, data type (`plc::ChannelData`).
-   A single point keeps its own as built-in properties (`plc.channel_designation`, new, 535; `plc.signal_type`,
+   A single point keeps its own as built-in properties (`plc.channel_designation`, new, 539; `plc.signal_type`,
    `plc.signal_range`, `plc.data_type`). What a point lacks it takes from the point its card keeps with its
    designation (design 3), then from the function template of the card's part the point fills
    (`parts::pair_templates`, paired once per card). They are read, not copied on part selection: a changed
@@ -68,7 +68,7 @@ navigator.
 ## File format
 
 New optional fields only: `PlcCard.points`, `FunctionTemplate.channel`, `signal_type`, `signal_range`,
-`data_type`, and the built-in property 535. They belong to the unreleased format 2026.12.24
+`data_type`, and the built-in property 539. They belong to the unreleased format 2026.12.24
 ([versions.md](../../architecture/versions.md)); older files have none and read as before, no converter.
 
 ## Pull requests

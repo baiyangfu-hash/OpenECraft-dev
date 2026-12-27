@@ -123,6 +123,7 @@ Conductor	Ledare
 Conductor material	Ledarmaterial
 Configurator	Konfigurator
 Connect	Anslut
+Connected devices	Anslutna apparater
 Connected to	Ansluten till
 Connecting…	Ansluter…
 Connection class	Förbindelseklass
@@ -190,6 +191,7 @@ Device tag	Apparatbeteckning
 Device tag of the board (default: the next free one)	Kretskortets apparatbeteckning (standard: nästa lediga)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparat som stativets jordledare går till (jordnings- eller potentialutjämningsskena); tom: ingen
 Device {}	Apparat {}
+Device {} already exists	Apparat {} finns redan
 Devices	Apparater
 Diameter (mm)	Diameter (mm)
 Dimensions	Mått
@@ -365,7 +367,7 @@ Legal and privacy	Juridisk information och integritet
 Legal notice	Juridisk information
 Legal notice of the operator, disclaimer and privacy notice	Operatörens juridiska information, ansvarsfriskrivning och integritetsmeddelande
 Length	Längd
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Längd i mm som räknas för ledningar och slangar mellan kabelkanaler (0: som ritad)
+Length counted for what runs along it, in mm (0: as drawn)	Längd i mm som räknas för allt som dras längs den (0: som ritad)
 Letter-code class	Bokstavskodsklass
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Bokstäverna A till Z, fler godtagna koder efter | (QA|FC); tomt: symbolernas bokstäver
 Level	Nivå
@@ -448,6 +450,7 @@ Name of the copy	Kopians namn
 Name of the plot, e.g. the cadastral parcel	Tomtens namn, t.ex. fastighetsbeteckningen
 Name of the point, e.g. a survey point	Punktens namn, t.ex. en mätpunkt
 Name of the template	Mallens namn
+Name of the title block	Namnrutans namn
 Net	Nät
 Never	Aldrig
 New group	Ny grupp
@@ -643,6 +646,7 @@ Power (kW)	Effekt (kW)
 Power loss	Effektförlust
 Power supply unit	Nätaggregat
 Pre-planning	Förplanering
+Preferred: the routing takes a longer way along it	Föredragen: dragningen tar en längre väg längs den
 Press	Press
 Previous page	Föregående sida
 Price	Pris
@@ -765,6 +769,7 @@ Saved catalog {}	Katalog {} sparad
 Saved user {}	Användare {} sparad
 Saved {}	{} sparad
 Scale	Skala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Ritningens skala: 20 för en i 1:20, vars ritningshuvud är ritat 20 gånger så stort (standard: 1)
 Scenarios	Scenarier
 Schematic	Kretsschema
 Screw	Skruv
@@ -939,6 +944,7 @@ Unknown macro	Okänt makro
 Unknown macro box	Okänd makroruta
 Unknown name {} in the formula	Okänt namn {} i formeln
 Unknown node: {}	Okänd nod: {}
+Unknown object class: {}	Okänd objektklass: {}
 Unknown option {}	Okänt alternativ {}
 Unknown parameter: {}	Okänd parameter: {}
 Unknown part: {}	Okänd artikel: {}

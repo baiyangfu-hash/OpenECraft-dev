@@ -5,3 +5,4 @@
   symbol (`set_plc_card_point`): they are listed in `get_plc_points`, in the unplaced functions
   of the navigator and in a tab of the PLC pane until a point with their designation is placed.
   The open PLC functions of a card's part are offered there with their channel and signal range.
+  The PLC tag exports write the data type chosen for an analog point.

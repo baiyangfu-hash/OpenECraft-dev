@@ -588,6 +588,9 @@ fn a_point_with_two_functions_shows_both() {
     assert_eq!((point(&points, 31)["kind"].as_str(), point(&points, 31)["signal_type"].as_str()), (Some("DI/DO"), Some("DI/DO")));
     run(&mut s, "set_plc_point", json!({ "symbol": 31, "signal_type": "DO" })).unwrap();
     assert_eq!(point(&run(&mut s, "get_plc_points", json!({})).unwrap(), 31)["kind"], "DI", "a single signal type keeps the symbol's direction");
+    let set = run(&mut s, "set_plc_point", json!({ "symbol": 31, "signal_type": "do / di" })).unwrap();
+    assert_eq!(set["signal_type"], "DI/DO", "as the property lists it");
+    assert!(run(&mut s, "set_plc_point", json!({ "symbol": 31, "signal_type": "DI/DI" })).is_err());
     run(&mut s, "set_plc_point", json!({ "symbol": 30, "signal_type": "AI/AO" })).unwrap();
     assert_eq!(point(&run(&mut s, "get_plc_points", json!({})).unwrap(), 30)["kind"], "AI/AO");
 }
@@ -621,6 +624,33 @@ fn a_point_without_a_placed_symbol_stays_in_the_project_and_is_listed() {
     assert!(run(&mut s, "set_plc_card_point", json!({ "card": "-A3", "designation": "4", "remove": true })).is_err());
     assert!(run(&mut s, "set_plc_card_point", json!({ "card": "-M7", "designation": "1" })).unwrap_err().contains("is not a PLC device"));
     assert!(run(&mut s, "set_plc_card_point", json!({ "card": "-A3", "designation": " " })).is_err());
+}
+
+#[test]
+fn a_direction_without_templates_keeps_its_free_addresses() {
+    use openecraft_core::model::devdesc::{DeviceDescription, ModuleKind};
+    let mut prj = templates_card();
+    prj.pages[0].symbols.clear();
+    prj.parts[0].functions.retain(|t| t.kind == FnKind::PlcInput);
+    prj.parts[0].functions[0].signal_type = "DI".into();
+    prj.plc.descriptions.push(DeviceDescription { id: "MIX".into(), kind: ModuleKind::DigitalMixed, inputs: 2, outputs: 2, ..Default::default() });
+    prj.plc_cards.entry("-A3".into()).or_default().device = "MIX".into();
+    let offered = |prj: &Project| openecraft_core::unplaced::plc_channels(prj).into_iter().map(|u| (u.symbol, u.pins)).collect::<Vec<_>>();
+    let output = ("plc_out", Vec::<String>::new());
+    assert_eq!(offered(&prj), [("plc_in", vec!["3".to_string()]), output.clone(), output]);
+    // A point of two functions serves the outputs too.
+    prj.parts[0].functions[0].signal_type = "DI/DO".into();
+    assert_eq!(offered(&prj), [("plc_in", vec!["3".to_string()])]);
+}
+
+#[test]
+fn an_analog_point_is_exported_with_the_data_type_chosen_for_it() {
+    let mut prj = templates_card();
+    prj.pages[0].symbols[0].label = "IW64".into();
+    prj.put_function_value(30, "plc.data_type", "WORD");
+    let nl = openecraft_core::netlist::Netlist::build(&prj, true);
+    let table = openecraft_core::plc::symbol_table(&prj, &nl);
+    assert!(table.contains(";WORD;%IW64;"), "{table}");
 }
 
 #[test]
