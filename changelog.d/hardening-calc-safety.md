@@ -34,6 +34,7 @@
   the setting where they withstand the energy the breaker lets through. A relay or motor protection switch
   that can only be set far above the current of its motor is an error.
 - **Conductors in parallel** between the same connection points count together where they are alike, otherwise
-  they are not verified. A cable to a load without a rated current is reported.
+  they are not verified. A cable to a load without a rated current is reported; the *Rated current* of a
+  motor or another load can be entered at the device too, for example while no part is chosen.
 - **Load calculation:** the message and the report name the diversity factor the current of a protective
   device is reduced by.

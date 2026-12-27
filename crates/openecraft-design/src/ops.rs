@@ -1992,6 +1992,41 @@ pub fn delete_page(prj: &mut Project, page: usize) -> Result<Page, &'static str>
     Ok(prj.pages.remove(page))
 }
 
+/// Renames the enclosure or room `ei` with what refers to it by its name: its copper bars and
+/// manufacturing jobs, the rooms of installation plan pages and its place in the plant layout
+/// (unless a device has that tag).
+pub fn rename_enclosure(prj: &mut Project, ei: usize, name: &str) -> Result<(), String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(tr("An enclosure needs a name").to_string());
+    }
+    let layout = &prj.layout;
+    if layout.enclosures.iter().enumerate().any(|(i, e)| i != ei && e.name == name) || layout.buildings.iter().any(|b| b.name == name) {
+        return Err(tr_fmt!("{} exists already", name));
+    }
+    let old = std::mem::replace(&mut prj.layout.enclosures[ei].name, name.into());
+    if old == name || old.is_empty() || prj.layout.enclosures.iter().any(|e| e.name == old) {
+        return Ok(());
+    }
+    let made = &mut prj.layout.manufacturing;
+    let named = made.bars.iter_mut().map(|b| &mut b.enclosure).chain(made.jobs.iter_mut().map(|j| &mut j.enclosure));
+    named.filter(|n| **n == old).for_each(|n| *n = name.into());
+    for room in prj.pages.iter_mut().filter(|page| page.plan.rooms.contains(&old)).flat_map(|page| &mut page.plan.rooms) {
+        if *room == old {
+            *room = name.into();
+        }
+    }
+    if !crate::structure::device_tags(prj).contains(&old) {
+        use crate::structure::tag_fields::{visit, Kind};
+        visit(prj, &mut |kind, text| {
+            if matches!(kind, Kind::Place) && *text == old {
+                *text = name.into();
+            }
+        });
+    }
+    Ok(())
+}
+
 /// Adds a cable with the next free tag (`W`, or the code of cables in the project's
 /// letter codes) in `structure`. Returns its tag.
 pub fn add_cable(prj: &mut Project, structure: &str) -> String {
