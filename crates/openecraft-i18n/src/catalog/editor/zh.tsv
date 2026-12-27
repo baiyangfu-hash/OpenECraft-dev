@@ -1231,7 +1231,7 @@ Harness {} cannot be told from another one by its tag: rename it	线束 {} 无�
 Harness {} has blanks around its tag: remove them	线束 {} 的标记前后有空格：请删除
 Head (CPU / coupler)	头模块（CPU / 耦合器）
 Header	标题
-Header area	页眉区域
+Header area	标题区域
 Header row	标题行
 Heading {}	标题 {}
 Headings	标题
