@@ -509,7 +509,6 @@ Hose number prefix, e.g. H	Prefix för slangnummer, t.ex. H
 Hoses / pipes: length in m	Slangar / rör: längd i m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Slangar / rör: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; tomt = projektstandard)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Slangar, fluidnät och fluidgrupper, el-fluid-länkar och PCT-slingor
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Hur kontaktavbildningar ritas: mirror (kontakterna med sina anslutningspunkter, standard) eller cross (korsreferenserna under en slutande och en brytande kontakt)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Hur långt den hänger under taket i mm (0: i taket)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Hur långt det är neddraget från fönstrets överkant, 0 (uppe) till 1 (helt nere)
 Hyperlink (URL)	Hyperlänk (URL)

@@ -505,7 +505,6 @@ Hose number prefix, e.g. H	호스 번호 접두사(예: H)
 Hoses / pipes: length in m	호스 / 배관: 길이(m)
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	호스 / 배관: 매체(compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product, 비우면 프로젝트 기본값)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	호스, 유체 네트 및 그룹, 전기-유체 링크 및 PCT 루프
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	접점 이미지를 그리는 방식: mirror(접점과 연결 지점, 기본값) 또는 cross(a접점과 b접점 아래의 상호 참조)
 How far it hangs below the ceiling in mm (0: on the ceiling)	천장 아래로 매달린 정도(mm) (0: 천장에 붙음)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	창문 위쪽 가장자리에서 내려간 정도, 0(위) ~ 1(끝까지 아래)
 Hyperlink (URL)	하이퍼링크(URL)

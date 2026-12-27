@@ -509,7 +509,6 @@ Hose number prefix, e.g. H	Voorvoegsel van de slangnummers, bijv. H
 Hoses / pipes: length in m	Slangen / buizen: lengte in m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Slangen / buizen: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; leeg = projectstandaard)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Slangen, fluïdumnetten en -groepen, elektro-fluïdumkoppelingen en PCT-lussen
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Hoe contactspiegels worden getekend: mirror (de contacten met hun aansluitpunten, standaard) of cross (de kruisverwijzingen onder een maakcontact en een verbreekcontact)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Hoe ver het onder het plafond hangt in mm (0: op het plafond)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Hoe ver het is neergelaten vanaf de bovenkant van het raam, 0 (omhoog) tot 1 (helemaal omlaag)
 Hyperlink (URL)	Hyperlink (URL)

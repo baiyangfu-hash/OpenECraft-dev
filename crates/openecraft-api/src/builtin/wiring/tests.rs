@@ -94,7 +94,7 @@ fn cross_reference_settings() {
     assert_eq!(x["contact_image_form"].as_str(), Some("mirror"));
     let x = run(&mut s, "set_cross_references", json!({ "contact_image_form": "cross" })).unwrap();
     assert_eq!(x["contact_image_form"].as_str(), Some("cross"));
-    assert!(run(&mut s, "set_cross_references", json!({ "contact_image_form": "table" })).is_err());
+    assert!(run(&mut s, "set_cross_references", json!({ "contact_image_form": "circle" })).is_err());
     assert_eq!(s.project().unwrap().xref.contact_image_form, openecraft_core::model::ContactImageForm::Cross);
 }
 

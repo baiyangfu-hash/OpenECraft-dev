@@ -276,6 +276,18 @@ gibt) und darunter die Querverweise der Kontakte in ihren Spalten, einen Wechsle
 beiden. Befehle:
 `set_cross_references --contact_image_place --contact_image_form`, `place_contact_image`.
 
+*Tabelle mit Querverweisen* ist eine linierte Tabelle mit einer Spalte je Kontaktart; ihre
+Überschriften sind die Kontakte selbst oder eigene Texte, und ein noch nicht platzierter
+Kontakt des Artikels steht dort mit seinen Anschlusspunkten. Weitere Optionen setzen die
+Querverweise nach links, ordnen die Kontakte senkrecht nebeneinander an, unterstreichen die
+Querverweise der öffnenden Kontakte, verkleinern die Texte, blenden die erste oder zweite
+Bezeichnung aus und lassen nicht platzierte Kontakte weg. *Kontaktspiegel mit eigenen
+Einstellungen* in der *Eigenschaftsplatzierung* gibt einem Gerät eine eigene Form und eigene
+Optionen, die vor denen des Projekts gelten; *Kein Kontaktspiegel* als Platz führt seine
+Kontakte stattdessen als Querverweise beim Kennzeichen auf, und jeder andere Platz zeichnet
+einen, auch wenn das Projekt keine zeichnet. Ein vom Symbol gespeichertes Platzierungsschema
+trägt diese Einstellungen. Befehl: `set_contact_image` (mit `id` für ein Gerät).
+
 Neben dem Unterbrechungspunkt mit offenem Pfeil hat die Bibliothek einen kompakten (*Unterbrechungspunkt, kompakt*, `intr_compact`): ein kurzer Stiel mit einem kleinen gefüllten Pfeil und dem Namen neben der Spitze, für dichte Verteilerzeichnungen. Er verhält sich in allem wie der andere: Richtung, Ketten und Querverweise kommen aus seiner Funktion, nicht aus seiner Zeichnung, und das Ersetzen des einen durch den anderen behält sie.
 
 In einer Kette verweist ein abgehender Unterbrechungspunkt (sein Pfeil zeigt nach rechts

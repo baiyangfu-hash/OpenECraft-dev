@@ -415,6 +415,7 @@ Archive and version	Archiv und Version	Archive et version	Archivo y versión
 Archive project…	Projekt archivieren…	Archiver le projet…	Archivar proyecto…
 Arms	Arme	Bras	Brazos
 Arrange	Anordnen	Disposer	Distribuir
+Arrange vertically	Senkrecht anordnen	Disposer verticalement	Disponer en vertical
 Arrangement of {}	Anordnung von {}	Disposition de {}	Disposición de {}
 Array	Feld	Champ	Campo
 Arrow at the end	Pfeil am Ende	Flèche à la fin	Flecha al final
@@ -967,6 +968,7 @@ Consecutive addresses from the start byte, in schematic order	Aufeinanderfolgend
 Contact image below coils	Kontaktspiegel unter Spulen	Image de contacts sous les bobines	Imagen de contactos bajo las bobinas
 Contact image of coils and overload relays	Kontaktspiegel von Spulen und Motorschutzrelais	Image de contacts des bobines et des relais thermiques	Imagen de contactos de bobinas y relés térmicos
 Contact image placed by hand	Kontaktspiegel von Hand platziert	Image de contacts placée manuellement	Imagen de contactos colocada a mano
+Contact image with settings of its own	Kontaktspiegel mit eigenen Einstellungen	Image de contacts avec ses propres réglages	Imagen de contactos con ajustes propios
 Contacts with connection points	Kontakte mit Anschlusspunkten	Contacts avec points de connexion	Contactos con puntos de conexión
 Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options).	Inhalt einer inaktiven Option wird nicht ausgewertet, berichtet oder exportiert. Auf seiner Seite ist er blass gezeichnet oder ausgeblendet (Ansicht › Ausgeschaltete Optionen).	Le contenu d'une option inactive n'est ni évalué, ni listé dans les rapports, ni exporté. Sur sa page, il est dessiné en pâle ou masqué (Affichage › Options désactivées).	El contenido de una opción inactiva no se evalúa, ni se incluye en los informes, ni se exporta. En su página se dibuja atenuado o queda oculto (Ver › Opciones desactivadas).
 Context	Kontext	Contexte	Contexto
@@ -1065,6 +1067,7 @@ Creating the branch	Der Zweig wird erzeugt	Création de la branche	Creando la ra
 Creating the folder {}…	Ordner {} wird angelegt…	Création du dossier {}…	Creando la carpeta {}…
 Creating the work tree	Arbeitsverzeichnis wird erstellt	Création du répertoire de travail	Creando el árbol de trabajo
 Creating {} as a copy of {}…	{} wird als Kopie von {} angelegt…	Création de {} comme copie de {}…	Creando {} como copia de {}…
+Cross references on the left	Querverweise links	Renvois à gauche	Referencias cruzadas a la izquierda
 Cross references…	Querverweise…	Renvois…	Referencias cruzadas…
 Cross with cross references	Kreuz mit Querverweisen	Croix avec renvois	Cruz con referencias cruzadas
 Cross-select mode	Querauswahl-Modus	Mode de sélection croisée	Modo de selección cruzada
@@ -1467,6 +1470,7 @@ Embeds the file in the project (replaces the current one)	Bettet die Datei ins P
 Emergency	Notbetrieb	Secours	Emergencia
 Emergency lighting	Notbeleuchtung	Éclairage de secours	Alumbrado de emergencia
 Emergency unit	Notlichtbaustein	Module de secours	Kit de emergencia
+Empty: the contact itself	Leer: der Kontakt selbst	Vide : le contact lui-même	Vacío: el propio contacto
 Enabled	Aktiviert	Activé	Activado
 Enclosure system	Gehäusesystem	Système d'armoire	Sistema de armario
 Enclosure {} added	Gehäuse {} angelegt	Enveloppe {} ajoutée	Envolvente {} añadida
@@ -1834,6 +1838,9 @@ Hash	Hash	Hash	Hash
 Head (CPU / coupler)	Kopf (CPU / Koppler)	Tête (CPU / coupleur)	Cabecera (CPU / acoplador)
 Header	Überschrift	En-tête	Encabezado
 Header row	Kopfzeile	Ligne d'en-tête	Fila de encabezado
+Heading of main contacts	Überschrift der Hauptkontakte	En-tête des contacts principaux	Encabezado de los contactos principales
+Heading of normally closed contacts	Überschrift der Öffner	En-tête des contacts NF	Encabezado de los contactos NC
+Heading of normally open contacts	Überschrift der Schließer	En-tête des contacts NO	Encabezado de los contactos NA
 Heat map	Wärmebild	Carte thermique	Mapa térmico
 Heated to {} % of what trips it	Zu {} % bis zur Auslösung erwärmt	Échauffé à {} % du déclenchement	Calentado al {} % del disparo
 Heating elements, heating circuit manifolds and control boxes	Heizelemente, Heizkreisverteiler und Regelboxen	Éléments chauffants, collecteurs de chauffage et boîtiers de régulation	Elementos calefactores, colectores de calefacción y cajas de regulación
@@ -1864,8 +1871,10 @@ Hide ceiling	Decke ausblenden	Masquer le plafond	Ocultar el techo
 Hide pane to edge	Fenster an den Rand ausblenden	Masquer le panneau sur le bord	Ocultar panel en el borde
 Hide the Discord button (shown again in Settings › Appearance)	Discord-Schaltfläche ausblenden (wieder einblenden unter Einstellungen › Erscheinungsbild)	Masquer le bouton Discord (réaffiché dans Paramètres › Apparence)	Ocultar el botón de Discord (se vuelve a mostrar en Ajustes › Apariencia)
 Hide the details, the buttons and the note	Die Einzelheiten, die Schaltflächen und die Notiz ausblenden	Masquer les détails, les boutons et la note	Ocultar los detalles, los botones y la nota
+Hide the first designation	Erste Bezeichnung ausblenden	Masquer la première désignation	Ocultar la primera designación
 Hide the groups you do not need and put the commands you use most into own groups.	Nicht benötigte Gruppen ausblenden und die meistgenutzten Befehle in eigene Gruppen legen.	Masquez les groupes inutiles et placez les commandes les plus utilisées dans vos propres groupes.	Oculte los grupos que no necesita y ponga los comandos que más usa en grupos propios.
 Hide the levels below	Ebenen darunter ausblenden	Masquer les niveaux en dessous	Ocultar los niveles inferiores
+Hide the second designation	Zweite Bezeichnung ausblenden	Masquer la seconde désignation	Ocultar la segunda designación
 Hide walls in front	Wände davor ausblenden	Masquer les murs de devant	Ocultar las paredes delante
 Hides the active pane to a tab on its edge of the window; the pane shows while the pointer is over the tab	Blendet das aktive Fenster zu einer Registerkarte an seinem Rand des Fensters aus; das Fenster erscheint, solange der Mauszeiger über der Registerkarte ist	Masque le panneau actif dans un onglet sur son bord de la fenêtre ; le panneau s'affiche tant que le pointeur est sur l'onglet	Oculta el panel activo en una pestaña de su borde de la ventana; el panel se muestra mientras el puntero está sobre la pestaña
 Higher than its level ({} mm)	Höher als seine Ebene ({} mm)	Plus haute que son niveau ({} mm)	Más alta que su nivel ({} mm)
@@ -1985,6 +1994,7 @@ In half of the hours	In der Hälfte der Stunden	Pendant la moitié des heures	En
 In no commit yet	Noch in keinem Commit	Dans aucun commit pour le moment	Todavía en ningún commit
 In one file with placeholders	In einer Datei mit Platzhaltern	Dans un seul fichier avec des emplacements réservés	En un solo archivo con marcadores de posición
 In review	In Prüfung	En revue	En revisión
+In rows left of the contacts, upright above them	In Zeilen links neben den Kontakten, senkrecht über ihnen	En lignes à gauche des contacts, à la verticale au-dessus	En filas a la izquierda de los contactos, en vertical encima de ellos
 In step	Im Gleichschritt	Au pas	Al paso
 In strip order; PE and other non-numeric terminals keep their designation	In Leistenreihenfolge; PE und andere nicht numerische Klemmen behalten ihre Bezeichnung	Dans l'ordre du bornier ; PE et les autres bornes non numériques conservent leur désignation	En el orden de la regleta; PE y otros bornes no numéricos conservan su designación
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	Im Browser funktionieren nur Dienste, die Anfragen von Webseiten zulassen (Anthropic tut das; für Ollama OLLAMA_ORIGINS setzen).	Dans le navigateur, seuls les services qui acceptent les requêtes de pages web fonctionnent (Anthropic oui ; pour Ollama, définissez OLLAMA_ORIGINS).	En el navegador solo funcionan los servicios que admiten solicitudes de páginas web (Anthropic lo hace; para Ollama defina OLLAMA_ORIGINS).
@@ -2587,6 +2597,7 @@ No clear placement found. Change the side or clearance, or move the labels indiv
 No computer was met yet.	Noch kein Computer bekannt.	Aucun ordinateur rencontré pour l'instant.	Aún no se conoce ningún equipo.
 No conflicts of the operation journal are waiting.	Es warten keine Konflikte des Operationsjournals.	Aucun conflit du journal des transactions n'est en attente.	No hay conflictos del diario de operaciones pendientes.
 No connection	Keine Verbindung	Aucune liaison	Sin conexión
+No contact image	Kein Kontaktspiegel	Pas d'image de contacts	Sin imagen de contactos
 No data of other systems imported yet.	Noch keine Daten anderer Systeme importiert.	Aucune donnée d'autres systèmes importée pour l'instant.	Aún no se han importado datos de otros sistemas.
 No device has its main function in the box.	Kein Betriebsmittel hat seine Hauptfunktion im Kasten.	Aucun appareil n'a sa fonction principale dans le cadre.	Ningún dispositivo tiene su función principal en el recuadro.
 No device has mounting data yet: assign parts with dimensions to the devices (Properties › Parts).	Noch kein Gerät hat Montagedaten: den Geräten Artikel mit Abmessungen zuweisen (Eigenschaften › Artikel).	Aucun appareil n'a encore de données de montage : affectez aux appareils des articles avec dimensions (Propriétés › Articles).	Ningún dispositivo tiene aún datos de montaje: asigne a los dispositivos artículos con dimensiones (Propiedades › Artículos).
@@ -2791,6 +2802,7 @@ Only frames no page uses can be deleted	Nur Rahmen, die keine Seite verwendet, s
 Only messages of the current page	Nur Meldungen der aktuellen Seite	Seulement les messages de la page courante	Solo los mensajes de la página actual
 Only on pages of these types (none ticked: on all)	Nur auf Seiten dieser Typen (keiner angehakt: auf allen)	Uniquement sur les pages de ces types (aucun coché : sur toutes)	Solo en páginas de estos tipos (ninguno marcado: en todas)
 Only parts whose function template provides the device's main function	Nur Artikel, deren Funktionsvorlage die Hauptfunktion des Betriebsmittels bietet	Uniquement les articles dont le modèle de fonction fournit la fonction principale de l'appareil	Solo artículos cuya plantilla de función ofrece la función principal del dispositivo
+Only placed contacts	Nur platzierte Kontakte	Seulement les contacts placés	Solo contactos colocados
 Only rows that pass all filters are shown	Nur Zeilen, die alle Filter erfüllen, werden angezeigt	Seules les lignes qui passent tous les filtres sont affichées	Solo se muestran las filas que cumplen todos los filtros
 Only the devices wired directly (with cable and core)	Nur direkt verdrahtete Betriebsmittel (mit Kabel und Ader)	Seulement les appareils câblés directement (avec câble et conducteur)	Solo los dispositivos cableados directamente (con cable y conductor)
 Only the largest body	Nur der größte Körper	Seulement le plus grand corps	Solo el cuerpo más grande
@@ -3997,6 +4009,7 @@ Slat width	Lamellenbreite	Largeur des lames	Anchura de las lamas
 Slot	Schlitz	Fente	Ranura
 Slot depth	Einschlitztiefe	Profondeur de saignée	Profundidad de roza
 Slots	Steckplätze	Emplacements	Slots
+Small texts	Kleine Texte	Petits textes	Textos pequeños
 Smallest	Kleinste	Minimum	Mínima
 Smallest and largest value as min..max, either side may be left out; a quantity in SI units (W, V, m, …)	Kleinster und größter Wert als min..max, eine Seite darf fehlen; eine Größe in SI-Einheiten (W, V, m, …)	Valeur minimale et maximale sous la forme min..max, un côté peut être omis ; une grandeur en unités SI (W, V, m, …)	Valor mínimo y máximo como min..max, se puede omitir un lado; una magnitud en unidades SI (W, V, m, …)
 Smallest cross-section of control circuits	Kleinster Querschnitt von Steuerstromkreisen	Section minimale des circuits de commande	Sección mínima de los circuitos de mando
@@ -4177,6 +4190,7 @@ T-connections	T-Verbindungen	Jonctions en T	Uniones en T
 Tab	Tabulator	Tabulation	Tabulador
 Table	Tabelle	Tableau	Tabla
 Table import failed: {}	Tabellenimport fehlgeschlagen: {}	Échec de l'import du tableau : {}	Error al importar la tabla: {}
+Table with cross references	Tabelle mit Querverweisen	Tableau avec renvois	Tabla con referencias cruzadas
 Tablet mode	Tablet-Modus	Mode tablette	Modo tableta
 Tag field	Kennzeichenfeld	Champ de repère	Campo de designación
 Tag new devices by format	Neue Betriebsmittel nach Format kennzeichnen	Repérer les nouveaux appareils selon un format	Designar los nuevos dispositivos según un formato
@@ -4637,6 +4651,7 @@ The service is busy or the limit of the account is reached ({}): {}	Der Dienst i
 The service refused the key ({}): {}	Der Dienst hat den Schlüssel abgelehnt ({}): {}	Le service a refusé la clé ({}) : {}	El servicio rechazó la clave ({}): {}
 The setting {} was {} before	Die Einstellung {} war vorher {}	Le réglage {} valait {} auparavant	El ajuste {} era {} antes
 The settings of git pull this branch from another place than they push it to: get the commits with git in a terminal	Nach den Einstellungen von git kommt der Pull dieses Zweigs von einem anderen Ort, als der Push hingeht: Holen Sie die Commits mit git in einem Terminal	Selon les réglages de git, le pull de cette branche vient d'un autre endroit que celui où va son push : récupérez les commits avec git dans un terminal	Según los ajustes de git, el pull de esta rama viene de otro lugar que aquel al que va el push: obtenga los commits con git en un terminal
+The settings of this device in place of those of the project (Connections › Cross references…)	Die Einstellungen dieses Betriebsmittels anstelle derer des Projekts (Verbindungen › Querverweise…)	Les réglages de cet appareil au lieu de ceux du projet (Connexions › Renvois…)	Los ajustes de este dispositivo en lugar de los del proyecto (Conexiones › Referencias cruzadas…)
 The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	Der Anteil des Tageslichts, den Schmutz auf dem Glas der Fenster übrig lässt: 0,9 für Fenster, die geputzt werden, 1 für sauberes Glas	La part de la lumière du jour que la salissure laisse sur le vitrage des fenêtres : 0,9 pour des fenêtres nettoyées, 1 pour un vitrage propre	La parte de la luz diurna que la suciedad deja en el vidrio de las ventanas: 0,9 para ventanas que se limpian, 1 para vidrio limpio
 The share of the fabric that is openings: there the light goes straight on, and the sun with it	Der Anteil des Stoffs, der Öffnungen sind: dort geht das Licht geradeaus weiter, und die Sonne mit ihm	La part de la toile faite d'ouvertures : la lumière y continue tout droit, et le soleil avec elle	La parte del tejido que son aberturas: por ellas la luz sigue recta, y el sol con ella
 The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane	Der Anteil der Nutzungsstunden, in denen das Tageslicht allein die geforderte Beleuchtungsstärke erreicht, im Mittel über die Nutzebene	La part des heures d'utilisation où la lumière du jour seule atteint l'éclairement requis, en moyenne sur le plan utile	La parte de las horas de uso en que la luz diurna sola alcanza la iluminancia requerida, de media sobre el plano de trabajo
@@ -4830,6 +4845,7 @@ Unchanged	Unverändert	Inchangé	Sin cambios
 Uncheck all	Alle Haken entfernen	Tout décocher	Desmarcar todo
 Under all other wires and cables, on the floor of the duct	Unter alle anderen Leitungen und Kabel, auf den Boden des Kanals	Sous tous les autres fils et câbles, au fond de la goulotte	Debajo de todos los demás hilos y cables, en el fondo de la canaleta
 Under another one…	Unter eine andere…	Sous un autre…	Debajo de otro…
+Underline normally closed contacts	Öffner unterstreichen	Souligner les contacts NF	Subrayar los contactos NC
 Understood	Verstanden	Compris	Entendido
 Undo brings it back.	Rückgängig holt es zurück.	Annuler le rétablit.	Deshacer lo recupera.
 Undo brings the page back.	Rückgängig holt die Seite zurück.	Annuler rétablit la page.	Deshacer recupera la página.

@@ -1,7 +1,7 @@
 //! Live function references shared by property fields, drawing and extension queries.
 
 use crate::index::{DeviceEntry, Index, Loc};
-use crate::model::{ContactImageForm, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
+use crate::model::{ContactImageForm, ContactImagePlace, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
 use crate::netlist::PinRef;
 use crate::representation;
 use crate::symbols::{BlockRow, ContactKind, Func, Prim, SymbolDef};
@@ -315,7 +315,8 @@ pub fn in_tag_block(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
     if has_field(def, symbol) || symbol.func(def) == Func::Interruption || display(prj, symbol) == Display::Never {
         return Vec::new();
     }
-    let contacts = !matches!(symbol.func(def), Func::Main { mirror: true });
+    // A device whose contact image is switched off lists its contacts instead.
+    let contacts = !matches!(symbol.func(def), Func::Main { mirror: true }) || symbol.contact_image_place == Some(ContactImagePlace::None);
     let located = located_points(prj, idx, def, symbol);
     let mut refs = references(prj, idx, page_i, def, symbol, contacts);
     refs.retain(|r| !located.contains(&r.sym_id));
@@ -356,7 +357,7 @@ fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol
         Func::Main { .. } => {
             if let Some(device) = device {
                 for loc in &main_auxs(prj, &symbol.tag, device) {
-                    if contacts || !image_shows(prj, loc) {
+                    if contacts || !image_shows(prj, symbol, loc) {
                         add(loc);
                     }
                 }
@@ -381,17 +382,34 @@ fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol
     refs
 }
 
-/// Whether the contact image of a main function with one (`mirror`) has a row for the auxiliary function `symbol`: for
+/// Can the symbol draw a contact image, whatever the project and the device say: a main function of a device.
+pub fn may_show_contact_image(def: &SymbolDef, symbol: &SymbolInst) -> bool {
+    matches!(symbol.func(def), Func::Main { .. }) && symbol.box_role.is_device()
+}
+
+/// Does the symbol draw a contact image: where the device has a place of its own by that one, else coils and overload
+/// relays (symbols with a contact image) and, if the project says so, every other main function of a device.
+pub fn shows_contact_image(prj: &Project, def: &SymbolDef, symbol: &SymbolInst) -> bool {
+    let Func::Main { mirror } = symbol.func(def) else { return false };
+    let wanted = match symbol.contact_image_place {
+        Some(place) => place != ContactImagePlace::None,
+        None => !prj.xref.hide_contact_image && (mirror || prj.xref.contact_image_devices),
+    };
+    wanted && may_show_contact_image(def, symbol) && display(prj, symbol) != Display::Never
+}
+
+/// Whether the contact image of the main function `main` with one (`mirror`) has a row for the auxiliary function `symbol`: for
 /// each contact, and for a function that is none (a shunt trip, a motor operator) in the form that has room for its own
 /// symbol. The others are in the tag block of the main function.
-pub fn in_contact_image(prj: &Project, def: &SymbolDef, symbol: &SymbolInst) -> bool {
-    let own_symbol = || !symbol.auxiliary && !prj.xref.hide_contact_image && prj.xref.contact_image_form == ContactImageForm::Mirror;
+pub fn in_contact_image(prj: &Project, main: &SymbolInst, def: &SymbolDef, symbol: &SymbolInst) -> bool {
+    let drawn = || prj.symbol(&main.sym).is_some_and(|def| shows_contact_image(prj, &def, main));
+    let own_symbol = || !symbol.auxiliary && main.contact_image_form(prj) == ContactImageForm::Mirror && drawn();
     def.contact_kind().is_some() || own_symbol()
 }
 
-fn image_shows(prj: &Project, loc: &Loc) -> bool {
+fn image_shows(prj: &Project, main: &SymbolInst, loc: &Loc) -> bool {
     let symbol = prj.pages.get(loc.page).and_then(|p| p.symbols.iter().find(|s| s.id == loc.sym_id));
-    symbol.is_some_and(|s| prj.symbol(&s.sym).is_some_and(|def| in_contact_image(prj, &def, s)))
+    symbol.is_some_and(|s| prj.symbol(&s.sym).is_some_and(|def| in_contact_image(prj, main, &def, s)))
 }
 
 pub fn text(refs: &[Reference]) -> String {
