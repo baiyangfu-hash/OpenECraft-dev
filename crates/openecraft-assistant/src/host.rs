@@ -9,7 +9,7 @@ use openecraft_api::params::{self, optional, param, Args, Kind, Param};
 use openecraft_api::{coded, Batch, Command, Effect, ErrorKind, Origin, Plugins};
 use openecraft_api::builtin::devices;
 use openecraft_api::builtin::history as history_tools;
-use openecraft_api::builtin::languages::MACHINE_TRANSLATE;
+use openecraft_api::builtin::languages::{asks_translator, MACHINE_TRANSLATE};
 use openecraft_api::builtin::library::{self as library_tools, FolderTool};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::fsys::Fs;
@@ -959,15 +959,15 @@ pub fn editor_effect(plugins: &Plugins, prj: &Project, name: &str, args: &Map<St
     project_effect(plugins, prj, name, args)
 }
 
-const TRANSLATOR_IN_THE_EDITOR: &str = "machine_translate waits for the translation service of a plugin, which the editor does not \
-do on its window's thread: the user starts it in the Languages pane (Machine translation), or translate the lines of missing_words \
+const TRANSLATOR_IN_THE_EDITOR: &str = "machine_translate and run_translation with a translator wait for the translation service of a plugin, which the editor does not \
+do on its window's thread: the user starts it in the Languages pane (Machine translation, Preview translation), or translate the lines of missing_words \
 yourself and fill them in with fill_translations";
 
-/// Whether a call runs a translator of a plugin (`machine_translate`), also as a step of a batch.
+/// Whether a call runs a translator of a plugin (`machine_translate`, `run_translation` naming one), also as a step of a batch.
 fn runs_a_translator(name: &str, args: &Map<String, Value>) -> bool {
-    name == MACHINE_TRANSLATE
-        || (name == output::BATCH.name
-            && args.get("steps").and_then(Value::as_array).into_iter().flatten().any(|s| s.get("command").and_then(Value::as_str) == Some(MACHINE_TRANSLATE)))
+    let none = Map::new();
+    let step = |s: &Value| asks_translator(s.get("command").and_then(Value::as_str).unwrap_or_default(), s.get("args").and_then(Value::as_object).unwrap_or(&none));
+    asks_translator(name, args) || (name == output::BATCH.name && args.get("steps").and_then(Value::as_array).into_iter().flatten().any(step))
 }
 
 /// The page `page` and the items `ids` on it, as the model reads them.

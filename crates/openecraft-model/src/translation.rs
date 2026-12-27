@@ -586,6 +586,11 @@ pub fn collect_in(prj: &mut Project, scope: Option<&Scope>) -> usize {
     n
 }
 
+/// [`used_entries`] of the project with what is switched off: its texts are in use too.
+pub fn entries_in_use(prj: &Project, dict: &Dictionary) -> BTreeSet<String> {
+    used_entries(dict, &source_lines(&prj.whole_project()))
+}
+
 /// The entries of the dictionary that fit one of `lines`, also of a line that is not translated: taken off that list it
 /// has its translation again.
 pub fn used_entries(dict: &Dictionary, lines: &BTreeSet<String>) -> BTreeSet<String> {
@@ -594,7 +599,7 @@ pub fn used_entries(dict: &Dictionary, lines: &BTreeSet<String>) -> BTreeSet<Str
 
 /// Removes dictionary entries the project no longer uses. Returns how many.
 pub fn remove_unused(prj: &mut Project) -> usize {
-    let lines = used_entries(&prj.languages.dictionary, &source_lines(&prj.whole_project()));
+    let lines = entries_in_use(prj, &prj.languages.dictionary);
     let before = prj.languages.dictionary.len();
     prj.languages.dictionary.retain(|k, _| lines.contains(k));
     prj.languages.machine.retain(|k, _| lines.contains(k));
