@@ -182,7 +182,7 @@ impl<'a> Ctx<'a> {
                     }
                 };
                 #[cfg(debug_assertions)]
-                debug_assert!(self.prj.pages == rest.pages, "a step beside the pages changed pages");
+                debug_assert!(same_pages(&self.prj.pages, &rest.pages), "a step beside the pages changed pages");
                 let typed = super::tables::table_ops(&rest, self.prj).into_iter().chain(beside_ops(changed_beside_objects(&rest, self.prj)));
                 self.ops.extend(typed.map(Op::Typed));
                 Ok(result)
