@@ -987,6 +987,22 @@ fn a_connection_on_a_page_with_a_cable_of_each_follows_the_cores_drawn_on_other_
     assert_eq!(ends(&prj), Some((c.b, c.a)));
 }
 
+/// Two jumpers that meet at a terminal connect the outer ones too: also where the terminal between them is on another net.
+#[test]
+fn the_joints_of_some_terminals_are_those_of_the_whole_project() {
+    use openecraft_core::model::{jumper_links::JumperLink, JumperKind};
+    let mut prj = openecraft_core::sample::demo_project();
+    let on = openecraft_core::strips::terminals(&prj, "-X1");
+    prj.strips.entry("-X1".into()).or_default().links = vec![JumperLink::new(on[0].id, on[1].id, JumperKind::PlugIn), JumperLink::new(on[1].id, on[2].id, JumperKind::Saddle)];
+    let whole = openecraft_core::strips::Joints::new(&prj);
+    let pin = |i: usize| PinRef { page: on[i].page, sym: on[i].sym, pin: 0 };
+    assert!(whole.between(&prj, pin(0), pin(2)).is_some());
+    for (a, b) in [(0, 1), (1, 2), (0, 2), (0, 3)] {
+        let part = whole.of_pins(&prj, [pin(a), pin(b)].into_iter());
+        assert_eq!(part.between(&prj, pin(a), pin(b)), whole.between(&prj, pin(a), pin(b)), "{a} and {b}");
+    }
+}
+
 /// Parts added and removed, symbols moved and wires deleted at random, on several pages: the connections stay
 /// those of the whole build.
 #[test]
@@ -1033,7 +1049,9 @@ fn a_core_row_changed_alone_reaches_the_connections() {
     assert_same(&prj, &mut q, "before");
     let before = legacy(&prj).2;
     let alone = |c: &&Connection| c.cable.is_empty() && c.joint.is_empty() && before.iter().filter(|o| o.key == c.key).count() == 1;
-    let free: Vec<ConnectionKey> = before.iter().filter(alone).map(|c| c.key).take(2).collect();
+    // On wires without a colour of their own: the core gives it.
+    let plain = |c: &&Connection| !c.wires.is_empty() && c.wires.iter().all(|w| prj.pages[w.0].wires.iter().any(|x| x.id == w.1 && x.color.is_empty()));
+    let free: Vec<ConnectionKey> = before.iter().filter(alone).filter(plain).map(|c| c.key).take(2).collect();
     let id = prj.new_id();
     // A core no wire names: assigned to a connection, then to another one, then without its row.
     for (what, carried) in [("assigned", Some(free[0])), ("another connection", Some(free[1])), ("row removed", None)] {
@@ -1042,7 +1060,8 @@ fn a_core_row_changed_alone_reaches_the_connections() {
         match carried {
             Some(key) => {
                 cable.cores = format!("{} X9", cable.cores.trim_end_matches(" X9"));
-                cable.core_row_mut("X9", || id).unwrap().connection = Some(key);
+                let row = cable.core_row_mut("X9", || id).unwrap();
+                (row.connection, row.color) = (Some(key), "VT".into());
             }
             None => cable.core_rows.retain(|r| r.name != "X9"),
         }
@@ -1052,7 +1071,7 @@ fn a_core_row_changed_alone_reaches_the_connections() {
         assert_eq!(q.recomputed("connections"), ran + 1, "{what}");
         assert_eq!(q.scanned(), 0, "{what}");
         let (nl, open) = q.netlists(&prj);
-        let on: Vec<ConnectionKey> = q.connections(&prj, &nl, &open).iter().filter(|c| c.core == "X9" && c.cable == prj.cables[0].tag).map(|c| c.key).collect();
+        let on: Vec<ConnectionKey> = q.connections(&prj, &nl, &open).iter().filter(|c| c.core == "X9" && c.cable == prj.cables[0].tag && c.color == "VT").map(|c| c.key).collect();
         assert_eq!(on, carried.into_iter().collect::<Vec<_>>(), "{what}");
     }
     assert!(legacy(&prj).2 == before);
