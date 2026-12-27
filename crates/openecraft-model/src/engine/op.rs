@@ -491,7 +491,7 @@ impl Project {
         back.iter().for_each(|o| _ = o.apply(self));
         let done = if failed.is_some() { &back[..] } else { ops };
         if let Some((working, pages)) = to.filter(|_| failed.is_none() && ops.iter().all(keeps_other_pages)) {
-            self.pages.adopt(&working.pages, pages);
+            self.pages.share(&working.pages, pages);
             if ops.iter().any(|op| matches!(op, Op::Typed(TypedOp::DeviceId { .. }))) {
                 self.bind_devices_beside_pages();
             }
