@@ -3341,3 +3341,15 @@ The numbering would give {} pages a name another page has: {}	Die Nummerierung g
 1 page would get a name another page has. Choose another start, step or all pages.	1 Seite bekäme einen Namen, den eine andere Seite hat. Anderen Startwert, andere Schrittweite oder alle Seiten wählen.	1 page recevrait un nom qu'une autre page a. Choisir un autre départ, un autre pas ou toutes les pages.	1 página recibiría un nombre que tiene otra página. Elija otro inicio, otro paso o todas las páginas.
 {} pages would get a name another page has. Choose another start, step or all pages.	{} Seiten bekämen einen Namen, den eine andere Seite hat. Anderen Startwert, andere Schrittweite oder alle Seiten wählen.	{} pages recevraient un nom qu'une autre page a. Choisir un autre départ, un autre pas ou toutes les pages.	{} páginas recibirían un nombre que tiene otra página. Elija otro inicio, otro paso o todas las páginas.
 Page {} has this name then too	Seite {} hat dann auch diesen Namen	La page {} a alors aussi ce nom	La página {} también tiene entonces este nombre
+Object on page {}	Objekt auf Seite {}	Objet sur la page {}	Objeto en la página {}
+Selection	Auswahl	Sélection	Selección
+Only messages about what is selected on the page and its devices	Nur Meldungen zu dem, was auf der Seite ausgewählt ist, und zu dessen Betriebsmitteln	Seulement les messages sur ce qui est sélectionné sur la page et ses appareils	Solo mensajes sobre lo seleccionado en la página y sus dispositivos
+Previous message	Vorherige Meldung	Message précédent	Mensaje anterior
+Next message	Nächste Meldung	Message suivant	Mensaje siguiente
+Go to the other objects	Zu den anderen Objekten gehen	Aller aux autres objets	Ir a los otros objetos
+They are on no page	Sie sind auf keiner Seite	Ils ne sont sur aucune page	No están en ninguna página
+No messages with these limits	Keine Meldungen mit diesen Einschränkungen	Aucun message avec ces limites	Ningún mensaje con estos límites
+All trades	Alle Gewerke	Tous les corps de métier	Todos los gremios
+Only messages of this trade and of those that belong to none, such as pages and texts	Nur Meldungen dieses Gewerks und solche ohne Gewerk, etwa zu Seiten und Texten	Seulement les messages de ce métier et ceux qui n'appartiennent à aucun, comme les pages et les textes	Solo mensajes de este gremio y de los que no pertenecen a ninguno, como páginas y textos
+Goes to the object of the next message the Messages pane shows	Geht zum Objekt der nächsten Meldung, die der Bereich Meldungen zeigt	Va à l'objet du message suivant affiché dans le volet Messages	Va al objeto del mensaje siguiente que muestra el panel Mensajes
+Goes to the object of the message before in the Messages pane	Geht zum Objekt der vorherigen Meldung im Bereich Meldungen	Va à l'objet du message précédent dans le volet Messages	Va al objeto del mensaje anterior en el panel Mensajes
