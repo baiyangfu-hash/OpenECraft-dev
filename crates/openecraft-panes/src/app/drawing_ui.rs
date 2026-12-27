@@ -492,7 +492,7 @@ pub fn device_menu(ui: &mut egui::Ui, placing: bool, placed: bool, keeps: &MenuK
     if item(ui, place, keeps.place).on_hover_text(hint).clicked() {
         a = Some(DeviceAction::Place);
     }
-    if ui.button(tr("Place all open functions in sequence")).on_hover_text(tr("Each click into the page places the next one; Esc ends it")).clicked() {
+    if item(ui, tr("Place all open functions in sequence"), keeps.place).on_hover_text(tr("Each click into the page places the next one; Esc ends it")).clicked() {
         a = Some(DeviceAction::PlaceAll);
     }
     if placing && ui.button(tr("Stop placing for this device")).clicked() {
