@@ -19,9 +19,9 @@ fn with(reason: &str) -> Completion {
 fn a_changed_page_is_a_draft_until_it_is_completed_and_again_after_a_change() {
     let mut prj = demo_project();
     assert!(drafts(&prj).is_empty(), "nothing is released yet");
-    assert!(complete(&mut prj, &[prj.pages[1].id], &with("x")).is_err());
-    prj = changed();
     let id = prj.pages[1].id;
+    assert!(complete(&mut prj, &[id], &with("x")).is_err());
+    prj = changed();
     assert_eq!(drafts(&prj), [id]);
     assert_eq!(complete(&mut prj, &[id], &with("Request 7")).unwrap(), "B");
     assert!(drafts(&prj).is_empty());

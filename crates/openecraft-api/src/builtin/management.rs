@@ -520,7 +520,7 @@ fn complete_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     use openecraft_core::revision::pages;
     let prj = ctx.project();
     let ids: Vec<u64> = match a.value("pages").and_then(Value::as_array) {
-        Some(names) => names.iter().map(|n| Ok(prj.pages[page_index(prj, n.as_str().unwrap_or_default())?].id)).collect::<Result<_, String>>()?,
+        Some(names) => names.iter().map(|n| Ok(prj.pages[crate::builtin::common::page_index(prj, n.as_str().unwrap_or_default())?].id)).collect::<Result<_, String>>()?,
         None => pages::drafts(prj),
     };
     let text = |name: &str| a.str(name).unwrap_or_default().to_string();

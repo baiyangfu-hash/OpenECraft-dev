@@ -633,8 +633,8 @@ fn draft_pages_are_listed_and_completed() {
     let (p, mut prj) = setup();
     revision::create(&mut prj, "A", "", "", "", false);
     let pages = [prj.pages[0].id, prj.pages[1].id];
-    for page in &mut prj.pages[..2] {
-        page.description.push('!');
+    for i in 0..2 {
+        prj.pages[i].description.push('!');
     }
     let names: Vec<String> = prj.pages[..2].iter().map(|pg| prj.page_full_name(pg)).collect();
     let list = |prj: &openecraft_core::model::Project| p.run(p.command("page_revisions").unwrap(), &mut prj.clone(), &Default::default()).unwrap();
