@@ -2104,7 +2104,7 @@ Switching output	스위칭 출력
 Symbol {} belongs to no device: it is no placement of a function	심볼 {}은(는) 어떤 장치에도 속하지 않습니다: 기능의 배치가 아닙니다
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})의 기능이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	심벌 {}(표준 {})의 연결점이 대체하는 기본 제공 심벌과 다릅니다. 전선이 더 이상 닿지 않을 수 있습니다
-Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})이(가) 연결점을 잇는 방식이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})이(가) 연결점을 연결하는 방식이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	기호를 장치 태그와 연결점을 속성으로 가진 블록 대신 개별 선과 텍스트로 내보내기
 Syntax error in the formula at {}	수식의 {}에 구문 오류가 있습니다
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	페이지 {}의 T분기점이 연결선과 맞지 않습니다: 그 방향으로 하나, 가로로 둘의 연결선이 필요하며 그 지점에 접속점이 없어야 합니다
