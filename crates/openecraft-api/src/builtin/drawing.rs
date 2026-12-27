@@ -199,7 +199,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "list_symbols",
         help: tr_const!("Lists the symbols that can be placed, with their connection points relative to the insertion point"),
         params: &[
-            optional("query", Kind::Str, tr_const!("Text in the key or name")),
+            optional("query", Kind::Str, tr_const!("Words in the key or name, all of them; also with AND, OR and NOT between them and texts in quotes")),
             optional("category", Kind::Str, tr_const!("Category, e.g. coils, contacts, terminals, plc")),
         ],
         run: |c, a| list_symbols(c.project(), a),
@@ -1263,7 +1263,7 @@ fn selection(pg: &Page, a: &Args) -> Result<BTreeSet<u64>, String> {
 }
 
 fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
-    let query = a.str("query").unwrap_or_default().to_lowercase();
+    let query = openecraft_core::parts::search::Query::parse(a.str("query").unwrap_or_default());
     let category = a.str("category").map(|c| c.trim().to_ascii_lowercase());
     let function_texts: std::collections::HashMap<&str, &str> = prj.symbols.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
     let defaults: std::collections::HashMap<_, _> = prj.symbols.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
@@ -1274,7 +1274,7 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
         .iter()
         .filter_map(|d| prj.symbol(d.key))
         .chain(user)
-        .filter(|d| query.is_empty() || d.key.to_lowercase().contains(&query) || d.name.to_lowercase().contains(&query))
+        .filter(|d| query.matches(|t| [d.key, d.name].iter().any(|s| s.to_lowercase().contains(&t.text.to_lowercase()))))
         .filter(|d| category.as_ref().is_none_or(|c| snake(d.category) == *c))
         .map(|d| {
             let pins: Vec<Value> = d.pins.iter().map(|pd| json!({ "pin": pd.label, "x": pd.pos.x, "y": pd.pos.y })).collect();
