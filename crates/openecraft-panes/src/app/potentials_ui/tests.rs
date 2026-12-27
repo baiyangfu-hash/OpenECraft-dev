@@ -46,7 +46,7 @@ fn the_nets_of_a_potential_are_shown_and_tracked_with_a_click() {
         let points: Vec<String> = net.pins.iter().map(|q| openecraft_core::netlist::pin_designation(&session.prj, *q)).collect();
         [openecraft_core::wirenum::number_of(&session.prj, net), points.join(" – ")].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("  ")
     };
-    let draw = &mut |ui: &mut egui::Ui| potentials_pane(&mut session, ui);
+    let draw = &mut |ui: &mut egui::Ui| potentials_pane(&mut session, &[], ui);
     let none = egui::Modifiers::NONE;
     click(&ctx, "X9 (not defined)", none, draw);
     assert_eq!(click(&ctx, "Nets: 1", none, draw), Asked::default(), "it opens");

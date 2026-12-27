@@ -302,35 +302,7 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
             });
             ui.add_space(6.0);
             open_card(ui, shut.is_none(), |ui| {
-                openecraft_ui::ui_kit::card_header_with(ui, tr("Colour codes of the project"), |ui| {
-                    if icons::text_button(ui, Icon::Plus, tr("New colour code")).clicked() {
-                        steps.push(Step::AddCode);
-                    }
-                });
-                ui.weak(tr("Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is."));
-                egui::ScrollArea::horizontal().id_salt("color_codes").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("color_codes").striped(true).num_columns(5).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in [tr("Code"), tr("Name"), tr("Colour"), tr("Used"), ""] {
-                            ui.label(RichText::new(h).strong());
-                        }
-                        ui.end_row();
-                        let height = ui.spacing().interact_size.y;
-                        for (i, c) in prj.wire_defaults.colors.iter_mut().enumerate() {
-                            ui.add_sized([60.0, height], egui::TextEdit::singleline(&mut c.code).hint_text(tr("e.g. LBU")));
-                            ui.add_sized([140.0, height], egui::TextEdit::singleline(&mut c.name).hint_text(tr("e.g. light blue")));
-                            ui.color_edit_button_srgb(&mut c.rgb);
-                            match potentials::own_color_code(&c.code) {
-                                _ if c.code.trim().is_empty() => ui.label(""),
-                                Err(e) => ui.colored_label(ui.visuals().error_fg_color, e),
-                                Ok(_) => ui.label(tr_fmt!("used {} times", uses.get(i).copied().unwrap_or(0))),
-                            };
-                            if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
-                                steps.push(Step::RemoveCode(i, c.code.clone()));
-                            }
-                            ui.end_row();
-                        }
-                    });
-                });
+                color_codes(ui, &mut prj.wire_defaults.colors, &uses, &mut steps);
             });
         });
     });
@@ -349,6 +321,39 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
     }
     keep_refusal(ui.ctx(), ERROR_KEY, error, acted);
     asked
+}
+
+/// The colour codes of the project with how often each is used (`uses`).
+fn color_codes(ui: &mut egui::Ui, colors: &mut [ColorCode], uses: &[usize], steps: &mut Vec<Step>) {
+    openecraft_ui::ui_kit::card_header_with(ui, tr("Colour codes of the project"), |ui| {
+        if icons::text_button(ui, Icon::Plus, tr("New colour code")).clicked() {
+            steps.push(Step::AddCode);
+        }
+    });
+    ui.weak(tr("Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is."));
+    egui::ScrollArea::horizontal().id_salt("color_codes").auto_shrink([false, true]).show(ui, |ui| {
+        egui::Grid::new("color_codes").striped(true).num_columns(5).spacing([10.0, 4.0]).show(ui, |ui| {
+            for h in [tr("Code"), tr("Name"), tr("Colour"), tr("Used"), ""] {
+                ui.label(RichText::new(h).strong());
+            }
+            ui.end_row();
+            let height = ui.spacing().interact_size.y;
+            for (i, c) in colors.iter_mut().enumerate() {
+                ui.add_sized([60.0, height], egui::TextEdit::singleline(&mut c.code).hint_text(tr("e.g. LBU")));
+                ui.add_sized([140.0, height], egui::TextEdit::singleline(&mut c.name).hint_text(tr("e.g. light blue")));
+                ui.color_edit_button_srgb(&mut c.rgb);
+                match potentials::own_color_code(&c.code) {
+                    _ if c.code.trim().is_empty() => ui.label(""),
+                    Err(e) => ui.colored_label(ui.visuals().error_fg_color, e),
+                    Ok(_) => ui.label(tr_fmt!("used {} times", uses.get(i).copied().unwrap_or(0))),
+                };
+                if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
+                    steps.push(Step::RemoveCode(i, c.code.clone()));
+                }
+                ui.end_row();
+            }
+        });
+    });
 }
 
 /// A card whose fields can be used only when `open`.
