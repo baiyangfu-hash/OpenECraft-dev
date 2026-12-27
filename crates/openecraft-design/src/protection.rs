@@ -199,12 +199,21 @@ pub(crate) fn is_fixed(part: &Part, kind: FnKind) -> bool {
     !relay && stated(part, kind, electronic).is_some_and(|c| !matches!(c, Characteristic::Motor | Characteristic::Electronic))
 }
 
+/// The setting range a current text states: a number, a dash, a higher number and A (`2.5 - 4 A`). Nothing else is one,
+/// not `3 x 63 A` and not `63 A (IEC 60947-2)`.
+pub(crate) fn setting_range(text: &str) -> Option<(f32, f32)> {
+    let number = |t: &str| t.trim().replace(',', ".").parse::<f32>().ok().filter(|v| v.is_finite() && *v > 0.0);
+    let (low, rest) = text.split_once(['-', '–'])?;
+    let (high, unit) = rest.split_once('A')?;
+    let (low, high) = (number(low)?, number(high)?);
+    (low < high && !unit.starts_with(char::is_alphabetic)).then_some((low, high))
+}
+
 /// The part tells that its current can be set: a motor protection switch or relay, an electronic release, a setting
 /// range (`100 - 250 A`). Of a part that is neither this nor [`is_fixed`] it is not known.
 pub(crate) fn is_adjustable(part: &Part, kind: FnKind) -> bool {
     let electronic = part.tech_value("Short-time pickup").and_then(first_number).is_some();
-    let range = part.current.split_once('-').is_some_and(|(low, _)| low.chars().any(|c| c.is_ascii_digit()));
-    range || matches!(kind, FnKind::MotorProtection | FnKind::Overload) || stated(part, kind, electronic).is_some_and(|c| matches!(c, Characteristic::Motor | Characteristic::Electronic))
+    setting_range(&part.current).is_some() || matches!(kind, FnKind::MotorProtection | FnKind::Overload) || stated(part, kind, electronic).is_some_and(|c| matches!(c, Characteristic::Motor | Characteristic::Electronic))
 }
 
 /// The tripping characteristic of the device `tag` as its parts state it; `None` where

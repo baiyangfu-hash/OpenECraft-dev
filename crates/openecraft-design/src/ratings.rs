@@ -184,8 +184,13 @@ pub(crate) fn problems(prj: &Project) -> Vec<Issue> {
         }
         let Some(set) = own_current(prj, tag) else { continue };
         for (p, kind) in crate::sizing::protecting_parts(prj, tag) {
+            if parse_current(&p.current).is_none() && !p.current.trim().is_empty() {
+                let target = prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == *tag).map(|s| (pi, s.id)));
+                out.push(crate::issue!(Severity::Warning, target, "{}: {} A set for the device, but the current \"{}\" of its part {} cannot be read (expected as 63 A): the calculations leave the device out", tag, set, p.current, p.number));
+                continue;
+            }
             let Some(rated) = parse_current(&p.current).filter(|r| (set - r).abs() > 0.005 * r) else { continue };
-            if crate::protection::is_adjustable(&p, kind) {
+            if crate::protection::is_adjustable(&p, kind) && !crate::protection::is_fixed(&p, kind) {
                 continue;
             }
             let target = prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == *tag).map(|s| (pi, s.id)));

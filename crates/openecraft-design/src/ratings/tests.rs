@@ -153,6 +153,32 @@ fn a_protective_device_protects_at_the_rated_current_set_for_it() {
 }
 
 #[test]
+fn no_way_to_write_the_current_of_a_part_lets_a_lower_one_pass_silently() {
+    // The current of the part, what counts with the characteristic C and without one, 10 A set for the device.
+    let rows = [
+        ("63 A", Some(63.0), Some(63.0)),
+        ("3 x 63 A", Some(63.0), Some(63.0)),
+        ("63 A (IEC 60947-2)", Some(63.0), Some(63.0)),
+        ("6 - 63 A", Some(63.0), Some(10.0)),
+        ("6...63 A", None, None),
+        ("630 mA", None, None),
+        ("63", None, None),
+        ("on request", None, None),
+        ("", Some(10.0), Some(10.0)),
+    ];
+    for (text, fixed, unknown) in rows {
+        for (tech, counts) in [("Characteristic: C", fixed), ("", unknown)] {
+            let mut prj = device("cb1", "-F1", FnKind::Breaker1, text, "");
+            prj.parts[0].tech_data = tech.into();
+            set(&mut prj, "-F1", CURRENT, "10 A");
+            assert_eq!((protective_current(&prj, "-F1"), of_device(&prj, "-F1").map(|p| p.rated)), (counts, counts), "{text:?} {tech:?}");
+            // Silent only where the part can be set to it or states nothing.
+            assert_eq!(problems(&prj).len(), usize::from(counts != Some(10.0)), "{text:?} {tech:?}");
+        }
+    }
+}
+
+#[test]
 fn the_magnetic_release_of_a_motor_protection_switch_does_not_follow_its_setting() {
     let mut prj = device("cb3", "-Q1", FnKind::MotorProtection, "10 A", "");
     let release = |prj: &Project| of_device(prj, "-Q1").map(|p| (p.rated, (p.instantaneous.0 * p.rated).round(), (p.instantaneous.1 * p.rated).round())).unwrap();
