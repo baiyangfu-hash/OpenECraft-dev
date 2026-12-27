@@ -115,6 +115,12 @@ platziert sie wieder automatisch. Berichte Kabelübersicht und
 Kabelplan, Kabel in der Stückliste nach Länge, Prüfungen auf unbekannte Kabel, Adern, die
 doppelt verwendet werden oder nicht im Kabel sind.
 
+Die Adern eines Kabels werden als Bezeichnungen mit Leerzeichen dazwischen eingegeben (`BN BK GY GNYE`)
+oder in Kurzform: `4x1.5` ergibt die Adern 1 bis 4 mit 1,5 mm², `4G1.5` drei Adern und den Schutzleiter
+GNYE, `2x2x0.5` zwei Paare, `3x14 AWG` eine Größe in AWG und `4G` nur die Adern. Die Leitungen bleiben
+auf den Adern an ihrer Stelle. Die Eingabetaste oder das Verlassen des Feldes übernimmt die Adern; eine
+Kurzform, die kein Kabel ergibt (`3x120+70`, `0x1.5`), wird mit dem Grund abgelehnt. `add_cable` und `set_cable` nehmen dasselbe in `cores`.
+
 **Kabel erzeugen…** in *Verbindungen › Kabel* erzeugt Kabel für die Verbindungen ohne Kabel:
 die zwischen Geräten verschiedener Einbauorte (`+`) im ganzen Projekt oder auf der aktuellen Seite
 oder alle Verbindungen der ausgewählten Geräte. Jedes Gerätepaar erhält ein Kabel mit einer Ader je
@@ -419,6 +425,22 @@ Verbindungsliste, die Fertigungsleitungsliste mit den Abschlüssen beider Enden 
    BMK-Reihenfolge* (das Ende, dessen BMK mit seinen Strukturkennzeichen zuerst kommt, danach
    der Anschluss, sodass zwei Funktionen dieselbe Quelle ergeben, wo und wann immer sie
    gezeichnet werden). Enden ohne BMK behalten die Platzierung.
+
+Ein Kabel hat eine eigene Quelle und ein eigenes Ziel, die Kabelübersicht, Kabelplan und
+Kabelverbindungen an erster und zweiter Stelle nennen. *Quelle und Ziel von Kabeln* in *Verbindungen ›
+Leitungskreuzungen…* (`cable_end_rules`) enthält die Regeln in ihrer Reihenfolge; die erste, die die
+beiden Enden unterscheidet, entscheidet anhand der ersten Verbindung des Kabels. Ein neues Projekt hat diese:
+
+1. das Ende an einer Klemme oder einem Stecker ist die Quelle, wenn das andere an keiner liegt;
+2. das Ende, dessen Strukturkennzeichen in der Strukturkennzeichenverwaltung zuerst kommen, ist die Quelle;
+3. ein Ende mit dem Kennbuchstaben X ist das Ziel eines Endes mit anderen Kennbuchstaben;
+4. das Ende, dessen BMK zuerst kommt, ist die Quelle, Zahlen nach ihrem Wert (`-X4` vor `-X33`).
+
+Regeln lassen sich verschieben, umkehren, hinzufügen und entfernen; entscheidet keine, zählt die
+Quelle der ersten Verbindung. Ein Projekt aus der Zeit vor diesen Regeln hat keine, seine Auswertungen
+bleiben also, wie sie waren; *Standardregeln* (`cable_end_rules --default true`) nimmt die eines neuen Projekts. Die Tabelle gehört zum Projekt und geht mit einem Einstellungsschema mit.
+*Quelle und Ziel vertauschen* im Kontextmenü eines Kabels im Kabel-Navigator
+(`set_cable --exchange_ends true`) dreht ein einzelnes Kabel um. Die Verbindungen selbst behalten ihre Quelle.
 
 ## Verbindungsnummern
 

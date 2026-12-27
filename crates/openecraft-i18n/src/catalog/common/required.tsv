@@ -240,7 +240,7 @@ Device the earthing conductor of the mounting runs to (earthing or equipotential
 Device {}	Betriebsmittel {}	Appareil {}	Dispositivo {}
 Device {} already exists	Betriebsmittel {} existiert bereits	L'appareil {} existe déjà	El equipo {} ya existe
 Devices	Betriebsmittel	Appareils	Dispositivos
-Devices the project has already: new (default; the macro brings devices with tags of their own) or keep (its functions join the device of the same tag); on pages of the schematic	Betriebsmittel, die das Projekt schon hat: new (Vorgabe; das Makro bringt Betriebsmittel mit eigenen Kennzeichen) oder keep (seine Funktionen kommen zum Betriebsmittel mit demselben Kennzeichen); auf Schaltplanseiten	Appareils que le projet a déjà : new (par défaut ; la macro apporte des appareils avec leurs propres repères) ou keep (ses fonctions rejoignent l'appareil du même repère) ; sur les folios de schéma	Equipos que el proyecto ya tiene: new (predeterminado; la macro trae equipos con identificadores propios) o keep (sus funciones se unen al equipo del mismo identificador); en páginas de esquema
+Devices the project has already: new (default; the macro brings devices with tags of their own), keep (its functions join the device of the same tag) or later (devices of their own with a tag such as -K1? for renumber_devices with only_open); on pages of the schematic	Betriebsmittel, die das Projekt schon hat: new (Vorgabe; das Makro bringt Betriebsmittel mit eigenen Kennzeichen), keep (seine Funktionen kommen zum Betriebsmittel mit demselben Kennzeichen) oder later (eigene Betriebsmittel mit einem Kennzeichen wie -K1? für renumber_devices mit only_open); auf Schaltplanseiten	Appareils que le projet a déjà : new (par défaut ; la macro apporte des appareils avec leurs propres repères), keep (ses fonctions rejoignent l'appareil du même repère) ou later (des appareils à part avec un repère comme -K1? pour renumber_devices avec only_open) ; sur les folios de schéma	Equipos que el proyecto ya tiene: new (predeterminado; la macro trae equipos con identificadores propios), keep (sus funciones se unen al equipo del mismo identificador) o later (equipos propios con un identificador como -K1? para renumber_devices con only_open); en páginas de esquema
 Diameter (mm)	Durchmesser (mm)	Diamètre (mm)	Diámetro (mm)
 Dimensions	Abmessungen	Dimensions	Dimensiones
 Diode	Diode	Diode	Diodo
@@ -529,6 +529,7 @@ Midpoint	Mittelpunkt	Milieu	Punto medio
 Millimetre	Millimeter	Millimètre	Milímetro
 Miniature circuit breaker	Leitungsschutzschalter	Disjoncteur divisionnaire	Interruptor magnetotérmico
 Minimum digits of the counter (leading zeros)	Mindestanzahl Stellen des Zählers (führende Nullen)	Nombre minimal de chiffres du compteur (zéros en tête)	Número mínimo de dígitos del contador (ceros a la izquierda)
+Mirrored	Gespiegelt	En miroir	Reflejado
 Missing parameter: {}	Fehlender Parameter: {}	Paramètre manquant : {}	Falta el parámetro: {}
 Missing value for --{}	Fehlender Wert für --{}	Valeur manquante pour --{}	Falta el valor de --{}
 Model import failed: {}	Modellimport fehlgeschlagen: {}	Échec de l'import du modèle : {}	Error al importar el modelo: {}
