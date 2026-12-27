@@ -3913,3 +3913,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 🔎 Data portal	🔎 数据门户
 🗄 Parts database	🗄 部件数据库
 Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}	同时被其他程序和保存更改的文件已被服务器的项目替换，即使之前的说明称保留其版本也是如此：{}
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	已确认保存的文件在就位之前被其他程序更改：保留其版本，保存的版本不在文件中：{}
+A save failed, the stored project is unchanged: {}	保存失败，已保存的项目未更改：{}
+Files another program changed and a save changed too are being replaced by the project of the server: {}	同时被其他程序和保存更改的文件正在被服务器的项目替换：{}
+A confirmed save is not in the files yet, the server keeps trying: {}	已确认的保存尚未写入文件，服务器会继续尝试：{}

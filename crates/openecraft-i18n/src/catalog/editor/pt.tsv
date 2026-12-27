@@ -4046,3 +4046,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 🔎 Data portal	🔎 Portal de dados
 🗄 Parts database	🗄 Banco de dados de peças
 Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}	Os ficheiros alterados por outro programa e também por uma gravação foram substituídos pelo projeto do servidor, mesmo onde uma nota anterior diz que a versão dele é mantida: {}
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Os ficheiros de uma gravação confirmada foram alterados por outro programa antes de ocuparem o seu lugar: a versão dele é mantida, a da gravação não está nos ficheiros: {}
+A save failed, the stored project is unchanged: {}	Uma gravação falhou, o projeto guardado não foi alterado: {}
+Files another program changed and a save changed too are being replaced by the project of the server: {}	Os ficheiros alterados por outro programa e também por uma gravação estão a ser substituídos pelo projeto do servidor: {}
+A confirmed save is not in the files yet, the server keeps trying: {}	Uma gravação confirmada ainda não está nos ficheiros, o servidor continua a tentar: {}

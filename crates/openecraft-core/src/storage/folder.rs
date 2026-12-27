@@ -654,9 +654,15 @@ fn save_changes(fs: &dyn FileSystem, index: &Path, prj: &Project, tracked: &mut 
 /// ([`Tracked::settle`]), and the `notes` of its end, which are told when the save fails too.
 fn settled(fs: &dyn FileSystem, index: &Path, tracked: &mut Option<Tracked>, notes: &[String]) -> Result<(), String> {
     let Some(seen) = tracked.as_mut().filter(|t| t.index == index) else { return Ok(()) };
-    seen.settle(fs)?;
+    // Before anything that can fail: the save that ended is not found again.
     seen.notes = notes.to_vec();
-    Ok(())
+    seen.settle(fs)
+}
+
+/// Finishes a save that is [`Tracked::pending`], without a new one. After an error it still is.
+pub(crate) fn finish_in(fs: &dyn FileSystem, index: &Path, tracked: &mut Option<Tracked>) -> Result<(), String> {
+    let notes = recover(fs, index)?;
+    settled(fs, index, tracked, &notes)
 }
 
 /// [`write`] with the stamps of the files written.
@@ -1214,7 +1220,7 @@ fn left_to_do<'a>(fs: &dyn FileSystem, dir: &Path, index: &Path, journal: &'a Jo
         return Ok((Vec::new(), Vec::new()));
     }
     if !theirs.is_empty() {
-        notes.push(tr_fmt!("Files of a recorded save were changed by another program before they took their place, its version is kept: {}", theirs.iter().copied().collect::<Vec<_>>().join(", ")));
+        notes.push(tr_fmt!("Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}", theirs.iter().copied().collect::<Vec<_>>().join(", ")));
     }
     // The page and its graphics stay together.
     let page = |name: &str| graphics::page_file(name).unwrap_or_else(|| name.to_string());

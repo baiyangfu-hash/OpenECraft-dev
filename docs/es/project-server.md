@@ -70,7 +70,10 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   última vez el proyecto, los últimos 50 guardados: quién, cuándo y qué cambiaron) en el directorio de datos. Un guardado escribe solo los archivos que han cambiado. Un archivo que otro programa ha cambiado entretanto
   se queda como está hasta el próximo inicio del servidor, salvo que el guardado también lo cambie: entonces cuenta el proyecto del
   servidor, el archivo se reemplaza y los administradores ven su nombre en la *Vista general* de la página web. Cuando un archivo no se
-  puede leer o escribir, el guardado falla y no se reemplaza nada: guarde de nuevo. Los archivos de proyecto de versiones anteriores (`<name>.oec`) se convierten en el
+  puede leer o escribir, el guardado falla y no se reemplaza nada: guarde de nuevo. Una página y su dibujo cuentan aquí como un solo archivo. Cuando otro programa
+  retiene un archivo de un guardado ya confirmado, el servidor lo termina en cuanto el archivo queda libre. La *Vista general*
+  indica lo que aún no está en los archivos, lo que se reemplazó y lo que falló, cada cosa con su fecha, hasta que se reinicie
+  el servidor; el registro lo conserva. Los archivos de proyecto de versiones anteriores (`<name>.oec`) se convierten en el
   primer inicio y se conservan como `<name>.oec.bak`.
 - **Proyectos que el servidor no puede abrir:** un proyecto con archivos dañados, o de un formato de
   archivo más reciente, se omite al iniciar: el servidor deja sus archivos como están, mantiene

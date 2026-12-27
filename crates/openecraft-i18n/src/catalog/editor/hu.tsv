@@ -4053,3 +4053,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 🔎 Data portal	🔎 Adatportál
 🗄 Parts database	🗄 Alkatrész-adatbázis
 Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}	Azokat a fájlokat, amelyeket egy másik program és egy mentés is módosított, a kiszolgáló projektje felülírta, akkor is, ha egy korábbi megjegyzés szerint az ő változata megmaradt: {}
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Egy megerősített mentés fájljait egy másik program módosította, mielőtt a helyükre kerültek: az ő változata marad, a mentésé nincs a fájlokban: {}
+A save failed, the stored project is unchanged: {}	Egy mentés nem sikerült, a tárolt projekt változatlan: {}
+Files another program changed and a save changed too are being replaced by the project of the server: {}	Azokat a fájlokat, amelyeket egy másik program és egy mentés is módosított, a kiszolgáló projektje éppen felülírja: {}
+A confirmed save is not in the files yet, the server keeps trying: {}	Egy megerősített mentés még nincs a fájlokban, a kiszolgáló tovább próbálkozik: {}

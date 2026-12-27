@@ -577,6 +577,11 @@ impl FolderStore {
         folder::save_replacing_in(&fsys::Native, index, prj, seen)
     }
 
+    /// Finishes a save that is recorded only ([`Tracked::pending`]) without another one; after an error it still is.
+    pub fn finish_recorded(index: &Path, seen: &mut Option<Tracked>) -> Result<(), String> {
+        folder::finish_in(&fsys::Native, index, seen)
+    }
+
     /// The project as [`ProjectStore::load`] reads it, without remembering its files for a save:
     /// for tools that only read.
     pub fn peek(&self) -> Result<Loaded, String> {

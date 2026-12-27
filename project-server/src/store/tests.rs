@@ -141,6 +141,63 @@ fn a_save_replaces_only_the_files_it_changed_too_and_tells_the_administrators_wh
 }
 
 #[test]
+fn a_note_is_told_once_a_day() {
+    let mut notes = BTreeMap::new();
+    note(&mut notes, "p", vec!["a".into()]);
+    note(&mut notes, "p", vec!["a".into()]);
+    assert!(notes["p"].len() == 1 && notes["p"][0].starts_with("20") && notes["p"][0].ends_with(": a"), "{notes:?}");
+    notes.get_mut("p").unwrap()[0] = "2026-01-02: a".into();
+    note(&mut notes, "p", vec!["a".into()]);
+    assert_eq!(notes["p"].len(), 2);
+}
+
+/// Another program holds a page while it is saved: readable, but not to be replaced.
+#[cfg(windows)]
+#[test]
+fn a_recorded_save_is_told_until_the_server_finished_it() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let dir = temp_dir("unfinished");
+    let mut store = Store::open(&dir).unwrap();
+    store.create("p", openecraft_core::sample::demo_project(), "anna", 100, None).unwrap();
+    let id = store.get("p").unwrap().project.pages[0].id;
+    let page = dir.join("p").join("pages").join(format!("{id}.json"));
+    let hold = || std::fs::OpenOptions::new().read(true).share_mode(1).open(&page).unwrap();
+    let save = |store: &mut Store, text: &str| {
+        let mut prj = store.get("p").unwrap().project.clone();
+        prj.pages[0].description = text.into();
+        store.save("p", prj, "ben", 200).unwrap()
+    };
+    let on_disk = || std::fs::read_to_string(&page).unwrap();
+
+    let held = hold();
+    assert_eq!(save(&mut store, "First"), 2);
+    assert!(!on_disk().contains("First"));
+    assert!(store.notes()["p"].len() == 1 && store.notes()["p"][0].contains("not in the files yet"), "{:?}", store.notes());
+    assert!(store.due_unfinished(Instant::now()).is_empty(), "not at once");
+    store.retry_unfinished(Instant::now() + RETRY.0);
+    assert!(!on_disk().contains("First") && store.notes()["p"].len() == 1, "{:?}", store.notes());
+    assert!(store.due_unfinished(Instant::now() + RETRY.0).is_empty(), "the wait grows");
+    drop(held);
+    store.retry_unfinished(Instant::now() + RETRY.0 * 2);
+    assert!(on_disk().contains("First") && store.notes().is_empty(), "{:?}", store.notes());
+    assert!(store.unfinished.is_empty() && store.get("p").unwrap().revision == 2);
+
+    // Another program changes the page before the save took its place: its version stays, and the note says what is missing.
+    let held = hold();
+    save(&mut store, "Second");
+    drop(held);
+    let theirs = on_disk().replacen("First", "Theirs", 1);
+    std::fs::write(&page, &theirs).unwrap();
+    store.retry_unfinished(Instant::now() + RETRY.0);
+    assert_eq!(on_disk(), theirs);
+    assert!(store.notes()["p"].len() == 1 && store.notes()["p"][0].contains("the one of the save is not in the files"), "{:?}", store.notes());
+    // The project of the server still has it, and its next save of the page counts.
+    save(&mut store, "Third");
+    assert!(on_disk().contains("Third"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn a_file_that_cannot_be_read_for_a_moment_replaces_nothing() {
     let dir = temp_dir("foreign-held");
     let mut store = Store::open(&dir).unwrap();
@@ -155,6 +212,7 @@ fn a_file_that_cannot_be_read_for_a_moment_replaces_nothing() {
     let e = store.save("p", prj.clone(), "ben", 200).unwrap_err().to_string();
     assert!(e.contains("was not saved") && e.contains("save it again"), "{e}");
     assert!(all_files(&dir) == before && store.get("p").unwrap().revision == 1, "nothing is written, the project is as it was");
+    assert!(store.notes()["p"][0].contains("A save failed"), "a file nobody can read is told to the administrators");
     // It can be read a moment later: the same save goes on.
     let freed = std::thread::spawn({
         let held = held.clone();
@@ -535,7 +593,7 @@ fn a_note_told_again_and_again_pushes_no_other_out() {
         let changed = Project { info: openecraft_core::model::ProjectInfo { name: i.to_string(), ..Default::default() }, ..Default::default() };
         store.save("Plant", changed, "anna", 200 + i).unwrap();
     }
-    assert_eq!((store.notes()["Plant"].len(), store.notes()["Plant"][0].as_str()), (3, "a save was lost"));
+    assert_eq!((store.notes()["Plant"].len(), store.notes()["Plant"][0].ends_with(": a save was lost")), (3, true));
     let _ = std::fs::remove_dir_all(&dir);
 }
 

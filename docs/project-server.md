@@ -67,7 +67,9 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   directory. A save writes only the files that changed. A file another program changed meanwhile stays
   as it is until the server is started again, unless the save changes it too: then the server's project counts, the file is
   replaced and administrators see its name in the *Overview* of the web page. When a file cannot be read or written, the
-  save fails and nothing is replaced: save again. Project files of earlier versions (`<name>.oec`) are converted at the
+  save fails and nothing is replaced: save again. A page and its drawing count as one file here. When another program holds a
+  file of a save that is confirmed already, the server finishes it as soon as the file is free. The *Overview* names what is
+  not in the files yet, what was replaced and what failed, each with its date, until the server is restarted; the log keeps it. Project files of earlier versions (`<name>.oec`) are converted at the
   first start and kept as `<name>.oec.bak`.
 - **Projects the server cannot open:** a project whose files are damaged, or of a newer file format, is
   skipped at the start: the server leaves its files as they are, keeps its name taken, writes

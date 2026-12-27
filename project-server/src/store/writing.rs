@@ -16,6 +16,8 @@ enum Kind {
     Save,
     /// The project is stored, its state file is not.
     Record,
+    /// The project is stored, but its save is recorded only: its files are to take their places.
+    Finish,
 }
 
 /// A project ready to be stored, compared with the stored one without the store: that takes long for a large project.
@@ -142,6 +144,15 @@ impl Write {
             written.made = true;
             return written;
         };
+        if kind == Kind::Finish {
+            // An error leaves it as it is: tried again later.
+            if let Err(e) = FolderStore::finish_recorded(&index(&dir, &written.name), &mut written.files) {
+                log::info!("the save of {} is not finished yet: {e}", written.name);
+            }
+            written.notes = taken_notes(&mut written.files);
+            written.made = true;
+            return written;
+        }
         if let Some(before) = &due {
             // One revision at most is not recorded: with a second one a restart would give the number of the first to the
             // files of the second, and a client that knows the first would count as up to date.
@@ -219,21 +230,27 @@ fn write_files(dir: &Path, name: &str, entry: &Entry, raised_from: Option<FileFo
                 std::thread::sleep(*wait);
             }
             (Err(e), None) if files.is_none() => return Err(io::Error::other(e)),
-            (Err(e), None) => return Err(io::Error::other(format!("{name} was not saved, the stored project is unchanged ({e}): save it again"))),
+            (Err(e), None) => {
+                // A file that can never be read fails every save until somebody repairs it.
+                notes.push(openecraft_i18n::tr_fmt!("A save failed, the stored project is unchanged: {}", e));
+                return Err(io::Error::other(format!("{name} was not saved, the stored project is unchanged ({e}): save it again")));
+            }
         }
     };
     if saved.foreign > 0 {
         log::warn!("{}: {} files were changed by another program; they are not part of the project until the server is started again", path.display(), saved.foreign);
     }
+    let pending = files.as_ref().and_then(Tracked::pending);
     let replaced: Vec<&str> = files.iter().flat_map(Tracked::replaced).map(String::as_str).collect();
     if !replaced.is_empty() {
         log::warn!("{name}: replaced by the project of the server: {}", replaced.join(", "));
         let more = if replaced.len() > NAMED { ", \u{2026}" } else { "" };
         let named = format!("{}{more}", replaced[..replaced.len().min(NAMED)].join(", "));
-        notes.push(openecraft_i18n::tr_fmt!("Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}", named));
-    }
-    if let Some(why) = files.as_ref().and_then(Tracked::pending) {
-        log::warn!("a save of {name} is recorded but not finished: {why}; the next save or start finishes it");
+        notes.push(if pending.is_some() {
+            openecraft_i18n::tr_fmt!("Files another program changed and a save changed too are being replaced by the project of the server: {}", named)
+        } else {
+            openecraft_i18n::tr_fmt!("Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}", named)
+        });
     }
     Ok(())
 }
@@ -349,7 +366,11 @@ impl Store {
             return Err(error.unwrap_or_else(|| io::Error::other(name)));
         }
         note(&mut self.notes, &name, notes);
+        self.see_unfinished(&name, files.as_ref().and_then(Tracked::pending));
         self.tracked.insert(name.clone(), files);
+        if kind == Kind::Finish {
+            return Ok(entry.revision);
+        }
         if due {
             self.state_due.insert(name.clone());
         } else {
@@ -363,6 +384,51 @@ impl Store {
             self.store(name, entry);
         }
         error.map_or(Ok(revision), |e| Err(unrecorded(revision, &e)))
+    }
+
+    /// Keeps that the last save of the project `name` is recorded only, and `why`; none: it is in the files. A note tells the
+    /// administrators as long as it lasts, since the client was told that the project is saved.
+    fn see_unfinished(&mut self, name: &str, why: Option<&str>) {
+        let before = self.unfinished.remove(name);
+        let same = before.as_ref().is_some_and(|before| Some(before.why.as_str()) == why);
+        if let Some(before) = before.as_ref().filter(|_| !same) {
+            if let Some(kept) = self.notes.get_mut(name) {
+                kept.retain(|note| *note != before.note);
+                if kept.is_empty() {
+                    self.notes.remove(name);
+                }
+            }
+        }
+        let Some(why) = why else { return };
+        // Longer after every try.
+        let wait = before.as_ref().filter(|before| before.trying).map_or(RETRY.0, |before| (before.wait * 2).min(RETRY.1));
+        let note_text = match before.filter(|_| same) {
+            Some(before) => before.note,
+            None => {
+                let text = openecraft_i18n::tr_fmt!("A confirmed save is not in the files yet, the server keeps trying: {}", why);
+                let told = dated(&text);
+                note(&mut self.notes, name, vec![text]);
+                told
+            }
+        };
+        self.unfinished.insert(name.to_string(), Unfinished { why: why.to_string(), note: note_text, next: Instant::now() + wait, wait, trying: false });
+    }
+
+    /// The projects whose save is to be finished at `now`, for [`Store::finishing`]: another program held a file, and nobody
+    /// may save for days. Each is given once, until [`Store::finish`] says what came of it.
+    pub fn due_unfinished(&mut self, now: Instant) -> Vec<String> {
+        let due = self.unfinished.iter_mut().filter(|(_, save)| !save.trying && save.next <= now);
+        due.map(|(name, save)| {
+            save.trying = true;
+            name.clone()
+        }).collect()
+    }
+
+    /// The write that finishes the recorded save of the project `name`; none when a later one did.
+    pub fn finishing(&mut self, name: &str) -> Option<Box<Write>> {
+        self.unfinished.get(name)?;
+        let entry = self.projects.get(name)?.clone();
+        Some(Box::new(self.write(name, Kind::Finish, entry, None, None)))
     }
 
     /// Stores `entry`, and the one before as a past revision.
@@ -388,6 +454,7 @@ impl Store {
         match read {
             Ok((read, mut files)) => {
                 note(&mut self.notes, name, taken_notes(&mut files));
+                self.see_unfinished(name, files.as_ref().and_then(Tracked::pending));
                 self.tracked.insert(name.to_string(), files);
                 let mut project = read.project;
                 project.next_id = old.next_id.max(read.next_id);
@@ -402,6 +469,7 @@ impl Store {
             }
             Err(why) => {
                 log::error!("skipping project {name}, whose save was broken off, its files are left as they are: {why}");
+                self.see_unfinished(name, None);
                 self.projects.remove(name);
                 self.past.remove(name);
                 self.tracked.remove(name);

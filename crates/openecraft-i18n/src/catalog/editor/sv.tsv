@@ -4046,3 +4046,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 🔎 Data portal	🔎 Dataportal
 🗄 Parts database	🗄 Artikeldatabas
 Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}	Filer som både ett annat program och en lagring hade ändrat ersattes av serverns projekt, även där en tidigare anmärkning säger att dess version behålls: {}
+Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Filer i en bekräftad lagring ändrades av ett annat program innan de kom på plats: dess version behålls, lagringens version finns inte i filerna: {}
+A save failed, the stored project is unchanged: {}	En lagring misslyckades, det sparade projektet är oförändrat: {}
+Files another program changed and a save changed too are being replaced by the project of the server: {}	Filer som både ett annat program och en lagring hade ändrat håller på att ersättas av serverns projekt: {}
+A confirmed save is not in the files yet, the server keeps trying: {}	En bekräftad lagring finns ännu inte i filerna, servern fortsätter att försöka: {}

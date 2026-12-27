@@ -74,7 +74,10 @@ Als Container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   geändert haben. Eine Datei, die ein anderes Programm inzwischen geändert hat, bleibt bis zum nächsten Start des Servers
   wie sie ist, außer die Speicherung ändert sie auch: Dann zählt das Projekt des Servers, die Datei wird ersetzt, und
   Administratoren sehen ihren Namen in der *Übersicht* der Webseite. Kann eine Datei nicht gelesen oder geschrieben werden,
-  schlägt die Speicherung fehl, und nichts wird ersetzt: Speichern Sie noch einmal. Projektdateien früherer Versionen (`<name>.oec`) werden beim ersten
+  schlägt die Speicherung fehl, und nichts wird ersetzt: Speichern Sie noch einmal. Eine Seite und ihre Zeichnung zählen dabei als eine Datei. Hält ein
+  anderes Programm eine Datei einer schon bestätigten Speicherung fest, beendet der Server sie, sobald die Datei frei ist. Die
+  *Übersicht* nennt, was noch nicht in den Dateien steht, was ersetzt wurde und was fehlschlug, jeweils mit Datum, bis zum
+  Neustart des Servers; im Protokoll bleibt es stehen. Projektdateien früherer Versionen (`<name>.oec`) werden beim ersten
   Start umgewandelt und als `<name>.oec.bak` aufbewahrt.
 - **Projekte, die der Server nicht öffnen kann:** Ein Projekt, dessen Dateien beschädigt sind oder ein
   neueres Dateiformat haben, wird beim Start übersprungen: Der Server lässt seine Dateien, wie sie

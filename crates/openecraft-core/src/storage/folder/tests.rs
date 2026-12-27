@@ -1,4 +1,17 @@
 use super::*;
+
+/// The end of a stopped save is found once: its note outlasts a file that cannot be read just then.
+#[test]
+fn the_note_on_a_stopped_save_is_kept_when_its_files_cannot_be_read() {
+    let dir = std::env::temp_dir().join(format!("openecraft-settle-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("pages/1.json")).unwrap();
+    let unfinished = [("pages/1.json".to_string(), Unfinished::default())].into();
+    let mut tracked = Some(Tracked { index: dir.join("p.oecp"), unfinished, ..Default::default() });
+    let index = dir.join("p.oecp");
+    assert!(settled(&fsys::Native, &index, &mut tracked, &["told".to_string()]).is_err());
+    assert_eq!(tracked.unwrap().notes(), ["told"]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
 use crate::storage::INDEX;
 use crate::document::Document;
 use crate::model::{Page, PageKind};
