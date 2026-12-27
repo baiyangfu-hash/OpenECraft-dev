@@ -213,6 +213,10 @@ impl CablesPane {
                                 out.rename = Some(c.id);
                                 ui.close();
                             }
+                            if c.generated && ui.add_enabled(can.cores, egui::Button::new(tr("Keep as manual cable"))).on_hover_text(tr("Later runs of Generate cables leave it alone")).clicked() {
+                                out.command = Some(("keep_generated_cables", json!({ "cables": c.tag })));
+                                ui.close();
+                            }
                             if ui.button(tr("Draw cable definition")).clicked() {
                                 out.draw = Some(c.tag.clone());
                             }

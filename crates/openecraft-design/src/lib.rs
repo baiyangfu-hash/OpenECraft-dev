@@ -6,6 +6,7 @@ use openecraft_model::{changes, devdesc, document, engine, frame, functions, gra
 
 pub mod bill;
 pub mod cabledef;
+pub mod cablegen;
 pub mod climate;
 pub mod conndef;
 pub mod device_boxes;
