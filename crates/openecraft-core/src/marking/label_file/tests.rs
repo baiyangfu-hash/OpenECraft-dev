@@ -44,7 +44,7 @@ fn texts_with_several_lines_stand_side_by_side() {
     assert!(file.starts_with(&format!("<job name=\"R&amp;D line\" n=\"{}\">\n<l>{}{{unknown}}</l>\n", n * 3, prj.cables[0].tag)), "{file}");
     assert!(file.ends_with("</l>\n</job>\n"));
     // Without a text of the label: the columns with the separator, the count in its column.
-    s.file = Box::default();
+    *s.file = LabelFile::default();
     s.columns = vec![crate::marking::Column::Text, crate::marking::Column::Count];
     s.separator = ",".into();
     assert_eq!(label_file(&prj, &an, &s, None).unwrap().lines().next(), Some(format!("{},2", prj.cables[0].tag).as_str()));
