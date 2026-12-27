@@ -430,8 +430,16 @@ fn drives_and_transformers_never_pass_silently() {
 fn an_iec_circuit_does_not_change() {
     let mut k = Kit::new();
     branch(&mut k, 1, 100.0, 40.0, "10 hp", "16 A");
+    // Without the tables of NFPA the horsepower gives no current.
+    set_current(&mut k, "-M1", "14 A");
     size_all(&mut k, "1.5 mm²");
-    assert!(found(&k).iter().all(|i| *i == (Severity::Error, "Cross-section 1.5 mm² carries 13.5 A, less than the 16 A of -Q1".into())));
+    // The preset conditions the capacities rest on are told beside every IEC result.
+    let found = |k: &Kit| {
+        let (assumed, rest): (Vec<_>, Vec<_>) = found(k).into_iter().partition(|i| i.0 == Severity::Info && i.1.ends_with("are assumed"));
+        assert_eq!(assumed.len(), 1);
+        rest
+    };
+    assert!(found(&k).iter().all(|i| *i == (Severity::Error, "Cross-section 1.5 mm² carries 13.5 A, less than the 16 A of -Q1".into())), "{:?}", found(&k));
     assert_eq!(size_wires(&mut k.prj), 9);
     assert!(k.prj.pages[0].wires.iter().all(|w| w.cross_section == "2.5 mm²"));
     assert_eq!(found(&k), []);
@@ -498,6 +506,20 @@ fn an_overload_relay_set_too_high_protects_nothing() {
     assert!(about("5.8 - 8 A")[0].1.contains("with a service factor of 1.15"));
     assert_eq!(about("25 - 40 A"), [(Severity::Error, "-F1: set to 25 A or more, above the 6.7 A for the overload protection of -M1 with 4.8 A (NFPA 70:2026, 430.32)".into())]);
     assert_eq!(about(""), [(Severity::Warning, "-F1: not verified, setting range or current setting missing: the overload protection of -M1".into())]);
+}
+
+/// The rules of NFPA are read from the protective device: a relay without one in front of it is told all the same.
+#[test]
+fn an_overload_relay_without_a_protective_device_is_told() {
+    let mut k = us();
+    let f = k.sym("ol3", 100.0, 40.0, "-F1", "");
+    let m = k.sym("motor3", 100.0, 80.0, "-M1", "");
+    for ((_, load), u) in POLES.into_iter().zip(["U1", "V1", "W1"]) {
+        k.wire((f, load), (m, u));
+    }
+    k.part("-F1", FnKind::Overload, "1 2 3 4 5 6", |p| p.current = "25 - 40 A".into());
+    k.part("-M1", FnKind::Motor3, "U1 V1 W1", |p| p.power = "10 hp".into());
+    assert!(found(&k).iter().any(|i| i.1.starts_with("-F1: not verified")), "{:?}", found(&k));
 }
 
 /// A motor protection switch alone: its setting counts, and it needs a listing of its own.

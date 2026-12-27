@@ -129,6 +129,7 @@ Connected to	Csatlakoztatva ehhez
 Connecting…	Csatlakozás…
 Connection class	Összeköttetési osztály
 Connection class {} already exists	A(z) {} összeköttetési osztály már létezik
+Connection definition point	Összeköttetés-definíciós pont
 Connection point	Csatlakozási pont
 Connection point {}	{} csatlakozási pont
 Connection points	Csatlakozási pontok
@@ -294,6 +295,7 @@ Glare rating	Káprázási érték
 Graphics	Grafika
 Grid	Rács
 Group	Csoport
+Group by	Csoportosítás e szerint
 Group the pages by structure	Oldalak csoportosítása struktúra szerint
 Groups	Csoportok
 Harness	Kábelköteg
@@ -532,6 +534,7 @@ Not a symbol id: {}	Nem szimbólumazonosító: {}
 Not a title block file: {}	Nem szövegmezőfájl: {}
 Not a valid rule set file: {}	Nem érvényes szabálykészletfájl: {}
 Not applicable	Nem alkalmazható
+Not imported	Nem importálva
 Not in the schematic	Nincs a kapcsolási rajzon
 Not passed	Nem felelt meg
 Not rated	Nincs értékelve
@@ -542,6 +545,7 @@ Note	Megjegyzés
 Notes	Megjegyzések
 Number	Szám
 Number of cables	Kábelek száma
+Number of devices	Készülékek száma
 Number of down conductors (0: as many as the class needs for the walls)	A levezetők száma (0: annyi, amennyit az osztály a falakhoz megkövetel)
 Number the sections 1, 2, 3 … on every level first	Először a szakaszok számozása 1, 2, 3 … minden szinten
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Számozza a készülékazonosítókat struktúránként és kódbetűnként, a kapcsolási rajz sorrendjében (oldal, oszlop, fentről lefelé)
