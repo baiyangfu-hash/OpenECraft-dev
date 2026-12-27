@@ -84,6 +84,8 @@ pub enum Tool {
     Markup(MarkupKind, Pen),
     /// Device box: two corners of its outline.
     DeviceBox,
+    /// Device box: the corners of an outline of any shape.
+    DeviceBoxOutline,
 }
 
 impl Tool {
@@ -1149,7 +1151,7 @@ pub struct CanvasOutput {
     /// Click with the select tool on an item drawn faint, where nothing in effect is: it belongs to an
     /// inactive option.
     pub faint_item: Option<u64>,
-    /// Hyperlink of a text the user Ctrl-clicked.
+    /// Hyperlink of a text the user Ctrl-clicked, one that `openecraft_ui::links` opens.
     pub open_url: Option<String>,
     /// Cross reference the user Ctrl-clicked: the page it leads to and the item to
     /// show there (0: the page only).
@@ -1354,6 +1356,7 @@ impl Editor {
                 self.cmd_key(Cmd::Rotate)
             ),
             Tool::DeviceBox => tr("Click two corners of the device box, then place device connection points on its outline · Esc or right click to finish").to_string(),
+            Tool::DeviceBoxOutline => tr_fmt!("Click the corners of the device box · double click, {} or right click ends the outline · Esc to finish", self.key(finish)),
             Tool::Place(_) if self.place_function.is_some() => tr_fmt!(
                 "Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel",
                 self.cmd_key(Cmd::Rotate),
@@ -1831,7 +1834,7 @@ impl Editor {
             let Some(def) = prj.symbol(&s.sym) else { continue };
             let b = s.bounds(&def);
             // A device box is picked at its outline: what is inside stays selectable.
-            if device_boxes::is_box(s) && !device_boxes::outline_hit(b, q, tol) {
+            if device_boxes::is_box(s) && !device_boxes::corners(prj, s).is_some_and(|o| device_boxes::outline_hit(&o, q, tol)) {
                 continue;
             }
             if b.expand(tol * 0.5).contains(q) {
@@ -2671,12 +2674,11 @@ impl Editor {
                     ghost_shape(g, kind, a, sn);
                 }
             }
-            Tool::DeviceBox => {
+            Tool::DeviceBox | Tool::DeviceBoxOutline => {
                 if let Some(&a) = self.pts.first() {
-                    let r = R::from_points(a, sn);
-                    let c = [r.min, p(r.max.x, r.min.y), r.max, p(r.min.x, r.max.y)];
-                    for i in 0..4 {
-                        g.line(c[i], c[(i + 1) % 4], render::SYMBOL_W, Ink::Ghost, true);
+                    let c = if self.tool == Tool::DeviceBox { vec![a, p(sn.x, a.y), sn, p(a.x, sn.y)] } else { [&self.pts[..], &[sn]].concat() };
+                    for i in 0..c.len() {
+                        g.line(c[i], c[(i + 1) % c.len()], render::SYMBOL_W, Ink::Ghost, true);
                     }
                 }
             }
@@ -3113,7 +3115,7 @@ impl Editor {
         self.key_cursor.at = Some((page, at));
         if enter {
             let editable = prj.pages[page_i].is_editable() && !self.read_only;
-            let ends = editable && !self.coords.picking_base && matches!(self.tool, Tool::Wire | Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region);
+            let ends = editable && !self.coords.picking_base && matches!(self.tool, Tool::Wire | Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region | Tool::DeviceBoxOutline);
             if ends && (self.wire_start.is_some_and(|w| w.same(at)) || self.pts.last().is_some_and(|q| q.same(at))) {
                 self.finish_shape(prj, page_i, out);
             } else {
@@ -3140,7 +3142,7 @@ impl Editor {
         }
     }
 
-    /// Ends a polyline, polygon or spline (if it has enough points) or a region (if its outline is one:
+    /// Ends a polyline, polygon or spline (if it has enough points) or a region or device box (if its outline is one:
     /// it is selected and its properties shown, else the reason is told and its corners stay).
     fn finish_poly(&mut self, prj: &mut CopyOnWrite<'_>, page_i: usize, out: &mut CanvasOutput) {
         if self.tool == Tool::Region {
@@ -3164,6 +3166,25 @@ impl Editor {
                         self.pts = polygon;
                     }
                     out.message = Some(fault.message());
+                }
+            }
+            return;
+        }
+        if self.tool == Tool::DeviceBoxOutline {
+            let pts = std::mem::take(&mut self.pts);
+            if pts.is_empty() {
+                return;
+            }
+            match device_boxes::check_outline(&pts).and_then(|()| device_boxes::add_outline_box(prj.write(), page_i, &pts, "", "")) {
+                Ok(id) => {
+                    self.selection = BTreeSet::from([id]);
+                    out.open_properties = true;
+                }
+                Err(e) => {
+                    if pts.len() >= 3 {
+                        self.pts = pts;
+                    }
+                    out.message = Some(e);
                 }
             }
             return;
@@ -3553,7 +3574,7 @@ impl Editor {
         let shift = self.gestures.held(Role::AddToSelection, mods);
         let finish = self.gestures.double_clicked(MouseAction::FinishByDoubleClick, resp, mods);
         if self.gestures.clicked(MouseAction::CancelTool, resp, mods) {
-            if matches!(self.tool, Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region) && !self.pts.is_empty() {
+            if matches!(self.tool, Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region | Tool::DeviceBoxOutline) && !self.pts.is_empty() {
                 self.finish_poly(prj, page_i, out);
             } else if self.wire_start.is_some() || !self.pts.is_empty() {
                 self.wire_start = None;
@@ -3662,10 +3683,10 @@ impl Editor {
                     }
                 }
             }
-            Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region => {
+            Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region | Tool::DeviceBoxOutline => {
                 if let Some(sn) = click {
-                    // The region drawn before was selected: the keys must not change it while the next one is drawn.
-                    if self.tool == Tool::Region && self.pts.is_empty() {
+                    // The region or box drawn before was selected: the keys must not change it while the next one is drawn.
+                    if matches!(self.tool, Tool::Region | Tool::DeviceBoxOutline) && self.pts.is_empty() {
                         self.selection.clear();
                     }
                     if !self.pts.last().is_some_and(|l| l.same(sn)) {
@@ -3861,7 +3882,7 @@ impl Editor {
             if let Some(w) = world {
                 let hit = self.hit_for_action(prj, page_i, w);
                 if let (true, Some(link)) = (self.gestures.held(Role::OpenLink, mods), hit.and_then(|id| prj.pages[page_i].texts.iter().find(|t| t.id == id)).map(|t| t.link.trim().to_string()).filter(|l| !l.is_empty())) {
-                    if openecraft_parts::api::is_web_link(&link) {
+                    if openecraft_ui::links::opens(ui.ctx(), &link) {
                         out.open_url = Some(link);
                     } else {
                         out.message = Some(tr("Only web and e-mail addresses (http, https, mailto) are links").to_string());

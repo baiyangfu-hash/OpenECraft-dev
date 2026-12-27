@@ -3,7 +3,9 @@
 
 use crate::params::{optional, optional_values, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
+use super::common::page_index;
 use super::{add_ctx_commands, info, CtxSpec};
+use openecraft_core::collab::held;
 use openecraft_core::model::Project;
 use openecraft_core::netlist::shorts::{self, Joint};
 use openecraft_core::netlist::Netlist;
@@ -47,7 +49,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "list_nets",
         help: tr_const!("Lists native net membership by symbol ID and pin index"),
-        params: &[optional("bridge_terminals", Kind::Bool, tr_const!("Include internal terminal bridges"))],
+        params: &[
+            optional("bridge_terminals", Kind::Bool, tr_const!("Include internal terminal bridges")),
+            optional("page", Kind::Str, tr_const!("Only the nets with a connection point on this page")),
+            optional("potential", Kind::Str, tr_const!("Only the nets of this potential, e.g. L1")),
+        ],
         run: |c, a| list_nets(c.project(), a),
     },
     CtxSpec {
@@ -128,7 +134,7 @@ fn list_connections(prj: &Project, _: &Args) -> Result<Value, String> {
     };
     Ok(Value::Array(openecraft_core::netlist::connections(prj, &potentials, &open).iter().map(|c| {
         json!({"key":c.key.to_string(),"from":endpoint(c.a),"to":endpoint(c.b),"potential":c.potential,"number":c.number,
-               "color":c.color,"cross_section":c.cross_section,"wire_type":c.wire_type,"part":c.part,"length":c.length,"cable":c.cable,"core":c.core,"route_traced":c.route_traced,"kind":c.kind(),"administration":c.administration(),"wires":c.wires.iter().map(|(page,id)|json!({"page":prj.pages[*page].id,"id":id})).collect::<Vec<_>>()})
+               "color":c.color,"cross_section":c.cross_section,"wire_type":c.wire_type,"part":c.part,"length":c.length,"signal":openecraft_core::potentials::signal_name(prj,&c.potential),"cable":c.cable,"core":c.core,"route_traced":c.route_traced,"kind":c.kind(),"administration":c.administration(),"wires":c.wires.iter().map(|(page,id)|json!({"page":prj.pages[*page].id,"id":id})).collect::<Vec<_>>()})
     }).collect()))
 }
 
@@ -168,14 +174,27 @@ fn track_connection(prj: &Project, a: &Args) -> Result<Value, String> {
     let mut points: Vec<String> = found.pins.iter().map(|&q| openecraft_core::netlist::pin_designation(prj, q)).collect();
     points.sort_by(|x, y| openecraft_core::model::natural_cmp(x, y));
     points.dedup();
-    Ok(json!({ "extent": extent.code(), "potential": found.potential, "pages": pages, "points": points }))
+    Ok(json!({ "extent": extent.code(), "potential": found.potential, "signal": found.signal, "pages": pages, "points": points }))
 }
 
 fn list_nets(prj: &Project, a: &Args) -> Result<Value, String> {
     let netlist = Netlist::build(prj, a.value("bridge_terminals").and_then(Value::as_bool).unwrap_or(true));
-    let mut pins: Vec<_> = netlist.pin_net.iter().map(|(&(symbol, pin), &net)| (symbol, pin, net)).collect();
+    let on_page: Option<BTreeSet<usize>> = match a.str("page") {
+        Some(name) => {
+            let ids: BTreeSet<u64> = prj.pages[page_index(prj, name)?].symbols.iter().map(|s| s.id).collect();
+            Some(netlist.pin_net.iter().chain(&netlist.connection_point_net).filter(|((symbol, _), _)| ids.contains(symbol)).map(|(_, net)| *net).collect())
+        }
+        None => None,
+    };
+    let wanted: Option<BTreeSet<usize>> = (on_page.is_some() || a.str("potential").is_some()).then(|| {
+        let touches = |net: usize| on_page.as_ref().is_none_or(|nets| nets.contains(&net));
+        let carries = |net: usize| a.str("potential").is_none_or(|p| openecraft_core::potentials::potential_at(prj, &netlist, net).as_deref() == Some(p));
+        (0..netlist.nets.len()).filter(|&net| touches(net) && carries(net)).collect()
+    });
+    let shown = |net: usize| wanted.as_ref().is_none_or(|w| w.contains(&net));
+    let mut pins: Vec<_> = netlist.pin_net.iter().filter(|(_, net)| shown(**net)).map(|(&(symbol, pin), &net)| (symbol, pin, net)).collect();
     pins.sort_unstable();
-    let mut points: Vec<_> = netlist.connection_point_net.iter().map(|(&(symbol, pin), &net)| (symbol, pin, net)).collect();
+    let mut points: Vec<_> = netlist.connection_point_net.iter().filter(|(_, net)| shown(**net)).map(|(&(symbol, pin), &net)| (symbol, pin, net)).collect();
     points.sort_unstable();
     Ok(json!({
         "pins": pins.into_iter().map(|(symbol,pin,net)| json!({"symbol":symbol,"pin":pin,"net":net})).collect::<Vec<_>>(),
@@ -230,12 +249,21 @@ fn table_replace(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
         let all = tables::rows_in(prj, &nl, &open, kind, &Default::default());
         let rows: Vec<tables::Row> = tables::filter_rows(prj, kind, &all, a.str("filter").unwrap_or(""))?.into_iter().cloned().collect();
-        let (n, problems, refused) = tables::replace(prj, &open, kind, &rows, col, a.str("find").unwrap_or(""), a.req("replace"), &Default::default());
+        // What a branch holds, or what is outside the section of this one, stays as it is.
+        let sections = held::read_only(prj);
+        let find = a.str("find").unwrap_or("");
+        let keeps = |prj: &Project, row: &tables::Row, column: usize, value: &str| sections.entry(prj, &open, kind, row, column, value).map(str::to_string);
+        let (done, refused) = tables::replace(prj, &open, kind, &rows, col, find, a.req("replace"), &Default::default(), &keeps);
         // Rows on released pages: one refusal for all of them, so that nothing changes and one revision takes every row.
         if !refused.is_empty() {
             return Err(refused.refuse());
         }
-        Ok(json!({ "changed": n, "problems": problems }))
+        let mut out = json!({ "changed": done.changed, "problems": done.problems });
+        if let Some((n, why)) = done.kept {
+            out["kept_by_working_sections"] = json!(n);
+            out["kept_because"] = json!(why);
+        }
+        Ok(out)
     })
 }
 
