@@ -14,4 +14,6 @@ pub struct Parked {
     pub editor: Editor,
     /// The selection and the typed reply of the Review pane belong to the project.
     pub review_ui: super::review_ui::ReviewUi,
+    /// So does what the Compare pane compares it with.
+    pub compare_ui: super::compare_ui::CompareUi,
 }

@@ -104,6 +104,7 @@ En un proyecto de una carpeta de proyecto, `list_deletions` (línea de comandos,
 el historial de la carpeta, quién eliminó los objetos que una revisión o un punto de control aún
 tiene, y cuándo.
 La ventana de comparación muestra lo mismo junto a cada objeto eliminado en cuanto se guardan los cambios.
+Si una parte del historial está dañada, la ventana indica que los nombres son inciertos.
 
 Al comparar con un archivo de proyecto, la ventana ofrece *Comprobar el proyecto del archivo*: comprueba ese proyecto como
 `verify_incoming`, con el proyecto abierto como referencia y sin cambiar ninguno de los dos.

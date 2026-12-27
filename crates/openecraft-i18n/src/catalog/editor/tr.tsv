@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Sayfaları bir klasör gibi içeren numaralı bir bölüm; sayfa adları onun numarasıyla başlar (2.3.1)
 A page for every level that has none yet	Henüz sayfası olmayan her kat için bir sayfa
 A page without rows while no group has any	Hiçbir grupta satır yokken satırsız bir sayfa
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Geçmişin bir bölümü hasarlı veya okunamıyor, bu nedenle bir nesneyi kimin sildiği kesin değil
 A picture kept in the form, e.g. the company logo	Formda saklanan bir görüntü, ör. şirket logosu
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Profil, nötr alanları belirli bir sistemin sütun adlarıyla eşler (ör. SAP'de ERP numarası için MATNR). Eşleme yoksa İngilizce ve Almanca yaygın adlar tanınır.
 A profile needs a name that no other profile has	Bir profilin, başka hiçbir profilde olmayan bir adı olmalıdır
@@ -3778,6 +3779,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (standart {})
 {} (subproject of {})	{0} ({1} alt projesi)
 {} (template of the user)	{} (kullanıcı şablonu)
+{} (uncertain)	{} (belirsiz)
 {} ({} open)	{} ({} açık)
 {} / {} mm  (column {})	{} / {} mm  (sütun {})
 {} PLC function texts updated	{} PLC fonksiyon metni güncellendi

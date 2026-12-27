@@ -103,6 +103,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	폴더처럼 페이지를 담는 번호 매긴 구역입니다. 페이지 이름은 그 번호로 시작합니다 (2.3.1)
 A page for every level that has none yet	아직 페이지가 없는 층마다 한 페이지
 A page without rows while no group has any	어느 그룹에도 행이 없는 동안 행 없는 페이지
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	기록의 일부가 손상되었거나 읽을 수 없어 개체를 삭제한 사람이 확실하지 않습니다
 A picture kept in the form, e.g. the company logo	양식에 저장되는 이미지(예: 회사 로고)
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	프로필은 중립 필드를 특정 시스템의 열 이름에 매핑합니다(예: SAP에서 ERP 번호의 MATNR). 매핑이 없으면 일반적인 영어 및 독일어 이름이 인식됩니다.
 A profile needs a name that no other profile has	프로필에는 다른 프로필에 없는 이름이 필요합니다
@@ -3651,6 +3652,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (표준 {})
 {} (subproject of {})	{}({}의 하위 프로젝트)
 {} (template of the user)	{}(사용자 템플릿)
+{} (uncertain)	{} (불확실)
 {} ({} open)	{}(미번역 {}개)
 {} / {} mm  (column {})	{} / {} mm  (열 {})
 {} PLC function texts updated	PLC 기능 텍스트 {}개 업데이트됨

@@ -168,6 +168,7 @@ A numbered section that holds pages like a directory; the page names start with 
 A page for every level that has none yet	Eine Seite für jede Ebene, die noch keine hat	Une page pour chaque niveau qui n'en a pas encore	Una página para cada nivel que aún no tiene
 A page with the installation plan of this level for printing and the PDF export	Eine Seite mit dem Installationsplan dieser Ebene für den Druck und den PDF-Export	Une page avec le plan d'installation de ce niveau pour l'impression et l'export PDF	Una página con el plano de instalación de este nivel para imprimir y exportar a PDF
 A page without rows while no group has any	Eine Seite ohne Zeilen, solange keine Gruppe welche hat	Une page sans lignes tant qu'aucun groupe n'en a	Una página sin filas mientras ningún grupo tenga
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Ein Teil des Verlaufs ist beschädigt oder nicht lesbar, daher ist unsicher, wer ein Objekt gelöscht hat	Une partie de l'historique est endommagée ou illisible : l'auteur d'une suppression est donc incertain	Una parte del historial está dañada o no se puede leer, por lo que no es seguro quién eliminó un objeto
 A picture kept in the form, e.g. the company logo	Ein im Formular gespeichertes Bild, z. B. das Firmenlogo	Une image conservée dans le formulaire, p. ex. le logo de l'entreprise	Una imagen guardada en el formulario, p. ej. el logotipo de la empresa
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Ein Profil ordnet die neutralen Felder den Spaltennamen eines bestimmten Systems zu (z. B. MATNR für die ERP-Nummer in SAP). Ohne Zuordnung werden übliche englische und deutsche Namen erkannt.	Un profil affecte les champs neutres aux noms de colonnes d'un système donné (p. ex. MATNR pour le numéro ERP dans SAP). Sans affectation, les noms courants en anglais et en allemand sont reconnus.	Un perfil asigna los campos neutros a los nombres de columna de un sistema concreto (p. ej. MATNR para el número ERP en SAP). Sin asignación se reconocen los nombres habituales en inglés y alemán.
 A profile needs a name that no other profile has	Ein Profil braucht einen Namen, den kein anderes Profil hat	Un profil a besoin d'un nom qu'aucun autre profil n'a	Un perfil necesita un nombre que ningún otro perfil tenga
@@ -5390,6 +5391,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} (standard {})	{} (Norm {})	{} (norme {})	{} (norma {})
 {} (subproject of {})	{} (Teilprojekt von {})	{} (sous-projet de {})	{} (subproyecto de {})
 {} (template of the user)	{} (Vorlage des Benutzers)	{} (modèle de l'utilisateur)	{} (plantilla del usuario)
+{} (uncertain)	{} (unsicher)	{} (incertain)	{} (incierto)
 {} ({} of {})	{} ({} von {})	{} ({} sur {})	{} ({} de {})
 {} ({} open)	{} ({} offen)	{} ({} à traduire)	{} ({} pendientes)
 {} / {} mm  (column {})	{} / {} mm  (Spalte {})	{} / {} mm  (colonne {})	{} / {} mm  (columna {})

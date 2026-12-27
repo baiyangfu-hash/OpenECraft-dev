@@ -103,6 +103,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	像目录一样包含页的编号分节；页名称以其编号开头 (2.3.1)
 A page for every level that has none yet	为每个还没有页的楼层添加一页
 A page without rows while no group has any	所有组都没有行时保留一个空页
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	部分历史记录已损坏或无法读取，因此无法确定是谁删除了对象
 A picture kept in the form, e.g. the company logo	保存在表单中的图像，例如公司标志
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	配置文件将中性字段映射到特定系统的列名（例如 SAP 中 ERP 编号对应的 MATNR）。没有映射时，可识别常见的英文和德文名称。
 A profile needs a name that no other profile has	配置文件需要一个其他配置文件没有使用的名称
@@ -3648,6 +3649,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{}（标准 {}）
 {} (subproject of {})	{}（{} 的子项目）
 {} (template of the user)	{}（用户模板）
+{} (uncertain)	{}（不确定）
 {} ({} open)	{}（{} 个待翻译）
 {} / {} mm  (column {})	{} / {} mm  （列 {}）
 {} PLC function texts updated	已更新 {} 个 PLC 功能文本
