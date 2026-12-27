@@ -45,6 +45,7 @@ pub fn own_current(prj: &Project, tag: &str) -> Option<f32> {
 pub(crate) fn keep_symbols(prj: &Project) -> Option<properties::KeptDeviceSymbols<'_>> {
     let ids = [CURRENT, POWER].map(|k| properties::def(prj, k).map(|d| d.id));
     let used = ids.into_iter().flatten().any(|p| prj.property_rows.has_prop(p))
+        || [CURRENT, POWER].iter().any(|k| prj.property_db.project_defaults.contains_key(*k))
         || prj.property_db.functions.iter().any(|f| [CURRENT, POWER].iter().any(|k| f.defaults.contains_key(*k)))
         || prj.devices.values().any(|d| [CURRENT, POWER].iter().any(|k| d.values.contains_key(*k)));
     used.then(|| properties::keep_device_symbols(prj))
@@ -61,6 +62,7 @@ fn rank(kind: FnKind) -> u8 {
         k if MAINS_LOADS.contains(&k) => 2,
         FnKind::MotorDc => 3,
         FnKind::Valve | FnKind::Brake | FnKind::Actuator => 4,
+        FnKind::MainContact | FnKind::MainContacts3 | FnKind::MainContacts4 => 5,
         FnKind::Coil | FnKind::PushbuttonNo | FnKind::PushbuttonNc | FnKind::SwitchNo | FnKind::SwitchNc => 5,
         FnKind::Signal => 6,
         _ => 7,
@@ -143,17 +145,12 @@ pub(crate) fn current_of(prj: &Project, p: &Part, kind: FnKind, potential: Optio
     demand(p, kind, u, three_phase).map(|(_, va)| va / (if three_phase { 3f32.sqrt() } else { 1.0 } * u))
 }
 
-/// The main part of a device: the part with that role; only when none has it (rows without an id have no role yet)
-/// or it is an accessory, the first part that is no accessory.
+/// The main part of the device `tag`: the one with the role, whatever its place in the
+/// list, else the first that is not an accessory.
 pub(crate) fn main_part<'a>(prj: &'a Project, tag: &str) -> Option<Cow<'a, Part>> {
     let rows = &prj.devices.get(tag)?.parts;
-    if let Some(r) = rows.iter().find(|r| r.id != 0 && r.role.is_main()) {
-        let main = part(prj, &r.number);
-        if !main.as_ref().is_some_and(|p| p.accessory) {
-            return main;
-        }
-    }
-    rows.iter().filter_map(|r| part(prj, &r.number)).find(|p| !p.accessory)
+    let find = |main: bool| rows.iter().filter(|r| !main || r.role.is_main()).filter_map(|r| part(prj, &r.number)).find(|p| !p.accessory);
+    find(true).or_else(|| find(false))
 }
 
 /// The part of a device with a function of this kind, otherwise its main part, otherwise its first one.

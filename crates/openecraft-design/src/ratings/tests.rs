@@ -137,6 +137,15 @@ fn a_protective_device_protects_at_the_rated_current_set_for_it() {
 }
 
 #[test]
+fn the_magnetic_release_of_a_motor_protection_switch_does_not_follow_its_setting() {
+    let mut prj = device("cb3", "-Q1", FnKind::MotorProtection, "10 A", "");
+    let release = |prj: &Project| of_device(prj, "-Q1").map(|p| (p.rated, (p.instantaneous.0 * p.rated).round(), (p.instantaneous.1 * p.rated).round())).unwrap();
+    let (_, lo, hi) = release(&prj);
+    set(&mut prj, "-Q1", CURRENT, "8 A");
+    assert_eq!(release(&prj), (8.0, lo, hi));
+}
+
+#[test]
 fn the_main_part_protects_whatever_the_order_of_the_parts() {
     // A circuit breaker and its auxiliary contact, neither with function templates (#1842).
     let mut prj = device("cb1", "-F1", FnKind::Breaker1, "16 A", "");
