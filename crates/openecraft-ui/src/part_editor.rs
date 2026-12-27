@@ -935,7 +935,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                             add = Some(n.clone());
                         }
                     }
-            });
+                });
             }
             if let Some(n) = add {
                 part.accessories.push(n);

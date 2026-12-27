@@ -1023,7 +1023,6 @@ Parameters of the prompt	İstemin parametreleri
 Part lifecycle	Parça yaşam döngüsü
 Part number of a luminaire for the ceiling	Bir tavan armatürünün parça numarası
 Part number of a mounting rail, cable duct or busbar system, e.g. GEN.RAIL-TS35-1M	Montaj rayı, kablo kanalı veya bara sistemi parça numarası, örn. GEN.RAIL-TS35-1M
-Part number of the accessory	Aksesuarın parça numarası
 Part number of the base	Taban plakasının parça numarası
 Part number of the cable	Kablonun parça numarası
 Part number of the carrier (per metre)	Taşıyıcının parça numarası (metre başına)
@@ -1061,7 +1060,6 @@ Places a corner: two wires meet there at a right angle, and connection points fa
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Üç telin birleştiği yere yönlü bir T parçası yerleştirir: şema sırası yerine bağlantının iki telinin çıktığı cihazı (kaynak) ve hedeflerinin sırasını belirler
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	İki telin kesiştiği yere yönlü bir kesişme yerleştirir: onları bağlar ve çizgisinin her ucu önce düz, sonra enine bir kola bağlanır
 Places a mounting rail, a cable duct or a busbar system, as its part says, with a length on a face	Parçasına göre bir montaj rayını, kablo kanalını veya bara sistemini verilen uzunlukla bir yüzeye yerleştirir
-Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)	Bir parçayı sayfaya yerleştirir: ana işlevinin sembolü bağlantı noktası tanımlarıyla, parçanın atandığı yeni bir cihaz olarak (proje parçaları ve örnek katalog)
 Places a symbol on a page as a function of its own; place_function draws an existing one once more. Without a tag the next free one is used; auxiliary contacts get the next free contact numbers of their device	Bir sayfaya kendi başına bir fonksiyon olarak sembol yerleştirir; place_function var olan bir fonksiyonu bir kez daha çizer. Etiket verilmezse sonraki boş etiket kullanılır; yardımcı kontaklar cihazlarının sonraki boş kontak numaralarını alır
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Saha güzergâh ağının bir düğümüne bir pano (+CAB1), bir cihaz (-M1) veya bir makine konumu (+M1) yerleştirir
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Bir yüzeye pano aksesuarı (fan, filtre, kablo rakoru, lamba, kol, PE barası) yerleştirir
@@ -1247,7 +1245,7 @@ Rule libraries of standards and customer rule sets with the limits in effect; en
 Rule number, from 1	Kural numarası, 1'den başlar
 Run the check	Kontrolü çalıştır
 Runs a report definition without storing it: the objects of one kind that a filter keeps, sorted, with a column per format	Bir rapor tanımını kaydetmeden çalıştırır: bir filtrenin tuttuğu tek türdeki nesneler, sıralı, her biçim için bir sütunla
-Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	Komutları tek bir değişiklik olarak art arda çalıştırır: tek bir geri alma adımı; denetimler, raporlar ve çizim sonunda bir kez güncellenir. Bir komut başarısız olursa toplu işin tamamı geri alınır ve hata adımı belirtir (0'dan sayılır). Adım olarak yalnızca eklentilerin komutları kullanılabilir; undo, save_project veya add_page gibi oturum araçları kullanılamaz
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Steps are commands of the plugins, add_page and set_project_info (without a logo file), not tools of the session such as undo or save_project	Komutları tek bir değişiklik olarak art arda çalıştırır: tek bir geri alma adımı; denetimler, raporlar ve çizim sonunda bir kez güncellenir. Bir komut başarısız olursa toplu işin tamamı geri alınır ve hata adımı belirtir (0'dan sayılır). Adımlar eklentilerin komutları, add_page ve set_project_info (logo dosyası olmadan) olabilir; undo veya save_project gibi oturum araçları kullanılamaz
 Runs from top to bottom instead of from left to right	Soldan sağa yerine yukarıdan aşağıya uzanır
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	Sayfaların SVG, HTML, PDF, DXF ve DWG çıktıları, üretim ve PLC listeleri, kablo demeti ve PLC değişim dosyaları, 3D pano yerleşimi ve çeviri sözlüğü
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	Eklenecek veya değiştirilecek güvenlik fonksiyonu (ada göre): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
@@ -1463,7 +1461,6 @@ The cable has an overall shield	Kablonun genel ekranı var
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Devrelerin simülasyonu: gerilim ve akımlarıyla butonlar, röleler, lambalar ve motorlar, beklentili senaryolar
 The classes may overlap (no collision)	Sınıflar üst üste binebilir (çakışma yok)
 The clocks run in the time zone of the longitude of the plot again	Saatler yeniden arsanın boylamının saat diliminde işler
-The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Sırasıyla komutlar: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	Yapılandırma (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	{} sembolünün bağlantı noktaları ({}), {} parçasının hiçbir işlevinin bağlantı noktaları değil ({})
 The copies would leave the page	Kopyalar sayfanın dışına çıkar
