@@ -1092,6 +1092,24 @@ fn a_step_that_brings_a_number_that_is_not_finite_is_refused_and_named() {
         batch.rollback();
         assert!(prj == before && h.undo_steps() == steps, "{name}: nothing of the batch stays");
     }
+    // A batch that goes on after the refusal is the one without the refused command, the values that follow an edit too.
+    let strips = |name: Option<&str>| {
+        let (mut prj, mut h) = (before.clone(), History::new(&before));
+        let mut batch = DynamicBatch::begin(&mut h, &mut prj, EngineOrigin::Mcp, true, false);
+        batch.step_command(&p, p.command("add_strip").unwrap(), json!({ "strip": "-X77" }).as_object().unwrap()).unwrap();
+        if let Some(name) = name {
+            assert!(batch.step_command(&p, p.command(name).unwrap(), &Map::new()).is_err());
+        }
+        batch.step_command(&p, p.command("add_strip").unwrap(), json!({ "strip": "-X78" }).as_object().unwrap()).unwrap();
+        batch.commit("batch");
+        assert_eq!(h.undo_steps(), 1);
+        assert!(*h.committed() == prj);
+        prj.to_json()
+    };
+    let plain = strips(None);
+    for name in ["stretch_cable", "stretch_page"] {
+        assert!(strips(Some(name)) == plain, "{name}");
+    }
 }
 
 /// A plugin with a ribbon button for its command, or for `command` when it has none of that name.
