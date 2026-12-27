@@ -196,7 +196,7 @@ fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
                     draw_report(d, &t, &frame);
                 }
             }
-            None => draw_missing_report(d, kind, &frame),
+            None => draw_missing_report(d, kind, &frame, an.behind),
         },
         PageKind::Mounting(id) => draw_mounting_page(d, prj, id, page.mounting_face, &frame),
         PageKind::Drilling(id) => drilling::draw_page(d, prj, id, &frame),
@@ -674,14 +674,8 @@ fn draw_dimension_on_layer(d: &mut dyn Draw, dm: &Dimension, ink: Ink, look: gra
 /// target (the first target lies straight on); a dot when it is drawn as one. A
 /// corner that fits its wires is the bend of the wires and draws nothing. One that
 /// does not fit its wires is drawn in the error colour with its arms. The selected one
-/// gets a ring.
-pub fn draw_junction(d: &mut dyn Draw, prj: &Project, page: &Page, j: &Junction, ink: Ink) {
-    draw_junction_with(d, prj, page, j, ink, &[]);
-}
-
-/// [`draw_junction`] with the diagonals the wires left (link index into
-/// [`Junction::links`]): left out where the wire drew it (`None`), else in the given
-/// ink.
+/// gets a ring. `links`: the diagonals the wires left (link index into
+/// [`Junction::links`]), left out where the wire drew it (`None`), else in the given ink.
 fn draw_junction_with(d: &mut dyn Draw, prj: &Project, page: &Page, j: &Junction, ink: Ink, links: &[(usize, Option<Ink>)]) {
     let fits = netlist::junctions::fits(prj, page, j);
     let mark = if fits { ink } else { Ink::Error };
@@ -817,13 +811,18 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     // Numbered once for all texts of a card.
     let io_points: std::cell::OnceCell<Vec<&crate::index::Loc>> = std::cell::OnceCell::new();
     let io_reference = |key: &str| {
-        crate::properties::io_point(key)?;
+        if !references::is_io_point(key) {
+            return None;
+        }
         references::io_reference_of(prj, io_points.get_or_init(|| references::io_points(prj, idx, s)), page_i, s, key)
     };
     let property = |key: &str| if key == references::PROPERTY { references::text(&reference_lines).into() }
+        else if key == references::STATION_MODULES { references::text(&references::station_modules(prj, idx, page_i, s)).into() }
         else if let Some(r) = io_reference(key) { r.text.into() }
         else { crate::props::symbol_property_shown(prj, page_i, s, key) };
-    let refs = |key: &str| if key == references::PROPERTY { Some(reference_lines.clone()) } else { io_reference(key).filter(|r| xrefs && r.page.is_some()).map(|r| vec![r]) };
+    let refs = |key: &str| if key == references::PROPERTY { Some(reference_lines.clone()) }
+        else if key == references::STATION_MODULES { Some(if xrefs { references::station_modules(prj, idx, page_i, s) } else { Vec::new() }) }
+        else { io_reference(key).filter(|r| xrefs && r.page.is_some()).map(|r| vec![r]) };
     let picture = |source| part_picture::of(prj, s, source);
     d.begin_symbol(def, s);
     if tag != s.tag || s.is_placement() {
@@ -1537,8 +1536,11 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
 }
 
 fn draw_placed_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst, pp: &PlacedProp) {
-    for (i, r) in references::shown(prj, idx, page_i, def, s).iter().enumerate() {
-        let shown = if pp.name && i == 0 { format!("{}: {}", tr("Cross references"), r.text) } else { r.text.clone() };
+    let modules = pp.key == references::STATION_MODULES;
+    let refs = if modules { references::station_modules(prj, idx, page_i, s) } else { references::shown(prj, idx, page_i, def, s) };
+    let title = if modules { tr("PLC modules of the station") } else { tr("Cross references") };
+    for (i, r) in refs.iter().enumerate() {
+        let shown = if pp.name && i == 0 { format!("{title}: {}", r.text) } else { r.text.clone() };
         let q = s.pos + pp.offset + p(0., i as f32 * pp.size * 1.35);
         d.text(q, &shown, pp.size, pp.anchor, VAnchor::Middle, Ink::CrossRef);
         if let Some(page) = r.page {
@@ -2391,6 +2393,14 @@ pub fn draw_frame(d: &mut dyn Draw, prj: &Project, page_i: usize) {
 
 /// A selected frame with the current page context (also used by the frame editor).
 pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame) {
+    draw_bare_frame(d, prj, page_i, f);
+    if f.visible && f.artwork.is_empty() {
+        draw_title_block(d, prj, page_i, f);
+    }
+}
+
+/// The frame `f` without a title block: its border with the columns and rows, or its artwork.
+pub fn draw_bare_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame) {
     let page = &prj.pages[page_i];
     if !f.visible { return; }
     let offset = crate::frame::column_offset(prj, page_i, f.column_numbering);
@@ -2467,7 +2477,11 @@ pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
             }
         }
     }
-    draw_title_block(d, prj, page_i, f);
+}
+
+/// One element of a title block at its place, its text as `value` gives it.
+pub fn draw_form_item(d: &mut dyn Draw, item: &crate::model::forms::FormItem, value: &dyn Fn(&str) -> String) {
+    crate::forms::draw_items(d, std::slice::from_ref(item), p(0.0, 0.0), 1.0, &crate::forms::Context { logo: None, page_type: None, value });
 }
 
 /// The title block of a page in the title block area of the given frame (in the
@@ -2522,17 +2536,19 @@ fn draw_cover(d: &mut dyn Draw, prj: &Project, frame: &crate::frame::PlotFrame, 
     d.rect(p(cx - half, top), p(cx + half, top + rows.len() as f32 * row + 2.0 * pad), 0.25, Ink::Frame, false);
 }
 
-pub const REPORT_ROWS_PER_PAGE: usize = crate::report_blocks::ROWS_PER_PAGE;
-
 /// Height of the terminal line-up drawing above the table.
 const LINEUP_H: f32 = 58.0;
 
 /// A report page whose report no plugin provides (a plugin that is not loaded) and
 /// that has no frozen table: says so instead of staying empty.
-fn draw_missing_report(d: &mut dyn Draw, kind: ReportId, frame: &crate::frame::PlotFrame) {
+fn draw_missing_report(d: &mut dyn Draw, kind: ReportId, frame: &crate::frame::PlotFrame, pending: bool) {
     let area = frame.area();
     d.text(p(area.min.x + 7.0, area.min.y + 9.0), &kind.title(), 6.0, Anchor::Left, VAnchor::Middle, Ink::Text);
-    let note = tr_fmt!("Report {} is not available: the plugin that provides it is not loaded", kind.as_str());
+    let note = if pending {
+        tr("Generating the report").to_string()
+    } else {
+        tr_fmt!("Report {} is not available: the plugin that provides it is not loaded", kind.as_str())
+    };
     d.text(area.center(), &note, 3.5, Anchor::Center, VAnchor::Middle, Ink::Text);
 }
 
@@ -3624,10 +3640,6 @@ fn draw_strip_2d(d: &mut dyn Draw, prj: &Project, it: &PanelItem, cells: &[panel
             }
         }
     }
-}
-
-pub fn draw_prims_2d(d: &mut dyn Draw, prims: &[Prim2d], map: &dyn Fn([f32; 2]) -> P, s: f32, w: f32, ink: Ink) {
-    draw_prims_2d_at_angle(d,prims,map,s,w,ink,0.);
 }
 
 fn draw_prims_2d_at_angle(d: &mut dyn Draw, prims: &[Prim2d], map: &dyn Fn([f32; 2]) -> P, s: f32, w: f32, ink: Ink,angle:f32) {

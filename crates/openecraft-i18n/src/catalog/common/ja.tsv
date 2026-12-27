@@ -444,6 +444,7 @@ Name of the copy	コピーの名前
 Name of the plot, e.g. the cadastral parcel	敷地の名前（例：地番）
 Name of the point, e.g. a survey point	点の名前（例：測量点）
 Name of the template	テンプレートの名前
+Name of the title block	表題欄の名前
 Net	ネット
 Never	表示しない
 New group	新しいグループ
@@ -529,6 +530,7 @@ Not passed	不合格
 Not rated	評価なし
 Not signed	未サイン
 Not tested	未試験
+Not verified	未検証
 Note	注記
 Notes	メモ
 Number	番号
@@ -569,6 +571,7 @@ PLC address {} used on several cards: {}	PLC アドレス {} が複数のカー�
 PLC address {} used {} times on card {}	PLC アドレス {0} がカード {2} で {1} 回使用されています
 PLC card	PLC カード
 PLC channels	PLC チャンネル
+PLC modules of the station	ステーションのPLCモジュール
 PV array	PVアレイ
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	梱包数量
@@ -760,6 +763,7 @@ Saved catalog {}	カタログ {} を保存しました
 Saved user {}	ユーザー {} を保存しました
 Saved {}	{} を保存しました
 Scale	尺度
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	図面の尺度：表題欄が 20 倍の大きさで描かれた 1:20 の図面では 20（既定：1）
 Scenarios	シナリオ
 Schematic	回路図
 Screw	ねじ
