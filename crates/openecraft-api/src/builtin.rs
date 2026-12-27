@@ -129,8 +129,8 @@ pub fn right(name: &str) -> Option<FunctionRight> {
         "copy_library_item" | "copy_symbol_to_project" | "define_script" | "delete_script" | "create_symbol_from_image" | "import_eplan_symbol_definitions" | "import_kicad_symbols" | "make_macro" | "set_macro_representation" | "save_panel_macro" | "pin_library_item" | "remove_library_item" | "remove_unused_library_items" | "resolve_library_item" | "sync_library" | "save_property_scheme" | "edit_property_schemes" | "set_import_scheme" | "remove_import_scheme" | "set_export_profile" | "remove_export_profile" => EditLibrary,
         "pin_library_revision" | "set_library_follow" | "set_library_master" | "copy_symbol_for_all" | "update_macro" | "update_panel_macro" | "rename_property_scheme" | "save_page_template" | "copy_page_template" | "delete_page_template" | "set_revision_index_scheme" | "set_numbering_scheme" | "set_comparison_scheme" => EditLibrary,
         "set_title_block" | "title_block_from_dxf" | "rename_title_block" | "delete_title_block" | "set_default_title_block" => EditLibrary,
-        "select_part" | "apply_cable_part" | "select_line" | "set_harness_part" | "set_part_photometry" | "add_device_part" | "set_device_part_quantity" | "add_accessory" | "add_accessories" | "replace_part" | "replace_device_part" | "remove_device_part" | "assign_part" => EditParts,
-        "generate_meter_cabinet" | "generate_lines" | "generate_from_specification" | "run_report_definition" | "continue_report_page" => Generate,
+        "select_part" | "apply_cable_part" | "select_line" | "select_cable_parts" | "set_harness_part" | "set_part_photometry" | "add_device_part" | "set_device_part_quantity" | "add_accessory" | "add_accessories" | "replace_part" | "replace_device_part" | "remove_device_part" | "assign_part" => EditParts,
+        "generate_meter_cabinet" | "generate_lines" | "delete_generated_cables" | "keep_generated_cables" | "generate_from_specification" | "run_report_definition" | "continue_report_page" => Generate,
         "set_revision_marking" | "edit_revision" | "delete_revision" | "lock_page" | "lock_pages" | openecraft_core::model::protection::SET_PROTECTION => Release,
         "import_symbols" | "edit_builtin_symbol" | "import_forms" | "import_page_templates" | "import_plot_styles" | "import_check_scheme" | "import_eplan_symbols" | "import_property_library" | "title_block_from_file" | "add_title_block_image" => EditLibrary,
         "import_parts" | "import_photometry" => EditParts,
@@ -223,6 +223,8 @@ impl Plugin for ProjectImports {
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
         reg.importers.extend(openecraft_formats::importers::builtin());
         reg.mergers.extend(openecraft_formats::importers::mergers());
+        reg.report("import_report", tr_const!("Import report"), |prj, _| Ok(openecraft_core::interchange::left_out::table(prj)))
+            .reads(&[Area::Pages, Area::Rest, Area::Sources], None, |rd| Ok(openecraft_core::interchange::left_out::table(rd.project(&[Area::Pages, Area::Rest, Area::Sources]))));
         Ok(())
     }
 }
@@ -324,11 +326,11 @@ pub const TYPED: &[&str] = &[
     "list_pages", "get_page", "list_cross_references", "list_sections",
     "list_page_types", "define_page_type", "set_page_type", "delete_page", "duplicate_pages", "sort_pages", "renumber_pages", "add_section", "set_section", "delete_section", "set_section_separator", "set_cross_references",
     // devices
-    "add_device_part", "set_device_part_quantity", "add_accessory", "select_part", "replace_part", "remove_device_part", "replace_device_part", "add_accessories",
+    "add_device_part", "list_bill_of_materials", "list_project_part_differences", "sync_project_parts", "set_device_part_quantity", "add_accessory", "select_part", "replace_part", "remove_device_part", "replace_device_part", "add_accessories",
     // structure
     "define_structure", "remove_structure", "move_structure", "tidy_structure", "set_structure_aspects", "structure_notation", "set_structure_notation", "set_page_tree", "set_work_area", "delete_work_area",
     // wiring
-    "renumber_wires", "set_wire_numbering", "mark_wire", "set_marking_scheme", "move_marking_column", "mark_mounted", "remove_old_mounting_marks", "remove_old_wiring_marks",
+    "renumber_wires", "remove_wire_numbers", "set_wire_numbering", "mark_wire", "set_marking_scheme", "move_marking_column", "mark_mounted", "remove_old_mounting_marks", "remove_old_wiring_marks",
     // drawing
     "merge_symbol_definitions", "set_pin_connection_directions", "set_pin_designation_side", "import_ema", "set_symbol_junction_paths", "wire_settings",
     "insert_macro", "update_macro", "create_symbol_from_image", "import_eplan_symbol_definitions", "make_macro", "set_macro_representation", "list_symbols", "place_symbol", "place_function", "move_placement", "remove_placement", "link_placement", "set_main_function", "replace_symbol", "list_symbol_replacements", "list_symbol_types", "copy_symbol_to_project", "copy_symbol_for_all", "replace_symbol_for_all", "set_symbol_inputs", "define_symbol_inputs", "place_part", "update_symbol", "place_pin_label", "list_points", "set_point_property", "reset_point_property", "place_contact_image", "add_wire", "connect", "update_wire",
@@ -366,7 +368,7 @@ pub const TYPED: &[&str] = &[
     "apply_cable_part", "routing_rules", "set_laying", "installation_zones", "add_routing_path", "edit_routing_path", "add_routing_reservation", "remove_routing_object",
     "list_route_rules", "add_route_rule", "edit_route_rule", "move_route_rule", "remove_route_rule",
     "list_door_crossings", "add_door_crossing", "edit_door_crossing", "remove_door_crossing",
-    "freeze_routes", "show_route", "lay_route", "add_control_point", "move_control_point", "remove_control_point", "set_route_slant", "follow_route", "stack_route", "strip_cable", "set_cable_shield", "add_cable", "set_cable", "delete_cable", "move_cable_core", "list_cable_cores", "assign_core", "set_core_spare", "add_shield", "remove_shield", "set_core_values", "unused_cores", "select_line", "generate_lines",
+    "freeze_routes", "show_route", "lay_route", "add_control_point", "move_control_point", "remove_control_point", "set_route_slant", "follow_route", "stack_route", "strip_cable", "set_cable_shield", "add_cable", "set_cable", "delete_cable", "move_cable_core", "list_cable_cores", "assign_core", "set_core_spare", "add_shield", "remove_shield", "set_core_values", "unused_cores", "select_line", "generate_lines", "delete_generated_cables", "keep_generated_cables", "number_cables", "cable_selection", "select_cable_parts",
     // process, rooms, harnesses, sheets, plc
     "get_plc_points", "get_plc_hardware", "get_drives", "list_device_descriptions", "list_hoses", "list_fluid_nets", "list_fluid_groups", "list_electro_fluid", "list_pct_loops", "list_rooms", "list_frames", "list_title_blocks", "list_page_templates", "list_reference_drawings",
     "set_fluid_port_role", "set_fluid_defaults", "configure_hose", "set_fluid_group", "delete_fluid_group", "link_fluid_device", "sync_electro_fluid",
@@ -386,8 +388,8 @@ pub const TYPED: &[&str] = &[
     // config, device boxes, devices
     "list_macro_boxes", "get_configuration", "list_device_boxes", "list_devices", "list_placements", "list_accessories", "list_unplaced", "list_unplaced_devices",
     "set_option", "delete_option", "add_rule", "delete_rule", "add_device_box", "update_device_box", "show_device_pins", "add_device_connections", "update_device_connection",
-    "rename_device", "delete_device", "rename_symbol_device", "renumber_devices", "device_tags", "next_device_tag",
-    "open_templates", "unpaired_functions", "place_open_template",
+    "create_devices", "rename_device", "exchange_device_tags", "delete_device", "rename_symbol_device", "renumber_devices", "device_tags", "next_device_tag",
+    "open_templates", "unpaired_functions", "place_open_template", "place_open_functions",
     // electrical, field, grid, installation
     "short_circuit", "load_calculation", "emc_check", "verify_project", "plan_symbols", "list_breakers", "list_circuits",
     "electrical_settings", "coordination_table", "inspection_report", "safety_functions", "rule_sets", "field_add_node", "field_add_segment", "field_edit_segment", "field_place", "field_add_outline", "field_route",
@@ -422,7 +424,7 @@ pub const TYPED: &[&str] = &[
     "rename_structure", "set_letter_code", "add_structure_box", "update_structure_box", "replace_text", "table_set", "table_replace", "set_termination", "set_ferrule_length", "set_ferrules",
     "exchange_connection_ends", "set_connection_point_end",
     // views
-    "define_view", "delete_view",
+    "define_view", "set_view_filter", "delete_view",
     // working sections
     "list_working_sections", "define_working_section", "delete_working_section", "release_working_section",
     // records of plugins
