@@ -645,6 +645,10 @@ pub(super) const ROWS: &[Row] = &[
     // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
     r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
+    r("function.interruption_star", tr_const!("Source of the star"), Function, General, Bool, ""),
+    // The report scheme the pages of this device or cable take in a block with pages per group (F14.4).
+    r("device.report_scheme", tr_const!("Report scheme"), Device, General, Text, ""),
+    r("cable.report_scheme", tr_const!("Report scheme"), Cable, General, Text, ""),
     // Where a function looks for the tag it adopts, other than its page (F04.4, `ops::SearchMode`).
     r("function.tag_search_direction", tr_const!("Search direction of tag adoption"), Function, General, Choice, "").of(&["Alternative", "Only from boxes"]),
 ];

@@ -228,6 +228,28 @@ pub fn conditions(u: &UserSymbol) -> Vec<&str> {
     out
 }
 
+/// Gives a graphic the condition `when`; none when it is empty.
+pub fn set_condition(prim: &mut Prim, when: &str) {
+    let draw = prim.plain().clone();
+    *prim = match when.trim() {
+        "" => draw,
+        when => Prim::When { when: when.to_string(), draw: Box::new(draw) },
+    };
+}
+
+/// The condition of a graphic; empty for one that is always there. Nested conditions hold together.
+pub fn condition(prim: &Prim) -> String {
+    let (mut all, mut prim) = (Vec::new(), prim);
+    while let Prim::When { when, draw } = prim {
+        all.push(when.as_str());
+        prim = draw;
+    }
+    match all[..] {
+        [one] => one.to_string(),
+        _ => all.iter().map(|when| format!("({when})")).collect::<Vec<_>>().join(" and "),
+    }
+}
+
 /// Whether what `u` draws can depend on values.
 pub fn is_conditional(u: &UserSymbol) -> bool {
     u.pins.iter().any(|pin| !pin.when.is_empty()) || u.prims.iter().any(|prim| matches!(prim, Prim::When { .. }))
@@ -235,6 +257,8 @@ pub fn is_conditional(u: &UserSymbol) -> bool {
 
 /// Which connection points and which graphics of `u` are there with `values`.
 pub fn shown(u: &UserSymbol, values: &Values) -> (Vec<bool>, Vec<bool>) {
+    let settled = super::variants::settled(u, values);
+    let values = settled.as_ref().unwrap_or(values);
     // Elements often share a condition: each is decided once.
     let mut decided: BTreeMap<&str, bool> = BTreeMap::new();
     let mut holds = |when| *decided.entry(when).or_insert_with(|| holds(&u.inputs, when, values).unwrap_or(true));

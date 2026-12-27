@@ -79,8 +79,8 @@ Sammelschiene oder auf der Tragschiene sind schon verbunden; eine Linie zwischen
 von ihnen steht daher in der Verbindungsliste als diese Brücke und wird nicht verdrahtet,
 abgelängt oder beschriftet, und eine Kette von Betriebsmitteln bekommt keinen zweiten
 Draht zu ihnen; eine Kabelader bleibt eine Ader. Ein Draht zwischen zwei Klemmen einer Leiste (eine Drahtbrücke oder eine Linie ohne Brücke) wird verdrahtet: Er steht mit seiner Länge in der Verdrahtungs-Checkliste, als Verbindung innerhalb der Leiste, die nicht durch die Kanäle gelegt wird. Befehle:
-`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
-`move_terminal`, `renumber_strip`, `renumber_jumpers`.
+`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
+`move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Klemmenplan: Verdrahtung, Sammelschienen, Farben.** Neben allen Betriebsmitteln seines
 Potentials nennt der Klemmenplan die direkt an jede Seite verdrahteten Betriebsmittel mit
@@ -118,6 +118,14 @@ oder eine Zwillingsaderendhülse). Das Symbol *Klemme mit vier Anschlusspunkten*
 Klemmstellen auf jeder Seite: an jeder ein Leiter, der Klemmenplan nennt beide Leiter
 einer Seite.
 
+**Nummerieren nach Regel** (Leistenfenster und Steckerfenster, *Nach Regel nummerieren…*; `number_terminals`, `number_plug_pins`): Startwert, Schrittweite, Präfix und Suffix, die Reihenfolge (in der angezeigten Reihenfolge, Seite für Seite, Etage für Etage, nach externen Kabeln und ihren Adern) und was mit Bezeichnungen mit Buchstaben geschieht: Sie bleiben, behalten ihre Buchstaben mit einer neuen Nummer oder weichen der Nummer. Eine Nummer je Block macht aus den Etagen `3`, `4+`, `5-` die Bezeichnungen `1`, `1+`, `1-`. N- und PE-Klemmen können bleiben, mit oder ohne eine für sie ausgelassene Nummer. Es lassen sich nur markierte Zeilen oder nur Bezeichnungen mit einem `?` anstelle einer Nummer nummerieren; die Nummern aller anderen werden ausgelassen. Das Fenster zeigt jede Änderung, bevor sie gemacht wird. Brücken und Blöcke bleiben auf ihren Klemmen, alles behält seinen Platz, wenn nicht Sortieren gewählt ist, und die Pins eines gekoppelten Gegensteckers folgen, sodass sie weiter ineinander stecken.
+
+**Verschieben und Sortieren** (Leistenfenster und Steckerfenster): Die Pfeile einer markierten Zeile verschieben alle markierten Zeilen um einen Platz, mit den Lücken dazwischen; *Markierte Zeilen an den Anfang* und *Markierte Zeilen ans Ende* setzen sie zusammen (`move_terminals`, `move_plug_pins`). *Sortieren* ordnet die Leiste oder den Stecker einmal nach Bezeichnung, nach Nummer, alphanumerisch, Seite für Seite, nach den externen Kabeln und ihren Adern oder nach Brücken, sodass die Klemmen einer Brücke nebeneinander stehen (`sort_strip`, `sort_plug_pins`). Die Etagen eines Blocks bleiben zusammen, eine Verschiebung ist ein Schritt zum Rückgängigmachen, und nichts wird umnummeriert.
+
+**Etagen verbinden und trennen** (Leistenfenster, *Ebenen* für die markierten Zeilen): Markierte Klemmen werden die Etagen eines Blocks oder von Blöcken mit zwei, drei oder vier Etagen; acht Klemmen zu dritt ergeben zwei dreistöckige und zwei einzelne Klemmen. Die erste Klemme liegt unten oder mit *Erste Klemme auf der obersten Etage* oben. Ein Block geht mit allen seinen Etagen ein, *In einzelne Klemmen trennen* stellt sie wieder nebeneinander; Bezeichnungen und Brücken bleiben. Etagen mit gemeinsamer Bezeichnung werden vor dem Trennen nummeriert. Befehle: `join_terminals`, `split_terminals`.
+
+**Brücken aus der Zeichnung** (Leistenfenster, *Zwischen Klemmen gezeichnete Linien*): Eine Linie zwischen zwei Klemmen einer Leiste, die nebeneinander auf einer Etage stehen und denselben Artikel haben, wird mit *Linien zu Brücken machen* eine Sattelbrücke, eine Steckbrücke oder eine Sammelschiene (`jumpers_from_drawing`). Das Fenster nennt jede Linie, die ein Draht bleibt, und warum: andere Klemmen oder ein Abschlussdeckel dazwischen, verschiedene Etagen, verschiedene Artikel oder eine Klemme, die diese Art Brücke nicht aufnimmt. Die Linien bleiben in der Zeichnung und werden dann als diese Brücke geführt.
+
 **SPS-Adresse hinter einer Klemme oder einem Pin**: Der Klemmenplan und der Steckerplan haben die Spalte *SPS-Adresse* mit den Adressen der SPS-Punkte, zu denen eine Klemme oder ein Pin führt, auch über weitere Klemmen, Brücken und Stecker. Die Tabellenform zeigt sie, wenn das Berichtsformular sie nennt; Auswertungsdefinitionen über Klemmen und Steckerstifte haben sie als `plc_address`. Versorgungspotentiale nennen keine Adresse.
 
 **Befunde einer Leiste**: Das Leistenfenster führt auf, was die Projektprüfung über die Klemmen der Leiste gefunden hat, darunter Brücken und Etagen, die nicht passen; ein Klick führt zur Klemme. Solange die Befunde von einem früheren Stand sind, sagt das Fenster es, und *Diese Leiste prüfen* bringt die dieser Leiste auf den neuesten Stand. In der Befehlszeile und über MCP: `check` mit `device` und dem Kennzeichen der Leiste.
@@ -153,7 +161,7 @@ Potenzial geht hindurch, die beiden Seiten sind getrennte Verbindungen
 Kabel). Ein Stecker kann mit einem Gegenstecker anderer Kennzeichnung gekoppelt werden (`couple_plugs`, `uncouple_plugs`; `get_plug`
 nennt den Gegenstecker): Ihre Pins derselben Bezeichnung sind ebenso gesteckt, und die Prüfung meldet einen Gegenstecker,
 der kein Stecker ist, fehlt oder nicht zurück gekoppelt ist. Pins werden beim Platzieren je Stecker nummeriert; das Steckerfenster und der
-Bericht *Steckerplan* listen die Pins in Steckerreihenfolge (`move_plug_pin`, `sort_plug_pins`; ein neuer Pin kommt nach seiner Bezeichnung an seinen Platz) mit der Buchsenseite, der
+Bericht *Steckerplan* listen die Pins in Steckerreihenfolge (`move_plug_pin`, `move_plug_pins`, `number_plug_pins`, `sort_plug_pins`; ein neuer Pin kommt nach seiner Bezeichnung an seinen Platz) mit der Buchsenseite, der
 Stiftseite und
 dem Potenzial; Artikel mit Funktionen `Plug pin` geben die Pinzahl vor (unbenutzte Pins
 werden als Reserve aufgeführt). Die Prüfung meldet doppelt platzierte Pins und mehr Pins,
@@ -224,6 +232,8 @@ Element, Reserven und unbenutzte Pins werden in die Seite gezogen. Die Schaltfl�
 Leistenliste des Fensters Klemmenleisten) legt eine Leiste ohne Klemmen an;
 **Reserveklemme hinzufügen** im Menü einer Leiste fügt an ihrem Ende eine hinzu, die
 sich in die Seite ziehen lässt.
+
+**Klemmen nach einem Muster** (**Klemmen erzeugen…** im Menü einer Leiste im Navigator und im Leistenfenster; `generate_terminals`): die Bezeichnungen der ersten Klemme, durch Kommas getrennt und mit der untersten Etage zuerst, und die Anzahl der Klemmen. Die erste Zahl jeder Bezeichnung zählt hoch: 1, 1+, 1-, 1PE für fünf Klemmen ergibt 20 Bezeichnungen auf fünf Klemmen mit vier Etagen. Ein Bereich am Ende sagt dasselbe in einer Zeile (`1,1+,1-,1PE,2-5PE`, oder `1-10` für zehn Klemmen). Mit *Jede Bezeichnung ist eine eigene Klemme* stehen sie nebeneinander. Eine Bezeichnung mit PE ist eine Schutzleiterklemme. Der Dialog führt auf, was entsteht, und eine Bezeichnung, die die Leiste schon hat, wird abgelehnt. Die Klemmen sind sofort auf ihrer Leiste, auf der Schiene, in der Stückliste und als Reserveklemmen im Klemmenplan, aber noch auf keiner Seite. Der Navigator führt jede als *nicht platziert* auf: In eine Seite gezogen oder mit `place_unplaced_function` platziert bleibt sie dieselbe Klemme auf ihrem Block, und **Klemme löschen** in ihrem Menü entfernt sie. Brücken und Etagen werden gesetzt, sobald eine Klemme platziert ist.
 
 ## SPS-Navigator
 
