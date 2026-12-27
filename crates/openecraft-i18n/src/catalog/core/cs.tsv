@@ -3199,3 +3199,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Neznámé přiblížení {}: k
 Unknown order of the bookmarks: {}	Neznámé uspořádání záložek: {}
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Co ukáže odkaz na místo na stránce: keep (přiblížení prohlížeče, výchozí), page (celá stránka) nebo procento velikosti výkresu, např. 200
 Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Záložky podle stromu stránek (structure, výchozí) nebo ve skupině pro každý typ stránky (page_type)
+Sets the standard form of a report, which its pages and blocks without a scheme use	Nastaví standardní formulář výkazu, který používají jeho stránky a bloky bez schématu
+Report the form belongs to	Výkaz, ke kterému formulář patří
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Celý formulář, jak jej bere set_report_scheme, s layout pro kreslený; bez něj výkaz dostane zpět vestavěný formulář
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (výchozí), connections, terminals, cables, plugs, plc, pages, parts, inspection nebo inspection_data

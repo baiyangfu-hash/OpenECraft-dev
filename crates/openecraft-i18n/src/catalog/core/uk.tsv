@@ -3196,3 +3196,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Невідомий масшт�
 Unknown order of the bookmarks: {}	Невідомий порядок закладок: {}
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Що показує посилання на місце сторінки: keep (масштаб переглядача, типово), page (уся сторінка) або відсоток від розміру креслення, напр. 200
 Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Закладки за деревом сторінок (structure, типово) або групою на кожен тип сторінки (page_type)
+Sets the standard form of a report, which its pages and blocks without a scheme use	Задає стандартну форму звіту для його сторінок і блоків без схеми
+Report the form belongs to	Звіт, до якого належить форма
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Уся форма, як її приймає set_report_scheme, з layout для кресленої; без неї звіт знову отримує вбудовану форму
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (типово), connections, terminals, cables, plugs, plc, pages, parts, inspection або inspection_data

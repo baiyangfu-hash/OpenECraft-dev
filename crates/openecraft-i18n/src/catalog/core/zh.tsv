@@ -3047,3 +3047,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	未知缩放 {}：keep、page 
 Unknown order of the bookmarks: {}	未知的书签排列：{}
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	指向页面某处的链接显示的内容：keep（查看器的缩放，默认）、page（整页）或图纸尺寸的百分比，例如 200
 Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	书签按页面树（structure，默认）或按页面类型分组（page_type）
+Sets the standard form of a report, which its pages and blocks without a scheme use	设置报表的标准表单，供没有方案的页面和块使用
+Report the form belongs to	表单所属的报表
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	set_report_scheme 所接受的完整表单，绘制的表单带 layout；不给出时报表恢复内置表单
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (默认), connections, terminals, cables, plugs, plc, pages, parts, inspection 或 inspection_data

@@ -298,7 +298,7 @@ des appareils par emplacement). *Sous-totaux* ajoute les sommes de la ligne de t
 les lignes de chaque titre. *Reporter les sommes sur la page suivante* écrit les sommes
 jusque-là sous la dernière ligne d'une page qui continue (*À reporter*) et au-dessus de la
 première ligne de la suivante (*Report*). Une page qui continue dans un titre le répète, et
-un titre ne reste pas seul en bas d'une page. Dans `set_report_scheme` : `headings`,
+un titre ne reste pas seul en bas d'une page. Dans `set_report_scheme` ou `set_report_form` (formulaire standard) : `headings`,
 `subtotals` et `carry`. Les formulaires graphiques et dessinés, CSV et Excel gardent les
 lignes simples.
 

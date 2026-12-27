@@ -791,7 +791,7 @@ fn headings_group_the_rows_with_subtotals_below_them() {
     assert_eq!((t.marks.len(), t.targets.len()), (t.rows.len(), t.rows.len()));
     let texts = |kind, level| t.rows.iter().zip(&t.marks).filter(|(_, m)| **m == RowMark { kind, level }).map(|(r, _)| r[0].as_str()).collect::<Vec<_>>();
     let outer = texts(RowKind::Heading, 0);
-    assert_eq!(outer, ["Manufacturer: –", "Manufacturer: Acme", "Manufacturer: Bolt"].into_iter().filter(|h| outer.contains(h)).collect::<Vec<_>>());
+    assert_eq!(outer, ["Manufacturer: –", "Manufacturer: Acme", "Manufacturer: Bolt", "Manufacturer: Generic"].into_iter().filter(|h| outer.contains(h)).collect::<Vec<_>>());
     assert!(outer.len() > 1 && texts(RowKind::Heading, 1).len() >= outer.len());
     assert_eq!(texts(RowKind::Sum, 0).iter().map(|s| s.replace("Total ", "Manufacturer: ")).collect::<Vec<_>>(), outer);
     // The subtotals of each level add up to the total, as the rows do.

@@ -3077,3 +3077,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	不明なズーム {}: keep、
 Unknown order of the bookmarks: {}	不明なしおりの並び: {}
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	ページ上の場所へのリンクの表示: keep（ビューアーのズーム、既定）、page（ページ全体）、または図面サイズに対する割合、例: 200
 Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	しおりをページツリー順（structure、既定）またはページタイプごとのグループ（page_type）で並べる
+Sets the standard form of a report, which its pages and blocks without a scheme use	レポートの標準フォームを設定します。スキームのないページとブロックが使います
+Report the form belongs to	フォームが属するレポート
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	set_report_scheme が受け取る形式のフォーム全体。描画フォームには layout を付けます。省略すると組み込みフォームに戻ります
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (既定), connections, terminals, cables, plugs, plc, pages, parts, inspection または inspection_data

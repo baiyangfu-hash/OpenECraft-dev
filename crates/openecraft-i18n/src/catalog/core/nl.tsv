@@ -3205,3 +3205,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Onbekende zoom {}: keep, page 
 Unknown order of the bookmarks: {}	Onbekende volgorde van de bladwijzers: {}
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Wat een koppeling naar een plaats op een pagina toont: keep (de zoom van de viewer, standaard), page (de hele pagina) of een percentage van de tekeninggrootte, bijv. 200
 Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Bladwijzers volgens de paginaboom (structure, standaard) of in een groep per paginatype (page_type)
+Sets the standard form of a report, which its pages and blocks without a scheme use	Stelt het standaardformulier van een rapport in, dat zijn pagina's en blokken zonder schema gebruiken
+Report the form belongs to	Rapport waar het formulier bij hoort
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Het hele formulier zoals set_report_scheme het neemt, met layout voor een getekend; zonder krijgt het rapport zijn ingebouwde formulier terug
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (standaard), connections, terminals, cables, plugs, plc, pages, parts, inspection of inspection_data

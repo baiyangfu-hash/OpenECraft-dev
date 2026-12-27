@@ -3200,3 +3200,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Ukendt zoom {}: keep, page ell
 Unknown order of the bookmarks: {}	Ukendt rækkefølge af bogmærkerne: {}
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Hvad et link til et sted på en side viser: keep (fremviserens zoom, standard), page (hele siden) eller en procentdel af tegningens størrelse, f.eks. 200
 Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Bogmærker efter sidetræet (structure, standard) eller i en gruppe pr. sidetype (page_type)
+Sets the standard form of a report, which its pages and blocks without a scheme use	Angiver rapportens standardformular, som dens sider og blokke uden skema bruger
+Report the form belongs to	Rapport, som formularen hører til
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Hele formularen, som set_report_scheme tager den, med layout for en tegnet; uden den får rapporten sin indbyggede formular igen
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (standard), connections, terminals, cables, plugs, plc, pages, parts, inspection eller inspection_data

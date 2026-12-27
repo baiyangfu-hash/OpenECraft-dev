@@ -73,7 +73,7 @@ impl Plugin for ReportBlocks {
                 optional("section", Kind::Str, tr_const!("Section of the generated pages (list_sections); empty: the section of the block's first page")),
                 optional("description", Kind::Str, tr_const!("Description of the generated pages; {report}, {group}, {from}, {to}, {page}, {pages} and column names in braces are replaced; empty: the title of the report with the group")),
                 optional("own_structure", Kind::Bool, tr_const!("The pages of a group take the function and location of its device tag instead of those of the block")),
-                optional("numbering", Kind::Object, tr_const!("Numbers the pages with every generation: offset (from the page before the block, 1: the next number), round (the next multiple of this number), every_group (offset and rounding for every group), subpages (further pages of a group as 60.1, 60.2); false: the pages keep their names")),
+                optional("numbering", Kind::Object, tr_const!("Numbers the pages with every generation: offset (from the page before the block, 1: the next number), round (the next multiple of this number), every_group (offset and rounding for every group), subpages (further pages of a group as 60.1, 60.2); on false: the pages keep their names")),
                 optional("condition", Kind::Str, tr_const!("Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies")),
                 optional("frozen", Kind::Bool, tr_const!("The block is not generated again and its pages keep the content they show now; false: they follow the report again")),
             ],
@@ -103,6 +103,16 @@ impl Plugin for ReportBlocks {
         );
         let r = self.reports.clone();
         super::placed_reports::register(reg, move || current(&r));
+        let r = self.reports.clone();
+        reg.command_ctx(
+            "set_report_form",
+            tr_const!("Sets the standard form of a report, which its pages and blocks without a scheme use"),
+            vec![
+                param("kind", Kind::Str, tr_const!("Report the form belongs to")),
+                optional("form", Kind::Object, tr_const!("The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again")),
+            ],
+            move |c, a| set_report_form(c, a, &current(&r)),
+        );
         Ok(())
     }
 }
@@ -451,12 +461,12 @@ fn set_report_block(ctx: &mut Ctx, a: &Args, list: &ReportList) -> Result<Value,
     })
 }
 
-/// The numbering a caller gives: an object with some of its values, true for the defaults, false for none.
+/// The numbering a caller gives: an object with some of its values, `on` false for none.
 fn numbering(v: &Value) -> Result<Option<BlockNumbering>, String> {
     match v {
-        Value::Null | Value::Bool(false) => Ok(None),
-        Value::Bool(true) => Ok(Some(BlockNumbering::default())),
-        Value::Object(o) if o.keys().all(|k| ["offset", "round", "every_group", "subpages"].contains(&k.as_str())) => serde_json::from_value(v.clone()).map(Some).map_err(|e| tr_fmt!("Invalid page numbering: {}", e)),
+        Value::Null => Ok(None),
+        Value::Object(o) if o.get("on").is_some_and(|on| on == false) => Ok(None),
+        Value::Object(o) if o.keys().all(|k| ["on", "offset", "round", "every_group", "subpages"].contains(&k.as_str())) => serde_json::from_value(v.clone()).map(Some).map_err(|e| tr_fmt!("Invalid page numbering: {}", e)),
         _ => Err(tr_fmt!("Invalid page numbering: {}", v)),
     }
 }
@@ -516,15 +526,39 @@ fn set_report_scheme(ctx: &mut Ctx, a: &Args, list: &ReportList) -> Result<Value
         }
         Ok(json!({ "name": name, "kind": kind.as_str() }))
     })?;
-    // The names that are no column of the report (with the part data the scheme adds to a bill of materials).
-    let mut an = Analysis::build(ctx.project());
+    warn_unknown_columns(ctx.project(), reports, kind, &form, &mut out);
+    Ok(out)
+}
+
+fn set_report_form(ctx: &mut Ctx, a: &Args, list: &ReportList) -> Result<Value, String> {
+    let reports = list.of(ctx.project());
+    let kind = openecraft_core::model::ReportId::new(&report_named(&reports, a.req("kind"))?.name);
+    let given = a.value("form").cloned().filter(|f| !f.is_null()).unwrap_or_else(|| json!({}));
+    let form: ReportForm = serde_json::from_value(given).map_err(|e| tr_fmt!("Invalid form: {}", e))?;
+    let standard = form == ReportForm::default();
+    let mut out = ctx.edit(|prj| {
+        prj.refuse_shadowed("report_form", kind.as_str())?;
+        if standard {
+            prj.forms.reports.remove(&kind);
+        } else {
+            prj.forms.reports.insert(kind, form.clone());
+        }
+        Ok(json!({ "kind": kind.as_str(), "standard": standard }))
+    })?;
+    warn_unknown_columns(ctx.project(), reports, kind, &form, &mut out);
+    Ok(out)
+}
+
+/// Names in the answer the columns of the form that are none of the report (with the part data the form adds to a
+/// bill of materials).
+fn warn_unknown_columns(prj: &Project, reports: Vec<crate::Report>, kind: openecraft_core::model::ReportId, form: &ReportForm, out: &mut Value) {
+    let mut an = Analysis::build(prj);
     an.set_reports(reports);
-    let unknown: Vec<&str> = an.report(ctx.project(), kind).map(|t| forms::unknown_columns(&form, &t)).unwrap_or_default();
+    let unknown: Vec<&str> = an.report(prj, kind).map(|t| forms::unknown_columns(form, &t)).unwrap_or_default();
     if !unknown.is_empty() {
         out["warnings"] = json!([tr_fmt!("The scheme names columns the report does not have: {}", unknown.join(", "))]);
         out["unknown_columns"] = json!(unknown);
     }
-    Ok(out)
 }
 
 fn remove_report_block(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

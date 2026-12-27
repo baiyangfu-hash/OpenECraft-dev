@@ -3226,3 +3226,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Nieznane powiększenie {}: kee
 Unknown order of the bookmarks: {}	Nieznany układ zakładek: {}
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Co pokazuje łącze do miejsca na stronie: keep (powiększenie przeglądarki, domyślnie), page (cała strona) lub procent rozmiaru rysunku, np. 200
 Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Zakładki według drzewa stron (structure, domyślnie) lub w grupie na typ strony (page_type)
+Sets the standard form of a report, which its pages and blocks without a scheme use	Ustawia standardowy formularz raportu, używany przez jego strony i bloki bez schematu
+Report the form belongs to	Raport, do którego należy formularz
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	Cały formularz w postaci dla set_report_scheme, z layout dla rysowanego; bez niego raport wraca do wbudowanego formularza
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (domyślnie), connections, terminals, cables, plugs, plc, pages, parts, inspection lub inspection_data

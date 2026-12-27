@@ -3196,3 +3196,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Ismeretlen nagyítás {}: keep
 Unknown order of the bookmarks: {}	A könyvjelzők ismeretlen elrendezése: {}
 What a link to a place on a page shows: keep (the zoom of the viewer, the default), page (the whole page) or a percentage of the size of the drawing, e.g. 200	Mit mutat egy oldal egy helyére vezető hivatkozás: keep (a megjelenítő nagyítása, alapértelmezés), page (a teljes oldal) vagy a rajz méretének százaléka, pl. 200
 Bookmarks by the page tree (structure, the default) or in a group per page type (page_type)	Könyvjelzők az oldalfa szerint (structure, alapértelmezés) vagy oldaltípusonként csoportban (page_type)
+Sets the standard form of a report, which its pages and blocks without a scheme use	Beállítja a kimutatás szabványos űrlapját, amelyet séma nélküli oldalai és blokkjai használnak
+Report the form belongs to	A kimutatás, amelyhez az űrlap tartozik
+The whole form as set_report_scheme takes it, with layout for a drawn one; without it the report gets its built-in form again	A teljes űrlap, ahogy a set_report_scheme veszi, rajzolthoz layout megadásával; nélküle a kimutatás visszakapja a beépített űrlapját
+devices (the default), connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices (alapértelmezés), connections, terminals, cables, plugs, plc, pages, parts, inspection vagy inspection_data
