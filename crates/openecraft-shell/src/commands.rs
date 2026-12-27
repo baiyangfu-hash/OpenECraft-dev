@@ -166,6 +166,7 @@ pub enum Cmd {
     ShowInLayout,
     ShowIn3d,
     ShowInSchematic,
+    GoTo,
     CrossSelect,
     // View
     FitPage,
@@ -264,6 +265,7 @@ pub enum Cmd {
     ReportsPane,
     BillOfMaterials,
     TablesPane,
+    ObjectTable,
     FindPane,
     CableEditor,
     Potentials,
@@ -886,6 +888,7 @@ pub static ALL: &[Def] = &[
     d(C::NumberCables, "number_cables", tr_const!("Number cables…"), I::Numbering),
     d(C::RenameCable, "rename_cable", tr_const!("Rename cable…"), I::CableDef),
     d(C::PartSelection, "part_selection", tr_const!("Part selection…"), I::Parts),
+    d(C::GoTo, "go_to", tr_const!("Go to"), I::CrossRef).menu().tip(tr_const!("Every place of the selected device: its functions on the pages, its items in the panel layout")),
     d(C::ShowInLayout, "show_in_layout", tr_const!("Show in panel layout"), I::Enclosure).tip(tr_const!("The selected device in the layout of its cabinet or room")),
     d(C::ShowIn3d, "show_in_3d", tr_const!("Show in 3D view"), I::Cube).keys("Ctrl+Shift+D").tip(tr_const!("The selected device in the 3D view of its cabinet or room, seen from close by")),
     d(C::ShowInSchematic, "show_in_schematic", tr_const!("Show in schematic"), I::Symbol)
@@ -1044,6 +1047,9 @@ pub static ALL: &[Def] = &[
     d(C::TablesPane, "edit_in_table", tr_const!("Edit in table"), I::Table)
         .tool(ToolPane::Tables)
         .tip(tr_const!("Devices, connections and terminals: filter, fill, find and replace, CSV")),
+    d(C::ObjectTable, "object_table", tr_const!("Table of objects"), I::Table)
+        .tool(ToolPane::ObjectTable)
+        .tip(tr_const!("Functions, devices and cables of several selections in one table, with the properties you pick as columns")),
     d(C::FindPane, "find_results", tr_const!("Find results"), I::Find).tool(ToolPane::Find),
     d(C::CableEditor, "cables", tr_const!("Cables"), I::Cable).tool(ToolPane::Cables),
     d(C::Potentials, "potentials", tr_const!("Potentials"), I::Potential).tool(ToolPane::Potentials),

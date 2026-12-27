@@ -40,6 +40,7 @@ pub mod scripts;
 pub mod bill_numbers;
 pub mod graphics;
 pub mod potentials;
+pub mod cable_ends;
 pub mod cable_selection;
 pub mod checks;
 pub mod mounting;
@@ -195,7 +196,9 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// Functions can be kept unplaced ([`Project::unplaced_functions`], roadmap F04.12), which the builds before would drop on
 /// a save.
 /// A definition point can set the wire type, the part and the length of its connection ([`ConnDef`], roadmap F06.6),
-/// which the builds before would drop on a save.
+/// which the builds before would drop on a save, as they would the wire type and the part of a potential, a connection
+/// class and the project default ([`potentials::WireDefaults`], roadmap F06.4) and that the default passes on
+/// through the potentials.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -1922,6 +1925,10 @@ pub struct SymbolInst {
     /// `set_main_function`).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub auxiliary: bool,
+    /// The tag was adopted from the neighbour in the search direction (roadmap F04.4) and is
+    /// derived again when the symbol is moved; a tag set by hand ([`SymbolInst::set_tag`]) is its own.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub adopted: bool,
     /// Function, terminal and PLC connection point property values.
     #[serde(skip_serializing_if = "properties::SymbolValues::is_empty")]
     pub values: properties::SymbolValues,
@@ -1990,6 +1997,7 @@ impl SymbolInst {
     /// every commit runs) looks the tag up: a tag that exists joins that device.
     pub fn set_tag(&mut self, tag: impl Into<String>) {
         self.tag = tag.into();
+        self.adopted = false;
         self.device = Default::default();
         self.cable_ref = Default::default();
     }
@@ -2153,6 +2161,7 @@ impl Default for SymbolInst {
             function_def: String::new(),
             function: 0,
             auxiliary: false,
+            adopted: false,
             values: Default::default(),
             plc_bindings: BTreeMap::new(),
             size: None,
@@ -2649,6 +2658,9 @@ pub struct Cable {
     /// Its part is chosen by hand only: the automatic selection leaves it alone.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub manual_part: bool,
+    /// Source and target are the other way round than the rules say ([`WireSettings::cable_ends`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub exchange_ends: bool,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -3284,6 +3296,10 @@ pub struct WireSettings {
     /// The preselection list of the automatic cable selection.
     #[serde(skip_serializing_if = "cable_selection::CableSelection::is_default")]
     pub cables: cable_selection::CableSelection,
+    /// Which end of a cable is its source: the first rule that tells its ends apart decides,
+    /// without one the source of its first connection.
+    #[serde(skip_serializing_if = "cable_ends::EndRules::is_empty")]
+    pub cable_ends: cable_ends::EndRules,
 }
 
 /// How the source of a connection is chosen.

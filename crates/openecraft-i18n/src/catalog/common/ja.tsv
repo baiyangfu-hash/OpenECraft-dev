@@ -441,6 +441,7 @@ Metal carriers meeting at a node are connected	ノードで接する金属製支
 Metre	メートル
 Millimetre	ミリメートル
 Minimum digits of the counter (leading zeros)	カウンターの最小桁数 (先頭のゼロ)
+Mirrored	反転
 Missing parameter: {}	パラメーターがありません: {}
 Missing value for --{}	--{} の値がありません
 Model import failed: {}	モデルのインポートに失敗しました: {}

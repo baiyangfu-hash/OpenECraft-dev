@@ -363,7 +363,6 @@ Copper bar cutting list	Kuparikiskojen leikkuuluettelo
 Core designation	Johtimen nimitys
 Core designation to put it before; without it: at the end	Sen johtimen nimitys, jonka eteen se sijoitetaan; ilman: loppuun
 Core designations a group shield covers, separated by blanks	Ryhmäsuojan kattamat johdintunnukset välilyönnein erotettuina
-Core designations separated by blanks, e.g. BN BK GY GNYE	Johdintunnukset välilyönnein erotettuina, esim. BN BK GY GNYE
 Corner of the identifiers: top_left, top_right, bottom_left or bottom_right	Tunnusten kulma: top_left, top_right, bottom_left tai bottom_right
 Corner points in metres	Kulmapisteet metreinä
 Corner points on the mounting plate in mm	Kulmapisteet asennuslevyllä millimetreinä
@@ -394,7 +393,6 @@ Creates or changes a formula of the template: a value worked out from the parame
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	Luo tai muuttaa simulaation liikkeen: jotain, mitä virtapiiri liikuttaa (sylinteri, luisti, kappale kuljettimella, pinnankorkeus), sitä liikuttavat laitteet ja asentokytkimet, jotka ovat aktivoituina osalla matkaa; liike, jolla on sylinterin tunnus, korvaa sylinterille luodun liikkeen
 Creates or changes a parameter of the template: a value asked for when a project is started from it, filling {NAME} in the texts of the project	Luo tai muuttaa mallin parametrin: arvo, joka kysytään, kun projekti aloitetaan mallista, ja joka täyttää merkinnän {NAME} projektin teksteissä
 Creates or changes a plot frame of the project (built-in frames are copied under a new name)	Luo tai muuttaa projektin piirustuskehyksen (sisäiset kehykset kopioidaan uudella nimellä)
-Creates or changes a potential definition; its wires take the colour and cross-section unless set on the wire	Luo tai muuttaa potentiaalin määrityksen; sen johdot saavat värin ja poikkipinta-alan, ellei niitä ole asetettu johtoon
 Creates or changes a rack of a PLC station	Luo tai muuttaa PLC-aseman telinettä
 Creates or changes a report block (report pages generated together, e.g. one terminal diagram per strip)	Luo tai muuttaa raporttilohkon (yhdessä luodut raporttisivut, esim. yksi riviliitinkaavio rimaa kohden)
 Creates or changes a simulation scenario: steps that operate devices, let time pass and say what is expected; the project check plays the scenarios and reports what they did not expect	Luo tai muuttaa simulaatioskenaarion: askelia, jotka käyttävät laitteita, antavat ajan kulua ja kertovat, mitä odotetaan; projektin tarkistus toistaa skenaariot ja ilmoittaa, mitä ne eivät odottaneet
@@ -1190,7 +1188,6 @@ Manufacturing package (CNC programs, JSON)	Valmistuspaketti (CNC-ohjelmat, JSON)
 Markers, comma separated: device, terminal, wire, cable (empty: all)	Merkinnät pilkuilla erotettuina: device, terminal, wire, cable (tyhjä: kaikki)
 Marks a core of a cable as spare (reserved, not used) or clears the mark	Merkitsee kaapelin johtimen varajohtimeksi (varattu, ei käytössä) tai poistaa merkinnän
 Marks a panel item as mounted or as a problem, or as open again	Merkitsee asennusosan asennetuksi tai ongelmaksi tai jälleen avoimeksi
-Marks a routed wire as wired or as a problem, or as open again; the wire is given by its two ends	Merkitsee reititetyn johdon johdotetuksi tai ongelmaksi tai jälleen avoimeksi; johto annetaan sen kahden pään avulla
 Material: galvanised_steel, stainless_steel, copper, copper_bonded_steel or aluminium	Materiaali: galvanised_steel, stainless_steel, copper, copper_bonded_steel tai aluminium
 Maximum fill of a carrier in percent	Kannattimen suurin täyttöaste prosentteina
 Maximum operating pressure in bar	Suurin käyttöpaine bareina
@@ -1571,7 +1568,6 @@ Only this block	Vain tämä lohko
 Only this part number	Vain tämä osanumero
 Only those of this page	Vain tämän sivun
 Only wire, cable or tube	Vain wire, cable tai tube
-Only wires with this state: open, wired, changed or problem	Vain johdot, joilla on tämä tila: open, wired, changed tai problem
 Opaque background in the colour of the paper	Peittävä tausta paperin värisenä
 Opaque background in the paper colour	Peittävä tausta paperin värillä
 Open assemblies support only the mounting face	Avoimet kokoonpanot tukevat vain asennuspintaa
@@ -2076,7 +2072,6 @@ Sets the text height, bold, italic, alignment, angle, layer or box width of a te
 Sets the title block of all pages that do not choose one, or of the pages of one type	Asettaa nimiön kaikille sivuille, jotka eivät valitse omaa, tai yhden tyypin sivuille
 Sets the trades whose checks a check scheme runs; the checks of other trades find nothing under it	Asettaa suunnittelualat, joiden tarkistukset tarkistuskaavio suorittaa; muiden alojen tarkistukset eivät tuota siinä tuloksia
 Sets the translation of a line of the project texts (empty removes it)	Asettaa projektin tekstien rivin käännöksen (tyhjä poistaa sen)
-Sets the wire colour and cross-section of nets without a defined potential (empty = none)	Asettaa johtovärin ja poikkipinta-alan verkoille, joilla ei ole määritettyä potentiaalia (tyhjä = ei mitään)
 Sets what stands between the section and the page number in page names (C.1, C1, C-1); the names of the pages follow	Määrittää, mitä sivujen nimissä on osion ja sivunumeron välissä (C.1, C1, C-1); sivujen nimet muuttuvat mukana
 Sets what the lighting calculation knows of a room: its use or a required illuminance, the working plane, the reflectances of ceiling, walls and floor and the maintenance factor	Asettaa, mitä valaistuslaskenta tietää tilasta: sen käyttötarkoituksen tai vaaditun valaistusvoimakkuuden, työtason, katon, seinien ja lattian heijastuskertoimet sekä huoltokertoimen
 Sets when a kind of message or the messages of a check are looked for in the check scheme the project uses; an edit that makes a message set to prevent is refused	Asettaa projektin käyttämässä tarkistuskaaviossa, milloin ilmoituslajia tai tarkistuksen ilmoituksia etsitään; muokkaus, joka aiheuttaa estettäväksi asetetun ilmoituksen, hylätään
@@ -2817,7 +2812,6 @@ up or down: swaps place and number with the neighbouring section	up tai down: va
 valve_terminal, service_unit, manifold, power_unit or other	valve_terminal, service_unit, manifold, power_unit tai other
 wall1, wall2, …, inner1a, inner1b, … (as listed by list_rooms)	wall1, wall2, …, inner1a, inner1b, … (komennon list_rooms luettelemina)
 wall1, wall2, …, inner1a, inner1b, … (as listed by list_rooms), ceiling or floor; outside1, outside2, … (the outside of a wall) or rooftop	wall1, wall2, …, inner1a, inner1b, … (komennon list_rooms luettelemina), ceiling tai floor; outside1, outside2, … (seinän ulkopuoli) tai rooftop
-wired, problem or open	wired, problem tai open
 x in the floor plan in mm	x pohjapiirroksessa millimetreinä
 x in the floor plan of the building in mm	x rakennuksen pohjapiirroksessa millimetreinä
 x in the plant in mm	x laitoksessa millimetreinä
