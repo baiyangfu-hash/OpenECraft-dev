@@ -134,8 +134,8 @@ pages restent là où on les a déplacées (p. ex. la page d'un tableau dans la 
 qu'un bloc de rapports donne à ses pages le placent dans la structure. `list_report_tree`
 liste les blocs en arbre par ces niveaux (d'abord les niveaux de fonction, `=A1` au-dessus
 de `=A1.P2`, puis les emplacements, dans l'ordre de la gestion de structure) avec leurs
-pages ; les pages fixes issues d'un autre projet sont marquées `frozen`, celles d'un bloc
-que ce projet n'a pas se placent au niveau de leur propre structure.
+pages ; les pages fixes sont marquées `frozen`, celles issues d'un autre projet et celles
+détachées se placent au niveau de leur propre structure.
 `update_report_level` génère à nouveau les pages des blocs d'un niveau et des niveaux
 inférieurs (`--function A1` : `=A1` et `=A1.P2`, pas `=A10` ; `--location` le
 restreint, aucun des deux : tout le projet) ; les autres blocs gardent leurs pages et
@@ -145,6 +145,16 @@ ses pages) ; une page verrouillée ou protégée l'empêche. Chacune est une ét
 d'annulation. Le volet *Blocs de rapports* montre le même arbre, un bloc avec le nombre
 de ses pages et de ses pages figées, et chaque niveau a des boutons pour générer à
 nouveau ses blocs et pour les supprimer.
+
+**Pages d'un bloc de rapports** : un bloc et ses pages sont liés par un identifiant caché ; un
+bloc peut donc être renommé, et un autre prendre son ancien nom, sans qu'une page change de bloc.
+*Une page aussi sans lignes* (`set_report_block empty_page=`) décide si un résultat vide laisse
+une page ou aucune : un bloc avec une page par groupe n'en a pas, sauf si c'est choisi, un autre
+en a une, sauf si c'est désactivé. Cette page garde son identité, son nom et sa place quand le
+premier groupe arrive et quand le dernier disparaît ; seule sa description est écrite à nouveau. Les pages figées restent dans tous les cas, et un projet garde
+sa dernière page. *Lignes minimales d'un groupe* (`group_rows=`) sert à plusieurs groupes sur une
+page : un groupe qui commencerait au bas d'une page avec moins de lignes commence sur la
+suivante ; un groupe plus long qu'une page continue sur les pages qui suivent.
 
 **Périmé et figé** : un bloc de rapports garde une empreinte du rapport dont ses pages ont
 été générées. Quand le rapport a changé depuis, le volet montre le bloc comme *Périmé*, et
@@ -163,6 +173,11 @@ commandes : `batch`, `run_code`, un script enregistré et chaque projet de `run_
 l'étape d'annulation du lot et dans la langue des pages. Un bloc avec une page verrouillée ou
 protégée reste périmé et est nommé. Dans l'éditeur, les pages viennent dès que l'analyse est
 prête ; après une modification ou une annulation avant cela, les blocs restent périmés.
+`generate_report_blocks out_of_date=true` ne génère que les blocs périmés et nomme ceux qu'il
+laisse parce qu'une de leurs pages est verrouillée ou protégée ; en dernière étape d'un lot, il met
+les rapports à jour dans l'étape d'annulation du lot. *Détacher les pages*
+(`detach_report_pages name=`) fait des pages d'un bloc figé des pages indépendantes qui gardent
+leur contenu : le bloc n'en a plus jusqu'à ce qu'il soit libéré et généré.
 
 ## Formulaires
 
