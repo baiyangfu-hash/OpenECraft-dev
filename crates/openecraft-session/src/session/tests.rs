@@ -4564,7 +4564,7 @@ impl openecraft_api::Plugin for Pages {
         reg.check("drawn_shapes", "Drawn shapes", |_, _| Ok(Vec::new()))
             .check_reads(&[Area::Pages], move |rd| {
                 runs.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let shapes: usize = rd.view(&[Area::Pages]).pages.iter().map(|p| p.graphics().shapes.len()).sum();
+                let shapes: usize = rd.view(&[Area::Pages]).pages.iter().map(|p| p.graphics().shapes().len()).sum();
                 Ok(vec![Issue::plain(openecraft_core::issue::Severity::Info, format!("{shapes} shapes"), None)])
             })
             .check_content(|rd| openecraft_core::store::results::content_key(&rd.view(&[Area::Pages]), true, &"pages"));

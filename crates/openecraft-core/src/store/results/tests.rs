@@ -133,10 +133,19 @@ fn the_keys_name_everything_the_project_holds() {
     assert!(other.project != keys.project && all.iter().all(|i| other.pages[*i] != keys.pages[*i]));
 }
 
+/// [`folder`] with a drawing, which has a graphics file.
+fn drawn_folder() -> Fs {
+    let (fs, mut prj): (Fs, _) = (Arc::new(MemoryFs::default()), demo_project());
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().shapes_mut().push(crate::model::Shape { id, ..Default::default() });
+    ProjectFolderStore::create_in(&fs, Path::new(MANIFEST), &prj).unwrap();
+    fs
+}
+
 /// The name of a content is the same for a drawing in memory and in its file, and leaves out what is not read.
 #[test]
 fn a_content_has_one_name_in_memory_and_in_its_files() {
-    let fs = folder();
+    let fs = drawn_folder();
     let load = || ProjectFolderStore::open_in(&fs, Path::new(MANIFEST)).unwrap().load().unwrap().project;
     let key = |prj: &Project, graphics: bool| content_key(prj, graphics, &"module").unwrap();
     let mut held = load();
@@ -146,7 +155,7 @@ fn a_content_has_one_name_in_memory_and_in_its_files() {
     assert_ne!(before, plain);
     assert_ne!(content_key(&held, true, &"another module").unwrap(), before);
     let id = held.new_id();
-    let page = held.pages.iter().position(|p| !p.wires.is_empty()).unwrap();
+    let page = held.pages.iter().position(|p| p.graphics_on_disk().is_some()).unwrap();
     held.pages[page].graphics_mut().shapes_mut().push(crate::model::Shape { id, ..Default::default() });
     assert!(held.pages[page].graphics_on_disk().is_none(), "the edited drawing is in memory");
     let edited = key(&held, true);
@@ -182,7 +191,7 @@ fn a_file_found_changed_while_a_check_is_named_keeps_nothing() {
     use crate::model::Page;
     use crate::report_queries::Area;
     let found = |content: Option<&[u8]>, option: bool, other: fn(&Page)| {
-        let fs = folder();
+        let fs = drawn_folder();
         let mut prj = ProjectFolderStore::open_in(&fs, Path::new(MANIFEST)).unwrap().load().unwrap().project;
         let page = prj.pages.iter().position(|p| p.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())).unwrap();
         let read = prj.pages[page].clone();

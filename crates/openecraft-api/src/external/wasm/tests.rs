@@ -519,7 +519,8 @@ fn another_module_of_the_same_plugin_takes_nothing_of_the_one_before() {
     let load = |archive: Vec<u8>| {
         let mut p = Plugins::new(Vec::<String>::new());
         p.load_archive("wasm_sample.zip", archive, &unsigned).unwrap();
-        p.checks().find(|c| c.name == "parts_without_manufacturer").unwrap().clone()
+        let check = p.checks().find(|c| c.name == "parts_without_manufacturer").unwrap().clone();
+        check
     };
     let packed = |module: &[u8]| {
         let mut zip = openecraft_core::zip::ZipWriter::new("2026-01-01");
@@ -580,16 +581,19 @@ fn findings_of_a_drawing_replaced_after_the_open_are_not_kept() {
     let check = p.checks().find(|c| c.name == "drawn").unwrap();
 
     let (fs, manifest): (Fs, _) = (Arc::new(MemoryFs::default()), Path::new("/mem/kept/plant/Plant.oecproj"));
-    ProjectFolderStore::create_in(&fs, manifest, &demo_project()).unwrap();
+    let mut changed = demo_project();
+    let mut draw = || {
+        let id = changed.new_id();
+        changed.pages[0].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+        changed.clone()
+    };
+    ProjectFolderStore::create_in(&fs, manifest, &draw()).unwrap();
     let load = || ProjectFolderStore::open_in(&fs, manifest).unwrap().load().unwrap().project;
     let prj = load();
     let page = prj.pages.iter().position(|p| p.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())).unwrap();
     let file = manifest.parent().unwrap().join(graphics::path(prj.pages[page].id));
     let old = fs.read(&file).unwrap();
-    let mut changed = demo_project();
-    let id = changed.new_id();
-    changed.pages[page].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
-    let new = graphics_file(changed.pages[page].graphics()).unwrap();
+    let new = graphics_file(draw().pages[page].graphics()).unwrap();
     assert_ne!(old, new);
     let shapes = |log: &Arc<Mutex<Vec<Value>>>| log.lock().unwrap().last().unwrap()["project"]["pages"][page]["shapes"].as_array().map_or(0, Vec::len);
 

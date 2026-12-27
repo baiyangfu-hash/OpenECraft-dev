@@ -403,7 +403,7 @@ fn findings_named_by_their_content_outlive_other_changes_of_the_project() {
     let Reads::Declared(declared) = &mut check.reads else { unreachable!() };
     declared.content = Some(Arc::new(|rd| openecraft_core::store::results::content_key(&rd.view(&[Area::Parts]), true, &"module")));
     folder.checks = vec![check];
-    let mut open = |prj: &Project| {
+    let open = |prj: &Project| {
         let open = folder.open(prj);
         (open.ran, open.wrote)
     };

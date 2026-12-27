@@ -560,6 +560,16 @@ impl<'a> PageGraphicsMut<'a> {
     }
 }
 
+impl super::Project {
+    /// The files the drawings on disk are read from, those of the inactive model options and the revisions too:
+    /// another list after a run that read one from a file changed since the open, kept or not ([`DiskCell::reread`]),
+    /// or that could not read one.
+    pub fn drawing_files(&self) -> Vec<Option<(String, bool, bool)>> {
+        let revisions = self.revisions.iter().flat_map(|r| r.pages.0.iter());
+        self.whole_pages().chain(revisions).map(|page| page.graphics_on_disk().map(|cell| (cell.file_hash(), cell.reread(), cell.failed().is_some()))).collect()
+    }
+}
+
 impl Serialize for Page {
     /// The form of `Page::serialize`; a page on disk is written with its drawing (loaded for
     /// the call, [`Page::with_graphics`]) unless the drawing is left out (`graphics_apart`). One

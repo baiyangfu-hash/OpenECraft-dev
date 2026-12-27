@@ -12,7 +12,6 @@ use crate::analysis::Analysis;
 use crate::issue::{Issue, Severity};
 use crate::model::Project;
 use crate::report_queries::{take_undeclared, Area, Areas, Reader, Undeclared};
-use crate::store::results::drawing_files;
 use openecraft_query::{Db, Durability, Error, Key, Query};
 use std::cell::Cell;
 use std::collections::BTreeMap;
@@ -71,7 +70,7 @@ fn check_query(db: &Db, _: ()) -> Result<Checked, Error> {
     let rd = Reader::recording(prj, an, db, &d.areas, slice.as_deref());
     // Before the name: checks that run at the same time read the same drawings, so a file may show as changed
     // while this one is still being named.
-    let files = known.and(d.content.as_ref()).map(|_| drawing_files(prj));
+    let files = known.and(d.content.as_ref()).map(|_| prj.drawing_files());
     // Named only where the check would run: an edit it does not read costs nothing.
     let content = known.and(d.content.as_ref()).and_then(|name| name(&rd));
     let taken = known.zip(content.as_ref()).and_then(|(known, name)| known.get(name));
@@ -84,7 +83,7 @@ fn check_query(db: &Db, _: ()) -> Result<Checked, Error> {
         return Err(Error::Cancelled);
     }
     // A drawing read from its file only now may be another than the one named: compared, without naming all again.
-    let content = content.filter(|_| files.is_some_and(|files| files == drawing_files(prj)));
+    let content = content.filter(|_| files.is_some_and(|files| files == prj.drawing_files()));
     Ok(Checked { issues, content })
 }
 

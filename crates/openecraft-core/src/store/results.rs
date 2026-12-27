@@ -174,13 +174,6 @@ pub fn content_key(view: &Project, graphics: bool, besides: &impl Serialize) -> 
     Some(whole.finalize().to_hex().to_string())
 }
 
-/// The files the drawings on disk of `prj` are read from, those of the inactive model options and the revisions too:
-/// another list after a run that read one from a file changed since the open, kept or not (`DiskCell::reread`), or
-/// that could not read one.
-pub fn drawing_files(prj: &Project) -> Vec<Option<(String, bool, bool)>> {
-    let revisions = prj.revisions.iter().flat_map(|r| r.pages.0.iter());
-    prj.whole_pages().chain(revisions).map(|page| page.graphics_on_disk().map(|cell| (cell.file_hash(), cell.reread(), cell.failed().is_some()))).collect()
-}
 
 /// The hash of `value` as JSON.
 fn hash(value: &impl Serialize) -> Option<blake3::Hash> {
