@@ -34,11 +34,11 @@ impl Plugin for Numbering {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_ctx_commands(reg, CTX_COMMANDS)?;
         // These two also read what the plugins offer.
         let read = |o: &Offered| o.read().map(|o| o.clone()).unwrap_or_default();
         let o = self.offered.clone();
         reg.command_ctx("list_numbering_schemes", LIST_HELP, Vec::new(), move |c, _| Ok(schemes(c.project(), &read(&o))));
+        add_ctx_commands(reg, CTX_COMMANDS)?;
         let o = self.offered.clone();
         reg.command_ctx("set_numbering_scheme", SET_HELP, SET_PARAMS.to_vec(), move |c, a| c.beside_pages().edit(|p| set_scheme(p, a, &read(&o))));
         // These read only shipped data: they run before a project is open. Only this plugin's
