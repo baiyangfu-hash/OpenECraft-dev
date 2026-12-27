@@ -297,7 +297,6 @@ Deletes a work area	Удаляет рабочую область
 Deletes symbols, wires, texts and shapes	Удаляет символы, провода, тексты и графические элементы
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Удаляет блоки отчётов на уровне структуры и ниже вместе с созданными ими страницами; фиксированные страницы из другого проекта остаются
 Depth in mm	Глубина в мм
-Device boxes	Блоки устройств
 Device description id (empty: from the parts)	ID описания устройства (пусто: из изделий)
 Device description id of the head (list_device_descriptions)	ID описания устройства головного модуля (list_device_descriptions)
 Device group {} already exists	Группа устройств {} уже существует
@@ -508,7 +507,6 @@ Hose number prefix, e.g. H	Префикс номеров шлангов, нап�
 Hoses / pipes: length in m	Шланги / трубы: длина в м
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Шланги / трубы: среда (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; пусто = по умолчанию для проекта)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Шланги, гидропневматические сети и группы, электро-гидропневматические связи и контуры PCT
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Как рисуются зеркала контактов: mirror (контакты с их точками подключения, по умолчанию) или cross (перекрёстные ссылки под замыкающим и размыкающим контактом)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Насколько он свисает ниже потолка в mm (0: на потолке)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Насколько опущены от верхнего края окна, от 0 (вверх) до 1 (полностью вниз)
 Hyperlink (URL)	Гиперссылка (URL)
@@ -673,8 +671,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Выводит строки текстов проекта без перевода для каждого целевого языка с местами, где они встречаются
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Перечисляет монтажные плоскости шкафов с их поверхностями, листами и стойками
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Показывает точки монтажа шкафа (поверхности, рейки, монтажные платы), точки захвата реечных креплений его устройств и пары, которыми смонтированы элементы, с их местом на поверхности; с id все точки захвата и монтажа этого элемента
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Показывает точки монтажа реек шкафа и точки захвата его устройств с их местом на поверхности, а также пару, которой смонтировано каждое устройство
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Выводит схемы нумерации элементов библиотеки: вид, сегменты и уровни дерева
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Выводит схемы нумерации элементов библиотеки: вид, сегменты, уровни дерева и стандарт открытого проекта, из которого взята схема (general: собственная схема проекта, null: поставляемая)
 Lists the page templates (built-in and the project's own)	Выводит список шаблонов листов (встроенных и собственных шаблонов проекта)
 Lists the page types: the built-in ones and those of the project, with their flags	Выводит типы листов: встроенные и типы проекта, с их признаками
@@ -839,7 +835,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Нат
 Navigators and lists of objects as definitions	Навигаторы и списки объектов в виде определений
 New corners of the outline in mm	Новые углы контура в мм
 New device tag	Новое обозначение устройства
-New identifier	Новый идентификатор
 New name (the wires of the class keep it)	Новое имя (провода класса сохраняют его)
 New name of the title block	Новое имя основной надписи
 New page name	Новое имя листа
@@ -925,7 +920,6 @@ Number of the point after which a new point at x, z is added	Номер точк
 Number of the point that goes to x, z (1: the start)	Номер точки, которая переходит в x, z (1: начало)
 Number of the point that is taken out	Номер точки, которая удаляется
 Numbering schemes of the library items and the shipped items in number order	Схемы нумерации элементов библиотеки и поставляемые элементы в порядке номеров
-Numbers the pages with a start value and step; released pages keep their name	Нумерует листы с начальным значением и шагом; выпущенные листы сохраняют своё имя
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Нумерует клеммы колодки 1 … n в порядке колодки; нечисловые обозначения, например PE, сохраняются
 Numbers the wires by the numbering scheme of the project	Нумерует провода по схеме нумерации проекта
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=значение, OPTION!=значение, OPTION=a|b, объединённые через & (пусто: всегда)
@@ -937,6 +931,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Один конец соединения, например -K1:13
 One end, e.g. -K1:A1	Один конец, например -K1:A1
 One row per printed label instead of a count	Одна строка на каждый печатаемый маркер вместо количества
+Only a cable duct can be closed or preferred	Закрыть или сделать предпочтительным можно только кабельный канал
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Под другим ключом, ключом поставляемого символа, можно скопировать только символ: {}
 Only devices on these pages (names separated by commas)	Только устройства на этих листах (имена через запятую)
 Only doors and windows open	Открываются только двери и окна
@@ -1259,7 +1254,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Задаёт способ соединения клемм перемычки
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Задаёт оконцевание концов проводов без выбранного оконцевания: с наконечниками или без них, и с двойными наконечниками там, где два провода подключены к одной точке
 Sets property values of an object; an empty value removes it	Задаёт значения свойств объекта; пустое значение удаляет свойство
-Sets the aspects the pages use	Задаёт аспекты, используемые листами
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Задаёт код, который получают новые устройства класса буквенного кода (напр. реле KF, контактор QA); система становится собственной системой проекта, начиная с кодов выбранной ранее, и шаблон проекта передаёт её дальше
 Sets the collision class of a panel item (empty: automatic)	Задаёт класс коллизий элемента компоновки (пусто: автоматически)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Задаёт дневной свет участка для расчёта освещения: освещённость под открытым пасмурным небом, при которой помещения рассчитываются со светильниками и дневным светом вместе, и освещённость снаружи, которой достигает половина светлых часов года в этом месте. С вторым помещение, назначение которого требует дневного света, требует коэффициент естественной освещённости, дающий при ней 300 lx; выдаёт оба значения и этот коэффициент естественной освещённости

@@ -641,7 +641,7 @@ pub fn side_title(side: Option<LabelSide>) -> &'static str {
 /// Side of each connection point designation of a symbol (as seen on the page) and
 /// the reset to automatic placement.
 /// Place of the contact image of a coil or another main function.
-pub fn contact_image_placement(ui: &mut egui::Ui, s: &mut SymbolInst) {
+pub fn contact_image_placement(ui: &mut egui::Ui, s: &mut SymbolInst, project: &ContactImageStyle) {
     use super::xref_ui::contact_image_place_title;
     ui.horizontal(|ui| {
         ui.label(tr("Contact image"));
@@ -658,6 +658,14 @@ pub fn contact_image_placement(ui: &mut egui::Ui, s: &mut SymbolInst) {
             }
         });
     });
+    let mut own = s.contact_image_style.is_some();
+    let title = tr("Contact image with settings of its own");
+    if ui.checkbox(&mut own, title).on_hover_text(tr("The settings of this device in place of those of the project (Connections › Cross references…)")).changed() {
+        s.contact_image_style = own.then(|| project.clone());
+    }
+    if let Some(style) = &mut s.contact_image_style {
+        ui.indent("contact_image_style", |ui| super::xref_ui::contact_image_style_ui(ui, "symbol", &mut style.form, &mut style.options));
+    }
     ui.horizontal(|ui| {
         if s.contact_image_offset.is_some() {
             ui.weak(tr("Contact image placed by hand"));
@@ -1743,9 +1751,10 @@ impl PropertiesState<'_> {
         let base_pins = symbols.get(&s.sym).map_or(0, |d| d.pins.len());
         // One row per designation place: the poles of a single-line symbol share one.
         let stacks = symbols.get(&s.sym).filter(|_| pins > 1).map_or_else(Vec::new, |d| render::pin_label_stacks(&d, s));
-        let contact_image = symbols.get(&s.sym).is_some_and(|d| render::shows_contact_image(&self.session.prj, &d, s));
+        let contact_image = symbols.get(&s.sym).is_some_and(|d| openecraft_core::references::may_show_contact_image(&d, s));
+        let project_image = self.session.prj.xref.contact_image_style();
         let unused: Vec<String> = props::unused_schemes(&self.session.prj).into_iter().map(|x| x.name.clone()).collect();
-        let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty() || s.contact_image_offset.is_some() || s.contact_image_place.is_some() || s.own(&self.session.prj, openecraft_core::references::DISPLAY_PROPERTY).is_some();
+        let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty() || s.contact_image_offset.is_some() || s.contact_image_place.is_some() || s.contact_image_style.is_some() || s.own(&self.session.prj, openecraft_core::references::DISPLAY_PROPERTY).is_some();
         let before = s.clone();
         let mut drawn = before.clone();
         let (mut steps, mut click, mut list_error) = (Vec::new(), None, None);
@@ -1765,7 +1774,7 @@ impl PropertiesState<'_> {
                 }
             });
             if contact_image {
-                contact_image_placement(ui, s);
+                contact_image_placement(ui, s, &project_image);
             }
             if !s.tag.is_empty() {
                 use openecraft_core::references::DISPLAY_PROPERTY;

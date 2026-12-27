@@ -298,7 +298,6 @@ Deletes a work area	Elimina un'area di lavoro
 Deletes symbols, wires, texts and shapes	Elimina simboli, conduttori, testi e forme
 Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Elimina i blocchi di report di un livello di struttura e dei livelli inferiori con le pagine che hanno generato; le pagine fisse di un altro progetto restano
 Depth in mm	Profondità in mm
-Device boxes	Box dispositivi
 Device description id (empty: from the parts)	ID della descrizione dispositivo (vuoto: dagli articoli)
 Device description id of the head (list_device_descriptions)	ID della descrizione dispositivo della testa (list_device_descriptions)
 Device group {} already exists	Il gruppo di dispositivi {} esiste già
@@ -509,7 +508,6 @@ Hose number prefix, e.g. H	Prefisso dei numeri tubo flessibile, ad es. H
 Hoses / pipes: length in m	Tubi flessibili / tubazioni: lunghezza in m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Tubi flessibili / tubazioni: fluido (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; vuoto = predefinito del progetto)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Tubi flessibili, reti e gruppi fluidici, collegamenti elettro-fluidici e circuiti PCT
-How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Come vengono disegnate le immagini dei contatti: mirror (i contatti con i loro punti di connessione, predefinito) o cross (i riferimenti incrociati sotto un contatto NA e un contatto NC)
 How far it hangs below the ceiling in mm (0: on the ceiling)	Distanza di sospensione sotto il soffitto in mm (0: a soffitto)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Di quanto è abbassata dal bordo superiore della finestra, da 0 (alzata) a 1 (completamente abbassata)
 Hyperlink (URL)	Collegamento ipertestuale (URL)
@@ -674,8 +672,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Elenca le righe dei testi del progetto senza traduzione, per ogni lingua di destinazione, con i punti in cui compaiono
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Elenca i piani di montaggio degli armadi con le loro facce, lamiere e distanziali
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Elenca i punti di montaggio di un armadio (facce, guide, piastre di montaggio), i punti di presa degli agganci per guida dei suoi dispositivi e le coppie con cui sono montati gli elementi, con la posizione sulla faccia; con id tutti i punti di presa e di montaggio di quell'elemento
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Elenca i punti di montaggio delle guide di un armadio e i punti di presa dei suoi dispositivi, con la loro posizione sulla faccia, e la coppia con cui è montato ogni dispositivo
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Elenca gli schemi di numerazione degli elementi di libreria: tipo, segmenti e livelli dell'albero
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Elenca gli schemi di numerazione degli elementi di libreria: tipo, segmenti, livelli dell'albero e la norma del progetto aperto da cui viene lo schema (general: quello del progetto, null: fornito)
 Lists the page templates (built-in and the project's own)	Elenca i modelli di pagina (integrati e quelli del progetto)
 Lists the page types: the built-in ones and those of the project, with their flags	Elenca i tipi di pagina: quelli predefiniti e quelli del progetto, con i loro indicatori
@@ -840,7 +836,6 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Macro 
 Navigators and lists of objects as definitions	Navigatori ed elenchi di oggetti come definizioni
 New corners of the outline in mm	Nuovi vertici del contorno in mm
 New device tag	Nuova sigla dispositivo
-New identifier	Nuovo identificatore
 New name (the wires of the class keep it)	Nuovo nome (i conduttori della classe la mantengono)
 New name of the title block	Nuovo nome del cartiglio
 New page name	Nuovo nome pagina
@@ -926,7 +921,6 @@ Number of the point after which a new point at x, z is added	Numero del punto do
 Number of the point that goes to x, z (1: the start)	Numero del punto che va in x, z (1: la partenza)
 Number of the point that is taken out	Numero del punto che viene rimosso
 Numbering schemes of the library items and the shipped items in number order	Schemi di numerazione degli elementi di libreria e gli elementi forniti in ordine di numero
-Numbers the pages with a start value and step; released pages keep their name	Numera le pagine con un valore iniziale e un passo; le pagine rilasciate mantengono il loro nome
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Numera i morsetti di una morsettiera da 1 a n nell'ordine della morsettiera; le designazioni non numeriche come PE restano invariate
 Numbers the wires by the numbering scheme of the project	Numera i conduttori secondo lo schema di numerazione del progetto
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=valore, OPTION!=valore, OPTION=a|b uniti con & (vuoto: sempre)
@@ -938,6 +932,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Un'estremità della connessione, ad es. -K1:13
 One end, e.g. -K1:A1	Un'estremità, ad es. -K1:A1
 One row per printed label instead of a count	Una riga per ogni etichetta stampata invece di un conteggio
+Only a cable duct can be closed or preferred	Solo una canalina può essere bloccata o preferita
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Solo un simbolo può essere copiato sotto un'altra chiave, quella di un simbolo fornito: {}
 Only devices on these pages (names separated by commas)	Solo i dispositivi su queste pagine (nomi separati da virgole)
 Only doors and windows open	Solo porte e finestre si aprono
@@ -1260,7 +1255,6 @@ Sets how cross references are shown (only the given settings) and shows the sett
 Sets how the terminals of a jumper are bridged	Imposta come vengono ponticellati i morsetti di un ponticello
 Sets how wire ends without a chosen termination are terminated: with ferrules or bare, and with twin ferrules where two wires share a connection point	Imposta come vengono terminate le estremità dei conduttori senza terminazione scelta: con puntalini o spellate, e con puntalini doppi dove due conduttori condividono un punto di connessione
 Sets property values of an object; an empty value removes it	Imposta i valori delle proprietà di un oggetto; un valore vuoto lo rimuove
-Sets the aspects the pages use	Imposta gli aspetti usati dalle pagine
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Imposta il codice che ricevono i nuovi dispositivi di una classe di codici letterali (ad es. relè KF, contattore QA); lo schema diventa quello proprio del progetto, partendo dai codici di quello scelto prima, e un modello di progetto lo trasmette
 Sets the collision class of a panel item (empty: automatic)	Imposta la classe di collisione di un elemento del layout (vuoto: automatico)
 Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Imposta la luce diurna del lotto per il calcolo dell'illuminazione: l'illuminamento con cielo aperto e coperto a cui i locali vengono calcolati con i loro apparecchi di illuminazione e la luce diurna insieme, e l'illuminamento esterno raggiunto da metà delle ore diurne di un anno nel luogo. Con il secondo, un locale il cui uso richiede luce diurna richiede il fattore di luce diurna che fornisce 300 lx con esso; restituisce entrambi i valori e tale fattore di luce diurna

@@ -118,6 +118,8 @@ lado.
 
 **Numeración según una regla** (ventana de regletas y ventana de conectores, *Numerar según una regla…*; `number_terminals`, `number_plug_pins`): valor inicial, paso, prefijo y sufijo, el orden (en el orden mostrado, página por página, nivel por nivel, por cables externos y sus hilos) y qué ocurre con las designaciones con letras: se conservan, mantienen sus letras con un número nuevo o ceden su lugar al número. Un número por bloque convierte los niveles `3`, `4+`, `5-` en `1`, `1+`, `1-`. Los bornes N y PE pueden conservarse, con o sin un número omitido para ellos. Se pueden numerar solo las filas marcadas, o solo las designaciones con un `?` en lugar de un número; los números de todas las demás se omiten. La ventana muestra cada cambio antes de hacerlo. Los puentes y los bloques se quedan en sus bornes, todo conserva su lugar salvo que se elija ordenar, y los pines de un conector complementario acoplado los siguen, de modo que siguen encajando.
 
+**Dirección de PLC detrás de un borne o pin**: el plano de bornes y el plano de conectores tienen la columna *Dirección de PLC* con las direcciones de los puntos de PLC a los que lleva un borne o pin, también a través de otros bornes, puentes y conectores. La forma de tabla la muestra cuando el formulario de informe la nombra; las definiciones de informe sobre bornes y pines la tienen como `plc_address`. Los potenciales de alimentación no nombran ninguna dirección.
+
 **Mismo número de hilo a ambos lados** (ventana de la regleta, `set_strip same_number=true`):
 los bornes de la regleta son bornes de paso para los números de hilo. Al numerar las
 conexiones, los hilos a ambos lados de un borne reciben un solo número, el del primero de

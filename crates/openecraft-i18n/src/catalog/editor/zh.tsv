@@ -1596,6 +1596,7 @@ Measure	测量
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	在总平面图中测量：单击两点以获得距离、东向和北向偏移以及自北的方向
 Measured	测量值
 Measures against common cause failure (at least 65 points)	防止共因失效的措施（至少 65 分）
+Mechanics	机械
 Median illuminance outside	室外照度中位数
 Merge a symbol library file	合并符号库文件
 Merge devices	合并设备
@@ -2365,7 +2366,6 @@ Rename in the whole project	在整个项目中重命名
 Rename property	重命名属性
 Renames the code on all pages	在所有页上重命名该代码
 Renames the devices (all their functions, also on other pages)	重命名设备（其所有功能，包括其他页上的功能）
-Renames the identifier and the levels below it on all pages and in all device tags	在所有页和所有设备标识符中重命名该标识符及其下级层级
 Rename…	重命名…
 Renumber 1 … n	重新编号 1 … n
 Renumber contact	重新为触点编号
@@ -3819,6 +3819,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} 已导入部件数据库；其页面已不存在
 {} was not opened: the original could not be kept.	未打开 {}：无法保留原文件。
 {} was taken there and is now {}.	{} 在目标中已被占用，现在为 {}。
+{} was written without what another program changed, and the project stays where it was: {}	{} 已写入，但不含其他程序所做的更改，项目仍保留在原位置：{}
 {} windows	{} 个窗口
 {} wire pieces joined	已合并 {} 段导线
 {} wires changed	已更改 {} 条导线
