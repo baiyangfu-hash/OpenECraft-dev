@@ -13,7 +13,7 @@ use crate::functions::kind_of;
 use crate::parts::{FnKind, Part};
 use crate::potentials::PotentialKind;
 use crate::issue::{Issue, Severity};
-use crate::ratings::{drawn_as, keep_symbols, rated_part, OwnRatings};
+use crate::ratings::{drawn_as, keep_symbols, part_of, rated_part, OwnRatings, DC_LOADS};
 use crate::sizing::{device_parts, is_protective, parse_current, parse_voltage, passes_current};
 use crate::symbols::Func;
 use std::collections::{BTreeMap, BTreeSet};
@@ -169,9 +169,9 @@ pub fn demand(p: &Part, kind: FnKind, u: f32, three_phase: bool) -> Option<(f32,
 
 /// Consumption of a device on a power supply in A, at the voltage `u`.
 fn consumption(prj: &Project, tag: &str, u: f32) -> Option<f32> {
-    let own = OwnRatings::of(prj, tag, FnKind::MotorDc);
-    if let Some(i) = own.current.or_else(|| own.power.map(|w| w / u.max(1.0))).filter(|_| drawn_as(prj, tag, FnKind::MotorDc)) {
-        return Some(i);
+    let own = DC_LOADS.into_iter().map(|k| (k, OwnRatings::of(prj, tag, k))).find(|(k, own)| own.any() && drawn_as(prj, tag, *k));
+    if let Some((_, va)) = own.and_then(|(k, own)| demand(&*own.on(part_of(prj, tag, k))?, k, u.max(1.0), false)) {
+        return Some(va / u.max(1.0));
     }
     for p in device_parts(prj, tag) {
         if let Some(v) = p.tech_value("Current consumption") {

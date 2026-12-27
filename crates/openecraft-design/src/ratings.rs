@@ -1,7 +1,8 @@
 //! The rated current and power of a device as the calculations use them: the values set for the device
 //! (`device.rated_current`, `device.rated_power`), as the properties show them before the data of its parts,
 //! otherwise the data of the part. A device has one set of them, those of its leading function ([`rank`]): a circuit
-//! breaker's are not those of its motor operator, a motor's not those of its brake.
+//! breaker's are not those of its motor operator, a motor's not those of its brake, a contactor's or an illuminated
+//! push button's not those of its lamp.
 
 use crate::functions::kind_of;
 use crate::issue::{Issue, Severity};
@@ -14,6 +15,9 @@ use std::borrow::Cow;
 
 const CURRENT: &str = "device.rated_current";
 const POWER: &str = "device.rated_power";
+
+/// Loads of a control voltage whose rated current and power are what they draw, not what their contacts carry.
+pub(crate) const DC_LOADS: [FnKind; 6] = [FnKind::MotorDc, FnKind::Heater, FnKind::Valve, FnKind::Brake, FnKind::Actuator, FnKind::Signal];
 
 /// The number of a rated value (in SI) a calculation can use.
 fn usable(text: &str) -> Option<f32> {
@@ -47,7 +51,8 @@ pub(crate) fn keep_symbols(prj: &Project) -> Option<properties::KeptDeviceSymbol
 }
 
 /// The order in which the functions of a device lead it: what protects, the motors, the other loads of the mains, DC
-/// motors, what is switched beside them, the rest.
+/// motors, the other loads of a control voltage, contactors and switches (rated by their contacts, not by a lamp in
+/// them), lamps, the rest.
 fn rank(kind: FnKind) -> u8 {
     match kind {
         FnKind::Overload => 0,
@@ -55,8 +60,10 @@ fn rank(kind: FnKind) -> u8 {
         FnKind::Motor3 | FnKind::Motor1 => 1,
         k if MAINS_LOADS.contains(&k) => 2,
         FnKind::MotorDc => 3,
-        FnKind::Valve | FnKind::Brake | FnKind::Signal => 4,
-        _ => 5,
+        FnKind::Valve | FnKind::Brake | FnKind::Actuator => 4,
+        FnKind::Coil | FnKind::PushbuttonNo | FnKind::PushbuttonNc | FnKind::SwitchNo | FnKind::SwitchNc => 5,
+        FnKind::Signal => 6,
+        _ => 7,
     }
 }
 
@@ -79,23 +86,27 @@ impl OwnRatings {
     /// Those of the device `tag` for its function `kind`: none when another function leads the device.
     pub fn of(prj: &Project, tag: &str, kind: FnKind) -> OwnRatings {
         let found = OwnRatings { kind, current: own(prj, tag, CURRENT), power: own(prj, tag, POWER) };
-        let set = found.current.is_some() || found.power.is_some();
-        if set && properties::placed_symbols(prj, tag).into_iter().filter_map(|s| kind_of(prj, s)).any(|k| rank(k) < rank(kind)) {
+        if found.any() && properties::placed_symbols(prj, tag).into_iter().filter_map(|s| kind_of(prj, s)).any(|k| rank(k) < rank(kind)) {
             return OwnRatings { kind, current: None, power: None };
         }
         found
+    }
+
+    /// One of the two is set.
+    pub fn any(&self) -> bool {
+        self.current.is_some() || self.power.is_some()
     }
 
     /// The part with these ratings in place of its own, a part without any other data for a device without one. With
     /// one of the two set for a load, the other follows it: in proportion to the part's, by the output voltage of a
     /// power supply, else the part's is dropped, so that it is not taken for the device's.
     pub fn on<'a>(&self, part: Option<Cow<'a, Part>>) -> Option<Cow<'a, Part>> {
-        if self.current.is_none() && self.power.is_none() {
+        if !self.any() {
             return part;
         }
         let mut p = part.unwrap_or_default().into_owned();
         let (amps, watts, va) = (parse_current(&p.current), parse_power(&p.power), parse_apparent(&p.power));
-        let related = matches!(self.kind, FnKind::Motor3 | FnKind::Motor1 | FnKind::MotorDc | FnKind::Heater | FnKind::FrequencyConverter | FnKind::SoftStarter | FnKind::PowerSupply);
+        let related = DC_LOADS.contains(&self.kind) || matches!(self.kind, FnKind::Motor3 | FnKind::Motor1 | FnKind::FrequencyConverter | FnKind::SoftStarter | FnKind::PowerSupply);
         let out = output_voltage(&p.voltage).filter(|u| *u > 0.0 && self.kind == FnKind::PowerSupply);
         // Rounded: the current is shown in messages.
         let follow = |of: Option<f32>, own: f32, part: Option<f32>| Some((of? * own / part.filter(|v| *v > 0.0)? * 1000.0).round() / 1000.0);

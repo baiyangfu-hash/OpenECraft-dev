@@ -6,7 +6,7 @@ use crate::electrical::value_with_unit;
 use crate::model::Project;
 use crate::parts::{FnKind, Part};
 use crate::properties::{stored, Object};
-use crate::ratings::{part_of, rated_part};
+use crate::ratings::{part_of, rated_part, OwnRatings};
 use crate::sizing::{parse_current, parse_voltage};
 use openecraft_i18n::tr;
 
@@ -134,7 +134,8 @@ fn small_power(p: &Part, u: f64) -> Option<f64> {
 /// The power and rated voltage of a load. `u` is the voltage of its circuit, for
 /// data given as a current.
 pub(super) fn of_load(prj: &Project, tag: &str, kind: FnKind, u: f64, three_phase: bool) -> Rating {
-    let part = rated_part(prj, tag, kind);
+    let own = OwnRatings::of(prj, tag, kind);
+    let part = own.on(part_of(prj, tag, kind));
     let part = part.as_deref();
     let voltage = match kind {
         FnKind::Coil | FnKind::Valve | FnKind::Brake => number(prj, tag, "device.coil_voltage"),
@@ -143,10 +144,12 @@ pub(super) fn of_load(prj: &Project, tag: &str, kind: FnKind, u: f64, three_phas
     .or_else(|| number(prj, tag, "device.rated_voltage"))
     .or_else(|| part.and_then(|p| parse_voltage(&p.voltage)).map(f64::from));
     let at = voltage.unwrap_or(u);
+    // By the ratings set for the device, as the load calculation reads them.
+    let set = || demand(part.filter(|_| own.any())?, kind, at as f32, three_phase).map(|d| f64::from(d.1));
     let found = match kind {
         FnKind::Coil => coil_power(prj, tag, part).map(|w| (w, 1.0)),
-        FnKind::Valve | FnKind::Brake | FnKind::Signal => coil_power(prj, tag, None).or_else(|| small_power(part?, at)).map(|w| (w, 1.0)),
-        FnKind::Heater => part.and_then(|p| parse_power(&p.power).or_else(|| demand(p, kind, at as f32, three_phase).map(|d| d.0))).map(|w| (f64::from(w), 1.0)),
+        FnKind::Valve | FnKind::Brake | FnKind::Signal => coil_power(prj, tag, None).or_else(set).or_else(|| small_power(part?, at)).map(|w| (w, 1.0)),
+        FnKind::Heater => set().or_else(|| part.and_then(|p| parse_power(&p.power)).map(f64::from)).map(|w| (w, 1.0)),
         _ => part.and_then(|p| demand(p, kind, u as f32, three_phase)).filter(|d| d.1 > 0.0).map(|(w, va)| (f64::from(va), f64::from(w / va).clamp(0.05, 1.0))),
     };
     let (power, cos) = found.unwrap_or_else(|| typical(kind));
