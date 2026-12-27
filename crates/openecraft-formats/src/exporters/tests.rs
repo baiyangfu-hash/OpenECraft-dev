@@ -379,3 +379,26 @@ fn a_pdf_holds_the_pages_once_per_language_with_bookmarks_for_each() {
     let two = run(json!({ "languages": "de, fr", "pages": "1", "bookmarks": "page_type", "since": "", "pdfa": true })).unwrap();
     assert_eq!((pages(&two), top(&two)), (2, 2));
 }
+
+#[test]
+fn the_dxf_export_takes_the_style_of_the_file() {
+    let demo = demo_project();
+    let an = openecraft_analysis::builtin_analysis(&demo);
+    let page = demo.pages[k1_page(&demo)].name.clone();
+    let e = builtin().into_iter().find(|e| e.name == "dxf").unwrap();
+    let dxf = |style: &str, sheets: bool| {
+        let args = serde_json::json!({ "page": page, "sheets": sheets, style: true });
+        let openecraft_core::ext::Export::Text(t) = (e.run)(&demo, &an, &openecraft_core::params::Args(args.as_object().unwrap())).unwrap().content else { panic!() };
+        t
+    };
+    for sheets in [false, true] {
+        assert!(dxf("utf8", sheets).contains("AC1021"));
+        let today = dxf("explode", sheets);
+        assert!(today.contains("AC1018") && today.is_ascii());
+        let has = |dxf: &str, code: &str| dxf.lines().step_by(2).any(|l| l.trim() == code);
+        assert!(!has(&dxf("index_colors", sheets), "420"));
+        // The header names the line weight of new objects by the same code.
+        let drawing = dxf("no_line_weights", sheets);
+        assert!(!has(&drawing[drawing.find("ENTITIES").unwrap()..drawing.find("OBJECTS").unwrap_or(drawing.len())], "370"));
+    }
+}

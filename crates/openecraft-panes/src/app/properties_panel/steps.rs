@@ -176,6 +176,10 @@ pub enum BoxEdit {
     /// The connection points a pin view shows.
     Pins(Vec<String>),
     Resize(R),
+    /// Its texts in the scale of the page.
+    ScaleTexts(bool),
+    /// The tag of the box around it before its own.
+    Nested(bool),
 }
 
 /// A page as the pane drew it: its position and its id. Old files repeat page ids, so an edit
@@ -204,7 +208,7 @@ pub enum Open {
     /// Colour, cross-section, type and class of several wires: only the fields given, the others stay as each wire has them.
     Wires { page: PageRef, wires: Vec<u64>, color: Option<String>, cross_section: Option<String>, wire_type: Option<String>, class: Option<String> },
     /// Values of several connection definition points; the wires of their connections take them.
-    Points { page: PageRef, points: Vec<u64>, change: conndef::Change },
+    Points { page: PageRef, points: Vec<u64>, change: Box<conndef::Change> },
     Wire { page: PageRef, wire: u64, before: Box<WireFields>, after: Box<WireFields> },
     /// The number of a connection: its wires as (page, wire id).
     WireNumber { wires: Vec<(PageRef, u64)>, number: String },
@@ -424,6 +428,8 @@ impl Open {
                     BoxEdit::Tag(tag) => device_boxes::set_tag(prj, pi, id, &tag),
                     BoxEdit::Pins(pins) => device_boxes::show_pins(prj, pi, id, &pins)?,
                     BoxEdit::Resize(to) => device_boxes::resize(prj, pi, id, to)?,
+                    BoxEdit::ScaleTexts(on) => device_boxes::set_scale_texts(prj, pi, id, on)?,
+                    BoxEdit::Nested(nested) => device_boxes::nest(prj, pi, id, nested)?,
                 }
             }
             Open::PointBox { page, id, device_box } => {

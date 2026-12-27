@@ -783,6 +783,8 @@ Foot switch NO	Fodafbryder, slutte
 Foot switch NO (NFPA)	Fodafbryder, slutte (NFPA)
 Force	Kraft
 Fork terminal	Gaffelkabelsko
+Form of the report {}: nothing fills in the placeholder {}	Formular for rapporten {}: intet udfylder pladsholderen {}
+Form of the report {}: the report has no column {}	Formular for rapporten {}: rapporten har ingen kolonne {}
 Form {}	Form {}
 Format (placeholders)	Format (pladsholdere)
 Forms documentation	Formulardokumentation
@@ -1075,6 +1077,7 @@ Kilowatt	Kilowatt
 Kilowatt-hour	Kilowatttime
 Kitchen	Køkken
 LED	LED
+Label schemes of the mounting layouts	Etiketskemaer for monteringsplaner
 Labeling file of a scheme (text or XML)	Mærkningsfil for et skema (tekst eller XML)
 Labeling scheme (default: the scheme selected in the project)	Mærkningsskema (standard: det skema, der er valgt i projektet)
 Labeling scheme {} comes from standard {}, further down the list than {}	Mærkningsskemaet {} kommer fra standarden {}, længere nede i listen end {}
@@ -1086,7 +1089,6 @@ Larger than 20 MB	Større end 20 MB
 Last column of the page	Sidens sidste kolonne
 Last edited by	Senest redigeret af
 Last inspection	Seneste inspektion
-Last revision	Seneste revision
 Latching	Låsende
 Latitude is within ±90° and longitude within ±180°	Breddegraden ligger inden for ±90° og længdegraden inden for ±180°
 Lead time (days)	Leveringstid (dage)
@@ -1634,6 +1636,7 @@ Pins	Ben
 Pipe	Rørledning
 Piston diameter	Stempeldiameter
 Piston rod diameter	Stempelstangsdiameter
+Placeholders and columns of the forms	Pladsholdere og kolonner i formularerne
 Planned	Planlagt
 Plant	Anlæg
 Plant number	Anlægsnummer
@@ -1645,6 +1648,7 @@ Plate {}	Plade {}
 Plot frame documentation	Plotrammedokumentation
 Plot frame of the page	Sidens plotramme
 Plot frame {} comes from standard {}, further down the list than {}	Plotrammen {} kommer fra standarden {}, længere nede i listen end {}
+Plot frame {}: nothing fills in the placeholder {}	Tegningsramme {}: intet udfylder pladsholderen {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Stik med deres artikler: en sensor på M12 og en ventil på M8, en ventilator og dens termostat på GX16- og GX12-stik, en summer på et D-sub 9 og et betjeningspanel på et fladkabel mellem to IDC-bøsninger; stikvinduet viser benforbindelsen for hvert stik på dets stiksider med ledernes farver.
 Plug data of {} without pins	Stikdata for {} uden ben
 Plug female socket	Stik hunbøsning
@@ -1977,6 +1981,8 @@ Scenario	Scenarie
 Scenario step	Scenarietrin
 Schematic (multi-line)	Diagram (flerstreget)
 Schematic A4 portrait	Diagram A4 stående
+Scheme {} of the report {}: nothing fills in the placeholder {}	Skema {} for rapporten {}: intet udfylder pladsholderen {}
+Scheme {} of the report {}: the report has no column {}	Skema {} for rapporten {}: rapporten har ingen kolonne {}
 Screen fabric, 5 % open	Screenstof, 5 % åbent
 Second	Sekund
 Second end only	Kun anden ende
@@ -2118,6 +2124,7 @@ Square metre	Kvadratmeter
 Square millimetre	Kvadratmillimeter
 Stainless steel	Rustfrit stål
 Stainless steel V4A	Rustfrit stål V4A
+Stamp: nothing fills in the placeholder {}	Stempel: intet udfylder pladsholderen {}
 Star	Stjerne
 Star contactor	Stjernekontaktor
 Star time	Tid i stjernekobling
@@ -2495,6 +2502,7 @@ Timer coil, on-delay	Tidsrelæspole, tiltrækningsforsinket
 Timer relay coil, off-delay	Spole til tidsrelæ, frafaldsforsinket
 Timer relay coil, on-delay	Spole til tidsrelæ, tiltrækningsforsinket
 Title block {} comes from standard {}, further down the list than {}	Tegningshovedet {} kommer fra standarden {}, længere nede i listen end {}
+Title block {}: nothing fills in the placeholder {}	Titelfelt {}: intet udfylder pladsholderen {}
 Title blocks and report forms	Tegningshoveder og rapportformularer
 To order	Skal bestilles
 To the left	Til venstre
@@ -3044,6 +3052,7 @@ yellow	gul
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: ingen broartikel til broen {} (tekniske data Jumper for klemmeartiklen)
 {}: no light	{}: intet lys
 {}: no part assigned	{}: ingen artikel tildelt
+{}: no report has a scheme {}, so its pages take that of the report block	{}: ingen rapport har et skema {}, så siderne bruger rapportblokkens
 {}: no service space of {} mm in front of {} (the door is too close)	{}: intet serviceområde på {} mm foran {} (døren er for tæt på)
 {}: none for this cross-section	{}: ingen til dette tværsnit
 {}: not in the single-line diagram	{}: ikke i enstregsdiagrammet
