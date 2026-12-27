@@ -71,7 +71,7 @@ fn thousands(num: &str) -> Option<String> {
 pub const MISSION_TIME: f32 = 20.0;
 
 /// Reliability data of a device.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 struct DeviceData {
     pl: Option<Pl>,
     pfh: Option<f32>,
