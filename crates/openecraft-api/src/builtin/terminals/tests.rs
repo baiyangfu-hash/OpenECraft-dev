@@ -736,7 +736,7 @@ fn renumbering_counts_the_terminals_not_placed_yet() {
 fn terminals_not_placed_yet_are_worked_on_with_the_others() {
     let mut s = new_session();
     let strip = run(&mut s, "generate_terminals", json!({ "strip": "-X5", "designations": "1", "count": 4 })).unwrap();
-    let ids: Vec<Value> = ["1", "2", "3", "4"].iter().map(|n| unplaced_id(&strip, n)).collect();
+    let ids: Vec<u64> = ["1", "2", "3", "4"].iter().map(|n| unplaced_id(&strip, n)).collect();
     for (n, x) in [(1, 100), (3, 140)] {
         run(&mut s, "place_unplaced_function", json!({ "id": ids[n], "page": "1", "x": x, "y": 100 })).unwrap();
     }
