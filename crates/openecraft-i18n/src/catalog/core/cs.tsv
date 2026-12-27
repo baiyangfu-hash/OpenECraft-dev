@@ -2265,6 +2265,7 @@ The board has no outline on the layer Edge.Cuts	Deska nemá obrys ve vrstvě Edg
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Řada rozvaděčů ve své místnosti: půdorys ve tvaru L, vnitřní stěna, dveře a okno, řada na svém místě, lišta se zásuvkou na stěně, nouzové svítidlo na stěně a kabelový žlab pod stropem.
 The cable of {} needs at least {} cores	Kabel {} potřebuje alespoň {} žil
 The change would change what {} stands for in another element	Změna by změnila význam {} v jiném prvku
+The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Zvolené schéma kontrol už není v žádné normě projektu a neplatí: zvolte jiné, nebo obnovte jeho soubor
 The codes set class by class for this project; a project template passes them on	Kódy nastavené třídu po třídě pro tento projekt; šablona projektu je předává dál
 The comment does not end	Komentář není ukončen
 The comparison scheme {} has more than one rule for the kind {}	Schéma porovnání {} má více než jedno pravidlo pro druh {}
@@ -2337,6 +2338,7 @@ The middle of the task area has to lie in the floor plan of {}	Střed oblasti zr
 The netlist has no component {} with connected pins	Seznam sítí neobsahuje součástku {} s připojenými piny
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Seznam sítí neobsahuje žádné konektory (reference J, P, X, CN, TB): uveďte součástky, jejichž piny jsou přípojkami desky
 The next free id is already in use	Další volné ID je již použito
+The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Schéma číslování zvolené pro index revize už není v žádné normě projektu a neplatí: zvolte jiné, nebo obnovte jeho soubor
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Schéma číslování druhu {} pochází z normy {}, níže v seznamu než {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schéma číslování druhu {} pochází z normy {}: chcete-li změnit schéma projektu, odeberte je z normy nebo odeberte normu ze seznamu
 The operation journal cannot be written ({}): {}	Deník operací nelze zapsat ({}): {}
@@ -2393,6 +2395,7 @@ The result of a format needs at least one part	Výsledek formátu potřebuje ale
 The revision is already released	Revize je již uvolněna
 The revision is not approved	Revize není schválena
 The revision is not in review	Revize není v kontrole
+The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Zvolený styl revizí už není v žádné normě projektu a neplatí: zvolte jiný, nebo obnovte jeho soubor
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Místnost s řadou skříní a jejími čerpadly: motory čerpadel napájené kabelovými vývodkami ve střechách skříní, čerpadlo a nádrž stojící na podlaze, kulové kohouty a manometr na stěně a potrubí DN25 vodního okruhu vedené ve 3D podél potrubní trasy na stěně.
 The row lies on a released page	Řádek leží na uvolněné stránce
 The scheme needs a name	Schéma potřebuje název
@@ -2896,6 +2899,7 @@ yellow	žlutá
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	Listy s půdorysy: {}; místnosti: {}, dveře: {}, přístroje: {}
 {} single part assignments converted to part lists	{} jednotlivých přiřazení artiklů převedeno na seznamy artiklů
 {} stands outside the plot boundary	{} stojí mimo hranici pozemku
+{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Symboly nebo výchozí hodnoty symbolů ({}) uvádějí uspořádání vlastností, které už není v žádné normě projektu: přiřaďte jiné, nebo obnovte jeho soubor
 {} symbols, {} wires, {} texts / graphics	Symboly: {}, vodiče: {}, texty / grafika: {}
 {} takes a colour written #rrggbb, not {}	{} přijímá barvu zapsanou jako #rrggbb, ne {}
 {} takes a number	{} přijímá číslo

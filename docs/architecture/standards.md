@@ -43,7 +43,8 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   The last four kinds are referred to by library ID: `Project::key_of_id` turns the ID of an item of any standard into its
   key, which is resolved, and `Project::id_of_key` gives a reference General's ID while General has the item, so that it
   outlives a standard taken off the list. When a command of the standards or a sync takes the item away, a reference to it
-  gets the ID of the item its key is found as then (`follow` in the plugin `standards`), and a rename keeps the ID. The check settings are read with the scheme that applies (`Project::checks`) and
+  gets the ID of the item its key is found as then (`follow` in the plugin `standards`), and a rename keeps the ID. One that no
+  standard finds any more, as after a file deleted by hand, is reported by the check `standards` (`Project::lost_choices`). The check settings are read with the scheme that applies (`Project::checks`) and
   changed through `Project::check_settings_mut`, which refuses a scheme of another standard. The texts an arrangement
   places are kept at the symbols, so the commands of the standards place them again (`props::reapply`).
   A pin holds for every use of its key, not yet per placed object. A change of the list or a removal from a

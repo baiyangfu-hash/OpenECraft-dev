@@ -2779,6 +2779,7 @@ The cable tag {} cannot be built from its structure and name; it is kept as writ
 The calculation has no finite result	Laskennalla ei ole äärellistä tulosta
 The change would change what {} stands for in another element	Muutos muuttaisi sitä, mitä {} tarkoittaa toisessa elementissä
 The characters of a counter can only be letters and digits, each once	Laskurin merkkeinä voi olla vain kirjaimia ja numeroita, kutakin kerran
+The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Valittua tarkistuskaaviota ei ole enää missään projektin standardissa, eikä se ole voimassa: valitse toinen tai palauta sen tiedosto
 The client table is full	Asiakastaulukko on täynnä
 The codes set class by class for this project; a project template passes them on	Tälle projektille luokka kerrallaan asetetut tunnukset; projektimalli välittää ne eteenpäin
 The comment does not end	Kommentti ei pääty
@@ -2902,6 +2903,7 @@ The name of a replacement table must not be empty or start or end with a blank	K
 The netlist has no component {} with connected pins	Netlistassa ei ole komponenttia {}, jolla on kytkettyjä nastoja
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Netlistassa ei ole liittimiä (viitteet J, P, X, CN, TB): nimeä komponentit, joiden nastat ovat piirilevyn liitännät
 The next free id is already in use	Seuraava vapaa tunnus on jo käytössä
+The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Revisioindeksille valittua numerointikaaviota ei ole enää missään projektin standardissa, eikä se ole voimassa: valitse toinen tai palauta sen tiedosto
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Lajin {} numerointikaavio tulee standardista {}, listassa alempana kuin {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lajin {} numerointikaavio tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
 The object with the ID {} of {} was deleted; remove the foreign key when the other system should forget it	Järjestelmän {1} kohde, jonka ID on {0}, on poistettu; poista viiteavain, kun toisen järjestelmän tulee unohtaa se
@@ -2982,6 +2984,7 @@ The result of a format needs at least one part	Muodon tulos tarvitsee vähintä�
 The revision is already released	Revisio on jo vapautettu
 The revision is not approved	Revisiota ei ole hyväksytty
 The revision is not in review	Revisio ei ole katselmoinnissa
+The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Valittua revisiotyyliä ei ole enää missään projektin standardissa, eikä se ole voimassa: valitse toinen tai palauta sen tiedosto
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Rivityksen huone pumppuineen: pumppumoottorit syötetään kaappien kattojen kaapeliläpivientien kautta, pumppu ja säiliö lattialla, palloventtiilit ja painemittari seinällä sekä vesipiirin DN25-putket reititettynä 3D:nä seinän putkireittiä pitkin.
 The row lies on a released page	Rivi on vapautetulla sivulla
 The rules ask for a surge arrester in the main supply: one is planned	Säännöt edellyttävät ylijännitesuojaa pääsyöttöön: sellainen on suunniteltu
@@ -3698,6 +3701,7 @@ yellow	keltainen
 {} stands outside the plot boundary	{} on tontin rajan ulkopuolella
 {} structure identifiers of pages and structure boxes saved as row ids	{} sivujen ja rakennelaatikoiden rakennetunnusta tallennettu rivi-ID:inä
 {} structure identifiers of report blocks and pre-planning saved as row ids	{} raporttilohkojen ja esisuunnittelun rakennetunnusta tallennettu rivi-ID:inä
+{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symbolia tai symbolien oletusta viittaa ominaisuusasetteluun, jota ei ole enää missään projektin standardissa: määritä toinen tai palauta sen tiedosto
 {} symbols, {} wires, {} texts / graphics	{} symbolia, {} johtoa, {} tekstiä / grafiikkaa
 {} takes a colour written #rrggbb, not {}	{} hyväksyy värin muodossa #rrggbb, ei {}
 {} takes a number	{} ottaa luvun

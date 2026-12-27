@@ -2264,6 +2264,7 @@ The board has no outline on the layer Edge.Cuts	У платы нет конту�
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Ряд шкафов в своём помещении: Г-образный план, внутренняя стена, дверь и окно, ряд шкафов на своём месте, рейка с розеткой на стене, настенный аварийный светильник и кабельный лоток под потолком.
 The cable of {} needs at least {} cores	Кабелю {} нужно не менее {} жил
 The change would change what {} stands for in another element	Изменение изменило бы значение {} в другом элементе
+The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Выбранной схемы проверки больше нет ни в одном стандарте проекта, и она не действует: выберите другую или восстановите её файл
 The codes set class by class for this project; a project template passes them on	Коды, заданные по классам для этого проекта; шаблон проекта передаёт их дальше
 The comment does not end	Комментарий не закрыт
 The comparison scheme {} has more than one rule for the kind {}	В схеме сравнения {} больше одного правила для вида {}
@@ -2336,6 +2337,7 @@ The middle of the task area has to lie in the floor plan of {}	Середина 
 The netlist has no component {} with connected pins	В списке цепей нет компонента {} с подключёнными контактами
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	В списке цепей нет разъёмов (обозначения J, P, X, CN, TB): укажите компоненты, контакты которых являются подключениями платы
 The next free id is already in use	Следующий свободный идентификатор уже занят
+The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Схемы нумерации, выбранной для индекса ревизии, больше нет ни в одном стандарте проекта, и она не действует: выберите другую или восстановите её файл
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Схема нумерации вида {} взята из стандарта {}, ниже по списку, чем {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема нумерации вида {} взята из стандарта {}: чтобы изменить схему проекта, удалите её из стандарта или уберите стандарт из списка
 The operation journal cannot be written ({}): {}	Не удаётся записать журнал операций ({}): {}
@@ -2392,6 +2394,7 @@ The result of a format needs at least one part	Результату формат
 The revision is already released	Ревизия уже выпущена
 The revision is not approved	Ревизия не утверждена
 The revision is not in review	Ревизия не находится на рецензировании
+The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Выбранного стиля ревизий больше нет ни в одном стандарте проекта, и он не действует: выберите другой или восстановите его файл
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Помещение с рядом шкафов и насосами: двигатели насосов, питаемые через кабельные вводы в крышах шкафов, насос и бак на полу, шаровые краны и манометр на стене, а также трубы DN25 водяного контура, проложенные в 3D вдоль трассы трубопровода на стене.
 The row lies on a released page	Строка находится на выпущенном листе
 The scheme needs a name	Для схемы требуется имя
@@ -2895,6 +2898,7 @@ yellow	жёлтый
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	Листов с планами помещений: {}; помещений: {}, дверей: {}, устройств: {}
 {} single part assignments converted to part lists	Отдельных назначений изделий преобразовано в списки изделий: {}
 {} stands outside the plot boundary	{} находится за границей участка
+{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Символы или значения символов по умолчанию ({}) указывают расположение свойств, которого больше нет ни в одном стандарте проекта: назначьте другое или восстановите его файл
 {} symbols, {} wires, {} texts / graphics	Символов: {}, проводов: {}, текстов / графики: {}
 {} takes a colour written #rrggbb, not {}	{} принимает цвет в виде #rrggbb, а не {}
 {} takes a number	{} принимает число

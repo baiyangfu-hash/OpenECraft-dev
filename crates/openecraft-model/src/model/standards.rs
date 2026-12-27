@@ -824,6 +824,22 @@ impl Project {
             .map(Cow::into_owned)
     }
 
+    /// The kinds of what the project chose by library ID and no standard finds any more, each with the number of
+    /// references: its file was deleted, or a merge took it away. Such a choice no longer applies.
+    pub fn lost_choices(&self) -> Vec<(&'static str, usize)> {
+        let lost = |r: &str| !r.is_empty() && crate::props::scheme(self, r).is_none();
+        let placed: usize = self.scheme_usage().into_iter().filter(|(r, _)| lost(r)).map(|(_, n)| n).sum();
+        let defaults = self.property_db.symbol_schemes.values().chain(self.property_db.functions.iter().map(|d| &d.scheme)).filter(|r| lost(r)).count();
+        let marking = &self.revision_marking;
+        let chosen = [
+            ("property_scheme", placed + defaults),
+            ("check_scheme", usize::from(!self.check_settings.scheme_id.is_empty() && self.checks().scheme.is_none())),
+            ("revision_style", usize::from(!marking.style.is_empty() && self.revision_style_by_id(&marking.style).is_none())),
+            ("revision_index_scheme", usize::from(!marking.index_scheme.is_empty() && self.revision_index_scheme_by_id(&marking.index_scheme).is_none())),
+        ];
+        chosen.into_iter().filter(|(_, n)| *n > 0).collect()
+    }
+
     /// The library ID a reference to the item `key` of `kind` holds: that of General's item, else of the first standard of
     /// the list that has it, so that the reference outlives a standard taken off the list or a copy taken out of it.
     pub fn id_of_key(&self, kind: &str, key: &str) -> Option<String> {
