@@ -160,8 +160,8 @@ pub fn plan(prj: &Project, conns: &[Connection], tag: &str, keep: bool) -> Vec<P
                 }
             }
         }
-        for i in 0..on.len() {
-            if !stays[i] && !taken.values().any(|&t| t == i) {
+        for i in (0..on.len()).filter(|&i| !stays[i]) {
+            if !taken.values().any(|&t| t == i) {
                 settle(i, cores.len(), &|i, k| !closed.contains(&k) && fits(i, k), &mut taken, &mut HashSet::new());
             }
         }
