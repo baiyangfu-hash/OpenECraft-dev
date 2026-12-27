@@ -196,7 +196,7 @@ fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
                     draw_report(d, &t, &frame);
                 }
             }
-            None => draw_missing_report(d, kind, &frame),
+            None => draw_missing_report(d, kind, &frame, an.behind && an.reports().iter().any(|r| r.name == kind.as_str())),
         },
         PageKind::Mounting(id) => draw_mounting_page(d, prj, id, page.mounting_face, &frame),
         PageKind::Drilling(id) => drilling::draw_page(d, prj, id, &frame),
@@ -2355,6 +2355,14 @@ pub fn draw_frame(d: &mut dyn Draw, prj: &Project, page_i: usize) {
 
 /// A selected frame with the current page context (also used by the frame editor).
 pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame) {
+    draw_bare_frame(d, prj, page_i, f);
+    if f.visible && f.artwork.is_empty() {
+        draw_title_block(d, prj, page_i, f);
+    }
+}
+
+/// The frame `f` without a title block: its border with the columns and rows, or its artwork.
+pub fn draw_bare_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame) {
     let page = &prj.pages[page_i];
     if !f.visible { return; }
     let offset = crate::frame::column_offset(prj, page_i, f.column_numbering);
@@ -2431,7 +2439,11 @@ pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
             }
         }
     }
-    draw_title_block(d, prj, page_i, f);
+}
+
+/// One element of a title block at its place, its text as `value` gives it.
+pub fn draw_form_item(d: &mut dyn Draw, item: &crate::model::forms::FormItem, value: &dyn Fn(&str) -> String) {
+    crate::forms::draw_items(d, std::slice::from_ref(item), p(0.0, 0.0), 1.0, &crate::forms::Context { logo: None, page_type: None, value });
 }
 
 /// The title block of a page in the title block area of the given frame (in the
@@ -2490,11 +2502,15 @@ fn draw_cover(d: &mut dyn Draw, prj: &Project, frame: &crate::frame::PlotFrame, 
 const LINEUP_H: f32 = 58.0;
 
 /// A report page whose report no plugin provides (a plugin that is not loaded) and
-/// that has no frozen table: says so instead of staying empty.
-fn draw_missing_report(d: &mut dyn Draw, kind: ReportId, frame: &crate::frame::PlotFrame) {
+/// that has no frozen table: says so instead of staying empty. `pending`: it is provided and has no table yet.
+fn draw_missing_report(d: &mut dyn Draw, kind: ReportId, frame: &crate::frame::PlotFrame, pending: bool) {
     let area = frame.area();
     d.text(p(area.min.x + 7.0, area.min.y + 9.0), &kind.title(), 6.0, Anchor::Left, VAnchor::Middle, Ink::Text);
-    let note = tr_fmt!("Report {} is not available: the plugin that provides it is not loaded", kind.as_str());
+    let note = if pending {
+        tr("Generating the report").to_string()
+    } else {
+        tr_fmt!("Report {} is not available: the plugin that provides it is not loaded", kind.as_str())
+    };
     d.text(area.center(), &note, 3.5, Anchor::Center, VAnchor::Middle, Ink::Text);
 }
 
@@ -3640,7 +3656,7 @@ fn draw_legend_plates(d: &mut dyn Draw, prj: &Project, e: &Enclosure, face: Face
         let Some(lines) = legend_lines(prj, it) else {
             continue;
         };
-        let widest = lines.iter().map(|l| text_width(l, LEGEND_TEXT)).fold(0.0, f32::max) + 2.0;
+        let widest = lines.iter().map(|l| crate::text::drawn_width(l, LEGEND_TEXT, false)).fold(0.0, f32::max) + 2.0;
         let (w, h) = ((LEGEND_PLATE.0 * k).max(widest), (LEGEND_PLATE.1 * k).max(LEGEND_LINE * lines.len() as f32 + 0.6));
         let top = tf(it.x + it.w / 2.0, it.y + it.h + LEGEND_GAP);
         d.rect(top - p(w / 2.0, 0.0), top + p(w / 2.0, h), 0.18, Ink::Frame, false);

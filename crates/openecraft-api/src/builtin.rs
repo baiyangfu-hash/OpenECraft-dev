@@ -135,7 +135,7 @@ pub fn right(name: &str) -> Option<FunctionRight> {
         "import_parts" | "import_photometry" => EditParts,
         "generate_pages" | "generate_preplanning_pages" | "generate_from_specification_file" => Generate,
         "export_enclosure_configuration" | "export_grid_profiles" | "share_link" | "cnc_program" | "copper_bar_program" => Export,
-        "export_settings" | "export_check_scheme" | "export_symbol_file" | "export_property_library" | "export_structure_template" | "export_document" | "export_collected_file" | "output_reports" | "integration_export" => Export,
+        "export_settings" | "export_check_scheme" | "export_symbol_file" | "export_property_library" | "export_structure_template" | "export_document" | "export_collected_file" | "title_block_to_file" | "output_reports" | "integration_export" => Export,
         "save_macro" | "copy_project" | "archive_project" | "extract_subproject" | "save_project_template" | "vault_upload" => Export,
         _ => return None,
     })
@@ -359,13 +359,13 @@ pub const TYPED: &[&str] = &[
     "add_pv_string", "set_pv_string", "pv_strings", "add_site_link", "set_site_link", "set_plot", "set_reference_point", "add_earth_electrode",
     "set_earth_electrode", "set_lightning_protection", "add_air_rod", "set_air_rod",
     "place_panel_device", "place_cabinet_device", "set_auto_glands", "add_cable_glands", "add_enclosure", "set_enclosure", "bay_enclosure", "move_enclosure",
-    "attach_enclosure", "set_covers", "add_cable_passage", "place_accessory", "place_mounting_plate", "add_mounting_plane", "set_mounting_plane", "remove_mounting_plane", "set_panel_item", "mount_panel_item", "add_constraint", "edit_constraint", "delete_constraint", "arrange_panel_items",
+    "attach_enclosure", "set_covers", "add_cable_passage", "place_accessory", "place_mounting_plate", "add_mounting_plane", "set_mounting_plane", "remove_mounting_plane", "place_profile", "delete_panel_items", "rename_enclosure", "set_panel_item", "mount_panel_item", "add_constraint", "edit_constraint", "delete_constraint", "arrange_panel_items",
     "copy_panel_items", "group_panel_items", "save_panel_macro", "update_panel_macro", "insert_panel_macro", "enclosure_weight",
     "get_panel_points", "list_enclosures", "list_compartments", "fitting_places", "list_panel_macros", "list_mounting_planes", "list_mounting_points", "list_constraints",
     "apply_cable_part", "routing_rules", "set_laying", "installation_zones", "add_routing_path", "edit_routing_path", "add_routing_reservation", "remove_routing_object",
     "list_route_rules", "add_route_rule", "edit_route_rule", "move_route_rule", "remove_route_rule",
     "list_door_crossings", "add_door_crossing", "edit_door_crossing", "remove_door_crossing",
-    "freeze_routes", "show_route", "lay_route", "add_control_point", "move_control_point", "remove_control_point", "set_route_slant", "follow_route", "stack_route", "strip_cable", "set_cable_shield", "add_cable", "set_cable", "move_cable_core", "list_cable_cores", "assign_core", "set_core_spare", "add_shield", "remove_shield", "set_core_values", "unused_cores", "select_line", "generate_lines",
+    "freeze_routes", "show_route", "lay_route", "add_control_point", "move_control_point", "remove_control_point", "set_route_slant", "follow_route", "stack_route", "strip_cable", "set_cable_shield", "add_cable", "set_cable", "delete_cable", "move_cable_core", "list_cable_cores", "assign_core", "set_core_spare", "add_shield", "remove_shield", "set_core_values", "unused_cores", "select_line", "generate_lines",
     // process, rooms, harnesses, sheets, plc
     "get_plc_points", "get_plc_hardware", "get_drives", "list_device_descriptions", "list_hoses", "list_fluid_nets", "list_fluid_groups", "list_electro_fluid", "list_pct_loops", "list_rooms", "list_frames", "list_title_blocks", "list_page_templates", "list_reference_drawings",
     "set_fluid_port_role", "set_fluid_defaults", "configure_hose", "set_fluid_group", "delete_fluid_group", "link_fluid_device", "sync_electro_fluid",
@@ -383,7 +383,7 @@ pub const TYPED: &[&str] = &[
     // terminals
     "list_strips", "add_strip", "add_spare_terminal", "get_strip", "set_terminal", "set_jumper_kind", "set_strip", "move_terminal", "renumber_strip", "renumber_jumpers",
     // config, device boxes, devices
-    "list_macro_boxes", "get_configuration", "list_device_boxes", "list_devices", "list_placements", "list_accessories", "list_unplaced",
+    "list_macro_boxes", "get_configuration", "list_device_boxes", "list_devices", "list_placements", "list_accessories", "list_unplaced", "list_unplaced_devices",
     "set_option", "delete_option", "add_rule", "delete_rule", "add_device_box", "update_device_box", "show_device_pins", "add_device_connections", "update_device_connection",
     "rename_device", "delete_device", "rename_symbol_device", "renumber_devices", "device_tags", "next_device_tag",
     "open_templates", "unpaired_functions", "place_open_template",

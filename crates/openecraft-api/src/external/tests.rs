@@ -1873,6 +1873,7 @@ fn the_analysis_is_sent_to_reports_steps_and_runs_outside_the_queries_and_only_w
     };
     let step = plugin_steps(&p).next().unwrap().clone();
     assert_eq!(step.reads.as_ref().unwrap().areas, [Area::Parts, Area::SentConnections, Area::SentNets]);
+    assert_eq!(crate::output::step_reads(&step), Some(json!(["parts", "connections", "nets"])), "by the names of the protocol");
 
     let report = p.report("wiring_seen").unwrap();
     let table = report.reads.as_ref().unwrap()(&Reader::plain(&prj, &an)).unwrap();
