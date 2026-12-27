@@ -33,7 +33,7 @@ fn the_storage_folder_module_is_named_only_inside_store() {
 
 /// Plan 3.6: the title blocks are read through the standards of the project (`forms::find`, `forms::names`,
 /// `Project::library_title_block`). Only these files name the field that holds General's own: they edit, count,
-/// convert or store it.
+/// convert or store it, or follow the rename of a property through General and every standard (`schema.rs`).
 const GENERAL_TITLE_BLOCKS: &[&str] = &[
     "crates/openecraft-api/src/builtin/sheets.rs",
     "crates/openecraft-core/src/forms.rs",
@@ -43,6 +43,7 @@ const GENERAL_TITLE_BLOCKS: &[&str] = &[
     "crates/openecraft-epr/src/epr/convert.rs",
     "crates/openecraft-model/src/identity.rs",
     "crates/openecraft-model/src/model/standards.rs",
+    "crates/openecraft-model/src/schema.rs",
     "crates/openecraft-model/src/text_sizes.rs",
     "crates/openecraft-panes/src/app/forms_ui.rs",
 ];
@@ -93,6 +94,7 @@ fn report_forms_are_read_through_the_standards() {
 /// through the standards of the project too (`tables::lookup`, `marking::schemes`, `interchange::schemes`,
 /// `interchange::profiles`, `Project::library_*`). Only these files name the fields that hold General's own.
 const GENERAL_NAMED_KINDS: &[&str] = &[
+    "crates/openecraft-api/src/builtin/management.rs",
     "crates/openecraft-api/src/builtin/numbering.rs",
     "crates/openecraft-api/src/builtin/wiring.rs",
     "crates/openecraft-core/src/storage/library.rs",
@@ -101,12 +103,14 @@ const GENERAL_NAMED_KINDS: &[&str] = &[
     "crates/openecraft-design/src/interchange.rs",
     "crates/openecraft-model/src/identity.rs",
     "crates/openecraft-model/src/model/standards.rs",
+    // The rename of a property follows General and every standard.
+    "crates/openecraft-model/src/schema.rs",
     "crates/openecraft-panes/src/app/engineering/steps.rs",
 ];
 
 #[test]
 fn kinds_chosen_by_name_are_read_through_the_standards() {
-    let fields = ["property_db.replacements", "marking.schemes", "integration.import_schemes", "integration.export_profiles", "prj.numbering_schemes"];
+    let fields = ["property_db.replacements", "marking.schemes", "integration.import_schemes", "integration.export_profiles", "prj.numbering_schemes", "prj.comparison_schemes"];
     let names = |text: &str| text.lines().any(|l| !l.trim_start().starts_with("//") && fields.iter().any(|f| l.contains(f)));
     let found: Vec<String> = all_rust_files()
         .iter()
@@ -588,7 +592,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("text_sizes", &["forms", "model", "options", "settings", "symbols", "text_height"]),
     ("block_format", &["format_lang", "model", "properties", "schema"]),
     // symbols: what a signal passes through (`signal_target`, #1813)
-    ("schema", &["block_format", "model", "points", "properties", "symbols", "units"]),
+    ("schema", &["block_format", "model", "options", "points", "properties", "symbols", "units"]),
     ("property_gallery", &["block_format", "format_lang", "model", "properties", "schema"]),
     // block_format, format_lang, placements, text_height: the parts of a property text, where they are drawn and
     // where their links lead (`props::parts`, #1813)
@@ -657,7 +661,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("branch", &["archive", "collab", "compare", "engine", "fsys", "model", "storage", "structure"]),
     ("compare", &["block_format", "format_lang", "line", "model", "objectid", "options", "panel", "placements", "properties", "revision", "settings", "structure"]),
     ("config", &["macros", "model"]),
-    ("macros", &["device_boxes", "geom", "line", "model", "ops", "properties", "symbols", "symlib"]),
+    ("macro_class", &["geom", "macros", "model", "ops", "placements", "properties", "schema", "symbol_inputs", "symlib"]),
+    ("macros", &["device_boxes", "geom", "line", "macro_class", "model", "ops", "properties", "symbols", "symlib"]),
     ("page_templates", &["model", "ops", "structure"]),
     ("subproject", &["model", "objectid", "options", "placements", "properties", "schema", "structure", "symlib"]),
     ("transfer", &["forms", "frame", "geom", "graphics", "model", "ops", "options", "placements", "properties", "ref_drawing", "schema", "sections", "structure", "subproject", "symlib"]),
@@ -691,7 +696,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("page_select", &["model", "structure"]),
     ("working_sections", &["analysis", "block_format", "ext", "format_lang", "forms", "model", "netlist", "properties", "table"]),
     ("settings_scheme", &["graphics", "model", "settings"]),
-    ("macro_boxes", &["geom", "line", "macros", "model", "ops", "placements", "properties", "routing"]),
+    ("macro_boxes", &["geom", "line", "macro_class", "macros", "model", "ops", "placements", "properties", "routing", "symlib"]),
     ("device_boxes", &["geom", "model", "ops", "structure", "symbols"]),
     ("preplanning", &["index", "issue", "macros", "model", "structure"]),
     ("dxf", &["analysis", "dxf_geometry", "dxf_header", "frame", "geom", "graphics", "model", "ref_drawing", "render", "symbols", "text", "text_height"]),
@@ -2038,6 +2043,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
     const READERS: &[(&str, &str)] = &[
         ("crates/openecraft-api/src/builtin/management.rs", "the commands of the options"),
         ("crates/openecraft-api/src/builtin/pages.rs", "pages of a removed page type"),
+        ("crates/openecraft-api/src/builtin/standards.rs", "the arrangement a switched-off symbol names is in use"),
         ("crates/openecraft-api/src/builtin/tables.rs", "the command find, when it is asked for"),
         ("crates/openecraft-canvas/src/editor.rs", "the page shown draws it faint"),
         ("crates/openecraft-core/src/collab.rs", "the locks and the merge of a page cover all it holds"),
