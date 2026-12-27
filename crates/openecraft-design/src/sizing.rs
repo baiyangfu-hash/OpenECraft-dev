@@ -481,8 +481,11 @@ fn loading(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) ->
             let Some(rated) = rated_current(prj, &s.tag, Some(s)) else {
                 if let Some(&wire) = nets.iter().flat_map(|&n| &nl.nets[n].wires).next() {
                     match crate::ratings::unsettled(prj, &s.tag) {
-                        Some(text) if told.insert((s.tag.clone(), String::new())) => unknown.push((text, wire)),
-                        Some(_) => {}
+                        Some(text) => {
+                            if told.insert((s.tag.clone(), String::new())) {
+                                unknown.push((text, wire));
+                            }
+                        }
                         None => not_verified(tr_const!("{}: not verified, rated current missing: the wires behind it are not checked"), "", wire),
                     }
                 }
