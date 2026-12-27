@@ -129,7 +129,9 @@ de línea, un texto dinámico y cada fila de un bloque de atributos como un text
 los puntos de conexión como bloques `OEC_PIN` con campos y los puentes como líneas de la capa
 `OEC_BRIDGE`; lo que ningún objeto de un dibujo contiene, como las condiciones, se guarda en campos
 ocultos. En un símbolo con imágenes PNG o JPEG, un diálogo pregunta si se escriben como archivos
-junto al dibujo o si el dibujo es un solo archivo con marcadores de posición.
+junto al dibujo o si el dibujo es un solo archivo con marcadores de posición. El diálogo ofrece
+también los **puntos de la cuadrícula** alrededor del símbolo, para alinear puntos de conexión en el
+programa CAD: están en la capa bloqueada `OEC_GRID` y nunca se vuelven a leer.
 *Importar…* vuelve a leer un dibujo así, también tras cambiarlo en un programa CAD, y el
 dibujo de cualquier otro programa como gráfico de un símbolo nuevo; si el símbolo abierto
 tiene objetos, el editor pregunta si se añade a él. Un dibujo puede tener hasta 5 MB y
@@ -182,7 +184,8 @@ falta no se intercambian.
 **Reemplazar los N símbolos de este tipo** en ese selector reemplaza todas las
 colocaciones de ese tipo de símbolo en el proyecto (se ignora el factor de escala),
 cada una conserva su escala, en un solo paso de deshacer (`replace_symbol_for_all`); las colocaciones en páginas
-liberadas y en páginas bloqueadas por otros usuarios permanecen como estaban.
+liberadas, en páginas bloqueadas por otros usuarios y en páginas que retiene una sección de trabajo permanecen como estaban; el
+selector dice antes cuántas retiene una sección.
 Sin seleccionar nada en las páginas, el panel **Reemplazar símbolos en bloque** (cinta
 **Datos maestros**, grupo **Símbolos**, o **Ver › Paneles**) enumera cada símbolo colocado
 en el proyecto con el número de sus colocaciones (`list_symbol_types`). Al elegir uno se
@@ -223,6 +226,11 @@ páginas, hasta el primer aparato que la interrumpe: una entrada de PLC muestra 
 `enter_automatic_function_texts` introduce los textos donde no hay ninguno, para que se mantengan cuando cambia el
 circuito.
 
+El editor de símbolos muestra también las entradas de una lista: elija una para una fila de un bloque de atributos, y
+**Repetir** copia los textos, marcos y líneas seleccionados para las entradas siguientes, como más abajo para los puntos
+de E/S. **Posición como referencia cruzada** es la ubicación de una función tan corta como una referencia cruzada en la
+página que la muestra (`/4.2`).
+
 El símbolo de una tarjeta de PLC o su vista general puede mostrar los puntos de E/S del dispositivo: **Dirección del
 punto de E/S [n]**, **Descripción del punto de E/S [n]** y **Ubicación del punto de E/S [n]** son la dirección, el
 texto de función y la referencia cruzada del punto n, ordenados por dirección. Siguen a los puntos, donde se cambian
@@ -231,6 +239,16 @@ tarjeta muestra en su lugar la dirección y el comentario de su canal n, sin ubi
 punto: Ctrl + clic en el editor, un clic en el PDF. **Añadir los textos de un punto de E/S** (menú contextual del
 editor de símbolos) coloca los tres textos del punto siguiente. Con ellos seleccionados, **Repetir** en **Puntos de
 E/S** copia la selección, también marcos y líneas, para el número de puntos y a la distancia indicados.
+
+**Módulos de PLC de la estación** enumera las tarjetas de una CPU: una línea por tarjeta con su identificador, su
+texto de función (o la descripción de la tarjeta) y su ubicación, por bastidor y en el orden de su tabla. La lista
+crece con la estación y no necesita formatos. Se coloca en el símbolo de la CPU como cualquier otra propiedad o se
+añade como fila de un bloque de atributos. Cada línea es un enlace al símbolo de la tarjeta: Ctrl + clic en el editor,
+un clic en el PDF. En una tarjeta, la misma propiedad muestra la CPU de su estación. La CPU es el identificador de la
+estación en la ventana del hardware PLC; si no lo hay, su tarjeta marcada como CPU; una tarjeta sin estación no se
+enumera. **Texto de una línea** en los ajustes de las referencias cruzadas fija lo que muestra cada línea, con los
+marcadores `{tag}`, `{description}`, `{ref}`, `{rack}`, `{slot}`, `{addresses}` y `{part}`; lo que una tarjeta no
+tiene se omite.
 
 ## Contribuir un símbolo
 

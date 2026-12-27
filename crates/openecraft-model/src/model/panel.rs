@@ -9,12 +9,11 @@ use serde::{Deserialize, Serialize};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::geom::{p, P, R};
 use openecraft_i18n::tr_const;
-use std::collections::HashSet;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Layout {
-    pub enclosures: Vec<Enclosure>,
+    pub enclosures: super::EnclosureList,
     /// Additional wire length per connection (stripping, reserve loops) in mm.
     pub wire_reserve: f32,
     /// Wire ends get ferrules (production wire list, bill of materials, 3D view), where
@@ -1119,8 +1118,9 @@ pub struct PanelItem {
     /// An explicit free placement must not acquire an inferred legacy rail parent.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub mounting_explicit: bool,
-    /// The points of the device and of its rail that lie on each other (roadmap 2.26,
-    /// `crate::panel::pairs`); empty for a device clipped on anywhere along its rail.
+    /// The points of the item and of its support that lie on each other (roadmap 2.26,
+    /// `crate::panel::pairs`); without `mounted_on` the support is the face. Empty for an item
+    /// that lies anywhere on its support, such as a device clipped on along its rail.
     #[serde(skip_serializing_if = "MountPair::is_empty")]
     pub pair: MountPair,
     /// Round cutout (diameter = width).
@@ -1160,8 +1160,8 @@ pub struct PanelItem {
     pub label: ItemLabel,
 }
 
-/// A handle of an item and the mounting point of its support ([`PanelItem::mounted_on`])
-/// it was put on, by their keys (`docs/architecture/layout-3d.md`, "Pairing").
+/// A handle of an item and the mounting point of its support ([`PanelItem::mounted_on`], its
+/// face without one) it was put on, by their keys (`docs/architecture/layout-3d.md`, "Pairing").
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MountPair {
@@ -1324,7 +1324,7 @@ impl super::Project {
     /// at their old datum; free or manually offset placements keep their position.
     pub fn refresh_rail_mounts(&mut self) {
         let mounts: std::collections::HashMap<_, _> = self.parts.iter().map(|p| (p.number.as_str(), p.effective_rail_mount())).collect();
-        for e in &mut self.layout.enclosures {
+        self.layout.enclosures.update(|e| {
             for i in 0..e.items.len() {
                 let item = &e.items[i];
                 if item.kind != ItemKind::Device {
@@ -1342,7 +1342,7 @@ impl super::Project {
                 }
                 item.rail_mount = new;
             }
-        }
+        });
     }
 }
 
@@ -1873,7 +1873,7 @@ pub struct ClassRule {
 impl Default for Layout {
     fn default() -> Self {
         Layout {
-            enclosures: Vec::new(),
+            enclosures: super::EnclosureList::new(),
             wire_reserve: 100.0,
             ferrules: true,
             twin_ferrules: false,
@@ -2044,7 +2044,8 @@ impl PanelItem {
         (start - 0.01..=start + self.length() + 0.01).contains(&at)
     }
 
-    /// Forgets the mounting pair of an item without a support.
+    /// Forgets the mounting pair of an item without another as its support: of a copy, which is
+    /// not on the point of the face its original was on.
     pub fn unpair_loose(&mut self) {
         if self.mounted_on == 0 {
             self.pair = MountPair::default();
@@ -2223,11 +2224,6 @@ impl Fastening {
     /// riveted).
     pub fn choices(kind: ItemKind) -> Vec<Fastening> {
         Fastening::ALL.into_iter().filter(|f| kind != ItemKind::Rail || f.is_auto() || f.fixes()).collect()
-    }
-
-    /// Riveted: no screw, the head of a blind rivet.
-    pub fn is_rivet(self) -> bool {
-        self == Fastening::Rivet
     }
 
     /// Operation of a fixing point in the NC lists (machine data, not translated).
@@ -2733,7 +2729,8 @@ impl Layout {
             return true;
         }
         let Layout { enclosures, wire_reserve, ferrules, twin_ferrules, ferrule_code, terminations, connection_sources, duct_fill_limit, hardware, auto_glands, macros, routing, frozen, controls, route_rules, laying, pv_design, checks, manufacturing, buildings, site_links, installation_pages, plot, daylight, weather } = self;
-        list(enclosures, &other.enclosures, one)
+        enclosures.len() == other.enclosures.len()
+            && enclosures.as_arcs().iter().zip(other.enclosures.as_arcs()).all(|(a, b)| std::sync::Arc::ptr_eq(a, b) || one(&**a, &**b))
             && one(wire_reserve, &other.wire_reserve)
             && *ferrules == other.ferrules
             && *twin_ferrules == other.twin_ferrules
@@ -2761,15 +2758,6 @@ impl Layout {
                 (Some(a), Some(b)) => a.hours == b.hours && one(&(&a.place, a.latitude, a.longitude, a.zone), &(&b.place, b.latitude, b.longitude, b.zone)),
                 (a, b) => a.is_none() && b.is_none(),
             }
-    }
-
-    pub fn placed_tags(&self) -> HashSet<&str> {
-        self.enclosures
-            .iter()
-            .flat_map(|e| e.items.iter())
-            .filter(|i| i.kind == ItemKind::Device)
-            .map(|i| i.tag.as_str())
-            .collect()
     }
 
     /// Enclosure index and item of a placed device.
