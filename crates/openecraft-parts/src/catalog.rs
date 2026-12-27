@@ -1158,6 +1158,7 @@ Breaking capacity: 100 kA".into();
 /// Gives a generic protective device the short-circuit data the demo and the examples are checked with. The parts
 /// `GEN.` are invented: the values are plausible for their rating, from no data sheet, and the part says so.
 fn example_energy(p: &mut Part) {
+    use crate::FnKind::{Breaker1, Breaker2, Breaker3, Breaker4, MotorProtection};
     let breaker = p.functions.iter().any(|f| matches!(f.kind, Breaker1 | Breaker2 | Breaker3 | Breaker4 | MotorProtection));
     let fuse = p.tech_value("Utilisation category") == Some("gG");
     let rated = p.current.split(" A").next().and_then(|t| t.split(' ').next_back()).and_then(|t| t.parse::<f32>().ok());
