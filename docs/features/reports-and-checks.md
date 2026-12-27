@@ -264,9 +264,9 @@ files).
 A **short circuit** is a net whose potential symbols and interruption points are
 potentials of different voltage by their definitions: two phases, a phase or DC + and N,
 PE or DC -, two DC voltages. N, PE and DC - may share a net (a PEN conductor, 0V on PE),
-and so may two names of the same kind and voltage. Two potential symbols of other names
-are a short circuit too, interruption points of names that are no defined potential
-are not.
+and so may two names of the same phase or direct voltage. Two potential symbols of other
+names are a short circuit too where the definitions do not tell whether they are the
+same, interruption points are not.
 **Message management** (in the spirit of EPLAN's check schemes): every message has
 a code per kind (`wires.3f9a1c`, the same in every language) and a fingerprint per
 occurrence. Right click a message in the Messages pane to accept it as checked (hidden

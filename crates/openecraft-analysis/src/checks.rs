@@ -1154,7 +1154,7 @@ fn check_core_count(prj: &Project) -> Vec<Issue> {
 
 /// Potential definitions and the colours / cross-sections of the connections.
 fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
-    use openecraft_core::potentials::{is_protective, normalize_color, props_of, runs, sets_values, Source};
+    use openecraft_core::potentials::{is_protective, joined_net, normalize_color, props_of, runs, sets_values, short_between, Source};
     let mut v = Vec::new();
     let mut names: HashMap<&str, usize> = HashMap::new();
     for d in &prj.potentials {
@@ -1200,11 +1200,24 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
         let Some(&(pi, wid)) = run.wires.first() else { continue };
         let at = Some((pi, wid));
         let p = props_of(prj, nl, run);
-        if p.potential.contains(" / ") {
-            continue;
-        }
+        let protective = match joined_net(nl, &p.potential) {
+            Some(n) if short_between(prj, n).is_some() => continue,
+            // The joined name has no definition: nobody chose this colour.
+            Some(_) if p.color_source == Source::Default => continue,
+            // Behind a pole it is no protective conductor (`passed_potential`).
+            Some(_) if p.passed => false,
+            Some(n) => {
+                let symbols = || n.labels.iter().filter(|l| l.1).map(|l| is_protective(prj, &l.0));
+                // 0V or N on PE: the net does not tell which of its wires are protective conductors.
+                if symbols().any(|p| p) && !symbols().all(|p| p) {
+                    continue;
+                }
+                symbols().all(|p| p)
+            }
+            None => is_protective(prj, &p.potential),
+        };
         let color = normalize_color(&p.color);
-        if is_protective(prj, &p.potential) {
+        if protective {
             if !color.is_empty() && color != "GNYE" {
                 v.push(openecraft_core::issue!(Severity::Error, at, "Protective conductor {} with wire colour {} (must be GNYE)", p.potential, p.color));
             }

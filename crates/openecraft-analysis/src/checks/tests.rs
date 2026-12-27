@@ -1842,3 +1842,45 @@ fn a_short_circuit_of_two_phases_adds_no_cross_section_errors() {
     let errors = errors_of(&k.prj, &["cable_sizing"]);
     assert!(errors.len() == 1 && errors[0].starts_with("Cross-section 0.75 mm² carries "), "{errors:?}");
 }
+
+fn define_potential(prj: &mut Project, name: &str, kind: openecraft_core::model::potentials::PotentialKind, voltage: &str) {
+    prj.potentials.push(openecraft_core::model::potentials::PotentialDef { name: name.into(), kind, voltage: voltage.into(), ..Default::default() });
+}
+
+#[test]
+fn the_default_cross_section_of_a_common_net_is_checked() {
+    use openecraft_core::parts::FnKind;
+    let mut k = openecraft_core::testkit::Kit::new();
+    define_potential(&mut k.prj, "2L1", openecraft_core::model::potentials::PotentialKind::L, "400 V AC");
+    let (a, b) = (k.sym("pot_l1", 60.0, 24.0, "", "L1"), k.sym("pot_l1", 60.0, 40.0, "", "2L1"));
+    let q1 = k.sym("mps3", 100.0, 80.0, "-Q1", "");
+    let m1 = k.sym("motor3", 100.0, 120.0, "-M1", "");
+    k.wire((a, ""), (q1, "1"));
+    k.wire((a, ""), (b, ""));
+    k.wire((q1, "2"), (m1, "U1"));
+    k.part("-Q1", FnKind::MotorProtection, "1 2 3 4 5 6", |p| p.current = "10 A".into());
+    let errors = errors_of(&k.prj, &["devices", "cable_sizing"]);
+    assert!(errors.len() == 1 && errors[0].starts_with("Cross-section 0.75 mm² carries "), "{errors:?}");
+}
+
+#[test]
+fn the_colour_of_a_common_net_is_checked_where_its_potentials_tell_it() {
+    use openecraft_core::model::potentials::PotentialKind;
+    let errors = |a: &str, b: &str, color: &str| {
+        let mut k = openecraft_core::testkit::Kit::new();
+        define_potential(&mut k.prj, "PEN", PotentialKind::Pe, "");
+        define_potential(&mut k.prj, "0V_T2", PotentialKind::DcMinus, "24 V DC");
+        let (a, b) = (k.sym("pot_pe", 60.0, 40.0, "", a), k.sym("pot_pe", 100.0, 40.0, "", b));
+        let w = k.wire((a, ""), (b, ""));
+        k.prj.pages[0].wires.iter_mut().find(|x| x.id == w).unwrap().color = color.into();
+        errors_of(&k.prj, &["devices", "potentials"])
+    };
+    assert_eq!(errors("PE", "PEN", "BK"), ["Protective conductor PE / PEN with wire colour BK (must be GNYE)"]);
+    assert!(errors("PE", "PEN", "GNYE").is_empty());
+    assert!(errors("PE", "PEN", "").is_empty());
+    assert_eq!(errors("0V", "0V_T2", "GNYE"), ["Wire colour GNYE is reserved for protective conductors (0V / 0V_T2)"]);
+    // The blue wires of an earthed 0V and of an N on PE are no protective conductors.
+    for (a, b, color) in [("0V", "PE", "BU"), ("0V", "PE", "GNYE"), ("N", "PE", "BU"), ("N", "PE", "GNYE")] {
+        assert!(errors(a, b, color).is_empty(), "{a} {b} {color}");
+    }
+}

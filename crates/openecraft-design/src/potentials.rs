@@ -545,6 +545,9 @@ const SAME: f32 = 1.0;
 enum Level {
     /// PE, N and the minus of a direct voltage: a common net of them is no short circuit.
     Zero,
+    /// A direct voltage called or given as minus some volts: `-15V` is a supply beside its 0V,
+    /// `-24V` may be the 0V of `+24V`.
+    Minus,
     /// The plus of a direct voltage, V when given.
     Dc(Option<f32>),
     /// A phase: which one when its name tells it (`L1`, `2L1`, `L1.1`), V when given.
@@ -556,17 +559,15 @@ enum Level {
 fn level(prj: &Project, name: &str) -> Option<Level> {
     let voltage = prj.potential(name).map_or("", |d| d.voltage.as_str());
     let volts = parse_voltage(voltage);
-    match net_kind(prj, name) {
-        PotentialKind::Pe | PotentialKind::N => Some(Level::Zero),
-        // `-15V` is a supply beside its 0V, `-24V` may be the 0V of `+24V`: not told.
-        PotentialKind::DcMinus => {
-            let below = |t: &str| t.trim_start().strip_prefix(['-', '\u{2212}']).is_some_and(|t| t.trim_start().starts_with(|c: char| c.is_ascii_digit()));
-            (!below(name) && !below(voltage)).then_some(Level::Zero)
-        }
-        PotentialKind::DcPlus => Some(Level::Dc(volts)),
-        PotentialKind::L if voltage.contains("DC") => Some(Level::Dc(volts)),
+    let kind = net_kind(prj, name);
+    let direct = matches!(kind, PotentialKind::DcPlus | PotentialKind::DcMinus) || (kind == PotentialKind::L && voltage.contains("DC"));
+    let below = |t: &str| t.trim_start().strip_prefix(['-', '\u{2212}']).is_some_and(|t| t.trim_start().starts_with(|c: char| c.is_ascii_digit()));
+    match kind {
+        _ if direct && (below(name) || below(voltage)) => Some(Level::Minus),
+        PotentialKind::Pe | PotentialKind::N | PotentialKind::DcMinus => Some(Level::Zero),
+        _ if direct => Some(Level::Dc(volts)),
         PotentialKind::L => Some(Level::Phase(phase_of(name), volts)),
-        PotentialKind::Signal | PotentialKind::Other => None,
+        _ => None,
     }
 }
 
@@ -579,13 +580,18 @@ fn phase_of(name: &str) -> Option<char> {
     })
 }
 
-/// Joining the two levels is a short circuit. What is not given is no difference.
-fn levels_differ(a: Level, b: Level) -> bool {
+/// Joining the two levels is a short circuit; none where what is not given could tell.
+fn levels_differ(a: Level, b: Level) -> Option<bool> {
     match (a, b) {
-        (Level::Zero, Level::Zero) => false,
-        (Level::Dc(a), Level::Dc(b)) => a.zip(b).is_some_and(|(a, b)| (a - b).abs() > SAME),
-        (Level::Phase(p, a), Level::Phase(q, b)) => p.zip(q).is_some_and(|(p, q)| p != q) || a.zip(b).is_some_and(|(a, b)| !same_phase_voltage(a, b)),
-        _ => true,
+        (Level::Zero, Level::Zero) => Some(false),
+        (Level::Minus, Level::Minus | Level::Zero) | (Level::Zero, Level::Minus) => None,
+        (Level::Dc(a), Level::Dc(b)) => a.zip(b).map(|(a, b)| (a - b).abs() > SAME),
+        (Level::Phase(p, a), Level::Phase(q, b)) => {
+            let phase = p.zip(q).map(|(p, q)| p != q);
+            let volts = a.zip(b).map(|(a, b)| !same_phase_voltage(a, b));
+            if phase == Some(true) || volts == Some(true) { Some(true) } else { phase.and(volts) }
+        }
+        _ => Some(true),
     }
 }
 
@@ -598,14 +604,14 @@ fn same_phase_voltage(a: f32, b: f32) -> bool {
 }
 
 /// The pairs of names of the net (indices into [`Net::labels`]) that are a short circuit: their
-/// definitions put them at different levels, or both are potential symbols and a definition does
+/// definitions put them at different levels, or both are potential symbols and the definitions do
 /// not tell. Names of interruption points alone may be those of one signal.
 fn conflicts(prj: &Project, net: &Net) -> Vec<(usize, usize)> {
     if net.labels.len() < 2 {
         return Vec::new();
     }
     let labels: Vec<(Option<Level>, bool)> = net.labels.iter().map(|(name, symbol)| (level(prj, name), *symbol)).collect();
-    let short = |a: (Option<Level>, bool), b: (Option<Level>, bool)| a.0.zip(b.0).map_or(a.1 && b.1, |(a, b)| levels_differ(a, b));
+    let short = |a: (Option<Level>, bool), b: (Option<Level>, bool)| a.0.zip(b.0).and_then(|(a, b)| levels_differ(a, b)).unwrap_or(a.1 && b.1);
     (0..labels.len()).flat_map(|i| (i + 1..labels.len()).map(move |j| (i, j))).filter(|&(i, j)| short(labels[i], labels[j])).collect()
 }
 
@@ -620,6 +626,15 @@ pub fn short_name(prj: &Project, net: &Net) -> Option<String> {
     let pairs = conflicts(prj, net);
     let shown = |(i, l): (usize, &'_ (String, bool))| (l.1 || pairs.iter().any(|&(a, b)| a == i || b == i)).then(|| l.0.clone());
     (!pairs.is_empty()).then(|| net.labels.iter().enumerate().filter_map(shown).collect::<Vec<_>>().join(" / "))
+}
+
+/// The net of several potential symbols whose joined name is `potential` (`0V / PE`), a common
+/// net or a short circuit ([`short_between`]).
+pub fn joined_net<'a>(nl: &'a Netlist, potential: &str) -> Option<&'a Net> {
+    if !potential.contains(" / ") {
+        return None;
+    }
+    nl.nets.iter().find(|n| n.labels.len() > 1 && n.name == potential)
 }
 
 /// The name that stands for a common net of several potential symbols (`0V / PE`), whose joined

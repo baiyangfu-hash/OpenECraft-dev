@@ -102,3 +102,38 @@ fn a_potential_of_another_voltage_is_another_one() {
     assert!(!short((L, "400 V AC"), (L, "")));
     assert_eq!([phase_of("L1"), phase_of("2L3"), phase_of("L1.2"), phase_of("L12"), phase_of("L")], [Some('1'), Some('3'), Some('1'), None, None]);
 }
+
+#[test]
+fn potential_symbols_whose_definitions_lack_what_tells_them_apart_stay_a_short_circuit() {
+    use PotentialKind::{DcPlus, L};
+    let mut prj = Project::new_default();
+    for (a, b) in [(("R", L, "400 V AC"), ("S", L, "400 V AC")), (("+24V", DcPlus, "24 V DC"), ("+48V", DcPlus, "")), (("L1", L, "400 V AC"), ("U", L, "400 V AC"))] {
+        prj.potentials.clear();
+        define(&mut prj, a.0, a.1, a.2);
+        define(&mut prj, b.0, b.1, b.2);
+        let net = joined(&mut prj, &[("pot_l1", a.0), ("pot_l2", b.0)]);
+        assert_eq!(short_name(&prj, &net), Some(format!("{} / {}", a.0, b.0)));
+        // Interruption points of such names may be one potential.
+        let net = joined(&mut prj, &[("intr", a.0), ("intr", b.0)]);
+        assert_eq!(short_name(&prj, &net), None, "{} {}", a.0, b.0);
+    }
+}
+
+#[test]
+fn a_negative_supply_is_a_short_circuit_with_a_plus_and_a_phase() {
+    let mut prj = Project::new_default();
+    define(&mut prj, "-24V", PotentialKind::DcMinus, "24 V DC");
+    define(&mut prj, "-15V", PotentialKind::DcPlus, "15 V DC");
+    define(&mut prj, "+15V", PotentialKind::DcPlus, "15 V DC");
+    let mut short = |a: (&str, &str), b: (&str, &str)| {
+        let net = joined(&mut prj, &[a, b]);
+        short_name(&prj, &net)
+    };
+    assert_eq!(short(("intr", "+24V"), ("intr", "-24V")), Some("+24V / -24V".into()));
+    assert_eq!(short(("pot_24", "+24V"), ("intr", "-24V")), Some("+24V / -24V".into()));
+    assert_eq!(short(("intr", "-24V"), ("intr", "L1")), Some("-24V / L1".into()));
+    assert_eq!(short(("intr", "-15V"), ("intr", "+15V")), Some("+15V / -15V".into()));
+    // It may be the 0V of +24V.
+    assert_eq!(short(("intr", "-24V"), ("intr", "0V")), None);
+    assert_eq!(short(("pot_24", "-24V"), ("pot_0v", "0V")), Some("-24V / 0V".into()));
+}
