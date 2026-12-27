@@ -6835,7 +6835,7 @@ fn steps_made_while_nothing_can_be_written_reach_the_folder_once_it_can() {
         assert_eq!(s.journal_error(), None, "{block:?}");
         let read = || ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
         assert_eq!(names(&read()), ours, "{block:?}: the files");
-        let differences = openecraft_core::compare::changes(&read(), &s.prj);
+        let differences = openecraft_core::compare::changes::changes(&read(), &s.prj);
         assert!(differences.is_empty(), "{block:?}: {differences:?}");
         // The next outage is told again.
         blocked.set(Some(Block::ReadOnly));
@@ -6982,7 +6982,7 @@ fn a_save_reads_the_drawings_again_that_could_not_be_read() {
     let save_as = |s: &mut Session| {
         s.retry_drawings();
         assert!(s.save_as_beside(&there.display().to_string()));
-        (0..3).for_each(|_| s.commit(true));
+        (0..3).for_each(|_| _ = s.commit(true));
         s.take_saved_as().expect("over")
     };
     assert!(save_as(&mut s).is_err() && !fs.is_file(&there), "the drawing cannot be read");
