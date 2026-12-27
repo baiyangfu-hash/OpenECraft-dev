@@ -81,6 +81,7 @@ pub mod grid;
 pub mod integration;
 pub mod field;
 pub mod plc_hw;
+mod station_cards;
 pub mod devdesc;
 pub mod symlib;
 pub mod forms;
@@ -4225,6 +4226,12 @@ impl Project {
         self.symbol_cache.table(&self.symbols, &self.standards)
     }
 
+    /// The pages to look at for the symbols of the device `only`, of every device without one
+    /// ([`crate::properties::device_pages`]); the pages `on`, when given.
+    pub(crate) fn device_pages(&self, only: Option<&str>, on: Option<&[usize]>) -> Vec<usize> {
+        on.map_or_else(|| crate::properties::device_pages(self, only), <[usize]>::to_vec)
+    }
+
     /// A new id of this working copy's client. The counter of client 0 starts at 1 (id 0
     /// stands for none), that of every other client at 0.
     pub fn new_id(&mut self) -> u64 {
@@ -4365,6 +4372,7 @@ impl Project {
                 }
                 self.sync_device_ids();
                 self.upgrade_plc_ids();
+                self.settle_report_blocks();
                 self.upgrade_route_points();
                 let floor = self.property_rows.next_prop_of(self.client);
                 self.property_db.assign_ids_above(self.client, floor);

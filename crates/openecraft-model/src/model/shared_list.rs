@@ -65,11 +65,6 @@ impl<T> SharedList<T> {
         self.0.iter().map(|row| &**row)
     }
 
-    /// The rows of the indices `on`, or all, with their indices.
-    pub(crate) fn on<'a>(&'a self, on: Option<&'a [usize]>) -> impl Iterator<Item = (usize, &'a T)> {
-        (0..on.map_or(self.len(), <[usize]>::len)).map(move |i| on.map_or(i, |on| on[i])).map(|i| (i, &self[i]))
-    }
-
     pub fn iter_mut(&mut self) -> IterMut<'_, T>
     where
         T: Clone,

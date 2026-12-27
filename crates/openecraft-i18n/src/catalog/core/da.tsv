@@ -533,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Enhedsmodel {}: symbolerne
 Device tag {} must not contain blanks or the separators ; | , :	Betegnelsen {} må ikke indeholde mellemrum eller skilletegnene ; | , :
 Device tag {} must not contain the reserved character {}	Udstyrsbetegnelsen {} må ikke indeholde det reserverede tegn {}
 Device tag {} must start with -, =, + or #	Betegnelsen {} skal begynde med -, =, + eller #
-Device {} already exists	Enheden {} findes allerede
 Device {} does not exist	Enheden {} findes ikke
 Devices and connection points	Enheder og tilslutningspunkter
 Devices by structure	Enheder efter struktur
@@ -730,6 +729,7 @@ Field segment {} refers to the missing node {}	Føringsafsnit {} henviser til de
 Fieldbus	Feltbus
 File name written into the file header	Filnavn, der skrives i filhovedet
 Fill level (%)	Fyldningsgrad (%)
+Filled area	Udfyldt flade
 Filter fan with outlet filter	Filterventilator med udgangsfilter
 Filter rating	Filterfinhed
 Fire barriers and protection against thermal effects	Brandadskillelser og beskyttelse mod termiske påvirkninger
@@ -978,6 +978,7 @@ Input voltage	Indgangsspænding
 Inputs from	Indgange fra
 Inrush current	Indkoblingsstrøm
 Inside (°C)	Indvendig (°C)
+Inside a square: a QR code with this content	I et kvadrat: en QR-kode med dette indhold
 Inspected circuit {}	Afprøvet kreds {}
 Inspection and test report: SELV, PELV and separation	Eftersyns- og afprøvningsrapport: SELV, PELV og adskillelse
 Inspection and test report: data	Eftersyns- og afprøvningsrapport: data
@@ -2393,6 +2394,7 @@ The revision is already released	Revisionen er allerede frigivet
 The revision is not approved	Revisionen er ikke godkendt
 The revision is not in review	Revisionen er ikke under gennemsyn
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Rummet med sammenbygningen og dens pumper: pumpemotorer forsynet gennem kabelforskruninger i skabenes tage, en pumpe og en tank på gulvet, kugleventiler og et manometer på væggen og vandkredsløbets DN25-rør ført i 3D langs et rørtracé på væggen.
+The scale must be greater than 0	Målestokken skal være større end 0
 The scheme needs a name	Skemaet skal have et navn
 The separator of join stays its first argument	Separatoren for join forbliver dens første argument
 The slanted walls of {} rooms: they got corners at right angles	De skrå vægge i {} rum: de har fået retvinklede hjørner
@@ -2961,6 +2963,7 @@ yellow	gul
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: udskæringer for {} og {} på {} er for tæt på hinanden ({} mm materiale, mindst {} mm)
 {}: designation '{}' used more than once	{}: Betegnelsen '{}' bruges mere end én gang
 {}: device tag without device name	{}: enhedsmærkning uden enhedsnavn
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: Tegnet som beskyttelsesapparat, men ingen af dets artikler er et med en mærkestrøm, beskyttelsesberegningerne udelader det
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: jordelektrode {} har ingen vægge at løbe langs: bygningen har ingen rum eller tage
 {}: earth rod {} stands inside the walls of the building	{}: jordspyd {} står inden for bygningens vægge
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: Fejlstrømmen {} A ved {} udkobler ikke inden for {} s (kræver {} A)
@@ -3067,6 +3070,8 @@ yellow	gul
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: lynbeskyttelsen har ingen vægge at løbe langs: bygningen har ingen rum eller tage
 {}: the module {} of PV array {} has no electrical data	{}: modulet {} i solcelleanlæg {} har ingen elektriske data
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: parrene, som strømmen løber igennem, passer ikke til tilslutningspunkterne i dens funktionsdefinition, beregningerne stopper der
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: Mærkestrømmen \"{}\" angivet for apparatet er ikke et tal over 0, beregningerne bruger artiklens
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: Mærkeeffekten \"{}\" angivet for apparatet er ikke et tal over 0, beregningerne bruger artiklens
 {}: the representation type {} is not active in this project	{}: repræsentationstypen {} er ikke aktiv i dette projekt
 {}: the station has no port {}	{}: Stationen har ingen port {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: strengene i solcelleanlæg {} forbinder {} moduler, anlægget har {}

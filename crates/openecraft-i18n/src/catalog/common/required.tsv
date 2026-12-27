@@ -215,6 +215,7 @@ Device tag	Betriebsmittelkennzeichen	Repère d'appareil	Designación de disposit
 Device tag of the board (default: the next free one)	Betriebsmittelkennzeichen der Platine (Standard: das nächste freie)	Repère d'appareil de la carte (par défaut : le prochain libre)	Identificador del equipo de la placa (por defecto: el siguiente libre)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Gerät, zu dem der Erdungsleiter der Unterkonstruktion führt (Erdungs- oder Potentialausgleichsschiene); leer: keines	Appareil auquel mène le conducteur de terre du support (barre de terre ou de liaison équipotentielle) ; vide : aucun	Equipo al que va el conductor de tierra de la estructura (barra de tierra o de equipotencialidad); vacío: ninguno
 Device {}	Betriebsmittel {}	Appareil {}	Dispositivo {}
+Device {} already exists	Betriebsmittel {} existiert bereits	L'appareil {} existe déjà	El equipo {} ya existe
 Devices	Betriebsmittel	Appareils	Dispositivos
 Diameter (mm)	Durchmesser (mm)	Diamètre (mm)	Diámetro (mm)
 Dimensions	Abmessungen	Dimensions	Dimensiones
@@ -320,6 +321,7 @@ Functions	Funktionen	Fonctions	Funciones
 Fuse	Sicherung	Fusible	Fusible
 General	Allgemein	Général	General
 Generate	Erzeugen	Générer	Generar
+Generating the report	Der Bericht wird erzeugt	Génération du rapport	Generando el informe
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatoranschlusskasten (Gerät), zu dem die Strings führen, von dort eine DC-Hauptleitung zu jedem Wechselrichter; leer: keiner	Boîte de jonction générateur (appareil) vers laquelle vont les chaînes, de là un câble principal DC vers chaque onduleur ; vide : aucune	Caja de conexión del generador (equipo) a la que van los strings, desde allí un cable principal de CC a cada inversor; vacío: ninguna
 Geometry	Geometrie	Géométrie	Geometría
 Gives back a working section that a branch holds, without merging it: the project may change it again, the branch stays	Gibt einen Arbeitsabschnitt zurück, den ein Zweig hält, ohne ihn zusammenzuführen: Das Projekt darf ihn wieder ändern, der Zweig bleibt	Rend une section de travail qu'une branche retient, sans la fusionner : le projet peut de nouveau la modifier, la branche reste	Devuelve una sección de trabajo que retiene una rama, sin fusionarla: el proyecto puede volver a cambiarla, la rama se queda
@@ -514,6 +516,7 @@ Name of the copy	Name der Kopie	Nom de la copie	Nombre de la copia
 Name of the plot, e.g. the cadastral parcel	Name des Grundstücks, z. B. das Flurstück	Nom du terrain, p. ex. la parcelle cadastrale	Nombre de la parcela, p. ej. la parcela catastral
 Name of the point, e.g. a survey point	Name des Punkts, z. B. ein Vermessungspunkt	Nom du point, p. ex. un point géodésique	Nombre del punto, p. ej. un punto topográfico
 Name of the template	Name der Vorlage	Nom du modèle	Nombre de la plantilla
+Name of the title block	Name des Schriftfelds	Nom du cartouche	Nombre del cajetín
 Name of the title block (one of the project's own is replaced)	Name des Schriftfelds (ein eigenes des Projekts wird ersetzt)	Nom du cartouche (un cartouche propre au projet est remplacé)	Nombre del cajetín (uno propio del proyecto se sustituye)
 Name of the working section (snake_case)	Name des Arbeitsabschnitts (snake_case)	Nom de la section de travail (snake_case)	Nombre de la sección de trabajo (snake_case)
 Names changed because the target does not accept them: {}	Namen geändert, weil das Ziel sie nicht annimmt: {}	Noms modifiés parce que la cible ne les accepte pas : {}	Nombres cambiados porque el destino no los acepta: {}
@@ -868,6 +871,7 @@ Saved user {}	Benutzer {} gespeichert	Utilisateur {} enregistré	Usuario {} guar
 Saved {}	{} gespeichert	{} enregistré	{} guardado
 Scale	Maßstab	Échelle	Escala
 Scale of the drawing: 100 for 1:100	Maßstab der Zeichnung: 100 für 1:100	Échelle du dessin : 100 pour 1:100	Escala del dibujo: 100 para 1:100
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Maßstab der Zeichnung: 20 bei 1:20, wenn das Schriftfeld 20-mal so groß gezeichnet ist (Vorgabe: 1)	Échelle du dessin : 20 pour un dessin au 1:20, dont le cartouche est dessiné 20 fois plus grand (par défaut : 1)	Escala del dibujo: 20 para uno a 1:20, cuyo cajetín está dibujado 20 veces más grande (por defecto: 1)
 Scenarios	Szenarien	Scénarios	Escenarios
 Schematic	Schaltplan	Schéma	Esquema
 Screw	Schraube	Vis	Tornillo
@@ -1012,7 +1016,7 @@ The project name is empty	Der Projektname ist leer	Le nom du projet est vide	El 
 The project was renamed or moved since the last commit, which has it as {}	Das Projekt wurde seit dem letzten Commit umbenannt oder verschoben, dort heißt es {}	Le projet a été renommé ou déplacé depuis le dernier commit, où il se nomme {}	El proyecto se renombró o se movió desde el último commit, donde figura como {}
 The reference drawing {} has no linked file	Die Referenzzeichnung {} hat keine verknüpfte Datei	Le dessin de référence {} n'a pas de fichier lié	El dibujo de referencia {} no tiene archivo vinculado
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Der Bezugspunkt des Grundstücks hat keine Breite und Länge: Die Sonne lässt sich nicht einordnen	Le point de référence du terrain n'a ni latitude ni longitude : le soleil ne peut pas être situé	El punto de referencia de la parcela no tiene latitud ni longitud: no se puede situar el sol
-The repository has no remote, which is the place its commits are shared at. Add one with: git remote add origin <address>	Das Repository hat kein Remote, also keinen Ort, an dem seine Commits geteilt werden. Fügen Sie eines hinzu mit: git remote add origin <Adresse>	Le dépôt n'a pas de dépôt distant, l'endroit où ses commits sont partagés. Ajoutez-en un avec : git remote add origin <adresse>	El repositorio no tiene remoto, el lugar donde se comparten sus commits. Añada uno con: git remote add origin <dirección>
+The repository has no remote, which is the place its commits are shared at: add one first	Das Repository hat kein Remote, also keinen Ort, an dem seine Commits geteilt werden: Fügen Sie zuerst eines hinzu	Le dépôt n'a pas de dépôt distant, l'endroit où ses commits sont partagés : ajoutez-en d'abord un	El repositorio no tiene remoto, el lugar donde se comparten sus commits: añada uno primero
 The repository has several remotes: choose one	Das Repository hat mehrere Remotes: Wählen Sie eines	Le dépôt a plusieurs dépôts distants : choisissez-en un	El repositorio tiene varios remotos: elija uno
 The required values are not reached	Die geforderten Werte werden nicht erreicht	Les valeurs requises ne sont pas atteintes	No se alcanzan los valores requeridos
 The required values are reached	Die geforderten Werte werden erreicht	Les valeurs requises sont atteintes	Se alcanzan los valores requeridos
