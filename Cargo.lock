@@ -4960,6 +4960,7 @@ dependencies = [
  "openecraft-jt",
  "openecraft-parts",
  "openecraft-step",
+ "raw-window-handle",
  "resvg",
  "rfd",
  "ron",
