@@ -663,7 +663,6 @@ fn lines_between_neighbours_become_jumpers() {
     assert_eq!(levels["drawn"][0]["reason"], "on different levels");
 }
 
-#[test]
 fn unplaced_id(strip: &Value, terminal: &str) -> u64 {
     strip["terminals"].as_array().unwrap().iter().find(|t| t["terminal"] == terminal).unwrap()["unplaced_id"].as_u64().unwrap()
 }
