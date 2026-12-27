@@ -62,7 +62,7 @@ Comparing two projects lists added, changed and removed objects by ID, and an in
    [2.6](../phase-2-object-model.md#2-6) and the format language of [2.7](../phase-2-object-model.md#2-7).
    Two parts (issue #1796): 2a the scheme, the pairing, the shipped scheme `standard` and the parameter `scheme` of
    `compare_projects` and `verify_incoming`; 2b the library kind `comparison_scheme` with `list_comparison_schemes` and
-   `set_comparison_scheme`, so that a project or a standard of it keeps schemes of its own (folder layout 31).
+   `set_comparison_scheme`, so that a project or a standard of it keeps schemes of its own (folder layout 30).
 3. **(S) Deleted objects from the operation log**: the comparison of two states of one project folder names the
    deletions of the journal ([3.26](../phase-3-project-file.md#3-26)) between them, with the user and the time, and
    the revision overview lists deleted pages from it. Issue #1892: the tool `list_deletions` of the hosts that have the

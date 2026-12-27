@@ -2522,7 +2522,7 @@ pub fn files_of(manifest: &Path) -> Result<Files, String> {
 /// standards (roadmap 3.6 PR 8). A save or
 /// commit of an older folder raises it and writes every file: the versions before do not take
 /// the files of this one.
-pub const FOLDER_LAYOUT: u32 = 31;
+pub const FOLDER_LAYOUT: u32 = 30;
 
 /// Makes the project folder of `manifest`, written by this version for `prj`, one of folder layout 25
 /// (split layout 8, [`storage::to_layout_8`]): the maps keyed by device or route by their texts.
