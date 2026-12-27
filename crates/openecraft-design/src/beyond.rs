@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 /// The jumpers and mated plugs of a project, read once for many nets.
 pub struct Joints {
     /// (strip, terminal) → number of its jumper group.
-    bridged: HashMap<(String, String), usize>,
+    joined: HashMap<(String, String), usize>,
     /// Plug → the plug it is coupled to.
     mates: HashMap<String, String>,
 }
@@ -21,7 +21,7 @@ impl Joints {
     pub fn new(prj: &Project) -> Joints {
         let groups = crate::strips::jumper_groups(prj).into_iter().enumerate();
         Joints {
-            bridged: groups.flat_map(|(i, (strip, labels))| labels.into_iter().map(move |l| ((strip.clone(), l), i))).collect(),
+            joined: groups.flat_map(|(i, (strip, labels))| labels.into_iter().map(move |l| ((strip.clone(), l), i))).collect(),
             mates: crate::model::plugs::coupled(prj).into_iter().map(|(a, b)| (b, a)).collect(),
         }
     }
@@ -187,7 +187,7 @@ fn joints_of(prj: &Project, joints: &Joints, s: &SymbolInst) -> Vec<Joint> {
     match def.func {
         Func::Terminal => {
             let base = prj.pages.iter().filter(|_| s.block != 0 && s.block != s.id).find_map(|p| p.symbols.iter().find(|b| b.id == s.block && b.tag == s.tag)).map(|b| b.label.as_str());
-            out.extend(joints.bridged.get(&(s.tag.clone(), crate::model::terminal_blocks::key(s, base))).map(|&i| Joint::Jumper(i)));
+            out.extend(joints.joined.get(&(s.tag.clone(), crate::model::terminal_blocks::key(s, base))).map(|&i| Joint::Jumper(i)));
         }
         Func::Plug(_) if !s.tag.is_empty() => {
             out.push(Joint::Plug(joints.mates.get(&s.tag).unwrap_or(&s.tag).clone(), s.label.clone()));
