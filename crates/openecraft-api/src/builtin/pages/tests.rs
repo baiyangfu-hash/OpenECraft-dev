@@ -484,3 +484,22 @@ fn set_page_refuses_a_page_name_with_the_kind_of_its_failure() {
     assert!(e.contains(&format!("=X9/{first}")), "{e}");
     assert_eq!(crate::kind_of(&e), crate::ErrorKind::NameConflict);
 }
+
+#[test]
+fn the_continuation_of_a_report_goes_with_its_first_page() {
+    use openecraft_core::model::ReportKind;
+    use openecraft_core::report_blocks::{ReportBlock, ReportPart};
+    let (p, mut prj) = setup();
+    prj.report_blocks.push(ReportBlock { name: "R1".into(), kind: ReportKind::BillOfMaterials.into(), auto: true, ..Default::default() });
+    for (name, first) in [("R1", 0), ("R1.1", 30), ("R1.2", 60)] {
+        let id = prj.new_id();
+        let mut page = Page::new(id, name, "", PageKind::Report(ReportKind::BillOfMaterials.into()));
+        page.report = Some(ReportPart { block: "R1".into(), first, ..Default::default() });
+        prj.pages.push(page);
+    }
+    let names = |prj: &Project| prj.pages.iter().map(|p| p.name.clone()).filter(|n| n.starts_with("R1")).collect::<Vec<_>>();
+    let one = step(&p, &prj, "delete_page", json!({ "page": "R1.1" }), true, &[]);
+    assert_eq!(names(&one), ["R1", "R1.2"], "a later page goes alone");
+    let all = step(&p, &prj, "delete_page", json!({ "page": "R1" }), true, &[]);
+    assert!(names(&all).is_empty() && all.report_blocks.is_empty(), "{:?}", names(&all));
+}
