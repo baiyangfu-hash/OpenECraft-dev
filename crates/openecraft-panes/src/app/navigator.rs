@@ -177,6 +177,8 @@ pub struct PagesEnv<'a> {
     pub scroll: bool,
     /// The locks and the working sections the pages show.
     pub limits: remote_ui::PageLimits<'a>,
+    /// The errors and warnings on the pages.
+    pub faults: &'a super::fault_marks::FaultMarks,
     /// The other open projects a page can be copied into.
     pub copy_targets: Vec<(u32, String)>,
     /// Pages were copied, to be pasted.
@@ -346,7 +348,12 @@ impl PageTree<'_> {
         };
         text.append(&title, 0.0, style.clone());
         if let Some((mark, color)) = remote_ui::page_lock_mark(&self.env.limits, pg.id) {
-            text.append(&mark, 8.0, egui::TextFormat { color, ..style });
+            text.append(&mark, 8.0, egui::TextFormat { color, ..style.clone() });
+        }
+        let faults = self.env.faults.page(pg.id);
+        if let Some(f) = faults {
+            let (mark, style) = f.mark(style);
+            text.append(mark, 8.0, style);
         }
         let sectioned = !self.prj.sections.is_empty();
         self.shown.borrow_mut().push(i);
@@ -365,6 +372,9 @@ impl PageTree<'_> {
         let mut action = PageAction::None;
         if let Some(why) = r.hovered().then(|| self.env.limits.read_only(pg.id)).flatten() {
             r = r.on_hover_text(why);
+        }
+        if let Some(f) = faults {
+            r = r.on_hover_text(f.text());
         }
         if r.clicked() {
             let m = ui.input(|input| input.modifiers);

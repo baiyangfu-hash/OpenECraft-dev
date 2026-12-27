@@ -86,6 +86,14 @@ pub struct Line {
 }
 
 impl Line {
+    fn describe(&mut self, p: &openecraft_core::parts::Part) {
+        self.type_number.clone_from(&p.type_number);
+        self.description.clone_from(&p.description);
+        self.manufacturer.clone_from(&p.manufacturer);
+        self.product_group.clone_from(&p.group);
+        self.unit.clone_from(&p.quantity_unit);
+    }
+
     /// Whether the line has `text` in its number, type, description or manufacturer; empty matches all.
     pub fn matches(&self, text: &str) -> bool {
         let text = text.trim().to_lowercase();
@@ -114,11 +122,7 @@ pub fn groups(prj: &Project, an: &Analysis, by: GroupBy) -> Vec<Group> {
         let data = find_part(prj, None, &part);
         let mut line = Line { known: data.is_some(), quantity: g.qty, uses: uses.remove(&part).unwrap_or_default(), components: g.components, ..Default::default() };
         if let Some(p) = data {
-            line.type_number.clone_from(&p.type_number);
-            line.description.clone_from(&p.description);
-            line.manufacturer.clone_from(&p.manufacturer);
-            line.product_group.clone_from(&p.group);
-            line.unit.clone_from(&p.quantity_unit);
+            line.describe(&p);
         }
         line.others = g.used.into_iter().filter(|t| !line.uses.iter().any(|u| u.tag == *t)).collect();
         line.others.sort_by(|a, b| natural_cmp(a, b));
@@ -143,6 +147,27 @@ pub fn groups(prj: &Project, an: &Analysis, by: GroupBy) -> Vec<Group> {
     for g in &mut out {
         g.lines.sort_by(|a, b| by_item(a.item, b.item).then_with(|| natural_cmp(&a.part, &b.part)));
     }
+    out
+}
+
+/// The parts of the project without a device, in natural order: no line of the bill `of` counts them, alone or
+/// as a component, and no device and nothing in the panel layout names them (they may be left out of the bill).
+pub fn without_device(prj: &Project, of: &[Group]) -> Vec<Line> {
+    let lines = of.iter().flat_map(|g| &g.lines);
+    let mut used: BTreeSet<&str> = lines.flat_map(|l| std::iter::once(l.part.as_str()).chain(l.components.iter().map(|(part, _)| part.as_str()))).collect();
+    used.extend(prj.devices.values().flat_map(|d| d.parts.iter().map(|r| r.number.as_str())));
+    used.extend(prj.layout.enclosures.iter().flat_map(|e| std::iter::once(e.part.as_str()).chain(e.items.iter().map(|i| i.part.as_str()))));
+    let mut out: Vec<Line> = prj
+        .parts
+        .iter()
+        .filter(|p| !used.contains(p.number.as_str()))
+        .map(|p| {
+            let mut line = Line { part: p.number.clone(), known: true, ..Default::default() };
+            line.describe(&find_part(prj, None, &p.number).unwrap_or(std::borrow::Cow::Borrowed(p)));
+            line
+        })
+        .collect();
+    out.sort_by(|a, b| natural_cmp(&a.part, &b.part));
     out
 }
 

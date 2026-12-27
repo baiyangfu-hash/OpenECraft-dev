@@ -13,6 +13,7 @@ impl App {
                 self.page_marks.follow(stamp);
                 let def = self.shell.pane_views.shown(&self.plugins, &self.session.prj, ReportRoot::Page);
                 self.pages_toolbar(ui, def.name == "pages_by_structure");
+                self.fault_marks.follow(&self.session);
                 self.page_filter.follow(&self.session, &self.shell.page_filter, ui.ctx());
                 let env = PagesEnv {
                     area: self.session.prj.structures.work_area(&self.work_area).cloned(),
@@ -22,6 +23,7 @@ impl App {
                         shared: self.remote.shared.as_ref().filter(|_| self.current == crate::projects::MAIN),
                         sections,
                     },
+                    faults: &self.fault_marks,
                     copy_targets: self.copy_targets(),
                     can_paste: self.page_clip.is_some(),
                     hide_switched_off: self.shell.hide_switched_off,
@@ -33,7 +35,8 @@ impl App {
             LeftTab::Devices => {
                 let (placing, selected) = (self.editor.place_tag.clone(), self.tree_tag());
                 let can_create = self.cmd_enabled(Cmd::NewDevice);
-                let out = self.devices_pane.ui(ui, &self.session, idx, &self.work_area, placing.as_deref(), selected.as_deref(), self.scroll_nav, &sections, can_create);
+                self.fault_marks.follow(&self.session);
+                let out = self.devices_pane.ui(ui, &self.session, idx, &self.work_area, placing.as_deref(), selected.as_deref(), self.scroll_nav, &sections, &self.fault_marks, can_create);
                 if let Some((tag, a)) = out.menu {
                     self.device_action(&ui.ctx().clone(), &tag, a);
                 }

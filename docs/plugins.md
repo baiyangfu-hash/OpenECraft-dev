@@ -152,7 +152,7 @@ Reports that depend on the project come from `reg.report_source(|prj, _steps| �
 
 A report definition can end in a code step (`ReportDef::code`): `reg.report_step(name, title, |prj, an, table| …)` gets the table of the definition and gives the table shown, for what formats cannot express (diagrams, calculations). The report source of `project_reports` gets the steps of all enabled plugins (`reg.report_source(|prj, steps| …)`), so a step of any plugin serves the definitions of every project; a definition that names a step no enabled plugin has, or whose step fails, gives a table that says so (`Table::failed`: its report blocks keep their pages), never the table without the step. A row with more values than there are columns is refused, a shorter one is filled up. `list_report_steps` lists the steps. An external plugin declares them with `report_steps` in its answer to `describe` and answers the request `report_step`.
 
-A step registered with `reg.report_step` reads everything, so the definition naming it is computed again for every analysis. `reg.report_step_reads(name, title, &[Area::…], |rd, table| …)` declares what the step reads: it gets the table and a `Reader` of those areas (`Layout`, `Parts`, `Pages`, `Rest`, `Netlist`, `Open`, `Connections`, `Index`, `Ends`, `Forms`, `Template`, `Info`, `Printing`, `Routing`, `Field`, `Wiring`, `OpenWires`, `DuctFill`, `Issues`), and the definition's table is kept while the areas of the definition, those of the step and the definition stay as they are. Each registration of a step is another for the queries, so a plugin loaded again never serves a table of its step before. `list_report_steps` gives the areas of such a step as `reads`. An external plugin declares them with `reads` of a step in `report_steps` (`layout`, `parts`, `pages`, `rest`, as for reports): the request `report_step` then carries the project with only those areas; without `reads`, or with a name the host does not know, the step reads everything. A definition with a step and nothing else (no columns, formats or total row) lists no objects: the step makes the whole table, and only the areas of the step are read. The built-in reports that formats do not give run this way; their functions are steps by the names of the reports (`short_circuit`, `cable_diagram`), which the definitions of a project can name too.
+A step registered with `reg.report_step` reads everything, so the definition naming it is computed again for every analysis. `reg.report_step_reads(name, title, &[Area::…], |rd, table| …)` declares what the step reads: it gets the table and a `Reader` of those areas (`Layout`, `Parts`, `Pages`, `Rest`, `Netlist`, `Open`, `Connections`, `Index`, `Ends`, `Forms`, `Template`, `Info`, `Printing`, `Routing`, `Field`, `Wiring`, `OpenWires`, `DuctFill`, `Issues`), and the definition's table is kept while the areas of the definition, those of the step and the definition stay as they are. Each registration of a step is another for the queries, so a plugin loaded again never serves a table of its step before. `list_report_steps` gives the areas of such a step as `reads`. An external plugin declares them with `reads` of a step in `report_steps` (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`, as for reports): the request `report_step` then carries the project with only those areas; without `reads`, or with a name the host does not know, the step reads everything. A definition with a step and nothing else (no columns, formats or total row) lists no objects: the step makes the whole table, and only the areas of the step are read. The built-in reports that formats do not give run this way; their functions are steps by the names of the reports (`short_circuit`, `cable_diagram`), which the definitions of a project can name too.
 
 The tables of the reports are queries (`openecraft_core::report_queries`): kept while the
 project and the language are as they were. A report added with `reg.report(…)` reads
@@ -242,7 +242,7 @@ order, and each of the `inputs` is a text that keeps the objects where one of it
 `devices_by_type`, for the pages `pages` and `pages_by_structure` (levels `section`,
 `page_tree` and `panel_layout`), and `connections` and `cables`. The root `wire_unit` lists the numbering units of the
 connections, made from the analysis; a unit is the object `wire:<id>` of its first wire and its
-formats read `wire.number`, `wire.points` and `wire.name`. The views `messages` (root `issue`: the messages of the check by the category of their
+formats read `wire.number`, `wire.points`, `wire.name`, `wire.source`, `wire.target` (the devices of its first connection), `wire.potential`, `wire.color`, `wire.cross_section`, `wire.class`, `wire.cable` and `wire.page`. The views `messages` (root `issue`: the messages of the check by the category of their
 check, each the object `issue:<key>` of its finding; names `issue.severity`, `issue.check`, `issue.message`,
 `issue.code`, `issue.page`, `issue.object`, `issue.category`, `issue.accepted`) and `comments` (root `comment`:
 the comments of the review, `comment:<id>`; names `comment.number`, `comment.status`, `comment.page`,
@@ -926,7 +926,7 @@ lose the class and take their values from the potential or the default again
 none; an unknown name is refused).
 
 The `physical_wire_routes` feature advertises contact-aware conductor tracing.
-`list_connections` includes `route_traced` and `wires` (native page ID and wire ID).
+`list_connections` includes `route_traced`, `kind`, `administration` and `wires` (native page ID and wire ID).
 Each connection also has a `key`, its two connection points sorted, written
 `<symbol id>:<pin>-<symbol id>:<pin>` (pin index from 0): exchanging the ends, a
 rename and a move keep it, reconnecting an end changes it. The points of a net of three or
@@ -952,6 +952,9 @@ is reported by `orphan_definition_point`. Planning the same connection again
 changes its point; a planned point whose connection is drawn is reported by
 `conflicting_definition_points`. Automatic numbering does not give its number to
 another connection.
+`place_definition_points` (`page`, a line of two `points`, not snapped to the grid) places a point on every wire
+the line crosses and answers `ids`, `points` (`id`, `line`, `x`, `y`) and `wires_changed`; a point
+already there is used again. `update_definition_points` (`page`, `ids`) changes only the values given.
 The cores of a cable carry connections by key (roadmap 2.29): `assign_core` (`cable`, `core`,
 `connection` as the `key` of `list_connections`; without it the core is freed) refuses a
 connection another core carries, `set_core_spare` marks a spare core, `add_shield` (`extent`
@@ -1042,6 +1045,8 @@ Racks are rows of their station (`racks` of a station in `get_plc_hardware`: num
 The PLC structure (F10.1): `set_configuration_project` creates, renames or removes a configuration project, which groups stations for an exchange (`configurations` in `get_plc_hardware`); `set_station` takes it as `configuration`, by name, and a station refers to it by a hidden ID. `set_plc_card` sets the structure data of a card: `cpu` with its `cpu_name`, `bus_coupler`, `power_supply`, `bus_distributor` and `on_head` (placed on the head station of its rack; a head station is a card with the CPU or the bus coupler), and refuses a tag that is no PLC device (a PLC box of the schematic, a configured card or a device with a PLC part). `set_plc_subdevice` edits up to 12 subdevices of a card by index (name, position, start bytes, data lengths, safety addresses, type designation, index in file with its prefix `D/`, `R/`, `DAP/` or `M/`). The cards of a rack are listed in the order of its table (`cards` of a rack): `move_plc_card` puts one before another, `number_rack` numbers their slots in that order from `start` by `step`. Names of configuration projects and CPUs contain no period. `plc_hardware` reports a configuration project without a CPU on a main rack, a CPU without a name, a CPU name used twice, a card on a head station its rack lacks and subdevices without name or position or with an index or position used twice.
 
 PLC points and drives (F10.1): `set_plc_point` sets the function definition group of a PLC point (`group`: `io`, `power_supply`, `card_supply` or `variable`, the property `plc.function_group`) and the subdevice of its card it belongs to (`subdevice`, 1 to 12, `plc.subdevice`). A supply point (`power_supply`, `card_supply`) has no direction and gets no address: `get_plc_points` lists it with the kind `PS` or `CS`, and several of them may share one description. A card is addressed from its start byte, the points of a subdevice from the start bytes of the subdevice; those of a subdevice without start bytes count with the card (`readdress`). `set_drive` puts a function into a drive by name (`function.drive[1]` to `function.drive[64]`) or takes it out of one, and sets its device type (`function.drive_device_type`; a function without one shows that of its part, `part.drive_device_type`); `get_drives` lists the drives with their functions. `plc_hardware` reports a point that names a subdevice its card lacks.
+
+PLC channels (F10.2): `set_plc_point` also sets the channel designation of a point (`channel`, the property `plc.channel_designation`), its signal type (`signal_type`: `DI`, `DO`, `AI`, `AO`, `F-DI`, `F-DO`, or two of them such as `DI/DO` for a multi-function point, `plc.signal_type`), its signal range (`signal_range`, `plc.signal_range`) and its data type (`data_type`, `plc.data_type`). A point without its own value shows that of the point its card keeps with its designation, then that of the function template of the card's part it fills: a template has the optional fields `channel`, `signal_type`, `signal_range` and `data_type`. `get_plc_points` gives `signal_type`, `signal_range` and `placed`; a point of two functions has the kind of both (`DI/DO`), and its direction and address stay those of its symbol. `set_plc_card_point` keeps a point on a card without a placed symbol (`card`, `designation` unique on the card, channel data, `address`, `symbolic`, `comment`; `remove`): `get_plc_points` lists it with `placed: false` and the unplaced functions offer it until a point of the card with its designation is placed. The open PLC functions of the part of a card without a device description are offered there too, with their channel and signal range.
 
 Address areas (`areas` of a module in `get_plc_hardware`, as `I0:16`: inputs or outputs, start byte, size in bits) are derived from the start bytes and the description of a card. `set_plc_card` takes `areas` to store them, which sets the start bytes too; a new start byte moves stored areas with it, and an empty text goes back to the derived ones. `plc_hardware` reports two cards of one address space whose areas share a bit. `terminal_strips_and_plc` reports a symbolic address used by more than one point of an address space, without regard to case.
 
@@ -1380,6 +1385,10 @@ error. Item queries return `rotation` and `effective_rotation`.
 `arrange_panel_items(action: "rotate")` turns selected items 90 degrees around their
 centres and swaps width and height, matching the editor Rotate action.
 
+`move_panel_items(ids, dx, dy)` moves items on their face with everything mounted on them
+and answers every item that moved; a device moved without its rail snaps onto the rail it
+comes to lie on.
+
 Optional boolean parameters in the editor offer Use plugin default, Enabled and
 Disabled. The first omits the argument so external plugins retain their documented
 defaults; explicit false remains distinct from omission in every frontend.
@@ -1505,10 +1514,6 @@ Hosts advertising `function_io_points` also resolve `function.io_address[n]`, `f
 function text and the cross reference of its n-th I/O point by address. They are read-only and empty without such a
 point; `function.io_location[n]` keeps its link to the point. A symbol with all channels of a card on it shows the
 address and the comment of its n-th channel instead, without a location.
-
-Hosts advertising `function_station_modules` resolve the read-only `function.station_modules`: at the head of a PLC
-station a line per card with its device tag, function text and location, at a card the head of its station. In the
-drawing each line links to the module.
 
 ### Property paths and queries
 
