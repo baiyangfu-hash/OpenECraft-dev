@@ -378,6 +378,10 @@ impl App {
                 if let Some((name, bytes)) = out.xlsx {
                     self.export_bytes(&ctx, name, ("Excel", "xlsx"), &bytes);
                 }
+                if let Some(p) = out.profile {
+                    let e = self.plugins.exporter(&p.exporter).cloned();
+                    self.run_profile(&ctx, &p, e.as_ref());
+                }
                 if let Some(kind) = out.import {
                     self.io.open(&ctx, Purpose::Table(kind));
                 }
@@ -462,6 +466,19 @@ impl App {
                 }
                 if let Some((page, id)) = out.jump {
                     self.goto(page, id);
+                }
+            }
+            T::Machining => {
+                let out = super::machining_ui::machining_pane(&mut self.session, &self.plugins, &mut self.machining_ui, self.panel_ui.enclosure, ui);
+                let ctx = ui.ctx().clone();
+                if let Some(e) = out.error {
+                    self.notify_error(&ctx, e);
+                }
+                if let Some(n) = out.note {
+                    self.notify_ok(&ctx, n);
+                }
+                if let Some((name, ext, content)) = out.save {
+                    self.export_bytes(&ctx, name, (tr("CNC programs"), ext), &content);
                 }
             }
             T::Plugs => {
@@ -1048,6 +1065,9 @@ impl App {
         } else if out.open_properties && !(out.double_clicked && self.double_click_shows_layout(&ctx)) {
             self.open_properties(&ctx);
         }
+        if let Some(items) = out.layout_items {
+            self.picked_on_mounting_page(items);
+        }
         if let Some(url) = out.open_url {
             ctx.open_url(egui::OpenUrl::new_tab(url));
         }
@@ -1210,6 +1230,16 @@ impl App {
     /// Right click on the page: the commands for the selection or the page.
     /// On a page that cannot be edited only the entries that change nothing are shown.
     fn page_context_menu(&mut self, ui: &mut egui::Ui) {
+        if self.mounted_picked() {
+            for c in [Cmd::Rotate, Cmd::Delete, Cmd::DeleteCompletely] {
+                self.cmd_button(ui, c);
+            }
+            ui.separator();
+            for c in [Cmd::ShowInLayout, Cmd::ShowIn3d, Cmd::ShowInSchematic] {
+                self.cmd_button(ui, c);
+            }
+            return;
+        }
         let has_sel = !self.editor.selection.is_empty();
         let editable = self.page_editable();
         let shown = |c: Cmd| editable || !crate::commands::changes_page(c);
