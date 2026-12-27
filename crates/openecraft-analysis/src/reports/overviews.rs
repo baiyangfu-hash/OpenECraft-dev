@@ -81,13 +81,13 @@ pub(super) fn companies(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns
     ]);
     let used: BTreeSet<String> = used_parts(prj, idx, wiring, conns).into_iter().map(|u| u.part).collect();
     let used: Vec<_> = used.iter().map(|n| (n, openecraft_core::parts::find_part(prj, None, n))).collect();
-    let roles: [(&str, fn(&Part) -> &str); 2] = [(tr("Manufacturer"), |p| &p.manufacturer), (tr("Supplier"), |p| &p.supplier)];
-    for (role, of) in roles {
-        let mut by_name: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (role, supplier) in [(tr("Manufacturer"), false), (tr("Supplier"), true)] {
+        let of = |p: &Part| if supplier { p.supplier.trim().to_string() } else { p.manufacturer.trim().to_string() };
+        let mut by_name: BTreeMap<String, Vec<&str>> = BTreeMap::new();
         for (number, part) in &used {
-            by_name.entry(part.as_deref().map(|p| of(p).trim()).unwrap_or_default()).or_default().push(number);
+            by_name.entry(part.as_deref().map(of).unwrap_or_default()).or_default().push(number);
         }
-        let mut names: Vec<&str> = by_name.keys().copied().collect();
+        let mut names: Vec<&str> = by_name.keys().map(String::as_str).collect();
         names.sort_by(|a, b| a.is_empty().cmp(&b.is_empty()).then_with(|| natural_cmp(a, b)));
         for name in names {
             let numbers = &by_name[name];
@@ -147,7 +147,9 @@ pub(super) fn symbol_overview(prj: &Project) -> Table {
         (tr_const!("Count"), 0.5),
         (tr_const!("Pages"), 2.4),
     ]);
-    let mut used: BTreeMap<&str, (usize, BTreeSet<usize>, (usize, u64))> = BTreeMap::new();
+    /// How often a symbol is placed, its pages and its first placement.
+    type Use = (usize, BTreeSet<usize>, (usize, u64));
+    let mut used: BTreeMap<&str, Use> = BTreeMap::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
         for s in &pg.symbols {
             let u = used.entry(s.sym.as_str()).or_insert_with(|| (0, BTreeSet::new(), (pi, s.id)));
