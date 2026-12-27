@@ -178,6 +178,7 @@ Add user	Gebruiker toevoegen
 Add view	Aanzicht toevoegen
 Added to both ends of the length for the cut length (insertion depth)	Wordt voor de snijlengte aan beide uiteinden bij de lengte opgeteld (insteekdiepte)
 Added to each cable end in the enclosure	Wordt aan elk kabeleinde in de behuizing toegevoegd
+Added to the device with the part	Wordt met het artikel aan het apparaat toegevoegd
 Added {} to Vault	{} toegevoegd aan Vault
 Additional power loss	Extra vermogensverlies
 Address scheme	Adresschema
@@ -953,6 +954,7 @@ Drawn as a connection dot; the routing stays	Getekend als verbindingspunt; de ro
 Drawn form	Getekend formulier
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Tekent gekozen plaatsingen van een symbool in het hele project met een ander symbool in één ongedaanmaakstap, zonder ze op de pagina's te selecteren
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Tekent de functie van het geselecteerde symbool nog een keer, bijv. op een eenlijnige of overzichtspagina: het nieuwe symbool toont de gegevens ervan
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Tekent de pagina's en de 3D-weergaven met OpenGL 3 / WebGL 2, veel sneller bij grote pagina's en ruimtes; uit: getekend door de processor
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen boven de andere van hun soort
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen onder de andere van hun soort
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tekent de strook met de klemmen en bruggen, de kabels met hun aders, of de koperrails voor de werkplaats, in plaats van een tabel; de kolommen van het formulier worden niet gebruikt
@@ -1250,6 +1252,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafische lijn
 Graphic rectangle	Grafische rechthoek
 Graphical form	Grafisch formulier
+Graphics card	Grafische kaart
 Greatest distance of the conductor holders on the roof and on the walls	Grootste afstand van de geleiderhouders op het dak en aan de muren
 Greatest distance of the posts along a table	Grootste afstand van de palen langs een tafel
 Greatest distance of the roof hooks along a rail	Grootste afstand van de dakhaken langs een rail
@@ -2534,6 +2537,7 @@ Representation {} added to macro {}	Weergave {} toegevoegd aan macro {}
 Representation {} of macro {} replaced	Weergave {} van macro {} vervangen
 Requester	Aanvrager
 Required in the surroundings	Vereist in de omgeving
+Required: it comes with the part	Verplicht: komt met het artikel mee
 Reservation	Reservering
 Reservations	Reserveringen
 Reserve per cable end	Toeslag per kabeleinde
@@ -3561,6 +3565,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Of de kolommen op elke pagina opnieuw beginnen of doorlopen over de pagina's van het project of van dezelfde structuur
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Terwijl een gereedschap op een punt wacht: typ het in mm als x y vanaf het basispunt, @dx dy of @lengte<hoek vanaf het laatste punt, of !x y op de pagina; werkt als een klik
 Who created the project on the project server and when; not the drawing author below	Wie het project op de projectserver heeft aangemaakt en wanneer; niet de auteur van de tekening hieronder
+Whole accessory list: {}	Hele accessoirelijst: {}
 Whole building	Heel gebouw
 Whole line-up	Hele rij
 Whole words	Hele woorden
