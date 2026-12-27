@@ -150,6 +150,40 @@ fn a_line_is_found_by_its_text_and_names_a_few_changes() {
     assert_eq!(found.entries[0].segment, "12/2026-12-03-a1b2.jsonl");
 }
 
+/// Roadmap 2.25 PR 3: the comparison names who deleted what it misses.
+#[test]
+fn a_deletion_is_told_with_its_author_and_time() {
+    use crate::model::Cable;
+    let (fs, _) = plant();
+    let found = deletions(&fs, dir(), [20, 21, 99, 11, 12345]);
+    let ids: Vec<u64> = found.found.keys().copied().collect();
+    // The page, the symbol deleted before it and the device; 11 is there and nothing knows 12345.
+    assert_eq!((ids, found.cleaned.clone()), (vec![20, 21, 99], None));
+    let page = &found.found[&20];
+    assert_eq!((page.author.as_str(), page.command.as_str(), page.client.as_str(), page.front_end), ("Ann", "edit", "12", Origin::Editor));
+    assert!(found.found[&21].time < page.time, "each with its own line");
+
+    // What lies on a deleted page goes with it, a cable by the list without it.
+    let cables = |ids: &[u64]| std::sync::Arc::new(FieldValue::cables(ids.iter().map(|id| Cable { id: *id, ..Default::default() }).collect()));
+    let whole = TypedOp::Delete { at: at(PROJECT), object: Object::Page(Box::new(page_of(30, 31))) };
+    let fs = MemoryFs::default();
+    let lines = [
+        line(1, vec![whole]),
+        line(2, vec![TypedOp::SetField { before: cables(&[40, 41]), after: cables(&[41, 42]) }]),
+        // Taken back by undo, so another way than a line made it go in the end.
+        line(3, vec![TypedOp::Delete { at: at(PROJECT), object: Object::Page(Box::new(page_of(50, 51))) }]),
+        line(4, vec![TypedOp::Create { at: at(PROJECT), object: Object::Page(Box::new(page_of(50, 51))) }]),
+    ];
+    keep(&fs, dir(), &lines).unwrap();
+    let found = deletions(&fs, dir(), [30, 31, 40, 41, 42, 50, 51]);
+    assert_eq!(found.found.keys().copied().collect::<Vec<_>>(), [30, 31, 40]);
+    assert_eq!(deletions(&MemoryFs::default(), dir(), [30]), Deletions::default());
+}
+
+fn page_of(id: u64, symbol_id: u64) -> Page {
+    page(id, vec![symbol(symbol_id, "-K1")])
+}
+
 #[test]
 fn a_clean_up_is_named_with_the_lines_that_stay() {
     let fs = MemoryFs::default();

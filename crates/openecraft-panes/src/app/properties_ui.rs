@@ -812,9 +812,14 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
                 return;
             };
             let classes = ObjectClass::ALL;
-            if scheme.builtin {
+            // One of a standard is changed there: shown, and copied to be changed.
+            let standard = prj.shadowed(props::KIND, &scheme.name);
+            if scheme.builtin || standard.is_some() {
                 card(ui, |ui| {
                     card_header(ui, &scheme.title());
+                    if let Some(standard) = standard {
+                        ui.label(tr_fmt!("Standard: {}", standard));
+                    }
                     for e in &scheme.entries {
                         ui.label(properties::def(prj, &e.key).map(|d| d.title_of(&e.key)).unwrap_or_else(|| e.key.clone()));
                     }
@@ -1271,7 +1276,7 @@ pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], 
         let fl = f.to_lowercase();
         egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
             for c in classes {
-                let defs: Vec<&PropDef> = properties::all_defs(prj).filter(|d| d.class == *c && (!editable || (!d.read_only && !d.field)) && !openecraft_core::settings::machine_only(&d.key) && level.is_none_or(|l| d.allows(l)) && (fl.is_empty() || d.title().to_lowercase().contains(&fl) || d.key.contains(&fl))).collect();
+                let defs: Vec<&PropDef> = properties::all_defs(prj).filter(|d| offered(d, *c, classes) && (!editable || (!d.read_only && !d.field && !d.is_list())) && !openecraft_core::settings::machine_only(&d.key) && level.is_none_or(|l| d.allows(l)) && (fl.is_empty() || d.title().to_lowercase().contains(&fl) || d.key.contains(&fl))).collect();
                 if defs.is_empty() {
                     continue;
                 }
@@ -1307,6 +1312,12 @@ pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], 
         }
     });
     picked
+}
+
+/// Whether a picker of properties of `classes` offers `d` under the class `c`: its own, and the lists of the device at
+/// its functions, whose symbols show them.
+fn offered(d: &PropDef, c: ObjectClass, classes: &[ObjectClass]) -> bool {
+    d.class == c || (c == ObjectClass::Function && d.class == ObjectClass::Device && d.is_list() && !classes.contains(&ObjectClass::Device))
 }
 
 /// The lists a symbol can show with a button that places all entries of one; gives its key and the distance of the entries in mm.
@@ -1476,6 +1487,7 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, st: &mut Proper
         }
         Step::DeleteScheme(name) => {
             edit_copy(session, "delete_property_scheme", |prj| {
+                prj.refuse_shadowed(props::KIND, &name)?;
                 if !prj.property_db.schemes.iter().any(|s| s.name == name) {
                     return Err(stale());
                 }
@@ -1487,12 +1499,14 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, st: &mut Proper
             }
         }
         Step::AddEntry(name, key) => edit_copy(session, "add_scheme_property", |prj| {
+            prj.refuse_shadowed(props::KIND, &name)?;
             let s = prj.property_db.schemes.iter_mut().find(|s| s.name == name).ok_or_else(stale)?;
             let y = s.entries.iter().map(|e| e.offset.y + 2.8).fold(0.0, f32::max);
             s.entries.push(PlacedProp { key, offset: openecraft_core::geom::p(0.0, y), ..Default::default() });
             Ok(())
         })?,
         Step::RemoveEntry(name, row, key) => edit_copy(session, "remove_scheme_property", |prj| {
+            prj.refuse_shadowed(props::KIND, &name)?;
             let s = prj.property_db.schemes.iter_mut().find(|s| s.name == name).ok_or_else(stale)?;
             if s.entries.get(row).is_none_or(|e| e.key != key) {
                 return Err(stale());
