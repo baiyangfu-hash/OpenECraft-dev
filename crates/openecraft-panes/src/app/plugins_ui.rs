@@ -402,9 +402,7 @@ impl PluginsUi {
             }
         }
         for n in &self.not_loaded {
-            let menu = row_menu::begin(ui, ("not loaded", &n.name));
             zip.add(&n.name, &n.bytes);
-            menu.end(ui);
         }
         zip.add(ANSWERS, &serde_json::to_vec(&self.trusted_files).unwrap_or_default());
         store.store(ARCHIVES_KEY, zip.finish());
@@ -850,7 +848,7 @@ pub fn plugin_commands_pane(prj: &Project, plugins: &Plugins, cmds: &mut PluginC
                             }
                             let enabled = command_enabled(plugins, closed, c);
                             let r = ui.add_enabled_ui(enabled, |ui| icons::text_button(ui, Icon::Plugin, &super::ribbon_ui::humanize(&c.name))).inner;
-                            if r.on_hover_text(text(&c.help)).refused(command_refusal(plugins, closed, c)).clicked() {
+                            if r.on_hover_text(text(&c.help)).refused(&command_refusal(plugins, closed, c)).clicked() {
                                 start = Some(c.clone());
                             }
                             ui.add(egui::Label::new(RichText::new(text(&c.help)).weak()).truncate());

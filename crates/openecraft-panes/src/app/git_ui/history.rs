@@ -53,7 +53,7 @@ pub(super) struct HistoryUi {
 }
 
 /// A row of the list.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Hash)]
 pub(super) enum Row {
     /// The origin of the lines below it: that of this line.
     Origin(usize),

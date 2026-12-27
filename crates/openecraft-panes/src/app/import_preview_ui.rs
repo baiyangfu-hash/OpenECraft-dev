@@ -622,7 +622,7 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                         }
                         ui.end_row();
                         for r in rows {
-                            let menu = row_menu::begin(ui, ("record", r.kind, &r.key));
+                            let menu = row_menu::begin(ui, ("record", format!("{:?}", r.kind), &r.key));
                             let mut on = if p.whole { selectable(r) } else { st.checked.contains(&r.key) };
                             if ui.add_enabled(selectable(r) && !p.whole, egui::Checkbox::without_text(&mut on)).offered_switch(tr("Select"), &mut on).changed() {
                                 if on {

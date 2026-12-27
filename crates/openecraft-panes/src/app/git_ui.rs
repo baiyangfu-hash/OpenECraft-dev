@@ -145,6 +145,17 @@ enum Line {
     File(String, FileChange),
 }
 
+impl Line {
+    /// What the line is about, for the menu of its row.
+    fn id(&self) -> (&str, Option<(Option<u64>, Option<u64>, Option<u64>, &str)>) {
+        match self {
+            Line::Heading(text) => (text, None),
+            Line::Object(records) => (records[0].object, Some((records[0].id, records[0].old_id, records[0].page, &records[0].name))),
+            Line::File(path, _) => (path, None),
+        }
+    }
+}
+
 /// The project of the last commit, for the Compare pane.
 pub struct Comparison {
     pub name: String,
@@ -692,7 +703,7 @@ fn list(found: &Found, commit: &mut commit::CommitUi, session: &Session, ui: &mu
     let height = ui.spacing().interact_size.y;
     egui::ScrollArea::both().auto_shrink([false, false]).show_rows(ui, height, found.lines.len(), |ui, rows| {
         for line in &found.lines[rows] {
-            let menu = row_menu::begin(ui, line);
+            let menu = row_menu::begin(ui, line.id());
             ui.horizontal(|ui| match line {
                 Line::Heading(text) => _ = ui.label(RichText::new(text).strong()),
                 Line::Object(records) => object_line(records, session, ui, out, compare),
