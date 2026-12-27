@@ -209,7 +209,7 @@ fn read(path: &Path) -> Result<Vec<u8>, String> {
 }
 
 pub(super) fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    std::fs::write(path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
+    openecraft_core::fsys::save_file(path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
 }
 
 /// Project files of a folder and its subfolders.
@@ -261,7 +261,7 @@ fn search_projects(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let mut b = Batch::default();
+    let mut b = Batch { by_program: true, ..Default::default() };
     if let Some(Value::Object(set)) = a.value("set") {
         for (k, v) in set {
             let v = match v {
@@ -473,6 +473,7 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool)
         if run.dry_run {
             opened = Some(run.project()?.clone());
         }
+        let start = run.state();
         for (i, (name, step_args)) in steps.iter().enumerate() {
             step = json!(i);
             let entry = super::lookup(run, name).ok_or_else(|| openecraft_api::coded(openecraft_api::ErrorKind::NotFound, tr_fmt!("Unknown command: {}. Run openecraft-cli help for a list.", name)))?;
@@ -488,6 +489,12 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool)
             answers.push(super::call(run, entry, &args)?);
             log.push(format!("{name}: ok"));
         }
+        // The steps are one batch for the report blocks that are out of date.
+        run.take_warnings();
+        if let Some(start) = start {
+            run.regenerate_after(start);
+        }
+        log.extend(run.take_warnings());
         step = json!("write");
         if !run.dry_run && run.unsaved() {
             run.write_back()?;
