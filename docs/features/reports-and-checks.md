@@ -340,7 +340,9 @@ fingerprints.
 
 **Working through the messages.** The Messages pane can show only the messages of the current page, of the
 *Selection* (what is selected on the page, and the devices of its symbols) or of one trade; checks that
-belong to no trade are shown with each. *Next message* (`Shift+F4`) and *Previous message* go through the
+belong to no trade are shown with each. The *Pages* and *Devices* panes mark a page or
+device with open errors or warnings by a coloured `!`; the mark tells how many when the pointer is over it. Notes and
+accepted messages give no mark. *Next message* (`Shift+F4`) and *Previous message* go through the
 messages shown, one after another, and show the object of each. Where a message is about several objects,
 such as two pages of one name, *Go to the other objects* in its context menu leads to them. The levels, the
 page and the trade chosen are kept after a restart.

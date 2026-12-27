@@ -224,6 +224,8 @@ pub struct App {
     work_area: String,
     /// The working section the page list is limited to, evaluated.
     page_filter: page_filter_ui::PageFilter,
+    /// The marks of the pages and devices with errors or warnings.
+    fault_marks: openecraft_panes::app::fault_marks::FaultMarks,
     structure_ui: structure_ui::StructureUi,
     properties_ui: properties_ui::PropertiesUi,
     projects_ui: projects_ui::ProjectsUi,
@@ -751,6 +753,7 @@ impl App {
             master_data: master_data.filter(|_| openecraft_ui::io::has_file_system()).map(|d| (std::path::PathBuf::from(&d), std::sync::Arc::new(std::sync::Mutex::new(openecraft_edz::master_data::MasterData::new(d))))),
             work_area: String::new(),
             page_filter: Default::default(),
+            fault_marks: Default::default(),
             structure_ui: Default::default(),
             properties_ui: Default::default(),
             projects_ui,

@@ -376,7 +376,9 @@ empreintes.
 
 **Parcourir les messages.** Le volet Messages peut ne montrer que les messages de la page actuelle, de la
 *Sélection* (ce qui est sélectionné sur la page, et les appareils de ses symboles) ou d'un corps de métier ;
-les vérifications sans corps de métier apparaissent avec chacun. *Message suivant* (`Maj+F4`) et *Message
+les vérifications sans corps de métier apparaissent avec chacun. Les volets
+*Pages* et *Appareils* marquent d'un `!` en couleur les pages et les appareils qui ont des erreurs ou des avertissements
+ouverts ; le pointeur dessus en montre le nombre. Les remarques et les messages acceptés ne donnent pas de marque. *Message suivant* (`Maj+F4`) et *Message
 précédent* parcourent les messages affichés l'un après l'autre et montrent l'objet de chacun. Si un message
 porte sur plusieurs objets, par exemple deux pages du même nom, *Aller aux autres objets* dans son menu
 contextuel y mène. Les niveaux, la page et le corps de métier choisis sont conservés après un redémarrage.

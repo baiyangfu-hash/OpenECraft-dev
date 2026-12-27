@@ -49,6 +49,7 @@ pub mod monitors_ui;
 pub mod page_views_ui;
 pub mod pane_windows_ui;
 pub mod project_windows_ui;
+pub mod fault_marks;
 pub mod files;
 pub mod find_ui;
 pub mod help_pane;
