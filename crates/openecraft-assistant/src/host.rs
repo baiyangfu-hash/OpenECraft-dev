@@ -387,7 +387,7 @@ pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("import_kicad", MACHINE), ("import_dictionary", MACHINE), ("index_projects", MACHINE), ("search_projects", MACHINE),
     ("batch_project_properties", MACHINE), ("run_script", MACHINE), ("archive_info", MACHINE), ("extract_subproject", MACHINE), ("insert_subproject", MACHINE),
     ("copy_pages_from_project", MACHINE), ("import_dxf", MACHINE), ("import_dwg", MACHINE), ("add_reference_drawing", MACHINE),
-    ("reload_reference_drawings", MACHINE), ("import_pdf_comments", MACHINE), ("enclosure_systems", MACHINE), ("import_floor_plan", MACHINE),
+    ("reload_reference_drawings", MACHINE), ("collect_referenced_files", MACHINE), ("export_collected_file", MACHINE), ("import_pdf_comments", MACHINE), ("enclosure_systems", MACHINE), ("import_floor_plan", MACHINE),
     ("import_eplan_symbols", MACHINE), ("import_device_descriptions", MACHINE), ("import_aml", MACHINE), ("plugins", MACHINE),
     ("export_property_library", MACHINE), ("import_property_library", MACHINE),
     ("output_reports", MACHINE), ("add_document_page", MACHINE), ("export_document", MACHINE),
@@ -424,7 +424,7 @@ pub trait Workspace {
     fn change(&mut self, name: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String>;
 
     /// The project folder of the open project and its file system, for the tools on the folder
-    /// (`library_history`, `sync_library`, `project_history`); none for a project that is not in one.
+    /// (`library_history`, `sync_library`, `project_history`, `list_deletions`); none for a project that is not in one.
     fn folder(&self) -> Option<(Fs, PathBuf)> {
         None
     }
@@ -797,11 +797,11 @@ file is saved the first time by the user (File > Save as)",
 );
 
 /// Tools of the editor on the project folder, offered when the open project is in one.
-const FOLDER_TOOLS: [&FolderTool; 4] = [&library_tools::HISTORY, &library_tools::SYNC, &library_tools::FILES, &history_tools::QUERY];
+const FOLDER_TOOLS: [&FolderTool; 5] = [&library_tools::HISTORY, &library_tools::SYNC, &library_tools::FILES, &history_tools::QUERY, &history_tools::DELETIONS];
 
 /// The tools offered by the assistant of the editor.
 pub fn editor_offer() -> Offer {
-    Offer::listing(["core", "get_selection", "show_items", "open_page", "close_page", "set_selection", "preview", library_tools::HISTORY.name, library_tools::SYNC.name, library_tools::FILES.name, history_tools::QUERY.name].map(String::from).to_vec())
+    Offer::listing(["core", "get_selection", "show_items", "open_page", "close_page", "set_selection", "preview", library_tools::HISTORY.name, library_tools::SYNC.name, library_tools::FILES.name, history_tools::QUERY.name, history_tools::DELETIONS.name].map(String::from).to_vec())
 }
 
 /// A tool on the project folder as a host offers it.
@@ -945,7 +945,7 @@ pub fn editor_tools(plugins: &Plugins) -> Vec<ToolInfo> {
 
 /// What a call of a tool of [`editor_tools`] or of a stored script of `prj` does.
 pub fn editor_effect(plugins: &Plugins, prj: &Project, name: &str, args: &Map<String, Value>) -> Option<Effect> {
-    if EDITOR_TOOLS.iter().any(|(n, ..)| *n == name) || name == library_tools::HISTORY.name || name == history_tools::QUERY.name {
+    if EDITOR_TOOLS.iter().any(|(n, ..)| *n == name) || [library_tools::HISTORY.name, history_tools::QUERY.name, history_tools::DELETIONS.name].contains(&name) {
         return Some(Effect::Read);
     }
     // It writes the file of the project: allowed by the user as a change is.
@@ -1012,6 +1012,9 @@ impl Host for EditorHost<'_> {
             work.fold()?;
             if tool.name == history_tools::QUERY.name {
                 return history_tools::query(&*fs, &dir, &a);
+            }
+            if tool.name == history_tools::DELETIONS.name {
+                return history_tools::deletions(&*fs, &dir, work.project(), &a);
             }
             if tool.name == library_tools::HISTORY.name {
                 return library_tools::history(work.project(), Some(&history::library(&*fs, &dir)), &a);

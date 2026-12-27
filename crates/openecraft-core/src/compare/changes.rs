@@ -96,7 +96,7 @@ pub fn step(a: &Project, b: &Project, i: usize) -> Vec<ObjectChange> {
         3 => {
             listed("Cable", &crate::properties::cables_with_rows(a), &crate::properties::cables_with_rows(b), |c| (Some(c.id), c.tag.clone()), &mut out);
             listed("Harness", &a.harnesses, &b.harnesses, |h| (Some(h.id), h.tag.clone()), &mut out);
-            listed("Enclosure", &a.layout.enclosures, &b.layout.enclosures, |e| (Some(e.id), e.name.clone()), &mut out);
+            listed("Enclosure", a.layout.enclosures.as_arcs(), b.layout.enclosures.as_arcs(), |e| (Some(e.id), e.name.clone()), &mut out);
         }
         4 => {
             listed("Part", &a.parts, &b.parts, |p| (None, p.number.clone()), &mut out);
@@ -138,7 +138,7 @@ pub fn unlisted(a: &Project, b: &Project) -> Vec<&'static str> {
         left out: [
             // Compared by `changes`.
             info, pages, parts, devices, layout, cables, wire_numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, harnesses, symbols, forms,
-            report_blocks, configuration, marking, fluid, pct_loops, languages, structures, page_templates, page_types, scripts, numbering_schemes, record_kinds, records, layers, line_types, default_layers, workflow, standards,
+            report_blocks, configuration, marking, fluid, pct_loops, languages, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, workflow, standards,
             // Follow from other changes, or are not stored.
             format, baselines, names, stored_names, library_ids, property_rows, next_id, client, id_floor, symbol_cache, function_places,
         ]

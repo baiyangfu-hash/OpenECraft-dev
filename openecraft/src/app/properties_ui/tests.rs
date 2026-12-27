@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 use crate::session::Session;
 use openecraft_api::Plugins;
@@ -60,10 +61,6 @@ fn plugins() -> Plugins {
     Plugins::new(Vec::<String>::new())
 }
 
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
 fn command(session: &Session) -> String {
     session.history.log().entries().last().unwrap().txn.command.clone()
 }
@@ -115,7 +112,7 @@ fn drawing_every_tab_writes_nothing() {
     app.properties_ui.function = "user.relay".into();
     app.properties_ui.scheme = "Plate".into();
     let (before, rev, writes) = (project(&app.session), app.session.history.rev, app.session.prj.writes());
-    for tab in [Tab::Definitions, Tab::Functions, Tab::Schemes, Tab::Values] {
+    for tab in [Tab::Definitions, Tab::Functions, Tab::Schemes, Tab::Values, Tab::Gallery] {
         app.properties_ui.tab = tab;
         for _ in 0..2 {
             draw(&mut app, &ctx);
