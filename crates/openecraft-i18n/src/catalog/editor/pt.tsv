@@ -624,7 +624,6 @@ Connect an AI service…	Conectar um serviço de IA…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Conecte o serviço de IA de sua escolha: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, um modelo neste computador (Ollama, LM Studio) ou qualquer serviço com a interface da OpenAI.
 Connected to:	Conectado a:
 Connection classes	Classes de conexão
-Connection definition point	Ponto de definição de conexão
 Connection definition point: defines number, colour, cross-section and cable core of a connection	Ponto de definição de conexão: define o número, a cor, a seção transversal e a veia de cabo de uma conexão
 Connection point designations	Designações dos pontos de conexão
 Connection points 1 and 2 are connected inside	Os pontos de conexão 1 e 2 estão interligados internamente
@@ -1391,7 +1390,6 @@ In the middle of the first wire	No meio do primeiro fio
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	No meio da água frontal ou direita, num telhado plano inclinado para a frente; mova-o para o seu lugar
 In the project	No projeto
 In the structure of the current page	Na estrutura da página atual
-Include manually set numbers	Incluir números definidos manualmente
 Incoming point	Ponto de entrada
 Increment	Incremento
 Index	Índice
@@ -1944,7 +1942,6 @@ Number the pages with every generation	Numerar as páginas a cada geração
 Number wires	Numerar fios
 Number within the section if the target is in the same section	Número na seção se o destino estiver na mesma seção
 Numbering	Numeração
-Numbers removed from {} wires	Números removidos de {} fios
 Numeric	Numérico
 Observer	Observador
 Of the outer diameter, as laid fixed	Do diâmetro exterior, em instalação fixa
@@ -2990,7 +2987,6 @@ Symbols using it keep their placed properties	Os símbolos que o utilizam mantê
 Symbols, macros, devices and unplaced functions: search, favorites, recently used	Símbolos, macros, dispositivos e funções não posicionadas: pesquisa, favoritos, usados recentemente
 Synchronize	Sincronizar
 Synchronize function texts	Sincronizar textos de função
-Synchronize project parts from database	Sincronizar peças do projeto a partir do banco de dados
 T-connections	Junções em T
 Tab	Tabulação
 Table import failed: {}	Falha na importação da tabela: {}
@@ -3412,7 +3408,6 @@ Update report blocks	Atualizar blocos de relatório
 Update {} changed macros	Atualizar {} macros alteradas
 Updates	Atualizações
 Updates are looked for at every start of this installation ({})	As atualizações são procuradas a cada início desta instalação ({})
-Updates the project parts with the current database data	Atualiza as peças do projeto com os dados atuais do banco de dados
 Updating the 3D routing	Atualizando o roteamento 3D
 Upgrade	Converter
 Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.	Converter {} do formato de arquivo {} para {}? Salvar sobrescreve o original: nenhum backup é mantido.

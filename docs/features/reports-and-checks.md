@@ -28,6 +28,8 @@ identifier of the structure management and every code of the page aspects (`=POW
 the levels of the page tree first: the legend at the front of the documentation.
 *Cable totals per type* sums the cable lengths per part (cables without a part per
 type, cores and cross-section) with a total row; cables without a length add `+ ?`.
+It names the longest cable and, for a part with `Stock length: 100 m` in its data, the drums
+to order: no cable is made of two pieces, so three cables of 57 m need three drums of 100 m.
 *Duct and rail totals (stock bars)* sums the cut lengths of the wiring ducts and
 mounting rails of all enclosures per part and gives the bars to order: of the length
 in the part's data `Stock length: 2000 mm`, else of the length of a part sold by the
@@ -330,6 +332,12 @@ placeholders (`{Device tag}`, `{Part number}` …), `{report}` and the title blo
 placeholders. The form editor (*Report forms › Own drawn form*) starts from the
 report's table and shows the page with its real rows while lines, rectangles and
 texts are added and dragged.
+
+*Choose view › Filter…* lists only the objects whose properties fit: lines of property,
+operator (*contains*, *is* with `*`, `?` and alternatives such as `K*; Q?`, *less than*,
+*greater than*, *is empty*) and value, each also negated, of which all or one have to hold. A
+built-in view is stored as a filtered copy in the project. A filter the lines cannot say is
+edited as an expression. Command: `set_view_filter`.
 
 ![The graphical form of the terminal diagram with end brackets, end plates and the targets of every terminal](../images/terminal-diagram.png)
 
