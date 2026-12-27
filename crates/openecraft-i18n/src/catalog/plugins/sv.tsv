@@ -1773,7 +1773,6 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {} is an enclosure already	{} är redan en kapsling
 {} is no EPLAN variant of part {} and no symbol of the project	{} är varken en EPLAN-variant av artikeln {} eller en symbol i projektet
 {} is not a connection point (TAG:PIN)	{} är inte en anslutningspunkt (TAG:PIN)
-{} is not a language of the project	{} är inte ett språk i projektet
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} är ingen meddelandekod som check visar (t.ex. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} är inget meddelandefingeravtryck som check visar (code:hash:item)
 {} is not in that section	{} ligger inte i det avsnittet
