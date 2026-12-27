@@ -651,8 +651,9 @@ pub(super) fn project_files(fs: &dyn FileSystem, manifest: &Path) -> Result<File
     paths.map(|(rel, path)| fs.read(&path).map(|content| (rel, content)).map_err(|e| cannot_read(&path, &e))).collect()
 }
 
-/// Forgets what this process knows of the files of `manifest`: their file system in memory goes.
-pub(super) fn forget(fs: &Fs, manifest: &Path) {
+/// Forgets what this process knows of the files of `manifest`: their file system in memory goes, or a new folder that
+/// was not finished is removed.
+pub fn forget(fs: &Fs, manifest: &Path) {
     if let Ok(mut all) = SEEN.lock() {
         all.remove(&(fs.id(), manifest.to_path_buf()));
     }

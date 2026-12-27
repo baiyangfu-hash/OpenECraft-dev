@@ -1503,9 +1503,12 @@ it runs at once on the calling thread; the command line and the servers do not u
   (`NewFolder`): it changes nothing the job did not make, and keeps the manifest under another name (`.saving`), so that
   no program can open the folder yet. After an error the files the job wrote go, if they still have its content, and the
   folders it made, if they are empty; a crash leaves them, without a project, and the next Save as to the folder says so. The session stays in the folder of before
-  until the job is over: the edits made meanwhile have lines in its journal. Then the manifest gets its name (`Session::name_place`;
-  tried again for a minute, or five seconds where the window waits, while a sync client or a virus scanner holds the
-  file or the share does not answer; if it stays held, a job removes the files) and the session moves
+  until the job is over: the edits made meanwhile have lines in its journal. A second job gives the manifest its name
+  (`NewFolder::finish_within`): it tries for a minute while a sync client or a virus scanner holds the file or the share
+  does not answer, then it tells the error, and a job nobody waits for removes the files (until the share is out of reach). Meanwhile the folder of before is written as ever; what needs its files waits half a
+  second, once, and leaves the Save as alone (`Session::finish_fold`). What leaves the project waits five seconds for the name (`Session::finish_save_as`), but without a limit for
+  the job that writes the files, as for every fold: a large copy, or a share that stops to answer meanwhile, holds the window that long:
+  the window stays open while the copy is not there or its error was not seen. Then the session moves
   (`Session::move_to`): file name, project ID, client number, journal, host and drawings are those of the
   new folder, whose journal gets the lines of these edits too (or the program that hosts the folder on a share, if this
   one could not at once), and a fold beside the window writes them into its files. They stay in the folder of before as well: its next open replays
