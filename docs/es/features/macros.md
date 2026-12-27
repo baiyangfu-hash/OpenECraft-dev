@@ -51,6 +51,11 @@ página)** coloca una macro de ventana con el ratón, **➕ Insertar como págin
 inserta una macro de página después de la página abierta, y **Eliminar macro** quita la
 macro de la biblioteca.
 
+Una macro de ventana permanece en el cursor tras un clic, para colocarla varias veces: cada colocación es una caja de macro
+con identificadores propios y un paso de deshacer propio. Tab (*Ajustes › Atajos de teclado*) cambia la vista previa a la variante
+siguiente, cuyo nombre aparece en la indicación; las variantes que no aceptan los valores dados se saltan. Esc o un clic
+derecho termina y selecciona la macro colocada en último lugar.
+
 **Macros 3D** de la disposición del armario: un conjunto insertado a partir de una macro
 3D la recuerda. Guardar de nuevo una macro 3D con su nombre (*Guardar como macro 3D…*) o un *Sincronizar biblioteca* que la cambia
 (*Actualizar las macros 3D colocadas*) da a cada uno de sus conjuntos los nuevos

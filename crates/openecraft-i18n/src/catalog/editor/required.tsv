@@ -847,6 +847,8 @@ Click the wire, cable or tube that is to follow another one · Esc: stop	Leitung
 Click the wire, cable or tube to lay by hand · Esc: stop	Leitung, Kabel oder Schlauch anklicken, der von Hand verlegt werden soll · Esc: beenden	Cliquer sur le fil, câble ou tube à poser à la main · Échap : arrêter	Clic en el hilo, cable o tubo que se tiende a mano · Esc: terminar
 Click to add a node of the route network	Klicken, um einen Knoten des Trassennetzes hinzuzufügen	Cliquer pour ajouter un nœud au réseau de cheminement	Haga clic para añadir un nodo a la red de recorridos
 Click to add to the selected text.	Klicken Sie, um zum gewählten Text hinzuzufügen.	Cliquez pour ajouter au texte sélectionné.	Haz clic para añadir al texto seleccionado.
+Click to insert {} (variant {}) · {} next variant · Esc or right click to finish	Klicken zum Einfügen von {} (Variante {}) · {} nächste Variante · Esc oder Rechtsklick beendet	Cliquer pour insérer {} (variante {}) · {} variante suivante · Échap ou clic droit pour terminer	Haga clic para insertar {} (variante {}) · {} siguiente variante · Esc o clic derecho para terminar
+Click to insert {} · Esc or right click to finish	Klicken zum Einfügen von {} · Esc oder Rechtsklick beendet	Cliquer pour insérer {} · Échap ou clic droit pour terminer	Haga clic para insertar {} · Esc o clic derecho para terminar
 Click to insert · Esc cancel	Klicken zum Einfügen · Esc bricht ab	Cliquer pour insérer · Échap annule	Haga clic para insertar · Esc cancela
 Click to place a comment	Klicken, um einen Kommentar zu setzen	Cliquer pour placer un commentaire	Haga clic para colocar un comentario
 Click to place a text · Esc or right click to finish	Klicken Sie, um einen Text zu platzieren · Esc oder Rechtsklick beendet	Cliquez pour placer un texte · Échap ou clic droit pour terminer	Haz clic para colocar un texto · Esc o clic derecho para terminar
@@ -2701,7 +2703,7 @@ Next message	Nächste Meldung	Message suivant	Mensaje siguiente
 Next open pane	Nächstes offenes Fenster	Panneau ouvert suivant	Siguiente panel abierto
 Next page tab	Nächste Seitenregisterkarte	Onglet de page suivant	Pestaña de página siguiente
 Next pane	Nächstes Fenster	Panneau suivant	Panel siguiente
-Next routing of the connection symbol to place	Nächste Verlegung des zu platzierenden Verbindungssymbols	Cheminement suivant du symbole de liaison à placer	Siguiente tendido del símbolo de conexión que se va a colocar
+Next routing of the connection symbol, or next variant of the macro, to place	Nächste Verlegung des Verbindungssymbols oder nächste Variante des Makros, das platziert wird	Cheminement suivant du symbole de liaison ou variante suivante de la macro à placer	Siguiente tendido del símbolo de conexión o siguiente variante de la macro que se va a colocar
 Next row	Nächste Zeile	Ligne suivante	Fila siguiente
 Next tab	Nächste Registerkarte	Onglet suivant	Pestaña siguiente
 Next wire	Nächster Draht	Fil suivant	Cable siguiente

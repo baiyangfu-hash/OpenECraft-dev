@@ -52,6 +52,11 @@ einen ein. **➕ Einfügen (in die Seite klicken)** platziert ein Fenstermakro m
 **➕ Als neue Seite einfügen** fügt ein Seitenmakro nach der offenen Seite ein, und
 **Makro löschen** entfernt das Makro aus der Bibliothek.
 
+Ein Fenstermakro bleibt nach einem Klick am Cursor, sodass es mehrmals platziert werden kann: Jede Platzierung ist ein
+Makrokasten mit eigenen Betriebsmittelkennzeichen und einem eigenen Rückgängig-Schritt. Tab (*Einstellungen ›
+Tastenkürzel*) wechselt die Vorschau zur nächsten Variante, deren Name im Hinweis steht; Varianten, die die angegebenen Werte
+nicht annehmen, werden übergangen. Esc oder ein Rechtsklick beendet und wählt das zuletzt platzierte Makro aus.
+
 **3D-Makros** des Aufbauplans: eine aus einem 3D-Makro eingefügte Baugruppe merkt sich
 das Makro. Wird ein 3D-Makro unter seinem Namen erneut gespeichert (*Als 3D-Makro
 speichern…*) oder durch *Bibliothek abgleichen*

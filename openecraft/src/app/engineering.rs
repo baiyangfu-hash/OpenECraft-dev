@@ -71,19 +71,13 @@ impl App {
         if self.place_on_mounting(ctx, &m, &self.eng.macro_values.clone()) {
             return;
         }
-        let m = match self.session.prj.pages.get(self.session.page) {
-            Some(page) => m.for_page(page),
-            None => m,
-        };
-        match m.placed(&self.session.prj, &self.eng.macro_values) {
-            Ok(placed) => self.editor.insert = Some(placed.clip),
-            Err(e) => {
-                self.notify_warning(ctx, e);
-                return;
-            }
+        // The macro of the library has the other variants to change to while it is placed.
+        let variant = if m.is_class() { m.wanted.clone() } else { m.main_variant().to_string() };
+        let whole = self.macro_lib.get(&m.name).filter(|w| w.with_variant(&variant).as_ref() == Some(&m)).cloned().unwrap_or(m);
+        if let Err(e) = self.editor.start_macro(&self.session.prj, self.session.page, whole, &variant, self.eng.macro_values.clone()) {
+            self.notify_warning(ctx, e);
+            return;
         }
-        self.editor.insert_macro = Some((m, self.eng.macro_values.clone()));
-        self.editor.set_tool(Tool::Insert);
         self.set_workspace(super::Workspace::Schematic);
     }
 

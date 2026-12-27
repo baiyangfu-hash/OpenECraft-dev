@@ -47,20 +47,11 @@ impl App {
                     Ok(Done::Page(at)) => self.goto_page(at, 0),
                     Ok(_) if self.place_on_mounting(ctx, &m, &values) => {}
                     Ok(_) => {
-                        let m = match self.session.prj.pages.get(page) {
-                            Some(page) => m.for_page(page),
-                            None => m,
-                        };
-                        let placed = match m.placed(&self.session.prj, &values) {
-                            Ok(placed) => placed,
-                            Err(e) => {
-                                self.notify_warning(ctx, e);
-                                return;
-                            }
-                        };
+                        if let Err(e) = self.editor.start_macro(&self.session.prj, page, m, "", values) {
+                            self.notify_warning(ctx, e);
+                            return;
+                        }
                         self.set_tool(Tool::Insert);
-                        self.editor.insert = Some(placed.clip);
-                        self.editor.insert_macro = Some((m, values));
                     }
                 }
             }
@@ -99,10 +90,10 @@ impl App {
                     return;
                 }
             }
-            let values = Default::default();
-            self.set_tool(Tool::Insert);
-            self.editor.insert = Some(m.resolve(&values));
-            self.editor.insert_macro = Some((m, values));
+            match self.editor.start_macro(&self.session.prj, self.session.page, m, "", Default::default()) {
+                Ok(()) => self.set_tool(Tool::Insert),
+                Err(e) => self.notify_warning(ctx, e),
+            }
             return;
         }
         // Only a definition to put in is a step; the project is not copied for a symbol it has.

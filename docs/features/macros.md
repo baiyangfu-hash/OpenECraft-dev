@@ -42,6 +42,11 @@ fills one in. **➕ Insert (click into the page)** places a window macro with th
 **➕ Insert as new page** inserts a page macro after the open page, and **Delete macro**
 removes the macro from the library.
 
+A window macro stays on the cursor after a click, so that it can be placed several times: every placement is a macro box
+with device tags and an undo step of its own. Tab (*Settings › Keyboard shortcuts*) changes the preview to the next variant, with the
+name of the variant in the hint; variants that do not take the values given are passed over. Esc or a right click finishes
+and selects the macro placed last.
+
 **3D macros** of the panel layout: an assembly inserted from a 3D macro remembers it.
 Saving a 3D macro again under its name (*Save as 3D macro…*)
 or a *Synchronize library* that changes it (*Update placed 3D macros*) gives every

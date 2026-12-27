@@ -36,9 +36,11 @@ use openecraft_core::spatial::{Kind, PageIndex, Snap, SnapKind, SnapKinds};
 use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
+pub use macro_insert::MacroInsert;
 
 mod views;
 mod dynamic_input;
+mod macro_insert;
 mod text_frame;
 mod text_mode;
 pub use text_frame::TextFrame;
@@ -748,9 +750,8 @@ pub struct Editor {
     pub center_on: Option<P>,
     /// Items placed with `Tool::Insert`.
     pub insert: Option<Clip>,
-    /// The window macro (with its placeholder values) `insert` comes from: recorded as
-    /// a macro box when placed.
-    pub insert_macro: Option<(openecraft_core::macros::Macro, std::collections::BTreeMap<String, String>)>,
+    /// The window macro `insert` comes from: recorded as a macro box when placed.
+    pub insert_macro: Option<MacroInsert>,
     /// Macro boxes are drawn.
     pub show_macro_boxes: bool,
     pub show_revision_marks: bool,
@@ -1231,6 +1232,13 @@ impl Editor {
         self.pts.clear();
         self.coords.picking_base = false;
         self.dynamic.typing = None;
+        if self.tool != Tool::Insert {
+            self.insert = None;
+            // The macro placed last is selected, as anything else inserted is.
+            if let Some(m) = self.insert_macro.take().filter(|_| self.selection.is_empty()) {
+                self.selection = m.placed;
+            }
+        }
         if self.tool != Tool::Select {
             self.selection.clear();
         }
@@ -1317,7 +1325,13 @@ impl Editor {
             Tool::CableDef => tr_fmt!("Draw a line across the wires that are cores of cable {} · Esc or right click to finish", self.cable_target),
             Tool::StructureBox => tr("Click two corners of the structure box, then set its identifiers in the properties · Esc or right click to finish").to_string(),
             Tool::Region => tr_fmt!("Click the corners of the region · double click, {} or right click ends the outline, then set its identifiers in the properties · Esc to finish", self.key(finish)),
-            Tool::Insert => tr("Click to insert · Esc cancel").to_string(),
+            Tool::Insert => match &self.insert_macro {
+                None => tr("Click to insert · Esc cancel").to_string(),
+                Some(m) => match m.variant() {
+                    None => tr_fmt!("Click to insert {} · Esc or right click to finish", m.name()),
+                    Some(variant) => tr_fmt!("Click to insert {} (variant {}) · {} next variant · Esc or right click to finish", m.name(), variant, self.key(Action::NextRouting.id())),
+                },
+            },
             Tool::Comment => tr("Click to place a comment").to_string(),
             Tool::Markup(..) => tr("Click to place the markup text").to_string(),
         }
@@ -1420,6 +1434,9 @@ impl Editor {
     /// cursor belonged to the page before.
     pub fn leave_page(&mut self) {
         self.stop();
+        if let Some(m) = &mut self.insert_macro {
+            m.placed.clear();
+        }
         self.selection.clear();
         self.key_cursor.hide();
         self.snap_found = None;
@@ -1599,6 +1616,9 @@ impl Editor {
         to.place_ctx = std::mem::take(&mut self.place_ctx);
         to.insert = self.insert.take();
         to.insert_macro = self.insert_macro.take();
+        if let Some(m) = &mut to.insert_macro {
+            m.placed.clear();
+        }
         to.text_proto = self.text_proto.take();
         to.place_once = self.place_once.take();
         to.place_queue = std::mem::take(&mut self.place_queue);
@@ -1919,6 +1939,7 @@ impl Editor {
         let dark = ui.visuals().dark_mode;
         let pal = Palette::new(dark);
         self.coords.inches = openecraft_core::us::inches(prj);
+        self.follow_page_kind(prj, page_i);
         self.track_first_selected();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         take_keys(ui, &resp);
@@ -2833,6 +2854,7 @@ impl Editor {
         }
         if next {
             self.next_routing();
+            self.next_variant(prj, page_i);
         }
         if r {
             if matches!(self.tool, Tool::Place(_)) {
@@ -3406,15 +3428,8 @@ impl Editor {
                 self.select_mouse(ui, resp, prj, idx, page_i, rect, world, true, out);
             }
             Tool::Insert => {
-                if let (Some(sn), Some(clip)) = (click, click.and_then(|_| self.insert.take())) {
-                    let prj = prj.write();
-                    let ids = ops::paste(prj, page_i, &clip, sn);
-                    if let Some((m, values)) = self.insert_macro.take() {
-                        let id = openecraft_core::macro_boxes::record(prj, page_i, &m, &values, &ids);
-                        openecraft_core::macro_boxes::connect(prj, page_i, id, &m, &ids, self.autoconnect);
-                    }
-                    self.set_tool(Tool::Select);
-                    self.selection = ids;
+                if let Some(sn) = click.filter(|_| self.insert.is_some()) {
+                    self.place_insert(prj.write(), page_i, sn);
                 }
             }
             Tool::Place(key) => {
