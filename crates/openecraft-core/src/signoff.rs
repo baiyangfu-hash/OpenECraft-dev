@@ -96,7 +96,7 @@ const GUARDED: &[&str] = &["revisions", "workflow", "protection", "review", "che
 pub const APPROVAL_TEXTS: &[&str] = &["project.approved_by", "page.approved_by", "page.approval_date"];
 
 fn approval_texts(values: &crate::model::properties::PageValues) -> Vec<Option<&String>> {
-    APPROVAL_TEXTS.iter().map(|k| values.get(*k)).collect()
+    APPROVAL_TEXTS.iter().copied().map(|k| values.get(k)).collect()
 }
 
 /// What of the guarded parts the ops of a step touch.
