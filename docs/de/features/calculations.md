@@ -27,24 +27,44 @@ die geraden (2, 4, 6) eines Geräts, das an ihnen eingespeist wird, etwa eines u
 eingebauten Sicherungslasttrennschalters. Eine Leitung, die
 an einer kleineren Schutzeinrichtung endet – ein Abzweig von einer Sammelschiene zu
 einem Leitungsschutzschalter –, ist durch diese gegen Überlast geschützt
-(IEC 60364-4-43, 433.2.2), es sei denn, sie speist auch einen Kontakt oder Schalter.
+(IEC 60364-4-43, 433.2.2), es sei denn, sie speist auch einen Kontakt oder Schalter, dem
+kein Überlastrelais folgt.
 
 ## Elektrische Berechnungen und Nachweise
 
-Jede Berechnung hat eines von drei Ergebnissen: *OK*, *Nicht OK* oder *Nicht
-nachgewiesen*. *Nicht nachgewiesen* nennt das Betriebsmittel und was fehlt (`-Q3: nicht
-nachgewiesen, Schaltvermögen fehlt`). Es ist ein Fehler bei der funktionalen Sicherheit und
-beim Kurzschluss (Aus- und Einschaltvermögen, Durchlassenergie, Kurzschlussfestigkeit der
-Sammelschienen, Länge und Querschnitt der Kabel) und eine Warnung bei der Dimensionierung
-der Drähte und Kabel. Das Einschaltvermögen wird von einer Sicherung nicht verlangt.
+Die Prüfungen des Kurzschlusses, der Dimensionierung von Drähten und Kabeln, des
+Überlastschutzes der Motoren und der funktionalen Sicherheit haben eines von drei
+Ergebnissen: *OK*, *Nicht OK* oder *Nicht nachgewiesen*. *Nicht nachgewiesen* nennt das
+Betriebsmittel und was fehlt (`-Q3: nicht nachgewiesen, Ausschaltvermögen fehlt`). Es ist
+ein Fehler bei der funktionalen Sicherheit und beim Kurzschluss (Ausschaltvermögen,
+Durchlassenergie, Kurzschlussfestigkeit der Sammelschienen, Länge und Querschnitt der Kabel)
+und eine Warnung bei der Dimensionierung. Die Lastberechnung, die Lastbilanz der Netzgeräte
+und die Bemessungswerte der Schaltgerätekombinationen haben es noch nicht: Sie lassen aus,
+wozu Daten fehlen, etwa einen Motor ohne Leistung und Strom.
+
 Voreinstellungen, auf denen ein Ergebnis beruht, werden als Annahmen aufgeführt (Meldung der
-Stufe Information): Charakteristik C, ein Bemessungsdifferenzstrom von 30 mA, die
-voreingestellten 10 kA am Einspeisepunkt. Jeder Draht zählt mit seinem eigenen
-Querschnitt, eine Kabelader mit dem ihrer Ader; ein Querschnitt über 120 mm² zählt mit dem
-Strom von 120 mm² und ist nicht nachgewiesen, wo dieser nicht genügt. Ein redundantes
-Teilsystem (Kategorie 3 oder 4) nennt die Betriebsmittel seines zweiten Kanals oder gibt mit
-*Identisch* an, dass seine Betriebsmittel doppelt eingebaut sind; ein neues Teilsystem
-beginnt ohne Kategorie, ohne DCavg und ohne Maßnahmen gegen Ausfälle gemeinsamer Ursache.
+Stufe Information): Charakteristik C, ein Bemessungsdifferenzstrom von 30 mA, ein aus dem
+Ausschaltvermögen abgeleitetes Einschaltvermögen, die voreingestellten 10 kA und das R/X am
+Einspeisepunkt, ein aus dem größten abgeleiteter kleinster Fehlerstrom, Schutzleiter so dick
+wie die Außenleiter, 40 °C und ein Stromkreis allein.
+
+Jeder Draht zählt mit seinem eigenen Querschnitt, die Ader eines Kabels mit dem, den ihre
+Zeile im Kabel angibt, sonst mit dem des Kabels; ein Querschnitt über 120 mm² zählt mit dem
+Strom von 120 mm² und ist nicht nachgewiesen, wo dieser nicht genügt. Parallele Leiter
+zwischen denselben zwei Anschlusspunkten zählen zusammen, wenn sie gleich sind, sonst sind
+sie nicht nachgewiesen. Kabel in Reihe hinter einer Schutzeinrichtung werden addiert, und
+jedes muss der Energie standhalten, die an seinem Anfang durchgelassen wird; wo die
+Zeichnung die Reihenfolge nicht zeigt (parallel, im Ring), sind sie nicht nachgewiesen.
+Hinter einem Überlastrelais zählt dessen Einstellung; auch die Drähte davor dürfen nach der
+Einstellung bemessen sein, müssen aber der Energie standhalten, die die Schutzeinrichtung
+vor ihnen durchlässt. Ein Relais oder Motorschutzschalter, der sich nur auf mehr als das
+1,2-Fache des Stroms seiner Motoren einstellen lässt, ist ein Fehler. Der Befehl `size_wires` ersetzt einen zu kleinen Querschnitt, auch einen von Hand eingegebenen, und
+nennt die Drähte nicht, die es nicht dimensionieren kann.
+
+Ein redundantes Teilsystem (Kategorie 3 oder 4) nennt die Betriebsmittel seines zweiten
+Kanals oder gibt mit *Identisch* an, dass seine Betriebsmittel doppelt eingebaut sind; ein
+neues Teilsystem beginnt ohne Kategorie, ohne DCavg und ohne Maßnahmen gegen Ausfälle
+gemeinsamer Ursache. Die Testeinrichtung der Kategorie 2 wird nicht geprüft.
 
 **Elektrische Berechnungen und Nachweise** (*Werkzeuge › Elektrische Berechnungen…*):
 - *Versorgung*: Spannung, Netzform (TN-S, TN-C, TN-C-S, TT, IT), größter und kleinster
@@ -86,7 +106,7 @@ beginnt ohne Kategorie, ohne DCavg und ohne Maßnahmen gegen Ausfälle gemeinsam
   Einspeisung) mit seinem `Rated short-time withstand current: 25 kA 1 s` (`Icw`;
   darüber zählt die Energie, die das vorgelagerte Schutzorgan durchlässt) und `Rated
   peak withstand current: 52.5 kA` (`Ipk`), und die Bemessungsströme der gespeisten
-  Betriebsmittel mit dem Belastungsfaktor gegen seinen `Rated current`;
+  Betriebsmittel mit dem Gleichzeitigkeitsfaktor gegen seinen `Rated current`;
 - *Bemessungswerte der Schaltgerätekombination (IEC 61439)* (IEC 61439-1, -2): jede
   Schaltgerätekombination des Schaltschrankaufbaus (eine Anreihung oder ein einzelner
   Schrank) mit den in ihren Eigenschaften angegebenen Bemessungswerten
@@ -139,7 +159,7 @@ beginnt ohne Kategorie, ohne DCavg und ohne Maßnahmen gegen Ausfälle gemeinsam
   Netzes mit Wirk- / Scheinleistung und Strom (`Power`, `Current`, `Power factor`,
   `Efficiency`; ein Netzgerät mit einer Bemessung in VA als Scheinleistung),
   die Last jeder Schutzeinrichtung (ihr am stärksten belasteter Außenleiter,
-  jeder mit dem Belastungsfaktor seiner eigenen Lasten; eine Last zwischen
+  jeder mit dem Gleichzeitigkeitsfaktor seiner eigenen Lasten; eine Last zwischen
   zwei Außenleitern zählt auf beiden, mit der Außenleiterspannung, auch in
   den Außenleiterströmen und der Unsymmetrie), Bedarf mit dem
   Bemessungsbelastungsfaktor der IEC 61439-1 (Tabelle 101) oder einem eingestellten

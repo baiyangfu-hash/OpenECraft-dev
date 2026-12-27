@@ -30,6 +30,11 @@ fn faults_of(k: &Kit) -> Vec<Fault> {
     faults(&k.prj, &an.netlist, &an.connections)
 }
 
+/// The energy let through into the only cable and what it withstands.
+fn energy(f: &Fault) -> (f32, f32) {
+    (f.thermal[0].energy.unwrap(), f.thermal[0].withstands)
+}
+
 fn messages(k: &Kit) -> Vec<String> {
     openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().map(|i| i.message()).collect()
 }
@@ -71,7 +76,7 @@ fn breaking_capacity_below_the_short_circuit_current() {
 fn cables_must_withstand_the_energy_let_through() {
     let k = feeder((FnKind::Fuse, "32 A", "Utilisation category: gG\nBreaking capacity: 100 kA\nLet-through energy: 9000 A²s"), "0.75 mm²", 18.0);
     let f = &faults_of(&k)[0];
-    let (e, allowed) = f.energy.unwrap();
+    let (e, allowed) = energy(f);
     assert_eq!(allowed, (115.0f32 * 0.75).powi(2));
     assert!(e > allowed && f.withstands() == Some(false));
     assert!(messages(&k).iter().any(|m| m.starts_with("-F1: lets through") && m.ends_with(&format!("cable -W1 withstands {allowed:.0} A²s"))));
@@ -224,7 +229,7 @@ fn fuses_beyond_their_curve_disconnect_faster_than_its_shortest_time() {
     assert_eq!((f.time, f.beyond_curve), (openecraft_core::protection::FUSE_MIN_TIME, true));
     // The checks compare the shortest time: within the limit.
     assert!(f.disconnects() && f.withstands() == Some(true));
-    let (e, _) = f.energy.unwrap();
+    let (e, _) = energy(f);
     // The energy its maker states, not the square of the current over 4 ms.
     assert_eq!(e, 9000.0);
     let an = openecraft_analysis::checked_analysis(&k.prj);
@@ -344,7 +349,7 @@ fn an_energy_known_only_at_the_lowest_current_is_no_pass() {
     // highest one the breaker trips at once and nobody says what it lets through.
     let k = feeder((FnKind::Breaker1, "16 A", "Characteristic: D\nBreaking capacity: 10 kA\nMaking capacity: 30 kA"), "2.5 mm²", 60.0);
     let f = &faults_of(&k)[0];
-    assert!(f.energy.is_some() && !f.energy_complete, "{f:?}");
+    assert!(f.thermal[0].energy.is_some() && !f.thermal[0].complete, "{f:?}");
     assert_eq!(f.withstands(), None);
 }
 
@@ -416,4 +421,80 @@ fn a_residual_current_device_in_a_tt_system_needs_the_earth_resistance() {
     k.prj.electrical.supply.earth_resistance = 30.0;
     assert_eq!(result(&k), Verdict::Fail);
     assert!(messages(&k).contains(&"-F1: earth resistance RA 30 Ω above the 17 Ω its residual current device permits in the TT system".to_string()));
+}
+
+/// L1 → -F1 → terminal -X1 → cables of (tag, cross-section, length, from terminal, to terminal or heater).
+fn cabled(current: &str, cables: &[(&str, &str, f32, &str, &str)]) -> Kit {
+    let mut k = Kit::new();
+    let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
+    let f1 = k.sym("cb1", 100.0, 40.0, "-F1", "");
+    k.wire((l1, ""), (f1, "1"));
+    k.part("-F1", FnKind::Breaker1, "1 2", |p| {
+        p.current = current.into();
+        p.tech_data = FULL.into();
+    });
+    let mut at = std::collections::BTreeMap::new();
+    for (i, tag) in cables.iter().flat_map(|c| [c.3, c.4]).collect::<std::collections::BTreeSet<_>>().into_iter().enumerate() {
+        let (x, y) = (100.0 + 12.0 * i as f32, 60.0 + 20.0 * i as f32);
+        let heater = tag.starts_with("-E");
+        at.insert(tag, (k.sym(if heater { "heater" } else { "term" }, x, y, tag, if heater { "" } else { "1" }), if heater { "1" } else { "" }));
+    }
+    k.wire((f1, "2"), at["-X1"]);
+    for (tag, cross_section, length, from, to) in cables {
+        k.core(at[from], at[to], tag, "1");
+        k.cable(tag, "1 2 GNYE", cross_section, *length);
+    }
+    k
+}
+
+#[test]
+fn cables_in_series_add_up() {
+    let one = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 90.0, "-X1", "-E1")])).remove(0);
+    assert_eq!(one.disconnection(), Some(true));
+    let two = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 90.0, "-X1", "-X2"), ("-W2", "2.5 mm²", 60.0, "-X2", "-E1")])).remove(0);
+    let sum = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 150.0, "-X1", "-E1")])).remove(0);
+    assert_eq!((two.cable.as_str(), two.disconnection()), ("-W2", Some(false)));
+    assert!((two.ik_min_end - sum.ik_min_end).abs() < 0.1, "{} {}", two.ik_min_end, sum.ik_min_end);
+    // Side by side each counts for itself.
+    let beside = faults_of(&cabled("16 A", &[("-W1", "2.5 mm²", 90.0, "-X1", "-E1"), ("-W2", "2.5 mm²", 60.0, "-X1", "-E2")])).remove(0);
+    assert_eq!((beside.cable.as_str(), beside.ik_min_end, beside.disconnection()), ("-W1", one.ik_min_end, Some(true)));
+}
+
+#[test]
+fn each_cable_withstands_the_energy_at_its_start() {
+    // The thin short cable beside a long one, at the full current of the device.
+    let k = cabled("16 A", &[("-W1", "10 mm²", 90.0, "-X1", "-E1"), ("-W2", "0.5 mm²", 1.0, "-X1", "-E2")]);
+    let f = faults_of(&k).remove(0);
+    assert_eq!((f.cable.as_str(), f.withstands()), ("-W1", Some(false)));
+    assert_eq!(f.weakest().map(|t| t.cable.as_str()), Some("-W2"));
+    assert!(messages(&k).iter().any(|m| m.starts_with("-F1: lets through") && m.contains("cable -W2 withstands")));
+    // Behind the long cable the energy is that of the lower current.
+    let alone = |k: &Kit| faults_of(k)[0].thermal.iter().find(|t| t.cable == "-W2").and_then(|t| t.energy).unwrap();
+    let behind = cabled("16 A", &[("-W1", "10 mm²", 90.0, "-X1", "-X2"), ("-W2", "0.5 mm²", 1.0, "-X2", "-E2")]);
+    assert!(alone(&behind) < alone(&k), "{} {}", alone(&behind), alone(&k));
+}
+
+#[test]
+fn cables_in_parallel_are_not_verified() {
+    let k = cabled("16 A", &[("-W1", "2.5 mm²", 30.0, "-X1", "-E1"), ("-W2", "2.5 mm²", 30.0, "-X1", "-E1")]);
+    let f = faults_of(&k).remove(0);
+    assert_eq!((f.unordered.len(), f.disconnection(), f.withstands(), result(&k)), (2, None, None, Verdict::NotVerified));
+    let text = "-F1: not verified, the drawing does not tell how cable -W1 lies to the other cables of the circuit (in parallel or in a ring)";
+    assert!(not_verified(&k).contains(&text.to_string()), "{:?}", not_verified(&k));
+}
+
+#[test]
+fn every_cable_on_the_way_to_a_device_lowers_its_current() {
+    let mut k = cabled("63 A", &[("-W1", "10 mm²", 20.0, "-X1", "-X2"), ("-W2", "10 mm²", 20.0, "-X2", "-E1")]);
+    let f2 = k.sym("cb1", 140.0, 140.0, "-F2", "");
+    let x2 = k.prj.pages[0].symbols.iter().rfind(|s| s.tag == "-E1").unwrap().id;
+    k.wire((x2, "1"), (f2, "1"));
+    k.part("-F2", FnKind::Breaker1, "1 2", |p| {
+        p.current = "16 A".into();
+        p.tech_data = FULL.into();
+    });
+    let f = faults_of(&k).into_iter().find(|f| f.device == "-F2").unwrap();
+    assert_eq!(f.feeders, ["-W1", "-W2"]);
+    let direct = faults_of(&chain(40.0, 30.0)).remove(1);
+    assert!((f.ik_max - direct.ik_max).abs() < 0.5, "{} {}", f.ik_max, direct.ik_max);
 }

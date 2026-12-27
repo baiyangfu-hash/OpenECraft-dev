@@ -29,23 +29,42 @@ alimentado por ellas, como un interruptor-seccionador con fusibles montado al re
 conductor que termina en un dispositivo de protección
 más pequeño – una derivación de un embarrado a un interruptor automático – queda
 protegido contra sobrecargas por ese dispositivo (IEC 60364-4-43, 433.2.2), salvo que
-alimente también un contacto o un interruptor.
+alimente también un contacto o un interruptor al que no
+siga ningún relé de sobrecarga.
 
 ## Cálculos eléctricos y verificación
 
-Cada cálculo tiene uno de tres resultados: *OK*, *No conforme* o *No verificado*. *No
-verificado* nombra el dispositivo y lo que falta (`-Q3: no verificado, falta el poder de
-corte`). Es un error en la seguridad funcional y en el cortocircuito (poderes de corte y de
-cierre, energía pasante, resistencia de los embarrados, longitud y sección de los cables) y
-una advertencia en el dimensionado de hilos y cables. El poder de cierre no se pide a un
-fusible. Los valores predeterminados en los que se apoya un resultado se indican como
-supuestos (mensaje del nivel información): característica C, corriente diferencial asignada
-de 30 mA, los 10 kA predeterminados en el punto de alimentación. Cada hilo cuenta con su
-propia sección, un conductor de cable con la de su conductor; una sección superior a 120 mm²
-cuenta con la corriente de 120 mm² y no está verificada donde esta no basta. Un subsistema
-redundante (categoría 3 o 4) nombra los dispositivos de su segundo canal o indica con
-*Idéntico* que sus dispositivos están instalados dos veces; un subsistema nuevo empieza sin
-categoría, sin DCavg y sin medidas contra fallos de causa común.
+Las comprobaciones del cortocircuito, del dimensionado de hilos y cables, de la protección
+de los motores contra sobrecarga y de la seguridad funcional tienen uno de tres resultados:
+*OK*, *No conforme* o *No verificado*. *No verificado* nombra el dispositivo y lo que falta
+(`-Q3: no verificado, falta el poder de corte`). Es un error en la seguridad funcional y en
+el cortocircuito (poder de corte, energía pasante, resistencia de los embarrados, longitud y
+sección de los cables) y una advertencia en el dimensionado. El cálculo de cargas, el
+balance de las fuentes de alimentación y los valores asignados de los conjuntos aún no lo
+tienen: omiten aquello de lo que faltan datos, como un motor sin potencia ni corriente.
+
+Los valores predeterminados en los que se apoya un resultado se indican como supuestos
+(mensaje del nivel información): característica C, corriente diferencial asignada de 30 mA,
+un poder de cierre deducido del poder de corte, los 10 kA y la R/X predeterminados en el
+punto de alimentación, una corriente de defecto mínima deducida de la máxima, conductores de
+protección de la misma sección que los de fase, 40 °C y un solo circuito.
+
+Cada hilo cuenta con su propia sección, un conductor de cable con la que indica su fila en
+el cable y, si no, con la del cable; una sección superior a 120 mm² cuenta con la corriente
+de 120 mm² y no está verificada donde esta no basta. Los conductores en paralelo entre los
+mismos dos puntos de conexión cuentan juntos si son iguales; si no, no están verificados.
+Los cables en serie detrás de un dispositivo de protección se suman, y cada uno debe
+soportar la energía pasante en su comienzo; donde el dibujo no indica el orden (en paralelo,
+en anillo) no están verificados. Detrás de un relé de sobrecarga cuenta su ajuste; los hilos
+delante de él también pueden dimensionarse según el ajuste, pero deben soportar la energía
+que deja pasar el dispositivo que tienen delante. Un relé o guardamotor que solo se puede
+ajustar a más de 1,2 veces la corriente de sus motores es un error. El comando `size_wires` sustituye una sección demasiado pequeña, también una escrita a mano, y no indica los hilos
+que no puede dimensionar.
+
+Un subsistema redundante (categoría 3 o 4) nombra los dispositivos de su segundo canal o
+indica con *Idéntico* que sus dispositivos están instalados dos veces; un subsistema nuevo
+empieza sin categoría, sin DCavg y sin medidas contra fallos de causa común. El equipo de
+prueba de la categoría 2 no se comprueba.
 
 **Cálculos eléctricos y verificación** (*Herramientas › Cálculos eléctricos…*):
 - *Suministro*: tensión, esquema de conexión a tierra (TN-S, TN-C, TN-C-S, TT, IT),
@@ -89,7 +108,7 @@ categoría, sin DCavg y sin medidas contra fallos de causa común.
   alimentación) con su `Rated short-time withstand current: 25 kA 1 s` (`Icw`; por
   encima cuenta la energía que deja pasar el dispositivo aguas arriba) y su `Rated peak
   withstand current: 52.5 kA` (`Ipk`), y las corrientes asignadas de los equipos que
-  alimenta con el factor de diversidad frente a su `Rated current`;
+  alimenta con el factor de simultaneidad frente a su `Rated current`;
 - *Valores asignados del conjunto (IEC 61439)* (IEC 61439-1, -2): cada conjunto del
   diseño del armario (una alineación o un armario solo) con los valores asignados
   declarados en sus propiedades (corriente asignada InA, factor de simultaneidad
