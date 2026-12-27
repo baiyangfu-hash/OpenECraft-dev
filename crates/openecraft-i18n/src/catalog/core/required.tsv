@@ -504,6 +504,7 @@ Centrifugal pump	Kreiselpumpe	Pompe centrifuge	Bomba centrífuga
 Change or delete the released revision {}	Die freigegebene Revision {} ändern oder löschen	Modifier ou supprimer la révision diffusée {}	Cambiar o eliminar la revisión liberada {}
 Change request {}: {}	Änderungsantrag {}: {}	Demande de modification {} : {}	Solicitud de cambio {}: {}
 Change the inspection report signed by {}	Das von {} unterschriebene Prüfprotokoll ändern	Modifier le rapport de vérification signé par {}	Cambiar el informe de inspección firmado por {}
+Change the list of deleted pages	Die Liste der gelöschten Seiten ändern	Modifier la liste des pages supprimées	Cambiar la lista de páginas eliminadas
 Changed in the project folder by another program and also in the open project: {}{}. Save the project under another name, or open it again and repeat the changes	Im Projektordner von einem anderen Programm und auch im geöffneten Projekt geändert: {}{}. Speichern Sie das Projekt unter einem anderen Namen, oder öffnen Sie es erneut und wiederholen Sie die Änderungen	Modifié dans le dossier du projet par un autre programme et aussi dans le projet ouvert : {}{}. Enregistrez le projet sous un autre nom, ou ouvrez-le à nouveau et répétez les modifications	Modificado en la carpeta del proyecto por otro programa y también en el proyecto abierto: {}{}. Guarde el proyecto con otro nombre, o ábralo de nuevo y repita los cambios
 Changed since mounted	Seit Montage geändert	Modifié depuis le montage	Modificado desde el montaje
 Changed since wired	Seit dem Verdrahten geändert	Modifié depuis le câblage	Modificado desde el cableado
@@ -1234,7 +1235,9 @@ Git took it for a renamed file	Git hielt sie für eine umbenannte Datei	Git l'a 
 Git would change files of {}, which is open here too: close that project first	Git würde Dateien von {} ändern, das hier auch geöffnet ist: Schließen Sie zuerst dieses Projekt	Git modifierait des fichiers de {}, qui est aussi ouvert ici : fermez d'abord ce projet	Git cambiaría archivos de {}, que también está abierto aquí: cierre primero ese proyecto
 GitHub does not know the repository, or your sign-in may not see it	GitHub kennt das Repository nicht, oder Ihre Anmeldung darf es nicht sehen	GitHub ne connaît pas le dépôt, ou votre compte n'a pas le droit de le voir	GitHub no conoce el repositorio, o su cuenta no puede verlo
 GitHub or gh refused: {}	GitHub oder gh hat abgelehnt: {}	GitHub ou gh a refusé : {}	GitHub o gh lo rechazó: {}
+Give the earlier revision first and a later one to merge it with	Geben Sie zuerst die frühere Revision an und eine spätere, mit der sie zusammengeführt wird	Indiquez d'abord la révision antérieure, puis une plus récente avec laquelle la fusionner	Indique primero la revisión anterior y una posterior con la que fusionarla
 Give the property to compare	Die zu vergleichende Eigenschaft angeben	Indiquez la propriété à comparer	Indique la propiedad que se va a comparar
+Give the reason why the pages were deleted	Geben Sie den Grund an, aus dem die Seiten gelöscht wurden	Indiquez le motif de la suppression des pages	Indique el motivo por el que se eliminaron las páginas
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Die Blendung wird nicht bewertet: Eine Leuchte hat eine leuchtende Fläche über 1,5 m², größer als die, für die die Bewertung gedacht ist	L'éblouissement n'est pas évalué : un luminaire a une surface lumineuse supérieure à 1,5 m², plus grande que celles pour lesquelles l'indice est prévu	El deslumbramiento no se evalúa: una luminaria tiene una superficie luminosa superior a 1,5 m², mayor que aquellas para las que está pensado el índice
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Die Blendung wird nicht bewertet: Eine Leuchte hat eine leuchtende Fläche unter 0,005 m², kleiner als die, für die die Bewertung gedacht ist	L'éblouissement n'est pas évalué : un luminaire a une surface lumineuse inférieure à 0,005 m², plus petite que celles pour lesquelles l'indice est prévu	El deslumbramiento no se evalúa: una luminaria tiene una superficie luminosa inferior a 0,005 m², menor que aquellas para las que está pensado el índice
 Glare is not rated: a luminaire lights the room by way of the ceiling	Die Blendung wird nicht bewertet: Eine Leuchte beleuchtet den Raum über die Decke	L'éblouissement n'est pas évalué : un luminaire éclaire la salle par le plafond	El deslumbramiento no se evalúa: una luminaria ilumina la sala a través del techo
@@ -1526,7 +1529,6 @@ Last column of the page	Letzte Spalte der Seite	Dernière colonne de la page	Úl
 Last edited by	Zuletzt bearbeitet von	Dernière modification par	Última edición por
 Last inspection	Letzte Prüfung	Dernière inspection	Última inspección
 Last page number in section	Letzte Seitennummer im Abschnitt	Dernier numéro de page de la section	Último número de página de la sección
-Last revision	Letzte Revision	Dernière révision	Última revisión
 Latching	Rastend	À accrochage	Enclavamiento
 Latitude is within ±90° and longitude within ±180°	Die Breite liegt innerhalb von ±90° und die Länge innerhalb von ±180°	La latitude est comprise entre ±90° et la longitude entre ±180°	La latitud está dentro de ±90° y la longitud dentro de ±180°
 Layers a viewer can switch (one per drawing layer or kind of line)	Ebenen, die ein Viewer schalten kann (eine je Zeichnungsebene oder Linienart)	Calques que la visionneuse peut activer (un par calque du dessin ou type de ligne)	Capas que un visor puede activar (una por capa del dibujo o tipo de línea)
@@ -1872,6 +1874,7 @@ No option {}	Keine Option {}	Aucune option {}	No hay ninguna opción {}
 No page is a draft: nothing to complete	Keine Seite ist ein Entwurf: nichts abzuschließen	Aucune page n'est un brouillon : rien à terminer	Ninguna página es un borrador: nada que completar
 No page or page item with id {}	Keine Seite und kein Seitenelement mit der ID {}	Aucune page ni élément de page avec l'ID {}	No hay ninguna página ni elemento de página con el ID {}
 No page template {}	Keine Seitenvorlage {}	Aucun modèle de page {}	No hay plantilla de página {}
+No page was deleted since the last released revision	Seit der letzten freigegebenen Revision wurde keine Seite gelöscht	Aucune page n'a été supprimée depuis la dernière révision diffusée	No se ha eliminado ninguna página desde la última revisión liberada
 No part found: {}	Kein Artikel gefunden: {}	Aucun article trouvé : {}	Ningún artículo encontrado: {}
 No pin view with this id on the page	Keine Anschlussansicht mit dieser ID auf der Seite	Aucune vue de connexions avec cet ID sur la page	Ninguna vista de conexiones con este ID en la página
 No pin {} on plug {}	Kein Pin {} am Stecker {}	Aucune broche {} sur le connecteur {}	Ningún pin {} en el conector {}
@@ -2021,6 +2024,7 @@ Only another enclosure can be bayed there	Dort kann nur ein anderes Gehäuse ang
 Only devices are mounted on a rail	Nur Betriebsmittel werden auf einer Schiene montiert	Seuls les appareils se montent sur un rail	Solo los dispositivos se montan en un carril
 Only making, merging, discarding and releasing a branch changes which working sections are held	Nur wenn ein Zweig erzeugt, zusammengeführt, verworfen oder freigegeben wird, ändert sich, welche Arbeitsabschnitte gehalten werden	Seules la création, la fusion, la suppression et la libération d'une branche changent les sections de travail retenues	Solo crear, fusionar, descartar y liberar una rama cambia qué secciones de trabajo están retenidas
 Only one of the objects is left: the project was saved after the merge, which joined them, or one was deleted	Nur eines der Objekte ist übrig: Das Projekt wurde nach dem Merge gespeichert, was sie vereinigt hat, oder eines wurde gelöscht	Il ne reste qu'un des objets : le projet a été enregistré après la fusion, ce qui les a réunis, ou l'un d'eux a été supprimé	Solo queda uno de los objetos: el proyecto se guardó después de la fusión, lo que los unió, o uno se eliminó
+Only released revisions are merged: {} is none	Nur freigegebene Revisionen werden zusammengeführt: {} ist keine	Seules des révisions diffusées sont fusionnées : {} n'en est pas une	Solo se fusionan revisiones liberadas: {} no lo es
 Only revisions that are not released can be submitted	Nur nicht freigegebene Revisionen können eingereicht werden	Seules les révisions non diffusées peuvent être soumises	Solo se pueden enviar revisiones no liberadas
 Only symbols of the symbol library can be scaled	Nur Symbole der Symbolbibliothek können skaliert werden	Seuls les symboles de la bibliothèque de symboles peuvent être mis à l'échelle	Solo se pueden escalar los símbolos de la biblioteca de símbolos
 Only the command {} changes what is protected	Nur der Befehl {} ändert, was geschützt ist	Seule la commande {} modifie ce qui est protégé	Solo el comando {} cambia lo que está protegido
@@ -2518,6 +2522,7 @@ Rated voltage (V)	Bemessungsspannung (V)	Tension assignée (V)	Tensión asignada
 Reached	Erreicht	Atteint	Alcanzado
 Readability of the pages	Lesbarkeit der Seiten	Lisibilité des pages	Legibilidad de las páginas
 Reason for the change of the page	Grund der Änderung der Seite	Motif de la modification de la page	Motivo del cambio de la página
+Reason for the deleted page {}: {}	Grund für die gelöschte Seite {}: {}	Motif de la page supprimée {} : {}	Motivo de la página eliminada {}: {}
 Reception	Empfang	Accueil	Recepción
 Recessed light	Einbauleuchte	Encastré lumineux	Luminaria empotrada
 Record of the file	Datensatz der Datei	Enregistrement du fichier	Registro del archivo
