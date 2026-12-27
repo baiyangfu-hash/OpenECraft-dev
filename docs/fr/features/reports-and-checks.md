@@ -166,6 +166,12 @@ structure de leur groupe* place le plan de bornes de `=A1+CAB1-X1` en `=A1+CAB1`
 sans structure reste à celle du bloc. La commande est `set_report_block` avec
 `description`, `own_structure` et `numbering`.
 
+*Schéma de rapport* dans les propriétés d'un bornier, d'un connecteur, d'un câble ou d'un autre appareil
+(`device.report_scheme`, `cable.report_scheme`) nomme un schéma de rapport propre : dans un bloc avec des pages par
+groupe, les pages de cet appareil le prennent à la place du schéma du bloc, avec ses colonnes, ses lignes par page et son
+titre. Le schéma du bloc reste quand le rapport n'a pas de schéma de ce nom ou quand celui-ci groupe les lignes selon une
+autre colonne.
+
 **Tableau de rapport sur une page de dessin** : *Insertion › Tableau de rapport* place le tableau de n'importe quel
 rapport sur une page de schéma, d'aperçu ou une autre page de dessin. Il suit le projet, accepte un schéma de rapport et
 un filtre de groupes, et peut être limité aux lignes qui mènent à un élément de sa page. Il a une surface fixe pour un
