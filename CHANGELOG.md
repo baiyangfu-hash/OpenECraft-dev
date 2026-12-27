@@ -5,6 +5,30 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.8] - 2026-12-27
 
+- **Smoother dragging in large projects:** dragging symbols and wires on a page no longer reads the wires, points and cable cores of all other pages in every step, so that it stays fluent with thousands of pages.
+- **Pages drawn by the graphics card:** schematic pages are drawn by the graphics card, as the 3D views were already, so that large pages move and zoom smoothly and a page shown before is back at once. Without OpenGL 3 / WebGL 2, or when the graphics card fails, the processor draws them as before. *Settings › Appearance › Graphics card* now governs both: where drawing with the graphics card was switched off for the 3D view, the pages stay with the processor too. Printing and exports do not change.
+- **Every check message explained:** all built-in checks now say what their messages mean and how to fix them, in English, German, French and Spanish: in the Messages pane, in the check settings and in the answers of the tools `check` and `list_checks`.
+- **Comparison schemes in the Compare window:** *Pair objects by* compares projects without a common history by a comparison scheme of the project or the shipped one; objects whose matching key is not unique are listed, and nothing can be taken over then (#1796).
+- **Notes on motor circuits the check does not test:** the project check notes a motor behind a contactor
+  when the project has no simulation scenario, and a motor whose phases arrive in the order of
+  anticlockwise rotation without a contactor that exchanges them. New projects from the motor starter
+  templates bring scenarios for start and stop, which find a missing self-holding contact and swapped
+  phases (#1824).
+- **Supply connections in the connection list:** a device that is alone on its potential, such as
+  -Q1:3 on L2 of a motor starter, is listed with the potential as the source. These wires were only in
+  the potential list before (#1825).
+- **External side of a terminal strip:** a setting of the strip (strip window, `set_strip external_side=bottom`)
+  makes the lower side of its terminals the external one in the terminal diagram and the terminal
+  connections, for a strip drawn between the devices above and the field below (#1826).
+- **Batches:** `batch` takes `add_page` and `set_project_info` as steps too, and on the command line and in the MCP server the steps from a JSON file (`script`) (#1851).
+- **What joins two potentials:** the new command `find_shorts` names the wires, symbols and jumpers behind a short circuit between potentials, for scripts, the command line and AI agents (#1851).
+- **Repair of a damaged project folder in the editor (roadmap 3.17b):** when a project folder does not open because
+  files are damaged or half-merged, the editor lists each file and what the repair makes of it from the backup and the
+  history. *Repair project folder* copies the files it changes beside the folder, repairs them and opens the project;
+  *Cancel* changes nothing. A folder another program has open is not repaired until it is closed there. Of a file with
+  both sides of a merge, the repaired one has only that of this folder: the editor and `repair_project` (`half_merged`)
+  say so. When the folder of the last session does not open, another project no longer replaces its copy unasked.
+- **A placed text follows its arrangement again:** when every arrangement takes the settings of a text changed at a symbol, that text is placed by its arrangement from then on, so later changes of the arrangement reach it. Before, the text kept its mark as changed at the symbol. Texts moved or changed otherwise at a symbol still keep their own settings.
 - **PLC rack table and properties (F10.1):** the PLC pane shows the cards of a rack in its
   manual order with slot, type designation, card name and roles; a card moves up or down and the
   slots are numbered from a first slot by an increment, one undo step each. The properties of a
