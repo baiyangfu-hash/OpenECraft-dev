@@ -482,6 +482,7 @@ fn the_panel_commands_make_typed_steps_that_undo() {
     // Mounting planes.
     c.step("add_mounting_plane", json!({ "enclosure": "+CAB2", "name": "Chain plane", "width": 200, "height": 200, "distance": 50 }));
     c.step("set_mounting_plane", json!({ "enclosure": "+CAB2", "plane": "Chain plane", "distance": 80 }));
+    c.step("exchange_mounting_surfaces", json!({ "enclosure": "+CAB2", "face": "plate", "other": "plane1a" }));
     c.step("remove_mounting_plane", json!({ "enclosure": "+CAB2", "plane": "Chain plane" }));
     // Labels of the pages.
     c.step("set_panel_label_scheme", json!({ "name": "Workshop", "rules": [{ "item": "duct", "hidden": true }] }));
@@ -497,6 +498,7 @@ fn the_panel_commands_make_typed_steps_that_undo() {
         ("list_compartments", json!({ "enclosure": "+CAB1" })),
         ("fitting_places", json!({ "enclosure": "+CAB1", "part": "GEN.GLAND-M25" })),
         ("list_panel_macros", json!({})),
+        ("list_surfaces", json!({ "enclosure": "+CAB1", "items": true })),
         ("list_mounting_planes", json!({})),
         ("list_mounting_points", json!({ "enclosure": "+CAB1" })),
         ("list_constraints", json!({ "enclosure": "+CAB1" })),
@@ -915,4 +917,26 @@ fn a_label_scheme_is_defined_chosen_by_a_page_and_removed() {
     run(&mut s, "set_page", json!({ "page": page, "label_scheme": "none" })).unwrap();
     run(&mut s, "set_panel_label_scheme", json!({ "name": "Workshop", "remove": true })).unwrap();
     assert!(s.project().unwrap().panel_label_schemes.is_empty());
+}
+
+#[test]
+fn surfaces_are_listed_with_keys_and_exchange_their_equipment() {
+    let mut prj = Project::default();
+    let device = PanelItem { id: 901, kind: panel::ItemKind::Accessory, x: 400.0, y: 100.0, w: 60.0, h: 40.0, d: 20.0, ..Default::default() };
+    prj.layout.enclosures.push(Enclosure { id: 900, name: "+C1".into(), width: 600.0, height: 800.0, depth: 300.0, items: vec![device], ..Default::default() });
+    let mut s = with_project(prj);
+    let list = run(&mut s, "list_surfaces", json!({ "enclosure": "+C1" })).unwrap();
+    assert_eq!(list.as_array().unwrap().len(), 7);
+    assert_eq!((&list[0]["key"], &list[0]["face"], &list[0]["takes_items"]), (&json!("900/plate"), &json!("plate"), &json!(true)));
+    let sides = run(&mut s, "list_surfaces", json!({ "enclosure": "+C1", "items": true })).unwrap();
+    assert_eq!(sides.as_array().unwrap().len(), 12);
+    let one = run(&mut s, "list_surfaces", json!({ "key": "901/front" })).unwrap();
+    assert_eq!((&one[0]["item"], &one[0]["size"]), (&json!(901), &json!([60.0, 40.0])));
+    assert!(run(&mut s, "list_surfaces", json!({ "key": "902/front" })).is_err());
+    // The left side is as deep as the cabinet and no wider: the item lies beside it.
+    let done = run(&mut s, "exchange_mounting_surfaces", json!({ "enclosure": "+C1", "face": "plate", "other": "left" })).unwrap();
+    assert_eq!(done["moved"], json!([901]), "{done}");
+    assert_eq!(done["misfits"][0]["items"], json!([901]));
+    assert_eq!(run(&mut s, "list_enclosures", json!({})).unwrap()[0]["faces"][0]["face"], "left");
+    assert!(run(&mut s, "exchange_mounting_surfaces", json!({ "enclosure": "+C1", "face": "plate", "other": "lid" })).is_err());
 }
