@@ -1385,7 +1385,7 @@ fn changed_item(prj: &mut Project, a: &Args, ei: usize) -> Result<Value, String>
     if let Some(tag)=a.str("owner_device") {it.set_owner_device(tag);}
     if let Some(excluded)=bool_arg(a,"bom_excluded") {it.bom_excluded=excluded;}
     if let Some(cover)=bool_arg(a,"cover") {it.uncovered = !cover;}
-    if let Some(machining)=bool_arg(a,"machining") {it.not_machined=!machining;}
+    if let Some(machining)=bool_arg(a,"machining") {it.not_machined = !machining;}
     if let Some(n)=int_in(a,"legend_number",0,NUMBER_MAX)? {it.legend_number=n as u32;}
     if let Some(parent)=a.int("mounted_on") {
         if parent<0 || !panel::can_mount(e,id,parent as u64) {return Err(tr("Invalid mounting parent").into());}
