@@ -329,3 +329,18 @@ fn a_device_created_without_a_symbol_is_placed_from_the_navigator() {
     app.undo(1);
     assert!(!app.session.prj.devices.contains_key("-P90"));
 }
+
+#[test]
+fn the_open_functions_of_a_device_are_placed_one_click_after_the_other() {
+    let (ctx, mut app) = app();
+    let open = |app: &App| openecraft_core::unplaced::open_functions(&app.session.prj, Some(&app.parts_db), "-K1");
+    let n = open(&app).len();
+    assert!(n > 1, "the contact block of -K1 has spare contacts");
+    app.device_action(&ctx, "-K1", DeviceAction::PlaceAll);
+    assert!(matches!(app.editor.tool, Tool::Place(_)));
+    assert_eq!((app.editor.place_tag.as_deref(), app.editor.queued()), (Some("-K1"), n - 1));
+    app.editor.set_tool(Tool::Select);
+    assert_eq!(app.editor.queued(), 0, "another tool ends it");
+    app.device_action(&ctx, "-NOT-THERE", DeviceAction::PlaceAll);
+    assert_eq!(app.editor.tool, Tool::Select);
+}

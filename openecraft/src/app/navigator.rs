@@ -206,5 +206,6 @@ impl App {
             self.editor.place_tag = Some(p.tag);
             self.editor.place_once = Some((p.label, p.pins));
         }
+        self.editor.place_in_sequence(out.place_all);
     }
 }

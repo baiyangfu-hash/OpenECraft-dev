@@ -283,6 +283,8 @@ pub struct InsertCenter {
     pub recent: Vec<String>,
     /// Tiles instead of a list.
     pub tiles: bool,
+    /// After the main function of a device its other functions are placed by the next clicks.
+    pub all_functions: bool,
     #[serde(skip)]
     pub query: String,
     #[serde(skip)]
