@@ -76,7 +76,7 @@ donde hay un puente**: los bornes en un puente (que no sea de cable), en una bar
 carril de montaje ya están unidos; una línea entre dos de ellos figura por eso en la lista
 de conexiones como ese puente y no se cablea, corta ni marca, y una cadena de dispositivos
 no recibe un segundo cable hacia ellos; un conductor de cable sigue siendo un conductor. Un cable entre dos bornas de una misma regleta (un puente de cable, o una línea sin puente) se cablea: figura con su longitud en la lista de control del cableado, como unión dentro de la regleta que no se tiende por los canales. Comandos:
-`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
+`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
 `move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plano de bornes: cableado, barras, colores.** Junto a todos los dispositivos de su
@@ -121,6 +121,8 @@ lado.
 **Mover y ordenar** (ventana de regletas y ventana de conectores): las flechas de una fila marcada mueven todas las filas marcadas un lugar, con los huecos entre ellas; *Filas marcadas al principio* y *Filas marcadas al final* las juntan (`move_terminals`, `move_plug_pins`). *Ordenar* ordena una vez la regleta o el conector por designación, por número, alfanuméricamente, página por página, por los cables externos y sus hilos o por puentes, de modo que los bornes de un puente quedan uno junto a otro (`sort_strip`, `sort_plug_pins`). Los niveles de un bloque permanecen juntos, un movimiento es un solo paso de deshacer y no se renumera nada.
 
 **Unir y separar niveles** (ventana de regletas, *Niveles* para las filas marcadas): los bornes marcados pasan a ser los niveles de un bloque, o de bloques de dos, tres o cuatro niveles; ocho bornes de tres en tres dan dos bornes de tres niveles y dos individuales. El primer borne está abajo, o arriba con *Primer borne en el nivel superior*. Un bloque se une con todos sus niveles, *Separar en bornes individuales* los vuelve a poner uno junto a otro; las designaciones y los puentes se conservan. Los niveles que comparten una designación se numeran antes de separarlos. Comandos: `join_terminals`, `split_terminals`.
+
+**Puentes a partir del dibujo** (ventana de regletas, *Líneas dibujadas entre bornes*): una línea dibujada entre dos bornes de una regleta que están uno junto a otro en un mismo nivel y tienen el mismo artículo pasa a ser un puente de montura, un puente enchufable o una pletina con *Convertir las líneas en puentes* (`jumpers_from_drawing`). La ventana nombra cada línea que sigue siendo un hilo y por qué: otros bornes o una tapa final entre los dos, niveles diferentes, artículos diferentes o un borne que no admite este tipo de puente. Las líneas se quedan en el dibujo y se listan entonces como ese puente.
 
 **Dirección de PLC detrás de un borne o pin**: el plano de bornes y el plano de conectores tienen la columna *Dirección de PLC* con las direcciones de los puntos de PLC a los que lleva un borne o pin, también a través de otros bornes, puentes y conectores. La forma de tabla la muestra cuando el formulario de informe la nombra; las definiciones de informe sobre bornes y pines la tienen como `plc_address`. Los potenciales de alimentación no nombran ninguna dirección.
 

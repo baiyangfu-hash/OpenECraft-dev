@@ -83,6 +83,8 @@ pub enum Step {
     Sort { strip: String, by: SortBy },
     /// The terminals numbered by a rule: the parameters of the command `number_terminals`.
     Number { strip: String, args: Value },
+    /// The lines drawn between neighbouring terminals made jumpers of this kind.
+    DrawnJumpers { strip: String, kind: JumperKind },
     /// The terminals numbered 1 … n.
     Renumber(String),
     /// The level of the terminal as the strip shows it.
@@ -112,7 +114,7 @@ pub enum Open {
 
 /// The commands of the terminal strip plugin the strip pane runs are there.
 pub fn terminals_on(plugins: &Plugins) -> bool {
-    ["set_strip", "set_jumper_kind", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "number_terminals", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
+    ["set_strip", "set_jumper_kind", "jumpers_from_drawing", "move_terminal", "move_terminals", "sort_strip", "join_terminals", "split_terminals", "number_terminals", "renumber_strip", "renumber_jumpers"].iter().all(|c| plugins.command(c).is_some())
 }
 
 /// Why the clicks of the strip pane that run its commands are unavailable.
@@ -331,6 +333,12 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             terminals(plugins)?;
             let out = run_named(session, plugins, "number_terminals", args)?;
             Ok(Some(tr_fmt!("{}: {} terminals renumbered", strip, out["numbered"].as_array().map_or(0, Vec::len))))
+        }
+        Step::DrawnJumpers { strip, kind } => {
+            terminals(plugins)?;
+            let out = run_named(session, plugins, "jumpers_from_drawing", json!({ "strip": strip, "kind": kind.code() }))?;
+            let made = out["drawn"].as_array().map_or(0, |d| d.iter().filter(|d| d["jumper"] == true).count());
+            Ok(Some(tr_fmt!("{}: {} lines are jumpers now", strip, made)))
         }
         Step::Renumber(strip) => {
             terminals(plugins)?;

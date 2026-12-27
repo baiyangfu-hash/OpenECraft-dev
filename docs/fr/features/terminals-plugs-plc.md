@@ -78,7 +78,7 @@ filaire), sur une barre ou sur le rail de montage sont déjà reliées ; une lig
 d'entre elles figure donc dans la liste des connexions comme ce pont et n'est ni câblée,
 ni coupée, ni repérée, et une chaîne d'appareils ne reçoit pas de second fil vers elles ;
 un conducteur de câble reste un conducteur. Un fil entre deux bornes d'un même bornier (un pont filaire, ou une ligne sans pont) est câblé : il figure avec sa longueur dans la liste de contrôle du câblage, comme liaison interne au bornier qui ne passe pas par les goulottes. Commandes :
-`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
+`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `jumpers_from_drawing`, `set_strip`,
 `move_terminal`, `move_terminals`, `sort_strip`, `join_terminals`, `split_terminals`, `number_terminals`, `renumber_strip`, `renumber_jumpers`.
 
 **Plan de bornes : câblage, barres, couleurs.** À côté de tous les appareils de son
@@ -122,6 +122,8 @@ le plan de bornes nomme les deux conducteurs d'un côté.
 **Déplacer et trier** (fenêtre des borniers et fenêtre des connecteurs) : les flèches d'une ligne marquée déplacent toutes les lignes marquées d'une place, avec les intervalles entre elles ; *Lignes marquées au début* et *Lignes marquées à la fin* les réunissent (`move_terminals`, `move_plug_pins`). *Trier* ordonne une fois le bornier ou le connecteur par désignation, par numéro, alphanumériquement, page par page, par les câbles externes et leurs conducteurs ou par ponts, de sorte que les bornes d'un pont se trouvent côte à côte (`sort_strip`, `sort_plug_pins`). Les étages d'un bloc restent ensemble, un déplacement est une seule étape d'annulation et rien n'est renuméroté.
 
 **Réunir et séparer des étages** (fenêtre des borniers, *Niveaux* pour les lignes marquées) : les bornes marquées deviennent les étages d'un bloc, ou de blocs de deux, trois ou quatre étages ; huit bornes par trois donnent deux bornes à trois étages et deux bornes simples. La première borne est en bas, ou en haut avec *Première borne à l’étage supérieur*. Un bloc est réuni avec tous ses étages, *Séparer en bornes simples* les remet côte à côte ; les désignations et les ponts restent. Les étages qui partagent une désignation sont numérotés avant d'être séparés. Commandes : `join_terminals`, `split_terminals`.
+
+**Ponts à partir du dessin** (fenêtre des borniers, *Lignes dessinées entre bornes*) : une ligne dessinée entre deux bornes d'un bornier qui se trouvent côte à côte au même étage et ont le même article devient un pont à cavalier, un pont enfichable ou une barre de cuivre avec *Faire des ponts de ces lignes* (`jumpers_from_drawing`). La fenêtre nomme chaque ligne qui reste un fil et pourquoi : d'autres bornes ou un flasque d'extrémité entre les deux, des étages différents, des articles différents ou une borne qui n'accepte pas ce type de pont. Les lignes restent dans le dessin et sont alors listées comme ce pont.
 
 **Adresse API derrière une borne ou une broche** : le plan de bornes et le plan de connecteurs ont la colonne *Adresse API* avec les adresses des points API auxquels mène une borne ou une broche, aussi à travers d'autres bornes, ponts et connecteurs. La forme tableau la montre quand le formulaire de rapport la nomme ; les définitions de rapport sur les bornes et les broches l'ont comme `plc_address`. Les potentiels d'alimentation ne nomment aucune adresse.
 
