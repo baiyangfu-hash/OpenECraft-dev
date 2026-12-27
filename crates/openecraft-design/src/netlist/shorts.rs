@@ -1,7 +1,8 @@
 //! What joins potentials that belong apart: the wires, symbols and jumpers of a short circuit in the wiring.
 
-use super::Netlist;
+use super::{Net, Netlist};
 use crate::model::*;
+use crate::potentials::short_names;
 use crate::symbols::Func;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -28,20 +29,12 @@ pub struct Short {
     pub together: bool,
 }
 
-/// The short circuits between potentials in the wiring of the project (terminals and their jumpers count as closed).
+/// The short circuits between potentials in the wiring of the project, those the check of the devices reports
+/// ([`short_names`]); terminals and their jumpers count as closed.
 pub fn shorts(prj: &Project) -> Vec<Short> {
     let nl = Netlist::build(prj, true);
-    let mut found: BTreeMap<usize, BTreeSet<String>> = BTreeMap::new();
-    for (net, name) in potential_nets(prj, &nl) {
-        found.entry(net).or_default().insert(name);
-    }
-    found.into_iter().filter(|(_, names)| names.len() > 1).map(|(net, names)| joints_of(prj, &nl, net, names)).collect()
-}
-
-/// The potential symbols: the net and the name of each.
-fn potential_nets(prj: &Project, nl: &Netlist) -> Vec<(usize, String)> {
-    let analysed = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols);
-    analysed.filter(|s| !s.label.is_empty() && is_potential(prj, s)).filter_map(|s| Some((*nl.pin_net.get(&(s.id, 0))?, s.label.clone()))).collect()
+    let found = nl.nets.iter().enumerate().map(|(i, net)| (i, short_names(prj, net)));
+    found.filter(|(_, names)| !names.is_empty()).map(|(i, names)| joints_of(prj, &nl, i, names.into_iter().map(String::from).collect())).collect()
 }
 
 fn is_potential(prj: &Project, s: &SymbolInst) -> bool {
@@ -104,11 +97,11 @@ fn joints_of(prj: &Project, nl: &Netlist, index: usize, names: BTreeSet<String>)
 /// How potentials are without some of what joins them.
 #[derive(Clone, Copy, PartialEq)]
 enum Parting {
-    /// All still in one net.
+    /// Still a short circuit.
     Joined,
-    /// No longer all in one net, one of them without a device.
+    /// No short circuit, one of them without a device.
     Bare,
-    /// No longer all in one net, each with a device.
+    /// No short circuit, each with a device.
     WithDevices,
 }
 
@@ -126,13 +119,13 @@ fn without(prj: &Project, names: &BTreeSet<String>, joints: &[&Joint]) -> Partin
         }
     }
     let nl = Netlist::build(&prj, true);
-    let nets: BTreeSet<usize> = potential_nets(&prj, &nl).into_iter().filter(|(_, n)| names.contains(n)).map(|(net, _)| net).collect();
-    let device = |net: &usize| nl.nets[*net].pins.iter().any(|p| !matches!(prj.symbol(&prj.pages[p.page].symbols[p.sym].sym).map(|d| d.func), Some(Func::Potential | Func::Interruption)));
-    match nets.len() {
-        0 | 1 => Parting::Joined,
-        _ if nets.iter().all(device) => Parting::WithDevices,
-        _ => Parting::Bare,
+    let nets: Vec<&Net> = nl.nets.iter().filter(|n| n.labels.iter().any(|l| names.contains(&l.0))).collect();
+    if nets.iter().any(|n| !short_names(&prj, n).is_empty()) {
+        return Parting::Joined;
     }
+    let device = |net: &&Net| net.pins.iter().any(|p| !matches!(prj.symbol(&prj.pages[p.page].symbols[p.sym].sym).map(|d| d.func), Some(Func::Potential | Func::Interruption)));
+    let named = names.iter().all(|name| nets.iter().any(|n| n.labels.iter().any(|l| l.0 == *name)));
+    if named && nets.iter().all(device) { Parting::WithDevices } else { Parting::Bare }
 }
 
 #[cfg(test)]
