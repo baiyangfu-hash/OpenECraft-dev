@@ -206,13 +206,13 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_door_crossings",
-        help: tr_const!("Lists the crossings of the door leaves, where wires, cables and tubes cross the hinge, and what is wrong with them. Nothing is routed through them yet"),
+        help: tr_const!("Lists the crossings of the door leaves, where wires, cables and tubes cross the hinge, and what is wrong with them"),
         params: &[optional("enclosure", Kind::Str, tr_const!("Enclosure (all if missing)"))],
         run: |c, a| list_door_crossings(c.project(), a),
     },
     CtxSpec {
         name: "add_door_crossing",
-        help: tr_const!("Adds a crossing to a door leaf: where wires, cables and tubes are to cross the hinge from the door to the cabinet. It is stored and checked only: nothing is routed through it yet"),
+        help: tr_const!("Adds a crossing to a door leaf: where wires, cables and tubes are to cross the hinge from the door to the cabinet"),
         params: &[
             param("enclosure", Kind::Str, ENCLOSURE),
             param("y", Kind::Num, CROSSING_Y),
@@ -227,7 +227,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "edit_door_crossing",
-        help: tr_const!("Changes a crossing of a door leaf; what is not given stays. It is stored and checked only: nothing is routed through it yet"),
+        help: tr_const!("Changes a crossing of a door leaf; what is not given stays"),
         params: &[
             param("enclosure", Kind::Str, ENCLOSURE),
             param("id", Kind::Int, CROSSING_ID),
@@ -806,6 +806,13 @@ fn list_routing(prj: &Project, a: &Args) -> Result<Value, String> {
                 "missed_points": i.missed.iter().map(|n| n + 1).collect::<Vec<_>>(),
                 "problem": i.control_error,
             });
+            if let Some(o) = &i.obstacle {
+                v["obstacle"] = json!({
+                    "possible_bend_radius_mm": o.radius,
+                    "item": o.item.as_ref().map(|(name, id)| json!({ "name": name, "id": id })),
+                    "at": o.at.as_ref().map(|(e, q)| json!({ "enclosure": e, "x": q[0].round(), "y": q[1].round(), "z": q[2].round() })),
+                });
+            }
             if a.flag("ways") {
                 v["way"] = json!(way_json(prj, i));
                 v["on_door"] = json!(door_ways(prj, &an, i));
