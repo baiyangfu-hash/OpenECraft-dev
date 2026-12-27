@@ -577,6 +577,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "grid_operator" => openecraft_core::grid::problems(prj),
         "routing_3d" => check_routing(&an.routing),
         "harnesses" => check_harnesses(prj, an),
+        "motor_rotation" => check_motor_rotation(prj, &an.netlist),
         "moved_lines" => check_moved_lines(prj),
         _ => unreachable!("{name}"),
     }
@@ -901,7 +902,9 @@ fn the_checks_that_declare_their_areas_find_what_they_found_on_the_whole_project
 type Edit = fn(&mut Project);
 
 /// The checks that were the last to read everything, each with an edit of what it reads that changes its issues.
-const LAST_CHECKS: [(&str, Edit); 15] = [
+const LAST_CHECKS: [(&str, Edit); 16] = [
+    // Two windings of the motor exchanged: it turns backwards.
+    ("motor_rotation", |prj| prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.tag == "-M1" && s.sym == "motor3").expect("the motor").pins.swap(1, 2)),
     ("harnesses", |prj| {
         let id = prj.new_id();
         prj.harnesses.push(openecraft_core::model::harness::Harness { id, tag: "-WH99".into(), ..Default::default() });

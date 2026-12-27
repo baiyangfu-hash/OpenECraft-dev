@@ -73,6 +73,33 @@ cables y
 diagrama de cables, cables en la lista de materiales por longitud, comprobaciones de
 cables desconocidos y de conductores usados dos veces o que no están en el cable.
 
+**Generar cables…** en *Conexiones › Cables* crea cables para las conexiones que no tienen:
+las que unen dispositivos de ubicaciones distintas (`+`) en todo el proyecto o en la página actual,
+o todas las conexiones de los dispositivos seleccionados. Cada par de dispositivos recibe un cable
+con un conductor por conexión, o cada símbolo de un dispositivo el suyo (el motor y su freno); el
+conductor de protección toma el conductor verde-amarillo. El diálogo muestra los cables antes de
+cambiar nada, y se dibuja una línea de definición de cable sobre los hilos que van uno junto a otro.
+Una sección que ninguna conexión indica queda vacía. Una nueva ejecución, también con otros ajustes,
+sustituye los cables generados antes; un cable que aún lleva una conexión conserva su identificador,
+artículo y longitud. Los cables creados a mano no se cambian nunca: *Conservar como cables manuales*
+convierte en tales los generados, *Eliminar los cables generados* los quita. Los cables que se
+muestran en páginas liberadas quedan como están.
+
+**Numerar cables…** en *Conexiones › Numeración* da a los cables nuevos identificadores en el orden
+del dibujo, contados por estructura y letras identificativas, primero con una lista de los antiguos
+y los nuevos. *Conservar los identificadores de cable existentes* numera solo los cables con un
+signo de interrogación en su identificador (`-?W`).
+
+**Elegir artículos de cable…** en *Conexiones › Cables* da a los cables generados (o a todos) un
+artículo: el primero de la lista de preselección con conductores suficientes para las conexiones y los
+conductores de reserva. Un conductor de protección necesita un conductor verde-amarillo, y ningún otro
+se pone en él. Un artículo nunca es más fino que el cable previsto ni para una tensión menor que la de
+sus potenciales; de varias tensiones se toma la más baja que basta. Lo que no se puede comparar por
+falta de datos aparece como *No verificado*. La lista, los conductores de reserva y la tensión de cada
+entrada pertenecen al proyecto; sin lista, todo cable es candidato. *Elegir el artículo solo a mano*
+en el navegador de cables excluye un cable de la selección. *Generar cables…* puede numerar los
+cables y elegir sus artículos en el mismo paso.
+
 ## Definiciones de conexión y de cable
 
 Los textos de los conductores de cable se mantienen automáticamente separados de la

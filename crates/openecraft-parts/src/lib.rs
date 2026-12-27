@@ -56,6 +56,7 @@ pub mod photometry;
 pub mod portal;
 pub mod productgroups;
 pub mod quality;
+pub mod search;
 mod shared;
 mod text;
 pub mod tidy;

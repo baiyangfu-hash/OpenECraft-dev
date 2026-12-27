@@ -226,6 +226,15 @@ impl CablesPane {
                                 out.rename = Some(c.id);
                                 ui.close();
                             }
+                            let mut by_hand = c.manual_part;
+                            if ui.add_enabled(can.cores, egui::Checkbox::new(&mut by_hand, tr("Choose the part by hand only"))).on_hover_text(tr("Select cable parts leaves this cable alone")).clicked() {
+                                out.command = Some(("set_cable", json!({ "cable": c.tag, "manual_part": by_hand })));
+                                ui.close();
+                            }
+                            if c.generated && ui.add_enabled(can.cores, egui::Button::new(tr("Keep as manual cable"))).on_hover_text(tr("Later runs of Generate cables leave it alone")).clicked() {
+                                out.command = Some(("keep_generated_cables", json!({ "cables": c.tag })));
+                                ui.close();
+                            }
                             if ui.add_enabled(line.is_none(), egui::Button::new(tr("Draw cable definition"))).on_disabled_hover_text(line.unwrap_or_default()).clicked() {
                                 out.draw = Some(c.tag.clone());
                             }

@@ -103,6 +103,7 @@ impl App {
             Cmd::SelectSameType => !self.editor.selection.is_empty(),
             Cmd::UpdateReportBlocks => !self.session.prj.report_blocks.is_empty(),
             Cmd::RenameDevice => self.selected_tag().is_some_and(|tag| !self.name_outside(&tag)),
+            Cmd::ExchangeDeviceTags => !self.view_only() && self.plugins.command("exchange_device_tags").is_some() && self.two_selected_devices().is_some_and(|(a, b)| !self.name_outside(&a) && !self.name_outside(&b)),
             Cmd::PartSelection => self.selected_tag().is_some_and(|tag| !self.device_outside(&tag)),
             Cmd::EditSymbol => self.selected_symbol().is_some(),
             Cmd::ReplaceSymbol => !self.view_only() && self.plugins.command("update_symbol").is_some() && !self.replace_targets().is_empty(),
@@ -110,6 +111,10 @@ impl App {
             Cmd::CopySymbolToProject => !self.view_only() && self.plugins.command("copy_symbol_to_project").is_some() && self.selected_builtin_symbol().is_some(),
             Cmd::ExchangeConnectionEnds => !self.view_only() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
             Cmd::RenameCable => self.selected_cable().is_some_and(|id| !self.cable_outside(id)) && self.page_unlocked() && !self.view_only() && self.can_rename_cable(),
+            Cmd::NewDevice => !self.view_only() && self.plugins.command("create_devices").is_some(),
+            Cmd::GenerateCables => !self.view_only() && self.plugins.command("generate_lines").is_some(),
+            Cmd::SelectCableParts => !self.view_only() && !self.session.prj.cables.is_empty() && self.plugins.command("select_cable_parts").is_some(),
+            Cmd::NumberCables => !self.view_only() && !self.session.prj.cables.is_empty() && self.plugins.command("number_cables").is_some(),
             Cmd::NewTerminalStrip => !self.view_only(),
             Cmd::Git | Cmd::GitSetUp | Cmd::GitCommit | Cmd::GitSync | Cmd::GitBranches | Cmd::GitPullRequest | Cmd::GitClone => openecraft_ui::io::has_file_system(),
             Cmd::SyncLibrary => openecraft_ui::io::has_file_system() && !self.view_only(),
@@ -361,6 +366,15 @@ impl App {
     pub(super) fn selected_tag(&self) -> Option<String> {
         let page = self.session.prj.pages.get(self.session.page)?;
         page.symbols.iter().find(|s| self.editor.selection.contains(&s.id) && !s.tag.is_empty()).map(|s| s.tag.clone())
+    }
+
+    /// The tags of the devices selected on the page, when they are exactly two.
+    pub(super) fn two_selected_devices(&self) -> Option<(String, String)> {
+        let prj = &self.session.prj;
+        let selected = prj.pages.get(self.session.page)?.symbols.iter().filter(|s| self.editor.selection.contains(&s.id) && !s.tag.is_empty() && prj.cable(&s.tag).is_none());
+        let mut tags = selected.map(|s| s.tag.clone()).collect::<std::collections::BTreeSet<_>>().into_iter();
+        let two = (tags.next()?, tags.next()?);
+        tags.next().is_none().then_some(two)
     }
 
     /// Draws a function once more as the canvas asks (Place in another representation), through the command
@@ -652,6 +666,7 @@ impl App {
                 self.io.open(ctx, Purpose::Document);
             }
             Cmd::NewSection => self.new_section(ctx),
+            Cmd::NewDevice => self.open_new_device(),
             Cmd::NewTerminalStrip => self.eng.new_strip = Some(openecraft_core::ops::next_strip_tag(&self.session.prj)),
             Cmd::RenumberPages => self.numbering_ui.show_pages = true,
             Cmd::DuplicatePage => self.duplicate_pages(ctx),
@@ -867,6 +882,14 @@ impl App {
             Cmd::RenameCable => {
                 if let Some(id) = self.selected_cable() { self.open_cable_rename(id); }
             }
+            Cmd::ExchangeDeviceTags => {
+                if let Some((a, b)) = self.two_selected_devices() {
+                    self.exchange_device_tags(ctx, &a, &b);
+                }
+            }
+            Cmd::GenerateCables => self.open_cable_generation(),
+            Cmd::SelectCableParts => self.cable_selection.show = true,
+            Cmd::NumberCables => self.cable_numbering.show = true,
             Cmd::RenameDevice => {
                 if let Some(tag) = self.selected_tag() {
                     self.rename_device = Some((tag.clone(), tag));

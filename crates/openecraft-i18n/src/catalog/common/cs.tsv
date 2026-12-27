@@ -128,6 +128,7 @@ Connected to	Připojeno k
 Connecting…	Připojování…
 Connection class	Třída spojení
 Connection class {} already exists	Třída spojení {} již existuje
+Connection definition point	Bod definice spojení
 Connection point	Přípojný bod
 Connection point {}	Přípojný bod {}
 Connection points	Přípojné body
@@ -530,6 +531,7 @@ Not a symbol id: {}	Není ID symbolu: {}
 Not a title block file: {}	Nejde o soubor rohových razítek: {}
 Not a valid rule set file: {}	Neplatný soubor sady pravidel: {}
 Not applicable	Nehodí se
+Not imported	Neimportováno
 Not in the schematic	Není ve schématu
 Not passed	Nevyhovuje
 Not rated	Nehodnoceno
@@ -540,6 +542,7 @@ Note	Poznámka
 Notes	Poznámky
 Number	Číslo
 Number of cables	Počet kabelů
+Number of devices	Počet přístrojů
 Number of down conductors (0: as many as the class needs for the walls)	Počet svodů (0: tolik, kolik třída vyžaduje pro zdi)
 Number the sections 1, 2, 3 … on every level first	Nejprve očíslovat oddíly 1, 2, 3 … na každé úrovni
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Očísluje označení přístrojů podle struktury a identifikačního písmene v pořadí schématu (stránka, sloupec, shora dolů)

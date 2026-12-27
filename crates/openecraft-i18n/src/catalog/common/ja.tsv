@@ -124,6 +124,7 @@ Connected to	接続先
 Connecting…	接続中…
 Connection class	接続クラス
 Connection class {} already exists	接続クラス {} は既に存在します
+Connection definition point	接続定義ポイント
 Connection point	接続ポイント
 Connection point {}	接続ポイント {}
 Connection points	接続ポイント
@@ -524,6 +525,7 @@ Not a symbol id: {}	シンボル ID ではありません: {}
 Not a title block file: {}	表題欄ファイルではありません: {}
 Not a valid rule set file: {}	有効なルールセットファイルではありません: {}
 Not applicable	該当なし
+Not imported	未インポート
 Not in the schematic	回路図にありません
 Not passed	不合格
 Not rated	評価なし
@@ -534,6 +536,7 @@ Note	注記
 Notes	メモ
 Number	番号
 Number of cables	ケーブル数
+Number of devices	デバイス数
 Number of down conductors (0: as many as the class needs for the walls)	引下げ導線の数 (0: クラスが壁に必要とする数)
 Number the sections 1, 2, 3 … on every level first	最初に各レベルのセクションを 1, 2, 3 … と番号付けする
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	デバイスタグを構造と識別文字ごとに回路図の順序 (ページ、列、上から下) で番号付けします
