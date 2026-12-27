@@ -17,7 +17,7 @@ use crate::index::{Index, Loc};
 use crate::model::Project;
 use crate::ops;
 use crate::sections;
-use crate::structure::{self, Dt};
+use crate::structure::Dt;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 

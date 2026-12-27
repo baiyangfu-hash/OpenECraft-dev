@@ -347,7 +347,7 @@ fn list_pages(prj: &Project, a: &Args) -> Result<Value, String> {
         None => None,
     };
     let pages = prj.pages.iter().enumerate().filter(|(_, pg)| area.is_none_or(|w| w.shows_page(pg))).map(|(i, pg)| {
-        let mut v = page_json(pg);
+        let mut v = page_json(prj, pg);
         v["section"] = sections::full_number(prj, sections::of_page(prj, i)).into();
         v["symbols"] = pg.symbols.len().into();
         v["wires"] = pg.wires.len().into();
@@ -362,7 +362,7 @@ fn get_page(prj: &Project, a: &Args) -> Result<Value, String> {
     let pg = &prj.pages[pi];
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
     let numbers = openecraft_core::wirenum::wire_numbers(prj, &open, Some(pi));
-    let mut v = page_json(pg);
+    let mut v = page_json(prj, pg);
     let symbols = prj.symbol_table();
     v["symbols"] = pg
         .symbols
@@ -692,7 +692,7 @@ fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         (None, None) => {}
     }
     let prj = ctx.project();
-    let mut v = page_json(&prj.pages[i]);
+    let mut v = page_json(prj, &prj.pages[i]);
     v["section"] = sections::full_number(prj, sections::of_page(prj, i)).into();
     Ok(v)
 }

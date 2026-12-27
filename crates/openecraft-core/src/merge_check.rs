@@ -51,7 +51,7 @@ pub fn pages(merged: &Project, ours: &Project, theirs: &Project) -> Vec<Clash> {
     let sides = [names(ours), names(theirs)];
     let mut by_number: BTreeMap<String, Vec<u64>> = BTreeMap::new();
     for pg in merged.pages.iter().filter(|pg| !pg.name.is_empty()) {
-        by_number.entry(prj.page_full_name(pg)).or_default().push(pg.id);
+        by_number.entry(merged.page_full_name(pg)).or_default().push(pg.id);
     }
     let clash = |(number, ids): (String, Vec<u64>)| {
         let named = |id: &u64| sides.each_ref().map(|side| side.get(id) == Some(&number));
