@@ -471,6 +471,19 @@ quitte le volet de la page. Bouger ou appuyer la souris sur la page rend la page
 pointeur ; F9 affiche ou masque le curseur. Les touches restent à un champ de texte qui a
 le clavier ; elles se changent dans *Fichier › Paramètres › Touches et gestes*.
 
+Quand plusieurs symboles sont sélectionnés, le volet *Propriétés* liste les propriétés que
+leurs appareils et leurs fonctions ont en commun. Une valeur partagée est montrée,
+*(plusieurs)* figure là où elles diffèrent, et une saisie vaut pour tous en une seule étape,
+ou pour aucun si l'un la refuse. *Accueil › Rechercher › Sélectionner le même type* étend la
+sélection aux mêmes symboles, fils, textes ou formes de la page. Commande : `set_properties`
+avec `objects`.
+
+*Coller* fait des appareils copiés de nouveaux appareils avec les prochains repères libres.
+*Coller en gardant les repères* (`Shift+V`) laisse les repères tels quels : les fonctions
+rejoignent l'appareil du même repère, une fonction principale de plus comme fonction
+auxiliaire ; les câbles reçoivent dans les deux cas leurs propres repères. Commande :
+`copy_items` avec `tags` et `to_page`.
+
 ## Textes
 
 Textes libres avec rotation (0 … 359°, par exemple lisibles vers le haut le long d'un
@@ -728,11 +741,21 @@ casse et de mots entiers, saute aux résultats et remplace du texte dans les tex
 libres, les textes de fonction et les descriptions (les pages validées restent telles
 quelles). Commandes : `find`, `replace_text`.
 
+Le texte est lu tel qu'il est écrit, avec des caractères génériques (`*` des caractères
+quelconques sauf l'espace, `?` un seul : `M1*` trouve `-M1` et `-M12`, pas `-KM1`) ou comme une
+expression régulière, dont le premier groupe est `$1` dans le remplacement. *Seulement la page
+actuelle* et *Dans la structure* (`=A1+L1` : appareils, bornes et câbles selon leur repère, le
+reste selon sa page) limitent la recherche et le remplacement. Les potentiels et les macros
+placées se trouvent par leur nom.
+
+*Remplacer les choisis* ne remplace que les résultats cochés dans la liste ; *Résultat suivant*
+et *Résultat précédent* (`Ctrl+G`, `Ctrl+Shift+G`) parcourent les résultats sur leurs pages.
+
 ## Navigateurs
 
 Pages (au choix regroupées par structure avec les descriptions de la
 gestion des identificateurs de structure), appareils (sélectionner sur la page, placer
-d'autres fonctions, renommer), liaisons (filtrer, montrer, sélectionner, ajouter une
+d'autres fonctions, renommer, sélectionner un article), liaisons (filtrer, montrer, sélectionner, ajouter une
 définition de liaison), câbles (conducteurs dans leur ordre avec leurs fils, *Monter* / *Descendre*, définitions de câble,
 tracer une définition de câble), calques et le contrôle.
 L'onglet *Non placés* liste ce que les données du projet possèdent mais pas le schéma :
@@ -743,6 +766,19 @@ dans le projet qu'aucun point de connexion de potentiel ne porte encore ; faites
 glisser un dans la page (ou cliquez dessus, puis dans la page) pour le placer avec
 repère, adresse et désignations. Commande :
 `list_unplaced`.
+
+L'onglet *Appareils* liste aussi les appareils sans symbole, marqués *(sans symbole)* : ceux prévus
+à l'avance et ceux dont les symboles ont été supprimés alors que leurs données sont restées.
+*Nouvel appareil…* (le bouton de l'onglet et *Appareils › Appareils* du ruban) les crée avec repère, article et
+description, un seul ou une série dont le dernier numéro est incrémenté (`-K08`, `-K09`, `-K10`). Leur menu contextuel
+place l'appareil avec le symbole de son article, sélectionne un article ou supprime l'appareil avec
+ses données. Commandes : `create_devices`, `list_unplaced_devices`, `delete_device`.
+
+*Placer toutes les fonctions ouvertes à la suite* (menu contextuel d'un appareil) et *Tout placer à la
+suite* (sur un appareil de l'onglet *Non placés*, aussi pour les canaux libres d'une carte API)
+placent une fonction à chaque clic, avec son repère et ses désignations ; Échap y met fin et le reste
+demeure non placé. Avec *Placer toutes les fonctions d'un appareil* dans le menu du Centre d'insertion,
+un appareil placé depuis celui-ci continue avec ses autres fonctions.
 
 La commande `list_placements` liste où un appareil apparaît : ses symboles sur les pages et
 ses éléments dans l'implantation d'armoire, chacun avec son type de représentation

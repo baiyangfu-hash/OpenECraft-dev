@@ -129,6 +129,7 @@ Connected to	Ansluten till
 Connecting…	Ansluter…
 Connection class	Förbindelseklass
 Connection class {} already exists	Förbindelseklassen {} finns redan
+Connection definition point	Förbindelsedefinitionspunkt
 Connection point	Anslutningspunkt
 Connection point {}	Anslutningspunkt {}
 Connection points	Anslutningspunkter
@@ -294,6 +295,7 @@ Glare rating	Bländningsvärdering
 Graphics	Grafik
 Grid	Rutnät
 Group	Grupp
+Group by	Gruppera efter
 Group the pages by structure	Gruppera sidorna efter struktur
 Groups	Grupper
 Harness	Kabelstam
@@ -532,6 +534,7 @@ Not a symbol id: {}	Inget symbol-ID: {}
 Not a title block file: {}	Inte en namnrutefil: {}
 Not a valid rule set file: {}	Inte en giltig regelverksfil: {}
 Not applicable	Ej tillämplig
+Not imported	Inte importerat
 Not in the schematic	Inte i schemat
 Not passed	Underkänd
 Not rated	Ej värderad
@@ -542,6 +545,7 @@ Note	Obs!
 Notes	Anteckningar
 Number	Nummer
 Number of cables	Antal kablar
+Number of devices	Antal apparater
 Number of down conductors (0: as many as the class needs for the walls)	Antal nedledare (0: så många som klassen kräver för väggarna)
 Number the sections 1, 2, 3 … on every level first	Numrera först avsnitten 1, 2, 3 … på varje nivå
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numrerar apparatbeteckningarna per struktur och kodbokstav i schemaordning (sida, kolumn, uppifrån och ned)
