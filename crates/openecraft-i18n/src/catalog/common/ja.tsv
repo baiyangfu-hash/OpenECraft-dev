@@ -58,8 +58,10 @@ Bridge	ブリッジ
 Buildings	建物
 Built-in scheme: copy it to change it.	組み込みのスキーム: 変更するにはコピーしてください。
 Bundles	束
+Bus coupler	バスカプラー
 Busbar	ブスバー
 Busbar holder	ブスバーホルダー
+CPU	CPU
 Cable	ケーブル
 Cable clamp rail	ケーブルクランプレール
 Cable core	ケーブル心線
@@ -74,6 +76,7 @@ Cancel	キャンセル
 Cannot read {}: {}	{} を読み取れません: {}
 Cannot start {}: {}	{} を起動できません: {}
 Cannot write {}: {}	{} に書き込めません: {}
+Card	カード
 Catalog	カタログ
 Catalog id	カタログ ID
 Category	カテゴリ
@@ -186,6 +189,7 @@ Device description	デバイス記述
 Device tag	デバイスタグ
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	架台の接地導体の接続先デバイス (接地ブスバーまたは等電位ボンディングブスバー)。空欄: なし
 Device {}	デバイス {}
+Device {} already exists	デバイス {} は既に存在します
 Devices	デバイス
 Diameter (mm)	直径 (mm)
 Dimensions	寸法
@@ -443,6 +447,7 @@ Name of the copy	コピーの名前
 Name of the plot, e.g. the cadastral parcel	敷地の名前（例：地番）
 Name of the point, e.g. a survey point	点の名前（例：測量点）
 Name of the template	テンプレートの名前
+Name of the title block	表題欄の名前
 Net	ネット
 Never	表示しない
 New group	新しいグループ
@@ -636,6 +641,7 @@ Potentials	電位
 Power	電力
 Power (kW)	電力 (kW)
 Power loss	損失電力
+Power supply	電源供給
 Power supply unit	電源装置
 Pre-planning	事前計画
 Preferred: the routing takes a longer way along it	優先: 遠回りになってもここを通って配線します
@@ -738,6 +744,7 @@ Rework	手直し
 Right	右
 Right side	右側
 Role	ロール
+Roles	ロール
 Roof	天板
 Room	部屋
 Room (location, e.g. +ROOM1); without: every room	部屋(ロケーション、例: +ROOM1)。省略時: すべての部屋
@@ -759,6 +766,7 @@ Saved catalog {}	カタログ {} を保存しました
 Saved user {}	ユーザー {} を保存しました
 Saved {}	{} を保存しました
 Scale	尺度
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	図面の尺度：表題欄が 20 倍の大きさで描かれた 1:20 の図面では 20（既定：1）
 Scenarios	シナリオ
 Schematic	回路図
 Screw	ねじ
@@ -791,6 +799,7 @@ Sign in with Cloudflare Access in the web browser…	Web ブラウザーで Clou
 Sign out	サインアウト
 Sign the report	報告書にサイン
 Signal lamp	表示灯
+Signal range	信号範囲
 Signal type	信号の種類
 Signature	サイン
 Signed	サイン済み
@@ -806,6 +815,7 @@ Single-line diagram	単線結線図
 Site	敷地
 Site plan	敷地図
 Size	サイズ
+Slot	長穴
 Smallest illuminance	最小照度
 Socket side	ソケット側
 Solenoid not linked	ソレノイド未リンク
@@ -819,6 +829,7 @@ Standards	規格
 Start	開始
 Started	開始済み
 State	状態
+Station	ステーション
 Status	ステータス
 Step {} of the batch ({}) failed, the batch was taken back: {}	バッチの手順 {} ({}) が失敗したため、バッチ全体を取り消しました: {}
 Stop	停止

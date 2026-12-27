@@ -60,8 +60,10 @@ Building	Budynek
 Buildings	Budynki
 Built-in scheme: copy it to change it.	Schemat wbudowany: skopiuj go, aby go zmienić.
 Bundles	Wiązki
+Bus coupler	Sprzęgło magistrali
 Busbar	Szyna zbiorcza
 Busbar holder	Uchwyt szyn zbiorczych
+CPU	CPU
 Cable	Kabel
 Cable clamp rail	Szyna mocująca kable
 Cable core	Żyła kabla
@@ -77,6 +79,7 @@ Cannot read {}: {}	Nie można odczytać {}: {}
 Cannot run git: {}	Nie można uruchomić git: {}
 Cannot start {}: {}	Nie można uruchomić {}: {}
 Cannot write {}: {}	Nie można zapisać {}: {}
+Card	Karta
 Catalog	Katalog
 Catalog id	Identyfikator katalogu
 Category	Kategoria
@@ -192,6 +195,7 @@ Device tag	Oznaczenie urządzenia
 Device tag of the board (default: the next free one)	Oznaczenie urządzenia płytki (domyślnie: następne wolne)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Urządzenie, do którego biegnie przewód uziemiający konstrukcji (szyna uziemiająca lub wyrównawcza); puste: brak
 Device {}	Urządzenie {}
+Device {} already exists	Urządzenie {} już istnieje
 Devices	Urządzenia
 Diameter (mm)	Średnica (mm)
 Dimensions	Wymiary
@@ -453,6 +457,7 @@ Name of the copy	Nazwa kopii
 Name of the plot, e.g. the cadastral parcel	Nazwa działki, np. działka ewidencyjna
 Name of the point, e.g. a survey point	Nazwa punktu, np. punkt osnowy
 Name of the template	Nazwa szablonu
+Name of the title block	Nazwa tabliczki rysunkowej
 Net	Sieć
 Never	Nigdy
 New group	Nowa grupa
@@ -646,6 +651,7 @@ Potentials	Potencjały
 Power	Moc
 Power (kW)	Moc (kW)
 Power loss	Straty mocy
+Power supply	Zasilanie
 Power supply unit	Zasilacz
 Pre-planning	Planowanie wstępne
 Preferred: the routing takes a longer way along it	Preferowana: prowadzenie wybiera nią nawet dłuższą drogę
@@ -723,6 +729,7 @@ Remove the level	Usuń poziom
 Remove the lightning protection system	Usuń ochronę odgromową
 Remove the reference point	Usuń punkt odniesienia
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Usunięto {} wpisów historii i {} plików; baza danych ma {} MB zamiast {} MB
+Removes the point	Usuwa punkt
 Rename the devices whose letters do not fit the scheme	Zmień nazwy urządzeń, których litery nie pasują do systemu
 Repair	Naprawa
 Report	Raport
@@ -749,6 +756,7 @@ Rework	Poprawka
 Right	Prawo
 Right side	Prawa strona
 Role	Rola
+Roles	Role
 Roof	Dach
 Room	Pomieszczenie
 Room (location, e.g. +ROOM1); without: every room	Pomieszczenie (lokalizacja, np. +ROOM1); bez: każde pomieszczenie
@@ -770,6 +778,7 @@ Saved catalog {}	Zapisano katalog {}
 Saved user {}	Zapisano użytkownika {}
 Saved {}	Zapisano {}
 Scale	Skala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Skala rysunku: 20 dla rysunku 1:20, którego tabliczka jest narysowana 20 razy większa (domyślnie: 1)
 Scenarios	Scenariusze
 Schematic	Schemat
 Screw	Śruba
@@ -802,6 +811,7 @@ Sign in with Cloudflare Access in the web browser…	Logowanie przez Cloudflare 
 Sign out	Wyloguj się
 Sign the report	Podpisz protokół
 Signal lamp	Lampka sygnalizacyjna
+Signal range	Zakres sygnału
 Signal type	Rodzaj sygnału
 Signature	Podpis
 Signed	Podpisany
@@ -817,6 +827,7 @@ Single-line diagram	Schemat jednokreskowy
 Site	Działka
 Site plan	Plan sytuacyjny
 Size	Rozmiar
+Slot	Szczelina
 Smallest illuminance	Najmniejsze natężenie oświetlenia
 Socket side	Strona gniazda
 Solenoid not linked	Cewka niepowiązana
@@ -830,6 +841,7 @@ Standards	Normy
 Start	Początek
 Started	Rozpoczęto
 State	Stan
+Station	Stacja
 Status	Stan
 Step {} of the batch ({}) failed, the batch was taken back: {}	Krok {} partii ({}) nie powiódł się, partia została cofnięta: {}
 Stop	Stop

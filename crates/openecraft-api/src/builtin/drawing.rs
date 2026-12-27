@@ -231,6 +231,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             ROTATION,
             MIRROR,
             TAG,
+            optional("untagged", Kind::Bool, tr_const!("Places the symbol without a tag, e.g. on a single-line or overview page: it makes no device")),
             LABEL,
             FUNCTION_TEXT,
             PINS,
@@ -297,7 +298,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_symbol_types",
-        help: tr_const!("Lists the symbols placed in the project with the number of their placements, those on released and generated pages apart: what replace_symbol_for_all can replace"),
+        help: tr_const!("Lists the symbols placed in the project with the number of their placements, those on released and generated pages and on pages that working sections keep apart: what replace_symbol_for_all can replace"),
         params: &[optional("query", Kind::Str, tr_const!("Text in the key or name"))],
         run: |c, a| list_symbol_types(c.project(), a),
     },
@@ -315,7 +316,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "replace_symbol_for_all",
-        help: tr_const!("Draws every placement of a symbol in the project with another symbol, each at its scale, in one step; placements on released and generated pages stay as they are"),
+        help: tr_const!("Draws every placement of a symbol in the project with another symbol, each at its scale, in one step; placements on released and generated pages and on pages that working sections keep stay as they are"),
         params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")), param("replacement", Kind::Str, tr_const!("Key of the symbol to draw them with, from list_symbols"))],
         run: |c, a| c.edit(|p| replace_symbol_for_all(p, a)),
     },
@@ -1281,10 +1282,12 @@ fn selection(pg: &Page, a: &Args) -> Result<BTreeSet<u64>, String> {
 fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
     let query = a.str("query").unwrap_or_default().to_lowercase();
     let category = a.str("category").map(|c| c.trim().to_ascii_lowercase());
-    let function_texts: std::collections::HashMap<&str, &str> = prj.symbols.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
-    let defaults: std::collections::HashMap<_, _> = prj.symbols.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
-    let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(prj.symbols.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
-    let user: Vec<SymbolRef> = prj.symbols.iter().filter_map(|u| prj.symbol(&u.key)).collect();
+    let own = prj.own_symbols();
+    let function_texts: std::collections::HashMap<&str, &str> = own.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
+    let defaults: std::collections::HashMap<_, _> = own.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
+    let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(own.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
+    // One in place of a shipped symbol is listed at that one's key.
+    let user: Vec<SymbolRef> = own.iter().filter(|u| u.key.starts_with(openecraft_core::symlib::PREFIX)).filter_map(|u| prj.symbol(&u.key)).collect();
     // Each shipped key as the project's standards draw it.
     let list = symbols::library()
         .iter()
@@ -1342,6 +1345,10 @@ pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String>
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     // An empty tag means the next free one, as without the parameter.
     let tag = entered_tag(prj, i, pos, a)?;
+    let untagged = a.flag("untagged");
+    if untagged && tag.is_some() {
+        return Err(tr("Give a tag or untagged, not both").to_string());
+    }
     let tag = tag.as_deref();
     let ctx = tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default();
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rotation(a)?.unwrap_or(0), a.flag("mirror"));
@@ -1350,6 +1357,9 @@ pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String>
             sym.pins = vec![openecraft_core::device_boxes::next_designation(prj, tag)];
         }
         sym.set_tag(tag);
+    }
+    if untagged {
+        sym.set_tag("");
     }
     let terminal = def.func == Func::Terminal;
     apply_symbol_params(&mut sym, a)?;
@@ -1510,7 +1520,8 @@ fn list_symbol_replacements(prj: &Project, a: &Args) -> Result<Value, String> {
 
 fn list_symbol_types(prj: &Project, a: &Args) -> Result<Value, String> {
     let query = a.str("query").unwrap_or_default().to_lowercase();
-    let list: Vec<Value> = ops::symbol_types(prj, &BTreeSet::new())
+    let kept = openecraft_core::collab::held::read_only(prj).shut_pages(prj);
+    let list: Vec<Value> = ops::symbol_types(prj, &kept)
         .into_iter()
         .filter_map(|(key, found)| prj.symbol(&key).map(|d| (key, d, found)))
         .filter(|(key, d, _)| query.is_empty() || key.to_lowercase().contains(&query) || d.name.to_lowercase().contains(&query))
@@ -1524,6 +1535,7 @@ fn list_symbol_types(prj: &Project, a: &Args) -> Result<Value, String> {
                 "editable": found.placed.len(),
                 "on_released_pages": found.released,
                 "on_generated_pages": found.generated,
+                "kept_by_working_sections": found.held,
             })
         })
         .collect();
@@ -1548,8 +1560,21 @@ fn replace_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> 
     let key = a.req("symbol");
     symbol_def(prj, key)?;
     let new = symbol_def(prj, a.req("replacement"))?.key;
-    let done = ops::replace_symbol_for_all(prj, key, new, &BTreeSet::new())?;
-    Ok(json!({ "replaced": done.replaced, "left_on_released_pages": done.released, "left_on_generated_pages": done.generated }))
+    let limits = openecraft_core::collab::held::read_only(prj);
+    let left = openecraft_core::collab::kept_symbols(prj, key, &[&limits]);
+    let kept = limits.shut_pages(prj);
+    if let Some((_, why)) = &left {
+        let found = ops::of_symbol_type(prj, key, &kept);
+        if found.placed.is_empty() && found.released == 0 {
+            return Err(why.clone());
+        }
+    }
+    let done = routing::replace_symbol_for_all(prj, key, new, &kept)?;
+    let mut told = json!({ "replaced": done.replaced, "left_on_released_pages": done.released, "left_on_generated_pages": done.generated, "kept_by_working_sections": done.held });
+    if let Some((_, why)) = left {
+        told["kept_because"] = why.into();
+    }
+    Ok(told)
 }
 
 /// The text a symbol keeps for a value given as JSON; `None` for null.
@@ -1620,7 +1645,14 @@ fn merge_symbol_definitions(prj:&mut Project,a:&Args)->Result<Value,String> {
     let definitions:Vec<openecraft_core::symlib::UserSymbol>=serde_json::from_value(items.clone()).map_err(|e|e.to_string())?;
     if definitions.iter().any(|d|d.key.trim().is_empty()) {return Err(tr("A symbol definition needs a key").into());}
     let before=prj.symbols.len();let keys=ops::merge_symbol_definitions(prj,&definitions);
-    Ok(json!({"keys":keys,"added":prj.symbols.len()-before}))
+    let mut out=json!({"keys":keys,"added":prj.symbols.len()-before});
+    // Added symbols whose name the list of symbols shows already.
+    let same:Vec<Value>=prj.symbols.iter().enumerate().skip(before).filter_map(|(i,u)| {
+        let others:Vec<&str>=prj.symbols[..i].iter().filter(|o|!u.name.is_empty() && o.name==u.name).map(|o|o.key.as_str()).collect();
+        (!others.is_empty()).then(||json!({"key":u.key,"name":u.name,"others":others}))
+    }).collect();
+    if !same.is_empty() {out["same_name"]=json!(same);}
+    Ok(out)
 }
 
 fn create_symbol_from_image(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1996,7 +2028,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
         false => None,
     };
     let dropped = match a.str("symbol") {
-        Some(key) => ops::replace_symbol(prj, i, id, key)?,
+        Some(key) => routing::replace_symbol(prj, i, id, key)?,
         None => Vec::new(),
     };
     // A terminal whose key is refused is left as it was; one with a level of its own moves
@@ -2171,6 +2203,7 @@ fn set_pin_connection_directions(prj:&mut Project,a:&Args)->Result<Value,String>
     for direction in a.req("directions").split(',').map(str::trim) {
         mask|=match direction {"up"=>1,"right"=>2,"down"=>4,"left"=>8,"all"=>15,"none"=>0,_=>return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown connection direction: {}",direction)))};
     }
+    prj.refuse_shadowed("symbol", key)?;
     let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}",key)))?;
     if pin>=symbol.pins.len() {return Err(tr_fmt!("Connection point index {} is out of range",pin));}
     if mask==15 {symbol.pin_directions.remove(&pin);} else {symbol.pin_directions.insert(pin,mask);}
@@ -2184,6 +2217,7 @@ fn set_pin_designation_side(prj: &mut Project, a: &Args) -> Result<Value, String
         "auto" => None,
         name => Some(LabelSide::from_name(name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown side: {}", name)))?),
     };
+    prj.refuse_shadowed("symbol", key)?;
     let symbol = prj.symbols.iter_mut().find(|s| s.key == key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}", key)))?;
     if pin >= symbol.pins.len() {
         return Err(tr_fmt!("Connection point index {} is out of range", pin));
@@ -2204,6 +2238,7 @@ fn set_symbol_junction_paths(prj:&mut Project,a:&Args)->Result<Value,String> {
     let invalid=||tr("Junction paths need distinct valid connection point indexes").to_string();
     let links:Vec<(usize,usize)>=serde_json::from_value(value["links"].clone()).map_err(|_|invalid())?;
     let directed=match value.get("directed") {Some(v)=>v.as_bool().ok_or_else(invalid)?,None=>true};
+    prj.refuse_shadowed("symbol", key)?;
     let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}",key)))?;
     if symbol.func!=Func::Junction {return Err(tr_fmt!("Symbol {} is not a junction",key));}
     if links.iter().any(|&(a,b)| a==b || a>=symbol.pins.len() || b>=symbol.pins.len()) {return Err(invalid());}

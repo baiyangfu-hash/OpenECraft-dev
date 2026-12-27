@@ -313,7 +313,7 @@ pub fn symbol_preview(prj: &Project, def: &SymbolDef) -> SymbolInst {
         sym: def.key.into(), label: def.default_label.into(),
         pins: def.pins.iter().map(|x| x.label.to_string()).collect(), ..Default::default()
     };
-    if let Some(u) = prj.symbols.iter().find(|u| u.key == def.key) {
+    if let Some(u) = crate::symlib::project_symbol(prj, def.key) {
         s.function_text.clone_from(&u.default_function_text);
         s.values = u.default_values.clone().into();
     }
@@ -576,7 +576,9 @@ pub fn set_symbol_scale(prj: &mut Project, page: usize, id: u64, factor: f32) ->
 /// Draws placed symbol `id` of page `page` with symbol `key` instead of its own: its
 /// tag, designation (terminal number, PLC address …), function text, connection point
 /// designations, properties and so its parts stay. The wire ends and junctions at its
-/// connection points move to those of the new symbol, in their order; values of its inputs
+/// connection points move to those of the new symbol: to the point of the same
+/// designation when both symbols have the same ones and the function has no further placement,
+/// in their order otherwise (`crate::routing::replace_symbol` keeps the wires square); values of its inputs
 /// that the new symbol takes too are kept (`crate::symlib::inputs`); connection points
 /// the new symbol has in addition get its designations, those it lacks leave their
 /// wires open. A library symbol given without a scale factor is drawn at the scale of
@@ -605,14 +607,22 @@ pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Res
     let old = symbols.get(&s.sym).ok_or_else(|| tr_fmt!("Unknown symbol: {}", s.sym))?;
     let new = symbols.get(&key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))?;
     refuse_replace(prj, page, s, &old, &key, &new)?;
-    let moves: Vec<(P, P)> = (0..old.pins.len().min(new.pins.len()))
-        .map(|i| (old.pin_world(i, s.pos, s.rot, s.mirror), new.pin_world(i, s.pos, s.rot, s.mirror)))
+    let relabelled = if has_further_placements(prj, s) { None } else { pins_by_label(&old, &new) };
+    let from: Vec<usize> = relabelled.clone().unwrap_or_else(|| (0..old.pins.len().min(new.pins.len())).collect());
+    let moves: Vec<(P, P)> = from
+        .iter()
+        .enumerate()
+        .map(|(to, &from)| (old.pin_world(from, s.pos, s.rot, s.mirror), new.pin_world(to, s.pos, s.rot, s.mirror)))
         .filter(|(a, b)| !a.same(*b))
         .collect();
     let pg = &mut prj.pages[page];
     follow_points(pg, &moves);
     let Some(s) = pg.symbols.iter_mut().find(|s| s.id == id) else { return Ok(Vec::new()) };
     s.sym = key;
+    if let Some(from) = &relabelled {
+        let map: Vec<Option<usize>> = from.iter().map(|&pin| Some(pin)).collect();
+        s.map_points(old.pins.len(), &map, &new.pins.iter().map(|pin| pin.label).collect::<Vec<_>>());
+    }
     // A further placement has the points of its function, which keeps them.
     let dropped: Vec<(u32, String)> = match s.is_placement() {
         true => Vec::new(),
@@ -627,6 +637,27 @@ pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Res
     s.pin_ends.retain(|pin, _| *pin < new.pins.len());
     drop_misfits(prj, page, id);
     Ok(dropped)
+}
+
+/// For each connection point of `new` the one of `old` with its designation, when both symbols
+/// have the same designations, each once, in another order.
+fn pins_by_label(old: &SymbolDef, new: &SymbolDef) -> Option<Vec<usize>> {
+    let once = |def: &SymbolDef, label: &str| def.pins.iter().filter(|pin| pin.label == label).count() == 1;
+    if old.pins.len() != new.pins.len() {
+        return None;
+    }
+    let from: Vec<usize> = new
+        .pins
+        .iter()
+        .map(|pin| old.pins.iter().position(|o| o.label == pin.label && !pin.label.is_empty() && once(old, pin.label) && once(new, pin.label)))
+        .collect::<Option<_>>()?;
+    from.iter().enumerate().any(|(to, from)| to != *from).then_some(from)
+}
+
+/// Whether the connection points of `s` are shared with another placement of its function,
+/// which knows them by their order.
+fn has_further_placements(prj: &Project, s: &SymbolInst) -> bool {
+    s.is_placement() || prj.pages.iter().flat_map(|pg| &pg.symbols).any(|x| x.id != s.id && x.is_placement() && prj.function_of(x).id == s.id)
 }
 
 /// Why the placed symbol `s` of page `page`, drawn with `old`, is not exchanged for `new` (key `key`) ([`replace_symbol`]).
@@ -839,7 +870,8 @@ pub fn replace_symbol_for_all(prj: &mut Project, key: &str, new: &str, held: &BT
 fn copy_and_draw(prj: &mut Project, key: &str, placed: &[(usize, u64)], name: Option<&str>) -> Result<String, String> {
     // The functions keep what they are: the built-in definition the symbol stood for is assigned to them, the copy
     // stands for none.
-    let builtin = !prj.symbols.iter().any(|u| u.key == key);
+    // Also one a standard of the project holds in place of the built-in symbol, whose key it has.
+    let builtin = !key.starts_with(crate::symlib::PREFIX);
     let own: Vec<(u64, String)> = placed
         .iter()
         .filter_map(|(page, id)| prj.pages.get(*page)?.symbols.iter().find(|s| s.id == *id))
@@ -847,9 +879,12 @@ fn copy_and_draw(prj: &mut Project, key: &str, placed: &[(usize, u64)], name: Op
         .map(|s| (s.id, crate::functions::default_for_symbol(prj, key).key.clone()))
         .filter(|(_, d)| d != "fn.generic")
         .collect();
-    let mut copy = match prj.symbols.iter().find(|u| u.key == key) {
+    let mut copy = match crate::symlib::project_symbol(prj, key) {
         Some(u) => {
             let mut copy = u.clone();
+            if builtin {
+                copy.based_on = key.to_string();
+            }
             copy.name = format!("{} (copy)", u.name);
             copy.sort_key.clear();
             copy
@@ -1367,7 +1402,8 @@ pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::Us
         let mut incoming = definition.clone();
         let mut suffix = 0;
         loop {
-            match prj.symbols.iter().find(|s| s.key == incoming.key) {
+            // Also one the project draws from a standard: it is not added to General again.
+            match prj.symbols.iter().find(|s| s.key == incoming.key).or_else(|| crate::symlib::project_symbol(prj, &incoming.key)) {
                 Some(existing) => {
                     incoming.sort_key.clone_from(&existing.sort_key);
                     if *existing == incoming {
@@ -1953,6 +1989,51 @@ pub fn delete_page(prj: &mut Project, page: usize) -> Result<Page, &'static str>
         return Err(tr_const!("The last page cannot be deleted"));
     }
     Ok(prj.pages.remove(page))
+}
+
+/// Renames the enclosure or room `ei` with what refers to it by its name: its copper bars and
+/// manufacturing jobs, the rooms of installation plan pages and its place in the plant layout
+/// (unless a device has that tag). Refused when a released page names it.
+pub fn rename_enclosure(prj: &mut Project, ei: usize, name: &str) -> Result<(), String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(tr("An enclosure needs a name").to_string());
+    }
+    let layout = &prj.layout;
+    if layout.enclosures.iter().enumerate().any(|(i, e)| i != ei && e.name == name) || layout.buildings.iter().any(|b| b.name == name) {
+        return Err(tr_fmt!("{} exists already", name));
+    }
+    let old = layout.enclosures[ei].name.clone();
+    if old == name {
+        return Ok(());
+    }
+    if old.is_empty() || layout.enclosures.iter().enumerate().any(|(i, e)| i != ei && e.name == old) {
+        prj.layout.enclosures[ei].name = name.into();
+        return Ok(());
+    }
+    let shown: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].plan.rooms.contains(&old)).collect();
+    let refusal = crate::model::released::Refusal::of(prj, shown.into_iter().map(|i| prj.pages[i].id));
+    if !refusal.is_empty() {
+        return Err(refusal.refuse());
+    }
+    prj.layout.enclosures[ei].name = name.into();
+    let made = &mut prj.layout.manufacturing;
+    let named = made.bars.iter_mut().map(|b| &mut b.enclosure).chain(made.jobs.iter_mut().map(|j| &mut j.enclosure));
+    named.filter(|n| **n == old).for_each(|n| *n = name.into());
+    for room in prj.whole_pages_mut_if(|page| page.plan.rooms.contains(&old)).flat_map(|page| &mut page.plan.rooms) {
+        if *room == old {
+            *room = name.into();
+        }
+    }
+    if !crate::structure::device_tags(prj).contains(&old) {
+        use crate::structure::tag_fields::{visit, Kind};
+        visit(prj, &mut |kind, text| {
+            if matches!(kind, Kind::Place) && *text == old {
+                *text = name.into();
+            }
+        });
+    }
+    Ok(())
 }
 
 /// Adds a cable with the next free tag (`W`, or the code of cables in the project's

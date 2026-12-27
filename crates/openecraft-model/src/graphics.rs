@@ -455,7 +455,8 @@ fn for_each_layer_field(prj: &mut Project, mut f: impl FnMut(&mut String)) {
         Item::Image(i) => f(&mut i.layer),
         Item::ConnDef(_) | Item::CableDef(_) | Item::Junction(_) | Item::StructureBox(_) | Item::MacroBox(_) | Item::RefDrawing(_) => {}
     });
-    for clip in prj.page_templates.iter_mut().map(|t| &mut t.content) {
+    let libraries = &mut prj.standards.libraries;
+    for clip in prj.page_templates.iter_mut().chain(libraries.values_mut().flat_map(|l| l.page_template.iter_mut())).map(|t| &mut t.content) {
         clip.texts.iter_mut().for_each(|t| f(&mut t.layer));
         clip.shapes.iter_mut().for_each(|s| f(&mut s.layer));
         clip.dimensions.iter_mut().for_each(|d| f(&mut d.layer));
@@ -463,7 +464,7 @@ fn for_each_layer_field(prj: &mut Project, mut f: impl FnMut(&mut String)) {
         clip.symbols.iter_mut().for_each(|s| symbol_layer_fields(s, &mut f));
         clip.wires.iter_mut().for_each(|w| wire_layer_fields(w, &mut f));
     }
-    for s in &mut prj.property_db.schemes {
+    for s in prj.property_db.schemes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.property_scheme.iter_mut())) {
         s.entries.iter_mut().for_each(|p| f(&mut p.text.layer));
         s.pin_labels.iter_mut().chain(&mut s.contact_image).for_each(|t| f(&mut t.text.layer));
     }
@@ -1090,6 +1091,39 @@ fn hsv(h: f32, s: f32, v: f32) -> [u8; 3] {
         v - v * s * k.min(4.0 - k).clamp(0.0, 1.0)
     };
     [(f(5.0) * 255.0).round() as u8, (f(3.0) * 255.0).round() as u8, (f(1.0) * 255.0).round() as u8]
+}
+
+/// Texture id of a picture: the same for the same file, apart from the ids of the
+/// images placed on pages (counted up from 1).
+pub fn picture_id(pic: &crate::model::forms::Picture) -> u64 {
+    // FNV-1a over the length and both ends of the data (cheap for large files).
+    let data = pic.file.data.as_bytes();
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let ends = data.iter().take(512).chain(data.iter().rev().take(512));
+    for b in data.len().to_le_bytes().iter().chain(ends) {
+        h = (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3);
+    }
+    h | 1 << 63
+}
+
+/// The picture as an image fitted into `a`..`b` (keeping its aspect ratio, centred).
+pub fn fitted_image(pic: &crate::model::forms::Picture, a: crate::geom::P, b: crate::geom::P) -> crate::model::ImageItem {
+    let r = crate::geom::R::from_points(a, b);
+    let (w, h) = (r.width(), r.height());
+    let size = if pic.px[0] == 0 || pic.px[1] == 0 {
+        crate::geom::p(w, h)
+    } else {
+        let k = (w / pic.px[0] as f32).min(h / pic.px[1] as f32);
+        crate::geom::p(pic.px[0] as f32 * k, pic.px[1] as f32 * k)
+    };
+    let min = r.center() - size * 0.5;
+    crate::model::ImageItem { id: picture_id(pic), a: min, b: min + size, file: pic.file.clone(), px: pic.px, layer: String::new(), angle: 0.0 }
+}
+
+/// A picture from a PNG or JPEG file; `None` for other files.
+pub fn picture(name: &str, bytes: &[u8]) -> Option<crate::model::forms::Picture> {
+    let px = image_pixels(bytes)?;
+    Some(crate::model::forms::Picture { file: crate::model::document::Document::new(name, bytes), px })
 }
 
 #[cfg(test)]

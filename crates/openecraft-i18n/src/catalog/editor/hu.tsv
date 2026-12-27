@@ -222,6 +222,7 @@ All levels	Minden szint
 All levels of {}	{} minden szintje
 All objects	Összes objektum
 All other points of the name	A név összes többi pontja
+All own title blocks as library file	Az összes saját szövegmező könyvtárfájlként
 All pages	Összes oldal
 All pages in the simulated state (PDF)	Összes oldal szimulált állapotban (PDF)
 All report pages	Összes kimutatásoldal
@@ -356,6 +357,7 @@ Blinds	Árnyékolók
 Blinds as set	Árnyékolók a beállítás szerint
 Blinds lowered	Leengedett árnyékolók
 Blinds over the year	Árnyékolók az év során
+Block	Blokk
 Block {}	{} blokk
 Blocked	Megszorult
 Bonding conductor	Potenciálkiegyenlítő vezető
@@ -419,7 +421,6 @@ Calculation	Számítás
 Calculations	Számítások
 Calling {}…	{} hívása…
 Cancel / select tool / clear selection	Mégse / eszköz kiválasztása / kijelölés megszüntetése
-Card	Kártya
 Cards without station: {}	Állomás nélküli kártyák: {}
 Cell temperatures of the strings	A stringek cellahőmérsékletei
 Centre	Közép
@@ -1245,6 +1246,7 @@ Greatest distance of the conductor holders on the roof and on the walls	A vezet�
 Greatest distance of the posts along a table	Az oszlopok legnagyobb távolsága egy asztal mentén
 Greatest distance of the roof hooks along a rail	A tetőkampók legnagyobb távolsága egy sín mentén
 Grid north	Hálózati észak
+Grid points	A rács pontjai
 Grid size	Rácsméret
 Grid size ({} mm)	Rácsméret ({} mm)
 Grid {} mm	Rács {} mm
@@ -1253,6 +1255,7 @@ Group column	Csoportosító oszlop
 Group in the symbol list, e.g. your company	Csoport a szimbólumlistában, pl. az Ön cége
 Group the devices by their type (%, the type number of their part)	Készülékek csoportosítása típus szerint (%, az alkatrészük típusszáma)
 Groups shown	Megjelenített csoportok
+Guides (not imported)	Segédvonalak (nem importálódnak)
 HEATER=yes	FUTES=igen
 Half down	Félig lent
 Handle	Fogópont
@@ -1359,8 +1362,10 @@ Import project of another program…	Másik program projektjének importálása�
 Import settings…	Beállítások importálása…
 Import symbol library…	Szimbólumkönyvtár importálása…
 Import symbol table…	Szimbólumtábla importálása…
+Import title block	Szövegmező importálása
 Import workspaces…	Munkaterületek importálása…
 Imported	Importált
+Imported the title block {}	A(z) {} szövegmező importálva
 Imported {}	{} importálva
 Imported {} entries of the property library	A tulajdonságkönyvtár {} bejegyzése importálva
 Imported {} entries of the property library; kept the project's newer revisions of {}	A tulajdonságkönyvtár {} bejegyzése importálva; a projekt újabb revíziói megmaradtak: {}
@@ -1807,6 +1812,7 @@ New symbol	Új szimbólum
 New tag for {}	Új azonosító ehhez: {}
 New terminal strip	Új sorkapocsléc
 New terminal strip…	Új sorkapocsléc…
+New title block	Új szövegmező
 New token	Új token
 New zone	Új zóna
 New, empty placement scheme	Új, üres elhelyezési séma
@@ -1911,6 +1917,7 @@ Not every setting of the settings files of this computer could be read	A számí
 Not found: {}	Nem található: {}
 Not imported, as a standard of the project has them: {}	Nincs importálva, mert a projekt egyik szabványában megvannak: {}
 Not imported, as the project has newer revisions of them: {}	Nincs importálva, mert a projektben újabb revíziójuk van: {}
+Not imported: {}	Nincs importálva: {}
 Not imported: {} objects	Nem importált objektumok: {}
 Not in the EPLAN master data: {}	Nincs az EPLAN-törzsadatokban: {}
 Not in the project parts – synchronize in parts management	Nincs a projekt alkatrészei között – szinkronizálja az alkatrészkezelésben
@@ -1952,6 +1959,7 @@ Offer it again	Újbóli felajánlás
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Eltolás egyik sortól a következőig: lefelé listáknál, oldalra az egymás melletti soroknál
 Older version: {}	Régebbi verzió: {}
 Ollama (on this computer)	Ollama (ezen a számítógépen)
+On a locked layer that is not plotted and not imported	Zárolt rétegen, amely nem kerül nyomtatásra és importálásra
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Érintőképernyőn és érintőpadon. Csak mozgatás: a csippentés nem nagyít; csak nagyítás: a kétujjas görgetés az érintőpadon is nagyít, ahol a rendszer megkülönbözteti az érintőpadokat. Egy ujj a bal egérgombként működik.
 On a touch screen; trackpads leave three-finger gestures to the system.	Érintőképernyőn; az érintőpadok a háromujjas kézmozdulatokat a rendszerre hagyják.
 On a wall: it is moved in the layout space	Falon: az elrendezési térben mozgatható
@@ -2098,6 +2106,7 @@ PV arrays	PV-mezők
 Page back to main window	Oldal vissza a főablakba
 Page beside the 3D view	Oldal a 3D nézet mellett
 Page conditions	Oldalfeltételek
+Page frame and placeholders	Az oldal kerete és a helyőrzők
 Page graphics	Oldalgrafika
 Page heading	Oldalcím
 Page in new window	Oldal új ablakban
@@ -2177,6 +2186,7 @@ Pick a room or a luminaire in the lighting view	Válasszon helyiséget vagy lám
 Picks it in the lighting view	Kiválasztja a világítási nézetben
 Picture of	Kép forrása
 Pictures of the symbol	A szimbólum képei
+Pictures of the title block	A szövegmező képei
 Pie of a circle: centre, start point and end point	Körcikk: középpont, kezdőpont és végpont
 Pin to the top of the list	Rögzítés a lista tetején
 Pin to {}	Rögzítés ehhez: {}
@@ -2438,7 +2448,6 @@ Removes the definitions no page or device uses	Eltávolítja azokat a definíci�
 Removes the list of this kind: its items are looked up in the project's list again	Eltávolítja ennek a fajtának a listáját: elemeit újra a projekt listájában keresik
 Removes the mounting plane with everything mounted on it	Eltávolítja a szerelősíkot mindennel, ami rá van szerelve
 Removes the option; its content stays in the project	Eltávolítja az opciót; a tartalma a projektben marad
-Removes the point	Eltávolítja a pontot
 Rename	Átnevezés
 Rename device	Készülék átnevezése
 Rename devices	Készülékek átnevezése
@@ -2851,7 +2860,6 @@ Skip this version	Verzió kihagyása
 Sky	Ég
 Slat distance	Lamellatávolság
 Slat width	Lamellaszélesség
-Slot	Hasíték
 Slot depth	Horonymélység
 Slots	Slotok
 Smallest	Legkisebb
@@ -2903,7 +2911,6 @@ Start of a move: Keep connections the other way round	Mozgatás kezdete: Kapcsol
 Start of the arc	Az ív kezdete
 Start point	Kezdőpont
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Nyugalmi állapotból elindítja a projekt szimulációját, ismételten pedig befejezi; amíg fut, az oldalak nem szerkeszthetők
-Station	Állomás
 Stations and racks	Állomások és modultartók
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Állomások a CPU-khoz és buszcsatolókhoz, buszrendszerek, slotok, kezdőcímek, pontcímek, IP-címek és vonali topológia
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Állomások, modulok, címek, alhálózatok és változómegjegyzések egy PLC-eszközből
@@ -3244,6 +3251,8 @@ The second fault is checked at the line-to-earth voltage	A második hibát a fá
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	A kijelölt készülék minden oldalon ki van emelve: a tekercs az összes érintkezőjével, a készülék többi funkciója
 The selected devices side by side on the selected rail, from its left end	A kijelölt készülékek egymás mellett a kijelölt sínen, annak bal végétől
 The selected symbol as DXF drawing	A kijelölt szimbólum DXF-rajzként
+The selected title block as DWG drawing	A kijelölt szövegmező DWG-rajzként
+The selected title block as DXF drawing	A kijelölt szövegmező DXF-rajzként
 The selection, or the whole page when nothing is selected	A kijelölés, vagy a teljes oldal, ha semmi sincs kijelölve
 The service answered with an error ({}): {}	A szolgáltatás hibával válaszolt ({}): {}
 The service answered with an error: {}	A szolgáltatás hibával válaszolt: {}
@@ -3305,6 +3314,7 @@ They stay and shine with the field; otherwise the field takes their place	Megmar
 They stay kept and are tried again at the next start.	Megmaradnak, és a következő indításkor a program újra megpróbálja betölteni őket.
 Thickness	Vastagság
 Thinner air needs more air flow	A ritkább levegőhöz nagyobb légáram szükséges
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Ez a rajz nem exportált szövegmező. Először exportáljon egyet DXF vagy DWG formátumban, helyezze el benne a sajátját egy CAD-programban, majd importálja azt a fájlt.
 This format is saved when the property is saved in the property database.	Ez a formátum akkor kerül mentésre, amikor a tulajdonságot a tulajdonság-adatbázisban menti.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Ez a grafikus illesztőprogram a rendszer címsora nélküli ablakot az egérmutatóhoz képest eltolva rajzolja: az OpenECraft megtartja
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Ezt a telepítést a csomagkezelője vagy kézzel lehet frissíteni: az OpenECraft csak jelzi az új verziót.
@@ -3331,6 +3341,7 @@ Timing diagram (SVG)	Idődiagram (SVG)
 Title	Cím
 Title block by page type	Szövegmező oldaltípus szerint
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Az e kerettel rendelkező, saját szövegmezőt nem választó oldalak szövegmezője, pl. keskenyebb A4 állóhoz
+Title blocks and report schemes (JSON, DXF, DWG)	Szövegmezők és jelentéssémák (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Szövegmezők, rajzkeretek és oldalsablonok
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Az összes projekt által megosztott szövegmezők, jelentéssémák és rajzkeretek az alkatrészkiszolgálón (Alkatrészek › Alkatrészkiszolgáló)
 Title or standard, e.g. VDE 0100-600	Cím vagy szabvány, pl. VDE 0100-600
