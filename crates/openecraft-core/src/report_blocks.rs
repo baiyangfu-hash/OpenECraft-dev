@@ -42,7 +42,7 @@ pub fn scheme_table(table: &Table, form: Option<&ReportForm>) -> Table {
         .collect();
     let sorts: Vec<(usize, bool)> = form.sort.iter().filter_map(|k| Some((column(table, &k.column)?, k.descending))).collect();
     // By the headings first, so that each comes once; in the direction the form sorts their column.
-    let mut keys: Vec<(usize, bool)> = heading_columns(table, form).into_iter().map(|c| (c, sorts.iter().any(|k| *k == (c, true)))).collect();
+    let mut keys: Vec<(usize, bool)> = heading_columns(table, form).into_iter().map(|c| (c, sorts.contains(&(c, true)))).collect();
     let own: Vec<(usize, bool)> = sorts.into_iter().filter(|k| !keys.iter().any(|x| x.0 == k.0)).collect();
     keys.extend(own);
     let mut out = table.clone_layout();
@@ -111,7 +111,7 @@ fn lines(table: &Table, rows: &[usize], form: Option<&ReportForm>, plain: bool) 
     for (k, &i) in rows.iter().enumerate() {
         let changed = match k.checked_sub(1).map(|b| rows[b]) {
             Some(before) => cols.iter().position(|&c| table.rows[before].get(c) != table.rows[i].get(c)),
-            None => Some(0).filter(|_| !cols.is_empty()),
+            None => (!cols.is_empty()).then_some(0),
         };
         if let Some(level) = changed {
             close(&mut out, &mut open, level, k);
@@ -307,6 +307,7 @@ fn shorten_tags(cell: &str, parts: &crate::model::TagParts) -> String {
 }
 
 /// Content of a report page; `None` for other pages.
+#[allow(clippy::too_many_lines)]
 pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTable> {
     let page = prj.pages.get(page_i)?;
     let PageKind::Report(kind) = page.kind else { return None };
