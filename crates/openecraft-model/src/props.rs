@@ -396,13 +396,23 @@ pub fn unmark_as_placed(prj: &mut Project, key: &str) {
         entries.insert(s.scheme.clone(), of_key.unwrap_or_default());
     }
     let entries = &entries;
-    let placed = |of: &str, pp: &PlacedProp| {
-        let same = |e: &PlacedProp| PlacedProp { local: false, ..e.clone() } == PlacedProp { local: false, ..pp.clone() };
-        pp.local && pp.key == key && entries.get(of).is_some_and(|list| list.iter().any(same))
+    let symbols = prj.symbol_table();
+    let as_placed = |s: &SymbolInst, pp: &PlacedProp| {
+        if !pp.local || pp.key != key {
+            return false;
+        }
+        // The scheme holds the place from the reference point of the symbol; adding and taking it off rounds.
+        let r = reference(&symbols, s);
+        let same = |e: &PlacedProp| {
+            let at = placed(e, r);
+            let off = at.offset - pp.offset;
+            off.x.abs() < 1e-3 && off.y.abs() < 1e-3 && PlacedProp { offset: pp.offset, ..at } == PlacedProp { local: false, ..pp.clone() }
+        };
+        entries.get(&s.scheme).is_some_and(|list| list.iter().any(same))
     };
-    let uses = |pg: &Page| pg.is_editable() && pg.symbols.iter().any(|s| s.props.iter().any(|pp| placed(&s.scheme, pp)));
+    let uses = |pg: &Page| pg.is_editable() && pg.symbols.iter().any(|s| s.props.iter().any(|pp| as_placed(s, pp)));
     for s in prj.whole_pages_mut_if(uses).flat_map(|pg| pg.symbols.iter_mut()) {
-        let found: Vec<bool> = s.props.iter().map(|pp| placed(&s.scheme, pp)).collect();
+        let found: Vec<bool> = s.props.iter().map(|pp| as_placed(s, pp)).collect();
         for (pp, found) in s.props.iter_mut().zip(found) {
             if found {
                 pp.local = false;
