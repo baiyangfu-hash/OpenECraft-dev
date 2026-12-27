@@ -120,7 +120,7 @@ impl App {
         let pick = self.mounted_pick();
         let Some(e) = pick.items.first().and_then(|i| self.session.prj.layout.enclosures.get(i.0)) else { return };
         let mut args = serde_json::json!({ "enclosure": e.name, "ids": pick.items.iter().map(|i| i.1).collect::<Vec<_>>() });
-        let command = if remove { "remove_panel_items" } else { "arrange_panel_items" };
+        let command = if remove { "delete_panel_items" } else { "arrange_panel_items" };
         if !remove {
             args["action"] = "rotate".into();
         }

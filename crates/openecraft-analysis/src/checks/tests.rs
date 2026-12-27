@@ -561,7 +561,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "symbol_inputs" => openecraft_core::symbol_inputs::problems(prj),
         "route_rules" => openecraft_core::routing3d::manual::rule_problems(prj, &an.wiring, &an.routing),
         "door_crossings" => openecraft_core::panel::crossings::problems(prj),
-        "drilling_data" => openecraft_core::production::problems(prj),
+        "drilling_data" => openecraft_core::panel::drilling_problems(prj),
         "readability" => check_readability(prj, &an.index, &an.netlist, &an.open),
         "mounting_pages" => check_layout(prj),
         "duct_fill" => check_duct_fill(prj, &an.duct_fill),
@@ -757,7 +757,9 @@ fn the_connections_of_some_nets_are_those_of_the_whole_project() {
         assert!(some.iter().all(|c| rest.any(|a| a == c)), "{key}: a connection of the nets taken differs or is out of order");
         let numbers = openecraft_core::wirenum::wire_numbers_by_page(&prj, &open);
         let cored = openecraft_core::netlist::CoredPages::new(&prj, &nl, &open);
+        let drawn = openecraft_core::wirenum::numbers_drawn_by_page(&prj, &open);
         for (pi, numbers) in numbers.iter().enumerate() {
+            assert_eq!(drawn[pi], openecraft_core::wirenum::numbers_drawn(&prj, &open, pi), "{key} page {pi}: numbered once for all pages");
             assert_eq!(cored.on_page(pi), openecraft_core::netlist::cored_on_page(&prj, &nl, &open, pi), "{key} page {pi}: read with the reads of the project found once");
             assert_eq!(*numbers, openecraft_core::wirenum::wire_numbers(&prj, &open, Some(pi)), "{key} page {pi}");
             let before = all.iter().filter(|c| c.wires.iter().any(|w| w.0 == pi)).cloned().collect::<Vec<_>>();

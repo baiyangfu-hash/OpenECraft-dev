@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::io;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 /// Project files of earlier versions of the server.
 const OLD_EXT: &str = "oec";
@@ -53,7 +53,12 @@ struct Skipped {
     /// When it is tried again, and the wait after that.
     next: Instant,
     wait: Duration,
+    /// Its files when it was last looked at ([`listing`]).
+    files: Listing,
 }
+
+/// The files of a project in the data directory with their sizes and times.
+type Listing = BTreeMap<PathBuf, (u64, Option<SystemTime>)>;
 
 /// The first and the longest wait before a skipped project is tried again.
 const RETRY: (Duration, Duration) = (Duration::from_secs(10), Duration::from_secs(600));
@@ -86,6 +91,8 @@ pub struct Store {
     /// Projects found at start that could not be read (damaged, or of a newer format): left alone on
     /// disk, their names stay taken, and tried again now and then ([`Store::retry_skipped`]).
     skipped: BTreeMap<String, Skipped>,
+    /// What was out of order in the files of a project and dealt with since the start (`Tracked::notes`).
+    notes: BTreeMap<String, Vec<String>>,
     /// Projects whose files hold their last save but whose state file could not be written.
     state_due: BTreeSet<String>,
     /// The folders and the folder of each project.
@@ -98,7 +105,7 @@ impl Store {
     /// A store that is not persisted (tests).
     #[cfg(test)]
     pub fn in_memory() -> Store {
-        Store { dir: None, projects: BTreeMap::new(), past: BTreeMap::new(), tracked: BTreeMap::new(), skipped: BTreeMap::new(), state_due: BTreeSet::new(), folders: Folders::default(), folders_unread: false }
+        Store { dir: None, projects: BTreeMap::new(), past: BTreeMap::new(), tracked: BTreeMap::new(), skipped: BTreeMap::new(), state_due: BTreeSet::new(), notes: BTreeMap::new(), folders: Folders::default(), folders_unread: false }
     }
 
     /// Opens (and creates) the data directory and loads its projects. Project files
@@ -134,16 +141,19 @@ impl Store {
         let mut projects = BTreeMap::new();
         let mut tracked = BTreeMap::new();
         let mut skipped = BTreeMap::new();
+        let mut notes = BTreeMap::new();
         for (name, old) in found {
             match load(dir, &name, old) {
                 Ok((entry, files)) => {
+                    note(&mut notes, &name, files.as_ref());
                     tracked.insert(name.clone(), files);
                     projects.insert(name, entry);
                 }
                 // One project that cannot be read is no reason to serve none.
                 Err(e) => {
                     log::error!("skipping project {name}, its files are left as they are: {e}");
-                    skipped.insert(name, Skipped { why: e, old, next: Instant::now() + RETRY.0, wait: RETRY.0 });
+                    let files = listing(dir, &name);
+                    skipped.insert(name, Skipped { why: e, old, next: Instant::now() + RETRY.0, wait: RETRY.0, files });
                 }
             }
         }
@@ -161,7 +171,7 @@ impl Store {
         let folders = read.unwrap_or_default();
         // A skipped project keeps its place for the version that reads it.
         let folders = folders.tidy(|name| projects.contains_key(name) || skipped.contains_key(name));
-        Ok(Store { dir: Some(dir.to_path_buf()), projects, past: BTreeMap::new(), tracked, skipped, state_due: BTreeSet::new(), folders, folders_unread })
+        Ok(Store { dir: Some(dir.to_path_buf()), projects, past: BTreeMap::new(), tracked, skipped, state_due: BTreeSet::new(), notes, folders, folders_unread })
     }
 
     /// The projects found at start that could not be read, with the reason: their files are left as they are.
@@ -170,15 +180,23 @@ impl Store {
     }
 
     /// Tries the skipped projects again that are due at `now`: a file another program held, a drive that was not
-    /// ready or a file restored from a backup needs no restart. The wait doubles with every try.
+    /// ready or a project restored from a backup needs no restart. The wait doubles with every try. A project whose files
+    /// changed since the last look is being restored: it is looked at again after the first wait, and read once its files
+    /// stay as they are.
     pub fn retry_skipped(&mut self, now: Instant) {
         let Some(dir) = self.dir.clone() else { return };
         let due: Vec<String> = self.skipped.iter().filter(|(_, skipped)| skipped.next <= now).map(|(name, _)| name.clone()).collect();
         for name in due {
             let Some(skipped) = self.skipped.get_mut(&name) else { continue };
+            let files = listing(&dir, &name);
+            if files != skipped.files {
+                (skipped.files, skipped.wait, skipped.next) = (files, RETRY.0, now + RETRY.0);
+                continue;
+            }
             match load(&dir, &name, skipped.old) {
                 Ok((entry, files)) => {
                     log::info!("project {name} is served now");
+                    note(&mut self.notes, &name, files.as_ref());
                     self.skipped.remove(&name);
                     self.tracked.insert(name.clone(), files);
                     self.projects.insert(name, entry);
@@ -190,6 +208,11 @@ impl Store {
                 }
             }
         }
+    }
+
+    /// What was out of order in the files of the projects and dealt with since the start.
+    pub fn notes(&self) -> &BTreeMap<String, Vec<String>> {
+        &self.notes
     }
 
     /// The folders and the folder of each project.
@@ -265,6 +288,7 @@ impl Store {
                     }
                 }
             }
+            note(&mut self.notes, name, files.as_ref());
             if let Some(why) = files.as_ref().and_then(Tracked::pending) {
                 log::warn!("a save of {name} is recorded but not finished: {why}; the next save or start finishes it");
             }
@@ -327,6 +351,14 @@ impl Store {
             }
             return Ok(revision);
         }
+        // One revision at most is not recorded: with a second one a restart would give the number of the first to the
+        // files of the second, and a client that knows the first would count as up to date.
+        if self.state_due.contains(name) {
+            self.write_state(name).map_err(|e| io::Error::other(format!("not saved: the server could not record the revision before ({e})")))?;
+        }
+        let Some(old) = self.projects.get(name) else {
+            return Err(io::Error::new(io::ErrorKind::NotFound, name.to_string()));
+        };
         let before = (old.revision, old.project.clone());
         let mut meta = old.meta.clone();
         meta.changed(user, now);
@@ -353,6 +385,7 @@ impl Store {
         self.past.remove(name);
         self.tracked.remove(name);
         self.state_due.remove(name);
+        self.notes.remove(name);
         let mut folders = self.folders.clone();
         if folders.forget(name) {
             // The project is gone either way: a folder file that keeps it is tidied at the next start.
@@ -445,6 +478,42 @@ fn load(dir: &Path, name: &str, old: bool) -> Result<(Entry, Option<Tracked>), S
         }
     }
     Ok((entry, files))
+}
+
+/// The most notes kept of a project.
+const KEPT_NOTES: usize = 20;
+
+/// Logs the notes of `files` of the project `name` and keeps them for the administrators.
+fn note(notes: &mut BTreeMap<String, Vec<String>>, name: &str, files: Option<&Tracked>) {
+    let new = files.map(Tracked::notes).unwrap_or_default();
+    if new.is_empty() {
+        return;
+    }
+    for text in new {
+        log::warn!("{name}: {text}");
+    }
+    let kept = notes.entry(name.to_string()).or_default();
+    kept.extend(new.iter().cloned());
+    kept.drain(..kept.len().saturating_sub(KEPT_NOTES));
+}
+
+/// The files of the project `name` as they are now: its folder, its state file and its file of an earlier version.
+fn listing(dir: &Path, name: &str) -> Listing {
+    fn add(path: PathBuf, files: &mut Listing) {
+        let Ok(meta) = std::fs::symlink_metadata(&path) else { return };
+        if meta.is_dir() {
+            for entry in std::fs::read_dir(&path).into_iter().flatten().flatten() {
+                add(entry.path(), files);
+            }
+        } else {
+            files.insert(path, (meta.len(), meta.modified().ok()));
+        }
+    }
+    let mut files = Listing::new();
+    for path in [dir.join(name), state_file(dir, name), dir.join(format!("{name}.{OLD_EXT}"))] {
+        add(path, &mut files);
+    }
+    files
 }
 
 /// Why a save is an error although the project is stored.

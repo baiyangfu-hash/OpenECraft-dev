@@ -75,7 +75,7 @@ impl PanelUi {
             }
         });
         ui.label(tr("Distance"));
-        ui.add(egui::DragValue::new(&mut self.row_options.distance).range(0.0..=1000.0).speed(0.5).suffix(" mm"));
+        ui.add(egui::DragValue::new(&mut self.row_options.distance).range(0.0..=1000.0).clamp_existing_to_range(false).speed(0.5).suffix(" mm"));
     }
 
     /// The next direction of the row, clockwise.

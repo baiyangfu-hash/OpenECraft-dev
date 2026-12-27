@@ -6,7 +6,6 @@
 use crate::panel::EnclosureExt;
 use crate::panel::fastening::FasteningExt;
 use crate::geom::{p, P, R};
-use crate::issue::{Issue, Severity};
 use crate::model::{natural_cmp, Project};
 use crate::panel::{doors, DoorLeaf, Enclosure, Face, Fastening, ItemKind, PanelItem, PanelRotation, Sheet};
 use crate::parts::vec3::{add, cross, dot, norm, scale, sub, Tri, V3};
@@ -297,24 +296,6 @@ fn assumed(it: &PanelItem, part: Option<&Part>) -> bool {
     }
     let big = it.w > 2.0 * DEVICE_HOLE_INSET && it.h > 2.0 * DEVICE_HOLE_INSET;
     big && Fastening::resolve(it, part).has_points() && part.and_then(part_holes).is_none()
-}
-
-/// The check of the drilling data: the items of the cabinets whose holes or door cutouts are
-/// assumed, one issue a sheet.
-pub fn problems(prj: &Project) -> Vec<Issue> {
-    let mut v = Vec::new();
-    for e in prj.layout.enclosures.iter().filter(|e| !e.is_room()) {
-        for sheet in sheets(e) {
-            let ids = unsure(e, &prj.parts, sheet).assumed;
-            if ids.is_empty() {
-                continue;
-            }
-            let names: Vec<String> = ids.iter().map(|id| crate::panel::item_name(e, *id)).collect();
-            let issue = crate::issue!(Severity::Warning, None, "{}: no drilling data, holes or cutouts on the {} are assumed: {}", e.name, sheet.title(e), names.join(", "));
-            v.push(issue.about(std::iter::once(e.id).chain(ids)).discriminated(sheet.key(e)));
-        }
-    }
-    v
 }
 
 fn points_on(e: &Enclosure, parts: &[Part], face: Face, of: impl Fn(&PanelItem) -> bool) -> Vec<Hole> {
