@@ -32,11 +32,21 @@ pub fn net_kind(prj: &Project, name: &str) -> PotentialKind {
 /// the function definitions declare (direct energy meters) and other pass-through
 /// devices, with the phase potential each comes from.
 pub fn mains(prj: &Project, nl: &Netlist) -> BTreeMap<usize, String> {
-    let mut out: BTreeMap<usize, String> = BTreeMap::new();
     // A net of two names of one phase (`2L1 / L1`) has no definition under its joined name.
     let name = |n: &crate::netlist::Net| crate::potentials::common_name(prj, n).unwrap_or(&n.name).to_string();
-    let mut todo: Vec<(usize, String)> =
-        nl.nets.iter().enumerate().filter(|(_, n)| n.named).map(|(i, n)| (i, name(n))).filter(|(_, n)| net_kind(prj, n) == PotentialKind::L).collect();
+    let start = nl.nets.iter().enumerate().filter(|(_, n)| n.named).map(|(i, n)| (i, name(n))).filter(|(_, n)| net_kind(prj, n) == PotentialKind::L).collect();
+    spread(prj, nl, start)
+}
+
+/// The nets a short circuit of a phase feeds, as [`mains`] finds those of the phases, with the potentials it
+/// joins: no phase is known for them, so the calculations leave out what hangs there.
+pub fn shorted(prj: &Project, nl: &Netlist) -> BTreeMap<usize, String> {
+    let phase = |n: &crate::netlist::Net| n.labels.iter().any(|l| net_kind(prj, &l.0) == PotentialKind::L);
+    spread(prj, nl, nl.nets.iter().enumerate().filter(|(_, n)| phase(n)).filter_map(|(i, n)| Some((i, crate::potentials::short_name(prj, n)?))).collect())
+}
+
+fn spread(prj: &Project, nl: &Netlist, mut todo: Vec<(usize, String)>) -> BTreeMap<usize, String> {
+    let mut out: BTreeMap<usize, String> = BTreeMap::new();
     while let Some((n, phase)) = todo.pop() {
         if out.contains_key(&n) {
             continue;

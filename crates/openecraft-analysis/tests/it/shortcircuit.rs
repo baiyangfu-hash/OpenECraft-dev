@@ -524,3 +524,44 @@ fn every_cable_on_the_way_to_a_device_lowers_its_current() {
     let direct = faults_of(&chain(40.0, 30.0)).remove(1);
     assert!((f.ik_max - direct.ik_max).abs() < 0.5, "{} {}", f.ik_max, direct.ik_max);
 }
+
+/// The findings of the check `short_circuit` about -F1.
+fn about_f1(k: &Kit) -> Vec<(Severity, String)> {
+    let issues = openecraft_analysis::checked_analysis(&k.prj).issues;
+    issues.into_iter().filter(|i| i.check == "short_circuit" && i.severity <= Severity::Warning && i.message().starts_with("-F1")).map(|i| (i.severity, i.message())).collect()
+}
+
+#[test]
+fn a_protective_device_without_data_is_reported_once() {
+    let mut k = feeder((FnKind::Breaker1, "", "Breaking capacity: 6 kA"), "2.5 mm²", 10.0);
+    assert_eq!(about_f1(&k), [(Severity::Error, "-F1: not verified, rated current missing".to_string())]);
+    // Off the mains nothing is calculated for it: the message of the devices left out.
+    k.prj.pages[0].symbols.retain(|s| s.sym != "pot_l1");
+    let found = about_f1(&k);
+    assert!(found.len() == 1 && found[0].0 == Severity::Warning && found[0].1.starts_with("-F1: drawn as a protective device"), "{found:?}");
+}
+
+#[test]
+fn the_breaker_of_a_feed_has_the_rated_current_set_for_the_device() {
+    let mut k = feeder((FnKind::Breaker1, "16 A", "Characteristic: B\nBreaking capacity: 6 kA"), "2.5 mm²", 10.0);
+    assert_eq!(faults_of(&k)[0].protection.rated, 16.0);
+    openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F1".into()), "device.rated_current", "63").unwrap();
+    let f = &faults_of(&k)[0];
+    assert_eq!((f.protection.rated, f.trip_current), (63.0, 5.0 * 63.0));
+}
+
+#[test]
+fn devices_behind_a_short_circuit_of_two_phases_are_not_verified() {
+    let mut k = feeder((FnKind::Breaker1, "16 A", "Breaking capacity: 10 kA\nLet-through energy: 0.1 kA: 5000; 10 kA: 28000"), "2.5 mm²", 10.0);
+    let is_shorted = |k: &Kit| about_f1(k).iter().any(|(s, m)| *s == Severity::Error && m == "-F1: not verified, fed by the short circuit L1 / L2");
+    assert!(!is_shorted(&k) && faults_of(&k).len() == 1);
+    let l1 = k.prj.pages[0].symbols[0].id;
+    let l2 = k.sym("pot_l2", 60.0, 20.0, "", "L2");
+    k.wire((l1, ""), (l2, ""));
+    assert!(faults_of(&k).is_empty() && is_shorted(&k), "{:?}", about_f1(&k));
+    // The wires behind it have no cross-section but the default: not verified, no error.
+    k.prj.cables.clear();
+    k.prj.pages[0].wires.iter_mut().for_each(|w| w.set_cable(""));
+    let sizing: Vec<_> = openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.check == "cable_sizing" && i.severity <= Severity::Warning).map(|i| (i.severity, i.message())).collect();
+    assert_eq!(sizing, [(Severity::Warning, "-F1: not verified, cross-section of wires behind it missing".to_string())]);
+}

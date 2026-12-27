@@ -109,10 +109,16 @@ fn an_overload_device_set_far_above_its_motor_does_not_protect_it() {
     let o = motor_overloads(&k.prj, &Netlist::build(&k.prj, true));
     assert_eq!((o.len(), o[0].device.as_str(), o[0].relay, o[0].setting, o[0].protects()), (1, "-F2", true, Some((25.0, 40.0)), Some(false)));
     assert_eq!(errors(&starter("63 A", "4 - 6 A", "4.8 A", "10 mm²")), Vec::<String>::new());
-    // The setting the project states counts before the range.
-    let mut k = k;
-    openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F2".into()), "device.current_setting", "4.8").unwrap();
-    assert_eq!(errors(&k), Vec::<String>::new());
+    // The setting the project states counts before the range, but none the relay does not have.
+    let mut wide = starter("63 A", "7 - 40 A", "4.8 A", "10 mm²");
+    for key in ["device.current_setting", "device.rated_current"] {
+        let mut k = starter("63 A", "25 - 40 A", "4.8 A", "10 mm²");
+        openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F2".into()), key, "4.8").unwrap();
+        assert!(errors(&k)[0].starts_with("-F2: set to 25 A or more"), "{key}: {:?}", errors(&k));
+    }
+    assert_eq!(errors(&wide).len(), 1);
+    openecraft_core::properties::set(&mut wide.prj, &openecraft_core::properties::Object::Device("-F2".into()), "device.current_setting", "20").unwrap();
+    assert!(errors(&wide)[0].starts_with("-F2: set to 20 A or more"), "{:?}", errors(&wide));
     let unknown = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.severity == Severity::Warning).map(|i| i.message()).collect::<Vec<_>>();
     let cannot = |range: &str| unknown(&starter("63 A", range, "4.8 A", "10 mm²")).iter().any(|m| m.starts_with("-F2: cannot be set to the 4.8 A of -M1"));
     assert_eq!([cannot("4 - 6 A"), cannot("5 - 8 A"), cannot("5.5 - 8 A"), cannot("6 - 9 A")], [false, false, true, false]);
@@ -125,6 +131,37 @@ fn an_overload_device_set_far_above_its_motor_does_not_protect_it() {
     assert!(!unknown(&k).contains(&missing) && errors(&k).is_empty());
     set(&mut k, "2");
     assert!(errors(&k)[0].starts_with("-F2: set to 4 A or more, -M1 takes 2 A"), "{:?}", errors(&k));
+    // A power alone gives no nameplate current, also where the part has one.
+    let mut k = starter("63 A", "4 - 6 A", "4.8 A", "10 mm²");
+    openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-M1".into()), "device.rated_power", "2200").unwrap();
+    assert!(unknown(&k).contains(&missing), "{:?}", unknown(&k));
+}
+
+/// L1 → motor protection switch -Q1 of the setting range → motor -M1, wires of 1.5 mm² (13.5 A).
+fn motor_switch(range: &str) -> Kit {
+    let mut k = Kit::new();
+    let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
+    let q1 = k.sym("mps3", 100.0, 60.0, "-Q1", "");
+    let m1 = k.sym("motor3", 100.0, 110.0, "-M1", "");
+    k.wire((l1, ""), (q1, "1"));
+    k.wire((q1, "2"), (m1, "U1"));
+    k.prj.pages[0].wires.last_mut().unwrap().cross_section = "1.5 mm²".into();
+    k.part("-Q1", FnKind::MotorProtection, "1 2 3 4 5 6", |p| p.current = range.into());
+    k.part("-M1", FnKind::Motor3, "U1 V1 W1 PE", |p| p.current = "18 A".into());
+    k
+}
+
+#[test]
+fn a_rated_current_set_by_hand_does_not_go_below_the_setting_range() {
+    let rated = |k: &Kit| overloads(&k.prj, &Netlist::build(&k.prj, true), &Netlist::build(&k.prj, false)).iter().map(|o| o.rated).collect::<Vec<_>>();
+    let mut k = motor_switch("16 - 20 A");
+    assert_eq!(rated(&k), [20.0]);
+    let q1 = openecraft_core::properties::Object::Device("-Q1".into());
+    openecraft_core::properties::set(&mut k.prj, &q1, "device.rated_current", "18").unwrap();
+    assert_eq!(rated(&k), [18.0]);
+    // 5 A would pass, but the switch cannot be set to it.
+    openecraft_core::properties::set(&mut k.prj, &q1, "device.rated_current", "5").unwrap();
+    assert_eq!(rated(&k), [16.0]);
 }
 
 /// -F1 of 100 A feeding heater -E1 over the cables (tag, cross-section, length).

@@ -1006,18 +1006,43 @@ pub fn busbar_problems(prj: &Project, nl: &Netlist, conns: &[Connection], bars: 
 }
 
 /// Devices drawn as a protective device that have parts, but no protection data: the
-/// calculations leave them out.
-fn left_out(prj: &Project) -> Vec<Issue> {
+/// calculations leave them out. Not those `named` already.
+fn left_out(prj: &Project, named: &BTreeSet<&str>) -> Vec<Issue> {
     let _kept = crate::ratings::keep_symbols(prj);
     let mut seen = BTreeSet::new();
     let mut out = Vec::new();
     for (pi, page) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for s in page.symbols.iter().filter(|s| !s.tag.is_empty() && crate::sizing::is_protective(prj, s)) {
-            if !seen.insert(s.tag.as_str()) || crate::sizing::device_parts(prj, &s.tag).is_empty() || crate::sizing::isolates_only(prj, &s.tag) {
+            if named.contains(s.tag.as_str()) || !seen.insert(s.tag.as_str()) || crate::sizing::device_parts(prj, &s.tag).is_empty() || crate::sizing::isolates_only(prj, &s.tag) {
                 continue;
             }
             if crate::protection::of_device(prj, &s.tag).is_none() {
                 out.push(crate::issue!(Severity::Warning, Some((pi, s.id)), "{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out", s.tag));
+            }
+        }
+    }
+    out
+}
+
+/// The protective devices fed by a short circuit between potentials, by its name, with the symbol of the
+/// first: they are on no phase, so nothing is calculated for them. Not those `calculated`.
+fn behind_shorts(prj: &Project, nl: &Netlist, calculated: &BTreeSet<&str>) -> BTreeMap<String, (Vec<String>, (usize, u64))> {
+    let mut out: BTreeMap<String, (Vec<String>, (usize, u64))> = BTreeMap::new();
+    let shorted = crate::electrical::shorted(prj, nl);
+    if shorted.is_empty() {
+        return out;
+    }
+    let turned = crate::sizing::fed_at_even(prj, nl);
+    for (pi, page) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
+        for s in page.symbols.iter().filter(|s| !s.tag.is_empty() && !calculated.contains(s.tag.as_str()) && crate::sizing::is_protective(prj, s)) {
+            if crate::sizing::isolates_only(prj, &s.tag) {
+                continue;
+            }
+            let line = (0..s.pins.len()).filter(|&i| crate::sizing::on_line_side(s, i, &turned) == Some(true));
+            let Some(name) = line.filter_map(|i| shorted.get(nl.pin_net.get(&(s.id, i))?)).next() else { continue };
+            let found = out.entry(name.clone()).or_insert_with(|| (Vec::new(), (pi, s.id)));
+            if !found.0.contains(&s.tag) {
+                found.0.push(s.tag.clone());
             }
         }
     }
@@ -1030,8 +1055,11 @@ pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<Issue>
     let limits = crate::rules::limits(prj);
     let (faults, unknown) = calculate(prj, nl, conns);
     // A device on the mains without a rated current is named as not verified below.
-    let mut out = left_out(prj);
-    out.retain(|i| !unknown.iter().any(|f| i.target == Some((f.page, f.symbol))));
+    let mut out = left_out(prj, &unknown.iter().map(|f| f.device.as_str()).collect());
+    let calculated: BTreeSet<&str> = faults.iter().map(|f| f.device.as_str()).chain(unknown.iter().map(|f| f.device.as_str())).collect();
+    for (name, (devices, target)) in behind_shorts(prj, nl, &calculated) {
+        out.push(crate::issue!(Severity::Error, Some(target), "{}: not verified, fed by the short circuit {}", devices.join(", "), name));
+    }
     // Pairs that do not fit the definition are not followed (`functions::fitting_pairs`).
     for (pi, page) in prj.pages.iter().enumerate() {
         for s in &page.symbols {

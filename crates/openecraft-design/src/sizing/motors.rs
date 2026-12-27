@@ -19,12 +19,24 @@ fn motor_current(prj: &Project, tag: &str, kind: FnKind) -> Option<f32> {
 }
 
 /// The lowest and the highest current, A, the overload protection of the device `tag` can be set to:
-/// its current setting where the project states it, else the setting range of its parts.
+/// its current setting or, without one, the rated current set for the device, else the setting range of
+/// its parts. A value below that range counts as the lowest of the range: the device cannot be set to it.
 pub fn overload_setting(prj: &Project, tag: &str) -> Option<(f32, f32)> {
     let object = crate::properties::Object::Device(tag.into());
-    if let Some(set) = crate::properties::number_in_unit(prj, &object, "device.current_setting").map(|v| v as f32).filter(|v| *v > 0.0) {
-        return Some((set, set));
+    let set = crate::properties::number_in_unit(prj, &object, "device.current_setting").map(|v| v as f32).filter(|v| *v > 0.0);
+    match set.or_else(|| OwnRatings::of(prj, tag, FnKind::Overload).current) {
+        Some(set) => Some(reachable(prj, tag, set)).map(|x| (x, x)),
+        None => range(prj, tag),
     }
+}
+
+/// The current `set` for a device by hand, not below the setting range of its parts.
+pub(super) fn reachable(prj: &Project, tag: &str, set: f32) -> f32 {
+    range(prj, tag).filter(|(low, high)| low < high).map_or(set, |(low, _)| set.max(low))
+}
+
+/// The setting range of the parts of a device, A.
+fn range(prj: &Project, tag: &str) -> Option<(f32, f32)> {
     let ranges = device_parts(prj, tag).into_iter().filter(|p| p.functions.is_empty() || p.functions.iter().any(|f| matches!(f.kind, FnKind::Overload | FnKind::MotorProtection)));
     ranges.filter_map(|p| Some((lowest(&p.current)?, parse_current(&p.current)?))).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)))
 }

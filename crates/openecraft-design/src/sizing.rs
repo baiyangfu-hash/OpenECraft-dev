@@ -144,7 +144,9 @@ fn rated_current(prj: &Project, tag: &str, symbol: Option<&SymbolInst>) -> Optio
     if let Some(link) = fuse_link(prj, tag) {
         return parse_current(&link.current);
     }
-    protective_parts(prj, tag, symbol).into_iter().filter_map(|(p, _)| parse_current(&p.current)).reduce(f32::max)
+    let rated = protective_parts(prj, tag, symbol).into_iter().filter_map(|(p, _)| parse_current(&p.current)).reduce(f32::max)?;
+    // One set for the device protects no thinner wire than its parts can be set to.
+    Some(if crate::ratings::own_current(prj, tag).is_some() { motors::reachable(prj, tag, rated) } else { rated })
 }
 
 /// The parts of the device `tag` that protect, with their protective function, chosen
