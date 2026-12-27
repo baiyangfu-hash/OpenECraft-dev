@@ -3088,7 +3088,7 @@ fn updating_a_macro_changes_every_placement_and_lists_the_pages_touched() {
     let motor = macros::from_selection(&prj.pages[src], &one, "Motor");
     let other = macros::Macro { name: "Other".into(), ..motor.clone() };
     for (i, m) in [(free[0], &motor), (free[1], &motor), (free[2], &other)] {
-        macro_boxes::place(&mut prj, i, m, &Default::default(), p(300.0, 200.0));
+        macro_boxes::place(&mut prj, i, m, &Default::default(), p(300.0, 200.0)).unwrap();
     }
     let tags = |prj: &Project, i: usize| -> Vec<String> {
         let b = &prj.pages[i].macro_boxes[0];
@@ -3404,6 +3404,52 @@ fn one_macro_holds_four_representation_types_and_each_page_kind_draws_its_own() 
 }
 
 #[test]
+fn a_macro_with_parameters_is_defined_and_inserted() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let plain = json!({
+        "name": "Socket",
+        "clip": {
+            "symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}],
+            "texts": [{"id": 4, "text": "{ROOM}", "size": 2.5}]
+        }
+    });
+    let shown = run(&mut s, "define_macro", json!({"macro": plain.to_string()})).unwrap();
+    assert_eq!((shown["children"][0]["key"].as_str(), shown["parameters"].as_array().map(Vec::len)), (Some("x90"), Some(0)));
+    let change = json!({
+        "macro": plain.to_string(),
+        "parameters": {"items": [{"name": "outlets", "kind": "number", "default": 1, "values": [1, 3]}, {"name": "usb", "kind": "bool", "default": false}]},
+        "combinations": {"items": [{"values": {"outlets": 1, "usb": false}, "part": "SO-1"}, {"values": {"outlets": 3, "usb": true}, "part": "SO-3U"}]},
+        "bindings": {"items": [{"child": "note", "property": "text", "value": "outlets & \"x\""}]},
+        "presets": {"items": [{"name": "Triple with USB", "values": {"outlets": 3}}]}
+    });
+    // The binding needs its child.
+    assert!(run(&mut s, "define_macro", change.clone()).unwrap_err().contains("note"));
+    let mut change = change;
+    change["children"] = json!({"note": 4});
+    let before = s.project().unwrap().clone();
+    let made = run(&mut s, "define_macro", change).unwrap();
+    assert_eq!(*s.project().unwrap(), before);
+    assert_eq!(made["presets"], json!(["Triple with USB"]));
+    let m = made["macro"].to_string();
+
+    let part = |s: &Session, ids: &Value| {
+        let sym = s.project().unwrap().pages[1].symbols.iter().find(|x| ids.as_array().unwrap().contains(&json!(x.id))).unwrap().clone();
+        (sym.sym, s.project().unwrap().devices[&sym.tag].parts[0].number.clone())
+    };
+    let single = run(&mut s, "insert_macro", json!({"page": page, "macro": m, "x": 40, "y": 40})).unwrap();
+    assert_eq!(part(&s, &single["ids"]), ("inst_socket_outlet?outlets=1&usb=false".to_string(), "SO-1".to_string()));
+    let triple = run(&mut s, "insert_macro", json!({"page": page, "macro": m, "preset": "Triple with USB", "x": 80, "y": 40})).unwrap();
+    assert_eq!(part(&s, &triple["ids"]), ("inst_socket_outlet?outlets=3&usb=true".to_string(), "SO-3U".to_string()));
+    let before = s.project().unwrap().clone();
+    for (values, told) in [(json!({"outlets": 3, "usb": false}), "usb=false"), (json!({"colour": "red"}), "colour")] {
+        assert!(run(&mut s, "insert_macro", json!({"page": page, "macro": m, "values": values})).unwrap_err().contains(told));
+    }
+    assert!(run(&mut s, "insert_macro", json!({"page": page, "macro": m, "preset": "Quad"})).unwrap_err().contains("Quad"));
+    assert_eq!(*s.project().unwrap(), before);
+}
+
+#[test]
 fn contact_images_take_their_options_from_the_project_or_the_device() {
     let mut s = new_session();
     let coil = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 100, "tag": "-K1" })).unwrap()["id"].clone();
@@ -3430,4 +3476,66 @@ fn contact_images_take_their_options_from_the_project_or_the_device() {
     assert_eq!(run(&mut s, "set_contact_image", json!({ "id": coil, "place": "none" })).unwrap()["place"].as_str(), Some("none"));
     assert!(run(&mut s, "set_contact_image", json!({ "id": contact, "upright": true })).is_err());
     assert!(run(&mut s, "set_contact_image", json!({ "form": "circle" })).is_err());
+}
+
+#[test]
+fn a_function_keeps_its_id_and_data_off_the_page_and_is_placed_again() {
+    let mut s = demo_session();
+    let list = |s: &mut Session| run(s, "list_unplaced", json!({})).unwrap().as_array().unwrap().iter().filter(|u| u["kind"] == "stored").cloned().collect::<Vec<_>>();
+    let on_page = |s: &Session, id: u64| s.project().unwrap().pages.iter().flat_map(|p| p.symbols.iter().map(move |s| (p.name.clone(), s.clone()))).find(|(_, s)| s.id == id);
+    let made = run(&mut s, "create_unplaced_function", json!({ "tag": "-K77", "symbol": "coil", "pins": "A1,A2", "function_text": "Pump on" })).unwrap();
+    let id = made["id"].as_u64().unwrap();
+    assert_eq!((list(&mut s).len(), list(&mut s)[0]["tag"].clone(), on_page(&s, id).is_none()), (1, json!("-K77"), true));
+    assert!(s.project().unwrap().devices.contains_key("-K77"), "the device is made");
+    // It follows its device.
+    run(&mut s, "rename_device", json!({ "tag": "-K77", "new_tag": "-K78" })).unwrap();
+    assert_eq!(list(&mut s)[0]["tag"], "-K78");
+    let page = s.project().unwrap().pages.iter().find(|p| p.is_editable() && p.symbols.iter().any(|s| s.tag == "-K1")).unwrap().name.clone();
+    let place = json!({ "id": id, "page": page, "x": 40.0, "y": 280.0, "rotation": 90 });
+    run(&mut s, "place_unplaced_function", place.clone()).unwrap();
+    let (at, placed) = on_page(&s, id).expect("the same id");
+    assert_eq!((at, placed.tag.as_str(), placed.function_text.as_str(), placed.pins.join(","), placed.rot), (page.clone(), "-K78", "Pump on", "A1,A2".to_string(), 1));
+    assert!(list(&mut s).is_empty());
+    assert!(run(&mut s, "place_unplaced_function", place.clone()).is_err(), "it is placed");
+    // Off the page and back again: nothing of the function changes, its properties stay too.
+    let object = format!("function:{id}");
+    run(&mut s, "set_properties", json!({ "object": object, "values": { "function.supplementary[2]": "Hall 3" } })).unwrap();
+    let placed = on_page(&s, id).unwrap().1;
+    let rows = |prj: &openecraft_core::model::Project| prj.property_rows.of_object(id).map(|(p, i, v)| (p, i, v.clone())).collect::<Vec<_>>();
+    let values = rows(s.project().unwrap());
+    assert!(!values.is_empty() || !placed.values.is_empty(), "the property is stored");
+    run(&mut s, "unplace_function", json!({ "id": id })).unwrap();
+    assert!(on_page(&s, id).is_none());
+    // It survives the file.
+    let read = openecraft_core::model::Project::from_json(&s.project().unwrap().to_json()).unwrap();
+    assert_eq!(read.unplaced_functions().map(|f| (f.id, f.tag.clone(), f.function_text.clone())).collect::<Vec<_>>(), [(id, "-K78".to_string(), "Pump on".to_string())]);
+    assert_eq!(rows(&read), values);
+    run(&mut s, "place_unplaced_function", place).unwrap();
+    assert_eq!(on_page(&s, id).unwrap().1, placed);
+    assert_eq!(rows(s.project().unwrap()), values);
+    run(&mut s, "unplace_function", json!({ "id": id })).unwrap();
+    run(&mut s, "delete_unplaced_function", json!({ "id": id })).unwrap();
+    assert!(list(&mut s).is_empty() && s.project().unwrap().devices.contains_key("-K78"));
+}
+
+#[test]
+fn what_is_no_function_of_a_device_is_not_kept_unplaced() {
+    let mut s = demo_session();
+    let of = |s: &Session, sym: &str| s.project().unwrap().pages.iter().filter(|p| p.is_editable()).flat_map(|p| &p.symbols).find(|s| s.sym == sym).map(|s| s.id).unwrap();
+    let before = s.project().unwrap().clone();
+    let terminal = of(&s, "term");
+    for (name, args) in [
+        ("unplace_function", json!({ "id": terminal })),
+        ("unplace_function", json!({ "id": 99_999_999 })),
+        ("place_unplaced_function", json!({ "id": terminal, "page": "1", "x": 40.0, "y": 40.0 })),
+        ("delete_unplaced_function", json!({ "id": terminal })),
+        ("create_unplaced_function", json!({ "tag": "-X9", "symbol": "term" })),
+        ("create_unplaced_function", json!({ "tag": "K 9", "symbol": "coil" })),
+        ("create_unplaced_function", json!({ "tag": "-K99", "symbol": "coil", "pins": "1" })),
+        ("create_unplaced_function", json!({ "tag": "-K99", "symbol": "no_such_symbol" })),
+        ("create_unplaced_function", json!({ "tag": before.cables[0].tag, "symbol": "coil" })),
+    ] {
+        assert!(run(&mut s, name, args.clone()).is_err(), "{name} {args}");
+    }
+    assert_eq!(*s.project().unwrap(), before);
 }

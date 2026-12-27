@@ -672,8 +672,6 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Vypíše řádky textů projektu bez překladu pro každý cílový jazyk s místy, kde se vyskytují
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Vypíše montážní roviny rozváděčů s jejich plochami, plechy a distančními sloupky
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Vypíše montážní body skříně (plochy, lišty, montážní desky), úchopové body lištových úchytů jejích přístrojů a dvojice, kterými jsou prvky namontovány, s polohou na ploše; s id všechny úchopové a montážní body daného prvku
-Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Vypíše montážní body lišt skříně a úchopové body jejích přístrojů s jejich polohou na ploše a dvojici, kterou je každý přístroj namontován
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Vypíše schémata číslování položek knihovny: druh, segmenty a úrovně stromu
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Vypíše schémata číslování položek knihovny: druh, segmenty, úrovně stromu a normu otevřeného projektu, ze které schéma pochází (general: vlastní projektu, null: dodané)
 Lists the page templates (built-in and the project's own)	Vypíše šablony stránek (vestavěné i vlastní šablony projektu)
 Lists the page types: the built-in ones and those of the project, with their flags	Vypíše typy stránek: vestavěné a typy projektu, s jejich příznaky
@@ -934,6 +932,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Jeden konec spojení, např. -K1:13
 One end, e.g. -K1:A1	Jeden konec, např. -K1:A1
 One row per printed label instead of a count	Jeden řádek na každý vytištěný štítek místo počtu
+Only a cable duct can be closed or preferred	Uzavřít nebo upřednostnit lze jen kabelový kanál
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Pod jiným klíčem, klíčem dodávaného symbolu, lze kopírovat jen symbol: {}
 Only devices on these pages (names separated by commas)	Pouze přístroje na těchto stránkách (názvy oddělené čárkami)
 Only doors and windows open	Otevírají se jen dveře a okna

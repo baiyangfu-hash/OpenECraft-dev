@@ -203,7 +203,7 @@ fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
                     draw_report(d, &t, &frame);
                 }
             }
-            None => draw_missing_report(d, kind, &frame, an.behind),
+            None => draw_missing_report(d, kind, &frame, an.behind && an.reports().iter().any(|r| r.name == kind.as_str())),
         },
         PageKind::Mounting(id) => draw_mounting_page(d, prj, id, page.mounting_face, &frame),
         PageKind::Drilling(id) => drilling::draw_page(d, prj, id, &frame),
@@ -1659,24 +1659,6 @@ pub fn pin_label_at(def: &SymbolDef, s: &SymbolInst, i: usize) -> (P, Anchor, VA
     }
 }
 
-/// Area of the designation of the first connection point (to pick and drag it).
-pub fn pin_label_bounds(def: &SymbolDef, s: &SymbolInst) -> Option<R> {
-    let label = s.pins.first().filter(|l| !l.is_empty() && def.show_pin_labels && !def.pins.is_empty())?;
-    let (q, h, v) = pin_label_at(def, s, 0);
-    let (w, ht) = (text::est_width(label, SMALL_SIZE), SMALL_SIZE * crate::text_height::EM);
-    let x0 = match h {
-        Anchor::Left => q.x,
-        Anchor::Center => q.x - w / 2.0,
-        Anchor::Right => q.x - w,
-    };
-    let y0 = match v {
-        VAnchor::Top => q.y,
-        VAnchor::Middle => q.y - ht / 2.0,
-        VAnchor::Bottom => q.y - ht,
-    };
-    Some(R::from_points(p(x0, y0), p(x0 + w, y0 + ht)))
-}
-
 /// The tag of a symbol is not written: a terminal or plug pin continuing its strip or
 /// plug, a device connection point on the box of its device (the box shows it).
 pub fn hides_tag(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> bool {
@@ -2009,18 +1991,6 @@ pub fn props_bounds(prj: &Project, page_i: usize, s: &SymbolInst, def: Option<&S
             }
         })
         .collect()
-}
-
-/// Area of a placed property text.
-pub fn prop_bounds(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> R {
-    let symbols = prj.symbol_table();
-    let def = symbols.get(&s.sym);
-    let bounds = |s: &SymbolInst, i: usize| props_bounds(prj, page_i, s, def.as_deref()).into_iter().nth(i);
-    match s.props.iter().position(|q| std::ptr::eq(q, pp)) {
-        Some(i) => bounds(s, i),
-        None => bounds(&SymbolInst { props: vec![pp.clone()], ..s.clone() }, 0),
-    }
-    .unwrap_or_else(|| R::from_points(s.pos + pp.offset, s.pos + pp.offset))
 }
 
 /// A placed property text: its box, leader line and lines in its own font, colour and layer.
@@ -2418,7 +2388,7 @@ fn draw_cover(d: &mut dyn Draw, prj: &Project, frame: &crate::frame::PlotFrame, 
 const LINEUP_H: f32 = 58.0;
 
 /// A report page whose report no plugin provides (a plugin that is not loaded) and
-/// that has no frozen table: says so instead of staying empty.
+/// that has no frozen table: says so instead of staying empty. `pending`: it is provided and has no table yet.
 fn draw_missing_report(d: &mut dyn Draw, kind: ReportId, frame: &crate::frame::PlotFrame, pending: bool) {
     let area = frame.area();
     d.text(p(area.min.x + 7.0, area.min.y + 9.0), &kind.title(), 6.0, Anchor::Left, VAnchor::Middle, Ink::Text);

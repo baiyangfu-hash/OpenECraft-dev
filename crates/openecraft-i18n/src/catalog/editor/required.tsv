@@ -535,6 +535,7 @@ Bayed to the right of	Rechts angereiht an	Juxtaposée à droite de	Alineado a la
 Becomes section {}	Wird Abschnitt {}	Devient la section {}	Pasa a ser la sección {}
 Before	Vorher	Avant	Antes
 Before: {}	Vorher: {}	Avant : {}	Antes: {}
+Begin again	Neu beginnen	Recommencer	Reiniciar
 Belongs to device	Gehört zum Betriebsmittel	Appartient à l'appareil	Pertenece al dispositivo
 Below / right of the definition line	Unterhalb / rechts der Definitionslinie	Au-dessous / à droite de la ligne de définition	Debajo / a la derecha de la línea de definición
 Below the ceiling	Unter der Decke	Sous le plafond	Bajo el techo
@@ -1204,6 +1205,7 @@ Delete earth electrode	Erder löschen	Supprimer la prise de terre	Eliminar el el
 Delete enclosure	Gehäuse löschen	Supprimer l'enveloppe	Eliminar envolvente
 Delete enclosure {} with everything placed in it?	Gehäuse {} mit allem, was darin platziert ist, löschen?	Supprimer l'enveloppe {} avec tout ce qui y est placé ?	¿Eliminar la envolvente {} con todo lo colocado en ella?
 Delete folder	Ordner löschen	Supprimer le dossier	Eliminar carpeta
+Delete function	Funktion löschen	Supprimer la fonction	Eliminar función
 Delete generated cables	Erzeugte Kabel löschen	Supprimer les câbles générés	Eliminar los cables generados
 Delete group	Gruppe löschen	Supprimer le groupe	Eliminar grupo
 Delete harness (its wires are removed from it)	Kabelbaum löschen (seine Leitungen werden entfernt)	Supprimer le faisceau (ses fils en sont retirés)	Eliminar mazo (sus hilos se quitan de él)
@@ -1249,6 +1251,7 @@ Deleted completely: {} items of the layout, {} functions on the pages; {} functi
 Deleted the branch {}. Its last commit was {}	Zweig {} gelöscht. Sein letzter Commit war {}	Branche {} supprimée. Son dernier commit était {}	Rama {} eliminada. Su último commit era {}
 Deletes every checked part	Löscht alle angehakten Artikel	Supprime tous les articles cochés	Elimina todos los artículos marcados
 Deletes the branch on this computer. Only one whose commits are merged is deleted, and the branch at the remote stays	Löscht den Zweig auf diesem Computer. Nur einer, dessen Commits zusammengeführt sind, wird gelöscht, und der Zweig beim Remote bleibt	Supprime la branche sur cet ordinateur. Seule une branche dont les commits sont fusionnés est supprimée, et la branche du dépôt distant reste	Elimina la rama en este equipo. Solo se elimina una cuyos commits están fusionados, y la rama del remoto permanece
+Deletes the function with its data; the device stays	Löscht die Funktion mit ihren Daten; das Betriebsmittel bleibt	Supprime la fonction avec ses données ; l'appareil reste	Elimina la función con sus datos; el dispositivo queda
 Deletes the report blocks at and below this level with the pages they generated	Löscht die Auswertungsblöcke auf und unter dieser Ebene mit den Seiten, die sie erzeugt haben	Supprime les blocs de rapports de ce niveau et des niveaux inférieurs avec les pages qu'ils ont générées	Elimina los bloques de informes de este nivel y de los niveles inferiores con las páginas que generaron
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Löscht die markierten Betriebsmittel aus dem ganzen Projekt: ihre Funktionen auf allen Seiten, ihre Plätze im Schaltschrankaufbau und in der 3D-Ansicht, ihre Betriebsmitteldaten; eine markierte Klemme wird allein gelöscht	Supprime les appareils sélectionnés de tout le projet : leurs fonctions sur toutes les pages, leurs emplacements dans l'implantation d'armoire et la vue 3D, leurs données d'appareil ; une borne sélectionnée est supprimée seule	Elimina los dispositivos seleccionados de todo el proyecto: sus funciones en todas las páginas, sus posiciones en el diseño del armario y en la vista 3D, sus datos de dispositivo; un borne seleccionado se elimina solo
 Deletes this copy of your changes for good	Löscht diese Kopie Ihrer Änderungen endgültig	Supprime définitivement cette copie de vos modifications	Elimina definitivamente esta copia de sus cambios
@@ -2209,6 +2212,7 @@ Keep the degree of protection	Schutzart erhalten	Conserver l'indice de protectio
 Keep the identifying letters of each cable	Kennbuchstaben jedes Kabels behalten	Conserver les lettres repères de chaque câble	Conservar las letras identificativas de cada cable
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Schlüssel in der Anmeldeinformationsverwaltung des Systems behalten; sonst gilt er, bis der Editor schließt	Conserver la clé dans le gestionnaire d'identifiants du système ; sinon elle est valable jusqu'à la fermeture de l'éditeur	Conservar la clave en el almacén de credenciales del sistema; si no, dura hasta que se cierre el editor
 Keep the luminaires on the ceiling	Leuchten an der Decke behalten	Conserver les luminaires au plafond	Conservar las luminarias del techo
+Keep the numbers given	Vergebene Nummern behalten	Conserver les numéros attribués	Conservar los números asignados
 Keep the project's	Die des Projekts behalten	Garder ceux du projet	Conservar los del proyecto
 Keep the sheets white in the dark theme	Blätter im dunklen Design weiß lassen	Garder les feuilles blanches dans le thème sombre	Mantener las hojas blancas en el tema oscuro
 Keep the values	Die Werte behalten	Garder les valeurs	Mantener los valores
@@ -2223,6 +2227,7 @@ Kept in the file and written back, but this version cannot show them	Bleiben in 
 Kept in the settings file of the user and used by every project.	In der Einstellungsdatei des Benutzers gespeichert und von jedem Projekt verwendet.	Conservé dans le fichier de paramètres de l'utilisateur et utilisé par chaque projet.	Se guarda en el archivo de configuración del usuario y lo usan todos los proyectos.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	In der Einstellungsdatei des Benutzers gespeichert. Ein Projekt kann eine eigene Anzahl der Rückgängig-Schritte setzen; der Name und die zuletzt verwendeten Projekte sind Einstellungen dieses Computers.	Conservés dans le fichier de paramètres de l'utilisateur. Un projet peut définir son propre nombre d'étapes d'annulation ; le nom et les projets récents sont des paramètres de cet ordinateur.	Se guardan en el archivo de ajustes del usuario. Un proyecto puede fijar su propio número de pasos de deshacer; el nombre y los proyectos recientes son ajustes de este equipo.
 Kept plugins that do not load	Behaltene Plugins, die sich nicht laden lassen	Plugins conservés qui ne se chargent pas	Plugins conservados que no se cargan
+Kept with their data	Mit ihren Daten aufbewahrt	Conservées avec leurs données	Conservadas con sus datos
 Key tips of the ribbon	Zugriffstasten des Menübands	Touches d'accès du ruban	Teclas de acceso de la cinta
 Key: {}	Schlüssel: {}	Clé : {}	Clave: {}
 Keyboard cursor	Tastaturcursor	Curseur clavier	Cursor de teclado
@@ -2897,6 +2902,7 @@ Number of entries	Anzahl der Einträge	Nombre d'entrées	Número de entradas
 Number of objects	Anzahl der Objekte	Nombre d'objets	Número de objetos
 Number of points	Anzahl der Punkte	Nombre de points	Número de puntos
 Number prefix	Nummernpräfix	Préfixe de numéro	Prefijo de número
+Number the parts	Artikel nummerieren	Numéroter les articles	Numerar los artículos
 Number the rows as rungs	Zeilen als Sprossen nummerieren	Numéroter les lignes comme barreaux	Numerar las filas como peldaños
 Number wires	Leitungen nummerieren	Numéroter les fils	Numerar hilos
 Number within the section if the target is in the same section	Nummer im Abschnitt, wenn das Ziel im selben Abschnitt liegt	Numéro dans la section si la cible est dans la même section	Número dentro de la sección si el destino está en la misma sección
@@ -3345,6 +3351,8 @@ Port function	Anschlussfunktion	Fonction du port	Función del puerto
 Portrait	Hochformat	Portrait	Vertical
 Position X {} mm, Y {} mm	Position X {} mm, Y {} mm	Position X {} mm, Y {} mm	Posición X {} mm, Y {} mm
 Position in the parts list	Position in der Artikelliste	Position dans la liste des articles	Posición en la lista de artículos
+Position number	Positionsnummer	Numéro de position	Número de posición
+Position numbers	Positionsnummern	Numéros de position	Números de posición
 Position of the cursor	Position des Mauszeigers	Position du curseur	Posición del cursor
 Position of the cursor from the base point	Position des Mauszeigers vom Basispunkt	Position du curseur depuis le point de base	Posición del cursor desde el punto base
 Position of the cursor from the base point, in steps of the grid ({} mm)	Position des Mauszeigers vom Basispunkt, in Rasterschritten ({} mm)	Position du curseur depuis le point de base, en pas de grille ({} mm)	Posición del cursor desde el punto base, en pasos de rejilla ({} mm)
@@ -3621,6 +3629,7 @@ Remove the inner wall with everything on it	Innenwand mit allem, was daran ist, 
 Remove the language (its translations stay in the dictionary)	Sprache entfernen (ihre Übersetzungen bleiben im Wörterbuch)	Retirer la langue (ses traductions restent dans le dictionnaire)	Quitar el idioma (sus traducciones quedan en el diccionario)
 Remove the macro box (its items stay)	Makrokasten entfernen (seine Elemente bleiben)	Supprimer la boîte de macro (ses éléments restent)	Eliminar la caja de macro (sus elementos se quedan)
 Remove the mounting plane with everything mounted on it	Die Montageebene mit allem entfernen, was darauf montiert ist	Retirer le plan de montage avec tout ce qui y est monté	Quitar el plano de montaje con todo lo montado sobre él
+Remove the numbers	Nummern entfernen	Supprimer les numéros	Quitar los números
 Remove the value	Wert entfernen	Supprimer la valeur	Eliminar el valor
 Remove the {} messages no longer reported	Die {} nicht mehr gemeldeten Meldungen entfernen	Retirer les {} messages qui ne sont plus signalés	Quitar los {} mensajes que ya no se notifican
 Remove this step	Diesen Schritt entfernen	Supprimer cette étape	Eliminar este paso
@@ -4425,6 +4434,7 @@ Take a side for each conflict and finish the merge, or take it back. Your edits 
 Take it	Übernehmen	Le prendre	Tomarla
 Take multi-line from the open page	Mehrpolig aus der offenen Seite übernehmen	Reprendre le multifilaire de la page ouverte	Tomar multifilar de la página abierta
 Take off all plastic covers	Alle Kunststoffabdeckungen abnehmen	Retirer tous les capots plastiques	Quitar todas las cubiertas de plástico
+Take off the page	Von der Seite nehmen	Retirer de la page	Quitar de la página
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Die Kunststoffabdeckungen aller Felder der Feldraster jedes Gehäuses abnehmen: die Rahmen, die Schienen und die Verdrahtung dahinter werden sichtbar; erneut, um alle wieder anzubringen	Retirer les capots plastiques de tous les champs des grilles de champs de chaque enveloppe : les cadres, les rails et le câblage derrière eux sont visibles ; à nouveau pour tous les reposer	Quitar las cubiertas de plástico de todos los campos de las retículas de campos de cada envolvente: se ven los bastidores, los carriles y el cableado detrás de ellos; de nuevo para colocarlas todas
 Take out a subproject	Teilprojekt auslagern	Extraire un sous-projet	Extraer un subproyecto
 Take out of the building	Aus dem Gebäude nehmen	Retirer du bâtiment	Sacar del edificio
@@ -4625,6 +4635,7 @@ The folder holds several project folders: choose the folder of one of them.	Der 
 The form comes from the standard {}: make a new scheme of it to change it	Das Formular kommt aus der Norm {}: Legen Sie daraus ein neues Schema an, um es zu ändern	Le formulaire vient de la norme {} : créez-en un nouveau schéma pour le modifier	El formulario viene de la norma {}: cree un nuevo esquema a partir de él para cambiarlo
 The format changed while this dialog was open. Reopen it to edit the format.	Das Format wurde bei geöffnetem Dialog geändert. Öffnen Sie den Dialog erneut.	Le format a changé pendant que cette boîte de dialogue était ouverte. Rouvrez-la pour le modifier.	El formato cambió mientras este diálogo estaba abierto. Vuelva a abrirlo para editarlo.
 The format is empty: add its first part.	Das Format ist leer: Fügen Sie seinen ersten Teil hinzu.	Le format est vide : ajoutez sa première partie.	El formato está vacío: añada su primera parte.
+The function of the selected symbol leaves the page and stays in the Unplaced pane with its tag, text and properties, to be placed again	Die Funktion des gewählten Symbols verlässt die Seite und bleibt im Bereich Nicht platziert mit Kennzeichen, Text und Eigenschaften, um wieder platziert zu werden	La fonction du symbole sélectionné quitte la page et reste dans le volet Non placés avec son repère, son texte et ses propriétés, pour être replacée	La función del símbolo seleccionado deja la página y queda en el panel No colocados con su identificador, texto y propiedades, para volver a colocarla
 The git repository of the project folder: its branch and the changes not committed, by page and object (desktop only)	Das git-Repository des Projektordners: sein Zweig und die Änderungen ohne Commit, nach Seite und Objekt (nur Desktop)	Le dépôt git du dossier de projet : sa branche et les modifications non validées, par page et par objet (bureau uniquement)	El repositorio git de la carpeta de proyecto: su rama y los cambios sin confirmar, por página y objeto (solo escritorio)
 The glare rating of the luminaires at the seat where they glare most	Die Blendungsbewertung der Leuchten an dem Sitzplatz, an dem sie am stärksten blenden	L'indice d'éblouissement des luminaires à la place où ils éblouissent le plus	El índice de deslumbramiento de las luminarias en el asiento donde más deslumbran
 The graphic shows every column; choose the table to hide columns	Die Grafik zeigt alle Spalten; zum Ausblenden die Tabelle wählen	Le graphique montre toutes les colonnes ; choisir le tableau pour en masquer	El gráfico muestra todas las columnas; elegir la tabla para ocultarlas
@@ -5905,6 +5916,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} was not opened: the read was stopped to close the window.	{} wurde nicht geöffnet: das Lesen wurde angehalten, um das Fenster zu schließen.	{} n'a pas été ouvert : la lecture a été arrêtée pour fermer la fenêtre.	{} no se abrió: la lectura se detuvo para cerrar la ventana.
 {} was not read again; Save asks where to keep the project.	{} wurde nicht erneut gelesen; Speichern fragt, wo das Projekt abgelegt werden soll.	{} n'a pas été relu ; Enregistrer demande où conserver le projet.	{} no se volvió a leer; Guardar pregunta dónde guardar el proyecto.
 {} was taken there and is now {}.	{} war dort schon vergeben und heißt jetzt {}.	{} y était déjà pris et devient {}.	{} ya estaba en uso allí y ahora es {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} wurde ohne die Änderungen eines anderen Programms geschrieben, und das Projekt bleibt, wo es war: {}	{} a été écrit sans les modifications d'un autre programme, et le projet reste où il était : {}	{} se ha escrito sin lo que cambió otro programa, y el proyecto se queda donde estaba: {}
 {} windows	{} Fenster	{} fenêtres	{} ventanas
 {} wire pieces joined	{} Verbindungsstücke zusammengefasst	{} segments de fil fusionnés	{} tramos de cable unidos
 {} wires changed	{} Verbindungen geändert	{} fils modifiés	{} cables modificados
