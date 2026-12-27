@@ -1229,6 +1229,7 @@ fn with_data(out: &mut Project, src: &Project) {
         scripts,
         numbering_schemes,
         comparison_schemes,
+        panel_label_schemes,
         collected_files,
         bill_numbers,
         record_kinds,
@@ -1309,6 +1310,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.scripts = scripts.clone();
     out.numbering_schemes = numbering_schemes.clone();
     out.comparison_schemes = comparison_schemes.clone();
+    out.panel_label_schemes = panel_label_schemes.clone();
     out.collected_files = collected_files.clone();
     out.bill_numbers = bill_numbers.clone();
     out.record_kinds = record_kinds.clone();
@@ -1387,6 +1389,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         scripts,
         numbering_schemes,
         comparison_schemes,
+        panel_label_schemes,
         collected_files,
         bill_numbers,
         record_kinds,
@@ -1466,6 +1469,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *scripts == b.scripts
         && *numbering_schemes == b.numbering_schemes
         && *comparison_schemes == b.comparison_schemes
+        && *panel_label_schemes == b.panel_label_schemes
         && *collected_files == b.collected_files
         && *bill_numbers == b.bill_numbers
         && *record_kinds == b.record_kinds
