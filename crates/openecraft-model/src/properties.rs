@@ -2658,6 +2658,29 @@ pub fn part_field(p: &Part, key: &str) -> String {
     }
 }
 
+/// The key of the property whose value [`pages_alike`] compares.
+pub const PAGES_ALIKE_BY: &str = "project.pages_alike_by";
+
+thread_local! {
+    /// Whether [`pages_alike`] reads the pages: a property that asks for them again finds none.
+    static COMPARING_PAGES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// The pages with the value the page has of the property [`PAGES_ALIKE_BY`] names, in the order of the project, the
+/// page itself included; none while the project names no property or the page has no value of it.
+pub fn pages_alike(prj: &Project, page: usize) -> Vec<usize> {
+    let key = get(prj, &Object::Project, PAGES_ALIKE_BY);
+    let key = key.trim();
+    if key.is_empty() || COMPARING_PAGES.replace(true) {
+        return Vec::new();
+    }
+    let value = |i: usize| get(prj, &Object::Page(prj.pages[i].id), key);
+    let own = value(page);
+    let alike = if own.is_empty() { Vec::new() } else { (0..prj.pages.len()).filter(|&i| i == page || value(i) == own).collect() };
+    COMPARING_PAGES.set(false);
+    alike
+}
+
 pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
     let yes_no = |b: bool| if b { "true".to_string() } else { "false".to_string() };
     match obj {
@@ -2689,6 +2712,15 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "page.document" => pg.designation.get("document").cloned().unwrap_or_default(),
                 "page.document.description" => prj.structures.code_description("document", pg.designation.get("document").map_or("", String::as_str)).to_string(),
                 "page.local_name" => crate::sections::local_name(prj,page_i).to_owned(),
+                "page.alike_count" | "page.alike_names" | "page.alike_counter" => {
+                    let alike = pages_alike(prj, page_i);
+                    match key {
+                        "page.alike_names" => alike.iter().map(|&i| prj.printed_page_name(i, &prj.page_full_name(&prj.pages[i]))).collect::<Vec<_>>().join(", "),
+                        _ if alike.is_empty() => String::new(),
+                        "page.alike_count" => alike.len().to_string(),
+                        _ => alike.iter().position(|&i| i == page_i).map_or_else(String::new, |n| (n + 1).to_string()),
+                    }
+                }
                 "page.section_pages" => {
                     let section=crate::sections::of_page(prj,page_i);
                     prj.pages.iter().enumerate().filter(|(i,_)|crate::sections::of_page(prj,*i)==section).count().to_string()
