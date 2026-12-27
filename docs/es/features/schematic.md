@@ -790,6 +790,10 @@ páginas.
 *Búsquedas guardadas* guarda una búsqueda con todos sus ajustes bajo un nombre y la repite con
 un clic, en cada proyecto; las búsquedas se guardan en los ajustes del usuario.
 
+*Ir a* (*Inicio › Buscar*, también con un clic derecho en un dispositivo) lista todos los lugares
+del dispositivo seleccionado: sus funciones en las páginas y sus elementos en el diseño del
+armario, en la vista 2D y en la 3D. Un clic lleva allí. Comando: `list_placements`.
+
 ## Navegadores
 
 Páginas (opcionalmente agrupadas por estructura con las descripciones de la

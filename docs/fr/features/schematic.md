@@ -796,6 +796,10 @@ et *Résultat précédent* (`Ctrl+G`, `Ctrl+Shift+G`) parcourent les résultats 
 *Recherches enregistrées* garde une recherche sous un nom avec tous ses réglages et la relance
 d'un clic, dans chaque projet ; les recherches sont gardées dans les réglages de l'utilisateur.
 
+*Aller à* (*Accueil › Rechercher*, aussi d'un clic droit sur un appareil) liste tous les endroits
+de l'appareil sélectionné : ses fonctions sur les pages et ses éléments dans l'implantation
+d'armoire, en vue 2D et en vue 3D. Un clic y mène. Commande : `list_placements`.
+
 ## Navigateurs
 
 Pages (au choix regroupées par structure avec les descriptions de la
