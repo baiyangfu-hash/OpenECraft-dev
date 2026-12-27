@@ -6,7 +6,6 @@ use openecraft_core::geom::{Cubic, P};
 use openecraft_core::model::{Project, PropFont, SymbolInst, VAnchor};
 use openecraft_core::plotstyle::{OutputMode, PlotDraw};
 use openecraft_core::render::{draw_page, Draw, Ink, Opts, TextStyle};
-use openecraft_core::structure;
 use openecraft_core::symbols::{Anchor, SymbolDef};
 use openecraft_core::xml::esc;
 use openecraft_core::zip::ZipWriter;

@@ -7,7 +7,6 @@ use super::edit_copy;
 use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::review::{self, ChangeRequest, Hit, Priority, Record, RequestStatus};
-use openecraft_core::structure;
 use egui::{Color32, RichText};
 use openecraft_i18n::{tr, tr_fmt};
 

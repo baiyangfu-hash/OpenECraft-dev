@@ -1062,7 +1062,7 @@ fn add_page(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn 
     if let Some(d) = a.str("description") {
         pg.description = d.into();
     }
-    Ok(page_json(pg))
+    Ok(page_json(prj, pg))
 }
 
 /// The level of an installation plan page: `building` and `level`; the only building

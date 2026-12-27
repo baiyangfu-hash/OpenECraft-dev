@@ -8,7 +8,7 @@
 
 use crate::model::{natural_cmp, Page, Project};
 use crate::sections;
-use crate::structure::{page_aspect, page_designation, Aspect, Dt, IdentifierOrder, PageAspectKind, Rank, Structures, PAGE_ASPECTS};
+use crate::structure::{page_aspect, Aspect, Dt, IdentifierOrder, PageAspectKind, Rank, Structures, PAGE_ASPECTS};
 use openecraft_i18n::{tr, tr_const};
 use std::cmp::Ordering;
 
