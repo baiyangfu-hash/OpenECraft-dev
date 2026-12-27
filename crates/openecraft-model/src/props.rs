@@ -101,11 +101,6 @@ fn date_text(t: &str, format: DateFormat) -> String {
     if time.is_empty() { day } else { format!("{day} {time}") }
 }
 
-/// A symbol block resolves part data on its function's selected assignment.
-pub fn function_property_text(prj: &Project, id: u64, key: &str) -> String {
-    properties::display(prj, &properties::Object::Function(id), key)
-}
-
 /// [`text`] with its parts.
 pub fn shown(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> parts::Shown {
     let text = text(prj, page_i, s, pp);
