@@ -17,10 +17,10 @@ fn file(prj: &Project, p: &ExportProfile) -> String {
     })
 }
 
-fn apply(prj: &mut Project, p: &ExportProfile, text: &str) -> crate::tables::Applied {
+fn apply(prj: &mut Project, p: &ExportProfile, text: &str) -> crate::tables::Imported {
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
     let scheme = Scheme::of_profile(prj, p).unwrap();
-    apply_scheme(prj, &nl, &open, &scheme, text.as_bytes()).unwrap()
+    apply_scheme(prj, &nl, &open, &scheme, text.as_bytes(), &|_, _, _, _| None).unwrap()
 }
 
 #[test]
@@ -105,5 +105,5 @@ fn a_file_with_foreign_headings_is_refused_without_its_scheme() {
     prj.languages.targets.push("de".into());
     let text = file(&prj, &profile("Description", "", "de"));
     let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
-    assert!(apply_file(&mut prj, &nl, &open, TableKind::Devices, text.as_bytes()).is_err());
+    assert!(apply_file(&mut prj, &nl, &open, TableKind::Devices, text.as_bytes(), &|_, _, _, _| None).is_err());
 }

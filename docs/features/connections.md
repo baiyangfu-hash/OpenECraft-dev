@@ -46,6 +46,20 @@ main contacts and main switches too. Tracking stops where a wire has a potential
 The card *Places in the drawing* of the Potentials pane (*Connections › Potentials*) lists every potential with a symbol, also one
 without a definition: the cross references of its potential symbols and interruption points (a click shows one), its pages, and
 *Track potential*, which tracks it from there. The command `list_potential_places` (optional `name`) gives the same with the wires.
+The card is a tree: the signals of a potential stand below it, and *Nets* opens the nets each name reaches, also through fuses and main
+contacts, with their wire numbers and connection points; a click shows a net, the button before it tracks it. The command
+`list_potential_nets` (optional `name`) gives the tree. Nets without a potential are not in it.
+
+A name can be a **signal** of a potential: `1L1` behind the breaker of `L1`, chosen in *Signal of* of the Potentials pane or with
+`signal_of` of `set_potential`. The signal takes type, voltage, colour, cross-section, wire type and part from its potential where it sets
+none itself. *Track potential* runs through the signals of a potential, *Track signal* stays on one. `list_connections` gives the
+`signal`, report formats read `connection.signal` and `connection.signal_potential`, and the check of the potential definitions reports a
+signal whose potential is not defined.
+
+A potential and a connection definition point can name a **layer** (*Layer* in the Potentials pane and in the properties of the point,
+`line_layer` of `set_potential` and of the commands of the definition points): the connections are drawn with the line type and line
+weight of the layer, and with its colour where they show no wire colour, on screen, in print and in exports. The point comes before the potential, a
+signal takes the layer of its potential. Hiding the layer, or not printing it, does not hide the connections.
 
 ## Connection classes
 
@@ -121,6 +135,10 @@ listed as *Not verified*. The list, the spare cores and the voltage of each entr
 project; without a list every cable part is a candidate. *Choose the part by hand only* in the cable
 navigator keeps a cable out of the selection. *Generate cables…* can number the cables and choose
 their parts in the same step.
+
+The filter box of the cable navigator keeps the cables whose tag, type, part or description contains
+the text. *Choose view* in the pane menu (`⋯`) offers *Cables by structure*, *Cables by type* and *Cables by part*;
+the same views run with `run_view`, with the text as its input `text`.
 
 **Reassign cores** in the context menu of a cable in the cable navigator puts its connections on
 cores that fit: a protective conductor on a protective core, a shield on a shield, and a connection
@@ -418,7 +436,9 @@ with start and step, restarting per structure and keeping sub-pages (`3.a`; *Hom
 sub-page* inserts `3.1`, `3.2`, … after the current page). How sub-pages are named is a setting of the project
 (*Structure management › Sub-pages*, `set_subpages`): lower-case letters (`3.a`), upper-case letters (`3.A`), numbers (`3.1`) or no
 sub-pages; without a choice they are numbers, and letters once there are sections. A change renames the sub-pages there are, their order and
-the references to them stay; it is refused while two pages would get one name. Page sections hold pages
+the references to them stay; it is refused while two pages would get one name. *Minimum length of page names* beside it (`set_page_name_length`)
+prints page names with zeros in front: with 3 characters page `7` reads `007` in reports, cross references and title blocks, `3.a` stays, and the page keeps
+its name `7`. Page sections hold pages
 and subsections like directories (*Home › New section*, drag pages onto them in the
 *Pages* navigator); the page names carry the section numbers (`2.3.1`), follow when a
 section is renumbered or moved, and renumbering counts per section. *Section properties* sets what stands between the section and the page number in the names of all sections: `.` (`C.1`, the default), nothing (`C1`) or another character (`C-1`); a page moved to another section keeps its number (`C3` becomes `D3`; `set_section_separator`). The wire

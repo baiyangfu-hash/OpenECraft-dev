@@ -62,3 +62,32 @@ fn the_page_separator_of_the_project_is_part_of_a_name() {
     assert_eq!(check(&prj, None, "C;1", ""), Err(PageNameError::IncorrectParts("C;1".into())));
     assert_eq!(check(&prj, None, "C/1", ""), Err(PageNameError::IncorrectParts("C/1".into())));
 }
+
+#[test]
+fn page_numbers_are_printed_with_zeros_and_found_so() {
+    let mut prj = Project::default();
+    prj.pages.clear();
+    for (i, name) in ["7", "3.a", "0012", "x"].iter().enumerate() {
+        prj.pages.push(crate::model::Page::new(i as u64 + 1, name, "", crate::model::PageKind::Schematic));
+    }
+    prj.pages[0].function = "A1".into();
+    let printed = |prj: &Project| (0..4).map(|i| prj.printed_page_name(i, &prj.page_full_name(&prj.pages[i]))).collect::<Vec<_>>();
+    assert_eq!(printed(&prj), ["=A1/7", "3.a", "0012", "x"]);
+    prj.structures.page_name_length = 3;
+    assert_eq!(printed(&prj), ["=A1/007", "3.a", "012", "x"], "zeros typed do not count");
+    for (name, page) in [("7", 0), ("007", 0), ("=A1/007", 0), ("3.a", 1), ("012", 2), ("0012", 2)] {
+        assert_eq!(crate::structure::find_page(&prj, name), Ok(Some(page)), "{name}");
+    }
+    assert_eq!(crate::structure::find_page(&prj, "0007"), Ok(None));
+    prj.structures.page_name_length = 5;
+    assert_eq!(printed(&prj), ["=A1/00007", "003.a", "00012", "x"], "the sub-page counts");
+    prj.structures.page_name_length = 3;
+    for (name, shown) in [("0", "000"), ("00.a", "0.a"), ("0.b", "0.b")] {
+        prj.pages[3].name = name.into();
+        assert_eq!(prj.printed_page_name(3, name), shown);
+    }
+    prj.pages[3].name = "x".into();
+    assert!(crate::frame::reference(&prj, 0, crate::geom::p(50.0, 50.0)).starts_with("/007."));
+    let get = |key: &str| crate::properties::get(&prj, &crate::properties::Object::Page(prj.pages[1].id), key);
+    assert_eq!((get("page.printed_name"), get("page.name"), get("page.counter")), ("3.a".into(), "3.a".into(), "2".into()));
+}
