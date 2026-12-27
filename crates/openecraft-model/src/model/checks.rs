@@ -138,11 +138,16 @@ impl AgentPolicy {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AgentChange {
+    /// A random number, so that a merge keeps the changes of both sides.
+    pub id: u64,
     /// What kind of setting: `check`, `level`, `type`, `trades`, `scheme`, `scheme_in_use`, `reopen_changed`,
     /// `rule_set`, `safety_function` (its required performance level) or `accepted`.
     pub setting: String,
     /// The check, message code, scheme, rule set or finding.
     pub name: String,
+    /// It changed what a safety check or safety function finds, or the rule sets: shown first.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub safety: bool,
     /// The values as the commands write them; empty: none.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub before: String,
@@ -158,6 +163,7 @@ pub struct AgentChange {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Suggestion {
+    /// A random number, so that a merge keeps the suggestions of both sides.
     pub id: u64,
     pub command: String,
     pub args: serde_json::Map<String, serde_json::Value>,

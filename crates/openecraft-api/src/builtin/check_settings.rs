@@ -136,7 +136,7 @@ fn suggest(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let suggestions = &mut prj.check_settings.suggestions;
         if !suggestions.iter().any(|s| s.command == command && s.args == args) {
-            let id = suggestions.iter().map(|s| s.id).max().unwrap_or(0) + 1;
+            let id = openecraft_core::signoff::fresh_id();
             // Who and when is written by the gate (`signoff::settle`), not by the program.
             suggestions.push(Suggestion { id, command, args, reason: a.str("reason").unwrap_or_default().trim().to_string(), ..Default::default() });
         }

@@ -2458,18 +2458,21 @@ mod sign_offs {
         for (command, a) in [("accept_message", json!({ "fingerprint": SAFETY, "user": "Anna" })), ("set_check", json!({ "name": "emc", "enabled": false })), ("set_check", json!({ "name": "emc", "enabled": false }))] {
             run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "suggest_check_change", suggest(command, a)).unwrap();
         }
-        assert_eq!(prj.check_settings.suggestions.iter().map(|s| (s.id, s.by.as_str())).collect::<Vec<_>>(), [(1, "MCP (test)"), (2, "MCP (test)")]);
+        let (first, second) = match prj.check_settings.suggestions.as_slice() {
+            [a, b] if a.by == "MCP (test)" && b.by == "MCP (test)" => (a.id, b.id),
+            other => panic!("{other:?}"),
+        };
         assert!(prj.check_settings.accepted.iter().all(|a| a.id != SAFETY) && prj.check_settings.is_enabled("emc"));
         for (command, a) in [("delete_revision", json!({ "revision": "A" })), ("set_check", json!({})), ("set_agent_check_policy", json!({ "policy": "all" }))] {
             assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "suggest_check_change", suggest(command, a)).is_err(), "{command}");
         }
         let decide = |id: u64, confirm: bool| json!({ "id": id, "confirm": confirm, "user": "Kim", "date": "2026-12-27" });
-        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "decide_check_suggestion", decide(1, true)).is_err());
-        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "decide_check_suggestion", decide(2, true)).is_err());
-        run(&p, &mut h, &mut prj, EngineOrigin::Editor, "decide_check_suggestion", decide(1, true)).unwrap();
+        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "decide_check_suggestion", decide(first, true)).is_err());
+        assert!(run(&p, &mut h, &mut prj, EngineOrigin::Mcp, "decide_check_suggestion", decide(second, true)).is_err());
+        run(&p, &mut h, &mut prj, EngineOrigin::Editor, "decide_check_suggestion", decide(first, true)).unwrap();
         let a = prj.check_settings.accepted.iter().find(|a| a.id == SAFETY).unwrap();
         assert_eq!((a.user.as_str(), a.date.as_str(), a.note.as_str()), ("Kim", "2026-12-27", "a spare channel"));
-        run(&p, &mut h, &mut prj, EngineOrigin::Editor, "decide_check_suggestion", decide(2, false)).unwrap();
+        run(&p, &mut h, &mut prj, EngineOrigin::Editor, "decide_check_suggestion", decide(second, false)).unwrap();
         assert!(prj.check_settings.suggestions.is_empty() && prj.check_settings.is_enabled("emc"));
     }
 

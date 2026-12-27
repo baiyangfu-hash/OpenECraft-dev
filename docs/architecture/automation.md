@@ -139,7 +139,9 @@ It is kept in the check settings of the project (`CheckSettings::agents`), so it
 templates and is shown in the check settings of the editor. The file format version stays: the fields are optional, and
 a build that does not know them drops them when it saves, which gives the default again. Under the default a program may still weaken a safety check:
 the record is what tells a person. The Revisions pane always shows the setting in force, so
-that a reset is seen, and lists what programs changed since the last release beside the button that releases.
+that a reset is seen, and lists what programs changed since the last release beside the button that releases: the safety
+checks first and marked, with how many of their findings the settings hide or lower now. Every record has an ID of its own,
+so it stays listed after a change back, a save, a branch and a merge, until a release holds it.
 
 ## Operation events
 

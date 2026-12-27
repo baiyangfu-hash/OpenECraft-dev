@@ -8,7 +8,8 @@ use crate::engine::{Object, FieldValue, Op, Origin, PropRef, TypedOp, Value};
 use crate::error_kind::{coded, ErrorKind};
 use crate::history::History;
 use crate::inspection::Field;
-use crate::model::checks::{Accepted, AgentChange, AgentPolicy, CheckEntry, CheckScheme, CheckSettings};
+use crate::issue::Severity;
+use crate::model::checks::{Accepted, AgentChange, AgentPolicy, CheckEntry, CheckScheme, CheckSettings, Level};
 use crate::model::inspection::{Inspection, TestResult};
 use crate::model::revision::{Revision, State};
 use crate::model::safety::SafetyFunction;
@@ -26,7 +27,7 @@ pub const SAFETY_TRADE: &str = "electrical";
 
 /// The check of a message code (`check.hash`) or finding key (`check.hash:…`).
 fn check_of(code: &str) -> &str {
-    code.split(['.', ':']).next().unwrap_or_default()
+    code.split(['.', ':', ' ']).next().unwrap_or_default()
 }
 
 pub fn is_safety(code: &str) -> bool {
@@ -174,7 +175,13 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
     let changes = check_changes(before, after);
     let by = maker.label();
     let old = after.check_settings.clone();
+    // What was accepted for a safety function was accepted for the level it had: by the finding, or by its text, as the
+    // key of a finding accepted in another language is another one.
+    let weaker = weakened(before, after);
+    let lapsed = lapsed(before, &weaker);
+    let about = |a: &Accepted| is_safety(&a.id) && weaker.iter().any(|f| !f.name.is_empty() && a.message.contains(&f.name));
     let s = &mut after.check_settings;
+    s.accepted.retain(|a| !lapsed.contains(&a.id) && !about(a));
     for a in s.accepted.iter_mut().filter(|a| is_new(a, &before.check_settings.accepted)) {
         a.user.clone_from(&by);
         if a.date.is_empty() {
@@ -184,15 +191,9 @@ pub fn settle(before: &Project, after: &mut Project, ops: &mut Vec<Op>, maker: &
     for x in s.suggestions.iter_mut().filter(|x| !before.check_settings.suggestions.contains(x)) {
         (x.by, x.date) = (by.clone(), maker.date.to_string());
     }
-    // What was accepted for a safety function was accepted for the level it had.
-    // By the finding, or by its text: the key of a finding accepted in another language is another one.
-    let weaker = weakened(before, after);
-    let lapsed = lapsed(before, &weaker);
-    let about = |a: &Accepted| is_safety(&a.id) && weaker.iter().any(|f| !f.name.is_empty() && a.message.contains(&f.name));
-    s.accepted.retain(|a| !lapsed.contains(&a.id) && !about(a));
     // From the record before, whatever the program wrote there.
     s.agent_changes.clone_from(&before.check_settings.agent_changes);
-    s.agent_changes.extend(changes.into_iter().map(|c| AgentChange { by: by.clone(), date: maker.date.to_string(), ..c }));
+    s.agent_changes.extend(changes.into_iter().map(|c| AgentChange { id: fresh_id(), by: by.clone(), date: maker.date.to_string(), ..c }));
     push_settings(old, after, ops);
     Ok(())
 }
@@ -518,9 +519,17 @@ const NO_SCHEME: &CheckScheme = &CheckScheme { id: String::new(), name: String::
 pub fn check_changes(before: &Project, after: &Project) -> Vec<AgentChange> {
     let (was, is) = (upgraded(&before.check_settings), upgraded(&after.check_settings));
     let mut out = Vec::new();
+    let weaker: BTreeSet<&str> = weakened(before, after).iter().map(|f| f.name.as_str()).collect();
+    let reach = safety(&before.check_settings) != safety(&after.check_settings);
     let mut note = |setting: &str, name: String, before: String, after: String| {
         if before != after {
-            out.push(AgentChange { setting: setting.into(), name, before, after, ..AgentChange::default() });
+            let safety = match setting {
+                "check" | "level" | "type" => is_safety(&name),
+                "rule_set" => true,
+                SAFETY_FUNCTION => weaker.contains(name.as_str()),
+                _ => reach,
+            };
+            out.push(AgentChange { setting: setting.into(), name, safety, before, after, ..AgentChange::default() });
         }
     };
     let in_use = |s: &CheckSettings| s.active().map(|a| a.name.clone()).unwrap_or_default();
@@ -623,12 +632,55 @@ pub fn change_text(c: &AgentChange) -> String {
     tr_fmt!("{}: {} › {}, by {} {}", what, value(&c.before), value(&c.after), c.by, c.date)
 }
 
-/// What programs changed of the check settings since the last release: what a person looks at before the next one. All
-/// of them when nothing is released, or by a build that kept no project with the release.
-pub fn changes_since_release(prj: &Project) -> &[AgentChange] {
-    let all = &prj.check_settings.agent_changes;
-    let seen = crate::revision::last_released_index(prj).and_then(|i| crate::compare::kept_project(prj, i)).map_or(0, |p| p.check_settings.agent_changes.len());
-    &all[seen.min(all.len())..]
+/// A number for a new record or suggestion: random, within what every reader of JSON keeps exact.
+pub fn fresh_id() -> u64 {
+    1 + (crate::uuid::random() >> 12)
+}
+
+/// What programs changed of the check settings since the last release: what a person looks at before the next one, those
+/// of the safety checks first, the newest first of each. A record is told from those of the release by its ID, so it stays
+/// after a change back and after a merge. All of them when nothing is released, or by a build that kept no project with
+/// the release.
+pub fn changes_since_release(prj: &Project) -> Vec<&AgentChange> {
+    let kept = crate::revision::last_released_index(prj).and_then(|i| crate::compare::kept_project(prj, i));
+    let seen: BTreeSet<u64> = kept.iter().flat_map(|p| &p.check_settings.agent_changes).map(|c| c.id).collect();
+    let mut out: Vec<&AgentChange> = prj.check_settings.agent_changes.iter().rev().filter(|c| !seen.contains(&c.id)).collect();
+    out.sort_by_key(|c| !c.safety);
+    out
+}
+
+/// How many findings of each safety check the settings in effect hide or show at a lower level than the check gives them,
+/// without the checks that hide none. It runs these checks: for a view that shows it, once per change of the project.
+pub fn hidden(prj: &Project, an: &crate::analysis::Analysis) -> Vec<(&'static str, usize)> {
+    let s = &prj.check_settings;
+    let runs = |check: &str| s.is_enabled(check) && s.keeps_trade(SAFETY_TRADE);
+    // Nothing to hide: the usual case costs nothing.
+    let lowers = |check: &str| !runs(check) || s.active().is_some_and(|a| a.checks.get(check).is_some_and(|e| e.severity.is_some()) || a.levels.keys().any(|k| check_of(k) == check));
+    SAFETY_CHECKS.iter().filter(|c| lowers(c)).filter_map(|&check| {
+        let weaker = |mut i: crate::issue::Issue| {
+            i.check = check.into();
+            !runs(check) || match s.level(&i.code()) {
+                Some(Level::Off) => true,
+                Some(Level::Info) => i.severity != Severity::Info,
+                Some(Level::Warning) => i.severity == Severity::Error,
+                Some(Level::Error) | None => false,
+            }
+        };
+        let n = findings(check, prj, an).into_iter().filter(|i| weaker(i.clone())).count();
+        (n > 0).then_some((check, n))
+    }).collect()
+}
+
+/// What the safety check `check` finds, whatever the check settings say.
+fn findings(check: &str, prj: &Project, an: &crate::analysis::Analysis) -> Vec<crate::issue::Issue> {
+    let (nl, conns) = (&an.netlist, an.connections.as_slice());
+    match check {
+        "safety" => crate::safety::problems(prj),
+        "short_circuit" => crate::shortcircuit::problems(prj, nl, conns),
+        "busbar_ratings" => crate::shortcircuit::busbar_problems(prj, nl, conns, &crate::shortcircuit::busbar_systems(prj, nl)),
+        "assembly_ratings" => crate::assembly::problems(prj, nl, conns),
+        other => unreachable!("the safety check {other} has no function here"),
+    }
 }
 
 #[cfg(test)]

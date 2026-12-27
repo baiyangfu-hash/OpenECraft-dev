@@ -112,7 +112,8 @@ fn safety_findings_are_accepted_by_a_person_and_others_under_the_own_name() {
     // Applied from a copy an agent without a name worked on.
     let copy = step(&prj, &Maker { name: "", ..agent() }, |p| p.check_settings.accepted.push(accept("wires.1a:2:3", ""))).unwrap();
     let applied = step(&prj, &agent(), |p| *p = copy.clone()).unwrap();
-    assert_eq!(applied.check_settings, done.check_settings);
+    assert_eq!(applied.check_settings.accepted, done.check_settings.accepted);
+    assert_eq!(applied.check_settings.agent_changes.iter().map(|c| (&c.name, &c.by)).collect::<Vec<_>>(), done.check_settings.agent_changes.iter().map(|c| (&c.name, &c.by)).collect::<Vec<_>>());
     // Pointed at another finding it is another acceptance.
     assert!(step(&done, &agent(), |p| p.check_settings.accepted.last_mut().unwrap().id = "safety.1a:2:3".into()).is_err());
     // Taken back it counts again: allowed.
@@ -157,7 +158,7 @@ fn the_setting_decides_about_check_settings() {
     let c = done.check_settings.agent_changes.iter().find(|c| c.setting == "check").unwrap();
     assert_eq!((c.before.as_str(), c.after.as_str(), c.by.as_str(), c.date.as_str()), ("on", "off", "MCP (test)", "2026-12-26"));
     assert!(c.name.starts_with("safety"));
-    assert_eq!(changes_since_release(&done), done.check_settings.agent_changes.as_slice());
+    assert_eq!(changes_since_release(&done).len(), done.check_settings.agent_changes.len());
 
     prj.check_settings.agents = AgentPolicy::SuggestSafety;
     step(&prj, &agent(), off("wires")).unwrap();
@@ -244,7 +245,7 @@ fn the_record_starts_anew_with_a_release() {
     assert!(changes_since_release(&next).is_empty());
     let more = step(&next, &agent(), |p| p.check_settings.set_enabled("emc", false)).unwrap();
     assert_eq!(changes_since_release(&more).len(), 1);
-    assert!(change_text(&changes_since_release(&more)[0]).contains("emc"));
+    assert!(change_text(changes_since_release(&more)[0]).contains("emc"));
 }
 
 #[test]
@@ -382,4 +383,69 @@ fn a_lower_performance_level_goes_the_way_of_a_safety_check() {
         }
         assert!(step(&prj, &agent(), raise).is_ok() && step(&prj, &agent(), add).is_ok(), "{policy:?}");
     }
+}
+
+/// The one safeguard of the default: what a program did to a safety check stands first and stays until the release.
+#[test]
+fn a_weakened_safety_check_stays_listed_until_the_release() {
+    let set = |check: &'static str, on: bool| move |p: &mut Project| p.check_settings.set_enabled(check, on);
+    let names = |p: &Project| changes_since_release(p).iter().filter(|c| c.setting == "check").map(|c| (check_of(&c.name).to_string(), c.after.clone(), c.safety)).collect::<Vec<_>>();
+    let mut prj = project();
+    prj.workflow = Default::default();
+    // Switched off and on again, then another check: the safety check stands first, both of its changes are there.
+    let mut p = prj.clone();
+    for f in [set("safety", false), set("safety", true)] {
+        p = step(&p, &agent(), f).unwrap();
+    }
+    p = step(&p, &agent(), set("wires", false)).unwrap();
+    let safety = |after: &str| ("safety".to_string(), after.to_string(), true);
+    assert_eq!(names(&p), [safety("on"), safety("off"), ("wires".to_string(), "off".to_string(), false)]);
+    // Saved and opened.
+    let kept = Project::from_json(&p.to_json()).unwrap();
+    assert_eq!(names(&kept), names(&p));
+    assert_eq!(kept.check_settings.agent_changes, p.check_settings.agent_changes);
+    let (folder, _) = crate::storage::join(&crate::storage::split(&p).unwrap()).unwrap();
+    assert_eq!(folder.check_settings.agent_changes, p.check_settings.agent_changes);
+    // Merged with a side on which a program changed something else: the records of both.
+    for start in [prj.clone(), p.clone()] {
+        let ours = step(&start, &agent(), set("short_circuit", false)).unwrap();
+        let theirs = step(&start, &agent(), set("emc", false)).unwrap();
+        let files = |p: &Project| crate::storage::split(p).unwrap();
+        let (merged, conflicts) = crate::storage::merge::merge_files(&files(&start), &files(&ours), &files(&theirs));
+        assert!(!conflicts.iter().any(|c| c.contains("agent_changes")), "{conflicts:?}");
+        let merged = crate::storage::join(&merged).unwrap().0;
+        for side in [&ours, &theirs] {
+            assert!(side.check_settings.agent_changes.iter().all(|c| merged.check_settings.agent_changes.contains(c)));
+        }
+        assert!(changes_since_release(&merged)[0].safety);
+    }
+    // Gone with the release that a person made after seeing it, and only then.
+    let mut out = p.clone();
+    revision::create(&mut out, "Z", "", "", "", false);
+    assert!(changes_since_release(&out).is_empty());
+    assert_eq!(out.check_settings.agent_changes.len(), p.check_settings.agent_changes.len(), "the record itself stays");
+    let later = step(&out, &agent(), set("safety", false)).unwrap();
+    assert_eq!(names(&later), [safety("off")]);
+}
+
+#[test]
+fn what_the_settings_hide_of_the_safety_checks_is_counted() {
+    use crate::model::safety::SafetyFunction;
+    let mut prj = project();
+    prj.electrical.safety = vec![SafetyFunction { name: "Stop".into(), ..Default::default() }];
+    let an = crate::analysis::Analysis::build(&prj);
+    assert!(hidden(&prj, &an).is_empty(), "nothing is hidden");
+    // Every check of the list can be counted.
+    let mut all = prj.clone();
+    SAFETY_CHECKS.iter().for_each(|c| all.check_settings.set_enabled(c, false));
+    let counts = hidden(&all, &an);
+    assert!(counts.iter().any(|(c, n)| *c == "safety" && *n == crate::safety::problems(&prj).len()), "{counts:?}");
+    let mut lowered = prj.clone();
+    lowered.check_settings.active_mut().change("safety", |e| e.severity = Some(Level::Info));
+    assert_eq!(hidden(&lowered, &an), [("safety", 1)]);
+    lowered.check_settings.active_mut().change("safety", |e| e.severity = Some(Level::Error));
+    assert!(hidden(&lowered, &an).is_empty(), "a higher level hides nothing");
+    let mut trades = prj.clone();
+    trades.check_settings.active_mut().trades = vec!["fluid".into()];
+    assert!(hidden(&trades, &an).iter().any(|(c, _)| *c == "safety"));
 }
