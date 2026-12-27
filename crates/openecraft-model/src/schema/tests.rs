@@ -223,12 +223,13 @@ fn rename_follows_into_the_symbols_of_the_project_and_its_standards() {
 fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of_rules() {
     use crate::model::forms::{FormLayout, ReportForm, ReportScheme};
     use crate::model::rules::{Check, Condition, Level, Op, RuleSet, Scope};
-    use crate::model::{Page, TextItem};
+    use crate::model::TextItem;
     use crate::options::Item;
+    // Not `site`: the short name of the built-in `project.site` means that one.
     let mut prj = project();
-    define(&mut prj, user("user.yard", ObjectClass::Project)).unwrap();
-    let id = Schema::of(&prj).by_name("user.yard").unwrap().id;
-    let text = |id: u64, key: &str| TextItem { id, text: format!("Site {{prop:{key}}}, {{{{prop:user.yard}}}} {{page}}"), ..Default::default() };
+    define(&mut prj, user("user.hall", ObjectClass::Project)).unwrap();
+    let id = Schema::of(&prj).by_name("user.hall").unwrap().id;
+    let text = |id: u64, key: &str| TextItem { id, text: format!("Site {{prop:{key}}}, {{{{prop:user.hall}}}} {{page}}"), ..Default::default() };
     let form = |key: &str| {
         let item = |kind: &str| -> crate::model::forms::FormItem {
             let mut item = serde_json::json!({ "type": kind, "text": format!("{{prop:{key}}} {{Terminal}}"), "size": 2 });
@@ -249,17 +250,17 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
     let rules = |key: &str| {
         let field = format!("prop:{key}");
         let check = |field: &str| Check::new(Scope::Project, &[(field, Op::NotEmpty, "")], (field, Op::Equals, "x"), Level::Info, "Site");
-        RuleSet { id: "own".into(), checks: vec![check(&field), check("prop:user.yard_code"), check("user.yard")], ..Default::default() }
+        RuleSet { id: "own".into(), checks: vec![check(&field), check("prop:user.hall_code"), check("user.hall")], ..Default::default() }
     };
-    let mut page: Page = prj.pages[0].clone();
-    (page.id, page.texts) = (900, vec![text(901, "user.yard"), text(902, "yard")]);
-    page.switched_off.push(crate::options::SwitchedOff { index: 0, item: Item::Text(text(903, "user.yard")) });
+    let mut page = prj.pages[0].clone();
+    (page.id, page.texts) = (900, vec![text(901, "user.hall"), text(902, "hall")]);
+    page.switched_off.push(crate::options::SwitchedOff { index: 0, item: Item::Text(text(903, "user.hall")) });
     prj.pages.push(page);
-    prj.forms.reports = library("user.yard").report_form;
-    prj.forms.schemes = library("user.yard").report_scheme;
-    prj.electrical.rule_sets = vec![rules("user.yard")];
+    prj.forms.reports = library("user.hall").report_form;
+    prj.forms.schemes = library("user.hall").report_scheme;
+    prj.electrical.rule_sets = vec![rules("user.hall")];
     for standard in ["acme", "other"] {
-        prj.standards.libraries.insert(standard.into(), library("user.yard"));
+        prj.standards.libraries.insert(standard.into(), library("user.hall"));
     }
     rename(&mut prj, id, "user.plant").unwrap();
     let page = prj.pages.iter().find(|p| p.id == 900).unwrap();
@@ -271,7 +272,26 @@ fn rename_follows_into_the_texts_of_pages_and_report_forms_and_the_conditions_of
     assert!(prj.standards.libraries.values().all(|l| *l == new));
     assert_eq!(prj.electrical.rule_sets, [rules("user.plant")]);
     let conditions: Vec<&Condition> = prj.electrical.rule_sets[0].checks.iter().map(|c| &c.require).collect();
-    assert_eq!(conditions.iter().map(|c| c.field.as_str()).collect::<Vec<_>>(), ["prop:user.plant", "prop:user.yard_code", "user.yard"]);
+    assert_eq!(conditions.iter().map(|c| c.field.as_str()).collect::<Vec<_>>(), ["prop:user.plant", "prop:user.hall_code", "user.hall"]);
+}
+
+/// A translation is found by its text, so it follows the text that names the property.
+#[test]
+fn rename_keeps_the_translations_of_the_texts_and_the_stamp() {
+    let mut prj = project();
+    define(&mut prj, user("user.hall", ObjectClass::Project)).unwrap();
+    let id = Schema::of(&prj).by_name("user.hall").unwrap().id;
+    prj.languages.targets = vec!["de".into()];
+    prj.languages.set("Hall {prop:user.hall}", "de", "Halle {prop:user.hall}");
+    prj.languages.set("Hall", "de", "Halle");
+    prj.languages.add_keep("ACME {prop:user.hall}");
+    prj.forms.stamp.draft = "Draft {prop:user.hall}".into();
+    rename(&mut prj, id, "user.plant").unwrap();
+    assert_eq!(prj.languages.translate("Hall {prop:user.plant}", "de"), "Halle {prop:user.plant}");
+    assert_eq!(prj.languages.translate("Hall", "de"), "Halle");
+    assert_eq!(prj.languages.dictionary.len(), 2);
+    assert!(prj.languages.keeps("ACME {prop:user.plant}"));
+    assert_eq!(prj.forms.stamp.draft, "Draft {prop:user.plant}");
 }
 
 #[test]
