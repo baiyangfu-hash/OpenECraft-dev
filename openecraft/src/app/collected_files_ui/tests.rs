@@ -1,4 +1,5 @@
 use super::*;
+use super::super::tests::demo_app;
 use openecraft_core::model::{Page, PageKind, Project, TextItem};
 use openecraft_core::store::ProjectFolder;
 use std::path::Path;
@@ -21,19 +22,15 @@ fn project(links: &[&str]) -> Project {
 
 /// The editor with `prj` opened from `<dir>/plant` and the window Project maintenance.
 fn opened(dir: &Path, prj: &Project) -> (App, egui::Context) {
+    // A project folder is made in an empty one.
+    std::fs::rename(dir.join("plant/docs"), dir.join("docs")).unwrap();
     ProjectFolder::create(&dir.join("plant"), prj).unwrap();
+    std::fs::rename(dir.join("docs"), dir.join("plant/docs")).unwrap();
     let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
-    let (mut app, ctx) = app();
+    let (mut app, ctx) = demo_app();
     let loaded = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
     app.replace_project(loaded, Some(manifest.display().to_string()));
     app.open_maintenance();
-    (app, ctx)
-}
-
-fn app() -> (App, egui::Context) {
-    let ctx = egui::Context::default();
-    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.closed = false;
     (app, ctx)
 }
 
@@ -112,7 +109,7 @@ fn no_file_is_ticked_for_a_project_that_is_no_folder() {
     let dir = temp_dir("collect-single");
     std::fs::write(dir.join("plan.pdf"), "beside").unwrap();
     let absolute = dir.join("plan.pdf").display().to_string();
-    let (mut app, ctx) = app();
+    let (mut app, ctx) = demo_app();
     app.open_maintenance();
     for (file, relative) in [(None, State::Missing), (Some(dir.join("plant.oec").display().to_string()), State::Outside)] {
         app.session = crate::session::Session::new(project(&["plan.pdf", &absolute]), file);
@@ -171,7 +168,7 @@ fn files_read_for_a_project_go_into_no_other() {
 
 #[test]
 fn a_reader_and_the_browser_are_told_why_nothing_is_taken() {
-    let (mut app, _ctx) = app();
+    let (mut app, _ctx) = demo_app();
     assert!(app.may_not_collect().is_none());
     app.browser_read_only = true;
     assert!(app.may_not_collect().is_some_and(|why| !why.is_empty()));
@@ -181,7 +178,7 @@ fn a_reader_and_the_browser_are_told_why_nothing_is_taken() {
 
 #[test]
 fn a_link_to_a_collected_file_asks_its_own_project_for_it() {
-    let (mut app, ctx) = app();
+    let (mut app, ctx) = demo_app();
     app.session = crate::session::Session::new(project(&["document:gone.exe"]), None);
     openecraft_ui::links::open(&ctx, "document:gone.exe");
     app.open_collected_links(&ctx);
