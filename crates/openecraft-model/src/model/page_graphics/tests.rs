@@ -160,6 +160,7 @@ fn every_page_field_has_a_side() {
         structure_boxes: "engineering",
         regions: "engineering",
         moved_lines: "engineering",
+        revision_data: "engineering",
         switched_off: "engineering",
         extra: "engineering",
         disk: "state",

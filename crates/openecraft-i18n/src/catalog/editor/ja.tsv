@@ -721,7 +721,6 @@ Cutting allowance per end	端部ごとの切断余長
 Cycle time	サイクルタイム
 DC leads	直流ケーブル
 DGP {}, {}	DGP {}、{}
-DRAFT	ドラフト
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	現在の言語の「ドラフト」「承認前」「承認済み」。リリース後は表示しません
 DWG import failed: {}	DWG のインポートに失敗しました: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 件

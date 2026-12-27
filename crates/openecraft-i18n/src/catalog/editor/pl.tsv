@@ -740,7 +740,6 @@ Cutting allowance per end	Naddatek cięcia na koniec
 Cycle time	Czas cyklu
 DC leads	Przewody DC
 DGP {}, {}	DGP {}, {}
-DRAFT	PROJEKT
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	PROJEKT, DO ZATWIERDZENIA i ZATWIERDZONO w bieżącym języku; nic po wydaniu
 DWG import failed: {}	Import DWG nie powiódł się: {}
 DWG imported as page {}: {} drawing elements, {} texts	Zaimportowano DWG jako stronę {}: elementy rysunku: {}, teksty: {}

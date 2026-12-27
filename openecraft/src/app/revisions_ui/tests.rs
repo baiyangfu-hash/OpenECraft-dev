@@ -267,3 +267,23 @@ fn the_marker_look_is_one_undo_step() {
     session.undo();
     assert_eq!(project(&session), before);
 }
+
+/// Roadmap F19.3: the watermark and completing a page are one undo step each, the form is empty afterwards.
+#[test]
+fn draft_pages_are_completed_in_one_step() {
+    let mut prj = openecraft_core::sample::demo_project();
+    revision::create(&mut prj, "A", "", "", "", false);
+    prj.pages[1].description.push('!');
+    let id = prj.pages[1].id;
+    let mut s = Session::new(prj, None);
+    let mut st = RevisionsUi::default();
+    assert!(one_step(&mut s, &mut st, "Ann", Step::Drafts(true)).is_none());
+    assert!(s.prj.revision_marking.drafts);
+    assert!(revisions_step(&mut s, &mut st, "Ann", Step::CompletePages(vec![id])).unwrap().is_err(), "without a reason");
+    st.page_reason = "Request 7".into();
+    let message = one_step(&mut s, &mut st, "Ann", Step::CompletePages(vec![id])).unwrap().unwrap();
+    assert_eq!(message, tr_fmt!("Pages completed for revision {}: {}", "B", 1));
+    let data = &s.prj.pages[1].revision_data[0];
+    assert_eq!((data.user.as_str(), data.reason.as_str()), ("Ann", "Request 7"));
+    assert!(!data.date.is_empty() && st.page_reason.is_empty());
+}

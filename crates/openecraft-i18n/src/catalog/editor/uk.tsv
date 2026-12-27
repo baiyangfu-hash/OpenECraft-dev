@@ -739,7 +739,6 @@ Cutting allowance per end	Припуск на відрізання на кіне
 Cycle time	Час циклу
 DC leads	Кабелі DC
 DGP {}, {}	DGP {}, {}
-DRAFT	ЧЕРНЕТКА
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	ЧЕРНЕТКА, НА ЗАТВЕРДЖЕННЯ і ЗАТВЕРДЖЕНО поточною мовою; після випуску нічого
 DWG import failed: {}	Помилка імпорту DWG: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG імпортовано як сторінку {}: елементів креслення: {}, текстів: {}

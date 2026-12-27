@@ -740,7 +740,6 @@ Cutting allowance per end	Sobremedida de corte por extremidade
 Cycle time	Tempo de ciclo
 DC leads	Cabos CC
 DGP {}, {}	DGP {}, {}
-DRAFT	RASCUNHO
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	RASCUNHO, PARA APROVAÇÃO e APROVADO no idioma atual; nada depois de liberado
 DWG import failed: {}	Falha na importação DWG: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importado como página {}: {} elementos de desenho, {} textos

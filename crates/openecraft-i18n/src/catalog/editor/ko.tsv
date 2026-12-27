@@ -719,7 +719,6 @@ Cutting allowance per end	끝당 절단 여유
 Cycle time	사이클 타임
 DC leads	직류 케이블
 DGP {}, {}	DGP {}, {}
-DRAFT	초안
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	현재 언어의 '초안', '승인 대기', '승인됨'. 릴리스 후에는 없음
 DWG import failed: {}	DWG 가져오기 실패: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG를 {} 페이지로 가져왔습니다: 도면 요소 {}개, 텍스트 {}개

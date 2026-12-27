@@ -995,7 +995,6 @@ Cutting allowance per end	Katkaisuvara päätä kohden
 Cycle time	Kiertoaika
 DC leads	DC-johtimet
 DGP {}, {}	DGP {}, {}
-DRAFT	LUONNOS
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	LUONNOS, HYVÄKSYTTÄVÄNÄ ja HYVÄKSYTTY nykyisellä kielellä; ei mitään julkaisun jälkeen
 DWG import failed: {}	DWG-tuonti epäonnistui: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG tuotiin sivuksi {}: {} piirustuselementtiä, {} tekstiä

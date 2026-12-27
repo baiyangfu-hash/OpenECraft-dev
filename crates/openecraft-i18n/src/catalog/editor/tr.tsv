@@ -748,7 +748,6 @@ Cutting allowance per end	Uç başına kesme payı
 Cycle time	Çevrim süresi
 DC leads	DC kabloları
 DGP {}, {}	DGP {}, {}
-DRAFT	TASLAK
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	Geçerli dilde TASLAK, ONAY İÇİN ve ONAYLANDI; yayımlandıktan sonra hiçbir şey
 DWG import failed: {}	DWG içe aktarımı başarısız oldu: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin

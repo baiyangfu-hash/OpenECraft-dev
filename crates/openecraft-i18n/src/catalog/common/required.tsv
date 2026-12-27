@@ -206,6 +206,7 @@ Cut threads on the machine	Gewinde auf der Maschine schneiden	Tarauder sur la ma
 Cutout	Ausschnitt	Découpe	Recorte
 Cutouts	Ausschnitte	Découpes	Recortes
 DCavg (%)	DCavg (%)	DCavg (%)	DCavg (%)
+DRAFT	ENTWURF	BROUILLON	BORRADOR
 DWG drawing	DWG-Zeichnung	Dessin DWG	Dibujo DWG
 DXF drawing	DXF-Zeichnung	Dessin DXF	Dibujo DXF
 Dark	Dunkel	Sombre	Oscuro
@@ -621,6 +622,7 @@ No protection {}	Kein Schutz {}	Aucune protection {}	Ninguna protección {}
 No protective measure of its own	Keine eigene Schutzmaßnahme	Pas de mesure de protection propre	Sin medida de protección propia
 No report block named {}	Kein Auswertungsblock namens {}	Aucun bloc de rapports nommé {}	Ningún bloque de informes llamado {}
 No report block {}	Kein Auswertungsblock {}	Aucun bloc de rapports {}	Ningún bloque de informes {}
+No revision is released yet	Noch keine Revision ist freigegeben	Aucune révision n'est encore diffusée	Todavía no hay ninguna revisión liberada
 No revision {}	Keine Revision {}	Aucune révision {}	No hay revisión {}
 No room named {}	Kein Raum namens {}	Aucune pièce nommée {}	Ninguna sala llamada {}
 No routed wire {} – {}	Kein verlegter Draht {} – {}	Aucun fil acheminé {} – {}	Ningún cable enrutado {} – {}

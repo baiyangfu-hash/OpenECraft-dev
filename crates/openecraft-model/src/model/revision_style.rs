@@ -194,6 +194,9 @@ pub struct RevisionMarking {
     /// How the project draws the revision marker, over what the style says.
     #[serde(skip_serializing_if = "is_default")]
     pub marker: MarkerLook,
+    /// Pages changed since the last released revision show a watermark until they are completed (roadmap F19.3).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub drafts: bool,
     #[serde(flatten, skip_serializing_if = "Extra::is_empty")]
     pub extra: Extra,
 }

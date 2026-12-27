@@ -37,6 +37,16 @@ a draft as well as a released revision after asking: the pages a released one ke
 the project's revision goes back to the last released one left and the changes are marked since
 it. The commands are `edit_revision` and `delete_revision`.
 
+**Draft pages**: a page changed since the last released revision is a draft until it is completed. *Watermark on draft
+pages* in the *Revisions* pane writes DRAFT across these pages, on screen and in the exports (off by default). *Draft pages*
+lists them: give a *Description* or a *Reason for the change* and complete one page or all of them. The page then keeps the
+revision index, both texts, the date and the user, one entry per revision. A completed page that is changed again is a draft
+again. A title block shows the data of the latest entry with `{page.revision}`, `{page.revision.description}`,
+`{page.revision.reason}`, `{page.revision.date}` and `{page.revision.user}`, and the highest index of all pages with
+`{revision.highest}`. Pages are completed before the revision is submitted for review, and releasing does not wait for them.
+The content of report pages follows from the project and is not looked at. Commands: `page_revisions` lists the pages,
+`complete_pages` completes them, `set_revision_marking` with `drafts` switches the watermark.
+
 A change that would edit released pages (renaming a device or cable, an identifier of the
 structure, a cell of a table, a symbol on a page, the letter codes) is not just refused: the
 editor says which pages are released and offers to start the next revision. Yes keeps what the
@@ -53,6 +63,7 @@ Releases and safety sign-offs are left to a person. A script, a plugin or an AI 
 step would complete one, by whatever command:
 
 - releasing a revision, changing or deleting a released one, approvals and approvers;
+- completing draft pages, changing their revision data and switching the watermark of draft pages off;
 - accepting a finding of a safety check (safety functions, short circuit, busbar and assembly ratings);
 - the inspector, the tester, the answers OK and Not OK, the limits and the signature of the inspection report, and any
   change of a signed report;

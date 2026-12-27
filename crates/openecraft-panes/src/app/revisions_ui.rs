@@ -6,7 +6,8 @@ use openecraft_ui::icons::{self, Icon};
 use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::revision_style::MarkerLook;
-use openecraft_core::revision::{self, Status};
+use openecraft_core::model::Page;
+use openecraft_core::revision::{self, pages::Completion, Status};
 use egui::{Color32, RichText};
 use openecraft_i18n::{tr, tr_fmt};
 
@@ -32,6 +33,9 @@ pub struct RevisionsUi {
     pub hidden: Option<(u64, Hidden)>,
     /// The revision (index) to delete once confirmed.
     pub deleting: Option<usize>,
+    /// What draft pages are completed with.
+    pub page_description: String,
+    pub page_reason: String,
 }
 
 /// How many findings of each safety check are hidden (`signoff::hidden`).
@@ -88,6 +92,10 @@ pub enum Step {
     Edit(RevisionEdit),
     /// Deletes the revision (index), a released one too.
     Delete(usize),
+    /// Shows the watermark on draft pages, or not.
+    Drafts(bool),
+    /// Completes the pages (ids) with the description and the reason of the form.
+    CompletePages(Vec<u64>),
 }
 
 /// What the pane asks of the app after drawing.
@@ -123,6 +131,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
         let locked = session.prj.pages.iter().filter(|p| p.locked).count();
         let open_rev = revision::open_revision(&session.prj);
         let mut marking = None;
+        let mut drafts = None;
         let mut edited = None;
         let mut look = None;
         ui.scope(|ui| {
@@ -316,6 +325,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                         out.overview = icons::text_button(ui, Icon::Report, tr("Revision overview")).clicked();
                     });
                     marking = marking_choice(&session.prj, ui);
+                    drafts = draft_pages(session, &mut *st, ui, &mut out);
                     look = marker_look(&session.prj.revision_marking.marker, ui);
                     for pc in &session.analysis.changes {
                         let title = match pc.page {
@@ -363,6 +373,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
             steps.push(Step::LockAll(l));
         }
         steps.extend(marking);
+        steps.extend(drafts);
         for s in steps {
             if let Some(notice) = revisions_step(session, st, user, s) {
                 out.notice = Some(notice);
@@ -469,6 +480,22 @@ pub fn revisions_step(session: &mut Session, st: &mut RevisionsUi, user: &str, s
                 st.name.clear();
                 st.warned.clear();
                 tr_fmt!("Revision {} deleted", name)
+            }))
+        }
+        Step::Drafts(shown) => super::edit_copy(session, "set_revision_marking", |prj| {
+            prj.revision_marking.drafts = shown;
+            Ok(())
+        })
+        .err()
+        .map(Err),
+        Step::CompletePages(ids) => {
+            let with = Completion { description: st.page_description.clone(), reason: st.page_reason.clone(), date: openecraft_ui::io::today(), user: user.to_string() };
+            let mut index = String::new();
+            let result = super::edit_copy(session, "complete_pages", |prj| revision::pages::complete(prj, &ids, &with).map(|i| index = i));
+            Some(result.map(|_| {
+                st.page_description.clear();
+                st.page_reason.clear();
+                tr_fmt!("Pages completed for revision {}: {}", index, ids.len())
             }))
         }
         Step::Since(name) => super::edit_copy(session, "set_revision_marking", |prj| {
@@ -636,6 +663,46 @@ fn revision_edit_row(prj: &openecraft_core::model::Project, ui: &mut egui::Ui, e
             }
         });
     }
+}
+
+/// The pages changed since the last release that are not completed: the switch of their watermark, and the description
+/// and the reason they are completed with.
+fn draft_pages(session: &Session, st: &mut RevisionsUi, ui: &mut egui::Ui, out: &mut RevisionsOut) -> Option<Step> {
+    let mut step = None;
+    let mut shown = session.prj.revision_marking.drafts;
+    if ui.checkbox(&mut shown, tr("Watermark on draft pages")).on_hover_text(tr("Pages changed since the last released revision show DRAFT until they are completed, on screen and in the exports")).changed() {
+        step = Some(Step::Drafts(shown));
+    }
+    let drafts = &session.analysis.drafts;
+    if drafts.is_empty() {
+        return step;
+    }
+    let pages: Vec<(usize, &Page)> = session.prj.pages.iter().enumerate().filter(|(_, p)| drafts.contains(&p.id)).collect();
+    egui::CollapsingHeader::new(tr_fmt!("Draft pages ({})", pages.len())).id_salt("draft_pages").show(ui, |ui| {
+        egui::Grid::new("complete_pages").num_columns(2).show(ui, |ui| {
+            ui.label(tr("Description"));
+            ui.text_edit_singleline(&mut st.page_description);
+            ui.end_row();
+            ui.label(tr("Reason for the change"));
+            ui.text_edit_singleline(&mut st.page_reason);
+            ui.end_row();
+        });
+        let ready = !(st.page_description.trim().is_empty() && st.page_reason.trim().is_empty());
+        if ui.add_enabled(ready, egui::Button::new(tr("Complete all draft pages"))).clicked() {
+            step = Some(Step::CompletePages(pages.iter().map(|(_, p)| p.id).collect()));
+        }
+        for (i, page) in &pages {
+            ui.horizontal_wrapped(|ui| {
+                if ui.link(session.prj.page_full_name(page)).clicked() {
+                    out.jump = Some((*i, 0));
+                }
+                if ui.add_enabled(ready, egui::Button::new(tr("Complete page"))).clicked() {
+                    step = Some(Step::CompletePages(vec![page.id]));
+                }
+            });
+        }
+    });
+    step
 }
 
 /// The look of the revision triangles: shown, own colour, size; the look as changed.

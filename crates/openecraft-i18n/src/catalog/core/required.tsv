@@ -105,6 +105,7 @@ A name expected instead of {}	Statt {} wird ein Name erwartet	Un nom est attendu
 A new row needs a value in the column {}	Eine neue Zeile braucht einen Wert in der Spalte {}	Une nouvelle ligne a besoin d'une valeur dans la colonne {}	Una fila nueva necesita un valor en la columna {}
 A number for every level	Eine Nummer für jede Etage	Un numéro pour chaque étage	Un número para cada nivel
 A numbering scheme of the revision index needs exactly one counter	Ein Nummernschema des Revisionsindex braucht genau einen Zähler	Un schéma de numérotation de l'indice de révision a besoin d'exactement un compteur	Un esquema de numeración del índice de revisión necesita exactamente un contador
+A page is completed with a description or a reason for the change	Eine Seite wird mit einer Beschreibung oder einem Grund der Änderung abgeschlossen	Une page est terminée avec une description ou un motif de la modification	Una página se completa con una descripción o un motivo del cambio
 A page named {} already exists	Eine Seite mit dem Namen {} existiert bereits	Une page nommée {} existe déjà	Ya existe una página llamada {}
 A page named {} already exists: {}	Eine Seite mit dem Namen {} existiert bereits: {}	Une page nommée {} existe déjà : {}	Ya existe una página llamada {}: {}
 A page needs a name	Eine Seite braucht einen Namen	Une page doit avoir un nom	Una página necesita un nombre
@@ -617,6 +618,7 @@ Communication and data	Kommunikation und Daten	Communication et données	Comunic
 Communication module	Kommunikationsbaugruppe	Module de communication	Módulo de comunicación
 Compact enclosure (wall-mounted)	Kompaktgehäuse (Wandmontage)	Coffret compact (montage mural)	Armario compacto (montaje mural)
 Comparison schemes	Vergleichsschemata	Schémas de comparaison	Esquemas de comparación
+Complete page {} for revision {}	Seite {} für Revision {} abschließen	Terminer la page {} pour la révision {}	Completar la página {} para la revisión {}
 Completed	Abgeschlossen	Achevé	Completado
 Components must be UL listed or recognized (UL 508A, 29)	Komponenten müssen UL-gelistet oder -anerkannt sein (UL 508A, 29)	Les composants doivent être listés ou reconnus UL (UL 508A, 29)	Los componentes deben estar listados o reconocidos por UL (UL 508A, 29)
 Compressed air	Druckluft	Air comprimé	Aire comprimido
@@ -791,6 +793,7 @@ Data sheet	Datenblatt	Fiche technique	Hoja de datos
 Date and time	Datum und Uhrzeit	Date et heure	Fecha y hora
 Date of the approval of the last revision	Datum der Freigabe der letzten Revision	Date de l'approbation de la dernière révision	Fecha de la aprobación de la última revisión
 Date of the last revision	Datum der letzten Revision	Date de la dernière révision	Fecha de la última revisión
+Date the page was completed	Datum, an dem die Seite abgeschlossen wurde	Date à laquelle la page a été terminée	Fecha en que se completó la página
 Daylight autonomy {} %, {} % on half of the working plane	Tageslichtautonomie {} %, {} % auf der Hälfte der Nutzebene	Autonomie en lumière du jour {} %, {} % sur la moitié du plan utile	Autonomía de luz diurna {} %, {} % en la mitad del plano de trabajo
 Daylight factor under the overcast sky: {} % on average, {} % on half of the working plane, {} % of it reach what is asked for ({}): {}	Tageslichtquotient unter bedecktem Himmel: {} % im Mittel, {} % auf der Hälfte der Nutzebene, {} % von ihr erreichen das Geforderte ({}): {}	Facteur de lumière du jour sous ciel couvert : {} % en moyenne, {} % sur la moitié du plan utile, {} % de celui-ci atteignent ce qui est demandé ({}) : {}	Factor de luz diurna bajo cielo cubierto: {} % de media, {} % en la mitad del plano de trabajo, el {} % de este alcanza lo requerido ({}): {}
 Daylight factor {} %, {} % on half of the working plane	Tageslichtquotient {} %, {} % auf der Hälfte der Nutzebene	Facteur de lumière du jour {} %, {} % sur la moitié du plan utile	Factor de luz diurna {} %, {} % en la mitad del plano de trabajo
@@ -822,6 +825,7 @@ Description of the last revision	Beschreibung der letzten Revision	Description d
 Description of the page's document kind (structure management)	Beschreibung der Dokumentart der Seite (Strukturkennzeichenverwaltung)	Description du type de document de la page (gestion des identificateurs de structure)	Descripción del tipo de documento de la página (gestión de identificadores de estructura)
 Description of the page's function (structure management)	Beschreibung der Funktion der Seite (Strukturkennzeichenverwaltung)	Description de la fonction de la page (gestion de structure)	Descripción de la función de la página (gestión de estructura)
 Description of the page's location (structure management)	Beschreibung des Orts der Seite (Strukturkennzeichenverwaltung)	Description de l'emplacement de la page (gestion de structure)	Descripción de la ubicación de la página (gestión de estructura)
+Description of the page's revision	Beschreibung der Revision der Seite	Description de la révision de la page	Descripción de la revisión de la página
 Designer	Konstrukteur	Concepteur	Proyectista
 Desk	Schreibtisch	Bureau	Escritorio
 Developed length (mm)	Gestreckte Länge (mm)	Longueur développée (mm)	Longitud desarrollada (mm)
@@ -1320,6 +1324,7 @@ Higher-level product (-)	Übergeordnetes Produkt (-)	Produit de niveau supérieu
 Higher-level product of the page	Übergeordnetes Produkt der Seite	Produit de niveau supérieur de la page	Producto de nivel superior de la página
 Highest (°C)	Höchstens (°C)	Maximum (°C)	Máximo (°C)
 Highest level of detail of a planning object	Höchster Detaillierungsgrad eines Planungsobjekts	Niveau de détail le plus élevé d'un objet de planification	Nivel de detalle más alto de un objeto de planificación
+Highest revision index of the pages	Höchster Revisionsindex der Seiten	Indice de révision le plus élevé des pages	Índice de revisión más alto de las páginas
 Highest voltage of SELV and PELV, AC (V)	Höchste Spannung von SELV und PELV, AC (V)	Tension maximale TBTS et TBTP, CA (V)	Tensión máxima MBTS y MBTP, CA (V)
 Highest voltage of SELV and PELV, DC (V)	Höchste Spannung von SELV und PELV, DC (V)	Tension maximale TBTS et TBTP, CC (V)	Tensión máxima MBTS y MBTP, CC (V)
 Hinged left, opens inwards	Anschlag links, öffnet nach innen	Paumelles à gauche, ouvre vers l'intérieur	Bisagras a la izquierda, abre hacia dentro
@@ -1903,6 +1908,7 @@ No numbering scheme of the revision index with the ID {}	Kein Nummernschema des 
 No object of the project uses this property arrangement. Fix: assign it where it is needed, or delete it from the project.	Kein Objekt des Projekts verwendet diese Eigenschaftsanordnung. Behebung: Sie zuweisen, wo sie gebraucht wird, oder aus dem Projekt löschen.	Aucun objet du projet n'utilise cette disposition de propriétés. Correction : l'attribuer là où elle est nécessaire, ou la supprimer du projet.	Ningún objeto del proyecto usa esta disposición de propiedades. Corrección: asignarla donde se necesite o borrarla del proyecto.
 No option content is kept without a page under the id {}	Unter der ID {} ist kein Optionsinhalt ohne Seite aufbewahrt	Aucun contenu d'option n'est conservé sans page sous l'identifiant {}	No hay contenido de opciones conservado sin página con el ID {}
 No option {}	Keine Option {}	Aucune option {}	No hay ninguna opción {}
+No page is a draft: nothing to complete	Keine Seite ist ein Entwurf: nichts abzuschließen	Aucune page n'est un brouillon : rien à terminer	Ninguna página es un borrador: nada que completar
 No page or page item with id {}	Keine Seite und kein Seitenelement mit der ID {}	Aucune page ni élément de page avec l'ID {}	No hay ninguna página ni elemento de página con el ID {}
 No page template {}	Keine Seitenvorlage {}	Aucun modèle de page {}	No hay plantilla de página {}
 No part found: {}	Kein Artikel gefunden: {}	Aucun article trouvé : {}	Ningún artículo encontrado: {}
@@ -2226,6 +2232,7 @@ Page {} has two PDM document links, the older one by its name is kept apart	Seit
 Page {} is a fixed page output from another project	Seite {} ist eine feste Seite aus einem anderen Projekt	La page {} est une page figée issue d'un autre projet	La página {} es una página fija de otro proyecto
 Page {} is locked	Seite {} ist gesperrt	La page {} est verrouillée	La página {} está bloqueada
 Page {} is no cover sheet	Seite {} ist kein Deckblatt	La page {} n'est pas une page de garde	La página {} no es una portada
+Page {} is no draft: it has no changes since the last released revision that are not completed	Seite {} ist kein Entwurf: Sie hat keine Änderungen seit der letzten freigegebenen Revision, die nicht abgeschlossen sind	La page {} n'est pas un brouillon : elle n'a aucune modification non terminée depuis la dernière révision diffusée	La página {} no es un borrador: no tiene cambios sin completar desde la última revisión liberada
 Page {} is no schematic, overview or graphics page: it takes no objects	Seite {} ist keine Schaltplan-, Übersichts- oder Grafikseite: Sie nimmt keine Objekte auf	La page {} n'est pas une page de schéma, de vue d'ensemble ou graphique : elle n'accepte aucun objet	La página {} no es una página de esquema, de vista general o gráfica: no admite objetos
 Page {} is out in subproject {}: insert or discard the subproject first	Seite {} ist in das Teilprojekt {} ausgelagert: fügen Sie das Teilprojekt zuerst wieder ein oder verwerfen Sie es	La page {} est sortie dans le sous-projet {} : réinsérez ou abandonnez d'abord le sous-projet	La página {} está fuera en el subproyecto {}: inserte o descarte primero el subproyecto
 Page {} is protected: remove its protection to change or delete it	Seite {} ist geschützt: Heben Sie den Schutz auf, um sie zu ändern oder zu löschen	La page {} est protégée : retirez sa protection pour la modifier ou la supprimer	La página {} está protegida: quite su protección para cambiarla o borrarla
@@ -2242,6 +2249,7 @@ Page {}: the project has no plot frame {}	Seite {}: Das Projekt hat keinen Plotr
 Page {}: the project has no report scheme {}	Seite {}: Das Projekt hat kein Auswertungsschema {}	Page {} : le projet n'a pas de schéma de rapport {}	Página {}: el proyecto no tiene el esquema de informe {}
 Page {}: the project has no title block {}	Seite {}: Das Projekt hat kein Schriftfeld {}	Page {} : le projet n'a pas de cartouche {}	Página {}: el proyecto no tiene el cajetín {}
 Page {}: unknown symbol {}	Seite {}: unbekanntes Symbol {}	Page {} : symbole inconnu {}	Página {}: símbolo desconocido {}
+Pages are completed for a revision by a person: in the Revisions pane of the editor	Seiten werden von einer Person für eine Revision abgeschlossen: im Bereich Revisionen des Editors	Les pages sont terminées pour une révision par une personne : dans le volet Révisions de l'éditeur	Las páginas las completa para una revisión una persona: en el panel Revisiones del editor
 Pages as DWG drawings (ZIP)	Seiten als DWG-Zeichnungen (ZIP)	Pages en dessins DWG (ZIP)	Páginas como dibujos DWG (ZIP)
 Pages as DXF drawings (ZIP)	Seiten als DXF-Zeichnungen (ZIP)	Pages en dessins DXF (ZIP)	Páginas como dibujos DXF (ZIP)
 Pages as SVG images (ZIP)	Seiten als SVG-Bilder (ZIP)	Pages en images SVG (ZIP)	Páginas como imágenes SVG (ZIP)
@@ -2561,6 +2569,7 @@ Rated torque	Bemessungsmoment	Couple assigné	Par nominal
 Rated voltage (V)	Bemessungsspannung (V)	Tension assignée (V)	Tensión asignada (V)
 Reached	Erreicht	Atteint	Alcanzado
 Readability of the pages	Lesbarkeit der Seiten	Lisibilité des pages	Legibilidad de las páginas
+Reason for the change of the page	Grund der Änderung der Seite	Motif de la modification de la page	Motivo del cambio de la página
 Reception	Empfang	Accueil	Recepción
 Recessed light	Einbauleuchte	Encastré lumineux	Luminaria empotrada
 Record of the file	Datensatz der Datei	Enregistrement du fichier	Registro del archivo
@@ -2642,6 +2651,7 @@ Response time	Ansprechzeit	Temps de réponse	Tiempo de respuesta
 Result of the inspection report: {}, {} of {} circuits passed	Ergebnis des Prüfprotokolls: {}, {} von {} Stromkreisen bestanden	Résultat du rapport de vérification : {}, {} circuits réussis sur {}	Resultado del informe de inspección: {}, {} de {} circuitos superados
 Results	Ergebnisse	Résultats	Resultados
 Return / exhaust line	Rücklauf- / Abluftleitung	Conduite de retour / d'échappement	Línea de retorno / escape
+Revision index of the page	Revisionsindex der Seite	Indice de révision de la page	Índice de revisión de la página
 Revision overview (changes)	Revisionsübersicht (Änderungen)	Vue d'ensemble des révisions (modifications)	Resumen de revisiones (cambios)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Revisionsstil, mit dem die Änderungen in diesem Export markiert werden, über seinen Namen; leer: der eingebaute Stil (vorgegeben: die Wahl des Projekts)	Style de révision par lequel les modifications sont marquées dans cet export, par son nom ; vide : le style intégré (par défaut : le choix du projet)	Estilo de revisión con el que se marcan los cambios en esta exportación, por su nombre; vacío: el estilo integrado (por defecto: la elección del proyecto)
 Revision style {} comes from standard {}, further down the list than {}	Der Revisionsstil {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le style de révision {} vient de la norme {}, plus bas dans la liste que {}	El estilo de revisión {} viene de la norma {}, más abajo en la lista que {}
@@ -3037,6 +3047,7 @@ Surge suppressor	Überspannungsbegrenzer	Limiteur de surtension	Supresor de sobr
 Surroundings (lx)	Umgebung (lx)	Environs (lx)	Entorno (lx)
 Swing frame {}	Schwenkrahmen {}	Cadre pivotant {}	Bastidor pivotante {}
 Switch	Schalter	Interrupteur	Interruptor
+Switch the watermark of draft pages off	Das Wasserzeichen der Entwurfsseiten ausschalten	Désactiver le filigrane des pages brouillon	Desactivar la marca de agua de las páginas en borrador
 Switch, 1-pole (installation)	Ausschalter, einpolig (Installation)	Interrupteur unipolaire (installation)	Interruptor unipolar (instalación)
 Switch-disconnector (single-line)	Lasttrennschalter (einpolig)	Interrupteur-sectionneur (unifilaire)	Interruptor-seccionador (unifilar)
 Switch-disconnector 1-pole	Lasttrennschalter 1-polig	Interrupteur-sectionneur 1 pôle	Interruptor-seccionador 1 polo
@@ -3270,6 +3281,7 @@ The drawing has more than {} MB	Die Zeichnung hat mehr als {} MB	Le dessin dépa
 The drawing has more than {} objects	Die Zeichnung hat mehr als {} Objekte	Le dessin a plus de {} objets	El dibujo tiene más de {} objetos
 The drawing has no block named {}	Die Zeichnung hat keinen Block namens {}	Le dessin n'a pas de bloc nommé {}	El dibujo no tiene ningún bloque llamado {}
 The drawing has nothing in the area of the title block	Die Zeichnung hat nichts im Bereich des Schriftfelds	Le dessin n'a rien dans la zone du cartouche	El dibujo no tiene nada en el área del cajetín
+The drawing of page {} cannot be read	Die Zeichnung der Seite {} kann nicht gelesen werden	Le dessin de la page {} ne peut pas être lu	El dibujo de la página {} no se puede leer
 The drawing of page {} cannot be read: {}	Die Zeichnung der Seite {} kann nicht gelesen werden: {}	Le dessin de la page {} ne peut pas être lu : {}	El dibujo de la página {} no se puede leer: {}
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	Die Zeichnung von {} Blättern ist größer als die Zeichenfläche der Seite: die Option zum Einpassen verkleinert sie	Le dessin de {} feuilles est plus grand que la zone de dessin de la page : l'option d'ajustement le réduit	El dibujo de {} hojas es mayor que el área de dibujo de la página: la opción de ajuste lo reduce
 The drawing refers to the block {}, which it does not define	Die Zeichnung verweist auf den Block {}, den sie nicht definiert	Le dessin renvoie au bloc {}, qu'il ne définit pas	El dibujo remite al bloque {}, que no define
@@ -3554,6 +3566,7 @@ The required illuminance cannot be negative, the uniformity lies between 0 and 1
 The result of a format needs at least one part	Das Ergebnis eines Formats braucht mindestens einen Teil	Le résultat d'un format a besoin d'au moins une partie	El resultado de un formato necesita al menos una parte
 The revision index of a project with a released revision is set by its release, which is left to a person	Den Revisionsindex eines Projekts mit einer freigegebenen Revision setzt ihre Freigabe, die einer Person vorbehalten ist	L'indice de révision d'un projet qui a une révision diffusée est fixé par sa diffusion, qui revient à une personne	El índice de revisión de un proyecto con una revisión liberada lo fija su liberación, que corresponde a una persona
 The revision is already released	Die Revision ist bereits freigegeben	La révision est déjà diffusée	La revisión ya está liberada
+The revision is in review: withdraw it before pages are completed	Die Revision ist in Prüfung: Ziehen Sie sie zurück, bevor Seiten abgeschlossen werden	La révision est en vérification : retirez-la avant de terminer des pages	La revisión está en comprobación: retírela antes de completar páginas
 The revision is not approved	Die Revision ist nicht genehmigt	La révision n'est pas approuvée	La revisión no está aprobada
 The revision is not in review	Die Revision ist nicht in Prüfung	La révision n'est pas en vérification	La revisión no está en revisión
 The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Der gewählte Revisionsstil ist in keiner Norm des Projekts mehr und gilt nicht: einen anderen wählen oder seine Datei wiederherstellen	Le style de révision choisi n'est plus dans aucune norme du projet et ne s'applique pas : en choisir un autre ou rétablir son fichier	El estilo de revisión elegido ya no está en ninguna norma del proyecto y no se aplica: elija otro o restaure su archivo
@@ -3928,6 +3941,7 @@ Which reference continues a wire on the other sheet: {} pairs of references were
 Which wires: all (default) or new, those no machine got yet or got otherwise (mark_wires_exported)	Welche Leitungen: all (alle, Standard) oder new, die noch keine Maschine bekam oder anders bekam (mark_wires_exported)	Quels fils : all (tous, par défaut) ou new, ceux qu'aucune machine n'a encore reçus ou a reçus autrement (mark_wires_exported)	Qué hilos: all (todos, por defecto) o new, los que ninguna máquina recibió aún o recibió de otra forma (mark_wires_exported)
 While the motor turns one way, the button of the other way does nothing	Solange der Motor in eine Richtung dreht, bewirkt der Taster der anderen Richtung nichts	Tant que le moteur tourne dans un sens, le bouton de l'autre sens est sans effet	Mientras el motor gira en un sentido, el pulsador del otro sentido no hace nada
 Who approved the last revision (review); {rev.2.approved_by}: the one before	Wer die letzte Revision freigegeben hat (Prüfung); {rev.2.approved_by}: die davor	Qui a approuvé la dernière révision (revue) ; {rev.2.approved_by} : la précédente	Quién aprobó la última revisión (revisión); {rev.2.approved_by}: la anterior
+Who completed the page	Wer die Seite abgeschlossen hat	Qui a terminé la page	Quién completó la página
 Width of the picture in pixels, 100 to 10000 (default: 2000)	Breite des Bilds in Pixeln, 100 bis 10000 (Standard: 2000)	Largeur de l'image en pixels, de 100 à 10000 (par défaut : 2000)	Anchura de la imagen en píxeles, de 100 a 10000 (por defecto: 2000)
 Winding connection	Wicklungsschaltung	Couplage des enroulements	Conexión del devanado
 Window or door contact	Fenster- oder Türkontakt	Contact de fenêtre ou de porte	Contacto de ventana o puerta
