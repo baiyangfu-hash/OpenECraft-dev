@@ -4047,5 +4047,5 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}	Файлы, изменённые и другой программой, и сохранением, заменены проектом сервера, даже если в более раннем замечании сказано, что её версия оставлена: {}
 Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Файлы подтверждённого сохранения изменила другая программа до того, как они заняли своё место: её версия оставлена, версии сохранения в файлах нет: {}
 A save failed, the stored project is unchanged: {}	Сохранение не удалось, сохранённый проект не изменён: {}
-Files another program changed and a save changed too are being replaced by the project of the server: {}	Файлы, изменённые и другой программой, и сохранением, заменяются проектом сервера: {}
+Files another program changed and a save changed too are to be replaced by the project of the server: {}	Файлы, изменённые и другой программой, и сохранением, будут заменены проектом сервера: {}
 A confirmed save is not in the files yet, the server keeps trying: {}	Подтверждённого сохранения ещё нет в файлах, сервер продолжает попытки: {}

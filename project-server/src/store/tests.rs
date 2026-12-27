@@ -144,7 +144,7 @@ fn a_save_replaces_only_the_files_it_changed_too_and_tells_the_administrators_wh
 fn a_note_is_told_once_a_day() {
     let mut notes = BTreeMap::new();
     note(&mut notes, "p", vec!["a".into()]);
-    note(&mut notes, "p", vec!["a".into()]);
+    assert_eq!(note(&mut notes, "p", vec!["a".into()]), notes["p"], "the text as it is kept");
     assert!(notes["p"].len() == 1 && notes["p"][0].starts_with("20") && notes["p"][0].ends_with(": a"), "{notes:?}");
     notes.get_mut("p").unwrap()[0] = "2026-01-02: a".into();
     note(&mut notes, "p", vec!["a".into()]);
@@ -182,18 +182,20 @@ fn a_recorded_save_is_told_until_the_server_finished_it() {
     assert!(on_disk().contains("First") && store.notes().is_empty(), "{:?}", store.notes());
     assert!(store.unfinished.is_empty() && store.get("p").unwrap().revision == 2);
 
-    // Another program changes the page before the save took its place: its version stays, and the note says what is missing.
+    // Another program changes the page before the save took its place: the confirmed save counts as at every save, and is in
+    // the files before a restart could take the other version.
     let held = hold();
     save(&mut store, "Second");
     drop(held);
     let theirs = on_disk().replacen("First", "Theirs", 1);
     std::fs::write(&page, &theirs).unwrap();
     store.retry_unfinished(Instant::now() + RETRY.0);
-    assert_eq!(on_disk(), theirs);
-    assert!(store.notes()["p"].len() == 1 && store.notes()["p"][0].contains("the one of the save is not in the files"), "{:?}", store.notes());
-    // The project of the server still has it, and its next save of the page counts.
-    save(&mut store, "Third");
-    assert!(on_disk().contains("Third"));
+    assert!(on_disk().contains("Second") && !on_disk().contains("Theirs"));
+    let notes = &store.notes()["p"];
+    assert!(notes.len() == 2 && notes[0].contains("the one of the save is not in the files") && notes[1].contains("were replaced"), "{notes:?}");
+    assert!(store.unfinished.is_empty());
+    let again = Store::open(&dir).unwrap();
+    assert_eq!((again.get("p").unwrap().project.pages[0].description.as_str(), again.get("p").unwrap().revision), ("Second", 3));
     let _ = std::fs::remove_dir_all(&dir);
 }
 

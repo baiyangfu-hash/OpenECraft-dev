@@ -67,7 +67,7 @@ struct Skipped {
 type Listing = BTreeMap<PathBuf, (u64, Option<SystemTime>)>;
 
 /// The first and the longest wait before a skipped project is tried again.
-const RETRY: (Duration, Duration) = (Duration::from_secs(10), Duration::from_secs(600));
+pub const RETRY: (Duration, Duration) = (Duration::from_secs(10), Duration::from_secs(600));
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Entry {
@@ -406,22 +406,25 @@ fn dated(text: &str) -> String {
     format!("{}: {text}", openecraft_core::format_lang::date_text(days as i32))
 }
 
-/// Logs the notes `new` on the files of the project `name` and keeps them with their date for the administrators.
-fn note(notes: &mut BTreeMap<String, Vec<String>>, name: &str, new: Vec<String>) {
+/// Logs the notes `new` on the files of the project `name` and keeps them with their date for the administrators. Returns
+/// them as they are kept.
+fn note(notes: &mut BTreeMap<String, Vec<String>>, name: &str, new: Vec<String>) -> Vec<String> {
     if new.is_empty() {
-        return;
+        return new;
     }
     for text in &new {
         log::warn!("{name}: {text}");
     }
     let kept = notes.entry(name.to_string()).or_default();
     // One told already would push out the others.
-    for text in new.iter().map(|text| dated(text)) {
-        if !kept.contains(&text) {
-            kept.push(text);
+    let new: Vec<String> = new.iter().map(|text| dated(text)).collect();
+    for text in &new {
+        if !kept.contains(text) {
+            kept.push(text.clone());
         }
     }
     kept.drain(..kept.len().saturating_sub(KEPT_NOTES));
+    new
 }
 
 /// The files of the project `name` as they are now: its folder, its state file and its file of an earlier version.

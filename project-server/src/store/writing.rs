@@ -146,10 +146,19 @@ impl Write {
         };
         if kind == Kind::Finish {
             // An error leaves it as it is: tried again later.
-            if let Err(e) = FolderStore::finish_recorded(&index(&dir, &written.name), &mut written.files) {
+            let path = index(&dir, &written.name);
+            let mut done = FolderStore::finish_recorded(&path, &mut written.files);
+            written.notes = taken_notes(&mut written.files);
+            // A file another program changed first: the server's project counts as at every save, before a restart takes theirs.
+            if done.is_ok() && written.files.as_ref().is_some_and(Tracked::lacks_files) {
+                done = FolderStore::save_replacing(&path, &written.entry.project, &mut written.files).map(|_| {
+                    written.notes.extend(taken_notes(&mut written.files));
+                    tell_replaced(&written.name, &written.files, &mut written.notes);
+                });
+            }
+            if let Err(e) = done {
                 log::info!("the save of {} is not finished yet: {e}", written.name);
             }
-            written.notes = taken_notes(&mut written.files);
             written.made = true;
             return written;
         }
@@ -240,6 +249,18 @@ fn write_files(dir: &Path, name: &str, entry: &Entry, raised_from: Option<FileFo
     if saved.foreign > 0 {
         log::warn!("{}: {} files were changed by another program; they are not part of the project until the server is started again", path.display(), saved.foreign);
     }
+    tell_replaced(name, files, notes);
+    Ok(())
+}
+
+/// Why the last save of a project is not in its files yet, although it is confirmed.
+fn why_unfinished(files: &Option<Tracked>) -> Option<&str> {
+    let files = files.as_ref()?;
+    files.pending().or_else(|| files.lacks_files().then(|| openecraft_i18n::tr("another program changed it")))
+}
+
+/// Names the files the last save replaced in the log and in `notes`.
+fn tell_replaced(name: &str, files: &Option<Tracked>, notes: &mut Vec<String>) {
     let pending = files.as_ref().and_then(Tracked::pending);
     let replaced: Vec<&str> = files.iter().flat_map(Tracked::replaced).map(String::as_str).collect();
     if !replaced.is_empty() {
@@ -247,12 +268,11 @@ fn write_files(dir: &Path, name: &str, entry: &Entry, raised_from: Option<FileFo
         let more = if replaced.len() > NAMED { ", \u{2026}" } else { "" };
         let named = format!("{}{more}", replaced[..replaced.len().min(NAMED)].join(", "));
         notes.push(if pending.is_some() {
-            openecraft_i18n::tr_fmt!("Files another program changed and a save changed too are being replaced by the project of the server: {}", named)
+            openecraft_i18n::tr_fmt!("Files another program changed and a save changed too are to be replaced by the project of the server: {}", named)
         } else {
             openecraft_i18n::tr_fmt!("Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}", named)
         });
     }
-    Ok(())
 }
 
 /// A project whose write was broken off, to be read again.
@@ -366,7 +386,7 @@ impl Store {
             return Err(error.unwrap_or_else(|| io::Error::other(name)));
         }
         note(&mut self.notes, &name, notes);
-        self.see_unfinished(&name, files.as_ref().and_then(Tracked::pending));
+        self.see_unfinished(&name, why_unfinished(&files));
         self.tracked.insert(name.clone(), files);
         if kind == Kind::Finish {
             return Ok(entry.revision);
@@ -406,9 +426,7 @@ impl Store {
             Some(before) => before.note,
             None => {
                 let text = openecraft_i18n::tr_fmt!("A confirmed save is not in the files yet, the server keeps trying: {}", why);
-                let told = dated(&text);
-                note(&mut self.notes, name, vec![text]);
-                told
+                note(&mut self.notes, name, vec![text]).pop().unwrap_or_default()
             }
         };
         self.unfinished.insert(name.to_string(), Unfinished { why: why.to_string(), note: note_text, next: Instant::now() + wait, wait, trying: false });
@@ -454,7 +472,7 @@ impl Store {
         match read {
             Ok((read, mut files)) => {
                 note(&mut self.notes, name, taken_notes(&mut files));
-                self.see_unfinished(name, files.as_ref().and_then(Tracked::pending));
+                self.see_unfinished(name, why_unfinished(&files));
                 self.tracked.insert(name.to_string(), files);
                 let mut project = read.project;
                 project.next_id = old.next_id.max(read.next_id);

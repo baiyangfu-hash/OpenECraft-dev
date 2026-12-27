@@ -4048,5 +4048,5 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 Files another program changed and a save changed too were replaced by the project of the server, also where a note before this one says that its version is kept: {}	Soubory, které změnil jiný program i uložení, byly nahrazeny projektem serveru, i když dřívější poznámka uvádí, že jeho verze zůstává: {}
 Files of a confirmed save were changed by another program before they took their place: its version is kept, the one of the save is not in the files: {}	Soubory potvrzeného uložení změnil jiný program dříve, než zaujaly své místo: jeho verze zůstává, verze z uložení v souborech není: {}
 A save failed, the stored project is unchanged: {}	Uložení se nezdařilo, uložený projekt je beze změny: {}
-Files another program changed and a save changed too are being replaced by the project of the server: {}	Soubory, které změnil jiný program i uložení, se právě nahrazují projektem serveru: {}
+Files another program changed and a save changed too are to be replaced by the project of the server: {}	Soubory, které změnil jiný program i uložení, budou nahrazeny projektem serveru: {}
 A confirmed save is not in the files yet, the server keeps trying: {}	Potvrzené uložení ještě není v souborech, server to zkouší dál: {}

@@ -71,7 +71,7 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   se queda como está hasta el próximo inicio del servidor, salvo que el guardado también lo cambie: entonces cuenta el proyecto del
   servidor, el archivo se reemplaza y los administradores ven su nombre en la *Vista general* de la página web. Cuando un archivo no se
   puede leer o escribir, el guardado falla y no se reemplaza nada: guarde de nuevo. Una página y su dibujo cuentan aquí como un solo archivo. Cuando otro programa
-  retiene un archivo de un guardado ya confirmado, el servidor lo termina en cuanto el archivo queda libre. La *Vista general*
+  retiene un archivo de un guardado ya confirmado, el servidor lo intenta de nuevo por sí solo, primero a los 10 segundos y luego a intervalos crecientes de hasta 10 minutos. La *Vista general*
   indica lo que aún no está en los archivos, lo que se reemplazó y lo que falló, cada cosa con su fecha, hasta que se reinicie
   el servidor; el registro lo conserva. Los archivos de proyecto de versiones anteriores (`<name>.oec`) se convierten en el
   primer inicio y se conservan como `<name>.oec.bak`.

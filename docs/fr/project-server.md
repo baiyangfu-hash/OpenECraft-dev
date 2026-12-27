@@ -72,7 +72,7 @@ En conteneur : `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   reste tel quel jusqu'au prochain démarrage du serveur, sauf si l'enregistrement le modifie aussi : le projet du serveur compte alors,
   le fichier est remplacé et les administrateurs voient son nom dans la *Vue d'ensemble* de la page web. Quand un fichier ne peut
   pas être lu ou écrit, l'enregistrement échoue et rien n'est remplacé : enregistrez de nouveau. Une page et son dessin comptent ici comme un seul fichier. Quand un autre
-  programme retient un fichier d'un enregistrement déjà confirmé, le serveur le termine dès que le fichier est libre. La *Vue
+  programme retient un fichier d'un enregistrement déjà confirmé, le serveur réessaie de lui-même, d'abord après 10 secondes, puis à des intervalles croissants jusqu'à 10 minutes. La *Vue
   d'ensemble* indique ce qui n'est pas encore dans les fichiers, ce qui a été remplacé et ce qui a échoué, chaque fois avec la
   date, jusqu'au redémarrage du serveur ; le journal le conserve. Les fichiers de projet de versions antérieures (`<name>.oec`) sont convertis au
   premier démarrage et conservés comme `<name>.oec.bak`.

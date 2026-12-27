@@ -253,6 +253,11 @@ impl Tracked {
         &self.replaced
     }
 
+    /// A save that was [`Tracked::pending`] ended without some of its files: another program changed them before.
+    pub fn lacks_files(&self) -> bool {
+        !self.unplaced.is_empty()
+    }
+
     /// The last save is recorded and on the disk, but a file did not take its place (another program holds it): why.
     /// The next access to the folder finishes it; the files known are those it leaves.
     pub fn pending(&self) -> Option<&str> {
