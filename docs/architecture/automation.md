@@ -137,8 +137,8 @@ a level or remove a safety function, the accepted findings of that function laps
 
 It is kept in the check settings of the project (`CheckSettings::agents`), so it travels with the project and its
 templates and is shown in the check settings of the editor. The file format version stays: the fields are optional, and
-a build that does not know them drops them when it saves, which gives the default again. Under the default a program may still weaken a safety check:
-the record is what tells a person. The Revisions pane always shows the setting in force, so
+a build that does not know them drops them when it saves, which gives the default again. The default is a deliberate exception beside
+D-H1: switching a check off removes the finding, but accepts nothing. It relies on the person who releases reading the list. The Revisions pane always shows the setting in force, so
 that a reset is seen, and lists what programs changed since the last release beside the button that releases: the safety
 checks first and marked, with how many of their findings the settings hide or lower now. Every record has an ID of its own,
 so it stays listed after a change back, a save, a branch and a merge, until a release holds it.
