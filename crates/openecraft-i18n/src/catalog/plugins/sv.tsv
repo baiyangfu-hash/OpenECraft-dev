@@ -324,6 +324,7 @@ Diameter of the rod, mm (default 16)	Stavens diameter, mm (standard 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Stammens riktning: left, right, up eller down (standard: efter ledarna där)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Blickriktning i grader, medurs i planen: 0 tittar längs x
 Distance between power and signal or fluid in mm	Avstånd mellan kraft och signal eller fluid i mm
+Distance downwards in mm	Avstånd nedåt i mm
 Distance from devices, rails and busbars in mm	Avstånd från apparater, skenor och samlingsskenor i mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Avstånd från rad till rad på ett platt tak eller markmonterat i mm (0: skuggfritt på vintern)
 Distance from the face in mm (rails: standoff height)	Avstånd från ytan i mm (skenor: distanshöjd)
@@ -334,6 +335,7 @@ Distance of devices to cable ducts	Apparaternas avstånd till kabelkanaler
 Distance of devices to the plate edge	Apparaternas avstånd till plåtkanten
 Distance of the border from the paper edge in mm	Ramens avstånd från papperskanten i mm
 Distance of the points of the calculation in mm; 0: by the size of the room	Avstånd mellan beräkningspunkterna i mm; 0: efter rummets storlek
+Distance to the right in mm	Avstånd åt höger i mm
 Distribute vertically (default horizontally)	Fördela lodrätt (standard vågrätt)
 Distributes symbols, texts and graphics evenly between the first and the last one	Fördelar symboler, texter och grafik jämnt mellan det första och det sista
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Lasternas sammanlagringsfaktor (0: IEC 61439-1, tabell 101)
@@ -1803,5 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {}: part {} is discontinued, successor {}	{}: artikel {} har utgått, efterföljare {}
 {}: the program to run is missing	{}: programmet som ska köras saknas
 {}: {} is too large	{}: {} är för stort
-Distance to the right in mm	Avstånd åt höger i mm
-Distance downwards in mm	Avstånd nedåt i mm

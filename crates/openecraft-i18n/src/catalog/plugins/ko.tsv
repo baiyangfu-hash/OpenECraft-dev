@@ -320,6 +320,7 @@ Diameter of the rod, mm (default 16)	피뢰침 직경, mm (기본값 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	줄기의 방향: left, right, up 또는 down (기본: 해당 지점의 연결선에 따라)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	시선 방향(도), 평면도에서 시계 방향: 0은 x축 방향을 봅니다
 Distance between power and signal or fluid in mm	전력과 신호 또는 유체 간의 거리(mm)
+Distance downwards in mm	아래로의 거리(mm)
 Distance from devices, rails and busbars in mm	장치, 레일 및 부스바와의 거리(mm)
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	평지붕 또는 지상형의 열 간격 (mm) (0: 겨울에 그늘 없음)
 Distance from the face in mm (rails: standoff height)	면으로부터의 거리(mm, 레일: 스탠드오프 높이)
@@ -330,6 +331,7 @@ Distance of devices to cable ducts	장치와 케이블 덕트 간 거리
 Distance of devices to the plate edge	장치와 플레이트 가장자리 간 거리
 Distance of the border from the paper edge in mm	용지 가장자리에서 테두리까지의 거리(mm)
 Distance of the points of the calculation in mm; 0: by the size of the room	계산 점의 간격(mm); 0: 방의 크기에 따름
+Distance to the right in mm	오른쪽으로의 거리(mm)
 Distribute vertically (default horizontally)	세로로 분포(기본값 가로)
 Distributes symbols, texts and graphics evenly between the first and the last one	심볼, 텍스트 및 그래픽을 첫 번째와 마지막 항목 사이에 균등하게 분포합니다
 Diversity factor of the loads (0: IEC 61439-1, table 101)	부하의 부등률(0: IEC 61439-1, 표 101)
@@ -1782,5 +1784,3 @@ z of the foot of the rod in the floor plan of the building, mm	건물 평면도�
 {}: part {} is discontinued, successor {}	{}: 부품 {}이(가) 단종되었습니다. 후속 제품 {}
 {}: the program to run is missing	{}: 실행할 프로그램이 없습니다
 {}: {} is too large	{}: {}이(가) 너무 큽니다
-Distance to the right in mm	오른쪽으로의 거리(mm)
-Distance downwards in mm	아래로의 거리(mm)

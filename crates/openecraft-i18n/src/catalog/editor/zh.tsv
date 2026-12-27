@@ -1623,6 +1623,7 @@ Mounted on	安装在
 Mounting assistant: the panel items in mounting order with their place and part	安装助手：按安装顺序列出布局元件及其位置和部件
 Mounting clearance side by side; parts add theirs (Clearance left / right)	并排安装间距；部件可添加各自的间距 (Clearance left / right)
 Mounting height: {}	安装高度：{}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	安装布局 – 拖动设备、导轨和线槽可在机柜中移动它们；双击显示属性
 Mounting planes	安装平面
 Mounting plate: {} holes, {} cutouts	安装板：{} 个孔，{} 个开孔
 Mounting system	安装系统

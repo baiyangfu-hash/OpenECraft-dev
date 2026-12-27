@@ -1673,6 +1673,7 @@ Mounted on	Szerelve erre
 Mounting assistant: the panel items in mounting order with their place and part	Szerelési asszisztens: az elrendezési elemek szerelési sorrendben, helyükkel és alkatrészükkel
 Mounting clearance side by side; parts add theirs (Clearance left / right)	Szerelési szabad tér egymás mellett; az alkatrészek hozzáadják a sajátjukat (Clearance left / right)
 Mounting height: {}	Szerelési magasság: {}
+Mounting layout – drag devices, rails and ducts to move them in the enclosure; double-click one for its properties	Szerelési terv – a készülékek, sínek és csatornák húzásával mozgathatók a szekrényben; dupla kattintás a tulajdonságokhoz
 Mounting planes	Szerelősíkok
 Mounting plate: {} holes, {} cutouts	Szerelőlap: {} furat, {} kivágás
 Mounting system	Szerelőrendszer
